@@ -1697,6 +1697,10 @@
   #content.afa .a-sech { margin: 8px 0 -8px; }
   #content.afa .a-days { display: grid; gap: 12px; }
 
+  /* ── Look A, part 6: Today, "Order of play" (2026-11-28; Amir picked B off https://claude.ai/artifact/NaW819eZ7Y8Pjt6UVmUebv).
+     Scoped to #content.afa.a-v-today. ── */
+  /* ── end of part 6 ── */
+
   /* ── Look A, part 1: the header (the player card), the read, the sub-tabs ── */
   /* The player card: one white card, identity and actions on top, a facts row, then the cycle box beside the Needs you box. */
   #content.afa .dethead { display: grid; gap: 20px; background: var(--a-card); border: 1px solid var(--a-line); border-radius: 12px; padding: 24px; margin-bottom: 16px; }
@@ -2071,6 +2075,9 @@
   @media (max-width: 900px) { #content.afa .wday-right { justify-content: flex-start; } #content.afa .dv { justify-content: flex-start; } }
   @media (max-width: 480px) { #content.afa .wday-top { padding: 16px; } #content.afa .wday-body { padding: 0 16px 16px; } }
   /* ── end of part 5 ── */
+
+  /* ── Look A, part 7: the Athletes list, "Order of play" (2026-11-28, the same board). Scoped to #content.afa.a-v-athletes. ── */
+  /* ── end of part 7 ── */
 </style>
 </head>
 <body>
@@ -3813,7 +3820,10 @@ function renderNow() {
   fixLegacyHash();
   renderRail();
   const r = route();
-  $('content').classList.toggle('afa', r.view === 'detail');   // look A (2026-11-28) is the athlete's file only, for now
+  // Look A (2026-11-28): the athlete's file, and from the same day Today and the Athletes list ("Order of play"). a-v-* says which screen.
+  $('content').classList.toggle('afa', ['detail', 'today', 'athletes'].includes(r.view));
+  $('content').classList.toggle('a-v-today', r.view === 'today');
+  $('content').classList.toggle('a-v-athletes', r.view === 'athletes');
   // A new screen starts at the top. Same-page hash links keep the scroll offset, so a long roster
   // used to drop the coach halfway down a short screen. A redraw of the same screen keeps its place.
   const viewKey = r.view === 'detail' ? 'a/' + r.id + '/' + r.sub : r.sub ? r.view + '/' + r.sub : r.view;
@@ -7718,6 +7728,13 @@ const A_ICO = {
   scale: '<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M8 9.5a5 5 0 0 1 8 0l-3 2.5"/>',
   note: '<path d="M5 4h10l4 4v12H5V4Z"/><path d="M15 4v4h4M8 12h8M8 16h5"/>',
   eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/>',
+  sync: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>',
+  inbox: '<path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1.5 2.5h5L16 13h5"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5a3.5 3.5 0 0 0 3.7 4M16 6h3.5a3.5 3.5 0 0 1-3.7 4M12 13v4M8.5 20h7"/>',
+  box: '<path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 15v4h16v-4"/>',
+  user: '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/>',
+  pause: '<path d="M9 5v14M15 5v14"/>',
   chev: '<path d="m9 6 6 6-6 6"/>',
   steps: '<path d="M8 3.5c1.7 0 2.5 2 2.5 4.5S9.7 12 8 12 5.5 10.5 5.5 8 6.3 3.5 8 3.5ZM16 9.5c1.7 0 2.5 2 2.5 4.5S17.7 18 16 18s-2.5-1.5-2.5-4 .8-4.5 2.5-4.5ZM6 15.5h4M14 21.5h4"/>',
 };
@@ -7726,6 +7743,31 @@ function aIco(name, cls) {
   return p ? `<svg class="a-ico${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${p}</svg>` : '';
 }
 function aChip(text, tone, icon) { return `<span class="a-chip${tone ? ' ' + tone : ''}">${icon ? aIco(icon) : ''}${esc(text)}</span>`; }
+// How look A draws a reasonsOf() reason on Today and on the Athletes list (2026-11-28, "Order of play"): the lane of work it puts the person in
+// on Today, its chip tone and its icon. Drawing only: reasonsOf() still decides who needs you and in what order. An unknown key is "other".
+const A_REASON = {
+  note: { lane: 'note', tone: 'miss', icon: 'msg' },
+  sync: { lane: 'sync', tone: 'miss', icon: 'sync' },
+  lowrun: { lane: 'check', tone: 'watch', icon: 'down' },
+  idle: { lane: 'check', tone: 'watch', icon: 'clock' },
+  renew: { lane: 'cycle', tone: 'her', icon: 'calendar' },
+  cycle: { lane: 'cycle', tone: 'her', icon: 'calendar' },
+  login: { lane: 'login', tone: 'her', icon: 'key' },
+  signup: { lane: 'wa', tone: 'good', icon: 'user' },
+  silent: { lane: 'wa', tone: 'watch', icon: 'clock' },
+  upgrade: { lane: 'wa', tone: 'good', icon: 'up' },
+};
+function aReason(key) { return A_REASON[key] || { lane: 'other', tone: 'her', icon: 'info' }; }
+// Today's lanes, in this order (each lane lists its people most urgent first, as rosterAttention() sorts them).
+const A_LANES = [
+  { id: 'note', title: 'Read a note', tone: 'miss', icon: 'msg' },
+  { id: 'sync', title: 'Fix a session', tone: 'miss', icon: 'sync' },
+  { id: 'check', title: 'Check on them', tone: 'watch', icon: 'pulse' },
+  { id: 'cycle', title: 'Next cycle', tone: 'her', icon: 'calendar' },
+  { id: 'login', title: 'Set up a login', tone: 'her', icon: 'key' },
+  { id: 'wa', title: 'Send a WhatsApp', tone: 'good', icon: 'msg' },
+  { id: 'other', title: 'Also flagged', tone: 'her', icon: 'info' },
+];
 // Look A's colours as hex for SVG attributes (var() is unreliable there, as C above is for the old charts). The same values as the CSS tokens.
 const A_C = { her: '#2B59C3', usual: '#C3CCDB', usualInk: '#6E7A93', good: '#17855B', watch: '#7A4FB3', miss: '#D14B33', missInk: '#B23C28',
   ink: '#14213D', muted: '#56627C', line: '#D9DFEA', soft: '#F4F6FA', court: '#1E7FA6', courtHard: '#135E7A', card: '#FFFFFF' };
