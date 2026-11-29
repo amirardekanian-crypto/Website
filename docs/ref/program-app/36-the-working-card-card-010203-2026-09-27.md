@@ -91,6 +91,14 @@ side over it (*Get ready · side 1*, *Side 1 of 2*, *Side 1 done*) and the set u
 beside **Stop** (the note box is no longer used for it); ✕, Stop and the phone's Back (`topLayer()`) stop it and tick nothing; it closes
 when the set ticks. The screen is kept awake while it runs (`holdWake()`). Guided's Done while a hold counts stops the hold first, which
 until then went on and unticked the set at its own 0.
+**Every timed exercise has its timer** (2026-11-29, Amir: *"can we add that timer for every exercise that is timed? for example in ehsan
+ardakani program he asked for the same timer for his march in place exercise"*). A warm-up row (`type: "simple"`) with a time dose carries
+`data-hold` too, and its circle (`.row-tick`) opens the same hold screen through `holdGate()` with no set row (`row` null): 3-2-1, the
+count, the row ticks itself at 0. The screen says **Go**, not Hold, and the dose under the ring; a set's hold keeps *Hold* and its set line.
+The row's number still ticks at once and stops a running clock (`toggleCheckOnly()`). A clock of a minute or more reads **4:00**
+(`holdClock()`; never *240*), ten minutes or more at 104 px (84 on a short phone, `.long`) so *30:00* fits the ring, and the small circle
+shows the same in a smaller size (`.mins`). A range (*30–45 s*) still gets no timer. At the time 89 timed warm-up rows of 24 athletes
+had none. `scripts/headless/timed-rows.js`.
 
 Guided copies the line of numbers and the pills under its name (`renderStep()`), because they live in the
 header now. Circuits got the same header (line of numbers, note dot) and lost their Rounds/Rest grid. A circuit's line says its

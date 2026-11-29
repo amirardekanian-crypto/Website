@@ -1,0 +1,97 @@
+// Every timed exercise has its timer (Amir, 2026-11-29: "can we add that timer for every exercise that is timed? ... in ehsan ardakani
+// program he asked for the same timer for his march in place exercise"). A warm-up row with a time dose ("March in Place · 4 min") counts on
+// the hold screen from its own circle, as a timed set does (holdGate(), row null), and ticks the row at 0. Its number still ticks at once and
+// stops a running clock. A clock of a minute or more reads 4:00 on the screen and a small 4:00 in the circle; ten minutes or more fit inside the ring.
+// A range ("30-45 s") gets no timer. A set's hold keeps the word Hold.
+// Serve the repo first (python -m http.server 8851 --bind 127.0.0.1; BASE=http://127.0.0.1:8851; PLAYWRIGHT and CHROMIUM, see lib.js), then:
+//   node scripts/headless/timed-rows.js
+'use strict';
+const H = require('./lib');
+const t = H.checker();
+
+const ROW = 'Rowing', MARCH = 'March in Place', BIKE = 'Bike', RANGE = 'Jump Rope', PLANK = 'Side Plank';
+function prog() {
+  const P = H.fixture();
+  const blocks = P.workouts.days[0].blocks;
+  blocks[0].exercises[0].rx = { time: '2 s' };
+  blocks[0].exercises.push({ name: MARCH, type: 'simple', rx: { time: '4 min' } },
+    { name: BIKE, type: 'simple', rx: { time: '30 min' } },
+    { name: RANGE, type: 'simple', rx: { time: '30-45 s' } });
+  blocks[2].exercises.find(e => e.name === PLANK).rx = { sets: 2, time: '2 s', side: true, rest: 30 };
+  return P;
+}
+const tick = nm => `${H.card(nm)}.querySelector('.row-tick')`;
+const row = (p, nm) => p.evaluate(`(() => { const c = ${H.card(nm)}, b = c.querySelector('.row-tick'); return { hold: c.dataset.hold || '', checked: c.classList.contains('checked'),
+  holding: b.classList.contains('holding'), mins: b.classList.contains('mins'), text: b.textContent, label: b.getAttribute('aria-label') }; })()`);
+const screen = p => p.evaluate(() => { const o = document.getElementById('holdOverlay'), d = document.getElementById('holdDisplay'), ring = o.querySelector('.timer-ring');
+  return { open: o.classList.contains('visible'), num: d.textContent, phase: document.getElementById('holdPhase').textContent, set: document.getElementById('holdSet').textContent,
+    name: document.getElementById('holdName').textContent, word: o.querySelector('.timer-label').textContent, long: d.classList.contains('long'),
+    dw: d.getBoundingClientRect().width, rw: ring.getBoundingClientRect().width }; });
+const tap = async (p, sel) => { await p.evaluate(`${sel}.scrollIntoView({ block: 'center' })`); await p.waitForTimeout(100);
+  const h = await p.evaluateHandle(sel); await h.asElement().click(); };
+
+(async () => {
+  const browser = await H.launch();
+  for (const [w, h] of [[390, 844], [360, 600]]) {
+    const { ctx, p } = await H.openProgram(browser, { w, h, prog: prog(), hist: [], stub: { library: H.library() } });
+    p.setDefaultTimeout(8000);
+    await p.evaluate(() => { openDayView('1'); try { hideAaToast(); } catch (e) {} });
+    await p.waitForTimeout(400);
+
+    const ds = await p.evaluate(`({ row: ${H.card(ROW)}.dataset.hold, march: ${H.card(MARCH)}.dataset.hold, bike: ${H.card(BIKE)}.dataset.hold, range: ${H.card(RANGE)}.dataset.hold || '' })`);
+    t.check(`a timed warm-up row carries its seconds, a range carries none (${w}x${h})`, ds.row === '2' && ds.march === '240' && ds.bike === '1800' && ds.range === '', JSON.stringify(ds));
+
+    // a short one, left to run out
+    await tap(p, tick(ROW)); await p.waitForTimeout(300);
+    let r = await row(p, ROW), sc = await screen(p);
+    t.check(`a tap on a timed warm-up row's circle opens the timer with 3-2-1 and ticks nothing yet (${w}x${h})`, r.holding && r.text === '3' && !r.checked && sc.open && sc.num === '3' && /Get ready/.test(sc.phase) && sc.name === ROW, JSON.stringify([r, sc]));
+    t.check(`…the screen says Go, not Hold, and the dose under the ring (${w}x${h})`, sc.word === 'Go' && sc.set === '2 s', JSON.stringify(sc));
+    await p.waitForTimeout(3300);
+    sc = await screen(p);
+    t.check(`…then counts, under Go (${w}x${h})`, sc.open && /^[12]$/.test(sc.num) && sc.phase === 'Go', JSON.stringify(sc));
+    await p.waitForTimeout(2500);
+    r = await row(p, ROW); sc = await screen(p);
+    t.check(`…and at 0 the row ticks itself and the screen closes (${w}x${h})`, r.checked && !r.holding && !sc.open && r.label === `Tick ${ROW}`, JSON.stringify([r, sc]));
+    await tap(p, tick(ROW)); await p.waitForTimeout(300);
+    r = await row(p, ROW); sc = await screen(p);
+    t.check(`a ticked row's circle unticks, with no clock (${w}x${h})`, !r.checked && !r.holding && !sc.open, JSON.stringify([r, sc]));
+
+    // minutes
+    await tap(p, tick(MARCH)); await p.waitForTimeout(3500);
+    r = await row(p, MARCH); sc = await screen(p);
+    t.check(`four minutes read 4:00 / 3:59 on the screen and a small 4:00 in the circle (${w}x${h})`, /^(4:00|3:59|3:58)$/.test(sc.num) && /^(4:00|3:59|3:58)$/.test(r.text) && r.mins && sc.set === '4 min' && !sc.long, JSON.stringify([r, sc]));
+    t.check(`…inside the ring (${w}x${h})`, sc.dw < sc.rw, JSON.stringify(sc));
+    // the number ticks at once and stops the clock
+    await p.evaluate(`${H.card(MARCH)}.querySelector('.check-box').click()`); await p.waitForTimeout(400);
+    r = await row(p, MARCH); sc = await screen(p);
+    t.check(`the row's number ticks it at once and stops the clock (${w}x${h})`, r.checked && !r.holding && !sc.open, JSON.stringify([r, sc]));
+    await p.waitForTimeout(1200);
+    r = await row(p, MARCH);
+    t.check(`…and it stays ticked (${w}x${h})`, r.checked, JSON.stringify(r));
+
+    // thirty minutes fit, Stop ticks nothing
+    await tap(p, tick(BIKE)); await p.waitForTimeout(3500);
+    sc = await screen(p);
+    t.check(`thirty minutes read 30:00 / 29:59, smaller, inside the ring (${w}x${h})`, /^(30:00|29:5\d)$/.test(sc.num) && sc.long && sc.dw < sc.rw, JSON.stringify(sc));
+    await p.click('#holdStopBtn'); await p.waitForTimeout(300);
+    r = await row(p, BIKE); sc = await screen(p);
+    t.check(`Stop closes it and ticks nothing (${w}x${h})`, !r.checked && !r.holding && !sc.open && r.text === '' && r.label === `Tick ${BIKE}`, JSON.stringify([r, sc]));
+
+    // a range: a plain tick
+    await tap(p, tick(RANGE)); await p.waitForTimeout(300);
+    r = await row(p, RANGE); sc = await screen(p);
+    t.check(`a range's circle ticks at once, no clock (${w}x${h})`, r.checked && !sc.open, JSON.stringify([r, sc]));
+
+    // a set's hold still says Hold
+    await p.evaluate(`(() => { const c = ${H.card(PLANK)}; if (c.classList.contains('collapsed')) toggleExpand(c); })()`); await p.waitForTimeout(400);
+    await tap(p, `${H.card(PLANK)}.querySelector('.ex-set-row .ex-set-check')`); await p.waitForTimeout(3300);
+    sc = await screen(p);
+    t.check(`a set's hold keeps Hold and its set line (${w}x${h})`, sc.open && sc.word === 'Hold' && /Set 1 of 2/.test(sc.set) && /Side 1 of 2/.test(sc.phase), JSON.stringify(sc));
+    await p.click('#holdStopBtn');
+
+    t.check(`no page errors (${w}x${h})`, p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+  await browser.close();
+  process.exit(t.report() ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
