@@ -2,6 +2,26 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-11-29-timer-change-time",
+      "at": "2026-11-29T18:00:00Z",
+      "en": {
+        "title": "Change the timer to fit you",
+        "items": [
+          "On a timed exercise, the timer screen now has a minus and a plus. Want a shorter or a longer one today? Tap it.",
+          "It changes the time left, and side 2 too. Your programme stays as I wrote it."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "تایمر رو با خودت تنظیم کن",
+        "items": [
+          "تو حرکت‌های زمانی، صفحهٔ تایمر حالا یه منفی و یه مثبت داره. امروز کوتاه‌تر یا بلندتر می‌خوای؟ بزنش.",
+          "زمان باقی‌مونده عوض می‌شه، طرف دوم هم همین‌طور. برنامه‌ات همون‌طور که نوشتم می‌مونه."
+        ],
+        "sign": "Amir"
+      }
+    },
+    {
       "id": "2026-11-29-timer-every-timed-exercise",
       "at": "2026-11-29T12:00:00Z",
       "en": {

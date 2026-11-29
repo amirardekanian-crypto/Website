@@ -89,6 +89,22 @@ const tap = async (p, sel) => { await p.evaluate(`${sel}.scrollIntoView({ block:
     t.check(`a set's hold keeps Hold and its set line (${w}x${h})`, sc.open && sc.word === 'Hold' && /Set 1 of 2/.test(sc.set) && /Side 1 of 2/.test(sc.phase), JSON.stringify(sc));
     await p.click('#holdStopBtn');
 
+    // shorter / longer (holdAdjust()): the athlete's own time, this run only (Amir, 2026-11-29)
+    await tap(p, tick(BIKE)); await p.waitForTimeout(3400);   // 30 min, not yet ticked
+    sc = await screen(p);
+    const lab = await p.evaluate(() => [...document.querySelectorAll('#holdAdjust button')].map(b => b.textContent.trim()));
+    await p.click('#holdMoreBtn'); await p.waitForTimeout(300);
+    const up = await screen(p);
+    await p.click('#holdLessBtn'); await p.click('#holdLessBtn'); await p.waitForTimeout(300);
+    const dn = await screen(p);
+    const sec = n => { const m = String(n).split(':'); return m.length > 1 ? +m[0] * 60 + +m[1] : +n; };
+    t.check(`a 30 minute timer shows − 1:00 and + 1:00 (${w}x${h})`, lab.join('|') === '− 1:00|+ 1:00', lab.join('|'));
+    t.check(`+ adds a minute to what is left, − takes it off, the card's own dose stays (${w}x${h})`,
+      sec(sc.num) >= 1795 && sec(up.num) >= 1855 && sec(up.num) <= 1860 && sec(dn.num) >= 1735 && sec(dn.num) <= 1740 && await p.evaluate(`${H.card(BIKE)}.dataset.hold`) === '1800', JSON.stringify([sc.num, up.num, dn.num]));
+    await p.click('#holdStopBtn'); await p.waitForTimeout(200);
+    const lo = await p.evaluate(() => { const g = document.getElementById('holdAdjust'); return g ? g.querySelectorAll('button').length : 0; });
+    t.check(`the buttons stay on the screen for the next timer (${w}x${h})`, lo === 2, String(lo));
+
     t.check(`no page errors (${w}x${h})`, p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
