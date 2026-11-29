@@ -189,7 +189,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=16" data-fa="/assets/js/i18n-fa.js?v=47"></script>
+<script src="/assets/js/i18n.js?v=16" data-fa="/assets/js/i18n-fa.js?v=48"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -4337,6 +4337,8 @@
   .hold-phase.go { color: var(--mint); }
   .hold-set { margin: 14px 0 0; font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: rgba(255,255,255,.75); text-align: center; }
   .hold-controls .timer-ctrl-btn[hidden] { display: none; }
+  .hold-adjust { margin: 14px 0 0; }
+  .hold-adjust .timer-ctrl-btn { min-height: 48px; font-variant-numeric: tabular-nums; }   /* "− 0:30" and "+ 0:30": the step, in the clock's own words */
   .hold-controls .timer-ctrl-btn.btn-reset { flex: 1 1 0; }
   .hold-overlay.waiting .hold-controls .btn-start { min-height: 72px; font-size: var(--fs-title); }
   @media (max-height: 620px) { .hold-overlay .timer-ring { width: 220px; height: 220px; } .hold-overlay .timer-display { font-size: 104px; } .hold-overlay .timer-display.long { font-size: 84px; } }   /* display: a short phone */
@@ -7507,6 +7509,11 @@
       <div class="timer-inner"><div class="timer-display" id="holdDisplay"></div></div>
     </div>
     <div class="hold-set" id="holdSet"></div>
+    <!-- Make it shorter or longer (Amir, 2026-11-29): a timed exercise is a dose, and the athlete may want less or more today. This run only. -->
+    <div class="timer-controls hold-adjust" id="holdAdjust">
+      <button type="button" class="timer-ctrl-btn btn-add" id="holdLessBtn" onclick="holdAdjust(-1)" aria-label="Shorter">&minus;<span></span></button>
+      <button type="button" class="timer-ctrl-btn btn-add" id="holdMoreBtn" onclick="holdAdjust(1)" aria-label="Longer">+<span></span></button>
+    </div>
     <div class="timer-controls hold-controls">
       <button type="button" class="timer-ctrl-btn btn-start" id="holdGoBtn" data-sym="play" onclick="holdGoNow()" hidden>Start side 2</button>
       <button type="button" class="timer-ctrl-btn btn-reset" id="holdStopBtn" onclick="holdStopAll()">Stop</button>
@@ -24644,7 +24651,7 @@ let _holdLock = null;
 // The hold screen's clock: seconds under a minute ("45"), minutes and seconds from one ("4:00"), never "240" (Amir, 2026-11-29).
 function holdClock(n) { return n >= 60 ? Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0') : String(n); }
 function holdGate(card, row, btn, idx, name, total, day) {
-  const sec = parseInt(card.dataset.hold, 10);
+  let sec = parseInt(card.dataset.hold, 10);
   if (btn._now && btn._hold) holdStop(btn);                       // Guided's Done while it counts: the athlete said it is done, so the hold
                                                                   // stops first, or its own tick at 0 would untick the set again
   if (!sec || btn._now) return false;
@@ -24666,6 +24673,23 @@ function holdGate(card, row, btn, idx, name, total, day) {
   let phase = 0, t0 = Date.now(), lastN = null;
   const H = btn._hold = { waiting: false };
   holdGate.run = btn;
+  // Shorter / longer (holdAdjust()): the step follows the dose (a minute on a long one, ten seconds on a short one). It moves the time
+  // that is left in this hold, and every hold after it in this run (side 2). The card's own dose is never changed.
+  const step = sec >= 120 ? 60 : sec >= 60 ? 30 : 10;
+  const setLabel = () => { const s = step >= 60 ? holdClock(step) : '0:' + String(step).padStart(2, '0'); document.querySelectorAll('#holdAdjust span').forEach(e => { e.textContent = ' ' + s; }); };
+  setLabel();
+  H.adjust = dir => {
+    const delta = dir * step;
+    for (let i = phase; i < plan.length; i++) {
+      if (plan[i][0] !== 'hold') continue;
+      const elapsed = i === phase ? (Date.now() - t0) / 1000 : 0;
+      plan[i][1] = Math.max(plan[i][1] + delta, elapsed + 1, 5);
+    }
+    sec = Math.max(sec + delta, 5);
+    document.getElementById('holdSet').textContent = (row ? `Set ${idx + 1} of ${total} · ` : '') + (sec < 60 ? sec + ' s' : holdClock(sec)) + (sides ? ' / side' : '');
+    disp.classList.toggle('long', sec >= 600);
+    if (plan[phase][0] === 'wait') disp.textContent = holdClock(sec); else draw();
+  };
   btn.classList.add('holding');
   btn.classList.toggle('quiet', quiet);
   // the screen
@@ -24756,6 +24780,7 @@ function holdStopAll() {
   if (holdGate.run) holdStop(holdGate.run);
   else { const ov = document.getElementById('holdOverlay'); if (ov) ov.classList.remove('visible', 'waiting'); holdWake(false); }
 }
+function holdAdjust(dir) { const b = holdGate.run; if (b && b._hold && b._hold.adjust) b._hold.adjust(dir); }
 function holdGoNow() { const b = holdGate.run; if (b && b._hold && b._hold.waiting) b._hold.go(); }
 // The screen stays on while a hold runs: a 45 s plank outlasts most phones' screen lock.
 async function holdWake(on) {
