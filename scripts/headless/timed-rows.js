@@ -101,6 +101,11 @@ const tap = async (p, sel) => { await p.evaluate(`${sel}.scrollIntoView({ block:
     t.check(`a 30 minute timer shows − 1:00 and + 1:00 (${w}x${h})`, lab.join('|') === '− 1:00|+ 1:00', lab.join('|'));
     t.check(`+ adds a minute to what is left, − takes it off, the card's own dose stays (${w}x${h})`,
       sec(sc.num) >= 1795 && sec(up.num) >= 1855 && sec(up.num) <= 1860 && sec(dn.num) >= 1735 && sec(dn.num) <= 1740 && await p.evaluate(`${H.card(BIKE)}.dataset.hold`) === '1800', JSON.stringify([sc.num, up.num, dn.num]));
+    await p.click('#holdFinishBtn'); await p.waitForTimeout(300);
+    r = await row(p, BIKE); sc = await screen(p);
+    t.check(`Finish ticks the row at once and closes the screen (${w}x${h})`, r.checked && !r.holding && !sc.open, JSON.stringify([r, sc]));
+    await tap(p, tick(BIKE)); await p.waitForTimeout(300);   // unticked again
+    await tap(p, tick(BIKE)); await p.waitForTimeout(3400);
     await p.click('#holdStopBtn'); await p.waitForTimeout(200);
     const lo = await p.evaluate(() => { const g = document.getElementById('holdAdjust'); return g ? g.querySelectorAll('button').length : 0; });
     t.check(`the buttons stay on the screen for the next timer (${w}x${h})`, lo === 2, String(lo));

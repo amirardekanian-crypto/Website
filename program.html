@@ -189,7 +189,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=16" data-fa="/assets/js/i18n-fa.js?v=48"></script>
+<script src="/assets/js/i18n.js?v=16" data-fa="/assets/js/i18n-fa.js?v=49"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -4341,6 +4341,8 @@
   .hold-adjust .timer-ctrl-btn { min-height: 48px; font-variant-numeric: tabular-nums; }   /* "− 0:30" and "+ 0:30": the step, in the clock's own words */
   .hold-controls .timer-ctrl-btn.btn-reset { flex: 1 1 0; }
   .hold-overlay.waiting .hold-controls .btn-start { min-height: 72px; font-size: var(--fs-title); }
+  .hold-overlay.waiting .hold-controls { flex-wrap: wrap; }
+  .hold-overlay.waiting .hold-controls #holdGoBtn { flex: 1 1 100%; }   /* Start side 2 keeps the whole row; Finish and Stop sit under it */
   @media (max-height: 620px) { .hold-overlay .timer-ring { width: 220px; height: 220px; } .hold-overlay .timer-display { font-size: 104px; } .hold-overlay .timer-display.long { font-size: 84px; } }   /* display: a short phone */
   .timer-sound:focus-visible, .timer-x:focus-visible, .timer-min:focus-visible, .timer-overlay .timer-ctrl-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .timer-sound svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -7516,6 +7518,7 @@
     </div>
     <div class="timer-controls hold-controls">
       <button type="button" class="timer-ctrl-btn btn-start" id="holdGoBtn" data-sym="play" onclick="holdGoNow()" hidden>Start side 2</button>
+      <button type="button" class="timer-ctrl-btn btn-start" id="holdFinishBtn" onclick="holdFinishNow()" aria-label="Finish now. The exercise is ticked as done">Finish</button>
       <button type="button" class="timer-ctrl-btn btn-reset" id="holdStopBtn" onclick="holdStopAll()">Stop</button>
     </div>
   </div>
@@ -24779,6 +24782,12 @@ function holdStop(btn) {
 function holdStopAll() {
   if (holdGate.run) holdStop(holdGate.run);
   else { const ov = document.getElementById('holdOverlay'); if (ov) ov.classList.remove('visible', 'waiting'); holdWake(false); }
+}
+// Finish: done early. The clock stops and the row or set ticks by the very click the timer makes at 0 (Amir, 2026-11-29). Stop ticks nothing.
+function holdFinishNow() {
+  const b = holdGate.run; if (!b || !b._hold) return;
+  holdStop(b);
+  b._now = true; b.click(); b._now = false;
 }
 function holdAdjust(dir) { const b = holdGate.run; if (b && b._hold && b._hold.adjust) b._hold.adjust(dir); }
 function holdGoNow() { const b = holdGate.run; if (b && b._hold && b._hold.waiting) b._hold.go(); }
