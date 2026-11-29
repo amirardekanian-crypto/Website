@@ -2,6 +2,28 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-11-29-timer-every-timed-exercise",
+      "at": "2026-11-29T12:00:00Z",
+      "en": {
+        "title": "A timer for every timed exercise",
+        "items": [
+          "Warm-ups with a time, like March in Place for 4 minutes, now have the timer too. Tap the circle to start it.",
+          "At zero it ticks itself. Done early? Tap the number and it ticks right away.",
+          "A minute or more now shows as minutes, like 4:00."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "تایمر برای همهٔ حرکت‌های زمانی",
+        "items": [
+          "گرم‌کردن‌هایی که زمان دارن، مثل March in Place برای ۴ دقیقه، حالا تایمر دارن. برای شروع، دایره رو بزن.",
+          "وقتی به صفر برسه خودش تیک می‌خوره. زودتر تموم کردی؟ عدد رو بزن تا همون موقع تیک بخوره.",
+          "یک دقیقه یا بیشتر حالا به دقیقه نشون داده می‌شه، مثل ۴:۰۰."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-11-26-spare-on-home",
       "at": "2026-11-26T23:00:00Z",
       "en": {
