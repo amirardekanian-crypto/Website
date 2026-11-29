@@ -675,8 +675,8 @@
 // Hold Serve's, is not Next up, reads Counts from last week on its row, and the week-done extra comes when it completes the week.
 // v311: program.html and i18n-fa.js (?v=47) changed: every timed exercise has its timer. A timed warm-up row's circle opens the hold screen and
 // ticks the row at 0; a clock of a minute or more reads 4:00.
-// v312: program.html and i18n-fa.js (?v=48) changed: the hold screen has a shorter / longer button, so an athlete sets the time of a timed exercise.
-const CACHE = 'aap-v312';
+// v313: the hold screen has a Finish button (done early: ticks the row or set). v312: program.html and i18n-fa.js (?v=48) changed: the hold screen has a shorter / longer button, so an athlete sets the time of a timed exercise.
+const CACHE = 'aap-v313';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 const SHELL = [
@@ -717,7 +717,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=16',
-  '/assets/js/i18n-fa.js?v=48',
+  '/assets/js/i18n-fa.js?v=49',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',
