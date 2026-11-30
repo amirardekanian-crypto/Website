@@ -4779,6 +4779,15 @@ function openAthlete(id, sub, day, completedOn) {
   location.hash = 'a/' + encodeURIComponent(id) + '/' + (sub || 'work');
 }
 window.openAthlete = openAthlete;
+// One note, from a row in the athlete header's Needs you: The work, that day's card opened on that session (or, for a session from an earlier
+// cycle, its log under Earlier cycles), scrolled to, and marked read. Already on The work the address does not change, so it draws here.
+function openNote(id, day, completedOn) {
+  const target = '#a/' + encodeURIComponent(id) + '/work';
+  _pendingFocus = { id, day: Number(day), on: completedOn };
+  if (location.hash === target) render(); else location.hash = target;
+  return false;
+}
+window.openNote = openNote;
 // Discharge the backlog in one action. Only touches notes that arrived before the
 // window and are still 'new' — nothing recent, and nothing already handled.
 async function clearNoteBacklog() {
@@ -8030,7 +8039,11 @@ function earlierCyclesHtml(D, earlier) {
       part ? aChip(partialLabel(s.status), 'watch', 'alert') : aChip('Complete', 'good', 'check')];
     if (s.session_rpe != null) bits.push(aChip('effort ' + s.session_rpe + '/10', '', 'pulse') + mark);
     if (s.duration_min != null) bits.push(aChip(s.duration_min + ' min', '', 'clock'));
-    return `<details class="rawlog" id="${uid}"><summary>${bits.join(' ')}</summary>
+    // A note on an earlier session shows here too, with its Mark read, so a note opened from Needs you is on screen wherever it is.
+    const note = sessionHasNote(s) ? `<div class="daynote"><div class="dn-txt" dir="auto">“${esc(sessionNoteText(s))}”</div>${sessionNeedsReply(s)
+      ? `<div class="note-actions"><button class="btn sm" onclick="markNoteRead(${jsq(D.athleteId)}, ${Number(s.day)}, ${jsq(s.completed_on)})">Mark read</button></div>` : '<div class="dn-read">read</div>'}</div>` : '';
+    if (sessionNeedsReply(s)) bits.push(aChip('note to read', 'watch', 'msg'));
+    return `<details class="rawlog" id="${uid}"><summary>${bits.join(' ')}</summary>${note}
       <div class="elog-body">${D.logsErr ? 'The log did not load.' : esc(exerciseLogPart(s.summary))}</div>
       <div class="note-actions"><button class="btn sm" onclick="hideSession(${jsq(D.athleteId)}, ${Number(s.day)}, ${jsq(s.completed_on)})">Hide this log</button></div>
     </details>`;
@@ -8277,12 +8290,23 @@ function needsLineHtml(a) {
   const need = (a.reasons || []).concat(a.quietFlags || []);
   const noNum = a.tier === 'coached' && !(a.contact && String(a.contact.whatsapp || '').trim());
   const goal = goalLineHtml(a);
-  if (!need.length && !noNum && !goal) return '';
+  if (!need.length && !noNum && !goal && !(a.needReplySessions || []).length) return '';
   // Mark all read: every note of theirs still new, the recent and the older (a.needReplySessions), in one tap.
   const unread = (a.needReplySessions || []).length;
   const icoOf = r => ({ note: 'msg', cycle: 'pen', renew: 'pen', sync: 'alert', login: 'info' }[r.key] || (/login/.test(r.text) ? 'info' : 'flag'));
   const first = need.findIndex(r => r.tone === 'warn');
-  const rows = need.map((r, i) => `<a class="dn-row${r.tone === 'warn' ? ' warn' : ''}${i === first ? ' primary' : ''}" href="#a/${encodeURIComponent(a.id)}/${encodeURIComponent(r.sub || 'file')}">${aIco(icoOf(r))}<span class="dn-t">${esc(String(r.text).charAt(0).toUpperCase() + String(r.text).slice(1))}</span></a>`).join('');
+  // Every unread note is its own row, with its day, date and words, and opens that session (Amir, 2026-11-30: "i should be able to see the different notes,
+  // and their location ... clickable"). It lists every note Mark all read clears (recent and older), so the box and the button count the same notes; the one
+  // "N notes to read" row it replaces stays reasonsOf()'s, for Today and the roster.
+  const notes = a.needReplySessions || [], cutN = addDays(todayKey(), -NEEDS_WINDOW_DAYS);
+  const noteRows = (isFirst) => notes.map((s, j) => {
+    const words = sessionNoteText(s), short = words.length > 90 ? words.slice(0, 88) + '…' : words;
+    const old = noteArrivedOn(s) < cutN ? ' · older' : '';
+    return `<a class="dn-row warn dn-note${isFirst && j === 0 ? ' primary' : ''}" href="#a/${encodeURIComponent(a.id)}/work" onclick="return openNote(${jsq(a.id)}, ${Number(s.day)}, ${jsq(s.completed_on)})" title="Open Day ${esc(s.day)}, ${esc(prettyDate(s.completed_on))}">${aIco('msg')}<span class="dn-t">Note · Day ${esc(s.day)} · ${esc(dayMonth(s.completed_on))}${old}<small dir="auto">“${esc(short)}”</small></span></a>`;
+  }).join('');
+  const rows = need.map((r, i) => r.key === 'note' && notes.length ? noteRows(i === first) : `<a class="dn-row${r.tone === 'warn' ? ' warn' : ''}${i === first ? ' primary' : ''}" href="#a/${encodeURIComponent(a.id)}/${encodeURIComponent(r.sub || 'file')}">${aIco(icoOf(r))}<span class="dn-t">${esc(String(r.text).charAt(0).toUpperCase() + String(r.text).slice(1))}</span></a>`).join('')
+    // Older notes alone give no reason (reasonsOf() counts the last NEEDS_WINDOW_DAYS days), but Mark all read counts them: they are listed too.
+    + (need.some(r => r.key === 'note') ? '' : noteRows(first === -1));
   const wa = noNum ? `<a class="dn-row" href="#a/${encodeURIComponent(a.id)}/file">${aIco('msg')}<span class="dn-t">Add their WhatsApp<small>No number saved</small></span></a>` : '';
   return `<div class="det-need"><div class="dn-h"><h3>Needs you</h3>${unread ? `<button class="btn sm quiet" onclick="markAllRead(${jsq(a.id)})" title="Clear all ${unread} new note${unread === 1 ? '' : 's'} of ${esc(a.name)} without opening each day">Mark all read</button>` : ''}</div>
     ${rows}${goal ? `<div class="dn-goal">${goal}</div>` : ''}${wa}</div>`;
@@ -8391,7 +8415,11 @@ async function renderDetail(athleteId, sub) {
     const pf = _pendingFocus;
     _pendingFocus = null;
     autoReadSession(_D.history.find(h => Number(h.day) === pf.day && (!pf.on || h.completed_on === pf.on)));   // opened from a note or Came in: it has been seen
-    if (el) el.scrollIntoView({ block: 'start' });
+    // A session from before this cycle is not on a day card: open its log under Earlier cycles instead.
+    const startOn = a.cycle && a.cycle.start ? String(a.cycle.start) : null;
+    const ec = pf.on && startOn && String(pf.on) < startOn ? document.getElementById(('eh_' + athleteId + '_' + pf.day + '_' + pf.on).replace(/[^a-z0-9]/gi, '_')) : null;
+    if (ec) { const box = document.getElementById('earlier-cycles'); if (box) box.open = true; ec.open = true; ec.scrollIntoView({ block: 'start' }); }
+    else if (el) el.scrollIntoView({ block: 'start' });
   }
 }
 // ── What the coach typed or opened in an athlete's tab survives a redraw (audit FILE-9, pile B4) ───────────────────────────────

@@ -5377,7 +5377,7 @@ S['look-a-header-read'] = async (b) => {
   check(r, 'the bar is today\'s share of the cycle (8 of 28 days)', pct === Math.round(8 / 28 * 100), pct);
   // 3. Needs you: rows with icons, the first warning primary, each a link; the goal line inside the box.
   const rows = await page.locator('.dethead .det-need .dn-row').evaluateAll(es => es.map(e => ({ t: e.textContent.trim(), href: e.getAttribute('href'), cls: e.className, ico: !!e.querySelector('svg'), h: e.getBoundingClientRect().height, btn: /\bbtn\b/.test(e.className) })));
-  check(r, 'Needs you: the note row is the blue primary row, links to The work, has an icon, is at least 44 px and is not a .btn', rows.some(x => /note to read/.test(x.t) && /^\d/.test(x.t) && x.href === '#a/ava_test/work' && /primary/.test(x.cls) && /warn/.test(x.cls) && x.ico && x.h >= 44 && !x.btn), rows);
+  check(r, 'Needs you: the note row (each note its own row since 2026-11-30: its day and its words) is the blue primary row, links to The work, has an icon, is at least 44 px and is not a .btn', rows.some(x => /^Note · Day \d/.test(x.t) && /squats felt heavy/.test(x.t) && x.href === '#a/ava_test/work' && /primary/.test(x.cls) && /warn/.test(x.cls) && x.ico && x.h >= 44 && !x.btn), rows);
   check(r, 'the box has the title "Needs you", the goal line as a row and "Add their WhatsApp" linking to the File', /^Needs you/.test(await txt('.det-need')) && (await page.locator('.det-need .dn-goal #goalLine').count()) === 1
     && rows.some(x => /Add their WhatsApp/.test(x.t) && x.href === '#a/ava_test/file'), rows);
   // 4. An ended cycle.
@@ -8363,6 +8363,19 @@ S['today-note-clears'] = async (b) => {
   const left = (await L.db(page)).session_history.filter(h => h.athlete_id === 'ben_test' && h.day_note && h.coach_status === 'new').length;
   check(r, 'it marks every one of them read by key (one update each, no confirm), the older one too', u.length === 3 && left === 0 && !log.dialogs.some(d => d.type === 'confirm'), { updates: u.length, left, dialogs: log.dialogs });
   check(r, 'a toast says "3 notes marked read", the button is gone and Ben is out of Needs you', /^3 notes marked read$/.test(await L.toastText(page)) && (await page.locator('.det-need .btn', { hasText: 'Mark all read' }).count()) === 0 && (await page.evaluate(() => S.ath.ben_test.needReplySessions.length)) === 0, await L.toastText(page));
+  // Each note its own row in Needs you, clickable to its session (Amir, 2026-11-30: "i dont wanna waste time searching for the note")
+  await page.evaluate(t => { const base = { athlete_id: 'ben_test', athlete_name: 'Ben Example', status: 'Complete', session_rpe: 6, duration_min: 30, readiness: null, focus: '', summary: '', log: null, coach_status: 'new', updated_at: new Date().toISOString() };
+    window.__DB.session_history.push(Object.assign({}, base, { day: 1, completed_on: addDays(t, -6), day_note: 'Fixture: note C' }), Object.assign({}, base, { day: 2, completed_on: addDays(t, -3), day_note: 'Fixture: note D' }), Object.assign({}, base, { day: 3, completed_on: addDays(t, -50), day_note: 'Fixture: an older one', updated_at: addDays(t, -50) + 'T10:00:00.000Z' })); }, today);
+  await page.evaluate(() => refetch(['hist'])); await L.settle(page, 800);
+  const nrows = await page.locator('.det-need .dn-note').evaluateAll(es => es.map(e => e.textContent.replace(/\s+/g, ' ').trim()));
+  check(r, 'Needs you lists every unread note as its own row, with its day, its date and its words, the older one too', nrows.length === 3 && /Day 1/.test(nrows.join('|')) && /note C/.test(nrows.join('|')) && /Day 2/.test(nrows.join('|')) && /note D/.test(nrows.join('|')) && /older one/.test(nrows.join('|')) && /older/.test(nrows.find(t => /older one/.test(t)) || ''), nrows);
+  check(r, 'and the Mark all read count matches the rows', /all 3 new notes/.test(await page.locator('.det-need .btn', { hasText: 'Mark all read' }).getAttribute('title') || ''), '');
+  n0 = await L.nCalls(page);
+  await page.locator('.det-need .dn-note', { hasText: 'note D' }).click(); await L.settle(page, 1000);
+  u = await upd(n0);
+  const d3 = await page.evaluate(t => addDays(t, -3), today);
+  check(r, 'tapping a note opens that day on that session and marks only it read', u.length === 1 && u[0].filters.some(f => /^day\.eq\.2$/.test(f)) && (await status('ben_test', 2, d3)) === 'read' && (await page.evaluate(() => !!_workOpen[2] && location.hash === '#a/ben_test/work')), u.map(x => x.filters));
+  check(r, 'the row is gone and the other two stay', (await page.locator('.det-need .dn-note').count()) === 2, '');
   check(r, 'no fail bar, no page errors', !(await L.failText(page)) && !log.errors.length, log.errors);
   await page.context().close();
   return r;
