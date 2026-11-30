@@ -113,6 +113,23 @@ Every function and its reason goes in the map.
   screen works stays in `PROGRAM-APP.md`, and the first-timer's walk-through stays in
   `docs/record/CLIENT-APP-MAP.md`. The map points at them, so the descriptions can't drift
   apart.
+- **A layer above the four doc layers, not a reshuffle of them** (Claude, after looking
+  across all 464 docs on 2026-11-30). The layers in `docs/README.md` are built for someone
+  building one part, and pre-commit guards hold them together. What's missing is a top-down
+  view for a person: products → journey → functions → evidence. That is the system map, and it
+  links down into the existing layers.
+- **A claims ledger inside the map.** The public claims live in at least five places:
+  - `Content/PRODUCT.md` and `Content/HOW-IT-WORKS.md` (last changed 2026-10-17);
+  - `Content/CHATBOT-FACTS.md`;
+  - `Content/video-my-system-script.md`;
+  - the site pages;
+  - the ads.
+
+  Each claim gets one row saying which function delivers it and whether that's true today:
+  backed, partly, or not yet. `HOW-IT-WORKS.md` promises "a real weekly check-in" every week,
+  for example. That can't be true for a self-guided course buyer, so the ledger has to say
+  which product each claim is about. Later, a guard can keep the ledger and the pages in step,
+  the way `scripts/check_twins.js` does for the app.
 - **Four stages his list didn't name yet:**
   - week 0 (the first tests);
   - the finish (the final tests, the verdict, the refund or the next programme);
