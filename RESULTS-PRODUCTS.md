@@ -52,6 +52,7 @@ mostly a new combination of these parts, not a new build.
 | **The test library** | each test with setup, steps, how to record it, and its **real-change number** | the TPS course's `tests` row in `tps_content` |
 | **The education** | lessons, Farsi + English | `tps_content` `learn*` rows, `course_en` |
 | **The app shells** | the course app (`/tennis/app/`), the athlete app (`program.html`), the testing app | [`FARSI-PRODUCTS.md`](FARSI-PRODUCTS.md), [`PROGRAM-APP.md`](PROGRAM-APP.md) |
+| **The session log** | every finished session with its log, saved to the server and never lost on the way | `program.html` → `session_history`. The course app doesn't have it yet |
 | **Accountability** | the month-by-month activity view and the adherence number. **Not built yet** | see *The accountability view* below |
 | **The guarantee machinery** | baseline, final test, adherence, verdict. **Not built yet** | see *The guarantee* below |
 
@@ -67,6 +68,12 @@ exactly that).
 - If they did and didn't improve at what the product is built for, Amir **pays them back or
   gives them their next programme free**.
 - **The offer is money back** (Amir, 2026-11-30). The free next programme is not the promise.
+- **The refund is in the athlete's own currency** (Amir, 2026-11-30): toman back for toman,
+  dollars back for dollars.
+- **The athlete may choose a free next programme instead of the refund** (Amir, 2026-11-30).
+  It is their choice, never pushed on them.
+- **Sickness or a trip pauses the programme, for at most 14 days at a time** (Amir,
+  2026-11-30). How many times is still open: see *Pauses* below.
 
 **Proposed (Claude, 2026-11-30). None of this is decided yet:**
 
@@ -81,15 +88,10 @@ exactly that).
    6-month coaching tiers. The one-month tier is too short for trained players, since a 4-week
    gain can be smaller than the test's noise. Leaving it out also nudges buyers to the longer
    tiers.
-4. ~~Lead with "next programme free".~~ Amir chose money back instead (see Decided above).
-   What follows from that, still proposed:
-   - Refund the price paid, in the currency it was paid in. For toman paid by card, that means a
-     card-to-card transfer back.
-   - The athlete may *choose* a free next programme instead of the refund, but it is never
-     pushed on them.
-   - Pay within 14 days of a valid claim.
+4. **Pay within 14 days of a valid claim.** For toman paid by card, that means a card-to-card
+   transfer back.
 5. **Written exceptions:**
-   - Injury or illness pauses the clock. It doesn't cancel the guarantee.
+   - A pause (see *Pauses* below) moves the end date. It doesn't cancel the guarantee.
    - The final tests are done the protocol's way (video or in the app).
    - They claim within 7 days of the end.
    - One guarantee per athlete.
@@ -105,6 +107,30 @@ exactly that).
 gain would pass the guarantee without proving anything. That is easy to pass but not honest.
 The kids products should promise skills and coordination checks that growth doesn't hand them,
 and should keep showing height next to the results (the course already does this for under-18s).
+
+### Pauses
+
+**Decided (Amir, 2026-11-30):** sickness or a trip pauses the programme, for at most 14 days at
+a time.
+
+**Proposed (Claude, 2026-11-30):**
+- **How many: one pause for every two months of programme, rounded up.** That gives 2 on the
+  course (16 weeks) and on the 3-month tier, and 3 on the 6-month tier. At 14 days each, the
+  course can stretch by 4 weeks at most. The same rule works for any future product, whatever
+  its length.
+- **Why there's a limit at all.** After a few weeks without training, fitness starts to fade
+  (the yo-yo first), so the final test stops being a fair test of the programme. And a
+  money-back promise can't stay open forever.
+- **A pause stops the clock. It doesn't delete sessions.** The programme picks up where it
+  stopped, and the end date moves back by the same number of days. So a pause can't hide
+  skipped sessions; it only moves them later.
+- **No reason or proof asked.** Sick, a trip, exams, a family thing: all count. Asking for
+  proof makes honest people feel accused, and the limit already stops abuse. (This widens
+  Amir's "sickness or a trip".)
+- **Start it the day it happens, or up to 3 days after.** Nobody plans a fever.
+- **Pauses can't be joined end to end.** One stretch off longer than 14 days (a real injury,
+  surgery, a long illness) sets the guarantee aside for that programme. The rest of the
+  programme waits for them, free, until they're back.
 
 ## How a result is measured
 
@@ -130,6 +156,21 @@ server copy wins if they ever differ):
 | `strength-check` | estimated max (same RM each time) | 5 kg |
 | `height` | under-18s only, monthly; context, not a score | — |
 
+## Using the results in ads
+
+**Decided (Amir, 2026-11-30):** the test results are saved on the server, and the pooled
+results are used to advertise the products.
+
+**Proposed (Claude, 2026-11-30):**
+- **Say exactly who the number is about.** For example: "Players who did 85% of the work ran
+  20 m 0.24 s faster on average (82 players)." That's the same condition as the guarantee,
+  the real number of players, and nobody left out because their result was poor. A
+  performance claim in an ad has to be backed by evidence, and this is the evidence.
+- **Consent.** The terms and the privacy notice say that anonymous, pooled results are used to
+  show what the products do. Anything with a name, a face or a video needs the athlete's own
+  yes, every time.
+- **Idea, not built:** a results page on the site that updates itself from the server.
+
 ## The first product: TPS General Athleticism (16 weeks)
 
 **Decided (Amir, 2026-11-30):** the course is the first product the guarantee goes on. It has
@@ -141,11 +182,22 @@ many tests, and we have to pick the ones related to the promise.
 but don't decide the guarantee. Over 16 weeks of 85% adherence, missing on all of those would be
 rare, so the risk is small and the promise is still real.
 
-**Open for the course:**
-- Does the course app log each session as finished with its numbers? The adherence number needs
-  that. If it doesn't, that is the first build.
-- Where do the test results live: on the server, or only on the phone? The verdict has to be
-  read from somewhere Amir can see.
+**Decided (Amir, 2026-11-30):** the course records each finished session with its log, the
+way `program.html` does, and the test results are saved on the server.
+
+**Not built yet** (checked 2026-11-30). The course app only loads its content and checks the
+login (`tps_content`, `tps_accounts`). It saves nothing about training to the server: the
+warm-up ticks are never saved, and tests are written down on paper. So the first builds are:
+1. Save each finished session with its log to the server, never lost on the way (the same
+   rule as `program.html`).
+2. Type the test results into the app and save them to the server.
+3. Work out the baseline, the adherence number and the verdict from those two.
+
+**Proposed, and the first decision to make:** build this into the course app, or run the
+course inside `program.html`, which already does all of it? With six products planned, one app
+that runs every product costs far less over two years than six apps that each need their own
+logging, saving, offline mode, reminders and activity view. Decide this before building
+anything.
 
 ## The accountability view
 
@@ -158,6 +210,7 @@ accountable by it. Something like this already exists in the habit side (AA Proo
   month's adherence percentage against the 85% line, and the months before it.
 - The same view in the coach dashboard for each athlete.
 - Built once in the shared engine, so every product gets it.
+- Paused days show as paused, not missed, with the number of pauses left.
 
 The design follows the usual round: three visual directions, with one marked as the pick.
 
@@ -184,6 +237,9 @@ The design follows the usual round: three visual directions, with one marked as 
 - Which coaching tiers carry the guarantee? (Proposed: 3 and 6 months.)
 - The course's promise tests. (Proposed: 2 of the 4 court tests above.)
 - Which product after the course?
+- How many pauses? (Proposed: one for every two months of programme, rounded up.)
+- One app that runs every product, or one app each? (Proposed: one. Decide before building the
+  course's session log.)
 
 ## Change log
 
@@ -191,3 +247,12 @@ The design follows the usual round: three visual directions, with one marked as 
   The guarantee rules, promise tests and accountability view proposed, not decided. The course's
   tests copied from the server.
 - **2026-11-30**: Amir decided the offer is money back, not a free next programme.
+- **2026-11-30**: Amir decided:
+  - the refund is in the athlete's own currency;
+  - the athlete may choose a free next programme instead;
+  - sickness or a trip pauses the programme for up to 14 days at a time;
+  - the course records sessions and test results on the server, and the pooled results
+    advertise the products.
+
+  Found that the course app saves no sessions or tests yet. Proposed the pause count, the
+  rules for using results in ads, and the one-app question.
