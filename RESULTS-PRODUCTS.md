@@ -66,6 +66,7 @@ exactly that).
 - The condition is doing **about 85–90%** of what is prescribed.
 - If they did and didn't improve at what the product is built for, Amir **pays them back or
   gives them their next programme free**.
+- **The offer is money back** (Amir, 2026-11-30). The free next programme is not the promise.
 
 **Proposed (Claude, 2026-11-30). None of this is decided yet:**
 
@@ -80,10 +81,13 @@ exactly that).
    6-month coaching tiers. The one-month tier is too short for trained players, since a 4-week
    gain can be smaller than the test's noise. Leaving it out also nudges buyers to the longer
    tiers.
-4. **Lead with "next programme free".** It costs Amir time, not cash, and it keeps the athlete.
-   Most people who miss were close, and one more programme gets them there. Refunds are awkward
-   when people pay in toman by card. Cash back could still be the headline on the most
-   expensive tier.
+4. ~~Lead with "next programme free".~~ Amir chose money back instead (see Decided above).
+   What follows from that, still proposed:
+   - Refund the price paid, in the currency it was paid in. For toman paid by card, that means a
+     card-to-card transfer back.
+   - The athlete may *choose* a free next programme instead of the refund, but it is never
+     pushed on them.
+   - Pay within 14 days of a valid claim.
 5. **Written exceptions:**
    - Injury or illness pauses the clock. It doesn't cancel the guarantee.
    - The final tests are done the protocol's way (video or in the app).
@@ -175,7 +179,7 @@ The design follows the usual round: three visual directions, with one marked as 
 
 ## Open questions for Amir
 
-- Pay back or next programme free: which leads, and does either depend on the tier?
+- Money back on every product and tier that carries the guarantee, or only some?
 - 85% or 90%? (Proposed: 85%, measured by the app.)
 - Which coaching tiers carry the guarantee? (Proposed: 3 and 6 months.)
 - The course's promise tests. (Proposed: 2 of the 4 court tests above.)
@@ -186,3 +190,4 @@ The design follows the usual round: three visual directions, with one marked as 
 - **2026-11-30**: started. The idea, the product family and the shared engine decided by Amir.
   The guarantee rules, promise tests and accountability view proposed, not decided. The course's
   tests copied from the server.
+- **2026-11-30**: Amir decided the offer is money back, not a free next programme.
