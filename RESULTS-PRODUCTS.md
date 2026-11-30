@@ -33,7 +33,7 @@ engine. This list is the plan as Amir described it. Names and order are not fina
 
 | Product | The result it promises | Who for | Status |
 |---|---|---|---|
-| General athleticism (the TPS course) | better across the board: jump, speed, change of direction, fitness, strength | tennis & padel players | **exists**: 16 weeks, 4 blocks, tests built in. First product the guarantee goes on |
+| General athleticism (the TPS course) | better across the board: jump, speed, change of direction, fitness, strength | tennis & padel players | **exists**: 16 weeks, 4 blocks, tests built in. First product the guarantee goes on. Moving into `program.html` |
 | Get to every ball | faster first step, faster change of direction, better court coverage | tennis & padel players | idea |
 | Energy for a third set | they can still move and hit hard late in a long match | tennis & padel players | idea |
 | Move freely on court | more mobile, lower and longer on court | tennis & padel players | idea |
@@ -46,13 +46,18 @@ engine. This list is the plan as Amir described it. Names and order are not fina
 **Decided (Amir, 2026-11-30):** every product reuses what is already built. A new product is
 mostly a new combination of these parts, not a new build.
 
+**Decided (Amir, 2026-11-30): `program.html` is the one app for every product.** If it has a
+system, we use it. If the system needs an upgrade, we upgrade it. If it's missing, we build it.
+
 | Part | What it is today | Where |
 |---|---|---|
 | **The Spine** | one record per exercise: steps, cues, regressions, progressions, alternatives | `public.exercises`, `/spine` skill |
 | **The test library** | each test with setup, steps, how to record it, and its **real-change number** | the TPS course's `tests` row in `tps_content` |
 | **The education** | lessons, Farsi + English | `tps_content` `learn*` rows, `course_en` |
-| **The app shells** | the course app (`/tennis/app/`), the athlete app (`program.html`), the testing app | [`FARSI-PRODUCTS.md`](FARSI-PRODUCTS.md), [`PROGRAM-APP.md`](PROGRAM-APP.md) |
-| **The session log** | every finished session with its log, saved to the server and never lost on the way | `program.html` → `session_history`. The course app doesn't have it yet |
+| **The app** | `program.html` runs every product. The course app (`/tennis/app/`) moves into it. The testing app stays the coaches' tool | [`PROGRAM-APP.md`](PROGRAM-APP.md), [`FARSI-PRODUCTS.md`](FARSI-PRODUCTS.md) |
+| **The session log** | every finished session with its log, saved to the server and never lost on the way | `program.html` → `session_history`. The course gets it by moving in |
+| **Readiness** | the day's check-in. It changes the day, never the programme (REC-2) | `program.html` |
+| **Test results** | a results table on the server, built for the testing app and still empty | `assess_results` (whether to reuse it is open) |
 | **Accountability** | the month-by-month activity view and the adherence number. **Not built yet** | see *The accountability view* below |
 | **The guarantee machinery** | baseline, final test, adherence, verdict. **Not built yet** | see *The guarantee* below |
 
@@ -102,6 +107,10 @@ exactly that).
 7. **Price the risk before advertising it.** Pull every athlete's real adherence from
    `session_history` to see what share would hit 85% and whether they improved. That gives the
    real cost and shows whether 85% is the right line.
+8. **Self-reported tests can be gamed.** In a self-guided product the athlete types in both the
+   starting and the final number, and a refund pays them to do worse at the end. So a claim
+   needs the final test day on video, and Amir checks it against the logs. Someone whose logged
+   squat went up 15 kg didn't stay the same athlete.
 
 **Kids (Proposed).** Children improve on jump and sprint tests just by growing, so a growth-only
 gain would pass the guarantee without proving anything. That is easy to pass but not honest.
@@ -110,14 +119,21 @@ and should keep showing height next to the results (the course already does this
 
 ### Pauses
 
-**Decided (Amir, 2026-11-30):** sickness or a trip pauses the programme, for at most 14 days at
-a time.
+**Decided (Amir, 2026-11-30):**
+- Sickness or a trip pauses the programme, for at most 14 days at a time.
+- **2 pauses on the course.** Competing counts as a reason to pause.
 
 **Proposed (Claude, 2026-11-30):**
-- **How many: one pause for every two months of programme, rounded up.** That gives 2 on the
-  course (16 weeks) and on the 3-month tier, and 3 on the 6-month tier. At 14 days each, the
-  course can stretch by 4 weeks at most. The same rule works for any future product, whatever
-  its length.
+- **How many on everything else: one pause for every two months of programme, rounded up.**
+  That matches the course's 2, and gives 2 on the 3-month tier and 3 on the 6-month tier. At
+  14 days each, the course can stretch by 4 weeks at most.
+- **Push-back on competing: most competing shouldn't use up a pause.** A competitive player may
+  play a tournament most weeks, so two pauses could be gone in a fortnight. A real coach
+  doesn't stop the programme for a tournament; they change the week. So the athlete taps "I'm
+  competing this week" and gets that week's match version: shorter, lighter, nothing that
+  leaves the legs heavy. It counts toward the 85%. A pause is for when they can't train at
+  all, like a long tournament trip. The athlete taps it themselves. The app never asks for
+  their match calendar or ties a session to a weekday (SES-17).
 - **Why there's a limit at all.** After a few weeks without training, fitness starts to fade
   (the yo-yo first), so the final test stops being a fair test of the programme. And a
   money-back promise can't stay open forever.
@@ -126,7 +142,7 @@ a time.
   skipped sessions; it only moves them later.
 - **No reason or proof asked.** Sick, a trip, exams, a family thing: all count. Asking for
   proof makes honest people feel accused, and the limit already stops abuse. (This widens
-  Amir's "sickness or a trip".)
+  Amir's "sickness, a trip or competing".)
 - **Start it the day it happens, or up to 3 days after.** Nobody plans a fever.
 - **Pauses can't be joined end to end.** One stretch off longer than 14 days (a real injury,
   surgery, a long illness) sets the guarantee aside for that programme. The rest of the
@@ -187,17 +203,93 @@ way `program.html` does, and the test results are saved on the server.
 
 **Not built yet** (checked 2026-11-30). The course app only loads its content and checks the
 login (`tps_content`, `tps_accounts`). It saves nothing about training to the server: the
-warm-up ticks are never saved, and tests are written down on paper. So the first builds are:
-1. Save each finished session with its log to the server, never lost on the way (the same
-   rule as `program.html`).
-2. Type the test results into the app and save them to the server.
-3. Work out the baseline, the adherence number and the verdict from those two.
+warm-up ticks are never saved, and tests are written down on paper.
 
-**Proposed, and the first decision to make:** build this into the course app, or run the
-course inside `program.html`, which already does all of it? With six products planned, one app
-that runs every product costs far less over two years than six apps that each need their own
-logging, saving, offline mode, reminders and activity view. Decide this before building
-anything.
+**Decided (Amir, 2026-11-30): the course moves into `program.html`** (see *The shared engine*).
+`program.html` already has:
+- the session log that never loses a session;
+- readiness check-ins;
+- the Spine;
+- Farsi, right to left;
+- reminders;
+- the Crew.
+
+What the course needs on top of that:
+1. The 16-week path as one programme, with every week and progression visible from day one.
+2. The tests, typed into the app and saved to the server. The testing app already has an
+   empty results table (`assess_results`) that may do the job.
+3. The baseline, the adherence number and the verdict.
+4. The smart rules (see *The smart programme* below).
+5. The pause button and the activity view.
+6. The course's lessons.
+
+## The smart programme: it adjusts like a coach
+
+**Decided (Amir, 2026-11-30):**
+- The course is completely self-guided and easy to use.
+- The whole 16-week path is clear from day one: every block, every progression, every test
+  week, what comes next.
+- It is as smart as we can make it. It uses the athlete's logs, readiness check-ins and test
+  results to change the programme the way a real coach would.
+
+**Proposed (Claude, 2026-11-30):**
+- **The map is fixed; the steps adjust.** A clear path and a programme that changes itself pull
+  against each other. If the app rewrites the plan, the path the athlete saw on day one stops
+  being true. So the 16-week map never changes: the blocks, the goals, the test weeks, what
+  progresses to what. Only the dose inside it moves: the weight, the sets, the easier or harder
+  version from the Spine. Amir's REC-2 already says this for readiness ("Readiness changes the
+  day in three ways, and never the programme"). The smart programme applies that idea to
+  everything.
+- **Smart means Amir's own rules, written as code**, not an AI that decides. A rule gives the
+  same answer every time, can be tested and explained, and Amir can change it. A guarantee
+  needs that. The rules come from the rule index in `.claude/COACHING-PRINCIPLES.md`, and a new
+  one goes into the index first.
+- **Every change says why, in Amir's voice** (COM-3): "Last week's squat felt easy, so it's
+  2.5 kg heavier today." That's what makes it feel like a coach, and it teaches the athlete.
+- **The first rules, few on purpose:**
+  1. **Load:** logged reps and RPE decide whether the next session's weight goes up, stays or
+     comes down. I found no automatic load changes in `program.html` today, so this one is
+     new.
+  2. **Readiness:** the day's check-in changes the session the way REC-2 already describes.
+  3. **Coming back:** after a pause or 7+ days off, the first sessions back are lighter, then
+     the plan carries on.
+  4. **Pain:** the athlete flags pain, and that exercise swaps to its easier version from the
+     Spine or stops. Red flags send them to a professional. Never progress through pain.
+  5. **Competing:** a match week gets that week's match version (see *Pauses*).
+  6. **Tests:** the week 4, 8 and 12 results shift the next block's emphasis inside the map.
+     Little change on the yo-yo, for example, means more conditioning in the next block.
+- **Ship the first rules, then learn.** Every change the app makes is logged where Amir can see
+  it in the coach dashboard. Once the first players finish, the data shows which rules helped,
+  and the next rules come from that rather than from guessing.
+- **What counts toward the 85%** is whatever the app prescribed that day. If readiness turned a
+  session into its short version, doing the short version counts as done.
+- **Two things stay human in a self-guided product:** red flags (pain that needs a
+  professional) and guarantee claims. Everything else is self-serve.
+
+## One app, different shapes
+
+**Asked by Amir (2026-11-30):** can the app look different for different users, for example
+with or without the Crew? Whether course buyers join the Crew is not decided.
+
+**Yes, and the app already does it in a small way.** The Crew tab, its card in the guide and
+the "What the crew sees" door only appear when `crewOn()` allows it (it's off in the demo
+today), and under-13s already get a different profile. A product setting is one more condition
+in the same places.
+
+**Proposed (Claude, 2026-11-30):**
+- **Each product is an edition:** a small record on the server with the product's name, its
+  cover art and which parts are on (Crew, Career Mode, habits, lessons, tests, the guarantee
+  tracker, coach messages). Each account points at one edition, and the app reads it at
+  sign-in. Same code, different shape.
+- **The server decides too, not just the screen.** Hiding the Crew tab isn't enough. The server
+  must also keep people out of crews they don't belong to: who sees whose name, face and
+  sessions.
+- **One look.** An edition changes the name, the art and which parts show. The brand rules
+  stay (clay is the only accent, no yellow), so every product is still recognisably Amir's.
+- **My lean on the Crew for course buyers:** a crew of their own, made of the people who
+  started the same month. They're on the same week, so they cheer each other through the same
+  sessions, and that accountability helps them reach 85%. They don't mix with the 1:1 clients.
+  It's a switch, so it can wait.
 
 ## The accountability view
 
@@ -237,9 +329,13 @@ The design follows the usual round: three visual directions, with one marked as 
 - Which coaching tiers carry the guarantee? (Proposed: 3 and 6 months.)
 - The course's promise tests. (Proposed: 2 of the 4 court tests above.)
 - Which product after the course?
-- How many pauses? (Proposed: one for every two months of programme, rounded up.)
-- One app that runs every product, or one app each? (Proposed: one. Decide before building the
-  course's session log.)
+- How many pauses on the coaching tiers? (Proposed: 2 on 3 months, 3 on 6 months.)
+- Competing: a match week, or a pause? (Proposed: a match week, and a pause only when they
+  can't train at all.)
+- The Crew for course buyers: on, off, or a crew of their own? (Proposed: their own, by start
+  month. It's a switch, so it can wait.)
+- What happens to the current course app and the accounts on it?
+- Do the course's test results go in the testing app's results table, or a new one?
 
 ## Change log
 
@@ -256,3 +352,11 @@ The design follows the usual round: three visual directions, with one marked as 
 
   Found that the course app saves no sessions or tests yet. Proposed the pause count, the
   rules for using results in ads, and the one-app question.
+- **2026-11-30**: Amir decided:
+  - `program.html` is the one app (use, upgrade or build);
+  - the course is self-guided with its whole path clear from day one;
+  - the programme adapts like a coach;
+  - 2 pauses on the course, and competing counts.
+
+  Proposed: the fixed map with adjustable steps, the rules as code, the first six rules, the
+  match week, the video check on claims, and editions (the Crew question answered: possible).
