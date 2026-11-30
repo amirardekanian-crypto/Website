@@ -64,6 +64,25 @@ problems:
 | 4 | "I want to be a better athlete" (the TPS course) | juniors and players new to the gym | any 2 of the 6 scored tests | already built, and the base the others grow from |
 | 5 | "My child is clumsy" | parents, and academies | coordination tests with age norms, so growth doesn't count | a different buyer on the same engine. `program.html` already treats under-13s differently |
 
+**Amir (2026-11-30): sell the result, not the problem.** Each product is named after the
+result it delivers, and the proof line under it is what the tests measure.
+
+**Proposed (Claude, 2026-11-30): the five as results.** The Farsi lines are drafts for Amir to
+read.
+
+| # | The result (headline) | Farsi draft | The proof line (what we promise) |
+|---|---|---|---|
+| 1 | **Built to Last** | «بدنی که دووم میاره» | Stronger calves, hips, core and shoulders in 16 weeks, measured: play more, hurt less |
+| 2 | **Fresh in the Third Set** | «ست سوم، هنوز سرحال» | Your legs last longer, measured on the yo-yo |
+| 3 | **Every Ball Is Yours** | «به هر توپی می‌رسی» | A faster first step and quicker changes of direction, timed on video |
+| 4 | **An Athlete in 16 Weeks** | «۱۶ هفته تا یک ورزشکار کامل» | Measurably better on at least 2 of 6 athletic tests |
+| 5 | **Confident Movers** (kids) | «بچه‌ای که با بدنش راحته» | Better balance, jumping, throwing and catching, measured against children their age |
+
+Every headline ends the same way: *or your money back.* Later: **A Bigger Serve**.
+
+**Decided (Amir, 2026-11-30):** test demand on Instagram before building. One post per
+result, and the saves and messages decide the order.
+
 - **Later: "I want to hit harder."** On court it shows mostly through the serve, and technique
   decides most of that, so it's the result a player is least sure to feel. The course covers
   power in the meantime.
@@ -432,3 +451,8 @@ The design follows the usual round: three visual directions, with one marked as 
   - choosing tests by their noise against a typical gain;
   - video timing;
   - the course's promise revised to any 2 of the 6 scored tests.
+- **2026-11-30**: Amir decided:
+  - products are sold as results;
+  - demand is tested on Instagram before building.
+
+  Proposed: five result headlines with Farsi drafts.
