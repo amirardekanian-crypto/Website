@@ -1764,6 +1764,9 @@
   #content.afa .dn-t small { display: block; font-size: 12px; font-weight: 400; color: var(--a-muted); }
   #content.afa .dn-row.primary, #content.afa .dn-row.primary:hover { background: var(--a-her); border-color: var(--a-her); color: #fff; }
   #content.afa .dn-row.primary .a-ico { color: #fff; }
+  #content.afa .dn-more { display: grid; gap: 8px; }
+  #content.afa .dn-more > summary { cursor: pointer; padding: 4px 16px; color: var(--a-muted); font-size: 14px; }
+  #content.afa .dn-more[open] > summary { margin-bottom: 0; }
   #content.afa .dn-goal { background: var(--a-card); border: 1px solid var(--a-line); border-radius: 12px; padding: 8px 16px; min-height: 44px; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
   #content.afa .dn-goal .from-box { min-width: 0; }
   #content.afa .dn-goal .from-box .t-sm { overflow-wrap: anywhere; }
@@ -8290,7 +8293,7 @@ function needsLineHtml(a) {
   const need = (a.reasons || []).concat(a.quietFlags || []);
   const noNum = a.tier === 'coached' && !(a.contact && String(a.contact.whatsapp || '').trim());
   const goal = goalLineHtml(a);
-  if (!need.length && !noNum && !goal && !(a.needReplySessions || []).length) return '';
+  if (!need.length && !noNum && !goal && !((a.needReplySessions || []).length && !SYSTEM_IDS.includes(a.id) && a.id !== AMIR_ATHLETE_ID)) return '';
   // Mark all read: every note of theirs still new, the recent and the older (a.needReplySessions), in one tap.
   const unread = (a.needReplySessions || []).length;
   const icoOf = r => ({ note: 'msg', cycle: 'pen', renew: 'pen', sync: 'alert', login: 'info' }[r.key] || (/login/.test(r.text) ? 'info' : 'flag'));
@@ -8298,12 +8301,15 @@ function needsLineHtml(a) {
   // Every unread note is its own row, with its day, date and words, and opens that session (Amir, 2026-11-30: "i should be able to see the different notes,
   // and their location ... clickable"). It lists every note Mark all read clears (recent and older), so the box and the button count the same notes; the one
   // "N notes to read" row it replaces stays reasonsOf()'s, for Today and the roster.
-  const notes = a.needReplySessions || [], cutN = addDays(todayKey(), -NEEDS_WINDOW_DAYS);
+  // Not for the demo or the coach's own identity (reasonsOf() names neither). The newest NOTE_ROWS show; the rest fold, so a long backlog (12 notes) does not push the page down.
+  const notes = (SYSTEM_IDS.includes(a.id) || a.id === AMIR_ATHLETE_ID) ? [] : (a.needReplySessions || []), cutN = addDays(todayKey(), -NEEDS_WINDOW_DAYS);
+  const NOTE_ROWS = 4;
   const noteRows = (isFirst) => notes.map((s, j) => {
     const words = sessionNoteText(s), short = words.length > 90 ? words.slice(0, 88) + '…' : words;
     const old = noteArrivedOn(s) < cutN ? ' · older' : '';
     return `<a class="dn-row warn dn-note${isFirst && j === 0 ? ' primary' : ''}" href="#a/${encodeURIComponent(a.id)}/work" onclick="return openNote(${jsq(a.id)}, ${Number(s.day)}, ${jsq(s.completed_on)})" title="Open Day ${esc(s.day)}, ${esc(prettyDate(s.completed_on))}">${aIco('msg')}<span class="dn-t">Note · Day ${esc(s.day)} · ${esc(dayMonth(s.completed_on))}${old}<small dir="auto">“${esc(short)}”</small></span></a>`;
-  }).join('');
+  }).reduce((html, row, j) => html + (j === NOTE_ROWS ? `<details class="dn-more" id="dnMore"><summary>${notes.length - NOTE_ROWS} more note${notes.length - NOTE_ROWS === 1 ? '' : 's'}</summary>` : '') + row, '')
+    + (notes.length > NOTE_ROWS ? '</details>' : '');
   const rows = need.map((r, i) => r.key === 'note' && notes.length ? noteRows(i === first) : `<a class="dn-row${r.tone === 'warn' ? ' warn' : ''}${i === first ? ' primary' : ''}" href="#a/${encodeURIComponent(a.id)}/${encodeURIComponent(r.sub || 'file')}">${aIco(icoOf(r))}<span class="dn-t">${esc(String(r.text).charAt(0).toUpperCase() + String(r.text).slice(1))}</span></a>`).join('')
     // Older notes alone give no reason (reasonsOf() counts the last NEEDS_WINDOW_DAYS days), but Mark all read counts them: they are listed too.
     + (need.some(r => r.key === 'note') ? '' : noteRows(first === -1));
@@ -8365,7 +8371,8 @@ async function renderDetail(athleteId, sub) {
   const noTraining = !_D.programDays.length && !_D.history.length;
   const has = { proof: !!(a.isHab || isSignup(a.contact)) && noTraining, work: true, file: true };
   _D.sub = SUBTABS.some(t => t.id === sub) ? sub : (has.proof ? 'proof' : 'work');
-  if (_pendingFocus && _pendingFocus.id === athleteId) {
+  // A session from before this cycle is under Earlier cycles, not on a day card: the card stays as it was (the focus below opens its log).
+  if (_pendingFocus && _pendingFocus.id === athleteId && !(_pendingFocus.on && a.cycle && a.cycle.start && String(_pendingFocus.on) < String(a.cycle.start))) {
     _workOpen[_pendingFocus.day] = true;
     if (_pendingFocus.on) _workSel[_pendingFocus.day] = _pendingFocus.on;
   }
@@ -8409,7 +8416,10 @@ async function renderDetail(athleteId, sub) {
   renderDetailBody(keep);
   loadGame(athleteId);     // their game line (stage96): drawn from the copy held, else read once and filled in place
   const st = document.querySelector('.subrail .stab.active');
-  if (st && st.scrollIntoView) st.scrollIntoView({ inline: 'center', block: 'nearest' });
+  // Centre the active tab inside the rail by moving the RAIL sideways, never the page: scrollIntoView({ block: 'nearest' }) also scrolled the page
+  // up to the rail on every redraw, so a note marked read (auto on open) or a quiet refresh threw the coach from the logs to the top (Amir, 2026-11-30).
+  const rail = st && st.parentElement;
+  if (rail && rail.scrollWidth > rail.clientWidth) rail.scrollLeft = Math.max(0, st.offsetLeft - rail.offsetLeft - (rail.clientWidth - st.offsetWidth) / 2);
   if (_pendingFocus && _pendingFocus.id === athleteId) {
     const el = document.getElementById('wday-' + _pendingFocus.day);
     const pf = _pendingFocus;
