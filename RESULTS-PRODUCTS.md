@@ -512,3 +512,6 @@ The design follows the usual round: three visual directions, with one marked as 
   - demand is tested on Instagram before building.
 
   Proposed: five result headlines with Farsi drafts.
+- **2026-11-30**: Amir said "build it". [`SYSTEM-MAP.md`](SYSTEM-MAP.md) is written: the story, the
+  journey with every function's job and status, and the claims ledger (checked against the app
+  and the server). This file stays the place for decisions; the map is the place for what exists.
