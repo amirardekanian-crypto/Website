@@ -80,6 +80,45 @@ read.
 
 Every headline ends the same way: *or your money back.* Later: **A Bigger Serve**.
 
+**Decided (Amir, 2026-11-30):** the five English result names are good. The Farsi drafts
+still wait for his read.
+
+**Decided (Amir, 2026-11-30): the system gets a story and a map**, written before the
+website, the landing pages and the ads. It covers the athlete's whole journey: the quiz finds
+their programme, a form collects their details, they get their login, and then the app. The app
+holds:
+- the whole course plan and why each part is there;
+- habits;
+- the activity view;
+- education (nutrition, mindset, training and the reasons behind it);
+- the crew;
+- achievements;
+- the extra workouts (warm-up, recovery);
+- the data that shows their progress.
+
+Every function and its reason goes in the map.
+
+**Proposed (Claude, 2026-11-30), for that map:**
+- **A file of its own**, `SYSTEM-MAP.md`. The story comes first (one page, which becomes the
+  backbone of the website copy), then the journey stage by stage.
+- **Every function has four lines:**
+  - what it is;
+  - which job it does: *deliver the result*, *keep them at 85%*, *prove the result* or
+    *bring the next sale*;
+  - its status: exists, upgrade or build;
+  - which editions have it.
+
+  A function that does none of the four jobs is hidden in that edition, or cut.
+- **The map holds the why and the links between parts. It never re-describes the how.** How a
+  screen works stays in `PROGRAM-APP.md`, and the first-timer's walk-through stays in
+  `docs/record/CLIENT-APP-MAP.md`. The map points at them, so the descriptions can't drift
+  apart.
+- **Four stages his list didn't name yet:**
+  - week 0 (the first tests);
+  - the finish (the final tests, the verdict, the refund or the next programme);
+  - the path from one result to the next, which is what makes it a system;
+  - what Amir sees on the coach side.
+
 **Decided (Amir, 2026-11-30):** test demand on Instagram before building. One post per
 result, and the saves and messages decide the order.
 
