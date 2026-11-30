@@ -2057,6 +2057,29 @@
   #content.afa .cmp-cnote .cn-txt { padding: 4px 0 4px 20px; line-height: 1.45; color: var(--a-ink); }
   #content.afa .cmp-anote { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; padding: 8px 12px; border: 0; border-radius: 12px; background: var(--a-her-100); font-size: 12px; line-height: 1.45; color: var(--a-ink); }
   #content.afa .cmp-anote .a-ico { margin-top: 1px; color: var(--a-her); }
+  /* Prescribed against done, exceptions first (2026-11-30): the day's sentence, the block over each name, and B's set-by-set grid. Grey = what
+     the coach wrote, blue = what they did, clay = off the plan, steel = under the target (the app's own colours for a set's effort). */
+  .cmp-sets { grid-column: 1 / -1; min-width: 0; }
+  #content.afa .cmp-read { margin: 4px 0 12px; font-stretch: 112%; font-weight: 700; font-size: 17px; line-height: 1.35; color: var(--a-ink); }
+  #content.afa .cmp-blk { font-size: 12px; font-weight: 600; color: var(--a-muted); margin-bottom: 2px; }
+  #content.afa .cmp-idose { font-weight: 700; color: var(--a-ink); }
+  #content.afa .cmp-look .cmp-grp-t { color: var(--a-miss-ink); }
+  #content.afa details.cmp-sets > summary { cursor: pointer; font-size: 12px; color: var(--a-muted); padding: 4px 0; width: max-content; }
+  #content.afa .cmp-sets.open, #content.afa details.cmp-sets[open] { margin-top: 8px; }
+  #content.afa .sg { overflow-x: auto; padding-bottom: 4px; }
+  #content.afa .sg-g { display: grid; gap: 6px; align-items: stretch; min-width: max-content; }
+  #content.afa .sg-h { font-size: 12px; font-weight: 600; color: var(--a-muted); text-align: center; align-self: end; }
+  #content.afa .sg-l { font-size: 14px; color: var(--a-ink); display: flex; flex-direction: column; justify-content: center; line-height: 1.25; }
+  #content.afa .sg-l small { font-size: 12px; color: var(--a-muted); }
+  #content.afa .sg-c { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 8px; border-radius: 8px; background: var(--a-soft); font-family: 'Space Mono', monospace; line-height: 1.25; }
+  #content.afa .sg-p { font-size: 12px; color: var(--a-usual-ink); }
+  #content.afa .sg-d { font-size: 14px; font-weight: 700; color: var(--a-her); }
+  #content.afa .sg-c.hi { background: var(--a-miss-100); } #content.afa .sg-c.hi .sg-d { color: var(--a-miss-ink); }
+  #content.afa .sg-c.lo .sg-d { color: var(--a-court-hard); }
+  #content.afa .sg-c.miss { background: var(--a-miss-100); } #content.afa .sg-c.miss .sg-d { color: var(--a-miss-ink); font-family: var(--a-face); font-weight: 600; font-size: 12px; }
+  #content.afa .sg-c.none .sg-d { color: var(--a-usual-ink); font-weight: 400; }
+  @media (max-width: 480px) { #content.afa .sg-c { padding: 6px 4px; } #content.afa .sg-l { font-size: 12px; } }
+  #content.afa .sg-foot { margin-top: 6px; font-size: 12px; color: var(--a-muted); }
   /* Earlier cycles: a fold card; each session a row of chips. */
   #content.afa details.rawlog.earlier { margin: 0; padding: 16px 20px; border: 1px solid var(--a-line); border-radius: 12px; background: var(--a-card); }
   #content.afa details.rawlog.earlier > summary { font-stretch: 125%; font-weight: 750; font-size: 17px; }
@@ -6974,7 +6997,7 @@ function toggleWorkDay(day) { _workOpen[day] = !_workOpen[day]; renderDetailBody
 window.setWorkSession = setWorkSession;
 window.toggleWorkDay = toggleWorkDay;
 
-function cmpCell(c) {
+function cmpCell(c, noDetail) {
   if (!c.logged) return '<span class="did-none">— not logged</span>';
   const bits = [];
   // Circuits and timed pieces carry no set rows at all — "0 sets" would read as
@@ -7001,9 +7024,11 @@ function cmpCell(c) {
     const k = !c.tgt ? '' : r > c.tgt.hi ? 'over' : r < c.tgt.lo ? 'under' : '';
     return k ? `<b class="rpe-set ${k}">${esc(r)}</b>` : esc(r);
   }).join(' · '));
-  if (c.logged.rounds) detail.push(esc(c.logged.rounds));
+  // A circuit's "R1 8 · R2 8" is the EFFORT of each round, never reps (Amir, 2026-11-30: it read as reps): said so.
+  if (c.logged.rounds) { const rr = roundRpesC(c.logged.rounds); detail.push(rr.length ? 'effort per round: ' + esc(rr.join(' · ')) : esc(c.logged.rounds)); }
   if (c.logged.gear) detail.push(esc(c.logged.gear));
-  return bits.join('') + (detail.length ? `<div class="did-detail">${detail.join(' · ')}</div>` : '');
+  // The set-by-set grid under a row that needs a look shows every set (cmpGridHtml()), so its line keeps only the summary.
+  return bits.join('') + (detail.length && !noDetail ? `<div class="did-detail">${detail.join(' · ')}</div>` : '');
 }
 // Look A, part 5: a row's flags as chips with icons, in the same words as before; a row with none is "On plan".
 function verdictChipsC(c) {
@@ -7022,7 +7047,101 @@ function verdictChipsC(c) {
     return aChip(t, f.tone === 'miss' ? 'miss' : f.tone === 'warn' ? 'watch' : '');
   }).join('');
 }
-function cmpRowHtml(c, lib, athleteId) {
+// ── Prescribed against done, exceptions first (Amir, 2026-11-30: "from this i dont know how many repetitions i prescribed"; he picked
+// direction C, "exceptions first", with B's set-by-set grid for each exercise, off a board of three). A day card opens with one sentence,
+// then the rows that need a look, each with its grid open, then the rows on plan, each one line with its grid folded. The row itself is
+// cmpRowHtml(), unchanged in what it carries (the ✎ editor, the pill, the notes); only the grid and the order are new.
+// The rounds' efforts of a circuit, from its "RPE: R1 7 · R2 8" line, in round order.
+function roundRpesC(txt) {
+  const out = [];
+  String(txt || '').replace(/R(\d+)\s+([\d.]+)/g, (m, r, v) => { out[Number(r) - 1] = parseFloat(v); return m; });
+  return out.map(v => v == null ? null : v);
+}
+// A circuit movement's dose as the card writes it: "8", "5/side", "30 s", or its old free-text detail.
+function itemDoseC(it) {
+  const r = window.Chips.rxOf(it || {});
+  if (r.dose) return r.dose.value + (r.dose.side ? '/side' : '');
+  return String((it && it.detail) || '').trim().replace(/^[×x]\s*/i, '').replace(/\s*reps?$/i, '');
+}
+// What a circuit's load line said for one movement ("Dumbbell Bicep Curl 7.5 · Lying Dumbbell Tricep Extension 7.5"): its weight, or ''.
+function itemLoadC(gear, name) {
+  const n = normEx(name);
+  const hit = String(gear || '').split(' · ').map(x => x.trim()).find(x => normEx(x).startsWith(n + ' '));
+  return hit ? hit.slice(name.length).trim() : '';
+}
+// Does this row need the coach's eye? Not logged, skipped, any flag that is not the day's own plan, a note they wrote on it, or
+// something they did that was never prescribed. Work the day's check-in excused (optional today, skipped today: sore) is on plan.
+function cmpNeedsLook(c) {
+  if (c.extra) return true;
+  if (!c.logged) return true;
+  if (c.logged.note && c.logged.note.trim()) return true;
+  if (c.state === 'excused') return false;
+  if (c.state === 'skip' || c.state === 'none') return true;
+  return c.flags.some(f => !f.onPlan && f.tone !== 'note');
+}
+// One sentence at the top of a day: how much was done, how much exactly on plan, what needs a look and why.
+function dayReadC(rows) {
+  const plan = rows.filter(r => !r.extra);
+  const done = plan.filter(r => r.logged && r.state !== 'skip' && r.state !== 'none').length;
+  const look = rows.filter(cmpNeedsLook), ok = plan.length - look.filter(r => !r.extra).length;
+  const why = look.slice(0, 3).map(r => r.name + ' (' + (!r.logged ? 'not logged' : r.extra ? 'not in the plan'
+    : (r.flags.find(f => !f.onPlan && f.tone !== 'note') || {}).text || (r.logged.note ? 'they wrote a note' : 'check it')) + ')');
+  const first = done === plan.length ? `All ${plan.length} done.` : `${done} of ${plan.length} done.`;
+  const second = look.length ? ` ${ok} on plan. Needs a look: ${why.join(', ')}${look.length > 3 ? ` and ${look.length - 3} more` : ''}.` : ' Every one on plan.';
+  return first + second;
+}
+// B's grid: one column per set (or round), your number on top, theirs under it; a box off the plan is clay, under the target steel blue.
+function cmpGridHtml(c) {
+  const p = c.pex, L = c.logged;
+  // No prescribed number (a weight is never written on the card): the top line stays empty, so the boxes still line up.
+  const cell = (plan, did, cls) => `<div class="sg-c${cls ? ' ' + cls : ''}"><span class="sg-p">${plan == null || plan === '' ? '&nbsp;' : esc(plan)}</span><span class="sg-d">${esc(did)}</span></div>`;
+  const tgt = c.tgt;
+  const effCls = v => v == null || isNaN(v) || !tgt ? '' : v > tgt.hi ? 'hi' : v < tgt.lo ? 'lo' : '';
+  const wrap = (n, word, rows, foot) => `<div class="sg"><div class="sg-g" style="grid-template-columns:minmax(72px,180px) repeat(${n},minmax(52px,96px))">
+      <span></span>${Array.from({ length: n }, (_, i) => `<span class="sg-h">${word} ${i + 1}</span>`).join('')}${rows}</div>${foot ? `<div class="sg-foot">${foot}</div>` : ''}</div>`;
+  if (p && p.type === 'circuit') {
+    const r = window.Chips.rxOf(p);
+    const effs = L ? roundRpesC(L.rounds) : [];
+    // Only a circuit whose rounds were rated has a grid: without one every box would be a blank (the app logs no reps inside a circuit yet).
+    const n = Math.max(parseInt(r.rounds, 10) || 0, effs.length);
+    if (!n || !effs.some(v => v != null)) return '';
+    let rows = '';
+    (p.items || []).forEach(it => {
+      const load = L ? itemLoadC(L.gear, it.name || '') : '';
+      rows += `<span class="sg-l">${esc(it.name || '')}${load ? `<small>${esc(load)}${/[a-z]/i.test(load) ? '' : ' kg'}</small>` : ''}</span>`
+        + Array.from({ length: n }, () => cell(itemDoseC(it), L ? '—' : 'not done', L ? 'none' : 'miss')).join('');
+    });
+    if (tgt || effs.length) rows += `<span class="sg-l">Effort</span>` + Array.from({ length: n }, (_, i) => {
+      const v = effs[i];
+      return v == null ? cell(tgt ? tgt.label : '', L ? '—' : 'not done', L ? 'none' : 'miss') : cell(tgt ? tgt.label : '', String(v), effCls(v));
+    }).join('');
+    return wrap(n, 'Round', rows, L && (p.items || []).length ? 'Reps inside a circuit are not logged by the app yet: their note, if they wrote one, says it.' : '');
+  }
+  const sets = (L && L.sets) || [];
+  const n = Math.max(c.want || 0, sets.length);
+  if (n < 1 || (n === 1 && !sets.some(x => x.w || x.rpe || x.reps != null) && !(c.want > 1))) return '';
+  const r = window.Chips.rxOf(p || {});
+  const dose = r.dose ? r.dose.value : '';
+  const planReps = r.dose && r.dose.kind === 'reps' ? parseInt(r.dose.value, 10) : NaN;
+  const notDone = i => !L ? 'not done' : (sets[i] && sets[i].skipped) ? 'skipped' : !sets[i] ? 'not done' : '';
+  let rows = '';
+  if (sets.some(x => x.w)) rows += `<span class="sg-l">Weight</span>` + Array.from({ length: n }, (_, i) => {
+    const nd = notDone(i); if (nd) return cell('', nd, 'miss');
+    const w = sets[i].w; return cell('', w ? w + (/[a-z]/i.test(w) ? '' : ' kg') : '—', w ? '' : 'none');
+  }).join('');
+  if (dose || sets.some(x => x.reps != null)) rows += `<span class="sg-l">${r.dose && r.dose.kind !== 'reps' ? esc(r.dose.label || 'Dose') : 'Reps'}${r.dose && r.dose.side ? '<small>each side</small>' : ''}</span>` + Array.from({ length: n }, (_, i) => {
+    const nd = notDone(i); if (nd) return cell(dose, nd, 'miss');
+    const got = sets[i].reps;
+    if (got == null) return cell(dose, sets[i].done ? '✓' : '—', sets[i].done ? '' : 'none');
+    return cell(dose, String(got), planReps > 0 && got < planReps ? 'hi' : '');
+  }).join('');
+  if (tgt || sets.some(x => x.rpe)) rows += `<span class="sg-l">Effort</span>` + Array.from({ length: n }, (_, i) => {
+    const nd = notDone(i); if (nd) return cell(tgt ? tgt.label : '', nd, 'miss');
+    const v = parseFloat(sets[i].rpe); return isNaN(v) ? cell(tgt ? tgt.label : '', '—', 'none') : cell(tgt ? tgt.label : '', String(v), effCls(v));
+  }).join('');
+  return rows ? wrap(n, 'Set', rows, '') : '';
+}
+function cmpRowHtml(c, lib, athleteId, look) {
   const rx = c.rx;
   const dose = rxLine(rx);
   // Circuits render from rounds/items rather than chips, so the chip editor
@@ -7033,11 +7152,15 @@ function cmpRowHtml(c, lib, athleteId) {
     : '';
   const warn = c.pex ? Chips.audit(c.pex).concat(Chips.auditRx(c.pex), Chips.auditPill(c.pex)) : [];
   const rxBits = [];
+  // A circuit's dose is its rounds (the movements' reps are on the items line): it printed nothing but the RPE before 2026-11-30.
+  const rounds = c.pex && c.pex.type === 'circuit' ? window.Chips.rxOf(c.pex).rounds : null;
   if (dose) rxBits.push(`<span class="rx-dose">${esc(dose)}</span>`);
+  else if (rounds) rxBits.push(`<span class="rx-dose">${esc(rounds)} round${String(rounds) === '1' ? '' : 's'}</span>`);
   if (rx.target) rxBits.push(`<span class="rx-rpe">RPE ${esc(rpeTarget(rx.target) ? rpeTarget(rx.target).label : rx.target.replace(/^@/, ''))}${
     c.tgt && c.tgt.written ? ` → ${esc(c.tgt.label)} ${c.tgtBy === 'week' ? 'that week' : 'that day'}` : ''}</span>`);
   const rxSub = [];
   if (rx.tempo) rxSub.push('tempo ' + esc(rx.tempo));
+  if (rx.rest) rxSub.push('rest ' + esc(rx.rest >= 120 && rx.rest % 60 === 0 ? (rx.rest / 60) + ' min' : rx.rest + ' s'));
   (rx.extras || []).forEach(x => rxSub.push(esc(x.label)));
   // The pill (CHP-2), on the same line: a value on the list in its list spelling, one off the list in clay. A line of its
   // own would push the hover pencil (absolute, at the end of this cell) under the next row.
@@ -7046,11 +7169,12 @@ function cmpRowHtml(c, lib, athleteId) {
     : `<span class="rx-pill off" title="Not on the pill list: open ✎ to move it to the note or drop it">${esc(p)}</span>`).join(' '));
   const v = c.pex ? vidUrl(c.pex, lib) : '';
   const items = (c.pex && c.pex.items && c.pex.items.length)
-    ? c.pex.items.map(it => esc(it.name) + (it.detail ? ' (' + esc(it.detail) + ')' : '')).join(' · ')
+    ? c.pex.items.map(it => { const d = itemDoseC(it); return esc(it.name) + (d ? ' <b class="cmp-idose">' + esc(d) + '</b>' : ''); }).join(' · ')
     : (c.logged && c.logged.items.length ? c.logged.items.map(esc).join(' · ') : '');
   const tone = !c.logged ? 'miss' : c.state === 'skip' ? 'miss' : c.flags.some(f => f.tone === 'miss' || f.tone === 'warn') ? 'warn' : 'ok';
   const cnId = 'cn-' + (athleteId + '_' + (c.path ? c.path.day + '_' + c.path.block + '_' + c.path.ex : c.name)).replace(/[^a-z0-9]/gi, '_');
-  return `<div class="cmp-row ${tone}">
+  const grid = c.logged || look ? cmpGridHtml(c) : '';
+  return `<div class="cmp-row ${tone}${look ? ' look' : ''}">
     <div class="cmp-ex">
       <div class="cmp-nm">${esc(c.name)}${v ? ` <a class="cmp-vid" href="${esc(v)}" target="_blank" rel="noopener" title="Video">▶</a>` : ''}</div>
       ${items ? `<div class="cmp-items">${items}</div>` : ''}
@@ -7063,8 +7187,9 @@ function cmpRowHtml(c, lib, athleteId) {
         aria-label="Edit ${esc(c.pex.name || c.name)}" onclick="openExEditor(${jsq(athleteId)},${Number(c.path.day)},${c.path.block},${c.path.ex},'${eid}',${jsq(c.pex.name)})">✎</button>` : ''}
       ${warn.length ? `<div class="rx-warn" title="${esc(warn.map(w => w.msg).join('\n'))}">⚠ ${esc(warn.length)} chip issue${warn.length > 1 ? 's' : ''}</div>` : ''}
     </div>
-    <div class="cmp-did">${cmpCell(c)}</div>
+    <div class="cmp-did">${cmpCell(c, look && !!grid)}</div>
     <div class="cmp-flags">${verdictChipsC(c)}</div>
+    ${grid ? (look ? `<div class="cmp-sets open">${grid}</div>` : `<details class="cmp-sets" id="sg-${cnId.slice(3)}"><summary>Set by set</summary>${grid}</details>`) : ''}
     ${editable ? `<div class="rx-editor" id="exed-${eid}" style="display:none"></div>` : ''}
   </div>`;
 }
@@ -7674,15 +7799,24 @@ function workDayCard(athleteId, pd, dayNum, sessions, lib, defaultOpen) {
 
   // The column header belongs to the day, not to every block inside it —
   // repeating "PRESCRIBED / DONE" above each block just adds noise to scan past.
-  const body = groups.length
-    ? `<div class="cmp-head"><span>Exercise</span><span>Asked</span><span>Did</span><span>Verdict</span></div>`
-      + groups.map(g => `
+  // Exceptions first (2026-11-30): with a session to compare, the day reads in one sentence, then the rows that need a look (grid open),
+  // then the rows on plan (one line each, grid folded), each row naming its block. No session, or one done against an older programme:
+  // the plain list by block, as before (every row would be an "exception" and the split would say nothing).
+  const head = `<div class="cmp-head"><span>Exercise</span><span>Asked</span><span>Did</span><span>Verdict</span></div>`;
+  const allRows = groups.flatMap(g => g.rows.map(r => Object.assign(r, { _blk: g.title, _ico: g.icon })));
+  const split = !!(s && !stale && allRows.length);
+  const lookRows = split ? allRows.filter(cmpNeedsLook) : [], okRows = split ? allRows.filter(r => !cmpNeedsLook(r)) : [];
+  const rowWithBlock = (r, look) => cmpRowHtml(r, lib, athleteId, look).replace('<div class="cmp-nm">', `<div class="cmp-blk">${esc(r._blk || '')}</div><div class="cmp-nm">`);
+  const body = !groups.length ? (noLog ? `<p class="empty">This session’s log did not load, so nothing is compared. Use Try again at the top of this tab.</p>`
+      : `<p class="empty">No prescribed exercises on this day${s ? ' and nothing readable in the log' : ''}.</p>`)
+    : split ? `<p class="cmp-read">${esc(dayReadC(allRows))}</p>${head}`
+      + (lookRows.length ? `<div class="cmp-grp cmp-look"><div class="cmp-grp-t">Needs a look · ${lookRows.length}</div>${lookRows.map(r => rowWithBlock(r, true)).join('')}</div>` : '')
+      + (okRows.length ? `<div class="cmp-grp cmp-ok"><div class="cmp-grp-t">On plan · ${okRows.length}</div>${okRows.map(r => rowWithBlock(r, false)).join('')}</div>` : '')
+    : head + groups.map(g => `
       <div class="cmp-grp">
         <div class="cmp-grp-t">${g.icon ? esc(g.icon) + ' ' : ''}${esc(g.title)}</div>
         ${g.rows.map(r => cmpRowHtml(r, lib, athleteId)).join('')}
-      </div>`).join('')
-    : noLog ? `<p class="empty">This session’s log did not load, so nothing is compared. Use Try again at the top of this tab.</p>`
-    : `<p class="empty">No prescribed exercises on this day${s ? ' and nothing readable in the log' : ''}.</p>`;
+      </div>`).join('');
 
   return `<div class="wday ${open ? 'open' : ''} ${statusTone}" id="wday-${esc(dayNum)}">
     <button class="wday-top" aria-expanded="${open}" onclick="toggleWorkDay(${dayNum})">

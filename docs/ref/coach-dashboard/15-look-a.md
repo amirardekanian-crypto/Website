@@ -35,3 +35,20 @@ The cards read the same data the old panels read.
 `look-a-habits-strength`, `look-a-sessions`), with `design-rules`, `file-groups`, `stacked-panel`, `habgrid-file`, `proof-home`,
 `readiness-chart`, `load-partial`, `optional-day`, `r3-library-charts-editor`, `footprint-big-day-pill`, `work-week-cap` and
 `hints-once` reading the new cards.
+
+### A session's card: exceptions first, set by set (2026-11-30)
+
+Amir: *"from this i dont know how many repetitions i prescribed … we have a duplication of information but i dont get what i want"*. He
+picked direction C (exceptions first) with B's set-by-set grid off a board of three. With a session to compare, a day card now reads:
+
+- **One sentence** (`dayReadC()`): how many done, how many on plan, and what needs a look and why.
+- **Needs a look** first (`cmpNeedsLook()`: not logged, skipped, a flag that is not the day's own plan, a note they wrote on it, or work
+  never prescribed), each row with its grid open; then **On plan**, each row one line with its grid folded under *Set by set*. Each row
+  names its block. With no session, or one done against an older programme, the card is the plain list by block, as before.
+- **The grid** (`cmpGridHtml()`): one column per set or round, the coach's number on top in grey, theirs under it in blue; clay for fewer
+  reps or an effort above the target, steel for one below it (the app's own set colours). A circuit gets a row per movement (its reps) and
+  an Effort row; it has a grid only when its rounds were rated, and says that reps inside a circuit are not logged by the app yet.
+- **A circuit's prescription is whole**: its rounds and rest on the Asked line, each movement's reps on the items line; its logged
+  `R1 8 · R2 8` reads *effort per round*. Every row shows its rest.
+
+The row is still `cmpRowHtml()` with its ✎ editor, pill and notes. Test: `work-exceptions-first`.
