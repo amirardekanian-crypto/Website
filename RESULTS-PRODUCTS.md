@@ -121,19 +121,17 @@ and should keep showing height next to the results (the course already does this
 
 **Decided (Amir, 2026-11-30):**
 - Sickness or a trip pauses the programme, for at most 14 days at a time.
-- **2 pauses on the course.** Competing counts as a reason to pause.
+- **2 pauses on the course.**
+- **Competing is a match week, not a pause.** A competitive player may play a tournament most
+  weeks, and a real coach changes the week rather than stopping the programme. The athlete taps
+  "I'm competing this week" and gets that week's match version, which counts toward the 85%.
+  A pause is only for when they can't train at all, like a long tournament trip. The app never
+  asks for their match calendar or ties a session to a weekday (SES-17).
 
 **Proposed (Claude, 2026-11-30):**
 - **How many on everything else: one pause for every two months of programme, rounded up.**
   That matches the course's 2, and gives 2 on the 3-month tier and 3 on the 6-month tier. At
   14 days each, the course can stretch by 4 weeks at most.
-- **Push-back on competing: most competing shouldn't use up a pause.** A competitive player may
-  play a tournament most weeks, so two pauses could be gone in a fortnight. A real coach
-  doesn't stop the programme for a tournament; they change the week. So the athlete taps "I'm
-  competing this week" and gets that week's match version: shorter, lighter, nothing that
-  leaves the legs heavy. It counts toward the 85%. A pause is for when they can't train at
-  all, like a long tournament trip. The athlete taps it themselves. The app never asks for
-  their match calendar or ties a session to a weekday (SES-17).
 - **Why there's a limit at all.** After a few weeks without training, fitness starts to fade
   (the yo-yo first), so the final test stops being a fair test of the programme. And a
   money-back promise can't stay open forever.
@@ -142,11 +140,17 @@ and should keep showing height next to the results (the course already does this
   skipped sessions; it only moves them later.
 - **No reason or proof asked.** Sick, a trip, exams, a family thing: all count. Asking for
   proof makes honest people feel accused, and the limit already stops abuse. (This widens
-  Amir's "sickness, a trip or competing".)
+  Amir's "sickness or a trip".)
 - **Start it the day it happens, or up to 3 days after.** Nobody plans a fever.
 - **Pauses can't be joined end to end.** One stretch off longer than 14 days (a real injury,
   surgery, a long illness) sets the guarantee aside for that programme. The rest of the
   programme waits for them, free, until they're back.
+- **The match version keeps what drives the result.** If a match week were only lighter,
+  someone who taps it every week would do the light version all course, stay the same, and
+  still qualify for a refund. So the match version keeps the short, heavy work (few sets, full
+  intensity) and drops the volume and the extra conditioning. A player who competes most weeks
+  still improves, the guarantee holds, and match weeks need no limit. What exactly goes in it
+  is Amir's call.
 
 ## How a result is measured
 
@@ -330,8 +334,8 @@ The design follows the usual round: three visual directions, with one marked as 
 - The course's promise tests. (Proposed: 2 of the 4 court tests above.)
 - Which product after the course?
 - How many pauses on the coaching tiers? (Proposed: 2 on 3 months, 3 on 6 months.)
-- Competing: a match week, or a pause? (Proposed: a match week, and a pause only when they
-  can't train at all.)
+- What goes in the match version? (Amir's call. Proposed: the short, heavy work stays, and the
+  volume goes.)
 - The Crew for course buyers: on, off, or a crew of their own? (Proposed: their own, by start
   month. It's a switch, so it can wait.)
 - What happens to the current course app and the accounts on it?
@@ -360,3 +364,6 @@ The design follows the usual round: three visual directions, with one marked as 
 
   Proposed: the fixed map with adjustable steps, the rules as code, the first six rules, the
   match week, the video check on claims, and editions (the Crew question answered: possible).
+- **2026-11-30**: Amir decided competing is a match week, not a pause. This replaces "competing
+  counts as a reason to pause". Proposed: the match version keeps the short, heavy work, so
+  match weeks need no limit.
