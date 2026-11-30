@@ -26,6 +26,10 @@ Why it works:
 - It turns logging into insurance. "Log every session, it's your guarantee" gets more logging
   than any streak.
 
+**Proposed (Claude, 2026-11-30): the selling line comes from Amir's own words**, *being coached
+versus buying a predesigned programme*. A predesigned programme can't see you. This one adjusts
+to you the way a coach does. And if you do the work and don't improve, you get your money back.
+
 ## The product family
 
 **Decided (Amir, 2026-11-30):** many apps, each with one purpose, all built on one shared
@@ -235,15 +239,15 @@ What the course needs on top of that:
   week, what comes next.
 - It is as smart as we can make it. It uses the athlete's logs, readiness check-ins and test
   results to change the programme the way a real coach would.
+- **The plan never changes; the doses do.** The cycle shape and the roadmap stay as they are:
+  the blocks, the goals, the test weeks, what progresses to what. As much as it can, the app
+  changes the volume, the sets, the exercises or the days (never pinned to a weekday, SES-17),
+  but never the plan. In Amir's words, that's the difference between being coached and buying
+  a predesigned programme. It's REC-2's idea ("Readiness changes the day in three ways, and
+  never the programme") applied to everything, and it keeps the path the athlete saw on day
+  one true.
 
 **Proposed (Claude, 2026-11-30):**
-- **The map is fixed; the steps adjust.** A clear path and a programme that changes itself pull
-  against each other. If the app rewrites the plan, the path the athlete saw on day one stops
-  being true. So the 16-week map never changes: the blocks, the goals, the test weeks, what
-  progresses to what. Only the dose inside it moves: the weight, the sets, the easier or harder
-  version from the Spine. Amir's REC-2 already says this for readiness ("Readiness changes the
-  day in three ways, and never the programme"). The smart programme applies that idea to
-  everything.
 - **Smart means Amir's own rules, written as code**, not an AI that decides. A rule gives the
   same answer every time, can be tested and explained, and Amir can change it. A guarantee
   needs that. The rules come from the rule index in `.claude/COACHING-PRINCIPLES.md`, and a new
@@ -367,3 +371,7 @@ The design follows the usual round: three visual directions, with one marked as 
 - **2026-11-30**: Amir decided competing is a match week, not a pause. This replaces "competing
   counts as a reason to pause". Proposed: the match version keeps the short, heavy work, so
   match weeks need no limit.
+- **2026-11-30**: Amir decided the plan never changes, only the doses do (volume, sets,
+  exercises, days): "the difference between being coached or buying a predesigned program".
+  Proposed: that as the selling line. Amir: this is still the talking stage; the plan and the
+  build come once the ideas are done.
