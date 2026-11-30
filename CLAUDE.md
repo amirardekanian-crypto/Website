@@ -99,6 +99,7 @@ section. A reference `INDEX.md` is one line per section — read the index, open
 | **Pick up an audit item** (`REL-01`, `CARD-01`, a COACH-AUDIT §12 item) | the record: [`docs/record/INDEX.md`](docs/record/INDEX.md) |
 | **Find the evidence behind a training decision** | `/sc-research` — not `/deep-research`, for anything in exercise science or a sport |
 | **Product ideas for any app** | `/ideas` — it reads the idea bank and Amir's taste notes first, so nothing is pitched twice |
+| **A results product or the guarantee** | [`RESULTS-PRODUCTS.md`](RESULTS-PRODUCTS.md) |
 | **Restructure or add to the docs themselves** | [`docs/README.md`](docs/README.md) |
 
 If your job is not in that table, the nearest row plus [`MAP.md`](MAP.md) will get you

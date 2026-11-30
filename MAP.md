@@ -66,6 +66,7 @@ The layers, the rules-file list and the house rules for writing them are in [`do
 | The athlete training app | [`program.html`](program.html) · how its features work: [`PROGRAM-APP.md`](PROGRAM-APP.md) |
 | **The athlete app, as a first-time client sees it** (screens, first session, words, situations; plus findings for Amir) | [`docs/record/CLIENT-APP-MAP.md`](docs/record/CLIENT-APP-MAP.md) |
 | The Farsi products (the paid course app, the testing app's page) | [`FARSI-PRODUCTS.md`](FARSI-PRODUCTS.md) |
+| The results products: the plan, the shared engine, the guarantee | [`RESULTS-PRODUCTS.md`](RESULTS-PRODUCTS.md) |
 | The coach dashboard ("The Coach's Box") | [`coach.html`](coach.html) · manual: [`COACH_DASHBOARD.md`](COACH_DASHBOARD.md) |
 | Where one athlete's program lives | a row in `public.programs` (Supabase; `data/<id>.json` is local scratch only) → [`SCHEMA.md`](SCHEMA.md) |
 | Brand images / icons / photos | [Assets ↓](#-assets--every-image-icon--photo) |
@@ -368,6 +369,7 @@ posts. Build rules + asset shelf live in [`DESIGN-ATLAS.md`](Content/DESIGN-ATLA
 | [`PROGRAM-APP.md`](PROGRAM-APP.md) | **The index** to the athlete app's features — 49 sections, one file each in [`docs/ref/program-app/`](docs/ref/program-app/); open the row you need, never the whole reference |
 | [`HABITS.md`](HABITS.md) | **The index** to AA Proof — 19 sections, one file each in [`docs/ref/habits/`](docs/ref/habits/) |
 | [`FARSI-PRODUCTS.md`](FARSI-PRODUCTS.md) | The paid course app, the testing app and the Farsi product pages |
+| [`RESULTS-PRODUCTS.md`](RESULTS-PRODUCTS.md) | The living plan for products that sell a result: the family, the shared engine, the guarantee, how a result is measured |
 | [`docs/record/SET-LOGGING-DESIGN.md`](docs/record/SET-LOGGING-DESIGN.md) | How set logging was designed |
 | [`Content/parity-drafts/`](Content/parity-drafts/) | Drafts for [`CONTENT-PARITY.md`](Content/CONTENT-PARITY.md): one folder per topic (lesson, article, verification notes) |
 | [`Content/exercise-demos/README.md`](Content/exercise-demos/README.md) | Plan for short exercise demo loops |
