@@ -778,6 +778,28 @@
       <div class="discount-msg" id="discountMsg" aria-live="polite"></div>
       <input type="hidden" id="discountApplied" name="Discount Applied" value="">
     </div>
+
+    <div class="f-field">
+      <label for="leadSource">How did you hear about me?</label>
+      <select id="leadSource" name="Lead Source" required>
+        <option value="" disabled selected>Select one</option>
+        <option value="Instagram">Instagram</option>
+        <option value="Friend or teammate">A friend or teammate</option>
+        <option value="Current or past athlete">One of your athletes</option>
+        <option value="My coach or academy">My coach or academy</option>
+        <option value="Google search">Google search</option>
+        <option value="Article on the website">An article on your website</option>
+        <option value="YouTube">YouTube</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <div class="f-field">
+      <label for="leadSourceDetail">Who or where?
+        <span class="hint">Optional. The friend's name, the academy, the post.</span>
+      </label>
+      <input type="text" id="leadSourceDetail" name="Lead Source Detail" data-skip-progress autocomplete="off" placeholder="e.g. my doubles partner Sara">
+    </div>
   </section>
 
   <!-- ─── 1. ABOUT YOU ─── -->
