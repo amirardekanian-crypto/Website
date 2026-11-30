@@ -2929,7 +2929,7 @@ S['hints-once'] = async (b) => {
 S['design-rules'] = async (b) => {
   const r = { id: 'design-rules', title: 'The look: five font sizes, three radii, Barlow Condensed only on the brand and the athlete\'s name, Space Mono and capitals only where they have a job, one fold, a neutral Free chip, one button height, no styling typed into a template', checks: [] };
   // Where a face or a case is allowed. Space Mono: numbers that line up or must be exact. Capitals: column heads and group labels.
-  const MONO_OK = '.aff-code, .mic .count, .qx, .cmp-rx, .cmp-rx *, .cmp-did, .cmp-did *, .rx-editor input, .rx-editor select, .credpass, #athPw, [class*="-pwin"], #eraseIn, .pw-secret, .elog-body, .xp small, .pr-v, .pr-v *, td.num, .fb-sel, code, .rpe-set';
+  const MONO_OK = '.aff-code, .mic .count, .qx, .cmp-rx, .cmp-rx *, .cmp-did, .cmp-did *, .sg-c, .sg-c *, .rx-editor input, .rx-editor select, .credpass, #athPw, [class*="-pwin"], #eraseIn, .pw-secret, .elog-body, .xp small, .pr-v, .pr-v *, td.num, .fb-sel, code, .rpe-set';
   const UP_OK = '.eyebrow, .rhead, .rgroup, .cmp-head, .cmp-grp-t, .qm-head, .in-gh, .in-h, .wallday .d, th, .brand, .gate h1, .gate .mark, .dethead h2, input.uc';
   const COND_OK = '.brand, .gate h1, .gate .mark, .dethead h2';
   const SCREENS = [
@@ -8411,6 +8411,55 @@ S['detail-redraw-keeps-scroll'] = async (b) => {
   await page.evaluate(() => render()); await L.settle(page, 800);
   const ph = await page.evaluate(() => ({ y: scrollY, rail: document.querySelector('.subrail') ? document.querySelector('.subrail').getBoundingClientRect().top : null }));
   check(r, 'on a phone too', y0 > 1000 && Math.abs(ph.y - y0) < 2, { y0, ph });
+  check(r, 'no page errors', !log.errors.length, log.errors);
+  await page.context().close();
+  return r;
+};
+
+// ── Prescribed against done, exceptions first, with a set-by-set grid (Amir, 2026-11-30: "i dont know how many repetitions i prescribed") ──────
+S['work-exceptions-first'] = async (b) => {
+  const r = { id: 'work-exceptions-first', title: 'A day card reads in one sentence, lists what needs a look first (grid open) and what is on plan after (grid folded); a circuit shows its rounds and each movement\'s reps, and its round numbers are called effort', checks: [] };
+  const { page, log } = await L.openCoach(b, {});
+  await page.evaluate(() => {
+    const p = window.__DB.programs.find(x => x.athlete_id === 'ava_test');
+    p.data.workouts.days[0].blocks = [
+      { title: 'Primary', exercises: [{ name: 'Goblet Squat', type: 'standard', rx: { rpe: 8, reps: 10, rest: 90, sets: 3, side: true, tempo: '3-1-1-0' } }] },
+      { title: 'Accessory', exercises: [
+        { name: 'Push-Pull Superset', type: 'circuit', rx: { rpe: 8, rest: 75, rounds: 4 }, items: [{ name: 'Push-Up', rx: { reps: 8 } }, { name: 'Inverted Row', rx: { reps: 8 } }] },
+        { name: 'Arm Superset', type: 'circuit', rx: { rpe: 8, rest: 60, rounds: 3 }, items: [{ name: 'Dumbbell Bicep Curl', rx: { reps: 12 } }, { name: 'Lying Dumbbell Tricep Extension', rx: { reps: 12 } }] }] },
+      { title: 'Core', exercises: [{ name: 'Modified Curl-Up', type: 'standard', rx: { rpe: 7, reps: 6, sets: 3 } }] }];
+    const s = window.__DB.session_history.filter(x => x.athlete_id === 'ava_test' && x.day === 1).sort((a, b) => b.completed_on.localeCompare(a.completed_on))[0];
+    s.log = null; s.day_note = '';
+    s.summary = ['Day 1', 'Status: Complete', '', 'Exercise log:', '', '[Primary]', '• Goblet Squat (✓)', '    Set 1: 7.5 ×10 @8 ✓', '    Set 2: 7.5 ×10 @8 ✓', '    Set 3: 7.5 ×9 @9 ✓',
+      '', '[Accessory]', '• Push-Pull Superset (✓)', '    RPE: R1 8 · R2 8 · R3 8 · R4 8', '    Note: Fixture: rounds 1-3 eight each, round 4 seven', '   · Push-Up', '   · Inverted Row',
+      '• Arm Superset (✓)', '    Dumbbell Bicep Curl 5', '    RPE: R1 7 · R2 7 · R3 7', '   · Dumbbell Bicep Curl', '   · Lying Dumbbell Tricep Extension',
+      '', '[Core]', '• Modified Curl-Up (✓)', '    Set 1: ×6 @7 ✓', '    Set 2: ×6 @7 ✓', '    Set 3: ×6 @7 ✓'].join('\n');
+    return hardRefresh();
+  });
+  await L.settle(page, 1200);
+  await L.go(page, 'a/ava_test/work'); await L.settle(page, 1000);
+  await page.evaluate(() => { _workOpen = { 1: true }; _workSel = {}; renderDetailBody(); }); await L.settle(page, 600);
+  const t = s => page.evaluate(q => { const e = document.querySelector(q); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }, s);
+  const read = await t('#wday-1 .cmp-read');
+  check(r, 'the day opens with one sentence: all done, how many on plan, and what needs a look and why', /^All 4 done\. 2 on plan\. Needs a look: Goblet Squat \(1 set under 10 reps\), Push-Pull Superset \(they wrote a note\)\.$/.test(read || ''), read);
+  const groups = await page.evaluate(() => [...document.querySelectorAll('#wday-1 .cmp-grp')].map(g => ({ t: g.querySelector('.cmp-grp-t').textContent.trim(), rows: [...g.querySelectorAll('.cmp-row .cmp-nm')].map(n => n.textContent.replace('▶', '').trim()) })));
+  check(r, '"Needs a look" comes first, "On plan" after, each row naming its block', groups.length === 2 && /^Needs a look · 2$/.test(groups[0].t) && groups[0].rows.join() === 'Goblet Squat,Push-Pull Superset' && /^On plan · 2$/.test(groups[1].t) && groups[1].rows.join() === 'Arm Superset,Modified Curl-Up'
+    && (await t('#wday-1 .cmp-look .cmp-row .cmp-blk')) === 'Primary', groups);
+  const pp = page.locator('#wday-1 .cmp-row', { hasText: 'Push-Pull Superset' });
+  const ppRx = (await pp.locator('.cmp-rx').innerText()).replace(/\s+/g, ' ');
+  check(r, 'a circuit prints its rounds, its RPE and its rest, and each movement with its reps', /4 rounds/.test(ppRx) && /RPE 8/.test(ppRx) && /rest 75 s/.test(ppRx) && /Push-Up 8 · Inverted Row 8/.test((await pp.locator('.cmp-items').innerText()).replace(/\s+/g, ' ')), ppRx);
+  const g = await pp.evaluate(row => { const gr = row.querySelector('.cmp-sets.open .sg-g'); return gr ? { heads: [...gr.querySelectorAll('.sg-h')].map(x => x.textContent), labels: [...gr.querySelectorAll('.sg-l')].map(x => x.textContent), cells: [...gr.querySelectorAll('.sg-c')].map(x => x.querySelector('.sg-p').textContent + '|' + x.querySelector('.sg-d').textContent), foot: (row.querySelector('.sg-foot') || {}).textContent || '' } : null; });
+  check(r, 'its grid is open: Round 1-4, a row per movement (8 planned, reps not logged) and an Effort row (8 planned, 8 each round), with a line saying circuit reps are not logged yet',
+    g && g.heads.join() === 'Round 1,Round 2,Round 3,Round 4' && g.labels.join() === 'Push-Up,Inverted Row,Effort' && g.cells.slice(0, 4).every(c => c === '8|—') && g.cells.slice(8).every(c => c === '8|8') && /not logged by the app yet/.test(g.foot), g);
+  const gs = page.locator('#wday-1 .cmp-row', { hasText: 'Goblet Squat' });
+  const gc = await gs.evaluate(row => [...row.querySelectorAll('.cmp-sets.open .sg-c')].map(x => x.querySelector('.sg-d').textContent + (x.classList.contains('hi') ? '!' : '')));
+  check(r, 'a lift\'s grid: weight, reps against 10 (the 9 in clay) and effort against 8 (the 9 in clay)', gc.join() === '7.5 kg,7.5 kg,7.5 kg,10,10,9!,8,8,9!', gc);
+  check(r, 'a row that needs a look keeps its summary line, and its per-set detail is in the grid, not repeated', (await gs.locator('.did-detail').count()) === 0 && /3\/3 sets/.test(await gs.locator('.cmp-did').innerText()), '');
+  const arm = page.locator('#wday-1 .cmp-row', { hasText: 'Arm Superset' });
+  check(r, 'an on-plan row is one line with its grid folded under "Set by set", and a circuit\'s round numbers are called effort', (await arm.locator('details.cmp-sets:not([open]) > summary').innerText()).trim() === 'Set by set' && /effort per round: 7 · 7 · 7/.test(await arm.locator('.cmp-did').innerText()), await arm.locator('.cmp-did').innerText());
+  check(r, 'the weight they logged for a circuit movement sits beside its name in the grid', /Dumbbell Bicep Curl\s*5 kg/.test(await arm.locator('.sg-l').first().textContent()), await arm.locator('.sg-l').first().textContent());
+  await page.setViewportSize({ width: 390, height: 900 }); await L.settle(page, 400);
+  check(r, 'at 390 px nothing scrolls the page sideways', (await page.evaluate(() => document.documentElement.scrollWidth)) <= 390, await page.evaluate(() => document.documentElement.scrollWidth));
   check(r, 'no page errors', !log.errors.length, log.errors);
   await page.context().close();
   return r;

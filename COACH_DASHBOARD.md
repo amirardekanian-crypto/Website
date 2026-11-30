@@ -39,7 +39,7 @@ like an empty list or a success.
 | 12 | [12. Habits and court time, in the file and across everyone (2026-11-23)](docs/ref/coach-dashboard/12-habits-and-court.md) | 3 KB |
 | 13 | [13. The big day pill (2026-11-24)](docs/ref/coach-dashboard/13-big-day-pill.md) | 2 KB |
 | 14 | [14. Stacked (2026-11-24)](docs/ref/coach-dashboard/14-stacked.md) | 2 KB |
-| 15 | [15. Look A, the athlete page (2026-11-28)](docs/ref/coach-dashboard/15-look-a.md) | 5 KB |
+| 15 | [15. Look A, the athlete page (2026-11-28)](docs/ref/coach-dashboard/15-look-a.md) | 7 KB |
 | 16 | [16. Players' Lounge (2026-10-24)](docs/ref/coach-dashboard/16-players-lounge.md) | 4 KB |
 
 ---
