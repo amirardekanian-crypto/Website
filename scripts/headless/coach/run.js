@@ -8376,7 +8376,42 @@ S['today-note-clears'] = async (b) => {
   const d3 = await page.evaluate(t => addDays(t, -3), today);
   check(r, 'tapping a note opens that day on that session and marks only it read', u.length === 1 && u[0].filters.some(f => /^day\.eq\.2$/.test(f)) && (await status('ben_test', 2, d3)) === 'read' && (await page.evaluate(() => !!_workOpen[2] && location.hash === '#a/ben_test/work')), u.map(x => x.filters));
   check(r, 'the row is gone and the other two stay', (await page.locator('.det-need .dn-note').count()) === 2, '');
+  await page.evaluate(t => { const base = { athlete_id: 'ben_test', athlete_name: 'Ben Example', status: 'Complete', session_rpe: 6, duration_min: 30, readiness: null, focus: '', summary: '', log: null, coach_status: 'new', updated_at: new Date().toISOString() };
+    [8, 9, 10, 11].forEach((k, i) => window.__DB.session_history.push(Object.assign({}, base, { day: 1 + (i % 3), completed_on: addDays(t, -k), day_note: 'Fixture: backlog ' + k }))); }, today);
+  await page.evaluate(() => refetch(['hist'])); await L.settle(page, 800);
+  const vis = await page.locator('.det-need > .dn-note').count(), folded = await page.locator('.det-need .dn-more .dn-note').count(), sum = await page.locator('.det-need .dn-more > summary').innerText().catch(() => '');
+  check(r, 'six notes: the newest four show, the other two fold under "2 more notes"', vis === 4 && folded === 2 && /^2 more notes$/.test(sum.trim()), { vis, folded, sum });
+  await page.evaluate(t => { window.__DB.session_history.push({ athlete_id: 'amir_ardekani', athlete_name: 'Amir', day: 1, status: 'Complete', session_rpe: 6, duration_min: 30, readiness: null, focus: '', summary: '', log: null, coach_status: 'new', updated_at: new Date().toISOString(), completed_on: addDays(t, -1), day_note: 'Fixture: my own note' }); }, today);
+  await page.evaluate(() => refetch(['hist'])); await L.settle(page, 600);
+  await L.go(page, 'a/amir_ardekani/work'); await L.settle(page, 600);
+  const own = await page.evaluate(() => (S.ath.amir_ardekani && S.ath.amir_ardekani.needReplySessions || []).length);
+  check(r, 'the coach\'s own identity lists no notes in Needs you (it has one)', own === 1 && (await page.locator('.det-need .dn-note').count()) === 0, own);
+  await L.go(page, 'a/ben_test/work'); await L.settle(page, 600);
   check(r, 'no fail bar, no page errors', !(await L.failText(page)) && !log.errors.length, log.errors);
+  await page.context().close();
+  return r;
+};
+
+// ── A redraw of the athlete page keeps the coach where they are (Amir, 2026-11-30: "when im reading the logs, it jumps to the top") ──────────
+S['detail-redraw-keeps-scroll'] = async (b) => {
+  const r = { id: 'detail-redraw-keeps-scroll', title: 'Reading far down The work, a redraw (a note marked read, auto on open; a quiet refresh) leaves the page where it is, on a wide screen and a phone', checks: [] };
+  const { page, log } = await L.openCoach(b, {});
+  await L.go(page, 'a/ava_test/work'); await L.settle(page, 1000);
+  const at = async (y) => page.evaluate(t => { window.scrollTo({ top: t, behavior: 'instant' }); return scrollY; }, y);
+  let y0 = await at(1500);
+  await page.evaluate(() => render()); await L.settle(page, 800);
+  check(r, 'a plain redraw keeps the scroll offset (the tab rail is centred sideways, the page is not scrolled up to it)', y0 > 1000 && Math.abs((await page.evaluate(() => scrollY)) - y0) < 2, { y0, after: await page.evaluate(() => scrollY) });
+  await page.evaluate(() => { const s = S.hist.find(h => h.athlete_id === 'ava_test'); s.coach_status = 'new'; s.day_note = 'Fixture: scroll note'; window.__DB.session_history.forEach(h => { if (h.athlete_id === s.athlete_id && h.day === s.day && h.completed_on === s.completed_on) { h.coach_status = 'new'; h.day_note = s.day_note; } }); assemble(); render(); });
+  await L.settle(page, 600);
+  y0 = await at(1500);
+  await page.evaluate(() => { const s = S.hist.find(h => h.athlete_id === 'ava_test' && h.day_note === 'Fixture: scroll note'); return markNoteRead(s.athlete_id, s.day, s.completed_on); }); await L.settle(page, 1000);
+  check(r, 'marking a note read while reading the logs keeps the scroll offset', Math.abs((await page.evaluate(() => scrollY)) - y0) < 2, { y0, after: await page.evaluate(() => scrollY) });
+  await page.setViewportSize({ width: 390, height: 800 }); await L.settle(page, 400);
+  y0 = await at(2000);
+  await page.evaluate(() => render()); await L.settle(page, 800);
+  const ph = await page.evaluate(() => ({ y: scrollY, rail: document.querySelector('.subrail') ? document.querySelector('.subrail').getBoundingClientRect().top : null }));
+  check(r, 'on a phone too', y0 > 1000 && Math.abs(ph.y - y0) < 2, { y0, ph });
+  check(r, 'no page errors', !log.errors.length, log.errors);
   await page.context().close();
   return r;
 };
