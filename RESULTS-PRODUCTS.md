@@ -45,6 +45,38 @@ engine. This list is the plan as Amir described it. Names and order are not fina
 | Body literacy and coordination for kids | control of their own body: balance, rhythm, catching, landing | young children | idea |
 | 1:1 coaching (`program.html`) | the athlete's own goal | paying clients | exists. The guarantee could go here too |
 
+**Not decided yet (Amir, 2026-11-30):** which products to sell. Amir's candidates for the top 5
+problems:
+- injury-free tennis for players over 30;
+- more power on court;
+- faster on court;
+- more endurance on court;
+- a better general athlete;
+- more coordinated, physically literate kids.
+
+**Proposed (Claude, 2026-11-30): the top 5, in the words a player would use**
+
+| # | The problem | Who buys | How it's proven | Why |
+|---|---|---|---|---|
+| 1 | "I want to keep playing without pain" (30+) | adult club players, the biggest group with money to spend | capacity tests: calf raises, side plank, single-leg balance, dead hang, knee-to-wall (new to the test library) | 6 of the 9 current athletes in Claude's notes came with pain or a medical question. Court mobility goes here too. Never promise "injury-free" |
+| 2 | "I run out of legs in the third set" | every level, padel players most | the yo-yo | the easiest result to prove: training usually moves the yo-yo well past its 160 m threshold |
+| 3 | "I can't get to the ball" | competitive players and juniors | 20 m sprint and the spider drill, timed from video | the most tennis- and padel-specific, but a stopwatch can't prove it (see *How a result is measured*) |
+| 4 | "I want to be a better athlete" (the TPS course) | juniors and players new to the gym | any 2 of the 6 scored tests | already built, and the base the others grow from |
+| 5 | "My child is clumsy" | parents, and academies | coordination tests with age norms, so growth doesn't count | a different buyer on the same engine. `program.html` already treats under-13s differently |
+
+- **Later: "I want to hit harder."** On court it shows mostly through the serve, and technique
+  decides most of that, so it's the result a player is least sure to feel. The course covers
+  power in the meantime.
+- **Name each product after the problem, not the quality.** Players don't say "I lack power".
+  They say "my serve is slow". The products overlap in training, which is good for the engine,
+  but each one is sold by the problem it solves.
+- **A "which one is mine?" quiz** sends each buyer to the right product. The site's level test
+  (`tennis/level-test.js`) is the place to start.
+- **Check demand before building.** Three cheap checks:
+  - the goals athletes wrote in their intake forms;
+  - one Instagram post per problem, to see which gets the most saves and messages;
+  - search demand in Farsi and English.
+
 ## The shared engine
 
 **Decided (Amir, 2026-11-30):** every product reuses what is already built. A new product is
@@ -180,6 +212,23 @@ server copy wins if they ever differ):
 | `strength-check` | estimated max (same RM each time) | 5 kg |
 | `height` | under-18s only, monthly; context, not a score | — |
 
+**Proposed (Claude, 2026-11-30): pick tests whose noise is smaller than the gain.** Rough
+estimates, to check with `/sc-research`:
+
+| Test | Typical 16-week gain | Real-change threshold |
+|---|---|---|
+| a jump | about 5–9% | jump-and-reach: about 11% (5 cm on a 45 cm jump) |
+| the 20 m sprint | about 2–4% | hand-timed: about 6% (0.2 s on 3.5 s) |
+| the yo-yo | often 20% or more | about 15% (160 m on 1,000 m) |
+
+So the yo-yo and the strength check usually prove a real gain. The jump-and-reach, the sprint
+and the spider drill often can't, even when the athlete really improved, and a money-back
+promise on them would pay out on programmes that worked. Two fixes:
+- **Promise on the tests that can prove it.**
+- **Measure what a stopwatch can't.** Timing from phone slow-motion video, frame by frame, is a
+  method research has validated for jumps and sprints, precise to about a hundredth of a
+  second. Built into the app once, it makes speed and power provable for every product.
+
 ## Using the results in ads
 
 **Decided (Amir, 2026-11-30):** the test results are saved on the server, and the pooled
@@ -201,10 +250,12 @@ results are used to advertise the products.
 many tests, and we have to pick the ones related to the promise.
 
 **Proposed: the promise tests.** "General athleticism" is broad, so the promise is broad too:
-*a real change on at least 2 of the 4 court tests (`jump-and-reach`, `sprint-20m`,
-`spider-drill`, `yo-yo-ir1`) by week 16*. The strength check and the broad jump are still shown
-but don't decide the guarantee. Over 16 weeks of 85% adherence, missing on all of those would be
-rare, so the risk is small and the promise is still real.
+*a real change on any 2 of the 6 scored tests by week 16*. Claude first proposed "2 of the 4
+court tests", but that was too risky. Three of those four have thresholds about as big as a
+typical gain, so athletes who really improved could still miss (see *How a result is
+measured*). The yo-yo and the strength check usually clear their thresholds, so the risk is
+small and the promise is still real. Once video timing is built, the jumps and the sprint can
+carry more of the promise.
 
 **Decided (Amir, 2026-11-30):** the course records each finished session with its log, the
 way `program.html` does, and the test results are saved on the server.
@@ -375,3 +426,9 @@ The design follows the usual round: three visual directions, with one marked as 
   exercises, days): "the difference between being coached or buying a predesigned program".
   Proposed: that as the selling line. Amir: this is still the talking stage; the plan and the
   build come once the ideas are done.
+- **2026-11-30**: Amir opened the question of which products to sell, with his candidates for
+  the top 5 problems. Proposed:
+  - Claude's top 5, and why;
+  - choosing tests by their noise against a typical gain;
+  - video timing;
+  - the course's promise revised to any 2 of the 6 scored tests.
