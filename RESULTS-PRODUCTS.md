@@ -376,6 +376,15 @@ it is, what `program.html` has, and what to build. The headlines:
   numbers; add-ons offered by tennis days; lessons that appear at their moment; a parent view for
   13–15; the safety gate saved on the server.
 
+**Decided (Amir, 2026-12-01), on the audit's clashes:**
+- **Tests don't change the next block**, for now. The programme is pre-written and the roadmap
+  can't change mid-programme. *"we will think about it, its part of making the app smarter if
+  we can."* The tests show progress; they don't steer the plan.
+- **The course saves everything:** the training log, the habits and the rest, to make the
+  athlete accountable. Every "nothing is saved" line in the course goes.
+- **Day names are English in the course too**, the same rule as `program.html`.
+- **Buyers can repeat the course.** It is self-paced and theirs forever.
+
 ## The smart programme: it adjusts like a coach
 
 **Decided (Amir, 2026-11-30):**
@@ -410,6 +419,9 @@ it is, what `program.html` has, and what to build. The headlines:
      Spine or stops. Red flags send them to a professional. Never progress through pain.
   5. **Competing:** a match week gets that week's match version (see *Pauses*).
   6. **Tests:** the week 4, 8 and 12 results shift the next block's emphasis inside the map.
+     **Not for now (Amir, 2026-12-01):** the programme is written in advance and the roadmap
+     can't change, so a test doesn't change the next block. It's part of making the app smarter
+     later, if a way is found.
      Little change on the yo-yo, for example, means more conditioning in the next block.
 - **Ship the first rules, then learn.** Every change the app makes is logged where Amir can see
   it in the coach dashboard. Once the first players finish, the data shows which rules helped,
@@ -537,3 +549,6 @@ The design follows the usual round: three visual directions, with one marked as 
 - **2026-12-01**: the course gap audit written, Proposed:
   [`docs/record/COURSE-GAP-AUDIT.md`](docs/record/COURSE-GAP-AUDIT.md), with a summary under
   *The first product*.
+- **2026-12-01**: Amir decided on four of the audit's clashes: tests don't change the next block
+  for now, the course saves the log and habits for accountability, day names stay English, and
+  the course is self-paced and theirs forever (they can repeat it). Week 0 asked about.
