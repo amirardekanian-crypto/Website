@@ -1,0 +1,65 @@
+# IndexNow: tell Bing (and the other IndexNow engines, which share submissions) which public
+# pages changed, right after a push to main. Added 2026-12-01 (SEO and AI-search audit).
+#
+# Only URLs listed in sitemap.xml are sent, so private and noindex pages never are. The key is
+# public by design: it is the file 94e89e5b29ececbdb6076b5114444448.txt at the site root, which
+# proves the site is ours. Never delete or rename that file. A failed ping changes nothing on the
+# site; Bing still finds pages through the sitemap.
+name: IndexNow
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Wait for GitHub Pages to publish
+        run: sleep 90
+
+      - name: Send changed public URLs
+        env:
+          KEY: 94e89e5b29ececbdb6076b5114444448
+          HOST: www.amirardekani.com
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess, urllib.request
+          site = 'https://' + os.environ['HOST']
+          locs = set(re.findall(r'<loc>([^<]+)</loc>', open('sitemap.xml', encoding='utf-8').read()))
+          try:
+              changed = subprocess.check_output(['git', 'diff', '--name-only', 'HEAD~1', 'HEAD'], text=True).split()
+          except subprocess.CalledProcessError:
+              changed = []
+          urls = set()
+          for f in changed:
+              if not f.endswith('.html'):
+                  continue
+              path = '/' + f
+              for cand in (site + path, site + re.sub(r'index\.html$', '', path)):
+                  if cand in locs:
+                      urls.add(cand)
+          if 'sitemap.xml' in changed:
+              urls.add(site + '/')
+          urls = sorted(u for u in urls if u in locs)
+          if not urls:
+              print('No public page changed: nothing to send.')
+              raise SystemExit(0)
+          body = json.dumps({'host': os.environ['HOST'], 'key': os.environ['KEY'],
+                             'keyLocation': f"{site}/{os.environ['KEY']}.txt", 'urlList': urls}).encode()
+          req = urllib.request.Request('https://api.indexnow.org/indexnow', data=body,
+                                       headers={'Content-Type': 'application/json; charset=utf-8'})
+          try:
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  print('IndexNow answered', r.status, 'for', len(urls), 'URL(s):')
+          except urllib.error.HTTPError as e:
+              print('IndexNow answered', e.code, '(202 = key check pending; 403 = key file not live yet):')
+          print('\n'.join(urls))
+          PY
