@@ -59,7 +59,7 @@ Reference, section by section: [`PROGRAM-APP.md`](../../PROGRAM-APP.md).
   building it"; its WhatsApp says *(finished <cycle> on Oct 3)*, never the week, since 2026-10-13), one row offers the day trained
   least this cycle (`btPickHTML()`, refilled by `paintWeek()` when the history arrives), the day rows fold under Repeat a session, and the Game Plan marks the cycle Done (`cycleOver()`,
   `PROGRAM-APP.md` → *When the cycle is over*).
-  Under the habits row, **today's habits, ticked in place**: AA Proof itself, embedded (`habits.html?embed=1`, `mountProofStrip()`).
+  Under the habits row, **today's habits, ticked in place**: *(2026-12-01: AA Proof is deleted; the card is drawn from `habits-core.js`.)*
   program.html still holds no habit state and writes no `<id>_hab_*` key but body weight; Proof does every write.
 - **Back closes the top layer** (NAV-01, 2026-09-26): one guard history entry while anything is open over
   Home's overview, and `topLayer()` decides what Back closes by reading the page, top of the z-order first.
@@ -116,7 +116,7 @@ Reference, section by section: [`PROGRAM-APP.md`](../../PROGRAM-APP.md).
   the tab is the crew's own week (sessions and weeks held over the Bell's same 7 days) and it is never empty; **a finished session rings as ONE line a
   day for the whole crew**, naming only members whose switch is on, on by default and **with no notification** (Amir: *"unless if 20 ppl train, we wil
   have 20 bells"*); that line is folded on the session's **day**, never the row's write time, or a back-pay announces 39 sessions in an afternoon; the
-  **board on Crew is `crew_board()`, crew members only** — `leaderboard_top()` is the whole board and is what coach.html and habits.html mean by it, so
+  **board on Crew is `crew_board()`, crew members only** — `leaderboard_top()` is the whole board and is what coach.html means by it, so
   it is never changed for this — and it shows **one** number per tab (7 days · Month · Season, stage120), with no lifetime LV chip.
   **Nobody is moved off a screen they are reading, and the phone's copy is never deleted to save it** (2026-10-20): a missing-function answer hides the
   tab on the SECOND in a row, keeps `<id>_crewcache`, and leaves whoever is on Crew where they are until they move.

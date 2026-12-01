@@ -5,7 +5,7 @@
 ## ⚠️ THE BIG ONE: programmes live on the SERVER now, not in files (2026-09-07)
 
 `data/*.json` is **deleted, gitignored and 404 on the live site.** Every programme is a
-row in `public.programs`, and `program.html`, `habits.html` and `coach.html` all read it
+row in `public.programs`, and `program.html` and `coach.html` all read it
 through `get_program()`, which checks identity server-side. The 46 files that used to be
 served publicly are kept **only** as a local, gitignored copy in `data/` on Amir's PC,
 as a rainy-day fallback. Never commit one; the `.gitignore` entry explains why.
@@ -19,7 +19,7 @@ coach.html and `checkTyped()` in each login function apply the same rule, so cha
 first password is cleared by the database as soon as the person signs in with it** (stage51, 2026-10-11, a
 trigger on `auth.users.last_sign_in_at`; Mark sent clears it too): it exists only to be copied into the
 WhatsApp message. Sign-in
-folds Persian and Arabic-Indic digits to 0-9 (`foldDigits()` in program.html, habits.html and the two
+folds Persian and Arabic-Indic digits to 0-9 (`foldDigits()` in program.html and the two
 tennis apps, the same fold as `typedPassword()`): the username always, the password only on a retry
 after the typed one fails (2026-10-10; a Farsi keyboard failed every sign-in before). The
 Course and Testing app logins (coach.html → Buyers) work the same way. `demo` is named explicitly as

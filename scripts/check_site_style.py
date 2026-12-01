@@ -30,7 +30,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 BASELINE = os.path.join(ROOT, 'scripts', 'site_style_baseline.json')
 
-FILES = ['index.html', 'index-fa.html', 'links.html', 'proof.html', 'form.html', 'form-fa.html', 'partner-fa.html', 'coach.html',
+FILES = ['index.html', 'index-fa.html', 'links.html', 'form.html', 'form-fa.html', 'partner-fa.html', 'coach.html',
          'tennis/index.html', 'tennis-testing/index.html', 'terms.html', 'terms-fa.html', 'privacy.html', 'privacy-fa.html', '404.html',
          'uts-padel.html', 'etminan-en.html', 'etminan.html', 'etminan-dv.html',
          'partials/nav.html', 'partials/footer.html',

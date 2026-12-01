@@ -1,5 +1,7 @@
 ## 2. The seven places, in one bar
 
+*2026-12-01: AA Proof was deleted. The Proof tab is becoming Habits, and the Free signups funnel and "View their Proof" are being removed from coach.html; read "Proof" and "funnel" below as history.*
+
 <!-- Split by sub-heading: one file each. Open the part you need. -->
 
 

@@ -676,7 +676,8 @@
 // v311: program.html and i18n-fa.js (?v=47) changed: every timed exercise has its timer. A timed warm-up row's circle opens the hold screen and
 // ticks the row at 0; a clock of a minute or more reads 4:00.
 // v313: the hold screen has a Finish button (done early: ticks the row or set). v312: program.html and i18n-fa.js (?v=48) changed: the hold screen has a shorter / longer button, so an athlete sets the time of a timed exercise.
-const CACHE = 'aap-v313';
+// v314: AA Proof deleted (2026-12-01, Amir: "remove everything related to proof"): a notification tap no longer looks for a habits.html window.
+const CACHE = 'aap-v314';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 const SHELL = [
@@ -884,10 +885,10 @@ self.addEventListener('push', event => {
   try { d = event.data ? event.data.json() : {}; } catch (e) { d = {}; }
   const title = d.title || 'AA Performance';
   const kind = d.tag || 'reminder';
-  // Where a tap should land. The habit one belongs in AA Proof, the training ones in the plan app,
+  // Where a tap should land. The habit one and the training ones in the training app,
   // and a crew one (stage86) on the Bell itself rather than on Home — program.html reads the #crew
   // hash on the way in and then clears it, so a reload does not jump back there.
-  // Habits open the training app: they live on its Today card now, and AA Proof (habits.html) is being retired (2026-10-20).
+  // Habits open the training app: they live on its Today card (AA Proof, habits.html, was deleted on 2026-12-01).
   // A crew notification that FOLDS several events (crew_push_words(), n > 1: "The crew has been busy" / "تو تیم خبر هست") opens the Inbox (Home Crowd step 2d, idea 90); one that names a single
   // event keeps landing on the Crew tab (step 1, idea 77). program.html reads the #inbox hash the same way it reads #crew.
   const folded = kind === 'crew' && (d.title === 'The crew has been busy' || d.title === 'تو تیم خبر هست');
@@ -937,15 +938,15 @@ self.addEventListener('notificationclick', event => {
         return c.focus();
       }
     }
-    // Otherwise the other athlete app's window takes it (the two share this registration). Never any other page of the site: it
+    // Otherwise another training-app window takes it (until 2026-12-01 that could be AA Proof's, which shared this registration). Never any other page of the site: it
     // navigated the first window of any kind, so a tap replaced the coach's dashboard with an unsaved draft, or the course app (2026-10-20).
     // Only for a notification meant for one of the athlete apps: the coach's doorbell (stage123, /coach.html#…) opens its own window and never
     // turns the athlete app (a session under way in it) into the dashboard.
-    if (/^(program|habits)\.html$/.test(page)) {
+    if (/^program\.html$/.test(page)) {
       for (const c of all) {
         let path = '';
         try { path = new URL(c.url).pathname; } catch (e) {}
-        if (/^\/(program|habits)\.html$/.test(path) && 'focus' in c) { try { await c.navigate(url); } catch (e) {} return c.focus(); }
+        if (/^\/program\.html$/.test(path) && 'focus' in c) { try { await c.navigate(url); } catch (e) {} return c.focus(); }
       }
     }
     if (self.clients.openWindow) return self.clients.openWindow(url);

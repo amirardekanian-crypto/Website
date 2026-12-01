@@ -2,14 +2,15 @@
 <!--
   THE COACH'S BOX — coach.html
   Amir's private mission control for the whole operation: coached athletes
-  (program.html / session_history) AND the Proof habit crew (habits.html).
+  (program.html / session_history) AND their habits, which live inside program.html
+  (the free habit tracker AA Proof, habits.html, was deleted 2026-12-01).
 
   Access: Google sign-in locked to the coach email (UX gate only — Row Level
   Security in the database is the real gate; every coach-only table policy and
   RPC checks auth.jwt()->>'email').
 
   ⚠ SCORING INVARIANT: this page never computes XP, levels, streaks or day
-  scores itself. Proof is already scored twice (habits.html client + Supabase
+  scores itself. Habits are already scored twice (program.html client + Supabase
   plpgsql) and a third scorer would drift. The dashboard shows only:
     - raw presence facts (a day's hab_log entry is a non-empty object — the
       same test contact_list() uses), and
@@ -117,7 +118,7 @@
   .bar-fill.tone-green { background: var(--court); } .bar-fill.tone-plum { background: var(--ochre); } .bar-fill.tone-clay { background: var(--clay); } .bar-fill.tone-muted { background: var(--muted); }
   /* A number that lines up with others: Barlow's tabular figures (Space Mono is for numbers that must be exact: see THE LOOK). */
   .brand span, .who, .counter .n, .stab .n, .tab .n, .mp-v, .chart-big, .sp-n, .sp, .wday-n, .pct, .qday, .lib-n, .rf .c, .rgroup .c, .ffacts dd,
-  .meta-table td.v, .fun .days, .dv-sub, .pulse .tag, .readiness .r b, .wallday .d, .proofstrip .big, .bb-item .n, .ms-row .n, .tbtn .tn { font-variant-numeric: tabular-nums; }
+  .meta-table td.v, .dv-sub, .pulse .tag, .readiness .r b, .wallday .d, .proofstrip .big, .bb-item .n, .ms-row .n, .tbtn .tn { font-variant-numeric: tabular-nums; }
 
   /* ── Controls: ONE look each (round 3). Buttons come in four tiers at one height: PRIMARY (green fill; at most one per section), SECONDARY (outline; the
      default), QUIET (.quiet: text only) and DANGER (.danger: a clay outline; a clay fill only on the final button of a panel that asks first). .btn, .abtn, .modbtn,
@@ -1429,17 +1430,6 @@
   .seg:hover { color: var(--court); }
   .seg.active { background: var(--court); color: #fff; }
 
-  /* Funnel */
-  .fun { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); flex-wrap: wrap; }
-  .fun.hotlead { box-shadow: inset 3px 0 0 var(--clay); padding-left: 12px; }   /* ready to upgrade: it asks something of you */
-  .fun .main { flex: 1; min-width: 150px; }
-  .fun .nm { font-weight: 600; font-size: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .fun .sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
-  .fun .days { flex: none; text-align: center; font-size: 17px; font-weight: 600; line-height: 1.2; color: var(--ink); }
-  .fun .days small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
-  .fun .acts { flex: none; display: flex; gap: 8px; flex-wrap: wrap; }
-  @media (max-width: 480px) { .fun .acts { flex: 1 1 100%; } }
-
   /* Links (ported) */
   /* The Library (round 3 of the coach UX pass, 2026-10-12): one panel per kind, a fold per shelf with its count, and a compact row per item (about 44 px:
      title, kind and meta in muted text, then one Copy link and Hide / Publish). It was a card of 85 px with the whole address printed in mono, 64 times. */
@@ -2582,9 +2572,9 @@ async function loadAll() {
 
 // What failed to load, in words, under the tabs. Empty when everything came back.
 const LOAD_ERR_LABEL = {
-  programs: 'programmes', logins: 'athlete logins', contacts: 'Proof contacts', intake: 'intake forms',
+  programs: 'programmes', logins: 'athlete logins', contacts: 'habit contacts', intake: 'intake forms',
   assess: 'testing-app logins', course: 'course logins', buyerNotes: 'your notes about buyers', spine: 'the exercise library (Spine)',
-  affiliates: 'affiliate codes', chats: 'website chats', status: 'paused and former marks', library: 'the library', clogs: 'coaching logs', levels: 'Proof levels',
+  affiliates: 'affiliate codes', chats: 'website chats', status: 'paused and former marks', library: 'the library', clogs: 'coaching logs', levels: 'habit levels',
   court: 'Courtside, the goals and your lines', bell: 'the Bell (the crew\'s posts and answers)', bellReplies: 'the replies under the crew\'s posts', open: 'the Monthly Open',
   crewWeekly: 'the crew\'s week and Mailbag', faces: 'the crew\'s photos', cheers: 'the crew\'s cheers', partner: 'the athletes\' partner codes',
   libDone: 'the Library sessions athletes marked done',
@@ -2620,7 +2610,7 @@ async function refetch(parts, opts) {
     e => { miss(label, (e && e.message) || e); }));
   if (parts.includes('notes')) take('the crew wall', sb.from('hab_notes').select('*').gte('day', addDays(todayKey(), -7)), r => { S.notes = r.data || []; });
   if (parts.includes('rules')) take('the quest and XP rules', sb.from('xp_rules').select('rules').eq('id', 1).maybeSingle(), r => { S.rules = (r.data && r.data.rules) || null; });
-  if (parts.includes('contacts')) take('the Proof contacts', sb.rpc('contact_list'), r => { S.contacts = r.data || []; });
+  if (parts.includes('contacts')) take('the habit contacts', sb.rpc('contact_list'), r => { S.contacts = r.data || []; });
   if (parts.includes('intake')) take('the intake forms', selectAll('hab_intake', '*'), r => { S.intake = r.data || []; });
   if (parts.includes('status')) take('the paused and former marks', selectAll('athlete_status', '*'), r => { S.status = {}; (r.data || []).forEach(x => { S.status[x.athlete_id] = x; }); });
   if (parts.includes('affiliates')) take('the affiliate codes', sb.from('affiliates').select('*').order('code'), r => { S.affiliates = r.data || []; });
@@ -2757,17 +2747,12 @@ function loginsUnknown() {
 // The message that actually goes to the athlete. One place, so the wording is the
 // same whether it came from a single create or the bulk run.
 function loginMessage(username, password) {
-  // The username IS the athlete id, so the roster knows their tier. A free-tier
-  // athlete has no programme — program.html would open on an empty one — and Proof
-  // is their whole app. Same login either way; only the door differs.
-  const a = (S.ath || {})[username];
-  const free = a && a.tier === 'free';
-  return (free ? `Your habit tracker\n\n` : `Your training app\n\n`) +
-         `Open: ${SITE}/${free ? 'habits.html' : 'program.html'}\n` +
+  // The username IS the athlete id. Every login opens program.html (AA Proof's habits.html was deleted 2026-12-01).
+  return `Your training app\n\n` +
+         `Open: ${SITE}/program.html\n` +
          `Username: ${username}\n` +
          `Password: ${password}\n\n` +
-         `Save it when your phone offers to — then it opens straight into your ` +
-         (free ? `tracker` : `programme`) + ` next time, no typing.\n\n` +
+         `Save it when your phone offers to — then it opens straight into your programme next time, no typing.\n\n` +
          `To keep it on your home screen: open the link, then Share → Add to Home Screen.`;
 }
 
@@ -3275,8 +3260,8 @@ async function loadLibrary() {
 // their PROGRAMME, never their logged work (sets, weights, records, habits), and looking
 // around cannot land a stray tick or note in the athlete's record. The File tab's words
 // and the preview bar in program.html say the same (audit TOOLS-11, 2026-10-11).
-function viewAsAthlete(athleteId, which) {
-  const page = which === 'habits' ? 'habits.html' : 'program.html';
+function viewAsAthlete(athleteId) {
+  const page = 'program.html';
   // The demo's athletes are made up: show the public demo programme instead.
   if (DEMO) { window.open(`${SITE}/${page}?client=demo`, '_blank', 'noopener'); return; }
   window.open(`${SITE}/${page}?client=${encodeURIComponent(athleteId)}&preview=1`, '_blank', 'noopener');
@@ -3521,8 +3506,8 @@ function assemble() {
       else if (a.contact && (a.contact.shown_as || a.contact.display_name)) a.name = a.contact.shown_as || a.contact.display_name;
       else a.name = unslug(a.id);
     }
-    // Free tier lives at data.athlete.tier — that is the field isFree() reads in
-    // habits.html, and every free row on the server carries it there, none at the
+    // Free tier lived at data.athlete.tier — the field isFree() read in
+    // AA Proof's habits.html (deleted 2026-12-01); every free row on the server carried it there, none at the
     // top level. Reading only p.tier showed all 13 free athletes as "Coached" here,
     // in the tier filter, and to athletesNeedingLogin(). Both spellings accepted so a
     // hand-written row either way still reads right.
@@ -3619,7 +3604,7 @@ function reasonsOf(a) {
   // Proof silence is a reason for habit-only athletes. A coached athlete ticks habits on the
   // training app's Home now and then; their training is the signal, so their dots stay on the row.
   if (a.tier !== 'coached' && a.isHab && a.habGap >= QUIET_HABIT_DAYS)
-    add('silent', 'note', 'silent on Proof — ' + a.habGap + ' days', 20 + Math.min(a.habGap, 14), 'proof');
+    add('silent', 'note', 'silent on habits — ' + a.habGap + ' days', 20 + Math.min(a.habGap, 14), 'proof');
   if (a.tier === 'free' && a.contact && a.contact.days_logged >= UPGRADE_DAYS)
     add('upgrade', 'good', 'ready to upgrade?', 25, 'proof');
   return out.sort((x, y) => y.weight - x.weight);
@@ -3690,9 +3675,9 @@ function seasonDay() {
 
 // --- quest helpers ----------------------------------------------------------
 function questPool() { return (S.rules && S.rules.quests) || []; }
-// The runs as habits.html reads them: an entry with no start date or no quest list is skipped.
+// The runs as AA Proof read them (habits.html, deleted 2026-12-01; dormant here): an entry with no start date or no quest list is skipped.
 function questRuns() { return ((S.rules && S.rules.questRuns) || []).filter(x => x && typeof x.start === 'string' && Array.isArray(x.ids)); }
-// A run's last live day, worked out exactly as habits.html runEndKey() does (audit TODAY-14, 2026-10-11): its seventh day, CLIPPED the day before
+// A run's last live day, worked out exactly as AA Proof's runEndKey() did (audit TODAY-14, 2026-10-11): its seventh day, CLIPPED the day before
 // the next run starts (two runs never both score a day), or the day the coach ENDED it (end_quests(), stage55: what was earned keeps counting).
 // It used to ignore the next run, so with two runs overlapping or one scheduled ahead it showed a longer week than the athletes' app does.
 function questRunEnd(r) {
@@ -3702,7 +3687,7 @@ function questRunEnd(r) {
   if (typeof r.end === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.end) && r.end < end) end = r.end;
   return end;
 }
-// The run covering today: the LATEST-STARTING one, as activeQuestRun() in habits.html (a week announced mid-week takes over from its own start;
+// The run covering today: the LATEST-STARTING one, as AA Proof's activeQuestRun() did (a week announced mid-week takes over from its own start;
 // it used to take the last one in the list, which is a different run when one is scheduled ahead).
 function activeQuestRun() {
   const t = todayKey();
@@ -3737,7 +3722,7 @@ const TABS = [
   { id: 'buyers', label: 'Buyers' },
 ];
 // The sub-tabs of Leads and Buyers: the address part (the first has none), the label, and what it shows (renderLeads(), renderBuyers()).
-const LEAD_TABS = [{ sub: '', label: 'Applications' }, { sub: 'signups', label: 'Free signups' }, { sub: 'codes', label: 'Referral codes' }, { sub: 'chats', label: 'Chats' }];
+const LEAD_TABS = [{ sub: '', label: 'Applications' }, { sub: 'codes', label: 'Referral codes' }, { sub: 'chats', label: 'Chats' }];
 const BUYER_TABS = [{ sub: '', key: 'course', label: 'Course' }, { sub: 'testing', key: 'assess', label: 'Testing app' }];
 // #a/<id> opens an athlete's file; #a/<id>/<sub> opens it on one of its three
 // screens, so any of them can be bookmarked or reloaded in place. A retired
@@ -3750,13 +3735,13 @@ const EX_SUBS = ['qualities', 'coverage'];
 function route() { return routeOf((location.hash || '#today').slice(1)); }
 // The same reading for any address (the hashchange guard asks what the OLD address was).
 function routeOfUrl(url) { const i = String(url || '').indexOf('#'); return routeOf(i < 0 ? 'today' : String(url).slice(i + 1) || 'today'); }
-// #leads opens the applications; #leads/signups the free signups; #leads/codes the referral codes; #leads/chats the website chatbot's saved chats. #buyers opens the course logins; #buyers/testing the
+// #leads opens the applications; #leads/codes the referral codes; #leads/chats the website chatbot's saved chats. #buyers opens the course logins; #buyers/testing the
 // testing app's. As with Exercises, anything else after the slash reads as the first one.
-const LEAD_SUBS = ['signups', 'codes', 'chats'];
+const LEAD_SUBS = ['codes', 'chats'];   // #leads/signups (the free signups, gone with AA Proof 2026-12-01) reads as the applications
 const BUYER_SUBS = ['testing'];
 // The addresses of the nine-tab dashboard (until 2026-10-12): bookmarks, old links and the harness still use them. They land in the new place and the
 // address bar is rewritten in place (fixLegacyHash), so there is no extra history entry.
-const LEGACY_ADDR = { crew: 'proof', intake: 'leads', affiliates: 'leads/codes', assess: 'buyers/testing', course: 'buyers' };
+const LEGACY_ADDR = { crew: 'proof', habits: 'proof', intake: 'leads', affiliates: 'leads/codes', assess: 'buyers/testing', course: 'buyers' };
 function fixLegacyHash() {
   const h = (location.hash || '').slice(1);
   if (!Object.prototype.hasOwnProperty.call(LEGACY_ADDR, h)) return;
@@ -4935,7 +4920,7 @@ function pulsePanelHtml(habAthletes) {
     return h;
   };
   return `
-    <div class="phead"><span class="t hd">Proof pulse</span><span class="r">last 7 days</span></div>
+    <div class="phead"><span class="t hd">Habits pulse</span><span class="r">last 7 days</span></div>
     ${rows.map(a => {
       const warn = a.habGap >= QUIET_HABIT_DAYS;
       return `<button class="pulse" onclick="location.hash=${jsq('a/' + encodeURIComponent(a.id))}">
@@ -4943,7 +4928,7 @@ function pulsePanelHtml(habAthletes) {
         <span class="dots">${dots(a)}</span>
         <span class="tag ${warn ? 'warn' : ''}">${a.habToday ? 'today ✓' : warn ? a.habGap + 'd silent' : a.habLast ? timeAgo(a.habLast + 'T12:00:00') : 'never'}</span>
       </button>`;
-    }).join('') || '<p class="empty">Nobody on Proof yet.</p>'}`;
+    }).join('') || '<p class="empty">Nobody on habits yet.</p>'}`;
 }
 
 // --- training-load + readiness analytics (ported) ---------------------------
@@ -5340,7 +5325,7 @@ function scoreSessionsC(m, D) {
 function tierChip(a) {
   if (a.tier === 'coached') return '<span class="chip court">Coached</span>';
   if (a.tier === 'free') return '<span class="chip">Free</span>';
-  if (a.tier === 'proof') return '<span class="chip">Proof only</span>';
+  if (a.tier === 'proof') return '<span class="chip">Habits only</span>';
   return '<span class="chip">No file</span>';
 }
 let _rFilter = 'all', _rSort = 'attention', _rSearch = '';
@@ -5353,7 +5338,7 @@ const R_FILTERS = [
   { id: 'needs',   label: 'Needs you', test: a => inTotals(a) && rosterReasons(a).length > 0 },
   { id: 'coached', label: 'Coached',  test: a => inTotals(a) && a.tier === 'coached' },
   { id: 'free',    label: 'Free',     test: a => inTotals(a) && a.tier === 'free' },
-  { id: 'proof',   label: 'Proof only', test: a => inTotals(a) && a.tier === 'proof' },
+  { id: 'proof',   label: 'Habits only', test: a => inTotals(a) && a.tier === 'proof' },
   { id: 'nofile',  label: 'No file',  test: a => inTotals(a) && ['coached', 'free', 'proof'].indexOf(a.tier) < 0 },   // someone with no programme and no habits: the chips add up to Everyone
   { id: 'lapsed',  label: 'Gone quiet', test: a => inTotals(a) && !!a.lapsed && !rosterReasons(a).length },
   { id: 'paused',  label: 'Paused',   test: a => !isDemoRow(a) && a.status === 'paused' },
@@ -5671,7 +5656,7 @@ function rosterHay(a) {
                 String(c.whatsapp || '').replace(/[^0-9]/g, '')].filter(Boolean).join(' | '));
 }
 // The tier as the small muted word on a row (tierChip() draws the same four words as a chip on the athlete's header).
-function tierText(a) { return a.tier === 'coached' ? 'coached' : a.tier === 'free' ? 'free' : a.tier === 'proof' ? 'Proof only' : 'no file'; }
+function tierText(a) { return a.tier === 'coached' ? 'coached' : a.tier === 'free' ? 'free' : a.tier === 'proof' ? 'Habits only' : 'no file'; }
 // The Cycle column: "C2 · wk 3/5 · ends 22 Oct". Inside the last 7 days of a cycle, and after it, the end says so in clay (only for an active
 // coached athlete: nobody chases a paused, former or free one). The week is cycleWeekOnC(), the cycle number the programme's own index.
 function rosterCycleHtml(a) {
@@ -5703,7 +5688,7 @@ function renderRoster() {
   else list.sort((a, b) => (rosterAttention(b) - rosterAttention(a)) || String(b.lastActive || '').localeCompare(String(a.lastActive || '')));
   const t = todayKey();
   // The column heads (a PC only: CSS hides them on a phone, where a row is two lines).
-  const head = '<div class="rhead" aria-hidden="true"><span class="h-ath">Athlete</span><span>Cycle</span><span>Last session</span><span>Proof</span><span>Why</span></div>';
+  const head = '<div class="rhead" aria-hidden="true"><span class="h-ath">Athlete</span><span>Cycle</span><span>Last session</span><span>Habits</span><span>Why</span></div>';
   const rowHtml = (a) => {
     const m = athleteMetrics(a.sessions, a.tier === 'coached' ? a.perWeek : 0, a.optDays);
     const az = acwrZone(m.acwr.enough ? m.acwr.ratio : null);
@@ -7974,7 +7959,7 @@ function workTabHtml(D) {
       ${cards.length ? `<h3 class="a-h a-sech">${aIco('list')}Sessions this cycle</h3><div class="a-days">${cards.join('')}</div>`
         : `<p class="empty">${D.a.tier === 'coached' || S.progSrc[athleteId] !== 'db'
         ? 'No training programme published yet, and no finished sessions.'
-        : 'No training programme: this is a habit-only (Proof) athlete. Their habits are under Proof.'}</p>`}
+        : 'No training programme: this is a habit-only athlete. Their habits are under Habits.'}</p>`}
       ${aSafeC('Earlier cycles', () => earlierCyclesHtml(D, earlier))}
       ${aSafeC('Their phone', () => phoneCardC(D))}
     </div>`;
@@ -8299,7 +8284,7 @@ let _D = null;
 const _callErr = {};   // athlete id -> why their call logs did not load (cleared when they do)
 const SUBTABS = [
   { id: 'work',  label: 'The work' },
-  { id: 'proof', label: 'Proof' },
+  { id: 'proof', label: 'Habits' },
   { id: 'file',  label: 'File' },
 ];
 
@@ -8519,9 +8504,8 @@ async function renderDetail(athleteId, sub) {
     cell(la.charAt(0).toUpperCase() + la.slice(1), 'last active'),
   ].filter(Boolean);
 
-  // View their app when they have a programme to show; their Proof when habits are all they have.
-  const viewBtn = _D.programDays.length ? `<button class="btn sm" onclick="viewAsAthlete(${jsq(athleteId)})">View their app</button>`
-    : a.isHab ? `<button class="btn sm" onclick="viewAsAthlete(${jsq(athleteId)}, 'habits')">View their Proof</button>` : '';
+  // View their app when they have a programme to show (program.html is the only app; habits live inside it).
+  const viewBtn = _D.programDays.length ? `<button class="btn sm" onclick="viewAsAthlete(${jsq(athleteId)})">View their app</button>` : '';
   const acts = waHeaderHtml(a) + viewBtn;
   const cycleBox = cycleLineHtml(_D), needBox = needsLineHtml(a);
 
@@ -8876,16 +8860,16 @@ function hiddenSessionsHtml(D) {
       </div>${dangerSlot(hiddenKey(athleteId, h.day, h.completed_on))}`).join('')}
     </div>`;
 }
-// Which tier the Proof funnel treats a contact as: the programme's (S.ath), not the contact row's second copy. A coached client who signed up
-// through Proof first is "converted", and is never offered Forget. funnelPanelHtml() (Leads → Free signups) and the File's Danger zone ask the same question.
+// Which tier a contact counts as: the programme's (S.ath), not the contact row's second copy. A coached client with a contact record is never offered Forget.
+// The File's Danger zone asks this (the signup funnel that used to ask it went with AA Proof, 2026-12-01).
 function contactTierOf(c) { return (S.ath[c.athlete_id] && S.ath[c.athlete_id].tier) || c.tier || 'free'; }
 // The File tab: four groups, in this order, each one white panel with label / value / action rows between hairlines, and the longer
 // explanations folded at the end of their group (How this works). The Danger zone is shut until it is needed (or while Erase is open).
-const THEIR_APP_HOW = id => `Open ${esc(id)}'s programme in the same screens and words as their phone. It shows the programme only: what they have logged (sets, weights, records, habits) is not in it, and that is under The work and Proof here. It is read-only: nothing you tap is saved.`;
+const THEIR_APP_HOW = id => `Open ${esc(id)}'s programme in the same screens and words as their phone. It shows the programme only: what they have logged (sets, weights, records, habits) is not in it, and that is under The work and Habits here. It is read-only: nothing you tap is saved.`;
 const NO_LOGIN_HOW = 'The old secret links were retired on 7 Sep 2026. Create a username and password here, then send it on WhatsApp (it waits under “Logins to send” on the Athletes tab until you mark it sent, or they sign in with it).';
 const DELETE_HISTORY_HOW = 'Deletes every finished session (the hidden ones too) and everything the app keeps for them on the server (habit log, body weight, personal records). Their programme, login, coaching log and calls stay, and so do they on the roster.';
 const ERASE_HOW = 'Or remove them completely: the programme and its saved versions, the login and sign-in account, sessions, app data, coaching log, calls, reports, board place and contact, in one step. You see the exact list first and type their id to confirm. Intake forms that carry their email, WhatsApp number or name are offered, and you can look for any other form there.';
-const FORGET_HOW = 'Forget deletes the Proof contact details of someone who signed up for the free habit tracker, their whole habit log and progress, their board place and their roll-call lines. Their programme, login, session history and season results stay. It is not offered for a coached athlete. To remove everything about a person, use Erase completely.';
+const FORGET_HOW = 'Forget deletes the habit contact details of someone who signed up for the free habit tracker, their whole habit log and progress, their board place and their roll-call lines. Their programme, login, session history and season results stay. It is not offered for a coached athlete. To remove everything about a person, use Erase completely.';
 function fileTabHtml(D) {
   const { athleteId, a, program, programDays } = D;
   const cycles = (program && program.cycles) || [];
@@ -8898,7 +8882,7 @@ function fileTabHtml(D) {
   const loginRow = login ? fRow('Login', {
       val: `<b>${esc(athleteId)}</b> has a username and password — created ${esc(prettyDate(String(login.linked_at).slice(0, 10)))}.`,
       acts: pwOpen ? '' : `<button class="btn sm" onclick="openAthletePw(${jsq(athleteId)})">Change password</button><button class="btn sm danger" onclick="revokeAthleteLogin(${jsq(athleteId)})">Remove login</button>`,
-      hint: `They sign in at <code>${esc(SITE)}/${a.tier === 'free' ? 'habits.html' : 'program.html'}</code> with no link needed.`,
+      hint: `They sign in at <code>${esc(SITE)}/program.html</code> with no link needed.`,
       full: `${login.initial_password ? `<div class="credrow">
           <span class="credname">Not sent yet</span>
           <code class="credpass">${esc(login.initial_password)}</code>${usedMark('athlete', athleteId)}
@@ -8927,7 +8911,7 @@ function fileTabHtml(D) {
     });
   const appRow = fRow('Their app', {
     val: 'Their programme, read-only. Nothing you tap is saved.',
-    acts: `<button class="btn sm" onclick="viewAsAthlete(${jsq(athleteId)})">View their app</button><button class="btn sm" onclick="viewAsAthlete(${jsq(athleteId)}, 'habits')">View their Proof</button>`,
+    acts: `<button class="btn sm" onclick="viewAsAthlete(${jsq(athleteId)})">View their app</button>`,
   });
   const contactHow = howFold('how-contact', [`<b>WhatsApp.</b> ${waHowText(a)}`]
     .concat(isDemoRow(a) ? [] : [`<b>Status.</b> ${STATUS_HOW}`])
@@ -8980,9 +8964,9 @@ function fileTabHtml(D) {
           hint: 'You see the exact list first and type their id to confirm.' });
   // Forget used to sit in the Proof funnel's row, a click from WhatsApp and copy email. It is offered here, to the people the funnel offered it to.
   const forgetRow = isSignup(a.contact) && contactTierOf(a.contact) !== 'coached'
-    ? fRow('Proof data', {
-        val: 'Deletes their Proof contact details, habit log and board place.',
-        acts: `<button class="btn sm danger" onclick="forgetContact(${jsq(athleteId)})">Forget their Proof data…</button>`,
+    ? fRow('Habit data', {
+        val: 'Deletes their habit contact details, habit log and board place.',
+        acts: `<button class="btn sm danger" onclick="forgetContact(${jsq(athleteId)})">Forget their habit data…</button>`,
         hint: 'You are asked to confirm first. There is no undo.',
         slot: dangerSlot('forget:' + athleteId, 'frow-w') }) : '';
   const dangerGroup = `<details class="fgroup fdanger" id="dangerzone"${eraseHere ? ' open' : ''}><summary class="fh">Danger zone</summary>
@@ -9174,7 +9158,7 @@ function deleteAthlete(athleteId) {
   dangerAsk('hist:' + athleteId, {
     title: `Delete ${name}'s training history?`,
     goes: 'This permanently removes every finished session (the hidden ones too), and everything the app keeps for them on the server: habit log, body weight, personal records, the live snapshot. It cannot be undone, except from a backup file.',
-    stays: 'Their programme, their login, the coaching log, call logs, Proof contact and wall lines. They stay on the roster.',
+    stays: 'Their programme, their login, the coaching log, call logs, habit contact and wall lines. They stay on the roster.',
     note: 'To remove someone completely, cancel this and use “Erase completely…” just below.',
     button: `Delete ${name}'s training history`, busyText: 'Deleting…', run: () => deleteAthleteNow(athleteId) });
 }
@@ -9552,8 +9536,7 @@ function reloadBoard() { S.board[_boardScope] = null; delete S.boardAt[_boardSco
 window.reloadBoard = reloadBoard;
 let _boardScope = 'season';
 // Proof is the community's home (round 2, 2026-10-12), so running the crew is one screen: the wall and the board on the left; the quest lever,
-// the pulse, Titles minted and the season on the right. Today keeps only a short Proof column (proofTodayHtml). The signup funnel moved to Leads →
-// Free signups (round 2 of the UX pass, 2026-10-12): the people who signed up are a lead to follow, not part of running the crew.
+// the pulse, Titles minted and the season on the right. Today keeps only a short Proof column (proofTodayHtml). The signup funnel (Leads → Free signups) was removed with AA Proof, 2026-12-01.
 // A redraw (a line posted, a line hidden, a quest week started) is drawn AT ONCE from what the page holds. The board is read once and kept, so
 // only a real first read (or a Reload) waits, and it waits inside the board's own panel: the wall and the lever never blank out under the coach's
 // hands (it used to replace the whole screen with "Fetching the board…" on every redraw).
@@ -10992,51 +10975,6 @@ async function openCloseNow() {
 }
 Object.assign(window, { loadOpen, openStart, openCorrect, openFormClose, openBetter, openFormSave, openPick, openConfirm, openRemove, openCloseAsk });
 
-// The funnel: everyone who signed up through proof.html, newest first. One self-contained function that returns the whole section; it is Leads →
-// Free signups (it was the last panel on Proof until 2026-10-12).
-function funnelPanelHtml() {
-  // The tier is the programme's (S.ath), not the contact row's second copy. A coached client who
-  // signed up through Proof first is "converted": listed, but not counted as a free signup, and
-  // never offered Forget (forget_contact() deletes the whole progress row: their training app's
-  // records, body weight and check-ins). Forget is not a button on this row any more (2026-10-12):
-  // it is in the person's File, under Danger zone, for the people this funnel would have offered it to.
-  const tierOf = contactTierOf;
-  const funnel = (S.contacts || []).filter(isSignup).sort((a, b) => String(b.signed_up).localeCompare(String(a.signed_up)));
-  const freeFunnel = funnel.filter(c => tierOf(c) !== 'coached');
-  // Signed up and never logged a single day is its own bucket, and the biggest
-  // one — a different problem from someone logging and drifting. They need a
-  // first-day nudge, not a coaching pitch.
-  const neverStarted = freeFunnel.filter(c => !c.days_logged).length;
-  const funnelHtml = funnel.length ? funnel.map(c => {
-    const tier = tierOf(c), coached = tier === 'coached';
-    const hot = tier === 'free' && c.days_logged >= UPGRADE_DAYS;
-    const cold = !c.days_logged && !coached;
-    const wl = waLink(c.whatsapp);
-    const wa = wl ? `<a class="abtn" target="_blank" rel="noopener" href="${esc(wl)}">WhatsApp ↗</a>` : '';
-    const mail = c.email ? `<button class="abtn" onclick="copyText(${jsq(c.email)}, this)">✉ copy email</button>` : '';
-    return `<div class="fun ${hot ? 'hotlead' : ''}">
-      <div class="main">
-        <div class="nm">${esc(c.shown_as || nameOf(c.athlete_id))}
-          <span class="chip${coached ? ' court' : ''}">${coached ? 'coached · converted' : esc(tier)}</span>
-          ${c.on_board ? '<span class="chip court">on board</span>' : ''}
-          ${cold ? '<span class="chip">never started</span>' : ''}
-          ${hot ? '<span class="chip clay">ready to upgrade?</span>' : ''}
-        </div>
-        <div class="sub">${esc(c.athlete_id)} · signed up ${timeAgo(c.signed_up)}${c.source ? ' · via ' + esc(c.source) : ''}</div>
-      </div>
-      <div class="days">${c.days_logged}<small>days logged</small></div>
-      <div class="acts">${wa}${mail}
-        <button class="abtn" onclick="location.hash=${jsq('a/' + encodeURIComponent(c.athlete_id))}">open</button>
-      </div>
-    </div>`;
-  }).join('') : '<p class="empty">No signups recorded yet. /proof-signup writes them here.</p>';
-  return `<section class="panel" id="funnelPanel">
-      <div class="phead"><span class="t hd">The funnel</span><span class="r">${freeFunnel.length} free signup${freeFunnel.length === 1 ? '' : 's'}${funnel.length > freeFunnel.length ? ` · ${funnel.length - freeFunnel.length} converted` : ''}</span></div>
-      <p class="psub" data-hint="funnel">${neverStarted ? `<b>${neverStarted} of ${freeFunnel.length} have never logged a day.</b>` : 'Free signups from proof.html.'}</p>
-      ${funnelHtml}
-      ${howFold('how-funnel', [`Free signups from proof.html — days logged is the qualifying signal. ${UPGRADE_DAYS}+ days on the free tier = worth a WhatsApp.${neverStarted ? ` <b>${neverStarted} of ${freeFunnel.length} have never logged a day</b> — they need a first-day nudge, not a pitch.` : ''}`])}
-    </section>`;
-}
 function setBoardScope(s) { _boardScope = s; renderProof(); }
 // The button opens the panel (dangerAsk, round 3 of the UX pass); its final button is forgetContactNow(). The guards stay in front of it.
 function forgetContact(athleteId) {
@@ -13217,7 +13155,7 @@ function renderLeads() {
   const c = $('content');
   const prev = c.querySelector('.lead-subrail');
   c.classList.toggle('no-anim', !!prev && prev.dataset.sub === sub);   // a redraw of the sub-tab already showing does not replay the entrance
-  c.innerHTML = leadsBarHtml(sub) + (sub === 'signups' ? funnelPanelHtml() : sub === 'codes' ? affiliatesViewHtml() : sub === 'chats' ? chatsViewHtml() : intakeViewHtml());
+  c.innerHTML = leadsBarHtml(sub) + (sub === 'codes' ? affiliatesViewHtml() : sub === 'chats' ? chatsViewHtml() : intakeViewHtml());
   if (sub === 'codes') wireAffiliates($('affView'));
   else if (sub === 'chats') { wireChats($('chView')); chatsEnsure(); }
   else if (!sub) wireIntake($('inView'));
@@ -13588,9 +13526,9 @@ function demoStore() {
     { athlete_id: 'demo_omid', day: d(2), body: 'Rest day, still walked.', hidden: true, pct: 43 },
   ];
   S.contacts = [
-    { athlete_id: 'demo_tara', email: 'tara@example.com', whatsapp: '+44 7000 000000', source: 'proof.html', tier: 'free', shown_as: 'Tara', on_board: true, days_logged: 17, signed_up: new Date(Date.now() - 18 * 86400000).toISOString() },
-    { athlete_id: 'demo_kian', email: 'kian@example.com', whatsapp: '+98 912 000 0000', source: 'proof.html', tier: 'free', shown_as: 'Kian', on_board: false, days_logged: 3, signed_up: new Date(Date.now() - 2 * 86400000).toISOString() },
-    { athlete_id: 'demo_nora', email: 'nora@example.com', whatsapp: '+98 912 111 1111', source: 'proof.html', tier: 'free', shown_as: 'Nora', on_board: false, days_logged: 0, signed_up: new Date(Date.now() - 5 * 86400000).toISOString() },
+    { athlete_id: 'demo_tara', email: 'tara@example.com', whatsapp: '+44 7000 000000', source: 'intake', tier: 'coached', shown_as: 'Tara', on_board: true, days_logged: 17, signed_up: new Date(Date.now() - 18 * 86400000).toISOString() },
+    { athlete_id: 'demo_kian', email: 'kian@example.com', whatsapp: '+98 912 000 0000', source: 'intake', tier: 'coached', shown_as: 'Kian', on_board: false, days_logged: 3, signed_up: new Date(Date.now() - 2 * 86400000).toISOString() },
+    { athlete_id: 'demo_nora', email: 'nora@example.com', whatsapp: '+98 912 111 1111', source: 'intake', tier: 'coached', shown_as: 'Nora', on_board: false, days_logged: 0, signed_up: new Date(Date.now() - 5 * 86400000).toISOString() },
   ];
   S.chats = [
     { id: 'demo-c1', site: 'en', page: '/', visitor: 'demo', started_at: new Date(Date.now() - 2 * 3600000).toISOString(), last_at: new Date(Date.now() - 2 * 3600000).toISOString(), turns: 2, handoff: 'whatsapp', tokens_in: 900, tokens_out: 200, cost_usd: 0.0031 },

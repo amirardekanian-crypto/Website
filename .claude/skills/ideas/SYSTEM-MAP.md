@@ -133,7 +133,9 @@ runtime** in `viewExercise` by walking the programme. The only id-to-id link is 
 `{ex, alt}`. Also: 16 weeks × 4 blocks, step mode, 30 lessons, 7 tests, 1RM calculator, Yo-Yo
 player, results sheet (not saved), guide, tour. No "quality" field.
 
-## AA Proof (`habits.html`)
+## AA Proof (`habits.html`) — DELETED 2026-12-01
+
+*Amir deleted AA Proof and its landing page; habits stay as a feature of `program.html` (`assets/js/habits-core.js`). Below is history. Pitch no idea for it as a separate app.*
 
 Daily habits (train, steps, sleep, protein, water core; add-ons), XP, levels, ranks, seasons, Roll
 Call, leaderboard, Locker rewards. WORKOUT is ticked from `session_history`.

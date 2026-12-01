@@ -21,7 +21,7 @@ their rest days, athlete can move the days". So:
 - **The habits row says AA Proof's verdict** (PRF-03, 2026-09-27): *Daily habits · 2 to go · 4 days in a row*,
   then *On target*, then *Perfect*, the words Proof's Today tile and the strip's head use. It read "Daily
   habits · day complete" beside the strip's "1 of 5 done", two answers to one question. `habitCardHtml()` reads
-  `verdict` and `togo` from Proof's snapshot and never works them out (`HABITS.md` → *card snapshot*). A
+  `verdict` and `togo` from Proof's snapshot and never works them out (the deleted AA Proof reference (2026-12-01), section *card snapshot*). A
   snapshot from an earlier day shows the level until the strip writes today's (once Career Mode's XP switch is on it says *Ready for
   today* instead: the level is the Career row's).
 - A week where every day is done says "All 3 sessions done this week" (in a week with a note, "All 3 done" on the

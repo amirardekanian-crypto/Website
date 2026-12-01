@@ -4,7 +4,7 @@
 |---|---|---|
 | **The door** | [`../CLAUDE.md`](../CLAUDE.md) | every session, automatically. Who/what this is, the non-negotiables, and the READ-LIST that says which files a given job opens. |
 | **Rules** | [`rules/`](rules/) | one short file per area, opened when you change that area. The rule, current tense. If a rules file and anything else disagree, the rules file wins. |
-| **Reference** | [`ref/`](ref/) | one file per section, looked up by name from its index. The athlete app's index is [`../PROGRAM-APP.md`](../PROGRAM-APP.md) (49 sections), AA Proof's is [`../HABITS.md`](../HABITS.md) (19). Never read whole. |
+| **Reference** | [`ref/`](ref/) | one file per section, looked up by name from its index. The athlete app's index is [`../PROGRAM-APP.md`](../PROGRAM-APP.md) (49 sections). Never read whole. |
 | **Record** | [`record/`](record/) | never, unless you ask for it. Dated audits, walkthroughs, histories. |
 
 The atlas across the whole repo — pages, assets, skills, scripts, docs — is
@@ -19,7 +19,6 @@ The atlas across the whole repo — pages, assets, skills, scripts, docs — is
 | [`rules/program-app-look.md`](rules/program-app-look.md) | the athlete app: screens, cards, colour, navigation |
 | [`rules/recovery.md`](rules/recovery.md) | recovery after a session (Footprint, The Last Word, Day Two, Back-to-Back, Matched Pair) and the Library's moments (LIB-01) |
 | [`rules/crew-feed.md`](rules/crew-feed.md) | the Crew tab's feed since round 10: the heart, replies that fold, Trained Today, Add Yours |
-| [`rules/habits.md`](rules/habits.md) | AA Proof, the habit app (being retired) |
 | [`rules/habits-in-app.md`](rules/habits-in-app.md) | the habits where they live now: Today's card, the habit half of Progress, the list |
 | [`rules/coach-dashboard.md`](rules/coach-dashboard.md) | the coach dashboard |
 | [`rules/career.md`](rules/career.md) | Career Mode |
@@ -38,10 +37,8 @@ A monolith is its own index: one line per section, each line linking to that sec
 | Index | Sections live in | Count |
 |---|---|---|
 | [`../PROGRAM-APP.md`](../PROGRAM-APP.md) | [`ref/program-app/`](ref/program-app/) | 49 |
-| [`../HABITS.md`](../HABITS.md) | [`ref/habits/`](ref/habits/) | 19 |
 | [`../COACH_DASHBOARD.md`](../COACH_DASHBOARD.md) | [`ref/coach-dashboard/`](ref/coach-dashboard/) | 9 |
 | [`../CODEBASE.md`](../CODEBASE.md) | [`ref/codebase/`](ref/codebase/) | 6 |
-| [`../XP_SYSTEM.md`](../XP_SYSTEM.md) | [`ref/xp-system/`](ref/xp-system/) | 19 |
 | [`../career/PROCEDURES.md`](../career/PROCEDURES.md) | [`ref/career-procedures/`](ref/career-procedures/) | 29 |
 | [`../career/CAREER_MODE.md`](../career/CAREER_MODE.md) | [`ref/career-mode/`](ref/career-mode/) | 17 |
 
@@ -58,7 +55,6 @@ purest kind: it points at code and restates no rule.
 | Map | For |
 |---|---|
 | [`ref/line-map/program-app.md`](ref/line-map/program-app.md) and [`program-app-2.md`](ref/line-map/program-app-2.md) | `program.html`, split by area (the first names the second at its top; a third appears by itself when needed) |
-| [`ref/line-map/habits.md`](ref/line-map/habits.md) | `habits.html` |
 | [`ref/line-map/coach-dashboard.md`](ref/line-map/coach-dashboard.md) | `coach.html` |
 | [`ref/line-map/service-worker.md`](ref/line-map/service-worker.md) | `sw.js` |
 

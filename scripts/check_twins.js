@@ -26,7 +26,6 @@
                                                                   the dashboard about the day a session was trained)
      inRetestWindow              / retestWindowOnC                the cycle's closing week, where a flagged retest keeps its own target (TST-4)
      sessionIsStale              / sessionIsStaleC                is a started session over (the live app snapshot's "in progress", TWIN-6)
-     habits.html runEndKey, activeQuestRun / questRunEnd, activeQuestRun   the live quest run and its last day, with runs overlapping or scheduled ahead (TODAY-14)
      exTestSpec                  / exTestSpecC                    which values of a lift's `test` are a retest flag (TWIN-7)
      readinessS, readinessBase   / readinessSC, usualC            the check-in score and the athlete's usual (TWIN-3, TODAY-11)
      qmSets, isPrepBlockTitle    / qmSetsC, QM_PREP               what the Quality check counts
@@ -40,11 +39,11 @@
      holdCount                   / get_profile() in SQL          Career Mode's weeks held in a row, Home's Hold Serve row: held to the cases
                                                                   in scripts/career/hold_cases.json here, and to the server's own loop by
                                                                   scripts/career/rehearse.mjs (PGlite)
-     habits.html levelInfo, paidXp; program.html careerLevelOf, careerFullLog, careerCheckin, careerEarly
+     program.html careerLevelOf, careerFullLog, careerCheckin, careerEarly
                                  / career_level(), hab_xp() with career_paid_rules(), career_session_want() in SQL
                                  Career Mode phase 2 (the XP switch): the career's curve, the WORKOUT habit at 0 a day, a session's
                                  facts. Held to scripts/career/xp_cases.json, the server's answers (scripts/career/rehearse_switch.mjs)
-     habits.html awardMeasures, phoneAwardsFrom, awardId, EVENTS; program.html careerMoves, careerRecPaid, awardId
+     program.html careerMoves, careerRecPaid, awardId
                                  / career_measures(), career_evaluate(), career_award_xp(), career_award_id() in SQL, and career/achievements.toml
                                  Career Mode phase 3 (the catalogue switch), section 10: held to scripts/career/reward_cases.json (the server's answers,
                                  scripts/career/rehearse_catalogue.mjs) AND, for what those cases never cross, to a measure grown by hand, one a day, for every
@@ -100,7 +99,7 @@ function read(f) {
   }
   return fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
 }
-// Section 10 holds habits.html to the catalogue that scripts/career_seed.py builds from career/*.toml. In index mode (the pre-commit hook) BOTH sides must be what is staged:
+// The career catalogue that scripts/career_seed.py builds from career/*.toml. Until 2026-12-01 section 10 held AA Proof (habits.html) to it; catalogueSeed() is kept for the next twin. In index mode BOTH sides must be what is staged:
 // habits.html is read from the index above, so the seed script, the checker it imports, the snapshot the checker compares, coach.html (the checker reads its
 // SPINE_PATTERNS and QM_IDS to hold a `patterns` key on The Upgrade and Double Up to the Spine's pattern list and their `qualities` key to its ten qualities, GAME-10) and every career/ file are cut out of the
 // index too and the script is run on that copy. (Until 2026-10-18 it ran on the working tree, so a toml edited and not staged was held against a staged habits.html,
@@ -132,7 +131,7 @@ function catalogueSeed() {
     return null;
   } finally { if (tmp) fs.rmSync(tmp, { recursive: true, force: true }); }
 }
-const A_SRC = read('program.html'), D_SRC = read('coach.html'), H_SRC = read('habits.html');
+const A_SRC = read('program.html'), D_SRC = read('coach.html');
 const STAMP_FILE = path.join(ROOT, 'scripts', 'twins_stamp.json');
 
 let checks = 0;
@@ -441,40 +440,6 @@ run('is a started session over (sessionIsStale)', () => ['2026-10-11T14:00:00Z',
   stamps.forEach(s => same('sessionIsStale vs sessionIsStaleC', { now: nowIso, stamp: s }, c.app(s), c.dash(s)));
 }));
 
-/* ── 4g. the live quest run (TODAY-14): habits.html is the app, coach.html the dashboard ─────────────── */
-// A run lasts seven days, is clipped the day before the next run starts, and can be ended early by the coach; the one shown is the
-// LATEST-STARTING run that covers today. Both run on the same runs and the same clock (a fixed Date, in UTC).
-function questAt(nowIso, runs) {
-  const now = new Date(nowIso).getTime();
-  const Fixed = class extends Date { constructor(...a) { if (a.length) super(...a); else super(now); } static now() { return now; } };
-  const hctx = vm.createContext({ console, Date: Fixed });
-  vm.runInContext(['var CFG = { questRuns: ' + J(runs) + ' };', lineSrc(H_SRC, 'const QUEST_RUN_DAYS =', 'habits.html')].concat(
-    ['today', 'addDays', 'fmtKey', 'parseKey'].map(n => fnSrc(H_SRC, n, 'habits.html')), [lineSrc(H_SRC, 'const TKEY =', 'habits.html')],
-    ['questRuns', 'runEndKey', 'activeQuestRun'].map(n => fnSrc(H_SRC, n, 'habits.html'))).join('\n'), hctx);
-  const dctx = vm.createContext({ console, Date: Fixed });
-  vm.runInContext(['var S = { rules: { questRuns: ' + J(runs) + ' } };'].concat(['pad2', 'dkey', 'todayKey', 'addDays', 'questRuns', 'questRunEnd', 'activeQuestRun'].map(n => fnSrc(D_SRC, n, 'coach.html'))).join('\n'), dctx);
-  return { app: n => vm.runInContext(n, hctx), dash: n => vm.runInContext(n, dctx) };
-}
-const RUN_SETS = [
-  [],
-  [{ start: '2026-10-09', ids: ['a'] }],
-  [{ start: '2026-10-07', ids: ['a'] }, { start: '2026-10-10', ids: ['b'] }],                                  // the second takes over from its own start
-  [{ start: '2026-10-14', ids: ['b'] }, { start: '2026-10-09', ids: ['a'] }],                                  // one scheduled ahead, listed first
-  [{ start: '2026-10-09', ids: ['a'] }, { start: '2026-10-14', ids: ['b'] }],                                  // the same, listed last
-  [{ start: '2026-10-08', ids: ['a'], end: '2026-10-10' }],                                                    // ended early by the coach
-  [{ start: '2026-10-08', ids: ['a'], end: '2026-10-20' }],                                                    // an end after the seventh day changes nothing
-  [{ start: '2026-10-08', ids: ['a'], end: 'soon' }, { start: '2026-10-09', ids: ['b'], end: '2026-10-09' }],  // not a date; a one-day run
-  [{ start: '2026-10-12', ids: ['a'], end: '2026-10-10' }],                                                    // ended before it began
-  [null, { start: 5, ids: ['a'] }, { start: '2026-10-09' }, { start: '2026-10-09', ids: 'x' }, { start: '2026-10-10', ids: ['ok'] }],
-  [{ start: '2026-10-04', ids: ['a'] }, { start: '2026-10-08', ids: ['b'], end: '2026-10-11' }, { start: '2026-10-10', ids: ['c'] }, { start: '2026-10-17', ids: ['d'] }],
-  [{ start: '2026-10-10', ids: ['a'] }, { start: '2026-10-10', ids: ['b'] }],                                  // two on one start day
-];
-run('the live quest run (activeQuestRun, runEndKey)', () => RUN_SETS.forEach(runs => ['2026-10-03', '2026-10-07', '2026-10-09', '2026-10-10', '2026-10-11', '2026-10-12', '2026-10-14', '2026-10-17', '2026-10-25'].forEach(day => {
-  const q = questAt(day + 'T12:00:00Z', runs);
-  same('activeQuestRun (the live run)', { runs, day }, q.app('activeQuestRun()'), q.dash('activeQuestRun()'));
-  q.app('questRuns()').forEach(r => same('runEndKey vs questRunEnd (the last day)', { runs, run: r }, q.app('runEndKey')(r), q.dash('questRunEnd')(r)));
-})));
-
 /* ── 4d. which values of `test` are a retest flag (TWIN-7) ──────────────────── */
 const A_TEST = sandbox(null, [lineSrc(A_SRC, 'const ONE_RM_MAX_EFFECTIVE =', 'program.html'), lineSrc(A_SRC, 'const DEFAULT_TEST_REPS =', 'program.html')].concat(fromA('exTestSpec')), ['exTestSpec']);
 const D_TEST = sandbox(null, [lineSrc(D_SRC, 'const DEFAULT_TEST_REPS_C =', 'coach.html')].concat(fromD('exTestSpecC')), ['exTestSpecC']);
@@ -726,34 +691,19 @@ run('Career Mode: weeks held in a row (holdCount / get_profile)', () => {
   });
 });
 
-/* ── 9. Career Mode phase 2: what the two phones copy from the server (habits.html, program.html / the SQL) ─────── */
-// Once the XP switch is on, AA Proof shows the career's level and a tick's XP at once, and the training app shows the level on Home and what a
+/* ── 9. Career Mode phase 2: what the phone copies from the server (program.html / the SQL) ─────── */
+// The training app shows the level on Home and what a session earns (P13, P17; supabase/stage69_career_xp_switch.sql). AA Proof's half (levelInfo, paidXp) went with it, 2026-12-01.
 // session earns (P13, P17; supabase/stage69_career_xp_switch.sql). Each copies a server rule, so the cases live in scripts/career/xp_cases.json,
 // the server's own answers (written, and checked every run, by scripts/career/rehearse_switch.mjs on PGlite). This holds both apps to them.
 const XP_CASES = JSON.parse(read('scripts/career/xp_cases.json'));
-const H_CURVE = sandbox(null, [lineSrc(H_SRC, 'const RANKS =', 'habits.html'), lineSrc(H_SRC, 'const SUBS_PER_RANK =', 'habits.html'),
-  lineSrc(H_SRC, 'const LEVELS_PER_CYCLE =', 'habits.html'), lineSrc(H_SRC, 'const MAX_LEVEL_SCAN =', 'habits.html'), constSrc(H_SRC, 'XP_RULES', 'habits.html')]
-  .concat(['levelCost', 'rankFor', 'levelInfo'].map(n => fnSrc(H_SRC, n, 'habits.html'))), ['levelInfo', 'RANKS']);
 const A_CAREER = sandbox(null, fromA('careerLevelOf', 'careerTruthy', 'careerFullLog', 'careerCheckin', 'careerEarly'),
   ['careerLevelOf', 'careerFullLog', 'careerCheckin', 'careerEarly']);
-// paidXp() with Career Mode on: its own careerOn() is the profile's switch, so the sandbox says yes.
-const H_PAID = sandbox('function careerOn() { return true; }', [constSrc(H_SRC, 'XP_RULES', 'habits.html'), constSrc(H_SRC, 'HABITS', 'habits.html')]
-  .concat(['baseXp', 'xpFor', 'paidXp'].map(n => fnSrc(H_SRC, n, 'habits.html'))), ['paidXp', 'HABITS']);
-run('Career Mode: the career\'s curve (habits.html levelInfo, program.html careerLevelOf / career_level)', () => {
+run('Career Mode: the career\'s curve (program.html careerLevelOf / career_level)', () => {
   const L = XP_CASES.rules.level;
-  expect('habits.html RANKS are the rulebook\'s ranks', null, H_CURVE.RANKS, L.ranks);
   XP_CASES.levels.forEach(c => {
     const want = { level: c.level, rank: c.rank, xp_in_level: c.xp_in_level, level_cost: c.level_cost };
-    const h = H_CURVE.levelInfo(c.xp, L.base, L.growth);
-    expect('habits.html levelInfo on the career\'s curve', c.xp, { level: h.lv, rank: h.label, xp_in_level: h.into, level_cost: h.need }, want);
     const a = A_CAREER.careerLevelOf(c.xp, XP_CASES.rules);
     expect('program.html careerLevelOf', c.xp, { level: a.level, rank: a.rank, xp_in_level: a.xp_in_level, level_cost: a.level_cost }, want);
-  });
-});
-run('Career Mode: a value\'s daily XP once the switch is on (habits.html paidXp / career_paid_rules + hab_xp)', () => {
-  XP_CASES.paid.forEach(c => {
-    const h = H_PAID.HABITS.find(x => x.id === c.habit) || { id: c.habit, kind: 'check', target: 1 };   // a custom habit's target is 1
-    expect('paidXp', { habit: c.habit, v: c.v }, H_PAID.paidXp(h, c.v), c.xp);
   });
 });
 run('Career Mode: what a session makes (program.html careerFullLog, careerCheckin, careerEarly / career_session_want)', () => {
@@ -766,22 +716,17 @@ run('Career Mode: what a session makes (program.html careerFullLog, careerChecki
   });
 });
 
-/* ── 10. Career Mode phase 3: what the two phones copy of the rewards (habits.html, program.html / the SQL) ─────── */
-// Once the catalogue switch is on, a tick in AA Proof that crosses a badge tier is told at once (GAME-13), and the training app's finish card says
+/* ── 10. Career Mode phase 3: what the phone copies of the rewards (program.html / the SQL) ─────── */
+// The training app's finish card says which ladders the session moves. AA Proof's half (awardMeasures, phoneAwardsFrom, its awardId and EVENTS) went with it, 2026-12-01.
 // which ladders the session moves. Each copies a server rule (supabase/stage70_career_rewards.sql: career_measures(), career_badge_eval(),
 // career_achievement_eval(), career_award_xp(), career_award_id()), so the cases are the server's own answers on made-up athletes: written, and checked
 // every run, by scripts/career/rehearse_catalogue.mjs on PGlite (scripts/career/reward_cases.json). This holds both apps to them:
-//   habits.html awardMeasures() + phoneAwardsFrom()   the pure core of the phone's scoring of the phone-decidable entries and its pending awards
-//   habits.html awardId(), program.html awardId()     the one key for a reward (career_award_id())
+//   program.html awardId()                            the one key for a reward (career_award_id())
 //   program.html careerMoves()                        the finish card's lines (the ladder the server answered, what the session moved)
-//   habits.html EVENTS goals                          the five events' goals, equal to career/achievements.toml (through scripts/career_seed.py --json; in index mode
-//                                                     the toml, the seed script, the checker, the snapshot and coach.html are cut from the INDEX, like habits.html)
 // `owned` is what get_profile()'s CORE answers since stage70's split: a LIST of award ids, sorted byte by byte, with no days. The cases keep the server's own record of each
 // athlete's owned awards as a map {id: day}; the phone is handed the ids in the core's shape (ownedAs()).
 const RW = JSON.parse(read('scripts/career/reward_cases.json'));
 const ownedAs = o => (Array.isArray(o) ? o.slice() : Object.keys(o || {})).sort();
-const H_AW = sandbox(null, ['awardId', 'awardCat', 'awardMeasures', 'phoneAwardsFrom'].map(n => fnSrc(H_SRC, n, 'habits.html')),
-  ['awardId', 'awardMeasures', 'phoneAwardsFrom']);
 const A_AW = sandbox(null, fromA('awardId', 'careerMoves'), ['awardId', 'careerMoves']);
 // Key order is not part of an answer: compare as sorted JSON.
 const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x)) ? Object.keys(x).sort().reduce((o, y) => { o[y] = x[y]; return o; }, {}) : x);
@@ -789,139 +734,11 @@ function expectCanon(label, input, got, want) {
   checks++;
   if (canon(got) !== canon(want)) failures.push(`${label}\n    input    ${J(input)}\n    got      ${canon(got)}\n    want     ${canon(want)}`);
 }
-run('Career Mode phase 3: the award id (habits.html awardId, program.html awardId / career_award_id)', () => {
+run('Career Mode phase 3: the award id (program.html awardId / career_award_id)', () => {
   checks++;
   if (!Array.isArray(RW.ids) || RW.ids.length < 5) failures.push('scripts/career/reward_cases.json has no award id cases (rehearse_catalogue.mjs --write-cases)');
   (RW.ids || []).forEach(c => {
-    expect('habits.html awardId', c.args, H_AW.awardId.apply(null, c.args), c.id);
     expect('program.html awardId', c.args, A_AW.awardId.apply(null, c.args), c.id);
-  });
-});
-run('Career Mode phase 3: what the phone decides from its own log (habits.html awardMeasures, phoneAwardsFrom / career_evaluate, career_award_xp)', () => {
-  checks++;
-  if (!Array.isArray(RW.athletes) || RW.athletes.length < 3) failures.push('scripts/career/reward_cases.json has no athletes (rehearse_catalogue.mjs --write-cases)');
-  (RW.athletes || []).forEach(a => {
-    const inp = Object.assign({ targets: RW.rules.targets }, a.input);
-    const meas = H_AW.awardMeasures(inp, RW.catalogue);
-    expectCanon('awardMeasures: ' + a.id + ' (have, and the day each tier crossed)', { S: a.S, today: a.today }, meas, a.expect);
-    const got = H_AW.phoneAwardsFrom(meas, RW.catalogue, { S: a.S, today: a.today, backfill_days: RW.rules.backfill_days, owned: ownedAs(a.owned), withdrawn: [] });
-    expect('phoneAwardsFrom: ' + a.id + ' (pending awards: after S, in the window, not owned, priced by the server)', { S: a.S, today: a.today },
-      got.map(x => [x.award_id, x.xp, x.size, x.day]), (a.phone_awards || []).map(x => [x.award_id, x.xp, x.size, x.day]));
-    // A withdrawn id is never pending, and a day on or before the switch day is history: nothing for the phone to say.
-    const wd = got.length ? [got[0].award_id] : [];
-    expect('phoneAwardsFrom: ' + a.id + ' (a withdrawn id is left out)', wd, H_AW.phoneAwardsFrom(meas, RW.catalogue, { S: a.S, today: a.today, backfill_days: RW.rules.backfill_days, owned: ownedAs(a.owned), withdrawn: wd }).map(x => x.award_id),
-      got.slice(1).map(x => x.award_id));
-    expect('phoneAwardsFrom: ' + a.id + ' (nothing after a switch day in the future)', a.S, H_AW.phoneAwardsFrom(meas, RW.catalogue, { S: '2999-01-01', today: a.today, backfill_days: RW.rules.backfill_days, owned: [], withdrawn: [] }), []);
-  });
-});
-// What the cases cannot say, pinned by hand on made-up measures: the window and the switch day. (A crossing ON the switch day is history and the server owns it, so the
-// cases never leave one unowned: only this holds the phone's own `d > S`.)
-run('Career Mode phase 3: when an award is pending on the phone, pinned (habits.html phoneAwardsFrom / career_evaluate history rule)', () => {
-  const water = RW.catalogue.habit_water, t1 = water.tiers[0], size = t1.size || water.size || 'win';
-  const S = '2026-11-01', today = '2026-11-03';
-  const o = (extra) => Object.assign({ S, today, backfill_days: RW.rules.backfill_days, owned: [], withdrawn: [] }, extra || {});
-  const meas = d => ({ habit_water: { have: 5, crossed: { '1': d } } });
-  const ids = r => r.map(x => [x.award_id, x.xp, x.size, x.day]);
-  expect('phoneAwardsFrom: the switch day is history (d <= S): a crossing on it is not pending', S, H_AW.phoneAwardsFrom(meas(S), RW.catalogue, o()), []);
-  expect('phoneAwardsFrom: the day after the switch day is pending, at the price of its tier', '2026-11-02', ids(H_AW.phoneAwardsFrom(meas('2026-11-02'), RW.catalogue, o())), [['badge:habit_water:1', t1.xp, size, '2026-11-02']]);
-  expect('phoneAwardsFrom: a crossing older than the open window is settled, never pending', '2026-10-25', H_AW.phoneAwardsFrom(meas('2026-10-25'), RW.catalogue, o({ S: '2026-10-01' })), []);
-  expect('phoneAwardsFrom: a crossing in the future is not pending', '2026-11-04', H_AW.phoneAwardsFrom(meas('2026-11-04'), RW.catalogue, o()), []);
-  expect('phoneAwardsFrom: no switch day, no pending award', null, H_AW.phoneAwardsFrom(meas('2026-11-02'), RW.catalogue, o({ S: '' })), []);
-  expect('phoneAwardsFrom: an owned award is not pending', null, H_AW.phoneAwardsFrom(meas('2026-11-02'), RW.catalogue, o({ owned: ['badge:habit_water:1'] })), []);
-});
-// What the cases above cannot say: habit_breathe, habit_mobility, habit_supps, habit_custom, the_centurion, cold_blood and backbone never cross in the server's answers, and
-// no case reaches the top tiers. So every entry of that catalogue the phone decides is also run on a measure that grows BY HAND, one a day (one every other day for a count,
-// which a run is not), and held to the plain arithmetic of it: a measure that grows by one reaches `at` on day `at`. Nothing here copies the phone's code; the oracle is the
-// count of days. Every tier of every badge (on the day it is reached, and absent one short of the top), an achievement on a single measure, each goal of an event in turn the last
-// to finish and in turn one short, and the runs-together test with a late start and a broken run.
-run('Career Mode phase 3: every entry the phone decides, every tier, on a measure that grows by hand (habits.html awardMeasures; the cases never cross them all)', () => {
-  const D0 = Date.UTC(2026, 0, 1), DAYMS = 86400000, V = 5000;           // V: a day's steps in a `total` measure: under the 10,000 target (a total counts every number logged), and 200,000 and 250,000 are exact multiples, so a `>` for a `>=` shows
-  const dayAt = i => new Date(D0 + i * DAYMS).toISOString().slice(0, 10);
-  const T = RW.rules.targets;
-  const KINDS = { streak: 'run', daysHit: 'hits', total: 'sum', daysWith3: 'with3', perfectDays: 'perfect', perfect: 'perfect', qualify: 'qualify', comebackRun: 'comebackRun', comebacksStuck: 'comebacksStuck' };
-  const parse = s => { const p = String(s || '').split(':'); return KINDS[p[0]] ? { m: KINDS[p[0]], h: p[1] } : null; };
-  const LIST = { with3: 'with3', perfect: 'perfect', qualify: 'onTarget', comebacksStuck: 'stuck' };
-  const blank = () => ({ log: {}, onTarget: [], perfect: [], with3: [], comebacks: [], stuck: [], custom: [] });
-  // grow(spec, n, start): the phone's input for a measure that has grown n steps from day `start`, and the day it reached `need` (null if it never did)
-  function grow(sp, n, start) {
-    const inp = blank(), put = (i, hid, v) => { const k = dayAt(i); (inp.log[k] = inp.log[k] || {})[hid] = v; };
-    let at;
-    if (sp.m === 'run') { for (let i = 0; i < n; i++) put(start + i, sp.h, T[sp.h]); at = need => (need <= n ? start + need - 1 : null); }
-    else if (sp.m === 'hits') { for (let i = 0; i < n; i++) put(start + 2 * i, sp.h, T[sp.h]); at = need => (need <= n ? start + 2 * (need - 1) : null); }
-    else if (sp.m === 'sum') { for (let i = 0; i < n; i++) put(start + i, sp.h, V); at = need => { const c = Math.ceil(need / V); return c <= n ? start + c - 1 : null; }; }
-    else if (sp.m === 'daystreak') { for (let i = 0; i < n; i++) inp.onTarget.push(dayAt(start + i)); at = need => (need <= n ? start + need - 1 : null); }
-    else if (sp.m === 'comebackRun') { inp.comebacks.push({ day: dayAt(start), run: n }); at = need => (need <= n ? start + need - 1 : null); }
-    else { for (let i = 0; i < n; i++) inp[LIST[sp.m]].push(dayAt(start + 2 * i)); at = need => (need <= n ? start + 2 * (need - 1) : null); }
-    return { inp, at };
-  }
-  function merge(parts) {
-    const o = blank();
-    parts.forEach(p => {
-      Object.keys(p.log).forEach(k => Object.keys(p.log[k]).forEach(h => { o.log[k] = o.log[k] || {}; if (o.log[k][h] !== undefined) throw new Error('check_twins: two synthetic feeds write ' + h + ' on ' + k); o.log[k][h] = p.log[k][h]; }));
-      ['onTarget', 'perfect', 'with3', 'comebacks', 'stuck', 'custom'].forEach(f => { o[f] = o[f].concat(p[f] || []); });
-    });
-    return o;
-  }
-  const measure = (inp, cat) => H_AW.awardMeasures(Object.assign({ targets: T }, inp), cat);
-  const shortOf = (sp, need) => (sp.m === 'sum' ? Math.ceil(need / V) - 1 : need - 1);   // the last size that does not reach `need`
-  const fullOf = (sp, need) => (sp.m === 'sum' ? Math.ceil(need / V) + 3 : need + 3);    // a size that reaches it with a few steps to spare
-  const feedFor = (id, b) => {
-    if (b.kind === 'best_run' && b.habit) return { m: 'run', h: b.habit };
-    if (id === 'day_streak' || (b.proof_codes || []).indexOf('DAY_STREAK_MARKS') >= 0) return { m: 'daystreak' };
-    return parse(b.proof_measure);
-  };
-  Object.keys(RW.catalogue).sort().forEach(id => {
-    const b = RW.catalogue[id];
-    if (b.retire_at) return;
-    if (Array.isArray(b.tiers)) {
-      // a badge: every tier on the day it is reached; one short of the top tier, the top tier is absent
-      const sp = feedFor(id, b), last = Number(b.tiers[b.tiers.length - 1].at);
-      checks++;
-      if (!sp) { failures.push(`synthetic ${id}: no way to grow its measure here (kind ${b.kind}, ${b.proof_measure || b.habit}). Teach scripts/check_twins.js, and habits.html awardMeasures() if it cannot decide it.`); return; }
-      [last + 3, last - 1].forEach(n => {
-        let inp, at;
-        if (id === 'habit_custom') {
-          // two habits of the player's own: the first holds a 7-day run early, the second runs n days from day 20. The badge is the BEST custom habit (D6): a tier is reached
-          // on the first day any one of them reaches it, never on the sum of the two.
-          const mk = (hid, len, st) => { const x = blank(); for (let i = 0; i < len; i++) { const k = dayAt(st + i); (x.log[k] = x.log[k] || {})[hid] = 1; } x.custom = [hid]; return x; };
-          inp = merge([mk('c_a', 7, 0), mk('c_b', n, 20)]);
-          at = need => { const d = [need <= 7 ? need - 1 : null, need <= n ? 20 + need - 1 : null].filter(x => x !== null); return d.length ? Math.min.apply(null, d) : null; };
-        } else { const g = grow(sp, n, 0); inp = g.inp; at = g.at; }
-        const want = { have: id === 'habit_custom' ? Math.max(7, n) : n, crossed: {} };
-        b.tiers.forEach((t, j) => { const d = at(Number(t.at)); if (d !== null) want.crossed[String(j + 1)] = dayAt(d); });
-        expectCanon(`synthetic ${id} (a measure that grows to ${n}; tiers at ${b.tiers.map(t => t.at).join(', ')})`, { n }, measure(inp, { badge: { [id]: b } })[id], want);
-      });
-      return;
-    }
-    // an achievement
-    if (b.test === 'runs_together') {
-      const R = Number(b.run), hs = b.habits;
-      const feed = (h, len, start, gapAfter) => { const x = blank(); for (let i = 0; i < len; i++) { const k = dayAt(start + i + (gapAfter !== undefined && i > gapAfter ? 1 : 0)); x.log[k] = { [h]: T[h] }; } return x; };
-      const all = (over) => merge(hs.map(h => feed(h, (over[h] || {}).len == null ? R + 15 : over[h].len, (over[h] || {}).start || 0, (over[h] || {}).gap)));
-      checks++;
-      expectCanon(`synthetic ${id} (every habit on a ${R}-day run together: the day the last one reaches ${R})`, null, measure(all({}), { achievement: { [id]: b } })[id], dayAt(R - 1));
-      hs.forEach(h => {
-        expectCanon(`synthetic ${id} (${h} starts ten days late: the day IT reaches ${R})`, h, measure(all({ [h]: { start: 10 } }), { achievement: { [id]: b } })[id], dayAt(10 + R - 1));
-        expectCanon(`synthetic ${id} (${h} one day short of ${R}: not earned)`, h, measure(all({ [h]: { len: R - 1 } }), { achievement: { [id]: b } })[id], null);
-        expectCanon(`synthetic ${id} (${h} broken by a missed day, never ${R} in a row: not earned)`, h, measure(all({ [h]: { len: 2 * (R - 1), gap: R - 2 } }), { achievement: { [id]: b } })[id], null);
-      });
-      return;
-    }
-    const goals = b.test === 'goals' ? (b.goals || []).map(g => ({ sp: parse(g.kind), need: Number(g.need), kind: g.kind })) : (b.proof_measure && b.proof_need != null ? [{ sp: parse(b.proof_measure), need: Number(b.proof_need), kind: b.proof_measure }] : []);
-    checks++;
-    if (!goals.length || goals.some(g => !g.sp)) { failures.push(`synthetic ${id}: no way to grow its measure here (test ${b.test}). Teach scripts/check_twins.js, and habits.html awardMeasures() if it cannot decide it.`); return; }
-    const cat = { achievement: { [id]: b } };
-    // each goal in turn is the last to finish (forty days late): the achievement's day is the day that goal reaches its need
-    goals.forEach((g, last) => {
-      const parts = goals.map((x, i) => grow(x.sp, fullOf(x.sp, x.need), i === last ? 40 : 0));
-      const days = parts.map((p, i) => p.at(goals[i].need));
-      expectCanon(`synthetic ${id} (${g.kind} finishes last: the day it reaches ${g.need})`, g.kind, measure(merge(parts.map(p => p.inp)), cat)[id], dayAt(Math.max.apply(null, days)));
-    });
-    // each goal in turn one short of its need: not earned
-    goals.forEach((g, short) => {
-      const parts = goals.map((x, i) => grow(x.sp, i === short ? shortOf(x.sp, x.need) : fullOf(x.sp, x.need), 0));
-      expectCanon(`synthetic ${id} (${g.kind} one short of ${g.need}: not earned)`, g.kind, measure(merge(parts.map(p => p.inp)), cat)[id], null);
-    });
   });
 });
 run('Career Mode phase 3: the finish card\'s lines (program.html careerMoves / the ladder get_profile() answers)', () => {
@@ -1054,35 +871,6 @@ run('Career Mode: every finished session adds 1 to Sessions with Amir (program.h
   expect('careerPaidAtDone, pinned: a session an answer has counted, or one older than 3 days, is not carried; one saved after the last answer still is', null,
     [pd(paidDay({ saved: 500 }), nowMs), pd(paidDay({ t: ago(80) }), nowMs), pd(paidDay({ saved: 2000 }), nowMs)], [1, 1, 2]);
 });
-run('Career Mode phase 3: the five events\' goals (habits.html EVENTS / career/achievements.toml)', () => {
-  const H_EV = sandbox(null, [constSrc(H_SRC, 'EVENTS', 'habits.html')], ['EVENTS']);
-  const seed = catalogueSeed();
-  if (!seed) bail('python scripts/career_seed.py --json   (needed to hold habits.html EVENTS to career/achievements.toml) did not give a catalogue. ' + (SEED_WHY
-    ? 'It said:\n' + SEED_WHY.split('\n').map(l => '    | ' + l).join('\n') + '\n  It refuses while scripts/check_career.py finds an error in career/*.toml, in supabase/xp_rules_snapshot.json or in coach.html\'s SPINE_PATTERNS (a `patterns` key must name a pattern that list still has, a `qualities` key a quality QM_IDS still has); python scripts/check_career.py prints the whole report.'
-    : 'It said nothing: is Python on the PATH as `python`?'));
-  // GAME-10: a `patterns` key narrows a best_value entry (Double Up; The Upgrade too until the cut, stage78) and nothing else. The server reads it in career_maxpct_key(), which only the best_value branches of
-  // career_measures() / career_achievement_eval() reach, so on any other entry it would be silently ignored. scripts/check_career.py refuses that too (check_patterns(), and the seed script
-  // refuses while it finds an error), so this is the second line: it holds if that check is ever loosened. `qualities` and `exclude` (Amir, 2026-10-18: accessories are out) narrow what
-  // `patterns` lists, so they need `patterns` on the same entry and so a best_value one.
-  const isBestValue = r => (r.kind === 'badge' ? r.body.kind : r.body.test) === 'best_value';
-  expect('patterns (GAME-10) sit only on a best_value entry, the one place the server reads them', null,
-    seed.catalogue.filter(r => r.body && r.body.patterns !== undefined && !isBestValue(r)).map(r => r.kind + '.' + r.id), []);
-  expect('qualities and exclude (GAME-10) sit only on an entry that carries patterns, so only on a best_value one', null,
-    seed.catalogue.filter(r => r.body && (r.body.qualities !== undefined || r.body.exclude !== undefined) && (r.body.patterns === undefined || !isBestValue(r))).map(r => r.kind + '.' + r.id), []);
-  // The Upgrade (a badge) left with the cut (stage78, round 5; its id can never come back, tiers.lock.json "_removed"): Double Up alone carries the main-lift rule, and Courtside's
-  // Most improved reads it.
-  const doubleUp = seed.catalogue.find(r => r.kind === 'achievement' && r.id === 'double_up');
-  expect('Double Up names the lifts it counts: patterns, qualities and exclude (GAME-10)', null,
-    !!doubleUp && ['patterns', 'qualities', 'exclude'].every(k => Array.isArray(doubleUp.body[k]) && doubleUp.body[k].length > 0), true);
-  const evs = seed.catalogue.filter(r => r.kind === 'achievement' && r.body && r.body.test === 'goals');
-  expect('every event achievement has an EVENTS twin and the other way round', null, evs.map(r => r.body.proof_code).sort(), H_EV.EVENTS.map(e => e.id).sort());
-  H_EV.EVENTS.forEach(ev => {
-    const row = evs.find(r => r.body.proof_code === ev.id);
-    if (!row) return;
-    expect('EVENTS goals vs achievements.toml: ' + ev.id, ev.id, ev.goals.map(g => ({ kind: g.kind, need: g.need })), row.body.goals.map(g => ({ kind: g.kind, need: g.need })));
-  });
-});
-
 /* ── 11. Career Mode: a lift's numbers in its own measure (program.html / supabase/stage72_weight_measures.sql) ─────── */
 // A logged weight is in one of three measures, written in its text: a bare number or "60kg" is kilograms, "45 lb" is pounds, "6 plates" is the count on a machine's stack
 // (Amir, 2026-10-18: "personal records can be in all measures, and it's only an achievement if you go higher than your previous record in the same measure"). A lift's

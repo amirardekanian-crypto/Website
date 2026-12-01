@@ -88,7 +88,7 @@
       <div class="go">
         <a class="btn p" href="/">Home</a>
         <a class="btn p" href="/form.html">Apply for coaching</a>
-        <a class="btn s" href="/proof.html">Free habit tracker</a>
+        <a class="btn s" href="/program.html?client=demo">Try the live demo</a>
         <a class="btn s" href="/en/articles/">Articles</a>
       </div>
       <p class="more">Already coached? <a href="/program.html">Open your programme</a><br>
@@ -114,6 +114,10 @@
 
 <script>
 (function(){
+  // AA Proof was deleted on 2026-12-01 (Amir: "remove everything related to proof"). Its habits live in the training app now.
+  // An athlete with the old app on a home screen, or an old link to its landing page, is sent on instead of shown "Out."
+  var gone = { '/habits.html': '/program.html', '/proof.html': '/' };
+  if (gone[location.pathname]) { location.replace(gone[location.pathname]); return; }
   var p = location.pathname + location.search;
   if (/^\/(fa\/|index-fa|form-fa|links|tennis|partner-fa|terms-fa|etminan\.html)/.test(location.pathname) || /^fa/i.test(navigator.language || '')) {
     document.body.classList.add('fa-first');

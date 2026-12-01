@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
-"""The XP rules, scored twice: habits.html's constants against the leaderboard's row.
+"""The XP rules, scored twice: habits-core.js's constants against the leaderboard's row.
 
-Why this exists (2026-09-26, the pipeline audit): the leaderboard scores on the server from
-public.xp_rules (id 1) and each phone scores from constants in habits.html. When the two drift,
-the board and the athlete's own screen disagree and nothing errors (XP_SYSTEM.md §8). Nothing
-tested the pair until now.
+Why this exists (2026-09-26, the pipeline audit): the board scores on the server from
+public.xp_rules (id 1) and each phone scores a day from the habit engine's constants. When the two
+drift, the board and the athlete's own screen disagree and nothing errors. Until 2026-12-01 the phone
+side was AA Proof (habits.html); AA Proof was deleted that day (Amir: "remove everything related to
+proof") and the phone side is now assets/js/habits-core.js, the one copy program.html reads.
 
 The server row cannot be read from a commit hook, so a copy of it is committed as
-supabase/xp_rules_snapshot.json, and this script holds habits.html to that copy, key by key
-(the §8 table): base, growth, completionBonus, customXp, weights, streakQualifyPct (XP_RULES),
-targets and unearnable (HABITS), gateV2 (the two-door rule in dayQualifies()), lapseDays,
-comebackXp, comebackStick, maxCustom, tiers (CONSISTENCY_TIERS), milestones (ACHIEVEMENTS),
-quests (QUEST_POOL) and passTrack (PASS_TRACK plus the EVENTS titles). questRuns is server-only
-and not in the snapshot.
+supabase/xp_rules_snapshot.json, and this script holds habits-core.js to that copy, key by key:
+base, growth, completionBonus, customXp, weights, streakQualifyPct (XP_RULES), targets and
+unearnable (HABITS), gateV2 (the two-door rule in dayQualifies()) and maxCustom. The row's other
+keys (lapseDays, comebackXp, comebackStick, tiers, milestones, quests, passTrack) were AA Proof's
+game layer: they have no phone copy any more, so the server is their only copy and there is no twin
+to hold. questRuns is server-only and not in the snapshot.
 
-  FAIL  a number or id that scores differently (xp, need, measure, kind, level, a missing entry)
-  NOTE  display text that differs (a quest's note, a milestone's server-side name): the board
-        shows one wording, the phone another, but nobody's XP changes. Printed, never blocking.
+  FAIL  a number or id that scores differently
 
 Refreshing the snapshot (--live): after changing the row, or when the check says the row may be
 newer than the snapshot, read it with the Supabase MCP (read only):
@@ -29,8 +28,8 @@ which rewrites supabase/xp_rules_snapshot.json from it and then runs the check. 
 together. Never edit the snapshot by hand to make this pass: it is a copy of the server, and a
 hand edit hides exactly the drift it is here to catch.
 
-Needs node (habits.html's constants are JavaScript; node evaluates them). Standard library only.
-Runs from .githooks/pre-commit when habits.html or the snapshot is staged.
+Needs node (the engine is JavaScript; node evaluates it). Standard library only.
+Runs from .githooks/pre-commit when habits-core.js or the snapshot is staged.
 
   python scripts/check_xp_rules.py            # exit 1 on any FAIL
 """
@@ -40,90 +39,42 @@ for _s in (sys.stdout, sys.stderr):
     _s.reconfigure(encoding='utf-8')
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HABITS = os.path.join(REPO, 'habits.html')
+CORE = os.path.join(REPO, 'assets', 'js', 'habits-core.js')
 SNAP = os.path.join(REPO, 'supabase', 'xp_rules_snapshot.json')
-CONSTS = ['XP_RULES', 'HABITS', 'MAX_CUSTOM', 'QUEST_POOL', 'LAPSE_DAYS', 'COMEBACK_XP', 'COMEBACK_STICK',
-          'CONSISTENCY_TIERS', 'ACHIEVEMENTS', 'EVENTS', 'PASS_TRACK']
+# AA Proof's game layer: on the row, no phone copy since 2026-12-01, so nothing to compare.
+SERVER_ONLY = {'lapseDays', 'comebackXp', 'comebackStick', 'tiers', 'milestones', 'quests', 'passTrack'}
 KNOWN = {'base', 'growth', 'completionBonus', 'customXp', 'weights', 'targets', 'streakQualifyPct', 'unearnable',
-         'gateV2', 'lapseDays', 'comebackXp', 'comebackStick', 'maxCustom', 'tiers', 'milestones', 'quests',
-         'passTrack'}
+         'gateV2', 'maxCustom'}
 
 fails, notes = [], []
 def fail(m): fails.append(m)
 def note(m): notes.append(m)
 
-def literal_end(src, i):
-    """Index just past the JS expression starting at src[i] (a literal, possibly nested), skipping
-    strings and comments; stops at the first ';' or newline-terminated value at depth 0."""
-    depth, n = 0, len(src)
-    while i < n:
-        c = src[i]
-        if c in '\'"`':
-            q = c; i += 1
-            while i < n and src[i] != q:
-                i += 2 if src[i] == '\\' else 1
-            i += 1; continue
-        if src.startswith('//', i):
-            i = src.index('\n', i); continue
-        if src.startswith('/*', i):
-            i = src.index('*/', i) + 2; continue
-        if c in '[{(': depth += 1
-        elif c in ']})': depth -= 1
-        elif depth == 0 and c in ';\n': return i
-        i += 1
-    return i
-
-def extract(src, name):
-    m = re.search(r'^const\s+' + name + r'\s*=\s*', src, re.M)
-    if not m: fail(f"habits.html: const {name} not found"); return None
-    return f"const {name} = " + src[m.end():literal_end(src, m.end())] + ';'
-
-def function_body(src, name):
-    m = re.search(r'^function\s+' + name + r'\s*\([^)]*\)\s*', src, re.M)
-    if not m: return None
-    end = literal_end(src, m.end())
-    # literal_end stops at the first depth-0 newline, which for a function is just past its closing brace
-    return src[m.end():end]
-
 def app_values():
-    src = open(HABITS, encoding='utf-8').read().replace('\r\n', '\n')
-    decls = [d for d in (extract(src, c) for c in CONSTS) if d]
-    js = '\n'.join(decls) + '\nprocess.stdout.write(JSON.stringify({' + ','.join(CONSTS) + '}));'
+    src = open(CORE, encoding='utf-8').read().replace('\r\n', '\n')
+    js = ("globalThis.window = undefined;\n" + src +
+          "\nconst H = globalThis.AAHabits; process.stdout.write(JSON.stringify("
+          "{XP_RULES: H.XP_RULES, HABITS: H.HABITS, MAX_CUSTOM: H.MAX_CUSTOM}));")
     try:
         r = subprocess.run(['node', '-e', js], capture_output=True, text=True, encoding='utf-8', cwd=REPO, timeout=60)
     except FileNotFoundError:
-        print('check_xp_rules: node was not found, and habits.html\'s constants are JavaScript. Install node.')
+        print('check_xp_rules: node was not found, and the habit engine is JavaScript. Install node.')
         sys.exit(1)
     if r.returncode != 0:
-        print('check_xp_rules: node could not evaluate the constants pulled from habits.html:\n' + r.stderr[:800])
+        print('check_xp_rules: node could not evaluate assets/js/habits-core.js:\n' + r.stderr[:800])
         sys.exit(1)
     v = json.loads(r.stdout)
-    body = function_body(src, 'dayQualifies') or ''
-    v['_gateV2'] = bool(re.search(r'missing\s*<=\s*1', body))
+    m = re.search(r'function dayQualifies\([^)]*\)\s*\{([\s\S]*?)\n  \}', src)
+    v['_gateV2'] = bool(m and re.search(r'missing\s*<=\s*1', m.group(1)))
     return v
 
 def same(a, b):
     if isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool): return float(a) == float(b)
     return a == b
 
-def by(lst, key): return {x.get(key): x for x in lst or []}
-
-def compare_list(label, server, app, key, score_fields, text_fields=(), app_text=None):
-    s, a = by(server, key), by(app, key)
-    for k in sorted(set(s) - set(a)): fail(f"{label}: '{k}' is on the server row but not in habits.html")
-    for k in sorted(set(a) - set(s)): fail(f"{label}: '{k}' is in habits.html but not on the server row")
-    for k in sorted(set(s) & set(a)):
-        for f in score_fields:
-            if not same(s[k].get(f), a[k].get(f)):
-                fail(f"{label} '{k}': {f} is {s[k].get(f)!r} on the server, {a[k].get(f)!r} in habits.html")
-        for f in text_fields:
-            av = app_text(a[k], f) if app_text else a[k].get(f)
-            if f in s[k] and s[k].get(f) != av:
-                note(f"{label} '{k}': {f} reads {s[k].get(f)!r} on the server, {av!r} in habits.html")
-
 def check(rules, app):
     X = app['XP_RULES']
-    for k in sorted(set(rules) - KNOWN): fail(f"the row has a key '{k}' this check does not know: add its habits.html mirror here and to XP_SYSTEM.md §8")
+    for k in sorted(set(rules) - KNOWN - SERVER_ONLY): fail(f"the row has a key '{k}' this check does not know: add its habits-core.js mirror here")
     for k in sorted(KNOWN - set(rules)): fail(f"the row has no '{k}': the server falls back to a default the app may not share")
     for k in ('base', 'growth', 'completionBonus', 'customXp', 'streakQualifyPct'):
         if k in rules and not same(rules[k], X.get(k)): fail(f"{k}: {rules[k]!r} on the server, XP_RULES.{k} = {X.get(k)!r}")
@@ -141,20 +92,8 @@ def check(rules, app):
         fail(f"unearnable: {sorted(rules['unearnable'])} on the server, HABITS locked {locked}")
     if 'gateV2' in rules and bool(rules['gateV2']) != app['_gateV2']:
         fail(f"gateV2: {rules['gateV2']!r} on the server, but dayQualifies() {'has' if app['_gateV2'] else 'has no'} second door (missing <= 1)")
-    for k, c in (('lapseDays', 'LAPSE_DAYS'), ('comebackXp', 'COMEBACK_XP'), ('comebackStick', 'COMEBACK_STICK'), ('maxCustom', 'MAX_CUSTOM')):
-        if k in rules and not same(rules[k], app[c]): fail(f"{k}: {rules[k]!r} on the server, {c} = {app[c]!r}")
-    if 'tiers' in rules:
-        compare_list('tiers', rules['tiers'], app['CONSISTENCY_TIERS'], 'days', ('mult',))
-    if 'milestones' in rules:
-        # The server's name (on the newer rungs) is the badge name plus its mark: "CLEAN SWEEP II".
-        full = lambda a, f: (a.get('name', '') + (' ' + a['mark'] if a.get('mark') else '')).strip()
-        compare_list('milestones', rules['milestones'], app['ACHIEVEMENTS'], 'code', ('xp', 'need', 'measure'), ('name',), full)
-    if 'quests' in rules:
-        compare_list('quests', rules['quests'], app['QUEST_POOL'], 'id', ('kind', 'need', 'xp'), ('title', 'note'))
-    if 'passTrack' in rules:
-        track = [dict(t) for t in app['PASS_TRACK']]
-        track += [{'id': e['title']['id'], 'lv': 0, 'kind': 'title', 'name': e['title']['name']} for e in app['EVENTS'] if e.get('title')]
-        compare_list('passTrack', rules['passTrack'], track, 'id', ('lv', 'kind'), ('name',))
+    if 'maxCustom' in rules and not same(rules['maxCustom'], app['MAX_CUSTOM']):
+        fail(f"maxCustom: {rules['maxCustom']!r} on the server, MAX_CUSTOM = {app['MAX_CUSTOM']!r}")
 
 def refresh(path):
     raw = json.load(open(path, encoding='utf-8'))
@@ -180,8 +119,8 @@ def main():
     check(snap['rules'], app_values())
     for m in fails: print('FAIL  ' + m)
     for m in notes: print('NOTE  ' + m)
-    print(f"\nxp_rules (snapshot read {snap.get('read_at')}) vs habits.html: {len(fails)} FAIL · {len(notes)} NOTE"
-          + ('' if not fails else '\nChange BOTH sides (XP_SYSTEM.md §8: merge into the row, never rewrite it), then refresh the snapshot with --live.'))
+    print(f"\nxp_rules (snapshot read {snap.get('read_at')}) vs habits-core.js: {len(fails)} FAIL · {len(notes)} NOTE"
+          + ('' if not fails else '\nChange BOTH sides (merge into the row, never rewrite it), then refresh the snapshot with --live.'))
     return 1 if fails else 0
 
 if __name__ == '__main__':

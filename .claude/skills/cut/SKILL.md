@@ -40,7 +40,7 @@ only his words, and nothing is uploaded or paid for without a yes.
   in the plan for him to confirm.**
 - **Default palette: clay `#C7552F` is the one accent** (clay-2 `#E06B43` on dark, brand green `#0E4A36` for plates). No yellow,
   gold, ochre or amber anywhere. Some Hyperframes palettes and templates are yellow (the `craft` theme,
-  "Biennale Yellow"): recolour them. AA Proof's own violet only on reels about AA Proof.
+  "Biennale Yellow"): recolour them. (AA Proof's violet is retired with the app, 2026-12-01.)
 - **Farsi on screen:** Vazirmatn (copy `assets/fonts/Vazirmatn-Variable.woff2` from the repo into the project's
   `fonts/`), RTL, no uppercase, no letter-spacing, Persian digits, `&zwnj;` for the half-space, counters
   `direction:ltr`. **Animate by word, never by letter** (cursive letters do not type). Latin only for

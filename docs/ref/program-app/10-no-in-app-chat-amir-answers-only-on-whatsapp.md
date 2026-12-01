@@ -34,7 +34,7 @@ athlete to WhatsApp from wherever the question comes up, with the context alread
 today's habits in place: AA Proof itself, embedded (`habits.html?embed=1` in a frame,
 `mountProofStrip()`). Proof draws the rows and does every write; this app holds no habit state.
 Loaded only near the screen, shown only when Proof reports `ready`, and never in the coach's
-preview. Details: `HABITS.md` → *Embedded on the training app's Home*.
+preview. Details: the deleted AA Proof reference (2026-12-01), section *Embedded on the training app's Home*.
 
 **Home order (same day).** This Week and the day cards come first; the Daily Habits card follows.
 It sat above them from 2026-09-12, and in the fortnight after, 5 of 40 athletes logged a habit in a

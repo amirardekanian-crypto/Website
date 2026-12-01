@@ -76,7 +76,7 @@ phone's sets from the next open. `scripts/headless/phone-first.js`.
   checks serve one.
 - ⚠️ **Exists twice**, in this file and `habits.html`: `_noAnswer()`, `_sbLoad()`, `_sbForSignIn()`, `readPlanCopy()` /
   `savePlanCopy()` / `dropPlanCopy()` / `planAnswerOf()` and the `plancache` shape. Change both. Proof's
-  side: `HABITS.md` → *No signal*.
+  side: the deleted AA Proof reference (2026-12-01), section *No signal*.
 - **A finished session waits on the phone until the server has it** (2026-10-12, after 10 sessions of 4 athletes reached
   Amir by email and never reached the dashboard). `recordSessionToCloud()` puts the record in the session queue
   (`<id>_csq`) BEFORE it calls `save_session`, and only the server's answer takes it out; a call that never answers

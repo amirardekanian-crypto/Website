@@ -10,7 +10,7 @@ reminder about their workout"*, then *"the push shoould be automatically on, unl
 off in their app settings"*. Two reminders, both opt-out once the phone allows them.
 
 - **⚠️ ONE PERMISSION PER WEBSITE, AND ONLY ONE CHANCE.** amirardekani.com has a single notification
-  permission shared by `program.html`, `habits.html` and `/pushtest/`. A **"Don't allow" is permanent**
+  permission shared by `program.html` and `/pushtest/` (and once `habits.html`, deleted 2026-12-01). A **"Don't allow" is permanent**
   until the athlete digs into browser settings, and it takes BOTH apps with it. Nothing may ever fire
   the browser's box without a line of context first; that is why "automatically on" is built as *no
   question about whether they want reminders*, one line, their tap, then every kind on.

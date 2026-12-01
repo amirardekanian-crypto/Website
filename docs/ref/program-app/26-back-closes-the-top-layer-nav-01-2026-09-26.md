@@ -16,7 +16,7 @@ so it cannot drift. `initBackNav()` watches the overlays' `visible` class, the d
 while the sheet is up remembers the page before it (`sheetWrap()` around each opener; an opener that draws
 nothing adds no step), a **‹ Back** sits at the top, and the phone's Back steps back a page before it closes
 the sheet. Closing forgets the trail. A new sheet opener gets wrapped in `wrapSheetOpeners()`.
-**AA Proof does the same** (HABITS.md → *The phone's Back button*), and never from the embedded strip on Home.
+**AA Proof does the same** (the deleted AA Proof reference (2026-12-01), section *The phone's Back button*), and never from the embedded strip on Home.
 **One close grammar (2026-09-27).** A **screen** goes back with **←** at the top left (the day view, Records,
 body weight, the Library's panes and sessions, an article, the archive). An **overlay** that fills the screen
 closes with **✕** at the top right: the video pop-up, and Guided, whose ✕ moved there from the top left (its ?

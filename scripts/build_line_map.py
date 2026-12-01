@@ -1,9 +1,9 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""Generate a line map for the three single-file apps and the service worker.
+"""Generate a line map for the two single-file apps and the service worker.
 
 Why this exists (2026-10-19, after the doc restructure): program.html is 20,486 lines,
-habits.html 12,831 and coach.html 9,613, all in one file each. The docs were just split
+coach.html 9,613, all in one file each. The docs were just split
 into a 8.7 KB door plus docs/rules, docs/ref and docs/record, so reading the docs is no
 longer what costs a session its time — FINDING THE CODE is. Every edit used to start with
 grep-and-guess through a 20,000-line file.
@@ -41,7 +41,6 @@ OUT_DIR = os.path.join('docs', 'ref', 'line-map')
 # (source file, map file, what it is)
 SOURCES = [
     ('program.html', 'program-app.md', 'the athlete app (AA Performance)'),
-    ('habits.html', 'habits.md', 'the habit app (AA Proof)'),
     ('coach.html', 'coach-dashboard.md', "the coach dashboard (Coach's Box)"),
     ('sw.js', 'service-worker.md', 'the service worker, in front of the whole origin'),
 ]

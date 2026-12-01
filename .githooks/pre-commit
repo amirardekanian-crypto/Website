@@ -2,16 +2,8 @@
 # Twenty-five guards. Each runs only when its own files are staged, so a commit that
 # touches none of them costs nothing.
 #
-# ── 1. habits.html must actually boot ────────────────────────────────────────
-# Why: an HTML comment sitting inside a JS template literal in habits.html
-# has broken the live app TWICE in one afternoon (2026-08-01) — a stray
-# backtick in the comment prose silently terminates the template literal,
-# the parser can resync into something that still "parses" but never
-# reaches the app's own boot call, and the site sits on its loading screen
-# forever with nothing in the console. It even reached production once,
-# via a commit nobody in this session ran on purpose — which is exactly the
-# case a hook protects against that "remember to test" does not: it runs on
-# every commit, regardless of who or what created it.
+# ── 1. (retired 2026-12-01: AA Proof (habits.html) was deleted (Amir: "remove everything related to proof").)
+#    It checked that habits.html booted. The number stays so the others keep theirs.
 #
 # ── 2. Article web pages must match their articles (added 2026-09-13) ────────
 # Why: Amir's standing rule is "every time I add an article it updates the
@@ -26,7 +18,7 @@
 # That is a real gap if you ever `git add -p` a partial hunk — for this
 # repo's actual workflow (always whole files, together) it is not one in
 # practice. If that ever changes, check the staged blob instead:
-#   git show :habits.html > /tmp/staged.html && check_js_syntax.py /tmp/staged.html
+#   git show :program.html > /tmp/staged.html && check_js_syntax.py /tmp/staged.html
 
 repo_root=$(git rev-parse --show-toplevel) || exit 1
 cd "$repo_root" || exit 1
@@ -36,26 +28,7 @@ command -v python >/dev/null 2>&1 || PY=python3
 
 failed=0
 
-# ── 1. habits.html ───────────────────────────────────────────────────────────
-if git diff --cached --name-only --diff-filter=ACM | grep -qx "habits.html"; then
-  echo "pre-commit: habits.html changed — checking it actually boots..."
-
-  "$PY" scripts/check_js_syntax.py habits.html
-  syntax_status=$?
-
-  "$PY" scripts/check_habits_boots.py habits.html
-  boot_status=$?
-
-  if [ $syntax_status -ne 0 ] || [ $boot_status -ne 0 ]; then
-    echo ""
-    echo "pre-commit: BLOCKED — habits.html failed the check(s) above."
-    echo "Fix it, or in a genuine emergency: git commit --no-verify"
-    echo "(but that is what let the last one through, so read the errors first)."
-    failed=1
-  else
-    echo "pre-commit: habits.html OK."
-  fi
-fi
+# ── 1. retired 2026-12-01: AA Proof (habits.html) was deleted (Amir: "remove everything related to proof").
 
 # ── 2. article pages ─────────────────────────────────────────────────────────
 if git diff --cached --name-only --diff-filter=ACMD \
@@ -224,15 +197,16 @@ if git diff --cached --name-only --diff-filter=ACM | grep -qE '^(program\.html|c
 fi
 
 # ── 10. the XP rules, scored twice (added 2026-09-26) ────────────────────────
-# Why: the leaderboard scores from public.xp_rules (id 1) and the phone from habits.html's
-# constants. When they drift, the board and the athlete's own screen disagree and nothing errors
-# (XP_SYSTEM.md §8). The row can't be read from here, so supabase/xp_rules_snapshot.json is a
-# committed copy of it: refresh it with --live after changing the row (the script's header).
-if git diff --cached --name-only --diff-filter=ACM | grep -qE '^(habits\.html|supabase/xp_rules_snapshot\.json|scripts/check_xp_rules\.py)$'; then
-  echo "pre-commit: habits.html or the xp_rules snapshot changed — checking the two scorers agree..."
+# Why: the leaderboard scores from public.xp_rules (id 1) and the phone from the habit engine's
+# constants (assets/js/habits-core.js since 2026-12-01; habits.html before). When they drift, the
+# board and the athlete's own screen disagree and nothing errors. The row can't be read from here,
+# so supabase/xp_rules_snapshot.json is a committed copy of it: refresh it with --live after
+# changing the row (the script's header).
+if git diff --cached --name-only --diff-filter=ACM | grep -qE '^(assets/js/habits-core\.js|supabase/xp_rules_snapshot\.json|scripts/check_xp_rules\.py)$'; then
+  echo "pre-commit: the habit engine or the xp_rules snapshot changed — checking the two scorers agree..."
   if ! "$PY" scripts/check_xp_rules.py; then
     echo ""
-    echo "pre-commit: BLOCKED — habits.html and the xp_rules row disagree (details above). Change BOTH sides."
+    echo "pre-commit: BLOCKED — habits-core.js and the xp_rules row disagree (details above). Change BOTH sides."
     failed=1
   fi
 fi
@@ -321,7 +295,7 @@ fi
 # which it reads through scripts/career_seed.py --json, and to scripts/career/reward_cases.json; sections 8 and 9 hold both apps to hold_cases.json
 # and xp_cases.json. A change to any of them alone used to pass this guard unrun, so they trigger it too.
 if git diff --cached --name-only --diff-filter=ACM | grep -qE '^(program\.html|coach\.html|assets/js/chips\.js|scripts/(check_twins|test_check_twins)\.js|scripts/twins_stamp\.json|scripts/name_cases\.json|habits\.html|career/[^/]+\.toml|scripts/career_seed\.py|scripts/career/(hold|xp|reward)_cases\.json)$'; then
-  echo "pre-commit: program.html, coach.html, habits.html, chips.js or the Career Mode files they are held to changed — checking the rules they share still agree..."
+  echo "pre-commit: program.html, coach.html, chips.js or the Career Mode files they are held to changed — checking the rules they share still agree..."
   # CHECK_TWINS_INDEX=1: read the STAGED files, the ones that will be committed. A ?v= bumped in the working tree but
   # left unstaged must not pass. The output is kept so a failure is printed once.
   twins_out=$(CHECK_TWINS_INDEX=1 node scripts/check_twins.js 2>&1)
@@ -343,21 +317,8 @@ if git diff --cached --name-only --diff-filter=ACM | grep -qE '^(program\.html|c
   fi
 fi
 
-# ── 16. a quest run's last scoring day, phone and server (added 2026-10-11) ────────────────────────────────────────────────
-# Why: cancelling a quest week used to REMOVE the run, which took back the XP everyone had already earned from it (coach.html audit
-# TODAY-1). Since stage55 the coach ENDS a run: it keeps an `end` day that stops the run, and a quest completed by then keeps paying.
-# That bound lives twice, runEndKey() in habits.html and the qruns CTE of hab_bonus_xp() on the server, and when they differ the
-# board and the phone disagree about a quest's XP and nothing errors. scripts/test_quest_runs.js cuts runEndKey out of habits.html
-# and runs the vectors the SQL suite (scripts/test_spine_sql.sh, section J) runs against the server.
-if git diff --cached --name-only --diff-filter=ACM | grep -qE '^(habits\.html|scripts/test_quest_runs\.js)$'; then
-  echo "pre-commit: habits.html changed — checking a quest run's last scoring day..."
-  if ! node scripts/test_quest_runs.js >/dev/null; then
-    node scripts/test_quest_runs.js | grep -v '^ok '
-    echo ""
-    echo "pre-commit: BLOCKED — a quest run's window in habits.html no longer matches the rule (details above). The server twin is hab_bonus_xp()'s qruns CTE (stage55)."
-    failed=1
-  fi
-fi
+# ── 16. a quest run's last scoring day — retired 2026-12-01: AA Proof (habits.html) was deleted (Amir: "remove everything related to proof").
+#    Quests were AA Proof's; the server side (hab_bonus_xp()'s qruns CTE) is the only copy left.
 
 # ── 17. the restore path: schema snapshot, backup list, restore generator (added 2026-10-11) ───────────────────────────────
 # Why: there were no automatic backups and no way back. A restore needs (1) the database's structure, supabase/schema_snapshot.sql (generated from the live
@@ -389,7 +350,7 @@ fi
 # Each app now gives createClient a fetch, fetchRetryExpired(), that refreshes the session once on that answer and repeats the call. It exists four times (program.html,
 # habits.html, tennis/app/app.js, tennis-testing/app/app.js) and a copy that drifts, or a client made without it, brings the symptom back for the people it hit.
 # scripts/test_fetch_retry.js cuts the function out of all four, requires one text, and runs the real supabase-js through it against a mock server. No browser needed.
-if git diff --cached --name-only --diff-filter=ACM | grep -qE '^(program\.html|habits\.html|tennis/app/app\.js|tennis-testing/app/app\.js|scripts/test_fetch_retry\.js)$'; then
+if git diff --cached --name-only --diff-filter=ACM | grep -qE '^(program\.html|tennis/app/app\.js|tennis-testing/app/app\.js|scripts/test_fetch_retry\.js)$'; then
   echo "pre-commit: an app's Supabase client changed — checking the retry on an expired token is in every copy..."
   if ! retry_out=$(node scripts/test_fetch_retry.js 2>&1); then
     echo "$retry_out" | grep -v '^ok '
@@ -576,7 +537,7 @@ fi
 # while the numbers are right: any edit to those files moves them. scripts/build_line_map.py is derived from the source
 # and regenerates deterministically, so --check can say whether what is committed is what it would write now. The map is
 # reference, never rules: it points at code and restates nothing. Since 2026-10-25 a map over the ceiling is split into program-app-2.md, -3 ... and --check covers every part.
-if git diff --cached --name-only --diff-filter=ACM | grep -qE '^(program\.html|habits\.html|coach\.html|sw\.js|scripts/build_line_map\.py|docs/ref/line-map/.+\.md)$'; then
+if git diff --cached --name-only --diff-filter=ACM | grep -qE '^(program\.html|coach\.html|sw\.js|scripts/build_line_map\.py|docs/ref/line-map/.+\.md)$'; then
   echo "pre-commit: an app file or the line map changed -- checking the map still matches..."
   if ! lm_out=$("$PY" -X utf8 scripts/build_line_map.py --check 2>&1); then
     echo "$lm_out"
@@ -588,21 +549,10 @@ if git diff --cached --name-only --diff-filter=ACM | grep -qE '^(program\.html|h
   fi
 fi
 
-# -- 26. the habit engine is ONE copy (added 2026-10-19) -------------------------------------------------------------
-# Why: AA Proof is being retired into program.html, and the training app now owns the habits -- the roster, the log, the
-# verdict, the day streak, the backfill. Retyping that engine into a second file is the failure this repo already has a
-# guard for: when two copies drift NOTHING ERRORS, the athlete and the board simply disagree. So nothing is retyped.
-# assets/js/habits-core.js is CUT OUT of habits.html by scripts/build_habits_core.js, function by function, and this
-# fails the commit if habits.html has moved and the generated file has not. When AA Proof is deleted, habits-core.js
-# becomes the source of truth: drop the generator and this guard with it.
-if git diff --cached --name-only --diff-filter=ACM | grep -qE '^(habits\.html|assets/js/habits-core\.js|scripts/build_habits_core\.js)$'; then
-  echo "pre-commit: habits.html or the habit engine changed -- checking they are still in step..."
-  if ! core_out=$(node scripts/build_habits_core.js --check 2>&1); then
-    echo "$core_out"
-    echo "pre-commit: BLOCKED -- the habit engine is stale (details above)."
-    failed=1
-  fi
-fi
+# -- 26. the habit engine is ONE copy -- retired 2026-12-01 -------------------------------------------------------------
+# It held assets/js/habits-core.js in step with habits.html, which it was generated from. AA Proof was deleted that day
+# (Amir: "remove everything related to proof"), so habits-core.js is the source of truth and is edited by hand; guard 10
+# holds its XP_RULES to the server's row.
 
 # -- 27. a reminder made under an old key is made again, and nothing else is (added 2026-10-20) ----------------------------
 # Why: a push subscription is bound to the key it was made with. Nothing re-made one after a key change, though the backup notes

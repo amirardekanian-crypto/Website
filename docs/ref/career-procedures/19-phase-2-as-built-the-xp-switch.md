@@ -37,7 +37,7 @@ procedures above became, and the choices the build made:
   the career XP. Written once; a later re-seed never works it out again (GAME-1).
 - **P10.** `get_profile()` reads the cache and adds `switch`, `week`, `since` (the first day the athlete logged anything: the reveal's
   date), `kept` and `rules` (the curve, `[season] title_points` and the prices an app previews with).
-- **AA Proof** (`habits.html`, `HABITS.md` → *Career Mode*): `fetchCareer()` reads the profile behind the first paint, after every push
+- **AA Proof** (`habits.html`, the deleted AA Proof reference (2026-12-01), section *Career Mode*): `fetchCareer()` reads the profile behind the first paint, after every push
   and on the foreground pull, and keeps it in `<id>_hab_career` (never synced; the coach's preview keeps it in memory). `careerOn()` is
   the profile's switch. In Career Mode the scorer's window is the whole career (`scoreDays()`), `paidXp()` pays the locked habit 0,
   `overallXp()` is the profile's XP plus what the phone counted since (`careerXp()`), and the curve is the profile's (`overallBase()`).

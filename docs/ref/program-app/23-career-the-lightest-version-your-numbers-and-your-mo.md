@@ -4,7 +4,7 @@
 lightest version (`career/CAREER_MODE.md` → *Round 5*, L1 to L11, 2026-10-20): athletes see a level with **no rank name**, the four
 numbers, their moments, the monthly goal, the crew and Amir. **No badge, rank, title, Grand Slam, level road, metal or card skin anywhere
 in this app** (L2, L5). He picked the look on *Your Numbers* (Direction A, the Scorecard; 2026-10-19: *"go with your choices about your
-numbers"*). AA Proof's career screens are off (HABITS.md → *Career screens off*), so **this app is the career's home now**. No number
+numbers"*). AA Proof's career screens are off (the deleted AA Proof reference (2026-12-01), section *Career screens off*), so **this app is the career's home now**. No number
 changed: the server, the XP and the levels are exactly as before.
 
 - **Home:** after the week's days, **New from Amir** (`#home-note-wrap`, `paintNote()`): his newest line from Courtside's *From Amir*

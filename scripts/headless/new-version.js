@@ -2,15 +2,13 @@
 //
 // "every time there is a change in the app, and its updated, i want everyone to be notified to close their app
 // from background and re open it. i dont know how to make this a rule or a memory." There is no rule to remember:
-// sw.js takes the shell over on every CACHE bump, both apps now watch for that, and the app asks for the reload.
+// sw.js takes the shell over on every CACHE bump, the app now watches for that, and the app asks for the reload.
 // The look is the note box in the middle of the screen, in clay, picked from three ("lets go with C but in ckay").
-// This suite holds the five things that make it safe, in both apps:
+// This suite holds the five things that make it safe, in the app:
 //   · a FIRST install says nothing (controllerchange fires there too, with nothing stale behind it);
 //   · a new worker over an old one shows ONE box, in that app's own look, with a Reload that reloads;
 //   · it does not hide itself, and Not now puts it away for the run;
 //   · program.html never shows it over a session, and it lands as soon as the session is over;
-//   · AA Proof's embed on Home (habits.html?embed=1) shows nothing and offers no reload, since the iframe is a
-//     client of the same worker and a reload from inside it would reload the wrong document.
 // Playwright blocks service workers (lib.js), so the lifecycle itself is not exercised here: the suite calls the
 // handler the lifecycle calls, and checks the source wires it.
 // Serve the repo first (python -m http.server 8765 --bind 127.0.0.1; see lib.js: PLAYWRIGHT, CHROMIUM, BASE).
@@ -140,97 +138,18 @@ const readBox = `(() => {
     await ctx.close();
   }
 
-  // ── habits.html (AA Proof) ────────────────────────────────────────────────
-  const proofBox = `(() => {
-    const el = document.querySelector('#app .newver');
-    if (!el) return { on: false };
-    const go = el.querySelector('.nv-go'), x = el.querySelector('.nv-x');
-    const r = go.getBoundingClientRect(), b = el.getBoundingClientRect(), cs = getComputedStyle(el);
-    return { on: true, txt: el.querySelector('.nv-t').textContent, k: el.querySelector('.nv-k').textContent,
-      go: go.textContent.trim(), x: x.textContent.trim(), h: Math.round(r.height),
-      bg: cs.backgroundColor, ink: cs.color, z: cs.zIndex,
-      mid: Math.round(b.top + b.height / 2), half: Math.round(document.getElementById('app').getBoundingClientRect().height / 2) }; })()`;
-  {
-    const { ctx, p } = await H.openProof(browser);
-    await p.evaluate(() => { window.__reloads = 0; window.reloadNewVersion = () => { window.__reloads++; }; });
-
-    C.check('proof: nothing is said until a new worker takes over',
-      !(await p.evaluate(proofBox)).on && await p.evaluate(() => UI.newver === false), '');
-
-    await p.evaluate(() => { _hadWorker = false; swTookOver(); });
-    C.check('proof: a FIRST install says nothing',
-      !(await p.evaluate(proofBox)).on && await p.evaluate(() => UI.newver === false), '');
-
-    await p.evaluate(() => { _hadWorker = true; swTookOver(); });
-    await p.waitForTimeout(300);            // same: after the entrance, not during it
-    const box = await p.evaluate(proofBox);
-    C.check('proof: a new worker over an old one shows ONE box, the same words, both buttons',
-      box.on && box.txt === WORDS && box.k === 'New version' && box.go === 'Reload' && box.x === 'Not now',
-      JSON.stringify(box));
-    C.check('proof: the box is clay, in the middle of the screen, above the sheet and the toast',
-      /199,\s*78,\s*40/.test(box.bg) && Math.abs(box.mid - box.half) <= 2 && Number(box.z) > 95 && box.h >= 44,
-      JSON.stringify({ bg: box.bg, mid: box.mid, half: box.half, z: box.z, h: box.h }));
-
-    // It survives a re-render: a tick, a screen change, anything.
-    await p.evaluate(() => { go('progress'); });
-    C.check('proof: the box stays until it is answered — a screen change does not drop it',
-      (await p.evaluate(proofBox)).on, '');
-
-    await p.evaluate(() => document.querySelector('#app .nv-go').click());
-    C.check('proof: one tap on Reload goes through once', await p.evaluate(() => window.__reloads) === 1,
-      String(await p.evaluate(() => window.__reloads)));
-
-    // Not now puts it away, and swTookOver() does not bring it back this run.
-    await p.evaluate(() => { UI.newver = true; render(); });
-    await p.evaluate(() => document.querySelector('#app .nv-x').click());
-    await p.evaluate(() => { swTookOver(); });
-    C.check('proof: Not now puts it away for the run, and nothing brings it back',
-      await p.evaluate(() => _newVerDone === true && UI.newver === false) && !(await p.evaluate(proofBox)).on, '');
-
-    await ctx.close();
-  }
-
-  // Dark mode: clay inverts in AA Proof, and the ink on it has to invert too.
-  {
-    const { ctx, p } = await H.openProof(browser, { dark: true });
-    await p.evaluate(() => { _hadWorker = true; swTookOver(); });
-    const d = await p.evaluate(proofBox);
-    C.check('proof: in dark mode the box is the light clay with dark ink on it, not white on salmon',
-      /255,\s*163,\s*126/.test(d.bg) && /29,\s*19,\s*13/.test(d.ink), JSON.stringify({ bg: d.bg, ink: d.ink }));
-    await ctx.close();
-  }
-
-  // The embed on the training app's Home: nothing, and no way to reload the wrong document.
-  {
-    const { ctx, p } = await H.openProof(browser, { url: '/habits.html?embed=1' });
-    await p.evaluate(() => { window.__reloads = 0; window.reloadNewVersion = () => { window.__reloads++; }; });
-    await p.evaluate(() => { _hadWorker = true; swTookOver(); });
-    const emb = await p.evaluate(proofBox);
-    C.check('proof: the EMBED on Home shows nothing and offers no reload',
-      !emb.on && await p.evaluate(() => versionWatchOff() === true && UI.newver === false && window.__reloads === 0),
-      JSON.stringify(emb));
-    // Even if the flag were set, the strip has no box to draw it in.
-    await p.evaluate(() => { UI.newver = true; render(); });
-    C.check('proof: the embed has no box to draw even when the flag is set',
-      !(await p.evaluate(proofBox)).on, '');
-    await ctx.close();
-  }
-
   await browser.close();
 
   // ── The source: one door in each app, and sw.js bumped ────────────────────
   const prog = fs.readFileSync(path.join(ROOT, 'program.html'), 'utf8');
-  const prf = fs.readFileSync(path.join(ROOT, 'habits.html'), 'utf8');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  for (const [name, src] of [['program.html', prog], ['habits.html', prf]]) {
+  for (const [name, src] of [['program.html', prog]]) {
     C.check(`${name}: the worker is registered through initVersionWatch() and nowhere else`,
       (src.match(/serviceWorker\.register\(/g) || []).length === 1 && /initVersionWatch\(\);/.test(src) &&
       /addEventListener\('controllerchange', swTookOver\)/.test(src), '');
     C.check(`${name}: Reload's one door really reloads`,
       /function reloadNewVersion\(\) \{ location\.reload\(\); \}/.test(src), '');
   }
-  C.check('both apps say the same words, so an athlete reads one sentence',
-    (prog.match(new RegExp(WORDS, 'g')) || []).length >= 1 && prf.includes(WORDS), '');
   C.check('sw.js still names its cache, and the bump that ships this is in it',
     /^const CACHE = 'aap-v(\d+)';$/m.test(sw) && Number(sw.match(/aap-v(\d+)/)[1]) >= 188,
     (sw.match(/aap-v\d+/) || [])[0]);

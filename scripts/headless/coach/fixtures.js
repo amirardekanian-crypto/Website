@@ -354,8 +354,8 @@ function buildSeed(opt) {
       { athlete_id: 'cara_free', day: daysAgo(today, 1), body: 'Fixture wall line from Cara.', pct: 60, hidden: false, created_at: iso(today, 1), updated_at: iso(today, 1) },
     ],
     hab_contacts: [
-      { athlete_id: 'cara_free', email: 'cara@example.invalid', whatsapp: '+10000000001', source: 'proof.html', tier: 'free', note: null, created_at: iso(today, 20), updated_at: iso(today, 20), display_name: 'Cara' },
-      { athlete_id: 'dan_proof', email: 'dan@example.invalid', whatsapp: '+10000000002', source: 'proof.html', tier: 'free', note: null, created_at: iso(today, 3), updated_at: iso(today, 3), display_name: 'Dan' },
+      { athlete_id: 'cara_free', email: 'cara@example.invalid', whatsapp: '+10000000001', source: 'intake', tier: 'free', note: null, created_at: iso(today, 20), updated_at: iso(today, 20), display_name: 'Cara' },
+      { athlete_id: 'dan_proof', email: 'dan@example.invalid', whatsapp: '+10000000002', source: 'intake', tier: 'free', note: null, created_at: iso(today, 3), updated_at: iso(today, 3), display_name: 'Dan' },
     ],
     hab_titles: [{ athlete_id: 'cara_free', title: 'FIXTURE TITLE', earned_on: daysAgo(today, 4), created_at: iso(today, 4) }],
     leaderboard_optin: [{ athlete_id: 'cara_free', display_name: 'Cara', joined_at: iso(today, 15), updated_at: iso(today, 15), title: null }],

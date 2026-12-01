@@ -5,9 +5,9 @@
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process');
 const ROOT = path.join(__dirname, '..');
-const FILES = ['program.html', 'coach.html', 'habits.html', 'assets/js/chips.js', 'scripts/twins_stamp.json', 'scripts/name_cases.json', 'scripts/career/hold_cases.json',
+const FILES = ['program.html', 'coach.html', 'assets/js/chips.js', 'scripts/twins_stamp.json', 'scripts/name_cases.json', 'scripts/career/hold_cases.json',
   'scripts/career/xp_cases.json', 'scripts/career/reward_cases.json',
-  // section 10 holds habits.html's EVENTS goals to career/achievements.toml through scripts/career_seed.py --json (and the checker it imports)
+  // section 10 holds the EVENTS goals to career/achievements.toml through scripts/career_seed.py --json (and the checker it imports)
   'scripts/career_seed.py', 'scripts/check_career.py', 'supabase/xp_rules_snapshot.json', 'career/tiers.lock.json',
   // the cap and the spare: CAREER_SPARE_FROM and the spare's "twice" are held to career_derive() in the snapshot (stage106)
   'supabase/schema_snapshot.sql',
@@ -95,10 +95,6 @@ want('the phone lens counts draft qualities', swap('coach.html', "(quals || []).
 want('a circuit\'s rounds are read from the wrong place on the dashboard', swap('coach.html', 'const rounds = roundCountC(Chips.rxOf(ex).rounds || ex.rounds);', 'const rounds = roundCountC(ex.rounds);'), 1, /qualityMix vs qualityDayC/);
 want('a circuit with 0 rounds counts 0 on the dashboard', swap('coach.html', 'return n > 0 ? n : 1;', 'return n;'), 1, /qualityMix vs qualityDayC/);
 want('the app\'s name rule changes on its own (accents are no longer folded), so the stored tiers are stale', swap('program.html', ".normalize('NFKD').replace(/[^\\x00-\\x7f]/g, '')", ".normalize('NFC')"), 1, /the tiers stored for a name are what the app gives|exNameVariants vs exNameVariantsC/);
-want('the dashboard stops clipping a run at the next one (it shows a longer week than the app)', swap('coach.html', 'if (dayBefore < end) end = dayBefore;', 'if (false) end = dayBefore;'), 1, /activeQuestRun|runEndKey vs questRunEnd/);
-want('the dashboard shows the last run in the list, not the latest-starting', swap('coach.html', 'reduce((best, r) => (r.start > best.start ? r : best)) : null;', 'reduce((best, r) => r) : null;'), 1, /activeQuestRun/);
-want('the dashboard ignores a run the coach ended early', swap('coach.html', 'r.end < end) end = r.end;', 'false) end = r.end;'), 1, /runEndKey vs questRunEnd|activeQuestRun/);
-want('the dashboard reads a run with no quest list', swap('coach.html', 'typeof x.start === \'string\' && Array.isArray(x.ids));', 'typeof x.start === \'string\');'), 1, /activeQuestRun|runEndKey vs questRunEnd/);
 want('a name tier drifts (the dashboard stops folding DB to dumbbell)', swap('coach.html', "const EX_ABBREV_C = { db: 'dumbbell', bb: 'barbell', kb: 'kettlebell' };", "const EX_ABBREV_C = { bb: 'barbell', kb: 'kettlebell' };"), 1, /exNameVariants vs exNameVariantsC/);
 want('the Spine resolver drifts (exId no longer wins on the dashboard)', swap('coach.html', 'if (exId) return byId[exId] ? exId : null;', 'if (false) return exId;'), 1, /spineFor vs spineForC/);
 want('the dashboard guesses by name again when a card\'s exId is a draft (the old rule)', swap('coach.html', 'if (exId) return byId[exId] ? exId : null;', 'if (exId && byId[exId]) return exId;'), 1, /spineFor vs spineForC|DRAFT shows nothing/);
@@ -148,8 +144,6 @@ want('a bumped ?v= that is not staged does not pass (the hook reads the index)',
   }, 1, /chips\.js changed but coach\.html still loads/, { index: true });
 
 // Career Mode phase 2 (§9): a phone's copy of a server rule drifting from the server's answers in scripts/career/xp_cases.json.
-want('AA Proof pays the WORKOUT habit again once the XP switch is on',
-  swap('habits.html', 'function paidXp(h, v) { return careerOn() && h.locked ? 0 : xpFor(h, v); }', 'function paidXp(h, v) { return xpFor(h, v); }'), 1, /paidXp/);
 want('the training app rounds the career curve its own way',
   swap('program.html', 'const cost = n => Math.max(10, Math.round(base * Math.pow(n, growth) / 10) * 10);',
        'const cost = n => Math.max(10, Math.floor(base * Math.pow(n, growth) / 10) * 10);'), 1, /program\.html careerLevelOf/);
@@ -160,16 +154,7 @@ want('a server answer in the cases changes on its own',
 
 // Career Mode phase 3 (§10): a phone's copy of a reward rule drifting from the server's answers in scripts/career/reward_cases.json, and the five events' goals
 // drifting from career/achievements.toml. Each mutation is ONE copy changing on its own, which is how a drift happens.
-want('the award id of a habit badge loses its subject (AA Proof)', swap('habits.html', "if (subject) s += ':' + subject;", ''), 1, /habits\.html awardId/);
 want('the award id of a habit badge loses its subject (the training app)', swap('program.html', "if (kind === 'badge' && subject) id += ':' + String(subject);", ''), 1, /program\.html awardId/);
-want('the award id writes the tier after a title (AA Proof)', swap('habits.html', "if (tier != null && tier !== '') s += ':' + tier;", "s += ':' + tier;"), 1, /habits\.html awardId/);
-want('a crossing on the switch day is new on the phone (history is d <= S)', swap('habits.html', '!(d > S) || d < floor', '!(d >= S) || d < floor'), 1, /phoneAwardsFrom: the switch day is history/);
-want('AA Proof shows a crossing from before the open window as pending again', swap('habits.html', '!(d > S) || d < floor || d > o.today', '!(d > S) || d > o.today'), 1, /phoneAwardsFrom: zz_twin/);
-want('AA Proof shows an award the server already owns (the core\'s list)', swap('habits.html', '|| owns(id) || wd.indexOf(id) >= 0) return;', '|| wd.indexOf(id) >= 0) return;'), 1, /phoneAwardsFrom: zz_twin/);
-want('AA Proof shows a withdrawn award again', swap('habits.html', '|| owns(id) || wd.indexOf(id) >= 0) return;', '|| owns(id)) return;'), 1, /a withdrawn id is left out/);
-want('a tier is crossed one step too late on the phone (> instead of >=)', swap('habits.html', 'if (st[j][1] >= at) return st[j][0]', 'if (st[j][1] > at) return st[j][0]'), 1, /awardMeasures: zz_twin/);
-want('the day streak counts every day on target, not the days in a row', swap('habits.html', "else if (kind === 'daystreak') pts = islandPts(inp.onTarget);", "else if (kind === 'daystreak') pts = countPts(inp.onTarget);"), 1, /awardMeasures: zz_twin/);
-want('a habit counts as done on any logged amount, not the target', swap('habits.html', "return typeof v === 'number' && t != null && v >= t; };", "return typeof v === 'number' && t != null && v > 0; };"), 1, /awardMeasures: zz_twin/);
 want('the finish card shows four lines, not three', swap('program.html', 'lines.slice(0, 3).map', 'lines.slice(0, 4).map'), 1, /careerMoves #/);
 want('the finish card sorts a tier not crossed before one crossed', swap('program.html', '(b.crossed - a.crossed) ||', '(a.crossed - b.crossed) ||'), 1, /careerMoves #/);
 want('the finish card calls a week ladder sure (not pending)', swap('program.html', 'pending = true;', 'pending = false;'), 1, /careerMoves #/);
@@ -198,102 +183,13 @@ want('the second session says it covers next week in the cycle\'s last week too'
 want('without careerWeekOf() a day done earlier this week is read as a first finish', swap('program.html', ': (done.has(String(day)) ? 1 : 0);', ': 0;'), 1, /careerEarn, pinned: without careerWeekOf\(\) a day `done` has is one earlier finish/);
 want('Home shows the pending session with the catalogue switch off (careerPendingSessions)', swap('program.html', 'if (!catalogueOnT()) return 0;   // the four cells exist only with the catalogue switch on', ''), 1, /careerPendingSessions, pinned: nothing while the catalogue switch is off/);
 want('Hold Serve counts from its best on the finish card, not the run so far', swap('program.html', "const base = typeof en.now === 'number' ? en.now : (Number(en.have) || 0)", "const base = Number(en.have) || 0"), 1, /careerMoves, pinned: a run badge counts from the run so far/);
-want('an event\'s goal changes in AA Proof only (16 sessions become 17)', swap('habits.html', "need:16,     label:'16 sessions'", "need:17,     label:'16 sessions'"), 1, /EVENTS goals vs achievements\.toml: ev_foundry/);
-want('an event\'s goal changes in the catalogue only (career/achievements.toml)', swap('career/achievements.toml', '{ kind = "daysHit:strength", need = 16 }', '{ kind = "daysHit:strength", need = 15 }'), 1, /EVENTS goals vs achievements\.toml: ev_foundry/);
-want('an event is added to AA Proof and not to the catalogue', swap('habits.html', "{ id:'ev_bedrock', name:'BEDROCK'", "{ id:'ev_zz', name:'ZZ', tag:'x', blurb:'x', title:{ id:'t_zz', name:'ZZ', note:'x' }, goals:[ { kind:'qualify', need:1, label:'x' } ] },\n  { id:'ev_bedrock', name:'BEDROCK'"), 1, /every event achievement has an EVENTS twin/);
-want('a server answer in the reward cases changes on its own (a pending award\'s price)',
-  (get, put) => { const j = JSON.parse(get('scripts/career/reward_cases.json')); const a = j.athletes.find(x => (x.phone_awards || []).some(y => y.xp > 0)); a.phone_awards.find(y => y.xp > 0).xp += 10; put('scripts/career/reward_cases.json', JSON.stringify(j)); }, 1, /phoneAwardsFrom: zz_twin/);
 want('a moves case in the reward cases changes on its own',
   (get, put) => { const j = JSON.parse(get('scripts/career/reward_cases.json')); j.moves[0].expect.more = 9; put('scripts/career/reward_cases.json', JSON.stringify(j)); }, 1, /careerMoves #0/);
 want('the reward cases file is emptied (a guard with nothing to hold must not pass)',
   (get, put) => { const j = JSON.parse(get('scripts/career/reward_cases.json')); j.athletes = []; j.moves = []; j.ids = []; put('scripts/career/reward_cases.json', JSON.stringify(j)); }, 1, /has no (award id cases|athletes|moves cases)/);
-want('a phone function is renamed away (awardMeasures)', swap('habits.html', 'function awardMeasures(', 'function awardMeasuresZ('), 2, /could not find function awardMeasures/);
 want('a phone function is renamed away (careerMoves)', swap('program.html', 'function careerMoves(', 'function careerMovesZ('), 2, /could not find function careerMoves/);
 
 
-// Entries the server's cases never cross (habit_custom, the_centurion, backbone, cold_blood, habit_breathe/mobility/supps, every top tier) are held by the synthetic run in
-
-// section 10, a measure that grows by hand. Each mutation here is ONE phone function drifting on its own, and the failure must NAME the entry the cases cannot reach.
-
-want('AA Proof counts perfect days as a run of days, not a count (THE CENTURION, CLEAN SWEEP and COLD BLOOD read them)', swap('habits.html', "else if (kind === 'perfect') pts = countPts(inp.perfect);", "else if (kind === 'perfect') pts = islandPts(inp.perfect);"), 1, /synthetic (the_centurion|proof_clean_sweep|cold_blood)/);
-
-want('AA Proof reads a perfect-days goal as days on target (COLD BLOOD)', swap('habits.html', "perfect: 'perfect', qualify: 'qualify',", "perfect: 'qualify', qualify: 'qualify',"), 1, /synthetic cold_blood/);
-
-want('AA Proof reads a comeback run as comebacks that held (BACKBONE)', swap('habits.html', "comebackRun: 'cbrun', comebacksStuck: 'stuck' })[p[0]]", "comebackRun: 'stuck', comebacksStuck: 'stuck' })[p[0]]"), 1, /synthetic backbone/);
-
-want('AA Proof counts every comeback that held as one (BACKBONE)', swap('habits.html', "pts = (inp.stuck || []).slice().sort().map((k, j) => [k, j + 1]);", "pts = (inp.stuck || []).slice().sort().map((k, j) => [k, 1]);"), 1, /synthetic backbone/);
-
-want('HOUSE RULES reads only the first habit of the player\'s own (habit_custom)', swap('habits.html', "pts = h === 'custom' ? custom.map(runPts)", "pts = h === 'custom' ? custom.slice(0, 1).map(runPts)"), 1, /synthetic habit_custom/);
-
-want('HOUSE RULES reads the habit called "custom", which no one has (habit_custom)', swap('habits.html', "pts = h === 'custom' ? custom.map(runPts).reduce((a, b) => a.concat(b), []).sort(byDay) : runPts(h);", 'pts = runPts(h);'), 1, /synthetic habit_custom/);
-
-want('a habit is done above its target, not at it (every habit badge, the ones the cases never cross included)', swap('habits.html', "return typeof v === 'number' && t != null && v >= t; };", "return typeof v === 'number' && t != null && v > t; };"), 1, /synthetic habit_(breathe|mobility|supps|custom)/);
-
-want('an event\'s total counts only the days it reached the target (THE FOUNDRY\'s steps)', swap('habits.html', "if (typeof v === 'number' && v > 0) { s += v; pts.push([k, s]); }", "if (done(k, h)) { s += v; pts.push([k, s]); }"), 1, /synthetic (the_foundry|still_standing)/);
-
-
-
-// section 10 in index mode (what the pre-commit hook runs): the catalogue the events are held to comes from the INDEX, like habits.html. (Until 2026-10-18 it was cut from the working tree.)
-
-const EV_TOML = '{ kind = "daysHit:strength", need = 16 }', EV_TOML_17 = '{ kind = "daysHit:strength", need = 17 }';
-
-const EV_HTML = "need:16,     label:'16 sessions'", EV_HTML_17 = "need:17,     label:'16 sessions'";
-
-want('index mode: a toml goal changed in the working tree and NOT staged does not fail the hook (the staged pair agrees)',
-
-  swap('career/achievements.toml', EV_TOML, EV_TOML_17), 0, /all \d+ checks agree/, { index: true });
-
-want('index mode: a toml goal STAGED while the working tree keeps the old one fails (the staged pair disagrees)',
-
-  (get, put, git) => { const old = get('career/achievements.toml'); put('career/achievements.toml', old.replace(EV_TOML, EV_TOML_17)); git('add', 'career/achievements.toml'); put('career/achievements.toml', old); },
-
-  1, /EVENTS goals vs achievements\.toml: ev_foundry/, { index: true });
-
-want('index mode: habits.html and the toml changed together and STAGED pass even though the working tree is back at the old pair',
-
-  (get, put, git) => {
-
-    const t = get('career/achievements.toml'), h = get('habits.html');
-
-    put('career/achievements.toml', t.replace(EV_TOML, EV_TOML_17)); put('habits.html', h.replace(EV_HTML, EV_HTML_17)); git('add', 'career/achievements.toml', 'habits.html');
-
-    put('career/achievements.toml', t); put('habits.html', h);
-
-  }, 0, /all \d+ checks agree/, { index: true });
-
-want('index mode: habits.html STAGED with a new goal while the toml in the working tree was changed to match (but not staged) fails',
-
-  (get, put, git) => {
-
-    const t = get('career/achievements.toml'), h = get('habits.html');
-
-    put('habits.html', h.replace(EV_HTML, EV_HTML_17)); git('add', 'habits.html');
-
-    put('career/achievements.toml', t.replace(EV_TOML, EV_TOML_17));
-
-  }, 1, /EVENTS goals vs achievements\.toml: ev_foundry/, { index: true });
-
-
-// GAME-10: Double Up carries `patterns` (The Upgrade did too until the cut, stage78), and scripts/check_career.py (which career_seed.py runs) holds it to coach.html's SPINE_PATTERNS. Guard 15 runs on a coach.html change and
-// guard 20 does not, so a pattern dropped from that list is stopped HERE: the guard must say what the seed refused (its own words), not only that it could not run, and in index mode it reads the STAGED coach.html.
-const PAT_FROM = "const SPINE_PATTERNS = ['squat','hinge',", PAT_TO = "const SPINE_PATTERNS = ['hinge',", PAT_SAYS = /patterns 'squat' is not a Spine pattern in coach\.html's SPINE_PATTERNS/;
-want('a pattern is dropped from coach.html\'s SPINE_PATTERNS while Double Up lists it: the guard says what the seed refused', swap('coach.html', PAT_FROM, PAT_TO), 2, PAT_SAYS);
-want('index mode: a pattern dropped from coach.html in the working tree and NOT staged does not fail the hook (the staged coach.html still lists it)', swap('coach.html', PAT_FROM, PAT_TO), 0, /all \d+ checks agree/, { index: true });
-want('index mode: coach.html STAGED without a pattern Double Up lists fails the hook, in the seed script\'s own words',
-  (get, put, git) => { const old = get('coach.html'); put('coach.html', old.replace(PAT_FROM, PAT_TO)); git('add', 'coach.html'); put('coach.html', old); }, 2, PAT_SAYS, { index: true });
-// `patterns`, `qualities` and `exclude` (Amir, 2026-10-18: accessories are out of Double Up). scripts/check_career.py refuses each of these first, and the seed script refuses with it
-// (exit 2, in the checker's own words). The guard's own lines are the second defence, so those cases loosen the checker's refusal in the copy and mutate the toml, to see the guard say it (exit 1).
-// Double Up as a `first` achievement (its `at` goes too, or the checker refuses the stray key before it reaches `patterns`).
-const TOTAL_UPGRADE = swap('career/achievements.toml', 'test = "best_value"\nat = 100', 'test = "first"');
-const NO_PATTERNS = swap('career/achievements.toml', 'patterns = ["squat"', 'zpatterns = ["squat"');
-const together = (...muts) => (get, put, git) => muts.forEach(m => m(get, put, git));
-want('`patterns` on an achievement that is not best_value: the seed script refuses first, in the checker\'s own words', TOTAL_UPGRADE, 2, /patterns is only for an entry that reads the fact lift_gain as its best value/);
-want('`patterns` on an achievement that is not best_value, the checker loosened: the guard says the server ignores it there', together(TOTAL_UPGRADE, swap('scripts/check_career.py', 'if not reads_lift_gain:', 'if False:')), 1, /patterns \(GAME-10\) sit only on a best_value entry/);
-want('`qualities` and `exclude` on an entry with no `patterns`: the seed script refuses first, in the checker\'s own words', NO_PATTERNS, 2, /qualities narrows the lifts that patterns lists, so it needs patterns/);
-want('`qualities` and `exclude` on an entry with no `patterns`, the checker loosened: the guard says it', together(NO_PATTERNS, swap('scripts/check_career.py', 'if key in e and "patterns" not in e:', 'if False:')), 1, /qualities and exclude \(GAME-10\) sit only on an entry that carries patterns/);
-want('`qualities` on an achievement that is not best_value, the checker loosened: the guard says it', together(TOTAL_UPGRADE, swap('scripts/check_career.py', 'if not reads_lift_gain:', 'if False:')), 1, /qualities and exclude \(GAME-10\) sit only on an entry that carries patterns, so only on a best_value one/);
-want('Double Up stops naming its qualities: it would count muscle and power lifts too', swap('career/achievements.toml', 'qualities = ["strength"]', 'zqualities = ["strength"]'), 1, /Double Up names the lifts it counts/);
-want('a quality dropped from coach.html\'s QM_IDS while Double Up lists it: the guard says what the seed refused', swap('coach.html', "const QM_IDS = ['strength','muscle',", "const QM_IDS = ['muscle',"), 2, /qualities 'strength' is not one of the Spine's qualities in coach\.html's QM_IDS/);
 
 console.log(bad ? '\n' + bad + ' mutation(s) NOT caught' : '\nthe guard catches every drift it is meant to');
 process.exit(bad ? 1 : 0);

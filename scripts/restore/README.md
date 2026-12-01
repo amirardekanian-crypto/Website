@@ -66,7 +66,7 @@ either the Supabase SQL editor or `psql`.
    the files into the SQL editor one at a time; a few dozen files, none over about 400 KB.)
 
 6. **Point the site and the apps at the new project**, if it is a new one: the old project's address and publishable key are typed into these files
-   (`git grep -l bvipfipbdcyqnbczjmaq`): `coach.html`, `program.html`, `habits.html`, `call-log.html`, `form.html`, `form-fa.html`, `etminan*.html`,
+   (`git grep -l bvipfipbdcyqnbczjmaq`): `coach.html`, `program.html`, `call-log.html`, `form.html`, `form-fa.html`, `etminan*.html`,
    `uts-padel.html`, `reach/index.html`, `tennis/app/app.js`, `tennis-testing/app/app.js`, and the test helpers in `scripts/headless/`. Change them together, raise
    `sw.js`'s cache name (it serves the whole site from cache), `python scripts/stamp_tps_app.py` for the course app, commit, push, hard-refresh.
 7. **Check.** Run `restore-out/90-check.sql`. Every table reads `ok`, except the login tables (re-made by hand) and the four tables that wait for logins.

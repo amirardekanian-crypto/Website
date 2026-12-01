@@ -1975,8 +1975,7 @@ async function buildCases(db, c) {
   for (const a of ids) idRows.push({ args: a, id: await val(db, `select public.career_award_id($1, $2, $3, $4)`, [a[0], a[1], a[2] == null ? null : a[2], a[3] || '']) });
   return {
     about: 'What the two phones copy from the server in Career Mode phase 3, and the server\'s own answers on made-up athletes. Written by node scripts/career/rehearse_catalogue.mjs '
-      + '--write-cases (the rehearsal checks it every run, after moving the dates by the days since `today`); held by scripts/check_twins.js §10 against habits.html (awardMeasures(), '
-      + 'phoneAwardsFrom(), awardId()) and program.html (careerMoves(), awardId()). athletes[].input is what the phone has (its log, the days on target, perfect, with three habits '
+      + '--write-cases (the rehearsal checks it every run, after moving the dates by the days since `today`); held by scripts/check_twins.js §10 against program.html (careerMoves(), awardId()). athletes[].input is what the phone has (its log, the days on target, perfect, with three habits '
       + 'done, comebacks and comebacks stuck); expect is what the server\'s career_evaluate() minted for the phone-decidable entries (have and the day each tier crossed; the day of '
       + 'an achievement or null); owned and S are what the phone is told; phone_awards is what the phone must show as pending: crossings after S, inside the open window, not owned, '
       + 'priced by the server (career_award_xp). moves: the finish card\'s lines for a ladder the server answered and what the session earned. ids: the award id of career_award_id(). '
@@ -2011,7 +2010,7 @@ function movesRef(e, ladder) {
   return { lines: lines.slice(0, 3).map(l => ({ id: l.id, name: l.name, have: l.have, next: l.next, crossed: l.crossed, pending: l.pending })), more: Math.max(0, lines.length - 3) };
 }
 
-// Run the phones' pure functions (cut out of habits.html and program.html by name, as check_twins.js §10 does) on the cases.
+// Run the phones' pure functions (cut out of program.html by name, as check_twins.js §10 does) on the cases.
 async function checkTwinsAgainst(cases) {
   const cut = (src, name) => {
     const i = src.indexOf('function ' + name + '(');
@@ -2020,33 +2019,18 @@ async function checkTwinsAgainst(cases) {
     for (let k = j; k < src.length; k++) { if (src[k] === '{') d++; else if (src[k] === '}') { d--; if (!d) return src.slice(i, k + 1); } }
     return null;
   };
-  const hSrc = fs.readFileSync(path.join(ROOT, 'habits.html'), 'utf8'), pSrc = fs.readFileSync(path.join(ROOT, 'program.html'), 'utf8');
-  const hNames = ['awardId', 'awardParts', 'awardCat', 'awardMeasures', 'phoneAwardsFrom'], pNames = ['awardId', 'careerMoves'];
-  const hCode = hNames.map(n => cut(hSrc, n)), pCode = pNames.map(n => cut(pSrc, n));
-  if (hCode.includes(null) || pCode.includes(null)) { ok(false, 'the phones\' twin functions are in habits.html and program.html', `missing: ${[...hNames.filter((n, i) => !hCode[i]), ...pNames.filter((n, i) => !pCode[i])].join(', ')}`, 'L4'); return; }
-  const H = {}, P = {};
-  vm.runInContext(hCode.join('\n') + '\nthis.F = { awardId, awardMeasures, phoneAwardsFrom };', vm.createContext(H));
+  const pSrc = fs.readFileSync(path.join(ROOT, 'program.html'), 'utf8');
+  const pNames = ['awardId', 'careerMoves'];
+  const pCode = pNames.map(n => cut(pSrc, n));
+  if (pCode.includes(null)) { ok(false, 'the phone\'s twin functions are in program.html', `missing: ${pNames.filter((n, i) => !pCode[i]).join(', ')}`, 'L4'); return; }
+  const P = {};
   vm.runInContext(pCode.join('\n') + '\nthis.F = { awardId, careerMoves };', vm.createContext(P));
-  const bad = [];
-  for (const a of cases.athletes) {
-    const inp = { ...a.input, targets: cases.rules.targets };
-    const m = JSON.parse(JSON.stringify(H.F.awardMeasures(inp, cases.catalogue)));
-    for (const id of Object.keys(a.expect)) {
-      const want = a.expect[id], got = m[id];
-      if (typeof want === 'object' && want) {
-        if (!got || got.have !== want.have || JSON.stringify(got.crossed) !== JSON.stringify(want.crossed)) bad.push(`${a.id} ${id}: phone ${JSON.stringify(got)}, server ${JSON.stringify(want)}`);
-      } else if ((got || null) !== (want || null)) bad.push(`${a.id} ${id}: phone ${JSON.stringify(got)}, server ${JSON.stringify(want)}`);
-    }
-    const pa = JSON.parse(JSON.stringify(H.F.phoneAwardsFrom(m, cases.catalogue, { S: a.S, today: a.today, backfill_days: cases.rules.backfill_days, owned: a.owned, withdrawn: [] })));
-    if (JSON.stringify(pa) !== JSON.stringify(a.phone_awards)) bad.push(`${a.id} phone_awards: phone ${JSON.stringify(pa)}, server ${JSON.stringify(a.phone_awards)}`);
-  }
-  ok(bad.length === 0, `habits.html's awardMeasures() and phoneAwardsFrom() agree with the server on ${cases.athletes.length} athletes (every phone-decidable entry's count and crossing days, and the pending awards)`, bad.slice(0, 6).join('\n'), 'L4');
   const mbad = [];
   for (const m of cases.moves) { const got = JSON.parse(JSON.stringify(P.F.careerMoves(m.e, m.ladder))); if (JSON.stringify(got) !== JSON.stringify(m.expect)) mbad.push(`e=${JSON.stringify(m.e)} phone ${JSON.stringify(got)}, rule ${JSON.stringify(m.expect)}`); }
   ok(mbad.length === 0, `program.html's careerMoves() gives the finish card's lines the rule gives (${cases.moves.length} vectors on real ladders)`, mbad.slice(0, 4).join('\n'), 'L5');
   const ibad = [];
-  for (const i of cases.ids) { const a = H.F.awardId(...i.args), b = P.F.awardId(...i.args); if (a !== i.id || b !== i.id) ibad.push(`${JSON.stringify(i.args)}: server ${i.id}, Proof ${a}, training ${b}`); }
-  ok(ibad.length === 0, `awardId() in both apps equals career_award_id() (${cases.ids.length} cases)`, ibad.join('\n'), 'L4');
+  for (const i of cases.ids) { const b = P.F.awardId(...i.args); if (b !== i.id) ibad.push(`${JSON.stringify(i.args)}: server ${i.id}, training ${b}`); }
+  ok(ibad.length === 0, `awardId() in the app equals career_award_id() (${cases.ids.length} cases)`, ibad.join('\n'), 'L4');
 }
 
 main().catch(e => { console.error(e); process.exitCode = 1; });

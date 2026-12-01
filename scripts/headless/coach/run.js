@@ -943,7 +943,7 @@ S['danger-panels'] = async (b) => {
     back: async () => { await L.go(page, 'a/ben_test/file'); await openDanger(page); },
     opener: () => page.locator('button', { hasText: /^Delete training history$/ }),
     final: /^Delete Ben Example's training history$/,
-    words: [/Delete Ben Example's training history\?/, /every finished session \(the hidden ones too\)/, /It cannot be undone, except from a backup file/, /Stays: Their programme, their login, the coaching log, call logs, Proof contact and wall lines/, /They stay on the roster/, /Erase completely/],
+    words: [/Delete Ben Example's training history\?/, /every finished session \(the hidden ones too\)/, /It cannot be undone, except from a backup file/, /Stays: Their programme, their login, the coaching log, call logs, habit contact and wall lines/, /They stay on the roster/, /Erase completely/],
     redraw: () => { assemble(); render(); },
     calls: cs => cs.filter(c => c.kind === 'rpc' && c.name === 'coach_delete_training_history'),
     payload: c => c.payload.p_athlete_id === 'ben_test',
@@ -959,14 +959,14 @@ S['danger-panels'] = async (b) => {
   await page.locator('.erase button', { hasText: 'Cancel' }).click(); await L.settle(page, 300);
 
   // 2. Forget (File → Danger zone, a free signup); a coached athlete is refused in the bar before any panel
-  await page.evaluate(() => { window.__DB.hab_contacts.push({ athlete_id: 'ava_test', email: 'ava@example.invalid', whatsapp: '+10000000003', source: 'proof.html', tier: 'free', note: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), display_name: 'Ava' }); return hardRefresh(); });
+  await page.evaluate(() => { window.__DB.hab_contacts.push({ athlete_id: 'ava_test', email: 'ava@example.invalid', whatsapp: '+10000000003', source: 'intake', tier: 'free', note: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), display_name: 'Ava' }); return hardRefresh(); });
   await L.settle(page, 900);
   await page.evaluate(() => forgetContact('ava_test'));
   check(r, 'Forget: a coached athlete is refused in the bar and no panel opens', /coached athlete/.test(await L.failText(page)) && (await page.locator('.dangerask').count()) === 0 && (await asked()) === null, await L.failText(page));
   await page.evaluate(() => failDismissAll());
   await cycle('Forget', {
     back: async () => { await L.go(page, 'a/cara_free/file'); await openDanger(page); },
-    opener: () => page.locator('#dangerzone button', { hasText: 'Forget their Proof data…' }),
+    opener: () => page.locator('#dangerzone button', { hasText: 'Forget their habit data…' }),
     final: /^Forget Cara/,
     words: [/Forget cara_free\?/, /PERMANENTLY deletes their contact details, their whole habit log and progress, their board place and their roll-call lines/, /no undo and no automatic backup: take a ⤓ Backup first/, /Stays: Their programme, login, session history and season results stay/, /Erase completely/],
     redraw: () => { assemble(); render(); },
@@ -1168,7 +1168,7 @@ async function seedErasable(page) {
       { id: 1, athlete_id: 'zed_erase', kind: 'progress', ref: {}, old: { zed_note: 'private words' }, saved_at: now },
       { id: 2, athlete_id: 'zed_erase', kind: 'session_log', ref: { day: 1 }, old: {}, saved_at: now },
       { id: 3, athlete_id: 'ben_test', kind: 'progress', ref: {}, old: {}, saved_at: now }]);
-    D.hab_contacts.push({ athlete_id: 'zed_erase', email: 'Zed.Erased@Example.Invalid', whatsapp: '+10000000009', source: 'proof.html', tier: 'coached', note: null, created_at: now, updated_at: now, display_name: 'Zed' });
+    D.hab_contacts.push({ athlete_id: 'zed_erase', email: 'Zed.Erased@Example.Invalid', whatsapp: '+10000000009', source: 'intake', tier: 'coached', note: null, created_at: now, updated_at: now, display_name: 'Zed' });
     const form = (id, name, email, contact) => ({ id, created_at: now, lang: 'en', name, email, contact: contact || '', programme: 'Set — $180 / 3 months', payload: {}, status: 'handled', handled_at: now });
     // Zed's contact number is +1 000 000 0009; one form carries it typed with Persian digits and a Persian name (the common case on the live data)
     D.hab_intake.push(form('zed-intake-email', 'Z. E.', ' zed.erased@example.invalid '), form('zed-intake-name', 'ZED  erased', 'other@example.invalid'),
@@ -1356,7 +1356,7 @@ S['erase-forms'] = async (b) => {
   await page.evaluate(NAMES => {
     const D = window.__DB, now = new Date().toISOString();
     // another athlete's contact carries Zed's number (a parent's, say): the form that carries it is "shared"
-    D.hab_contacts.push({ athlete_id: 'sib_test', email: null, whatsapp: '+1 000 000 0009', source: 'proof.html', tier: 'free', note: null, created_at: now, updated_at: now, display_name: 'Sib' });
+    D.hab_contacts.push({ athlete_id: 'sib_test', email: null, whatsapp: '+1 000 000 0009', source: 'intake', tier: 'free', note: null, created_at: now, updated_at: now, display_name: 'Sib' });
     // twelve more forms, none of them Zed's by email, number or name
     NAMES.forEach((n, i) => D.hab_intake.push({ id: 'bulk-' + (i + 1), created_at: now, lang: 'fa', name: 'Bulk ' + n, email: 'bulk' + (i + 1) + '@example.invalid', contact: '@bulk' + (i + 1), programme: 'Set', payload: {}, status: 'handled', handled_at: now }));
   }, NAMES);
@@ -1445,7 +1445,7 @@ S['erase-forms'] = async (b) => {
   // exactly one form offered: "carries", not "carryes", and it is ticked
   await seedBare(page, 'uno_erase', 'Uno', 'Erase');
   await page.evaluate(() => { const D = window.__DB, now = new Date().toISOString();
-    D.hab_contacts.push({ athlete_id: 'uno_erase', email: 'uno@example.invalid', whatsapp: null, source: 'proof.html', tier: 'coached', note: null, created_at: now, updated_at: now, display_name: 'Uno' });
+    D.hab_contacts.push({ athlete_id: 'uno_erase', email: 'uno@example.invalid', whatsapp: null, source: 'intake', tier: 'coached', note: null, created_at: now, updated_at: now, display_name: 'Uno' });
     D.hab_intake.push({ id: 'uno-form', created_at: now, lang: 'en', name: 'Uno Erase', email: 'uno@example.invalid', contact: '', programme: 'Set', payload: {}, status: 'handled', handled_at: now }); });
   await page.evaluate(() => hardRefresh()); await L.settle(page, 900);
   await L.go(page, 'a/uno_erase/file'); await openDanger(page);
@@ -2872,13 +2872,8 @@ S['hints-once'] = async (b) => {
   await panel('Proof, the wall composer', '#wallPanel [data-hint=wall]', 'how-wall', ['Pinned on today\'s wall. Quotes, < > and backslashes are removed when you post, and line breaks become spaces.']);
   check(r, 'Proof, the wall composer: the visible hint still says that characters are removed (the reason a typed quote disappears)', /removed/.test((await hintText('#wallPanel [data-hint=wall]')) || ''), await hintText('#wallPanel [data-hint=wall]'));
 
-  // 6. Leads → Free signups: the funnel's intro.
-  await L.go(page, 'leads/signups'); await L.settle(page, 600);
-  await panel('Free signups, the funnel', '#funnelPanel [data-hint=funnel]', 'how-funnel', ['Free signups from proof.html — days logged is the qualifying signal.', '+ days on the free tier = worth a WhatsApp.']);
-  const fh = await hintText('#funnelPanel [data-hint=funnel]'), ff = await foldInfo('how-funnel');
-  check(r, 'Free signups: when some have never logged a day, the hint says how many of how many and the fold says what to do about it', !/have never logged a day/.test(ff.text) || (/^\d+ of \d+ have never logged a day\.$/.test(fh) && /they need a first-day nudge, not a pitch\./.test(ff.text)), { fh, fold: ff.text.slice(0, 300) });
 
-  // 7. The wall composer is on Proof only; Today has none (its Proof column was taken off 2026-11-23).
+  // 6. The wall composer is on Proof only; Today has none (its Proof column was taken off 2026-11-23).
   await L.go(page, 'proof'); await L.settle(page, 500);
   await panel('Proof, the wall composer', '#wallPanel [data-hint=wall]', 'how-wall', ['Pinned on today\'s wall. Quotes, < > and backslashes are removed when you post, and line breaks become spaces.']);
   check(r, 'Proof: only one composer and one fold on the page', (await page.locator('#coachLineInput').count()) === 1 && (await page.locator('#how-wall').count()) === 1, '');
@@ -3048,7 +3043,7 @@ S['refetch-failures'] = async (b) => {
   });
   await L.settle(page, 700);
   bar = await L.failText(page);
-  check(r, 'two failed reloads are named in one line, each with its reason', /the quest and XP rules \(fixture: rules down\) and the Proof contacts \(fixture: contacts down\) could not be reloaded, so what you see for them may be out of date/.test(bar), bar);
+  check(r, 'two failed reloads are named in one line, each with its reason', /the quest and XP rules \(fixture: rules down\) and the habit contacts \(fixture: contacts down\) could not be reloaded, so what you see for them may be out of date/.test(bar), bar);
   // 3. nothing fails: nothing is said
   await page.evaluate(() => { failDismissAll(); return refetch(['notes', 'rules', 'contacts']); });
   await L.settle(page, 700);
@@ -3128,11 +3123,11 @@ S['proof-board-truth'] = async (b) => {
 // Now Proof holds all of it, Today keeps a short Proof column that links to it, and body weight (which comes from the training app, not from
 // Proof) moved from the athlete's Proof sub-tab to The work, folded under one header line.
 S['proof-home'] = async (b) => {
-  const r = { id: 'proof-home', title: 'Proof holds the whole crew (wall, quest lever, pulse, board, titles, season); the signup funnel is on Leads → Free signups, not here; Today keeps a short Proof column that links to it; body weight is on The work', checks: [] };
+  const r = { id: 'proof-home', title: 'Proof holds the whole crew (wall, quest lever, pulse, board, titles, season); Today keeps a short Proof column that links to it; body weight is on The work', checks: [] };
   const { page, log, today } = await L.openCoach(b, {});
   const txt = async sel => (await page.locator(sel).innerText()).replace(/\s+/g, ' ').trim();
   const dayOf = n => page.evaluate(n => addDays(todayKey(), n), n);
-  const ids = () => page.evaluate(() => ['coachLineInput', 'wallPanel', 'questPanel', 'pulsePanel', 'proofToday', 'boardPanel', 'funnelPanel'].reduce((o, id) => { o[id] = document.querySelectorAll('#' + id).length; return o; }, {}));
+  const ids = () => page.evaluate(() => ['coachLineInput', 'wallPanel', 'questPanel', 'pulsePanel', 'proofToday', 'boardPanel'].reduce((o, id) => { o[id] = document.querySelectorAll('#' + id).length; return o; }, {}));
   const overflow = () => page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, wide: [...document.querySelectorAll('#content *')].filter(el => el.getBoundingClientRect().right > innerWidth + 1).slice(0, 4).map(el => el.tagName + '.' + el.className) }));
   const post = async (sel, text) => { await page.locator(sel + ' #coachLineInput').fill(text); const n0 = await L.nCalls(page); await page.locator(sel + ' .mic .row .btn.primary').click(); await L.settle(page, 700); return lastOf(await L.callsSince(page, n0), c => c.kind === 'rpc' && c.name === 'set_coach_note'); };
 
@@ -3148,10 +3143,10 @@ S['proof-home'] = async (b) => {
   // 2. Proof: the whole crew, two columns
   check(r, 'Proof is on screen with the wall', (await page.evaluate(() => location.hash)) === '#proof' && (await page.locator('#wallPanel').count()) === 1, await page.evaluate(() => location.hash));
   n = await ids();
-  check(r, 'Proof: one #coachLineInput; the wall, quest lever, pulse and board once each; the funnel is NOT here (it is Leads → Free signups); Today\'s column is gone', n.coachLineInput === 1 && n.wallPanel === 1 && n.questPanel === 1 && n.pulsePanel === 1 && n.boardPanel === 1 && n.funnelPanel === 0 && !n.proofToday, n);
+  check(r, 'Proof: one #coachLineInput; the wall, quest lever, pulse and board once each; Today\'s column is gone', n.coachLineInput === 1 && n.wallPanel === 1 && n.questPanel === 1 && n.pulsePanel === 1 && n.boardPanel === 1 && !n.proofToday, n);
   const geo = await page.evaluate(() => {
     const by = t => [...document.querySelectorAll('#content .panel')].find(p => (p.querySelector('.phead .t') || {}).textContent === t);
-    const P = { wall: by('The wall'), board: by('The board'), quest: by('Quest week'), pulse: by('Proof pulse'), season: by('Season') };
+    const P = { wall: by('The wall'), board: by('The board'), quest: by('Quest week'), pulse: by('Habits pulse'), season: by('Season') };
     const missing = Object.keys(P).filter(k => !P[k]);
     if (missing.length) return { missing };
     const R = {}; Object.keys(P).forEach(k => { const q = P[k].getBoundingClientRect(); R[k] = { l: Math.round(q.left), t: Math.round(q.top + scrollY), w: Math.round(q.width) }; });
@@ -3160,7 +3155,7 @@ S['proof-home'] = async (b) => {
   const colsOk = !geo.missing && geo.wall.l === geo.board.l && geo.wall.t < geo.board.t
     && ['pulse', 'season'].every(k => geo[k].l === geo.quest.l) && geo.quest.l > geo.wall.l + geo.wall.w - 1
     && geo.quest.t < geo.pulse.t && geo.pulse.t < geo.season.t && geo.wall.t >= geo.quest.t - 3;   // the wall is at the top of the left column, or under the Crew desk (This week, This month) when the server has them
-  check(r, 'two columns: The wall then The board on the left; Quest week, Proof pulse and Season (last) on the right, level at the top (no Titles minted: titles left with the cut, stage78)', colsOk, geo);
+  check(r, 'two columns: The wall then The board on the left; Quest week, Habits pulse and Season (last) on the right, level at the top (no Titles minted: titles left with the cut, stage78)', colsOk, geo);
   check(r, 'the left column is the wider one (about 1.3 to 1)', !geo.missing && geo.wall.w / geo.quest.w > 1.2 && geo.wall.w / geo.quest.w < 1.4, geo.missing || [geo.wall.w, geo.quest.w]);
   const wallTxt = await txt('#wallPanel');
   check(r, 'the full wall: the composer holds the line just posted; yesterday\'s lines (the crew\'s with Hide, and yours) are here; Show the full week', (await page.locator('#wallPanel #coachLineInput').inputValue()) === 'Line from Today' && /Fixture wall line from Cara/.test(wallTxt) && /Fixture coach line yesterday/.test(wallTxt) && (await page.locator('#wallPanel .modbtn').count()) === 2 && /Show the full week/.test(wallTxt), wallTxt);
@@ -3185,12 +3180,9 @@ S['proof-home'] = async (b) => {
   await page.evaluate(() => { document.querySelectorAll('#questPanel input:checked').forEach(i => { i.checked = false; }); questPickCount(); });
   // the pulse, titles, season; the funnel is on Leads → Free signups now
   const pulse = await page.evaluate(() => [...document.querySelectorAll('#pulsePanel .pulse')].map(x => x.innerText.replace(/\s+/g, ' ').trim()));
-  check(r, 'Proof pulse lists every Proof athlete, most silent first (Dan, 5d silent, on top)', pulse.length === 3 && /^Dan/.test(pulse[0]) && /5d silent/.test(pulse[0]), pulse);
+  check(r, 'Habits pulse lists every habits athlete, most silent first (Dan, 5d silent, on top)', pulse.length === 3 && /^Dan/.test(pulse[0]) && /5d silent/.test(pulse[0]), pulse);
   const rest = await txt('#content');
   check(r, 'Season is on Proof; no title is shown anywhere (the cut, stage78), and The funnel is not', !/FIXTURE TITLE/.test(rest) && !/Titles minted/.test(rest) && /Fixture Season/.test(rest) && !/The funnel/.test(rest), '');
-  await L.go(page, 'leads/signups');
-  const fn = await page.evaluate(() => { const h = funnelPanelHtml(); return { section: /^\s*<section[^>]*id="funnelPanel"/.test(h), head: /The funnel/.test(h), rows: document.querySelectorAll('#funnelPanel .fun').length, acts: [...document.querySelectorAll('#funnelPanel .fun')].map(f => f.querySelector('.acts').innerText.replace(/\s+/g, ' ').trim()) }; });
-  check(r, 'The funnel (Leads → Free signups) comes from funnelPanelHtml() (one self-contained section) and keeps WhatsApp, copy email and open on each row', fn.section && fn.head && fn.rows === 2 && fn.acts.every(a => /WhatsApp/.test(a) && /copy email/.test(a) && /open/.test(a)), fn);
   await L.go(page, 'proof');
 
   // 3. posting and hiding from Proof; a redraw never blanks the page to "Fetching the board…" once the board is held
@@ -3499,13 +3491,13 @@ S['nav-seven'] = async (b) => {
   check(r, 'opening the page ON an old address (a bookmark) lands in the new place and rewrites it: #assess → #buyers/testing, the Testing app sub-tab on show', (await o2.page.evaluate(() => location.hash)) === '#buyers/testing' && (await o2.page.locator('.buy-subrail .stab.active').textContent()).startsWith('Testing app') && (await o2.page.locator('#asUser').count()) === 1, await o2.page.evaluate(() => location.hash));
   await o2.page.context().close();
 
-  // 5. Leads: Applications · Free signups · Referral codes · Chats
+  // 5. Leads: Applications · Referral codes · Chats
   await L.go(page, 'leads'); await L.settle(page, 400);
   let subs = await subsOf('.lead-subrail');
-  check(r, 'Leads has four sub-tabs, Applications first and marked, with a count of the new ones; its address is #leads', JSON.stringify(subs.map(s => s.label)) === JSON.stringify(['Applications', 'Free signups', 'Referral codes', 'Chats']) && JSON.stringify(subs.map(s => s.href)) === JSON.stringify(['#leads', '#leads/signups', '#leads/codes', '#leads/chats']) && subs[0].on && subs[0].n === '2' && !subs[1].n && !subs[2].n && (await page.locator('#inView').count()) === 1, subs);
+  check(r, 'Leads has three sub-tabs, Applications first and marked, with a count of the new ones; its address is #leads', JSON.stringify(subs.map(s => s.label)) === JSON.stringify(['Applications', 'Referral codes', 'Chats']) && JSON.stringify(subs.map(s => s.href)) === JSON.stringify(['#leads', '#leads/codes', '#leads/chats']) && subs[0].on && subs[0].n === '2' && !subs[1].n && !subs[2].n && (await page.locator('#inView').count()) === 1, subs);
   check(r, 'the page title names the screen: Applications · Leads', (await page.title()) === "Applications · Leads · The Coach's Box", await page.title());
-  await page.locator('.lead-subrail .stab', { hasText: 'Free signups' }).click(); await L.settle(page, 400);
-  check(r, 'Free signups (#leads/signups) is the funnel: its section, two rows, and no applications view', (await hash()) === '#leads/signups' && (await page.locator('#funnelPanel').count()) === 1 && (await page.locator('#funnelPanel .fun').count()) === 2 && (await page.locator('#inView').count()) === 0 && (await page.title()) === "Free signups · Leads · The Coach's Box", await hash());
+  await L.go(page, 'leads/signups'); await L.settle(page, 400);
+  check(r, 'the old address #leads/signups (the free signups, gone with AA Proof 2026-12-01) opens the applications', (await page.locator('#inView').count()) === 1 && (await page.locator('#funnelPanel').count()) === 0 && (await page.locator('.lead-subrail .stab.active').textContent()).startsWith('Applications'), await hash());
   await L.go(page, 'proof'); await L.settle(page, 500);
   check(r, 'and the funnel is no longer on Proof', (await page.locator('#funnelPanel').count()) === 0 && !/The funnel/.test(await page.locator('#content').innerText()), '');
   await page.locator('#rail a.tab', { hasText: 'Leads' }).click(); await L.settle(page, 300);
@@ -3798,13 +3790,13 @@ S['roster-tier-chips'] = async (b) => {
   const { page, log } = await L.openCoach(b, { hash: 'athletes' });
   const chips = async () => page.evaluate(() => [...document.querySelectorAll('.rfilters .rf')].map(x => [x.firstChild.textContent.trim(), Number(x.querySelector('.c').textContent), x.classList.contains('on')]));
   let c = await chips(); const n = Object.fromEntries(c.map(x => [x[0], x[1]]));
-  check(r, 'Coached + Free + Proof only add up to Everyone when everybody has a file', n['Coached'] + n['Free'] + n['Proof only'] === n['Everyone'] && !('No file' in n), c);
+  check(r, 'Coached + Free + Habits only add up to Everyone when everybody has a file', n['Coached'] + n['Free'] + n['Habits only'] === n['Everyone'] && !('No file' in n), c);
   check(r, 'a chip with nobody in it (Gone quiet 0) is not shown', !('Gone quiet' in n) || n['Gone quiet'] > 0, c);
   // someone who signed up and has no programme and no habits: they used to sit under no tier chip
-  await page.evaluate(() => { window.__DB.hab_contacts.push({ athlete_id: 'zed_nofile', email: 'zed@example.invalid', whatsapp: '+10000000009', source: 'proof.html', tier: 'free', note: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), display_name: 'Zed' }); return hardRefresh(); });
+  await page.evaluate(() => { window.__DB.hab_contacts.push({ athlete_id: 'zed_nofile', email: 'zed@example.invalid', whatsapp: '+10000000009', source: 'intake', tier: 'free', note: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), display_name: 'Zed' }); return hardRefresh(); });
   await L.settle(page, 900);
   c = await chips(); const m = Object.fromEntries(c.map(x => [x[0], x[1]]));
-  check(r, 'a person with no file gets a "No file" chip, and the tier chips add up to Everyone again', m['No file'] === 1 && m['Coached'] + m['Free'] + m['Proof only'] + m['No file'] === m['Everyone'], c);
+  check(r, 'a person with no file gets a "No file" chip, and the tier chips add up to Everyone again', m['No file'] === 1 && m['Coached'] + m['Free'] + m['Habits only'] + m['No file'] === m['Everyone'], c);
   await page.locator('.rfilters .rf', { hasText: 'No file' }).click(); await L.settle(page, 400);
   const list = (await page.locator('#content .ath').allInnerTexts()).join(' ').replace(/\s+/g, ' ');
   check(r, 'the chip lists exactly them', /zed/i.test(list) && !/ava/i.test(list), list.slice(0, 200));
@@ -3836,7 +3828,7 @@ S['roster-dense'] = async (b) => {
   const clay = await page.evaluate(() => { const i = document.createElement('i'); i.style.color = 'var(--clay-ink)'; document.body.appendChild(i); const c = getComputedStyle(i).color; i.remove(); return c; });
   const colourOf = loc => loc.evaluate(el => getComputedStyle(el).color);
   const heads = await page.locator('.rhead > span').evaluateAll(els => els.map(e => e.textContent));
-  check(r, 'the column heads are there: Athlete, Cycle, Last session, Proof, Why, in small capitals', JSON.stringify(heads) === JSON.stringify(['Athlete', 'Cycle', 'Last session', 'Proof', 'Why']) && await page.locator('.rhead').isVisible() && await page.locator('.rhead').evaluate(el => getComputedStyle(el).textTransform === 'uppercase' && getComputedStyle(el).fontSize === '12px'), heads);
+  check(r, 'the column heads are there: Athlete, Cycle, Last session, Habits, Why, in small capitals', JSON.stringify(heads) === JSON.stringify(['Athlete', 'Cycle', 'Last session', 'Habits', 'Why']) && await page.locator('.rhead').isVisible() && await page.locator('.rhead').evaluate(el => getComputedStyle(el).textTransform === 'uppercase' && getComputedStyle(el).fontSize === '12px'), heads);
   const heights = await page.locator('#content .ath').evaluateAll(els => els.map(e => Math.round(e.getBoundingClientRect().height)));
   check(r, 'every athlete row is 60 px or less at 1440 px', heights.length >= 5 && Math.max(...heights) <= 60, heights);
   const lefts = await page.evaluate(() => ['a-cycle', 'a-last', 'a-proof', 'a-why'].map(c => [...new Set([...document.querySelectorAll('#content .ath .' + c)].map(e => Math.round(e.getBoundingClientRect().left)))].length));
@@ -4632,15 +4624,13 @@ S['file-preview-wording'] = async (b) => {
   });
   check(r, 'the File tab does not promise "their real data" or "exactly as they see it"', !!panel && !/real data|exactly as they see/i.test(panel), panel);
   check(r, 'it says the preview shows the programme only', /programme only/.test(panel), panel);
-  check(r, 'it says what is not in it (sets, weights, records, habits) and where to read that (The work and Proof)', /sets, weights, records, habits/.test(panel) && /The work and Proof/.test(panel), panel);
+  check(r, 'it says what is not in it (sets, weights, records, habits) and where to read that (The work and Habits)', /sets, weights, records, habits/.test(panel) && /The work and Habits/.test(panel), panel);
   // The two buttons still open the read-only preview of this athlete.
   await page.evaluate(() => { window.__opened = []; window.open = u => { window.__opened.push(String(u)); return null; }; });
-  // (The header carries a View their app too, on every sub-tab: these are the File's own two buttons.)
+  // (The header carries a View their app too, on every sub-tab: this is the File's own button. There is no habits.html any more: AA Proof was deleted 2026-12-01.)
   await page.locator('#tabbody').getByRole('button', { name: 'View their app' }).click();
-  await page.locator('#tabbody').getByRole('button', { name: 'View their Proof' }).click();
   const opened = await page.evaluate(() => window.__opened);
   check(r, 'View their app opens program.html for that athlete in preview mode', /\/program\.html\?client=ava_test&preview=1$/.test(opened[0] || ''), opened);
-  check(r, 'View their Proof opens habits.html for that athlete in preview mode', /\/habits\.html\?client=ava_test&preview=1$/.test(opened[1] || ''), opened);
   // The bar the athlete app draws over a preview makes the same claim, so the two cannot drift apart again.
   const src = await page.evaluate(async () => (await fetch('/program.html')).text());
   const bar = (src.match(/bar\.textContent = '(COACH PREVIEW[^']*)' \+ clientId \+ '([^']*)'/) || []).slice(1).join('<id>');
@@ -5000,9 +4990,7 @@ S['whatsapp-number'] = async (b) => {
   check(r, 'the box holds the saved number and there is a Remove button', (await page.locator('#waNum').inputValue()) === '+44 7700 900123' && (await page.getByRole('button', { name: 'Remove', exact: true }).count()) === 1, '');
   // 4. it is not a signup anywhere
   check(r, 'it is not a "new signup" reason', await page.evaluate(() => !reasonsOf(S.ath.ben_test).some(x => x.key === 'signup')), '');
-  check(r, 'it gives them no Proof tab', !/proof/i.test(await page.locator('.subrail').innerText()), await page.locator('.subrail').innerText());
-  await L.go(page, 'leads/signups'); await L.settle(page, 600);   // the signup funnel is Leads → Free signups since 2026-10-12
-  check(r, 'and it is not in the signup funnel (Leads → Free signups)', !/ben_test/.test(await page.locator('#content').innerText()) && /cara_free/.test(await page.locator('#content').innerText()), '');
+  check(r, 'it gives them no Habits tab', !/habits/i.test(await page.locator('.subrail').innerText()), await page.locator('.subrail').innerText());
   // 5. remove it
   await L.go(page, 'a/ben_test/file'); await L.settle(page, 500);
   n0 = await L.nCalls(page);
@@ -5283,10 +5271,10 @@ S['file-groups'] = async (b) => {
   const h2 = await head();
   const bn = await page.locator('.dethead .det-need a').evaluateAll(as => as.map(a => [a.textContent.trim(), a.getAttribute('href')]));
   check(r, 'a cycle that ended: "ended 5 days ago", and its reason links to the File', /Ended 5 days ago/.test(h2) && !/week \d+ of \d+/i.test(h2) && bn.some(n => /renew/.test(n[0]) && n[1] === '#a/ben_test/file'), { h2, bn });
-  // 4. The actions on the right: WhatsApp (three cases are in whatsapp-number), View their app with programme days, View their Proof without.
+  // 4. The actions on the right: WhatsApp (three cases are in whatsapp-number), View their app with programme days, nothing without.
   check(r, 'View their app is in the header when they have programme days', (await page.locator('.dethead .det-acts button', { hasText: 'View their app' }).count()) === 1, await head());
   await L.go(page, 'a/dan_proof/file'); await L.settle(page, 500);
-  check(r, 'a habit-only person gets View their Proof instead', (await page.locator('.dethead .det-acts button', { hasText: 'View their Proof' }).count()) === 1 && (await page.locator('.dethead .det-acts button', { hasText: 'View their app' }).count()) === 0, await head());
+  check(r, 'a habit-only person gets no View button (there is no habits.html any more, and no programme to show)', (await page.locator('.dethead .det-acts button', { hasText: 'View their Proof' }).count()) === 0 && (await page.locator('.dethead .det-acts button', { hasText: 'View their app' }).count()) === 0, await head());
 
   // 5. The Danger zone: shut on arrival, open while Erase… is open, kept open across a redraw, shut again on another visit.
   await L.go(page, 'a/ava_test/file'); await L.settle(page, 500);
@@ -5306,21 +5294,17 @@ S['file-groups'] = async (b) => {
   await L.go(page, 'athletes'); await L.go(page, 'a/ava_test/file'); await L.settle(page, 400);
   check(r, 'coming back to the File later finds it folded again', !(await dangerOpen()), '');
 
-  // 6. Forget: offered in the File for a free person who signed up, not for a coached athlete, and gone from the funnel row.
-  await page.evaluate(() => { window.__DB.hab_contacts.push({ athlete_id: 'ava_test', email: 'ava@example.invalid', whatsapp: '+10000000003', source: 'proof.html', tier: 'free', note: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), display_name: 'Ava' }); return hardRefresh(); });
+  // 6. Forget: offered in the File for a free person who signed up, not for a coached athlete.
+  await page.evaluate(() => { window.__DB.hab_contacts.push({ athlete_id: 'ava_test', email: 'ava@example.invalid', whatsapp: '+10000000003', source: 'intake', tier: 'free', note: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), display_name: 'Ava' }); return hardRefresh(); });
   await L.settle(page, 900);
   await L.go(page, 'a/ava_test/file'); await openDanger(page);
   check(r, 'a coached athlete who signed up through Proof first is not offered Forget', await page.evaluate(() => isSignup(S.ath.ava_test.contact)) && (await page.locator('button', { hasText: /Forget/ }).count()) === 0, '');
   await L.go(page, 'a/cara_free/file'); await openDanger(page);
-  const fb = page.locator('#dangerzone button', { hasText: 'Forget their Proof data…' });
-  check(r, 'a free person with a signup record is offered "Forget their Proof data…" in their Danger zone', (await fb.count()) === 1 && await fb.isVisible(), await page.locator('#dangerzone').innerText());
-  await L.go(page, 'leads/signups'); await L.settle(page, 700);   // the funnel moved from Proof to Leads → Free signups (2026-10-12)
-  const funRow = page.locator('.fun', { hasText: 'cara_free' });
-  const acts = (await funRow.locator('.acts').innerText()).replace(/\s+/g, ' ');
-  check(r, 'the signup funnel row keeps WhatsApp, copy email and open, and has no forget button', /WhatsApp/.test(acts) && /copy email/.test(acts) && /open/.test(acts) && !/forget/i.test(acts) && (await page.locator('.fun button', { hasText: /forget/i }).count()) === 0, acts);
+  const fb = page.locator('#dangerzone button', { hasText: 'Forget their habit data…' });
+  check(r, 'a free person with a signup record is offered "Forget their habit data…" in their Danger zone', (await fb.count()) === 1 && await fb.isVisible(), await page.locator('#dangerzone').innerText());
   await L.go(page, 'a/cara_free/file'); await openDanger(page);
   const n0 = await L.nCalls(page);
-  await page.locator('#dangerzone button', { hasText: 'Forget their Proof data…' }).click();   // opens the panel (dangerAsk), still inside the Danger zone
+  await page.locator('#dangerzone button', { hasText: 'Forget their habit data…' }).click();   // opens the panel (dangerAsk), still inside the Danger zone
   await page.locator('#dangerzone #dangerGo').waitFor();
   const forgetAsk = (await page.locator('#dangerzone .dangerask').innerText()).replace(/\s+/g, ' ');
   check(r, 'it asks first, in a panel: no call yet', !(await L.callsSince(page, n0)).some(c => c.name === 'forget_contact') && /Forget cara_free\?/.test(forgetAsk) && /PERMANENTLY deletes their contact details/.test(forgetAsk), forgetAsk);
@@ -5348,7 +5332,7 @@ S['file-groups'] = async (b) => {
 
 // ── Look A, part 1 (2026-11-28): the player card, the read, the sub-tabs ───────────────────────────────────────────────────────────────
 S['look-a-header-read'] = async (b) => {
-  const r = { id: 'look-a-header-read', title: 'Look A: the header is a player card (facts, cycle box, Needs you box), The read says the story in a sentence, and a training athlete has no Proof tab', checks: [] };
+  const r = { id: 'look-a-header-read', title: 'Look A: the header is a player card (facts, cycle box, Needs you box), The read says the story in a sentence, and a training athlete has no Habits tab', checks: [] };
   const { page, log, today } = await L.openCoach(b, { hash: 'a/ava_test/work' });
   const FX = require('./fixtures');
   const txt = sel => page.locator(sel).innerText().then(x => x.replace(/\s+/g, ' ').trim());
@@ -5402,11 +5386,11 @@ S['look-a-header-read'] = async (b) => {
   check(r, 'The read sits at the top of The work, above the score cards, and is the navy band with the chip', await page.evaluate(() => { const a = document.querySelector('#tabbody .a-read'); return !!a && getComputedStyle(a).backgroundColor === 'rgb(20, 33, 61)' && a.getBoundingClientRect().top < (document.querySelector('#tabbody .mstrip, #tabbody .a-scores') || { getBoundingClientRect: () => ({ top: 1e9 }) }).getBoundingClientRect().top; }), '');
   // 6. The sub-tabs: pills, a count, and no Proof tab for someone who trains, while #a/<id>/proof still draws its body.
   const tabs = await page.locator('.subrail .stab').evaluateAll(es => es.map(e => ({ t: e.childNodes[0].textContent.trim(), cur: e.getAttribute('aria-current'), n: (e.querySelector('.n') || {}).textContent || '', r: getComputedStyle(e).borderRadius })));
-  check(r, 'the sub-tabs are pills with the count; a training athlete has no Proof tab', JSON.stringify(tabs.map(t => t.t)) === JSON.stringify(['The work', 'File']) && tabs[0].cur === 'page' && tabs[0].n === '1' && tabs.every(t => parseFloat(t.r) >= 20), tabs);
+  check(r, 'the sub-tabs are pills with the count; a training athlete has no Habits tab', JSON.stringify(tabs.map(t => t.t)) === JSON.stringify(['The work', 'File']) && tabs[0].cur === 'page' && tabs[0].n === '1' && tabs.every(t => parseFloat(t.r) >= 20), tabs);
   await L.go(page, 'a/ava_test/proof'); await L.settle(page, 500);
-  check(r, 'the address #a/ava_test/proof still draws the Proof body', (await page.locator('#tabbody[data-sub="proof"]').count()) === 1 && (await page.locator('#tabbody').innerText()).trim().length > 20 && (await page.locator('.subrail .stab', { hasText: 'Proof' }).count()) === 0, await txt('#tabbody'));
+  check(r, 'the address #a/ava_test/proof still draws the Proof body', (await page.locator('#tabbody[data-sub="proof"]').count()) === 1 && (await page.locator('#tabbody').innerText()).trim().length > 20 && (await page.locator('.subrail .stab', { hasText: 'Habits' }).count()) === 0, await txt('#tabbody'));
   await L.go(page, 'a/dan_proof/file'); await L.settle(page, 500);
-  check(r, 'someone with no training and habits still has the Proof tab', (await page.locator('.subrail .stab', { hasText: 'Proof' }).count()) === 1, await txt('.subrail'));
+  check(r, 'someone with no training and habits still has the Habits tab (the address stays #a/<id>/proof)', (await page.locator('.subrail .stab', { hasText: 'Habits' }).count()) === 1, await txt('.subrail'));
   // 7. A phone: no sideways scroll, the card is one column.
   for (const w of [390, 320]) {
     await page.setViewportSize({ width: w, height: 844 });
@@ -8132,7 +8116,7 @@ S['find-anything'] = async (b) => {
   // an athlete's row names the tier and the cycle, and a click opens the file
   await page.locator('#qfBtn').click(); await page.keyboard.type('ben'); await L.settle(page, 100);
   list = await rows();
-  check(r, 'an athlete row carries a muted line (tier and cycle, or "no programme")', list.length >= 1 && /Ben Example (coached|free|Proof only|no file) · .+/.test(list[0]), list);
+  check(r, 'an athlete row carries a muted line (tier and cycle, or "no programme")', list.length >= 1 && /Ben Example (coached|free|Habits only|no file) · .+/.test(list[0]), list);
   await page.locator('#qfList .qf-row').first().click(); await L.settle(page, 600);
   check(r, 'clicking a row opens it', (await hash()) === '#a/ben_test' && !(await open()), await hash());
   // a phone: the panel is the full width and its box is 16 px (iOS does not zoom)

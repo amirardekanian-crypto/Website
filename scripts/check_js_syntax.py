@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Syntax-check every inline <script> block in one or more HTML files.
 
-Why this exists: habits.html is a single file with its whole app in one
+Why this exists: program.html is a single file with its whole app in one
 inline <script>, and HTML comments inside its JS template literals have
 twice shipped a stray backtick — which silently terminates the template
 literal, breaks the entire script, and leaves the app stuck on its loading
@@ -38,12 +38,12 @@ Two checks, run in order:
      Node install — Edge or Chrome already ships on this machine and is
      likely on any machine that would edit this repo.
 
-For the strongest guarantee specific to habits.html — that the app actually
-boots, not just that it parses — see check_habits_boots.py, which this
-script's caller (the pre-commit hook) runs alongside it.
+For the strongest guarantee specific to program.html — that the app actually
+boots, not just that it parses — see the headless smoke tests (scripts/headless/smoke.js), which
+the pre-commit hook may run alongside it.
 
 Usage:
-    python scripts/check_js_syntax.py habits.html [more.html ...]
+    python scripts/check_js_syntax.py program.html [more.html ...]
 
 Exit code is 0 if every inline script in every file passes both checks; 1
 otherwise, with the offending file, line, and a clear message printed.
@@ -87,7 +87,7 @@ BROWSER_CANDIDATES = [
     # Linux, incl. the Playwright-managed Chromium the cloud sandboxes ship
     # (PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers). Without these the guard
     # returns "no Edge or Chrome found" and exits 2 on every non-Windows
-    # machine — which is where most of the work on habits.html actually gets
+    # machine — which is where most of the work on program.html actually gets
     # done, so the check it exists to run was silently never running there.
     "/opt/pw-browsers/chromium/chrome-linux/chrome",
     "/usr/bin/google-chrome",

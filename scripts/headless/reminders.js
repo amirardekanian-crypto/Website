@@ -80,16 +80,13 @@ const ok = (c, what, detail) => {
   await browser.close();
 
   // ── what the source promises, checked in the source ────────────────────────
-  const proof = fs.readFileSync(path.join(ROOT, 'habits.html'), 'utf8');
   const train = fs.readFileSync(path.join(ROOT, 'program.html'), 'utf8');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 
-  ok(/IS_EMBED/.test(proof.slice(proof.indexOf('function pushReady'), proof.indexOf('function pushReady') + 300)),
-     'AA Proof never offers reminders in the embedded strip (one phone would be asked twice)');
-  // `!window.IS_DEMO` is the name program.html uses; the regex looked for habits.html's old `!DEMO` and so passed on nothing.
+  // `!window.IS_DEMO` is the name program.html uses.
   ok(/IS_DEMO/.test(train.slice(train.indexOf('function pushReady'), train.indexOf('function pushReady') + 300)),
      'the training app never offers them in the demo');
-  for (const [name, src] of [['habits.html', proof], ['program.html', train]]) {
+  for (const [name, src] of [['program.html', train]]) {
     ok(src.includes('/assets/js/push.js'), `${name} loads the shared client`);
     ok(!src.includes('applicationServerKey'), `${name} does not subscribe on its own (one copy, in push.js)`);
   }

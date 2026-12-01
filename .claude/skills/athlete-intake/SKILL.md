@@ -114,8 +114,7 @@ Grouped into one round of questions, the genuine gaps to close:
   (`push_lang_sync()`, stage88). **Leave it out and they get English.** (Every programme had its language set
   on 2026-11-20, on Amir's word: `en` for Lemuel, Juan and Dennis, `fa` for the rest.)
 
-  No `tier` key = a coaching client (free Proof signups carry `athlete.tier = "free"`,
-  which is `/proof-signup`'s job, not this one). `boardName` only pre-fills the join box
+  No `tier` key = a coaching client (free Proof signups, retired 2026-12-01, carried `athlete.tier = "free"`). `boardName` only pre-fills the join box
   in Proof — it never joins anyone to the leaderboard. `/program-assemble` later fills
   this same row with the real programme, so **`do nothing`**: never clobber a programme.
 

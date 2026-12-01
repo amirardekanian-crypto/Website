@@ -11,7 +11,7 @@ a bump is caught as well. Run it on a file, or give it nothing and it reads sw.j
 
 And a third (2026-10-20): every script in the SHELL is precached under the URL a page really asks for. A cache match is by
 the whole URL, so `/assets/js/push.js` precached for pages that ask for `/assets/js/push.js?v=1` was never found with no
-signal, and offline the habit engine and the reminders' client did not load. The pages are program.html and habits.html.
+signal, and offline the habit engine and the reminders' client did not load. The page is program.html.
 
     python scripts/check_sw_cache.py [sw.js]
 """
@@ -23,7 +23,7 @@ CACHE_LINE = re.compile(r"^const CACHE = 'aap-v(\d+)';", re.M)
 NOTE = re.compile(r"^// v(\d+):", re.M)
 SHELL = re.compile(r"^const SHELL = \[(.*?)^\];", re.M | re.S)
 SHELL_JS = re.compile(r"^\s*'(/assets/js/[^']+)',", re.M)
-PAGES = ('program.html', 'habits.html')
+PAGES = ('program.html',)
 
 
 def shell_misses(text, pages):

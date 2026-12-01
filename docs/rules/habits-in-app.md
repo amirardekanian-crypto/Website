@@ -2,9 +2,10 @@
 
 <!-- Rules for one area. The door is CLAUDE.md; the atlas is MAP.md. One rule per line, wording unchanged. -->
 
-AA Proof is being retired into the training app (2026-10-19, Amir: "Aa proof will die", "No free users
-any more"), and the habits came with it. The dying app's own rules are [`habits.md`](habits.md); its
-reference is [`../../HABITS.md`](../../HABITS.md). These are the rules for the habits WHERE THEY LIVE NOW.
+AA Proof, the free habit tracker, was deleted on 2026-12-01 (Amir: "remove everything related to proof, and
+forget it"; it had been retired into the training app since 2026-10-19). Its page, its landing page, its rules
+and its reference are gone; the habits live on here, as a feature of the athlete app. These are the rules for
+the habits WHERE THEY LIVE.
 
 ## The habits in `program.html`
 
@@ -18,7 +19,7 @@ reference is [`../../HABITS.md`](../../HABITS.md). These are the rules for the h
   two ticks of five can never say "1 to go" again; the gate's own moment is the headline turning green and
   saying **Today counts**.
   The card replaced AA Proof's Daily habits door row and the iframe of AA Proof under it. ⚠️ **The engine is `assets/js/habits-core.js`, and
-  it is GENERATED** from habits.html by `scripts/build_habits_core.js` (pre-commit guard 26): the roster, the
+  it is GENERATED** from habits.html by `scripts/build_habits_core.js` (pre-commit guard 26) *(since 2026-12-01: habits-core.js is the one copy, edited by hand; habits.html, the script and guard 26 are gone)*: the roster, the
   log, the verdict, the day streak and the backfill window are cut out of AA Proof function by function, never
   retyped, because a second copy of that arithmetic is how the athlete and the board come to disagree with
   nothing to show for it. The keys are AA Proof's own — `<id>_hab_cfg` and `<id>_hab_log` — so no athlete's
@@ -132,8 +133,5 @@ reference is [`../../HABITS.md`](../../HABITS.md). These are the rules for the h
 
 ---
 
-*What is left before `habits.html` can be deleted: point proof.html, the WhatsApp links, the
-push targets and coach.html's Proof tab at this app; turn `habits.html` into a redirect and leave it a
-month, because athletes have it on their home screens; then delete it, its tests, the twins guard's
-Proof half and the dormant `CAREER_LIGHT` code — and at that point `habits-core.js` stops being
-generated and becomes the source of truth.*
+*AA Proof was deleted on 2026-12-01. `assets/js/habits-core.js` is the source of truth and is edited by hand;
+pre-commit guard 10 and `check_xp_rules` hold its XP_RULES to the server. The server keeps all its tables.*

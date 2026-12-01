@@ -38,7 +38,7 @@
   award is on the shelf with the day `career_awards` has, and that the core stays under 14 KB on the longest real career and on a simulated 200-award one.
 - **AA Proof keeps the last shelf on the phone** (`<id>_hab_shelf`, `{ v, n, at, a }`: a cache, never synced, never in `CFG`, never written in the preview or
   the demo, never read in the embed). Progress shows it with no signal; it is read again when the catalogue version or the number of awards owned
-  differs from what it was read under (`HABITS.md` → *Two reads: the core and the shelf*). The training app never calls `get_awards()`.
+  differs from what it was read under (the deleted AA Proof reference (2026-12-01), section *Two reads: the core and the shelf*). The training app never calls `get_awards()`.
 - **The score cache, `career_scores`,** is in `coach_erase_person()` (stage69's patch) and is in `BACKUP_TABLES` and the schema snapshot
   (`test_restore_backup.py` needs both at once). It holds no
   source: a stale or missing row is worked out again from the facts (`career_stamp()` says when).

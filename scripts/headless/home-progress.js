@@ -4,8 +4,7 @@
 // (python -m http.server 8765 --bind 127.0.0.1, see lib.js), then: node scripts/headless/home-progress.js [--out <dir>]
 // Career Mode round 5 (the light screens): "Records and body" is a title only when the career is on (Your numbers, Your moments, Records and body, Game Plan,
 // in that order; without the career the two rows sit straight under Your numbers), the Career row carries Hold Serve's line, and the Daily habits row goes
-// once AA Proof's embedded strip says it is ready (paintHabitsCard()). Every scenario that reads the habits row blocks the strip's frame (habits.html?embed=1)
-// so the row stays as the seeded snapshot draws it; one scenario lets the strip load and checks the row goes.
+// once the habits card says it is ready (paintHabitsCard()).
 'use strict';
 const path = require('path');
 const fs = require('fs');
@@ -56,25 +55,10 @@ const sideways = p => p.evaluate(() => document.documentElement.scrollWidth - wi
 const active = p => p.evaluate(() => document.querySelector('.screen.active').id);
 const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .nav-item.active')].map(n => n.dataset.tab).join());
 
-// A browser whose pages cannot load AA Proof's embedded strip (the iframe on Home, habits.html?embed=1): the strip publishes its own habit snapshot and, once it is
-// ready, takes the Daily habits row away. The route is added after the harness's own, so it answers first (career.js's atBaseline() does the same).
-function noStrip(browser) {
-  return { newContext: async (...a) => {
-    const ctx = await browser.newContext(...a);
-    const np = ctx.newPage.bind(ctx);
-    ctx.newPage = async () => {
-      await ctx.route(u => u.pathname === '/habits.html' && u.searchParams.get('embed') === '1', r => r.abort());
-      return np();
-    };
-    return ctx;
-  } };
-}
-
 (async () => {
   const shots = H.outDir();
   const t = H.checker();
-  const real = await H.launch();       // the strip loads in pages opened on this one
-  const browser = noStrip(real);       // …and not in these
+  const browser = await H.launch();
   const shot = (p, name) => p.screenshot({ path: path.join(shots, name + '.png'), fullPage: true });
 
   // ── 1. the tab bar, and Progress with its header, its card, Your numbers and the Game Plan, in that order ──
@@ -777,7 +761,7 @@ function noStrip(browser) {
     await after.ctx.close();
   }
 
-  await real.close();
+  await browser.close();
   const failed = t.report();
   console.log('screenshots: ' + shots);
   process.exit(failed ? 1 : 0);

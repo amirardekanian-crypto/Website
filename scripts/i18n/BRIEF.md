@@ -35,7 +35,7 @@ constant tables of words that are drawn (labels, tips, guide cards, help text). 
 - Exercise names (they stay English), athlete names, anything that comes from the server (programme notes, titles of days
   and cycles, Library session names). Only text written in program.html itself.
 - Code: class names, ids, keys, URLs, console messages, comments, CSS, regexes, `data-*` values, error codes.
-- Product and feature names stay English: AA Performance, AA Proof, Career Mode, Hold Serve, Highlight Reel, Off the Glass,
+- Product and feature names stay English: AA Performance, Career Mode, Hold Serve, Highlight Reel, Off the Glass,
   Split Step, Between Sets, Centre Court, Players' Lounge, the Spine. (Inside a Farsi sentence they appear in English.)
 - Unit words standing alone: `kg`, `lb`, `RPE` alone, a number alone. A unit inside a sentence is translated with the sentence
   (kg = کیلو, lb = پوند, plates = پلیت).

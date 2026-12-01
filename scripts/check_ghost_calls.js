@@ -22,7 +22,7 @@ const ROOT = path.join(__dirname, '..');
 
 // Every page with script of its own, and the shared files. A new app page goes in this list.
 const FILES = [
-  'habits.html', 'program.html', 'coach.html', 'proof.html', 'index.html', 'index-en.html', 'index-fa.html',
+  'program.html', 'coach.html', 'index.html', 'index-en.html', 'index-fa.html',
   'jump.html', 'form.html', 'form-fa.html', 'call-log.html', 'links.html', 'privacy.html', 'privacy-fa.html',
   'terms.html', 'terms-fa.html', 'etminan.html', 'etminan-en.html', 'etminan-dv.html', 'partner-fa.html',
   'uts-padel.html', '404.html',

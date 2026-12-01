@@ -30,7 +30,7 @@ became the permanent home.) Whenever this folder is edited, run `python scripts/
 shipped under an unchanged `sw.js` VERSION never reaches a phone that already has the app.
 **A phone with a wrong clock** (SITE-AUDIT 25b, 2026-10-12; an Irancell iPhone 89 minutes behind in the 2026-10-04 reach reports): supabase-js decides by the phone's clock whether a
 token has expired, so it kept sending an hour-old one and the server answered `401 JWT expired` for an hour and a half of each cycle. This app and the testing app
-give `createClient` the same `fetchRetryExpired()` as `program.html` and `habits.html` (one refresh, one repeat; `PROGRAM-APP.md` → *No signal*), four copies of one
+give `createClient` the same `fetchRetryExpired()` as `program.html` (and once `habits.html`, deleted 2026-12-01) (one refresh, one repeat; `PROGRAM-APP.md` → *No signal*), four copies of one
 text that `scripts/test_fetch_retry.js` keeps equal (pre-commit guard 18). Editing `app.js` here also means the usual stamp (`stamp_tps_app.py`, and for the
 testing app the 8 hex of its `app.js` in `index.html`'s `app.js?v=`).
 **The demo is `/tennis/app/?demo=1`** (Amir, 2026-09-15): no sign-in; week 1, the broad jump test and
@@ -104,7 +104,7 @@ voice and published on Amir's word ("Publish, I'll edit"); he edits it in coach.
 to have a tutorial made for it, showing the different sections and where to find where, in farsi"*).
 Both are in `tennis/app/app.js` under *The tour and the guide*, and they run for a **buyer and a demo
 visitor alike** — the demo's copy names what is locked and its last card carries the buy button.
-- **The tour** is habits.html's, ported: a clay ring around a real control, a card beside it, four
+- **The tour** is habits.html's (deleted 2026-12-01), ported: a clay ring around a real control, a card beside it, four
   mask panes with a **real hole** so a step marked `act` is finished by doing the thing. 15 steps
   across all five tabs, and it **opens step-by-step mode for real** (three steps: the warm-up card
   and its timer, a real set, the ✕) because the green step-by-step button (at the foot of a session until 2026-10-13, in its cover since) was the part

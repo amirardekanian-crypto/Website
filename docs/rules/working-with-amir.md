@@ -89,7 +89,8 @@
   width/height on critical lockups as a safeguard.
 
 
-## habits.html has a pre-commit guard — set it up once per clone
+## The pre-commit guard — set it up once per clone
+*(2026-12-01: habits.html, where this happened, was deleted with AA Proof; the guard now covers program.html, coach.html and sw.js, and `check_habits_boots.py` is gone.)*
 A stray backtick inside an HTML comment that sits inside a JS template literal has broken
 the live app **twice in one afternoon** (2026-08-01): it silently terminates the template
 literal, the parser can resync into something that still "parses" but never reaches the
@@ -104,7 +105,7 @@ reverted (`e85969c`).
 the first catches the exact backtick-in-comment pattern deterministically (a real parse
 check alone is **not** reliable here, since the resync doesn't always throw), the second
 proves the app actually renders content into `#app`, not just that it parses. Both are
-wired into `.githooks/pre-commit`, which blocks a commit that touches habits.html unless
+wired into `.githooks/pre-commit`, which blocks a commit that touches an app file unless
 it passes both.
 
 **This only runs if `core.hooksPath` points at the tracked `.githooks/` directory** — that

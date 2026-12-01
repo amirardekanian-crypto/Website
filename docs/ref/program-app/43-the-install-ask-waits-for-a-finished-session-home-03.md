@@ -7,7 +7,7 @@ a later open, or 1.8 s after the session report reaches the coach (`flushOutbox(
 (`a2hs_dismissed_v1`), and the toast shows once per page. Its words match the phone: **Install** only when
 the browser offered an install (`beforeinstallprompt`), the menu route when it did not, Share → Add to Home
 Screen on iOS, and "open in Safari/browser" inside WhatsApp, Instagram and the like. AA Proof no longer asks
-a coached athlete to install a second app (HABITS.md → the install offer).
+a coached athlete to install a second app (the deleted AA Proof reference (2026-12-01), section the install offer).
 
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*

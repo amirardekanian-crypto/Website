@@ -33,7 +33,7 @@ around it:
 - **`scripts/headless/career.js`**: 55 checks in a browser, both apps (see *Headless checks*).
 - **In the apps:** `habits.html` (`fetchCareer()`, `careerOn()`, `paidXp()`, `scoreDays()`, the reveal, and the profile copy `<id>_hab_career`),
   `program.html` (the Career row, the finish card's line and the finished card's, and the keys `<id>_careercache` and `<id>_earn_d<N>`) and
-  `coach.html` (`loadLevels()` reads `career_rules`, which sets the Proof level's caption). `HABITS.md` → *Career Mode (phase 2, the XP switch)*,
+  `coach.html` (`loadLevels()` reads `career_rules`, which sets the Proof level's caption). the deleted AA Proof reference (2026-12-01), section *Career Mode (phase 2, the XP switch)*,
   `PROGRAM-APP.md` → *Career on Home, and what a session earns*, `XP_SYSTEM.md` §2, §5, §7 and §8, `COACH_DASHBOARD.md`.
 
 ---

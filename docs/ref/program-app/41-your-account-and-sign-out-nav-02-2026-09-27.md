@@ -18,7 +18,7 @@ athlete's initials; hidden in a day view, whose banner keeps its own moon for mi
   after the sign-out), then `signOutAthlete()`. The athlete's data stays on the phone under their id; a report
   still waiting is said on the sheet. Never offered in the demo or the coach preview (it would sign the coach out).
 
-AA Proof has the same in Settings (HABITS.md → *Sign out*); the two apps share the sign-in, so either signs
+AA Proof has the same in Settings (the deleted AA Proof reference (2026-12-01), section *Sign out*); the two apps share the sign-in, so either signs
 out of both.
 
 ---

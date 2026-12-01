@@ -1,4 +1,4 @@
-// The signed-out front door of program.html and habits.html: the login screen's buttons must work, and
+// The signed-out front door of program.html: the login screen's buttons must work, and
 // the Supabase library it needs must survive a bad first download.
 //
 // Why this exists (2026-10-11): commit 504c215 made showSignIn() read COACH_WHATSAPP, a `const` declared far
@@ -25,7 +25,6 @@ const LIB_BODY = "if(!window.supabase){try{var c=JSON.parse(localStorage.getItem
 
 const PAGES = [
   { url: '/program.html', name: 'program', help: true },
-  { url: '/habits.html', name: 'habits', help: false },
 ];
 const CASES = [
   { key: 'loads', label: 'library loads', stub: {}, route: 'abort', want: 'rejected' },

@@ -37,7 +37,7 @@ shown at once and dropped when the switch goes off, no row and no profile asked 
 habits row never saying a level, the finish card's *This session earns* line, the finished card's (*counting*, then the server's number), the
 keys never synced, and 320 px. In AA Proof: the one reveal (once per athlete, no flood of level-ups), the career's level and curve, a tick moving
 the XP at once, WORKOUT at 0, the manual's wording, `?go=pass` opening the Locker, and the embedded strip never asking for the profile. Serve the
-repo first (see `lib.js`). `PROGRAM-APP.md` → *Career on Home, and what a session earns*, `HABITS.md` → *Career Mode (phase 2, the XP switch)*.
+repo first (see `lib.js`). `PROGRAM-APP.md` → *Career on Home, and what a session earns*, the deleted AA Proof reference (2026-12-01), section *Career Mode (phase 2, the XP switch)*.
 Phase 3 (2026-10-18) extends it to 289 checks, with the catalogue switch OFF and ON: with it off both apps are byte for byte phase 2's; with it on, the
 four numbers and the nearest goal on Home's Career row (its Sessions with Amir adds +1 for every session finished on the phone, a plan day done again in its week included since stage106: `careerRecPaid()`; the finish card's cap and spare), the finish card's `moves` lines, the reward bands on the finished card and the reward moment in
 the training app, and in AA Proof the catalogue reveal (which waits for the catalogue copy or the shelf, never counting four zeros), the shelf and its phone cache

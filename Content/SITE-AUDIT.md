@@ -1,6 +1,6 @@
 # Site Audit: the website review (2026-10-02), what is done and how to continue
 
-The UX, design and usability review of the **public website** (English and Farsi, 20 pages), made on 2026-10-02, and the work that follows it. The apps (`program.html`, `habits.html`, `coach.html`) come after (package 25). **A new chat picking this work up reads this file first.**
+The UX, design and usability review of the **public website** (English and Farsi, 20 pages), made on 2026-10-02, and the work that follows it. The apps (`program.html`, `coach.html`) come after (package 25). *(2026-12-01: `habits.html` and `proof.html` were deleted with AA Proof; the rows about them are history.)* **A new chat picking this work up reads this file first.**
 
 **This file is generated.** Edit `scripts/site_audit/backlog.py` (statuses, items, decisions) and run `python scripts/site_audit/build_report.py`. The private visual report page is built from the same file, so the two cannot disagree. The reviewers’ full reports (with file and line references) are in `Content/site-audit/`; the measuring tools and how to re-run them are in `scripts/site_audit/README.md`.
 

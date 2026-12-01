@@ -17,10 +17,6 @@
 //        card's bands and the full-screen moments are achievements and the four marks' tiers only ("A new mark"; a mark has its own share card), every other badge, a
 //        title and the Grand Slam are neither, and are never marked seen or told · Counting bands at Done, confirmed (or taken away) by the answer · Sessions with Amir counts a
 //        session finished here that no answer has counted yet (every session, since stage106) · the cap and the spare on the finish card · ?go=numbers lands on Your numbers · the session queue never waits on any of it.
-// AA PROOF has no career screens (CAREER_LIGHT; scripts/headless/proof-light.js tests what is gone and what stays). What this file keeps for it is the XP that still moves: the
-//        career's level and its curve on Today's ring, a tick moves the career XP at once, the WORKOUT habit pays 0 a day, a phone-decided award's XP at once and withdrawn when the
-//        server lacks it, a dirty push and then the catalogue newly on does not move the XP, the cached profile offline, the embed and the coach's preview ask and write nothing.
-// BOTH APPS  a waiting moment is the training app's alone: AA Proof shows nothing and TELLS nothing (serverMoments() is false), the training app shows it once and tells the server.
 // Serve the repo first (python -m http.server 8775 --bind 127.0.0.1; see lib.js: PLAYWRIGHT, CHROMIUM, BASE), then run this.
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -238,11 +234,6 @@ function rwShelf(core) {
 const stubSet = core => `window.__STUB.profile = ${JSON.stringify(core)}, window.__STUB.awards = ${JSON.stringify(rwShelf(core))}`;
 const RW_RULES = [{ version: 4, switch: { xp: SWX, catalogue: 'off' } }];     // the training app's Hold Serve read; the catalogue switch is the profile's
 const rwLog = (n = 6, more) => { const L = {}; for (let i = 1; i <= n; i++) L[at(-i)] = { water: 8, sleep: 8, steps: 11000, fuel: 3 }; return Object.assign(L, more || {}); };
-// AA Proof on a catalogue profile: UTC (so "today" is this script's), the career reveal already shown (careerSeen), the catalogue as the server holds it.
-const rwProof = (prof, extra = {}) => Object.assign({ tz: 'UTC' }, extra, {
-  seed: Object.assign({ _hab_log: extra.log || rwLog() }, extra.seed || {}),
-  stub: Object.assign({ profile: prof, awards: rwShelf(prof), tables: { career_rules: RW_RULES, career_facts: [], career_catalogue: catRows() } }, extra.stub || {}),
-  cfg: Object.assign({ careerSeen: SWX }, extra.cfg || {}) });
 const ev = (p, src) => p.evaluate(src);
 const toldCalls = p => p.evaluate(() => (window.__STUB.params || []).filter(x => x[0] === 'mark_moments_told').map(x => x[1]));
 const celebrating = p => p.evaluate(() => UI.celebrate.map(e => (e.kind || 'level') + (e.id ? ':' + e.id : '')));
@@ -1208,216 +1199,6 @@ async function trainingLight(browser, C) {
 }
 
 
-// ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// AA PROOF: no career screens (CAREER_LIGHT). What still moves is the XP: the level on Today's ring, a tick, WORKOUT at 0, a phone-decided award, the dirty push, offline
-// ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-async function proofXp(browser, C) {
-  const L10 = lvl(10000);
-  const S3 = at(-3);
-  const LOG = {};
-  for (let i = 1; i <= 6; i++) LOG[at(-i)] = { water: 8, sleep: 8, steps: 11000, fuel: 3 };
-  const proofOpts = (prof, extra) => Object.assign({ seed: { _hab_log: LOG }, stub: { profile: prof } }, extra || {});
-  const hero = p => p.evaluate(() => { const h = document.querySelector('[data-hero]'); return h ? h.textContent.trim() : null; });
-  const quiet = p => p.evaluate(() => ({ q: UI.celebrate.length, lvwrap: document.querySelectorAll('.lvwrap').length }));
-  // 1. before the switch: nothing changes (the profile is read, the level is Proof's own)
-  {
-    const { ctx, p } = await H.openProof(browser, proofOpts(profile(10000, { on: false })));
-    await p.waitForTimeout(1200);
-    const own = await p.evaluate(() => ({ lv: overallLevel().lv, base: overallBase(), on: careerOn(), wo: paidXp(habitById('strength'), 1) }));
-    const q = await quiet(p);
-    C.check('Proof, off: no reveal, nothing queued', q.q === 0 && q.lvwrap === 0, JSON.stringify(q));
-    C.check('Proof, off: the level is Proof\'s own (its curve, base 300), WORKOUT still pays 120', !own.on && own.base === 300 && own.wo === 120 && String(own.lv) === await hero(p), JSON.stringify(own));
-    const manOff = await p.evaluate(() => { const d = document.createElement('div'); d.innerHTML = renderManual(); return d.textContent.replace(/\s+/g, ' '); });
-    C.check('Proof, off: the manual lists WORKOUT at its own 100 and no session on top', /Finish your session 45 min · from your programme 100 XP/.test(manOff) && !/on top\./.test(manOff),
-      manOff.match(/Finish your session.{0,60}/));
-    C.check('Proof, off: no page errors', p.errs.length === 0, JSON.stringify(p.errs));
-    await ctx.close();
-  }
-  // 2. the switch on: the career's level on Today's ring and curve, silently; a tick at once; WORKOUT 0
-  {
-    const { ctx, p } = await H.openProof(browser, proofOpts(profile(10000)));
-    await p.waitForTimeout(2000);
-    const q = await quiet(p);
-    C.check('Proof, on: no reveal and no level-up behind it (the queue is empty), however far the career is from Proof\'s own level', q.q === 0 && q.lvwrap === 0, JSON.stringify(q));
-    C.check('Proof, on: Today\'s ring shows the career\'s level', await hero(p) === String(L10.level), await hero(p));
-    // today's water is not logged yet (the seeded log ends yesterday): 8 glasses are 30 × 1.2 = 36
-    const tick = await p.evaluate(() => { const b = overallLevel().xp; setVal('water', 8); render(); return overallLevel().xp - b; });
-    C.check('Proof, on: a tick moves the career\'s XP at once, by the habit\'s own XP (water, 36)', tick === 36, tick);
-    C.check('Proof, on: the WORKOUT habit pays 0 a day', await p.evaluate(() => paidXp(habitById('strength'), 1)) === 0);
-    C.check('Proof, on: the overall curve is the career\'s (base 400)', await p.evaluate(() => overallBase()) === 400);
-    const man = await p.evaluate(() => { const d = document.createElement('div'); d.innerHTML = renderManual(); return d.textContent.replace(/\s+/g, ' '); });
-    C.check('Proof, on: the manual says the level is the career and never resets', /Your level is your career\./.test(man) && /the board's points go back to zero/.test(man), man.slice(0, 200));
-    // "What each habit is worth" says what the ledger pays: WORKOUT is the session's price, the perfect day leaves it out
-    const worth = await p.evaluate(() => ({ pd: live().reduce((s, h) => s + paidXp(h, h.target), 0), price: CAREER.p.rules.prices.session_finished }));
-    C.check('Proof, on: the manual\'s WORKOUT row is the session\'s price, "Paid by your finished session"',
-      new RegExp('Finish your session Paid by your finished session ' + worth.price.toLocaleString() + ' XP').test(man), man.match(/Finish your session.{0,60}/));
-    C.check('Proof, on: the manual\'s perfect day is what the ledger pays (WORKOUT 0), and the session on top',
-      man.includes('A perfect day is currently ' + worth.pd.toLocaleString() + ' XP. A finished session pays ' + worth.price.toLocaleString() + ' XP on top.'),
-      JSON.stringify({ worth, said: (man.match(/A perfect day is currently.{0,80}/) || [''])[0] }));
-    C.check('Proof, on: the baseline moved in silence (careerSeen is the switch day)', await p.evaluate(() => CFG.careerSeen) === SWITCH_DAY);
-    C.check('Proof, on: no page errors', p.errs.length === 0, JSON.stringify(p.errs));
-    // the same phone, opened again: nothing; the profile copy opens it at once
-    await p.reload({ waitUntil: 'domcontentloaded' });
-    await p.waitForTimeout(1500);
-    const q2 = await quiet(p);
-    C.check('Proof, again: nothing queued, and the ring is the career\'s level', q2.q === 0 && q2.lvwrap === 0 && await hero(p) === String(L10.level), JSON.stringify({ q2, hero: await hero(p) }));
-    await ctx.close();
-    // another phone: the config came through the cloud with careerSeen set
-    const other = await H.openProof(browser, proofOpts(profile(10000), { cfg: { careerSeen: SWITCH_DAY } }));
-    await other.p.waitForTimeout(1500);
-    const q3 = await quiet(other.p);
-    C.check('Proof, another phone: nothing queued', q3.q === 0 && q3.lvwrap === 0, JSON.stringify(q3));
-    await other.ctx.close();
-  }
-  // 3. someone who started after the switch: nothing queued, the baseline still moves
-  {
-    const fresh = await H.openProof(browser, proofOpts(profile(300, { since: SWITCH_DAY })));
-    await fresh.p.waitForTimeout(1500);
-    const q = await quiet(fresh.p);
-    C.check('Proof, started after the switch: nothing queued, careerSeen is the switch day', q.q === 0 && q.lvwrap === 0 && await fresh.p.evaluate(() => CFG.careerSeen) === SWITCH_DAY, JSON.stringify(q));
-    await fresh.ctx.close();
-  }
-  // 4. the embedded strip never asks the server for the profile, the shelf or a moment, and tells nothing
-  {
-    const em = await H.openProof(browser, proofOpts(profile(10000), { url: '/habits.html?embed=1' }));
-    await em.p.waitForTimeout(1200);
-    C.check('Proof, embedded: get_profile and get_awards are never asked, nothing told', await calls(em.p, 'rpc:get_profile') === 0 && await calls(em.p, 'rpc:get_awards') === 0 && await calls(em.p, 'rpc:mark_moments_told') === 0,
-      JSON.stringify([await calls(em.p, 'rpc:get_profile'), await calls(em.p, 'rpc:get_awards'), await calls(em.p, 'rpc:mark_moments_told')]));
-    C.check('Proof, embedded: no page errors', em.p.errs.length === 0, JSON.stringify(em.p.errs));
-    await em.ctx.close();
-  }
-  // 5. since the cut (stage78, 2026-10-19) there is no habit badge in the catalogue, so a tick that would have made five days of water decides
-  // nothing on the phone: no pending award, nothing to withdraw, the career XP moves by the habit alone (GAME-13). (Before the cut this block held
-  // the phone-decided habit_water tier: its XP at once, then withdrawn when the server said no. That path stays in habits.html for any badge the
-  // catalogue may hold again; with none, it is dormant.)
-  {
-    // version 14 (2026-11-24) brought habit ACHIEVEMENTS back (the first day, 3 in a row): owned here, so the phone has nothing of its own to decide
-    const prof = rwProfile(10000, { owned: ['achievement:first_eight_glasses', 'achievement:three_days_hydrated'] }), waterLog = {};
-    for (let i = 1; i <= 4; i++) waterLog[at(-i)] = { water: 8 };       // four days of full water: today's tick makes five
-    const { ctx, p } = await H.openProof(browser, rwProof(prof, { log: waterLog, cfg: { catalogueSeen: S3 } }));
-    await p.waitForTimeout(2500);
-    const xp0 = await ev(p, `careerXp()`);
-    await ev(p, `(setVal('water', 8), actionLevelUps(), render(), 0)`);
-    const pend = await ev(p, `phoneAwards().map(a => a.award_id)`);
-    C.check('Proof, after the cut: a tick that makes five days of water decides no award on the phone (there is no habit badge)', pend.length === 0 && !catRows().some(r => r.kind === 'badge' && /^habit_/.test(r.id)), JSON.stringify(pend));
-    const xp = await ev(p, `({ shown: careerXp(), pend: pendingAwardXp(), water: xpFor(habitById('water'), 8) })`);
-    C.check('Proof, after the cut: the tick moves the career XP by the habit alone, nothing pending (GAME-13)', xp.pend === 0 && xp.shown === xp0 + xp.water, JSON.stringify([xp0, xp]));
-    C.check('Proof, …and no takeover and no wins line for an award', (await celebrating(p)).length === 0 && !(await ev(p, `(CFG.wins || []).some(w => w.k === 'award')`)), JSON.stringify(await celebrating(p)));
-    await p.waitForTimeout(3500);
-    const wd = await ev(p, `({ wd: loadWithdrawn(), pend: pendingAwardXp(), pushOk: _pushOkAt > 0 })`);
-    C.check('Proof, after the cut: after a push nothing is withdrawn and nothing is pending', wd.pushOk && wd.wd.length === 0 && wd.pend === 0, JSON.stringify(wd));
-    C.check('Proof, after the cut: no page errors', p.errs.length === 0, JSON.stringify(p.errs));
-    await ctx.close();
-  }
-  // 6. a dirty push, then the catalogue newly on: the XP shown does not move
-  {
-    const log = {}; for (let i = 1; i <= 25; i++) log[at(-i)] = { water: 8, sleep: 8, steps: 11000, fuel: 3 };
-    const { ctx, p } = await H.openProof(browser, rwProof(rwProfile(20000, { S: null }), { log }));
-    await p.waitForTimeout(2000);
-    const before = await ev(p, `({ xp: overallXp(), tiers: bonusEvents().filter(e => e.kind === 'tier' || e.kind === 'milestone').length })`);
-    await ev(p, `(SYNC.dirty = true, _pushedXp = phoneXp(), 0)`);
-    await ev(p, `(${stubSet(rwProfile(20000, { S: at(-1) }))}, 0)`);
-    await ev(p, `fetchCareer()`);
-    await p.waitForTimeout(500);
-    const after = await ev(p, `({ xp: overallXp(), tiers: bonusEvents().filter(e => e.kind === 'tier' || e.kind === 'milestone').length, cat: catalogueOn(), pend: pendingAwardXp() })`);
-    C.check('Proof, the flip: tiers and milestones leave this phone\'s ledger', before.tiers > 0 && after.tiers === 0 && after.cat, JSON.stringify([before, after]));
-    C.check('Proof, a dirty push and then the catalogue newly on: the XP shown does not move', after.xp - after.pend === before.xp, JSON.stringify([before, after]));
-    C.check('Proof, the flip: nothing queued, no page errors', (await celebrating(p)).length === 0 && p.errs.length === 0, JSON.stringify([await celebrating(p), p.errs]));
-    await ctx.close();
-  }
-  // 7. a cached profile with the catalogue on, no catalogue copy, the network blocked: boot renders #app
-  {
-    const { ctx, p } = await H.openProof(browser, rwProof(rwProfile(10000), { cfg: { catalogueSeen: S3 } }));
-    await p.waitForTimeout(2000);
-    await p.evaluate(() => { localStorage.removeItem(ATHLETE_ID + '_hab_catalogue'); const c = JSON.parse(localStorage.getItem('__stubcfg')); c.mode = 'offline'; localStorage.setItem('__stubcfg', JSON.stringify(c)); });
-    await p.reload({ waitUntil: 'domcontentloaded' });
-    await p.waitForFunction(() => document.getElementById('app') && document.getElementById('app').textContent.length > 200, null, { timeout: 20000 }).catch(() => {});
-    await p.waitForTimeout(1500);
-    const s = await ev(p, `({ on: catalogueOn(), ready: catalogueReady(), app: document.getElementById('app').textContent.length, pend: pendingAwardXp(), lv: document.querySelector('[data-hero]') && document.querySelector('[data-hero]').textContent.trim() })`);
-    C.check('Proof, offline with the profile cached and no catalogue copy: boot renders #app with the career\'s level, no phone scoring of awards', s.on && !s.ready && s.app > 200 && s.pend === 0 && s.lv === String(lvl(10000).level), JSON.stringify(s));
-    C.check('Proof, offline: no page errors', p.errs.length === 0, JSON.stringify(p.errs));
-    await ctx.close();
-  }
-  // 8. the coach's preview writes nothing and tells nothing
-  {
-    const m = mom('badge:held_weeks:3', 'milestone', true, 600, badgeSpec('Hold Serve', 'consistency', 'emerald', 3, 12, 'x', at(-1)));
-    const pv = await H.openProof(browser, rwProof(rwProfile(10000, { moments: [m], owned: { 'badge:held_weeks:3': at(-1) } }), { url: '/habits.html?preview=1' }));
-    await pv.p.waitForTimeout(2000);
-    const w = await ev(pv.p, `({ cat: localStorage.getItem(ATHLETE_ID + '_hab_catalogue'), told: (window.__STUB.calls || []).filter(c => c === 'rpc:mark_moments_told').length, cel: UI.celebrate.length, seen: CFG.catalogueSeen, awwd: localStorage.getItem(ATHLETE_ID + '_hab_awwd') })`);
-    C.check('Proof, the coach\'s preview: nothing written, nothing told, no reveal', !w.cat && w.told === 0 && w.cel === 0 && !w.seen && !w.awwd, JSON.stringify(w));
-    C.check('Proof, the coach\'s preview: no page errors', pv.p.errs.length === 0, JSON.stringify(pv.p.errs));
-    await pv.ctx.close();
-  }
-}
-
-
-// ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// BOTH APPS: a waiting moment is the training app's alone. AA Proof shows nothing and tells nothing (serverMoments() is false); the training app shows it once and tells the server
-// ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// The two apps share one browser here, as on a phone: the profile the stub keeps after mark_moments_told (stub tellRemoves) is what the next page reads, exactly as the server's
-// told_at is what the other app reads.
-async function crossApp(browser, C) {
-  const S30 = at(-30);
-  const toApp = async (p, app) => {
-    await p.evaluate(([id, spine, hist, app, cfg]) => {
-      if (app === 'training') { localStorage.setItem('aa_athlete_id', id); localStorage.setItem('spinecache', JSON.stringify(spine)); localStorage.setItem(id + '_histcache', JSON.stringify(hist));
-        localStorage.setItem(id + '_welcomed', '1'); localStorage.setItem('a2hs_dismissed_v1', '1'); }
-      else localStorage.setItem(id + '_hab_cfg', JSON.stringify(cfg));
-    }, [H.ID, H.SPINE, [], app, { onboarded: true, toured: true, installAsked: true, boardSwept: true, updatedAt: Date.now(), careerSeen: SWX, catalogueSeen: S30 }]);
-    await p.goto(H.BASE + (app === 'training' ? '/program.html' : '/habits.html'), { waitUntil: 'domcontentloaded' });
-    if (app === 'training') await p.waitForFunction(() => document.getElementById('loading') && document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 });
-    else await p.waitForFunction(() => document.getElementById('app') && document.getElementById('app').textContent.length > 200, null, { timeout: 20000 });
-    await p.waitForTimeout(2200);
-  };
-  const tellers = p => p.evaluate(() => (window.__STUB.params || []).filter(x => x[0] === 'mark_moments_told').map(x => x[1].p_app));
-  // 1. a mark's tier is minted and waiting: AA Proof says nothing and tells nothing; the training app shows it ONCE and tells the server; AA Proof is still silent after
-  {
-    const spec = badgeSpec('Hold Serve', 'consistency', 'emerald', 3, 12, '12 weeks held in a row. You keep showing up.', at(-1));
-    const minted = rwProfile(30200, { S: S30, owned: { 'badge:held_weeks:3': at(-1) }, moments: [mom('badge:held_weeks:3', 'milestone', true, 600, spec)] });
-    const { ctx, p } = await H.openProof(browser, rwProof(minted, { cfg: { catalogueSeen: S30 }, stub: { tellRemoves: true } }));
-    await p.waitForTimeout(2500);
-    await ev(p, `(fetchCareer(), 0)`);
-    await p.waitForTimeout(600);
-    C.check('cross-app: AA Proof opens nothing for a waiting moment (no takeover, no wins line)', (await celebrating(p)).length === 0 && !(await ev(p, `(CFG.wins || []).some(w => w.k === 'award')`)), JSON.stringify(await celebrating(p)));
-    C.check('cross-app: …and tells the server nothing, so the row stays waiting for the training app', (await tellers(p)).length === 0 && (await ev(p, `JSON.parse(localStorage.getItem('__stubcfg')).profile.moments.length`)) === 1, JSON.stringify(await tellers(p)));
-    await toApp(p, 'training');
-    C.check('cross-app: the training app opens the moment, once', await p.evaluate(() => document.querySelectorAll('.hl-moment').length) === 1 && (await p.evaluate(() => document.querySelector('.hl-m-title').textContent)) === '12 weeks held in a row');
-    await p.waitForTimeout(400);
-    C.check('cross-app: …and the server was told, as "training"', (await params(p, 'mark_moments_told')).some(a => a.p_app === 'training' && a.p_award_ids.indexOf('badge:held_weeks:3') >= 0), JSON.stringify(await params(p, 'mark_moments_told')));
-    await toApp(p, 'proof');
-    C.check('cross-app: AA Proof is still silent afterwards and still tells nothing', (await celebrating(p)).length === 0 && (await tellers(p)).length === 0 && !(await ev(p, `(CFG.wins || []).some(w => w.k === 'award' && w.id === 'badge:held_weeks:3')`)), JSON.stringify([await celebrating(p), await tellers(p)]));
-    await toApp(p, 'training');
-    C.check('cross-app: the next open of the training app does not replay it (the server has it told)', !(await p.$('.hl-moment')) && (await calls(p, 'rpc:mark_moments_told')) <= 1);
-    C.check('cross-app: no page errors in either app', p.errs.length === 0, JSON.stringify(p.errs));
-    await ctx.close();
-  }
-  // 2. an achievement minted by a tick in AA Proof (THE FOUNDRY on a log of 19 days): AA Proof celebrates nothing; the training app is where the server's row is shown
-  {
-    const log = {};
-    for (let i = 1; i <= 19; i++) log[at(-i)] = { strength: 1, water: 8, sleep: 8, steps: 11000, fuel: 3 };
-    log[at(0)] = { strength: 1, water: 8, sleep: 8, steps: 11000 };
-    const { ctx, p } = await H.openProof(browser, rwProof(rwProfile(30000, { S: S30 }), { log, cfg: { catalogueSeen: S30 }, stub: { tellRemoves: true } }));
-    await p.waitForTimeout(2500);
-    await ev(p, `(CFG.pass = CFG.pass || { owned: [], title: null, card: null }, CFG.pass.owned = PASS_TRACK.map(t => t.id), saveCfg(), UI.celebrate = [], render(), 0)`);
-    await ev(p, `(setVal('fuel', 3), actionLevelUps(), render(), 0)`);
-    await p.waitForTimeout(200);
-    const q = await celebrating(p);
-    C.check('cross-app: a tick that finishes THE FOUNDRY on the phone: no award takeover in AA Proof', !q.some(x => /^award:/.test(x)) && !q.some(x => /^reward:/.test(x)), JSON.stringify(q));
-    const spec = { kind: 'achievement', name: 'THE FOUNDRY', meaning: 'commitment', caption: 'Four weeks of putting the work in.', date: at(0) };
-    const minted = rwProfile(30200, { S: S30, owned: { 'achievement:the_foundry': at(0) }, moments: [mom('achievement:the_foundry', 'milestone', true, 0, spec)] });
-    // the server's answer from now on, kept in the stub's config so the training app opened next in this browser reads it too
-    await p.evaluate(([m, aw]) => { const c = JSON.parse(localStorage.getItem('__stubcfg')); c.profile = m; c.awards = aw; localStorage.setItem('__stubcfg', JSON.stringify(c)); window.__STUB.profile = m; window.__STUB.awards = aw; }, [minted, rwShelf(minted)]);
-    await ev(p, `fetchCareer()`);
-    await p.waitForTimeout(500);
-    C.check('cross-app: the server mints it; AA Proof still tells nothing', (await tellers(p)).length === 0 && (await ev(p, `JSON.parse(localStorage.getItem('__stubcfg')).profile.moments.length`)) === 1, JSON.stringify(await tellers(p)));
-    await toApp(p, 'training');
-    const mo = await p.evaluate(() => { const m = document.querySelector('.hl-moment'); return m ? { t: m.querySelector('.hl-m-title').textContent, go: m.querySelector('.hl-m-go').textContent } : null; });
-    C.check('cross-app: the training app opens it ("The Foundry", Share it) and tells the server as "training"', !!mo && mo.t === 'The Foundry' && mo.go === 'Share it'
-      && (await params(p, 'mark_moments_told')).some(a => a.p_app === 'training' && a.p_award_ids.indexOf('achievement:the_foundry') >= 0), JSON.stringify([mo, await params(p, 'mark_moments_told')]));
-    C.check('cross-app: no page errors in either app', p.errs.length === 0, JSON.stringify(p.errs));
-    await ctx.close();
-  }
-}
 
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1583,10 +1364,8 @@ async function main() {
   await trainingLight(browser, C);      // the catalogue on: Your numbers, New from Amir, the marks
   await fourCourts(browser, C);         // Achievements on Progress: Four Courts, a kind, the nudge
   await habitXp(browser, C);            // the habits page: what they have paid, what each one pays, the door
-  await proofXp(browser, C);            // AA Proof: the XP that still moves
-  await crossApp(browser, C);           // a moment is the training app's alone
   await browser.close();
   process.exitCode = C.report() ? 1 : 0;
 }
 if (require.main === module) main().catch(e => { console.error(e); process.exitCode = 1; });
-module.exports = { RW_RULES, rwProfile, rwShelf, stubSet, rwLog, catRows, rwProof, mom, badgeSpec, RW_LADDER, RW_RULES, at, lvl, SWX, strip, toReady, tickAll, waitRow, T, myMomentsFx, proofXp, trainingBase, trainingLight, crossApp };
+module.exports = { RW_RULES, rwProfile, rwShelf, stubSet, rwLog, catRows, mom, badgeSpec, RW_LADDER, RW_RULES, at, lvl, SWX, strip, toReady, tickAll, waitRow, T, myMomentsFx, trainingBase, trainingLight };

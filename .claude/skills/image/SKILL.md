@@ -73,7 +73,7 @@ parallel session) instead of generated.
 |---|---|---|---|
 | **program.html** (athlete app) | `assets/art/` | `IMAGES.md` §0 | Green-black shadows, cream highlights, clay the only saturated colour. **No people at all** (hands and feet at most). Subject on the **RIGHT** — English UI text sits left. |
 | **Course app** (`/tennis/app/`) | `assets/tps/` | `[[tps-art-direction]]` memory + `FARSI-PRODUCTS.md` | Same grade. Faces **turned away** allowed. Subject on the **LEFT** — the app is RTL, so Farsi titles sit right and bottom. No generated children. |
-| **AA Proof** (`habits.html`) | Proof's own art | `[[proof-image-generation]]` memory | **Lavender/violet, NOT green/clay.** Do not apply the brand grade here. |
+| **AA Proof** (deleted 2026-12-01) | Proof's own art, history only | `[[proof-image-generation]]` memory | **Lavender/violet, NOT green/clay.** Do not apply the brand grade here. |
 
 Rules that hold in all three: **no text, no numbers, no logos, no yellow, no gold.** Tennis balls
 are dusted red with clay, never yellow. Never depict exercise form. Clay `#C7552F` is the only

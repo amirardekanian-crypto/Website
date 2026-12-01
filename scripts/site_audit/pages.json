@@ -2,7 +2,6 @@
   {"key": "home-en",     "path": "/",                                         "lang": "en"},
   {"key": "home-fa",     "path": "/index-fa.html",                            "lang": "fa"},
   {"key": "links",       "path": "/links.html",                               "lang": "fa"},
-  {"key": "proof",       "path": "/proof.html",                               "lang": "en"},
   {"key": "form-en",     "path": "/form.html",                                "lang": "en"},
   {"key": "form-fa",     "path": "/form-fa.html",                             "lang": "fa"},
   {"key": "tennis",      "path": "/tennis/",                                  "lang": "fa"},

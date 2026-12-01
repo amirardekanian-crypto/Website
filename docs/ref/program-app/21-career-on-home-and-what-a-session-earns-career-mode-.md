@@ -3,7 +3,7 @@
 > **Round 5 (2026-10-19):** the light screens changed parts of this; *Career, the lightest version* below wins where they disagree.
 
 The training app's half of Career Mode's XP switch (`career/CAREER_MODE.md` → *The switch decisions*, and GAME-13: every meaningful
-action answers at once, visibly). The server's half and AA Proof's are in `HABITS.md` → *Career Mode (phase 2, the XP switch)*.
+action answers at once, visibly). The server's half and AA Proof's are in the deleted AA Proof reference (2026-12-01), section *Career Mode (phase 2, the XP switch)*.
 **Built, rehearsed and applied on the server (2026-10-17), and switched on 2026-10-18: nothing here showed, and the app asked the server for nothing new, until the server's XP switch
 went on.** Now that it is on, the athlete's
 level is the career's (every session, every habit, never reset by a season) and this app shows it in three places.

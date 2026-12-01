@@ -31,7 +31,7 @@ is in **`PROGRAM-APP.md`** (moved 2026-09-26 to keep this file small). The data 
   `parseSetText()`) · the records rename matcher (`matchRenamed()` / `ceilAliasMapC()`) · how a session's set ends (`carrySet()`, called at
   Done, by the midnight sweep, the cloud copy and a rename; Done keeps the day's own copy, `<id>_donelog_d<N>`, and a reader of a
   set log or a round rating passes its day, `loadSetLog(name, total, day)` / `rpeOn(day, key)`: PROGRAM-APP.md → *A session closes at Done*) · whether a session is over (`sessionIsStale()`, 6 h grace past
-  midnight; DATA-02) · the live quest run and its last day (`runEndKey()` / `activeQuestRun()` in habits.html, `questRunEnd()` / `activeQuestRun()` in coach.html) and the date it is filed under (`sessionDateFor()`, the local day it was finished) · the Supabase client's retry on an expired token (`fetchRetryExpired()`, FOUR copies: program.html, habits.html and the two tennis apps; a phone with a wrong clock sends a token the server has expired and the app used to say "Plan not available"; `scripts/test_fetch_retry.js`, pre-commit guard 18; `PROGRAM-APP.md` → *No signal*) · which days are the week's plan (`planDayIds()`, coach.html `planDaysC()`, the server's `career_weeks()`: an `"optional": true` day is never one, stage109; `check_twins.js`) · Footprint, a finished session's read (`footprintOf()` / `footprintOfC()`, #139; `check_twins.js` §12; [`recovery.md`](recovery.md)).
+  midnight; DATA-02) · the live quest run and its last day (`questRunEnd()` / `activeQuestRun()` in coach.html) and the date it is filed under (`sessionDateFor()`, the local day it was finished) · the Supabase client's retry on an expired token (`fetchRetryExpired()`, now THREE copies: program.html and the two tennis apps; habits.html is deleted; a phone with a wrong clock sends a token the server has expired and the app used to say "Plan not available"; `scripts/test_fetch_retry.js`, pre-commit guard 18; `PROGRAM-APP.md` → *No signal*) · which days are the week's plan (`planDayIds()`, coach.html `planDaysC()`, the server's `career_weeks()`: an `"optional": true` day is never one, stage109; `check_twins.js`) · Footprint, a finished session's read (`footprintOf()` / `footprintOfC()`, #139; `check_twins.js` §12; [`recovery.md`](recovery.md)).
 - **A cycle's `startDate` and `endDate` are CALENDAR days, read in whole days** (pile C, 2026-10-11): `cycleDayNo()` / `todayDayNo()` (never `new Date('2026-10-06')`,
   which is the evening of the 5th west of Greenwich: the app said "Cycle complete" a day early in the Americas). `cycleWeekInfo()`, `weekWindow()` and `inRetestWindow()` use them;
   `check_twins.js` runs the week twin in eight time zones, across clock changes, and `scripts/headless/cycle-tz.js` runs Home in nine. A new date comparison does the same.
@@ -79,7 +79,7 @@ is in **`PROGRAM-APP.md`** (moved 2026-09-26 to keep this file small). The data 
 - **The habits are an area of their own now**: Today's card, the habit half of Progress and the list
   behind it are [`docs/rules/habits-in-app.md`](habits-in-app.md). The engine they share is
   `assets/js/habits-core.js`.
-- **Body weight lives in `program.html`** under the key `<id>_hab_wt`; AA Proof must never write it, and it
+- **Body weight lives in `program.html`** under the key `<id>_hab_wt`; nothing else may write it (AA Proof, deleted 2026-12-01, once could not), and it
   is never scored.
 - **Caches never sync**: `<id>_histcache`, `spinecache`, `qualcache`, `<id>_holdcache` (Hold Serve), `<id>_careercache` and `<id>_earn_d<N>`
   (Career Mode's profile and what a finished day earned), and **`plancache`**, the one saved plan
@@ -87,8 +87,8 @@ is in **`PROGRAM-APP.md`** (moved 2026-09-26 to keep this file small). The data 
   demo, the coach preview or Proof's strip), deleted when it answers no. **Since 2026-10-13 program.html opens
   from it FIRST on every launch** (Line Call decision 2, `PLAN_OFFLINE.fast`) and checks the server behind the first
   paint: a changed plan is *Your plan was updated · Refresh* (never swapped mid-session), a "no" closes the app unless
-  a session is under way. habits.html still opens it only when the server cannot be reached. `habits.html` keeps
-  the same key, so change both. Boot reaches deeper code with no network wait now: anything it reads must exist
+  a session is under way. habits.html (deleted 2026-12-01) once kept
+  the same key. Boot reaches deeper code with no network wait now: anything it reads must exist
   before the main script finishes (`await null` on the fast path). Details: `PROGRAM-APP.md` → *No signal*.
 - **An RPE off its target is coloured** clay (over) or steel blue (under), the one exception to "clay is the
   only accent", through `rpeVs()`/`rpeMark()` on every screen. A live set's target is `rpeTargetOf(card)`: a lower
@@ -132,7 +132,7 @@ is in **`PROGRAM-APP.md`** (moved 2026-09-26 to keep this file small). The data 
   nothing and an athlete could not sign in). With no session `boot()` reaches `showSignIn()` synchronously, while the script is still
   being evaluated, so anything `showSignIn()` reads must be a function, a `window.*` value set in the head, or a `const` declared
   ABOVE `boot()` (`COACH_WHATSAPP` was below it and sat in its temporal dead zone). The form is painted by an inline script, so a
-  throw looks like a working screen. Run `node scripts/headless/signin.js` after any change near sign-in; it taps every button on program.html and habits.html, with the Supabase library loading, never loading, failing once and arriving late (`_sbForSignIn()` is the sign-in's door to it; the copy in each app moves together).
+  throw looks like a working screen. Run `node scripts/headless/signin.js` after any change near sign-in; it taps every button on program.html, with the Supabase library loading, never loading, failing once and arriving late (`_sbForSignIn()` is the sign-in's door to it; the copy in each app moves together).
   Sign-in also signs out EVERY device of that athlete (supabase-js `signOut()` is global), and the first sign-in clears the stored
   first password: never test a login as an athlete unless you mean both.
 - **One finish, one email** (WK-04, 2026-09-27; `PROGRAM-APP.md` → *One finish*): rate, then **Done** finishes the

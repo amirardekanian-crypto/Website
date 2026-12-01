@@ -53,7 +53,7 @@ kudos at once (consent withdrawn). Amir ticks who is under 13 in coach.html (no 
 the Grand Slam, skins and every badge but the four marks left the server; each paying badge award became a nameless XP fact on its day, so all 35
 athletes kept exactly their XP, level and season points. Amir's word: "yes, go live with the cut".
 
-**Step 3, the light screens, is LIVE (2026-10-19)** (`PROGRAM-APP.md` → *Career, the lightest version*; `HABITS.md` → *Career screens off*).
+**Step 3, the light screens, is LIVE (2026-10-19)** (`PROGRAM-APP.md` → *Career, the lightest version*; the deleted AA Proof reference (2026-12-01), section *Career screens off*).
 Amir on the design page *Your Numbers* (https://claude.ai/artifact/6ZsZ5LsegSrJoT64ktnquK): *"go with
 your choices about your numbers"*: Direction A, the Scorecard (one card on Progress: the level and its bar, the four numbers 2 × 2 with the next
 mark; the goal under it; Your moments as a list), and the Crew tab arrives with the Bell in step 5, not before. **Share cards:** *"the cards are

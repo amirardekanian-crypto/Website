@@ -97,7 +97,7 @@ acting in this visit (a tick, Done) opens right then; a full-screen award not sh
 
 **The apps.** AA Proof: `catalogueOn()`, `catalogueReady()`, `awardMeasures()` + `phoneAwardsFrom()` (the phone's scoring of the phone-decidable entries,
 for the instant answer to a tick), `awardId()`, `phoneAwards()`, `checkCatalogueReveal()` (the one reveal), the shelf on Progress in four kinds of win,
-the four numbers on Today's card, the Grand Slam row in the Locker, award moments and wins-card lines, Proof-look share cards (`HABITS.md` → *Career
+the four numbers on Today's card, the Grand Slam row in the Locker, award moments and wins-card lines, Proof-look share cards (the deleted AA Proof reference (2026-12-01), section *Career
 Mode, phase 3 (the catalogue switch)*). Training app: `catalogueOnT()`, `careerMoves()` (the finish card's lines, at most three and "+N more"), the finished card's reward
 bands (`rwCountingBands()`, `collectRewardBands()`, `paintWinBand()`), `maybeRewardMoment()` / `rewardAfterAnswer()` through `openMoment()`, the four
 numbers and the nearest goal on Home's Career row, and `APP_GUIDE` (`PROGRAM-APP.md` → *Rewards on the finish card, the bands and the row*). **No new screen** (D13).

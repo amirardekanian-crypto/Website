@@ -27,7 +27,7 @@
 - Required keys: `athlete.id`, `athlete.firstName`, `athlete.lastName`, `currentCycleIndex`, `cycles`, `workouts`, `workouts.days`.
 - `athlete.id` must be lowercase `firstname_lastname` (appears in the URL and localStorage).
 - ⚠️ **`athlete.key` is RETIRED — do not generate one.** Athletes are authorised by a signed-in session now, not a secret in the file. See "How an athlete is authorised" below.
-- `athlete.tier` is `"free"` for a free Proof user and absent (or `"coached"`) for a coaching client. It is the **only** switch — `isFree()` in `habits.html` reads exactly this field.
+- `athlete.tier` is `"free"` for a free Proof user and absent (or `"coached"`) for a coaching client. It is the **only** switch — `isFree()` in `habits.html` reads exactly this field *(2026-12-01: AA Proof and `habits.html` are deleted; free sign-ups no longer exist, and the server keeps the field)*.
 - `currentCycleIndex` is 0-based. `0` means the athlete is on the first cycle in `cycles`.
 - Every `days[]` entry must have a **unique numeric** `id` (1, 2, 3…).
 - Every day must contain at least one `block`; every block must contain at least one `exercise`.
@@ -1274,7 +1274,7 @@ simply draws fewer cells. All 42 sessions were converted from `chips[]` to `rx` 
 {
   "id": "full-body-power", "title": "Full-Body Power",
   "category": "strength", "duration": "45 min", "equipment": "Barbell",
-  // Which habit "Mark as done" ticks in AA Proof. REQUIRED — see below.
+  // Which habit "Mark as done" ticks in the app. REQUIRED — see below.
   "countsAs": "strength",
   // Its MET, from a named 2024 Adult Compendium entry: what its Move minutes are worked out from. REQUIRED — see below.
   "met": { "value": 5.0, "code": "02052", "entry": "Resistance (weight) training, squats, deadlift, slow or explosive effort", "source": "2024 Adult Compendium" },
@@ -1361,7 +1361,7 @@ cue, and never *why the session is built this way*. That is what `intro` is for 
 
 #### `countsAs` — which habit a library workout ticks
 
-| Value | Ticks in AA Proof | For |
+| Value | Ticks in the app | For |
 |---|---|---|
 | `"strength"` | the **WORKOUT** habit | a real session: strength, conditioning, on-court speed (~25 min and up) |
 | `"mobility"` | the **MOBILITY** habit | a mobility flow or a physical recovery session (~10–20 min) |
@@ -1369,7 +1369,7 @@ cue, and never *why the session is built this way*. That is what `intro` is for 
 | `"none"` | nothing | a **warm-up** — part of a session, not a session |
 
 Every value here must exist in three places at once: this table, the whitelist in
-`log_library_session()`, and `LIB_TICKABLE` in `habits.html`. Add one to fewer than
+`log_library_session()`, and `LIB_TICKABLE` in `habits.html` (deleted 2026-12-01; the habits now live in `program.html` / `assets/js/habits-core.js`). Add one to fewer than
 all three and the server records a habit the client silently drops.
 
 **Required.** The server whitelists the value and falls through to "counts for
@@ -1377,7 +1377,7 @@ nothing" on anything it does not recognise, so omitting it is safe but silent.
 **Do not derive it from the category** — `on-court` holds both a speed session and
 a warm-up, and `conditioning` holds both an engine session and a run warm-up.
 When torn between `strength` and `mobility`, pick `mobility`: WORKOUT is 28.6% of
-the day score. Full reasoning: `supabase/stage28_library_sessions.sql`, `HABITS.md`.
+the day score. Full reasoning: `supabase/stage28_library_sessions.sql` (the old `HABITS.md` is deleted, 2026-12-01).
 
 #### `met` — the session's MET, for Move minutes (stage129, 2026-11-24)
 

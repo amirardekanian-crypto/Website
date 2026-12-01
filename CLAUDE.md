@@ -10,10 +10,8 @@ across the repo is [`MAP.md`](MAP.md).
   Exercise Physiology; 1000+ tennis & padel players). Sells premium individualised
   programmes (USD tiers: $70/1mo · $180/3mo · $300/6mo — see `Content/PRODUCT.md`)
   delivered through a private web app (`program.html`, a PWA), backed by Supabase.
-- **The free habit tracker is the top of the funnel.** `habits.html` (AA Proof) is offered
-  free to non-clients via `proof.html` (Instagram bio link, deliberately not in the nav).
-  They give a name, email and WhatsApp; Amir runs **`/proof-signup`** and they are live in
-  under two minutes. Free and coached athletes share **one board** (`HABITS.md` → *Two kinds of user*).
+- **Habits are part of the athlete app**, not a product of their own: the Today card and the
+  ring in `program.html`. AA Proof, the free tracker, was deleted 2026-12-01; there is no free tier.
 - **Two audiences, deliberately different** (don't force them identical — match *facts &
   features*, not wording):
   - **English** site = competitive **tennis/padel** players. Voice: sharp, athletic, evidence-based.
@@ -57,7 +55,7 @@ Each line is the short form. The file beside it holds the full wording, which is
   (their Inbox, English and Farsi), or `[no news]` in the message. → [`docs/rules/working-with-amir.md`](docs/rules/working-with-amir.md)
 - **Every article is also a TPS lesson** (Amir, 2026-11-24): whenever a blog goes out, the course gets its lesson in the
   same sitting, Farsi in the course's register plus its `course_en` twin, and Amir reads the Farsi. → [`docs/rules/seo.md`](docs/rules/seo.md)
-- **Run the hooks.** `git config core.hooksPath .githooks`, once per clone; a habits.html or
+- **Run the hooks.** `git config core.hooksPath .githooks`, once per clone; a program.html or
   sw.js commit that skips them has reached the live site before.
   → [`docs/rules/working-with-amir.md`](docs/rules/working-with-amir.md)
 
@@ -68,13 +66,12 @@ section. A reference `INDEX.md` is one line per section — read the index, open
 
 | The job | Open |
 |---|---|
-| **Find where anything lives in the app code** | [`docs/ref/line-map/`](docs/ref/line-map/program-app.md) — every top-level function with its line number, grouped by area, for `program.html`, `habits.html`, `coach.html` and `sw.js`, plus the named style blocks and the screens. Generated from the files themselves: jump by line, never grep-and-guess. Open this BEFORE any app change. |
+| **Find where anything lives in the app code** | [`docs/ref/line-map/`](docs/ref/line-map/program-app.md) — every top-level function with its line number, grouped by area, for `program.html`, `coach.html` and `sw.js`, plus the named style blocks and the screens. Generated from the files themselves: jump by line, never grep-and-guess. Open this BEFORE any app change. |
 | **Change an exercise card** (the card, its ⓘ, cues, pill, note) | [`docs/rules/program-app-look.md`](docs/rules/program-app-look.md) + [`docs/rules/program-app.md`](docs/rules/program-app.md) → the twins rule + rows 36 (*The working card*), 06 (*The Spine*) and 15 (*Every other screen in the Centre Court look*, which holds the About sheet) of [`PROGRAM-APP.md`](PROGRAM-APP.md) — about 45 KB in all, against 391 KB before |
 | **Change any other screen of the athlete app** | [`docs/rules/program-app-look.md`](docs/rules/program-app-look.md) + that screen's section from [`PROGRAM-APP.md`](PROGRAM-APP.md) |
 | **Change how a session is logged, saved or synced** | [`docs/rules/program-app.md`](docs/rules/program-app.md) + the set-log and session-queue sections from [`PROGRAM-APP.md`](PROGRAM-APP.md) |
 | **Change the recovery suggestions** (Footprint, The Last Word, Day Two, Back-to-Back, Matched Pair) | [`docs/rules/recovery.md`](docs/rules/recovery.md) + [`recovery/RECOVERY.md`](recovery/RECOVERY.md); the numbers and words are `recovery/*.toml`, then `python scripts/build_recovery.py` and `scripts/check_recovery.py` |
-| **Change the habits** (Today's card, the habit half of Progress, the list) | [`docs/rules/habits-in-app.md`](docs/rules/habits-in-app.md) + [`docs/rules/program-app-look.md`](docs/rules/program-app-look.md); the engine is generated, so a behaviour change goes in habits.html and `node scripts/build_habits_core.js` |
-| **Change AA Proof** (habits.html, being retired) | [`docs/rules/habits.md`](docs/rules/habits.md) + the tab or feature's section from [`HABITS.md`](HABITS.md); an XP number also means [`XP_SYSTEM.md`](XP_SYSTEM.md) |
+| **Change the habits** (Today's card, the habit half of Progress, the list) | [`docs/rules/habits-in-app.md`](docs/rules/habits-in-app.md) + [`docs/rules/program-app-look.md`](docs/rules/program-app-look.md); the engine is `assets/js/habits-core.js`, the one copy, edited by hand (`python scripts/check_xp_rules.py` holds its XP to the server) |
 | **Change the coach dashboard** | [`docs/rules/coach-dashboard.md`](docs/rules/coach-dashboard.md) + the section from [`COACH_DASHBOARD.md`](COACH_DASHBOARD.md); then `node scripts/headless/coach/run.js` |
 | **Change a rule both the coach and the athlete copy** | [`docs/rules/program-app.md`](docs/rules/program-app.md) → *Things that exist more than once*, then `scripts/check_twins.js` |
 | **Write or edit a programme** | the skill (`/program-design`, `/program-assemble`, `/program-edit`) + the RULE INDEX in [`.claude/COACHING-PRINCIPLES.md`](.claude/COACHING-PRINCIPLES.md) + [`docs/rules/coaching.md`](docs/rules/coaching.md). Never touch app code in the same run (PRC-1). |

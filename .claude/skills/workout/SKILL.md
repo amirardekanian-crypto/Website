@@ -296,7 +296,7 @@ workout file and fails a file with no `fa`). A change to the English is a change
 ### ⚠️ `countsAs` is required — decide it, don't omit it
 
 An athlete can press **Mark as done** at the foot of a library workout, and this
-field is the only thing that decides which habit that ticks in AA Proof:
+field is the only thing that decides which habit that ticks in the app:
 
 | `countsAs` | Ticks | Use it for |
 |---|---|---|
@@ -307,7 +307,7 @@ field is the only thing that decides which habit that ticks in AA Proof:
 
 ⚠️ MOBILITY and BREATHE are **add-on** habits and add-ons start OFF, so for most
 athletes these tick nothing until they opt in. That is handled — `renderLibOffer()`
-in `habits.html` offers to switch the habit on for three days after a session that
+in `habits.html` (deleted 2026-12-01; look in `program.html`) offers to switch the habit on for three days after a session that
 earned it. Nothing for you to do here, but do not "fix" it by marking a breath
 session `"strength"` to make it pay.
 

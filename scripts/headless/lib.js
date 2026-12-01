@@ -1,4 +1,4 @@
-// Headless harness for the two athlete apps, program.html and habits.html (AA Proof). Built during the
+// Headless harness for the athlete app, program.html. Built during the
 // Fresh Eyes work (2026-09-26/27) and kept here so a new session does not rebuild it.
 //
 // The apps cannot reach Supabase from a cloud container, so stub.js replaces supabase-js before any app
@@ -150,27 +150,6 @@ async function openProgram(browser, opts = {}) {
   return { ctx, p };
 }
 
-// habits.html (AA Proof), signed in as the same athlete, rendered. opts: w, h, dark, touch (default
-// on), prog, stub, cfg (merged into '<id>_hab_cfg'; the default is onboarded with the tour, install ask
-// and board sweep done), seed, url ('/habits.html?embed=1' for Home's strip).
-async function openProof(browser, opts = {}) {
-  const { ctx, p } = await context(browser, Object.assign({ touch: true }, opts));
-  const cfg = Object.assign({ onboarded: true, toured: true, installAsked: true, boardSwept: true, updatedAt: Date.now() },
-    opts.dark ? { dark: true } : {}, opts.cfg || {});   // CFG.dark is Proof's own theme switch
-  await p.evaluate(([prog, id, cfg, seed, stub]) => {
-    localStorage.clear();
-    localStorage.setItem('__stubcfg', JSON.stringify(Object.assign({ mode: 'online', program: prog, session: { user: { id: 'u' } }, identity: id }, stub)));
-    localStorage.setItem('sb-bvipfipbdcyqnbczjmaq-auth-token', '{}');
-    localStorage.setItem(id + '_hab_cfg', JSON.stringify(cfg));
-    Object.entries(seed).forEach(([k, v]) => localStorage.setItem(id + k, typeof v === 'string' ? v : JSON.stringify(v)));
-  }, [opts.prog || fixture(), ID, cfg, opts.seed || {}, opts.stub || {}]);
-  await p.goto(BASE + (opts.url || '/habits.html'), { waitUntil: 'domcontentloaded' });
-  // The strip on Home (?embed=1) is one row of chips since 2026-10-19: a short roster is under 200 characters, so a chip counts as content too.
-  await p.waitForFunction(() => document.getElementById('app') && (document.getElementById('app').textContent.length > 200 || !!document.querySelector('#app .e-chips')), null, { timeout: 20000 });
-  await p.waitForTimeout(400);
-  return { ctx, p };
-}
-
 // A card in the open day view, by exercise name, as an expression to use inside p.evaluate(`...`).
 const card = nm => `[...document.querySelectorAll('#day-view .checklist-item')].find(c => c.querySelector('.item-name').textContent.trim() === ${JSON.stringify(nm)})`;
 
@@ -196,4 +175,4 @@ function outDir() {
   return dir;
 }
 
-module.exports = { BASE, ID, STUB, launch, fixture, SPINE, HISTORY, library, openProgram, openProof, card, checker, outDir, past, NO_EMBLEMS };
+module.exports = { BASE, ID, STUB, launch, fixture, SPINE, HISTORY, library, openProgram, card, checker, outDir, past, NO_EMBLEMS };

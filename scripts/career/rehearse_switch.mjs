@@ -67,9 +67,8 @@ function addDays(day, n) { const d = new Date(day + 'T00:00:00Z'); d.setUTCDate(
 const ms = async (fn) => { const t = Date.now(); const r = await fn(); return [r, Date.now() - t]; };
 
 // The server's answers to what the two phones copy (P13, P17), on fixed inputs: scripts/career/xp_cases.json. Run with the XP switch on.
-//   levels    career_level() over XP values that cross levels, ranks and a prestige (habits.html levelInfo() on the career's curve,
-//             program.html careerLevelOf())
-//   paid      one value of one habit on one day, through hab_xp() with career_paid_rules(): the WORKOUT habit pays 0 (habits.html paidXp())
+//   levels    career_level() over XP values that cross levels, ranks and a prestige (program.html careerLevelOf())
+//   paid      one value of one habit on one day, through hab_xp() with career_paid_rules(): the WORKOUT habit pays 0
 //   sessions  career_session_want()'s facts for a session as the app saves it (program.html careerFullLog(), careerCheckin(), the early rule)
 const CASE_XP = [0, 1, 399, 400, 401, 989, 990, 991, 1720, 5000, 9999, 10000, 25000, 47260, 60000, 99999, 123456, 250000, 400000, 750000, 1000000];
 const CASE_PAID = [['strength', 1], ['strength', 0.5], ['steps', 10000], ['steps', 5000], ['steps', 12000], ['sleep', 7.5], ['sleep', 6], ['fuel', 3],
@@ -135,7 +134,7 @@ async function serverCases(db, today) {
   return {
     about: 'What the two phones copy from the server in Career Mode phase 2 (P13, P17), and the server\'s own answers on fixed inputs. Written by '
       + 'node scripts/career/rehearse_switch.mjs --write-cases (the rehearsal checks them every run); held by scripts/check_twins.js against '
-      + 'habits.html (levelInfo() on the career\'s curve, paidXp()) and program.html (careerLevelOf(), careerFullLog(), careerCheckin(), the early rule). '
+      + 'program.html (careerLevelOf(), careerFullLog(), careerCheckin(), the early rule). '
       + 'levels: career_level(). paid: hab_xp() of one value on one day with career_paid_rules() and the XP switch on (the WORKOUT habit pays 0). '
       + 'sessions: the facts career_session_want() makes of a session as the app saves it. Change a rule on both sides, then here.',
     rules: { level: rules.level },
@@ -353,7 +352,7 @@ async function main() {
 
   section('3b. the twins\' cases: what the phones copy, answered by the server (scripts/career/xp_cases.json)');
   // The curve (career_level()), a value's daily XP with the switch on (hab_xp() with career_paid_rules()), and a session's own facts
-  // (career_session_want()). scripts/check_twins.js holds habits.html and program.html to these answers; this holds the answers to the server.
+  // (career_session_want()). scripts/check_twins.js holds program.html to these answers; this holds the answers to the server.
   const casesNow = await serverCases(db, today);
   const casesFile = path.join(ROOT, 'scripts', 'career', 'xp_cases.json');
   if (args.includes('--write-cases')) {

@@ -2,23 +2,23 @@
 //
 // supabase-js decides by the PHONE'S clock whether a token has expired. An Irancell iPhone 89 minutes behind kept sending an hour-old token and the server answered
 // 401 "JWT expired" for an hour and a half of every cycle; program.html read that as a refusal ("Plan not available") and threw the saved plan away. Each of the four
-// apps (program.html, habits.html, tennis/app/app.js, tennis-testing/app/app.js) now hands createClient a fetch, fetchRetryExpired(), that refreshes the session once on
+// apps (program.html, tennis/app/app.js, tennis-testing/app/app.js) now hands createClient a fetch, fetchRetryExpired(), that refreshes the session once on
 // that answer and repeats the call.
 //
-// This test cuts the function out of all four files, requires them to be the same text, and runs the REAL supabase-js (the bundle the course app ships,
+// This test cuts the function out of all three files, requires them to be the same text, and runs the REAL supabase-js (the bundle the course app ships,
 // tennis/app/lib/supabase.js) through it against a mock server that knows which token it still accepts. The first scenario is the field report; the control
-// shows the same client WITHOUT the fetch failing as the field did. No browser, no network, no database. Pre-commit guard 18 runs it when one of the four files changes.
+// shows the same client WITHOUT the fetch failing as the field did. No browser, no network, no database. Pre-commit guard 18 runs it when one of the three files changes.
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
-const FILES = ['program.html', 'habits.html', 'tennis/app/app.js', 'tennis-testing/app/app.js'];
+const FILES = ['program.html', 'tennis/app/app.js', 'tennis-testing/app/app.js'];
 let passed = 0, failed = 0;
 function check(name, ok, detail) {
   if (ok) { passed++; console.log('ok   ' + name); }
   else { failed++; console.log('FAIL ' + name + (detail ? '\n       ' + String(detail).split('\n').join('\n       ') : '')); }
 }
 
-// ── the four copies are one function ─────────────────────────────────────────────────────────────────────────────────────
+// ── the three copies are one function ─────────────────────────────────────────────────────────────────────────────────────
 function extract(src) {
   const start = src.indexOf('function fetchRetryExpired(getClient) {');
   if (start < 0) return null;
@@ -35,17 +35,17 @@ for (const f of FILES) {
   sources[f] = fs.readFileSync(path.join(ROOT, f), 'utf8');
   fns[f] = extract(sources[f]);
 }
-check('all four apps define fetchRetryExpired()', FILES.every(f => fns[f]), FILES.filter(f => !fns[f]).join(', '));
+check('all three apps define fetchRetryExpired()', FILES.every(f => fns[f]), FILES.filter(f => !fns[f]).join(', '));
 if (!FILES.every(f => fns[f])) { console.log(`\n${passed} passed, ${failed} failed`); process.exit(1); }
 const same = FILES.every(f => norm(fns[f]) === norm(fns[FILES[0]]));
-check('the four copies are the same text (change one, change all)', same, FILES.filter(f => norm(fns[f]) !== norm(fns[FILES[0]])).join(', ') + ' differ from ' + FILES[0]);
+check('the three copies are the same text (change one, change all)', same, FILES.filter(f => norm(fns[f]) !== norm(fns[FILES[0]])).join(', ') + ' differ from ' + FILES[0]);
 for (const f of FILES) {
   const lines = sources[f].split('\n').filter(l => /\.createClient\(SB_URL, SB_KEY/.test(l));
   check(`${f}: every createClient(SB_URL, SB_KEY …) is given the retrying fetch`, lines.length >= 1 && lines.every(l => /global: \{ fetch: fetchRetryExpired\(\(\) => /.test(l)), lines.join('\n'));
 }
 
 // ── the real library, a mock server ──────────────────────────────────────────────────────────────────────────────────────
-// SUPABASE_LIB=<a supabase-js UMD build> runs the same vectors on another version (program.html and habits.html load our own copy, /assets/js/supabase-2.117.3.js, and coach.html the same version from jsDelivr).
+// SUPABASE_LIB=<a supabase-js UMD build> runs the same vectors on another version (program.html loads our own copy, /assets/js/supabase-2.117.3.js, and coach.html the same version from jsDelivr).
 vm.runInThisContext(fs.readFileSync(process.env.SUPABASE_LIB || path.join(ROOT, 'tennis/app/lib/supabase.js'), 'utf8'));   // → a global named supabase
 const lib = globalThis.supabase;
 check('the real supabase-js bundle loads', lib && typeof lib.createClient === 'function');

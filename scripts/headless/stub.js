@@ -1,5 +1,5 @@
 // A fake supabase-js for the headless checks (scripts/headless/). Injected before any app script
-// runs (Playwright's addInitScript), so program.html and habits.html never reach the network.
+// runs (Playwright's addInitScript), so program.html never reaches the network.
 // Its config lives in localStorage '__stubcfg', so every navigation (and Proof's iframe on Home)
 // picks it up; window.__STUB can be changed live. Config: mode ('online' | 'offline' | 'nostatus' |
 // '5xx' | 'refuse' | 'empty'), program (what get_program answers), demo, progress, session

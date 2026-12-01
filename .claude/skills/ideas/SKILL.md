@@ -1,6 +1,6 @@
 ---
 name: ideas
-description: Come up with product ideas for Amir's apps (program.html, coach.html, the TPS course app, the testing app, AA Proof) as a product strategist and UX designer — ideas grounded in what the apps and their data already hold, not generic fitness-app features. Use whenever Amir asks for ideas, features, "what could we add", "what's missing", "how do we make it better", a brainstorm, or a product review of any app. Reads the idea bank and his taste notes first so no idea is pitched twice.
+description: Come up with product ideas for Amir's apps (program.html, coach.html, the TPS course app, the testing app) as a product strategist and UX designer — ideas grounded in what the apps and their data already hold, not generic fitness-app features. Use whenever Amir asks for ideas, features, "what could we add", "what's missing", "how do we make it better", a brainstorm, or a product review of any app. Reads the idea bank and his taste notes first so no idea is pitched twice.
 ---
 
 # Ideas — product strategy for the coaching system
