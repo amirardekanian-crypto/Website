@@ -1,0 +1,1470 @@
+{
+ "_about": "The course's functions and their homes in program.html. Read course/PARITY.md first. Every id in course/inventory.md is covered by exactly the rows that list it.",
+ "rows": [
+  {
+   "id": "START-01",
+   "area": "Start",
+   "what": "Opening the course lands on its cover (name, level, length) with one button to the week to do now: «شروع هفتهٔ ۱» first, «ادامه: هفتهٔ N» after",
+   "covers": [
+    "ST-01",
+    "ST-02",
+    "ST-03",
+    "PW-14"
+   ],
+   "course": "viewStart, lastWeek, rememberWeek",
+   "home": "Home: Next up and the This cycle card (PA 16, PA 25), with the course's name and cover in the course edition",
+   "status": "upgrade",
+   "step": 4,
+   "checks": [
+    "test:scripts/headless/next-up.js",
+    "test:scripts/headless/home-progress.js",
+    "parity:start-cover"
+   ]
+  },
+  {
+   "id": "START-02",
+   "area": "Start",
+   "what": "The course's introduction paragraphs (what it is, not your doctor or coach, your choice)",
+   "covers": [
+    "ST-05"
+   ],
+   "course": "viewStart (start.intro)",
+   "home": "A course start page (new), reached from Home and the guide",
+   "status": "build",
+   "step": 4,
+   "checks": [
+    "parity:start-page"
+   ]
+  },
+  {
+   "id": "START-03",
+   "area": "Start",
+   "what": "Safety: read before the first session: the screening list, the doctor question, the red flags and the emergency number",
+   "covers": [
+    "ST-10"
+   ],
+   "course": "viewStart (start.safety)",
+   "home": "The course start page; one tap from every session",
+   "status": "build",
+   "step": 4,
+   "checks": [
+    "parity:start-safety"
+   ]
+  },
+  {
+   "id": "START-04",
+   "area": "Start",
+   "what": "Who the course is for",
+   "covers": [
+    "ST-11"
+   ],
+   "course": "viewStart (start.whoFor)",
+   "home": "The course start page",
+   "status": "build",
+   "step": 4,
+   "checks": [
+    "parity:start-whofor"
+   ]
+  },
+  {
+   "id": "START-05",
+   "area": "Start",
+   "what": "The under-16 rules (an adult present, the teen limits, turning 16 mid-course), highlighted for an under-16 buyer",
+   "covers": [
+    "ST-12"
+   ],
+   "course": "viewStart (start.u16)",
+   "home": "The course start page, highlighted on an under-16 account",
+   "status": "build",
+   "step": 4,
+   "checks": [
+    "parity:start-u16"
+   ]
+  },
+  {
+   "id": "START-06",
+   "area": "Start",
+   "what": "How the course works: five numbered rows",
+   "covers": [
+    "ST-13"
+   ],
+   "course": "viewStart (start.howToUse)",
+   "home": "The course start page",
+   "status": "build",
+   "step": 4,
+   "checks": [
+    "parity:start-howto"
+   ]
+  },
+  {
+   "id": "START-07",
+   "area": "Start",
+   "what": "Links straight to a part of the start page (#/start/safety, whofor, u16, howto) that Amir can send on WhatsApp",
+   "covers": [
+    "ST-14"
+   ],
+   "course": "viewStart(anchor), route",
+   "home": "Deep links to the course start page's parts",
+   "status": "build",
+   "step": 4,
+   "checks": [
+    "parity:start-deeplinks"
+   ]
+  },
+  {
+   "id": "START-08",
+   "area": "Start",
+   "what": "Choose the version (16+ or under 16), change it any time, and every week, session and exercise page follows it",
+   "covers": [
+    "ST-06",
+    "ST-07",
+    "ST-08",
+    "ST-15",
+    "ST-16",
+    "ST-18",
+    "ST-19"
+   ],
+   "course": "setupControls, viewSetup, versionLine, cur, sessionsFor",
+   "home": "The version lives on the account (server), set at sign-up from the buyer's age; a self-serve switch in Settings changes it from the next block",
+   "status": "build",
+   "step": 3,
+   "checks": [
+    "parity:version-switch"
+   ],
+   "note": "Proposed: keep a self-serve switch, so the function is not lost; the course says a player who turns 16 moves at the next block."
+  },
+  {
+   "id": "START-09",
+   "area": "Start",
+   "what": "A settings button and a help button (؟) on the main screens",
+   "covers": [
+    "ST-04"
+   ],
+   "course": "banner (o.gear, o.help)",
+   "home": "The account sheet and the guide (PA 41, PA 42; openAccount, openHelp)",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "test:scripts/headless/sheets-notices.js"
+   ]
+  },
+  {
+   "id": "START-10",
+   "area": "Start",
+   "what": "Five sections one tap away: Start, Programme, Exercises, Learn, Tests",
+   "covers": [
+    "ST-20"
+   ],
+   "course": "index.html nav, setTab",
+   "home": "program.html's tab bar; where Programme, Exercises, Learn and Tests sit in it is a design round (2 or 3 directions)",
+   "status": "build",
+   "step": 2,
+   "checks": [
+    "parity:nav-reach"
+   ],
+   "note": "The check: every course section is reachable within two taps of the tab bar."
+  },
+  {
+   "id": "START-11",
+   "area": "Start",
+   "what": "Ordinary navigation: folds open and close, back goes back, a new screen starts at the top, an unknown address goes home, a loading line",
+   "covers": [
+    "ST-21",
+    "ST-23",
+    "ST-24",
+    "ST-25",
+    "ST-26",
+    "PW-13",
+    "PW-18",
+    "PW-19",
+    "EX-10",
+    "LE-09",
+    "TE-12"
+   ],
+   "course": "acc, route, BACK",
+   "home": "program.html's own navigation (Back closes the top layer, PA 26)",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "test:scripts/headless/smoke.js",
+    "test:scripts/headless/sheets-notices.js",
+    "test:scripts/headless/guided-rest.js",
+    "test:scripts/headless/library.js"
+   ],
+   "note": "program.html has no addresses for most screens, so 'an unknown address goes home' has nothing to match: the app simply opens on Home."
+  },
+  {
+   "id": "START-12",
+   "area": "Start",
+   "what": "A leftover sample banner in the page (not a buyer function)",
+   "covers": [
+    "ST-22"
+   ],
+   "course": "index.html .sample-bar",
+   "home": "Nothing",
+   "status": "dev",
+   "step": 1,
+   "checks": []
+  },
+  {
+   "id": "PLAN-01",
+   "area": "Plan",
+   "what": "Every week has its own sessions and doses: sets, reps and RPE change week by week inside a block",
+   "covers": [
+    "PW-07"
+   ],
+   "course": "programme.weeks[].plans[age], sessionsFor",
+   "home": "Weekly doses on the card (rx.weeks) and days that belong to some weeks only (COURSE-MOVE-PLAN section 3)",
+   "status": "build",
+   "step": 2,
+   "checks": [
+    "parity:weekly-doses"
+   ],
+   "decided": "Amir, 2026-12-01: \"i think we need to add that feature or change the build, so we can prescribe different sets/reps/effort structure\""
+  },
+  {
+   "id": "PLAN-02",
+   "area": "Plan",
+   "what": "The whole road on one screen: 4 blocks with name, goal line and picture, 16 week tiles, the test weeks captioned, every week openable",
+   "covers": [
+    "PW-01",
+    "PW-02",
+    "PW-03",
+    "PW-04"
+   ],
+   "course": "viewProgramme",
+   "home": "The Game Plan road (PA 18, PA 51) with blocks as cycles and a tile per week",
+   "status": "upgrade",
+   "step": 2,
+   "checks": [
+    "parity:road-weeks"
+   ]
+  },
+  {
+   "id": "PLAN-03",
+   "area": "Plan",
+   "what": "A week's page: the block's picture, the week's title, Amir's note for the week, the three core sessions, then the add-ons",
+   "covers": [
+    "PW-05",
+    "PW-06"
+   ],
+   "course": "viewWeek",
+   "home": "A week page from the road; the note is cycles[n].weekNotes (PA 03)",
+   "status": "upgrade",
+   "step": 2,
+   "checks": [
+    "test:scripts/headless/week-notes.js",
+    "parity:week-page"
+   ]
+  },
+  {
+   "id": "PLAN-04",
+   "area": "Plan",
+   "what": "A session's row on its week: its letter, title, place (gym, court, home), minutes and how many exercises",
+   "covers": [
+    "PW-08"
+   ],
+   "course": "sessionCard",
+   "home": "The day row, with new fields place and minutes on a day",
+   "status": "upgrade",
+   "step": 3,
+   "checks": [
+    "parity:day-place-minutes"
+   ]
+  },
+  {
+   "id": "PLAN-05",
+   "area": "Plan",
+   "what": "Add-on sessions: optional, each saying who it is for, with a guide to how many to do by tennis days a week",
+   "covers": [
+    "PW-09",
+    "PW-11"
+   ],
+   "course": "sessionCard (addon), viewWeek (addonGuide)",
+   "home": "Optional days (stage109, PA: optional day) plus forWhom and the week's guide card",
+   "status": "upgrade",
+   "step": 3,
+   "checks": [
+    "test:scripts/headless/optional-day.js",
+    "parity:addon-guide"
+   ]
+  },
+  {
+   "id": "PLAN-06",
+   "area": "Plan",
+   "what": "The test day takes Court B's place in weeks 4, 8, 12 and 16; its row says how many tests; its page lists the tests in order with what to record",
+   "covers": [
+    "PW-10",
+    "PW-15",
+    "PW-16",
+    "PW-17",
+    "SE-18"
+   ],
+   "course": "sessionCard (test), viewTestDay",
+   "home": "A day in some weeks only (step 2) using the one shared test day (step 5)",
+   "status": "build",
+   "step": 5,
+   "checks": [
+    "parity:test-day-week"
+   ],
+   "decided": "Amir, 2026-12-01: \"the tests, as we talked about should have the same warm-up and same instruction\""
+  },
+  {
+   "id": "SESS-01",
+   "area": "Session",
+   "what": "A session's cover: its room's picture, week and session, minutes, place and version, with one green button to start step by step",
+   "covers": [
+    "SE-01",
+    "SE-02"
+   ],
+   "course": "viewSession",
+   "home": "The day screen (PA 30) and Guided's entry (PA 31); the room picture by place",
+   "status": "upgrade",
+   "step": 3,
+   "checks": [
+    "test:scripts/headless/guided-rest.js",
+    "parity:day-cover-place"
+   ],
+   "note": "The day's picture comes from its title today (dayImageCategory), not from a place."
+  },
+  {
+   "id": "SESS-02",
+   "area": "Session",
+   "what": "The warm-up as one row that opens into a ticked list (ticks not saved), each move linking to its exercise",
+   "covers": [
+    "SE-03",
+    "SE-04"
+   ],
+   "course": "warmCard, warmRows",
+   "home": "Warm-ups: a row per move with its circle on the day, one list in Guided (PA 40); the ticks are saved and count",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "test:scripts/headless/one-circle.js",
+    "test:scripts/headless/guided-rest.js"
+   ],
+   "decided": "Amir, 2026-12-01: \"we are gonna save the training log , habits and everything to make the client acountable\"",
+   "note": "Better than the course: the ticks are kept, because the course now saves everything."
+  },
+  {
+   "id": "SESS-03",
+   "area": "Session",
+   "what": "Exercises in titled groups, each group's code (P1, L2) quiet at the end",
+   "covers": [
+    "SE-05"
+   ],
+   "course": "viewSession",
+   "home": "Blocks with names on the day (SCHEMA blocks)",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "parity:day-block-titles"
+   ],
+   "note": "The quiet slot code (P1, L2) is not drawn; the block's name carries the meaning. No test reads the block titles yet."
+  },
+  {
+   "id": "SESS-04",
+   "area": "Session",
+   "what": "An exercise row: number, English name, the dose line, and opening it shows the dose grid, the coach's note, the video and the facts",
+   "covers": [
+    "SE-06",
+    "SE-07",
+    "SE-10",
+    "SE-15",
+    "SE-16"
+   ],
+   "course": "exRow, doseLine, statsGrid, exFacts",
+   "home": "The working card (PA 36) and rx (PA 02)",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "test:scripts/headless/love-all-words-a.js",
+    "test:scripts/headless/smoke.js",
+    "test:scripts/headless/howto-steps.js"
+   ]
+  },
+  {
+   "id": "SESS-05",
+   "area": "Session",
+   "what": "Dose words in Farsi: minutes, seconds, metres, kilos, each side, each leg, each arm; rest as minutes or m:ss",
+   "covers": [
+    "SE-08",
+    "SE-09"
+   ],
+   "course": "faU, faPer, fmtRest",
+   "home": "The Farsi word lists (scripts/i18n/fa) over rx; rx.side says only 'each side'",
+   "status": "upgrade",
+   "step": 3,
+   "checks": [
+    "parity:fa-dose-words"
+   ],
+   "note": "'each leg' and 'each arm' don't exist in program.html: rx.side needs the two words, or the course's cards lose them."
+  },
+  {
+   "id": "SESS-06",
+   "area": "Session",
+   "what": "An exercise's facts: why, on court, how to do it, cues and the one fault, easier and harder",
+   "covers": [
+    "SE-11"
+   ],
+   "course": "exFacts",
+   "home": "The About sheet from the Spine (PA 06, PA 15)",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "test:scripts/headless/about-sheet.js",
+    "test:scripts/headless/howto-steps.js"
+   ]
+  },
+  {
+   "id": "SESS-07",
+   "area": "Session",
+   "what": "From an opened row: the exercise's full page, and the test's guide when the exercise is a test",
+   "covers": [
+    "SE-12",
+    "SE-14"
+   ],
+   "course": "exRow links",
+   "home": "The About sheet from the card (exists); the test link (step 5)",
+   "status": "upgrade",
+   "step": 5,
+   "checks": [
+    "parity:card-test-link"
+   ]
+  },
+  {
+   "id": "SESS-08",
+   "area": "Session",
+   "what": "A choice of main lift: «یا Barbell Back Squat», with a link to the other lift",
+   "covers": [
+    "SE-13",
+    "SE-19"
+   ],
+   "course": "altEx, altLine",
+   "home": "rx gets an alternative exId; the card shows \"or …\" and logs under the one done",
+   "status": "build",
+   "step": 3,
+   "checks": [
+    "parity:alt-lift"
+   ]
+  },
+  {
+   "id": "SESS-09",
+   "area": "Session",
+   "what": "Named rounds (games, «گیم») with their own rest between rounds, everywhere: dose, set label, rest",
+   "covers": [
+    "SB-25",
+    "SB-13"
+   ],
+   "course": "roundName, setDone",
+   "home": "Circuits' rx.rounds plus a new rx.roundName",
+   "status": "build",
+   "step": 3,
+   "checks": [
+    "parity:round-name"
+   ]
+  },
+  {
+   "id": "STEP-01",
+   "area": "Step by step",
+   "what": "Step by step: one exercise at a time, where you are and progress at the top, close, back and next, sets as dots, one main button, the rest ring, skip rest, beeps and a buzz at the end of rest, the next set by itself",
+   "covers": [
+    "SB-01",
+    "SB-02",
+    "SB-09",
+    "SB-10",
+    "SB-11",
+    "SB-12",
+    "SB-14",
+    "SB-16",
+    "SB-17",
+    "SB-18",
+    "SB-20",
+    "SB-22"
+   ],
+   "course": "openStep, renderStep, setDone, tickRest, beep",
+   "home": "Guided (PA 37) and the rest timer (PA 32); sets show as a pill, 'Set 1 of 3'",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "test:scripts/headless/guided-rest.js",
+    "parity:rest-beep"
+   ]
+  },
+  {
+   "id": "STEP-02",
+   "area": "Step by step",
+   "what": "+15 seconds on a running rest",
+   "covers": [
+    "SB-15"
+   ],
+   "course": "click add15",
+   "home": "The rest timer's +15s (addTimerSeconds)",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "test:scripts/headless/guided-rest.js"
+   ]
+  },
+  {
+   "id": "STEP-03",
+   "area": "Step by step",
+   "what": "The warm-up timed as a whole: one countdown (minutes from the warm-up's title, 10 if none), start, pause, resume, again, a beep at zero, right after the screen was off",
+   "covers": [
+    "SB-03",
+    "SB-04",
+    "SB-05",
+    "SB-06",
+    "SB-07",
+    "SB-08"
+   ],
+   "course": "renderWarmStep, warmSeconds, toggleWarm, tickWarm",
+   "home": "A timed warm-up row already counts down on the hold screen (holdGate); Guided's warm-up step needs one countdown for the whole list, with pause",
+   "status": "upgrade",
+   "step": 3,
+   "checks": [
+    "test:scripts/headless/timed-rows.js",
+    "parity:warmup-timer"
+   ]
+  },
+  {
+   "id": "STEP-04",
+   "area": "Step by step",
+   "what": "The screen stays on during step by step",
+   "covers": [
+    "SB-21"
+   ],
+   "course": "keepAwake",
+   "home": "A wake lock for the whole of Guided (today only during a rest or a hold: restWake, holdWake)",
+   "status": "upgrade",
+   "step": 3,
+   "checks": [
+    "parity:guided-wake",
+    "manual:open Guided on a phone and leave it 2 minutes between sets; the screen stays on"
+   ],
+   "note": "A gap for 1:1 athletes too: between sets the screen can sleep."
+  },
+  {
+   "id": "STEP-05",
+   "area": "Step by step",
+   "what": "The exercise's video inside the step",
+   "covers": [
+    "SB-24"
+   ],
+   "course": "renderStep (videoBlock)",
+   "home": "Guided carries the card's video, steps and cues",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "test:scripts/headless/youtube.js",
+    "test:scripts/headless/howto-steps.js"
+   ]
+  },
+  {
+   "id": "STEP-06",
+   "area": "Step by step",
+   "what": "The end of a session: a cover saying it's done, and close",
+   "covers": [
+    "SB-19",
+    "SB-23"
+   ],
+   "course": "renderStep (done)",
+   "home": "The finish card (PA 38), which now also saves the session",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "test:scripts/headless/day-finish.js"
+   ],
+   "decided": "Amir, 2026-12-01: \"we are gonna save the training log , habits and everything to make the client acountable\""
+  },
+  {
+   "id": "STEP-07",
+   "area": "Step by step",
+   "what": "An address that opens step by step at a given exercise (used by the tour)",
+   "covers": [
+    "SE-17"
+   ],
+   "course": "route (step/N)",
+   "home": "The new tour's own way in",
+   "status": "dev",
+   "step": 11,
+   "checks": []
+  },
+  {
+   "id": "EXER-01",
+   "area": "Exercises",
+   "what": "The exercise library: count, search where every word must match (Farsi letters folded, body parts in Farsi), category chips, sorted, an empty-result line",
+   "covers": [
+    "EX-01",
+    "EX-02",
+    "EX-03",
+    "EX-04",
+    "EX-05",
+    "EX-06"
+   ],
+   "course": "viewExercises, exMatches, exListHtml",
+   "home": "Library → Exercises (In your plan, pattern chips, search)",
+   "status": "upgrade",
+   "step": 7,
+   "checks": [
+    "test:scripts/headless/library.js",
+    "parity:library-search-fa"
+   ]
+  },
+  {
+   "id": "EXER-02",
+   "area": "Exercises",
+   "what": "An exercise's full page: also equipment, a no-equipment alternative, the body parts it loads, its impact, and the under-16 line",
+   "covers": [
+    "EX-07",
+    "EX-11"
+   ],
+   "course": "viewExercise, exFacts(full)",
+   "home": "The About sheet shows equipment and the body parts loaded; it needs a no-equipment line, a teen line and Farsi equipment",
+   "status": "upgrade",
+   "step": 7,
+   "checks": [
+    "parity:about-course-fields"
+   ]
+  },
+  {
+   "id": "EXER-03",
+   "area": "Exercises",
+   "what": "On an exercise's page, every week and session of the course that uses it, each a link",
+   "covers": [
+    "EX-08"
+   ],
+   "course": "viewExercise (uses)",
+   "home": "The About sheet's In your plan, across all the course's weeks",
+   "status": "upgrade",
+   "step": 2,
+   "checks": [
+    "parity:about-in-plan-weeks"
+   ]
+  },
+  {
+   "id": "EXER-04",
+   "area": "Exercises",
+   "what": "Videos: ▶ plays inside the app, a note that Iran may need a VPN, «باز کردن در یوتیوب» under every player, every YouTube link shape, the Spine's video first",
+   "covers": [
+    "EX-12",
+    "EX-13",
+    "EX-14",
+    "EX-15"
+   ],
+   "course": "videoBlock, ytWatch, ytId, videoFor",
+   "home": "ytVideoId and the Open in YouTube bar; no note on the player that Iran may need a VPN",
+   "status": "upgrade",
+   "step": 7,
+   "checks": [
+    "test:scripts/headless/youtube.js",
+    "parity:video-vpn-note"
+   ]
+  },
+  {
+   "id": "EXER-05",
+   "area": "Exercises",
+   "what": "Exercise texts in Farsi from the Spine (steps, cues, purpose, on court, video), kept on the phone for offline",
+   "covers": [
+    "EX-16",
+    "EX-17",
+    "EX-18"
+   ],
+   "course": "applySpine, refreshSpine",
+   "home": "spineFaOverlay and spinecache_fa, re-applied offline by loadSpineCache (docs/rules/farsi-app.md)",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "parity:spine-fa-offline"
+   ]
+  },
+  {
+   "id": "EXER-06",
+   "area": "Exercises",
+   "what": "An exercise's impact: a pill saying jumping, landing, running or no impact",
+   "covers": [
+    "EX-07",
+    "LF-21"
+   ],
+   "course": "exFacts (IMPACT_FA)",
+   "home": "The Spine holds impact, but Amir took it off the About sheet (2026-10-12, the Changeover)",
+   "status": "decide",
+   "step": 7,
+   "checks": [
+    "parity:about-impact"
+   ],
+   "note": "The course shows it; program.html deliberately doesn't. Keep it off (his earlier call), or show it for course buyers?"
+  },
+  {
+   "id": "LEARN-01",
+   "area": "Learn",
+   "what": "The lessons: shelves by group with a picture, numbered in reading order, a summary, «برای: والدین» only where the reader differs",
+   "covers": [
+    "LE-01",
+    "LE-02",
+    "LE-03",
+    "LE-10",
+    "LE-12"
+   ],
+   "course": "viewLearn, lessonsOrdered",
+   "home": "Library → Playbook, with the course's lessons as a track in its order and groups (merged, not copied)",
+   "status": "build",
+   "step": 6,
+   "checks": [
+    "parity:lessons-track"
+   ]
+  },
+  {
+   "id": "LEARN-02",
+   "area": "Learn",
+   "what": "A lesson's page: cover picture, «درس N» and its group, then headings, paragraphs, lists, numbered steps, a highlighted callout and a warning card",
+   "covers": [
+    "LE-05",
+    "LE-06",
+    "LE-07",
+    "LE-11"
+   ],
+   "course": "viewLesson, tx",
+   "home": "A Playbook item's page, which learns callout and warn",
+   "status": "upgrade",
+   "step": 6,
+   "checks": [
+    "parity:lesson-sections"
+   ]
+  },
+  {
+   "id": "TEST-01",
+   "area": "Tests",
+   "what": "The tests: why we test, the test-day rules (ready list, order and rests, the warm-up, the two-day split), the test-day tests in order and the optional ones",
+   "covers": [
+    "TE-01",
+    "TE-02",
+    "TE-03",
+    "TE-04",
+    "TE-05"
+   ],
+   "course": "viewTests, testDayBody",
+   "home": "A tests place in the app (where it sits is part of the START-10 design round) with the one shared test day",
+   "status": "build",
+   "step": 5,
+   "checks": [
+    "parity:tests-list"
+   ],
+   "decided": "Amir, 2026-12-01: \"the tests, as we talked about should have the same warm-up and same instruction\""
+  },
+  {
+   "id": "TEST-02",
+   "area": "Tests",
+   "what": "A test's guide: why, caution, the RM guide, equipment, setup, the helper's job, steps, tries, what to record, mistakes, keep it the same, real change, when; tables that scroll inside their box",
+   "covers": [
+    "TE-06",
+    "TE-07",
+    "TE-08"
+   ],
+   "course": "viewTest",
+   "home": "A test's sheet (like an exercise's About sheet)",
+   "status": "build",
+   "step": 5,
+   "checks": [
+    "parity:test-guide"
+   ]
+  },
+  {
+   "id": "TEST-03",
+   "area": "Tests",
+   "what": "The results sheet for each test, and printing it",
+   "covers": [
+    "TE-09",
+    "TE-10"
+   ],
+   "course": "viewTest (sheet), print",
+   "home": "Results typed in and saved on the server, with a page of my results that prints",
+   "status": "upgrade",
+   "step": 5,
+   "checks": [
+    "parity:results-entry",
+    "parity:results-print"
+   ],
+   "decided": "Amir, 2026-12-01: \"we are gonna save the training log , habits and everything to make the client acountable\"",
+   "note": "Proposed: printing stays (a results page that prints or shares), so the function is not lost."
+  },
+  {
+   "id": "TEST-04",
+   "area": "Tests",
+   "what": "The baseline: two test days in week 0, 2 to 5 days apart, averaged, a third day when they are too far apart",
+   "covers": [
+    "TE-09"
+   ],
+   "course": "tests.tests[].when, sheet rows",
+   "home": "Week 0 as its own week on the road; the app averages and asks for the third day",
+   "status": "build",
+   "step": 5,
+   "checks": [
+    "parity:baseline-week0"
+   ],
+   "decided": "Amir, 2026-12-01: \"Week 0 before week 1\""
+  },
+  {
+   "id": "TEST-05",
+   "area": "Tests",
+   "what": "The one-rep-max calculator: kg, reps and RPE (Persian digits allowed), reps in reserve, rounded to 2.5 kg, no number past 10 effective reps, a trust grade, the reasoning, an optional body-weight ratio, a help fold",
+   "covers": [
+    "TE-13",
+    "TE-14",
+    "TE-15",
+    "TE-16",
+    "TE-17",
+    "TE-18",
+    "TE-19",
+    "TE-20",
+    "TE-21"
+   ],
+   "course": "ormCalc, paintOrm, estimateOneRM",
+   "home": "The Ceiling's Log a max form (openCeilingForm); it needs a body-weight box and ratio in the form, and Persian digits in the reps and RPE boxes",
+   "status": "upgrade",
+   "step": 5,
+   "checks": [
+    "test:scripts/test_one_rm_copies.js",
+    "test:scripts/headless/records-weight.js",
+    "parity:ceiling-bw-ratio",
+    "parity:ceiling-fa-digits"
+   ],
+   "note": "A live bug for Farsi athletes today: reps typed in Persian digits give no estimate (paintCeilingForm reads them with Number())."
+  },
+  {
+   "id": "TEST-06",
+   "area": "Tests",
+   "what": "The Yo-Yo IR1 player: the published beeps, level and shuttle on screen, speed, a big clock, the phase in words, a two-tap stop, ± one shuttle, distance and VO2max, the screen kept on, nothing lost if the screen dims",
+   "covers": [
+    "TE-22",
+    "TE-23",
+    "TE-24",
+    "TE-25",
+    "TE-26",
+    "TE-27",
+    "TE-28",
+    "TE-29",
+    "TE-30",
+    "TE-31",
+    "TE-32",
+    "TE-33",
+    "TE-34"
+   ],
+   "course": "yyOpen, yoyoPlan, yoyoEvents, yyStop, yyRenderResult",
+   "home": "A ported Yo-Yo player that saves the distance as the result",
+   "status": "build",
+   "step": 5,
+   "checks": [
+    "parity:yoyo-player",
+    "manual:run a level-5 Yo-Yo on a phone with the screen off and on; the beeps keep time and the screen stays on"
+   ]
+  },
+  {
+   "id": "TEST-07",
+   "area": "Tests",
+   "what": "The strength check inside Gym A of weeks 4, 8, 12, 16 (an RM test chosen by who you are)",
+   "covers": [
+    "TE-07"
+   ],
+   "course": "tests strength-check (when, rmGuide)",
+   "home": "The \"test\": \"5RM\" flag (PA 47) written into those sessions",
+   "status": "upgrade",
+   "step": 10,
+   "checks": [
+    "parity:strength-check-weeks"
+   ]
+  },
+  {
+   "id": "TEST-08",
+   "area": "Tests",
+   "what": "Height for under-18s: optional, monthly, measured twice or three times, never scored",
+   "covers": [
+    "TE-09"
+   ],
+   "course": "tests height (sheet)",
+   "home": "A height row beside body weight on under-18 accounts",
+   "status": "build",
+   "step": 5,
+   "checks": [
+    "parity:height-record"
+   ]
+  },
+  {
+   "id": "TOUR-01",
+   "area": "Tour",
+   "what": "A tour on the first open: a ring around real controls, steps finished by doing them, it opens step by step for real, runs once, not on a deep link, replays from the guide or ?tour=1, follows scrolling, respects reduced motion",
+   "covers": [
+    "TG-01",
+    "TG-02",
+    "TG-03",
+    "TG-04",
+    "TG-05",
+    "TG-06",
+    "TG-07",
+    "TG-08",
+    "TG-09",
+    "TG-10",
+    "TG-11",
+    "TG-12",
+    "TG-13",
+    "TG-14",
+    "TG-15",
+    "TG-16",
+    "TG-17",
+    "TG-18",
+    "TG-19",
+    "TG-20",
+    "TG-21",
+    "TG-22",
+    "TG-23",
+    "TG-24",
+    "TG-25",
+    "TG-26",
+    "LF-22"
+   ],
+   "course": "tourSteps, startTour, placeTour",
+   "home": "A new tour for every athlete, with the course's own steps",
+   "status": "build",
+   "step": 11,
+   "checks": [
+    "parity:tour"
+   ],
+   "decided": "Amir, 2026-12-01: \"we need to either update or create a very good tour, first session to the app, because the app is much biggger, and people are struggling to find features\""
+  },
+  {
+   "id": "TOUR-02",
+   "area": "Tour",
+   "what": "The guide: a map of the sections and of the controls that hide (version, step by step, warm-up timer, search, the calculator, the Yo-Yo sound, printing), what works offline, a replay button",
+   "covers": [
+    "TG-27",
+    "TG-28",
+    "TG-29",
+    "TG-30",
+    "TG-31"
+   ],
+   "course": "viewGuide",
+   "home": "The guide in the sheet (PA 42, PA 45, PA 53), with the course's rows",
+   "status": "upgrade",
+   "step": 11,
+   "checks": [
+    "test:scripts/headless/guide-truth.js",
+    "parity:guide-course-rows"
+   ]
+  },
+  {
+   "id": "ACCT-01",
+   "area": "Account",
+   "what": "Signing in: shows at once, the last username filled, the phone's password manager, a reveal eye, auto-submit once, Farsi digits folded, the password tried as typed then folded, saved after success, clear errors for no access, wrong login and no internet",
+   "covers": [
+    "AC-01",
+    "AC-02",
+    "AC-03",
+    "AC-04",
+    "AC-05",
+    "AC-06",
+    "AC-07",
+    "AC-08",
+    "AC-10",
+    "AC-11",
+    "AC-19"
+   ],
+   "course": "showSignIn, foldDigits",
+   "home": "program.html's sign-in (showSignIn: last username, eye, auto-submit once, foldDigits, password twice, PasswordCredential)",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "test:scripts/headless/signin.js",
+    "test:scripts/headless/entry-screens.js",
+    "parity:signin-details"
+   ],
+   "note": "The 'this account has no access' message belongs to ACCT-03."
+  },
+  {
+   "id": "ACCT-02",
+   "area": "Account",
+   "what": "A buyer's login: a username only (the server's email is hidden), made, reset, revoked and restored by Amir in coach.html → Course",
+   "covers": [
+    "AC-09",
+    "AC-12",
+    "AC-26"
+   ],
+   "course": "showSignIn (LOGIN_PREFIX), tps-login",
+   "home": "The course buyer's account linked to the course; the 4 current buyers keep their username and password",
+   "status": "build",
+   "step": 9,
+   "checks": [
+    "parity:buyer-logins-kept"
+   ],
+   "decided": "Amir, 2026-12-01: \"the course, is the same copy of the same program for everyone ... we just add a username\""
+  },
+  {
+   "id": "ACCT-03",
+   "area": "Account",
+   "what": "A revoked login loses the course and its copy on the phone the next time it is online, and the sign-in screen says the account has no access",
+   "covers": [
+    "AC-13",
+    "AC-14"
+   ],
+   "course": "revokeHere, bootCloud",
+   "home": "Revoking a course account removes the course and the phone's copy",
+   "status": "build",
+   "step": 9,
+   "checks": [
+    "parity:revoke-wipes"
+   ]
+  },
+  {
+   "id": "ACCT-04",
+   "area": "Account",
+   "what": "The account block: signed in as, sign out on this phone (the course stays), how to install on iPhone and Android",
+   "covers": [
+    "ST-17",
+    "AC-21",
+    "AC-22",
+    "SW-09"
+   ],
+   "course": "accountBlock, signOut",
+   "home": "The account sheet and Sign out (PA 41), the install ask (PA 43)",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "test:scripts/headless/sheets-notices.js"
+   ]
+  },
+  {
+   "id": "ACCT-05",
+   "area": "Account",
+   "what": "A phone with a wrong clock still signs in and loads (one refresh, one repeat)",
+   "covers": [
+    "AC-23"
+   ],
+   "course": "fetchRetryExpired",
+   "home": "fetchRetryExpired in program.html",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "test:scripts/test_fetch_retry.js"
+   ]
+  },
+  {
+   "id": "ACCT-06",
+   "area": "Account",
+   "what": "Only a buyer with an active account reads the course",
+   "covers": [
+    "AC-25"
+   ],
+   "course": "tps_member(), RLS on tps_content",
+   "home": "get_program for the course edition checks the account",
+   "status": "build",
+   "step": 9,
+   "checks": [
+    "parity:course-access-rule"
+   ]
+  },
+  {
+   "id": "ACCT-07",
+   "area": "Account",
+   "what": "The app's own copy of the Supabase library, its own sign-in storage, an error card when loading fails",
+   "covers": [
+    "AC-24",
+    "AC-28"
+   ],
+   "course": "sbReady, index.html",
+   "home": "program.html's self-hosted library and its error screen (showError)",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "test:scripts/headless/signin.js",
+    "test:scripts/headless/entry-screens.js"
+   ]
+  },
+  {
+   "id": "ACCT-08",
+   "area": "Account",
+   "what": "Developer modes (?local, ?content, ?stub) and how content files are read",
+   "covers": [
+    "AC-27",
+    "AC-29"
+   ],
+   "course": "loadLocalContent, ingest",
+   "home": "program.html's stub harness (scripts/headless/lib.js)",
+   "status": "dev",
+   "step": 1,
+   "checks": []
+  },
+  {
+   "id": "OFFL-01",
+   "area": "Offline",
+   "what": "The whole course on the phone: downloads only what changed with a progress line, keeps a half-finished download, opens with no internet and no time limit, asks the phone not to clear it, says when the first download is still needed",
+   "covers": [
+    "AC-15",
+    "AC-16",
+    "AC-17",
+    "AC-18",
+    "AC-20",
+    "SW-07"
+   ],
+   "course": "syncContent, DOCS, bootCloud",
+   "home": "The plan saved on the phone (PA 11) plus the course's lessons and test guides cached by version",
+   "status": "upgrade",
+   "step": 8,
+   "checks": [
+    "parity:offline-course"
+   ],
+   "decided": "Amir, 2026-12-01: \"yes they can repeat , its self paced , its for them for ever\""
+  },
+  {
+   "id": "OFFL-02",
+   "area": "Offline",
+   "what": "An installable app that opens offline, updates itself, and keeps the pictures once seen",
+   "covers": [
+    "SW-01",
+    "SW-02",
+    "SW-03",
+    "SW-04",
+    "SW-05",
+    "SW-06",
+    "SW-08",
+    "SW-10"
+   ],
+   "course": "sw.js, app.webmanifest",
+   "home": "program.html's worker and manifest (PA 12, PA 43); the course's pictures join its cache",
+   "status": "upgrade",
+   "step": 8,
+   "checks": [
+    "test:scripts/test_check_sw_cache.py",
+    "test:scripts/headless/phone-first.js",
+    "parity:course-art-offline"
+   ]
+  },
+  {
+   "id": "DEMO-01",
+   "area": "Demo",
+   "what": "A public demo with no sign-in: week 1, the broad jump test, three lessons, the start page, block names and the add-on guide open; everything else arrives as a card only, so nothing locked reaches the phone",
+   "covers": [
+    "DM-01",
+    "DM-02",
+    "DM-03",
+    "DM-12",
+    "DM-14"
+   ],
+   "course": "bootDemo, tps_demo()",
+   "home": "A course demo edition whose locks are on the server",
+   "status": "build",
+   "step": 8,
+   "checks": [
+    "parity:demo-locks"
+   ]
+  },
+  {
+   "id": "DEMO-02",
+   "area": "Demo",
+   "what": "Selling inside the demo: the demo bar, the WhatsApp buy button with the message typed, the product page link, \"already bought? sign in\", locked pages with what is inside, lock icons, open counts, a retry screen when it fails, links never lead into a lock",
+   "covers": [
+    "ST-09",
+    "ST-17",
+    "DM-04",
+    "DM-05",
+    "DM-06",
+    "DM-07",
+    "DM-08",
+    "DM-09",
+    "DM-10",
+    "DM-13",
+    "PW-12",
+    "EX-09",
+    "LE-04",
+    "LE-08",
+    "TE-11",
+    "TE-35"
+   ],
+   "course": "buyActions, viewLocked, demoFailed",
+   "home": "program.html's demo banner (#demo-banner) becomes the course demo's buy bar; the locked cards are new",
+   "status": "upgrade",
+   "step": 8,
+   "checks": [
+    "parity:demo-buy"
+   ]
+  },
+  {
+   "id": "DEMO-03",
+   "area": "Demo",
+   "what": "Plausible goals, demo only: Demo opened, failed, locked, buy; Tour opened, finished, skipped",
+   "covers": [
+    "DM-11",
+    "TG-32"
+   ],
+   "course": "track",
+   "home": "program.html already sends Plausible events; the course demo sends the same goal names",
+   "status": "upgrade",
+   "step": 8,
+   "checks": [
+    "parity:demo-events"
+   ]
+  },
+  {
+   "id": "DEMO-04",
+   "area": "Demo",
+   "what": "The links already out there keep working: /tennis/app/?demo=1 from /tennis/, index-fa.html, links.html and Instagram, and /tennis/app/ for buyers",
+   "covers": [],
+   "course": "FARSI-PRODUCTS.md (where the demo is linked)",
+   "home": "Redirects to program.html's course demo and sign-in",
+   "status": "build",
+   "step": 12,
+   "checks": [
+    "parity:old-links"
+   ]
+  },
+  {
+   "id": "LOOK-01",
+   "area": "Look",
+   "what": "Every number in Persian digits, «۳ × ۸» read sets first from the right, the Persian decimal mark «٫»",
+   "covers": [
+    "LF-01",
+    "LF-12",
+    "LF-13"
+   ],
+   "course": "fa, doseLine, faN, faD",
+   "home": "program.html's Farsi rule (Amir, 2026-11-20): Persian digits in sentences, a training number standing alone stays Latin",
+   "status": "decide",
+   "step": 10,
+   "checks": [
+    "parity:look-digits"
+   ],
+   "note": "The two rules disagree. A course buyer used to «۳ × ۸» would see 3 × 8. Amir's call."
+  },
+  {
+   "id": "LOOK-02",
+   "area": "Look",
+   "what": "Never a middle dot beside a Persian digit (it reads as a zero)",
+   "covers": [
+    "LF-02"
+   ],
+   "course": "SEP, sepJoin, dots, tx",
+   "home": "i18n.js turns \" · \" into «،» in a Farsi line",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "parity:look-no-dot"
+   ]
+  },
+  {
+   "id": "LOOK-03",
+   "area": "Look",
+   "what": "No emoji drawn on a screen (they paint yellow); ✓ and ✕ allowed",
+   "covers": [
+    "LF-03"
+   ],
+   "course": "noEmoji, IC",
+   "home": "program.html in Farsi",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "parity:look-no-emoji"
+   ]
+  },
+  {
+   "id": "LOOK-04",
+   "area": "Look",
+   "what": "No yellow, gold or amber anywhere",
+   "covers": [
+    "LF-04"
+   ],
+   "course": "app.css",
+   "home": "program.html (the brand rule)",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "parity:look-no-yellow"
+   ]
+  },
+  {
+   "id": "LOOK-05",
+   "area": "Look",
+   "what": "No text smaller than 12 px, no capitals styling, no letter-spacing (in Farsi)",
+   "covers": [
+    "LF-05",
+    "LF-06"
+   ],
+   "course": "app.css",
+   "home": "program.html's type scale (DS-03); in Farsi, i18n.js sets letter-spacing to 0 and Farsi has no capitals",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "parity:look-min-text"
+   ]
+  },
+  {
+   "id": "LOOK-06",
+   "area": "Look",
+   "what": "Every control at least 44 px to hit",
+   "covers": [
+    "LF-07"
+   ],
+   "course": "app.css",
+   "home": "program.html",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "parity:look-targets"
+   ]
+  },
+  {
+   "id": "LOOK-07",
+   "area": "Look",
+   "what": "Nothing runs sideways at 390, 375 and 320 px",
+   "covers": [
+    "LF-08"
+   ],
+   "course": "app.css",
+   "home": "program.html",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "parity:look-no-sideways"
+   ]
+  },
+  {
+   "id": "LOOK-08",
+   "area": "Look",
+   "what": "One green button per screen; a picture screen opens on the green cover, the others on the paper header",
+   "covers": [
+    "LF-09",
+    "LF-10",
+    "LF-19"
+   ],
+   "course": "banner, app.css, index.html",
+   "home": "program.html's Centre Court look, which the course copied",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "test:scripts/headless/home-progress.js",
+    "parity:look-one-green"
+   ]
+  },
+  {
+   "id": "LOOK-09",
+   "area": "Look",
+   "what": "Right to left done right: back at the right, the go chevron at the left, English names in their own left-to-right box so the line stays right-aligned",
+   "covers": [
+    "LF-11",
+    "LF-14"
+   ],
+   "course": "BACK, GO, bdi",
+   "home": "i18n.js mirrors the page; names are skipped (AAI18N.skip)",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "test:scripts/headless/persian-notes.js",
+    "parity:look-rtl"
+   ]
+  },
+  {
+   "id": "LOOK-10",
+   "area": "Look",
+   "what": "The course's 43 pictures: block covers, session rooms, lesson and test covers, the test day, the session's end, the walk-on, the locked page; a failed picture leaves the plain cover",
+   "covers": [
+    "LF-16",
+    "LF-17"
+   ],
+   "course": "ART, artLayer",
+   "home": "The course edition's art (cycle art, day banners, Playbook covers)",
+   "status": "build",
+   "step": 10,
+   "checks": [
+    "parity:course-art"
+   ]
+  },
+  {
+   "id": "LOOK-11",
+   "area": "Look",
+   "what": "Vazirmatn, self-hosted, there offline",
+   "covers": [
+    "LF-18"
+   ],
+   "course": "index.html",
+   "home": "program.html's Farsi font (i18n.js); not in sw.js's SHELL, so a phone that never opened Farsi online has no font offline",
+   "status": "upgrade",
+   "step": 8,
+   "checks": [
+    "parity:look-font"
+   ]
+  },
+  {
+   "id": "LOOK-12",
+   "area": "Look",
+   "what": "No page errors on any screen",
+   "covers": [
+    "LF-23"
+   ],
+   "course": "—",
+   "home": "program.html",
+   "status": "exists",
+   "step": 1,
+   "checks": [
+    "parity:no-page-errors"
+   ]
+  },
+  {
+   "id": "LOOK-13",
+   "area": "Look",
+   "what": "Lessons and tests set as prose on paper, warnings as cards, text escaped",
+   "covers": [
+    "LF-15",
+    "LF-20"
+   ],
+   "course": "viewLesson, viewTest, esc",
+   "home": "The Playbook's page and the test sheet",
+   "status": "upgrade",
+   "step": 6,
+   "checks": [
+    "parity:lesson-sections"
+   ]
+  },
+  {
+   "id": "LOOK-14",
+   "area": "Look",
+   "what": "Place, body-part and impact words in Farsi on pills",
+   "covers": [
+    "LF-21"
+   ],
+   "course": "PLACE, REGION_FA, IMPACT_FA",
+   "home": "The Farsi word lists already have body parts, gym and court; home and the region names are new",
+   "status": "upgrade",
+   "step": 7,
+   "checks": [
+    "parity:fa-pill-words"
+   ]
+  },
+  {
+   "id": "SITE-01",
+   "area": "Site",
+   "what": "The level test «تو کدوم سطحی؟» on /tennis/: 13 questions, placement rules, the doctor warning, result pages with the buy and price buttons, Plausible goals",
+   "covers": [
+    "LT-01",
+    "LT-02",
+    "LT-03",
+    "LT-04",
+    "LT-05",
+    "LT-06",
+    "LT-07",
+    "LT-08",
+    "LT-09",
+    "LT-10",
+    "LT-11",
+    "LT-12",
+    "LT-13",
+    "LT-14",
+    "LT-15"
+   ],
+   "course": "tennis/level-test.js",
+   "home": "Stays on the product page; its answers may later feed the buyer's details (SYSTEM-MAP 4.1, 4.2)",
+   "status": "stays",
+   "step": 12,
+   "checks": [
+    "file:tennis/level-test.js",
+    "manual:after the move, take the level test on /tennis/ and press each result's buttons"
+   ]
+  }
+ ]
+}

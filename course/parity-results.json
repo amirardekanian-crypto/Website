@@ -1,0 +1,129 @@
+{
+ "date": "2026-12-01T11:25:44.457Z",
+ "results": {
+  "parity:look-min-text": {
+   "pass": true,
+   "detail": "ok, 36 of 36 screens judged"
+  },
+  "parity:look-no-dot": {
+   "pass": true,
+   "detail": "ok, 36 of 36 screens judged"
+  },
+  "parity:look-no-emoji": {
+   "pass": false,
+   "detail": "12 failure(s): 390 Home: .dc-g «▶» ▶ | 390 Day, first card open: .stb-g «▶» ▶ | 390 Day, first card open: .stb-g «▶» ▶ | 390 About sheet: .ex-video-play «▶» ▶ | 375 Home: .dc-g «▶» ▶ | 375 Day, first card open: .stb-g «▶» ▶ | 375 Day, first card open: .stb-g «▶» ▶ | 375 About sheet: .ex-video-play «▶» ▶ | 320 Home: .dc-g «▶» ▶ | 320 Day, first card open: .stb-g «▶» ▶; 36 of 36 screens judged"
+  },
+  "parity:look-no-sideways": {
+   "pass": true,
+   "detail": "ok, 36 of 36 screens judged"
+  },
+  "parity:look-no-yellow": {
+   "pass": true,
+   "detail": "ok, 36 of 36 screens judged"
+  },
+  "parity:look-targets": {
+   "pass": true,
+   "detail": "ok, 36 of 36 screens judged"
+  },
+  "parity:no-page-errors": {
+   "pass": true,
+   "detail": "ok, 36 of 36 screens judged"
+  },
+  "test:scripts/headless/next-up.js": {
+   "pass": true,
+   "detail": "exit 0 in 1s"
+  },
+  "test:scripts/headless/home-progress.js": {
+   "pass": true,
+   "detail": "exit 0 in 59s"
+  },
+  "test:scripts/headless/sheets-notices.js": {
+   "pass": false,
+   "detail": "exit 1 in 80s. PASS banner 320 dark: \"The server didn't confirm your plan\" in the same banner  [{\"t\":\"The server didn't confirm your plan. Your sets are saved on this phone.\",\"colour\":\"rgb(237, 237, 237)\"}]\nPASS banner 320 dark: hidden when there is nothing to say\nPASS banner 320 dark: the filed-day card is the same banner: white, full width, a clay stripe, the kicker in clay mono capitals  [{\"bg\":\"rgb(36, 36, 36)\",\"radius\":\"0px\",\"shadow\":\"rgb(194, 81, 44) 4px 0px 0px 0px inset\",\"left\":0,\"w\":320,\"vw\":320,\"padL\":16,\"borderT\":\"1px\",\"borderB\":\"1px\",\"label\":{\"t\":\"Saved for you\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(224, 107, 67)\"},\"sentence\":{\"t\":\"I still got it, as you left it: 3]\nPASS banner 320 dark: the filed-day card keeps its words, and OK is the green condensed link, 44 px  [{\"t\":\"OK\",\"h\":44,\"colour\":\"rgb(109, 190, 149)\",\"bg\":\"rgba(0, 0, 0, 0)\",\"font\":\"\\\"Barlow Condensed\\\", sans-serif\",\"chev\":\"none\"}]\nPASS banner 320 dark: no sideways scroll  [0]\nPASS banner 320 dark: OK clears the card, as before\nPASS banner 320 dark: no page errors  []\nPASS banner 390: the offline line is a white row, full width, hairlines above and below, no corners  [{\"bg\":\"rgb(255, 255, 255)\",\"radius\":\"0px\",\"shadow\":\"rgb(138, 131, 120) 4px 0px 0px 0px inset\",\"left\":0,\"w\":390,\"vw\":390,\"padL\":20,\"borderT\":\"1px\",\"borderB\":\"1px\",\"label\":{\"t\":\"Offline\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(92, 92, 92)\"},\"sentence\":{\"t\":\"Your plan as saved on this phone, to]\nPASS banner 390: offline: a 4 px grey stripe, the label in mono capitals, the sentence in ink, the gutter inside  [{\"shadow\":\"rgb(138, 131, 120) 4px 0px 0px 0px inset\",\"label\":{\"t\":\"Offline\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(92, 92, 92)\"},\"padL\":20,\"s\":{\"t\":\"Your plan as saved on this phone, today 08:12\",\"colour\":\"rgb(26, 26, 26)\"}}]\nPASS banner 390: \"Your plan was updated\" asks (clay stripe and label) with Refresh as the green condensed link, a chevron, 44 px  [{\"bg\":\"rgb(255, 255, 255)\",\"radius\":\"0px\",\"shadow\":\"rgb(194, 81, 44) 4px 0px 0px 0px inset\",\"left\":0,\"w\":390,\"vw\":390,\"padL\":20,\"borderT\":\"1px\",\"borderB\":\"1px\",\"label\":{\"t\":\"Update\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(181, 70, 31)\"},\"sentence\":{\"t\":\"Your plan was updated\",\"colour\":\"rgb(2]\nPASS banner 390: \"The server didn't confirm your plan\" in the same banner  [{\"t\":\"The server didn't confirm your plan. Your sets are saved on this phone.\",\"colour\":\"r"
+  },
+  "test:scripts/headless/smoke.js": {
+   "pass": true,
+   "detail": "exit 0 in 7s"
+  },
+  "test:scripts/headless/guided-rest.js": {
+   "pass": true,
+   "detail": "exit 0 in 86s"
+  },
+  "test:scripts/headless/library.js": {
+   "pass": true,
+   "detail": "exit 0 in 110s"
+  },
+  "test:scripts/headless/week-notes.js": {
+   "pass": true,
+   "detail": "exit 0 in 54s"
+  },
+  "test:scripts/headless/optional-day.js": {
+   "pass": true,
+   "detail": "exit 0 in 1s"
+  },
+  "test:scripts/headless/one-circle.js": {
+   "pass": false,
+   "detail": "exit 1 in 12s.     '      - element is visible, enabled and stable',\n    '      - scrolling into view if needed',\n    '      - done scrolling',\n    '      - <span id=\"holdName\" class=\"timer-exercise-name\">Rowing</span> from <div role=\"dialog\" id=\"holdOverlay\" aria-modal=\"true\" aria-label=\"Hold timer\" class=\"timer-overlay hold-overlay visible\">…</div> subtree intercepts pointer events',\n    '    - retrying click action',\n    '      - waiting 500ms',\n    '      - waiting for element to be visible, enabled and stable',\n    '      - element is visible, enabled and stable',\n    '      - scrolling into view if needed',\n    '      - done scrolling',\n    '      - <span id=\"holdName\" class=\"timer-exercise-name\">Rowing</span> from <div role=\"dialog\" id=\"holdOverlay\" aria-modal=\"true\" aria-label=\"Hold timer\" class=\"timer-overlay hold-overlay visible\">…</div> subtree intercepts pointer events',\n    '  - retrying click action',\n    '    - waiting 500ms',\n    '    - waiting for element to be visible, enabled and stable',\n    '    - element is visible, enabled and stable',\n    '    - scrolling into view if needed',\n    '    - done scrolling',\n    '    - <div class=\"timer-band\">…</div> from <div role=\"dialog\" id=\"holdOverlay\" aria-modal=\"true\" aria-label=\"Hold timer\" class=\"timer-overlay hold-overlay visible\">…</div> subtree intercepts pointer events',\n    '  - retrying click action',\n    '    - waiting 500ms',\n    '    - waiting for element to be visible, enabled and stable',\n    '    - element is visible, enabled and stable',\n    '    - scrolling into view if needed',\n    '    - done scrolling',\n    '    - <svg viewBox=\"0 0 220 220\">…</svg> from <div role=\"dialog\" id=\"holdOverlay\" aria-modal=\"true\" aria-label=\"Hold timer\" class=\"timer-overlay hold-overlay visible\">…</div> subtree intercepts pointer events',\n    '  - retrying click action',\n    '    - waiting 500ms'\n  ],\n  name: 'TimeoutError'\n}"
+  },
+  "test:scripts/headless/love-all-words-a.js": {
+   "pass": true,
+   "detail": "exit 0 in 40s"
+  },
+  "test:scripts/headless/howto-steps.js": {
+   "pass": true,
+   "detail": "exit 0 in 17s"
+  },
+  "test:scripts/headless/about-sheet.js": {
+   "pass": true,
+   "detail": "exit 0 in 17s"
+  },
+  "test:scripts/headless/timed-rows.js": {
+   "pass": true,
+   "detail": "exit 0 in 61s"
+  },
+  "test:scripts/headless/youtube.js": {
+   "pass": true,
+   "detail": "exit 0 in 14s"
+  },
+  "test:scripts/headless/day-finish.js": {
+   "pass": true,
+   "detail": "exit 0 in 130s"
+  },
+  "test:scripts/test_one_rm_copies.js": {
+   "pass": true,
+   "detail": "exit 0 in 0s"
+  },
+  "test:scripts/headless/records-weight.js": {
+   "pass": true,
+   "detail": "exit 0 in 119s"
+  },
+  "test:scripts/headless/guide-truth.js": {
+   "pass": true,
+   "detail": "exit 0 in 2s"
+  },
+  "test:scripts/headless/signin.js": {
+   "pass": true,
+   "detail": "exit 0 in 23s"
+  },
+  "test:scripts/headless/entry-screens.js": {
+   "pass": true,
+   "detail": "exit 0 in 28s"
+  },
+  "test:scripts/test_fetch_retry.js": {
+   "pass": true,
+   "detail": "exit 0 in 20s"
+  },
+  "test:scripts/test_check_sw_cache.py": {
+   "pass": true,
+   "detail": "exit 0 in 0s"
+  },
+  "test:scripts/headless/phone-first.js": {
+   "pass": true,
+   "detail": "exit 0 in 17s"
+  },
+  "test:scripts/headless/persian-notes.js": {
+   "pass": true,
+   "detail": "exit 0 in 6s"
+  }
+ }
+}

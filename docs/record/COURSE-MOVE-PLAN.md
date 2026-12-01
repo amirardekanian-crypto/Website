@@ -1,7 +1,7 @@
 # Moving the TPS course into `program.html`: the plan
 
-> **Parked (Amir, 2026-12-01): "not today, leave it in the ideas need to be done later."** His decisions in
-> section 1 stand; the proposals and the build wait. The pieces are ideas #160–#169 in `.claude/skills/ideas/BANK.md`.
+> **Under way (Amir, 2026-12-01): "if this is the plan, lets start with first step."** Briefly parked the same
+> day, then started. Step 1, the no-function-lost checklist, lives in [`course/`](../../course/PARITY.md).
 
 **Started 2026-12-01.** Amir's decisions are marked *Decided*; everything else is *Proposed* until
 he says so. What the course has that `program.html` lacks is in
@@ -125,7 +125,7 @@ week 0 and the first session. Three visual directions first, one marked as the p
 
 | # | Step | Days |
 |---|---|---|
-| 1 | **The "nothing lost" checklist and test:** every course function, its new home, and an automatic check (from the course app's 515 checks) | 2–3 |
+| 1 | **The "nothing lost" checklist and test:** every course function, its new home, and an automatic check (from the course app's 515 checks). **Built 2026-12-01:** [`course/`](../../course/PARITY.md), 277 functions in 81 rows, 16 green; see its status page | 2–3 |
 | 2 | **Weekly doses**, days in some weeks only, cycles carrying their days, the week page on the road | 5–6 |
 | 3 | The under-16 master, add-ons with their guide, a choice of main lift, place, minutes, round names | 4–5 |
 | 4 | The start page: safety (saved), who it's for, the under-16 rules, how it works | 2 |
@@ -146,3 +146,5 @@ doses are the one part 1:1 can use as soon as it ships.
 - **2026-12-01**: written from Amir's answers on the gap audit: his decisions in 1, the week
   structure checked on the server in 2, and the rest Proposed.
 - **2026-12-01**: parked by Amir ("not today"); the pieces went into the idea bank as #160–#169.
+- **2026-12-01**: started again the same day ("lets start with first step"); step 1 under way in `course/`.
+- **2026-12-01**: step 1 built: `course/inventory.md` (277 functions, read from the code by a Sonnet agent), `course/parity.json` (81 rows, homes checked by a second agent), `scripts/course_parity.js` and the Farsi look sweep `scripts/headless/course-parity.js`. First full run: 16 of 81 green; two decisions for Amir (Persian digits on cards, the impact pill).
