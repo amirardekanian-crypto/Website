@@ -97,8 +97,8 @@ L = {
         'app_sub': 'AA Performance · opens without an account',
         'open': 'Open →',
         'cta_h': 'Want a programme built around your game?',
-        'cta_p': 'Individualised tennis & padel strength & conditioning, written from your own '
-                 'game and updated every week.',
+        'cta_p': 'A personal tennis & padel strength & conditioning programme, written from your '
+                 'own game. On the personal programme, I update it every week.',
         'cta_btn': 'Apply Now',
         'more_h': 'More articles',
         'blog_name': 'Amir Ardekanian — Tennis & Padel S&C Articles',
@@ -125,7 +125,7 @@ L = {
         'app_sub': 'نسخه‌ی انگلیسی · بدونِ ثبت‌نام باز می‌شه',
         'open': 'باز کن ←',
         'cta_h': 'برنامه‌ی بدنسازیِ اختصاصیِ تنیس یا پدل می‌خوای؟',
-        'cta_p': 'یه مربی، تو جیبت: برنامه‌ای که از روی بازیِ خودت نوشته می‌شه و هر هفته آپدیت می‌شه.',
+        'cta_p': 'یه مربی، تو جیبت: برنامه‌ی اختصاصی‌ای که از روی بازیِ خودت نوشته می‌شه و هر هفته خودم آپدیتش می‌کنم.',
         'cta_btn': 'شروع کن',
         'more_h': 'مقاله‌های دیگه',
         'blog_name': 'امیر اردکانیان — مقاله‌های بدنسازیِ تنیس و پدل',

@@ -182,7 +182,7 @@ makes them, by Amir's rules.
 | Steps with Court Log credit | tennis, padel and runs count toward their personal Steps number | 85% | live | all | `docs/rules/habits-in-app.md`, PA 62 |
 | "Played today?" | after 5 pm, saves the day's match in one tap | Proof | live | all | `docs/rules/habits-in-app.md` |
 | Reminders | two daily reminders once the phone allows | 85% | live | all | `docs/rules/push.md` |
-| AA Proof (`habits.html`) | the old free habit app | — | **retiring**; no free user ever | — | `docs/rules/habits.md` |
+| AA Proof (`habits.html`, `proof.html`) | the old free habit app | — | **deleted 2026-12-01** (Amir); the habits are a feature of the app, above | — | `docs/rules/habits-in-app.md` |
 
 ### 4.9 See it: accountability
 
@@ -299,15 +299,15 @@ Line numbers are as they were that day.
 
 | Claim | Where | Verdict | Why |
 |---|---|---|---|
-| "Every exercise has a video" «هر حرکت یه ویدیو هست» | `index-fa.html` 49, 648, 786, 806 | **not true** | 233 of the 453 published exercises have no video (server, 2026-11-30). The English site and the chatbot say "where there is one", which is right |
+| "Every exercise has a video" «هر حرکت یه ویدیو هست» | `index-fa.html` 49, 648, 786, 806 | **not true** | 233 of the 453 published exercises have no video (server, 2026-11-30). The English site and the chatbot say "where there is one", which is right. **Amir, 2026-12-01: keep "every exercise has a video".** He is uploading every day and expects every exercise to have one by about 2026-12-08, so the Farsi site keeps its wording. Until then the claim runs ahead of the app; recheck the count after 2026-12-08 |
 | "You get a demo video" for every exercise | `Content/video-my-system-script.md` 139 | **decided 2026-12-01; recheck after about 2026-12-08** | Amir: "change it to all the exercises have videos, im uploading everyday, its finished in a week". The script, `Content/HOW-IT-WORKS.md`, `Content/PRODUCT.md` and the chatbot facts now say every exercise has a demo video. Recheck on the server after about 2026-12-08: count the published exercises with no video (233 of 453 on 2026-11-30) |
-| "Used by 1000+ competitive players" | `index.html` 1043 | **not true as worded** | Amir has coached 1000+ players, but the app hasn't been used by 1000+. Elsewhere it says "coached", which is right |
+| "Used by 1000+ competitive players" | `index.html` 1043 | **not true as worded** | Amir has coached 1000+ players, but the app hasn't been used by 1000+. Elsewhere it says "coached", which is right. **Fixed on the site 2026-12-01:** "has coached 1000+" |
 | "A private link" to the app | `Content/HOW-IT-WORKS.md` 104, video script 130 | **fixed 2026-12-01** | both now say username and password (private links were retired on 2026-09-07) |
 | "Your coach is one message away inside the app" | video script 174 | **fixed 2026-12-01** | the script now says one WhatsApp message away, with the button in the app |
-| AA Proof as a live, free habit app with a hand-made login | `proof.html`, `Content/CHATBOT-FACTS.md` 115–125 | **stale, or a decision is needed** | the habits moved into `program.html` and AA Proof is being retired with no free user ever. `CLAUDE.md` still calls it the top of the funnel. Amir decides: keep a free door or close it |
+| AA Proof as a live, free habit app with a hand-made login | `proof.html`, `Content/CHATBOT-FACTS.md` 115–125 | **fixed 2026-12-01** | Amir: "remove everything related to proof … its gonna be part of our app capability". `habits.html`, `proof.html`, `/proof-signup` and their docs are deleted; old links land on `program.html` and the home page (`404.html`). The chatbot says the free tracker has closed; `CLAUDE.md` no longer calls it the funnel. The site shows habits as one card of the app on both home pages ("The Other 23 Hours" / «روزت، نه فقط تمرینت»). No server table was deleted: none held a free user |
 | The product brief and "How It Works": four tabs, no crew, habits or career | `Content/PRODUCT.md`, `Content/HOW-IT-WORKS.md` (2026-10-17) | **fixed 2026-12-01** | both rewritten from section 4: five tabs, the Crew, habits on Home, Career, Recovery, the language switch, price before the form. The chatbot's app section too (`Content/CHATBOT-FACTS.md`; **not yet deployed**: `site-chat` still runs the old facts until it is redeployed) |
-| Match tier: "the plan follows your tournament schedule" | `index.html` 1399–1401, `form.html` 711 | **rule conflict** | SES-17: the gym week is never built around the sport schedule. The match week (section 4.7) is the version that keeps to the rule |
-| "No refunds once I've started your programme" | `index.html` 1673, `index-fa.html` 807, `terms.html` 141 | **true today; must change** | the results products promise money back. The terms and these lines change on the day the guarantee goes live |
+| Match tier: "the plan follows your tournament schedule" | `index.html` 1399–1401, `form.html` 711 | **rule conflict** | SES-17: the gym week is never built around the sport schedule. The match week (section 4.7) is the version that keeps to the rule. **Fixed on the site 2026-12-01:** replaced, in `index.html` (tier, FAQ, JSON-LD), `form.html` and `form-fa.html`, by today's practice (Amir): 3 days off before a competition, then a week added, like a pause. Amir: it still needs work on both programmes |
+| "No refunds once I've started your programme" | `index.html` 1673, `index-fa.html` 807, `terms.html` 141 | **true today; must change** | the results products promise money back. The terms and these lines change on the day the guarantee goes live. **Fixed on the site 2026-12-01:** Amir: no refunds applies only to the personal programme; `terms.html`, `terms-fa.html` and both home pages say so |
 | The course is "the same for everyone, it doesn't change per person" | `tennis/index.html` 201, 207 | **true today; will change** | the course becomes adaptive inside `program.html` |
 
 ### 5.2 Practice claims only Amir can confirm
@@ -321,8 +321,8 @@ rows below.
 
 | Claim | Where | Verdict | Note |
 |---|---|---|---|
-| "Adjusted every week" / "updated every week" | `index.html` 1327, `index-fa.html` 507/611/629/813, every article footer (58 pages), the chatbot, `Content/HOW-IT-WORKS.md` | **ask Amir; 1:1 only** | the app changes the *day* from readiness on its own (REC-2). A cycle is written for 5 weeks, so "every week" has to mean Amir's weekly review. The article footers say it on 58 pages to every reader, including future course buyers |
-| A real weekly check-in, 4 a month, by call or WhatsApp | `index.html` 1357, `Content/HOW-IT-WORKS.md` 140, the chatbot | **ask Amir; 1:1 only** | with every client, every week? |
+| "Adjusted every week" / "updated every week" | `index.html` 1327, `index-fa.html` 507/611/629/813, every article footer (58 pages), the chatbot, `Content/HOW-IT-WORKS.md` | **ask Amir; 1:1 only** | the app changes the *day* from readiness on its own (REC-2). A cycle is written for 5 weeks, so "every week" has to mean Amir's weekly review. The article footers say it on 58 pages to every reader, including future course buyers. **Fixed on the site 2026-12-01:** Amir: weekly is for the personal programme only. The footers now say "on the personal programme"; the home pages sell only that programme |
+| A real weekly check-in, 4 a month, by call or WhatsApp | `index.html` 1357, `Content/HOW-IT-WORKS.md` 140, the chatbot | **ask Amir; 1:1 only** | Amir (2026-12-01): only for people who pay for the personal programme. Kept where the text is about it |
 | "Before you get hurt, you get a message from me" | `Content/HOW-IT-WORKS.md` 134, `index-fa.html` 612 | **backed as Amir's practice; 1:1 only** | Amir (2026-12-01): yes, when he watches the dashboard and sees something that may get them injured, he messages them. Nothing sends an alert by itself. **Build later:** the app gives the athlete a note when a number goes past a limit (Amir: "we make the app smart") |
 | "I also run a movement screen" | `index.html` 1305 | **not true** | Amir (2026-12-01): "i dont run a movement screen". `index.html` 1305 must drop it |
 | Intake call of up to 30 minutes, or a WhatsApp talk | `index.html` 1305/1355, the chatbot | **answered; 1:1 only** | Amir (2026-12-01): a call or chat messages, however the athlete prefers. The chatbot and docs say so; `index.html` 1305/1355 should too |
@@ -358,18 +358,18 @@ rows below.
    weeks, the whole road mapped up front (the chatbot: "usually 5 cycles"), bought 1, 3 or 6 at a
    time, one at a time in Iran. "Six months" is gone. The site lines are unchanged.*
 2. **Years coaching:** 12 on the main sites, "7+" on `tennis/index.html` 191 and
-   `tennis-testing/index.html` 210.
+   `tennis-testing/index.html` 210. **Fixed 2026-12-01:** 12 everywhere (Amir).
 3. **Iran price unit:** "per cycle (5 weeks)" on the site, but the ad drafts say "$25 a month"
-   and "about $100 for 16 weeks". By the site's own unit, 16 weeks is about $80.
-   *Fixed 2026-12-01 in `Content/tps-ads/` (ad 05, its board, the README): 3 cycles = 15 weeks =
-   $75 against the course, now $25 (Amir, 2026-12-01; it was $17). The new Farsi lines are
-   drafts for Amir's read.*
+   and "about $100 for 16 weeks". By the site's own unit, 16 weeks is about $80. **Amir (2026-12-01):** per cycle. The site already says so; the ads are `product-docs-refresh`'s. *Fixed 2026-12-01 in `Content/tps-ads/` (ad 05, its board, the
+   README): 3 cycles = 15 weeks = $75 against the course, now $25 (Amir, 2026-12-01; it was $17, and the
+   content docs and chatbot facts say $25 too). The new Farsi lines are drafts for Amir's read.*
 4. **Course lessons:** 30 on the course page, 22 in the ad drafts. *Fixed 2026-12-01: the server
    has 30 (`tps_content`, learn to learn-5: 3 + 5 + 7 + 11 + 4); ad 05 now says 30.*
 5. **Application length:** 3 minutes on the site and forms, five minutes in "How It Works" and
    the script. *Fixed 2026-12-01: about 3 minutes in the content docs and the chatbot.*
 6. **Language:** the Farsi home says "the app is English for now" (`index-fa.html` 815). The app
-   has been in Farsi since stage110, and the apply form offers it.
+   has been in Farsi since stage110, and the apply form offers it. **Fixed 2026-12-01:** both home
+   pages say the app is in English and Farsi.
 7. **Toman figure:** `Content/CHATBOT-FACTS.md` 161 says never print a toman amount (it moves
    with the rate), but `index-fa.html` 782/806 and `form-fa.html` 316 print about 6,700,000.
    *Checked 2026-12-01: not a conflict any more. Since 2026-11-19 the facts file gives the bot
@@ -401,12 +401,12 @@ What the journey and the ledger say has to happen, grouped. The order is for Ami
     practice claims in them wait on Amir, 5.2);
   - the years;
   - ~~the Iran price unit in the ads~~ (done 2026-12-01);
-  - the Farsi app-language line;
+  - the Farsi app-language line (`index-fa.html`; the chatbot facts are done);
   - ~~the toman figure~~ (not a conflict, 5.4);
   - redeploy `site-chat` so the bot says the new facts;
   - the article footers' "updated every week" for non-1:1 readers;
   - the Match tier's tournament line (SES-17).
-- **Decide:** AA Proof's free door (keep or close); the practice claims in 5.2.
+- **Decide:** ~~AA Proof's free door~~ (closed 2026-12-01); the practice claims in 5.2.
 - **Build for the course:** the move into `program.html`, the 16-week path view, baseline and
   test weeks, the smart rules, pause and match week, the month view, the guarantee tracker,
   the lessons, and the verdict at the finish.
@@ -426,8 +426,8 @@ Found while building this map. Each is a doc to correct, not a fact about the ap
   live (stage96 and 97).
 - `career/CAREER_MODE.md` section 01 says round 5 is "NOT BUILT". PA 23 and PA 56 describe it
   as built.
-- `CLAUDE.md` calls AA Proof the top of the funnel, while its own read-list says AA Proof is
-  being retired (see 5.1).
+- ~~`CLAUDE.md` calls AA Proof the top of the funnel, while its own read-list says AA Proof is
+  being retired (see 5.1).~~ Fixed 2026-12-01: AA Proof is deleted and `CLAUDE.md` says habits are part of the app.
 - ~~`Content/PRODUCT.md` table row 17 still says the Farsi audience is general fitness.~~ Fixed
   2026-12-01: the brief says tennis and padel for the Farsi site and Instagram.
 

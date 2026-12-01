@@ -98,6 +98,15 @@ holds:
 
 Every function and its reason goes in the map.
 
+**Decided (Amir, 2026-12-01): AA Proof is gone, and habits are a capability of the app.** In his
+words: "remove everything related to proof, and forget it, and delete the files, and remove the
+landing page as well, its gonna be part of our app capability". There is no free habit product and
+no free tier. Habits sell as part of every product that runs on `program.html`, for the job they
+do: *keep them at 85%*, the days between sessions. They are never part of the guarantee's 85%,
+which counts prescribed sessions, so no page says they are. On the site they are one card in the
+app section of each home page (English: "The Other 23 Hours"; Farsi: «روزت، نه فقط تمرینت»),
+not a page of their own.
+
 **Proposed (Claude, 2026-11-30), for that map:**
 - **A file of its own**, `SYSTEM-MAP.md`. The story comes first (one page, which becomes the
   backbone of the website copy), then the journey stage by stage.
@@ -239,6 +248,13 @@ and should keep showing height next to the results (the course already does this
   A pause is only for when they can't train at all, like a long tournament trip. The app never
   asks for their match calendar or ties a session to a weekday (SES-17).
 
+**Today's practice, not the match week (Amir, 2026-12-01).** What happens now, on both
+programmes (the personal programme and the course): training stops for 3 days before a
+competition, and Amir adds a week to the programme, like a pause. This is what the public site
+says since 2026-12-01. The match week above is the decided plan for the results products and
+isn't built. **Amir: the competition approach still needs work, on both programmes.** Today's
+practice also sits uneasily with SES-17, which the match week was written to keep.
+
 **Proposed (Claude, 2026-11-30):**
 - **How many on everything else: one pause for every two months of programme, rounded up.**
   That matches the course's 2, and gives 2 on the 3-month tier and 3 on the 6-month tier. At
@@ -320,6 +336,9 @@ results are used to advertise the products.
 - **Idea, not built:** a results page on the site that updates itself from the server.
 
 ## The first product: TPS General Athleticism (16 weeks)
+
+**Decided (Amir, 2026-12-01): the course costs $25**, one payment, in toman at the day's rate
+for players in Iran (it was $17). The testing app's price didn't change.
 
 **Decided (Amir, 2026-11-30):** the course is the first product the guarantee goes on. It has
 many tests, and we have to pick the ones related to the promise.
@@ -463,8 +482,7 @@ in the same places.
 ## The accountability view
 
 **Decided (Amir, 2026-11-30):** athletes see their own activity month by month, and are held
-accountable by it. Something like this already exists in the habit side (AA Proof, now inside
-`program.html`).
+accountable by it. Something like this already exists in the habit side (the habits in `program.html`).
 
 **Proposed:**
 - One month per screen: a calendar of every prescribed session (done, partly done, missed), the
@@ -550,6 +568,19 @@ The design follows the usual round: three visual directions, with one marked as 
 - **2026-11-30**: Amir said "build it". [`SYSTEM-MAP.md`](SYSTEM-MAP.md) is written: the story, the
   journey with every function's job and status, and the claims ledger (checked against the app
   and the server). This file stays the place for decisions; the map is the place for what exists.
+- **2026-12-01**: Amir decided:
+  - the course costs $25 (was $17);
+  - today's competition practice is written down: 3 days off before a competition, then a week
+    added to the programme, like a pause. It sits next to the decided match week, and Amir
+    says the competition approach still needs work on both programmes.
+
+  The public site now says these (with his other 2026-12-01 facts: 12 years coaching, $25 per
+  cycle in Iran, the app in English and Farsi, no refunds only on the personal programme, the
+  weekly update and check-in only on the personal programme). Rows marked in `SYSTEM-MAP.md` 5.
+- **2026-12-01**: Amir decided to remove AA Proof completely ("remove everything related to
+  proof"). `habits.html`, `proof.html`, `/proof-signup` and their docs and tests are deleted, the
+  habit engine (`assets/js/habits-core.js`) is now the one copy, and the home pages show habits as
+  a card of the app. Nothing on the server was deleted. See *The system map* above.
 - **2026-12-01**: the course gap audit written, Proposed:
   [`docs/record/COURSE-GAP-AUDIT.md`](docs/record/COURSE-GAP-AUDIT.md), with a summary under
   *The first product*.
