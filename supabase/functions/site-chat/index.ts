@@ -69,8 +69,8 @@ Gaps: when the FACTS do not answer what the visitor asked (you had to say you ar
 };
 
 const FALLBACK: Record<'en' | 'fa', string> = {
-  en: "Sorry, I can't answer right now. Message Amir on WhatsApp and he will get back to you, usually within 24 hours.",
-  fa: 'ببخشید، الان نمی‌تونم جواب بدم. توی واتساپ به امیر پیام بده، معمولاً تا ۲۴ ساعت جواب می‌ده.',
+  en: "Sorry, I can't answer right now. Message Amir on WhatsApp and he will get back to you, usually within 6 hours.",
+  fa: 'ببخشید، الان نمی‌تونم جواب بدم. توی واتساپ به امیر پیام بده، معمولاً تا ۶ ساعت جواب می‌ده.',
 };
 const LIMIT: Record<'en' | 'fa', string> = {
   en: "That's as far as I can go in one chat. For anything else, message Amir on WhatsApp.",
