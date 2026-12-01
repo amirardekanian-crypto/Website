@@ -601,3 +601,5 @@ The design follows the usual round: three visual directions, with one marked as 
 - **2026-12-01**: Amir's decisions on the move (no function lost, different weeks, one copy,
   the tour, 85% inside the window); the move plan written, Proposed:
   [`docs/record/COURSE-MOVE-PLAN.md`](docs/record/COURSE-MOVE-PLAN.md).
+- **2026-12-01**: Amir parked the move plan for later ("not today"); his decisions stand, the
+  proposals wait as ideas #160–#169 in the idea bank.

@@ -1,5 +1,8 @@
 # Moving the TPS course into `program.html`: the plan
 
+> **Parked (Amir, 2026-12-01): "not today, leave it in the ideas need to be done later."** His decisions in
+> section 1 stand; the proposals and the build wait. The pieces are ideas #160–#169 in `.claude/skills/ideas/BANK.md`.
+
 **Started 2026-12-01.** Amir's decisions are marked *Decided*; everything else is *Proposed* until
 he says so. What the course has that `program.html` lacks is in
 [`COURSE-GAP-AUDIT.md`](COURSE-GAP-AUDIT.md); the product decisions are in
@@ -142,3 +145,4 @@ doses are the one part 1:1 can use as soon as it ships.
 
 - **2026-12-01**: written from Amir's answers on the gap audit: his decisions in 1, the week
   structure checked on the server in 2, and the rest Proposed.
+- **2026-12-01**: parked by Amir ("not today"); the pieces went into the idea bank as #160–#169.

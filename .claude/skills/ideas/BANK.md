@@ -701,6 +701,26 @@ with 3+ (7 athletes); 613 check-ins by 37, 10 at 25, 2 at 50; Library 5 sessions
 |---|---|---|---|---|
 | 159 | Three Shapes, Everywhere | Every family gets one day · a month · in a row where it is missing: firsts for steps, sleep, water, protein, mobility, breathing and the first check-in; 3 in a row below each habit's 7 (and UNBROKEN's); mobility 3 · 7 · 21 and breathing 3 · 7 (no achievement today); 20 nights / days in a month for sleep, water, protein, days that count, 15 for mobility, 10 perfect days; perfect days 3 · 7 in a row; HOUSE RULES 3 · 7 · 21 for a habit of your own; Library 4 in a month and 3 · 6 weeks running; every session checked in 4 weeks running, check-ins 50 · 100; 3 bests in a month, a best in 3 cycles running; Full Moving Month. Left out: supplements (a product, the tick pays), months with Amir, comebacks, retests, cycles, cheers, effort, training days in a row. One-time achievements in rulebook v14 with `paid_from`; three phases (about 16 catalogue-only rows on existing tests, then two month tests and about 15 rows, then about 9 training rows); cabinet 162 → about 200 | 156 | **picked** 2026-11-24 · **phase 1 built** 2026-11-24 (rulebook v14, seeded on "Yes, seed v14"): 16 achievements, 130 won at 0 XP by 26 athletes, nobody moved (`PROCEDURES.md` → *Rulebook version 14*) · **phases 2 and 3 built** 2026-11-24 (stage131, rulebook v16): 24 achievements, the month shape, HOUSE RULES, Full Moving Month, Library, check-ins, bests (`PROCEDURES.md` → *Stage 131*) |
 
+
+## Round 16 · 2026-12-01 · "The Course Moves In" (the TPS course into program.html)
+
+Records: `docs/record/COURSE-GAP-AUDIT.md` (what the course has that program.html lacks) and `docs/record/COURSE-MOVE-PLAN.md`
+(Amir's decisions and the plan). Amir's decisions there stand; the build and these ideas wait. N4 of the audit (lessons at their
+moment) is the earlier pitch *The lesson arrives when it matters*, not a new idea.
+
+| # | Name | What | Needs | Status |
+|---|---|---|---|---|
+| 160 | Weekly Doses | A cycle's card changes week by week: `rx` keeps week 1's dose and lists only what changes (`rx.weeks`); a day can belong to some weeks only (`weeks: [4]`). For the course and for 1:1 (a back-off week written into the card, not only a week note). Amir decided the feature is needed | COURSE-MOVE-PLAN §3 | **parked** 2026-12-01: *"not today, leave it in the ideas need to be done later"* |
+| 161 | The Week Page | Tap any week on the Game Plan road to read its title, Amir's note, its days and doses before reaching it: every week visible from day one | 160 | **parked** 2026-12-01: *"not today, leave it in the ideas need to be done later"* |
+| 162 | 85% Inside the Window | Self-paced = start when you like, pick your days, repeat any time; once a run starts its weeks follow the calendar (pauses shift them). 85% = 41 of 48 core sessions, each in its own week; one main session a day counts; week 0 and week 16 tests required | COURSE-MOVE-PLAN §5 | **parked** 2026-12-01: *"not today, leave it in the ideas need to be done later"* |
+| 163 | One Master Course | One course per version (16+, under 16) on the server; a buyer's account holds only username, version, start date, pauses and logs, so a fix reaches everyone. Amir decided one same copy for all | COURSE-MOVE-PLAN §6 | **parked** 2026-12-01: *"not today, leave it in the ideas need to be done later"* |
+| 164 | The Tour, Rebuilt | One short first-run tour for every athlete (about six steps, Home to a logged set), each tab explains itself on first open, replaces the first-session hints, a headless check so it never points at a moved control; three course steps. Three directions first. Amir: the app is much bigger and people struggle to find features | COURSE-MOVE-PLAN §7 | **parked** 2026-12-01: *"not today, leave it in the ideas need to be done later"* |
+| 165 | The Test Day in Guided | Ready list, the set warm-up, each test in order with practice tries, timed rests and three boxes; the Yo-Yo player in place; one shared test day for weeks 0, 4, 8, 12, 16 | COURSE-GAP-AUDIT N1 | **parked** 2026-12-01: *"not today, leave it in the ideas need to be done later"* |
+| 166 | A Verdict on Every Result | "+6 cm: a real change" or "inside a normal day" from each test's real-change number, two tests in a row, growth for teens; the guarantee and the ads read the same verdict | COURSE-GAP-AUDIT N2 | **parked** 2026-12-01: *"not today, leave it in the ideas need to be done later"* |
+| 167 | Add-ons by Tennis Days | Each week asks how many days of tennis and offers that many add-ons (the course's 3 / 2 / 1 rule, robustness first, speed 48 h from Court B) | COURSE-GAP-AUDIT N3 | **parked** 2026-12-01: *"not today, leave it in the ideas need to be done later"* |
+| 168 | A Parent View for 13-15 | A parent confirms the adult-present rule once, gets the parents' guide, sees adherence and test verdicts read-only | COURSE-GAP-AUDIT N5, editions | **parked** 2026-12-01: *"not today, leave it in the ideas need to be done later"* |
+| 169 | The Safety Gate, Saved | The course's screening list answered before week 0 and kept on the server with its date; a yes holds the plan until clearance | COURSE-GAP-AUDIT N6 | **parked** 2026-12-01: *"not today, leave it in the ideas need to be done later"* |
+
 ## Grown out of deep-dives
 
 | # | Name | What | Needs | Status |
