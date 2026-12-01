@@ -357,6 +357,25 @@ What the course needs on top of that:
 5. The pause button and the activity view.
 6. The course's lessons.
 
+**Proposed (Claude, 2026-12-01): what the course has that `program.html` doesn't.** Amir asked for
+every idea or system unique to the course, so each gets a home before the move. The full list is
+[`docs/record/COURSE-GAP-AUDIT.md`](docs/record/COURSE-GAP-AUDIT.md): about 50 items, each with what
+it is, what `program.html` has, and what to build. The headlines:
+- **Seven clashes to settle first.** The biggest: every test page says "a weaker result changes
+  nothing in the programme", which smart rule 6 contradicts; the course says "nothing is saved" in
+  five places; course day names are Farsi, but `program.html` keeps day names English.
+- **Missing in `program.html`:** the under-16 version of the whole plan with its teen limits; the
+  safety screen; week 0 with two baseline test days, averaged; the test day (ready list, order,
+  warm-up, two-day split); typing results in; the real-change numbers; the Yo-Yo player; height for
+  under 18s; a choice of main lift; add-ons chosen by tennis days; place and minutes on a day; a
+  no-equipment line and a teen line in the Spine; a course demo with server-side locks.
+- **Already there, often better:** step by step (Guided), remembering the week (Next up), the 1RM
+  calculator (the Ceiling), Farsi digits and the «·» fix, the wrong-clock fix, offline plan.
+- **Lessons merge with the Playbook**, not copied: most already exist there as articles.
+- **New ideas:** the test day as a Guided session; a verdict on every result from the real-change
+  numbers; add-ons offered by tennis days; lessons that appear at their moment; a parent view for
+  13–15; the safety gate saved on the server.
+
 ## The smart programme: it adjusts like a coach
 
 **Decided (Amir, 2026-11-30):**
@@ -515,3 +534,6 @@ The design follows the usual round: three visual directions, with one marked as 
 - **2026-11-30**: Amir said "build it". [`SYSTEM-MAP.md`](SYSTEM-MAP.md) is written: the story, the
   journey with every function's job and status, and the claims ledger (checked against the app
   and the server). This file stays the place for decisions; the map is the place for what exists.
+- **2026-12-01**: the course gap audit written, Proposed:
+  [`docs/record/COURSE-GAP-AUDIT.md`](docs/record/COURSE-GAP-AUDIT.md), with a summary under
+  *The first product*.
