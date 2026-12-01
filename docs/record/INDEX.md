@@ -15,6 +15,7 @@ was decided and why.
 | [`COACHING-PRINCIPLES-HISTORY.md`](COACHING-PRINCIPLES-HISTORY.md) | the dates, Amir's words and each rule's origin behind the rule index (2026-09-27). No stage reads it. |
 | [`PUSH-REST-AND-FINISH.md`](PUSH-REST-AND-FINISH.md) | the rest alert (stage107) and the "still open" reminder (stage108), 2026-11-02: how they work, the live proofs, the stage number clash. |
 | [`COURSE-GAP-AUDIT.md`](COURSE-GAP-AUDIT.md) | what the TPS course app has that `program.html` doesn't, before the move (2026-12-01): the clashes to settle, the gap list with sizes, new ideas. All Proposed. |
+| [`COURSE-MOVE-PLAN.md`](COURSE-MOVE-PLAN.md) | moving the TPS course into `program.html` (2026-12-01): Amir's decisions, weekly doses, 85% in a self-paced course, one master course, the tour, the steps. |
 | [`THE-WHOLE-WEEK.md`](THE-WHOLE-WEEK.md) | Move minutes, the 100% steps cap, a full moving week pays (rulebook v13) and Your Number sets itself, stage127, 2026-11-24. Library sessions carry their own MET since stage129. |
 
 ## Records left where they are

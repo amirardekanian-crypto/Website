@@ -408,6 +408,15 @@ it is, what `program.html` has, and what to build. The headlines:
   day within 7 days if the two are too far apart). It is unlocked with the free taster's week 1.
   The 16 training weeks stay exactly as written.
 
+**Decided (Amir, 2026-12-01), on the move:** buyers lose no function they had; `program.html`
+gets different weeks (sets, reps and effort can change week by week, for everyone); 17 weeks in
+blocks of 4 with testing at the start, middle and end, every test day with the same warm-up and
+instructions; one course, the same copy for everyone, a buyer gets a username; a very good tour for
+every athlete; the guarantee needs 85% of the main sessions inside the 17 weeks plus pauses, and
+late or slow breaks it. **The plan:** [`docs/record/COURSE-MOVE-PLAN.md`](docs/record/COURSE-MOVE-PLAN.md)
+(Proposed: weekly doses, a block as a cycle, the week page, 85% as 41 of 48 core sessions each in
+its own week, one master per version, the tour, 12 steps).
+
 ## The smart programme: it adjusts like a coach
 
 **Decided (Amir, 2026-11-30):**
@@ -589,3 +598,6 @@ The design follows the usual round: three visual directions, with one marked as 
   the course is self-paced and theirs forever (they can repeat it). Week 0 asked about.
 - **2026-12-01**: Amir decided week 0 comes before week 1: the two baseline test days as their
   own week, unlocked with the taster; the 16 weeks unchanged.
+- **2026-12-01**: Amir's decisions on the move (no function lost, different weeks, one copy,
+  the tour, 85% inside the window); the move plan written, Proposed:
+  [`docs/record/COURSE-MOVE-PLAN.md`](docs/record/COURSE-MOVE-PLAN.md).

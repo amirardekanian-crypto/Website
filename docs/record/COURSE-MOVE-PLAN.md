@@ -1,0 +1,144 @@
+# Moving the TPS course into `program.html`: the plan
+
+**Started 2026-12-01.** Amir's decisions are marked *Decided*; everything else is *Proposed* until
+he says so. What the course has that `program.html` lacks is in
+[`COURSE-GAP-AUDIT.md`](COURSE-GAP-AUDIT.md); the product decisions are in
+[`RESULTS-PRODUCTS.md`](../../RESULTS-PRODUCTS.md) → *The first product*.
+
+**The first rule (Decided, Amir, 2026-12-01): buyers lose no function they had.** The move happens
+only when every course function has its home in `program.html` and a test proves it.
+
+---
+
+## 1. Amir's decisions (2026-12-01)
+
+- **`program.html` gets different weeks.** A cycle can prescribe different sets, reps and effort
+  week by week, for the course and for everyone else.
+- **17 weeks:** week 0, then 16 weeks in 4 blocks of 4. Testing at the start, in the middle and at
+  the end. **Every test day has the same warm-up and the same instructions.**
+- **One course, the same for everyone.** A buyer gets a username that opens the app's features; the
+  programme is the same copy for all.
+- **A very good tour, or a rebuilt one**, for the first open and the first session, for every
+  athlete: the app is much bigger now and people struggle to find things.
+- **The guarantee needs 85% of the main sessions inside the 17 weeks plus pauses.** Doing them late
+  or slowing down breaks it. Amir asked how 85% can work in a self-paced course (answered in 5).
+- Also from the same day: tests don't change the next block for now; the course saves the log and
+  habits; day names are English; the course is theirs forever and can be repeated; week 0 comes
+  before week 1.
+
+## 2. What the course's own data shows (checked on the server, 2026-12-01)
+
+- **Inside a block, every session keeps the same exercises for all four weeks**; only the doses
+  change. In Gym A of block 1, the trap-bar deadlift is 3×8 @6, then 3×8 @7, 3×6 @8, then an RM
+  test in week 4. This holds for A, C and all three add-ons, in both versions.
+- **Court B is the one exception:** in the block's last week (4, 8, 12, 16) the test day takes its
+  place, and in blocks 1, 2 and 4 one of its three weeks has a different list.
+- **The course already tests 6 times:** two baseline days in week 0, then one test day at the end of
+  every block (weeks 4, 8, 12 and 16), plus the strength check inside Gym A of those weeks. One
+  warm-up (9 moves) and one set of rules (`tests.day`) serve every test day already.
+
+So the block is the natural cycle, and "different weeks" only has to change **doses**, plus show a
+day only in some weeks.
+
+## 3. How different weeks work (Proposed)
+
+- **A block is a cycle.** The course becomes 5 cycles: *Week 0* (1 week, the two baseline test
+  days), then Build, Develop, Express and Transfer (4 weeks each).
+- **Weekly doses on the card.** An exercise's `rx` stays the week-1 dose and may carry the later
+  weeks: `"rx": { "sets": 3, "reps": 8, "rpe": 6, "weeks": { "2": { "rpe": 7 }, "3": { "reps": 6, "rpe": 8 }, "4": { "sets": 1, "reps": "RM", "rpe": 10 } } }`.
+  A week names only what changes. The card shows the dose of the week the athlete is in. *Last time
+  on the card*, records and the set log keep working, because the exercise is the same.
+- **A day can belong to some weeks only:** `"weeks": [1, 2, 3]` on Court B, `"weeks": [4]` on the
+  test day. A day with no `weeks` is in every week.
+- **Every cycle carries its own days** in a course programme (`cycles[n].days`), so the whole road
+  can be opened from day one. One accessor replaces the ~55 reads of `workouts.days` in
+  `program.html` and the 12 in `coach.html` (the twins rule: both copies change together, then
+  `scripts/check_twins.js`).
+- **The week note does more of the work it does now.** In 1:1 a "week 1 is calibration" or a
+  back-off week is written today as a week note with `rpeDrop` / `setsDrop`; with weekly doses it can
+  be written into the card itself. Existing programmes keep working unchanged.
+- `scripts/check_program.py` learns the new fields (a week number outside the cycle, a dose that
+  doesn't parse, a cycle where every day is week-limited out of some week).
+
+## 4. Where a block's and a week's explanation live (Proposed)
+
+`program.html` already has the places; the course's words move into them.
+
+| Course | `program.html` | New work |
+|---|---|---|
+| Block name, goal line, picture | The cycle's `name`, `tagline`, `focuses`, `message`; the Game Plan road (PA 18, PA 51); the cycle's art | The 4 block covers become cycle art |
+| Week title and Amir's line for the week | `cycles[n].weekNotes["N"]` = `{ title, text }` (PA 03), shown on Home in its week | — |
+| Seeing a week ahead | Nothing yet: a week note shows only inside its week | **A week page from the road:** tap any week to read its title, note, days and doses, read-only. This is "every week visible from day one". |
+| Session place, minutes, who an add-on is for | Nothing yet | `place`, `minutes`, `forWhom` on a day |
+| Why an exercise | *Because* (PA 08) and the coach note | — |
+
+English and Farsi: every course text gets its English twin (`<key>` and `<key>_fa`, COM-1).
+`course_en` already has the lessons and tests; the week notes, block goals, add-on guide, item
+notes and start page have Farsi only today.
+
+## 5. 85% in a self-paced course (Proposed)
+
+**Self-paced means:** they start when they like, choose their own days each week (never pinned to a
+weekday, SES-17), and repeat the course as often as they like. **Once a run starts, its weeks move
+with the calendar:** week N is the Nth 7 days from the start date, moved later by any pause. That
+is how `program.html` already counts weeks (`cycleWeekInfo()`, from the cycle's dates), so the run
+needs no new pacing code.
+
+- **Main sessions:** the three core sessions of weeks 1–16, test days in weeks 4, 8, 12 and 16
+  included: **48**. **85% = 41 of them, each done in its own week.** A session done after its week
+  is over doesn't count, which is Amir's "late breaks it".
+- **Required besides:** the week 0 baseline (both days) and the week 16 tests.
+- **At most one main session a day** counts (the course's own rule: never two gym sessions a day),
+  so a missed week can't be crammed into two days.
+- **Pauses** (2 of up to 14 days) move every later week by the pause's length. Paused days show as
+  paused, never missed.
+- **Add-ons never count** toward the 85% and never hurt it.
+- **Missing the window ends the guarantee, not the course.** The run carries on at the same pace,
+  and any repeat run is a fresh start (new week 0, new baseline) with no guarantee.
+- The app shows it in one line: *"12 of 41 done · 0 missed · on track"*, and the accountability view
+  shows each week's three.
+
+## 6. One course for everyone (Proposed)
+
+- **One master per version on the server** (16+ and under 16), not a copy per buyer, so a correction
+  reaches every buyer at once. A buyer's account holds only their username, version, run start date,
+  pauses and their own logs.
+- `get_program()` returns the master with the buyer's own header. A new server stage, with the
+  backup rule the same day (`BACKUP_TABLES`, the snapshot, `coach_erase_person()`).
+- **The 4 current buyers keep their username and password:** their logins are already server
+  accounts (`tps_accounts.user_id`), so the same account is linked to the course.
+
+## 7. The tour (Proposed; a design round first)
+
+One tour for every athlete, built from the course's (a ring around a real control, steps finished
+by doing them, opens Guided for real, runs once, replays from the guide), but **short**: about six
+steps on the first open, from Home to a logged set, and each other tab explains itself the first
+time it is opened. It replaces, rather than adds to, the first-session hints (PA 39), and works
+beside First Serve (PA 55). A headless check fails the build when a step's target is missing, so the
+tour can't lie after a control moves. Course buyers get three steps of their own: the safety gate,
+week 0 and the first session. Three visual directions first, one marked as the pick.
+
+## 8. The steps
+
+| # | Step | Days |
+|---|---|---|
+| 1 | **The "nothing lost" checklist and test:** every course function, its new home, and an automatic check (from the course app's 515 checks) | 2–3 |
+| 2 | **Weekly doses**, days in some weeks only, cycles carrying their days, the week page on the road | 5–6 |
+| 3 | The under-16 master, add-ons with their guide, a choice of main lift, place, minutes, round names | 4–5 |
+| 4 | The start page: safety (saved), who it's for, the under-16 rules, how it works | 2 |
+| 5 | Tests: **one shared test day** (warm-up, rules, order, ready list, two-day split) used in weeks 0, 4, 8, 12, 16; test guides; the Yo-Yo player; results typed in and saved | 7–9 |
+| 6 | Lessons merged into the Playbook as a course track | 3 |
+| 7 | Exercise library: no-equipment and teen lines in the Spine, "in your plan", group filters | 2 |
+| 8 | Offline lessons; the course demo with server-side locks and the buy button | 4–5 |
+| 9 | One master per version on the server; buyers' accounts; the 85% count | 3–4 |
+| 10 | Content conversion: `tps_content` → the two masters, English twins, English day names | 3–4 |
+| 11 | The tour (design round, then build) | 4–6 |
+| 12 | Side by side with a test account, then the move: redirects, the old app's last update, the 4 buyers | 3–4 |
+
+About 45–55 build days. The course code stays switched off for 1:1 athletes until the move; weekly
+doses are the one part 1:1 can use as soon as it ships.
+
+## Change log
+
+- **2026-12-01**: written from Amir's answers on the gap audit: his decisions in 1, the week
+  structure checked on the server in 2, and the rest Proposed.
