@@ -384,6 +384,10 @@ it is, what `program.html` has, and what to build. The headlines:
   athlete accountable. Every "nothing is saved" line in the course goes.
 - **Day names are English in the course too**, the same rule as `program.html`.
 - **Buyers can repeat the course.** It is self-paced and theirs forever.
+- **Week 0 comes before week 1** (Amir, 2026-12-01, asked the same day): a short week on the road
+  with only the two baseline test days (the five court tests, 2 to 5 days apart, averaged; a third
+  day within 7 days if the two are too far apart). It is unlocked with the free taster's week 1.
+  The 16 training weeks stay exactly as written.
 
 ## The smart programme: it adjusts like a coach
 
@@ -552,3 +556,5 @@ The design follows the usual round: three visual directions, with one marked as 
 - **2026-12-01**: Amir decided on four of the audit's clashes: tests don't change the next block
   for now, the course saves the log and habits for accountability, day names stay English, and
   the course is self-paced and theirs forever (they can repeat it). Week 0 asked about.
+- **2026-12-01**: Amir decided week 0 comes before week 1: the two baseline test days as their
+  own week, unlocked with the taster; the 16 weeks unchanged.
