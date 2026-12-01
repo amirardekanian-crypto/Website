@@ -9,7 +9,7 @@
 ## PART A · THE BRIEF
 
 **1 · CAMPAIGN OBJECTIVE**
-Sells the **$17 course**, counted in **WhatsApp messages** — but its real job is to unblock every
+Sells the **$25 course**, counted in **WhatsApp messages** — but its real job is to unblock every
 other ad. Somebody who believes the gym will ruin their movement cannot be sold a gym programme by
 any angle.
 

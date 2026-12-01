@@ -19,7 +19,7 @@ not watching (parents) and a problem nobody reports (not knowing what to do in t
 | 02 | Your own starting number | A1+A7 | *"however much I train, I don't get better"* | V3 | comment | 4 |
 | 03 | **Slow and bulky** | A12 | *"the gym will make me slower or bulky"* | V1+V4 | demo | **0** |
 | 04 | The brake nobody taught you | A2+A4 | *"knee pain from deceleration"* | V1+V4 | demo | 4 |
-| 05 | A hundred dollars or seventeen | A5 | they ask the price first | V5 | WhatsApp | **0** |
+| 05 | Seventy-five dollars or twenty-five | A5 | they ask the price first | V5 | WhatsApp | **0** |
 
 **Ad 03 is the new one and may be the most valuable.** It is the only objection that stops someone
 before they consider buying anything, and it is Amir's own argument from the other side: they fear
@@ -58,7 +58,9 @@ rewrite.
 - **The trap-bar grip clip from 2026-09-20 is good** (job `804a5c00-f07c-422b-9c02-f66d2aa86d5c`).
   Ad 02 opens on it, so Ad 02 generates nothing.
 - **No generating yet.** All three clips are optional — each has a shipped still that does the job.
-- **Iran prices only** in any Farsi ad: ۲۵ دلار در ماه, so ~$100 for the same 16 weeks, against $17.
+- **Iran prices only** in any Farsi ad: «معادلِ ۲۵ دلار برای هر سیکل (۵ هفته)», so 3 cycles (15 weeks) = $75, against the course's $25 (Amir, 2026-12-01; it was $17).
+  *(Corrected 2026-12-01: it was «۲۵ دلار در ماه» and ~$100 for 16 weeks, but the price has been per cycle since
+  Amir's 2026-10-17 correction. The course has 30 lessons, not 22. SYSTEM-MAP.md §5.4.)*
   The $200-for-4-months is the English ladder and the £50 session is the UK; neither may appear.
 - **Amir is on camera**, so four of the five are talking-head.
 

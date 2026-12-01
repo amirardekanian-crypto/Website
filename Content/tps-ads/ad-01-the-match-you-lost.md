@@ -7,7 +7,7 @@
 ## PART A · THE BRIEF
 
 **1 · CAMPAIGN OBJECTIVE**
-Sells the **$17 tennis course**, counted in **WhatsApp messages**. Organic Instagram, Farsi.
+Sells the **$25 tennis course**, counted in **WhatsApp messages**. Organic Instagram, Farsi.
 Why now: it is the widest-reaching of the five — every competitive player has lost this match, so it
 works on someone who has never heard of Amir.
 

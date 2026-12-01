@@ -7,7 +7,7 @@
 ## PART A · THE BRIEF
 
 **1 · CAMPAIGN OBJECTIVE**
-Sells the **$17 course**, counted in **WhatsApp messages** — but its first job is **reach**. This is
+Sells the **$25 course**, counted in **WhatsApp messages** — but its first job is **reach**. This is
 the one built to travel: it gives a whole test away, so it earns saves and sends, which is the only
 distribution an organic ad has.
 

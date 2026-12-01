@@ -8,7 +8,7 @@
 ## PART A · THE BRIEF
 
 **1 · CAMPAIGN OBJECTIVE**
-Sells the **$17 course**, counted in **WhatsApp messages**. Second job: saves. A player with a sore
+Sells the **$25 course**, counted in **WhatsApp messages**. Second job: saves. A player with a sore
 knee sends this to the friend with the same sore knee.
 
 **2 · TARGET AUDIENCE**

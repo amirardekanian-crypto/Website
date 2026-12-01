@@ -1,22 +1,41 @@
 # 🏷️ AA Performance — Product Brief
 
-The "what the product actually is" context doc. Pair it with **`DESIGN_SYSTEM.md`** (the look, feel & motion spec) — together they're everything needed to brief a reel, carousel, ad, or any asset. Point Claude at this `Content/` folder and start designing.
+The "what the product actually is" context doc. Pair it with **`DESIGN_SYSTEM.md`** (the look, feel & motion spec): together they're everything needed to brief a reel, carousel, ad, or any asset.
+
+**Rewritten 2026-12-01** against [`SYSTEM-MAP.md`](../SYSTEM-MAP.md), which lists every live function (§4) and checks every public claim (§5). When the two disagree, SYSTEM-MAP wins, and this file is fixed. How a feature works is in [`PROGRAM-APP.md`](../PROGRAM-APP.md); the customer-facing story is [`HOW-IT-WORKS.md`](HOW-IT-WORKS.md); prices and policies the chatbot says are [`CHATBOT-FACTS.md`](CHATBOT-FACTS.md).
+
+> **Three rules for anything made from this file**
+> 1. **Nothing planned goes out as live.** The results products, the money-back guarantee, the quiz, the adaptive course, video timing, pause and match week are all in [`RESULTS-PRODUCTS.md`](../RESULTS-PRODUCTS.md), and none of them is built. Not in an ad, a page or a reel until it is in the app.
+> 2. **Videos: "where there is one."** 233 of the 453 published exercises had no video on 2026-11-30. Never promise a video for every exercise.
+> 3. **Amir's practice claims are 1:1 only.** The weekly check-in and "adjusted every week" are confirmed for the personal programme only (Amir, 2026-12-01): never where a course buyer reads them. "Before you get hurt, you get a message from me", the intake call vs WhatsApp, the movement screen, reply times and working with the tennis coach are tagged ⏳ in `HOW-IT-WORKS.md` until he confirms them.
 
 ---
 
 ## The business in one breath
 
-**Amir Ardekani** — online **Strength & Conditioning coach** (Farsi-facing title: **«مربیِ بدنسازیِ حرفه‌ای»**). MSc Strength & Conditioning · MSc Applied Exercise Physiology (Farsi: **«ارشد»**, never "MSc") · **1000+ tennis & padel players coached**. He sells **premium, individualised programmes** delivered through a private web app. The promise: ***not just a program* — a full coaching experience**: a bespoke programme **plus a coach who watches your data**. **EN-site pricing (USD, by 5-week cycles since Amir's 2026-10-17 correction):** Game **$70 / 1 cycle** · Set **$180 / 3 cycles** ($60 a cycle) · Match **$300 / 6 cycles** ($50 a cycle) (tennis-scoring commitment ladder); paid by PayPal. All tiers include weekly check-ins (4/month) and a performance report; Match (6 cycles) adds the extra-attention layer — competition-specific services (tournament-periodised plan, competition warm-ups) and video technique reviews. **10% loyalty renewal discount** (both sites). Iran price (Farsi site, Amir 2026-10-17): **معادلِ ۲۵ دلار برای هر سیکل (۵ هفته)** (به تومان، با نرخِ روز), paid **one cycle at a time** by card-to-card; living abroad → the EN plans. Any sport and any level are welcome (tennis and padel stay the specialty); nutrition and supplement advice, never a nutrition plan. Source of truth for these facts: `Content/CHATBOT-FACTS.md`.
+**Amir Ardekani**, online **strength & conditioning coach**. MSc Strength & Conditioning · MSc Applied Exercise Physiology (Farsi: **«ارشد»**, never "MSc") · a coach for **12 years** · **1000+ tennis & padel players coached** (coached, never "used the app"). He sells **individualised programmes** delivered through a private web app. The promise: ***not just a programme*, a full coaching experience**: a programme written for you, plus a coach who watches your data.
 
-> **Farsi word choices** (the canonical list lives in `DESIGN_SYSTEM.md` §10): title = «مربیِ بدنسازیِ حرفه‌ای» · «ارشد» not "MSc" · «یه برنامه» not «فایل/PDF» · «شدت» not «سختی» · «شروع کن» not «درخواست» · «تجربه» not «پشتوانه».
+| | What it is | Price | Status |
+|---|---|---|---|
+| **1:1 coaching**, outside Iran | Game **$70 / 1 cycle** · Set **$180 / 3 cycles** ($60 a cycle) · Match **$300 / 6 cycles** ($50 a cycle). A cycle is 5 weeks. PayPal | USD | live |
+| **1:1 coaching**, living in Iran | the same personal programme, **the equivalent of $25 a cycle (5 weeks)** in toman at the day's rate, about 6,700,000 toman now; **one cycle at a time**, card-to-card | toman | live |
+| **Tennis Performance System** (TPS), the Farsi course | self-guided, 16 weeks, 4 blocks, 7 tests, 30 lessons, 114 exercises; Level 2 on sale | the equivalent of $25, once (Amir, 2026-12-01; it was $17) | live (its own app, `tennis/app/`) |
+| **Tennis Fitness Testing app** | for coaches and academies: 12 tests, one account per academy | the equivalent of $17, once | live |
+| **Results products** (Built to Last, Fresh in the Third Set, …) | one programme per result, with a guarantee | — | **planned only** (`RESULTS-PRODUCTS.md`) |
+
+10% loyalty discount on renewal (both sites). **Bring a partner**: a friend's code gives them 10% off and the athlete 10% off their next cycle. Any sport and any level are welcome; tennis and padel are the specialty. Nutrition and supplement advice, never a nutrition plan. The exact wording of every price and policy: `CHATBOT-FACTS.md`.
+
+**The apply flow (price before the form, 2026-11-23).** Both forms (`form.html`, `form-fa.html`) first ask where you live, then show that price (toman card-to-card, or the three USD plans by PayPal), then the four steps and «با این شرایط شروع کنیم؟». *Yes* opens the questions (about 3 minutes). *Not now* offers the free articles or a WhatsApp question (English adds the demo, Farsi adds the course).
+
+> **Farsi word choices** (the canonical list is `DESIGN_SYSTEM.md` §10): title on the Farsi **website** «مربیِ بدنسازیِ تنیس و پدل» (in social content «مربیِ بدنسازیِ حرفه‌ای») · «ارشد» not "MSc" · «یه برنامه» not «فایل/PDF» · «شدت» not «سختی» · «شروع کن» not «درخواست» · «تجربه» not «پشتوانه».
 
 **Two audiences, one product:**
 
-| | English website | Instagram / Farsi content |
+| | English website | Farsi website and Instagram |
 |---|---|---|
-| **Who** | competitive **tennis & padel** players | broader **general-fitness** Tehrani market (the Farsi *website* moved to **tennis & padel** on 2026-09-13) |
+| **Who** | competitive **tennis & padel** players | **tennis & padel** players in Iran (the website since 2026-09-13, social content since 2026-09-21; general fitness is the wrong fit) |
 | **Line** | *Move Better. Hit Harder. Last Longer.* | «یه مربی، تو جیبت» / «هیچی بی‌دلیل نیست» |
-| **Goal** | get qualified players to apply | justify the premium price & retain clients by showing the depth behind the work |
+| **Goal** | get qualified players to apply | justify the premium price and keep clients by showing the depth behind the work |
 | **Voice** | sharp, athletic, evidence-based | warm, direct, colloquial Tehrani, no-BS |
 
 ---
@@ -25,98 +44,89 @@ The "what the product actually is" context doc. Pair it with **`DESIGN_SYSTEM.md
 
 Static site on GitHub Pages → **amirardekani.com**, backed by Supabase.
 
-- **`index.html` — Home:** the pitch. Hero (*Move Better. Hit Harder. Last Longer.*), benefits, credentials, FAQ, CTAs to apply. Speaks to competitive players.
-- **`form.html` — Apply:** a 7-section intake questionnaire (progress bar + success screen); submissions email Amir via Web3Forms.
+- **`index.html` / `index-fa.html`:** the pitch, credentials, FAQ, prices, apply buttons. A chat bubble answers from `CHATBOT-FACTS.md` only.
+- **`form.html` / `form-fa.html`:** where you live, the price, then a 7-section application. It reaches Amir's coach dashboard (Leads) and rings his phone.
+- **`tennis/`** (the course) and **`tennis-testing/`** (the testing app): the Farsi product pages.
+- **Articles** in English and Farsi. Every article is also a course lesson.
 - **`privacy.html` / `terms.html`:** legal.
-- **`coach.html` — The Coach's Box (private):** Amir's admin view — coaching *and* Proof in one place (see below).
-- **`call-log.html` — Weekly check-in log (private):** Amir's tool for logging the weekly athlete check-in calls, with AI-assisted weekly summaries and end-of-cycle reports (see below).
+- **`program.html?client=demo`:** a live demo of the app with a real sample programme, no sign-up.
 
 ---
 
-## The app (`program.html`) — "a coach in your pocket"
+## The app (`program.html`): "a coach in your pocket"
 
-Each athlete signs in with their own username and password at `program.html` and gets an **installable phone app** (PWA, "AA Performance"). This *is* the product the reels sell. (Private `?client=&key=` links were how this worked until 2026-09-07; they are retired.)
+Each athlete signs in with a **username and password** Amir creates for them in `coach.html`, and adds the app to their Home Screen (a PWA, "AA Performance"). It opens offline, asks for a reload when there is a new version, and runs in **English or Farsi** (Settings → Language; right to left; exercise, day and cycle names stay English). This *is* the product the reels sell. Private links were retired on 2026-09-07.
 
-**The system — "هیچی بی‌دلیل نیست / nothing without a reason":**
+**The system: "هیچی بی‌دلیل نیست / nothing without a reason":**
 
 ```
-Programme (5 cycles of 5 weeks)
-└── Cycle  (~5 weeks, a "mission" with a focus, the WHY, and expected outcomes)
-    └── Day  (one session, with a focus — e.g. Lower Body & Glutes)
-        └── Block  (warm-up · strength · power — colour-coded)
-            └── Exercise  (sets×reps · target RPE · tempo · rest · demo video · coaching cues)
+Plan (a road of cycles, mapped up front; the athlete buys 1, 3 or 6 cycles, or one at a time in Iran)
+└── Cycle  (5 weeks, a "mission": a focus, the WHY, a target)
+    └── Day  (one session, with a focus and a quality chip: Strength, Brakes, Spring…)
+        └── Block  (warm-up · strength · power…)
+            └── Exercise  (sets×reps · target RPE · tempo · rest · why it's here · cues · video where there is one)
 ```
 
-- A programme is a **chain of ~5–6 linked cycles**, each building on the last. Example cycle library: *Foundation Forge → Strength Engine → Structural Build → Durability Build → Armour Build* (also Load Build, Rebuild & Reset, Strength Reclaim…). Cycle/day/workout banner images live in `../assets/cycles/` and `../assets/days/`.
+Cycle names look like *Foundation Forge → Strength Engine → Structural Build → Durability Build → Armour Build*. Banner images live in `../assets/cycles/` and `../assets/days/`.
 
-**The app's four tabs (bottom nav, since 2026-10-12):** **Home** (the week: this week's note, the next day to train, the other days, habits) · **Progress** (the This cycle card, your records and body weight, and the road of every cycle — what each is for and what comes next; the tab was "My Plan" until 2026-09-26, then "Game Plan" until 2026-10-12) · **Library** (one screen with a three-way switch: **Sessions** = free on-demand workouts, drills & resets to run on your own; **Playbook** = the coach-published tennis article library — *"everything you need to know to play better tennis, in one place"* — across Pre-Competition, Recovery, Mental, Nutrition, Supplements, For Coaches; **Exercises** = the exercise library; the doors page went 2026-10-13) · **Coach** (a *Message me on WhatsApp* button + the personal notes + the in-app how-to guide). The look of all of it is Centre Court: [`APP-UI-KIT.md`](APP-UI-KIT.md). A finished cycle's "Done" card opens a read-only **Archive** of past programmes.
+**The tabs:** **Home** · **Progress** · **Library** · **Crew** · **Coach**. The Crew tab appears once the athlete is in a crew. The look of all of it is Centre Court: [`APP-UI-KIT.md`](APP-UI-KIT.md).
 
-**What the athlete can do:**
-- See **today's day**; tap an **exercise card** → demo video, stats (sets / reps / target / tempo / rest), **coaching cues** (do / don't), and a per-set **log** (weight + RPE 1–10 + tick).
-- **Readiness check** before a session (sleep · energy · soreness · stress · overall, each 1–5, 5 = best) → auto-regulation; the coach sees the scores.
-- **Session timer** + a full-screen **rest timer** between sets.
-- **Finish session** → rate session RPE, leave a note, **send data to coach**.
-- **Direct WhatsApp line** to the coach, the only place Amir answers (buttons in the Coach tab, at the end of every session and on every exercise's info sheet, each pre-filled with who is writing and what it's about; the in-app chat was removed 2026-09-26); coach-authored **personal notes** + an in-app **guide**.
-- **Library — Playbook** articles (coach-published; deep-link `?article=<id>` gives each article its own shareable URL) + **Sessions** on-demand workouts (deep-link `?workout=<id>`), **archive** of past cycles, **dark mode**, add-to-home-screen.
+- **Home:** the week note (Amir's rule for the week, with his name and photo), the next session, **Today** (the session and the day's habits as one list, in a ring with the athlete's level in the middle), This Week's day cards, and after a session the recovery lines.
+- **Progress** (the Scoreboard): This cycle and its wins, the month's goal, *Your numbers* (weeks held, sessions, personal bests, comebacks, then the level and Achievements), the best lift's trend, *Your body* (personal records, body weight, daily habits), *Your weeks* (the cycle as a grid of days), and the **Game Plan** road: every cycle done, now, up next or locked.
+- **Library:** **Sessions** (ready-made workouts, warm-ups and recovery; *Mark as done* tells Amir) · **Playbook** (Amir's articles for players and coaches) · **Exercises** (the whole Spine, searchable).
+- **Crew** (1:1 only today): the Bell (the feed, the week band, the season board), posts and photos for 7 days, hearts, replies, a cheer a day, Player Pages, the weekly Toss, the Mailbag (a question to Amir), the Monthly Open, Bring a partner.
+- **Coach:** a *Message me on WhatsApp* button, Amir's personal notes and the in-app guide. **There is no chat in the app** (removed 2026-09-26).
 
-> A visual catalog of every card the app uses lives in **`card-preview.html`** (in this folder) — handy when you want content to mirror the real UI.
+**What the athlete does in a session:**
+- **Readiness check** (sleep · energy · soreness · stress · overall, 1–5). A low day eases today's RPE targets; the programme never changes (REC-2). Amir sees the scores.
+- **The exercise card:** Amir's note, the prescription, why this exercise, three cues, a video where there is one, plain steps as they are approved, and ⓘ for easier and harder versions and the athlete's own history. Last time's weight is in every empty box.
+- **Log each set:** weight (kg, lb or plates), reps, RPE. Session clock (survives closing the app and midnight), rest timer with alerts, guided mode (one set at a time), four rest-time games.
+- **Finish:** rate, note, send. The report waits on the phone until the server has it: **no finished session is ever lost.** Amir's phone gets a push.
+- **After:** how big the day was (in words, never a score), tonight's lines, the matching recovery session, and the next morning's suggestion after a hard day.
+
+**Around the training:** daily habits (five fixed, the ones they chose, up to three of their own), court time counted toward steps, *Played today?* after 5 pm, two daily reminders once the phone allows, Hold Serve (weeks held in a row), personal records graded, a body-weight chart (never scored), Career Mode (level, achievements as emblems, a big moment for every win, Instagram share cards).
+
+**Between cycles:** *Cycle complete*, a teaser of the next cycle and a push when it's ready. A finished cycle's card opens a read-only archive.
+
+> A visual catalogue of the app's cards is `card-preview.html` (this folder); it may predate the latest screens, so check the live demo too.
 
 ---
 
 ## The Coach's Box (`coach.html`)
 
-Amir signs in with Google (locked to his email) and gets mission control over
-**both halves of the business** — the coached athletes and the free Proof crew —
-in four tabs:
+Amir signs in with Google (locked to his email). Seven places in one bar: **Today** (who needs him, Courtside, today's habits) · **Athletes** (the roster and each athlete's file: prescribed against done, readiness, training load (ACWR), adherence, records, weight, habits and court time, and the programme editor with version history) · **Exercises** (write and approve Spine entries) · **Crew** (moderation, the weekly Toss, the Open) · **Leads** (applications, referral codes, website chats) · **Library** (who marked a Library session done) · **Buyers** (course and testing-app buyers). ⚙ Tools holds the coaching logs, the weekly backup and the doorbell (a push per finished workout or application).
 
-- **Today** — the day's play. How many of the crew have logged today, the
-  roll-call wall (where he writes the day's coach line and can hide a post),
-  a single **needs-you** queue (notes awaiting a reply, quiet
-  athletes, new signups), the **quest-week lever** (start or cancel a 7-day
-  quest run), and a **Proof pulse** showing every athlete's last 7 days as
-  presence dots, most silent first.
-- **Athletes** — one roster across both systems, and a full file per person:
-  secure links, **training load (ACWR)** / **readiness** / **adherence** charts,
-  messages, weekly check-in logs, the prescribed program, and every finished
-  session compared against what was prescribed.
-- **Proof** — the server-scored leaderboard exactly as the crew sees it, the
-  season, titles being minted, and the **signup funnel** with days-logged as the
-  qualifying signal (a free athlete past 14 logged days is flagged as worth a
-  WhatsApp).
-- **Links** — copyable deep links to every published article and workout.
-
-This is the proof behind "the coach actually watches you" — the payoff beat in
-the app reel.
+This is the proof behind "the coach actually watches you". Nothing in it sends a warning by itself: it shows Amir, and he acts.
 
 ---
 
-## Weekly check-ins & cycle reviews (the coaching loop)
+## The coaching loop (the human half)
 
-The coaching doesn't stop at the app data. Every week Amir runs a **structured check-in** with each athlete — wellbeing, sleep, energy, soreness, training response, wins, niggles, and what they want next — logged in a private tool (**`call-log.html`**, Google-gated like the dashboard). Each weekly check-in is one of ~4–5 that make up a cycle, and it can run over a call **or WhatsApp** (the tool generates the questions in Farsi, ready to send).
-
-At cycle-end, all of that cycle's weekly check-ins are read **together with the athlete's workout logs** to produce a cycle review: the trends that decide what the next cycle should do, plus the standout wins worth turning into content. (AI does the heavy lifting from Amir's own coaching framework; he reviews and decides.) It's available both in the check-in tool and from each athlete's card on the dashboard.
-
-This is the human half of *"the coach actually watches you"* — the live app data **plus** a real weekly touchpoint and a data-driven decision at every cycle.
+- **Intake:** Amir runs `/athlete-intake` on the application, then a locked roadmap (`/program-roadmap`). The talk before writing: ⏳ Q5.
+- **During the cycle:** Amir reads the logs, readiness and load in `coach.html` and edits live programmes when needed (`/program-edit`). A weekly check-in and weekly updates, for the personal programme only (Amir, 2026-12-01). Before a competition, training stops 3 days and a week is added, like a pause. `call-log.html` is the private tool for logging check-ins.
+- **End of cycle:** `/cycle-report` writes the athlete's WhatsApp report and Amir's coach-only debrief, which `/program-design` reads before the next cycle.
 
 ---
 
 ## Backend & plumbing (no server to run)
 
-- **Supabase** (hosted Postgres): stores every programme, backs up each athlete's progress to the cloud, powers the dashboard, stores the weekly **call logs** and **cycle reports**, and handles **athlete sign-in** (username + password, one account per athlete).
-- **Notion sync** (`sync_notion.py`): the exercise → demo-video library is generated from a Notion database, not hand-edited.
+- **Supabase** (hosted Postgres, free plan, **no automatic backups**): every programme (`public.programs`; programmes live only on the server), every session log, the Spine (the exercise catalogue), habits, the crew, Career Mode, sign-in (username + password, one account per athlete), the chatbot and the push senders.
+- The weekly backup in coach.html → Tools is the only copy outside Supabase.
 
 ---
 
 ## Content angles that work (for reels / carousels)
 
-- **The depth behind a programme** — cycles have a reason; show the structure/science. *(Justifies the price.)*
-- **"A coach in your pocket"** — the app IS the product → the cinematic phone reel.
-- **The coach actually watches** — readiness + ACWR + the live dashboard: *"before you get injured, I message you."*
-- **The weekly check-in** — it's a relationship, not a file drop: every week the coach reviews your data *and talks to you*, then the cycle's trends shape what comes next.
-- **Cues for every move, steps as they are approved, video where there is one** — this is not a PDF. (Since 2026-10-11 the Spine entries get plain steps, How to do it, in batches Amir approves; about 141 of 322 entries have no video yet, so never promise a video for every exercise.)
-- **Auto-regulation** — the readiness check adapts the session to how you walk in.
-- **Proof & retention** — athlete "results" cards, the 6-month journey.
-- **Free content as a funnel** — Playbook articles (`?article=<id>`) and Sessions workouts (`?workout=<id>`) are each their own URL; share them as content, they open inside the app experience, and the "try the app" demo (`?client=demo`) is one tap away.
+- **The depth behind a programme:** cycles have a reason; show the structure and the science. *(Justifies the price.)*
+- **"A coach in your pocket":** the app IS the product → the cinematic phone reel.
+- **The coach actually watches:** readiness, load and the live dashboard. ⚠️ "Before you get injured, I message you" waits on ⏳ Q3; until then show the dashboard, not the promise.
+- **Nothing without a reason:** the *why* line on every exercise card.
+- **Cues for every move, steps as they are approved, a video where there is one.** This is not a PDF.
+- **It fits the day:** the readiness check eases a low day; the plan stays the plan.
+- **Your whole day:** the habit ring, court time counting, *Played today?*.
+- **Proof you can see:** Your weeks, personal records, the level, share cards.
+- **The crew** (1:1 only): you train alone but not by yourself.
+- **Free content as a funnel:** Playbook articles (`?article=<id>`) and Library sessions (`?workout=<id>`) each have their own URL; the demo (`?client=demo`) is one tap away.
 
 ---
 
@@ -124,13 +134,15 @@ This is the human half of *"the coach actually watches you"* — the live app da
 
 | File | What it is |
 |---|---|
-| `PRODUCT.md` | this file — what the product is |
-| `HOW-IT-WORKS.md` | **customer-facing** explainer — the full coaching process end to end (Discovery → Analysis → Programming → Training → the weekly loop → Sessions & the Tennis Playbook). Plain-language source for a website "How it works" page, sales replies, or onboarding. |
+| `PRODUCT.md` | this file: what the product is |
+| `HOW-IT-WORKS.md` | **customer-facing** explainer of 1:1 coaching end to end; the source for a "How it works" page, sales replies, onboarding and the video script |
+| `video-my-system-script.md` | Amir's to-camera "How I Coach" script; every claim comes from `HOW-IT-WORKS.md` |
+| `CHATBOT-FACTS.md` | the only thing the website chatbot knows (prices, products, policies) |
 | `DESIGN_SYSTEM.md` | brand + motion spec (colours, type, reel/phone patterns) |
-| `reel-1-dashboard.html` … `reel-4-app.html` | finished Instagram reels (1080×1920, self-contained) |
-| `card-preview.html` | visual catalog of the app's card components, in the live brand palette |
-| `Carousel-Kit.html` · `carousel-period-training.html` · `carousel-method.html` · `carousel-1-file-vs-coach.html` · `carousel-recovery-run.html` | carousels + the **23-template kit** (RALLY graphics layer: rally arc, court lines, tennis-ball pagination). New carousels are generated with the **`/carousel` Claude Code skill** — give it a script, get a finished file + caption. |
-| `instagram-cards/` | exported athlete "results" card PNGs |
-| `phone-links.html` | QR launcher to open any of the above on your phone over Wi-Fi |
+| `APP-UI-KIT.md` | the app's Centre Court look |
+| `DESIGN-ATLAS.md` | the map of every design kit |
+| `card-preview.html` | visual catalogue of the app's card components |
+| `tps-ads/` | five ad drafts for the tennis course (nothing generated) |
+| `reel-*.html`, carousels, `instagram-cards/` | finished reels and carousels (built with `/reel` and `/carousel`) |
 
-*Images the content pulls from live one level up in `../assets/` (`cycles/`, `days/`, `img/icon-192.png`, `img/og-image.jpg`).*
+*Images the content pulls from live one level up in `../assets/`.*
