@@ -14,7 +14,8 @@ Rules for this file:
 - A line tagged ⏳ Qn is a claim about Amir's practice. It waits on his yes (the list is at the
   end of this file). Don't copy a ⏳ line anywhere until the tag is gone.
 - 1:1 ONLY marks a line that must never reach a course or results buyer.
-- Exercise videos: always "where there is one" (233 of 453 published exercises had none on 2026-11-30).
+- Exercise videos: every exercise has a demo video (Amir, 2026-12-01: "all the exercises have videos, im uploading
+  everyday, its finished in a week"). 233 of 453 had none on 2026-11-30: recheck on the server after about 2026-12-08: count the published exercises with no video.
 - Athlete-facing wording follows COM-3: plain words, short sentences.
 -->
 
@@ -112,8 +113,8 @@ and how you feel overall. On a low day the app eases today's targets. Your progr
 same. And Amir sees your answers.
 
 **On every exercise card.** The full prescription. A line on why this exercise is in your plan.
-Three coaching cues: the key point, what to feel, the one mistake to avoid. A demo video where
-there is one. Plain steps, as each exercise gets them. Tap ⓘ for easier and harder versions and
+Three coaching cues: the key point, what to feel, the one mistake to avoid. A demo video.
+Plain steps, as each exercise gets them. Tap ⓘ for easier and harder versions and
 your own history with that exercise.
 
 **As you go, you log.** Each set: the weight (kg, lb or plates), the reps and your effort. Every
@@ -211,7 +212,7 @@ The **Library** tab has three parts:
 - **Nothing is random.** Every choice has a reason, and the app shows it.
 - **A coach actually watches.** Your data reaches Amir as you train, and he writes every cycle.
 - **It fits the day.** A low check-in eases today's targets. The plan stays the plan.
-- **A real app, not a document.** Cues, videos where there are some, logging, timers, your habits, your progress, your crew and a direct line to Amir.
+- **A real app, not a document.** Cues, a demo video for every exercise, logging, timers, your habits, your progress, your crew and a direct line to Amir.
 - **Evidence-based.** From sport science, applied by a coach with an MSc in Strength & Conditioning, an MSc in Applied Exercise Physiology and 1000+ tennis and padel players coached.
 
 ---

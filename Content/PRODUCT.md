@@ -6,7 +6,7 @@ The "what the product actually is" context doc. Pair it with **`DESIGN_SYSTEM.md
 
 > **Three rules for anything made from this file**
 > 1. **Nothing planned goes out as live.** The results products, the money-back guarantee, the quiz, the adaptive course, video timing, pause and match week are all in [`RESULTS-PRODUCTS.md`](../RESULTS-PRODUCTS.md), and none of them is built. Not in an ad, a page or a reel until it is in the app.
-> 2. **Videos: "where there is one."** 233 of the 453 published exercises had no video on 2026-11-30. Never promise a video for every exercise.
+> 2. **Videos: every exercise has a demo video** (Amir, 2026-12-01: "change it to all the exercises have videos, im uploading everyday, its finished in a week"). On 2026-11-30, 233 of the 453 published exercises still had none: recheck on the server after about 2026-12-08: count the published exercises with no video (`SYSTEM-MAP.md` §5.1).
 > 3. **Amir's practice claims are 1:1 only.** The weekly check-in and "adjusted every week" are confirmed for the personal programme only (Amir, 2026-12-01): never where a course buyer reads them. "Before you get hurt, you get a message from me", the intake call vs WhatsApp, the movement screen, reply times and working with the tennis coach are tagged ⏳ in `HOW-IT-WORKS.md` until he confirms them.
 
 ---
@@ -64,7 +64,7 @@ Plan (a road of cycles, mapped up front; the athlete buys 1, 3 or 6 cycles, or o
 └── Cycle  (5 weeks, a "mission": a focus, the WHY, a target)
     └── Day  (one session, with a focus and a quality chip: Strength, Brakes, Spring…)
         └── Block  (warm-up · strength · power…)
-            └── Exercise  (sets×reps · target RPE · tempo · rest · why it's here · cues · video where there is one)
+            └── Exercise  (sets×reps · target RPE · tempo · rest · why it's here · cues · demo video)
 ```
 
 Cycle names look like *Foundation Forge → Strength Engine → Structural Build → Durability Build → Armour Build*. Banner images live in `../assets/cycles/` and `../assets/days/`.
@@ -79,7 +79,7 @@ Cycle names look like *Foundation Forge → Strength Engine → Structural Build
 
 **What the athlete does in a session:**
 - **Readiness check** (sleep · energy · soreness · stress · overall, 1–5). A low day eases today's RPE targets; the programme never changes (REC-2). Amir sees the scores.
-- **The exercise card:** Amir's note, the prescription, why this exercise, three cues, a video where there is one, plain steps as they are approved, and ⓘ for easier and harder versions and the athlete's own history. Last time's weight is in every empty box.
+- **The exercise card:** Amir's note, the prescription, why this exercise, three cues, a demo video, plain steps as they are approved, and ⓘ for easier and harder versions and the athlete's own history. Last time's weight is in every empty box.
 - **Log each set:** weight (kg, lb or plates), reps, RPE. Session clock (survives closing the app and midnight), rest timer with alerts, guided mode (one set at a time), four rest-time games.
 - **Finish:** rate, note, send. The report waits on the phone until the server has it: **no finished session is ever lost.** Amir's phone gets a push.
 - **After:** how big the day was (in words, never a score), tonight's lines, the matching recovery session, and the next morning's suggestion after a hard day.
@@ -121,7 +121,7 @@ This is the proof behind "the coach actually watches you". Nothing in it sends a
 - **"A coach in your pocket":** the app IS the product → the cinematic phone reel.
 - **The coach actually watches:** readiness, load and the live dashboard. ⚠️ "Before you get injured, I message you" waits on ⏳ Q3; until then show the dashboard, not the promise.
 - **Nothing without a reason:** the *why* line on every exercise card.
-- **Cues for every move, steps as they are approved, a video where there is one.** This is not a PDF.
+- **Cues and a demo video for every move, steps as they are approved.** This is not a PDF.
 - **It fits the day:** the readiness check eases a low day; the plan stays the plan.
 - **Your whole day:** the habit ring, court time counting, *Played today?*.
 - **Proof you can see:** Your weeks, personal records, the level, share cards.

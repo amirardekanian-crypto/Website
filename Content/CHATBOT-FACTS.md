@@ -34,6 +34,8 @@ a week is added like a pause (replaces "your plan follows your tournament schedu
 applies to the personal programme. Still waiting on Amir (SYSTEM-MAP §5.2), left as they were: the intake call vs
 WhatsApp, the reply times, working with the tennis coach, the injury line.
 2026-12-01: the course price is now the equivalent of $25 (Amir; it was $17); the testing app stays $17.
+2026-12-01: every exercise has a demo video (Amir: "change it to all the exercises have videos, im uploading everyday,
+its finished in a week"); 233 of 453 had none on 2026-11-30, so recheck on the server after about 2026-12-08: count the published exercises with no video.
 2026-12-01: AA Proof, the free habit tracker, removed (Amir: "remove everything related to proof"); its section now says it has closed.
 
 ---
@@ -86,8 +88,7 @@ WhatsApp, the reply times, working with the tennis coach, the injury line.
   Amir sees the scores.
 - Every exercise card has the sets, reps, target effort (RPE), tempo and rest, why that exercise is
   in your plan, and coaching cues (the key point, what to feel, the one mistake to avoid). A demo
-  video where there is one (not every exercise has a video yet), plain written steps as exercises
-  get them, easier and harder versions, and your own history with it.
+  video for every exercise, plain written steps as exercises get them, easier and harder versions, and your own history with it.
 - You log the weight (kg, lb or plates), reps and effort of each set; last time's weight is shown.
   A session timer, a rest timer and a guided one-set-at-a-time mode are built in. When you finish,
   you rate the session and it goes to Amir. With no signal it waits on the phone and sends later.
@@ -185,8 +186,8 @@ report, WhatsApp and email support, and a 10% loyalty discount when you renew.
   for Iran. Right now that is **about 6,700,000 toman a cycle** (Amir, 2026-11-19: "hodude 6.700.000 toman"); the
   exact amount moves with the rate and Amir says it in his WhatsApp message. Say "about 6,700,000 toman" and never
   work out any other toman amount. No hidden costs, no long contract. 10% loyalty discount on renewal.
-- Includes: a personal S&C programme for your sport, the app on your phone, cues (and video where
-  there is one) for each exercise, weekly updates, readiness and load monitoring, direct messages
+- Includes: a personal S&C programme for your sport, the app on your phone, cues and a demo video for each
+  exercise, weekly updates, readiness and load monitoring, direct messages
   and support.
 - **Living outside Iran?** The English-site plans apply (Game, Set, Match, in US dollars, paid by PayPal).
 - **Payment:** fill in the form, Amir messages you on WhatsApp within 48 hours, then you pay by

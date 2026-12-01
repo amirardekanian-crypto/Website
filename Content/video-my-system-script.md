@@ -142,7 +142,7 @@ today's targets. Your plan stays the same. And I see your answers.
 
 During the session, everything is on the card. The full prescription. Why this exercise
 is in your plan. Three coaching cues. What to do, what to feel, and the one mistake to
-avoid. And a demo video where there is one. Tap the little i and you get the easier and
+avoid. And a demo video. Tap the little i and you get the easier and
 harder versions, and your own history with that exercise.
 
 As you go, you log your work. Each set, the weight, the reps, your effort. Every box
@@ -265,4 +265,5 @@ Move better. Hit harder. Last longer.
     instead only if you said yes to Q3.)
 - Don't memorise it word for word. Learn the point of each section and say it your way.
   If it comes out slightly different, that's better, not worse.
-- Never say "a video for every exercise". It's "a demo video where there is one".
+- Every exercise has a demo video (Amir, 2026-12-01: the last ones are being uploaded and finish in about a week).
+  Before you film, check they are all there: recheck on the server after about 2026-12-08: count the published exercises with no video.

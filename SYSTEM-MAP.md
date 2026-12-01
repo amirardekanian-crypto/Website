@@ -300,7 +300,7 @@ Line numbers are as they were that day.
 | Claim | Where | Verdict | Why |
 |---|---|---|---|
 | "Every exercise has a video" «هر حرکت یه ویدیو هست» | `index-fa.html` 49, 648, 786, 806 | **not true** | 233 of the 453 published exercises have no video (server, 2026-11-30). The English site and the chatbot say "where there is one", which is right |
-| "You get a demo video" for every exercise | `Content/video-my-system-script.md` 139 | **fixed 2026-12-01** | the script now says "a demo video where there is one" |
+| "You get a demo video" for every exercise | `Content/video-my-system-script.md` 139 | **decided 2026-12-01; recheck after about 2026-12-08** | Amir: "change it to all the exercises have videos, im uploading everyday, its finished in a week". The script, `Content/HOW-IT-WORKS.md`, `Content/PRODUCT.md` and the chatbot facts now say every exercise has a demo video. Recheck on the server after about 2026-12-08: count the published exercises with no video (233 of 453 on 2026-11-30) |
 | "Used by 1000+ competitive players" | `index.html` 1043 | **not true as worded** | Amir has coached 1000+ players, but the app hasn't been used by 1000+. Elsewhere it says "coached", which is right |
 | "A private link" to the app | `Content/HOW-IT-WORKS.md` 104, video script 130 | **fixed 2026-12-01** | both now say username and password (private links were retired on 2026-09-07) |
 | "Your coach is one message away inside the app" | video script 174 | **fixed 2026-12-01** | the script now says one WhatsApp message away, with the button in the app |
