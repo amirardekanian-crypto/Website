@@ -4,10 +4,8 @@ Amir facing the camera, explaining the whole system. Roughly 7 to 8 minutes at a
 speaking pace. Source of truth: `Content/HOW-IT-WORKS.md`. Every claim here is in that doc,
 nothing invented. Rewritten 2026-12-01 to match the app as it is today.
 
-> ⏳ **Before you film:** the lines tagged ⏳ Q3, Q5 and Q6 are about your practice, not the
-> app. They wait on your yes (the list is at the end of `HOW-IT-WORKS.md`). If the answer is no, cut
-> the line; each section still works without it. This video is for **1:1 coaching**: don't reuse
-> it for the course.
+> This video is for **1:1 coaching**: don't reuse it for the course. The lines about your practice (the
+> check-in, the talk, reply times, the dashboard message) follow your answers of 2026-12-01.
 
 **Shoot it in 9 takes, one per section.** Easier to nail, easier to cut, and you can drop a
 section later without reshooting anything.
@@ -59,8 +57,8 @@ session can be, and what equipment you have.
 I ask all of that for one reason. A great programme you can't actually do is a bad
 programme. Your real life is part of the design. It's not an excuse.
 
-Then I read it myself, and we talk before I write anything. ⏳ Q5 (say "on a call" or
-"on WhatsApp" only once you've decided which.)
+Then I read it myself, and we talk before I write anything. On a call or by chat,
+whichever you prefer.
 
 [B-roll: the form on screen, the price step first]
 
@@ -169,8 +167,8 @@ I see your data. Everything you log comes straight to my coach dashboard. What I
 against what you did. Your check-ins. Your training load. Your records. When you finish
 a session, my phone tells me.
 
-⏳ Q3 — So when your readiness drops, or your load jumps, or you go quiet, I see it.
-Before you get hurt, you get a message from me.
+So when your readiness drops, or your load jumps, or you go quiet, I see it. And if I
+see something that could get you hurt, you get a message from me.
 
 You also get a real weekly check-in. Your sleep, your energy, your soreness, how
 you're responding, your wins, your niggles, and what you want next. On a call or on
@@ -242,7 +240,7 @@ over a thousand tennis and padel players.
 
 If that's what you've been looking for, the form takes about three minutes. I read every
 application myself, and I'll get back to you so we can talk about whether this is
-actually right for you. ⏳ Q6 (add "within 48 hours" only once you've confirmed it.)
+actually right for you. Within 24 hours.
 
 Want to see it first? There's a demo of the app on my site. No sign-up.
 
@@ -261,8 +259,7 @@ Move better. Hit harder. Last longer.
   - "Nothing without a reason."
   - "A great programme you can't actually do is a bad programme."
   - "Health and capacity come before performance."
-  - "No finished session is ever lost." (Use "Before you get hurt, you get a message from me"
-    instead only if you said yes to Q3.)
+  - "If I see something that could get you hurt, you get a message from me."
 - Don't memorise it word for word. Learn the point of each section and say it your way.
   If it comes out slightly different, that's better, not worse.
 - Every exercise has a demo video (Amir, 2026-12-01: the last ones are being uploaded and finish in about a week).

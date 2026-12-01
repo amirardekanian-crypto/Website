@@ -7,7 +7,7 @@ The "what the product actually is" context doc. Pair it with **`DESIGN_SYSTEM.md
 > **Three rules for anything made from this file**
 > 1. **Nothing planned goes out as live.** The results products, the money-back guarantee, the quiz, the adaptive course, video timing, pause and match week are all in [`RESULTS-PRODUCTS.md`](../RESULTS-PRODUCTS.md), and none of them is built. Not in an ad, a page or a reel until it is in the app.
 > 2. **Videos: every exercise has a demo video** (Amir, 2026-12-01: "change it to all the exercises have videos, im uploading everyday, its finished in a week"). On 2026-11-30, 233 of the 453 published exercises still had none: recheck on the server after about 2026-12-08: count the published exercises with no video (`SYSTEM-MAP.md` §5.1).
-> 3. **Amir's practice claims are 1:1 only.** The weekly check-in and "adjusted every week" are confirmed for the personal programme only (Amir, 2026-12-01): never where a course buyer reads them. "Before you get hurt, you get a message from me", the intake call vs WhatsApp, the movement screen, reply times and working with the tennis coach are tagged ⏳ in `HOW-IT-WORKS.md` until he confirms them.
+> 3. **Amir's practice claims are 1:1 only.** The weekly check-in and "adjusted every week" are confirmed for the personal programme only (Amir, 2026-12-01): never where a course buyer reads them. His other answers (2026-12-01, the table at the end of `HOW-IT-WORKS.md`): he messages an athlete when he sees on the dashboard something that may get them hurt (no automatic warning yet); the talk before writing is a call or chat, however they prefer; replies usually within 6 hours, applications within 24 hours, the programme in the app within 48 hours of paying (the course: everything within 6 hours). **No movement screen**, and **no working with the player's tennis coach** (that was for academies).
 
 ---
 
@@ -102,7 +102,7 @@ This is the proof behind "the coach actually watches you". Nothing in it sends a
 
 ## The coaching loop (the human half)
 
-- **Intake:** Amir runs `/athlete-intake` on the application, then a locked roadmap (`/program-roadmap`). The talk before writing: ⏳ Q5.
+- **Intake:** Amir runs `/athlete-intake` on the application, then a locked roadmap (`/program-roadmap`). The talk before writing: a call or chat messages, however the athlete prefers.
 - **During the cycle:** Amir reads the logs, readiness and load in `coach.html` and edits live programmes when needed (`/program-edit`). A weekly check-in and weekly updates, for the personal programme only (Amir, 2026-12-01). Before a competition, training stops 3 days and a week is added, like a pause. `call-log.html` is the private tool for logging check-ins.
 - **End of cycle:** `/cycle-report` writes the athlete's WhatsApp report and Amir's coach-only debrief, which `/program-design` reads before the next cycle.
 
@@ -119,7 +119,7 @@ This is the proof behind "the coach actually watches you". Nothing in it sends a
 
 - **The depth behind a programme:** cycles have a reason; show the structure and the science. *(Justifies the price.)*
 - **"A coach in your pocket":** the app IS the product → the cinematic phone reel.
-- **The coach actually watches:** readiness, load and the live dashboard. ⚠️ "Before you get injured, I message you" waits on ⏳ Q3; until then show the dashboard, not the promise.
+- **The coach actually watches:** readiness, load and the live dashboard: "if I see something that could get you hurt, I message you" (Amir, 2026-12-01). Never claim the app warns by itself; that is not built.
 - **Nothing without a reason:** the *why* line on every exercise card.
 - **Cues and a demo video for every move, steps as they are approved.** This is not a PDF.
 - **It fits the day:** the readiness check eases a low day; the plan stays the plan.

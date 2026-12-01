@@ -315,20 +315,19 @@ Line numbers are as they were that day.
 These are about what Amir does, not what the app does. Each needs his yes. The ones marked
 **1:1 only** must never appear where a course or results buyer reads them.
 
-**Asked 2026-12-01.** The weekly check-in and "adjusted every week" are answered (yes, for the
-personal programme only), and the content docs say so. The rest wait: in `Content/HOW-IT-WORKS.md`
-and the video script they are tagged ⏳ Q3–Q7 (the list is at the end of `HOW-IT-WORKS.md`), and
-nothing may copy a tagged line. The chatbot's lines on them were left as they were.
+**All answered 2026-12-01** (the table at the end of `Content/HOW-IT-WORKS.md`). The content docs,
+the video script and the chatbot facts follow them. What the public pages still need is listed in the
+rows below.
 
 | Claim | Where | Verdict | Note |
 |---|---|---|---|
 | "Adjusted every week" / "updated every week" | `index.html` 1327, `index-fa.html` 507/611/629/813, every article footer (58 pages), the chatbot, `Content/HOW-IT-WORKS.md` | **ask Amir; 1:1 only** | the app changes the *day* from readiness on its own (REC-2). A cycle is written for 5 weeks, so "every week" has to mean Amir's weekly review. The article footers say it on 58 pages to every reader, including future course buyers |
 | A real weekly check-in, 4 a month, by call or WhatsApp | `index.html` 1357, `Content/HOW-IT-WORKS.md` 140, the chatbot | **ask Amir; 1:1 only** | with every client, every week? |
-| "Before you get hurt, you get a message from me" | `Content/HOW-IT-WORKS.md` 134, `index-fa.html` 612 | **partly; ask Amir** | the coach dashboard shows readiness, load (ACWR) and adherence. Nothing sends an alert by itself; the message depends on Amir looking |
-| "I also run a movement screen" | `index.html` 1305 | **ask Amir** | it's only on that line, and no other source mentions a screen |
-| Intake call of up to 30 minutes, or a WhatsApp talk | `index.html` 1305/1355, the chatbot | **ask Amir** | the sources disagree on which it is |
-| Reply within 48 hours; programme in the app within 48 hours of paying; usually replies within 24 hours | `index.html` 1719/1722, `form.html` 700, `form-fa.html` 317 | **ask Amir** | |
-| Works with your tennis coach and shares the load | `index.html` 1689 | **ask Amir** | |
+| "Before you get hurt, you get a message from me" | `Content/HOW-IT-WORKS.md` 134, `index-fa.html` 612 | **backed as Amir's practice; 1:1 only** | Amir (2026-12-01): yes, when he watches the dashboard and sees something that may get them injured, he messages them. Nothing sends an alert by itself. **Build later:** the app gives the athlete a note when a number goes past a limit (Amir: "we make the app smart") |
+| "I also run a movement screen" | `index.html` 1305 | **not true** | Amir (2026-12-01): "i dont run a movement screen". `index.html` 1305 must drop it |
+| Intake call of up to 30 minutes, or a WhatsApp talk | `index.html` 1305/1355, the chatbot | **answered; 1:1 only** | Amir (2026-12-01): a call or chat messages, however the athlete prefers. The chatbot and docs say so; `index.html` 1305/1355 should too |
+| Reply within 48 hours; programme in the app within 48 hours of paying; usually replies within 24 hours | `index.html` 1719/1722, `form.html` 700, `form-fa.html` 317 | **answered** | Amir (2026-12-01): messages usually within 6 hours, applications within 24 hours, the programme in the app within 48 hours of paying (personal programme); the course: everything within 6 hours. The chatbot facts say so; the pages, the forms and the chatbot's fallback line in `site-chat/index.ts` ("usually within 24 hours") need the new times |
+| Works with your tennis coach and shares the load | `index.html` 1689 | **not true for clients** | Amir (2026-12-01): "that was only for academies, not our clients". Dropped from the chatbot; `index.html` 1689 must drop it |
 | Injury: the programme changes straight away | `index.html` 1693, `index-fa.html` 812 | **partly** | Amir edits live programmes (`/program-edit`). There's no automatic change today; the pain swap is planned (section 4.7) |
 | Performance report | `index.html` 1358 | **backed** if it means the cycle report (`/cycle-report`) | |
 

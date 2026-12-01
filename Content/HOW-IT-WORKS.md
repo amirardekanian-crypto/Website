@@ -11,8 +11,8 @@ Rules for this file:
 - It describes 1:1 coaching (the personal programme). The course and the planned results
   products are not this. Nothing from RESULTS-PRODUCTS.md (money back, the quiz, the adaptive
   course, video timing, the month view, pause, match week) goes in here until it is live.
-- A line tagged ⏳ Qn is a claim about Amir's practice. It waits on his yes (the list is at the
-  end of this file). Don't copy a ⏳ line anywhere until the tag is gone.
+- Amir's practice claims (the check-in, reply times, the talk, the dashboard message) are his answers of
+  2026-12-01, listed at the end of this file. Most are 1:1 only.
 - 1:1 ONLY marks a line that must never reach a course or results buyer.
 - Exercise videos: every exercise has a demo video (Amir, 2026-12-01: "all the exercises have videos, im uploading
   everyday, its finished in a week"). 233 of 453 had none on 2026-11-30: recheck on the server after about 2026-12-08: count the published exercises with no video.
@@ -57,8 +57,8 @@ the design.
 ## Step 2 — We talk
 
 Amir reads every application himself. Before he writes anything, you talk: whether this is the
-right fit, which programme suits you, and anything the form did not ask. ⏳ Q5 (a call of up to
-30 minutes, a WhatsApp talk, or either). There is no commitment until you have talked.
+right fit, which programme suits you, and anything the form did not ask. By a call or by chat messages,
+whichever you prefer. There is no commitment until you have talked.
 
 ## Step 3 — Amir analyses before he prescribes
 
@@ -169,9 +169,9 @@ This is the half that makes it coaching, not just an app.
 prescribed against what you did, your check-ins, your training load, your records, your
 habits and your court time. A finished session rings his phone.
 
-⏳ Q3 — **Before you get hurt, you get a message from Amir.** The dashboard shows a drop in
-readiness, a jump in load and a quiet week. Nothing sends a warning by itself: the message comes
-from Amir looking. *1:1 ONLY.*
+**If Amir sees you could get hurt, he messages you.** The dashboard shows him a drop in readiness,
+a jump in load and a quiet week. When he sees something that could get you injured, he messages
+you. *1:1 ONLY.* (The app sends no warning by itself today; that comes from Amir looking.)
 
 **A real weekly check-in.** Every week you go through how you're doing: sleep, energy,
 soreness, how your body is responding, your wins, your niggles and what you want next. On a call
@@ -192,7 +192,7 @@ what comes next. Then Amir reads the whole cycle before he writes the next one. 
 
 **Amir is one WhatsApp message away.** There is no chat inside the app. The WhatsApp button is in
 the Coach tab, at the end of every session and on every exercise, and it already says which day or
-exercise you mean. Send questions, swaps, anything that hurts, and form videos. ⏳ Q6 (reply times).
+exercise you mean. Send questions, swaps, anything that hurts, and form videos. Amir usually replies within 6 hours.
 
 ---
 
@@ -220,7 +220,8 @@ The **Library** tab has three parts:
 ## Ready to start?
 
 Apply through the form. It takes about 3 minutes. Amir reads every application himself and gets
-back to you so you can talk about whether this is right for you. ⏳ Q6 (within 48 hours).
+back to you so you can talk about whether this is right for you, within 24 hours. Once you've paid, your programme is
+in your app within 48 hours.
 
 Want to look first? The demo shows a real sample programme with no sign-up:
 `program.html?client=demo`.
@@ -229,17 +230,16 @@ Want to look first? The demo shows a real sample programme with no sign-up:
 
 ---
 
-## ⏳ Waiting on Amir (asked 2026-12-01)
+## Amir's practice claims (answered 2026-12-01)
 
-These are about what Amir does, not what the app does (SYSTEM-MAP.md §5.2). Each stays tagged
-until he says yes, no, or how to word it.
+These are about what Amir does, not what the app does (SYSTEM-MAP.md §5.2). All are answered.
 
 | # | The claim | 1:1 only? |
 |---|---|---|
-| ~~Q1~~ | A weekly check-in, by call or WhatsApp. **Answered 2026-12-01: yes, for the personal programme only** | yes |
-| ~~Q2~~ | "Adjusted every week". **Answered 2026-12-01: yes, weekly is for the personal programme only** | yes |
-| Q3 | "Before you get hurt, you get a message from me" (he watches the dashboard; nothing alerts by itself) | yes |
-| Q4 | A movement screen (only `index.html` says it; not used here) | yes |
-| Q5 | The talk before writing: a call of up to 30 minutes, a WhatsApp talk, or either | yes |
-| Q6 | Replies within 24 hours; to an application within 48 hours; programme in the app within 48 hours of paying | — |
-| Q7 | Works with the player's tennis coach and shares the load (not used here) | yes |
+| Q1 | A weekly check-in, by call or WhatsApp. **Answered 2026-12-01: yes, for the personal programme only** | yes |
+| Q2 | "Adjusted every week". **Answered 2026-12-01: yes, weekly is for the personal programme only** | yes |
+| Q3 | "Before you get hurt, you get a message from me". **Yes, when he is watching the dashboard** and sees something that may get them injured. The app giving a note when a number goes past a limit is for later (not built) | yes |
+| Q4 | A movement screen. **No, he doesn't run one** (`index.html` 1305 must drop it) | — |
+| Q5 | The talk before writing. **A call or chat messages, however the athlete prefers** | yes |
+| Q6 | Reply times. **Messages: usually within 6 hours. Applications: within 24 hours. Programme in the app: within 48 hours of paying** (personal programme). **The course: everything within 6 hours** | — |
+| Q7 | Works with the player's tennis coach and shares the load. **No: that was for academies, not clients** (`index.html` 1689 and the chatbot drop it) | — |

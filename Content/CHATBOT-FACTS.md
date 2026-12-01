@@ -31,8 +31,9 @@ crew, recovery after a session, English or Farsi); the form is about 3 minutes; 
 (usually 5) bought 1, 3 or 6 at a time. Amir's answers the same day (via the site fix): the weekly check-in and
 weekly updates are for the personal programme only (they are, here); before a competition training stops 3 days and
 a week is added like a pause (replaces "your plan follows your tournament schedule", against SES-17); no refunds
-applies to the personal programme. Still waiting on Amir (SYSTEM-MAP §5.2), left as they were: the intake call vs
-WhatsApp, the reply times, working with the tennis coach, the injury line.
+applies to the personal programme. Then Amir's answers in the docs session: replies usually within
+6 hours, applications within 24 hours, programme within 48 hours of paying, the course within 6 hours; the talk is a
+call or chat, however they prefer; no working with the player's tennis coach (that was for academies).
 2026-12-01: the course price is now the equivalent of $25 (Amir; it was $17); the testing app stays $17.
 2026-12-01: every exercise has a demo video (Amir: "change it to all the exercises have videos, im uploading everyday,
 its finished in a week"); 233 of 453 had none on 2026-11-30, so recheck on the server after about 2026-12-08: count the published exercises with no video.
@@ -58,7 +59,7 @@ its finished in a week"); 233 of 453 had none on 2026-11-30, so recheck on the s
 
 - WhatsApp: +44 7435 363461 (https://wa.me/447435363461). This is where Amir answers.
 - Instagram: @amirardekanian (DMs are answered too).
-- He usually replies within 24 hours. He replies to an application within 48 hours.
+- He usually replies within 6 hours. He replies to an application within 24 hours (Amir, 2026-12-01).
 - Amir answers personally. The chatbot is an assistant on the website, not Amir.
 
 ## [both] How the coaching works
@@ -66,8 +67,8 @@ its finished in a week"); 233 of 453 had none on 2026-11-30, so recheck on the s
 1. **Apply.** The form first asks where you live and shows the price for there. Then it asks about
    goals, sport and level, training history, injuries, sleep, stress, nutrition, days a week,
    session length and equipment (about 3 minutes). There is no commitment until you have talked.
-2. **Talk.** Amir reads every application himself and you talk on WhatsApp before he writes
-   anything: whether you are a good fit, which programme suits you, and anything else you want him
+2. **Talk.** Amir reads every application himself and you talk before he writes anything, by a
+   call or by chat messages, whichever you prefer: whether you are a good fit, which programme suits you, and anything else you want him
    to know that the form did not ask (your history, your season, what has and hasn't worked).
 3. **Build.** The programme is written from scratch for you, in cycles of 5 weeks, each with its
    own focus, its reason and a target. The whole plan (usually 5 cycles) is mapped up front and
@@ -121,8 +122,7 @@ its finished in a week"); 233 of 453 had none on 2026-11-30, so recheck on the s
 - **Travel and tournaments:** travel is part of the plan. There are sessions for minimal
   equipment. Before a competition, training stops for 3 days, and Amir adds a week to your
   programme, like a pause, so you lose nothing (Amir, 2026-12-01).
-- **Your tennis coach:** S&C is the layer under your court work, not a replacement. Amir is happy
-  to share load with your tennis coach.
+- **Your tennis coach:** S&C is the layer under your court work, not a replacement.
 - **Injury:** the application asks about injuries and surgeries and the programme is written
   around them. If you get injured during the programme it changes straight away, often keeping
   the unaffected areas training. If something hurts now (pain that makes you limp, wakes you at
@@ -158,8 +158,8 @@ All prices in US dollars. Three levels, named after tennis scoring, priced by th
 You pay in advance, after you have talked with Amir. The website's cards say "1-month", "3-month"
 and "6-month" programme: what you get is 1, 3 or 6 cycles of 5 weeks.
 
-**Every programme includes:** the training app and dashboard, an intake call (up to 30 min), a
-programme written for your goals and assessment, weekly check-ins (4 a month), a performance
+**Every programme includes:** the training app and dashboard, an intake talk (a call or chat, however
+you prefer), a programme written for your goals and assessment, weekly check-ins (4 a month), a performance
 report, WhatsApp and email support, and a 10% loyalty discount when you renew.
 
 | Programme | Price | Length | Adds |
@@ -190,7 +190,7 @@ report, WhatsApp and email support, and a 10% loyalty discount when you renew.
   exercise, weekly updates, readiness and load monitoring, direct messages
   and support.
 - **Living outside Iran?** The English-site plans apply (Game, Set, Match, in US dollars, paid by PayPal).
-- **Payment:** fill in the form, Amir messages you on WhatsApp within 48 hours, then you pay by
+- **Payment:** fill in the form, Amir messages you on WhatsApp within 24 hours, then you pay by
   card-to-card (کارت‌به‌کارت). Your programme is in your app within 48 hours of paying (Amir, 2026-11-19).
   People outside Iran pay by PayPal.
 - Both application forms, the Farsi one (https://www.amirardekani.com/form-fa.html) and the English one
@@ -223,7 +223,7 @@ report, WhatsApp and email support, and a 10% loyalty discount when you renew.
 - Free demo: week 1, the broad jump test and 3 lessons, no sign-up. A 2-minute quiz tells you if
   Level 2 suits you.
 - To buy: the buy button opens WhatsApp with the message ready; pay by card-to-card; the username
-  and password come on WhatsApp.
+  and password come on WhatsApp, all within 6 hours (Amir, 2026-12-01).
 - Page (in Farsi): https://www.amirardekani.com/tennis/. The course itself is in Farsi.
 
 ## [both] The Tennis Fitness Testing app (آزمون آمادگی جسمانی تنیس)
