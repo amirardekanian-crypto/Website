@@ -6,6 +6,7 @@ exclude:
   - supabase/          # DB schema/migration SQL — internal infra, not public
   - career/            # Career Mode, the gamification system's design (docs and .toml data) — internal, not public
   - recovery/          # recovery after a session (Footprint, The Last Word, Matched Pair): the .toml rules and their docs — internal, not public
+  - course/           # the course move's checklist and inventory (internal working docs) — not public
   - docs/             # the rules, the per-section reference and the record (the doc layers) — internal, not public
   # Root docs. This is an explicit list, not a glob: a new .md at the root is served
   # (as .md AND as a rendered .html) until it is added here.
@@ -21,6 +22,8 @@ exclude:
   - PROGRAM-APP.md
   - QUESTS.md
   - SCHEMA.md
+  - SYSTEM-MAP.md
+  - RESULTS-PRODUCTS.md
   - XP_SYSTEM.md
   # Folder READMEs — jekyll-readme-index was serving each one as its folder's index page.
   - assets/cycles/README.md

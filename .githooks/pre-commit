@@ -625,4 +625,16 @@ if git diff --cached --name-only --diff-filter=ACMD | grep -qE '^(recovery/.+[.]
   fi
 fi
 
+# -- 33. nothing internal is served on the live site (added 2026-12-01, SEO and AI-search audit) ----------------------------
+# Why: _config.yml's exclude list is explicit, so a new root doc goes live the moment it is pushed. RESULTS-PRODUCTS.md,
+# SYSTEM-MAP.md and course/ were found live and indexable. The games under darkhold/ and rustblood/ come from the Games repo
+# and a rebuild drops their noindex. scripts/check_public_exposure.py fails on both. Runs on every commit that adds, renames
+# or touches _config.yml, a doc or script file, or a game page: cheap, and the leak it stops is silent.
+if git diff --cached --name-only --diff-filter=ACMR | grep -qiE '(^_config[.]yml$|[.](md|py|toml|sql|log|ya?ml|sh|ps1|txt)$|^(darkhold|rustblood)/index[.]html$)'; then
+  if ! "$PY" scripts/check_public_exposure.py; then
+    echo "pre-commit: BLOCKED -- a file would be served publicly or a game lost its noindex (details above)."
+    failed=1
+  fi
+fi
+
 exit $failed

@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
-Disallow: /program.html
+# program.html is NOT disallowed on purpose: it carries noindex, and a crawler only obeys
+# noindex on a page it may fetch (Google and OpenAI both say so). It shows nothing before sign-in.
 Disallow: /data/
 
 Sitemap: https://www.amirardekani.com/sitemap.xml

@@ -100,7 +100,7 @@ L = {
         'cta_p': 'A personal tennis & padel strength & conditioning programme, written from your '
                  'own game. On the personal programme, I update it every week.',
         'cta_btn': 'Apply Now',
-        'more_h': 'More articles',
+        'more_h': 'More articles', 'updated': 'Updated {}',
         'blog_name': 'Amir Ardekanian — Tennis & Padel S&C Articles',
         'index_title': 'Tennis & Padel Strength & Conditioning Articles | Amir Ardekanian',
         'index_h1': 'Tennis & padel S&C articles',
@@ -127,7 +127,7 @@ L = {
         'cta_h': 'برنامه‌ی بدنسازیِ اختصاصیِ تنیس یا پدل می‌خوای؟',
         'cta_p': 'یه مربی، تو جیبت: برنامه‌ی اختصاصی‌ای که از روی بازیِ خودت نوشته می‌شه و هر هفته خودم آپدیتش می‌کنم.',
         'cta_btn': 'شروع کن',
-        'more_h': 'مقاله‌های دیگه',
+        'more_h': 'مقاله‌های دیگه', 'updated': 'به‌روزشده {}',
         'blog_name': 'امیر اردکانیان — مقاله‌های بدنسازیِ تنیس و پدل',
         'index_title': 'مقاله‌های بدنسازیِ تنیس و پدل | امیر اردکانیان',
         'index_h1': 'مقاله‌های بدنسازیِ تنیس و پدل',
@@ -332,9 +332,9 @@ def load(problems):
             problems.append(f'{rel(src)}: needs a "title" and a "blocks" array')
             continue
 
-        art = {'slug': slug, 'cat': cat, 'en': en, 'fa': None, 'fa_ok': False,
-               'date': parse_date(en.get('date'))}
         fa_src = src.with_name(src.stem + '.fa.json')
+        art = {'slug': slug, 'cat': cat, 'en': en, 'fa': None, 'fa_ok': False,
+               'date': parse_date(en.get('date')), 'src': {'en': [src], 'fa': [src, fa_src]}}
         if not fa_src.exists():
             problems.append(f'{rel(src)}: has no Farsi translation yet ({rel(fa_src)}), so it has no '
                             'Farsi page. The /article skill writes one; Amir approves it before it ships')
@@ -357,6 +357,96 @@ def load(problems):
     # Newest first, as the app lists them.
     arts.sort(key=lambda a: (-(a['date'][0] * 12 + a['date'][1]) if a['date'] else 0, a['slug']))
     return arts
+
+
+# ── dates of last change ──────────────────────────────────────────────────
+# A page's "last modified" is the last commit to the ARTICLE it is built from (its English
+# JSON, plus the Farsi JSON for a Farsi page), not to the generated page: every page is
+# rewritten whenever any article is added, and a sitemap that says every page changed
+# today is one Google learns to ignore (it uses lastmod only when it is accurate).
+# A shallow clone has no history, so there the date already written is kept.
+
+_SHALLOW = None
+
+
+def is_shallow():
+    global _SHALLOW
+    if _SHALLOW is None:
+        try:
+            _SHALLOW = subprocess.run(['git', 'rev-parse', '--is-shallow-repository'], cwd=ROOT,
+                                      capture_output=True, text=True, check=True).stdout.strip() == 'true'
+        except (OSError, subprocess.CalledProcessError):
+            _SHALLOW = True
+    return _SHALLOW
+
+
+# Fields that describe an article rather than being it: a new search title or description is not
+# an update a reader would see, so it does not move the date.
+META_KEYS = ('seoTitle', 'description', 'sourceHash', '_note', 'added', 'readMins')
+
+
+def _content_fp(text):
+    try:
+        d = json.loads(text)
+    except ValueError:
+        return text
+    for k in META_KEYS:
+        d.pop(k, None)
+    return json.dumps(d, ensure_ascii=False, sort_keys=True)
+
+
+def _git(*args):
+    return subprocess.run(['git', *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+
+
+def _file_date(path):
+    """Date the file's CONTENT last changed: for an article JSON, the oldest commit in the newest run
+    of commits whose content (META_KEYS aside) equals the working copy; today if the working copy's
+    content is not committed yet. Any other file: its last commit, or today if it has local changes."""
+    today = datetime.date.today().isoformat()
+    name = rel(path)
+    log = [line.split(' ', 1) for line in _git('log', '--format=%H %cs', '--', name).splitlines() if line]
+    if not log:
+        return today
+    if not name.endswith('.json'):
+        return today if _git('status', '--porcelain', '--', name).strip() else log[0][1]
+    now = _content_fp(Path(path).read_text(encoding='utf-8'))
+    found = None
+    for sha, day in log:
+        try:
+            then = _content_fp(_git('show', f'{sha}:{name}'))
+        except subprocess.CalledProcessError:
+            break
+        if then != now:
+            break
+        found = day
+    return found or today
+
+
+def git_date(paths):
+    """Newest content-change date (YYYY-MM-DD) over these files; None when history is not available
+    (a shallow clone, or no git)."""
+    paths = [p for p in paths if Path(p).exists()]
+    if not paths or is_shallow():
+        return None
+    try:
+        return max(_file_date(p) for p in paths)
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def written_date(path, pattern):
+    """The date a generated file already carries (for shallow clones, where git cannot say)."""
+    try:
+        m = re.search(pattern, Path(path).read_text(encoding='utf-8'))
+    except OSError:
+        return None
+    return m.group(1) if m else None
+
+
+def modified_date(art, lang, out_path):
+    return (git_date(art['src'][lang]) or written_date(out_path, r'"dateModified":\s*"([0-9-]{10})"')
+            or datetime.date.today().isoformat())
 
 
 # ── rendering ─────────────────────────────────────────────────────────────
@@ -508,12 +598,20 @@ def article_page(lang, art, arts):
     }
     if ym:
         post['datePublished'] = f'{ym[0]}-{ym[1]:02d}-01'
+    modified = modified_date(art, lang, OUT_DIRS[lang] / f'{slug}.html')
+    if not ym or modified >= post['datePublished']:
+        post['dateModified'] = modified
+    mod_ym = (int(modified[:4]), int(modified[5:7]))
+    if ym and mod_ym > tuple(ym):
+        meta += meta_sep(lang) + esc(c['updated'].format(date_label(mod_ym, lang)))
     if lang == 'fa':
         post['translationOfWork'] = {'@id': SITE + en_path + '#article'}
     jsonld = {'@context': 'https://schema.org', '@graph': [
         post, crumbs_ld([(c['nav_home'], c['home']), (c['nav_articles'], c['articles']), (doc['title'], path)])]}
 
-    others = [o for o in arts if o['slug'] != slug and (lang == 'en' or o['fa_ok'])][:3]
+    # Related reads: the same topic first (newest first within it), then the newest of the rest.
+    pool = [o for o in arts if o['slug'] != slug and (lang == 'en' or o['fa_ok'])]
+    others = ([o for o in pool if o['cat'] == art['cat']] + [o for o in pool if o['cat'] != art['cat']])[:3]
     more = ''
     if others:
         more = (f'<section class="more"><h2>{esc(c["more_h"])}</h2><div class="cards">'
@@ -594,13 +692,18 @@ def redirect_page(lang, target):
 """
 
 
+SOURCES = {}   # generated page -> the article files it is built from (for its lastmod)
+
+
 def build_outputs(arts):
     out = {}
     for lang in ('en', 'fa'):
         out[OUT_DIRS[lang] / 'index.html'] = index_page(lang, arts)
+        SOURCES[OUT_DIRS[lang] / 'index.html'] = [p for a in arts if lang == 'en' or a['fa_ok'] for p in a['src'][lang]]
         for art in arts:
             if lang == 'en' or art['fa_ok']:
                 out[OUT_DIRS[lang] / f'{art["slug"]}.html'] = article_page(lang, art, arts)
+                SOURCES[OUT_DIRS[lang] / f'{art["slug"]}.html'] = art['src'][lang]
         for old, new in REDIRECTS.items():
             target = next((a for a in arts if a['slug'] == new), None)
             if target and (lang == 'en' or target['fa_ok']) and not any(a['slug'] == old for a in arts):
@@ -654,22 +757,18 @@ def sitemap_entries(outputs):
     return entries
 
 
-def git_lastmod(path):
-    """Date of the last commit that touched a file, or today if it has uncommitted changes."""
-    today = datetime.date.today().isoformat()
-    try:
-        dirty = subprocess.run(['git', 'status', '--porcelain', '--', rel(path)], cwd=ROOT,
-                               capture_output=True, text=True, check=True).stdout.strip()
-        if dirty:
-            return today
-        return subprocess.run(['git', 'log', '-1', '--format=%cs', '--', rel(path)], cwd=ROOT,
-                              capture_output=True, text=True, check=True).stdout.strip() or today
-    except (OSError, subprocess.CalledProcessError):
-        return today
+def git_lastmod(loc, path):
+    """An article page: the last change to its article files. Any other page: to the page itself.
+    Without history (a shallow clone) the date sitemap.xml already has is kept."""
+    d = git_date(SOURCES.get(path) or [path])
+    if d:
+        return d
+    kept = written_date(SITEMAP, r'<loc>' + re.escape(esc(loc)) + r'</loc>\s*<lastmod>([0-9-]{10})</lastmod>')
+    return kept or datetime.date.today().isoformat()
 
 
 def sitemap_xml(entries):
-    urls = ''.join(f'  <url>\n    <loc>{esc(loc)}</loc>\n    <lastmod>{git_lastmod(f)}</lastmod>\n  </url>\n'
+    urls = ''.join(f'  <url>\n    <loc>{esc(loc)}</loc>\n    <lastmod>{git_lastmod(loc, f)}</lastmod>\n  </url>\n'
                    for loc, f in entries)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<!-- GENERATED by scripts/build_article_pages.py. Do not edit by hand. A root page is listed '
