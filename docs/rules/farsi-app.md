@@ -45,6 +45,18 @@ written from: [`scripts/i18n/BRIEF.md`](../../scripts/i18n/BRIEF.md).
 - **The switch is for every athlete** since 2026-11-20 (`REVEALED = true` in `i18n.js`; Amir: *"Yes, show it"*). A phone
   with no choice of its own opens in the programme's `athlete.lang` (read from the saved plan in the `<head>`, or adopted
   at the first open, `AAI18N.adopt()`). `?fa=0` clears one phone's choice.
+- **The language rides in the link, and the demo bar offers the other one** (Amir, 2026-12-03: *"when someone opens any of the link to my
+  program, either workouts or blogs or demo, the standard is english and they may not be able to find the change language button"*).
+  `&lang=fa` or `&lang=en` on a link is that visit's language: it beats a stored choice and the guess, lives only in that tab
+  (`sessionStorage aa_lang_link`, never `aa_lang`) and leaves the address bar; Settings → Language clears it. Every link from the
+  site into the app carries its page's language (the Farsi home, link-in-bio and article pages `fa`, the English ones `en`;
+  `scripts/build_article_pages.py` writes the article pages' links). A link with none, on a phone with no choice of its own and no
+  saved plan, opens the DEMO (so every shared workout and article link) in Farsi when the phone's first language is Farsi or its
+  time zone is `Asia/Tehran`, never saved (`guessLang()`); a signed-in athlete's programme never guesses. The demo bar carries a
+  pill for the OTHER language (`#demo-lang`): a tap is Settings → Language and beats the link. The bar stays 43 px tall on every
+  phone width, because the fixed `top:` values under it are measured from 44 px (the sentence ends in "…" rather than take a
+  third line). An English article page that has a Farsi twin carries the same guess as a bar at the foot of the screen (`FA_BAR`,
+  closed for good with ✕, never a redirect). `node scripts/headless/lang-link.js`, `node scripts/headless/fa-bar.js`.
 - **The Library and the Playbook are in both languages** (Amir, 2026-11-20: *"the libraries and playbook should be
   available in farsi and everything should be written in both languages"*). Each item carries its Farsi as `fa`, a full
   copy where only the words differ (SCHEMA.md → *Library tab*); the app shows it on a Farsi phone. `/workout` writes it in
