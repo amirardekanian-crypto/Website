@@ -139,8 +139,9 @@ def main():
     ap.add_argument("public")
     ap.add_argument("--band", default="230,470", help="caption band in px of a 1920 high frame (default 230,470)")
     ap.add_argument("--every", type=float, default=0.5, help="seconds between caption-band samples (default 0.5)")
-    ap.add_argument("--bottom", type=float, default=0, help="also warn about anything below this y in px (1585 is where the profile row starts on his phone; Meta's ad figure is 1248)")
-    ap.add_argument("--rail", action="store_true", help="also warn about anything under Instagram's right-hand buttons (x 915-1080, y 1160-1780, measured on his phone)")
+    ap.add_argument("--bottom", type=float, default=1585, help="FAIL on anything below this y in px (default 1585, where the profile row starts on his phone; 0 turns it off)")
+    ap.add_argument("--rail", action="store_true", default=True, help="FAIL on anything under Instagram's right-hand buttons (x 915-1080, y 1160-1780, measured on his phone). On by default since 2026-12-03")
+    ap.add_argument("--no-safe", action="store_true", help="skip ALL of Instagram's safe-area passes (side crops, bottom, buttons): only for a page that is not a reel")
     ap.add_argument("--samples", type=int, default=18, help="evenly spaced moments for the layout audit (default 18)")
     ap.add_argument("--deep", action="store_true", help="also sample at every tween start and end (thorough, about 3x slower)")
     ap.add_argument("--no-contrast", action="store_true", help="skip the contrast pass")
@@ -174,10 +175,16 @@ def main():
         print("%s (%.0f s): %d element(s) %s" % (label, time.time() - t1, len(hits), what))
         for f in hits[:12]:
             rc = f.get("rect", {})
-            print("  WARNING  %s \"%s\" %s  box x %d-%d, y %d-%d" % (f.get("selector"), (f.get("text") or "")[:28], when(f), rc.get("left", 0), rc.get("right", 0),
+            print("  FAIL     %s \"%s\" %s  box x %d-%d, y %d-%d" % (f.get("selector"), (f.get("text") or "")[:28], when(f), rc.get("left", 0), rc.get("right", 0),
                                                                  rc.get("top", 0), rc.get("bottom", 0)))
-        cb["warning"] += len(hits)
+        cb["error"] += len(hits)  # BLOCKING since 2026-12-03 (Amir: "make sure when you are making a motion graphic, there is a test that prevents that"): fix it, never ship it
 
+    if not a.no_safe:
+        # Instagram crops 54 px off each side of the picture on his phone: nothing readable may sit there (below the status bar)
+        zone_pass("left side crop x 0-60", "x0=0;y0=%.4f;x1=%.4f;y1=1" % (195 / H, 60 / 1080.0), "in the crop")
+        zone_pass("right side crop x 1020-1080", "x0=%.4f;y0=%.4f;x1=1;y1=1" % (1020 / 1080.0, 195 / H), "in the crop")
+    if a.no_safe:
+        a.bottom, a.rail = 0, False
     if a.bottom:
         zone_pass("bottom guard y >= %d" % a.bottom, "x0=0;y0=%.4f;x1=1;y1=1" % (a.bottom / H), "below the line")
     if a.rail:
@@ -185,7 +192,7 @@ def main():
         zone_pass("right-hand buttons x %d-1080, y %d-%d" % (RAIL[0], RAIL[1], RAIL[2]), "x0=%.4f;y0=%.4f;x1=1;y1=%.4f" % (RAIL[0] / 1080.0, RAIL[1] / H, RAIL[2] / H),
                   "under them (BOXES: a wide box over-reports, judge by eye with `qa_reel.py --tour --phone`)")
 
-    fail = c["error"] > 0 or (a.strict and (c["warning"] > 0 or cb["warning"] > 0))
+    fail = c["error"] > 0 or cb["error"] > 0 or (a.strict and (c["warning"] > 0 or cb["warning"] > 0))
     warn = c["warning"] > 0 or cb["warning"] > 0
     print("RESULT: " + ("FAIL" if fail else "WARN" if warn else "PASS") +
           ("  (a deliberate finding: mark the element data-layout-allow-overlap / -occlusion / -overflow / -caption-zone and run again)" if fail or warn else ""))

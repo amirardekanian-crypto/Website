@@ -32,15 +32,30 @@ def measure(path, pre=""):
 j = measure(src)
 print("before: I=%s LUFS  TP=%s dBTP  LRA=%s LU" % (j["input_i"], j["input_tp"], j["input_lra"]))
 k0 = measure(src, PRE)
-gain = TARGET + 1.1 - float(k0["input_i"])  # +1.1: the final limiter takes about 1.4 LU back
-# two stages, a limiter after each: ffmpeg's alimiter does not catch a signal that comes in ABOVE full scale (SGUW4377 v3: +11.6 dB of gain on -8 dBFS peaks gave +3.6 dBTP with a single limiter)
-g1 = min(gain, 5.0)
-af = "%s,volume=%.2fdB,alimiter=limit=0.7:level=disabled:attack=2:release=40,volume=%.2fdB,%s" % (PRE, g1, gain - g1, POST)
-p = run([FF, "-y", "-hide_banner", "-nostats", "-i", src, "-map", "0:v", "-map", "0:a", "-c:v", "copy", "-af", af,
-         "-ar", "48000", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", dst])
-if p.returncode != 0:
-    sys.exit(p.stderr[-800:])
-k = measure(dst)
+# How much the final limiter takes back depends on how hot the hits are (1.4 LU with loud sfx, ~0 with SFX_GAIN 0.3: IONN0410 landed at -12.9 three times with a
+# fixed +1.1). So: no guess. Encode once with the measured gain, re-measure, and if the result is off by more than 0.3 LU encode again with the gain corrected by the miss.
+gain = TARGET - float(k0["input_i"])
+
+
+def encode(gain):
+    # two stages, a limiter after each: ffmpeg's alimiter does not catch a signal that comes in ABOVE full scale (SGUW4377 v3: +11.6 dB of gain on -8 dBFS peaks gave +3.6 dBTP with a single limiter)
+    g1 = min(gain, 5.0)
+    af = "%s,volume=%.2fdB,alimiter=limit=0.7:level=disabled:attack=2:release=40,volume=%.2fdB,%s" % (PRE, g1, gain - g1, POST)
+    p = run([FF, "-y", "-hide_banner", "-nostats", "-i", src, "-map", "0:v", "-map", "0:a", "-c:v", "copy", "-af", af,
+             "-ar", "48000", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", dst])
+    if p.returncode != 0:
+        sys.exit(p.stderr[-800:])
+    return measure(dst)
+
+
+k = encode(gain)
+for _ in range(2):
+    miss = TARGET - float(k["input_i"])
+    if abs(miss) <= 0.3:
+        break
+    gain += miss
+    print("pass again: %.2f LU off, gain now %+.2f dB" % (-miss, gain))
+    k = encode(gain)
 print("after:  I=%s LUFS  TP=%s dBTP  LRA=%s LU   (gain %+.2f dB)" % (k["input_i"], k["input_tp"], k["input_lra"], gain))
 ok = abs(float(k["input_i"]) + 14) <= 0.8 and float(k["input_tp"]) <= -1.0
 print("PASS" if ok else "CHECK: outside -14 +-0.8 LUFS or true peak above -1.0")

@@ -177,8 +177,10 @@ Do not install any third-party skill from GitHub: copy the ideas.
    `GATE=deep` also samples every tween start and end (3x slower); `GATE_ARGS="--bottom 1585 --rail"` also lists what sits where Instagram's profile row and right-hand buttons cover (measured on his phone: the rule above); `PHONE=1` makes the contact sheets draw those zones. `hyperframes check` is also the answer to "does this
    page run": lint, runtime, layout, motion and contrast in one browser session (`validate`, `inspect` and `layout` are old names for it). **Never put `dir="rtl"` on `<html>`** (the linter calls it a
    silent blank-video bug).
-9. **Render.** `hyperframes render public -o out.mp4 --fps 30` (default quality `looks`, CRF 16; `-q draft` for a
-   quick look). Measured: 44 s of video in 38 s, so a reel takes about a minute or two.
+9. **Render: always `bash <skill>/tools/render.sh <reel dir> out.mp4`, never `hyperframes render` by hand** (2026-12-03, Amir: "make sure when you are making a motion graphic, there is a test that prevents that").
+   It runs the gate first (caption band, overlaps, Instagram's side crops x 0-60 / 1020-1080, the profile row below y 1585, the right-hand buttons: every safe-area finding is a FAIL) and
+   `text_overlap.cjs`, and refuses to render if either fails. A showreel or a non-reel page may pass `--no-safe` to `check_gate.py` and render by hand. (Default quality `looks`, CRF 16;
+   44 s of video in 38 s, so a reel takes about a minute or two.)
 10. **Finish the sound.** `python <skill>/tools/loud.py raw.mp4 final.mp4`: pre-limiter on the hits, gain to -14 LUFS, final limiter (changed 2026-10-02: the old two-pass loudnorm left a reel with sound effects at -0.2 dBTP after AAC),
     48 kHz stereo AAC, picture copied, re-measured (PASS or CHECK). `python <skill>/tools/sync2.py RAW final.mp4
     out/timemap.json` checks the voice against the original take at every speed (lag 20 ms or less, correlation 0.85+).

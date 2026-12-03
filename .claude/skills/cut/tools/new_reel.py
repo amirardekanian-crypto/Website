@@ -15,7 +15,7 @@ import kit  # noqa: E402
 SKELETON = '''"""Reel %%SLUG%%, v1. Fill in SEGMENTS (the edit plan), BLOCKS (kit calls and anything bespoke) and SFX, then:
   python build.py
   bash C:/Users/Amir/.claude/skills/cut/tools/shots.sh <this folder> "<times>" build.py     (look at every contact sheet)
-  hyperframes render public -o %%SLUG%%_raw.mp4 --fps 30
+  bash C:/Users/Amir/.claude/skills/cut/tools/render.sh <this folder> %%SLUG%%_raw.mp4   (gate + overlap check first: it refuses to render on a FAIL)
   python C:/Users/Amir/.claude/skills/cut/tools/loud.py %%SLUG%%_raw.mp4 ../%%SLUG%%_v1.mp4
 Blocks are ingredients: see C:/Users/Amir/.claude/skills/cut/kit/BLOCKS.md, and kit/USAGE.md for the rotation rules.
 Every reel needs one bespoke moment: put its CSS in css=, its elements in html=, its tweens in BLOCKS.
