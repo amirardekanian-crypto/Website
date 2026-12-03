@@ -445,6 +445,7 @@ The actual training content for the current cycle.
 | `focusTag` | string | optional | Day name + yellow badge. Also the fallback for picking the banner image — see below |
 | `art` | string | recommended | Which of the eight day pictures this day shows: `lower` · `upper` · `power` · `conditioning` · `core` · `recovery` · `fullbody` · `default`. Write it and the guessing stops. Omitting it is safe (the app reads the title), but a day called *"Hinge Slow, Pull Hard"* is a hinge day and no keyword list knows that for certain. |
 | `optional` | boolean | optional | `true` = an **optional day** (2026-11-18, stage109): the athlete sees it, opens it and logs it like any other day, and its session counts as a session (XP, records, the report), but it is **never one of the week's plan days**. A week is held when every plan day is done, whether or not the optional day was; Home counts *2 of 2 done* on the plan days, never suggests it as Next up, and labels it *Optional*; coach.html leaves it out of *Planned = N/week* and shows its sessions as a bonus. The checker leaves it out of every weekly number (no volume floor, no day load, no contacts) and fails a programme whose every day is optional. Write `true` or leave the key out; anything else fails the checker. The rule lives three times: `career_weeks()` on the server, `planDayIds()` in program.html, `planDaysC()` in coach.html. Use it for work the athlete may skip (an easy zone 2 day), never to hide a day you need done. |
+| `weeks` | number[] | optional | The weeks of the cycle this day exists in, e.g. `[1, 2, 3]`; absent = every week. Days with the same `id` must have `weeks` that do not overlap (a variant of one slot). See `rx.weeks` below |
 | `completionTitle` | string | optional | Heading shown when day is finished |
 | `completionMessage` | string | optional | Body text on completion |
 | `blocks` | array | ✅ | List of training sections — any order, any count |
@@ -731,6 +732,46 @@ cell for it. There is no placeholder, no default, and nothing to remember about 
 
 **Exactly one of `reps` / `time` / `distance` / `work`.** Setting a second is a lint error
 (`two-doses`), and only the first in that order would render.
+
+#### `rx.weeks` — what changes from week to week (2026-12-03, course move step 2; optional)
+
+A prescription may say how it changes through the cycle. `weeks` sits inside `rx`, keyed by week number (a string, `"1"` is the cycle's
+first week), each value holding **only the rx fields that change** that week. **Week N = the base `rx` + `weeks[N]` if there is one, else the
+base `rx`.** Weeks are not cumulative: each one states its whole change against the base. It works on an exercise, on a circuit item and on a
+circuit's own `rx` (its `rounds` and `rest`).
+
+```json
+{ "type": "standard", "name": "Barbell Back Squat", "exId": "barbell-back-squat",
+  "rx": { "sets": 4, "reps": 8, "rpe": 6, "tempo": "3-1-1-0", "rest": 150,
+          "weeks": { "2": { "rpe": 7 }, "3": { "reps": 6, "rpe": 8 }, "4": { "sets": 1, "reps": "RM", "rpe": 10 } } } }
+```
+
+Allowed in a week: `sets reps time distance work side rpe tempo rest rounds label`, nothing else (not `weeks`, not `name`). The checker holds every
+week's merged rx to every rule a base rx passes (one dose, no range, RPE 6 and up, four sets at most, and so on), and `scripts/check_rx.js`
+audits each week of a library card too. A programme with no `rx.weeks` anywhere is read exactly as before: nothing below applies to it.
+
+##### `day.weeks` — a day that exists only in some weeks, and shared ids
+
+`workouts.days[n].weeks` = `[1, 2, 3]` (a list of distinct week numbers, 1 to the cycle's week count) means **this day exists only in those weeks**;
+without it a day is in every week. **Days may share one `id` when their `weeks` do not overlap**: a variant of the same slot (Court B in weeks 1 to 3,
+the test day under the same id in week 4). In any one week each id is there once, and the set of ids stays the same in every week, so the session
+history `(athlete_id, day, completed_on)`, the career facts, the phone's finish stamps, the outbox and the server's `planDayIds()` /
+`career_weeks()` plan all keep working. The checker fails: a shared id where any copy has no `weeks`; two copies in one week; copies that
+disagree on `optional`; a week with no copy of a plan day; a week with no plan day at all.
+
+##### `cycles[n].days` — a cycle's own days (read only by the week sheet)
+
+A cycle may carry its own `days` (the Farsi course keeps every block this way). **The CURRENT cycle's days stay in `workouts.days`**, which is what the
+server reads; `cycles[n].days` is read only by the week sheet, to show past and future blocks (`weekPlanOf(cycleIndex, wk)` in program.html returns the
+resolved days of any cycle and week). The checker holds it to the same day rules and the same rx rules, per week.
+
+##### How the apps read it
+
+program.html makes `DATA` the plan of THIS week before anything reads it (`resolveWeek()`, called from `adoptPlan()`, the one door every loaded programme goes
+through: the server, the phone's copy, the demo and the coach's preview); `DATA_SRC` keeps the programme whole. A programme with none of these fields is the
+same object, not a copy. When the week turns while the app is open and no session is under way, it opens again on the new week. coach.html
+(`resolveWeekC()`, `planDayOnC()`) judges a session against the plan of the week it was trained in; its programme editor keeps editing the base `rx` and never drops
+`weeks`. The three copies (`resolveWeek` / `resolveWeekC` / the checker's `resolve_week`) are held together by `scripts/check_twins.js` section 13.
 
 #### The other four fields — four meanings, four looks
 

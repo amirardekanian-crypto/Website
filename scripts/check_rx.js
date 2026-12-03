@@ -163,6 +163,28 @@ say(A.auditRx({ rx: { sets: 3, reps: 8, tempo: '3s eccentric' } }).some(p => p.c
     'audit catches a tempo that is not a tempo');
 say(A.auditRx({ rx: { sets: 3, reps: 8, tempo: '3-1-1-0' } }).length === 0, 'a good rx is clean');
 
+// Weekly doses (course move, step 2; SCHEMA.md -> rx.weeks): week N is the base rx plus weeks[N], and every week's merged rx is audited
+// like a base rx. This is the same merge program.html's resolveWeek() and coach.html's resolveWeekC() make (scripts/check_twins.js section 13).
+function weeksOf(o) { return o && o.rx && o.rx.weeks && typeof o.rx.weeks === 'object' ? Object.keys(o.rx.weeks) : []; }
+function mergedWeek(o, k) {
+  const rx = Object.assign({}, o.rx); delete rx.weeks;
+  return Object.assign({}, o, { rx: Object.assign(rx, o.rx.weeks[k]) });
+}
+function auditWeeks(o) {
+  const out = [];
+  weeksOf(o).forEach(k => A.auditRx(mergedWeek(o, k)).forEach(p => out.push({ week: k, code: p.code, msg: p.msg, label: p.label })));
+  return out;
+}
+say(auditWeeks({ rx: { sets: 3, reps: 8, rpe: 7, weeks: { 2: { rpe: 8 }, 3: { reps: 6 } } } }).length === 0, 'a clean weekly rx is clean in every week');
+say(auditWeeks({ rx: { sets: 3, reps: 8, weeks: { 3: { time: '30s' } } } }).some(p => p.week === '3' && p.code === 'two-doses'),
+    'audit catches two doses that only exist once week 3 is merged');
+say(auditWeeks({ rx: { sets: 3, reps: 8, weeks: { 2: { tempo: '3s eccentric' } } } }).some(p => p.week === '2' && p.code === 'tempo-shape'),
+    'audit catches a tempo that is not a tempo in week 2 only');
+say(A.auditRx({ rx: { sets: 3, reps: 8, weeks: { 3: { reps: 6 } } } }).length === 0, 'the base rx of a weekly exercise audits as it did (weeks is not a dose)');
+// The coach's editor edits the BASE rx and must not drop the weeks (coach.html withEditedEx() = toRx() then applyRx()).
+eq(A.applyRx(A.toRx({ rx: { sets: 3, reps: 8, weeks: { 3: { reps: 6 } } } }), { rpe: 7 }).rx, { sets: 3, reps: 8, weeks: { 3: { reps: 6 } }, rpe: 7 },
+   'an edit of the base rx keeps rx.weeks (applyRx / toRx copy the whole rx)');
+
 console.log('3 · every rx in the Train library');
 const files = [];
 (function walk(d) {
@@ -185,6 +207,9 @@ files.forEach(file => {
     checked++;
     A.auditRx(ex).forEach(p =>
       say(false, path.basename(file) + ' / ' + ex.name + ': ' + p.msg, p.label));
+    // ...and every week of a weekly dose, on the card itself and on each item of a circuit.
+    [ex].concat(ex.items || []).forEach(o => auditWeeks(o).forEach(p =>
+      say(false, path.basename(file) + ' / ' + (o.name || ex.name) + ' (week ' + p.week + '): ' + p.msg, p.label)));
     // An rx that is present must say something. Nothing to prescribe → no rx key.
     say(Object.keys(ex.rx).length > 0,
         path.basename(file) + ' / ' + ex.name + ': empty rx — drop the key instead');

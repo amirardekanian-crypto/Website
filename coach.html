@@ -4643,7 +4643,7 @@ function cameInRowHtml(x) {
   let name, say, note = '', go, face;
   if (x.k === 's') {
     const h = x.h, id = h.athlete_id;
-    const pd = (((S.programs[id] || {}).workouts || {}).days || []).find(p => Number(p.id) === Number(h.day));
+    const pd = planDayOnC(S.programs[id], h.day, h.completed_on);
     const title = h.focus || (pd && pd.focusTag) || '';
     name = nameOf(id);
     say = `Day ${h.day}${title ? ' · ' + title : ''}${h.session_rpe != null ? ' · RPE ' + h.session_rpe : ''}${h.duration_min != null ? ' · ' + h.duration_min + ' min' : ''}${isPartialStatus(h.status) ? ' · partial' : ''}`;
@@ -5042,8 +5042,11 @@ function weeklyLoad(daily, weeks, ref) {
 // Shown and logged like any day, never one of the week's plan days: it is not in "Planned = N/week", and a session on it is a bonus,
 // never a miss and never counted toward the plan. TWIN of program.html planDayIds() and the server's career_weeks() (stage109).
 function dayIsOptionalC(d) { return !!(d && d.optional === true); }
-function planDaysC(p) { return ((p && p.workouts && p.workouts.days) || []).filter(d => !dayIsOptionalC(d)); }
-function optionalDayIdsC(p) { return ((p && p.workouts && p.workouts.days) || []).filter(dayIsOptionalC).map(d => String(d.id)); }
+// Days that share an id (a weekly programme's variants of one slot, `day.weeks`, SCHEMA.md) count ONCE: the week has one of each id.
+// A day with no `weeks` is counted as it always was.
+function dayOnceC() { const seen = {}; return d => { if (!d || !Array.isArray(d.weeks)) return true; const k = String(d.id); if (seen[k]) return false; seen[k] = 1; return true; }; }
+function planDaysC(p) { return ((p && p.workouts && p.workouts.days) || []).filter(dayOnceC()).filter(d => !dayIsOptionalC(d)); }
+function optionalDayIdsC(p) { return ((p && p.workouts && p.workouts.days) || []).filter(dayOnceC()).filter(dayIsOptionalC).map(d => String(d.id)); }
 // `optIds`: the optional days' ids (optionalDayIdsC()); their sessions are counted as `bonus`, outside done and expected.
 function adherence(sessions, daysPerWeek, weeks, ref, optIds) {
   weeks = weeks || 4;
@@ -6724,6 +6727,49 @@ function weekNoteOnC(cycle, dayKey) {
   else if (w.total > 1 && w.wk === w.total && ok(notes.last)) n = notes.last;
   return n ? Object.assign({}, n, { wk: w.wk }) : null;
 }
+// ── WEEKLY DOSES (course move, step 2; SCHEMA.md → rx.weeks, day.weeks) ──
+// TWIN of resolveWeek() in program.html (same cases, same output: scripts/check_twins.js §13). `rx.weeks` = { "3": { reps: 6 } } on an
+// exercise, a circuit item or a circuit: week N = the base rx + weeks[N], else the base rx. `day.weeks` = [1,2,3]: the day exists only in
+// those weeks, and days that share an id never share a week. A programme with none of them comes back as the SAME object. The athlete's app
+// resolves the week it is in today; here a session is judged against the week it was TRAINED in (planDayOnC()).
+function _hasWeeklyRxC(rx) { return !!(rx && typeof rx === 'object' && rx.weeks && typeof rx.weeks === 'object'); }
+function _hasWeeklyC(prog) {
+  const days = prog && prog.workouts && prog.workouts.days;
+  if (!Array.isArray(days)) return false;
+  return days.some(d => !!d && (Array.isArray(d.weeks) || (d.blocks || []).some(b => ((b && b.exercises) || []).some(ex => !!ex &&
+    (_hasWeeklyRxC(ex.rx) || (ex.items || []).some(it => !!it && _hasWeeklyRxC(it.rx)))))));
+}
+function _rxOfWeekC(rx, wk) {
+  if (!_hasWeeklyRxC(rx)) return rx;
+  const out = Object.assign({}, rx), w = rx.weeks[String(wk)];
+  delete out.weeks;
+  if (w && typeof w === 'object') Object.assign(out, w);
+  return out;
+}
+function resolveWeekC(prog, wk) {
+  if (!_hasWeeklyC(prog)) return prog;
+  const out = JSON.parse(JSON.stringify(prog));
+  const n = Number(wk);
+  out.workouts.days = out.workouts.days.filter(d => !d || !Array.isArray(d.weeks) || d.weeks.some(x => Number(x) === n));
+  out.workouts.days.forEach(d => {
+    if (!d) return;
+    delete d.weeks;
+    (d.blocks || []).forEach(b => ((b && b.exercises) || []).forEach(ex => {
+      if (!ex) return;
+      if (_hasWeeklyRxC(ex.rx)) ex.rx = _rxOfWeekC(ex.rx, n);
+      (ex.items || []).forEach(it => { if (it && _hasWeeklyRxC(it.rx)) it.rx = _rxOfWeekC(it.rx, n); });
+    }));
+  });
+  return out;
+}
+// The plan day with this id as it stood on `dayKey` (the day a session was trained): the week-N variant with week-N rx. For a programme
+// with no weekly fields it is the plain lookup by id the dashboard always did.
+function planDayOnC(prog, id, dayKey) {
+  const cycle = prog && (prog.cycles || [])[Number.isInteger(prog.currentCycleIndex) ? prog.currentCycleIndex : 0];
+  const w = _hasWeeklyC(prog) ? cycleWeekOnC(cycle, dayKey) : null;
+  const src = _hasWeeklyC(prog) ? resolveWeekC(prog, w ? w.wk : 1) : prog;
+  return ((src && src.workouts && src.workouts.days) || []).find(d => Number(d.id) === Number(id)) || null;
+}
 // The closing week of the cycle, or any day after it should have ended, on the day a session was trained: inRetestWindow() in
 // program.html asks the same about today. A cycle with no end date, or one that cannot be read, is always in it.
 const RETEST_WINDOW_DAYS_C = 7;
@@ -7189,10 +7235,19 @@ function cmpRowHtml(c, lib, athleteId, look) {
    ═══════════════════════════════════════════════════════════════════════════ */
 
 // Locate an exercise from the path stamped on its comparison row.
-function exAt(athleteId, dayId, blockIdx, exIdx) {
+// Days of a weekly programme can share an id (`day.weeks`): the one at this place with this exercise's name is the one meant.
+function dayAtC(days, dayId, blockIdx, exIdx, expectName) {
+  const same = days.filter(d => Number(d.id) === Number(dayId));
+  if (same.length > 1 && expectName != null) {
+    const hit = same.find(d => { const e = ((d.blocks || [])[blockIdx] || {}).exercises; return e && e[exIdx] && e[exIdx].name === expectName; });
+    if (hit) return hit;
+  }
+  return same[0];
+}
+function exAt(athleteId, dayId, blockIdx, exIdx, expectName) {
   const prog = S.programs[athleteId];
   const days = (prog && prog.workouts && prog.workouts.days) || [];
-  const day  = days.find(d => Number(d.id) === Number(dayId));
+  const day  = dayAtC(days, dayId, blockIdx, exIdx, expectName);
   const blk  = day && (day.blocks || [])[blockIdx];
   const ex   = blk && (blk.exercises || [])[exIdx];
   return ex ? { prog, day, blk, ex } : null;
@@ -7335,7 +7390,7 @@ function openExEditor(athleteId, dayId, blockIdx, exIdx, eid, expectName, reopen
   if (!box) return;
   if (!reopen && box.style.display === 'block') { box.style.display = 'none'; box.innerHTML = ''; delete _exDrafts[eid]; return; }
 
-  const found = exAt(athleteId, dayId, blockIdx, exIdx);
+  const found = exAt(athleteId, dayId, blockIdx, exIdx, expectName);
   if (!found || (expectName != null && found.ex.name !== expectName)) {
     delete _exDrafts[eid];
     toast('That exercise has moved in the programme. Refreshing it.');
@@ -7459,7 +7514,7 @@ function withEditedEx(ex, form) {
 async function saveExEditor(athleteId, dayId, blockIdx, exIdx, eid, expectName, btn) {
   if (DEMO) { toast('Demo mode — nothing saved'); return; }
   if (S.progSrc[athleteId] !== 'db') { fail('This athlete has no programme in the database, so there is nothing to edit.'); return; }
-  const shown = exAt(athleteId, dayId, blockIdx, exIdx);
+  const shown = exAt(athleteId, dayId, blockIdx, exIdx, expectName);
   if (!shown || shown.ex.name !== expectName) {
     delete _exDrafts[eid];
     await reloadPrograms(); render();
@@ -7491,7 +7546,7 @@ async function saveExEditor(athleteId, dayId, blockIdx, exIdx, eid, expectName, 
   }
   const fresh = live.data.data;
   const before = JSON.parse(JSON.stringify(fresh));      // for Undo: the programme as it was just before this save
-  const fd = ((fresh && fresh.workouts && fresh.workouts.days) || []).find(d => Number(d.id) === Number(dayId));
+  const fd = dayAtC((fresh && fresh.workouts && fresh.workouts.days) || [], dayId, blockIdx, exIdx, expectName);
   const fb = fd && (fd.blocks || [])[blockIdx];
   const fex = fb && (fb.exercises || [])[exIdx];
   if (!fex || fex.name !== expectName) return stale('That exercise is no longer at the same place in the live programme.');
@@ -7526,9 +7581,9 @@ function programCards(p) {
       if (!ex || typeof ex !== 'object') return;
       const n = seen[ex.name] = (seen[ex.name] || 0) + 1;
       const r = window.Chips.rxOf(ex), dz = r.dose;
-      out.push({ key: [d.id, bi, ex.name, n].join('|'), day: d.id, name: ex.name || '(no name)', raw: JSON.stringify(ex),
+      out.push({ key: [d.id].concat(Array.isArray(d.weeks) ? ['w' + d.weeks.join(',')] : []).concat([bi, ex.name, n]).join('|'), day: d.id, name: ex.name || '(no name)', raw: JSON.stringify(ex),
         view: { sets: r.sets, dose: dz ? { kind: dz.kind, value: dz.value, side: !!dz.side } : null, rpe: r.rpe, tempo: r.tempo, rest: r.rest, rounds: r.rounds,
-                intent: r.intent, note: ex.note ? String(ex.note) : '', noteFa: ex.note_fa ? String(ex.note_fa) : '', items: (ex.items || []).map(i => i && i.name).join(' · ') } });
+                intent: r.intent, weeks: ex.rx && ex.rx.weeks ? JSON.stringify(ex.rx.weeks) : '', note: ex.note ? String(ex.note) : '', noteFa: ex.note_fa ? String(ex.note_fa) : '', items: (ex.items || []).map(i => i && i.name).join(' · ') } });
     });
   }));
   return out;
@@ -7547,6 +7602,7 @@ function cardChange(a, b) {
     else out.push(`${doseWords(va.dose)} → ${doseWords(vb.dose)}`);
   }
   one('RPE', va.rpe, vb.rpe); one('tempo', va.tempo, vb.tempo); one('rest', va.rest, vb.rest, ' s'); one('rounds', va.rounds, vb.rounds);
+  if ((va.weeks || '') !== (vb.weeks || '')) out.push(!va.weeks ? 'weekly doses added' : !vb.weeks ? 'weekly doses removed' : 'weekly doses changed');
   if ((va.intent || '') !== (vb.intent || '')) out.push(vb.intent ? (va.intent ? 'grip or intent changed' : 'grip or intent added') : 'grip or intent removed');
   if (va.note !== vb.note) out.push(!va.note ? 'Coach\u2019s Note added' : !vb.note ? 'Coach\u2019s Note removed' : 'Coach\u2019s Note changed');
   if ((va.noteFa || '') !== (vb.noteFa || '')) out.push(!va.noteFa ? 'Farsi note added' : !vb.noteFa ? 'Farsi note removed' : 'Farsi note changed');
@@ -7715,7 +7771,10 @@ function workDayCard(athleteId, pd, dayNum, sessions, lib, defaultOpen) {
   // a day they skipped. The numbers on the card (date, sRPE, minutes) came with the first read and stay.
   const noLog = !!(s && _D && _D.logsErr);
   const prog = _D && _D.program, curCycle = prog && (prog.cycles || [])[Number.isInteger(prog.currentCycleIndex) ? prog.currentCycleIndex : 0];
-  const cmp = noLog ? { groups: [], hasLog: false, extras: 0 } : compareDay(pd, s, curCycle);
+  // A weekly programme: the day as it stood in the week this session was trained (or this week's, with no session): the week-N variant
+  // with week-N doses (planDayOnC()). Any other programme: `pd` itself, untouched.
+  const pdw = (pd && _hasWeeklyC(prog)) ? (planDayOnC(prog, dayNum, s ? s.completed_on : dkey(new Date())) || pd) : pd;
+  const cmp = noLog ? { groups: [], hasLog: false, extras: 0 } : compareDay(pdw, s, curCycle);
   const groups = cmp.groups;
   const v = dayVerdict(groups);
   // Nothing prescribed today appears in the log, yet the log is full: this
@@ -7723,13 +7782,13 @@ function workDayCard(athleteId, pd, dayNum, sessions, lib, defaultOpen) {
   // alternative is a screen of "not logged" rows that reads like they quit.
   const stale = !!(s && v.total && v.missing === v.total && cmp.extras > 0);
   // (A session trained before the current cycle began never reaches a day card: workTabHtml() lists it under Earlier cycles.)
-  const focus = (s && s.focus) || (pd && pd.focusTag) || '';
+  const focus = (s && s.focus) || (pdw && pdw.focusTag) || '';
   const open = _workOpen[dayNum] !== undefined ? _workOpen[dayNum] : !!defaultOpen;
   const needsReply = sessions.some(sessionNeedsReply);
 
   // Status line — only facts the session actually carries.
   let status, statusTone;
-  const optional = dayIsOptionalC(pd);   // stage109: done, it is a bonus; not done, it is no miss
+  const optional = dayIsOptionalC(pdw);   // stage109: done, it is a bonus; not done, it is no miss
   if (!s) { status = optional && !sessions.length ? 'optional, not done' : sessions.length ? 'never finished' : 'not logged yet'; statusTone = 'idle'; }
   else if (isPartialStatus(s.status)) { status = partialLabel(s.status); statusTone = 'warn'; }
   else { status = 'Complete'; statusTone = 'ok'; }
@@ -7936,7 +7995,7 @@ function workTabHtml(D) {
   const byDay = {};
   cur.forEach(s => { (byDay[s.day] = byDay[s.day] || []).push(s); });
   Object.values(byDay).forEach(arr => arr.sort((a, b) => String(b.completed_on).localeCompare(String(a.completed_on))));
-  const order = programDays.map(d => Number(d.id));
+  const order = programDays.filter(dayOnceC()).map(d => Number(d.id));   // a weekly programme's variants of one slot make one card (workDayCard() picks the week's)
   const loggedOnly = Object.keys(byDay).map(Number).filter(d => order.indexOf(d) === -1).sort((a, b) => a - b);
   // Only the most recently trained day opens by itself. Every card expanded at
   // once is how the old page got to four thousand pixels.
@@ -8925,7 +8984,7 @@ function fileTabHtml(D) {
   const facts = [
     ['Athlete id', esc(athleteId)],
     ['Tier', esc(a.tier)],
-    ['Days a week', (() => { const n = planDaysC(program).length, o = programDays.length - n;   // stage109: an optional day is not a plan day
+    ['Days a week', (() => { const n = planDaysC(program).length, o = programDays.filter(dayOnceC()).length - n;   // stage109: an optional day is not a plan day
       return (n || (o ? 0 : '—')) + (o ? ` + ${o} optional` : ''); })()],
     ['Cycle', cycles[ci] ? esc(cycles[ci].name || '') + (cycles[ci].weeks ? ' · ' + esc(cycles[ci].weeks) : '') : '—'],
     ['Roadmap', cycles.length ? esc(ci + 1) + ' of ' + esc(cycles.length) : '—'],
@@ -12442,8 +12501,15 @@ function qualityDayC(day, lens) {
 // here because this is the coach's view), plus the cycle's headline from `art`.
 // This is the WEEKLY ranking the headline check needs; it never applies the 70% gate or the 12% cut,
 // which belong to one day's card (qualityDayC).
+// The programme as THIS week reads it (resolveWeekC(): a weekly programme's variants and doses for the week it is today; any other, itself).
+function thisWeekDataC(data) {
+  const cyc = data && (data.cycles || [])[Number.isInteger(data.currentCycleIndex) ? data.currentCycleIndex : 0];
+  const w = _hasWeeklyC(data) ? cycleWeekOnC(cyc, dkey(new Date())) : null;
+  return resolveWeekC(data, w ? w.wk : 1);
+}
 function qualityCheckC(data, idx, byId) {
   const score = {}; let total = 0, covered = 0;
+  const live = data; data = thisWeekDataC(data);
   const add = (name, exId, sets) => {
     total += sets;
     const id = spineForC(idx, name, exId, byId);
@@ -12462,7 +12528,7 @@ function qualityCheckC(data, idx, byId) {
       } else add(ex.name, ex.exId, qmSetsC(Chips.rxOf(ex)));
     });
   }));
-  const cyc = (data.cycles || [])[Number.isInteger(data.currentCycleIndex) ? data.currentCycleIndex : 0] || {};
+  const cyc = (live.cycles || [])[Number.isInteger(live.currentCycleIndex) ? live.currentCycleIndex : 0] || {};
   const head = QM_ART[String(cyc.art || '').toLowerCase()] || null;
   const ranked = Object.keys(score).sort((a, b) => score[b] - score[a]);
   return { score, ranked, head, art: cyc.art || '', cycle: cyc.name || '', coverage: total ? covered / total : 0,
@@ -12499,7 +12565,7 @@ function qualityPanels(idx, byId) {
     : !x.m.total ? '<i>blank (no working sets)</i>'
     : x.m.coverage < QM_COVERAGE_C ? `<i>blank (${Math.round(x.m.coverage * 100)}% tagged, 70% needed)</i>`
     : '<i>blank (too few sets to name a quality)</i>');
-  const dayLine = (data, lens) => ((data.workouts && data.workouts.days) || []).map(d => dayTxt({ id: d.id, m: qualityDayC(d, lens) })).join(' <span style="opacity:.5">|</span> ');
+  const dayLine = (data, lens) => ((thisWeekDataC(data).workouts && thisWeekDataC(data).workouts.days) || []).map(d => dayTxt({ id: d.id, m: qualityDayC(d, lens) })).join(' <span style="opacity:.5">|</span> ');
   const noQual = !Object.keys(phone.qById).length;
   // Open by default on this sub-tab (it used to open only when a block was flagged, because it sat under five other panels).
   h += `<section class="panel"><details open><summary class="arch-toggle">Quality check · ${

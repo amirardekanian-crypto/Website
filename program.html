@@ -189,7 +189,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=17" data-fa="/assets/js/i18n-fa.js?v=50"></script>
+<script src="/assets/js/i18n.js?v=17" data-fa="/assets/js/i18n-fa.js?v=51"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -5624,6 +5624,46 @@
   .road-row.is-open > .road-body > .road-in { visibility: visible; transition-delay: 0s; }
   .road-in::after { content: ''; display: block; height: 18px; }
   @media (prefers-reduced-motion: reduce) { .road-body, .road-in, .road-chev { transition: none; } }
+  /* WEEKS ON THE ROAD (course move, step 2 part 2; Amir, 2026-12-03: "A, weeks on the road"). ONLY in a weekly programme (DATA_WEEKLY: a 1:1
+     athlete's road is what it was). A dated cycle's open row starts on one tile per week: the week's number (Barlow Condensed 900) over a
+     caption, 52 px tall. Done = green fill and a white numeral, mint caption; this week = a 2 px clay ring (clay means look here: this is the
+     one clay thing on the road); a week with a test says test in clay; the rest are outlined and grey. A tap opens the week's sheet (.wk-*
+     below, in the About sheet's frame). Four or five tiles fit one row at 320 px, more wrap. The test caption's clay is written out: Progress
+     remaps --clay-ink to green (#screen-plan), and a "look here" word must stay clay. */
+  .wk-tiles { --wk-clay-ink: #B5461F; display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; margin: 4px 0 14px; }
+  body[data-dark] .wk-tiles { --wk-clay-ink: #E06B43; }
+  .wk-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 52px; margin: 0; padding: 0; border: 1.3px solid var(--ring);
+    border-radius: 10px; background: transparent; color: var(--ink); cursor: pointer; -webkit-appearance: none; appearance: none; font: inherit; }
+  .wk-tile b { font: 900 var(--fs-title)/1 'Barlow Condensed', sans-serif; font-variant-numeric: tabular-nums; }
+  .wk-tile small { margin-top: 3px; font: 700 var(--fs-label)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); white-space: nowrap; }   /* 12 px, the floor: this week's caption is "now" so it fits a ringed tile at 320 px */
+  .wk-tile.is-done { background: var(--fill); border-color: var(--fill); color: #fff; }
+  .wk-tile.is-done small { color: var(--mint); }
+  .wk-tile.is-now { border: 2px solid var(--clay); }
+  .wk-tile.is-test small { color: var(--wk-clay-ink); }
+  .wk-tile.is-done.is-test small { color: var(--mint); }
+  .wk-tile:active { filter: brightness(.94); }
+  .wk-tile:focus-visible { outline: 2px solid var(--green-ink); outline-offset: 2px; }
+  .road-arch { margin-bottom: 8px; }
+  /* Home: "Week 3 of 17", a door beside This Week's heading (a 44 px target that takes no height from the line) */
+  .wk-home { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -14px 0; padding: 0 4px; border: 0; background: none; cursor: pointer; -webkit-appearance: none; appearance: none;
+    font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--green-ink); white-space: nowrap; }
+  .wk-home:focus-visible { outline: 2px solid var(--green-ink); outline-offset: -2px; }
+  .wn-kick .wk-home { margin: -14px 0 -14px auto; }
+  .wn-kick .wk-home ~ .wn-count { margin-left: 0; }
+  /* The week sheet (openWeekSheet()): the About sheet's green top, then one band per day. What changed from the week before is green. */
+  .wk-hero .ax-eyebrow span { display: inline; }
+  .wk-hero .ax-name { margin-top: 10px; }
+  .wk-day { padding-bottom: 14px; }
+  .wk-dn { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 8px; font: 900 var(--fs-title)/1.1 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .3px; color: var(--ax-ink); }
+  .wk-opt { font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; color: var(--ax-grey); }
+  .wk-exs { list-style: none; margin: 0; padding: 0; }
+  .wk-ex { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--ax-line); }
+  .wk-xn { font: 600 var(--fs-lead)/1.25 'Barlow', sans-serif; color: var(--ax-ink); overflow-wrap: break-word; }
+  .wk-xd { font: 400 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--ax-grey); }
+  .wk-xd i { font-style: normal; }
+  .wk-xd .wk-up { color: var(--green-ink); font-weight: 700; }
+  .wk-sub { list-style: none; margin: 6px 0 0 14px; padding: 0; border-left: 2px solid var(--ax-line); }
+  .wk-sub .wk-ex { padding: 8px 0 8px 12px; border-top: 0; }
   /* inside a row: DOORS (Amir, 2026-10-19: "i actually like the doors, being closed, and then can be opened to read"; board
      claude.ai/artifact/D8m45y13GcDWgPB3e4gjVL, direction C). The card is short. Every row opens on the tagline (it hangs from the cycle's
      name) and The aims: a green numeral, the sentence at the card's ONE text edge (--road-edge, 38 px from the gutter). The Now row
@@ -7693,6 +7733,9 @@ window.ICON = function (key, stroke) {
 // ═══════════════════════════════════════════════════════════════════════
 
 let DATA = null;
+// WEEKLY DOSES (course move, step 2): DATA is the plan of THIS week. DATA_SRC is the programme as the server holds it (every
+// week's rx, every variant of a day); adoptPlan() makes DATA from it, resolveWeek() is the one place that picks the week.
+let DATA_SRC = null, DATA_WEEK = 1, DATA_WEEKLY = false;
 let ATHLETE_ID = '';
 
 // ════════════════════════════════════════════════════════════════════
@@ -9071,6 +9114,9 @@ setTimeout(() => bootStuck('nothing answered in ' + Math.round(BOOT_CEILING_MS /
   if (!SPINE) { try { await _withTimeout(refreshSpine(), 2500); } catch (_) { /* no videos this open */ } }
 
   if (window.IS_DEMO) dateDemoCycles(DATA);
+  // The ONE place the loaded programme becomes the plan of this week (every source above: the server, the phone's copy, the
+  // local file, the demo and the coach's preview). A programme with no weekly fields comes through as the very same object.
+  adoptPlan(DATA);
   ATHLETE_ID = DATA.athlete.id;
   STORAGE_KEY = ATHLETE_ID + '_prog_state';
 
@@ -9972,6 +10018,11 @@ function roadRowHTML(c, i, o) {
     if (lead) body += `<p class="road-lead">${esc(lead)}</p>`;
     if (paras.length) body += `<div class="road-paras">${paras.map((p, k) => k === paras.length - 1 && paras.length > 1 ? `<p><em>${esc(p)}</em></p>` : `<p>${esc(p)}</p>`).join('')}</div>`;
   }
+  // A weekly programme: the cycle's weeks open the row, as tiles (weekTilesHTML(), dormant for every other programme). A row that was a plain
+  // "done" row (no fold) is a fold now, so its archive door moves inside, under the tiles.
+  const wkTiles = weekTilesHTML(c, i, state);
+  if (wkTiles) body = wkTiles + (state === 'done' && o.archive ? `<button type="button" class="hrow road-arch" data-hist="${attr(o.archive)}" onclick="goTo('archive', this.dataset.hist)">${hrowIc('records')}`
+    + `<span class="hrow-b"><span class="hrow-l">Cycle archive</span><span class="hrow-q">What you logged</span></span><span class="hrow-a" aria-hidden="true">›</span></button>` : '') + body;
   const fold = !!body, open = fold && (o.open != null ? !!o.open : state === 'now');
   const archive = state === 'done' && !fold && o.archive ? String(o.archive) : '';
   // The Now row says NOW once (2026-10-19, The Long Rally audit): the green pill is the state, so the mono line keeps only the
@@ -10062,6 +10113,201 @@ function cycleWeekInfo(cycle) {
   const total = Math.max(1, Math.round((e - s) / 7));
   const wk = Math.min(Math.max(Math.floor((today - s) / 7) + 1, 1), total);
   return { wk, total, before: today < s, after: today > e };
+}
+
+// ── WEEKLY DOSES (course move, step 2; SCHEMA.md → rx.weeks, day.weeks, cycles[n].days) ──
+// A programme may say what changes from week to week: `rx.weeks` = { "3": { reps: 6, rpe: 8 } } on an exercise, a circuit item or a
+// circuit (week N = the base rx + weeks[N], else the base rx), and `day.weeks` = [1,2,3] on a day that exists only in those weeks (several
+// days may share one id when their weeks do not overlap). The ~40 readers of the plan know nothing of this: resolveWeek() turns the programme
+// into the plan of ONE week before anything reads it, and adoptPlan() is the one door every loaded programme goes through. A programme with
+// none of these fields comes back as the SAME object, so every 1:1 athlete's app is exactly what it was. TWIN: resolveWeekC() in coach.html.
+function _hasWeeklyRx(rx) { return !!(rx && typeof rx === 'object' && rx.weeks && typeof rx.weeks === 'object'); }
+function _hasWeekly(prog) {
+  const days = prog && prog.workouts && prog.workouts.days;
+  if (!Array.isArray(days)) return false;
+  return days.some(d => !!d && (Array.isArray(d.weeks) || (d.blocks || []).some(b => ((b && b.exercises) || []).some(ex => !!ex &&
+    (_hasWeeklyRx(ex.rx) || (ex.items || []).some(it => !!it && _hasWeeklyRx(it.rx)))))));
+}
+function _rxOfWeek(rx, wk) {
+  if (!_hasWeeklyRx(rx)) return rx;
+  const out = Object.assign({}, rx), w = rx.weeks[String(wk)];
+  delete out.weeks;
+  if (w && typeof w === 'object') Object.assign(out, w);
+  return out;
+}
+function resolveWeek(prog, wk) {
+  if (!_hasWeekly(prog)) return prog;
+  const out = JSON.parse(JSON.stringify(prog));
+  const n = Number(wk);
+  out.workouts.days = out.workouts.days.filter(d => !d || !Array.isArray(d.weeks) || d.weeks.some(x => Number(x) === n));
+  out.workouts.days.forEach(d => {
+    if (!d) return;
+    delete d.weeks;
+    (d.blocks || []).forEach(b => ((b && b.exercises) || []).forEach(ex => {
+      if (!ex) return;
+      if (_hasWeeklyRx(ex.rx)) ex.rx = _rxOfWeek(ex.rx, n);
+      (ex.items || []).forEach(it => { if (it && _hasWeeklyRx(it.rx)) it.rx = _rxOfWeek(it.rx, n); });
+    }));
+  });
+  return out;
+}
+// The week of the programme's CURRENT cycle today, clamped as cycleWeekInfo() clamps (1 with no dates, the last week after the end).
+function weekNowOf(prog) {
+  const w = cycleWeekInfo(((prog && prog.cycles) || [])[(prog && prog.currentCycleIndex) || 0]);
+  return w ? w.wk : 1;
+}
+// The one door: the loaded programme becomes DATA (this week's plan) and is kept whole as DATA_SRC.
+function adoptPlan(src) {
+  DATA_SRC = src;
+  DATA_WEEKLY = _hasWeekly(src);
+  DATA_WEEK = DATA_WEEKLY ? weekNowOf(src) : 1;
+  DATA = DATA_WEEKLY ? resolveWeek(src, DATA_WEEK) : src;
+  try { Object.defineProperty(DATA, '_week', { value: DATA_WEEK, enumerable: false, configurable: true, writable: true }); } catch (e) { /* frozen: DATA_WEEK still says it */ }
+}
+// The resolved days of any cycle's week, for the week sheet: the current cycle's from DATA_SRC.workouts.days, another cycle's from its own
+// cycles[n].days; null when that cycle carries none.
+function weekPlanOf(cycleIndex, wk) {
+  const src = DATA_SRC || DATA;
+  if (!src) return null;
+  const i = Number(cycleIndex);
+  if (i === (Number(src.currentCycleIndex) || 0)) return (resolveWeek(src, wk).workouts || {}).days || null;
+  const c = (src.cycles || [])[i];
+  if (!c || !Array.isArray(c.days)) return null;
+  return resolveWeek({ workouts: { days: c.days } }, wk).workouts.days;
+}
+// The week turns while the app is open (a weekly programme only: for any other nothing changes with the week). Re-resolving means
+// redrawing every card, and a plan is never swapped under a session, so: nothing under way and the week is not the one drawn → one quiet
+// reload, which opens on the new week. Looked at when the app comes back to the screen and once a minute while it stays there. The
+// sessionStorage note makes a loop impossible if the page still disagreed after the reload.
+function weekTurnCheck() {
+  if (!DATA_SRC || !DATA_WEEKLY || !_appUp || document.visibilityState === 'hidden') return;
+  const now = weekNowOf(DATA_SRC);
+  if (now === DATA_WEEK) return;
+  if (sessionUnderway() || activeDayId()) return;
+  try {
+    if (sessionStorage.getItem('aa_week_reload') === String(now)) return;
+    sessionStorage.setItem('aa_week_reload', String(now));
+  } catch (e) { /* storage blocked: the reload still goes, the week it opens on is the new one */ }
+  location.reload();
+}
+document.addEventListener('visibilitychange', weekTurnCheck);
+setInterval(weekTurnCheck, 60000);
+
+// ── WEEKS ON THE ROAD, THE WEEK SHEET, HOME'S "Week N of M" (course move, step 2 part 2; Amir, 2026-12-03: "A, weeks on the road") ──
+// All of it is for a weekly programme only: DATA_WEEKLY is the one guard (a programme with no weekly field never reaches any of this, so every 1:1
+// athlete's road and Home are what they were). A dated cycle's road row opens on one tile per week (weekTilesHTML(), CSS .wk-tiles); a tap on a tile, or on
+// Home's "Week N of M", opens that week as a sheet in the About sheet's frame (openWeekSheet(), sheetWrap() in wrapSheetOpeners()): Amir's note for the
+// week, signed, then each day of the week with its doses, what changed from the week before in green. Read-only: no ticks, no Start.
+// A week's resolved days are worked out once per programme and kept (resolveWeek() copies the whole programme).
+let _wkMemo = { src: null, map: {} };
+function weekDaysMemo(ci, wk) {
+  if (_wkMemo.src !== DATA_SRC) _wkMemo = { src: DATA_SRC, map: {} };
+  const k = ci + '|' + wk;
+  if (!(k in _wkMemo.map)) _wkMemo.map[k] = weekPlanOf(ci, wk);
+  return _wkMemo.map[k];
+}
+// Does this week hold a test: a day written "test": true, or an exercise (or circuit item) carrying a test flag (exTestSpec())?
+function weekHasTest(days) {
+  return (days || []).some(d => !!d && (d.test === true || (d.blocks || []).some(b => ((b && b.exercises) || []).some(ex => !!ex &&
+    (!!exTestSpec(ex) || (ex.items || []).some(it => !!it && !!exTestSpec(it)))))));
+}
+function weekTilesHTML(c, i, state) {
+  if (!DATA_WEEKLY) return '';
+  const w = cycleWeekInfo(c);   // dated cycles only: no dates, no weeks to count
+  if (!w) return '';
+  const nowWk = state === 'now' ? w.wk : 0;
+  let h = '';
+  for (let k = 1; k <= w.total; k++) {
+    const done = state === 'done' || (state === 'now' && k < nowWk), now = k === nowWk;
+    const test = weekHasTest(weekDaysMemo(i, k));
+    const cap = done ? 'done' : test ? 'test' : now ? 'now' : 'week';
+    h += `<button type="button" class="wk-tile${done ? ' is-done' : ''}${now ? ' is-now' : ''}${test ? ' is-test' : ''}" data-wk="${k}" onclick="openWeekSheet(${i}, ${k})">`
+      + `<span class="sr-only">Week </span><b>${k}</b><small>${cap}</small></button>`;
+  }
+  return `<div class="wk-tiles" role="group">${h}</div>`;
+}
+// Amir's note for week `wk` of a cycle: a numeric key, else the old aliases (first, last), as weekNoteNow() reads them.
+function weekNoteOf(c, wk, total) {
+  const notes = c && c.weekNotes;
+  if (!notes || typeof notes !== 'object') return null;
+  const ok = n => !!(n && typeof n === 'object' && n.text);
+  if (ok(notes[String(wk)])) return notes[String(wk)];
+  if (wk === 1 && ok(notes.first)) return notes.first;
+  if (total > 1 && wk === total && ok(notes.last)) return notes.last;
+  return null;
+}
+// One exercise's dose line in the card's own grammar (renderNumLine(): sets × reps, effort, tempo, rest), each part that differs from the same
+// exercise last week in green. `prev` is that exercise in week N-1, or null (week 1, or a new exercise: nothing is marked).
+function weekDoseHTML(ex, prev) {
+  const rx = rxOf(ex), pv = prev ? rxOf(prev) : null;
+  const box = document.createElement('div');
+  box.innerHTML = renderNumLine(rx, rx.rest || 0);
+  const nl = box.firstElementChild;
+  if (!nl) return '';
+  const j = x => JSON.stringify(x);
+  const diff = !pv ? {} : { 'nl-dose': rx.sets !== pv.sets || j(rx.dose) !== j(pv.dose), 'nl-rpe': rx.rpe !== pv.rpe, 'nl-tempo': rx.tempo !== pv.tempo, 'nl-rest': rx.rest !== pv.rest };
+  return [...nl.children].map(x => {
+    const c = x.cloneNode(true);
+    c.querySelectorAll('.nl-lab').forEach(l => l.remove());
+    const t = c.textContent.replace(/\s+/g, ' ').trim();
+    return t ? (diff[x.className] ? `<span class="wk-up">${esc(t)}</span>` : `<span>${esc(t)}</span>`) : '';
+  }).filter(Boolean).join('<i aria-hidden="true"> · </i>');
+}
+function weekRowHTML(ex, prevOf, sub) {
+  const name = String((ex && ex.name) || '');
+  if (!name) return '';
+  const nm = `<span class="wk-xn" translate="no">${esc(name)}</span>`;
+  if (ex.type === 'circuit') {
+    const pc = prevOf(name), r = rxOf(ex).rounds, pr = pc ? rxOf(pc).rounds : null;
+    const rounds = r ? `<span class="wk-xd">${pc && r !== pr ? `<span class="wk-up">${esc(r)} ${Number(r) === 1 ? 'round' : 'rounds'}</span>` : `${esc(r)} ${Number(r) === 1 ? 'round' : 'rounds'}`}</span>` : '';
+    return `<li class="wk-ex">${nm}${rounds}<ul class="wk-sub">${(ex.items || []).map(it => weekRowHTML(it, prevOf, true)).join('')}</ul></li>`;
+  }
+  const line = weekDoseHTML(ex, prevOf(name));
+  return `<li class="wk-ex">${nm}${line ? `<span class="wk-xd">${line}</span>` : ''}</li>`;
+}
+function openWeekSheet(ci, wk) {
+  const ov = document.getElementById('hist-overlay');
+  const src = DATA_SRC || DATA, c = src && (src.cycles || [])[ci];
+  if (!ov || !DATA_WEEKLY || !c) return;
+  wk = Number(wk) || 1;
+  const info = cycleWeekInfo(c), total = info ? info.total : wk;
+  const note = weekNoteOf(c, wk, total);
+  const days = weekDaysMemo(ci, wk), prevDays = wk > 1 ? weekDaysMemo(ci, wk - 1) : null;
+  // Last week's exercises by day id and name (a day's id is the same in every week: days share one when their weeks do not overlap).
+  const prevIdx = {};
+  (prevDays || []).forEach(d => (d.blocks || []).forEach(b => (b.exercises || []).forEach(ex => {
+    if (!ex) return;
+    prevIdx[d.id + '|' + ex.name] = ex;
+    (ex.items || []).forEach(it => { if (it) prevIdx[d.id + '|' + it.name] = it; });
+  })));
+  const title = (note && note.title) || c.name || ('Cycle ' + (ci + 1));
+  const sign = `<div class="ax-sig"><span class="ax-by">${WN_SIG}<span class="wn-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span></span></div>`;
+  const hero = `<header class="ax-hero wk-hero"><p class="ax-eyebrow"><i></i><span>Week ${wk}</span><span aria-hidden="true">·</span><span translate="no">${esc(c.name || ('Cycle ' + (ci + 1)))}</span></p>`
+    + `<h2 class="ax-name${String(title).length > 32 ? ' ax-long' : ''}">${esc(title)}</h2>`
+    + (note ? `<section class="ax-hq"><div class="ax-because"><span class="ax-qm" aria-hidden="true">&ldquo;</span><p class="ax-say">${esc(effortWord(note.text).trim())}</p></div>${sign}</section>` : '')
+    + `</header>`;
+  const bands = (days || []).filter(Boolean).map((d, n) => {
+    const nm = d.title || d.focusTag || ('Day ' + (d.id != null ? d.id : n + 1));
+    const prevOf = name => prevDays ? (prevIdx[d.id + '|' + name] || null) : null;
+    const rows = (d.blocks || []).reduce((a, b) => a.concat((b && b.exercises) || []), []).map(ex => weekRowHTML(ex, prevOf)).join('');
+    return `<section class="ax-band wk-day${n % 2 ? ' ax-s' : ''}"><h3 class="wk-dn"><span translate="no">${esc(nm)}</span>${dayIsOptional(d) ? '<span class="wk-opt">Optional</span>' : ''}</h3><ul class="wk-exs">${rows}</ul></section>`;
+  }).join('');
+  const m = ov.querySelector('.readiness-modal');
+  m.innerHTML = hero + bands;
+  m.classList.add('ax-sheet');
+  ov.classList.add('visible');
+}
+window.openWeekSheet = openWeekSheet;
+// Home: "Week N of M" beside This Week's heading (or in the week note's kicker), a 44 px door to this week's sheet. Weekly programmes only.
+function paintWeekDoor() {
+  const wrap = document.getElementById('home-week-wrap');
+  if (!wrap || !DATA_WEEKLY || !DATA_SRC) return;
+  const idx = Number(DATA_SRC.currentCycleIndex) || 0, w = cycleWeekInfo((DATA_SRC.cycles || [])[idx]);
+  if (!w) return;
+  const btn = `<button type="button" class="wk-home" id="home-week-door" onclick="openWeekSheet(${idx}, ${DATA_WEEK})"><span>Week ${DATA_WEEK} of ${w.total}</span><span aria-hidden="true">›</span></button>`;
+  const kick = wrap.querySelector('.wn-kick .wn-name'), head = wrap.querySelector('.home-section-head');
+  if (kick) kick.insertAdjacentHTML('afterend', btn);
+  else if (head) head.insertAdjacentHTML('beforeend', btn);
 }
 
 // A week note, for any week of a cycle (Amir, 2026-09-26: "update the app in a way that
@@ -11127,6 +11373,7 @@ function renderHome() {
       </div>
       <div class="home-week-sum" id="home-week-sum"></div>`;
   }
+  if (weekWrap && !over) paintWeekDoor();   // a weekly programme only (DATA_WEEKLY inside)
 
   const days = w.days || [];
   dayTotals = {};
@@ -28345,6 +28592,7 @@ function wrapSheetOpeners() {
   openExerciseSheet = sheetWrap(openExerciseSheet);
   openWhyPlan = sheetWrap(openWhyPlan);
   openQualitySheet = sheetWrap(openQualitySheet);
+  openWeekSheet = sheetWrap(openWeekSheet); window.openWeekSheet = openWeekSheet;   // a week's sheet (weekly programmes): ‹ Back works when a page is behind it
   openAccount = sheetWrap(openAccount); openHelp = sheetWrap(openHelp);   // Help from the account: ‹ Back
   window.openAccount = openAccount; window.openHelp = openHelp;
   openShareSheet = sheetWrap(openShareSheet); window.openShareSheet = openShareSheet;   // Highlight Reel's share sheet

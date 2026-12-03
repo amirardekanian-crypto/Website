@@ -83,7 +83,7 @@ bans, floor-except and --cap, so no run has to remember them. A flag typed here 
 
 Exit code 1 if anything FAILs. FAIL = a house rule is broken. WARN = look at it.
 """
-import argparse, datetime, decimal, hashlib, json, os, re, subprocess, sys, unicodedata
+import argparse, copy, datetime, decimal, hashlib, json, os, re, subprocess, sys, unicodedata
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -203,6 +203,143 @@ def check_optional(data):
         fail("every day is optional: a programme needs at least one plan day, or no week can ever be held (SCHEMA.md → workouts.days[n])")
     info(f"optional: Day {', Day '.join(str(d.get('id')) for d in opt)} (shown and logged, never needed for a held week; "
          "left out of the weekly volume, load and contacts)")
+
+# ── WEEKLY DOSES (course move, step 2; SCHEMA.md → rx.weeks, day.weeks, cycles[n].days) ──
+# A programme may say what changes from week to week: `rx.weeks` = {"3": {"reps": 6, "rpe": 8}} on an exercise, a circuit item or a circuit
+# (week N = the base rx + weeks[N], else the base rx), and `day.weeks` = [1, 2, 3] on a day that exists only in those weeks, where days that
+# share an id never share a week. The app turns it into the plan of ONE week before anything reads it (program.html resolveWeek(), twin of
+# coach.html resolveWeekC() and of resolve_week() here), so a week's doses and a week's numbers are checked on that week's plan: every
+# rule a base programme passes, once per week, with what differs between weeks tagged [week N]. A programme with none of these fields is
+# checked exactly as it always was.
+WEEK_RX_KEYS = ('sets', 'reps', 'time', 'distance', 'work', 'side', 'rpe', 'tempo', 'rest', 'rounds', 'label')
+
+def rx_holders(day):
+    """Every exercise, circuit and circuit item of a day, as (object, where-label)."""
+    for b in day.get('blocks') or []:
+        for ex in b.get('exercises') or []:
+            if not isinstance(ex, dict): continue
+            yield ex, f"Day {day.get('id')} · {b.get('title')} · {ex.get('name')}"
+            for it in ex.get('items') or []:
+                if isinstance(it, dict): yield it, f"Day {day.get('id')} · {b.get('title')} · {ex.get('name')} · {it.get('name')}"
+
+def weekly_keys(days):
+    """True when any day or rx names `weeks` at all, even badly (so a malformed one is told, not skipped)."""
+    for d in days or []:
+        if not isinstance(d, dict): continue
+        if 'weeks' in d: return True
+        for o, _w in rx_holders(d):
+            if isinstance(o.get('rx'), dict) and 'weeks' in o['rx']: return True
+    return False
+
+def is_week_int(x): return isinstance(x, int) and not isinstance(x, bool)
+
+def resolve_week(data, wk):
+    """The plan of week `wk`: the days that exist in it, each rx replaced by its week-`wk` rx with `weeks` removed. A programme with
+    no weekly fields comes back as the SAME object. TWIN of resolveWeek() in program.html and resolveWeekC() in coach.html
+    (scripts/check_twins.js §13 runs the two JS copies on the same cases; scripts/test_check_program.py holds this one to the same answers)."""
+    days = (data.get('workouts') or {}).get('days')
+    if not isinstance(days, list): return data
+    has_rx = lambda rx: isinstance(rx, dict) and isinstance(rx.get('weeks'), dict)
+    if not any(isinstance(d, dict) and (isinstance(d.get('weeks'), list) or any(has_rx(o.get('rx')) for o, _w in rx_holders(d))) for d in days):
+        return data
+    out = copy.deepcopy(data)
+    def of_week(rx):
+        r = {k: v for k, v in rx.items() if k != 'weeks'}
+        w = rx['weeks'].get(str(wk))
+        if isinstance(w, dict): r.update(w)
+        return r
+    out['workouts']['days'] = [d for d in out['workouts']['days']
+                               if not isinstance(d, dict) or not isinstance(d.get('weeks'), list) or wk in [x for x in d['weeks'] if is_week_int(x)]]
+    for d in out['workouts']['days']:
+        if not isinstance(d, dict): continue
+        d.pop('weeks', None)
+        for o, _w in rx_holders(d):
+            if has_rx(o.get('rx')): o['rx'] = of_week(o['rx'])
+    return out
+
+def check_weekly_days(days, total, label=''):
+    """The weekly fields of one list of days against a cycle of `total` weeks. True when sound enough to resolve each week."""
+    pre = f"{label}: " if label else ''
+    ok = [True]
+    def bad(m, *rules): ok[0] = False; fail(pre + m, *rules)
+    days = [d for d in days if isinstance(d, dict)]
+    by_id = {}
+    for d in days: by_id.setdefault(str(d.get('id')), []).append(d)
+    for d in days:
+        if 'weeks' not in d: continue
+        w = d['weeks']
+        if not isinstance(w, list) or not w or not all(is_week_int(x) for x in w):
+            bad(f"Day {d.get('id')}: weeks is {w!r}: a list of week numbers, like [1, 2, 3] (SCHEMA.md → workouts.days[n])")
+        elif len(set(w)) != len(w):
+            bad(f"Day {d.get('id')}: weeks {w} names a week twice")
+        elif any(x < 1 or x > total for x in w):
+            bad(f"Day {d.get('id')}: weeks {w}: the cycle runs {total} weeks (1 to {total})")
+    for id_, copies in by_id.items():
+        if len(copies) < 2: continue
+        if any('weeks' not in c for c in copies):
+            bad(f"Day {id_}: {len(copies)} days share this id and not every one says its weeks: a shared id is a variant of one slot, and each copy names the weeks it exists in")
+        else:
+            taken = {}
+            for c in copies:
+                if not isinstance(c['weeks'], list): continue
+                for x in c['weeks']:
+                    if x in taken: bad(f"Day {id_}: two days share this id and both run in week {x}: variants of one slot never share a week"); break
+                    taken[x] = 1
+        if len({bool(c.get('optional') is True) for c in copies}) > 1:
+            bad(f"Day {id_}: its variants disagree on `optional`: a slot is a plan day, or it is optional, in every week it exists")
+    for d in days:
+        for o, where in rx_holders(d):
+            rx = o.get('rx')
+            if not isinstance(rx, dict) or 'weeks' not in rx: continue
+            w = rx['weeks']
+            if not isinstance(w, dict) or not w:
+                bad(f"{where}: rx.weeks is {w!r}: an object keyed by week number, like {{\"3\": {{\"reps\": 6}}}} (SCHEMA.md → rx.weeks)"); continue
+            for k, v in w.items():
+                if not (re.fullmatch(r'[1-9]\d*', str(k)) and 1 <= int(k) <= total):
+                    bad(f"{where}: rx.weeks key {k!r}: a week number from 1 to {total}"); continue
+                if not isinstance(v, dict):
+                    bad(f"{where}: rx.weeks[{k}] must be an object of the rx fields that change that week"); continue
+                extra = [x for x in v if x not in WEEK_RX_KEYS]
+                if extra:
+                    bad(f"{where}: rx.weeks[{k}] has {', '.join(extra)}: only rx fields ({', '.join(WEEK_RX_KEYS)}) may change from week to week")
+    if ok[0]:
+        plan_ids = {str(d.get('id')) for d in days if d.get('optional') is not True}
+        for wk in range(1, total + 1):
+            here = [d for d in days if not isinstance(d.get('weeks'), list) or wk in d['weeks']]
+            have = {str(d.get('id')) for d in here if d.get('optional') is not True}
+            if not have: bad(f"week {wk} has no plan day: every week needs at least one day that is not optional")
+            gone = sorted(plan_ids - have, key=day_order)
+            if gone:
+                bad(f"week {wk} has no Day {', Day '.join(gone)}: a plan day's id exists in every week (a variant covers the weeks its other copies do not), or the "
+                    "server's plan and the athlete's weeks stop agreeing")
+    return ok[0]
+
+def week_tag(ws, total):
+    if len(ws) == total: return ''
+    runs, start, prev = [], ws[0], ws[0]
+    for x in ws[1:] + [None]:
+        if x is not None and x == prev + 1: prev = x; continue
+        runs.append(str(start) if start == prev else f"{start}-{prev}")
+        start = prev = x
+    return f"[week{'s' if len(ws) > 1 else ''} {', '.join(runs)}] "
+
+def run_weekly(total, view_of, runner, args, label=''):
+    """Run `runner(plan, args)` on each week's plan (1..total) and put what the runs said into `out` once: a line every week
+    says is shown as it is, a line only some weeks say wears the weeks it is true of ([weeks 3-4] ...). What the output files
+    (--tables, --exercises) hold is week 1's."""
+    pre = {k: list(v) for k, v in out.items()}
+    seen = {k: {} for k in out}
+    for wk in range(1, total + 1):
+        for k in out: out[k] = []
+        a = copy.copy(args)
+        if wk > 1: a.tables = a.exercises = None
+        runner(view_of(wk), a)
+        for k in out:
+            for m in out[k]:
+                ws = seen[k].setdefault(m, [])
+                if wk not in ws: ws.append(wk)
+    for k in out:
+        out[k] = pre[k] + [(f"{label}: " if label else '') + week_tag(ws, total) + m for m, ws in seen[k].items()]
 
 def text_fields(data):
     """Every athlete-facing string, labelled."""
@@ -1951,6 +2088,29 @@ def fingerprint(data, athlete_id):
     # stage38; publish_cycle() returns it too. The two lines must match exactly.
     print(f"-- The server's, the same walk:\nselect public.programme_fingerprint('{athlete_id}');")
 
+def run_checks(data, args, ctx, prof):
+    """Every check on one plan: the programme as it is, or (a weekly programme) one week of it."""
+    check_structure(data, args, ctx['spine'], ctx.get('names')); check_pill_layers(data, ctx); check_optional(data)
+    check_names(data, ctx); check_tests(data, args); check_blocks(data); check_prep_rest(data, args)
+    # --stage build runs straight after design, BEFORE engage writes a word (2026-09-26): a FAIL
+    # there changes the programme while no note, Because or message has been written around it.
+    if args.stage == 'final':
+        check_text(data); check_cards(data); check_notes(data, ctx); check_whys(data, ctx)
+        check_obligations(data, args); check_placed(data, args); check_twins(data)
+    else:
+        info('--stage build: the text checks (notes, Becauses, week-note words, RPE in text) run in the final pass')
+        check_spec_whys(args)
+    check_week_notes(data, args)
+    check_bans(data, args); timing = check_time(data, args, ctx)
+    per_day = check_volume(data, args, ctx['spine'], timing) if args.spine else {}
+    check_week(data, args, per_day)
+    if args.spine:
+        check_spine(data, args, ctx['spine']); check_continuity(data, args, ctx); contact_counts(data, ctx['spine'])
+        check_focus_promises(data, ctx['spine']); check_block_promises(data, ctx['spine'])
+        check_kit(data, prof if prof else parse_profile(ctx.get('profile')), ctx['spine'])
+    else: warn('no --spine: the Spine gate, the volume count (floors, tables, day loads, back-to-back days), '
+               'the Quality Map and the continuity checks were not run (run --spine-sql)')
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('program')
@@ -2006,26 +2166,27 @@ def main():
         args.taper = next((t for t in spec_lines(args, 'taper') if t and t != '-'), '')
     if not args.week and spec_lines(args, 'week'):
         args.week = spec_lines(args, 'week')[0]  # the spec's example week (2026-09-26)
-    check_structure(data, args, ctx['spine'], ctx.get('names')); check_pill_layers(data, ctx); check_optional(data)
-    check_names(data, ctx); check_tests(data, args); check_blocks(data); check_prep_rest(data, args)
-    # --stage build runs straight after design, BEFORE engage writes a word (2026-09-26): a FAIL
-    # there changes the programme while no note, Because or message has been written around it.
-    if args.stage == 'final':
-        check_text(data); check_cards(data); check_notes(data, ctx); check_whys(data, ctx)
-        check_obligations(data, args); check_placed(data, args); check_twins(data)
-    else:
-        info('--stage build: the text checks (notes, Becauses, week-note words, RPE in text) run in the final pass')
-        check_spec_whys(args)
-    check_week_notes(data, args)
-    check_bans(data, args); timing = check_time(data, args, ctx)
-    per_day = check_volume(data, args, ctx['spine'], timing) if args.spine else {}
-    check_week(data, args, per_day)
-    if args.spine:
-        check_spine(data, args, ctx['spine']); check_continuity(data, args, ctx); contact_counts(data, ctx['spine'])
-        check_focus_promises(data, ctx['spine']); check_block_promises(data, ctx['spine'])
-        check_kit(data, prof if prof else parse_profile(ctx.get('profile')), ctx['spine'])
-    else: warn('no --spine: the Spine gate, the volume count (floors, tables, day loads, back-to-back days), '
-               'the Quality Map and the continuity checks were not run (run --spine-sql)')
+    # Weekly doses (rx.weeks, day.weeks, cycles[n].days): their own rules first, then every check below runs on EACH week's plan.
+    # A programme with none of them takes the first branch and is checked exactly as it always was.
+    cur = (data.get('cycles') or [{}])[data.get('currentCycleIndex') or 0] if (data.get('cycles') or []) else {}
+    weekly_total = None
+    if weekly_keys((data.get('workouts') or {}).get('days')):
+        total = cycle_weeks(cur if isinstance(cur, dict) else {})
+        if check_weekly_days((data.get('workouts') or {}).get('days') or [], total): weekly_total = total
+        info(f"weekly doses: the cycle runs {total} weeks, and every check below ran on each week's plan (a line marked [week N] is true of those weeks only)")
+    if weekly_total: run_weekly(weekly_total, lambda wk: resolve_week(data, wk), lambda v, a: run_checks(v, a, ctx, prof), args)
+    else: run_checks(data, args, ctx, prof)
+    for i, c in enumerate(data.get('cycles') or []):
+        if not isinstance(c, dict) or 'days' not in c: continue
+        label, total = f"cycle {c.get('num', i + 1)} days", cycle_weeks(c)
+        if not isinstance(c['days'], list) or not c['days']:
+            fail(f"{label}: must be a list of days like workouts.days (SCHEMA.md → cycles[n].days)"); continue
+        if not check_weekly_days(c['days'], total, label): continue
+        pseudo = {'athlete': data.get('athlete'), 'cycles': data.get('cycles'), 'currentCycleIndex': i, 'workouts': {'days': c['days']}}
+        def rx_rules(v, a):
+            a.new = a.reentry = False   # the first-cycle rules are the current cycle's, not a past or future block's
+            check_structure(v, a, ctx['spine'], ctx.get('names'))
+        run_weekly(total, lambda wk, p=pseudo: resolve_week(p, wk), rx_rules, args, label)
     for level in ('FAIL', 'WARN', 'INFO'):
         for m in out[level]: print(f"{level:4}  {m}")
     print(f"\n{athlete_id}: {len(out['FAIL'])} FAIL · {len(out['WARN'])} WARN")

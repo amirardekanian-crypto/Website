@@ -1,0 +1,16 @@
+{
+  "area": "Weeks on the road, the week sheet and Home's Week N of M (course move, step 2 part 2, 2026-12-03). A week tile says done, now, week or test (a lowercase caption; 'this week' and 'done' already read in 14- and 15-). Formal (شما) and short, as every new Farsi text since 2026-11-21. Also 'Play video' (the play button's name), left over from the last change. Drafts until Amir has read them.",
+  "exact": {
+    "week": "هفته",
+    "test": "آزمون",
+    "this week": "این هفته",
+    "done": "انجام شد",
+    "Cycle archive": "بایگانی دوره",
+    "What you logged": "آنچه ثبت کردید",
+    "Play video": "پخش ویدیو"
+  },
+  "patterns": [
+    ["Week (\\d+) of (\\d+)", "هفتهٔ {n1} از {n2}"],
+    ["(\\d+) rounds?", "{n1} راند"]
+  ]
+}

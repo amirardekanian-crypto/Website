@@ -31,6 +31,12 @@ only when every course function has its home in `program.html` and a test proves
   hidden, because the recovery rules use it); the version (16+ or under 16) is chosen before the
   journey starts and changes only in Settings, which explains what happens first (*"no to changing
   their age before the next block"*); and the four bugs step 1 found get fixed.
+- **Step 2's look (Amir, 2026-12-03: "A, weeks on the road"**, from the board
+  claude.ai/artifact/68iRtxz43EEkcd8a67qcrS): each block's row on Progress's road opens into its week
+  tiles (the current week ringed in clay, the test week captioned); a tap opens the week as a sheet
+  (its title, Amir's note signed, the days and their doses, what changed from last week in green);
+  Home's This Week says "Week N of 16" and opens the same sheet; the course's start page, tests and
+  results sit in the Coach tab as the handbook, the lessons in the Library. B and C stay on the board.
 - Also from the same day: tests don't change the next block for now; the course saves the log and
   habits; day names are English; the course is theirs forever and can be repeated; week 0 comes
   before week 1.
@@ -59,6 +65,14 @@ day only in some weeks.
   on the card*, records and the set log keep working, because the exercise is the same.
 - **A day can belong to some weeks only:** `"weeks": [1, 2, 3]` on Court B, `"weeks": [4]` on the
   test day. A day with no `weeks` is in every week.
+- **The week is resolved once, at the source (2026-12-03, after a survey of every reader).** About
+  40 places in `program.html` read the plan as one set of days frozen into the page at load, and
+  the server counts weeks against one list of day ids. So nothing downstream learns about weeks:
+  `resolveWeek()` turns the programme into this week's plan (this week's days, this week's doses)
+  before anything reads it, and the rest of the app sees an ordinary plan. **A variant shares its
+  slot's day id** (Court B `weeks: [1,2,3]`, the test day the same id with `weeks: [4]`), so every
+  week has the same ids and session history, Career Mode and the server's week counts need no
+  change. The coach copy (`resolveWeekC()`) resolves a session by the week it was trained in.
 - **Every cycle carries its own days** in a course programme (`cycles[n].days`), so the whole road
   can be opened from day one. One accessor replaces the ~55 reads of `workouts.days` in
   `program.html` and the 12 in `coach.html` (the twins rule: both copies change together, then
@@ -139,7 +153,7 @@ week 0 and the first session. Three visual directions first, one marked as the p
 | 6 | Lessons merged into the Playbook as a course track | 3 |
 | 7 | Exercise library: no-equipment and teen lines in the Spine, "in your plan", group filters | 2 |
 | 8 | Offline lessons; the course demo with server-side locks and the buy button | 4–5 |
-| 9 | One master per version on the server; buyers' accounts; the 85% count | 3–4 |
+| 9 | One master per version on the server; buyers' accounts; the 85% count. **Also, before any programme with shared day ids goes live:** a stage that dedupes the ids in `career_weeks()` (a shared id now lands twice in a week's plan, inflating the planned counts in the cycle-finished fact, `get_five_weeks`, `crew_page` and the hold card; found 2026-12-03 by step 2's engine) | 3–4 |
 | 10 | Content conversion: `tps_content` → the two masters, English twins, English day names | 3–4 |
 | 11 | The tour (design round, then build) | 4–6 |
 | 12 | Side by side with a test account, then the move: redirects, the old app's last update, the 4 buyers | 3–4 |

@@ -1046,6 +1046,93 @@ expect('a twin with no English beside it warns', twin_warn(run(d, ctx=CTX), 'no 
 d, nm = twin_case(EN, FA_, outcomes=['A', 'B'], outcomes_fa=['الف'])
 expect('a list twin of another length warns', twin_warn(run(d, ctx=CTX), 'a list twins a list of the same length'))
 
+# ── Weekly doses (course move, step 2: rx.weeks, day.weeks, cycles[n].days; SCHEMA.md) ──
+def weekly_case():
+    """BASE (a five-week cycle) with a squat that changes from week to week and a day-2 slot with a week-4 variant."""
+    d = copy.deepcopy(BASE)
+    days = d['workouts']['days']
+    days[0]['blocks'][1]['exercises'][0]['rx']['weeks'] = {"2": {"rpe": 7}, "3": {"reps": 5, "rpe": 8}, "4": {"sets": 2, "rpe": 7}}
+    v1 = days[1]; v1['weeks'] = [1, 2, 3, 5]
+    v2 = copy.deepcopy(v1); v2['weeks'] = [4]
+    v2['blocks'][1]['exercises'][0]['rx'] = {"sets": 2, "reps": 8, "rpe": 7, "tempo": "3-0-1-0", "rest": 90}
+    days.append(v2)
+    return d
+out = run(weekly_case(), ctx=CTX)
+expect('a sound weekly programme: nothing fails', not any(l.startswith('FAIL') for l in out.splitlines()), out)
+expect('...and says it ran every week', has(out, 'INFO', 'weekly doses: the cycle runs 5 weeks'), out)
+expect('...a number that differs between weeks wears its weeks', has(out, 'INFO', '[week 4] quads') or has(out, 'INFO', '[weeks 1-3, 5] quads') or has(out, 'INFO', '[weeks 1-3') , out)
+# A programme with none of the fields is checked as it always was: no weekly line, no week tags.
+out = run(BASE, ctx=CTX)
+expect('a programme with no weekly fields: no weekly line and no [week] tag', not has(out, 'INFO', 'weekly doses') and '[week' not in out, out)
+# rx.weeks
+def with_weeks(w, ex=(0, 1, 0)):
+    d = weekly_case(); d['workouts']['days'][ex[0]]['blocks'][ex[1]]['exercises'][ex[2]]['rx']['weeks'] = w; return d
+expect('rx.weeks: a week the cycle does not have', has(run(with_weeks({"6": {"rpe": 7}}), ctx=CTX), 'FAIL', 'rx.weeks key \'6\''))
+expect('rx.weeks: a key that is not a number', has(run(with_weeks({"two": {"rpe": 7}}), ctx=CTX), 'FAIL', 'rx.weeks key \'two\''))
+expect('rx.weeks: not an object', has(run(with_weeks([1, 2]), ctx=CTX), 'FAIL', 'rx.weeks is [1, 2]'))
+expect('rx.weeks: a week that is not an object', has(run(with_weeks({"2": 7}), ctx=CTX), 'FAIL', 'rx.weeks[2] must be an object'))
+expect('rx.weeks: a field that is not an rx field', has(run(with_weeks({"2": {"name": "Squat"}}), ctx=CTX), 'FAIL', 'rx.weeks[2] has name'))
+expect('rx.weeks: weeks inside a week', has(run(with_weeks({"2": {"weeks": {}}}), ctx=CTX), 'FAIL', 'rx.weeks[2] has weeks'))
+out = run(with_weeks({"4": {"rpe": 5}}), ctx=CTX)
+expect("a week's merged rx passes every base rule: RPE under 6 in week 4 fails, tagged", has(out, 'FAIL', '[week 4] [CHP-4]') or has(out, 'FAIL', '[week 4]'), out)
+out = run(with_weeks({"3": {"time": "30s"}}), ctx=CTX)
+expect('...two doses once merged (reps + time in week 3) fail, tagged', has(out, 'FAIL', '[week 3] [CHP-5]') and has(out, 'FAIL', 'two doses'), out)
+out = run(with_weeks({"4": {"sets": 5}}), ctx=CTX)
+expect('...five sets in week 4 fail the 4-set cap (VOL-8), tagged', has(out, 'FAIL', '[week 4] [VOL-8]'), out)
+out = run(with_weeks({"2": {"rpe": 7}}, (1, 0, 0)) if False else with_weeks({"2": {"rounds": 3}}, (0, 0, 1)), ctx=CTX)
+expect('rx.weeks on a circuit is read (rounds)', not has(out, 'FAIL', 'rx.weeks'), out)
+d = weekly_case(); d['workouts']['days'][0]['blocks'][0]['exercises'][1]['items'][0]['rx']['weeks'] = {"3": {"reps": 15}}
+expect('rx.weeks on a circuit item is read', not has(run(d, ctx=CTX), 'FAIL', 'rx.weeks'))
+d['workouts']['days'][0]['blocks'][0]['exercises'][1]['items'][0]['rx']['weeks'] = {"9": {"reps": 15}}
+expect('...and checked there', has(run(d, ctx=CTX), 'FAIL', "Glute Bridge: rx.weeks key '9'"))
+# day.weeks
+def with_day_weeks(w, i=1):
+    d = weekly_case(); d['workouts']['days'][i]['weeks'] = w; return d
+expect('day.weeks: not a list', has(run(with_day_weeks('1-3'), ctx=CTX), 'FAIL', "weeks is '1-3'"))
+expect('day.weeks: a week twice', has(run(with_day_weeks([1, 1, 2, 3, 5]), ctx=CTX), 'FAIL', 'names a week twice'))
+expect('day.weeks: a week the cycle does not have', has(run(with_day_weeks([1, 2, 3, 5, 6]), ctx=CTX), 'FAIL', 'the cycle runs 5 weeks'))
+expect('day.weeks: week 0', has(run(with_day_weeks([0, 1, 2, 3, 5]), ctx=CTX), 'FAIL', 'the cycle runs 5 weeks'))
+expect('day.weeks: two variants of one id in the same week', has(run(with_day_weeks([1, 2, 3, 4, 5]), ctx=CTX), 'FAIL', 'both run in week 4'))
+d = weekly_case(); del d['workouts']['days'][2]['weeks']
+expect('day.weeks: a shared id with one copy that names no weeks', has(run(d, ctx=CTX), 'FAIL', 'share this id and not every one says its weeks'))
+d = weekly_case(); d['workouts']['days'][1]['weeks'] = [1, 2, 3]
+expect('day.weeks: a week with no copy of a plan day (week 5)', has(run(d, ctx=CTX), 'FAIL', 'week 5 has no Day 2'))
+d = weekly_case(); d['workouts']['days'][2]['optional'] = True
+expect('day.weeks: variants that disagree on optional', has(run(d, ctx=CTX), 'FAIL', 'variants disagree on `optional`'))
+d = weekly_case(); d['workouts']['days'] = [x for x in d['workouts']['days'] if x['id'] == 2][:1]; d['workouts']['days'][0]['weeks'] = [1, 2, 3, 5]
+expect('day.weeks: a week with no plan day at all', has(run(d, ctx=CTX), 'FAIL', 'week 4 has no plan day'))
+# The weekly numbers are counted on each week's plan: a variant is never added to the day it replaces.
+out = run(weekly_case(), ctx=CTX)
+expect("each week's day load is counted on that week's plan (week 4 has the lighter day-2 variant)", has(out, 'INFO', '[week 4] day load') and has(out, 'INFO', '[weeks 1-3, 5] day load'), out)
+d = weekly_case()
+out = run(d, '--floor', ctx=CTX)
+expect('the floor is held in every week, the week that falls under it named', has(out, 'FAIL', '[week') and has(out, 'FAIL', 'under the floor of 10'), out)
+# cycles[n].days: the same day rules, per cycle
+def cycle_days_case(days, i=0):
+    d = copy.deepcopy(BASE); d['cycles'][i]['days'] = days; return d
+good = [{"id": 1, "blocks": [{"title": "Primary", "exercises": [{"type": "standard", "name": "Goblet Squat", "exId": "goblet-squat", "rx": {"sets": 3, "reps": 8, "rpe": 7, "rest": 90, "weeks": {"3": {"reps": 10}}}}]}]}]
+out = run(cycle_days_case(copy.deepcopy(good)), ctx=CTX)
+expect('cycles[n].days: a sound block passes', not has(out, 'FAIL', 'cycle 1 days'), out)
+bad = copy.deepcopy(good); bad[0]['blocks'][0]['exercises'][0]['rx']['time'] = '30s'
+expect('cycles[n].days: its rx rules are held (two doses)', has(run(cycle_days_case(bad), ctx=CTX), 'FAIL', 'cycle 1 days: [CHP-5]'))
+bad = copy.deepcopy(good); bad[0]['weeks'] = [1, 9]
+expect('cycles[n].days: its day.weeks rules are held', has(run(cycle_days_case(bad), ctx=CTX), 'FAIL', 'cycle 1 days: Day 1: weeks [1, 9]'))
+bad = copy.deepcopy(good); bad[0]['blocks'][0]['exercises'][0]['rx']['weeks'] = {"7": {"reps": 10}}
+expect('cycles[n].days: its rx.weeks rules are held', has(run(cycle_days_case(bad), ctx=CTX), 'FAIL', "cycle 1 days: Day 1"))
+expect('cycles[n].days: not a list', has(run(cycle_days_case('x'), ctx=CTX), 'FAIL', 'cycle 1 days: must be a list of days'))
+# resolve_week(): the Python copy of the two JS ones (check_twins.js section 13 pins the same answers).
+_spec = importlib.util.spec_from_file_location('check_program_mod', CHECK); _cp = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_cp)
+_w = {"workouts": {"days": [
+    {"id": 1, "weeks": [1, 2, 3], "blocks": [{"exercises": [{"name": "Squat", "rx": {"sets": 3, "reps": 8, "rpe": 6, "rest": 120, "weeks": {"2": {"rpe": 7}, "3": {"reps": 6, "rpe": 8}, "4": {"sets": 1, "reps": "RM", "rpe": 10}}}}]}]},
+    {"id": 1, "weeks": [4], "blocks": [{"exercises": [{"name": "Squat test", "rx": {"sets": 1, "reps": "RM"}}]}]},
+    {"id": 2, "blocks": [{"exercises": [{"type": "circuit", "name": "C", "rx": {"rounds": 2, "rest": 30, "weeks": {"3": {"rounds": 3}}}, "items": [{"name": "Jump", "rx": {"reps": 5, "weeks": {"3": {"reps": 6}}}}]}]}]}]}}
+_at = lambda wk: _cp.resolve_week(_w, wk)['workouts']['days']
+expect('resolve_week: week 3 is the base rx plus weeks[3], `weeks` gone', _at(3)[0]['blocks'][0]['exercises'][0]['rx'] == {"sets": 3, "reps": 6, "rpe": 8, "rest": 120})
+expect('resolve_week: week 1 is the base rx; weeks are not cumulative (week 2 has no week-3 reps)', _at(1)[0]['blocks'][0]['exercises'][0]['rx'] == {"sets": 3, "reps": 8, "rpe": 6, "rest": 120} and _at(2)[0]['blocks'][0]['exercises'][0]['rx'] == {"sets": 3, "reps": 8, "rpe": 7, "rest": 120})
+expect('resolve_week: the week-4 day replaces the weeks 1-3 day under the same id', [d['blocks'][0]['exercises'][0]['name'] for d in _at(4)] == ['Squat test', 'C'] and [d['blocks'][0]['exercises'][0]['name'] for d in _at(3)] == ['Squat', 'C'])
+expect('resolve_week: a circuit and its item take their week', (_at(3)[1]['blocks'][0]['exercises'][0]['rx'], _at(3)[1]['blocks'][0]['exercises'][0]['items'][0]['rx']) == ({"rounds": 3, "rest": 30}, {"reps": 6}))
+expect('resolve_week: the source is not touched, and a programme with no weekly fields comes back as the same object', 'weeks' in json.dumps(_w) and _cp.resolve_week(BASE, 3) is BASE)
+
 print(f"{sum(1 for _, ok in results if ok)}/{len(results)} passed" + ('' if HAVE_NODE else ' (node not found: the node-backed checks were skipped)'))
 for n, ok in results:
     if not ok: print('  failed:', n)

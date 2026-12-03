@@ -78,6 +78,7 @@ Reference, section by section: [`PROGRAM-APP.md`](../../PROGRAM-APP.md).
   `--clay-ink` (#B5461F in light, 5.1:1; the brand #C7552F is only 4.1:1), clay text 18.66 px bold or larger is
   `--clay-big` (#C7552F), clay on the green is `--clay-on-green`; in dark mode clay text is #E06B43 and green text #6DBE95.
   `--fill` / `--yellow` (green) and `--clay` / `--ice` stay for fills and borders.
+- **A week tile's clay ring is THIS week** (Amir, 2026-12-03, "A, weeks on the road"; weekly programmes only). It is the one clay thing on the road; a tile that says *test* writes its caption in `--wk-clay-ink` (Progress remaps `--clay-ink` to green), and what changed from the week before is green (`--green-ink`) on the week sheet. (`docs/ref/program-app/64-weekly-doses.md`)
 - **Anything that deletes takes two taps** (LOG-02, 2026-09-26): `armedTap(btn, label, run)` arms on the first
   tap (the label says what the next tap does) and acts on a second within 4 s. Reset session, the session bar's Reset,
   Finish early, a weight reading and a Personal Record go through it. A new delete button uses it.

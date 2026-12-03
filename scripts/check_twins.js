@@ -64,6 +64,8 @@
      footprintOf                 / footprintOfC                   Footprint (#139, 2026-11-24): what a finished session left behind (big, normal or easy, its
                                                                   body areas, jumps, hard sets, new exercises, court around it), from recovery/footprint.toml
                                                                   as assets/js/recovery.js; the app's words at Done and the dashboard's "big day" pill. Section 12
+     resolveWeek                 / resolveWeekC                   Weekly doses (course move step 2): a programme with `rx.weeks` / `day.weeks` as the plan of one week, and the
+                                                                  same object back when it has none; planDaysC() counts days that share an id once. Section 13
 
    Same name, NOT twins (they answer different questions, so do not make one the other's copy): daysSince (the app's returns null
    for a bad date, the dashboard's 9999, and they feed different screens), loadHistory, markNoteRead, histKey. And estimateOneRM in the
@@ -1006,7 +1008,7 @@ run('the unit word (unitWord, recUnitC)', () => {
 // program.html planDayIds() holds the week, counts it and closes it on these; coach.html planDaysC() is Planned = N/week; the server's
 // career_weeks() leaves the same days out of `plan`. Only the JSON value true makes a day optional.
 const A_PLAN = sandbox('var DATA = null;', fromA('dayIsOptional', 'planDayIds', 'dayIdIsOptional'), ['planDayIds', 'dayIdIsOptional']);
-const D_PLAN = sandbox(null, fromD('dayIsOptionalC', 'planDaysC', 'optionalDayIdsC'), ['planDaysC', 'optionalDayIdsC']);
+const D_PLAN = sandbox(null, fromD('dayIsOptionalC', 'dayOnceC', 'planDaysC', 'optionalDayIdsC'), ['planDaysC', 'optionalDayIdsC']);
 run('the week\'s plan days (planDayIds, planDaysC / career_weeks() since stage109)', () => {
   const progs = [null, {}, { workouts: {} }, { workouts: { days: [] } },
     { workouts: { days: [{ id: 1 }, { id: 2 }, { id: 3 }] } },
@@ -1206,6 +1208,53 @@ run('Footprint, a finished session\'s read (footprintOf / footprintOfC, recovery
   expect('court: a minute short is not', null, fp({ rpe: 6, mins: 50, log: [] }, [], [{ day: ago(D0, 1), kind: 'padel', mins: REC_RULES.fp.court.hard_min - 1, effort: 'hard' }]).courtBefore, false);
   const before = t => { const m = +t.slice(0, 2) * 60 + +t.slice(3) - 1; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
   expect('finished at late.from is late, a minute before is not', null, [fp({ rpe: 6, mins: 50, fin: REC_RULES.fp.late.from, log: [] }).late, fp({ rpe: 6, mins: 50, fin: before(REC_RULES.fp.late.from), log: [] }).late], [true, false]);
+});
+
+/* ── 13. Weekly doses: the plan of ONE week (course move, step 2; SCHEMA.md → rx.weeks, day.weeks) ─────────────────────── */
+// program.html resolveWeek() (the athlete's app, for the week it is in today) and coach.html resolveWeekC() (for the week a session was trained in)
+// turn a programme that carries `rx.weeks` and `day.weeks` into the plan of one week. One rule in two copies: run on the SAME programmes for every
+// week, same output. A programme with none of the fields must come back as the very same object on both sides (every 1:1 athlete's app is untouched),
+// and planDaysC() counts the variants that share an id once, as planDayIds() does on the resolved plan.
+const A_WK = sandbox(null, fromA('_hasWeeklyRx', '_hasWeekly', '_rxOfWeek', 'resolveWeek'), ['resolveWeek']);
+const D_WK = sandbox(null, fromD('_hasWeeklyRxC', '_hasWeeklyC', '_rxOfWeekC', 'resolveWeekC', 'dayIsOptionalC', 'dayOnceC', 'planDaysC', 'optionalDayIdsC'),
+  ['resolveWeekC', 'planDaysC', 'optionalDayIdsC']);
+run('Weekly doses: resolveWeek / resolveWeekC', () => {
+  const rnd = mulberry32(1301);
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const wkRx = () => rnd() < 0.5 ? undefined : (() => { const w = {}; [2, 3, 4, 5].forEach(k => { if (rnd() < 0.6) w[k] = pick([{ rpe: 7 }, { reps: 6, rpe: 8 }, { sets: 1, reps: 'RM', rpe: 10 }, { sets: 2 }, { time: '30s' }, {}]); }); return w; })();
+  const rx = () => { const r = { sets: pick([2, 3, 4]), reps: pick([5, 6, 8]), rpe: pick([6, 7]), rest: 90 }; const w = wkRx(); if (w) r.weeks = w; return r; };
+  const ex = i => rnd() < 0.2
+    ? { type: 'circuit', name: 'Circuit ' + i, rx: Object.assign({ rounds: pick([2, 3]), rest: 60 }, rnd() < 0.5 ? { weeks: { 3: { rounds: 4 } } } : {}), items: [{ name: 'A', rx: rx() }, { name: 'B', rx: { reps: 10 } }] }
+    : { type: 'standard', name: 'Lift ' + i, rx: rnd() < 0.1 ? undefined : rx() };
+  const progs = [];
+  for (let n = 0; n < 150; n++) {
+    const days = [];
+    for (let d = 1; d <= 3; d++) {
+      const variants = rnd() < 0.5 ? [undefined] : [[1, 2, 3], [4, 5]];
+      variants.forEach(wk => { const day = { id: d, blocks: [{ title: 'Primary', exercises: [ex(1), ex(2)] }] }; if (wk) day.weeks = wk; if (rnd() < 0.15) day.optional = true; days.push(day); });
+    }
+    progs.push({ athlete: { id: 'x' }, currentCycleIndex: 0, cycles: [{ name: 'C' }], workouts: { label: 'L', days } });
+  }
+  progs.forEach(p => [0, 1, 2, 3, 4, 5, 6, '3', null, undefined].forEach(w => same('resolveWeek vs resolveWeekC', [p, w], A_WK.resolveWeek(p, w), D_WK.resolveWeekC(p, w))));
+  const plain = { workouts: { days: [{ id: 1, blocks: [{ exercises: [{ name: 'A', rx: { sets: 3, reps: 5 } }] }] }, { id: 2, blocks: [] }] } };
+  expect('a programme with no weekly fields comes back as the SAME object (app)', null, A_WK.resolveWeek(plain, 3) === plain, true);
+  expect('a programme with no weekly fields comes back as the SAME object (dashboard)', null, D_WK.resolveWeekC(plain, 3) === plain, true);
+  expect('nothing and a programme with no days come back as they are', null, [A_WK.resolveWeek(null, 1), D_WK.resolveWeekC(null, 1)], [null, null]);
+  const w = { workouts: { days: [
+    { id: 1, weeks: [1, 2, 3], blocks: [{ exercises: [{ name: 'Squat', rx: { sets: 3, reps: 8, rpe: 6, rest: 120, weeks: { 2: { rpe: 7 }, 3: { reps: 6, rpe: 8 }, 4: { sets: 1, reps: 'RM', rpe: 10 } } } }] }] },
+    { id: 1, weeks: [4], blocks: [{ exercises: [{ name: 'Squat test', rx: { sets: 1, reps: 'RM' } }] }] },
+    { id: 2, blocks: [{ exercises: [{ type: 'circuit', name: 'C', rx: { rounds: 2, rest: 30, weeks: { 3: { rounds: 3 } } }, items: [{ name: 'Jump', rx: { reps: 5, weeks: { 3: { reps: 6 } } } }] }] }] }] } };
+  const at = (wk, k) => k(A_WK.resolveWeek(w, wk));
+  expect('week 3 of a lift: the base rx plus weeks[3], weeks removed', null, at(3, r => r.workouts.days[0].blocks[0].exercises[0].rx), { sets: 3, reps: 6, rpe: 8, rest: 120 });
+  expect('week 1 (no entry for it) is the base rx', null, at(1, r => r.workouts.days[0].blocks[0].exercises[0].rx), { sets: 3, reps: 8, rpe: 6, rest: 120 });
+  expect('weeks are not cumulative: week 2 does not carry week 3', null, at(2, r => r.workouts.days[0].blocks[0].exercises[0].rx), { sets: 3, reps: 8, rpe: 7, rest: 120 });
+  expect('the week-4 day replaces the weeks-1-3 day, same id', null, [3, 4].map(k => at(k, r => r.workouts.days.map(d => d.id + ':' + (d.blocks[0].exercises[0] || {}).name))),
+    [['1:Squat', '2:C'], ['1:Squat test', '2:C']]);
+  expect('a circuit and its item both take their week', null, at(3, r => { const c = r.workouts.days[1].blocks[0].exercises[0]; return [c.rx, c.items[0].rx]; }), [{ rounds: 3, rest: 30 }, { reps: 6 }]);
+  expect('a resolved programme carries no `weeks` key', null, at(3, r => JSON.stringify(r).includes('"weeks"')), false);
+  expect('the source programme is not touched', null, (() => { const before = JSON.stringify(w); A_WK.resolveWeek(w, 3); D_WK.resolveWeekC(w, 3); return JSON.stringify(w) === before; })(), true);
+  expect('planDaysC counts days that share an id once; a day with no weeks is counted as it always was', null,
+    [D_WK.planDaysC(w).length, D_WK.planDaysC({ workouts: { days: [{ id: 1 }, { id: 1 }, { id: 2, optional: true }] } }).length, D_WK.optionalDayIdsC({ workouts: { days: [{ id: 3, weeks: [1], optional: true }, { id: 3, weeks: [2], optional: true }] } })], [2, 2, ['3']]);
 });
 
 /* ── report ───────────────────────────────────────────────────────────────── */
