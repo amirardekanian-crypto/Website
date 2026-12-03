@@ -9,6 +9,9 @@ WHY (Amir, 2026-09-13: "every time I add an article it updates the website as we
   read: /en/articles/<slug>.html from the English JSON, /fa/articles/<slug>.html from a
   reviewed Farsi translation, an index page per language, and sitemap.xml.
 
+  Every link into the app from a page carries the page's language (&lang=fa / &lang=en), so the app opens in the language of the page it
+  was reached from; an English page that has a Farsi twin carries a Farsi bar for Farsi phones (FA_BAR; 2026-12-03).
+
   Static on purpose. Google reads plain HTML most reliably, and a page that fetched its
   text from Supabase would depend on Supabase answering from inside Iran (see /reach/).
 
@@ -122,7 +125,7 @@ L = {
         'nav_home': 'خانه', 'nav_articles': 'مقاله‌ها', 'nav_cta': 'شروع کن', 'toggle': 'EN',
         'minutes': '{} دقیقه مطالعه', 'rule': 'قاعده',
         'app_title': 'این مقاله داخلِ اپ هم هست',
-        'app_sub': 'نسخه‌ی انگلیسی · بدونِ ثبت‌نام باز می‌شه',
+        'app_sub': 'بدونِ ثبت‌نام باز می‌شه',
         'open': 'باز کن ←',
         'cta_h': 'برنامه‌ی بدنسازیِ اختصاصیِ تنیس یا پدل می‌خوای؟',
         'cta_p': 'یه مربی، تو جیبت: برنامه‌ی اختصاصی‌ای که از روی بازیِ خودت نوشته می‌شه و هر هفته خودم آپدیتش می‌کنم.',
@@ -219,6 +222,32 @@ h1,h2,h3{text-transform:uppercase;letter-spacing:.01em}
 CSS_FA = """
 .sep{display:inline-block;width:1px;height:.85em;margin:0 .6em;vertical-align:-.1em;background:currentColor;opacity:.35}"""
 SEP_FA = '<span class="sep" aria-hidden="true"></span>'
+
+# The Farsi bar on an ENGLISH page (Amir, 2026-12-03: "they may not be able to find the change language button"). Every English page has the nav
+# pill «فارسی», but a stranger on a Farsi phone, or in Iran, is not looking for a pill: a bar at the foot of the screen offers the page's Farsi twin
+# in plain words. It never redirects (the reader may want the English), shows only when the phone's FIRST language is Farsi or its time zone is
+# Asia/Tehran (the same guess as the app's, assets/js/i18n.js guessLang), and ✕ closes it for good on that phone (localStorage aa_fa_bar).
+# Only a page that HAS a Farsi twin gets one: an English article nobody has translated has nothing to offer. Farsi register as the rest of the site
+# («بخونش», «ببین»); these lines are a draft until Amir has read them. Vazirmatn is the site's own file, and is only fetched once the bar shows.
+FA_BAR = {'article': ('این مقاله به فارسی هم هست', 'بخونش ←'),
+          'index': ('مقاله‌ها به فارسی هم هست', 'ببین ←')}
+FA_BAR_CLOSE = 'بستن'
+CSS_FA_BAR = """
+@font-face{font-family:'Vazirmatn';src:url('/assets/fonts/Vazirmatn-Variable.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+.fabar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 8px;background:#0a3527;color:#fff;box-shadow:0 -4px 18px rgba(0,0,0,.22);font-family:'Vazirmatn',Tahoma,sans-serif;line-height:1.5}
+.fabar[hidden]{display:none}
+.fabar-go{flex:0 1 640px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 10px;color:#fff}
+.fabar-go span{font-size:15px;font-weight:500}
+.fabar-go b{flex-shrink:0;background:#fff;color:var(--green);font-size:15px;font-weight:700;border-radius:100px;padding:5px 16px}
+.fabar-x{flex-shrink:0;width:44px;height:44px;border:0;border-radius:50%;background:none;color:rgba(255,255,255,.8);font-size:18px;line-height:1;cursor:pointer}
+body.has-fabar{padding-bottom:64px}"""
+FA_BAR_JS = """(function(){var b=document.getElementById('fabar');if(!b)return;
+try{if(localStorage.getItem('aa_fa_bar')==='x')return}catch(e){}
+var l='',tz='';try{l=String((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase()}catch(e){}
+try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+if(!(l==='fa'||l.indexOf('fa-')===0||l.indexOf('fa_')===0)&&tz!=='Asia/Tehran')return;
+b.hidden=false;document.body.classList.add('has-fabar');
+b.querySelector('.fabar-x').addEventListener('click',function(){b.hidden=true;document.body.classList.remove('has-fabar');try{localStorage.setItem('aa_fa_bar','x')}catch(e){}})})();"""
 
 
 # ── helpers ───────────────────────────────────────────────────────────────
@@ -478,7 +507,7 @@ def blocks_html(blocks, lang):
         elif kind == 'workout':
             wid = Path(str(b.get('file') or '')).stem
             meta = f'<small>{esc(b.get("meta"))}</small>' if b.get('meta') else ''
-            out.append(f'<a class="card-link workout" href="/program.html?workout={quote(wid)}">'
+            out.append(f'<a class="card-link workout" href="/program.html?workout={quote(wid)}&amp;lang={lang}">'
                        f'<span class="ic" aria-hidden="true">▶</span><span><b>{esc(b.get("label"))}</b>{meta}</span>'
                        f'<span class="go">{esc(L[lang]["open"])}</span></a>')
     return '\n'.join(out)
@@ -508,13 +537,25 @@ def footer_html(lang):
             f'</div></footer>')
 
 
-def page(lang, *, title, description, path, alternates, jsonld, body, og_type):
+def fa_bar_html(href, kind):
+    text, go = FA_BAR[kind]
+    return (f'<div class="fabar" id="fabar" lang="fa" dir="rtl" hidden>'
+            f'<a class="fabar-go" href="{href}"><span>{esc(text)}</span><b>{esc(go)}</b></a>'
+            f'<button type="button" class="fabar-x" aria-label="{esc(FA_BAR_CLOSE)}">✕</button></div>\n'
+            f'<script>{FA_BAR_JS}</script>\n')
+
+
+def page(lang, *, title, description, path, alternates, jsonld, body, og_type, bar=None):
     c, other = L[lang], ('fa' if lang == 'en' else 'en')
     alt = dict(alternates)
     toggle = alt.get(other) or L[other]['home']
     hreflang = ''.join(f'<link rel="alternate" hreflang="{k}" href="{SITE}{v}">\n' for k, v in alternates) \
         if other in alt else ''
     css = CSS.replace('__BODY__', c['body_font']).replace('__HEAD__', c['head_font']) + (CSS_EN if lang == 'en' else CSS_FA)
+    fa_bar = ''
+    if lang == 'en' and bar and other in alt:   # an English page that has a Farsi twin to offer
+        css += CSS_FA_BAR
+        fa_bar = fa_bar_html(toggle, bar)
     return f"""<!DOCTYPE html>
 <html lang="{lang}" dir="{c['dir']}">
 <head>
@@ -552,7 +593,7 @@ def page(lang, *, title, description, path, alternates, jsonld, body, og_type):
 {nav_html(lang, toggle, path)}
 {body}
 {footer_html(lang)}
-</body>
+{fa_bar}</body>
 </html>
 """
 
@@ -623,7 +664,7 @@ def article_page(lang, art, arts):
 {dek}<p class="meta"><b>{esc(c['author'])}</b>{meta_sep(lang)}{meta}</p>
 </div></header>
 <main class="wrap narrow">
-<a class="card-link" href="/program.html?article={quote(slug)}"><span class="ic" aria-hidden="true">📲</span><span><b>{esc(c['app_title'])}</b><small>{esc(c['app_sub'])}</small></span><span class="go">{esc(c['open'])}</span></a>
+<a class="card-link" href="/program.html?article={quote(slug)}&amp;lang={lang}"><span class="ic" aria-hidden="true">📲</span><span><b>{esc(c['app_title'])}</b><small>{esc(c['app_sub'])}</small></span><span class="go">{esc(c['open'])}</span></a>
 <article class="art">
 {blocks_html(doc['blocks'], lang)}
 </article>
@@ -635,7 +676,7 @@ def article_page(lang, art, arts):
 {more}
 </main>"""
     return page(lang, title=title, description=description, path=path, alternates=alternates,
-                jsonld=jsonld, body=body, og_type='article')
+                jsonld=jsonld, body=body, og_type='article', bar='article')
 
 
 def index_page(lang, arts):
@@ -667,7 +708,7 @@ def index_page(lang, arts):
     return page(lang, title=c['index_title'], description=c['index_dek'], path=path,
                 alternates=[('en', L['en']['articles']), ('fa', L['fa']['articles']),
                             ('x-default', L['en']['articles'])],
-                jsonld=jsonld, body=body, og_type='website')
+                jsonld=jsonld, body=body, og_type='website', bar='index')
 
 
 REDIRECT_TEXT = {'en': ('This article has moved', 'Read it here'),

@@ -15,6 +15,11 @@ search in Iran). The routine (Search Console, the monthly checklist, how titles 
   **`sitemap.xml`**. Static HTML on purpose: Google reads it best, and it does not depend on
   Supabase answering from inside Iran. Everything under `en/articles/`, `fa/articles/` and
   `sitemap.xml` is **generated** — never hand-edit it; rebuild.
+- **A page's links into the app carry its language, and an English page with a Farsi twin carries a Farsi bar** (Amir, 2026-12-03:
+  *"they may not be able to find the change language button"*). The "also in the app" link and every workout card end `&lang=en` on an
+  English page and `&lang=fa` on a Farsi one, so the app opens in the page's language (rules/farsi-app.md → *The language rides in the
+  link*). The bar (`FA_BAR` in the generator) shows at the foot of an English page only on a phone whose first language is Farsi or
+  whose time zone is `Asia/Tehran`, links to the twin, never redirects, and ✕ closes it for good. `node scripts/headless/fa-bar.js`.
 - **`.githooks/pre-commit` runs `--check`** whenever articles, those folders, `sitemap.xml`,
   `robots.txt` or any root `*.html` is staged. It blocks a stale page, a missing Farsi
   translation, and a Farsi file whose English changed after it was stamped (`sourceHash`;

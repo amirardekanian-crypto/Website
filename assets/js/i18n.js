@@ -19,6 +19,16 @@
    The switch is for everyone since 2026-11-20 (REVEALED; Amir: "Yes, show it"): a phone with no choice of its own follows
    the programme's athlete.lang (the intake form's App Language, or the athlete's own pick). ?fa=0 clears this phone's choice.
 
+   THE LANGUAGE RIDES IN THE LINK (2026-12-03, Amir: "when someone opens any of the link to my program, either workouts or blogs
+   or demo, the standard is english and they may not be able to find the change language button"). ?lang=fa or ?lang=en is the
+   language of THAT visit: it beats every other source for the tab's session (sessionStorage aa_lang_link, so a reload keeps it),
+   is never saved as the phone's choice, and leaves the address bar so the switch is never undone by it. The site's own links
+   carry it: a Farsi page's links say fa, an English page's say en. Only Settings → Language and the demo bar's pill (setLang())
+   choose for good. With no link, no choice and no saved plan, the DEMO (and so every shared workout or article link, which opens
+   as the demo) opens in Farsi when the phone's first language is Farsi or its time zone is Iran's, otherwise English: a guess,
+   never saved, so it follows the phone, and the demo bar's pill is on screen to change it. A phone with a saved plan, and every
+   signed-in athlete, follows the programme as before.
+
    A change here ships with a ?v= bump on its <script> in program.html, the same URL in sw.js's SHELL and a CACHE bump.
    A change of words is a ?v= bump on data-fa (the dictionary's URL) and the same three. */
 (function () {
@@ -30,11 +40,25 @@
 
   var me = document.currentScript;
   var DICT_URL = (me && me.getAttribute('data-fa')) || '/assets/js/i18n-fa.js';
+  // The language a link asked for, for this tab only (never the phone's choice): ?lang=fa|en, kept in sessionStorage so a reload
+  // keeps it, and taken out of the address bar so a tap on the switch (setLang()) is not undone by it.
+  var LINK = 'aa_lang_link';
+  function sget(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function sput(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
+  var linked = null;
   try {
     var q = new URLSearchParams(location.search);
     if (q.get('fa') === '1') put(BETA, '1');
-    if (q.get('fa') === '0') { put(BETA, null); put(LS, null); }
+    if (q.get('fa') === '0') { put(BETA, null); put(LS, null); sput(LINK, null); }
+    var ask = String(q.get('lang') || '').toLowerCase();
+    if (ask === 'fa' || ask === 'en') {
+      linked = ask; sput(LINK, ask);
+      q.delete('lang');
+      var rest = q.toString();
+      history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+    }
   } catch (e) {}
+  if (!linked) { var kept = sget(LINK); if (kept === 'fa' || kept === 'en') linked = kept; }
   var beta = REVEALED || get(BETA) === '1';
   var chosen = get(LS);
   // No choice yet: the programme this phone last loaded says (plancache, the one saved plan: { id, at, data }).
@@ -42,14 +66,32 @@
     try { var c = JSON.parse(get('plancache') || 'null'); return String(((c && c.data && c.data.athlete) || {}).lang || '').toLowerCase(); }
     catch (e) { return ''; }
   }
+  // The guess for a stranger (the demo: window.IS_DEMO is set by program.html's first <head> script, before this file runs): the
+  // phone's first language is Farsi, or its time zone is Iran's. Never saved.
+  function guessLang() {
+    try {
+      var l = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
+      if (l === 'fa' || l.indexOf('fa-') === 0 || l.indexOf('fa_') === 0) return 'fa';
+    } catch (e) {}
+    try { if (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Tehran') return 'fa'; } catch (e) {}
+    return 'en';
+  }
   var lang = 'en';
-  if (beta) lang = chosen === 'fa' ? 'fa' : chosen === 'en' ? 'en' : (REVEALED && athleteLang() === 'fa' ? 'fa' : 'en');
+  if (beta) {
+    if (linked) lang = linked;
+    else if (chosen === 'fa' || chosen === 'en') lang = chosen;
+    else if (REVEALED) {
+      if (get('plancache')) lang = athleteLang() === 'fa' ? 'fa' : 'en';
+      else if (window.IS_DEMO) lang = guessLang();
+    }
+  }
 
   var A = window.AAI18N = {
     lang: lang, fa: lang === 'fa', beta: beta, revealed: REVEALED,
     exact: {}, patterns: [], missing: new Set(),
-    // The app's own door: Settings → Language. A reload, so nothing is left half in one language.
-    setLang: function (l) { put(LS, l === 'fa' ? 'fa' : 'en'); location.reload(); },
+    // The app's own doors: Settings → Language, and the demo bar's pill. A reload, so nothing is left half in one language.
+    // A choice made here ends the link's language for this tab (aa_lang_link), or it would win over the choice for ever.
+    setLang: function (l) { sput(LINK, null); put(LS, l === 'fa' ? 'fa' : 'en'); location.reload(); },
     // Boot calls this with the programme's athlete.lang (savePlanCopy()'s two callers). Only once the switch is for
     // everyone, only on a phone that never chose, and only once. `reload` only where nothing can be under way (the first
     // open with no saved plan); otherwise the athlete's language waits for the next open.

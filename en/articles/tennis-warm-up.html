@@ -159,6 +159,14 @@ h1,h2,h3{text-transform:uppercase;letter-spacing:.01em}
 .art h2{font-size:32px;line-height:1.1}
 .card h2,.card h3{font-size:25px;line-height:1.1}
 .art p.lead::first-letter{float:left;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:3.6em;line-height:.82;color:var(--clay);margin:.06em .12em 0 0}
+@font-face{font-family:'Vazirmatn';src:url('/assets/fonts/Vazirmatn-Variable.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+.fabar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 8px;background:#0a3527;color:#fff;box-shadow:0 -4px 18px rgba(0,0,0,.22);font-family:'Vazirmatn',Tahoma,sans-serif;line-height:1.5}
+.fabar[hidden]{display:none}
+.fabar-go{flex:0 1 640px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 10px;color:#fff}
+.fabar-go span{font-size:15px;font-weight:500}
+.fabar-go b{flex-shrink:0;background:#fff;color:var(--green);font-size:15px;font-weight:700;border-radius:100px;padding:5px 16px}
+.fabar-x{flex-shrink:0;width:44px;height:44px;border:0;border-radius:50%;background:none;color:rgba(255,255,255,.8);font-size:18px;line-height:1;cursor:pointer}
+body.has-fabar{padding-bottom:64px}
 </style>
 </head>
 <body>
@@ -177,7 +185,7 @@ h1,h2,h3{text-transform:uppercase;letter-spacing:.01em}
 <p class="meta"><b>Amir Ardekanian</b> · 5 min read · October 2026</p>
 </div></header>
 <main class="wrap narrow">
-<a class="card-link" href="/program.html?article=tennis-warm-up"><span class="ic" aria-hidden="true">📲</span><span><b>This article is also in the app</b><small>AA Performance · opens without an account</small></span><span class="go">Open →</span></a>
+<a class="card-link" href="/program.html?article=tennis-warm-up&amp;lang=en"><span class="ic" aria-hidden="true">📲</span><span><b>This article is also in the app</b><small>AA Performance · opens without an account</small></span><span class="go">Open →</span></a>
 <article class="art">
 <p class="lead">Most players jog a lap, hit a few forehands, and call it a warm-up. Then the first set feels slow.</p>
 <p>A warm-up isn&#x27;t a ritual. It&#x27;s preparation. If you know what tennis asks of your body, the warm-up almost designs itself.</p>
@@ -210,7 +218,7 @@ h1,h2,h3{text-transform:uppercase;letter-spacing:.01em}
 <aside class="callout"><span class="label">Rule</span><p>10 to 15 minutes. Start easy, build the effort, and finish with a few fast moves. A light sweat in mild weather is a rough sign you&#x27;re warm, but it doesn&#x27;t prove you&#x27;re ready. In the heat, don&#x27;t push the warm-up. The rep numbers here are my suggestion, not a research standard.</p></aside>
 <h2>The routine</h2>
 <p>No equipment needed. Here&#x27;s a 15-minute routine you can run before a session.</p>
-<a class="card-link workout" href="/program.html?workout=tennis-warm-up-routine"><span class="ic" aria-hidden="true">▶</span><span><b>Tennis Warm-Up Routine</b><small>15 min · Bodyweight · On-Court</small></span><span class="go">Open →</span></a>
+<a class="card-link workout" href="/program.html?workout=tennis-warm-up-routine&amp;lang=en"><span class="ic" aria-hidden="true">▶</span><span><b>Tennis Warm-Up Routine</b><small>15 min · Bodyweight · On-Court</small></span><span class="go">Open →</span></a>
 <p>Based on Ayala et al. (2016), Gelen et al. (2012), Baiget et al. (2023), Behm et al. (2016), Silva et al. (2018) and Racinais et al. (2017).</p>
 </article>
 <section class="cta">
@@ -224,5 +232,13 @@ h1,h2,h3{text-transform:uppercase;letter-spacing:.01em}
 <div>Amir Ardekani — Tennis &amp; Padel Strength &amp; Conditioning</div>
 <nav aria-label="Footer"><a href="/">Home</a><a href="/en/articles/">Articles</a><a href="https://instagram.com/amirardekanian" target="_blank" rel="noopener">Instagram</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
 </div></footer>
+<div class="fabar" id="fabar" lang="fa" dir="rtl" hidden><a class="fabar-go" href="/fa/articles/tennis-warm-up.html"><span>این مقاله به فارسی هم هست</span><b>بخونش ←</b></a><button type="button" class="fabar-x" aria-label="بستن">✕</button></div>
+<script>(function(){var b=document.getElementById('fabar');if(!b)return;
+try{if(localStorage.getItem('aa_fa_bar')==='x')return}catch(e){}
+var l='',tz='';try{l=String((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase()}catch(e){}
+try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+if(!(l==='fa'||l.indexOf('fa-')===0||l.indexOf('fa_')===0)&&tz!=='Asia/Tehran')return;
+b.hidden=false;document.body.classList.add('has-fabar');
+b.querySelector('.fabar-x').addEventListener('click',function(){b.hidden=true;document.body.classList.remove('has-fabar');try{localStorage.setItem('aa_fa_bar','x')}catch(e){}})})();</script>
 </body>
 </html>

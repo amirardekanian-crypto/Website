@@ -159,6 +159,14 @@ h1,h2,h3{text-transform:uppercase;letter-spacing:.01em}
 .art h2{font-size:32px;line-height:1.1}
 .card h2,.card h3{font-size:25px;line-height:1.1}
 .art p.lead::first-letter{float:left;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:3.6em;line-height:.82;color:var(--clay);margin:.06em .12em 0 0}
+@font-face{font-family:'Vazirmatn';src:url('/assets/fonts/Vazirmatn-Variable.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+.fabar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 8px;background:#0a3527;color:#fff;box-shadow:0 -4px 18px rgba(0,0,0,.22);font-family:'Vazirmatn',Tahoma,sans-serif;line-height:1.5}
+.fabar[hidden]{display:none}
+.fabar-go{flex:0 1 640px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 10px;color:#fff}
+.fabar-go span{font-size:15px;font-weight:500}
+.fabar-go b{flex-shrink:0;background:#fff;color:var(--green);font-size:15px;font-weight:700;border-radius:100px;padding:5px 16px}
+.fabar-x{flex-shrink:0;width:44px;height:44px;border:0;border-radius:50%;background:none;color:rgba(255,255,255,.8);font-size:18px;line-height:1;cursor:pointer}
+body.has-fabar{padding-bottom:64px}
 </style>
 </head>
 <body>
@@ -177,7 +185,7 @@ h1,h2,h3{text-transform:uppercase;letter-spacing:.01em}
 <p class="meta"><b>Amir Ardekanian</b> · 7 min read · November 2026</p>
 </div></header>
 <main class="wrap narrow">
-<a class="card-link" href="/program.html?article=what-helps-recovery"><span class="ic" aria-hidden="true">📲</span><span><b>This article is also in the app</b><small>AA Performance · opens without an account</small></span><span class="go">Open →</span></a>
+<a class="card-link" href="/program.html?article=what-helps-recovery&amp;lang=en"><span class="ic" aria-hidden="true">📲</span><span><b>This article is also in the app</b><small>AA Performance · opens without an account</small></span><span class="go">Open →</span></a>
 <article class="art">
 <p class="lead">Most players finish a session and reach for something. A foam roller, a stretch, an ice bath, a massage. Very little of it does the repairing. Sleep, food and the space between hard days do that. The rest mostly changes how you feel. Here&#x27;s what the research says about each tool.</p>
 <p>Most studies are on adults in the gym or in other sports. A few are on tennis players. I found no recovery trial in padel, so I borrow from tennis and say so.</p>
@@ -207,9 +215,9 @@ h1,h2,h3{text-transform:uppercase;letter-spacing:.01em}
 <aside class="callout"><span class="label">Tonight</span><p>Eat a proper meal with protein within a couple of hours of finishing, and drink water. Be in bed on time, or a little earlier. If you like rolling, Night Shift is 20 minutes. If you&#x27;re wired, Lights Out is a 10-minute wind-down.</p></aside>
 <aside class="callout"><span class="label">Tomorrow</span><p>Move easy for 10 minutes. Walk or ride. The evidence on easy movement is mixed, so don&#x27;t expect much, but it costs nothing. If your legs are heavy, do The Morning After. Sore is normal. Sharp or one-sided pain is not, so read Sore or Hurt.</p></aside>
 <aside class="callout"><span class="label">The day after</span><p>After a normal session you&#x27;re back. After a big one, with jumps, heavy legs, sprints, sets to failure or anything new, give it 48 to 72 hours before the next hard leg day or hard match.</p></aside>
-<a class="card-link workout" href="/program.html?workout=day-after"><span class="ic" aria-hidden="true">▶</span><span><b>The Morning After</b><small>17 min · Bodyweight · Recovery</small></span><span class="go">Open →</span></a>
-<a class="card-link workout" href="/program.html?workout=evening-release"><span class="ic" aria-hidden="true">▶</span><span><b>Night Shift</b><small>20 min · Foam Roller · Recovery</small></span><span class="go">Open →</span></a>
-<a class="card-link workout" href="/program.html?workout=pre-sleep"><span class="ic" aria-hidden="true">▶</span><span><b>Lights Out</b><small>10 min · Bodyweight · Breath</small></span><span class="go">Open →</span></a>
+<a class="card-link workout" href="/program.html?workout=day-after&amp;lang=en"><span class="ic" aria-hidden="true">▶</span><span><b>The Morning After</b><small>17 min · Bodyweight · Recovery</small></span><span class="go">Open →</span></a>
+<a class="card-link workout" href="/program.html?workout=evening-release&amp;lang=en"><span class="ic" aria-hidden="true">▶</span><span><b>Night Shift</b><small>20 min · Foam Roller · Recovery</small></span><span class="go">Open →</span></a>
+<a class="card-link workout" href="/program.html?workout=pre-sleep&amp;lang=en"><span class="ic" aria-hidden="true">▶</span><span><b>Lights Out</b><small>10 min · Bodyweight · Breath</small></span><span class="go">Open →</span></a>
 <h2>The short version</h2>
 <aside class="callout"><span class="label">Rule</span><p>Sleep, food and spacing do the repairing. Everything else changes how you feel. Cold water never follows a gym session.</p></aside>
 <p>Based on Walsh et al. (2021), Bonnar et al. (2018), Silva et al. (2021), Morton et al. (2018), Kerksick et al. (2017), Parr et al. (2014), Thomas et al. (2018), Morán-Navarro et al. (2017), Robineau et al. (2016), Hyldahl et al. (2017), Dupuy et al. (2018), Davis et al. (2020), Wiewelhove et al. (2019), Zhou et al. (2024), Brown et al. (2017), Moore et al. (2022), Roberts et al. (2015), Malta et al. (2021), Afonso et al. (2021), Zhang et al. (2025), Van Hooren and Peake (2018), Laborde et al. (2022), Raidl et al. (2026), Liang et al. (2026), Duffield et al. (2014) and Marcos-Rivero et al. (2025).</p>
@@ -225,5 +233,13 @@ h1,h2,h3{text-transform:uppercase;letter-spacing:.01em}
 <div>Amir Ardekani — Tennis &amp; Padel Strength &amp; Conditioning</div>
 <nav aria-label="Footer"><a href="/">Home</a><a href="/en/articles/">Articles</a><a href="https://instagram.com/amirardekanian" target="_blank" rel="noopener">Instagram</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
 </div></footer>
+<div class="fabar" id="fabar" lang="fa" dir="rtl" hidden><a class="fabar-go" href="/fa/articles/what-helps-recovery.html"><span>این مقاله به فارسی هم هست</span><b>بخونش ←</b></a><button type="button" class="fabar-x" aria-label="بستن">✕</button></div>
+<script>(function(){var b=document.getElementById('fabar');if(!b)return;
+try{if(localStorage.getItem('aa_fa_bar')==='x')return}catch(e){}
+var l='',tz='';try{l=String((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase()}catch(e){}
+try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+if(!(l==='fa'||l.indexOf('fa-')===0||l.indexOf('fa_')===0)&&tz!=='Asia/Tehran')return;
+b.hidden=false;document.body.classList.add('has-fabar');
+b.querySelector('.fabar-x').addEventListener('click',function(){b.hidden=true;document.body.classList.remove('has-fabar');try{localStorage.setItem('aa_fa_bar','x')}catch(e){}})})();</script>
 </body>
 </html>

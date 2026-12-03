@@ -682,7 +682,10 @@
 // v314: AA Proof deleted (2026-12-01, Amir: "remove everything related to proof"): a notification tap no longer looks for a habits.html window.
 // v316: program.html changed (2026-12-03): the coach preview bar no longer sits on top of the page. The page starts under it, and the account button,
 //      inbox button, Guided and the rest timer move down by the bar's real height. Only the coach sees the bar; the bump is so his browser does not keep the old file.
-const CACHE = 'aap-v316';
+// v317: program.html and i18n.js (?v=18) changed (2026-12-03, Amir: "when someone opens any of the link to my program, either workouts or blogs or demo, the standard
+//      is english and they may not be able to find the change language button"): a link can say ?lang=fa or ?lang=en, the demo opens in Farsi on a Farsi or Iran-time phone,
+//      and the yellow demo bar carries a pill for the other language.
+const CACHE = 'aap-v317';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 const SHELL = [
@@ -724,7 +727,7 @@ const SHELL = [
   '/assets/js/between-sets.js',
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
-  '/assets/js/i18n.js?v=17',
+  '/assets/js/i18n.js?v=18',
   '/assets/js/i18n-fa.js?v=50',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
