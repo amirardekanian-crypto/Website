@@ -9,7 +9,7 @@
 # Career Mode · badges
 #
 # A badge is a quality built over time, in tiers. It is judged on the best ever and never taken back (GAME-1).
-# Metals, low to high: bronze, silver, emerald, amethyst, prismatic. No gold, ever.
+# Metals, low to high: bronze, silver, emerald, amethyst, prismatic.
 # kind: best_run (the longest run, best ever) · total (a career count) · per_habit_best_run (Proof's tiers) ·
 #       best_value (the largest value its fact has reached, e.g. a percent) · proof
 # Gated on the catalogue switch (phase 3; rulebook.toml → [switch] catalogue; CAREER_MODE.md → The engine): retire_at =

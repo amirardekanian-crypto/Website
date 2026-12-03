@@ -181,8 +181,8 @@ def main():
 
     if not a.no_safe:
         # Instagram crops 54 px off each side of the picture on his phone: nothing readable may sit there (below the status bar)
-        zone_pass("left side crop x 0-60", "x0=0;y0=%.4f;x1=%.4f;y1=1" % (195 / H, 60 / 1080.0), "in the crop")
-        zone_pass("right side crop x 1020-1080", "x0=%.4f;y0=%.4f;x1=1;y1=1" % (1020 / 1080.0, 195 / H), "in the crop")
+        zone_pass("left side crop x 0-60", "x0=0;y0=%.6f;x1=%.6f;y1=1" % (195 / H, 59.99 / 1080.0), "in the crop")
+        zone_pass("right side crop x 1020-1080", "x0=%.6f;y0=%.6f;x1=1;y1=1" % (1020.01 / 1080.0, 195 / H), "in the crop")
     if a.no_safe:
         a.bottom, a.rail = 0, False
     if a.bottom:

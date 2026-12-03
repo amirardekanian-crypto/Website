@@ -5,6 +5,17 @@ Written 2026-10-01 at the end of a long session. Read this first when you pick t
 tidy-up, stage 3 of the kit, showreels 5-6). After any later change run `python tools\sync_to_repo.py` and commit it only when he says "go live". The other thing published outside this PC is his own
 Motion Menu artifact (version 7 on 2026-10-01, after the tidy-up). **The page comes from `kit\menu\menu.json` alone (one source, his word 2026-10-01); menu numbers come from `kit/menu/numbers.json` in the website repo, the only file left there: the old lab was deleted on 2026-10-02 (not committed, `git restore Content/motion` brings it back). Read `kit\MENU.md` "One source".**
 
+## START HERE: state at the end of 2026-12-03 (read this first)
+A long session with Amir changed how /cut works. Everything is in `SKILL.md` Rules and the workflow. In short:
+- **Graphics only to explain.** Emphasis moments are for the key idea (colour change, cut-out, scaling him, a background swap, or the words alone). Every effect goes into the plan with 2-3 ways, plus GPT Image prompts and textbook figures where they help. Read `LESSONS-EXPLAINER-MOTION.md`.
+- **Look and sound.** Grade C2, picked per clip from 3 options (`tools/grade_samples.py`, then `tools/grade.py`). The voice chain runs to -16 LUFS on the voice and -14 on the mix. `SFX_GAIN` is 0.15, with fewer sounds. Colours follow his brand plus a colour language (caution amber, rest blue). No colour is banned. `tools/color_check.py` runs in the gate.
+- **Safe zones.** The gate blocks on the buttons, the profile row and the side crop. Fix each reel; do not rewrite the kit.
+- **New blocks.** `K.bars`, `K.gloss` and `K.share` (showreel 13: he liked 71 card, 72 and 73). Build them on his chosen backgrounds: `BACKGROUNDS-PLAN.md` catalogues his 19 GPT images in `assets/img/concept/`.
+- **The ending of every reel.** For the last 3-5 s his live cut-out goes onto the **AA Performance** cover (green, English, "AMIR ARDEKANI.COM", no app icon, no client material). The design is `C:\Users\Amir\Videos\Reels\magazine\cover.html#B`. A Follow phone may come next (`IDEAS.md`).
+- **Openers.** A bold claim as an equation, as in IONN0410.
+- **Not built yet** (in `IDEAS.md`): the phone showing the real app (demo athlete only), the animated magazine block, the Follow phone. Also open: an image-background option for the three new blocks.
+- **Repo mirror.** It is behind the PC copy: run `tools/sync_to_repo.py` and push only on his "go live".
+
 ## What this is
 Amir (online S&C coach, Farsi Instagram reels) is **not an editor**. He gave Claude the job of creative director and editor for his
 talking-head reels (silence cuts, pace, cut-ins, transitions, mostly motion graphics; **since 2026-10-02 /cut also makes his

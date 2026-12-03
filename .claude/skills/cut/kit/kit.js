@@ -2791,6 +2791,203 @@
   };
   const wrapQ = (w, sel) => w.querySelector(sel);
 
+  /* ================= explainer blocks (NEW 2026-12-03): bars, gloss, share =================
+   * Three graphics that live INSIDE an emphasis move (Amir, 2026-12-03): the picture changes (a card with him removed, or a studio swap behind him with him smaller on one side)
+   * and the graphic explains ONE thing. Rules they follow (kit/LESSONS-EXPLAINER-MOTION.md): each piece appears on a set time, its label 0.16 s after its shape stops, then the
+   * frame HOLDS STILL; one accent colour (clay or green, whichever stands out from what is behind); no glow, no particles, no loops; whole Farsi words; Persian digits.
+   * Every number and word is HIS: the showreel's are placeholders. State comes only from time (seek-safe): scaleX, stroke-dashoffset, a CSS counter driven by a tweened variable. */
+  const XPAL = { // surface "paper" (light) or "ink" (dark): text, grey, and the two accents that stand out on it
+    paper: { ink: "#1a1a1a", grey: "#b9b9b9", clay: "#c7552f", green: "#156a4d", chipTxt: { clay: "#ffffff", green: "#ffffff" } },
+    ink: { ink: "#faf7f2", grey: "#6e6e74", clay: "#e06b43", green: "#6dbe95", chipTxt: { clay: "#1a1a1a", green: "#1a1a1a" } },
+  };
+  // the studio behind him, with him smaller on one side (or centred and smaller for a giant word). Returns the depth record.
+  // opts: seg, at, out, tone "paper"|"ink"|"green"|"clay", scale, x, y (where he sits), floor (a fade over the cut at his desk: only when he is not shrunk)
+  const XFADE = "linear-gradient(to bottom, #000 0%, #000 82%, rgba(0,0,0,0) 95%)"; // the cut-out ends in a slanted desk line: fade it out when he is shrunk
+  const studioSmall = (seg, o) => {
+    const t0 = o.at, t1 = o.out, small = o.scale != null && o.scale < 1;
+    K.backdrop(seg, { at: t0, out: t1, tone: o.tone || "ink", variant: o.variant || "iris", d: 0.6, floor: !small, lower: false, from: o.from });
+    const d = depth(seg, t0, t1);
+    if (small) {
+      d.cut.style.webkitMaskImage = XFADE;
+      d.cut.style.maskImage = XFADE;
+      global.gsap.set(d.cut, { transformOrigin: "50% 100%" });
+      tl.fromTo(d.cut, { scale: 1, x: 0, y: 0 }, { scale: o.scale, x: o.x ?? 0, y: o.y ?? 0, duration: 0.7, ease: "power3.inOut" }, t0 + 0.6);
+      tl.to(d.cut, { scale: 1, x: 0, y: 0, duration: 0.6, ease: "power3.inOut" }, t1 - 0.6);
+    }
+    return d;
+  };
+
+  /* ---------- bars: "how much more" (row 71) ----------
+   * K.bars([{label:"الان", value:60, unit:"گرم", at:t}, {label:"لازم", value:120, unit:"گرم", at:t}], {
+   *   mode:"card"|"beside",   card = a full-screen card (he is removed); beside = a studio swap behind him, he is smaller on the left, the bars on the free right side
+   *   at (card in / studio in), out, seg (beside: the segment with the cut-out), tone ("paper"|"ink": the surface; card default paper, beside default ink),
+   *   accent ("clay"|"green"), accentIndex (which bar is the accent, default the last), d (grow time 0.9), chip ("۲ برابر"), chipAt (default 0.16 s + 0.25 s after the last bar stops),
+   *   top (first row's top), wipeVariant (card), scale/x/y (beside: where he sits) })
+   * ONE shared scale (the biggest value is the full width), baseline at the RIGHT edge (Farsi), each bar grows with scaleX from the right, its number counts up from the SAME tween
+   * (a CSS counter in Persian digits, driven by a tweened variable), the label lands 0.16 s after the bar stops, one bar in the accent and the rest grey, then the change chip. */
+  K.bars = (items, o = {}) => {
+    const g = global.gsap, card = (o.mode || "card") === "card", n = items.length;
+    const tone = o.tone || (card ? "paper" : "ink"), P = XPAL[tone === "ink" ? "ink" : "paper"];
+    const accKey = o.accent || "clay", acc = P[accKey];
+    const maxV = Math.max.apply(null, items.map((it) => it.value));
+    const d = o.d ?? 0.9, accI = o.accentIndex ?? n - 1;
+    const R = card ? 900 : 970, W = card ? 840 : 400;
+    // sizes (beside shrinks a little with more bars so the block stays above y 1165)
+    let S = card ? { lab: 60, num: 104, unit: 52, head: 124, bar: 84, gap: 66, chip: 150, chipFs: 76, labW: 210 } : { lab: 40, num: 74, unit: 36, head: 86, bar: 52, gap: 50, chip: 118, chipFs: 54, labW: 130 };
+    if (!card) {
+      const H0 = n * (S.head + S.bar + S.gap) - S.gap + (o.chip ? S.chip : 0), f = Math.min(1, 590 / H0);
+      if (f < 1) Object.keys(S).forEach((k) => (S[k] = Math.round(S[k] * f)));
+    }
+    const rowH = S.head + S.bar + S.gap;
+    const H = n * rowH - S.gap + (o.chip ? S.chip : 0);
+    const top0 = o.top ?? (card ? Math.round(960 - H / 2) : 560);
+    let host, c = null;
+    if (card) {
+      c = mk("div", "k-full " + (tone === "ink" ? "k-ink" : "k-paper"));
+      host = c;
+      K.wipeIn(c, o.at, o.wipe ?? 0.5, o.wipeVariant || "slice");
+    } else {
+      studioSmall(o.seg, { at: o.at, out: o.out, tone, scale: o.scale ?? 0.56, x: o.x ?? -234, y: o.y ?? -370 });
+      host = stage;
+    }
+    const root = allow(mk("div", "k-bars", "", host), "overflow");
+    const base = mk("div", "k-bbase k-hid", "", root);
+    Object.assign(base.style, { left: R + "px", top: top0 - 8 + "px", height: n * rowH - S.gap + 16 + "px", background: P.ink });
+    const t0 = items[0].at;
+    tl.set(base, { autoAlpha: 1 }, t0 - 0.35);
+    tl.fromTo(base, { scaleY: 0, transformOrigin: "50% 0%" }, { scaleY: 1, duration: 0.35, ease: "power2.out" }, t0 - 0.35);
+    let lastStop = 0;
+    items.forEach((it, i) => {
+      const y = top0 + i * rowH, w = Math.max(8, Math.round((W * it.value) / maxV));
+      const col = i === accI ? acc : P.grey;
+      const head = mk("div", "k-bhead", "", root);
+      Object.assign(head.style, { left: R - W + "px", width: W + "px", top: y + "px", height: S.head + "px" });
+      const lab = allow(mk("span", "k-blab k-hid", it.label || "", head), "overlap");
+      lab.style.fontSize = S.lab + "px";
+      lab.style.width = S.labW + "px";
+      lab.style.color = P.ink;
+      const num = allow(mk("span", "k-bnum k-hid", "", head), "overlap");
+      num.style.fontSize = S.num + "px";
+      num.style.color = i === accI ? acc : P.ink;
+      num.style.setProperty("--n", "0");
+      const unit = allow(mk("span", "k-bunit k-hid", it.unit || "", head), "overlap");
+      unit.style.fontSize = S.unit + "px";
+      unit.style.color = P.ink;
+      const bar = mk("div", "k-bbar k-hid", "", root);
+      Object.assign(bar.style, { left: R - w + "px", top: y + S.head + "px", width: w + "px", height: S.bar + "px", background: col, transformOrigin: "100% 50%" });
+      tl.set([bar, num, unit], { autoAlpha: 1 }, it.at);
+      tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: d, ease: "power2.out" }, it.at);
+      tl.fromTo(num, { "--n": 0 }, { "--n": it.value, duration: d, ease: "power2.out" }, it.at); // the same duration and ease as the bar: they always agree
+      tl.fromTo(lab, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.25, ease: "power2.out" }, it.at + d + 0.16);
+      lastStop = Math.max(lastStop, it.at + d);
+    });
+    let chip = null;
+    if (o.chip) {
+      chip = allow(mk("div", "k-bchip k-hid", o.chip, root), "overlap");
+      Object.assign(chip.style, { right: 1080 - R + "px", top: top0 + n * rowH - S.gap + 30 + "px", fontSize: S.chipFs + "px", background: acc, color: P.chipTxt[accKey] });
+      const ca = o.chipAt ?? lastStop + 0.16 + 0.25;
+      tl.set(chip, { autoAlpha: 1 }, ca);
+      tl.fromTo(chip, { scale: 0.85, y: 10, transformOrigin: "100% 50%" }, { scale: 1, y: 0, duration: 0.3, ease: "back.out(1.2)" }, ca);
+    }
+    if (card) K.wipeOut(c, o.out, o.wipe ?? 0.5, o.wipeVariant || "slice");
+    else tl.to(root, { autoAlpha: 0, duration: 0.25, ease: "power2.in" }, o.out - 0.8); // gone before he grows back to full size
+    return { root, card: c, chip, lastStop };
+  };
+
+  /* ---------- gloss: "what this word means" (row 72) ----------
+   * K.gloss("اکسنتریک", "وقتی عضله زیر بار باز می‌شه", { seg, at (studio in), out, termAt (the term lands), tone ("paper"|"ink": the studio behind him), accent ("clay"|"green", default
+   *   by the surface), small (him smaller, centred, with a GIANT term above him), size (the term's font size), top, leaderAt (default termAt + 0.45 + 0.16), meaningAt (after the line stops + 0.16),
+   *   line:[x0,y0,x1,y1], meaningTop })
+   * The studio swap puts the TERM behind his head in the accent colour; 0.16 s after it lands a thin line draws (stroke-dashoffset) to ONE line of plain Farsi. A Latin term (RPE) is set
+   * in one unicode-bidi:isolate unit. Needs the cut-out segment (inner_html = kit.behind_video(...)). */
+  K.gloss = (term, meaning, o = {}) => {
+    const small = !!o.small, tone = o.tone || "paper", P = XPAL[tone === "ink" ? "ink" : "paper"];
+    const acc = P[o.accent || (tone === "ink" ? "clay" : "green")];
+    const d = studioSmall(o.seg, small ? { at: o.at, out: o.out, tone, scale: o.scale ?? 0.64, x: o.x ?? 0, y: o.y ?? 0 } : { at: o.at, out: o.out, tone });
+    const iso = (s) => String(s).replace(/[A-Za-z0-9][A-Za-z0-9 .\-]*/g, (m) => '<span' + LEAF + ' style="unicode-bidi:isolate;direction:ltr;display:inline-block">' + m + "</span>");
+    const size = o.size ?? (small ? 400 : 190), top = o.top ?? (small ? 500 : 450);
+    const w = deepWord(d, iso(term), { size, top });
+    w.style.color = acc;
+    w.style.textShadow = "none";
+    const ta = o.termAt;
+    tl.fromTo(w, { autoAlpha: 0, scale: 0.94, y: 24 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.45, ease: "expo.out" }, ta);
+    const fo = small ? o.out - 0.8 : o.out - 0.2; // him smaller: everything is gone before he grows back
+    tl.to(w, { autoAlpha: 0, duration: 0.3, ease: "power2.in" }, fo);
+    // the leader line: from under the term, down to the meaning
+    const mt = o.meaningTop ?? (small ? 910 : 1200);
+    const side = o.side || "left"; // which side the line and its meaning plate sit: "left" keeps clear of his ear and of Instagram's buttons
+    const lx = side === "left" ? (small ? 230 : 190) : 900;
+    const L = o.line || [lx, top + size * (small ? 0.8 : 1.1), lx, mt];
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "k-glsvg");
+    svg.setAttribute("width", "1080");
+    svg.setAttribute("height", "1920");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M" + L[0] + "," + L[1] + " L" + L[2] + "," + L[3]);
+    const len = Math.hypot(L[2] - L[0], L[3] - L[1]);
+    Object.entries({ fill: "none", stroke: P.ink, "stroke-width": 5, "stroke-linecap": "round", "stroke-dasharray": len, "stroke-dashoffset": len }).forEach(([k, v]) => path.setAttribute(k, v));
+    svg.appendChild(path);
+    stage.appendChild(svg);
+    const la = o.leaderAt ?? ta + 0.45 + 0.16, ld = 0.5;
+    tl.set(svg, { autoAlpha: 1 }, la);
+    tl.fromTo(path, { strokeDashoffset: len }, { strokeDashoffset: 0, duration: ld, ease: "power2.inOut" }, la);
+    const plate = allow(mk("div", "k-glmean k-hid" + (tone === "ink" ? " k-gld" : ""), iso(meaning)), "overlap");
+    const f = fitFs(meaning, 800 - 68, 60, 40);
+    plate.style.fontSize = f.fs + "px";
+    plate.style.top = mt + "px";
+    if (side === "left") plate.style.left = (o.meaningLeft ?? 70) + "px";
+    else plate.style.right = 1080 - (o.meaningRight ?? 900) + "px";
+    const ma = o.meaningAt ?? la + ld + 0.16;
+    tl.set(plate, { autoAlpha: 1 }, ma);
+    tl.fromTo(plate, { y: 14 }, { y: 0, duration: 0.25, ease: "power2.out" }, ma);
+    tl.to([plate, svg], { autoAlpha: 0, duration: 0.3, ease: "power2.in" }, small ? o.out - 0.8 : o.out - 0.3);
+    return { word: w, plate, svg, path };
+  };
+
+  /* ---------- share: "X of Y" (row 73) ----------
+   * K.share(7, 10, { seg, at (studio in), out, dotsAt (the grid appears, a quick stagger), fillAt (the first n turn the accent, one by one), label (default "۷ از ۱۰"), caption, tone, accent,
+   *   scale/x/y (where he sits: smaller, on the left) })
+   * A grid of `total` dots, ceil(sqrt(total)) columns, filling from the top RIGHT (Farsi); the first n turn the accent colour one by one; then a big label, then an optional caption. */
+  K.share = (n, total, o = {}) => {
+    const tone = o.tone || "paper", P = XPAL[tone === "ink" ? "ink" : "paper"], acc = P[o.accent || "clay"];
+    studioSmall(o.seg, { at: o.at, out: o.out, tone, scale: o.scale ?? 0.56, x: o.x ?? -234, y: o.y ?? -370 });
+    const cols = Math.ceil(Math.sqrt(total)), rows = Math.ceil(total / cols);
+    const D = o.dot ?? 76, G = o.gap ?? 26, R = o.right ?? 972, top = o.top ?? 560;
+    const root = allow(mk("div", "k-share", "", stage), "overflow");
+    const dots = [];
+    for (let i = 0; i < total; i++) {
+      const r = Math.floor(i / cols), cc = i % cols; // column 0 is the RIGHT one
+      const e = mk("div", "k-sdot k-hid", "", root);
+      Object.assign(e.style, { left: R - D - cc * (D + G) + "px", top: top + r * (D + G) + "px", width: D + "px", height: D + "px", background: P.grey });
+      dots.push(e);
+    }
+    const da = o.dotsAt, fa = o.fillAt, stag = 0.04, fstep = 0.16;
+    dots.forEach((e, i) => {
+      tl.set(e, { autoAlpha: 1 }, da + i * stag);
+      tl.fromTo(e, { scale: 0.6 }, { scale: 1, duration: 0.25, ease: "power2.out" }, da + i * stag);
+    });
+    for (let i = 0; i < n; i++) tl.to(dots[i], { backgroundColor: acc, duration: 0.18, ease: "power1.out" }, fa + i * fstep);
+    const fillEnd = fa + (n - 1) * fstep + 0.18;
+    const gridBottom = top + rows * (D + G) - G;
+    const label = allow(mk("div", "k-slabel k-hid", "", root), "overlap");
+    label.innerHTML = '<b style="color:' + acc + '">' + (o.nText ?? K.fa(n)) + "</b> " + (o.of ?? "از") + " " + (o.totalText ?? K.fa(total));
+    Object.assign(label.style, { right: 1080 - R + "px", top: gridBottom + 36 + "px", color: P.ink, fontSize: (o.labelSize ?? 112) + "px" });
+    const la = o.labelAt ?? fillEnd + 0.16;
+    tl.set(label, { autoAlpha: 1 }, la);
+    tl.fromTo(label, { y: 16, scale: 0.94, transformOrigin: "100% 50%" }, { y: 0, scale: 1, duration: 0.35, ease: "expo.out" }, la);
+    let cap = null;
+    if (o.caption) {
+      cap = allow(mk("div", "k-scap k-hid", o.caption, root), "overlap");
+      const fcap = fitFs(o.caption, 420 - 20, 50, 34);
+      Object.assign(cap.style, { right: 1080 - R + "px", top: gridBottom + 36 + (o.labelSize ?? 112) * 1.3 + 14 + "px", fontSize: (o.captionSize ?? fcap.fs) + "px", color: P.ink });
+      const ca = o.captionAt ?? la + 0.35 + 0.16;
+      tl.set(cap, { autoAlpha: 1 }, ca);
+      tl.fromTo(cap, { y: 12 }, { y: 0, duration: 0.25, ease: "power2.out" }, ca);
+    }
+    tl.to(root, { autoAlpha: 0, duration: 0.25, ease: "power2.in" }, o.out - 0.8); // gone before he grows back to full size
+    return { root, dots, label, cap };
+  };
+
   /* ---------- catalogue label: for the showreel only, never in a real reel ---------- */
   K.label = (text, t0, t1) => {
     const l = allow(mk("div", "k-label", text), "caption-zone", "overflow"); // the showreel's catalogue label (never in a real reel)

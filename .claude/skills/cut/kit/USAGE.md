@@ -31,7 +31,7 @@ Amir's taste is collected here, newest verdicts included. `HANDOFF.md` says wher
 
 ## His banned moves and his exemplar (the "MOTION.md" idea from the research: a short list per brand that a new reel is held against, so the check is HIS taste, not a generic one)
 1. **Light effects on the wall:** a glow, ring, disc or sweep behind his head (21: "i dont like 21"). The soft glow inside a studio swap stays.
-2. **Yellow, gold, ochre or amber, anywhere.** Several Hyperframes themes and registry blocks are yellow (`craft`, "Biennale Yellow", `ai-tracking-box`): recolour them.
+2. **A template's own palette.** Several Hyperframes themes and registry blocks bring their own colours (`craft`, "Biennale Yellow", `ai-tracking-box`): recolour them to ours. Yellow itself is no longer banned in reels (Amir, 2026-12-03: the no-yellow rule is for his apps' layout and UI only): a thing that is yellow is yellow, marked `color-ok`.
 3. **Letters one by one in Farsi** (typewriter, scramble, per-letter slam, tracking-in): cursive letters do not type, and the joins break. Words animate whole.
 4. **The whip wipe on a full-screen card (35) and the quote page (33)**: benched by him.
 5. **Anything that lives on his caption band y 230-470, or a bar that stays on screen at the bottom** (Instagram's own interface lives there).
@@ -48,7 +48,7 @@ less), "never restate the voiceover" (his rule is one load-bearing word or numbe
 6. **Chapter notes at the intro, lists for the details.** "i liked your chapter notes, when i just started talking about chapters, i just asked to then use these ones that you added, when i start to talk about details".
 7. **The shape must fit the content.** "you used the loop motion for something that wasnt a loop, so you can either choose another one, or create another motion". "it shouldnt be a numbered list, remove the numbers keep the animation, or you can use chips motion". "the first rule was to come up with what we need, then see if we have them, use, if not, create something new, but i think you tried to force your self into using what we already have."
 8. **Learn from every clip.** "remember what youve learned in creating this clip, so next time you are more experienced" (`kit/LESSONS.md`, and his words above are also in memory).
-9. **Words behind him keep his size.** "put the word behind me, but dont make me small and go down, because my face behind the texts, add the texts behind my head": no studio swap that sinks him, the word or number behind his head in his own room.
+9. **Words behind him keep his size.** "put the word behind me, but dont make me small and go down, because my face behind the texts, add the texts behind my head": no studio swap that sinks him, the word or number behind his head in his own room. (lifted 2026-12-03 when shrinking him with giant words helps the concept, his face kept clear: see Rules, Emphasis moments)
 10. **One dramatic beat is welcome.** "add a plus in between and a big question mark on the screen to make it dramatic" (water + banana + a giant "؟", `K.mark`).
 11. **Farsi and domain.** "we write سدیم in farsi". The first "after" is for **Adineh** (آدینه, Friday) tournaments in Iran with 5 rounds in a day, so it says "before next session"; the last one is for when there is no competition. Never "correct" a word that may be a name or an event: ask.
 12. **How he reviews:** by seconds on the finished reel ("the 4th second") and by loved / liked / "i dont like". He has not confirmed the numbers and Farsi on screen: list them again with every delivery.

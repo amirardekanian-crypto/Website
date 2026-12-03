@@ -96,7 +96,7 @@ def sfx_lead(file):
     return None if not t else t[t.get("align", "onset") + "_ms"] / 1000.0
 
 
-SFX_GAIN = 0.3  # every sound effect at 30% of its table volume (about -10 dB): Amir, 2026-12-03, after IONN0410 went out at 0.55 and was "still too loud". A reel may go lower, never higher without his word.
+SFX_GAIN = 0.15  # every sound effect at 15% of its table volume (about -16 dB). Amir, 2026-12-03: 0.55 on IONN0410 was "still too loud"; 0.3 the same day; then "the effect sounds are too loud, it does not look professional", so 0.15. A reel may go lower, never higher without his word. Fewer sounds matter as much as quieter ones (SKILL.md Rules).
 
 def sfx_html(events, E, table=SFX, base="sfx/", align=False):
     """<audio> elements for (source seconds, name) events. A sound that would overlap the previous one on its track
