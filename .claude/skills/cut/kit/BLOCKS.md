@@ -1,5 +1,7 @@
 # The kit's blocks (stage 1, plus stage 2: the depth family, the broadcast court and the statement cards, plus stage 3: diagrams, the force-time curve, chapter labels, the body map)
 
+2026-12-03: every chest-zone block's default placement is inside x 60-900 (Instagram's buttons) and above y 1585; the gate's --rail and --bottom findings are blocking.
+
 Ingredients, not recipes. Read the clip, find its idea, choose the concept, THEN reach for these for the plumbing.
 Every block: `K.name(content, options)` in a reel's `BLOCKS_JS`; times are seconds on the EDITED clock (wrap speech-tied
 times in `E(sourceSeconds)`); it returns its elements so a reel can add bespoke tweens on top. See the showreel

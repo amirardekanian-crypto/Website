@@ -160,12 +160,25 @@
   K.stamps = (words, o = {}) => {
     const row = mk("div", "k-layer");
     row.style.top = (o.y ?? 1250) + "px";
+    // Instagram safe area (2026-12-03): a row whose top is at y 1100 or lower sits over the buttons' band, so it lays out in x 60-900 (centred on 480);
+    // a higher row only keeps out of the side crop (x 60-1020). `left`/`width` set the box by hand; the type shrinks (never under 60 percent) so the row fits.
+    const low = (o.y ?? 1250) >= 1100;
     if (o.x != null) {
       row.style.left = o.x + "px";
       row.style.width = "auto";
       row.style.justifyContent = "flex-start";
+    } else {
+      row.style.left = (o.left ?? (low ? 60 : 60)) + "px";
+      row.style.width = (o.width ?? (low ? 840 : 960)) + "px";
     }
     const els = words.map((w) => mk("div", "k-stamp k-" + (o.size || "big") + (o.tone ? " k-" + o.tone : "") + " k-hid", w, row));
+    if (o.x == null) {
+      const SZ = { big: [100, 40], huge: [176, 64], mega: [236, 84], sm: [80, 34] }[o.size || "big"] || [100, 40];
+      const avail = o.width ?? (low ? 840 : 960), est = words.reduce((a, w) => a + SZ[0] * emW(w) + 2 * SZ[1], 0) + 16 * (words.length - 1);
+      const sc = Math.max(0.6, Math.min(1, avail / est));
+      if (sc < 1) els.forEach((e) => { e.style.fontSize = Math.floor(SZ[0] * sc) + "px"; e.style.padding = "8px " + Math.floor(SZ[1] * sc) + "px"; });
+      if (avail / est < 0.6) row.style.flexWrap = "wrap"; // still too wide at 60 percent: the words wrap onto a second line instead
+    }
     els.forEach((s, i) => ENTER[o.variant || "pop"](s, o.at[i] ?? o.at[o.at.length - 1]));
     if (o.out != null) gone(els, o.out);
     return { row, els };
@@ -175,8 +188,20 @@
    * K.chips(["پرش","اسکات سنگین",...], { at:[t,...], layout:"grid2"|"stack", y:1210, variant, out:t, lead:0.03 }) */
   K.chips = (items, o = {}) => {
     const box = mk("div", "k-chips k-" + (o.layout || "grid2"));
-    box.style.top = (o.y ?? 1210) + "px";
+    // a four-chip stack is about 490 px tall: its default top rises so the last chip stays above y 1585 (Instagram's name and caption)
+    box.style.top = (o.y ?? ((o.layout || "grid2") === "stack" ? Math.min(1210, 1560 - (items.length * 108 + (items.length - 1) * 20)) : 1210)) + "px";
+    // Instagram safe area (2026-12-03): chips sit in x 60-900 (centred on 480) when their top is at y 1100 or lower, else x 60-1020; `left`/`width` override
+    const lowc = true, cw = o.width ?? (lowc ? 840 : 960);
+    box.style.left = (o.left ?? 60) + "px";
+    box.style.width = cw + "px";
     const els = items.map((w) => mk("div", "k-stamp k-chip k-hid", w, box));
+    const colW = (o.layout || "grid2") === "stack" ? cw : (cw - 24) / 2; // a chip's widest text: the column minus the stamp's 2 x 40 padding
+    els.forEach((e, i) => {
+      const f = fitFs(items[i], colW - 80, 68, 44);
+      if (!f.fits) warnFit("chip", items[i], "44 px");
+      if (f.fs < 68) e.style.fontSize = f.fs + "px";
+      e.style.maxWidth = colW + "px";
+    });
     els.forEach((c, i) => ENTER[o.variant || "pop"](c, (o.at[i] ?? o.at[o.at.length - 1]) - (o.lead ?? 0.03)));
     if (o.out != null) gone(els, o.out, { scale: 0.9 });
     return { box, els };
@@ -328,7 +353,7 @@
 
   /* ---------- tag: a small stamp beside him, with a ring burst ---------- */
   K.tag = (text, o = {}) => {
-    const x = o.x ?? 28, y = o.y ?? 860;
+    const x = o.x ?? 64, y = o.y ?? 860; // x 64 (was 28): the sides are cropped by 54 px on his phone
     const ring = mk("div", "k-ring k-hid");
     ring.style.left = x - 8 + "px";
     ring.style.top = y - 20 + "px";
@@ -337,6 +362,11 @@
     tag.style.left = x + "px";
     tag.style.top = y + "px";
     tag.style.zIndex = 10;
+    {
+      // the tag stays between x 60 and 1020 (900 where the buttons are: y 1100 and lower); a long text shrinks to it
+      const f = fitFs(text, (y >= 1100 ? 900 : 1020) - x - 68, 80, 44);
+      if (f.fs < 80) tag.style.fontSize = f.fs + "px";
+    }
     tl.fromTo(tag, { autoAlpha: 0, scale: 0.4, rotate: -10 }, { autoAlpha: 1, scale: 1, rotate: o.rot ?? -3, duration: 0.45, ease: "back.out(2.2)" }, o.at);
     if (o.ring !== false) tl.fromTo(ring, { scale: 0.3, autoAlpha: 0.95 }, { scale: 2.6, autoAlpha: 0, duration: 0.7, ease: "power2.out" }, o.at);
     if (o.out != null) gone(tag, o.out);
@@ -416,16 +446,23 @@
   K.checklist = (items, o = {}) => {
     const box = mk("div", "k-list k-" + (o.style || "paper"));
     box.style.top = (o.y ?? 1205) + "px";
+    // Instagram safe area (2026-12-03): x 80-880 (was 70-1010) so the numeral tab on the right stays clear of the buttons and a tick's 5 percent pulse stays in x 60-900
+    const lw = o.width ?? 800;
+    box.style.left = (o.left ?? 80) + "px";
+    box.style.width = lw + "px";
     const rows = items.map((it, i) => {
       const lab = typeof it === "string" ? it : it.label;
       const n = (it && it.n) || K.fa(i + 1);
       const r = mk("div", "k-item k-hid", '<div class="k-num">' + n + '</div><div class="k-lab"><span>' + lab + '</span></div><div class="k-chk">' + CHK + "</div>", box);
       global.gsap.set(r.querySelector(".k-fill"), { svgOrigin: "24 24", scale: 0.3, opacity: 0 });
+      const f = fitFs(lab, lw - 216 - 60, 50, 38); // the label's room: the row minus the numeral, the tick and the padding
+      if (!f.fits) warnFit("checklist row", lab, "38 px");
+      if (f.fs < 50) r.querySelector(".k-lab").style.fontSize = f.fs + "px";
       return r;
     });
     rows.forEach((r, i) => {
       const t = o.at[i];
-      tl.fromTo(r, { x: 760, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.6, ease: "expo.out" }, t);
+      tl.fromTo(r, { y: 90, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, ease: "expo.out" }, t); // rises (2026-12-03: it slid in from x +760, across the buttons)
       tl.fromTo(r.querySelector(".k-lab span"), { clipPath: "inset(0px 0px 0px 100%)" }, { clipPath: "inset(0px 0px 0px 0%)", duration: 0.5, ease: "power2.out" }, t + 0.18);
     });
     (o.pulses || []).forEach((t, i) => {
@@ -781,11 +818,22 @@
     const y = o.y ?? 1160;
     const w1 = mk("div", "k-layer");
     w1.style.top = y + "px";
+    // Instagram safe area (2026-12-03): centred on x 480, inside x 60-900 even at the 7 percent pulse (so at most 780 px wide); `left`/`width` override
+    w1.style.left = (o.left ?? 60) + "px";
+    w1.style.width = (o.width ?? 840) + "px";
     const big = mk("div", (o.variant === "stamp" ? "k-stamp k-mega" : "k-bubble") + " k-hid", word, w1); // the bubble is his favourite
+    {
+      const bub = o.variant !== "stamp", cap = (o.width ?? 840) / 1.08, pad = bub ? 180 : 168, fs0 = bub ? 200 : 236;
+      const est = fs0 * emWc(word) + pad;
+      if (est > cap) big.style.fontSize = Math.max(80, Math.floor((cap - pad) / emWc(word))) + "px";
+    }
     allow(big, "overlap"); // the big stamp's box runs about 30 px over its sub-line (the ink does not)
     const w2 = mk("div", "k-layer");
     w2.style.top = y + 310 + "px";
+    w2.style.left = (o.left ?? 60) + "px";
+    w2.style.width = (o.width ?? 840) + "px";
     const sub = o.sub ? allow(mk("div", "k-stamp k-paper k-sm k-hid", o.sub, w2), "overlap") : null;
+    if (sub) { const f = fitFs(o.sub, (o.width ?? 840) - 68 - 20, 80, 44); if (f.fs < 80) sub.style.fontSize = f.fs + "px"; }
     tl.fromTo(big, { autoAlpha: 0, scale: 0.3, rotate: 7 }, { autoAlpha: 1, scale: 1, rotate: -2, duration: 0.5, ease: "back.out(2)" }, o.at);
     if (sub) tl.fromTo(sub, { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "expo.out" }, o.subAt ?? o.at + 0.45);
     if (o.pulse != null) tl.to(big, { scale: 1.07, duration: 0.18, yoyo: true, repeat: 1, ease: "power2.out" }, o.pulse);
@@ -1631,14 +1679,14 @@
       g.set(w.querySelector(".k-strike"), { scaleX: 0 });
       return { p, inn, w, s, tick, path: tick.querySelector("path"), strike: w.querySelector(".k-strike") };
     };
-    const A = side("k-vpa", cols[0], a, o.subA, 10);
-    const B = side("k-vpb", cols[1], b, o.subB, 870);
+    const A = side("k-vpa", cols[0], a, o.subA, 40);
+    const B = side("k-vpb", cols[1], b, o.subB, 900); // 2026-12-03: columns 440 wide, A at x 580-1020, B at x 40-480 (text centred at 800 and 260): clear of Instagram's 54 px side crop and of a big "vs" chip on the seam
     g.set(A.p, { skewX: -7, x: 1500 });
     g.set(B.p, { skewX: -7, x: -700 });
     const seam = mk("div", "k-vseam", "", st);
     g.set(seam, { skewX: -7 });
     const row = mk("div", "k-layer", "", st);
-    row.style.top = "760px";
+    row.style.top = "640px"; // 2026-12-03: moved up with the words (.k-vin top 1200 -> 1110) so a big "vs" chip stays above them
     row.style.left = "21px";
     const chip = mk("div", "k-stamp k-big k-hid", o.vs || "", row);
     K.wipeIn(c, o.at, o.wipe ?? 0.45, wv);
@@ -1690,7 +1738,14 @@
     if (o.numbers === false) c.classList.add("k-nonum"); // a list that is not in an order (foods, sources): no numerals, the drum turns the same
     const stage = mk("div", "k-dstage" + (vid ? " k-vid" : ""), "", c);
     const drum = mk("div", "k-drum", "", stage);
-    if (vid) drum.style.top = (o.y ?? 1360) + "px";
+    if (vid) {
+      // Instagram safe area (2026-12-03): the drum on his video sits centred on x 480 (items 800 wide: x 80-880, 64-896 at the active item's 4 percent pop);
+      // a four-item list that unrolls flat would run under y 1585, so its default centre rises to keep the last row above it. o.x moves the centre, o.y the height.
+      const half = ((n - 1) / 2) * (IH + 16) + IH / 2;
+      drum.style.top = (o.y ?? Math.min(1360, 1560 - half)) + "px";
+      drum.style.left = (o.x ?? 480) + "px";
+      stage.style.perspectiveOrigin = (o.x ?? 480) + "px 47%";
+    }
     const OFFC = vid ? ["rgba(24,24,29,0.84)", "rgba(51,51,60,0.92)"] : ["#24242b", "#33333c"]; // an idle card and its numeral
     const its = items.map((txt, i) => {
       const pv = mk("div", "k-pv", "", drum);
@@ -1839,6 +1894,8 @@
     const n = Array.from(String(s)).length;
     return Math.min(0.62 * n + 0.2, 0.52 * n + 0.9);
   };
+  // A tighter width for the call to action's big bubble: its words are short (2-3 words) and this is nearer to Vazirmatn Black's real width (about 0.33 em a letter, with a margin).
+  const emWc = (s) => 0.4 * Array.from(String(s)).length + 0.2;
   // the biggest font size (at most fs) that a phrase takes in maxW px, and whether that is still at least minFs
   const fitFs = (text, maxW, fs, minFs) => {
     const need = Math.floor(maxW / emW(text));
@@ -1876,16 +1933,18 @@
       let tabW, fs, pad = 24;
       const side = (i, j, y) => (P[j][0] < P[i][0] ? [[P[i][0], y], [P[j][0] + P[j][2], y]] : [[P[i][0] + P[i][2], y], [P[j][0], y]]);
       const vert = (i, j, x) => (P[j][1] > P[i][1] ? [[x, P[i][1] + P[i][3]], [x, P[j][1]]] : [[x, P[i][1]], [x, P[j][1] + P[j][3]]]);
-      // video blocks end at x 960: Instagram puts its buttons down the right edge, so the first node stays clear of them
+      // video blocks sit in x 60-900 by default (2026-12-03; they ended at 960): Instagram crops 54 px off each side and puts its buttons over x 915-1080 at y 1165-1775.
+      // o.right / o.left move that box (R = the right edge of the first plate, Lm = the left edge of the last one).
+      const R = o.right ?? 900, Lm = o.left ?? 60, BW = R - Lm;
       if (name === "row") {
-        const gap = n > 3 ? 48 : 84, R = 960, Lm = 40, w = Math.floor((R - Lm - (n - 1) * gap) / n), h = n > 3 ? 112 : 124;
+        const gap = n > 3 ? 40 : 60, w = Math.floor((R - Lm - (n - 1) * gap) / n), h = n > 3 ? 112 : 124;
         tabW = n > 3 ? 60 : 76;
         fs = n > 3 ? 40 : 48;
         pad = 14;
         for (let i = 0; i < n; i++) P.push([R - (i + 1) * w - i * gap, yc - h / 2, w, h]);
         for (let i = 0; i < n - 1; i++) A.push(side(i, i + 1, yc));
       } else if (name === "grid") {
-        const w = 410, h = 116, R = 960, gx = 100, gy = 76, top = yc - (2 * h + gy) / 2;
+        const gx = 56, w = Math.floor((BW - gx) / 2), h = 116, gy = 76, top = yc - (2 * h + gy) / 2;
         const X = [R - w, R - 2 * w - gx], Y = [top, top + h + gy];
         tabW = 84;
         fs = 58;
@@ -1897,7 +1956,7 @@
         if (n > 3) A.push(side(2, 3, Y[1] + h / 2));
         if (loop && n === 4) A.push(vert(3, 0, tx(3)));
       } else if (name === "stack") {
-        const w = 760, h = 92, gap = 56, left = 200, top0 = Math.round(yc - (n * h + (n - 1) * gap) / 2);
+        const w = BW, h = 92, gap = 56, left = Lm, top0 = Math.round(yc - (n * h + (n - 1) * gap) / 2);
         tabW = 92;
         fs = 54;
         pad = 16;
@@ -1979,7 +2038,7 @@
     else K.wipeIn(c, o.at, o.wipe ?? 0.5, wv);
     nodes.forEach((_, i) => {
       const t = o.nodeAt[i], ar = i > 0 ? arrows[i - 1] : null;
-      const off = ar ? [-ar.dx * 150, -ar.dy * 150] : [170, 0]; // the plate slides in from where the pulse came
+      const off = ar ? [-ar.dx * 150, -ar.dy * 150] : vid ? [0, 80] : [170, 0]; // the plate slides in from where the pulse came (the first one on his video rises from below: sliding in from the right would pass under the buttons)
       if (ar) run(ar, t - trav, trav);
       tl.fromTo(plates[i].p, { autoAlpha: 0, x: off[0], y: off[1] }, { autoAlpha: 1, x: 0, y: 0, duration: 0.5, ease: "expo.out" }, t - 0.06);
       burst(st, plates[i].cx, plates[i].cy, t, 200, 2.4);
@@ -2187,22 +2246,42 @@
     const nb = allow(mk("div", "k-chbn", "", b), "caption-zone", "occlusion", "overflow", "overlap"); // the chapter band's number window
     const col = mk("div", "k-chncol", digits, nb);
     const tt = mk("div", "k-chbt", "", b);
-    const tf = fitFs(title, 640, 150, 96); // the band leaves 640 px beside the numeral: a longer title shrinks to fit
-    if (!tf.fits) warnFit("chapter title", title, "band");
+    // Instagram safe area (2026-12-03): the band is x 60-900 (it ran edge to edge), 300 px tall: the numeral tab is 300 wide on the right, the title gets 470 px beside it.
+    // A title that does not fit one line at 84 px breaks into two lines (the band is tall enough) and shrinks to fit those.
+    const bL = o.left ?? 60, bW = o.width ?? 840, tw = bW - 300 - 70;
+    b.style.left = bL + "px";
+    b.style.width = bW + "px";
+    let tf = fitFs(title, tw, 130, 84);
+    if (!tf.fits) {
+      const ws = K.words(title);
+      let best = ws.length > 1 ? 1 : 0, bd = 1e9;
+      for (let k = 1; k < ws.length; k++) {
+        const d = Math.abs(Array.from(ws.slice(0, k).join(" ")).length - Array.from(ws.slice(k).join(" ")).length);
+        if (d < bd) { bd = d; best = k; }
+      }
+      const l1 = ws.slice(0, best).join(" "), l2 = ws.slice(best).join(" ");
+      tf = fitFs(Array.from(l1).length >= Array.from(l2).length ? l1 : l2, tw, 100, 64);
+      if (!tf.fits) warnFit("chapter title", title, "band, two lines");
+      tt.style.whiteSpace = "normal";
+      tt.style.flexWrap = "wrap";
+      tt.style.alignContent = "center";
+      tt.style.lineHeight = "1.12";
+    }
     tt.style.fontSize = tf.fs + "px";
     const words = K.words(title).map((w) => mk("span", "k-hid", w, tt));
     const bars = mk("div", "k-chbp", "", b);
     for (let i = 1; i <= total; i++) mk("i", i < num ? "k-done" : i === num ? "k-here" : "k-next", "", bars);
     const edge = mk("div", "k-chbedge", "", stage);
     edge.style.top = (o.y ?? 1180) + "px";
+    edge.style.left = bL + "px";
     tl.fromTo(b, { clipPath: "inset(0px 0px 0px 100%)" }, { clipPath: "inset(0px 0px 0px 0%)", duration: 0.55, ease: "power3.inOut" }, at);
-    tl.fromTo(edge, { autoAlpha: 1, x: 1080 }, { x: -6, duration: 0.55, ease: "power3.inOut" }, at);
+    tl.fromTo(edge, { autoAlpha: 1, x: bW }, { x: -6, duration: 0.55, ease: "power3.inOut" }, at);
     tl.set(edge, { autoAlpha: 0 }, at + 0.57);
-    tl.fromTo(col, { y: 0 }, { y: -steps * 340, duration: roll, ease: "power3.out" }, landAt - roll);
+    tl.fromTo(col, { y: 0 }, { y: -steps * 300, duration: roll, ease: "power3.out" }, landAt - roll);
     tl.fromTo(col, { filter: "blur(10px)" }, { filter: "blur(0px)", duration: roll, ease: "power2.out" }, landAt - roll);
     tl.fromTo(words, { autoAlpha: 0, x: 160 }, { autoAlpha: 1, x: 0, duration: 0.5, ease: "expo.out", stagger: 0.09 }, titleAt);
-    tl.to(b, { clipPath: "inset(0px 1080px 0px 0px)", duration: 0.5, ease: "power3.inOut" }, o.out);
-    tl.fromTo(edge, { autoAlpha: 1, x: 1074 }, { x: -6, duration: 0.5, ease: "power3.inOut" }, o.out);
+    tl.to(b, { clipPath: "inset(0px " + bW + "px 0px 0px)", duration: 0.5, ease: "power3.inOut" }, o.out);
+    tl.fromTo(edge, { autoAlpha: 1, x: bW - 6 }, { x: -6, duration: 0.5, ease: "power3.inOut" }, o.out);
     tl.set(edge, { autoAlpha: 0 }, o.out + 0.52);
     return { band: b, words };
   };

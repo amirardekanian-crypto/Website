@@ -173,6 +173,9 @@ body {
   box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.32);
 }
 .k-item .k-num {
+  position: static; /* the global .k-num (number slam) is absolute and full width: it pulled the numeral out of the row */
+  filter: none;
+  flex: none;
   width: 108px;
   background: var(--k-accent);
   color: #fff;
@@ -1076,8 +1079,8 @@ body {
 }
 .k-vin {
   position: absolute;
-  top: 1200px;
-  width: 520px;
+  top: 1110px; /* 2026-12-03: was 1200; a two-line word then reached y 1189, under Instagram's buttons (x > 915 from y 1165). The words' middle is now y 970. */
+  width: 440px;
   text-align: center;
   direction: rtl;
 }
@@ -1195,9 +1198,9 @@ body {
   opacity: 0;
 }
 .k-dstage.k-vid .k-it {
-  left: -430px;
+  left: -400px;
   top: -65px;
-  width: 860px;
+  width: 800px;
   height: 130px;
   background: rgba(24, 24, 29, 0.84);
   box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.3);
@@ -1590,9 +1593,9 @@ body {
 }
 .k-chband {
   position: absolute;
-  left: 0;
-  width: 1080px;
-  height: 340px;
+  left: 60px;
+  width: 840px;
+  height: 300px;
   z-index: 22;
   overflow: hidden;
   clip-path: inset(0 0 0 100%);
@@ -1602,25 +1605,25 @@ body {
   position: absolute;
   right: 0;
   top: 0;
-  width: 340px;
-  height: 340px;
+  width: 300px;
+  height: 300px;
   overflow: hidden;
   background: #16161a;
   color: #fff;
   font-weight: 900;
-  font-size: 250px;
+  font-size: 220px;
   direction: ltr;
 }
 .k-chbn .k-chncol i {
-  height: 340px;
-  line-height: 340px;
+  height: 300px;
+  line-height: 300px;
 }
 .k-chbt {
   position: absolute;
-  right: 380px;
+  right: 340px;
   left: 30px;
   top: 0;
-  height: 340px;
+  height: 300px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -1637,16 +1640,16 @@ body {
 }
 .k-chbp {
   position: absolute;
-  right: 384px;
-  bottom: 30px;
+  right: 344px;
+  bottom: 24px;
   display: flex;
   gap: 12px;
   direction: rtl;
 }
 .k-chbp i {
   display: block;
-  width: 120px;
-  height: 16px;
+  width: 100px;
+  height: 14px;
   background: rgba(255, 255, 255, 0.34);
 }
 .k-chbp i.k-done {
@@ -1657,9 +1660,9 @@ body {
 }
 .k-chbedge {
   position: absolute;
-  left: 0;
+  left: 60px;
   width: 6px;
-  height: 340px;
+  height: 300px;
   background: #fff;
   z-index: 23;
   visibility: hidden;

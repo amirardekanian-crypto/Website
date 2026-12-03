@@ -96,7 +96,7 @@ def sfx_lead(file):
     return None if not t else t[t.get("align", "onset") + "_ms"] / 1000.0
 
 
-SFX_GAIN = 1.0  # a reel can turn every sound effect down at once: kit.SFX_GAIN = 0.6 in its build.py (Amir, 2026-12-02 on IONN0410: "too loud")
+SFX_GAIN = 0.3  # every sound effect at 30% of its table volume (about -10 dB): Amir, 2026-12-03, after IONN0410 went out at 0.55 and was "still too loud". A reel may go lower, never higher without his word.
 
 def sfx_html(events, E, table=SFX, base="sfx/", align=False):
     """<audio> elements for (source seconds, name) events. A sound that would overlap the previous one on its track

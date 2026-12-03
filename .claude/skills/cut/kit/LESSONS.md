@@ -2,6 +2,23 @@
 
 Written 2026-10-02 after SGUW4377 ("match-day nutrition", 141 s, three versions). HCTV3230 taught the kit; this clip taught the PROCESS. Newest lessons first.
 
+## 0. IONN0410 ("tennis practice alone is not enough", 83 s, v1-v3, 2026-12-02): what his review taught
+- **Show the idea behind a list, not its items.** He listed what players do on court (starts, change of direction, shots, hours). I drew a 3D court of those moves; he said "i dont like court steps effect here". The beat MEANT "playing USES the body": a draining battery (`K.battery`, menu 280) was right. Before drawing items literally, ask what the list is evidence FOR.
+- **Tie the devices back to the spine's own words.** The reel turned on استفاده ≠ توسعه; the picks he took all reuse those words (the battery is labelled استفاده, the meter's two zones are استفاده and توسعه). A device that carries the reel's key words beats a generic one.
+- **"Not only X" is not "X is wrong".** Crossing out "سریع‌تر · قوی‌تر" said they were wrong; he meant "not the only goal". That shape is a zoom-out: X becomes a small part of a bigger whole (`K.zoomout`, 282). Strike (Cross Out, 148) only for a real mistake.
+- **Keep the word's object.** "استفاده ≠ توسعه" alone was too thin: "استفاده از قابلیت ≠ توسعهٔ قابلیت". Do not shorten a phrase until it loses what it is about.
+- **Causes as objects can miss.** A shoe and a stopwatch feeding a meter ("tennis, some hours") was rejected; one abstract input plus spine-word zones worked.
+- **Meters and gauges on his video, as a full ring, no dark box** ("the meter should be circle on the video"): `K.zones({shape:"ring", panel:false})`. A dark panel reads like a card; rule 9 (on his own video) applies to gauges too.
+- **The conclusion node says the outcome he sells**: the chain ends "عملکرد بهتر", not "بازی بهتر".
+- **The ask is linked to his reason**: "علمی تمرین کنید" stamp, an arrow down, then the "فالو کنید" bubble, on his words. Never a bare "follow".
+- **Sound effects were too loud, and still too loud at 0.55** (he posted it anyway, 2026-12-03: "the effect sounds shouldnt be that loud"). The kit default is now `SFX_GAIN = 0.3` (about -10 dB). Never raise it without his word.
+- **I ran the Instagram safe-zone gate, saw 4 findings (the chain's number tabs and the follow bubble under the right-hand buttons) and shipped anyway**, calling it "his open question". He called it out. A gate finding is fixed before the render, every time (SKILL.md safe-zone rule, now blocking).
+- **Every reel must be better than the last** (his words, 2026-12-03: "everytime you edit a video ... you should be more matured, more experienced and do the things better"). Before planning, read this file and apply every lesson; after delivery, add what was new.
+- **loud.py lands at -12.9 LUFS on his voice-plus-sfx mixes** (three renders in a row): the QA then fails and a -1.1 dB pass fixes it. Fix loud.py's gain step, until then expect the extra pass.
+- **Process (his rule): the main model thinks, cheaper agents do.** A Sonnet agent built three new blocks from a written spec in about 5 minutes; Haiku ran render + loudness + QA + sample cuts. I reviewed every contact sheet myself, and that review caught nothing the agent had missed, but it is still the step that stays with me.
+- Traps: a literal `%` inside build.py's `%`-formatted BLOCKS string must be `%%`; K.diagram's auto "row" crams 4 nodes (pass `layout:"grid"`); long versus words need two lines (`<br>`) at ~92 px; a strike bar must rotate about its centre and draw by `clipPath` (a scaleX from one end moves the centre).
+- **Cover**: his chosen frame darkened ~40% plus a soft top shade, the title in white Vazirmatn 900 above his head, inside the 3:4 grid crop (y 240-1680). Made with `tools/html_shot.cjs`; folder `<reel>\cover\`.
+
 ## 1. Content first, shelf second (Amir said it twice)
 His rule: **first work out what the viewer has to SEE for each beat, then look at what we have, use it if it truly fits, and if it does not, create something new.** In v1 and v2 I did the opposite: I reached for blocks we already had
 and bent the content to them. Two misses he caught:
