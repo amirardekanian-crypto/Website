@@ -33,7 +33,9 @@ j = measure(src)
 print("before: I=%s LUFS  TP=%s dBTP  LRA=%s LU" % (j["input_i"], j["input_tp"], j["input_lra"]))
 k0 = measure(src, PRE)
 gain = TARGET + 1.1 - float(k0["input_i"])  # +1.1: the final limiter takes about 1.4 LU back
-af = "%s,volume=%.2fdB,%s" % (PRE, gain, POST)
+# two stages, a limiter after each: ffmpeg's alimiter does not catch a signal that comes in ABOVE full scale (SGUW4377 v3: +11.6 dB of gain on -8 dBFS peaks gave +3.6 dBTP with a single limiter)
+g1 = min(gain, 5.0)
+af = "%s,volume=%.2fdB,alimiter=limit=0.7:level=disabled:attack=2:release=40,volume=%.2fdB,%s" % (PRE, g1, gain - g1, POST)
 p = run([FF, "-y", "-hide_banner", "-nostats", "-i", src, "-map", "0:v", "-map", "0:a", "-c:v", "copy", "-af", af,
          "-ar", "48000", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", dst])
 if p.returncode != 0:

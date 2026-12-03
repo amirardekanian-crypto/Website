@@ -80,6 +80,7 @@ def when(f):
 SET_ASIDE = [
     ("frame_out_of_frame", r"^#vid\d+|video", "a cut-in zooms the footage past the frame"),
     ("text_not_painted", r"k-rcol|k-chncol", "the odometer's digits are blurred while they roll"),
+    ("frame_out_of_frame", r"div:nth-of-type\(2\) > div:nth-of-type\(1\) > img:nth-of-type\(1\)", "K.source's page zooms past its own clipped sheet"),  # sheet > body > inner > img: the check names no class
 ]
 
 

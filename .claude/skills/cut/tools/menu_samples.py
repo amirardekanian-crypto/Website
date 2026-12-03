@@ -22,7 +22,7 @@ OUT = os.path.join(REELS, "menu-samples")
 KIT = r"C:\Users\Amir\.claude\skills\cut\kit"
 MANIFEST = os.path.join(KIT, "menu", "menu.json")
 FFBIN = r"C:\Users\Amir\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.0.2-full_build\bin"
-SRC = {1: "kit-showreel", 2: "kit-showreel2", 3: "kit-showreel3", 4: "kit-showreel4", 5: "kit-showreel5", 6: "kit-showreel6"}
+SRC = {1: "kit-showreel", 2: "kit-showreel2", 3: "kit-showreel3", 4: "kit-showreel4", 5: "kit-showreel5", 6: "kit-showreel6", 7: "kit-showreel7", 8: "kit-showreel8", 9: "kit-showreel9", 10: "kit-showreel10", 11: "kit-showreel11"}
 HIDE = "<style>.k-label{display:none!important}</style>"
 W, H = 450, 800
 
@@ -34,8 +34,10 @@ def env():
     return e
 
 
-def prepare():
+def prepare(which=None):
     for n, folder in SRC.items():
+        if which and n not in which:
+            continue
         src = os.path.join(REELS, folder, "public")
         dst = os.path.join(OUT, "s%d" % n)
         if not os.path.isdir(src):
@@ -112,7 +114,7 @@ def cut(ids):
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "prepare":
-        prepare()
+        prepare([int(x) for x in sys.argv[2:]])
     elif cmd == "render":
         render([int(x) for x in sys.argv[2:]])
     elif cmd == "cut":

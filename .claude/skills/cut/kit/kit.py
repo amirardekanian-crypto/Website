@@ -54,7 +54,8 @@ def scaffold(public):
     """Copy the kit's runtime files and assets into a reel's public/ folder. Each reel keeps its own frozen copy."""
     src = {"fonts": os.path.join(KIT, "assets", "fonts"), "img": os.path.join(KIT, "assets", "img"),
            "vendor": os.path.join(KIT, "assets", "vendor"), "sfx": os.path.join(KIT, "sfx"),
-           "data": os.path.join(KIT, "assets", "data")}  # data/bodymap.js: the app's traced body, for K.bodymap
+           "data": os.path.join(KIT, "assets", "data"),
+           "obj": os.path.join(KIT, "assets", "obj")}  # obj/: the cut-out objects (webp with alpha)  # data/bodymap.js: the app's traced body, for K.bodymap
     for sub, d in src.items():
         os.makedirs(os.path.join(public, sub), exist_ok=True)
         for f in os.listdir(d):
@@ -95,6 +96,8 @@ def sfx_lead(file):
     return None if not t else t[t.get("align", "onset") + "_ms"] / 1000.0
 
 
+SFX_GAIN = 1.0  # a reel can turn every sound effect down at once: kit.SFX_GAIN = 0.6 in its build.py (Amir, 2026-12-02 on IONN0410: "too loud")
+
 def sfx_html(events, E, table=SFX, base="sfx/", align=False):
     """<audio> elements for (source seconds, name) events. A sound that would overlap the previous one on its track
     moves to a free track, so rapid sequences never trip the linter's duplicate-track warning.
@@ -132,7 +135,7 @@ def sfx_html(events, E, table=SFX, base="sfx/", align=False):
         busy[track] = start + length + 0.002
         media = ' data-media-start="%.3f"' % skip if skip > 0 else ""
         out.append('<audio id="sfx%02d" class="clip" src="%s%s" data-start="%.3f" data-duration="%.2f"%s data-track-index="%d" '
-                   'data-volume="%.2f"></audio>' % (n, base, c["file"], start, length, media, track, c["vol"]))
+                   'data-volume="%.2f"></audio>' % (n, base, c["file"], start, length, media, track, c["vol"] * SFX_GAIN))
     return "\n      ".join(out)
 
 
@@ -154,8 +157,8 @@ def page(template_path, out_path, parts):
 # "do not use it when" column in BLOCKS.md and his rules (USAGE.md: one spine and two or three devices a reel; two or three kinds of wipe), and from the
 # repos' per-reel caps (RESEARCH-2026-10-01.md section 5): slam at most 2 per piece, a flash only for the one moment that matters.
 CAPS = {"number": 3, "slamBehind": 2, "versus": 2, "list": 2, "quote": 1, "question": 3, "chapter": 3, "flash": 2, "whip": 2, "behind": 3,
-        "backdrop": 2, "courtSteps3d": 1, "courtMeasure3d": 1, "diagram": 3, "curve": 2, "bodymap": 2, "checklist": 2, "cta": 1, "range": 3}
-SMALL = {"stamps", "chips", "tag", "ghost", "cta", "fa", "words", "label", "timeline", "init", "flash"}  # small things: not counted as a "device"
+        "backdrop": 2, "courtSteps3d": 1, "courtMeasure3d": 1, "diagram": 3, "curve": 2, "bodymap": 2, "checklist": 2, "cta": 1, "range": 3, "phase": 3, "effect": 2, "captions": 1, "climb": 2, "mark": 1}
+SMALL = {"captions", "stamps", "chips", "tag", "ghost", "cta", "fa", "words", "label", "timeline", "init", "flash"}  # small things: not counted as a "device"
 FULL = {"number", "versus", "question", "courtSteps3d", "courtMeasure3d", "curve", "bodymap", "quote"}  # always take the whole screen
 
 

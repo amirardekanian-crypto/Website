@@ -1,0 +1,5389 @@
+{
+ "artifact": "https://claude.ai/artifact/REg9vwGxmf4pddShMtZemA",
+ "about": "THE source of Amir's Motion Menu (since the tidy of 2026-10-01). One record per card: groups, items (every kind), and in `retired` what left and why. Edit this, then run tools/menu_patch.py, publish (kit/MENU.md). `no` is the permanent menu number: a removed number is never used again, the next new one is 226. A /cut ingredient has `cut` (its kit block) and `how` (the call). Its sample is `sample` (showreel number, t0, t1, poster, in seconds). A sound has `file`, `dur`, `vol`, `track` and kit.py puts it in the SFX table, so every sound in the menu can be cued.",
+ "version": 2,
+ "groups": [
+  {
+   "id": "m-wipes",
+   "tab": "visual",
+   "name": "Wipes and cuts",
+   "blurb": "How one shot or card hands over to the next. Use two or three kinds in a reel."
+  },
+  {
+   "id": "m-camera",
+   "tab": "visual",
+   "name": "Camera moves",
+   "blurb": "Moves on your own footage. The first four come from the cut plan, not from a block."
+  },
+  {
+   "id": "m-words",
+   "tab": "visual",
+   "name": "Words arrive",
+   "blurb": "How a word lands. Pick one way and keep it for the whole reel."
+  },
+  {
+   "id": "r-words",
+   "tab": "reels",
+   "name": "Words and stamps",
+   "blurb": "One word or one short phrase you stress. Captions have their own group."
+  },
+  {
+   "id": "r-numbers",
+   "tab": "reels",
+   "name": "Numbers and charts",
+   "blurb": "A number, a range or a chart. Only numbers you give."
+  },
+  {
+   "id": "r-lists",
+   "tab": "reels",
+   "name": "Lists and steps",
+   "blurb": "Things you count off, in order."
+  },
+  {
+   "id": "r-versus",
+   "tab": "reels",
+   "name": "Against each other",
+   "blurb": "Two things side by side, or a wrong word and its fix."
+  },
+  {
+   "id": "r-curves",
+   "tab": "reels",
+   "name": "Curves and force",
+   "blurb": "How something changes over time. A drawn idea, never your data."
+  },
+  {
+   "id": "r-body",
+   "tab": "reels",
+   "name": "Body and movement",
+   "blurb": "A place in the body, a chain of joints, the heart."
+  },
+  {
+   "id": "r-court",
+   "tab": "reels",
+   "name": "Court",
+   "blurb": "Distances, steps and turns on a court."
+  },
+  {
+   "id": "r-behind",
+   "tab": "reels",
+   "name": "Behind you",
+   "blurb": "Between the wall and you. Needs you cut out of the picture."
+  },
+  {
+   "id": "r-hinges",
+   "tab": "reels",
+   "name": "Chapters, questions and the ask",
+   "blurb": "The hinges of a reel: a part label, a question, the call to action."
+  },
+  {
+   "id": "r-captions",
+   "tab": "reels",
+   "name": "Captions",
+   "blurb": "The words you say, on screen, in your caption band. Six looks: karaoke is the one you picked and /cut uses it. The other five are here to choose from. The fonts have their own group."
+  },
+  {
+   "id": "r-fonts",
+   "tab": "reels",
+   "name": "Caption fonts",
+   "blurb": "Eight fonts for your captions, all free for business use (SIL Open Font License). Same words, same karaoke look, so only the font changes. Vazirmatn is the one in use. The fonts people call trendy on Instagram (Yekan Bakh, Morabba, Kalameh, Peyda, Dana, Rokh, Dibaj) are paid for business use, so none is here: if you buy one, tell me and I add it."
+  },
+  {
+   "id": "r-plates",
+   "tab": "reels",
+   "name": "Backgrounds",
+   "blurb": "Photo backgrounds that go under a full-screen card: empty courts, a gym, a stadium, paper. Generated for you on 2026-10-02, no people, no text, nothing yellow. Any card takes one (plate:\"name\"), with a slow push-in so it never reads as a still. Mark each one: Keep, Maybe or Drop."
+  },
+  {
+   "id": "r-objects",
+   "tab": "reels",
+   "name": "Objects",
+   "blurb": "Real objects, cut out of photos, that pop in as you say what they are: gym tools, tennis, recovery, time, effort, the mind. Generated for you on 2026-10-02 and cut out on your PC. The words under them in the samples are my placeholders: tell me the word you say and I use that."
+  },
+  {
+   "id": "yours",
+   "tab": "reels",
+   "name": "Yours",
+   "blurb": "Ideas you added here. I build each one and give it a number."
+  },
+  {
+   "id": "d-look",
+   "tab": "design",
+   "name": "Look",
+   "blurb": "Colours and type. The same for every reel."
+  },
+  {
+   "id": "d-feel",
+   "tab": "design",
+   "name": "Feel",
+   "blurb": "Easing: the name to call a movement by, and the code behind it."
+  },
+  {
+   "id": "d-rules",
+   "tab": "design",
+   "name": "House rules",
+   "blurb": "How picture and sound stay together."
+  },
+  {
+   "id": "s-sweeps",
+   "tab": "sound",
+   "name": "Sweeps",
+   "blurb": "Carry a wipe, a slide or a cut."
+  },
+  {
+   "id": "s-builds",
+   "tab": "sound",
+   "name": "Builds",
+   "blurb": "Tension before a hit."
+  },
+  {
+   "id": "s-hits",
+   "tab": "sound",
+   "name": "Hits",
+   "blurb": "Something lands."
+  },
+  {
+   "id": "s-ticks",
+   "tab": "sound",
+   "name": "Ticks and blips",
+   "blurb": "Small confirmations: a tick, a pop, a list row."
+  },
+  {
+   "id": "s-bells",
+   "tab": "sound",
+   "name": "Bells",
+   "blurb": "A win, a result, something done."
+  },
+  {
+   "id": "s-sport",
+   "tab": "sound",
+   "name": "Sport and body",
+   "blurb": "The court, the gym and the heart."
+  },
+  {
+   "id": "s-music",
+   "tab": "sound",
+   "name": "Music",
+   "blurb": "A bed under a reel, if you want one. /cut adds none: you add music in Instagram."
+  }
+ ],
+ "items": [
+  {
+   "id": "cut-clay-wipe",
+   "group": "m-wipes",
+   "kind": "visual",
+   "name": "Clay Wipe",
+   "label": "A clay line sweeps right to left and the next card follows it.",
+   "takes": [
+    "how long it takes"
+   ],
+   "farsi": "none",
+   "used": "between shots",
+   "pairs": [
+    "whoosh"
+   ],
+   "cut": "K.wipeIn",
+   "how": "wipeVariant:\"clay\" on any card, or K.wipeIn(layer, t, d, \"clay\")",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 217,
+   "sample": {
+    "showreel": 1,
+    "t0": 21.8,
+    "t1": 23.5,
+    "poster": 22.25
+   },
+   "mark": "",
+   "when": "Going from a full card to the next shot, in the brand look. The line can carry a word or a number.",
+   "aka": [
+    "Slab #2"
+   ]
+  },
+  {
+   "id": "cut-iris",
+   "group": "m-wipes",
+   "kind": "visual",
+   "name": "Iris",
+   "label": "A circle opens like an eye into the next card.",
+   "takes": [
+    "how long it takes"
+   ],
+   "farsi": "none",
+   "used": "between shots",
+   "pairs": [
+    "whoosh"
+   ],
+   "like": [
+    "cut-push"
+   ],
+   "cut": "K.wipeIn",
+   "how": "wipeVariant:\"iris\" (the default on K.question)",
+   "said": "Your favourite wipe",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 218,
+   "sample": {
+    "showreel": 1,
+    "t0": 26.2,
+    "t1": 27.8,
+    "poster": 26.8
+   },
+   "mark": "keep",
+   "when": "Your default for a question card or a hinge. A circle opens into the next card.",
+   "aka": [
+    "Full Stop #1",
+    "Portal #3",
+    "Pinhole #9"
+   ]
+  },
+  {
+   "id": "cut-push",
+   "group": "m-wipes",
+   "kind": "visual",
+   "name": "Push",
+   "label": "The next card slides over the picture.",
+   "takes": [
+    "how long it takes"
+   ],
+   "farsi": "none",
+   "used": "between shots",
+   "pairs": [
+    "whoosh"
+   ],
+   "cut": "K.wipeIn",
+   "how": "wipeVariant:\"push\"",
+   "said": "Your favourite wipe",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 219,
+   "sample": {
+    "showreel": 1,
+    "t0": 30.6,
+    "t1": 32.2,
+    "poster": 31.2
+   },
+   "mark": "keep",
+   "when": "A card that slides over the picture and takes over. Clean and quiet. Your other favourite.",
+   "like": [
+    "cut-iris"
+   ]
+  },
+  {
+   "id": "cut-slice",
+   "group": "m-wipes",
+   "kind": "visual",
+   "name": "Slice",
+   "label": "Six bars step in from the right and the next card follows.",
+   "takes": [
+    "how long it takes"
+   ],
+   "farsi": "none",
+   "used": "between shots",
+   "pairs": [
+    "whoosh"
+   ],
+   "cut": "K.wipeIn",
+   "how": "wipeVariant:\"slice\"",
+   "said": "Good",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 220,
+   "sample": {
+    "showreel": 3,
+    "t0": 52.0,
+    "t1": 53.6,
+    "poster": 52.5
+   },
+   "mark": "keep",
+   "when": "A sharper hand-over for a list or a number card.",
+   "aka": [
+    "Venetian #8",
+    "Shatter #10"
+   ]
+  },
+  {
+   "id": "cut-zoom-through",
+   "group": "m-wipes",
+   "kind": "visual",
+   "name": "Zoom Through",
+   "label": "A circle opens while the next card rushes in.",
+   "takes": [
+    "how long it takes"
+   ],
+   "farsi": "none",
+   "used": "between shots",
+   "pairs": [
+    "whoosh"
+   ],
+   "cut": "K.wipeIn",
+   "how": "wipeVariant:\"zoom\"",
+   "said": "Good",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 221,
+   "sample": {
+    "showreel": 3,
+    "t0": 58.6,
+    "t1": 60.2,
+    "poster": 59.1
+   },
+   "mark": "keep",
+   "when": "Going into a big statement: a number, a verdict, the answer.",
+   "aka": [
+    "Tunnel #11"
+   ]
+  },
+  {
+   "id": "cut-whip-cut",
+   "group": "m-wipes",
+   "kind": "visual",
+   "name": "Whip Cut",
+   "label": "The picture blurs and slides away to hide a jump cut.",
+   "takes": [
+    "which cut",
+    "how fast"
+   ],
+   "farsi": "none",
+   "used": "between shots",
+   "pairs": [
+    "swish"
+   ],
+   "like": [
+    "cut-zoom-cut"
+   ],
+   "cut": "K.whip",
+   "how": "K.whip(t, {out, in, style:\"whip\"}) (out and in are segment numbers)",
+   "said": "Good",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 223,
+   "sample": {
+    "showreel": 3,
+    "t0": 63.8,
+    "t1": 66.4,
+    "poster": 65.0
+   },
+   "mark": "keep",
+   "when": "A jump cut inside one thought that should feel on purpose.",
+   "aka": [
+    "Whiplash #6"
+   ]
+  },
+  {
+   "id": "cut-zoom-cut",
+   "group": "m-wipes",
+   "kind": "visual",
+   "name": "Zoom Cut",
+   "label": "A quick push through the picture hides a jump cut.",
+   "takes": [
+    "which cut",
+    "how fast"
+   ],
+   "farsi": "none",
+   "used": "between shots",
+   "pairs": [
+    "whoosh"
+   ],
+   "like": [
+    "cut-zoom-through",
+    "cut-whip-cut"
+   ],
+   "cut": "K.whip",
+   "how": "K.whip(t, {out, in, style:\"zoom\"})",
+   "said": "Good",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 224,
+   "sample": {
+    "showreel": 3,
+    "t0": 66.8,
+    "t1": 69.3,
+    "poster": 68.0
+   },
+   "mark": "keep",
+   "when": "The same job with more energy: a quick push through the picture."
+  },
+  {
+   "id": "strobe",
+   "group": "m-wipes",
+   "kind": "visual",
+   "name": "Flash",
+   "label": "A hard cut on a white flash.",
+   "takes": [
+    "flash strength"
+   ],
+   "farsi": "none",
+   "used": "",
+   "pairs": [
+    "drop"
+   ],
+   "clip": {
+    "t0": 13.03,
+    "t1": 13.25,
+    "speed": 0.25,
+    "hold": 0.5
+   },
+   "no": 7,
+   "cut": "K.flash",
+   "how": "K.flash(t, {peak:0.95, d:0.34})",
+   "when": "The one moment that matters, like the reveal or the answer. Once per reel at most."
+  },
+  {
+   "id": "push-in",
+   "group": "m-camera",
+   "kind": "visual",
+   "name": "Push In",
+   "label": "A slow push toward the speaker, like walking in. Use it for emphasis.",
+   "takes": [
+    "how far",
+    "how long",
+    "where it starts"
+   ],
+   "farsi": "none",
+   "used": "",
+   "pairs": [
+    "whoosh"
+   ],
+   "clip": {
+    "sample": "push-in",
+    "t0": 0,
+    "t1": 4.2,
+    "speed": 1,
+    "hold": 0.9,
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 169,
+   "cut": "plan",
+   "when": "A line you want to land: the claim, the answer, the number you are about to say.",
+   "how": "Cut plan: {zoom:1.0, drift:0.10} is a slow push over the segment, {zoom:1.15, punch:true} is a quick settle on the cut.",
+   "like": [
+    "pull-out",
+    "there-and-back"
+   ]
+  },
+  {
+   "id": "pull-out",
+   "group": "m-camera",
+   "kind": "visual",
+   "name": "Pull Out",
+   "label": "Pull back out to the wide shot after a close-up.",
+   "takes": [
+    "how far",
+    "how long"
+   ],
+   "farsi": "none",
+   "used": "",
+   "pairs": [
+    "whoosh"
+   ],
+   "clip": {
+    "sample": "pull-out",
+    "t0": 0,
+    "t1": 4.2,
+    "speed": 1,
+    "hold": 0.9,
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 170,
+   "cut": "plan",
+   "when": "After a close-up, when the next idea starts. Or to end on the wide shot.",
+   "how": "Cut plan: {zoom:1.2, drift:-0.12} is a slow pull back, or cut to a segment with zoom:1.0.",
+   "like": [
+    "push-in"
+   ]
+  },
+  {
+   "id": "there-and-back",
+   "group": "m-camera",
+   "kind": "visual",
+   "name": "There and Back",
+   "label": "Push in for the point, hold, then return to exactly the wide shot you started on.",
+   "takes": [
+    "how far in",
+    "how long it holds"
+   ],
+   "farsi": "none",
+   "used": "",
+   "pairs": [
+    "whoosh"
+   ],
+   "clip": {
+    "sample": "there-and-back",
+    "t0": 0,
+    "t1": 5.4,
+    "speed": 1,
+    "hold": 0.9,
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 172,
+   "cut": "plan",
+   "when": "One strong point inside a calm stretch. Push in, hold, return to the exact wide shot.",
+   "how": "Cut plan: three segments, wide zoom:1.0, tight zoom:1.15 with punch:true, wide zoom:1.0. Cut at word boundaries.",
+   "like": [
+    "push-in"
+   ]
+  },
+  {
+   "id": "reframe",
+   "group": "m-camera",
+   "kind": "visual",
+   "name": "Reframe",
+   "label": "Zoom closer and move you down or up inside the frame: your face stays out of the caption band on a tight cut-in, or there is room for type above or below your head.",
+   "takes": [
+    "how far in",
+    "how far down or up",
+    "which cut it starts on"
+   ],
+   "farsi": "none",
+   "used": "",
+   "pairs": [
+    "whoosh"
+   ],
+   "like": [
+    "push-in",
+    "drift"
+   ],
+   "cut": "plan",
+   "how": "Cut plan: {zoom:1.22, shift:40, punch:true}. shift is in px (+ moves you down, - up), at most 864 x (zoom-1) down and 1056 x (zoom-1) up.",
+   "said": "you can zoom, you can move me up or down ... bring me closer",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 231,
+   "sample": {
+    "showreel": 7,
+    "t0": 0.0,
+    "t1": 8.0,
+    "poster": 3.6
+   },
+   "when": "Run the whole reel closer when you sit small (about 1.10x) and cut in tighter on a stressed line (1.22x), moved down 40 to 50 px. It does not make you smaller: for words behind your head, put them behind your head."
+  },
+  {
+   "id": "drift",
+   "group": "m-camera",
+   "kind": "visual",
+   "name": "Drift",
+   "label": "Slide to a new framing while pushing in a little. A way to make room for a graphic.",
+   "takes": [
+    "which way it slides",
+    "how far",
+    "how long"
+   ],
+   "farsi": "none",
+   "used": "",
+   "pairs": [
+    "swish"
+   ],
+   "clip": {
+    "sample": "drift",
+    "t0": 0,
+    "t1": 4.2,
+    "speed": 1,
+    "hold": 0.9,
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 171,
+   "when": "A graphic needs the side or the top of the frame.",
+   "how": "Not built as a slide. Reframe now moves you down or up per cut (shift); an animated sideways slide still needs a per-segment origin in plan_to_clips.py."
+  },
+  {
+   "id": "rise",
+   "group": "m-words",
+   "kind": "visual",
+   "name": "Word Entrance",
+   "label": "How a word lands: it rises from behind a line, pops with a springy overshoot, drops and bounces once, or slams in from the camera.",
+   "takes": [
+    "the words",
+    "which way it lands",
+    "how fast"
+   ],
+   "farsi": "words",
+   "used": "",
+   "pairs": [
+    "thump"
+   ],
+   "clip": {
+    "t0": 1.93,
+    "t1": 2.28,
+    "speed": 0.5,
+    "crop": [
+     560,
+     281,
+     1120
+    ]
+   },
+   "no": 14,
+   "alts": [
+    {
+     "k": "rise",
+     "l": "Rise"
+    },
+    {
+     "k": "pop",
+     "l": "Pop"
+    },
+    {
+     "k": "thud",
+     "l": "Drop"
+    },
+    {
+     "k": "punch-in",
+     "l": "Slam"
+    }
+   ],
+   "when": "Every time a word appears. Pick ONE way and keep it for the whole reel.",
+   "how": "K.stamps(words, {variant:\"pop\"|\"slide\"|\"drop\"}) or K.stack(seg, lines, {enter:\"rise\"|\"blur\"|\"slide\"|\"pop\"})",
+   "aka": [
+    "Tumble #15",
+    "Pop #16",
+    "Thud #21",
+    "Punch In #20"
+   ],
+   "like": [
+    "cut-stamp"
+   ]
+  },
+  {
+   "id": "heavyweight",
+   "group": "m-words",
+   "kind": "visual",
+   "name": "Heavy Word",
+   "label": "A word grows from thin to black as it slides in.",
+   "takes": [
+    "the word",
+    "starting weight",
+    "speed"
+   ],
+   "farsi": "words",
+   "used": "",
+   "pairs": [
+    "thump"
+   ],
+   "clip": {
+    "t0": 2.55,
+    "t1": 2.95,
+    "speed": 0.5,
+    "crop": [
+     700,
+     715,
+     1300
+    ]
+   },
+   "no": 18,
+   "when": "The one word you lean on, like heavy, strong or power.",
+   "how": "Not built. Vazirmatn has a weight axis, so the weight can grow with font-variation-settings (100 to 900)."
+  },
+  {
+   "id": "cut-stamp",
+   "group": "r-words",
+   "kind": "visual",
+   "name": "Stamp",
+   "label": "One clay stamp per spoken word. It pops, slides or drops in.",
+   "takes": [
+    "the words",
+    "when each one is said",
+    "pop, slide or drop"
+   ],
+   "farsi": "words",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "rise",
+    "cut-tag"
+   ],
+   "cut": "K.stamps",
+   "how": "K.stamps(words, {at, variant:\"pop\"|\"slide\"|\"drop\", out})",
+   "said": "Good",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 190,
+   "sample": {
+    "showreel": 1,
+    "t0": 0.3,
+    "t1": 7.9,
+    "poster": 1.6
+   },
+   "mark": "keep",
+   "when": "A short phrase you stress, up to about four words: a hook, a name, a contrast. Never a caption."
+  },
+  {
+   "id": "cut-tag",
+   "group": "r-words",
+   "kind": "visual",
+   "name": "Tag",
+   "label": "A small stamp beside you with a ring burst. Often over a huge faint number.",
+   "takes": [
+    "the word",
+    "where it sits",
+    "when it lands"
+   ],
+   "farsi": "yes",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "whoosh"
+   ],
+   "like": [
+    "ghost-numeral",
+    "cut-stamp"
+   ],
+   "cut": "K.tag",
+   "how": "K.tag(word, {at, x, y, out}) with K.ghost for the faint number",
+   "said": "Loved",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 192,
+   "sample": {
+    "showreel": 1,
+    "t0": 17.6,
+    "t1": 21.6,
+    "poster": 19.8
+   },
+   "mark": "keep",
+   "when": "One word you say with weight. It sits beside you, often over a faint number."
+  },
+  {
+   "id": "cut-mark",
+   "group": "r-words",
+   "kind": "visual",
+   "name": "Big Mark",
+   "label": "One giant symbol slams onto the screen with a ring and a shake. A question mark after a surprising list.",
+   "takes": [
+    "the symbol",
+    "when it lands",
+    "how big"
+   ],
+   "farsi": "none",
+   "used": "your own video",
+   "pairs": [
+    "boom",
+    "thump"
+   ],
+   "like": [
+    "cut-stamp",
+    "cut-question-card"
+   ],
+   "cut": "K.mark",
+   "how": "K.mark(\"؟\", {at, out, y, size}). The question mark of the font is small: size 560 gives a glyph about 350 px tall.",
+   "said": "add a plus in between and a big question mark on the screen to make it dramatic",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 229,
+   "sample": {
+    "showreel": 7,
+    "t0": 8.0,
+    "t1": 13.6,
+    "poster": 11.0
+   },
+   "mark": "keep",
+   "when": "The one dramatic beat of a reel that is a question or a shock: a bottle of water + a banana + a big question mark. Once per reel, and keep it clear of your face and of any other text."
+  },
+  {
+   "id": "ghost-numeral",
+   "group": "r-words",
+   "kind": "visual",
+   "name": "Ghost Numeral",
+   "label": "A huge faint number sitting behind the scene.",
+   "takes": [
+    "the number",
+    "size",
+    "opacity"
+   ],
+   "farsi": "yes",
+   "used": "",
+   "pairs": [],
+   "clip": {
+    "t0": 11.84,
+    "crop": [
+     1400,
+     800,
+     1000
+    ]
+   },
+   "no": 72,
+   "cut": "K.ghost",
+   "how": "K.ghost(\"1\", {at, out, x, y, size})",
+   "when": "A number or a 'one thing' idea, where the wall beside your head is free. You called this family premium.",
+   "like": [
+    "cut-tag"
+   ]
+  },
+  {
+   "id": "cut-number-slam",
+   "group": "r-numbers",
+   "kind": "visual",
+   "name": "Number Slam",
+   "label": "A number rolls like an odometer and lands with a slam. Its unit drops in below.",
+   "takes": [
+    "the number",
+    "the unit",
+    "when it lands",
+    "a photo background"
+   ],
+   "farsi": "yes",
+   "used": "a full-screen card",
+   "pairs": [
+    "whoosh",
+    "snare-roll",
+    "boom",
+    "thump"
+   ],
+   "like": [
+    "cut-number-behind"
+   ],
+   "cut": "K.number",
+   "how": "K.number(\"12\", {at, landAt, unit, unitAt, look:\"clay\", shake}). plate:\"name\" puts a photo under the card (menu 245 to 254).",
+   "said": "Good",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 204,
+   "sample": {
+    "showreel": 3,
+    "t0": 0.1,
+    "t1": 5.7,
+    "poster": 3.6
+   },
+   "mark": "keep",
+   "when": "A number you say with weight: a time, a distance, a count, a percent. It must be your number.",
+   "aka": [
+    "Tally #144",
+    "Odometer #58"
+   ]
+  },
+  {
+   "id": "cut-number-behind",
+   "group": "r-numbers",
+   "kind": "visual",
+   "name": "Number Behind",
+   "label": "A number rolls behind your head like an odometer and lands with a ring. A small unit stamps on your chest.",
+   "takes": [
+    "the number",
+    "when it lands",
+    "the small unit on your chest"
+   ],
+   "farsi": "yes",
+   "used": "behind you",
+   "pairs": [
+    "whoosh",
+    "snare-roll",
+    "boom",
+    "thump"
+   ],
+   "like": [
+    "cut-number-slam"
+   ],
+   "cut": "K.slamBehind",
+   "how": "K.slamBehind(seg, \"12\", {at, landAt, out, top}) + K.tag(unit). Needs the cut-out. Behind your head at your own size, no studio swap that sinks you.",
+   "said": "Your best",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 199,
+   "sample": {
+    "showreel": 3,
+    "t0": 12.1,
+    "t1": 18.9,
+    "poster": 16.0
+   },
+   "mark": "keep",
+   "when": "The number is the hinge of the reel. Your best one. Put it behind your head at your own size: the studio swap that sinks you is vetoed."
+  },
+  {
+   "id": "span",
+   "group": "r-numbers",
+   "kind": "visual",
+   "name": "Range",
+   "label": "A range as two odometers with the word between them, like 140 to 210 g. The first number you say is on the right and lands on its word, the second lands with a ring.",
+   "takes": [
+    "the two numbers",
+    "the unit",
+    "a line above the numbers",
+    "when each number lands"
+   ],
+   "farsi": "yes",
+   "used": "behind you or a full card",
+   "pairs": [
+    "snare-roll",
+    "boom",
+    "thump",
+    "whoosh"
+   ],
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 145,
+   "when": "A range you say: 8 to 12 reps, 140 to 210 g, 400 to 800 ml, 1 to 1.2 g per kg. Behind your head at your own size, or a full card with a line above (before the next session) and a unit under.",
+   "how": "K.range(a, b, {mode:\"behind\"|\"card\", seg, at, aLand, bLand, out, unit, pre, dim, look}). Behind needs the cut-out: put it behind your head, no studio swap.",
+   "cut": "K.range",
+   "like": [
+    "cut-number-behind",
+    "cut-number-slam"
+   ],
+   "sample": {
+    "showreel": 7,
+    "t0": 20.6,
+    "t1": 29.2,
+    "poster": 25.5
+   },
+   "alts": [
+    {
+     "k": "span",
+     "l": "Behind you",
+     "sample": {
+      "showreel": 7,
+      "t0": 20.6,
+      "t1": 29.2,
+      "poster": 25.5
+     }
+    },
+    {
+     "k": "span-card",
+     "l": "Full card",
+     "sample": {
+      "showreel": 7,
+      "t0": 63.2,
+      "t1": 69.8,
+      "poster": 67.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "ring-counter",
+   "group": "r-numbers",
+   "kind": "visual",
+   "name": "Stat Chart",
+   "label": "A number as a picture: a ring that counts up to a percent, bars that grow with the last one lit, or a line that draws itself.",
+   "takes": [
+    "the numbers",
+    "ring, bars or line",
+    "the colour"
+   ],
+   "farsi": "yes",
+   "used": "",
+   "pairs": [
+    "ticks"
+   ],
+   "clip": {
+    "t0": 9.3,
+    "t1": 10.2,
+    "speed": 0.6,
+    "crop": [
+     1135,
+     380,
+     600
+    ]
+   },
+   "no": 54,
+   "alts": [
+    {
+     "k": "ring-counter",
+     "l": "Ring"
+    },
+    {
+     "k": "skyline",
+     "l": "Bars"
+    },
+    {
+     "k": "pulse-line",
+     "l": "Line"
+    }
+   ],
+   "when": "A share, a comparison across a few values, or a change over weeks. Only numbers you give.",
+   "how": "Not built. Three forms: a ring that counts to a percent, bars with the last one lit, a line with one point called out.",
+   "aka": [
+    "Pulse Line #53",
+    "Skyline #57"
+   ]
+  },
+  {
+   "id": "rev-dial",
+   "group": "r-numbers",
+   "kind": "visual",
+   "name": "Dial",
+   "label": "A rev counter. The needle climbs in steps and the word in the middle changes: ENGINE, POWER, SPEED.",
+   "takes": [
+    "the steps and the words",
+    "how springy",
+    "the zone at the top"
+   ],
+   "farsi": "yes",
+   "used": "",
+   "pairs": [
+    "inhale",
+    "thump"
+   ],
+   "clip": {
+    "sample": "rev-dial",
+    "t0": 0,
+    "t1": 4.4,
+    "speed": 1,
+    "hold": 0.9,
+    "w": 1080,
+    "h": 1920,
+    "fa": true
+   },
+   "no": 173,
+   "when": "Effort, intensity or RPE. A needle climbs in steps and the word in the middle changes. One metaphor per video at most.",
+   "how": "Not built."
+  },
+  {
+   "id": "cut-drum-video",
+   "group": "r-lists",
+   "kind": "visual",
+   "name": "Drum",
+   "label": "A list turns on a drum, one line at a time, then opens flat. On your video your face stays. As a card it takes the whole screen.",
+   "takes": [
+    "the lines (3 to 5)",
+    "when each one is said",
+    "how long it stays open"
+   ],
+   "farsi": "yes",
+   "used": "your video or a full card",
+   "pairs": [
+    "ticks",
+    "knock",
+    "whoosh"
+   ],
+   "cut": "K.list",
+   "how": "K.list(items, {mode:\"video\"|\"card\", numbers:false, at, itemAt, flatAt, out}). numbers:false takes the numerals off.",
+   "said": "Loved",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 184,
+   "sample": {
+    "showreel": 4,
+    "t0": 0.1,
+    "t1": 8.7,
+    "poster": 3.6
+   },
+   "mark": "keep",
+   "alts": [
+    {
+     "k": "cut-drum-video",
+     "l": "On your video",
+     "sample": {
+      "showreel": 4,
+      "t0": 0.1,
+      "t1": 8.7,
+      "poster": 3.6
+     }
+    },
+    {
+     "k": "cut-drum",
+     "l": "Full card",
+     "sample": {
+      "showreel": 3,
+      "t0": 34.1,
+      "t1": 42.8,
+      "poster": 37.8
+     }
+    },
+    {
+     "k": "cut-drum-nonum",
+     "l": "No numbers",
+     "sample": {
+      "showreel": 7,
+      "t0": 48.4,
+      "t1": 55.2,
+      "poster": 51.0
+     }
+    }
+   ],
+   "when": "3 to 5 short items, one phrase each, counted off one at a time. On your video unless your hands gesture over your chest. Turn the numbers off when the items have no order (foods, sources, options): numerals say \"in this order\".",
+   "aka": [
+    "Full card #206"
+   ]
+  },
+  {
+   "id": "cut-steps",
+   "group": "r-lists",
+   "kind": "visual",
+   "name": "Steps",
+   "label": "Steps joined by arrows, built as you say each one. On your video it picks a row, a grid or a stack, whichever fits. As a card it is a staircase of plates.",
+   "takes": [
+    "the steps (2 to 4)",
+    "when each one is said",
+    "on your video or a card"
+   ],
+   "farsi": "yes",
+   "used": "your video or a full card",
+   "pairs": [
+    "knock",
+    "swish",
+    "chime"
+   ],
+   "like": [
+    "cut-loop",
+    "cut-checklist"
+   ],
+   "cut": "K.diagram",
+   "how": "K.diagram(steps, {mode:\"video\"|\"card\", at, nodeAt, out}). The layout picks itself.",
+   "said": "You prefer this to the full card",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 185,
+   "sample": {
+    "showreel": 6,
+    "t0": 0.2,
+    "t1": 7.4,
+    "poster": 5.6
+   },
+   "mark": "keep",
+   "alts": [
+    {
+     "k": "cut-steps",
+     "l": "On your video",
+     "sample": {
+      "showreel": 6,
+      "t0": 0.2,
+      "t1": 7.4,
+      "poster": 5.6
+     }
+    },
+    {
+     "k": "cut-steps-card",
+     "l": "Full card",
+     "sample": {
+      "showreel": 5,
+      "t0": 0.2,
+      "t1": 8.3,
+      "poster": 6.3
+     }
+    }
+   ],
+   "when": "A sequence or a cause chain of 2 to 4 steps. On your video when the words fit, a card when they do not.",
+   "aka": [
+    "Chain Reaction #153",
+    "Full card #208"
+   ]
+  },
+  {
+   "id": "cut-loop",
+   "group": "r-lists",
+   "kind": "visual",
+   "name": "Loop",
+   "label": "Four steps in a circle: the last arrow runs back to the first and everything lights. On your video or as a card.",
+   "takes": [
+    "the four steps",
+    "when each one is said",
+    "when the loop closes"
+   ],
+   "farsi": "yes",
+   "used": "your video or a full card",
+   "pairs": [
+    "knock",
+    "swish",
+    "chime"
+   ],
+   "like": [
+    "cut-steps"
+   ],
+   "cut": "K.diagram",
+   "how": "K.diagram(steps, {loop:true, mode:\"video\"|\"card\", at, nodeAt, loopAt, out})",
+   "said": "Liked",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 186,
+   "sample": {
+    "showreel": 6,
+    "t0": 8.2,
+    "t1": 16.8,
+    "poster": 15.4
+   },
+   "mark": "keep",
+   "alts": [
+    {
+     "k": "cut-loop",
+     "l": "On your video",
+     "sample": {
+      "showreel": 6,
+      "t0": 8.2,
+      "t1": 16.8,
+      "poster": 15.4
+     }
+    },
+    {
+     "k": "cut-loop-card",
+     "l": "Full card",
+     "sample": {
+      "showreel": 5,
+      "t0": 9.2,
+      "t1": 17.9,
+      "poster": 16.6
+     }
+    }
+   ],
+   "when": "A cycle of exactly four: train, rest, adapt, repeat.",
+   "aka": [
+    "Full card #209"
+   ]
+  },
+  {
+   "id": "cut-climb",
+   "group": "r-lists",
+   "kind": "visual",
+   "name": "Climb",
+   "label": "A staircase of 2 to 4 steps that rises toward the left. Each step grows when you say it and lights up, and an up-arrow says MORE.",
+   "takes": [
+    "the steps (2 to 4)",
+    "when each one is said"
+   ],
+   "farsi": "yes",
+   "used": "your own video",
+   "pairs": [
+    "knock",
+    "swish",
+    "chime"
+   ],
+   "like": [
+    "cut-steps",
+    "cut-loop"
+   ],
+   "cut": "K.climb",
+   "how": "K.climb(steps, {at, nodeAt:[t,t,t], out})",
+   "said": "you can either choose another one, or create another motion",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 228,
+   "sample": {
+    "showreel": 7,
+    "t0": 55.2,
+    "t1": 63.2,
+    "poster": 61.5
+   },
+   "when": "An escalation: more of this, so more of that (hot weather, more sweat, more need). It is not a loop (use Loop) and not a plain sequence (use Steps)."
+  },
+  {
+   "id": "cut-checklist",
+   "group": "r-lists",
+   "kind": "visual",
+   "name": "Checklist",
+   "label": "Rules arrive as you name them, then each one gets ticked.",
+   "takes": [
+    "the rules (2 to 4)",
+    "when each one is said",
+    "when each one is ticked"
+   ],
+   "farsi": "yes",
+   "used": "your own video",
+   "pairs": [
+    "plink",
+    "chime"
+   ],
+   "like": [
+    "cut-steps",
+    "cut-chips"
+   ],
+   "cut": "K.checklist",
+   "how": "K.checklist(rules, {at, ticks, style:\"paper\"})",
+   "said": "Good",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 188,
+   "sample": {
+    "showreel": 1,
+    "t0": 35.6,
+    "t1": 43.9,
+    "poster": 41.5
+   },
+   "mark": "keep",
+   "when": "You set 2 to 4 rules, then prove each one later. The ticks land when you come back to them.",
+   "aka": [
+    "Tick List #60",
+    "Paper #73"
+   ]
+  },
+  {
+   "id": "cut-phase",
+   "group": "r-lists",
+   "kind": "visual",
+   "name": "Phase List",
+   "label": "A list kept on screen for a whole part of the reel. A header names the phase and the rows fill as you say each item, with the amounts you gave.",
+   "takes": [
+    "the phase number and name",
+    "the rows: a word and its amount",
+    "a sub-line under a row",
+    "a tick when it is done",
+    "when each row is said",
+    "when it slides away for another block"
+   ],
+   "farsi": "yes",
+   "used": "your own video",
+   "pairs": [
+    "whoosh",
+    "knock",
+    "plink"
+   ],
+   "like": [
+    "cut-checklist",
+    "cut-chapter-band"
+   ],
+   "cut": "K.phase",
+   "how": "K.phase(n, title, rows, {at, out, hide:[[t0,t1]]}). A row is {label, amount, at, sub, subAt, tickAt}. Create it BEFORE the full cards so they sit above it.",
+   "said": "on each phase, i want you to keep a list on the screen",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 227,
+   "sample": {
+    "showreel": 7,
+    "t0": 29.2,
+    "t1": 39.4,
+    "poster": 38.0
+   },
+   "mark": "keep",
+   "when": "A reel in phases (before, during, after) with items and amounts. One list per phase, rows in the order you say them, short words. A chapter band introduces the phase and this list takes over for the details. A phase can have two lists (between rounds, then the last match)."
+  },
+  {
+   "id": "cut-chips",
+   "group": "r-lists",
+   "kind": "visual",
+   "name": "Chips",
+   "label": "Options pop in one by one as you say them.",
+   "takes": [
+    "the options (up to 4)",
+    "when each one is said",
+    "grid or stack"
+   ],
+   "farsi": "yes",
+   "used": "your own video",
+   "pairs": [
+    "boop"
+   ],
+   "cut": "K.chips",
+   "how": "K.chips(options, {at, layout:\"grid2\"|\"stack\", out})",
+   "said": "Good",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 189,
+   "sample": {
+    "showreel": 1,
+    "t0": 10.8,
+    "t1": 17.6,
+    "poster": 12.9
+   },
+   "mark": "keep",
+   "when": "You list 3 or 4 short options.",
+   "like": [
+    "cut-checklist"
+   ]
+  },
+  {
+   "id": "cut-versus",
+   "group": "r-versus",
+   "kind": "visual",
+   "name": "Versus",
+   "label": "A split screen: two sides slide in and meet on a slanted seam. Add a verdict and the seam moves.",
+   "takes": [
+    "the two sides",
+    "the word between them",
+    "who wins"
+   ],
+   "farsi": "yes",
+   "used": "a full-screen card",
+   "pairs": [
+    "whoosh",
+    "thump",
+    "chime"
+   ],
+   "like": [
+    "strike-fix"
+   ],
+   "cut": "K.versus",
+   "how": "K.versus(a, b, {at, vs, win:\"a\"|\"b\"}). vs can be a not-equal sign.",
+   "said": "Amazing",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 205,
+   "sample": {
+    "showreel": 3,
+    "t0": 26.1,
+    "t1": 33.7,
+    "poster": 31.0
+   },
+   "mark": "keep",
+   "when": "A myth against a fact, a wrong way against a right way, A or B, or two things that are not equal.",
+   "aka": [
+    "Not Equal #174"
+   ]
+  },
+  {
+   "id": "strike-fix",
+   "group": "r-versus",
+   "kind": "visual",
+   "name": "Cross Out",
+   "label": "A wrong word is struck out with a clay line, and the right one is set in green.",
+   "takes": [
+    "the mistake",
+    "the fix",
+    "the timing"
+   ],
+   "farsi": "yes",
+   "used": "",
+   "pairs": [
+    "swish",
+    "plink"
+   ],
+   "clip": {
+    "sample": "strike-fix",
+    "t0": 0,
+    "t1": 3.6,
+    "speed": 1,
+    "hold": 0.9,
+    "w": 1080,
+    "h": 1920,
+    "fa": true
+   },
+   "no": 148,
+   "when": "One word you correct: not this, that.",
+   "how": "Not built. A clay line strikes the wrong word and the right one lands in green.",
+   "like": [
+    "cut-versus"
+   ]
+  },
+  {
+   "id": "cut-curve",
+   "group": "r-curves",
+   "kind": "visual",
+   "name": "Curve and Slope",
+   "label": "A force-time graph: the axes draw, a curve draws with a glowing head, and its slope is marked with its rise and run.",
+   "takes": [
+    "the two words on the axes",
+    "when the curve draws",
+    "the slope label"
+   ],
+   "farsi": "yes",
+   "used": "a full-screen card",
+   "pairs": [
+    "riser",
+    "boom",
+    "swish"
+   ],
+   "like": [
+    "cut-time-saved"
+   ],
+   "cut": "K.curve",
+   "how": "K.curve({at, out, yLabel, xLabel, curves:[{at, tone, x0, k}], slope:{at, label}})",
+   "said": "Good",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 211,
+   "sample": {
+    "showreel": 5,
+    "t0": 26.7,
+    "t1": 35.5,
+    "poster": 32.6
+   },
+   "mark": "keep",
+   "when": "Force over time, the rate of force development, fatigue, adaptation: anything with a curve. I suggest it without being asked.",
+   "aka": [
+    "Force Curve #165",
+    "Slope #166"
+   ]
+  },
+  {
+   "id": "cut-time-saved",
+   "group": "r-curves",
+   "kind": "visual",
+   "name": "Time Saved",
+   "label": "Two curves reach the same peak. The faster one gets there sooner and the time saved lights up on the axis.",
+   "takes": [
+    "the two labels",
+    "the share of the peak",
+    "the label for the time saved"
+   ],
+   "farsi": "yes",
+   "used": "a full-screen card",
+   "pairs": [
+    "riser",
+    "thump",
+    "chime"
+   ],
+   "like": [
+    "cut-curve"
+   ],
+   "cut": "K.curve",
+   "how": "K.curve({at, out, curves:[slow, fast], gap:{at, level, label}})",
+   "said": "Good",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 212,
+   "sample": {
+    "showreel": 5,
+    "t0": 36.7,
+    "t1": 45.7,
+    "poster": 43.8
+   },
+   "mark": "keep",
+   "when": "Two methods or two athletes reach the same peak, one sooner.",
+   "aka": [
+    "Same Peak #167"
+   ]
+  },
+  {
+   "id": "cut-effect",
+   "group": "r-curves",
+   "kind": "visual",
+   "name": "Effect",
+   "label": "One thing acts on another, drawn: what you eat and drink runs down an arrow into a meter, and the needle sweeps up with an overshoot and a ring.",
+   "takes": [
+    "the cause words (what you eat, what you drink)",
+    "the effect word (performance)",
+    "when each one is said",
+    "when the needle rises",
+    "any object in the two slots"
+   ],
+   "farsi": "yes",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "whoosh",
+    "riser",
+    "thump"
+   ],
+   "like": [
+    "cut-curve"
+   ],
+   "cut": "K.effect",
+   "how": "K.effect({at, cookAt, drinkAt, arrowAt, gaugeAt, riseAt, out, labels:{cook, drink, result}, top:1150}). The icons are a bowl and a bottle: change them for another cause. For another cause pass cookObj and drinkObj (object names, menu 255 and up): K.effect({..., cookObj:\"kettlebell\", drinkObj:\"pillow\", labels:{cook:\"...\", drink:\"...\", result:\"...\"}}).",
+   "said": "i loved the animation in 11th second",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 226,
+   "sample": {
+    "showreel": 7,
+    "t0": 13.6,
+    "t1": 20.6,
+    "poster": 18.9
+   },
+   "mark": "keep",
+   "when": "You say that one thing affects another, like what you eat and drink on match day affecting performance. Show the cause, the arrow and the effect, never just write the word. The meter has no numbers: it is a drawn idea.",
+   "alts": [
+    {
+     "k": "cut-effect",
+     "l": "Bowl and bottle",
+     "sample": {
+      "showreel": 7,
+      "t0": 13.6,
+      "t1": 20.6,
+      "poster": 18.9
+     }
+    },
+    {
+     "k": "cut-effect-objects",
+     "l": "Any object",
+     "sample": {
+      "showreel": 10,
+      "t0": 17.6,
+      "t1": 24.6,
+      "poster": 21.94
+     }
+    }
+   ]
+  },
+  {
+   "id": "cut-muscle-map",
+   "group": "r-body",
+   "kind": "visual",
+   "name": "Muscle Map",
+   "label": "The app's own body. Muscles light up as you say them, with a label, and the body turns round to show the back.",
+   "takes": [
+    "the muscles in order",
+    "when each one is said",
+    "front or back"
+   ],
+   "farsi": "yes",
+   "used": "a full-screen card",
+   "pairs": [
+    "ticks",
+    "thump",
+    "whoosh",
+    "chime"
+   ],
+   "like": [
+    "cut-joint-chain"
+   ],
+   "cut": "K.bodymap",
+   "how": "K.bodymap(steps, {at, out}). A step is {m, label, at, view}.",
+   "said": "Amazing. Use it whenever you talk about a place in the body",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 213,
+   "sample": {
+    "showreel": 5,
+    "t0": 67.2,
+    "t1": 78.5,
+    "poster": 70.9
+   },
+   "mark": "keep",
+   "when": "You name muscles. Each one lights as you say it and the body turns round for the back. Use it for any place in the body.",
+   "aka": [
+    "Light Up #168"
+   ]
+  },
+  {
+   "id": "cut-joint-chain",
+   "group": "r-body",
+   "kind": "visual",
+   "name": "Joint Chain",
+   "label": "Hip, knee and ankle light in order and a pulse runs down the leg.",
+   "takes": [
+    "hip, knee, ankle",
+    "when each one is said"
+   ],
+   "farsi": "yes",
+   "used": "a full-screen card",
+   "pairs": [
+    "ticks",
+    "swish",
+    "chime"
+   ],
+   "like": [
+    "cut-muscle-map"
+   ],
+   "cut": "K.bodymap",
+   "how": "K.bodymap(steps, {chain:true, at, out}) with m:\"ring:hip\"|\"ring:knee\"|\"ring:ankle\"",
+   "said": "Amazing",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 214,
+   "sample": {
+    "showreel": 5,
+    "t0": 79.2,
+    "t1": 87.3,
+    "poster": 85.6
+   },
+   "mark": "keep",
+   "when": "Hips, knees and ankles in order, like triple extension."
+  },
+  {
+   "id": "heartbeat",
+   "group": "r-body",
+   "kind": "visual",
+   "name": "Heartbeat",
+   "label": "A dot pulses with a ring, like a pulse. Or a heartbeat line scrolls under a number.",
+   "takes": [
+    "dot or line",
+    "the speed",
+    "the colour"
+   ],
+   "farsi": "none",
+   "used": "",
+   "pairs": [
+    "lub-dub"
+   ],
+   "clip": {
+    "t0": 0,
+    "t1": 0.3,
+    "speed": 0.25,
+    "crop": [
+     960,
+     480,
+     760
+    ]
+   },
+   "no": 38,
+   "alts": [
+    {
+     "k": "heartbeat",
+     "l": "Pulse"
+    },
+    {
+     "k": "lifeline",
+     "l": "Line"
+    }
+   ],
+   "when": "Heart rate, conditioning, recovery.",
+   "how": "Not built.",
+   "aka": [
+    "Lifeline #59"
+   ]
+  },
+  {
+   "id": "cut-court-steps",
+   "group": "r-court",
+   "kind": "visual",
+   "name": "Court Steps",
+   "label": "A court in 3D. A ball is struck, a runner takes a few steps to it and leaves ghosts, and numbers stand up.",
+   "takes": [
+    "when the ball is struck",
+    "the steps and their times",
+    "the two lines of text"
+   ],
+   "farsi": "yes",
+   "used": "a full-screen card",
+   "pairs": [
+    "footsteps",
+    "ball-hit"
+   ],
+   "like": [
+    "cut-court-distance"
+   ],
+   "cut": "K.courtSteps3d",
+   "how": "K.courtSteps3d({at, hit, steps, line1, line2, out})",
+   "said": "Loved",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 215,
+   "sample": {
+    "showreel": 2,
+    "t0": 38.5,
+    "t1": 45.4,
+    "poster": 43.3
+   },
+   "mark": "keep",
+   "when": "A few seconds, a few steps: speed, reaction, how far a player covers.",
+   "aka": [
+    "Blueprint #155",
+    "Streak #158",
+    "Tread #160"
+   ]
+  },
+  {
+   "id": "cut-court-distance",
+   "group": "r-court",
+   "kind": "visual",
+   "name": "Court Distance",
+   "label": "A court in 3D. A measuring line, a sprint along it and numbers rising at each mark.",
+   "takes": [
+    "the label",
+    "how far",
+    "when the sprint starts"
+   ],
+   "farsi": "yes",
+   "used": "a full-screen card",
+   "pairs": [
+    "riser",
+    "chime"
+   ],
+   "like": [
+    "cut-court-steps"
+   ],
+   "cut": "K.courtMeasure3d",
+   "how": "K.courtMeasure3d({at, label, from, to, value, unit, out})",
+   "said": "Loved",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 216,
+   "sample": {
+    "showreel": 2,
+    "t0": 45.5,
+    "t1": 52.1,
+    "poster": 50.6
+   },
+   "mark": "keep",
+   "when": "A distance you name: 5 m, 10 m, a sprint.",
+   "aka": [
+    "Ruler #37",
+    "Calipers #151",
+    "Metre Flags #156",
+    "Stretch #157"
+   ]
+  },
+  {
+   "id": "cut-angle",
+   "group": "r-court",
+   "kind": "visual",
+   "name": "Pivot",
+   "label": "The angle of a change of direction: the way in, the way out, and the turn measured.",
+   "takes": [
+    "the two directions",
+    "the label",
+    "the size"
+   ],
+   "farsi": "yes",
+   "used": "",
+   "pairs": [
+    "swish",
+    "plink"
+   ],
+   "clip": {
+    "sample": "cut-angle",
+    "t0": 0,
+    "t1": 3.4,
+    "speed": 1,
+    "hold": 0.9,
+    "w": 1080,
+    "h": 1920,
+    "fa": true
+   },
+   "no": 159,
+   "when": "A change of direction: the way in, the way out and the angle.",
+   "how": "Not built."
+  },
+  {
+   "id": "cut-word-behind",
+   "group": "r-behind",
+   "kind": "visual",
+   "name": "Word Behind",
+   "label": "One word appears behind your head, with the room dimmed. Needs you cut out.",
+   "takes": [
+    "the word",
+    "its colour",
+    "when it comes and goes"
+   ],
+   "farsi": "words",
+   "used": "behind you",
+   "pairs": [
+    "whoosh",
+    "boom"
+   ],
+   "like": [
+    "cut-hollow-word",
+    "cut-word-stack"
+   ],
+   "cut": "K.behind",
+   "how": "K.behind(seg, [{text, size, top}], {at, out, dim:0.45}). Needs the cut-out. No studio swap.",
+   "said": "Loved",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 194,
+   "sample": {
+    "showreel": 1,
+    "t0": 44.7,
+    "t1": 47.7,
+    "poster": 45.5
+   },
+   "mark": "keep",
+   "when": "The reveal: the one word the reel turns on. Once per reel unless it is the spine. Behind your head at your own size, the hair covering the bottom edge of the letters and the wall dimmed. Captions go off while it is on screen."
+  },
+  {
+   "id": "cut-word-stack",
+   "group": "r-behind",
+   "kind": "visual",
+   "name": "Word Stack",
+   "label": "Lines of type rise one by one behind you.",
+   "takes": [
+    "the lines",
+    "their colours",
+    "when each one rises"
+   ],
+   "farsi": "words",
+   "used": "behind you",
+   "pairs": [
+    "whoosh"
+   ],
+   "cut": "K.stack",
+   "how": "K.stack(seg, lines, {at, out, top, size}). Needs the cut-out.",
+   "said": "Good",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 195,
+   "sample": {
+    "showreel": 2,
+    "t0": 0.1,
+    "t1": 4.9,
+    "poster": 3.4
+   },
+   "mark": "keep",
+   "when": "A short echo above your head, behind it. No studio swap that sinks you."
+  },
+  {
+   "id": "cut-hollow-word",
+   "group": "r-behind",
+   "kind": "visual",
+   "name": "Hollow Word",
+   "label": "A giant hollow word draws on behind you, then can fill solid.",
+   "takes": [
+    "the word",
+    "when it turns solid",
+    "its size"
+   ],
+   "farsi": "words",
+   "used": "behind you",
+   "pairs": [
+    "whoosh",
+    "boom"
+   ],
+   "like": [
+    "cut-word-behind"
+   ],
+   "cut": "K.outline",
+   "how": "K.outline(seg, word, {at, fillAt, out, size}). Needs the cut-out.",
+   "said": "Loved",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 196,
+   "sample": {
+    "showreel": 2,
+    "t0": 5.2,
+    "t1": 9.4,
+    "poster": 6.4
+   },
+   "mark": "keep",
+   "when": "The one word as texture or as a reveal. It draws on, then fills solid on a beat.",
+   "aka": [
+    "Ghost Word #47"
+   ]
+  },
+  {
+   "id": "cut-drifting-rows",
+   "group": "r-behind",
+   "kind": "visual",
+   "name": "Drifting Rows",
+   "label": "Rows of one word slide slowly behind you at different speeds.",
+   "takes": [
+    "the word",
+    "the speed and direction of each row"
+   ],
+   "farsi": "words",
+   "used": "behind you",
+   "pairs": [],
+   "cut": "K.drift",
+   "how": "K.drift(seg, word, {at, out, rows}). Needs the cut-out.",
+   "said": "Loved",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 197,
+   "sample": {
+    "showreel": 2,
+    "t0": 9.7,
+    "t1": 14.9,
+    "poster": 12.0
+   },
+   "mark": "keep",
+   "when": "A beat where you stay still and the room needs life. It is texture, not text to read."
+  },
+  {
+   "id": "cut-studio-swap",
+   "group": "r-behind",
+   "kind": "visual",
+   "name": "Studio Swap",
+   "label": "The room turns into a studio colour and only you stay, at your own size.",
+   "takes": [
+    "the colour",
+    "how it opens",
+    "how far you sink"
+   ],
+   "farsi": "none",
+   "used": "behind you",
+   "pairs": [
+    "whoosh"
+   ],
+   "cut": "K.backdrop",
+   "how": "K.backdrop(seg, {at, out, tone, variant, lower:false}). Needs the cut-out. lower:true sinks you: do not use it.",
+   "said": "Good",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 198,
+   "sample": {
+    "showreel": 2,
+    "t0": 21.2,
+    "t1": 27.2,
+    "poster": 24.0
+   },
+   "mark": "keep",
+   "when": "A hinge of the reel when you want the room to become a colour. Pass lower:false: you said not to make you small and send you down, so never sink you to make room for type. Put words behind your head instead."
+  },
+  {
+   "id": "cut-soft-room",
+   "group": "r-behind",
+   "kind": "visual",
+   "name": "Soft Room",
+   "label": "The room goes soft and dark while you stay sharp.",
+   "takes": [
+    "how soft",
+    "how dark"
+   ],
+   "farsi": "none",
+   "used": "behind you",
+   "pairs": [],
+   "cut": "K.focus",
+   "how": "K.focus(seg, {at, out, blur, dim}). Needs the cut-out.",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 200,
+   "sample": {
+    "showreel": 2,
+    "t0": 34.1,
+    "t1": 38.4,
+    "poster": 36.5
+   },
+   "mark": "",
+   "when": "A quiet, serious line. The room goes soft and dark, you stay sharp. No verdict yet."
+  },
+  {
+   "id": "cut-chapter-band",
+   "group": "r-hinges",
+   "kind": "visual",
+   "name": "Chapter",
+   "label": "A clay band across your chest names each part: the number rolls like a counter and the title lands. As a card the whole screen goes clay.",
+   "takes": [
+    "the title",
+    "which part of how many",
+    "when it lands"
+   ],
+   "farsi": "yes",
+   "used": "your video or a full card",
+   "pairs": [
+    "whoosh",
+    "snare-roll",
+    "boom",
+    "thump"
+   ],
+   "like": [
+    "cut-question-card"
+   ],
+   "cut": "K.chapter",
+   "how": "K.chapter(n, title, {variant:\"band\"|\"card\", at, landAt, titleAt, total})",
+   "said": "You prefer this to the full card",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 187,
+   "sample": {
+    "showreel": 5,
+    "t0": 58.9,
+    "t1": 66.4,
+    "poster": 60.8
+   },
+   "mark": "keep",
+   "alts": [
+    {
+     "k": "cut-chapter-band",
+     "l": "Band on your video",
+     "sample": {
+      "showreel": 5,
+      "t0": 58.9,
+      "t1": 66.4,
+      "poster": 60.8
+     }
+    },
+    {
+     "k": "cut-chapter-card",
+     "l": "Full card",
+     "sample": {
+      "showreel": 5,
+      "t0": 46.8,
+      "t1": 50.1,
+      "poster": 48.9
+     }
+    }
+   ],
+   "when": "The reel is in parts: first, second, third. Two or three chapters at most. The band first, the card for a bigger break. Use it when you first introduce the parts; the Phase List takes over when you get into the details.",
+   "aka": [
+    "Chapter Rail #154",
+    "Full card #210"
+   ]
+  },
+  {
+   "id": "cut-question-card",
+   "group": "r-hinges",
+   "kind": "visual",
+   "name": "Question Card",
+   "label": "A full clay card with one line slammed as a stamp, while your voice carries on.",
+   "takes": [
+    "the lines",
+    "the one that is stamped",
+    "iris, push or clay wipe",
+    "a photo background"
+   ],
+   "farsi": "words",
+   "used": "a full-screen card",
+   "pairs": [
+    "whoosh",
+    "thump"
+   ],
+   "cut": "K.question",
+   "how": "K.question(lines, {look:\"clay\", wipeVariant:\"iris\", lineAt, emSize:214, plate:\"clay-low\"}). plate puts a photo under the card (menu 245 to 254); emSize shrinks the stamped line when it is long.",
+   "said": "Loved",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 203,
+   "sample": {
+    "showreel": 1,
+    "t0": 26.2,
+    "t1": 30.9,
+    "poster": 28.7
+   },
+   "mark": "keep",
+   "when": "A question or a hinge in the argument. A breather for the eye. Not right after a court card.",
+   "aka": [
+    "Three Tiers #146"
+   ],
+   "like": [
+    "cut-chapter-band"
+   ]
+  },
+  {
+   "id": "cut-cta",
+   "group": "r-hinges",
+   "kind": "visual",
+   "name": "Call to Action",
+   "label": "A comment bubble pops with the ask, and a small line under it.",
+   "takes": [
+    "the word",
+    "the small line under it",
+    "when it pulses"
+   ],
+   "farsi": "yes",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "cut": "K.cta",
+   "how": "K.cta(word, {variant:\"bubble\", sub, at, pulse, out})",
+   "said": "Good (the bubble)",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 193,
+   "sample": {
+    "showreel": 1,
+    "t0": 71.1,
+    "t1": 75.4,
+    "poster": 73.6
+   },
+   "mark": "keep",
+   "when": "The ask at the end: comment, follow, link."
+  },
+  {
+   "id": "cut-captions",
+   "group": "r-captions",
+   "kind": "visual",
+   "name": "Karaoke Captions",
+   "label": "One white line of 3 or 4 words in your caption band. The word you are saying lights up.",
+   "takes": [
+    "the lines",
+    "the spans where they hide",
+    "the colour of the lit word",
+    "the font"
+   ],
+   "farsi": "words",
+   "used": "your own video",
+   "pairs": [],
+   "cut": "K.captions",
+   "how": "K.captions(chunks, {look:\"karaoke\", font:\"vazirmatn\", hide:[[t0,t1], ...]}) (both are the defaults). Chunks come from tools/make_captions.py, with a fixes.json for the mistakes Whisper makes in Farsi.",
+   "said": "i prefer karaoke for my captions",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 230,
+   "sample": {
+    "showreel": 7,
+    "t0": 39.4,
+    "t1": 48.4,
+    "poster": 44.0
+   },
+   "mark": "keep",
+   "when": "Every reel. They go off while a big word is on screen (a full card, a word behind your head) and come back after. They never touch another text, and the Farsi is corrected by hand and read by you before it ships.",
+   "like": [
+    "cut-captions-pill",
+    "cut-captions-strip",
+    "cut-captions-glass"
+   ]
+  },
+  {
+   "id": "cut-captions-pill",
+   "group": "r-captions",
+   "kind": "visual",
+   "name": "Pill Captions",
+   "label": "Two or three words in a clay pill. The word you are saying gets a dark marker. This was the first style, in version 2 of the match-day reel.",
+   "takes": [
+    "the lines",
+    "the spans where they hide",
+    "the font"
+   ],
+   "farsi": "words",
+   "used": "your own video",
+   "pairs": [],
+   "like": [
+    "cut-captions"
+   ],
+   "cut": "K.captions",
+   "how": "K.captions(chunks, {look:\"pill\", hide:[[t0,t1]]}). The lines are cut to 3 words or 20 letters. On a clay picture the pill turns charcoal.",
+   "said": "for the captions, add all of the captions that you created, but we are using karaoke for now",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 232,
+   "sample": {
+    "showreel": 8,
+    "t0": 0.0,
+    "t1": 4.8,
+    "poster": 1.6
+   },
+   "when": "A loud caption that reads on any picture, like a label stuck on the video. Louder than the karaoke line, so it suits short, punchy reels. For the long talking reels you picked karaoke."
+  },
+  {
+   "id": "cut-captions-stamp",
+   "group": "r-captions",
+   "kind": "visual",
+   "name": "Stamp Captions",
+   "label": "One big word at a time in a tilted clay box, slammed on like a stamp. Little words (and, to, from) join the next word.",
+   "takes": [
+    "the lines",
+    "the spans where they hide",
+    "the font"
+   ],
+   "farsi": "words",
+   "used": "your own video",
+   "pairs": [],
+   "like": [
+    "cut-captions"
+   ],
+   "cut": "K.captions",
+   "how": "K.captions(chunks, {look:\"stamp\", hide:[[t0,t1]]}). The box tilts one way, then the other.",
+   "said": "for the captions, add all of the captions that you created, but we are using karaoke for now",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 233,
+   "sample": {
+    "showreel": 8,
+    "t0": 4.8,
+    "t1": 9.6,
+    "poster": 6.4
+   },
+   "when": "A hook, or a short reel with few words. Too tiring on a long talking reel, because nobody can read a sentence one word at a time. Keep it for 20 to 30 seconds."
+  },
+  {
+   "id": "cut-captions-strip",
+   "group": "r-captions",
+   "kind": "visual",
+   "name": "Paper Strip Captions",
+   "label": "Dark ink on a paper strip. The word you are saying gets a clay marker, like a highlighter.",
+   "takes": [
+    "the lines",
+    "the spans where they hide",
+    "the font"
+   ],
+   "farsi": "words",
+   "used": "your own video",
+   "pairs": [],
+   "like": [
+    "cut-captions"
+   ],
+   "cut": "K.captions",
+   "how": "K.captions(chunks, {look:\"strip\", hide:[[t0,t1]]}). Estedad 700 on paper; the marker is clay on any picture.",
+   "said": "for the captions, add all of the captions that you created, but we are using karaoke for now",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 234,
+   "sample": {
+    "showreel": 8,
+    "t0": 9.6,
+    "t1": 14.4,
+    "poster": 11.2
+   },
+   "when": "Calm, explaining parts. The paper keeps the line readable on any wall. Heavier than the glass look, lighter than the pill."
+  },
+  {
+   "id": "cut-captions-glass",
+   "group": "r-captions",
+   "kind": "visual",
+   "name": "Glass Captions",
+   "label": "Thin light type on a dark frosted plate. Quiet. The word you are saying turns clay.",
+   "takes": [
+    "the lines",
+    "the spans where they hide",
+    "the font"
+   ],
+   "farsi": "words",
+   "used": "your own video",
+   "pairs": [],
+   "like": [
+    "cut-captions"
+   ],
+   "cut": "K.captions",
+   "how": "K.captions(chunks, {look:\"glass\", hide:[[t0,t1]]}). Noto Sans Arabic 500; the plate blurs what is behind it.",
+   "said": "for the captions, add all of the captions that you created, but we are using karaoke for now",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 235,
+   "sample": {
+    "showreel": 8,
+    "t0": 14.4,
+    "t1": 19.2,
+    "poster": 16.0
+   },
+   "when": "Serious or technical parts, when the captions should not shout. The plate covers a little of the wall behind it."
+  },
+  {
+   "id": "cut-captions-editorial",
+   "group": "r-captions",
+   "kind": "visual",
+   "name": "Editorial Captions",
+   "label": "Big, thin Naskh type with no plate, two or three words at a time, like a magazine.",
+   "takes": [
+    "the lines",
+    "the spans where they hide",
+    "the font"
+   ],
+   "farsi": "words",
+   "used": "your own video",
+   "pairs": [],
+   "like": [
+    "cut-captions"
+   ],
+   "cut": "K.captions",
+   "how": "K.captions(chunks, {look:\"editorial\", hide:[[t0,t1]]}). Amiri 400 at about 130 px, cut to 3 words or 16 letters; clay-2 on the word, a soft shadow behind.",
+   "said": "for the captions, add all of the captions that you created, but we are using karaoke for now",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 236,
+   "sample": {
+    "showreel": 8,
+    "t0": 19.2,
+    "t1": 24.0,
+    "poster": 20.8
+   },
+   "when": "A story, an emotional line, a quote. Needs a calm wall behind it: with no plate, a busy picture eats the thin letters."
+  },
+  {
+   "id": "cut-font-vazirmatn",
+   "group": "r-fonts",
+   "kind": "visual",
+   "name": "Vazirmatn",
+   "label": "Clean and neutral: the font in use now. Black weight, a bold round zero. By Saber Rastikerdar. Free for business (SIL Open Font License).",
+   "takes": [
+    "the font",
+    "the weight"
+   ],
+   "farsi": "words",
+   "used": "your own video",
+   "pairs": [],
+   "like": [
+    "cut-captions"
+   ],
+   "cut": "K.captions",
+   "how": "K.captions(chunks, {}) uses it. font:\"vazirmatn\". In the kit as fonts/Vazirmatn-Variable.woff2.",
+   "said": "add other fonts, have a research and give me like 5-10 different fonts to choose",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 237,
+   "sample": {
+    "showreel": 8,
+    "t0": 24.0,
+    "t1": 31.2,
+    "poster": 25.6
+   },
+   "when": "The safe default: every digit and mark is right and nothing in it asks for attention. Every size in the kit was made for it."
+  },
+  {
+   "id": "cut-font-estedad",
+   "group": "r-fonts",
+   "kind": "visual",
+   "name": "Estedad",
+   "label": "Modern and a little geometric, friendly, with a bold round zero. By Amin Abedi, version 8.5 (March 2026), still updated. Free for business (SIL Open Font License).",
+   "takes": [
+    "the font",
+    "the weight"
+   ],
+   "farsi": "words",
+   "used": "your own video",
+   "pairs": [],
+   "like": [
+    "cut-captions"
+   ],
+   "cut": "K.captions",
+   "how": "K.captions(chunks, {font:\"estedad\"}). Weight 800; the kit sizes it to the same line width as Vazirmatn.",
+   "said": "lets look for some trend farsi fonts",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 238,
+   "sample": {
+    "showreel": 8,
+    "t0": 31.2,
+    "t1": 38.4,
+    "poster": 32.8
+   },
+   "when": "A fresher look than Vazirmatn with the same readability. The first one to try if you want a change."
+  },
+  {
+   "id": "cut-font-mikhak",
+   "group": "r-fonts",
+   "kind": "visual",
+   "name": "Mikhak",
+   "label": "Soft, round and half handwritten, with a bold round zero. By Amin Abedi. Free for business (SIL Open Font License). The download also has two dot styles, not used yet.",
+   "takes": [
+    "the font",
+    "the weight"
+   ],
+   "farsi": "words",
+   "used": "your own video",
+   "pairs": [],
+   "like": [
+    "cut-captions"
+   ],
+   "cut": "K.captions",
+   "how": "K.captions(chunks, {font:\"mikhak\"}). Black weight (900); Bold (700) is in the kit too.",
+   "said": "lets look for some trend farsi fonts",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 239,
+   "sample": {
+    "showreel": 8,
+    "t0": 38.4,
+    "t1": 45.6,
+    "poster": 40.0
+   },
+   "when": "Casual, personal reels: a story, lifestyle, a warm voice. Less formal than Vazirmatn."
+  },
+  {
+   "id": "cut-font-lalezar",
+   "group": "r-fonts",
+   "kind": "visual",
+   "name": "Lalezar",
+   "label": "Chunky vintage poster type, round and heavy, one weight only. By Borna Izadpanah (Google Fonts). Free for business (SIL Open Font License).",
+   "takes": [
+    "the font",
+    "the weight"
+   ],
+   "farsi": "words",
+   "used": "your own video",
+   "pairs": [],
+   "like": [
+    "cut-captions"
+   ],
+   "cut": "K.captions",
+   "how": "K.captions(chunks, {font:\"lalezar\"}). One weight (400).",
+   "said": "lets look for some trend farsi fonts",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 240,
+   "sample": {
+    "showreel": 8,
+    "t0": 45.6,
+    "t1": 52.800000000000004,
+    "poster": 47.2
+   },
+   "when": "Hooks, titles and short punchy reels. As a long caption line it is loud. Persian letters and digits only: a Latin word falls back to Vazirmatn."
+  },
+  {
+   "id": "cut-font-kufi",
+   "group": "r-fonts",
+   "kind": "visual",
+   "name": "Noto Kufi Arabic",
+   "label": "Wide, geometric Kufi, very strong. The kit sets it smaller so the line still fits. Google Noto project. Free for business (SIL Open Font License). Its zero is a small dot, so check your numbers.",
+   "takes": [
+    "the font",
+    "the weight"
+   ],
+   "farsi": "words",
+   "used": "your own video",
+   "pairs": [],
+   "like": [
+    "cut-captions"
+   ],
+   "cut": "K.captions",
+   "how": "K.captions(chunks, {font:\"kufi\"}). Black (900) at about 80 percent of the Vazirmatn size.",
+   "said": "lets look for some trend farsi fonts",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 241,
+   "sample": {
+    "showreel": 8,
+    "t0": 52.8,
+    "t1": 60.0,
+    "poster": 54.4
+   },
+   "when": "Serious, powerful statements and sports energy."
+  },
+  {
+   "id": "cut-font-notosans",
+   "group": "r-fonts",
+   "kind": "visual",
+   "name": "Noto Sans Arabic",
+   "label": "Neutral and very readable, the most standard of the eight. Google Noto project. Free for business (SIL Open Font License). Its zero is a small dot.",
+   "takes": [
+    "the font",
+    "the weight"
+   ],
+   "farsi": "words",
+   "used": "your own video",
+   "pairs": [],
+   "like": [
+    "cut-captions"
+   ],
+   "cut": "K.captions",
+   "how": "K.captions(chunks, {font:\"notosans\"}). Weight 800.",
+   "said": "lets look for some trend farsi fonts",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 242,
+   "sample": {
+    "showreel": 8,
+    "t0": 60.0,
+    "t1": 67.2,
+    "poster": 61.6
+   },
+   "when": "When you want captions nobody notices. It looks like the default Arabic type of most apps."
+  },
+  {
+   "id": "cut-font-playpen",
+   "group": "r-fonts",
+   "kind": "visual",
+   "name": "Playpen Sans Arabic",
+   "label": "Friendly and rounded with a hand-drawn feel. By TypeTogether (Google Fonts). Free for business (SIL Open Font License). Its zero is a tiny dot, so a number like ۳۰ is easy to misread.",
+   "takes": [
+    "the font",
+    "the weight"
+   ],
+   "farsi": "words",
+   "used": "your own video",
+   "pairs": [],
+   "like": [
+    "cut-captions"
+   ],
+   "cut": "K.captions",
+   "how": "K.captions(chunks, {font:\"playpen\"}). Weight 700.",
+   "said": "lets look for some trend farsi fonts",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 243,
+   "sample": {
+    "showreel": 8,
+    "t0": 67.2,
+    "t1": 74.4,
+    "poster": 68.8
+   },
+   "when": "A light-hearted reel. Not where amounts matter: the zero is easy to miss."
+  },
+  {
+   "id": "cut-font-amiri",
+   "group": "r-fonts",
+   "kind": "visual",
+   "name": "Amiri",
+   "label": "A classic Naskh serif, thin and elegant: the lightest of the eight at karaoke size. By Khaled Hosny and the Amiri project. Free for business (SIL Open Font License).",
+   "takes": [
+    "the font",
+    "the weight"
+   ],
+   "farsi": "words",
+   "used": "your own video",
+   "pairs": [],
+   "like": [
+    "cut-captions"
+   ],
+   "cut": "K.captions",
+   "how": "K.captions(chunks, {font:\"amiri\"}) or {look:\"editorial\"} (its own font). Regular and Bold are in the kit.",
+   "said": "lets look for some trend farsi fonts",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 244,
+   "sample": {
+    "showreel": 8,
+    "t0": 74.4,
+    "t1": 81.60000000000001,
+    "poster": 76.0
+   },
+   "when": "Best with the Editorial look at a big size. A quote or a story; avoid it on a busy picture."
+  },
+  {
+   "id": "cut-plate-clay-low",
+   "group": "r-plates",
+   "kind": "visual",
+   "name": "Clay Court Low",
+   "label": "The clay court from ground level: a white line running away across warm red clay, soft focus, no sky.",
+   "takes": [
+    "which card it sits under",
+    "how dark it is under the type",
+    "how far it pushes in"
+   ],
+   "farsi": "none",
+   "used": "a full-screen card",
+   "pairs": [],
+   "like": [
+    "cut-question-card",
+    "cut-number-slam"
+   ],
+   "cut": "K.plate",
+   "how": "K.question(lines, {look:\"clay\", plate:\"clay-low\"}); K.number(\"4\", {look:\"clay\", plate:\"clay-low\"}). Options: scrim 0 to 1 (how much it is darkened), push 0.07 (the slow zoom), origin. Photo in kit/assets/img/plate-clay-low.jpg, 1080 x 1920.",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 245,
+   "sample": {
+    "showreel": 9,
+    "t0": 0.0,
+    "t1": 4.2,
+    "poster": 2.6
+   },
+   "when": "Under a question card or a number when the reel is about the court, speed or distance, or any time you want the brand clay with a real texture instead of a flat colour. Replaces the old clay photo (the question card's court look now uses it). Keep type in the top two thirds.",
+   "said": "lets start with generating images that you think will be used the most, we can replace those old courts if you have new ideas",
+   "mark": "keep"
+  },
+  {
+   "id": "cut-plate-clay-corner",
+   "group": "r-plates",
+   "kind": "visual",
+   "name": "Clay Court Corner",
+   "label": "Looking down on a corner where two white lines meet on clay. The calmest of the clay plates: lots of empty surface.",
+   "takes": [
+    "which card it sits under",
+    "how dark it is under the type",
+    "how far it pushes in"
+   ],
+   "farsi": "none",
+   "used": "a full-screen card",
+   "pairs": [],
+   "like": [
+    "cut-question-card",
+    "cut-number-slam"
+   ],
+   "cut": "K.plate",
+   "how": "K.number(\"25\", {look:\"clay\", unit:\"...\", plate:\"clay-corner\"}). Options: scrim 0 to 1 (how much it is darkened), push 0.07 (the slow zoom), origin. Photo in kit/assets/img/plate-clay-corner.jpg, 1080 x 1920.",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 246,
+   "sample": {
+    "showreel": 9,
+    "t0": 24.0,
+    "t1": 28.4,
+    "poster": 26.73
+   },
+   "when": "Long or heavy type: a number with a unit, a question with a stamped line. The empty clay keeps the type clean. Good for a banana, a gram, an amount.",
+   "mark": "keep"
+  },
+  {
+   "id": "cut-plate-green-low",
+   "group": "r-plates",
+   "kind": "visual",
+   "name": "Green Court Low",
+   "label": "A dark green hard court from ground level, a white line running away. Serious and quiet.",
+   "takes": [
+    "which card it sits under",
+    "how dark it is under the type",
+    "how far it pushes in"
+   ],
+   "farsi": "none",
+   "used": "a full-screen card",
+   "pairs": [],
+   "like": [
+    "cut-question-card",
+    "cut-number-slam"
+   ],
+   "cut": "K.plate",
+   "how": "K.question(lines, {look:\"clay\", plate:\"green-low\"}). Options: scrim 0 to 1 (how much it is darkened), push 0.07 (the slow zoom), origin. Photo in kit/assets/img/plate-green-low.jpg, 1080 x 1920.",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 247,
+   "sample": {
+    "showreel": 9,
+    "t0": 28.4,
+    "t1": 34.4,
+    "poster": 32.12
+   },
+   "when": "A question or a statement that should feel calm and serious, in the brand green. Replaces the old green photo.",
+   "mark": "keep"
+  },
+  {
+   "id": "cut-plate-green-corner",
+   "group": "r-plates",
+   "kind": "visual",
+   "name": "Green Court Corner",
+   "label": "Looking down on a corner of white lines on a green court. Flat, clean, plenty of empty surface.",
+   "takes": [
+    "which card it sits under",
+    "how dark it is under the type",
+    "how far it pushes in"
+   ],
+   "farsi": "none",
+   "used": "a full-screen card",
+   "pairs": [],
+   "like": [
+    "cut-question-card",
+    "cut-number-slam"
+   ],
+   "cut": "K.plate",
+   "how": "K.number(\"4\", {look:\"clay\", plate:\"green-corner\"}). Options: scrim 0 to 1 (how much it is darkened), push 0.07 (the slow zoom), origin. Photo in kit/assets/img/plate-green-corner.jpg, 1080 x 1920.",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 248,
+   "sample": {
+    "showreel": 9,
+    "t0": 4.2,
+    "t1": 9.0,
+    "poster": 7.18
+   },
+   "when": "A number card in green, or any card where you want the green of your brand without a flat colour.",
+   "mark": "keep"
+  },
+  {
+   "id": "cut-plate-ball-on-line",
+   "group": "r-plates",
+   "kind": "visual",
+   "name": "Ball on the Line",
+   "label": "A worn tennis ball landing on a white clay line, a puff of red dust. A frozen moment in macro.",
+   "takes": [
+    "which card it sits under",
+    "how dark it is under the type",
+    "how far it pushes in"
+   ],
+   "farsi": "none",
+   "used": "a full-screen card",
+   "pairs": [],
+   "like": [
+    "cut-question-card",
+    "cut-number-slam"
+   ],
+   "cut": "K.plate",
+   "how": "K.chapter(2, \"...\", {variant:\"card\", look:\"clay\", plate:\"ball-on-line\"}). Options: scrim 0 to 1 (how much it is darkened), push 0.07 (the slow zoom), origin. Photo in kit/assets/img/plate-ball-on-line.jpg, 1080 x 1920.",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 249,
+   "sample": {
+    "showreel": 9,
+    "t0": 18.6,
+    "t1": 24.0,
+    "poster": 21.95
+   },
+   "when": "The hinge image for speed, reaction or a close call (in or out). A chapter card or a short statement about a moment. The ball sits low right: keep the type above it and the stamp off the ball. The ball is felt yellow-green, which is its own colour, not a graphic colour.",
+   "mark": "keep"
+  },
+  {
+   "id": "cut-plate-net-dark",
+   "group": "r-plates",
+   "kind": "visual",
+   "name": "Net in a Dark Hall",
+   "label": "The net and its white tape in a dark indoor hall, cool light, deep charcoal. Moody.",
+   "takes": [
+    "which card it sits under",
+    "how dark it is under the type",
+    "how far it pushes in"
+   ],
+   "farsi": "none",
+   "used": "a full-screen card",
+   "pairs": [],
+   "like": [
+    "cut-question-card",
+    "cut-number-slam"
+   ],
+   "cut": "K.plate",
+   "how": "K.question(lines, {look:\"ink\", plate:\"net-dark\"}). Options: scrim 0 to 1 (how much it is darkened), push 0.07 (the slow zoom), origin. Photo in kit/assets/img/plate-net-dark.jpg, 1080 x 1920.",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 250,
+   "sample": {
+    "showreel": 9,
+    "t0": 44.2,
+    "t1": 49.0,
+    "poster": 47.18
+   },
+   "when": "An ink card for a statement, a closer or the claim of a reel: the match, the pressure. White type reads well; stamps in clay show up.",
+   "mark": "keep"
+  },
+  {
+   "id": "cut-plate-stadium-dusk",
+   "group": "r-plates",
+   "kind": "visual",
+   "name": "Stadium at Dusk",
+   "label": "An empty stadium at dusk, blue-grey, floodlights on, the court in front. The one blue plate.",
+   "takes": [
+    "which card it sits under",
+    "how dark it is under the type",
+    "how far it pushes in"
+   ],
+   "farsi": "none",
+   "used": "a full-screen card",
+   "pairs": [],
+   "like": [
+    "cut-question-card",
+    "cut-number-slam"
+   ],
+   "cut": "K.plate",
+   "how": "K.chapter(3, \"...\", {variant:\"card\", look:\"ink\", plate:\"stadium-dusk\"}). Options: scrim 0 to 1 (how much it is darkened), push 0.07 (the slow zoom), origin. Photo in kit/assets/img/plate-stadium-dusk.jpg, 1080 x 1920.",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 251,
+   "sample": {
+    "showreel": 9,
+    "t0": 34.4,
+    "t1": 39.8,
+    "poster": 37.75
+   },
+   "when": "A chapter card for competition parts: before, during and after a match, a tournament day. Blue is not in your palette: use it as an occasional change of colour, with the ink look.",
+   "mark": "keep"
+  },
+  {
+   "id": "cut-plate-gym-dark",
+   "group": "r-plates",
+   "kind": "visual",
+   "name": "Gym, Dark",
+   "label": "A dark empty gym: rubber floor, a rack and plates in soft focus, cool light.",
+   "takes": [
+    "which card it sits under",
+    "how dark it is under the type",
+    "how far it pushes in"
+   ],
+   "farsi": "none",
+   "used": "a full-screen card",
+   "pairs": [],
+   "like": [
+    "cut-question-card",
+    "cut-number-slam"
+   ],
+   "cut": "K.plate",
+   "how": "K.number(\"70\", {look:\"ink\", unit:\"...\", plate:\"gym-dark\"}). Options: scrim 0 to 1 (how much it is darkened), push 0.07 (the slow zoom), origin. Photo in kit/assets/img/plate-gym-dark.jpg, 1080 x 1920.",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 252,
+   "sample": {
+    "showreel": 9,
+    "t0": 9.0,
+    "t1": 12.6,
+    "poster": 11.23
+   },
+   "when": "Strength and body topics: body weight, loads, training. An ink card with a number (the digits turn clay-2). It is a training plate: do not put it under food or court words.",
+   "mark": "keep"
+  },
+  {
+   "id": "cut-plate-gym-chalk",
+   "group": "r-plates",
+   "kind": "visual",
+   "name": "Gym, Chalk",
+   "label": "Chalk dust drifting in the dark over a rubber floor, a barbell in soft focus.",
+   "takes": [
+    "which card it sits under",
+    "how dark it is under the type",
+    "how far it pushes in"
+   ],
+   "farsi": "none",
+   "used": "a full-screen card",
+   "pairs": [],
+   "like": [
+    "cut-question-card",
+    "cut-number-slam"
+   ],
+   "cut": "K.plate",
+   "how": "K.number(\"40\", {look:\"ink\", unit:\"...\", plate:\"gym-chalk\"}). Options: scrim 0 to 1 (how much it is darkened), push 0.07 (the slow zoom), origin. Photo in kit/assets/img/plate-gym-chalk.jpg, 1080 x 1920.",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 253,
+   "sample": {
+    "showreel": 9,
+    "t0": 39.8,
+    "t1": 44.2,
+    "poster": 42.53
+   },
+   "when": "Effort, recovery, protein, heavy work. Best with a number or a stamp: thin white type gets lost in the dust, so use big digits (clay-2) or stamps.",
+   "mark": "keep"
+  },
+  {
+   "id": "cut-plate-paper",
+   "group": "r-plates",
+   "kind": "visual",
+   "name": "Paper",
+   "label": "A warm off-white paper with a faint chalk grain. No picture, only texture.",
+   "takes": [
+    "which card it sits under",
+    "how dark it is under the type",
+    "how far it pushes in"
+   ],
+   "farsi": "none",
+   "used": "a full-screen card",
+   "pairs": [],
+   "like": [
+    "cut-question-card",
+    "cut-number-slam"
+   ],
+   "cut": "K.plate",
+   "how": "K.list(items, {look:\"paper\", numbers:false, plate:\"paper\"}). Options: scrim 0 to 1 (how much it is darkened), push 0.07 (the slow zoom), origin. Photo in kit/assets/img/plate-paper.jpg, 1080 x 1920.",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 254,
+   "sample": {
+    "showreel": 9,
+    "t0": 12.6,
+    "t1": 18.6,
+    "poster": 16.32
+   },
+   "when": "Chapter cards, lists and checklists in the paper look, when you want dark type on a quiet page. The drum list with no numbers sits well on it.",
+   "mark": "keep"
+  },
+  {
+   "id": "cut-object",
+   "group": "r-objects",
+   "kind": "visual",
+   "name": "Object",
+   "label": "A real object, cut out of a photo, pops onto your chest while you say what it is. It comes in four ways: pops, drops and bounces, rises, or slides in from the side.",
+   "takes": [
+    "which object",
+    "when it comes in and goes",
+    "pop, drop, rise or slide",
+    "where and how big"
+   ],
+   "farsi": "none",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "cut-things"
+   ],
+   "cut": "K.object",
+   "how": "K.object(\"stopwatch\", {at, out, x:330, y:1280, w:430, h:430, enter:\"pop\"|\"drop\"|\"rise\"|\"slide\", from:\"left\"|\"right\", rot, float:true, rim:false}). x and y are the centre, w and h the box it fits in. rim:true gives black objects a thin light edge on a dark picture. Stay out of y 230-470 and right of x 915 below y 1171.",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 255,
+   "sample": {
+    "showreel": 10,
+    "t0": 0.0,
+    "t1": 3.4,
+    "poster": 2.11
+   },
+   "when": "You name a thing you can point at: a kettlebell, a stopwatch, a foam roller. One object at a time, beside your face or on your chest, never on your face. It is the picture of the word, so say the word first.",
+   "said": "i dont always talk about foods, think ahead, dont think back. im a s&C coach, i talk about training in the gym, strength, acceleration, decelration, recovery, injury, sport psychology, rest, effort, nutrition, time, force",
+   "alts": [
+    {
+     "k": "cut-object",
+     "l": "Pop",
+     "sample": {
+      "showreel": 10,
+      "t0": 0.0,
+      "t1": 3.4,
+      "poster": 2.11
+     }
+    },
+    {
+     "k": "cut-object-drop",
+     "l": "Drop",
+     "sample": {
+      "showreel": 10,
+      "t0": 3.4,
+      "t1": 6.8,
+      "poster": 5.51
+     }
+    },
+    {
+     "k": "cut-object-rise",
+     "l": "Rise",
+     "sample": {
+      "showreel": 10,
+      "t0": 6.8,
+      "t1": 10.2,
+      "poster": 8.91
+     }
+    },
+    {
+     "k": "cut-object-slide",
+     "l": "Slide",
+     "sample": {
+      "showreel": 10,
+      "t0": 10.2,
+      "t1": 13.6,
+      "poster": 12.31
+     }
+    }
+   ]
+  },
+  {
+   "id": "cut-things",
+   "group": "r-objects",
+   "kind": "visual",
+   "name": "Object Row",
+   "label": "A row of two to four objects. Each one pops in as you say it, with one word under it. A plus sign can sit between them. The first one you say is on the right, as Farsi reads.",
+   "takes": [
+    "the objects",
+    "the word under each",
+    "a plus between them",
+    "when each one is said"
+   ],
+   "farsi": "words",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "cut-object",
+    "cut-chips"
+   ],
+   "cut": "K.things",
+   "how": "K.things([{obj:\"water-bottle\", label:\"...\", at}, {obj:\"stopwatch\", label:\"...\", at}], {y:1230, cell:300, h:300, plus:true, out, enter:\"pop\"|\"drop\"|\"rise\", rim:false, labelSize:60}). The cell shrinks by itself so 4 objects fit.",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 256,
+   "sample": {
+    "showreel": 10,
+    "t0": 13.6,
+    "t1": 17.6,
+    "poster": 16.08
+   },
+   "when": "You list a few things you can show: water and half an hour, a kettlebell and a band, training and rest. One word under each, your word. Keep it on your chest, left of the buttons: the row stays inside x 60-915."
+  },
+  {
+   "id": "cut-obj-stopwatch",
+   "group": "r-objects",
+   "kind": "visual",
+   "name": "Stopwatch",
+   "label": "A classic stopwatch with a white dial and a clay-red second hand. Cut out of a generated photo, with a soft shadow.",
+   "takes": [
+    "where it sits",
+    "how big",
+    "the word under it"
+   ],
+   "farsi": "none",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "cut-object",
+    "cut-things"
+   ],
+   "cut": "K.object",
+   "how": "K.object(\"stopwatch\", {at, out, x, y, w, h}) or K.things([{obj:\"stopwatch\", label:\"...\", at}], {...}). File kit/assets/obj/stopwatch.webp (a cut-out with a baked shadow).",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 257,
+   "sample": {
+    "showreel": 10,
+    "t0": 24.6,
+    "t1": 27.8,
+    "poster": 26.1
+   },
+   "when": "Time: a sprint time, a reaction time, rest between sets, how long something takes. It sits next to the number you say."
+  },
+  {
+   "id": "cut-obj-barbell",
+   "group": "r-objects",
+   "kind": "visual",
+   "name": "Barbell",
+   "label": "A barbell loaded with black plates. Cut out of a generated photo, with a soft shadow.",
+   "takes": [
+    "where it sits",
+    "how big",
+    "the word under it"
+   ],
+   "farsi": "none",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "cut-object",
+    "cut-things"
+   ],
+   "cut": "K.object",
+   "how": "K.object(\"barbell\", {at, out, x, y, w, h}) or K.things([{obj:\"barbell\", label:\"...\", at}], {...}). File kit/assets/obj/barbell.webp (a cut-out with a baked shadow).",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 258,
+   "sample": {
+    "showreel": 10,
+    "t0": 27.8,
+    "t1": 31.0,
+    "poster": 29.3
+   },
+   "when": "Strength and force: heavy lifts, squat, deadlift, load. Wide, so give it a wide box (w 560, h 300)."
+  },
+  {
+   "id": "cut-obj-dumbbell",
+   "group": "r-objects",
+   "kind": "visual",
+   "name": "Dumbbell",
+   "label": "A black hex dumbbell with a steel handle. Cut out of a generated photo, with a soft shadow.",
+   "takes": [
+    "where it sits",
+    "how big",
+    "the word under it"
+   ],
+   "farsi": "none",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "cut-object",
+    "cut-things"
+   ],
+   "cut": "K.object",
+   "how": "K.object(\"dumbbell\", {at, out, x, y, w, h}) or K.things([{obj:\"dumbbell\", label:\"...\", at}], {...}). File kit/assets/obj/dumbbell.webp (a cut-out with a baked shadow).",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 259,
+   "sample": {
+    "showreel": 10,
+    "t0": 31.0,
+    "t1": 34.2,
+    "poster": 32.5
+   },
+   "when": "Gym strength work: one-arm and accessory lifts, shoulder and arm injury prevention. Wide: w 560."
+  },
+  {
+   "id": "cut-obj-kettlebell",
+   "group": "r-objects",
+   "kind": "visual",
+   "name": "Kettlebell",
+   "label": "A matte black kettlebell. Cut out of a generated photo, with a soft shadow.",
+   "takes": [
+    "where it sits",
+    "how big",
+    "the word under it"
+   ],
+   "farsi": "none",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "cut-object",
+    "cut-things"
+   ],
+   "cut": "K.object",
+   "how": "K.object(\"kettlebell\", {at, out, x, y, w, h}) or K.things([{obj:\"kettlebell\", label:\"...\", at}], {...}). File kit/assets/obj/kettlebell.webp (a cut-out with a baked shadow).",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 260,
+   "sample": {
+    "showreel": 10,
+    "t0": 34.2,
+    "t1": 37.4,
+    "poster": 35.7
+   },
+   "when": "Power and the hips: swings, acceleration, hinge work. A strong, round shape that fills its box."
+  },
+  {
+   "id": "cut-obj-band",
+   "group": "r-objects",
+   "kind": "visual",
+   "name": "Resistance Band",
+   "label": "A clay-red resistance band in a loose coil. Cut out of a generated photo, with a soft shadow.",
+   "takes": [
+    "where it sits",
+    "how big",
+    "the word under it"
+   ],
+   "farsi": "none",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "cut-object",
+    "cut-things"
+   ],
+   "cut": "K.object",
+   "how": "K.object(\"band\", {at, out, x, y, w, h}) or K.things([{obj:\"band\", label:\"...\", at}], {...}). File kit/assets/obj/band.webp (a cut-out with a baked shadow).",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 261,
+   "sample": {
+    "showreel": 10,
+    "t0": 37.4,
+    "t1": 40.6,
+    "poster": 38.9
+   },
+   "when": "Activation, warm-up, shoulder and hip injury prevention, rehab. It is clay-coloured, so it sits well on a dark or paper card."
+  },
+  {
+   "id": "cut-obj-cones",
+   "group": "r-objects",
+   "kind": "visual",
+   "name": "Cones",
+   "label": "Three terracotta training cones in a row. Cut out of a generated photo, with a soft shadow.",
+   "takes": [
+    "where it sits",
+    "how big",
+    "the word under it"
+   ],
+   "farsi": "none",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "cut-object",
+    "cut-things"
+   ],
+   "cut": "K.object",
+   "how": "K.object(\"cones\", {at, out, x, y, w, h}) or K.things([{obj:\"cones\", label:\"...\", at}], {...}). File kit/assets/obj/cones.webp (a cut-out with a baked shadow).",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 262,
+   "sample": {
+    "showreel": 10,
+    "t0": 40.6,
+    "t1": 43.8,
+    "poster": 42.1
+   },
+   "when": "Acceleration and deceleration, change of direction, distances to run. Pair it with the court motions."
+  },
+  {
+   "id": "cut-obj-shoe",
+   "group": "r-objects",
+   "kind": "visual",
+   "name": "Tennis Shoe",
+   "label": "A white tennis shoe with clay soles and laces. Cut out of a generated photo, with a soft shadow.",
+   "takes": [
+    "where it sits",
+    "how big",
+    "the word under it"
+   ],
+   "farsi": "none",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "cut-object",
+    "cut-things"
+   ],
+   "cut": "K.object",
+   "how": "K.object(\"shoe\", {at, out, x, y, w, h}) or K.things([{obj:\"shoe\", label:\"...\", at}], {...}). File kit/assets/obj/shoe.webp (a cut-out with a baked shadow).",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 263,
+   "sample": {
+    "showreel": 10,
+    "t0": 43.8,
+    "t1": 47.0,
+    "poster": 45.3
+   },
+   "when": "Footwork, deceleration, ankles, court movement. The one that ties the gym to the court."
+  },
+  {
+   "id": "cut-obj-racket",
+   "group": "r-objects",
+   "kind": "visual",
+   "name": "Racket",
+   "label": "A black tennis racket. Cut out of a generated photo, with a soft shadow.",
+   "takes": [
+    "where it sits",
+    "how big",
+    "the word under it"
+   ],
+   "farsi": "none",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "cut-object",
+    "cut-things"
+   ],
+   "cut": "K.object",
+   "how": "K.object(\"racket\", {at, out, x, y, w, h}) or K.things([{obj:\"racket\", label:\"...\", at}], {...}). File kit/assets/obj/racket.webp (a cut-out with a baked shadow).",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 264,
+   "sample": {
+    "showreel": 10,
+    "t0": 47.0,
+    "t1": 50.2,
+    "poster": 48.5
+   },
+   "when": "Tennis itself: the serve, power, the sport you train people for. Tall and thin: give it a tall box (w 380, h 560). Its strings are fine and only read on a light picture."
+  },
+  {
+   "id": "cut-obj-foam-roller",
+   "group": "r-objects",
+   "kind": "visual",
+   "name": "Foam Roller",
+   "label": "A dark green foam roller. Cut out of a generated photo, with a soft shadow.",
+   "takes": [
+    "where it sits",
+    "how big",
+    "the word under it"
+   ],
+   "farsi": "none",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "cut-object",
+    "cut-things"
+   ],
+   "cut": "K.object",
+   "how": "K.object(\"foam-roller\", {at, out, x, y, w, h}) or K.things([{obj:\"foam-roller\", label:\"...\", at}], {...}). File kit/assets/obj/foam-roller.webp (a cut-out with a baked shadow).",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 265,
+   "sample": {
+    "showreel": 10,
+    "t0": 50.2,
+    "t1": 53.4,
+    "poster": 51.7
+   },
+   "when": "Recovery and soreness, mobility. Wide: w 560. Dark green, so on a dark card it needs a light plate."
+  },
+  {
+   "id": "cut-obj-ice-pack",
+   "group": "r-objects",
+   "kind": "visual",
+   "name": "Ice Pack",
+   "label": "A blue gel ice pack with a black strap. Cut out of a generated photo, with a soft shadow.",
+   "takes": [
+    "where it sits",
+    "how big",
+    "the word under it"
+   ],
+   "farsi": "none",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "cut-object",
+    "cut-things"
+   ],
+   "cut": "K.object",
+   "how": "K.object(\"ice-pack\", {at, out, x, y, w, h}) or K.things([{obj:\"ice-pack\", label:\"...\", at}], {...}). File kit/assets/obj/ice-pack.webp (a cut-out with a baked shadow).",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 266,
+   "sample": {
+    "showreel": 10,
+    "t0": 53.4,
+    "t1": 56.6,
+    "poster": 54.9
+   },
+   "when": "Injury and swelling, cold recovery. The one blue object: use it where cold is the point."
+  },
+  {
+   "id": "cut-obj-hr-watch",
+   "group": "r-objects",
+   "kind": "visual",
+   "name": "Heart-Rate Watch",
+   "label": "A black sports watch with a clay strap and a plain dark screen. Cut out of a generated photo, with a soft shadow.",
+   "takes": [
+    "where it sits",
+    "how big",
+    "the word under it"
+   ],
+   "farsi": "none",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "cut-object",
+    "cut-things"
+   ],
+   "cut": "K.object",
+   "how": "K.object(\"hr-watch\", {at, out, x, y, w, h}) or K.things([{obj:\"hr-watch\", label:\"...\", at}], {...}). File kit/assets/obj/hr-watch.webp (a cut-out with a baked shadow).",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 267,
+   "sample": {
+    "showreel": 10,
+    "t0": 56.6,
+    "t1": 59.8,
+    "poster": 58.1
+   },
+   "when": "Effort and intensity: heart rate, monitoring, how hard a session was. The screen is blank on purpose: no numbers that could be wrong."
+  },
+  {
+   "id": "cut-obj-brain",
+   "group": "r-objects",
+   "kind": "visual",
+   "name": "Brain",
+   "label": "A clean model of a human brain. Cut out of a generated photo, with a soft shadow.",
+   "takes": [
+    "where it sits",
+    "how big",
+    "the word under it"
+   ],
+   "farsi": "none",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "cut-object",
+    "cut-things"
+   ],
+   "cut": "K.object",
+   "how": "K.object(\"brain\", {at, out, x, y, w, h}) or K.things([{obj:\"brain\", label:\"...\", at}], {...}). File kit/assets/obj/brain.webp (a cut-out with a baked shadow).",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 268,
+   "sample": {
+    "showreel": 10,
+    "t0": 59.8,
+    "t1": 63.0,
+    "poster": 61.3
+   },
+   "when": "Sport psychology: focus, decisions, mindset, pressure. The one object for the mind."
+  },
+  {
+   "id": "cut-obj-sled",
+   "group": "r-objects",
+   "kind": "visual",
+   "name": "Sled",
+   "label": "A black push sled with plates. Cut out of a generated photo, with a soft shadow.",
+   "takes": [
+    "where it sits",
+    "how big",
+    "the word under it"
+   ],
+   "farsi": "none",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "cut-object",
+    "cut-things"
+   ],
+   "cut": "K.object",
+   "how": "K.object(\"sled\", {at, out, x, y, w, h}) or K.things([{obj:\"sled\", label:\"...\", at}], {...}). File kit/assets/obj/sled.webp (a cut-out with a baked shadow).",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 269,
+   "sample": {
+    "showreel": 10,
+    "t0": 63.0,
+    "t1": 66.2,
+    "poster": 64.5
+   },
+   "when": "Acceleration and pushing force: the first steps, driving into the ground."
+  },
+  {
+   "id": "cut-obj-force-plate",
+   "group": "r-objects",
+   "kind": "visual",
+   "name": "Force Plate",
+   "label": "A thin black force plate with a cable. Cut out of a generated photo, with a soft shadow.",
+   "takes": [
+    "where it sits",
+    "how big",
+    "the word under it"
+   ],
+   "farsi": "none",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "cut-object",
+    "cut-things"
+   ],
+   "cut": "K.object",
+   "how": "K.object(\"force-plate\", {at, out, x, y, w, h}) or K.things([{obj:\"force-plate\", label:\"...\", at}], {...}). File kit/assets/obj/force-plate.webp (a cut-out with a baked shadow).",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 270,
+   "sample": {
+    "showreel": 10,
+    "t0": 66.2,
+    "t1": 69.4,
+    "poster": 67.7
+   },
+   "when": "Force and testing: jump tests, left and right differences, data. Flat and wide: w 560, h 300."
+  },
+  {
+   "id": "cut-obj-medicine-ball",
+   "group": "r-objects",
+   "kind": "visual",
+   "name": "Medicine Ball",
+   "label": "A black medicine ball with a clay band. Cut out of a generated photo, with a soft shadow.",
+   "takes": [
+    "where it sits",
+    "how big",
+    "the word under it"
+   ],
+   "farsi": "none",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "cut-object",
+    "cut-things"
+   ],
+   "cut": "K.object",
+   "how": "K.object(\"medicine-ball\", {at, out, x, y, w, h}) or K.things([{obj:\"medicine-ball\", label:\"...\", at}], {...}). File kit/assets/obj/medicine-ball.webp (a cut-out with a baked shadow).",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 271,
+   "sample": {
+    "showreel": 10,
+    "t0": 69.4,
+    "t1": 72.6,
+    "poster": 70.9
+   },
+   "when": "Rotational power, throws, core work, the power behind a serve or a forehand."
+  },
+  {
+   "id": "cut-obj-knee-brace",
+   "group": "r-objects",
+   "kind": "visual",
+   "name": "Knee Brace",
+   "label": "A black knee sleeve with side supports. Cut out of a generated photo, with a soft shadow.",
+   "takes": [
+    "where it sits",
+    "how big",
+    "the word under it"
+   ],
+   "farsi": "none",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "cut-object",
+    "cut-things"
+   ],
+   "cut": "K.object",
+   "how": "K.object(\"knee-brace\", {at, out, x, y, w, h}) or K.things([{obj:\"knee-brace\", label:\"...\", at}], {...}). File kit/assets/obj/knee-brace.webp (a cut-out with a baked shadow).",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 272,
+   "sample": {
+    "showreel": 10,
+    "t0": 72.6,
+    "t1": 75.8,
+    "poster": 74.1
+   },
+   "when": "Injury and return to play: the knee, rehab. Tall: give it a tall box (w 380, h 520)."
+  },
+  {
+   "id": "cut-obj-water-bottle",
+   "group": "r-objects",
+   "kind": "visual",
+   "name": "Water Bottle",
+   "label": "A clear water bottle with a dark green cap. Cut out of a generated photo, with a soft shadow.",
+   "takes": [
+    "where it sits",
+    "how big",
+    "the word under it"
+   ],
+   "farsi": "none",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "cut-object",
+    "cut-things"
+   ],
+   "cut": "K.object",
+   "how": "K.object(\"water-bottle\", {at, out, x, y, w, h}) or K.things([{obj:\"water-bottle\", label:\"...\", at}], {...}). File kit/assets/obj/water-bottle.webp (a cut-out with a baked shadow).",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 273,
+   "sample": {
+    "showreel": 10,
+    "t0": 75.8,
+    "t1": 79.0,
+    "poster": 77.3
+   },
+   "when": "Hydration and nutrition on match day and in training. Clear glass-like plastic: on a busy shirt it can get lost, so use a calm part of the picture."
+  },
+  {
+   "id": "cut-obj-pillow",
+   "group": "r-objects",
+   "kind": "visual",
+   "name": "Pillow",
+   "label": "A white pillow. Cut out of a generated photo, with a soft shadow.",
+   "takes": [
+    "where it sits",
+    "how big",
+    "the word under it"
+   ],
+   "farsi": "none",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "cut-object",
+    "cut-things"
+   ],
+   "cut": "K.object",
+   "how": "K.object(\"pillow\", {at, out, x, y, w, h}) or K.things([{obj:\"pillow\", label:\"...\", at}], {...}). File kit/assets/obj/pillow.webp (a cut-out with a baked shadow).",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 274,
+   "sample": {
+    "showreel": 10,
+    "t0": 79.0,
+    "t1": 82.2,
+    "poster": 80.5
+   },
+   "when": "Rest and sleep: recovery between sessions. White, so it needs a darker or coloured part of the picture behind it."
+  },
+  {
+   "id": "cut-obj-hurdle",
+   "group": "r-objects",
+   "kind": "visual",
+   "name": "Hurdle",
+   "label": "A black plyometric hurdle. Cut out of a generated photo, with a soft shadow.",
+   "takes": [
+    "where it sits",
+    "how big",
+    "the word under it"
+   ],
+   "farsi": "none",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "cut-object",
+    "cut-things"
+   ],
+   "cut": "K.object",
+   "how": "K.object(\"hurdle\", {at, out, x, y, w, h}) or K.things([{obj:\"hurdle\", label:\"...\", at}], {...}). File kit/assets/obj/hurdle.webp (a cut-out with a baked shadow).",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 275,
+   "sample": {
+    "showreel": 10,
+    "t0": 82.2,
+    "t1": 85.4,
+    "poster": 83.7
+   },
+   "when": "Jumps, plyometrics, deceleration, reactive strength."
+  },
+  {
+   "id": "cut-obj-massage-gun",
+   "group": "r-objects",
+   "kind": "visual",
+   "name": "Massage Gun",
+   "label": "A black percussion massage gun. Cut out of a generated photo, with a soft shadow.",
+   "takes": [
+    "where it sits",
+    "how big",
+    "the word under it"
+   ],
+   "farsi": "none",
+   "used": "your own video",
+   "pairs": [
+    "boop",
+    "thump"
+   ],
+   "like": [
+    "cut-object",
+    "cut-things"
+   ],
+   "cut": "K.object",
+   "how": "K.object(\"massage-gun\", {at, out, x, y, w, h}) or K.things([{obj:\"massage-gun\", label:\"...\", at}], {...}). File kit/assets/obj/massage-gun.webp (a cut-out with a baked shadow).",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 276,
+   "sample": {
+    "showreel": 10,
+    "t0": 85.4,
+    "t1": 88.6,
+    "poster": 86.9
+   },
+   "when": "Recovery and soreness. Tall: give it a tall box (w 420, h 520)."
+  },
+  {
+   "id": "signal-colours",
+   "group": "d-look",
+   "kind": "look",
+   "name": "Signal Colours",
+   "label": "Five colours, five jobs. Bone is normal, clay is the key word, green is the fix, grey is detail, a clay line is a mistake.",
+   "farsi": "yes",
+   "used": "every reel",
+   "swatches": [
+    [
+     "Bone",
+     "#F2EEE5"
+    ],
+    [
+     "Clay",
+     "#C7552F"
+    ],
+    [
+     "Green",
+     "#7FD6B0"
+    ],
+    [
+     "Grey",
+     "#8A8A8A"
+    ]
+   ],
+   "clip": {
+    "sample": "signal-colours",
+    "t0": 0,
+    "t1": 4.6,
+    "speed": 1,
+    "hold": 0.9,
+    "w": 1080,
+    "h": 1920,
+    "fa": true
+   },
+   "no": 175,
+   "when": "Every reel. It is the colour language.",
+   "how": "Bone is normal text, clay is the key word, green is the fix or done, grey is detail, a clay line is a mistake. They are the kit's tokens.",
+   "pairs": []
+  },
+  {
+   "id": "farsi-type",
+   "no": 225,
+   "kind": "rule",
+   "group": "d-look",
+   "name": "Farsi Type",
+   "farsi": "yes",
+   "used": "every reel",
+   "label": "Vazirmatn for every Farsi word: right to left, no capitals, no letter spacing, Persian digits, and each word moves as one piece. Barlow for Latin numbers and @amirardekanian.",
+   "when": "Every word on screen.",
+   "how": "Fonts: assets/fonts/Vazirmatn-Variable.woff2. K.fa(12) gives the Persian digits. Put &zwnj; where a word needs the half space. Counters get direction:ltr.",
+   "pairs": []
+  },
+  {
+   "id": "settle",
+   "group": "d-feel",
+   "kind": "feel",
+   "name": "Settle",
+   "label": "Fast arrival, long soft landing.",
+   "farsi": "none",
+   "used": "most entrances in the kit",
+   "ease": {
+    "fn": "outExpo"
+   },
+   "tech": "outExpo",
+   "no": 84,
+   "when": "Almost every entrance. The default.",
+   "how": "ease: \"expo.out\"",
+   "pairs": []
+  },
+  {
+   "id": "overshoot",
+   "group": "d-feel",
+   "kind": "feel",
+   "name": "Overshoot",
+   "label": "Goes past the mark, then settles back.",
+   "farsi": "none",
+   "used": "stamp pop and Tag",
+   "ease": {
+    "fn": "outBack"
+   },
+   "tech": "outBack",
+   "no": 85,
+   "when": "Something that should feel alive: a tag, a stamp, a tick.",
+   "how": "ease: \"back.out(1.8)\"",
+   "aka": [
+    "Rubber #87",
+    "Spring #90"
+   ],
+   "pairs": []
+  },
+  {
+   "id": "glide",
+   "group": "d-feel",
+   "kind": "feel",
+   "name": "Glide",
+   "label": "Slow, fast, slow.",
+   "farsi": "none",
+   "used": "the wipes",
+   "ease": {
+    "fn": "inOutCubic"
+   },
+   "tech": "inOutCubic",
+   "no": 86,
+   "when": "A move between two places: a card sliding, a wipe.",
+   "how": "ease: \"power3.inOut\"",
+   "pairs": []
+  },
+  {
+   "id": "bounce",
+   "group": "d-feel",
+   "kind": "feel",
+   "name": "Bounce",
+   "label": "Drops and bounces to rest.",
+   "farsi": "none",
+   "used": "the drop Stamp",
+   "ease": {
+    "fn": "outBounce"
+   },
+   "tech": "outBounce",
+   "no": 88,
+   "when": "A drop that lands with weight.",
+   "how": "ease: \"bounce.out\"",
+   "pairs": []
+  },
+  {
+   "id": "stagger",
+   "group": "d-feel",
+   "kind": "feel",
+   "name": "Stagger",
+   "label": "Start each piece a little after the last.",
+   "farsi": "none",
+   "used": "lists, rows and chips",
+   "ease": {
+    "stagger": true
+   },
+   "tech": "delay = index x 0.03 s",
+   "no": 91,
+   "when": "A row of things that start one after another.",
+   "how": "stagger: 0.08",
+   "pairs": []
+  },
+  {
+   "id": "anticipation",
+   "group": "d-rules",
+   "kind": "rule",
+   "name": "Sound Lock",
+   "label": "The sound goes on the frame the graphic lands. If it feels late, land the graphic one or two frames early.",
+   "farsi": "none",
+   "used": "every graphic with a sound",
+   "no": 94,
+   "when": "Every time a graphic lands.",
+   "how": "In build.py: sfx=[(E(t), \"thump\")] where t is the second the graphic lands (its landAt).",
+   "aka": [
+    "Cue Sheet #95"
+   ],
+   "pairs": []
+  },
+  {
+   "id": "whoosh",
+   "group": "s-sweeps",
+   "kind": "sound",
+   "name": "Whoosh",
+   "label": "A soft air sweep.",
+   "no": 122,
+   "when": "Under every wipe and slide. Start it as the move starts.",
+   "how": "sfx=[(E(t), \"whoosh\")]",
+   "page_audio": "whoosh.wav",
+   "file": "whoosh.wav",
+   "pairs": [],
+   "like": [
+    "swish"
+   ],
+   "dur": 0.75,
+   "vol": 0.28,
+   "track": 12,
+   "cut": "sfx"
+  },
+  {
+   "id": "swish",
+   "group": "s-sweeps",
+   "kind": "sound",
+   "name": "Swish",
+   "label": "A fast sweep that travels right to left.",
+   "no": 123,
+   "when": "A whip cut or a quick slide. Faster and brighter than the whoosh.",
+   "how": "sfx=[(E(t), \"swish\")]",
+   "aka": [
+    "Swipe #182",
+    "Zip #124"
+   ],
+   "pairs": [],
+   "like": [
+    "whoosh"
+   ],
+   "file": "swish.mp3",
+   "dur": 0.48,
+   "vol": 0.25,
+   "track": 22,
+   "cut": "sfx"
+  },
+  {
+   "id": "inhale",
+   "group": "s-sweeps",
+   "kind": "sound",
+   "name": "Inhale",
+   "label": "A quick reverse swell that pulls into the next scene.",
+   "no": 125,
+   "when": "A zoom or an iris that pulls the viewer into the next scene.",
+   "how": "sfx=[(E(t), \"inhale\")]",
+   "aka": [
+    "Rush #121"
+   ],
+   "pairs": [],
+   "file": "inhale.mp3",
+   "dur": 0.38,
+   "vol": 0.21,
+   "track": 23,
+   "cut": "sfx"
+  },
+  {
+   "id": "glassline",
+   "group": "s-sweeps",
+   "kind": "sound",
+   "name": "Glassline",
+   "label": "A glassy tone that climbs while something draws.",
+   "no": 127,
+   "when": "Under a curve, a line or a court drawing itself.",
+   "how": "sfx=[(E(t), \"glassline\")]",
+   "pairs": [],
+   "file": "glassline.mp3",
+   "dur": 2.14,
+   "vol": 0.15,
+   "track": 24,
+   "cut": "sfx"
+  },
+  {
+   "id": "riser",
+   "group": "s-builds",
+   "kind": "sound",
+   "name": "Riser",
+   "label": "A rising swoosh that builds to a hit.",
+   "no": 120,
+   "when": "About two seconds before a big landing: a number, a verdict, a chapter.",
+   "how": "sfx=[(E(t), \"riser\")]",
+   "pairs": [],
+   "file": "riser.mp3",
+   "dur": 2.38,
+   "vol": 0.22,
+   "track": 25,
+   "cut": "sfx"
+  },
+  {
+   "id": "snare-roll",
+   "group": "s-builds",
+   "kind": "sound",
+   "name": "Snare Roll",
+   "label": "A fast roll that builds tension.",
+   "no": 101,
+   "when": "Under the number odometer. Place it so it ends on the landing.",
+   "how": "sfx=[(E(t), \"snare-roll\")]",
+   "pairs": [],
+   "file": "snare-roll.mp3",
+   "dur": 1.37,
+   "vol": 0.47,
+   "track": 26,
+   "cut": "sfx"
+  },
+  {
+   "id": "thump",
+   "group": "s-hits",
+   "kind": "sound",
+   "name": "Thump",
+   "label": "A soft low knock under a hit.",
+   "low": true,
+   "no": 102,
+   "when": "Under every stamp, tag and landing. The default hit.",
+   "how": "sfx=[(E(t), \"thump\")]",
+   "aka": [
+    "Kick #96"
+   ],
+   "pairs": [],
+   "like": [
+    "boom"
+   ],
+   "file": "thump.mp3",
+   "dur": 1.01,
+   "vol": 0.52,
+   "track": 27,
+   "cut": "sfx"
+  },
+  {
+   "id": "boom",
+   "group": "s-hits",
+   "kind": "sound",
+   "name": "Boom",
+   "label": "A deep, low explosion.",
+   "low": true,
+   "no": 129,
+   "when": "The big moment: the number slam, a chapter card, the answer.",
+   "how": "sfx=[(E(t), \"boom\")]",
+   "aka": [
+    "Blast #131"
+   ],
+   "pairs": [],
+   "like": [
+    "thump",
+    "crash"
+   ],
+   "file": "boom.mp3",
+   "dur": 1.63,
+   "vol": 0.66,
+   "track": 28,
+   "cut": "sfx"
+  },
+  {
+   "id": "crash",
+   "group": "s-hits",
+   "kind": "sound",
+   "name": "Crash",
+   "label": "A bright cymbal splash.",
+   "no": 130,
+   "when": "A finale: the last word, the verdict.",
+   "how": "sfx=[(E(t), \"crash\")]",
+   "pairs": [],
+   "file": "crash.mp3",
+   "dur": 3.0,
+   "vol": 0.53,
+   "track": 29,
+   "cut": "sfx"
+  },
+  {
+   "id": "drop",
+   "group": "s-hits",
+   "kind": "sound",
+   "name": "Drop",
+   "label": "Silence, then kick, boom and crash together.",
+   "low": true,
+   "no": 133,
+   "when": "The one hinge of the reel. Once.",
+   "how": "sfx=[(E(t), \"drop\")]",
+   "pairs": [],
+   "file": "drop.mp3",
+   "dur": 2.6,
+   "vol": 0.55,
+   "track": 30,
+   "cut": "sfx"
+  },
+  {
+   "id": "knock",
+   "group": "s-hits",
+   "kind": "sound",
+   "name": "Knock",
+   "label": "The wooden knock when a letter lands.",
+   "no": 115,
+   "when": "A drum item turning, a word dropping in.",
+   "how": "sfx=[(E(t), \"knock\")]",
+   "pairs": [],
+   "file": "knock.mp3",
+   "dur": 1.83,
+   "vol": 0.3,
+   "track": 31,
+   "cut": "sfx"
+  },
+  {
+   "id": "click",
+   "group": "s-ticks",
+   "kind": "sound",
+   "name": "Click",
+   "label": "A tactile switch click.",
+   "no": 134,
+   "when": "A small thing appearing or switching: a chip, a list row.",
+   "how": "sfx=[(E(t), \"click\")]",
+   "aka": [
+    "Clatter #136"
+   ],
+   "pairs": [],
+   "file": "click.mp3",
+   "dur": 0.62,
+   "vol": 0.33,
+   "track": 32,
+   "cut": "sfx"
+  },
+  {
+   "id": "ticks",
+   "group": "s-ticks",
+   "kind": "sound",
+   "name": "Ticks",
+   "label": "Fast tiny ticks, like a ruler printing.",
+   "no": 135,
+   "when": "A drum turning, a measuring line, numbers counting.",
+   "how": "sfx=[(E(t), \"ticks\")]",
+   "pairs": [],
+   "file": "ticks.mp3",
+   "dur": 0.6,
+   "vol": 0.29,
+   "track": 33,
+   "cut": "sfx"
+  },
+  {
+   "id": "plink",
+   "group": "s-ticks",
+   "kind": "sound",
+   "name": "Plink",
+   "label": "Three light plucks for ticking things off.",
+   "no": 119,
+   "when": "A checklist ticking, a fix landing.",
+   "how": "sfx=[(E(t), \"plink\")]",
+   "aka": [
+    "Pluck #110"
+   ],
+   "pairs": [],
+   "file": "plink.mp3",
+   "dur": 1.93,
+   "vol": 0.29,
+   "track": 34,
+   "cut": "sfx"
+  },
+  {
+   "id": "boop",
+   "group": "s-ticks",
+   "kind": "sound",
+   "name": "Boop",
+   "label": "A small round blip.",
+   "no": 118,
+   "when": "A small pop: a bubble, a stamp popping, a chip.",
+   "how": "sfx=[(E(t), \"boop\")]",
+   "aka": [
+    "Bubble #117",
+    "Peep #138",
+    "Pixels #137"
+   ],
+   "pairs": [],
+   "file": "boop.mp3",
+   "dur": 1.98,
+   "vol": 0.3,
+   "track": 35,
+   "cut": "sfx"
+  },
+  {
+   "id": "chime",
+   "group": "s-bells",
+   "kind": "sound",
+   "name": "Chime",
+   "label": "A bell chord that rings out.",
+   "no": 113,
+   "when": "A win or a result: the verdict turns green, the loop closes.",
+   "how": "sfx=[(E(t), \"chime\")]",
+   "aka": [
+    "Bell #112",
+    "Notify #181"
+   ],
+   "pairs": [],
+   "like": [
+    "ping"
+   ],
+   "file": "chime.mp3",
+   "dur": 3.8,
+   "vol": 0.37,
+   "track": 36,
+   "cut": "sfx"
+  },
+  {
+   "id": "ping",
+   "group": "s-bells",
+   "kind": "sound",
+   "name": "Ping",
+   "label": "A single high bell note.",
+   "no": 114,
+   "when": "A small win: one item done.",
+   "how": "sfx=[(E(t), \"ping\")]",
+   "pairs": [],
+   "like": [
+    "chime"
+   ],
+   "file": "ping.mp3",
+   "dur": 3.66,
+   "vol": 0.29,
+   "track": 37,
+   "cut": "sfx"
+  },
+  {
+   "id": "footsteps",
+   "group": "s-sport",
+   "kind": "sound",
+   "name": "Footsteps",
+   "label": "Four sneaker steps on a hard court, two with a squeak.",
+   "no": 176,
+   "when": "A runner on the court graphic. Four steps, two with a squeak.",
+   "how": "sfx=[(E(t), \"footsteps\")]",
+   "pairs": [],
+   "file": "footsteps.mp3",
+   "dur": 1.38,
+   "vol": 0.47,
+   "track": 38,
+   "cut": "sfx"
+  },
+  {
+   "id": "ball-hit",
+   "group": "s-sport",
+   "kind": "sound",
+   "name": "Ball Hit",
+   "label": "A racket hitting a tennis ball, first hard, then soft.",
+   "no": 177,
+   "when": "The strike in the court graphic.",
+   "how": "sfx=[(E(t), \"ball-hit\")]",
+   "pairs": [],
+   "file": "ball-hit.mp3",
+   "dur": 1.34,
+   "vol": 0.51,
+   "track": 39,
+   "cut": "sfx"
+  },
+  {
+   "id": "ball-bounce",
+   "group": "s-sport",
+   "kind": "sound",
+   "name": "Ball Bounce",
+   "label": "A ball bouncing three times, each bounce lower and quicker.",
+   "no": 178,
+   "when": "A ball bouncing three times, each one lower.",
+   "how": "sfx=[(E(t), \"ball-bounce\")]",
+   "pairs": [],
+   "file": "ball-bounce.mp3",
+   "dur": 1.0,
+   "vol": 0.37,
+   "track": 40,
+   "cut": "sfx"
+  },
+  {
+   "id": "clank",
+   "group": "s-sport",
+   "kind": "sound",
+   "name": "Clank",
+   "label": "A weight plate touching a barbell, twice, the second one lighter.",
+   "no": 179,
+   "when": "Gym talk: loading a bar, a plate touching the barbell.",
+   "how": "sfx=[(E(t), \"clank\")]",
+   "pairs": [],
+   "file": "clank.mp3",
+   "dur": 1.64,
+   "vol": 0.44,
+   "track": 41,
+   "cut": "sfx"
+  },
+  {
+   "id": "thud-drop",
+   "group": "s-sport",
+   "kind": "sound",
+   "name": "Thud Drop",
+   "label": "A heavy plate dropped on a rubber floor.",
+   "low": true,
+   "no": 180,
+   "when": "A heavy plate dropped on a rubber floor: heavy, hard landings.",
+   "how": "sfx=[(E(t), \"thud-drop\")]",
+   "pairs": [],
+   "file": "thud-drop.mp3",
+   "dur": 0.64,
+   "vol": 0.6,
+   "track": 42,
+   "cut": "sfx"
+  },
+  {
+   "id": "lub-dub",
+   "group": "s-sport",
+   "kind": "sound",
+   "name": "Lub-Dub",
+   "label": "Two soft thumps, like a pulse.",
+   "low": true,
+   "no": 132,
+   "when": "The heartbeat graphic: heart rate, recovery.",
+   "how": "sfx=[(E(t), \"lub-dub\")]",
+   "pairs": [],
+   "file": "lub-dub.mp3",
+   "dur": 1.46,
+   "vol": 0.37,
+   "track": 43,
+   "cut": "sfx"
+  },
+  {
+   "id": "groove",
+   "group": "s-music",
+   "kind": "sound",
+   "name": "Groove",
+   "label": "A bass line that bounces with the kick.",
+   "low": true,
+   "no": 103,
+   "when": "A music bed under a reel, if you want one. You marked it Keep.",
+   "how": "sfx=[(E(t), \"groove\")]",
+   "pairs": [],
+   "file": "groove.mp3",
+   "dur": 2.09,
+   "vol": 0.14,
+   "track": 44,
+   "cut": "sfx"
+  }
+ ],
+ "retired": [
+  {
+   "id": "full-stop",
+   "no": 1,
+   "name": "Full Stop",
+   "into": "cut-iris",
+   "intoName": "Iris"
+  },
+  {
+   "id": "slab",
+   "no": 2,
+   "name": "Slab",
+   "into": "cut-clay-wipe",
+   "intoName": "Clay Wipe"
+  },
+  {
+   "id": "portal",
+   "no": 3,
+   "name": "Portal",
+   "into": "cut-iris",
+   "intoName": "Iris"
+  },
+  {
+   "id": "static",
+   "no": 4,
+   "name": "Static",
+   "why": "A glitch look. Not your style."
+  },
+  {
+   "id": "clamshell",
+   "no": 5,
+   "name": "Clamshell",
+   "why": "A split-open reveal. Not needed."
+  },
+  {
+   "id": "whiplash",
+   "no": 6,
+   "name": "Whiplash",
+   "into": "cut-whip-cut",
+   "intoName": "Whip Cut"
+  },
+  {
+   "id": "venetian",
+   "no": 8,
+   "name": "Venetian",
+   "into": "cut-slice",
+   "intoName": "Slice"
+  },
+  {
+   "id": "pinhole",
+   "no": 9,
+   "name": "Pinhole",
+   "into": "cut-iris",
+   "intoName": "Iris"
+  },
+  {
+   "id": "shatter",
+   "no": 10,
+   "name": "Shatter",
+   "into": "cut-slice",
+   "intoName": "Slice"
+  },
+  {
+   "id": "tunnel",
+   "no": 11,
+   "name": "Tunnel",
+   "into": "cut-zoom-through",
+   "intoName": "Zoom Through"
+  },
+  {
+   "id": "mosaic",
+   "no": 12,
+   "name": "Mosaic",
+   "why": "A pixel effect. Not your style."
+  },
+  {
+   "id": "flipcard",
+   "no": 13,
+   "name": "Flipcard",
+   "why": "A card flip. No use in a talking video."
+  },
+  {
+   "id": "tumble",
+   "no": 15,
+   "name": "Tumble",
+   "into": "rise",
+   "intoName": "Word Entrance"
+  },
+  {
+   "id": "pop",
+   "no": 16,
+   "name": "Pop",
+   "into": "rise",
+   "intoName": "Word Entrance"
+  },
+  {
+   "id": "swing",
+   "no": 17,
+   "name": "Swing",
+   "why": "A serif letter swinging in. Latin only."
+  },
+  {
+   "id": "monolith",
+   "no": 19,
+   "name": "Monolith",
+   "why": "A 3D block title. Too heavy for a talking video."
+  },
+  {
+   "id": "punch-in",
+   "no": 20,
+   "name": "Punch In",
+   "into": "rise",
+   "intoName": "Word Entrance"
+  },
+  {
+   "id": "thud",
+   "no": 21,
+   "name": "Thud",
+   "into": "rise",
+   "intoName": "Word Entrance"
+  },
+  {
+   "id": "bullseye",
+   "no": 22,
+   "name": "Bullseye",
+   "why": "Abstract shape. It says nothing about training."
+  },
+  {
+   "id": "quarter-turn",
+   "no": 23,
+   "name": "Quarter Turn",
+   "why": "Abstract shape. It says nothing about training."
+  },
+  {
+   "id": "pills",
+   "no": 24,
+   "name": "Pills",
+   "why": "Abstract shape. It says nothing about training."
+  },
+  {
+   "id": "gravity",
+   "no": 25,
+   "name": "Gravity",
+   "why": "Abstract shape. It says nothing about training."
+  },
+  {
+   "id": "dot-pop",
+   "no": 26,
+   "name": "Dot Pop",
+   "why": "Abstract. The ring burst already lives in Tag and Number Slam."
+  },
+  {
+   "id": "slash",
+   "no": 27,
+   "name": "Slash",
+   "why": "Abstract shape. It says nothing about training."
+  },
+  {
+   "id": "ripple",
+   "no": 28,
+   "name": "Ripple",
+   "why": "Abstract. The ring burst already lives in Tag and Number Slam."
+  },
+  {
+   "id": "twist",
+   "no": 29,
+   "name": "Twist",
+   "why": "Abstract shape. It says nothing about training."
+  },
+  {
+   "id": "tip-over",
+   "no": 30,
+   "name": "Tip Over",
+   "why": "Abstract shape. It says nothing about training."
+  },
+  {
+   "id": "spinner",
+   "no": 31,
+   "name": "Spinner",
+   "why": "Abstract shape. It says nothing about training."
+  },
+  {
+   "id": "sweep",
+   "no": 32,
+   "name": "Sweep",
+   "why": "Abstract shape. It says nothing about training."
+  },
+  {
+   "id": "pinpoint",
+   "no": 33,
+   "name": "Pinpoint",
+   "why": "Abstract shape. It says nothing about training."
+  },
+  {
+   "id": "squash",
+   "no": 34,
+   "name": "Squash",
+   "why": "A bouncing ball. Not about training."
+  },
+  {
+   "id": "tremor",
+   "no": 35,
+   "name": "Tremor",
+   "why": "A floor ripple. Not needed."
+  },
+  {
+   "id": "dust",
+   "no": 36,
+   "name": "Dust",
+   "why": "Specks where a letter lands. Not needed."
+  },
+  {
+   "id": "ruler",
+   "no": 37,
+   "name": "Ruler",
+   "into": "cut-court-distance",
+   "intoName": "Court Distance"
+  },
+  {
+   "id": "hop",
+   "no": 39,
+   "name": "Hop",
+   "why": "A ball hopping across a title. Not needed."
+  },
+  {
+   "id": "afterglow",
+   "no": 40,
+   "name": "Afterglow",
+   "why": "A ring and a glow after a landing. Not needed."
+  },
+  {
+   "id": "spring-lab",
+   "no": 41,
+   "name": "Spring Lab",
+   "why": "An app-demo widget."
+  },
+  {
+   "id": "trefoil",
+   "no": 42,
+   "name": "Trefoil",
+   "why": "A 3D knot. Not about training."
+  },
+  {
+   "id": "spin-kick",
+   "no": 43,
+   "name": "Spin Kick",
+   "why": "A 3D knot. Not about training."
+  },
+  {
+   "id": "x-ray",
+   "no": 44,
+   "name": "X-Ray",
+   "why": "A scan line on a 3D knot."
+  },
+  {
+   "id": "dive",
+   "no": 45,
+   "name": "Dive",
+   "why": "A camera flying through a 3D knot."
+  },
+  {
+   "id": "orbit",
+   "no": 46,
+   "name": "Orbit",
+   "why": "A 3D knot with satellites."
+  },
+  {
+   "id": "ghost-word",
+   "no": 47,
+   "name": "Ghost Word",
+   "into": "cut-hollow-word",
+   "intoName": "Hollow Word"
+  },
+  {
+   "id": "big-bang",
+   "no": 48,
+   "name": "Big Bang",
+   "why": "Particles. Too busy for a talking video."
+  },
+  {
+   "id": "current",
+   "no": 49,
+   "name": "Current",
+   "why": "Particles. Too busy for a talking video."
+  },
+  {
+   "id": "assembly",
+   "no": 50,
+   "name": "Assembly",
+   "why": "Particles. Too busy for a talking video."
+  },
+  {
+   "id": "supernova",
+   "no": 51,
+   "name": "Supernova",
+   "why": "Particles. Too busy for a talking video."
+  },
+  {
+   "id": "bento",
+   "no": 52,
+   "name": "Bento",
+   "why": "A generic app card layout."
+  },
+  {
+   "id": "pulse-line",
+   "no": 53,
+   "name": "Pulse Line",
+   "into": "ring-counter",
+   "intoName": "Stat Chart"
+  },
+  {
+   "id": "switch",
+   "no": 55,
+   "name": "Switch",
+   "why": "An app-demo widget."
+  },
+  {
+   "id": "scrub",
+   "no": 56,
+   "name": "Scrub",
+   "why": "An app-demo widget."
+  },
+  {
+   "id": "skyline",
+   "no": 57,
+   "name": "Skyline",
+   "into": "ring-counter",
+   "intoName": "Stat Chart"
+  },
+  {
+   "id": "odometer",
+   "no": 58,
+   "name": "Odometer",
+   "into": "cut-number-slam",
+   "intoName": "Number Slam"
+  },
+  {
+   "id": "lifeline",
+   "no": 59,
+   "name": "Lifeline",
+   "into": "heartbeat",
+   "intoName": "Heartbeat"
+  },
+  {
+   "id": "tick-list",
+   "no": 60,
+   "name": "Tick List",
+   "into": "cut-checklist",
+   "intoName": "Checklist"
+  },
+  {
+   "id": "pointer",
+   "no": 61,
+   "name": "Pointer",
+   "why": "An app-demo widget."
+  },
+  {
+   "id": "curve-lab",
+   "no": 62,
+   "name": "Curve Lab",
+   "why": "An animator's tool, not a graphic."
+  },
+  {
+   "id": "keyframes",
+   "no": 63,
+   "name": "Keyframes",
+   "why": "An animator's tool, not a graphic."
+  },
+  {
+   "id": "shutter",
+   "no": 64,
+   "name": "Shutter",
+   "why": "A renderer finish. It is not used on your footage."
+  },
+  {
+   "id": "jolt",
+   "no": 65,
+   "name": "Jolt",
+   "why": "A renderer finish. It is not used on your footage. The number slam has its own shake."
+  },
+  {
+   "id": "halo",
+   "no": 66,
+   "name": "Halo",
+   "why": "A renderer finish. It is not used on your footage."
+  },
+  {
+   "id": "prism",
+   "no": 67,
+   "name": "Prism",
+   "why": "A renderer finish. It is not used on your footage."
+  },
+  {
+   "id": "film",
+   "no": 68,
+   "name": "Film",
+   "why": "A renderer finish. It is not used on your footage."
+  },
+  {
+   "id": "vignette",
+   "no": 69,
+   "name": "Vignette",
+   "why": "A renderer finish. It is not used on your footage."
+  },
+  {
+   "id": "slate",
+   "no": 70,
+   "name": "Slate",
+   "why": "Broadcast furniture. Instagram's own buttons cover the edges."
+  },
+  {
+   "id": "dot-grid",
+   "no": 71,
+   "name": "Dot Grid",
+   "why": "A background. The diagram card has its own faint grid."
+  },
+  {
+   "id": "paper",
+   "no": 73,
+   "name": "Paper",
+   "into": "cut-checklist",
+   "intoName": "Checklist"
+  },
+  {
+   "id": "ink-coral",
+   "no": 74,
+   "name": "Ink and Coral",
+   "why": "Another palette. Yours is clay and green."
+  },
+  {
+   "id": "coral-block",
+   "no": 75,
+   "name": "Coral Block",
+   "why": "Another palette. The clay card does this."
+  },
+  {
+   "id": "primary-paper",
+   "no": 76,
+   "name": "Primary Paper",
+   "why": "Another palette. Yours is clay and green."
+  },
+  {
+   "id": "cobalt-deep",
+   "no": 77,
+   "name": "Cobalt Deep",
+   "why": "Another palette. Yours is clay and green."
+  },
+  {
+   "id": "night-spectrum",
+   "no": 78,
+   "name": "Night Spectrum",
+   "why": "Another palette. Yours is clay and green."
+  },
+  {
+   "id": "daylight-ui",
+   "no": 79,
+   "name": "Daylight UI",
+   "why": "Another palette. Yours is clay and green."
+  },
+  {
+   "id": "colour-plates",
+   "no": 80,
+   "name": "Colour Plates",
+   "why": "Another palette. Yours is clay and green."
+  },
+  {
+   "id": "heavy-italic",
+   "no": 81,
+   "name": "Heavy and Italic",
+   "why": "Latin fonts. Your reels use Vazirmatn (see Farsi Type)."
+  },
+  {
+   "id": "mono-tag",
+   "no": 82,
+   "name": "Mono Tag",
+   "why": "Latin fonts. Your reels use Vazirmatn (see Farsi Type)."
+  },
+  {
+   "id": "ui-sans",
+   "no": 83,
+   "name": "UI Sans",
+   "why": "Latin fonts. Your reels use Vazirmatn (see Farsi Type)."
+  },
+  {
+   "id": "rubber",
+   "no": 87,
+   "name": "Rubber",
+   "into": "overshoot",
+   "intoName": "Overshoot"
+  },
+  {
+   "id": "windup",
+   "no": 89,
+   "name": "Windup",
+   "why": "Not used in the kit."
+  },
+  {
+   "id": "spring",
+   "no": 90,
+   "name": "Spring",
+   "into": "overshoot",
+   "intoName": "Overshoot"
+  },
+  {
+   "id": "beat-grid",
+   "no": 92,
+   "name": "Beat Grid",
+   "why": "There is no music bed in your reels."
+  },
+  {
+   "id": "downbeat",
+   "no": 93,
+   "name": "Downbeat",
+   "why": "There is no music bed in your reels."
+  },
+  {
+   "id": "cue-sheet",
+   "no": 95,
+   "name": "Cue Sheet",
+   "into": "anticipation",
+   "intoName": "Sound Lock"
+  },
+  {
+   "id": "kick",
+   "no": 96,
+   "name": "Kick",
+   "into": "thump",
+   "intoName": "Thump"
+  },
+  {
+   "id": "clap",
+   "no": 97,
+   "name": "Clap",
+   "why": "Beat music. /cut adds no music."
+  },
+  {
+   "id": "snap",
+   "no": 98,
+   "name": "Snap",
+   "why": "Beat music. /cut adds no music."
+  },
+  {
+   "id": "hat",
+   "no": 99,
+   "name": "Hat",
+   "why": "Beat music. /cut adds no music."
+  },
+  {
+   "id": "sizzle",
+   "no": 100,
+   "name": "Sizzle",
+   "why": "Beat music. /cut adds no music."
+  },
+  {
+   "id": "undertow",
+   "no": 104,
+   "name": "Undertow",
+   "why": "Music bed. /cut adds none."
+  },
+  {
+   "id": "wobble",
+   "no": 105,
+   "name": "Wobble",
+   "why": "Music bed. /cut adds none."
+  },
+  {
+   "id": "cushion",
+   "no": 106,
+   "name": "Cushion",
+   "why": "Music bed. /cut adds none."
+  },
+  {
+   "id": "stab",
+   "no": 107,
+   "name": "Stab",
+   "why": "A musical chord hit. Thump does the job."
+  },
+  {
+   "id": "staircase",
+   "no": 108,
+   "name": "Staircase",
+   "why": "Musical flourish."
+  },
+  {
+   "id": "last-word",
+   "no": 109,
+   "name": "Last Word",
+   "why": "Musical flourish."
+  },
+  {
+   "id": "pluck",
+   "no": 110,
+   "name": "Pluck",
+   "into": "plink",
+   "intoName": "Plink"
+  },
+  {
+   "id": "run",
+   "no": 111,
+   "name": "Run",
+   "why": "Musical flourish."
+  },
+  {
+   "id": "bell",
+   "no": 112,
+   "name": "Bell",
+   "into": "chime",
+   "intoName": "Chime"
+  },
+  {
+   "id": "roll-call",
+   "no": 116,
+   "name": "Roll Call",
+   "why": "Snare Roll does the job."
+  },
+  {
+   "id": "bubble",
+   "no": 117,
+   "name": "Bubble",
+   "into": "boop",
+   "intoName": "Boop"
+  },
+  {
+   "id": "rush",
+   "no": 121,
+   "name": "Rush",
+   "into": "inhale",
+   "intoName": "Inhale"
+  },
+  {
+   "id": "zip",
+   "no": 124,
+   "name": "Zip",
+   "into": "swish",
+   "intoName": "Swish"
+  },
+  {
+   "id": "scanner",
+   "no": 126,
+   "name": "Scanner",
+   "why": "A sci-fi sweep."
+  },
+  {
+   "id": "slide",
+   "no": 128,
+   "name": "Slide",
+   "why": "Follows a slider. No slider here."
+  },
+  {
+   "id": "blast",
+   "no": 131,
+   "name": "Blast",
+   "into": "boom",
+   "intoName": "Boom"
+  },
+  {
+   "id": "clatter",
+   "no": 136,
+   "name": "Clatter",
+   "into": "click",
+   "intoName": "Click"
+  },
+  {
+   "id": "pixels",
+   "no": 137,
+   "name": "Pixels",
+   "into": "boop",
+   "intoName": "Boop"
+  },
+  {
+   "id": "peep",
+   "no": 138,
+   "name": "Peep",
+   "into": "boop",
+   "intoName": "Boop"
+  },
+  {
+   "id": "stutter",
+   "no": 139,
+   "name": "Stutter",
+   "why": "A glitch sound. Not your style."
+  },
+  {
+   "id": "flup",
+   "no": 140,
+   "name": "Flup",
+   "why": "A card-flip sound. The card flip is gone."
+  },
+  {
+   "id": "vacuum",
+   "no": 141,
+   "name": "Vacuum",
+   "why": "A mix trick for music."
+  },
+  {
+   "id": "pump",
+   "no": 142,
+   "name": "Pump",
+   "why": "A mix trick for music."
+  },
+  {
+   "id": "space",
+   "no": 143,
+   "name": "Space",
+   "why": "A mix trick for music."
+  },
+  {
+   "id": "tally",
+   "no": 144,
+   "name": "Tally",
+   "into": "cut-number-slam",
+   "intoName": "Number Slam"
+  },
+  {
+   "id": "tiers",
+   "no": 146,
+   "name": "Three Tiers",
+   "into": "cut-question-card",
+   "intoName": "Question Card"
+  },
+  {
+   "id": "key-words",
+   "no": 147,
+   "name": "On Cue",
+   "why": "Caption-like: words as they are said. You add the captions yourself."
+  },
+  {
+   "id": "marker",
+   "no": 149,
+   "name": "Highlighter",
+   "why": "A highlighter needs text on screen. Your words are in your captions."
+  },
+  {
+   "id": "arrow",
+   "no": 150,
+   "name": "Arrow",
+   "why": "A small drawing part. The graphics that need arrows already have them."
+  },
+  {
+   "id": "bracket",
+   "no": 151,
+   "name": "Calipers",
+   "into": "cut-court-distance",
+   "intoName": "Court Distance"
+  },
+  {
+   "id": "label-line",
+   "no": 152,
+   "name": "Callout",
+   "why": "The body map already has its own labels."
+  },
+  {
+   "id": "chain",
+   "no": 153,
+   "name": "Chain Reaction",
+   "into": "cut-steps",
+   "intoName": "Steps"
+  },
+  {
+   "id": "chapters",
+   "no": 154,
+   "name": "Chapter Rail",
+   "into": "cut-chapter-band",
+   "intoName": "Chapter"
+  },
+  {
+   "id": "court",
+   "no": 155,
+   "name": "Blueprint",
+   "into": "cut-court-steps",
+   "intoName": "Court Steps"
+  },
+  {
+   "id": "metre-marks",
+   "no": 156,
+   "name": "Metre Flags",
+   "into": "cut-court-distance",
+   "intoName": "Court Distance"
+  },
+  {
+   "id": "scale-bar",
+   "no": 157,
+   "name": "Stretch",
+   "into": "cut-court-distance",
+   "intoName": "Court Distance"
+  },
+  {
+   "id": "sprint-trace",
+   "no": 158,
+   "name": "Streak",
+   "into": "cut-court-steps",
+   "intoName": "Court Steps"
+  },
+  {
+   "id": "footfalls",
+   "no": 160,
+   "name": "Tread",
+   "into": "cut-court-steps",
+   "intoName": "Court Steps"
+  },
+  {
+   "id": "figure",
+   "no": 161,
+   "name": "Silhouette",
+   "why": "You dropped it."
+  },
+  {
+   "id": "pose-strip",
+   "no": 162,
+   "name": "Phases",
+   "why": "You dropped it."
+  },
+  {
+   "id": "force-arrow",
+   "no": 163,
+   "name": "Push",
+   "why": "Same family as Ground Push, which you dropped."
+  },
+  {
+   "id": "ground-reaction",
+   "no": 164,
+   "name": "Ground Push",
+   "why": "You dropped it."
+  },
+  {
+   "id": "force-curve",
+   "no": 165,
+   "name": "Force Curve",
+   "into": "cut-curve",
+   "intoName": "Curve and Slope"
+  },
+  {
+   "id": "slope-line",
+   "no": 166,
+   "name": "Slope",
+   "into": "cut-curve",
+   "intoName": "Curve and Slope"
+  },
+  {
+   "id": "same-peak",
+   "no": 167,
+   "name": "Same Peak",
+   "into": "cut-time-saved",
+   "intoName": "Time Saved"
+  },
+  {
+   "id": "muscle-map",
+   "no": 168,
+   "name": "Light Up",
+   "into": "cut-muscle-map",
+   "intoName": "Muscle Map"
+  },
+  {
+   "id": "not-equal",
+   "no": 174,
+   "name": "Not Equal",
+   "into": "cut-versus",
+   "intoName": "Versus"
+  },
+  {
+   "id": "notify",
+   "no": 181,
+   "name": "Notify",
+   "into": "chime",
+   "intoName": "Chime"
+  },
+  {
+   "id": "swipe",
+   "no": 182,
+   "name": "Swipe",
+   "into": "swish",
+   "intoName": "Swish"
+  },
+  {
+   "id": "duck",
+   "no": 183,
+   "name": "Duck",
+   "why": "A mix trick for music."
+  },
+  {
+   "id": "cut-stamp-mask",
+   "no": 191,
+   "name": "Stamp Mask",
+   "why": "You dropped it."
+  },
+  {
+   "id": "cut-head-glow",
+   "no": 201,
+   "name": "Head Glow",
+   "why": "You dropped it."
+  },
+  {
+   "id": "cut-light-sweep",
+   "no": 202,
+   "name": "Light Sweep",
+   "why": "You dropped it."
+  },
+  {
+   "id": "cut-drum",
+   "no": 206,
+   "name": "Drum",
+   "into": "cut-drum-video",
+   "intoName": "Drum"
+  },
+  {
+   "id": "cut-quote-page",
+   "no": 207,
+   "name": "Quote Page",
+   "why": "You dropped it."
+  },
+  {
+   "id": "cut-steps-card",
+   "no": 208,
+   "name": "Steps Card",
+   "into": "cut-steps",
+   "intoName": "Steps"
+  },
+  {
+   "id": "cut-loop-card",
+   "no": 209,
+   "name": "Loop Card",
+   "into": "cut-loop",
+   "intoName": "Loop"
+  },
+  {
+   "id": "cut-chapter-card",
+   "no": 210,
+   "name": "Chapter Card",
+   "into": "cut-chapter-band",
+   "intoName": "Chapter"
+  },
+  {
+   "id": "cut-whip-wipe",
+   "no": 222,
+   "name": "Whip Wipe",
+   "why": "You dropped it."
+  }
+ ]
+}

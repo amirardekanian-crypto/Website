@@ -6,6 +6,17 @@
   font-weight: 100 900;
   font-display: block;
 }
+/* caption fonts (SIL OFL, see assets/fonts/LICENSES.md): used only by K.captions({font}), loaded only when a caption uses them */
+@font-face { font-family: "Estedad"; src: url("fonts/Estedad-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: "Mikhak"; src: url("fonts/Mikhak-Bold.woff2") format("woff2"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Mikhak"; src: url("fonts/Mikhak-Black.woff2") format("woff2"); font-weight: 900; font-display: block; }
+@font-face { font-family: "Lalezar"; src: url("fonts/Lalezar-Regular.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Noto Kufi Arabic"; src: url("fonts/NotoKufiArabic-Bold.woff2") format("woff2"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Noto Kufi Arabic"; src: url("fonts/NotoKufiArabic-Black.woff2") format("woff2"); font-weight: 900; font-display: block; }
+@font-face { font-family: "Noto Sans Arabic"; src: url("fonts/NotoSansArabic-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: "Playpen Sans Arabic"; src: url("fonts/PlaypenSansArabic-Variable.woff2") format("woff2"); font-weight: 100 800; font-display: block; }
+@font-face { font-family: "Amiri"; src: url("fonts/Amiri-Regular.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Amiri"; src: url("fonts/Amiri-Bold.woff2") format("woff2"); font-weight: 700; font-display: block; }
 :root {
   --k-accent: #c7552f; /* clay: look here */
   --k-accent2: #e06b43; /* clay on dark */
@@ -1755,3 +1766,222 @@ body {
   padding: 0 0.1em 0.2em;
   direction: rtl;
 }
+
+/* captions: karaoke (K.captions) */
+.k-capw { position: absolute; left: 0; top: 282px; width: 1080px; display: flex; justify-content: center; z-index: 60; pointer-events: none; direction: rtl; }
+.k-capk { display: inline-block; color: #fff; font: 900 76px/1.3 "Vazirmatn", sans-serif; letter-spacing: 0; white-space: nowrap; visibility: hidden; opacity: 0;
+  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.55), 0 0 28px rgba(0, 0, 0, 0.55); }
+.k-capk.k-capclay { text-shadow: 0 3px 0 rgba(0, 0, 0, 0.3); }
+.k-capk { font-synthesis: none; }
+/* the other looks (K.captions({look}) ): his menu holds all six, karaoke is the one he uses */
+.k-capk.k-cap-pill { background: #c7552f; color: #fff; padding: 14px 44px 20px; border-radius: 60px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); text-shadow: none; line-height: 1.15; }
+.k-capk.k-cap-pill.k-capclay { background: #16161a; }
+.k-cap-pill .k-capx { padding: 0 10px; border-radius: 30px; }
+.k-capk.k-cap-stamp { background: #c7552f; color: #fff; padding: 6px 60px 22px; box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.4); text-shadow: none; line-height: 1.1; }
+.k-capk.k-cap-stamp.k-capclay { background: #16161a; }
+.k-capk.k-cap-strip { background: #f2eee5; color: #1a1a1a; padding: 6px 40px 14px; border-radius: 10px; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35); text-shadow: none; line-height: 1.4; }
+.k-cap-strip .k-capx { padding: 0 14px 4px; border-radius: 8px; }
+.k-capk.k-cap-glass { background: rgba(14, 14, 18, 0.66); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #f2eee5; padding: 10px 44px 16px; border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.18); text-shadow: none; line-height: 1.45; }
+.k-capk.k-cap-editorial { color: #f2eee5; text-shadow: 0 3px 22px rgba(0, 0, 0, 0.72), 0 2px 0 rgba(0, 0, 0, 0.45); line-height: 1.05; word-spacing: -0.1em; }
+
+/* phase list (K.phase) */
+.k-ph { position: absolute; z-index: 12; direction: rtl; }
+.k-phh { position: absolute; left: 0; top: 0; width: 100%; height: 90px; display: flex; direction: rtl; align-items: stretch; background: #c7552f; color: #fff;
+  border-radius: 16px; overflow: hidden; box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.3); }
+.k-phn { flex: none; width: 90px; display: grid; place-items: center; background: #16161a; color: #e06b43; font: 900 54px/1 "Vazirmatn", sans-serif; }
+.k-pht { flex: 1; display: flex; align-items: center; padding: 0 28px; font: 900 50px/1 "Vazirmatn", sans-serif; }
+.k-phr { position: absolute; left: 0; width: 100%; height: 84px; display: flex; direction: rtl; align-items: center; justify-content: space-between; padding: 0 30px;
+  background: #faf7f2; color: #1a1a1a; border-radius: 16px; box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.28); }
+.k-phl { font: 800 45px/1 "Vazirmatn", sans-serif; white-space: nowrap; }
+.k-pha { font: 800 38px/1 "Vazirmatn", sans-serif; color: #b04a27; white-space: nowrap; direction: rtl; }
+.k-phs { position: absolute; right: 22px; height: 54px; display: flex; align-items: center; padding: 0 26px; background: rgba(22, 22, 26, 0.92); color: #e9e4da;
+  font: 700 33px/1 "Vazirmatn", sans-serif; border-radius: 12px; white-space: nowrap; direction: rtl; }
+.k-phk { position: absolute; left: -24px; width: 52px; height: 52px; z-index: 2; }
+.k-phk svg { width: 100%; height: 100%; display: block; }
+.k-phk circle { fill: #0e4a36; stroke: #faf7f2; stroke-width: 3; }
+.k-phk path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* effect (K.effect) */
+.k-fx { position: absolute; z-index: 12; background: rgba(22, 22, 26, 0.86); border-radius: 30px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4); direction: rtl; }
+.k-fxl { position: absolute; text-align: center; color: #f2eee5; font: 800 42px/1.2 "Vazirmatn", sans-serif; white-space: nowrap; }
+
+/* climb (K.climb) */
+.k-climb { position: absolute; z-index: 12; direction: rtl; }
+.k-climbs { position: absolute; }
+.k-climbb { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 16px; background: #c7552f; box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.3); }
+.k-climbl { position: absolute; left: 0; right: 0; top: 18px; text-align: center; color: #fff; font: 900 42px/1.15 "Vazirmatn", sans-serif; }
+.k-climba { position: absolute; left: 50%; bottom: 14px; width: 44px; height: 44px; margin-left: -22px; }
+.k-climba svg { width: 100%; height: 100%; display: block; }
+.k-climba path { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.k-climbr { position: absolute; left: 10%; top: 10%; width: 80%; height: 80%; border: 8px solid #e06b43; border-radius: 50%; }
+
+/* a drum or list without numbers (K.list numbers:false): for things that are not in an order (foods, sources) */
+.k-nonum .k-itn { display: none; }
+.k-nonum .k-it .k-itl { text-align: center; padding: 0 24px; }
+.k-nonum .k-dstage.k-vid .k-it { left: -320px; width: 640px; }
+.k-nonum .k-dstage.k-vid .k-itl { font-size: 50px; }
+.k-nonum .k-dstage:not(.k-vid) .k-it { left: -380px; width: 760px; }
+
+/* mark (K.mark): one giant symbol for drama */
+.k-markw { position: absolute; left: 0; width: 1080px; height: 420px; z-index: 13; display: flex; justify-content: center; align-items: center; direction: rtl; pointer-events: none; }
+.k-mark { font: 900 420px/1 "Vazirmatn", sans-serif; color: #e06b43; text-shadow: 12px 12px 0 rgba(22, 22, 26, 0.85); letter-spacing: 0; }
+.k-mark.k-markp { color: #faf7f2; }
+.k-markr { position: absolute; left: 340px; top: 60px; width: 400px; height: 300px; border: 10px solid #e06b43; border-radius: 50%; }
+/* a phase header's second part (K.phase title: 'بعد از بازی <span class="k-phts">· قبل از جلسهٔ بعد</span>') */
+.k-pht .k-phts { font-size: 40px; font-weight: 700; opacity: 0.92; margin-right: 16px; white-space: nowrap; }
+
+/* ---- objects: photo cut-outs (K.object, K.things, the Effect's slots) ---- */
+.k-objw {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.k-objw img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.k-objw.k-rim img {
+  filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.8));
+}
+.k-objl {
+  position: absolute;
+  z-index: 15;
+  display: flex;
+  justify-content: center;
+}
+.k-stamp.k-thing {
+  font-size: 60px;
+  padding: 6px 26px;
+}
+.k-objplus {
+  position: absolute;
+  z-index: 15;
+  color: #fff;
+  font-weight: 900;
+  font-size: 110px;
+  line-height: 1;
+  text-align: center;
+  text-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
+}
+.k-fxobj {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 190px;
+  height: 200px;
+}
+.k-fxobj img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* ---- source: a real page of a paper with his numbers marked (K.source) ---- */
+.k-src {
+  position: absolute;
+  box-shadow: 14px 14px 0 rgba(0, 0, 0, 0.38);
+  background: var(--k-paper);
+  pointer-events: none;
+}
+.k-srchd {
+  background: var(--k-dark);
+  color: var(--k-paper);
+  padding: 12px 22px 12px;
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.k-srcorg {
+  font: 800 33px/1.4 "Vazirmatn", sans-serif;
+  color: var(--k-accent2);
+}
+.k-srctitle {
+  font: 700 28px/1.4 "Vazirmatn", sans-serif;
+  margin-top: 6px;
+}
+.k-srccite {
+  font: 500 24px/1.4 "Vazirmatn", sans-serif;
+  margin-top: 6px;
+  opacity: 0.82;
+}
+.k-srcbody {
+  position: relative;
+  overflow: hidden;
+  background: #fdfcf9;
+}
+.k-srcin {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.k-srcimg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+}
+.k-srcmk {
+  position: absolute;
+  background: rgba(224, 107, 67, 0.6);
+  mix-blend-mode: multiply;
+  transform-origin: 0 50%;
+  border-radius: 3px;
+}
+.k-stamp.k-srctag {
+  position: absolute;
+  font-size: 46px;
+  padding: 4px 24px;
+}
+
+/* ---------- cross out (K.strike, NEW 2026-12-02, IONN0410; menu 148) ---------- */
+.k-xo { position: absolute; left: 50%; top: 50%; display: block; border-radius: 4px; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28); z-index: 3; pointer-events: none; }
+
+/* ---------- effect, falls short (K.effect short:, NEW 2026-12-02): the clay cross over the meter ---------- */
+.k-fxx { position: absolute; width: 64px; height: 64px; border-radius: 50%; background: #c7552f; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4); }
+.k-fxx svg { width: 100%; height: 100%; display: block; }
+.k-fxx path { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; }
+
+/* ---------- barrier (K.barrier, NEW 2026-12-02, IONN0410) ---------- */
+.k-barp { position: absolute; z-index: 12; overflow: hidden; background: rgba(22, 22, 26, 0.86); border-radius: 30px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4); direction: rtl; }
+.k-barf { position: absolute; left: 28px; right: 28px; height: 6px; border-radius: 3px; background: rgba(242, 238, 229, 0.45); transform-origin: 100% 50%; }
+.k-barw { position: absolute; border-radius: 8px 8px 0 0; background: #3a3a42; box-shadow: inset 0 0 0 4px #c7552f; }
+.k-barl { position: absolute; padding: 8px 24px; background: #f2eee5; color: #1a1a1a; font: 900 40px/1.2 "Vazirmatn", sans-serif; white-space: nowrap; box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.3); }
+.k-bargl { font-size: 34px; padding: 6px 18px; }
+.k-barb { position: absolute; width: 64px; height: 64px; }
+.k-barb img { width: 100%; height: 100%; display: block; }
+.k-barring { position: absolute; width: 140px; height: 140px; border: 8px solid #e06b43; border-radius: 50%; box-sizing: border-box; }
+.k-barr { position: absolute; height: 96px; display: flex; align-items: center; padding: 0 30px 0 26px; margin-left: 38px; background: #c7552f; color: #fff;
+  font: 900 42px/1 "Vazirmatn", sans-serif; white-space: nowrap; box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.3); }
+.k-barr::before { content: ""; position: absolute; left: -38px; top: 0; border-style: solid; border-width: 48px 38px 48px 0; border-color: transparent #c7552f transparent transparent; }
+
+/* ---- battery (menu 280), two-zone meter (281), zoom out (282): NEW 2026-12-02, IONN0410 v2 ---- */
+.k-batp { position: absolute; z-index: 12; background: rgba(22, 22, 26, 0.86); border-radius: 30px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4); direction: rtl; }
+.k-batb { position: absolute; box-sizing: border-box; border: 8px solid #f2eee5; border-radius: 28px; }
+.k-batn { position: absolute; width: 24px; height: 58px; background: #f2eee5; border-radius: 10px 0 0 10px; }
+.k-batc { position: absolute; background: #c7552f; border-radius: 12px; }
+.k-batt { position: absolute; right: 26px; top: 20px; padding: 4px 28px; background: #f2eee5; color: #1a1a1a; font: 900 40px/1.25 "Vazirmatn", sans-serif; white-space: nowrap; box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.3); }
+.k-batw { position: absolute; left: 0; width: 840px; top: 282px; text-align: center; color: #e06b43; font: 900 76px/1.2 "Vazirmatn", sans-serif; white-space: nowrap; }
+.k-znp { position: absolute; z-index: 12; background: rgba(22, 22, 26, 0.86); border-radius: 30px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4); direction: rtl; }
+.k-znl { position: absolute; text-align: center; color: #f2eee5; font: 800 40px/1.2 "Vazirmatn", sans-serif; white-space: nowrap; }
+.k-znl.k-znlb { color: #e06b43; }
+.k-znr { position: absolute; text-align: center; color: #f2eee5; font: 900 46px/1.2 "Vazirmatn", sans-serif; white-space: nowrap; }
+.k-znin { position: absolute; right: 26px; top: 20px; padding: 4px 28px; background: #f2eee5; color: #1a1a1a; font: 900 42px/1.25 "Vazirmatn", sans-serif; white-space: nowrap; box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.3); }
+.k-zop { position: absolute; z-index: 12; background: rgba(22, 22, 26, 0.86); border-radius: 30px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4); direction: rtl; }
+.k-zog { position: absolute; z-index: 14; display: flex; justify-content: center; gap: 20px; direction: rtl; }
+.k-zog .k-stamp.k-zost { font-size: 96px; padding: 8px 32px; }
+.k-zob { position: absolute; left: 30px; top: 34px; width: 780px; box-sizing: border-box; padding: 22px 20px 26px; background: #c7552f; color: #fff; text-align: center; direction: rtl; box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.3); }
+.k-zob div { font: 900 66px/1.25 "Vazirmatn", sans-serif; white-space: nowrap; }
+.k-zob small { display: block; font: 800 40px/1.3 "Vazirmatn", sans-serif; opacity: 0.92; }
+.k-zoring { position: absolute; left: 30px; top: 34px; width: 780px; height: 190px; border: 8px solid #e06b43; box-sizing: border-box; }
+.k-znp.k-znring { background: none; box-shadow: none; border-radius: 0; }
+.k-znl2 { position: absolute; padding: 2px 22px 6px; background: #f2eee5; color: #1a1a1a; font: 900 38px/1.25 "Vazirmatn", sans-serif; white-space: nowrap; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45); border-radius: 10px; }
+.k-znl2.k-znl2b { background: #c7552f; color: #fff; }
+.k-znin.k-znin2 { font-size: 34px; padding: 2px 22px 4px; }
+.k-znr.k-znr2 { font: 900 34px/1.25 "Vazirmatn", sans-serif; color: #fff; padding: 2px 18px 6px; background: rgba(22,22,26,0.84); border-radius: 14px; text-shadow: 0 2px 6px rgba(0,0,0,0.9); }

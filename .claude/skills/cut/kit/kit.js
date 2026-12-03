@@ -182,6 +182,139 @@
     return { box, els };
   };
 
+  /* ---------- object: a real photo cut-out pops in (NEW 2026-10-02, the generated objects, menu 255 and up) ----------
+   * K.object("stopwatch", { at:t, out:t, x:540, y:1300 (the centre), w:380, h:380 (the box the picture fits in), enter:"pop"|"drop"|"rise"|"slide", from:"left"|"right" (slide),
+   *   rot:0 (degrees it rests at), float:true (a slow bob while it stays), rim:false (a thin light edge: black objects on a dark picture), z:14 })
+   * The 20 objects are in assets/obj/ (stopwatch, barbell, dumbbell, kettlebell, band, cones, shoe, racket, foam-roller, ice-pack, hr-watch, brain, sled, force-plate, medicine-ball, knee-brace,
+   * water-bottle, pillow, hurdle, massage-gun). It lands beside him or on the chest, never on his face, never in the caption band y 230-470 and never right of x 915 below y 1171 (Instagram's buttons). */
+  const objBox = (name, o, parent) => {
+    const w = o.w ?? 380, h = o.h ?? 380;
+    const wrap = mk("div", "k-objw k-hid" + (o.rim ? " k-rim" : ""), null, parent);
+    Object.assign(wrap.style, { left: (o.x ?? 540) - w / 2 + "px", top: (o.y ?? 1300) - h / 2 + "px", width: w + "px", height: h + "px", zIndex: o.z ?? 14 });
+    const img = mk("img", "", null, wrap);
+    img.src = "obj/" + name + ".webp";
+    return { wrap, img, w, h };
+  };
+  const OBJ_IN = {
+    pop: (el, t, o) => tl.fromTo(el, { scale: 0.25, rotation: (o.rot ?? 0) - 14, autoAlpha: 0 }, { scale: 1, rotation: o.rot ?? 0, autoAlpha: 1, duration: 0.55, ease: "back.out(2)" }, t),
+    drop: (el, t, o) => {
+      tl.set(el, { autoAlpha: 1 }, t);
+      tl.fromTo(el, { y: -640, rotation: (o.rot ?? 0) + 9 }, { y: 0, rotation: o.rot ?? 0, duration: 0.85, ease: "bounce.out" }, t);
+    },
+    rise: (el, t, o) => tl.fromTo(el, { y: 340, rotation: o.rot ?? 0, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7, ease: "expo.out" }, t),
+    slide: (el, t, o) => tl.fromTo(el, { x: o.from === "left" ? -760 : 760, rotation: (o.rot ?? 0) + (o.from === "left" ? -8 : 8), autoAlpha: 0 }, { x: 0, rotation: o.rot ?? 0, autoAlpha: 1, duration: 0.65, ease: "expo.out" }, t),
+  };
+  const objOut = (el, t, o) => {
+    if ((o.enter || "pop") === "slide") tl.to(el, { x: o.from === "left" ? -760 : 760, autoAlpha: 0, duration: 0.4, ease: "power3.in" }, t);
+    else tl.to(el, { scale: 0.7, autoAlpha: 0, duration: 0.3, ease: "power2.in" }, t);
+  };
+  const objBob = (img, t0, t1) => {
+    const leg = 1.1, r = Math.max(0, Math.floor((t1 - t0) / leg) - 1);
+    if (t1 - t0 > leg * 1.2) tl.fromTo(img, { y: 0 }, { y: -10, duration: leg, ease: "sine.inOut", yoyo: true, repeat: r }, t0);
+  };
+  K.object = (name, o = {}) => {
+    const b = objBox(name, o);
+    (OBJ_IN[o.enter || "pop"])(b.wrap, o.at, o);
+    if (o.float !== false && o.out != null) objBob(b.img, o.at + 0.8, o.out);
+    if (o.out != null) objOut(b.wrap, o.out, o);
+    return b;
+  };
+
+  /* ---------- things: a row of objects, each appears as he says it, a short word under it (NEW 2026-10-02) ----------
+   * K.things([{ obj:"water-bottle", label:"آب", at:t }, { obj:"stopwatch", label:"زمان", at:t }], { y:1230 (centre of the pictures), cell:300, h:300, plus:false (a "+" between them),
+   *   left:60, right:915 (the row stays left of Instagram's buttons), out:t, enter:"pop"|"drop"|"rise", rim:false, labelSize:60 })
+   * Farsi reads right to left: the first one he says is on the RIGHT. 2 to 4 objects. The word under each is HIS word, one word if you can. */
+  K.things = (items, o = {}) => {
+    const n = items.length, Lm = o.left ?? 60, R = o.right ?? 915, gap = o.gap ?? 14;
+    const cell = Math.min(o.cell ?? 300, (R - Lm - gap * (n - 1)) / n), h = o.h ?? cell, y = o.y ?? 1230, total = n * cell + gap * (n - 1);
+    const right = (Lm + R) / 2 + total / 2;
+    const els = [];
+    items.forEach((it, i) => {
+      const cx = right - cell / 2 - i * (cell + gap);
+      const b = objBox(it.obj, { x: cx, y, w: cell, h, rim: o.rim, z: o.z }, null);
+      (OBJ_IN[o.enter || "pop"])(b.wrap, it.at, {});
+      els.push(b.wrap);
+      if (it.label) {
+        const lw = mk("div", "k-objl", null);
+        Object.assign(lw.style, { left: cx - cell / 2 - 40 + "px", top: y + h / 2 + 16 + "px", width: cell + 80 + "px" });
+        const st = mk("div", "k-stamp k-thing k-hid" + (o.tone ? " k-" + o.tone : ""), it.label, lw);
+        if (o.labelSize) st.style.fontSize = o.labelSize + "px";
+        ENTER.pop(st, it.at + 0.12);
+        els.push(st);
+      }
+      if (o.plus && i < n - 1) {
+        const pl = mk("div", "k-objplus k-hid", "+");
+        Object.assign(pl.style, { left: cx - cell / 2 - gap / 2 - 40 + "px", top: y - 70 + "px", width: "80px" });
+        ENTER.pop(pl, items[i + 1].at - 0.05);
+        els.push(pl);
+      }
+    });
+    if (o.out != null) tl.to(els, { autoAlpha: 0, y: 40, duration: 0.35, ease: "power2.in", stagger: 0.03 }, o.out);
+    return { els };
+  };
+
+  /* ---------- source: a real page of a paper, with the words he is quoting marked (NEW 2026-10-03, the evidence rule) ----------
+   * K.source({ img:"evidence/itf-p570.jpg", iw:1701, ih:515, marks:[[x,y,w,h],...] (both from tools/paper_crop.py's .json), at:t, out:t,
+   *   markAt:t (the first mark starts; default at+0.7), x:60, y:1150, w:840 (the sheet stays left of Instagram's buttons: x 60-900), tag:"منبع علمی" (the clay stamp), org:"ITF · WTA · ATP",
+   *   title:"Expert Group Statement on nutrition in high-performance tennis", cite:"Int J Sport Nutr Exerc Metab 35(6) · p. 570", doi:"doi 10.1123/ijsnem.2025-0001", intro:false (true: the title and the doi show, the first time the paper is on screen),
+   *   zoom:1.6 (the page pushes in on the marked words after the marker, as far as keeps them in the sheet; 1 = off), rot:-1.2, z:14 })
+   * It is the picture of the page, never a typeset copy: the viewer sees a real journal page, then the marker runs over HIS numbers. The marker is drawn here (clay, multiply), never on the picture.
+   * The sheet sits in the chest zone (y 1150-1570): the phase list and other chest blocks hide while it is up. The text of the page is an excerpt: the org, the title and the page are on the sheet so the
+   * viewer can find the paper. Whether the claim and the page really agree is checked BEFORE this block is used (SKILL.md, the evidence rule). */
+  K.source = (o = {}) => {
+    const x = o.x ?? 60, y = o.y ?? 1150, w = o.w ?? 840, iw = o.iw, ih = o.ih;
+    const ph = Math.round((w * ih) / iw), k = w / iw, rot = o.rot ?? -1.2;
+    const wrap = mk("div", "k-src k-hid");
+    Object.assign(wrap.style, { left: x + "px", top: y + "px", width: w + "px", zIndex: o.z ?? 14 });
+    allow(wrap, "caption-zone", "overflow", "occlusion", "overlap");
+    const head = mk("div", "k-srchd", null, wrap);
+    mk("div", "k-srcorg", (o.org || "ITF · WTA · ATP") + (o.page ? '<span class="k-srcpg">' + o.page + "</span>" : ""), head);
+    if (o.intro && o.title) mk("div", "k-srctitle", o.title, head);
+    if (o.cite) mk("div", "k-srccite", o.cite, head);
+    if (o.intro && o.doi) mk("div", "k-srccite", o.doi, head);
+    const body = mk("div", "k-srcbody", null, wrap);
+    body.style.height = ph + "px";
+    const inner = mk("div", "k-srcin", null, body);
+    inner.style.width = w + "px";
+    inner.style.height = ph + "px";
+    const img = mk("img", "k-srcimg", null, inner);
+    allow(inner, "overflow");
+    allow(img, "overflow");
+    img.src = o.img;
+    img.style.width = w + "px";
+    img.style.height = ph + "px";
+    const marks = (o.marks || []).map(([mx, my, mw, mh]) => {
+      const m = mk("div", "k-srcmk", null, inner);
+      Object.assign(m.style, { left: mx * k + "px", top: my * k + "px", width: mw * k + "px", height: mh * k + "px" });
+      return m;
+    });
+    const tag = mk("div", "k-stamp k-srctag k-hid", o.tag ?? "منبع علمی");
+    tag.style.zIndex = (o.z ?? 14) + 1;
+    tag.style.right = 1080 - (x + w) + 18 + "px"; // in the stage's own coordinates: the tag sits on the sheet's top-right corner
+    tag.style.top = y - 74 + "px";
+    const t0 = o.at, m0 = o.markAt ?? t0 + 0.7;
+    tl.fromTo(wrap, { autoAlpha: 0, y: 430, rotation: rot + 3.2 }, { autoAlpha: 1, y: 0, rotation: rot, duration: 0.65, ease: "expo.out" }, t0);
+    tl.fromTo(tag, { autoAlpha: 0, scale: 0.4, rotate: 8 }, { autoAlpha: 1, scale: 1, rotate: 3, duration: 0.4, ease: "back.out(2.2)" }, t0 + 0.4);
+    marks.forEach((m, i) => tl.fromTo(m, { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.inOut" }, m0 + i * 0.42));
+    const mEnd = m0 + marks.length * 0.42 + 0.1;
+    if ((o.zoom ?? 1.6) > 1 && marks.length) {
+      // push in on the marked words, but never so far that they leave the sheet: the marked part may fill 80% of its width at most
+      const L = Math.min(...o.marks.map((m) => m[0])) * k, R = Math.max(...o.marks.map((m) => m[0] + m[2])) * k;
+      const T = Math.min(...o.marks.map((m) => m[1])) * k, B = Math.max(...o.marks.map((m) => m[1] + m[3])) * k;
+      const z = Math.max(1, Math.min(o.zoom ?? 1.6, (0.8 * w) / Math.max(1, R - L), (0.8 * ph) / Math.max(1, B - T)));
+      // the origin that lands the middle of the marked words on the middle of the sheet, kept inside the sheet so no empty edge slides into view
+      const Px = (L + R) / 2, Py = (T + B) / 2;
+      const cx = z > 1 ? Math.max(0, Math.min(w, (z * Px - w / 2) / (z - 1))) : w / 2, cy = z > 1 ? Math.max(0, Math.min(ph, (z * Py - ph / 2) / (z - 1))) : ph / 2;
+      if (z > 1.04) tl.fromTo(inner, { scale: 1, transformOrigin: cx + "px " + cy + "px" }, { scale: z, transformOrigin: cx + "px " + cy + "px", duration: 1.0, ease: "power2.inOut" }, mEnd);
+    }
+    if (o.out != null) {
+      tl.to(wrap, { autoAlpha: 0, y: 70, duration: 0.3, ease: "power2.in" }, o.out);
+      tl.to(tag, { autoAlpha: 0, scale: 0.7, duration: 0.25, ease: "power2.in" }, o.out);
+      push(wrap, t0 + 0.65, o.out, 0.025);
+    }
+    return { wrap, tag, marks, inner };
+  };
+
   /* ---------- ghost numeral: a huge translucent number on the wall ---------- */
   K.ghost = (text, o = {}) => {
     const g = mk("div", "k-ghost k-hid", text);
@@ -210,15 +343,37 @@
     return { tag, ring };
   };
 
+  /* ---------- plate: a photo under any full-screen card (new 2026-10-02, generated backgrounds) ----------
+   * Every card block takes plate:"clay-low" etc. and the photo sits under its type with a slow push-in so the card never reads as a slide.
+   * plate: clay-low | clay-corner | green-low | green-corner | ball-on-line | net-dark | gym-dark | gym-chalk | stadium-dusk | paper
+   * scrim: 0-1, how much the photo is darkened under white type (default by plate); paper takes none (dark type). push: 0.07 (the slow zoom). */
+  const PLATE_SCRIM = { "clay-low": 0.22, "clay-corner": 0.18, "green-low": 0.25, "green-corner": 0.22, "ball-on-line": 0.3, "net-dark": 0.1, "gym-dark": 0.05, "gym-chalk": 0.1, "stadium-dusk": 0.12, paper: 0 };
+  K.plate = (card, name, o = {}) => {
+    const g = global.gsap;
+    const img = mk("img", "k-bg k-plate", null, card);
+    img.src = "img/plate-" + name + ".jpg";
+    const sc = mk("div", "k-scrim k-plate-scrim", "", card);
+    const a = o.scrim ?? PLATE_SCRIM[name] ?? 0.2;
+    sc.style.background = "linear-gradient(to bottom, rgba(8,8,10," + a * 0.7 + "), rgba(8,8,10," + Math.min(0.9, a + 0.3) + "))";
+    if (name === "paper") sc.style.display = "none";
+    card.insertBefore(sc, card.firstChild);
+    card.insertBefore(img, card.firstChild);
+    const t0 = o.at ?? 0, t1 = (o.out ?? t0 + 4) + 0.6;
+    img.style.transformOrigin = o.origin || "50% 50%";
+    tl.fromTo(img, { scale: 1.0 }, { scale: 1 + (o.push ?? 0.07), duration: Math.max(0.5, t1 - t0), ease: "none" }, t0);
+    return { img, scrim: sc };
+  };
+
   /* ---------- question card: a full-screen card while his voice runs on ----------
    * K.question(["از یه تمرین", {t:"انفجاری", em:true}, "چی می‌خواید؟"],
    *   { at:t (wipe in), lineAt:[t,t,t], out:t (wipe out), look:"clay"(default)|"court"|"ink", court:"clay"|"green",
-   *     wipeVariant:"iris"(default)|"push"|"clay", tops:[560,770,1070] })  -- an {em:true} line is the stamped, slammed one */
+   *     wipeVariant:"iris"(default)|"push"|"clay", tops:[560,770,1070], emSize:214, plate:"clay-low"... (K.plate: a photo under the card) })  -- an {em:true} line is the stamped, slammed one */
   K.question = (lines, o = {}) => {
     const look = o.look || "clay"; // his favourite (showreel 09); ink and court are the other two
     const card = mk("div", "k-full k-" + look);
+    if (o.plate) K.plate(card, o.plate, o);
     if (look === "court") {
-      mk("img", "k-bg", null, card).src = "img/court-" + (o.court || "clay") + ".jpg";
+      mk("img", "k-bg", null, card).src = "img/plate-" + (o.court || "clay") + "-low.jpg"; // the generated plates replaced the old court photos (2026-10-02)
       mk("div", "k-scrim", "", card);
     }
     const glow = look === "court" ? null : mk("div", "k-qglow", "", card);
@@ -229,7 +384,9 @@
       if (obj && ln.em) {
         const w = mk("div", "k-qem", "", card);
         w.style.top = tops[i] + "px";
-        return { em: true, el: mk("div", "k-stamp k-hid", text, w) };
+        const stamp = mk("div", "k-stamp k-hid", text, w);
+        if (o.emSize) stamp.style.fontSize = o.emSize + "px"; // a long stamped phrase (default 214 fits about 8 letters; the phone crops 52 px off each side)
+        return { em: true, el: stamp };
       }
       const d = mk("div", "k-qline k-hid", text, card);
       d.style.top = tops[i] + "px";
@@ -696,6 +853,7 @@
     const g = global.gsap;
     const t0 = o.at, swing = o.swing !== false, W = 0.45, wv = o.wipeVariant || "iris";
     const layer = mk("div", "k-full k-c3d");
+    if (o.plate) K.plate(layer, o.plate, o);
     const stage3 = mk("div", "k-stage3d", "", layer);
     const plane = allow(mk("div", "k-plane", "", stage3), "overflow", "occlusion", "overlap"); // the court lies in 3D: lines run off the frame, the runner's ghosts and the numbers stack
     mk("div", "k-floor", "", plane);
@@ -993,6 +1151,7 @@
     const g = global.gsap;
     const look = o.look || "clay", wv = o.wipeVariant || "iris", cy = o.y ?? 980;
     const c = mk("div", "k-full k-" + look);
+    if (o.plate) K.plate(c, o.plate, o);
     const st = allow(mk("div", "k-nstage", "", c), "overflow"); // panels, plates and the card's own parts slide in from beyond the frame
     const glow = mk("div", "k-qglow", "", st);
     glow.style.top = cy - 400 + "px";
@@ -1068,6 +1227,7 @@
     let c, st, host, glow = null, d = null, cy = o.y ?? 960;
     if (behind) {
       d = depth(o.seg, o.at, o.out);
+      if (o.dim !== 0) dimmer(d, o.dim ?? 0.4, o.at, o.out); // the wall behind pale numbers goes darker, so they read
       host = d.wrap;
     } else {
       c = mk("div", "k-full k-" + look);
@@ -1106,6 +1266,12 @@
       tl.fromTo(ring, { scale: 0.3, autoAlpha: 0.95 }, { scale: 3.6, autoAlpha: 0, duration: 0.85, ease: "power2.out" }, landB);
       shake(st, landB, o.shake ?? 12);
       push(st, landB + 0.5, o.out, 0.035);
+      if (o.pre) { // a line above the numbers ("before the next session")
+        const pre = allow(mk("div", "k-npre k-hid", o.pre, st), "caption-zone");
+        pre.style.top = cy - size * 0.56 - 105 + "px";
+        pre.style.fontSize = "78px";
+        tl.fromTo(pre, { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "expo.out" }, o.preAt ?? o.at + 0.3);
+      }
       if (o.unit) {
         const uw = mk("div", "k-nunit", "", st);
         uw.style.top = cy + size * 0.56 + 30 + "px";
@@ -1114,6 +1280,333 @@
       K.wipeOut(c, o.out, o.wipe ?? 0.5, wv);
     }
     return { wrap, RA, RB, card: c };
+  };
+
+  /* ---------- captions: six looks, eight fonts (his pick: karaoke, Vazirmatn 900; the rest are on his Motion Menu) ----------
+   * K.captions([{t0, t1, words:[{t0, t1, text}]}], { look, font, size, top, weight, group, clay, hide })   times on the EDITED clock (tools/make_captions.py writes this list)
+   *   look:   "karaoke" (default, his pick: one white line, the word being said is lit) | "pill" (clay pill, 2-3 words, a dark marker on the word) | "stamp" (one big word at a time, a hard clay box, tilted)
+   *           | "strip" (paper strip, ink text, a clay marker on the word) | "glass" (dark glass plate, thin and quiet) | "editorial" (big Naskh type, no plate)
+   *   font:   "vazirmatn" (default) | "estedad" | "mikhak" | "lalezar" | "kufi" (Noto Kufi Arabic) | "notosans" (Noto Sans Arabic) | "playpen" (Playpen Sans Arabic) | "amiri". All SIL OFL: free for his business reels.
+   *           Every font is sized to the same line width as Vazirmatn 900 (measured on his 125 real lines), so changing the font never makes a line wider than the frame. `size` is the size for Vazirmatn; the font's factor is applied on top.
+   *   group:  [max words, max chars] re-cuts each line into shorter ones (the looks have their own default); "word" = one word at a time (tiny words like و or به join the next word).
+   *   hide:   spans where a big word is on screen (his rule, 2026-10-02: "when we have big words on the screen, remove the captions"): the question card, range cards, versus cards, words behind him.
+   * The word being said turns clay-2 (karaoke, glass, editorial) or gets a marker (pill, strip); where the picture behind is clay (`clay` spans: a clay card, a clay studio, a versus card) the colour goes mint
+   * and the clay plates go charcoal, because clay on clay vanishes. Whole words only: nothing is split into letters. Weight never changes while a line is up (the line would jump). */
+  const CAPF = { // k: width factor against Vazirmatn 900 at that weight (measured on his real lines, longest line; Kufi and Amiri a few percent bigger, they look small at equal width); faces: the weights the file has (no faux bold); ws: word spacing
+    vazirmatn: { fam: "Vazirmatn", min: 100, max: 900, k: [[900, 1.0]] },
+    estedad: { fam: "Estedad", min: 100, max: 900, k: [[600, 0.984], [800, 0.978]] },
+    mikhak: { fam: "Mikhak", faces: [700, 900], k: [[900, 1.024]] },
+    lalezar: { fam: "Lalezar", faces: [400], k: [[400, 1.159]] },
+    kufi: { fam: "Noto Kufi Arabic", faces: [700, 900], k: [[700, 0.86], [900, 0.80]] },
+    notosans: { fam: "Noto Sans Arabic", min: 100, max: 900, k: [[500, 0.976], [600, 0.949], [800, 0.897]] },
+    playpen: { fam: "Playpen Sans Arabic", min: 100, max: 800, k: [[700, 0.996]] },
+    amiri: { fam: "Amiri", faces: [400, 700], k: [[400, 1.16], [700, 1.16]], ws: "-0.1em" },
+  };
+  const CAPLOOK = { // size: for Vazirmatn; top: the line box top inside his caption band (y 230-470)
+    karaoke: { top: 282, size: 76, font: "vazirmatn", w: 900, group: null },
+    pill: { top: 300, size: 78, font: "vazirmatn", w: 800, group: [3, 20] },
+    stamp: { top: 262, size: 150, font: "vazirmatn", w: 900, group: "word" },
+    strip: { top: 300, size: 76, font: "estedad", w: 700, group: null },
+    glass: { top: 300, size: 70, font: "notosans", w: 500, group: null },
+    editorial: { top: 262, size: 118, font: "amiri", w: 400, group: [3, 16] },
+  };
+  const capW = (f, w) => (f.faces ? f.faces.reduce((a, b) => (Math.abs(b - w) < Math.abs(a - w) ? b : a)) : Math.max(f.min, Math.min(f.max, w)));
+  const capK = (f, w) => {
+    const k = f.k;
+    if (w <= k[0][0]) return k[0][1];
+    for (let i = 1; i < k.length; i++) if (w <= k[i][0]) return k[i - 1][1] + ((k[i][1] - k[i - 1][1]) * (w - k[i - 1][0])) / (k[i][0] - k[i - 1][0]);
+    return k[k.length - 1][1];
+  };
+  const capRegroup = (chunks, group) => { // a line cut into shorter lines; each part stays up until the next one starts (the last until the line's own end)
+    if (!group) return chunks;
+    const out = [];
+    chunks.forEach((c) => {
+      let w = c.words.map((x) => ({ ...x }));
+      if (group === "word") { // tiny words join the next one
+        const u = [];
+        for (let i = 0; i < w.length; i++) {
+          let t = w[i].text, t0 = w[i].t0, j = i;
+          while (j < w.length - 1 && t.replace(/‌/g, "").length <= 2) { j++; t += " " + w[j].text; }
+          u.push({ t0, t1: w[j].t1, text: t, words: [{ t0, t1: w[j].t1, text: t }] });
+          i = j;
+        }
+        u.forEach((x, i) => out.push({ t0: i === 0 ? c.t0 : x.t0, t1: i + 1 < u.length ? u[i + 1].t0 : c.t1, words: x.words }));
+        return;
+      }
+      const [mw, mc] = group, parts = [];
+      let cur = [];
+      w.forEach((x) => {
+        const len = cur.reduce((a, y) => a + y.text.length + 1, 0) + x.text.length;
+        if (cur.length && (cur.length >= mw || len > mc)) { parts.push(cur); cur = []; }
+        cur.push(x);
+      });
+      if (cur.length) parts.push(cur);
+      parts.forEach((p, i) => out.push({ t0: i === 0 ? c.t0 : p[0].t0, t1: i + 1 < parts.length ? parts[i + 1][0].t0 : c.t1, words: p }));
+    });
+    return out;
+  };
+  K.captions = (chunks, o = {}) => {
+    const clay = o.clay || [], look = o.look || "karaoke", L = CAPLOOK[look];
+    if (!L) throw new Error("K.captions: unknown look " + look);
+    const fk = o.font || L.font, F = CAPF[fk];
+    if (!F) throw new Error("K.captions: unknown font " + fk);
+    const wt = capW(F, o.weight ?? L.w), size = Math.round((o.size ?? L.size) * capK(F, wt));
+    const plain = look === "karaoke" && !o.font && o.size == null && o.weight == null; // his default: the CSS alone draws it, like the reel he loved
+    capRegroup(chunks, o.group === undefined ? L.group : o.group).forEach((c) => {
+      const w = mk("div", "k-capw");
+      if (o.top != null || L.top !== 282) w.style.top = (o.top ?? L.top) + "px";
+      const el = mk("span", "k-capk" + (plain ? "" : " k-cap-" + look), "", w);
+      allow(el, "caption-zone", "occlusion", "overlap", "overflow"); // these ARE his captions, in his band
+      if (!plain) Object.assign(el.style, { fontFamily: '"' + F.fam + '", "Vazirmatn", sans-serif', fontWeight: wt, fontSize: size + "px", wordSpacing: F.ws || "normal" });
+      const sp = c.words.map((x) => mk("span", look === "karaoke" ? "" : "k-capx", x.text, el));
+      sp.forEach((e, i) => {
+        if (i < sp.length - 1) el.insertBefore(document.createTextNode(" "), sp[i + 1]);
+      });
+      const mid = (c.t0 + c.t1) / 2, onClay = clay.some((s) => mid >= s[0] && mid <= s[1]);
+      if (onClay) el.classList.add("k-capclay");
+      const ACT = onClay ? "#7fd6b0" : look === "editorial" ? "#ff9166" : "#e06b43"; // mint on clay and charcoal (clay-2 would vanish), clay-2 elsewhere; a lighter coral on the thin editorial type, clay-2 is too dark for it on a brown wall
+      // visible from t0 to t1 EXCEPT inside the `hide` spans (a big word is on screen: the question card, a range card, a word behind him)
+      let iv = [[c.t0, c.t1]];
+      (o.hide || []).forEach((h) => {
+        iv = iv.flatMap((a) => (h[1] <= a[0] || h[0] >= a[1] ? [a] : [[a[0], Math.min(a[1], h[0])], [Math.max(a[0], h[1]), a[1]]])).filter((a) => a[1] - a[0] > 0.12);
+      });
+      const tilt = (look === "stamp" ? (Math.round(c.t0 * 7) % 2 ? -2.5 : 2) : 0);
+      iv.forEach((a) => {
+        tl.set(el, { autoAlpha: 1 }, a[0]);
+        if (look === "stamp") tl.fromTo(el, { scale: 1.32, rotation: tilt * 3 }, { scale: 1, rotation: tilt, duration: 0.14, ease: "back.out(2.2)" }, a[0]);
+        else tl.fromTo(el, { scale: 0.94 }, { scale: 1, duration: 0.09, ease: "back.out(2)" }, a[0]);
+        tl.set(el, { autoAlpha: 0 }, a[1]);
+      });
+      if (look === "stamp") return; // one word, no lit word
+      // the word being said: a colour (karaoke, glass, editorial) or a marker behind it (pill, strip)
+      const marked = look === "pill" || look === "strip";
+      const BASE = look === "karaoke" ? "#ffffff" : look === "strip" ? "#1a1a1a" : look === "pill" ? "#ffffff" : "#f2eee5";
+      const MARK = look === "strip" ? { backgroundColor: "#c7552f", color: "#ffffff" } : { backgroundColor: onClay ? "rgba(255,255,255,0.26)" : "rgba(22,22,26,0.34)" };
+      const OFF = look === "strip" ? { backgroundColor: "rgba(199,85,47,0)", color: BASE } : { backgroundColor: "rgba(22,22,26,0)" };
+      sp.forEach((e, i) => {
+        const a = Math.max(c.t0, c.words[i].t0 - 0.03), b = i + 1 < sp.length ? Math.max(c.t0, c.words[i + 1].t0 - 0.03) : c.t1;
+        tl.set(e, marked ? MARK : { color: ACT }, a);
+        tl.set(e, marked ? OFF : { color: BASE }, b);
+      });
+    });
+  };
+  K.captions.looks = Object.keys(CAPLOOK);
+  K.captions.fonts = Object.keys(CAPF);
+
+  /* ---------- phase list: a header and rows that fill as he says each item, kept on screen for the whole phase (his direction, 2026-10-02) ----------
+   * K.phase(1, "قبل از بازی", [{ label:"کربوهیدرات", amount:"۱ تا ۴ گرم / کیلو", at:t, sub:"۷۰ کیلو · ۳ ساعت: ۱۴۰ تا ۲۱۰ گرم", subAt:t, tickAt:t }, ...],
+   *   { at:t (the header comes in), out:t, hide:[[t0,t1], ...] (it slides away while a chest-zone block plays, then comes back), bottom:1580, left:60, width:840 })
+   * Rows are in the order he says them, short words, the amounts he gave. A row can take a sub-line (a dark plate under it) and a green tick (`tickAt`). It sits in the chest zone, clear of
+   * the right-hand buttons (x 60-900) and of the profile row (bottom 1580); under the full cards (z 12 against 20), over the stamps. Create it BEFORE the cards in the reel's blocks. */
+  K.phase = (num, title, rows, o = {}) => {
+    const g = global.gsap, W = o.width ?? 840, L = o.left ?? 60, bottom = o.bottom ?? 1590;
+    const HH = 90, GAP = 8, RH = 84, SH = 54;
+    const hs = rows.map((r) => RH + (r.sub ? SH + 4 : 0) + GAP);
+    const H = HH + GAP + hs.reduce((a, b) => a + b, 0);
+    const wrap = allow(mk("div", "k-ph k-hid"), "caption-zone", "overflow", "overlap", "occlusion");
+    Object.assign(wrap.style, { left: L + "px", width: W + "px", top: bottom - H + "px", height: H + "px" });
+    const head = mk("div", "k-phh", '<div class="k-phn"' + LEAF + ">" + K.fa(num) + '</div><div class="k-pht"' + LEAF + ">" + title + "</div>", wrap);
+    let y = HH + GAP;
+    const R = rows.map((r, i) => {
+      const row = mk("div", "k-phr k-hid", '<div class="k-phl"' + LEAF + ">" + r.label + "</div>" + (r.amount ? '<div class="k-pha"' + LEAF + ">" + r.amount + "</div>" : ""), wrap);
+      row.style.top = y + "px";
+      const tick = mk("div", "k-phk k-hid", '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22"/><path d="M13 25 L21 33 L35 16"/></svg>', wrap);
+      tick.style.top = y + RH / 2 - 26 + "px";
+      let sub = null;
+      if (r.sub) {
+        sub = mk("div", "k-phs k-hid", r.sub, wrap);
+        sub.setAttribute("data-layout-allow-occlusion", "");
+        sub.setAttribute("data-layout-allow-overlap", "");
+        sub.style.top = y + RH + 4 + "px";
+      }
+      y += hs[i];
+      return { row, tick, sub, r };
+    });
+    tl.set(wrap, { autoAlpha: 1 }, o.at);
+    tl.fromTo(head, { x: 420, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, o.at);
+    R.forEach((x) => {
+      tl.fromTo(x.row, { autoAlpha: 0, x: 160, scale: 0.97 }, { autoAlpha: 1, x: 0, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, x.r.at);
+      if (x.sub) tl.fromTo(x.sub, { autoAlpha: 0, y: -18 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "expo.out" }, x.r.subAt);
+      if (x.r.tickAt != null) {
+        const p = x.tick.querySelector("path");
+        g.set(p, { strokeDasharray: 40, strokeDashoffset: 40 });
+        tl.fromTo(x.tick, { autoAlpha: 0, scale: 0.3 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: "back.out(2.4)" }, x.r.tickAt);
+        tl.to(p, { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" }, x.r.tickAt + 0.12);
+      }
+    });
+    (o.hide || []).forEach((h) => {
+      tl.to(wrap, { y: 560, autoAlpha: 0, duration: 0.45, ease: "power3.in" }, h[0]);
+      tl.to(wrap, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, h[1]);
+    });
+    tl.to(wrap, { autoAlpha: 0, y: 50, duration: 0.35, ease: "power2.in" }, o.out);
+    return { wrap, head, rows: R };
+  };
+
+  /* ---------- effect: one thing acts on another, drawn (his direction, 2026-10-02: "you need to show that with an animation, not just writing performance") ----------
+   * K.effect({ at, cookAt, drinkAt, arrowAt, gaugeAt, riseAt, out, labels:{cook, drink, result}, top:1130, left:60 })
+   * Cause on the right (a bowl, a bottle: what he eats and drinks), an arrow with a pulse, and the effect on the left: a performance meter whose needle sweeps up with an overshoot and a ring.
+   * The cause and the effect are HIS words (what you eat and drink on match day, performance). It is a drawn idea, never data: the meter has no numbers. */
+  K.effect = (o = {}) => {
+    const g = global.gsap; // o.cookObj / o.drinkObj: the name of an object (obj/<name>.webp) in the place of the bowl and the bottle, for any cause (2026-10-02)
+    const L = o.left ?? 60, top = o.top ?? 1130, W = 840, H = 430, lab = o.labels || {};
+    const wrap = allow(mk("div", "k-fx k-hid"), "caption-zone", "overflow", "overlap", "occlusion");
+    Object.assign(wrap.style, { left: L + "px", top: top + "px", width: W + "px", height: H + "px" });
+    const A = 439.8; // the meter arc's length (a half circle of radius 140)
+    wrap.innerHTML =
+      '<svg viewBox="0 0 840 430" width="840" height="430" style="position:absolute;left:0;top:0">' +
+      '<g transform="translate(585 150) scale(1.4) translate(-585 -150)"><g id="fxb" fill="none" stroke="#f2eee5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0">' +
+      '<path d="M525 140 H645 C645 185 615 212 585 212 C555 212 525 185 525 140 Z"/>' +
+      '<path d="M557 112 q10 -14 0 -26 q-10 -12 0 -24 M590 112 q10 -14 0 -26 q-10 -12 0 -24 M623 112 q10 -14 0 -26 q-10 -12 0 -24" stroke="#e06b43"/></g></g>' +
+      '<g transform="translate(745 140) scale(1.4) translate(-745 -140)"><g id="fxt" fill="none" stroke="#f2eee5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0">' +
+      '<rect x="715" y="112" width="60" height="112" rx="16"/><rect x="733" y="86" width="24" height="28" rx="6"/><rect x="729" y="66" width="32" height="18" rx="5"/>' +
+      '<path d="M720 165 q12 -10 24 0 t24 0" stroke="#e06b43"/></g></g>' +
+      '<line id="fxa" x1="480" y1="170" x2="372" y2="170" stroke="#f2eee5" stroke-width="9" stroke-linecap="round" stroke-dasharray="108" stroke-dashoffset="108"/>' +
+      '<path id="fxh" d="M392 146 L360 170 L392 194" fill="none" stroke="#f2eee5" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>' +
+      '<circle id="fxp" cx="480" cy="170" r="13" fill="#e06b43" opacity="0"/>' +
+      '<path id="fxg0" d="M50 300 A140 140 0 0 1 330 300" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="28" stroke-linecap="round" stroke-dasharray="' + A + '" stroke-dashoffset="' + A + '"/>' +
+      '<path id="fxg1" d="M50 300 A140 140 0 0 1 330 300" fill="none" stroke="#e06b43" stroke-width="28" stroke-linecap="round" stroke-dasharray="' + A + '" stroke-dashoffset="' + A + '"/>' +
+      '<line id="fxn" x1="190" y1="300" x2="190" y2="188" stroke="#f2eee5" stroke-width="10" stroke-linecap="round" opacity="0"/>' +
+      '<circle id="fxc" cx="190" cy="300" r="16" fill="#f2eee5" opacity="0"/>' +
+      '<circle id="fxr" cx="190" cy="300" r="150" fill="none" stroke="#e06b43" stroke-width="8" opacity="0"/></svg>';
+    const q = (id) => wrap.querySelector("#" + id);
+    const label = (txt, cx, y, w) => {
+      const e = mk("div", "k-fxl k-hid", txt, wrap);
+      e.setAttribute("data-layout-allow-occlusion", "");
+      e.setAttribute("data-layout-allow-overlap", "");
+      Object.assign(e.style, { left: cx - w / 2 + "px", top: y + "px", width: w + "px" });
+      return e;
+    };
+    const lc = label(lab.cook || "می‌خورید", 575, 272, 160), ld = label(lab.drink || "می‌نوشید", 752, 272, 160), lr = label(lab.result || "عملکرد", 190, 335, 280);
+    const NEEDLE0 = -78, NEEDLE1 = 52;
+    g.set(q("fxn"), { rotation: NEEDLE0, svgOrigin: "190 300" });
+    tl.set(wrap, { autoAlpha: 1 }, o.at);
+    tl.fromTo(wrap, { y: 90, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out" }, o.at);
+    const pop = (el, t, org) => {
+      tl.set(el, { opacity: 1 }, t);
+      tl.fromTo(el, { scale: 0.3, rotation: -10, svgOrigin: org }, { scale: 1, rotation: 0, svgOrigin: org, duration: 0.5, ease: "back.out(2.2)" }, t);
+    };
+    const slot = (name, cx, t) => {
+      const box = mk("div", "k-fxobj k-hid", null, wrap);
+      Object.assign(box.style, { left: cx - 95 + "px", top: "40px" });
+      const im = mk("img", "", null, box);
+      im.src = "obj/" + name + ".webp";
+      tl.fromTo(box, { scale: 0.3, rotation: -10, autoAlpha: 0 }, { scale: 1, rotation: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(2.2)" }, t);
+    };
+    if (o.cookObj) { q("fxb").remove(); slot(o.cookObj, 565, o.cookAt); } else pop(q("fxb"), o.cookAt, "585 150");
+    tl.fromTo(lc, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "expo.out" }, o.cookAt + 0.1);
+    if (o.drinkObj) { q("fxt").remove(); slot(o.drinkObj, 757, o.drinkAt); } else pop(q("fxt"), o.drinkAt, "745 140");
+    tl.fromTo(ld, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "expo.out" }, o.drinkAt + 0.1);
+    tl.to(q("fxa"), { strokeDashoffset: 0, duration: 0.45, ease: "power2.out" }, o.arrowAt);
+    tl.fromTo(q("fxp"), { opacity: 1, attr: { cx: 480 } }, { attr: { cx: 372 }, duration: 0.45, ease: "power2.out" }, o.arrowAt);
+    tl.to(q("fxp"), { opacity: 0, duration: 0.15 }, o.arrowAt + 0.45);
+    tl.fromTo(q("fxh"), { opacity: 0 }, { opacity: 1, duration: 0.15 }, o.arrowAt + 0.35);
+    tl.to(q("fxg0"), { strokeDashoffset: 0, duration: 0.6, ease: "power2.inOut" }, o.gaugeAt);
+    tl.to(q("fxg1"), { strokeDashoffset: A * 0.94, duration: 0.6, ease: "power2.inOut" }, o.gaugeAt);
+    tl.to([q("fxn"), q("fxc")], { opacity: 1, duration: 0.25 }, o.gaugeAt + 0.3);
+    tl.fromTo(lr, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "expo.out" }, o.gaugeAt + 0.2);
+    if (o.short == null) {
+      // the effect: the needle sweeps up with an overshoot, the arc fills with it, a ring leaves the meter
+      tl.fromTo(q("fxn"), { rotation: NEEDLE0 }, { rotation: NEEDLE1, svgOrigin: "190 300", duration: 0.95, ease: "back.out(1.5)" }, o.riseAt);
+      tl.to(q("fxg1"), { strokeDashoffset: A * 0.16, duration: 0.95, ease: "power3.out" }, o.riseAt);
+      tl.fromTo(q("fxr"), { opacity: 0.9, scale: 0.7, svgOrigin: "190 300" }, { opacity: 0, scale: 1.5, svgOrigin: "190 300", duration: 0.8, ease: "power2.out" }, o.riseAt + 0.8);
+      tl.to(wrap, { autoAlpha: 0, y: 40, duration: 0.35, ease: "power2.in" }, o.out);
+      return { wrap };
+    }
+    /* FALLS SHORT (NEW 2026-12-02, IONN0410: "these are not necessarily enough stimulus"): short:0.5 (where the needle stops, 0-1 of the arc), lineAt:0.82 (the line it
+     * has to reach), missAt:t (a clay cross: not enough), tries:[{text, at}] (the label under the meter changes and the needle tries again, and falls short again). */
+    const ang = (f) => -90 + 180 * f;
+    const lf = o.lineAt ?? 0.82, th = (ang(lf) * Math.PI) / 180, NS = ang(o.short), SAG = NS - 8;
+    const svg = wrap.querySelector("svg"), SV = "http://www.w3.org/2000/svg";
+    const P = (r) => [190 + r * Math.sin(th), 300 - r * Math.cos(th)];
+    const tk = document.createElementNS(SV, "line");
+    const [x1, y1] = P(112), [x2, y2] = P(184);
+    Object.entries({ x1, y1, x2, y2, stroke: "#f2eee5", "stroke-width": 11, "stroke-linecap": "round", opacity: 0 }).forEach(([k, v]) => tk.setAttribute(k, v));
+    svg.appendChild(tk);
+    tl.to(tk, { opacity: 1, duration: 0.25 }, o.gaugeAt + 0.25);
+    tl.fromTo(tk, { attr: { "stroke-width": 22 } }, { attr: { "stroke-width": 11 }, duration: 0.4, ease: "power2.out" }, o.gaugeAt + 0.25);
+    // it climbs, strains toward the line, and cannot reach it
+    tl.fromTo(q("fxn"), { rotation: NEEDLE0 }, { rotation: NS, svgOrigin: "190 300", duration: 0.85, ease: "back.out(1.2)" }, o.riseAt);
+    tl.to(q("fxg1"), { strokeDashoffset: A * (1 - o.short), duration: 0.85, ease: "power3.out" }, o.riseAt);
+    tl.to(q("fxn"), { rotation: NS + 5, svgOrigin: "190 300", duration: 0.09, yoyo: true, repeat: 3, ease: "sine.inOut" }, o.riseAt + 0.85);
+    const miss = mk("div", "k-fxx k-hid", '<svg viewBox="0 0 48 48"><path d="M15 15 L33 33 M33 15 L15 33"/></svg>', wrap);
+    Object.assign(miss.style, { left: 160 + "px", top: 70 + "px" });
+    const sag = (t) => {
+      tl.to(q("fxn"), { rotation: SAG, svgOrigin: "190 300", duration: 0.45, ease: "power2.inOut" }, t + 0.15);
+      tl.to(q("fxg1"), { strokeDashoffset: A * (1 - o.short + 8 / 180), duration: 0.45, ease: "power2.inOut" }, t + 0.15);
+    };
+    if (o.missAt != null) {
+      tl.fromTo(miss, { autoAlpha: 0, scale: 0.3, rotation: -25 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.4, ease: "back.out(2.6)" }, o.missAt);
+      sag(o.missAt);
+    }
+    // each try: the label under the meter changes (separate labels crossfade: a seek fires no callbacks), the needle jumps at the line and falls back
+    let prev = lr;
+    (o.tries || []).forEach((tr) => {
+      const e = label(tr.text, 190, 335, 280);
+      tl.to(prev, { autoAlpha: 0, y: -16, duration: 0.18, ease: "power2.in" }, tr.at - 0.18);
+      tl.fromTo(e, { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.3, ease: "back.out(2)" }, tr.at);
+      tl.to(q("fxn"), { rotation: NS + 3, svgOrigin: "190 300", duration: 0.28, ease: "back.out(2.2)" }, tr.at);
+      tl.to(q("fxg1"), { strokeDashoffset: A * (1 - o.short - 3 / 180), duration: 0.28, ease: "power2.out" }, tr.at);
+      tl.fromTo(miss, { scale: 1.35 }, { scale: 1, duration: 0.3, ease: "back.out(2.6)" }, tr.at + 0.25);
+      sag(tr.at + 0.2);
+      prev = e;
+    });
+    tl.to(wrap, { autoAlpha: 0, y: 40, duration: 0.35, ease: "power2.in" }, o.out);
+    return { wrap, miss };
+  };
+
+  /* ---------- climb: an escalation, each step MORE than the one before (NEW 2026-10-02, SGUW4377: "hot, so more sweat, so more need") ----------
+   * K.climb(["هوای گرم", "عرق بیشتر", "نیاز بیشتر"], { at, nodeAt:[t,t,t] (a step has landed: say it there), out, bottom:1580, left:60, width:840, minH:150, maxH:350 })
+   * A staircase that rises toward the left (Farsi reads right to left). Each step grows from the floor with a small overshoot when he says it and lights clay, the earlier ones cool to dark, an
+   * up-arrow marks that it is MORE, and the last step throws a ring. Made when he used the loop for a cause chain that is not a loop: use this for "more of this, so more of that" (2-4 steps),
+   * K.diagram for a plain sequence, and K.diagram with loop:true ONLY for a real cycle (train, rest, adapt, repeat). */
+  K.climb = (steps, o = {}) => {
+    const g = global.gsap, n = steps.length, L = o.left ?? 60, W = o.width ?? 840, bottom = o.bottom ?? 1580, GAP = 14;
+    const sw = (W - GAP * (n - 1)) / n, H0 = o.minH ?? 150, H1 = o.maxH ?? 350;
+    const wrap = allow(mk("div", "k-climb"), "caption-zone", "overflow", "overlap", "occlusion");
+    Object.assign(wrap.style, { left: L + "px", top: bottom - H1 + "px", width: W + "px", height: H1 + "px" });
+    const S = steps.map((t, i) => {
+      const h = n === 1 ? H1 : H0 + ((H1 - H0) * i) / (n - 1);
+      const st = mk("div", "k-climbs", "", wrap);
+      Object.assign(st.style, { left: W - (i + 1) * sw - i * GAP + "px", width: sw + "px", height: h + "px", top: H1 - h + "px" });
+      const bg = mk("div", "k-climbb", "", st);
+      const lab = mk("div", "k-climbl k-hid", t, st);
+      lab.setAttribute("data-layout-allow-occlusion", "");
+      lab.setAttribute("data-layout-allow-overlap", "");
+      const arrow = mk("div", "k-climba k-hid", '<svg viewBox="0 0 48 48"><path d="M9 30 L24 14 L39 30 M24 14 V40"/></svg>', st);
+      g.set(bg, { scaleY: 0, transformOrigin: "50% 100%" });
+      return { st, bg, lab, arrow };
+    });
+    S.forEach((x, i) => {
+      const t = o.nodeAt[i];
+      tl.fromTo(x.bg, { scaleY: 0 }, { scaleY: 1, duration: 0.5, ease: "back.out(1.5)" }, t - 0.35);
+      tl.fromTo(x.lab, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "expo.out" }, t - 0.1);
+      tl.fromTo(x.arrow, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "back.out(2)" }, t);
+      if (i > 0) tl.to(S[i - 1].bg, { backgroundColor: "rgba(24,24,29,0.9)", duration: 0.35 }, t);
+    });
+    const last = S[n - 1], ring = mk("div", "k-climbr k-hid", "", last.st);
+    tl.fromTo(ring, { scale: 0.4, autoAlpha: 0.9 }, { scale: 1.5, autoAlpha: 0, duration: 0.8, ease: "power2.out" }, o.nodeAt[n - 1]);
+    tl.to(wrap, { autoAlpha: 0, y: 50, duration: 0.35, ease: "power2.in" }, o.out);
+    return { wrap, steps: S };
+  };
+
+  /* ---------- mark: one giant symbol slammed on screen for drama (NEW 2026-10-02, SGUW4377: the "؟" after "a bottle of water + a banana") ----------
+   * K.mark("؟", { at, out, y:1170 (top of the glyph box), size:420, tone:"clay"|"paper" })
+   * The glyph drops in huge, lands with a hard shadow, a ring and a small shake, then breathes until `out`. Sits in the chest zone so his face stays clear. Use it ONCE, for the one beat that is a
+   * question or a shock (a "?" after a surprising list, a "!"). Never for every point. */
+  K.mark = (text, o = {}) => {
+    const size = o.size ?? 420;
+    const w = allow(mk("div", "k-markw k-hid"), "caption-zone", "overflow", "overlap", "occlusion");
+    w.style.top = (o.y ?? 1170) + "px";
+    const g = mk("div", "k-mark" + (o.tone === "paper" ? " k-markp" : ""), text, w);
+    g.style.fontSize = size + "px";
+    const ring = mk("div", "k-markr k-hid", "", w);
+    tl.set(w, { autoAlpha: 1 }, o.at);
+    tl.fromTo(g, { scale: 2.6, rotate: -14, autoAlpha: 0 }, { scale: 1, rotate: -4, autoAlpha: 1, duration: 0.45, ease: "expo.out" }, o.at);
+    tl.fromTo(ring, { scale: 0.3, autoAlpha: 0.9 }, { scale: 2.4, autoAlpha: 0, duration: 0.8, ease: "power2.out" }, o.at + 0.1);
+    shake(w, o.at + 0.1, 12);
+    tl.to(g, { scale: 1.06, rotate: -2, duration: Math.max(0.2, o.out - o.at - 0.6), ease: "sine.inOut" }, o.at + 0.5);
+    tl.to(w, { autoAlpha: 0, scale: 0.8, duration: 0.3, ease: "power2.in" }, o.out);
+    return { w, g };
   };
 
   /* ---------- versus: a skewed split ----------
@@ -1193,6 +1686,8 @@
     const Rr = (IH + GAP) / (2 * Math.tan(((TH / 2) * Math.PI) / 180));
     const wv = o.wipeVariant || "iris";
     const c = vid ? mk("div", "k-ovl") : mk("div", "k-full k-" + (o.look || "ink"));
+    if (o.plate && !vid) K.plate(c, o.plate, o);
+    if (o.numbers === false) c.classList.add("k-nonum"); // a list that is not in an order (foods, sources): no numerals, the drum turns the same
     const stage = mk("div", "k-dstage" + (vid ? " k-vid" : ""), "", c);
     const drum = mk("div", "k-drum", "", stage);
     if (vid) drum.style.top = (o.y ?? 1360) + "px";
@@ -1654,6 +2149,7 @@
     if (!band) {
       const look = o.look || "clay", wv = o.wipeVariant || "clay";
       const c = mk("div", "k-full k-" + look);
+      if (o.plate) K.plate(c, o.plate, o);
       const st = allow(mk("div", "k-nstage", "", c), "overflow"); // panels, plates and the card's own parts slide in from beyond the frame
       const glow = mk("div", "k-qglow", "", st);
       const ring = mk("div", "k-qring k-hid", "", st);
@@ -1853,6 +2349,368 @@
     K.wipeOut(c, o.out, o.wipe ?? 0.5, wv);
     return { card: c, body, faces };
   };
+
+  /* ---------- cross out: a line strikes something, it was wrong (NEW 2026-12-02, IONN0410; menu 148, his Keep) ----------
+   * K.strike(el, t, { angle:-4 (deg; -62 turns an "=" into "≠"), len:"112%" | px, thick:13, color:"clay"|"bad"|"paper", dim:0.45 (the struck text fades to this alpha;
+   *   false keeps it), shake:10 (0: none) })
+   * Works on any element of another block (a stamp, a list row, a versus word). The line draws from the right, the reading side, and the text under it dims (its own
+   * colour at a lower alpha, so the line itself stays full strength). */
+  K.strike = (el, t, o = {}) => {
+    if (global.getComputedStyle(el).position === "static") el.style.position = "relative";
+    const col = { clay: "#c7552f", bad: "#c0392b", paper: "#f2eee5" }[o.color || "clay"] || o.color;
+    const len = typeof o.len === "number" ? o.len + "px" : o.len || "112%", th = o.thick ?? 13;
+    const bar = mk("i", "k-xo", "", el);
+    Object.assign(bar.style, { width: len, height: th + "px", marginTop: -th / 2 + "px", background: col });
+    // turns about its own centre (so it crosses the middle of the thing); it draws from its right end, the reading side, by a clip (a scale from one end would move the centre)
+    global.gsap.set(bar, { xPercent: -50, rotation: o.angle ?? -4, transformOrigin: "50% 50%", clipPath: "inset(0px 0px 0px 100%)" });
+    tl.to(bar, { clipPath: "inset(0px 0px 0px 0%)", duration: 0.3, ease: "power3.out" }, t);
+    if (o.shake !== 0) shake(el, t + 0.22, o.shake ?? 10);
+    if (o.dim !== false) {
+      const a = o.dim ?? 0.45;
+      [el].concat(Array.from(el.querySelectorAll("*")).filter((n) => n !== bar && !(n instanceof SVGElement))).forEach((n) => {
+        const m = global.getComputedStyle(n).color.match(/[\d.]+/g);
+        if (m) tl.to(n, { color: "rgba(" + m[0] + "," + m[1] + "," + m[2] + "," + a + ")", duration: 0.3 }, t + 0.3);
+      });
+    }
+    return bar;
+  };
+
+  /* ---------- barrier: something heads for a goal, a barrier stops it, then the barrier sinks and it gets through (NEW 2026-12-02, IONN0410:
+   *   "the goal is that physical capacity never becomes a barrier to technique and tactics in the match") ----------
+   * K.barrier({ at, wall:"ظرفیت فیزیکی", wallAt, run:"تکنیک و تاکتیک", runAt, hitAt, openAt, goal:"مسابقه", goalAt, out, top:1180, left:60, width:840 })
+   * A dark panel in the chest zone. The barrier rises from the floor with its name above it; the runner (a clay plate with an arrow nose) comes in from the right, the reading
+   * side, and hits it (squash, shake, a clay flash on the wall); at openAt the barrier sinks into the floor, its name turns green, and the runner goes on to the goal (a ball),
+   * which rings. Use it for "X must not get in the way of Y", or for something that holds back, then lets through. */
+  K.barrier = (o = {}) => {
+    const L = o.left ?? 60, W = o.width ?? 840, top = o.top ?? 1180, H = 400;
+    const WX = 330, WW = 40, FLOOR = 336, GX = 50;
+    const wrap = allow(mk("div", "k-barp k-hid"), "caption-zone", "overflow", "overlap", "occlusion");
+    Object.assign(wrap.style, { left: L + "px", top: top + "px", width: W + "px", height: H + "px" });
+    const floor = mk("div", "k-barf", "", wrap);
+    floor.style.top = FLOOR + "px";
+    const wall = mk("div", "k-barw", "", wrap);
+    Object.assign(wall.style, { left: WX + "px", width: WW + "px", top: FLOOR - 216 + "px", height: "216px" });
+    const wl = mk("div", "k-barl k-hid", "<span" + LEAF + ">" + (o.wall || "") + "</span>", wrap);
+    Object.assign(wl.style, { left: WX + WW / 2 + "px", top: "34px" });
+    const ball = mk("div", "k-barb k-hid", '<img src="img/ball.webp">', wrap);
+    Object.assign(ball.style, { left: GX + "px", top: FLOOR - 66 + "px" });
+    const gl = mk("div", "k-barl k-bargl k-hid", "<span" + LEAF + ">" + (o.goal || "") + "</span>", wrap);
+    Object.assign(gl.style, { left: GX + 32 + "px", top: FLOOR - 150 + "px" });
+    const ring = mk("div", "k-barring k-hid", "", wrap);
+    Object.assign(ring.style, { left: GX - 38 + "px", top: FLOOR - 106 + "px" });
+    const run = mk("div", "k-barr k-hid", "<span" + LEAF + ">" + (o.run || "") + "</span>", wrap);
+    Object.assign(run.style, { left: WX + WW + "px", top: FLOOR - 100 + "px" });
+    const g = global.gsap;
+    g.set(wall, { scaleY: 0, transformOrigin: "50% 100%" });
+    g.set([wl, gl], { xPercent: -50 });
+    tl.set(wrap, { autoAlpha: 1 }, o.at);
+    tl.fromTo(wrap, { y: 90, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out" }, o.at);
+    tl.fromTo(floor, { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, o.at + 0.1);
+    tl.fromTo([ball, gl], { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "back.out(2)", stagger: 0.08 }, o.at + 0.25);
+    const wAt = o.wallAt ?? o.at + 0.4;
+    tl.to(wall, { scaleY: 1, duration: 0.45, ease: "back.out(1.6)" }, wAt);
+    tl.fromTo(wl, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "back.out(2)" }, o.nameAt ?? wAt + 0.15); // nameAt: the name can come before the wall
+    // the runner comes in from the right (the panel clips it) and hits the wall
+    const d = Math.max(0.3, o.hitAt - o.runAt);
+    tl.set(run, { autoAlpha: 1 }, o.runAt);
+    tl.fromTo(run, { x: 560 }, { x: 0, duration: d, ease: "power2.in" }, o.runAt);
+    tl.fromTo(run, { scaleX: 0.88, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.35, ease: "back.out(3)" }, o.hitAt);
+    tl.to(run, { x: 18, duration: 0.25, ease: "power2.out" }, o.hitAt);
+    shake(wall, o.hitAt, 7);
+    tl.fromTo(wall, { backgroundColor: "#c7552f" }, { backgroundColor: "#3a3a42", duration: 0.5, ease: "power2.out" }, o.hitAt);
+    tl.fromTo(wl, { scale: 1.12 }, { scale: 1, duration: 0.35, ease: "back.out(2.4)" }, o.hitAt);
+    // the barrier sinks, its name turns green, the runner goes through to the goal
+    tl.to(wall, { scaleY: 0, duration: 0.4, ease: "power3.in" }, o.openAt);
+    tl.to(wl, { backgroundColor: "#1f7a4d", color: "#ffffff", duration: 0.35 }, o.openAt + 0.1);
+    const gAt = o.goalAt ?? o.openAt + 0.75;
+    tl.to(run, { x: GX + 76 - (WX + WW), duration: Math.max(0.3, gAt - o.openAt - 0.15), ease: "expo.out" }, o.openAt + 0.15);
+    tl.fromTo(ring, { autoAlpha: 0.95, scale: 0.4 }, { autoAlpha: 0, scale: 1.6, duration: 0.8, ease: "power2.out" }, gAt);
+    tl.to(gl, { backgroundColor: "#1f7a4d", color: "#ffffff", duration: 0.3 }, gAt);
+    tl.fromTo(ball, { scale: 1.3 }, { scale: 1, duration: 0.4, ease: "back.out(3)" }, gAt);
+    tl.to(wrap, { autoAlpha: 0, y: 40, duration: 0.35, ease: "power2.in" }, o.out);
+    return { wrap, run, wall };
+  };
+
+  /* ---------- battery: playing USES the body, it does not build it (NEW 2026-12-02, IONN0410 v2; menu 280 "Battery") ----------
+   * K.battery({ at, label:"استفاده", labelAt, steps:[{ text, at }], out, top:1180, left:60 })
+   * A dark panel in the chest zone with a battery (paper outline, terminal nub on the LEFT, one clay cell per step). Each time he names an action its word pops in under the battery
+   * (the old word crossfades out) and one cell drains, the cell farthest from the terminal first, so the charge shrinks toward the terminal; the cell flashes and shakes. The last one
+   * leaves the battery empty: the outline goes clay and blinks (low charge). A paper tag on the panel's top right names what is being spent. Use it for "this costs the body something". */
+  K.battery = (o = {}) => {
+    const g = global.gsap, L = o.left ?? 60, top = o.top ?? 1180, W = 840, H = 380, steps = o.steps || [], n = steps.length || 4;
+    const wrap = allow(mk("div", "k-batp k-hid"), "caption-zone", "overflow", "overlap", "occlusion");
+    Object.assign(wrap.style, { left: L + "px", top: top + "px", width: W + "px", height: H + "px" });
+    const BX = 130, BY = 100, BW = 620, BH = 160, PAD = 14, GAP = 12;
+    const body = mk("div", "k-batb", "", wrap);
+    Object.assign(body.style, { left: BX + "px", top: BY + "px", width: BW + "px", height: BH + "px" });
+    const nub = mk("div", "k-batn", "", wrap);
+    Object.assign(nub.style, { left: BX - 24 + "px", top: BY + BH / 2 - 29 + "px" });
+    const inW = BW - 16, cw = (inW - 2 * PAD - GAP * (n - 1)) / n, ch = BH - 16 - 2 * PAD;
+    const cells = [];
+    for (let i = 0; i < n; i++) {
+      // cell 0 sits farthest from the terminal (the right end) and drains first
+      const c = mk("div", "k-batc", "", body);
+      Object.assign(c.style, { left: PAD + (n - 1 - i) * (cw + GAP) + "px", top: PAD + "px", width: cw + "px", height: ch + "px" });
+      g.set(c, { transformOrigin: "0% 50%" });
+      cells.push(c);
+    }
+    const tag = mk("div", "k-batt k-hid", "<span" + LEAF + ">" + (o.label || "استفاده") + "</span>", wrap);
+    const mkw = (txt) => {
+      const e = mk("div", "k-batw k-hid", "<span" + LEAF + ">" + txt + "</span>", wrap);
+      e.setAttribute("data-layout-allow-occlusion", "");
+      e.setAttribute("data-layout-allow-overlap", "");
+      return e;
+    };
+    tl.set(wrap, { autoAlpha: 1 }, o.at);
+    tl.fromTo(wrap, { y: 90, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out" }, o.at);
+    tl.fromTo([body, nub], { autoAlpha: 0, scale: 0.85 }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, o.at + 0.12);
+    cells.forEach((c, i) => tl.fromTo(c, { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power2.out" }, o.at + 0.35 + i * 0.07));
+    tl.fromTo(tag, { autoAlpha: 0, y: -18, rotation: 4 }, { autoAlpha: 1, y: 0, rotation: -2, duration: 0.45, ease: "back.out(2.2)" }, o.labelAt ?? o.at + 0.25);
+    let prev = null;
+    steps.forEach((s, i) => {
+      const e = mkw(s.text), c = cells[i];
+      if (prev) tl.to(prev, { autoAlpha: 0, y: -22, duration: 0.18, ease: "power2.in" }, s.at - 0.16);
+      tl.fromTo(e, { autoAlpha: 0, y: 28, scale: 0.8 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(2.2)" }, s.at);
+      // the cell flashes pale, shakes, then drains toward the terminal (its left edge)
+      tl.to(c, { backgroundColor: "#f2eee5", duration: 0.08 }, s.at);
+      shake(c, s.at, 6);
+      tl.to(c, { scaleX: 0, duration: 0.4, ease: "power3.in" }, s.at + 0.14);
+      if (i < n - 1) tl.fromTo(body, { scale: 1.03 }, { scale: 1, duration: 0.3, ease: "power2.out" }, s.at);
+      prev = e;
+    });
+    if (steps.length >= 2) {
+      // low charge: with one cell left it blinks until the last word drains it
+      const a = steps[steps.length - 2].at + 0.6, b = steps[steps.length - 1].at;
+      const last = cells[n - 1];
+      if (b - a > 0.5) tl.to(last, { opacity: 0.35, duration: 0.18, yoyo: true, repeat: Math.max(1, Math.floor((b - a) / 0.18) - 1), ease: "sine.inOut" }, a);
+      tl.set(last, { opacity: 1 }, b);
+    }
+    if (steps.length) {
+      const t = steps[steps.length - 1].at + 0.15;
+      tl.to(body, { borderColor: "#e06b43", boxShadow: "0 0 36px rgba(224,107,67,0.7)", duration: 0.2 }, t);
+      tl.to(nub, { backgroundColor: "#e06b43", duration: 0.2 }, t);
+      tl.to([body, nub], { opacity: 0.45, duration: 0.2, yoyo: true, repeat: 3, ease: "sine.inOut" }, t + 0.3);
+    }
+    tl.to(wrap, { autoAlpha: 0, y: 40, duration: 0.35, ease: "power2.in" }, o.out);
+    return { wrap, body, cells };
+  };
+
+  /* ---------- two-zone meter: the load only reaches the "using" zone, never the "developing" one (NEW 2026-12-02, IONN0410 v2; menu 281 "Two-Zone Meter") ----------
+   * K.zones({ at, inAt, input:"تنیس", zonesAt, zoneA:"استفاده", zoneB:"توسعه", split:0.62, riseAt, missAt, result:"محرک کافی", resultAt, tries:[{ text, at }], out, top:1150, left:60 })
+   * A dark panel with a half-circle meter in two zones (the first `split` of the arc is muted, the rest clay). An input plate sits top right, the needle rises to just short of the boundary,
+   * strains, and a clay cross pops at the boundary while it sags back. Each `tries` entry crossfades the label under the hub, the needle jumps at the boundary (never across) and sags again. */
+  K.zones = (o = {}) => {
+    if (o.shape === "ring" || o.panel === false) return K.zonesRing(o);
+    const g = global.gsap, L = o.left ?? 60, top = o.top ?? 1150, W = 840, H = 430, SPLIT = o.split ?? 0.62;
+    const CX = 420, CY = 330, R = 170, SW = 34;
+    const wrap = allow(mk("div", "k-znp k-hid"), "caption-zone", "overflow", "overlap", "occlusion");
+    Object.assign(wrap.style, { left: L + "px", top: top + "px", width: W + "px", height: H + "px" });
+    const pt = (f, r) => [CX - r * Math.cos(Math.PI * f), CY - r * Math.sin(Math.PI * f)];
+    const arc = (f0, f1) => {
+      const [x0, y0] = pt(f0, R), [x1, y1] = pt(f1, R);
+      return "M" + x0.toFixed(1) + " " + y0.toFixed(1) + " A" + R + " " + R + " 0 " + (f1 - f0 > 0.5 ? 1 : 0) + " 1 " + x1.toFixed(1) + " " + y1.toFixed(1);
+    };
+    const ang = (f) => -90 + 180 * f;
+    const [bx1, by1] = pt(SPLIT, R - 30), [bx2, by2] = pt(SPLIT, R + 30);
+    wrap.innerHTML =
+      '<svg viewBox="0 0 840 430" width="840" height="430" style="position:absolute;left:0;top:0">' +
+      '<path id="znA" d="' + arc(0, SPLIT) + '" pathLength="1" fill="none" stroke="rgba(242,238,229,0.35)" stroke-width="' + SW + '" stroke-dasharray="1" stroke-dashoffset="1"/>' +
+      '<path id="znB" d="' + arc(SPLIT, 1) + '" pathLength="1" fill="none" stroke="#c7552f" stroke-width="' + SW + '" stroke-dasharray="1" stroke-dashoffset="1"/>' +
+      '<line id="znT" x1="' + bx1 + '" y1="' + by1 + '" x2="' + bx2 + '" y2="' + by2 + '" stroke="#f2eee5" stroke-width="9" stroke-linecap="round" opacity="0"/>' +
+      '<line id="znN" x1="' + CX + '" y1="' + CY + '" x2="' + CX + '" y2="' + (CY - 150) + '" stroke="#f2eee5" stroke-width="11" stroke-linecap="round" opacity="0"/>' +
+      '<circle id="znH" cx="' + CX + '" cy="' + CY + '" r="19" fill="#f2eee5" opacity="0"/></svg>';
+    const q = (id) => wrap.querySelector("#" + id);
+    const tx = (cls, txt, x, y, w) => {
+      const e = mk("div", cls + " k-hid", txt, wrap);
+      e.setAttribute("data-layout-allow-occlusion", "");
+      e.setAttribute("data-layout-allow-overlap", "");
+      Object.assign(e.style, { left: x - w / 2 + "px", top: y + "px", width: w + "px" });
+      return e;
+    };
+    const [ax, ay] = pt(SPLIT / 2, R + 105), [dx, dy] = pt((1 + SPLIT) / 2, R + 105);
+    const la = tx("k-znl", o.zoneA || "استفاده", ax, ay - 26, 190), lb = tx("k-znl k-znlb", o.zoneB || "توسعه", dx, dy - 26, 190);
+    const inp = mk("div", "k-znin k-hid", "<span" + LEAF + ">" + (o.input || "تنیس") + "</span>", wrap);
+    const lr = tx("k-znr", o.result || "", CX, 366, 420);
+    const NS = ang(o.reach ?? SPLIT - 0.06), JUMP = ang(SPLIT - 0.02), SAG = NS - 8;
+    g.set(q("znN"), { rotation: -90, svgOrigin: CX + " " + CY });
+    tl.set(wrap, { autoAlpha: 1 }, o.at);
+    tl.fromTo(wrap, { y: 90, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out" }, o.at);
+    tl.fromTo(inp, { autoAlpha: 0, y: -18, rotation: 5 }, { autoAlpha: 1, y: 0, rotation: -2, duration: 0.45, ease: "back.out(2.2)" }, o.inAt ?? o.at + 0.15);
+    const zt = o.zonesAt ?? o.at + 0.5;
+    tl.to(q("znA"), { strokeDashoffset: 0, duration: 0.5, ease: "power2.inOut" }, zt);
+    tl.to(q("znB"), { strokeDashoffset: 0, duration: 0.4, ease: "power2.out" }, zt + 0.4);
+    tl.fromTo(la, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "expo.out" }, zt + 0.3);
+    tl.fromTo(lb, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "expo.out" }, zt + 0.7);
+    tl.to(q("znT"), { opacity: 1, duration: 0.25 }, zt + 0.8);
+    tl.to([q("znN"), q("znH")], { opacity: 1, duration: 0.25 }, zt + 0.6);
+    // the needle climbs into the first zone and strains, but stops just short of the boundary
+    tl.fromTo(q("znN"), { rotation: -90 }, { rotation: NS, svgOrigin: CX + " " + CY, duration: 0.85, ease: "back.out(1.2)" }, o.riseAt);
+    tl.to(q("znN"), { rotation: NS + 4, svgOrigin: CX + " " + CY, duration: 0.09, yoyo: true, repeat: 3, ease: "sine.inOut" }, o.riseAt + 0.85);
+    tl.fromTo(lr, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "expo.out" }, o.resultAt ?? o.riseAt - 0.2);
+    const [mx, my] = pt(SPLIT, R + 62);
+    const miss = mk("div", "k-fxx k-hid", '<svg viewBox="0 0 48 48"><path d="M15 15 L33 33 M33 15 L15 33"/></svg>', wrap);
+    Object.assign(miss.style, { left: mx - 32 + "px", top: my - 32 + "px" });
+    const sag = (t) => tl.to(q("znN"), { rotation: SAG, svgOrigin: CX + " " + CY, duration: 0.45, ease: "power2.inOut" }, t + 0.15);
+    if (o.missAt != null) {
+      tl.fromTo(miss, { autoAlpha: 0, scale: 0.3, rotation: -25 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.4, ease: "back.out(2.6)" }, o.missAt);
+      tl.fromTo(q("znT"), { attr: { "stroke-width": 20 } }, { attr: { "stroke-width": 9 }, duration: 0.4, ease: "power2.out" }, o.missAt);
+      sag(o.missAt);
+    }
+    let prev = lr;
+    (o.tries || []).forEach((tr) => {
+      const e = tx("k-znr", tr.text, CX, 366, 420);
+      tl.to(prev, { autoAlpha: 0, y: -16, duration: 0.18, ease: "power2.in" }, tr.at - 0.18);
+      tl.fromTo(e, { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.3, ease: "back.out(2)" }, tr.at);
+      tl.to(q("znN"), { rotation: JUMP, svgOrigin: CX + " " + CY, duration: 0.28, ease: "back.out(2.2)" }, tr.at);
+      tl.fromTo(miss, { scale: 1.35 }, { scale: 1, duration: 0.3, ease: "back.out(2.6)" }, tr.at + 0.25);
+      tl.fromTo(q("znT"), { attr: { "stroke-width": 18 } }, { attr: { "stroke-width": 9 }, duration: 0.35, ease: "power2.out" }, tr.at + 0.25);
+      sag(tr.at + 0.2);
+      prev = e;
+    });
+    tl.to(wrap, { autoAlpha: 0, y: 40, duration: 0.35, ease: "power2.in" }, o.out);
+    return { wrap, miss };
+  };
+
+  /* ---------- two-zone meter, ring version (NEW 2026-12-02, IONN0410 v3: "the meter should be circle on the video"): K.zones({ shape:"ring", panel:false, ...same options }) ----------
+   * A FULL circle drawn straight on his video (no panel): from 12 o'clock clockwise the first `split` is the muted zone, the rest clay, over a faint dark track. The needle is a clock hand
+   * from the hub; each try jumps to the boundary and never crosses. Result label inside the ring, zone labels as plates outside, the input plate near the top right.
+   * Defaults put the centre at stage (470,1370): `cx`, `cy` (stage px) and `r` move it. Keep the whole block inside x 60-900, y 1150-1585. */
+  K.zonesRing = (o = {}) => {
+    const g = global.gsap, SPLIT = o.split ?? 0.62, R = o.r ?? 165, SW = 34;
+    const L = 60, T = 1150, W = 840, H = 435;
+    const CX = (o.cx ?? 470) - L, CY = (o.cy ?? 1370) - T;
+    const wrap = allow(mk("div", "k-znp k-znring k-hid"), "caption-zone", "overflow", "overlap", "occlusion");
+    Object.assign(wrap.style, { left: L + "px", top: T + "px", width: W + "px", height: H + "px" });
+    const pt = (f, r) => [CX + r * Math.sin(2 * Math.PI * f), CY - r * Math.cos(2 * Math.PI * f)];
+    const arc = (f0, f1) => {
+      const [x0, y0] = pt(f0, R), [x1, y1] = pt(f1, R);
+      return "M" + x0.toFixed(1) + " " + y0.toFixed(1) + " A" + R + " " + R + " 0 " + (f1 - f0 > 0.5 ? 1 : 0) + " 1 " + x1.toFixed(1) + " " + y1.toFixed(1);
+    };
+    const ang = (f) => 360 * f;
+    const NL = R - 34; // needle length: inside the ring
+    const [bx1, by1] = pt(SPLIT, R - 30), [bx2, by2] = pt(SPLIT, R + 30);
+    wrap.innerHTML =
+      '<svg viewBox="0 0 840 435" width="840" height="435" style="position:absolute;left:0;top:0;overflow:visible">' +
+      '<circle id="znD" cx="' + CX + '" cy="' + CY + '" r="' + (R - SW / 2) + '" fill="rgba(22,22,26,0.42)" opacity="0"/>' +
+      '<circle id="znK" cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="none" stroke="rgba(22,22,26,0.55)" stroke-width="' + (SW + 10) + '" opacity="0"/>' +
+      '<path id="znA" d="' + arc(0, SPLIT) + '" pathLength="1" fill="none" stroke="rgba(242,238,229,0.35)" stroke-width="' + SW + '" stroke-dasharray="1" stroke-dashoffset="1"/>' +
+      '<path id="znB" d="' + arc(SPLIT, 1) + '" pathLength="1" fill="none" stroke="#c7552f" stroke-width="' + SW + '" stroke-dasharray="1" stroke-dashoffset="1"/>' +
+      '<line id="znT" x1="' + bx1 + '" y1="' + by1 + '" x2="' + bx2 + '" y2="' + by2 + '" stroke="#f2eee5" stroke-width="9" stroke-linecap="round" opacity="0"/>' +
+      '<line id="znN" x1="' + CX + '" y1="' + CY + '" x2="' + CX + '" y2="' + (CY - NL) + '" stroke="#f2eee5" stroke-width="11" stroke-linecap="round" opacity="0" style="filter:drop-shadow(0 2px 5px rgba(0,0,0,0.7))"/>' +
+      '<circle id="znH" cx="' + CX + '" cy="' + CY + '" r="19" fill="#f2eee5" opacity="0" style="filter:drop-shadow(0 2px 5px rgba(0,0,0,0.7))"/></svg>';
+    const q = (id) => wrap.querySelector("#" + id);
+    const plate = (cls, txt, x, y) => {
+      const e = mk("div", cls + " k-hid", "<span" + LEAF + ">" + txt + "</span>", wrap);
+      e.setAttribute("data-layout-allow-occlusion", "");
+      e.setAttribute("data-layout-allow-overlap", "");
+      Object.assign(e.style, { left: x + "px", top: y + "px" });
+      g.set(e, { xPercent: -50, yPercent: -50 });
+      return e;
+    };
+    const [ax, ay] = pt(SPLIT / 2, R + 100), [dx, dy] = pt((1 + SPLIT) / 2, R + 100);
+    const la = plate("k-znl2", o.zoneA || "استفاده", ax, ay), lb = plate("k-znl2 k-znl2b", o.zoneB || "توسعه", dx, dy);
+    const inp = mk("div", "k-znin k-znin2 k-hid", "<span" + LEAF + ">" + (o.input || "تنیس") + "</span>", wrap);
+    const [ix, iy] = pt(0.12, R + 62);
+    Object.assign(inp.style, { left: ix + "px", top: iy - 50 + "px", right: "auto" });
+    const RY = CY + 38;
+    const res = (txt) => {
+      const e = mk("div", "k-znr k-znr2 k-hid", txt, wrap);
+      e.setAttribute("data-layout-allow-occlusion", "");
+      e.setAttribute("data-layout-allow-overlap", "");
+      Object.assign(e.style, { left: CX + "px", top: RY + "px" }); g.set(e, { xPercent: -50 });
+      return e;
+    };
+    const lr = res(o.result || "");
+    const NS = ang(o.reach ?? SPLIT - 0.06), JUMP = ang(SPLIT - 0.025), SAG = NS - 12;
+    const SO = CX + " " + CY;
+    g.set(q("znN"), { rotation: 0, svgOrigin: SO });
+    tl.set(wrap, { autoAlpha: 1 }, o.at);
+    tl.fromTo(wrap, { scale: 0.82, autoAlpha: 0, transformOrigin: CX + "px " + CY + "px" }, { scale: 1, autoAlpha: 1, duration: 0.5, ease: "expo.out" }, o.at);
+    tl.fromTo(inp, { autoAlpha: 0, y: -18, rotation: 5 }, { autoAlpha: 1, y: 0, rotation: -2, duration: 0.45, ease: "back.out(2.2)" }, o.inAt ?? o.at + 0.15);
+    const zt = o.zonesAt ?? o.at + 0.5;
+    tl.to([q("znK"), q("znD")], { opacity: 1, duration: 0.3 }, zt);
+    tl.to(q("znA"), { strokeDashoffset: 0, duration: 0.6, ease: "power2.inOut" }, zt);
+    tl.to(q("znB"), { strokeDashoffset: 0, duration: 0.45, ease: "power2.out" }, zt + 0.5);
+    tl.fromTo(la, { autoAlpha: 0, scale: 0.7 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, zt + 0.35);
+    tl.fromTo(lb, { autoAlpha: 0, scale: 0.7 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, zt + 0.85);
+    tl.to(q("znT"), { opacity: 1, duration: 0.25 }, zt + 0.9);
+    tl.to([q("znN"), q("znH")], { opacity: 1, duration: 0.25 }, zt + 0.6);
+    tl.fromTo(q("znN"), { rotation: 0 }, { rotation: NS, svgOrigin: SO, duration: 0.85, ease: "back.out(1.2)" }, o.riseAt);
+    tl.to(q("znN"), { rotation: NS + 4, svgOrigin: SO, duration: 0.09, yoyo: true, repeat: 3, ease: "sine.inOut" }, o.riseAt + 0.85);
+    tl.fromTo(lr, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "expo.out" }, o.resultAt ?? o.riseAt - 0.2);
+    const [mx, my] = pt(SPLIT, R);
+    const miss = mk("div", "k-fxx k-hid", '<svg viewBox="0 0 48 48"><path d="M15 15 L33 33 M33 15 L15 33"/></svg>', wrap);
+    Object.assign(miss.style, { left: mx - 32 + "px", top: my - 32 + "px" });
+    const sag = (t) => tl.to(q("znN"), { rotation: SAG, svgOrigin: SO, duration: 0.45, ease: "power2.inOut" }, t + 0.15);
+    if (o.missAt != null) {
+      tl.fromTo(miss, { autoAlpha: 0, scale: 0.3, rotation: -25 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.4, ease: "back.out(2.6)" }, o.missAt);
+      tl.fromTo(q("znT"), { attr: { "stroke-width": 20 } }, { attr: { "stroke-width": 9 }, duration: 0.4, ease: "power2.out" }, o.missAt);
+      sag(o.missAt);
+    }
+    let prev = lr;
+    (o.tries || []).forEach((tr) => {
+      const e = res(tr.text);
+      tl.to(prev, { autoAlpha: 0, y: -16, duration: 0.18, ease: "power2.in" }, tr.at - 0.18);
+      tl.fromTo(e, { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.3, ease: "back.out(2)" }, tr.at);
+      tl.to(q("znN"), { rotation: JUMP, svgOrigin: SO, duration: 0.28, ease: "back.out(2.2)" }, tr.at);
+      tl.fromTo(miss, { scale: 1.35 }, { scale: 1, duration: 0.3, ease: "back.out(2.6)" }, tr.at + 0.25);
+      tl.fromTo(q("znT"), { attr: { "stroke-width": 18 } }, { attr: { "stroke-width": 9 }, duration: 0.35, ease: "power2.out" }, tr.at + 0.25);
+      sag(tr.at + 0.2);
+      prev = e;
+    });
+    tl.to(wrap, { autoAlpha: 0, scale: 0.9, duration: 0.35, ease: "power2.in" }, o.out);
+    return { wrap, miss };
+  };
+
+  /* ---------- zoom out: two big words pull back and turn out to be two small tiles in a bigger picture (NEW 2026-12-02, IONN0410 v2; menu 282 "Zoom Out") ----------
+   * K.zoomout({ a:"سریع‌تر", aAt, b:"قوی‌تر", bAt, pullAt, big:"اجرای تکنیک و تاکتیک", sub:"توی مسابقه", bigAt, out, top:1180, left:60 })
+   * Two big paper stamps land side by side in the chest zone. At pullAt the pair shrinks into the lower right of a dark panel that grows around them, and a larger clay plate lands in the
+   * upper part with a ring; two thin arrows run from the small tiles into it. Use it for "not just A and B: they are parts of a bigger thing". */
+  K.zoomout = (o = {}) => {
+    const g = global.gsap, L = o.left ?? 60, top = o.top ?? 1180, W = 840, H = 400, SC = 0.46;
+    const panel = allow(mk("div", "k-zop k-hid"), "caption-zone", "overflow", "overlap", "occlusion");
+    Object.assign(panel.style, { left: L + "px", top: top + "px", width: W + "px", height: H + "px" });
+    const GT = top + 30; // the big stamps sit near the top of where the panel will be
+    const grp = allow(mk("div", "k-zog"), "caption-zone", "overflow", "overlap", "occlusion");
+    Object.assign(grp.style, { left: L + "px", top: GT + "px", width: W + "px" });
+    const st = (txt) => {
+      const e = mk("div", "k-stamp k-paper k-zost k-hid", "<span" + LEAF + ">" + txt + "</span>", grp);
+      e.setAttribute("data-layout-allow-occlusion", "");
+      e.setAttribute("data-layout-allow-overlap", "");
+      return e;
+    };
+    const A = st(o.a), B = st(o.b);
+    const big = mk("div", "k-zob k-hid", "<div" + LEAF + ">" + o.big + "</div><small" + LEAF + ">" + (o.sub || "") + "</small>", panel);
+    big.setAttribute("data-layout-allow-occlusion", "");
+    big.setAttribute("data-layout-allow-overlap", "");
+    const ring = mk("div", "k-zoring k-hid", "", panel);
+    // after the pull-back the tiles sit with centres at local x = 718 (first, right) and 518 (second), y = 318
+    const ax = 718, bx = 518, ay = 312;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 840 400");
+    svg.setAttribute("style", "position:absolute;left:0;top:0;width:840px;height:400px");
+    svg.innerHTML = [ax, bx].map((x, i) => '<g id="zoa' + i + '" opacity="0"><path d="M' + x + ' ' + (ay - 38) + ' V' + (ay - 76) + ' M' + (x - 14) + ' ' + (ay - 62) + ' L' + x + ' ' + (ay - 78) + ' L' + (x + 14) + ' ' + (ay - 62) +
+      '" fill="none" stroke="#f2eee5" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>').join("");
+    panel.appendChild(svg);
+    const GCX = L + W / 2, GCY = GT + 62;                      // the group's natural centre (stage px), roughly
+    // the group's centre goes to local (618, 318) of the panel
+    const dx = L + 618 - GCX, dy = top + ay - GCY;
+    g.set(grp, { transformOrigin: "50% 50%" });
+    tl.fromTo(A, { autoAlpha: 0, scale: 0.3, rotation: 8 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.45, ease: "back.out(2.4)" }, o.aAt);
+    tl.fromTo(B, { autoAlpha: 0, scale: 0.3, rotation: -8 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.45, ease: "back.out(2.4)" }, o.bAt);
+    shake(grp, o.aAt + 0.3, 5);
+    shake(grp, o.bAt + 0.3, 5);
+    // the pull-back: the panel grows in around them while they shrink into its lower right
+    tl.set(panel, { autoAlpha: 1 }, o.pullAt);
+    tl.fromTo(panel, { autoAlpha: 0, scale: 0.7, transformOrigin: "75% 80%" }, { autoAlpha: 1, scale: 1, duration: 0.6, ease: "expo.out" }, o.pullAt);
+    tl.to(grp, { x: dx, y: dy, scale: SC, duration: 0.6, ease: "expo.inOut" }, o.pullAt);
+    tl.fromTo(big, { autoAlpha: 0, scale: 0.5, y: 20 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.5, ease: "back.out(2)" }, o.bigAt);
+    tl.fromTo(ring, { autoAlpha: 0.95, scale: 0.6 }, { autoAlpha: 0, scale: 1.25, duration: 0.8, ease: "power2.out" }, o.bigAt + 0.05);
+    [0, 1].forEach((i) => tl.fromTo(wrapQ(panel, "#zoa" + i), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "back.out(2)" }, o.bigAt + 0.2 + i * 0.1));
+    tl.to([panel, grp], { autoAlpha: 0, y: "+=40", duration: 0.35, ease: "power2.in" }, o.out);
+    return { panel, grp, A, B, big };
+  };
+  const wrapQ = (w, sel) => w.querySelector(sel);
 
   /* ---------- catalogue label: for the showreel only, never in a real reel ---------- */
   K.label = (text, t0, t1) => {

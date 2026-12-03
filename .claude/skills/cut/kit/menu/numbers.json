@@ -1,6 +1,6 @@
 {
  "note": "id -> number. Written once, never changed, never reused.",
- "next": 278,
+ "next": 283,
  "numbers": {
   "full-stop": 1,
   "slab": 2,
@@ -278,6 +278,11 @@
   "cut-obj-pillow": 274,
   "cut-obj-hurdle": 275,
   "cut-obj-massage-gun": 276,
-  "cut-source": 277
+  "cut-source": 277,
+  "cut-falls-short": 278,
+  "cut-barrier": 279,
+  "cut-battery": 280,
+  "cut-zones": 281,
+  "cut-zoomout": 282
  }
 }
