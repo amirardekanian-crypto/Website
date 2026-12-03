@@ -71,8 +71,8 @@ prompt (Step 3). The same two tests, done by these rules, cost **9.5 credits ins
    realistic AI-made video (an AI-label setting when posting). Tell Amir when a reel contains it;
    whether and how he labels is his call. Never write copy that hides it.
 3. **Faces stay turned away** and nothing carries text, numbers or a logo (shoes and shirts have
-   them: check). Same palette rules as `/image`: clay `#C7552F` is the only saturated colour, no
-   yellow, no gold. Never depict exercise form: a grip, a push-off or a pivot is fine, a lift is not.
+   them: check). Same palette rules as `/image`: in a clip for an app clay `#C7552F` is the only saturated colour, no
+   yellow, no gold; in a clip for a reel or an ad a yellow thing may be yellow (2026-12-03). Never depict exercise form: a grip, a push-off or a pivot is fine, a lift is not.
 
 ## Step 1 — before you touch the tools
 

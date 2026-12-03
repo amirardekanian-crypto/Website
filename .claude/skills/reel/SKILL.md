@@ -82,7 +82,7 @@ directly and follow its `BEATS` array + `.phonewrap` structure; for the world la
 ### Step 2b — The world-layer recipe (reel-7)
 
 1. **Two pictures, one court.** Ask Amir for a matched pair: same camera and framing, a start state and
-   an end state (the second is an *edit* of the first), 9:16, no people, ball, text, logos or yellow.
+   an end state (the second is an *edit* of the first), 9:16, no people, ball, text or logos.
    Grade with `grade()` from `scripts/grade_tps_art.py` (saturation ≈ .84 for full-frame clay), LANCZOS
    up to 1080×1920, a light unsharp mask, grain σ ≈ 2.4 to hide the 1.4× upscale (`reel-7-course/src/prep_bg.py`).
    They crossfade under everything as the story runs from the start state to the end state.
@@ -147,7 +147,7 @@ CSS-timer scene-swap for any reel that is mostly motion graphics, real captures 
 
 1. **The page is a pure function of time**: `window.__render(t)` paints the frame for `t` seconds; no timers, no CSS animations. One file gives a still at any instant (`?t=5.2`),
    the real-time preview, and the render.
-2. `python .claude/skills/reel/timeline/new_reel.py <slug>` scaffolds `Content/reel-<N>-<slug>/` with a working 9 s starter **in Amir's brand** (green/clay, Vazirmatn, no yellow).
+2. `python .claude/skills/reel/timeline/new_reel.py <slug>` scaffolds `Content/reel-<N>-<slug>/` with a working 9 s starter **in Amir's brand** (green/clay, Vazirmatn).
    For a client, swap the tokens for the client's own, taken from their live site (reel 9: spruce/pink + blue/lime, Lalezar). One-time PC setup: `tools/setup_tools.py`.
 3. **One hero object carries the whole reel** (reel 9: a ball; its arcs are *solved* from apex height + arrival time; it squashes, presses buttons, swings a medal, lands on the link;
    every hit is a beat). **Every time lives in one table, `T`**: scenes, ball and sound plan all read it. Transitions are events (doors, a wipe line with streaks, a seam that turns), never fades.
@@ -358,7 +358,7 @@ node .claude/skills/reel/tools/render_mp4.js Content/<reel>.html Content/<reel>/
 
 ## Don'ts
 
-- No gold/yellow — clay `#C7552F` is the only accent (clay-2 `#E06B43` on dark surfaces).
+- Clay `#C7552F` is the accent (clay-2 `#E06B43` on dark surfaces), green the other brand colour; a yellow thing may be yellow (the no-yellow rule is for the apps' UI only, Amir, 2026-12-03).
 - No monogram/seal chips as in-scene chrome — the brand row (white circle "A" + name) on the
   outro is the only logo carrier.
 - Don't build a video pipeline or run an audit workflow for a routine draft — MP4 is Step 9, on
@@ -370,6 +370,6 @@ node .claude/skills/reel/tools/render_mp4.js Content/<reel>.html Content/<reel>/
 - Don't ship a scene with only an entrance fade and nothing else moving — see Step 4.
 - Never retro-edit an already-shipped/posted reel; start a new numbered file instead.
 - **Don't ship text the reading rule fails** (`read_audit.js`), and don't fix a long reel by speeding it up or by cutting content: make it longer (Step 2d; Amir: *"do not remove the content, just make it longer"*).
-- **A client's reel wears the client's brand**: Amir's clay-only/no-yellow rules, his handle and his mantra belong to HIS reels. Reel 9 is Mehraneh's: her colours, her fonts, her handle.
+- **A client's reel wears the client's brand**: Amir's colours, his handle and his mantra belong to HIS reels. Reel 9 is Mehraneh's: her colours, her fonts, her handle.
 - **Don't let the hero object cross a word being read, or a face** (`read_audit.js` measures it: the ball hiding 12% of a word's ink box makes that word unread; `ball_audit.js` lists the crossings). Don't put text in the right-hand button rail (x 920-993 below y 1171); `safe_audit.js` knows the zones.
 - **Don't invent a claim.** Every line is traced to the page it came from, and the lines you wrote yourself are listed for Amir (`copy_audit.py`), so Farsi ships only after he has read it.

@@ -16,7 +16,7 @@ Vertical phone, lens at eye height, chest-up. Soft indirect light in front of yo
 side, an overcast day, a gym doorway. **Shoot dull, never bright:** the house grade deepens shadows
 and warms highlights, and it can rescue a dull frame but never a blown-out one.
 
-Plain dark clothes, no logos, **nothing yellow** anywhere in shot. Behind you: a plain wall, a gym,
+Plain dark clothes, no logos anywhere in shot. Behind you: a plain wall, a gym,
 a court fence — nothing with text on it.
 
 **One take of the whole script**, not shot by shot. Leave two seconds of silence at the top and the

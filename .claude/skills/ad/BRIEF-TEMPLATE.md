@@ -96,7 +96,7 @@ What Amir films, and when.
 - [ ] No named coach · no promised result · no fear · no hype editing
 - [ ] Every claim checkable — **Iran prices only**
 - [ ] Nothing generated implies a client, a result or a before/after
-- [ ] No logo, no brand name, no yellow in frame
+- [ ] No logo, no brand name in frame
 - [ ] Readable content between y≈250 and y≈1600
 - [ ] WhatsApp reply attached (if C2)
 

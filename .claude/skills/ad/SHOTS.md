@@ -24,7 +24,7 @@ generated clips are silent and music goes on in Instagram.
 over it in the edit, which is what hides a stumble. Leave two seconds of silence at the top and tail.
 Two or three takes of the whole thing beats twelve takes of fragments.
 
-**Wardrobe and frame.** Plain, dark, no logos, no brand names, **no yellow**. Behind him: a plain
+**Wardrobe and frame.** Plain, dark, no logos, no brand names. Behind him: a plain
 wall, a gym, a court fence — anything without text. Nothing on screen may read as another brand.
 
 **What never to film.** Exercise form. A grip, a push-off, a measurement, a hand on a bar is fine;

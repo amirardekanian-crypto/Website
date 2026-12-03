@@ -75,9 +75,11 @@ parallel session) instead of generated.
 | **Course app** (`/tennis/app/`) | `assets/tps/` | `[[tps-art-direction]]` memory + `FARSI-PRODUCTS.md` | Same grade. Faces **turned away** allowed. Subject on the **LEFT** — the app is RTL, so Farsi titles sit right and bottom. No generated children. |
 | **AA Proof** (deleted 2026-12-01) | Proof's own art, history only | `[[proof-image-generation]]` memory | **Lavender/violet, NOT green/clay.** Do not apply the brand grade here. |
 
-Rules that hold in all three: **no text, no numbers, no logos, no yellow, no gold.** Tennis balls
-are dusted red with clay, never yellow. Never depict exercise form. Clay `#C7552F` is the only
-accent (`Content/DESIGN_SYSTEM.md`).
+Rules that hold in both app houses: **no text, no numbers, no logos, no yellow, no gold.** Tennis balls
+are dusted red with clay, never yellow (the apps' look keeps clay the only saturated colour). Never depict
+exercise form. Clay `#C7552F` is the only accent (`Content/DESIGN_SYSTEM.md`). **A still for a reel, carousel or
+ad is content, not app art** (Amir, 2026-12-03, `docs/rules/design.md`): a yellow thing may be yellow there, so the
+yellow lines below do not apply to it; no text, numbers or logos still holds.
 
 ## Step 1 — before you touch the tools
 
@@ -110,16 +112,17 @@ The formula, in order:
    **Also keep the subject inside the middle band of the frame.** The course list cards show the
    middle ~62% of the height (2.9:1 crop), so a tall subject gets sliced: a bottle cap and a ball in
    mid-air both were.
-5. **The palette guard**: *"Photograph, muted natural colour, clay orange the only saturated colour."*
+5. **The palette guard**: *"Photograph, muted natural colour, clay orange the only saturated colour."* (app art; a still for
+   content that shows a yellow thing names it instead: *"clay orange and the yellow ball the only saturated colours"*)
 6. **The avoid list**, specific to THIS subject: *"No readable numbers on the stopwatch"*, *"no text
-   or logos on the strap or bottle"*, then *"no people, no yellow, no gold."*
+   or logos on the strap or bottle"*, then *"no people, no yellow, no gold."* (app art; a still for content may leave yellow in)
 
 **What fails, proven:**
 
 - **Mechanical assemblies.** A rowing-machine handle could not be generated at all. Amir:
   *"the handle is very hard to generate, cant do it."* **Change the subject, not the prompt** —
   stadium steps replaced it and worked first try.
-- **Yellow things you did not think of as yellow.** A banana sat in two food prompts and had to
+- **Yellow things you did not think of as yellow** (app art only). A banana sat in two food prompts and had to
   become a pomegranate. Lemons, corn, butter and tennis balls (dust them red) are the same trap.
 - **A subject that forces a second saturated colour.** A blue ice bag broke a clay-only frame; it
   shipped anyway, as a knowing trade-off (the lesson is about injury), and is the one non-clay accent

@@ -103,7 +103,7 @@ def measure(path, zone, scrim):
     a = np.asarray(im).astype(np.float32)
     hsv = np.asarray(im.convert("HSV")).astype(np.float32)
     hue, sat, val = hsv[..., 0] * 360 / 255, hsv[..., 1] / 255, hsv[..., 2] / 255
-    # Yellow/gold is banned outright in this brand -- clay is the only accent.
+    # Yellow/gold is banned in the apps' pictures (IMAGES.md section 0); every preset here is an app slot.
     yellow = ((hue > 40) & (hue < 70) & (sat > .35) & (val > .35)).mean() * 100
     seen = a if scrim is None else a * (1 - scrim[..., None]) + GREEN * scrim[..., None]
     x0, y0, x1, y1 = zone

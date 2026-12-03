@@ -23,8 +23,8 @@ new decks are Farsi) · [`reel-8-course.html`](reel-8-course.html) + [`reel-7-co
 
 | Rule | Value |
 |---|---|
-| Palette | green `#0E4A36` · green-2 `#156A4D` · **clay `#C7552F` = THE one accent** · clay-2 `#E06B43` (accent text on dark) · paper `#FAF7F2` · paper-2 `#F1ECE3` · ink `#1A1A1A` · ink-2 `#5C5C5C` · hairline `#E7E2D9` · good `#1F7A4D` / bad `#C0392B` (✅/❌ semantic only) · stage/room `#0c0f0b→#16161A` radial |
-| Banned | **Yellow/gold — retired, never returns** (not even on green). No second accent. |
+| Palette | green `#0E4A36` · green-2 `#156A4D` · **clay `#C7552F` = THE one accent** in the apps and on the website (on his own footage green may take its place, 2026-12-03) · clay-2 `#E06B43` (accent text on dark) · paper `#FAF7F2` · paper-2 `#F1ECE3` · ink `#1A1A1A` · ink-2 `#5C5C5C` · hairline `#E7E2D9` · good `#1F7A4D` / bad `#C0392B` (✅/❌ semantic only) · stage/room `#0c0f0b→#16161A` radial |
+| Banned | **In the apps' layout and UI and on the website's pages: yellow, gold, ochre and amber**, and no second accent. In social content (reels, carousels, ads, posts, since 2026-12-03) a yellow thing is yellow, and on his own footage green may be the accent instead of clay, because his walls are warm (`docs/rules/design.md`). |
 | Language | **Farsi for all new social content** (Amir, 2026-09-21; `.claude/skills/ad/BRAND.md` §6): Vazirmatn, RTL, no uppercase or letter-spacing, Persian numerals. English only when he asks. Barlow stays for app screens and Latin numerals. |
 | Fonts | Farsi = **Vazirmatn** 400–900 · Latin display & numerals = **Barlow Condensed** 700–900 (*italic* only for the wordmark) · app/phone UI = **Barlow** · EN-site body = DM Sans · app mono = Space Mono · EN-site labels = JetBrains Mono. All Google Fonts (needs internet; base64-embed woff2 for true offline). |
 | Farsi hard rules | never `letter-spacing` (breaks cursive joining) · no UPPERCASE · Persian numerals «۰۱۲» · `direction:ltr` on counters, KPIs, handles, phone mock-ups |
@@ -137,7 +137,7 @@ is just the quick-reference.
   apex height + arrival time, squash, dust, a seam that turns, a medal swing, a button press); transitions are events (gate doors, a wipe line with speed streaks, a medal on ribbons),
   never fades; the phones show real captures of her live site; **20 sub-frame motion blur + grain**; the sound plan comes from the same time table as the picture. Three audits gate it:
   safe zones, **readability** (`0.8 s + 0.25 s per word`, because Amir said of the first 17 s cut *"the changes are too fast, there is no time to be able to read"*; it is now about 30 s with every beat kept and 0 blocks too fast) and copy-to-source.
-  Folder and scene map: [`reel-9-mehraneh/`](reel-9-mehraneh/README.md). **Use the same recipe for Amir's own ad in HIS tokens** (green `#0E4A36` / `#156A4D`, clay the only accent, paper `#FAF7F2`, Vazirmatn, no yellow, @amirardekanian).
+  Folder and scene map: [`reel-9-mehraneh/`](reel-9-mehraneh/README.md). **Use the same recipe for Amir's own ad in HIS tokens** (green `#0E4A36` / `#156A4D` and clay, paper `#FAF7F2`, Vazirmatn, @amirardekanian).
 - **Previous reel = [`reel-8-course.html`](reel-8-course.html)** (Farsi, 2026-09-20, silent, 20 s, the same course on
   **four generated video clips** that wipe in from the right with a clay line; a **rail of 16 week-dashes** at the top fills in
   the hook and lights one block of four per cut; the real demo in a phone; the same free-week button). Two hooks in one file:

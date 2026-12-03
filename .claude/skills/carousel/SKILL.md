@@ -154,7 +154,7 @@ Serve via the project's static server (`.claude/launch.json` → python http.ser
 
 ## Don'ts
 
-- No gold/yellow — clay `#C7552F` is the only accent (clay-2 `#E06B43` on dark). Solid clay blocks always use white text.
+- Clay `#C7552F` is the accent (clay-2 `#E06B43` on dark), green the other brand colour. A yellow thing may be yellow (the no-yellow rule is for the apps' UI only, Amir, 2026-12-03). Solid clay blocks always use white text.
 - No monogram/seal chips in headers or sign-offs (Amir removed them as "messy"). The Bio template's photo + brand card are the only logo carriers.
 - No small page counters/dots as the primary position indicator (2026-07-06: tennis-ball pagination dots are themselves now retired in favor of a huge background page-number per slide — see the atlas). Never both at once.
 - Farsi (the default): no letter-spacing ever, no UPPERCASE, no Latin digits in Farsi lines. (An English deck, built only when Amir asks, uses uppercase Barlow Condensed per the EN site voice: that's normal, not a violation.)

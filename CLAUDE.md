@@ -37,9 +37,10 @@ Each line is the short form. The file beside it holds the full wording, which is
 - **The index line is the rule** (PRC-23): where anything restates a coaching rule, the rule
   index in [`.claude/COACHING-PRINCIPLES.md`](.claude/COACHING-PRINCIPLES.md) wins, and new
   text cites the ID instead of restating it. → [`docs/rules/coaching.md`](docs/rules/coaching.md)
-- **Clay `#C7552F` is the only accent. No yellow, gold, ochre or amber, ever**, in either app
-  or any design (the coach dashboard may have its own palette since 2026-11-28, still with no
-  yellow). → [`docs/rules/design.md`](docs/rules/design.md) ·
+- **In the apps' layout and UI and on the website's pages, clay `#C7552F` is the only accent and there is no yellow, gold,
+  ochre or amber, ever** (the coach dashboard may have its own palette since 2026-11-28, still with
+  no yellow). Content is free of that rule since 2026-12-03: a yellow thing in a reel, carousel or ad
+  is yellow, and on his own footage green may be the accent instead of clay. → [`docs/rules/design.md`](docs/rules/design.md) ·
   [`docs/rules/program-app-look.md`](docs/rules/program-app-look.md)
 - **Everything an athlete reads sounds like Amir typed it** (COM-3): plain words, short
   sentences. → [`docs/rules/coaching.md`](docs/rules/coaching.md)

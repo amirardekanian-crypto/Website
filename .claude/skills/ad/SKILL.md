@@ -63,7 +63,7 @@ When his files are in `Content/tps-ads/takes/`:
    wants 5–8 b-roll moments. Reuse pass first: 78 graded stills in `assets/tps/` and `assets/art/`,
    the three clips of 2026-09-21, and real app captures will cover most of it.
 4. **Motion graphics are free** — the reel engine (`.claude/skills/reel/SKILL.md`), not credits.
-   Vazirmatn, RTL, Persian numerals, clay the only accent, count-ups, clay-line wipes running right
+   Vazirmatn, RTL, Persian numerals, clay or green as the accent (green when clay sinks into his warm walls, 2026-12-03), count-ups, clay-line wipes running right
    to left, the button at the end.
 5. **His voice is the only audio.** Generated clips are silent by design; he adds music in Instagram.
    The render is silent too, so his take's sound goes back on at stage 16's audio step.
@@ -78,7 +78,7 @@ told with motion graphics, real page captures and stills, not his face. Build it
 1. **Part A's brief still comes first**, but you decide the concept yourself from the thing being sold (reel 9 was built on her site's tennis | padel gate). Ask only concrete questions: the language, what the viewer does next, whether a voice goes on it.
 2. **The length comes from the reading budget** (`0.8 s + 0.25 s per word` per block; `read_audit.js` says "0 too fast" before anything is rendered). Reel 9's first cut was 17 s and Amir said *"the changes are too fast, there is no time to be able to read"*: it had 14 of 33 blocks under what a viewer needs, and the cure was more time (30 s with every beat kept), not more speed and not fewer facts: when one cut folded a section into a badge he asked for it back (*"do not remove the content, just make it longer"*).
 3. **No voice means no `mux_audio.py`**: the sound is synthesized from the page's own cue list (`mux_sfx.py`, said plainly to be un-auditioned) and he adds music in Instagram. A voice ad stays Route A or B.
-4. **It still passes the stage 17 review** (the refusal list and the price rule apply to what it says), every claim is traced to its source (`copy_audit.py`), and the new Farsi lines are listed for Amir to read before anything ships. For Amir's own ad: DESIGN-ATLAS tokens (green, clay the only accent, no yellow, Vazirmatn, @amirardekanian). For a client: the client's own brand.
+4. **It still passes the stage 17 review** (the refusal list and the price rule apply to what it says), every claim is traced to its source (`copy_audit.py`), and the new Farsi lines are listed for Amir to read before anything ships. For Amir's own ad: DESIGN-ATLAS tokens (green and clay, Vazirmatn, @amirardekanian; a yellow thing may be yellow, and on his own footage green may be the accent). For a client: the client's own brand.
 5. The deliverable is the finished MP4 plus a cover frame and a storyboard sheet (`/reel` Step 9). Keep the earlier cut when a new one replaces it.
 
 ## PART A · THE BRIEF — settle all six before a single creative thought
@@ -201,7 +201,7 @@ ad straight out of it is a silent film. His take's sound goes back on here, ever
 - No named coach · no promised result on a timeline · no fear · no hype editing
 - Every claim checkable on his own pages — **Iran prices only** in a Farsi ad
 - Nothing generated implies a client, a result or a before/after
-- Nothing in frame carries a logo, a brand name or yellow
+- Nothing in frame carries a logo or a brand name
 - Everything readable sits between y≈250 and y≈1600
 - **The WhatsApp reply ships with it** when the ask is C2
 - **It has sound**: `mux_audio.py` printed `PASS` for this exact file (stage 16b). Never send the silent render

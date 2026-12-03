@@ -124,7 +124,7 @@ Three layers, in the order a designer should read them:
   when designing anything.** Grab-and-go asset shelf, carousel/reel/card recipes,
   current-vs-retired rulings, the app-look cheat sheet, Amir's taste, open flags.
 - **Brand bible:** [`Content/DESIGN_SYSTEM.md`](Content/DESIGN_SYSTEM.md) — palette
-  (RG green `#0E4A36` + clay `#C7552F` on warm paper, **no yellow/gold**), marks &
+  (RG green `#0E4A36` + clay `#C7552F` on warm paper, **no yellow/gold in the apps' UI or on the website's pages**), marks &
   wordmark lockup, Persian sign-offs, the canonical **reel outro**, carousel/reel/web rules.
 - **Coded tokens (load in order):**
   [`tokens.css`](assets/css/tokens.css) → [`base.css`](assets/css/base.css) →

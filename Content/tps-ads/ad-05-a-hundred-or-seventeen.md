@@ -140,7 +140,7 @@ boast — it is his own price, said plainly.
 - [ ] No urgency, no scarcity, no countdown
 - [ ] No named coach · no promised result · no fear · no hype editing
 - [ ] App screens are real captures, not mock-ups
-- [ ] No logo, no brand name, no yellow in frame
+- [ ] No logo, no brand name in frame
 - [ ] Readable content between y≈250 and y≈1600
 
 **Posted:** — · **Views:** — · **WhatsApp:** — · **Sales:** — · **Verdict:** —

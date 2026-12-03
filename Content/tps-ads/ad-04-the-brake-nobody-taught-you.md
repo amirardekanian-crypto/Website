@@ -136,6 +136,6 @@ not read like small print.
 - [ ] One ask, destination's own words
 - [ ] No named coach · no promised result · no hype editing
 - [ ] Nothing generated implies a client or a result
-- [ ] No logo, no brand name, no yellow in frame
+- [ ] No logo, no brand name in frame
 
 **Posted:** — · **Views:** — · **Saves:** — · **WhatsApp:** — · **Verdict:** —

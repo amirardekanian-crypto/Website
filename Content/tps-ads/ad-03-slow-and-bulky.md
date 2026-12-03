@@ -133,7 +133,7 @@ sales turn. Worth two or three takes just for that line.
 - [ ] **Never argues "no it won't"** — it concedes, then redirects at the method
 - [ ] No named coach, gym or academy · no promised result · no fear · no hype editing
 - [ ] Nothing generated implies a client or a result
-- [ ] No logo, no brand name, no yellow in frame
+- [ ] No logo, no brand name in frame
 - [ ] Readable content between y≈250 and y≈1600
 
 **Posted:** — · **Views:** — · **WhatsApp:** — · **Verdict:** —

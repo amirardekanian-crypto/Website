@@ -131,7 +131,7 @@ sit over beats 2, 4 and 5, which is what hides any stumble.
 - [ ] No named coach · no promised result · no fear · no hype editing
 - [ ] Every claim checkable — Iran prices only (no price named in this ad)
 - [ ] Nothing generated implies a client, a result or a before/after
-- [ ] No logo, no brand name, no yellow in frame
+- [ ] No logo, no brand name in frame
 - [ ] Readable content between y≈250 and y≈1600
 
 **Posted:** — · **Views:** — · **WhatsApp:** — · **Verdict:** —

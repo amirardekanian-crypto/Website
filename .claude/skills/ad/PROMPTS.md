@@ -99,8 +99,9 @@ moving footage of it.
 side, the rest of the frame in deep shadow"* is the reliable setting; a bright even room comes back
 flat and cannot be fixed afterwards · **one** clay-orange object · *"subject in the lower half, the
 top 40% dark and calm"* (that is where the caption sits) · *"Photograph, muted natural colour, clay
-orange the only saturated colour"* · then what to avoid for this subject, plus *"no text, no numbers,
-no logos, no face, no yellow, no gold."*
+orange the only saturated colour"* (when the shot needs a yellow thing, name it: *"clay orange and the yellow ball the
+only saturated colours"*) · then what to avoid for this subject, plus *"no text, no numbers,
+no logos, no face."*
 
 **Clip, 300–500 characters:** `Static locked-off camera.` · **one** action, present tense, happening
 **in place or across the frame** · what the air does — dust, chalk, haze · *"Realistic, natural
@@ -109,8 +110,9 @@ physics, no morphing, no extra limbs, face never visible."*
 **Five things that fail, proven:**
 1. **Motion toward or away from the lens.** The subject shrinks to a dot or fills the frame. A
    push-off, a brake, a grip, a landing stays big.
-2. **Anything yellow you did not think of as yellow** — tennis balls (dust them red), lemons,
-   bananas, corn, butter.
+2. **A second bright colour you did not choose.** Yellow is allowed in ads since 2026-12-03 (a tennis ball
+   is yellow), but a lemon, banana or corn nobody asked for still pulls the eye from the clay prop: leave it
+   out unless the shot needs it.
 3. **Objects that carry numbers** — tapes, stopwatches, clocks. Ask for markings and "nothing
    readable".
 4. **Bright even light.** Describe the light, not the exposure.

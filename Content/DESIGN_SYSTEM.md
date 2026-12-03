@@ -4,7 +4,7 @@ A portable brand + design spec for generating on-brand content (Instagram carous
 
 > **The athlete app has its own kit: [`APP-UI-KIT.md`](APP-UI-KIT.md)** (*Centre Court*, 2026-10-12/13): tokens with dark values, type, the parts, the rules and how they adapt to Farsi/RTL. This file is the brand bible and the social/reel/web spec; where the two differ about the app, the kit wins (the app's own button is green, not clay; its labels are Space Mono, not Barlow Condensed).
 
-**Essence:** premium, clinical-but-warm, lots of breathing room. A "Roland-Garros" palette — deep green + clay on warm paper, with white court-lines and a clay ball-arc as the sport motif. **No yellow/gold.** Persian-first, RTL for social; English for the website/wordmark.
+**Essence:** premium, clinical-but-warm, lots of breathing room. A "Roland-Garros" palette — deep green + clay on warm paper, with white court-lines and a clay ball-arc as the sport motif. **No yellow/gold in the apps' UI or on the website's pages** (social content may show a yellow thing yellow, Amir, 2026-12-03). Persian-first, RTL for social; English for the website/wordmark.
 
 ---
 
@@ -54,7 +54,7 @@ A portable brand + design spec for generating on-brand content (Instagram carous
 |---|---|---|
 | **Green (primary / "ink")** | `#0E4A36` | dark-slide background; dark text/headings on light; **the app's primary UI colour** (in the app, green *text* is `--green-ink`, which lightens to `#6DBE95` in dark mode) |
 | Green-2 | `#156A4D` | gradients paired with the green |
-| **Clay (the ONE accent)** | `#C7552F` | highlights, buttons (social and web), eyebrows, the header dot, accent words, the ball-arc. **In the app clay means "look here" only**; small clay text there is `#B5461F` and its white-text fill `#C2512C` ([`APP-UI-KIT.md`](APP-UI-KIT.md) §2.3) |
+| **Clay (the ONE accent in the apps and on the website; on his own footage green may take its place, 2026-12-03)** | `#C7552F` | highlights, buttons (social and web), eyebrows, the header dot, accent words, the ball-arc. **In the app clay means "look here" only**; small clay text there is `#B5461F` and its white-text fill `#C2512C` ([`APP-UI-KIT.md`](APP-UI-KIT.md) §2.3) |
 | Clay-2 (lift) | `#E06B43` | clay text on **dark** surfaces (a touch brighter so it pops) |
 | **Paper** | `#FAF7F2` | light-slide background; light text on dark; app background |
 | Paper-2 | `#F1ECE3` | secondary warm surface |
@@ -64,7 +64,7 @@ A portable brand + design spec for generating on-brand content (Instagram carous
 | Stage bg | `#0c0f0b`→`#16161A` | cinematic room behind a phone/device (dark green→near-black radial) |
 
 **Color rules**
-- Single accent = **clay**. There is no second accent (the old gold/yellow is **retired** — do not reintroduce it, even on green).
+- Single accent = **clay**. The old gold/yellow accent is **retired** from the palette. Two openings since 2026-12-03 (Amir): on his own footage **green** may be the accent instead of clay (his walls are warm), and in social content (reels, carousels, ads, posts) a yellow thing is shown yellow.
 - Any **solid clay block uses white text** (`#fff`).
 - Accent text is clay on every surface. On **dark** surfaces use **Clay-2** (`#E06B43`) for a little more pop.
 - Highlight blocks (`.hl`) = clay background + white text.
@@ -193,9 +193,9 @@ A persistent device, app UI animating inside:
 
 ```css
 :root{
-  /* Roland-Garros — green + clay + paper. NO yellow. */
+  /* Roland-Garros — green + clay + paper. No yellow in the apps' or the website's UI; in social content a yellow thing may be yellow (2026-12-03). */
   --green:#0E4A36; --green-2:#156A4D;
-  --clay:#C7552F;  --clay-2:#E06B43;        /* clay = the only accent; clay-2 = on dark */
+  --clay:#C7552F;  --clay-2:#E06B43;        /* clay = the only accent (on his own footage green may take its place); clay-2 = on dark */
   --paper:#FAF7F2; --paper-2:#F1ECE3; --ink:#1A1A1A; --ink-2:#5C5C5C;
   --good:#1F7A4D;  --bad:#C0392B;  --stage:#0c0f0b;
   --line:#E7E2D9;                            /* hairline on paper */

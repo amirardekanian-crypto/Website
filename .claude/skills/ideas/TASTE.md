@@ -331,4 +331,4 @@ Newest at the top. One entry per reaction; never rewrite an old one — add a ne
 - Names should be cool, not literal (offer 3–4 and let him pick).
 - Ship it live; he iterates on the live site.
 - Anything that costs him an hour per athlete does not scale (the reward-track rule in `CLAUDE.md`).
-- Clay is the only accent; no yellow or gold, ever.
+- Clay is the only accent; no yellow or gold, ever (in the apps; content may show a yellow thing yellow since 2026-12-03).

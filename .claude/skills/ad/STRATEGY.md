@@ -188,8 +188,8 @@ can answer "no" to and scroll past. The hook names their problem or contradicts 
 | **V4** | **The hard compare** | Two states, one cut, no motion. The wrong thing, then the real demand. Nothing else on screen. | A2, A7 | Low — two stills and a cut |
 | **V5** | **Screen-led** | The app itself is the picture, his voice over it. Real screens, captured, never mocked up. | A9, A5 | Low — `capture_app_screens.js` |
 
-All five hold the same look: green-black shadows, warm cream highlights, clay the only saturated
-colour, no yellow or gold. **Whatever he films gets graded toward that, so shoot dull and soft** —
+All five hold the same look: green-black shadows, warm cream highlights, clay the saturated accent
+(on his own footage green may take its place, and a yellow thing may stay yellow, 2026-12-03). **Whatever he films gets graded toward that, so shoot dull and soft** —
 the grade can deepen a frame, it cannot rescue a blown-out one.
 
 ---

@@ -216,8 +216,9 @@ and **chose the honest one every time**; that is the ruling, not a compromise I 
 7. **One ask per ad.** Never stack WhatsApp *and* the demo *and* a follow. See `STRATEGY.md` §CTA.
 
 **Look rules** (unchanged, from `Content/DESIGN-ATLAS.md` and `.claude/skills/image/SKILL.md`):
-clay `#C7552F` is the only accent, clay-2 `#E06B43` on dark · green `#0E4A36` · paper `#FAF7F2` ·
-**no yellow, no gold, ever** · Vazirmatn for Farsi, no uppercase, no letter-spacing, Persian
+clay `#C7552F` is the accent, clay-2 `#E06B43` on dark (on his own footage green may take its place: his walls
+are warm) · green `#0E4A36` · paper `#FAF7F2` · a yellow thing may be yellow (the no-yellow rule is for the
+apps' UI only, 2026-12-03) · Vazirmatn for Farsi, no uppercase, no letter-spacing, Persian
 numerals, RTL · real over synthetic · never depict exercise form · 1080×1920, and everything that
 must be read sits between y≈250 and y≈1600 because Instagram covers the rest.
 

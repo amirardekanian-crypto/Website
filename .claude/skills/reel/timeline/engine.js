@@ -75,7 +75,7 @@ const TINTS = {
   pink: { base: [236, 153, 175], light: [255, 214, 226], dark: [170, 88, 118], glow: [236, 153, 175] },
   lime: { base: [208, 255, 65], light: [244, 255, 170], dark: [128, 170, 20], glow: [208, 255, 65] },
   white: { base: [255, 255, 255], light: [255, 255, 255], dark: [200, 210, 205], glow: [255, 255, 255] },
-  // Amir's brand: clay #C7552F (glow = clay-2 #E06B43). No yellow in his work: use clay, or a photo sprite of the real ball (loadSprite)
+  // Amir's brand: clay #C7552F (glow = clay-2 #E06B43). Since 2026-12-03 a ball may be its own yellow in his reels (the no-yellow rule is for his apps' UI only): use clay, or a photo sprite of the real ball (loadSprite)
   clay: { base: [199, 85, 47], light: [232, 131, 94], dark: [143, 58, 28], glow: [224, 107, 67] },
 };
 const mixRGB = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
