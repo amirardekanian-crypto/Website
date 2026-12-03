@@ -725,6 +725,8 @@ moment) is the earlier pitch *The lesson arrives when it matters*, not a new ide
 | 172 | Persian Digits in Log a Max | Bug: the reps and RPE boxes of the Ceiling's form read Number(), so reps typed in Persian digits give no estimate (the kg box folds them). Fold them like the kg box | TEST-05 | pitched 2026-12-01 (found in step 1 of the course move, `course/parity.json`) |
 | 173 | The Farsi Font Offline | Vazirmatn is not in sw.js's SHELL: a phone that never opened Farsi online has no Farsi font offline. Precache it | LOOK-11 | pitched 2026-12-01 (found in step 1 of the course move, `course/parity.json`) |
 | 174 | The Play Mark Drawn, Not Typed | The ▶ on Home's open-day button, the day's start button and the About sheet's video is a text character at 18 px, which some phones paint as a colour emoji. Draw it, or pin text presentation | LOOK-03 | pitched 2026-12-01 (found in step 1 of the course move, `course/parity.json`) |
+| 175 | This Week's Change on Home | One line under This Week that says what is different from last week, in Amir's words or from the week sheet's green diff ("Squat 3 × 6 at effort 8, one heavier"), so the athlete never has to open anything to know the week moved. The coach's weekly briefing in one line | week sheet diff | pitched 2026-12-03 (found in step 2 of the course move) |
+| 176 | The Road Folds What Is Done | With 17 weeks the road grows long: a finished block folds to one line with its ticks ("Build · 4 of 4 weeks"), the current block opens with its tiles, later blocks stay one line each. The road reads as now and next, not as history | week tiles | pitched 2026-12-03 (found in step 2 of the course move) |
 
 ## Grown out of deep-dives
 
