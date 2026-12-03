@@ -4,7 +4,7 @@ A portable brand + design spec for generating on-brand content (Instagram carous
 
 > **The athlete app has its own kit: [`APP-UI-KIT.md`](APP-UI-KIT.md)** (*Centre Court*, 2026-10-12/13): tokens with dark values, type, the parts, the rules and how they adapt to Farsi/RTL. This file is the brand bible and the social/reel/web spec; where the two differ about the app, the kit wins (the app's own button is green, not clay; its labels are Space Mono, not Barlow Condensed).
 
-**Essence:** premium, clinical-but-warm, lots of breathing room. A "Roland-Garros" palette — deep green + clay on warm paper, with white court-lines and a clay ball-arc as the sport motif. **No yellow/gold in the apps' UI or on the website's pages** (social content may show a yellow thing yellow, Amir, 2026-12-03). Persian-first, RTL for social; English for the website/wordmark.
+**Essence:** premium, clinical-but-warm, lots of breathing room. A "Roland-Garros" palette — deep green + clay on warm paper, with white court-lines and a clay ball-arc as the sport motif. **No colour is banned anywhere** (Amir, 2026-12-03): judge a colour by how it looks where it sits. Persian-first, RTL for social; English for the website/wordmark.
 
 ---
 
@@ -64,7 +64,8 @@ A portable brand + design spec for generating on-brand content (Instagram carous
 | Stage bg | `#0c0f0b`→`#16161A` | cinematic room behind a phone/device (dark green→near-black radial) |
 
 **Color rules**
-- Single accent = **clay**. The old gold/yellow accent is **retired** from the palette. Two openings since 2026-12-03 (Amir): on his own footage **green** may be the accent instead of clay (his walls are warm), and in social content (reels, carousels, ads, posts) a yellow thing is shown yellow.
+- Single accent = **clay**. On his own footage **green** may be the accent instead of clay (Amir, 2026-12-03: his walls are warm).
+- **No colour is banned**, yellow, gold, ochre and amber included (Amir, 2026-12-03). A yellow thing is shown yellow.
 - Any **solid clay block uses white text** (`#fff`).
 - Accent text is clay on every surface. On **dark** surfaces use **Clay-2** (`#E06B43`) for a little more pop.
 - Highlight blocks (`.hl`) = clay background + white text.
@@ -193,7 +194,7 @@ A persistent device, app UI animating inside:
 
 ```css
 :root{
-  /* Roland-Garros — green + clay + paper. No yellow in the apps' or the website's UI; in social content a yellow thing may be yellow (2026-12-03). */
+  /* Roland-Garros — green + clay + paper. No colour is banned (2026-12-03). */
   --green:#0E4A36; --green-2:#156A4D;
   --clay:#C7552F;  --clay-2:#E06B43;        /* clay = the only accent (on his own footage green may take its place); clay-2 = on dark */
   --paper:#FAF7F2; --paper-2:#F1ECE3; --ink:#1A1A1A; --ink-2:#5C5C5C;

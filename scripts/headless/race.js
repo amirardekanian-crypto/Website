@@ -2,7 +2,7 @@
 //
 // The board is a card under the crew's week, not at the foot of the feed; three tabs (7 days, Month, Season) that ask crew_board(p_scope)
 // and remember the pick on this phone; the top three and you; seven dots of the last 7 days on the 7-day board, "N days" on the others;
-// first place's face ringed in clay (never gold); the line that names who to catch (or who is behind you when you lead); ▲/▼ against the
+// first place's face ringed in clay; the line that names who to catch (or who is behind you when you lead); ▲/▼ against the
 // last day this phone saw the board; the whole board's page follows the tab; every copy stays off the progress push; a server before
 // stage120 gets the season alone, with no tabs. Made-up people only. Serve the repo first (see lib.js: PLAYWRIGHT, CHROMIUM, BASE).
 'use strict';

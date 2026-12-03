@@ -47,7 +47,7 @@ SCORECARD = [
 ]
 
 KEEP = [
-    'The brand is disciplined. No yellow or gold on any core page. Green, clay and paper everywhere.',
+    'The brand is disciplined. Green, clay and paper everywhere.',
     'Fast and light. The English home loads in about half a second; every page is under 2.5 s on a simulated slow phone; no console errors; no sideways scrolling from 320 to 1920 px; all 30 internal links work.',
     'Honest selling. “Built for you if / not the right fit if”, the no-sign-up live demo, the 60-day promise, “An app gives you a workout. I give you a coach.”',
     'Safe form plumbing. Saved to the database and emailed in parallel, success if either lands; a typed discount code is never lost; every section says why it asks.',
@@ -141,8 +141,8 @@ PK = [
    ('P2', 'Farsi home', 'Six buttons say “شروع کن” and open a 5-minute, 27-step form without saying so.', '“فرم ۵ دقیقه‌ست · تا ۴۸ ساعت جواب می‌دم” under the buttons; the abroad link points at the DM.', 'S', 'Y', 'home-fa-02'),
    ('P2', 'English home', 'The 60-day promise is the quietest box (dashed, 14 px grey) and vague: a rebuilt plan, not a refund. Nothing says how or when you pay.', 'Move it under the cards at 18 px with one plain line. Needs your facts.', 'S', 'Y', 'home-en-09'),
   ]),
- dict(n=11, phase='now', status='done', done='a', left='Waiting for you: 11b, the amber on the Etminan pages (their co-brand look).', effort='S', title='No-yellow cleanup',
-  plain='Your own rule is no yellow or gold anywhere. A few emoji break it.',
+ dict(n=11, phase='now', status='done', done='a', left='Nothing. No colour is banned since 2026-12-03, so 11b is dropped: the amber on the Etminan pages stays as it is.', effort='S', title='No-yellow cleanup',
+  plain='Your rule on 2026-10-02 was no yellow or gold anywhere (no colour is banned since 2026-12-03). A few emoji broke it.',
   items=[
    ('P2', 'Apply form, level test', 'The plan cards show 🟡 for Set and University and 🟢🟡🔴 radios; the level test’s ⚠️ draws a yellow triangle; emoji also differ per phone (the Iran flag shows “IR” on Windows).', 'Plain text cards or small green and clay SVG marks (form.html 596, 715, 719; level-test.js 159).', 'S', 'N', 'form-en-11, shared-03'),
    ('P3', 'Etminan pages', 'Amber #E08A2E in four places. The reviewer found the neon green and lime are a deliberate co-brand (CSS comment), the amber is the odd one out.', 'Amber to clay or neutral. Their palette, so your call.', 'S', 'Y', 'etminan-en-02'),
@@ -249,8 +249,8 @@ PK = [
   items=[
    ('P3', 'Whole site', 'Two colour vocabularies for the same palette (--clay / --accent-2, --paper / --bg, --ink / --text-primary …), 48 KB of inline CSS on each home, breakpoints 480 to 1000 px in nine places.', 'A brand.css defining both vocabularies as aliases; one nav and footer for Farsi and article pages; shared type scale.', 'L', 'N', 'static scan, article-05'),
   ]),
- dict(n=22, phase='base', status='done', done='a', left='Done on 2026-10-02: it stops the commit (your answer). scripts/check_site_style.py runs from .githooks/pre-commit on the public pages and their shared CSS. It is a ratchet: scripts/site_style_baseline.json holds what existed (the drawn mini app, the Etminan amber and small labels, the UTS fonts) and only an ADDED one blocks; /* style-ok */ on a line marks a deliberate exception; after removing old ones run the script with --update. Its first run found real leftovers (form and proof labels under 12 px, the Farsi form, partner and terms pages still in the pale grey, a slider hanging off a 320 px screen) and they are fixed.', effort='M', title='A style guard so it stays fixed',
-  plain='A small check that runs when you commit and says no if a change brings back yellow, text under 12 px, a pale grey, or letter-spacing on Farsi.',
+ dict(n=22, phase='base', status='done', done='a', left='Done on 2026-10-02: it stops the commit (your answer). scripts/check_site_style.py runs from .githooks/pre-commit on the public pages and their shared CSS. It is a ratchet: scripts/site_style_baseline.json holds what existed (the drawn mini app, the Etminan small labels, the UTS fonts) and only an ADDED one blocks; /* style-ok */ on a line marks a deliberate exception; after removing old ones run the script with --update. Its first run found real leftovers (form and proof labels under 12 px, the Farsi form, partner and terms pages still in the pale grey, a slider hanging off a 320 px screen) and they are fixed. Since 2026-12-03 it no longer checks for yellow or gold, because no colour is banned.', effort='M', title='A style guard so it stays fixed',
+  plain='A small check that runs when you commit and says no if a change brings back text under 12 px, a pale grey, or letter-spacing on Farsi.',
   items=[
    ('P3', 'Pre-commit', 'Nothing stops regressions: the no-gold rule, the 12 px floor, the grey token, Farsi letter-spacing and Google font links are checked only by people.', 'scripts/check_site_style.py in .githooks/pre-commit, same pattern as the existing guards.', 'M', 'N', 'static scan'),
   ]),

@@ -58,7 +58,7 @@ function planBall() {
   legs.push({ type: 'arc', t0: 8.4, t1: 9.05, p0: [530, URL.top - 50], p1: [200, -170], apexY: 100, r0: 50, r1: R0, w: 12 });
   Ball.legs = prepLegs(legs); Ball.impacts = imp;
 }
-/* the ball's colour: Amir's brand is clay by default; a yellow ball is fine in his reels since 2026-12-03. For a client: TINTS.<name> from engine.js, or a photo sprite via loadSprite(). */
+/* the ball's colour: Amir's brand is clay by default; no colour is banned since 2026-12-03, so a yellow ball is fine. For a client: TINTS.<name> from engine.js, or a photo sprite via loadSprite(). */
 function tintAt(b) { return TINTS.clay; }
 
 /* a slow push on the whole frame + shake on the hard hits */

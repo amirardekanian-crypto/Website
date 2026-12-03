@@ -10,13 +10,12 @@ pictures with `/image`, clips with `/video`, his own talking-head footage with `
 sat here until 2026-09-26 live in those files and in `IMAGES.md` §0. What must never slip:
 - **All new social content is Farsi** (Amir, 2026-09-21): Vazirmatn, RTL, no uppercase or
   letter-spacing, Persian numerals. English only when he asks. Barlow is for app screens and Latin numerals.
-- **The apps' layout and UI: clay `#C7552F` is the only accent, and no yellow, gold, ochre or amber, ever** (`program.html`,
-  `coach.html`, the course and testing apps and the website's pages, with the pictures shown inside the apps, whose look keeps clay the only saturated colour, `IMAGES.md` §0).
-  The coach dashboard is the one exception to the clay half (Amir, 2026-11-28: *"the dashboard doesnt have to follow my colors"*):
-  `coach.html` may carry its own palette (look A, `docs/rules/coach-dashboard.md`). No yellow, gold, ochre or amber there either.
-- **Content is not under the yellow rule** (Amir, 2026-12-03: *"that is just for my apps in layout and ui, i dont have any problem with
-  yellow, if something needds to be yellow, it should"*): in reels, carousels, ads, posts, stills and clips a thing that is yellow is shown
-  yellow (a tennis ball, a banana, a highlighter, the sun) and yellow may be used where it is the right colour. Green and clay stay the brand's colours.
+- **No colour is banned, yellow included, anywhere** (Amir, 2026-12-03: *"actually remove it from everywhere ... i just didnt like the color of sth
+  being yellow, i said it shouldnt be, becuase it didnt look good, then it became a rule, i dont have a problem with the colors ... free everywhere"*).
+  The old no-yellow, gold, ochre and amber rule grew out of one thing that looked wrong in yellow. It is gone from both apps, the website, the pictures
+  and every piece of content: judge a colour by how it looks where it sits. A thing that is yellow (a tennis ball, a highlighter, the sun) is yellow.
+- **Clay `#C7552F` and green are still the brand's colours.** In the apps clay is the "look here" accent (`docs/rules/program-app-look.md`), and the
+  coach dashboard may carry its own palette (Amir, 2026-11-28: *"the dashboard doesnt have to follow my colors"*; look A, `docs/rules/coach-dashboard.md`).
 - **On his own footage green is a second accent beside clay** (Amir, 2026-12-03: *"because of the warm color of my walls, i think you can use my
   green as well, sometimes its better than the clay"*): clay can sink into his warm walls, so pick clay or green by which one stands out from what is behind it.
 - **Never generate a picture or a clip before Amir says yes to a plan with the credit numbers in it**:

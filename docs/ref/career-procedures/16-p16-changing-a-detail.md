@@ -1,7 +1,7 @@
 ## P16. Changing a detail
 
 1. Edit the `.toml` file (or ask Claude to). [`README.md`](../../../career/README.md) says which file holds what.
-2. Run `python scripts/check_career.py`. It refuses a missing meaning, an unknown fact, gold, a mission with a fixed
+2. Run `python scripts/check_career.py`. It refuses a missing meaning, an unknown fact, a mission with a fixed
    XP, a title that doesn't exist, and more.
 3. Once built: re-seed the rules and the catalogue. Before D20 (stage76, 2026-10-19) every athlete's XP and level were worked out again from their facts
    with the new numbers. Since D20 a re-seed changes no past price: see step 5.

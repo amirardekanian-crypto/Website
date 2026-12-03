@@ -55,7 +55,7 @@ text safe zone for every image — is the artifact at
   URL, so replacing a picture at the same path would never reach a phone that
   already has the app. Ship a replacement as `-v2` and change `APP_ART` in
   `program.html`.
-- **The look**: real photograph, no people, no logos, no text, no yellow. Shadows
+- **The look**: real photograph, no people, no logos, no text. Shadows
   fall to green-black, highlights are warm cream, clay is the only saturated
   colour. Every file gets the same grade pass before export, which is what makes
   images made in separate runs read as one set.

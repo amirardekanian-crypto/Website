@@ -24,8 +24,8 @@ says where. Behaviour of each screen is in [`PROGRAM-APP.md`](../PROGRAM-APP.md)
    Fills and borders use `--fill`, `--clay`, `--clay-fill`. Dark mode moves the text tokens and leaves the fills alone.
 4. **Every tap target is at least 44 px.** A smaller drawing sits inside a 44 px hit area (a 32 px circle in a 44 px button, a 36 px chip
    in a 44 px chip). Rows are 64 px, primary buttons 44 to 56 px, inputs 48 px. Typed text is 16 px so an iPhone never zooms.
-5. **No yellow, gold, ochre or amber, and no third colour.** Green, clay, paper, ink. The one other hue is steel blue (an RPE *under*
-   target and a sore check-in).
+5. **The colours are green, clay, paper and ink.** The one other hue in use is steel blue (an RPE *under* target and a sore
+   check-in). No colour is banned since 2026-12-03 (Amir): judge a colour by how it looks where it sits.
 
 Also: **one primary button look** (green, `--btn`); a secondary is outlined. **One colour set**, declared once. **Dark mode is the
 athlete's choice**, never the phone's.

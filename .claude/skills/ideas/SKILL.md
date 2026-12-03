@@ -19,7 +19,7 @@ know where it came from. This skill is where it came from, written down so it ca
 
 1. **Ground every idea in what exists.** Read `SYSTEM-MAP.md`, then open the real file for the part
    you are pitching against. An idea that already exists, or contradicts a ruling in `CLAUDE.md`
-   (no yellow, tempo said once, rest never invented, rewards never revoked, Farsi for the course…),
+   (tempo said once, rest never invented, rewards never revoked, Farsi for the course…),
    is worse than no idea: it costs Amir the time to say so.
 2. **It is a coaching system, not a workout app.** Test every idea with: *would a good coach do this
    in person?* If no coach would, it is probably a gimmick.

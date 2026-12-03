@@ -71,6 +71,6 @@
   `python scripts/site_audit/build_report.py`); the measuring tools, `shot.js` for checking a defect in a real
   viewport and the lessons are in `scripts/site_audit/README.md`; the seven page reviews are in `Content/site-audit/`.
   **Public pages have a style guard** (2026-10-02): `scripts/check_site_style.py` (pre-commit guard 13) stops a commit that adds
-  yellow, text under 12 px, a pale grey, letter-spaced Farsi, a Google font link or white text on the plain clay; it is a ratchet on
+  text under 12 px, a pale grey, letter-spaced Farsi, a Google font link or white text on the plain clay (it no longer stops yellow: no colour is banned since 2026-12-03); it is a ratchet on
   `scripts/site_style_baseline.json` and `/* style-ok */` marks an exception. **`coach.html` is under it too since 2026-10-11** (no text under 12 px; its two coloured warning signs and its Google Fonts link are the baseline). The English fonts are our own files (`assets/css/fonts.css`,
   made by `scripts/site_audit/fetch_fonts.py`); the fill under white text is `--accent-2-fill` / `--clay-fill` (#C2512C), never #C7552F.

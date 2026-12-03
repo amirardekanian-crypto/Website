@@ -8,7 +8,7 @@
 // 320 px, over twelve screens (Home; a training day with its first card open; Guided on a set; Guided's rest; Progress;
 // Library Sessions, Playbook, Exercises; an exercise's About sheet; the account sheet; the guide sheet; the Ceiling /
 // Personal Records). The rules are the course app's (ported from course-centre-court.js): nothing sideways, no visible
-// text under 12 px, no middle dot beside a Persian digit, no emoji, no yellow/gold/amber, every control 44 px to hit, no
+// text under 12 px, no middle dot beside a Persian digit, no emoji, every control 44 px to hit, no
 // page errors. Only VISIBLE elements are judged. Exercise names stay English (allowed). A screen that cannot be reached
 // is recorded in the detail and the sweep goes on.
 //
@@ -34,7 +34,7 @@ function usedChecks() {
 
 // ── the look sweep ──
 const WIDTHS = [[390, 844], [375, 812], [320, 640]];
-const LOOK = ['look-no-dot', 'look-no-emoji', 'look-no-yellow', 'look-min-text', 'look-targets', 'look-no-sideways', 'look-digits', 'no-page-errors'];
+const LOOK = ['look-no-dot', 'look-no-emoji', 'look-min-text', 'look-targets', 'look-no-sideways', 'look-digits', 'no-page-errors'];
 
 // look-digits: a Farsi screen shows no Latin digit 0-9. What is let through is what assets/js/i18n.js leaves alone (its SKIP and
 // NAME_KEEP selectors, copied here: exercise, day and cycle names stay as typed), what the person types (input, textarea,
@@ -58,7 +58,7 @@ const AUDIT = ([scope, DIGIT_SKIP]) => {
   const label = el => (el.id ? '#' + el.id : el.className && el.className.baseVal === undefined && String(el.className).trim()
     ? '.' + String(el.className).trim().split(/\s+/).slice(0, 2).join('.') : el.tagName.toLowerCase()) + ' «' + (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24) + '»';
   const all = [root, ...root.querySelectorAll('*')].filter(shown);
-  const out = { over: document.documentElement.scrollWidth - innerWidth, small: [], dots: [], emoji: [], tiny: [], yellow: [], digits: [] };
+  const out = { over: document.documentElement.scrollWidth - innerWidth, small: [], dots: [], emoji: [], tiny: [], digits: [] };
 
   all.forEach(el => {
     if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return;
@@ -94,23 +94,6 @@ const AUDIT = ([scope, DIGIT_SKIP]) => {
     if (h < 43.5) out.tiny.push(label(el) + ' ' + Math.round(w) + 'x' + Math.round(h));
   });
 
-  const isYellow = c => {
-    const m = String(c).match(/rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/);
-    if (!m || (m[4] !== undefined && +m[4] < .12)) return false;
-    const r = m[1] / 255, g = m[2] / 255, b = m[3] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2;
-    if (d < .15) return false;
-    const s = d / (1 - Math.abs(2 * l - 1));
-    let hh = mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4);
-    if (hh < 0) hh += 360;
-    return hh >= 36 && hh <= 68 && s > .35 && l > .2 && l < .9;
-  };
-  all.forEach(el => {
-    const s = getComputedStyle(el);
-    ['color', 'backgroundColor', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor'].forEach(k => {
-      if (isYellow(s[k])) out.yellow.push(label(el) + ' ' + k + ' ' + s[k]);
-    });
-  });
-  out.yellow = [...new Set(out.yellow)];
   out.count = all.length;
   return out;
 };
@@ -187,7 +170,6 @@ async function sweep() {
           a.emoji.forEach(x => found['look-no-emoji'].push(`${tag}: ${x}`));
           a.digits.forEach(x => found['look-digits'].push(`${tag}: ${x}`));
           a.tiny.forEach(x => found['look-targets'].push(`${tag}: ${x}`));
-          a.yellow.forEach(x => found['look-no-yellow'].push(`${tag}: ${x}`));
           p.errs.slice(errsBefore).forEach(x => found['no-page-errors'].push(`${tag}: ${String(x).slice(0, 100)}`));
         }
         await ctx.close();

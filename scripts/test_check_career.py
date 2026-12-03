@@ -276,8 +276,7 @@ class CareerCheckerTests(unittest.TestCase):
 
     def test_gold_metal(self):
         self.append("badges.toml", swap(GOOD_BADGE, 'metal = "bronze"', 'metal = "gold"'))
-        out = self.assertFails("[badge.zz_good]", "metal 'gold' is not one of")
-        self.assertIn("brand rule", out)          # the brand rule fires too: gold is banned in any string
+        self.assertFails("[badge.zz_good]", "metal 'gold' is not one of")   # not one of the five metals
 
     def test_tier_title_that_does_not_exist(self):
         self.append("badges.toml", swap(GOOD_BADGE, 'size = "win" },\n  { at = 5',
@@ -329,18 +328,14 @@ class CareerCheckerTests(unittest.TestCase):
                                           'pays_for = "nothing"', 'pays_for = "progress"'))
         self.assertFails("[fact.zz_social]", 'pays_for "progress" needs meaning "progress"')
 
-    def test_a_banned_colour_word_in_any_string(self):
-        for word in ("golden", "Yellow", "AMBER", "ochre"):
+    def test_a_colour_word_in_any_string_is_fine(self):
+        # No colour is banned since 2026-12-03 (Amir: "free everywhere"), so a caption may name any colour.
+        for word in ("gold", "golden", "Yellow", "AMBER", "ochre"):
             with self.subTest(word=word):
                 self.setUp()
                 self.append("achievements.toml", swap(GOOD_ACHIEVEMENT, 'caption = "A test caption."',
                                                       f'caption = "A {word} moment."'))
-                self.assertFails("achievement.zz_good.caption", "brand rule")
-        # a word that merely contains one is fine
-        self.setUp()
-        self.append("achievements.toml", swap(GOOD_ACHIEVEMENT, 'caption = "A test caption."',
-                                              'caption = "Goldilocks in the chamber."'))
-        self.assertPasses("OK: 0 errors")
+                self.assertPasses("OK: 0 errors")
 
     def test_proof_kind_badge_needs_proof_codes_and_no_counts(self):
         bad = swap(GOOD_BADGE, 'kind = "total"', 'kind = "proof"')           # still has counts, has no proof_codes

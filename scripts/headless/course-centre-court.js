@@ -3,7 +3,7 @@
 // rules of the look and for the parts the tour and the other tests lean on:
 //   · no page errors, nothing running sideways, no visible text under 12 px, every control at least 44 px to hit;
 //   · no middle dot "·" next to a Persian digit in what the shell draws (in Vazirmatn it is the Persian zero ۰: «۴ بلوک» read
-//     «۴۰ بلوک»), and no emoji (they paint yellow on most phones); no yellow, gold or amber colour anywhere on screen;
+//     «۴۰ بلوک»), and no emoji;
 //   · a screen with a picture opens on the green cover, one without on the paper header; at most one green button on a screen;
 //   · the tour's targets resolve on their screens, and the tour walks all its steps with a ring on each one that has a target;
 //   · Start's button says «شروع هفتهٔ ۱» on a first open and «ادامه: هفتهٔ N» once week N was opened (tps.lastweek, this phone only);
@@ -98,16 +98,7 @@ const AUDIT = scope => {
   }).map(el => label(el) + ' ' + Math.round(el.getBoundingClientRect().width) + 'x' + Math.round(el.getBoundingClientRect().height));
   const greens = [...root.querySelectorAll('.btn.primary, .btn.clay')].filter(vis).length;
   const head = root.querySelector('.banner');
-  const isYellow = c => { const m = String(c).match(/rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/); if (!m || (m[4] !== undefined && +m[4] < .12)) return false;
-    const r = m[1] / 255, g = m[2] / 255, b = m[3] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2;
-    if (d < .15) return false; const s = d / (1 - Math.abs(2 * l - 1));
-    let hh = mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4); if (hh < 0) hh += 360;
-    return hh >= 36 && hh <= 68 && s > .35 && l > .2 && l < .9; };
-  const yellow = [];
-  [root, ...all].filter(vis).forEach(el => { const s = getComputedStyle(el);
-    ['color', 'backgroundColor', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor'].forEach(k => { if (isYellow(s[k])) yellow.push(label(el) + ' ' + k); }); });
-  return { over, small: small.slice(0, 6), dots, emoji, tiny: tiny.slice(0, 6), greens, head: head ? (head.classList.contains('is-cover') ? 'cover' : head.classList.contains('is-paper') ? 'paper' : 'other') : 'none',
-    yellow: [...new Set(yellow)].slice(0, 6) };
+  return { over, small: small.slice(0, 6), dots, emoji, tiny: tiny.slice(0, 6), greens, head: head ? (head.classList.contains('is-cover') ? 'cover' : head.classList.contains('is-paper') ? 'paper' : 'other') : 'none' };
 };
 
 (async () => {
@@ -115,10 +106,9 @@ const AUDIT = scope => {
   const t = H.checker();
   const shot = (p, name, full) => p.screenshot({ path: path.join(shots, name + '.png'), fullPage: !!full });
 
-  // 0. The sheet itself: no gold, no capitals, no letter-spacing, no size under 12 px.
+  // 0. The sheet itself: no capitals, no letter-spacing, no size under 12 px.
   const css = fs.readFileSync(path.join(ROOT, 'tennis/app/app.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   const tooSmall = [...css.matchAll(/font(?:-size)?:[^;{}]*?(\d+(?:\.\d+)?)px/g)].map(m => +m[1]).filter(n => n < 12);
-  t.check('app.css: no gold or ochre (#A8741C, #F3D9A6, --ochre as a colour)', !/#A8741C|#F3D9A6/i.test(css));
   t.check('app.css: no text-transform: uppercase and no letter-spacing', !/text-transform:\s*uppercase|letter-spacing:\s*(?!0[;\s}]|normal)/i.test(css));
   t.check('app.css: no font size under 12 px', tooSmall.length === 0, tooSmall.join(', '));
 
@@ -174,7 +164,6 @@ const AUDIT = scope => {
       t.check(`${tag}: no text under 12 px`, a.small.length === 0, a.small.join(' | '));
       t.check(`${tag}: no "·" next to a Persian digit, no emoji in what the shell draws`, !a.dots.length && !a.emoji.length, JSON.stringify([a.dots, a.emoji]));
       t.check(`${tag}: every control 44 px to hit`, a.tiny.length === 0, a.tiny.join(' | '));
-      t.check(`${tag}: no yellow, gold or amber on screen`, a.yellow.length === 0, a.yellow.join(' | '));
       t.check(`${tag}: opens on the ${head === 'cover' ? 'green cover' : 'paper header'}`, a.head === head, a.head);
       t.check(`${tag}: at most one green button`, a.greens <= 1, a.greens);
       for (const s of sels) t.check(`${tag}: the tour's target ${s} is there`, await p.evaluate(q => !!document.querySelector(q), s));
@@ -201,7 +190,7 @@ const AUDIT = scope => {
     const stepCheck = async (label, sels) => {
       const a = await p.evaluate(AUDIT, '#step');
       t.check(`${w} step, ${label}: no small text, no "·"/emoji, controls 44 px, nothing sideways`,
-        !a.small.length && !a.dots.length && !a.emoji.length && !a.tiny.length && a.over <= 0 && !a.yellow.length, JSON.stringify(a));
+        !a.small.length && !a.dots.length && !a.emoji.length && !a.tiny.length && a.over <= 0, JSON.stringify(a));
       for (const s of sels) t.check(`${w} step, ${label}: ${s} is there`, await p.evaluate(q => { const e = document.querySelector(q); return !!e && !!e.offsetParent; }, s));
       if (w === 390 || w === 320) await shot(p, `${w}-step-${label}`);
     };
@@ -283,8 +272,8 @@ const AUDIT = scope => {
     await p.waitForSelector('.signin-screen.visible', { timeout: 15000 });
     await p.waitForTimeout(600);
     const a = await p.evaluate(AUDIT, '.signin-screen');
-    t.check('sign in: no small text, no "·"/emoji, controls 44 px, no yellow, nothing sideways',
-      !a.small.length && !a.dots.length && !a.emoji.length && !a.tiny.length && !a.yellow.length && a.over <= 0, JSON.stringify(a));
+    t.check('sign in: no small text, no "·"/emoji, controls 44 px, nothing sideways',
+      !a.small.length && !a.dots.length && !a.emoji.length && !a.tiny.length && a.over <= 0, JSON.stringify(a));
     t.check('sign in: the button is green, not clay', await p.evaluate(() => { const s = getComputedStyle(document.querySelector('.signin-go'));
       return /gradient/.test(s.backgroundImage) || !/rgb\(199, 85, 47\)/.test(s.backgroundColor); }));
     t.check('sign in: no page errors', p.errs.length === 0, p.errs.join(' | '));

@@ -5,7 +5,7 @@
    - Shape = family (a diamond for sessions, a medal for weeks in a row, a cup for months in a row, a shield for bests, a hexagon
      for comebacks, a coin with a banner for a habit rung, a ticket for months with Amir, each one-off its own frame and glyph).
    - Colour = step. Five steps from the court, NEVER a metal: 0 Ink, 1 Grass, 2 Clay, 3 Night (ink in a clay frame), 4 Champion
-     (green in a clay frame). No yellow, gold, ochre or amber, ever (docs/rules/design.md). A tiered thing takes its step from its
+     (green in a clay frame). A tiered thing takes its step from its
      place; a one-off takes it from what it pays (stepOf()).
    - A won emblem is drawn in its colours. A not-won one is a flat ghost of the same shape (--ghost, --ghost-dk, --paper), as Nike's.
    - The level medal is direction C's struck medal: a new design every ten levels (LVD), the level number on it.

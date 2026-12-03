@@ -26,7 +26,7 @@ scores stay on the phone."* The prototype: https://claude.ai/artifact/DFZd4XE2Mg
 - **Scoring:** a round's number is the median, so one missed tap does not ruin it. A best needs every ball right and no foot faults.
 - **Its numbers stay on the phone:** `splitstep_stats` (bests and the last rounds per drill), no athlete prefix, never synced, no XP,
   no leaderboard, never seen by the coach. Phones differ in touch delay, so nobody is ranked against anyone.
-- No yellow: the ball is white, the court the brand green, Amir's racket clay. **Never call it reaction training** in copy; it is a
+- The ball is white, the court the brand green, Amir's racket clay. **Never call it reaction training** in copy; it is a
   game for the rest. The guide's *Built-in tools* card names the door and the games on the shelf (CNT-01).
 - Test: `node scripts/headless/splitstep.js`.
 

@@ -61,7 +61,7 @@ photos"* and *"Let people zoom in or out manually and move their image if they a
   empty green box beside every card that had no photo, while `el.hidden` said true. The CSS says it itself now.
 - **The photo's controls sit under the picture they change** (found the same way): with a photo on, the sheet is tall enough that
   the preview had scrolled off the top by the time the zoom was in reach. Picking a picture also scrolls it back into view.
-- **Tests:** `node scripts/headless/sharecard.js` (11,902 checks over 915 cards: 13 kinds, both sizes, both languages, weights and
+- **Tests:** `node scripts/headless/sharecard.js` (11,901 checks over 915 cards: 13 kinds, both sizes, both languages, weights and
   name on and off, long names, and every normal sample once on the athlete's own picture, zoomed and dragged) and
   `node scripts/headless/highlight-reel.js` (62). A change to what a card draws ships with a **CACHE bump** (sharecard.js is in
   sw.js's SHELL): this pass is `aap-v193`.

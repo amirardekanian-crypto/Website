@@ -714,7 +714,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
     C.check('…the account button wears your face on any tab', await (async () => { await a.p.evaluate(() => goTo('home')); await a.p.waitForTimeout(500); return a.p.evaluate(() => !!document.querySelector('#global-account > img.fc-img')); })());
     // a new fv replaces the old cache key and the picture
     await a.p.evaluate(() => goTo('crew'));
-    await putFaces(a.p, [[CK.mina, '#B07A2A', 2002]]);   // (a colour for the new one; never gold on screen: it is only a test picture)
+    await putFaces(a.p, [[CK.mina, '#B07A2A', 2002]]);   // (a colour for the new one: it is only a test picture)
     await a.p.evaluate(ck => { const B = window.__STUB.bell; B.crew.find(c => c.ck === ck).fv = 2002; B.items.forEach(i => { if (i.ck === ck) i.fv = 2002; }); B.items[0].replies.forEach(r => { if (r.ck === ck) r.fv = 2002; }); _bellAt = 0; return refreshBell(); }, CK.mina);
     await a.p.waitForTimeout(1500);
     const ck2 = await cacheKeys(a.p), srcAfter = (await picOf(a.p, '.cr-post[data-id="bbbbbbbb-0000-4000-8000-000000000001"] .cr-ini')).src;

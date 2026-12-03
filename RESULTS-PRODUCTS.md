@@ -482,7 +482,7 @@ in the same places.
   must also keep people out of crews they don't belong to: who sees whose name, face and
   sessions.
 - **One look.** An edition changes the name, the art and which parts show. The brand rules
-  stay (clay is the only accent, no yellow), so every product is still recognisably Amir's.
+  stay (clay is the only accent), so every product is still recognisably Amir's.
 - **My lean on the Crew for course buyers:** a crew of their own, made of the people who
   started the same month. They're on the same week, so they cheer each other through the same
   sessions, and that accountability helps them reach 85%. They don't mix with the 1:1 clients.

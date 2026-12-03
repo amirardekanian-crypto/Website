@@ -54,7 +54,8 @@ build, plain dark t-shirt, dark shorts, black trainers) and the empty room from 
 picture (same plain grey wall, thin skirting line, dark rubber floor, soft even light).*
 
 and closes with: *Static camera at hip height, the whole body and all the equipment inside the frame
-with space around them. Realistic photo. No text, no logos, no other people, no mirrors, no yellow.*
+with space around them. Realistic photo. No text, no logos, no other people, no mirrors.*
+(Until 2026-12-03 it also said "no yellow". No colour is banned now.)
 
 | Index | Exercise (Spine id) | The middle of the prompt |
 |---|---|---|

@@ -10,7 +10,7 @@ var _aaT = function (s) { return (window.AAI18N && window.AAI18N.t) ? window.AAI
 // 10 s, with one 10-second line from Amir), and the game freezes the moment the rest ends (BetweenSets.timeUp()) on a "Time to lift"
 // card with no buttons; the app closes it a moment later. Sound follows the rest timer's speaker and plays on the rest timer's own
 // AudioContext (never a second one). Stats and the saved match stay on this phone only: localStorage keys starting "courtduel.",
-// never synced, never scored, never seen by the coach. No yellow anywhere, no text under 12 px.
+// never synced, never scored, never seen by the coach. No text under 12 px.
 //
 // API, the same shape as Off the Glass (assets/js/rally.js) and Split Step (assets/js/splitstep.js), so one rest door opens any of them:
 //   BetweenSets.open({ root, left, sound, audio, onClose, name }) · BetweenSets.timeUp() · BetweenSets.close() · BetweenSets.isOpen()
@@ -427,7 +427,7 @@ var _aaT = function (s) { return (window.AAI18N && window.AAI18N.t) ? window.AAI
       attack: 0.6, pace: 2700, margin: 60, serveIn: 0.68, serveKmh: [160, 192] }
   ];
 
-  // Kits. No yellow anywhere (the app's rule), so the ball is white too.
+  // Kits. The ball is white.
   CD.KIT = {
     you: { shirt: '#F4EFE6', shirtDark: '#D5CBBB', shorts: '#0E4A36', skin: '#C68E68', hair: '#2A1E17', shoe: '#FFFFFF',
       band: '#C7552F', frame: '#1C1C1C', throat: '#C7552F' },

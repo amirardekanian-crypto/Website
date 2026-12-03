@@ -8,8 +8,7 @@ my colors"*.
 its verdict in words and its chart in the same card. A fact is a chip, a line or a cell, never strung onto others with " · ".
 
 **The look.** `#content.afa` (`renderNow()` sets it on an athlete's file only) carries look A's own palette: navy ink, hard-court blue for
-the athlete's side of a bar, grey for the usual or the plan, green good, violet watch, red-orange miss. Still no yellow, gold, ochre or
-amber. The face is Archivo (expanded for titles, verdicts and big figures). THE LOOK's five sizes and three radii are unchanged, so
+the athlete's side of a bar, grey for the usual or the plan, green good, violet watch, red-orange miss. The face is Archivo (expanded for titles, verdicts and big figures). THE LOOK's five sizes and three radii are unchanged, so
 `design-rules` holds. The shared parts are `aIco()` (stroke icons, never emoji), `aChip()`, `aSplit()` and `A_C` (the colours as hex for
 SVG); the CSS is the block "THE ATHLETE PAGE, LOOK A" and its five parts.
 

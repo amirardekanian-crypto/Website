@@ -1,5 +1,5 @@
 """Static source scan of the public pages: palette conformance, fonts, breakpoints, token drift."""
-import re, os, sys, colorsys, collections
+import re, os, sys, collections
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 PAGES = ['index.html', 'index-fa.html', 'links.html', 'form.html', 'form-fa.html', 'partner-fa.html',
@@ -16,17 +16,13 @@ def norm(h):
     if len(h) == 4: h = '#' + ''.join(c * 2 for c in h[1:])
     return h
 def rgb(h): return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
-def is_goldish(h):
-    r, g, b = [v / 255 for v in rgb(h)]
-    hh, l, s = colorsys.rgb_to_hls(r, g, b)
-    return 30 <= hh * 360 <= 65 and s > 0.45 and 0.25 < l < 0.88
 def near(h, tol=14):
     r = rgb(h)
     for k, n in BRAND.items():
         if len(k) == 7 and sum(abs(a - b) for a, b in zip(r, rgb(k))) <= tol: return n
     return None
 print(f"{'file':<26}{'KB':>5} {'hexes':>5} {'off-palette (top)':<70}")
-alloff = collections.Counter(); gold = {}
+alloff = collections.Counter()
 fontsby = {}; bps = {}; drift = {}
 for rel in PAGES:
     p = os.path.join(ROOT, rel.replace('/', os.sep))
@@ -38,8 +34,6 @@ for rel in PAGES:
     cnt = collections.Counter(hexes)
     off = [(h, c) for h, c in cnt.most_common() if h not in BRAND and not near(h)]
     for h, c in off: alloff[h] += c
-    g = [h for h, c in cnt.items() if is_goldish(h)]
-    if g: gold[rel] = g
     print(f"{rel:<26}{len(s)//1024:>5} {len(cnt):>5} {', '.join(f'{h}x{c}' for h, c in off[:7])}")
     ff = collections.Counter(m.strip().strip('"\'').split(',')[0].strip().strip('"\'') for m in re.findall(r'font-family\s*:\s*([^;}{]+)', s))
     fontsby[rel] = ff
@@ -52,7 +46,6 @@ for rel in PAGES:
             v = v.strip().lower()
             if re.fullmatch(r'#[0-9a-f]{3,6}', v): toks[n] = norm(v)
     drift[rel] = toks
-print('\nGOLD/YELLOW-ISH hex values by file:', gold or 'none')
 print('\nTop off-palette hexes overall:', alloff.most_common(18))
 print('\nFONT FAMILIES (first family in each declaration) by file:')
 for rel, ff in fontsby.items():

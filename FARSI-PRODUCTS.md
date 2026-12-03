@@ -51,8 +51,8 @@ Farsi and right to left. `tennis/app/app.css` is in sections: tokens, base, **TH
 group (DOORS: Start, Setup, the guide, the locked page, sign in, the tour's card · TRAINING: Programme, Week, Session,
 Exercises · STEP, LEARN AND TESTS). A part two screens use lives in the shared parts; a screen's own rule in its section.
 - **One colour set, program.html's**, declared on `body` (paper, sand, rows, hairlines, ink, grey, one green, mint, the clay
-  family). The greens' lights are **mirrored**: they sit at the left, where every course picture keeps its subject. No gold is
-  left (the speed stripe, the Yo-Yo VO2 number and the calculator's middle grade were ochre). No dark mode (the course never had one).
+  family). The greens' lights are **mirrored**: they sit at the left, where every course picture keeps its subject. The speed
+  stripe, the Yo-Yo VO2 number and the calculator's middle grade were ochre once; they take their colours from this set now. No dark mode (the course never had one).
 - **A picture earns a cover.** `banner()` draws a green cover (the picture in luminosity at .7, masked so it shows at the left,
   a scrim to the cover's last colour, the eyebrow in mint, the title white at the right) when it gets `art` (or `cover: true`),
   and a paper header (the eyebrow and a 36 px title; 28 px on an inner page) when not. Covers: Start (the walk-on, `ART.start`),
@@ -76,7 +76,7 @@ Exercises · STEP, LEARN AND TESTS). A part two screens use lives in the shared 
   `app.css`), the product pages' buy buttons (`.sep` in `fa-product.css`), the level test, `index-fa.html`, `etminan.html` and the
   Farsi article pages (`meta_sep()` in `scripts/build_article_pages.py`). A dot written before a number lands on its right in a
   right-to-left line, so «خرید · ۱۷ دلار» read «۱۷۰ دلار».
-- **No emoji drawn by the shell** (they paint yellow): the lessons' and tests' `icon` fields are no longer shown, the lock is a
+- **No emoji drawn by the shell**: the lessons' and tests' `icon` fields are no longer shown, the lock is a
   drawn icon (`LOCK`), the places are words (`PLACE`), the guide's icons are line drawings (`IC`).
 - **Right to left:** back (→) at the right, the go chevron (‹, drawn) at the left, ⌄ opens a fold; a video's ▶ still points
   right. A number line keeps the course's order: «۳ × ۸» reads sets first from the right, as the lessons teach the card.
@@ -84,8 +84,8 @@ Exercises · STEP, LEARN AND TESTS). A part two screens use lives in the shared 
   «شروع هفتهٔ ۱». The week is `localStorage` **`tps.lastweek`** (`rememberWeek()` in `viewWeek()`/`viewSession()`, never for
   a locked week), on this phone only and never sent. ⚠️ Not `tps.last`: that key is the buyer's offline sign-in record
   (`{uid, username}`, `bootCloud()`), and sharing it broke both (caught in the build).
-- **Checked by `scripts/headless/course-centre-court.js`** (515 checks: every screen of the demo at 390, 375 and 320 px for
-  sideways scroll, text under 12 px, "·" beside a Persian digit, emoji, yellow, 44 px targets, cover or paper header, one
+- **Checked by `scripts/headless/course-centre-court.js`** (454 checks: every screen of the demo at 390, 375 and 320 px for
+  sideways scroll, text under 12 px, "·" beside a Persian digit, emoji, 44 px targets, cover or paper header, one
   green button; the tour's targets on their screens and all 15 tour steps with a ring; Start's button before and after a week;
   step by step, the Yo-Yo player, the 1RM calculator and sign in). It fetches the public demo once from Supabase (so it needs
   the network) and unlocks two tests and makes a test day in memory; no course content is kept in the repo. Run it, and
@@ -158,8 +158,8 @@ highlights lean warm cream, clay orange the only loud colour. They live in `asse
 exports 1080 px, 16:9 WebP, about 30 KB each on average (9 to 83 KB). They show in the **demo** (`/tennis/app/?demo=1`) and to every paying buyer alike: `ART` and
 `ART_V` in `app.js` decide where each goes (block covers by block number, lessons and tests by id, one tarp picture for
 every locked page, one room per session card, one for the session-complete screen). ⚠️ **Everyone sees everything (2026-09-20).** The gate that kept lessons, tests and the locked pages demo-only (`ART_KINDS`) is gone, because all 22 lessons and all 7 tests now have a cover. **A new lesson or test needs its cover added to `ART` by its id, or its card stays a plain green banner** (the ids are in `public.tps_content`: `learn`…`learn-5` and `tests`), so never ship half a list of pictures. `tennis/app/sw.js` keeps each picture for offline use, in its own `tps-art` cache, the first time it is shown. Rules every picture follows: no text or logos in
-the image, subject on the LEFT and the right and bottom calm (the app is right-to-left, so titles sit there), no yellow
-or gold, no faces, never teach exercise form. After regrading a file raise `ART_V`: the root `sw.js` keeps `/assets/`
+the image, subject on the LEFT and the right and bottom calm (the app is right-to-left, so titles sit there), no faces,
+never teach exercise form. After regrading a file raise `ART_V`: the root `sw.js` keeps `/assets/`
 files cache-first by full URL. **All 42 pictures exist** (40 on 2026-09-20; `warm-seat` and `long-way-back` were added on 2026-10-02 for the lessons `training-on-period` and `training-with-injury`, 3 credits; 2026-09-20: 4 block covers, 3 session rooms, the test-day card, the session-complete picture, the locked-page tarp, the sign-in walk-on, and 22 lesson and 7 test covers). The last 12 covers were generated on 2026-09-20 with the Higgsfield connector (`/image` skill; `gpt_image_2_5`, medium, 1 credit each, 3 candidates per slot, best of three) and graded through the same script, except `tennis-fitness`, which came from the program.html session's set. ⚠️ **Before generating anything, run `git status --short` and look at `assets/tps/` and the other sessions' scratchpads**: on 2026-09-20 two sessions were asked for the same 12 covers and both generated them, which cost credits twice. The sign-in walk-on is not gated at all: it replaces `court-sessions.jpg` for everyone, because it swaps a picture rather than adding one. Nine of the covers are program.html stills (its art is composed with the subject on the RIGHT, the opposite of this RTL app), reused by mirroring them: `FLIPPED` in `scripts/grade_tps_art.py`. Like the rest of the demo it was built in this folder.
 *2026-11-24:* the lessons `practice-ladder`, `drill-to-match` and `pressure-practice` reuse `court-room`, `the-split-second` and `last-ball` (no new files, still 43 pictures; the two recovery lessons beside them reuse `ice-and-clay` and `the-bag`). *2026-11-19:* `ball-row` (the bench alternate `alt-spider-drill`, no credits) is the cover of the new lesson `match-reflection`, so 43 pictures. *2026-10-13:* the walk-on is also the Start screen's cover now, as `ART.start` (so `ART` maps it too). *Checked 2026-09-26:* `assets/tps/` holds exactly 40 WebP files; `ART` maps 39 of them and the 40th
 is the sign-in walk-on (`tennis/app/index.html`).

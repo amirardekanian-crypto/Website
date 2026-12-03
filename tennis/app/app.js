@@ -423,7 +423,7 @@
     print: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/></svg>'
   };
 
-  // The phone paints an emoji in its own yellow, so none is drawn: a lesson's or test's `icon`, a 🔊 in a pill, a 🔒 in a kicker. Whatever calls
+  // The phone draws an emoji its own way, so none is drawn: a lesson's or test's `icon`, a 🔊 in a pill, a 🔒 in a kicker. Whatever calls
   // viewLocked() (they pass these in o.kicker, o.title, o.pills) loses its emoji, with the space it left. Digits (also "emoji" to Unicode) stay.
   const EMO_MOD = '[\\uFE0E\\uFE0F\\u20E3\\p{Emoji_Modifier}]*';
   const EMOJI_RE = new RegExp('(?:\\p{Extended_Pictographic}|\\p{Regional_Indicator}|\\p{Emoji_Modifier})' + EMO_MOD +

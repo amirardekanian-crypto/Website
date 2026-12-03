@@ -3,7 +3,6 @@
 Runs from .githooks/pre-commit whenever a public page or its shared CSS is staged. It stops a commit that
 brings back one of the faults the 2026-10-02 website audit fixed (Content/SITE-AUDIT.md):
 
-  gold         yellow, gold or amber (a hex, a colour name or an emoji): clay #C7552F is the only accent
   tiny-text    text smaller than 12 px
   pale-grey    the two greys that fail contrast as text (#8A8A8A, #B0A99E): use #6B6B6B (--text-muted)
   fa-spacing   letter-spacing on a Farsi page: it breaks the joined letters
@@ -14,7 +13,7 @@ brings back one of the faults the 2026-10-02 website audit fixed (Content/SITE-A
 coach.html (the dashboard, not public) joined on 2026-10-11 (audit BROWSER-8): it has no text under 12 px now, and the guard keeps it so.
 
 It is a RATCHET, not a ban on what already exists: scripts/site_style_baseline.json holds what each page had on
-2026-10-02 (the drawn mini app's small labels, the Etminan amber, the UTS page's own fonts ...). A change may keep
+2026-10-02 (the small labels of the drawn mini app and the Etminan pages, the UTS page's own fonts ...). A change may keep
 those or remove them (then run --update so they cannot come back) but may not ADD one. A deliberate exception
 carries /* style-ok */ (or <!-- style-ok -->) on the same line.
 
@@ -24,7 +23,7 @@ carries /* style-ok */ (or <!-- style-ok -->) on the same line.
     python scripts/check_site_style.py --update  accept the working tree as the new baseline (after a clean-up)
     python scripts/check_site_style.py --files a.html,b.css   those files, working tree (for testing)
 """
-import collections, colorsys, json, os, re, subprocess, sys
+import collections, json, os, re, subprocess, sys
 
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -40,7 +39,6 @@ FARSI = {'index-fa.html', 'links.html', 'form-fa.html', 'partner-fa.html', 'term
          'tennis-testing/index.html', 'etminan.html', 'assets/css/fa-product.css', 'assets/js/fa-nav.js'}
 
 WHY = {
-    'gold': 'yellow, gold or amber. Clay #C7552F is the only accent: use clay, green or grey (a level mark is a green or clay dot).',
     'tiny-text': 'text under 12 px. Use 12 px or more (a 12 px label wants a lighter letter-spacing, not a smaller size).',
     'pale-grey': 'a grey that fails contrast as text (3.2:1). Use #6B6B6B (var(--text-muted)), about 5:1.',
     'fa-spacing': 'letter-spacing on a Farsi page: it breaks the joined letters. Remove it (Latin-only labels may keep it with /* style-ok */).',
@@ -48,9 +46,6 @@ WHY = {
     'clay-fill': 'white text on plain clay #C7552F (4.40:1). Use background: var(--accent-2-fill) (or --clay-fill on the Farsi pages), #C2512C.',
 }
 
-GOLD_EMOJI = '🟡🟨🟠🟧💛⚠⭐🌟🥇🏅'
-GOLD_NAMES = re.compile(r'(?<![\w-])(?:color|background(?:-color)?|border(?:-color)?|fill|stroke)\s*:\s*(?:gold|yellow|goldenrod|orange|amber|khaki)\b', re.I)
-HEX = re.compile(r'#[0-9a-fA-F]{6}\b')
 SIZE = re.compile(r'font-size\s*:\s*([\d.]+)\s*(px|rem|em)\b', re.I)
 SPACING = re.compile(r'letter-spacing\s*:\s*([^;}"\']+)', re.I)
 PALE = ('#8a8a8a', '#b0a99e')
@@ -60,12 +55,6 @@ GOOGLE = re.compile(r'fonts\.(?:googleapis|gstatic)\.com')
 RULE = re.compile(r'([^{}<>]*)\{([^{}]*)\}')
 CLAY_BG = re.compile(r'background(?:-color)?\s*:\s*(?:var\(--(?:accent-2|clay)\)|#c7552f)\s*[;}!]?', re.I)
 WHITE_FG = re.compile(r'(?<![\w-])color\s*:\s*(?:#fff\b|#ffffff\b|white\b|#faf7f2\b)', re.I)
-
-
-def goldish(h):
-    r, g, b = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-    hh, l, s = colorsys.rgb_to_hls(r, g, b)
-    return 30 <= hh * 360 <= 65 and s > 0.45 and 0.25 < l < 0.88
 
 
 def blank_comments(text, js=False):
@@ -96,11 +85,6 @@ def scan(rel, text):
         ln = line_of(pos)
         if 'style-ok' in orig_lines[ln - 1]: return
         hits.append((rule, snip, ln))
-    for m in HEX.finditer(clean):
-        if goldish(m.group(0)): add('gold', m.group(0).lower(), m.start())
-    for m in GOLD_NAMES.finditer(clean): add('gold', re.sub(r'\s+', '', m.group(0).lower()), m.start())
-    for i, ch in enumerate(clean):
-        if ch in GOLD_EMOJI and (ch != '⚠' or clean[i + 1:i + 2] == '️'): add('gold', ch, i)   # the warning sign only counts in its coloured form
     for m in SIZE.finditer(clean):
         v, u = float(m.group(1)), m.group(2).lower()
         px = v if u == 'px' else v * 16

@@ -48,7 +48,7 @@ Then run:
 python scripts/check_career.py
 ```
 
-It reads every file and refuses anything that breaks the rules: a reward with no meaning, a fact nobody defined, gold,
+It reads every file and refuses anything that breaks the rules: a reward with no meaning, a fact nobody defined,
 a mission with its own fixed XP (GAME-7), a title that doesn't exist, tiers out of order, a switch that is neither `"off"` nor a
 day, and, only while the catalogue switch is off (it is on since 2026-10-18), a habit number that is not Proof's own (`supabase/xp_rules_snapshot.json`). Or just ask
 Claude to make the change.
@@ -150,7 +150,7 @@ tiers = [                   # a list goes in square brackets
 
 The allowed words: **meanings** `consistency` · `commitment` · `progress` · `resilience`. **Sizes** `tick` · `win` ·
 `highlight` · `milestone` · `legend`. **Metals**, low to high, `bronze` · `silver` · `emerald` · `amethyst` ·
-`prismatic` (no gold, ever). **Slots** `plan` · `recovery` · `stretch` · `crew`. **Doors** `coach` · `cycle` ·
+`prismatic`. **Slots** `plan` · `recovery` · `stretch` · `crew`. **Doors** `coach` · `cycle` ·
 `athlete`. **Origin** `new`, or `proof` for something carried over from AA Proof as it is today.
 
 **`rulebook.toml`**

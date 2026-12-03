@@ -50,8 +50,8 @@ and runs it; program.html owns the door and the layer.
 - **One thumb:** drag anywhere in your half; a touch puts the racket 1.4 rackets above the finger so the thumb never hides it. A hit
   buzzes; the sounds follow the timer's speaker (`rest_sound`); reduced motion drops the shake.
 - **Its numbers stay on the phone:** `rally_stats` (`best` rally, `wins`, `played`), no athlete prefix, never synced, never scored,
-  never seen by the coach. No yellow: the ball is white, the court the brand green, Amir's racket clay.
-- The guide's *Built-in tools* card names the door (CNT-01). Tests: `node scripts/headless/rally.js` (29 checks; in *Amir alone* your racket is
+  never seen by the coach. The ball is white, the court the brand green, Amir's racket clay.
+- The guide's *Built-in tools* card names the door (CNT-01). Tests: `node scripts/headless/rally.js` (28 checks; in *Amir alone* your racket is
   parked in the corner, since 2026-10-18: nobody defends, and he finishes the point) and `node scripts/test_rally_sim.js` (no browser, about 14 s: eight seeds, because a match share needs about 300 matches to hold still).
 
 

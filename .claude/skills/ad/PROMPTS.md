@@ -39,7 +39,7 @@ exactly on its start picture, which is what keeps them on brand.
 > frame. Low camera, close to the ground. Late low sun raking across the clay from one side, the rest
 > of the frame in deep shadow. The shoe and the dust in the lower half of the frame, the top 40% dark
 > and calm. Photograph, muted natural colour, clay orange the only saturated colour. No text, no
-> numbers, no logos, no face, no yellow, no gold.
+> numbers, no logos, no face.
 
 **Clip (3 s, slowmo, silent):**
 > Static locked-off camera. The white shoe drives off the red clay and a burst of fine red dust
@@ -60,7 +60,7 @@ exactly on its start picture, which is what keeps them on brand.
 > Low camera, close to the floor, looking along the tape. Soft low window light from one side, the
 > rest of the room in deep shadow. Tape and coin in the lower half of the frame, the top 40% dark and
 > calm. Photograph, muted natural colour, clay orange the only saturated colour. The tape has
-> markings but no readable numbers. No text, no logos, no people, no yellow, no gold.
+> markings but no readable numbers. No text, no logos, no people.
 
 **Clip (3 s, linear, silent):**
 > Static locked-off camera. The small silver coin spins and settles flat onto the floor beside the
@@ -82,8 +82,7 @@ moving footage of it.
 > where a shoe has braked hard. Low camera close to the ground, looking along the mark toward the
 > line. Low late sun raking across the clay from one side, the rest of the frame in deep shadow. The
 > mark and the ridge in the lower half of the frame, the top 40% dark and calm. Photograph, muted
-> natural colour, clay orange the only saturated colour. No text, no numbers, no logos, no people, no
-> yellow, no gold.
+> natural colour, clay orange the only saturated colour. No text, no numbers, no logos, no people.
 
 **Clip (3 s, slowmo, silent):**
 > Static locked-off camera. A white tennis shoe slides into the red clay and brakes hard, piling a
@@ -110,9 +109,8 @@ physics, no morphing, no extra limbs, face never visible."*
 **Five things that fail, proven:**
 1. **Motion toward or away from the lens.** The subject shrinks to a dot or fills the frame. A
    push-off, a brake, a grip, a landing stays big.
-2. **A second bright colour you did not choose.** Yellow is allowed in ads since 2026-12-03 (a tennis ball
-   is yellow), but a lemon, banana or corn nobody asked for still pulls the eye from the clay prop: leave it
-   out unless the shot needs it.
+2. **A second bright colour you did not choose.** A prop nobody asked for (a lemon, a blue bag) pulls the
+   eye from the clay prop. Leave it out unless the shot needs it.
 3. **Objects that carry numbers** — tapes, stopwatches, clocks. Ask for markings and "nothing
    readable".
 4. **Bright even light.** Describe the light, not the exposure.

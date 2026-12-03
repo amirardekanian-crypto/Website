@@ -7,7 +7,7 @@
    to a Persian digit (in Vazirmatn it is the Persian zero "۰": «۱۶ هفته · ۴ بلوک» reads «۴۰ بلوک»), so the shell draws the
    dot as .sep, a short bar, and eyebrows use «،». Logical properties (inline-start/end) everywhere, so RTL needs no mirrored
    rules; the few things that are handed (the pictures, the lights in the greens, the go chevron) say so where they are set.
-   No yellow, gold, ochre or amber, and no emoji drawn by the shell (they paint yellow on most phones).
+   No emoji drawn by the shell.
    The sheet is in sections: 0 font · 1 tokens · 2 base · 3 THE SHARED PARTS (the cover and the paper header, the eyebrow,
    section titles, rows, the numeral, door rows, shelves, folds, buttons, the content blocks, the tab bar) · then one section
    per screen group: DOORS (Start, Setup, Guide, the locked page, sign in, the tour) · TRAINING (Programme, Week, Session,

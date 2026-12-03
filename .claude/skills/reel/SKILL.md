@@ -358,7 +358,7 @@ node .claude/skills/reel/tools/render_mp4.js Content/<reel>.html Content/<reel>/
 
 ## Don'ts
 
-- Clay `#C7552F` is the accent (clay-2 `#E06B43` on dark surfaces), green the other brand colour; a yellow thing may be yellow (the no-yellow rule is for the apps' UI only, Amir, 2026-12-03).
+- Clay `#C7552F` is the accent (clay-2 `#E06B43` on dark surfaces), green the other brand colour. No colour is banned (Amir, 2026-12-03), so a yellow thing may be yellow.
 - No monogram/seal chips as in-scene chrome — the brand row (white circle "A" + name) on the
   outro is the only logo carrier.
 - Don't build a video pipeline or run an audit workflow for a routine draft — MP4 is Step 9, on

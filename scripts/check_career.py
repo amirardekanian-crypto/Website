@@ -24,7 +24,7 @@ ERRORS (exit 1)
    7  every [mission.<id>]: the required fields, counts a fact, a target, and NO xp of its own (GAME-7)
    8  every [quest.<id>]: the required fields, 2 to 12 weeks, 2 to 5 steps, each step closing on a fact or Amir's tick
    9  recognition.toml: the five sizes and what each means, Courtside, the Bell, Amir's three tools, the WhatsApp lines
-  10  the brand rule: no gold, golden, yellow, amber or ochre in any string, in any file
+  10  (retired 2026-12-03: no colour is banned)
   13  the fields that carry Proof's counting (proof_measure, proof_need, proof_kind, proof_xp): a known measure or kind,
       a habit that exists, a need above 0, one Proof code per tier
   14  until the catalogue switch ([switch] catalogue = "off"): every habit number and every Proof milestone, tier and
@@ -91,7 +91,7 @@ LOCK_REMOVED = "_removed"   # rule 21: the badge ids a cut took off the server (
 # The words the files may use.
 MEANINGS = ["consistency", "commitment", "progress", "resilience"]
 SIZES = ["tick", "win", "highlight", "milestone", "legend"]
-METALS = ["bronze", "silver", "emerald", "amethyst", "prismatic"]      # low to high; no gold, ever
+METALS = ["bronze", "silver", "emerald", "amethyst", "prismatic"]      # low to high
 SLOTS = ["plan", "recovery", "stretch", "crew"]
 DOORS = ["coach", "cycle", "athlete"]
 ORIGINS = ["new", "proof"]
@@ -148,7 +148,6 @@ PROOF_SNAPSHOT = ROOT / "supabase" / "xp_rules_snapshot.json"
 SWITCH = "catalogue"   # the one value retire_at and starts_at may take: the catalogue switch, phase 3 ([switch] catalogue)
 SWITCHES = ["xp", "catalogue"]   # rulebook.toml → [switch]: phase 2 (XP) and phase 3 (the catalogue); each "off" or a day
 
-BANNED_WORDS = re.compile(r"\b(gold|golden|yellow|amber|ochre)\b", re.IGNORECASE)
 SNAKE_CASE = re.compile(r"^[a-z][a-z0-9_]*$")
 SPINE_ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")   # a Spine exercise id: lower-case words joined by hyphens (used with fullmatch)
 
@@ -718,7 +717,7 @@ def check_tiers(c, b, kind, w):
             if prev_at is not None and not at > prev_at:
                 tc.error(f"at = {at} does not rise above the tier before it ({prev_at}): tiers must be strictly rising")
             prev_at = at
-        metal = get_choice(tc, t, "metal", METALS, note="; no gold, ever")
+        metal = get_choice(tc, t, "metal", METALS)
         if metal is not None:
             idx = METALS.index(metal)
             if prev_metal is not None and idx < prev_metal[0]:
@@ -1103,7 +1102,7 @@ def check_titles(data, w, rep):
         get_text(c, t, "name")
         get_choice(c, t, "meaning", TITLE_MEANINGS)
         get_text(c, t, "from")
-        get_choice(c, t, "metal", METALS, note="; no gold, ever")
+        get_choice(c, t, "metal", METALS)
         get_choice(c, t, "origin", ORIGINS)
         check_gates(c, t, tid, [(set(w.title_entries), "a title in titles.toml")])
         if "size" in t:
@@ -1260,29 +1259,6 @@ def check_recognition(rec, w, rep):
         elif not isinstance(m["fa"], str):
             c.error(f"fa must be text, found {m['fa']!r}")
         warn_unknown(c, m, "message")
-
-
-# ── Rule 10: the brand rule ───────────────────────────────────────────────────────────────────────────────────────
-
-def strings_in(node, path):
-    if isinstance(node, str):
-        yield path, node
-    elif isinstance(node, dict):
-        for k, v in node.items():
-            yield from strings_in(v, f"{path}.{k}" if path else str(k))
-    elif isinstance(node, list):
-        for i, v in enumerate(node):
-            yield from strings_in(v, f"{path}[{i}]")
-
-
-def check_brand(data, rep):
-    for stem in FILES:
-        if data[stem] is None:
-            continue
-        for path, text in strings_in(data[stem], ""):
-            for m in BANNED_WORDS.finditer(text):
-                rep.error(f"{stem}.toml", path, f"the word {m.group(0)!r} is not allowed in any string "
-                                                 f"(brand rule: no gold, yellow, amber or ochre, ever)")
 
 
 # ── Rule 11: coverage ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -1689,7 +1665,6 @@ def check_folder(folder):
         check_courtside_lines(data["recognition"], rep)
     if data["titles"] is not None:
         check_title_use(w, rep)
-    check_brand(data, rep)
     check_coverage(data, w, rep)
     check_proof_fields(data, w, rep)
     check_gate_agreement(data, rep)

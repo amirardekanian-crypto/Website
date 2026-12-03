@@ -13,7 +13,7 @@
 // left in 0-9, neither beside Arabic script nor as a bare number · the canvas is not blank. Also, beyond those: no "undefined" or "NaN" in
 // any text · an English card holds no Arabic script, and a Farsi card shows the Farsi it was given (nameFa, captionFa, fromFa, stepsFa) · the
 // weights switch hides every weight (and shows them when on) and the name switch hides the first name (and shows it when on). Once: EN and
-// FA hold the same keys, the Shamsi dates, caption(), can(), no gold or yellow, the fonts loaded and every file the page asked for came back.
+// FA hold the same keys, the Shamsi dates, caption(), can(), the fonts loaded and every file the page asked for came back.
 // A kind with no template yet is one FAIL line, never a crash. Long samples may be cut or lose a part (listed at the end), never overflow.
 //
 // Serve the repo first (python -m http.server 8775 --bind 127.0.0.1; see lib.js: PLAYWRIGHT, CHROMIUM, BASE), then run this. A PNG of every
@@ -567,20 +567,6 @@ async function main(browser, shots) {
   C.check(`can() is true for every sample (${live.length})`, !cannot.length, cannot.join(', '));
   const neg = await page.evaluate(() => [window.ShareCard.can({ kind: 'best' }), window.ShareCard.can({ kind: 'best', w: 100, r: 5 }), window.ShareCard.can({ kind: 'nothing' }), window.ShareCard.can(null)]);
   C.check('can() is false for a best card with no lift, for an unknown kind and for nothing', neg.every(v => v === false), JSON.stringify(neg));
-
-  // Once: no gold, no yellow, in the metals or in any word (functions are read as their source).
-  const gold = await page.evaluate(() => {
-    const out = [], rx = /gold|yellow/i;
-    const scan = (v, p) => {
-      if (typeof v === 'string') { if (rx.test(v)) out.push(`${p} = ${v.slice(0, 40)}`); }
-      else if (typeof v === 'function') { if (rx.test(v.toString())) out.push(`${p}() source`); }
-      else if (Array.isArray(v)) v.forEach((x, i) => scan(x, `${p}[${i}]`));
-      else if (v && typeof v === 'object') Object.keys(v).forEach(k => { if (rx.test(k)) out.push(`${p}.${k} (key)`); scan(v[k], `${p}.${k}`); });
-    };
-    scan(window.ShareCard.EN, 'EN'); scan(window.ShareCard.FA, 'FA');
-    return { out };
-  });
-  C.check('no EN or FA word contains "gold" or "yellow" (and no metal is left anywhere: the cut took them)', !gold.out.length, gold.out.slice(0, 6).join(' | '));
 
   // The runs.
   let runs = 0;

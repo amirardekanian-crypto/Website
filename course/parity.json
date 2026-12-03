@@ -1248,7 +1248,7 @@
   {
    "id": "LOOK-03",
    "area": "Look",
-   "what": "No emoji drawn on a screen (they paint yellow); ✓ and ✕ allowed",
+   "what": "No emoji drawn on a screen; ✓ and ✕ allowed",
    "covers": [
     "LF-03"
    ],
@@ -1268,12 +1268,12 @@
     "LF-04"
    ],
    "course": "app.css",
-   "home": "program.html (the brand rule)",
-   "status": "exists",
+   "home": "Not carried over: no colour is banned",
+   "status": "drop",
    "step": 1,
-   "checks": [
-    "parity:look-no-yellow"
-   ]
+   "checks": [],
+   "decided": "Amir, 2026-12-03: \"i dont have a problem with the colors ... free everywhere\"",
+   "note": "The old no-yellow rule is gone from both apps, the website and content (docs/rules/design.md). The course's colour check went with it."
   },
   {
    "id": "LOOK-05",

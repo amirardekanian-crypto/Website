@@ -389,18 +389,12 @@ const serveView = p => p.evaluate(() => {
     t.check('in the demo the lob sits under the banner', demo.bannerBottom == null || (demo.top >= demo.bannerBottom - 1 && demo.xTop >= demo.bannerBottom - 1), JSON.stringify(demo));
     await ctx.close();
 
-    // ── 15. the guide and the file ──
+    // ── 15. the guide ──
     ({ ctx, p } = await openLob(browser));
     const guide = await p.evaluate(() => APP_GUIDE.map(c => c.body).join(' '));
     t.check('the guide\'s rest timer entry names The Lob: "in as it rises, out as it falls"', /<strong>The Lob<\/strong> is a slow ball to breathe with: in as it rises, out as it falls\./.test(guide));
     t.check('…and still says all of them stop with about 25 seconds left', /All of them stop with about 25 seconds left/.test(guide));
     await ctx.close();
-    const hexes = lobSrc.match(/#[0-9a-fA-F]{6}\b/g) || [];
-    const yellow = hexes.filter(h => { const r = parseInt(h.slice(1, 3), 16), g2 = parseInt(h.slice(3, 5), 16), b = parseInt(h.slice(5, 7), 16);
-      const mx = Math.max(r, g2, b), mn = Math.min(r, g2, b); if (mx - mn < 40) return false;
-      let hue; if (mx === r) hue = 60 * (((g2 - b) / (mx - mn)) % 6); else if (mx === g2) hue = 60 * ((b - r) / (mx - mn) + 2); else hue = 60 * ((r - g2) / (mx - mn) + 4);
-      if (hue < 0) hue += 360; return hue >= 38 && hue <= 70; });
-    t.check('no yellow, gold or amber in the lob', yellow.length === 0, yellow.join(','));
     t.check('the page logged no error', errors.length === 0, errors.join(' | '));
   } catch (e) {
     t.check('the run finished', false, e.stack || String(e));

@@ -27,7 +27,7 @@ game: it is a **mode of `rally.js`** (`Rally.open({ ..., mode: 'lob' })`), so ev
 - **Why a calm option.** The round's rule is *a calm option beside the game*. The round-4 write-up cites Buxton 2024 and Jones 2026 for slow, paced breathing
   between sets giving a faster heart-rate recovery with no harm to the next set (**not re-checked in this build**; before anything is said about it, read
   the papers). The screen claims nothing of the kind: it offers a slow ball, nothing more.
-- Test: `node scripts/headless/lob.js` (86 checks: the row, lob mode with the match untouched, the word and the ball at 0, 2, 3.9, 4.1, 7, 9.9, 10.1 s by
+- Test: `node scripts/headless/lob.js` (85 checks: the row, lob mode with the match untouched, the word and the ball at 0, 2, 3.9, 4.1, 7, 9.9, 10.1 s by
   `Rally._tick` and once in real time, ±0.2 s, the one-time line and `lob_seen`, the tone at each turn and none with the sound off, no buzz, reduced motion,
   ✕ and Back, the hand-back by the clock closing it in about 0.6 s with the get-set line showing, `timeUp()`, Off the Glass after The Lob and the reverse,
   `restGamesOpen()` once, light and dark at 390 and 320 x 568, the demo banner). `splitstep.js` and `between-sets.js` now expect four shelf rows.

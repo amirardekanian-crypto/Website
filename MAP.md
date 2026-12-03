@@ -124,7 +124,7 @@ Three layers, in the order a designer should read them:
   when designing anything.** Grab-and-go asset shelf, carousel/reel/card recipes,
   current-vs-retired rulings, the app-look cheat sheet, Amir's taste, open flags.
 - **Brand bible:** [`Content/DESIGN_SYSTEM.md`](Content/DESIGN_SYSTEM.md) — palette
-  (RG green `#0E4A36` + clay `#C7552F` on warm paper, **no yellow/gold in the apps' UI or on the website's pages**), marks &
+  (RG green `#0E4A36` + clay `#C7552F` on warm paper; no colour is banned since 2026-12-03), marks &
   wordmark lockup, Persian sign-offs, the canonical **reel outro**, carousel/reel/web rules.
 - **Coded tokens (load in order):**
   [`tokens.css`](assets/css/tokens.css) → [`base.css`](assets/css/base.css) →
@@ -318,7 +318,7 @@ posts. Build rules + asset shelf live in [`DESIGN-ATLAS.md`](Content/DESIGN-ATLA
   earlier/retired-language generation: [`reel-5-system`](Content/reel-5-system.html) (Farsi) ·
   [`reel-1-dashboard`](Content/reel-1-dashboard.html) ·
   [`reel-2-roadmap`](Content/reel-2-roadmap.html) ·
-  [`reel-3-pocket`](Content/reel-3-pocket.html) (pre-date the no-gold rule).
+  [`reel-3-pocket`](Content/reel-3-pocket.html) (made before the old no-gold rule, which ended 2026-12-03).
 - **Motion showreel** (1920×1080, 15 s, **English**, with sound; 2026-10-01) — [`showreel/`](Content/showreel/README.md):
   Claude's own procedural motion-design reel, **not an Amir brand piece and not site content**. Eight shots on a 128 BPM bar
   grid (point · type · form · depth · flow · interface · rhythm · lockup), seven designed transitions, a soundtrack synthesized

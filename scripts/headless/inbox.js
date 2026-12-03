@@ -602,7 +602,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     await openInboxFrom(p, 'crew');
     const src = fs.readFileSync(path.join(__dirname, '..', '..', 'program.html'), 'utf8');
     const block = src.slice(src.indexOf('// ══ HOME CROWD, STEPS 2 TO 4'), src.indexOf('A notification that lands on a screen (stage86)'));
-    C.check('no yellow, gold or amber in the new code and no em-dash in what an athlete reads', !/yellow|gold|amber|ochre/i.test(block.replace(/--yellow/g, '')) && !/[—]/.test(block.replace(/\/\/.*$/gm, '')));
+    C.check('no em-dash in what an athlete reads', !/[—]/.test(block.replace(/\/\/.*$/gm, '')));
     C.check('no page errors', !p.errs.length, p.errs.join(' | '));
     await p.setViewportSize({ width: 320, height: 800 }); await p.waitForTimeout(300);
     C.check('at 320 px the Inbox does not scroll sideways', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));

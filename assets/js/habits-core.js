@@ -112,7 +112,7 @@
     strength: ['#6C5CE7', '#EFECFB'],
     steps:    ['#FF8A5B', '#FFE9DF'],
     sleep:    ['#5B8DEF', '#E3ECFD'],
-    fuel:     ['#2FAE66', '#DDF3E6'],   // gold until 2026-09-26; the brand has no yellow or gold
+    fuel:     ['#2FAE66', '#DDF3E6'],   // gold until 2026-09-26
     water:    ['#3EC6E0', '#DFF4FA'],
     mobility: ['#C77DE0', '#F6E8FA'],
     breathe:  ['#F27DA8', '#FCE7EF'],

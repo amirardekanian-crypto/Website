@@ -1,6 +1,6 @@
 # 🎞 App animation clips — build specs
 
-> ⚠ **Written before Centre Court (2026-10-12).** The screens these specs describe (My Plan, the cycle card, the boxed day cards) are the retired look. Clips already shipped stay as built; a new clip draws the app from [`APP-UI-KIT.md`](APP-UI-KIT.md).
+> ⚠ **Written before Centre Court (2026-10-12).** The screens these specs describe (My Plan, the cycle card, the boxed day cards) are the retired look. Clips already shipped stay as built; a new clip draws the app from [`APP-UI-KIT.md`](APP-UI-KIT.md). The build prompts below are records too: their "no yellow, gold, amber or ochre" palette lines no longer apply (no colour is banned since 2026-12-03).
 
 Companion to `SHOOT-explainer-reel-faq-stories.md`. Eight short silent clips (4–8s)
 that get cut into the Farsi reels as cutaways while Amir's voice-over plays over

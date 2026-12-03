@@ -38,13 +38,6 @@
   const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
   const ratio = (a, b) => { const l1 = lum(a), l2 = lum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); };
   const hex = c => '#' + [0, 1, 2].map(i => Math.round(c[i]).toString(16).padStart(2, '0')).join('');
-  const hsl = c => {
-    const r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
-    if (mx === mn) return [0, 0, l];
-    const dd = mx - mn, s = l > 0.5 ? dd / (2 - mx - mn) : dd / (mx + mn);
-    let h = mx === r ? (g - b) / dd + (g < b ? 6 : 0) : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4;
-    return [h * 60, s, l];
-  };
   const effOpacity = el => { let o = 1, e = el; while (e && e.nodeType === 1) { o *= parseFloat(getComputedStyle(e).opacity); e = e.parentElement; } return o; };
   // background behind an element: {color} | {grad:[stops]} | {image:true}
   const bgOf = el => {
@@ -203,7 +196,7 @@
   // ---------- colour: contrast + palette ----------
   sect('color', () => {
     const groups = {}; let checked = 0, unknown = 0;
-    const palette = {}, gold = [];
+    const palette = {};
     for (const [el, t] of visText) {
       const cs = getComputedStyle(el); const fg0 = parseColor(cs.color); if (!fg0) continue;
       const eo = effOpacity(el); const fgA = [fg0[0], fg0[1], fg0[2], fg0[3] * eo];
@@ -215,7 +208,6 @@
       else { unknown++; }
       // palette census
       const hx = hex(fg0); palette[hx] = (palette[hx] || 0) + 1;
-      const hs = hsl(fg0); if (hs[1] > 0.45 && hs[2] > 0.25 && hs[2] < 0.88 && hs[0] >= 30 && hs[0] <= 65) gold.push({ kind: 'text', c: hx, t: short(t, 24), p: cssPath(el) });
       if (!ratios) continue; checked++;
       const need = large ? 3 : 4.5; const lo = Math.min.apply(null, ratios), hi = Math.max.apply(null, ratios);
       if (lo < need) {
@@ -224,14 +216,14 @@
         g.count++;
       }
     }
-    // backgrounds / borders for the no-gold rule
+    // background palette census
     const bgSeen = {};
-    q('body *').forEach(el => { if (!isVis(el)) return; const cs = getComputedStyle(el);
-      [['bg', cs.backgroundColor], ['border', cs.borderTopColor]].forEach(([k, v]) => { const c = parseColor(v); if (!c || c[3] < 0.5) return; if (k === 'border' && parseFloat(cs.borderTopWidth) < 1) return; const hx = hex(c); if (k === 'bg') bgSeen[hx] = (bgSeen[hx] || 0) + 1; const hs = hsl(c); if (hs[1] > 0.45 && hs[2] > 0.25 && hs[2] < 0.88 && hs[0] >= 30 && hs[0] <= 65) gold.push({ kind: k, c: hx, p: cssPath(el) }); });
+    q('body *').forEach(el => { if (!isVis(el)) return;
+      const c = parseColor(getComputedStyle(el).backgroundColor); if (!c || c[3] < 0.5) return; const hx = hex(c); bgSeen[hx] = (bgSeen[hx] || 0) + 1;
     });
     const top = o => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 12);
     return { checked, unknownBackground: unknown, fails: Object.values(groups).sort((a, b) => b.count - a.count).slice(0, 16), failGroups: Object.keys(groups).length,
-      textPalette: top(palette), bgPalette: top(bgSeen), goldSuspects: gold.slice(0, 10), goldCount: gold.length };
+      textPalette: top(palette), bgPalette: top(bgSeen) };
   });
 
   // ---------- media ----------

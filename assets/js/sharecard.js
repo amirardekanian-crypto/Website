@@ -13,7 +13,7 @@
    and the bottom 340 px are Instagram's own bars, so nothing that matters is drawn there.
    Rules (the design page's "Rules every card follows"): a card says what the app already says, from the same rules (PROG-01: never
    beyond what the sets show, a set as lifted, never the 1RM estimate); never body weight, a check-in answer, pain or an RPE-only claim;
-   no person in a picture (the cycle covers are objects); no gold or yellow anywhere (the metals are Proof's: bronze, silver, emerald,
+   no person in a picture (the cycle covers are objects); (the metals are Proof's: bronze, silver, emerald,
    amethyst, prismatic). Nothing leaves the phone until the athlete taps Share or Save: this file only draws.
    The decisions (which win, which numbers) are made by the caller; this file only words and draws them, in English and in Farsi.
    A weight is written in the measure the athlete logged it in (2026-10-18): the spec's `u` is 'kg', 'lb' or 'plates' (the count on a

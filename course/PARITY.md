@@ -58,6 +58,6 @@ anyone can see how far the move is. The last run's results are kept in
 - A function found later gets a new row, never a reuse of an old id.
 - A row's `home` can change as the design changes; its `what` never shrinks to make a row easier.
 - Turning a row to `drop` needs Amir's word, quoted in `decided`, with the date.
-- The look rules the course app kept on every screen (Farsi digits, no emoji, no yellow, readable
+- The look rules the course app kept on every screen (Farsi digits, no emoji, readable
   text, big enough targets, nothing sideways) are rows too (`LOOK-…`): a buyer would notice losing
   them.

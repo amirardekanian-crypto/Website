@@ -54,7 +54,7 @@ async function save(p, kind, mins, effort) {
     t.check('the save says what it added: +68 Move minutes', r && r.big === '+68 Move minutes', JSON.stringify(r));
     t.check('and where the week stands: 212 of 300 this week.', r && r.say === '212 of 300 this week.', JSON.stringify(r));
     t.check('the bar: the week before in mint, the new part after it', r && Math.abs(r.newL - 48) < 0.1 && Math.abs(r.newW - 22.67) < 0.1 && !r.tick, JSON.stringify(r));
-    t.check('"Move minutes" in the clay that reads on green (#F7A183), never yellow', r && r.clay === 'rgb(247, 161, 131)', r && r.clay);
+    t.check('"Move minutes" in the clay that reads on green (#F7A183)', r && r.clay === 'rgb(247, 161, 131)', r && r.clay);
     t.check('Tell the crew still rides on it', r && r.t === 'Added to your weeks.' && r.go === 'Tell the crew', JSON.stringify(r));
     const reads = await p.evaluate(() => (window.__STUB.calls || []).filter(c => c === 'rpc:get_five_weeks').length);
     t.check('the after number is a fresh read of get_five_weeks()', reads >= 2, String(reads));

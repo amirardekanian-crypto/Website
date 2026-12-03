@@ -61,7 +61,7 @@ He felt it in one watch. The cure is a rule and a gate, not taste:
 * **A cover frame and a storyboard sheet** delivered with the MP4; the fast cut kept when a slower one replaces it.
 
 ## Brand: whose is it?
-* **For Amir's own ad:** `Content/DESIGN-ATLAS.md` — green `#0E4A36` / `#156A4D` / `#0a3527`, clay `#C7552F` (clay-2 `#E06B43` on dark) as the accent, paper `#FAF7F2`; a yellow thing may be yellow (2026-12-03: the no-yellow rule is for the apps' UI only);
+* **For Amir's own ad:** `Content/DESIGN-ATLAS.md` — green `#0E4A36` / `#156A4D` / `#0a3527`, clay `#C7552F` (clay-2 `#E06B43` on dark) as the accent, paper `#FAF7F2`; no colour is banned (since 2026-12-03), so a yellow thing may be yellow;
   Vazirmatn (Farsi), RTL, no letter-spacing, Persian numerals; handle **@amirardekanian**; the canonical outro and mantra live in DESIGN-ATLAS / `ad/BRAND.md` (not for a self-guided product).
   The starter is already in these tokens. The ball: `TINTS.clay` (procedural felt ball) or his real ball photo through `loadSprite()` (`Content/reel-7-course/assets/ball.webp`).
   `/ad`'s refusal list and Iran-only prices still apply.

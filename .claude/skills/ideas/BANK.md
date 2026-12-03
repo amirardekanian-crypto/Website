@@ -687,7 +687,7 @@ Statuses above: 146, 148, 150, 151 **picked** 2026-11-24; 154 picked (comes with
 147, 149, 152, 155 picked in the order on the page.
 
 Cut on the page (so they are not re-pitched): ~~weeks at the line in a row (a count instead)~~ (reversed by Amir, #157), a 600-minute week (pays for too much), a medal
-per sport (collection), gold / silver / bronze (metals and the colour rule), XP per activity (the Steps credit pays), a Move minutes board
+per sport (collection), gold / silver / bronze (metals), XP per activity (the Steps credit pays), a Move minutes board
 (rounds 11 and 13), an "almost there" Sunday line (= Break Point), achievements for effort or one long day.
 
 **Three shapes, everywhere (2026-11-24).** Amir, *"i like your ladder"* (so #156 is 1 · 3 · 7 · 21 · 60, no 10), then *"have a look at
@@ -720,7 +720,7 @@ moment) is the earlier pitch *The lesson arrives when it matters*, not a new ide
 | 167 | Add-ons by Tennis Days | Each week asks how many days of tennis and offers that many add-ons (the course's 3 / 2 / 1 rule, robustness first, speed 48 h from Court B) | COURSE-GAP-AUDIT N3 | **parked** 2026-12-01: *"not today, leave it in the ideas need to be done later"* |
 | 168 | A Parent View for 13-15 | A parent confirms the adult-present rule once, gets the parents' guide, sees adherence and test verdicts read-only | COURSE-GAP-AUDIT N5, editions | **parked** 2026-12-01: *"not today, leave it in the ideas need to be done later"* |
 | 169 | The Safety Gate, Saved | The course's screening list answered before week 0 and kept on the server with its date; a yes holds the plan until clearance | COURSE-GAP-AUDIT N6 | **parked** 2026-12-01: *"not today, leave it in the ideas need to be done later"* |
-| 170 | The Farsi Look Sweep, always on | The course app checked every screen for its look rules (no dot beside a Persian digit, no emoji, no yellow, text 12 px+, targets 44 px+, nothing sideways); `scripts/headless/course-parity.js` now sweeps 12 program.html screens in Farsi at 3 widths. Run it on every commit that touches program.html, so a Farsi athlete never meets a regression | course-parity.js | pitched 2026-12-01 (found in step 1 of the course move, `course/parity.json`) |
+| 170 | The Farsi Look Sweep, always on | The course app checked every screen for its look rules (no dot beside a Persian digit, no emoji, text 12 px+, targets 44 px+, nothing sideways); `scripts/headless/course-parity.js` now sweeps 12 program.html screens in Farsi at 3 widths. Run it on every commit that touches program.html, so a Farsi athlete never meets a regression | course-parity.js | pitched 2026-12-01 (found in step 1 of the course move, `course/parity.json`) |
 | 171 | The Screen Stays On in Guided | Guided holds the wake lock only during a rest or a hold, so between sets, while logging or reading, the phone can sleep. Hold it from opening Guided to closing it. Helps every athlete, not only course buyers | STEP-04 | pitched 2026-12-01 (found in step 1 of the course move, `course/parity.json`) |
 | 172 | Persian Digits in Log a Max | Bug: the reps and RPE boxes of the Ceiling's form read Number(), so reps typed in Persian digits give no estimate (the kg box folds them). Fold them like the kg box | TEST-05 | pitched 2026-12-01 (found in step 1 of the course move, `course/parity.json`) |
 | 173 | The Farsi Font Offline | Vazirmatn is not in sw.js's SHELL: a phone that never opened Farsi online has no Farsi font offline. Precache it | LOOK-11 | pitched 2026-12-01 (found in step 1 of the course move, `course/parity.json`) |

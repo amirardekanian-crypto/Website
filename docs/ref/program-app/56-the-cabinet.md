@@ -65,7 +65,7 @@ is reported, not fixed in place).
 - **The words** are Amir's (COM-3): *APP_GUIDE*'s Career card, the player page's guide and the manual's Achievements card name the cabinet, the chips, the
   medals, Trophies and (only when the athlete has such a one, `xp_won === 0`) why a won achievement shows no XP.
 - **The colour** set gained `--ghost` and `--ghost-dk` (light `#E6E0D6` · `#D2C9BB`, dark `#2C2C2C` · `#222222`), on `body` and `body[data-dark]` like every token.
-  No yellow, gold, ochre or amber: the five steps are Ink, Grass, Clay, Night and Champion, never a metal.
+  The five steps are Ink, Grass, Clay, Night and Champion, never a metal.
 - **Tests.** `node scripts/headless/cabinet.js [--out <dir>]` (84 checks: the server of today, the server of rulebook 11, seen and the dot, the filter, every
   sheet, the level moment, the emblem moment, a Player Page and its All ›, the Bell, the share card with and without signal, `fin`, 320 px and dark, and the pictures);
   `career.js` keeps the door, Next up, the nudge and the no-answer case (`fourCourts()`); `lounge.js` sections 4, 12 and 18 follow Trophies; `scripts/headless/sharecard.js`.

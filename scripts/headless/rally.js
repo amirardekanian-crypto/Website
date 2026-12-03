@@ -4,10 +4,10 @@
 // hits the ball (a touch lifts the racket above the thumb); a ball through Amir's gap is your point and through yours is his; fifteen wins
 // the match (Full time, 2026-10-18), which says so and keeps the best rally and the wins in `rally_stats` (this phone only); there is no
 // Play again (one match a session: scripts/headless/full-time.js tests that, with Bajada); Back and ✕ return to the timer, still running; the rest running out freezes the game ("Time. Next set.") and closes it with the timer; twenty
-// seconds of Amir playing alone keeps every body on the court with no NaN; the clock is whole at 320 and 390 px and under the demo banner;
-// no yellow in the file. Serve the repo first (python -m http.server 8779 --bind 127.0.0.1; see lib.js: PLAYWRIGHT, CHROMIUM, BASE).
+// seconds of Amir playing alone keeps every body on the court with no NaN; the clock is whole at 320 and 390 px and under the demo banner.
+// Serve the repo first (python -m http.server 8779 --bind 127.0.0.1; see lib.js: PLAYWRIGHT, CHROMIUM, BASE).
 'use strict';
-const fs = require('fs'), path = require('path');
+const path = require('path');
 const H = require('./lib');
 
 const t = H.checker();
@@ -218,14 +218,7 @@ async function openGame(browser, opts = {}) {
     await p.screenshot({ path: path.join(out, 'rally-demo-390.png') });
     await ctx.close();
 
-    // ── 7. the file ──
-    const src = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'rally.js'), 'utf8');
-    const hexes = src.match(/#[0-9a-fA-F]{6}\b/g) || [];
-    const yellow = hexes.filter(h => { const r = parseInt(h.slice(1, 3), 16), g = parseInt(h.slice(3, 5), 16), b = parseInt(h.slice(5, 7), 16);
-      const mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx - mn < 40) return false;
-      let hue; if (mx === r) hue = 60 * (((g - b) / (mx - mn)) % 6); else if (mx === g) hue = 60 * ((b - r) / (mx - mn) + 2); else hue = 60 * ((r - g) / (mx - mn) + 4);
-      if (hue < 0) hue += 360; return hue >= 38 && hue <= 70; });
-    t.check('no yellow, gold or amber in the game', yellow.length === 0, yellow.join(','));
+    // ── 7. no page error ──
     t.check('the page logged no error', errors.length === 0, errors.join(' | '));
   } catch (e) {
     t.check('the run finished', false, e.stack || String(e));

@@ -12,7 +12,7 @@ https://claude.ai/artifact/VQ7VRR7CvqQ4raUVSvh5gD and the plan he answered is ht
   `crewEmojiIcon(e)` gives the drawing and `crewEmojiWord(e)` the word. The drawings are Phosphor Icons (MIT licence, regular weight, 256 box, `currentColor`, nothing fetched). They are
   20 px on a chip and 16 px in the receipt that an account with reactions off sees. They take the chip's text colour: ink at rest, `--green-ink` on the chosen chip (its 2 px ring is
   as it was).
-- **Why.** The phone's emoji are yellow, and nothing in this app is yellow. They also look different on every phone. Amir picked direction A, Line Icons. B (Green Glyphs) and
+- **Why.** The phone's emoji look different on every phone. Amir picked direction A, Line Icons. B (Green Glyphs) and
   C (One Like, Four Behind) stay on the board.
 - **The words.** Every label says the word, never the character: *Send Fire*, *Fire sent. Tap to take it back*, *Join the crew to send Fire*. A receipt chip is `role="img"` and reads
   *Fire, 3*. The guide names the four the same way.

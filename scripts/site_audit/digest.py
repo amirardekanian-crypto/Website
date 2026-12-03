@@ -49,7 +49,7 @@ for x in (ty.get('tiny') or [])[:6]: line('', f"   tiny {x['fs']}px '{x['t']}' {
 co = g('color') or {}
 line('CONTRAST', f"checked={co.get('checked')} unknownBg={co.get('unknownBackground')} failing groups={co.get('failGroups')}")
 for x in (co.get('fails') or [])[:10]: line('', f"   {x['ratio']}:1 (need {x['need']}) {x['fg']} on {x['bg']} {x['fs']}px op={x['op']} x{x['count']} '{x['sample']}'")
-line('PALETTE', f"text={co.get('textPalette')[:8] if co.get('textPalette') else None} | gold/yellow suspects={co.get('goldCount')} {co.get('goldSuspects')[:3] if co.get('goldSuspects') else ''}")
+line('PALETTE', f"text={co.get('textPalette')[:8] if co.get('textPalette') else None}")
 md = g('media') or {}
 line('IMAGES', f"total={md.get('count')} visible={md.get('visible')} noAlt={md.get('noAltCount')} emptyAlt={md.get('emptyAlt')} noDims={md.get('noDimensions')} lazyAboveFold={md.get('lazyAboveFold')} formats={md.get('formats')}")
 line('', f"noAlt: {md.get('noAlt')} | oversized: {md.get('oversized')}")

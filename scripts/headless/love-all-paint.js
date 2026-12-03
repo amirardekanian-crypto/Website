@@ -1,39 +1,17 @@
 // Love All round 2, the paint group (2026-10-24): node scripts/headless/love-all-paint.js
-//   AVATAR  no ochre tan (#C57D52, #E3966C) behind Amir's initials or anywhere else the app draws; white on clay clears 3:1.
+//   AVATAR  Amir's white initials on clay clear 3:1.
 //   EARLY   the theme is on before the first paint: the loading screen itself draws dark on a dark phone, or with a stored 1; a stored 0 stays light.
 //   DOOR    "How the app works" is the first row on the Coach tab, above Amir's notes, and still opens the help sheet.
 // Serve the repo first (python -m http.server <port>; BASE=http://127.0.0.1:<port>; PLAYWRIGHT and CHROMIUM, see lib.js).
 'use strict';
-const fs = require('fs');
-const path = require('path');
 const H = require('./lib');
 const t = H.checker();
 
-const ROOT = path.join(__dirname, '..', '..');
 const lum = ([r, g, b]) => { const f = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 
-async function avatar(browser) {
-  // Source: neither tan is in the page or in anything it loads from assets/.
-  const files = [path.join(ROOT, 'program.html')];
-  for (const d of ['assets/css', 'assets/js']) for (const f of fs.readdirSync(path.join(ROOT, d))) if (/\.(css|js)$/.test(f)) files.push(path.join(ROOT, d, f));
-  const hits = files.filter(f => /c57d52|e3966c/i.test(fs.readFileSync(f, 'utf8'))).map(f => path.basename(f));
-  t.check('AVATAR: #C57D52 and #E3966C are in neither program.html nor its shared CSS/JS', hits.length === 0, hits.join());
+async function avatar() {
   t.check('AVATAR: white initials on clay #C7552F are over 3:1 (large text)', ratio([255, 255, 255], [199, 85, 47]) >= 3, ratio([255, 255, 255], [199, 85, 47]).toFixed(2));
-  // Rendered: the photo fails (removed), and what is left behind the initials is not a tan, light or dark.
-  for (const dark of [false, true]) {
-    const { ctx, p } = await H.openProgram(browser, { dark });
-    const o = await p.evaluate(() => {
-      document.querySelectorAll('.wn-av img, .note-av img').forEach(i => i.remove());
-      const host = document.createElement('div');
-      host.innerHTML = '<span class="wn-av"><i>AA</i></span>'; document.querySelector('.screen.active').appendChild(host);
-      const els = [...document.querySelectorAll('.wn-av, .note-av, .global-account, .cr-ini')];
-      return els.map(e => getComputedStyle(e).backgroundColor);
-    });
-    const tan = o.filter(c => { const m = c.match(/\d+/g); if (!m) return false; const [r, g, b] = m.map(Number); return r > 180 && g > 100 && g < 170 && b < 120 && r - b > 80 && g > b + 30; });
-    t.check(`AVATAR: ${dark ? 'dark' : 'light'}: the fallback behind the initials is not a tan (${o.length} avatar surfaces read)`, o.length > 0 && tan.length === 0, JSON.stringify(o));
-    await ctx.close();
-  }
 }
 
 // What the page looked like the moment the loading screen first existed: the theme, the loader's own colour, the page's.
@@ -95,7 +73,7 @@ async function door(browser) {
 
 (async () => {
   const browser = await H.launch();
-  await avatar(browser);
+  await avatar();
   await early(browser);
   await door(browser);
   await browser.close();

@@ -6,7 +6,7 @@
 // `splitstep_stats` (this phone only, no athlete prefix); a tap during the wait is a foot fault; Back and ✕ return to the running timer;
 // the shelf remembers the last game in `rest_game_last` (never synced) and lists it first; opening one game closes the other; the rest
 // running out shows "Time. Next set." and closes the game with the timer; a new rest starts with the shelf folded; Guided's rest has the
-// same door and shelf; the ready card is inside the screen at 320 px; the layer sits under the demo banner; no yellow in the file; sw.js
+// same door and shelf; the ready card is inside the screen at 320 px; the layer sits under the demo banner; sw.js
 // precaches it. Serve the repo first (python -m http.server 8779 --bind 127.0.0.1; see lib.js: PLAYWRIGHT, CHROMIUM, BASE).
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -272,13 +272,6 @@ const PLAY = `(async () => {
     await ctx.close();
 
     // ── 13. the files ──
-    const src = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'splitstep.js'), 'utf8');
-    const hexes = src.match(/#[0-9a-fA-F]{6}\b/g) || [];
-    const yellow = hexes.filter(h => { const r = parseInt(h.slice(1, 3), 16), g = parseInt(h.slice(3, 5), 16), b = parseInt(h.slice(5, 7), 16);
-      const mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx - mn < 40) return false;
-      let hue; if (mx === r) hue = 60 * (((g - b) / (mx - mn)) % 6); else if (mx === g) hue = 60 * ((b - r) / (mx - mn) + 2); else hue = 60 * ((r - g) / (mx - mn) + 4);
-      if (hue < 0) hue += 360; return hue >= 38 && hue <= 70; });
-    t.check('no yellow, gold or amber in the game', yellow.length === 0, yellow.join(','));
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
     t.check('sw.js precaches /assets/js/splitstep.js', /SHELL\s*=\s*\[[\s\S]*?'\/assets\/js\/splitstep\.js'[\s\S]*?\]/.test(sw), 'SHELL');
     t.check('the page logged no error', errors.length === 0, errors.join(' | '));
