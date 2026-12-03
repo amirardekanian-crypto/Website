@@ -282,6 +282,15 @@ const COVER = `(() => {
     t.check('Log a max, the form: the estimate and its grade are a small scoreboard under a hairline (value over caption), the words unchanged',
       lv.out === String(est) && lv.unit === 'KG' && /^(Sharp|Good|Rough)$/.test(lv.grade) && lv.cap === 'how much to trust it' && /Barlow Condensed/.test(lv.outFont) && lv.outWeight === '900' && lv.outColor === GREEN && /Barlow Condensed/.test(lv.gradeFont) && lv.cols === 2 && lv.hair === '1px' && /^Your numbers · 2 reps left in you/.test(lv.from), JSON.stringify(lv));
     t.check('Log a max, the form: a number turns Save on, and the chosen RPE key is green and pressed', lv.saveHidden === false && lv.saveDisplay === 'block' && lv.pressed === 'true' && lv.sel === GREEN && lv.rpe === '8', JSON.stringify([lv.saveHidden, lv.pressed, lv.sel, lv.rpe]));
+    // Persian digits typed in the boxes (۱۰۰ kg, ۵ reps) give the same estimate as Latin ones; so does «٫» as the decimal mark
+    await p.fill('#cf-kg', '۱۰۰'); await p.fill('#cf-rp', '۵'); await p.waitForTimeout(200);
+    const pd = await p.evaluate(() => ({ out: document.getElementById('cf-out').textContent, hidden: document.getElementById('cf-save').hidden }));
+    t.check('Log a max: Persian digits in the kg and reps boxes (۱۰۰, ۵) give the same estimate as Latin ones, and Save turns on', parseFloat(pd.out) === parseFloat(lv.out) && pd.hidden === false, JSON.stringify([pd, lv.out]));
+    await p.fill('#cf-kg', '۱۰۰٫۵'); await p.waitForTimeout(150);
+    const pd2 = await p.evaluate(() => document.getElementById('cf-out').textContent);
+    await p.fill('#cf-kg', '100.5'); await p.waitForTimeout(150);
+    t.check('Log a max: a «٫» decimal in Persian digits reads like a point (۱۰۰٫۵ = 100.5)', pd2 === await p.evaluate(() => document.getElementById('cf-out').textContent), pd2);
+    await p.fill('#cf-kg', '100'); await p.fill('#cf-rp', '5'); await p.waitForTimeout(150);
     await shot(p, 'form');
     // ← from the form goes back to the picker
     await p.click('#screen-ceiling .nav-back'); await p.waitForTimeout(350);

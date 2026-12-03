@@ -125,13 +125,13 @@
     "ST-19"
    ],
    "course": "setupControls, viewSetup, versionLine, cur, sessionsFor",
-   "home": "The version lives on the account (server), set at sign-up from the buyer's age; a self-serve switch in Settings changes it from the next block",
+   "home": "The version is chosen before the journey starts (at sign-up) and lives on the account; it changes only in Settings, which first explains what happens if it changes",
    "status": "build",
    "step": 3,
    "checks": [
     "parity:version-switch"
    ],
-   "note": "Proposed: keep a self-serve switch, so the function is not lost; the course says a player who turns 16 moves at the next block."
+   "decided": "Amir, 2026-12-01: \"no to changing their age before the next block, that is something that needs to be decided before they start the journey and can only be changed into settings, with explanation of what happens if they change\""
   },
   {
    "id": "START-09",
@@ -535,14 +535,13 @@
     "SB-21"
    ],
    "course": "keepAwake",
-   "home": "A wake lock for the whole of Guided (today only during a rest or a hold: restWake, holdWake)",
-   "status": "upgrade",
-   "step": 3,
+   "home": "Guided's own wake lock, from opening to closing (guidedWake, 2026-12-01); before that only a rest or a hold kept the screen on",
+   "status": "exists",
+   "step": 1,
    "checks": [
-    "parity:guided-wake",
+    "test:scripts/headless/guided-rest.js",
     "manual:open Guided on a phone and leave it 2 minutes between sets; the screen stays on"
-   ],
-   "note": "A gap for 1:1 athletes too: between sets the screen can sleep."
+   ]
   },
   {
    "id": "STEP-05",
@@ -687,13 +686,12 @@
     "LF-21"
    ],
    "course": "exFacts (IMPACT_FA)",
-   "home": "The Spine holds impact, but Amir took it off the About sheet (2026-10-12, the Changeover)",
-   "status": "decide",
+   "home": "Not shown anywhere",
+   "status": "drop",
    "step": 7,
-   "checks": [
-    "parity:about-impact"
-   ],
-   "note": "The course shows it; program.html deliberately doesn't. Keep it off (his earlier call), or show it for course buyers?"
+   "checks": [],
+   "decided": "Amir, 2026-12-01: \"remove the impact, we will not need it anymore\"",
+   "note": "The Spine keeps impact as a hidden field: the recovery rules (Footprint) count jump and landing sets from it, and the app uses it to spot a jump. Nothing shows it to an athlete."
   },
   {
    "id": "LEARN-01",
@@ -826,10 +824,9 @@
    "checks": [
     "test:scripts/test_one_rm_copies.js",
     "test:scripts/headless/records-weight.js",
-    "parity:ceiling-bw-ratio",
-    "parity:ceiling-fa-digits"
+    "parity:ceiling-bw-ratio"
    ],
-   "note": "A live bug for Farsi athletes today: reps typed in Persian digits give no estimate (paintCeilingForm reads them with Number())."
+   "note": "Persian digits in the reps and RPE boxes were fixed on 2026-12-01 (records-weight.js checks them); the body-weight box and ratio in the form are still to build."
   },
   {
    "id": "TEST-06",
@@ -1225,13 +1222,13 @@
     "LF-13"
    ],
    "course": "fa, doseLine, faN, faD",
-   "home": "program.html's Farsi rule (Amir, 2026-11-20): Persian digits in sentences, a training number standing alone stays Latin",
-   "status": "decide",
-   "step": 10,
+   "home": "Every number on a Farsi screen in Persian digits, program.html included (faDigitsAll in i18n.js, 2026-12-01)",
+   "status": "exists",
+   "step": 1,
    "checks": [
     "parity:look-digits"
    ],
-   "note": "The two rules disagree. A course buyer used to «۳ × ۸» would see 3 × 8. Amir's call."
+   "decided": "Amir, 2026-12-01: \"even in my program.html, if its in farsi mode, the numnbers should be in farsi\""
   },
   {
    "id": "LOOK-02",
@@ -1383,9 +1380,9 @@
     "LF-18"
    ],
    "course": "index.html",
-   "home": "program.html's Farsi font (i18n.js); not in sw.js's SHELL, so a phone that never opened Farsi online has no font offline",
-   "status": "upgrade",
-   "step": 8,
+   "home": "program.html's Farsi font (i18n.js), precached in sw.js's SHELL since 2026-12-01",
+   "status": "exists",
+   "step": 1,
    "checks": [
     "parity:look-font"
    ]

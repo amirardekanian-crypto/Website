@@ -217,14 +217,14 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
         nameSize: getComputedStyle(name).fontSize, nameWeight: getComputedStyle(name).fontWeight,
         sideScroll: name.scrollWidth - name.clientWidth,
         outline: (() => { const n = document.querySelector('.dc-row:not(.is-done) .dc-num'); if (!n) return null; const c = getComputedStyle(n); return { color: c.color, stroke: c.webkitTextStrokeWidth, size: c.fontSize, weight: c.fontWeight }; })(),
-        btn: { text: btn.textContent.replace(/\s+/g, ' ').trim(), bg: bs.backgroundImage + ' ' + bs.backgroundColor, h: Math.round(br.height), w: Math.round(br.width),
+        btn: { text: btn.textContent.replace(/\s+/g, ' ').trim(), mark: !!btn.querySelector('.dc-g svg.play-mk'), bg: bs.backgroundImage + ' ' + bs.backgroundColor, h: Math.round(br.height), w: Math.round(br.width),
                cap: Math.round(cap.clientWidth - parseFloat(getComputedStyle(cap).paddingLeft) - parseFloat(getComputedStyle(cap).paddingRight)), tag: btn.tagName,
                clay: /199,\s*85,\s*47/.test(bs.backgroundImage + bs.backgroundColor + bs.borderColor) },
         corner: getComputedStyle(hero).borderRadius, heroH: Math.round(hr.height) };
     });
     t.check(`Next up ${w}: the long day name is whole (the caption and the card show everything they hold)`, c.capScroll <= c.capClient + 1 && c.heroScroll <= c.heroClient + 1 && c.nameIn && c.eyebrowIn && c.sideScroll <= 0, JSON.stringify(c));
     t.check(`Next up ${w}: "Next up · Day 1" over the name in 28 to 36 px Barlow Condensed 900 capitals`, c.eyebrow === 'Next up · Day 1' && c.name === LONG && parseFloat(c.nameSize) >= 28 && parseFloat(c.nameSize) <= 36 && c.nameWeight === '900', JSON.stringify([c.eyebrow, c.nameSize, c.nameWeight]));
-    t.check(`Next up ${w}: the button is green (not clay), 48 px, the width of the caption, "Open Day 1 ▶"`, !c.btn.clay && /rgb\(36, 133, 95\)/.test(c.btn.bg) && c.btn.h >= 48 && c.btn.tag === 'BUTTON' && Math.abs(c.btn.w - c.btn.cap) <= 1 && /^Open Day 1\s*▶$/.test(c.btn.text), JSON.stringify(c.btn));
+    t.check(`Next up ${w}: the button is green (not clay), 48 px, the width of the caption, "Open Day 1" and the drawn play mark`, !c.btn.clay && /rgb\(36, 133, 95\)/.test(c.btn.bg) && c.btn.h >= 48 && c.btn.tag === 'BUTTON' && Math.abs(c.btn.w - c.btn.cap) <= 1 && /^Open Day 1$/.test(c.btn.text) && c.btn.mark, JSON.stringify(c.btn));
     t.check(`Next up ${w}: corners 16 px, no sideways scroll`, c.corner === '16px' && (await sideways(p)) <= 0, c.corner);
     t.check(`Next up ${w}: a day not done is an outlined numeral (transparent fill, 1.5 px stroke, Barlow Condensed 900 at 32 px)`,
       !!c.outline && c.outline.color === 'rgba(0, 0, 0, 0)' && c.outline.stroke === '1.5px' && c.outline.size === '32px' && c.outline.weight === '900', JSON.stringify(c.outline));
@@ -263,11 +263,11 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const s = await p.evaluate(() => {
       const hero = document.querySelector('.dc-hero'), clk = hero.querySelector('.dc-clock');
       return { dc: hero.dataset.dc, eyebrow: hero.querySelector('.cm-name').textContent.trim(), line: hero.querySelector('.dc-prog').textContent.replace(/\s+/g, ' ').trim(), clock: clk && clk.textContent,
-        btn: hero.querySelector('.dc-go').textContent.replace(/\s+/g, ' ').trim(), cards: document.querySelectorAll('#home-overview .day-ov-card').length, suggested: document.querySelectorAll('.day-ov-card.suggested').length,
+        btn: hero.querySelector('.dc-go').textContent.replace(/\s+/g, ' ').trim(), mark: !!hero.querySelector('.dc-go .dc-g svg.play-mk'), cards: document.querySelectorAll('#home-overview .day-ov-card').length, suggested: document.querySelectorAll('.day-ov-card.suggested').length,
         rows: [...document.querySelectorAll('.dc-row')].map(r => r.dataset.dl).join(), old: !!document.querySelector('.dc-resume, .dc-live') };
     });
     t.check('in progress: Next up is the day under way, says In progress, its sets and its clock, and Resumes',
-      s.dc === '2' && s.eyebrow === 'In progress · Day 2' && /^\d+ of \d+ sets/.test(s.line) && /^\d+:\d\d/.test(s.clock) && s.btn === 'Resume ▶' && s.cards === 1 && s.suggested === 1 && s.rows === '1' && !s.old, JSON.stringify(s));
+      s.dc === '2' && s.eyebrow === 'In progress · Day 2' && /^\d+ of \d+ sets/.test(s.line) && /^\d+:\d\d/.test(s.clock) && s.btn === 'Resume' && s.mark && s.cards === 1 && s.suggested === 1 && s.rows === '1' && !s.old, JSON.stringify(s));
     await p.evaluate(() => startTimerNow('1'));
     await p.evaluate(() => paintWeek());
     const first = await p.evaluate(() => document.querySelector('.dc-hero').dataset.dc);

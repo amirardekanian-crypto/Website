@@ -2,6 +2,32 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-01-farsi-numbers-and-fixes",
+      "at": "2026-12-01T14:00:00Z",
+      "en": {
+        "title": "Farsi numbers, and four fixes",
+        "items": [
+          "In Farsi, every number is now in Farsi digits.",
+          "Guided keeps your screen on until you close it.",
+          "Log a max works when you type the numbers in Farsi.",
+          "The Farsi font is saved on your phone, so it shows with no internet too.",
+          "The play mark on the start and video buttons looks the same on every phone."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "عددهای فارسی و چهار اصلاح",
+        "items": [
+          "در نسخهٔ فارسی، حالا همهٔ عددها فارسی هستند.",
+          "در حالت هدایت‌شده، صفحهٔ گوشی تا وقتی که آن را ببندید روشن می‌ماند.",
+          "ثبت رکورد حالا با عددهای فارسی هم کار می‌کند.",
+          "فونت فارسی روی گوشی ذخیره می‌شود و بدون اینترنت هم درست دیده می‌شود.",
+          "علامت پخش روی دکمه‌های شروع و ویدیو حالا روی همهٔ گوشی‌ها یک‌جور دیده می‌شود."
+        ],
+        "sign": "Amir"
+      }
+    },
+    {
       "id": "2026-11-29-timer-change-time",
       "at": "2026-11-29T18:00:00Z",
       "en": {

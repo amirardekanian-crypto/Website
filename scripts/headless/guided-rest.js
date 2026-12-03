@@ -454,6 +454,36 @@ const t = H.checker();
     await ctx.close();
   }
 
+  // ── 10. The screen stays on for the whole of Guided: a wake lock when it opens, released when it closes, and a rest ending
+  //       does not let it go ──────────────────────────────────────────────────────────────────────────────────────────────
+  {
+    const STUB = `(() => { const W = window.__wl = { requests: 0, released: 0, live: 0 };
+      Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => {
+        W.requests++; W.live++; const l = new EventTarget(); l.released = false;
+        l.release = async () => { if (!l.released) { l.released = true; W.released++; W.live--; l.dispatchEvent(new Event('release')); } }; return l; } } }); })();`;
+    const { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, prog: prog(), init: STUB });
+    p.setDefaultTimeout(8000);
+    const wl = () => p.evaluate(() => Object.assign({}, window.__wl));
+    await p.evaluate(() => { openDayView('1'); openStepMode('1'); });
+    await p.waitForTimeout(350);
+    const a = await wl();
+    t.check('Guided: a wake lock is asked for the moment it opens, and held', a.requests >= 1 && a.live === 1, JSON.stringify(a));
+    await p.evaluate(() => { if (STEP.seq[STEP.pos].group) stepPrimary(); });
+    await p.waitForTimeout(250);
+    await p.evaluate(() => { stepPrimary(); });   // a set done: the rest starts (and asks for its own lock)
+    await p.waitForTimeout(500);
+    await p.evaluate(() => { try { closeTimer(); } catch (e) {} });
+    await p.waitForTimeout(300);
+    const b = await wl();
+    t.check('Guided: a rest starting and ending does not let the screen lock go (one lock still live)', b.live === 1 && !!(await p.evaluate(() => !!STEP)), JSON.stringify(b));
+    await p.evaluate(() => closeStepMode());
+    await p.waitForTimeout(300);
+    const c = await wl();
+    t.check('Guided: closing it releases the wake lock (none live)', c.live === 0 && c.released >= 1, JSON.stringify(c));
+    t.check('no page errors (wake lock)', p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
   await browser.close();
   const failed = t.report();
   console.log('screenshots: ' + shots);

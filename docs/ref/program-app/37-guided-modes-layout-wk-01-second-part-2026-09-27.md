@@ -27,6 +27,10 @@ the Centre Court look*, above). The pinned row and the round-by-round circuits b
   its RPE through the row's own buttons (`paintRoundLog()`). The pill reads *Round 2 of 3*.
 - **The rest screen scrolls** on a short phone instead of cutting the panel off (`.timer-overlay.has-log`),
   and its ring shrinks under 720 px tall.
+- **The screen stays on for the whole of Guided** (2026-12-01, found by the course move's step 1; `guidedWake()`):
+  a wake lock from `openStepMode()` to `closeStepMode()`, asked again when the page comes back to the front. It is
+  Guided's own lock, so a rest's (`restWake()`) or a hold's (`holdWake()`) ending lets go of nothing. Before this the
+  phone could sleep between sets. `node scripts/headless/guided-rest.js`, section 10.
 
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*

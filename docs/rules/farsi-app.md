@@ -27,6 +27,12 @@ written from: [`scripts/i18n/BRIEF.md`](../../scripts/i18n/BRIEF.md).
 - **Amir's picks, 2026-11-20 ("use your picks"):** Shamsi dates (the engine converts the app's English dates);
   Persian digits in sentences, a training number standing alone stays Latin. A habit row's big number is Persian (Amir,
   2026-11-23: *"make the big number farsi digits too"*, `.hb-now` in i18n.js's `COUNT`); the box that opens to type it is not.
+- **Every number on a Farsi screen is in Persian digits** (Amir, 2026-12-01: *"even in my program.html, if its in farsi mode,
+  the numnbers should be in farsi"*). This replaces "a training number standing alone stays Latin" above. `faDigitsAll()`
+  in i18n.js turns every Latin digit left in a text node Persian, last of all. It leaves names (exercise, day, cycle), what
+  someone types (inputs, `dir="auto"`) and a number glued to a Latin letter (a code like `AMIR10`). Every box a number is
+  typed into accepts Persian and Arabic-Indic digits and «٫» (`normDigits()`). `node scripts/headless/course-parity.js`
+  (`look-digits`) sweeps the Farsi screens for a Latin digit.
 - **The athlete picks their language, and it is the programme's** (Amir, 2026-11-20: *"let the client pick their
   language, and tell them that by choosing, their next cycle will be in their chosen language, for new clients, put it in
   their form"*; *"i want to write their notes once in the language they have choosen, not in 2 different language.

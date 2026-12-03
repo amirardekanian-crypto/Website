@@ -235,12 +235,12 @@ function spine() {
       if (a) a.scrollIntoView({ block: 'center' });
       const ar = a && a.getBoundingClientRect(), hit = ar && document.elementFromPoint(ar.left + ar.width / 2, ar.top + ar.height / 2);
       const st = row.querySelector('.round-steps-slot');
-      return { discs: c.querySelectorAll('.round-play-btn').length, shown, text, built, unit: !!(u && u.offsetParent),
+      return { discs: c.querySelectorAll('.round-play-btn').length, shown, text, mark: !!tog.querySelector('.round-how-play svg.play-mk'), built, unit: !!(u && u.offsetParent),
         href: a && a.getAttribute('href'), h: ar && Math.round(ar.height), hit: !!(hit && hit.closest('a.ex-yt')),
         above: !!(u && st && (u.compareDocumentPosition(st) & Node.DOCUMENT_POSITION_FOLLOWING)), over: c.scrollWidth - c.clientWidth };
     });
-    t.check('a working circuit: no ▶ disc on its rows, the line says "▶ How to do it · video", no player built yet',
-      wc.discs === 0 && wc.shown && wc.text === '▶How to do it · video' && !wc.built, JSON.stringify(wc));
+    t.check('a working circuit: no ▶ disc on its rows, the line says "How to do it · video" with the drawn play mark, no player built yet',
+      wc.discs === 0 && wc.shown && wc.text === 'How to do it · video' && wc.mark && !wc.built, JSON.stringify(wc));
     t.check('a working circuit: a tap on the line opens the player with its bar, above the steps',
       wc.unit && wc.href === WATCH('ddddddddddd') && wc.h >= 44 && wc.hit && wc.above && wc.over <= 0, JSON.stringify(wc));
 

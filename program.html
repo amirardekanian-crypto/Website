@@ -189,7 +189,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=16" data-fa="/assets/js/i18n-fa.js?v=49"></script>
+<script src="/assets/js/i18n.js?v=17" data-fa="/assets/js/i18n-fa.js?v=50"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -1150,12 +1150,13 @@
     background: var(--yellow);
     border: none; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
-    color: var(--on-accent); font-size: var(--fs-title);
+    color: var(--on-accent);
     padding-left: 4px; /* optical centering for the triangle */
     transition: transform 0.15s;
     box-shadow: 0 4px 18px rgba(0,0,0,0.35);
   }
   .ex-video-play:hover { transform: scale(1.06); }
+  .ex-video-play .play-mk { display: block; flex: none; }
   /* Once playing, an iframe takes over and the play/placeholder hide */
   .ex-video.playing iframe {
     position: absolute; inset: 0;
@@ -2945,6 +2946,7 @@
   .readiness-actions { margin-top: 26px; }
   .readiness-begin { display: block; width: 100%; min-height: 52px; padding: 0 14px; font-size: var(--fs-lead); transition: transform .1s; }
   .readiness-begin:active { transform: scale(0.98); }
+  .readiness-begin .rb-g { display: inline-block; vertical-align: -1px; margin-inline-start: 8px; }
   .readiness-begin:disabled { opacity: 1; background: var(--sand); color: var(--grey); box-shadow: inset 0 0 0 1px var(--hair); cursor: not-allowed; }
   .readiness-skip { display: block; width: 100%; min-height: 44px; margin-top: 8px; border: 0; background: none; cursor: pointer; font: 400 var(--fs-body)/1 'Barlow', sans-serif;
     color: var(--grey); text-decoration: underline; text-underline-offset: 3px; }
@@ -3153,9 +3155,9 @@
   /* ▶ and the pause mark, drawn in mint: the glyphs (setTimerBtn()) render as colour emoji on some phones. The word stays text. */
   :where(#day-view) .session-timer .stb-g { position: relative; flex: none; display: inline-block; width: 10px; height: 12px; overflow: hidden;
     text-indent: 40px; white-space: nowrap; }
-  :where(#day-view) .session-timer .stb-g::before { content: ''; position: absolute; left: 1px; top: 0; border-style: solid;
-    border-width: 6px 0 6px 9px; border-color: transparent transparent transparent var(--mint); }
-  :where(#day-view) .session-timer [data-sym="pause"] .stb-g::before { top: 1px; width: 3px; height: 10px; border: 0; border-radius: 1px;
+  :where(#day-view) .session-timer .stb-g { color: var(--mint); }
+  :where(#day-view) .session-timer .stb-g .play-mk { position: absolute; left: 0; top: 0; display: block; text-indent: 0; }
+  :where(#day-view) .session-timer [data-sym="pause"] .stb-g::before { content: ''; position: absolute; left: 1px; top: 1px; width: 3px; height: 10px; border-radius: 1px;
     background: var(--mint); box-shadow: 5px 0 0 var(--mint); }
   /* The week's limits (weekLimitsHTML()): "THIS WEEK  MAX RPE 7 · 1 SET FEWER", the numbers in light clay (they ask the
      athlete to hold back; #E06B43 reads on the green). It flows as text and wraps at a word. */
@@ -3580,9 +3582,8 @@
   :where(#day-view, .step-scroll, #ws-body) .ex-how-sum { position: relative; display: flex; align-items: center; gap: 24px; min-height: 56px; padding: 0 14px 0 11px;
     border: 1px solid var(--box); border-radius: 14px; background: var(--row); cursor: pointer; letter-spacing: 0; text-transform: none; }
   :where(#day-view, .step-scroll, #ws-body) .ex-how-play { position: relative; flex: none; width: 20px; height: 20px; padding: 0; border-radius: 0; background: none;
-    color: transparent; overflow: hidden; font-size: var(--fs-label); }
-  :where(#day-view, .step-scroll, #ws-body) .ex-how-play::before { content: ''; position: absolute; left: 4px; top: 2px; width: 14px; height: 16px; background: var(--green-ink);
-    clip-path: polygon(0 0, 100% 50%, 0 100%); }
+    color: var(--green-ink); overflow: hidden; font-size: var(--fs-label); }
+  :where(#day-view, .step-scroll, #ws-body) .ex-how-play .play-mk { position: absolute; left: 0; top: 0; display: block; }
   :where(#day-view, .step-scroll, #ws-body) .ex-how-sum:not(:has(.ex-how-play:not([hidden])))::before { content: ''; flex: none; width: 20px; height: 20px; background: var(--green-ink);
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'/%3E%3C/svg%3E") center / 20px no-repeat;
             mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'/%3E%3C/svg%3E") center / 20px no-repeat; }
@@ -3841,9 +3842,8 @@
   :where(#day-view, .step-scroll, #ws-body) .round-row.has-vid:not(.prep) .round-how-tog { display: inline-flex; margin: 2px 0 0 56px; gap: 0;
     font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; color: var(--green-ink); }
   :where(#day-view, .step-scroll, #ws-body) .round-how-play { position: relative; flex: none; width: 14px; height: 14px; margin-right: 8px; overflow: hidden;
-    color: transparent; font-size: var(--fs-label); }
-  :where(#day-view, .step-scroll, #ws-body) .round-how-play::before { content: ''; position: absolute; left: 2px; top: 1px; width: 10px; height: 12px;
-    background: var(--green-ink); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+    color: var(--green-ink); font-size: var(--fs-label); }
+  :where(#day-view, .step-scroll, #ws-body) .round-how-play .play-mk { position: absolute; left: 0; top: 0; display: block; }
   :where(#day-view, .step-scroll, #ws-body) .round-how-v { font: 500 var(--fs-small)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
   :where(#day-view, .step-scroll, #ws-body) .round-how-vid { margin: 8px 0 6px 56px; }
   :where(#day-view, .step-scroll, #ws-body) .round-row:not(.steps-open) .round-how-vid { display: none; }
@@ -5444,9 +5444,8 @@
   #home-overview .dc-hero .dc-go:active { transform: scale(0.98); }
   #home-overview .dc-hero .dc-go:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   /* ▶ drawn in mint: the glyph renders as a colour emoji on some phones, so its text moves out of the box (as the session bar's Start does) */
-  #home-overview .dc-hero .dc-g { position: relative; flex: none; display: inline-block; width: 10px; height: 12px; overflow: hidden; text-indent: 40px; white-space: nowrap; }
-  #home-overview .dc-hero .dc-g::before { content: ''; position: absolute; left: 1px; top: 0; border-style: solid; border-width: 6px 0 6px 9px;
-    border-color: transparent transparent transparent var(--mint); }
+  #home-overview .dc-hero .dc-g { position: relative; flex: none; display: inline-block; width: 10px; height: 12px; color: var(--mint); }
+  #home-overview .dc-hero .dc-g .play-mk { position: absolute; left: 0; top: 0; display: block; }
 
   /* 5. The rest of the week: rows on the paper. A hairline between rows (not above the first), no box. The day's number is the
      outlined numeral (Barlow Condensed 900, 32 px, a green outline) and goes solid green once the day is done. */
@@ -7551,7 +7550,7 @@
     <p class="readiness-yday" id="readiness-yday" hidden></p>
     <div class="readiness-questions" id="readiness-questions"></div>
     <div class="readiness-actions">
-      <button type="button" class="readiness-begin" id="readiness-begin" disabled onclick="beginSession()">Begin session ▶</button>
+      <button type="button" class="readiness-begin" id="readiness-begin" disabled onclick="beginSession()"><span class="rb-w">Begin session</span><svg class="play-mk rb-g" viewBox="0 0 10 12" width="10" height="12" aria-hidden="true" focusable="false"><path d="M1 0L10 6L1 12Z" fill="currentColor"/></svg></button>
       <button type="button" class="readiness-skip" onclick="skipReadiness()">Skip for today</button>
     </div>
   </div>
@@ -10295,7 +10294,7 @@ function dayCardHTML(day, dayNum, total, opts) {
       // qualities are in memory; empty (and invisible) until then.
       + `<div class="dq-row" data-dq="${idStr}"></div>`
       + (live ? `<div class="dc-prog"><span>${st.done} of ${st.total} sets</span><span class="dc-clock" data-day="${idStr}">${fmtClock(timerElapsedMs(String(id)))}</span></div>` : '')
-      + `<button type="button" class="dc-go" onclick="event.stopPropagation(); openDayView('${idStr}')">${live ? 'Resume' : 'Open Day ' + dayNum}<span class="dc-g" aria-hidden="true"> ▶</span></button>`
+      + `<button type="button" class="dc-go" onclick="event.stopPropagation(); openDayView('${idStr}')">${live ? 'Resume' : 'Open Day ' + dayNum}<span class="dc-g" aria-hidden="true">${playMark(10, 12)}</span></button>`
       + `</div></div></div>`;
   }
 
@@ -11167,8 +11166,8 @@ function renderHome() {
         <div class="session-timer-time">00:00</div>
       </div>
       <div class="session-timer-actions">
-        <button type="button" class="session-timer-btn" onclick="toggleSessionTimer('${day.id}')">Start ▶</button>
-        ${hasStandard ? `<button type="button" class="session-timer-btn guided" onclick="openGuided('${day.id}')"><span class="stb-gl">Guided<span class="stb-g" aria-hidden="true"> ▶</span></span><small class="stb-sub">One set at a time</small></button>` : ''}
+        <button type="button" class="session-timer-btn" data-sym="play" onclick="toggleSessionTimer('${day.id}')"><span class="stb-w">Start</span><span class="stb-g" aria-hidden="true">${playMark(10, 12)}</span></button>
+        ${hasStandard ? `<button type="button" class="session-timer-btn guided" onclick="openGuided('${day.id}')"><span class="stb-gl">Guided<span class="stb-g" aria-hidden="true">${playMark(10, 12)}</span></span><small class="stb-sub">One set at a time</small></button>` : ''}
         <button type="button" class="session-timer-reset" hidden onclick="armedTap(this, 'Reset?', () => resetDay('${day.id}'))">Reset</button>
         <button type="button" class="session-timer-finish" hidden onclick="armedTap(this, 'Stop here?', () => finishEarlyFromBar('${day.id}'))">Stop here</button>
       </div>
@@ -11726,6 +11725,11 @@ const YT_MARK  = '<svg width="18" height="13" viewBox="0 0 28 20" aria-hidden="t
 const YT_ARROW = '<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 7.5l5-5M3 2.5h4.5V7"/></svg>';
 
 // Big video placeholder — only rendered if the exercise has a video.
+// The play mark: a drawn triangle in the current colour, never the typed ▶ (some phones paint that one as a colour emoji).
+// It points right in English and in Farsi (an SVG is not mirrored by dir="rtl").
+function playMark(w, h, d) {
+  return `<svg class="play-mk" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" focusable="false"><path d="${d || `M1 0L${w} ${h / 2}L1 ${h}Z`}" fill="currentColor"/></svg>`;
+}
 // Click ▶ → loadInlineVideo() replaces the placeholder with a YouTube iframe.
 // A Shorts link gets a tall 9:16 box, so the clip is not a sliver in a wide one.
 // Under it, one bar: Open in YouTube (Amir, 2026-10-05, direction C in red). The embed does not play
@@ -11742,7 +11746,7 @@ function renderVideoBlock(url) {
     : '';
   return `<div class="ex-vunit${short ? ' short' : ''}">
     <div class="ex-video${short ? ' short' : ''}" data-url="${esc(url)}">
-      <button type="button" class="ex-video-play" onclick="loadInlineVideo(this);event.stopPropagation();">▶</button>
+      <button type="button" class="ex-video-play" onclick="loadInlineVideo(this);event.stopPropagation();" aria-label="Play video">${playMark(22, 24)}</button>
     </div>${bar}
   </div>`;
 }
@@ -11756,7 +11760,7 @@ function renderVideoBlock(url) {
 // wait in the cue slot as the fallback for an exercise with no approved entry or no cues on it.
 function renderHowTo(videoBlock, ownCuesHtml, open) {
   return `<details class="ex-how"${open ? ' open' : ''}>
-    <summary class="ex-how-sum" onclick="this.parentElement.dataset.user = '1'">${videoBlock ? '<span class="ex-how-play" aria-hidden="true">▶</span>' : ''}<span class="ex-how-tx"><span class="ex-how-t">How to do it</span><span class="ex-how-n"></span></span><i aria-hidden="true">›</i></summary>
+    <summary class="ex-how-sum" onclick="this.parentElement.dataset.user = '1'">${videoBlock ? '<span class="ex-how-play" aria-hidden="true">' + playMark(20, 20, 'M4 2L18 10L4 18Z') + '</span>' : ''}<span class="ex-how-tx"><span class="ex-how-t">How to do it</span><span class="ex-how-n"></span></span><i aria-hidden="true">›</i></summary>
     <div class="ex-how-body">${videoBlock}<div class="ex-steps-slot"></div><div class="ex-cues-slot">${ownCuesHtml}</div></div>
   </details>`;
 }
@@ -11976,7 +11980,7 @@ function renderCircuit(ex, dayId, num, blockClass, blockTitle, blockRest) {
     // under them, shown once the entry has steps (paintSpine()), and the circuit does not grow by them.
     const howVid = !isPrep && itemVid;
     const howTog = isPrep ? '' : `<button class="round-how-tog" type="button" aria-expanded="false" onclick="toggleRoundSteps(event, this.closest('.round-row'))">${
-      howVid ? '<span class="round-how-play" aria-hidden="true">▶</span>' : ''}How to do it${
+      howVid ? '<span class="round-how-play" aria-hidden="true">' + playMark(14, 14, 'M2 1L12 7L2 13Z') + '</span>' : ''}How to do it${
       howVid ? '<span class="round-how-v">\u00a0·\u00a0video</span>' : ''}<span class="round-how-n"></span><i aria-hidden="true">›</i></button>`;
     const fold = isPrep ? itemSteps + itemCues : itemCues + howTog + itemSteps;
     return `<div class="round-row${isPrep ? ' prep' : ''}${isPrep && ownCues ? ' has-cues' : ''}${howVid ? ' has-vid' : ''}"${howVid ? ` data-vid="${esc(itemVid)}"` : ''}>
@@ -13116,7 +13120,7 @@ window.habBump = habBump;
 function habSaveNum(id) {
   const el = document.getElementById('hab-num-' + id);
   if (!el) return;
-  const n = parseFloat(String(el.value).replace(',', '.'));
+  const n = parseFloat(normDigits(el.value).replace(',', '.'));
   _habEdit = null;
   if (isFinite(n)) habSetVal(id, n); else paintTodayCard();
 }
@@ -13138,7 +13142,7 @@ function habTypeSave(id) {
   if (_habTyping !== id) return;                 // Escape or a save already closed it: the blur that follows is only the box going away
   const el = document.getElementById('hab-type-' + id);
   _habTyping = null;
-  const raw = el ? String(el.value).trim() : '';
+  const raw = el ? normDigits(String(el.value).replace(/،/g, ',')).trim() : '';
   const h = window.AAHabits.byId(id);
   const txt = (h && Number(h.step || 1) % 1) ? raw.replace(',', '.') : raw.replace(/[,\s]/g, '');
   const n = txt === '' ? NaN : Number(txt);
@@ -20301,7 +20305,7 @@ function actPick(group, v) {
 window.actPick = actPick;
 async function saveActivity() {
   if (!_act || _act.busy) return;
-  const mins = Math.round(Number(_act.mins));
+  const mins = Math.round(Number(normDigits(_act.mins)));
   if (!(mins >= 5 && mins <= 600)) { _act.err = 'Minutes: a number from 5 to 600.'; paintActivitySheet(); return; }
   _act.mins = mins; _act.busy = true; _act.err = ''; paintActivitySheet();
   const MSG = { 'activity:full': 'That day already has 8 activities.', 'activity:day': 'Only today and the last 3 days can be added.' };
@@ -20933,8 +20937,8 @@ function paintCeilingForm() {
   if (!out) return;
   const u   = uKey(_ceilAdd && _ceilAdd.u);
   const kg  = weightOf(document.getElementById('cf-kg').value).n;   // the number as typed, in the form's measure
-  const rp  = Number(document.getElementById('cf-rp').value);
-  const rpe = Number(document.getElementById('cf-rpe').value);
+  const rp  = Number(normDigits(document.getElementById('cf-rp').value));
+  const rpe = Number(normDigits(document.getElementById('cf-rpe').value));
   const est = estimateOneRM(kg, rp, rpe, u);
 
   if (est == null) {
@@ -20980,8 +20984,8 @@ function saveCeilingForm() {
   if (!a || !a.lift) return;
   const u   = uKey(a.u);
   const kg  = weightOf(document.getElementById('cf-kg').value).n;
-  const rp  = Number(document.getElementById('cf-rp').value);
-  const rpe = Number(document.getElementById('cf-rpe').value);
+  const rp  = Number(normDigits(document.getElementById('cf-rp').value));
+  const rpe = Number(normDigits(document.getElementById('cf-rpe').value));
   const est = estimateOneRM(kg, rp, rpe, u);
   if (est == null) return;
   // A blank or future date falls back to today rather than filing the entry
@@ -22748,7 +22752,7 @@ function renderTimer(day) {
 // "Pause ⏸": the word in its own span, so the narrowest slim bar can show the symbol alone.
 function setTimerBtn(btn, word, sym) {
   if (!btn) return;
-  btn.innerHTML = `<span class="stb-w">${word}</span><span class="stb-g"> ${sym}</span>`;
+  btn.innerHTML = `<span class="stb-w">${word}</span><span class="stb-g">${sym === '▶' ? playMark(10, 12) : ' ' + sym}</span>`;
   btn.dataset.sym = word === 'Pause' ? 'pause' : 'play';
   btn.setAttribute('aria-label', word);
 }
@@ -22921,7 +22925,8 @@ function pickReadiness(key, val, btn) {
   const allAnswered = answered === READINESS_QUESTIONS.length;
   const beginBtn = document.getElementById('readiness-begin');
   beginBtn.disabled = !allAnswered;
-  beginBtn.textContent = allAnswered ? 'Begin session ▶' : answered + ' of ' + READINESS_QUESTIONS.length + ' answered';   // a grey button that says why
+  if (allAnswered) beginBtn.innerHTML = '<span class="rb-w">Begin session</span>' + playMark(10, 12).replace('class="play-mk"', 'class="play-mk rb-g"');
+  else beginBtn.textContent = answered + ' of ' + READINESS_QUESTIONS.length + ' answered';   // a grey button that says why
   if (navigator.vibrate) navigator.vibrate(5);
 }
 
@@ -24965,7 +24970,7 @@ function attachSetLog(card) {
     });
     // Typing the prescribed number back in means "as prescribed": show it that way.
     if (repsIn) repsIn.addEventListener('blur', e => {
-      if (planned && parseInt(e.target.value, 10) === planned) e.target.value = '';
+      if (planned && parseInt(normDigits(e.target.value), 10) === planned) e.target.value = '';
     });
     // RPE — toggle-select (tap selected = deselect). Picking one closes the strip.
     row.querySelectorAll('.ex-set-rpe .rpe-btn').forEach(b => {
@@ -27188,6 +27193,20 @@ function updateRing(fraction) {
 // coach.html's parseSessionLog being "a second reader of a grammar program.html owns";
 // this is the same trap, avoided by never re-reading or re-writing that grammar at all.
 let STEP = null;   // { day, seq, pos, homeCard, homeDetail } — null while closed
+// The screen stays on for the whole of Guided (its own lock, apart from restWake()'s and holdWake()'s, so a rest or a hold ending
+// lets go of nothing here). Asked for when Guided opens and again when the page comes back to the front; let go when it closes.
+let _guidedLock = null;
+async function guidedWake(on) {
+  try {
+    if (!on) { const l = _guidedLock; _guidedLock = null; if (l) await l.release(); return; }
+    if (_guidedLock || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+    const l = await navigator.wakeLock.request('screen');
+    if (!STEP) { l.release(); return; }
+    _guidedLock = l;
+    l.addEventListener('release', () => { if (_guidedLock === l) _guidedLock = null; });
+  } catch (e) { _guidedLock = null; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && STEP) guidedWake(true); });
 
 // Tapped instead of (or before) Start. A day with no timer running yet must pass the
 // same readiness check Start would show; startTimerNow() carries on into Guided Mode
@@ -27285,6 +27304,7 @@ function openStepMode(day) {
   onbSeen('bar');                  // Guided is one of the two things the bar's hint asks for
   document.getElementById('stepOverlay').classList.add('visible');
   document.body.style.overflow = 'hidden';
+  guidedWake(true);                // the screen stays on until Guided closes
   paintHints(day);                 // no hints inside Guided
   renderStep();
 }
@@ -27306,6 +27326,7 @@ function closeStepMode() {
   document.body.style.overflow = '';
   const day = STEP.day;
   STEP = null;
+  guidedWake(false);
   paintHints(day);
 }
 
@@ -27510,7 +27531,7 @@ function paintTimerLog(row, item) {
   const lastKg = () => { const s = loadSetLog(item.card ? logNameOf(item.card) : item.name, item.total, item.card && item.card.dataset.day)[item.setI] || {}; return lastWeightOf(item.name, item.setI, s); };
   const planned = repsIn ? parseInt(repsIn.getAttribute('placeholder'), 10) || null : null;
   const isRange = !!(repsIn && /–/.test(repsIn.getAttribute('placeholder') || ''));
-  const repsNow = () => parseInt(repsIn.value, 10) || (isRange ? null : planned);
+  const repsNow = () => parseInt(normDigits(repsIn.value), 10) || (isRange ? null : planned);
   const selRpe = () => { const b = row.querySelector('.rpe-btn.selected'); return b ? b.dataset.rpe : ''; };
   // This week's limits under the RPE buttons, where the colour shows (Amir, 2026-10-12: "show the cap row in Guided too").
   const lim = STEP ? weekLimitsHTML(currentCycleData(), ((DATA && DATA.workouts && DATA.workouts.days) || []).find(d => String(d.id) === String(STEP.day))) : '';

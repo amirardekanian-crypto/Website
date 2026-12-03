@@ -34,10 +34,18 @@ function usedChecks() {
 
 // ── the look sweep ──
 const WIDTHS = [[390, 844], [375, 812], [320, 640]];
-const LOOK = ['look-no-dot', 'look-no-emoji', 'look-no-yellow', 'look-min-text', 'look-targets', 'look-no-sideways', 'no-page-errors'];
+const LOOK = ['look-no-dot', 'look-no-emoji', 'look-no-yellow', 'look-min-text', 'look-targets', 'look-no-sideways', 'look-digits', 'no-page-errors'];
+
+// look-digits: a Farsi screen shows no Latin digit 0-9. What is let through is what assets/js/i18n.js leaves alone (its SKIP and
+// NAME_KEEP selectors, copied here: exercise, day and cycle names stay as typed), what the person types (input, textarea,
+// select, [dir="auto"]) and digits glued to a Latin letter (codes such as AMIR10, v2, 10kg). Keep these two lists the same as i18n.js's.
+const DIGIT_SKIP = 'script,style,textarea,code,noscript,[translate="no"],.notranslate,.i18n-ltr,' +
+  '.item-name,.nm-tail,.ex-name,.tl-name,.round-name,.circ-name,.ax-name,.ax-names,.lib-ex-name,.hist-ex,.rec-lift,.pr-lift,' +
+  '.sg-name,.step-ex-name,.timer-exercise-name,.rm-name,.archive-ex-name,.pl-name,' +
+  '[dir="auto"],input,select,option';
 
 // In the page. Judges what is visible under `scope` (a selector; '.screen.active' by default).
-const AUDIT = scope => {
+const AUDIT = ([scope, DIGIT_SKIP]) => {
   const root = document.querySelector(scope) || document.body;
   const shown = el => {
     for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
@@ -50,7 +58,7 @@ const AUDIT = scope => {
   const label = el => (el.id ? '#' + el.id : el.className && el.className.baseVal === undefined && String(el.className).trim()
     ? '.' + String(el.className).trim().split(/\s+/).slice(0, 2).join('.') : el.tagName.toLowerCase()) + ' «' + (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24) + '»';
   const all = [root, ...root.querySelectorAll('*')].filter(shown);
-  const out = { over: document.documentElement.scrollWidth - innerWidth, small: [], dots: [], emoji: [], tiny: [], yellow: [] };
+  const out = { over: document.documentElement.scrollWidth - innerWidth, small: [], dots: [], emoji: [], tiny: [], yellow: [], digits: [] };
 
   all.forEach(el => {
     if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return;
@@ -65,6 +73,10 @@ const AUDIT = scope => {
     if (!t.trim() || !el || !shown(el) || el.closest('script, style, noscript')) continue;
     const d = t.match(/[۰-۹][^\S\n]*·|·[^\S\n]*[۰-۹]/);
     if (d && !el.closest('.prose')) out.dots.push(label(el) + ' "' + t.trim().slice(0, 30) + '"');
+    if (!el.closest(DIGIT_SKIP)) {
+      const bare = t.replace(/[A-Za-z0-9]*(?:[A-Za-z]\d|\d[A-Za-z])[A-Za-z0-9]*/g, ' ');
+      if (/[0-9]/.test(bare)) out.digits.push(label(el) + ' "' + t.trim().slice(0, 30) + '"');
+    }
     const em = [...new Set((t.match(/\p{Extended_Pictographic}/gu) || []).filter(c => !'✓✕'.includes(c)))];
     if (em.length) out.emoji.push(label(el) + ' ' + em.join(''));
   }
@@ -166,13 +178,14 @@ async function sweep() {
           let scope;
           try { scope = await go(p); } catch (e) { notes.push(`${w} ${name}: not reached (${String(e.message || e).split('\n')[0].slice(0, 90)})`); continue; }
           let a;
-          try { a = await p.evaluate(AUDIT, scope); } catch (e) { notes.push(`${w} ${name}: not judged (${String(e.message || e).split('\n')[0].slice(0, 90)})`); continue; }
+          try { a = await p.evaluate(AUDIT, [scope, DIGIT_SKIP]); } catch (e) { notes.push(`${w} ${name}: not judged (${String(e.message || e).split('\n')[0].slice(0, 90)})`); continue; }
           reached.push(`${w} ${name}`);
           const tag = `${w} ${name}`;
           if (a.over > 0) found['look-no-sideways'].push(`${tag}: page ${a.over}px wider than the screen`);
           a.small.forEach(x => found['look-min-text'].push(`${tag}: ${x}`));
           a.dots.forEach(x => found['look-no-dot'].push(`${tag}: ${x}`));
           a.emoji.forEach(x => found['look-no-emoji'].push(`${tag}: ${x}`));
+          a.digits.forEach(x => found['look-digits'].push(`${tag}: ${x}`));
           a.tiny.forEach(x => found['look-targets'].push(`${tag}: ${x}`));
           a.yellow.forEach(x => found['look-no-yellow'].push(`${tag}: ${x}`));
           p.errs.slice(errsBefore).forEach(x => found['no-page-errors'].push(`${tag}: ${String(x).slice(0, 100)}`));
@@ -198,6 +211,17 @@ function lookCheck(key) {
 
 const IMPLEMENTED = {};
 LOOK.forEach(k => { IMPLEMENTED[k] = lookCheck(k); });
+// look-font: the Farsi font is there offline. The exact font URL assets/js/i18n.js asks for must be in sw.js's SHELL
+// (cache-first by full URL), or a phone that never opened Farsi online has no Farsi letters offline. No browser needed.
+IMPLEMENTED['look-font'] = async () => {
+  const i18n = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'i18n.js'), 'utf8');
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const url = (i18n.match(/url\('([^']*Vazirmatn[^']*\.woff2)'\)/) || [])[1];
+  const shell = (sw.match(/const SHELL\s*=\s*\[([\s\S]*?)\];/) || [])[1] || '';
+  if (!url) return { pass: false, detail: 'i18n.js names no Vazirmatn .woff2 URL' };
+  const ok = shell.includes(`'${url}'`);
+  return { pass: ok, detail: ok ? `ok, ${url} is in sw.js SHELL` : `${url} is not in sw.js SHELL` };
+};
 
 const CHECKS = [...usedChecks()].sort((a, b) => a[0].localeCompare(b[0])).map(([name, step]) => ({
   name, step, implemented: !!IMPLEMENTED[name], run: IMPLEMENTED[name] || null,

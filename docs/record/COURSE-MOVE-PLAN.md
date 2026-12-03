@@ -25,6 +25,12 @@ only when every course function has its home in `program.html` and a test proves
   athlete: the app is much bigger now and people struggle to find things.
 - **The guarantee needs 85% of the main sessions inside the 17 weeks plus pauses.** Doing them late
   or slowing down breaks it. Amir asked how 85% can work in a self-paced course (answered in 5).
+- **After step 1 (2026-12-01):** every number on a Farsi screen is in Persian digits, `program.html`
+  included (*"even in my program.html, if its in farsi mode, the numnbers should be in farsi"*); the
+  impact pill goes (*"remove the impact, we will not need it anymore"*; the Spine keeps the field
+  hidden, because the recovery rules use it); the version (16+ or under 16) is chosen before the
+  journey starts and changes only in Settings, which explains what happens first (*"no to changing
+  their age before the next block"*); and the four bugs step 1 found get fixed.
 - Also from the same day: tests don't change the next block for now; the course saves the log and
   habits; day names are English; the course is theirs forever and can be repeated; week 0 comes
   before week 1.

@@ -676,8 +676,11 @@
 // v311: program.html and i18n-fa.js (?v=47) changed: every timed exercise has its timer. A timed warm-up row's circle opens the hold screen and
 // ticks the row at 0; a clock of a minute or more reads 4:00.
 // v313: the hold screen has a Finish button (done early: ticks the row or set). v312: program.html and i18n-fa.js (?v=48) changed: the hold screen has a shorter / longer button, so an athlete sets the time of a timed exercise.
+// v315: program.html, i18n.js (?v=17) and i18n-fa.js (?v=50) changed (2026-12-01): every number on a Farsi screen in Persian digits (Amir: "even in my
+// program.html, if its in farsi mode, the numnbers should be in farsi"); Guided holds the screen on until it closes; Persian digits work in every number
+// box (Log a max, habits, activity minutes, reps); the play mark is drawn, not typed; Vazirmatn joins the shell so Farsi has its font offline.
 // v314: AA Proof deleted (2026-12-01, Amir: "remove everything related to proof"): a notification tap no longer looks for a habits.html window.
-const CACHE = 'aap-v314';
+const CACHE = 'aap-v315';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 const SHELL = [
@@ -709,6 +712,8 @@ const SHELL = [
   '/assets/js/emblems.js?v=6',
   // The face the emblems' numbers are drawn in (the training day's title uses the 900 one above).
   '/assets/fonts/BarlowCondensed-800.woff2',
+  // The Farsi font, by the exact URL i18n.js asks for: a phone that never opened Farsi online has no Farsi letters offline without it.
+  '/assets/fonts/Vazirmatn-Variable.woff2',
   // Off the Glass, the rest game (v162): loaded on the first tap on Play. Cache-first by this plain URL: a change needs a CACHE bump.
   '/assets/js/rally.js',
   // Split Step, the second rest game (v165): loaded on the first tap on its row in the shelf. Cache-first by this plain URL: a change needs a CACHE bump.
@@ -717,8 +722,8 @@ const SHELL = [
   '/assets/js/between-sets.js',
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
-  '/assets/js/i18n.js?v=16',
-  '/assets/js/i18n-fa.js?v=49',
+  '/assets/js/i18n.js?v=17',
+  '/assets/js/i18n-fa.js?v=50',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

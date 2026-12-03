@@ -12,8 +12,9 @@
    Things that exist more than once). Wrapping them all would touch every screen and every rule; this touches none,
    and English is exactly as it was (in English this file only sets the language and returns).
 
-   THE CHOICES (Amir, 2026-11-20, "use your picks"): Shamsi dates; Persian digits (۱۲) in sentences, while a training
-   number standing alone (a weight, reps, RPE, a clock) stays Latin, as the athlete types it; Settings → Language,
+   THE CHOICES (Amir, 2026-11-20, "use your picks"): Shamsi dates; Persian digits (۱۲) in sentences, and since 2026-12-01
+   EVERY number on a Farsi screen (Amir: "even in my program.html, if its in farsi mode, the numnbers should be in farsi";
+   it was: a training number standing alone stays Latin); what the athlete types stays as typed; Settings → Language,
    stored on this phone (aa_lang, no athlete prefix, so _snapshot() never syncs it) and on the programme (set_my_lang()).
    The switch is for everyone since 2026-11-20 (REVEALED; Amir: "Yes, show it"): a phone with no choice of its own follows
    the programme's athlete.lang (the intake form's App Language, or the athlete's own pick). ?fa=0 clears this phone's choice.
@@ -192,7 +193,18 @@
   // ── 2. Numbers and dates ────────────────────────────────────────────────────────────────────────────────────────
   var PD = '۰۱۲۳۴۵۶۷۸۹';
   function faNum(s) { return String(s).replace(/\d/g, function (d) { return PD[d]; }).replace(/(\d|[۰-۹])\.(?=[۰-۹])/g, '$1٫'); }
-  var MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  // Every number on a Farsi screen in Persian digits (Amir, 2026-12-01: "even in my program.html, if its in farsi mode, the
+  // numbers should be in farsi"). A number glued to a Latin letter is part of an English word or a code ("AMIR10", "v2",
+  // "3x") and is left as it is, so a code still reads the way it is typed. A percent after a number becomes «٪».
+  // No lookbehind: older iPhones throw on it, and a throw here would leave the whole app in English.
+  var LAT = /[A-Za-z]/;
+  function faDigitsAll(s) {
+    return s.replace(/\d+(?:[.,:\/]\d+)*/g, function (m, off, str) {
+      if (LAT.test(str.charAt(off - 1)) || LAT.test(str.charAt(off + m.length))) return m;
+      return faNum(m) + (str.charAt(off + m.length) === '%' ? '\u0000' : '');
+    }).replace(/\u0000%/g, '٪');
+  }
+  var MON =['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
   var WD = { sun: 'یکشنبه', mon: 'دوشنبه', tue: 'سه‌شنبه', wed: 'چهارشنبه', thu: 'پنجشنبه', fri: 'جمعه', sat: 'شنبه' };
   var fmtDM, fmtDMY, fmtMY;
   try {
@@ -491,6 +503,13 @@
           if (mx !== d) n.data = mx;
         }
       }
+    }
+    // Last, every number left in Latin digits turns Persian (faDigitsAll), wherever it stands: alone (a weight, reps, a clock),
+    // in a sentence, or in English the lists have no Farsi for. Names (skipped), what someone types (dir="auto"; inputs are
+    // values, not text) and the early returns above (a day's or cycle's name, a phone number) keep theirs.
+    if (/[0-9]/.test(n.data) && !skipped(p) && !(p && p.closest && p.closest('[dir="auto"]'))) {
+      var nd = faDigitsAll(n.data);
+      if (nd !== n.data) n.data = nd;
     }
     // A tempo ("3-1-1-0", "۳-۱-۱") never breaks at its hyphens: the help sheet put "3-1-1-" at a line's end and "0" on the
     // next. An invisible word joiner after each hyphen keeps it whole.
