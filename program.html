@@ -888,6 +888,14 @@
   /* The fixed demo banner (44 px, z 120) sat on the top-right button (the account button since NAV-02) and on Guided's ✕ (POL-01). */
   body.is-demo .global-account { top: 58px; }
   body.is-demo .step-overlay { top: 44px; }
+  /* Coach preview bar (same job as the demo banner): it is fixed, so without this it sat on the top of the page and on the account
+     button. --preview-h is the bar's real height, set where the bar is made (it wraps to two lines on a narrow window). */
+  body.is-preview { padding-top: var(--preview-h, 34px); }
+  body.is-preview .global-account { top: calc(var(--preview-h, 34px) + 14px); }
+  body.is-preview .global-inbox { top: calc(var(--preview-h, 34px) + 14px); }
+  body.is-preview .step-overlay, body.is-preview .timer-overlay, body.is-preview #stepOverlay,
+  body.is-preview .rally-overlay { top: var(--preview-h, 34px); }
+  body.is-preview :where(#day-view) .session-timer.slim { top: var(--preview-h, 34px); }
   @media (max-width: 460px) {
     .demo-banner { gap: 8px; padding: 7px 10px; font-size: var(--fs-label); }
   }
@@ -8932,8 +8940,17 @@ setTimeout(() => bootStuck('nothing answered in ' + Math.round(BOOT_CEILING_MS /
       'color:#fff;font:600 var(--fs-small)/1.5 system-ui,sans-serif;text-align:center;padding:7px 12px;' +
       'letter-spacing:.03em';
     bar.textContent = 'COACH PREVIEW — ' + clientId + '’s programme, without their logged work. Nothing you do here is saved.';
-    document.addEventListener('DOMContentLoaded', () => document.body.appendChild(bar));
-    if (document.body) document.body.appendChild(bar);
+    // The bar is fixed, so the page is pushed down by its real height (--preview-h) the way the demo banner does it.
+    const mountBar = () => {
+      if (bar.parentNode) return;
+      document.body.appendChild(bar);
+      document.body.classList.add('is-preview');
+      const barH = () => document.body.style.setProperty('--preview-h', bar.offsetHeight + 'px');
+      barH();
+      if (window.ResizeObserver) new ResizeObserver(barH).observe(bar); else window.addEventListener('resize', barH);
+    };
+    document.addEventListener('DOMContentLoaded', mountBar);
+    if (document.body) mountBar();
   }
 
   // ── Where the programme comes from ────────────────────────────────────────

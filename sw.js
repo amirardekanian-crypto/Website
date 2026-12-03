@@ -680,7 +680,9 @@
 // program.html, if its in farsi mode, the numnbers should be in farsi"); Guided holds the screen on until it closes; Persian digits work in every number
 // box (Log a max, habits, activity minutes, reps); the play mark is drawn, not typed; Vazirmatn joins the shell so Farsi has its font offline.
 // v314: AA Proof deleted (2026-12-01, Amir: "remove everything related to proof"): a notification tap no longer looks for a habits.html window.
-const CACHE = 'aap-v315';
+// v316: program.html changed (2026-12-03): the coach preview bar no longer sits on top of the page. The page starts under it, and the account button,
+//      inbox button, Guided and the rest timer move down by the bar's real height. Only the coach sees the bar; the bump is so his browser does not keep the old file.
+const CACHE = 'aap-v316';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 const SHELL = [
