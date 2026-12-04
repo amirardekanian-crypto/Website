@@ -2,6 +2,28 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-04-timer-is-a-choice",
+      "at": "2026-12-04T12:00:00Z",
+      "en": {
+        "title": "The timer is your choice",
+        "items": [
+          "On a timed exercise there is now a Timer button, like Rest. Tap it when you want the clock.",
+          "The circle just ticks, as it does on every other exercise.",
+          "In the timer you can make it shorter or longer, and tap Finish when you are done."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "تایمر انتخاب خودته",
+        "items": [
+          "تو حرکت‌های زمانی حالا یه دکمهٔ تایمر هست، مثل استراحت. هر وقت ساعت رو خواستی بزنش.",
+          "دایره فقط تیک می‌زنه، مثل همهٔ حرکت‌های دیگه.",
+          "تو تایمر می‌تونی کوتاه‌ترش کنی یا بلندترش، و وقتی تموم شد پایان رو بزن."
+        ],
+        "sign": "Amir"
+      }
+    },
+    {
       "id": "2026-12-01-farsi-numbers-and-fixes",
       "at": "2026-12-01T14:00:00Z",
       "en": {

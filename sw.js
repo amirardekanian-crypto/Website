@@ -688,7 +688,8 @@
 // v317: program.html and i18n.js (?v=18) changed (2026-12-03, Amir: "when someone opens any of the link to my program, either workouts or blogs or demo, the standard
 //      is english and they may not be able to find the change language button"): a link can say ?lang=fa or ?lang=en, the demo opens in Farsi on a Farsi or Iran-time phone,
 //      and the yellow demo bar carries a pill for the other language.
-const CACHE = 'aap-v318';
+// v319: program.html and i18n-fa.js (?v=52) changed: the timer is a choice. A timed exercise has a Timer button; its circle only ticks.
+const CACHE = 'aap-v319';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 const SHELL = [
@@ -731,7 +732,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=18',
-  '/assets/js/i18n-fa.js?v=51',
+  '/assets/js/i18n-fa.js?v=52',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',
