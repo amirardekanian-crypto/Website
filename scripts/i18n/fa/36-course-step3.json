@@ -1,0 +1,248 @@
+{
+  "area": "Course move, step 3 (2026-12-03): each leg / each arm on a dose, a circuit's named rounds (game, rally, point, lap) everywhere a round is said, the version (16 and over, under 16) in Settings, extra days and their guide, a choice of lift, the warm-up's clock in Guided. Formal (شما) and short, as every new Farsi text since 2026-11-21. Drafts until Amir has read them.",
+  "exact": {
+    "Your version": "نسخهٔ شما",
+    "16 and over": "۱۶ سال و بالاتر",
+    "Under 16": "زیر ۱۶ سال",
+    "Your version now": "نسخهٔ فعلی شما",
+    "You chose it before you started. Change it only if it is the wrong one for you.": "این را قبل از شروع انتخاب کردید. فقط اگر برای شما درست نیست عوضش کنید.",
+    "If you switch": "اگر عوضش کنید",
+    "Your sessions change to the other version from your next session.": "از جلسهٔ بعد، جلسه‌هایتان از نسخهٔ دیگر می‌آیند.",
+    "Everything you logged stays, and so do your records.": "هر چه ثبت کرده‌اید می‌ماند، رکوردهایتان هم.",
+    "Your week and your tests stay where they are.": "هفته و تست‌هایتان سر جایشان می‌مانند.",
+    "Switch to 16 and over": "برو به نسخهٔ ۱۶ سال و بالاتر",
+    "Switch to Under 16": "برو به نسخهٔ زیر ۱۶ سال",
+    "Tap again to switch": "برای تغییر دوباره بزنید",
+    "Switching…": "در حال تغییر…",
+    "Finish today's session first. Your version changes between sessions, never in the middle of one.": "اول جلسهٔ امروز را تمام کنید. نسخه بین جلسه‌ها عوض می‌شود، نه وسط جلسه.",
+    "Coach preview: the athlete changes this on their own phone.": "پیش‌نمایش مربی: ورزشکار این را روی گوشی خودش عوض می‌کند.",
+    "That did not save. Check your signal and try again.": "ذخیره نشد. اینترنت را چک کنید و دوباره امتحان کنید.",
+    "That did not save on this phone.": "روی این گوشی ذخیره نشد.",
+    "Extras, if you want": "اضافه، اگر خواستید",
+    "Which lift today": "حرکت امروز",
+    "Logged as": "ثبت‌شده با",
+    "The athlete picks:": "انتخاب با ورزشکار:",
+    "Again": "دوباره",
+    "1 minute, in order": "۱ دقیقه، به ترتیب"
+  },
+  "patterns": [
+    [
+      "(\\d+) × ([\\d\\-–]+) each leg",
+      "{n1} × {n2} هر پا"
+    ],
+    [
+      "(\\d+) × ([\\d\\-–]+) s each leg",
+      "{n1} × {n2} ثانیه، هر پا"
+    ],
+    [
+      "([\\d\\-–]+) each leg",
+      "{n1} هر پا"
+    ],
+    [
+      "([\\d\\-–]+) s each leg",
+      "{n1} ثانیه، هر پا"
+    ],
+    [
+      "(\\d+) × ([\\d\\-–.]+) ?m each leg",
+      "{n1} × {n2} متر، هر پا"
+    ],
+    [
+      "([\\d\\-–.]+) ?m each leg",
+      "{n1} متر، هر پا"
+    ],
+    [
+      "(\\d+) secs? each leg",
+      "{n1} ثانیه، هر پا"
+    ],
+    [
+      "(\\d+) × ([\\d\\-–]+) each arm",
+      "{n1} × {n2} هر دست"
+    ],
+    [
+      "(\\d+) × ([\\d\\-–]+) s each arm",
+      "{n1} × {n2} ثانیه، هر دست"
+    ],
+    [
+      "([\\d\\-–]+) each arm",
+      "{n1} هر دست"
+    ],
+    [
+      "([\\d\\-–]+) s each arm",
+      "{n1} ثانیه، هر دست"
+    ],
+    [
+      "(\\d+) × ([\\d\\-–.]+) ?m each arm",
+      "{n1} × {n2} متر، هر دست"
+    ],
+    [
+      "([\\d\\-–.]+) ?m each arm",
+      "{n1} متر، هر دست"
+    ],
+    [
+      "(\\d+) secs? each arm",
+      "{n1} ثانیه، هر دست"
+    ],
+    [
+      "(\\d+) (?:game|games)",
+      "{n1} گیم"
+    ],
+    [
+      "Game (\\d+)",
+      "گیم {n1}"
+    ],
+    [
+      "Tick game (\\d+)",
+      "گیم {n1} رو تیک بزن"
+    ],
+    [
+      "Game (\\d+) · How hard\\?",
+      "گیم {n1}، چقدر سخت بود؟"
+    ],
+    [
+      "Game (\\d+): how hard\\? What effort means",
+      "گیم {n1}: چقدر سخت بود؟ شدت یعنی چه"
+    ],
+    [
+      "Game (\\d+) of (\\d+)",
+      "گیم {n1} از {n2}"
+    ],
+    [
+      "(\\d+) min (\\d+) s between games",
+      "{n1} دقیقه و {n2} ثانیه بین گیم‌ها"
+    ],
+    [
+      "(\\d+) min between games",
+      "{n1} دقیقه بین گیم‌ها"
+    ],
+    [
+      "(\\d+) s between games",
+      "{n1} ثانیه بین گیم‌ها"
+    ],
+    [
+      "(\\d+) (?:rally|rallies)",
+      "{n1} رالی"
+    ],
+    [
+      "Rally (\\d+)",
+      "رالی {n1}"
+    ],
+    [
+      "Tick rally (\\d+)",
+      "رالی {n1} رو تیک بزن"
+    ],
+    [
+      "Rally (\\d+) · How hard\\?",
+      "رالی {n1}، چقدر سخت بود؟"
+    ],
+    [
+      "Rally (\\d+): how hard\\? What effort means",
+      "رالی {n1}: چقدر سخت بود؟ شدت یعنی چه"
+    ],
+    [
+      "Rally (\\d+) of (\\d+)",
+      "رالی {n1} از {n2}"
+    ],
+    [
+      "(\\d+) min (\\d+) s between rallies",
+      "{n1} دقیقه و {n2} ثانیه بین رالی‌ها"
+    ],
+    [
+      "(\\d+) min between rallies",
+      "{n1} دقیقه بین رالی‌ها"
+    ],
+    [
+      "(\\d+) s between rallies",
+      "{n1} ثانیه بین رالی‌ها"
+    ],
+    [
+      "(\\d+) (?:point|points)",
+      "{n1} امتیاز"
+    ],
+    [
+      "Point (\\d+)",
+      "امتیاز {n1}"
+    ],
+    [
+      "Tick point (\\d+)",
+      "امتیاز {n1} رو تیک بزن"
+    ],
+    [
+      "Point (\\d+) · How hard\\?",
+      "امتیاز {n1}، چقدر سخت بود؟"
+    ],
+    [
+      "Point (\\d+): how hard\\? What effort means",
+      "امتیاز {n1}: چقدر سخت بود؟ شدت یعنی چه"
+    ],
+    [
+      "Point (\\d+) of (\\d+)",
+      "امتیاز {n1} از {n2}"
+    ],
+    [
+      "(\\d+) min (\\d+) s between points",
+      "{n1} دقیقه و {n2} ثانیه بین امتیازها"
+    ],
+    [
+      "(\\d+) min between points",
+      "{n1} دقیقه بین امتیازها"
+    ],
+    [
+      "(\\d+) s between points",
+      "{n1} ثانیه بین امتیازها"
+    ],
+    [
+      "(\\d+) (?:lap|laps)",
+      "{n1} دور"
+    ],
+    [
+      "Lap (\\d+)",
+      "دور {n1}"
+    ],
+    [
+      "Tick lap (\\d+)",
+      "دور {n1} رو تیک بزن"
+    ],
+    [
+      "Lap (\\d+) · How hard\\?",
+      "دور {n1}، چقدر سخت بود؟"
+    ],
+    [
+      "Lap (\\d+): how hard\\? What effort means",
+      "دور {n1}: چقدر سخت بود؟ شدت یعنی چه"
+    ],
+    [
+      "Lap (\\d+) of (\\d+)",
+      "دور {n1} از {n2}"
+    ],
+    [
+      "(\\d+) min (\\d+) s between laps",
+      "{n1} دقیقه و {n2} ثانیه بین دورها"
+    ],
+    [
+      "(\\d+) min between laps",
+      "{n1} دقیقه بین دورها"
+    ],
+    [
+      "(\\d+) s between laps",
+      "{n1} ثانیه بین دورها"
+    ],
+    [
+      "Start (\\d+) min",
+      "شروع {n1} دقیقه"
+    ],
+    [
+      "(\\d+) minutes, in order",
+      "{n1} دقیقه، به ترتیب"
+    ]
+  ],
+  "keep": [
+    [
+      "Start (\\d+) min",
+      "شروع {n1} دقیقه"
+    ],
+    [
+      "(\\d+) minutes, in order",
+      "{n1} دقیقه، به ترتیب"
+    ]
+  ]
+}

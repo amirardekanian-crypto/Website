@@ -309,7 +309,7 @@
        rx.reps      number (NEVER a range)   ─┐
        rx.time      "30s" | "5 min"           ├─ exactly ONE of these three
        rx.distance  "20m" | "400m"           ─┘
-       rx.side      true                        the dose is per side
+       rx.side      true | "leg" | "arm"        the dose is per side (each side / each leg / each arm)
        rx.rpe       number | "6-7"              omit when effort is not graded
        rx.tempo     "3-1-1-0" | "iso"           omit for ballistic / carries / prep
        rx.rest      seconds                     omit and NOTHING is invented
@@ -403,7 +403,8 @@
         out.dose = {
           kind: kind,
           value: cleanStr(rx[kind]),
-          side: rx.side === true,
+          side: rx.side === true || rx.side === 'leg' || rx.side === 'arm',
+          per: rx.side === 'leg' || rx.side === 'arm' ? rx.side : 'side',
           label: cleanStr(rx.label) || DOSE_LABEL[kind]
         };
       }
@@ -438,7 +439,8 @@
       const kind = /^\d+(?:\.\d+)?\s*(m|km|yd|metres?|meters?)$/i.test(bare) ? 'distance'
                  : isPureDuration(bare) ? 'time'
                  : 'reps';
-      out.dose = { kind: kind, value: bare || raw, side: side, label: DOSE_LABEL[kind] };
+      const perM = raw.match(/(?:\/\s*|each\s+)(leg|arm)/i);
+      out.dose = { kind: kind, value: bare || raw, side: side, per: perM ? perM[1].toLowerCase() : 'side', label: DOSE_LABEL[kind] };
     }
     return out;
   }
@@ -476,7 +478,7 @@
         if (n > 0) rx[k] = n; else delete rx[k];
         return;
       }
-      rx[k] = (k === 'side') ? true : (typeof v === 'number' ? v : String(v).trim());
+      rx[k] = (k === 'side') ? (v === 'leg' || v === 'arm' ? v : true) : (typeof v === 'number' ? v : String(v).trim());
     });
 
     if ('setup'  in patch) { const v = cleanStr(patch.setup);  if (v) next.setup  = v; else delete next.setup; }
@@ -600,7 +602,7 @@
     const rx = {};
     if (r.sets)   rx.sets   = Number(r.sets) || r.sets;
     if (r.rounds) rx.rounds = Number(r.rounds) || r.rounds;
-    if (r.dose)   { rx[r.dose.kind] = numIfPlain(r.dose.value); if (r.dose.side) rx.side = true; }
+    if (r.dose)   { rx[r.dose.kind] = numIfPlain(r.dose.value); if (r.dose.side) rx.side = (r.dose.per === 'leg' || r.dose.per === 'arm') ? r.dose.per : true; }
     if (r.rpe)    rx.rpe    = numIfPlain(r.rpe);
     if (r.tempo)  rx.tempo  = r.tempo;
     if (r.rest)   rx.rest   = r.rest;

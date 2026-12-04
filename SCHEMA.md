@@ -272,6 +272,8 @@ card has something to open (see "Advancing to the Next Cycle").
 | `athlete.tier` | string | optional | `"free"` = free Proof user (locks WORKOUT, swaps programme links for coaching CTAs). Absent or anything else = coached. |
 | `athlete.boardName` | string | optional | The name AA Proof puts them on the shared leaderboard under, once they have finished a workout (since 2026-09-12). They can rename it or leave in Crew. |
 | `athlete.lang` | string | optional | `"fa"` or `"en"`: the language their **notifications** go out in, set at intake from their form (stage88, 2026-10-20). Absent = English. Since 2026-11-20 it is **the athlete's language**: the app's starting language, their notifications and the WhatsApp handoff message (COM-2). It does NOT decide the programme's words: every text is written in both languages for every athlete (COM-1, *Programme texts in two languages* below). The athlete changes it in the app (Settings → Language, `set_my_lang()`, stage110), so the pipeline never writes it. A phone's reminders follow it within the hour (`push_lang_sync()`). |
+| `athlete.version` | string | optional | `"adult"` (16 and over) or `"u16"` (under 16): which version of a programme that names its `versions` this athlete trains (course move step 3, 2026-12-03). Chosen before the journey starts (the start page, step 4); changed only by the athlete in Settings → Your version, which explains first what changes (`set_my_version()`, stage133: refused unless the programme's `versions` holds it). Absent on a versioned programme = the first of `versions`. Means nothing on a programme with no `versions`. |
+| `versions` | string[] | optional | The versions this programme is written for, from `["adult", "u16"]` (course move step 3). Absent = one programme for everyone, as every 1:1 programme is. With it, a day or a block exercise may carry its own `versions`, and the athlete sees only what holds `athlete.version` (`resolveWeek()` in program.html, `resolveWeekC()` in coach.html, `resolve_version()` in scripts/check_program.py, which checks every version as its own plan). Two days of different versions may share an `id` (one slot, two variants). |
 | `athlete.firstName` | string | ✅ | First name (white in hero) |
 | `athlete.lastName` | string | ✅ | Last name (yellow accent in hero) |
 | `athlete.avatar` | string | optional | URL or path to athlete's photo. Falls back to initials when missing. |
@@ -325,6 +327,7 @@ Each cycle describes one training phase.
 | `startDate` | string | recommended | Cycle start date, ISO format `"YYYY-MM-DD"`. Shown on the athlete card for the current cycle. Omitting it hides the date range from the athlete card. |
 | `endDate` | string | recommended | Cycle end date, ISO format `"YYYY-MM-DD"`. Drives the subscription/renewal banner (appears when ≤14 days remain). **Omitting this disables the renewal reminder entirely** — the client will see no expiry warning. |
 | `focuses` | string[] | optional | Unlimited list of focus statements |
+| `addonGuide` | object | optional | `{ "text": "…", "text_fa": "…" }`: how many of the week's optional days to do, in Amir's words (course move step 3, PLAN-05). With it, or with an optional day's `forWhom`, Home draws the optional days after the plan days under *Extras, if you want*, this line under the heading and a `+` for each day's numeral. Both languages (COM-1). |
 | `message` | object | optional | Only used when this is the current cycle (see below) |
 | `teaser` | object | optional | Only used when this is the next cycle (see below) |
 | `weekNotes` | object | **required when a week differs from the card** | A note per week number, each shown by the app only while its own week is on: week 1 when it differs (always for a new athlete), the final week only as a taper before a competition Amir named or a Testing week for its retests (REC-4, since 2026-10-19), and any other week that differs from the card (see below). ⚠️ Not `weeks`, which is the "Weeks 1–5" label. |
@@ -445,6 +448,10 @@ The actual training content for the current cycle.
 | `focusTag` | string | optional | Day name + yellow badge. Also the fallback for picking the banner image — see below |
 | `art` | string | recommended | Which of the eight day pictures this day shows: `lower` · `upper` · `power` · `conditioning` · `core` · `recovery` · `fullbody` · `default`. Write it and the guessing stops. Omitting it is safe (the app reads the title), but a day called *"Hinge Slow, Pull Hard"* is a hinge day and no keyword list knows that for certain. |
 | `optional` | boolean | optional | `true` = an **optional day** (2026-11-18, stage109): the athlete sees it, opens it and logs it like any other day, and its session counts as a session (XP, records, the report), but it is **never one of the week's plan days**. A week is held when every plan day is done, whether or not the optional day was; Home counts *2 of 2 done* on the plan days, never suggests it as Next up, and labels it *Optional*; coach.html leaves it out of *Planned = N/week* and shows its sessions as a bonus. The checker leaves it out of every weekly number (no volume floor, no day load, no contacts) and fails a programme whose every day is optional. Write `true` or leave the key out; anything else fails the checker. The rule lives three times: `career_weeks()` on the server, `planDayIds()` in program.html, `planDaysC()` in coach.html. Use it for work the athlete may skip (an easy zone 2 day), never to hide a day you need done. |
+| `place` | string | optional | `gym` · `court` · `home`: where the day is trained (course move step 3, PLAN-04 and SESS-01). Its word leads the day's line (*Court · 60 min · 6 exercises*) and it picks the day's cover (`assets/tps/gym-room.webp`, `court-room.webp`, `home-room.webp`) ahead of `art`. Anything else fails the checker. |
+| `minutes` | number | optional | How long the day takes, whole minutes, 5 to 240: *60 min* on the day's line. |
+| `forWhom` | string | optional | Who an optional day is for, one line (*For a free afternoon*), with its `forWhom_fa`. Only on an `optional` day; it is the row's second line under *Extras, if you want*. |
+| `versions` | string[] | optional | The programme `versions` this day belongs to (`["u16"]`); absent = every version. Only on a programme that names `versions`. |
 | `weeks` | number[] | optional | The weeks of the cycle this day exists in, e.g. `[1, 2, 3]`; absent = every week. Days with the same `id` must have `weeks` that do not overlap (a variant of one slot). See `rx.weeks` below |
 | `completionTitle` | string | optional | Heading shown when day is finished |
 | `completionMessage` | string | optional | Body text on completion |
@@ -489,6 +496,7 @@ not the highest-priority rule. The order below only breaks a tie:
 | `title` | string | ✅ | Section label — see standard names below |
 | `icon` | string | optional | Emoji icon |
 | `exercises` | array | ✅ | Exercises within this block |
+| `minutes` | number | optional | How long the block takes as a whole, 1 to 60 (course move step 3, STEP-03). On a warm-up block (its items log nothing) Guided draws ONE countdown above the list: a ring, the time left, *N minutes, in order*, one button (Start, Pause, Resume, Again). A title that says it (*Warm-up · 8 min*, *۸ دقیقه*) counts the same. No minutes written: no clock (Amir, 2026-12-03: "only when written"). |
 
 **Standard section names (use these, in this order):**
 
@@ -723,15 +731,25 @@ cell for it. There is no placeholder, no default, and nothing to remember about 
 | `time` | `"30s"` · `"5 min"` · `"1:30"` | Holds, carries, bike/row/run durations. |
 | `distance` | `"20m"` · `"400m"` | Sprints, carries, shuttles. |
 | `work` | `"40s on / 20s off"` | Intervals, where the dose is a pattern rather than a count. |
-| `side` | `true` | The dose is **per side**. The cell's label becomes `REPS / SIDE`. |
+| `side` | `true` · `"leg"` · `"arm"` | The dose is **per side**. The cell's label becomes `REPS / SIDE`; `"leg"` and `"arm"` say *each leg* / *each arm* (هر پا / هر دست) instead of *each side* (course move step 3, SESS-05). The parsed dose keeps `side: true` and adds `per` (`side`, `leg` or `arm`). |
 | `rpe` | number or `"6-7"` | **Omit on warm-up and prep** — an RPE on a mobility drill is noise. Floor is 6 (the selector runs 6–10). |
 | `tempo` | `"3-1-1-0"` or `"iso"` | Eccentric–Pause–Concentric–Reset. Omit on ballistic work and carries. **The athlete never sees this notation** — see below. |
 | `rest` | seconds | **Written on every `standard` exercise and every `circuit`, chosen for that exercise, 30 s at the least** (CHP-7). The app never invents one: a card with none draws no rest, and its timer button just opens at a neutral default. A `simple` line (bike, walk) has none, nor has a card that is one continuous effort with no sets. |
 | `rounds` | number | Circuits only. |
+| `roundName` | `"game"` · `"rally"` · `"point"` · `"lap"` | Circuits only (course move step 3, SESS-09). The name replaces *round* everywhere the circuit says it: *4 games · rest 90 s between games*, the ticks (*Game 1*), the effort rows, Guided's pill. In Farsi گیم, رالی, امتیاز, دور. Anything else fails the checker. |
 | `label` | one word | Rare override for the dose cell, e.g. `"Hold"` instead of `TIME`. |
 
 **Exactly one of `reps` / `time` / `distance` / `work`.** Setting a second is a lint error
 (`two-doses`), and only the first in that order would render.
+
+#### `alt` — a choice of lift (2026-12-03, course move step 3, SESS-08; optional, `standard` only)
+
+`"alt": { "name": "Goblet Squat", "exId": "goblet-squat" }` on an exercise: the lift the athlete may do instead, same sets and dose. The closed card
+says *or Goblet Squat* under its numbers; the open card starts with a two-way switch (the written lift first). The pick is the athlete's, per card
+(`<id>_altpick`, synced), and a picked card IS the other lift from the first draw: its name, `exId`, set log, last time, records and the Spine's steps.
+Once a set is logged the switch is gone (*Logged as X*). coach.html matches a session logged under the `alt` to the written row (*Goblet Squat (for
+Barbell Back Squat)*). The `alt`'s name must be a Spine entry's exact name like any card's, with its `exId` (NAM-9, CUE-7); the checker fails an `alt`
+with no name or on a circuit.
 
 #### `rx.weeks` — what changes from week to week (2026-12-03, course move step 2; optional)
 

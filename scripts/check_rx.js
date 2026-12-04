@@ -105,8 +105,12 @@ console.log('2 · the model behaves');
 const eq = (got, want, what) => say(JSON.stringify(got) === JSON.stringify(want), what,
   'got ' + JSON.stringify(got) + '  want ' + JSON.stringify(want));
 
-eq(A.rxOf({ rx: { time: '5 min' } }).dose, { kind: 'time', value: '5 min', side: false, label: 'Time' },
+eq(A.rxOf({ rx: { time: '5 min' } }).dose, { kind: 'time', value: '5 min', side: false, per: 'side', label: 'Time' },
    'a duration is TIME, never REPS');
+eq(['leg', 'arm', true, 'foot'].map(v => { const d = A.rxOf({ rx: { reps: 8, side: v } }).dose; return [d.side, d.per]; }),
+   [[true, 'leg'], [true, 'arm'], [true, 'side'], [false, 'side']],
+   'rx.side: true is each side, "leg" and "arm" name the limb, anything else is no side (course move step 3, SESS-05)');
+eq(A.rxOf({ chips: [{ label: '3 Sets' }, { label: '8 each leg' }] }).dose.per, 'leg', 'a legacy chip that says each leg keeps the leg');
 eq(A.rxOf({ rx: { sets: 3, reps: 8 } }).rest, null, 'unprescribed rest stays null — nothing invented');
 eq(A.rxOf({ type: 'standard', chips: [{ label: '3 Sets' }] }).rest, null,
    'legacy standard with no rest no longer falls back to 120s');

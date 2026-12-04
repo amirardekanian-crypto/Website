@@ -35,7 +35,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
 <!-- Chip semantics, shared with program.html so the editor and the athlete app
      can never disagree about what a prescription says. See chips-selftest.html. -->
-<script src="/assets/js/chips.js?v=20261011b"></script>
+<script src="/assets/js/chips.js?v=20261203c"></script>
 <!-- The habit engine: what a habit is and when it is met (the athlete app loads the same file). The habit grid and Athletes -> Habits draw what it answers. -->
 <script defer src="/assets/js/habits-core.js?v=1" onload="window.habEngineReady && habEngineReady()" onerror="window.habEngineFailed && habEngineFailed()"></script>
 <!-- The recovery rules (round 14, 2026-11-24): Footprint's thresholds as window.AAREC, the file the athlete app reads, built from recovery/*.toml.
@@ -6746,19 +6746,34 @@ function _rxOfWeekC(rx, wk) {
   if (w && typeof w === 'object') Object.assign(out, w);
   return out;
 }
+// VERSIONS (course move, step 3): TWIN of planVersionOf() / resolveWeek()'s version filter in program.html. `versions` = ["adult", "u16"] on the
+// programme, the athlete's own in `athlete.version` (else the first), `versions: [...]` on a day or a block's exercise that belongs to some only.
+const PLAN_VERSIONS_C = ['adult', 'u16'];
+function _hasVersionsC(prog) { return !!(prog && Array.isArray(prog.versions) && prog.versions.some(v => PLAN_VERSIONS_C.indexOf(v) >= 0)); }
+function planVersionOfC(prog) {
+  if (!_hasVersionsC(prog)) return null;
+  const list = prog.versions.filter(v => PLAN_VERSIONS_C.indexOf(v) >= 0), v = prog.athlete && prog.athlete.version;
+  return list.indexOf(v) >= 0 ? v : list[0];
+}
+function _inVersionC(o, v) { return !o || !Array.isArray(o.versions) || o.versions.indexOf(v) >= 0; }
 function resolveWeekC(prog, wk) {
-  if (!_hasWeeklyC(prog)) return prog;
+  const ver = planVersionOfC(prog);
+  if (!_hasWeeklyC(prog) && !ver) return prog;
   const out = JSON.parse(JSON.stringify(prog));
   const n = Number(wk);
-  out.workouts.days = out.workouts.days.filter(d => !d || !Array.isArray(d.weeks) || d.weeks.some(x => Number(x) === n));
+  out.workouts.days = out.workouts.days.filter(d => !d || ((!Array.isArray(d.weeks) || d.weeks.some(x => Number(x) === n)) && (!ver || _inVersionC(d, ver))));
   out.workouts.days.forEach(d => {
     if (!d) return;
     delete d.weeks;
-    (d.blocks || []).forEach(b => ((b && b.exercises) || []).forEach(ex => {
-      if (!ex) return;
-      if (_hasWeeklyRxC(ex.rx)) ex.rx = _rxOfWeekC(ex.rx, n);
-      (ex.items || []).forEach(it => { if (it && _hasWeeklyRxC(it.rx)) it.rx = _rxOfWeekC(it.rx, n); });
-    }));
+    if (ver) delete d.versions;
+    (d.blocks || []).forEach(b => {
+      if (ver && b && Array.isArray(b.exercises)) b.exercises = b.exercises.filter(ex => _inVersionC(ex, ver)).map(ex => { if (ex) delete ex.versions; return ex; });
+      ((b && b.exercises) || []).forEach(ex => {
+        if (!ex) return;
+        if (_hasWeeklyRxC(ex.rx)) ex.rx = _rxOfWeekC(ex.rx, n);
+        (ex.items || []).forEach(it => { if (it && _hasWeeklyRxC(it.rx)) it.rx = _rxOfWeekC(it.rx, n); });
+      });
+    });
   });
   return out;
 }
@@ -6767,7 +6782,7 @@ function resolveWeekC(prog, wk) {
 function planDayOnC(prog, id, dayKey) {
   const cycle = prog && (prog.cycles || [])[Number.isInteger(prog.currentCycleIndex) ? prog.currentCycleIndex : 0];
   const w = _hasWeeklyC(prog) ? cycleWeekOnC(cycle, dayKey) : null;
-  const src = _hasWeeklyC(prog) ? resolveWeekC(prog, w ? w.wk : 1) : prog;
+  const src = _hasWeeklyC(prog) || planVersionOfC(prog) ? resolveWeekC(prog, w ? w.wk : 1) : prog;   // and the athlete's version
   return ((src && src.workouts && src.workouts.days) || []).find(d => Number(d.id) === Number(id)) || null;
 }
 // The closing week of the cycle, or any day after it should have ended, on the day a session was trained: inRetestWindow() in
@@ -6969,7 +6984,12 @@ function compareDay(programDay, session, cycle) {
   const retest = !!(note && !drop && retestWindowOnC(cycle, session.completed_on));
   ((programDay && programDay.blocks) || []).forEach((b, bi) => {
     const rows = (b.exercises || []).map((pex, ei) => {
-      const row = compareExercise(pex, take(pex.name), drop, rd, retest && exTestSpecC(pex) ? null : note);
+      // A choice of lift (SESS-08): the athlete's log carries the lift done, so the written one's row also takes its `alt` ("Lift (or Alt)").
+      const altNm = pex && pex.alt && typeof pex.alt.name === 'string' ? pex.alt.name.trim() : '';
+      let lg = take(pex.name), viaAlt = false;
+      if (!lg && altNm) { lg = take(altNm); viaAlt = !!lg; }
+      const row = compareExercise(pex, lg, drop, rd, retest && exTestSpecC(pex) ? null : note);
+      if (viaAlt) row.name = altNm + ' (for ' + pex.name + ')';
       // Where this exercise lives in the programme, so the editor can write it
       // back. Index-based rather than name-based: two blocks can hold the same
       // movement, and a rename would otherwise lose the row.
@@ -7160,7 +7180,7 @@ function cmpGridHtml(c) {
     const nd = notDone(i); if (nd) return cell('', nd, 'miss');
     const w = sets[i].w; return cell('', w ? w + (/[a-z]/i.test(w) ? '' : ' kg') : '—', w ? '' : 'none');
   }).join('');
-  if (dose || sets.some(x => x.reps != null)) rows += `<span class="sg-l">${r.dose && r.dose.kind !== 'reps' ? esc(r.dose.label || 'Dose') : 'Reps'}${r.dose && r.dose.side ? '<small>each side</small>' : ''}</span>` + Array.from({ length: n }, (_, i) => {
+  if (dose || sets.some(x => x.reps != null)) rows += `<span class="sg-l">${r.dose && r.dose.kind !== 'reps' ? esc(r.dose.label || 'Dose') : 'Reps'}${r.dose && r.dose.side ? `<small>each ${r.dose.per === 'leg' || r.dose.per === 'arm' ? r.dose.per : 'side'}</small>` : ''}</span>` + Array.from({ length: n }, (_, i) => {
     const nd = notDone(i); if (nd) return cell(dose, nd, 'miss');
     const got = sets[i].reps;
     if (got == null) return cell(dose, sets[i].done ? '✓' : '—', sets[i].done ? '' : 'none');
@@ -7773,7 +7793,7 @@ function workDayCard(athleteId, pd, dayNum, sessions, lib, defaultOpen) {
   const prog = _D && _D.program, curCycle = prog && (prog.cycles || [])[Number.isInteger(prog.currentCycleIndex) ? prog.currentCycleIndex : 0];
   // A weekly programme: the day as it stood in the week this session was trained (or this week's, with no session): the week-N variant
   // with week-N doses (planDayOnC()). Any other programme: `pd` itself, untouched.
-  const pdw = (pd && _hasWeeklyC(prog)) ? (planDayOnC(prog, dayNum, s ? s.completed_on : dkey(new Date())) || pd) : pd;
+  const pdw = (pd && (_hasWeeklyC(prog) || planVersionOfC(prog))) ? (planDayOnC(prog, dayNum, s ? s.completed_on : dkey(new Date())) || pd) : pd;
   const cmp = noLog ? { groups: [], hasLog: false, extras: 0 } : compareDay(pdw, s, curCycle);
   const groups = cmp.groups;
   const v = dayVerdict(groups);

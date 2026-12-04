@@ -257,6 +257,143 @@ def resolve_week(data, wk):
             if has_rx(o.get('rx')): o['rx'] = of_week(o['rx'])
     return out
 
+# ── THE COURSE'S FIELDS (course move, step 3; SCHEMA.md → versions, workouts.days[n], rx.side, rx.roundName, exercises[n].alt) ──
+# A programme written for more than one version names them, `versions` = ["adult", "u16"]; a day or a block's exercise for some only says
+# `versions: [...]`, and days of different versions may share an id. The app keeps the athlete's version at the same door as the week
+# (program.html resolveWeek(), coach.html resolveWeekC()); here every check runs once per version on that version's programme
+# (resolve_version()), a line true of only some versions wearing [version u16]. A programme with no `versions` is checked as it always was.
+PLAN_VERSIONS = ('adult', 'u16')
+PLACES = ('gym', 'court', 'home')
+ROUND_NAMES = ('game', 'rally', 'point', 'lap')   # = the Farsi words in scripts/i18n/fa/36-course-step3.json
+
+def plan_versions(data):
+    v = data.get('versions') if isinstance(data, dict) else None
+    return [x for x in v if x in PLAN_VERSIONS] if isinstance(v, list) else []
+
+def resolve_version(data, ver):
+    """The programme as an athlete of version `ver` reads it: the days and block exercises of other versions dropped, `versions` gone,
+    athlete.version set. TWIN of the version half of resolveWeek() / resolveWeekC()."""
+    if not plan_versions(data): return data
+    out = copy.deepcopy(data)
+    keep = lambda o: not isinstance(o, dict) or not isinstance(o.get('versions'), list) or ver in o['versions']
+    def on_days(days):
+        days[:] = [d for d in days if keep(d)]
+        for d in days:
+            if not isinstance(d, dict): continue
+            d.pop('versions', None)
+            for b in d.get('blocks') or []:
+                if isinstance(b, dict) and isinstance(b.get('exercises'), list):
+                    b['exercises'] = [e for e in b['exercises'] if keep(e)]
+                    for e in b['exercises']:
+                        if isinstance(e, dict): e.pop('versions', None)
+    if isinstance((out.get('workouts') or {}).get('days'), list): on_days(out['workouts']['days'])
+    for c in out.get('cycles') or []:
+        if isinstance(c, dict) and isinstance(c.get('days'), list): on_days(c['days'])
+    if isinstance(out.get('athlete'), dict): out['athlete']['version'] = ver
+    out.pop('versions', None)
+    return out
+
+def check_versions(data):
+    """The version fields themselves. Returns the versions to check one by one, or [] (no versions, or too broken to split)."""
+    v = data.get('versions')
+    ath = data.get('athlete') if isinstance(data.get('athlete'), dict) else {}
+    def all_lists():
+        for d in ((data.get('workouts') or {}).get('days') or []) + [x for c in data.get('cycles') or [] if isinstance(c, dict) for x in (c.get('days') or []) if isinstance(c.get('days'), list)]:
+            if not isinstance(d, dict): continue
+            if 'versions' in d: yield f"Day {d.get('id')}", d['versions']
+            for b in d.get('blocks') or []:
+                for e in (b or {}).get('exercises') or []:
+                    if isinstance(e, dict) and 'versions' in e: yield f"Day {d.get('id')} · {e.get('name')}", e['versions']
+                    for it in (e or {}).get('items') or [] if isinstance(e, dict) else []:
+                        if isinstance(it, dict) and 'versions' in it: fail(f"Day {d.get('id')} · {e.get('name')} · {it.get('name')}: versions on a circuit item is not read: put the circuit itself in its versions (SCHEMA.md → versions)")
+    if v is None:
+        for where, _x in all_lists(): fail(f"{where}: says its versions, but the programme names none (`versions`: [\"adult\", \"u16\"]) (SCHEMA.md → versions)")
+        if 'version' in ath: warn(f"athlete.version is {ath['version']!r} but the programme has no `versions`: it changes nothing")
+        return []
+    if not isinstance(v, list) or len(v) < 2 or len(set(map(str, v))) != len(v) or any(x not in PLAN_VERSIONS for x in v):
+        fail(f"versions is {v!r}: two or more of {', '.join(PLAN_VERSIONS)}, each once (SCHEMA.md → versions)"); return []
+    if 'version' in ath and ath['version'] not in v:
+        fail(f"athlete.version is {ath['version']!r}: one of {v} (the app would quietly show {v[0]})")
+    ok = True
+    for where, x in all_lists():
+        if not isinstance(x, list) or not x or len(set(map(str, x))) != len(x) or any(y not in v for y in x):
+            fail(f"{where}: versions is {x!r}: a list of the programme's versions ({', '.join(v)}), each once"); ok = False
+    if not ok: return []
+    for ver in v:
+        days = ((resolve_version(data, ver).get('workouts') or {}).get('days')) or []
+        if not any(isinstance(d, dict) and not optional_day(d) for d in days):
+            fail(f"version {ver}: no plan day is left for it (SCHEMA.md → versions)"); ok = False
+    return v if ok else []
+
+def run_versions(versions, body):
+    """Run `body(version)` once per version and put what the runs said into `out` once, as run_weekly() does for weeks: a line every version
+    says is shown as it is, a line only some say wears them ([version u16] ...)."""
+    pre = {k: list(v) for k, v in out.items()}
+    seen = {k: {} for k in out}
+    for ver in versions:
+        for k in out: out[k] = []
+        body(ver)
+        for k in out:
+            for m in out[k]:
+                vs = seen[k].setdefault(m, [])
+                if ver not in vs: vs.append(ver)
+    for k in out:
+        out[k] = pre[k] + [(m if len(vs) == len(versions) else f"[version {', '.join(vs)}] {m}") for m, vs in seen[k].items()]
+
+def check_course_fields(data):
+    """Place, minutes, who an optional day is for, the week's guide to them, each side / leg / arm, named rounds, a choice of lift, a
+    warm-up's minutes (course move, step 3). Every one of them optional: a programme with none passes untouched."""
+    days = [d for d in (data.get('workouts') or {}).get('days') or [] if isinstance(d, dict)]
+    for d in days:
+        D = f"Day {d.get('id')}"
+        if 'place' in d and d['place'] not in PLACES:
+            fail(f"{D}: place is {d['place']!r}: one of {', '.join(PLACES)} (SCHEMA.md → workouts.days[n])")
+        if 'minutes' in d and not (is_week_int(d['minutes']) and 5 <= d['minutes'] <= 240):
+            fail(f"{D}: minutes is {d['minutes']!r}: a whole number of minutes, 5 to 240")
+        if 'forWhom' in d:
+            if not isinstance(d['forWhom'], str) or not d['forWhom'].strip(): fail(f"{D}: forWhom must be a line of text")
+            elif not optional_day(d): warn(f"{D}: forWhom on a plan day: the app shows it only on an optional day, where it says who the extra is for")
+        for b in d.get('blocks') or []:
+            if not isinstance(b, dict): continue
+            if 'minutes' in b:
+                if not (is_week_int(b['minutes']) and 1 <= b['minutes'] <= 60):
+                    fail(f"{D} · {b.get('title')}: block minutes is {b['minutes']!r}: a whole number, 1 to 60 (the warm-up's clock in Guided)")
+                elif not PREP.search(b.get('title') or ''):
+                    warn(f"{D} · {b.get('title')}: minutes on a block that is not a warm-up: only a warm-up's clock reads it")
+            for ex in b.get('exercises') or []:
+                if not isinstance(ex, dict): continue
+                circuit = ex.get('type') == 'circuit' or isinstance(ex.get('items'), list)
+                for o, where in [(ex, f"{D} · {ex.get('name')}")] + [(it, f"{D} · {ex.get('name')} · {it.get('name')}") for it in ex.get('items') or [] if isinstance(it, dict)]:
+                    rx = o.get('rx') if isinstance(o.get('rx'), dict) else {}
+                    if 'side' in rx and rx['side'] not in (True, False, 'leg', 'arm'):
+                        fail(f"{where}: rx.side is {rx['side']!r}: true (each side), \"leg\" or \"arm\" (SCHEMA.md → rx)")
+                    if 'roundName' in rx and o is not ex:
+                        fail(f"{where}: rx.roundName on a circuit item: it names the circuit's rounds, so it goes on the circuit")
+                    if 'alt' in o and o is not ex:
+                        fail(f"{where}: alt on a circuit item: a choice of lift is for a card of its own")
+                rx = ex.get('rx') if isinstance(ex.get('rx'), dict) else {}
+                if 'roundName' in rx:
+                    if rx['roundName'] not in ROUND_NAMES: fail(f"{D} · {ex.get('name')}: rx.roundName is {rx['roundName']!r}: one of {', '.join(ROUND_NAMES)} (singular; the app makes the plural and the Farsi)")
+                    elif not circuit: fail(f"{D} · {ex.get('name')}: rx.roundName on a card that is not a circuit: only a circuit has rounds")
+                if 'alt' in ex:
+                    a = ex['alt']
+                    if not isinstance(a, dict) or not isinstance(a.get('name'), str) or not a['name'].strip() or ('exId' in a and not isinstance(a['exId'], str)):
+                        fail(f"{D} · {ex.get('name')}: alt must be {{\"name\": \"…\", \"exId\": \"…\"}} (SCHEMA.md → exercises[n].alt)")
+                    elif norm_name(a['name']) == norm_name(ex.get('name') or ''):
+                        fail(f"{D} · {ex.get('name')}: alt names the same lift")
+                    elif circuit or not rx.get('sets'):
+                        fail(f"{D} · {ex.get('name')}: alt on a card with no sets: a choice of main lift is for a logged lift")
+                    elif not a.get('exId'):
+                        warn(f"{D} · {ex.get('name')}: alt {a['name']!r} has no exId: its card would show no steps, cues or video (CUE-7)")
+    i = data.get('currentCycleIndex') or 0
+    cyc = (data.get('cycles') or [])[i] if i < len(data.get('cycles') or []) else {}
+    g = (cyc or {}).get('addonGuide') if isinstance(cyc, dict) else None
+    if g is not None:
+        if not isinstance(g, dict) or not isinstance(g.get('text'), str) or not g['text'].strip():
+            fail(f"cycle {cyc.get('num')}: addonGuide must be {{\"text\": \"…\", \"text_fa\": \"…\"}} (SCHEMA.md → cycles[n].addonGuide)")
+        elif not any(optional_day(d) for d in days):
+            warn(f"cycle {cyc.get('num')}: an addonGuide with no optional day: the app shows it only above the optional days")
+
 def check_weekly_days(days, total, label=''):
     """The weekly fields of one list of days against a cycle of `total` weeks. True when sound enough to resolve each week."""
     pre = f"{label}: " if label else ''
@@ -379,6 +516,7 @@ def twin_pairs(data):
             if isinstance(o, dict) and (o.get(k) or o.get(k + '_fa')): yield f"{label}.{k}", o.get(k), o.get(k + '_fa')
     yield from keys(cur, ('tagline', 'focuses'), f"cycle {cur.get('num')}")
     yield from keys(cur.get('message'), ('paragraphs', 'outcomes'), f"cycle {cur.get('num')} message")
+    yield from keys(cur.get('addonGuide'), ('text',), f"cycle {cur.get('num')} addonGuide")
     for _wk, (k, n) in week_notes(cur)[0].items():
         yield from keys(n, ('text', 'title'), f"cycle {cur.get('num')} weekNotes.{k}")
     if nxt:
@@ -389,7 +527,7 @@ def twin_pairs(data):
     for c in cycles[i + 2:]:
         if isinstance(c, dict): yield from keys(c, ('tagline', 'focuses'), f"cycle {c.get('num')}")
     for d in (data.get('workouts') or {}).get('days') or []:
-        yield from keys(d, ('completionTitle', 'completionMessage'), f"Day {d.get('id')}")   # never focusTag: a day's name stays English (2026-11-22)
+        yield from keys(d, ('completionTitle', 'completionMessage', 'forWhom'), f"Day {d.get('id')}")   # never focusTag: a day's name stays English (2026-11-22)
     for d, b, ex, it in exercises(data):
         o = it or ex
         yield from keys(o, ('note',), f"Day {d.get('id')} {o.get('name')}")
@@ -2090,7 +2228,7 @@ def fingerprint(data, athlete_id):
 
 def run_checks(data, args, ctx, prof):
     """Every check on one plan: the programme as it is, or (a weekly programme) one week of it."""
-    check_structure(data, args, ctx['spine'], ctx.get('names')); check_pill_layers(data, ctx); check_optional(data)
+    check_structure(data, args, ctx['spine'], ctx.get('names')); check_pill_layers(data, ctx); check_optional(data); check_course_fields(data)
     check_names(data, ctx); check_tests(data, args); check_blocks(data); check_prep_rest(data, args)
     # --stage build runs straight after design, BEFORE engage writes a word (2026-09-26): a FAIL
     # there changes the programme while no note, Because or message has been written around it.
@@ -2166,6 +2304,19 @@ def main():
         args.taper = next((t for t in spec_lines(args, 'taper') if t and t != '-'), '')
     if not args.week and spec_lines(args, 'week'):
         args.week = spec_lines(args, 'week')[0]  # the spec's example week (2026-09-26)
+    # Versions (course move step 3): their own rules first, then everything below runs once per version on that version's programme.
+    versions = check_versions(data)
+    if versions:
+        info(f"versions: every check below ran once for each of {', '.join(versions)} (a line marked [version …] is true of those only)")
+        run_versions(versions, lambda v: check_plan(resolve_version(data, v), args, ctx, prof))
+    else: check_plan(data, args, ctx, prof)
+    for level in ('FAIL', 'WARN', 'INFO'):
+        for m in out[level]: print(f"{level:4}  {m}")
+    print(f"\n{athlete_id}: {len(out['FAIL'])} FAIL · {len(out['WARN'])} WARN")
+    return 1 if out['FAIL'] else 0
+
+def check_plan(data, args, ctx, prof):
+    """Every check on the programme (one version's, when it has versions): weekly or not, then each cycle's own days."""
     # Weekly doses (rx.weeks, day.weeks, cycles[n].days): their own rules first, then every check below runs on EACH week's plan.
     # A programme with none of them takes the first branch and is checked exactly as it always was.
     cur = (data.get('cycles') or [{}])[data.get('currentCycleIndex') or 0] if (data.get('cycles') or []) else {}
@@ -2187,10 +2338,6 @@ def main():
             a.new = a.reentry = False   # the first-cycle rules are the current cycle's, not a past or future block's
             check_structure(v, a, ctx['spine'], ctx.get('names'))
         run_weekly(total, lambda wk, p=pseudo: resolve_week(p, wk), rx_rules, args, label)
-    for level in ('FAIL', 'WARN', 'INFO'):
-        for m in out[level]: print(f"{level:4}  {m}")
-    print(f"\n{athlete_id}: {len(out['FAIL'])} FAIL · {len(out['WARN'])} WARN")
-    return 1 if out['FAIL'] else 0
 
 if __name__ == '__main__':
     sys.exit(main())

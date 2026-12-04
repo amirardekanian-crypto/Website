@@ -1215,9 +1215,13 @@ run('Footprint, a finished session\'s read (footprintOf / footprintOfC, recovery
 // turn a programme that carries `rx.weeks` and `day.weeks` into the plan of one week. One rule in two copies: run on the SAME programmes for every
 // week, same output. A programme with none of the fields must come back as the very same object on both sides (every 1:1 athlete's app is untouched),
 // and planDaysC() counts the variants that share an id once, as planDayIds() does on the resolved plan.
-const A_WK = sandbox(null, fromA('_hasWeeklyRx', '_hasWeekly', '_rxOfWeek', 'resolveWeek'), ['resolveWeek']);
-const D_WK = sandbox(null, fromD('_hasWeeklyRxC', '_hasWeeklyC', '_rxOfWeekC', 'resolveWeekC', 'dayIsOptionalC', 'dayOnceC', 'planDaysC', 'optionalDayIdsC'),
-  ['resolveWeekC', 'planDaysC', 'optionalDayIdsC']);
+// The version list is a const in each file (course move step 3, START-08): read from the source, never retyped here.
+const verConst = (src, name) => (src.match(new RegExp('const ' + name + '\\s*=\\s*(\\[[^\\]]*\\]);')) || [])[1] || '[]';
+const A_WK = sandbox('const PLAN_VERSIONS = ' + verConst(A_SRC, 'PLAN_VERSIONS') + ';',
+  fromA('_hasWeeklyRx', '_hasWeekly', '_rxOfWeek', '_hasVersions', 'planVersionOf', '_inVersion', 'resolveWeek'), ['resolveWeek', 'planVersionOf']);
+const D_WK = sandbox('const PLAN_VERSIONS_C = ' + verConst(D_SRC, 'PLAN_VERSIONS_C') + ';',
+  fromD('_hasWeeklyRxC', '_hasWeeklyC', '_rxOfWeekC', '_hasVersionsC', 'planVersionOfC', '_inVersionC', 'resolveWeekC', 'dayIsOptionalC', 'dayOnceC', 'planDaysC', 'optionalDayIdsC'),
+  ['resolveWeekC', 'planVersionOfC', 'planDaysC', 'optionalDayIdsC']);
 run('Weekly doses: resolveWeek / resolveWeekC', () => {
   const rnd = mulberry32(1301);
   const pick = a => a[Math.floor(rnd() * a.length)];
@@ -1235,7 +1239,27 @@ run('Weekly doses: resolveWeek / resolveWeekC', () => {
     }
     progs.push({ athlete: { id: 'x' }, currentCycleIndex: 0, cycles: [{ name: 'C' }], workouts: { label: 'L', days } });
   }
+  // Versions (course move step 3): a third of the programmes name versions, their days and exercises some of them, the athlete one or none.
+  progs.forEach((p, n) => {
+    if (n % 3) return;
+    p.versions = pick([['adult', 'u16'], ['u16', 'adult'], ['adult', 'u16', 'teen'], ['teen']]);
+    const v = pick(['adult', 'u16', undefined, 'teen']); if (v) p.athlete.version = v;
+    p.workouts.days.forEach(d => {
+      if (rnd() < 0.4) d.versions = pick([['adult'], ['u16'], ['adult', 'u16']]);
+      d.blocks.forEach(b => b.exercises.forEach(e => { if (rnd() < 0.3) e.versions = pick([['adult'], ['u16']]); }));
+    });
+  });
   progs.forEach(p => [0, 1, 2, 3, 4, 5, 6, '3', null, undefined].forEach(w => same('resolveWeek vs resolveWeekC', [p, w], A_WK.resolveWeek(p, w), D_WK.resolveWeekC(p, w))));
+  progs.forEach(p => same('planVersionOf vs planVersionOfC', [p.versions, p.athlete.version], A_WK.planVersionOf(p), D_WK.planVersionOfC(p)));
+  expect('the two version lists are the same', null, verConst(A_SRC, 'PLAN_VERSIONS'), verConst(D_SRC, 'PLAN_VERSIONS_C'));
+  const vp = { versions: ['adult', 'u16'], athlete: { id: 'x', version: 'u16' }, workouts: { days: [
+    { id: 1, versions: ['adult'], blocks: [{ exercises: [{ name: 'Trap Bar Deadlift' }] }] },
+    { id: 1, versions: ['u16'], blocks: [{ exercises: [{ name: 'Goblet Squat' }, { name: 'Jump', versions: ['adult'] }, { name: 'Skip', versions: ['u16'] }] }] },
+    { id: 2, blocks: [{ exercises: [{ name: 'Plank' }] }] }] } };
+  const names = p => A_WK.resolveWeek(p, 1).workouts.days.map(d => d.id + ':' + d.blocks[0].exercises.map(e => e.name).join('+'));
+  expect('a u16 athlete gets the u16 day and the u16 exercises, the shared day as it is', null, names(vp), ['1:Goblet Squat+Skip', '2:Plank']);
+  expect('no version on the athlete: the first of the list', null, names(Object.assign({}, vp, { athlete: { id: 'x' } })), ['1:Trap Bar Deadlift', '2:Plank']);
+  expect('a resolved versioned programme carries no `versions` on a day or an exercise', null, JSON.stringify(A_WK.resolveWeek(vp, 1).workouts).includes('"versions"'), false);
   const plain = { workouts: { days: [{ id: 1, blocks: [{ exercises: [{ name: 'A', rx: { sets: 3, reps: 5 } }] }] }, { id: 2, blocks: [] }] } };
   expect('a programme with no weekly fields comes back as the SAME object (app)', null, A_WK.resolveWeek(plain, 3) === plain, true);
   expect('a programme with no weekly fields comes back as the SAME object (dashboard)', null, D_WK.resolveWeekC(plain, 3) === plain, true);

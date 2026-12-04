@@ -1133,6 +1133,78 @@ expect('resolve_week: the week-4 day replaces the weeks 1-3 day under the same i
 expect('resolve_week: a circuit and its item take their week', (_at(3)[1]['blocks'][0]['exercises'][0]['rx'], _at(3)[1]['blocks'][0]['exercises'][0]['items'][0]['rx']) == ({"rounds": 3, "rest": 30}, {"reps": 6}))
 expect('resolve_week: the source is not touched, and a programme with no weekly fields comes back as the same object', 'weeks' in json.dumps(_w) and _cp.resolve_week(BASE, 3) is BASE)
 
+# ── The course's fields (course move, step 3: versions, place, minutes, forWhom, addonGuide, rx.side, rx.roundName, alt, block minutes) ──
+def versions_case():
+    """BASE in two versions: Day 1 for 16 and over, its under-16 twin under the same id, Day 2 for both."""
+    d = copy.deepcopy(BASE); d['versions'] = ['adult', 'u16']
+    days = d['workouts']['days']; days[0]['versions'] = ['adult']
+    u = copy.deepcopy(days[0]); u['versions'] = ['u16']
+    u['blocks'][1]['exercises'][0] = {"type": "standard", "name": "Goblet Squat", "exId": "goblet-squat", "rx": {"sets": 3, "reps": 8, "rpe": 7, "tempo": "3-0-1-0", "rest": 90}}
+    days.append(u)
+    return d
+out = run(versions_case(), ctx=CTX)
+expect('a sound programme in two versions: nothing fails, and it says it ran each', not any(l.startswith('FAIL') for l in out.splitlines()) and has(out, 'INFO', 'versions: every check below ran once for each of adult, u16'), out)
+expect('...a line true of one version wears it', '[version u16]' in out or '[version adult]' in out, out)
+expect('a programme with no versions: no version line, no [version] tag', not has(run(BASE, ctx=CTX), 'INFO', 'versions:') and '[version' not in run(BASE, ctx=CTX))
+d = versions_case(); d['versions'] = ['adult']
+expect('versions: one alone fails', has(run(d, ctx=CTX), 'FAIL', 'versions is'))
+d = versions_case(); d['versions'] = ['adult', 'teen']
+expect('versions: an unknown version fails', has(run(d, ctx=CTX), 'FAIL', 'versions is'))
+d = versions_case(); d['athlete']['version'] = 'teen'
+expect('athlete.version not on the list fails', has(run(d, ctx=CTX), 'FAIL', "athlete.version is 'teen'"))
+d = versions_case(); d['workouts']['days'][2]['versions'] = ['u15']
+expect("a day's versions outside the programme's fails", has(run(d, ctx=CTX), 'FAIL', "Day 1: versions is ['u15']"))
+d = copy.deepcopy(BASE); d['workouts']['days'][0]['versions'] = ['u16']
+expect('versions on a day of a programme that names none fails', has(run(d, ctx=CTX), 'FAIL', 'the programme names none'))
+d = versions_case()
+for x in d['workouts']['days']: x['versions'] = ['adult']
+expect('a version left with no plan day fails', has(run(d, ctx=CTX), 'FAIL', 'version u16: no plan day'))
+d = versions_case(); d['workouts']['days'][1]['blocks'][1]['exercises'].append({"type": "standard", "name": "Chest-Supported Dumbbell Row", "exId": "chest-supported-dumbbell-row", "versions": ["u16"], "rx": {"sets": 3, "reps": 10, "rpe": 7, "tempo": "3-0-1-0", "rest": 90}})
+expect('an exercise for one version is checked in that version only', not any(l.startswith('FAIL') for l in run(d, ctx=CTX).splitlines()))
+_v = _cp.resolve_version(versions_case(), 'u16')
+expect('resolve_version: the u16 day replaces the adult one under the same id, `versions` gone, athlete.version set',
+       [x['blocks'][1]['exercises'][0]['name'] for x in _v['workouts']['days']] == ['Lat Pulldown', 'Goblet Squat'] and 'versions' not in json.dumps(_v) and _v['athlete']['version'] == 'u16')
+expect('resolve_version: no versions, the same object', _cp.resolve_version(BASE, 'u16') is BASE)
+# place, minutes, forWhom, addonGuide, block minutes
+def course_day(**kw):
+    d = copy.deepcopy(BASE); d['workouts']['days'][0].update(kw); return d
+expect('place and minutes on a day pass', not any(l.startswith('FAIL') for l in run(course_day(place='court', minutes=60), ctx=CTX).splitlines()))
+expect('an unknown place fails', has(run(course_day(place='pool'), ctx=CTX), 'FAIL', "place is 'pool'"))
+expect('minutes that are not a whole number fail', has(run(course_day(minutes='45 min'), ctx=CTX), 'FAIL', "minutes is '45 min'"))
+expect('forWhom on a plan day warns', has(run(course_day(forWhom='For a sore shoulder', forWhom_fa='برای شانهٔ دردناک'), ctx=CTX), 'WARN', 'forWhom on a plan day'))
+out = run(course_day(optional=True, forWhom='For a sore shoulder'), ctx=CTX)
+expect('forWhom on an optional day passes, and its Farsi twin is asked for (COM-1)', not has(out, 'FAIL', 'forWhom') and has(out, 'WARN', 'forWhom'), out)
+d = copy.deepcopy(BASE); d['cycles'][1]['addonGuide'] = {"text": "Tennis 3 days or more: 1 extra at most."}
+expect('an addonGuide with no optional day warns', has(run(d, ctx=CTX), 'WARN', 'an addonGuide with no optional day'))
+d['cycles'][1]['addonGuide'] = "Tennis 3 days: 1 extra."
+expect('an addonGuide that is not {text} fails', has(run(d, ctx=CTX), 'FAIL', 'addonGuide must be'))
+d = copy.deepcopy(BASE); d['workouts']['days'][0]['blocks'][0]['minutes'] = 10
+expect("a warm-up's minutes pass", not has(run(d, ctx=CTX), 'FAIL', 'block minutes') and not has(run(d, ctx=CTX), 'WARN', 'minutes on a block'))
+d['workouts']['days'][0]['blocks'][1]['minutes'] = 20
+expect('minutes on a block that is not a warm-up warn', has(run(d, ctx=CTX), 'WARN', 'minutes on a block that is not a warm-up'))
+d['workouts']['days'][0]['blocks'][0]['minutes'] = 90
+expect('a warm-up of 90 minutes fails', has(run(d, ctx=CTX), 'FAIL', 'block minutes is 90'))
+# rx.side, rx.roundName, alt
+def sq(**kw):
+    d = copy.deepcopy(BASE); ex = d['workouts']['days'][0]['blocks'][1]['exercises'][0]
+    for k, v in kw.items():
+        if k == 'rx': ex['rx'].update(v)
+        else: ex[k] = v
+    return d
+expect('rx.side "leg" and "arm" pass', not has(run(sq(rx={'side': 'leg'}), ctx=CTX), 'FAIL', 'rx.side') and not has(run(sq(rx={'side': 'arm'}), ctx=CTX), 'FAIL', 'rx.side'))
+expect('rx.side "foot" fails', has(run(sq(rx={'side': 'foot'}), ctx=CTX), 'FAIL', "rx.side is 'foot'"))
+expect('rx.roundName on a card that is not a circuit fails', has(run(sq(rx={'roundName': 'game'}), ctx=CTX), 'FAIL', 'not a circuit'))
+d = copy.deepcopy(BASE); d['workouts']['days'][0]['blocks'][0]['exercises'][1]['rx']['roundName'] = 'game'
+expect('rx.roundName "game" on a circuit passes', not has(run(d, ctx=CTX), 'FAIL', 'roundName'))
+d['workouts']['days'][0]['blocks'][0]['exercises'][1]['rx']['roundName'] = 'Games'
+expect('rx.roundName off the list fails', has(run(d, ctx=CTX), 'FAIL', "rx.roundName is 'Games'"))
+expect('alt with a name and an exId passes', not has(run(sq(alt={"name": "Goblet Squat", "exId": "goblet-squat"}), ctx=CTX), 'FAIL', 'alt'))
+expect('alt with no exId warns (CUE-7)', has(run(sq(alt={"name": "Goblet Squat"}), ctx=CTX), 'WARN', 'has no exId'))
+expect('alt naming the same lift fails', has(run(sq(alt={"name": "Barbell Back Squat", "exId": "barbell-back-squat"}), ctx=CTX), 'FAIL', 'alt names the same lift'))
+expect('alt that is a string fails', has(run(sq(alt="Goblet Squat"), ctx=CTX), 'FAIL', 'alt must be'))
+d = copy.deepcopy(BASE); d['workouts']['days'][0]['blocks'][0]['exercises'][0]['alt'] = {"name": "Goblet Squat", "exId": "goblet-squat"}
+expect('alt on a card with no sets fails', has(run(d, ctx=CTX), 'FAIL', 'alt on a card with no sets'))
+
 print(f"{sum(1 for _, ok in results if ok)}/{len(results)} passed" + ('' if HAVE_NODE else ' (node not found: the node-backed checks were skipped)'))
 for n, ok in results:
     if not ok: print('  failed:', n)
