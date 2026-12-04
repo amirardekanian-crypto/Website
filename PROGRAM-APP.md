@@ -79,6 +79,7 @@ athlete ids replaced by plain descriptions (the repo is public).
 | 63 | [🌙 The Changeover (round 14, 2026-11-24): what the app says after a session, tonight and tomorrow, Footprint, Day Two, Back-to-Back, Matched Pair](docs/ref/program-app/63-the-changeover.md) | 6 KB |
 | 64 | [🗓️ Weekly doses (course move, step 2, 2026-12-03): rx.weeks, day.weeks, cycles[n].days, and the plan of one week](docs/ref/program-app/64-weekly-doses.md) | 5 KB |
 | 65 | [🎒 The course's fields (course move, step 3, 2026-12-03): versions, place and minutes, extras, a choice of lift, named rounds, the warm-up's clock](docs/ref/program-app/65-course-fields.md) | 5 KB |
+| 66 | [🚪 The course's start page, the safety gate and the hold (course move, step 4, 2026-12-04)](docs/ref/program-app/66-course-start.md) | 3 KB |
 
 ---
 

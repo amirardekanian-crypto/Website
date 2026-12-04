@@ -1,6 +1,34 @@
 {
- "date": "2026-12-01T11:25:44.457Z",
+ "date": "2026-12-04T21:39:34.623Z",
  "results": {
+  "parity:addon-guide": {
+   "pass": true,
+   "detail": "ok, 4 facts"
+  },
+  "parity:alt-lift": {
+   "pass": true,
+   "detail": "ok, 5 facts"
+  },
+  "parity:day-cover-place": {
+   "pass": true,
+   "detail": "ok, 2 facts"
+  },
+  "parity:day-place-minutes": {
+   "pass": true,
+   "detail": "ok, 3 facts"
+  },
+  "parity:fa-dose-words": {
+   "pass": true,
+   "detail": "ok, 3 facts"
+  },
+  "parity:look-digits": {
+   "pass": true,
+   "detail": "ok, 36 of 36 screens judged"
+  },
+  "parity:look-font": {
+   "pass": true,
+   "detail": "ok, /assets/fonts/Vazirmatn-Variable.woff2 is in sw.js SHELL"
+  },
   "parity:look-min-text": {
    "pass": true,
    "detail": "ok, 36 of 36 screens judged"
@@ -10,14 +38,10 @@
    "detail": "ok, 36 of 36 screens judged"
   },
   "parity:look-no-emoji": {
-   "pass": false,
-   "detail": "12 failure(s): 390 Home: .dc-g «▶» ▶ | 390 Day, first card open: .stb-g «▶» ▶ | 390 Day, first card open: .stb-g «▶» ▶ | 390 About sheet: .ex-video-play «▶» ▶ | 375 Home: .dc-g «▶» ▶ | 375 Day, first card open: .stb-g «▶» ▶ | 375 Day, first card open: .stb-g «▶» ▶ | 375 About sheet: .ex-video-play «▶» ▶ | 320 Home: .dc-g «▶» ▶ | 320 Day, first card open: .stb-g «▶» ▶; 36 of 36 screens judged"
-  },
-  "parity:look-no-sideways": {
    "pass": true,
    "detail": "ok, 36 of 36 screens judged"
   },
-  "parity:look-no-yellow": {
+  "parity:look-no-sideways": {
    "pass": true,
    "detail": "ok, 36 of 36 screens judged"
   },
@@ -29,17 +53,65 @@
    "pass": true,
    "detail": "ok, 36 of 36 screens judged"
   },
+  "parity:round-name": {
+   "pass": true,
+   "detail": "ok, 4 facts"
+  },
+  "parity:start-cover": {
+   "pass": true,
+   "detail": "ok, 9 facts"
+  },
+  "parity:start-deeplinks": {
+   "pass": true,
+   "detail": "ok, 6 facts"
+  },
+  "parity:start-dormant": {
+   "pass": true,
+   "detail": "ok, 4 facts"
+  },
+  "parity:start-fa": {
+   "pass": true,
+   "detail": "ok, 9 facts"
+  },
+  "parity:start-howto": {
+   "pass": true,
+   "detail": "ok, 2 facts"
+  },
+  "parity:start-page": {
+   "pass": true,
+   "detail": "ok, 3 facts"
+  },
+  "parity:start-safety": {
+   "pass": true,
+   "detail": "ok, 19 facts"
+  },
+  "parity:start-u16": {
+   "pass": true,
+   "detail": "ok, 9 facts"
+  },
+  "parity:start-whofor": {
+   "pass": true,
+   "detail": "ok, 1 facts"
+  },
+  "parity:version-switch": {
+   "pass": true,
+   "detail": "ok, 6 facts"
+  },
+  "parity:warmup-timer": {
+   "pass": true,
+   "detail": "ok, 4 facts"
+  },
   "test:scripts/headless/next-up.js": {
    "pass": true,
    "detail": "exit 0 in 1s"
   },
   "test:scripts/headless/home-progress.js": {
    "pass": true,
-   "detail": "exit 0 in 59s"
+   "detail": "exit 0 in 58s"
   },
   "test:scripts/headless/sheets-notices.js": {
    "pass": false,
-   "detail": "exit 1 in 80s. PASS banner 320 dark: \"The server didn't confirm your plan\" in the same banner  [{\"t\":\"The server didn't confirm your plan. Your sets are saved on this phone.\",\"colour\":\"rgb(237, 237, 237)\"}]\nPASS banner 320 dark: hidden when there is nothing to say\nPASS banner 320 dark: the filed-day card is the same banner: white, full width, a clay stripe, the kicker in clay mono capitals  [{\"bg\":\"rgb(36, 36, 36)\",\"radius\":\"0px\",\"shadow\":\"rgb(194, 81, 44) 4px 0px 0px 0px inset\",\"left\":0,\"w\":320,\"vw\":320,\"padL\":16,\"borderT\":\"1px\",\"borderB\":\"1px\",\"label\":{\"t\":\"Saved for you\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(224, 107, 67)\"},\"sentence\":{\"t\":\"I still got it, as you left it: 3]\nPASS banner 320 dark: the filed-day card keeps its words, and OK is the green condensed link, 44 px  [{\"t\":\"OK\",\"h\":44,\"colour\":\"rgb(109, 190, 149)\",\"bg\":\"rgba(0, 0, 0, 0)\",\"font\":\"\\\"Barlow Condensed\\\", sans-serif\",\"chev\":\"none\"}]\nPASS banner 320 dark: no sideways scroll  [0]\nPASS banner 320 dark: OK clears the card, as before\nPASS banner 320 dark: no page errors  []\nPASS banner 390: the offline line is a white row, full width, hairlines above and below, no corners  [{\"bg\":\"rgb(255, 255, 255)\",\"radius\":\"0px\",\"shadow\":\"rgb(138, 131, 120) 4px 0px 0px 0px inset\",\"left\":0,\"w\":390,\"vw\":390,\"padL\":20,\"borderT\":\"1px\",\"borderB\":\"1px\",\"label\":{\"t\":\"Offline\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(92, 92, 92)\"},\"sentence\":{\"t\":\"Your plan as saved on this phone, to]\nPASS banner 390: offline: a 4 px grey stripe, the label in mono capitals, the sentence in ink, the gutter inside  [{\"shadow\":\"rgb(138, 131, 120) 4px 0px 0px 0px inset\",\"label\":{\"t\":\"Offline\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(92, 92, 92)\"},\"padL\":20,\"s\":{\"t\":\"Your plan as saved on this phone, today 08:12\",\"colour\":\"rgb(26, 26, 26)\"}}]\nPASS banner 390: \"Your plan was updated\" asks (clay stripe and label) with Refresh as the green condensed link, a chevron, 44 px  [{\"bg\":\"rgb(255, 255, 255)\",\"radius\":\"0px\",\"shadow\":\"rgb(194, 81, 44) 4px 0px 0px 0px inset\",\"left\":0,\"w\":390,\"vw\":390,\"padL\":20,\"borderT\":\"1px\",\"borderB\":\"1px\",\"label\":{\"t\":\"Update\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(181, 70, 31)\"},\"sentence\":{\"t\":\"Your plan was updated\",\"colour\":\"rgb(2]\nPASS banner 390: \"The server didn't confirm your plan\" in the same banner  [{\"t\":\"The server didn't confirm your plan. Your sets are saved on this phone.\",\"colour\":\"r"
+   "detail": "exit 1 in 80s. PASS banner 320 dark: \"The server didn't confirm your plan\" in the same banner  [{\"t\":\"The server didn't confirm your plan. Your sets are saved on this phone.\",\"colour\":\"rgb(237, 237, 237)\"}]\nPASS banner 320 dark: hidden when there is nothing to say\nPASS banner 320 dark: the filed-day card is the same banner: white, full width, a clay stripe, the kicker in clay mono capitals  [{\"bg\":\"rgb(36, 36, 36)\",\"radius\":\"0px\",\"shadow\":\"rgb(194, 81, 44) 4px 0px 0px 0px inset\",\"left\":0,\"w\":320,\"vw\":320,\"padL\":16,\"borderT\":\"1px\",\"borderB\":\"1px\",\"label\":{\"t\":\"Saved for you\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(224, 107, 67)\"},\"sentence\":{\"t\":\"I still got it, as you left it: 3]\nPASS banner 320 dark: the filed-day card keeps its words, and OK is the green condensed link, 44 px  [{\"t\":\"OK\",\"h\":44,\"colour\":\"rgb(109, 190, 149)\",\"bg\":\"rgba(0, 0, 0, 0)\",\"font\":\"\\\"Barlow Condensed\\\", sans-serif\",\"chev\":\"none\"}]\nPASS banner 320 dark: no sideways scroll  [0]\nPASS banner 320 dark: OK clears the card, as before\nPASS banner 320 dark: no page errors  []\nPASS banner 390: the offline line is a white row, full width, hairlines above and below, no corners  [{\"bg\":\"rgb(255, 255, 255)\",\"radius\":\"0px\",\"shadow\":\"rgb(138, 131, 120) 4px 0px 0px 0px inset\",\"left\":0,\"w\":390,\"vw\":390,\"padL\":20,\"borderT\":\"1px\",\"borderB\":\"1px\",\"label\":{\"t\":\"Offline\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(92, 92, 92)\"},\"sentence\":{\"t\":\"Your plan as saved on this phone, to]\nPASS banner 390: offline: a 4 px grey stripe, the label in mono capitals, the sentence in ink, the gutter inside  [{\"shadow\":\"rgb(138, 131, 120) 4px 0px 0px 0px inset\",\"label\":{\"t\":\"Offline\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(92, 92, 92)\"},\"padL\":20,\"s\":{\"t\":\"Your plan as saved on this phone, today 18:26\",\"colour\":\"rgb(26, 26, 26)\"}}]\nPASS banner 390: \"Your plan was updated\" asks (clay stripe and label) with Refresh as the green condensed link, a chevron, 44 px  [{\"bg\":\"rgb(255, 255, 255)\",\"radius\":\"0px\",\"shadow\":\"rgb(194, 81, 44) 4px 0px 0px 0px inset\",\"left\":0,\"w\":390,\"vw\":390,\"padL\":20,\"borderT\":\"1px\",\"borderB\":\"1px\",\"label\":{\"t\":\"Update\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(181, 70, 31)\"},\"sentence\":{\"t\":\"Your plan was updated\",\"colour\":\"rgb(2]\nPASS banner 390: \"The server didn't confirm your plan\" in the same banner  [{\"t\":\"The server didn't confirm your plan. Your sets are saved on this phone.\",\"colour\":\"r"
   },
   "test:scripts/headless/smoke.js": {
    "pass": true,
@@ -47,23 +119,23 @@
   },
   "test:scripts/headless/guided-rest.js": {
    "pass": true,
-   "detail": "exit 0 in 86s"
+   "detail": "exit 0 in 88s"
   },
   "test:scripts/headless/library.js": {
    "pass": true,
-   "detail": "exit 0 in 110s"
+   "detail": "exit 0 in 109s"
   },
   "test:scripts/headless/week-notes.js": {
    "pass": true,
-   "detail": "exit 0 in 54s"
+   "detail": "exit 0 in 52s"
   },
   "test:scripts/headless/optional-day.js": {
    "pass": true,
    "detail": "exit 0 in 1s"
   },
   "test:scripts/headless/one-circle.js": {
-   "pass": false,
-   "detail": "exit 1 in 12s.     '      - element is visible, enabled and stable',\n    '      - scrolling into view if needed',\n    '      - done scrolling',\n    '      - <span id=\"holdName\" class=\"timer-exercise-name\">Rowing</span> from <div role=\"dialog\" id=\"holdOverlay\" aria-modal=\"true\" aria-label=\"Hold timer\" class=\"timer-overlay hold-overlay visible\">…</div> subtree intercepts pointer events',\n    '    - retrying click action',\n    '      - waiting 500ms',\n    '      - waiting for element to be visible, enabled and stable',\n    '      - element is visible, enabled and stable',\n    '      - scrolling into view if needed',\n    '      - done scrolling',\n    '      - <span id=\"holdName\" class=\"timer-exercise-name\">Rowing</span> from <div role=\"dialog\" id=\"holdOverlay\" aria-modal=\"true\" aria-label=\"Hold timer\" class=\"timer-overlay hold-overlay visible\">…</div> subtree intercepts pointer events',\n    '  - retrying click action',\n    '    - waiting 500ms',\n    '    - waiting for element to be visible, enabled and stable',\n    '    - element is visible, enabled and stable',\n    '    - scrolling into view if needed',\n    '    - done scrolling',\n    '    - <div class=\"timer-band\">…</div> from <div role=\"dialog\" id=\"holdOverlay\" aria-modal=\"true\" aria-label=\"Hold timer\" class=\"timer-overlay hold-overlay visible\">…</div> subtree intercepts pointer events',\n    '  - retrying click action',\n    '    - waiting 500ms',\n    '    - waiting for element to be visible, enabled and stable',\n    '    - element is visible, enabled and stable',\n    '    - scrolling into view if needed',\n    '    - done scrolling',\n    '    - <svg viewBox=\"0 0 220 220\">…</svg> from <div role=\"dialog\" id=\"holdOverlay\" aria-modal=\"true\" aria-label=\"Hold timer\" class=\"timer-overlay hold-overlay visible\">…</div> subtree intercepts pointer events',\n    '  - retrying click action',\n    '    - waiting 500ms'\n  ],\n  name: 'TimeoutError'\n}"
+   "pass": true,
+   "detail": "exit 0 in 4s"
   },
   "test:scripts/headless/love-all-words-a.js": {
    "pass": true,
@@ -71,7 +143,7 @@
   },
   "test:scripts/headless/howto-steps.js": {
    "pass": true,
-   "detail": "exit 0 in 17s"
+   "detail": "exit 0 in 16s"
   },
   "test:scripts/headless/about-sheet.js": {
    "pass": true,
@@ -79,7 +151,7 @@
   },
   "test:scripts/headless/timed-rows.js": {
    "pass": true,
-   "detail": "exit 0 in 61s"
+   "detail": "exit 0 in 62s"
   },
   "test:scripts/headless/youtube.js": {
    "pass": true,
@@ -87,7 +159,7 @@
   },
   "test:scripts/headless/day-finish.js": {
    "pass": true,
-   "detail": "exit 0 in 130s"
+   "detail": "exit 0 in 129s"
   },
   "test:scripts/test_one_rm_copies.js": {
    "pass": true,
@@ -95,7 +167,7 @@
   },
   "test:scripts/headless/records-weight.js": {
    "pass": true,
-   "detail": "exit 0 in 119s"
+   "detail": "exit 0 in 118s"
   },
   "test:scripts/headless/guide-truth.js": {
    "pass": true,
@@ -107,15 +179,15 @@
   },
   "test:scripts/headless/entry-screens.js": {
    "pass": true,
-   "detail": "exit 0 in 28s"
+   "detail": "exit 0 in 27s"
   },
   "test:scripts/test_fetch_retry.js": {
    "pass": true,
    "detail": "exit 0 in 20s"
   },
   "test:scripts/test_check_sw_cache.py": {
-   "pass": true,
-   "detail": "exit 0 in 0s"
+   "pass": false,
+   "detail": "exit 1 in 0s. FAIL  the real file → wanted pass, got block (CACHE is aap-v321 but the newest note is v320: bump whichever is behind, so the comments and the cache name cannot drift apart)\nok    a good little file → passes\nok    no CACHE line at all → blocked\nok    the line commented out → blocked\nok    a note newer than the cache → blocked\nok    the cache ahead of every note → blocked\nok    no notes at all (a file that keeps none) → passes\nok    the real SHELL against the real pages\nok    a script precached by the URL the page asks for\nok    the plain name for a page that asks ?v=1\nok    a script no page loads at all\ncheck_sw_cache: 1 case(s) wrong"
   },
   "test:scripts/headless/phone-first.js": {
    "pass": true,

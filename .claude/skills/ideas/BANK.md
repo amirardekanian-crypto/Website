@@ -730,6 +730,9 @@ moment) is the earlier pitch *The lesson arrives when it matters*, not a new ide
 | 177 | The Lift Choice Remembered for the Block | A choice of lift is picked per card today; most athletes pick once (no barbell at home) and want it for every day that has it. Offer "Use Goblet Squat for this whole block" after the first switch, one tap | SESS-08 | pitched 2026-12-03 (from the course move's step 3) |
 | 178 | The Coach Sees the Lift Picked | coach.html's athlete page could show the athlete's current picks ("does Goblet Squat for Back Squat on Days 1 and 3") next to the plan, so Amir writes the next cycle around what they actually do | SESS-08 | pitched 2026-12-03 (from the course move's step 3) |
 | 179 | A Clock for Any Timed Block | The warm-up's clock works for any block that says its minutes; a conditioning block of "12 min, as many rounds as you can" could use the same one-button clock and count the rounds tapped | STEP-03 | pitched 2026-12-03 (from the course move's step 3) |
+| 180 | The Coach Sees the Safety Answer | coach.html shows each course buyer's safety answer and its date, a held buyer at the top of Came in, so Amir can message the one who said yes | START-03 | pitched 2026-12-04 (from the course move's step 4) |
+| 181 | The Hold Asks Again in Two Weeks | A held buyer gets one quiet line on Home after 14 days: "Did you see your doctor?", the same two answers, so a hold never just goes silent | START-03 | pitched 2026-12-04 (from the course move's step 4) |
+| 182 | The Parent Gets the Week | On the under-16 version, a share button sends the parent the week's sessions and days in one WhatsApp line, so the adult knows when to be there | START-05 | pitched 2026-12-04 (from the course move's step 4) |
 
 ## Grown out of deep-dives
 

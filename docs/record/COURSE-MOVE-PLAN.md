@@ -154,7 +154,7 @@ week 0 and the first session. Three visual directions first, one marked as the p
 | 1 | **The "nothing lost" checklist and test:** every course function, its new home, and an automatic check (from the course app's 515 checks). **Built 2026-12-01:** [`course/`](../../course/PARITY.md), 277 functions in 81 rows, 16 green; see its status page | 2–3 |
 | 2 | **Weekly doses**, days in some weeks only, cycles carrying their days, the week page on the road | 5–6 |
 | 3 | The under-16 master, add-ons with their guide, a choice of main lift, place, minutes, round names. **Built 2026-12-03:** `versions` + `athlete.version` (stage133 `set_my_version()`), `place`, `minutes`, `forWhom`, `addonGuide`, `rx.side` leg/arm, `rx.roundName`, `alt`, `block.minutes`, all dormant for 1:1; the 8 rows' checks in `scripts/headless/course-parity-step3.js` | 4–5 |
-| 4 | The start page: safety (saved), who it's for, the under-16 rules, how it works | 2 |
+| 4 | The start page: safety (saved), who it's for, the under-16 rules, how it works. **Built 2026-12-04:** programme field `start` (with `_fa` twins); a one-time gate before the first session (one question, saved as the athlete's own synced `<id>_safety` with the date, no server stage); a yes holds the plan until "My doctor said: no limits"; the parent card on under 16 and an adult line on its sessions; the start page from Settings → Your course, the guide, the day cover's *If something feels wrong* row and `#start/…` links; all dormant for 1:1; checks in `scripts/headless/course-parity-step4.js` | 2 |
 | 5 | Tests: **one shared test day** (warm-up, rules, order, ready list, two-day split) used in weeks 0, 4, 8, 12, 16; test guides; the Yo-Yo player; results typed in and saved | 7–9 |
 | 6 | Lessons merged into the Playbook as a course track | 3 |
 | 7 | Exercise library: no-equipment and teen lines in the Spine, "in your plan", group filters | 2 |
@@ -169,6 +169,7 @@ doses are the one part 1:1 can use as soon as it ships.
 
 ## Change log
 
+- **2026-12-04**: step 4 built (Amir: "Build A", one question, board claude.ai/artifact/6wJxpnRAaDZf1AkdWUFc9i). The Farsi words are drafts for Amir to read; the emergency number 115 still waits for his confirmation.
 - **2026-12-03**: step 3 built (Amir: "go with your picks", A for all four looks; the warm-up clock only when written). Stage133 applied live.
 
 - **2026-12-01**: written from Amir's answers on the gap audit: his decisions in 1, the week

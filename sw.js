@@ -692,7 +692,10 @@
 // v320: program.html, coach.html and i18n-fa.js (?v=53) changed (2026-12-03, course move step 3, Amir: "go with your picks"): versions (Settings → Your version),
 //      place and minutes on a day, extras after the plan days, each leg / each arm, a choice of lift on the card, named rounds, the warm-up's clock in Guided.
 //      All of it only for a programme that carries the new fields.
-const CACHE = 'aap-v320';
+// v321: program.html and i18n-fa.js (?v=54) changed (2026-12-04, course move step 4, Amir: direction A, "One question"): the course's start page, the safety gate
+//      and the hold, the parent card (under 16), red flags one tap from every session, Your course in Settings and the guide, #start links.
+//      All of it only for a programme that carries `start.safety`.
+const CACHE = 'aap-v321';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 const SHELL = [
@@ -735,7 +738,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=18',
-  '/assets/js/i18n-fa.js?v=53',
+  '/assets/js/i18n-fa.js?v=54',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

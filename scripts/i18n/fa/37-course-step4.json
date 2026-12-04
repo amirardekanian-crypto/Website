@@ -1,0 +1,46 @@
+{
+  "area": "Course move, step 4 (2026-12-04): the course's start page, the safety gate and the hold, the parent card (under 16), the red-flags row on a session's cover, Your course in Settings and the guide. The course's own words (title, intro, items, red flags, how to use) come from the programme's `_fa` twins, not from here. Formal (شما), plain words, short sentences. Drafts until Amir has read them.",
+  "exact": {
+    "Before your first session": "قبل از اولین جلسه",
+    "Is any of these true for you?": "آیا یکی از این‌ها دربارهٔ شما درست است؟",
+    "None of these, let's start": "هیچ‌کدام، شروع کنیم",
+    "Yes, one is": "بله، یکی هست",
+    "Your answer is saved with today's date. Only you and Amir see it.": "پاسخ شما با تاریخ امروز ذخیره می‌شود. فقط خودتان و امیر آن را می‌بینید.",
+    "For a parent": "برای والدین",
+    "Your name (parent)": "نام شما (والد)",
+    "I've read the safety page and the under-16 rules, and we'll do this together": "صفحهٔ ایمنی و قانون‌های زیر ۱۶ سال را خوانده‌ام و با هم تمرین می‌کنیم",
+    "Confirm and save": "تأیید و ذخیره",
+    "An adult is with you, start to finish.": "یک بزرگسال از اول تا آخر کنار شماست.",
+    "The plan waits": "برنامه منتظر می‌ماند",
+    "See a doctor or physio first": "اول پیش پزشک یا فیزیوتراپ بروید",
+    "Ask your doctor: can I train fully, with no limits, including sprints, jumps and weights?": "از پزشک بپرسید: آیا می‌توانم کامل و بدون محدودیت تمرین کنم؟ با دویدن سرعتی، پرش و وزنه.",
+    "My doctor said: no limits": "پزشکم گفت: بدون محدودیت",
+    "Tap again: my doctor said no limits": "دوباره بزنید: پزشکم گفت بدون محدودیت",
+    "Change my answer": "پاسخم را عوض می‌کنم",
+    "Answer the safety question": "به پرسش ایمنی جواب بدهید",
+    "Before you start": "قبل از شروع",
+    "Answered": "جواب داده‌اید",
+    "Stop at once and see a doctor if…": "همان لحظه بایستید و پیش پزشک بروید، اگر…",
+    "Read safety first": "اول ایمنی را بخوانید",
+    "See a doctor first": "اول پیش پزشک بروید",
+    "Back to Home": "برگشت به خانه",
+    "Your course": "دورهٔ شما",
+    "If something feels wrong": "اگر چیزی درست به نظر نمی‌رسد",
+    "Open the start page": "باز کردن صفحهٔ شروع",
+    "Your course has a start page: what it is, the safety questions, who it is for and how to use it.": "دورهٔ شما یک صفحهٔ شروع دارد: دوره چیست، پرسش‌های ایمنی، برای چه کسی است و چطور از آن استفاده کنید.",
+    "You can open it from Your course in your settings, from the button below, or from If something feels wrong at the top of every session.": "می‌توانید آن را از «دورهٔ شما» در تنظیمات باز کنید، از دکمهٔ پایین، یا از «اگر چیزی درست به نظر نمی‌رسد» بالای هر جلسه.",
+    "Safety first": "اول ایمنی",
+    "Who it is for": "این برنامه برای چه کسی است؟"
+  },
+  "patterns": [
+    [
+      "Start week (\\d+)",
+      "شروع هفتهٔ {n1}"
+    ],
+    [
+      "Carry on: week (\\d+)",
+      "ادامه: هفتهٔ {n1}"
+    ]
+  ],
+  "keep": []
+}

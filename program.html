@@ -189,7 +189,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=53"></script>
+<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=54"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -5683,6 +5683,72 @@
     font: 700 var(--fs-body)/1 'Barlow', sans-serif; cursor: pointer; }
   .ver-go:disabled { opacity: .6; cursor: default; }
   .ver-wait { margin: 20px 0 0; font-size: var(--fs-small); line-height: 1.4; color: var(--grey); }
+  /* COURSE START PAGE (course move, step 4, START-01 to START-07; Amir picked direction A, "One question", 2026-12-04; the JS block under versionDoorHTML()):
+     the gate, the hold, the parent card and the start page, all pages of the one sheet in the About sheet's frame (ax-sheet: a green top, then bands).
+     Only a programme with `start.safety` draws any of it. Colours are the app's one set (none declared here): green is the way on, clay is the one
+     "look here" (the hold's top, a flag's label, the Under 16 fold when it is yours). Every tap target is 44 px or more. Right to left: logical
+     properties only, the pill's separator is the Persian comma in Farsi. */
+  /* the title is its own class, not .ax-name: the Farsi layer leaves .ax-name as typed (a name), and these titles are the app's words */
+  .cs-name { margin: 10px 0 0; font: 900 var(--fs-display)/.94 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .3px; color: #fff; overflow-wrap: anywhere; text-wrap: balance; }
+  .cs-name.cs-long { font-size: var(--fs-head); line-height: 1; }
+  .cs-hero .cs-sub { margin: 14px 0 0; font: 500 var(--fs-lead)/1.4 'Barlow', sans-serif; color: rgba(255,255,255,.92); text-wrap: pretty; }
+  .cs-hero.cs-clay { background: var(--clay-hero); }
+  .cs-hero.cs-clay .ax-eyebrow i { background: #fff; }
+  .cs-band { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+  .cs-p { margin: 0 0 12px; font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
+  .cs-p.cs-rest { margin-top: 18px; color: var(--grey); }
+  .cs-card { list-style: none; margin: 0; padding: 4px 16px; border: 1px solid var(--hair); border-radius: 12px; background: var(--ax-row); }
+  .cs-card li { position: relative; padding: 12px 0 12px 20px; border-top: 1px solid var(--hair); font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--ink); }
+  .cs-card li:first-child { border-top: 0; }
+  .cs-card li::before { content: ''; position: absolute; inset-inline-start: 0; top: 20px; width: 7px; height: 7px; border-radius: 50%; background: var(--green-ink); }
+  html.is-fa .cs-card li, html[dir="rtl"] .cs-card li { padding: 12px 20px 12px 0; }
+  .cs-q { margin: 26px 0 0; font: 900 var(--fs-head)/1.05 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .3px; color: var(--ink); text-wrap: balance; }
+  .cs-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; margin-top: 12px; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    font: 700 var(--fs-body)/1.2 'Barlow', sans-serif; text-align: center; }
+  .cs-q + .cs-btn { margin-top: 16px; }
+  .cs-btn.cs-ok { border: 0; background: var(--btn, var(--fill)); color: #fff; }
+  .cs-btn.cs-no { border: 2px solid var(--clay); background: transparent; color: var(--clay-ink); }
+  .cs-btn:disabled { opacity: .45; cursor: default; }
+  .cs-btn:focus-visible, .cs-link:focus-visible, .cs-fold > summary:focus-visible, .cs-flag-row:focus-visible { outline: 2px solid var(--green-ink); outline-offset: 2px; }
+  .cs-note { margin: 14px 0 0; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); text-align: center; text-wrap: balance; }
+  .cs-ask { margin: 18px 0 0; font: 700 var(--fs-lead)/1.35 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
+  .cs-link { display: flex; align-items: center; min-height: 44px; margin-top: 8px; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: underline;
+    font: 700 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--green-ink); }
+  .cs-lbl { display: block; margin: 18px 0 0; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
+  .cs-in { display: block; width: 100%; min-height: 48px; margin-top: 6px; padding: 0 12px; border: 1px solid var(--field); border-radius: 8px; background: var(--ax-row); color: var(--ink); font: 400 var(--fs-field)/1.2 'Barlow', sans-serif; }
+  .cs-tick { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: start; min-height: 48px; margin-top: 16px; font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--ink); cursor: pointer; }
+  .cs-tick input { width: 24px; height: 24px; margin: 0; accent-color: var(--fill); }
+  .cs-sec { display: flex; align-items: center; gap: 12px; margin: 24px 0 8px; font: 700 var(--fs-body)/1.2 'Barlow Condensed', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--green-ink); }
+  .cs-sec::after { content: ''; flex: 1; min-width: 0; height: 1px; background: var(--hair); }
+  .cs-fold { margin-top: 10px; border: 1px solid var(--hair); border-radius: 12px; background: var(--ax-row); overflow: hidden; }
+  .cs-fold.is-mine { border-color: var(--clay); }
+  .cs-fold > summary { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 16px; list-style: none; cursor: pointer; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  .cs-fold > summary::-webkit-details-marker { display: none; }
+  .cs-fold > summary::after { content: ''; flex: none; margin-inline-start: auto; width: 18px; height: 18px; background: var(--grey); transition: transform .2s;
+    -webkit-mask: var(--chev-down) center / contain no-repeat; mask: var(--chev-down) center / contain no-repeat; }
+  .cs-fold[open] > summary::after { transform: rotate(180deg); }
+  .cs-fl { min-width: 0; overflow-wrap: anywhere; }
+  .cs-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--clay); }
+  .cs-pill { display: inline-flex; flex: none; padding: 4px 9px; border-radius: 999px; background: var(--tint); font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: .5px; text-transform: uppercase; color: var(--green-ink); }
+  .cs-pill > span + span::before { content: '\00A0\00B7\00A0'; }
+  html.is-fa .cs-pill > span + span::before { content: '\060C\00A0'; }
+  .cs-fold-b { padding: 0 16px 14px; }
+  .cs-ul { margin: 0 0 6px; padding-inline-start: 18px; font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--ink); }
+  .cs-ul li + li { margin-top: 6px; }
+  .cs-flags-h { margin: 16px 0 6px; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--clay-ink); }
+  .cs-how { list-style: none; margin: 0 0 6px; padding: 0; border-top: 1px solid var(--hair); }
+  .cs-how li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--hair); }
+  .cs-n { font: 900 var(--fs-title)/1 'Barlow Condensed', sans-serif; color: var(--green-ink); }
+  .cs-hb { display: block; font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; }
+  .cs-hb b { display: block; font-weight: 700; color: var(--ink); }
+  .cs-hb .cs-t { display: block; margin-top: 2px; color: var(--grey); }
+  /* on the day's cover: one quiet row, and the under-16 line above it */
+  .cs-cover { padding: 12px var(--g) 0; }
+  .cs-adult { margin: 0 0 8px; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
+  .cs-flag-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row);
+    cursor: pointer; text-align: start; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  .cs-flag-row > span + span { color: var(--grey); font-size: var(--fs-title); }
+  html.is-fa .cs-flag-row > span + span, html[dir="rtl"] .cs-flag-row > span + span { transform: scaleX(-1); }
   /* EXTRAS, IF YOU WANT (PLAN-05; homeDaysHTML()): the optional days after the plan's, under a small heading and the week's guide, each numeral a "+". */
   #home-overview .dc-extras { margin-top: 22px; }
   #home-overview .dc-x-h { margin: 0 0 4px; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
@@ -9599,6 +9665,7 @@ function acctIc(kind) {
     privacy: '<rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     crew: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16zM10 20a2 2 0 0 0 4 0"/>',
     bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16zM10 20a2 2 0 0 0 4 0"/>',   // Reminders (the row had no drawing)
+    course: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>',   // Your course: a book
     person: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/>',
     game: '<circle cx="12" cy="12" r="9"/><path d="M4.2 7.5c4.5 1.5 4.5 7.5 0 9M19.8 7.5c-4.5 1.5-4.5 7.5 0 9"/>',   // Your game: a ball
     sees: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',   // What the crew sees: an eye
@@ -9665,6 +9732,7 @@ function openAccount(e) {
       <p class="acct-foot acct-lang-note">The app and your coach's notes show in the language you choose. Every cycle is written in both.</p>` : ''}
       ${install}
       ${versionDoorHTML()}
+      ${courseDoorHTML()}
       ${pushReady() ? door('acct-push', 'bell', 'Reminders') : ''}
       ${crewOn() && !pages && !u13 ? door('acct-crew', 'sees', 'What the crew sees') : ''}
       ${door('acct-help', 'help', 'How the app works')}
@@ -9696,6 +9764,8 @@ function openAccount(e) {
   if (psh) psh.addEventListener('click', () => openPushSettings());   // ‹ Back returns here
   const ver = document.getElementById('acct-version');
   if (ver) ver.addEventListener('click', () => openVersionSheet());   // ‹ Back returns here
+  const crs = document.getElementById('acct-course');
+  if (crs) crs.addEventListener('click', () => openStartPage());   // the course's start page, ‹ Back returns here
   const pg = document.getElementById('acct-page');
   if (pg) pg.addEventListener('click', () => { closeHistorySheet(); openPlayer('me'); });   // your own page, ← back to the screen you were on
   const crw = document.getElementById('acct-crew');
@@ -10759,7 +10829,7 @@ function dayCardHTML(day, dayNum, total, opts) {
       // qualities are in memory; empty (and invisible) until then.
       + `<div class="dq-row" data-dq="${idStr}"></div>`
       + (live ? `<div class="dc-prog"><span>${st.done} of ${st.total} sets</span><span class="dc-clock" data-day="${idStr}">${fmtClock(timerElapsedMs(String(id)))}</span></div>` : '')
-      + `<button type="button" class="dc-go" onclick="event.stopPropagation(); openDayView('${idStr}')">${live ? 'Resume' : 'Open Day ' + dayNum}<span class="dc-g" aria-hidden="true">${playMark(10, 12)}</span></button>`
+      + `<button type="button" class="dc-go" onclick="event.stopPropagation(); openDayView('${idStr}')">${courseGoWord(live) || (live ? 'Resume' : 'Open Day ' + dayNum)}<span class="dc-g" aria-hidden="true">${playMark(10, 12)}</span></button>`
       + `</div></div></div>`;
   }
 
@@ -10777,7 +10847,7 @@ function dayCardHTML(day, dayNum, total, opts) {
   // Spine and the approved qualities are in memory; empty (and invisible) until then.
   h += `<div class="dq-row" data-dq="${idStr}"></div>`;
   h += `</div></div></div>`;
-  return h;
+  return h + courseCoverHTML();   // the course edition's red-flags row (nothing otherwise)
 }
 
 // The suggested day, by id (HOME-01): a session under way today first; otherwise, unless the cycle is over (PROG-02: nothing is
@@ -11454,6 +11524,7 @@ document.addEventListener('keydown', ev => {
 // Show a single day's workout (the day panels + program header) and hide the
 // overview. switchDay() activates the right panel + recomputes progress.
 function openDayView(dayId) {
+  if (startGate(dayId)) return;   // the course edition: the safety question first, the hold, the parent card (a programme without a start page: never)
   // One session at a time: another unfinished day waits until the one under way is finished or stopped (activeDayId()).
   // A finished day still opens, to look at.
   const act = typeof DATA !== 'undefined' && DATA ? activeDayId() : null;
@@ -12983,6 +13054,8 @@ const CEILING_HELP = `
 const APP_GUIDE = [
   { icon: 'compass', title: 'Getting around',
     body: `<p>Everything lives under the tabs along the bottom:</p><ul><li><strong>Home</strong> is your week. The next session comes first, then the rest of the week's days (tap one to open its workout), then a line from me when I've written you one, then today's habits as one card: the five you tick, your <strong>level</strong> in the ring, and the weeks you have held in a row beside <strong>This Week</strong>.</li><li><strong>Progress</strong> is how it's going. It shows this cycle so far (the week, sessions done, your wins and a line from me), then the job I set you for the month, then <strong>Your numbers</strong> (your four numbers, your level and your achievements), <strong>Getting stronger</strong> (your best lift, each time you set a new best), <strong>Your body</strong> (your records, your body weight and your habits) — every row there opens its own page — then the Game Plan: every cycle, what it's for and what comes next.</li><li><strong>Library</strong> is extra, on-demand sessions, articles and every exercise, separate from your programme. A switch at the top picks <strong>Sessions</strong>, <strong>Playbook</strong> or <strong>Exercises</strong>, and it opens on the one you used last. <strong>Sessions</strong> sit on shelves (Strength, Mobility, Recovery…): each shows three, with what it's for, its minutes and kit, and <strong>✓</strong> the habit it ticks. <strong>All 7 ›</strong> on a shelf's picture shows the rest. Ticking exercises off in there doesn't change your week's plan, but <strong>Mark as done</strong> at the end of a workout lets me see you did it, and ticks the matching habit on your Today card when you track that habit. Two moments bring one to you: after a check-in that says you're sore, the finished session offers a day-after session, and once every session of the week is done, Home offers a short extra. Each goes once you've opened it.</li><!--crew--><li><strong>Coach</strong> is where I talk to you. It has the notes I write for you and the button to message me on WhatsApp.</li></ul><p>The <strong>tray</strong> beside your initials is your <strong>Inbox</strong>. It lists what happened to you in the last 7 days, like a cheer, a reply or a like, and the notes and cycles I send you. A number on it means something is new. Tap a line to go there.</p><p><strong>Your initials</strong>, top right, open your account: <!--profile-->the theme, installing the app, this guide, the privacy notice, and <strong>Sign out</strong>. A word with a dotted line under it, like <strong>How hard?</strong> or <strong>tempo</strong>, opens its part of this guide too.</p><p><strong>During a session</strong> the tabs hide so the workout has the screen. The green bar at the top is the clock, <strong>Pause</strong> and <strong>⋯</strong> (Guided and Reset are in there). The line along its bottom fills as your sets get done. In a week where my note sets a limit, a row under the clock keeps that limit in view, like <strong>Max RPE 7 · 1 set fewer</strong>. That week an RPE you log over the limit turns orange. <strong>← Home</strong> takes you back, and the clock keeps running.</p><p><strong>Closing things</strong>: <strong>←</strong> at the top left takes a screen back, <strong>✕</strong> at the top right closes Guided or a video, and a sheet that slides up from the bottom closes with a swipe down, a tap above it, or <strong>Close</strong> at its top right. Your phone's Back button closes whatever is on top.</p>` },
+  { icon: 'compass', key: 'course', title: 'Your course', when: () => courseEdition(),   // course move, step 4: only the course edition has a start page
+    body: `<p>Your course has a start page: what it is, the safety questions, who it is for and how to use it.</p><p>You can open it from Your course in your settings, from the button below, or from If something feels wrong at the top of every session.</p><p><button type="button" class="cs-link" onclick="event.stopPropagation(); openStartPage()">Open the start page</button></p>` },
   { icon: 'compass', key: 'serve', title: 'First Serve: your first week', when: () => firstServeWanted(),
     body: `<p>While you are new, a line called <strong>First Serve</strong> sits on Home, under the days. It has five steps: finish your first session, add the app to your Home Screen, turn on notifications, join the crew and add your photo. It shows you one at a time, like <strong>Next: add the app to your Home Screen</strong>. Tap the line and the app takes you there. Tap the small ring, like <strong>2/5</strong>, to see all five.</p><p>Turn on notifications asks your phone once, and only when you tap its button. You can say no. It goes when you have done them all, or two weeks after your first session.</p>` },
   { icon: 'cycle', title: 'How your programme is structured',
@@ -19299,6 +19372,215 @@ function versionDoorHTML() {
   const v = planVersionOf(DATA_SRC || DATA);
   return v ? '<button type="button" class="hrow" id="acct-version">' + acctIc('person') + '<span class="hrow-b"><span class="hrow-l">Your version</span><span class="hrow-q">'
     + esc(VERSION_WORD[v]) + '</span></span><span class="hrow-a" aria-hidden="true">›</span></button>' : '';
+}
+
+// ── THE COURSE'S START PAGE (course move, step 4; course/parity.json START-01 to START-07; Amir picked direction A, "One question", 2026-12-04) ──
+// A programme that carries `start.safety` is the COURSE EDITION (courseEdition()); a programme without it never reaches any of this, so every 1:1
+// athlete's app is what it was. Four things, all sheets in the one frame (#hist-overlay, ax-sheet, sheetWrap(): Back closes the top one):
+//   the GATE (openSafetyGate): one question before the first session, "Is any of these true for you?", two answers. None opens the day they were going to
+//     (the parent card first on the under-16 version); Yes is the HOLD (openHoldSheet): the plan waits until the athlete says their doctor cleared them.
+//   the PARENT CARD (openParentCard): the under-16 version only, a name and a tick, once.
+//   the START PAGE (openStartPage): the cover, the intro, Before you start (Safety, Who it's for, Under 16 as folds), How it works, one button to the day
+//     Next up suggests. It is reached from Settings → Your course, the in-app guide, the day cover's row and `#start…` links. Home carries no door of its own.
+//   RED FLAGS one tap from every session: the day cover's "If something feels wrong" row opens the start page with the Safety fold open at the red flags.
+// The answer is the athlete's own progress key `<id>_safety` = { answer: 'none' | 'yes', at, clearedAt?, parent?: { name, at } }: it syncs like every `<id>_` key
+// (setupCloudBackup()). The coach's preview writes nothing (the answer lives in memory for that page); the demo keeps it on the phone, as it keeps everything.
+// openDayView() asks startGate() first, so Next up, a day row, Guided, a deep link and a Library door all meet the gate the same way. Days the athlete is
+// already in the middle of are never stopped (activeDayId()). Content words are `start.*` and its `_fa` twins (faTwins()); every other word is the app's.
+function startOf() { const s = typeof DATA !== 'undefined' && DATA && DATA.start; return s && typeof s === 'object' && s.safety && typeof s.safety === 'object' ? s : null; }
+function courseEdition() { return !!startOf(); }
+function _csList(x) { return Array.isArray(x) ? x.filter(t => typeof t === 'string' && t.trim()) : []; }
+function _csText(x) { return typeof x === 'string' ? x.trim() : ''; }
+function safetyKey() { return ATHLETE_ID + '_safety'; }
+function safetyLoad() {
+  if (window.IS_PREVIEW) return safetyLoad.mem || null;
+  try { const o = JSON.parse(localStorage.getItem(safetyKey()) || 'null'); return o && (o.answer === 'none' || o.answer === 'yes') ? o : null; } catch (e) { return null; }
+}
+function safetySave(o) {
+  if (window.IS_PREVIEW) { safetyLoad.mem = o; return; }   // the coach's preview writes nothing
+  try { localStorage.setItem(safetyKey(), JSON.stringify(o)); } catch (e) { /* storage full or blocked: the gate asks again next time */ }
+}
+// 'open' (not answered), 'hold' (answered yes, the doctor not heard from), 'ok' (answered none, or yes and then cleared).
+function safetyState() {
+  const o = safetyLoad();
+  return !o ? 'open' : o.answer === 'yes' && !o.clearedAt ? 'hold' : 'ok';
+}
+function parentNeeded() {
+  if (!courseEdition() || planVersionOf(DATA_SRC || DATA) !== 'u16') return false;
+  const o = safetyLoad();
+  return !(o && o.parent && _csText(o.parent.name));
+}
+// Home's Next up button while the course waits for an answer ('' otherwise: the old words).
+function courseGoWord(live) {
+  if (live || !courseEdition()) return '';
+  const s = safetyState();
+  return s === 'open' ? 'Read safety first' : s === 'hold' ? 'See a doctor first' : '';
+}
+// openDayView()'s first question: true when the course stops this day (and has opened the page that asks).
+function startGate(dayId) {
+  if (!courseEdition()) return false;
+  if (activeDayId() === String(dayId)) return false;   // a session under way is never taken from them
+  const s = safetyState();
+  if (s === 'ok' && !parentNeeded()) return false;
+  startGate.after = String(dayId);
+  if (s === 'open') openSafetyGate(); else if (s === 'hold') openHoldSheet(); else openParentCard();
+  return true;
+}
+// After an answer: the sheet goes, then whatever comes next (the parent card, the day they were going to, or the start page they came from).
+function startNext() {
+  const after = startGate.after; startGate.after = null;
+  closeHistorySheet();
+  try { paintWeek(); } catch (e) { /* Home is not drawn yet */ }
+  if (courseEdition() && safetyState() === 'ok' && parentNeeded()) { startGate.after = after; openParentCard(); return; }
+  if (safetyState() === 'hold') { startGate.after = after; openHoldSheet(); return; }
+  if (after != null) openDayView(after); else openStartPage();
+}
+function safetyAnswer(a) {
+  const prev = safetyLoad(), o = { answer: a, at: new Date().toISOString() };
+  if (prev && prev.parent) o.parent = prev.parent;   // a changed answer keeps the parent's name
+  safetySave(o);
+  startNext();
+}
+function _csHero(eyebrow, title, sub, clay) {
+  return '<header class="ax-hero cs-hero' + (clay ? ' cs-clay' : '') + '"><p class="ax-eyebrow"><i></i><span>' + esc(eyebrow) + '</span></p>'
+    + '<h2 class="cs-name' + (String(title).length > 26 ? ' cs-long' : '') + '">' + esc(title) + '</h2>'
+    + (sub ? '<p class="cs-sub">' + esc(sub) + '</p>' : '') + '</header>';
+}
+function _csShow(html) {
+  const ov = document.getElementById('hist-overlay');
+  if (!ov) return null;
+  const m = ov.querySelector('.readiness-modal');
+  m.innerHTML = html;
+  m.classList.add('ax-sheet');
+  ov.classList.add('visible');
+  return m;
+}
+function _csItems(list) { return '<ul class="cs-card">' + list.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>'; }
+function openSafetyGate() {
+  const st = startOf();
+  if (!st) return;
+  const sf = st.safety;
+  const m = _csShow(_csHero('Before your first session', _csText(sf.title) || 'Safety first', _csText(sf.intro))
+    + '<section class="ax-band cs-band">' + _csItems(_csList(sf.items))
+    + '<h3 class="cs-q">Is any of these true for you?</h3>'
+    + '<button type="button" class="cs-btn cs-ok" id="cs-none">None of these, let\'s start</button>'
+    + '<button type="button" class="cs-btn cs-no" id="cs-yes">Yes, one is</button>'
+    + '<p class="cs-note">Your answer is saved with today\'s date. Only you and Amir see it.</p></section>');
+  if (!m) return;
+  m.querySelector('#cs-none').addEventListener('click', () => safetyAnswer('none'));
+  m.querySelector('#cs-yes').addEventListener('click', () => safetyAnswer('yes'));
+}
+function openHoldSheet() {
+  const st = startOf();
+  if (!st) return;
+  const m = _csShow(_csHero('The plan waits', 'See a doctor or physio first', '', true)
+    + '<section class="ax-band cs-band">' + _csItems(_csList(st.safety.items))
+    + '<p class="cs-ask">Ask your doctor: can I train fully, with no limits, including sprints, jumps and weights?</p>'
+    + '<button type="button" class="cs-btn cs-ok" id="cs-clear">My doctor said: no limits</button>'
+    + '<button type="button" class="cs-link" id="cs-change">Change my answer</button></section>');
+  if (!m) return;
+  const go = m.querySelector('#cs-clear');
+  go.addEventListener('click', () => armedTap(go, 'Tap again: my doctor said no limits', () => {
+    const o = safetyLoad() || { answer: 'yes', at: new Date().toISOString() };
+    o.clearedAt = new Date().toISOString();
+    safetySave(o);
+    startNext();
+  }));
+  m.querySelector('#cs-change').addEventListener('click', () => { const a = startGate.after; closeHistorySheet(); startGate.after = a; openSafetyGate(); });
+}
+function openParentCard() {
+  const st = startOf();
+  if (!st) return;
+  const first = _csList(st.u16 && st.u16.items)[0] || '';
+  const m = _csShow(_csHero('Under 16', 'For a parent', '')
+    + '<section class="ax-band cs-band">' + (first ? '<p class="cs-p">' + esc(first) + '</p>' : '')
+    + '<label class="cs-lbl" for="cs-pname">Your name (parent)</label><input type="text" class="cs-in" id="cs-pname" dir="auto" autocomplete="off" maxlength="80">'
+    + '<label class="cs-tick"><input type="checkbox" id="cs-ptick"><span>I\'ve read the safety page and the under-16 rules, and we\'ll do this together</span></label>'
+    + '<button type="button" class="cs-btn cs-ok" id="cs-psave" disabled>Confirm and save</button></section>');
+  if (!m) return;
+  const nm = m.querySelector('#cs-pname'), tk = m.querySelector('#cs-ptick'), go = m.querySelector('#cs-psave');
+  const sync = () => { go.disabled = !(nm.value.trim() && tk.checked); };
+  nm.addEventListener('input', sync); tk.addEventListener('change', sync);
+  go.addEventListener('click', () => {
+    if (go.disabled) return;
+    const o = safetyLoad() || { answer: 'none', at: new Date().toISOString() };
+    o.parent = { name: nm.value.trim(), at: new Date().toISOString() };
+    safetySave(o);
+    startNext();
+  });
+}
+// The button at the foot of the start page: the day Next up suggests, in Next up's words (or the gate's, while the course waits).
+function startGoHTML() {
+  const sid = suggestedDayId(), w = courseGoWord(false);
+  if (sid == null) return '<button type="button" class="cs-btn cs-ok" id="cs-go" onclick="closeHistorySheet()">Back to Home</button>';
+  const wk = DATA_WEEKLY && DATA_WEEK > 0 ? DATA_WEEK : 0;
+  const label = w || (wk ? (hasFinishedASession() ? 'Carry on: week ' + wk : 'Start week ' + wk) : 'Open Day ' + sid);
+  return '<button type="button" class="cs-btn cs-ok" id="cs-go" data-day="' + esc(sid) + '">' + esc(label) + '</button>';
+}
+function _csDate(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  return d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()];
+}
+// part: '' (the top), 'safety', 'whofor', 'u16', 'howto', or 'flags' (the Safety fold open and scrolled to the red flags).
+function openStartPage(part) {
+  const st = startOf();
+  if (!st) return;
+  const sf = st.safety, v = planVersionOf(DATA_SRC || DATA), mine = v === 'u16', ans = safetyLoad();
+  const intro = _csList(st.intro), who = st.whoFor || {}, u = st.u16 || {}, how = (Array.isArray(st.howToUse) ? st.howToUse : []).filter(r => r && (_csText(r.title) || _csText(r.text)));
+  const list = x => { x = _csList(x); return x.length ? '<ul class="cs-ul">' + x.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : ''; };
+  const fold = (id, cls, head, body) => '<details class="cs-fold' + cls + '" id="cs-f-' + id + '"' + ((part === id || (part === 'flags' && id === 'safety')) ? ' open' : '') + '><summary>'
+    + head + '</summary><div class="cs-fold-b">' + body + '</div></details>';
+  const pill = ans ? '<span class="cs-pill"><span>Answered</span><span>' + esc(_csDate(ans.at)) + '</span></span>' : '';
+  const flags = _csList(sf.redFlags);
+  const safetyBody = (_csText(sf.intro) ? '<p class="cs-p">' + esc(_csText(sf.intro)) + '</p>' : '') + list(sf.items)
+    + (flags.length ? '<h4 class="cs-flags-h" id="cs-flags">Stop at once and see a doctor if…</h4>' + list(flags) : '')
+    + '<button type="button" class="cs-link" id="cs-change">' + (ans ? 'Change my answer' : 'Answer the safety question') + '</button>';
+  const folds = fold('safety', '', '<span class="cs-fl">' + esc(_csText(sf.title) || 'Safety') + '</span>' + pill, safetyBody)
+    + (_csList(who.items).length ? fold('whofor', '', '<span class="cs-fl">' + esc(_csText(who.title) || 'Who it is for') + '</span>', list(who.items)) : '')
+    + (_csList(u.items).length ? fold('u16', mine ? ' is-mine' : '', (mine ? '<i class="cs-dot" aria-hidden="true"></i>' : '') + '<span class="cs-fl">' + esc(_csText(u.title) || 'Under 16') + '</span>', list(u.items)) : '');
+  const howHTML = how.length ? '<h3 class="cs-sec" id="cs-howto">How it works</h3><ol class="cs-how">' + how.map((r, i) => '<li><span class="cs-n">' + (i + 1) + '</span><span class="cs-hb">'
+    + (_csText(r.title) ? '<b>' + esc(_csText(r.title)) + '</b>' : '') + (_csText(r.text) ? '<span class="cs-t">' + esc(_csText(r.text)) + '</span>' : '') + '</span></li>').join('') + '</ol>' : '';
+  const m = _csShow(_csHero(_csText(st.kicker) || '', _csText(st.title) || 'Your course', _csText(st.subtitle))
+    + '<section class="ax-band cs-band">' + (intro[0] ? '<p class="cs-p">' + esc(intro[0]) + '</p>' : '')
+    + '<h3 class="cs-sec">Before you start</h3>' + folds + howHTML
+    + intro.slice(1).map(t => '<p class="cs-p cs-rest">' + esc(t) + '</p>').join('') + startGoHTML() + '</section>');
+  if (!m) return;
+  if (!_csText(st.kicker)) { const e = m.querySelector('.ax-eyebrow'); if (e) e.remove(); }
+  const go = m.querySelector('#cs-go');
+  if (go && go.dataset.day) go.addEventListener('click', () => { closeHistorySheet(); openDayView(go.dataset.day); });
+  const ch = m.querySelector('#cs-change');
+  if (ch) ch.addEventListener('click', () => { startGate.after = null; openSafetyGate(); });
+  const at = part === 'flags' ? '#cs-flags' : part === 'safety' ? '#cs-f-safety' : part === 'whofor' ? '#cs-f-whofor' : part === 'u16' ? '#cs-f-u16' : part === 'howto' ? '#cs-howto' : '';
+  if (at) setTimeout(() => { const t = m.querySelector(at); if (t) t.scrollIntoView({ block: 'start' }); }, 60);
+}
+// The account's row, next to Your version. Nothing for a programme with no start page.
+function courseDoorHTML() {
+  const st = startOf();
+  return st ? '<button type="button" class="hrow" id="acct-course">' + acctIc('course') + '<span class="hrow-b"><span class="hrow-l">Your course</span><span class="hrow-q">'
+    + esc(_csText(st.title)) + '</span></span><span class="hrow-a" aria-hidden="true">›</span></button>' : '';
+}
+// Under every course session's cover: the red flags, one tap (and, on the under-16 version, the line that an adult is there). Nothing off the course edition.
+function courseCoverHTML() {
+  if (!courseEdition()) return '';
+  return '<div class="cs-cover">' + (planVersionOf(DATA_SRC || DATA) === 'u16' ? '<p class="cs-adult">An adult is with you, start to finish.</p>' : '')
+    + '<button type="button" class="cs-flag-row" onclick="openStartPage(\'flags\')"><span>If something feels wrong</span><span aria-hidden="true">›</span></button></div>';
+}
+// `#start`, `#start/safety`, `#start/whofor`, `#start/u16`, `#start/howto` (initCrewDeepLink()): waits for the app, gives up after six seconds, and
+// never opens over a session, Guided, the rest clock or the check-in. Only the course edition has a start page.
+function goToStartSoon(part) {
+  let left = 20;
+  const tick = () => {
+    if (typeof DATA === 'undefined' || !DATA || isLoading || !_appUp || !document.getElementById('hist-overlay')) { if (--left > 0) setTimeout(tick, 300); return; }
+    if (!courseEdition()) return;
+    if (document.body.classList.contains('session-on') || document.querySelector('#stepOverlay.visible, #timerOverlay.visible, #holdOverlay.visible, #readiness-overlay.visible')) return;
+    openStartPage(part);
+  };
+  tick();
+}
+function startHashPart(h) {
+  const m = /^#start(?:\/(safety|whofor|u16|howto))?$/.exec(h || '');
+  return m ? (m[1] || '') : null;
 }
 // People's names in Farsi on a Farsi phone (2026-11-21, Amir: "in farsi version, people name should be in farsi as well"; stage114
 // get_names_fa(): this athlete's own name and their crew's, as each is drawn). The phone's copy first, so the first screen already
@@ -29011,6 +29293,8 @@ function wrapSheetOpeners() {
   openExerciseSheet = sheetWrap(openExerciseSheet);
   openWhyPlan = sheetWrap(openWhyPlan);
   openQualitySheet = sheetWrap(openQualitySheet);
+  openSafetyGate = sheetWrap(openSafetyGate); openHoldSheet = sheetWrap(openHoldSheet); openParentCard = sheetWrap(openParentCard);   // the course's gate, hold and parent card (step 4)
+  openStartPage = sheetWrap(openStartPage); window.openStartPage = openStartPage;   // the course's start page: ‹ Back works from Settings and the guide
   openWeekSheet = sheetWrap(openWeekSheet); window.openWeekSheet = openWeekSheet;   // a week's sheet (weekly programmes): ‹ Back works when a page is behind it
   openAccount = sheetWrap(openAccount); openHelp = sheetWrap(openHelp);   // Help from the account: ‹ Back
   window.openAccount = openAccount; window.openHelp = openHelp;
@@ -31376,6 +31660,17 @@ function goToCrewSoon() {
   tick();
 }
 function initCrewDeepLink() {
+  if (startHashPart(location.hash) !== null) {   // the course's start page (step 4): #start, #start/safety, #start/whofor, #start/u16, #start/howto
+    const part = startHashPart(location.hash);
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    goToStartSoon(part);
+  }
+  window.addEventListener('hashchange', () => {
+    const part = startHashPart(location.hash);
+    if (part === null) return;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    goToStartSoon(part);
+  });
   if (location.hash === '#crew') {
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     goToCrewSoon();

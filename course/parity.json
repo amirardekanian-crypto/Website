@@ -18,7 +18,9 @@
    "checks": [
     "test:scripts/headless/next-up.js",
     "test:scripts/headless/home-progress.js",
-    "parity:start-cover"
+    "parity:start-cover",
+    "parity:start-fa",
+    "parity:start-dormant"
    ]
   },
   {
