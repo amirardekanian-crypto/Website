@@ -197,6 +197,8 @@ LOOK.forEach(k => { IMPLEMENTED[k] = lookCheck(k); });
 Object.assign(IMPLEMENTED, require('./course-parity-step3.js').CHECKS3);
 // Step 4 (course move): the start page, the safety gate and the hold, the parent card, the deep links (course-parity-step4.js).
 Object.assign(IMPLEMENTED, require('./course-parity-step4.js').CHECKS4);
+// Step 5a (course move): the test day, the test cards, the guide, the Yo-Yo player and the walls (course-parity-step5.js).
+Object.assign(IMPLEMENTED, require('./course-parity-step5.js').CHECKS5);
 // look-font: the Farsi font is there offline. The exact font URL assets/js/i18n.js asks for must be in sw.js's SHELL
 // (cache-first by full URL), or a phone that never opened Farsi online has no Farsi letters offline. No browser needed.
 IMPLEMENTED['look-font'] = async () => {

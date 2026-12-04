@@ -189,7 +189,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=54"></script>
+<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=55"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -5749,6 +5749,69 @@
     cursor: pointer; text-align: start; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--ink); }
   .cs-flag-row > span + span { color: var(--grey); font-size: var(--fs-title); }
   html.is-fa .cs-flag-row > span + span, html[dir="rtl"] .cs-flag-row > span + span { transform: scaleX(-1); }
+  /* THE TESTS (course move, step 5a; PLAN-06, TEST-02, TEST-03, TEST-06; Amir picked direction A, "Test cards"; the JS block under startHashPart()): a test card keeps the
+     card's frame and swaps the set table for try boxes with the unit word beside each, the number the test makes, and one line on what it means. Only a programme
+     with `tests` draws any of it. Colours are the app's one set: green for a real change in the right direction, clay for a real drop. */
+  .tl-wrap { --c-set: 44px; --c-tick: 44px; --c-gap: 12px; margin-top: 24px; }
+  .tl-wrap .ex-set-row.tl-row { display: grid; grid-template-columns: var(--c-set) minmax(0, 1fr) auto var(--c-tick); gap: 0 var(--c-gap); align-items: center; }
+  .tl-box { min-width: 0; }
+  .tl-in { display: block; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--field); border-radius: 8px; background: var(--ax-row, var(--row)); color: var(--ink);
+    font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; font-variant-numeric: tabular-nums; text-align: start; }
+  .tl-in:focus-visible { outline: 2px solid var(--green-ink); outline-offset: 2px; }
+  .tl-uw { flex: none; min-width: 52px; font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .tl-xrow { display: grid; grid-template-columns: minmax(0, 1fr) 96px auto; gap: 0 var(--c-gap); align-items: center; margin-bottom: 14px; }
+  .tl-xl { font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
+  .tl-result { margin-top: 18px; padding: 14px 16px; border: 1px solid var(--hair); border-radius: 12px; background: var(--tint); }
+  .tl-result[hidden] { display: none; }
+  .tl-big { display: flex; align-items: baseline; gap: 10px; }
+  .tl-n { font: 900 56px/1 'Barlow Condensed', sans-serif; color: var(--green-ink); font-variant-numeric: tabular-nums; }
+  .tl-u { font: 400 var(--fs-body)/1 'Barlow', sans-serif; color: var(--grey); }
+  .tl-verdict { margin-top: 8px; font: 600 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
+  .tl-verdict.is-real { color: var(--green-ink); }
+  .tl-verdict.is-worse { color: var(--clay-ink); }
+  .tl-play-w { margin-top: 18px; }
+  .tl-play-w .tl-play { margin-top: 0; }
+  /* the guide's own parts: long text or a table scrolls in its box, never off the sheet */
+  .tg-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; padding: 0; }
+  .tg-facts span { padding: 4px 9px; border-radius: 999px; background: var(--tint); font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: .5px; text-transform: uppercase; color: var(--green-ink); }
+  .tg-warn { margin-top: 20px; padding: 12px 16px; border: 2px solid var(--clay); border-radius: 12px; }
+  .tg-warn h4 { margin: 0 0 4px; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--clay-ink); }
+  .tg-warn .cs-p { margin: 0; }
+  .tg-box { max-height: 260px; overflow: auto; padding: 12px 14px; border: 1px solid var(--hair); border-radius: 12px; background: var(--ax-row, var(--row)); overscroll-behavior: contain; }
+  .tg-box .cs-p:last-child, .tg-box .cs-ul:last-child { margin-bottom: 0; }
+  .tg-tw { overflow-x: auto; margin-bottom: 8px; border: 1px solid var(--hair); border-radius: 12px; }
+  .tg-table { width: 100%; border-collapse: collapse; font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--ink); }
+  .tg-table th, .tg-table td { padding: 8px 12px; border-bottom: 1px solid var(--hair); text-align: start; white-space: nowrap; }
+  .tg-table th { font-weight: 700; color: var(--grey); }
+  .tg-step { color: var(--ink); }
+  .tr-note { margin-top: 14px; color: var(--grey); }
+  /* THE YO-YO PLAYER (TEST-06): full screen, dark, the clock as big as the screen allows; the phase in words under it */
+  .yy-ov { display: none; position: fixed; inset: 0; z-index: 214; flex-direction: column; background: var(--hero); color: #fff; }
+  .yy-ov.visible { display: flex; }
+  .yy-ov[data-phase="out"] { background: radial-gradient(125% 90% at 100% 0%, #1B7254 0%, #0E4A36 60%, #082D20 100%); }
+  .yy-ov[data-phase="back"] { background: radial-gradient(125% 90% at 100% 0%, #2C7DB0 0%, #1E5A82 60%, #123550 100%); }
+  .yy-ov[data-phase="rest"] { background: radial-gradient(125% 90% at 100% 0%, #4A4A4A 0%, #2A2A2A 60%, #181818 100%); }
+  .yy-top { display: flex; justify-content: flex-end; padding: calc(8px + env(safe-area-inset-top, 0px)) 8px 0; }
+  .yy-x { width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font-size: var(--fs-lead); cursor: pointer; }
+  .yy-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 8px 24px calc(24px + env(safe-area-inset-bottom, 0px)); text-align: center; }
+  .yy-level { font: 700 var(--fs-lead)/1.2 'Barlow Condensed', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.92); }
+  .yy-speed { font: 400 var(--fs-body)/1.2 'Barlow', sans-serif; color: rgba(255,255,255,.8); }
+  .yy-left { font: 900 120px/1 'Barlow Condensed', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+  .yy-phase { font: 700 var(--fs-title)/1.2 'Barlow', sans-serif; text-wrap: balance; }
+  .yy-hint, .yy-note { max-width: 420px; margin: 0; font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; color: rgba(255,255,255,.85); text-wrap: pretty; }
+  .yy-note { font-size: var(--fs-small); color: rgba(255,255,255,.7); }
+  .yy-dist-l { margin-top: 10px; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.7); }
+  .yy-dist { font: 900 44px/1 'Barlow Condensed', sans-serif; font-variant-numeric: tabular-nums; }
+  .yy-b { width: 100%; max-width: 420px; min-height: 56px; padding: 8px 16px; border: 0; border-radius: 10px; cursor: pointer; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; }
+  .yy-b.go { background: #fff; color: #0E4A36; }
+  .yy-b.ghost { background: rgba(255,255,255,.14); color: #fff; }
+  .yy-b.stop { margin-top: 16px; background: transparent; border: 2px solid rgba(255,255,255,.7); color: #fff; }
+  .yy-adj { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .yy-adj button { min-width: 72px; min-height: 56px; border: 0; border-radius: 10px; background: rgba(255,255,255,.16); color: #fff; font: 700 var(--fs-lead)/1 'Barlow', sans-serif; cursor: pointer; }
+  .yy-big { font: 900 88px/1 'Barlow Condensed', sans-serif; font-variant-numeric: tabular-nums; }
+  .yy-big small { font: 400 var(--fs-lead)/1 'Barlow', sans-serif; }
+  .yy-vo2 { font: 900 44px/1 'Barlow Condensed', sans-serif; }
+  .yy-unit { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: rgba(255,255,255,.7); }
   /* EXTRAS, IF YOU WANT (PLAN-05; homeDaysHTML()): the optional days after the plan's, under a small heading and the week's guide, each numeral a "+". */
   #home-overview .dc-extras { margin-top: 22px; }
   #home-overview .dc-x-h { margin: 0 0 4px; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
@@ -7757,6 +7820,7 @@
 <!-- Guided Mode — walks one exercise (and within it, one set) at a time, reusing the
      exact same set-log rows/listeners as the list view (see openStepMode in the script
      below): nothing here is a second copy of the logging or Ceiling logic. -->
+<div class="yy-ov" id="yoyoOverlay" role="dialog" aria-modal="true" aria-label="Yo-Yo test"></div>
 <div class="step-overlay" id="stepOverlay">
   <!-- The bar is the slim session bar's green (Centre Court, 2026-10-13): one eyebrow line (the exercise's place and the set's), ? and ✕ as
        the cover's glass buttons, then the exercise's name with its ⓘ (the card's own, paintStepAbout()), then the week's limits row. -->
@@ -10430,7 +10494,7 @@ function adoptPlan(src) {
   DATA_SRC = src;
   DATA_WEEKLY = _hasWeekly(src);
   DATA_WEEK = DATA_WEEKLY ? weekNowOf(src) : 1;
-  DATA = applyAltPicks(DATA_WEEKLY || planVersionOf(src) ? resolveWeek(src, DATA_WEEK) : src);
+  DATA = applyAltPicks(applyTestSets(DATA_WEEKLY || planVersionOf(src) ? resolveWeek(src, DATA_WEEK) : src));
   try { Object.defineProperty(DATA, '_week', { value: DATA_WEEK, enumerable: false, configurable: true, writable: true }); } catch (e) { /* frozen: DATA_WEEK still says it */ }
 }
 // The resolved days of any cycle's week, for the week sheet: the current cycle's from DATA_SRC.workouts.days, another cycle's from its own
@@ -10477,7 +10541,7 @@ function weekDaysMemo(ci, wk) {
 }
 // Does this week hold a test: a day written "test": true, or an exercise (or circuit item) carrying a test flag (exTestSpec())?
 function weekHasTest(days) {
-  return (days || []).some(d => !!d && (d.test === true || (d.blocks || []).some(b => ((b && b.exercises) || []).some(ex => !!ex &&
+  return (days || []).some(d => !!d && (d.test === true || d.testDay === true || (d.blocks || []).some(b => ((b && b.exercises) || []).some(ex => !!ex &&
     (!!exTestSpec(ex) || (ex.items || []).some(it => !!it && !!exTestSpec(it)))))));
 }
 function weekTilesHTML(c, i, state) {
@@ -10792,7 +10856,7 @@ function dayCardHTML(day, dayNum, total, opts) {
   const blocks = Array.isArray(day.blocks) ? day.blocks : [];
   const moveCount = blocks.reduce((n, b) => n + ((b.exercises || []).length), 0);
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-  const sub = plural(moveCount, 'exercise');
+  const sub = day.testDay === true && testCountOf(day) ? plural(testCountOf(day), 'test') : plural(moveCount, 'exercise');   // a test day says how many tests (step 5a)
   const attr = s => esc(s).replace(/"/g, '&quot;');   // these go inside attributes (esc() escapes quotes itself since 2026-10-20)
   // An optional day says so wherever the day is named (2026-11-18, stage109): do it or skip it, the week is held either way.
   const opt = dayIsOptional(day);
@@ -11525,6 +11589,7 @@ document.addEventListener('keydown', ev => {
 // overview. switchDay() activates the right panel + recomputes progress.
 function openDayView(dayId) {
   if (startGate(dayId)) return;   // the course edition: the safety question first, the hold, the parent card (a programme without a start page: never)
+  if (testGate(dayId)) return;    // a test day: the ready list first (a programme with no testDay: never)
   // One session at a time: another unfinished day waits until the one under way is finished or stopped (activeDayId()).
   // A finished day still opens, to look at.
   const act = typeof DATA !== 'undefined' && DATA ? activeDayId() : null;
@@ -12432,7 +12497,8 @@ function renderExercise(ex, dayId, num, blockClass, blockTitle, blockRest) {
   // Nothing reads its text; .item-name is the key.
   const numBadge = num ? `<div class="ex-num">${String(num).padStart(2, '0')}</div>` : '';
   // Sets count drives how many rows the per-set log will render.
-  const setsCount = parseInt(rx.sets, 10) || 1;
+  const testId = isStandard && ex.testId && testOf(ex.testId) ? ex.testId : '';   // a test card (step 5a): each try is a set
+  const setsCount = testId ? testTries(testOf(testId)) : (parseInt(rx.sets, 10) || 1);
   // The same name a second time on this day keeps a set log of its own (logNameOf(), Saeed's two bikes, 2026-11-23).
   const occ = exOccurrence(dayDataOf(dayId), ex);
   // The prescribed reps ride along on the card for the set log's pre-filled reps
@@ -12452,7 +12518,7 @@ function renderExercise(ex, dayId, num, blockClass, blockTitle, blockRest) {
   // (paintAbout()). .ex-doneline is the finished row's summary
   // (paintDoneLines()). The dot is an empty span inside .item-name, so the name's text
   // (which every lookup reads) is unchanged.
-  return `<div class="checklist-item collapsed ${blockClass}" data-day="${dayId}" data-sets="${setsCount}"${occ > 1 ? ` data-occ="${occ}"` : ''} data-reps="${esc(repsData)}" data-dose="${esc(doseData)}"${rx.dose && rx.dose.side ? ' data-side="1"' : ''}${holdSec ? ` data-hold="${holdSec}"` : ''}${holdSec && rx.dose.side ? ' data-hold-side="1"' : ''} data-target="${esc(rx.rpe || '')}" data-exid="${esc(ex.exId || '')}"${altOn ? ` data-alt-key="${esc(ex._altKey)}"` : ''}>
+  return `<div class="checklist-item collapsed ${blockClass}" data-day="${dayId}" data-sets="${setsCount}"${testId ? ` data-test-id="${esc(testId)}"` : ''}${occ > 1 ? ` data-occ="${occ}"` : ''} data-reps="${esc(repsData)}" data-dose="${esc(doseData)}"${rx.dose && rx.dose.side ? ' data-side="1"' : ''}${holdSec ? ` data-hold="${holdSec}"` : ''}${holdSec && rx.dose.side ? ' data-hold-side="1"' : ''} data-target="${esc(rx.rpe || '')}" data-exid="${esc(ex.exId || '')}"${altOn ? ` data-alt-key="${esc(ex._altKey)}"` : ''}>
     <div class="item-main" onclick="onExerciseRowTap(event, this.parentElement, '${dayId}')">
       <div class="check-box" role="button" tabindex="0" aria-label="Tick every set" onclick="onCheckBoxTap(event, this.closest('.checklist-item'), '${dayId}')" onkeydown="onCheckBoxKey(event, this.closest('.checklist-item'), '${dayId}')"></div>
       <div class="item-body">
@@ -12471,6 +12537,7 @@ function renderExercise(ex, dayId, num, blockClass, blockTitle, blockRest) {
       ${noteHtml}
       <div class="lt-slot"></div>
       ${howHtml}
+      ${testId ? testPlayHTML(testId, dayId) : ''}
       ${logBlock}
       ${restBottom}
     </div>
@@ -12693,6 +12760,7 @@ function toggleCheckOnly(item, day) {
   if (rt && rt._hold) holdStop(rt);                                // ticked another way while its clock runs: the clock stops, or its 0 would untick it
   if (navigator.vibrate) navigator.vibrate(15);
   const isStandardWithSets = item.dataset.sets && !item.classList.contains('round-group');
+  if (isStandardWithSets && item.dataset.testId && !item.classList.contains('checked') && !testAllIn(item)) { testNeedValues(item); return; }   // a test card is ticked by its numbers (step 5a)
   // A first-timer's circle on a closed card opens it: ticking every set at once logs no weight and no RPE, so nothing to
   // remember. After the first finished session the circle is the as-written shortcut it always was. Only a card with a set
   // log to open: every card carries data-sets, and a warm-up row (no .ex-log) used to open on "Log each set…" with no
@@ -13344,6 +13412,7 @@ function topLayer() {
   if (document.querySelector('.hl-moment')) return closeMoment;   // a cycle's moment (Highlight Reel), the Welcome's recipe
   const vm = document.querySelector('.video-modal.is-open');
   if (vm) return () => window.VideoModal && window.VideoModal.close();
+  if (on('yoyoOverlay')) return yyBack;   // the Yo-Yo player (step 5a): a running test asks two taps
   if (on('crew-viewer')) return closeCrewPhoto;   // a photo from the crew, opened (it sits over the sheet)
   if (on('rallyOverlay')) return closeRally;   // the rest games sit over the rest timer
   if (on('splitOverlay')) return closeSplitStep;
@@ -13405,7 +13474,7 @@ function initBackNav() {
   // Every way a layer opens or closes goes through one of these nodes' class or hidden
   // attribute, so watching them catches all of them without touching each function.
   const mo = new MutationObserver(() => navSync());
-  ['rallyOverlay', 'splitOverlay', 'setsOverlay', 'holdOverlay', 'timerOverlay', 'readiness-overlay', 'hist-overlay', 'stepOverlay', 'day-view', 'crew-viewer'].forEach(id => {
+  ['rallyOverlay', 'splitOverlay', 'setsOverlay', 'holdOverlay', 'timerOverlay', 'readiness-overlay', 'hist-overlay', 'stepOverlay', 'day-view', 'crew-viewer', 'yoyoOverlay'].forEach(id => {
     const e = document.getElementById(id);
     if (e) mo.observe(e, { attributes: true, attributeFilter: ['class', 'hidden'] });
   });
@@ -19582,6 +19651,520 @@ function startHashPart(h) {
   const m = /^#start(?:\/(safety|whofor|u16|howto))?$/.exec(h || '');
   return m ? (m[1] || '') : null;
 }
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+//  THE TESTS (course move, step 5a; course/parity.json rows PLAN-06, TEST-02, TEST-03, TEST-06; Amir picked direction A, "Test cards")
+//  DORMANT: a programme with no `tests` and no test card is exactly what it was. The shapes are in SCHEMA.md (`tests`, `testDay`, `testId`, `<id>_tests`).
+//  · The test list is the programme's (`tests.list`, `tests.day`, every text with its `_fa` twin: faTwins()). A test day is an ordinary day marked
+//    `testDay: true` (it can be a week variant, `weeks: [4]`); each test on it is an exercise with `testId`.
+//  · A test card is a standard card of N sets, N = the test's tries, so the day's count, Guided, the rest screen and Done treat it like any card. Each try
+//    is a set whose box holds the number typed (the set log's own `t`, `x` for an extra box, and `d` when the try is in): NEVER `w` or `r`, so no reader of
+//    weights, reps, records, the Ceiling, last time, Footprint, share cards or the server's volume ever meets a test number (the walls are listed in
+//    docs/ref/program-app/67-course-tests.md). The session record marks the card `test: true` and writes its sets as ticks.
+//  · Each test day's number is saved in the athlete's own key `<id>_tests` = { "<testId>": [ { at, week, dayId, cycle, tries, extra, value, unit } ] }, one
+//    entry per test day (typing again replaces it). It syncs like every `<id>_` key. The coach's preview keeps it in memory.
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+function testsOf() { const t = typeof DATA !== 'undefined' && DATA && DATA.tests; return t && typeof t === 'object' ? t : null; }
+function testListOf() { const t = testsOf(); return t && Array.isArray(t.list) ? t.list.filter(x => x && typeof x === 'object' && typeof x.id === 'string' && x.id) : []; }
+function testOf(id) { return id ? testListOf().find(t => t.id === id) || null : null; }
+function testTries(t) { const n = parseInt(t && t.tries, 10); return n >= 1 && n <= 10 ? n : 3; }
+function testUnitWord(u) { return u === 's' ? 'seconds' : u === 'm' ? 'metres' : 'cm'; }
+// A number typed in a try box: Persian or Arabic digits, a decimal comma or point.
+function testFold(v) {
+  let x = normDigits(v).replace(/,/g, '.').replace(/[^0-9.]/g, '');
+  const i = x.indexOf('.');
+  if (i >= 0) x = x.slice(0, i + 1) + x.slice(i + 1).replace(/\./g, '');
+  return x.slice(0, 7);
+}
+function testNum(s) { const x = testFold(s == null ? '' : s); if (x === '' || x === '.') return null; const v = parseFloat(x); return isFinite(v) ? v : null; }
+function testFmt(unit, x) { return unit === 's' ? String(Math.round(x * 100) / 100) : String(Math.round(x * 10) / 10); }
+// The number a set of tries makes, by the test's rule: best (the biggest when up is better, the smallest when down is), avg, or one (the single value).
+// Null until every try is in.
+function testValueOf(t, tries) {
+  if (!t) return null;
+  const all = Array.isArray(tries) ? tries.slice(0, testTries(t)) : [];
+  if (all.length < testTries(t)) return null;
+  const v = all.map(testNum);
+  if (v.some(x => x == null)) return null;
+  const x = t.rule === 'avg' ? v.reduce((a, b) => a + b, 0) / v.length : t.rule === 'one' ? v[0] : (t.better === 'down' ? Math.min.apply(null, v) : Math.max.apply(null, v));
+  return t.unit === 's' ? Math.round(x * 100) / 100 : Math.round(x * 10) / 10;
+}
+function testsKey() { return ATHLETE_ID + '_tests'; }
+function testsLoad() {
+  if (window.IS_PREVIEW) return testsLoad.mem || {};   // the coach's preview writes nothing
+  try { const o = JSON.parse(localStorage.getItem(testsKey()) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; }
+}
+function testsSave(o) {
+  if (window.IS_PREVIEW) { testsLoad.mem = o; return; }
+  try { localStorage.setItem(testsKey(), JSON.stringify(o)); } catch (e) { /* storage full: the tries are still in the set log */ }
+}
+function testEntries(id) {
+  const a = testsLoad()[id];
+  return Array.isArray(a) ? a.filter(e => e && typeof e === 'object' && isFinite(e.value)).slice().sort((x, y) => String(x.at || '').localeCompare(String(y.at || ''))) : [];
+}
+function testWeekNow() { return typeof DATA_WEEK === 'number' ? DATA_WEEK : 1; }
+function testCycleNow() { return DATA && Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0; }
+function testAge() {
+  const a = DATA && DATA.athlete, n = Number(a && a.age), y = Number(a && a.birthYear);
+  return n > 0 && n < 100 ? n : y > 1900 ? new Date().getFullYear() - y : null;
+}
+// How much a test must move to be more than a normal day: real.n, real.n18 from 18 years old when the programme knows the age.
+function testReal(t) {
+  const r = (t && t.real) || {}, n = Number(r.n) > 0 ? Number(r.n) : 0, n18 = Number(r.n18) > 0 ? Number(r.n18) : 0, age = testAge();
+  return age != null && age >= 18 && n18 ? n18 : n;
+}
+// Saves (or, with no value, takes away) THIS test day's entry.
+function testRecord(t, dayId, tries, extra, value) {
+  const o = testsLoad(), cur = Array.isArray(o[t.id]) ? o[t.id].slice() : [], wk = testWeekNow(), cyc = testCycleNow();
+  const i = cur.findIndex(e => e && String(e.dayId) === String(dayId) && e.week === wk && (e.cycle == null || e.cycle === cyc));
+  if (value == null) { if (i < 0) return; cur.splice(i, 1); }
+  else {
+    const e = { at: ymdLocal(new Date()), week: wk, dayId: String(dayId), cycle: cyc, tries, extra, value, unit: t.unit };
+    if (i >= 0) cur[i] = e; else cur.push(e);
+  }
+  o[t.id] = cur;
+  testsSave(o);
+}
+// The start number: the average of the week-0 days (the two closest, when there are three), else the first entry the athlete ever made.
+// `skip` leaves out one test day's own entry (the one being judged).
+function testBaseline(id, skip) {
+  const es = testEntries(id).filter(e => !(skip && String(e.dayId) === String(skip.dayId) && e.week === skip.week && (e.cycle == null || skip.cycle == null || e.cycle === skip.cycle)));
+  if (!es.length) return null;
+  const z = es.filter(e => e.week === 0).map(e => e.value);
+  if (!z.length) return es[0].value;
+  if (z.length === 1) return z[0];
+  let best = [z[0], z[1]];
+  for (let i = 0; i < z.length; i++) for (let j = i + 1; j < z.length; j++) if (Math.abs(z[i] - z[j]) < Math.abs(best[0] - best[1])) best = [z[i], z[j]];
+  const t = testOf(id), m = (best[0] + best[1]) / 2;
+  return t && t.unit === 's' ? Math.round(m * 100) / 100 : Math.round(m * 10) / 10;
+}
+// Two week-0 days that differ by more than a real change: a third day is needed (part 5b draws the ask).
+function testBaselineGap(id) {
+  const t = testOf(id), z = testEntries(id).filter(e => e.week === 0);
+  return !!t && z.length === 2 && Math.abs(z[0].value - z[1].value) > testReal(t);
+}
+function testVerdict(id, value, ctx) {
+  const t = testOf(id);
+  if (!t || value == null) return null;
+  const wk = ctx && ctx.week != null ? ctx.week : testWeekNow();
+  const base = wk === 0 ? null : testBaseline(id, ctx && ctx.skip);
+  if (base == null) return { diff: null, real: false, text: 'Your start number' };
+  const dec = t.unit === 's' ? 100 : 10, diff = Math.round((value - base) * dec) / dec, w = testUnitWord(t.unit);
+  const good = t.better === 'down' ? diff < 0 : diff > 0, big = Math.abs(diff) >= testReal(t) && diff !== 0;
+  const num = (diff > 0 ? '+' : diff < 0 ? '−' : '') + testFmt(t.unit, Math.abs(diff));
+  if (big && good) return { diff, real: true, text: num + ' ' + w + ' from your start (' + testFmt(t.unit, base) + '): a real change' };
+  if (big) return { diff, real: false, worse: true, text: num + ' ' + w + ' from your start (' + testFmt(t.unit, base) + '): a real drop. Check sleep and load, then test again.' };
+  return { diff, real: false, text: num + ' ' + w + ': inside a normal day, keep going' };
+}
+// Which exercise names are test cards in this programme (every week's variant of every day), and how many tests a day holds.
+let _tnMemo = { src: null, set: {} };
+function testNameOf(name) {
+  const src = (typeof DATA_SRC !== 'undefined' && DATA_SRC) || (typeof DATA !== 'undefined' && DATA);
+  if (!src || !src.tests || !name) return false;
+  if (_tnMemo.src !== src) {
+    const set = {};
+    ((src.workouts && src.workouts.days) || []).forEach(d => ((d && d.blocks) || []).forEach(b => ((b && b.exercises) || []).forEach(ex => { if (ex && ex.testId) set[histNorm(ex.name)] = 1; })));
+    _tnMemo = { src, set };
+  }
+  return !!_tnMemo.set[histNorm(name)];
+}
+function testCountOf(day) {
+  let n = 0;
+  ((day && day.blocks) || []).forEach(b => ((b && b.exercises) || []).forEach(ex => { if (ex && ex.testId && testOf(ex.testId)) n++; }));
+  return n;
+}
+// adoptPlan(): a test card is a standard card with as many sets as the test has tries, whatever the programme wrote.
+function applyTestSets(prog) {
+  const days = prog && prog.workouts && prog.workouts.days, list = prog && prog.tests && prog.tests.list;
+  if (!Array.isArray(days) || !Array.isArray(list) || !list.length) return prog;
+  const tries = id => { const t = list.find(x => x && x.id === id); return t ? testTries(t) : 0; };
+  const bad = ex => !!(ex && ex.testId && tries(ex.testId) && (ex.type !== 'standard' || parseInt(ex.rx && ex.rx.sets, 10) !== tries(ex.testId)));
+  if (!days.some(d => !!d && (d.blocks || []).some(b => ((b && b.exercises) || []).some(bad)))) return prog;
+  const out = prog === DATA_SRC ? JSON.parse(JSON.stringify(prog)) : prog;
+  out.workouts.days.forEach(d => ((d && d.blocks) || []).forEach(b => ((b && b.exercises) || []).forEach(ex => {
+    if (!bad(ex)) return;
+    ex.type = 'standard';
+    ex.rx = Object.assign({}, ex.rx, { sets: tries(ex.testId) });
+  })));
+  return out;
+}
+
+// ── THE READY LIST (openDayView(), after startGate()) ──
+// A test day opens on a sheet first: the conditions as tick rows, "One isn't true? Test on the next good day", a green start that waits for every tick, and a quiet
+// Not today. Ticked once, it stays done for the day's session (in memory only: a day under way or finished is never stopped, and nothing is saved).
+function testGate(dayId) {
+  const d = dayDataOf(dayId);
+  if (!d || d.testDay !== true || !testListOf().length) return false;
+  if (activeDayId() === String(dayId)) return false;
+  if (completedHere(localStorage.getItem(ATHLETE_ID + '_completed_d' + dayId))) return false;
+  if (testGate.ok[String(dayId)]) return false;
+  openTestReady(dayId);
+  return true;
+}
+testGate.ok = {};
+function openTestReady(dayId) {
+  const T = testsOf();
+  if (!T) return;
+  const day = T.day || {}, ready = _csList(day.ready), order = _csList(day.order), u16 = planVersionOf(DATA_SRC || DATA) === 'u16';
+  const rules = (order.length || _csText(day.orderNote) || _csText(day.split))
+    ? '<details class="cs-fold" id="tr-rules"><summary><span class="cs-fl">Order and rests</span></summary><div class="cs-fold-b">'
+      + (order.length ? '<ol class="cs-ul">' + order.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' : '')
+      + (_csText(day.orderNote) ? '<p class="cs-p">' + esc(_csText(day.orderNote)) + '</p>' : '')
+      + (_csText(day.split) ? '<p class="cs-p">' + esc(_csText(day.split)) + '</p>' : '') + '</div></details>' : '';
+  const m = _csShow(_csHero('Test day', _csText(day.title) || 'Test day', _csText(day.intro))
+    + '<section class="ax-band cs-band">'
+    + (ready.length ? '<h3 class="cs-sec">Only test today if all of these are true</h3><div class="tr-list">'
+      + ready.map(t => '<label class="cs-tick"><input type="checkbox" class="tr-t"><span>' + esc(t) + '</span></label>').join('') + '</div>' : '')
+    + (_csText(day.readyNote) ? '<p class="cs-p tr-note">' + esc(_csText(day.readyNote)) + '</p>' : '')
+    + (u16 ? '<p class="cs-adult">An adult is with you, start to finish.</p>' : '')
+    + rules
+    + '<button type="button" class="cs-btn cs-ok" id="tr-go"' + (ready.length ? ' disabled' : '') + '>All true, start</button>'
+    + '<button type="button" class="cs-link" id="tr-no">Not today</button></section>');
+  if (!m) return;
+  const go = m.querySelector('#tr-go'), ticks = Array.from(m.querySelectorAll('.tr-t'));
+  const sync = () => { go.disabled = !ticks.every(t => t.checked); };
+  ticks.forEach(t => t.addEventListener('change', sync));
+  go.addEventListener('click', () => { if (go.disabled) return; testGate.ok[String(dayId)] = true; closeHistorySheet(); openDayView(dayId); });
+  m.querySelector('#tr-no').addEventListener('click', () => closeHistorySheet());
+}
+
+// ── THE GUIDE (TEST-02): the card's ⓘ ──
+function testBlockHTML(x) {
+  if (Array.isArray(x)) { const l = _csList(x); return l.length ? '<ul class="cs-ul">' + l.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : ''; }
+  return _csText(x) ? '<p class="cs-p">' + esc(_csText(x)) + '</p>' : '';
+}
+function openTestGuide(id) {
+  const t = testOf(id);
+  if (!t) return;
+  const g = t.guide && typeof t.guide === 'object' ? t.guide : {};
+  const sec = (key, title, html) => html ? '<h3 class="cs-sec" data-sec="' + key + '">' + title + '</h3>' + html : '';
+  const box = h => h ? '<div class="tg-box" tabindex="0">' + h + '</div>' : '';
+  const steps = _csList(g.steps);
+  const stepsHTML = steps.length ? '<ol class="cs-how">' + steps.map((s, i) => '<li><span class="cs-n">' + (i + 1) + '</span><span class="cs-hb"><span class="cs-t tg-step">' + esc(s) + '</span></span></li>').join('') + '</ol>' : '';
+  const tables = (Array.isArray(g.tables) ? g.tables : []).filter(x => x && Array.isArray(x.rows) && x.rows.length).map(x =>
+    (_csText(x.title) ? '<h4 class="cs-flags-h">' + esc(_csText(x.title)) + '</h4>' : '') + '<div class="tg-tw" tabindex="0"><table class="tg-table">'
+    + (Array.isArray(x.cols) ? '<thead><tr>' + x.cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead>' : '')
+    + '<tbody>' + x.rows.map(r => '<tr>' + (Array.isArray(r) ? r : [r]).map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>').join('');
+  const unit = testUnitWord(t.unit), tn = testTries(t);
+  const m = _csShow(_csHero('Test guide', String(t.name || id), '')
+    + '<section class="ax-band cs-band">'
+    + '<p class="tg-facts"><span>' + (tn === 1 ? '1 try' : tn + ' tries') + '</span><span>' + esc(unit) + '</span><span>'
+    + (t.rule === 'avg' ? 'the average counts' : t.rule === 'one' ? 'one number' : t.better === 'down' ? 'the lowest counts' : 'the best counts') + '</span></p>'
+    + sec('why', 'Why this test', testBlockHTML(g.why))
+    + (_csText(g.caution) ? '<div class="tg-warn" data-sec="caution"><h4>Caution</h4><p class="cs-p">' + esc(_csText(g.caution)) + '</p></div>' : '')
+    + sec('equipment', 'What you need', testBlockHTML(g.equipment))
+    + sec('setup', 'Set up', testBlockHTML(g.setup))
+    + sec('helper', 'The helper\'s job', testBlockHTML(g.helper))
+    + sec('steps', 'The steps', stepsHTML)
+    + sec('tries', 'How many tries', testBlockHTML(g.tries))
+    + sec('record', 'What to write down', testBlockHTML(g.record))
+    + sec('mistakes', 'Mistakes that spoil it', testBlockHTML(g.mistakes))
+    + sec('standard', 'Keep it the same', box(testBlockHTML(g.standard)))
+    + sec('clearChange', 'What is a real change?', box(testBlockHTML(g.clearChange)))
+    + sec('when', 'When to test', box(testBlockHTML(g.when)))
+    + sec('tables', 'Tables', tables)
+    + '<button type="button" class="cs-btn cs-ok" id="tg-close">Close</button></section>');
+  if (!m) return;
+  m.querySelector('#tg-close').addEventListener('click', () => closeHistorySheet());
+}
+// The ⓘ of a test card: always there, always the guide.
+function paintTestAbout(card) {
+  const row = card.querySelector('.item-name-row');
+  if (row && !card.querySelector('.ex-about')) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ex-about'; b.textContent = 'i';
+    b.setAttribute('aria-label', 'Test guide');
+    b.addEventListener('click', ev => { ev.stopPropagation(); openTestGuide(card.dataset.testId); });
+    row.appendChild(b);
+  }
+  if (STEP && STEP.homeCard === card) paintStepAbout();
+}
+function testPlayHTML(testId, dayId) {
+  const t = testOf(testId);
+  return t && (t.player === 'yoyo-ir1' || t.player === 'yo-yo-ir1')
+    ? '<div class="tl-play-w"><button type="button" class="cs-btn cs-ok tl-play" data-test="' + esc(testId) + '" data-day="' + esc(dayId) + '" onclick="yyOpen(event, this)">Play the beeps</button></div>' : '';
+}
+
+// ── THE CARD'S BODY: N try boxes, the extra boxes above them, the number and what it says ──
+function testAllIn(card) {
+  const t = testOf(card.dataset.testId);
+  return !!t && testValueOf(t, loadSetLog(logNameOf(card), parseInt(card.dataset.sets, 10) || 1, card.dataset.day).map(s => s.t)) != null;
+}
+function testNeedValues(card) {
+  if (card.classList.contains('collapsed')) foldCard(card, true);
+  const d = cardDetail(card), rows = d ? Array.from(d.querySelectorAll('.tl-row')) : [];
+  const cur = loadSetLog(logNameOf(card), parseInt(card.dataset.sets, 10) || 1, card.dataset.day);
+  const i = cur.findIndex(s => testNum(s.t) == null), inp = rows[i >= 0 ? i : 0] && rows[i >= 0 ? i : 0].querySelector('.tl-in');
+  if (inp) inp.focus({ preventScroll: false });
+  aaToast('Type each try first. A try is done when its number is in.', { kicker: 'Test' });
+}
+function testDoneLine(card) {
+  const t = testOf(card.dataset.testId);
+  const v = t ? testValueOf(t, loadSetLog(logNameOf(card), parseInt(card.dataset.sets, 10) || 1, card.dataset.day).map(s => s.t)) : null;
+  return v == null ? 'done' : testFmt(t.unit, v) + ' ' + testUnitWord(t.unit);
+}
+function attachTestLog(card) {
+  const t = testOf(card.dataset.testId);
+  if (!t) { attachSetLog(card); return; }
+  const logNm = logNameOf(card), total = parseInt(card.dataset.sets, 10) || 1, day = card.dataset.day;
+  const unit = testUnitWord(t.unit), extras = (Array.isArray(t.extra) ? t.extra : []).filter(x => x && typeof x.key === 'string' && x.key);
+  const wrap = document.createElement('div');
+  wrap.className = 'ex-set-log no-kg tl-wrap';
+  wrap.addEventListener('click', e => e.stopPropagation());
+  const cur0 = loadSetLog(logNm, total, day);
+  let html = extras.map((x, k) => '<div class="tl-xrow"><label class="tl-xl" for="tlx-' + esc(day) + '-' + esc(t.id) + '-' + k + '">' + esc(String(x.label || x.key)) + '</label>'
+    + '<input class="tl-in tl-x" id="tlx-' + esc(day) + '-' + esc(t.id) + '-' + k + '" data-key="' + esc(x.key) + '" type="text" inputmode="decimal" autocomplete="off" aria-label="' + esc(String(x.label || x.key)) + '">'
+    + '<span class="tl-uw">' + esc(testUnitWord(x.unit || t.unit)) + '</span></div>').join('');
+  cur0.forEach((s, i) => {
+    html += '<div class="ex-set-row tl-row" data-set-idx="' + i + '"><div class="ex-set-num">' + (i + 1) + '</div>'
+      + '<div class="tl-box"><input class="tl-in" type="text" inputmode="decimal" autocomplete="off" maxlength="7" aria-label="Try ' + (i + 1) + ', in ' + esc(unit) + '"></div>'
+      + '<span class="tl-uw">' + esc(unit) + '</span>'
+      + '<button class="ex-set-check" type="button" aria-label="Try ' + (i + 1) + ' is in"></button></div>';
+  });
+  html += '<div class="tl-result" hidden><div class="tl-big"><span class="tl-n"></span><span class="tl-u"></span></div><div class="tl-verdict"></div></div>';
+  wrap.innerHTML = html;
+  logSlotFor(card).appendChild(wrap);
+  const rows = Array.from(wrap.querySelectorAll('.tl-row')), xs = Array.from(wrap.querySelectorAll('.tl-x'));
+  const res = wrap.querySelector('.tl-result');
+  function paint() {
+    const cur = loadSetLog(logNm, total, day), liveIdx = cur.findIndex(s => !s.d);
+    rows.forEach((row, i) => {
+      const s = cur[i] || {}, inp = row.querySelector('.tl-in');
+      row.classList.toggle('done', !!s.d);
+      row.classList.toggle('live', i === liveIdx);
+      if (inp !== document.activeElement && inp.value !== (s.t || '')) inp.value = s.t || '';
+    });
+    xs.forEach(inp => { const v = cur[0] && cur[0].x && cur[0].x[inp.dataset.key]; if (inp !== document.activeElement && inp.value !== (v == null ? '' : String(v))) inp.value = v == null ? '' : String(v); });
+    const value = testValueOf(t, cur.map(s => s.t));
+    res.hidden = value == null;
+    if (value != null) {
+      res.querySelector('.tl-n').textContent = testFmt(t.unit, value);
+      res.querySelector('.tl-u').textContent = unit;
+      const v = testVerdict(t.id, value, { week: testWeekNow(), skip: { dayId: day, week: testWeekNow(), cycle: testCycleNow() } });
+      const vd = res.querySelector('.tl-verdict');
+      vd.textContent = v ? v.text : '';
+      vd.classList.toggle('is-real', !!(v && v.real));
+      vd.classList.toggle('is-worse', !!(v && v.worse));
+    }
+  }
+  card._paintSets = () => paint();
+  const save = cur => {
+    saveSetLogValue(logNm, cur, day);
+    const x = {};
+    extras.forEach(e => { const n = testNum(cur[0] && cur[0].x && cur[0].x[e.key]); if (n != null) x[e.key] = n; });
+    const value = testValueOf(t, cur.map(s => s.t));
+    testRecord(t, day, value == null ? [] : cur.map(s => testNum(s.t)), x, value);
+  };
+  // A try typed: it is done while it holds a number. (Also how the Yo-Yo player fills its card: card._testSet(0, '1240').)
+  const setTry = (idx, raw) => {
+    const v = testFold(raw), cur = loadSetLog(logNm, total, day);
+    cur[idx] = cur[idx] || { w: '', n: '', r: '', d: false };
+    cur[idx].t = v; cur[idx].d = testNum(v) != null;
+    save(cur); paint(); syncExerciseCheck(card, cur);
+    return v;
+  };
+  card._testSet = (idx, raw) => { setTry(idx, raw); const inp = rows[idx] && rows[idx].querySelector('.tl-in'); if (inp && inp !== document.activeElement) inp.value = testFold(raw); };
+  rows.forEach((row, idx) => {
+    const inp = row.querySelector('.tl-in');
+    inp.addEventListener('input', () => { const v = setTry(idx, inp.value); if (v !== inp.value) inp.value = v; });
+    row.querySelector('.ex-set-check').addEventListener('click', ev => {
+      ev.stopPropagation();
+      const pre = loadSetLog(logNm, total, day)[idx] || {};
+      if (!pre.d && testNum(pre.t) == null) { inp.focus(); aaToast('Type the number first, then tick.', { kicker: 'Test' }); return; }
+      const cur = loadSetLog(logNm, total, day);
+      cur[idx].d = !cur[idx].d;
+      save(cur); paint(); syncExerciseCheck(card, cur);
+      if (navigator.vibrate) navigator.vibrate(12);
+      if (cur[idx].d) offerClock(card.dataset.day);
+    });
+  });
+  xs.forEach(inp => inp.addEventListener('input', () => {
+    const v = testFold(inp.value); if (v !== inp.value) inp.value = v;
+    const cur = loadSetLog(logNm, total, day);
+    cur[0].x = Object.assign({}, cur[0].x, { [inp.dataset.key]: v });
+    if (v === '') delete cur[0].x[inp.dataset.key];
+    save(cur); paint();
+  }));
+  paint();
+}
+
+// ── THE YO-YO PLAYER (TEST-06) ──
+// Beeps on the published Yo-Yo IR1 timetable (Bangsbo 2008): [level, km/h, shuttles]. One shuttle = 2 × 20 m, then 10 s of active recovery (2 × 5 m jog).
+// Ported from the course app's player; the clock is Date.now() against a start stamp (never a counter), so a screen that dims, or a phone that stutters, comes
+// back on the right second; only the beeps depend on the audio clock, scheduled a second and a half ahead. The screen is kept on (its own lock, as Guided's).
+// The distance lands on the card's one try the moment the test ends and again at every ± one shuttle.
+const YOYO_LEVELS = [[5, 10, 1], [9, 12, 1], [11, 13, 2], [12, 13.5, 3], [13, 14, 4], [14, 14.5, 8], [15, 15, 8], [16, 15.5, 8], [17, 16, 8], [18, 16.5, 8],
+  [19, 17, 8], [20, 17.5, 8], [21, 18, 8], [22, 18.5, 8], [23, 19, 8]];
+const YOYO_RECOVERY = 10, YOYO_COUNTDOWN = 5;
+const YY = { running: false, finished: false, t0: 0, runs: [], events: [], next: 0, tick: null, result: 0, armed: 0, test: '', day: '', lock: null };
+function yoyoPlan() {
+  const runs = []; let t = YOYO_COUNTDOWN, dist = 0;
+  YOYO_LEVELS.forEach(([lv, kmh, n]) => {
+    const leg = 72 / kmh;   // seconds per 20 m at this speed
+    for (let b = 1; b <= n; b++) {
+      dist += 40;
+      runs.push({ lv, b, n, kmh, go: t, turn: t + leg, home: t + 2 * leg, dist, newLevel: b === 1 });
+      t += 2 * leg + YOYO_RECOVERY;
+    }
+  });
+  return runs;
+}
+function yoyoEvents(runs) {
+  const ev = [];
+  runs.forEach(r => {
+    [3, 2, 1].forEach(k => ev.push({ t: r.go - k, f: 520, d: 0.08, v: 0.25 }));   // get ready
+    if (r.newLevel) { ev.push({ t: r.go, f: 1175, d: 0.16, v: 0.9 }); ev.push({ t: r.go + 0.2, f: 1175, d: 0.16, v: 0.9 }); }   // a new level: two high beeps
+    else ev.push({ t: r.go, f: 880, d: 0.3, v: 0.9 });
+    ev.push({ t: r.turn, f: 880, d: 0.3, v: 0.9 });
+    ev.push({ t: r.home, f: 880, d: 0.3, v: 0.9 });
+  });
+  return ev.sort((a, b) => a.t - b.t);
+}
+function yyTone(at, freq, dur, vol) {
+  if (!_restAC) return;
+  try {
+    const o = _restAC.createOscillator(), g = _restAC.createGain();
+    o.type = 'sine'; o.frequency.value = freq; o.connect(g); g.connect(_restAC.destination);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(vol, at + 0.015);
+    g.gain.setValueAtTime(vol, at + dur - 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.start(at); o.stop(at + dur + 0.02);
+  } catch (e) {}
+}
+async function yyWake(on) {
+  try {
+    if (!on) { const l = YY.lock; YY.lock = null; if (l) await l.release(); return; }
+    if (YY.lock || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+    const l = await navigator.wakeLock.request('screen');
+    if (!YY.running) { l.release(); return; }
+    YY.lock = l;
+    l.addEventListener('release', () => { if (YY.lock === l) YY.lock = null; });
+  } catch (e) { YY.lock = null; }
+}
+document.addEventListener('visibilitychange', () => {
+  if (!YY.running || document.visibilityState !== 'visible') return;
+  yyWake(true);
+  if (_restAC && _restAC.state === 'suspended') _restAC.resume();
+  yyLoop();
+});
+function yyNow() { return (Date.now() - YY.t0) / 1000; }
+function yyState(now) {
+  const R = YY.runs;
+  if (now < R[0].go) return { phase: 'count', left: R[0].go - now, r: R[0], done: 0 };
+  let i = 0; while (i + 1 < R.length && R[i + 1].go <= now) i++;
+  const r = R[i], done = now >= r.home ? i + 1 : i;
+  if (now < r.turn) return { phase: 'out', left: r.turn - now, r, done };
+  if (now < r.home) return { phase: 'back', left: r.home - now, r, done };
+  const nx = R[i + 1];
+  return { phase: 'rest', left: nx ? nx.go - now : 0, r: nx || r, next: !!nx, done };
+}
+function yyEl() { return document.getElementById('yoyoOverlay'); }
+function yyShell(inner, ph) {
+  const el = yyEl();
+  if (!el) return null;
+  el.dataset.phase = ph || '';
+  el.innerHTML = '<div class="yy-top"><button type="button" class="yy-x" aria-label="Close">✕</button></div><div class="yy-body">' + inner + '</div>';
+  el.classList.add('visible');
+  document.body.style.overflow = 'hidden';
+  el.querySelector('.yy-x').addEventListener('click', yyBack);
+  return el;
+}
+function yyOpen(ev, btn) {
+  if (ev) ev.stopPropagation();
+  YY.test = btn.dataset.test; YY.day = btn.dataset.day;
+  restAudioPrime();   // the tap is the gesture the sound needs
+  yyIntro();
+}
+function yyIntro() {
+  const el = yyShell('<div class="yy-level">Yo-Yo IR1 test</div><div class="yy-phase">Stand behind the start line</div>'
+    + '<p class="yy-hint">Turn the volume up and test the sound. The screen stays on until the test ends: do not leave this page. The helper counts the warnings and taps End the test twice after your second late arrival.</p>'
+    + '<button type="button" class="yy-b ghost" id="yy-snd">Test the sound</button><button type="button" class="yy-b go" id="yy-go">Start the test</button>', '');
+  if (!el) return;
+  el.querySelector('#yy-snd').addEventListener('click', () => { restAudioPrime(); const n = _restAC ? _restAC.currentTime + 0.05 : 0; [0, 0.45, 0.9].forEach(k => yyTone(n + k, 880, 0.3, 0.9)); });
+  el.querySelector('#yy-go').addEventListener('click', yyStart);
+}
+function yyStart() {
+  restAudioPrime();
+  YY.runs = yoyoPlan(); YY.events = yoyoEvents(YY.runs); YY.next = 0;
+  YY.t0 = Date.now() + 300; YY.running = true; YY.finished = false; YY.armed = 0;
+  const el = yyShell('<div class="yy-level"></div><div class="yy-speed"></div><div class="yy-left" role="timer"></div><div class="yy-phase"></div>'
+    + '<div class="yy-dist-l">Distance done</div><div class="yy-dist"></div><button type="button" class="yy-b stop" id="yy-stop">End the test</button>', 'count');
+  if (!el) return;
+  el.querySelector('#yy-stop').addEventListener('click', yyStopTap);
+  yyWake(true);
+  YY.tick = setInterval(yyLoop, 100);
+  yyLoop();
+}
+function yyPaint(now) {
+  const el = yyEl();
+  if (!el || !YY.running) return;
+  const st = yyState(now), r = st.r;
+  const label = { count: 'Get ready, behind the start line', out: 'Run to the 20 m line', back: 'Run back to the start line', rest: 'Recovery: jog to the 5 m line and back' }[st.phase];
+  el.dataset.phase = st.phase;
+  const set = (s, v) => { const n = el.querySelector(s); if (n && n.textContent !== v) n.textContent = v; };
+  set('.yy-phase', label);
+  set('.yy-left', Math.max(0, st.left).toFixed(1));
+  set('.yy-level', (st.phase === 'rest' && st.next ? 'Next: level ' : 'Level ') + r.lv + ', shuttle ' + r.b + ' of ' + r.n);
+  set('.yy-speed', r.kmh + ' km/h');
+  set('.yy-dist', st.done * 40 + ' m');
+}
+function yyLoop() {
+  if (!YY.running) return;
+  const now = yyNow();
+  while (YY.next < YY.events.length && YY.events[YY.next].t < now + 1.5) {
+    const e = YY.events[YY.next++];
+    if (e.t >= now - 0.05 && _restAC) yyTone(_restAC.currentTime + Math.max(0, e.t - now), e.f, e.d, e.v);
+  }
+  yyPaint(now);
+  if (now > YY.runs[YY.runs.length - 1].home + 1) yyStop(true);
+}
+// Two taps, so a brush against the screen cannot end a test: the first arms, a second within 3 s ends it.
+function yyStopTap() {
+  if (!YY.running) return;
+  const b = document.getElementById('yy-stop');
+  if (YY.armed && Date.now() - YY.armed < 3000) { YY.armed = 0; yyStop(false); return; }
+  YY.armed = Date.now();
+  if (b) { b.textContent = 'Tap again to end the test'; setTimeout(() => { if (YY.running && b.isConnected) b.textContent = 'End the test'; }, 3000); }
+}
+// After the second late arrival the last shuttle whose end beep has passed was the missed one: it counts one less (the helper can add it back with +).
+function yyStop(finished) {
+  if (!YY.running) return;
+  const now = yyNow();
+  YY.running = false; clearInterval(YY.tick); YY.tick = null;
+  yyWake(false);
+  const done = now < YY.runs[0].go ? 0 : yyState(now).done;
+  YY.finished = !!finished;
+  YY.result = finished ? done : Math.max(0, done - 1);
+  yyResult();
+}
+function yyCard() { return document.querySelector('.checklist-item[data-test-id="' + YY.test + '"][data-day="' + YY.day + '"]'); }
+function yySave() { const c = yyCard(); if (c && c._testSet) c._testSet(0, String(YY.result * 40)); }
+function yyResult() {
+  yySave();
+  const R = YY.runs, n = YY.result, r = n > 0 ? R[n - 1] : null, dist = n * 40;
+  const el = yyShell('<div class="yy-phase">' + (YY.finished ? 'All levels done!' : 'The test is over') + '</div>'
+    + '<p class="yy-hint">Put the distance on the last shuttle that finished on time.</p>'
+    + '<div class="yy-adj"><button type="button" id="yy-m" aria-label="40 metres less">− 40</button><div class="yy-big">' + dist + '<small> m</small></div><button type="button" id="yy-p" aria-label="40 metres more">+ 40</button></div>'
+    + '<div class="yy-level">' + (r ? 'Last level: ' + r.lv + '.' + r.b : 'No shuttle finished yet') + '</div>'
+    + (r ? '<div class="yy-vo2">VO2max estimate ≈ ' + (dist * 0.0084 + 36.4).toFixed(1) + '</div><div class="yy-unit">ml of oxygen per kg per minute</div>' : '')
+    + '<p class="yy-note">The estimate comes from Bangsbo\'s formula and can be a few units off for one person. To compare with yourself, use the distance. The distance is saved on the card.</p>'
+    + '<button type="button" class="yy-b go" id="yy-done">Close</button>', 'rest');
+  if (!el) return;
+  el.querySelector('#yy-m').addEventListener('click', () => { YY.result = Math.max(0, YY.result - 1); yyResult(); });
+  el.querySelector('#yy-p').addEventListener('click', () => { YY.result = Math.min(R.length, YY.result + 1); yyResult(); });
+  el.querySelector('#yy-done').addEventListener('click', yyClose);
+}
+function yyClose() {
+  const el = yyEl();
+  if (el) { el.classList.remove('visible'); el.innerHTML = ''; el.dataset.phase = ''; }
+  document.body.style.overflow = STEP ? 'hidden' : '';   // Guided keeps the page still
+}
+// Back and ✕ (topLayer()): a running test asks two taps; anything else closes.
+function yyBack() {
+  if (YY.running) { yyStopTap(); return; }
+  yyClose();
+}
+
 // People's names in Farsi on a Farsi phone (2026-11-21, Amir: "in farsi version, people name should be in farsi as well"; stage114
 // get_names_fa(): this athlete's own name and their crew's, as each is drawn). The phone's copy first, so the first screen already
 // has them, then the server's. Only the screen changes (assets/js/i18n.js addNames()): DATA, the session reports and everything
@@ -20650,7 +21233,7 @@ function footprintOf(s, ctx) {
     if (en && kinds.indexOf(en.impact) >= 0) impact += n;
   };
   (Array.isArray(s.log) ? s.log : []).forEach(e => {
-    if (!e || prep(e.block)) return;
+    if (!e || e.test || prep(e.block)) return;   // a test card (step 5a) is never training volume
     if (e.circuit) {   // a round counts once it is rated (the record keeps only the rated rounds), once for each movement in it
       const rounds = (Array.isArray(e.rounds) ? e.rounds : []).filter(r => r && r.r).length;
       if (rounds) (Array.isArray(e.items) ? e.items : []).forEach(it => tally(it && it.name ? spineOf(it.name) : null, rounds));
@@ -20673,7 +21256,7 @@ function footprintOf(s, ctx) {
       const hr = num(h.rpe), hm = num(h.mins);
       if (d0 - d <= B.usual_days && hr != null && hm != null && hm > 0) loads.push(hr * hm);
       if (d0 - d <= R.new.days) (Array.isArray(h.log) ? h.log : []).forEach(e => {
-        if (e && !e.circuit && !prep(e.block) && (Array.isArray(e.sets) ? e.sets : []).some(logged)) seen.add(norm(e.ex));
+        if (e && !e.test && !e.circuit && !prep(e.block) && (Array.isArray(e.sets) ? e.sets : []).some(logged)) seen.add(norm(e.ex));
       });
     });
     if (loads.length >= B.usual_min) {
@@ -20717,7 +21300,7 @@ function footprintOfDay(day) {
     const D = buildSessionData(day);
     if (!D) return null;
     const cw = cycleWeekInfo(currentCycle());
-    return footprintOf({ date: sessionDateFor(day), rpe: D.sRpe, mins: D.hasDur ? D.durMin : null, fin: finOf(day), log: D.log },
+    return footprintOf({ date: sessionDateFor(day), rpe: D.sRpe, mins: D.hasDur ? D.durMin : null, fin: finOf(day), log: D.log.filter(e => !(e && e.test)) },
       fpCtx(cw && !cw.before && !cw.after ? cw.wk : null));
   } catch (e) { return null; }
 }
@@ -23361,6 +23944,7 @@ function paintDoneLines(day) {
   });
 }
 function doneLineText(card) {
+  if (card.dataset.testId) return testDoneLine(card);
   const d = cardDetail(card);
   if (card.classList.contains('round-group') || !(d && d.querySelector('.ex-set-log'))) {
     const base = numLineText(card.querySelector('.ex-numline'));
@@ -25236,7 +25820,10 @@ function buildSessionData(day) {
       // reps the athlete TYPED; it just never invents one for a bare tick.
       const repsKind = data.kind === 'sets' && !!(rxOf(ex).dose && rxOf(ex).dose.kind === 'reps');
       if (data.kind === 'sets') {
-        log.push({ ex: ex.name, block: block.title || '', reps: planned,
+        const tid = ex.testId && testOf(ex.testId) ? ex.testId : '';   // a test card (step 5a): ticks only, never a weight or reps; `test: true` keeps it out of every reader of volume
+        log.push(tid ? { ex: ex.name, block: block.title || '', reps: null, test: true,
+          sets: data.log.map(s => ({ w: '', n: null, r: '', d: !!s.d })), note: data.n || '' }
+        : { ex: ex.name, block: block.title || '', reps: planned,
           sets: data.log.map(s => ({ w: s.w || '', n: setReps(s, planned), r: s.r || '', d: !!s.d })),
           note: data.n || '' });
       } else if (data.kind === 'circuit') {
@@ -25247,7 +25834,7 @@ function buildSessionData(day) {
       if (data.kind === 'sets' && data.log.length) {
         data.log.forEach((s, i) => {
           const bits = [];
-          if (s.w) bits.push(s.w);
+          if (s.w && !(ex.testId && testOf(ex.testId))) bits.push(s.w);
           // Reps as "×5", written only for a set that was actually logged. coach.html's
           // parseSetLine() reads the × back out — change the two together.
           const nDone = setReps(s, planned);
@@ -25295,7 +25882,7 @@ async function recordSessionToCloud(day) {
   // Personal Records follow the session record, on every save of it (finish, a later
   // RPE or note, send), under the date the server files it by. They stay on the
   // phone, so the demo gets them too; nothing below this line runs in the demo.
-  fillRecordsFrom([{ date: completedOn, entries: D.log }], true);
+  fillRecordsFrom([{ date: completedOn, entries: D.log.filter(e => !(e && e.test)) }], true);
   if (window.IS_DEMO) return;
   const base = {
     p_athlete_id:   ATHLETE_ID,
@@ -26196,6 +26783,7 @@ function oneHandedCable(e) {
   return eq.some(x => /cable/i.test(String(x))) && /(?:single|one)[- ]?(?:arm|hand|handed)\b/i.test(String((e && e.name) || ''));
 }
 function recordsItself(name, exId) {
+  if (testNameOf(name)) return false;   // a test card never files a record (step 5a)
   const e = spineFor(name, exId);
   if (!e || (e.impact || 'none') !== 'none') return false;
   return !!RECORD_PATTERNS[e.pattern] || (e.pattern === 'isolation' && oneHandedCable(e));
@@ -26771,6 +27359,7 @@ function perHand(card) {
 }
 function unitHead(card, unit) { return unit !== 'plates' && perHand(card) ? unit + ' / hand' : unit; }
 function paintKgCol(card) {
+  if (card.dataset.testId) return;   // a test card has no weight box
   const d = cardDetail(card);
   const wrap = d && d.querySelector('.ex-set-log');
   if (!wrap) return;
@@ -26993,7 +27582,7 @@ function initSetOrRPE() {
       attachCircuitLog(card);
     } else {
       // Standard exercise — the per-set table. (The estimate under it went, REC-01.)
-      attachSetLog(card);
+      if (card.dataset.testId) attachTestLog(card); else attachSetLog(card);
     }
     paintLastTime(card);
   });
@@ -28471,6 +29060,7 @@ function stepAfterDone() {
 function paintTimerLog(row, item) {
   const tl = document.getElementById('timerLog');
   if (!tl || !row) return;
+  if (row.classList.contains('tl-row')) { tl.innerHTML = ''; tl.dataset.ready = ''; return; }   // a test try asks nothing on the rest screen (step 5a)
   const repsIn = row.querySelector('.ex-set-reps');
   // The weight (WK-01, 2026-09-27): the set's OWN weight box, so typing here saves and fills
   // the empty sets below exactly as the card does. Not for work with no kg box (paintKgCol()).
@@ -28694,7 +29284,7 @@ function histFromRows(rows) {
     rpe: r.session_rpe == null || r.session_rpe === '' ? null : r.session_rpe,
     mins: r.duration_min == null || r.duration_min === '' ? null : r.duration_min,
     fin: typeof r.fin === 'string' ? r.fin : '',
-    entries: Array.isArray(r.log) ? r.log : parseSummaryLog(r.summary)
+    entries: (Array.isArray(r.log) ? r.log : parseSummaryLog(r.summary)).filter(e => !(e && (e.test || testNameOf(e.ex))))   // a test card is no training history (step 5a)
   })).filter(s => s.date);
 }
 
@@ -28884,6 +29474,7 @@ function paintLastTime(card) {
   if (!card || !card.querySelector('.item-name')) return;
   const detail = cardDetail(card);
   if (detail) detail.querySelectorAll('.lt-strip, .lt-ghost, .lt-door').forEach(el => el.remove());
+  if (card.dataset.testId) { paintAbout(card); return; }   // a test card has no last time, no history door and no First time line (step 5a)
   if (HIST == null) return;                       // not loaded yet — draw nothing rather than "first time"
   const name = card.querySelector('.item-name').textContent.trim();
   const isCircuit = card.classList.contains('round-group');
@@ -29624,6 +30215,7 @@ function paintAbout(card) {
   if (!card || card.classList.contains('round-group')) return;
   const nameEl = card.querySelector('.item-name');
   if (!nameEl) return;
+  if (card.dataset.testId) { paintTestAbout(card); return; }   // a test card's ⓘ opens the test's guide (step 5a)
   const name = nameEl.textContent.trim();
   const entry = SPINE ? spineFor(name, card.dataset.exid) : null;
   const why = whyOfCard(card);

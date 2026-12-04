@@ -1,0 +1,109 @@
+{
+  "area": "Course move, step 5a (2026-12-04): the test day's ready list, the test cards (try boxes, the number, the verdict), the test guide sheet and the Yo-Yo player. The tests' own words (names, the ready list, every part of a guide) come from the programme's `_fa` twins, not from here. Formal (شما), plain words, short sentences. Drafts until Amir has read them.",
+  "exact": {
+    "Test day": "روز آزمون",
+    "Only test today if all of these are true": "فقط اگر همهٔ این‌ها درست است امروز آزمون بدهید",
+    "All true, start": "همه درست است، شروع کنیم",
+    "Not today": "امروز نه",
+    "Order and rests": "ترتیب و استراحت‌ها",
+    "Test guide": "راهنمای آزمون",
+    "Why this test": "چرا این آزمون",
+    "Caution": "احتیاط",
+    "What you need": "چه چیزی لازم دارید",
+    "Set up": "آماده‌سازی",
+    "The helper's job": "کار همراه شما",
+    "The steps": "مراحل",
+    "How many tries": "چند بار تلاش",
+    "What to write down": "چه چیزی را بنویسید",
+    "Mistakes that spoil it": "اشتباه‌هایی که آزمون را خراب می‌کنند",
+    "Keep it the same": "هر بار یکسان انجام دهید",
+    "What is a real change?": "تغییر واقعی یعنی چه؟",
+    "When to test": "چه موقع آزمون بدهید",
+    "Tables": "جدول‌ها",
+    "the average counts": "میانگین حساب می‌شود",
+    "one number": "یک عدد",
+    "the lowest counts": "کمترین حساب می‌شود",
+    "the best counts": "بهترین حساب می‌شود",
+    "cm": "سانتی‌متر",
+    "seconds": "ثانیه",
+    "metres": "متر",
+    "Test": "آزمون",
+    "Type each try first. A try is done when its number is in.": "اول عدد هر تلاش را بنویسید. وقتی عدد نوشته شد، آن تلاش انجام شده است.",
+    "Type the number first, then tick.": "اول عدد را بنویسید، بعد تیک بزنید.",
+    "Your start number": "عدد شروع شما",
+    "Play the beeps": "بوق‌ها را پخش کن",
+    "Yo-Yo IR1 test": "آزمون یو-یو IR1",
+    "Stand behind the start line": "پشت خط شروع بایستید",
+    "Turn the volume up and test the sound. The screen stays on until the test ends: do not leave this page. The helper counts the warnings and taps End the test twice after your second late arrival.": "صدا را بلند کنید و آن را امتحان کنید. صفحه تا پایان آزمون روشن می‌ماند: از این صفحه بیرون نروید. همراه شما اخطارها را می‌شمارد و بعد از دومین دیر رسیدن شما، دو بار روی «پایان آزمون» می‌زند.",
+    "Test the sound": "امتحان صدا",
+    "Start the test": "شروع آزمون",
+    "Get ready, behind the start line": "آماده شوید، پشت خط شروع",
+    "Run to the 20 m line": "تا خط ۲۰ متری بدوید",
+    "Run back to the start line": "به خط شروع برگردید",
+    "Recovery: jog to the 5 m line and back": "استراحت فعال: آرام تا خط ۵ متری بدوید و برگردید",
+    "Distance done": "مسافت انجام‌شده",
+    "End the test": "پایان آزمون",
+    "Tap again to end the test": "برای پایان آزمون دوباره بزنید",
+    "All levels done!": "همهٔ سطح‌ها تمام شد!",
+    "The test is over": "آزمون تمام شد",
+    "Put the distance on the last shuttle that finished on time.": "مسافت را روی آخرین رفت‌وبرگشتی بگذارید که سر وقت تمام شد.",
+    "No shuttle finished yet": "هنوز هیچ رفت‌وبرگشتی تمام نشده",
+    "ml of oxygen per kg per minute": "میلی‌لیتر اکسیژن به‌ازای هر کیلوگرم در دقیقه",
+    "The estimate comes from Bangsbo's formula and can be a few units off for one person. To compare with yourself, use the distance. The distance is saved on the card.": "این برآورد از فرمول بنگسبو می‌آید و برای یک نفر ممکن است چند واحد خطا داشته باشد. برای مقایسه با خودتان از مسافت استفاده کنید. مسافت روی کارت ذخیره می‌شود."
+  },
+  "patterns": [
+    [
+      "([+−]?[\\d.]+) (cm|seconds|metres) from your start \\(([\\d.]+)\\): a real change",
+      "{n1} {t2} از عدد شروع شما ({n3}): تغییر واقعی"
+    ],
+    [
+      "([+−]?[\\d.]+) (cm|seconds|metres) from your start \\(([\\d.]+)\\): a real drop\\. Check sleep and load, then test again\\.",
+      "{n1} {t2} از عدد شروع شما ({n3}): افت واقعی. خواب و فشار تمرین را بررسی کنید، بعد دوباره آزمون بدهید."
+    ],
+    [
+      "([+−]?[\\d.]+) (cm|seconds|metres): inside a normal day, keep going",
+      "{n1} {t2}: در حد تغییر یک روز عادی است، ادامه دهید"
+    ],
+    [
+      "([\\d.]+) (cm|seconds|metres)",
+      "{n1} {t2}"
+    ],
+    [
+      "(\\d+) tests?",
+      "{n1} آزمون"
+    ],
+    [
+      "(\\d+) tries",
+      "{n1} تلاش"
+    ],
+    [
+      "(\\d+) try",
+      "{n1} تلاش"
+    ],
+    [
+      "Level (\\d+), shuttle (\\d+) of (\\d+)",
+      "سطح {n1}، رفت‌وبرگشت {n2} از {n3}"
+    ],
+    [
+      "Next: level (\\d+), shuttle (\\d+) of (\\d+)",
+      "بعدی: سطح {n1}، رفت‌وبرگشت {n2} از {n3}"
+    ],
+    [
+      "Last level: (\\d+)\\.(\\d+)",
+      "آخرین سطح: {n1}.{n2}"
+    ],
+    [
+      "([\\d.]+) km/h",
+      "{n1} کیلومتر بر ساعت"
+    ],
+    [
+      "(\\d+) m",
+      "{n1} متر"
+    ],
+    [
+      "VO2max estimate ≈ ([\\d.]+)",
+      "برآورد VO2max ≈ {n1}"
+    ]
+  ],
+  "keep": []
+}

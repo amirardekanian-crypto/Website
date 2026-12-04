@@ -307,7 +307,9 @@
    "status": "build",
    "step": 5,
    "checks": [
-    "parity:test-day-week"
+    "parity:test-day-week",
+    "parity:test-walls",
+    "parity:test-dormant"
    ],
    "decided": "Amir, 2026-12-01: \"the tests, as we talked about should have the same warm-up and same instruction\""
   },

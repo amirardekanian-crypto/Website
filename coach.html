@@ -5779,7 +5779,7 @@ function footprintOfC(s, ctx) {
     if (en && kinds.indexOf(en.impact) >= 0) impact += n;
   };
   (Array.isArray(s.log) ? s.log : []).forEach(e => {
-    if (!e || prep(e.block)) return;
+    if (!e || e.test || prep(e.block)) return;   // a test card (step 5a) is never training volume
     if (e.circuit) {   // a round counts once it is rated (the record keeps only the rated rounds), once for each movement in it
       const rounds = (Array.isArray(e.rounds) ? e.rounds : []).filter(r => r && r.r).length;
       if (rounds) (Array.isArray(e.items) ? e.items : []).forEach(it => tally(it && it.name ? spineOf(it.name) : null, rounds));
@@ -5802,7 +5802,7 @@ function footprintOfC(s, ctx) {
       const hr = num(h.rpe), hm = num(h.mins);
       if (d0 - d <= B.usual_days && hr != null && hm != null && hm > 0) loads.push(hr * hm);
       if (d0 - d <= R.new.days) (Array.isArray(h.log) ? h.log : []).forEach(e => {
-        if (e && !e.circuit && !prep(e.block) && (Array.isArray(e.sets) ? e.sets : []).some(logged)) seen.add(norm(e.ex));
+        if (e && !e.test && !e.circuit && !prep(e.block) && (Array.isArray(e.sets) ? e.sets : []).some(logged)) seen.add(norm(e.ex));
       });
     });
     if (loads.length >= B.usual_min) {
