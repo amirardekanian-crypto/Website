@@ -30,6 +30,9 @@ const circle = (p, name, i = 0) => `${H.card(name)}.querySelectorAll('.ex-set-ro
 const state = (p, name, i = 0) => p.evaluate(`(() => { const b = ${circle(p, name, i)}; const r = b.closest('.ex-set-row'); return { holding: b.classList.contains('holding'), text: b.textContent, done: r.classList.contains('done'), hold: b.style.getPropertyValue('--hold'), label: b.getAttribute('aria-label') }; })()`);
 const clickCircle = async (p, name, i = 0) => { await p.evaluate(`${circle(p, name, i)}.scrollIntoView({ block: 'center' })`); await p.waitForTimeout(100);
   const h = await p.evaluateHandle(`${circle(p, name, i)}`); await h.asElement().click(); };
+// The Timer button starts the clock on the next set not ticked (holdStartTap(), 2026-12-04); the circle only ticks.
+const startTimer = async (p, name) => { await p.evaluate(`${H.card(name)}.querySelector('.hold-start').scrollIntoView({ block: 'center' })`); await p.waitForTimeout(100);
+  const h = await p.evaluateHandle(`${H.card(name)}.querySelector('.hold-start')`); await h.asElement().click(); };
 const buzzes = p => p.evaluate(() => window.__buzz.slice());
 const screen = p => p.evaluate(() => { const o = document.getElementById('holdOverlay'), d = document.getElementById('holdDisplay'), r = d.getBoundingClientRect();
   return { open: o.classList.contains('visible'), waiting: o.classList.contains('waiting'), num: d.textContent, h: r.height, fs: parseFloat(getComputedStyle(d).fontSize),
@@ -47,7 +50,7 @@ async function spy(p) { await p.evaluate(() => { window.__buzz = []; navigator.v
     await openCard(p, FRONT); await spy(p);
     const ds = await p.evaluate(`({ plank: ${H.card(FRONT)}.dataset.hold, side: ${H.card(PLANK)}.dataset.holdSide, sq: ${H.card(SQ)}.dataset.hold || '', sqSide: ${H.card(PLANK)}.dataset.hold })`);
     t.check('a time dose carries its seconds on the card, a rep lift carries none', ds.plank === '2' && ds.sqSide === '2' && ds.side === '1' && ds.sq === '', JSON.stringify(ds));
-    await clickCircle(p, FRONT);
+    await startTimer(p, FRONT);
     await p.waitForTimeout(300);
     let s = await state(p, FRONT);
     t.check('a tap on a hold\'s circle starts with 3-2-1: 3 is in it, the ring is empty, the set is not ticked', s.holding && s.text === '3' && !s.done && /get ready/.test(s.label) && parseFloat(s.hold) === 0, JSON.stringify(s));
@@ -65,7 +68,7 @@ async function spy(p) { await p.evaluate(() => { window.__buzz = []; navigator.v
     t.check('the screen\'s Stop stops it, the screen closes: no tick, the circle is back to a plain circle', !s.holding && s.text === '' && !s.done && /Mark set 1 done/.test(s.label), JSON.stringify(s));
     t.check('…and stopping it buzzed nothing', (await buzzes(p)).length === 0);
     t.check('…and the hold screen is gone', !(await screen(p)).open);
-    await clickCircle(p, FRONT);
+    await startTimer(p, FRONT);
     await p.waitForTimeout(5700);
     s = await state(p, FRONT);
     t.check('left alone, the hold ends by itself and the set ticks', !s.holding && s.done, JSON.stringify(s));
@@ -82,7 +85,7 @@ async function spy(p) { await p.evaluate(() => { window.__buzz = []; navigator.v
     await openCard(p, PLANK); await spy(p);
     const toastText = () => p.evaluate(() => { const e = document.getElementById('aaToast'); return e && !e.hidden ? e.textContent : null; });
     const waiting = (i = 0) => p.evaluate(`${circle(p, PLANK, i)}.classList.contains('waiting')`);
-    await clickCircle(p, PLANK);
+    await startTimer(p, PLANK);
     await p.waitForTimeout(5600);
     s = await state(p, PLANK);
     sc = await screen(p);
@@ -107,7 +110,7 @@ async function spy(p) { await p.evaluate(() => { window.__buzz = []; navigator.v
     t.check('…then ticks the set, after a buzz at the end of each side', !s.holding && s.done && b2.filter(x => x === 220).length === 2, JSON.stringify([s, b2]));
     t.check('…and the tick opens no rest (the rest is the athlete\'s own tap)', !(await p.evaluate(() => document.getElementById('timerOverlay').classList.contains('visible'))));
     // set 2: Stop during side 2's 3-2-1, ✕ while waiting, and the phone's Back
-    await clickCircle(p, PLANK, 1);
+    await startTimer(p, PLANK);
     await p.waitForTimeout(5600);
     t.check('set 2 waits after side 1 too', await waiting(1) && (await screen(p)).waiting);
     await p.click('#holdGoBtn');
@@ -116,13 +119,13 @@ async function spy(p) { await p.evaluate(() => { window.__buzz = []; navigator.v
     await p.waitForTimeout(200);
     s = await state(p, PLANK, 1);
     t.check('Stop during side 2\'s 3-2-1 stops it: nothing ticked, the screen closed', !s.holding && !s.done && !(await screen(p)).open, JSON.stringify(s));
-    await clickCircle(p, PLANK, 1);
+    await startTimer(p, PLANK);
     await p.waitForTimeout(5600);
     await p.click('#holdXBtn');
     await p.waitForTimeout(200);
     s = await state(p, PLANK, 1);
     t.check('✕ stops a waiting hold: nothing ticked, a plain circle, the screen closed', !s.holding && !s.done && !await waiting(1) && s.text === '' && !(await screen(p)).open, JSON.stringify(s));
-    await clickCircle(p, PLANK, 1);
+    await startTimer(p, PLANK);
     await p.waitForTimeout(400);
     await p.evaluate(() => { const f = topLayer(); if (f) f(); });
     await p.waitForTimeout(200);
@@ -144,7 +147,7 @@ async function spy(p) { await p.evaluate(() => { window.__buzz = []; navigator.v
     const { ctx, p } = await open(browser);
     await p.emulateMedia({ reducedMotion: 'reduce' });
     await openCard(p, FRONT);
-    await clickCircle(p, FRONT);
+    await startTimer(p, FRONT);
     await p.waitForTimeout(3400);
     const s = await state(p, FRONT);
     const q = await p.evaluate(`${circle(p, FRONT)}.classList.contains('quiet')`);
@@ -170,16 +173,16 @@ async function spy(p) { await p.evaluate(() => { window.__buzz = []; navigator.v
     const g = () => p.evaluate(() => { const r = document.querySelector('#step-scroll .ex-set-row.step-current') || document.querySelector('#step-scroll .ex-set-row'); const b = r.querySelector('.ex-set-check'); return { shown: !!b && b.getBoundingClientRect().width > 0, holding: b.classList.contains('holding'), text: b.textContent, done: r.classList.contains('done') }; });
     let s = await g();
     t.check('Guided shows the same circle on a hold', s.shown, JSON.stringify(s));
-    await p.evaluate(() => { document.querySelector('#step-scroll .ex-set-row.step-current .ex-set-check').click(); });
+    await p.evaluate(() => { document.querySelector('#step-scroll .hold-start').click(); });
     await p.waitForTimeout(300);
     s = await g();
-    t.check('Guided: a tap on the circle counts it (3-2-1 in it first), not ticked', s.holding && s.text === '3' && !s.done, JSON.stringify(s));
+    t.check('Guided: the Timer button counts it (3-2-1 in it first), not ticked', s.holding && s.text === '3' && !s.done, JSON.stringify(s));
     await p.waitForTimeout(5500);
     s = await g();
     t.check('Guided: at 0 the set ticks', !s.holding && s.done, JSON.stringify(s));
     await p.evaluate(n => { const i = STEP.seq.findIndex(x => x.name === n && x.setI === 1); STEP.pos = i; renderStep(); }, FRONT);
     await p.waitForTimeout(300);
-    await p.evaluate(() => { document.querySelector('#step-scroll .ex-set-row.step-current .ex-set-check').click(); });
+    await p.evaluate(() => { document.querySelector('#step-scroll .hold-start').click(); });
     await p.waitForTimeout(300);
     await p.evaluate(() => stepPrimary());
     await p.waitForTimeout(300);
