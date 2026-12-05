@@ -736,6 +736,9 @@ moment) is the earlier pitch *The lesson arrives when it matters*, not a new ide
 | 183 | The Ceiling's Body-Weight Line for Everyone | Step 5 gave the course's Log a max form "× body weight"; 1:1 athletes log body weight too and could see "1.6 × body weight" on every max (needs an Inbox note) | TEST-05 | pitched 2026-12-05 (from the course move's step 5) |
 | 184 | The Test Day Share Card | A Highlight Reel card for a finished test day: the five numbers and how many are real changes, for Instagram | TEST-03 | pitched 2026-12-05 (from the course move's step 5) |
 | 185 | The Coach Sees the Results | coach.html's athlete page shows the buyer's My results (start number, each test day, the verdicts) read from `<id>_tests`, so Amir can answer a guarantee claim from one screen | TEST-03 | pitched 2026-12-05 (from the course move's step 5) |
+| 186 | The Lesson on the Session | A session can name its lesson (the warm-up lesson on the first ramp day, the match lessons before a tournament week) and shows one quiet row to it, so the best of direction B rides on A | LEARN-01 | pitched 2026-12-05 (from the course move's step 6) |
+| 187 | A Reading List for 1:1 | Amir picks three Playbook reads per cycle for a 1:1 athlete and they show as a short Your reading track with ticks, on the same engine (needs an Inbox note) | LEARN-01 | pitched 2026-12-05 (from the course move's step 6) |
+| 188 | The Coach Sees What Was Read | coach.html's athlete page shows lessons read and the last one, from `<id>_lessons`, so Amir can point a buyer at the lesson they skipped | LEARN-01 | pitched 2026-12-05 (from the course move's step 6) |
 
 ## Grown out of deep-dives
 
