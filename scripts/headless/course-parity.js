@@ -203,6 +203,19 @@ Object.assign(IMPLEMENTED, require('./course-parity-step5.js').CHECKS5);
 Object.assign(IMPLEMENTED, require('./course-parity-step6.js').CHECKS6);
 // Step 7 (course move): the exercise library's chips, pills and Farsi search, the About sheet's course rows, the VPN line, the pills' Farsi words (course-parity-step7.js).
 Object.assign(IMPLEMENTED, require('./course-parity-step7.js').CHECKS7);
+// Step 8a (course move): the public course demo, program.html?course=demo (course-parity-step8.js: demo-buy, demo-events, demo-dormant) and step 8b, the course on the phone (offline-course, course-art-offline).
+Object.assign(IMPLEMENTED, require('./course-parity-step8.js').CHECKS8);
+// demo-locks: the demo's server side keeps its promise (supabase/stage135_course_demo.sql, proven on a throwaway PostgreSQL in PGlite with a made-up master by
+// course-demo-sql.mjs). No browser. PGlite is not a dependency of the repo: the script finds it in $TEMP/pglite (or PGLITE); without it the check fails and says how to install it.
+IMPLEMENTED['demo-locks'] = async () => {
+  const r = require('child_process').spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'headless', 'course-demo-sql.mjs')], { cwd: ROOT, encoding: 'utf8', timeout: 5 * 60 * 1000, maxBuffer: 16 << 20 });
+  const out = String(r.stdout || '') + String(r.stderr || '');
+  const res = out.match(/RESULT (\d+) passed, (\d+) failed/);
+  if (!res) return { pass: false, detail: 'the PGlite script gave no result (npm install @electric-sql/pglite --prefix "$TEMP/pglite"): ' + out.trim().slice(-300) };
+  const fails = out.split('\n').filter(l => /^\s+FAIL/.test(l)).map(l => l.trim()).slice(0, 4);
+  const ok = r.status === 0 && res[2] === '0';
+  return { pass: ok, detail: ok ? `ok, ${res[1]} assertions on the stage file (a made-up master, two shapes)` : `${res[2]} failed: ` + fails.join(' | ') };
+};
 // look-font: the Farsi font is there offline. The exact font URL assets/js/i18n.js asks for must be in sw.js's SHELL
 // (cache-first by full URL), or a phone that never opened Farsi online has no Farsi letters offline. No browser needed.
 IMPLEMENTED['look-font'] = async () => {

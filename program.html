@@ -48,7 +48,10 @@
     // Public demo mode: a sample athlete anyone can explore from the marketing
     // site. Disables the coach email, shows a demo banner, and skips the
     // install nag. Detected purely from the ?client=demo URL.
-    window.IS_DEMO = (client === 'demo');
+    // The course demo (course move step 8a): program.html?course=demo, no sign-in, the real course edition from the server's course_demo(). It is
+    // a demo too (IS_DEMO), so every guard that keeps a demo from writing, syncing or signing in holds; IS_COURSE_DEMO adds only what is its own.
+    window.IS_COURSE_DEMO = (params.get('course') === 'demo' && !client);
+    window.IS_DEMO = (client === 'demo') || window.IS_COURSE_DEMO;
     // Coach preview: Amir opening an athlete's app from coach.html to see exactly
     // what they see. Loads their REAL programme (get_program lets the coach read
     // any athlete) but must never write — without this, clicking a set or a note
@@ -189,7 +192,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=58"></script>
+<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=60"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -4563,6 +4566,8 @@
   #lib-playbook { padding-bottom: 110px; }
   .wl-empty { padding: 40px var(--g); text-align: center; font: 400 var(--fs-body)/1.6 'Barlow', sans-serif; color: var(--grey); }
   .pb-empty { padding: 56px var(--g); text-align: center; font: 400 var(--fs-body)/1.6 'Barlow', sans-serif; color: var(--grey); }
+  .pb-empty.co-gap { padding: 20px var(--g); }   /* the course is not on this phone yet (step 8b): inside Your course, not a whole empty pane */
+  .co-gap strong { display: block; color: var(--ink); font-weight: 600; }
 
   /* One look for every list row on the Library's paper (a shelf's sessions, a category's reads): a hairline between rows (none above
      the first), no box. The name is Barlow 600 at the lead size, what it is for in Barlow grey, then one mono line, and a grey ›. */
@@ -5997,6 +6002,20 @@
   .wk-tile.is-done.is-test small { color: var(--mint); }
   .wk-tile:active { filter: brightness(.94); }
   .wk-tile:focus-visible { outline: 2px solid var(--green-ink); outline-offset: 2px; }
+  /* ── THE COURSE DEMO (course move step 8a, Amir: "Locked in place"): a lock where a thing is shut, the open counts, the sheet's two buttons ── */
+  .cd-lock { display: inline-flex; align-items: center; flex: none; color: var(--grey); }
+  .cd-lock svg { width: 16px; height: 16px; }
+  .wk-tile.is-lock { border-style: dashed; color: var(--grey); }
+  .wk-tile.is-lock small { display: inline-flex; align-items: center; justify-content: center; }
+  .lz-row.is-lock .sr-name, .ts-row.is-lock b { color: var(--grey); }
+  .ts-a:has(.cd-lock) { display: inline-flex; align-items: center; }
+  #home-overview .dc-row .dc-ar:has(.cd-lock) { display: flex; justify-content: flex-end; }
+  .hrow-a:has(.cd-lock) { display: inline-flex; align-items: center; }
+  .cd-count { margin: -4px var(--g, 16px) 12px; font: 700 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
+  .cs-band .cd-count { margin: 0 0 12px; }
+  .cs-btn.cd-a { text-decoration: none; }
+  .cs-btn.cd-ghost { border: 2px solid var(--hair); background: transparent; color: var(--ink); }
+  .cd-in { color: var(--green-ink); font-weight: 700; text-decoration: underline; }
   .road-arch { margin-bottom: 8px; }
   /* Home: "Week 3 of 17", a door beside This Week's heading (a 44 px target that takes no height from the line) */
   .wk-home { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -14px 0; padding: 0 4px; border: 0; background: none; cursor: pointer; -webkit-appearance: none; appearance: none;
@@ -9022,6 +9041,7 @@ function savePlanCopy(id, data) {
 function dropPlanCopy() {
   if (window.IS_DEMO || window.IS_PREVIEW) return;   // never touched from either
   try { _lsRawRemove(PLAN_COPY_KEY); } catch (e) {}
+  courseOfflineDrop();   // the course's lessons kept on the phone go with the plan (step 8b)
 }
 
 // What a get_program answer means here: 'ok' (a plan), 'no' (a refusal, or no plan
@@ -9316,6 +9336,7 @@ setTimeout(() => bootStuck('nothing answered in ' + Math.round(BOOT_CEILING_MS /
 
   // Article/workout deep-links are public — fall back to demo when no client set.
   if (!clientId && (params.get('article') || params.get('workout'))) clientId = 'demo';
+  if (window.IS_COURSE_DEMO) clientId = 'course-demo';   // a local-only id: nothing under it syncs (no session is asked, no server write is made)
 
   // A signed-in athlete needs no ?client= at all — their session says who they are.
   // This runs before the secret-link path so that once someone has a login, the
@@ -9369,6 +9390,7 @@ setTimeout(() => bootStuck('nothing answered in ' + Math.round(BOOT_CEILING_MS /
       // The language pill (2026-12-03, Amir: "they may not be able to find the change language button"): it offers the OTHER language in its
       // own script, and a tap is Settings → Language for this phone (AAI18N.setLang() saves it and reloads). translate="no": the word lists never touch it.
       const dl = document.getElementById('demo-lang');
+      if (window.IS_COURSE_DEMO) courseDemoBar(db);   // the buy bar: "Course demo · Week 1 open" and Buy, in this one place
       if (dl && window.AAI18N && AAI18N.setLang) {
         const toFa = !AAI18N.fa;
         dl.textContent = toFa ? 'فارسی' : 'English';
@@ -9435,7 +9457,14 @@ setTimeout(() => bootStuck('nothing answered in ' + Math.round(BOOT_CEILING_MS /
     DATA = fastCopy.data;
     PLAN_OFFLINE = { id: fastCopy.id, at: fastCopy.at, raw: JSON.stringify(fastCopy.data), fast: true };
   }
-  if (!fastCopy) try {
+  if (window.IS_COURSE_DEMO) {
+    // The course demo: the free parts whole and every other item as a stub marked locked (course_demo(), stage135). No phone copy, no key.
+    DATA = await courseDemoLoad();
+    if (!DATA) { courseDemoFailed(); return; }
+    planAnswer = 'ok';
+    cdTrack('Demo opened');
+  }
+  if (!fastCopy && !window.IS_COURSE_DEMO) try {
     const sb = await _sbReady();
     if (sb) {
       // Timed, for the same reason habits.html times its copy: a stalled fetch
@@ -9536,7 +9565,8 @@ setTimeout(() => bootStuck('nothing answered in ' + Math.round(BOOT_CEILING_MS /
   loadSpineCache();
   if (!SPINE) { try { await _withTimeout(refreshSpine(), 2500); } catch (_) { /* no videos this open */ } }
 
-  if (window.IS_DEMO) dateDemoCycles(DATA);
+  if (window.IS_COURSE_DEMO) courseDemoPrep(DATA);
+  else if (window.IS_DEMO) dateDemoCycles(DATA);
   // The ONE place the loaded programme becomes the plan of this week (every source above: the server, the phone's copy, the
   // local file, the demo and the coach's preview). A programme with no weekly fields comes through as the very same object.
   adoptPlan(DATA);
@@ -9582,7 +9612,7 @@ setTimeout(() => bootStuck('nothing answered in ' + Math.round(BOOT_CEILING_MS /
   themeBoot();   // the stored pick, or the phone's own dark mode until a pick is made (B32)
 
   const _currentCycle = (DATA.cycles || [])[DATA.currentCycleIndex || 0];
-  document.title = `${DATA.athlete.firstName} ${DATA.athlete.lastName}${_currentCycle ? ' — ' + _currentCycle.name : ''}`;
+  document.title = window.IS_COURSE_DEMO ? 'Course demo' : `${DATA.athlete.firstName} ${DATA.athlete.lastName}${_currentCycle ? ' — ' + _currentCycle.name : ''}`;
 
   // If an exercise was renamed since last time, bring its weights and notes onto
   // the new name — the storage key is the display name, so a rename orphans them
@@ -9655,6 +9685,7 @@ setTimeout(() => bootStuck('nothing answered in ' + Math.round(BOOT_CEILING_MS /
     _appUp = true;                 // the app is on screen: the boot nets stand down
     document.getElementById('screen-home').classList.add('active');
     maybeWelcome();
+    if (courseOfflineOn()) courseOfflineBoot();   // the course's lessons onto the phone, quietly (step 8b)
     altReopen();   // a choice of lift was just switched: back on that card (SESS-08)
     maybeHighlightMoment();   // a cycle or the roadmap just complete: its moment, once (Highlight Reel; never over the Welcome)
     maybeRewardMoment('open');   // Career Mode phase 3: a reward's moment, only from an answer received in this run (so none from the phone's copy here)
@@ -9919,6 +9950,8 @@ function acctIc(kind) {
     crew: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16zM10 20a2 2 0 0 0 4 0"/>',
     bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16zM10 20a2 2 0 0 0 4 0"/>',   // Reminders (the row had no drawing)
     course: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>',   // Your course: a book
+    offline: '<path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/>',   // Saved for offline, not yet: a download
+    offlineDone: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',   // ...and done: a tick
     person: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/>',
     game: '<circle cx="12" cy="12" r="9"/><path d="M4.2 7.5c4.5 1.5 4.5 7.5 0 9M19.8 7.5c-4.5 1.5-4.5 7.5 0 9"/>',   // Your game: a ball
     sees: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',   // What the crew sees: an eye
@@ -9986,6 +10019,7 @@ function openAccount(e) {
       ${install}
       ${versionDoorHTML()}
       ${courseDoorHTML()}
+      ${courseOfflineRowHTML()}
       ${pushReady() ? door('acct-push', 'bell', 'Reminders') : ''}
       ${crewOn() && !pages && !u13 ? door('acct-crew', 'sees', 'What the crew sees') : ''}
       ${door('acct-help', 'help', 'How the app works')}
@@ -10019,6 +10053,8 @@ function openAccount(e) {
   if (ver) ver.addEventListener('click', () => openVersionSheet());   // ‹ Back returns here
   const crs = document.getElementById('acct-course');
   if (crs) crs.addEventListener('click', () => openStartPage());   // the course's start page, ‹ Back returns here
+  const cof = document.getElementById('acct-offline');
+  if (cof) { cof.addEventListener('click', () => { if (COFF.st === 'idle') courseOfflineSync(true); }); courseOfflineRefresh(); }   // Saved for offline: a tap tries again when it is not saved
   const pg = document.getElementById('acct-page');
   if (pg) pg.addEventListener('click', () => { closeHistorySheet(); openPlayer('me'); });   // your own page, ← back to the screen you were on
   const crw = document.getElementById('acct-crew');
@@ -10503,7 +10539,7 @@ function paintRoad() {
   wrap.querySelectorAll('.road-unit').forEach(u => { const r = u.closest('.road-row'); if (r) (wasUnits[r.dataset.cycle] = wasUnits[r.dataset.cycle] || {})[u.dataset.k] = u.classList.contains('is-open'); });
   const hist = Array.isArray(DATA.programHistory) ? DATA.programHistory : [];
   const nWhy = whyList().length;
-  paintInto(wrap, `<h2 class="prog-sec">Game Plan</h2><div class="road">` + cycles.map((c, i) => {
+  paintInto(wrap, `<h2 class="prog-sec">Game Plan</h2>${window.IS_COURSE_DEMO ? cdCountHTML('weeks') : ''}<div class="road">` + cycles.map((c, i) => {
     const state = roadStateOf(i, idx, over);
     return roadRowHTML(c, i, { state, whyN: state === 'now' ? nWhy : 0, archive: i === idx - 1 && hist.length ? hist[0].id : '', open: was[i + 1], units: wasUnits[i + 1] })
       + (i === idx && over && nWhy >= 1 ? `<div class="road-door">${roadDoorHTML(nWhy)}</div>` : '');   // past its end date: directly under the current cycle's Done row
@@ -10680,7 +10716,7 @@ function weekNowOf(prog) {
 // The one door: the loaded programme becomes DATA (this week's plan) and is kept whole as DATA_SRC.
 function adoptPlan(src) {
   // The demo keeps its version on this phone (setMyVersion()): the demo's programme comes fresh from its file every time.
-  if (window.IS_DEMO && src && Array.isArray(src.versions) && src.athlete) {
+  if (window.IS_DEMO && !window.IS_COURSE_DEMO && src && Array.isArray(src.versions) && src.athlete) {
     try { const v = localStorage.getItem('aa_demo_version'); if (v && src.versions.indexOf(v) >= 0) src.athlete.version = v; } catch (e) {}
   }
   DATA_SRC = src;
@@ -10744,11 +10780,13 @@ function weekTilesHTML(c, i, state) {
   let h = '';
   // A baseline cycle's tiles are Week 0, 1, ...; any other cycle's are 1, 2, ...
   for (let k = w.base ? 0 : 1; k < w.total + (w.base ? 0 : 1); k++) {
-    const done = state === 'done' || (state === 'now' && k < nowWk), now = k === nowWk;
+    // The course demo: every week but the free one is a locked tile (the lock in place of the caption), and none of them is "done".
+    const lock = !!window.IS_COURSE_DEMO && !cdWeekOpen(i, k);
+    const done = !lock && (state === 'done' || (state === 'now' && k < nowWk)), now = k === nowWk;
     const test = weekHasTest(weekDaysMemo(i, k));
     const cap = done ? 'done' : test ? 'test' : now ? 'now' : 'week';
-    h += `<button type="button" class="wk-tile${done ? ' is-done' : ''}${now ? ' is-now' : ''}${test ? ' is-test' : ''}" data-wk="${k}" onclick="openWeekSheet(${i}, ${k})">`
-      + `<span class="sr-only">Week </span><b>${k}</b><small>${cap}</small></button>`;
+    h += `<button type="button" class="wk-tile${done ? ' is-done' : ''}${now ? ' is-now' : ''}${test ? ' is-test' : ''}${lock ? ' is-lock' : ''}" data-wk="${k}" onclick="openWeekSheet(${i}, ${k})">`
+      + `<span class="sr-only">Week </span><b>${k}</b>${lock ? `<small>${cdLockIc()}<span class="sr-only">locked</span></small>` : `<small>${cap}</small>`}</button>`;
   }
   return `<div class="wk-tiles" role="group">${h}</div>`;
 }
@@ -10798,6 +10836,10 @@ function openWeekSheet(ci, wk) {
   const src = DATA_SRC || DATA, c = src && (src.cycles || [])[ci];
   if (!ov || !DATA_WEEKLY || !c) return;
   wk = isFinite(Number(wk)) && String(wk) !== '' ? Number(wk) : 1;   // 0 is a week (a baseline cycle's)
+  if (window.IS_COURSE_DEMO && !cdWeekOpen(ci, wk)) {   // the course demo: a week that is not the free one is a locked page (its day cards, no doses), never the week
+    openLockedSheet('week', { key: 'week-' + wk, ci: ci, wk: wk, cycle: c.name || '', days: (weekDaysMemo(ci, wk) || []).filter(Boolean).map(d => ({ id: d.id, title: d.title || d.focusTag || '' })) });
+    return;
+  }
   const info = cycleWeekInfo(c), total = info ? info.total : wk;
   const note = weekNoteOf(c, wk, total);
   const days = weekDaysMemo(ci, wk), prevDays = wk > 1 ? weekDaysMemo(ci, wk - 1) : null;
@@ -11050,7 +11092,8 @@ function dayCardHTML(day, dayNum, total, opts) {
   const blocks = Array.isArray(day.blocks) ? day.blocks : [];
   const moveCount = blocks.reduce((n, b) => n + ((b.exercises || []).length), 0);
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-  const sub = day.testDay === true && testCountOf(day) ? plural(testCountOf(day), 'test') : plural(moveCount, 'exercise');   // a test day says how many tests (step 5a)
+  const lockedDay = !!window.IS_COURSE_DEMO && day.locked === true;   // the course demo's stub: its card, a lock, never "0 exercises"
+  const sub = lockedDay ? '' : day.testDay === true && testCountOf(day) ? plural(testCountOf(day), 'test') : plural(moveCount, 'exercise');   // a test day says how many tests (step 5a)
   const attr = s => esc(s).replace(/"/g, '&quot;');   // these go inside attributes (esc() escapes quotes itself since 2026-10-20)
   // An optional day says so wherever the day is named (2026-11-18, stage109): do it or skip it, the week is held either way.
   const opt = dayIsOptional(day);
@@ -11061,10 +11104,10 @@ function dayCardHTML(day, dayNum, total, opts) {
   // never data-dc: only the Next up card carries data-dc (markSuggestedDay() and the tests look for it there).
   if (!opts.static && !opts.hero) {
     const own = weekDoneDays().has(String(id)), spare = !own && weekSpareDays().has(String(id)), done = own || spare;
-    return `<div class="dc-row${done ? ' is-done' : ''}${opt ? ' is-optional' : ''}" data-dl="${idStr}" role="button" tabindex="0" onclick="openDayView('${idStr}')" aria-label="Day ${dayNum}, ${attr(name)}${opt ? ', optional' : ''}${own ? ', done this week' : spare ? ', counts from last week' : ''}">`
+    return `<div class="dc-row${done ? ' is-done' : ''}${opt ? ' is-optional' : ''}" data-dl="${idStr}" role="button" tabindex="0" onclick="openDayView('${idStr}')" aria-label="Day ${dayNum}, ${attr(name)}${opt ? ', optional' : ''}${lockedDay ? ', locked' : ''}${own ? ', done this week' : spare ? ', counts from last week' : ''}">`
       + `<span class="dc-num${opts.extra ? ' dc-plus' : ''}" aria-hidden="true">${opts.extra ? '+' : dayNum}</span>`
-      + `<span class="dc-nm">${esc(name)}<small>${own ? 'Done this week' : spare ? 'Counts from last week' : (dayMetaHTML(day, sub, opt) || (opt ? 'Optional · ' : '') + esc(sub))}</small></span>`
-      + (done ? `<span class="dc-st">Done</span>` : `<span class="dc-ar" aria-hidden="true">›</span>`) + `</div>`;
+      + `<span class="dc-nm">${esc(name)}<small>${own ? 'Done this week' : spare ? 'Counts from last week' : (dayMetaHTML(day, sub, opt) || (lockedDay ? 'Locked' : (opt ? 'Optional · ' : '') + esc(sub)))}</small></span>`
+      + (done ? `<span class="dc-st">Done</span>` : lockedDay ? `<span class="dc-ar">${cdLockIc('Locked')}</span>` : `<span class="dc-ar" aria-hidden="true">›</span>`) + `</div>`;
   }
 
   // Shared category image — one of the eight in assets/art/days/.
@@ -11782,6 +11825,7 @@ document.addEventListener('keydown', ev => {
 // Show a single day's workout (the day panels + program header) and hide the
 // overview. switchDay() activates the right panel + recomputes progress.
 function openDayView(dayId) {
+  if (window.IS_COURSE_DEMO) { const dd = dayDataOf(dayId); if (dd && dd.locked === true) { openLockedSheet('day', dd); return; } }   // the course demo: a locked day opens the sheet, never the day
   if (startGate(dayId)) return;   // the course edition: the safety question first, the hold, the parent card (a programme without a start page: never)
   if (testGate(dayId)) return;    // a test day: the ready list first (a programme with no testDay: never)
   // One session at a time: another unfinished day waits until the one under way is finished or stopped (activeDayId()).
@@ -19635,6 +19679,10 @@ async function setMyVersion(v) {
       if (c && c.data && c.data.athlete) { c.data.athlete.version = v; _lsRawSet(PLAN_COPY_KEY, JSON.stringify(c)); }
     } catch (e) { /* the copy is only a cache */ }
   };
+  if (window.IS_COURSE_DEMO) {   // the course demo asks the server for the version it shows, so the choice is kept here and the page opens again on it (the link's &v= goes)
+    try { localStorage.setItem('aa_course_demo_version', v); history.replaceState(null, '', location.pathname + '?course=demo'); } catch (e) {}
+    return true;
+  }
   if (window.IS_DEMO) { try { localStorage.setItem('aa_demo_version', v); } catch (e) {} put(); return true; }
   try {
     const sb = await _sbReady();
@@ -19840,6 +19888,159 @@ function courseDoorHTML() {
   return st ? '<button type="button" class="hrow" id="acct-course">' + acctIc('course') + '<span class="hrow-b"><span class="hrow-l">Your course</span><span class="hrow-q">'
     + esc(_csText(st.title)) + '</span></span><span class="hrow-a" aria-hidden="true">›</span></button>' : '';
 }
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+//  THE COURSE ON THE PHONE (course move, step 8b; course/parity.json OFFL-01, OFFL-02; Amir picked direction A, offline is the same in every direction)
+//  A buyer's whole course opens with no internet and no time limit. Three things hold it: the plan (and with it the test guides, which live inside `tests`) is the plan copy
+//  already on the phone (readPlanCopy()); the lessons that come from the Library (the `learn` keys that are articles, not course-only ones) are kept here, one record each, in
+//  IndexedDB `aap-course`, store `docs`: `<athlete id>/lib/<key>` = { key, hash, item, cat, at } and `<athlete id>/meta` = { at, keys, done, persisted }; the pictures are sw.js's
+//  `art-aap-v1` cache. DORMANT unless courseEdition(): a 1:1 athlete, either demo and the coach's preview never reach any of it (courseOfflineOn() is the one guard).
+//  · courseOfflineSync(): asks get_library() (one call), writes each lesson whose hash changed, one record at a time, so a download that breaks keeps every finished item. Runs
+//    3 s after the app is up, when the connection comes back, and on a tap of the Settings row; once saved it asks again only every 12 hours.
+//  · The first full save asks the browser, once, to keep the storage (navigator.storage.persist()).
+//  · courseOfflineRestore(): with no answer from the server the lessons come back from the phone, as a small library of their own (_libFromPhone), and the next ask goes to the server.
+//  · Settings: the "Saved for offline" row. No answer and no copy yet: courseOfflineGapHTML() says so plainly.
+//  · Sign out (and a refused plan) removes the copy with the plan copy (dropPlanCopy()).
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+const COFF = { st: 'idle', done: 0, total: 0, busy: null, booted: false };   // st: 'idle' (not saved) | 'saving' | 'done'
+const COFF_DB = 'aap-course', COFF_STORE = 'docs', COFF_EVERY = 12 * 3600 * 1000;
+let _coffDb = null;
+function courseOfflineOn() {
+  try { return !!(courseEdition() && !window.IS_DEMO && !window.IS_PREVIEW && ATHLETE_ID); } catch (e) { return false; }
+}
+function coffOpen() {
+  if (_coffDb) return _coffDb;
+  _coffDb = new Promise(res => {
+    try {
+      const rq = indexedDB.open(COFF_DB, 1);
+      rq.onupgradeneeded = () => { rq.result.createObjectStore(COFF_STORE); };
+      rq.onsuccess = () => res(rq.result);
+      rq.onerror = rq.onblocked = () => res(null);
+    } catch (e) { res(null); }
+  });
+  return _coffDb;
+}
+function coffReq(mode, fn) {
+  return coffOpen().then(db => !db ? null : new Promise(res => {
+    try {
+      const t = db.transaction(COFF_STORE, mode), r = fn(t.objectStore(COFF_STORE));
+      t.oncomplete = () => res(r.result === undefined ? true : r.result);   // a put answers its key, a get the record (an empty get: true, read as none by the callers)
+      t.onerror = t.onabort = () => res(null);
+    } catch (e) { res(null); }
+  }));
+}
+const coffGet = k => coffReq('readonly', s => s.get(k)).then(r => (r && typeof r === 'object') ? r : null);
+const coffPut = (k, v) => coffReq('readwrite', s => s.put(v, k)).then(r => !!r);
+const coffDel = k => coffReq('readwrite', s => s.delete(k));
+const coffAll = prefix => coffReq('readonly', s => s.getAll(IDBKeyRange.bound(prefix, prefix + '\uffff'))).then(r => Array.isArray(r) ? r : []);
+function courseOfflineDrop() {
+  COFF.st = 'idle'; COFF.done = COFF.total = 0;
+  try { (_coffDb || Promise.resolve(null)).then(db => { if (db) db.close(); _coffDb = null; indexedDB.deleteDatabase(COFF_DB); }); } catch (e) {}
+}
+function coffHash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + ':' + s.length; }
+// The Library articles the course's lessons name (a course-only lesson is inside the programme already), in reading order.
+function courseOfflineWanted() {
+  const L = learnOf(), out = [];
+  if (!L) return out;
+  L.groups.forEach(g => (g && Array.isArray(g.lessons) ? g.lessons : []).forEach(x => {
+    const o = typeof x === 'string' ? { slug: x } : x && typeof x === 'object' ? x : null;
+    if (o && o.slug && !(o.id && Array.isArray(o.blocks)) && out.indexOf(String(o.slug)) < 0) out.push(String(o.slug));
+  }));
+  return out;
+}
+// Put the lessons kept on this phone into _libItems and give the Playbook a small library of its own (the lessons, on their shelves), so the track draws with no signal.
+async function courseOfflineRestore() {
+  if (!courseOfflineOn()) return 0;
+  const rows = await coffAll(ATHLETE_ID + '/lib/'), cats = [];
+  let n = 0;
+  rows.forEach(r => {
+    if (!r || !r.key || !r.item || typeof r.item !== 'object') return;
+    const it0 = r.item, it = (window.AAI18N && AAI18N.fa && it0.fa && typeof it0.fa === 'object') ? it0.fa : it0;
+    _libItems[r.key] = it; n++;
+    const c = r.cat && r.cat.id ? r.cat : { id: 'course' };
+    let g = cats.find(x => x.id === c.id);
+    if (!g) cats.push(g = { id: c.id, title: c.title, banner: c.banner, icon: c.icon, articles: [] });
+    g.articles.push(Object.assign({}, it, { file: r.key }));
+  });
+  if (!n) return 0;
+  _readManifest = { categories: cats }; _trainManifest = _trainManifest || { categories: [] };
+  _libFromPhone = true; _playbookRendered = false;
+  return n;
+}
+// What the phone holds now, without the network: the state, and how many of the items are in.
+async function courseOfflineLoad() {
+  const id = ATHLETE_ID, wanted = courseOfflineWanted();
+  const meta = await coffGet(id + '/meta'), rows = await coffAll(id + '/lib/');
+  const have = {}; rows.forEach(r => { if (r && r.key) have[r.key] = r; });
+  const planOk = !!readPlanCopy(id);
+  const keys = meta && Array.isArray(meta.keys) ? meta.keys : wanted;
+  if (meta && meta.done && planOk && keys.every(k => have[k])) { COFF.st = 'done'; COFF.total = 1 + keys.length; COFF.done = COFF.total; }
+  else if (COFF.st !== 'saving') { COFF.st = 'idle'; COFF.total = 1 + wanted.length; COFF.done = (planOk ? 1 : 0) + wanted.filter(k => have[k]).length; }
+  return { meta, have, planOk, wanted };
+}
+function courseOfflineSync(force) {
+  if (!courseOfflineOn()) return Promise.resolve();
+  if (COFF.busy) return COFF.busy;
+  COFF.busy = _courseOfflineRun(!!force).catch(() => { if (COFF.st === 'saving') COFF.st = 'idle'; }).then(() => { COFF.busy = null; courseOfflinePaint(); });
+  return COFF.busy;
+}
+async function _courseOfflineRun(force) {
+  const id = ATHLETE_ID;
+  const cur = await courseOfflineLoad();
+  const wasDone = COFF.st === 'done';
+  courseOfflinePaint();
+  if (wasDone && !force && cur.meta && Date.now() - Date.parse(cur.meta.at) < COFF_EVERY) return;   // saved, and looked at in the last 12 hours
+  if (navigator.onLine === false) return;
+  if (!wasDone) { COFF.st = 'saving'; courseOfflinePaint(); }
+  _libRetryAt = 0;
+  await ensureLibManifests();
+  if (!_libRaw || _libFromPhone) { if (!wasDone) COFF.st = 'idle'; return; }   // no answer: whatever is on the phone stays
+  const found = {};
+  (_libRaw.article || []).forEach(c => (c.items || []).forEach(it0 => {
+    const k = it0 && (it0.slug || (it0.id ? c.id + '/' + it0.id : ''));
+    if (k) found[k] = { it0: it0, cat: { id: c.id, title: c.title, banner: c.banner, icon: c.icon } };
+  }));
+  const keys = cur.wanted.filter(k => found[k]);
+  if (!wasDone) { COFF.total = 1 + keys.length; COFF.done = cur.planOk ? 1 : 0; courseOfflinePaint(); }
+  for (const k of keys) {
+    const h = coffHash(JSON.stringify(found[k].it0)), old = cur.have[k];
+    if (!old || old.hash !== h) {
+      const ok = await coffPut(id + '/lib/' + k, { key: k, hash: h, item: found[k].it0, cat: found[k].cat, at: new Date().toISOString() });
+      if (!ok) { if (!wasDone) COFF.st = 'idle'; return; }   // storage refused: what was finished stays
+    }
+    if (!wasDone) { COFF.done++; courseOfflinePaint(); }
+  }
+  Object.keys(cur.have).forEach(k => { if (cur.wanted.indexOf(k) < 0) coffDel(id + '/lib/' + k); });   // a lesson the course no longer names
+  const meta = { at: new Date().toISOString(), keys: keys, done: !!cur.planOk, persisted: !!(cur.meta && cur.meta.persisted) };
+  if (meta.done && !meta.persisted) {   // the first full save: ask the browser, once, to keep it
+    meta.persisted = true;
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+  }
+  await coffPut(id + '/meta', meta);
+  if (meta.done) { COFF.st = 'done'; COFF.total = COFF.done = 1 + keys.length; } else if (!wasDone) COFF.st = 'idle';
+}
+function courseOfflineBoot() {
+  if (COFF.booted) return;
+  COFF.booted = true;
+  window.addEventListener('online', () => courseOfflineSync());
+  setTimeout(() => courseOfflineSync(), 3000);
+}
+function courseOfflineRefresh() { courseOfflineLoad().then(courseOfflinePaint, () => {}); }
+function courseOfflineInner() {
+  const s = COFF, line = s.st === 'done' ? 'Saved for offline' : s.st === 'saving' ? 'Saving for offline · ' + s.done + ' of ' + s.total : 'Not saved yet: connect once to save the course';
+  return acctIc(s.st === 'done' ? 'offlineDone' : 'offline') + '<span class="hrow-b"><span class="hrow-v">' + esc(line) + '</span></span><span class="hrow-a" aria-hidden="true">' + (s.st === 'idle' ? '›' : '') + '</span>';
+}
+// The Settings row, under Your course. Nothing off the course edition.
+function courseOfflineRowHTML() {
+  return courseOfflineOn() ? '<button type="button" class="hrow" id="acct-offline" aria-live="polite">' + courseOfflineInner() + '</button>' : '';
+}
+function courseOfflinePaint() { const r = document.getElementById('acct-offline'); if (r) r.innerHTML = courseOfflineInner(); }
+// No answer from the server and the lessons not on the phone: says so, plainly (the old course app's own message).
+function courseOfflineGap() {
+  return courseOfflineOn() && !!learnOf() && (_libFromPhone || !_readManifest) && courseOfflineWanted().some(k => !_libItems[k]);
+}
+function courseOfflineGapHTML() {
+  return courseOfflineGap() ? '<div class="pb-empty co-gap"><strong>The course isn\'t on this phone yet</strong> The first time, the app needs the internet. Connect once and it saves itself.</div>' : '';
+}
 // Under every course session's cover: the red flags, one tap (and, on the under-16 version, the line that an adult is there). Nothing off the course edition.
 function courseCoverHTML() {
   if (!courseEdition()) return '';
@@ -19861,6 +20062,120 @@ function goToStartSoon(part) {
 function startHashPart(h) {
   const m = /^#start(?:\/(safety|whofor|u16|howto))?$/.exec(h || '');
   return m ? (m[1] || '') : null;
+}
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+//  THE COURSE DEMO (course move, step 8a; course/parity.json DEMO-01 to DEMO-03; Amir picked direction A, "Locked in place")
+//  program.html?course=demo (optional &v=u16): the REAL course edition with no sign-in. The data is rpc('course_demo') (stage135): the free parts whole (week 1, the broad
+//  jump test, three lessons, the start page, the block names and goals, the add-on guide) and everything else a STUB marked `locked: true` that carries its card and nothing
+//  behind it, so a lock is real on the server (supabase/stage135_course_demo.sql says which fields a stub keeps). It is a demo too (IS_DEMO): nothing syncs, nothing is written
+//  to the server, the athlete is the local-only 'course-demo'. DORMANT everywhere else: a normal athlete and ?client=demo never reach any of this (IS_COURSE_DEMO is the guard).
+//  · ONE sheet for every lock (openLockedSheet): a tap on a locked card, and every link into one (the lesson Next row, a test row, a week tile) opens it, never the item.
+//  · The bar (#demo-banner): "Course demo · Week 1 open" and Buy. The counts say how much is open ("1 of 16 weeks open").
+//  · Plausible goals, this mode only: Demo opened, Demo failed, Demo locked {kind, item}, Demo buy {from}.
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+function cdMeta() { return window.COURSE_DEMO && typeof window.COURSE_DEMO === 'object' ? window.COURSE_DEMO : null; }
+function cdTrack(name, props) {
+  if (!window.IS_COURSE_DEMO) return;
+  try {
+    if (!window.plausible) window.plausible = function () { (window.plausible.q = window.plausible.q || []).push(arguments); };   // the script is async: Plausible's own queue
+    window.plausible(name, props ? { props: props } : undefined);
+  } catch (e) { /* stats are optional */ }
+}
+function cdBuyMsg() { const m = 'Hi Amir, I saw the course demo and I want to buy “Tennis Performance System · Level 2”.'; return window.AAI18N && AAI18N.t ? AAI18N.t(m) : m; }
+function cdBuyUrl() { return 'https://wa.me/' + COACH_WHATSAPP + '?text=' + encodeURIComponent(cdBuyMsg()); }
+function cdLockIc(label) { return '<span class="cd-lock"' + (label ? ' role="img" aria-label="' + esc(label) + '"' : ' aria-hidden="true"') + '>' + roadIc('lock') + '</span>'; }
+// Which week is free: the cycle and the week inside it that the server named (course_demo(): openCycle, openWeek).
+function cdWeekOpen(ci, wk) { const m = cdMeta(); return !!m && Number(m.openCycle) === Number(ci) && Number(m.openWeek) === Number(wk); }
+function cdCountText(kind) {
+  const m = cdMeta() || {}, o = (m.open || {})[kind] || 0, t = (m.total || {})[kind] || 0;
+  return o + ' of ' + t + ' ' + kind + ' open';
+}
+function cdCountHTML(kind) { const m = cdMeta(); return m && (m.total || {})[kind] ? '<p class="cd-count">' + esc(cdCountText(kind)) + '</p>' : ''; }
+// One delegated listener counts every Buy tap (the bar, the sheet, the start page's, the retry screen's).
+function cdWireBuy() {
+  if (cdWireBuy.on) return;
+  cdWireBuy.on = true;
+  document.addEventListener('click', e => { const a = e.target && e.target.closest ? e.target.closest('[data-buy]') : null; if (a) cdTrack('Demo buy', { from: a.getAttribute('data-buy') }); }, true);
+}
+// The bar: the demo banner's words and its one button, in this mode.
+function courseDemoBar(db) {
+  const t = db.querySelector('.demo-banner-text'), cta = db.querySelector('.demo-banner-cta');
+  const m = cdMeta(), w = (m && m.weeks && m.weeks[0]) || 1;
+  if (t) t.innerHTML = '<strong>Course demo</strong> · ' + esc('Week ' + w + ' open');
+  if (cta) { cta.textContent = 'Buy'; cta.href = cdBuyUrl(); cta.target = '_blank'; cta.rel = 'noopener'; cta.setAttribute('data-buy', 'bar'); }
+  cdWireBuy();
+}
+// The programme from the server for the version asked for (&v=u16, else the one this phone chose, else adult); null on any failure or {ready: false}.
+async function courseDemoLoad() {
+  let v = '';
+  try { v = localStorage.getItem('aa_course_demo_version') || new URLSearchParams(location.search).get('v') || ''; } catch (e) { /* storage blocked */ }
+  v = v === 'u16' ? 'u16' : 'adult';
+  let d = null;
+  try {
+    const sb = await _sbReady();
+    const res = sb ? await _withTimeout(sb.rpc('course_demo', { p_version: v }), 20000) : null;
+    d = res && !res.error ? res.data : null;
+  } catch (e) { /* no connection: the retry screen says so */ }
+  return d && d.ready !== false && d.athlete && Array.isArray(d.cycles) && d.workouts ? d : null;
+}
+function courseDemoFailed() {
+  cdTrack('Demo failed');
+  cdWireBuy();
+  showError("Couldn't open the demo. Check your connection and try again.", {
+    title: 'Course demo', icon: 'offline',
+    actions: '<button type="button" class="error-btn" onclick="location.reload()">Try again</button>'
+      + '<a class="error-btn ghost" href="' + esc(cdBuyUrl()) + '" target="_blank" rel="noopener" data-buy="failed">Buy on WhatsApp</a>'
+      + '<a class="error-btn ghost" href="/tennis/">The course page</a>'
+  });
+}
+// Dates for the demo: the free week's cycle starts today (so today IS course week 1), the cycles before it end the day before and the ones after follow on.
+function dateCourseDemo(D) {
+  const cycles = (D && D.cycles) || [], m = (D && D.demo) || {};
+  const oc = Number.isInteger(m.openCycle) && m.openCycle >= 0 ? m.openCycle : (Number.isInteger(D.currentCycleIndex) ? D.currentCycleIndex : 0);
+  const nW = i => { const n = Array.isArray(m.cycleWeeks) ? Number(m.cycleWeeks[i]) : 0; return n >= 1 ? n : 1; };
+  const at = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return ymdLocal(d); };
+  const st = [];
+  st[oc] = 0;
+  for (let i = oc - 1; i >= 0; i--) st[i] = st[i + 1] - 7 * nW(i);
+  for (let i = oc + 1; i < cycles.length; i++) st[i] = st[i - 1] + 7 * nW(i - 1);
+  cycles.forEach((c, i) => { if (c) { c.startDate = at(st[i]); c.endDate = at(st[i] + 7 * nW(i) - 1); } });
+}
+// After the load, before the plan is adopted: remember what is open, give a locked day an empty list of blocks (the app's readers expect one), date the cycles.
+function courseDemoPrep(D) {
+  window.COURSE_DEMO = D && D.demo && typeof D.demo === 'object' ? D.demo : {};
+  const fix = days => (Array.isArray(days) ? days : []).forEach(d => { if (d && d.locked === true && !Array.isArray(d.blocks)) d.blocks = []; });
+  fix(D.workouts && D.workouts.days);
+  (D.cycles || []).forEach(c => { if (c) fix(c.days); });
+  dateCourseDemo(D);
+  cdWireBuy();
+}
+// The one sheet. kind: 'day' | 'week' | 'lesson' | 'test'; item: what the card knew (the stub), its words only.
+function openLockedSheet(kind, item) {
+  item = item || {};
+  cdTrack('Demo locked', { kind: String(kind), item: String(item.key != null ? item.key : item.id != null ? item.id : '') });
+  const m = cdMeta() || {}, tot = m.total || {};
+  const txt = x => (typeof x === 'string' ? x.trim() : '');
+  let sub = '', what = '', extra = '';
+  if (kind === 'day') { sub = txt(item.title) || txt(item.focusTag); what = txt(item.subtitle) || (txt(item.focusTag) !== sub ? txt(item.focusTag) : '') || 'A session of the full course.'; }
+  else if (kind === 'lesson') { sub = txt(item.title); what = txt(item.summary) || 'A lesson of the full course.'; }
+  else if (kind === 'test') { sub = txt(item.title); what = 'A test with its guide, a place for your number and a results page.'; }
+  else if (kind === 'week') {
+    sub = txt(item.cycle);
+    what = 'In week ' + item.wk + ':';
+    extra = (item.days || []).length ? '<ul class="cs-ul">' + item.days.map(d => '<li>' + esc(txt(d.title) || ('Day ' + d.id)) + '</li>').join('') + '</ul>' : '';
+  }
+  const inside = [];
+  if (tot.weeks) inside.push(tot.weeks + ' weeks of sessions');
+  if (tot.lessons) inside.push(tot.lessons + ' lessons to read');
+  if (tot.tests) inside.push(tot.tests + ' tests, with a results page');
+  inside.push('A video, steps and cues for every exercise');
+  _csShow(_csHero('Locked', 'This opens in the full course', sub)
+    + '<section class="ax-band cs-band">'
+    + (what ? '<p class="cs-p cd-what">' + esc(what) + '</p>' : '') + extra
+    + '<h3 class="cs-sec" data-sec="inside">In the full course</h3>' + _csItems(inside)
+    + '<a class="cs-btn cs-ok cd-a" href="' + esc(cdBuyUrl()) + '" target="_blank" rel="noopener" data-buy="sheet">Buy on WhatsApp</a>'
+    + '<a class="cs-btn cd-ghost cd-a" href="/tennis/">The course page</a>'
+    + '<p class="cs-note">Already bought? <a class="cd-in" href="program.html">Sign in</a></p></section>');
 }
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  THE TESTS (course move, step 5a; course/parity.json rows PLAN-06, TEST-02, TEST-03, TEST-06; Amir picked direction A, "Test cards")
@@ -20044,6 +20359,7 @@ function testBlockHTML(x) {
 function openTestGuide(id) {
   const t = testOf(id);
   if (!t) return;
+  if (window.IS_COURSE_DEMO && t.locked === true) return openLockedSheet('test', { key: t.id, title: String(t.name || t.id) });   // the course demo: never the guide
   const g = t.guide && typeof t.guide === 'object' ? t.guide : {};
   const sec = (key, title, html) => html ? '<h3 class="cs-sec" data-sec="' + key + '">' + title + '</h3>' + html : '';
   const box = h => h ? '<div class="tg-box" tabindex="0">' + h + '</div>' : '';
@@ -20298,11 +20614,13 @@ function openTestsPage() {
   const ul = l => l.length ? '<ul class="cs-ul">' + l.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '';
   const p = x => _csText(x) ? '<p class="cs-p">' + esc(_csText(x)) + '</p>' : '';
   const about = t => { const g = t.guide && typeof t.guide === 'object' ? t.guide : {}; return _csText(t.why) || _csList(Array.isArray(g.why) ? g.why : [g.why])[0] || ''; };
-  const row = (t, k) => '<li><button type="button" class="ts-row" data-test="' + esc(t.id) + '"><span class="' + (k ? 'cs-n' : 'ts-dot') + '">' + (k || '') + '</span>'
-    + '<span class="ts-b"><b>' + esc(String(t.name || t.id)) + '</b>' + (about(t) ? '<small>' + esc(about(t)) + '</small>' : '') + '</span><span class="ts-a" aria-hidden="true">›</span></button></li>';
+  const row = (t, k) => '<li><button type="button" class="ts-row' + (t.locked === true && window.IS_COURSE_DEMO ? ' is-lock' : '') + '" data-test="' + esc(t.id) + '"><span class="' + (k ? 'cs-n' : 'ts-dot') + '">' + (k || '') + '</span>'
+    + '<span class="ts-b"><b>' + esc(String(t.name || t.id)) + '</b>' + (about(t) ? '<small>' + esc(about(t)) + '</small>' : '') + '</span>'
+    + (t.locked === true && window.IS_COURSE_DEMO ? '<span class="ts-a">' + cdLockIc('Locked') + '</span>' : '<span class="ts-a" aria-hidden="true">›</span>') + '</button></li>';
   const onDay = list.filter(t => t.optional !== true), extra = list.filter(t => t.optional === true);
   const m = _csShow(_csHero('Course handbook', 'Tests', _csText(day.intro))
     + '<section class="ax-band cs-band">'
+    + (window.IS_COURSE_DEMO ? cdCountHTML('tests') : '')
     + (why.length ? '<h3 class="cs-sec" data-sec="why">Why we test</h3>' + why.map(x => '<p class="cs-p">' + esc(x) + '</p>').join('') : '')
     + (ready.length || order.length || warm.length || _csText(day.split) ? '<h3 class="cs-sec" data-sec="rules">' + esc(_csText(day.title) || 'Test day') + '</h3>'
       + fold('ts-f-ready', 'Only test today if all of these are true', ul(ready) + p(day.readyNote))
@@ -23147,6 +23465,9 @@ async function loadLibCounts() {
 // openWorkout()/openArticle() read this first, so a tap opens instantly and needs
 // no second request.
 const _libItems = {};
+// The last get_library() answer, whole (the course's phone copy reads its lessons from it: courseOfflineSync()). And: this run's library came from the phone's own copy
+// (the course edition with no signal), so the next ask goes to the server again (courseOfflineRestore()).
+let _libRaw = null, _libFromPhone = false, _libRetryAt = 0;
 
 // The Library comes from the database now: one get_library() call replaces two
 // manifest fetches plus one fetch per item. The old workouts/index.json and
@@ -23158,12 +23479,13 @@ const _libItems = {};
 // The pane and the switch's counts both ask on a first visit: they share one load, not two get_library() calls.
 let _libLoading = null;
 function ensureLibManifests() {
-  if (_trainManifest && _readManifest) return Promise.resolve();
+  if (_trainManifest && _readManifest && !(_libFromPhone && navigator.onLine !== false && Date.now() >= _libRetryAt)) return Promise.resolve();
   if (!_libLoading) _libLoading = _loadLibManifests().then(() => { _libLoading = null; }, () => { _libLoading = null; });
   return _libLoading;
 }
 async function _loadLibManifests() {
-  if (_trainManifest && _readManifest) return;
+  if (_trainManifest && _readManifest && !_libFromPhone) return;
+  const fromPhone = _libFromPhone;
 
   try {
     const sb = await _sbReady();
@@ -23184,12 +23506,20 @@ async function _loadLibManifests() {
             }),
           })),
         });
-        if (!_trainManifest) _trainManifest = shape(res.data.workout, 'workouts');
-        if (!_readManifest)  _readManifest  = shape(res.data.article, 'articles');
+        if (!_trainManifest || fromPhone) _trainManifest = shape(res.data.workout, 'workouts');
+        if (!_readManifest || fromPhone)  _readManifest  = shape(res.data.article, 'articles');
+        _libRaw = res.data;
+        if (fromPhone) { _libFromPhone = false; _playbookRendered = false; }   // the real library is in: the Playbook draws again, whole
         if (_trainManifest && _readManifest) return;
       }
     }
   } catch (e) { /* fall through to the files */ }
+  // The course edition with no answer: its lessons from the copy kept on this phone (course move, step 8b), never a wait on the files below.
+  if (courseOfflineOn()) {
+    _libRetryAt = Date.now() + 30000;
+    if (_libFromPhone) return;
+    if (!_readManifest && await courseOfflineRestore()) return;
+  }
 
   // Fallback while the JSON files still exist. Remove once they are deleted.
   if (!_trainManifest) {
@@ -23555,8 +23885,13 @@ function lessonsPlan() {
     (Array.isArray(g.lessons) ? g.lessons : []).forEach(x => {
       const o = typeof x === 'string' ? { slug: x } : x && typeof x === 'object' ? x : null;
       if (!o) return;
-      let key = '', item = null;
-      if (o.id && Array.isArray(o.blocks)) {   // an article only the course has
+      let key = '', item = null, locked = false;
+      if (window.IS_COURSE_DEMO && o.locked === true) {   // the course demo: a stub, the card only (the library's title fills in for a key given alone)
+        key = o.slug ? String(o.slug) : 'course/' + o.id;
+        const lib = o.slug && _libItems[o.slug];
+        item = { title: _lz(o, 'title') || (lib && lib.title) || '', readMins: o.readMins || (lib && lib.readMins) || '' };
+        locked = true;
+      } else if (o.id && Array.isArray(o.blocks)) {   // an article only the course has
         key = 'course/' + o.id;
         const blocks = _lzFa() && Array.isArray(o.blocks_fa) && o.blocks_fa.length ? o.blocks_fa : o.blocks;
         item = _libItems[key] = { id: o.id, slug: key, title: _lz(o, 'title'), readMins: o.readMins, category: 'Your course', blocks: blocks };
@@ -23564,7 +23899,7 @@ function lessonsPlan() {
       if (!item) return;   // not in the published library: skipped, never numbered
       n++;
       const c = catOf(key);
-      const les = { n: n, key: key, title: String(item.title || ''), mins: item.readMins || '', summary: _lz(o, 'summary'), audience: _lz(o, 'audience'), cat: c };
+      const les = { n: n, key: key, title: String(item.title || ''), mins: item.readMins || '', summary: _lz(o, 'summary'), audience: _lz(o, 'audience'), cat: c, locked: locked };
       out.lessons.push(les); list.push(les);
     });
     if (out.lessons.length) groups.push(out);
@@ -23576,13 +23911,14 @@ function paintLessonTrack() {
   const host = document.getElementById('pb-course');
   if (!host) return;
   const plan = lessonsPlan();
-  if (!plan || !plan.total) { host.innerHTML = ''; return; }
-  const read = lessonsLoad(), done = plan.list.filter(l => read[l.key]).length;
-  const next = plan.list.find(l => !read[l.key]) || null;
+  if (!plan || !plan.total) { host.innerHTML = courseOfflineGapHTML(); return; }
+  const read = lessonsLoad(), demo = !!window.IS_COURSE_DEMO;
+  const openList = plan.list.filter(l => !l.locked), done = openList.filter(l => read[l.key]).length;   // in the demo the bar counts the open lessons only
+  const next = openList.find(l => !read[l.key]) || null;
   const nextGroup = next ? plan.groups.find(g => g.lessons.indexOf(next) >= 0) : null;
   const mins = m => m ? esc(String(m)) + ' min read' : '';
   // the cover: the next unread lesson (its group's picture, else its category's); all read, it says so and starts again at Lesson 1
-  const cl = next || plan.list[0], cg = next ? nextGroup : plan.groups[0];
+  const cl = next || openList[0] || plan.list[0], cg = next ? nextGroup : plan.groups[0];
   const pic = (cg && cg.banner) || (cl.cat && cl.cat.banner) || '';
   const eb = next ? '<span>Next · Lesson ' + next.n + '</span>' + (cg && cg.title ? ' · <span>' + esc(cg.title) + '</span>' : '') : '<span>Your course</span>';
   const cover = '<button type="button" class="pb-cover lz-cover" data-key="' + esc(cl.key) + '" onclick="openLesson(this.dataset.key)">'
@@ -23595,20 +23931,21 @@ function paintLessonTrack() {
     const gd = g.lessons.filter(l => read[l.key]).length;
     const rows = g.lessons.map(l => {
       const isNext = l === next;
-      return '<button type="button" class="pb-row lz-row' + (isNext ? ' is-next' : '') + '" data-key="' + esc(l.key) + '" onclick="openLesson(this.dataset.key)">'
+      return '<button type="button" class="pb-row lz-row' + (isNext ? ' is-next' : '') + (l.locked ? ' is-lock' : '') + '" data-key="' + esc(l.key) + '" onclick="openLesson(this.dataset.key)">'
         + '<span class="sr-b"><span class="sr-name"><span class="lz-n">' + l.n + '.</span> ' + esc(l.title) + '</span>'
         + '<span class="sr-meta">' + mins(l.mins) + '</span>'
         + (l.summary ? '<span class="sr-for">' + esc(l.summary) + '</span>' : '')
         + (l.audience ? '<span class="lz-for"><span>For:</span> ' + esc(l.audience) + '</span>' : '') + '</span>'
-        + (read[l.key] ? '<span class="lz-mark" role="img" aria-label="Lesson read">' + _lzTick + '</span>' : isNext ? '<span class="lz-mark"><span class="lz-tag">Next</span></span>' : '')
+        + (l.locked ? '<span class="lz-mark">' + cdLockIc('Locked') + '</span>' : read[l.key] ? '<span class="lz-mark" role="img" aria-label="Lesson read">' + _lzTick + '</span>' : isNext ? '<span class="lz-mark"><span class="lz-tag">Next</span></span>' : '')
         + '<span class="sr-go" aria-hidden="true">›</span></button>';
     }).join('');
     return '<div class="lz-g"><button type="button" class="lz-grp" aria-expanded="' + open + '" aria-controls="lz-list-' + gi + '" onclick="lessonGroupToggle(this)">'
       + '<span class="lz-gn">' + (gi + 1) + '</span><span class="lz-gt">' + esc(g.title) + '</span><span class="lz-gx">' + gd + ' of ' + g.lessons.length + '</span><span class="sr-go" aria-hidden="true">›</span></button>'
       + '<div class="lz-list" id="lz-list-' + gi + '"' + (open ? '' : ' hidden') + '>' + rows + '</div></div>';
   }).join('');
-  host.innerHTML = '<div class="lib-sec"><span class="lib-sec-t">Your course</span><span class="lib-sec-n">' + done + ' of ' + plan.total + ' read</span></div>'
-    + '<div class="lz-bar" role="progressbar" aria-label="Lessons read" aria-valuemin="0" aria-valuemax="' + plan.total + '" aria-valuenow="' + done + '"><i style="width:' + Math.round(100 * done / plan.total) + '%"></i></div>'
+  const barTot = demo ? openList.length : plan.total;
+  host.innerHTML = courseOfflineGapHTML() + '<div class="lib-sec"><span class="lib-sec-t">Your course</span><span class="lib-sec-n">' + (demo ? esc(cdCountText('lessons')) : done + ' of ' + plan.total + ' read') + '</span></div>'
+    + '<div class="lz-bar" role="progressbar" aria-label="Lessons read" aria-valuemin="0" aria-valuemax="' + barTot + '" aria-valuenow="' + done + '"><i style="width:' + (barTot ? Math.round(100 * done / barTot) : 0) + '%"></i></div>'
     + cover + '<div class="lz-groups">' + groups + '</div>';
 }
 function lessonGroupToggle(btn) {
@@ -23623,6 +23960,7 @@ let _lzCur = null, _lzObs = null;
 function openLesson(key) {
   const plan = lessonsPlan(), les = plan && plan.list.find(l => l.key === key);
   if (!les) return openArticle(key);
+  if (les.locked) return openLockedSheet('lesson', { key: les.key, title: les.title, summary: les.summary });   // the course demo: never the lesson
   const g = plan.groups.find(x => x.lessons.indexOf(les) >= 0);
   return openArticle(key, { lesson: { n: les.n, total: plan.total, group: g ? g.title : '' } });
 }
@@ -23632,7 +23970,7 @@ function lessonNext() {
   if (!c) return;
   lessonMarkRead(c.key);
   const plan = lessonsPlan(), nx = plan && plan.list.find(l => l.n === c.n + 1);
-  if (nx) openLesson(nx.key);
+  if (nx) openLesson(nx.key);   // a locked next lesson opens the locked sheet (openLesson)
 }
 window.lessonNext = lessonNext;
 // After an article's blocks, in lesson mode: the sentinel the reader must reach, the quiet "Lesson read" line, and the Next lesson door (not on the last lesson).
@@ -23641,7 +23979,7 @@ function lessonFoot(key, lesson) {
   const was = !!lessonsLoad()[key];
   return '<i class="lz-sentinel" id="lz-sentinel" aria-hidden="true"></i><p class="lz-read" id="lz-read"' + (was ? '' : ' hidden') + '>' + _lzTick + '<span>Lesson read</span></p>'
     + (nx ? '<button type="button" class="hrow lz-nextrow" onclick="lessonNext()"><span class="hrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8l4 4-4 4"/></svg></span>'
-      + '<span class="hrow-b"><span class="hrow-l">Next lesson</span><span class="hrow-v">' + esc(nx.title) + '</span></span><span class="hrow-a" aria-hidden="true">›</span></button>' : '');
+      + '<span class="hrow-b"><span class="hrow-l">Next lesson</span><span class="hrow-v">' + esc(nx.title) + '</span></span>' + (nx.locked ? '<span class="hrow-a">' + cdLockIc('Locked') + '</span>' : '<span class="hrow-a" aria-hidden="true">›</span>') + '</button>' : '');
 }
 function lessonWatchEnd(key) {
   if (_lzObs) { try { _lzObs.disconnect(); } catch (e) {} _lzObs = null; }
@@ -23657,7 +23995,7 @@ async function renderPlaybook() {
   const host = document.getElementById('lib-playbook');
   if (!host) return;
   await ensureLibManifests();
-  if (!_readManifest) { host.innerHTML = '<div class="pb-empty">Couldn\'t load the Playbook. Check your connection and try again.</div>'; return; }
+  if (!_readManifest) { host.innerHTML = courseOfflineGap() ? courseOfflineGapHTML() : '<div class="pb-empty">Couldn\'t load the Playbook. Check your connection and try again.</div>'; return; }
   const cats = (_readManifest.categories || []).filter(c => (c.articles || []).length);
   if (!cats.length) { host.innerHTML = (learnOf() ? '<div id="pb-course"></div>' : '') + '<div class="pb-empty">Your coach is adding the Playbook. Check back soon.</div>'; _playbookRendered = true; if (learnOf()) paintLessonTrack(); return; }
   const mins = n => n ? esc(String(n)) + ' min read' : '';
@@ -30527,6 +30865,7 @@ function wrapSheetOpeners() {
   openWhyPlan = sheetWrap(openWhyPlan);
   openQualitySheet = sheetWrap(openQualitySheet);
   openSafetyGate = sheetWrap(openSafetyGate); openHoldSheet = sheetWrap(openHoldSheet); openParentCard = sheetWrap(openParentCard);   // the course's gate, hold and parent card (step 4)
+  openLockedSheet = sheetWrap(openLockedSheet); window.openLockedSheet = openLockedSheet;   // the course demo's one lock sheet (step 8a): ‹ Back to the page it was opened from
   openTestsPage = sheetWrap(openTestsPage); window.openTestsPage = openTestsPage; openResultsPage = sheetWrap(openResultsPage); window.openResultsPage = openResultsPage;   // the handbook's pages (step 5b)
   openTestGuide = sheetWrap(openTestGuide); window.openTestGuide = openTestGuide; openHeightSheet = sheetWrap(openHeightSheet); window.openHeightSheet = openHeightSheet;
   openStartPage = sheetWrap(openStartPage); window.openStartPage = openStartPage;   // the course's start page: ‹ Back works from Settings and the guide

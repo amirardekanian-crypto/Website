@@ -708,9 +708,21 @@
 // v325: program.html and i18n-fa.js (?v=58) changed (2026-12-05, course move step 7, Amir: direction A, "More chips, more lines"): Library → Exercises gets No equipment and Body part chips (a Body part sheet),
 //      small pills under each name (where it is done, what it loads, In your plan), and a search that folds Farsi letters and also finds the Farsi of the pattern, body parts and equipment. The About sheet shows its
 //      equipment in Farsi, a "No equipment? Do this instead" row per Spine swap (stage134 noEquip) and, on an under-16 account only, the entry's Under 16 line (teen). A Farsi phone's player says Iran may need a VPN.
-const CACHE = 'aap-v325';
+// v326: program.html and i18n-fa.js (?v=59) changed (2026-12-05, course move step 8a, Amir: direction A, "Locked in place"): program.html?course=demo opens the real course edition with no
+//      sign-in, from the server's course_demo() (stage135): week 1, the broad jump test, three lessons, the start page, the block names and the add-on guide are open, everything else is a locked
+//      card in place (week tiles, lessons, tests), and a tap on one, or a link into one, opens one sheet (Buy on WhatsApp, the course page, Sign in). A demo bar replaces the banner there.
+//      Nothing changes for an athlete's own app or ?client=demo.
+// v327: program.html and i18n-fa.js (?v=60) changed (2026-12-05, course move step 8b, Amir: direction A; offline is the same in every direction): a course edition keeps its whole course on the
+//      phone (the lessons from the Library in IndexedDB `aap-course`, beside the plan copy that already holds the test guides), asks the browser once to keep it, and says so in Settings
+//      (Saved for offline); with no signal and no copy it says the course is not on this phone yet. And the pictures: /assets/art/ (and cycles, days, tps) are kept as first seen in their own
+//      cache, `art-aap-v1`, which a CACHE bump never deletes (its name does not start with aap-). Nothing changes for an athlete's own app except that its pictures also outlast a bump.
+const CACHE = 'aap-v327';
 
 // Pre-cached on install — the minimum needed to open the app offline.
+// The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
+const ART_CACHE = 'art-aap-v1';
+const ART_PATH = /^\/assets\/(art|cycles|days|tps)\/.+\.(webp|jpe?g|png|avif|gif|svg)$/i;
+
 const SHELL = [
   '/program.html',
   // On the login screen since 2026-09-12 — the first image an athlete ever loads.
@@ -751,7 +763,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=18',
-  '/assets/js/i18n-fa.js?v=58',
+  '/assets/js/i18n-fa.js?v=60',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',
@@ -877,6 +889,22 @@ self.addEventListener('fetch', e => {
           return res;
         })
         .catch(() => caches.match(request))
+    );
+    return;
+  }
+
+  // The pictures (course move, step 8b): the art the programme, the lessons and the test guides point at. Cache-first in a cache of their own, ART_CACHE, kept ACROSS a CACHE bump
+  // (activate deletes only aap-* caches, and this name does not start with that), so a picture seen once is there with no signal for as long as the phone keeps it. The file names
+  // carry a version (IMAGES.md §0), so a kept picture is never a stale one. Only a real answer is kept (a 404 never is). One that was kept in CACHE before this is still found there.
+  if (ART_PATH.test(url.pathname)) {
+    e.respondWith(
+      caches.open(ART_CACHE).then(art => art.match(request).then(hit => hit || caches.match(request).then(old => {
+        if (old) return old;
+        return fetch(request).then(res => {
+          if (res && res.ok) { const copy = res.clone(); art.put(request, copy); }
+          return res;
+        });
+      })))
     );
     return;
   }

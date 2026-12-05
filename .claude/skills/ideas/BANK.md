@@ -742,6 +742,9 @@ moment) is the earlier pitch *The lesson arrives when it matters*, not a new ide
 | 189 | The No-Kit Day | One tap on a day's banner swaps every exercise that has a no-equipment swap for it, for a hotel room or a day the gym is shut, and tells Amir it was done that way | EXER-02 | pitched 2026-12-05 (from the course move's step 7) |
 | 190 | What Hurts? Filter | From the readiness check's sore spot, the Exercises tab opens on that body part with its loading exercises marked, so a sore knee sees what loads the knee before the session | EXER-01 | pitched 2026-12-05 (from the course move's step 7) |
 | 191 | Fill the Spine from the Course | A one-run /spine pass turns the course's 114 noEquipment and u16 lines into drafts on the Spine for Amir to Save, so the About rows show before step 10 | EXER-02 | pitched 2026-12-05 (from the course move's step 7) |
+| 192 | Demo Carries Over | A demo visitor who buys keeps what they did in the demo (lessons read, a broad jump typed in): the demo's local marks join their account at first sign-in, so day one starts where the demo stopped | DEMO-02 | pitched 2026-12-05 (from the course move's step 8) |
+| 193 | What Sells Board | coach.html ranks the demo's locked taps (Plausible "Demo locked" by item) beside the Buy taps, so Amir sees which locked part makes people buy and can open a different one | DEMO-03 | pitched 2026-12-05 (from the course move's step 8) |
+| 194 | Before the Trip | A "Save the videos too" switch under Saved for offline keeps the exercise demo loops on the phone, for a buyer training where the signal or a VPN fails | OFFL-01 | pitched 2026-12-05 (from the course move's step 8) |
 
 ## Grown out of deep-dives
 

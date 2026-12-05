@@ -1,0 +1,30 @@
+{
+  "area": "Course move, step 8a (2026-12-05): the public course demo (program.html?course=demo): the demo bar, the locked sheet, the open counts, the retry screen and the typed WhatsApp message. Formal (شما), the selling lines plain and warm, short sentences. Drafts until Amir has read them.",
+  "exact": {
+    "Course demo": "نسخهٔ نمایشی دوره",
+    "Week 1 open": "هفتهٔ ۱ باز است",
+    "Buy": "خرید",
+    "locked": "قفل",
+    "This opens in the full course": "این بخش در دورهٔ کامل باز می‌شود",
+    "In the full course": "در دورهٔ کامل",
+    "A session of the full course.": "یک جلسه از دورهٔ کامل.",
+    "A lesson of the full course.": "یک درس از دورهٔ کامل.",
+    "A test with its guide, a place for your number and a results page.": "یک آزمون با راهنما، جایی برای ثبت عددتان و صفحهٔ نتایج.",
+    "A video, steps and cues for every exercise": "برای هر حرکت، ویدیو، مراحل و نکته‌های اجرا",
+    "Buy on WhatsApp": "خرید از واتساپ",
+    "The course page": "صفحهٔ دوره",
+    "Already bought?": "قبلاً خریده‌اید؟",
+    "Couldn't open the demo. Check your connection and try again.": "نسخهٔ نمایشی باز نشد. اینترنت را بررسی کنید و دوباره امتحان کنید.",
+    "Hi Amir, I saw the course demo and I want to buy “Tennis Performance System · Level 2”.": "سلام امیر، نسخه‌ی نمایشی رو دیدم و می‌خوام «سیستم آمادگی جسمانی تنیس · سطح ۲» رو بخرم."
+  },
+  "patterns": [
+    ["(\\d+) of (\\d+) weeks open", "{n1} از {n2} هفته باز است"],
+    ["(\\d+) of (\\d+) lessons open", "{n1} از {n2} درس باز است"],
+    ["(\\d+) of (\\d+) tests open", "{n1} از {n2} آزمون باز است"],
+    ["(\\d+) weeks of sessions", "{n1} هفته جلسهٔ تمرین"],
+    ["(\\d+) lessons to read", "{n1} درس برای خواندن"],
+    ["(\\d+) tests, with a results page", "{n1} آزمون، با صفحهٔ نتایج"],
+    ["In week (\\d+):", "در هفتهٔ {n1}:"]
+  ],
+  "keep": []
+}

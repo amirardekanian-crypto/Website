@@ -1188,7 +1188,8 @@
    "status": "upgrade",
    "step": 8,
    "checks": [
-    "parity:demo-buy"
+    "parity:demo-buy",
+    "parity:demo-dormant"
    ]
   },
   {
