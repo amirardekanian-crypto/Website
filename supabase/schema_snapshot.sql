@@ -8,7 +8,7 @@
 -- schemas is here: Supabase makes the first four itself, and `backup` held one-off rollback copies, not part of the product.
 -- The extensions the live project has: pg_cron (pg_catalog), pg_net (extensions), pg_stat_statements (extensions), pgcrypto (extensions), plpgsql (pg_catalog), supabase_vault (vault), uuid-ossp (extensions).
 -- A new Supabase project already has all of them (plpgsql, pgcrypto, uuid-ossp, pg_stat_statements, supabase_vault).
--- 81 tables, 377 functions, 12 sequences.
+-- 81 tables, 384 functions, 12 sequences.
 
 set check_function_bodies = off;
 set search_path = public;
@@ -6539,6 +6539,274 @@ begin
   left join public.athlete_progress  ap on ap.athlete_id = c.athlete_id
   order by c.created_at desc;
 end; $function$;
+
+CREATE OR REPLACE FUNCTION public.course_demo(p_version text DEFAULT 'adult'::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare
+  d jsonb;
+begin
+  select p.data into d from public.programs p where p.athlete_id = 'tps-master' limit 1;
+  if d is null then return jsonb_build_object('ready', false); end if;
+  return public.course_demo_from(d, p_version) || jsonb_build_object('ready', true);
+end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_demo_cycle_weeks(c jsonb, days jsonb)
+ RETURNS integer
+ LANGUAGE plpgsql
+ IMMUTABLE
+AS $function$
+declare
+  nums int[];
+  lo int; hi int;
+begin
+  select array_agg((m[1])::int order by n) into nums
+    from regexp_matches(coalesce(c->>'weeks', ''), '[0-9]+', 'g') with ordinality as t(m, n);
+  if nums is not null and array_length(nums, 1) >= 2 then return greatest(1, nums[array_length(nums, 1)] - nums[1] + 1); end if;
+  if nums is not null then return 1; end if;
+  if jsonb_typeof(days) = 'array' then
+    select min(w::int), max(w::int) into lo, hi
+      from jsonb_array_elements(days) as d(v)
+      cross join lateral jsonb_array_elements_text(case when jsonb_typeof(d.v->'weeks') = 'array' then d.v->'weeks' else '[]'::jsonb end) as w(w);
+    if hi is not null then return hi - lo + 1; end if;
+  end if;
+  return 1;
+end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_demo_day(d jsonb, open_it boolean, wk integer)
+ RETURNS jsonb
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$
+  select case
+    when open_it and (coalesce(jsonb_typeof(d->'weeks'), '') <> 'array' or (d->'weeks') @> to_jsonb(wk))
+      then public.course_demo_rx_week(d, wk::text)
+    else public.course_demo_keep(d, array['id','title','title_fa','focusTag','focusTag_fa','subtitle','subtitle_fa','art','optional',
+                                          'forWhom','forWhom_fa','place','minutes','versions','weeks','testDay'])
+         || jsonb_build_object('locked', true)
+  end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_demo_from(p_prog jsonb, p_version text DEFAULT 'adult'::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ IMMUTABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare
+  -- ── THE PICKS (Amir, 2026-09-15 for the old demo, kept) ──
+  pick_week    int    := 1;                                                       -- the course week that is open
+  pick_tests   text[] := array['broad-jump'];
+  -- A lesson pick may name the same lesson more than one way, split by '|': its course id and the library key the master may use instead
+  -- (the library holds rpe-weights' twin as articles/training/rpe-explained and tennis-demands' as articles/training/what-tennis-demands).
+  pick_lessons text[] := array['read-your-card', 'rpe-weights|articles/training/rpe-explained', 'tennis-demands|articles/training/what-tennis-demands'];
+  -- ───────────────────────────────────────────────────────────────────────────
+  pick_keys text[] := (select coalesce(array_agg(x), '{}') from unnest(pick_lessons) p, unnest(string_to_array(p, '|')) x);
+  prog      jsonb := coalesce(p_prog, '{}'::jsonb);
+  vers      jsonb := case when jsonb_typeof(prog->'versions') = 'array' then prog->'versions' else null end;
+  ver       text;
+  cycles    jsonb := case when jsonb_typeof(prog->'cycles') = 'array' then prog->'cycles' else '[]'::jsonb end;
+  wdays     jsonb := prog #> '{workouts,days}';
+  ncyc      int := jsonb_array_length(cycles);
+  cur       int := case when (prog->>'currentCycleIndex') ~ '^[0-9]+$' then (prog->>'currentCycleIndex')::int else 0 end;
+  i         int;
+  c         jsonb;
+  cdays     jsonb;
+  o         jsonb;
+  cw        int;
+  cyc_w     int[] := '{}';
+  before    int := 0;
+  open_ci   int := -1;
+  open_wk   int := 0;
+  w_ci      int;
+  out_days  jsonb;
+  out_cyc   jsonb := '[]'::jsonb;
+  out_wdays jsonb := '[]'::jsonb;
+  notes     jsonb;
+  tests     jsonb := prog->'tests';
+  t_list    jsonb;
+  t_out     jsonb := '[]'::jsonb;
+  t_open    int := 0;
+  learn     jsonb := prog->'learn';
+  g         jsonb;
+  l         jsonb;
+  g_out     jsonb;
+  l_out     jsonb;
+  groups    jsonb := '[]'::jsonb;
+  l_total   int := 0;
+  l_open    int := 0;
+  found     text[] := '{}';
+  missing   jsonb := '[]'::jsonb;
+  k         text;
+  res       jsonb;
+begin
+  -- the version the demo shows: the one asked for if the programme names it, else the programme's first
+  ver := case when vers is null then p_version
+              when vers ? coalesce(p_version, '') then p_version
+              else vers->>0 end;
+
+  -- which cycle holds the open week (baseline cycles, the week 0, are not counted as course weeks)
+  for i in 0 .. ncyc - 1 loop
+    c := cycles->i;
+    cdays := case when i = cur and jsonb_typeof(wdays) = 'array' then wdays else c->'days' end;
+    cw := public.course_demo_cycle_weeks(c, cdays);
+    cyc_w := cyc_w || cw;
+    if coalesce((c->>'baseline') = 'true', false) then continue; end if;
+    if open_ci < 0 and pick_week > before and pick_week <= before + cw then
+      open_ci := i; open_wk := pick_week - before;
+    end if;
+    before := before + cw;
+  end loop;
+  w_ci := case when open_ci >= 0 then open_ci else cur end;
+
+  -- cycles and their days
+  for i in 0 .. ncyc - 1 loop
+    c := cycles->i;
+    cdays := case when i = cur and jsonb_typeof(wdays) = 'array' then wdays else c->'days' end;
+    o := public.course_demo_keep(c, array['num','id','name','name_fa','tagline','tagline_fa','art','weeks','weeks_fa','focuses','focuses_fa',
+                                          'baseline','addonGuide','versions']);
+    if i = open_ci and jsonb_typeof(c->'weekNotes') = 'object' then
+      notes := public.course_demo_keep(c->'weekNotes', case when open_wk = 1 then array['1', 'first'] else array[open_wk::text] end);
+      if notes <> '{}'::jsonb then o := o || jsonb_build_object('weekNotes', notes); end if;
+    end if;
+    if jsonb_typeof(cdays) = 'array' then
+      select coalesce(jsonb_agg(public.course_demo_day(d.v, i = open_ci, open_wk) order by d.n), '[]'::jsonb)
+        into out_days from jsonb_array_elements(cdays) with ordinality as d(v, n);
+      if i = w_ci then out_wdays := out_days; else o := o || jsonb_build_object('days', out_days); end if;
+    end if;
+    out_cyc := out_cyc || jsonb_build_array(o);
+  end loop;
+
+  -- tests: the picked ones whole, every other a stub
+  if jsonb_typeof(tests) = 'object' and jsonb_typeof(tests->'list') = 'array' then
+    for l in select e.v from jsonb_array_elements(tests->'list') with ordinality as e(v, n) order by e.n loop
+      if (l->>'id') = any(pick_tests) then
+        t_out := t_out || jsonb_build_array(l); t_open := t_open + 1; found := found || ('test ' || (l->>'id'));
+      else
+        t_out := t_out || jsonb_build_array(public.course_demo_keep(l, array['id','name','name_fa','optional']) || jsonb_build_object('locked', true));
+      end if;
+    end loop;
+    tests := (tests - 'list') || jsonb_build_object('list', t_out);
+  end if;
+
+  -- lessons: the picked ones as they are, every other a stub
+  if jsonb_typeof(learn) = 'object' and jsonb_typeof(learn->'groups') = 'array' then
+    for g in select e.v from jsonb_array_elements(learn->'groups') with ordinality as e(v, n) order by e.n loop
+      g_out := '[]'::jsonb;
+      if jsonb_typeof(g->'lessons') = 'array' then
+        for l in select e.v from jsonb_array_elements(g->'lessons') with ordinality as e(v, n) order by e.n loop
+          l_out := public.course_demo_lesson(l, pick_keys);
+          g_out := g_out || jsonb_build_array(l_out);
+          l_total := l_total + 1;
+          if coalesce((l_out->>'locked') <> 'true', true) then l_open := l_open + 1; end if;
+          if jsonb_typeof(l) = 'string' then found := found || ('lesson ' || (l #>> '{}'));
+          elsif jsonb_typeof(l) = 'object' then
+            found := found || ('lesson ' || coalesce(l->>'slug', '')) || ('lesson ' || coalesce(l->>'id', ''));
+          end if;
+        end loop;
+      end if;
+      groups := groups || jsonb_build_array(public.course_demo_keep(g, array['title','title_fa','banner']) || jsonb_build_object('lessons', g_out));
+    end loop;
+    learn := jsonb_build_object('groups', groups);
+  elsif learn is not null then
+    learn := null;
+  end if;
+
+  -- the picks that no longer exist
+  if open_ci < 0 then missing := missing || to_jsonb('week ' || pick_week); end if;
+  foreach k in array pick_tests loop
+    if not (('test ' || k) = any(found)) then missing := missing || to_jsonb('test ' || k); end if;
+  end loop;
+  foreach k in array pick_lessons loop
+    if not exists (select 1 from unnest(string_to_array(k, '|')) a where ('lesson ' || a) = any(found)) then
+      missing := missing || to_jsonb('lesson ' || k);
+    end if;
+  end loop;
+
+  res := jsonb_build_object(
+    'demo', jsonb_build_object(
+      'weeks', jsonb_build_array(pick_week), 'tests', to_jsonb(pick_tests), 'lessons', to_jsonb(pick_lessons), 'missing', missing,
+      'open',  jsonb_build_object('weeks', case when open_ci >= 0 then 1 else 0 end, 'lessons', l_open, 'tests', t_open),
+      'total', jsonb_build_object('weeks', before, 'lessons', l_total,
+                                  'tests', case when jsonb_typeof(tests->'list') = 'array' then jsonb_array_length(tests->'list') else 0 end),
+      'cycleWeeks', to_jsonb(cyc_w), 'openCycle', open_ci, 'openWeek', open_wk),
+    'athlete', jsonb_build_object('id', 'course-demo', 'firstName', 'Demo', 'lastName', '', 'version', ver),
+    'currentCycleIndex', w_ci,
+    'cycles', out_cyc,
+    'workouts', jsonb_build_object('label', coalesce(prog #>> '{workouts,label}', ''), 'days', out_wdays));
+  if vers is not null then res := res || jsonb_build_object('versions', vers); end if;
+  if jsonb_typeof(prog->'start') = 'object' then res := res || jsonb_build_object('start', prog->'start'); end if;
+  if jsonb_typeof(prog->'addonGuide') = 'object' then res := res || jsonb_build_object('addonGuide', prog->'addonGuide'); end if;
+  if jsonb_typeof(tests) = 'object' then res := res || jsonb_build_object('tests', tests); end if;
+  if learn is not null then res := res || jsonb_build_object('learn', learn); end if;
+  return res;
+end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_demo_keep(o jsonb, keys text[])
+ RETURNS jsonb
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$
+  select coalesce(jsonb_object_agg(e.k, e.v), '{}'::jsonb)
+  from jsonb_each(case when jsonb_typeof(o) = 'object' then o else '{}'::jsonb end) as e(k, v)
+  where e.k = any(keys)
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_demo_lesson(l jsonb, picks text[])
+ RETURNS jsonb
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$
+  select case
+    when jsonb_typeof(l) = 'string' then
+      case when (l #>> '{}') = any(picks) then l
+           else jsonb_build_object('slug', l #>> '{}', 'locked', true) end
+    when jsonb_typeof(l) = 'object' then
+      case when (l->>'slug') = any(picks) or (l->>'id') = any(picks) then l
+           else public.course_demo_keep(l, array['slug','id','title','title_fa','summary','summary_fa','audience','audience_fa','readMins'])
+                || jsonb_build_object('locked', true) end
+    else l
+  end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_demo_rx_week(j jsonb, wk text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ IMMUTABLE
+AS $function$
+declare
+  out jsonb;
+  r record;
+  rx jsonb;
+begin
+  if jsonb_typeof(j) = 'array' then
+    select coalesce(jsonb_agg(public.course_demo_rx_week(e.v, wk) order by e.n), '[]'::jsonb)
+      into out from jsonb_array_elements(j) with ordinality as e(v, n);
+    return out;
+  elsif jsonb_typeof(j) = 'object' then
+    out := '{}'::jsonb;
+    for r in select e.k, e.v from jsonb_each(j) as e(k, v) loop
+      if r.k = 'rx' and jsonb_typeof(r.v) = 'object' and r.v ? 'weeks' then
+        rx := r.v - 'weeks';
+        if jsonb_typeof(r.v->'weeks') = 'object' and (r.v->'weeks') ? wk then
+          rx := rx || jsonb_build_object('weeks', jsonb_build_object(wk, r.v->'weeks'->wk));
+        end if;
+        out := out || jsonb_build_object('rx', rx);
+      else
+        out := out || jsonb_build_object(r.k, public.course_demo_rx_week(r.v, wk));
+      end if;
+    end loop;
+    return out;
+  end if;
+  return j;
+end
+$function$;
 
 CREATE OR REPLACE FUNCTION public.crew_answer(p_answer text, p_name text DEFAULT NULL::text)
  RETURNS jsonb
@@ -13409,6 +13677,20 @@ revoke all on function public.coaching_logs_touch() from public, anon, authentic
 grant execute on function public.coaching_logs_touch() to anon, authenticated, service_role, public;
 revoke all on function public.contact_list() from public, anon, authenticated, service_role;
 grant execute on function public.contact_list() to authenticated, service_role;
+revoke all on function public.course_demo(p_version text) from public, anon, authenticated, service_role;
+grant execute on function public.course_demo(p_version text) to anon, authenticated, service_role;
+revoke all on function public.course_demo_cycle_weeks(c jsonb, days jsonb) from public, anon, authenticated, service_role;
+grant execute on function public.course_demo_cycle_weeks(c jsonb, days jsonb) to service_role;
+revoke all on function public.course_demo_day(d jsonb, open_it boolean, wk integer) from public, anon, authenticated, service_role;
+grant execute on function public.course_demo_day(d jsonb, open_it boolean, wk integer) to service_role;
+revoke all on function public.course_demo_from(p_prog jsonb, p_version text) from public, anon, authenticated, service_role;
+grant execute on function public.course_demo_from(p_prog jsonb, p_version text) to anon, authenticated, service_role;
+revoke all on function public.course_demo_keep(o jsonb, keys text[]) from public, anon, authenticated, service_role;
+grant execute on function public.course_demo_keep(o jsonb, keys text[]) to service_role;
+revoke all on function public.course_demo_lesson(l jsonb, picks text[]) from public, anon, authenticated, service_role;
+grant execute on function public.course_demo_lesson(l jsonb, picks text[]) to service_role;
+revoke all on function public.course_demo_rx_week(j jsonb, wk text) from public, anon, authenticated, service_role;
+grant execute on function public.course_demo_rx_week(j jsonb, wk text) to service_role;
 revoke all on function public.crew_answer(p_answer text, p_name text) from public, anon, authenticated, service_role;
 grant execute on function public.crew_answer(p_answer text, p_name text) to authenticated, service_role;
 revoke all on function public.crew_ask(p_body text, p_ok_name boolean) from public, anon, authenticated, service_role;
