@@ -906,7 +906,7 @@ that edit writes the list value.
 #### `exId` and the Spine (2026-09-24)
 
 The Spine is one record per exercise Amir programmes (`supabase/stage31_spine.sql`): purpose,
-pattern, the steps (How to do it), the cues, its regressions/progressions/alternatives (`easier`/`harder`/`alts`: an entry id, or the plain name of an exercise with no entry yet), the body parts it involves (`loads`, the course app's region ids) and its `impact` (none, running, plyometric, landing), the video. A
+pattern, the steps (How to do it), the cues, its regressions/progressions/alternatives (`easier`/`harder`/`alts`: an entry id, or the plain name of an exercise with no entry yet), the body parts it involves (`loads`, the course app's region ids) and its `impact` (none, running, plyometric, landing), the video, and since stage134 (2026-12-05, course move step 7) two course lines: **`noEquip`** (an array of Spine entry ids to do instead with no equipment, like `alts`; `get_exercises()` returns it, the About sheet's *No equipment? Do this instead* rows show the ones the Spine holds, and Library → Exercises counts an entry with a swap as *No equipment*) and **`teen`** (the under-16 line, English; `get_exercises_fa()` returns its Farsi, from the column `teen_fa`; shown on the About sheet only on an under-16 account). A
 card resolves to its entry by **`exId` first, then its name** (the entry's `name`, through the same four
 matching tiers Personal Records uses). `exId` is added beside the name by `/program-assemble` from
 2026-09-24 on. **One name** (Amir, 2026-10-09): a card is named exactly as its entry and `aliases` is empty

@@ -1,14 +1,12 @@
 # The athlete app (`program.html`) — how its programme features work
 
-Moved out of `CLAUDE.md` on 2026-09-26: that file loads into every session, and this part is only
-needed when changing the programme app or the pipeline. `CLAUDE.md` keeps a one-line tripwire for
-each thing here that must never break; this file keeps the full account of what was built, why,
-and the traps found on the way. Data shapes are in `SCHEMA.md`; the coaching rules are the rule
-index at the top of `.claude/COACHING-PRINCIPLES.md`. The text is as it stood in `CLAUDE.md`, with
-athlete ids replaced by plain descriptions (the repo is public).
+Moved out of `CLAUDE.md` on 2026-09-26 (it loads into every session; this is needed only when changing the programme app or
+the pipeline). `CLAUDE.md` keeps a one-line tripwire per thing that must never break; this file keeps the full account:
+what was built, why, the traps. Data shapes: `SCHEMA.md`; coaching rules: the rule index in `.claude/COACHING-PRINCIPLES.md`.
+Athlete ids are replaced by plain descriptions (the repo is public).
 
 
-**This file is the index now.** Every word it ever had is still here, one file per section, listed below. Open the one section you need; nothing reads the whole reference. The rules that must never break are in [`docs/rules/`](docs/README.md).
+**This file is the index now.** Every word it ever had is still here, one file per section. Open the one you need. The rules that must never break are in [`docs/rules/`](docs/README.md).
 
 ## The sections — open the one you need, never the whole reference
 
@@ -82,7 +80,8 @@ athlete ids replaced by plain descriptions (the repo is public).
 | 66 | [🚪 The course's start page, the safety gate and the hold (course move, step 4, 2026-12-04)](docs/ref/program-app/66-course-start.md) | 3 KB |
 | 67 | [🧪 The tests (step 5a, 2026-12-04)](docs/ref/program-app/67-course-tests.md) | 5 KB |
 | 68 | [📖 Your course in the Playbook (step 6, 2026-12-05)](docs/ref/program-app/68-course-lessons.md) | 4 KB |
+| 69 | [🔎 Exercise library and About sheet, course lines (step 7, 2026-12-05)](docs/ref/program-app/69-course-exercises.md) | 4 KB |
 
 ---
 
-*68 sections; the first 50 were split out of this file on 2026-10-19 with every word kept. A reference written "`PROGRAM-APP.md` → *Section*" is the row with that name.*
+*69 sections; the first 50 were split out of this file on 2026-10-19 with every word kept. A reference written "`PROGRAM-APP.md` → *Section*" is the row with that name.*

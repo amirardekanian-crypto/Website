@@ -201,6 +201,8 @@ Object.assign(IMPLEMENTED, require('./course-parity-step4.js').CHECKS4);
 Object.assign(IMPLEMENTED, require('./course-parity-step5.js').CHECKS5);
 // Step 6 (course move): Your course in the Playbook, a lesson's page, its blocks, the sync merge (course-parity-step6.js).
 Object.assign(IMPLEMENTED, require('./course-parity-step6.js').CHECKS6);
+// Step 7 (course move): the exercise library's chips, pills and Farsi search, the About sheet's course rows, the VPN line, the pills' Farsi words (course-parity-step7.js).
+Object.assign(IMPLEMENTED, require('./course-parity-step7.js').CHECKS7);
 // look-font: the Farsi font is there offline. The exact font URL assets/js/i18n.js asks for must be in sw.js's SHELL
 // (cache-first by full URL), or a phone that never opened Farsi online has no Farsi letters offline. No browser needed.
 IMPLEMENTED['look-font'] = async () => {

@@ -2,6 +2,28 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-05-exercise-library",
+      "at": "2026-12-05T12:00:00Z",
+      "en": {
+        "title": "The exercise library got easier to use",
+        "items": [
+          "Tap No equipment to find what you can do with nothing. Tap Body part to see what works your knee, your hips or your shoulder.",
+          "Every exercise now says where you do it, at home, on court or in the gym, and what it works.",
+          "Search works in Farsi too."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "کتابخونهٔ حرکت‌ها راحت‌تر شد",
+        "items": [
+          "رو «بدون وسیله» بزن تا حرکت‌هایی رو ببینی که بدون هیچ وسیله‌ای انجام می‌شن. رو «بخش بدن» بزن تا ببینی چی رو زانو، باسن یا شونه‌ت کار می‌کنه.",
+          "حالا زیر هر حرکت نوشته کجا انجامش می‌دی، خونه، زمین یا باشگاه، و روی چی کار می‌کنه.",
+          "تو جستجو هم می‌تونی فارسی بنویسی."
+        ],
+        "sign": "Amir"
+      }
+    },
+    {
       "id": "2026-12-04-timer-is-a-choice",
       "at": "2026-12-04T12:00:00Z",
       "en": {
