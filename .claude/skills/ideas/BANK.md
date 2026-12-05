@@ -739,6 +739,9 @@ moment) is the earlier pitch *The lesson arrives when it matters*, not a new ide
 | 186 | The Lesson on the Session | A session can name its lesson (the warm-up lesson on the first ramp day, the match lessons before a tournament week) and shows one quiet row to it, so the best of direction B rides on A | LEARN-01 | pitched 2026-12-05 (from the course move's step 6) |
 | 187 | A Reading List for 1:1 | Amir picks three Playbook reads per cycle for a 1:1 athlete and they show as a short Your reading track with ticks, on the same engine (needs an Inbox note) | LEARN-01 | pitched 2026-12-05 (from the course move's step 6) |
 | 188 | The Coach Sees What Was Read | coach.html's athlete page shows lessons read and the last one, from `<id>_lessons`, so Amir can point a buyer at the lesson they skipped | LEARN-01 | pitched 2026-12-05 (from the course move's step 6) |
+| 189 | The No-Kit Day | One tap on a day's banner swaps every exercise that has a no-equipment swap for it, for a hotel room or a day the gym is shut, and tells Amir it was done that way | EXER-02 | pitched 2026-12-05 (from the course move's step 7) |
+| 190 | What Hurts? Filter | From the readiness check's sore spot, the Exercises tab opens on that body part with its loading exercises marked, so a sore knee sees what loads the knee before the session | EXER-01 | pitched 2026-12-05 (from the course move's step 7) |
+| 191 | Fill the Spine from the Course | A one-run /spine pass turns the course's 114 noEquipment and u16 lines into drafts on the Spine for Amir to Save, so the About rows show before step 10 | EXER-02 | pitched 2026-12-05 (from the course move's step 7) |
 
 ## Grown out of deep-dives
 
