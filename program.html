@@ -189,7 +189,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=56"></script>
+<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=57"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -570,6 +570,15 @@
   #ar-body .ar-list li { position: relative; padding-left: 28px; margin-bottom: 7px; font-family: 'Barlow', sans-serif; font-size: var(--fs-body); line-height: 1.7; color: var(--ink); }
   #ar-body .ar-list li::before { content: ''; position: absolute; left: 1px; top: 4px; width: 17px; height: 17px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='%230E4A36'/%3E%3Cpath d='M3.2 6 Q10 11 3.2 16 M16.8 4 Q10 9 16.8 14' stroke='%23FAF7F2' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat; }
   body[data-dark] #ar-body .ar-list li::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='%236DBE95'/%3E%3Cpath d='M3.2 6 Q10 11 3.2 16 M16.8 4 Q10 9 16.8 14' stroke='%23181818' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); }   /* the ball in dark mode's green ink */
+  /* A numbered list and a warning card (course move, step 6; LEARN-02, LOOK-13): `ol` is .ar-list's rhythm with a ring and a number for the ball; `warn` is a card with a clay edge
+     and a quiet clay tint (clay means look here: this is the one thing on a lesson that asks for it), its label in clay ink and its words in ink. */
+  #ar-body .ar-ol { list-style: none; counter-reset: ar-ol; padding: 0; margin: 0 0 14px; }
+  #ar-body .ar-ol li { position: relative; counter-increment: ar-ol; padding-inline-start: 36px; margin-bottom: 9px; font-family: 'Barlow', sans-serif; font-size: var(--fs-body); line-height: 1.7; color: var(--ink); }
+  #ar-body .ar-ol li::before { content: counter(ar-ol); position: absolute; inset-inline-start: 0; top: 3px; box-sizing: border-box; width: 24px; height: 24px; border: 1.5px solid var(--green-ink); border-radius: 50%;
+    font: 700 var(--fs-label)/21px 'Space Mono', monospace; text-align: center; color: var(--green-ink); }
+  html.is-fa #ar-body .ar-ol li::before { content: counter(ar-ol, persian); }
+  #ar-body .ar-warn { margin: 6px 0 18px; padding: 14px 16px; border: 1px solid var(--clay); border-inline-start-width: 4px; border-radius: 12px; background: var(--ice-dim); color: var(--ink); font: 400 var(--fs-body)/1.55 'Barlow', sans-serif; }
+  #ar-body .ar-warn .ar-wl { display: block; margin-bottom: 4px; font: 700 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: 1.5px; text-transform: uppercase; color: var(--clay-ink); }
   #ar-body img.ar-img { width: 100%; border-radius: 12px; margin: 4px 0 6px; display: block; filter: saturate(0.94) contrast(1.02); }
   #ar-body figcaption.ar-caption { font-family: 'Space Mono', monospace; font-size: var(--fs-label); color: var(--grey-text); text-align: center; margin: 0 0 18px; }
   #ar-body figcaption.ar-caption::before { content: '▸ '; color: var(--green-ink); }
@@ -4627,6 +4636,40 @@
   .lib-sec-n { flex: none; font: 400 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1.2px; color: var(--grey); }
   .pb-list { margin: 0 var(--g); }
 
+  /* YOUR COURSE, in the Playbook (course move, step 6; LEARN-01; Amir picked direction A, "Your course, in the Playbook"; the JS block above renderPlaybook()).
+     A programme with `learn` opens the Playbook with this track; the Playbook stays as it was under .lz-all. The header is a .lib-sec, the cover is the
+     Playbook's own .pb-cover (the next unread lesson), a lesson is a .pb-row, and a group is a one-line row that opens in place. Green and grey only: a
+     tick is the one mark (a stroke drawn in code), "Next" a small green tag. No clay: nothing here asks to be looked at more than the cover does. */
+  .lz-bar { height: 4px; margin: 10px var(--g) 0; border-radius: 2px; background: var(--hair); overflow: hidden; }
+  .lz-bar i { display: block; height: 100%; border-radius: 2px; background: var(--fill); }
+  .lz-groups { margin: 14px var(--g) 0; }
+  .lz-g { border-top: 1px solid var(--hair); }
+  .lz-g:first-child { border-top: 0; }
+  .lz-grp { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: 0; padding: 10px 0; border: 0; border-radius: 0; background: transparent;
+    color: var(--ink); text-align: start; font: inherit; cursor: pointer; }
+  .lz-grp:active { background: var(--tint); }
+  .lz-grp:focus-visible, .lz-row:focus-visible { outline: 2px solid var(--green-ink); outline-offset: -2px; }
+  .lz-gn { flex: none; min-width: 20px; font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1.2px; color: var(--green-ink); }
+  .lz-gt { flex: 1; min-width: 0; font: 600 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); text-wrap: balance; }
+  .lz-gx { flex: none; font: 400 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1.2px; color: var(--grey); }
+  .lz-grp .sr-go { margin-inline-start: 0; transition: transform .2s; }
+  .lz-grp[aria-expanded="true"] .sr-go { transform: rotate(90deg); }
+  .lz-list { margin: 0 0 8px; }
+  .lz-list[hidden] { display: none; }
+  .lz-row .sr-go { margin-inline-start: 0; }
+  .lz-row.is-next .sr-name { font-weight: 700; }
+  .lz-n { color: var(--green-ink); font-weight: 700; }
+  .lz-for { display: block; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .lz-mark { flex: none; margin-inline-start: auto; display: inline-flex; align-items: center; }
+  .lz-tick { display: block; width: 22px; height: 22px; color: var(--green-ink); }
+  .lz-tag { font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; color: var(--green-ink); border: 1px solid var(--green-ink); border-radius: 999px; padding: 4px 9px; }
+  .lz-all { margin: 30px var(--g) 0; padding-top: 14px; border-top: 1px solid var(--hair); font: 700 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; color: var(--grey); }
+  /* the lesson page's foot: a quiet "Lesson read" line and the Next lesson door (an .hrow, styled by #ar-body's own door rules) */
+  #ar-body .lz-read { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  #ar-body .lz-read[hidden] { display: none; }
+  #ar-body .lz-read .lz-tick { width: 18px; height: 18px; }
+  #ar-body .lz-sentinel { display: block; height: 1px; margin-top: 4px; }
+
   /* 4. Exercises. The search box is the set table's input (white, edged --field, 16 px text, 48 px tall); the chips are ONE pill style, the
      chosen one the green fill. A chip is a 44 px control whose pill is drawn 36 px tall inside it. The list is paper rows: the name in
      Barlow 600, its pattern in mono grey, IN YOUR PLAN as a small green mono tag, a grey ›. The tools stay under the top edge as you scroll. */
@@ -8642,6 +8685,21 @@ function mergeStoredValue(key, localVal, cloudVal, preferLocal) {
             else if (String(e.at || '') >= String(byKey[k].at || '')) byKey[k] = e;
           });
           out[id] = order.map(k => byKey[k]).sort((a, b) => String(a.at || '').localeCompare(String(b.at || '')));
+        });
+        return JSON.stringify(out);
+      }
+    } catch (e) { /* not parseable — fall through */ }
+  }
+  // The course's read lessons (<id>_lessons = { "<key>": "<ISO at>" }): the union of keys, and the EARLIER `at` wins a key both phones have. A read lesson is never
+  // un-read, so there are no tombstones, and no phone loses a tick to a sync.
+  if (key.slice(-8) === '_lessons') {
+    try {
+      const L = JSON.parse(localVal), C = JSON.parse(cloudVal);
+      if (L && C && typeof L === 'object' && typeof C === 'object' && !Array.isArray(L) && !Array.isArray(C)) {
+        const out = {};
+        Object.keys(C).concat(Object.keys(L)).forEach(k => {
+          const a = typeof L[k] === 'string' ? L[k] : '', b = typeof C[k] === 'string' ? C[k] : '';
+          out[k] = a && b ? (a <= b ? a : b) : (a || b || new Date(0).toISOString());
         });
         return JSON.stringify(out);
       }
@@ -23415,14 +23473,155 @@ function latestRead(cats) {
   cats.forEach(c => (c.articles || []).forEach(a => { if (when(a) > best) { best = when(a); cat = c; art = a; } }));
   return art ? { cat, art } : { cat: cats[0], art: cats[0].articles[0] };
 }
+// ── YOUR COURSE, IN THE PLAYBOOK (course move, step 6; course/parity.json LEARN-01, LEARN-02, LOOK-13; Amir picked direction A, "Your course, in the Playbook") ──
+// A programme with `learn` = { groups: [ { title, title_fa, banner?, lessons: [ <lesson> ] } ] } puts a track above the Playbook (renderPlaybook()); a programme
+// without it draws the Playbook exactly as before (learnOf() is null and nothing below runs). A <lesson> is a string (a library article's key, `it.slug`, exactly as
+// _libItems keys it) or an object: { slug, summary?, audience? } (that article plus extra words) or { id, title, blocks, ... } (an article only the course has: it is
+// registered in _libItems as "course/<id>", so openArticle() opens it like any other). Each has a `_fa` twin for its words; a course-only lesson's `blocks_fa` is a whole
+// list of blocks. A key the published library does not hold is skipped and not numbered. Lessons are numbered 1..N across the groups.
+// What has been read is the athlete's own progress key `<id>_lessons` = { "<key>": "<ISO at>" }: it syncs like every `<id>_` key, and mergeStoredValue() unions it
+// (the earlier `at` wins), so no phone loses a tick. A lesson is read when its reader reaches the end (a sentinel after the blocks) or taps Next lesson.
+// The coach's preview keeps it in memory, as safetySave() does. The track lives in #pb-course, repainted every time the pane is shown.
+function learnOf() { const l = typeof DATA !== 'undefined' && DATA && DATA.learn; return l && typeof l === 'object' && Array.isArray(l.groups) ? l : null; }
+function _lzFa() { return !!(window.AAI18N && AAI18N.fa); }
+// A word of the programme's: its Farsi twin in Farsi, else the English (faTwins() has usually put the twin in place already).
+function _lz(o, k) { const t = _lzFa() && o && typeof o[k + '_fa'] === 'string' && o[k + '_fa'].trim() ? o[k + '_fa'] : o && o[k]; return typeof t === 'string' ? t.trim() : ''; }
+function lessonsKey() { return ATHLETE_ID + '_lessons'; }
+function lessonsLoad() {
+  if (window.IS_PREVIEW) return lessonsLoad.mem || {};   // the coach's preview writes nothing
+  try { const o = JSON.parse(localStorage.getItem(lessonsKey()) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; }
+}
+function lessonsSave(o) {
+  if (window.IS_PREVIEW) { lessonsLoad.mem = o; return; }
+  try { localStorage.setItem(lessonsKey(), JSON.stringify(o)); } catch (e) { /* storage full: the tick is only a tick */ }
+}
+function lessonMarkRead(key) {
+  const o = lessonsLoad();
+  if (o[key]) return false;
+  o[key] = new Date().toISOString();
+  lessonsSave(o);
+  if (document.getElementById('pb-course')) paintLessonTrack();
+  return true;
+}
+// The course's lessons in reading order: { groups: [ { i, title, banner, lessons: [ { n, key, title, mins, summary, audience, cat } ] } ], list, total }.
+function lessonsPlan() {
+  const L = learnOf();
+  if (!L) return null;
+  const cats = (_readManifest && _readManifest.categories) || [];
+  const catOf = key => cats.find(c => (c.articles || []).some(a => a.file === key)) || null;
+  let n = 0;
+  const groups = [], list = [];
+  L.groups.forEach((g, gi) => {
+    if (!g || typeof g !== 'object') return;
+    const out = { i: gi, title: _lz(g, 'title'), banner: typeof g.banner === 'string' ? g.banner : '', lessons: [] };
+    (Array.isArray(g.lessons) ? g.lessons : []).forEach(x => {
+      const o = typeof x === 'string' ? { slug: x } : x && typeof x === 'object' ? x : null;
+      if (!o) return;
+      let key = '', item = null;
+      if (o.id && Array.isArray(o.blocks)) {   // an article only the course has
+        key = 'course/' + o.id;
+        const blocks = _lzFa() && Array.isArray(o.blocks_fa) && o.blocks_fa.length ? o.blocks_fa : o.blocks;
+        item = _libItems[key] = { id: o.id, slug: key, title: _lz(o, 'title'), readMins: o.readMins, category: 'Your course', blocks: blocks };
+      } else if (o.slug && _libItems[o.slug]) { key = o.slug; item = _libItems[o.slug]; }
+      if (!item) return;   // not in the published library: skipped, never numbered
+      n++;
+      const c = catOf(key);
+      const les = { n: n, key: key, title: String(item.title || ''), mins: item.readMins || '', summary: _lz(o, 'summary'), audience: _lz(o, 'audience'), cat: c };
+      out.lessons.push(les); list.push(les);
+    });
+    if (out.lessons.length) groups.push(out);
+  });
+  return { groups: groups, list: list, total: n };
+}
+const _lzTick = '<svg class="lz-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>';
+function paintLessonTrack() {
+  const host = document.getElementById('pb-course');
+  if (!host) return;
+  const plan = lessonsPlan();
+  if (!plan || !plan.total) { host.innerHTML = ''; return; }
+  const read = lessonsLoad(), done = plan.list.filter(l => read[l.key]).length;
+  const next = plan.list.find(l => !read[l.key]) || null;
+  const nextGroup = next ? plan.groups.find(g => g.lessons.indexOf(next) >= 0) : null;
+  const mins = m => m ? esc(String(m)) + ' min read' : '';
+  // the cover: the next unread lesson (its group's picture, else its category's); all read, it says so and starts again at Lesson 1
+  const cl = next || plan.list[0], cg = next ? nextGroup : plan.groups[0];
+  const pic = (cg && cg.banner) || (cl.cat && cl.cat.banner) || '';
+  const eb = next ? '<span>Next · Lesson ' + next.n + '</span>' + (cg && cg.title ? ' · <span>' + esc(cg.title) + '</span>' : '') : '<span>Your course</span>';
+  const cover = '<button type="button" class="pb-cover lz-cover" data-key="' + esc(cl.key) + '" onclick="openLesson(this.dataset.key)">'
+    + (pic ? '<img class="pb-img" src="' + esc(pic) + '" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">' : '')
+    + '<span class="pb-scrim" aria-hidden="true"></span><span class="pb-body"><span class="pb-eb"><span>' + eb + '</span></span>'
+    + '<span class="pb-title">' + esc(next ? cl.title : 'You have read all the lessons') + '</span>'
+    + '<span class="pb-min">' + (next ? mins(cl.mins) : 'Tap to read Lesson 1 again') + '</span></span></button>';
+  const groups = plan.groups.map((g, gi) => {
+    const open = g === (nextGroup || plan.groups[0]);
+    const gd = g.lessons.filter(l => read[l.key]).length;
+    const rows = g.lessons.map(l => {
+      const isNext = l === next;
+      return '<button type="button" class="pb-row lz-row' + (isNext ? ' is-next' : '') + '" data-key="' + esc(l.key) + '" onclick="openLesson(this.dataset.key)">'
+        + '<span class="sr-b"><span class="sr-name"><span class="lz-n">' + l.n + '.</span> ' + esc(l.title) + '</span>'
+        + '<span class="sr-meta">' + mins(l.mins) + '</span>'
+        + (l.summary ? '<span class="sr-for">' + esc(l.summary) + '</span>' : '')
+        + (l.audience ? '<span class="lz-for"><span>For:</span> ' + esc(l.audience) + '</span>' : '') + '</span>'
+        + (read[l.key] ? '<span class="lz-mark" role="img" aria-label="Lesson read">' + _lzTick + '</span>' : isNext ? '<span class="lz-mark"><span class="lz-tag">Next</span></span>' : '')
+        + '<span class="sr-go" aria-hidden="true">›</span></button>';
+    }).join('');
+    return '<div class="lz-g"><button type="button" class="lz-grp" aria-expanded="' + open + '" aria-controls="lz-list-' + gi + '" onclick="lessonGroupToggle(this)">'
+      + '<span class="lz-gn">' + (gi + 1) + '</span><span class="lz-gt">' + esc(g.title) + '</span><span class="lz-gx">' + gd + ' of ' + g.lessons.length + '</span><span class="sr-go" aria-hidden="true">›</span></button>'
+      + '<div class="lz-list" id="lz-list-' + gi + '"' + (open ? '' : ' hidden') + '>' + rows + '</div></div>';
+  }).join('');
+  host.innerHTML = '<div class="lib-sec"><span class="lib-sec-t">Your course</span><span class="lib-sec-n">' + done + ' of ' + plan.total + ' read</span></div>'
+    + '<div class="lz-bar" role="progressbar" aria-label="Lessons read" aria-valuemin="0" aria-valuemax="' + plan.total + '" aria-valuenow="' + done + '"><i style="width:' + Math.round(100 * done / plan.total) + '%"></i></div>'
+    + cover + '<div class="lz-groups">' + groups + '</div>';
+}
+function lessonGroupToggle(btn) {
+  const open = btn.getAttribute('aria-expanded') !== 'true';
+  btn.setAttribute('aria-expanded', String(open));
+  const l = document.getElementById(btn.getAttribute('aria-controls'));
+  if (l) l.hidden = !open;
+}
+window.lessonGroupToggle = lessonGroupToggle;
+// Open a lesson in the reader, in lesson mode: "Your course · Lesson N of T", the group beside the minutes, and a foot (Lesson read, Next lesson).
+let _lzCur = null, _lzObs = null;
+function openLesson(key) {
+  const plan = lessonsPlan(), les = plan && plan.list.find(l => l.key === key);
+  if (!les) return openArticle(key);
+  const g = plan.groups.find(x => x.lessons.indexOf(les) >= 0);
+  return openArticle(key, { lesson: { n: les.n, total: plan.total, group: g ? g.title : '' } });
+}
+window.openLesson = openLesson;
+function lessonNext() {
+  const c = _lzCur;
+  if (!c) return;
+  lessonMarkRead(c.key);
+  const plan = lessonsPlan(), nx = plan && plan.list.find(l => l.n === c.n + 1);
+  if (nx) openLesson(nx.key);
+}
+window.lessonNext = lessonNext;
+// After an article's blocks, in lesson mode: the sentinel the reader must reach, the quiet "Lesson read" line, and the Next lesson door (not on the last lesson).
+function lessonFoot(key, lesson) {
+  const plan = lessonsPlan(), nx = plan && plan.list.find(l => l.n === lesson.n + 1);
+  const was = !!lessonsLoad()[key];
+  return '<i class="lz-sentinel" id="lz-sentinel" aria-hidden="true"></i><p class="lz-read" id="lz-read"' + (was ? '' : ' hidden') + '>' + _lzTick + '<span>Lesson read</span></p>'
+    + (nx ? '<button type="button" class="hrow lz-nextrow" onclick="lessonNext()"><span class="hrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8l4 4-4 4"/></svg></span>'
+      + '<span class="hrow-b"><span class="hrow-l">Next lesson</span><span class="hrow-v">' + esc(nx.title) + '</span></span><span class="hrow-a" aria-hidden="true">›</span></button>' : '');
+}
+function lessonWatchEnd(key) {
+  if (_lzObs) { try { _lzObs.disconnect(); } catch (e) {} _lzObs = null; }
+  const s = document.getElementById('lz-sentinel');
+  if (!s || typeof IntersectionObserver === 'undefined') return;   // no observer: Next lesson is the other way to mark it
+  const reached = () => { lessonMarkRead(key); const r = document.getElementById('lz-read'); if (r) r.hidden = false; };
+  _lzObs = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { if (_lzObs) { _lzObs.disconnect(); _lzObs = null; } reached(); } });
+  _lzObs.observe(s);
+}
+
 async function renderPlaybook() {
-  if (_playbookRendered) return;
+  if (_playbookRendered) { if (learnOf()) paintLessonTrack(); return; }   // a course's ticks are repainted at every visit; the Playbook below them is cached
   const host = document.getElementById('lib-playbook');
   if (!host) return;
   await ensureLibManifests();
   if (!_readManifest) { host.innerHTML = '<div class="pb-empty">Couldn\'t load the Playbook. Check your connection and try again.</div>'; return; }
   const cats = (_readManifest.categories || []).filter(c => (c.articles || []).length);
-  if (!cats.length) { host.innerHTML = '<div class="pb-empty">Your coach is adding the Playbook. Check back soon.</div>'; _playbookRendered = true; return; }
+  if (!cats.length) { host.innerHTML = (learnOf() ? '<div id="pb-course"></div>' : '') + '<div class="pb-empty">Your coach is adding the Playbook. Check back soon.</div>'; _playbookRendered = true; if (learnOf()) paintLessonTrack(); return; }
   const mins = n => n ? esc(String(n)) + ' min read' : '';
   const lr = latestRead(cats), first = lr.cat, latest = lr.art;   // first: the shelf the cover's read sits on
   const cover = `<button type="button" class="pb-cover" data-file="${esc(latest.file || '')}" onclick="openArticle(this.dataset.file)">`
@@ -23434,16 +23633,22 @@ async function renderPlaybook() {
     const rows = c.articles.map(a => `<button type="button" class="pb-row" data-file="${esc(a.file || '')}" onclick="openArticle(this.dataset.file)"><span class="sr-b"><span class="sr-name">${esc(a.title || '')}</span><span class="sr-meta">${mins(a.readMins)}</span></span><span class="sr-go" aria-hidden="true">›</span></button>`).join('');
     return `<div class="lib-sec"><span class="lib-sec-t">${esc(c.title || '')}</span><span class="lib-sec-n">${n} ${n === 1 ? 'read' : 'reads'}</span></div><div class="pb-list">${rows}</div>`;
   }).join('');
-  host.innerHTML = '<p class="pb-lead">Articles from me</p>' + cover + sections;
+  // A course edition (a programme with `learn`) opens with Your course in its own host, and the Playbook stays whole under a small label.
+  // Everything else (every 1:1 athlete) gets exactly the markup it always did.
+  host.innerHTML = (learnOf() ? '<div id="pb-course"></div><p class="lz-all">All Playbook articles</p>' : '') + '<p class="pb-lead">Articles from me</p>' + cover + sections;
   _playbookRendered = true;
+  if (learnOf()) paintLessonTrack();
 }
 
 // (renderTrainLibrary, renderReadLibrary, toggleLibCat and renderCues were removed on
 // 2026-09-26, POL-01: nothing had called them since the Library became three doors.)
 
 // ── OPEN ARTICLE (single article reader) ──
-async function openArticle(file) {
+async function openArticle(file, opts) {
   if (!file) return;
+  const lesson = opts && opts.lesson && typeof opts.lesson === 'object' ? opts.lesson : null;   // a course lesson (openLesson()): the reader's lesson mode
+  if (_lzObs) { try { _lzObs.disconnect(); } catch (e) {} _lzObs = null; }
+  _lzCur = null;
   const body  = document.getElementById('ar-body');
   const eyebrow = document.getElementById('ar-eyebrow');
   const titleEl  = document.getElementById('ar-title');
@@ -23468,19 +23673,25 @@ async function openArticle(file) {
     return;
   }
 
-  eyebrow.textContent = article.category || '';
+  eyebrow.textContent = lesson ? 'Your course · Lesson ' + lesson.n + ' of ' + lesson.total : (article.category || '');
   titleEl.textContent = article.title || '';
   metaEl.textContent  = [
     article.readMins ? article.readMins + ' min read' : '',
-    article.date || ''
+    lesson ? (lesson.group || '') : (article.date || '')
   ].filter(Boolean).join(' · ');
 
   body.innerHTML = renderArticleBlocks(article.blocks || []);
+  if (lesson) {
+    _lzCur = { key: file, n: lesson.n, total: lesson.total, group: lesson.group };
+    body.insertAdjacentHTML('beforeend', lessonFoot(file, lesson));
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    requestAnimationFrame(() => lessonWatchEnd(file));
+  }
 }
 window.openArticle = openArticle;
 
 // Renders an array of typed content blocks to HTML.
-// Block types: p · h · list · callout · img · workout
+// Block types: p · h · list · ol (numbered) · callout · warn (a warning card, label default "Careful") · img · workout
 function renderArticleBlocks(blocks) {
   let hNum = 0;        // running §-number for section headings
   let leadDone = false; // the first paragraph gets the drop-cap
@@ -23495,6 +23706,10 @@ function renderArticleBlocks(blocks) {
         return `<h3 class="ar-h"><span class="ar-h-t">${esc(b.text || '')}</span></h3>`;
       case 'list':
         return `<ul class="ar-list">${(b.items || []).map(i => `<li>${esc(i)}</li>`).join('')}</ul>`;
+      case 'ol':
+        return `<ol class="ar-ol">${(b.items || []).map(i => `<li>${esc(i)}</li>`).join('')}</ol>`;
+      case 'warn':
+        return `<div class="ar-warn" role="note"><b class="ar-wl">${esc(b.label || 'Careful')}</b>${esc(b.text || '')}</div>`;
       case 'callout':
         return `<div class="ar-callout"><b class="ar-cl">${esc(b.label || 'Rule')}.</b> ${esc(b.text || '')}</div>`;   // the Coach's note's pull-quote look
       case 'img':

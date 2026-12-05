@@ -1,0 +1,19 @@
+{
+  "area": "Course move, step 6 (2026-12-05): Your course, the lessons track at the top of the Library's Playbook (the header and its count, the next-lesson cover, the groups, the Next and read marks, For: tag), a lesson's page (Your course · Lesson N of T, Lesson read, the Next lesson door) and the warning card's default label. The lessons' own words come from the programme's `_fa` twins, not from here. Formal (شما), plain words, short sentences. Drafts until Amir has read them.",
+  "exact": {
+    "All Playbook articles": "همهٔ مقاله‌های راهنمای بازی",
+    "You have read all the lessons": "همهٔ درس‌ها را خوانده‌اید",
+    "Tap to read Lesson 1 again": "برای خواندن دوبارهٔ درس ۱ بزنید",
+    "For:": "برای:",
+    "Lesson read": "درس خوانده شد",
+    "Next lesson": "درس بعدی",
+    "Careful": "مراقب باشید"
+  },
+  "patterns": [
+    ["(\\d+) of (\\d+) read", "{n1} از {n2} خوانده شده"],
+    ["(\\d+) of (\\d+)", "{n1} از {n2}"],
+    ["Next · Lesson (\\d+)", "بعدی · درس {n1}"],
+    ["Your course · Lesson (\\d+) of (\\d+)", "دورهٔ شما · درس {n1} از {n2}"]
+  ],
+  "keep": []
+}

@@ -713,7 +713,9 @@
    "status": "build",
    "step": 6,
    "checks": [
-    "parity:lessons-track"
+    "parity:lessons-track",
+    "parity:lessons-dormant",
+    "parity:lessons-merge"
    ]
   },
   {

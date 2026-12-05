@@ -1,5 +1,5 @@
 {
- "date": "2026-12-04T23:48:10.065Z",
+ "date": "2026-12-05T17:05:02.662Z",
  "results": {
   "parity:addon-guide": {
    "pass": true,
@@ -40,6 +40,22 @@
   "parity:height-record": {
    "pass": true,
    "detail": "ok, 13 facts"
+  },
+  "parity:lesson-sections": {
+   "pass": true,
+   "detail": "ok, 5 facts"
+  },
+  "parity:lessons-dormant": {
+   "pass": true,
+   "detail": "ok, 4 facts"
+  },
+  "parity:lessons-merge": {
+   "pass": true,
+   "detail": "ok, 4 facts"
+  },
+  "parity:lessons-track": {
+   "pass": true,
+   "detail": "ok, 26 facts"
   },
   "parity:look-digits": {
    "pass": true,
@@ -141,6 +157,10 @@
    "pass": true,
    "detail": "ok, 10 facts"
   },
+  "parity:tests-merge": {
+   "pass": true,
+   "detail": "ok, 2 facts"
+  },
   "parity:version-switch": {
    "pass": true,
    "detail": "ok, 6 facts"
@@ -163,15 +183,15 @@
   },
   "test:scripts/headless/sheets-notices.js": {
    "pass": false,
-   "detail": "exit 1 in 89s. PASS banner 320 dark: \"The server didn't confirm your plan\" in the same banner  [{\"t\":\"The server didn't confirm your plan. Your sets are saved on this phone.\",\"colour\":\"rgb(237, 237, 237)\"}]\nPASS banner 320 dark: hidden when there is nothing to say\nPASS banner 320 dark: the filed-day card is the same banner: white, full width, a clay stripe, the kicker in clay mono capitals  [{\"bg\":\"rgb(36, 36, 36)\",\"radius\":\"0px\",\"shadow\":\"rgb(194, 81, 44) 4px 0px 0px 0px inset\",\"left\":0,\"w\":320,\"vw\":320,\"padL\":16,\"borderT\":\"1px\",\"borderB\":\"1px\",\"label\":{\"t\":\"Saved for you\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(224, 107, 67)\"},\"sentence\":{\"t\":\"I still got it, as you left it: 3]\nPASS banner 320 dark: the filed-day card keeps its words, and OK is the green condensed link, 44 px  [{\"t\":\"OK\",\"h\":44,\"colour\":\"rgb(109, 190, 149)\",\"bg\":\"rgba(0, 0, 0, 0)\",\"font\":\"\\\"Barlow Condensed\\\", sans-serif\",\"chev\":\"none\"}]\nPASS banner 320 dark: no sideways scroll  [0]\nPASS banner 320 dark: OK clears the card, as before\nPASS banner 320 dark: no page errors  []\nPASS banner 390: the offline line is a white row, full width, hairlines above and below, no corners  [{\"bg\":\"rgb(255, 255, 255)\",\"radius\":\"0px\",\"shadow\":\"rgb(138, 131, 120) 4px 0px 0px 0px inset\",\"left\":0,\"w\":390,\"vw\":390,\"padL\":20,\"borderT\":\"1px\",\"borderB\":\"1px\",\"label\":{\"t\":\"Offline\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(92, 92, 92)\"},\"sentence\":{\"t\":\"Your plan as saved on this phone, to]\nPASS banner 390: offline: a 4 px grey stripe, the label in mono capitals, the sentence in ink, the gutter inside  [{\"shadow\":\"rgb(138, 131, 120) 4px 0px 0px 0px inset\",\"label\":{\"t\":\"Offline\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(92, 92, 92)\"},\"padL\":20,\"s\":{\"t\":\"Your plan as saved on this phone, today 20:35\",\"colour\":\"rgb(26, 26, 26)\"}}]\nPASS banner 390: \"Your plan was updated\" asks (clay stripe and label) with Refresh as the green condensed link, a chevron, 44 px  [{\"bg\":\"rgb(255, 255, 255)\",\"radius\":\"0px\",\"shadow\":\"rgb(194, 81, 44) 4px 0px 0px 0px inset\",\"left\":0,\"w\":390,\"vw\":390,\"padL\":20,\"borderT\":\"1px\",\"borderB\":\"1px\",\"label\":{\"t\":\"Update\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(181, 70, 31)\"},\"sentence\":{\"t\":\"Your plan was updated\",\"colour\":\"rgb(2]\nPASS banner 390: \"The server didn't confirm your plan\" in the same banner  [{\"t\":\"The server didn't confirm your plan. Your sets are saved on this phone.\",\"colour\":\"r"
+   "detail": "timed out after 4 minutes. "
   },
   "test:scripts/headless/smoke.js": {
    "pass": true,
-   "detail": "exit 0 in 8s"
+   "detail": "exit 0 in 7s"
   },
   "test:scripts/headless/guided-rest.js": {
    "pass": true,
-   "detail": "exit 0 in 91s"
+   "detail": "exit 0 in 90s"
   },
   "test:scripts/headless/library.js": {
    "pass": true,
@@ -179,7 +199,7 @@
   },
   "test:scripts/headless/week-notes.js": {
    "pass": true,
-   "detail": "exit 0 in 57s"
+   "detail": "exit 0 in 55s"
   },
   "test:scripts/headless/optional-day.js": {
    "pass": true,
@@ -195,19 +215,19 @@
   },
   "test:scripts/headless/howto-steps.js": {
    "pass": true,
-   "detail": "exit 0 in 19s"
+   "detail": "exit 0 in 17s"
   },
   "test:scripts/headless/about-sheet.js": {
    "pass": true,
-   "detail": "exit 0 in 19s"
+   "detail": "exit 0 in 15s"
   },
   "test:scripts/headless/timed-rows.js": {
    "pass": true,
-   "detail": "exit 0 in 63s"
+   "detail": "exit 0 in 62s"
   },
   "test:scripts/headless/youtube.js": {
    "pass": true,
-   "detail": "exit 0 in 17s"
+   "detail": "exit 0 in 14s"
   },
   "test:scripts/headless/day-finish.js": {
    "pass": true,
@@ -231,7 +251,7 @@
   },
   "test:scripts/headless/entry-screens.js": {
    "pass": true,
-   "detail": "exit 0 in 28s"
+   "detail": "exit 0 in 27s"
   },
   "test:scripts/test_fetch_retry.js": {
    "pass": true,
@@ -243,7 +263,7 @@
   },
   "test:scripts/headless/phone-first.js": {
    "pass": true,
-   "detail": "exit 0 in 18s"
+   "detail": "exit 0 in 17s"
   },
   "test:scripts/headless/persian-notes.js": {
    "pass": true,

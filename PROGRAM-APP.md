@@ -77,11 +77,12 @@ athlete ids replaced by plain descriptions (the repo is public).
 | 61 | [🗳️ Vote to See, Caught Up, Show Your Face (2026-11-20): the Toss waits for your vote, the feed says what is new, a cheer asks for your face](docs/ref/program-app/61-vote-caught-up-face.md) | 4 KB |
 | 62 | [🗓️ Your weeks (round 11, 2026-11-21): the cycle's weeks as a grid of days, on Progress and in coach.html, and Court Log](docs/ref/program-app/62-your-weeks.md) | 7 KB |
 | 63 | [🌙 The Changeover (round 14, 2026-11-24): what the app says after a session, tonight and tomorrow, Footprint, Day Two, Back-to-Back, Matched Pair](docs/ref/program-app/63-the-changeover.md) | 6 KB |
-| 64 | [🗓️ Weekly doses (course move, step 2, 2026-12-03): rx.weeks, day.weeks, cycles[n].days, and the plan of one week](docs/ref/program-app/64-weekly-doses.md) | 5 KB |
+| 64 | [🗓️ Weekly doses (course move, step 2, 2026-12-03)](docs/ref/program-app/64-weekly-doses.md) | 5 KB |
 | 65 | [🎒 The course's fields (course move, step 3, 2026-12-03)](docs/ref/program-app/65-course-fields.md) | 5 KB |
 | 66 | [🚪 The course's start page, the safety gate and the hold (course move, step 4, 2026-12-04)](docs/ref/program-app/66-course-start.md) | 3 KB |
 | 67 | [🧪 The tests (step 5a, 2026-12-04)](docs/ref/program-app/67-course-tests.md) | 5 KB |
+| 68 | [📖 Your course in the Playbook (step 6, 2026-12-05)](docs/ref/program-app/68-course-lessons.md) | 4 KB |
 
 ---
 
-*67 sections; the first 50 were split out of this file on 2026-10-19 with every word kept. A reference written "`PROGRAM-APP.md` → *Section*" is the row with that name.*
+*68 sections; the first 50 were split out of this file on 2026-10-19 with every word kept. A reference written "`PROGRAM-APP.md` → *Section*" is the row with that name.*

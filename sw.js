@@ -702,7 +702,10 @@
 //      tests, my results), the tests page, My results with Print, Week 0 (a cycle may be "baseline": its week reads 0, the start number is the mean of its test days, a third day
 //      when they are too far apart), Height for under-18s beside body weight, the Ceiling's "× body weight" and a test guide link on the retest card. All of it only for a course
 //      programme (`start`, `tests`, `baseline`).
-const CACHE = 'aap-v323';
+// v324: program.html and i18n-fa.js (?v=57) changed (2026-12-05, course move step 6, Amir: direction A, "Your course, in the Playbook"): a programme with `learn` opens the Library's Playbook with
+//      a Your course track (progress, the next lesson as the cover, the groups, a tick on each lesson read, kept in the synced `<id>_lessons`), a lesson opens in lesson mode (Lesson N of T,
+//      Lesson read, a Next lesson door), and the article reader learns two blocks, a numbered list (`ol`) and a warning card (`warn`). A programme without `learn` draws the Playbook as before.
+const CACHE = 'aap-v324';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 const SHELL = [
@@ -745,7 +748,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=18',
-  '/assets/js/i18n-fa.js?v=56',
+  '/assets/js/i18n-fa.js?v=57',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',
