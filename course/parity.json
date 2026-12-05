@@ -750,7 +750,8 @@
    "status": "build",
    "step": 5,
    "checks": [
-    "parity:tests-list"
+    "parity:tests-list",
+    "parity:handbook"
    ],
    "decided": "Amir, 2026-12-01: \"the tests, as we talked about should have the same warm-up and same instruction\""
   },
@@ -785,7 +786,8 @@
    "step": 5,
    "checks": [
     "parity:results-entry",
-    "parity:results-print"
+    "parity:results-print",
+    "parity:tests-merge"
    ],
    "decided": "Amir, 2026-12-01: \"we are gonna save the training log , habits and everything to make the client acountable\"",
    "note": "Proposed: printing stays (a results page that prints or shares), so the function is not lost."

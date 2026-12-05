@@ -733,6 +733,9 @@ moment) is the earlier pitch *The lesson arrives when it matters*, not a new ide
 | 180 | The Coach Sees the Safety Answer | coach.html shows each course buyer's safety answer and its date, a held buyer at the top of Came in, so Amir can message the one who said yes | START-03 | pitched 2026-12-04 (from the course move's step 4) |
 | 181 | The Hold Asks Again in Two Weeks | A held buyer gets one quiet line on Home after 14 days: "Did you see your doctor?", the same two answers, so a hold never just goes silent | START-03 | pitched 2026-12-04 (from the course move's step 4) |
 | 182 | The Parent Gets the Week | On the under-16 version, a share button sends the parent the week's sessions and days in one WhatsApp line, so the adult knows when to be there | START-05 | pitched 2026-12-04 (from the course move's step 4) |
+| 183 | The Ceiling's Body-Weight Line for Everyone | Step 5 gave the course's Log a max form "× body weight"; 1:1 athletes log body weight too and could see "1.6 × body weight" on every max (needs an Inbox note) | TEST-05 | pitched 2026-12-05 (from the course move's step 5) |
+| 184 | The Test Day Share Card | A Highlight Reel card for a finished test day: the five numbers and how many are real changes, for Instagram | TEST-03 | pitched 2026-12-05 (from the course move's step 5) |
+| 185 | The Coach Sees the Results | coach.html's athlete page shows the buyer's My results (start number, each test day, the verdicts) read from `<id>_tests`, so Amir can answer a guarantee claim from one screen | TEST-03 | pitched 2026-12-05 (from the course move's step 5) |
 
 ## Grown out of deep-dives
 

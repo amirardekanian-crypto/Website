@@ -189,7 +189,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=55"></script>
+<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=56"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -5785,6 +5785,76 @@
   .tg-table th { font-weight: 700; color: var(--grey); }
   .tg-step { color: var(--ink); }
   .tr-note { margin-top: 14px; color: var(--grey); }
+  /* THE HANDBOOK, THE TESTS PAGE AND MY RESULTS (course move, step 5b; TEST-01, TEST-03, TEST-04, TEST-08, SESS-07; Amir picked direction A of "My results"; the JS block above the Yo-Yo player).
+     The Coach tab's handbook rows are the door rows (.hrow); the pages are sheets in the start page's .cs-* family. Only a course programme draws any of it. Colours are the app's one set:
+     green for a real change the right way, clay for a real drop and for a start number that needs a third day. Logical properties only, so Farsi mirrors. */
+  .hb-wrap .hrow { margin-top: 10px; }
+  .hb-wrap .prog-sec + .hrow { margin-top: 0; }
+  .hb-wrap .hrow-q { font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
+  .ts-list { list-style: none; margin: 0 0 6px; padding: 0; border-top: 1px solid var(--hair); }
+  .ts-list li { border-bottom: 1px solid var(--hair); }
+  .ts-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 64px; padding: 12px 0; border: 0; background: none; cursor: pointer; text-align: start; color: var(--ink); }
+  .ts-row:focus-visible { outline: 2px solid var(--green-ink); outline-offset: 2px; }
+  .ts-dot { width: 8px; height: 8px; margin-inline-start: 6px; border-radius: 50%; background: var(--grey); opacity: .5; }
+  .ts-b b { display: block; font: 700 var(--fs-lead)/1.25 'Barlow', sans-serif; color: var(--ink); }
+  .ts-b small { display: block; margin-top: 2px; font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
+  .ts-a { font: 600 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
+  html.is-fa .ts-a, html[dir="rtl"] .ts-a { transform: scaleX(-1); }
+  .rs-pmeta { display: none; margin: 0 0 8px; font: 400 var(--fs-body)/1.3 'Barlow', sans-serif; }
+  .rs-sum { margin: 0 0 4px; font: 700 var(--fs-lead)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  .rs-card { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--hair); border-radius: 12px; background: var(--ax-row); }
+  .rs-card.is-ask { border: 2px solid var(--clay); }
+  .rs-name { font: 700 var(--fs-lead)/1.25 'Barlow', sans-serif; color: var(--ink); }
+  .rs-start { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
+  .rs-sn { font: 900 40px/1 'Barlow Condensed', sans-serif; font-variant-numeric: tabular-nums; color: var(--green-ink); }
+  .rs-su { font: 400 var(--fs-body)/1 'Barlow', sans-serif; color: var(--grey); }
+  .rs-how { margin: 4px 0 0; font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
+  .rs-ask { margin: 10px 0 0; font: 700 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--clay-ink); text-wrap: pretty; }
+  .rs-gw { overflow-x: auto; margin-top: 12px; }
+  .rs-grid { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(64px, 1fr)); border: 1px solid var(--hair); border-radius: 10px; overflow: hidden; }
+  .rs-c { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 68px; padding: 8px 4px; border-inline-start: 1px solid var(--hair); }
+  .rs-c:first-child { border-inline-start: 0; }
+  .rs-ch { font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: .04em; text-transform: uppercase; color: var(--grey); white-space: nowrap; }
+  .rs-v { font: 700 var(--fs-lead)/1.1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .rs-c.is-empty .rs-v { font-weight: 400; color: var(--grey); }
+  .rs-df { font: 700 var(--fs-small)/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; color: var(--grey); }
+  .rs-c.is-real .rs-df { color: var(--green-ink); }
+  .rs-c.is-worse .rs-df { color: var(--clay-ink); }
+  .rs-latest { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 12px 0 0; font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  .rs-lk { font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
+  .rs-d { font-weight: 700; color: var(--green-ink); }
+  .rs-d + .rs-w::before { content: '\00B7\00A0'; }
+  .rs-height { display: flex; align-items: baseline; gap: 10px; margin-top: 16px; padding: 12px 16px; border: 1px solid var(--hair); border-radius: 12px; background: var(--ax-row); }
+  .rs-hl { font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
+  .rs-hv { font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  .rs-hd { margin-inline-start: auto; font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .hm-base-ask { margin: -4px var(--g) 12px; font: 600 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--grey-text); }
+  .cf-bw { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; font: 400 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .cf-bw:empty { display: none; }
+  .cf-bw b { font: 900 var(--fs-head)/1 'Barlow Condensed', sans-serif; color: var(--ink); }
+  .tg-link-w { margin-top: 6px; }
+  .tg-link-w .tg-link { margin-top: 0; font-weight: 600; font-size: var(--fs-small); }
+  .hrow-q.hb-gl { margin-top: 2px; font-size: var(--fs-small); }
+  .ht-avg { margin: 14px 0 0; font: 400 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .ht-avg[hidden] { display: none; }
+  .ht-avg b { font: 900 var(--fs-head)/1 'Barlow Condensed', sans-serif; color: var(--green-ink); }
+  .ht-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hair); }
+  .ht-list li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--hair); font: 400 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .ht-list b { font-weight: 700; color: var(--ink); }
+  /* My results prints alone: black on white, the sheet only (printResults() puts rs-printing on the body while the browser prints) */
+  @media print {
+    body.rs-printing > *:not(#hist-overlay) { display: none !important; }
+    body.rs-printing #hist-overlay { position: static !important; display: block !important; inset: auto !important; overflow: visible !important; background: #fff !important; backdrop-filter: none !important; }
+    body.rs-printing #hist-overlay .readiness-modal { position: static !important; max-height: none !important; height: auto !important; overflow: visible !important; width: auto !important; max-width: none !important; margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important; background: #fff !important; }
+    body.rs-printing #hist-overlay .sheet-bar, body.rs-printing .rs-noprint { display: none !important; }
+    body.rs-printing #hist-overlay * { background: transparent !important; color: #000 !important; box-shadow: none !important; text-shadow: none !important; -webkit-text-fill-color: #000 !important; }
+    body.rs-printing #hist-overlay .cs-hero { padding: 0 0 8px !important; border-bottom: 2px solid #000; }
+    body.rs-printing #hist-overlay .cs-hero .ax-eyebrow i { display: none; }
+    body.rs-printing #hist-overlay .rs-pmeta { display: block; }
+    body.rs-printing #hist-overlay .rs-card, body.rs-printing #hist-overlay .rs-height { border: 1px solid #000 !important; break-inside: avoid; }
+    body.rs-printing #hist-overlay .rs-grid, body.rs-printing #hist-overlay .rs-c { border-color: #000 !important; }
+    body.rs-printing #hist-overlay .rs-gw { overflow: visible; }
+  }
   /* THE YO-YO PLAYER (TEST-06): full screen, dark, the clock as big as the screen allows; the phase in words under it */
   .yy-ov { display: none; position: fixed; inset: 0; z-index: 214; flex-direction: column; background: var(--hero); color: #fff; }
   .yy-ov.visible { display: flex; }
@@ -8543,6 +8613,40 @@ function mergeStoredValue(key, localVal, cloudVal, preferLocal) {
       return JSON.stringify(out);
     } catch (e) { /* not parseable — fall through */ }
   }
+  // Height (the course's under-18 row, <id>_height = [ { at, cm, measures, t } ]): union by DAY, newest write wins that day, so a phone that has not
+  // synced never drops a measure the other one took.
+  if (key.slice(-7) === '_height') {
+    try {
+      const L = JSON.parse(localVal), C = JSON.parse(cloudVal);
+      if (Array.isArray(L) && Array.isArray(C)) {
+        const byDay = {};
+        C.concat(L).forEach(e => { if (!e || !e.at) return; const seen = byDay[e.at]; if (!seen || (e.t || 0) >= (seen.t || 0)) byDay[e.at] = e; });
+        return JSON.stringify(Object.keys(byDay).sort().map(d => byDay[d]));
+      }
+    } catch (e) { /* not parseable — fall through */ }
+  }
+  // The course's test days (<id>_tests = { testId: [ { at, week, dayId, ... } ] }): union of entries per test, keyed by dayId + week, the newer `at`
+  // wins a clash (the local one on a tie). A test day is never deleted, so there are no tombstones. A finished test day is never lost to a sync.
+  if (key.slice(-6) === '_tests') {
+    try {
+      const L = JSON.parse(localVal), C = JSON.parse(cloudVal);
+      if (L && C && typeof L === 'object' && typeof C === 'object' && !Array.isArray(L) && !Array.isArray(C)) {
+        const out = {};
+        Object.keys(C).concat(Object.keys(L)).forEach(id => {
+          if (out[id]) return;
+          const byKey = {}, order = [];
+          (Array.isArray(C[id]) ? C[id] : []).concat(Array.isArray(L[id]) ? L[id] : []).forEach(e => {
+            if (!e) return;
+            const k = (e.dayId == null ? '' : e.dayId) + '|' + (e.week == null ? '' : e.week);
+            if (!(k in byKey)) { byKey[k] = e; order.push(k); }
+            else if (String(e.at || '') >= String(byKey[k].at || '')) byKey[k] = e;
+          });
+          out[id] = order.map(k => byKey[k]).sort((a, b) => String(a.at || '').localeCompare(String(b.at || '')));
+        });
+        return JSON.stringify(out);
+      }
+    } catch (e) { /* not parseable — fall through */ }
+  }
   // The Ceiling (estimated 1RM history): union by lift + date, newest write wins
   // that slot. It MUST have its own branch — the scalar rule below takes one
   // side wholesale, so a phone that had not synced would silently delete every
@@ -10354,7 +10458,10 @@ function cycleWeekInfo(cycle) {
   const today = todayDayNo();
   const total = Math.max(1, Math.round((e - s) / 7));
   const wk = Math.min(Math.max(Math.floor((today - s) / 7) + 1, 1), total);
-  return { wk, total, before: today < s, after: today > e };
+  // `n` is the number the PLAN gives this week: a baseline cycle ("baseline": true, the course's Week 0) counts from 0, every other cycle from 1.
+  // `wk` stays the position in the cycle (the week windows, the week notes and the clamps all count from it).
+  const base = cycle.baseline === true;
+  return { wk, total, before: today < s, after: today > e, base, n: base ? wk - 1 : wk };
 }
 
 // ── WEEKLY DOSES (course move, step 2; SCHEMA.md → rx.weeks, day.weeks, cycles[n].days) ──
@@ -10483,7 +10590,7 @@ function altReopen() {
 // The week of the programme's CURRENT cycle today, clamped as cycleWeekInfo() clamps (1 with no dates, the last week after the end).
 function weekNowOf(prog) {
   const w = cycleWeekInfo(((prog && prog.cycles) || [])[(prog && prog.currentCycleIndex) || 0]);
-  return w ? w.wk : 1;
+  return w ? w.n : 1;   // the plan's number: 0 on a baseline cycle (Week 0)
 }
 // The one door: the loaded programme becomes DATA (this week's plan) and is kept whole as DATA_SRC.
 function adoptPlan(src) {
@@ -10548,9 +10655,10 @@ function weekTilesHTML(c, i, state) {
   if (!DATA_WEEKLY) return '';
   const w = cycleWeekInfo(c);   // dated cycles only: no dates, no weeks to count
   if (!w) return '';
-  const nowWk = state === 'now' ? w.wk : 0;
+  const nowWk = state === 'now' ? w.n : -1;
   let h = '';
-  for (let k = 1; k <= w.total; k++) {
+  // A baseline cycle's tiles are Week 0, 1, ...; any other cycle's are 1, 2, ...
+  for (let k = w.base ? 0 : 1; k < w.total + (w.base ? 0 : 1); k++) {
     const done = state === 'done' || (state === 'now' && k < nowWk), now = k === nowWk;
     const test = weekHasTest(weekDaysMemo(i, k));
     const cap = done ? 'done' : test ? 'test' : now ? 'now' : 'week';
@@ -10564,6 +10672,7 @@ function weekNoteOf(c, wk, total) {
   const notes = c && c.weekNotes;
   if (!notes || typeof notes !== 'object') return null;
   const ok = n => !!(n && typeof n === 'object' && n.text);
+  if (c.baseline === true) wk += 1;   // a baseline cycle's notes are keyed by position in the cycle (1 = Week 0), as weekNoteNow() reads them
   if (ok(notes[String(wk)])) return notes[String(wk)];
   if (wk === 1 && ok(notes.first)) return notes.first;
   if (total > 1 && wk === total && ok(notes.last)) return notes.last;
@@ -10603,7 +10712,7 @@ function openWeekSheet(ci, wk) {
   const ov = document.getElementById('hist-overlay');
   const src = DATA_SRC || DATA, c = src && (src.cycles || [])[ci];
   if (!ov || !DATA_WEEKLY || !c) return;
-  wk = Number(wk) || 1;
+  wk = isFinite(Number(wk)) && String(wk) !== '' ? Number(wk) : 1;   // 0 is a week (a baseline cycle's)
   const info = cycleWeekInfo(c), total = info ? info.total : wk;
   const note = weekNoteOf(c, wk, total);
   const days = weekDaysMemo(ci, wk), prevDays = wk > 1 ? weekDaysMemo(ci, wk - 1) : null;
@@ -10638,7 +10747,7 @@ function paintWeekDoor() {
   if (!wrap || !DATA_WEEKLY || !DATA_SRC) return;
   const idx = Number(DATA_SRC.currentCycleIndex) || 0, w = cycleWeekInfo((DATA_SRC.cycles || [])[idx]);
   if (!w) return;
-  const btn = `<button type="button" class="wk-home" id="home-week-door" onclick="openWeekSheet(${idx}, ${DATA_WEEK})"><span>Week ${DATA_WEEK} of ${w.total}</span><span aria-hidden="true">›</span></button>`;
+  const btn = `<button type="button" class="wk-home" id="home-week-door" onclick="openWeekSheet(${idx}, ${DATA_WEEK})"><span>${w.base ? 'Week ' + DATA_WEEK : 'Week ' + DATA_WEEK + ' of ' + w.total}</span><span aria-hidden="true">›</span></button>`;
   const kick = wrap.querySelector('.wn-kick .wn-name'), head = wrap.querySelector('.home-section-head');
   if (kick) kick.insertAdjacentHTML('afterend', btn);
   else if (head) head.insertAdjacentHTML('beforeend', btn);
@@ -10674,7 +10783,7 @@ function weekNoteNow(cycle) {
   else if (w.wk === 1 && ok(notes.first)) { key = 'first'; n = notes.first; }
   else if (w.total > 1 && w.wk === w.total && ok(notes.last)) { key = 'last'; n = notes.last; }
   // The note's fields first, so a stored `key` or `wk` can never reach the class name below.
-  return n ? Object.assign({}, n, { key: key, wk: w.wk }) : null;
+  return n ? Object.assign({}, n, { key: key, wk: w.wk, n: w.n }) : null;
 }
 // Is this note the cycle's final week, the back-off (REC-4)? The legacy `last`, or a numeric key on the last week of
 // more than one: the pipeline writes the back-off as "5" since 2026-10-11, untitled, and the app names it.
@@ -10714,7 +10823,7 @@ function weekNoteHTML(cycle) {
     .replace(/\b(week|day)\s+(\d+)\b/gi, '$1' + NB + '$2');
   const capOn = Number(n.rpeCap) > 0, setsOn = Number(n.setsDrop) > 0, dropOn = !capOn && Number(n.rpeDrop) > 0;
   const last = weekNoteLast(cycle, n);
-  const name = n.title || (last ? 'Back-off week' : 'Week ' + n.wk);
+  const name = n.title || (last ? 'Back-off week' : 'Week ' + (n.n != null ? n.n : n.wk));
   const named = !!n.title || last;
   const text = effortWord(n.text).trim();
   // The first sentence: up to . ! or ? followed by a space and a capital, a digit or an opening quote.
@@ -11440,7 +11549,7 @@ function paintCycleCard() {
       <span class="cyc-top">Cycle ${p.cIdx + 1} of ${p.count}</span>
       ${name}
       ${dates ? `<span class="cyc-dates">${dates}</span>` : ''}
-      <span class="cyc-row"><span class="cyc-k">Week ${p.wk.wk}<small>of ${p.wk.total}</small></span>${bar(p.wk.total, p.wk.wk)}</span>
+      <span class="cyc-row"><span class="cyc-k">Week ${p.wk.n}${p.wk.base ? '' : `<small>of ${p.wk.total}</small>`}</span>${bar(p.wk.total, p.wk.wk)}</span>
       <span class="cyc-row"><span class="cyc-k">${p.done}<small>of ${p.planned} session${p.planned === 1 ? '' : 's'}</small></span>${bar(p.planned, p.done)}</span>
       ${note}
       ${wins}
@@ -11747,6 +11856,7 @@ function renderHome() {
       <div class="home-week-sum" id="home-week-sum"></div>`;
   }
   if (weekWrap && !over) paintWeekDoor();   // a weekly programme only (DATA_WEEKLY inside)
+  paintBaselineAsk();   // the baseline cycle's one quiet line under This Week (step 5b)
 
   const days = w.days || [];
   dayTotals = {};
@@ -12536,7 +12646,7 @@ function renderExercise(ex, dayId, num, blockClass, blockTitle, blockRest) {
       ${altSeg}
       ${noteHtml}
       <div class="lt-slot"></div>
-      ${howHtml}
+      ${howHtml}${cardGuideLinkHTML(ex)}
       ${testId ? testPlayHTML(testId, dayId) : ''}
       ${logBlock}
       ${restBottom}
@@ -13070,6 +13180,7 @@ function renderNotes() {
 
   document.getElementById('notes-container').innerHTML =
     coachContactHtml() +
+    courseHandbookHTML() +   // the course's start page, tests and results (step 5b): nothing for a programme with no course
     crewAskRowHTML() +   // Ask for the crew (Home Crowd step 3, idea 88 A): under the WhatsApp panel
     door +   // first, above the notes: it is where a new athlete starts, so it must not sit under seven notes (2026-10-24)
     (rows || lines ? `<div class="prog-sec">Notes from Amir</div><div class="cn-list">${lines}${rows}</div>` : '');
@@ -13225,7 +13336,7 @@ function coachWhatsAppUrl(about) {
     // A cycle that is over says so (Line Call, 2026-10-13): it said "week 5" of a cycle that ended ten days before.
     const where = !cyc || !cyc.name ? ''
       : wk && wk.after ? ' (finished ' + cyc.name + (cycDate(cyc.endDate) ? ' on ' + cycDate(cyc.endDate) : '') + ')'
-      : ' (' + cyc.name + (wk ? ', week ' + wk.wk : '') + ')';
+      : ' (' + cyc.name + (wk ? ', week ' + wk.n : '') + ')';
     text = 'Hi Amir, it\'s ' + first + where + '. ';
   }
   if (about) text += about;
@@ -13326,7 +13437,9 @@ function goTo(screen, historyId, keepContent) {
     paintTodayCard();
     paintWeekSugg();   // gone once its session has been opened (LIB-01)
     paintNewVersion(); // ← Home is the usual way out of a session, and the box waits for that
+    paintBaselineAsk();   // Week 0's one quiet line, when two start days were too far apart (step 5b)
   }
+  if (screen === 'notes') paintHandbook();   // the handbook's My results line counts what was tested since the last visit (step 5b)
 
   // Progress — rebuild the two number rows, the cycle card and the road. They were Home's until 2026-10-12 and had the same
   // reason: a max saved during today's session, or a weight logged, would show stale until a reload. The Records
@@ -14512,6 +14625,8 @@ function hrowIc(kind) {
     ach: '<path d="M6 21V4"/><path d="M6 5h11.5l-2.8 3.8 2.8 3.8H6"/>',
     share: '<path d="M12 15.5V4"/><path d="M8 7.5L12 3.5l4 4"/><path d="M5 13v6.5h14V13"/>',
     moments: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3.5v3M16 3.5v3M3.5 10h17"/>',
+    height: '<rect x="8" y="3.5" width="8" height="17" rx="2"/><path d="M8 8h3M8 12h3M8 16h3"/>',
+    tests: '<rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 9h6M9 13h6M9 17h3"/>',
   }[kind] || '';
   return `<span class="hrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${draw}</svg></span>`;
 }
@@ -19582,8 +19697,8 @@ function openParentCard() {
 function startGoHTML() {
   const sid = suggestedDayId(), w = courseGoWord(false);
   if (sid == null) return '<button type="button" class="cs-btn cs-ok" id="cs-go" onclick="closeHistorySheet()">Back to Home</button>';
-  const wk = DATA_WEEKLY && DATA_WEEK > 0 ? DATA_WEEK : 0;
-  const label = w || (wk ? (hasFinishedASession() ? 'Carry on: week ' + wk : 'Start week ' + wk) : 'Open Day ' + sid);
+  const wk = DATA_WEEKLY ? DATA_WEEK : -1;   // week 0 is a week (the baseline cycle's)
+  const label = w || (wk >= 0 ? (hasFinishedASession() ? 'Carry on: week ' + wk : 'Start week ' + wk) : 'Open Day ' + sid);
   return '<button type="button" class="cs-btn cs-ok" id="cs-go" data-day="' + esc(sid) + '">' + esc(label) + '</button>';
 }
 function _csDate(iso) {
@@ -19701,7 +19816,12 @@ function testEntries(id) {
   const a = testsLoad()[id];
   return Array.isArray(a) ? a.filter(e => e && typeof e === 'object' && isFinite(e.value)).slice().sort((x, y) => String(x.at || '').localeCompare(String(y.at || ''))) : [];
 }
-function testWeekNow() { return typeof DATA_WEEK === 'number' ? DATA_WEEK : 1; }
+// The week the plan calls today: 0 on a baseline cycle (Week 0), else the week the programme is drawn in.
+function testWeekNow() {
+  const cs = ((typeof DATA_SRC !== 'undefined' && DATA_SRC) || (typeof DATA !== 'undefined' && DATA) || {}).cycles, c = Array.isArray(cs) ? cs[testCycleNow()] : null;
+  if (c && c.baseline === true) { const w = cycleWeekInfo(c); return w ? w.n : 0; }
+  return typeof DATA_WEEK === 'number' ? DATA_WEEK : 1;
+}
 function testCycleNow() { return DATA && Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0; }
 function testAge() {
   const a = DATA && DATA.athlete, n = Number(a && a.age), y = Number(a && a.birthYear);
@@ -19724,22 +19844,15 @@ function testRecord(t, dayId, tries, extra, value) {
   o[t.id] = cur;
   testsSave(o);
 }
-// The start number: the average of the week-0 days (the two closest, when there are three), else the first entry the athlete ever made.
-// `skip` leaves out one test day's own entry (the one being judged).
+// The start number: the average of the entries made in the baseline cycle (Week 0; the two closest when there are three), else the first entry the athlete
+// ever made. `skip` leaves out one test day's own entry (the one being judged). The work is testBaseVals().
 function testBaseline(id, skip) {
-  const es = testEntries(id).filter(e => !(skip && String(e.dayId) === String(skip.dayId) && e.week === skip.week && (e.cycle == null || skip.cycle == null || e.cycle === skip.cycle)));
-  if (!es.length) return null;
-  const z = es.filter(e => e.week === 0).map(e => e.value);
-  if (!z.length) return es[0].value;
-  if (z.length === 1) return z[0];
-  let best = [z[0], z[1]];
-  for (let i = 0; i < z.length; i++) for (let j = i + 1; j < z.length; j++) if (Math.abs(z[i] - z[j]) < Math.abs(best[0] - best[1])) best = [z[i], z[j]];
-  const t = testOf(id), m = (best[0] + best[1]) / 2;
-  return t && t.unit === 's' ? Math.round(m * 100) / 100 : Math.round(m * 10) / 10;
+  const b = testBaseVals(id, skip);
+  return b ? b.mean : null;
 }
-// Two week-0 days that differ by more than a real change: a third day is needed (part 5b draws the ask).
+// Two week-0 days that differ by more than a real change: a third day is needed (My results' card and the baseline cycle's Home say so).
 function testBaselineGap(id) {
-  const t = testOf(id), z = testEntries(id).filter(e => e.week === 0);
+  const t = testOf(id), z = testEntries(id).filter(testIsBase);
   return !!t && z.length === 2 && Math.abs(z[0].value - z[1].value) > testReal(t);
 }
 function testVerdict(id, value, ctx) {
@@ -19985,6 +20098,276 @@ function attachTestLog(card) {
     save(cur); paint();
   }));
   paint();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+//  THE HANDBOOK, THE TESTS PAGE, MY RESULTS, WEEK 0, HEIGHT AND THE CEILING'S BODY-WEIGHT LINE
+//  (course move, step 5b, 2026-12-04; course/parity.json rows TEST-01, TEST-03, TEST-04, TEST-05, TEST-08, SESS-07; Amir picked direction A of "My results")
+//  DORMANT for a programme with no `start.safety` / `tests` / `baseline`: the Coach tab, Progress, the Ceiling form and the cards are byte for byte what they were.
+//  · The handbook is a section at the top of the Coach tab (courseHandbookHTML(), the course edition only): the start page, the tests, my results.
+//  · A cycle may carry "baseline": true (the course's Week 0). cycleWeekInfo() then says `n` = 0 for it and the plan, Home, the week sheet and a test entry's `week` all count from 0.
+//    The start number is the mean of the entries made in that cycle (testIsBase(), testBaseVals()); two days further apart than a real change ask for a third.
+//  · Height (under 18, the course edition) is the athlete's own `<id>_height` = [ { at, cm, measures, t } ], one entry a day, never scored.
+//  · The Ceiling's Log a max form shows "× body weight" in the course edition only.
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+const TEST_COLS = [4, 8, 12, 16];
+// The cycles that are Week 0 (indexes), and whether a test entry was made in one: its week is 0 or its cycle is one of them.
+function testBaseCycles() {
+  const cs = ((typeof DATA_SRC !== 'undefined' && DATA_SRC) || (typeof DATA !== 'undefined' && DATA) || {}).cycles, o = {};
+  (Array.isArray(cs) ? cs : []).forEach((c, i) => { if (c && c.baseline === true) o[i] = 1; });
+  return o;
+}
+function testIsBase(e) { return !!e && (e.week === 0 || (Number.isInteger(e.cycle) && !!testBaseCycles()[e.cycle])); }
+// What makes the start number: the values of the week-0 days (the two closest when there are three or more), else the first entry ever made.
+// { vals, n (week-0 days made), from: 'base' | 'first', week, mean } or null with nothing tested. `skip` leaves out one test day's own entry.
+function testBaseVals(id, skip) {
+  const t = testOf(id);
+  const es = testEntries(id).filter(e => !(skip && String(e.dayId) === String(skip.dayId) && e.week === skip.week && (e.cycle == null || skip.cycle == null || e.cycle === skip.cycle)));
+  if (!es.length) return null;
+  const zs = es.filter(testIsBase).map(e => e.value);
+  let vals, from = 'base', week = 0;
+  if (!zs.length) { vals = [es[0].value]; from = 'first'; week = es[0].week; }
+  else if (zs.length <= 2) vals = zs.slice();
+  else {
+    let best = [zs[0], zs[1]];
+    for (let i = 0; i < zs.length; i++) for (let j = i + 1; j < zs.length; j++) if (Math.abs(zs[i] - zs[j]) < Math.abs(best[0] - best[1])) best = [zs[i], zs[j]];
+    vals = best;
+  }
+  const m = vals.reduce((a, b) => a + b, 0) / vals.length;
+  return { vals, n: zs.length || 1, from, week, mean: t && t.unit === 's' ? Math.round(m * 100) / 100 : Math.round(m * 10) / 10 };
+}
+// The week of the COURSE a test entry belongs to (0 for Week 0; else the weeks of the earlier non-baseline cycles plus its own week), so the
+// 4, 8, 12 and 16 columns read the same whether the course is one long cycle or five.
+function testCourseWeek(e) {
+  if (testIsBase(e)) return 0;
+  const cs = ((typeof DATA_SRC !== 'undefined' && DATA_SRC) || DATA || {}).cycles || [], ci = Number.isInteger(e.cycle) ? e.cycle : 0;
+  let off = 0;
+  for (let i = 0; i < ci && i < cs.length; i++) { const c = cs[i]; if (!c || c.baseline === true) continue; const w = cycleWeekInfo(c); off += w ? w.total : 4; }
+  return off + (Number(e.week) || 0);
+}
+// A test as My results shows it: its start number and how it was made, the later test days by course week, the latest verdict, and whether a third
+// start day is needed.
+function testResultOf(t) {
+  const es = testEntries(t.id), base = testBaseVals(t.id);
+  const later = !base ? [] : base.from === 'first' ? es.slice(1) : es.filter(e => !testIsBase(e));
+  const cells = {};
+  let latest = null;
+  later.forEach(e => {
+    const v = testVerdict(t.id, e.value, { week: e.week, skip: { dayId: e.dayId, week: e.week, cycle: e.cycle } });
+    cells[testCourseWeek(e)] = { e, v };
+    latest = { e, v };
+  });
+  return { t, base, cells, latest, gap: testBaselineGap(t.id) };
+}
+function resultsTally() {
+  let n = 0, m = 0;
+  testListOf().forEach(t => { const r = testResultOf(t); if (r.latest) { m++; if (r.latest.v && r.latest.v.real) n++; } });
+  return { n, m };
+}
+function testStartHow(r) {
+  const b = r.base, f = x => testFmt(r.t.unit, x);
+  if (!b) return '';
+  if (b.from === 'first') return 'your first test, week ' + b.week;
+  if (b.n > 2) return 'average of your two closest, ' + f(b.vals[0]) + ' and ' + f(b.vals[1]) + ', week 0';
+  if (b.n === 2) return 'average of ' + f(b.vals[0]) + ' and ' + f(b.vals[1]) + ', week 0';
+  return 'one test day so far, week 0';
+}
+function _rsDiff(t, v) { return v && v.diff != null ? (v.diff > 0 ? '+' : v.diff < 0 ? '−' : '') + testFmt(t.unit, Math.abs(v.diff)) : ''; }
+function _rsWord(v) { return !v ? '' : v.real ? 'real' : v.worse ? 'a real drop' : 'a normal day'; }
+
+// ── THE HANDBOOK (the Coach tab) ──
+function courseHandbookHTML() {
+  if (!courseEdition()) return '';
+  const hasT = testListOf().length > 0, s = hasT ? resultsTally() : null;
+  const row = (id, ic, label, sub, fn) => `<button type="button" class="hrow hb-row" id="${id}" onclick="${fn}">${hrowIc(ic)}<span class="hrow-b"><span class="hrow-l">${label}</span>`
+    + `<span class="hrow-q">${esc(sub)}</span></span><span class="hrow-a" aria-hidden="true">›</span></button>`;
+  return '<div class="hb-wrap" id="hb-wrap"><div class="prog-sec">Course handbook</div>'
+    + row('hb-start', 'ach', 'Start page', 'What the course is, the safety questions, how to use it.', 'openStartPage()')
+    + (hasT ? row('hb-tests', 'tests', 'Tests', 'Why we test, the test-day rules and every test, step by step.', 'openTestsPage()')
+      + row('hb-results', 'records', 'My results', s.m ? s.n + ' of ' + s.m + ' real changes from your start' : 'Your start numbers and every test after.', 'openResultsPage()') : '')
+    + '</div>';
+}
+function paintHandbook() {
+  const w = document.getElementById('hb-wrap');
+  if (w) w.outerHTML = courseHandbookHTML();
+}
+
+// ── THE TESTS PAGE (TEST-01) ──
+function openTestsPage() {
+  const T = testsOf(), list = testListOf();
+  if (!T || !list.length) return;
+  const day = T.day || {}, why = _csList(Array.isArray(T.why) ? T.why : [T.why]);
+  const ready = _csList(day.ready), order = _csList(day.order), warm = _csList(day.warmup);
+  const fold = (id, title, body) => body ? '<details class="cs-fold" id="' + id + '"><summary><span class="cs-fl">' + esc(title) + '</span></summary><div class="cs-fold-b">' + body + '</div></details>' : '';
+  const ul = l => l.length ? '<ul class="cs-ul">' + l.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '';
+  const p = x => _csText(x) ? '<p class="cs-p">' + esc(_csText(x)) + '</p>' : '';
+  const about = t => { const g = t.guide && typeof t.guide === 'object' ? t.guide : {}; return _csText(t.why) || _csList(Array.isArray(g.why) ? g.why : [g.why])[0] || ''; };
+  const row = (t, k) => '<li><button type="button" class="ts-row" data-test="' + esc(t.id) + '"><span class="' + (k ? 'cs-n' : 'ts-dot') + '">' + (k || '') + '</span>'
+    + '<span class="ts-b"><b>' + esc(String(t.name || t.id)) + '</b>' + (about(t) ? '<small>' + esc(about(t)) + '</small>' : '') + '</span><span class="ts-a" aria-hidden="true">›</span></button></li>';
+  const onDay = list.filter(t => t.optional !== true), extra = list.filter(t => t.optional === true);
+  const m = _csShow(_csHero('Course handbook', 'Tests', _csText(day.intro))
+    + '<section class="ax-band cs-band">'
+    + (why.length ? '<h3 class="cs-sec" data-sec="why">Why we test</h3>' + why.map(x => '<p class="cs-p">' + esc(x) + '</p>').join('') : '')
+    + (ready.length || order.length || warm.length || _csText(day.split) ? '<h3 class="cs-sec" data-sec="rules">' + esc(_csText(day.title) || 'Test day') + '</h3>'
+      + fold('ts-f-ready', 'Only test today if all of these are true', ul(ready) + p(day.readyNote))
+      + fold('ts-f-order', 'Order and rests', (order.length ? '<ol class="cs-ul">' + order.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' : '') + p(day.orderNote))
+      + fold('ts-f-warm', 'The warm-up, the same every time', ul(warm))
+      + fold('ts-f-split', 'Two days', p(day.split)) : '')
+    + (onDay.length ? '<h3 class="cs-sec" data-sec="day">On test day, in this order</h3><ol class="ts-list">' + onDay.map((t, i) => row(t, i + 1)).join('') + '</ol>' : '')
+    + (extra.length ? '<h3 class="cs-sec" data-sec="optional">Outside test day, if you want</h3><ul class="ts-list">' + extra.map(t => row(t, 0)).join('') + '</ul>' : '')
+    + '<button type="button" class="cs-btn cs-ok" id="ts-results">My results</button></section>');
+  if (!m) return;
+  m.querySelectorAll('.ts-row').forEach(b => b.addEventListener('click', () => openTestGuide(b.dataset.test)));
+  m.querySelector('#ts-results').addEventListener('click', () => openResultsPage());
+}
+
+// ── MY RESULTS (TEST-03) ──
+function openResultsPage() {
+  const list = testListOf();
+  if (!list.length) return;
+  const s = resultsTally(), cards = list.map(testResultOf);
+  const cols = TEST_COLS.slice();
+  cards.forEach(r => Object.keys(r.cells).forEach(k => { k = Number(k); if (cols.indexOf(k) < 0) cols.push(k); }));
+  cols.sort((a, b) => a - b);
+  const card = r => {
+    const t = r.t, unit = testUnitWord(t.unit);
+    const grid = cols.map(c => {
+      const x = r.cells[c], d = x ? _rsDiff(t, x.v) : '';
+      return '<div class="rs-c' + (x ? '' : ' is-empty') + (x && x.v && x.v.real ? ' is-real' : '') + (x && x.v && x.v.worse ? ' is-worse' : '') + '" data-wk="' + c + '">'
+        + '<span class="rs-ch">Week ' + c + '</span><span class="rs-v">' + (x ? testFmt(t.unit, x.e.value) : '–') + '</span>' + (d ? '<span class="rs-df">' + esc(d) + '</span>' : '') + '</div>';
+    }).join('');
+    const l = r.latest;
+    return '<div class="rs-card' + (r.gap ? ' is-ask' : '') + '" data-test="' + esc(t.id) + '"><div class="rs-h"><span class="rs-name">' + esc(String(t.name || t.id)) + '</span></div>'
+      + (r.base ? '<div class="rs-start"><span class="rs-sn">' + testFmt(t.unit, r.base.mean) + '</span><span class="rs-su">' + esc(unit) + '</span></div><p class="rs-how">' + esc(testStartHow(r)) + '</p>'
+        : '<p class="rs-how rs-none">No number yet</p><p class="rs-how">Your first test day sets it.</p>')
+      + (r.gap ? '<p class="rs-ask">Your two start days are too far apart. Do a third test day within 7 days.</p>' : '')
+      + '<div class="rs-gw"><div class="rs-grid" style="--cols:' + cols.length + '">' + grid + '</div></div>'
+      + (l && l.v && l.v.diff != null ? '<p class="rs-latest"><span class="rs-lk">Latest</span>' + (l.v.real || l.v.worse ? '<span class="rs-d">' + esc(_rsDiff(t, l.v)) + '</span>' : '') + '<span class="rs-w">' + _rsWord(l.v) + '</span></p>' : '')
+      + '</div>';
+  };
+  const h = heightLoad(), hl = h[h.length - 1];
+  const first = (DATA && DATA.athlete && DATA.athlete.firstName) || '';
+  const m = _csShow(_csHero('Course handbook', 'My results', '')
+    + '<section class="ax-band cs-band" id="rs-sheet"><p class="rs-pmeta">' + esc(first) + (first ? ' · ' : '') + esc(_csDate(ymdLocal(new Date()))) + '</p>'
+    + '<p class="rs-sum" id="rs-sum">' + (s.m ? s.n + ' of ' + s.m + ' real changes' : 'No retests yet') + '</p>'
+    + cards.map(card).join('')
+    + (hl ? '<div class="rs-height"><span class="rs-hl">Height</span><span class="rs-hv">' + testFmt('cm', hl.cm) + ' cm</span><span class="rs-hd">' + esc(_csDate(hl.at)) + '</span></div>' : '')
+    + '<button type="button" class="cs-btn cs-ok rs-noprint" id="rs-print">Print this page</button>'
+    + '<button type="button" class="cs-link rs-noprint" id="rs-tests">How the tests work</button></section>');
+  if (!m) return;
+  m.querySelector('#rs-print').addEventListener('click', printResults);
+  m.querySelector('#rs-tests').addEventListener('click', () => openTestsPage());
+}
+// Prints just the sheet: the body wears a class while the browser prints, and the print CSS hides everything but #hist-overlay's page.
+function printResults() {
+  document.body.classList.add('rs-printing');
+  const done = () => { document.body.classList.remove('rs-printing'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  try { window.print(); } catch (e) { done(); }
+}
+
+// ── WEEK 0'S THIRD DAY (TEST-04) ──
+// The tests whose two week-0 days are further apart than a real change, while the baseline cycle is the one under way.
+function baselineAskTests() {
+  const cs = ((typeof DATA_SRC !== 'undefined' && DATA_SRC) || DATA || {}).cycles || [], c = cs[testCycleNow()];
+  if (!c || c.baseline !== true || !testListOf().length) return [];
+  return testListOf().filter(t => testBaselineGap(t.id));
+}
+// One quiet line under This Week, on the baseline cycle's Home only.
+function paintBaselineAsk() {
+  const old = document.getElementById('home-base-ask');
+  if (old) old.remove();
+  const wrap = document.getElementById('home-week-wrap'), ts = baselineAskTests();
+  if (!wrap || !ts.length) return;
+  const p = document.createElement('p');
+  p.className = 'hm-base-ask'; p.id = 'home-base-ask';
+  p.innerHTML = '<span>One more test day for</span> <span translate="no">' + esc(ts.map(t => String(t.name || t.id)).join(', ')) + '</span>';
+  wrap.insertAdjacentElement('afterend', p);
+}
+
+// ── HEIGHT (TEST-08): under 18, the course edition, beside body weight on Progress ──
+function heightOn() {
+  if (!courseEdition()) return false;
+  if (planVersionOf(DATA_SRC || DATA) === 'u16') return true;
+  const a = testAge();
+  return a != null && a < 18;
+}
+function heightKey() { return ATHLETE_ID + '_height'; }
+function heightLoad() {
+  if (window.IS_PREVIEW) return heightLoad.mem || [];
+  try {
+    const a = JSON.parse(localStorage.getItem(heightKey()) || '[]');
+    return Array.isArray(a) ? a.filter(e => e && typeof e === 'object' && isFinite(e.cm) && e.at).slice().sort((x, y) => String(x.at).localeCompare(String(y.at))) : [];
+  } catch (e) { return []; }
+}
+function heightSave(a) {
+  if (window.IS_PREVIEW) { heightLoad.mem = a; return; }
+  try { localStorage.setItem(heightKey(), JSON.stringify(a)); } catch (e) { /* storage full: the sheet says nothing was saved */ }
+}
+// The line under the row, from the height test's own guide (its first reason), else the plain one.
+function heightLine() {
+  const t = testOf('height'), g = t && t.guide && typeof t.guide === 'object' ? t.guide : {};
+  return _csList(Array.isArray(g.why) ? g.why : [g.why])[0] || 'It helps explain jumps and sprints.';
+}
+function heightRowHTML() {
+  if (!heightOn()) return '';
+  const a = heightLoad(), last = a[a.length - 1], line = '<span class="hrow-q hb-gl">' + esc(heightLine()) + '</span>';
+  if (!last) return '<button type="button" class="hrow quiet" id="height-row" onclick="openHeightSheet()">' + hrowIc('height')
+    + '<span class="hrow-b"><span class="hrow-l">Height</span><span class="hrow-q">Once a month, in the morning. Tap to add your first.</span>' + line + '</span><span class="hrow-a" aria-hidden="true">›</span></button>';
+  return '<button type="button" class="hrow" id="height-row" onclick="openHeightSheet()">' + hrowIc('height')
+    + '<span class="hrow-b"><span class="hrow-l">Height</span><span class="hrow-v"><span class="hrow-vv">' + testFmt('cm', last.cm) + ' cm</span><small>' + esc(_csDate(last.at)) + '</small></span>' + line
+    + '</span><span class="hrow-a" aria-hidden="true">›</span></button>';
+}
+function openHeightSheet() {
+  if (!heightOn()) return;
+  const a = heightLoad(), last = a[a.length - 1];
+  const m = _csShow(_csHero('Progress', 'Height', _csText(heightLine()))
+    + '<section class="ax-band cs-band"><p class="cs-p">Once a month, in the morning. Stand tall against a wall and measure two or three times.</p>'
+    + [1, 2, 3].map(i => '<label class="cs-lbl" for="ht-' + i + '">Measure ' + i + '</label><input type="text" class="cs-in ht-in" id="ht-' + i + '" inputmode="decimal" autocomplete="off" maxlength="6" aria-label="Measure ' + i + ', in cm">').join('')
+    + '<p class="ht-avg" id="ht-avg" hidden><span>Average</span> <b id="ht-avgn"></b></p>'
+    + '<button type="button" class="cs-btn cs-ok" id="ht-save" disabled>Save height</button>'
+    + (a.length ? '<h3 class="cs-sec">Your measures</h3><ul class="ht-list">' + a.slice().reverse().slice(0, 12).map(e => '<li><span>' + esc(_csDate(e.at)) + '</span><b>' + testFmt('cm', e.cm) + ' cm</b></li>').join('') + '</ul>' : '')
+    + '<p class="cs-note">Height is never scored. It is only a number to keep.</p></section>');
+  if (!m) return;
+  const ins = Array.from(m.querySelectorAll('.ht-in')), save = m.querySelector('#ht-save'), avg = m.querySelector('#ht-avg');
+  const vals = () => ins.map(i => testNum(i.value)).filter(x => x != null && x >= 40 && x <= 260);
+  const sync = () => {
+    const v = vals(), ok = v.length >= 2;
+    save.disabled = !ok; avg.hidden = !ok;
+    if (ok) m.querySelector('#ht-avgn').textContent = testFmt('cm', v.reduce((x, y) => x + y, 0) / v.length) + ' cm';
+  };
+  ins.forEach(i => i.addEventListener('input', () => { const f = testFold(i.value); if (f !== i.value) i.value = f; sync(); }));
+  save.addEventListener('click', () => {
+    const v = vals();
+    if (v.length < 2) return;
+    const at = ymdLocal(new Date()), cm = Math.round(v.reduce((x, y) => x + y, 0) / v.length * 10) / 10;
+    const all = heightLoad().filter(e => e.at !== at);
+    all.push({ at, cm, measures: v.map(x => Math.round(x * 10) / 10), t: Date.now() });
+    heightSave(all);
+    closeHistorySheet(); paintWeightRow();
+    aaToast('Height saved.', { kicker: 'Height' });
+  });
+  if (last) ins[0].setAttribute('placeholder', testFmt('cm', last.cm));
+}
+
+// ── THE CEILING'S BODY-WEIGHT LINE (TEST-05): "× body weight", the estimate over the latest body weight, in the course edition only ──
+function ceilingBwHTML(est, u) {
+  if (!courseEdition() || est == null) return '';
+  const bw = latestBodyWeight();
+  if (!bw || !(bw.kg > 0) || uKey(u) === 'plates') return '';
+  const kg = uKey(u) === 'lb' ? est * 0.45359237 : est;
+  return '<b>' + (kg / bw.kg).toFixed(2) + '</b> <span>× body weight</span>';
+}
+
+// ── THE TEST'S GUIDE FROM A CARD (SESS-07): one quiet link on an opened card that is the RM retest or names a guideTest ──
+function cardGuideTestId(ex) {
+  if (!courseEdition() || !ex || ex.testId) return '';
+  if (typeof ex.guideTest === 'string' && ex.guideTest && testOf(ex.guideTest)) return ex.guideTest;
+  return exTestSpec(ex) && testOf('strength-check') ? 'strength-check' : '';
+}
+function cardGuideLinkHTML(ex) {
+  const id = cardGuideTestId(ex);
+  return id ? '<div class="tg-link-w"><button type="button" class="cs-link tg-link" data-test="' + esc(id) + '" onclick="event.stopPropagation(); openTestGuide(this.dataset.test)">How this test works</button></div>' : '';
 }
 
 // ── THE YO-YO PLAYER (TEST-06) ──
@@ -21870,7 +22253,7 @@ function paintCeilingRow() {
 }
 function paintWeightRow() {
   const hw = document.getElementById('weight-row-wrap');
-  if (hw) hw.innerHTML = weightCardHtml();
+  if (hw) hw.innerHTML = weightCardHtml() + heightRowHTML();   // Height beside it on an under-18 course account (step 5b)
 }
 function paintNumbers() { paintCareerCard(); paintCeilingRow(); paintWeightRow(); paintTrend(); paintFiveWeeks(); paintDayOne(); }
 // Day one, before the first finished session (2026-10-20): the numbers card, the trend, Personal records and the two career
@@ -22354,7 +22737,7 @@ function openCeilingForm(i, asTest) {
         <div class="ex-1rm-out" id="cf-out"></div>
         <div class="ex-1rm-grade" id="cf-grade"></div>
       </div>
-      <div class="ex-1rm-from" id="cf-from"></div>
+      <div class="ex-1rm-from" id="cf-from"></div>${courseEdition() ? '<div class="cf-bw" id="cf-bw"></div>' : ''}
       <div class="ceil-when">
         <label for="cf-day">When</label>
         <input id="cf-day" type="date" value="${ceilingToday()}" max="${ceilingToday()}">
@@ -22366,6 +22749,8 @@ function openCeilingForm(i, asTest) {
 
   ['cf-kg', 'cf-rp'].forEach(id =>
     document.getElementById(id).addEventListener('input', paintCeilingForm));
+  // The course edition folds Persian digits in the reps box as they are typed (the sum already reads them: normDigits()).
+  if (courseEdition()) { const rp = document.getElementById('cf-rp'); rp.addEventListener('input', () => { const f = normDigits(rp.value).replace(/[^0-9]/g, ''); if (f !== rp.value) rp.value = f; }); }
   // The RPE: the same buttons as a set (CONS-01). A second tap clears it.
   document.querySelectorAll('.cf-rpe .rpe-btn').forEach(b => b.addEventListener('click', () => {
     const inp = document.getElementById('cf-rpe');
@@ -22392,6 +22777,8 @@ function paintCeilingForm() {
   const from  = document.getElementById('cf-from');
   const save  = document.getElementById('cf-save');
   if (!out) return;
+  const bwBox = document.getElementById('cf-bw');   // the course edition's "× body weight" (step 5b); not drawn for a 1:1 programme
+  if (bwBox) bwBox.innerHTML = '';
   const u   = uKey(_ceilAdd && _ceilAdd.u);
   const kg  = weightOf(document.getElementById('cf-kg').value).n;   // the number as typed, in the form's measure
   const rp  = Number(normDigits(document.getElementById('cf-rp').value));
@@ -22421,6 +22808,7 @@ function paintCeilingForm() {
   save.hidden = false;
   save.disabled = false;
   save.textContent = 'Save to Personal Records';
+  if (bwBox) bwBox.innerHTML = ceilingBwHTML(est, u);
   out.innerHTML = `<b>${est}</b><i>${esc(uWord(u, est).toUpperCase())}</i>`;
   grade.innerHTML = q.label + '<em>how much to trust it</em>';
   grade.className = 'ex-1rm-grade g' + (eff <= 3 ? '1' : eff <= 6 ? '2' : '3');
@@ -29885,6 +30273,8 @@ function wrapSheetOpeners() {
   openWhyPlan = sheetWrap(openWhyPlan);
   openQualitySheet = sheetWrap(openQualitySheet);
   openSafetyGate = sheetWrap(openSafetyGate); openHoldSheet = sheetWrap(openHoldSheet); openParentCard = sheetWrap(openParentCard);   // the course's gate, hold and parent card (step 4)
+  openTestsPage = sheetWrap(openTestsPage); window.openTestsPage = openTestsPage; openResultsPage = sheetWrap(openResultsPage); window.openResultsPage = openResultsPage;   // the handbook's pages (step 5b)
+  openTestGuide = sheetWrap(openTestGuide); window.openTestGuide = openTestGuide; openHeightSheet = sheetWrap(openHeightSheet); window.openHeightSheet = openHeightSheet;
   openStartPage = sheetWrap(openStartPage); window.openStartPage = openStartPage;   // the course's start page: ‹ Back works from Settings and the guide
   openWeekSheet = sheetWrap(openWeekSheet); window.openWeekSheet = openWeekSheet;   // a week's sheet (weekly programmes): ‹ Back works when a page is behind it
   openAccount = sheetWrap(openAccount); openHelp = sheetWrap(openHelp);   // Help from the account: ‹ Back

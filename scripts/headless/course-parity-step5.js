@@ -12,6 +12,7 @@
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const { course } = require('./course-parity-step3.js');
+const { startContent } = require('./course-parity-step4.js');
 const loc = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return loc(d); };
 
@@ -404,6 +405,349 @@ async function suite() {
         note('test-dormant', p.errs.length === 0 && p2.errs.length === 0 && p3.errs.length === 0, 'no page errors: ' + [p, p2, p3].map(x => x.errs.slice(0, 2).join(' | ')).join(' / '));
         await c3.close();
       }
+
+      // ══ step 5b: the handbook, the tests page, My results, Week 0, height, the Ceiling's body-weight line, the guide link ══
+      const SAFE = { _safety: { answer: 'none', at: new Date().toISOString() } };
+      const tseed = () => { const cyc = 0; return ({
+        vj: [{ at: ago(30), week: 0, dayId: '5', cycle: cyc, tries: [41], extra: {}, value: 41, unit: 'cm' }, { at: ago(27), week: 0, dayId: '6', cycle: cyc, tries: [45], extra: {}, value: 45, unit: 'cm' },
+          { at: ago(1), week: 4, dayId: '5', cycle: cyc, tries: [52], extra: {}, value: 52, unit: 'cm' }],
+        sh: [{ at: ago(30), week: 0, dayId: '5', cycle: cyc, tries: [5.9], extra: {}, value: 5.9, unit: 's' }, { at: ago(27), week: 0, dayId: '6', cycle: cyc, tries: [5.7], extra: {}, value: 5.7, unit: 's' },
+          { at: ago(1), week: 4, dayId: '5', cycle: cyc, tries: [5.4], extra: {}, value: 5.4, unit: 's' }],
+        pl: [{ at: ago(30), week: 0, dayId: '5', cycle: cyc, tries: [50, 50], extra: {}, value: 50, unit: 's' }, { at: ago(1), week: 4, dayId: '5', cycle: cyc, tries: [53, 53], extra: {}, value: 53, unit: 's' }],
+      }); };
+      const cprog = (H, opts) => {
+        opts = opts || {};
+        const P = tprog(H, Object.assign({ week: 4 }, opts));
+        P.start = startContent();
+        const T = P.tests;
+        T.why = ['We test to see if the plan is working.', 'The same test, the same way, every time.'];
+        T.why_fa = ['آزمون می‌دهیم تا ببینیم برنامه جواب می‌دهد.', 'همان آزمون، همان روش، هر بار.'];
+        T.day.warmup = ['Five minutes easy jogging.', 'Leg swings, ten each leg.']; T.day.warmup_fa = ['پنج دقیقه دوی آرام.', 'تاب پا، ده بار برای هر پا.'];
+        T.list.push({ id: 'strength-check', name: 'Strength check', unit: 'kg', rule: 'one', better: 'up', tries: 1, optional: true, real: { n: 5 }, guide: guide('Strength check') },
+          { id: 'height', name: 'Height', unit: 'cm', rule: 'avg', better: 'up', tries: 2, optional: true, real: { n: 1 }, guide: Object.assign(guide('Height'), { why: ['It explains jumps and sprints.', 'And how fast you grow.'] }) });
+        return P;
+      };
+      // ── the handbook in the Coach tab ──
+      {
+        const P = cprog(H);
+        const { ctx, p } = await open({ prog: P, seed: Object.assign({ _tests: tseed() }, SAFE) });
+        await p.evaluate(() => goTo('notes')); await wait(300);
+        const h = await p.evaluate(() => {
+          const w = document.getElementById('hb-wrap'), kids = document.querySelector('#notes-container').children;
+          return { rows: w ? Array.from(w.querySelectorAll('.hrow')).map(r => [r.id, r.querySelector('.hrow-l').textContent, r.querySelector('.hrow-q').textContent, r.getBoundingClientRect().height]) : null,
+            head: w && (w.querySelector('.prog-sec') || {}).textContent, index: Array.from(kids).findIndex(e => e.id === 'hb-wrap') };
+        });
+        note('handbook', h.head === 'Course handbook' && h.rows && h.rows.length === 3, 'a "Course handbook" section with three rows: ' + JSON.stringify(h));
+        note('handbook', h.rows && h.rows.map(r => r[1]).join('|') === 'Start page|Tests|My results' && h.rows.every(r => r[3] >= 44), 'Start page, Tests, My results, each a 44 px door row: ' + JSON.stringify(h.rows));
+        note('handbook', h.rows && h.rows[2][2] === '2 of 3 real changes from your start', 'My results says how many real changes: ' + JSON.stringify(h.rows && h.rows[2][2]));
+        note('handbook', h.index >= 0 && h.index <= 2, 'it sits at the top of the Coach tab, under the WhatsApp panel (child ' + h.index + ')');
+        await p.evaluate(() => document.getElementById('hb-start').click()); await wait(400);
+        note('handbook', await p.evaluate(() => !!document.querySelector('#hist-overlay.visible .cs-hero') && /safety/i.test(document.querySelector('#hist-overlay .readiness-modal').textContent)), 'Start page opens the start page');
+        await p.evaluate(() => closeHistorySheet());
+        await p.evaluate(() => document.getElementById('hb-tests').click()); await wait(400);
+        note('handbook', (await txt(p, '#hist-overlay .cs-name')) === 'Tests', 'Tests opens the tests page');
+        await p.evaluate(() => closeHistorySheet());
+        await p.evaluate(() => document.getElementById('hb-results').click()); await wait(400);
+        note('handbook', (await txt(p, '#hist-overlay .cs-name')) === 'My results', 'My results opens the results page');
+        note('handbook', p.errs.length === 0, 'no page errors: ' + p.errs.slice(0, 3).join(' | '));
+        await ctx.close();
+      }
+      {
+        // none for a 1:1 programme (no start page), and none for a programme with tests but no start page
+        const { ctx, p } = await open({ prog: tprog(H, { week: 4, noTests: true }) });
+        await p.evaluate(() => goTo('notes')); await wait(300);
+        const none = await p.evaluate(() => ({ wrap: !!document.getElementById('hb-wrap'), txt: /Course handbook/.test(document.getElementById('notes-container').textContent) }));
+        note('handbook', !none.wrap && !none.txt, 'a 1:1 programme has no handbook: ' + JSON.stringify(none));
+        const { ctx: c2, p: p2 } = await open({ prog: tprog(H, { week: 4 }) });
+        await p2.evaluate(() => goTo('notes')); await wait(300);
+        note('handbook', !(await p2.evaluate(() => !!document.getElementById('hb-wrap'))), 'tests with no start page: no handbook either');
+        await ctx.close(); await c2.close();
+      }
+      // ── the tests page ──
+      {
+        const P = cprog(H);
+        const { ctx, p } = await open({ prog: P, seed: SAFE });
+        await p.evaluate(() => openTestsPage()); await wait(400);
+        const g = await p.evaluate(() => {
+          const m = document.querySelector('#hist-overlay .readiness-modal'), rows = Array.from(m.querySelectorAll('.ts-row')), sec = k => !!m.querySelector('[data-sec="' + k + '"]');
+          return { open: document.getElementById('hist-overlay').classList.contains('visible'), title: (m.querySelector('.cs-name') || {}).textContent, why: Array.from(m.querySelectorAll('[data-sec="why"] ~ .cs-p')).slice(0, 2).map(e => e.textContent),
+            secs: ['why', 'rules', 'day', 'optional'].filter(k => !sec(k)), folds: Array.from(m.querySelectorAll('.cs-fold > summary')).map(e => e.textContent.trim()),
+            names: rows.map(r => r.querySelector('b').textContent), nums: Array.from(m.querySelectorAll('.ts-row .cs-n')).map(e => e.textContent), dots: m.querySelectorAll('.ts-row .ts-dot').length,
+            foldText: m.querySelector('#ts-f-order').textContent.replace(/\s+/g, ' '), ready: m.querySelector('#ts-f-ready').textContent.replace(/\s+/g, ' '), warm: m.querySelector('#ts-f-warm').textContent.replace(/\s+/g, ' '),
+            split: m.querySelector('#ts-f-split').textContent.replace(/\s+/g, ' '), tall: rows.every(r => r.getBoundingClientRect().height >= 44), doc: document.documentElement.scrollWidth - innerWidth };
+        });
+        note('tests-list', g.open && g.title === 'Tests' && g.secs.length === 0, 'the page has why, rules, the day tests and the optional ones (missing ' + JSON.stringify(g.secs) + '): ' + JSON.stringify([g.open, g.title]));
+        note('tests-list', g.why.length === 2 && /plan is working/.test(g.why[0]), 'why we test, from the content: ' + JSON.stringify(g.why));
+        note('tests-list', g.folds.join('|') === 'Only test today if all of these are true|Order and rests|The warm-up, the same every time|Two days', 'the rules: ready list, order, warm-up, split: ' + JSON.stringify(g.folds));
+        note('tests-list', /I slept well/.test(g.ready) && /next good day/.test(g.ready) && /Jumps first/.test(g.foldText) && /three minutes/.test(g.foldText) && /Five minutes easy/.test(g.warm) && /over two days/.test(g.split),
+          'each fold holds its words (ready list and note, order and its note, warm-up, split)');
+        note('tests-list', g.names.join('|') === 'Vertical Jump|Seated Throw|5-10-5 Shuttle|Plank Hold|Yo-Yo IR1|Strength check|Height' && g.nums.join('') === '12345' && g.dots === 2, 'the test-day tests in order, numbered, then the optional ones with no number: ' + JSON.stringify([g.names, g.nums, g.dots]));
+        note('tests-list', g.tall && g.doc <= 1, 'every row 44 px, no sideways page');
+        await p.evaluate(() => document.querySelector('.ts-row[data-test="strength-check"]').click()); await wait(400);
+        note('tests-list', (await txt(p, '#hist-overlay .cs-name')) === 'Strength check', 'an optional row opens its guide');
+        await p.evaluate(() => sheetBack()); await wait(300);
+        note('tests-list', (await txt(p, '#hist-overlay .cs-name')) === 'Tests', '‹ Back from the guide returns to the tests page');
+        await p.evaluate(() => document.querySelector('.ts-row[data-test="vj"]').click()); await wait(400);
+        note('tests-list', (await txt(p, '#hist-overlay .cs-name')) === 'Vertical Jump', 'a test-day row opens its guide');
+        note('tests-list', p.errs.length === 0, 'no page errors: ' + p.errs.slice(0, 3).join(' | '));
+        await ctx.close();
+      }
+      // Farsi: the handbook and My results
+      {
+        const P = cprog(H, { lang: 'fa' });
+        const { ctx, p } = await open({ prog: P, seed: Object.assign({ _tests: tseed() }, SAFE) });
+        await p.evaluate(() => goTo('notes')); await wait(500);
+        const h = await p.evaluate(() => ({ head: (document.querySelector('#hb-wrap .prog-sec') || {}).textContent, rows: Array.from(document.querySelectorAll('#hb-wrap .hrow')).map(r => r.textContent.replace(/\s+/g, ' ').trim()) }));
+        note('handbook', h.head === 'راهنمای دوره' && /صفحهٔ شروع/.test(h.rows[0]) && /آزمون‌ها/.test(h.rows[1]) && /نتایج من/.test(h.rows[2]) && /۲ از ۳ تغییر واقعی/.test(h.rows[2]), 'the handbook in Farsi, numbers in Persian digits: ' + JSON.stringify(h));
+        await p.evaluate(() => openResultsPage()); await wait(500);
+        const r = await p.evaluate(() => ({ rtl: document.documentElement.dir, title: (document.querySelector('#hist-overlay .cs-name') || {}).textContent, sum: (document.getElementById('rs-sum') || {}).textContent,
+          how: (document.querySelector('.rs-card[data-test="vj"] .rs-how') || {}).textContent, prt: (document.getElementById('rs-print') || {}).textContent, wk: (document.querySelector('.rs-card[data-test="vj"] .rs-ch') || {}).textContent }));
+        note('handbook', r.rtl === 'rtl' && r.title === 'نتایج من' && /۲ از ۳/.test(r.sum) && /^میانگین ۴۱ و ۴۵، هفتهٔ ۰$/.test(r.how) && r.prt === 'چاپ این صفحه' && r.wk === 'هفتهٔ ۴', 'My results in Farsi: ' + JSON.stringify(r));
+        await ctx.close();
+      }
+      // ── My results and Print ──
+      {
+        const P = cprog(H);
+        const { ctx, p } = await open({ prog: P, seed: Object.assign({ _tests: tseed(), _height: [{ at: ago(10), cm: 171.2, measures: [171.1, 171.3], t: 1 }] }, SAFE) });
+        await p.evaluate(() => openResultsPage()); await wait(400);
+        const g = await p.evaluate(() => {
+          const c = id => document.querySelector('.rs-card[data-test="' + id + '"]'), tx = (id, sel) => (c(id).querySelector(sel) || {}).textContent;
+          return { sum: document.getElementById('rs-sum').textContent, cards: document.querySelectorAll('.rs-card').length,
+            vj: { n: tx('vj', '.rs-sn'), u: tx('vj', '.rs-su'), how: tx('vj', '.rs-how'), heads: Array.from(c('vj').querySelectorAll('.rs-ch')).map(e => e.textContent), vals: Array.from(c('vj').querySelectorAll('.rs-v')).map(e => e.textContent),
+              latest: c('vj').querySelector('.rs-latest').textContent.replace(/\s+/g, ' '), df: tx('vj', '.is-real .rs-df') },
+            sh: { n: tx('sh', '.rs-sn'), u: tx('sh', '.rs-su'), how: tx('sh', '.rs-how'), vals: Array.from(c('sh').querySelectorAll('.rs-v')).map(e => e.textContent), latest: c('sh').querySelector('.rs-latest').textContent.replace(/\s+/g, ' ') },
+            pl: { latest: c('pl').querySelector('.rs-latest').textContent.replace(/\s+/g, ' ') }, tw: { how: tx('tw', '.rs-how'), vals: Array.from(c('tw').querySelectorAll('.rs-v')).map(e => e.textContent), latest: !!c('tw').querySelector('.rs-latest') },
+            height: (document.querySelector('.rs-height') || {}).textContent.replace(/\s+/g, ' '), doc: document.documentElement.scrollWidth - innerWidth, ask: document.querySelectorAll('.rs-card.is-ask').length,
+            print: !!document.getElementById('rs-print'), tall: document.getElementById('rs-print').getBoundingClientRect().height };
+        });
+        note('results-entry', g.cards === 7 && g.sum === '2 of 3 real changes', 'My results: one card a test (7) and the summary line "2 of 3 real changes": ' + JSON.stringify([g.cards, g.sum]));
+        note('results-entry', g.vj.n === '43' && g.vj.u === 'cm' && g.vj.how === 'average of 41 and 45, week 0', 'the start number and how it was made: ' + JSON.stringify(g.vj));
+        note('results-entry', g.vj.heads.join() === 'Week 4,Week 8,Week 12,Week 16' && g.vj.vals.join() === '52,–,–,–', 'four week columns, a dash until done: ' + JSON.stringify([g.vj.heads, g.vj.vals]));
+        note('results-entry', /Latest\s*\+9\s*·?\s*real/.test(g.vj.latest) && g.vj.df === '+9', 'the latest verdict, "+9 · real": ' + JSON.stringify([g.vj.latest, g.vj.df]));
+        note('results-entry', g.sh.n === '5.8' && g.sh.u === 'seconds' && g.sh.how === 'average of 5.9 and 5.7, week 0' && g.sh.vals[0] === '5.4' && /−0\.4\s*·?\s*real/.test(g.sh.latest), 'seconds, less is better: ' + JSON.stringify(g.sh));
+        note('results-entry', /Latest\s*a normal day/.test(g.pl.latest), 'a small move is "a normal day": ' + JSON.stringify(g.pl.latest));
+        note('results-entry', g.tw.how === 'No number yet' && g.tw.vals.join() === '–,–,–,–' && !g.tw.latest, 'a test not done yet: no number, dashes: ' + JSON.stringify(g.tw));
+        note('results-entry', /Height/.test(g.height) && /171\.2 cm/.test(g.height), 'the latest height sits under the tests: ' + JSON.stringify(g.height));
+        note('results-entry', g.ask === 0 && g.doc <= 1 && g.tall >= 44, 'no card asks for a third day, the page does not scroll sideways, Print is 44 px: ' + JSON.stringify([g.ask, g.doc, g.tall]));
+        const cw = await p.evaluate(() => [testCourseWeek({ week: 0, cycle: 1 }), testCourseWeek({ week: 4, cycle: 0 }), testCourseWeek({ week: 4, cycle: 2 }), testCourseWeek({ week: 3 })]);
+        note('results-entry', JSON.stringify(cw) === '[0,4,14,3]', 'a test day week counts across cycles (the five-week cycles before it add their weeks): ' + JSON.stringify(cw));
+        // Print
+        note('results-print', g.print, 'the sheet has a Print button');
+        await p.evaluate(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
+        await p.click('#rs-print'); await wait(200);
+        note('results-print', await p.evaluate(() => window.__printed === 1 && document.body.classList.contains('rs-printing')), 'Print asks the browser to print');
+        await p.emulateMedia({ media: 'print' }); await wait(200);
+        const pr = await p.evaluate(() => {
+          const vis = e => getComputedStyle(e).display !== 'none';
+          const others = Array.from(document.body.children).filter(e => e.id !== 'hist-overlay' && !/^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(e.tagName));
+          const sheet = document.getElementById('rs-sheet'), card = document.querySelector('.rs-card'), hero = document.querySelector('#hist-overlay .cs-name');
+          return { shown: others.filter(vis).map(e => e.id || e.tagName), overlay: getComputedStyle(document.getElementById('hist-overlay')).display, pos: getComputedStyle(document.getElementById('hist-overlay')).position,
+            bar: Array.from(document.querySelectorAll('#hist-overlay .sheet-bar')).some(vis), btn: vis(document.getElementById('rs-print')), link: vis(document.getElementById('rs-tests')), meta: getComputedStyle(document.querySelector('.rs-pmeta')).display,
+            h: sheet.getBoundingClientRect().height, ink: getComputedStyle(card.querySelector('.rs-name')).color, ink2: getComputedStyle(hero).color, bg: getComputedStyle(document.querySelector('#hist-overlay .readiness-modal')).backgroundColor,
+            heroBg: getComputedStyle(document.querySelector('#hist-overlay .cs-hero')).backgroundColor };
+        });
+        note('results-print', pr.shown.length === 0 && pr.overlay === 'block' && pr.pos === 'static', 'under print media every other part of the page is hidden and the sheet shows: ' + JSON.stringify(pr));
+        note('results-print', !pr.bar && !pr.btn && !pr.link && pr.meta === 'block' && pr.h > 100, 'the sheet\'s own Close/Back bar, the Print button and the link are hidden; the printed line (name, date) shows: ' + JSON.stringify([pr.bar, pr.btn, pr.link, pr.meta, pr.h]));
+        note('results-print', pr.ink === 'rgb(0, 0, 0)' && pr.ink2 === 'rgb(0, 0, 0)' && pr.bg === 'rgb(255, 255, 255)' && pr.heroBg === 'rgba(0, 0, 0, 0)', 'black on white: ' + JSON.stringify([pr.ink, pr.ink2, pr.bg, pr.heroBg]));
+        await p.evaluate(() => window.dispatchEvent(new Event('afterprint'))); await p.emulateMedia({ media: 'screen' }); await wait(150);
+        note('results-print', !(await p.evaluate(() => document.body.classList.contains('rs-printing'))), 'after printing the class goes');
+        await p.emulateMedia({ media: 'print' }); await wait(100);
+        note('results-print', await p.evaluate(() => getComputedStyle(document.getElementById('global-tabs')).display !== 'none'), 'print media without the class hides nothing (the rest of the app prints as before)');
+        await p.emulateMedia({ media: 'screen' });
+        note('results-print', p.errs.length === 0, 'no page errors: ' + p.errs.slice(0, 3).join(' | '));
+        await ctx.close();
+      }
+      // ── Week 0: the baseline cycle ──
+      const bprog = () => {
+        const P = cprog(H);
+        const c = P.cycles[P.currentCycleIndex], s = new Date(); s.setDate(s.getDate() - 3); const e = new Date(s); e.setDate(e.getDate() + 7);
+        c.startDate = loc(s); c.endDate = loc(e); c.baseline = true; c.weekNotes = { 1: { text: 'This is the baseline week. Two test days.', title: 'The baseline' } };
+        const cd = (name, testId) => ({ name, testId, type: 'standard', rx: { sets: 3, reps: 5 } });
+        P.workouts.days.push({ id: 6, title: 'Baseline Day', weeks: [0], testDay: true, place: 'court', minutes: 60, blocks: [{ title: 'The tests', exercises: [cd('Vertical Jump', 'vj'), cd('5-10-5 Shuttle', 'sh')] }] });
+        return P;
+      };
+      {
+        const P = bprog(), cyc = P.currentCycleIndex;
+        const seed = Object.assign({ _tests: {
+          vj: [{ at: ago(2), week: 0, dayId: '6', cycle: cyc, tries: [41], extra: {}, value: 41, unit: 'cm' }, { at: ago(1), week: 0, dayId: '7', cycle: cyc, tries: [45], extra: {}, value: 45, unit: 'cm' }],
+          sh: [{ at: ago(2), week: 0, dayId: '6', cycle: cyc, tries: [5.9], extra: {}, value: 5.9, unit: 's' }, { at: ago(1), week: 0, dayId: '7', cycle: cyc, tries: [5.2], extra: {}, value: 5.2, unit: 's' }] } }, SAFE);
+        const { ctx, p } = await open({ prog: P, seed });
+        const w = await p.evaluate(() => {
+          const c = DATA_SRC.cycles[DATA_SRC.currentCycleIndex], i = cycleWeekInfo(c), tl = weekTilesHTML(c, DATA_SRC.currentCycleIndex, 'now');
+          return { week: DATA_WEEK, tw: testWeekNow(), n: i.n, wk: i.wk, base: i.base, door: (document.getElementById('home-week-door') || {}).textContent, ids: DATA.workouts.days.map(d => String(d.id)),
+            tiles: Array.from(tl.matchAll(/data-wk="(\d+)"/g)).map(m => m[1]), now: /is-now/.test(tl) };
+        });
+        note('baseline-week0', w.week === 0 && w.tw === 0 && w.n === 0 && w.wk === 1 && w.base, 'the baseline cycle is week 0 (plan number 0, position 1): ' + JSON.stringify([w.week, w.tw, w.n, w.wk, w.base]));
+        note('baseline-week0', w.ids.indexOf('6') >= 0 && w.ids.indexOf('5') < 0, 'the plan of week 0 is the week-0 day, not the week-4 one: ' + JSON.stringify(w.ids));
+        note('baseline-week0', /^Week 0\b/.test(w.door) && !/ of /.test(w.door), 'Home\'s This Week door reads "Week 0": ' + JSON.stringify(w.door));
+        note('baseline-week0', w.tiles.join() === '0' && w.now, 'the road\'s tile reads 0 and is the one now: ' + JSON.stringify(w.tiles));
+        await p.evaluate(() => openWeekSheet(DATA_SRC.currentCycleIndex, 0)); await wait(400);
+        const sh = await p.evaluate(() => ({ eye: (document.querySelector('#hist-overlay .ax-eyebrow') || {}).textContent, title: (document.querySelector('#hist-overlay .ax-name') || {}).textContent, say: (document.querySelector('#hist-overlay .ax-say') || {}).textContent, days: Array.from(document.querySelectorAll('#hist-overlay .wk-dn')).map(e => e.textContent.replace(/Optional$/, '')) }));
+        note('baseline-week0', /^Week 0/.test(sh.eye) && sh.title === 'The baseline' && /baseline week/.test(sh.say) && sh.days.indexOf('Baseline Day') >= 0 && sh.days.indexOf('Test Day') < 0, 'the week page reads Week 0, with the note keyed 1 and the week-0 day: ' + JSON.stringify(sh));
+        await p.evaluate(() => closeHistorySheet());
+        // the third-day ask on Home and on the card
+        const ask = await p.evaluate(() => { goTo('home'); const e = document.getElementById('home-base-ask'); return { txt: e && e.textContent.replace(/\s+/g, ' ').trim(), after: e && e.previousElementSibling && e.previousElementSibling.id, gap: testBaselineGap('sh'), gapVj: testBaselineGap('vj'), base: testBaseline('sh'), baseVj: testBaseline('vj') }; });
+        note('baseline-week0', ask.baseVj === 43 && !ask.gapVj, 'two week-0 days 4 cm apart (a real change is 5) average to 43 and need no third day: ' + JSON.stringify([ask.baseVj, ask.gapVj]));
+        note('baseline-week0', ask.gap && ask.base === 5.55 && ask.txt === 'One more test day for 5-10-5 Shuttle' && ask.after === 'home-week-wrap', 'two days 0.7 s apart (0.25 is real): Home says one quiet line under This Week: ' + JSON.stringify(ask));
+        await p.evaluate(() => openResultsPage()); await wait(400);
+        const rc = await p.evaluate(() => ({ ask: Array.from(document.querySelectorAll('.rs-card.is-ask')).map(c => c.dataset.test), txt: (document.querySelector('.rs-card[data-test="sh"] .rs-ask') || {}).textContent,
+          clay: getComputedStyle(document.querySelector('.rs-card[data-test="sh"]')).borderTopColor, vjHow: (document.querySelector('.rs-card[data-test="vj"] .rs-how') || {}).textContent, vjHasAsk: !!document.querySelector('.rs-card[data-test="vj"] .rs-ask') }));
+        note('baseline-week0', rc.ask.join() === 'sh' && /third test day within 7 days/.test(rc.txt) && rc.clay !== 'rgba(0, 0, 0, 0)' && !rc.vjHasAsk && rc.vjHow === 'average of 41 and 45, week 0', 'My results: the far-apart card turns clay and asks for a third day, the other does not: ' + JSON.stringify(rc));
+        await p.evaluate(() => closeHistorySheet());
+        // the third day: the two closest are kept, the ask goes
+        const third = await p.evaluate(() => {
+          const o = testsLoad(); o.sh.push({ at: ymdLocal(new Date()), week: 0, dayId: '8', cycle: DATA_SRC.currentCycleIndex, tries: [5.8], extra: {}, value: 5.8, unit: 's' }); testsSave(o); goTo('home');
+          return { base: testBaseline('sh'), gap: testBaselineGap('sh'), vals: testBaseVals('sh').vals, line: !!document.getElementById('home-base-ask') };
+        });
+        note('baseline-week0', third.base === 5.85 && JSON.stringify(third.vals) === '[5.9,5.8]' && !third.gap && !third.line, 'with a third entry the start number keeps the two closest (5.9 and 5.8 → 5.85) and the line is gone: ' + JSON.stringify(third));
+        await p.evaluate(() => openResultsPage()); await wait(400);
+        note('baseline-week0', await p.evaluate(() => document.querySelectorAll('.rs-card.is-ask').length === 0 && document.querySelector('.rs-card[data-test="sh"] .rs-how').textContent === 'average of your two closest, 5.9 and 5.8, week 0' && document.querySelector('.rs-card[data-test="sh"] .rs-sn').textContent === '5.85'), 'the card says it kept the two closest');
+        await p.evaluate(() => closeHistorySheet());
+        // a result typed in the baseline cycle is saved as week 0
+        await p.evaluate(() => { testGate.ok['6'] = true; openDayView('6'); }); await wait(500);
+        await unfold(p, 'vj');
+        await p.fill(card('vj') + ' .tl-row[data-set-idx="0"] .tl-in', '40'); await p.fill(card('vj') + ' .tl-row[data-set-idx="1"] .tl-in', '42'); await p.fill(card('vj') + ' .tl-row[data-set-idx="2"] .tl-in', '41'); await wait(300);
+        const typed = await p.evaluate(() => ({ e: testsLoad().vj.filter(x => x.dayId === '6'), verdict: document.querySelector('#day-view .checklist-item[data-test-id="vj"] .tl-verdict').textContent }));
+        note('baseline-week0', typed.e.length === 1 && typed.e[0].week === 0 && typed.e[0].value === 42, 'a test typed in the baseline cycle is saved with week 0: ' + JSON.stringify(typed.e));
+        note('baseline-week0', typed.verdict === 'Your start number', 'and it says "Your start number": ' + JSON.stringify(typed.verdict));
+        note('baseline-week0', p.errs.length === 0, 'no page errors: ' + p.errs.slice(0, 3).join(' | '));
+        await ctx.close();
+      }
+      {
+        // a cycle with no `baseline` counts from 1 as before, and draws no third-day line on Home (the gap is only asked in the baseline cycle)
+        const P = cprog(H), cyc = P.currentCycleIndex;
+        const { ctx, p } = await open({ prog: P, seed: Object.assign({ _tests: { sh: [{ at: ago(30), week: 0, dayId: '5', cycle: cyc, tries: [5.9], extra: {}, value: 5.9, unit: 's' }, { at: ago(27), week: 0, dayId: '6', cycle: cyc, tries: [5.2], extra: {}, value: 5.2, unit: 's' }] } }, SAFE) });
+        const w = await p.evaluate(() => { const i = cycleWeekInfo(DATA_SRC.cycles[DATA_SRC.currentCycleIndex]); return { n: i.n, wk: i.wk, base: i.base, week: DATA_WEEK, door: (document.getElementById('home-week-door') || {}).textContent, ask: !!document.getElementById('home-base-ask'), ask2: baselineAskTests().length, gap: testBaselineGap('sh') }; });
+        note('baseline-week0', w.n === 4 && w.wk === 4 && !w.base && w.week === 4 && /^Week 4 of 5/.test(w.door) && !w.ask && w.ask2 === 0 && w.gap, 'a cycle with no baseline counts as before (Week 4 of 5) and draws no third-day line on Home: ' + JSON.stringify(w));
+        await ctx.close();
+      }
+      // ── height ──
+      {
+        const P = cprog(H, { version: 'u16' });
+        const { ctx, p } = await open({ prog: P, seed: SAFE });
+        await p.evaluate(() => goTo('plan')); await wait(400);
+        const r0 = await p.evaluate(() => { const r = document.getElementById('height-row'), w = document.getElementById('weight-row-wrap'); return { in: !!r && w.contains(r), prev: r && r.previousElementSibling && r.previousElementSibling.textContent.replace(/\s+/g, ' ').trim().slice(0, 40), cls: r && r.className, line: r && r.querySelector('.hb-gl').textContent, h: r && r.getBoundingClientRect().height }; });
+        note('height-record', r0.in && /Body weight/.test(r0.prev) && r0.line === 'It explains jumps and sprints.' && r0.h >= 44, 'an under-16 course account has a Height row beside Body weight, with the height test\'s line under it: ' + JSON.stringify(r0));
+        await p.evaluate(() => document.getElementById('height-row').click()); await wait(400);
+        await p.fill('#ht-1', '172.3'); await p.fill('#ht-2', '172,5');
+        const s2 = await p.evaluate(() => ({ dis: document.getElementById('ht-save').disabled, avg: document.getElementById('ht-avg').hidden, txt: document.getElementById('ht-avgn').textContent }));
+        note('height-record', !s2.dis && !s2.avg && s2.txt === '172.4 cm', 'two measures are enough; the average (to 1 decimal) shows: ' + JSON.stringify(s2));
+        await p.fill('#ht-3', '۱۷۲٫۱'); await wait(100);
+        note('height-record', (await txt(p, '#ht-avgn')) === '172.3 cm', 'a third in Persian digits, averaged: ' + JSON.stringify(await txt(p, '#ht-avgn')));
+        await p.click('#ht-save'); await wait(400);
+        const k = await key(p, '_height');
+        note('height-record', Array.isArray(k) && k.length === 1 && k[0].cm === 172.3 && JSON.stringify(k[0].measures) === '[172.3,172.5,172.1]' && /^\d{4}-\d{2}-\d{2}$/.test(k[0].at) && k[0].t > 0, '<id>_height = [{ at, cm, measures }]: ' + JSON.stringify(k));
+        const r1 = await p.evaluate(() => { const r = document.getElementById('height-row'); return { v: r.querySelector('.hrow-vv').textContent, d: r.querySelector('small').textContent, sheet: document.getElementById('hist-overlay').classList.contains('visible'), verdict: /real|normal|score/i.test(r.textContent) }; });
+        note('height-record', r1.v === '172.3 cm' && /^\d+ [A-Z][a-z]{2}$/.test(r1.d) && !r1.sheet && !r1.verdict, 'the row shows the last value and date, never a verdict: ' + JSON.stringify(r1));
+        // the same day replaces, never adds
+        await p.evaluate(() => document.getElementById('height-row').click()); await wait(300);
+        await p.fill('#ht-1', '173'); await p.fill('#ht-2', '173.4'); await p.click('#ht-save'); await wait(300);
+        const k2 = await key(p, '_height');
+        note('height-record', k2.length === 1 && k2[0].cm === 173.2, 'a second save on the same day replaces it: ' + JSON.stringify(k2));
+        await p.evaluate(() => document.getElementById('height-row').click()); await wait(300);
+        await p.fill('#ht-1', '170');
+        note('height-record', await p.evaluate(() => document.getElementById('ht-save').disabled), 'one measure is not enough');
+        await p.evaluate(() => closeHistorySheet());
+        await p.evaluate(() => openResultsPage()); await wait(300);
+        note('height-record', /173\.2 cm/.test(await txt(p, '.rs-height')), 'My results shows the latest height: ' + JSON.stringify(await txt(p, '.rs-height')));
+        note('height-record', p.errs.length === 0, 'no page errors: ' + p.errs.slice(0, 3).join(' | '));
+        await ctx.close();
+        // adults: none; an adult whose age is known to be under 18: yes; no course edition: none even for a 16-year-old
+        const A = cprog(H); const { ctx: c1, p: p1 } = await open({ prog: A, seed: SAFE });
+        await p1.evaluate(() => goTo('plan')); await wait(300);
+        note('height-record', !(await p1.evaluate(() => !!document.getElementById('height-row'))), 'an adult account has no Height row');
+        const B = cprog(H); B.athlete.age = 17; const { ctx: c2, p: p2 } = await open({ prog: B, seed: SAFE });
+        await p2.evaluate(() => goTo('plan')); await wait(300);
+        note('height-record', await p2.evaluate(() => !!document.getElementById('height-row')), 'a known age under 18 has one');
+        const C = tprog(H, { week: 4, version: 'u16' }); const { ctx: c3, p: p3 } = await open({ prog: C });
+        await p3.evaluate(() => goTo('plan')); await wait(300);
+        note('height-record', !(await p3.evaluate(() => !!document.getElementById('height-row'))) && (await p3.evaluate(() => document.getElementById('weight-row-wrap').children.length)) === 1, 'no course edition (no start page): no Height row');
+        const mg2 = await p3.evaluate(() => {
+          const L = JSON.stringify([{ at: '2026-01-01', cm: 170, t: 5 }, { at: '2026-02-01', cm: 171, t: 9 }]), Cl = JSON.stringify([{ at: '2026-01-01', cm: 170.5, t: 7 }, { at: '2026-03-01', cm: 172, t: 3 }]);
+          try { return JSON.parse(mergeStoredValue(ATHLETE_ID + '_height', L, Cl, false)); } catch (e) { return String(e); }
+        });
+        note('height-record', Array.isArray(mg2) && mg2.map(e => e.at + ':' + e.cm).join() === '2026-01-01:170.5,2026-02-01:171,2026-03-01:172', 'the sync keeps every day either phone took, the newer write winning a clash: ' + JSON.stringify(mg2));
+        const mg3 = await p3.evaluate(() => {
+          const e = (id, d, w, at, v) => ({ at, week: w, dayId: d, cycle: 0, tries: [v], extra: {}, value: v, unit: 'cm' });
+          const L = JSON.stringify({ vj: [e('vj', '5', 0, '2026-01-01', 40), e('vj', '6', 0, '2026-01-04', 44), e('vj', '5', 4, '2026-02-01', 50)], sh: [e('sh', '5', 0, '2026-01-01', 6)] });
+          const Cl = JSON.stringify({ vj: [e('vj', '5', 0, '2026-01-02', 41), e('vj', '5', 8, '2026-03-01', 55)], bj: [e('bj', '5', 0, '2026-01-01', 200)] });
+          try { return JSON.parse(mergeStoredValue(ATHLETE_ID + '_tests', L, Cl, false)); } catch (x) { return String(x); }
+        });
+        note('tests-merge', mg3 && typeof mg3 === 'object' && Object.keys(mg3).sort().join() === 'bj,sh,vj', 'a test only one phone has survives: ' + JSON.stringify(mg3 && Object.keys(mg3)));
+        note('tests-merge', mg3.vj && mg3.vj.map(x => x.dayId + '/' + x.week + ':' + x.value).join() === '5/0:41,6/0:44,5/4:50,5/8:55', 'different test days from two phones both survive, the same day keeps the newer at: ' + JSON.stringify(mg3.vj && mg3.vj.map(x => x.dayId + '/' + x.week + ':' + x.value)));
+        await c1.close(); await c2.close(); await c3.close();
+      }
+      // ── the Ceiling's body-weight line ──
+      {
+        const bw = { [loc(new Date())]: { kg: 80, t: Date.now() } };
+        const openForm = async p => { await p.evaluate(() => { openCeilingAdd(); }); await wait(200); await p.evaluate(() => { openCeilingForm(0); }); await wait(300); };
+        const { ctx, p } = await open({ prog: cprog(H), seed: Object.assign({ _hab_wt: bw }, SAFE) });
+        await openForm(p);
+        const f0 = await p.evaluate(() => ({ bw: !!document.getElementById('cf-bw'), txt: document.getElementById('cf-bw') && document.getElementById('cf-bw').textContent, vis: document.getElementById('cf-bw') && getComputedStyle(document.getElementById('cf-bw')).display }));
+        note('ceiling-bw-ratio', f0.bw && f0.txt === '' && f0.vis === 'none', 'the course edition\'s form has the line, empty (and out of the way) until there is an estimate: ' + JSON.stringify(f0));
+        await p.fill('#cf-kg', '100'); await p.fill('#cf-rp', '۵'); await p.click('.cf-rpe .rpe-btn[data-rpe="8"]'); await wait(250);
+        const f1 = await p.evaluate(() => ({ out: document.querySelector('#cf-out b').textContent, bw: document.getElementById('cf-bw').textContent.replace(/\s+/g, ' ').trim(), reps: document.getElementById('cf-rp').value, num: document.querySelector('#cf-bw b') && document.querySelector('#cf-bw b').textContent }));
+        const want = (parseFloat(f1.out) / 80).toFixed(2);
+        note('ceiling-bw-ratio', f1.num === want && f1.bw === want + ' × body weight', 'the estimate (' + f1.out + ' kg) over the latest body weight (80 kg), 2 decimals: ' + JSON.stringify(f1));
+        note('ceiling-bw-ratio', f1.reps === '5' && parseFloat(f1.out) > 100, 'Persian digits typed in the reps box are folded (۵ → 5) and give the same estimate: ' + JSON.stringify([f1.reps, f1.out]));
+        await p.fill('#cf-rp', '١٠'); await wait(150);
+        note('ceiling-bw-ratio', (await p.evaluate(() => document.getElementById('cf-rp').value)) === '10', 'Arabic-Indic digits too');
+        await p.fill('#cf-rp', '12'); await wait(200);
+        note('ceiling-bw-ratio', (await txt(p, '#cf-bw')) === '' && /guess/.test(await txt(p, '#cf-from')), 'no estimate (past ten effective reps): no ratio, the explanation stays: ' + JSON.stringify(await txt(p, '#cf-bw')));
+        note('ceiling-bw-ratio', p.errs.length === 0, 'no page errors: ' + p.errs.slice(0, 3).join(' | '));
+        await ctx.close();
+        // no body weight known: no ratio; pounds are converted
+        const { ctx: c2, p: p2 } = await open({ prog: cprog(H), seed: SAFE });
+        await openForm(p2);
+        await p2.fill('#cf-kg', '100'); await p2.fill('#cf-rp', '5'); await p2.click('.cf-rpe .rpe-btn[data-rpe="8"]'); await wait(200);
+        note('ceiling-bw-ratio', (await txt(p2, '#cf-bw')) === '', 'no body weight on the phone: no ratio line');
+        await c2.close();
+        const { ctx: c3, p: p3 } = await open({ prog: cprog(H), seed: Object.assign({ _hab_wt: bw }, SAFE) });
+        await openForm(p3);
+        await p3.evaluate(() => { _ceilAdd.u = 'lb'; }); await p3.fill('#cf-kg', '225'); await p3.fill('#cf-rp', '5'); await p3.click('.cf-rpe .rpe-btn[data-rpe="8"]'); await wait(200);
+        const lb = await p3.evaluate(() => ({ out: parseFloat(document.querySelector('#cf-out b').textContent), num: parseFloat(document.querySelector('#cf-bw b').textContent) }));
+        note('ceiling-bw-ratio', Math.abs(lb.num - lb.out * 0.45359237 / 80) < 0.006, 'pounds are converted to kg before the ratio: ' + JSON.stringify(lb));
+        await c3.close();
+        // a 1:1 programme: the form is as it was
+        const { ctx: c4, p: p4 } = await open({ prog: tprog(H, { week: 4, noTests: true }), seed: { _hab_wt: bw } });
+        await openForm(p4);
+        await p4.fill('#cf-kg', '100'); await p4.fill('#cf-rp', '۵'); await p4.click('.cf-rpe .rpe-btn[data-rpe="8"]'); await wait(200);
+        const one = await p4.evaluate(() => ({ bw: document.getElementById('cf-bw'), html: /body weight|cf-bw/.test(document.getElementById('ceil-body').innerHTML), reps: document.getElementById('cf-rp').value, out: document.querySelector('#cf-out b').textContent }));
+        note('ceiling-bw-ratio', one.bw === null && !one.html && one.reps === '۵' && parseFloat(one.out) > 100, 'a 1:1 programme\'s form has no ratio line and does not fold the box (it still reads the digits): ' + JSON.stringify(one));
+        await c4.close();
+      }
+      // ── the test's guide from a card ──
+      {
+        const P = cprog(H);
+        const blk = P.workouts.days[0].blocks[1];
+        blk.exercises.push({ name: 'Trap Bar Deadlift', type: 'standard', rx: { sets: 3, reps: 5, rest: 120 }, test: '5RM' },
+          { name: 'Leg Press', type: 'standard', rx: { sets: 3, reps: 8, rest: 90 }, guideTest: 'vj' },
+          { name: 'Cable Row', type: 'standard', rx: { sets: 3, reps: 10, rest: 90 } },
+          { name: 'Box Squat', type: 'standard', rx: { sets: 3, reps: 5, rest: 90 }, test: '5RM', guideTest: 'sh' });
+        const { ctx, p } = await open({ prog: P, seed: SAFE });
+        await p.evaluate(() => openDayView('1')); await wait(500);
+        const links = await p.evaluate(() => Array.from(document.querySelectorAll('#day-view .checklist-item')).map(c => [c.querySelector('.item-name').textContent.trim(), c.querySelectorAll('.tg-link').length, c.querySelector('.tg-link') ? c.querySelector('.tg-link').dataset.test : '', c.querySelector('.tg-link') ? !!c.querySelector('.ex-detail .tg-link') : false]).filter(x => /Deadlift|Leg Press|Cable Row|Box Squat|Barbell Back Squat/.test(x[0])));
+        const byName = n => links.find(x => x[0].indexOf(n) >= 0) || [];
+        note('card-test-link', byName('Trap Bar')[1] === 1 && byName('Trap Bar')[2] === 'strength-check' && byName('Trap Bar')[3], 'the RM retest card links to the strength check\'s guide, inside the opened card: ' + JSON.stringify(links));
+        note('card-test-link', byName('Leg Press')[1] === 1 && byName('Leg Press')[2] === 'vj', 'a card with guideTest links to that test');
+        note('card-test-link', byName('Cable Row')[1] === 0 && byName('Barbell Back Squat')[1] === 0, 'an ordinary card has no link');
+        note('card-test-link', byName('Box Squat')[1] === 1 && byName('Box Squat')[2] === 'sh', 'guideTest wins over the RM flag');
+        await p.evaluate(() => { const c = Array.from(document.querySelectorAll('#day-view .checklist-item')).find(x => /Leg Press/.test(x.querySelector('.item-name').textContent)); if (c.classList.contains('collapsed')) foldCard(c, true); }); await wait(400);
+        const lk = await p.evaluate(() => { const b = Array.from(document.querySelectorAll('#day-view .checklist-item')).find(x => /Leg Press/.test(x.querySelector('.item-name').textContent)).querySelector('.tg-link'); const r = b.getBoundingClientRect(); return { txt: b.textContent, h: r.height, w: r.width }; });
+        note('card-test-link', lk.txt === 'How this test works' && lk.h >= 44, 'one quiet link, "How this test works", 44 px: ' + JSON.stringify(lk));
+        await p.evaluate(() => Array.from(document.querySelectorAll('#day-view .checklist-item')).find(x => /Leg Press/.test(x.querySelector('.item-name').textContent)).querySelector('.tg-link').click()); await wait(400);
+        const g = await p.evaluate(() => ({ open: document.getElementById('hist-overlay').classList.contains('visible'), title: (document.querySelector('#hist-overlay .cs-name') || {}).textContent, card: Array.from(document.querySelectorAll('#day-view .checklist-item:not(.collapsed)')).length }));
+        note('card-test-link', g.open && g.title === 'Vertical Jump' && g.card >= 1, 'the link opens that test\'s guide and does not fold the card: ' + JSON.stringify(g));
+        note('card-test-link', p.errs.length === 0, 'no page errors: ' + p.errs.slice(0, 3).join(' | '));
+        await ctx.close();
+        // 1:1 (no course edition): the flag draws nothing new
+        const Q = tprog(H, { week: 4, noTests: true });
+        Q.workouts.days[0].blocks[1].exercises.push({ name: 'Trap Bar Deadlift', type: 'standard', rx: { sets: 3, reps: 5, rest: 120 }, test: '5RM', guideTest: 'vj' });
+        const { ctx: c2, p: p2 } = await open({ prog: Q });
+        await p2.evaluate(() => openDayView('1')); await wait(400);
+        note('card-test-link', (await p2.evaluate(() => document.querySelectorAll('#day-view .tg-link, #day-view .tg-link-w').length)) === 0, 'a 1:1 programme draws no link');
+        await c2.close();
+      }
     } finally { await browser.close(); }
     return R;
   })();
@@ -420,7 +764,7 @@ function check(name) {
   };
 }
 
-const NAMES = ['test-day-week', 'test-guide', 'results-entry', 'yoyo-player', 'test-walls', 'test-dormant'];
+const NAMES = ['test-day-week', 'test-guide', 'results-entry', 'yoyo-player', 'test-walls', 'test-dormant', 'handbook', 'tests-list', 'results-print', 'baseline-week0', 'height-record', 'ceiling-bw-ratio', 'card-test-link', 'tests-merge'];
 const CHECKS5 = {};
 NAMES.forEach(n => { CHECKS5[n] = check(n); });
 module.exports = { CHECKS5, tprog, testsContent };

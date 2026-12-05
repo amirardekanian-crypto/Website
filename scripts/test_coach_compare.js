@@ -415,7 +415,7 @@ console.log('12. email import: the check-in line');
   is(row('2026-08-30', cycle).tgt.label, '8', 'a session before the cycle began has no note');
   is(row('2026-09-03').tgt.label, '8', 'no cycle given: the check-in alone');
   is(weekNoteOnC(cycle, '2026-09-03').wk, 1, 'the note carries its week');
-  is(cycleWeekOnC({ startDate: '2026-09-01', endDate: '2026-10-06' }, '2026-10-06'), { wk: 5, total: 5, before: false, after: false }, 'the last day is still the last week');
+  is(cycleWeekOnC({ startDate: '2026-09-01', endDate: '2026-10-06' }, '2026-10-06'), { wk: 5, total: 5, before: false, after: false, base: false, n: 5 }, 'the last day is still the last week');
 
   // The week's cap on EVERY day of its week (Amir, 2026-10-12: "colour against the cap in those weeks"), not only on a lower day.
   const { dayTargetC, rpeTarget, retestWindowOnC, exTestSpecC } = sandbox;
