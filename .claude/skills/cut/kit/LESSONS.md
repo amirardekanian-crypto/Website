@@ -2,6 +2,8 @@
 
 Written 2026-10-02 after SGUW4377 ("match-day nutrition", 141 s, three versions). HCTV3230 taught the kit; this clip taught the PROCESS. Newest lessons first.
 
+## 0. NO COLOUR GRADING (2026-12-06, after QOET3902): "i like my natural video colors a lot better, you just fuck them up". Build from input-video.mp4; the cut-out runs only for an effect.
+
 ## 0a. QOET3902 ("Exercise, Practice, Training", 87 s, v1 shipped as is, 2026-12-05)
 - **Terms he coins from English stay in English on screen** ("Training, Exercise and Practice should be in english"): Barlow Condensed 900, `direction:ltr; unicode-bidi:isolate`, captions too ("Exercise" inside the Farsi line rendered fine).
 - **The ending cover = the cover's words on his own video**, not a studio he moves onto. Its layers live in the last segment's `inner_html` (back layer, cut-out video, front layer) and MUST start hidden in CSS (`visibility:hidden;opacity:0`), or they show from frame 0 over the whole reel (fromTo with immediateRender off paints nothing before its start).

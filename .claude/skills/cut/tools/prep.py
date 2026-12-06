@@ -3,7 +3,7 @@
   python tools/prep.py <RAW clip path> <slug>
 
 Steps: new_reel -> ffprobe (stops on HDR) -> stage footage + clean voice (parallel) and the transcription (parallel, starts at once)
--> cut-out (after staging) -> grade samples (after cut-out) -> propose pauses + retakes + script.txt (after the transcript).
+-> cut-out only with --cutout (after staging; no colour grading, his rule 2026-12-06) -> propose pauses + retakes + script.txt (after the transcript).
 Logs go in the slug folder (<name>.log). Exit code is non-zero if any step failed.
 """
 import argparse
@@ -24,6 +24,8 @@ REELS = "C:/Users/Amir/Videos/Reels"
 FAILED = []  # (step, log)
 LOCK = threading.Lock()
 
+
+CUTOUT = False  # set by --cutout
 
 def say(msg):
     with LOCK:
@@ -97,7 +99,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("raw", help="the RAW clip")
     ap.add_argument("slug")
+    ap.add_argument("--cutout", action="store_true", help="also cut him out (only when the plan uses a depth effect or the cover)")
     a = ap.parse_args()
+    global CUTOUT
+    CUTOUT = a.cutout
     t_start = time.time()
     raw = os.path.abspath(a.raw).replace("\\", "/")
     slug = a.slug
@@ -153,12 +158,13 @@ def main():
         stage_done.set()
         if not ok:
             return
+        # No colour grading (Amir, 2026-12-06: "i like my natural video colors a lot better"). The cut-out runs only when an effect needs it
+        # (his words: "just cut me when you need to cut me out for effect"): pass --cutout once the plan uses a depth block or the cover.
+        if not CUTOUT:
+            return
         ok, _ = run("cut-out", [sys.executable, TOOLS + "/cutout.py", pub + "/input-video.mp4", v1 + "/cutout"], work + "/cutout.log")
         if not ok:
             return
-        ok, out = run("grade samples", [sys.executable, TOOLS + "/grade_samples.py", pub + "/input-video.mp4",
-                                       v1 + "/cutout/full_cut_t.webm", work + "/grade"], work + "/grade_samples.log")
-        results["grade_out"] = out
         try:
             import shutil
             shutil.copyfile(v1 + "/cutout/full_cut_t.webm", pub + "/full_cut_t.webm")
@@ -206,9 +212,8 @@ def main():
     print("pauses: %s" % (m.group(0) if m else "(see %s/propose.log)" % work))
     ret = (results.get("retakes") or "").strip()
     print("retakes: %s" % (ret if ret else "(see %s/retakes.log)" % work))
-    print("grade options: %s/grade/grade_options.png" % work)
+    print("cut-out: %s" % ((v1 + "/cutout/full_cut_t.webm (copied to public/)") if CUTOUT else "not run (pass --cutout when the plan has a depth effect or the cover)"))
     print("script: %s/script.txt (%s lines)" % (work, results.get("script_lines", "?")))
-    print("next: python %s/grade.py %s/input-video.mp4 %s/cutout/full_cut_t.webm %s/input-graded.mp4 --look <pick>" % (TOOLS, pub, v1, pub))
     print("total wall time: %.0f s" % (time.time() - t_start))
     if FAILED:
         for step, log in FAILED:

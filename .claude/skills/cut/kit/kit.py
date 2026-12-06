@@ -142,7 +142,7 @@ def sfx_html(events, E, table=SFX, base="sfx/", align=False):
 def behind_video(src, media_start=0.0, id="cut0", track=3):
     """The cut-out <video> for K.behind(): put it in the reveal segment's `inner_html`. media_start = where in the
     cut-out file this segment's first frame sits (segment `in` minus the second the cut-out file starts at)."""
-    return ('<video id="%s" class="clip k-cut" src="%s" data-start="@START@" data-duration="@DUR@" data-media-start="%.3f" '
+    return ('<video id="%s" class="clip k-cut" src="%s" data-start="@START@" data-duration="@DUR@" data-media-start="%.3f" data-playback-rate="@RATE@" '
             'data-track-index="%d" muted playsinline></video>' % (id, src, media_start, track))
 
 

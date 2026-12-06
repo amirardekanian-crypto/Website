@@ -20,7 +20,7 @@ seg("name", in_s, out_s, shift=60, depth=True)                  # a word behind 
 SEGMENTS[i]["inner_html"] = kit.cover_html(in_s, look="green")  # the ending (zoom 1.0), then K.cover({ at: E(in_s) })
 ```
 Keep the planner's pause AFTER a key word (extend the depth segment over it): the word gets 1.4 s instead of 0.6 s.
-`kit.build(..., video="input-graded.mp4")` once the grade exists.
+No colour grading (his rule 2026-12-06): `kit.build` uses `input-video.mp4`, his natural colours. Run the cut-out only when the plan has a depth word or the cover.
 
 ## Blocks, the calls that worked
 ```js
@@ -39,7 +39,7 @@ Other blocks (versus, number, range, effect, zones, battery, zoomout, barrier, b
 `SFX = [(srcSeconds, "pop"|"thock"|"whoosh"|"chime"|"knock"|"swish"|"thump"), ...]`, about 9 for 90 s; none for ticks, rows, captions.
 
 ## Order of work (fast path)
-1. `python tools/prep.py RAW <slug>`: stage, voice, cut-out, transcript, grade options, pauses, retakes, script.txt, all at once (~6 min).
+1. `python tools/prep.py RAW <slug>`: stage, voice, transcript, pauses, retakes, script.txt, all at once (~3-4 min). Add `--cutout` only when a depth effect or the cover is certain; otherwise start `cutout.py` on his "go" if the plan needs it.
 2. ONE plan message with every question (SKILL.md "Questions first"). Wait for his single answer.
 3. captions: `captions/make_fixes.py` -> fixes.json; `python build.py` once (writes out/transcript.edited.json); `make_captions.py out/transcript.edited.json --fixes ../captions/fixes.json --out ../captions/captions.json`; build again.
 4. `GATE=1 PHONE=1 GATE_ARGS="--bottom 1585 --rail" bash tools/shots.sh <v1> "<times>" build.py`: look at the sheets, fix, repeat only for what changed.
