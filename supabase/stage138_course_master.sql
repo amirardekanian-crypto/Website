@@ -7,7 +7,8 @@
 --
 -- What it makes (SCHEMA.md holds every field):
 --   * cycles: Build, Develop, Express, Transfer (4 weeks each; no Week 0 since 2026-12-06). Day ids per cycle: 1 Gym A, 2 Court B (the test day
---     shares id 2 in weeks 4, 8, 12 and 16, and in Build's weeks 1 (practice: true, never counted) and 2 (baseline: true, the start numbers)), 3 Gym C,
+--     shares id 2 in weeks 4, 8, 12 and 16, and in Build's weeks 1 (practice: true, never counted) and 2 (baseline: true, the start numbers);
+--     Build's week 3 runs week 2's Court B), 3 Gym C,
 --     4 + Conditioning, 5 + Speed & Agility, 6 + Robustness & Mobility (the last three optional, with forWhom).
 --   * A session that keeps the same exercises (and notes and section titles) across weeks is ONE day whose doses change in rx.weeks; a week whose
 --     list differs is a variant: the same id with its own `weeks`. Adult and under-16 days that are identical are one day; otherwise each carries
@@ -404,6 +405,9 @@ as $$
     'week2', jsonb_build_object(
       'fa', 'وزنه‌ها حالا RPE ۷ هستند، پس وزنه را کمی بالا ببرید. این هفته هم روز آزمون جای زمین B را می‌گیرد و عددهای شروع شما را می‌دهد.',
       'en', 'Weights are now RPE 7, so go up a little in weight. This week, test day takes Court B''s place again, and it gives your start numbers.'),
+    'week3', jsonb_build_object(
+      'fa', 'سخت‌ترین هفتهٔ بلوک ۱: حرکت اصلی ۳ ست ۶ تکراری با RPE ۸ (زیر ۱۶ سال: RPE ۷). زمین B این هفته اولین جلسهٔ زمین شماست: ترمز و تغییر جهت با دویدن آرام. هفتهٔ بعد کم‌حجم است.',
+      'en', 'The hardest week of block 1: the main lift is 3 sets of 6 at RPE 8 (Under 16: RPE 7). Court B this week is your first court session: braking and change of direction at an easy run. Next week is a low-volume week.'),
     'howto', jsonb_build_object(
       'fa', 'در هفته‌های ۱ و ۲، روز آزمون جای زمین B را می‌گیرد: هفتهٔ ۱ تمرینی است و هفتهٔ ۲ عدد شروع شما را می‌دهد. بعد در هفته‌های ۴، ۸، ۱۲ و ۱۶ دوباره. فقط با عدد شروع خودتان مقایسه کنید.',
       'en', 'In weeks 1 and 2, test day takes Court B''s place: week 1 is a practice run, and week 2 gives your start numbers. Then test again in weeks 4, 8, 12 and 16. Compare only with your own start numbers.'),
@@ -420,6 +424,7 @@ $$;
 
 -- block 1's weeks 1 and 2: Court B gives its place to a copy of week 4's test day, per version (Amir, 2026-12-06, "A: tests replace Court B").
 -- Week 1 is a practice run (testRole 'practice': its numbers never count), week 2 gives the start numbers (testRole 'start').
+-- Week 3 runs week 2's Court B (the easy-run braking intro) in place of its own, so the first court session is not the block's hardest (Amir: "Yes, shift it").
 create or replace function public.course_court_b_tests(p_weeks jsonb) returns jsonb
   language plpgsql immutable
 as $$
@@ -428,6 +433,14 @@ declare
   rel int; ver text; t4 jsonb; core jsonb; role text; k text;
 begin
   if jsonb_array_length(coalesce(ws, '[]'::jsonb)) < 4 then return ws; end if;
+  foreach ver in array array['adult', 'u16'] loop
+    select x into t4 from jsonb_array_elements(coalesce(ws -> 1 -> 'plans' -> ver -> 'core', '[]'::jsonb)) x where x ->> 'code' = 'B' limit 1;
+    core := ws -> 2 -> 'plans' -> ver -> 'core';
+    continue when t4 is null or jsonb_typeof(core) <> 'array';
+    t4 := t4 || jsonb_build_object('id', 'w3-' || ver || '-B');
+    select jsonb_agg(case when x ->> 'code' = 'B' then t4 else x end order by n) into core from jsonb_array_elements(core) with ordinality e(x, n);
+    ws := jsonb_set(ws, array['2', 'plans', ver, 'core'], core);
+  end loop;
   for rel in 1 .. 2 loop
     role := case rel when 1 then 'practice' else 'start' end;
     foreach ver in array array['adult', 'u16'] loop
@@ -512,7 +525,7 @@ begin
     for rel in 1 .. nweeks loop
       w := weeks -> (rel - 1);
       wn := wn || jsonb_build_object(rel::text, public.course_t('title', w ->> 'title')
-                || public.course_t('text', case when b = 1 and rel in (1, 2) then wd -> ('week' || rel) ->> 'fa' else w ->> 'note' end));
+                || public.course_t('text', case when b = 1 and rel in (1, 2, 3) then wd -> ('week' || rel) ->> 'fa' else w ->> 'note' end));
     end loop;
 
     cyc := jsonb_build_object('num', b, 'name', coalesce(blk ->> 'nameEn', 'Block ' || b), 'art', arts[b],

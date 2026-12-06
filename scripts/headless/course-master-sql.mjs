@@ -103,7 +103,7 @@ async function main() {
 
   // gaps before translation
   const g0 = (await db.query(`select * from public.course_master_gaps(public.course_master_build())`)).rows;
-  ok(g0.length > 0 && g0.some(r => r.fa === 'یادداشت هفته 3'), 'untranslated Farsi is listed as a gap', g0.length);
+  ok(g0.length > 0 && g0.some(r => r.fa === 'یادداشت هفته 4'), 'untranslated Farsi is listed as a gap', g0.length);
   ok(g0.every(r => /_fa/.test(r.path)), 'no Farsi sits in an English key (every gap is under a _fa key)', J(g0.filter(r => !/_fa/.test(r.path)).slice(0, 3)));
   let refused = false; try { await db.query('select public.course_master_publish()'); } catch (e) { refused = /English twin/.test(e.message); }
   ok(refused, 'publish refuses while a Farsi text has no English');
@@ -129,8 +129,8 @@ async function main() {
   ok(B.weeks === 'Weeks 1–4' && B.weeks_fa === 'هفته‌های ۱ تا ۴' && M.cycles[3].weeks === 'Weeks 13–16', 'block labels: Weeks 1–4 … 13–16, with Persian digits in Farsi');
   ok(B.tagline === E('هدف 1') && B.tagline_fa === 'هدف 1' && B.addonGuide.text_fa === 'راهنما یادداشت راهنما', 'tagline and add-on guide carry both languages', J([B.tagline, B.addonGuide]));
   ok(B.weekNotes['1'].title_fa === 'هفتهٔ 1' && B.weekNotes['4'].text === E('یادداشت هفته 4'), 'week notes keyed by the block\'s own week', J(B.weekNotes['4']));
-  ok(/روز آزمون تمرینی جای زمین B/.test(B.weekNotes['1'].text_fa) && /Court B/.test(B.weekNotes['1'].text) && /عددهای شروع/.test(B.weekNotes['2'].text_fa) && B.weekNotes['3'].text_fa === 'یادداشت هفته 3',
-     'weeks 1 and 2\'s notes say the test day takes Court B\'s place, in both languages; week 3\'s is the course\'s', J([B.weekNotes['1'], B.weekNotes['2']]));
+  ok(/روز آزمون تمرینی جای زمین B/.test(B.weekNotes['1'].text_fa) && /Court B/.test(B.weekNotes['1'].text) && /عددهای شروع/.test(B.weekNotes['2'].text_fa) && /اولین جلسهٔ زمین/.test(B.weekNotes['3'].text_fa) && /first court session/.test(B.weekNotes['3'].text),
+     'weeks 1 and 2\'s notes say the test day takes Court B\'s place, in both languages; week 3\'s says its Court B is the first court session', J([B.weekNotes['1'], B.weekNotes['2']]));
 
   const A = B.days.filter(d => d.id === 1);
   ok(A.length === 4 && A.every(d => d.versions && d.versions.length === 1), 'Gym A: an adult and an under-16 copy (their notes differ), each with its versions', J(A.map(d => [d.weeks, d.versions])));
