@@ -32,13 +32,19 @@ LOOKS = {
     "C":       (WARM + "," + SOFT, None),
 }
 
-def filter_complex(look, src_label="0:v", matte_label="1:v", out="v"):
+def filter_complex(look, src_label="0:v", matte_label="1:v", out="v", size=None):
+    # size=(w,h): scale the matte to the footage (the cut-out is 1080x1920 when the staged clip is 1440x2560)
     him, room = LOOKS[look]
     if room is None:
         return f"[{src_label}]{him},format=yuv420p[{out}]"
     return (f"[{src_label}]split=2[a][b];[a]{him}[him];[b]{room}[room];"
-            f"[{matte_label}]alphaextract,gblur=sigma=1.5[m];"
+            f"[{matte_label}]alphaextract," + (f"scale={size[0]}:{size[1]}:flags=bicubic," if size else "") + "gblur=sigma=1.5[m];"
             f"[him][m]alphamerge[hima];[room][hima]overlay=format=auto,format=yuv420p[{out}]")
+
+def _size(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+                          "-of", "csv=p=0:s=x", path], capture_output=True, text=True).stdout.strip()
+    return tuple(int(x) for x in out.split("x")[:2])
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
@@ -54,7 +60,7 @@ if __name__ == "__main__":
         if a.cut in ("-", ""):
             sys.exit("%s needs the cut-out (full_cut_t.webm): run tools/cutout.py first, or use --look C" % a.look)
         inputs += seek + ["-c:v", "libvpx-vp9", "-i", a.cut]
-    cmd = (["ffmpeg", "-y", "-v", "error"] + inputs + ["-filter_complex", filter_complex(a.look), "-map", "[v]", "-map", "0:a?"]
+    cmd = (["ffmpeg", "-y", "-v", "error"] + inputs + ["-filter_complex", filter_complex(a.look, size=_size(a.src)), "-map", "[v]", "-map", "0:a?"]
            + enc + [a.out])
     t = time.time()
     subprocess.run(cmd, check=True)

@@ -21,3 +21,5 @@ The fonts Iranian creators call trendy on Instagram are sold by Fontiran: Yekan 
 Looked at on a test sheet (same Persian line, two sizes, digits, the six Persian letters) and left out: Readex Pro and Tajawal (no Persian letters in the Google build), Zain (Persian digits drawn as Latin digits),
 Reem Kufi, Lemonada, Aref Ruqaa, Vibes, Rakkas, Changa, Alexandria, Kufam (too wide, too ornate or hard to read at caption size), Cairo, Almarai, Rubik, Mada, IBM Plex Sans Arabic, Noto Naskh Arabic, Scheherazade New,
 Harmattan, Markazi Text, El Messiri, Baloo Bhaijaan 2 (fine or close to one that is kept, but nothing new for a caption).
+
+Barlow and Barlow Condensed (Barlow-900, BarlowCondensed-700/900): Jeremy Tribby, SIL Open Font License 1.1 (Google Fonts). Used for English words and the cover ending.

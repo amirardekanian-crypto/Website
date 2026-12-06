@@ -2,6 +2,15 @@
 
 Written 2026-10-02 after SGUW4377 ("match-day nutrition", 141 s, three versions). HCTV3230 taught the kit; this clip taught the PROCESS. Newest lessons first.
 
+## 0a. QOET3902 ("Exercise, Practice, Training", 87 s, v1 shipped as is, 2026-12-05)
+- **Terms he coins from English stay in English on screen** ("Training, Exercise and Practice should be in english"): Barlow Condensed 900, `direction:ltr; unicode-bidi:isolate`, captions too ("Exercise" inside the Farsi line rendered fine).
+- **The ending cover = the cover's words on his own video**, not a studio he moves onto. Its layers live in the last segment's `inner_html` (back layer, cut-out video, front layer) and MUST start hidden in CSS (`visibility:hidden;opacity:0`), or they show from frame 0 over the whole reel (fromTo with immediateRender off paints nothing before its start).
+- **Keep the pause after a key word**: extending the depth segment over the planner's cut gives the word behind his head 1.4 s instead of 0.6 s.
+- **grade.py failed when the cut-out (1080x1920) and the staged clip (1440x2560) differ**: it now scales the matte to the footage. Fixed in the tool.
+- **text_overlap false alarm on a wrapped line with a nested <b>**: a wrapped text node's box spans both lines. Break such lines by hand with <br>.
+- **K.diagram exits by sliding down**: in the chest zone the exit crosses y 1585 and the gate FAILs; `y: 1215` keeps it clear at zoom 1.10.
+- The Artifacts connection was down (DNS), so the Motion Menu could not be read or updated that day: the cover-words ending still needs its card.
+
 ## 0. IONN0410 ("tennis practice alone is not enough", 83 s, v1-v3, 2026-12-02): what his review taught
 - **Show the idea behind a list, not its items.** He listed what players do on court (starts, change of direction, shots, hours). I drew a 3D court of those moves; he said "i dont like court steps effect here". The beat MEANT "playing USES the body": a draining battery (`K.battery`, menu 280) was right. Before drawing items literally, ask what the list is evidence FOR.
 - **Tie the devices back to the spine's own words.** The reel turned on استفاده ≠ توسعه; the picks he took all reuse those words (the battery is labelled استفاده, the meter's two zones are استفاده and توسعه). A device that carries the reel's key words beats a generic one.

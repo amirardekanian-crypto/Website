@@ -59,7 +59,7 @@ def scaffold(public):
     for sub, d in src.items():
         os.makedirs(os.path.join(public, sub), exist_ok=True)
         for f in os.listdir(d):
-            if f.endswith((".woff2", ".jpg", ".webp", ".js", ".wav", ".mp3")):
+            if f.endswith((".woff2", ".jpg", ".png", ".webp", ".js", ".wav", ".mp3")):
                 shutil.copy2(os.path.join(d, f), os.path.join(public, sub, f))
     for f in ("kit.css", "kit.js"):
         shutil.copy2(os.path.join(KIT, f), os.path.join(public, f))
@@ -144,6 +144,26 @@ def behind_video(src, media_start=0.0, id="cut0", track=3):
     cut-out file this segment's first frame sits (segment `in` minus the second the cut-out file starts at)."""
     return ('<video id="%s" class="clip k-cut" src="%s" data-start="@START@" data-duration="@DUR@" data-media-start="%.3f" '
             'data-track-index="%d" muted playsinline></video>' % (id, src, media_start, track))
+
+
+_ALLOW = "data-layout-allow-overlap data-layout-allow-occlusion data-layout-allow-caption-zone data-layout-allow-overflow"
+
+
+def cover_html(media_start, look="green", cut_src="full_cut_t.webm", id="cut_cover"):
+    """The ending: the AA PERFORMANCE cover's WORDS on his own video (K.cover animates it). Put it as the last segment's inner_html, zoom 1.0.
+    look "green": the cover's green studio replaces the room and he stays in place (his pick, 2026-12-05); "room": his room, darkened.
+    The credential lines are broken by hand (<br>): a wrapped line's text box spans both lines and trips text_overlap."""
+    back = ('<div class="k-mg k-mg-back k-mg-%s" %s><div id="k-mg-bg" class="k-mg-bg"></div>'
+            '<div id="k-mg-mast" class="k-mg-mast" data-layout-allow-occlusion data-layout-allow-overflow data-layout-allow-caption-zone>PERFORMANCE</div></div>' % (look, _ALLOW))
+    front = ('<div class="k-mg k-mg-front" %s><div id="k-mg-shade" class="k-mg-shade"></div>'
+             '<div id="k-mg-top" class="k-mg-top"><img src="img/aa-mark-light-letters.png" alt=""><div class="r">Issue 01 · December 2026<br>Tennis &amp; Padel</div></div>'
+             '<div class="k-mg-lines"><div id="k-mg-rule" class="k-mg-rule"></div>'
+             '<div id="k-mg-l1" class="k-mg-line"><span class="k"><b>MSc</b> Strength &amp;<br>Conditioning</span></div>'
+             '<div id="k-mg-l2" class="k-mg-line"><span class="k"><b>MSc</b> Applied<br>Exercise<br>Physiology</span></div>'
+             '<div id="k-mg-l3" class="k-mg-line"><span class="k"><b>1,000+</b> players</span><span class="s">Tennis &amp; padel</span></div></div>'
+             '<div id="k-mg-head" class="k-mg-head"><div class="name">Amir <span class="accent">Ardekani</span><span class="dot">.com</span></div>'
+             '<div class="tag">Online coaching · a 6-month path</div></div></div>' % _ALLOW)
+    return back + behind_video(cut_src, media_start, id=id) + front
 
 
 def page(template_path, out_path, parts):

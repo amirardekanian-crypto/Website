@@ -353,7 +353,7 @@
 
   /* ---------- tag: a small stamp beside him, with a ring burst ---------- */
   K.tag = (text, o = {}) => {
-    const x = o.x ?? 64, y = o.y ?? 860; // x 64 (was 28): the sides are cropped by 54 px on his phone
+    const x = o.x ?? 90, y = o.y ?? 1170; // chest height (860 sat on his chin/mouth: QOET3902, 2026-12-05); x 90 clears the 54 px side crop while it pops
     const ring = mk("div", "k-ring k-hid");
     ring.style.left = x - 8 + "px";
     ring.style.top = y - 20 + "px";
@@ -592,9 +592,11 @@
     });
     return d;
   };
+  const LATIN = (t) => /^[A-Za-z0-9 &.,+\-'!?]+$/.test(String(t).trim());
+  K.isLatin = LATIN;
   const deepWord = (d, text, o = {}) => {
     const ol = o.tone === "outline" || o.tone === "outline-clay";
-    const e = mk("div", "k-deep" + (o.tone ? " k-" + o.tone : ""), ol ? "<span" + LEAF + ">" + text + "</span>" : text, d.wrap);
+    const e = mk("div", "k-deep" + (o.tone ? " k-" + o.tone : "") + (o.en || LATIN(text) ? " k-en" : ""), ol ? "<span" + LEAF + ">" + text + "</span>" : text, d.wrap);
     allow(e, "caption-zone", "occlusion", "overflow", "overlap"); // type behind him: his head hides part of it, a giant word bleeds, echoes stack
     if (o.size) e.style.fontSize = o.size + "px";
     if (o.top != null) e.style.top = o.top + "px";
@@ -1617,7 +1619,7 @@
       const st = mk("div", "k-climbs", "", wrap);
       Object.assign(st.style, { left: W - (i + 1) * sw - i * GAP + "px", width: sw + "px", height: h + "px", top: H1 - h + "px" });
       const bg = mk("div", "k-climbb", "", st);
-      const lab = mk("div", "k-climbl k-hid", t, st);
+      const lab = mk("div", "k-climbl k-hid" + (LATIN(t) ? " k-en" : ""), t, st);
       lab.setAttribute("data-layout-allow-occlusion", "");
       lab.setAttribute("data-layout-allow-overlap", "");
       const arrow = mk("div", "k-climba k-hid", '<svg viewBox="0 0 48 48"><path d="M9 30 L24 14 L39 30 M24 14 V40"/></svg>', st);
@@ -1635,6 +1637,20 @@
     tl.fromTo(ring, { scale: 0.4, autoAlpha: 0.9 }, { scale: 1.5, autoAlpha: 0, duration: 0.8, ease: "power2.out" }, o.nodeAt[n - 1]);
     tl.to(wrap, { autoAlpha: 0, y: 50, duration: 0.35, ease: "power2.in" }, o.out);
     return { wrap, steps: S };
+  };
+
+  /* ---------- cover: the AA PERFORMANCE magazine cover's words on his own video (his ending, 2026-12-03; built on QOET3902, 2026-12-05) ----------
+   * Python: the last segment gets inner_html = kit.cover_html(seg_in, look="green"|"room"), zoom 1.0. JS: K.cover({ at: E(seg_in) }).
+   * look "green" (his pick, 2026-12-05): the cover's green studio replaces the room, HE STAYS where he is (the cut-out is switched on for the whole ending);
+   * "room": his own room, darkened. PERFORMANCE sits behind his head, the credentials and the name in front. English only, no app icon, no client material. */
+  K.cover = (o = {}) => {
+    const T0 = o.at, cut = document.getElementById(o.cut || "cut_cover");
+    if (cut) tl.set(cut, { opacity: 1 }, T0 - 0.02);
+    tl.fromTo("#k-mg-bg", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, T0);
+    tl.fromTo("#k-mg-mast", { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "expo.out" }, T0 + 0.1);
+    [["#k-mg-shade", 0.0], ["#k-mg-top", 0.25], ["#k-mg-rule", 0.55], ["#k-mg-l1", 0.65], ["#k-mg-l2", 0.8], ["#k-mg-l3", 0.95], ["#k-mg-head", 1.15]]
+      .forEach(([q, d]) => tl.fromTo(q, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "expo.out" }, T0 + d));
+    tl.to("#k-mg-head", { scale: 1.02, duration: 2.4, ease: "sine.inOut" }, T0 + 1.65);
   };
 
   /* ---------- mark: one giant symbol slammed on screen for drama (NEW 2026-10-02, SGUW4377: the "؟" after "a bottle of water + a banana") ----------
@@ -1755,7 +1771,7 @@
       return { pv, it, num: it.firstChild, lab: it.lastChild };
     });
     g.set(drum, { z: -Rr, rotationX: 0 });
-    if (vid) tl.fromTo(c, { y: 260, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.65, ease: "expo.out" }, o.at);
+    if (vid) tl.fromTo(c, { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "expo.out" }, o.at); // was y 260: it slid under the name row (QOET3902)
     else K.wipeIn(c, o.at, o.wipe ?? 0.45, wv);
     const state = (j, act) => (j === act ? 1 : Math.abs(j - act) === 1 ? 0.42 : 0.1);
     its.forEach((x, i) => tl.fromTo(x.it, { autoAlpha: 0 }, { autoAlpha: state(i, 0), duration: 0.5, ease: "power2.out" }, o.itemAt[0] - 0.15 + i * 0.06));
@@ -1785,7 +1801,7 @@
         tl.to(x.num, { backgroundColor: "#c7552f", duration: 0.5 }, f);
       });
     }
-    if (vid) tl.to(c, { y: 260, autoAlpha: 0, duration: 0.45, ease: "power3.in" }, o.out);
+    if (vid) tl.to(c, { y: -40, autoAlpha: 0, duration: 0.4, ease: "power2.in" }, o.out);
     else K.wipeOut(c, o.out, o.wipe ?? 0.45, wv);
     return { card: c, drum, its };
   };
@@ -2790,6 +2806,87 @@
     return { panel, grp, A, B, big };
   };
   const wrapQ = (w, sel) => w.querySelector(sel);
+
+  /* ---------- route: a path of progress, drawn on his own video (NEW 2026-12-06, RPQD7389) ----------
+   * K.route({ start:{text, at}, limit:{text, at}, goal:{text, at}, pathAt, stops:[{text, at} x up to 5], out, x:60, y:1150, w:840, instant:false })
+   * "Where they are now, what is in the way, where they want to get to, then the steps." A map pin (start, RIGHT: Farsi runs right to left), a short brick wall (the limit, caution amber) in
+   * the middle, a flag (the goal, LEFT), then a green path draws from pin to flag in 1.3 s arcing OVER the wall, and the stops pop in ON the path at even fractions of its length
+   * (computed from the fixed SVG with getPointAtLength: nothing is measured from text). The newest stop is clay, earlier ones turn paper. Labels alternate above and below the path.
+   * No panel behind it: white Vazirmatn 900 with a soft shadow. Leaves 40 px UP at `out`. instant:true = everything together over about 0.9 s at o.at (a callback later in the reel).
+   * x/y/w place it (default x 60, y 1150, w 840; the block is 840 x 430 at w 840 and scales with w, so w 460 is about 235 px tall). start/limit/goal text is optional (no text, no label). */
+  K.route = (o = {}) => {
+    const g = global.gsap, W = o.w ?? 840, s = W / 840, X = o.x ?? 60, Y = o.y ?? 1150, SV = "http://www.w3.org/2000/svg";
+    const stops = (o.stops || []).slice(0, 5), inst = !!o.instant;
+    const PAPER = "#FAF7F2", CLAY = "#E06B43", GREEN = "#6DBE95", AMBER = "#D99A2B", GY = 290; // GY: the ground line (local px)
+    const wrap = allow(mk("div", "k-route k-hid"), "caption-zone", "overflow", "overlap", "occlusion");
+    Object.assign(wrap.style, { left: X + "px", top: Y + "px" });
+    const PATH = "M750 290 C560 290 560 110 430 110 C300 110 330 290 150 290";
+    const wall = [];
+    for (let r = 0; r < 3; r++) { // three rows of bricks, each row shifted by half a brick (a short wall, x 355-485, y 190-290)
+      const y = 190 + r * 33.3, xs = r % 2 ? [355, 375, 415, 455, 485] : [355, 395, 435, 485];
+      for (let i = 0; i < xs.length - 1; i++) wall.push('<rect x="' + xs[i] + '" y="' + y.toFixed(1) + '" width="' + (xs[i + 1] - xs[i]) + '" height="33.3" rx="3"/>');
+    }
+    wrap.innerHTML =
+      '<svg viewBox="0 0 840 430" width="840" height="430" style="position:absolute;left:0;top:0;overflow:visible">' +
+      '<g id="rtw" opacity="0" fill="rgba(217,154,43,.3)" stroke="' + AMBER + '" stroke-width="4" stroke-linejoin="round">' + wall.join("") + "</g>" +
+      '<path id="rtp" d="' + PATH + '" fill="none" stroke="' + GREEN + '" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>' +
+      '<g id="rts" opacity="0"><path d="M750 290 C728 252 712 236 712 210 A38 38 0 1 1 788 210 C788 236 772 252 750 290 Z" fill="' + PAPER + '"/><circle cx="750" cy="210" r="14" fill="' + CLAY + '"/></g>' +
+      '<g id="rtg" opacity="0"><path d="M150 290 V168" fill="none" stroke="' + GREEN + '" stroke-width="9" stroke-linecap="round"/><path d="M154 172 H216 L198 196 L216 220 H154 Z" fill="' + GREEN + '" stroke="' + GREEN + '" stroke-width="4" stroke-linejoin="round"/></g>' +
+      "</svg>";
+    const q = (id) => wrap.querySelector("#" + id), path = q("rtp"), L = path.getTotalLength();
+    path.style.strokeDasharray = L;
+    path.style.strokeDashoffset = L;
+    const label = (txt, cx, top, w, cls) => {
+      const e = allow(mk("div", "k-routel k-hid" + (cls ? " " + cls : ""), txt, wrap), "occlusion", "overlap", "overflow");
+      Object.assign(e.style, { left: cx - w / 2 + "px", top: top + "px", width: w + "px" });
+      return e;
+    };
+    const t = (k, d) => (inst ? o.at + d : (o[k] || {}).at);
+    const tS = t("start", 0), tL = t("limit", 0.1), tG = t("goal", 0.2), tP = inst ? o.at + 0.3 : o.pathAt, dP = inst ? 0.6 : 1.3;
+    const stT = stops.map((st, i) => (inst ? o.at + 0.45 + i * 0.07 : st.at));
+    const t0 = Math.min.apply(null, [tS, tL, tG, tP].concat(stT).filter((v) => v != null));
+    g.set(wrap, { scale: s, transformOrigin: "0 0" });
+    tl.set(wrap, { autoAlpha: 1 }, t0);
+    if (inst) tl.fromTo(wrap, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: "power2.out" }, t0);
+    const pop = (id, at, org, ease) => {
+      tl.set(q(id), { opacity: 1 }, at);
+      tl.fromTo(q(id), { scale: 0.3, svgOrigin: org }, { scale: 1, svgOrigin: org, duration: 0.45, ease: ease || "back.out(1.7)" }, at);
+    };
+    const words = (key, cx, w, at, dflt) => {
+      const tx = (o[key] || {}).text ?? dflt;
+      if (!tx) return null;
+      const e = label(tx, cx, GY + 26, w, "k-routel-s");
+      tl.fromTo(e, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.25, ease: "power2.out" }, at + 0.16);
+      return e;
+    };
+    pop("rts", tS, "750 290");
+    words("start", 740, 170, tS);
+    tl.set(q("rtw"), { opacity: 1 }, tL);
+    tl.fromTo(q("rtw"), { scaleY: 0.2, svgOrigin: "420 290" }, { scaleY: 1, svgOrigin: "420 290", duration: 0.5, ease: "back.out(1.5)" }, tL);
+    words("limit", 420, 200, tL);
+    pop("rtg", tG, "150 290");
+    words("goal", 170, 280, tG);
+    // the path: stroke-dashoffset, no head, no glow
+    tl.set(path, { opacity: 1 }, tP);
+    tl.fromTo(path, { strokeDashoffset: L }, { strokeDashoffset: 0, duration: dP, ease: "power2.inOut" }, tP);
+    // the stops: even fractions of the path's length, an alternating label above / below
+    const n = stops.length, svg = wrap.querySelector("svg"), dots = [];
+    stops.forEach((st, i) => {
+      const p = path.getPointAtLength(L * ((i + 1) / (n + 1)));
+      const c = document.createElementNS(SV, "circle");
+      Object.entries({ cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: 17, fill: CLAY, stroke: PAPER, "stroke-width": 4, opacity: 0 }).forEach(([k, v]) => c.setAttribute(k, v));
+      svg.appendChild(c);
+      dots.push(c);
+      const org = p.x.toFixed(1) + " " + p.y.toFixed(1), at = stT[i];
+      tl.set(c, { opacity: 1 }, at);
+      tl.fromTo(c, { scale: 0, svgOrigin: org }, { scale: 1, svgOrigin: org, duration: 0.25, ease: "back.out(1.7)" }, at);
+      if (i > 0) tl.to(dots[i - 1], { attr: { fill: PAPER }, duration: 0.2, ease: "power1.out" }, at);
+      const above = i % 2 === 0, e = label(st.text, p.x, above ? p.y - 66 : p.y + 28, 230);
+      tl.fromTo(e, { autoAlpha: 0, y: above ? 12 : -12 }, { autoAlpha: 1, y: 0, duration: 0.25, ease: "power2.out" }, at + 0.16);
+    });
+    tl.to(wrap, { autoAlpha: 0, y: "-=40", duration: 0.35, ease: "power2.in" }, o.out);
+    return { wrap, path, stops: dots, els: [q("rts"), q("rtw"), q("rtg")] };
+  };
 
   /* ================= explainer blocks (NEW 2026-12-03): bars, gloss, share =================
    * Three graphics that live INSIDE an emphasis move (Amir, 2026-12-03): the picture changes (a card with him removed, or a studio swap behind him with him smaller on one side)
