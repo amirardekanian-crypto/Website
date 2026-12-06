@@ -192,7 +192,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=63"></script>
+<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=64"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -5164,8 +5164,8 @@
   #home-overview .hs-five b { font: 600 var(--fs-body)/1.25 'Barlow', sans-serif; }
   #home-overview .hs-five span { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
   #home-overview .hs-note { margin: 10px 16px 0; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
-  #home-overview .hs-go { width: calc(100% - 32px); margin: 14px 16px 0; min-height: 48px; border: 0; border-radius: 99px;
-    background: var(--fill); color: #fff; font: 700 var(--fs-body)/1 'Barlow', sans-serif; cursor: pointer; }
+  #home-overview .hs-go { width: calc(100% - 32px); margin: 14px 16px 0; min-height: 48px; border: 1.5px solid var(--green-ink); border-radius: 99px;
+    background: transparent; color: var(--green-ink); font: 700 var(--fs-body)/1 'Barlow', sans-serif; cursor: pointer; }   /* quiet (Amir, 2026-12-06): Next up's Open Day is Home's one solid green */
   /* Hold Serve's row (paintHold()) leads the rows under the week: it takes the 20 px, Today's card sits under it. */
   #home-overview #home-hold-wrap:not(:empty) { margin-top: 20px; }
   /* The Career row (paintCareer(), Career Mode phase 2) leads them once the XP switch is on: it takes the 20 px, the rows under it 10. */
@@ -5682,6 +5682,16 @@
     mix-blend-mode: luminosity; opacity: .66; pointer-events: none;   /* the text runs wider here than on Home's card, so the picture starts later and sits a little lower */
     -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.16) 40%, #000 82%);
             mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.16) 40%, #000 82%); }
+  /* The course's pictures (TPS_ART) are drawn with the subject on the LEFT: mirrored, with the fade mirrored too, so the subject lands where the other covers' pictures sit. */
+  .art-flip { transform: scaleX(-1); }
+  /* In Farsi the words sit on the right: the course pictures were drawn for that (subject on the left), so they are NOT mirrored there, and the
+     fade (written for the mirrored picture) then falls on the right, under the words. */
+  html.is-fa .art-flip, html[dir="rtl"] .art-flip { transform: none; }
+  .cyc-img.art-flip, .pb-img.art-flip { -webkit-mask-image: linear-gradient(270deg, transparent 0%, rgba(0,0,0,.16) 40%, #000 82%); mask-image: linear-gradient(270deg, transparent 0%, rgba(0,0,0,.16) 40%, #000 82%); }
+  #day-view-card .cm-banner-img.art-flip, #home-overview .dc-hero .cm-banner-img.art-flip { -webkit-mask-image: linear-gradient(270deg, transparent 0%, rgba(0,0,0,.2) 28%, #000 70%); mask-image: linear-gradient(270deg, transparent 0%, rgba(0,0,0,.2) 28%, #000 70%); }
+  /* A sheet's head (week page, start page, test guide...) with a picture: the picture and its scrim under the words, the same graded look as the This cycle cover. */
+  .ax-hero.has-pic { isolation: isolate; overflow: hidden; }
+  .ax-hero.has-pic > :not(.cyc-img):not(.cyc-scrim) { position: relative; z-index: 2; }
   .cyc-scrim { position: absolute; inset: 0; z-index: 1; display: block; pointer-events: none;
     background: linear-gradient(180deg, transparent 30%, var(--hero-end-a) 78%, var(--hero-end) 100%); }
   .cyc-body { position: relative; z-index: 2; display: block; padding: 44px var(--g) 16px; }
@@ -10222,17 +10232,72 @@ const APP_ART = {
     voltage: 'voltage-v1', spring: 'spring-v1', brakes: 'brakes-v1',
     engine: 'engine-v1', reset: 'reset-v1', peak: 'peak-v1',
   },
+  // The course's four block covers (assets/tps/, LOOK-10), paths under assets/. A cycle's `art` can name them, for anyone; they are pictures, NOT art words:
+  // the ten families above are the coaching vocabulary (CYCLE_ART_RULES, coach QM_ART + QM_PHASE, SCHEMA.md, scripts/check_parity.py), and a cover has no headline quality.
+  covers: { 'first-light': 'tps/first-light', 'morning-load': 'tps/morning-load', 'full-acceleration': 'tps/full-acceleration', 'under-lights': 'tps/under-lights' },
+  pos: { 'first-light': '50% 40%', 'morning-load': '50% 45%', 'full-acceleration': '50% 45%', 'under-lights': '50% 38%' },   // object-position: the course's own crops
   days: {
     lower: 'lower-v1', upper: 'upper-v1', power: 'power-v1', conditioning: 'conditioning-v1',
     core: 'core-v1', recovery: 'recovery-v1', fullbody: 'fullbody-v1', default: 'default-v1',
   },
-  finish:  ['finish-1-v1', 'finish-2-v1', 'finish-3-v1'],
+  finish:  ['finish-1-v1', 'finish-2-v1', 'finish-3-v1', 'tps/last-ball'],   // last-ball is the course's session-complete picture (assets/tps/), in the rotation for everyone
   pr:      ['pr-1-v1', 'pr-2-v1', 'pr-3-v1'],
   welcome: 'welcome-v1',
 };
 const ART_CYCLES  = 'assets/art/cycles/';
 const ART_DAYS    = 'assets/art/days/';
 const ART_MOMENTS = 'assets/art/moments/';
+
+// The course's pictures (assets/tps/, 43 files; Amir, 2026-12-06: "one picture library for everyone"). Graded, the subject on the LEFT; the covers here fade in from
+// the left, so the img wears .art-flip (mirrored, and its fade with it) and the subject lands on the right, where the other covers' pictures sit. Each is drawn where
+// its job is, for anyone who has that thing: a lesson's cover on its Playbook article, a test's on its guide, test-day on a test day and the Tests page, the start
+// and locked pages for a buyer (only buyers have them), a room by place (PLACE_ART below). The four block covers are in APP_ART.covers (a cycle's art can name one).
+// A picture that fails leaves the plain green (cycleImgError()).
+const TPS_PATH = 'assets/tps/';
+const TPS_ART = {
+  lesson: {
+    'growth': { f: 'door-frame', pos: '50% 55%' }, 'agility-reaction': { f: 'the-split-second', pos: '50% 25%' }, 'jumps-power': { f: 'impact', pos: '50% 50%' },
+    'speed-braking': { f: 'braking-mark', pos: '50% 45%' }, 'strength': { f: 'the-row', pos: '50% 50%' }, 'tennis-demands': { f: 'rally-map', pos: '50% 50%' },
+    'read-your-card': { f: 'clock-and-chalk', pos: '50% 50%' }, 'recovery-adaptation': { f: 'ice-and-clay', pos: '50% 62%' }, 'what-helps-recovery': { f: 'ice-and-clay', pos: '50% 40%' },
+    'recovery-between-matches': { f: 'the-bag', pos: '50% 62%' }, 'robustness': { f: 'armour', pos: '50% 50%' }, 'rpe-weights': { f: 'which-one', pos: '50% 55%' },
+    'sleep-recovery': { f: 'lights-out', pos: '50% 55%' }, 'tennis-fitness': { f: 'tennis-fitness', pos: '50% 18%' }, 'missed-sessions': { f: 'still-by-the-door', pos: '50% 60%' },
+    'pain-red-flags': { f: 'ice-and-tape', pos: '50% 45%' }, 'parents-guide': { f: 'from-the-chair', pos: '50% 50%' }, 'ready-level-3': { f: 'five-signs', pos: '50% 55%' },
+    'tennis-tournaments': { f: 'the-bag', pos: '50% 45%' }, 'warmup-ramp': { f: 'first-turn', pos: '50% 55%' }, 'fuel-competition': { f: 'match-day-box', pos: '50% 60%' },
+    'fuel-training': { f: 'before-and-after', pos: '50% 45%' }, 'hydration-heat': { f: 'steam', pos: '50% 60%' }, 'why-strength': { f: 'iron-pair', pos: '50% 55%' },
+    'training-on-period': { f: 'warm-seat', pos: '50% 35%' }, 'training-with-injury': { f: 'long-way-back', pos: '50% 55%' }, 'match-reflection': { f: 'ball-row', pos: '50% 50%' },
+    'practice-ladder': { f: 'court-room', pos: '50% 50%' }, 'drill-to-match': { f: 'the-split-second', pos: '50% 30%' }, 'pressure-practice': { f: 'last-ball', pos: '50% 45%' }
+  },
+  test: {
+    'broad-jump': { f: 'the-coin', pos: '50% 45%' }, 'height': { f: 'against-the-wall', pos: '50% 50%' }, 'jump-and-reach': { f: 'chalk-bowl', pos: '50% 55%' },
+    'spider-drill': { f: 'five-points', pos: '50% 50%' }, 'sprint-20m': { f: 'twenty-metres', pos: '50% 55%' }, 'strength-check': { f: 'the-heavy-set', pos: '50% 45%' },
+    'yo-yo-ir1': { f: 'the-lane', pos: '50% 45%' }
+  },
+  testday: { f: 'test-day', pos: '50% 50%' },
+  start:   { f: 'walk-on', pos: '22% 30%' },
+  locked:  { f: 'under-covers', pos: '50% 55%' }
+};
+// The Library article each course lesson is (the same table as supabase/stage138_course_master.sql course_lesson(), without "articles/"); a course-only lesson is `course/<id>`.
+const LESSON_OF_ARTICLE = {
+  'pre-competition/tennis-warm-up': 'warmup-ramp', 'pre-competition/training-around-matches': 'tennis-tournaments', 'nutrition/match-day-nutrition': 'fuel-competition',
+  'nutrition/training-nutrition': 'fuel-training', 'nutrition/hydration-and-heat': 'hydration-heat', 'recovery/sleep-and-recovery': 'sleep-recovery',
+  'recovery/how-you-get-stronger': 'recovery-adaptation', 'recovery/pain-or-soreness': 'pain-red-flags', 'recovery/missed-sessions': 'missed-sessions',
+  'recovery/growth-spurts': 'growth', 'recovery/training-on-your-period': 'training-on-period', 'recovery/training-with-injury': 'training-with-injury',
+  'recovery/what-helps-recovery': 'what-helps-recovery', 'recovery/recovery-between-matches': 'recovery-between-matches', 'training/what-tennis-demands': 'tennis-demands',
+  'training/why-strength-training': 'why-strength', 'training/strength-for-tennis': 'strength', 'training/jumps-landing-power': 'jumps-power',
+  'training/speed-braking-direction': 'speed-braking', 'training/agility-and-reaction': 'agility-reaction', 'training/tennis-fitness': 'tennis-fitness',
+  'training/robust-body': 'robustness', 'training/rpe-explained': 'rpe-weights', 'training/tennis-practice-ladder': 'practice-ladder',
+  'training/why-it-breaks-in-matches': 'drill-to-match', 'mental/turn-match-experiences-into-training-goals': 'match-reflection', 'mental/train-under-pressure': 'pressure-practice'
+};
+// The picture of an article, for every reader: its lesson's cover when it is a course lesson (or a course-only one), else null (the category's cover stays).
+function articleArt(key) {
+  const k = String(key || ''), id = k.indexOf('course/') === 0 ? k.slice(7) : LESSON_OF_ARTICLE[k.replace(/^articles\//, '')];
+  return (id && TPS_ART.lesson[id]) || null;
+}
+// A course picture as an <img> in a cover (cls: cyc-img on a header or a cycle cover, pb-img on a Playbook cover); tpsHero() adds the scrim a header needs.
+function tpsPic(a, cls) {
+  return a ? '<img class="' + (cls || 'cyc-img') + ' art-flip" alt="" aria-hidden="true" decoding="async" src="' + TPS_PATH + a.f + '.webp" style="object-position:' + (a.pos || '50% 50%') + '" onerror="cycleImgError(this)">' : '';
+}
+function tpsHero(a) { return a ? tpsPic(a, 'cyc-img') + '<span class="cyc-scrim"></span>' : ''; }
 
 // Which family a cycle belongs to. The pipeline writes `art` on the cycle (see
 // SCHEMA.md); these rules are the fallback for every cycle written before that,
@@ -10256,7 +10321,7 @@ const CYCLE_ART_RULES = [
 ];
 function cycleArt(cycle) {
   const named = String((cycle && cycle.art) || '').toLowerCase().trim();
-  if (APP_ART.cycles[named]) return named;
+  if (APP_ART.cycles[named] || APP_ART.covers[named]) return named;
   // ⚠️ THE NAME ONLY. Two wider haystacks were tried against the live roster
   // and both were worse. The focus list describes everything a block touches
   // ("change of direction", "aerobic", "braking"), so every cycle matched an
@@ -10288,7 +10353,7 @@ function paintFinishArt(day) {
       localStorage.setItem(key, JSON.stringify({ i: i, k: stamp }));
     }
   } catch (e) { i = 0; }
-  el.innerHTML = '<img src="' + ART_MOMENTS + pool[i] + '.webp" alt="" aria-hidden="true">';
+  el.innerHTML = '<img src="' + (pool[i].indexOf('/') >= 0 ? 'assets/' + pool[i] + '.webp' : ART_MOMENTS + pool[i] + '.webp') + '" alt="" aria-hidden="true">';
   el.hidden = false;
 }
 
@@ -10621,14 +10686,21 @@ function paintTabTile(screen) {
 
 // The picture of a cycle: its FAMILY's file (see cycleArt()), never its name. The cover on Progress and the archive's cover use it.
 function cycleArtUrl(cycle) {
-  return ART_CYCLES + (APP_ART.cycles[cycleArt(cycle)] || APP_ART.cycles.bedrock) + '.webp';
+  const fam = cycleArt(cycle), cover = APP_ART.covers[fam];
+  return cover ? 'assets/' + cover + '.webp' : ART_CYCLES + (APP_ART.cycles[fam] || APP_ART.cycles.bedrock) + '.webp';   // a cover is a path under assets/
+}
+// A cycle's picture as an <img> for a cover (and, with its scrim, a header): the course's block covers are mirrored and cropped by their own position (tpsPic()).
+function cycleArtImg(cycle, scrim) {
+  const fam = cycleArt(cycle), flip = !!APP_ART.covers[fam], pos = APP_ART.pos[fam];
+  return '<img class="cyc-img' + (flip ? ' art-flip' : '') + '" alt="" aria-hidden="true" decoding="async" src="' + cycleArtUrl(cycle) + '"' + (pos ? ' style="object-position:' + pos + '"' : '')
+    + ' onerror="cycleImgError(this)">' + (scrim ? '<span class="cyc-scrim"></span>' : '');
 }
 
 // A cycle's picture failed to load: hide the broken <img> and flag its cover `.no-img`, so the green under it shows (the This cycle
 // cover on Progress, the archive's cover, a day card's banner).
 function cycleImgError(img) {
   img.style.display = 'none';
-  const cover = img.closest('.cm-banner, .cyc-card, .archive-banner');
+  const cover = img.closest('.cm-banner, .cyc-card, .archive-banner, .ax-hero, .ar-hero');
   if (cover) cover.classList.add('no-img');
 }
 
@@ -11105,7 +11177,7 @@ function openWeekSheet(ci, wk) {
   })));
   const title = (note && note.title) || c.name || ('Cycle ' + (ci + 1));
   const sign = `<div class="ax-sig"><span class="ax-by">${WN_SIG}<span class="wn-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span></span></div>`;
-  const hero = `<header class="ax-hero wk-hero"><p class="ax-eyebrow"><i></i><span>Week ${wk}</span><span aria-hidden="true">·</span><span translate="no">${esc(c.name || ('Cycle ' + (ci + 1)))}</span></p>`
+  const hero = `<header class="ax-hero wk-hero has-pic">${cycleArtImg(c, true)}<p class="ax-eyebrow"><i></i><span>Week ${wk}</span><span aria-hidden="true">·</span><span translate="no">${esc(c.name || ('Cycle ' + (ci + 1)))}</span></p>`
     + `<h2 class="ax-name${String(title).length > 32 ? ' ax-long' : ''}">${esc(title)}</h2>`
     + (note ? `<section class="ax-hq"><div class="ax-because"><span class="ax-qm" aria-hidden="true">&ldquo;</span><p class="ax-say">${esc(effortWord(note.text).trim())}</p></div>${sign}</section>` : '')
     + `</header>`;
@@ -11307,6 +11379,7 @@ function dayMetaHTML(day, sub, opt) {
 }
 function dayArtSrc(day) {
   const named = String((day && day.art) || '').toLowerCase().trim();
+  if (!APP_ART.days[named] && day && day.testDay === true && testListOf().length) return TPS_PATH + TPS_ART.testday.f + '.webp';   // a test day's cover
   if (!APP_ART.days[named] && day && PLACE_ART[day.place]) return PLACE_ART[day.place];
   return ART_DAYS + (APP_ART.days[dayImageCategory(day)] || APP_ART.days.default) + '.webp';
 }
@@ -11374,7 +11447,7 @@ function dayCardHTML(day, dayNum, total, opts) {
     let st = { done: 0, total: 0 };
     if (live) { try { st = getDayCompletion(String(id)); } catch (e) {} }
     return `<div class="current-message day-ov-card is-clickable dc-hero${live ? ' is-live' : ''}" role="button" tabindex="0" onclick="openDayView('${idStr}')" data-dc="${idStr}">`
-      + `<div class="cm-banner"><img class="cm-banner-img" alt="" src="${catImg}" onerror="dayImgError(this)"><div class="cm-banner-scrim"></div>`
+      + `<div class="cm-banner"><img class="cm-banner-img${catImg.indexOf(TPS_PATH) === 0 ? ' art-flip' : ''}" alt="" src="${catImg}" onerror="dayImgError(this)"><div class="cm-banner-scrim"></div>`
       + `<div class="cm-banner-caption">`
       + `<div class="cm-name day-card-num">${live ? 'In progress' : 'Next up'} · Day ${dayNum}${opt ? ' · Optional' : ''}</div>`
       + `<div class="day-card-name">${esc(name)}</div>`
@@ -11390,7 +11463,7 @@ function dayCardHTML(day, dayNum, total, opts) {
   // The day view's cover (static): never clickable, no progress, no data-dc.
   let h = `<div class="current-message day-ov-card">`;
   h += `<div class="cm-banner">`;
-  h += `<img class="cm-banner-img" alt="${esc(name)}" ` +
+  h += `<img class="cm-banner-img${catImg.indexOf(TPS_PATH) === 0 ? ' art-flip' : ''}" alt="${esc(name)}" ` +
        `src="${catImg}" onerror="dayImgError(this)">`;
   h += `<div class="cm-banner-scrim"></div>`;
   h += `<div class="cm-banner-caption">`;
@@ -11401,7 +11474,7 @@ function dayCardHTML(day, dayNum, total, opts) {
   // Spine and the approved qualities are in memory; empty (and invisible) until then.
   h += `<div class="dq-row" data-dq="${idStr}"></div>`;
   h += `</div></div></div>`;
-  return h + courseCoverHTML();   // the course edition's red-flags row (nothing otherwise)
+  return h + courseCoverHTML(day);   // the course edition's red-flags row (nothing otherwise)
 }
 
 // The suggested day, by id (HOME-01): a session under way today first; otherwise, unless the cycle is over (PROG-02: nothing is
@@ -11897,7 +11970,7 @@ function paintCycleCard() {
     : '';
   // The picture, graded into the green by CSS (luminosity, masked from the left, a scrim to the cover's last colour). A file that is
   // missing leaves the green (cycleImgError()).
-  const photo = `<img class="cyc-img" alt="" aria-hidden="true" decoding="async" src="${cycleArtUrl(p.cur)}" onerror="cycleImgError(this)"><span class="cyc-scrim"></span>`;
+  const photo = cycleArtImg(p.cur, true);
   const name = `<h2 class="cyc-name">${esc(p.cur.name || '')}</h2>`;
   if (p.over) {   // the day after the end date (PROG-02): the same card, saying the cycle is complete
     const last = !p.over.next;
@@ -18605,7 +18678,7 @@ function playerCoverUrl(key, p) {
     return cycleArtUrl(cycles[i] || {});
   }
   const a = String((p && p.art) || '').toLowerCase().trim();
-  return cycleArtUrl({ art: APP_ART.cycles[a] ? a : 'bedrock' });
+  return cycleArtUrl({ art: (APP_ART.cycles[a] || APP_ART.covers[a]) ? a : 'bedrock' });
 }
 function setPlayerCover(url) {
   const img = document.getElementById('pl-cover-img');
@@ -20061,8 +20134,8 @@ function safetyAnswer(a) {
   safetySave(o);
   startNext();
 }
-function _csHero(eyebrow, title, sub, clay) {
-  return '<header class="ax-hero cs-hero' + (clay ? ' cs-clay' : '') + '"><p class="ax-eyebrow"><i></i><span>' + esc(eyebrow) + '</span></p>'
+function _csHero(eyebrow, title, sub, clay, art) {   // art: a TPS_ART picture for the cover (the start page, the Tests page, a test's guide, a locked page)
+  return '<header class="ax-hero cs-hero' + (clay ? ' cs-clay' : '') + (art ? ' has-pic' : '') + '">' + tpsHero(art) + '<p class="ax-eyebrow"><i></i><span>' + esc(eyebrow) + '</span></p>'
     + '<h2 class="cs-name' + (String(title).length > 26 ? ' cs-long' : '') + '">' + esc(title) + '</h2>'
     + (sub ? '<p class="cs-sub">' + esc(sub) + '</p>' : '') + '</header>';
 }
@@ -20162,7 +20235,7 @@ function openStartPage(part) {
     + (_csList(u.items).length ? fold('u16', mine ? ' is-mine' : '', (mine ? '<i class="cs-dot" aria-hidden="true"></i>' : '') + '<span class="cs-fl">' + esc(_csText(u.title) || 'Under 16') + '</span>', list(u.items)) : '');
   const howHTML = how.length ? '<h3 class="cs-sec" id="cs-howto">How it works</h3><ol class="cs-how">' + how.map((r, i) => '<li><span class="cs-n">' + (i + 1) + '</span><span class="cs-hb">'
     + (_csText(r.title) ? '<b>' + esc(_csText(r.title)) + '</b>' : '') + (_csText(r.text) ? '<span class="cs-t">' + esc(_csText(r.text)) + '</span>' : '') + '</span></li>').join('') + '</ol>' : '';
-  const m = _csShow(_csHero(_csText(st.kicker) || '', _csText(st.title) || 'Your course', _csText(st.subtitle))
+  const m = _csShow(_csHero(_csText(st.kicker) || '', _csText(st.title) || 'Your course', _csText(st.subtitle), false, TPS_ART.start)
     + '<section class="ax-band cs-band">' + (intro[0] ? '<p class="cs-p">' + esc(intro[0]) + '</p>' : '')
     + '<h3 class="cs-sec">Before you start</h3>' + folds + howHTML
     + intro.slice(1).map(t => '<p class="cs-p cs-rest">' + esc(t) + '</p>').join('') + courseRunButtonHTML() + '</section>');
@@ -20408,7 +20481,7 @@ const COFF = { st: 'idle', done: 0, total: 0, busy: null, booted: false };   // 
 const COFF_DB = 'aap-course', COFF_STORE = 'docs', COFF_EVERY = 12 * 3600 * 1000;
 let _coffDb = null;
 function courseOfflineOn() {
-  try { return !!(courseEdition() && !window.IS_DEMO && !window.IS_PREVIEW && ATHLETE_ID && !COFF.gone); } catch (e) { return false; }
+  try { return !!(learnOf() && !window.IS_DEMO && !window.IS_PREVIEW && ATHLETE_ID && !COFF.gone); } catch (e) { return false; }   // any programme with lessons (`learn`), since 2026-12-06
 }
 function coffOpen() {
   if (_coffDb) return _coffDb;
@@ -20545,8 +20618,10 @@ function courseOfflineGapHTML() {
   return courseOfflineGap() ? '<div class="pb-empty co-gap"><strong>The course isn\'t on this phone yet</strong> The first time, the app needs the internet. Connect once and it saves itself.</div>' : '';
 }
 // Under every course session's cover: the red flags, one tap (and, on the under-16 version, the line that an adult is there). Nothing off the course edition.
-function courseCoverHTML() {
-  if (!courseEdition()) return '';
+function courseCoverHTML(day) {
+  if (!courseEdition()) {   // a 1:1 athlete has no start page: the same row writes to Amir on WhatsApp, with the day named (Amir, 2026-12-06)
+    return day && day.id != null ? '<div class="cs-cover"><a class="cs-flag-row" href="#" target="_blank" rel="noopener" onclick="this.href=coachWhatsAppUrl(\'Something feels wrong in Day ' + esc(String(day.id)) + ': \')"><span>If something feels wrong</span><span aria-hidden="true">›</span></a></div>' : '';
+  }
   return '<div class="cs-cover">' + (planVersionOf(DATA_SRC || DATA) === 'u16' ? '<p class="cs-adult">An adult is with you, start to finish.</p>' : '')
     + '<button type="button" class="cs-flag-row" onclick="openStartPage(\'flags\')"><span>If something feels wrong</span><span aria-hidden="true">›</span></button></div>';
 }
@@ -20672,7 +20747,7 @@ function openLockedSheet(kind, item) {
   if (tot.lessons) inside.push(tot.lessons + ' lessons to read');
   if (tot.tests) inside.push(tot.tests + ' tests, with a results page');
   inside.push('A video, steps and cues for every exercise');
-  _csShow(_csHero('Locked', 'This opens in the full course', sub)
+  _csShow(_csHero('Locked', 'This opens in the full course', sub, false, TPS_ART.locked)
     + '<section class="ax-band cs-band">'
     + (what ? '<p class="cs-p cd-what">' + esc(what) + '</p>' : '') + extra
     + '<h3 class="cs-sec" data-sec="inside">In the full course</h3>' + _csItems(inside)
@@ -20837,7 +20912,7 @@ function openTestReady(dayId) {
       + (order.length ? '<ol class="cs-ul">' + order.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' : '')
       + (_csText(day.orderNote) ? '<p class="cs-p">' + esc(_csText(day.orderNote)) + '</p>' : '')
       + (_csText(day.split) ? '<p class="cs-p">' + esc(_csText(day.split)) + '</p>' : '') + '</div></details>' : '';
-  const m = _csShow(_csHero('Test day', _csText(day.title) || 'Test day', _csText(day.intro))
+  const m = _csShow(_csHero('Test day', _csText(day.title) || 'Test day', _csText(day.intro), false, TPS_ART.testday)
     + '<section class="ax-band cs-band">'
     + (ready.length ? '<h3 class="cs-sec">Only test today if all of these are true</h3><div class="tr-list">'
       + ready.map(t => '<label class="cs-tick"><input type="checkbox" class="tr-t"><span>' + esc(t) + '</span></label>').join('') + '</div>' : '')
@@ -20873,7 +20948,7 @@ function openTestGuide(id) {
     + (Array.isArray(x.cols) ? '<thead><tr>' + x.cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead>' : '')
     + '<tbody>' + x.rows.map(r => '<tr>' + (Array.isArray(r) ? r : [r]).map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>').join('');
   const unit = testUnitWord(t.unit), tn = testTries(t);
-  const m = _csShow(_csHero('Test guide', String(t.name || id), '')
+  const m = _csShow(_csHero('Test guide', String(t.name || id), '', false, TPS_ART.test[t.id])
     + '<section class="ax-band cs-band">'
     + '<p class="tg-facts"><span>' + (tn === 1 ? '1 try' : tn + ' tries') + '</span><span>' + esc(unit) + '</span><span>'
     + (t.rule === 'avg' ? 'the average counts' : t.rule === 'one' ? 'one number' : t.better === 'down' ? 'the lowest counts' : 'the best counts') + '</span></p>'
@@ -21091,13 +21166,16 @@ function _rsDiff(t, v) { return v && v.diff != null ? (v.diff > 0 ? '+' : v.diff
 function _rsWord(v) { return !v ? '' : v.real ? 'real' : v.worse ? 'a real drop' : 'a normal day'; }
 
 // ── THE HANDBOOK (the Coach tab) ──
+// Tests and My results are for every programme that has `tests.list` (Amir, 2026-12-06); the Start page row is the course's own.
+function handbookWord() { return courseEdition() ? 'Course handbook' : 'Your tests'; }
 function courseHandbookHTML() {
-  if (!courseEdition()) return '';
-  const hasT = testListOf().length > 0, s = hasT ? resultsTally() : null;
+  const hasT = testListOf().length > 0;
+  if (!courseEdition() && !hasT) return '';
+  const s = hasT ? resultsTally() : null;
   const row = (id, ic, label, sub, fn) => `<button type="button" class="hrow hb-row" id="${id}" onclick="${fn}">${hrowIc(ic)}<span class="hrow-b"><span class="hrow-l">${label}</span>`
     + `<span class="hrow-q">${esc(sub)}</span></span><span class="hrow-a" aria-hidden="true">›</span></button>`;
-  return '<div class="hb-wrap" id="hb-wrap"><div class="prog-sec">Course handbook</div>'
-    + row('hb-start', 'ach', 'Start page', 'What the course is, the safety questions, how to use it.', 'openStartPage()')
+  return '<div class="hb-wrap" id="hb-wrap"><div class="prog-sec">' + handbookWord() + '</div>'
+    + (courseEdition() ? row('hb-start', 'ach', 'Start page', 'What the course is, the safety questions, how to use it.', 'openStartPage()') : '')
     + (hasT ? row('hb-tests', 'tests', 'Tests', 'Why we test, the test-day rules and every test, step by step.', 'openTestsPage()')
       + row('hb-results', 'records', 'My results', s.m ? s.n + ' of ' + s.m + ' real changes from your start' : 'Your start numbers and every test after.', 'openResultsPage()') : '')
     + '</div>';
@@ -21121,7 +21199,7 @@ function openTestsPage() {
     + '<span class="ts-b"><b>' + esc(String(t.name || t.id)) + '</b>' + (about(t) ? '<small>' + esc(about(t)) + '</small>' : '') + '</span>'
     + (t.locked === true && window.IS_COURSE_DEMO ? '<span class="ts-a">' + cdLockIc('Locked') + '</span>' : '<span class="ts-a" aria-hidden="true">›</span>') + '</button></li>';
   const onDay = list.filter(t => t.optional !== true), extra = list.filter(t => t.optional === true);
-  const m = _csShow(_csHero('Course handbook', 'Tests', _csText(day.intro))
+  const m = _csShow(_csHero(handbookWord(), 'Tests', _csText(day.intro), false, TPS_ART.testday)
     + '<section class="ax-band cs-band">'
     + (window.IS_COURSE_DEMO ? cdCountHTML('tests') : '')
     + (why.length ? '<h3 class="cs-sec" data-sec="why">Why we test</h3>' + why.map(x => '<p class="cs-p">' + esc(x) + '</p>').join('') : '')
@@ -21164,7 +21242,7 @@ function openResultsPage() {
   };
   const h = heightLoad(), hl = h[h.length - 1];
   const first = (DATA && DATA.athlete && DATA.athlete.firstName) || '';
-  const m = _csShow(_csHero('Course handbook', 'My results', '')
+  const m = _csShow(_csHero(handbookWord(), 'My results', '')
     + '<section class="ax-band cs-band" id="rs-sheet"><p class="rs-pmeta">' + esc(first) + (first ? ' · ' : '') + esc(_csDate(ymdLocal(new Date()))) + '</p>'
     + '<p class="rs-sum" id="rs-sum">' + (s.m ? s.n + ' of ' + s.m + ' real changes' : 'No retests yet') + '</p>'
     + cards.map(card).join('')
@@ -21204,8 +21282,7 @@ function paintBaselineAsk() {
 
 // ── HEIGHT (TEST-08): under 18, the course edition, beside body weight on Progress ──
 function heightOn() {
-  if (!courseEdition()) return false;
-  if (planVersionOf(DATA_SRC || DATA) === 'u16') return true;
+  if (planVersionOf(DATA_SRC || DATA) === 'u16') return true;   // (open to every athlete since 2026-12-06: the under-18 rule is the only one)
   const a = testAge();
   return a != null && a < 18;
 }
@@ -21269,7 +21346,7 @@ function openHeightSheet() {
 
 // ── THE CEILING'S BODY-WEIGHT LINE (TEST-05): "× body weight", the estimate over the latest body weight, in the course edition only ──
 function ceilingBwHTML(est, u) {
-  if (!courseEdition() || est == null) return '';
+  if (est == null) return '';
   const bw = latestBodyWeight();
   if (!bw || !(bw.kg > 0) || uKey(u) === 'plates') return '';
   const kg = uKey(u) === 'lb' ? est * 0.45359237 : est;
@@ -23654,7 +23731,7 @@ function openCeilingForm(i, asTest) {
         <div class="ex-1rm-out" id="cf-out"></div>
         <div class="ex-1rm-grade" id="cf-grade"></div>
       </div>
-      <div class="ex-1rm-from" id="cf-from"></div>${courseEdition() ? '<div class="cf-bw" id="cf-bw"></div>' : ''}
+      <div class="ex-1rm-from" id="cf-from"></div><div class="cf-bw" id="cf-bw"></div>
       <div class="ceil-when">
         <label for="cf-day">When</label>
         <input id="cf-day" type="date" value="${ceilingToday()}" max="${ceilingToday()}">
@@ -24422,10 +24499,10 @@ function paintLessonTrack() {
   const mins = m => m ? esc(String(m)) + ' min read' : '';
   // the cover: the next unread lesson (its group's picture, else its category's); all read, it says so and starts again at Lesson 1
   const cl = next || openList[0] || plan.list[0], cg = next ? nextGroup : plan.groups[0];
-  const pic = (cg && cg.banner) || (cl.cat && cl.cat.banner) || '';
+  const pic = (cg && cg.banner) || (cl.cat && cl.cat.banner) || '', lpic = articleArt(cl.key);   // the lesson's own cover first
   const eb = next ? '<span>Next · Lesson ' + next.n + '</span>' + (cg && cg.title ? ' · <span>' + esc(cg.title) + '</span>' : '') : '<span>Your course</span>';
   const cover = '<button type="button" class="pb-cover lz-cover" data-key="' + esc(cl.key) + '" onclick="openLesson(this.dataset.key)">'
-    + (pic ? '<img class="pb-img" src="' + esc(pic) + '" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">' : '')
+    + (lpic ? tpsPic(lpic, 'pb-img') : pic ? '<img class="pb-img" src="' + esc(pic) + '" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">' : '')
     + '<span class="pb-scrim" aria-hidden="true"></span><span class="pb-body"><span class="pb-eb"><span>' + eb + '</span></span>'
     + '<span class="pb-title">' + esc(next ? cl.title : 'You have read all the lessons') + '</span>'
     + '<span class="pb-min">' + (next ? mins(cl.mins) : 'Tap to read Lesson 1 again') + '</span></span></button>';
@@ -24504,7 +24581,7 @@ async function renderPlaybook() {
   const mins = n => n ? esc(String(n)) + ' min read' : '';
   const lr = latestRead(cats), first = lr.cat, latest = lr.art;   // first: the shelf the cover's read sits on
   const cover = `<button type="button" class="pb-cover" data-file="${esc(latest.file || '')}" onclick="openArticle(this.dataset.file)">`
-    + (first.banner ? `<img class="pb-img" src="${esc(first.banner)}" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">` : '')
+    + (articleArt(latest.file) ? tpsPic(articleArt(latest.file), 'pb-img') : first.banner ? `<img class="pb-img" src="${esc(first.banner)}" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">` : '')
     + `<span class="pb-scrim" aria-hidden="true"></span><span class="pb-body"><span class="pb-eb">Latest · ${esc(first.title || '')}</span>`
     + `<span class="pb-title">${esc(latest.title || '')}</span><span class="pb-min">${mins(latest.readMins)}</span></span></button>`;
   const sections = cats.map(c => {
@@ -24552,6 +24629,13 @@ async function openArticle(file, opts) {
     return;
   }
 
+  const arHero = document.querySelector('#screen-article .ar-hero');
+  if (arHero) {   // a lesson's cover on its article, for every reader; other articles keep the plain green
+    arHero.querySelectorAll('.cyc-img, .cyc-scrim').forEach(n => n.remove());
+    arHero.classList.remove('no-img');
+    const aa = articleArt(file);
+    if (aa) arHero.insertAdjacentHTML('afterbegin', tpsHero(aa));
+  }
   eyebrow.textContent = lesson ? 'Your course · Lesson ' + lesson.n + ' of ' + lesson.total : (article.category || '');
   titleEl.textContent = article.title || '';
   metaEl.textContent  = [

@@ -288,9 +288,9 @@
 <main id="main" class="wrap">
 <!-- HOW IT WORKS + THE PRICE, before the first question (Amir, 2026-11-19: people applied, heard the price on WhatsApp
      and stopped replying; 72 Farsi applications Aug to Nov, about 7 became clients).
-     THE TOMAN FIGURE is Amir's own ("hodude 6.700.000 toman", 2026-11-19). When it changes, change every copy:
-     search ۶٬۷۰۰٬۰۰۰ in this file (step 3, its words in the script, the price box), index-fa.html (price card + FAQ),
-     form.html (search 6,700,000: the Iran price box, step 3 in the script, the Iran programme option) and
+     THE TOMAN FIGURE is Amir's own ("the price is about 7,500,000 toman now", 2026-12-06; it was 7,500,000 from 2026-11-19). When it changes, change every copy:
+     search ۷٬۵۰۰٬۰۰۰ in this file (step 3, its words in the script, the price box), index-fa.html (price card + FAQ),
+     form.html (search 7,500,000: the Iran price box, step 3 in the script, the Iran programme option) and
      Content/CHATBOT-FACTS.md, then rebuild and redeploy the chatbot (/chat-facts).
      TWO DOORS (Amir, 2026-11-23: "explanation of A but in two doors", question «با این شرایط شروع کنیم؟»):
      "آره" opens the form and sets the hidden "Knows the price and is ready to start" answer; "الان نه" shows the
@@ -313,12 +313,12 @@
   <ol class="steps">
     <li><span class="n" aria-hidden="true">۱</span><div><strong>این فرم رو پر می‌کنی.</strong><span class="st">حدودِ ۳ دقیقه. هنوز هیچ تعهدی نداری.</span></div></li>
     <li><span class="n" aria-hidden="true">۲</span><div><strong>ظرفِ ۲۴ ساعت توی واتساپ بهت پیام می‌دم.</strong><span class="st">با هم حرف می‌زنیم و هر چی فرم نپرسیده رو بهم می‌گی.</span></div></li>
-    <li class="pay"><span class="n" aria-hidden="true">۳</span><div><strong id="payT">کارت‌به‌کارت پرداخت می‌کنی.</strong><span class="st" id="payS">حدودِ ۶٬۷۰۰٬۰۰۰ تومان برای ۵ هفته.</span></div></li>
+    <li class="pay"><span class="n" aria-hidden="true">۳</span><div><strong id="payT">کارت‌به‌کارت پرداخت می‌کنی.</strong><span class="st" id="payS">حدودِ ۷٬۵۰۰٬۰۰۰ تومان برای ۵ هفته.</span></div></li>
     <li><span class="n" aria-hidden="true">۴</span><div><strong>ظرفِ ۴۸ ساعت بعد از پرداخت، برنامه‌ت توی اپته.</strong><span class="st">و تمرین رو شروع می‌کنی.</span></div></li>
   </ol>
   <div class="how-price" id="plansIr">
     <div class="hp-eq">برای ساکنینِ ایران، حدودِ</div>
-    <div class="hp-num">۶٬۷۰۰٬۰۰۰</div>
+    <div class="hp-num">۷٬۵۰۰٬۰۰۰</div>
     <div class="hp-term">تومان برای هر سیکل (۵ هفته)</div>
     <p class="hp-note">شاملِ برنامه‌ی اختصاصی، اپ، آپدیتِ هفتگی و پشتیبانیِ واتساپ. معادلِ ۲۵ دلار با نرخِ روز؛ مبلغِ دقیق رو توی واتساپ می‌گم. هر بار فقط برای یه سیکل پرداخت می‌کنی، بدونِ قراردادِ بلندمدت.</p>
   </div>
@@ -819,7 +819,7 @@
   function setWhere(iran){
     document.getElementById('plansIr').hidden=!iran;document.getElementById('plansAb').hidden=iran;
     document.getElementById('payT').textContent=iran?'کارت‌به‌کارت پرداخت می‌کنی.':'با پی‌پل پرداخت می‌کنی.';
-    document.getElementById('payS').textContent=iran?'حدودِ ۶٬۷۰۰٬۰۰۰ تومان برای ۵ هفته.':'از قبل، برای پلنی که انتخاب می‌کنی.';
+    document.getElementById('payS').textContent=iran?'حدودِ ۷٬۵۰۰٬۰۰۰ تومان برای ۵ هفته.':'از قبل، برای پلنی که انتخاب می‌کنی.';
     document.getElementById('laterCourse').hidden=!iran;
     var loc=document.getElementById(iran?'loc_ir':'loc_ab');loc.checked=true;clearErr(loc);
     document.getElementById('abroadWrap').classList.toggle('on',!iran);upd();

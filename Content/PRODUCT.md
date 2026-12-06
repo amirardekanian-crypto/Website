@@ -18,7 +18,7 @@ The "what the product actually is" context doc. Pair it with **`DESIGN_SYSTEM.md
 | | What it is | Price | Status |
 |---|---|---|---|
 | **1:1 coaching**, outside Iran | Game **$70 / 1 cycle** · Set **$180 / 3 cycles** ($60 a cycle) · Match **$300 / 6 cycles** ($50 a cycle). A cycle is 5 weeks. PayPal | USD | live |
-| **1:1 coaching**, living in Iran | the same personal programme, **the equivalent of $25 a cycle (5 weeks)** in toman at the day's rate, about 6,700,000 toman now; **one cycle at a time**, card-to-card | toman | live |
+| **1:1 coaching**, living in Iran | the same personal programme, **the equivalent of $25 a cycle (5 weeks)** in toman at the day's rate, about 7,500,000 toman now; **one cycle at a time**, card-to-card | toman | live |
 | **Tennis Performance System** (TPS), the Farsi course | self-guided, 16 weeks, 4 blocks, 7 tests, 30 lessons, 114 exercises; Level 2 on sale | the equivalent of $25, once (Amir, 2026-12-01; it was $17) | live (its own app, `tennis/app/`) |
 | **Tennis Fitness Testing app** | for coaches and academies: 12 tests, one account per academy | the equivalent of $17, once | live |
 | **Results products** (Built to Last, Fresh in the Third Set, …) | one programme per result, with a guarantee | — | **planned only** (`RESULTS-PRODUCTS.md`) |

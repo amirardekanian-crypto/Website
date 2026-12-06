@@ -290,7 +290,7 @@ async function suite() {
         const row = await p.evaluate(() => !!document.querySelector('#day-view-card .cs-flag-row, #day-view-card .cs-adult'));
         const key = await p.evaluate(() => localStorage.getItem(ATHLETE_ID + '_safety'));
         note('start-dormant', /^Open Day/.test(hero || ''), 'Next up keeps its words: ' + JSON.stringify(hero));
-        note('start-dormant', !door && day && !gate && !row && key === null, 'no Settings door, the day opens, no gate, no cover row, nothing saved: ' + JSON.stringify({ door, day, gate, row, key }));
+        note('start-dormant', !door && day && !gate && key === null, 'no Settings door, the day opens, no gate, nothing saved (the If something feels wrong row shows for every athlete since 2026-12-06, row=' + row + '): ' + JSON.stringify({ door, day, gate, row, key }));
         await p.evaluate(() => { closeDayView(); history.replaceState(null, '', location.pathname + location.search + '#start'); }); await p.reload(); await ready(p); await wait(2500);
         note('start-dormant', !(await sheet(p)), 'a #start link opens nothing');
         note('start-dormant', !(await p.evaluate(() => courseEdition())) && p.errs.length === 0, 'no page errors: ' + p.errs.slice(0, 3).join(' | '));

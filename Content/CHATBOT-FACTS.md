@@ -39,6 +39,7 @@ call or chat, however they prefer; no working with the player's tennis coach (th
 its finished in a week"); 233 of 453 had none on 2026-11-30, so recheck on the server after about 2026-12-08: count the published exercises with no video.
 2026-12-01: AA Proof, the free habit tracker, removed (Amir: "remove everything related to proof"); its section now says it has closed.
 2026-12-06: choosing "In Iran" on the English apply form now opens the Farsi form, Iran already picked.
+2026-12-06: the Iran price is now about 7,500,000 toman a cycle (Amir: "the price is about 7,500,000 toman now").
 
 ---
 
@@ -184,8 +185,8 @@ report, WhatsApp and email support, and a 10% loyalty discount when you renew.
 - The personal programme (برنامه‌ی اختصاصی), for tennis and padel players and athletes from any sport, as sold on the Farsi site. Price for people living in Iran: **the
   equivalent of $25 a cycle** (one cycle is 5 weeks; Amir, 2026-10-17), paid in toman at that day's
   rate. People in Iran pay **one cycle at a time**: there are no multi-cycle plans or bundle prices
-  for Iran. Right now that is **about 6,700,000 toman a cycle** (Amir, 2026-11-19: "hodude 6.700.000 toman"); the
-  exact amount moves with the rate and Amir says it in his WhatsApp message. Say "about 6,700,000 toman" and never
+  for Iran. Right now that is **about 7,500,000 toman a cycle** (Amir, 2026-12-06: "the price is about 7,500,000 toman now"); the
+  exact amount moves with the rate and Amir says it in his WhatsApp message. Say "about 7,500,000 toman" and never
   work out any other toman amount. No hidden costs, no long contract. 10% loyalty discount on renewal.
 - Includes: a personal S&C programme for your sport, the app on your phone, cues and a demo video for each
   exercise, weekly updates, readiness and load monitoring, direct messages
@@ -196,7 +197,7 @@ report, WhatsApp and email support, and a 10% loyalty discount when you renew.
   People outside Iran pay by PayPal.
 - Both application forms, the Farsi one (https://www.amirardekani.com/form-fa.html) and the English one
   (https://www.amirardekani.com/form.html), first ask where you live (Amir, 2026-11-23: "ask about where they live,
-  and then give appropriate info prices, in both forms"). Living in Iran: about 6,700,000 toman a cycle, paid
+  and then give appropriate info prices, in both forms"). Living in Iran: about 7,500,000 toman a cycle, paid
   card-to-card. Outside Iran: the Game, Set and Match plans in US dollars, paid by PayPal. On the English form,
   choosing "In Iran" opens the Farsi form, with "living in Iran" already picked and the toman price shown (Amir,
   2026-12-06: "even in english form, when someone chooses that she is living in iran, load the farsi form"); people
@@ -253,4 +254,4 @@ report, WhatsApp and email support, and a 10% loyalty discount when you renew.
 - «یه برنامه» not «فایل» or «PDF». «شدت» not «سختی». «شروع کن» not «درخواست».
 - Prices are «معادلِ ۲۵ دلار برای هر سیکل (۵ هفته)» (the coaching), «معادلِ ۲۵ دلار» (the course) and «معادلِ ۱۷ دلار»
   (the testing app), always with «به تومان، با نرخِ روز».
-  For the coaching you may add «این روزها حدودِ ۶٬۷۰۰٬۰۰۰ تومان».
+  For the coaching you may add «این روزها حدودِ ۷٬۵۰۰٬۰۰۰ تومان».

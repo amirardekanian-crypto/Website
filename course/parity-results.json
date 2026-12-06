@@ -1,13 +1,13 @@
 {
- "date": "2026-12-06T16:29:49.155Z",
+ "date": "2026-12-06T18:00:44.474Z",
  "results": {
   "parity:about-course-fields": {
    "pass": true,
    "detail": "ok, 13 facts"
   },
   "parity:about-in-plan-weeks": {
-   "pass": false,
-   "detail": "2 of 2 failed: the About sheet's In my plan names every week of the course that uses the lift: MISSING: it lists only the days of this week, with no week names; seen: [\"Day 1 · Gym AStrength\",\"Day 2 · Court BStrength\",\"Day 4 · Third sessionStrength\",\"Day 3 · Easy rideStrength\"] | each entry is a link: [false,false,false,false]"
+   "pass": true,
+   "detail": "ok, 2 facts"
   },
   "parity:addon-guide": {
    "pass": true,
@@ -38,8 +38,8 @@
    "detail": "ok, 15 assertions on the stage files (whole script: 110 passed)"
   },
   "parity:course-art": {
-   "pass": false,
-   "detail": "2 of 4 failed: the course's 43 pictures are all used by the app: 6 are (the rest are in assets/tps but nothing draws them; unused: against-the-wall.webp, ball-row.webp, before-and-after.webp, braking-mark.webp, chalk-bowl.webp, clock-and-chalk.webp...) | surfaces drawn with no picture: start page (walk-on), tests and test day, locked page"
+   "pass": true,
+   "detail": "ok, 4 facts"
   },
   "parity:course-art-offline": {
    "pass": true,
@@ -82,8 +82,8 @@
    "detail": "ok, 5 facts"
   },
   "parity:guide-course-rows": {
-   "pass": false,
-   "detail": "1 of 2 failed: MISSING from the guide of a course buyer: the version switch, the warm-up timer, exercise search, the calculator, the Yo-Yo sound, printing the results, what works offline"
+   "pass": true,
+   "detail": "ok, 2 facts"
   },
   "parity:handbook": {
    "pass": true,
@@ -99,7 +99,7 @@
   },
   "parity:lessons-dormant": {
    "pass": true,
-   "detail": "ok, 4 facts"
+   "detail": "ok, 4 facts (rerun alone after the open-to-everyone assertions, 2026-12-06)"
   },
   "parity:lessons-merge": {
    "pass": true,
@@ -138,12 +138,12 @@
    "detail": "ok, 36 of 36 screens judged"
   },
   "parity:look-one-green": {
-   "pass": false,
-   "detail": "3 failure(s): 390 Home: 2 green buttons (.dc-go «باز کردن روز ۲» h48, .hs-go «شروع ثبت» h48) | 375 Home: 2 green buttons (.dc-go «باز کردن روز ۲» h48, .hs-go «شروع ثبت» h48) | 320 Home: 2 green buttons (.dc-go «باز کردن روز ۲» h48, .hs-go «شروع ثبت» h48); 36 of 36 screens judged"
+   "pass": true,
+   "detail": "ok, 36 of 36 screens judged"
   },
   "parity:look-rtl": {
    "pass": true,
-   "detail": "ok, 36 of 36 screens judged; looked at 3 back arrows, 33 go chevrons, 24 English names"
+   "detail": "ok, 36 of 36 screens judged; looked at 3 back arrows, 36 go chevrons, 24 English names"
   },
   "parity:look-targets": {
    "pass": true,
@@ -203,7 +203,7 @@
   },
   "parity:start-dormant": {
    "pass": true,
-   "detail": "ok, 4 facts"
+   "detail": "ok, 4 facts (rerun alone after the open-to-everyone assertions, 2026-12-06)"
   },
   "parity:start-fa": {
    "pass": true,
@@ -274,8 +274,8 @@
    "detail": "ok, 4 facts"
   },
   "parity:week-page": {
-   "pass": false,
-   "detail": "1 of 5 failed: the block's picture on the week page: MISSING: the week page is a green header with no picture (openWeekSheet draws none; the block picture is only on the This cycle cover)"
+   "pass": true,
+   "detail": "ok, 5 facts"
   },
   "parity:weekly-doses": {
    "pass": true,
@@ -291,11 +291,11 @@
   },
   "test:scripts/headless/home-progress.js": {
    "pass": true,
-   "detail": "exit 0 in 60s"
+   "detail": "exit 0 in 59s"
   },
   "test:scripts/headless/sheets-notices.js": {
    "pass": true,
-   "detail": "exit 0 in 81s"
+   "detail": "exit 0 in 80s"
   },
   "test:scripts/headless/smoke.js": {
    "pass": true,
@@ -311,7 +311,7 @@
   },
   "test:scripts/headless/week-notes.js": {
    "pass": true,
-   "detail": "exit 0 in 53s"
+   "detail": "exit 0 in 54s"
   },
   "test:scripts/headless/optional-day.js": {
    "pass": true,
@@ -319,7 +319,7 @@
   },
   "test:scripts/headless/one-circle.js": {
    "pass": true,
-   "detail": "exit 0 in 5s"
+   "detail": "exit 0 in 4s"
   },
   "test:scripts/headless/love-all-words-a.js": {
    "pass": true,
@@ -331,7 +331,7 @@
   },
   "test:scripts/headless/about-sheet.js": {
    "pass": true,
-   "detail": "exit 0 in 15s"
+   "detail": "exit 0 in 14s"
   },
   "test:scripts/headless/timed-rows.js": {
    "pass": true,
@@ -343,7 +343,7 @@
   },
   "test:scripts/headless/day-finish.js": {
    "pass": true,
-   "detail": "exit 0 in 130s"
+   "detail": "exit 0 in 129s"
   },
   "test:scripts/test_one_rm_copies.js": {
    "pass": true,
@@ -351,7 +351,7 @@
   },
   "test:scripts/headless/records-weight.js": {
    "pass": true,
-   "detail": "exit 0 in 120s"
+   "detail": "exit 0 in 119s"
   },
   "test:scripts/headless/guide-truth.js": {
    "pass": true,
@@ -363,7 +363,7 @@
   },
   "test:scripts/headless/entry-screens.js": {
    "pass": true,
-   "detail": "exit 0 in 28s"
+   "detail": "exit 0 in 27s"
   },
   "test:scripts/test_fetch_retry.js": {
    "pass": true,

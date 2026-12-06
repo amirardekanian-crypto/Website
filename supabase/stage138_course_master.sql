@@ -393,7 +393,7 @@ declare
   rows jsonb; v record; vdays jsonb; adult jsonb; u16 jsonb; s jsonb; sess jsonb;
   days jsonb; cycles jsonb := '[]'::jsonb; wn jsonb; cyc jsonb;
   blk jsonb; guide jsonb := '{}'::jsonb; ag jsonb;
-  arts text[] := array['bedrock', 'iron', 'voltage', 'spring'];
+  arts text[] := array['first-light', 'morning-load', 'full-acceleration', 'under-lights'];
   c0days jsonb; tb jsonb;
   tests jsonb; tl jsonb := '[]'::jsonb; t jsonb; tid text; meta jsonb;
   learn jsonb; start jsonb;

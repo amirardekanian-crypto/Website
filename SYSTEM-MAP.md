@@ -371,7 +371,7 @@ rows below.
    has been in Farsi since stage110, and the apply form offers it. **Fixed 2026-12-01:** both home
    pages say the app is in English and Farsi.
 7. **Toman figure:** `Content/CHATBOT-FACTS.md` 161 says never print a toman amount (it moves
-   with the rate), but `index-fa.html` 782/806 and `form-fa.html` 316 print about 6,700,000.
+   with the rate), but `index-fa.html` 782/806 and `form-fa.html` 316 print about 7,500,000 (Amir, 2026-12-06; 6,700,000 before).
    *Checked 2026-12-01: not a conflict any more. Since 2026-11-19 the facts file gives the bot
    that one figure (Amir: "hodude 6.700.000 toman") and forbids working out any other, which
    matches the pages.*

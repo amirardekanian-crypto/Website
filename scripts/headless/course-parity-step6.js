@@ -219,10 +219,11 @@ async function suite() {
           }).join('');
           const want = '<p class="pb-lead">Articles from me</p>' + cover + sections;
           const tmp = document.createElement('div'); tmp.innerHTML = want;
-          return { same: tmp.innerHTML === host.innerHTML, len: host.innerHTML.length, host: !!document.getElementById('pb-course'), lz: /lz-|pb-course/.test(host.innerHTML), all: !!document.querySelector('.lz-all'), learn: learnOf() };
+          const noPic = h => h.replace(/<img[^>]*>/g, '');   // the cover's picture is the lesson's own since 2026-12-06 (every athlete): compare without it
+          return { same: noPic(tmp.innerHTML) === noPic(host.innerHTML), len: host.innerHTML.length, host: !!document.getElementById('pb-course'), lz: /lz-|pb-course/.test(host.innerHTML), all: !!document.querySelector('.lz-all'), learn: learnOf() };
         });
         note('lessons-dormant', d.learn === null && !d.host && !d.lz && !d.all, 'no track host, no label, no lesson markup: ' + JSON.stringify([d.learn, d.host, d.lz, d.all]));
-        note('lessons-dormant', d.same && d.len > 500, 'the Playbook\'s HTML is what the old template made from the same library (' + d.len + ' characters)');
+        note('lessons-dormant', d.same && d.len > 500, 'the Playbook\'s HTML is what the old template made from the same library, its cover picture aside (' + d.len + ' characters)');
         // an article still opens as it did: its category in the eyebrow, no lesson foot, no ol/warn artefacts
         await p.evaluate(() => openArticle('training/what-tennis-demands')); await wait(600);
         const ar = await p.evaluate(() => ({ eb: document.getElementById('ar-eyebrow').textContent, foot: document.querySelectorAll('#ar-body .lz-read, #ar-body .lz-nextrow, #ar-body .lz-sentinel').length, meta: document.getElementById('ar-meta').textContent, blocks: document.querySelectorAll('#ar-body > *').length }));

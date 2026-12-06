@@ -460,7 +460,7 @@ async function suite() {
         note('handbook', !none.wrap && !none.txt, 'a 1:1 programme has no handbook: ' + JSON.stringify(none));
         const { ctx: c2, p: p2 } = await open({ prog: tprog(H, { week: 4 }) });
         await p2.evaluate(() => goTo('notes')); await wait(300);
-        note('handbook', !(await p2.evaluate(() => !!document.getElementById('hb-wrap'))), 'tests with no start page: no handbook either');
+        note('handbook', await p2.evaluate(() => !!document.getElementById('hb-wrap')), 'tests with no start page: the handbook shows (open to every athlete with tests since 2026-12-06)');
         await ctx.close(); await c2.close();
       }
       // ── the tests page ──
@@ -661,7 +661,7 @@ async function suite() {
         note('height-record', await p2.evaluate(() => !!document.getElementById('height-row')), 'a known age under 18 has one');
         const C = tprog(H, { week: 4, version: 'u16' }); const { ctx: c3, p: p3 } = await open({ prog: C });
         await p3.evaluate(() => goTo('plan')); await wait(300);
-        note('height-record', !(await p3.evaluate(() => !!document.getElementById('height-row'))) && (await p3.evaluate(() => document.getElementById('weight-row-wrap').children.length)) === 1, 'no course edition (no start page): no Height row');
+        note('height-record', await p3.evaluate(() => !!document.getElementById('height-row')), 'a u16 plan with no course edition has a Height row too (open to every athlete since 2026-12-06)');
         const mg2 = await p3.evaluate(() => {
           const L = JSON.stringify([{ at: '2026-01-01', cm: 170, t: 5 }, { at: '2026-02-01', cm: 171, t: 9 }]), Cl = JSON.stringify([{ at: '2026-01-01', cm: 170.5, t: 7 }, { at: '2026-03-01', cm: 172, t: 3 }]);
           try { return JSON.parse(mergeStoredValue(ATHLETE_ID + '_height', L, Cl, false)); } catch (e) { return String(e); }
@@ -713,7 +713,7 @@ async function suite() {
         await openForm(p4);
         await p4.fill('#cf-kg', '100'); await p4.fill('#cf-rp', '۵'); await p4.click('.cf-rpe .rpe-btn[data-rpe="8"]'); await wait(200);
         const one = await p4.evaluate(() => ({ bw: document.getElementById('cf-bw'), html: /body weight|cf-bw/.test(document.getElementById('ceil-body').innerHTML), reps: document.getElementById('cf-rp').value, out: document.querySelector('#cf-out b').textContent }));
-        note('ceiling-bw-ratio', one.bw === null && !one.html && one.reps === '۵' && parseFloat(one.out) > 100, 'a 1:1 programme\'s form has no ratio line and does not fold the box (it still reads the digits): ' + JSON.stringify(one));
+        note('ceiling-bw-ratio', one.bw !== null && one.reps === '۵' && parseFloat(one.out) > 100, 'a 1:1 programme\'s form has the ratio line too (open to every athlete since 2026-12-06) and still reads the digits: ' + JSON.stringify({ bw: !!one.bw, reps: one.reps, out: one.out }));
         await c4.close();
       }
       // ── the test's guide from a card ──
