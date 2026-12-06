@@ -28,6 +28,7 @@ Amir's taste is collected here, newest verdicts included. `HANDOFF.md` says wher
   swap (22, 23) is part of those and stays.
 - **33** `K.quote` (the page with the highlighter): "33 and 35 i dont like" (2026-10-01).
 - **35** the whip WIPE (`wipeVariant: "whip"` on a full-screen card). The cut transition `K.whip` (37) is fine.
+- **74** `K.linecall` (the ball behind his head, the court, the OUT/IN call): "i liked the sticky notes, not the ball things" (2026-12-06). Do not pitch ball-flight or line-call devices again.
 
 ## His banned moves and his exemplar (the "MOTION.md" idea from the research: a short list per brand that a new reel is held against, so the check is HIS taste, not a generic one)
 1. **Light effects on the wall:** a glow, ring, disc or sweep behind his head (21: "i dont like 21"). The soft glow inside a studio swap stays.
@@ -71,7 +72,7 @@ generation, i like it" (he is not editing these videos).
 - 30 and 31 versus ("amazing"). 32 the drum list ("amazing"): he wanted it ON his video too, built as 39 (`mode:"video"`) and **"i loved 39"**
   (2026-10-01). So the overlay reading of "on the video itself" was right; the drum rolling the footage itself between cuts is optional.
 
-**Good:** 50-52 the diagram on his own video that picks a layout that fits (a stack for his long phrases, a 2 x 2 grid with a loop) and the chapter band with long titles ("i like 50-51-52, very nice");
+**Good:** 75 the sticky notes on his wall behind his head (liked, 2026-12-06, seen on a stand-in: test on his footage first); 50-52 the diagram on his own video that picks a layout that fits (a stack for his long phrases, a 2 x 2 grid with a loop) and the chapter band with long titles ("i like 50-51-52, very nice");
 41-42 the diagram (chain, cycle) and 43 the same on his own video, which he prefers when the spacing and the size of the text allow it; 44-45 the force-time curves;
 46 the chapter card ("very good"); 40 a clay-studio number behind him (two digits); 05-06 chips; 11 checklist paper (over 13 dark); 17 cta bubble (over 16 stamp); 22 clay studio; 18 poster (green studio,
 type stacked, him smaller); 27 and 28 number slam; 34 slice wipe; 36 zoom wipe; 37 and 38 cut transitions (whip, zoom).
@@ -96,7 +97,7 @@ The kit's defaults follow this: question = clay + iris, checklist = paper, cta =
 | 6 | 50-52 the fit check: the diagram on his own video picks a layout that fits (a stack for his long phrases, a 2 x 2 grid with a loop) and shrinks the text; the chapter band is now the default, long titles shrink | `kit-showreel6\kit-showreel6.mp4` (24 s) | **liked 50, 51, 52: "very nice"** |
 | 9 | 60 the background plates (`K.plate`): ten generated photos, each under a card on his SGUW4377 footage (question, number, chapter, drum list) | `kit-showreel9\out\kit-showreel9.mp4` (49 s, push and slice wipes: his Keep wipes) | **sent 2026-10-02, no verdict yet** |
 | 10 | 61-62 the object cut-outs (`K.object` four ways in, `K.things`, the Effect with any object) and one demo per object (20) | `kit-showreel10\out\kit-showreel10.mp4` (88 s) | **sent 2026-10-02, no verdict yet** |
-| 15 | 74 `K.linecall` (OUT on clay, IN by a hair on a green court) and 75 `K.notes` (four then pick one, six then they fall): his two picks from the idea round of 2026-12-06 | built in a cloud session on a STAND-IN (his website photo cut out): `kit-showreel15-preview.mp4` (22.6 s); `showreel/build_showreel15.py` makes the same on SGUW4377 on his PC | **sent 2026-12-06, no verdict yet** |
+| 15 | 74 `K.linecall` (OUT on clay, IN by a hair on a green court) and 75 `K.notes` (four then pick one, six then they fall): his two picks from the idea round of 2026-12-06 | built in a cloud session on a STAND-IN (his website photo cut out): `kit-showreel15-preview.mp4` (22.6 s); `showreel/build_showreel15.py` makes the same on SGUW4377 on his PC | **75 liked, 74 benched** ("i liked the sticky notes, not the ball things", 2026-12-06) |
 All under `C:\Users\Amir\Videos\Reels\`. Contact sheets: `showreel/showreelN-sheet-*.png`.
 
 ## Retire next (propose once he confirms: the kit is too big)
