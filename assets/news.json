@@ -2,6 +2,26 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-06-in-my-plan-weeks",
+      "at": "2026-12-06T19:00:00Z",
+      "en": {
+        "title": "Find an exercise in every week of your plan",
+        "items": [
+          "Tap the i on an exercise. In my plan now shows every week it is in. Tap a week to open that day.",
+          "How the app works has new cards: the warm-up timer, searching exercises, Log a max, printing your results and using the app offline."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "هر حرکت را در همهٔ هفته‌های برنامه‌تان پیدا کنید",
+        "items": [
+          "روی i یک حرکت بزنید. «توی برنامه‌م هست» حالا همهٔ هفته‌هایی را نشان می‌دهد که این حرکت در آن‌هاست. روی یک هفته بزنید تا آن روز باز شود.",
+          "«اپ چطور کار می‌کنه» کارت‌های تازه دارد: تایمر گرم کردن، جستجوی حرکت‌ها، ثبت رکورد، چاپ نتیجه‌ها و کار با اپ بدون اینترنت."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-06-the-tour",
       "at": "2026-12-06T18:00:00Z",
       "en": {
