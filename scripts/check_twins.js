@@ -66,6 +66,10 @@
                                                                   as assets/js/recovery.js; the app's words at Done and the dashboard's "big day" pill. Section 12
      resolveWeek                 / resolveWeekC                   Weekly doses (course move step 2): a programme with `rx.weeks` / `day.weeks` as the plan of one week, and the
                                                                   same object back when it has none; planDaysC() counts days that share an id once. Section 13
+     courseWeeksCore, courseCountOf (+ coursePausesOf, courseMainIds)
+                                 / courseWeeksC, courseCountC (+ coursePausesC, courseMainIdsC)
+                                                                  The course's 85% (course move step 9): the weeks of a run (pauses skipped), their main sessions, the count and
+                                                                  its state; Home's row in the app, a buyer's row on the roster. Section 14
 
    Same name, NOT twins (they answer different questions, so do not make one the other's copy): daysSince (the app's returns null
    for a bad date, the dashboard's 9999, and they feed different screens), loadHistory, markNoteRead, histKey. And estimateOneRM in the
@@ -1279,6 +1283,50 @@ run('Weekly doses: resolveWeek / resolveWeekC', () => {
   expect('the source programme is not touched', null, (() => { const before = JSON.stringify(w); A_WK.resolveWeek(w, 3); D_WK.resolveWeekC(w, 3); return JSON.stringify(w) === before; })(), true);
   expect('planDaysC counts days that share an id once; a day with no weeks is counted as it always was', null,
     [D_WK.planDaysC(w).length, D_WK.planDaysC({ workouts: { days: [{ id: 1 }, { id: 1 }, { id: 2, optional: true }] } }).length, D_WK.optionalDayIdsC({ workouts: { days: [{ id: 3, weeks: [1], optional: true }, { id: 3, weeks: [2], optional: true }] } })], [2, 2, ['3']]);
+});
+
+/* ── 14. The course's 85% (course move, step 9; program.html courseWeeksCore / courseCountOf, coach.html courseWeeksC / courseCountC) ─────────────────────── */
+// The weeks of a course run (a week is 7 days that are not paused; the baseline cycle is week 0 and never counted), the main sessions of each (the non-optional days of
+// the week, in the athlete's version), and the count (a session counts inside its own week, one main session a day, the target 85% of the main sessions, missed = the
+// weeks that are over). The athlete's app draws it on Home, the dashboard on a buyer's roster row: the same programmes and sessions in, the same answer out.
+const constNum = (src, name) => +((src.match(new RegExp('const ' + name + '\\s*=\\s*(\\d+)')) || [])[1] || NaN);
+const A_GU = sandbox('const PLAN_VERSIONS = ' + verConst(A_SRC, 'PLAN_VERSIONS') + '; const GUAR_PCT = ' + constNum(A_SRC, 'GUAR_PCT') + '; const GUAR_RISK_SLACK = ' + constNum(A_SRC, 'GUAR_RISK_SLACK') + ';',
+  fromA('cycleDayNo', '_hasVersions', 'planVersionOf', '_inVersion', 'dayIsOptional', 'coursePausesOf', 'courseMainIds', 'courseWeeksCore', 'courseCountOf'), ['courseWeeksCore', 'courseCountOf']);
+const D_GU = sandbox('const PLAN_VERSIONS_C = ' + verConst(D_SRC, 'PLAN_VERSIONS_C') + '; const GUAR_PCT_C = ' + constNum(D_SRC, 'GUAR_PCT_C') + '; const GUAR_RISK_SLACK_C = ' + constNum(D_SRC, 'GUAR_RISK_SLACK_C') + ';',
+  fromD('dayNumC', '_hasVersionsC', 'planVersionOfC', '_inVersionC', 'dayIsOptionalC', 'coursePausesC', 'courseMainIdsC', 'courseWeeksC', 'courseCountC'), ['courseWeeksC', 'courseCountC']);
+run('The course\'s 85%: courseWeeksCore + courseCountOf / courseWeeksC + courseCountC', () => {
+  expect('the guarantee\'s numbers are the same in both files', null, [constNum(A_SRC, 'GUAR_PCT'), constNum(A_SRC, 'GUAR_RISK_SLACK')], [constNum(D_SRC, 'GUAR_PCT_C'), constNum(D_SRC, 'GUAR_RISK_SLACK_C')]);
+  const rnd = mulberry32(1409);
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const ymd = n => { const d = new Date(Date.UTC(2026, 0, 1) + n * 86400000); return d.toISOString().slice(0, 10); };
+  for (let n = 0; n < 120; n++) {
+    const mk = (id, weeks, extra) => Object.assign({ id, weeks, blocks: [] }, extra || {});
+    const dayList = () => { const out = [mk(1, [1, 2, 3, 4]), mk(2, [1, 2, 3, 4])]; if (rnd() < 0.6) out.push(mk(3, pick([[1], [3, 4], [2, 4]]))); if (rnd() < 0.5) out.push(mk(7, [1, 2, 3, 4], { optional: true })); if (rnd() < 0.3) out.push(mk(8, [1, 2, 3, 4], { versions: ['u16'] })); if (rnd() < 0.2) out.push(mk(0, [0])); return out; };
+    const start = 40 + Math.floor(rnd() * 30);
+    const pauses = [], k = Math.floor(rnd() * 3);
+    for (let i = 0; i < k; i++) pauses.push({ from: start + 7 + 3 + i * 9 + Math.floor(rnd() * 5), days: 1 + Math.floor(rnd() * 5) });
+    const pd = pauses.reduce((t, p) => t + p.days, 0);
+    const bl = Math.floor(rnd() * 2) ? 4 : 5;
+    const c1s = start + 7, c1e = c1s + bl * 7 - 1 + pd, c2s = c1e + 1, c2e = c2s + 28 - 1;
+    const prog = { athlete: { id: 'tps-x', version: pick(['adult', 'u16', undefined]) }, versions: pick([['adult', 'u16'], undefined]), currentCycleIndex: pick([0, 1, 2]),
+      cycles: [{ name: 'W0', baseline: true, startDate: ymd(start), endDate: ymd(start + 6) }, { name: 'B1', startDate: ymd(c1s), endDate: ymd(c1e), days: dayList() }, { name: 'B2', startDate: ymd(c2s), endDate: ymd(c2e), days: dayList() }],
+      workouts: { days: dayList() } };
+    if (rnd() < 0.15) prog.cycles[2].startDate = undefined;
+    const run = { startedOn: ymd(start), pauses: pauses.map(p => ({ from: ymd(p.from), days: p.days })), repeat: pick([0, 0, 1]) };
+    const wA = A_GU.courseWeeksCore(prog, run), wD = D_GU.courseWeeksC(prog, run);
+    same('courseWeeksCore vs courseWeeksC', [prog, run], wA, wD);
+    const sessions = [];
+    for (let i = 0; i < 40; i++) sessions.push({ no: Math.floor(Date.UTC(2026, 0, 1) / 86400000) + start + Math.floor(rnd() * 80), day: String(pick([0, 1, 2, 3, 7, 8, 1, 2])) });
+    const today = Math.floor(Date.UTC(2026, 0, 1) / 86400000) + start + Math.floor(rnd() * 90);
+    same('courseCountOf vs courseCountC', [wA.length, sessions.length, today, run.repeat], A_GU.courseCountOf(wA, sessions, today, run.repeat > 0), D_GU.courseCountC(wD, sessions, today, run.repeat > 0));
+  }
+  // by hand: two main days a week for 4 weeks, one pause of 3 days inside week 2, 85% of 8 is 7 (6.8 up)
+  const hp = { athlete: {}, currentCycleIndex: 1, cycles: [{ baseline: true, startDate: '2026-03-01', endDate: '2026-03-07' }, { startDate: '2026-03-08', endDate: '2026-04-07', days: [{ id: 1, weeks: [1, 2, 3, 4] }, { id: 2, weeks: [1, 2, 3, 4] }, { id: 3, optional: true }] }], workouts: { days: [{ id: 1, weeks: [1, 2, 3, 4] }, { id: 2, weeks: [1, 2, 3, 4] }, { id: 3, optional: true }] } };
+  const hr = { startedOn: '2026-03-01', pauses: [{ from: '2026-03-17', days: 3 }] };
+  const hw = A_GU.courseWeeksCore(hp, hr), dn = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8)) / 86400000;
+  expect('4 weeks, the pause lengthens week 2 to 10 days and marks it paused', null, hw.map(w => [w.n, w.to - w.from + 1, w.paused, w.ids.join('/')]), [[1, 7, false, '1/2'], [2, 10, true, '1/2'], [3, 7, false, '1/2'], [4, 7, false, '1/2']]);
+  const hc = A_GU.courseCountOf(hw, [{ no: dn('2026-03-09'), day: '1' }, { no: dn('2026-03-09'), day: '2' }, { no: dn('2026-03-16'), day: '1' }, { no: dn('2026-03-20'), day: '3' }], dn('2026-03-25'), false);
+  expect('one a day counts once, an add-on never; week 2 is over: 1 of 2 done, the target is 7 of 8', null, [hc.done, hc.missed, hc.total, hc.target, hc.state], [2, 2, 8, 7, 'lost']);
 });
 
 /* ── report ───────────────────────────────────────────────────────────────── */

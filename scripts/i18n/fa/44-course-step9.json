@@ -1,0 +1,79 @@
+{
+  "area": "Course move, step 9 (2026-12-06): a course buyer's sign-in (the no-access line), the start page's Start week 0 today and Start again, Home's not-started line, the 85% row, its sheet (Your guarantee, the four rule lines) and Pause. Formal (شما), plain words, short sentences. Drafts until Amir has read them.",
+  "exact": {
+    "This account has no access to the course. Message Amir on WhatsApp if you think that's wrong.": "این حساب به دوره دسترسی ندارد. اگر فکر می‌کنید اشتباه شده، در واتس‌اپ به امیر پیام بدهید.",
+    "Your course starts when you press Start week 0 on the start page.": "دورهٔ شما وقتی شروع می‌شود که در صفحهٔ شروع، «شروع هفتهٔ ۰» را بزنید.",
+    "Open the start page": "باز کردن صفحهٔ شروع",
+    "Start week 0 today": "شروع هفتهٔ ۰ از امروز",
+    "Start again": "شروع دوباره",
+    "A new run starts at week 0. The guarantee is for the first run only.": "دور تازه از هفتهٔ ۰ شروع می‌شود. تضمین فقط برای دور اول است.",
+    "That didn't work just now. Check your connection and try again.": "الان نشد. اینترنت را بررسی کنید و دوباره امتحان کنید.",
+    "Your guarantee": "تضمین شما",
+    "Your run": "دور شما",
+    "A session counts only in its own week.": "هر جلسه فقط در هفتهٔ خودش حساب می‌شود.",
+    "One main session a day counts.": "در هر روز فقط یک جلسهٔ اصلی حساب می‌شود.",
+    "Extras never count, and never hurt.": "جلسه‌های اضافه هیچ‌وقت حساب نمی‌شوند و هیچ‌وقت ضرر نمی‌زنند.",
+    "paused": "مکث",
+    "Pause": "مکث",
+    "How many days?": "چند روز؟",
+    "Paused days are never missed. Every week after them moves later.": "روزهای مکث هیچ‌وقت از دست رفته حساب نمی‌شوند. هفته‌های بعد از آن‌ها عقب می‌روند.",
+    "Choose the days": "تعداد روز را انتخاب کنید",
+    "Tap again to pause": "برای مکث دوباره بزنید",
+    "Pause for 1 day": "مکث برای ۱ روز"
+  },
+  "patterns": [
+    [
+      "(\\d+) of (\\d+) done · (\\d+) missed · on track",
+      "{n1} از {n2} انجام شد، {n3} از دست رفته، در مسیر"
+    ],
+    [
+      "(\\d+) of (\\d+) done · (\\d+) missed · at risk",
+      "{n1} از {n2} انجام شد، {n3} از دست رفته، در خطر"
+    ],
+    [
+      "(\\d+) of (\\d+) done · (\\d+) missed · guarantee missed",
+      "{n1} از {n2} انجام شد، {n3} از دست رفته، تضمین از دست رفت"
+    ],
+    [
+      "(\\d+) of (\\d+) done · (\\d+) missed · guarantee met",
+      "{n1} از {n2} انجام شد، {n3} از دست رفته، تضمین برقرار است"
+    ],
+    [
+      "(\\d+) of (\\d+) done",
+      "{n1} از {n2} انجام شد"
+    ],
+    [
+      "(\\d+) of (\\d+) · on track",
+      "{n1} از {n2}، در مسیر"
+    ],
+    [
+      "(\\d+) of (\\d+) · at risk",
+      "{n1} از {n2}، در خطر"
+    ],
+    [
+      "(\\d+) of (\\d+) · guarantee missed",
+      "{n1} از {n2}، تضمین از دست رفت"
+    ],
+    [
+      "(\\d+) of (\\d+) · guarantee met",
+      "{n1} از {n2}، تضمین برقرار است"
+    ],
+    [
+      "Each week has (\\d+) main sessions\\.",
+      "هر هفته {n1} جلسهٔ اصلی دارد."
+    ],
+    [
+      "Pause · (\\d+) of (\\d+) used",
+      "مکث، {n1} از {n2} استفاده شده"
+    ],
+    [
+      "Pause for (\\d+) days",
+      "مکث برای {n1} روز"
+    ],
+    [
+      "You can pause up to (\\d+) more days\\.",
+      "تا {n1} روز دیگر می‌توانید مکث کنید."
+    ]
+  ],
+  "keep": []
+}

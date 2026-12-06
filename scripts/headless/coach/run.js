@@ -9038,6 +9038,60 @@ S['look-a-cycle-calendar'] = async (b) => {
   return r;
 };
 
+S['course-group'] = async (b) => {
+  const r = { id: 'course-group', title: 'Course buyers (tps- ids) sit in their own Course group at the foot of the roster, apart from the 1:1 athletes, each row says "<done> of <target>" for the 85% (the same count as the athlete\'s app); the course master is on no roster; a 1:1 athlete keeps its groups and its cycle cell', checks: [] };
+  const TODAY = '2026-12-10';
+  const { page, log } = await L.openCoach(b, { fixedTime: TODAY + 'T10:00:00Z' });
+  await page.evaluate(() => {
+    const ava = window.__DB.programs.find(x => x.athlete_id === 'ava_test');
+    const day = (id, weeks, extra) => Object.assign({ id, title: 'Day ' + id, focusTag: 'Day ' + id, weeks, blocks: [] }, extra || {});
+    const B = () => [day(1, [1, 2, 3, 4]), day(2, [1, 2, 3, 4]), day(3, [1, 2, 3, 4], { optional: true })];
+    const dn = n => { const d = new Date(Date.UTC(2026, 11, 10) + n * 86400000); return d.toISOString().slice(0, 10); };   // n days from 2026-12-10
+    const prog = (startOff) => ({ athlete: { id: 'x', firstName: 'Mia', lastName: '', version: 'adult', course: true }, versions: ['adult', 'u16'], currentCycleIndex: 1,
+      run: { startedOn: dn(startOff), pauses: [], repeat: 0 },
+      cycles: [{ name: 'Week 0', baseline: true, startDate: dn(startOff), endDate: dn(startOff + 6) }, { name: 'Block One', startDate: dn(startOff + 7), endDate: dn(startOff + 34), days: B() }, { name: 'Block Two', startDate: dn(startOff + 35), endDate: dn(startOff + 62), days: B() }],
+      workouts: { label: 'Block One', days: B() } });
+    window.__DB.programs.push({ athlete_id: 'tps-master', athlete_name: 'Course master', data: { versions: ['adult', 'u16'], cycles: [] }, updated_at: '2026-12-01T10:00:00Z' });
+    const mia = prog(-20); mia.athlete.id = 'tps-mia';
+    window.__DB.programs.push({ athlete_id: 'tps-mia', athlete_name: 'Mia', data: mia, updated_at: '2026-12-09T10:00:00Z' });
+    const raz = prog(0); raz.athlete.id = 'tps-raz'; raz.athlete.firstName = 'Raz'; raz.run = { startedOn: null, pauses: [], repeat: 0 }; raz.cycles.forEach(c => { delete c.startDate; delete c.endDate; }); raz.currentCycleIndex = 0;
+    window.__DB.programs.push({ athlete_id: 'tps-raz', athlete_name: 'Raz', data: raz, updated_at: '2026-12-09T10:00:00Z' });
+    const row = (day, on) => ({ athlete_id: 'tps-mia', athlete_name: 'Mia', day, completed_on: dn(on), status: 'Complete', session_rpe: 7, duration_min: 50, readiness: null, day_note: '', focus: '', summary: 'Day ' + day, updated_at: dn(on) + 'T18:00:00.000Z', coach_status: 'read', log: null });
+    // Mia started 20 days ago: week 1 is days -13..-7, week 2 is days -6..0 (today). Week 1: day 1 and day 2 done; week 2: day 1 done, day 1 again the same day (one counts), an add-on (never).
+    [row(1, -12), row(2, -11), row(1, -4), row(3, -3)].forEach(x => window.__DB.session_history.push(x));
+  });
+  await page.evaluate(() => hardRefresh()); await L.settle(page, 900);
+  await L.go(page, 'athletes');
+  await L.settle(page, 500);
+  const read = () => page.evaluate(() => ({
+    groups: [...document.querySelectorAll('#rosterBox .rgroup')].map(g => g.innerText.replace(/\s+/g, ' ').trim()),
+    names: [...document.querySelectorAll('#rosterBox .ath .nm')].map(n => n.textContent.trim()),
+    mia: (() => { const a = [...document.querySelectorAll('#rosterBox .ath')].find(x => /Mia/.test(x.textContent)); return a ? { cycle: a.querySelector('.a-cycle').innerText.replace(/\s+/g, ' ').trim(), tier: a.querySelector('.tier').textContent.trim(), group: (() => { let e = a.previousElementSibling; while (e && !e.classList.contains('rgroup')) e = e.previousElementSibling; return e ? e.innerText.replace(/\s+/g, ' ').trim() : null; })() } : null; })(),
+    raz: (() => { const a = [...document.querySelectorAll('#rosterBox .ath')].find(x => /Raz/.test(x.textContent)); return a ? a.querySelector('.a-cycle').innerText.replace(/\s+/g, ' ').trim() : null; })(),
+    ava: (() => { const a = [...document.querySelectorAll('#rosterBox .ath')].find(x => /Ava/.test(x.textContent)); return a ? { tier: a.querySelector('.tier').textContent.trim(), cycle: a.querySelector('.a-cycle').innerText.replace(/\s+/g, ' ').trim() } : null; })(),
+    filters: [...document.querySelectorAll('.rfilters .rf')].map(x => x.innerText.replace(/\s+/g, ' ').trim()),
+  }));
+  const a = await read();
+  check(r, 'the roster has a Course group with the two buyers, last', a.groups.length > 0 && /^course 2$/i.test(a.groups[a.groups.length - 1]), a.groups);
+  check(r, 'Mia sits in it, tier word "course", not "coached"', !!a.mia && /^course/i.test(a.mia.group) && a.mia.tier === 'course', a.mia);
+  const exp = await page.evaluate(() => { const p = S.programs['tps-mia'], g = courseGuaranteeC(S.ath['tps-mia']); return { target: g.target, total: g.total, done: g.done, missed: g.missed, state: g.state }; });
+  check(r, 'the same count as the app: 16 main sessions in all (8 + 8), the target 14, 3 done (week 1 in full and day 1 of week 2; the add-on never), none missed', exp.total === 16 && exp.target === 14 && exp.done === 3 && exp.missed === 0 && exp.state === 'ok', exp);
+  check(r, 'her row reads "3 of 14 · wk 2/8 · on track"', !!a.mia && a.mia.cycle === '3 of 14 · wk 2/8 · on track', a.mia);
+  check(r, 'a buyer who has not started says "not started"', a.raz === 'not started', a.raz);
+  check(r, 'the course master is on no roster', a.names.indexOf('Course master') < 0 && !a.names.some(n => /master/i.test(n)), a.names);
+  check(r, 'a 1:1 athlete keeps "coached" and its own cycle cell', !!a.ava && a.ava.tier === 'coached' && !/wk \d+\/8/.test(a.ava.cycle) && a.ava.cycle.length > 0, a.ava);
+  check(r, 'the Course filter chip is there with 2', a.filters.some(f => /^course 2$/i.test(f)), a.filters);
+  await page.evaluate(() => setRosterFilter('coached')); await L.settle(page, 300);
+  const c = await read();
+  check(r, 'the Coached filter holds only the 1:1 athletes', c.names.indexOf('Mia') < 0 && c.names.length > 0, c.names);
+  await page.evaluate(() => setRosterFilter('course')); await L.settle(page, 300);
+  const d = await read();
+  check(r, 'the Course filter holds only the buyers', d.names.length === 2 && d.names.indexOf('Mia') >= 0, d.names);
+  check(r, 'no page errors', !log.errors.length, log.errors);
+  await page.context().close();
+  return r;
+};
+
 (async () => {
   const b = await L.launch();
   const ids = Object.keys(S).filter(id => !only.length || only.some(w => id.includes(w)));

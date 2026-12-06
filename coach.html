@@ -2685,8 +2685,8 @@ document.addEventListener('focusout', ev => {
 // The page reads only these parts of a programme. The rest (notes ~400 KB, programHistory ~94 KB) is never drawn, so it
 // is not downloaded: the boot copy is TRIMMED (non-enumerable _trim) and nothing may ever write S.programs[id] back; every
 // write reads the live row whole first (✎ save, restore) or writes a copy that was read whole (Undo's `before`).
-const PROG_COLS = 'athlete_id, updated_at, updated_by, athlete:data->athlete, sport:data->sport, currentCycleIndex:data->currentCycleIndex, cycles:data->cycles, workouts:data->workouts';
-const PROG_KEYS = ['athlete', 'sport', 'currentCycleIndex', 'cycles', 'workouts'];
+const PROG_COLS = 'athlete_id, updated_at, updated_by, athlete:data->athlete, sport:data->sport, currentCycleIndex:data->currentCycleIndex, cycles:data->cycles, workouts:data->workouts, versions:data->versions, run:data->run';   // versions and run: a course buyer's version and run (step 9, courseGuaranteeC())
+const PROG_KEYS = ['athlete', 'sport', 'currentCycleIndex', 'cycles', 'workouts', 'versions', 'run'];
 async function loadPrograms() {
   const r = await selectAll('programs', PROG_COLS);
   LOAD_ERR.programs = r.error ? r.error.message : '';
@@ -3553,7 +3553,7 @@ function assemble() {
 // sort. Until 2026-10-10 there were four versions (the Today panel, rosterReasons, the roster
 // sort and the counters), and they disagreed: sync gaps and upgrade leads never reached Today,
 // new signups never reached the roster, and a run of low days did not move the sort.
-const SYSTEM_IDS = ['demo'];          // the public marketing demo: on the roster, never a client
+const SYSTEM_IDS = ['demo', 'tps-master'];   // the public marketing demo and the course master (step 9): on the roster, never a client
 const LAPSED_DAYS = 30;               // nothing from them (session, habit, app sync) for this long
 const CYCLE_SOON_DAYS = 7;            // "cycle ends in N days": time for /cycle-report and the next cycle
 const CYCLE_RENEW_DAYS = 14;          // "cycle ended N days ago — renew?" for this long after the end
@@ -3581,7 +3581,7 @@ function reasonsOf(a) {
   if (a.status === 'paused' || a.status === 'former') { a.quietFlags = []; return out.sort((x, y) => y.weight - x.weight); }
   if (a.lowRun) add('lowrun', 'warn', 'run of low days', 70, 'work');
   const idle = a.lastSession ? daysBetween(a.lastSession, t) : null;
-  const ended = a.cycle && a.cycle.end ? daysBetween(a.cycle.end, t) : null;   // > 0: days since it ended
+  const ended = a.cycle && a.cycle.end && !isCourseBuyerC(a) ? daysBetween(a.cycle.end, t) : null;   // > 0: days since it ended (a course buyer's blocks are never renewed: no cycle reasons)
   // A coached athlete inside a dated cycle that has not ended is never "gone quiet": they are paying
   // for this cycle, so a month without a session is someone to chase, not someone to fold away.
   const inCycle = a.tier === 'coached' && ended != null && ended <= 0;
@@ -5047,6 +5047,87 @@ function dayIsOptionalC(d) { return !!(d && d.optional === true); }
 function dayOnceC() { const seen = {}; return d => { if (!d || !Array.isArray(d.weeks)) return true; const k = String(d.id); if (seen[k]) return false; seen[k] = 1; return true; }; }
 function planDaysC(p) { return ((p && p.workouts && p.workouts.days) || []).filter(dayOnceC()).filter(d => !dayIsOptionalC(d)); }
 function optionalDayIdsC(p) { return ((p && p.workouts && p.workouts.days) || []).filter(dayOnceC()).filter(dayIsOptionalC).map(d => String(d.id)); }
+// ── THE COURSE: BUYERS AND THE 85% (course move, step 9; docs/ref/program-app/72-course-buyers.md) ──
+// A course buyer's athlete id is 'tps-' + their username; their programme row is the course master with their own header and `run` (SCHEMA.md). They sit in their
+// own group, Course, on the roster, apart from the 1:1 athletes, and the row shows the guarantee as the athlete's app counts it: "<done> of <target>". ONE RULE IN TWO
+// COPIES: courseWeeksC() / courseCountC() are TWINS of program.html courseWeeksCore() / courseCountOf() (the main sessions are the non-optional days of weeks 1-16, a
+// session counts only inside its own course week, one main session a day, the target is 85% of the main sessions); scripts/check_twins.js runs both on the same
+// programmes and sessions. Change one, change the other. The master itself ('tps-master') is no one: it is in SYSTEM_IDS.
+const GUAR_PCT_C = 85;
+const GUAR_RISK_SLACK_C = 1;
+function isCourseBuyerC(a) { return !!a && /^tps-./.test(String(a.id)) && a.id !== 'tps-master'; }
+function coursePausesC(run) {
+  return (Array.isArray(run && run.pauses) ? run.pauses : []).map(p => ({ a: dayNumC(p && p.from), days: Math.max(0, Math.floor(Number(p && p.days) || 0)) })).filter(p => !isNaN(p.a) && p.days > 0);
+}
+function courseMainIdsC(src, ci, w) {
+  const ver = planVersionOfC(src), cur = Number(src.currentCycleIndex) || 0, c = (src.cycles || [])[ci];
+  const list = (ci !== cur && c && Array.isArray(c.days)) ? c.days : ((src.workouts || {}).days || []);
+  const out = [];
+  list.forEach(d => {
+    if (!d || dayIsOptionalC(d) || (Array.isArray(d.weeks) && !d.weeks.some(x => Number(x) === w)) || (ver && !_inVersionC(d, ver))) return;
+    if (out.indexOf(String(d.id)) < 0) out.push(String(d.id));
+  });
+  return out;
+}
+function courseWeeksC(src, run) {
+  const weeks = [], ps = coursePausesC(run), isP = d => ps.some(p => d >= p.a && d < p.a + p.days);
+  let n = 0;
+  (src.cycles || []).forEach((c, ci) => {
+    if (!c || c.baseline === true || !c.startDate || !c.endDate) return;
+    const s = dayNumC(c.startDate), e = dayNumC(c.endDate);
+    if (isNaN(s) || isNaN(e)) return;
+    const pd = ps.filter(p => p.a >= s && p.a <= e).reduce((t, p) => t + p.days, 0);
+    const W = Math.max(1, Math.round((e - s + 1 - pd) / 7));
+    let cur = s;
+    for (let w = 1; w <= W; w++) {
+      let paused = false;
+      while (isP(cur)) { cur++; paused = true; }
+      const from = cur;
+      for (let k = 0; k < 7;) { if (isP(cur)) { paused = true; cur++; continue; } cur++; k++; }
+      n++;
+      weeks.push({ ci, w, n, from, to: cur - 1, paused, ids: courseMainIdsC(src, ci, w) });
+    }
+  });
+  return weeks;
+}
+function courseCountC(weeks, sessions, today, repeat) {
+  const taken = new Set(), got = sessions.slice().sort((a, b) => a.no - b.no);
+  let done = 0, missed = 0, total = 0;
+  const rows = weeks.map(wk => {
+    const ids = new Set(wk.ids), seen = new Set();
+    let d = 0;
+    got.forEach(s => { if (s.no < wk.from || s.no > wk.to || !ids.has(s.day) || taken.has(s.no) || seen.has(s.day)) return; taken.add(s.no); seen.add(s.day); d++; });
+    const n = wk.ids.length, over = wk.to < today;
+    total += n; done += d; if (over) missed += n - d;
+    return { n: wk.n, count: n, done: d, over, now: wk.from <= today && today <= wk.to, paused: wk.paused };
+  });
+  const target = Math.ceil(total * GUAR_PCT_C / 100), reach = total - missed;
+  const state = repeat ? 'repeat' : done >= target ? 'met' : reach < target ? 'lost' : reach - target <= GUAR_RISK_SLACK_C ? 'risk' : 'ok';
+  return { rows, done, missed, total, target, state, repeat: !!repeat };
+}
+// A buyer's guarantee from what the page already loaded: their programme row (the composed copy, with `run` and dated cycles) and their finished sessions. Null before
+// the run starts, with no programme row, or with undated cycles: the roster then shows the group and the week only.
+function courseGuaranteeC(a) {
+  const p = S.programs && S.programs[a.id], run = p && p.run;
+  if (!run || !run.startedOn) return null;
+  const ws = courseWeeksC(p, run);
+  if (!ws.length) return null;
+  const ss = (a.sessions || []).map(s => ({ no: dayNumC(s.completed_on), day: String(s.day) })).filter(s => !isNaN(s.no));
+  return courseCountC(ws, ss, dayNumC(todayKey()), Number(run.repeat) > 0);
+}
+const GUAR_WORD_C = { ok: 'on track', risk: 'at risk', lost: 'guarantee missed', met: 'guarantee met' };
+// The Cycle column for a buyer: "41 of 48 · wk 5/16" is not drawn (the weeks are the athlete's own), so: "12 of 41 · on track" in the guarantee's colour words.
+function courseBuyerCellHtml(a) {
+  const p = S.programs && S.programs[a.id], run = p && p.run;
+  if (!p) return '<span class="muted">no programme</span>';
+  if (!run || !run.startedOn) return '<span class="muted">not started</span>';
+  const g = courseGuaranteeC(a);
+  if (!g) return '<span class="muted">started ' + esc(dayMonth(run.startedOn)) + '</span>';
+  const w = g.rows.filter(r => r.now)[0];
+  const tail = g.repeat ? 'repeat run' : GUAR_WORD_C[g.state];
+  const warn = g.state === 'risk' || g.state === 'lost';
+  return '<b>' + g.done + ' of ' + (g.repeat ? g.total : g.target) + '</b><span class="muted"> · ' + (w ? 'wk ' + w.n + '/' + g.rows.length + ' · ' : '') + '</span>' + (warn ? '<span class="warn">' + esc(tail) + '</span>' : '<span class="muted">' + esc(tail) + '</span>');
+}
 // `optIds`: the optional days' ids (optionalDayIdsC()); their sessions are counted as `bonus`, outside done and expected.
 function adherence(sessions, daysPerWeek, weeks, ref, optIds) {
   weeks = weeks || 4;
@@ -5339,7 +5420,8 @@ const inTotals = a => !isDemoRow(a) && a.status !== 'former';
 const R_FILTERS = [
   { id: 'all',     label: 'Everyone', test: inTotals },
   { id: 'needs',   label: 'Needs you', test: a => inTotals(a) && rosterReasons(a).length > 0 },
-  { id: 'coached', label: 'Coached',  test: a => inTotals(a) && a.tier === 'coached' },
+  { id: 'coached', label: 'Coached',  test: a => inTotals(a) && a.tier === 'coached' && !isCourseBuyerC(a) },
+  { id: 'course',  label: 'Course',   test: a => inTotals(a) && isCourseBuyerC(a) },   // the course's buyers (step 9), apart from the 1:1 athletes
   { id: 'free',    label: 'Free',     test: a => inTotals(a) && a.tier === 'free' },
   { id: 'proof',   label: 'Habits only', test: a => inTotals(a) && a.tier === 'proof' },
   { id: 'nofile',  label: 'No file',  test: a => inTotals(a) && ['coached', 'free', 'proof'].indexOf(a.tier) < 0 },   // someone with no programme and no habits: the chips add up to Everyone
@@ -5606,7 +5688,7 @@ function tidyKeepActive(id) { try { localStorage.setItem('coach.tidyKeep', JSON.
 window.tidyKeepActive = tidyKeepActive;
 function tidyCandidates() {
   const t = todayKey(), kept = tidyKeepRead();
-  return Object.values(S.ath || {}).filter(a => !SYSTEM_IDS.includes(a.id) && a.id !== AMIR_ATHLETE_ID && a.tier === 'coached' && S.programs && S.programs[a.id]
+  return Object.values(S.ath || {}).filter(a => !SYSTEM_IDS.includes(a.id) && a.id !== AMIR_ATHLETE_ID && a.tier === 'coached' && !isCourseBuyerC(a) && S.programs && S.programs[a.id]
       && a.status === 'active' && (!a.lastSession || daysBetween(a.lastSession, t) > TIDY_DAYS)
       && !(typeof kept[a.id] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(kept[a.id]) && daysBetween(kept[a.id], t) < TIDY_DAYS))
     .sort((x, y) => (x.lastSession ? 0 : 1) - (y.lastSession ? 0 : 1) || String(x.lastSession || '').localeCompare(String(y.lastSession || '')) || x.name.localeCompare(y.name));
@@ -5659,7 +5741,7 @@ function rosterHay(a) {
                 String(c.whatsapp || '').replace(/[^0-9]/g, '')].filter(Boolean).join(' | '));
 }
 // The tier as the small muted word on a row (tierChip() draws the same four words as a chip on the athlete's header).
-function tierText(a) { return a.tier === 'coached' ? 'coached' : a.tier === 'free' ? 'free' : a.tier === 'proof' ? 'Habits only' : 'no file'; }
+function tierText(a) { return a.tier === 'coached' ? (isCourseBuyerC(a) ? 'course' : 'coached') : a.tier === 'free' ? 'free' : a.tier === 'proof' ? 'Habits only' : 'no file'; }
 // The Cycle column: "C2 · wk 3/5 · ends 22 Oct". Inside the last 7 days of a cycle, and after it, the end says so in clay (only for an active
 // coached athlete: nobody chases a paused, former or free one). The week is cycleWeekOnC(), the cycle number the programme's own index.
 function rosterCycleHtml(a) {
@@ -5686,9 +5768,14 @@ function renderRoster() {
   let list = Object.values(S.ath)
     .filter(filt.test)
     .filter(a => !q || rosterHay(a).includes(q));
+  // The course's buyers (step 9) are their own group at the foot, apart from the 1:1 athletes: never among Needs you, All quiet, Paused or Gone quiet.
+  const courseList = list.filter(isCourseBuyerC);
+  list = list.filter(a => !isCourseBuyerC(a));
+  const courseGroup = rows => courseList.length ? `<div class="rgroup" title="Course buyers: the 85% count is theirs, not a 1:1 cycle">Course <span class="c">${courseList.length}</span></div>` + rows : '';
   if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
   else if (sort === 'recent') list.sort((a, b) => String(b.lastActive || '').localeCompare(String(a.lastActive || '')));
   else list.sort((a, b) => (rosterAttention(b) - rosterAttention(a)) || String(b.lastActive || '').localeCompare(String(a.lastActive || '')));
+  courseList.sort((a, b) => a.name.localeCompare(b.name));
   const t = todayKey();
   // The column heads (a PC only: CSS hides them on a phone, where a row is two lines).
   const head = '<div class="rhead" aria-hidden="true"><span class="h-ath">Athlete</span><span>Cycle</span><span>Last session</span><span>Habits</span><span>Why</span></div>';
@@ -5720,7 +5807,7 @@ function renderRoster() {
     return `<button class="ath${a.toReply ? ' flag' : ''}${a.tier === 'free' ? ' freeath' : ''}" onclick="location.hash=${jsq('a/' + encodeURIComponent(a.id))}">
       ${avaHtml('ava', a.id, a.name)}
       <span class="a-id"><span class="nm">${esc(a.name)}</span><span class="tier">${tierText(a)}</span>${statusChip(a)}</span>
-      <span class="a-cycle">${rosterCycleHtml(a)}</span>
+      <span class="a-cycle">${isCourseBuyerC(a) ? courseBuyerCellHtml(a) : rosterCycleHtml(a)}</span>
       <span class="a-last${a.finished && a.lastSession || a.tier === 'coached' ? '' : ' dash'}">${last}</span>
       <span class="a-proof"${a.isHab ? ` title="Habits logged on ${a.hab7} of the last 7 days"` : ''}>${proof}</span>
       <span class="a-why">${why.join(' · ')}</span>
@@ -5741,10 +5828,12 @@ function renderRoster() {
         ? `<div class="rgroup" title="On a break: out of Needs you and Gone quiet until you make them active again">Paused <span class="c">${away.length}</span></div>` + away.map(rowHtml).join('') : '')
       + (gone.length
         ? `<div class="rgroup" title="No session, habit or app activity for ${LAPSED_DAYS}+ days, or a cycle that ended over ${CYCLE_RENEW_DAYS} days ago">Gone quiet <span class="c">${gone.length}</span></div>` + gone.map(rowHtml).join('') : '');
-    $('rosterBox').innerHTML = body ? head + body : `<p class="empty">No one matches “${esc(q)}”.</p>`;
+    const all = body + courseGroup(courseList.map(rowHtml).join(''));
+    $('rosterBox').innerHTML = all ? head + all : `<p class="empty">No one matches “${esc(q)}”.</p>`;
     return;
   }
-  $('rosterBox').innerHTML = list.length ? head + list.map(rowHtml).join('') :
+  const flat = (list.length ? list.map(rowHtml).join('') : '') + courseGroup(courseList.map(rowHtml).join(''));
+  $('rosterBox').innerHTML = flat ? head + flat :
     `<p class="empty">${q ? `No one matches “${esc(q)}” here.` : `Nobody in ${esc(filt.label)} right now.`}</p>`;
 }
 window.renderRoster = renderRoster;

@@ -79,6 +79,7 @@ Moved out of `CLAUDE.md` on 2026-09-26: the full account of what was built, why,
 | 69 | [🔎 Exercise library and About sheet, course lines (step 7, 2026-12-05)](docs/ref/program-app/69-course-exercises.md) | 4 KB |
 | 70 | [🔓 The public course demo (step 8a, 2026-12-05)](docs/ref/program-app/70-course-demo.md) | 3 KB |
 | 71 | [📴 The course on the phone (step 8b)](docs/ref/program-app/71-course-offline.md) | 5 KB |
+| 72 | [Course buyer: run, 85%](docs/ref/program-app/72-course-buyers.md) | 5 KB |
 
 ---
 

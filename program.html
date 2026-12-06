@@ -192,7 +192,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=60"></script>
+<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=61"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -6016,6 +6016,35 @@
   .cs-btn.cd-a { text-decoration: none; }
   .cs-btn.cd-ghost { border: 2px solid var(--hair); background: transparent; color: var(--ink); }
   .cd-in { color: var(--green-ink); font-weight: 700; text-decoration: underline; }
+  /* ── THE COURSE RUN AND THE 85% (course move step 9, Amir: "One line on This Week"): Home's one row, the not-started line, the sheet's grid, the Pause choice ── */
+  .gr-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin: 8px 0 0; padding: 10px 0; border: 0; border-top: 1px solid var(--hair); background: none; cursor: pointer; text-align: start;
+    -webkit-appearance: none; appearance: none; font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  .gr-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--fill); }
+  .gr-row.is-risk .gr-dot { background: var(--clay); }
+  .gr-row.is-lost .gr-dot, .gr-row.is-repeat .gr-dot { background: var(--grey); }
+  .gr-row.is-lost .gr-t { color: var(--grey-text); }
+  .gr-t { flex: 1 1 auto; min-width: 0; text-wrap: pretty; }
+  .gr-a { flex: none; color: var(--grey-text); font-size: var(--fs-title); line-height: 1; }
+  .gr-row:focus-visible, .gr-day:focus-visible { outline: 2px solid var(--green-ink); outline-offset: -2px; }
+  .gr-before { margin: 4px 0 0; padding: 14px 16px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row); }
+  .gr-before p { margin: 0; font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
+  .gr-link { margin-top: 4px; }
+  .gr-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+  .gr-wk { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 84px; padding: 8px 4px 6px; border: 1.3px solid var(--hair); border-radius: 10px; background: var(--ax-row); color: var(--ink); }
+  .gr-wk b { font: 900 var(--fs-lead)/1 'Barlow Condensed', sans-serif; font-variant-numeric: tabular-nums; }
+  .gr-wk small { min-height: 1em; font: 700 var(--fs-label)/1 'Barlow', sans-serif; text-transform: none; color: var(--grey); }
+  .gr-wk.is-now { border: 2px solid var(--clay); }
+  .gr-wk.is-paused { border-style: dashed; }
+  .gr-ms { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+  .gr-m { display: block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--grey); box-sizing: border-box; }
+  .gr-m.is-done { background: var(--fill); border-color: var(--fill); }
+  .gr-m.is-missed { background: var(--clay); border-color: var(--clay); }
+  .gr-rules { margin: 0 0 8px; padding: 0 0 0 20px; font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; color: var(--ink); }
+  .gr-rules li { margin: 0 0 4px; }
+  .gr-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; margin: 0 0 8px; }
+  .gr-day { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 1.3px solid var(--ring); border-radius: 10px; background: transparent; color: var(--ink); cursor: pointer; -webkit-appearance: none; appearance: none;
+    font: 900 var(--fs-lead)/1 'Barlow Condensed', sans-serif; font-variant-numeric: tabular-nums; }
+  .gr-day.on { background: var(--fill); border-color: var(--fill); color: #fff; }
   .road-arch { margin-bottom: 8px; }
   /* Home: "Week 3 of 17", a door beside This Week's heading (a 44 px target that takes no height from the line) */
   .wk-home { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -14px 0; padding: 0 4px; border: 0; background: none; cursor: pointer; -webkit-appearance: none; appearance: none;
@@ -9104,6 +9133,7 @@ function dateDemoCycles(D) {
 // The server will not give this sign-in the plan: boot's answer, and since 2026-10-13 the background check of a plan opened from
 // the phone (_resumeSync()) when no session is under way.
 function showPlanRefused() {
+  if (!window.IS_DEMO && !window.IS_PREVIEW && isCourseLogin()) { courseNoAccess(); return; }
   const wa = 'https://wa.me/' + COACH_WHATSAPP + '?text=' +
              encodeURIComponent("Hi Amir, the app won't open my plan. ");
   showError('This sign-in or link isn\'t accepted any more. Sign in again, or message Amir on WhatsApp if it keeps happening.', {
@@ -9111,6 +9141,19 @@ function showPlanRefused() {
     actions: '<button type="button" class="error-btn" onclick="signOutAthlete()">Sign in again</button>' +
              `<a class="error-btn ghost" href="${wa}" target="_blank" rel="noopener">Message Amir on WhatsApp</a>`
   });
+}
+// A course buyer whose account Amir took away (get_program raises): the phone's plan copy AND the course's offline copy go (dropPlanCopy() takes
+// both), the session is ended, and the sign-in screen says so in plain words. Sets already logged stay on the phone (the progress keys are not touched);
+// a finished session still waiting in the queue stays queued. Only a course login: an athlete's refusal is showPlanRefused()'s own screen.
+function courseNoAccess() {
+  try { localStorage.removeItem('aa_athlete_id'); sessionStorage.removeItem('aa_id_fixed'); } catch (e) {}
+  dropPlanCopy();
+  _sbReady().then(sb => { if (sb) return sb.auth.signOut(); }).catch(() => {});
+  const es = document.getElementById('error-screen');
+  if (es) es.classList.remove('visible');
+  showSignIn();
+  const box = document.getElementById('si-err');
+  if (box) { box.textContent = COURSE_NO_ACCESS; box.hidden = false; }
 }
 // A session under way on this phone right now: the clock running or paused today on a day not finished, or the session bar on.
 function sessionUnderway() {
@@ -9744,6 +9787,13 @@ function showError(msg, opts) {
    ═══════════════════════════════════════════════════════════════════════════ */
 const LOGIN_DOMAIN = 'amirardekani.com';
 const LOGIN_PREFIX = 'athlete.';
+const COURSE_PREFIX = 'tps.';   // a course buyer's account (course move, step 9): tps.<username>@amirardekani.com, never shown anywhere
+// The one place that knows whether this phone signed in as a course buyer: a username with no @ that matched a tps. account (kept by the
+// sign-in), or an athlete id that starts 'tps-' (a buyer who signed in before this was kept). Read by the refusal path and nothing else.
+function isCourseLogin() {
+  try { return localStorage.getItem('aa_login_course') === '1' || /^tps-/.test(localStorage.getItem('aa_athlete_id') || ''); } catch (e) { return false; }
+}
+const COURSE_NO_ACCESS = "This account has no access to the course. Message Amir on WhatsApp if you think that's wrong.";
 // Persian (۰-۹) and Arabic-Indic (٠-٩) digits, typed on a Farsi keyboard, as 0-9. Every login id
 // and every password is plain English (the server allows nothing else, and generated passwords end
 // in digits), so a sign-in typed with Farsi digits always failed. Same fold as coach.html's
@@ -9856,14 +9906,22 @@ function showSignIn() {
     try {
       const sb = await _sbForSignIn();
       if (!sb) throw new Error('lib');
-      let { error } = await sb.auth.signInWithPassword({
-        email: LOGIN_PREFIX + user + '@' + LOGIN_DOMAIN,
-        password: pass,
-      });
+      // The field takes an email OR a username (course move, step 9). An email is signed in as typed. A username is an athlete's first
+      // (athlete.<name>, as always) and a course buyer's second (tps.<name>): the address is built here and never shown, not in an error either.
+      const emails = user.indexOf('@') >= 0 ? [user] : [LOGIN_PREFIX + user + '@' + LOGIN_DOMAIN, COURSE_PREFIX + user + '@' + LOGIN_DOMAIN];
       // As typed first (an old password is never touched); then with Farsi digits as 0-9 and no stray spaces at the ends.
       const alt = foldDigits(pass).trim();
-      if (error && alt && alt !== pass) ({ error } = await sb.auth.signInWithPassword({ email: LOGIN_PREFIX + user + '@' + LOGIN_DOMAIN, password: alt }));
+      const pws = alt && alt !== pass ? [pass, alt] : [pass];
+      let error = null, won = -1;
+      for (const pw of pws) {
+        for (let i = 0; i < emails.length && won < 0; i++) {
+          ({ error } = await sb.auth.signInWithPassword({ email: emails[i], password: pw }));
+          if (!error) won = i;
+        }
+        if (won >= 0) break;
+      }
       if (error) throw error;
+      try { if (user.indexOf('@') < 0 && won === 1) localStorage.setItem('aa_login_course', '1'); else localStorage.removeItem('aa_login_course'); } catch (e) { /* storage blocked */ }
 
       // A fresh sign-in starts from the server (REL-01). The plan saved on this phone
       // goes now: if the signal dropped before the reload's first load, the phone must
@@ -9920,7 +9978,7 @@ function showSignIn() {
 async function signOutAthlete() {
   // Drop the remembered athlete id FIRST, so the reload below cannot optimistically
   // load the athlete who just signed out while the sign-out is still in flight.
-  try { localStorage.removeItem('aa_athlete_id'); sessionStorage.removeItem('aa_id_fixed'); } catch (e) {}
+  try { localStorage.removeItem('aa_athlete_id'); localStorage.removeItem('aa_login_course'); sessionStorage.removeItem('aa_id_fixed'); } catch (e) {}
   // The plan saved on this phone goes with them (REL-01).
   dropPlanCopy();
   try {
@@ -11195,6 +11253,7 @@ function lastTrainedDayId(ids) {
 // card, then every other day, in day order, as rows on the paper. No suggested day (the week is done, or between cycles): rows only.
 function homeDaysHTML(days) {
   days = days || [];
+  if (courseRunState() === 'before') return courseBeforeHTML();   // the course is not started: one line and a door to the start page, no days (step 9)
   const sid = suggestedDayId();
   const extras = extrasOn(days);
   let hero = '', rows = '', xrows = '';
@@ -11205,7 +11264,8 @@ function homeDaysHTML(days) {
   });
   const guide = extras ? addonGuideOf() : '';
   return hero + (rows ? `<div class="dc-list">${rows}</div>` : '')
-    + (xrows ? `<div class="dc-extras"><h3 class="dc-x-h">Extras, if you want</h3>${guide ? `<p class="dc-x-g">${esc(guide)}</p>` : ''}<div class="dc-list">${xrows}</div></div>` : '');
+    + (xrows ? `<div class="dc-extras"><h3 class="dc-x-h">Extras, if you want</h3>${guide ? `<p class="dc-x-g">${esc(guide)}</p>` : ''}<div class="dc-list">${xrows}</div></div>` : '')
+    + courseGuaranteeRowHTML();   // the course's 85% line under the days (a started course run only: '' for everyone else)
 }
 // ── EXTRAS, IF YOU WANT (course move, step 3, PLAN-05; direction A, Amir 2026-12-03: "go with your picks") ──
 // The course's add-on sessions are optional days (stage109). When the week says who they are for (an optional day's forWhom) or how many to do
@@ -11770,7 +11830,7 @@ function paintWeek() {
   if (btSlot) { const o = cycleOver(); const h = o ? btPickHTML(o.cur) : ''; if (btSlot.innerHTML !== h) btSlot.innerHTML = h; }
   const cw = document.getElementById('day-cards-wrap');
   const days = (DATA.workouts && DATA.workouts.days) || [];
-  if (cw && days.length) {
+  if (cw && (days.length || courseRunState() === 'before')) {
     cw.innerHTML = homeDaysHTML(days);
     if (typeof paintDayQualities === 'function') paintDayQualities();
   }
@@ -11787,6 +11847,7 @@ function paintWeek() {
   }
   const el = document.getElementById('home-week-sum');
   if (!el) return;
+  if (courseRunState() === 'before') { el.textContent = ''; el.dataset.count = ''; return; }   // not started: no week to count (step 9)
   const ids = planDayIds();   // the plan days only: an optional day done is a bonus, one not done is no miss
   if (!ids.length) { el.textContent = ''; return; }
   const cov = weekCoveredDays(), n = ids.filter(id => cov.has(id)).length;   // a spare counts: the week is held with it
@@ -19872,11 +19933,13 @@ function openStartPage(part) {
   const m = _csShow(_csHero(_csText(st.kicker) || '', _csText(st.title) || 'Your course', _csText(st.subtitle))
     + '<section class="ax-band cs-band">' + (intro[0] ? '<p class="cs-p">' + esc(intro[0]) + '</p>' : '')
     + '<h3 class="cs-sec">Before you start</h3>' + folds + howHTML
-    + intro.slice(1).map(t => '<p class="cs-p cs-rest">' + esc(t) + '</p>').join('') + startGoHTML() + '</section>');
+    + intro.slice(1).map(t => '<p class="cs-p cs-rest">' + esc(t) + '</p>').join('') + courseRunButtonHTML() + '</section>');
   if (!m) return;
   if (!_csText(st.kicker)) { const e = m.querySelector('.ax-eyebrow'); if (e) e.remove(); }
   const go = m.querySelector('#cs-go');
   if (go && go.dataset.day) go.addEventListener('click', () => { closeHistorySheet(); openDayView(go.dataset.day); });
+  const sr = m.querySelector('#cs-startrun');
+  if (sr) sr.addEventListener('click', () => courseStartRun(sr.dataset.restart === '1', sr, m));   // Start week 0 today / Start again (step 9)
   const ch = m.querySelector('#cs-change');
   if (ch) ch.addEventListener('click', () => { startGate.after = null; openSafetyGate(); });
   const at = part === 'flags' ? '#cs-flags' : part === 'safety' ? '#cs-f-safety' : part === 'whofor' ? '#cs-f-whofor' : part === 'u16' ? '#cs-f-u16' : part === 'howto' ? '#cs-howto' : '';
@@ -19887,6 +19950,213 @@ function courseDoorHTML() {
   const st = startOf();
   return st ? '<button type="button" class="hrow" id="acct-course">' + acctIc('course') + '<span class="hrow-b"><span class="hrow-l">Your course</span><span class="hrow-q">'
     + esc(_csText(st.title)) + '</span></span><span class="hrow-a" aria-hidden="true">›</span></button>' : '';
+}
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+//  THE COURSE RUN AND THE 85% (course move, step 9; docs/ref/program-app/72-course-buyers.md; Amir picked direction A, "One line on This Week")
+//  A course buyer's programme carries `run` = { startedOn: 'YYYY-MM-DD' | null, pauses: [ { from, days } ], repeat, syncedOn, masterAt } (SCHEMA.md). Before startedOn the cycles carry
+//  no dates; the start page's one button, Start week 0 today, calls course_start_run(); after it the server dates every cycle (pauses already in them). DORMANT unless courseEdition()
+//  and a `run` field: a 1:1 athlete, either demo and the coach's preview never reach any of it (courseRun() is the one guard).
+//  · Before the start Home says one line in place of the days, with a door to the start page (courseBeforeHTML()).
+//  · The 85% (plan section 5): the MAIN sessions are the non-optional days of weeks 1-16 (the baseline cycle, week 0, and every add-on never count; test days do). A session counts when it
+//    is done inside its own course week (the cycle's dates, a pause's days skipped) and at most one main session a day counts. Target = ceil(85% of the main sessions). Missed = main sessions of
+//    weeks already over that were not done in their week. TWIN: courseCountC() in coach.html (scripts/check_twins.js runs both on the same weeks and sessions).
+//  · Home: one tappable row under the days (courseGuaranteeRowHTML()); the sheet (openGuaranteeSheet()) has the 16 weeks, the four rule lines and Pause (openPauseSheet(), two taps, course_pause()).
+//  · A returned programme is adopted the way a fresh plan is: kept as the phone's plan copy, then the app opens again on Home (courseRunAdopt()). Nothing is lost: logged sets and queued sessions stay.
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+const GUAR_PCT = 85;          // the guarantee: this share of the main sessions, each done in its own week
+const GUAR_RISK_SLACK = 1;    // "at risk": at most this many more misses and the target is out of reach
+const GUAR_PAUSES = 2, GUAR_PAUSE_DAYS = 14;
+function courseRun() {
+  if (window.IS_DEMO || window.IS_PREVIEW || !courseEdition()) return null;
+  const src = (typeof DATA_SRC !== 'undefined' && DATA_SRC) || DATA, r = src && src.run;
+  return r && typeof r === 'object' && !Array.isArray(r) ? r : null;
+}
+function coursePausesOf(run) {   // TWIN: coursePausesC()
+  return (Array.isArray(run && run.pauses) ? run.pauses : []).map(p => ({ a: cycleDayNo(p && p.from), days: Math.max(0, Math.floor(Number(p && p.days) || 0)) })).filter(p => !isNaN(p.a) && p.days > 0);
+}
+// The main days of one week of one cycle: non-optional, in the week, in the athlete's version. The current cycle's days are workouts.days, another cycle's its own `days` (as weekPlanOf()).
+function courseMainIds(src, ci, w) {   // TWIN: courseMainIdsC()
+  const ver = planVersionOf(src), cur = Number(src.currentCycleIndex) || 0, c = (src.cycles || [])[ci];
+  const list = (ci !== cur && c && Array.isArray(c.days)) ? c.days : ((src.workouts || {}).days || []);
+  const out = [];
+  list.forEach(d => {
+    if (!d || dayIsOptional(d) || (Array.isArray(d.weeks) && !d.weeks.some(x => Number(x) === w)) || (ver && !_inVersion(d, ver))) return;
+    if (out.indexOf(String(d.id)) < 0) out.push(String(d.id));
+  });
+  return out;
+}
+// The course's weeks 1..N, in order, each { ci, w, n, from, to (day numbers), paused, ids }. A week is 7 days that are not paused: a pause's days are skipped, so a pause that falls in a
+// week lengthens it and one at its edge moves it; either way the week says `paused`. Cached per programme and run.
+let _cwk = { src: null, key: '', weeks: [] };
+function courseWeeksOf(src, run) {
+  const key = JSON.stringify([run && run.startedOn, run && run.pauses]);
+  if (_cwk.src === src && _cwk.key === key) return _cwk.weeks;
+  _cwk = { src, key, weeks: courseWeeksCore(src, run) };
+  return _cwk.weeks;
+}
+function courseWeeksCore(src, run) {   // TWIN: courseWeeksC() in coach.html
+  const weeks = [], ps = coursePausesOf(run), isP = d => ps.some(p => d >= p.a && d < p.a + p.days);
+  let n = 0;
+  (src.cycles || []).forEach((c, ci) => {
+    if (!c || c.baseline === true || !c.startDate || !c.endDate) return;
+    const s = cycleDayNo(c.startDate), e = cycleDayNo(c.endDate);
+    if (isNaN(s) || isNaN(e)) return;
+    const pd = ps.filter(p => p.a >= s && p.a <= e).reduce((t, p) => t + p.days, 0);
+    const W = Math.max(1, Math.round((e - s + 1 - pd) / 7));
+    let cur = s;
+    for (let w = 1; w <= W; w++) {
+      let paused = false;
+      while (isP(cur)) { cur++; paused = true; }
+      const from = cur;
+      for (let k = 0; k < 7;) { if (isP(cur)) { paused = true; cur++; continue; } cur++; k++; }
+      n++;
+      weeks.push({ ci, w, n, from, to: cur - 1, paused, ids: courseMainIds(src, ci, w) });
+    }
+  });
+  return weeks;
+}
+// The count, a pure function of the weeks, the sessions ([{ no: day number, day: id }]) and today's day number. Used by Home's row, the sheet and (as its twin) coach.html.
+function courseCountOf(weeks, sessions, today, repeat) {   // TWIN: courseCountC() in coach.html
+  const taken = new Set(), got = sessions.slice().sort((a, b) => a.no - b.no);
+  let done = 0, missed = 0, total = 0;
+  const rows = weeks.map(wk => {
+    const ids = new Set(wk.ids), seen = new Set();
+    let d = 0;
+    got.forEach(s => { if (s.no < wk.from || s.no > wk.to || !ids.has(s.day) || taken.has(s.no) || seen.has(s.day)) return; taken.add(s.no); seen.add(s.day); d++; });
+    const n = wk.ids.length, over = wk.to < today;
+    total += n; done += d; if (over) missed += n - d;
+    return { n: wk.n, count: n, done: d, over, now: wk.from <= today && today <= wk.to, paused: wk.paused };
+  });
+  const target = Math.ceil(total * GUAR_PCT / 100), reach = total - missed;
+  const state = repeat ? 'repeat' : done >= target ? 'met' : reach < target ? 'lost' : reach - target <= GUAR_RISK_SLACK ? 'risk' : 'ok';
+  return { rows, done, missed, total, target, state, repeat: !!repeat };
+}
+// The athlete's finished sessions as the count reads them: the history (get_my_history, or its phone copy) and a finish stamped on this phone and not in it yet.
+function courseSessionsOf(ids) {
+  const out = [], seen = new Set();
+  const add = (date, day) => { const no = cycleDayNo(date), k = no + '|' + day; if (isNaN(no) || seen.has(k)) return; seen.add(k); out.push({ no, day: String(day) }); };
+  (HIST || []).forEach(s => add(s.date, s.day));
+  ids.forEach(id => { if (completedHere(localStorage.getItem(ATHLETE_ID + '_completed_d' + id))) add(sessionDateFor(id), id); });
+  return out;
+}
+// 'none' (not the course edition, or no run), 'before' (not started), 'going' or 'over' (today is past the last week).
+function courseRunState() {
+  const run = courseRun();
+  if (!run) return 'none';
+  if (!run.startedOn) return 'before';
+  const ws = courseWeeksOf((typeof DATA_SRC !== 'undefined' && DATA_SRC) || DATA, run);
+  return ws.length && todayDayNo() > ws[ws.length - 1].to ? 'over' : 'going';
+}
+function courseGuarantee() {
+  const run = courseRun();
+  if (!run || !run.startedOn || HIST === null) return null;   // no history yet: no number (a wrong "missed" is worse than none)
+  const ws = courseWeeksOf((typeof DATA_SRC !== 'undefined' && DATA_SRC) || DATA, run);
+  if (!ws.length) return null;
+  const ids = new Set(); ws.forEach(w => w.ids.forEach(i => ids.add(i)));
+  return courseCountOf(ws, courseSessionsOf(Array.from(ids)), todayDayNo(), Number(run.repeat) > 0);
+}
+const GUAR_WORD = { ok: 'on track', risk: 'at risk', lost: 'guarantee missed', met: 'guarantee met' };
+function courseGuaranteeRowHTML() {
+  const g = courseGuarantee();
+  if (!g) return '';
+  const txt = g.repeat ? g.done + ' of ' + g.total + ' done' : g.done + ' of ' + g.target + ' done · ' + g.missed + ' missed · ' + GUAR_WORD[g.state];
+  return '<button type="button" class="gr-row is-' + g.state + '" id="home-guar" onclick="openGuaranteeSheet()"><i class="gr-dot" aria-hidden="true"></i><span class="gr-t">' + esc(txt)
+    + '</span><span class="gr-a" aria-hidden="true">›</span></button>';
+}
+function courseBeforeHTML() {
+  return '<div class="gr-before" id="home-before"><p>Your course starts when you press Start week 0 on the start page.</p>'
+    + '<button type="button" class="cs-link gr-link" id="home-before-go" onclick="openStartPage(\'\')">Open the start page</button></div>';
+}
+// The start page's last button: Start week 0 today (before the start), Start again (after the last week, the guarantee being for the first run only), else Next up's day.
+function courseRunButtonHTML() {
+  const st = courseRunState();
+  if (st === 'before') return '<button type="button" class="cs-btn cs-ok" id="cs-startrun">Start week 0 today</button><p class="cs-note cs-run-err" id="cs-run-err" hidden></p>';
+  if (st === 'over') return '<p class="cs-note">A new run starts at week 0. The guarantee is for the first run only.</p>'
+    + '<button type="button" class="cs-btn cs-ok" id="cs-startrun" data-restart="1">Start again</button><p class="cs-note cs-run-err" id="cs-run-err" hidden></p>';
+  return startGoHTML();
+}
+const COURSE_RUN_FAIL = "That didn't work just now. Check your connection and try again.";
+// One call to the server; the answer is a whole programme or nothing.
+async function courseRunCall(fn, params) {
+  try {
+    const sb = await _sbLoad();
+    if (!sb) return null;
+    const res = await _withTimeout(sb.rpc(fn, params), 15000);
+    return res && !res.error && res.data && typeof res.data === 'object' && res.data.athlete ? res.data : null;
+  } catch (e) { return null; }
+}
+// The returned programme is the plan now: kept as the phone's copy (what adoptPlan()'s door reads at the next open), then the app opens again on Home.
+function courseRunAdopt(data) {
+  savePlanCopy(ATHLETE_ID, data);
+  _cwk = { src: null, key: '', weeks: [] };
+  location.replace(location.pathname + location.search);
+}
+async function courseStartRun(restart, btn, m) {
+  if (btn.disabled || !courseRun()) return;
+  btn.disabled = true;
+  const err = m && m.querySelector('#cs-run-err');
+  if (err) err.hidden = true;
+  const data = await courseRunCall('course_start_run', { p_restart: !!restart });
+  if (data) { courseRunAdopt(data); return; }
+  btn.disabled = false;
+  if (err) { err.textContent = COURSE_RUN_FAIL; err.hidden = false; }
+}
+function _grMarks(r) {
+  let h = '';
+  for (let i = 0; i < r.count; i++) h += '<i class="gr-m ' + (i < r.done ? 'is-done' : r.over ? 'is-missed' : 'is-open') + '" aria-hidden="true"></i>';
+  return h;
+}
+function openGuaranteeSheet() {
+  const g = courseGuarantee(), run = courseRun();
+  if (!g || !run) return;
+  const sub = g.repeat ? g.done + ' of ' + g.total + ' done' : g.done + ' of ' + g.target + ' · ' + GUAR_WORD[g.state];
+  const per = (() => { const c = {}; g.rows.forEach(r => { c[r.count] = (c[r.count] || 0) + 1; }); return +Object.keys(c).sort((a, b) => c[b] - c[a] || b - a)[0] || 0; })();
+  const cells = g.rows.map(r => {
+    const cap = r.paused ? 'paused' : r.now ? 'now' : '';
+    const lbl = 'Week ' + r.n + ': ' + r.done + ' of ' + r.count + ' done' + (r.over && r.done < r.count ? ', ' + (r.count - r.done) + ' missed' : '') + (r.paused ? ', paused' : '');
+    return '<li class="gr-wk' + (r.now ? ' is-now' : '') + (r.paused ? ' is-paused' : '') + (r.over ? ' is-over' : '') + '" data-n="' + r.n + '" aria-label="' + esc(lbl) + '"><b>' + r.n + '</b><span class="gr-ms">' + _grMarks(r) + '</span><small>' + cap + '</small></li>';
+  }).join('');
+  const pauses = coursePausesOf(run), used = pauses.length, usedDays = pauses.reduce((t, p) => t + p.days, 0);
+  const canPause = courseRunState() === 'going' && used < GUAR_PAUSES && usedDays < GUAR_PAUSE_DAYS;
+  const m = _csShow(_csHero('Your course', g.repeat ? 'Your run' : 'Your guarantee', sub)
+    + '<section class="ax-band cs-band"><ol class="gr-grid" id="gr-grid">' + cells + '</ol>'
+    + '<ul class="gr-rules"><li>Each week has ' + per + ' main sessions.</li><li>A session counts only in its own week.</li><li>One main session a day counts.</li><li>Extras never count, and never hurt.</li></ul>'
+    + (canPause ? '<button type="button" class="cs-btn cd-ghost" id="gr-pause">Pause · ' + used + ' of ' + GUAR_PAUSES + ' used</button>' : '') + '</section>');
+  if (!m) return;
+  const pb = m.querySelector('#gr-pause');
+  if (pb) pb.addEventListener('click', () => openPauseSheet());
+}
+// Pause: a choice of days (1 to what is left of 14), then two taps. Paused days are never missed; every week after moves later.
+function openPauseSheet() {
+  const run = courseRun();
+  if (!run || courseRunState() !== 'going') return;
+  const ps = coursePausesOf(run), left = GUAR_PAUSE_DAYS - ps.reduce((t, p) => t + p.days, 0);
+  if (ps.length >= GUAR_PAUSES || left < 1) return;
+  let chips = '';
+  for (let d = 1; d <= left; d++) chips += '<button type="button" class="gr-day" role="radio" aria-checked="false" data-d="' + d + '">' + d + '</button>';
+  const m = _csShow(_csHero('Your course', 'Pause', 'You can pause up to ' + left + ' more days.')
+    + '<section class="ax-band cs-band"><p class="cs-p">How many days?</p><div class="gr-days" id="gr-days" role="radiogroup" aria-label="Days to pause">' + chips + '</div>'
+    + '<p class="cs-note">Paused days are never missed. Every week after them moves later.</p>'
+    + '<button type="button" class="cs-btn cs-ok" id="gr-pause-go" disabled>Choose the days</button><p class="cs-note cs-run-err" id="gr-pause-err" hidden></p></section>');
+  if (!m) return;
+  const go = m.querySelector('#gr-pause-go'), err = m.querySelector('#gr-pause-err');
+  let days = 0;
+  m.querySelectorAll('.gr-day').forEach(b => b.addEventListener('click', () => {
+    days = +b.dataset.d;
+    m.querySelectorAll('.gr-day').forEach(o => { const on = o === b; o.classList.toggle('on', on); o.setAttribute('aria-checked', on ? 'true' : 'false'); });
+    go.disabled = false;
+    go.dataset.armed = ''; go.classList.remove('armed'); clearTimeout(go._armT);
+    go.textContent = days === 1 ? 'Pause for 1 day' : 'Pause for ' + days + ' days';
+  }));
+  go.addEventListener('click', () => {
+    if (go.disabled || !days) return;
+    armedTap(go, 'Tap again to pause', async () => {
+      go.disabled = true; err.hidden = true;
+      const data = await courseRunCall('course_pause', { p_days: days });
+      if (data) { courseRunAdopt(data); return; }
+      go.disabled = false; err.textContent = COURSE_RUN_FAIL; err.hidden = false;
+    });
+  });
 }
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
 //  THE COURSE ON THE PHONE (course move, step 8b; course/parity.json OFFL-01, OFFL-02; Amir picked direction A, offline is the same in every direction)
@@ -19905,7 +20175,7 @@ const COFF = { st: 'idle', done: 0, total: 0, busy: null, booted: false };   // 
 const COFF_DB = 'aap-course', COFF_STORE = 'docs', COFF_EVERY = 12 * 3600 * 1000;
 let _coffDb = null;
 function courseOfflineOn() {
-  try { return !!(courseEdition() && !window.IS_DEMO && !window.IS_PREVIEW && ATHLETE_ID); } catch (e) { return false; }
+  try { return !!(courseEdition() && !window.IS_DEMO && !window.IS_PREVIEW && ATHLETE_ID && !COFF.gone); } catch (e) { return false; }
 }
 function coffOpen() {
   if (_coffDb) return _coffDb;
@@ -19933,7 +20203,7 @@ const coffPut = (k, v) => coffReq('readwrite', s => s.put(v, k)).then(r => !!r);
 const coffDel = k => coffReq('readwrite', s => s.delete(k));
 const coffAll = prefix => coffReq('readonly', s => s.getAll(IDBKeyRange.bound(prefix, prefix + '\uffff'))).then(r => Array.isArray(r) ? r : []);
 function courseOfflineDrop() {
-  COFF.st = 'idle'; COFF.done = COFF.total = 0;
+  COFF.st = 'idle'; COFF.done = COFF.total = 0; COFF.gone = true;   // gone: nothing writes the copy again in this page (a refused account must not leave it behind, step 9)
   try { (_coffDb || Promise.resolve(null)).then(db => { if (db) db.close(); _coffDb = null; indexedDB.deleteDatabase(COFF_DB); }); } catch (e) {}
 }
 function coffHash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + ':' + s.length; }
@@ -30868,6 +31138,7 @@ function wrapSheetOpeners() {
   openLockedSheet = sheetWrap(openLockedSheet); window.openLockedSheet = openLockedSheet;   // the course demo's one lock sheet (step 8a): ‹ Back to the page it was opened from
   openTestsPage = sheetWrap(openTestsPage); window.openTestsPage = openTestsPage; openResultsPage = sheetWrap(openResultsPage); window.openResultsPage = openResultsPage;   // the handbook's pages (step 5b)
   openTestGuide = sheetWrap(openTestGuide); window.openTestGuide = openTestGuide; openHeightSheet = sheetWrap(openHeightSheet); window.openHeightSheet = openHeightSheet;
+  openGuaranteeSheet = sheetWrap(openGuaranteeSheet); window.openGuaranteeSheet = openGuaranteeSheet; openPauseSheet = sheetWrap(openPauseSheet); window.openPauseSheet = openPauseSheet;   // the 85% sheet and Pause (step 9)
   openStartPage = sheetWrap(openStartPage); window.openStartPage = openStartPage;   // the course's start page: ‹ Back works from Settings and the guide
   openWeekSheet = sheetWrap(openWeekSheet); window.openWeekSheet = openWeekSheet;   // a week's sheet (weekly programmes): ‹ Back works when a page is behind it
   openAccount = sheetWrap(openAccount); openHelp = sheetWrap(openHelp);   // Help from the account: ‹ Back
