@@ -34,7 +34,7 @@ function usedChecks() {
 
 // ── the look sweep ──
 const WIDTHS = [[390, 844], [375, 812], [320, 640]];
-const LOOK = ['look-no-dot', 'look-no-emoji', 'look-min-text', 'look-targets', 'look-no-sideways', 'look-digits', 'no-page-errors'];
+const LOOK = ['look-no-dot', 'look-no-emoji', 'look-min-text', 'look-targets', 'look-no-sideways', 'look-digits', 'no-page-errors', 'look-one-green', 'look-rtl'];
 
 // look-digits: a Farsi screen shows no Latin digit 0-9. What is let through is what assets/js/i18n.js leaves alone (its SKIP and
 // NAME_KEEP selectors, copied here: exercise, day and cycle names stay as typed), what the person types (input, textarea,
@@ -94,6 +94,39 @@ const AUDIT = ([scope, DIGIT_SKIP]) => {
     if (h < 43.5) out.tiny.push(label(el) + ' ' + Math.round(w) + 'x' + Math.round(h));
   });
 
+  // look-one-green: green-filled buttons on the screen (a chosen tab, a pressed switch and the tab bar are states, not buttons), and what the
+  // screen opens on: a green cover or the paper header. look-rtl: where the back arrow, the go chevrons and the English names sit.
+  const isGreen = c => /^rgb\((\d+), (\d+), (\d+)/.test(c) && (m => m[2] > m[1] + 20 && m[2] > m[3] && m[1] < 60)(c.match(/^rgb\((\d+), (\d+), (\d+)/));
+  const fillOf = el => { const s = getComputedStyle(el); return /gradient/.test(s.backgroundImage) || isGreen(s.backgroundColor); };
+  out.greens = [...root.querySelectorAll('button, a[role=button], [role=button], a.btn')].filter(shown).filter(el =>
+    !el.closest('#global-tabs, [role=tablist], .acct-seg, .lib-seg, .nav-item') && !el.matches('[aria-pressed], [aria-selected], [role=tab]') && fillOf(el)
+    && el.getBoundingClientRect().width > 90 && el.getBoundingClientRect().height <= 72 && !el.querySelector('img') && !/band|card|cover|banner/.test(String(el.className))).map(el => label(el) + ' h' + Math.round(el.getBoundingClientRect().height));
+  const top = (() => {
+    const el = document.elementFromPoint(innerWidth / 2, Math.min(90, innerHeight / 4));
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
+      const s = getComputedStyle(e), c = s.backgroundColor;
+      if (/gradient/.test(s.backgroundImage) || isGreen(c)) return 'green';
+      if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return /^rgb\((250, 247, 242|24, 24, 24|255, 255, 255|36, 36, 36|243, 239, 232)/.test(c) ? 'paper' : 'other ' + c;
+    }
+    return 'none';
+  })();
+  out.head = top;
+  const rect = el => el.getBoundingClientRect();
+  out.rtl = { dir: getComputedStyle(document.documentElement).direction || '', backs: [], chev: [], names: [], seen: { backs: 0, chev: 0, names: 0 } };
+  [...root.querySelectorAll('.sheet-back, .back, .step-back')].filter(shown).forEach(el => { const b = rect(el); out.rtl.seen.backs++; if (!(b.left + b.width / 2 > innerWidth / 2)) out.rtl.backs.push(label(el)); });
+  [...root.querySelectorAll('.hrow-a, .road-go, .ax-go, .ax-ch')].filter(shown).slice(0, 40).forEach(el => {
+    const row = el.closest('button, a, .hrow, .ax-nlink, .ax-tile, .ax-swap') || el.parentElement, b = rect(el), r = rect(row);
+    if (r.width < 120) return;
+    out.rtl.seen.chev++;
+    if (!(b.left + b.width / 2 < r.left + r.width / 2)) out.rtl.chev.push(label(el));
+  });
+  // An English name on a Farsi screen sits in its own left-to-right box (bdi, dir=ltr, translate=no or isolated), so the line around it stays right-aligned.
+  [...root.querySelectorAll('.item-name, .ex-name, .lib-ex-name, .step-ex-name, .ax-name, .wk-xn, .pl-name')].filter(shown).slice(0, 60).forEach(el => {
+    if (!/[A-Za-z]/.test(el.textContent) || /[؀-ۿ]/.test(el.textContent)) return;
+    out.rtl.seen.names++;
+    const s = getComputedStyle(el), own = /isolate|embed|override/.test(s.unicodeBidi) || s.direction === 'ltr' || el.closest('[dir=ltr], bdi') || el.getAttribute('translate') === 'no' || el.closest('[translate=no]');
+    if (!own) out.rtl.names.push(label(el));
+  });
   out.count = all.length;
   return out;
 };
@@ -147,7 +180,7 @@ async function sweep() {
   _sweep = (async () => {
     const H = require('./lib');
     const FARSI = "localStorage.setItem('aa_lang_beta', '1'); localStorage.setItem('aa_lang', 'fa');";
-    const found = {}, notes = [], reached = [];
+    const found = {}, notes = [], reached = [], seen = { backs: 0, chev: 0, names: 0 };
     LOOK.forEach(k => { found[k] = []; });
     const browser = await H.launch();
     try {
@@ -170,12 +203,28 @@ async function sweep() {
           a.emoji.forEach(x => found['look-no-emoji'].push(`${tag}: ${x}`));
           a.digits.forEach(x => found['look-digits'].push(`${tag}: ${x}`));
           a.tiny.forEach(x => found['look-targets'].push(`${tag}: ${x}`));
+          if (a.greens.length > 1) found['look-one-green'].push(`${tag}: ${a.greens.length} green buttons (${a.greens.join(', ')})`);
+          if (a.head !== 'green' && a.head !== 'paper') found['look-one-green'].push(`${tag}: opens on neither the green cover nor the paper header (${a.head})`);
+          ['backs', 'chev', 'names'].forEach(k => { seen[k] += a.rtl.seen[k]; });
+          if (a.rtl.dir !== 'rtl') found['look-rtl'].push(`${tag}: the page is not right to left`);
+          a.rtl.backs.forEach(x => found['look-rtl'].push(`${tag}: back at the left: ${x}`));
+          a.rtl.chev.forEach(x => found['look-rtl'].push(`${tag}: go chevron at the right: ${x}`));
+          a.rtl.names.forEach(x => found['look-rtl'].push(`${tag}: English name not in its own left-to-right box: ${x}`));
           p.errs.slice(errsBefore).forEach(x => found['no-page-errors'].push(`${tag}: ${String(x).slice(0, 100)}`));
         }
+        // look-rtl: the ‹ Back of a page inside a sheet (Settings, How the app works) sits at the right in Farsi.
+        try {
+          await p.evaluate(() => { try { closeHistorySheet(); } catch (e) { /* none open */ } openAccount(); }); await wait(300);
+          await p.click('#acct-help'); await wait(400);
+          const bk = await p.evaluate(() => [...document.querySelectorAll('#hist-overlay .sheet-back')].filter(el => el.getBoundingClientRect().width > 0).map(el => { const b = el.getBoundingClientRect(); return b.left + b.width / 2 > innerWidth / 2 ? 'right' : 'LEFT'; }));
+          seen.backs += bk.length;
+          bk.filter(x => x === 'LEFT').forEach(() => found['look-rtl'].push(`${w} How the app works: the back arrow is at the left`));
+          if (!bk.length) notes.push(`${w} How the app works: no back arrow found`);
+        } catch (e) { notes.push(`${w} back arrow: not reached (${String(e.message || e).slice(0, 90)})`); }
         await ctx.close();
       }
     } finally { await browser.close(); }
-    return { found, notes, reached: reached.length, total: WIDTHS.length * SCREENS.length };
+    return { found, notes, seen, reached: reached.length, total: WIDTHS.length * SCREENS.length };
   })();
   return _sweep;
 }
@@ -184,7 +233,7 @@ function lookCheck(key) {
   return async () => {
     const s = await sweep();
     const f = s.found[key];
-    const tail = `${s.reached} of ${s.total} screens judged` + (s.notes.length ? '; ' + s.notes.slice(0, 4).join('; ') : '');
+    const tail = `${s.reached} of ${s.total} screens judged` + (key === 'look-rtl' ? `; looked at ${s.seen.backs} back arrows, ${s.seen.chev} go chevrons, ${s.seen.names} English names` : '') + (s.notes.length ? '; ' + s.notes.slice(0, 4).join('; ') : '');
     if (!s.reached) return { pass: false, detail: 'no screen could be judged; ' + tail };
     const pass = f.length === 0;
     return { pass, detail: pass ? 'ok, ' + tail : `${f.length} failure(s): ${f.slice(0, 10).join(' | ')}; ${tail}` };
@@ -207,6 +256,8 @@ Object.assign(IMPLEMENTED, require('./course-parity-step7.js').CHECKS7);
 Object.assign(IMPLEMENTED, require('./course-parity-step8.js').CHECKS8);
 // Step 9, the app half (course move): a buyer's username sign-in, Start week 0 today, the 85% line and its sheet, Pause, a revoked account, and none of it for a 1:1 athlete or a demo (course-parity-step9.js).
 Object.assign(IMPLEMENTED, require('./course-parity-step9.js').CHECKS9);
+// Step 12, part A (course move): the rows whose check was never written (course-parity-step12.js).
+Object.assign(IMPLEMENTED, require('./course-parity-step12.js').CHECKS12);
 // demo-locks: the demo's server side keeps its promise (supabase/stage135_course_demo.sql, proven on a throwaway PostgreSQL in PGlite with a made-up master by
 // course-demo-sql.mjs). No browser. PGlite is not a dependency of the repo: the script finds it in $TEMP/pglite (or PGLITE); without it the check fails and says how to install it.
 IMPLEMENTED['demo-locks'] = async () => {
@@ -262,7 +313,8 @@ if (require.main === module) {
     const i = process.argv.indexOf('--json');
     const file = i > 0 ? process.argv[i + 1] : null;
     const results = {};
-    for (const c of CHECKS.filter(x => x.implemented)) {
+    const only = process.env.PARITY_ONLY ? process.env.PARITY_ONLY.split(',') : null;   // while writing a check: PARITY_ONLY=name1,name2
+    for (const c of CHECKS.filter(x => x.implemented && (!only || only.includes(x.name)))) {
       try { results[c.name] = await c.run(); }
       catch (e) { results[c.name] = { pass: false, detail: 'check crashed: ' + String(e.message || e).slice(0, 200) }; }
     }

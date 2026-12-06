@@ -82,7 +82,8 @@ async function main() {
   const beforeId = await one("select public.current_athlete_id()");   // runs as the SQL runner: no claims
   await as(U.alice);
   const aliceBefore = await one('select public.current_athlete_id()');
-  ok(aliceBefore === null, 'before stage137 a buyer is no athlete (current_athlete_id is null)', String(aliceBefore));
+  // The snapshot is remade after each stage, so since step 10 it already holds stage137: a buyer is tps-<username> before the stage files load too (they must leave it so). Before stage137 existed it was null.
+  ok(aliceBefore === null || aliceBefore === 'tps-alice_t', 'a buyer is no 1:1 athlete before the stage files load (null, or tps-<username> once the snapshot holds stage137)', String(aliceBefore));
 
   // ── stage136 and stage137, each loaded twice ──
   await stage('stage136_career_weeks_dedupe.sql');

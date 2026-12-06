@@ -1,9 +1,13 @@
 {
- "date": "2026-12-06T15:04:52.526Z",
+ "date": "2026-12-06T16:29:49.155Z",
  "results": {
   "parity:about-course-fields": {
    "pass": true,
    "detail": "ok, 13 facts"
+  },
+  "parity:about-in-plan-weeks": {
+   "pass": false,
+   "detail": "2 of 2 failed: the About sheet's In my plan names every week of the course that uses the lift: MISSING: it lists only the days of this week, with no week names; seen: [\"Day 1 · Gym AStrength\",\"Day 2 · Court BStrength\",\"Day 4 · Third sessionStrength\",\"Day 3 · Easy rideStrength\"] | each entry is a link: [false,false,false,false]"
   },
   "parity:addon-guide": {
    "pass": true,
@@ -18,8 +22,8 @@
    "detail": "ok, 14 facts"
   },
   "parity:buyer-logins-kept": {
-   "pass": false,
-   "detail": "pass: FAIL before stage137 a buyer is no athlete (current_athlete_id is null) :: tps-alice_t"
+   "pass": true,
+   "detail": "ok, 3 assertions on the stage files (whole script: 110 passed)"
   },
   "parity:card-test-link": {
    "pass": true,
@@ -30,12 +34,20 @@
    "detail": "ok, 9 facts"
   },
   "parity:course-access-rule": {
+   "pass": true,
+   "detail": "ok, 15 assertions on the stage files (whole script: 110 passed)"
+  },
+  "parity:course-art": {
    "pass": false,
-   "detail": "pass: FAIL before stage137 a buyer is no athlete (current_athlete_id is null) :: tps-alice_t"
+   "detail": "2 of 4 failed: the course's 43 pictures are all used by the app: 6 are (the rest are in assets/tps but nothing draws them; unused: against-the-wall.webp, ball-row.webp, before-and-after.webp, braking-mark.webp, chalk-bowl.webp, clock-and-chalk.webp...) | surfaces drawn with no picture: start page (walk-on), tests and test day, locked page"
   },
   "parity:course-art-offline": {
    "pass": true,
    "detail": "ok, 5 facts"
+  },
+  "parity:day-block-titles": {
+   "pass": true,
+   "detail": "ok, 3 facts"
   },
   "parity:day-cover-place": {
    "pass": true,
@@ -68,6 +80,10 @@
   "parity:fa-pill-words": {
    "pass": true,
    "detail": "ok, 5 facts"
+  },
+  "parity:guide-course-rows": {
+   "pass": false,
+   "detail": "1 of 2 failed: MISSING from the guide of a course buyer: the version switch, the warm-up timer, exercise search, the calculator, the Yo-Yo sound, printing the results, what works offline"
   },
   "parity:handbook": {
    "pass": true,
@@ -121,9 +137,21 @@
    "pass": true,
    "detail": "ok, 36 of 36 screens judged"
   },
+  "parity:look-one-green": {
+   "pass": false,
+   "detail": "3 failure(s): 390 Home: 2 green buttons (.dc-go «باز کردن روز ۲» h48, .hs-go «شروع ثبت» h48) | 375 Home: 2 green buttons (.dc-go «باز کردن روز ۲» h48, .hs-go «شروع ثبت» h48) | 320 Home: 2 green buttons (.dc-go «باز کردن روز ۲» h48, .hs-go «شروع ثبت» h48); 36 of 36 screens judged"
+  },
+  "parity:look-rtl": {
+   "pass": true,
+   "detail": "ok, 36 of 36 screens judged; looked at 3 back arrows, 33 go chevrons, 24 English names"
+  },
   "parity:look-targets": {
    "pass": true,
    "detail": "ok, 36 of 36 screens judged"
+  },
+  "parity:nav-reach": {
+   "pass": true,
+   "detail": "ok, 5 facts"
   },
   "parity:no-page-errors": {
    "pass": true,
@@ -132,6 +160,10 @@
   "parity:offline-course": {
    "pass": true,
    "detail": "ok, 20 facts"
+  },
+  "parity:rest-beep": {
+   "pass": true,
+   "detail": "ok, 8 facts"
   },
   "parity:results-entry": {
    "pass": true,
@@ -142,12 +174,24 @@
    "detail": "ok, 8 facts"
   },
   "parity:revoke-wipes": {
-   "pass": false,
-   "detail": "pass: FAIL before stage137 a buyer is no athlete (current_athlete_id is null) :: tps-alice_t"
+   "pass": true,
+   "detail": "ok, 8 assertions on the stage files (whole script: 110 passed)"
+  },
+  "parity:road-weeks": {
+   "pass": true,
+   "detail": "ok, 5 facts"
   },
   "parity:round-name": {
    "pass": true,
    "detail": "ok, 4 facts"
+  },
+  "parity:signin-details": {
+   "pass": true,
+   "detail": "ok, 11 facts"
+  },
+  "parity:spine-fa-offline": {
+   "pass": true,
+   "detail": "ok, 6 facts"
   },
   "parity:start-cover": {
    "pass": true,
@@ -185,6 +229,10 @@
    "pass": true,
    "detail": "ok, 1 facts"
   },
+  "parity:strength-check-weeks": {
+   "pass": true,
+   "detail": "ok, 4 facts"
+  },
   "parity:test-day-week": {
    "pass": true,
    "detail": "ok, 18 facts"
@@ -209,6 +257,10 @@
    "pass": true,
    "detail": "ok, 2 facts"
   },
+  "parity:tour": {
+   "pass": true,
+   "detail": "ok, scripts/headless/tour.js passes and shows: a ring round the real control; follows the page; steps finished by doing them; opens Guided for real; replays from the guide; reduced motion | ok, 3 facts"
+  },
   "parity:version-switch": {
    "pass": true,
    "detail": "ok, 6 facts"
@@ -221,6 +273,14 @@
    "pass": true,
    "detail": "ok, 4 facts"
   },
+  "parity:week-page": {
+   "pass": false,
+   "detail": "1 of 5 failed: the block's picture on the week page: MISSING: the week page is a green header with no picture (openWeekSheet draws none; the block picture is only on the This cycle cover)"
+  },
+  "parity:weekly-doses": {
+   "pass": true,
+   "detail": "ok, scripts/headless/weekly-doses.js passes and shows: week 3's doses on the card; in Guided; a slot with two variants; week 1 again; a 1:1 programme untouched | ok, 3 facts"
+  },
   "parity:yoyo-player": {
    "pass": true,
    "detail": "ok, 20 facts"
@@ -231,15 +291,15 @@
   },
   "test:scripts/headless/home-progress.js": {
    "pass": true,
-   "detail": "exit 0 in 59s"
+   "detail": "exit 0 in 60s"
   },
   "test:scripts/headless/sheets-notices.js": {
-   "pass": false,
-   "detail": "exit 1 in 80s. PASS banner 320 dark: \"The server didn't confirm your plan\" in the same banner  [{\"t\":\"The server didn't confirm your plan. Your sets are saved on this phone.\",\"colour\":\"rgb(237, 237, 237)\"}]\nPASS banner 320 dark: hidden when there is nothing to say\nPASS banner 320 dark: the filed-day card is the same banner: white, full width, a clay stripe, the kicker in clay mono capitals  [{\"bg\":\"rgb(36, 36, 36)\",\"radius\":\"0px\",\"shadow\":\"rgb(194, 81, 44) 4px 0px 0px 0px inset\",\"left\":0,\"w\":320,\"vw\":320,\"padL\":16,\"borderT\":\"1px\",\"borderB\":\"1px\",\"label\":{\"t\":\"Saved for you\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(224, 107, 67)\"},\"sentence\":{\"t\":\"I still got it, as you left it: 3]\nPASS banner 320 dark: the filed-day card keeps its words, and OK is the green condensed link, 44 px  [{\"t\":\"OK\",\"h\":44,\"colour\":\"rgb(109, 190, 149)\",\"bg\":\"rgba(0, 0, 0, 0)\",\"font\":\"\\\"Barlow Condensed\\\", sans-serif\",\"chev\":\"none\"}]\nPASS banner 320 dark: no sideways scroll  [0]\nPASS banner 320 dark: OK clears the card, as before\nPASS banner 320 dark: no page errors  []\nPASS banner 390: the offline line is a white row, full width, hairlines above and below, no corners  [{\"bg\":\"rgb(255, 255, 255)\",\"radius\":\"0px\",\"shadow\":\"rgb(138, 131, 120) 4px 0px 0px 0px inset\",\"left\":0,\"w\":390,\"vw\":390,\"padL\":20,\"borderT\":\"1px\",\"borderB\":\"1px\",\"label\":{\"t\":\"Offline\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(92, 92, 92)\"},\"sentence\":{\"t\":\"Your plan as saved on this phone, to]\nPASS banner 390: offline: a 4 px grey stripe, the label in mono capitals, the sentence in ink, the gutter inside  [{\"shadow\":\"rgb(138, 131, 120) 4px 0px 0px 0px inset\",\"label\":{\"t\":\"Offline\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(92, 92, 92)\"},\"padL\":20,\"s\":{\"t\":\"Your plan as saved on this phone, today 11:52\",\"colour\":\"rgb(26, 26, 26)\"}}]\nPASS banner 390: \"Your plan was updated\" asks (clay stripe and label) with Refresh as the green condensed link, a chevron, 44 px  [{\"bg\":\"rgb(255, 255, 255)\",\"radius\":\"0px\",\"shadow\":\"rgb(194, 81, 44) 4px 0px 0px 0px inset\",\"left\":0,\"w\":390,\"vw\":390,\"padL\":20,\"borderT\":\"1px\",\"borderB\":\"1px\",\"label\":{\"t\":\"Update\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(181, 70, 31)\"},\"sentence\":{\"t\":\"Your plan was updated\",\"colour\":\"rgb(2]\nPASS banner 390: \"The server didn't confirm your plan\" in the same banner  [{\"t\":\"The server didn't confirm your plan. Your sets are saved on this phone.\",\"colour\":\"r"
+   "pass": true,
+   "detail": "exit 0 in 81s"
   },
   "test:scripts/headless/smoke.js": {
    "pass": true,
-   "detail": "exit 0 in 6s"
+   "detail": "exit 0 in 7s"
   },
   "test:scripts/headless/guided-rest.js": {
    "pass": true,
@@ -271,7 +331,7 @@
   },
   "test:scripts/headless/about-sheet.js": {
    "pass": true,
-   "detail": "exit 0 in 16s"
+   "detail": "exit 0 in 15s"
   },
   "test:scripts/headless/timed-rows.js": {
    "pass": true,
@@ -283,7 +343,7 @@
   },
   "test:scripts/headless/day-finish.js": {
    "pass": true,
-   "detail": "exit 0 in 128s"
+   "detail": "exit 0 in 130s"
   },
   "test:scripts/test_one_rm_copies.js": {
    "pass": true,
@@ -291,7 +351,7 @@
   },
   "test:scripts/headless/records-weight.js": {
    "pass": true,
-   "detail": "exit 0 in 119s"
+   "detail": "exit 0 in 120s"
   },
   "test:scripts/headless/guide-truth.js": {
    "pass": true,
@@ -303,7 +363,7 @@
   },
   "test:scripts/headless/entry-screens.js": {
    "pass": true,
-   "detail": "exit 0 in 27s"
+   "detail": "exit 0 in 28s"
   },
   "test:scripts/test_fetch_retry.js": {
    "pass": true,
@@ -319,7 +379,7 @@
   },
   "test:scripts/headless/persian-notes.js": {
    "pass": true,
-   "detail": "exit 0 in 6s"
+   "detail": "exit 0 in 7s"
   }
  }
 }

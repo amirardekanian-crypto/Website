@@ -288,7 +288,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
       return { text: w.textContent.slice(0, 40), colour: cs.color, bg: cs.backgroundColor, above: w.getBoundingClientRect().bottom <= so.getBoundingClientRect().top + 1 }; });
     t.check('Account: a waiting report is said in grey above Sign out (no wash)', wt && /session report is/i.test(wt.text) && wt.colour === 'rgb(92, 92, 92)' && wt.bg === 'rgba(0, 0, 0, 0)' && wt.above, JSON.stringify(wt));
     await p.evaluate(() => { localStorage.removeItem(outboxKey()); openAccount(); closeHistorySheet(); openAccount(); }); await p.waitForTimeout(250);
-    const a = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'), sub = m.querySelector('.readiness-sub'), seg = m.querySelectorAll('.acct-seg button'), rows = [...m.querySelectorAll('.hrow')];
+    const a = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'), sub = m.querySelector('.readiness-sub'), seg = m.querySelectorAll('.acct-seg[aria-label="Theme"] button'), rows = [...m.querySelectorAll('.hrow')];
       return { eyebrow: m.querySelector('.readiness-eyebrow').textContent, title: m.querySelector('.readiness-title').textContent, subFont: getComputedStyle(sub).fontFamily, sub: sub.textContent,
         seg: [...seg].map(b => b.textContent + ':' + b.getAttribute('aria-pressed')), rows: rows.map(r => r.textContent.replace(/\s+/g, ' ').trim()), arrows: rows.map(r => !!r.querySelector('.hrow-a')), icons: rows.map(r => !!r.querySelector('.hrow-ic svg')),
         privacy: (m.querySelector('a.hrow') || {}).getAttribute && m.querySelector('a.hrow').getAttribute('href') + '|' + m.querySelector('a.hrow').getAttribute('target'),
@@ -303,13 +303,13 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     t.check('Account: Sign out is quiet clay text (no box)', a.signout.text === 'Sign out' && a.signout.colour === 'rgb(181, 70, 31)' && a.signout.bg === 'rgba(0, 0, 0, 0)' && a.signout.border === '0px', JSON.stringify(a.signout));
     // Theme
     await p.click('.acct-seg button[data-theme="dark"]'); await p.waitForTimeout(250);
-    const chosen = () => p.evaluate(() => { const e = document.querySelector('.acct-seg button[aria-pressed="true"]'), cs = getComputedStyle(e), tr = getComputedStyle(document.querySelector('.acct-seg button[aria-pressed="false"]'));
-      return { img: cs.backgroundImage.slice(0, 15), colour: cs.color, other: tr.backgroundColor, h: Math.round(e.getBoundingClientRect().height), track: getComputedStyle(document.querySelector('.acct-seg')).borderTopLeftRadius }; });
-    let th = await p.evaluate(() => ({ dark: document.body.hasAttribute('data-dark'), pressed: [...document.querySelectorAll('.acct-seg button')].map(b => b.getAttribute('aria-pressed')).join(), stored: localStorage.getItem('dark_mode') }));
+    const chosen = () => p.evaluate(() => { const e = document.querySelector('.acct-seg[aria-label="Theme"] button[aria-pressed="true"]'), cs = getComputedStyle(e), tr = getComputedStyle(document.querySelector('.acct-seg[aria-label="Theme"] button[aria-pressed="false"]'));
+      return { img: cs.backgroundImage.slice(0, 15), colour: cs.color, other: tr.backgroundColor, h: Math.round(e.getBoundingClientRect().height), track: getComputedStyle(document.querySelector('.acct-seg[aria-label="Theme"]')).borderTopLeftRadius }; });
+    let th = await p.evaluate(() => ({ dark: document.body.hasAttribute('data-dark'), pressed: [...document.querySelectorAll('.acct-seg[aria-label="Theme"] button')].map(b => b.getAttribute('aria-pressed')).join(), stored: localStorage.getItem('dark_mode') }));
     th = Object.assign(th, await chosen());
     t.check('Theme: Dark turns the app dark (stored), Dark is the pressed button, in the Library switch\'s green fill (white words) on its sand track', th.dark && th.pressed === 'false,true' && th.stored === '1' && /radial-gradient/.test(th.img) && th.colour === WHITE && th.other === 'rgba(0, 0, 0, 0)' && th.h >= 44 && th.track === '14px', JSON.stringify(th));
     await p.click('.acct-seg button[data-theme="light"]'); await p.waitForTimeout(250);
-    th = await p.evaluate(() => ({ dark: document.body.hasAttribute('data-dark'), pressed: [...document.querySelectorAll('.acct-seg button')].map(b => b.getAttribute('aria-pressed')).join() }));
+    th = await p.evaluate(() => ({ dark: document.body.hasAttribute('data-dark'), pressed: [...document.querySelectorAll('.acct-seg[aria-label="Theme"] button')].map(b => b.getAttribute('aria-pressed')).join() }));
     th = Object.assign(th, await chosen());
     t.check('Theme: Light turns it back, Light is the pressed button, filled green', !th.dark && th.pressed === 'true,false' && /radial-gradient/.test(th.img), JSON.stringify(th));
     // Help
