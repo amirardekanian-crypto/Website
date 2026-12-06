@@ -197,7 +197,7 @@
       h += '<div class="lt-cta"><a class="btn btn-primary" target="_blank" rel="noopener" href="' +
         esc(waLink('سلام امیر، تستِ «تو کدوم سطحی؟» رو دادم و سطح ۲، پیشرفته شدم. می‌خوام «' + COURSE + '» رو بخرم.')) +
         '">خرید از واتساپ 💬</a><a class="btn btn-ghost dark" href="#inside">داخلش چیه؟</a></div>' +
-        '<div class="lt-price">یه‌بار پرداخت · معادلِ ۲۵ دلار، به تومان</div>';
+        '<div class="lt-price">یه‌بار پرداخت · معادلِ ۲۵ دلار، این روزها حدودِ ۷٬۵۰۰٬۰۰۰ تومان</div>';
     }
 
     h += '<div class="lt-foot"><button type="button" class="lt-link" data-back>→ قبلی</button>' +

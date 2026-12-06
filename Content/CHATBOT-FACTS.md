@@ -39,7 +39,7 @@ call or chat, however they prefer; no working with the player's tennis coach (th
 its finished in a week"); 233 of 453 had none on 2026-11-30, so recheck on the server after about 2026-12-08: count the published exercises with no video.
 2026-12-01: AA Proof, the free habit tracker, removed (Amir: "remove everything related to proof"); its section now says it has closed.
 2026-12-06: choosing "In Iran" on the English apply form now opens the Farsi form, Iran already picked.
-2026-12-06: the Iran price is now about 7,500,000 toman a cycle (Amir: "the price is about 7,500,000 toman now").
+2026-12-06: the Iran price is now about 7,500,000 toman a cycle (Amir: "the price is about 7,500,000 toman now"); the course page shows the same figure for the $25 course.
 
 ---
 
@@ -210,7 +210,8 @@ report, WhatsApp and email support, and a 10% loyalty discount when you renew.
 ## [both] The Tennis Performance System course (سیستم آمادگی جسمانی تنیس)
 
 - A self-guided 16-week tennis S&C programme on your phone. One payment, the equivalent of
-  **$25** in toman at that day's rate, and it never expires (Amir, 2026-12-01: it was $17).
+  **$25** in toman at that day's rate, and it never expires (Amir, 2026-12-01: it was $17). Right now that is
+  **about 7,500,000 toman**, the same as one coaching cycle (Amir, 2026-12-06: shown on the course page).
 - Level 2 (Advanced, پیشرفته) is available now. Level 1 (Foundation, پایه) and Level 3
   (Pro, حرفه‌ای) are coming soon.
 - Inside: 4 blocks, 3 main sessions a week (2 in the gym, 1 on court, each up to about 75 min),
@@ -254,4 +255,4 @@ report, WhatsApp and email support, and a 10% loyalty discount when you renew.
 - «یه برنامه» not «فایل» or «PDF». «شدت» not «سختی». «شروع کن» not «درخواست».
 - Prices are «معادلِ ۲۵ دلار برای هر سیکل (۵ هفته)» (the coaching), «معادلِ ۲۵ دلار» (the course) and «معادلِ ۱۷ دلار»
   (the testing app), always with «به تومان، با نرخِ روز».
-  For the coaching you may add «این روزها حدودِ ۷٬۵۰۰٬۰۰۰ تومان».
+  For the coaching and the course you may add «این روزها حدودِ ۷٬۵۰۰٬۰۰۰ تومان».
