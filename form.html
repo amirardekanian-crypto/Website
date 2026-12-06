@@ -1649,7 +1649,16 @@
     // nothing is picked: the steps, the price and the doors appear once they say where they live
     const afterWhere = document.getElementById('afterWhere');
     function answerWhere(iran) { afterWhere.hidden = false; setWhere(iran); track(iran ? 'Gate Where Iran EN' : 'Gate Where Out EN'); }
-    whereIr.addEventListener('change', () => answerWhere(true));
+    // In Iran → the Farsi form (Amir, 2026-12-06: "even in english form, when someone chooses that she is living in iran,
+    // load the farsi form"). It opens with In Iran already picked (?where=iran), so they see the toman price at once.
+    // A plain link, so Back returns here.
+    function toFarsiForm() {
+      let gone = false;
+      const go = () => { if (!gone) { gone = true; location.href = 'form-fa.html?where=iran'; } };
+      if (window.plausible) window.plausible('Gate Where Iran EN', { callback: go });
+      setTimeout(go, 400);
+    }
+    whereIr.addEventListener('change', toFarsiForm);
     whereOut.addEventListener('change', () => answerWhere(false));
 
     function openForm(move) {
@@ -1680,7 +1689,10 @@
     // a reload in the same tab does not ask again
     try {
       const saved = sessionStorage.getItem('aa.formen.gate');
-      if (saved === 'iran' || saved === 'out') { (saved === 'iran' ? whereIr : whereOut).checked = true; afterWhere.hidden = false; setWhere(saved === 'iran'); openForm(false); }
+      if (saved === 'out') { whereOut.checked = true; afterWhere.hidden = false; setWhere(false); openForm(false); }
+      else if (saved === 'iran') { try { sessionStorage.removeItem('aa.formen.gate'); } catch (e) { /* private mode */ } }
+      // Back from the Farsi form can restore "In Iran" ticked: clear it so the question is asked fresh
+      window.addEventListener('pageshow', () => { if (whereIr.checked && afterWhere.hidden) whereIr.checked = false; });
     } catch (e) { /* private mode */ }
 
     // ── Submit via fetch → show success overlay ──────────────────────────

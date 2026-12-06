@@ -849,6 +849,8 @@
   // رفرش توی همین تب دوباره نمی‌پرسه
   try{var saved=sessionStorage.getItem('aa.formfa.gate');
     if(saved==='iran'||saved==='out'||saved==='yes'){var ir=saved!=='out';(ir?whereIr:whereAb).checked=true;afterWhere.hidden=false;setWhere(ir);openForm(false);}
+    // از فرمِ انگلیسی با «In Iran» اومده (?where=iran، امیر ۲۰۲۶-۱۲-۰۶): «ساکنِ ایران» از قبل انتخاب شده و قیمتِ تومان پیداست
+    else if(new URLSearchParams(location.search).get('where')==='iran'){whereIr.checked=true;afterWhere.hidden=false;setWhere(true);}
   }catch(e){}
 
   // ── ثبتِ پایدار در Supabase (سرورِ خودِ امیر) ─────────────────────────
