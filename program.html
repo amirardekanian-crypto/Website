@@ -192,7 +192,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=61"></script>
+<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=62"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -3278,26 +3278,55 @@
     :where(#day-view) .session-timer.slim.long .session-timer-time { font-size: var(--fs-lead); }   /* "1:05:12", so every word stays */
   }
 
-  /* 4. The first-session hint (P66): a green tile with Amir's photo (the week note's .wn-av), his words in white with the
-     named controls bold, GOT IT in mint, a notch at what it explains. paintHints() places it after the bar, the live set
-     or the set whose How hard? just opened; ONB_TEXT holds the words. */
-  :where(#day-view) .onb-hint { position: relative; grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 12px; margin: 14px var(--g) 6px;
+  /* 4. The tour's tile (P66, then course move step 11): a green tile with Amir's photo (the week note's .wn-av), his words in white
+     with the named controls bold, dots for where you are and SKIP TOUR in mint (a tab's tile has GOT IT instead), a notch at what it
+     explains. paintHints() places it right under the control, in the page: Next up, the bar, the live set, the How hard? keys, the
+     rest, ← Home, the safety gate and the start button; ONB_TEXT holds the words. Not scoped to the day view any more: it also sits
+     on Home, in Guided, the rest screen and the course's sheet. The ring (.tour-ring) is an outline on the real control: it never
+     changes a layout, and sits still under reduced motion. */
+  .onb-hint { position: relative; grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 12px; margin: 14px var(--g) 6px;
     padding: 14px 6px 10px 14px; border-radius: 14px; cursor: default; text-align: left; color: #fff; background: var(--tile);
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 10px 24px -14px rgba(0,0,0,.5); animation: onbIn 0.22s ease both; }
-  :where(#day-view) .onb-hint::before { content: ''; position: absolute; top: -6px; left: 30px; width: 12px; height: 12px; border-radius: 2px;
+  .onb-hint::before { content: ''; position: absolute; top: -6px; left: 30px; width: 12px; height: 12px; border-radius: 2px;
     background: #175F46; transform: rotate(45deg); }
-  /* the notch under Start's middle: Start is 1.3 of the row's 2.3 shares, less the 10 px gap */
-  :where(#day-view) .onb-hint[data-k="bar"]::before { left: calc((100% - 10px) * 0.2826 - 6px); }
-  :where(#day-view) .ex-set-log .onb-hint { margin: 6px 0 10px; }
-  :where(#day-view) .onb-hint[data-k="set"]::before { left: auto; right: 16px; }   /* at the set's circle, the row's last 44 px */
-  :where(#day-view) .onb-hint[data-k="rpe"]::before { left: 58%; }                  /* at the 6 to 10 keys */
-  :where(#day-view) .onb-hint .wn-av { width: 32px; height: 32px; margin: 0; box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
-  :where(#day-view) .onb-hint p { flex: 1; min-width: 0; margin: 0; padding-bottom: 4px; font: 500 var(--fs-body)/1.45 'Barlow', sans-serif;
+  /* the notch under Guided's middle (the ring is on it): Start is 1.3 of the row's 2.3 shares, Guided the other 1, with a 10 px gap between */
+  .onb-hint[data-k="bar"]::before { left: calc((100% - 10px) * 0.7826 + 4px); }
+  .onb-hint[data-k="bar"][data-sig$="s"]::before { left: calc((100% - 10px) * 0.2826 - 6px); }   /* no Guided on this day (circuits only): Start carries the ring */
+  :where(#day-view, .step-scroll) .ex-set-log .onb-hint { margin: 6px 0 10px; }
+  .onb-hint[data-k="set"]::before { left: auto; right: 16px; }   /* at the set's circle, the row's last 44 px */
+  .onb-hint[data-k="rpe"]::before { left: 58%; }                  /* at the 6 to 10 keys */
+  .onb-hint .wn-av { width: 32px; height: 32px; margin: 0; box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+  .onb-hint p { flex: 1; min-width: 0; margin: 0; padding-bottom: 4px; font: 500 var(--fs-body)/1.45 'Barlow', sans-serif;
     letter-spacing: 0; text-transform: none; color: #fff; text-wrap: pretty; }
-  :where(#day-view) .onb-hint b { font-weight: 700; color: #fff; }
-  :where(#day-view) .onb-hint-ok { flex: none; min-width: 44px; min-height: 44px; margin-top: -10px; padding: 0 10px; border: 0; background: none;
+  .onb-hint b { font-weight: 700; color: #fff; }
+  .onb-hint-ok { flex: none; min-width: 44px; min-height: 44px; margin-top: -10px; padding: 0 10px; border: 0; background: none;
     cursor: pointer; color: var(--mint); font: 700 var(--fs-small)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
-  body[data-dark] :where(#day-view) .onb-hint-ok { color: #fff; }   /* mint on the dark theme's lighter green was 2.5:1 (Love All L6, 2026-10-24) */
+  body[data-dark] .onb-hint-ok { color: #fff; }   /* mint on the dark theme's lighter green was 2.5:1 (Love All L6, 2026-10-24) */
+
+  .onb-hint { z-index: 1; }
+  .onb-hint .onb-body { flex: 1; min-width: 0; }
+  .onb-hint .onb-body p { padding-bottom: 2px; }
+  .onb-hint .onb-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .onb-hint .onb-dots { display: inline-flex; align-items: center; gap: 5px; }
+  .onb-hint .onb-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.3); }
+  .onb-hint .onb-dots i.done { background: rgba(255,255,255,.65); }
+  .onb-hint .onb-dots i.on { width: 16px; border-radius: 3px; background: #fff; }
+  .onb-skip { flex: none; min-width: 44px; min-height: 44px; margin: -4px 0 -10px; padding: 0 10px; border: 0; background: none; cursor: pointer; color: var(--mint);
+    font: 700 var(--fs-small)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+  body[data-dark] .onb-skip { color: #fff; }
+  .onb-hint[data-k="open"]::before, .onb-hint[data-k="c-safe"]::before, .onb-hint[data-k="c-run"]::before { left: calc(50% - 6px); }
+  .onb-hint[data-k="home"]::before { left: 40px; }
+  .onb-hint[data-k="rest"]::before { left: calc(50% - 6px); }
+  .onb-hint[data-nn]::before, .onb-tab::before { display: none; }   /* the ring points; a tile far from its control (Guided's footer, the list's ✕) or a tab's has no notch */
+  .onb-tab { margin: 14px var(--g) 6px; }
+  .onb-tab p { padding-bottom: 4px; }
+  #hist-overlay .onb-hint { margin: 16px 0 0; }
+  .timer-paper > .onb-hint { margin: 14px 0 6px; }
+  #hist-overlay .help-tour { margin: 18px 0 0; }
+  /* The ring: 2.5 px clay outline, 3 px off, a soft pulse. An outline takes no room, so nothing under it moves. */
+  .tour-ring { outline: 2.5px solid var(--clay); outline-offset: 3px; animation: tourRing 1.6s ease-in-out infinite; }
+  @keyframes tourRing { 0%, 100% { outline-color: var(--clay); } 50% { outline-color: rgba(199,85,47,.3); } }
+  @media (prefers-reduced-motion: reduce) { .tour-ring { animation: none; } }
 
   /* 5. Block titles, quiet: 15 px condensed capitals in green and a hairline to the edge, the block's rest at its end. A
      block whose only item has its name (.same-name, sameNameBlock()) hides its title; the header node stays. */
@@ -4341,7 +4370,7 @@
   body.is-demo .timer-overlay, body.is-demo #stepOverlay { top: var(--demo-h, 44px); }
   .timer-band { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; padding: calc(env(safe-area-inset-top, 0px) + 4px) var(--g) 24px;
     background: var(--hero); color: #fff; }
-  .timer-overlay.has-log .timer-band, .timer-overlay.has-next .timer-band { flex-grow: 0; padding-bottom: 20px; }
+  .timer-overlay.has-log .timer-band, .timer-overlay.has-next .timer-band, .timer-overlay.has-tour .timer-band { flex-grow: 0; padding-bottom: 20px; }
   .timer-top { align-self: stretch; display: grid; grid-template-columns: 92px minmax(0, 1fr) 92px; align-items: center; column-gap: 8px;
     min-height: 44px; margin: 0 calc(8px - var(--g)) 12px; }
   .timer-sound { justify-self: start; }
@@ -4470,17 +4499,17 @@
   .rally-overlay.visible { display: block; }
   body.is-demo .rally-overlay { top: var(--demo-h, 44px); }
   /* Guided's rest: the ring gives up some height to the paper under the band, more on a short phone */
-  .timer-overlay.has-log .timer-ring, .timer-overlay.has-next .timer-ring { width: 176px; height: 176px; margin-top: 0; }
-  .timer-overlay.has-log .timer-display, .timer-overlay.has-next .timer-display { font-size: 72px; }   /* display: the rest clock */
-  .timer-overlay.has-log .timer-controls, .timer-overlay.has-next .timer-controls { margin: 16px 0 0; }
+  .timer-overlay.has-log .timer-ring, .timer-overlay.has-next .timer-ring, .timer-overlay.has-tour .timer-ring { width: 176px; height: 176px; margin-top: 0; }
+  .timer-overlay.has-log .timer-display, .timer-overlay.has-next .timer-display, .timer-overlay.has-tour .timer-display { font-size: 72px; }   /* display: the rest clock */
+  .timer-overlay.has-log .timer-controls, .timer-overlay.has-next .timer-controls, .timer-overlay.has-tour .timer-controls { margin: 16px 0 0; }
   @media (max-height: 720px) {
-    .timer-overlay.has-log .timer-ring, .timer-overlay.has-next .timer-ring { width: 140px; height: 140px; }
-    .timer-overlay.has-log .timer-display, .timer-overlay.has-next .timer-display { font-size: 58px; }   /* display: the rest clock */
-    .timer-overlay.has-log .timer-controls, .timer-overlay.has-next .timer-controls { margin-top: 12px; }
+    .timer-overlay.has-log .timer-ring, .timer-overlay.has-next .timer-ring, .timer-overlay.has-tour .timer-ring { width: 140px; height: 140px; }
+    .timer-overlay.has-log .timer-display, .timer-overlay.has-next .timer-display, .timer-overlay.has-tour .timer-display { font-size: 58px; }   /* display: the rest clock */
+    .timer-overlay.has-log .timer-controls, .timer-overlay.has-next .timer-controls, .timer-overlay.has-tour .timer-controls { margin-top: 12px; }
   }
   @media (max-height: 620px) {   /* a 568-600 px phone: the log and the week's limits still come early on the screen */
-    .timer-overlay.has-log .timer-ring, .timer-overlay.has-next .timer-ring { width: 104px; height: 104px; }
-    .timer-overlay.has-log .timer-display, .timer-overlay.has-next .timer-display { font-size: var(--fs-display); }
+    .timer-overlay.has-log .timer-ring, .timer-overlay.has-next .timer-ring, .timer-overlay.has-tour .timer-ring { width: 104px; height: 104px; }
+    .timer-overlay.has-log .timer-display, .timer-overlay.has-next .timer-display, .timer-overlay.has-tour .timer-display { font-size: var(--fs-display); }
     .timer-overlay.has-log .timer-top, .timer-overlay.has-next .timer-top { margin-bottom: 4px; }
   }
 
@@ -4488,7 +4517,7 @@
      48 px keys, the selected key --mark; over target clay and under target steel, as before), the week's limits under the RPE
      keys, then one Next line. The list's timer has none of it, and its band fills the screen. */
   .timer-paper { flex: 1 0 auto; padding: 0 var(--g) calc(env(safe-area-inset-bottom, 0px) + 24px); background: var(--paper); }
-  .timer-overlay:not(.has-log):not(.has-next) .timer-paper { display: none; }
+  .timer-overlay:not(.has-log):not(.has-next):not(.has-tour) .timer-paper { display: none; }
   .timer-log { margin: 0; padding: 18px 0 0; }
   .timer-log[hidden], .timer-next[hidden] { display: none; }
   .timer-log .tl-head { margin: 0 0 12px; font: 700 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; color: var(--grey); }
@@ -9728,6 +9757,10 @@ setTimeout(() => bootStuck('nothing answered in ' + Math.round(BOOT_CEILING_MS /
     _appUp = true;                 // the app is on screen: the boot nets stand down
     document.getElementById('screen-home').classList.add('active');
     maybeWelcome();
+    if (params.get('tour') === '1') {   // ?tour=1: the tour again, from the start (the address is cleaned so a reload does not repeat it)
+      try { history.replaceState(history.state, '', location.pathname + location.search.replace(/([?&])tour=1&?/, '$1').replace(/[?&]$/, '') + location.hash); } catch (e) { /* kept */ }
+      onbReplay(true);
+    } else paintHints(null);
     if (courseOfflineOn()) courseOfflineBoot();   // the course's lessons onto the phone, quietly (step 8b)
     altReopen();   // a choice of lift was just switched: back on that card (SESS-08)
     maybeHighlightMoment();   // a cycle or the roadmap just complete: its moment, once (Highlight Reel; never over the Welcome)
@@ -10140,6 +10173,7 @@ function openHelp(key) {
   ov.querySelector('.readiness-modal').innerHTML = `
     <div class="readiness-eyebrow">Help</div>
     <h2 class="readiness-title">How the app works</h2>
+    ${window.IS_PREVIEW || (typeof STEP !== 'undefined' && STEP) ? '' : `<button type="button" class="hrow help-tour" onclick="onbReplay()"><span class="hrow-ic" aria-hidden="true">${window.ICON('compass', 1.6)}</span><span class="hrow-b"><span class="hrow-l">Show me the tour again</span><span class="hrow-q">A short walk through your first session.</span></span><span class="hrow-a" aria-hidden="true">›</span></button>`}
     <div class="help-list">${buildAppGuideCards(k)}</div>`;
   ov.classList.add('visible');
   const open = ov.querySelector('.help-list .note-card.open');
@@ -10345,32 +10379,67 @@ function maybeWelcome() {
   el.querySelector('.wel-x').addEventListener('click', closeWelcome);
 }
 
-// ── First-session hints (ONB-01, 2026-09-27) ──
-// AA Proof runs a tour; the training app had nothing, and the rules that make logging fast
-// lived two tabs away in the guide. Three hints instead, each shown where it applies, one at a
-// time, and gone for good once the athlete does the thing (or taps Got it): Start or Guided on
-// the session bar, a tick, an RPE. Not a tour, nothing over the work. <id>_onb holds which
-// are done and syncs, so a second phone does not teach them again. An athlete who has trained
-// before (a finished session, last time's weights, a later cycle) never sees them. The words
-// name real controls, like the guide (CNT-01): rename one and change ONB_TEXT with it.
+// ── The tour: Amir walks you through (ONB-01, 2026-09-27; grown into the tour 2026-12-06, course move step 11, Amir picked B) ──
+// AA Proof ran a tour; the training app had three hints. Now they are the middle of one tour: Home's Next up, the session bar, a tick,
+// an RPE, the rest, ← Home, and for a course buyer the safety question and the start button first. Nothing over the work, no dimmer:
+// a clay ring (.tour-ring, an outline, it never moves anything) is drawn round the REAL control and Amir's green tile sits right under
+// it in the page, with his photo, his words, dots for where you are and Skip tour. A step is finished by DOING it, never by reading, so
+// there is no Got it on a step. paintHints() shows the EARLIEST unseen step whose control is on the screen; a step whose thing got done
+// is marked seen even if it was never shown, and so is every step of the day's walk before it (a tick with no Start has passed the bar).
+// <id>_onb holds which are done and syncs, so a second phone does not teach them again. An athlete who has trained before (a finished
+// session, last time's weights, a later cycle) never sees it, and the coach's preview never does; the demos always do (everyone is new).
+// Each other tab (Progress, Library, Coach, Crew) explains itself once with ONE tile and a Got it (paintTabTile()), keys tab_*.
+// "Show me the tour again" in How the app works (onbReplay(), also ?tour=1) clears the keys. The words name real controls, like the
+// guide (CNT-01): rename one and change ONB_TEXT with it. docs/ref/program-app/39-first-session-hints-onb-01-2026-09-27.md.
+const ONB_TOUR = ['c-safe', 'c-run', 'open', 'bar', 'set', 'rpe', 'rest', 'home'];
+const ONB_CHAIN = ['open', 'bar', 'set', 'rpe'];   // the day's walk: doing one passes the ones before it
+const ONB_TABS = { plan: 'tab_plan', workouts: 'tab_library', notes: 'tab_coach', crew: 'tab_crew' };
 const ONB_TEXT = {
-  bar: () => 'Tap <b>Start</b> as you begin, so I know how long the session took. Or <b>Guided</b>: one set at a time, with your rest timed.',
-  // Worded for the row it sits under: no weight for a bodyweight move, no reps for a hold.
-  set: row => (row.querySelector('.ex-set-wbox') && row.querySelector('.ex-set-wbox').offsetParent
-      ? 'Weight in, set done: tap the <b>circle</b>.' : 'Set done? Tap the <b>circle</b>.')
-    + ' One tap means done as written.' + (row.querySelector('.ex-set-reps') ? ' Different reps? Type them first.' : ''),
-  rpe: () => 'How hard was that set? <b>10</b>: not one more rep. <b>8</b>: two left. I read every effort when I write your next cycle.'
+  'c-safe': () => 'One question before anything else. It keeps you safe.',
+  'c-run': () => {
+    let n = 16;
+    try { const r = courseRun(), w = r && courseWeeksOf((typeof DATA_SRC !== 'undefined' && DATA_SRC) || DATA, r); if (w && w.length) n = w.length; } catch (e) { /* the course's own 16 */ }
+    return 'Your ' + n + ' weeks start when you press this. Start on a day you can test.';
+  },
+  open: (go, test) => test
+    ? 'Your first session is a test day. Warm up, then the tests. I\'ll walk you through it.'
+    : 'Your first day is ready. Tap <b>' + esc(go) + '</b> and I\'ll show you the rest as you go.',
+  bar: () => 'Start the session. <b>Guided</b>: one set at a time, with your rest timed. Or <b>Start</b>, and tick as you go.',
+  // Worded for the row it sits under: no weight for a bodyweight move, no reps for a hold. In Guided the set is done with its own big button.
+  set: (row, guided) => {
+    const wt = row.querySelector('.ex-set-wbox') && row.querySelector('.ex-set-wbox').offsetParent;
+    return (guided ? (wt ? 'Weight in, then tap <b>Done · Start Rest ✓</b>.' : 'Set done? Tap <b>Done · Start Rest ✓</b>.')
+      : (wt ? 'Weight in, set done: tap the <b>circle</b>.' : 'Set done? Tap the <b>circle</b>.'))
+      + ' One tap means done as written.' + (row.querySelector('.ex-set-reps') ? ' Different reps? Type them first.' : '');
+  },
+  rpe: () => 'How hard was that set? <b>10</b>: not one more rep. <b>8</b>: two left. I read every effort when I write your next cycle.',
+  rest: guided => 'Your rest is timed. Wait for the beep, or tap <b>' + (guided ? 'Skip →' : '✕') + '</b> when you\'re ready.',
+  home: () => 'Need your phone? <b>← Home</b> keeps the clock running. Come back and finish when you\'re done.',
+  // Each tab, once, in what it really holds.
+  tab_plan: () => 'This is your cycle: the weeks, your records and your weight. Come back after a session and it fills in.',
+  tab_library: () => 'Sessions to train, the Playbook to read, and every exercise with how to do it. Your own programme stays on Home.',
+  tab_coach: () => 'This is me. Message me on WhatsApp, read my notes on your cycle, or open How the app works if anything is unclear.',
+  tab_crew: () => 'This is the crew\'s place: what everyone did in the last 7 days, their posts and photos, and the board. You choose what they see of you.'
 };
 function onbKey() { return ATHLETE_ID + '_onb'; }
 function onbState() {
   try { const o = JSON.parse(localStorage.getItem(onbKey()) || '{}'); return (o && typeof o === 'object') ? o : {}; }
   catch (e) { return {}; }
 }
-function onbSeen(k) {
+function onbSeenMany(ks) {
+  if (window.IS_PREVIEW || !ATHLETE_ID) return;
   const o = onbState();
-  if (o[k]) return;
-  o[k] = 1;
+  let fresh = false;
+  ks.forEach(k => { if (!o[k]) { o[k] = 1; fresh = true; } });
+  if (!fresh) return;
   try { localStorage.setItem(onbKey(), JSON.stringify(o)); } catch (e) { /* storage full: it shows again */ }
+}
+function onbSeen(k) { onbSeenMany([k]); }
+// A step of the day's walk is done: so are the ones before it.
+function onbDone(k) { const i = ONB_CHAIN.indexOf(k); onbSeenMany(i < 0 ? [k] : ONB_CHAIN.slice(0, i + 1)); }
+// This athlete's tour: a buyer of the course adds the safety question, and with a run to start, the start button.
+function onbTourList() {
+  return ONB_TOUR.filter(k => k === 'c-safe' ? courseEdition() : k === 'c-run' ? !!courseRun() : true);
 }
 // Trained before? Then there is nothing to teach. The demo is always someone new.
 function onbVeteran() {
@@ -10381,48 +10450,171 @@ function onbVeteran() {
       && /"lw":"[^"]/.test(localStorage.getItem(k) || ''));
   } catch (e) { return false; }
 }
-function dropHint() { const el = document.getElementById('onbHint'); if (el) el.remove(); }
-// Called whenever the day's state moves: progress, the clock, a card opened or closed, an
-// RPE, Guided opened or closed. Cheap, and it only moves the one element when it must.
-function paintHints(day) {
-  if (window.IS_PREVIEW || !ATHLETE_ID || !DATA || day == null) return;
-  day = String(day);
-  let o = onbState();
-  if (o.bar && o.set && o.rpe) { dropHint(); return; }
-  if (onbVeteran()) { ['bar', 'set', 'rpe'].forEach(onbSeen); dropHint(); return; }
-  const content = document.getElementById('day' + day);
-  if (!content) return;
-  // Done the thing? Then its hint has done its job, shown or not (Guided counts too).
-  const t = loadTimer(day);
-  if (!o.bar && t && t.sessionStart) onbSeen('bar');
-  if (!o.set && content.querySelector('.ex-set-row.done')) onbSeen('set');   // a set, not a warm-up tick
-  if (!o.rpe && content.querySelector('.rpe-btn.selected')) onbSeen('rpe');
-  o = onbState();
-  const dv = document.getElementById('day-view');
-  if (!dv || dv.hidden || !content.classList.contains('active') || (typeof STEP !== 'undefined' && STEP)) { dropHint(); return; }
-  // The one that applies where the athlete is, the most immediate first.
-  const openCard = '.checklist-item:not(.collapsed) ';
-  let want = null, row;
-  if (!o.rpe && (row = content.querySelector(openCard + '.ex-set-row.rpe-open'))) want = { k: 'rpe', at: row };
-  else if (!o.set && (row = content.querySelector(openCard + '.ex-set-row.live'))) want = { k: 'set', at: row };
-  else if (!o.bar && !(t && t.finished) && (row = document.getElementById('timer-' + day))) want = { k: 'bar', at: row };
-  if (!want) { dropHint(); return; }
-  let el = document.getElementById('onbHint');
-  if (el && el.dataset.k === want.k && el.previousElementSibling === want.at) return;   // already there
+// The ring: one class on one real control. An outline, so it never changes layout.
+function onbRing(el) {
+  document.querySelectorAll('.tour-ring').forEach(x => { if (x !== el) x.classList.remove('tour-ring'); });
+  if (el) el.classList.add('tour-ring');
+}
+function onbRestRoom() { const ov = document.getElementById('timerOverlay'); if (ov) ov.classList.toggle('has-tour', !!ov.querySelector('.timer-paper > .onb-hint')); }   // the rest screen leaves room for the tile
+function dropHint() { const el = document.getElementById('onbHint'); if (el) el.remove(); onbRing(null); onbRestRoom(); }
+function onbSkipTour() { onbSeenMany(ONB_TOUR); dropHint(); }
+// "Show me the tour again" (How the app works) and ?tour=1: every key cleared, the tab tiles too, and Home. `replay` lets a veteran see it.
+function onbReplay(quiet) {
+  if (window.IS_PREVIEW || !ATHLETE_ID) return;
+  const o = onbState();
+  ONB_TOUR.concat(Object.keys(ONB_TABS).map(k => ONB_TABS[k])).forEach(k => { delete o[k]; });
+  o.replay = 1;
+  try { localStorage.setItem(onbKey(), JSON.stringify(o)); } catch (e) { /* storage full */ }
+  _tabTile = null;
+  document.querySelectorAll('.onb-tab').forEach(e => e.remove());
   dropHint();
+  if (!quiet) closeHistorySheet();
+  goTo('home');
+  paintHints(null);
+}
+window.onbReplay = onbReplay;
+// Where a step's control is on the screen that is up, or null. { at: the element the tile goes after (where 'prepend': into), ring, args: the words' arguments,
+// sig: what the words depend on, nn: no notch }.
+function onbTarget(k, ctx, day, content, t, o) {
+  const $ = id => document.getElementById(id), q = (r, s) => r && r.querySelector(s);
+  if (ctx === 'gate') {
+    const b = k === 'c-safe' ? $('cs-none') : k === 'c-run' ? q($('hist-overlay'), '#cs-startrun:not([data-restart])') : null;
+    return b ? { at: b, ring: b, args: [] } : null;
+  }
+  if (ctx === 'rest') {
+    const guided = typeof timerOnComplete !== 'undefined' && !!timerOnComplete;
+    if (k === 'rpe') { const tl = $('timerLog'), r = tl && !tl.hidden && tl.querySelector('.tl-rpe'); return r ? { at: tl, ring: r, args: [] } : null; }
+    if (k === 'rest') { const b = guided ? $('timerCloseBtn') : $('timerXBtn'), p = q($('timerOverlay'), '.timer-paper'); return b && !b.hidden && p ? { at: p, ring: b, where: 'prepend', args: [guided], sig: guided ? 'g' : 'l', nn: !guided } : null; }
+    return null;
+  }
+  if (ctx === 'guided') {
+    const item = STEP.seq[STEP.pos];
+    if (!item || item.group || !STEP.homeDetail) return null;
+    const row = currentStepRow();
+    if (!row) return null;
+    if (k === 'rpe') { const r = !item.circuit && row.classList.contains('rpe-open') && row.querySelector('.ex-set-rpe'); return r ? { at: row, ring: r, args: [] } : null; }
+    if (k === 'set' && !item.circuit && !stepDone(item)) { const b = q($('step-footer'), '.step-primary-btn'); return b ? { at: row, ring: b, args: [row, true], sig: 'g', nn: true } : null; }
+    return null;
+  }
+  if (ctx === 'day') {
+    const openCard = '.checklist-item:not(.collapsed) ', bar = $('timer-' + day);
+    if (k === 'bar') {
+      if (!bar || (t && (t.finished || t.sessionStart))) return null;
+      const b = q(bar, '.session-timer-btn.guided') || q(bar, '.session-timer-btn');
+      return b ? { at: bar, ring: b, args: [], sig: b.classList.contains('guided') ? 'g' : 's' } : null;
+    }
+    if (k === 'set') { const row = q(content, openCard + '.ex-set-row.live'), c = q(row, '.ex-set-check'); return c ? { at: row, ring: c, args: [row, false] } : null; }
+    if (k === 'rpe') { const row = q(content, openCard + '.ex-set-row.rpe-open'), r = q(row, '.ex-set-rpe'); return r ? { at: row, ring: r, args: [] } : null; }
+    if (k === 'home') {
+      if (!bar || !bar.classList.contains('slim') || !o.set) return null;
+      const b = q(bar, '.session-timer-leave');
+      return b ? { at: bar, ring: b, args: [] } : null;
+    }
+    return null;
+  }
+  if (ctx === 'home' && k === 'open') {
+    const hero = document.querySelector('#home-overview .dc-hero:not(.is-live)'), go = q(hero, '.dc-go');
+    if (!go || courseGoWord(false)) return null;   // while the course waits for an answer the button says something else
+    const dd = typeof dayDataOf === 'function' ? dayDataOf(hero.dataset.dc) : null, test = !!(dd && dd.testDay === true);
+    const label = String((go.firstChild && go.firstChild.textContent) || go.textContent || '').trim();
+    return { at: hero, ring: go, args: [label, test], sig: label + (test ? '|t' : '') };
+  }
+  return null;
+}
+// Called whenever the day's state moves: progress, the clock, a card opened or closed, an RPE, Guided, the rest, the sheets of the
+// course, Home drawn. Cheap, and it only moves the one element when it must. `day` may be null: then it is the open day, or none.
+function paintHints(day) {
+  if (window.IS_PREVIEW || !ATHLETE_ID || !DATA) return;
+  const list = onbTourList();
+  let o = onbState();
+  if (list.every(k => o[k])) { dropHint(); return; }
+  if (onbVeteran() && !o.replay) { onbSeenMany(ONB_TOUR); dropHint(); return; }
+  const $ = id => document.getElementById(id);
+  const dv = $('day-view'), dvOn = !!(dv && !dv.hidden);
+  if (day == null && dvOn) { const dc = dv.querySelector('.day-content.active'); if (dc) day = dc.id.slice(3); }
+  day = day == null ? null : String(day);
+  const content = day != null ? $('day' + day) : null;
+  const t = day != null ? loadTimer(day) : null;
+  // Done the thing? Then its step has done its job, shown or not (Guided counts too).
+  if (!o['c-safe'] && courseEdition() && safetyState() !== 'open') onbSeen('c-safe');
+  if (!o['c-run'] && courseRun() && courseRunState() !== 'before') onbSeen('c-run');
+  if (content) {
+    // Guided carries the card's rows over to its own screen while it is open: look there too.
+    const roots = [content]; if (typeof STEP !== 'undefined' && STEP && String(STEP.day) === day) roots.push($('step-scroll'));
+    const has = sel => roots.some(r => r && r.querySelector(sel));
+    if (dvOn && content.classList.contains('active')) onbDone('open');   // a day view is open
+    if (t && t.sessionStart) onbDone('bar');
+    if (has('.ex-set-row.done')) onbDone('set');   // a set, not a warm-up tick
+    if (has('.rpe-btn.selected')) onbDone('rpe');
+    if (t && t.finished) onbSeen('home');
+  }
+  o = onbState();
+  if (list.every(k => o[k])) { dropHint(); return; }
+  // What is on top: the rest, the course's sheets, Guided, a day, Home.
+  const ov = $('timerOverlay'), hist = $('hist-overlay'), home = $('home-overview'), sh = $('screen-home');
+  const ctx = ov && ov.classList.contains('visible') ? 'rest'
+    : hist && hist.classList.contains('visible') && hist.querySelector('#cs-none, #cs-startrun') ? 'gate'
+    : typeof STEP !== 'undefined' && STEP && $('stepOverlay').classList.contains('visible') ? 'guided'
+    : dvOn && content && content.classList.contains('active') ? 'day'
+    : !dvOn && sh && sh.classList.contains('active') && home && !home.hidden ? 'home' : '';
+  let want = null, tg;
+  if (ctx) for (const k of list) { if (!o[k] && (tg = onbTarget(k, ctx, day, content, t, o))) { want = Object.assign({ k }, tg); break; } }
+  if (!want) { dropHint(); return; }
+  const idx = list.indexOf(want.k);
+  let el = $('onbHint');
+  const sig = want.k + '|' + (want.sig || '');
+  onbRing(want.ring);
+  if (el && el.dataset.sig === sig && (want.where === 'prepend' ? want.at.firstElementChild === el : want.at.nextElementSibling === el)) return;   // already there
+  dropHint();
+  onbRing(want.ring);
   el = document.createElement('div');
   el.id = 'onbHint';
   el.className = 'onb-hint';
   el.dataset.k = want.k;
+  el.dataset.sig = sig;
+  if (want.nn) el.dataset.nn = '1';
   el.setAttribute('role', 'note');
-  // Amir's photo, the one the week note signs with (Centre Court, P66): the hint is his voice.
+  // Amir's photo, the one the week note signs with (Centre Court, P66): the tile is his voice.
   el.innerHTML = `<span class="wn-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span>`
-    + `<p>${ONB_TEXT[want.k](want.at)}</p><button type="button" class="onb-hint-ok">Got it</button>`;
+    + `<div class="onb-body"><p>${ONB_TEXT[want.k].apply(null, want.args)}</p><div class="onb-foot">`
+    + `<span class="onb-dots" aria-hidden="true">${list.map((x, i) => `<i class="${i < idx ? 'done' : i === idx ? 'on' : ''}"></i>`).join('')}</span>`
+    + `<span class="sr-only">Step ${idx + 1} of ${list.length}</span>`
+    + `<button type="button" class="onb-skip">Skip tour</button></div></div>`;
   el.addEventListener('click', e => e.stopPropagation());   // a tap on it never folds the card under it
-  el.querySelector('.onb-hint-ok').addEventListener('click', () => { onbSeen(want.k); dropHint(); paintHints(day); });
-  want.at.after(el);
+  el.querySelector('.onb-skip').addEventListener('click', onbSkipTour);
+  if (want.where === 'prepend') want.at.prepend(el); else want.at.after(el);
+  onbRestRoom();
+  // The course's sheet is a long scroll with its button at the foot (Start week 0 today): bring the button and its tile into view.
+  if (ctx === 'gate' && el.getBoundingClientRect().bottom > innerHeight - 8) want.ring.scrollIntoView({ block: 'center' });
 }
 window.paintHints = paintHints;
+// The first time Progress, Library, Coach or Crew opens: ONE tile at the top of it, with Got it, and never again (a veteran, the preview: none).
+// It is marked seen when Got it is tapped or the athlete leaves the tab.
+let _tabTile = null;
+function onbTabLeave(screen) {
+  if (_tabTile && ONB_TABS[screen] !== _tabTile) { onbSeen(_tabTile); _tabTile = null; }
+  document.querySelectorAll('.onb-tab').forEach(e => { if (e.dataset.k !== ONB_TABS[screen]) e.remove(); });
+}
+function paintTabTile(screen) {
+  const key = ONB_TABS[screen];
+  document.querySelectorAll('.onb-tab').forEach(e => e.remove());
+  if (!key || window.IS_PREVIEW || !ATHLETE_ID || !DATA) return;
+  const o = onbState();
+  if (o[key]) return;
+  if (onbVeteran() && !o.replay) { onbSeenMany(Object.keys(ONB_TABS).map(s => ONB_TABS[s])); return; }
+  const head = { plan: '#cycle-card-wrap', workouts: '#screen-workouts .lib-head', notes: '#screen-notes .coach-head', crew: '#screen-crew .crew-head' }[screen];
+  const at = document.querySelector(head);
+  if (!at) return;
+  const el = document.createElement('div');
+  el.className = 'onb-hint onb-tab';
+  el.dataset.k = key;
+  el.setAttribute('role', 'note');
+  el.innerHTML = `<span class="wn-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span>`
+    + `<p>${ONB_TEXT[key]()}</p><button type="button" class="onb-hint-ok">Got it</button>`;
+  el.querySelector('.onb-hint-ok').addEventListener('click', () => { onbSeen(key); _tabTile = null; el.remove(); });
+  if (screen === 'plan') at.before(el); else at.after(el);
+  _tabTile = key;
+}
 
 // The picture of a cycle: its FAMILY's file (see cycleArt()), never its name. The cover on Progress and the archive's cover use it.
 function cycleArtUrl(cycle) {
@@ -11836,6 +12028,7 @@ function paintWeek() {
   }
   paintLiveClocks();
   markSuggestedDay();
+  paintHints(null);   // the tour's first step sits under Next up, which was just drawn again
   paintCycleCard();   // the history may just have arrived (the card is on Progress)
   paintBetweenFold();
   paintHold();        // Hold Serve's next step follows the week's count (and between cycles, its count waits)
@@ -11930,11 +12123,17 @@ function openDayView(dayId) {
   renderTimer(String(dayId));   // the bar as of now (the week's limits row may have changed since boot)
   paintWeekTargets(String(dayId)).forEach(c => { if (c._paintSets) c._paintSets(); });   // and the colours' target
   paintLastWord(String(dayId));   // The Last Word on a day finished today (#140); otherwise LIB-01's sore row
+  paintHints(String(dayId));   // the tour: a day opened is its first step done
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 // Return from a day's workout back to the home overview.
 function closeDayView() {
+  // ← Home with a set logged and the clock running is the tour's last step done (the tour: home).
+  try {
+    const dv0 = document.getElementById('day-view'), dc0 = dv0 && !dv0.hidden && dv0.querySelector('.day-content.active');
+    if (dc0 && !window.IS_PREVIEW) { const d0 = dc0.id.slice(3), t0 = loadTimer(d0); if (t0 && t0.sessionStart && dc0.querySelector('.ex-set-row.done')) onbSeen('home'); }
+  } catch (e) { /* the tour never stops Home */ }
   dropClockOffer();
   if (window.maybeOfferInstall && maybeOfferInstall.waiting) setTimeout(maybeOfferInstall, 900);   // the install ask that waited for the day to close (B24)
   const ov = document.getElementById('home-overview');
@@ -13594,6 +13793,7 @@ const SUB_FROM = {};
 function subBack(screen) { goTo(SUB_FROM[screen] === 'home' ? 'home' : 'plan'); }
 window.subBack = subBack;
 function goTo(screen, historyId, keepContent) {
+  onbTabLeave(screen);   // the tab tile that was up is done with (the tour's)
   dropClockOffer();
   stopInlineVideos();
   if (screen !== 'workout') _wsReturn = null;
@@ -13696,6 +13896,8 @@ function goTo(screen, historyId, keepContent) {
 
   if (libBack) { const y = _libScrollY; _libScrollY = null; window.scrollTo(0, y); }
   else window.scrollTo(0, 0);
+  paintTabTile(screen);   // Progress, Library, Coach, Crew: ONE tile, the first time (the tour)
+  if (screen === 'home') paintHints(null);
 }
 
 // ── BACK CLOSES THE TOP LAYER (NAV-01, 2026-09-26) ────────────────────────
@@ -19858,6 +20060,7 @@ function openSafetyGate() {
   if (!m) return;
   m.querySelector('#cs-none').addEventListener('click', () => safetyAnswer('none'));
   m.querySelector('#cs-yes').addEventListener('click', () => safetyAnswer('yes'));
+  paintHints(null);   // the tour's first step for a buyer: the ring on None of these, let's start
 }
 function openHoldSheet() {
   const st = startOf();
@@ -19944,6 +20147,7 @@ function openStartPage(part) {
   if (ch) ch.addEventListener('click', () => { startGate.after = null; openSafetyGate(); });
   const at = part === 'flags' ? '#cs-flags' : part === 'safety' ? '#cs-f-safety' : part === 'whofor' ? '#cs-f-whofor' : part === 'u16' ? '#cs-f-u16' : part === 'howto' ? '#cs-howto' : '';
   if (at) setTimeout(() => { const t = m.querySelector(at); if (t) t.scrollIntoView({ block: 'start' }); }, 60);
+  paintHints(null);   // the tour's second step for a buyer: the ring on Start week 0 today
 }
 // The account's row, next to Your version. Nothing for a programme with no start page.
 function courseDoorHTML() {
@@ -29349,6 +29553,7 @@ function showTimer(secs, name, onComplete, ctx) {
   paintRestSound();
   // resetTimer() refreshes display + ring using the new timerDuration
   resetTimer();
+  paintHints(timerCtx && timerCtx.card ? timerCtx.card.dataset.day : STEP ? STEP.day : null);   // the tour: the rest, and Guided's effort keys
 }
 
 // ── Minimise (Amir, 2026-11-02: "add a minimise function to rest timer, so the athlete can minimise the rest, and check other training
@@ -29410,6 +29615,7 @@ function paintRestMini() {
 function closeTimer() {
   clearTimeout(timerGoTimeout); timerGoTimeout = null;
   _restGameWant = null;
+  if (document.getElementById('timerOverlay').classList.contains('visible') || timerMini) onbSeen('rest');   // the rest ended or was skipped (the tour)
   document.getElementById('timerOverlay').classList.remove('visible');   // first, so a closing game's onClose does not pull focus to the door
   hideRestMini();
   closeRestGames();
@@ -29417,6 +29623,7 @@ function closeTimer() {
   // Fires once, whether the rest ran out on its own or Skip/Close ended it early. Only
   // ever set by openTimerAuto (Guided Mode), so the manual Rest button never triggers this.
   if (timerOnComplete) { const fn = timerOnComplete; timerOnComplete = null; fn(); }
+  paintHints(null);   // the tile that was in the rest screen goes; the next step (← Home) may come
 }
 
 // +15s while resting. Bumps the duration up to match so the ring never shows more than
@@ -30025,12 +30232,11 @@ function openStepMode(day) {
   let pos = seq.findIndex(it => !stepDone(it));
   if (pos < 0) pos = seq.length - 1;
   STEP = { day, seq, pos, homeCard: null, homeDetail: null };
-  onbSeen('bar');                  // Guided is one of the two things the bar's hint asks for
+  onbDone('bar');                  // Guided is one of the two things the bar's step asks for
   document.getElementById('stepOverlay').classList.add('visible');
   document.body.style.overflow = 'hidden';
   guidedWake(true);                // the screen stays on until Guided closes
-  paintHints(day);                 // no hints inside Guided
-  renderStep();
+  renderStep();                    // and the tour's set step inside it (renderStep() paints it)
 }
 
 // Puts the currently-relocated .ex-detail back on its own card, exactly where
@@ -30113,6 +30319,7 @@ function renderStep() {
     const rr = row.getBoundingClientRect(), sr = scroll.getBoundingClientRect();
     if (rr.bottom > sr.bottom - 8) scroll.scrollTop += Math.ceil(rr.bottom - sr.bottom + 12);
   }
+  paintHints(STEP.day);   // the tour's set step, under the row this step is on
 }
 
 // ── THE WARM-UP'S CLOCK (course move, step 3, STEP-03; direction A, Amir 2026-12-03: "go with your picks", and "only when written") ──
@@ -30206,6 +30413,7 @@ function renderGroupStep(item, scroll) {
   paintStepAbout();
   renderStepFooter();
   scroll.scrollTop = 0;
+  paintHints(day);
 }
 
 // The relocated .ex-detail for the current exercise is STEP.homeDetail, not something
@@ -30380,6 +30588,7 @@ function paintTimerLog(row, item) {
       if (navigator.vibrate) navigator.vibrate(8);
       draw();
     }));
+    paintHints(STEP ? STEP.day : null);   // the tour: the effort keys were drawn again, so the ring goes back on them
   }
   draw();
   tl.dataset.ready = '1';
@@ -30408,6 +30617,7 @@ function paintRoundLog(row, item) {
       if (navigator.vibrate) navigator.vibrate(8);
       draw();
     }));
+    paintHints(STEP ? STEP.day : null);
   }
   draw();
   tl.dataset.ready = '1';

@@ -1,0 +1,36 @@
+{
+  "area": "Course move, step 11 (2026-12-06): the tour, Amir walks you through (ONB_TEXT, paintHints(), the tab tiles, the replay row in How the app works). Each sentence is cut where a bold control name sits, so every piece is its own line, written to read in order right to left. Formal (شما), plain words, short sentences; the old hint words around them (\"One tap means done as written\") stay as they were written, informal (farsi-app.md: only new text is formal). Drafts until Amir has read them.",
+  "exact": {
+    "One question before anything else. It keeps you safe.": "یک سؤال، قبل از هر چیز دیگر. برای ایمنی شماست.",
+    "Your first day is ready. Tap": "روز اول شما آماده است. روی",
+    "and I'll show you the rest as you go.": "بزنید تا بقیه را در مسیر نشانتان بدهم.",
+    "Your first session is a test day. Warm up, then the tests. I'll walk you through it.": "اولین جلسهٔ شما یک روز تست است. گرم کنید، بعد تست‌ها. من قدم‌به‌قدم همراهتان هستم.",
+    "Start the session.": "جلسه را شروع کنید.",
+    ": one set at a time, with your rest timed. Or": ": یک ست در هر نوبت، با استراحتِ زمان‌دار. یا",
+    ", and tick as you go.": "، و هر چه جلو می‌روید تیک بزنید.",
+    "Weight in, then tap": "وزنه را نوشتید؟ بعد روی",
+    "Set done? Tap": "ست تمام شد؟ روی",
+    "Your rest is timed. Wait for the beep, or tap": "استراحت شما زمان‌دار است. منتظر صدای بوق بمانید، یا روی",
+    "when you're ready.": "بزنید، وقتی آماده بودید.",
+    "Need your phone?": "گوشی‌تان را لازم دارید؟",
+    "keeps the clock running. Come back and finish when you're done.": "ساعت را روشن نگه می‌دارد. برگردید و وقتی تمام کردید، جلسه را پایان دهید.",
+    "Skip tour": "رد کردن راهنما",
+    "This is your cycle: the weeks, your records and your weight. Come back after a session and it fills in.": "این دورهٔ شماست: هفته‌ها، رکوردها و وزن شما. بعد از هر جلسه برگردید تا پر شود.",
+    "Sessions to train, the Playbook to read, and every exercise with how to do it. Your own programme stays on Home.": "جلسه‌هایی برای تمرین، راهنمای بازی برای خواندن، و همهٔ حرکت‌ها با روش انجامشان. برنامهٔ خودتان در خانه می‌ماند.",
+    "This is me. Message me on WhatsApp, read my notes on your cycle, or open How the app works if anything is unclear.": "این من هستم. در واتس‌اپ به من پیام بدهید، یادداشت‌هایم دربارهٔ دورهٔ شما را بخوانید، یا اگر جایی روشن نیست «اپ چطور کار می‌کنه» را باز کنید.",
+    "This is the crew's place: what everyone did in the last 7 days, their posts and photos, and the board. You choose what they see of you.": "اینجا جای تیم است: کار همه در ۷ روز گذشته، پست‌ها و عکس‌هایشان، و جدول. شما انتخاب می‌کنید تیم چه چیزی از شما ببیند.",
+    "Show me the tour again": "راهنما را دوباره نشانم بده",
+    "A short walk through your first session.": "یک دور کوتاه روی اولین جلسهٔ شما."
+  },
+  "patterns": [
+    [
+      "Your (\\d+) weeks start when you press this\\. Start on a day you can test\\.",
+      "{n1} هفتهٔ شما وقتی شروع می‌شود که این دکمه را بزنید. از روزی شروع کنید که بتوانید تست بدهید."
+    ],
+    [
+      "Step (\\d+) of (\\d+)",
+      "مرحلهٔ {n1} از {n2}"
+    ]
+  ],
+  "keep": []
+}

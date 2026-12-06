@@ -753,6 +753,9 @@ moment) is the earlier pitch *The lesson arrives when it matters*, not a new ide
 | 200 | Minutes Per Week | Day minutes per week (`rx.weeks`-style on the day), so a deload week shows its shorter time instead of the longest week's | COURSE | pitched 2026-12-06 (from the course move's step 10) |
 | 201 | The Course Teaches the Spine | The course's no-equipment and under-16 lines go into the Spine as drafts for Amir's Save, so every athlete's About sheet gains them | COURSE | pitched 2026-12-06 (from the course move's step 10) |
 | 202 | Read Your Card, Again | Rewrite the course-only lesson "read your card" for program.html's card (it still describes the old course app) | COURSE | pitched 2026-12-06 (from the course move's step 10) |
+| 203 | The Tour Knows Your Day | The test-day tile names the day's real tests and their count from the programme, and the first gym day names its first lift | COURSE | pitched 2026-12-06 (from the course move's step 11) |
+| 204 | Tour Finish Line | When the last step is done, one line on the finish card: "That's the app. The rest is training." with a tick, so the tour has an end | COURSE | pitched 2026-12-06 (from the course move's step 11) |
+| 205 | Who Skipped the Tour | coach.html shows which new athletes skipped the tour or stopped at a step, so Amir knows whom to message in week 1 | COURSE | pitched 2026-12-06 (from the course move's step 11) |
 
 ## Grown out of deep-dives
 

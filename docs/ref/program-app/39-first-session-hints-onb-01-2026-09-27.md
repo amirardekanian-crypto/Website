@@ -1,28 +1,37 @@
-## 💡 First-session hints (ONB-01, 2026-09-27)
+## 💡 First-session hints, now the tour (ONB-01, 2026-09-27; the tour 2026-12-06)
 
-AA Proof runs a tour; the training app, the paid product, had nothing, and the rules that make logging fast
-lived only in the guide, two tabs away. Now three hints, `paintHints(day)` in `program.html`:
+**2026-12-06, course move step 11 (Amir picked B, "Amir walks you through"; board claude.ai/artifact/HXokbyL3TFCpAdZmbDo3jg):** the
+three first-session hints became the middle of one short tour. Same names (`ONB_TEXT`, `paintHints()`, `onbSeen()`, `onbVeteran()`, the
+synced `<id>_onb`), same look, more steps. Check: `scripts/headless/tour.js` (walks it by doing it; fails when a step's control is missing).
 
-| Hint | Shows | Says | Gone when |
+**No dimmer, nothing over the work.** On a step a clay ring (`.tour-ring`, an outline, never moves anything) sits on the REAL control and
+Amir's green tile (his photo `.wn-av`, his words with the controls bold, dots for where you are, **Skip tour** in mint) goes right under it
+in the page. A step is finished by doing it; there is no Got it on a step.
+
+| Step | Where | Ring on | Done when |
 |---|---|---|---|
-| `bar` | under the session bar, while the day is not started | *Tap **Start** as you begin, so I know how long the session took. Or **Guided**: one set at a time, with your rest timed.* | the clock starts, or Guided opens |
-| `set` | under the first set to do, on an open card | *Weight in, set done: tap the **circle**. One tap means done as written. Different reps? Type them first.* (no weight on a bodyweight move, no reps on a hold) | a set is ticked (a warm-up tick does not count) |
-| `rpe` | under a set's How hard? strip when it opens | *How hard was that set? **10**: not one more rep. **8**: two left. I set your weights from it.* | an RPE is picked |
+| `c-safe` (course buyers) | the safety gate | **None** | answered |
+| `c-run` (a buyer with a run) | the start page | **Start week 0 today** | the run started |
+| `open` | Home's Next up | **Open Day N** (a test day gets its own words) | a day view opens |
+| `bar` | the session bar, not started | **Guided** | the clock starts |
+| `set` | the live set, in the list or in Guided | the circle / Guided's **Done · Start Rest ✓** | a working set ticked |
+| `rpe` | How hard?, in the list, Guided or the rest screen's log | the 6–10 keys | an RPE picked |
+| `rest` | the rest screen | **Skip →** (Guided) or **✕** (the list's timer) | the rest ends |
+| `home` | the slim bar, after a set | **← Home** | tapped, or the session finished |
 
-- **One at a time, in the flow**, never over the work: the one that applies where the athlete is, the most
-  immediate first (`rpe`, then `set`, then `bar`). **Got it** retires one too. A tap on a hint never folds the
-  card under it. None inside Guided, none on Home.
-- **Once per athlete, not per phone**: `<id>_onb` (`{bar, set, rpe}`) syncs with the progress.
-- **Never for someone who has trained**: a later cycle (`currentCycleIndex > 0`), a finished session
-  (`hasFinishedASession()`), or last time's weights on the phone mark all three done at once. Never in the coach
-  preview; always in the demo, where everyone is new.
-- The words name real controls, like the guide (CNT-01): rename Start, Guided or the circle and change
-  `ONB_TEXT` in the same PR.
-- **The look** (Centre Court, A's P66, 2026-10-12): a green tile with Amir's photo (the week note's `.wn-av`, so the
-  hint is his voice), his words in white with the named controls bold, **GOT IT** in mint, and a notch pointing at
-  what it explains: under Start's middle for `bar` (the hint sits under the green bar, on the paper), at the set's
-  circle for `set`, at the 6 to 10 keys for `rpe`. Move the circle or the keys and re-aim the notch in the Centre
-  Court block.
+- **Which one shows** (`onbTarget()`): the earliest unseen step of this athlete's list (`onbTourList()`) whose control is on the screen
+  on top (rest, the course's sheet, Guided, a day, Home). Doing a step marks it seen, shown or not, and so does every step of the day's
+  walk before it (`ONB_CHAIN`, `onbDone()`): a tick with no Start has passed the bar.
+- **Never** in the coach's preview; **never** for someone who has trained (a later cycle, a finished session, last time's weights);
+  **always** in the demos. **Skip tour** marks every step seen. A tap on the tile never folds the card under it.
+- **Each other tab explains itself once** (`paintTabTile()`, keys `tab_plan`, `tab_library`, `tab_coach`, `tab_crew`): one tile at the top
+  of Progress, Library, Coach or Crew, the only tiles with **Got it**; seen on Got it or on leaving the tab.
+- **Replay**: How the app works → **Show me the tour again** (`onbReplay()`), and `?tour=1`: every key cleared, a `replay` flag so a
+  veteran sees it too, then Home.
+- The words name real controls (CNT-01): rename Start, Guided, the circle, Skip or ← Home and change `ONB_TEXT` in the same PR.
+  Farsi: `scripts/i18n/fa/45-course-tour.json` (drafts until Amir reads them).
+- The look is the hint's (Centre Court, A's P66, 2026-10-12): a green tile, white words, mint foot, a notch at the control (none where
+  the control is at the screen's edge: Guided's footer button, the list timer's ✕).
 
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*

@@ -720,7 +720,8 @@
 //      course account), starts the run with Start week 0 today on the start page (course_start_run; Start again after the last week), sees one line on Home's This Week with the 85% count (done of the target, missed, on track / at risk / guarantee missed),
 //      opens its sheet (the weeks, the four rule lines, Pause by course_pause) and is shut out cleanly when Amir revokes the account (the plan copy and the course's offline copy go; the sign-in screen says there is no access). All of it only in the
 //      course edition with a run: a 1:1 athlete and both demos see no change except the sign-in field's label.
-const CACHE = 'aap-v328';
+// v329: program.html and i18n-fa.js (?v=62) changed (2026-12-06, course move step 11; Amir: "Build B", Amir walks you through): the first-session hints grow into one short tour (a clay ring on the real control and his tile under it), each other tab explains itself once, and How the app works offers Show me the tour again.
+const CACHE = 'aap-v329';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -767,7 +768,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=18',
-  '/assets/js/i18n-fa.js?v=61',
+  '/assets/js/i18n-fa.js?v=62',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',
