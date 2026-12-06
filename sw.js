@@ -726,7 +726,8 @@
 // v332: program.html changed (2026-12-06, course move step 12): a course buyer's sign-in finds their programme (athleteFromSession() asks stage139 my_athlete_id() when there is no identity row).
 // v333: program.html and i18n-fa.js (?v=65) changed (2026-12-06, course move step 12; Amir: "A: tests replace Court B"): no Week 0, the course trains from week 1 and its test day takes Court B's place in weeks 1 (a practice day, `practice: true`, whose numbers never count) and 2 (`baseline: true`, the start numbers); Start week 1 today; the jump-and-reach card takes the standing reach off a chalk mark.
 // v334: program.html changed (2026-12-06, course move step 12, the side by side's bug E): a test card counts tries ("1 try", not "1 sets"), a course sheet is named by its own title for screen readers, and a new account sees no news from before it was made.
-const CACHE = 'aap-v334';
+// v335: program.html changed (2026-12-06, course move step 12, Amir's "Build A"): before the start Home is block 1's cover with Start week 1 today on it; i18n-fa.js ?v=66 (49-course-home-cover.json)
+const CACHE = 'aap-v335';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -773,7 +774,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=18',
-  '/assets/js/i18n-fa.js?v=65',
+  '/assets/js/i18n-fa.js?v=66',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

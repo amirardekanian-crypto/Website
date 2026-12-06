@@ -126,10 +126,14 @@ async function suite() {
         const before = runProg(H, { k: null }), after = runProg(H, { k: 0 });
         const { ctx, p } = await open(before, [], { init: initFor({ after }) });
         await appUp(p);
-        const home = await p.evaluate(async () => { goTo('home'); await new Promise(r => setTimeout(r, 300)); return { line: (document.querySelector('#home-before p') || {}).textContent, link: (document.getElementById('home-before-go') || {}).textContent,
-          rows: document.querySelectorAll('#home-overview .dc-row, #home-overview .dc-hero').length, guar: !!document.getElementById('home-guar'), sum: (document.getElementById('home-week-sum') || {}).textContent, door: !!document.getElementById('home-week-door') }; });
-        note('start-run', home.line === 'Your course starts when you press Start week 1 on the start page.' && home.link === 'Open the start page', 'before the start Home says one line and has the link: ' + J(home));
+        const home = await p.evaluate(async () => { goTo('home'); await new Promise(r => setTimeout(r, 300)); return { line: (document.querySelector('#home-before .day-card-name') || {}).textContent, link: (document.getElementById('home-before-go') || {}).textContent,
+          btn: (document.getElementById('home-startrun') || {}).textContent, pic: (document.querySelector('#home-before .cm-banner-img') || {}).getAttribute ? document.querySelector('#home-before .cm-banner-img').getAttribute('src') : '',
+          rows: document.querySelectorAll('#home-overview .dc-row, #home-overview .dc-hero:not(#home-before)').length, guar: !!document.getElementById('home-guar'), sum: (document.getElementById('home-week-sum') || {}).textContent, door: !!document.getElementById('home-week-door') }; });
+        note('start-run', home.line === 'Your course starts today' && home.btn === 'Start week 1 today' && /\.webp$/.test(home.pic) && home.link === 'Read the start page first', 'before the start Home is block 1\'s cover with the Start button and the start page link: ' + J(home));
         note('start-run', home.rows === 0 && !home.guar && !home.sum, 'no days, no 85% row and no count before the start: ' + J([home.rows, home.guar, home.sum]));
+        const gate = await p.evaluate(async () => { const was = safetyLoad(); try { localStorage.removeItem(safetyKey()); } catch (e) {} safetyLoad.mem = null; document.getElementById('home-startrun').click(); await new Promise(r => setTimeout(r, 400));
+          const r = { none: !!document.getElementById('cs-none'), open: document.getElementById('hist-overlay').classList.contains('visible') }; closeHistorySheet(); if (was) safetySave(was); return r; });
+        note('start-run', gate.open && gate.none && J(await rpcLog(p)) === '[]', 'Home\'s Start with the safety question unanswered opens the question, and calls nothing: ' + J(gate));
         await p.click('#home-before-go'); await wait(500);
         let b = await p.evaluate(() => { const g = document.getElementById('cs-startrun'); return { open: document.getElementById('hist-overlay').classList.contains('visible'), btn: g && g.textContent.trim(), go: !!document.getElementById('cs-go'), tall: g && g.getBoundingClientRect().height >= 44 }; });
         note('start-run', b.open && b.btn === 'Start week 1 today' && !b.go && b.tall, 'the link opens the start page, which ends in the one button: ' + J(b));

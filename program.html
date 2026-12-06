@@ -192,7 +192,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=65"></script>
+<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=66"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -6068,8 +6068,11 @@
   .gr-t { flex: 1 1 auto; min-width: 0; text-wrap: pretty; }
   .gr-a { flex: none; color: var(--grey-text); font-size: var(--fs-title); line-height: 1; }
   .gr-row:focus-visible, .gr-day:focus-visible { outline: 2px solid var(--green-ink); outline-offset: -2px; }
-  .gr-before { margin: 4px 0 0; padding: 14px 16px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row); }
-  .gr-before p { margin: 0; font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
+  /* Home before the start (Amir, 2026-12-06: "Build A", the cover): block 1's cover in Next up's own parts (.dc-hero), its button starts the run, the link under it opens the start page */
+  #home-overview .gr-before .cm-banner-caption { padding-top: 132px; }   /* room for the picture: it is the screen's one picture before the start */
+  #home-overview .gr-before .cm-weeks { font: 500 var(--fs-body)/1.45 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; text-wrap: pretty; }
+  .gr-before .gr-run-err { margin: 10px 0 0; color: #fff; font-size: var(--fs-small); }
+  .gr-before-link { display: flex; justify-content: center; width: 100%; min-height: 44px; align-items: center; }
   .gr-link { margin-top: 4px; }
   .gr-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
   .gr-wk { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 84px; padding: 8px 4px 6px; border: 1.3px solid var(--hair); border-radius: 10px; background: var(--ax-row); color: var(--ink); }
@@ -11528,7 +11531,7 @@ function lastTrainedDayId(ids) {
 // card, then every other day, in day order, as rows on the paper. No suggested day (the week is done, or between cycles): rows only.
 function homeDaysHTML(days) {
   days = days || [];
-  if (courseRunState() === 'before') return courseBeforeHTML();   // the course is not started: one line and a door to the start page, no days (step 9)
+  if (courseRunState() === 'before') return courseBeforeHTML();   // the course is not started: block 1's cover with Start week 1 today, no days (step 9; Amir's "Build A", 2026-12-06)
   const sid = suggestedDayId();
   const extras = extrasOn(days);
   let hero = '', rows = '', xrows = '';
@@ -20275,7 +20278,7 @@ function courseDoorHTML() {
 //  A course buyer's programme carries `run` = { startedOn: 'YYYY-MM-DD' | null, pauses: [ { from, days } ], repeat, syncedOn, masterAt } (SCHEMA.md). Before startedOn the cycles carry
 //  no dates; the start page's one button, Start week 1 today, calls course_start_run(); after it the server dates every cycle (pauses already in them). DORMANT unless courseEdition()
 //  and a `run` field: a 1:1 athlete, either demo and the coach's preview never reach any of it (courseRun() is the one guard).
-//  · Before the start Home says one line in place of the days, with a door to the start page (courseBeforeHTML()).
+//  · Before the start Home is block 1's cover in place of the days, Start week 1 today on it, the start page one link under it (courseBeforeHTML(), homeStartRun()).
 //  · The 85% (plan section 5): the MAIN sessions are the non-optional days of weeks 1-16 (the baseline cycle, week 0, and every add-on never count; test days do). A session counts when it
 //    is done inside its own course week (the cycle's dates, a pause's days skipped) and at most one main session a day counts. Target = ceil(85% of the main sessions). Missed = main sessions of
 //    weeks already over that were not done in their week. TWIN: courseCountC() in coach.html (scripts/check_twins.js runs both on the same weeks and sessions).
@@ -20382,9 +20385,24 @@ function courseGuaranteeRowHTML() {
   return '<button type="button" class="gr-row is-' + g.state + '" id="home-guar" onclick="openGuaranteeSheet()"><i class="gr-dot" aria-hidden="true"></i><span class="gr-t">' + esc(txt)
     + '</span><span class="gr-a" aria-hidden="true">›</span></button>';
 }
+// Before the start, Home is block 1's cover (Amir, 2026-12-06: "Build A"; the old course app opened on it): Next up's parts, one green way on, Start week 1 today on Home itself.
+// The button never skips the safety question or the parent card: homeStartRun() opens them first, and after the answer the start page opens (startNext()), its button the same.
 function courseBeforeHTML() {
-  return '<div class="gr-before" id="home-before"><p>Your course starts when you press Start week 1 on the start page.</p>'
-    + '<button type="button" class="cs-link gr-link" id="home-before-go" onclick="openStartPage(\'\')">Open the start page</button></div>';
+  const c = currentCycleData() || {}, fam = cycleArt(c);
+  return '<div class="current-message day-ov-card dc-hero gr-before" id="home-before"><div class="cm-banner">'
+    + '<img class="cm-banner-img' + (APP_ART.covers[fam] ? ' art-flip' : '') + '" alt="" aria-hidden="true" decoding="async" src="' + cycleArtUrl(c) + '" style="object-position:12% 30%" onerror="cycleImgError(this)">'   // the block covers' subject sits top left (mirrored to the right): Next up's 84% 58% showed only the floor
+    + '<div class="cm-banner-scrim"></div><div class="cm-banner-caption">'
+    + '<div class="cm-name day-card-num">Your course · Week 1</div>'
+    + '<div class="day-card-name">Your course starts today</div>'
+    + '<div class="cm-weeks">Week 1 is Gym A, a practice test day and Gym C. Start on a day you can train.</div>'
+    + '<button type="button" class="dc-go" id="home-startrun" onclick="homeStartRun(this)">Start week 1 today<span class="dc-g" aria-hidden="true">' + playMark(10, 12) + '</span></button>'
+    + '<p class="cs-note cs-run-err gr-run-err" hidden></p></div></div></div>'
+    + '<button type="button" class="cs-link gr-link gr-before-link" id="home-before-go" onclick="openStartPage(\'\')">Read the start page first</button>';
+}
+function homeStartRun(btn) {
+  const s = safetyState();
+  if (s !== 'ok' || parentNeeded()) { startGate.after = null; if (s === 'open') openSafetyGate(); else if (s === 'hold') openHoldSheet(); else openParentCard(); return; }
+  courseStartRun(false, btn, document.getElementById('home-before'));
 }
 // The start page's last button: Start week 1 today (before the start), Start again (after the last week, the guarantee being for the first run only), else Next up's day.
 function courseRunButtonHTML() {
@@ -20413,7 +20431,7 @@ function courseRunAdopt(data) {
 async function courseStartRun(restart, btn, m) {
   if (btn.disabled || !courseRun()) return;
   btn.disabled = true;
-  const err = m && m.querySelector('#cs-run-err');
+  const err = m && m.querySelector('.cs-run-err');   // the start page's line, or the one on Home's cover
   if (err) err.hidden = true;
   const data = await courseRunCall('course_start_run', { p_restart: !!restart });
   if (data) { courseRunAdopt(data); return; }
