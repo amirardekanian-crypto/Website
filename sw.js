@@ -725,7 +725,8 @@
 // v331: program.html and i18n-fa.js (?v=64) changed (2026-12-06, course move step 12): the 43 course pictures join the app's art for everyone (block covers as cycle pictures, a cover per test, Playbook articles get their lesson's cover, not mirrored in Farsi); Home's habits button is a quiet outline; Your tests + My results, the height row under 18, 1RM x body weight, offline lessons and If something feels wrong open to every athlete with tests.
 // v332: program.html changed (2026-12-06, course move step 12): a course buyer's sign-in finds their programme (athleteFromSession() asks stage139 my_athlete_id() when there is no identity row).
 // v333: program.html and i18n-fa.js (?v=65) changed (2026-12-06, course move step 12; Amir: "A: tests replace Court B"): no Week 0, the course trains from week 1 and its test day takes Court B's place in weeks 1 (a practice day, `practice: true`, whose numbers never count) and 2 (`baseline: true`, the start numbers); Start week 1 today; the jump-and-reach card takes the standing reach off a chalk mark.
-const CACHE = 'aap-v333';
+// v334: program.html changed (2026-12-06, course move step 12, the side by side's bug E): a test card counts tries ("1 try", not "1 sets"), a course sheet is named by its own title for screen readers, and a new account sees no news from before it was made.
+const CACHE = 'aap-v334';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

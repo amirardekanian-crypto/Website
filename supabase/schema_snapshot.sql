@@ -8,7 +8,7 @@
 -- schemas is here: Supabase makes the first four itself, and `backup` held one-off rollback copies, not part of the product.
 -- The extensions the live project has: pg_cron (pg_catalog), pg_net (extensions), pg_stat_statements (extensions), pgcrypto (extensions), plpgsql (pg_catalog), supabase_vault (vault), uuid-ossp (extensions).
 -- A new Supabase project already has all of them (plpgsql, pgcrypto, uuid-ossp, pg_stat_statements, supabase_vault).
--- 81 tables, 418 functions, 12 sequences.
+-- 81 tables, 419 functions, 12 sequences.
 
 set check_function_bodies = off;
 set search_path = public;
@@ -7314,6 +7314,10 @@ declare
   end;
   words int;
 begin
+  if p_fa ->> 'id' = 'read-your-card' then
+    p_fa := p_fa || jsonb_build_object('sections', public.course_read_card_sections() -> 'fa');
+    p_en := coalesce(p_en, '{}'::jsonb) || jsonb_build_object('sections', public.course_read_card_sections() -> 'en');
+  end if;
   if slug is not null then
     return jsonb_build_object('slug', slug) || public.course_t('summary', p_fa ->> 'summary') || public.course_t('audience', p_fa ->> 'audience');
   end if;
@@ -7535,6 +7539,16 @@ begin
   select data into o from public.programs where athlete_id = v;
   return o;
 end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_read_card_sections()
+ RETURNS jsonb
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$
+  select jsonb_build_object(
+    'en', '[{"h": "Today''s session", "p": ["Home shows your Next up card. Tap it to open the day. The top of the day says what it trains most, like Strength · Brakes · Spring.", "Every week has 3 main sessions: Gym A, Court B and Gym C. Do them in that order, with a day between each. The sessions with a + are extras. Pick them by what you need: the week''s add-on guide says how many.", "The app shows your version: 16 and over, or Under 16. To change it, tap your initials, then Your version. A player under 16 always uses Under 16."], "callout": "Do every session the way it''s written. The only thing you pick is the weight."}, {"h": "One exercise, one line", "p": ["A closed exercise shows its numbers on one line, like 3 × 8 · Effort 7/10 · Rest 1 min 30 s. That''s 3 sets of 8 reps, a weight that leaves about 3 good reps in you, and 1 minute 30 seconds of rest after each set."], "list": ["Each side or each leg: the reps are for each side. 3 × 8 each leg is 8 with the right and 8 with the left, every set.", "A time or a distance instead of reps: 2 × 25 s is two 25-second holds, and 4 × 10 m is four 10-metre runs.", "There''s never a weight on the card. Jumps, sprints and braking have no effort number: every rep is full speed and clean.", "A small orange dot means there''s a note for this week. Always read it."], "callout": "What effort means, and when to go heavier or lighter, is in the RPE lesson."}, {"h": "Open it: how to do it", "p": ["Tap an exercise to open it. You get its sets to log, How to do it and Your history. The small i at the right end says what the exercise is for and where you''ll feel it."]}, {"h": "Your main lift", "p": ["Under Trap Bar Deadlift there''s a small line: or Barbell Back Squat. Open the card and tap the one you''ll do. Pick one and keep it to week 16, so you can see your progress."], "warn": "Only back squat with good technique, inside a rack, with the safety bars set."}, {"h": "Log your sets", "p": ["Type the weight, the reps you did and how hard it felt. The kg button switches to lb. Next time, the box shows last time''s weight in grey.", "Rather go one set at a time? Tap Guided. Do the set and tap Done · Start Rest ✓, and the rest timer runs. It beeps when the rest is over.", "When you finish, rate the whole session from 1 to 10."], "callout": "Everything you log is saved to your account, so nothing is lost if you change phones."}, {"h": "Warm-up, test days and lighter weeks", "list": ["The warm-up is the first part of every session. Do the moves in order and tick each one.", "Test days take Court B''s place in weeks 1, 2, 4, 8, 12 and 16. Week 1 is practice. Week 2 gives your start numbers. Type each try and the app works out your number. Your tests and My results are in the Coach tab.", "Weeks 4, 8, 12 and 16 are lighter: fewer sets, the same effort. Don''t make the weight lighter."], "warn": "Under 16: an adult is there from the start of the warm-up to the end of the session.", "callout": "A question, a swap or something that hurts? Message me on WhatsApp from the Coach tab."}]'::jsonb,
+    'fa', '[{"h": "جلسهٔ امروز", "p": ["در صفحهٔ اصلی، کارت «بعدی» را می‌بینید. روی آن بزنید تا جلسهٔ آن روز باز شود. بالای جلسه نوشته که این جلسه بیشتر چه چیزی را تمرین می‌دهد.", "هر هفته ۳ جلسهٔ اصلی دارد: باشگاه A، زمین B و باشگاه C. به همین ترتیب و با یک روز فاصله انجامشان دهید. جلسه‌هایی که «+» دارند اضافه‌اند. آن‌ها را بر اساس نیازتان انتخاب کنید؛ راهنمای جلسه‌های اضافهٔ هر هفته می‌گوید چندتا.", "برنامه نسخهٔ شما را نشان می‌دهد: «۱۶ سال و بالاتر» یا «زیر ۱۶ سال». برای عوض کردنش، روی حروف اول نامتان و بعد «نسخهٔ شما» بزنید. بازیکن زیر ۱۶ سال همیشه نسخهٔ «زیر ۱۶ سال» را انجام می‌دهد."], "callout": "هر جلسه همان‌طور که نوشته شده انجام می‌شود. تنها چیزی که خودتان انتخاب می‌کنید، وزنه است."}, {"h": "هر تمرین، یک خط", "p": ["تمرینِ بسته عددهایش را در یک خط نشان می‌دهد؛ مثلاً ۳ × ۸، تلاش ۷ از ۱۰، استراحت ۱ دقیقه و ۳۰ ثانیه. یعنی ۳ ست ۸ تکراری، با وزنه‌ای که بعد از آخرین تکرار حدود ۳ تکرار خوب دیگر در شما بماند، و بعد از هر ست ۱ دقیقه و ۳۰ ثانیه استراحت."], "list": ["«هر طرف» یا «هر پا»: عدد تکرار برای هر طرف است. ۳ × ۸ هر پا یعنی در هر ست ۸ تکرار با پای راست و ۸ تکرار با پای چپ.", "زمان یا مسافت به جای تکرار: ۲ × ۲۵ ثانیه یعنی ۲ بار ۲۵ ثانیه نگه داشتن، و ۴ × ۱۰ متر یعنی ۴ بار دویدن تا ۱۰ متر.", "روی کارت هیچ عددی برای وزنه نیست. پرش، دوی سرعت و ترمز عدد تلاش ندارند: هر تکرار با تمام سرعت و تمیز.", "نقطهٔ نارنجی کوچک یعنی برای این هفته یادداشتی هست. همیشه آن را بخوانید."], "callout": "معنی تلاش و اینکه وزنه را کی سنگین‌تر یا سبک‌تر کنید، در درس RPE آمده است."}, {"h": "بازش کنید: چطور انجامش بدهید", "p": ["روی هر تمرین بزنید تا باز شود. ست‌ها برای ثبت، «چطور انجامش بدی» و «تاریخچهٔ تو» آنجاست. حرف i کوچک در انتهای ردیف می‌گوید این تمرین برای چیست و کجای بدن آن را حس می‌کنید."]}, {"h": "حرکت اصلی شما", "p": ["زیر Trap Bar Deadlift خط کوچکی آمده است: «یا Barbell Back Squat». کارت را باز کنید و روی حرکتی که انجام می‌دهید بزنید. یکی را انتخاب کنید و تا هفتهٔ ۱۶ همان را نگه دارید تا پیشرفتتان را ببینید."], "warn": "Barbell Back Squat را فقط با تکنیک خوب، داخل رک و با میله‌های ایمنیِ تنظیم‌شده انجام دهید."}, {"h": "ست‌ها را ثبت کنید", "p": ["وزنه، تکرارهایی که زدید و اینکه چقدر سخت بود را بنویسید. دکمهٔ kg واحد را به lb عوض می‌کند. دفعهٔ بعد، خانهٔ وزنه وزنِ دفعهٔ قبل را کم‌رنگ نشان می‌دهد.", "می‌خواهید ست‌به‌ست جلو بروید؟ «حالت هدایت‌شده» را بزنید. ست را انجام دهید و «تمام · شروع استراحت ✓» را بزنید تا زمان‌سنج استراحت شروع شود. آخر استراحت صدا می‌دهد.", "آخر جلسه، سختیِ کل جلسه را از ۱ تا ۱۰ نمره بدهید."], "callout": "هر چیزی که ثبت می‌کنید در حساب شما ذخیره می‌شود؛ اگر گوشی را عوض کنید هم چیزی از دست نمی‌رود."}, {"h": "گرم کردن، روز آزمون و هفته‌های سبک", "list": ["گرم کردن اولین بخش هر جلسه است. حرکت‌ها را به ترتیب انجام دهید و هر کدام را تیک بزنید.", "روز آزمون در هفته‌های ۱، ۲، ۴، ۸، ۱۲ و ۱۶ جای زمین B را می‌گیرد. هفتهٔ ۱ تمرینی است و هفتهٔ ۲ عددهای شروع شما را می‌دهد. هر تلاش را بنویسید تا برنامه عدد شما را حساب کند. «آزمون‌های شما» و «نتایج من» در بخش مربی است.", "هفته‌های ۴، ۸، ۱۲ و ۱۶ سبک‌ترند: ست کمتر، همان تلاش. وزنه را سبک‌تر نکنید."], "warn": "زیر ۱۶ سال: یک بزرگسال از شروع گرم کردن تا پایان جلسه همان‌جاست.", "callout": "سؤال، جایگزینی حرکت یا دردی دارید؟ از بخش مربی در واتس‌اپ به من پیام بدهید."}]'::jsonb)
 $function$;
 
 CREATE OR REPLACE FUNCTION public.course_rx_diff(p_base jsonb, p_wk jsonb)
@@ -14694,6 +14708,8 @@ revoke all on function public.course_master_publish(p_force boolean) from public
 grant execute on function public.course_master_publish(p_force boolean) to authenticated, service_role;
 revoke all on function public.course_pause(p_days integer) from public, anon, authenticated, service_role;
 grant execute on function public.course_pause(p_days integer) to authenticated, service_role;
+revoke all on function public.course_read_card_sections() from public, anon, authenticated, service_role;
+grant execute on function public.course_read_card_sections() to service_role;
 revoke all on function public.course_rx_diff(p_base jsonb, p_wk jsonb) from public, anon, authenticated, service_role;
 grant execute on function public.course_rx_diff(p_base jsonb, p_wk jsonb) to service_role;
 revoke all on function public.course_rx_weeks(p_items jsonb) from public, anon, authenticated, service_role;

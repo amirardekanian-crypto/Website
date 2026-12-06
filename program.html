@@ -9857,6 +9857,7 @@ async function athleteFromSession() {
     if (!sb) return '';
     const { data: { session } } = await sb.auth.getSession();
     if (!session) return '';
+    try { if (session.user && session.user.created_at) localStorage.setItem('aa_user_since', String(session.user.created_at)); } catch (e) {}   // newsRows(): no news from before the account
     let { data, error } = await sb.from('athlete_identities')
       .select('athlete_id').eq('user_id', session.user.id).maybeSingle();
     // A course buyer has no identity row: the server answers with the same id its rules use (stage139 my_athlete_id(): 'tps-<username>'
@@ -10030,7 +10031,7 @@ function showSignIn() {
 async function signOutAthlete() {
   // Drop the remembered athlete id FIRST, so the reload below cannot optimistically
   // load the athlete who just signed out while the sign-out is still in flight.
-  try { localStorage.removeItem('aa_athlete_id'); localStorage.removeItem('aa_login_course'); sessionStorage.removeItem('aa_id_fixed'); } catch (e) {}
+  try { localStorage.removeItem('aa_athlete_id'); localStorage.removeItem('aa_login_course'); localStorage.removeItem('aa_user_since'); sessionStorage.removeItem('aa_id_fixed'); } catch (e) {}
   // The plan saved on this phone goes with them (REL-01).
   dropPlanCopy();
   try {
@@ -12825,7 +12826,7 @@ function renderNumLine(rx, rest) {
   // .nl-lab, so numLineText() leaves it out), RPE's word is .nl-k. The text of the line is unchanged.
   const cap = rx.dose ? String(rx.dose.label || DOSE_LABEL[rx.dose.kind] || '').toLowerCase() : '';
   if (rx.sets && dose) bits.push(`<span class="nl-dose"><b>${esc(rx.sets)} × ${esc(dose)}</b>${cap ? `<span class="nl-lab nl-cap">sets×${esc(cap)}</span>` : ''}</span>`);
-  else if (rx.sets)    bits.push(`<span class="nl-dose"><b>${esc(rx.sets)} sets</b></span>`);
+  else if (rx.sets)    bits.push(`<span class="nl-dose"><b>${esc(rx.sets)} ${String(rx.sets) === '1' ? 'set' : 'sets'}</b></span>`);
   else if (dose)       bits.push(`<span class="nl-dose"><b>${esc(dose)}</b>${cap ? `<span class="nl-lab nl-cap">${esc(cap)}</span>` : ''}</span>`);
   if (rx.rpe) bits.push(`<span class="nl-rpe"><span class="nl-k">Effort </span>${esc(rx.rpe)}/10</span>`);
   const tempo = tempoPlain(rx.tempo);
@@ -13047,7 +13048,10 @@ function renderExercise(ex, dayId, num, blockClass, blockTitle, blockRest) {
   // there is a Coach's Note), one line of numbers, the pills, the ⓘ at the right end.
   // Open: the note in two lines, How to do it folded, the sets, Rest (no Last time box since 2026-10-12).
   const summary    = renderExSummary(rx);
-  const numLine    = renderNumLine(rx, restCell);
+  // A test card counts tries, not sets (step 12's side by side: the Yo-Yo card said "1 sets").
+  const numLine    = isStandard && ex.testId && testOf(ex.testId)
+    ? renderNumLine(rx, restCell).replace(/<b>(\d+) sets?<\/b>/, (m, n) => '<b>' + (n === '1' ? '1 try' : n + ' tries') + '</b>')
+    : renderNumLine(rx, restCell);
   const noteHtml   = renderCoachNote(ex.note);
   const videoBlock = renderVideoBlock(_vid);
   const setupHtml  = rx.setup ? `<div class="ex-setup">${esc(rx.setup)}</div>` : '';
@@ -20151,6 +20155,9 @@ function _csShow(html) {
   const m = ov.querySelector('.readiness-modal');
   m.innerHTML = html;
   m.classList.add('ax-sheet');
+  // the dialog's name is the page's own title (a test day's sheet was announced as "Exercise history"); closeHistorySheet() puts it back
+  const nm = m.querySelector('.cs-name');
+  if (nm && nm.textContent.trim()) m.setAttribute('aria-label', nm.textContent.trim());
   ov.classList.add('visible');
   return m;
 }
@@ -31406,7 +31413,7 @@ function openHistorySheet(card) {
 }
 function closeHistorySheet() {
   const ov = document.getElementById('hist-overlay');
-  if (ov) { stopInlineVideos(ov); ov.classList.remove('visible'); const m = ov.querySelector('.readiness-modal'); if (m) m.classList.remove('cr-half'); }
+  if (ov) { stopInlineVideos(ov); ov.classList.remove('visible'); const m = ov.querySelector('.readiness-modal'); if (m) { m.classList.remove('cr-half'); m.setAttribute('aria-label', 'Exercise history'); } }
 }
 window.openHistorySheet = openHistorySheet;
 window.closeHistorySheet = closeHistorySheet;
@@ -33448,8 +33455,11 @@ function newsList() {
   return Array.isArray(NEWS) ? NEWS : [];
 }
 function newsText(n) { return (window.AAI18N && window.AAI18N.fa && n.fa && n.fa.title) ? n.fa : (n.en || {}); }
+// An account made after an entry never sees it (step 12's side by side: a new buyer opened to 30 unread items from before they joined).
+function newsSince() { try { const t = Date.parse(localStorage.getItem('aa_user_since') || ''); return isFinite(t) ? t - 86400000 : 0; } catch (e) { return 0; } }
 function newsRows() {
-  return newsList().filter(n => n && n.id && n.at && newsText(n).title).map(n => ({ k: 'news', id: String(n.id), at: n.at, title: String(newsText(n).title), first: String((newsText(n).items || [])[0] || '') }));
+  const since = newsSince();
+  return newsList().filter(n => n && n.id && n.at && newsText(n).title && !(since && Date.parse(n.at) < since)).map(n => ({ k: 'news', id: String(n.id), at: n.at, title: String(newsText(n).title), first: String((newsText(n).items || [])[0] || '') }));
 }
 async function loadNews() {
   if (Date.now() - _newsAt < 60000) return;

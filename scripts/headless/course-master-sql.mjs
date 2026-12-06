@@ -183,8 +183,9 @@ async function main() {
   const G = M.learn.groups;
   ok(G.length === 1 && G[0].title === 'Start here' && G[0].lessons.length === 2, 'the lessons: the course\'s group in English and Farsi', J(G.map(g => g.title)));
   const rc = G[0].lessons[0], rpe = G[0].lessons[1];
-  ok(rc.id === 'read-your-card' && rc.title === 'Your card' && rc.title_fa === 'کارت' && J(rc.blocks.map(b => b.type)) === '["h","p","ol","callout"]' && rc.blocks_fa[2].items[0] === '۱',
-     'a course-only lesson comes whole: blocks from course_en, blocks_fa from the course', J(rc.blocks));
+  ok(rc.id === 'read-your-card' && rc.title === 'Your card' && rc.title_fa === 'کارت' && rc.blocks[0].text === "Today's session" && rc.blocks_fa[0].text === 'جلسهٔ امروز' && rc.blocks.length === rc.blocks_fa.length
+     && !JSON.stringify(rc.blocks).includes('D1') && JSON.stringify(rc.blocks).includes('saved to your account'),
+     'read-your-card is the app\'s own lesson (course_read_card_sections()), both languages the same shape, no D1 tabs', J(rc.blocks.slice(0, 2)));
   ok(rpe.slug === 'training/rpe-explained' && rpe.summary === 'Summary two' && !rpe.blocks, 'a lesson the Playbook has is its library key, with the lesson\'s words', J(rpe));
 
   // nothing for anon
