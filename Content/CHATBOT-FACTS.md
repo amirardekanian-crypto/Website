@@ -38,6 +38,7 @@ call or chat, however they prefer; no working with the player's tennis coach (th
 2026-12-01: every exercise has a demo video (Amir: "change it to all the exercises have videos, im uploading everyday,
 its finished in a week"); 233 of 453 had none on 2026-11-30, so recheck on the server after about 2026-12-08: count the published exercises with no video.
 2026-12-01: AA Proof, the free habit tracker, removed (Amir: "remove everything related to proof"); its section now says it has closed.
+2026-12-06: choosing "In Iran" on the English apply form now opens the Farsi form, Iran already picked.
 
 ---
 
@@ -196,7 +197,10 @@ report, WhatsApp and email support, and a 10% loyalty discount when you renew.
 - Both application forms, the Farsi one (https://www.amirardekani.com/form-fa.html) and the English one
   (https://www.amirardekani.com/form.html), first ask where you live (Amir, 2026-11-23: "ask about where they live,
   and then give appropriate info prices, in both forms"). Living in Iran: about 6,700,000 toman a cycle, paid
-  card-to-card. Outside Iran: the Game, Set and Match plans in US dollars, paid by PayPal. Then the form shows the
+  card-to-card. Outside Iran: the Game, Set and Match plans in US dollars, paid by PayPal. On the English form,
+  choosing "In Iran" opens the Farsi form, with "living in Iran" already picked and the toman price shown (Amir,
+  2026-12-06: "even in english form, when someone chooses that she is living in iran, load the farsi form"); people
+  living in Iran apply in Farsi. Then the form shows the
   four steps and asks «با این شرایط شروع کنیم؟» ("Shall we start on these terms?"). "Yes" opens the questions. "Not
   now" offers the free articles or a WhatsApp question (the English form adds the app demo; the Farsi form adds the
   course for tennis players living in Iran).
