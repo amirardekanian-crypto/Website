@@ -1,0 +1,10 @@
+{
+  "area": "Course move, step 12 (2026-12-06): Amir's \"A: tests replace Court B\". No Week 0: the test day takes Court B's place in weeks 1 (a practice run) and 2 (the start numbers). The practice day's title and verdict, and where My results says the start came from. Formal (شما), plain words. Drafts until Amir has read them.",
+  "exact": {
+    "Practice test day": "روز آزمون تمرینی",
+    "Practice run: this number doesn't count": "تمرینی: این عدد حساب نمی‌شود"
+  },
+  "patterns": [
+    ["your start test day, week (\\d+)", "روز آزمون شروع شما، هفتهٔ {n1}"]
+  ]
+}

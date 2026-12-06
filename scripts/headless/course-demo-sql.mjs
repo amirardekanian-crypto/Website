@@ -65,7 +65,7 @@ const master = idx => {
         { id: 'rpe-weights', title: 'Free course lesson', blocks: [{ type: 'p', text: 'Open body' }], blocks_fa: [{ type: 'p', text: 'متن' }] },
         { id: 'locked-one', title: 'Locked lesson', summary: 'What is inside', readMins: 4, blocks: [{ type: 'p', text: 'SECRET body' }], blocks_fa: [{ type: 'p', text: 'SECRET fa' }] },
         { slug: 'another-lib', summary: 'A library lesson with words', audience: 'Everyone', summary_fa: 'x' },
-        { slug: 'articles/training/what-tennis-demands', summary: 'Picked by its library key' } ] } ] },
+        { slug: 'training/what-tennis-demands', summary: 'Picked by its library key' } ] } ] },
   };
 };
 
@@ -156,7 +156,7 @@ async function main() {
     ok(ls[2].id === 'rpe-weights' && ls[2].blocks[0].text === 'Open body' && ls[2].blocks_fa.length === 1 && !ls[2].locked, 'a free course-only lesson keeps its blocks');
     ok(ls[3].locked === true && !('blocks' in ls[3]) && !('blocks_fa' in ls[3]) && ls[3].title === 'Locked lesson' && ls[3].summary === 'What is inside' && ls[3].readMins === 4, 'a locked course-only lesson: title and summary only, no blocks', J(ls[3]));
     ok(ls[4].locked === true && ls[4].slug === 'another-lib' && ls[4].summary === 'A library lesson with words' && Object.keys(ls[4]).every(k => LESSON_STUB.includes(k)), 'a locked object lesson keeps only its stub keys', J(ls[4]));
-    ok(!ls[5].locked && ls[5].summary === 'Picked by its library key', 'a pick named by its library key (tennis-demands|articles/training/what-tennis-demands) stays free', J(ls[5]));
+    ok(!ls[5].locked && ls[5].summary === 'Picked by its library key', 'a pick named by its library key (tennis-demands|training/what-tennis-demands) stays free', J(ls[5]));
     ok(r.learn.groups[0].title === 'Group one' && r.learn.groups[0].title_fa === 'گروه' && r.learn.groups[0].banner === 'assets/x.webp', 'the group keeps title, _fa and banner');
 
     // counts

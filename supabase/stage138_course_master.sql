@@ -6,8 +6,8 @@
 --      The paid content never passes through this public repository: the conversion runs here, on the server, and only the code is in git.
 --
 -- What it makes (SCHEMA.md holds every field):
---   * cycles: Week 0 (baseline: true; Test day 1, Test day 2 and an optional Test day 3 for when the app asks for a third), then Build, Develop,
---     Express, Transfer (4 weeks each). Day ids per cycle: 1 Gym A, 2 Court B (the test day shares id 2 in week 4, weeks [4]), 3 Gym C,
+--   * cycles: Build, Develop, Express, Transfer (4 weeks each; no Week 0 since 2026-12-06). Day ids per cycle: 1 Gym A, 2 Court B (the test day
+--     shares id 2 in weeks 4, 8, 12 and 16, and in Build's weeks 1 (practice: true, never counted) and 2 (baseline: true, the start numbers)), 3 Gym C,
 --     4 + Conditioning, 5 + Speed & Agility, 6 + Robustness & Mobility (the last three optional, with forWhom).
 --   * A session that keeps the same exercises (and notes and section titles) across weeks is ONE day whose doses change in rx.weeks; a week whose
 --     list differs is a variant: the same id with its own `weeks`. Adult and under-16 days that are identical are one day; otherwise each carries
@@ -232,7 +232,7 @@ $$;
 create or replace function public.course_sig(s jsonb) returns text
   language sql immutable
 as $$
-  select md5(jsonb_build_array(s -> 'place', s -> 'kind', s -> 'forWhom', s -> 'type', s -> 'tests',
+  select md5(jsonb_build_array(s -> 'place', s -> 'kind', s -> 'forWhom', s -> 'type', s -> 'tests', s -> 'testRole',
     (select coalesce(jsonb_agg(jsonb_build_array(g -> 'slot', g -> 'title',
        (select coalesce(jsonb_agg(jsonb_build_array(i -> 'ex', i -> 'alt', i -> 'per', i -> 'note', jsonb_typeof(i -> 'rounds'), i -> 'roundName') order by m), '[]'::jsonb)
           from jsonb_array_elements(g -> 'items') with ordinality y(i, m))) order by n), '[]'::jsonb)
@@ -296,6 +296,8 @@ begin
   if jsonb_array_length(wl) < p_nweeks then d := d || jsonb_build_object('weeks', wl); end if;
 
   if s0 ->> 'type' = 'test' or s0 ->> 'code' = 'T' then
+    if s0 ->> 'testRole' = 'practice' then d := d || '{"practice": true}'::jsonb; end if;
+    if s0 ->> 'testRole' = 'start' then d := d || '{"baseline": true}'::jsonb; end if;
     return d || jsonb_build_object('testDay', true,
       'blocks', public.course_testday_blocks(coalesce(s0 -> 'tests', '["jump-and-reach","broad-jump","sprint-20m","spider-drill","yo-yo-ir1"]'::jsonb), s0 ->> 'note'));
   end if;
@@ -380,6 +382,70 @@ end
 $$;
 
 -- ── 6. the master ──────────────────────────────────────────────────────────────
+create or replace function public.course_court_b_words() returns jsonb
+  language sql immutable
+as $$
+  select jsonb_build_object(
+    'practice', jsonb_build_object(
+      'fa', 'این هفته روز آزمون جای زمین B را می‌گیرد. امروز تمرینی است: با حدود ۸۰٪ توان، فقط برای یاد گرفتن آزمون‌ها. عددها را در برنامه بنویسید؛ حساب نمی‌شوند. اول گرم کردن روز آزمون را انجام دهید. ترتیب: پرش و لمس دیوار، پرش طول، دوی سرعت ۲۰ متر، آزمون عنکبوتی، ۱۰ دقیقه راه رفتن آرام، و در آخر آزمون یو-یو. در یو-یو فقط چند مرحلهٔ اول را بدوید تا بوق‌ها را یاد بگیرید.',
+      'en', 'This week, test day takes Court B''s place. Today is a practice run: about 80% effort, just to learn the tests. Type your numbers in; they don''t count. Do the test-day warm-up first. Order: jump and reach, broad jump, 20 m sprint, spider drill, 10 minutes of easy walking, and last the Yo-Yo test. In the Yo-Yo, run only the first few levels to learn the beeps.'),
+    'practice-u16', jsonb_build_object(
+      'fa', 'این هفته روز آزمون جای زمین B را می‌گیرد. امروز تمرینی است: با حدود ۸۰٪ توان، فقط برای یاد گرفتن آزمون‌ها. عددها را در برنامه بنویسید؛ حساب نمی‌شوند. اول گرم کردن روز آزمون را انجام دهید. ترتیب: پرش و لمس دیوار، پرش طول، دوی سرعت ۲۰ متر، آزمون عنکبوتی، ۱۰ دقیقه راه رفتن آرام، و در آخر آزمون یو-یو. در یو-یو فقط چند مرحلهٔ اول را بدوید تا بوق‌ها را یاد بگیرید. زیر ۱۶ سال: یک بزرگسال تمام مدت حاضر است. در دورهٔ رشد، اگر زانو یا پاشنه درد دارد، آزمون عنکبوتی را انجام ندهید.',
+      'en', 'This week, test day takes Court B''s place. Today is a practice run: about 80% effort, just to learn the tests. Type your numbers in; they don''t count. Do the test-day warm-up first. Order: jump and reach, broad jump, 20 m sprint, spider drill, 10 minutes of easy walking, and last the Yo-Yo test. In the Yo-Yo, run only the first few levels to learn the beeps. Under 16: an adult is there the whole time. If you are growing and a knee or heel hurts, skip the spider drill.'),
+    'start', jsonb_build_object(
+      'fa', 'این هفته هم روز آزمون جای زمین B را می‌گیرد. این بار با تمام توان: عددهای امروز عدد شروع شماست و آزمون‌های هفته‌های ۴، ۸، ۱۲ و ۱۶ با آن مقایسه می‌شوند. با بدن تازه آزمون بدهید: نه بعد از تنیس همان روز، و دست‌کم ۲۴ ساعت بعد از باشگاه A و C. همان گرم کردن و همان ترتیب هفتهٔ ۱، و این بار یو-یو تا آخر.',
+      'en', 'This week, test day takes Court B''s place again. This time, full effort: today''s numbers are your start numbers, and the tests in weeks 4, 8, 12 and 16 are compared with them. Test fresh: not after tennis that day, and at least 24 hours after Gym A and C. Same warm-up and order as week 1, and this time the Yo-Yo goes to the end.'),
+    'start-u16', jsonb_build_object(
+      'fa', 'این هفته هم روز آزمون جای زمین B را می‌گیرد. این بار با تمام توان: عددهای امروز عدد شروع شماست و آزمون‌های هفته‌های ۴، ۸، ۱۲ و ۱۶ با آن مقایسه می‌شوند. با بدن تازه آزمون بدهید: نه بعد از تنیس همان روز، و دست‌کم ۲۴ ساعت بعد از باشگاه A و C. همان گرم کردن و همان ترتیب هفتهٔ ۱، و این بار یو-یو تا آخر. زیر ۱۶ سال: یک بزرگسال تمام مدت حاضر است. قد (اختیاری) را صبح اندازه بگیرید. در دورهٔ رشد، اگر زانو یا پاشنه درد دارد، آزمون عنکبوتی را انجام ندهید.',
+      'en', 'This week, test day takes Court B''s place again. This time, full effort: today''s numbers are your start numbers, and the tests in weeks 4, 8, 12 and 16 are compared with them. Test fresh: not after tennis that day, and at least 24 hours after Gym A and C. Same warm-up and order as week 1, and this time the Yo-Yo goes to the end. Under 16: an adult is there the whole time. Measure height (optional) in the morning. If you are growing and a knee or heel hurts, skip the spider drill.'),
+    'week1', jsonb_build_object(
+      'fa', 'هفتهٔ ۱ برای یادگیری حرکت‌ها و پیدا کردن وزنهٔ مناسب است. وزنه‌ها با RPE ۶ هستند، یعنی بعد از آخرین تکرار هنوز حدود ۴ تکرار خوب دیگر هم می‌توانید. پرش‌ها و دوهای سرعت با تمام توان، ولی تمیز. این هفته روز آزمون تمرینی جای زمین B را می‌گیرد. ترتیب پیشنهادی: باشگاه A، روز آزمون و باشگاه C، با یک روز فاصله. جلسهٔ اضافه فقط اگر به آن نیاز دارید.',
+      'en', 'Week 1 is for learning the moves and finding the right weight. Weights are at RPE 6, which means you could still do about 4 good reps after the last one. Jumps and sprints are at full power, but clean. This week a practice test day takes Court B''s place. Suggested order: Gym A, the test day and Gym C, with a day between each. An extra session only if you need it.'),
+    'week2', jsonb_build_object(
+      'fa', 'وزنه‌ها حالا RPE ۷ هستند، پس وزنه را کمی بالا ببرید. این هفته هم روز آزمون جای زمین B را می‌گیرد و عددهای شروع شما را می‌دهد.',
+      'en', 'Weights are now RPE 7, so go up a little in weight. This week, test day takes Court B''s place again, and it gives your start numbers.'),
+    'howto', jsonb_build_object(
+      'fa', 'در هفته‌های ۱ و ۲، روز آزمون جای زمین B را می‌گیرد: هفتهٔ ۱ تمرینی است و هفتهٔ ۲ عدد شروع شما را می‌دهد. بعد در هفته‌های ۴، ۸، ۱۲ و ۱۶ دوباره. فقط با عدد شروع خودتان مقایسه کنید.',
+      'en', 'In weeks 1 and 2, test day takes Court B''s place: week 1 is a practice run, and week 2 gives your start numbers. Then test again in weeks 4, 8, 12 and 16. Compare only with your own start numbers.'),
+    'when', jsonb_build_object(
+      'fa', 'هفتهٔ ۱: روز آزمون تمرینی با حدود ۸۰٪ توان؛ عددها حساب نمی‌شوند. هفتهٔ ۲: روز آزمون با تمام توان؛ عددهای آن روز عدد شروع شماست. بعد در هفته‌های ۴، ۸، ۱۲ و ۱۶. هر بار روز آزمون جای جلسهٔ B (زمین) را می‌گیرد.',
+      'en', 'Week 1: a practice test day at about 80%; the numbers don''t count. Week 2: a full-effort test day; its numbers are your start numbers. Then weeks 4, 8, 12 and 16. Each time, test day takes the place of Court B.'),
+    'when-yoyo', jsonb_build_object(
+      'fa', 'هفتهٔ ۱: روز آزمون تمرینی با حدود ۸۰٪ توان؛ عددها حساب نمی‌شوند. هفتهٔ ۲: روز آزمون با تمام توان؛ عددهای آن روز عدد شروع شماست. بعد در هفته‌های ۴، ۸، ۱۲ و ۱۶. هر بار روز آزمون جای جلسهٔ B (زمین) را می‌گیرد. همیشه آخرین آزمون آن روز.',
+      'en', 'Week 1: a practice test day at about 80%; the numbers don''t count. Week 2: a full-effort test day; its numbers are your start numbers. Then weeks 4, 8, 12 and 16. Each time, test day takes the place of Court B. Always the last test of the day.'),
+    'intro', jsonb_build_object(
+      'fa', 'جلسه‌ها و عددهای آزمون شما در برنامه ذخیره می‌شوند. شما می‌خوانید، تصمیم می‌گیرید و تمرین می‌کنید.',
+      'en', 'Your sessions and test numbers are saved in the app. You read, you decide and you train.'))
+$$;
+
+-- block 1's weeks 1 and 2: Court B gives its place to a copy of week 4's test day, per version (Amir, 2026-12-06, "A: tests replace Court B").
+-- Week 1 is a practice run (testRole 'practice': its numbers never count), week 2 gives the start numbers (testRole 'start').
+create or replace function public.course_court_b_tests(p_weeks jsonb) returns jsonb
+  language plpgsql immutable
+as $$
+declare
+  ws jsonb := p_weeks; wd jsonb := public.course_court_b_words();
+  rel int; ver text; t4 jsonb; core jsonb; role text; k text;
+begin
+  if jsonb_array_length(coalesce(ws, '[]'::jsonb)) < 4 then return ws; end if;
+  for rel in 1 .. 2 loop
+    role := case rel when 1 then 'practice' else 'start' end;
+    foreach ver in array array['adult', 'u16'] loop
+      select x into t4 from jsonb_array_elements(coalesce(ws -> 3 -> 'plans' -> ver -> 'core', '[]'::jsonb)) x where x ->> 'code' = 'T' limit 1;
+      core := ws -> (rel - 1) -> 'plans' -> ver -> 'core';
+      continue when t4 is null or jsonb_typeof(core) <> 'array';
+      k := role || case when ver = 'u16' then '-u16' else '' end;
+      t4 := t4 || jsonb_build_object('id', 'w' || rel || '-' || ver || '-T', 'testRole', role, 'note', wd -> k ->> 'fa',
+                                     'title', case rel when 1 then 'روز آزمون تمرینی' else 'روز آزمون' end,
+                                     'titleEn', case rel when 1 then 'Practice test day' else 'Test day' end);
+      select jsonb_agg(case when x ->> 'code' = 'B' then t4 else x end order by n) into core from jsonb_array_elements(core) with ordinality e(x, n);
+      ws := jsonb_set(ws, array[(rel - 1)::text, 'plans', ver, 'core'], core);
+    end loop;
+  end loop;
+  return ws;
+end
+$$;
+
 create or replace function public.course_master_build() returns jsonb
   language plpgsql stable set search_path = public
 as $$
@@ -394,20 +460,12 @@ declare
   days jsonb; cycles jsonb := '[]'::jsonb; wn jsonb; cyc jsonb;
   blk jsonb; guide jsonb := '{}'::jsonb; ag jsonb;
   arts text[] := array['first-light', 'morning-load', 'full-acceleration', 'under-lights'];
-  c0days jsonb; tb jsonb;
+  wd jsonb := public.course_court_b_words();
   tests jsonb; tl jsonb := '[]'::jsonb; t jsonb; tid text; meta jsonb;
   learn jsonb; start jsonb;
 begin
-  -- Week 0: two test days, a third only when the app asks (optional, so it never counts)
-  tb := public.course_testday_blocks('["jump-and-reach","broad-jump","sprint-20m","spider-drill","yo-yo-ir1"]'::jsonb, null);
-  c0days := jsonb_build_array(
-    jsonb_build_object('id', 1, 'title', 'Test day 1', 'focusTag', 'Test day 1', 'place', 'court', 'minutes', 75, 'testDay', true, 'blocks', tb),
-    jsonb_build_object('id', 2, 'title', 'Test day 2', 'focusTag', 'Test day 2', 'place', 'court', 'minutes', 75, 'testDay', true, 'blocks', tb),
-    jsonb_build_object('id', 3, 'title', 'Test day 3', 'focusTag', 'Test day 3', 'place', 'court', 'minutes', 75, 'testDay', true, 'optional', true,
-                       'blocks', tb) || public.course_t('forWhom', 'فقط اگر برنامه روز سوم آزمون را خواست.'));
-  cycles := jsonb_build_array(jsonb_build_object('num', 0, 'name', 'Week 0', 'baseline', true, 'art', 'bedrock', 'days', c0days)
-            || public.course_t('weeks', 'هفتهٔ ۰') || jsonb_build_object('weeks', 'Week 0')
-            || public.course_t('tagline', 'دو روز آزمون، عددهای شروع شما را می‌دهد.'));
+  -- No Week 0 (Amir, 2026-12-06, "A: tests replace Court B"): the course trains from week 1, and in weeks 1 and 2 the test day takes Court B's place
+  -- (course_court_b_tests): week 1 a practice run, week 2 the start numbers.
 
   -- the add-on guide (block 1's file holds it; it serves every block)
   ag := (select body -> 'addonGuide' from public.tps_content where key = 'programme');
@@ -418,6 +476,7 @@ begin
   for b in 1 .. 4 loop
     prog := (select body from public.tps_content where key = case b when 1 then 'programme' else 'programme-' || b end);
     weeks := coalesce(prog -> 'weeks', '[]'::jsonb);
+    if b = 1 then weeks := public.course_court_b_tests(weeks); end if;
     nweeks := jsonb_array_length(weeks);
     blk := (select x from public.tps_content p, jsonb_array_elements(p.body -> 'blocks') x where p.key = 'programme' and x ->> 'id' = 'b' || b);
     days := '[]'::jsonb;
@@ -452,7 +511,8 @@ begin
     wn := '{}'::jsonb;
     for rel in 1 .. nweeks loop
       w := weeks -> (rel - 1);
-      wn := wn || jsonb_build_object(rel::text, public.course_t('title', w ->> 'title') || public.course_t('text', w ->> 'note'));
+      wn := wn || jsonb_build_object(rel::text, public.course_t('title', w ->> 'title')
+                || public.course_t('text', case when b = 1 and rel in (1, 2) then wd -> ('week' || rel) ->> 'fa' else w ->> 'note' end));
     end loop;
 
     cyc := jsonb_build_object('num', b, 'name', coalesce(blk ->> 'nameEn', 'Block ' || b), 'art', arts[b],
@@ -468,6 +528,8 @@ begin
   tests := (select body from public.tps_content where key = 'tests');
   for t in select x from jsonb_array_elements(coalesce(tests -> 'tests', '[]'::jsonb)) x loop
     tid := t ->> 'id';
+    if tid in ('jump-and-reach', 'broad-jump', 'sprint-20m', 'spider-drill') then t := t || jsonb_build_object('when', wd -> 'when' ->> 'fa'); end if;
+    if tid = 'yo-yo-ir1' then t := t || jsonb_build_object('when', wd -> 'when-yoyo' ->> 'fa'); end if;
     meta := case tid
       when 'jump-and-reach' then '{"unit":"cm","rule":"best","better":"up","tries":3,"real":{"n":5,"n18":7},"extra":[{"key":"reach","label":"Standing reach","label_fa":"ارتفاع دسترسی","unit":"cm"}]}'
       when 'broad-jump'     then '{"unit":"cm","rule":"best","better":"up","tries":3,"real":{"n":10}}'
@@ -494,7 +556,11 @@ begin
          order by g.go)
     into learn from g;
 
-  start := public.course_tw((select body - '_notes' from public.tps_content where key = 'start'));
+  start := (select body - '_notes' from public.tps_content where key = 'start');
+  -- the start page: the test line says weeks 1 and 2, and the intro no longer says nothing is saved (true in the old app, not here)
+  if start #>> '{howToUse,4,text}' like '%هفتهٔ صفر%' then start := jsonb_set(start, '{howToUse,4,text}', wd -> 'howto' -> 'fa'); end if;
+  if start #>> '{intro,4}' like '%ذخیره نمی‌شود%' then start := jsonb_set(start, '{intro,4}', wd -> 'intro' -> 'fa'); end if;
+  start := public.course_tw(start);
 
   return jsonb_build_object(
     'athlete', jsonb_build_object('id', 'tps-master', 'firstName', 'TPS', 'lastName', 'Master', 'version', 'adult'),
@@ -505,7 +571,7 @@ begin
     'learn', jsonb_build_object('groups', coalesce(learn, '[]'::jsonb)),
     'currentCycleIndex', 0,
     'cycles', cycles,
-    'workouts', jsonb_build_object('label', 'Week 0', 'days', c0days));
+    'workouts', jsonb_build_object('label', cycles -> 0 ->> 'name', 'days', cycles -> 0 -> 'days'));
 end
 $$;
 
@@ -561,7 +627,7 @@ begin
     'public.course_rx_diff(jsonb, jsonb)', 'public.course_rx_weeks(jsonb)', 'public.course_ex_map()', 'public.course_ex(jsonb, text)',
     'public.course_card(jsonb, text, jsonb)', 'public.course_sig(jsonb)', 'public.course_testday_blocks(jsonb, text)',
     'public.course_day(jsonb, int, jsonb, int)', 'public.course_blocks(jsonb, text)', 'public.course_lesson(jsonb, jsonb)',
-    'public.course_master_build()', 'public.course_master_gaps(jsonb)'] loop
+    'public.course_master_build()', 'public.course_master_gaps(jsonb)', 'public.course_court_b_words()', 'public.course_court_b_tests(jsonb)'] loop
     execute 'revoke all on function ' || f || ' from public, anon, authenticated';
   end loop;
 end $$;
@@ -589,3 +655,5 @@ select public.course_twin_pair(to_jsonb(fa), to_jsonb(en), 'stage138') from (val
   ('گرم کردن روز آزمون', 'Test-day warm-up'),
   ('آزمون‌ها', 'Tests'),
   ('ارتفاع دسترسی', 'Standing reach')) v(fa, en);
+-- the test days in weeks 1 and 2 (Amir, 2026-12-06, "A: tests replace Court B"): their words, in both languages
+select public.course_twin_pair(v -> 'fa', v -> 'en', 'stage138:court-b') from jsonb_each(public.course_court_b_words()) e(k, v);

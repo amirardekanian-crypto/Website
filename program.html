@@ -192,7 +192,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=64"></script>
+<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=65"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -10473,7 +10473,7 @@ const ONB_TEXT = {
   'c-run': () => {
     let n = 16;
     try { const r = courseRun(), w = r && courseWeeksOf((typeof DATA_SRC !== 'undefined' && DATA_SRC) || DATA, r); if (w && w.length) n = w.length; } catch (e) { /* the course's own 16 */ }
-    return 'Your ' + n + ' weeks start when you press this. Start on a day you can test.';
+    return 'Your ' + n + ' weeks start when you press this. Start on a day you can train.';
   },
   open: (go, test) => test
     ? 'Your first session is a test day. Warm up, then the tests. I\'ll walk you through it.'
@@ -10658,7 +10658,7 @@ function paintHints(day) {
   el.querySelector('.onb-skip').addEventListener('click', onbSkipTour);
   if (want.where === 'prepend') want.at.prepend(el); else want.at.after(el);
   onbRestRoom();
-  // The course's sheet is a long scroll with its button at the foot (Start week 0 today): bring the button and its tile into view.
+  // The course's sheet is a long scroll with its button at the foot (Start week 1 today): bring the button and its tile into view.
   if (ctx === 'gate' && el.getBoundingClientRect().bottom > innerHeight - 8) want.ring.scrollIntoView({ block: 'center' });
 }
 window.paintHints = paintHints;
@@ -20250,12 +20250,12 @@ function openStartPage(part) {
   const go = m.querySelector('#cs-go');
   if (go && go.dataset.day) go.addEventListener('click', () => { closeHistorySheet(); openDayView(go.dataset.day); });
   const sr = m.querySelector('#cs-startrun');
-  if (sr) sr.addEventListener('click', () => courseStartRun(sr.dataset.restart === '1', sr, m));   // Start week 0 today / Start again (step 9)
+  if (sr) sr.addEventListener('click', () => courseStartRun(sr.dataset.restart === '1', sr, m));   // Start week 1 today / Start again (step 9)
   const ch = m.querySelector('#cs-change');
   if (ch) ch.addEventListener('click', () => { startGate.after = null; openSafetyGate(); });
   const at = part === 'flags' ? '#cs-flags' : part === 'safety' ? '#cs-f-safety' : part === 'whofor' ? '#cs-f-whofor' : part === 'u16' ? '#cs-f-u16' : part === 'howto' ? '#cs-howto' : '';
   if (at) setTimeout(() => { const t = m.querySelector(at); if (t) t.scrollIntoView({ block: 'start' }); }, 60);
-  paintHints(null);   // the tour's second step for a buyer: the ring on Start week 0 today
+  paintHints(null);   // the tour's second step for a buyer: the ring on Start week 1 today
 }
 // The account's row, next to Your version. Nothing for a programme with no start page.
 function courseDoorHTML() {
@@ -20266,7 +20266,7 @@ function courseDoorHTML() {
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
 //  THE COURSE RUN AND THE 85% (course move, step 9; docs/ref/program-app/72-course-buyers.md; Amir picked direction A, "One line on This Week")
 //  A course buyer's programme carries `run` = { startedOn: 'YYYY-MM-DD' | null, pauses: [ { from, days } ], repeat, syncedOn, masterAt } (SCHEMA.md). Before startedOn the cycles carry
-//  no dates; the start page's one button, Start week 0 today, calls course_start_run(); after it the server dates every cycle (pauses already in them). DORMANT unless courseEdition()
+//  no dates; the start page's one button, Start week 1 today, calls course_start_run(); after it the server dates every cycle (pauses already in them). DORMANT unless courseEdition()
 //  and a `run` field: a 1:1 athlete, either demo and the coach's preview never reach any of it (courseRun() is the one guard).
 //  · Before the start Home says one line in place of the days, with a door to the start page (courseBeforeHTML()).
 //  · The 85% (plan section 5): the MAIN sessions are the non-optional days of weeks 1-16 (the baseline cycle, week 0, and every add-on never count; test days do). A session counts when it
@@ -20376,14 +20376,14 @@ function courseGuaranteeRowHTML() {
     + '</span><span class="gr-a" aria-hidden="true">›</span></button>';
 }
 function courseBeforeHTML() {
-  return '<div class="gr-before" id="home-before"><p>Your course starts when you press Start week 0 on the start page.</p>'
+  return '<div class="gr-before" id="home-before"><p>Your course starts when you press Start week 1 on the start page.</p>'
     + '<button type="button" class="cs-link gr-link" id="home-before-go" onclick="openStartPage(\'\')">Open the start page</button></div>';
 }
-// The start page's last button: Start week 0 today (before the start), Start again (after the last week, the guarantee being for the first run only), else Next up's day.
+// The start page's last button: Start week 1 today (before the start), Start again (after the last week, the guarantee being for the first run only), else Next up's day.
 function courseRunButtonHTML() {
   const st = courseRunState();
-  if (st === 'before') return '<button type="button" class="cs-btn cs-ok" id="cs-startrun">Start week 0 today</button><p class="cs-note cs-run-err" id="cs-run-err" hidden></p>';
-  if (st === 'over') return '<p class="cs-note">A new run starts at week 0. The guarantee is for the first run only.</p>'
+  if (st === 'before') return '<button type="button" class="cs-btn cs-ok" id="cs-startrun">Start week 1 today</button><p class="cs-note cs-run-err" id="cs-run-err" hidden></p>';
+  if (st === 'over') return '<p class="cs-note">A new run starts at week 1. The guarantee is for the first run only.</p>'
     + '<button type="button" class="cs-btn cs-ok" id="cs-startrun" data-restart="1">Start again</button><p class="cs-note cs-run-err" id="cs-run-err" hidden></p>';
   return startGoHTML();
 }
@@ -20789,11 +20789,14 @@ function testNum(s) { const x = testFold(s == null ? '' : s); if (x === '' || x 
 function testFmt(unit, x) { return unit === 's' ? String(Math.round(x * 100) / 100) : String(Math.round(x * 10) / 10); }
 // The number a set of tries makes, by the test's rule: best (the biggest when up is better, the smallest when down is), avg, or one (the single value).
 // Null until every try is in.
-function testValueOf(t, tries) {
+// `xs` is the card's extra boxes ({ reach }): a test with a standing reach reads a try bigger than the reach as the chalk mark, and the jump is the
+// mark minus the reach (found in step 12's side by side: a 262 cm mark became a 262 cm jump).
+function testValueOf(t, tries, xs) {
   if (!t) return null;
   const all = Array.isArray(tries) ? tries.slice(0, testTries(t)) : [];
   if (all.length < testTries(t)) return null;
-  const v = all.map(testNum);
+  const reach = (Array.isArray(t.extra) && t.extra.some(e => e && e.key === 'reach') && xs) ? testNum(xs.reach) : null;
+  const v = all.map(testNum).map(n => n != null && reach != null && reach > 0 && n > reach ? n - reach : n);
   if (v.some(x => x == null)) return null;
   const x = t.rule === 'avg' ? v.reduce((a, b) => a + b, 0) / v.length : t.rule === 'one' ? v[0] : (t.better === 'down' ? Math.min.apply(null, v) : Math.max.apply(null, v));
   return t.unit === 's' ? Math.round(x * 100) / 100 : Math.round(x * 10) / 10;
@@ -20809,8 +20812,17 @@ function testsSave(o) {
 }
 function testEntries(id) {
   const a = testsLoad()[id];
-  return Array.isArray(a) ? a.filter(e => e && typeof e === 'object' && isFinite(e.value)).slice().sort((x, y) => String(x.at || '').localeCompare(String(y.at || ''))) : [];
+  return Array.isArray(a) ? a.filter(e => e && typeof e === 'object' && isFinite(e.value) && !testIsPractice(e)).slice().sort((x, y) => String(x.at || '').localeCompare(String(y.at || ''))) : [];
 }
+// The test day an entry was made on (its cycle's day with that id, drawn in that week), or null. A day may say `practice: true` (the course's week 1:
+// a run-through whose numbers never count) or `baseline: true` (the course's week 2: the start numbers) (Amir, 2026-12-06, "A: tests replace Court B").
+function testDayOf(e) {
+  if (!e) return null;
+  const src = (typeof DATA_SRC !== 'undefined' && DATA_SRC) || (typeof DATA !== 'undefined' && DATA) || {}, cs = Array.isArray(src.cycles) ? src.cycles : [];
+  const c = Number.isInteger(e.cycle) ? cs[e.cycle] : null, days = (c && c.days) || (src.workouts && src.workouts.days) || [];
+  return days.find(d => d && d.testDay === true && String(d.id) === String(e.dayId) && (!Array.isArray(d.weeks) || d.weeks.some(x => Number(x) === Number(e.week)))) || null;
+}
+function testIsPractice(e) { const d = testDayOf(e); return !!(d && d.practice === true); }
 // The week the plan calls today: 0 on a baseline cycle (Week 0), else the week the programme is drawn in.
 function testWeekNow() {
   const cs = ((typeof DATA_SRC !== 'undefined' && DATA_SRC) || (typeof DATA !== 'undefined' && DATA) || {}).cycles, c = Array.isArray(cs) ? cs[testCycleNow()] : null;
@@ -20854,7 +20866,8 @@ function testVerdict(id, value, ctx) {
   const t = testOf(id);
   if (!t || value == null) return null;
   const wk = ctx && ctx.week != null ? ctx.week : testWeekNow();
-  const base = wk === 0 ? null : testBaseline(id, ctx && ctx.skip);
+  if (ctx && ctx.skip && testIsPractice(ctx.skip)) return { diff: null, real: false, text: 'Practice run: this number doesn\'t count' };
+  const base = wk === 0 || (ctx && ctx.skip && testIsBase(ctx.skip)) ? null : testBaseline(id, ctx && ctx.skip);
   if (base == null) return { diff: null, real: false, text: 'Your start number' };
   const dec = t.unit === 's' ? 100 : 10, diff = Math.round((value - base) * dec) / dec, w = testUnitWord(t.unit);
   const good = t.better === 'down' ? diff < 0 : diff > 0, big = Math.abs(diff) >= testReal(t) && diff !== 0;
@@ -20996,7 +21009,8 @@ function testPlayHTML(testId, dayId) {
 // ── THE CARD'S BODY: N try boxes, the extra boxes above them, the number and what it says ──
 function testAllIn(card) {
   const t = testOf(card.dataset.testId);
-  return !!t && testValueOf(t, loadSetLog(logNameOf(card), parseInt(card.dataset.sets, 10) || 1, card.dataset.day).map(s => s.t)) != null;
+  const cur = loadSetLog(logNameOf(card), parseInt(card.dataset.sets, 10) || 1, card.dataset.day);
+  return !!t && testValueOf(t, cur.map(s => s.t), cur[0] && cur[0].x) != null;
 }
 function testNeedValues(card) {
   if (card.classList.contains('collapsed')) foldCard(card, true);
@@ -21008,7 +21022,8 @@ function testNeedValues(card) {
 }
 function testDoneLine(card) {
   const t = testOf(card.dataset.testId);
-  const v = t ? testValueOf(t, loadSetLog(logNameOf(card), parseInt(card.dataset.sets, 10) || 1, card.dataset.day).map(s => s.t)) : null;
+  const cur = loadSetLog(logNameOf(card), parseInt(card.dataset.sets, 10) || 1, card.dataset.day);
+  const v = t ? testValueOf(t, cur.map(s => s.t), cur[0] && cur[0].x) : null;
   return v == null ? 'done' : testFmt(t.unit, v) + ' ' + testUnitWord(t.unit);
 }
 function attachTestLog(card) {
@@ -21043,7 +21058,7 @@ function attachTestLog(card) {
       if (inp !== document.activeElement && inp.value !== (s.t || '')) inp.value = s.t || '';
     });
     xs.forEach(inp => { const v = cur[0] && cur[0].x && cur[0].x[inp.dataset.key]; if (inp !== document.activeElement && inp.value !== (v == null ? '' : String(v))) inp.value = v == null ? '' : String(v); });
-    const value = testValueOf(t, cur.map(s => s.t));
+    const value = testValueOf(t, cur.map(s => s.t), cur[0] && cur[0].x);
     res.hidden = value == null;
     if (value != null) {
       res.querySelector('.tl-n').textContent = testFmt(t.unit, value);
@@ -21060,7 +21075,7 @@ function attachTestLog(card) {
     saveSetLogValue(logNm, cur, day);
     const x = {};
     extras.forEach(e => { const n = testNum(cur[0] && cur[0].x && cur[0].x[e.key]); if (n != null) x[e.key] = n; });
-    const value = testValueOf(t, cur.map(s => s.t));
+    const value = testValueOf(t, cur.map(s => s.t), cur[0] && cur[0].x);
     testRecord(t, day, value == null ? [] : cur.map(s => testNum(s.t)), x, value);
   };
   // A try typed: it is done while it holds a number. (Also how the Yo-Yo player fills its card: card._testSet(0, '1240').)
@@ -21101,7 +21116,9 @@ function attachTestLog(card) {
 //  (course move, step 5b, 2026-12-04; course/parity.json rows TEST-01, TEST-03, TEST-04, TEST-05, TEST-08, SESS-07; Amir picked direction A of "My results")
 //  DORMANT for a programme with no `start.safety` / `tests` / `baseline`: the Coach tab, Progress, the Ceiling form and the cards are byte for byte what they were.
 //  · The handbook is a section at the top of the Coach tab (courseHandbookHTML(), the course edition only): the start page, the tests, my results.
-//  · A cycle may carry "baseline": true (the course's Week 0). cycleWeekInfo() then says `n` = 0 for it and the plan, Home, the week sheet and a test entry's `week` all count from 0.
+//  · A test DAY may carry "practice": true (its numbers never count: testIsPractice(), left out of testEntries()) or "baseline": true (its entries are the start),
+//    since 2026-12-06 the course's weeks 1 and 2 (Amir: "A: tests replace Court B"; the course has no Week 0 any more).
+//  · A cycle may carry "baseline": true (the course's old Week 0; kept for any programme that still has one). cycleWeekInfo() then says `n` = 0 for it and the plan, Home, the week sheet and a test entry's `week` all count from 0.
 //    The start number is the mean of the entries made in that cycle (testIsBase(), testBaseVals()); two days further apart than a real change ask for a third.
 //  · Height (under 18, the course edition) is the athlete's own `<id>_height` = [ { at, cm, measures, t } ], one entry a day, never scored.
 //  · The Ceiling's Log a max form shows "× body weight" in the course edition only.
@@ -21113,15 +21130,20 @@ function testBaseCycles() {
   (Array.isArray(cs) ? cs : []).forEach((c, i) => { if (c && c.baseline === true) o[i] = 1; });
   return o;
 }
-function testIsBase(e) { return !!e && (e.week === 0 || (Number.isInteger(e.cycle) && !!testBaseCycles()[e.cycle])); }
+function testIsBase(e) {
+  if (!e) return false;
+  if (e.week === 0 || (Number.isInteger(e.cycle) && !!testBaseCycles()[e.cycle])) return true;
+  const d = testDayOf(e);
+  return !!(d && d.baseline === true);
+}
 // What makes the start number: the values of the week-0 days (the two closest when there are three or more), else the first entry ever made.
 // { vals, n (week-0 days made), from: 'base' | 'first', week, mean } or null with nothing tested. `skip` leaves out one test day's own entry.
 function testBaseVals(id, skip) {
   const t = testOf(id);
   const es = testEntries(id).filter(e => !(skip && String(e.dayId) === String(skip.dayId) && e.week === skip.week && (e.cycle == null || skip.cycle == null || e.cycle === skip.cycle)));
   if (!es.length) return null;
-  const zs = es.filter(testIsBase).map(e => e.value);
-  let vals, from = 'base', week = 0;
+  const bs = es.filter(testIsBase), zs = bs.map(e => e.value);
+  let vals, from = 'base', week = bs.length ? Number(bs[0].week) || 0 : 0;
   if (!zs.length) { vals = [es[0].value]; from = 'first'; week = es[0].week; }
   else if (zs.length <= 2) vals = zs.slice();
   else {
@@ -21164,8 +21186,9 @@ function testStartHow(r) {
   const b = r.base, f = x => testFmt(r.t.unit, x);
   if (!b) return '';
   if (b.from === 'first') return 'your first test, week ' + b.week;
-  if (b.n > 2) return 'average of your two closest, ' + f(b.vals[0]) + ' and ' + f(b.vals[1]) + ', week 0';
-  if (b.n === 2) return 'average of ' + f(b.vals[0]) + ' and ' + f(b.vals[1]) + ', week 0';
+  if (b.n > 2) return 'average of your two closest, ' + f(b.vals[0]) + ' and ' + f(b.vals[1]) + ', week ' + b.week;
+  if (b.n === 2) return 'average of ' + f(b.vals[0]) + ' and ' + f(b.vals[1]) + ', week ' + b.week;
+  if (b.week > 0) return 'your start test day, week ' + b.week;
   return 'one test day so far, week 0';
 }
 function _rsDiff(t, v) { return v && v.diff != null ? (v.diff > 0 ? '+' : v.diff < 0 ? '−' : '') + testFmt(t.unit, Math.abs(v.diff)) : ''; }

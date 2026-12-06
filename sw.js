@@ -724,7 +724,8 @@
 // v330: program.html and i18n-fa.js (?v=63) changed (2026-12-06, course move step 12): an exercise's In my plan? lists every week it is in, each a link; How the app works has seven new cards (version, warm-up timer, search, Log a max, Yo-Yo sound, printing, offline).
 // v331: program.html and i18n-fa.js (?v=64) changed (2026-12-06, course move step 12): the 43 course pictures join the app's art for everyone (block covers as cycle pictures, a cover per test, Playbook articles get their lesson's cover, not mirrored in Farsi); Home's habits button is a quiet outline; Your tests + My results, the height row under 18, 1RM x body weight, offline lessons and If something feels wrong open to every athlete with tests.
 // v332: program.html changed (2026-12-06, course move step 12): a course buyer's sign-in finds their programme (athleteFromSession() asks stage139 my_athlete_id() when there is no identity row).
-const CACHE = 'aap-v332';
+// v333: program.html and i18n-fa.js (?v=65) changed (2026-12-06, course move step 12; Amir: "A: tests replace Court B"): no Week 0, the course trains from week 1 and its test day takes Court B's place in weeks 1 (a practice day, `practice: true`, whose numbers never count) and 2 (`baseline: true`, the start numbers); Start week 1 today; the jump-and-reach card takes the standing reach off a chalk mark.
+const CACHE = 'aap-v333';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -771,7 +772,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=18',
-  '/assets/js/i18n-fa.js?v=64',
+  '/assets/js/i18n-fa.js?v=65',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

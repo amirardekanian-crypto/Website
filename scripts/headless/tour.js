@@ -296,7 +296,7 @@ function step(label, L, k, ringSel, n, total, words) {
     await p.click('#cs-none'); await wait(p, 600);   // answered: the start page, no day waiting
     L = await look(p);
     step('buyer start', L, 'c-run', '#cs-startrun', 2, 8, 'weeks start when you press this');
-    t.check('buyer start: the ring is on Start week 0 today', await ringIs(p, '#cs-startrun') && /Start week 0 today/.test(L.ringText), L.ringText);
+    t.check('buyer start: the ring is on Start week 1 today', await ringIs(p, '#cs-startrun') && /Start week 1 today/.test(L.ringText), L.ringText);
     t.check('buyer start: the safety step is done', (await stateOf(p))['c-safe'] === 1);
     // the run starts (the server's answer is a programme with startedOn): the step is done and the tile is gone
     await p.evaluate(() => { DATA_SRC.run.startedOn = new Date().toISOString().slice(0, 10); paintHints(null); }); await wait(p, 200);

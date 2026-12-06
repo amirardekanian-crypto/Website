@@ -24,8 +24,8 @@
   },
   "patterns": [
     [
-      "Your (\\d+) weeks start when you press this\\. Start on a day you can test\\.",
-      "{n1} هفتهٔ شما وقتی شروع می‌شود که این دکمه را بزنید. از روزی شروع کنید که بتوانید تست بدهید."
+      "Your (\\d+) weeks start when you press this\\. Start on a day you can train\\.",
+      "{n1} هفتهٔ شما وقتی شروع می‌شود که این دکمه را بزنید. از روزی شروع کنید که بتوانید تمرین کنید."
     ],
     [
       "Step (\\d+) of (\\d+)",

@@ -128,11 +128,11 @@ async function suite() {
         await appUp(p);
         const home = await p.evaluate(async () => { goTo('home'); await new Promise(r => setTimeout(r, 300)); return { line: (document.querySelector('#home-before p') || {}).textContent, link: (document.getElementById('home-before-go') || {}).textContent,
           rows: document.querySelectorAll('#home-overview .dc-row, #home-overview .dc-hero').length, guar: !!document.getElementById('home-guar'), sum: (document.getElementById('home-week-sum') || {}).textContent, door: !!document.getElementById('home-week-door') }; });
-        note('start-run', home.line === 'Your course starts when you press Start week 0 on the start page.' && home.link === 'Open the start page', 'before the start Home says one line and has the link: ' + J(home));
+        note('start-run', home.line === 'Your course starts when you press Start week 1 on the start page.' && home.link === 'Open the start page', 'before the start Home says one line and has the link: ' + J(home));
         note('start-run', home.rows === 0 && !home.guar && !home.sum, 'no days, no 85% row and no count before the start: ' + J([home.rows, home.guar, home.sum]));
         await p.click('#home-before-go'); await wait(500);
         let b = await p.evaluate(() => { const g = document.getElementById('cs-startrun'); return { open: document.getElementById('hist-overlay').classList.contains('visible'), btn: g && g.textContent.trim(), go: !!document.getElementById('cs-go'), tall: g && g.getBoundingClientRect().height >= 44 }; });
-        note('start-run', b.open && b.btn === 'Start week 0 today' && !b.go && b.tall, 'the link opens the start page, which ends in the one button: ' + J(b));
+        note('start-run', b.open && b.btn === 'Start week 1 today' && !b.go && b.tall, 'the link opens the start page, which ends in the one button: ' + J(b));
         await p.evaluate(() => { const b = topLayer(); if (b) b(); }); await wait(300);
         note('start-run', !(await sheet(p)), 'Back closes the start page');
         await p.evaluate(() => openStartPage('')); await wait(400);
@@ -155,7 +155,7 @@ async function suite() {
         await appUp(p);
         await p.evaluate(() => openStartPage('')); await wait(400);
         const b = await p.evaluate(() => { const g = document.getElementById('cs-startrun'); const notes = Array.from(document.querySelectorAll('#hist-overlay .cs-note')).map(n => n.textContent.trim()); return { btn: g && g.textContent.trim(), restart: g && g.dataset.restart, notes, go: !!document.getElementById('cs-go') }; });
-        note('start-run', b.btn === 'Start again' && b.restart === '1' && b.notes.indexOf('A new run starts at week 0. The guarantee is for the first run only.') >= 0 && !b.go, 'after the last week the page offers Start again with its one line: ' + J(b));
+        note('start-run', b.btn === 'Start again' && b.restart === '1' && b.notes.indexOf('A new run starts at week 1. The guarantee is for the first run only.') >= 0 && !b.go, 'after the last week the page offers Start again with its one line: ' + J(b));
         await reload(p, () => p.click('#cs-startrun'));
         note('start-run', J(await rpcLog(p)) === J([['course_start_run', { p_restart: true }]]), 'Start again calls course_start_run with p_restart true');
         await ctx.close();

@@ -103,7 +103,7 @@ async function main() {
 
   // gaps before translation
   const g0 = (await db.query(`select * from public.course_master_gaps(public.course_master_build())`)).rows;
-  ok(g0.length > 0 && g0.some(r => r.fa === 'یادداشت هفته 1'), 'untranslated Farsi is listed as a gap', g0.length);
+  ok(g0.length > 0 && g0.some(r => r.fa === 'یادداشت هفته 3'), 'untranslated Farsi is listed as a gap', g0.length);
   ok(g0.every(r => /_fa/.test(r.path)), 'no Farsi sits in an English key (every gap is under a _fa key)', J(g0.filter(r => !/_fa/.test(r.path)).slice(0, 3)));
   let refused = false; try { await db.query('select public.course_master_publish()'); } catch (e) { refused = /English twin/.test(e.message); }
   ok(refused, 'publish refuses while a Farsi text has no English');
@@ -122,15 +122,15 @@ async function main() {
 
   // the shape
   ok(J(M.versions) === '["adult","u16"]' && M.currentCycleIndex === 0 && M.athlete.id === 'tps-master', 'top: versions, currentCycleIndex 0, the master athlete');
-  ok(J(M.cycles.map(c => c.name)) === J(['Week 0', 'Build', 'Develop', 'Express', 'Transfer']), 'five cycles: Week 0 then the four blocks, names in English', J(M.cycles.map(c => c.name)));
-  const c0 = M.cycles[0];
-  ok(c0.baseline === true && c0.days.length === 3 && c0.days.every(d => d.testDay) && c0.days[2].optional === true && !c0.days[0].optional,
-     'Week 0: baseline, Test day 1 and 2 count, Test day 3 is optional', J(c0.days.map(d => [d.id, d.title, d.optional])));
-  ok(J(M.workouts.days) === J(c0.days), 'workouts.days is Week 0\'s days');
-  const B = M.cycles[1];
-  ok(B.weeks === 'Weeks 1–4' && B.weeks_fa === 'هفته‌های ۱ تا ۴' && M.cycles[4].weeks === 'Weeks 13–16', 'block labels: Weeks 1–4 … 13–16, with Persian digits in Farsi');
+  ok(J(M.cycles.map(c => c.name)) === J(['Build', 'Develop', 'Express', 'Transfer']), 'four cycles, the blocks, names in English (no Week 0)', J(M.cycles.map(c => c.name)));
+  ok(M.cycles.every(c => !c.baseline), 'no cycle is a baseline cycle');
+  ok(J(M.workouts.days) === J(M.cycles[0].days) && M.workouts.label === 'Build', 'workouts is Build\'s days');
+  const B = M.cycles[0];
+  ok(B.weeks === 'Weeks 1–4' && B.weeks_fa === 'هفته‌های ۱ تا ۴' && M.cycles[3].weeks === 'Weeks 13–16', 'block labels: Weeks 1–4 … 13–16, with Persian digits in Farsi');
   ok(B.tagline === E('هدف 1') && B.tagline_fa === 'هدف 1' && B.addonGuide.text_fa === 'راهنما یادداشت راهنما', 'tagline and add-on guide carry both languages', J([B.tagline, B.addonGuide]));
   ok(B.weekNotes['1'].title_fa === 'هفتهٔ 1' && B.weekNotes['4'].text === E('یادداشت هفته 4'), 'week notes keyed by the block\'s own week', J(B.weekNotes['4']));
+  ok(/روز آزمون تمرینی جای زمین B/.test(B.weekNotes['1'].text_fa) && /Court B/.test(B.weekNotes['1'].text) && /عددهای شروع/.test(B.weekNotes['2'].text_fa) && B.weekNotes['3'].text_fa === 'یادداشت هفته 3',
+     'weeks 1 and 2\'s notes say the test day takes Court B\'s place, in both languages; week 3\'s is the course\'s', J([B.weekNotes['1'], B.weekNotes['2']]));
 
   const A = B.days.filter(d => d.id === 1);
   ok(A.length === 4 && A.every(d => d.versions && d.versions.length === 1), 'Gym A: an adult and an under-16 copy (their notes differ), each with its versions', J(A.map(d => [d.weeks, d.versions])));
@@ -150,10 +150,16 @@ async function main() {
   ok(calf.rx.time === '20s' && calf.rx.side === true && calf.name === 'Split Squat Hold', '"20 s" each side is a time per side; an id the Spine lacks keeps the course\'s English name', J(calf));
 
   const B2 = B.days.filter(d => d.id === 2);
-  const court = B2.find(d => !d.testDay), test = B2.find(d => d.testDay);
-  ok(court && J(court.weeks) === '[1,2,3]' && court.blocks[0].exercises[0].rx.distance === '10m', 'Court B is in weeks 1–3; "10 m" is a distance', J(court && [court.weeks, court.blocks[0].exercises[0].rx]));
-  ok(test && J(test.weeks) === '[4]' && test.id === 2 && test.title === 'Test day', 'the test day shares Court B\'s id in week 4', J(test && [test.id, test.weeks]));
-  ok(B2.every(d => !d.versions), 'identical adult and under-16 days are one day, with no versions', J(B2.map(d => d.versions)));
+  const court = B2.find(d => !d.testDay), test = B2.find(d => d.testDay && J(d.weeks) === '[4]');
+  ok(court && J(court.weeks) === '[3]' && court.blocks[0].exercises[0].rx.distance === '10m', 'Court B is in week 3 only; "10 m" is a distance', J(court && [court.weeks, court.blocks[0].exercises[0].rx]));
+  ok(test && test.id === 2 && test.title === 'Test day' && !test.practice && !test.baseline, 'the test day shares Court B\'s id in week 4', J(test && [test.id, test.weeks]));
+  ok(!court.versions, 'identical adult and under-16 days are one day, with no versions', J(court.versions));
+  const prac = B2.filter(d => d.practice), st = B2.filter(d => d.baseline);
+  ok(prac.length === 2 && prac.every(d => d.testDay && J(d.weeks) === '[1]' && d.title === 'Practice test day' && !d.optional) && J(prac.map(d => d.versions[0])) === '["adult","u16"]',
+     'week 1: a practice test day in Court B\'s place, per version', J(prac.map(d => [d.weeks, d.title, d.versions])));
+  ok(st.length === 2 && st.every(d => d.testDay && J(d.weeks) === '[2]' && d.title === 'Test day' && !d.practice), 'week 2: the start test day (baseline: true) in Court B\'s place', J(st.map(d => [d.weeks, d.versions])));
+  const pn = prac.find(d => d.versions[0] === 'u16').blocks[1].exercises[0];
+  ok(/۸۰٪/.test(pn.note_fa) && /زیر ۱۶ سال/.test(pn.note_fa) && /80%/.test(pn.note) && /Under 16/.test(pn.note), 'the practice day\'s note: 80%, not counted, the under-16 line, twinned', J(pn));
   const tcards = test.blocks[1].exercises;
   ok(tcards.length === 1 && tcards[0].testId === 'broad-jump' && tcards[0].exId === 'broad-jump' && tcards[0].name === 'Broad jump' && tcards[0].note_fa === 'روز آزمون جای زمین B را می‌گیرد',
      'test cards: one per test (height is not a card), the English name, the course\'s note on the first', J(tcards));
