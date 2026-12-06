@@ -146,8 +146,8 @@ declare
   pick_week    int    := 1;                                                       -- the course week that is open
   pick_tests   text[] := array['broad-jump'];
   -- A lesson pick may name the same lesson more than one way, split by '|': its course id and the library key the master may use instead
-  -- (the library holds rpe-weights' twin as articles/training/rpe-explained and tennis-demands' as articles/training/what-tennis-demands).
-  pick_lessons text[] := array['read-your-card', 'rpe-weights|articles/training/rpe-explained', 'tennis-demands|articles/training/what-tennis-demands'];
+  -- (the library holds rpe-weights' twin as training/rpe-explained and tennis-demands' as training/what-tennis-demands; stage138's slugs lost their articles/ prefix on 2026-12-06).
+  pick_lessons text[] := array['read-your-card', 'rpe-weights|training/rpe-explained', 'tennis-demands|training/what-tennis-demands'];
   -- ───────────────────────────────────────────────────────────────────────────
   pick_keys text[] := (select coalesce(array_agg(x), '{}') from unnest(pick_lessons) p, unnest(string_to_array(p, '|')) x);
   prog      jsonb := coalesce(p_prog, '{}'::jsonb);

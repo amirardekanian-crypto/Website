@@ -6922,8 +6922,8 @@ declare
   pick_week    int    := 1;                                                       -- the course week that is open
   pick_tests   text[] := array['broad-jump'];
   -- A lesson pick may name the same lesson more than one way, split by '|': its course id and the library key the master may use instead
-  -- (the library holds rpe-weights' twin as articles/training/rpe-explained and tennis-demands' as articles/training/what-tennis-demands).
-  pick_lessons text[] := array['read-your-card', 'rpe-weights|articles/training/rpe-explained', 'tennis-demands|articles/training/what-tennis-demands'];
+  -- (the library holds rpe-weights' twin as training/rpe-explained and tennis-demands' as training/what-tennis-demands; stage138's slugs lost their articles/ prefix on 2026-12-06).
+  pick_lessons text[] := array['read-your-card', 'rpe-weights|training/rpe-explained', 'tennis-demands|training/what-tennis-demands'];
   -- ───────────────────────────────────────────────────────────────────────────
   pick_keys text[] := (select coalesce(array_agg(x), '{}') from unnest(pick_lessons) p, unnest(string_to_array(p, '|')) x);
   prog      jsonb := coalesce(p_prog, '{}'::jsonb);
@@ -7205,33 +7205,33 @@ CREATE OR REPLACE FUNCTION public.course_lesson(p_fa jsonb, p_en jsonb)
 AS $function$
 declare
   slug text := case p_fa ->> 'id'
-    when 'warmup-ramp' then 'articles/pre-competition/tennis-warm-up'
-    when 'tennis-tournaments' then 'articles/pre-competition/training-around-matches'
-    when 'fuel-competition' then 'articles/nutrition/match-day-nutrition'
-    when 'fuel-training' then 'articles/nutrition/training-nutrition'
-    when 'hydration-heat' then 'articles/nutrition/hydration-and-heat'
-    when 'sleep-recovery' then 'articles/recovery/sleep-and-recovery'
-    when 'recovery-adaptation' then 'articles/recovery/how-you-get-stronger'
-    when 'pain-red-flags' then 'articles/recovery/pain-or-soreness'
-    when 'missed-sessions' then 'articles/recovery/missed-sessions'
-    when 'growth' then 'articles/recovery/growth-spurts'
-    when 'training-on-period' then 'articles/recovery/training-on-your-period'
-    when 'training-with-injury' then 'articles/recovery/training-with-injury'
-    when 'what-helps-recovery' then 'articles/recovery/what-helps-recovery'
-    when 'recovery-between-matches' then 'articles/recovery/recovery-between-matches'
-    when 'tennis-demands' then 'articles/training/what-tennis-demands'
-    when 'why-strength' then 'articles/training/why-strength-training'
-    when 'strength' then 'articles/training/strength-for-tennis'
-    when 'jumps-power' then 'articles/training/jumps-landing-power'
-    when 'speed-braking' then 'articles/training/speed-braking-direction'
-    when 'agility-reaction' then 'articles/training/agility-and-reaction'
-    when 'tennis-fitness' then 'articles/training/tennis-fitness'
-    when 'robustness' then 'articles/training/robust-body'
-    when 'rpe-weights' then 'articles/training/rpe-explained'
-    when 'practice-ladder' then 'articles/training/tennis-practice-ladder'
-    when 'drill-to-match' then 'articles/training/why-it-breaks-in-matches'
-    when 'match-reflection' then 'articles/mental/turn-match-experiences-into-training-goals'
-    when 'pressure-practice' then 'articles/mental/train-under-pressure'
+    when 'warmup-ramp' then 'pre-competition/tennis-warm-up'
+    when 'tennis-tournaments' then 'pre-competition/training-around-matches'
+    when 'fuel-competition' then 'nutrition/match-day-nutrition'
+    when 'fuel-training' then 'nutrition/training-nutrition'
+    when 'hydration-heat' then 'nutrition/hydration-and-heat'
+    when 'sleep-recovery' then 'recovery/sleep-and-recovery'
+    when 'recovery-adaptation' then 'recovery/how-you-get-stronger'
+    when 'pain-red-flags' then 'recovery/pain-or-soreness'
+    when 'missed-sessions' then 'recovery/missed-sessions'
+    when 'growth' then 'recovery/growth-spurts'
+    when 'training-on-period' then 'recovery/training-on-your-period'
+    when 'training-with-injury' then 'recovery/training-with-injury'
+    when 'what-helps-recovery' then 'recovery/what-helps-recovery'
+    when 'recovery-between-matches' then 'recovery/recovery-between-matches'
+    when 'tennis-demands' then 'training/what-tennis-demands'
+    when 'why-strength' then 'training/why-strength-training'
+    when 'strength' then 'training/strength-for-tennis'
+    when 'jumps-power' then 'training/jumps-landing-power'
+    when 'speed-braking' then 'training/speed-braking-direction'
+    when 'agility-reaction' then 'training/agility-and-reaction'
+    when 'tennis-fitness' then 'training/tennis-fitness'
+    when 'robustness' then 'training/robust-body'
+    when 'rpe-weights' then 'training/rpe-explained'
+    when 'practice-ladder' then 'training/tennis-practice-ladder'
+    when 'drill-to-match' then 'training/why-it-breaks-in-matches'
+    when 'match-reflection' then 'mental/turn-match-experiences-into-training-goals'
+    when 'pressure-practice' then 'mental/train-under-pressure'
   end;
   words int;
 begin

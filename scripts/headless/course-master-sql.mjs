@@ -179,7 +179,7 @@ async function main() {
   const rc = G[0].lessons[0], rpe = G[0].lessons[1];
   ok(rc.id === 'read-your-card' && rc.title === 'Your card' && rc.title_fa === 'کارت' && J(rc.blocks.map(b => b.type)) === '["h","p","ol","callout"]' && rc.blocks_fa[2].items[0] === '۱',
      'a course-only lesson comes whole: blocks from course_en, blocks_fa from the course', J(rc.blocks));
-  ok(rpe.slug === 'articles/training/rpe-explained' && rpe.summary === 'Summary two' && !rpe.blocks, 'a lesson the Playbook has is its library key, with the lesson\'s words', J(rpe));
+  ok(rpe.slug === 'training/rpe-explained' && rpe.summary === 'Summary two' && !rpe.blocks, 'a lesson the Playbook has is its library key, with the lesson\'s words', J(rpe));
 
   // nothing for anon
   const priv = await one(`select has_function_privilege('anon', 'public.course_master_build()', 'execute') a, has_function_privilege('authenticated', 'public.course_master_build()', 'execute') b,
