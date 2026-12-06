@@ -9857,8 +9857,14 @@ async function athleteFromSession() {
     if (!sb) return '';
     const { data: { session } } = await sb.auth.getSession();
     if (!session) return '';
-    const { data, error } = await sb.from('athlete_identities')
+    let { data, error } = await sb.from('athlete_identities')
       .select('athlete_id').eq('user_id', session.user.id).maybeSingle();
+    // A course buyer has no identity row: the server answers with the same id its rules use (stage139 my_athlete_id(): 'tps-<username>'
+    // for a live buyer, null for a revoked one). Found in step 12's side by side: without this a buyer signed in and landed back on sign-in.
+    if (!error && !data) {
+      const r = await sb.rpc('my_athlete_id');
+      if (!r.error && r.data) { data = { athlete_id: r.data }; try { localStorage.setItem('aa_login_course', '1'); } catch (e) {} }
+    }
     if (error || !data) return '';
     // Remember it so the NEXT open can start the programme fetch immediately
     // instead of waiting on this query. Cleared on sign-out, and boot() still

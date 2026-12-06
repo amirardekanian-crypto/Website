@@ -8,7 +8,7 @@
 -- schemas is here: Supabase makes the first four itself, and `backup` held one-off rollback copies, not part of the product.
 -- The extensions the live project has: pg_cron (pg_catalog), pg_net (extensions), pg_stat_statements (extensions), pgcrypto (extensions), plpgsql (pg_catalog), supabase_vault (vault), uuid-ossp (extensions).
 -- A new Supabase project already has all of them (plpgsql, pgcrypto, uuid-ossp, pg_stat_statements, supabase_vault).
--- 81 tables, 415 functions, 12 sequences.
+-- 81 tables, 416 functions, 12 sequences.
 
 set check_function_bodies = off;
 set search_path = public;
@@ -11760,6 +11760,13 @@ AS $function$
     from p
 $function$;
 
+CREATE OR REPLACE FUNCTION public.my_athlete_id()
+ RETURNS text
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$ select public.current_athlete_id() $function$;
+
 CREATE OR REPLACE FUNCTION public.my_game_set(p jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -14896,6 +14903,8 @@ revoke all on function public.move_steps_credit(p_athlete text) from public, ano
 grant execute on function public.move_steps_credit(p_athlete text) to service_role;
 revoke all on function public.move_week(p_athlete text, p_from date, p_to date) from public, anon, authenticated, service_role;
 grant execute on function public.move_week(p_athlete text, p_from date, p_to date) to service_role;
+revoke all on function public.my_athlete_id() from public, anon, authenticated, service_role;
+grant execute on function public.my_athlete_id() to authenticated, service_role;
 revoke all on function public.my_game_set(p jsonb) from public, anon, authenticated, service_role;
 grant execute on function public.my_game_set(p jsonb) to authenticated, service_role;
 revoke all on function public.my_partner_code(p_make boolean) from public, anon, authenticated, service_role;

@@ -723,7 +723,8 @@
 // v329: program.html and i18n-fa.js (?v=62) changed (2026-12-06, course move step 11; Amir: "Build B", Amir walks you through): the first-session hints grow into one short tour (a clay ring on the real control and his tile under it), each other tab explains itself once, and How the app works offers Show me the tour again.
 // v330: program.html and i18n-fa.js (?v=63) changed (2026-12-06, course move step 12): an exercise's In my plan? lists every week it is in, each a link; How the app works has seven new cards (version, warm-up timer, search, Log a max, Yo-Yo sound, printing, offline).
 // v331: program.html and i18n-fa.js (?v=64) changed (2026-12-06, course move step 12): the 43 course pictures join the app's art for everyone (block covers as cycle pictures, a cover per test, Playbook articles get their lesson's cover, not mirrored in Farsi); Home's habits button is a quiet outline; Your tests + My results, the height row under 18, 1RM x body weight, offline lessons and If something feels wrong open to every athlete with tests.
-const CACHE = 'aap-v331';
+// v332: program.html changed (2026-12-06, course move step 12): a course buyer's sign-in finds their programme (athleteFromSession() asks stage139 my_athlete_id() when there is no identity row).
+const CACHE = 'aap-v332';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
