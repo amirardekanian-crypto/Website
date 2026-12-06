@@ -1337,6 +1337,44 @@
    "when": "An escalation: more of this, so more of that (hot weather, more sweat, more need). It is not a loop (use Loop) and not a plain sequence (use Steps)."
   },
   {
+   "id": "cut-route",
+   "group": "r-lists",
+   "kind": "visual",
+   "name": "Route",
+   "label": "A route on your chest: a pin for where the athlete is now, a wall for the limits, a flag for the goal. Then a green path draws over the wall, and the steps pop in along it as you say them.",
+   "takes": [
+    "the three words (now, limits, goal)",
+    "the steps along the path (up to five)",
+    "when each lands",
+    "small instant form for a callback (dots only)"
+   ],
+   "farsi": "words",
+   "used": "RPQD7389",
+   "pairs": [
+    "swish",
+    "chime"
+   ],
+   "like": [
+    "cut-climb",
+    "cut-steps"
+   ],
+   "cut": "K.route",
+   "how": "K.route({start:{text, at}, limit:{text, at}, goal:{text, at}, pathAt, stops:[{text, at}], out, x:60, y:1150, w:840}). instant:true with at shows it all at once (a small callback: x 60, w 360, stops without text). A title stamp above it at y 1050 names what the route is.",
+   "said": "dar ghesmate badi ke neshun midi alan kojast va mikhad koja bere benevis vazifeye morabbi (in the next part, where you show where he is now and where he wants to go, write the coach's job)",
+   "clip": {
+    "w": 1080,
+    "h": 1920
+   },
+   "no": 283,
+   "sample": {
+    "showreel": "RPQD7389 v1b",
+    "t0": 55.2,
+    "t1": 68.2,
+    "poster": 67.5
+   },
+   "when": "You plan a path: where you are now, what is in the way, where you want to get to, then the steps that get you there. Not for a loop or a list with no start and no goal."
+  },
+  {
    "id": "cut-checklist",
    "group": "r-lists",
    "kind": "visual",

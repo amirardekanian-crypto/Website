@@ -1,6 +1,6 @@
 {
  "note": "id -> number. Written once, never changed, never reused.",
- "next": 283,
+ "next": 284,
  "numbers": {
   "full-stop": 1,
   "slab": 2,
@@ -283,6 +283,7 @@
   "cut-barrier": 279,
   "cut-battery": 280,
   "cut-zones": 281,
-  "cut-zoomout": 282
+  "cut-zoomout": 282,
+  "cut-route": 283
  }
 }

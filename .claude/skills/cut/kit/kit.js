@@ -2810,34 +2810,35 @@
   /* ---------- route: a path of progress, drawn on his own video (NEW 2026-12-06, RPQD7389) ----------
    * K.route({ start:{text, at}, limit:{text, at}, goal:{text, at}, pathAt, stops:[{text, at} x up to 5], out, x:60, y:1150, w:840, instant:false })
    * "Where they are now, what is in the way, where they want to get to, then the steps." A map pin (start, RIGHT: Farsi runs right to left), a short brick wall (the limit, caution amber) in
-   * the middle, a flag (the goal, LEFT), then a green path draws from pin to flag in 1.3 s arcing OVER the wall, and the stops pop in ON the path at even fractions of its length
+   * the middle, a flag (the goal, LEFT), then a green path draws from pin to flag in 1.3 s arcing OVER the wall, and the stops pop in ON the path at even fractions of its length (0.1 to 0.9)
    * (computed from the fixed SVG with getPointAtLength: nothing is measured from text). The newest stop is clay, earlier ones turn paper. Labels alternate above and below the path.
    * No panel behind it: white Vazirmatn 900 with a soft shadow. Leaves 40 px UP at `out`. instant:true = everything together over about 0.9 s at o.at (a callback later in the reel).
    * x/y/w place it (default x 60, y 1150, w 840; the block is 840 x 430 at w 840 and scales with w, so w 460 is about 235 px tall). start/limit/goal text is optional (no text, no label). */
   K.route = (o = {}) => {
     const g = global.gsap, W = o.w ?? 840, s = W / 840, X = o.x ?? 60, Y = o.y ?? 1150, SV = "http://www.w3.org/2000/svg";
     const stops = (o.stops || []).slice(0, 5), inst = !!o.instant;
-    const PAPER = "#FAF7F2", CLAY = "#E06B43", GREEN = "#6DBE95", AMBER = "#D99A2B", GY = 290; // GY: the ground line (local px)
+    const PAPER = "#FAF7F2", CLAY = "#E06B43", GREEN = "#6DBE95", AMBER = "#D99A2B", GY = 330; // GY: the ground line (local px)
     const wrap = allow(mk("div", "k-route k-hid"), "caption-zone", "overflow", "overlap", "occlusion");
     Object.assign(wrap.style, { left: X + "px", top: Y + "px" });
-    const PATH = "M750 290 C560 290 560 110 430 110 C300 110 330 290 150 290";
+    const PATH = "M750 250 C735 110 620 70 430 70 C300 70 160 90 150 205"; // leaves the pin's head, arcs over the wall, lands on the flag's pole top
     const wall = [];
-    for (let r = 0; r < 3; r++) { // three rows of bricks, each row shifted by half a brick (a short wall, x 355-485, y 190-290)
-      const y = 190 + r * 33.3, xs = r % 2 ? [355, 375, 415, 455, 485] : [355, 395, 435, 485];
+    for (let r = 0; r < 3; r++) { // three rows of bricks, each row shifted by half a brick (a short wall, x 355-485, y 230-330)
+      const y = 230 + r * 33.3, xs = r % 2 ? [355, 375, 415, 455, 485] : [355, 395, 435, 485];
       for (let i = 0; i < xs.length - 1; i++) wall.push('<rect x="' + xs[i] + '" y="' + y.toFixed(1) + '" width="' + (xs[i + 1] - xs[i]) + '" height="33.3" rx="3"/>');
     }
     wrap.innerHTML =
       '<svg viewBox="0 0 840 430" width="840" height="430" style="position:absolute;left:0;top:0;overflow:visible">' +
       '<g id="rtw" opacity="0" fill="rgba(217,154,43,.3)" stroke="' + AMBER + '" stroke-width="4" stroke-linejoin="round">' + wall.join("") + "</g>" +
       '<path id="rtp" d="' + PATH + '" fill="none" stroke="' + GREEN + '" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>' +
-      '<g id="rts" opacity="0"><path d="M750 290 C728 252 712 236 712 210 A38 38 0 1 1 788 210 C788 236 772 252 750 290 Z" fill="' + PAPER + '"/><circle cx="750" cy="210" r="14" fill="' + CLAY + '"/></g>' +
-      '<g id="rtg" opacity="0"><path d="M150 290 V168" fill="none" stroke="' + GREEN + '" stroke-width="9" stroke-linecap="round"/><path d="M154 172 H216 L198 196 L216 220 H154 Z" fill="' + GREEN + '" stroke="' + GREEN + '" stroke-width="4" stroke-linejoin="round"/></g>' +
+      '<g id="rts" opacity="0"><path d="M750 330 C728 292 712 276 712 250 A38 38 0 1 1 788 250 C788 276 772 292 750 330 Z" fill="' + PAPER + '"/><circle cx="750" cy="250" r="14" fill="' + CLAY + '"/></g>' +
+      '<g id="rtg" opacity="0"><path d="M150 330 V200" fill="none" stroke="' + GREEN + '" stroke-width="9" stroke-linecap="round"/><path d="M154 204 H216 L198 228 L216 252 H154 Z" fill="' + GREEN + '" stroke="' + GREEN + '" stroke-width="4" stroke-linejoin="round"/></g>' +
       "</svg>";
     const q = (id) => wrap.querySelector("#" + id), path = q("rtp"), L = path.getTotalLength();
     path.style.strokeDasharray = L;
     path.style.strokeDashoffset = L;
     const label = (txt, cx, top, w, cls) => {
       const e = allow(mk("div", "k-routel k-hid" + (cls ? " " + cls : ""), txt, wrap), "occlusion", "overlap", "overflow");
+      e.style.fontSize = Math.round((cls ? 32 : 34) * Math.max(1, 0.65 / s)) + "px"; // a small block keeps its words readable
       Object.assign(e.style, { left: cx - w / 2 + "px", top: top + "px", width: w + "px" });
       return e;
     };
@@ -2859,12 +2860,12 @@
       tl.fromTo(e, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.25, ease: "power2.out" }, at + 0.16);
       return e;
     };
-    pop("rts", tS, "750 290");
+    pop("rts", tS, "750 330");
     words("start", 740, 170, tS);
     tl.set(q("rtw"), { opacity: 1 }, tL);
-    tl.fromTo(q("rtw"), { scaleY: 0.2, svgOrigin: "420 290" }, { scaleY: 1, svgOrigin: "420 290", duration: 0.5, ease: "back.out(1.5)" }, tL);
+    tl.fromTo(q("rtw"), { scaleY: 0.2, svgOrigin: "420 330" }, { scaleY: 1, svgOrigin: "420 330", duration: 0.5, ease: "back.out(1.5)" }, tL);
     words("limit", 420, 200, tL);
-    pop("rtg", tG, "150 290");
+    pop("rtg", tG, "150 330");
     words("goal", 170, 280, tG);
     // the path: stroke-dashoffset, no head, no glow
     tl.set(path, { opacity: 1 }, tP);
@@ -2872,7 +2873,7 @@
     // the stops: even fractions of the path's length, an alternating label above / below
     const n = stops.length, svg = wrap.querySelector("svg"), dots = [];
     stops.forEach((st, i) => {
-      const p = path.getPointAtLength(L * ((i + 1) / (n + 1)));
+      const p = path.getPointAtLength(L * (n > 1 ? 0.1 + (0.8 * i) / (n - 1) : 0.5));
       const c = document.createElementNS(SV, "circle");
       Object.entries({ cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: 17, fill: CLAY, stroke: PAPER, "stroke-width": 4, opacity: 0 }).forEach(([k, v]) => c.setAttribute(k, v));
       svg.appendChild(c);

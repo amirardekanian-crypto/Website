@@ -4,6 +4,18 @@ Written 2026-10-02 after SGUW4377 ("match-day nutrition", 141 s, three versions)
 
 ## 0. NO COLOUR GRADING (2026-12-06, after QOET3902): "i like my natural video colors a lot better, you just fuck them up". Build from input-video.mp4; the cut-out runs only for an effect.
 
+## 0b. RPQD7389 ("why you still need a coach", 91 s raw to 88.3 s, v1 2026-12-06)
+- **His wording beats mine on an equation**: I wrote «دیکشنری ≠ حرف زدن», he changed it to «چند کلمه ≠ حرف زدن» (the idea, not the object). A number that only sets the scene (50,000 words) is a number slam CARD, not behind his head: keep "behind" for the word the reel turns on.
+- **K.number with a separator looks wrong**: «۵۰٬۰۰۰» rolled as ۵۰ ۰۰۰ with a low Latin-looking comma, and the unit hid behind the digits. Use «۵۰» + unit «هزار کلمه» (unit wrapper scaled 0.82 to clear the buttons).
+- **A cut-out in a slowed or sped segment drifted off the footage** (he vanished from the cover at rate 0.12): fixed in the kit the same night (behind_video carries data-playback-rate). A cover longer than the last word: end the speech segment on the last word and stretch the silent tail (rate 0.12) under the cover.
+- **K.outline over his head**: at top 470 his head covered the middle letters of «مسیر»; top 350, size 330 (captions hidden) reads.
+- **K.effect with one object**: remove `#fxt` AND the empty drink label (`labels.drink:""` falls back to «می‌نوشید»).
+- **New spine block K.route** (BLOCKS 74, built by a Sonnet agent from a spec in ~9 min): now pin, limits wall, goal flag, path, five stops; `instant` small mode for a callback (dots only: labels are too tight at w 360-460).
+- **His review of v1 (three notes):** (1) a tag that SAYS «اشتباه رایج» is not enough: show the mistaken ACTION (a «دنبال حرکات سرعتی» stamp) and strike it out in brick. (2) The zoom-out's big plate must say what the shrink means («فقط این نیست»); the job itself («وظیفهٔ مربی») is the TITLE of the next device, the route that shows the job. (3) The turning word behind his head takes its whole phrase: «مسیر» line 1, «پیشرفت» line 2, high (top 170 / 440), so only line 2's foot meets his hair.
+- **He posted v1b as it was (2026-12-06)**, then asked for my reasoning behind each pick, to learn it: the answer became the idea pass (SKILL.md step 5a) and `JOBS.md`.
+- **I forgot his backgrounds (he asked why, 2026-12-06).** Not a decision: I planned every beat from the chest-zone shelf and never asked "which beat should MOVE him somewhere". `BACKGROUNDS-PLAN.md` is a planning step, not an option: for each beat ask whether a room or texture carries its meaning. Here: the route / «وظیفهٔ مربی» in front of `room-planning-wall` (the plan), the speed-drill mistake in front of `room-speed-track`, the 50,000-word card on `tex-notebook` or `tex-paper`. One or two swaps a reel, on the key idea, never every beat.
+- He stopped the check rounds ("dont need to do checks again after that, it takes ages"): after one clean gate, a change of video file alone needs no new gate (write the page hash to public/.checks_ok).
+
 ## 0a. QOET3902 ("Exercise, Practice, Training", 87 s, v1 shipped as is, 2026-12-05)
 - **Terms he coins from English stay in English on screen** ("Training, Exercise and Practice should be in english"): Barlow Condensed 900, `direction:ltr; unicode-bidi:isolate`, captions too ("Exercise" inside the Farsi line rendered fine).
 - **The ending cover = the cover's words on his own video**, not a studio he moves onto. Its layers live in the last segment's `inner_html` (back layer, cut-out video, front layer) and MUST start hidden in CSS (`visibility:hidden;opacity:0`), or they show from frame 0 over the whole reel (fromTo with immediateRender off paints nothing before its start).
