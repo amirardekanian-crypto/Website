@@ -85,3 +85,8 @@ A. **A giant headline from his first sentence**, behind his head, landing on the
 B. A thin English strip for one second, "AA PERFORMANCE · ISSUE 03 · MATCH-DAY FUEL", which pairs with the ending cover (issue, then cover) and numbers the series. In the example it sits on his shirt and needs a small dark plate to read.
 C. "True or false?" with a myth headline, only for myth reels.
 Context: IONN0410, made with the new method, got 20,000 views in 24 hours (he told me on 2026-12-03).
+
+## Idea round of 2026-12-06 (12 new ideas; none repeat the menu or the retired list)
+Pitched: 1 Line Call, 2 Scoreboard, 3 Court Heat Map, 4 Plate Loading, 5 Prescription Slip, 6 Season Calendar, 7 In Your Hand (graphics on his palm and fingers, pose tracking),
+8 Sticky Notes on Your Wall, 9 Rip (the myth on paper torn to show the truth), 10 Freeze + Telestrator, 11 Match Point (letterbox for the one sentence), 12 Test Yourself (a reaction test viewers rewatch).
+My picks were 1, 4, 7. **He picked 1 and 8: BUILT 2026-12-06 as `K.linecall` (74) and `K.notes` (75), showreel 15, awaiting his verdict.** The rest stay here as options: do not pitch them as new again.

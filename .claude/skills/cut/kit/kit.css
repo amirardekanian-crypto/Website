@@ -2047,3 +2047,42 @@ body {
 .k-route { position: absolute; z-index: 12; width: 840px; height: 430px; direction: rtl; }
 .k-routel { position: absolute; text-align: center; color: #fff; font: 900 34px/1.25 "Vazirmatn", sans-serif; letter-spacing: 0; direction: rtl; unicode-bidi: isolate; white-space: nowrap; text-shadow: 0 2px 10px rgba(0,0,0,.65), 0 0 3px rgba(0,0,0,.55); }
 .k-routel-s { font-size: 32px; }
+
+/* ---------- line call (K.linecall): the ball lands, the replay zooms to the mark, OUT or IN ---------- */
+.k-lc-fly { position: absolute; left: 0; top: 0; width: 120px; height: 120px; margin: -60px 0 0 -60px; z-index: 3; }
+.k-lc-fly img, .k-lc-ball img { width: 100%; height: 100%; display: block; }
+.k-lc { position: absolute; inset: 0; z-index: 10; overflow: hidden; background: #8a3a1e; }
+.k-lc-cam { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.k-lc-surf { position: absolute; inset: -40px; background: url(img/tex-clay-court.jpg) center / cover no-repeat; }
+.k-lc-green .k-lc-surf { background-image: url(img/tex-green-court.jpg); }
+.k-lc-green { background: #1d4d33; }
+/* a chalk line: white, soft edges, a little grain from the clay showing through */
+.k-lc-line { position: absolute; left: -400px; top: 977px; width: 1880px; height: 46px; transform: rotate(-18deg); transform-origin: 50% 50%;
+  background: linear-gradient(to bottom, rgba(250,247,242,0) 0, rgba(250,247,242,0.92) 14%, #f4efe6 50%, rgba(250,247,242,0.92) 86%, rgba(250,247,242,0) 100%);
+  box-shadow: 0 0 2px rgba(250,247,242,0.5); }
+.k-lc-mark { position: absolute; width: 190px; height: 80px; margin: -40px 0 0 -95px; border-radius: 50%; transform: rotate(-30deg);
+  background: radial-gradient(ellipse at 45% 50%, rgba(60,18,6,0.85) 0, rgba(80,26,10,0.7) 40%, rgba(110,40,18,0) 72%);
+  mix-blend-mode: multiply; visibility: hidden; opacity: 0; }
+.k-lc-green .k-lc-mark { background: radial-gradient(ellipse at 45% 50%, rgba(8,30,18,0.6) 0, rgba(10,40,24,0.4) 45%, rgba(10,40,24,0) 72%); }
+.k-lc-shadow { position: absolute; width: 110px; height: 44px; margin: -10px 0 0 -40px; border-radius: 50%; background: rgba(0,0,0,0.6); filter: blur(8px);
+  visibility: hidden; opacity: 0; }
+.k-lc-ball { position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; visibility: hidden; opacity: 0; }
+.k-lc-ring { position: absolute; left: 400px; top: 700px; width: 280px; height: 280px; border-radius: 50%; border: 9px solid #faf7f2;
+  box-shadow: 0 0 0 4px rgba(0,0,0,0.25); }
+.k-lc-call { position: absolute; left: 0; right: 0; top: 1130px; text-align: center; }
+.k-lc-word { display: inline-block; font-size: 300px; line-height: 0.82; padding: 26px 64px 14px; color: #faf7f2; box-shadow: var(--k-shadow); }
+.k-lc-out .k-lc-word { background: var(--k-bad); }
+.k-lc-in .k-lc-word { background: var(--k-green); }
+.k-lc-label { margin-top: 34px; direction: rtl; font-weight: 900; font-size: 92px; line-height: 1.2; color: #faf7f2; text-shadow: 0 4px 24px rgba(0,0,0,0.6); }
+.k-lc-claim { position: absolute; left: 70px; right: 70px; top: 500px; text-align: center; direction: rtl; font-weight: 900; font-size: 58px; line-height: 1.45;
+  padding: 16px 28px; background: var(--k-paper); color: var(--k-ink); box-shadow: var(--k-shadow); }
+.k-lc-claim span { background: linear-gradient(var(--k-bad), var(--k-bad)) no-repeat right 58% / 0% 9px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* the brand ball is clay: on a court the ball is a real yellow-green one, or it vanishes into the clay */
+.k-lc-fly img, .k-lc-ball img { filter: hue-rotate(52deg) saturate(1.25) brightness(1.3); }
+
+/* ---------- sticky notes (K.notes): slapped on his wall, behind his head (inside the footage wrapper, under the cut-out at z 4) ---------- */
+.k-note { position: absolute; z-index: 3; display: flex; align-items: center; justify-content: center; padding: 22px; text-align: center; direction: rtl;
+  color: #1a1a1a; font-weight: 700; line-height: 1.25; letter-spacing: 0; transform-origin: 50% 50%; transform-style: preserve-3d;
+  background-image: linear-gradient(to bottom, rgba(0,0,0,0.10) 0, rgba(0,0,0,0) 16%), linear-gradient(135deg, rgba(255,255,255,0.18), rgba(0,0,0,0.06));
+  border-radius: 2px 2px 3px 18px / 2px 2px 3px 10px; }
+.k-note span { display: block; }

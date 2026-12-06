@@ -96,6 +96,7 @@ The kit's defaults follow this: question = clay + iris, checklist = paper, cta =
 | 6 | 50-52 the fit check: the diagram on his own video picks a layout that fits (a stack for his long phrases, a 2 x 2 grid with a loop) and shrinks the text; the chapter band is now the default, long titles shrink | `kit-showreel6\kit-showreel6.mp4` (24 s) | **liked 50, 51, 52: "very nice"** |
 | 9 | 60 the background plates (`K.plate`): ten generated photos, each under a card on his SGUW4377 footage (question, number, chapter, drum list) | `kit-showreel9\out\kit-showreel9.mp4` (49 s, push and slice wipes: his Keep wipes) | **sent 2026-10-02, no verdict yet** |
 | 10 | 61-62 the object cut-outs (`K.object` four ways in, `K.things`, the Effect with any object) and one demo per object (20) | `kit-showreel10\out\kit-showreel10.mp4` (88 s) | **sent 2026-10-02, no verdict yet** |
+| 15 | 74 `K.linecall` (OUT on clay, IN by a hair on a green court) and 75 `K.notes` (four then pick one, six then they fall): his two picks from the idea round of 2026-12-06 | built in a cloud session on a STAND-IN (his website photo cut out): `kit-showreel15-preview.mp4` (22.6 s); `showreel/build_showreel15.py` makes the same on SGUW4377 on his PC | **sent 2026-12-06, no verdict yet** |
 All under `C:\Users\Amir\Videos\Reels\`. Contact sheets: `showreel/showreelN-sheet-*.png`.
 
 ## Retire next (propose once he confirms: the kit is too big)

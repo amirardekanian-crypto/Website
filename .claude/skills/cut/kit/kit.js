@@ -3085,6 +3085,139 @@
     return { root, dots, label, cap };
   };
 
+  /* ---------- line call: a ball lands, the replay zooms to the mark, the call is OUT or IN (myth or truth) ----------
+   * K.linecall({ at:t (ball lands), call:"out"|"in", out:t, seg:n (optional: the ball first flies BEHIND his head on that segment's cut-out),
+   *   flyAt:t (default at - 0.75), claim:"ادعا" (a paper tag at the top: the sentence being judged), label:"افسانه" (a Farsi word under the call),
+   *   close:true (IN only: the mark just clips the line, the drama of a ball that is in by a hair), surface:"clay"|"green", wipe:"push"|"iris" (back to him) })
+   * Tennis rule kept: a ball touching the line is IN. OUT = brick red, IN = green (the colour language). OUT and IN stay English (Barlow Condensed)
+   * like the real call; the label is Farsi. Use ONCE per reel, on the myth he knocks down or the claim he backs. */
+  K.linecall = (o = {}) => {
+    const at = o.at, out = o.out, isIn = o.call === "in";
+    const flyAt = o.flyAt ?? at - 0.75;
+    // 1. the ball crosses his video and passes behind his head (depth), right to left like the reading direction
+    if (o.seg != null) {
+      const d = depth(o.seg, flyAt, flyAt + 0.5);
+      const fb = allow(mk("div", "k-lc-fly k-hid", '<img src="img/ball.webp">', d.wrap), "occlusion", "overflow");
+      tl.set(fb, { autoAlpha: 1 }, flyAt);
+      tl.fromTo(fb, { x: 1160, y: 380, scale: 0.75, rotate: 0 }, { x: -260, y: 980, scale: 1.05, rotate: -540, duration: 0.5, ease: "none" }, flyAt);
+      tl.fromTo(fb, { filter: "blur(0px)" }, { filter: "blur(3px)", duration: 0.25, ease: "power1.in", yoyo: true, repeat: 1 }, flyAt);
+      tl.set(fb, { autoAlpha: 0 }, flyAt + 0.5);
+    }
+    // 2. the court: a close, broadcast-style shot of the surface and one line
+    const root = allow(mk("div", "k-lc k-hid" + (o.surface === "green" ? " k-lc-green" : "")), "caption-zone", "overflow", "occlusion", "overlap");
+    const cam = mk("div", "k-lc-cam", "", root);
+    mk("div", "k-lc-surf", "", cam);
+    const line = mk("div", "k-lc-line", "", cam);
+    // the mark sits beside the line (OUT: clear of it, on the far side; IN: on the near side, or clipping it with close)
+    const off = isIn ? (o.close ? -18 : -120) : 92; // px from the line's centre, perpendicular (+ = out, beyond the line)
+    const mark = mk("div", "k-lc-mark", "", cam);
+    const shadow = mk("div", "k-lc-shadow", "", cam);
+    const ball = mk("div", "k-lc-ball", '<img src="img/ball.webp">', cam);
+    // the line runs at -18 deg through (540, 1000); `off` moves along its normal (+ = beyond the line, up the frame)
+    const A = -18 * Math.PI / 180;
+    const px = 540 + Math.sin(A) * off, py = 1000 - Math.cos(A) * off;
+    [mark, shadow, ball].forEach((e) => { e.style.left = px + "px"; e.style.top = py + "px"; });
+    const enterAt = flyAt + (o.seg != null ? 0.32 : 0);
+    tl.set(root, { autoAlpha: 1 }, enterAt);
+    tl.fromTo(root, { x: 1080, skewX: -8, filter: "blur(16px)" }, { x: 0, skewX: 0, filter: "blur(0px)", duration: 0.34, ease: "power4.out" }, enterAt);
+    tl.fromTo(cam, { scale: 1.12 }, { scale: 1, duration: Math.max(0.3, at - enterAt), ease: "power2.out" }, enterAt);
+    // 3. the ball falls into the frame (top-down camera: smaller as it nears the ground), squashes, skids off
+    tl.fromTo(ball, { autoAlpha: 1, x: 420, y: -620, scale: 2.4, rotate: 0 }, { x: 0, y: 0, scale: 1, rotate: -300, duration: Math.min(0.45, at - enterAt), ease: "power2.in" }, at - Math.min(0.45, at - enterAt));
+    tl.fromTo(shadow, { autoAlpha: 0, scale: 0.4 }, { autoAlpha: 0.55, scale: 1, duration: Math.min(0.45, at - enterAt), ease: "power2.in" }, at - Math.min(0.45, at - enterAt));
+    tl.to(ball, { scaleX: 1.22, scaleY: 0.78, duration: 0.05, ease: "power2.out" }, at);
+    tl.fromTo(mark, { autoAlpha: 0, scaleX: 0.3 }, { autoAlpha: 1, scaleX: 1, duration: 0.16, ease: "power3.out" }, at);
+    tl.to(ball, { x: -760, y: -380, scale: 1.7, scaleX: 1.7, scaleY: 1.7, rotate: -720, duration: 0.4, ease: "power1.out" }, at + 0.05);
+    tl.to(shadow, { autoAlpha: 0, x: -300, duration: 0.25 }, at + 0.05);
+    shake(cam, at, 10);
+    // 4. the replay: the camera pushes in on the mark, a ring finds it, the call slams
+    const zoomAt = at + 0.38;
+    tl.to(cam, { scale: 2.1, x: -2.1 * (px - 540), y: -120 - 2.1 * (py - 960), duration: 0.7, ease: "power3.inOut" }, zoomAt); // brings the mark to (540, 840) under the ring
+    tl.fromTo(root.querySelector(".k-lc-surf"), { filter: "saturate(1) brightness(1)" }, { filter: "saturate(0.8) brightness(0.86)", duration: 0.7 }, zoomAt);
+    const ring = mk("div", "k-lc-ring k-hid", "", root);
+    tl.set(ring, { autoAlpha: 1 }, zoomAt + 0.55);
+    tl.fromTo(ring, { scale: 1.8, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.3, ease: "expo.out" }, zoomAt + 0.55);
+    tl.set(ring, { borderColor: isIn ? "#2fbf71" : "#e04a3a" }, zoomAt + 0.85);
+    const callAt = zoomAt + 0.85;
+    const call = allow(mk("div", "k-lc-call k-hid " + (isIn ? "k-lc-in" : "k-lc-out"),
+      '<div class="k-lc-word k-en"' + LEAF + ">" + (isIn ? "IN" : "OUT") + "</div>" + (o.label ? '<div class="k-lc-label"' + LEAF + ">" + o.label + "</div>" : ""), root), "overlap");
+    tl.set(call, { autoAlpha: 1 }, callAt);
+    tl.fromTo(call.firstChild, { scale: 2.3, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.36, ease: "back.out(1.7)" }, callAt);
+    if (o.label) tl.fromTo(call.lastChild, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.3, ease: "expo.out" }, callAt + 0.22);
+    shake(call, callAt + 0.08, 9);
+    K.flash(callAt, { color: isIn ? "#2fbf71" : "#e04a3a", peak: 0.22, d: 0.3 });
+    if (o.claim) {
+      const tag = allow(mk("div", "k-lc-claim k-hid" + (isIn ? "" : " k-lc-struck"), "<span" + LEAF + ">" + o.claim + "</span>", root), "overlap");
+      tl.set(tag, { autoAlpha: 1 }, enterAt + 0.2);
+      tl.fromTo(tag, { y: -40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, ease: "expo.out" }, enterAt + 0.2);
+      // OUT: a brick-red line strikes the claim, line by line (the strike lives on the text's own lines); IN: the tag turns green
+      if (isIn) tl.to(tag, { backgroundColor: "#1f7a4d", color: "#faf7f2", duration: 0.2 }, callAt + 0.1);
+      else tl.fromTo(tag.firstChild, { backgroundSize: "0% 9px" }, { backgroundSize: "100% 9px", duration: 0.35, ease: "power3.out" }, callAt + 0.12);
+    }
+    // 5. back to him
+    K.wipeOut(root, out, 0.5, o.wipe || "push");
+    tl.set(root, { autoAlpha: 0 }, out + 0.55);
+    return { root, ball, mark, call };
+  };
+
+  /* ---------- sticky notes slapped on his wall, behind his head ----------
+   * K.notes(seg, [{t:"خواب", at:t, tone:"yellow"|"clay"|"paper"|"green"|"blue", slot:n}, ...], { out:t, exit:"fall"|"fade",
+   *   pick:i, pickAt:t (every other note falls, the picked one stays and grows a little), slots:[[x,y,rot],...] (centres on the frame, override
+   *   per reel when his head sits elsewhere), size:265, font:"playpen"|"vazirmatn", dim:0 })
+   * The default slots keep his face clear: two columns beside his head and two that tuck BEHIND it (his head hides a corner: that is the depth).
+   * One or two words per note (his words). Up to 6 notes. Each lands with a slap: a tilt in, a press, a shadow on contact. */
+  const NOTE_SLOTS = [[175, 660, -6], [905, 700, 5], [185, 975, 4], [895, 1010, -4], [425, 590, -4], [690, 595, 6]]; // tuned on a head at x 330-800, top y 590 (the last two peek over the top of his head): pass `slots` when his framing differs
+  const NOTE_TONES = { yellow: "#f4d35e", clay: "#e06b43", paper: "#faf7f2", green: "#7fc8a0", blue: "#8fb8de", pink: "#f2a7a0" };
+  K.notes = (seg, items, o = {}) => {
+    const last = Math.max.apply(null, items.map((it) => it.at));
+    const end = o.out;
+    const d = depth(seg, items[0].at, end + 1.0);
+    const dim = o.dim ? dimmer(d, o.dim, items[0].at, end) : null;
+    const size = o.size ?? 265, slots = o.slots || NOTE_SLOTS;
+    const fam = o.font === "vazirmatn" ? "Vazirmatn" : "Playpen Sans Arabic";
+    const els = items.map((it, i) => {
+      const s = slots[it.slot ?? i];
+      const n = allow(mk("div", "k-note k-hid", "<span" + LEAF + ">" + it.t + "</span>", d.wrap), "occlusion", "overlap", "overflow", "caption-zone");
+      n.style.left = s[0] - size / 2 + "px";
+      n.style.top = s[1] - size / 2 + "px";
+      n.style.width = n.style.height = size + "px";
+      n.style.backgroundColor = NOTE_TONES[it.tone || "yellow"] || it.tone;
+      n.style.fontFamily = '"' + fam + '", "Vazirmatn", sans-serif';
+      const words = String(it.t).length;
+      n.style.fontSize = Math.round(size * (words <= 4 ? 0.3 : words <= 7 ? 0.24 : 0.19)) + "px";
+      if (it.tone === "clay" || it.tone === "green") n.style.color = "#1a1a1a";
+      // the slap: arrives large and tilted toward the camera, presses flat, a small rebound
+      tl.set(n, { autoAlpha: 1 }, it.at - 0.16);
+      tl.fromTo(n, { scale: 1.45, rotate: s[2] - 14, rotationX: 28, transformPerspective: 900, y: -30, boxShadow: "0px 60px 60px rgba(0,0,0,0)" },
+        { scale: 0.97, rotate: s[2], rotationX: 0, y: 0, boxShadow: "6px 14px 18px rgba(0,0,0,0.42)", duration: 0.16, ease: "power3.in" }, it.at - 0.16);
+      tl.to(n, { scale: 1, duration: 0.18, ease: "back.out(2.4)" }, it.at);
+      shake(n, it.at, 4);
+      return n;
+    });
+    if (o.pick != null && o.pickAt != null) {
+      els.forEach((n, i) => {
+        if (i === o.pick) {
+          tl.to(n, { scale: 1.12, rotate: 0, duration: 0.45, ease: "back.out(1.6)" }, o.pickAt + 0.15);
+          return;
+        }
+        fall(n, o.pickAt + i * 0.07, i);
+      });
+    }
+    els.forEach((n, i) => {
+      if (o.pick != null && o.pickAt != null && i !== o.pick) return;
+      if ((o.exit || "fall") === "fall") fall(n, end + i * 0.06, i);
+      else tl.to(n, { autoAlpha: 0, duration: 0.3 }, end);
+    });
+    void last;
+    return { els, dim };
+  };
+  // a note peels off its top edge and drops out of the frame
+  const fall = (n, t, i) => {
+    const dir = i % 2 ? 1 : -1;
+    tl.to(n, { rotationX: -35, transformOrigin: "50% 0%", duration: 0.14, ease: "power2.in" }, t);
+    tl.to(n, { y: 1300, rotate: "+=" + 38 * dir, x: 90 * dir, duration: 0.85, ease: "power2.in" }, t + 0.1);
+    tl.set(n, { autoAlpha: 0 }, t + 0.96);
+  };
+
   /* ---------- catalogue label: for the showreel only, never in a real reel ---------- */
   K.label = (text, t0, t1) => {
     const l = allow(mk("div", "k-label", text), "caption-zone", "overflow"); // the showreel's catalogue label (never in a real reel)
