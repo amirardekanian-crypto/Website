@@ -1,5 +1,5 @@
 {
- "date": "2026-12-05T21:17:18.044Z",
+ "date": "2026-12-06T01:45:51.119Z",
  "results": {
   "parity:about-course-fields": {
    "pass": true,
@@ -17,6 +17,10 @@
    "pass": true,
    "detail": "ok, 14 facts"
   },
+  "parity:buyer-logins-kept": {
+   "pass": false,
+   "detail": "pass: FAIL before stage137 a buyer is no athlete (current_athlete_id is null) :: tps-alice_t"
+  },
   "parity:card-test-link": {
    "pass": true,
    "detail": "ok, 8 facts"
@@ -24,6 +28,10 @@
   "parity:ceiling-bw-ratio": {
    "pass": true,
    "detail": "ok, 9 facts"
+  },
+  "parity:course-access-rule": {
+   "pass": false,
+   "detail": "pass: FAIL before stage137 a buyer is no athlete (current_athlete_id is null) :: tps-alice_t"
   },
   "parity:course-art-offline": {
    "pass": true,
@@ -133,6 +141,10 @@
    "pass": true,
    "detail": "ok, 8 facts"
   },
+  "parity:revoke-wipes": {
+   "pass": false,
+   "detail": "pass: FAIL before stage137 a buyer is no athlete (current_athlete_id is null) :: tps-alice_t"
+  },
   "parity:round-name": {
    "pass": true,
    "detail": "ok, 4 facts"
@@ -223,7 +235,7 @@
   },
   "test:scripts/headless/sheets-notices.js": {
    "pass": false,
-   "detail": "exit 1 in 80s. PASS banner 320 dark: \"The server didn't confirm your plan\" in the same banner  [{\"t\":\"The server didn't confirm your plan. Your sets are saved on this phone.\",\"colour\":\"rgb(237, 237, 237)\"}]\nPASS banner 320 dark: hidden when there is nothing to say\nPASS banner 320 dark: the filed-day card is the same banner: white, full width, a clay stripe, the kicker in clay mono capitals  [{\"bg\":\"rgb(36, 36, 36)\",\"radius\":\"0px\",\"shadow\":\"rgb(194, 81, 44) 4px 0px 0px 0px inset\",\"left\":0,\"w\":320,\"vw\":320,\"padL\":16,\"borderT\":\"1px\",\"borderB\":\"1px\",\"label\":{\"t\":\"Saved for you\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(224, 107, 67)\"},\"sentence\":{\"t\":\"I still got it, as you left it: 3]\nPASS banner 320 dark: the filed-day card keeps its words, and OK is the green condensed link, 44 px  [{\"t\":\"OK\",\"h\":44,\"colour\":\"rgb(109, 190, 149)\",\"bg\":\"rgba(0, 0, 0, 0)\",\"font\":\"\\\"Barlow Condensed\\\", sans-serif\",\"chev\":\"none\"}]\nPASS banner 320 dark: no sideways scroll  [0]\nPASS banner 320 dark: OK clears the card, as before\nPASS banner 320 dark: no page errors  []\nPASS banner 390: the offline line is a white row, full width, hairlines above and below, no corners  [{\"bg\":\"rgb(255, 255, 255)\",\"radius\":\"0px\",\"shadow\":\"rgb(138, 131, 120) 4px 0px 0px 0px inset\",\"left\":0,\"w\":390,\"vw\":390,\"padL\":20,\"borderT\":\"1px\",\"borderB\":\"1px\",\"label\":{\"t\":\"Offline\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(92, 92, 92)\"},\"sentence\":{\"t\":\"Your plan as saved on this phone, to]\nPASS banner 390: offline: a 4 px grey stripe, the label in mono capitals, the sentence in ink, the gutter inside  [{\"shadow\":\"rgb(138, 131, 120) 4px 0px 0px 0px inset\",\"label\":{\"t\":\"Offline\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(92, 92, 92)\"},\"padL\":20,\"s\":{\"t\":\"Your plan as saved on this phone, today 18:04\",\"colour\":\"rgb(26, 26, 26)\"}}]\nPASS banner 390: \"Your plan was updated\" asks (clay stripe and label) with Refresh as the green condensed link, a chevron, 44 px  [{\"bg\":\"rgb(255, 255, 255)\",\"radius\":\"0px\",\"shadow\":\"rgb(194, 81, 44) 4px 0px 0px 0px inset\",\"left\":0,\"w\":390,\"vw\":390,\"padL\":20,\"borderT\":\"1px\",\"borderB\":\"1px\",\"label\":{\"t\":\"Update\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(181, 70, 31)\"},\"sentence\":{\"t\":\"Your plan was updated\",\"colour\":\"rgb(2]\nPASS banner 390: \"The server didn't confirm your plan\" in the same banner  [{\"t\":\"The server didn't confirm your plan. Your sets are saved on this phone.\",\"colour\":\"r"
+   "detail": "exit 1 in 80s. PASS banner 320 dark: \"The server didn't confirm your plan\" in the same banner  [{\"t\":\"The server didn't confirm your plan. Your sets are saved on this phone.\",\"colour\":\"rgb(237, 237, 237)\"}]\nPASS banner 320 dark: hidden when there is nothing to say\nPASS banner 320 dark: the filed-day card is the same banner: white, full width, a clay stripe, the kicker in clay mono capitals  [{\"bg\":\"rgb(36, 36, 36)\",\"radius\":\"0px\",\"shadow\":\"rgb(194, 81, 44) 4px 0px 0px 0px inset\",\"left\":0,\"w\":320,\"vw\":320,\"padL\":16,\"borderT\":\"1px\",\"borderB\":\"1px\",\"label\":{\"t\":\"Saved for you\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(224, 107, 67)\"},\"sentence\":{\"t\":\"I still got it, as you left it: 3]\nPASS banner 320 dark: the filed-day card keeps its words, and OK is the green condensed link, 44 px  [{\"t\":\"OK\",\"h\":44,\"colour\":\"rgb(109, 190, 149)\",\"bg\":\"rgba(0, 0, 0, 0)\",\"font\":\"\\\"Barlow Condensed\\\", sans-serif\",\"chev\":\"none\"}]\nPASS banner 320 dark: no sideways scroll  [0]\nPASS banner 320 dark: OK clears the card, as before\nPASS banner 320 dark: no page errors  []\nPASS banner 390: the offline line is a white row, full width, hairlines above and below, no corners  [{\"bg\":\"rgb(255, 255, 255)\",\"radius\":\"0px\",\"shadow\":\"rgb(138, 131, 120) 4px 0px 0px 0px inset\",\"left\":0,\"w\":390,\"vw\":390,\"padL\":20,\"borderT\":\"1px\",\"borderB\":\"1px\",\"label\":{\"t\":\"Offline\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(92, 92, 92)\"},\"sentence\":{\"t\":\"Your plan as saved on this phone, ye]\nPASS banner 390: offline: a 4 px grey stripe, the label in mono capitals, the sentence in ink, the gutter inside  [{\"shadow\":\"rgb(138, 131, 120) 4px 0px 0px 0px inset\",\"label\":{\"t\":\"Offline\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(92, 92, 92)\"},\"padL\":20,\"s\":{\"t\":\"Your plan as saved on this phone, yesterday 22:33\",\"colour\":\"rgb(26, 26, 26)\"}}]\nPASS banner 390: \"Your plan was updated\" asks (clay stripe and label) with Refresh as the green condensed link, a chevron, 44 px  [{\"bg\":\"rgb(255, 255, 255)\",\"radius\":\"0px\",\"shadow\":\"rgb(194, 81, 44) 4px 0px 0px 0px inset\",\"left\":0,\"w\":390,\"vw\":390,\"padL\":20,\"borderT\":\"1px\",\"borderB\":\"1px\",\"label\":{\"t\":\"Update\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"colour\":\"rgb(181, 70, 31)\"},\"sentence\":{\"t\":\"Your plan was updated\",\"colour\":\"rgb(2]\nPASS banner 390: \"The server didn't confirm your plan\" in the same banner  [{\"t\":\"The server didn't confirm your plan. Your sets are saved on this phone.\",\"colour"
   },
   "test:scripts/headless/smoke.js": {
    "pass": true,
@@ -231,7 +243,7 @@
   },
   "test:scripts/headless/guided-rest.js": {
    "pass": true,
-   "detail": "exit 0 in 88s"
+   "detail": "exit 0 in 87s"
   },
   "test:scripts/headless/library.js": {
    "pass": true,
@@ -259,7 +271,7 @@
   },
   "test:scripts/headless/about-sheet.js": {
    "pass": true,
-   "detail": "exit 0 in 15s"
+   "detail": "exit 0 in 16s"
   },
   "test:scripts/headless/timed-rows.js": {
    "pass": true,
@@ -271,7 +283,7 @@
   },
   "test:scripts/headless/day-finish.js": {
    "pass": true,
-   "detail": "exit 0 in 129s"
+   "detail": "exit 0 in 130s"
   },
   "test:scripts/test_one_rm_copies.js": {
    "pass": true,
@@ -290,8 +302,8 @@
    "detail": "exit 0 in 23s"
   },
   "test:scripts/headless/entry-screens.js": {
-   "pass": true,
-   "detail": "exit 0 in 28s"
+   "pass": false,
+   "detail": "exit 1 in 27s. PASS Loading: under the ring the label reads \"Loading your plan\", Space Mono capitals in --grey  [{\"text\":\"LOADING YOUR PLAN\",\"raw\":\"Loading your plan\",\"font\":\"\\\"Space Mono\\\", monospace\",\"caps\":\"uppercase\",\"color\":\"rgb(92, 92, 92)\",\"y\":478.796875,\"size\":\"12px\"}]\nPASS Loading: the mark, the ring and the label share one centre line  [[195,195,194.9921875,195]]\nPASS Loading: .hidden fades it out in 0.4 s and lets taps through  [{\"op\":\"0\",\"pe\":\"none\",\"tr\":\"0.4s\",\"prop\":\"opacity\"}]\nPASS Loading: no page errors  []\nPASS Loading, reduced motion: the ring turns slowly (3 s), it does not stop  [{\"reduce\":true,\"dur\":\"3s\",\"name\":\"spin\",\"state\":\"running\"}]\nPASS Loading at 320 x 568: all three pieces on screen, nothing sideways  [{\"top\":212.796875,\"bottom\":355.1875,\"vh\":568,\"side\":0}]\nPASS Error (refused): the screen shows over a hidden loading screen, on the paper  [[true,\"rgb(250, 247, 242)\",\"flex\"]]\nPASS Error (refused): the title is \"Plan not available\" in Barlow Condensed 900 capitals, in --ink, centred  [{\"text\":\"Plan not available\",\"font\":\"\\\"Barlow Condensed\\\", sans-serif\",\"weight\":\"900\",\"caps\":\"uppercase\",\"color\":\"rgb(26, 26, 26)\",\"size\":\"28px\",\"align\":\"center\"}]\nPASS Error (refused): the message is the same words, in --ink at reading size, centred, at most 340 px  [{\"text\":\"This sign-in or link isn't accepted any more. Sign in again, or message Amir on WhatsApp if it keeps happening.\",\"color\":\"rgb(26, 26, 26)\",\"size\":\"15px\",\"align\":\"center\",\"max\":\"340px\",\"w\":340}]\nPASS Error (refused): the icon is the lock, in clay, 46 px  [{\"color\":\"rgb(199, 85, 47)\",\"w\":46,\"h\":46,\"kind\":\"locked\"}]\nPASS Error (refused): two buttons, Sign in again then Message Amir on WhatsApp  [[[\"BUTTON\",\"SIGN IN AGAIN\"],[\"A\",\"MESSAGE AMIR ON WHATSAPP\"]]]\nPASS Error (refused): Sign in again is the one primary green button, at least 48 px  [{\"tag\":\"BUTTON\",\"text\":\"SIGN IN AGAIN\",\"cls\":\"error-btn\",\"bg\":\"radial-gradient(120% 120% at 0% 0%, rgb(27, 106, 78) 0%, rgb(14, 74, 54) 55%, rgb(11, 62, 45) 100%)\",\"color\":\"rgb(255, 255, 255)\",\"h\":48,\"w\":300,\"radius\":\"8px\",\"shadow\":\"none\",\"border\":\"0px rgb(255, 255, 255)\",\"font\":\"\\\"Barlow Condensed\\\", sans-serif\",\"weig]\nPASS Error (refused): the WhatsApp button is the outlined twin: no fill, green-ink text, the --field edge, at least 48 px  [{\"tag\":\"A\",\"text\":\"MESSAGE AMIR ON WHATSAPP\",\"cls\":\"error-btn ghost\",\"bg\":\"rgba(0, 0, 0, 0)\",\"color\":\"rgb(14, 74, 54)\",\"h\":48,\"w\":300,\"radius\":\"8px\",\"shadow\":\"rgb(168, 159, 146) 0px 0px 0px 1.5px inset\","
   },
   "test:scripts/test_fetch_retry.js": {
    "pass": true,

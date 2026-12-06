@@ -745,6 +745,9 @@ moment) is the earlier pitch *The lesson arrives when it matters*, not a new ide
 | 192 | Demo Carries Over | A demo visitor who buys keeps what they did in the demo (lessons read, a broad jump typed in): the demo's local marks join their account at first sign-in, so day one starts where the demo stopped | DEMO-02 | pitched 2026-12-05 (from the course move's step 8) |
 | 193 | What Sells Board | coach.html ranks the demo's locked taps (Plausible "Demo locked" by item) beside the Buy taps, so Amir sees which locked part makes people buy and can open a different one | DEMO-03 | pitched 2026-12-05 (from the course move's step 8) |
 | 194 | Before the Trip | A "Save the videos too" switch under Saved for offline keeps the exercise demo loops on the phone, for a buyer training where the signal or a VPN fails | OFFL-01 | pitched 2026-12-05 (from the course move's step 8) |
+| 195 | The Comeback Week | When the 85% line turns clay, the sheet offers one catch-up plan: which main sessions of this week still fit, in which order, so an at-risk buyer sees the way back, not just the number | GUAR | pitched 2026-12-06 (from the course move's step 9) |
+| 196 | Course Watchlist | coach.html's Course group sorts buyers by risk (at risk first, then not started after 7 days) with a one-tap WhatsApp line in Amir's words, so the guarantee is protected before it is lost | GUAR | pitched 2026-12-06 (from the course move's step 9) |
+| 197 | The Finish Card | When a buyer meets the 85% target the app shows one share card (41 of 48, the 16 weeks as dots), the course's own Highlight Reel moment | GUAR | pitched 2026-12-06 (from the course move's step 9) |
 
 ## Grown out of deep-dives
 
