@@ -8,7 +8,7 @@
 -- schemas is here: Supabase makes the first four itself, and `backup` held one-off rollback copies, not part of the product.
 -- The extensions the live project has: pg_cron (pg_catalog), pg_net (extensions), pg_stat_statements (extensions), pgcrypto (extensions), plpgsql (pg_catalog), supabase_vault (vault), uuid-ossp (extensions).
 -- A new Supabase project already has all of them (plpgsql, pgcrypto, uuid-ossp, pg_stat_statements, supabase_vault).
--- 81 tables, 394 functions, 12 sequences.
+-- 81 tables, 415 functions, 12 sequences.
 
 set check_function_bodies = off;
 set search_path = public;
@@ -6567,6 +6567,23 @@ begin
   order by c.created_at desc;
 end; $function$;
 
+CREATE OR REPLACE FUNCTION public.course_blocks(p_sections jsonb, p_label text)
+ RETURNS jsonb
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$
+  select coalesce(jsonb_agg(b order by sn, bn), '[]'::jsonb)
+  from jsonb_array_elements(case when jsonb_typeof(p_sections) = 'array' then p_sections else '[]'::jsonb end) with ordinality s(sec, sn),
+  lateral (
+    select jsonb_build_object('type', 'h', 'text', sec ->> 'h') b, 0 bn where coalesce(sec ->> 'h', '') <> ''
+    union all select jsonb_build_object('type', 'p', 'text', p #>> '{}'), pn from jsonb_array_elements(case when jsonb_typeof(sec -> 'p') = 'array' then sec -> 'p' else '[]'::jsonb end) with ordinality x(p, pn)
+    union all select jsonb_build_object('type', 'list', 'items', sec -> 'list'), 1000 where jsonb_typeof(sec -> 'list') = 'array' and jsonb_array_length(sec -> 'list') > 0
+    union all select jsonb_build_object('type', 'ol', 'items', sec -> 'ol'), 1001 where jsonb_typeof(sec -> 'ol') = 'array' and jsonb_array_length(sec -> 'ol') > 0
+    union all select jsonb_build_object('type', 'callout', 'label', p_label, 'text', sec ->> 'callout'), 1002 where coalesce(sec ->> 'callout', '') <> ''
+    union all select jsonb_build_object('type', 'warn', 'text', sec ->> 'warn'), 1003 where coalesce(sec ->> 'warn', '') <> ''
+  ) bl
+$function$;
+
 CREATE OR REPLACE FUNCTION public.course_buyer_compose(p_master jsonb, p_old jsonb, p_athlete text, p_label text, p_today date, p_master_at timestamp with time zone DEFAULT NULL::timestamp with time zone)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -6751,6 +6768,94 @@ begin
     insert into public.programs (athlete_id, data, updated_at, updated_by) values (p_athlete, v_new, now(), 'course sync')
       on conflict (athlete_id) do nothing;
   end if;
+end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_card(p_map jsonb, p_slot text, p_items jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+declare
+  i0 jsonb := p_items -> 0 -> 'i';
+  ex jsonb := public.course_ex(p_map, i0 ->> 'ex');
+  card jsonb;
+  rxs jsonb;
+  inner_rxs jsonb;
+  c jsonb;
+begin
+  if p_slot = 'W' then
+    -- a warm-up / mobility line: logs nothing (warmup: true, so a Farsi section title cannot turn logging on)
+    select jsonb_agg(jsonb_build_object('rel', e -> 'rel', 'rx', public.course_dose(e -> 'i') - 'rpe' - 'rest') order by n) into rxs
+      from jsonb_array_elements(p_items) with ordinality t(e, n);
+    card := jsonb_build_object('type', 'simple', 'name', ex ->> 'name', 'exId', ex ->> 'id', 'warmup', true, 'rx', public.course_rx_weeks(rxs));
+  elsif jsonb_typeof(i0 -> 'rounds') = 'number' then
+    -- done in games: the reps of a game are the item, the games are the circuit's rounds
+    select jsonb_agg(jsonb_build_object('rel', e -> 'rel', 'rx',
+             jsonb_strip_nulls(jsonb_build_object('rounds', e -> 'i' -> 'rounds',
+               'roundName', case when e -> 'i' ->> 'roundName' = 'گیم' then 'game' end,
+               'rest', case when jsonb_typeof(e -> 'i' -> 'roundRest') = 'number' then e -> 'i' -> 'roundRest' end))) order by n),
+           jsonb_agg(jsonb_build_object('rel', e -> 'rel', 'rx', public.course_dose(e -> 'i')) order by n)
+      into rxs, inner_rxs
+      from jsonb_array_elements(p_items) with ordinality t(e, n);
+    card := jsonb_build_object('type', 'circuit', 'name', ex ->> 'name', 'rx', public.course_rx_weeks(rxs),
+              'items', jsonb_build_array(jsonb_build_object('name', ex ->> 'name', 'exId', ex ->> 'id', 'rx', public.course_rx_weeks(inner_rxs))));
+  else
+    select jsonb_agg(jsonb_build_object('rel', e -> 'rel', 'rx', public.course_dose(e -> 'i')) order by n) into rxs
+      from jsonb_array_elements(p_items) with ordinality t(e, n);
+    card := jsonb_build_object('type', 'standard', 'name', ex ->> 'name', 'exId', ex ->> 'id', 'rx', public.course_rx_weeks(rxs));
+    if coalesce(i0 ->> 'alt', '') <> '' then
+      c := public.course_ex(p_map, i0 ->> 'alt');
+      card := card || jsonb_build_object('alt', jsonb_build_object('name', c ->> 'name', 'exId', c ->> 'id'));
+    end if;
+    if exists (select 1 from jsonb_array_elements(p_items) e where e -> 'i' ->> 'test' = 'strength-check') then
+      card := card || '{"guideTest": "strength-check"}'::jsonb;
+    end if;
+  end if;
+  return card || public.course_t('note', i0 ->> 'note');
+end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_day(p_map jsonb, p_id integer, p_ws jsonb, p_nweeks integer)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+declare
+  s0 jsonb := p_ws -> 0 -> 's';
+  d jsonb;
+  blocks jsonb := '[]'::jsonb;
+  gi int; ii int; g jsonb; b jsonb; cards jsonb; items jsonb; mins int; wl jsonb;
+begin
+  select jsonb_agg((e ->> 'rel')::int order by (e ->> 'rel')::int), max((e -> 's' ->> 'minutes')::int)
+    into wl, mins from jsonb_array_elements(p_ws) e;
+  d := jsonb_build_object('id', p_id, 'title', coalesce(s0 ->> 'titleEn', s0 ->> 'code'), 'focusTag', coalesce(s0 ->> 'titleEn', s0 ->> 'code'),
+                          'place', s0 ->> 'place');
+  if mins is not null then d := d || jsonb_build_object('minutes', mins); end if;
+  if s0 ->> 'kind' = 'addon' then d := d || '{"optional": true}'::jsonb || public.course_t('forWhom', s0 ->> 'forWhom'); end if;
+  if jsonb_array_length(wl) < p_nweeks then d := d || jsonb_build_object('weeks', wl); end if;
+
+  if s0 ->> 'type' = 'test' or s0 ->> 'code' = 'T' then
+    return d || jsonb_build_object('testDay', true,
+      'blocks', public.course_testday_blocks(coalesce(s0 -> 'tests', '["jump-and-reach","broad-jump","sprint-20m","spider-drill","yo-yo-ir1"]'::jsonb), s0 ->> 'note'));
+  end if;
+
+  for gi in 0 .. coalesce(jsonb_array_length(s0 -> 'groups'), 0) - 1 loop
+    g := s0 -> 'groups' -> gi;
+    cards := '[]'::jsonb;
+    for ii in 0 .. coalesce(jsonb_array_length(g -> 'items'), 0) - 1 loop
+      select jsonb_agg(jsonb_build_object('rel', e -> 'rel', 'i', e -> 's' -> 'groups' -> gi -> 'items' -> ii) order by (e ->> 'rel')::int)
+        into items from jsonb_array_elements(p_ws) e;
+      cards := cards || jsonb_build_array(public.course_card(p_map, g ->> 'slot', items));
+    end loop;
+    b := public.course_t('title', g ->> 'title') || jsonb_build_object('exercises', cards);
+    mins := substring(translate(coalesce(g ->> 'title', ''), '۰۱۲۳۴۵۶۷۸۹', '0123456789') from '\((\d+)\s*دقیقه\)')::int;
+    if g ->> 'slot' = 'W' and mins between 1 and 60 then b := b || jsonb_build_object('minutes', mins); end if;
+    blocks := blocks || jsonb_build_array(b);
+  end loop;
+  return d || jsonb_build_object('blocks', blocks);
 end
 $function$;
 
@@ -7022,6 +7127,303 @@ begin
 end
 $function$;
 
+CREATE OR REPLACE FUNCTION public.course_dose(i jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ IMMUTABLE
+AS $function$
+declare r jsonb := '{}'::jsonb; reps text := btrim(coalesce(i ->> 'reps', '')); tm text := btrim(coalesce(i ->> 'time', ''));
+begin
+  if jsonb_typeof(i -> 'sets') = 'number' then r := r || jsonb_build_object('sets', i -> 'sets'); end if;
+  if reps ~ '^\d+$' then r := r || jsonb_build_object('reps', reps::int);
+  elsif reps = 'RM' then r := r || jsonb_build_object('reps', 'RM');
+  elsif reps ~ '^\d+(\.\d+)?\s*s$' then r := r || jsonb_build_object('time', regexp_replace(reps, '\s+', '', 'g'));
+  elsif reps ~ '^\d+(\.\d+)?\s*m$' then r := r || jsonb_build_object('distance', regexp_replace(reps, '\s+', '', 'g'));
+  elsif reps <> '' then r := r || jsonb_build_object('reps', reps);
+  end if;
+  if tm <> '' and not (r ? 'reps' or r ? 'time' or r ? 'distance') then
+    r := r || jsonb_build_object('time', case when tm ~ '^\d+\s*s$' then regexp_replace(tm, '\s+', '', 'g') else tm end);
+  end if;
+  if i ->> 'per' = 'each side' then r := r || '{"side": true}'::jsonb; end if;
+  if jsonb_typeof(i -> 'rpe') = 'number' then r := r || jsonb_build_object('rpe', i -> 'rpe'); end if;
+  if jsonb_typeof(i -> 'rest') = 'number' then r := r || jsonb_build_object('rest', i -> 'rest'); end if;
+  return r;
+end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_en_of(p_fa text)
+ RETURNS text
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'public'
+AS $function$ select nullif(btrim(c.body ->> 'en'), '') from public.course_en c where c.kind = 'twin' and c.id = public.course_twin_id(p_fa) $function$;
+
+CREATE OR REPLACE FUNCTION public.course_ex(p_map jsonb, p_id text)
+ RETURNS jsonb
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+  select coalesce(p_map -> p_id,
+                  (select jsonb_build_object('id', e.id, 'name', e.name) from public.exercises e where e.id = p_id),
+                  jsonb_build_object('id', p_id, 'name', initcap(replace(p_id, '-', ' '))))
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_ex_map()
+ RETURNS jsonb
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+  select coalesce(jsonb_object_agg(k, jsonb_build_object('id', coalesce(sp.id, sid), 'name', coalesce(sp.name, en, k))), '{}'::jsonb)
+  from (
+    select distinct on (e.key) e.key k, coalesce(nullif(e.value ->> 'spine', ''), e.key) sid, e.value ->> 'nameEn' en
+    from public.tps_content t, jsonb_each(t.body -> 'exercises') e
+    where t.key like 'exercises-%' and jsonb_typeof(t.body -> 'exercises') = 'object'
+    order by e.key, t.key
+  ) c
+  left join public.exercises sp on sp.id = c.sid
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_fa_digits(p text)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$ select translate(p, '0123456789', '۰۱۲۳۴۵۶۷۸۹') $function$;
+
+CREATE OR REPLACE FUNCTION public.course_has_fa(p text)
+ RETURNS boolean
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$ select coalesce(p, '') ~ '[؀-ۿ]' $function$;
+
+CREATE OR REPLACE FUNCTION public.course_lesson(p_fa jsonb, p_en jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+declare
+  slug text := case p_fa ->> 'id'
+    when 'warmup-ramp' then 'articles/pre-competition/tennis-warm-up'
+    when 'tennis-tournaments' then 'articles/pre-competition/training-around-matches'
+    when 'fuel-competition' then 'articles/nutrition/match-day-nutrition'
+    when 'fuel-training' then 'articles/nutrition/training-nutrition'
+    when 'hydration-heat' then 'articles/nutrition/hydration-and-heat'
+    when 'sleep-recovery' then 'articles/recovery/sleep-and-recovery'
+    when 'recovery-adaptation' then 'articles/recovery/how-you-get-stronger'
+    when 'pain-red-flags' then 'articles/recovery/pain-or-soreness'
+    when 'missed-sessions' then 'articles/recovery/missed-sessions'
+    when 'growth' then 'articles/recovery/growth-spurts'
+    when 'training-on-period' then 'articles/recovery/training-on-your-period'
+    when 'training-with-injury' then 'articles/recovery/training-with-injury'
+    when 'what-helps-recovery' then 'articles/recovery/what-helps-recovery'
+    when 'recovery-between-matches' then 'articles/recovery/recovery-between-matches'
+    when 'tennis-demands' then 'articles/training/what-tennis-demands'
+    when 'why-strength' then 'articles/training/why-strength-training'
+    when 'strength' then 'articles/training/strength-for-tennis'
+    when 'jumps-power' then 'articles/training/jumps-landing-power'
+    when 'speed-braking' then 'articles/training/speed-braking-direction'
+    when 'agility-reaction' then 'articles/training/agility-and-reaction'
+    when 'tennis-fitness' then 'articles/training/tennis-fitness'
+    when 'robustness' then 'articles/training/robust-body'
+    when 'rpe-weights' then 'articles/training/rpe-explained'
+    when 'practice-ladder' then 'articles/training/tennis-practice-ladder'
+    when 'drill-to-match' then 'articles/training/why-it-breaks-in-matches'
+    when 'match-reflection' then 'articles/mental/turn-match-experiences-into-training-goals'
+    when 'pressure-practice' then 'articles/mental/train-under-pressure'
+  end;
+  words int;
+begin
+  if slug is not null then
+    return jsonb_build_object('slug', slug) || public.course_t('summary', p_fa ->> 'summary') || public.course_t('audience', p_fa ->> 'audience');
+  end if;
+  words := coalesce(array_length(regexp_split_to_array(coalesce((p_en -> 'sections')::text, ''), '\s+'), 1), 0);
+  return jsonb_build_object('id', p_fa ->> 'id', 'title', coalesce(p_en ->> 'title', p_fa ->> 'id'), 'title_fa', p_fa ->> 'title',
+           'readMins', greatest(1, round(words / 200.0)::int),
+           'blocks', public.course_blocks(p_en -> 'sections', 'Key point'), 'blocks_fa', public.course_blocks(p_fa -> 'sections', 'نکته'))
+         || public.course_t('summary', p_fa ->> 'summary') || public.course_t('audience', p_fa ->> 'audience');
+end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_master_build()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+declare
+  exmap jsonb := public.course_ex_map();
+  prog jsonb; weeks jsonb; w jsonb;
+  b int; nweeks int; rel int;
+  codes text[] := array['A', 'B', 'T', 'C', 'COND', 'SPEED', 'ROB'];
+  ids int[] := array[1, 2, 2, 3, 4, 5, 6];
+  ci int; code text; ver text;
+  rows jsonb; v record; vdays jsonb; adult jsonb; u16 jsonb; s jsonb; sess jsonb;
+  days jsonb; cycles jsonb := '[]'::jsonb; wn jsonb; cyc jsonb;
+  blk jsonb; guide jsonb := '{}'::jsonb; ag jsonb;
+  arts text[] := array['bedrock', 'iron', 'voltage', 'spring'];
+  c0days jsonb; tb jsonb;
+  tests jsonb; tl jsonb := '[]'::jsonb; t jsonb; tid text; meta jsonb;
+  learn jsonb; start jsonb;
+begin
+  -- Week 0: two test days, a third only when the app asks (optional, so it never counts)
+  tb := public.course_testday_blocks('["jump-and-reach","broad-jump","sprint-20m","spider-drill","yo-yo-ir1"]'::jsonb, null);
+  c0days := jsonb_build_array(
+    jsonb_build_object('id', 1, 'title', 'Test day 1', 'focusTag', 'Test day 1', 'place', 'court', 'minutes', 75, 'testDay', true, 'blocks', tb),
+    jsonb_build_object('id', 2, 'title', 'Test day 2', 'focusTag', 'Test day 2', 'place', 'court', 'minutes', 75, 'testDay', true, 'blocks', tb),
+    jsonb_build_object('id', 3, 'title', 'Test day 3', 'focusTag', 'Test day 3', 'place', 'court', 'minutes', 75, 'testDay', true, 'optional', true,
+                       'blocks', tb) || public.course_t('forWhom', 'فقط اگر برنامه روز سوم آزمون را خواست.'));
+  cycles := jsonb_build_array(jsonb_build_object('num', 0, 'name', 'Week 0', 'baseline', true, 'art', 'bedrock', 'days', c0days)
+            || public.course_t('weeks', 'هفتهٔ ۰') || jsonb_build_object('weeks', 'Week 0')
+            || public.course_t('tagline', 'دو روز آزمون، عددهای شروع شما را می‌دهد.'));
+
+  -- the add-on guide (block 1's file holds it; it serves every block)
+  ag := (select body -> 'addonGuide' from public.tps_content where key = 'programme');
+  if jsonb_typeof(ag) = 'object' then
+    guide := public.course_t('text', nullif(concat_ws(' ', ag ->> 'intro', ag ->> 'note'), ''));
+  end if;
+
+  for b in 1 .. 4 loop
+    prog := (select body from public.tps_content where key = case b when 1 then 'programme' else 'programme-' || b end);
+    weeks := coalesce(prog -> 'weeks', '[]'::jsonb);
+    nweeks := jsonb_array_length(weeks);
+    blk := (select x from public.tps_content p, jsonb_array_elements(p.body -> 'blocks') x where p.key = 'programme' and x ->> 'id' = 'b' || b);
+    days := '[]'::jsonb;
+
+    for ci in 1 .. array_length(codes, 1) loop
+      code := codes[ci];
+      adult := '[]'::jsonb; u16 := '[]'::jsonb;
+      foreach ver in array array['adult', 'u16'] loop
+        rows := '[]'::jsonb;
+        for rel in 1 .. nweeks loop
+          w := weeks -> (rel - 1);
+          select x into s
+            from jsonb_array_elements(coalesce(w -> 'plans' -> ver -> 'core', '[]'::jsonb) || coalesce(w -> 'plans' -> ver -> 'addons', '[]'::jsonb)) x
+           where x ->> 'code' = code limit 1;
+          if s is not null then rows := rows || jsonb_build_array(jsonb_build_object('rel', rel, 's', s, 'sig', public.course_sig(s))); end if;
+        end loop;
+        vdays := '[]'::jsonb;
+        for v in select r ->> 'sig' sig, jsonb_agg(r order by (r ->> 'rel')::int) ws, min((r ->> 'rel')::int) f
+                   from jsonb_array_elements(rows) r group by 1 order by 3 loop
+          vdays := vdays || jsonb_build_array(public.course_day(exmap, ids[ci], v.ws, nweeks));
+        end loop;
+        if ver = 'adult' then adult := vdays; else u16 := vdays; end if;
+      end loop;
+      if adult = u16 then
+        days := days || adult;
+      else
+        days := days || coalesce((select jsonb_agg(d || '{"versions": ["adult"]}'::jsonb order by n) from jsonb_array_elements(adult) with ordinality x(d, n)), '[]'::jsonb)
+                     || coalesce((select jsonb_agg(d || '{"versions": ["u16"]}'::jsonb order by n) from jsonb_array_elements(u16) with ordinality x(d, n)), '[]'::jsonb);
+      end if;
+    end loop;
+
+    wn := '{}'::jsonb;
+    for rel in 1 .. nweeks loop
+      w := weeks -> (rel - 1);
+      wn := wn || jsonb_build_object(rel::text, public.course_t('title', w ->> 'title') || public.course_t('text', w ->> 'note'));
+    end loop;
+
+    cyc := jsonb_build_object('num', b, 'name', coalesce(blk ->> 'nameEn', 'Block ' || b), 'art', arts[b],
+             'weeks', 'Weeks ' || ((b - 1) * 4 + 1) || '–' || (b * 4),
+             'weeks_fa', 'هفته‌های ' || public.course_fa_digits(((b - 1) * 4 + 1)::text) || ' تا ' || public.course_fa_digits((b * 4)::text),
+             'weekNotes', wn, 'days', days)
+           || public.course_t('tagline', blk ->> 'goal');
+    if guide <> '{}'::jsonb then cyc := cyc || jsonb_build_object('addonGuide', guide); end if;
+    cycles := cycles || jsonb_build_array(cyc);
+  end loop;
+
+  -- tests: the guide's words twinned, the numbers the app needs written here (the course says them in words, in clearChange)
+  tests := (select body from public.tps_content where key = 'tests');
+  for t in select x from jsonb_array_elements(coalesce(tests -> 'tests', '[]'::jsonb)) x loop
+    tid := t ->> 'id';
+    meta := case tid
+      when 'jump-and-reach' then '{"unit":"cm","rule":"best","better":"up","tries":3,"real":{"n":5,"n18":7},"extra":[{"key":"reach","label":"Standing reach","label_fa":"ارتفاع دسترسی","unit":"cm"}]}'
+      when 'broad-jump'     then '{"unit":"cm","rule":"best","better":"up","tries":3,"real":{"n":10}}'
+      when 'sprint-20m'     then '{"unit":"s","rule":"avg","better":"down","tries":3,"real":{"n":0.2}}'
+      when 'spider-drill'   then '{"unit":"s","rule":"avg","better":"down","tries":3,"real":{"n":1}}'
+      when 'yo-yo-ir1'      then '{"unit":"m","rule":"one","better":"up","tries":1,"real":{"n":160},"player":"yoyo-ir1"}'
+      when 'strength-check' then '{"tries":2,"optional":true}'
+      when 'height'         then '{"unit":"cm","rule":"avg","better":"up","tries":2,"optional":true}'
+      else '{}' end::jsonb;
+    tl := tl || jsonb_build_array(jsonb_build_object('id', tid) || public.course_t('name', t ->> 'title') || meta
+            || jsonb_build_object('guide', public.course_tw((select coalesce(jsonb_object_agg(e.kk, e.vv), '{}'::jsonb) from jsonb_each(t) e(kk, vv)
+                 where e.kk = any (array['why','caution','equipment','setup','helper','steps','tries','record','mistakes','standard','clearChange','when'])))));
+  end loop;
+
+  -- lessons: the course's groups in reading order (the English group name from course_en)
+  with l as (
+    select x fa, coalesce((x ->> 'order')::numeric, 999) o, c.body en
+      from public.tps_content t, jsonb_array_elements(t.body -> 'lessons') x
+      left join public.course_en c on c.kind = 'lesson' and c.id = x ->> 'id'
+     where t.key like 'learn%'),
+  g as (select fa ->> 'group' grp, min(o) go, max(en ->> 'group') gen from l group by 1)
+  select jsonb_agg(public.course_t('title', g.grp)
+           || jsonb_build_object('lessons', (select jsonb_agg(public.course_lesson(l.fa, l.en) order by l.o) from l where l.fa ->> 'group' = g.grp))
+         order by g.go)
+    into learn from g;
+
+  start := public.course_tw((select body - '_notes' from public.tps_content where key = 'start'));
+
+  return jsonb_build_object(
+    'athlete', jsonb_build_object('id', 'tps-master', 'firstName', 'TPS', 'lastName', 'Master', 'version', 'adult'),
+    'sport', jsonb_build_object('badge', '🎾 Tennis Performance System'),
+    'versions', '["adult", "u16"]'::jsonb,
+    'start', start,
+    'tests', jsonb_build_object('day', public.course_tw(tests -> 'day'), 'list', tl),
+    'learn', jsonb_build_object('groups', coalesce(learn, '[]'::jsonb)),
+    'currentCycleIndex', 0,
+    'cycles', cycles,
+    'workouts', jsonb_build_object('label', 'Week 0', 'days', c0days));
+end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_master_gaps(p jsonb)
+ RETURNS TABLE(fa text, path text)
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+  with recursive w(path, v, under_fa) as (
+    select ''::text, p, false
+    union all
+    select w.path || c.step, c.v, w.under_fa or c.isfa
+      from w, lateral (
+        select '.' || e.k step, e.v, (e.k like '%\_fa') isfa
+          from jsonb_each(case when jsonb_typeof(w.v) = 'object' then w.v else '{}'::jsonb end) e(k, v) where e.k <> 'blocks_fa'
+        union all
+        select '[' || (a.n - 1) || ']', a.v, false
+          from jsonb_array_elements(case when jsonb_typeof(w.v) = 'array' then w.v else '[]'::jsonb end) with ordinality a(v, n)
+      ) c
+  )
+  select v #>> '{}', min(path)
+    from w
+   where jsonb_typeof(v) = 'string' and public.course_has_fa(v #>> '{}')
+     and (not under_fa or public.course_en_of(v #>> '{}') is null)
+   group by 1
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_master_publish(p_force boolean DEFAULT false)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare m jsonb; n int;
+begin
+  if not (coalesce(public.is_coach(), false) or session_user = 'postgres') then raise exception 'coach only'; end if;
+  m := public.course_master_build();
+  select count(*) into n from public.course_master_gaps(m);
+  if n > 0 and not p_force then
+    raise exception '% Farsi texts have no English twin yet: select * from public.course_master_gaps(public.course_master_build())', n;
+  end if;
+  insert into public.programs (athlete_id, data, updated_at) values ('tps-master', m, now())
+  on conflict (athlete_id) do update set data = excluded.data, updated_at = now() where public.programs.data is distinct from excluded.data;
+  return jsonb_build_object('ok', true, 'gaps', n, 'bytes', length(m::text),
+                            'days', (select count(*) from jsonb_array_elements(m -> 'cycles') c, jsonb_array_elements(c -> 'days') d));
+end
+$function$;
+
 CREATE OR REPLACE FUNCTION public.course_pause(p_days integer)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -7056,6 +7458,45 @@ begin
 end
 $function$;
 
+CREATE OR REPLACE FUNCTION public.course_rx_diff(p_base jsonb, p_wk jsonb)
+ RETURNS jsonb
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$
+  select coalesce(jsonb_object_agg(k, coalesce(p_wk -> k, 'null'::jsonb)), '{}'::jsonb)
+  from (select jsonb_object_keys(p_base) k union select jsonb_object_keys(p_wk)) ks
+  where k = any (array['sets','reps','time','distance','work','side','rpe','tempo','rest','rounds','label'])
+    and (p_base -> k) is distinct from (p_wk -> k)
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_rx_weeks(p_items jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ IMMUTABLE
+ SET search_path TO 'public'
+AS $function$
+declare base jsonb := p_items -> 0 -> 'rx'; wk jsonb := '{}'::jsonb; x jsonb; d jsonb;
+begin
+  for x in select e from jsonb_array_elements(p_items) e offset 1 loop
+    d := public.course_rx_diff(base, x -> 'rx');
+    if d <> '{}'::jsonb then wk := wk || jsonb_build_object(x ->> 'rel', d); end if;
+  end loop;
+  return case when wk = '{}'::jsonb then base else base || jsonb_build_object('weeks', wk) end;
+end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_sig(s jsonb)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$
+  select md5(jsonb_build_array(s -> 'place', s -> 'kind', s -> 'forWhom', s -> 'type', s -> 'tests',
+    (select coalesce(jsonb_agg(jsonb_build_array(g -> 'slot', g -> 'title',
+       (select coalesce(jsonb_agg(jsonb_build_array(i -> 'ex', i -> 'alt', i -> 'per', i -> 'note', jsonb_typeof(i -> 'rounds'), i -> 'roundName') order by m), '[]'::jsonb)
+          from jsonb_array_elements(g -> 'items') with ordinality y(i, m))) order by n), '[]'::jsonb)
+       from jsonb_array_elements(s -> 'groups') with ordinality x(g, n)))::text)
+$function$;
+
 CREATE OR REPLACE FUNCTION public.course_start_run(p_restart boolean DEFAULT false)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -7078,6 +7519,130 @@ begin
   perform public.course_buyer_sync(v, jsonb_build_object('run', r));
   select data into o from public.programs where athlete_id = v;
   return o;
+end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_t(p_key text, p_fa text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+declare en text;
+begin
+  if p_fa is null or btrim(p_fa) = '' then return '{}'::jsonb; end if;
+  if not public.course_has_fa(p_fa) then return jsonb_build_object(p_key, p_fa); end if;
+  en := public.course_en_of(p_fa);
+  return case when en is null then jsonb_build_object(p_key || '_fa', p_fa) else jsonb_build_object(p_key, en, p_key || '_fa', p_fa) end;
+end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_testday_blocks(p_tests jsonb, p_note text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+declare
+  td jsonb := (select body -> 'day' from public.tps_content where key = 'tests');
+  tl jsonb := (select body -> 'tests' from public.tps_content where key = 'tests');
+  warm jsonb := '[]'::jsonb;
+  cards jsonb := '[]'::jsonb;
+  line text; nm text; ex jsonb; tid text; t jsonb; c jsonb; first boolean := true;
+begin
+  for line in select jsonb_array_elements_text(case when jsonb_typeof(td -> 'warmup') = 'array' then td -> 'warmup' else '[]'::jsonb end) loop
+    nm := substring(line from '^([A-Za-z][A-Za-z0-9 \-]*[A-Za-z])');
+    ex := null;
+    if lower(coalesce(nm, '')) = 'easy jog' then nm := 'Easy Run'; end if;
+    select jsonb_build_object('id', e.id, 'name', e.name) into ex from public.exercises e where lower(e.name) = lower(nm) limit 1;
+    if ex is null then ex := jsonb_build_object('id', lower(regexp_replace(coalesce(nm, 'warm-up'), '\W+', '-', 'g')), 'name', coalesce(nm, 'Warm-up')); end if;
+    warm := warm || jsonb_build_array(jsonb_build_object('type', 'simple', 'name', ex ->> 'name', 'exId', ex ->> 'id', 'warmup', true) || public.course_t('note', line));
+  end loop;
+  for tid in select jsonb_array_elements_text(p_tests) loop
+    continue when tid in ('height', 'strength-check');
+    select x into t from jsonb_array_elements(tl) x where x ->> 'id' = tid;
+    continue when t is null;
+    c := jsonb_build_object('type', 'standard', 'name', coalesce(public.course_en_of(t ->> 'title'), tid), 'testId', tid);
+    if exists (select 1 from public.exercises e where e.id = tid) then c := c || jsonb_build_object('exId', tid); end if;
+    c := c || jsonb_build_object('rx', case tid when 'jump-and-reach' then '{"rest": 60}' when 'broad-jump' then '{"rest": 60}'
+                                              when 'sprint-20m' then '{"rest": 180}' when 'spider-drill' then '{"rest": 180}' else '{}' end::jsonb);
+    if first and coalesce(p_note, '') <> '' then c := c || public.course_t('note', p_note); end if;
+    first := false;
+    cards := cards || jsonb_build_array(c);
+  end loop;
+  return jsonb_build_array(
+    jsonb_build_object('title', 'Test-day warm-up', 'title_fa', 'گرم کردن روز آزمون', 'exercises', warm),
+    jsonb_build_object('title', 'Tests', 'title_fa', 'آزمون‌ها', 'exercises', cards));
+end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_tw(p jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+declare o jsonb := '{}'::jsonb; k text; v jsonb; x jsonb; en text; arr jsonb; ok boolean;
+begin
+  if jsonb_typeof(p) = 'array' then
+    return coalesce((select jsonb_agg(public.course_tw(e) order by n) from jsonb_array_elements(p) with ordinality t(e, n)), '[]'::jsonb);
+  elsif jsonb_typeof(p) is distinct from 'object' then
+    return p;
+  end if;
+  for k, v in select * from jsonb_each(p) loop
+    continue when k in ('_notes', 'icon');
+    if jsonb_typeof(v) = 'string' then
+      o := o || public.course_t(k, v #>> '{}');
+    elsif jsonb_typeof(v) = 'array' and exists (select 1 from jsonb_array_elements(v) e where jsonb_typeof(e) = 'string' and public.course_has_fa(e #>> '{}')) then
+      arr := '[]'::jsonb; ok := true;
+      for x in select e from jsonb_array_elements(v) e loop
+        if jsonb_typeof(x) = 'string' and public.course_has_fa(x #>> '{}') then
+          en := public.course_en_of(x #>> '{}');
+          if en is null then ok := false; end if;
+          arr := arr || to_jsonb(coalesce(en, ''));
+        else
+          arr := arr || jsonb_build_array(x);
+        end if;
+      end loop;
+      if ok then o := o || jsonb_build_object(k, arr); end if;
+      o := o || jsonb_build_object(k || '_fa', v);
+    else
+      o := o || jsonb_build_object(k, public.course_tw(v));
+    end if;
+  end loop;
+  return o;
+end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_twin_id(p_fa text)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$ select 'tw-' || md5(p_fa) $function$;
+
+CREATE OR REPLACE FUNCTION public.course_twin_pair(p_fa jsonb, p_en jsonb, p_src text)
+ RETURNS integer
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+declare n int := 0; k text; i int;
+begin
+  if jsonb_typeof(p_fa) = 'string' and jsonb_typeof(p_en) = 'string' then
+    if public.course_has_fa(p_fa #>> '{}') and not public.course_has_fa(p_en #>> '{}') and btrim(p_en #>> '{}') <> '' then
+      insert into public.course_en (id, kind, sort, body, updated_at)
+      values (public.course_twin_id(p_fa #>> '{}'), 'twin', 0, jsonb_build_object('fa', p_fa #>> '{}', 'en', p_en #>> '{}', 'src', p_src), now())
+      on conflict (id) do nothing;
+      return 1;
+    end if;
+    return 0;
+  elsif jsonb_typeof(p_fa) = 'array' and jsonb_typeof(p_en) = 'array' and jsonb_array_length(p_fa) = jsonb_array_length(p_en) then
+    for i in 0 .. jsonb_array_length(p_fa) - 1 loop n := n + public.course_twin_pair(p_fa -> i, p_en -> i, p_src); end loop;
+  elsif jsonb_typeof(p_fa) = 'object' and jsonb_typeof(p_en) = 'object' then
+    for k in select jsonb_object_keys(p_fa) loop
+      if p_en ? k and k <> '_notes' then n := n + public.course_twin_pair(p_fa -> k, p_en -> k, p_src); end if;
+    end loop;
+  end if;
+  return n;
 end
 $function$;
 
@@ -12958,7 +13523,7 @@ alter table public.coach_push_subs add constraint coach_push_subs_pkey PRIMARY K
 alter table public.coaching_log_versions add constraint coaching_log_versions_pkey PRIMARY KEY (id);
 alter table public.coaching_logs add constraint coaching_logs_pkey PRIMARY KEY (athlete_id);
 alter table public.course_en add constraint course_en_id_check CHECK ((id ~ '^[a-z0-9-]{1,40}$'::text));
-alter table public.course_en add constraint course_en_kind_check CHECK ((kind = ANY (ARRAY['lesson'::text, 'test'::text, 'testday'::text])));
+alter table public.course_en add constraint course_en_kind_check CHECK ((kind = ANY (ARRAY['lesson'::text, 'test'::text, 'testday'::text, 'twin'::text])));
 alter table public.course_en add constraint course_en_pkey PRIMARY KEY (id);
 alter table public.courtside_marks add constraint courtside_marks_pkey PRIMARY KEY (athlete_id, award_id);
 alter table public.crew_award_likes add constraint crew_award_likes_pkey PRIMARY KEY (athlete_id, to_athlete, award_id);
@@ -13983,6 +14548,8 @@ revoke all on function public.coaching_logs_touch() from public, anon, authentic
 grant execute on function public.coaching_logs_touch() to anon, authenticated, service_role, public;
 revoke all on function public.contact_list() from public, anon, authenticated, service_role;
 grant execute on function public.contact_list() to authenticated, service_role;
+revoke all on function public.course_blocks(p_sections jsonb, p_label text) from public, anon, authenticated, service_role;
+grant execute on function public.course_blocks(p_sections jsonb, p_label text) to service_role;
 revoke all on function public.course_buyer_compose(p_master jsonb, p_old jsonb, p_athlete text, p_label text, p_today date, p_master_at timestamp with time zone) from public, anon, authenticated, service_role;
 grant execute on function public.course_buyer_compose(p_master jsonb, p_old jsonb, p_athlete text, p_label text, p_today date, p_master_at timestamp with time zone) to service_role;
 revoke all on function public.course_buyer_id(p_username text) from public, anon, authenticated, service_role;
@@ -13997,6 +14564,10 @@ revoke all on function public.course_buyer_stamp(p_at timestamp with time zone) 
 grant execute on function public.course_buyer_stamp(p_at timestamp with time zone) to service_role;
 revoke all on function public.course_buyer_sync(p_athlete text, p_patch jsonb) from public, anon, authenticated, service_role;
 grant execute on function public.course_buyer_sync(p_athlete text, p_patch jsonb) to service_role;
+revoke all on function public.course_card(p_map jsonb, p_slot text, p_items jsonb) from public, anon, authenticated, service_role;
+grant execute on function public.course_card(p_map jsonb, p_slot text, p_items jsonb) to service_role;
+revoke all on function public.course_day(p_map jsonb, p_id integer, p_ws jsonb, p_nweeks integer) from public, anon, authenticated, service_role;
+grant execute on function public.course_day(p_map jsonb, p_id integer, p_ws jsonb, p_nweeks integer) to service_role;
 revoke all on function public.course_demo(p_version text) from public, anon, authenticated, service_role;
 grant execute on function public.course_demo(p_version text) to anon, authenticated, service_role;
 revoke all on function public.course_demo_cycle_weeks(c jsonb, days jsonb) from public, anon, authenticated, service_role;
@@ -14011,10 +14582,46 @@ revoke all on function public.course_demo_lesson(l jsonb, picks text[]) from pub
 grant execute on function public.course_demo_lesson(l jsonb, picks text[]) to service_role;
 revoke all on function public.course_demo_rx_week(j jsonb, wk text) from public, anon, authenticated, service_role;
 grant execute on function public.course_demo_rx_week(j jsonb, wk text) to service_role;
+revoke all on function public.course_dose(i jsonb) from public, anon, authenticated, service_role;
+grant execute on function public.course_dose(i jsonb) to service_role;
+revoke all on function public.course_en_of(p_fa text) from public, anon, authenticated, service_role;
+grant execute on function public.course_en_of(p_fa text) to service_role;
+revoke all on function public.course_ex(p_map jsonb, p_id text) from public, anon, authenticated, service_role;
+grant execute on function public.course_ex(p_map jsonb, p_id text) to service_role;
+revoke all on function public.course_ex_map() from public, anon, authenticated, service_role;
+grant execute on function public.course_ex_map() to service_role;
+revoke all on function public.course_fa_digits(p text) from public, anon, authenticated, service_role;
+grant execute on function public.course_fa_digits(p text) to service_role;
+revoke all on function public.course_has_fa(p text) from public, anon, authenticated, service_role;
+grant execute on function public.course_has_fa(p text) to service_role;
+revoke all on function public.course_lesson(p_fa jsonb, p_en jsonb) from public, anon, authenticated, service_role;
+grant execute on function public.course_lesson(p_fa jsonb, p_en jsonb) to service_role;
+revoke all on function public.course_master_build() from public, anon, authenticated, service_role;
+grant execute on function public.course_master_build() to service_role;
+revoke all on function public.course_master_gaps(p jsonb) from public, anon, authenticated, service_role;
+grant execute on function public.course_master_gaps(p jsonb) to service_role;
+revoke all on function public.course_master_publish(p_force boolean) from public, anon, authenticated, service_role;
+grant execute on function public.course_master_publish(p_force boolean) to authenticated, service_role;
 revoke all on function public.course_pause(p_days integer) from public, anon, authenticated, service_role;
 grant execute on function public.course_pause(p_days integer) to authenticated, service_role;
+revoke all on function public.course_rx_diff(p_base jsonb, p_wk jsonb) from public, anon, authenticated, service_role;
+grant execute on function public.course_rx_diff(p_base jsonb, p_wk jsonb) to service_role;
+revoke all on function public.course_rx_weeks(p_items jsonb) from public, anon, authenticated, service_role;
+grant execute on function public.course_rx_weeks(p_items jsonb) to service_role;
+revoke all on function public.course_sig(s jsonb) from public, anon, authenticated, service_role;
+grant execute on function public.course_sig(s jsonb) to service_role;
 revoke all on function public.course_start_run(p_restart boolean) from public, anon, authenticated, service_role;
 grant execute on function public.course_start_run(p_restart boolean) to authenticated, service_role;
+revoke all on function public.course_t(p_key text, p_fa text) from public, anon, authenticated, service_role;
+grant execute on function public.course_t(p_key text, p_fa text) to service_role;
+revoke all on function public.course_testday_blocks(p_tests jsonb, p_note text) from public, anon, authenticated, service_role;
+grant execute on function public.course_testday_blocks(p_tests jsonb, p_note text) to service_role;
+revoke all on function public.course_tw(p jsonb) from public, anon, authenticated, service_role;
+grant execute on function public.course_tw(p jsonb) to service_role;
+revoke all on function public.course_twin_id(p_fa text) from public, anon, authenticated, service_role;
+grant execute on function public.course_twin_id(p_fa text) to service_role;
+revoke all on function public.course_twin_pair(p_fa jsonb, p_en jsonb, p_src text) from public, anon, authenticated, service_role;
+grant execute on function public.course_twin_pair(p_fa jsonb, p_en jsonb, p_src text) to service_role;
 revoke all on function public.crew_answer(p_answer text, p_name text) from public, anon, authenticated, service_role;
 grant execute on function public.crew_answer(p_answer text, p_name text) to authenticated, service_role;
 revoke all on function public.crew_ask(p_body text, p_ok_name boolean) from public, anon, authenticated, service_role;

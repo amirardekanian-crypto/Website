@@ -748,6 +748,11 @@ moment) is the earlier pitch *The lesson arrives when it matters*, not a new ide
 | 195 | The Comeback Week | When the 85% line turns clay, the sheet offers one catch-up plan: which main sessions of this week still fit, in which order, so an at-risk buyer sees the way back, not just the number | GUAR | pitched 2026-12-06 (from the course move's step 9) |
 | 196 | Course Watchlist | coach.html's Course group sorts buyers by risk (at risk first, then not started after 7 days) with a one-tap WhatsApp line in Amir's words, so the guarantee is protected before it is lost | GUAR | pitched 2026-12-06 (from the course move's step 9) |
 | 197 | The Finish Card | When a buyer meets the 85% target the app shows one share card (41 of 48, the 16 weeks as dots), the course's own Highlight Reel moment | GUAR | pitched 2026-12-06 (from the course move's step 9) |
+| 198 | One Day, Two Versions | A card (not a day) carries `versions`, so adult and under-16 share one day and differ only where they do; the course master drops from ~711 KB to about half and the demo loads faster | COURSE | pitched 2026-12-06 (from the course move's step 10) |
+| 199 | A Note Per Week | `rx.weeks` may carry a note, so a cue that changes in week 3 no longer splits a day into variants (Build A is three days today) | COURSE | pitched 2026-12-06 (from the course move's step 10) |
+| 200 | Minutes Per Week | Day minutes per week (`rx.weeks`-style on the day), so a deload week shows its shorter time instead of the longest week's | COURSE | pitched 2026-12-06 (from the course move's step 10) |
+| 201 | The Course Teaches the Spine | The course's no-equipment and under-16 lines go into the Spine as drafts for Amir's Save, so every athlete's About sheet gains them | COURSE | pitched 2026-12-06 (from the course move's step 10) |
+| 202 | Read Your Card, Again | Rewrite the course-only lesson "read your card" for program.html's card (it still describes the old course app) | COURSE | pitched 2026-12-06 (from the course move's step 10) |
 
 ## Grown out of deep-dives
 

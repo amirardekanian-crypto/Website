@@ -75,12 +75,13 @@ Moved out of `CLAUDE.md` on 2026-09-26: the full account of what was built, why,
 | 65 | [🎒 The course's fields (course move, step 3, 2026-12-03)](docs/ref/program-app/65-course-fields.md) | 5 KB |
 | 66 | [🚪 The course's start page, the safety gate and the hold (course move, step 4, 2026-12-04)](docs/ref/program-app/66-course-start.md) | 3 KB |
 | 67 | [🧪 The tests (step 5a, 2026-12-04)](docs/ref/program-app/67-course-tests.md) | 5 KB |
-| 68 | [📖 Your course in the Playbook (step 6, 2026-12-05)](docs/ref/program-app/68-course-lessons.md) | 4 KB |
-| 69 | [🔎 Exercise library and About sheet, course lines (step 7, 2026-12-05)](docs/ref/program-app/69-course-exercises.md) | 4 KB |
-| 70 | [🔓 The public course demo (step 8a, 2026-12-05)](docs/ref/program-app/70-course-demo.md) | 3 KB |
-| 71 | [📴 The course on the phone (step 8b)](docs/ref/program-app/71-course-offline.md) | 5 KB |
+| 68 | [📖 Your course in the Playbook](docs/ref/program-app/68-course-lessons.md) | 4 KB |
+| 69 | [🔎 Exercise library and About sheet, course lines](docs/ref/program-app/69-course-exercises.md) | 4 KB |
+| 70 | [🔓 The public course demo](docs/ref/program-app/70-course-demo.md) | 3 KB |
+| 71 | [📴 The course on the phone](docs/ref/program-app/71-course-offline.md) | 5 KB |
 | 72 | [Course buyer: run, 85%](docs/ref/program-app/72-course-buyers.md) | 5 KB |
+| 73 | [Course master](docs/ref/program-app/73-course-master.md) | 4 KB |
 
 ---
 
-*71 sections. A reference written "`PROGRAM-APP.md` → *Section*" is the row with that name.*
+*72 sections. A reference written "`PROGRAM-APP.md` → *Section*" is the row with that name.*
