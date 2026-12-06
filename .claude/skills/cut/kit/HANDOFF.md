@@ -12,7 +12,7 @@ A long session with Amir changed how /cut works. Everything is in `SKILL.md` Rul
 - **Safe zones.** The gate blocks on the buttons, the profile row and the side crop. Fix each reel; do not rewrite the kit.
 - **New blocks.** `K.bars`, `K.gloss` and `K.share` (showreel 13: he liked 71 card, 72 and 73). Build them on his chosen backgrounds: `BACKGROUNDS-PLAN.md` catalogues his 19 GPT images in `assets/img/concept/`.
 - **The ending of every reel.** For the last 3-5 s his live cut-out goes onto the **AA Performance** cover (green, English, "AMIR ARDEKANI.COM", no app icon, no client material). The design is `C:\Users\Amir\Videos\Reels\magazine\cover.html#B`. A Follow phone may come next (`IDEAS.md`).
-- **Openers.** A bold claim as an equation, as in IONN0410.
+- **Openers.** Any hook that fits his first line, its graphic picked by the kind of hook (`JOBS.md` job 1). His words, 2026-12-06: IONN0410 was seen for its hook and its content, not necessarily its graphic.
 - **Not built yet** (in `IDEAS.md`): the phone showing the real app (demo athlete only), the animated magazine block, the Follow phone. Also open: an image-background option for the three new blocks.
 - **Repo mirror.** It is behind the PC copy: run `tools/sync_to_repo.py` and push only on his "go live".
 

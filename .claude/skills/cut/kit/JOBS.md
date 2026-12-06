@@ -15,11 +15,17 @@ live marks). One card can do several jobs. Details of any card: `python tools/me
 `BLOCKS.md` and `QUICK.md`.
 
 ## 1. Hook: the reel's question or claim (the first 3 seconds)
-- An equation with ≠ or + in stamp rows (`K.stamps`, 190★): his best opener (IONN0410, about 20,000 views in 24 h). His wording beats mine.
-- Big Mark 229★: one giant ؟ or symbol, once a reel.
-- Drifting Rows 197★ (`K.drift`): the claim "everywhere", behind him.
-- Number Behind 199★ when the hook is a number. Question Card 203★ + Iris 218★ when the question is a hinge, not the opener.
-- Never: a giant-headline opener, a brand strip at the start.
+Amir, 2026-12-06: IONN0410 was seen because of its hook and its content, not necessarily its motion graphic. Any hook model that fits may be used. So the hook comes from what he SAYS first. The graphic only makes that line land in the first seconds: readable at a glance, with the sound off. Pick it by the kind of hook:
+- **A question** ("so why do we still need a coach?"): Big Mark 229★ (one giant ؟, once a reel), Question Card 203★ + Iris 218★, or the key word behind him (Word Behind 194★).
+- **A bold or contrarian claim** ("more tennis ≠ a better body"): an equation with ≠ or + in stamp rows (`K.stamps`, 190★; his wording beats mine), or Versus 205★.
+- **A myth he is about to bust**: the myth as a stamp, then struck out (Cross Out 148), Versus 205★, or a "true or false?" line on the myth (`IDEAS.md` opener C).
+- **A mistake** ("most players do X"): the action as a stamp, struck in brick; or Falls Short 278.
+- **A number**: Number Slam 204★ or Number Behind 199★.
+- **"Everyone" or "everywhere"** ("all these exercises are free online"): Drifting Rows 197★ (`K.drift`) behind him.
+- **A promise or a result** ("in four weeks"): the number, or a short Climb 228 or Route 283.
+- **A story or a personal line**: little or no graphic. A punch-in and the captions carry it, so nothing fights the story.
+
+He has rejected two openers before (2026-12-03, `IDEAS.md`): a giant headline behind his head, and a brand strip at the start.
 
 ## 2. Emphasis: the one word or idea of a beat (تأکید)
 His list (2026-12-03): change its colour, more intensity, cut him out, him smaller or bigger, swap the background, only the words on screen.

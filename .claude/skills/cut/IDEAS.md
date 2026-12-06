@@ -85,3 +85,4 @@ A. **A giant headline from his first sentence**, behind his head, landing on the
 B. A thin English strip for one second, "AA PERFORMANCE · ISSUE 03 · MATCH-DAY FUEL", which pairs with the ending cover (issue, then cover) and numbers the series. In the example it sits on his shirt and needs a small dark plate to read.
 C. "True or false?" with a myth headline, only for myth reels.
 Context: IONN0410, made with the new method, got 20,000 views in 24 hours (he told me on 2026-12-03).
+**His correction, 2026-12-06:** that reel was seen because of its hook and its content, not necessarily the motion graphic. Any hook model that fits may be used (`kit/JOBS.md` job 1). A and B stay rejected (he named them). C ("true or false?" on a myth reel) was never rejected by name, so it is open again when it fits.
