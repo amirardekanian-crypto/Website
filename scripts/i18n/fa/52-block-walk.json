@@ -1,0 +1,9 @@
+{
+  "area": "Course move, step 12 (2026-12-07): the block-week walk. A distance dose reads \"15 m\" now (the course wrote \"15m\"), and the test day's junior note sits under the list. Formal (شما), plain words. Drafts until Amir has read them.",
+  "exact": {},
+  "patterns": [
+    ["(\\d+) × ([\\d\\-–.]+) m", "{n1} × {n2} متر"],
+    ["(\\d+) × ([\\d\\-–.]+) m each side", "{n1} × {n2} متر، هر طرف"],
+    ["([\\d\\-–.]+) m each side", "{n1} متر، هر طرف"]
+  ]
+}

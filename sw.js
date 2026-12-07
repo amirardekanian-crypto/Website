@@ -731,7 +731,8 @@
 // v337: program.html changed (2026-12-07, course move step 12): a test's name stays English everywhere (Amir), Height too
 // v338: program.html changed (2026-12-07): the Under 16 chip in Library → Exercises and the tag's row on the About sheet (stage141, Amir's direction A); i18n-fa.js ?v=68 (51-u16-tag.json)
 // v339: program.html changed (2026-12-07): a warm-up whose Farsi title took its place is still a warm-up (FA_PREP_TITLES, the block-week walk); 
-const CACHE = 'aap-v339';
+// v340: program.html changed (2026-12-07): the test day's ready list keeps the under-16 ticks for under-16s and shows the junior lines as notes (readyU16, readyJunior, stage146); a time or distance dose reads "30 s", "15 m"; i18n-fa ?v=69.
+const CACHE = 'aap-v340';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -778,7 +779,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=18',
-  '/assets/js/i18n-fa.js?v=68',
+  '/assets/js/i18n-fa.js?v=69',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

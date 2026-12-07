@@ -18,3 +18,5 @@ No app code changed in this step. The course's content became one programme on t
 - `tests.list` carries the numbers the app needs (unit, rule, better, tries, real change) written in the stage, the course's guide words twinned. `learn.groups`: 27 lessons by their Playbook key, 3 course-only lessons whole (`blocks`/`blocks_fa`). `start`: the course's start page twinned, icons dropped.
 
 **Left out, on purpose:** the test sheets, the strength-check calculator fields, icons. **Decided here, for Amir to read:** the Week 0 tagline and Test day 3 line (drafts), the art words, the course's 20 s rests kept as written.
+
+**The test day's ready list** (stage146, 2026-12-07). A twin's `body.ready_for` places its line: `'u16'` moves it from `tests.day.ready` to `tests.day.readyU16` (a tick shown to the under-16 version only), `'note'` to `tests.day.readyJunior` (a line under the list, for everyone); each with its `_fa`. `course_master_build()` is `course_master_split_ready(course_master_build_core())`, the core being stage138's build unchanged.

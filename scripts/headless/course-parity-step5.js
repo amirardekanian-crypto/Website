@@ -147,6 +147,22 @@ async function suite() {
         note('test-day-week', ad === 'An adult is with you, start to finish.', 'the under-16 version keeps its adult line on the ready sheet: ' + JSON.stringify(ad));
         await ctx.close();
       }
+      // stage146 (the block-week walk): the under-16 tick only on the under-16 version, the junior line a note under the list for everyone
+      for (const ver of ['adult', 'u16']) {
+        const P = tprog(H, { week: 4, version: ver === 'u16' ? 'u16' : undefined });
+        Object.assign(P.tests.day, { readyU16: ['An adult is there the whole time.'], readyU16_fa: ['یک بزرگسال تمام مدت آنجاست.'],
+          readyJunior: ['A junior in a growth spurt: skip the sprint.'], readyJunior_fa: ['نوجوان در جهش رشد: دو را انجام ندهید.'] });
+        const { ctx, p } = await open({ prog: P });
+        await p.evaluate(() => openDayView('5')); await wait(400);
+        const r = await p.evaluate(() => ({ ticks: Array.from(document.querySelectorAll('#hist-overlay .tr-t')).map(t => t.parentNode.textContent.trim()),
+          junior: (document.querySelector('#hist-overlay .tr-junior') || {}).textContent || null, adult: !!document.querySelector('#hist-overlay .cs-adult') }));
+        const ok = ver === 'u16' ? r.ticks.length === 4 && r.ticks[3] === 'An adult is there the whole time.' && !r.adult
+                                 : r.ticks.length === 3 && !r.ticks.some(t => /adult/.test(t));
+        if (ver === 'adult') { const dz = await p.evaluate(() => [doseText({ kind: 'time', value: '30s' }), doseText({ kind: 'distance', value: '15m' }), doseText({ kind: 'reps', value: '8' }), doseText({ kind: 'time', value: '20s', side: true })]);
+          note('test-day-week', JSON.stringify(dz) === JSON.stringify(['30 s', '15 m', '8', '20 s each side']), 'a unit is written one way, 30 s and 15 m (the course wrote 30s and 15m): ' + JSON.stringify(dz)); }
+        note('test-day-week', ok && r.junior === 'A junior in a growth spurt: skip the sprint.', ver + ': the under-16 tick only on the under-16 version (no second adult line), the junior line a note, not a tick: ' + JSON.stringify(r));
+        await ctx.close();
+      }
       // Farsi
       {
         const { ctx, p } = await open({ prog: tprog(H, { week: 4, lang: 'fa' }) });

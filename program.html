@@ -192,7 +192,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=68"></script>
+<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=69"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -12831,7 +12831,12 @@ function tempoPlain(tempo) {
 // ("×6 each") says the same.
 function doseText(d) {
   if (!d) return '';
-  const v = String(d.value);
+  // One way to write a unit (the block-week walk, 2026-12-07): "30s" and "15m" (the course writes them without a space) read "30 s" and "15 m", like
+  // the timer's "30 s" beside them. In Farsi "N m" reads metres; "20m" read minutes (a word list's "(\d+)m"). Only a time dose's s, only a distance's m.
+  const NUM = '(\\d+(?:\\.\\d+)?(?:\\s*[-–]\\s*\\d+(?:\\.\\d+)?)?)';
+  let v = String(d.value);
+  if (d.kind === 'time') v = v.replace(new RegExp('^' + NUM + '\\s*(?:s|sec|secs|seconds?)$', 'i'), '$1 s');
+  else if (d.kind === 'distance') v = v.replace(new RegExp('^' + NUM + '\\s*(?:m|metres?|meters?)$', 'i'), '$1 m');
   return d.side ? v.replace(/^(\d+(?:\s*[-–]\s*\d+)?)\s*(?:s|sec|secs|seconds?)$/i, '$1 s') + ' each ' + (d.per === 'leg' || d.per === 'arm' ? d.per : 'side') : v;
 }
 function sideWords(s) { return String(s || '').replace(/^×\s*(\d+)\s+each$/i, '$1 each side'); }
@@ -20963,7 +20968,10 @@ testGate.ok = {};
 function openTestReady(dayId) {
   const T = testsOf();
   if (!T) return;
-  const day = T.day || {}, ready = _csList(day.ready), order = _csList(day.order), warm = _csList(day.warmup), u16 = planVersionOf(DATA_SRC || DATA) === 'u16';
+  // The list is the conditions for everyone; `readyU16` adds the under-16 version's own (its adult); `readyJunior` is a line under the list, not a tick
+  // (stage146, the block-week walk 2026-12-07: an adult had to tick "Under 16: an adult is there", and "A junior in a growth spurt: skip…" is advice).
+  const day = T.day || {}, order = _csList(day.order), warm = _csList(day.warmup), u16 = planVersionOf(DATA_SRC || DATA) === 'u16';
+  const u16Ticks = _csList(day.readyU16), junior = _csList(day.readyJunior), ready = _csList(day.ready).concat(u16 ? u16Ticks : []);
   const rules = (order.length || _csText(day.orderNote) || _csText(day.split))
     ? '<details class="cs-fold" id="tr-rules"><summary><span class="cs-fl">Order and rests</span></summary><div class="cs-fold-b">'
       + (order.length ? '<ol class="cs-ul">' + order.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' : '')
@@ -20978,7 +20986,8 @@ function openTestReady(dayId) {
     + (ready.length ? '<h3 class="cs-sec">Only test today if all of these are true</h3><div class="tr-list">'
       + ready.map(t => '<label class="cs-tick"><input type="checkbox" class="tr-t"><span>' + esc(t) + '</span></label>').join('') + '</div>' : '')
     + (_csText(day.readyNote) ? '<p class="cs-p tr-note">' + esc(_csText(day.readyNote)) + '</p>' : '')
-    + (u16 ? '<p class="cs-adult">An adult is with you, start to finish.</p>' : '')
+    + junior.map(t => '<p class="cs-p tr-note tr-junior">' + esc(t) + '</p>').join('')
+    + (u16 && !u16Ticks.length ? '<p class="cs-adult">An adult is with you, start to finish.</p>' : '')
     + rules + warmFold
     + '<button type="button" class="cs-btn cs-ok" id="tr-go"' + (ready.length ? ' disabled' : '') + '>All true, start</button>'
     + '<button type="button" class="cs-link" id="tr-no">Not today</button></section>');

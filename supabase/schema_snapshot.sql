@@ -8,7 +8,7 @@
 -- schemas is here: Supabase makes the first four itself, and `backup` held one-off rollback copies, not part of the product.
 -- The extensions the live project has: pg_cron (pg_catalog), pg_net (extensions), pg_stat_statements (extensions), pgcrypto (extensions), plpgsql (pg_catalog), supabase_vault (vault), uuid-ossp (extensions).
 -- A new Supabase project already has all of them (plpgsql, pgcrypto, uuid-ossp, pg_stat_statements, supabase_vault).
--- 81 tables, 420 functions, 12 sequences.
+-- 81 tables, 422 functions, 12 sequences.
 
 set check_function_bodies = off;
 set search_path = public;
@@ -7339,6 +7339,13 @@ $function$;
 
 CREATE OR REPLACE FUNCTION public.course_master_build()
  RETURNS jsonb
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'public'
+AS $function$ select public.course_master_split_ready(public.course_master_build_core()) $function$;
+
+CREATE OR REPLACE FUNCTION public.course_master_build_core()
+ RETURNS jsonb
  LANGUAGE plpgsql
  STABLE
  SET search_path TO 'public'
@@ -7513,6 +7520,34 @@ begin
   on conflict (athlete_id) do update set data = excluded.data, updated_at = now() where public.programs.data is distinct from excluded.data;
   return jsonb_build_object('ok', true, 'gaps', n, 'bytes', length(m::text),
                             'days', (select count(*) from jsonb_array_elements(m -> 'cycles') c, jsonb_array_elements(c -> 'days') d));
+end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_master_split_ready(m jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+declare d jsonb := m #> '{tests,day}'; en jsonb; fa jsonb; i int; tag text;
+  keep jsonb := '[]'; keep_fa jsonb := '[]'; u jsonb := '[]'; u_fa jsonb := '[]'; n jsonb := '[]'; n_fa jsonb := '[]';
+begin
+  if d is null or jsonb_typeof(d -> 'ready_fa') is distinct from 'array' then return m; end if;
+  en := coalesce(d -> 'ready', '[]'); fa := d -> 'ready_fa';
+  for i in 0 .. jsonb_array_length(fa) - 1 loop
+    tag := (select c.body ->> 'ready_for' from public.course_en c
+             where c.kind = 'twin' and c.body ->> 'ready_for' is not null
+               and (c.body ->> 'en' = en ->> i or coalesce(nullif(c.body ->> 'fa_app', ''), c.body ->> 'fa') = fa ->> i) limit 1);
+    if tag = 'u16' then u := u || jsonb_build_array(en -> i); u_fa := u_fa || jsonb_build_array(fa -> i);
+    elsif tag = 'note' then n := n || jsonb_build_array(en -> i); n_fa := n_fa || jsonb_build_array(fa -> i);
+    else keep := keep || jsonb_build_array(en -> i); keep_fa := keep_fa || jsonb_build_array(fa -> i);
+    end if;
+  end loop;
+  if u = '[]' and n = '[]' then return m; end if;
+  d := d || jsonb_build_object('ready_fa', keep_fa) || case when d ? 'ready' then jsonb_build_object('ready', keep) else '{}' end;
+  if u <> '[]' then d := d || jsonb_build_object('readyU16', u, 'readyU16_fa', u_fa); end if;
+  if n <> '[]' then d := d || jsonb_build_object('readyJunior', n, 'readyJunior_fa', n_fa); end if;
+  return jsonb_set(m, '{tests,day}', d);
 end
 $function$;
 
@@ -14717,10 +14752,14 @@ revoke all on function public.course_lesson(p_fa jsonb, p_en jsonb) from public,
 grant execute on function public.course_lesson(p_fa jsonb, p_en jsonb) to service_role;
 revoke all on function public.course_master_build() from public, anon, authenticated, service_role;
 grant execute on function public.course_master_build() to service_role;
+revoke all on function public.course_master_build_core() from public, anon, authenticated, service_role;
+grant execute on function public.course_master_build_core() to service_role;
 revoke all on function public.course_master_gaps(p jsonb) from public, anon, authenticated, service_role;
 grant execute on function public.course_master_gaps(p jsonb) to service_role;
 revoke all on function public.course_master_publish(p_force boolean) from public, anon, authenticated, service_role;
 grant execute on function public.course_master_publish(p_force boolean) to authenticated, service_role;
+revoke all on function public.course_master_split_ready(m jsonb) from public, anon, authenticated, service_role;
+grant execute on function public.course_master_split_ready(m jsonb) to service_role;
 revoke all on function public.course_pause(p_days integer) from public, anon, authenticated, service_role;
 grant execute on function public.course_pause(p_days integer) to authenticated, service_role;
 revoke all on function public.course_read_card_sections() from public, anon, authenticated, service_role;
