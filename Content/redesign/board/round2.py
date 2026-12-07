@@ -10,6 +10,8 @@ import flow4 as F4
 import expage5 as X5
 import lib6 as L6
 import seen as SN
+import check7 as C7
+import re
 TODAY_X = [("x5-about-top.webp", "ⓘ بالا"), ("x5-about-bottom.webp", "ⓘ پایین"), ("x5-how.webp", "چطور انجامش بدم"), ("x5-history.webp", "سابقه‌ات")]
 
 def flow_chosen():
@@ -325,7 +327,8 @@ PLAN = [
     ('کاور روزهای تمرین', '۸ نوع روز، هر کدوم ۲ نسخه، که دو روز هم‌نوع تو یه هفته عکس یکسان نداشته باشن.', 16, 1),
     ('کاور چرخه‌ها', '۱۰ خانواده‌ی چرخه.', 10, 1),
     ('لحظه‌ها', 'جلسه تموم شد، رکورد تازه، خوش‌آمد.', 7, 1),
-    ('جلسه‌های کتابخانه', 'هر جلسه عکس خودش.', 44, 2),
+    ('دسته‌های کتابخانه', 'هفت دسته، هر کدوم یه عکس خیلی بزرگ (انتخاب تو).', 7, 2),
+    ('جلسه‌های کتابخانه', 'هر جلسه عکس خودش (۴۳ تا، بعد از رفتن Front-Rack).', 43, 2),
     ('قفسه‌های خواندنی', 'تغذیه، خواب، ذهن و بقیه.', 6, 2),
     ('درس‌ها و تست‌های دوره', 'همه‌ی عکس‌های دوره که حالا داخل اپه.', 43, 3),
     ('سایت', 'عکس اشتراک‌گذاری و دو عکس صفحه‌های زمین.', 3, 3),
@@ -335,6 +338,7 @@ def page():
     F4.R = sys.modules[__name__]
     X5.R = sys.modules[__name__]
     L6.R = sys.modules[__name__]
+    C7.R = sys.modules[__name__]
     plan_rows = ''.join(f'<tr><td><b>{a}</b><br><span class="ns">{b}</span></td><td class="n">{fa(str(n))}</td><td class="n">{fa(str(ph))}</td></tr>' for a, b, n, ph in PLAN)
     tot = sum(p[2] for p in PLAN)
     sw = ''.join(
@@ -354,6 +358,8 @@ def page():
 {F4.CSS}
 {X5.CSS}
 {L6.CSS}
+{L6.CSS2}
+{C7.CSS}
 {SN.CSS}</style></head><body>{SPRITE}{I3.DEFS}{X5.DEFS}
 <div class="wrap">
 
@@ -377,6 +383,8 @@ def page():
 </div>
 
 {L6.section()}
+
+{C7.section()}
 
 {SN.section()}
 
@@ -458,17 +466,17 @@ def page():
 <h2>قطعه‌های کنار گذاشته</h2>
 <p class="ns">اینا انتخاب نشدن ولی همین‌جا می‌مونن، اگه بعداً تیکه‌ای ازشون خواستی: کاشی‌های درخشان پالت ۲ · زرد سبز توپ از پالت ۳ · نوار رنگی بالای هر تب (مسیر B) · کاور بلند روز (مسیر C) · نیم‌دایره‌ی جلسه‌ها بالای خانه · رنگ‌های زمین آفتابی. صفحه‌ی پالت‌ها: <a href="https://claude.ai/artifact/PvKNMGNQwKZYRctoRrb4mk">سه پالت</a>.</p>
 
-<div class="ask"><h2>سه سؤال</h2><ol>
- <li>کتابخونه: a، b یا c؟</li>
- <li>چکاپ آمادگی پیش از هر جلسه: پنج سؤال بمونه، سه تا بشه (خواب، انرژی، کوفتگی)، یا فقط یه لمس؟</li>
- <li>از «چیزهایی که توی راه دیدم»، کدوم رو <b>نمی‌خوای</b>؟ بقیه موقع ساختن انجام می‌شن. جلسه‌ی Front-Rack (کلین اند جرک) از کتابخونه بره؟</li>
-</ol><small>بعد از این: لحظه‌های بزرگ (رکورد، تموم شدن چرخه، مدال).</small></div>
+<div class="ask"><h2>یه سؤال</h2><ol>
+ <li>دسته‌های کتابخونه: دو ستونه (پیشنهاد من، هر هفت دسته تقریباً با هم دیده می‌شن) یا تمام‌عرض (عکس بزرگ‌تر، ولی باید پایین بری)؟</li>
+</ol><small>بعدی: لحظه‌های بزرگ (رکورد، تموم شدن چرخه، مدال).</small></div>
 <p class="ns" style="margin-top:14px">ساختن بعد از این شروع می‌شه که باگ‌های جلسه‌ی دیگه روی اپ زنده رفت. به کد اپ هنوز دست نزدم.</p>
 </div></body></html>'''
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     html = page()
+    _n = iter(range(1, 99))
+    html = re.sub(r'<h2>[۰-۹]+\. ', lambda m: '<h2>' + fa(str(next(_n))) + '. ', html)
     with open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(html)
     print('bytes', len(html.encode('utf-8')))

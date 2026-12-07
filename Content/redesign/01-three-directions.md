@@ -200,3 +200,33 @@ of colour tiles, one per shelf, reads as one black card on top; shortest, but no
 because it follows from his picks: a session page is the training day he chose (picture, black Start, ring cards), with Why
 first in his voice and the safety folded; article rows carry their plain line; exercise rows show the movement and kit.
 Also asked: the readiness check (five / three / one tap), and which of the 19 he does not want.
+
+**9. Round 6 answers** (2026-12-07): *"i like A. the categories should be like C with very big category image, and then
+inside they can see different workouts with their own image. if any reading is connected, connect it in the workout or in
+the lesson somehow. change the check up the way you like, add or remove questions, those are gonna change the training
+later. if you think explanation helps to the lessons/blogs add it. fix everything else the way you suggest."*
+
+- **Library:** the three tabs stay (Workouts · Reads · Exercises). Workouts opens on the seven categories as very big
+  picture tiles (two columns drawn; full width offered as the other reading of "very big"); a category page has its big
+  picture on top and every workout as its own picture card (picture, name, plain subtitle, minutes and kit), with "Read
+  about it" at the bottom. Reads connect both ways: a workout with a related read shows a black "Read with it" row under
+  Why (Amir's voice), and every article, and its twin lesson in the course, ends with "Train it" and that workout's
+  picture card. I write the links for all 43 workouts and 27 reads in the build (needs a `reads` field on the workout and
+  the reverse looked up, so one link serves both sides); Amir checks them once. The picture plan gains 7 category
+  pictures; Library workouts become 43 (Front-Rack Rescue leaves the athletes' Library).
+- **Readiness check, redesigned (his "the way you like"):** a card on the day page above Start, not a window in front of
+  it; Start without answers brings the same card once as a half sheet with "Start without it". Questions: Sleep and
+  Energy (1–5, as now), Sore muscles (1–5) plus "Where?" (the Spine's body regions: ankle & calf, knee, hip & groin,
+  hamstring, low back, shoulder, elbow & wrist), new "Anything hurting?" (No / Yes, pain not soreness) plus where, new
+  "Court, last 24 hours" (None / Light / Hard). Stress (the app did nothing with it) and Overall (it repeats the other four)
+  are gone. Answered, the card folds to one line of tags plus what changed today and "Train as written". Today's rules stay
+  (REC-2: low day every effort 1 lower, never below 6; rough day warm-up + first power + first main lift; sore halves
+  jumps and landings). New: pain in a place gives the exercises that load it (Spine `loads`) "swap or skip" and tells
+  Amir; court load is recorded and shown to Amir, its rule decided with him later. Build notes: the coach dashboard's copy
+  changes with it (twins), and old rows with stress and overall stay readable.
+- **Plain line under every article and lesson title:** yes (the English `seoTitle`, minus the name; the Farsi titles are
+  plain already).
+- **Everything else in "What I saw on the way":** approved as proposed; 22 items now (three new: the "01 · TRAIN" eyebrows,
+  workouts without their own picture, workouts and reads with no way between them; all three solved by the new Library).
+
+**Asked in round 7:** the category tiles two columns (recommended) or full width. Next round: the big moments.

@@ -117,12 +117,14 @@ def workout_page():
              f'<small>50 min · barbell · legs, jumps and back</small></div>')
     why = ('<div class="cnote"><span class="av inv sm">AA</span><div>Built around the back squat, jumps first while you are fresh. '
            'Heavy enough to matter, light enough to keep your week.</div></div>')
+    rd = (f'<div class="tap l6link"><span class="av inv sm">AA</span><span><small>Read with it · 6 min</small>'
+          f'<b>Pick Your Weight</b><em>How to choose the right weight</em></span>{R.chev()}</div>')
     safe = (f'<div class="cd tap l6safe"><span><b>Before you start</b><small>3 checks for this session</small></span>{R.chev()}</div>'
             f'<div class="l6stop">When to stop: the same for every session ›</div>')
     start = '<div class="l6go">Start</div>'
     cards = (R.ex_closed(1, 'Countermovement Jump', '4 × 3 · rest 1 min', 'pow')
              + R.ex_closed(2, 'Barbell Back Squat', '4 × 5 · effort 7–8 · rest 3 min', 'str'))
-    return f'<div class="scr mini f4f l6f l6wp">{hero}{title}{why}{safe}{start}{cards}</div>'
+    return f'<div class="scr mini f4f l6f l6wp">{hero}{title}{why}{rd}{safe}{start}{cards}</div>'
 
 
 def read_rows():
@@ -145,35 +147,97 @@ def ex_rows():
     return f'<div class="scr mini l6mini">{today}<div class="sl">After</div><div class="cd l6rl">{rows}</div></div>'
 
 
+# ---------------- Amir's answer (2026-12-07): a, with C's categories as very big pictures ----------------
+CATS = [('Strength', '5 workouts', 'str', 'kettlebell', 'sample-1-gym'), ('On court', '8 workouts', 'pow', 'sneaker', 'sample-2-padel'),
+        ('Conditioning', '7 workouts', 'cond', 'flame', 'sample-3-track'), ('Mobility', '6 workouts', 'recov', 'roller', ''),
+        ('Recovery', '7 workouts', 'recov', 'lotus', ''), ('Breath', '3 workouts', 'habit', 'wind', ''),
+        ('Care', '7 workouts', 'cond', 'heart', '')]
+
+
+def cat_pic(k, o, src, size=70):
+    if src:
+        return f'<span class="l6ci">{R.pic(k, "", "", True, src)}</span>'
+    return f'<span class="l6ci k-{k}"><span class="l6cg">{I3.oc(o, size)}</span></span>'
+
+
+def landing(v=1):
+    seg = ('<div class="x5tabs l6seg"><span class="on">Workouts <i>43</i></span><span>Reads <i>27</i></span>'
+           '<span>Exercises <i>457</i></span></div>')
+    if v == 1:
+        tiles = ''.join(f'<div class="cd tap l6ct k-{k}">{cat_pic(k, o, src)}<span class="l6cb"><b>{n}</b><small>{c}</small></span></div>'
+                        for n, c, k, o, src in CATS)
+        body = f'<div class="l6cgrid">{tiles}</div>'
+    else:
+        body = ''.join(f'<div class="cd tap l6ct wide k-{k}">{cat_pic(k, o, src, 84)}<span class="l6cb"><b>{n}</b><small>{c}</small></span></div>'
+                       for n, c, k, o, src in CATS[:4])
+    return frame(head() + seg + body, 'l6-land')
+
+
+def category_page():
+    hero = (f'<div class="l6chero">{R.pic("str", "", "", True, "sample-1-gym")}<span class="f4ib wh l6bk">{R.ic("back", 18)}</span></div>')
+    title = '<div class="l6wt"><h3>Strength</h3><small>5 workouts · gym, dumbbells or bands</small></div>'
+    def wc(i, sub):
+        n, m, kit, k, o = W[i]
+        return (f'<div class="cd tap l6wc k-{k}"><span class="l6wi"><span class="l6cg">{I3.oc(o, 54)}</span></span>'
+                f'<span class="l6cb"><b>{n}</b><small>{sub}</small><em>{m} · {kit}</em></span></div>')
+    cards = wc('fbp', 'Legs, jumps and back') + wc('arm', 'Upper body for racket players') + wc('band', 'Legs and glutes, little kit')
+    reads = (f'<div class="sl">Read about it</div><div class="tap l6link"><span class="av inv sm">AA</span><span><small>Read · 5 min</small>'
+             f'<b>Lift for the Court</b><em>Strength training for tennis</em></span>{R.chev()}</div>')
+    return f'<div class="scr mini f4f l6f l6cat">{hero}{title}{cards}{reads}</div>'
+
+
+def article_page():
+    hero = (f'<div class="l6ah k-str">{I3.oc("kettlebell", 60)}<span class="f4ib wh l6bk">{R.ic("back", 18)}</span></div>')
+    title = ('<div class="l6wt"><span class="chip k-str">Training · 6 min read</span><h3>Pick Your Weight</h3>'
+             '<small class="l6plain">How to choose the right weight</small></div>')
+    txt = ('<div class="l6txt">What RPE means, why RPE 7 means 3 reps left, how it compares with percent of your max, '
+           'and how to pick and change your weight from set to set.</div>'
+           '<div class="l6bars"><i></i><i></i><i style="width:70%"></i></div>')
+    w = W['fbp']
+    train = (f'<div class="sl">Train it</div><div class="cd tap l6wc k-str"><span class="l6wi sm"><span class="l6cg">{I3.oc("kettlebell", 40)}</span></span>'
+             f'<span class="l6cb"><b>{w[0]}</b><small>Legs, jumps and back</small><em>{w[1]} · {w[2]}</em></span></div>')
+    return f'<div class="scr mini f4f l6f l6art">{hero}{title}{txt}{train}</div>'
+
+
+LINKS = [('Tennis Warm-Up Routine', 'The Tennis Warm-Up'), ('Turnaround', 'Match Again Tomorrow'),
+         ('Full-Body Power', 'Pick Your Weight'), ('First-Step Speed', 'Fast Start, Hard Brake'),
+         ('Lights Out', 'Sleep Is Training'), ('Steady Spine', 'Sore or Hurt'), ('Reset & Roll', 'What Actually Helps')]
+
+
 def section():
-    def opt(title, body_, pro, con, rec=False):
-        badge = '<span class="badge">پیشنهاد من</span>' if rec else ''
-        return f'<div class="opt{" rec" if rec else ""}"><div class="ol"><b>{title}</b>{badge}</div>{body_}<p><b>+</b> {pro}</p><p><b>−</b> {con}</p></div>'
-    shots = [("lib-sessions.webp", "جلسه‌ها"), ("lib-workout.webp", "یه جلسه، باز"), ("lib-playbook.webp", "Playbook"), ("lib-exercises.webp", "حرکت‌ها")]
-    strip = ('<div class="f4strip"><span class="f4sl">امروز</span>' + ''.join(
-        f'<figure class="f4today"><img src="img/{f}" alt="" loading="lazy"><figcaption>{c}</figcaption></figure>' for f, c in shots) + '</div>')
-    return ('<h2>۳. کتابخونه: سه راه</h2>'
-            '<p class="ns">امروز سه تب داره: ۴۴ جلسه روی ۷ قفسه، ۲۷ مقاله‌ی Playbook، و ۴۵۷ حرکت. هر سه راه همون محتوا رو نشون می‌ده؛ '
-            'فرقشون اینه که ورزشکار از کجا شروع کنه. قفسه‌ها کارت‌های عکس‌دار کشویی‌ان، مثل «روزهای دیگه»ی خانه. '
-            'مقاله‌ها کارت مشکی‌ان، چون حرف خود تو ـن.</p>'
-            + strip + '<div class="three">'
-            + opt('a · سه تب، از نو', dir_a(), 'آشنا: همون سه تب امروز. هر قفسه یه ردیف کارت عکس‌دار که کنار می‌لغزه، پس صفحه کوتاه‌تر می‌شه.',
-                  'هنوز باید بدونی دنبال «جلسه»ای یا «مقاله» یا «حرکت»؛ مقاله و جلسه‌ی یه موضوع (مثلاً گرم کردن) سه تب از هم دورن.')
-            + opt('b · بر اساس لحظه', dir_b(),
-                  'از سؤال بازیکن شروع می‌کنه، نه از نوع محتوا: «قبل از بازی»، «بین دو مسابقه»، «یه جام درد می‌کنه». '
-                  'هر قفسه جلسه و مقاله‌ی همون لحظه رو کنار هم داره. یه جستجو برای هر سه. کارت «امروز کوفته‌ای» که الان فقط ته جلسه میاد، بالای کتابخونه هم دیده می‌شه.',
-                  'هر جلسه و مقاله باید یه یا دو «لحظه» بگیره (یه بار کار، من انجامش می‌دم). یه جلسه ممکنه توی دو قفسه بیاد. لیست ۴۵۷ حرکت می‌ره پشت جستجو و یه ردیف «همه‌ی حرکت‌ها».', True)
-            + opt('c · کاشی‌ها و جستجو', dir_c(), 'کوتاه‌ترین و رنگی‌ترین: همه‌چیز توی یه صفحه، بدون اسکرول. شبیه صفحه‌ی «مرور» اپ‌های موسیقی.',
-                  'صفحه‌ی اول هیچ جلسه‌ای نشون نمی‌ده؛ همه‌چیز یه لمس دورتره. قفسه‌ها هنوز بر اساس نوع‌ان، نه لحظه.')
+    pairs = ''.join(f'<tr><td><bdi>{w}</bdi></td><td><bdi>{a}</bdi></td></tr>' for w, a in LINKS)
+    return ('<h2>۳. کتابخونه: انتخاب تو a، با دسته‌های c و عکس خیلی بزرگ</h2>'
+            '<p class="ns">سه تب می‌مونه (تمرین‌ها · خوندنی‌ها · حرکت‌ها). تب تمرین‌ها با دسته‌ها شروع می‌شه، هر دسته یه عکس خیلی بزرگ؛ '
+            'توی هر دسته، هر تمرین عکس خودش رو داره. سه دسته‌ی اول با عکس‌های نمونه کشیده شدن که اندازه رو ببینی؛ بقیه جای عکس‌ان.</p>'
+            '<div class="phones">'
+            + R.phone(landing(1), 'کتابخونه: دسته‌ها، دو ستونه')
+            + R.phone(category_page(), 'توی یه دسته: هر تمرین با عکسش')
+            + R.phone(workout_page(), 'یه تمرین: خوندنیِ وصل‌شده زیر «چرا»')
+            + R.phone(article_page(), 'یه مقاله یا درس: «تمرینش کن» آخرش')
             + '</div>'
-            '<div class="grid2 f4after"><div class="panel"><h3>از انتخاب‌های قبلیت میاد، سؤال نیست</h3>'
-            '<p class="ns">صفحه‌ی هر جلسه همون صفحه‌ی روز تمرینه که انتخاب کردی: عکس بالا، دکمه‌ی مشکی، کارت‌های حلقه‌دار. '
-            '«چرا این جلسه» اول میاد، با صدای تو (مشکی). هشدارها یه ردیف تاشو می‌شن (پایین‌تر، توی «چیزهایی که دیدم»، دلیلش هست).</p>'
-            f'<div class="f4pair">{workout_page()}</div></div>'
-            '<div class="panel"><h3>ردیف مقاله و ردیف حرکت</h3>'
-            '<p class="ns">زیر اسم هر مقاله یه خط ساده که بگه درباره‌ی چیه. این خط همین الان توی فایل هر مقاله هست (اسم ساده‌اش برای گوگل)؛ '
-            'نوشتن تازه لازم نداره. فارسی‌ها خودشون ساده‌ان. توی لیست حرکت‌ها، به‌جای برچسب مفصل‌ها، نوع حرکت و وسیله.</p>'
-            f'<div class="f4pair">{read_rows()}{ex_rows()}</div></div></div>')
+            '<div class="grid2 f4after"><div class="panel"><h3>یا دسته‌ها تمام‌عرض؟</h3>'
+            '<p class="ns">«خیلی بزرگ» رو دو جور می‌شه خوند. دو ستونه (بالا) هر هفت دسته رو تقریباً با هم نشون می‌ده؛ '
+            'تمام‌عرض عکس بزرگ‌تری داره ولی برای دیدن همه باید پایین بری. پیشنهاد من دو ستونه است.</p>'
+            f'<div class="f4pair">{landing(2)}</div></div>'
+            '<div class="panel"><h3>خوندنی‌ها وصل می‌شن، دو طرفه</h3>'
+            '<p class="ns">هر تمرین که مقاله‌ای درباره‌ش هست، یه ردیف مشکی «همراهش بخون» زیر «چرا» داره (صدای تو). '
+            'هر مقاله، و درس هم‌زادش توی دوره، آخرش «تمرینش کن» با عکس همون تمرین داره. صفحه‌ی هر دسته هم پایینش «درباره‌اش بخون». '
+            'این وصل‌ها رو من موقع ساختن برای همه‌ی ۴۴ تمرین و ۲۷ مقاله می‌نویسم و تو یه بار نگاه می‌کنی. چندتای اول:</p>'
+            f'<table class="tok l6links"><tr><th>تمرین</th><th>خوندنی</th></tr>{pairs}</table>'
+            '<p class="ns">زیر اسم هر مقاله و درس هم یه خط ساده میاد (انتخاب تو)، مثل «How to choose the right weight». '
+            'جلسه‌ی Front-Rack (کلین اند جرک) از کتابخونه‌ی ورزشکارها می‌ره.</p>'
+            f'<div class="f4pair">{read_rows()}{ex_rows()}</div></div></div>'
+            '<details class="l6old3"><summary>سه راه اول (a انتخاب شد، دسته‌ها از c)</summary>' + section_three() + '</details>')
+
+
+def section_three():
+    def opt(title, body_, note, cls=''):
+        return f'<div class="opt{cls}"><div class="ol"><b>{title}</b>{note}</div>{body_}</div>'
+    return ('<div class="three">'
+            + opt('a · سه تب، از نو', dir_a(), '<span class="badge">انتخاب تو</span>', ' rec')
+            + opt('b · بر اساس لحظه', dir_b(), '')
+            + opt('c · کاشی‌ها و جستجو', dir_c(), '<span class="badge">دسته‌هاش</span>')
+            + '</div>')
 
 
 CSS = '''
@@ -228,4 +292,31 @@ CSS = '''
 .l6old small{width:100%;font-size:11px;color:var(--sub)}.l6old b{width:100%;font-size:13.5px;margin-bottom:2px}
 .l6old span{font-size:9.5px;font-weight:700;letter-spacing:.04em;border:1px solid #C9CAD3;border-radius:99px;padding:2px 6px;color:#5F636E}
 .l6old span.g{border-color:#7C83FF;color:#5B5BFF}
+'''
+
+CSS2 = '''
+.l6cgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.l6ct{overflow:hidden;display:flex;flex-direction:column}
+.l6ci{position:relative;display:block;height:150px;background:linear-gradient(160deg,var(--p),#fff 60%,var(--p))}
+.l6ci .pic{position:absolute;inset:0}
+.l6cg{position:absolute;inset:0;display:grid;place-items:center}
+.l6cb{display:flex;flex-direction:column;gap:1px;padding:9px 11px 11px}.l6cb b{font-size:14px;font-weight:600;line-height:1.2}
+.l6cb small{font-size:11.5px;color:var(--sub)}.l6cb em{font-style:normal;font-size:11.5px;color:var(--sub);margin-top:3px}
+.l6ct.wide{margin-bottom:10px}.l6ct.wide .l6ci{height:170px}
+.l6cat,.l6art{height:auto;padding-bottom:14px}
+.l6chero{position:relative;height:190px;margin:-12px -12px 0}.l6chero .pic{position:absolute;inset:0}
+.l6wc{overflow:hidden;margin-bottom:10px;display:flex;flex-direction:column}
+.l6wi{position:relative;display:block;height:120px;background:linear-gradient(160deg,var(--p),#fff 60%,var(--p))}
+.l6wi.sm{height:84px}
+.l6link{display:flex;align-items:center;gap:9px;background:var(--act);color:var(--acton);border-radius:16px;padding:10px 12px;margin:0 0 9px}
+.l6link>span:not(.arr):not(.av){flex:1;display:flex;flex-direction:column;gap:1px}
+.l6link small{font-size:11px;opacity:.7}.l6link b{font-size:14px}.l6link em{font-style:normal;font-size:11.5px;opacity:.75}
+.scr .l6link .arr{background:rgba(255,255,255,.16);color:var(--acton)}
+.l6link .av{background:var(--acton);color:var(--act)}
+.l6ah{position:relative;height:150px;margin:-12px -12px 0;background:linear-gradient(160deg,#ECEDFF,#C9CCFF 60%,#A9AEFF);display:grid;place-items:center}
+.l6plain{display:block;font-size:14px !important;color:var(--ink) !important;font-weight:500;margin-top:2px}
+.l6txt{font-size:13.5px;line-height:1.5;margin:4px 2px 10px}
+.l6bars{display:flex;flex-direction:column;gap:7px;margin:0 2px 6px}.l6bars i{display:block;height:9px;border-radius:5px;background:#E3E3EA;width:100%}
+.l6links td,.l6links th{text-align:left;direction:ltr}
+.l6old3{margin-top:16px}.l6old3 summary{cursor:pointer;font-weight:600;color:var(--mut);margin-bottom:10px}
 '''
