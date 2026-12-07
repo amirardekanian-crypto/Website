@@ -92,11 +92,11 @@ def sizes():
 
 def section(today):
     def opt(title, body_, pro, con, rec=False):
-        badge = '<span class="badge">پیشنهاد من</span>' if rec else ''
+        badge = '<span class="badge">انتخاب تو</span>' if rec else ''
         return f'<div class="opt{" rec" if rec else ""}"><div class="ol"><b>{title}</b>{badge}</div>{body_}<p><b>+</b> {pro}</p><p><b>−</b> {con}</p></div>'
     strip = ('<div class="f4strip"><span class="f4sl">امروز</span>' + ''.join(
         f'<figure class="f4today"><img src="img/{f}" alt="" loading="lazy"><figcaption>{c}</figcaption></figure>' for f, c in today) + '</div>')
-    return ('<h2>۳. لحظه‌های بزرگ: سه راه</h2>'
+    return ('<h2>۳. لحظه‌های بزرگ: انتخاب تو b، با سه اندازه</h2>'
             '<p class="ns">امروز یه صفحه‌ی تمام‌صفحه برای همه‌شونه: چرخه یا کل مسیر تموم شد، دستاورد، نشان تازه، سطح تازه، و هدف ماه. '
             'بالا عکس چرخه یا نشان، پایین کارت اشتراک، حرف تو با امضات، «به اشتراک بذار»، «به گروه بگو» و «الان نه». '
             'هر بار باز شدن اپ فقط یکی. سه راه با «Forge تموم شد» کشیده شدن.</p>'
@@ -113,7 +113,7 @@ def section(today):
             '<div class="panel f4after"><h3>همه‌ی لحظه‌ها در b</h3>'
             '<p class="ns">همون کارت، با شیء و رنگ خودش. نشان تازه نوار تا نشان بعدی رو داره. عدد روی شیء همون عددیه که نوشته می‌گه (امروز جام «۲» می‌گه، یعنی ۲ ماه، و نوشته «۸ هفته»).</p>'
             f'{all_moments()}</div>'
-            '<div class="panel f4after"><h3>سه اندازه، به اندازه‌ی کار</h3>'
+            '<div class="panel f4after"><h3>سه اندازه: انتخاب تو</h3>'
             '<p class="ns">امروز هر دستاوردی که «تمام‌صفحه» باشه همون صفحه‌ی بزرگ رو باز می‌کنه. پیشنهاد: کوچیک‌ها یه نوار بالای صفحه که خودش می‌ره (و توی ویترین می‌مونه)، '
             'متوسط‌ها نیم‌صفحه، و فقط تموم شدن چرخه، کل مسیر و دستاوردهای نادر تمام‌صفحه. قانون «هر بار فقط یه لحظه‌ی بزرگ» می‌مونه.</p>'
             f'{sizes()}</div>')

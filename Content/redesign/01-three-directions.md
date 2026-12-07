@@ -247,3 +247,33 @@ Also asked: three sizes (a small one a bar at the top for 3 s and kept in the ca
 screen only for a cycle, the roadmap and rare achievements) or everything full screen as today. Three new items in What I
 saw on the way: the cycle moment's main button sits below the fold under the share card; the "8 weeks held" trophy says
 "2" (months) above words that say 8 weeks; a small achievement opens the same full screen as a finished cycle.
+
+**11. Round 8 answer** (2026-12-07): *"b, three sizes."* The big moments are b: the cycle picture on top, a white card
+with the emblem on its edge, four numbers, Amir's note black, and a black Share always on screen (the share card waits
+behind it). Three sizes: a bar at the top for 3 s, kept in the cabinet (a small achievement, a mark's next tier); a half
+sheet (a level, the month's goal); full screen only for a finished cycle, the roadmap and rare achievements. a and c stay
+in the parts bin. Two of round 8's "seen" items are solved by this pick (Share below the fold; a small achievement opening
+the full screen); the "8 weeks held" trophy keeps one unit, 8, as proposed.
+
+**A correction of mine to round 6's readiness check:** "Court, last 24 hours" asked again what the Court Log already holds
+(the check-in shows yesterday's activity from it today, REC-7). The card now reads that line from the Court Log ("Padel ·
+90 min · hard", Change); only when nothing is logged does it ask None / Light / Hard, and that answer is saved to the
+Court Log, so one record serves both. Listed on the board under What I saw on the way.
+
+**Asked in round 9, the habits on Home** (same board, `board/hab9.py`; today's habit card, the habits page and the start
+of a fresh day captured from the demo, nothing saved): today it is the ring (one segment per habit, level in the middle),
+"5 LEFT" big beside it, unfilled days, then a row per habit with an icon circle, name, a dotted bar and − / +. The five
+core habits (session, steps, sleep, protein, water) are shown with the glossy objects (kettlebell, sneaker, moon, egg,
+drop). Directions: a (ring and list, coloured: the ring in each habit's colour, the level in the middle, each row with its
+object; still five written rows, the tallest card on Home) / b (tiles: one tile per habit in its colour, a big number and
+a + that adds one glass or one serving in one tap, the small ring at the top, "Add your own" an empty tile; his own "less
+text, more colour"; recommended) / c (a row of five small rings, tap one and only it opens beneath). Logging, the same in
+all three: sleep becomes ready chips (6 · 6.5 · 7 · 7.5 · 8 · 9+, "Type it"); steps typed or big chips (+1,000 · +2,500 ·
++5,000) with sport counted apart beneath (the Court Log, which adds to steps itself, "2,000 walked + 5,200 from Padel").
+What does not change: five for everyone plus up to three of their own; turning one off keeps its points; each tick's
+"+36 XP" floats off and never opens a window; the session ticks itself when the session is done and is paid by the session,
+not the habit; steps count to the target, above it only shown; up to four days back can be filled; the ring and the top
+number count the same thing; in dark mode the pale backs behind the objects go and only the coloured ring stays. Five new
+items in What I saw on the way: sleep takes 15 taps of + (steps 20); the session row ticks itself and says nothing; the
+unfilled day chips carry no word ("Missed a day? Fill it in"); "5 LEFT" and "0/5" say one number twice; "FOR EVERYONE" sits
+beside each of the five instead of once as the group's name. Next round: messages (Inbox, Amir's notes, notifications).

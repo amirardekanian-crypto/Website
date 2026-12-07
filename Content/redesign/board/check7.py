@@ -27,6 +27,12 @@ def where(sel):
     return f'<div class="c7w"><small>Where?</small><div class="c7cs">{cs}</div></div>'
 
 
+def court_row():
+    return ('<div class="c7r"><div class="c7l"><b>Court, last 24 hours</b><small class="c7s">from your Court Log</small></div>'
+            '<div class="c7log"><span>Padel · 90 min · hard</span><u>Change</u></div>'
+            '<small class="c7s c7nl">Nothing logged? It asks Played? None · Light · Hard, and saves it to the Court Log.</small></div>')
+
+
 def cover():
     return ('<div class="c7cov"><span class="chip k-pow">Power</span><span class="chip k-str">Strength</span>'
             '<small>Day 1</small><h3>Acceleration and squat strength</h3></div>')
@@ -39,7 +45,7 @@ def asking():
             + scale('Energy', 'empty', 'full', 3, 'pow')
             + scale('Sore muscles', 'very', 'not at all', 2, 'cond') + where({'Hamstring'})
             + chips('Anything hurting?', ['No', 'Yes'], 'No', 'Pain, not soreness')
-            + chips('Court, last 24 hours', ['None', 'Light', 'Hard'], 'Hard', 'Match or hard practice')
+            + court_row()
             + '</div>')
     start = '<div class="l6go">Start</div>'
     return (f'<div class="scr mini f4f c7f"><div class="aur top lean-str"><span class="aurl"></span></div>{R.status()}'
@@ -48,7 +54,7 @@ def asking():
 
 def answered():
     card = ('<div class="cd c7done"><div class="c7dh"><b>Walking in</b><span class="c7edit">Change</span></div>'
-            '<div class="c7tags"><span>Slept well</span><span>Half full</span><span>Sore hamstrings</span><span>No pain</span><span>Hard court yesterday</span></div>'
+            '<div class="c7tags"><span>Slept well</span><span>Half full</span><span>Sore hamstrings</span><span>No pain</span><span>Padel yesterday, hard</span></div>'
             '<div class="c7eff"><b>Today</b><span>Jumps and landings halved, because you are sore.</span>'
             '<u>Train as written</u></div></div>')
     start = '<div class="l6go">Start</div>'
@@ -62,7 +68,7 @@ RULES = [
     ('Sleep · Energy', 'کم', 'هر «effort» یکی کمتر، هیچ‌وقت زیر ۶؛ روز خیلی بد فقط گرم کردن، اولین حرکت توانی و اولین حرکت اصلی (مثل الان)', 'now'),
     ('Sore muscles + کجا', 'کوفته', 'پرش و فرود نصف، خیلی کوفته حذف (مثل الان). «کجا» تازه است: فقط حرکت‌هایی که به همون جا بار می‌دن سبک می‌شن', 'now'),
     ('Anything hurting? + کجا', 'آره', 'تازه: حرکت‌هایی که به همون جا بار می‌دن «عوضش کن یا ردش کن» می‌گیرن، و به تو خبر می‌ده. درد با کوفتگی فرق داره (همون مقاله‌ی Sore or Hurt)', 'new'),
-    ('Court, last 24 hours', 'سخت', 'تازه: فعلاً فقط ثبت می‌شه و تو می‌بینی؛ قانونش (مثلاً پرش و دوی سرعت کمتر بعد از مسابقه) بعداً با تو', 'later'),
+    ('Court, last 24 hours', 'از Court Log', 'سؤال جدا نیست: همون فعالیتیه که توی Court Log ثبت شده (امروز هم چکاپ دیروز رو نشون می‌ده). اگه چیزی ثبت نشده، می‌پرسه و توی Court Log ذخیره می‌کنه، که به قدم‌ها هم اضافه می‌شه. فعلاً چیزی رو عوض نمی‌کنه (REC-7)؛ قانونش بعداً با تو', 'later'),
 ]
 
 
@@ -82,7 +88,7 @@ def section():
             '<li><b>رفت:</b> «استرس»: اپ هیچ کاری باهاش نمی‌کرد و خیلی‌ها نمی‌دونن چی جواب بدن؛ توی پیام‌هات می‌تونی بپرسی.</li>'
             '<li><b>رفت:</b> «روی هم رفته»: همون چهار تای قبله.</li>'
             '<li><b>اومد:</b> «جایی درد می‌کنه؟» با «کجا»، جدا از کوفتگی. «کجا» همون جاهای بدنه که هر حرکت توی Spine داره، پس اپ می‌دونه کدوم حرکت به اون جا بار می‌ده.</li>'
-            '<li><b>اومد:</b> «زمین، ۲۴ ساعت گذشته»: برای بازیکن تنیس و پدل مهم‌ترین چیزیه که اپ نمی‌دونه.</li>'
+            '<li><b>درستش کردم:</b> «زمین، ۲۴ ساعت گذشته» رو دور قبل یه سؤال جدا کشیده بودم؛ اپ همین الان Court Log داره و چکاپ ورزش دیروز رو ازش نشون می‌ده. پس جای دوم ثبت نمی‌شه: همون رو نشون می‌ده، و اگه خالیه همون‌جا ثبتش می‌کنه.</li>'
             '<li>«تمرین مثل برنامه» همه‌چیز رو برمی‌گردونه، مثل الان. جواب‌ها برای برنامه‌ی هفته‌ی بعد هم به تو می‌رسن.</li>'
             '<li>جواب‌های قدیمی (با استرس و روی هم رفته) توی داشبوردت می‌مونن و خونده می‌شن.</li></ul></div></div>')
 
@@ -110,5 +116,7 @@ CSS = '''
 .c7eff{display:flex;flex-direction:column;gap:2px;border-left:4px solid #FFA552;padding:2px 0 2px 10px;font-size:12.5px}
 .scr[dir=rtl] .c7eff{border-left:0;border-right:4px solid #FFA552;padding:2px 10px 2px 0}
 .c7eff b{font-size:12px;color:#B4460C}.c7eff u{font-size:12px;font-weight:600;margin-top:4px;color:var(--sub)}
+.c7log{display:flex;justify-content:space-between;align-items:center;background:#EDEDF2;border-radius:12px;padding:9px 11px;font-size:13px;font-weight:600}
+.c7log u{font-size:12px;color:var(--sub)}.c7nl{display:block;margin-top:5px;line-height:1.35}
 .c7rules td{font-size:13px;line-height:1.6;vertical-align:top}
 '''
