@@ -8,7 +8,7 @@
 -- schemas is here: Supabase makes the first four itself, and `backup` held one-off rollback copies, not part of the product.
 -- The extensions the live project has: pg_cron (pg_catalog), pg_net (extensions), pg_stat_statements (extensions), pgcrypto (extensions), plpgsql (pg_catalog), supabase_vault (vault), uuid-ossp (extensions).
 -- A new Supabase project already has all of them (plpgsql, pgcrypto, uuid-ossp, pg_stat_statements, supabase_vault).
--- 81 tables, 419 functions, 12 sequences.
+-- 81 tables, 420 functions, 12 sequences.
 
 set check_function_bodies = off;
 set search_path = public;
@@ -7271,6 +7271,13 @@ CREATE OR REPLACE FUNCTION public.course_fa_digits(p text)
  IMMUTABLE
 AS $function$ select translate(p, '0123456789', '۰۱۲۳۴۵۶۷۸۹') $function$;
 
+CREATE OR REPLACE FUNCTION public.course_fa_of(p_fa text)
+ RETURNS text
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'public'
+AS $function$ select coalesce((select nullif(btrim(c.body ->> 'fa_app'), '') from public.course_en c where c.kind = 'twin' and c.id = public.course_twin_id(p_fa)), p_fa) $function$;
+
 CREATE OR REPLACE FUNCTION public.course_has_fa(p text)
  RETURNS boolean
  LANGUAGE sql
@@ -7483,7 +7490,8 @@ AS $function$
   select v #>> '{}', min(path)
     from w
    where jsonb_typeof(v) = 'string' and public.course_has_fa(v #>> '{}')
-     and (not under_fa or public.course_en_of(v #>> '{}') is null)
+     and (not under_fa or (public.course_en_of(v #>> '{}') is null
+          and not exists (select 1 from public.course_en c where c.kind = 'twin' and c.body ->> 'fa_app' = v #>> '{}' and nullif(btrim(c.body ->> 'en'), '') is not null)))
    group by 1
 $function$;
 
@@ -7627,7 +7635,8 @@ begin
   if p_fa is null or btrim(p_fa) = '' then return '{}'::jsonb; end if;
   if not public.course_has_fa(p_fa) then return jsonb_build_object(p_key, p_fa); end if;
   en := public.course_en_of(p_fa);
-  return case when en is null then jsonb_build_object(p_key || '_fa', p_fa) else jsonb_build_object(p_key, en, p_key || '_fa', p_fa) end;
+  return case when en is null then jsonb_build_object(p_key || '_fa', public.course_fa_of(p_fa))
+              else jsonb_build_object(p_key, en, p_key || '_fa', public.course_fa_of(p_fa)) end;
 end
 $function$;
 
@@ -7676,7 +7685,7 @@ CREATE OR REPLACE FUNCTION public.course_tw(p jsonb)
  STABLE
  SET search_path TO 'public'
 AS $function$
-declare o jsonb := '{}'::jsonb; k text; v jsonb; x jsonb; en text; arr jsonb; ok boolean;
+declare o jsonb := '{}'::jsonb; k text; v jsonb; x jsonb; en text; arr jsonb; fa jsonb; ok boolean;
 begin
   if jsonb_typeof(p) = 'array' then
     return coalesce((select jsonb_agg(public.course_tw(e) order by n) from jsonb_array_elements(p) with ordinality t(e, n)), '[]'::jsonb);
@@ -7688,18 +7697,20 @@ begin
     if jsonb_typeof(v) = 'string' then
       o := o || public.course_t(k, v #>> '{}');
     elsif jsonb_typeof(v) = 'array' and exists (select 1 from jsonb_array_elements(v) e where jsonb_typeof(e) = 'string' and public.course_has_fa(e #>> '{}')) then
-      arr := '[]'::jsonb; ok := true;
+      arr := '[]'::jsonb; fa := '[]'::jsonb; ok := true;
       for x in select e from jsonb_array_elements(v) e loop
         if jsonb_typeof(x) = 'string' and public.course_has_fa(x #>> '{}') then
           en := public.course_en_of(x #>> '{}');
           if en is null then ok := false; end if;
           arr := arr || to_jsonb(coalesce(en, ''));
+          fa := fa || to_jsonb(public.course_fa_of(x #>> '{}'));
         else
           arr := arr || jsonb_build_array(x);
+          fa := fa || jsonb_build_array(x);
         end if;
       end loop;
       if ok then o := o || jsonb_build_object(k, arr); end if;
-      o := o || jsonb_build_object(k || '_fa', v);
+      o := o || jsonb_build_object(k || '_fa', fa);
     else
       o := o || jsonb_build_object(k, public.course_tw(v));
     end if;
@@ -14698,6 +14709,8 @@ revoke all on function public.course_ex_map() from public, anon, authenticated, 
 grant execute on function public.course_ex_map() to service_role;
 revoke all on function public.course_fa_digits(p text) from public, anon, authenticated, service_role;
 grant execute on function public.course_fa_digits(p text) to service_role;
+revoke all on function public.course_fa_of(p_fa text) from public, anon, authenticated, service_role;
+grant execute on function public.course_fa_of(p_fa text) to anon, authenticated, service_role, public;
 revoke all on function public.course_has_fa(p text) from public, anon, authenticated, service_role;
 grant execute on function public.course_has_fa(p text) to service_role;
 revoke all on function public.course_lesson(p_fa jsonb, p_en jsonb) from public, anon, authenticated, service_role;
