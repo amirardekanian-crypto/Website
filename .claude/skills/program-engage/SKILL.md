@@ -311,7 +311,7 @@ extra lines are the sign-in and the tour, never card content.
 | `pain-ladder: <part>` | the stop rule in half a line (stop, message Amir the same day) · *Coach* tab → the card |
 | `modification-menu` | tell Amir and he changes it, nothing gets banned (INT-10; for a pain-hiding athlete this is the line that matters most, so give it two sentences) · *Coach* tab → the card |
 | `film: <what, weeks>` | film what, in which weeks, sent on WhatsApp, and what it unlocks (PRC-8) · how to film it: the clay dot on that exercise |
-| `weigh-in` | how often · *Home → Body Weight → Weigh in* |
+| `weigh-in` | how often · *Progress → Your body → Body weight → Weigh in* |
 | `double-day` | the order on a day with both sport and gym · *Coach* tab → the card |
 | `low-readiness` | answer the check-in honestly, the app lowers the day · *Coach* tab → the card for the rest |
 | `period` | that week, use the menu · *Coach* tab → the card |

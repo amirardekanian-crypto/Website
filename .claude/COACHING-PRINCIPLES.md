@@ -194,7 +194,7 @@ stale copy reached athletes.
 | COM-10 | Card count is a byproduct: write what is required and what carries weight, never pad. Past 8 cards, say why. | engage | warn (over 8) |
 | COM-11 | Celebrate a genuine win each cycle on its own card; never invent one. | engage | oblig `win` |
 | COM-12 | A notes card and the matching Coach's Note never repeat: the card holds the protocol, the note the point-of-action detail. | engage | |
-| COM-13 | When a cycle turns on body mass, a card sends the athlete to Home → Body Weight in the programme app, never AA Proof. | engage | ✓ (weighing in + Proof) · oblig `weigh-in` |
+| COM-13 | When a cycle turns on body mass, a card sends the athlete to Progress → Your body → Body weight, never AA Proof. | engage | ✓ (weighing in + Proof) · oblig `weigh-in` |
 | COM-14 | A Coach's Note is one to three sentences about this athlete, point first: start weight, limit, kit, checked fallback. Never general how-to, cue or dose. | engage · edit | warn (over 3 sentences or 300 characters) |
 | COM-15 | A Because is one sentence of 140 characters at most, written fresh each cycle, never carried over. | engage | ✓ (140 characters) |
 | COM-16 | A week note is one or two sentences under ~260 characters, the first the rule under 100; no greeting, no sign-off, said once. | engage | warn (length, label, headline, greeting, sign-off) |
@@ -1029,8 +1029,8 @@ same ID. Read a rule's story and its history before changing it.
   for that exercise (starting depth, load, a fault seen on their film) — it never re-explains the ladder.
 
 - `COM-13` **Body weight is logged in the programme app — when an athlete's goal actually turns on the
-  scale, point them at it in a notes card.** It lives on **Home → Body Weight** in `program.html`:
-  tap the card, then **Weigh in**. ⚠️ **Not in AA Proof:** the weight screen moved out of Proof on
+  scale, point them at it in a notes card.** It lives on **Progress → Your body → Body weight** in `program.html`:
+  tap the row, then **Weigh in**. ⚠️ **Not in AA Proof:** the weight screen moved out of Proof on
   2026-09-12 and Proof has none now. Kilograms, worth no XP, and the chart is a 7-day rolling
   average with the raw readings as dots, so it reads a trend, never one morning. It never reaches
   the leaderboard or the wall, and Amir reads it in `coach.html` → athlete → Proof (the readings
@@ -1069,7 +1069,7 @@ same ID. Read a rule's story and its history before changing it.
 - `COM-17` **The handoff message points into the app; it never rewrites it.** The cards, Coach's Notes and
   week notes hold everything in full, so a line about anything the app holds is a short gist in the athlete's
   language (what to do) plus where it is, by the app's own names: *"if the cough won't settle, stop and
-  message me ← Coach ← The Cough Rule"*, *"weigh in once a week ← Home ← Body Weight"*, *"film your split
+  message me ← Coach ← The Cough Rule"*, *"weigh in once a week ← Progress ← Your body ← Body weight"*, *"film your split
   squat in week 2; how to film it is on the exercise's clay dot"*. The gist matters because the app is in
   English and the message is in their language: a bare pointer leaves them reading an English card to learn
   what to do. Only what the app does not hold is written out: why, a date, a question.
