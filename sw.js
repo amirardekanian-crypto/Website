@@ -741,7 +741,8 @@
 // v347: program.html changed (2026-12-07, trust fix 6): What's new is one Inbox row a week and never counts on the badge (newsRows(), newsWeek(), inboxCount()); i18n-fa ?v=74.
 // v348: i18n-fa ?v=75 (2026-12-07): the History sheet's best-set row reads in Farsi ("85 kg × 3" now has its Farsi words); coach.html leaves assisted lifts out of the strength estimates, the same rule as program.html.
 // v349: i18n-fa ?v=76 (2026-12-07): the four perfect-day achievements (CLEAN SWEEP I-III, THE CENTURION) say "every habit on your list but the session", in Farsi too.
-const CACHE = 'aap-v349';
+// v350: i18n-fa ?v=77 (2026-12-07): the four perfect-day achievement lines in Farsi use تو, like the rest of the list (Amir).
+const CACHE = 'aap-v350';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -788,7 +789,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=19',
-  '/assets/js/i18n-fa.js?v=76',
+  '/assets/js/i18n-fa.js?v=77',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

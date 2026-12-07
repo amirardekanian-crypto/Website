@@ -78,6 +78,8 @@ written from: [`scripts/i18n/BRIEF.md`](../../scripts/i18n/BRIEF.md).
   Farsi an athlete reads that is written from 2026-11-21 on (the app's words, programme twins, Library items, the
   Spine) uses شما (`می‌کنید`, `بزنید`, `ست‌هاتون`), still plain, short and warm. Text written before stays as it is:
   nothing is rewritten for the voice. Where a line below says informal تو, this line wins for new text.
+  One exception: a new line that replaces one in a list written in تو keeps the list's تو (Amir, 2026-12-07, on the
+  achievement rules: *"khodemoni konesh, mesle baghiye list"*).
 - **People's names are in Farsi on a Farsi phone** (Amir, 2026-11-21: *"in farsi version, people name should be in farsi as
   well"*). Never in the public word file: each athlete's Farsi name is `athlete.name_fa` {first, last} in their programme,
   and `get_names_fa()` (stage114) gives a signed-in athlete their own and their crew's, as each is drawn. The engine swaps
