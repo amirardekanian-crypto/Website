@@ -1,0 +1,14 @@
+{
+  "area": "Course move, step 12 (2026-12-07): Amir's nine picks after the new-customer walk. A course buyer is promised no coach reading their efforts (\"Done · save\", \"25 sessions\"); the orange tip under its row; the note dot explained once; notifications read Off after a no. Formal (شما), plain words. Drafts until Amir has read them.",
+  "exact": {
+    ": two left.": "یعنی دو تکرار دیگر می‌توانستید.",
+    "Done · save ✓": "تمام · ذخیره ✓",
+    "The dot by a name means I left you a note on that exercise. Open the exercise to read it.": "نقطهٔ کنار نام یعنی برای آن حرکت یادداشتی برایتان گذاشته‌ام. حرکت را باز کنید تا بخوانید.",
+    "Off. You can turn it on in your phone's settings.": "خاموش است. می‌توانید از تنظیمات گوشی روشنش کنید."
+  },
+  "patterns": [
+    ["(\\d+) of (\\d+) sessions", "{n1} از {n2} جلسه"],
+    ["Finish (\\d+) sessions\\.", "{n1} جلسه را تمام کنید."],
+    ["(\\d+) sessions", "{n1} جلسه"]
+  ]
+}

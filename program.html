@@ -192,7 +192,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=69"></script>
+<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=70"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -642,6 +642,8 @@
   #hist-overlay .fs-c { color: var(--grey); font-size: var(--fs-lead); }
   #hist-overlay .fs-dot { position: relative; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--ring); box-sizing: border-box; }
   #hist-overlay .fs-row.done .fs-dot { border-color: var(--fill); background: var(--fill); }
+  #hist-overlay .fs-row.off .fs-dot { border-color: var(--ring); background: transparent; }
+  #hist-overlay .fs-row.off .fs-dot::after { display: none; }
   #hist-overlay .fs-row.done .fs-dot::after { content: ''; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
   .complete-sugg-slot:not(:empty) { margin: 0 0 4px; }
   .session-complete .lib-sugg { background: var(--grey-bg); }
@@ -3793,6 +3795,7 @@
   :where(#day-view, .step-scroll, #ws-body) .ex-set-row.rpe-open .ex-set-rpetag { border: 0; }
   :where(#day-view, .step-scroll, #ws-body) .ex-set-row.rpe-open .ex-set-rpetag.empty { visibility: hidden; }
   :where(#day-view, .step-scroll, #ws-body) .ex-set-rpetag.over { color: #fff; }
+  .orange-note { margin: 4px 0 8px; padding: 8px 12px; border-radius: 10px; background: var(--clay-fill); color: #fff; font-size: var(--fs-small); line-height: 1.35; }
   :where(#day-view, .step-scroll, #ws-body) .ex-set-rpetag.over::before { background: var(--clay-fill); }
   :where(#day-view, .step-scroll, #ws-body) .ex-set-rpetag.under { color: #fff; }
   :where(#day-view, .step-scroll, #ws-body) .ex-set-rpetag.under::before { background: var(--steel); }
@@ -10512,7 +10515,8 @@ const ONB_TEXT = {
       : (wt ? 'Weight in, set done: tap the <b>circle</b>.' : 'Set done? Tap the <b>circle</b>.'))
       + ' One tap means done as written.' + (row.querySelector('.ex-set-reps') ? ' Different reps? Type them first.' : '');
   },
-  rpe: () => 'How hard was that set? <b>10</b>: not one more rep. <b>8</b>: two left. I read every effort when I write your next cycle.',
+  // A course buyer gets no next cycle written by Amir, so the promise is left off for them (the new-customer walk, 2026-12-07).
+  rpe: () => 'How hard was that set? <b>10</b>: not one more rep. <b>8</b>: two left.' + (courseEdition() ? '' : ' I read every effort when I write your next cycle.'),
   rest: guided => 'Your rest is timed. Wait for the beep, or tap <b>' + (guided ? 'Skip →' : '✕') + '</b> when you\'re ready.',
   home: () => 'Need your phone? <b>← Home</b> keeps the clock running. Come back and finish when you\'re done.',
   // Each tab, once, in what it really holds.
@@ -10628,6 +10632,7 @@ function onbTarget(k, ctx, day, content, t, o) {
 // course, Home drawn. Cheap, and it only moves the one element when it must. `day` may be null: then it is the open day, or none.
 function paintHints(day) {
   if (window.IS_PREVIEW || !ATHLETE_ID || !DATA) return;
+  setTimeout(() => { try { noteDotTold(); } catch (e) {} }, 0);   // after the tile has its place, so it never sits over one
   const list = onbTourList();
   let o = onbState();
   if (list.every(k => o[k])) { dropHint(); return; }
@@ -14591,6 +14596,20 @@ function habBarHtml(hb, val) {
 // One row per habit: the circle that ticks it and carries its icon, the name, what is still left, and the meter under it —
 // AA Proof's row in this app's hand (2026-10-20, Amir: "i liked the icons and how the bar under was like that"). The
 // session's is the ledger line: it never opens a sheet, because finishing a session is what ticks it.
+// A habit's second line. The session habit says how long the next session in the plan takes (its day's `minutes`), or only where it
+// comes from: its old "45 min" was a guess that a 61-minute course day showed up (the new-customer walk, 2026-12-07). A line that only
+// repeats the name ("Walk 10,000 steps" over "10,000 steps") is left off.
+function habGoalLine(hb, name) {
+  if (hb && hb.id === 'strength') {
+    try {
+      const id = suggestedDayId(), d = id != null && ((DATA.workouts && DATA.workouts.days) || []).find((x, i) => String(x.id != null ? x.id : i + 1) === String(id));
+      const m = d && Number(d.minutes) > 0 ? Math.round(Number(d.minutes)) : 0;
+      return m ? m + ' min · from your programme' : 'From your programme';
+    } catch (e) { return 'From your programme'; }
+  }
+  const g = String((hb && hb.goal) || '');
+  return g && name && String(name).toLowerCase().indexOf(g.toLowerCase()) >= 0 ? '' : g;
+}
 function habRowHtml(hb, k) {
   const H = window.AAHabits;
   const done = H.isDone(hb, k), val = H.valOf(k, hb.id);
@@ -14623,7 +14642,7 @@ function habRowHtml(hb, k) {
   const left = hb.kind === 'count' && !done ? (hb.id === 'steps' ? Math.max(0, (ownT ? tg : (Number(hb.target) || 0)) - raw - (mv ? mv.steps : 0)) : Math.max(0, (Number(hb.target) || 0) - val)) : 0;
   const sub = done ? 'Done'
     : hb.kind === 'count' ? H.fmtVal(hb, left) + ' ' + (Number(left) === 1 ? String(hb.unit || '').replace(/(ss)es$|s$/, '$1') : String(hb.unit || '')) + ' to go'
-    : String(hb.goal || hb.source || '');
+    : habGoalLine(hb, name) || String(hb.source || '');
   const edit = _habEdit === hb.id ? `<div class="hb-edit">
       <label class="hb-field"><input id="hab-num-${hb.id}" type="number" inputmode="decimal" step="${hb.step || 1}" value="${H.fmtVal(hb, raw > 0 ? raw : mv ? Math.max(0, hb.target - mv.steps) : hb.target)}" aria-label="${esc(name)}"><span>${esc(hb.unit || '')}</span></label>
       <button type="button" class="hb-save" onclick="habSaveNum('${hb.id}')">Save</button>
@@ -15041,14 +15060,14 @@ function renderHabitList() {
     const price = careerOnT()
       ? (hb.locked ? `<small>Session pays it</small>` : `<small>+${habXpFull(hb)} XP a day</small>`) : '';
     if (state === 'core') {
-      return `<div class="hl-row is-core"><span class="hl-nm">${esc(name)}<small>${esc(hb.goal || '')}</small></span>
+      return `<div class="hl-row is-core"><span class="hl-nm">${esc(name)}<small>${esc(habGoalLine(hb, name))}</small></span>
         <span class="hl-tag">For everyone${price}</span></div>`;
     }
     const arming = _habArm === hb.id;
     return `<div class="hl-row"><span class="hl-nm">${esc(name)}<small>${arming
         ? 'Tap again to switch it on. It counts from today, and it cannot come off until tomorrow.'
         : state === 'off' ? 'Off from tomorrow. It still counts today.'
-        : esc(String(hb.goal || '') === name ? '' : (hb.goal || ''))}</small></span>
+        : esc(habGoalLine(hb, name))}</small></span>
       ${price && state !== 'off' ? `<span class="hl-pay">+${habXpFull(hb)} XP</span>` : ''}
       <button type="button" class="hl-sw${state === 'on' ? ' is-on' : ''}${arming ? ' is-arm' : ''}" role="switch" aria-checked="${state === 'on'}"
         onclick="habToggleOn('${hb.id}')" aria-label="${state === 'on' ? 'Stop' : 'Start'} ${esc(name)}"><i></i></button>
@@ -15916,7 +15935,8 @@ function careerMarkId(key) {
 // A number's name after a count: "8 weeks held", "1 session with Amir".
 function careerMarkWords(key, n) {
   const one = n === 1;
-  return { weeks_held: one ? 'week held' : 'weeks held', sessions_with_amir: one ? 'session with Amir' : 'sessions with Amir',
+  const amir = courseEdition() ? '' : ' with Amir';   // a course buyer trains on their own: "1 of 25 sessions"
+  return { weeks_held: one ? 'week held' : 'weeks held', sessions_with_amir: one ? 'session' + amir : 'sessions' + amir,
     personal_bests: one ? 'personal best' : 'personal bests', comebacks: one ? 'comeback' : 'comebacks' }[key] || '';
 }
 // The profile's ladder with only the four marks in it: the finish card moves on them and nothing else (careerMoves() is a twin and stays
@@ -16684,7 +16704,7 @@ function cabHTML(items) {
 function cabRule(c) {
   if (c.kind === 'ach') return String((c.it && (c.it.rule || c.it.caption)) || '');
   const n = c.n;
-  return { held_weeks: `Hold ${n} weeks in a row.`, century: `Finish ${n} sessions with Amir.`, bests: `Set ${n} personal bests.`, comebacks: `Make ${n} comebacks that stuck.` }[c.markId] || '';
+  return { held_weeks: `Hold ${n} weeks in a row.`, century: courseEdition() ? `Finish ${n} sessions.` : `Finish ${n} sessions with Amir.`, bests: `Set ${n} personal bests.`, comebacks: `Make ${n} comebacks that stuck.` }[c.markId] || '';
 }
 function cabProg(c) {
   if (!(c.need > 1) || !(c.have > 0)) return null;   // nothing done yet: the rule says what it asks, and a bar at nought says nothing
@@ -18761,7 +18781,7 @@ function playerTilesHTML(p, own, mk) {
   const one = (v, a, b, kind) => `<b>${Number(v) || 0}</b><small>${Number(v) === 1 ? a : b}</small>${kind === undefined ? '' : plMark(p, own, kind, mk)}`;
   const weeks = n.weeks && typeof n.weeks === 'object' ? n.weeks.now : n.weeks;
   if (weeks != null) t.push(one(weeks, 'week held', 'weeks held', 'week'));
-  if (n.sessions != null) t.push(one(n.sessions, 'session with Amir', 'sessions with Amir', 'session'));
+  if (n.sessions != null) t.push(courseEdition() ? one(n.sessions, 'session', 'sessions', 'session') : one(n.sessions, 'session with Amir', 'sessions with Amir', 'session'));
   if (n.bests != null) t.push(one(n.bests, 'personal best', 'personal bests', 'best'));
   // The same four tiles on EVERY page, yours too (Amir, 2026-10-24: "the number of cheers a person has got, should be shown on their acount"): the last is
   // `cheers.total`, the Cheers people sent that person with the clap button since they joined. Since stage98 (Amir, 2026-10-25: "the number of cheers is wrong") a
@@ -20197,13 +20217,15 @@ function _csShow(html) {
   ov.classList.add('visible');
   return m;
 }
+// The doctor's question, under the list and not in it: the list asks "Is any of these true?" (stage148 moved it to safety.ask; the new-customer walk, 2026-12-07).
+function _csAskLine(sf) { const t = _csText(sf && sf.ask); return t ? '<p class="cs-p">' + esc(t) + '</p>' : ''; }
 function _csItems(list) { return '<ul class="cs-card">' + list.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>'; }
 function openSafetyGate() {
   const st = startOf();
   if (!st) return;
   const sf = st.safety;
   const m = _csShow(_csHero('Before your first session', _csText(sf.title) || 'Safety first', _csText(sf.intro))
-    + '<section class="ax-band cs-band">' + _csItems(_csList(sf.items))
+    + '<section class="ax-band cs-band">' + _csItems(_csList(sf.items)) + _csAskLine(sf)
     + '<h3 class="cs-q">Is any of these true for you?</h3>'
     + '<button type="button" class="cs-btn cs-ok" id="cs-none">None of these, let\'s start</button>'
     + '<button type="button" class="cs-btn cs-no" id="cs-yes">Yes, one is</button>'
@@ -20276,7 +20298,7 @@ function openStartPage(part) {
     + head + '</summary><div class="cs-fold-b">' + body + '</div></details>';
   const pill = ans ? '<span class="cs-pill"><span>Answered</span><span>' + esc(_csDate(ans.at)) + '</span></span>' : '';
   const flags = _csList(sf.redFlags);
-  const safetyBody = (_csText(sf.intro) ? '<p class="cs-p">' + esc(_csText(sf.intro)) + '</p>' : '') + list(sf.items)
+  const safetyBody = (_csText(sf.intro) ? '<p class="cs-p">' + esc(_csText(sf.intro)) + '</p>' : '') + list(sf.items) + _csAskLine(sf)
     + (flags.length ? '<h4 class="cs-flags-h" id="cs-flags">Stop at once and see a doctor if…</h4>' + list(flags) : '')
     + '<button type="button" class="cs-link" id="cs-change">' + (ans ? 'Change my answer' : 'Answer the safety question') + '</button>';
   const folds = fold('safety', '', '<span class="cs-fl">' + esc(_csText(sf.title) || 'Safety') + '</span>' + pill, safetyBody)
@@ -24417,8 +24439,9 @@ function firstServeHTML() {
 }
 function firstServeSheetHTML() {
   const st = fsSteps(), done = st.filter(s => s.done).length;
+  // A no from the phone still lets the list finish (nothing here can undo it), but it is not ticked: it reads Off (the new-customer walk, 2026-12-07).
   const row = s => s.done
-    ? `<div class="fs-row done"><span class="fs-dot" aria-hidden="true"></span><span class="fs-t">${esc(s.label)}${s.blocked ? '<small>Your phone said no. You can change that in its settings.</small>' : ''}</span><span class="sr-only">Done</span></div>`
+    ? `<div class="fs-row done${s.blocked ? ' off' : ''}"><span class="fs-dot" aria-hidden="true"></span><span class="fs-t">${esc(s.label)}${s.blocked ? '<small>Off. You can turn it on in your phone\'s settings.</small>' : ''}</span><span class="sr-only">${s.blocked ? 'Off' : 'Done'}</span></div>`
     : `<button type="button" class="cr-bt fs-row" onclick="firstServeDo('${s.id}')"><span class="fs-dot" aria-hidden="true"></span><span class="fs-t">${esc(s.label)}</span><span class="fs-c" aria-hidden="true">›</span></button>`;
   return `<div class="readiness-eyebrow">Your first week</div>
     <h2 class="readiness-title">First serve</h2>
@@ -25437,7 +25460,7 @@ function refreshConfirmCard(day, status) {
     if (nrEl.dataset.h !== h) { nrEl.innerHTML = h; nrEl.dataset.h = h; }
   }
   const btn = card.querySelector('.confirm-btn');
-  if (btn.dataset.armed !== '1') btn.textContent = ready ? 'Done · send to coach ✓' : 'Stop here';
+  if (btn.dataset.armed !== '1') btn.textContent = ready ? (courseEdition() ? 'Done · save ✓' : 'Done · send to coach ✓') : 'Stop here';   // a course buyer has no coach reading it
   const back = card.querySelector('.confirm-back');
   if (back) back.hidden = !early;
   if (!ready) { const h = card.querySelector('.finish-hint'); if (h) h.textContent = ''; }
@@ -28114,7 +28137,7 @@ function attachSetLog(card) {
       const digits = normDigits(e.target.value).replace(/\D/g, '').slice(0, 3);
       if (digits !== e.target.value) e.target.value = digits;
       edit(s => { s.n = (digits && parseInt(digits, 10) !== planned) ? digits : ''; });
-      if (planned && digits && parseInt(digits, 10) > planned) orangeNote();   // more reps than asked shows orange: said once
+      if (planned && digits && parseInt(digits, 10) > planned) orangeNote(row);   // more reps than asked shows orange: said once
     });
     // Typing the prescribed number back in means "as prescribed": show it that way.
     if (repsIn) repsIn.addEventListener('blur', e => {
@@ -28130,9 +28153,11 @@ function attachSetLog(card) {
         paintSets();
         paintDoneLines(card.dataset.day);          // the done row names every RPE
         paintHints(card.dataset.day);
-        if (!was) foldWhenDone(card, open);
+        // An effort above the target shows orange, and the first time the tip says so under this row; the card folds after it,
+        // or the chip it talks about would be gone before it is read (the new-customer walk, 2026-12-07).
+        const told = !was && rpeVs(b.dataset.rpe, rpeTargetOf(card)) === 'over' && orangeNote(row);
+        if (!was) { if (told) setTimeout(() => foldWhenDone(card, open), 4500); else foldWhenDone(card, open); }
         if (navigator.vibrate) navigator.vibrate(8);
-        if (!was && rpeVs(b.dataset.rpe, rpeTargetOf(card)) === 'over') orangeNote();   // an effort above the target shows orange: said once
       });
     });
     // The RPE tag on a done row reopens (or closes) its strip.
@@ -30270,13 +30295,37 @@ document.addEventListener('pointerdown', e => {
 }, true);
 // The first time an effort or a rep count shows orange for this athlete, one plain note says what orange means (Plain Words, Amir 2026-10-25).
 // No button but Got it, so it fades. Told once per athlete on this phone: the key carries the athlete's id.
-function orangeNote() {
+// Since the new-customer walk (2026-12-07) it sits right under the row that turned orange, for 6 s, not at the foot of the screen
+// after the chip has scrolled away. Returns true when it was said now. No row (none passed): the old note at the foot.
+function orangeNote(row) {
   try {
     const k = ATHLETE_ID + '_orange_told';
+    if (localStorage.getItem(k)) return false;
+    localStorage.setItem(k, '1');
+  } catch (e) { return false; }
+  const msg = "Orange means above my target. That's fine. I see it.";
+  if (!row || !row.parentNode) { aaToast(msg); return true; }
+  const el = document.createElement('div');
+  el.className = 'orange-note';
+  el.setAttribute('role', 'status');
+  el.textContent = msg;
+  row.insertAdjacentElement('afterend', el);
+  setTimeout(() => el.remove(), 6000);
+  return true;
+}
+// The dot by an exercise's name means Amir left a note on it, and nothing on the screen said so (the new-customer walk, 2026-12-07).
+// The first time a day shows one, once per athlete on this phone, the note at the foot says it; never over a tour tile.
+function noteDotTold() {
+  if (window.IS_PREVIEW || !ATHLETE_ID || document.getElementById('onbHint')) return;
+  const dv = document.getElementById('day-view'), dc = dv && !dv.hidden && dv.querySelector('.day-content.active');
+  const dot = dc && [...dc.querySelectorAll('.ex-note-dot')].find(d => d.offsetParent);
+  if (!dot) return;
+  try {
+    const k = ATHLETE_ID + '_dot_told';
     if (localStorage.getItem(k)) return;
     localStorage.setItem(k, '1');
   } catch (e) { return; }
-  aaToast("Orange means above my target. That's fine. I see it.");
+  aaToast('The dot by a name means I left you a note on that exercise. Open the exercise to read it.');
 }
 function hideAaToast() {
   clearTimeout(_toastT); _toastT = null; _toastRun = null; _toastOff = null;

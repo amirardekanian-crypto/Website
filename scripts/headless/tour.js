@@ -292,7 +292,8 @@ function step(label, L, k, ringSel, n, total, words) {
     await p.evaluate(() => openSafetyGate()); await wait(p, 350);
     L = await look(p);
     step('buyer gate', L, 'c-safe', '#cs-none', 1, 8, 'One question before anything else');
-    t.check('buyer gate: the ring is on None of these, let\'s start, and the tile is right under it', await ringIs(p, '#cs-none') && await p.evaluate(() => document.getElementById('onbHint').previousElementSibling.id === 'cs-none'));
+    // The tile goes under BOTH answers since the new-customer walk (2026-12-07): under the first it split None of these from Yes, one is.
+    t.check('buyer gate: the ring is on None of these, let\'s start, and the tile is under both answers', await ringIs(p, '#cs-none') && await p.evaluate(() => document.getElementById('onbHint').previousElementSibling.id === 'cs-yes'));
     await p.click('#cs-none'); await wait(p, 600);   // answered: the start page, no day waiting
     L = await look(p);
     step('buyer start', L, 'c-run', '#cs-startrun', 2, 8, 'weeks start when you press this');

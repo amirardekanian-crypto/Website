@@ -8,7 +8,7 @@
 -- schemas is here: Supabase makes the first four itself, and `backup` held one-off rollback copies, not part of the product.
 -- The extensions the live project has: pg_cron (pg_catalog), pg_net (extensions), pg_stat_statements (extensions), pgcrypto (extensions), plpgsql (pg_catalog), supabase_vault (vault), uuid-ossp (extensions).
 -- A new Supabase project already has all of them (plpgsql, pgcrypto, uuid-ossp, pg_stat_statements, supabase_vault).
--- 81 tables, 422 functions, 12 sequences.
+-- 81 tables, 423 functions, 12 sequences.
 
 set check_function_bodies = off;
 set search_path = public;
@@ -7342,7 +7342,7 @@ CREATE OR REPLACE FUNCTION public.course_master_build()
  LANGUAGE sql
  STABLE
  SET search_path TO 'public'
-AS $function$ select public.course_master_split_ready(public.course_master_build_core()) $function$;
+AS $function$ select public.course_master_split_safety(public.course_master_split_ready(public.course_master_build_core())) $function$;
 
 CREATE OR REPLACE FUNCTION public.course_master_build_core()
  RETURNS jsonb
@@ -7548,6 +7548,33 @@ begin
   if u <> '[]' then d := d || jsonb_build_object('readyU16', u, 'readyU16_fa', u_fa); end if;
   if n <> '[]' then d := d || jsonb_build_object('readyJunior', n, 'readyJunior_fa', n_fa); end if;
   return jsonb_set(m, '{tests,day}', d);
+end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.course_master_split_safety(m jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+declare s jsonb := m #> '{start,safety}'; en jsonb; fa jsonb; i int; tag text;
+  keep jsonb := '[]'; keep_fa jsonb := '[]'; ask text; ask_fa text;
+begin
+  if s is null or jsonb_typeof(s -> 'items_fa') is distinct from 'array' then return m; end if;
+  en := coalesce(s -> 'items', '[]'); fa := s -> 'items_fa';
+  for i in 0 .. jsonb_array_length(fa) - 1 loop
+    tag := (select c.body ->> 'safety_for' from public.course_en c
+             where c.kind = 'twin' and c.body ->> 'safety_for' is not null
+               and (c.body ->> 'en' = en ->> i or coalesce(nullif(c.body ->> 'fa_app', ''), c.body ->> 'fa') = fa ->> i) limit 1);
+    if tag = 'ask' and ask_fa is null then ask := en ->> i; ask_fa := fa ->> i;
+    else keep := keep || jsonb_build_array(en -> i); keep_fa := keep_fa || jsonb_build_array(fa -> i);
+    end if;
+  end loop;
+  if ask_fa is null then return m; end if;
+  s := s || jsonb_build_object('items_fa', keep_fa, 'ask_fa', ask_fa)
+         || case when s ? 'items' then jsonb_build_object('items', keep) else '{}' end
+         || case when ask is not null then jsonb_build_object('ask', ask) else '{}' end;
+  return jsonb_set(m, '{start,safety}', s);
 end
 $function$;
 
@@ -14760,6 +14787,8 @@ revoke all on function public.course_master_publish(p_force boolean) from public
 grant execute on function public.course_master_publish(p_force boolean) to authenticated, service_role;
 revoke all on function public.course_master_split_ready(m jsonb) from public, anon, authenticated, service_role;
 grant execute on function public.course_master_split_ready(m jsonb) to service_role;
+revoke all on function public.course_master_split_safety(m jsonb) from public, anon, authenticated, service_role;
+grant execute on function public.course_master_split_safety(m jsonb) to service_role;
 revoke all on function public.course_pause(p_days integer) from public, anon, authenticated, service_role;
 grant execute on function public.course_pause(p_days integer) to authenticated, service_role;
 revoke all on function public.course_read_card_sections() from public, anon, authenticated, service_role;
