@@ -192,13 +192,13 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=71"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=72"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
 <!-- The habit engine (2026-10-19): the roster, the log, the verdict, the day streak and the backfill window, generated
      from habits.html by scripts/build_habits_core.js while AA Proof is being retired into this app. -->
-<script defer src="/assets/js/habits-core.js?v=1"></script>
+<script defer src="/assets/js/habits-core.js?v=2"></script>
 <!-- The emblem cabinet's art (2026-10-25, Amir: direction A of the Emblem Cabinet): every achievement, mark tier and level medal is drawn in
      code (window.AAEmblem), no pictures. `defer`, like the habit engine, so boot() can get here first: every caller asks for it only when it
      draws (cabEmblem()) and the page repaints itself once it has loaded (emblemsReady()). -->
@@ -14907,7 +14907,8 @@ function renderSystemGuide() {
     h += sysCard('What makes a day count', 'check-circle',
       `<p>A day <strong>counts</strong> when you get most of your list done. The bar is ${n(R.streakQualifyPct)}% of what that day was worth, and a day that left only one thing undone counts anyway.</p>`
       + `<p>On a day with no session, the session is not held against you. It joins the sum once you have done it.</p>`
-      + `<p>A day where every habit on your list is done is a <strong>perfect day</strong>.</p>`
+      + `<p>A day where every habit on your list but the session is done is a <strong>perfect day</strong>.</p>`
+      + `<p>The session pays its own XP, so a rest day can be perfect too.</p>`   // stage151: from 2026-12-08 the perfect day leaves the session out
       + sysPrices([['A day that counts', pr.day_on_target], ['A perfect day, on top of that', pr.perfect_day]])
       + `<p>Days that count, one after another, are your <strong>run</strong>. Miss one and it starts again from the next day that counts.</p>`
       + `<p>You can fill in today and the ${back} days behind it. After that the day closes. A record you can rewrite whenever you like is a diary, not evidence.</p>`);

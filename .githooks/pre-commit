@@ -202,7 +202,7 @@ fi
 # board and the athlete's own screen disagree and nothing errors. The row can't be read from here,
 # so supabase/xp_rules_snapshot.json is a committed copy of it: refresh it with --live after
 # changing the row (the script's header).
-if git diff --cached --name-only --diff-filter=ACM | grep -qE '^(assets/js/habits-core\.js|supabase/xp_rules_snapshot\.json|scripts/check_xp_rules\.py)$'; then
+if git diff --cached --name-only --diff-filter=ACM | grep -qE '^(assets/js/habits-core\.js|supabase/xp_rules_snapshot\.json|supabase/schema_snapshot\.sql|scripts/check_xp_rules\.py)$'; then
   echo "pre-commit: the habit engine or the xp_rules snapshot changed — checking the two scorers agree..."
   if ! "$PY" scripts/check_xp_rules.py; then
     echo ""

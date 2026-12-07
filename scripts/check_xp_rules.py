@@ -54,7 +54,7 @@ def app_values():
     src = open(CORE, encoding='utf-8').read().replace('\r\n', '\n')
     js = ("globalThis.window = undefined;\n" + src +
           "\nconst H = globalThis.AAHabits; process.stdout.write(JSON.stringify("
-          "{XP_RULES: H.XP_RULES, HABITS: H.HABITS, MAX_CUSTOM: H.MAX_CUSTOM}));")
+          "{XP_RULES: H.XP_RULES, HABITS: H.HABITS, MAX_CUSTOM: H.MAX_CUSTOM, PERFECT_FROM: H.PERFECT_SKIPS_SESSION_FROM}));")
     try:
         r = subprocess.run(['node', '-e', js], capture_output=True, text=True, encoding='utf-8', cwd=REPO, timeout=60)
     except FileNotFoundError:
@@ -95,6 +95,32 @@ def check(rules, app):
     if 'maxCustom' in rules and not same(rules['maxCustom'], app['MAX_CUSTOM']):
         fail(f"maxCustom: {rules['maxCustom']!r} on the server, MAX_CUSTOM = {app['MAX_CUSTOM']!r}")
 
+SCHEMA = os.path.join(REPO, 'supabase', 'schema_snapshot.sql')
+def check_perfect_day(app):
+    """A perfect day is every habit but the session from one day on (stage151, 2026-12-07; D20, forward only). The phone's day is
+    habits-core.js PERFECT_SKIPS_SESSION_FROM, the server's is career_perfect_skip_from(), read from the schema snapshot (the live
+    structure). Two different days and a day between them is perfect on one side and not on the other."""
+    want = app.get('PERFECT_FROM')
+    if not want:
+        fail("habits-core.js exports no PERFECT_SKIPS_SESSION_FROM: isPerfect() has lost the day the session left the perfect day"); return
+    if not os.path.exists(SCHEMA):
+        note("no supabase/schema_snapshot.sql here: the perfect day's server half was not compared"); return
+    sql = open(SCHEMA, encoding='utf-8').read()
+    i = sql.find('FUNCTION public.career_perfect_skip_from()')
+    if i < 0:
+        note('the schema snapshot has no career_perfect_skip_from() yet (stage151 not applied, or the snapshot not remade): '
+             'the server still calls a day perfect only with the session done')
+        return
+    m = re.search(r"date '(\d{4}-\d{2}-\d{2})'", sql[i:i + 600])
+    got = m.group(1) if m else None
+    if got != want:
+        fail(f"the perfect day leaves the session out from {got!r} on the server (career_perfect_skip_from()) "
+             f"but from {want!r} on the phone (habits-core.js PERFECT_SKIPS_SESSION_FROM)")
+    j = sql.find('FUNCTION public.career_habit_days(p_athlete text)')
+    body = sql[j:sql.find('$function$;', j)] if j >= 0 else ''
+    if "dv.hid <> 'strength'" not in body or 'career_perfect_skip_from()' not in body:
+        fail("career_habit_days() in the schema snapshot does not leave the session ('strength') out from career_perfect_skip_from() on")
+
 def refresh(path):
     raw = json.load(open(path, encoding='utf-8'))
     row = raw[0] if isinstance(raw, list) else raw
@@ -116,7 +142,9 @@ def main():
     elif len(sys.argv) > 1:
         print(__doc__); return 2
     snap = json.load(open(SNAP, encoding='utf-8'))
-    check(snap['rules'], app_values())
+    app = app_values()
+    check(snap['rules'], app)
+    check_perfect_day(app)
     for m in fails: print('FAIL  ' + m)
     for m in notes: print('NOTE  ' + m)
     print(f"\nxp_rules (snapshot read {snap.get('read_at')}) vs habits-core.js: {len(fails)} FAIL · {len(notes)} NOTE"

@@ -8,7 +8,7 @@
 -- schemas is here: Supabase makes the first four itself, and `backup` held one-off rollback copies, not part of the product.
 -- The extensions the live project has: pg_cron (pg_catalog), pg_net (extensions), pg_stat_statements (extensions), pgcrypto (extensions), plpgsql (pg_catalog), supabase_vault (vault), uuid-ossp (extensions).
 -- A new Supabase project already has all of them (plpgsql, pgcrypto, uuid-ossp, pg_stat_statements, supabase_vault).
--- 81 tables, 423 functions, 12 sequences.
+-- 81 tables, 425 functions, 12 sequences.
 
 set check_function_bodies = off;
 set search_path = public;
@@ -1250,6 +1250,13 @@ AS $function$
   select coalesce(p_body ->> 'test', case when p_body ? 'proof_measure' then 'proof' end)
 $function$;
 
+CREATE OR REPLACE FUNCTION public.career_assisted(p_name text)
+ RETURNS boolean
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO 'public'
+AS $function$ select coalesce(p_name ~* '\massist', false) $function$;
+
 CREATE OR REPLACE FUNCTION public.career_award_id(p_kind text, p_item text, p_tier integer DEFAULT NULL::integer, p_subject text DEFAULT ''::text)
  RETURNS text
  LANGUAGE sql
@@ -1740,7 +1747,7 @@ begin
     select es.*, dense_rank() over (order by es.f_d, es.f_pd, es.f_o, es.lift) as met
       from (select e0.*, first_value(e0.d) over w0 as f_d, first_value(e0.plan_day) over w0 as f_pd, first_value(e0.ord) over w0 as f_o
               from public.career_entry_sets(p_athlete, p_from, p_to, p_plan) e0
-             where e0.lift <> ''
+             where e0.lift <> '' and not public.career_assisted(e0.name)
             window w0 as (partition by e0.lift order by e0.d, e0.plan_day, e0.ord)) es
      order by es.lift, es.d, es.plan_day, es.ord
   loop
@@ -2630,6 +2637,11 @@ with
              where jsonb_typeof(dl.vals -> dv.hid) = 'number'
                and (dl.vals ->> dv.hid)::numeric >= dv.tgt)::int as ndone,
            count(dv.hid)::int as nlive,
+           count(dv.hid) filter (
+             where dv.hid <> 'strength'
+               and jsonb_typeof(dl.vals -> dv.hid) = 'number'
+               and (dl.vals ->> dv.hid)::numeric >= dv.tgt)::int as ndone_x,
+           count(dv.hid) filter (where dv.hid <> 'strength')::int as nlive_x,
            coalesce(sum(dv.w) filter (
              where jsonb_typeof(dl.vals -> dv.hid) = 'number'
                and (dl.vals ->> dv.hid)::numeric >= dv.tgt), 0) as wdone,
@@ -2662,7 +2674,9 @@ with
                else p.glive > 0 and round(p.wdone / p.glive * 100) >= b.qpct
           end
   )
-select p.d, p.ndone, p.nlive, (q.d is not null), (p.nlive > 0 and p.ndone >= p.nlive)
+select p.d, p.ndone, p.nlive, (q.d is not null), (case when p.d >= public.career_perfect_skip_from()
+               then p.nlive_x > 0 and p.ndone_x >= p.nlive_x       -- stage151: every habit but the session
+               else p.nlive > 0 and p.ndone >= p.nlive end)        -- before it, every habit on the list (D20)
   from perday p left join qualday q on q.d = p.d
 $function$;
 
@@ -3000,7 +3014,7 @@ declare
 begin
   for x in
     select es.* from public.career_entry_sets(p_athlete, null, null, null) es
-     where es.lift <> '' order by es.lift, es.d, es.plan_day, es.ord
+     where es.lift <> '' and not public.career_assisted(es.name) order by es.lift, es.d, es.plan_day, es.ord
   loop
     if v_cur is distinct from x.lift then
       if v_cur is not null and best_idx is not null then
@@ -3919,6 +3933,13 @@ AS $function$
                                                                                 then p_habit_rules -> 'unearnable' else '[]'::jsonb end) l),
                                          '{}'::jsonb)) end
 $function$;
+
+CREATE OR REPLACE FUNCTION public.career_perfect_skip_from()
+ RETURNS date
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO 'public'
+AS $function$ select date '2026-12-08' $function$;
 
 CREATE OR REPLACE FUNCTION public.career_probe(p_log jsonb, p_cfg jsonb, p_season date, p_to date, p_rules jsonb)
  RETURNS jsonb
@@ -14391,6 +14412,8 @@ revoke all on function public.career_achievement_eval(p_athlete text, p_id text,
 grant execute on function public.career_achievement_eval(p_athlete text, p_id text, p_body jsonb, p_m jsonb, p_ctx jsonb) to service_role;
 revoke all on function public.career_achievement_test(p_body jsonb) from public, anon, authenticated, service_role;
 grant execute on function public.career_achievement_test(p_body jsonb) to service_role;
+revoke all on function public.career_assisted(p_name text) from public, anon, authenticated, service_role;
+grant execute on function public.career_assisted(p_name text) to service_role;
 revoke all on function public.career_award_id(p_kind text, p_item text, p_tier integer, p_subject text) from public, anon, authenticated, service_role;
 grant execute on function public.career_award_id(p_kind text, p_item text, p_tier integer, p_subject text) to service_role;
 revoke all on function public.career_award_pays(p_athlete text, p_body jsonb, p_tier_body jsonb, p_day date, p_ctx jsonb) from public, anon, authenticated, service_role;
@@ -14531,6 +14554,8 @@ revoke all on function public.career_on_session() from public, anon, authenticat
 grant execute on function public.career_on_session() to service_role;
 revoke all on function public.career_paid_rules(p_habit_rules jsonb, p_rules jsonb) from public, anon, authenticated, service_role;
 grant execute on function public.career_paid_rules(p_habit_rules jsonb, p_rules jsonb) to service_role;
+revoke all on function public.career_perfect_skip_from() from public, anon, authenticated, service_role;
+grant execute on function public.career_perfect_skip_from() to service_role;
 revoke all on function public.career_probe(p_log jsonb, p_cfg jsonb, p_season date, p_to date, p_rules jsonb) from public, anon, authenticated, service_role;
 grant execute on function public.career_probe(p_log jsonb, p_cfg jsonb, p_season date, p_to date, p_rules jsonb) to service_role;
 revoke all on function public.career_proof_key(p_measure text) from public, anon, authenticated, service_role;

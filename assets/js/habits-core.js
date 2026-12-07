@@ -315,7 +315,17 @@
 
   function gatePct(dayKey) { const p = dayParts(dayKey, 'gate');  return p.total ? Math.round(p.done / p.total * 100) : 0; }
 
-  function isPerfect(dayKey) { const hs = rosterOn(dayKey); return hs.length > 0 && hs.every(h => isDone(h, dayKey)); }
+  // A perfect day is every habit but the session (Amir, 2026-12-07): the session pays its own XP, and a rest day the coach wrote
+  // has to be able to be perfect, or THREE / SEVEN / TEN PERFECT DAYS and CLEAN SWEEP ask an athlete to train every day. From
+  // PERFECT_SKIPS_SESSION_FROM on (D20: forward only); a day before it keeps the old rule, every habit on its list. A list that
+  // holds only the session is never perfect. The server's career_habit_days() reads the same day from career_perfect_skip_from()
+  // (supabase/stage151_trust_fixes.sql); scripts/check_xp_rules.py holds the two equal.
+  const PERFECT_SKIPS_SESSION_FROM = '2026-12-08';
+  function isPerfect(dayKey) {
+    let hs = rosterOn(dayKey);
+    if (dayKey >= PERFECT_SKIPS_SESSION_FROM) hs = hs.filter(h => h.id !== 'strength');
+    return hs.length > 0 && hs.every(h => isDone(h, dayKey));
+  }
 
   function gatePasses(done, total) {
     return total > 0 && Math.round(done * 100 / total) >= XP_RULES.streakQualifyPct;
@@ -422,7 +432,7 @@
   root.AAHabits = {
     bind: habitsCoreBind,
     // the catalogue
-    HABITS: HABITS, XP_RULES: XP_RULES, MAX_CUSTOM: MAX_CUSTOM, BACKFILL_DAYS: BACKFILL_DAYS,
+    HABITS: HABITS, XP_RULES: XP_RULES, MAX_CUSTOM: MAX_CUSTOM, BACKFILL_DAYS: BACKFILL_DAYS, PERFECT_SKIPS_SESSION_FROM: PERFECT_SKIPS_SESSION_FROM,
     all: allHabits, byId: habitById, live: live, addOns: addOnHabits, off: offHabits,
     shortName: shortName, splitEmoji: splitEmoji, hue: habitHue, lockedOnToday: lockedOnToday,
     customCount: customCount, customRoom: customRoom,

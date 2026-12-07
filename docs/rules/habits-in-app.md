@@ -53,6 +53,10 @@ the habits WHERE THEY LIVE.
   row pays nothing here** (`strength` is locked and the session pays it, so no habit is paid twice), and one
   door, *From your habits*, opens the same Achievements page Progress opens. Detail:
   [`PROGRAM-APP.md`](../../PROGRAM-APP.md) → *The Ring* → **What the habits pay**.
+- **A perfect day is every habit but the session** (2026-12-07, Amir: *"go with your picks"*; stage151). From
+  2026-12-08 (D20, forward only) a rest day can be perfect. Two copies: `isPerfect()` in `habits-core.js`
+  (`PERFECT_SKIPS_SESSION_FROM`) and the server's `career_habit_days()` (`career_perfect_skip_from()`), held equal by
+  `scripts/check_xp_rules.py`.
 - **The row wears the habit's icon, and the meter is back under the name** (2026-10-20, Amir: *"i liked the icons and
   how the bar under was like that, apply the current design but bring these back, you can create new icons"*; direction
   B of three). The circle IS the tick: 42 px, the habit's colour on the rim and its tint inside, the icon drawn at
