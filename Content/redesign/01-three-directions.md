@@ -148,3 +148,55 @@ the ten effort keys from blue to orange, the note, Done), with the same after-Do
 kind's colours): a (today's bands redrawn, a card per question, Amir's reason black and signed on top) / b (one page with the
 video on top and three tabs, How · Why · History, so the card's ⓘ, How to do it and Your history open the same page at their
 own tab; recommended) / c (cards you swipe, one question each). Also: if b, is the video always on top or only on How?
+
+**8. Round 5 answers** (2026-12-07): *"lets go with b for exercise cards and how ever you think is best."* The exercise
+page is b: one page, three tabs (How · Why · History) that the card's three doors open at their own tab. The video was left
+to me: it is big only on How; on Why and History it shrinks to a thumbnail beside the name (one tap plays it), because
+someone who opened History wants the numbers and someone who opened Why wants Amir's words, and a 170 px video pushes both
+below the fold between sets. It never plays by itself (no one's data spent without asking). The card on the board now says
+the tempo in the live app's words ("3 s down slow", from "Down 3 s · pause 1 s"), not "3-0-1-0".
+
+**Amir's new rule, same day:** while designing, tell him anything that does not belong where it is, a better design, a
+design problem, information that is out of place, irrelevant or missing, a window that should not be there, anything that
+would make a concept clearer ("I designed this app years ago and it may have many design problems"). The board now has a
+section for it, **What I saw on the way** (`board/seen.py`), every item taken from the live demo's own screens, each marked
+*my proposal* (done in the build unless he says no), *his call*, *the new design already fixes it* or *fixed on the board*.
+First 19 items, by screen:
+
+- **Training day.** The readiness check is five 1–5 questions in a full-screen window on every Start, and the fifth
+  ("Overall") repeats the other four: proposed three (sleep, energy, soreness) on a card on the day page before Start,
+  *his call* because the answers change today's targets and sit in his dashboard. A "00:00" clock before Start says
+  nothing: show "10 exercises · about 55 min" and the clock only after Start. Start and Guided are two equal buttons though
+  Guided is a mode: one black Start with "one set at a time" as a small switch. "If something feels wrong" is a full-width
+  box between the day's name and Start: a small line under Start, and in the ⋯ menu. A warm-up row has four controls
+  (arrow, i, timer button, circle): the whole row opens, the timer shows only when it is open.
+- **Everywhere.** All-caps display type (DAY 1, READY WHEN YOU ARE, 6 MIN READ); Farsi has no capitals, so the two
+  languages differ. The new design is sentence case (fixed).
+- **Exercise card.** ⓘ and Your history both lead to history (fixed by the exercise page b).
+- **Session.** The ⋯ menu puts Reset (wipes the session) beside Pause and Ask Amir: the two that cannot be undone (Reset,
+  Finish early) go to the bottom, apart, red, with their confirm. The rest timer's "Pause · +15S · Reset" reuses the
+  session's frightening word, and a rest rarely needs pausing: "−15 s · +15 s · I'm ready". "Notes for Coach (optional)" on
+  the last card is cold (COM-3): "Anything for Amir?".
+- **Library.** A "Front-Rack Rescue: Clean & Jerk Front-Rack Prep" mobility session sits in a tennis and padel library
+  (*his call*: proposed to leave the athletes' Library). "Full-Body Power" carries the subtitle "Lower-Body Strength &
+  Power": "Legs, jumps and back". Every session page opens with eight safety paragraphs (about a full screen) before Why
+  this session and the exercises, five of them the same on every session: Why first, the three for this session (setup,
+  48 hours, first time) one folded row, the five general ones one "When to stop" page a tap away; nothing removed. English
+  article titles hide the topic ("Train By Feel" is training on your period, "Spurt Season" growth spurts, "The Clean
+  Restart" coming back after missed sessions) though each article's plain title is already in its file (`seoTitle`): one
+  plain line under each title (the Farsi titles are plain already). The latest read shows twice (cover and list). "11 READS"
+  reads like "read 11 times": "11 articles". The "Sessions" tab shares its word with the athlete's own programme sessions:
+  "Workouts". The exercise list's "Knee · Hip & groin · Low back" chips mean "loads these joints" but read like "for the
+  knee" or a warning: the list shows the movement and the kit, and the body moves to the exercise page's "Where will I feel
+  it?".
+
+**Asked in round 6, the Library** (same board, `board/lib6.py`; the live Sessions, an opened session, the Playbook and the
+exercise list captured from the demo): a (the three tabs redrawn, Workouts · Reads · Exercises, each shelf a sliding row of
+picture cards like Home's other days) / b (by the moment, recommended: one search for all three, the existing "Sore today"
+pick on top, then shelves named by the player's moment, "Before you play", "Between matches", "Something hurts", each
+mixing its sessions and its reads; reads are black cards because they are Amir's voice; the 457 exercises behind the search
+and one "Every exercise" row; every session and read gets one or two moments, a one-time pass I do) / c (search plus a grid
+of colour tiles, one per shelf, reads as one black card on top; shortest, but nothing shown until a tap). Not a question,
+because it follows from his picks: a session page is the training day he chose (picture, black Start, ring cards), with Why
+first in his voice and the safety folded; article rows carry their plain line; exercise rows show the movement and kit.
+Also asked: the readiness check (five / three / one tap), and which of the 19 he does not want.

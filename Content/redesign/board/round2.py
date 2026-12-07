@@ -8,10 +8,12 @@ from tokens import cr
 import icons3 as I3
 import flow4 as F4
 import expage5 as X5
+import lib6 as L6
+import seen as SN
 TODAY_X = [("x5-about-top.webp", "ⓘ بالا"), ("x5-about-bottom.webp", "ⓘ پایین"), ("x5-how.webp", "چطور انجامش بدم"), ("x5-history.webp", "سابقه‌ات")]
 
 def flow_chosen():
-    return (F4.section(TODAY).replace('<h2>۳. جریان جلسه: سه تیکه، هر کدوم سه راه</h2>', '<h2>۴. جریان جلسه: انتخاب تو b، b، b</h2>')
+    return (F4.section(TODAY).replace('<h2>۳. جریان جلسه: سه تیکه، هر کدوم سه راه</h2>', '<h2>۶. جریان جلسه: انتخاب تو b، b، b</h2>')
             .replace('<span class="badge">پیشنهاد من</span>', '<span class="badge">انتخاب تو</span>'))
 TODAY = {"during": [("flow-bar.webp", "بعد از شروع"), ("flow-menu.webp", "منوی ⋯")],
          "rest": [("flow-rest.webp", "تایمر"), ("flow-games.webp", "بازی‌ها"), ("flow-mini.webp", "کوچیک‌شده")]}
@@ -245,7 +247,7 @@ def ex_open(style='b'):
     return (f'<div class="cd exo k-{k}"><div class="exh{head_cls}">{aurl}{num(1, k, style, .25)}<span class="exn"><b>Barbell Back Squat<i class="ndot"></i></b></span>'
             f'<span class="ib amir">i</span>{chev(up=True)}</div>'
             f'<div class="nums"><span><b>4 × 8</b><small>sets × reps</small></span><span><b>8</b><small>effort</small></span>'
-            f'<span><b>3-0-1-0</b><small>tempo</small></span><span><b>2:30</b><small>rest</small></span></div>'
+            f'<span><b>3 s</b><small>down slow</small></span><span><b>2:30</b><small>rest</small></span></div>'
             f'<div class="cnote"><span class="av inv sm">AA</span><p>Your only squat number is “Back Squat 3x10 +20”… <u>More</u></p></div>'
             f'<div class="seth"><span>Set</span><span>kg</span><span>Reps</span><span></span></div>{rows}'
             f'<div class="doors"><span class="door">{ic("play", 14)}How to do it</span><span class="door">{ic("chart", 14)}Your history</span></div></div>')
@@ -332,6 +334,7 @@ PLAN = [
 def page():
     F4.R = sys.modules[__name__]
     X5.R = sys.modules[__name__]
+    L6.R = sys.modules[__name__]
     plan_rows = ''.join(f'<tr><td><b>{a}</b><br><span class="ns">{b}</span></td><td class="n">{fa(str(n))}</td><td class="n">{fa(str(ph))}</td></tr>' for a, b, n, ph in PLAN)
     tot = sum(p[2] for p in PLAN)
     sw = ''.join(
@@ -349,7 +352,9 @@ def page():
 {kind_css()}
 {I3.CSS}
 {F4.CSS}
-{X5.CSS}</style></head><body>{SPRITE}{I3.DEFS}{X5.DEFS}
+{X5.CSS}
+{L6.CSS}
+{SN.CSS}</style></head><body>{SPRITE}{I3.DEFS}{X5.DEFS}
 <div class="wrap">
 
 <h1>طراحی اپ، با رنگ‌های خودت</h1>
@@ -371,11 +376,15 @@ def page():
  <div><b>صدای تو مشکیه</b><span>یادداشت‌ها، دکمه‌ی i («چرا این حرکت») و نقطه‌ی یادداشت روی کارت، همه مشکی. رنگ‌ها مال تمرینن، مشکی مال تو.</span></div>
 </div>
 
+{L6.section()}
+
+{SN.section()}
+
 {X5.section(TODAY_X)}
 
 {flow_chosen()}
 
-<h2>۵. آیکون‌ها: انتخاب تو c</h2>
+<h2>۷. آیکون‌ها: انتخاب تو c</h2>
 <p class="ns">هیچ‌کدوم ساخته نشده؛ همه رو با کد کشیدم، پس توی هر اندازه‌ای تیزن و هر کدوم یکی دو کیلوبایته. آیکون‌های کوچیک (نوار پایین، فلش‌ها، شروع، تیک، تایمر) توی هر سه یکی‌ان و خطی. فرق سه راه توی جاهای بزرگه: نوع تمرین، عادت‌ها، عددها و افتخارها.</p>
 <div class="three">
  <div class="opt"><div class="ol"><b>a · خط نرم</b></div>{I3.frame('a')}{I3.dark_strip('a')}{I3.sheet('a')}<p><b>+</b> آروم و تمیز؛ کنار هر چیزی می‌شینه.</p><p><b>−</b> کم‌رنگ‌ترین؛ به «رنگ بیشتر، نوشته کمتر» کمک کمی می‌کنه.</p></div>
@@ -384,7 +393,7 @@ def page():
 </div>
 <div class="panel" style="margin-top:14px"><h3>آیکون‌های کوچیک، توی هر سه یکی</h3>{I3.ctrl_row()}<p class="ns">از نو کشیده شدن، با همون یه ضخامت. توی فارسی فلش‌ها برعکس می‌شن (برگشت و باز کردن)؛ شروع، تیک و ساعت نه. هر کدوم جای لمسش دست‌کم ۴۴ پیکسله، حتی وقتی آیکون ۲۰ پیکسله.</p></div>
 
-<h2>۶. بالای خانه: انتخاب تو ۱</h2>
+<h2>۸. بالای خانه: انتخاب تو ۱</h2>
 <p class="ns">سه راه تازه به‌جای نیم‌دایره. هر سه همون چیز رو می‌گن: ۲ از ۴ جلسه انجام شده، سه‌شنبه توان و چهارشنبه استقامت، و بعدی روز ۱.</p>
 <div class="three">
  <div class="opt rec"><div class="ol"><b>۱ · نوار چهار تیکه</b><span class="badge">انتخاب تو</span></div>{wt_frame(1)}<p><b>+</b> هر تیکه یه جلسه است، به رنگ نوعش. با یه نگاه: چندتا، چه نوعی، کِی. مثل نوار قدم‌های عکس ۱.</p><p><b>−</b> روزهای هفته رو کامل نشون نمی‌ده.</p></div>
@@ -392,7 +401,7 @@ def page():
  <div class="opt"><div class="ol"><b>۳ · حباب‌های جلسه</b></div>{wt_frame(3)}<p><b>+</b> پر از عکس، مثل استوری اینستاگرام؛ زنده‌ترین.</p><p><b>−</b> همون عکس‌ها پایین‌تر توی کارت روزها تکرار می‌شن.</p></div>
 </div>
 
-<h2>۷. روزهای دیگه: انتخاب تو a</h2>
+<h2>۹. روزهای دیگه: انتخاب تو a</h2>
 <p class="ns">مثل مسیر C فایل اول: عکس اول میاد، نوشته روی کارت سفید زیرش، همون شکل کارت «بعدی». روز انجام‌شده یه تیک به رنگ نوعش روی عکس داره. روز ۲ هنوز عکس نداره، پس جاش خالیه.</p>
 <div class="three">
  <div class="opt rec"><div class="ol"><b>a · ردیف کشویی</b><span class="badge">انتخاب تو</span></div>{od_frame(1)}<p><b>+</b> کارت‌ها بزرگن ولی صفحه کوتاه می‌مونه؛ با انگشت به کنار می‌لغزن، مثل ردیف‌های اپل فیتنس.</p><p><b>−</b> روز آخر نصفه دیده می‌شه تا معلوم باشه بازم هست.</p></div>
@@ -400,7 +409,7 @@ def page():
  <div class="opt"><div class="ol"><b>c · یکی زیر هر کدوم، تمام‌عرض</b></div>{od_frame(3)}<p><b>+</b> بزرگ‌ترین عکس، شبیه‌ترین به مسیر C.</p><p><b>−</b> خانه خیلی بلند می‌شه و عادت‌ها می‌رن پایین؛ کارت «بعدی» دیگه خاص نیست.</p></div>
 </div>
 
-<h2>۸. کارت «بعدی» و عکس روز: انتخاب تو ۲</h2>
+<h2>۱۰. کارت «بعدی» و عکس روز: انتخاب تو ۲</h2>
 <p class="ns">عکس‌های جدید روشن‌اند. سؤال اینه که عکس و نوشته چطور کنار هم بشینن. عکس توی نمونه‌ها همون عکس امتحانیه، فقط برای اینکه سبک رو ببینی.</p>
 <div class="three">
  <div class="opt"><div class="ol"><b>۱ · هاله، با عکس گرد</b></div>{nx_frame(1)}<p><b>+</b> سبک‌ترین؛ عکس کوچیک، پس اینترنت کند هم مشکلی نداره.</p><p><b>−</b> عکس کمتر دیده می‌شه، و تو گفتی اپ پرعکس‌تر بشه.</p></div>
@@ -408,7 +417,7 @@ def page():
  <div class="opt"><div class="ol"><b>۳ · عکس در هاله محو می‌شه</b></div>{nx_frame(3)}<p><b>+</b> خوش‌گل‌ترین و یکپارچه‌ترین؛ عکس و رنگ یکی می‌شن.</p><p><b>−</b> اگه پایین عکس شلوغ باشه، هاله باید پررنگ‌تر بشه؛ بعضی عکس‌ها رو باید دوباره برش زد.</p></div>
 </div>
 
-<h2>۹. کارت تمرین: انتخاب تو b</h2>
+<h2>۱۱. کارت تمرین: انتخاب تو b</h2>
 <p class="ns">هیچ تیکه‌ی تازه‌ای اضافه نمی‌شه: شماره، اسم، یه خط عدد، i، فلش. کارت بسته سابقه نشون نمی‌ده و وزن پیشنهادی هم نداره. فقط فرقِ اینه که رنگ کجا بشینه. هر سه با سه کارت پشت سر هم: یکی تموم شده، یکی باز، یکی هنوز شروع نشده.</p>
 <div class="three">
  <div class="opt"><div class="ol"><b>a · عدد در دایره‌ی رنگی</b></div>{ex_variant("a")}<p><b>+</b> آروم‌ترین؛ همون کارت امروز، فقط رنگی.</p><p><b>−</b> از دور معلوم نیست کدوم حرکت تموم شده.</p></div>
@@ -416,7 +425,7 @@ def page():
  <div class="opt"><div class="ol"><b>c · سر کارت باز روی هاله</b></div>{ex_variant("c")}<p><b>+</b> کارت باز خیلی واضح از بقیه جدا می‌شه.</p><p><b>−</b> هاله باید فقط بالای صفحه باشه؛ اینجا تکراری می‌شه و کارت باز شلوغ‌تر به نظر میاد.</p></div>
 </div>
 
-<h2>۱۰. کارت‌ها و نوشته‌ها</h2>
+<h2>۱۲. کارت‌ها و نوشته‌ها</h2>
 <div class="grid2">
  <div class="panel"><h3>چی لمس می‌شه، چی فقط خبره</h3>{tapflat()}
   <table class="tok"><tr><th>گوشه‌ی کارت</th><td>۲۰ پیکسل</td></tr><tr><th>دکمه‌ها و تراشه‌ها</th><td>قرصی (کاملاً گرد)</td></tr><tr><th>فاصله‌ی کارت‌ها</th><td>۱۰ پیکسل</td></tr><tr><th>فاصله‌ی بخش‌ها</th><td>۲۴ پیکسل</td></tr><tr><th>لبه</th><td>بدون خط، فقط سایه‌ی خیلی نرم</td></tr><tr><th>حروف</th><td><bdi>Barlow</bdi>، عددهای درشت با وزن نازک مثل عکس‌هات؛ فارسی <bdi>Vazirmatn</bdi>. حروف تایپی و برچسب‌های تمام‌بزرگ حذف.</td></tr></table></div>
@@ -424,7 +433,7 @@ def page():
   <div class="ba"><figure><img src="img/today-aims.webp" alt="Today's aims block in the app" loading="lazy" width="390" height="570"><figcaption>امروز</figcaption></figure><figure>{after_card()}<figcaption>بعد</figcaption></figure></div></div>
 </div>
 
-<h2>۱۱. عکس‌ها: همه‌شون از نو، ولی آخر کار</h2>
+<h2>۱۳. عکس‌ها: همه‌شون از نو، ولی آخر کار</h2>
 <p class="ns">حرف تو: اول همه‌ی طراحی رو با دقت تموم می‌کنیم، بعد هر وقت لازم شد عکس‌ها و آیکون‌ها ساخته می‌شن. این سه تا فقط نمونه‌ان که سبک رو ببینی؛ تو صفحه‌های بالا هم جای عکس‌ها نشستن. به گفته‌ی تو خیلی روشن و شادن؛ حال‌وهواشون رو بعداً با هم درست می‌کنیم.</p>
 <div class="samples">
  <figure><img src="img/sample-1-gym.webp" alt="" loading="lazy" width="760" height="507"><figcaption><b>روز قدرت</b>زن بدون حجاب، باشگاه روشن، نور صبح</figcaption></figure>
@@ -449,10 +458,11 @@ def page():
 <h2>قطعه‌های کنار گذاشته</h2>
 <p class="ns">اینا انتخاب نشدن ولی همین‌جا می‌مونن، اگه بعداً تیکه‌ای ازشون خواستی: کاشی‌های درخشان پالت ۲ · زرد سبز توپ از پالت ۳ · نوار رنگی بالای هر تب (مسیر B) · کاور بلند روز (مسیر C) · نیم‌دایره‌ی جلسه‌ها بالای خانه · رنگ‌های زمین آفتابی. صفحه‌ی پالت‌ها: <a href="https://claude.ai/artifact/PvKNMGNQwKZYRctoRrb4mk">سه پالت</a>.</p>
 
-<div class="ask"><h2>دو سؤال</h2><ol>
- <li>صفحه‌ی حرکت: a، b یا c؟</li>
- <li>اگه b: ویدیو همیشه بالای صفحه باشه، یا فقط توی تب «چطور»؟</li>
-</ol><small>بعد از این: کتابخونه.</small></div>
+<div class="ask"><h2>سه سؤال</h2><ol>
+ <li>کتابخونه: a، b یا c؟</li>
+ <li>چکاپ آمادگی پیش از هر جلسه: پنج سؤال بمونه، سه تا بشه (خواب، انرژی، کوفتگی)، یا فقط یه لمس؟</li>
+ <li>از «چیزهایی که توی راه دیدم»، کدوم رو <b>نمی‌خوای</b>؟ بقیه موقع ساختن انجام می‌شن. جلسه‌ی Front-Rack (کلین اند جرک) از کتابخونه بره؟</li>
+</ol><small>بعد از این: لحظه‌های بزرگ (رکورد، تموم شدن چرخه، مدال).</small></div>
 <p class="ns" style="margin-top:14px">ساختن بعد از این شروع می‌شه که باگ‌های جلسه‌ی دیگه روی اپ زنده رفت. به کد اپ هنوز دست نزدم.</p>
 </div></body></html>'''
 

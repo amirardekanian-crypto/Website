@@ -141,9 +141,18 @@ def tab_hist():
             f'<b class="bign">70 kg <em>× 6</em></b>{chart}</div><div class="cd x5card x5list">{lst}</div>')
 
 
+def hero_small():
+    """Amir left the video to me (2026-12-07): big only on How; on Why and History it shrinks to a thumbnail by the name."""
+    return (f'<div class="aur top lean-str"><span class="aurl"></span></div>{R.status()}'
+            f'<div class="x5mini"><span class="f4ib wh">{R.ic("back", 18)}</span>'
+            f'<span class="x5thumb">{R.ic("play", 16)}<em>0:42</em></span>'
+            f'<span class="x5mt"><span class="chip k-str">{R.ic("str", 13)}Squat</span><b>Barbell Back Squat</b></span></div>')
+
+
 def dir_b(active='why'):
     body_ = {'why': tab_why, 'how': tab_how, 'hist': tab_hist}[active]()
-    inner = hero() + title_b() + tabs(active) + body_
+    top = hero() + title_b() if active == 'how' else hero_small()
+    inner = top + tabs(active) + body_
     return f'<div class="scr mini f4f x5f x5-b">{inner}</div>'
 
 
@@ -160,12 +169,12 @@ def dir_c():
 
 def section(today):
     def opt(title, body_, pro, con, rec=False):
-        badge = '<span class="badge">پیشنهاد من</span>' if rec else ''
+        badge = '<span class="badge">انتخاب تو</span>' if rec else ''
         return f'<div class="opt{" rec" if rec else ""}"><div class="ol"><b>{title}</b>{badge}</div>{body_}<p><b>+</b> {pro}</p><p><b>−</b> {con}</p></div>'
     shots = today or []
     strip = ('<div class="f4strip"><span class="f4sl">امروز</span>' + ''.join(
         f'<figure class="f4today"><img src="img/{f}" alt="" loading="lazy"><figcaption>{c}</figcaption></figure>' for f, c in shots) + '</div>') if shots else ''
-    return ('<h2>۳. صفحه‌ی حرکت: سه راه</h2>'
+    return ('<h2>۵. صفحه‌ی حرکت: انتخاب تو b</h2>'
             '<p class="ns">امروز سه جای جدا داره: ⓘ (صفحه‌ی «درباره»: چرا، چی کار می‌کنه، تو زمین، کجا حسش می‌کنی، آسون‌تر و سخت‌تر)، '
             'در «چطور انجامش بدم» (ویدیو، قدم‌ها، نکته‌ها) و در «سابقه‌ات». بدن همون نقشه‌ی عضله‌ی خود اپه، این بار به رنگ نوع تمرین.</p>'
             + strip + '<div class="three">'
@@ -174,12 +183,12 @@ def section(today):
             + opt('b · یه صفحه، سه تب', dir_b('why'),
                   'سه جای امروز می‌شن یکی: ویدیو بالا، زیرش «چطور · چرا · سابقه». هر در کارت همین صفحه رو سر تب خودش باز می‌کنه '
                   '(ⓘ ← چرا، «چطور انجامش بدم» ← چطور، «سابقه‌ات» ← سابقه). هر تب کوتاهه.',
-                  'یه تغییر ساختاری؛ ویدیو همیشه بالاست، حتی وقتی برای «چرا» اومدن (کوچیک می‌شه وقتی اسکرول کنن).', True)
+                  'یه تغییر ساختاری. ویدیو رو به من سپردی: فقط توی «چطور» بزرگه؛ توی «چرا» و «سابقه» یه عکس کوچیک کنار اسمه که با یه لمس پخش می‌شه.', True)
             + opt('c · کارت‌های کشویی', dir_c(), 'هر بار فقط یه سؤال، بزرگ و پر از تصویر؛ مثل استوری.',
                   'چیزی که دنبالشن ممکنه کارت پنجم باشه؛ کشیدن پشت سر هم بین ست‌ها خسته‌کننده است.')
             + '</div>'
-            '<div class="grid2 f4after"><div class="panel"><h3>b کامل: دو تب دیگه</h3>'
-            '<p class="ns">«چطور»: لازم داری، قدم‌ها (بعد از سه تا تا می‌شه)، دو نکته‌ی درست، و اشتباه رایج با نوار نارنجی. «سابقه»: نمودار و هر جلسه با وزنش؛ رکورد با جام کوچیک.</p>'
+            '<div class="grid2 f4after"><div class="panel"><h3>b کامل: ویدیو فقط توی «چطور» بزرگه</h3>'
+            '<p class="ns">چرا: کسی که «سابقه» رو باز کرده دنبال عدده و کسی که «چرا» رو باز کرده دنبال حرف تو؛ ویدیوی ۱۷۰ پیکسلی هر دو رو می‌بره زیر صفحه، بین دو ست. ویدیو هیچ‌وقت خودش پخش نمی‌شه، که اینترنت کسی بی‌خبر خرج نشه. «چطور»: لازم داری، قدم‌ها (بعد از سه تا تا می‌شه)، دو نکته‌ی درست، اشتباه رایج با نوار نارنجی. «سابقه»: نمودار و هر جلسه با وزنش؛ رکورد با جام کوچیک.</p>'
             f'<div class="f4pair">{dir_b("how")}{dir_b("hist")}</div></div>'
             '<div class="panel"><h3>چیزهایی که عوض نمی‌شن</h3><ul class="rules">'
             '<li>حرف تو («چرا این کار رو می‌کنم؟») فقط وقتی هست که خودت نوشتی؛ امضات و عکست پاش.</li>'
@@ -261,5 +270,9 @@ CSS = '''
 .x5peek{flex:none;width:200px;background:var(--cd);border-radius:24px;padding:14px;box-shadow:var(--sh);opacity:.7}
 .x5dots{display:flex;justify-content:center;gap:6px;margin:12px 0}.x5dots i{width:7px;height:7px;border-radius:50%;background:#D5D5DE}.x5dots i.on{width:20px;border-radius:5px;background:var(--ink)}
 .x5-b{height:640px}
+.x5mini{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.x5thumb{position:relative;flex:none;width:62px;height:62px;border-radius:16px;background:linear-gradient(160deg,#ECEDFF,#C9CCFF 60%,#A9AEFF);display:grid;place-items:center;color:var(--ink)}
+.x5thumb em{position:absolute;bottom:4px;right:4px;font-style:normal;font-size:9.5px;font-weight:700;background:rgba(255,255,255,.88);padding:1px 5px;border-radius:99px}
+.x5mt{flex:1;min-width:0}.x5mt b{display:block;font-size:18px;font-weight:600;line-height:1.15;margin-top:4px}
 .x5-b .x5card{margin-bottom:8px}
 '''
