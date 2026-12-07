@@ -55,11 +55,11 @@ def tabbar(active, lang='en'):
         f'<span class="tbi{" on" if i == active else ""}">{ic(n, 18)}{"<b>" + nm + "</b>" if i == active else ""}</span>'
         for i, (nm, n) in enumerate(zip(names, icons))) + '</nav>'
 
-def pic(k, label, cls='', real=False):
-    """A picture slot. real=True uses the one bright sample picture (labelled as a style sample)."""
+def pic(k, label, cls='', real=False, src='sample-1-gym'):
+    """A picture slot. real=True uses a bright Codex sample picture (labelled as a sample)."""
     if real:
-        return (f'<span class="pic real {cls}"><img src="img/codex-test-1.webp" alt="" loading="lazy" decoding="async">'
-                f'<em class="plab">{ic("cam", 12)}نمونه‌ی سبک</em></span>')
+        return (f'<span class="pic real {cls}"><img src="img/{src}.webp" alt="" loading="lazy" decoding="async">'
+                f'<em class="plab">{ic("cam", 12)}نمونه</em></span>')
     return f'<span class="pic k-{k} {cls}"><span class="pc">{ic("cam", 18)}</span><em class="plab">{label}</em></span>'
 
 def gauge(done, total, lang='en'):
@@ -106,8 +106,61 @@ def day_row(d, lang='en'):
         sub = f'<span class="donel k-{k}">{ic("check", 13)}{("Done · " + w) if lang == "en" else ("انجام شد · " + wf)}</span>'
     else:
         sub = chip(k, lang)
-    return (f'<div class="cd tap drow"><span class="th">{pic(k, "", "sm")}</span>'
+    rp = {3: 'sample-2-padel', 4: 'sample-3-track'}.get(n)
+    thumb = pic(k, '', 'sm', True, rp) if rp else pic(k, '', 'sm')
+    return (f'<div class="cd tap drow"><span class="th">{thumb}</span>'
             f'<span class="dtx"><small>{day}</small><b><bdi>{name}</bdi></b>{sub}</span>{chev()}</div>')
+
+DAYPIC = {1: 'sample-1-gym', 3: 'sample-2-padel', 4: 'sample-3-track'}
+
+def day_card(d, lang='en'):
+    n, name, k, state, w, wf = d
+    nn = str(n) if lang == 'en' else fa(str(n))
+    day = f'Day {nn}' if lang == 'en' else f'روز {nn}'
+    if state == 'done':
+        sub = f'<span class="donel k-{k}">{ic("check", 13)}{("Done · " + w) if lang == "en" else ("انجام شد · " + wf)}</span>'
+    else:
+        sub = chip(k, lang)
+    src = DAYPIC.get(n)
+    p = pic(k, '', 'sm', True, src) if src else pic(k, '', 'sm')
+    tick = f'<span class="dtick k-{k}">{ic("check", 14)}</span>' if state == 'done' else ''
+    return (f'<div class="cd tap dcard"><span class="dpic">{p}{tick}</span>'
+            f'<span class="dcb"><small>{day}</small><b><bdi>{name}</bdi></b>{sub}</span></div>')
+
+def week_top(v=1, lang='en'):
+    en = lang == 'en'
+    run = f'<span class="pill">{ic("flame", 13)}{"4 weeks in a row" if en else "۴ هفته پشت سر هم"}</span>'
+    big = (f'<div class="wbig"><b>{"2" if en else "۲"}<span>/{"4" if en else "۴"}</span></b>'
+           f'<small>{"sessions this week" if en else "جلسه‌ی این هفته"}</small></div>')
+    head = f'<div class="wrow">{big}{run}</div>'
+    if v == 1:
+        segs = [('pow', 'done', 'Tue', 'سه‌شنبه'), ('cond', 'done', 'Wed', 'چهارشنبه'), ('str', 'next', 'Next', 'بعدی'), ('str', 'todo', '', '')]
+        bar = ''.join(f'<span class="seg {st} k-{k}"><i></i><small>{(l if en else lf)}{" ✓" if st == "done" else ""}</small></span>' for k, st, l, lf in segs)
+        return f'<div class="wtop">{head}<div class="segs4">{bar}</div></div>'
+    if v == 2:
+        days = [('M', '1', ''), ('T', '2', 'pow'), ('W', '3', 'cond'), ('T', '4', 'now'), ('F', '5', ''), ('S', '6', ''), ('S', '7', '')]
+        cells = ''.join(
+            f'<span class="cal{" now" if k == "now" else ""}"><small>{L}</small>'
+            f'<i class="{("on k-" + k) if k and k != "now" else ""}">{ic("check", 14) if k and k != "now" else d}</i></span>' for L, d, k in days)
+        return f'<div class="wtop">{head}<div class="calrow">{cells}</div></div>'
+    items = [(3, 'pow', 'done'), (4, 'cond', 'done'), (1, 'str', 'next'), (2, 'str', 'todo')]
+    bubs = ''
+    for n, k, st in items:
+        src = DAYPIC.get(n)
+        p = pic(k, '', 'sm', True, src) if src else pic(k, '', 'sm')
+        tick = f'<span class="btick k-{k}">{ic("check", 12)}</span>' if st == 'done' else ''
+        lab = f'Day {n}' + (' · Next' if st == 'next' else '')
+        bubs += f'<span class="bub {st} k-{k}"><span class="bp">{p}</span>{tick}<small>{lab}</small></span>'
+    return f'<div class="wtop">{head}<div class="bubs">{bubs}</div></div>'
+
+def od_frame(v):
+    cls = {1: 'odays', 2: 'odg', 3: 'ods'}[v]
+    return (f'<div class="scr mini odf"><div class="sl">Other days</div>'
+            f'<div class="{cls}">' + ''.join(day_card(d) for d in DAYS) + '</div></div>')
+
+def wt_frame(v):
+    hdr = '<div class="hdr"><div><small>Thursday · Forge, week 3</small><h2>Morning, Amir</h2></div><span class="av">AA</span></div>'
+    return f'<div class="scr mini wtf"><div class="aur top lean-pow"><span class="aurl"></span></div>{hdr}{week_top(v)}</div>'
 
 def nextup(v=2, lang='en'):
     en = lang == 'en'
@@ -136,8 +189,8 @@ def home(lang='en', dark=False, v=2):
     note = (f'<div class="cd tap note"><span class="av inv">AA</span><span class="ntx"><small>{"From Amir" if en else "از امیر"}</small>'
             f'<b>{"Squat day is back. Film your top set." if en else "روز اسکوات برگشت. ست آخرت رو فیلم بگیر."}</b></span>{chev()}</div>')
     sl = lambda en_, fa_: f'<div class="sl">{en_ if en else fa_}</div>'
-    inner = (status(lang) + hdr + gauge(2, 4, lang) + note + sl('Next up', 'بعدی') + nextup(v, lang)
-             + sl('Other days', 'روزهای دیگه') + '<div class="stack">' + ''.join(day_row(d, lang) for d in DAYS) + '</div>'
+    inner = (status(lang) + hdr + week_top(1, lang) + note + sl('Next up', 'بعدی') + nextup(v, lang)
+             + sl('Other days', 'روزهای دیگه') + '<div class="odays">' + ''.join(day_card(d, lang) for d in DAYS) + '</div>'
              + habits_card(lang) + '<div class="pad"></div>' + tabbar(0, lang))
     return screen(inner, 'lean-pow', dark, lang)
 
@@ -282,29 +335,45 @@ def page():
 <div class="phones">{phone(home(), "خانه")}{phone(day(), "روز تمرین")}{phone(progress(), "پیشرفت")}</div>
 <div class="phones" style="margin-top:18px">{phone(home(dark=True), "خانه، تیره", "peek")}{phone(day(dark=True), "روز، تیره", "peek")}{phone(home("fa"), "خانه، فارسی")}</div>
 <div class="notes">
- <div><b>خانه</b><span>بالای صفحه، روی هاله، یه نیم‌دایره مثل عکس ۲ ولی برای جلسه‌های این هفته (۲ از ۴). زیرش یادداشت تو، کارت «بعدی» با عکس، روزهای دیگه، و عادت‌ها با چهار حلقه‌ی کوچیک (همون کارت‌های پروتئین و کربوی عکس ۲).</span></div>
+ <div><b>خانه</b><span>بالای صفحه، روی هاله، جلسه‌های این هفته (سه راهش پایین‌تره). زیرش یادداشت تو، کارت «بعدی» با عکس، روزهای دیگه به‌شکل کارت‌های بزرگ عکس‌دار که به چپ و راست می‌لغزن (مثل مسیر C فایل اول)، و عادت‌ها با چهار حلقه‌ی کوچیک.</span></div>
  <div><b>روز تمرین</b><span>عکس روز بالای صفحه، پایینش در هاله‌ی آبی بنفش محو می‌شه و اسم روز روش میاد. دکمه‌ی مشکی «شروع جلسه». کارت‌های تمرین سفیدن و فقط عدد کنارشون رنگیه.</span></div>
  <div><b>پیشرفت</b><span>بالای صفحه، چرخه‌ی Forge با پنج تیکه برای پنج هفته. یادداشت تو مشکیه. عددها کاشی کم‌رنگن (فقط خبر)، بقیه کارت سفید لمسی.</span></div>
  <div><b>صدای تو مشکیه</b><span>یادداشت‌ها، دکمه‌ی i («چرا این حرکت») و نقطه‌ی یادداشت روی کارت، همه مشکی. رنگ‌ها مال تمرینن، مشکی مال تو.</span></div>
 </div>
 
-<h2>۳. کارت «بعدی» و عکس روز</h2>
+<h2>۳. بالای خانه: جلسه‌های این هفته</h2>
+<p class="ns">سه راه تازه به‌جای نیم‌دایره. هر سه همون چیز رو می‌گن: ۲ از ۴ جلسه انجام شده، سه‌شنبه توان و چهارشنبه استقامت، و بعدی روز ۱.</p>
+<div class="three">
+ <div class="opt rec"><div class="ol"><b>۱ · نوار چهار تیکه</b><span class="badge">پیشنهاد من</span></div>{wt_frame(1)}<p><b>+</b> هر تیکه یه جلسه است، به رنگ نوعش. با یه نگاه: چندتا، چه نوعی، کِی. مثل نوار قدم‌های عکس ۱.</p><p><b>−</b> روزهای هفته رو کامل نشون نمی‌ده.</p></div>
+ <div class="opt"><div class="ol"><b>۲ · تقویم هفته</b></div>{wt_frame(2)}<p><b>+</b> آشناترین؛ معلومه کدوم روزها تمرین کردی.</p><p><b>−</b> حس برنامه‌ی روزبه‌روز ثابت می‌ده، در حالی که روز تمرین رو خودشون انتخاب می‌کنن؛ و روزهای خالی زیادن.</p></div>
+ <div class="opt"><div class="ol"><b>۳ · حباب‌های جلسه</b></div>{wt_frame(3)}<p><b>+</b> پر از عکس، مثل استوری اینستاگرام؛ زنده‌ترین.</p><p><b>−</b> همون عکس‌ها پایین‌تر توی کارت روزها تکرار می‌شن.</p></div>
+</div>
+
+<h2>۴. روزهای دیگه: کارت‌های بزرگ با عکس</h2>
+<p class="ns">مثل مسیر C فایل اول: عکس اول میاد، نوشته روی کارت سفید زیرش، همون شکل کارت «بعدی». روز انجام‌شده یه تیک به رنگ نوعش روی عکس داره. روز ۲ هنوز عکس نداره، پس جاش خالیه.</p>
+<div class="three">
+ <div class="opt rec"><div class="ol"><b>a · ردیف کشویی</b><span class="badge">پیشنهاد من</span></div>{od_frame(1)}<p><b>+</b> کارت‌ها بزرگن ولی صفحه کوتاه می‌مونه؛ با انگشت به کنار می‌لغزن، مثل ردیف‌های اپل فیتنس.</p><p><b>−</b> روز آخر نصفه دیده می‌شه تا معلوم باشه بازم هست.</p></div>
+ <div class="opt"><div class="ol"><b>b · دو ستونه</b></div>{od_frame(2)}<p><b>+</b> همه‌ی روزها با هم دیده می‌شن.</p><p><b>−</b> با تعداد فرد، یه کارت تنها می‌مونه؛ صفحه بلندتر می‌شه.</p></div>
+ <div class="opt"><div class="ol"><b>c · یکی زیر هر کدوم، تمام‌عرض</b></div>{od_frame(3)}<p><b>+</b> بزرگ‌ترین عکس، شبیه‌ترین به مسیر C.</p><p><b>−</b> خانه خیلی بلند می‌شه و عادت‌ها می‌رن پایین؛ کارت «بعدی» دیگه خاص نیست.</p></div>
+</div>
+
+<h2>۵. کارت «بعدی» و عکس روز: انتخاب تو ۲</h2>
 <p class="ns">عکس‌های جدید روشن‌اند. سؤال اینه که عکس و نوشته چطور کنار هم بشینن. عکس توی نمونه‌ها همون عکس امتحانیه، فقط برای اینکه سبک رو ببینی.</p>
 <div class="three">
  <div class="opt"><div class="ol"><b>۱ · هاله، با عکس گرد</b></div>{nx_frame(1)}<p><b>+</b> سبک‌ترین؛ عکس کوچیک، پس اینترنت کند هم مشکلی نداره.</p><p><b>−</b> عکس کمتر دیده می‌شه، و تو گفتی اپ پرعکس‌تر بشه.</p></div>
- <div class="opt rec"><div class="ol"><b>۲ · عکس بالا، کارت سفید زیرش</b><span class="badge">پیشنهاد من</span></div>{nx_frame(2)}<p><b>+</b> عکس کامل دیده می‌شه و نوشته هیچ‌وقت روی عکس نمی‌افته، پس با هر عکسی خواناست. دقیقاً مثل کارت‌های عکس ۲.</p><p><b>−</b> کمی بلندتر از ۱.</p></div>
+ <div class="opt rec"><div class="ol"><b>۲ · عکس بالا، کارت سفید زیرش</b><span class="badge">انتخاب تو</span></div>{nx_frame(2)}<p><b>+</b> عکس کامل دیده می‌شه و نوشته هیچ‌وقت روی عکس نمی‌افته، پس با هر عکسی خواناست. دقیقاً مثل کارت‌های عکس ۲.</p><p><b>−</b> کمی بلندتر از ۱.</p></div>
  <div class="opt"><div class="ol"><b>۳ · عکس در هاله محو می‌شه</b></div>{nx_frame(3)}<p><b>+</b> خوش‌گل‌ترین و یکپارچه‌ترین؛ عکس و رنگ یکی می‌شن.</p><p><b>−</b> اگه پایین عکس شلوغ باشه، هاله باید پررنگ‌تر بشه؛ بعضی عکس‌ها رو باید دوباره برش زد.</p></div>
 </div>
 
-<h2>۴. کارت تمرین</h2>
+<h2>۶. کارت تمرین: انتخاب تو b</h2>
 <p class="ns">هیچ تیکه‌ی تازه‌ای اضافه نمی‌شه: شماره، اسم، یه خط عدد، i، فلش. کارت بسته سابقه نشون نمی‌ده و وزن پیشنهادی هم نداره. فقط فرقِ اینه که رنگ کجا بشینه. هر سه با سه کارت پشت سر هم: یکی تموم شده، یکی باز، یکی هنوز شروع نشده.</p>
 <div class="three">
  <div class="opt"><div class="ol"><b>a · عدد در دایره‌ی رنگی</b></div>{ex_variant("a")}<p><b>+</b> آروم‌ترین؛ همون کارت امروز، فقط رنگی.</p><p><b>−</b> از دور معلوم نیست کدوم حرکت تموم شده.</p></div>
- <div class="opt rec"><div class="ol"><b>b · حلقه دور عدد پر می‌شه</b><span class="badge">پیشنهاد من</span></div>{ex_variant("b")}<p><b>+</b> مثل حلقه‌های عکس ۲: با هر ست حلقه پر می‌شه، آخرش تیک می‌خوره. بدون خوندن معلومه کجای جلسه‌ای. تیکه‌ی جدیدی نیست؛ همون دایره‌ی عدده.</p><p><b>−</b> یه کار کوچیک برنامه‌نویسی داره.</p></div>
+ <div class="opt rec"><div class="ol"><b>b · حلقه دور عدد پر می‌شه</b><span class="badge">انتخاب تو</span></div>{ex_variant("b")}<p><b>+</b> مثل حلقه‌های عکس ۲: با هر ست حلقه پر می‌شه، آخرش تیک می‌خوره. بدون خوندن معلومه کجای جلسه‌ای. تیکه‌ی جدیدی نیست؛ همون دایره‌ی عدده.</p><p><b>−</b> یه کار کوچیک برنامه‌نویسی داره.</p></div>
  <div class="opt"><div class="ol"><b>c · سر کارت باز روی هاله</b></div>{ex_variant("c")}<p><b>+</b> کارت باز خیلی واضح از بقیه جدا می‌شه.</p><p><b>−</b> هاله باید فقط بالای صفحه باشه؛ اینجا تکراری می‌شه و کارت باز شلوغ‌تر به نظر میاد.</p></div>
 </div>
 
-<h2>۵. کارت‌ها و نوشته‌ها</h2>
+<h2>۷. کارت‌ها و نوشته‌ها</h2>
 <div class="grid2">
  <div class="panel"><h3>چی لمس می‌شه، چی فقط خبره</h3>{tapflat()}
   <table class="tok"><tr><th>گوشه‌ی کارت</th><td>۲۰ پیکسل</td></tr><tr><th>دکمه‌ها و تراشه‌ها</th><td>قرصی (کاملاً گرد)</td></tr><tr><th>فاصله‌ی کارت‌ها</th><td>۱۰ پیکسل</td></tr><tr><th>فاصله‌ی بخش‌ها</th><td>۲۴ پیکسل</td></tr><tr><th>لبه</th><td>بدون خط، فقط سایه‌ی خیلی نرم</td></tr><tr><th>حروف</th><td><bdi>Barlow</bdi>، عددهای درشت با وزن نازک مثل عکس‌هات؛ فارسی <bdi>Vazirmatn</bdi>. حروف تایپی و برچسب‌های تمام‌بزرگ حذف.</td></tr></table></div>
@@ -312,29 +381,35 @@ def page():
   <div class="ba"><figure><img src="img/today-aims.webp" alt="Today's aims block in the app" loading="lazy" width="390" height="570"><figcaption>امروز</figcaption></figure><figure>{after_card()}<figcaption>بعد</figcaption></figure></div></div>
 </div>
 
-<h2>۶. عکس‌ها: همه‌شون از نو</h2>
+<h2>۸. عکس‌ها: همه‌شون از نو، ولی آخر کار</h2>
+<p class="ns">حرف تو: اول همه‌ی طراحی رو با دقت تموم می‌کنیم، بعد هر وقت لازم شد عکس‌ها و آیکون‌ها ساخته می‌شن. این سه تا فقط نمونه‌ان که سبک رو ببینی؛ تو صفحه‌های بالا هم جای عکس‌ها نشستن. به گفته‌ی تو خیلی روشن و شادن؛ حال‌وهواشون رو بعداً با هم درست می‌کنیم.</p>
+<div class="samples">
+ <figure><img src="img/sample-1-gym.webp" alt="" loading="lazy" width="760" height="507"><figcaption><b>روز قدرت</b>زن بدون حجاب، باشگاه روشن، نور صبح</figcaption></figure>
+ <figure><img src="img/sample-2-padel.webp" alt="" loading="lazy" width="760" height="507"><figcaption><b>روز توان، زمین پدل</b>آسمون آبی، نور عصر</figcaption></figure>
+ <figure><img src="img/sample-3-track.webp" alt="" loading="lazy" width="760" height="507"><figcaption><b>روز استقامت</b>زن بدون حجاب، پیست دو، طلوع با آسمون صورتی و یاسی</figcaption></figure>
+</div>
 <div class="grid2">
  <div class="panel"><h3>سبک، هم‌رنگ پالت</h3><ul class="rules">
   <li>روز روشن، نور گرم صبح یا عصر؛ همون نارنجی روشن پالت توی نور میاد.</li>
   <li>رنگ توی لباس، زمین و آسمونه: لباس سفید یا یاسی و صورتی و آبی کم‌رنگ، زمین آبی تنیس، زمین پدل، باشگاه روشن. دیوار رنگ‌شده‌ی ساختگی نه.</li>
   <li>ورزشکار طبیعی، مثل Nike Training Club: بین دو ست، گچ زدن دست، راه رفتن تو زمین. ژست تبلیغاتی نه.</li>
-  <li>صورت دیده می‌شه ولی شبیه هیچ آدم واقعی یا مشهوری نیست. لوگوی برند واقعی نه.</li>
+  <li>صورت دیده می‌شه ولی شبیه هیچ آدم واقعی یا مشهوری نیست. زن‌ها بدون حجاب (انتخاب تو). لوگوی برند واقعی نه.</li>
   <li>هیچ نوشته یا عددی تو عکس؛ فرم اجرای حرکت رو هم نشون نمی‌دیم.</li>
   <li>هر عکس حدود ۵۰ کیلوبایت، که با اینترنت کند هم زود باز بشه.</li></ul>
   <p class="ns">واقعی می‌مونن: عکس‌های شاگردهات، عکس‌های خودت، و برند باشگاه‌ها. اسکرین‌شات‌های اپ بعد از طراحی تازه از نو گرفته می‌شن.</p></div>
  <div class="panel"><h3>چی و چندتا</h3>
   <table class="plan"><thead><tr><th>تیکه</th><th class="n">عکس</th><th class="n">مرحله</th></tr></thead><tbody>{plan_rows}</tbody>
   <tfoot><tr><td>جمع</td><td class="n">{fa(str(tot))}</td><td></td></tr></tfoot></table>
-  <p class="ns">با Codex روی پلن ChatGPT خودت ساخته می‌شه، پس از اعتبار Higgsfield چیزی کم نمی‌شه. هر عکس ۱ تا ۲ دقیقه طول می‌کشه و تو پس‌زمینه ساخته می‌شه؛ مرحله‌ای، که به سقف استفاده‌ی پلنت نخوره. اگه Higgsfield بخوای، با سه نسخه برای هر عکس حدود {fa(str(tot * 3))} اعتبار می‌شه.</p></div>
+  <p class="ns">ساختن وقتی شروع می‌شه که طراحی تموم شده باشه و تو بگی. با Codex روی پلن ChatGPT خودت، پس از اعتبار Higgsfield چیزی کم نمی‌شه. هر عکس ۱ تا ۲ دقیقه طول می‌کشه و تو پس‌زمینه ساخته می‌شه؛ مرحله‌ای، که به سقف استفاده‌ی پلنت نخوره. اگه Higgsfield بخوای، با سه نسخه برای هر عکس حدود {fa(str(tot * 3))} اعتبار می‌شه.</p></div>
 </div>
 
 <h2>قطعه‌های کنار گذاشته</h2>
-<p class="ns">اینا انتخاب نشدن ولی همین‌جا می‌مونن، اگه بعداً تیکه‌ای ازشون خواستی: کاشی‌های درخشان پالت ۲ · زرد سبز توپ از پالت ۳ · نوار رنگی بالای هر تب (مسیر B) · کارت عکس بزرگ ۴:۵ و کاور بلند روز (مسیر C) · رنگ‌های زمین آفتابی. صفحه‌ی پالت‌ها: <a href="https://claude.ai/artifact/PvKNMGNQwKZYRctoRrb4mk">سه پالت</a>.</p>
+<p class="ns">اینا انتخاب نشدن ولی همین‌جا می‌مونن، اگه بعداً تیکه‌ای ازشون خواستی: کاشی‌های درخشان پالت ۲ · زرد سبز توپ از پالت ۳ · نوار رنگی بالای هر تب (مسیر B) · کاور بلند روز (مسیر C) · نیم‌دایره‌ی جلسه‌ها بالای خانه · رنگ‌های زمین آفتابی. صفحه‌ی پالت‌ها: <a href="https://claude.ai/artifact/PvKNMGNQwKZYRctoRrb4mk">سه پالت</a>.</p>
 
 <div class="ask"><h2>سه سؤال</h2><ol>
- <li>کارت «بعدی»: ۱، ۲ یا ۳؟</li>
- <li>کارت تمرین: a، b یا c؟</li>
- <li>عکس‌ها: اول ۴ نمونه با Codex بسازم که سبک رو ببینی؟ و زن‌ها تو عکس‌ها با حجاب ورزشی، بدون حجاب، یا هر دو؟<small>نمونه‌ها از اعتبار Higgsfield چیزی کم نمی‌کنن. تا نگی آره، هیچ عکسی ساخته نمی‌شه.</small></li>
+ <li>بالای خانه: ۱، ۲ یا ۳؟</li>
+ <li>روزهای دیگه: a، b یا c؟</li>
+ <li>ترتیب بقیه‌ی جزئیات، هر کدوم با سه راه و فقط طراحی: آیکون‌ها (با کد کشیده می‌شن، چیزی ساخته نمی‌شه) ← جریان جلسه (ثبت ست، تایمر استراحت، کارت پایان) ← صفحه‌ی حرکت ← کتابخونه ← لحظه‌های بزرگ ← عادت‌ها ← پیام‌ها ← حرکت و انیمیشن ← حال‌وهوای عکس‌ها (حرف تو: این نمونه‌ها خیلی روشن و شادن؛ بعداً درباره‌اش حرف می‌زنیم). همین ترتیب خوبه؟</li>
 </ol></div>
 <p class="ns" style="margin-top:14px">ساختن بعد از این شروع می‌شه که باگ‌های جلسه‌ی دیگه روی اپ زنده رفت. به کد اپ هنوز دست نزدم.</p>
 </div></body></html>'''

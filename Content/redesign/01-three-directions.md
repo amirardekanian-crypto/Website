@@ -95,3 +95,21 @@ lighter"*, plus *"the light orange with the Sun Court theme."* What that means i
 into the glow); exercise card a (coloured number disc) / b (ring around the number fills set by set; recommended) / c (open
 card's head on the glow); and pictures: four Codex samples first? women in a sports hijab, without, or both?
 
+**3. Round 2 answers** (2026-12-07): *"I agree with your suggestions so far."* So: Next up card **2** (picture on top, white
+card below, text never on the picture), exercise card **b** (the ring around the number fills set by set, a tick when done),
+and yes to four Codex sample pictures first (made with one woman in a sports hijab and one without, so he can answer the hijab
+question by looking). He added: *"we can design different icons from the ones we have, we can even design pictures instead of
+icons."* Icons are the next round.
+
+**4. Later the same evening** (2026-12-07): *"no hijab btw"*: women in the pictures appear without one (the gym sample was
+made again without it). *"Suggest other ways to show the sessions at the top of Home"* and *"other days of training should
+have bigger cards, like picture first on the first file you created."* Then: *"we first do all the design work carefully and
+in detail together, and then when it is needed we generate the pictures and icons"*, so nothing more is generated until the
+design is finished and he says so; icons get drawn in code for now. On the four samples: *"very light and happy, you don't
+have to change them now, but later we will talk about this as well"* (picture mood is a later round).
+
+**Asked in round 2b** (same board): top of Home 1 (a four-piece bar, one piece per session in its kind's colour;
+recommended) / 2 (a week calendar) / 3 (round session pictures, like stories); the half-circle gauge went to the parts bin.
+Other days as big picture-first cards: a (a sliding row; recommended) / b (two columns) / c (full width, one under the
+other). And the order for the rest, design only: icons, the session flow (logging, rest timer, finish card), the exercise
+page, Library, big moments, habits, messages, motion, then the pictures' mood.
