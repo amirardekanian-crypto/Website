@@ -21015,6 +21015,7 @@ function openTestGuide(id) {
     + sec('tables', 'Tables', tables)
     + '<button type="button" class="cs-btn cs-ok" id="tg-close">Close</button></section>');
   if (!m) return;
+  m.querySelector('.cs-name').setAttribute('translate', 'no');   // a test's name stays English everywhere (Amir, 2026-12-07), Height too
   m.querySelector('#tg-close').addEventListener('click', () => closeHistorySheet());
 }
 // The ⓘ of a test card: always there, always the guide.
@@ -21254,7 +21255,7 @@ function openTestsPage() {
   const p = x => _csText(x) ? '<p class="cs-p">' + esc(_csText(x)) + '</p>' : '';
   const about = t => { const g = t.guide && typeof t.guide === 'object' ? t.guide : {}; return _csText(t.why) || _csList(Array.isArray(g.why) ? g.why : [g.why])[0] || ''; };
   const row = (t, k) => '<li><button type="button" class="ts-row' + (t.locked === true && window.IS_COURSE_DEMO ? ' is-lock' : '') + '" data-test="' + esc(t.id) + '"><span class="' + (k ? 'cs-n' : 'ts-dot') + '">' + (k || '') + '</span>'
-    + '<span class="ts-b"><b>' + esc(String(t.name || t.id)) + '</b>' + (about(t) ? '<small>' + esc(about(t)) + '</small>' : '') + '</span>'
+    + '<span class="ts-b"><b translate="no">' + esc(String(t.name || t.id)) + '</b>' + (about(t) ? '<small>' + esc(about(t)) + '</small>' : '') + '</span>'
     + (t.locked === true && window.IS_COURSE_DEMO ? '<span class="ts-a">' + cdLockIc('Locked') + '</span>' : '<span class="ts-a" aria-hidden="true">›</span>') + '</button></li>';
   const onDay = list.filter(t => t.optional !== true), extra = list.filter(t => t.optional === true);
   const m = _csShow(_csHero(handbookWord(), 'Tests', _csText(day.intro), false, TPS_ART.testday)
@@ -21290,7 +21291,7 @@ function openResultsPage() {
         + '<span class="rs-ch">Week ' + c + '</span><span class="rs-v">' + (x ? testFmt(t.unit, x.e.value) : '–') + '</span>' + (d ? '<span class="rs-df">' + esc(d) + '</span>' : '') + '</div>';
     }).join('');
     const l = r.latest;
-    return '<div class="rs-card' + (r.gap ? ' is-ask' : '') + '" data-test="' + esc(t.id) + '"><div class="rs-h"><span class="rs-name">' + esc(String(t.name || t.id)) + '</span></div>'
+    return '<div class="rs-card' + (r.gap ? ' is-ask' : '') + '" data-test="' + esc(t.id) + '"><div class="rs-h"><span class="rs-name" translate="no">' + esc(String(t.name || t.id)) + '</span></div>'
       + (r.base ? '<div class="rs-start"><span class="rs-sn">' + testFmt(t.unit, r.base.mean) + '</span><span class="rs-su">' + esc(unit) + '</span></div><p class="rs-how">' + esc(testStartHow(r)) + '</p>'
         : '<p class="rs-how rs-none">No number yet</p><p class="rs-how">Your first test day sets it.</p>')
       + (r.gap ? '<p class="rs-ask">Your two start days are too far apart. Do a third test day within 7 days.</p>' : '')

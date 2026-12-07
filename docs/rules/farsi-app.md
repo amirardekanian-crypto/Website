@@ -18,6 +18,9 @@ written from: [`scripts/i18n/BRIEF.md`](../../scripts/i18n/BRIEF.md).
   `focusTag_fa` or a cycle `name_fa` in place, `fwTitle()` reads no `title_fa`, and `faKeepNames()` hands every day and cycle
   name in the programme to `AAI18N.keepNames()`, so no word list turns one into Farsi ("Rebound", "Bedrock" are words in the
   lists). /program-engage writes no Farsi for them, `place_words.py` stops on a `focustags_fa`, `check_program.py` warns on one.
+- **A test's name stays English everywhere in the app** (Amir, 2026-12-07: *"در همه جای اپ اسم تست ها باید انگلیسی بماند"*),
+  Height too: the tests list, My results and the guide's title carry `translate="no"`, and a test card's name is an
+  `.item-name`. A test's `name_fa` in the course's `tests` is never shown.
 - **program.html stays written in English, and nothing in it is wrapped.** In Farsi `i18n.js` swaps each text node and
   each `placeholder` / `aria-label` / `title` / `alt` it has words for, as the app draws it, and mirrors every left/right
   rule of the page's style sheets in place (rtlcss's way). In English it sets nothing and returns. A new screen in

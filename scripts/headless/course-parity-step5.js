@@ -161,6 +161,17 @@ async function suite() {
         const w = await p.evaluate(() => ({ unit: (document.querySelector('#day-view .checklist-item[data-test-id="vj"] .tl-uw') || {}).textContent, res: (document.querySelector('#day-view .checklist-item[data-test-id="vj"] .tl-verdict') || {}).textContent,
           n: (document.querySelector('#day-view .checklist-item[data-test-id="vj"] .tl-n') || {}).textContent }));
         note('test-day-week', w.unit === 'سانتی‌متر' && w.res === 'عدد شروع شما', 'a test card in Farsi: the unit word and the first number: ' + JSON.stringify(w));
+        const nm = await p.evaluate(async () => {
+          const W = () => new Promise(r => setTimeout(r, 300)), fa = x => /[؀-ۿ]/.test(x || '');
+          closeHistorySheet(); openTestsPage(); await W();
+          const list = Array.from(document.querySelectorAll('#hist-overlay .ts-row b')).map(b => b.textContent);
+          openResultsPage(); await W();
+          const res = Array.from(document.querySelectorAll('#hist-overlay .rs-name')).map(b => b.textContent);
+          AAI18N.addFa({ [String(testListOf()[0].name)]: 'نام فارسی' }); openTestGuide(testListOf()[0].id); await W();
+          const guide = (document.querySelector('#hist-overlay .cs-name') || {}).textContent; closeHistorySheet();
+          return { list, res, guide, ok: list.length > 0 && res.length > 0 && !list.some(fa) && !res.some(fa) && !fa(guide) };
+        });
+        note('test-day-week', nm.ok, "a test's name stays English on a Farsi phone, in the list, My results and the guide, even when a word list has it (Amir, 2026-12-07): " + JSON.stringify(nm));
         note('test-day-week', p.errs.length === 0, 'no page errors in Farsi: ' + p.errs.slice(0, 3).join(' | '));
         await ctx.close();
       }

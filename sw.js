@@ -728,7 +728,8 @@
 // v334: program.html changed (2026-12-06, course move step 12, the side by side's bug E): a test card counts tries ("1 try", not "1 sets"), a course sheet is named by its own title for screen readers, and a new account sees no news from before it was made.
 // v335: program.html changed (2026-12-06, course move step 12, Amir's "Build A"): before the start Home is block 1's cover with Start week 1 today on it; i18n-fa.js ?v=66 (49-course-home-cover.json)
 // v336: program.html changed (2026-12-06, course move step 12, the walk in Farsi): the test day's sheet shows the warm-up its first line points to, headed Before you test; i18n-fa.js ?v=67 (50-course-fa-walk.json)
-const CACHE = 'aap-v336';
+// v337: program.html changed (2026-12-07, course move step 12): a test's name stays English everywhere (Amir), Height too
+const CACHE = 'aap-v337';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
