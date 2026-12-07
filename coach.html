@@ -12028,14 +12028,16 @@ const SPINE_ENTRY_COL = { 'sf:name': 'name', 'sf:aliases': 'aliases', 'sf:patter
   // stage65: the Farsi the course app reads (get_exercises_fa)
   'sf:steps_fa': 'steps_fa', 'sf:good_fa': 'cues_fa', 'sf:bad_fa': 'cues_fa', 'sf:purpose_fa': 'purpose_fa', 'sf:tennis_fa': 'tennis_fa',
   // stage134: the course's two lines (course move, step 7): the no-equipment swap (Spine ids, like alts) and the under-16 line, English and Farsi
-  'sf:no_equip': 'no_equip', 'sf:teen': 'teen', 'sf:teen_fa': 'teen_fa' };
+  'sf:no_equip': 'no_equip', 'sf:teen': 'teen', 'sf:teen_fa': 'teen_fa',
+  // stage141: the under-16 tag (allowed | limited | no), seen by every athlete; teen / teen_fa hold the condition for limited and no
+  'sf:u16': 'u16' };
 const SPINE_COACH_COL = { 'sf:sfr': 'sfr', sflag: 'flags', 'sf:credits': 'credits', 'sf:cost': 'cost', 'sf:notes': 'notes' };
 // What each column is called on screen (a clash message, the history list). A column not named here is
 // Claude's bookkeeping (links_before, suggested_changes …) and never shown.
 const SPINE_LABEL = { name: 'Name', aliases: 'Also written as', pattern: 'Pattern', video: 'Video', qualities: 'Qualities',
   purpose: 'Why it’s here', tennis: 'On court', steps: 'Steps', cues: 'Cues / Don’t',
   steps_fa: 'Steps (Farsi)', cues_fa: 'Cues (Farsi)', purpose_fa: 'Why it’s here (Farsi)', tennis_fa: 'On court (Farsi)', easier: 'Regressions', harder: 'Progressions',
-  no_equip: 'No equipment? Do this instead', teen: 'Under 16', teen_fa: 'Under 16 (Farsi)',
+  no_equip: 'No equipment? Do this instead', teen: 'Under 16: the condition', teen_fa: 'Under 16: the condition (Farsi)', u16: 'Under 16',
   alts: 'Alternatives', equipment: 'Equipment', loads: 'Body parts', impact: 'Impact', muscles: 'Muscles shown',
   status: 'Status', sfr: 'SFR rank', flags: 'Flags', credits: 'Counts toward', cost: 'Cost', notes: 'Notes' };
 function stableJson(v) {
@@ -12420,7 +12422,7 @@ async function spineSave(id, approve) {
     name: f('name').trim() || cur.name, aliases: spineCsv(f('aliases')), pattern: f('pattern') || null,
     steps_fa: stepsFa, cues_fa: (goodFa.length || badFa.length) ? { good: goodFa, bad: badFa } : null,
     purpose_fa: f('purpose_fa').trim() || null, tennis_fa: f('tennis_fa').trim() || null,
-    teen: f('teen').trim() || null, teen_fa: f('teen_fa').trim() || null, no_equip: links.no_equip,
+    teen: f('teen').trim() || null, teen_fa: f('teen_fa').trim() || null, u16: f('u16') || null, no_equip: links.no_equip,
     purpose: f('purpose').trim() || null, tennis: f('tennis').trim() || null, steps,
     cues: (good.length || badCues.length) ? { good, bad: badCues } : null,
     equipment: spineCsv(f('equipment')), loads: st.sload ? st.sload.split(',') : [],
@@ -12805,7 +12807,8 @@ function renderExercises() {
         <div>${lbl('Progressions: harder versions of the same movement (ids, or a name)')}<input data-sf="harder" list="spineIds" value="${esc((e.harder || []).join(', '))}" class="fld"></div>
         <div>${lbl('Alternatives: same movement, other equipment or machine (ids, or a name)')}<input data-sf="alts" list="spineIds" value="${esc((e.alts || []).join(', '))}" class="fld"></div>
         <div>${lbl('No equipment? Do this instead: what to do with none (ids, or a name; the course shows it as a swap)')}<input data-sf="no_equip" list="spineIds" value="${esc((e.no_equip || []).join(', '))}" class="fld"></div>
-        <div>${lbl('Under 16: allowed, capped (RPE 7 at most, 6 reps at least) or a swap; shown only on an under-16 account')}<input data-sf="teen" dir="auto" value="${esc(e.teen || '')}" class="fld"></div>
+        <div>${lbl('Under 16 · the tag every athlete sees, and the filter in Library → Exercises')}<select data-sf="u16" class="fld"><option value="">— not said yet —</option>${opts(['allowed', 'limited', 'no'], e.u16, id => ({ allowed: 'Allowed', limited: 'Limited: allowed with one condition', no: 'No: not under 16' })[id])}</select></div>
+        <div>${lbl('Under 16: the condition, for Limited or No only (e.g. “RPE 7 at most, at least 6 reps”, “Use Step-Off Landing instead”)')}<input data-sf="teen" dir="auto" value="${esc(e.teen || '')}" class="fld"></div>
         <div>${lbl('Equipment (comma)')}<input data-sf="equipment" value="${esc((e.equipment || []).join(', '))}" class="fld"></div>
       </div>
       ${ow.length ? `<p class="psub" style="margin:8px 0 0">Not linked back yet (links go both ways, CUE-4; Claude's /spine Upkeep adds the way back): ${ow.join(', ')}</p>` : ''}
@@ -12826,7 +12829,7 @@ function renderExercises() {
         <p class="sp-hint" style="margin:8px 0 2px">The course (/tennis/app/) reads these live. Change them with the English, in the same save.</p>
         ${lbl('Why it’s here (Farsi)')}${spineDraftNote(e, 'purpose_fa')}<textarea data-sf="purpose_fa" rows="2" dir="rtl" class="fld">${esc(e.purpose_fa || '')}</textarea>
         ${lbl('On court (Farsi)')}${spineDraftNote(e, 'tennis_fa')}<input data-sf="tennis_fa" dir="rtl" value="${esc(e.tennis_fa || '')}" class="fld">
-        ${lbl('Under 16 (Farsi)')}<input data-sf="teen_fa" dir="rtl" value="${esc(e.teen_fa || '')}" class="fld">
+        ${lbl('Under 16: the condition (Farsi)')}<input data-sf="teen_fa" dir="rtl" value="${esc(e.teen_fa || '')}" class="fld">
         ${lbl('How to do it (Farsi) · one step per line')}${spineDraftNote(e, 'steps_fa')}<textarea data-sf="steps_fa" rows="6" dir="rtl" class="fld">${esc((e.steps_fa || []).join('\n'))}</textarea>
         ${spineDraftNote(e, 'cues_fa')}
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 16px">
