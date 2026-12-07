@@ -172,6 +172,10 @@ async function suite() {
           return { list, res, guide, ok: list.length > 0 && res.length > 0 && !list.some(fa) && !res.some(fa) && !fa(guide) };
         });
         note('test-day-week', nm.ok, "a test's name stays English on a Farsi phone, in the list, My results and the guide, even when a word list has it (Amir, 2026-12-07): " + JSON.stringify(nm));
+        // the block-week walk (2026-12-07): a warm-up whose Farsi title took its place is still a warm-up; a work block's Farsi title is not
+        const pr = await p.evaluate(() => { const b = [{ title: 'Warm-Up (10 min)', title_fa: 'گرم کردن ویژه (۱۰ دقیقه)' }, { title: 'Main leg lift', title_fa: 'حرکت اصلی ویژه' }]; faTwins(b);
+          return [b[0].title, isPrepBlockTitle(b[0].title), blockCategory(b[0].title, 0), isPrepBlockTitle(b[1].title)]; });
+        note('test-day-week', pr[0] === 'گرم کردن ویژه (۱۰ دقیقه)' && pr[1] === true && pr[2] === 'block-warmup' && pr[3] === false, 'a Farsi warm-up title is still a warm-up (logging, the look, the day\'s chips), a Farsi work title is not: ' + JSON.stringify(pr));
         note('test-day-week', p.errs.length === 0, 'no page errors in Farsi: ' + p.errs.slice(0, 3).join(' | '));
         await ctx.close();
       }

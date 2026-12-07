@@ -9091,6 +9091,11 @@ function readPlanCopy(id) {
 // of the training Days and the name of the Cycles should be only in english like exercise names"). A `focusTag_fa` already written
 // is never shown.
 const FA_KEEP_KEYS = new Set(['focusTag', 'name']);
+// A block is a warm-up by its English title (isPrepBlockTitle()). Once its Farsi twin has taken the title's place, the Farsi words
+// no longer say "warm": each Farsi title that stood for a prep block is kept here, so the warm-up stays a warm-up on a Farsi phone
+// (2026-12-07, the block-week walk: the course's "گرم کردن" counted as work, the day's chips read Armour · Strength · Movement in
+// place of Strength · Armour · Muscle, and every check keyed on the warm-up, logging included, missed it).
+const FA_PREP_TITLES = new Set();
 function faTwins(d) {
   if (Array.isArray(d)) { d.forEach(faTwins); return d; }
   if (!d || typeof d !== 'object') return d;
@@ -9098,6 +9103,7 @@ function faTwins(d) {
     if (/_fa$/.test(k) || FA_KEEP_KEYS.has(k)) return;
     const t = d[k + '_fa'];
     const ok = typeof t === 'string' ? t.trim() !== '' : Array.isArray(t) && t.some(x => typeof x === 'string' && x.trim());
+    if (ok && k === 'title' && typeof t === 'string' && isPrepBlockTitle(d[k])) FA_PREP_TITLES.add(t.trim().toLowerCase());
     if (ok) d[k] = t;
     else if (d[k] && typeof d[k] === 'object') faTwins(d[k]);
   });
@@ -12526,6 +12532,7 @@ function countTotalUnits(day) {
 // does NOT contain 'prime', so the main-lift block is unaffected.
 function isPrepBlockTitle(title) {
   const t = (title || '').toLowerCase();
+  if (typeof FA_PREP_TITLES !== 'undefined' && FA_PREP_TITLES.has(t.trim())) return true;   // a Farsi title standing in for an English warm-up (faTwins()); the guard lets a checker lift this function alone
   return t.includes('warm')  || t.includes('mobility') || t.includes('activation') ||
          t.includes('cool')  || t.includes('prime')    || t.includes('prep');
 }

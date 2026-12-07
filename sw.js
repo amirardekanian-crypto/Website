@@ -730,7 +730,8 @@
 // v336: program.html changed (2026-12-06, course move step 12, the walk in Farsi): the test day's sheet shows the warm-up its first line points to, headed Before you test; i18n-fa.js ?v=67 (50-course-fa-walk.json)
 // v337: program.html changed (2026-12-07, course move step 12): a test's name stays English everywhere (Amir), Height too
 // v338: program.html changed (2026-12-07): the Under 16 chip in Library → Exercises and the tag's row on the About sheet (stage141, Amir's direction A); i18n-fa.js ?v=68 (51-u16-tag.json)
-const CACHE = 'aap-v338';
+// v339: program.html changed (2026-12-07): a warm-up whose Farsi title took its place is still a warm-up (FA_PREP_TITLES, the block-week walk); 
+const CACHE = 'aap-v339';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
