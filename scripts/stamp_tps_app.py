@@ -70,9 +70,17 @@ def shell_changed(index=None):
     return [name for name in SHELL if committed(name) != stored(name, index if name == 'index.html' else None)]
 
 
+def moved():
+    """The course moved into program.html (2026-12-07): index.html only redirects and sw.js is the old app's last worker.
+    Neither loads app.js or app.css any more, so there is nothing to stamp."""
+    return 'MOVED (course move' in read('index.html')
+
+
 def stamped():
     """index.html and sw.js as they should be, with every stamp current."""
     index = read('index.html')
+    if moved():
+        return {'index.html': index, 'sw.js': read('sw.js')}
     for name in ('app.css', 'app.js'):
         index = re.sub(r'(%s\?v=)[0-9a-f]+' % re.escape(name), lambda m: m.group(1) + short(stored(name), 8), index)
     sw = read('sw.js')
@@ -84,6 +92,8 @@ def stamped():
 
 def problems():
     found = []
+    if moved():
+        return found
     index = read('index.html')
     for name in ('app.css', 'app.js'):
         m = re.search(r'%s\?v=([0-9a-f]+)' % re.escape(name), index)

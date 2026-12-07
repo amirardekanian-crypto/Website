@@ -6,7 +6,7 @@ Results from the last run: 2026-12-06T18:00:44.474Z.
 
 **77 of 81 rows green, 4 red.**
 
-By status: exists 26, upgrade 24, build 25, stays 1, dev 3, drop 2.
+By status: exists 27, upgrade 24, build 24, stays 1, dev 3, drop 2.
 
 ## By plan step
 
@@ -148,7 +148,7 @@ Nothing.
 | DEMO-01 | A public demo with no sign-in: week 1, the broad jump test, three lessons, the start page,... | build | 8 | ✓ parity:demo-locks | green |
 | DEMO-02 | Selling inside the demo: the demo bar, the WhatsApp buy button with the message typed, the... | upgrade | 8 | ✓ parity:demo-buy<br>✓ parity:demo-dormant | green |
 | DEMO-03 | Plausible goals, demo only: Demo opened, failed, locked, buy; Tour opened, finished, skipp... | upgrade | 8 | ✓ parity:demo-events | green |
-| DEMO-04 | The links already out there keep working: /tennis/app/?demo=1 from /tennis/, index-fa.html... | build | 12 | – parity:old-links | red |
+| DEMO-04 | The links already out there keep working: /tennis/app/?demo=1 from /tennis/, index-fa.html... | exists | 12 | – parity:old-links | red |
 
 ## Look
 

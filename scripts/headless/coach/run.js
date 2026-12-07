@@ -4231,7 +4231,7 @@ S['levels-in-place'] = async (b) => {
 };
 
 // ── Buyer logins: the Testing app and Course tabs (audit MKT-6; pinned 2026-10-11 before the two copied blocks were merged) ───────────────────────
-for (const [tab, P, fn, table, urlPart] of [['course', 'tp', 'tps-login', 'tps_accounts', '/tennis/app/'], ['assess', 'as', 'assess-login', 'assess_accounts', '/tennis-testing/app/']]) {
+for (const [tab, P, fn, table, urlPart] of [['course', 'tp', 'tps-login', 'tps_accounts', '/program.html'], ['assess', 'as', 'assess-login', 'assess_accounts', '/tennis-testing/app/']]) {
   S['buyer-logins-' + tab] = async (b) => {
     const r = { id: 'buyer-logins-' + tab, title: `${tab === 'course' ? 'Course' : 'Testing app'} tab: create, copy, mark sent, change the password, revoke and restore a buyer's login, and a double tap`, checks: [] };
     const { page, log } = await L.openCoach(b, { hash: tab });

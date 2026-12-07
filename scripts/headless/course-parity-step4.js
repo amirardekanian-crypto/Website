@@ -41,7 +41,8 @@ function startContent() {
 function prog(H, version, lang) {
   const P = course(H, version || 'adult');
   P.start = startContent();
-  if (lang) P.athlete.lang = lang;
+  // English unless asked: a course programme with no athlete.lang opens in Farsi since the move (2026-12-07, planLangOf()), and these checks read English.
+  P.athlete.lang = lang || 'en';
   return P;
 }
 

@@ -63,7 +63,8 @@
   var chosen = get(LS);
   // No choice yet: the programme this phone last loaded says (plancache, the one saved plan: { id, at, data }).
   function athleteLang() {
-    try { var c = JSON.parse(get('plancache') || 'null'); return String(((c && c.data && c.data.athlete) || {}).lang || '').toLowerCase(); }
+    // The course's buyers' copies carry no athlete.lang and the course is Farsi: Farsi (the move, 2026-12-07; program.html's planLangOf()).
+    try { var c = JSON.parse(get('plancache') || 'null'), d = (c && c.data) || {}; return String((d.athlete || {}).lang || (d.start && d.start.safety ? 'fa' : '')).toLowerCase(); }
     catch (e) { return ''; }
   }
   // The guess for a stranger (the demo: window.IS_DEMO is set by program.html's first <head> script, before this file runs): the

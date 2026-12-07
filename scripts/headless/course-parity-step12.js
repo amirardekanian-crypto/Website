@@ -366,6 +366,39 @@ CHECKS12['weekly-doses'] = async () => { const a = await wd(), b = await check('
 const tr = viaTest('scripts/headless/tour.js', [[/the ring is a 2\.5 px outline/, 'a ring round the real control'], [/the tile is in the page flow/, 'follows the page'], [/set in Guided: the tile is the set step/, 'steps finished by doing them'], [/Guided opened/, 'opens Guided for real'],
   [/replay: the sheet closes/, 'replays from the guide'], [/reduced motion: the ring does not pulse/, 'reduced motion']]);
 CHECKS12['tour'] = async () => { const a = await tr(), b = await check('tour')(); return { pass: a.pass && b.pass, detail: a.detail + ' | ' + b.detail }; };
+// DEMO-04: the links already out there keep working after the move (2026-12-07). /tennis/app/ only redirects: ?demo=1 to the course demo (the
+// under-16 version when the phone had picked it), the bare address to program.html's sign-in, the last username carried, the old app's keys gone.
+// The product page, the Farsi home and the links page point straight at the demo.
+CHECKS12['old-links'] = async () => {
+  const L = require('./lib.js'), rows = [];
+  const note = (ok, d) => rows.push({ ok: !!ok, d });
+  const browser = await L.launch();
+  try {
+    const go = async (pathq, seed) => {
+      const ctx = await browser.newContext(), p = await ctx.newPage();
+      await p.route('**/program.html*', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>stub</title>' }));
+      await p.goto(L.BASE + '/robots.txt');
+      await p.evaluate(s => { localStorage.clear(); Object.entries(s || {}).forEach(([k, v]) => localStorage.setItem(k, v)); }, seed);
+      await p.goto(L.BASE + pathq, { waitUntil: 'domcontentloaded' });
+      await p.waitForURL(/program\.html/, { timeout: 8000 }).catch(() => {});
+      const url = p.url().replace(L.BASE, ''), ls = await p.evaluate(() => Object.assign({}, localStorage));
+      await ctx.close();
+      return { url, ls };
+    };
+    const a = await go('/tennis/app/?demo=1', { 'tps.prefs': '{"age":"u16"}', 'tps_last_user': 'made_up_buyer', 'tps-auth': '{}', 'tps.toured': '1' });
+    note(a.url === '/program.html?course=demo&v=u16&lang=fa', 'the demo link opens the course demo, under-16 version: ' + a.url);
+    note(a.ls.aa_last_user === 'made_up_buyer', 'the last username prefills the new sign-in');
+    note(!Object.keys(a.ls).some(k => /^tps/.test(k)), 'the old app\'s keys are gone: ' + Object.keys(a.ls).join(','));
+    const b = await go('/tennis/app/', {});
+    note(b.url === '/program.html?lang=fa', 'a buyer\'s link opens program.html in Farsi: ' + b.url);
+    for (const f of ['tennis/index.html', 'index-fa.html', 'links.html']) {
+      const t = fs.readFileSync(path.join(ROOT, f), 'utf8');
+      note(!/\/tennis\/app\//.test(t.replace(/<!--[\s\S]*?-->/g, '')) && /\/program\.html\?course=demo&amp;lang=fa/.test(t), f + ' links the demo in program.html');
+    }
+  } finally { await browser.close(); }
+  const bad = rows.filter(r => !r.ok);
+  return { pass: bad.length === 0, detail: bad.length ? `${bad.length} of ${rows.length} failed: ` + bad.map(r => r.d).join(' | ') : `ok, ${rows.length} facts` };
+};
 module.exports = { CHECKS12, blocks };
 
 if (require.main === module) {

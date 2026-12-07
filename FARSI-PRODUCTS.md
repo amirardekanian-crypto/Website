@@ -9,6 +9,14 @@ too, stays in CLAUDE.md → *Site layout*.
 
 ## The course app (`/tennis/app/`)
 
+> 🚚 **2026-12-07, Amir: "start the main move". The course lives in `program.html` now** (`docs/record/COURSE-MOVE-PLAN.md`, step 12).
+> `tennis/app/index.html` only redirects: `?demo=1` to `/program.html?course=demo&lang=fa` (`&v=u16` when the phone had picked the under-16
+> version), the bare address to `/program.html?lang=fa`, where a buyer signs in with the same username and password. `tennis/app/sw.js`
+> is the old app's last worker (clears its caches, takes itself off, reloads the window). The product page, `index-fa.html` and
+> `links.html` link the demo in `program.html` directly; coach.html's Course message sends the new link. `app.js`, `app.css` and
+> `lib/` stay unused in the folder, and `stamp_tps_app.py` checks nothing while `index.html` says MOVED. What follows is the old app,
+> kept as history.
+
 > ✅ **2026-10-02, Amir: this repo is the permanent home of the course app.** The private `tps-content` repo (built on his
 > laptop) is unreachable and out of date, and the course is meant to be open only to people who pay, with the data living
 > in Supabase. So: the **app shell** is edited here (`tennis/app/`, then `python scripts/stamp_tps_app.py`); the **lessons

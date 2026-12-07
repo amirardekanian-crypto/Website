@@ -143,6 +143,9 @@ async function openProgram(browser, opts = {}) {
     if (!fresh) { localStorage.setItem(id + '_welcomed', '1'); localStorage.setItem('a2hs_dismissed_v1', '1'); }
     if (dark) localStorage.setItem('dark_mode', '1');
     Object.entries(seed).forEach(([k, v]) => localStorage.setItem(id + k, typeof v === 'string' ? v : JSON.stringify(v)));
+    // A made-up course programme with no athlete.lang opens in Farsi since the move (2026-12-07, planLangOf()); the checks written before it
+    // read English, so this phone picks English unless the programme or the check says otherwise.
+    if (prog && prog.start && prog.start.safety && !(prog.athlete || {}).lang && !localStorage.getItem('aa_lang')) localStorage.setItem('aa_lang', 'en');
   }, [opts.prog || fixture(), ID, opts.spine || SPINE, opts.hist || HISTORY, !!opts.dark, opts.seed || {}, opts.stub || {}, !!opts.fresh]);
   await p.goto(BASE + '/program.html' + (opts.query || ''), { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => document.getElementById('loading') && document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 });

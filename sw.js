@@ -734,7 +734,8 @@
 // v340: program.html changed (2026-12-07): the test day's ready list keeps the under-16 ticks for under-16s and shows the junior lines as notes (readyU16, readyJunior, stage146); a time or distance dose reads "30 s", "15 m"; i18n-fa ?v=69.
 // v341: program.html changed (2026-12-07): a day's total counts warm-up sets the way the cards count them (no more "22 of 17 sets"); the send line repaints once a record is saved; the install offer waits for an achievement moment; the weeks grid reloads after a save; the safety tour bubble points at the Yes tile; the partial-stop line and the week note header wrap on a phone.
 // v342: program.html changed (2026-12-07): Amir's nine picks after the new-customer walk: a course buyer is promised no coach reading their efforts (Done · save, "25 sessions"); the orange tip sits under its row; the note dot is explained once; notifications read Off after a no; the session habit shows the day's real time; the doctor's question sits under the safety list (stage148); i18n-fa ?v=70.
-const CACHE = 'aap-v342';
+// v343: program.html changed (2026-12-07): the course move. A course programme with no athlete.lang opens in Farsi (planLangOf(), i18n.js ?v=19), so a buyer who came from the Farsi-only old app never lands in English; /tennis/app/ only redirects here.
+const CACHE = 'aap-v343';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -780,7 +781,7 @@ const SHELL = [
   '/assets/js/between-sets.js',
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
-  '/assets/js/i18n.js?v=18',
+  '/assets/js/i18n.js?v=19',
   '/assets/js/i18n-fa.js?v=70',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.

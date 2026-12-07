@@ -1214,8 +1214,8 @@
    "what": "The links already out there keep working: /tennis/app/?demo=1 from /tennis/, index-fa.html, links.html and Instagram, and /tennis/app/ for buyers",
    "covers": [],
    "course": "FARSI-PRODUCTS.md (where the demo is linked)",
-   "home": "Redirects to program.html's course demo and sign-in",
-   "status": "build",
+   "home": "tennis/app/index.html only redirects (built 2026-12-07, the move): ?demo=1 to program.html?course=demo&lang=fa (&v=u16 when the phone had picked it), the bare address to program.html?lang=fa; tennis/app/sw.js is the old app's last worker; the product page, index-fa.html and links.html link the demo directly",
+   "status": "exists",
    "step": 12,
    "checks": [
     "parity:old-links"

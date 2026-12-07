@@ -192,7 +192,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=70"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=70"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -9378,7 +9378,7 @@ async function _resumeSync() {
         return;
       }
       savePlanCopy(PLAN_OFFLINE.id, res.data);
-      if (window.AAI18N) AAI18N.adopt(((res.data || {}).athlete || {}).lang, false);   // the app in Farsi: kept for the next open, never a reload here
+      if (window.AAI18N) AAI18N.adopt(planLangOf(res.data), false);   // the app in Farsi: kept for the next open, never a reload here
       paintPlanOffline(JSON.stringify(res.data) === PLAN_OFFLINE.raw ? 'hide' : 'changed');
     }
     const pulled = await _pullOnce(_sbKey);
@@ -9591,7 +9591,7 @@ setTimeout(() => bootStuck('nothing answered in ' + Math.round(BOOT_CEILING_MS /
         savePlanCopy(clientId, DATA);
         // The app in Farsi (assets/js/i18n.js): once the switch is for everyone, a phone that never chose opens in the language of the
         // athlete's intake form (athlete.lang). This is the first open with no saved plan, so nothing is under way: a reload is safe.
-        if (window.AAI18N) AAI18N.adopt((DATA.athlete || {}).lang, true);
+        if (window.AAI18N) AAI18N.adopt(planLangOf(DATA), true);
       }
     }
   } catch (e) { /* offline or rejected — the fallbacks below cover it */ }
@@ -20144,6 +20144,9 @@ function versionDoorHTML() {
 // (setupCloudBackup()). The coach's preview writes nothing (the answer lives in memory for that page); the demo keeps it on the phone, as it keeps everything.
 // openDayView() asks startGate() first, so Next up, a day row, Guided, a deep link and a Library door all meet the gate the same way. Days the athlete is
 // already in the middle of are never stopped (activeDayId()). Content words are `start.*` and its `_fa` twins (faTwins()); every other word is the app's.
+// The language a programme asks for: its athlete.lang, and for the course, which is Farsi and whose buyers' copies carry none, Farsi (the move,
+// 2026-12-07: a buyer who came from the Farsi-only old app must not open in English from the Home Screen). The same fallback is in i18n.js's athleteLang().
+function planLangOf(d) { d = d || {}; const l = (d.athlete || {}).lang; return l || (d.start && typeof d.start === 'object' && d.start.safety ? 'fa' : l); }
 function startOf() { const s = typeof DATA !== 'undefined' && DATA && DATA.start; return s && typeof s === 'object' && s.safety && typeof s.safety === 'object' ? s : null; }
 function courseEdition() { return !!startOf(); }
 function _csList(x) { return Array.isArray(x) ? x.filter(t => typeof t === 'string' && t.trim()) : []; }
