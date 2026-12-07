@@ -138,3 +138,13 @@ of the day, as now) / b (a finish screen: the day's picture, a big tick, four nu
 and Done; recommended) / c (two steps). After Done is the same for all three. Nothing that works today changes: the outbox,
 Done needing the effort, one session at a time, the two-tap Finish early and Reset, the rest's timestamp clock, wake lock,
 sound and 10-second push, a tick never opening the rest, the readiness check on Start, no load suggestion on the card.
+
+**7. Round 4 answers** (2026-12-07): *"b, b, b."* During the session a black bar at the bottom where the tab bar was
+(clock, sets done with a line, Pause, Rest, ⋯); the rest timer a half sheet from the bottom that swipes down into that bar
+(and is Guided's rest, with the set log in it); the finish a finish screen (the day's picture, a big tick, four numbers,
+the ten effort keys from blue to orange, the note, Done), with the same after-Done screen as drawn.
+
+**Asked in round 5, the exercise page** (same board, `board/expage5.py`; the body is the app's own muscle map, lit in the
+kind's colours): a (today's bands redrawn, a card per question, Amir's reason black and signed on top) / b (one page with the
+video on top and three tabs, How · Why · History, so the card's ⓘ, How to do it and Your history open the same page at their
+own tab; recommended) / c (cards you swipe, one question each). Also: if b, is the video always on top or only on How?
