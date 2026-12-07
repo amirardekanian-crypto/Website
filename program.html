@@ -676,6 +676,10 @@
   .wn-count { margin-left: auto; color: var(--grey-text); letter-spacing: .08em; white-space: nowrap; }
   .wn-count:empty { display: none; }
   .wn-count.all { color: var(--green-ink); }
+  /* A long week name ("Week 1 · Learn the moves") stays on one line; the door and the count go to the next row when they do not fit beside it,
+     instead of squeezing the name into three lines (the new-customer walk, 2026-12-07) */
+  .wn-kick { flex-wrap: wrap; row-gap: 6px; }
+  .wn-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .wn-hi { margin: 14px 0 0; font: 500 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--grey-text); }
   .wn-head { margin: 12px 0 0; font: 900 var(--fs-head)/1.08 'Barlow Condensed', sans-serif; color: var(--grey-dark);
     text-wrap: balance; overflow-wrap: break-word; }
@@ -4033,7 +4037,10 @@
   /* in progress: IN PROGRESS over the count, Finish early (outlined grey: it ends the session, two taps) on the right */
   :where(#day-view) .session-confirm.partial { flex-direction: row; align-items: center; gap: 12px; margin: 28px var(--g) 8px; padding-top: 16px;
     border-top: 1px solid var(--hair); }
-  :where(#day-view) .session-confirm.partial .confirm-body { flex: 1; }
+  :where(#day-view) .session-confirm.partial .confirm-body { flex: 1; min-width: 0; }
+  /* the armed "Tap again to stop here" is wider than Stop here: the count wraps beside it instead of running under it (new-customer walk, 2026-12-07) */
+  :where(#day-view) .session-confirm.partial .confirm-count { white-space: normal; }
+  :where(#day-view) .session-confirm.partial .confirm-foot { flex-shrink: 0; }
   :where(#day-view) .session-confirm.partial .confirm-top { flex-direction: column; align-items: flex-start; gap: 4px; }
   :where(#day-view) .session-confirm.partial .confirm-bar { display: none; }
   :where(#day-view) .session-confirm .confirm-text { font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.4px; text-transform: uppercase; color: var(--green-ink); }
@@ -9009,6 +9016,9 @@ async function _replayQueue() {
 function _paintSent(entry) {
   try { if (entry && entry.p_day != null && document.getElementById('send-status-' + entry.p_day)) paintSendStatus(String(entry.p_day)); } catch (e) {}
   careerSessionSaved(entry);   // Career Mode: the session is on the server now, so what it earned is the server's to confirm
+  // Progress → Your weeks reads the server (get_five_weeks()); it was read at the open only, so today's square stayed empty until the next
+  // open (the new-customer walk, 2026-12-07). One read a moment later, for a burst of saves.
+  clearTimeout(_paintSent._fw); _paintSent._fw = setTimeout(() => { try { loadFiveWeeks(); } catch (e) { /* the next open reads it */ } }, 1500);
 }
 // The phone's own list of the sessions it finished, "day|YYYY-MM-DD", the last 60. It syncs with
 // the progress (a union, mergeStoredValue()), so coach.html's syncGapsOf() can name a session the
@@ -10569,7 +10579,10 @@ function onbTarget(k, ctx, day, content, t, o) {
   const $ = id => document.getElementById(id), q = (r, s) => r && r.querySelector(s);
   if (ctx === 'gate') {
     const b = k === 'c-safe' ? $('cs-none') : k === 'c-run' ? q($('hist-overlay'), '#cs-startrun:not([data-restart])') : null;
-    return b ? { at: b, ring: b, args: [] } : null;
+    // The safety question's tile goes under BOTH answers, the ring still on None of these (the new-customer walk, 2026-12-07: under the
+    // first one it split None of these from Yes, one is). No notch: it would point at Yes, one is.
+    const yes = k === 'c-safe' && $('cs-yes');
+    return b ? (yes ? { at: yes, ring: b, args: [], nn: true } : { at: b, ring: b, args: [] }) : null;
   }
   if (ctx === 'rest') {
     const guided = typeof timerOnComplete !== 'undefined' && !!timerOnComplete;
@@ -12502,15 +12515,17 @@ function renderHome() {
 // circuits and simple exercises count as 1 unit each. The session bar fills
 // proportionally as each individual set is checked, so partial completion
 // (e.g. 2 of 4 sets) still shows progress.
+// Counted exactly as renderExercise() draws the cards and getDayCompletion() counts them: a circuit is one unit, every other card its
+// data-sets (a test card its tries). Until 2026-12-07 a non-standard card was always 1, but a warm-up row carries data-sets too, so a course
+// warm-up line with sets ("Short Foot Hold 5 × 5 s") counted 5 done against 1 in the total: Gym A read "22 of 17 sets, warm-up left" and could
+// never be all done (the new-customer walk). A 1:1 warm-up row has no sets, so it counts 1 either way.
 function countTotalUnits(day) {
   let total = 0;
   (day.blocks || []).forEach(b => {
     (b.exercises || []).forEach(ex => {
-      if (ex.type === 'standard') {
-        total += (parseInt(rxOf(ex).sets, 10) || 1);
-      } else {
-        total += 1;
-      }
+      if (ex.type === 'circuit') { total += 1; return; }
+      const t = ex.type === 'standard' && ex.testId && testOf(ex.testId);
+      total += t ? testTries(t) : (parseInt(rxOf(ex).sets, 10) || 1);
     });
   });
   return total;
@@ -26655,6 +26670,7 @@ function paintSendStatus(day) {
     el.innerHTML = pend && pend.err === 'http'
       ? 'Saved on your phone. It didn’t reach your coach yet. <button type="button" class="send-retry" onclick="flushOutbox()">Try again</button>'
       : 'Saved on your phone. It goes to your coach when you have signal.';
+    if (!pend && recWait) healRecordSoon(day);
   } else if (sentNow) {
     el.className = 'send-session-status success';
     el.textContent = '✓ With your coach · ' + formatSentTime(sentAt);
@@ -26668,6 +26684,19 @@ function paintSendStatus(day) {
     el.className = 'send-session-status';
     el.textContent = '';
   }
+}
+// Only the session record waits (the email went) and the phone is online: send the queue again shortly and repaint, at most 3 times a load.
+// The new-customer walk (2026-12-07) finished online and the line kept "when you have signal" until the next open, though the server had the
+// session: a later save of the record (the rating, a note) sat in the queue with nothing to send it until the next open or the next email.
+let _healT = null, _healN = 0;
+function healRecordSoon(day) {
+  if (_healT || _healN >= 3 || navigator.onLine === false || window.IS_DEMO || window.IS_PREVIEW) return;
+  _healN++;
+  _healT = setTimeout(async () => {
+    _healT = null;
+    try { await _replayQueue(); } catch (e) { /* still queued: the next open sends it */ }
+    paintSendStatus(day);
+  }, 3000);
 }
 // Is this day's session record still waiting in the queue (_csq) on this phone? The same session key the queue uses.
 function recordWaiting(day) {
@@ -28917,6 +28946,7 @@ function maybeOfferInstall() {
   if (!hasFinishedASession()) return;
   const dv = document.getElementById('day-view');
   if (dv && !dv.hidden) { maybeOfferInstall.waiting = true; return; }   // a day is open: the finish card (Your rating, Reset session) is under it. Ask on the way home
+  if (document.querySelector('.hl-moment')) { maybeOfferInstall.waiting = true; return; }   // an achievement is up: ask once it closes (dropMoment()). The new-customer walk, 2026-12-07: the sheet covered Share it
   maybeOfferInstall.waiting = false;
   showInstallOffer();
 }
@@ -33303,6 +33333,7 @@ function openMoment(o) {
   if (window.IS_PREVIEW || !o || !o.specs || !o.specs.length) return;
   closeMoment();
   _rwOpened = true;
+  if (document.querySelector('.a2hs-toast')) { closeInstallOffer(); if (window.maybeOfferInstall) maybeOfferInstall.waiting = true; }   // one thing at a time: the install ask comes back after
   const el = document.createElement('div');
   el.className = 'hl-moment';
   el._onClose = typeof o.onClose === 'function' ? o.onClose : null;
@@ -33365,6 +33396,7 @@ function dropMoment(keepGuard) {
     const f = el._onClose;
     el.remove(); if (!keepGuard) navSync();
     if (f) { try { f(); } catch (e) { /* a callback never keeps a moment open */ } }
+    if (window.maybeOfferInstall && maybeOfferInstall.waiting) setTimeout(() => { if (!document.querySelector('.hl-moment')) maybeOfferInstall(); }, 900);   // the install ask that waited for it
   }
 }
 window.openMoment = openMoment;

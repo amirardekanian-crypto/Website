@@ -783,6 +783,25 @@ async function suite() {
         note('card-test-link', (await p2.evaluate(() => document.querySelectorAll('#day-view .tg-link, #day-view .tg-link-w').length)) === 0, 'a 1:1 programme draws no link');
         await c2.close();
       }
+      // ── a warm-up line with sets counts the same in the day's total as in what is done (the new-customer walk, 2026-12-07: Gym A read
+      //    "22 of 17 sets, warm-up left" and could never be all done, because countTotalUnits() counted a warm-up row as 1 and the cards by their sets) ──
+      {
+        const P = tprog(H, { week: 4, noTests: true });
+        const d0 = P.workouts.days[0];
+        d0.blocks.unshift({ title: 'Warm-up', exercises: [
+          { name: 'Short Foot Hold', type: 'simple', warmup: true, rx: { sets: 5, reps: 5 } },
+          { name: 'A-Skip', type: 'simple', warmup: true, rx: { sets: 2, reps: 10 } },
+          { name: 'Leg Swings', type: 'simple', warmup: true, rx: { reps: 8 } }] });
+        const { ctx, p } = await open({ prog: P });
+        await ready(p);
+        const r = await p.evaluate(id => {
+          const cards = Array.from(document.querySelectorAll('.checklist-item[data-day="' + id + '"]'));
+          const units = cards.reduce((t, c) => t + (c.classList.contains('round-group') || !c.dataset.sets ? 1 : (parseInt(c.dataset.sets, 10) || 1)), 0);
+          return { total: dayTotals[id], units, cards: cards.length };
+        }, String(d0.id));
+        note('warmup-sets-count', r.cards > 3 && r.total === r.units, 'the day total equals what its cards count (5 + 2 + 1 for the warm-up): ' + JSON.stringify(r));
+        await ctx.close();
+      }
     } finally { await browser.close(); }
     return R;
   })();
@@ -799,7 +818,7 @@ function check(name) {
   };
 }
 
-const NAMES = ['test-day-week', 'test-guide', 'results-entry', 'yoyo-player', 'test-walls', 'test-dormant', 'handbook', 'tests-list', 'results-print', 'baseline-week0', 'height-record', 'ceiling-bw-ratio', 'card-test-link', 'tests-merge'];
+const NAMES = ['test-day-week', 'test-guide', 'results-entry', 'yoyo-player', 'test-walls', 'test-dormant', 'handbook', 'tests-list', 'results-print', 'baseline-week0', 'height-record', 'ceiling-bw-ratio', 'card-test-link', 'tests-merge', 'warmup-sets-count'];
 const CHECKS5 = {};
 NAMES.forEach(n => { CHECKS5[n] = check(n); });
 module.exports = { CHECKS5, tprog, testsContent };

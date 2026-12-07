@@ -732,7 +732,8 @@
 // v338: program.html changed (2026-12-07): the Under 16 chip in Library → Exercises and the tag's row on the About sheet (stage141, Amir's direction A); i18n-fa.js ?v=68 (51-u16-tag.json)
 // v339: program.html changed (2026-12-07): a warm-up whose Farsi title took its place is still a warm-up (FA_PREP_TITLES, the block-week walk); 
 // v340: program.html changed (2026-12-07): the test day's ready list keeps the under-16 ticks for under-16s and shows the junior lines as notes (readyU16, readyJunior, stage146); a time or distance dose reads "30 s", "15 m"; i18n-fa ?v=69.
-const CACHE = 'aap-v340';
+// v341: program.html changed (2026-12-07): a day's total counts warm-up sets the way the cards count them (no more "22 of 17 sets"); the send line repaints once a record is saved; the install offer waits for an achievement moment; the weeks grid reloads after a save; the safety tour bubble points at the Yes tile; the partial-stop line and the week note header wrap on a phone.
+const CACHE = 'aap-v341';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
