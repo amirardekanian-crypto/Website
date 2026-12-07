@@ -1,5 +1,5 @@
 {
-  "area": "Trust fixes (Amir, 2026-12-07): assisted lifts (their weight is help, so less is better: the Assisted lifts section on Records, the History door and sheet words), the trust label on an automatic record's row, the Records door to a lift's History, and the perfect day that leaves the session out (stage151). New text, so formal شما. Drafts until Amir has read them.",
+  "area": "Trust fixes (Amir, 2026-12-07): assisted lifts (their weight is help, so less is better: the Assisted lifts section on Records, the History door and sheet words), the trust label on an automatic record's row, the Records door to a lift's History, the perfect day that leaves the session out (stage151), the pain card's door and sheet, and the habit lines for under-18s and under-16s. New text, so formal شما. Drafts until Amir has read them.",
   "exact": {
     "Assisted lifts": "حرکت‌های کمکی",
     "The weight on these is help, so less is better. Your best is the least help you have used.": "وزنه‌ای که روی این حرکت‌ها می‌بینید کمک است، پس کمتر بهتر است. بهترین شما کمترین کمکی است که تا حالا گرفته‌اید.",
@@ -8,7 +8,11 @@
     "Least help, plates": "کمترین کمک، پلیت",
     "Every session of this lift": "هر جلسهٔ این حرکت",
     "A day where every habit on your list but the session is done is a": "روزی که همهٔ عادت‌های لیست، به‌جز جلسهٔ تمرین، انجام شده باشد یک",
-    "The session pays its own XP, so a rest day can be perfect too.": "جلسهٔ تمرین XP خودش را جدا می‌دهد، پس روز استراحت هم می‌تواند روز کامل باشد."
+    "The session pays its own XP, so a rest day can be perfect too.": "جلسهٔ تمرین XP خودش را جدا می‌دهد، پس روز استراحت هم می‌تواند روز کامل باشد.",
+    "What to do about pain": "اگر درد داشتید چه کنید",
+    "On WhatsApp, with the day.": "در واتس‌اپ، با اسم روز.",
+    "Only what your doctor gave you": "فقط چیزی که پزشک‌تان داده",
+    "7.5 hours ticks it · aim for 9 at your age": "۷٫۵ ساعت تیکش را می‌زند · در سن شما ۹ ساعت بهتر است"
   },
   "patterns": [
     [

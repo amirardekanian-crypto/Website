@@ -1160,9 +1160,13 @@ needed — the past card reuses the same fields every cycle card uses.
 ### `notes` — Coaching Notes
 
 Each card is `{ icon, title, body }`, plus an optional **`tags`** array (2026-09-26) that the app
-never shows: the obligation keys the card carries (`pain-ladder`, `film`, `weigh-in`,
+never shows as words: the obligation keys the card carries (`pain-ladder`, `film`, `weigh-in`,
 `low-readiness`, …), so `scripts/check_program.py` can confirm every note the spec's `obligations:`
 list requires is really there. coach.html doesn't edit notes cards, so the tags stay put.
+**Two tags the app reads** (2026-12-07, trust fix 3): a card tagged `pain-ladder` or `modification-menu`
+is the athlete's pain card. The day cover's *If something feels wrong* opens it (with the WhatsApp row
+under it), and so does a door under the finish card's Pain chip (`painCards()`, `openPainCard()`). With
+no such card, the cover row writes to Amir on WhatsApp as before.
 
 `card.body` renders as **HTML, not escaped plain text** — write it as 2–4 short `<p>`
 paragraphs, and use a `<ul><li>` list for anything enumerable (rules, steps, a keep/cut/skip

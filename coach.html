@@ -2387,6 +2387,11 @@ function partialLabel(s) { const m = String(s || '').match(/\)\s*·\s*([^·]+)$/
 // A "Note:" line with nothing after it is not a note (two old sessions carry one): it is not something to read.
 function sessionHasNote(s) { return !!((s.day_note && s.day_note.trim()) || (s.summary && /\n\s+Note:[ \t]*\S/.test(s.summary))); }
 function sessionNeedsReply(s) { return sessionHasNote(s) && (s.coach_status || 'new') === 'new'; }
+// A session the athlete stopped early because of PAIN (the finish card's Pain chip, "Partial (8 of 19 sets/units done) · Pain"). It reaches Needs you
+// whether or not they typed a note (Amir, 2026-12-07, trust fix 3: it showed only as "Partial · pain" on the day). It clears the way a note does:
+// opening the day (autoReadSession()) or Mark read writes coach_status 'read'.
+function sessionPainStop(s) { return isPartialStatus(s && s.status) && /·\s*pain\s*$/i.test(String((s && s.status) || '').trim()); }
+function sessionNeedsPainLook(s) { return sessionPainStop(s) && (s.coach_status || 'new') === 'new'; }
 // When a session's note reached the server, as a day in the coach's own time zone: the row's updated_at
 // (save_session stamps it on every save, and the coach marking a note read does not touch it). A note's age
 // is counted from here, not from the day the athlete trained: a phone that syncs a fortnight late delivers
@@ -3533,6 +3538,7 @@ function assemble() {
     a.needReplyRecent = a.needReplySessions.filter(s => noteArrivedOn(s) >= cut);
     a.needReplyStale = a.needReplySessions.length - a.needReplyRecent.length;
     a.toReply = a.needReplyRecent.length;
+    a.painRecent = a.sessions.filter(sessionNeedsPainLook).filter(s => noteArrivedOn(s) >= cut).sort(byArrival);   // stopped with pain (trust fix 3)
     const t = todayKey();
     a.habToday = !!a.habDays[t];
     a.hab7 = 0; for (let i = 0; i < 7; i++) if (a.habDays[addDays(t, -i)]) a.hab7++;
@@ -3570,6 +3576,9 @@ function reasonsOf(a) {
   a.lapsed = false;
   if (SYSTEM_IDS.includes(a.id) || a.id === AMIR_ATHLETE_ID) return out;
   const n = a.needReplyRecent ? a.needReplyRecent.length : 0;
+  // A session stopped with pain comes first, above a note (Amir, 2026-12-07, trust fix 3): it is a safety question. Kept for a paused athlete too.
+  const pn = a.painRecent ? a.painRecent.length : 0;
+  if (pn) add('pain', 'warn', pn === 1 ? `stopped with pain — Day ${a.painRecent[0].day}` : `${pn} sessions stopped with pain — latest Day ${a.painRecent[0].day}`, 120 + pn, 'work');
   if (n) add('note', 'warn', n + ' note' + (n === 1 ? '' : 's') + ' to read', 100 + n, 'work');
   if (a.syncGaps && a.syncGaps.length) {
     const g = a.syncGaps[0];
@@ -4699,13 +4708,15 @@ function needPanelHtml() {
     .sort((x, y) => rosterAttention(y) - rosterAttention(x) || x.name.localeCompare(y.name));
   const row = a => {
     const top = a.reasons[0];
-    const note = top.key === 'note' && a.needReplyRecent[0];
+    const pain = top.key === 'pain' && a.painRecent[0];   // stopped with pain (trust fix 3): the row opens that day, and Mark read clears it
+    const note = pain || (top.key === 'note' && a.needReplyRecent[0]);
     const go = note ? `openAthlete(${jsq(a.id)},'work',${Number(note.day)},${jsq(note.completed_on)})`
                     : `openAthlete(${jsq(a.id)},${jsq(top.sub)})`;
-    const say = note ? `Day ${note.day} note: “${sessionNoteText(note)}”` : top.text;
+    const say = pain ? `Day ${note.day} stopped with pain` + (sessionHasNote(note) ? `: “${sessionNoteText(note)}”` : '')
+              : note ? `Day ${note.day} note: “${sessionNoteText(note)}”` : top.text;
     const more = a.reasons.slice(1).map(r => r.text).join(' · ');
-    // Clay is for a note or a sync problem only (2026-11-23): every other reason is grey and plain, whatever tone reasonsOf() gives it.
-    const clay = top.key === 'note' || top.key === 'sync';
+    // Clay is for pain, a note or a sync problem only (2026-11-23): every other reason is grey and plain, whatever tone reasonsOf() gives it.
+    const clay = top.key === 'pain' || top.key === 'note' || top.key === 'sync';
     const dot = `<span class="dot ${clay ? 'clay' : 'grey'}"></span>`;
     const body = `<span class="b"><span class="l1"><span class="n">${esc(a.name)}</span> <span class="r1${clay ? ' warn' : ''}">${esc(say)}</span></span>${more ? `<span class="s more">${esc(more)}</span>` : ''}</span>`;
     const wa = NEED_WA_KEYS.includes(top.key) ? waLink(a.contact && a.contact.whatsapp) : '';
@@ -4713,7 +4724,7 @@ function needPanelHtml() {
     if (note) {
       // A note that needs no action can be cleared from here (audit FLOW-7, 2026-10-11): Mark read marks the one quoted, then the row shows the
       // next, or goes. The row is a box with buttons (a button inside a button is not valid), so the words are the left part.
-      acts = `<button class="btn sm" onclick="markNoteRead(${jsq(a.id)}, ${Number(note.day)}, ${jsq(note.completed_on)})" title="Clear this note without opening ${esc(a.name)}">Mark read</button>
+      acts = `<button class="btn sm" onclick="markNoteRead(${jsq(a.id)}, ${Number(note.day)}, ${jsq(note.completed_on)})" title="Clear this ${pain ? 'pain stop' : 'note'} without opening ${esc(a.name)}">Mark read</button>
         <button class="btn sm" onclick="${go}">Open day</button>`;
     } else if (wa) {
       acts = `<a class="btn sm" target="_blank" rel="noopener" href="${esc(wa)}" title="Open a WhatsApp chat with ${esc(a.name)}">WhatsApp ↗</a>`;
@@ -7119,7 +7130,7 @@ let _workOpen = {};       // day number → is the card expanded
 // stays. Nothing in the demo. A set of keys in flight keeps a second open from marking it twice.
 const _autoReadBusy = new Set();
 function autoReadSession(s) {
-  if (DEMO || !s || !sessionNeedsReply(s)) return;
+  if (DEMO || !s || !(sessionNeedsReply(s) || sessionNeedsPainLook(s))) return;   // a pain stop clears the same way (trust fix 3)
   const k = histKey(s);
   if (_autoReadBusy.has(k)) return;
   _autoReadBusy.add(k);
@@ -8598,7 +8609,9 @@ function needsLineHtml(a) {
     return `<a class="dn-row warn dn-note${isFirst && j === 0 ? ' primary' : ''}" href="#a/${encodeURIComponent(a.id)}/work" onclick="return openNote(${jsq(a.id)}, ${Number(s.day)}, ${jsq(s.completed_on)})" title="Open Day ${esc(s.day)}, ${esc(prettyDate(s.completed_on))}">${aIco('msg')}<span class="dn-t">Note · Day ${esc(s.day)} · ${esc(dayMonth(s.completed_on))}${old}<small dir="auto">“${esc(short)}”</small></span></a>`;
   }).reduce((html, row, j) => html + (j === NOTE_ROWS ? `<details class="dn-more" id="dnMore"><summary>${notes.length - NOTE_ROWS} more note${notes.length - NOTE_ROWS === 1 ? '' : 's'}</summary>` : '') + row, '')
     + (notes.length > NOTE_ROWS ? '</details>' : '');
-  const rows = need.map((r, i) => r.key === 'note' && notes.length ? noteRows(i === first) : `<a class="dn-row${r.tone === 'warn' ? ' warn' : ''}${i === first ? ' primary' : ''}" href="#a/${encodeURIComponent(a.id)}/${encodeURIComponent(r.sub || 'file')}">${aIco(icoOf(r))}<span class="dn-t">${esc(String(r.text).charAt(0).toUpperCase() + String(r.text).slice(1))}</span></a>`).join('')
+  // A pain stop (trust fix 3) opens the session it names, the way a note row does.
+  const painRow = (r, i) => { const s = a.painRecent[0]; return `<a class="dn-row warn${i === first ? ' primary' : ''}" href="#a/${encodeURIComponent(a.id)}/work" onclick="return openNote(${jsq(a.id)}, ${Number(s.day)}, ${jsq(s.completed_on)})" title="Open Day ${esc(s.day)}, ${esc(prettyDate(s.completed_on))}">${aIco('alert')}<span class="dn-t">${esc(String(r.text).charAt(0).toUpperCase() + String(r.text).slice(1))}<small>${esc(prettyDate(s.completed_on))}</small></span></a>`; };
+  const rows = need.map((r, i) => r.key === 'pain' && a.painRecent && a.painRecent.length ? painRow(r, i) : r.key === 'note' && notes.length ? noteRows(i === first) : `<a class="dn-row${r.tone === 'warn' ? ' warn' : ''}${i === first ? ' primary' : ''}" href="#a/${encodeURIComponent(a.id)}/${encodeURIComponent(r.sub || 'file')}">${aIco(icoOf(r))}<span class="dn-t">${esc(String(r.text).charAt(0).toUpperCase() + String(r.text).slice(1))}</span></a>`).join('')
     // Older notes alone give no reason (reasonsOf() counts the last NEEDS_WINDOW_DAYS days), but Mark all read counts them: they are listed too.
     + (need.some(r => r.key === 'note') ? '' : noteRows(first === -1));
   const wa = noNum ? `<a class="dn-row" href="#a/${encodeURIComponent(a.id)}/file">${aIco('msg')}<span class="dn-t">Add their WhatsApp<small>No number saved</small></span></a>` : '';
@@ -8696,7 +8709,7 @@ async function renderDetail(athleteId, sub) {
       ${cycleBox || needBox ? `<div class="dh-main${cycleBox && needBox ? '' : ' one'}">${cycleBox}${needBox}</div>` : ''}
     </div>
     <div class="subrail">${SUBTABS.filter(t => has[t.id]).map(t => {
-        const n = t.id === 'work' ? a.needReplyRecent.length : 0;
+        const n = t.id === 'work' ? new Set(a.needReplyRecent.concat(a.painRecent || [])).size : 0;   // a note and a pain stop on one session count once
         return `<a class="stab ${_D.sub === t.id ? 'active' : ''}"${_D.sub === t.id ? ' aria-current="page"' : ''} href="#a/${encodeURIComponent(athleteId)}/${t.id}">${t.label}${n ? `<span class="n">${n}</span>` : ''}</a>`;
       }).join('')}</div>
     <div id="tabbody"></div>`;

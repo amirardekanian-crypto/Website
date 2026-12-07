@@ -737,7 +737,8 @@
 // v343: program.html changed (2026-12-07): the course move. A course programme with no athlete.lang opens in Farsi (planLangOf(), i18n.js ?v=19), so a buyer who came from the Farsi-only old app never lands in English; /tennis/app/ only redirects here.
 // v344: program.html changed (2026-12-07, trust fixes 1-2): an assisted lift's weight is help, so it files no estimate and gets its own Assisted lifts list (least help); a session whose RPE is a rep count files no record; an automatic record says Sharp, Good or Rough; a lift's page opens its History; i18n-fa ?v=71 (53-trust-fixes.json).
 // v345: program.html, coach.html and habits-core.js (?v=2) changed (2026-12-07, trust fix 4, stage151): from 2026-12-08 a perfect day is every habit but the session, so a rest day can be perfect (isPerfect(), the server's career_habit_days()); the System page says so; i18n-fa ?v=72.
-const CACHE = 'aap-v345';
+// v346: program.html changed (2026-12-07, trust fixes 3 and 5): the athlete's own pain card (notes tagged pain-ladder / modification-menu) opens from the day cover's If something feels wrong and from the Pain chip (openPainCard()); under 18 no supplements suggestion, under 16 the sleep line says 9 hours; i18n-fa ?v=73.
+const CACHE = 'aap-v346';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -784,7 +785,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=19',
-  '/assets/js/i18n-fa.js?v=72',
+  '/assets/js/i18n-fa.js?v=73',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

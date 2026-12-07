@@ -121,6 +121,7 @@ grey underneath, and **one button on the right named for what happens**. The nam
 
 | Top reason | Button | What it does |
 |---|---|---|
+| `pain` | **Mark read** and **Open day** | the same, for the latest session stopped with pain (opening the day clears it too) |
 | `note` | **Mark read** and **Open day** | marks the one session quoted read / opens the day the note is on |
 | `sync` | **Open sessions** | opens their work |
 | `lowrun`, `idle` | **Open** | opens their work |
@@ -133,6 +134,7 @@ Only one reason's button per row, and none is the green primary button: a list o
 
 | Reason | Trigger | Weight |
 |---|---|---|
+| **Stopped with pain — Day N** | A session finished early with the Pain chip (`status` ends "· Pain", `sessionPainStop()`), `coach_status` still `new`, arrived in the last 14 days, note or no note (trust fix 3, 2026-12-07). Clay, first in the row, and kept for a paused athlete. It clears as a note does: opening the day or Mark read | 120+ |
 | **N notes to read** | A session carries a note (the day note, or a note on an exercise), `coach_status` is still `new`, and the note **arrived** in the last 14 days: the day it reached the server (`updated_at`), not the day the athlete trained. A phone that syncs a fortnight late delivers a note that is new to you; filed by its training day it used to land in *older notes* and never reach this list. The newest arrival comes first | 100+ |
 | **Session not synced** | The phone sent a report for a day that has no `session_history` row, hidden or not (every number here is wrong for them until it is fixed) | 80 |
 | **Run of low days** | A coached athlete's last 5 check-ins (within 3 weeks) hold 3 lower or short days, or stress 2 or lower on 3 of them (REC-2: the run is your call, never the app's) | 70 |

@@ -8376,6 +8376,41 @@ S['today-note-clears'] = async (b) => {
   return r;
 };
 
+// ── A session stopped with pain reaches Needs you (Amir, 2026-12-07, trust fix 3: "go with your picks") ───────────────────────────────
+S['today-pain-stop'] = async (b) => {
+  const r = { id: 'today-pain-stop', title: 'A session stopped early with the Pain chip is a Needs-you reason above a note, note or no note, and clears as a note does', checks: [] };
+  const { page, log, today } = await L.openCoach(b, {});
+  const upd = async (n0) => (await L.callsSince(page, n0)).filter(isUpd('session_history'));
+  const status = async (id, day, on) => (await L.db(page)).session_history.find(h => h.athlete_id === id && h.day === day && h.completed_on === on).coach_status;
+  await page.evaluate(t => { const base = { athlete_id: 'ben_test', athlete_name: 'Ben Example', session_rpe: 6, duration_min: 30, readiness: null, focus: '', summary: '', log: null, coach_status: 'new', updated_at: new Date().toISOString() };
+    window.__DB.session_history.push(Object.assign({}, base, { day: 2, completed_on: addDays(t, -1), status: 'Partial (3 of 9 sets/units done) · Pain', day_note: '' })); }, today);
+  await page.evaluate(() => refetch(['hist'])); await L.settle(page, 800);
+  const yday = await page.evaluate(t => addDays(t, -1), today);
+  const top = await page.evaluate(() => (S.ath.ben_test.reasons || [])[0] || null);
+  check(r, 'Ben\'s first reason is "stopped with pain — Day 2", ranked above any note', !!top && top.key === 'pain' && top.text === 'stopped with pain — Day 2' && top.weight > 100, top);
+  await L.go(page, 'today'); await L.settle(page, 400);
+  const row = page.locator('#needPanel .need', { hasText: 'Ben Example' }).first();
+  const rowText = (await row.innerText()).replace(/\s+/g, ' ');
+  check(r, 'Today: Ben\'s row says "Day 2 stopped with pain", with a clay dot, Mark read and Open day', /Day 2 stopped with pain/.test(rowText) && (await row.locator('.dot.clay').count()) === 1 && (await row.locator('.btn', { hasText: 'Mark read' }).count()) === 1 && (await row.locator('.btn', { hasText: 'Open day' }).count()) === 1, rowText);
+  let n0 = await L.nCalls(page);
+  await row.locator('.btn', { hasText: 'Mark read' }).click(); await L.settle(page, 800);
+  const u = await upd(n0);
+  check(r, 'Mark read marks that session read on the server, and the reason goes', u.length === 1 && u[0].payload.coach_status === 'read' && (await status('ben_test', 2, yday)) === 'read'
+    && !(await page.evaluate(() => (S.ath.ben_test.reasons || []).some(x => x.key === 'pain'))), u.map(x => x.filters));
+  // with a note: the row quotes it; opening the day clears both
+  await page.evaluate(t => { const base = { athlete_id: 'ben_test', athlete_name: 'Ben Example', session_rpe: 6, duration_min: 30, readiness: null, focus: '', summary: '', log: null, coach_status: 'new', updated_at: new Date().toISOString() };
+    window.__DB.session_history.push(Object.assign({}, base, { day: 3, completed_on: t, status: 'Partial (2 of 8 sets/units done) · Pain', day_note: 'Fixture: knee hurt on the lunges' })); }, today);
+  await page.evaluate(() => refetch(['hist'])); await L.settle(page, 800);
+  const say = (await page.locator('#needPanel .need', { hasText: 'Ben Example' }).first().innerText()).replace(/\s+/g, ' ');
+  check(r, 'with a note, the row quotes it after "Day 3 stopped with pain"', /Day 3 stopped with pain: “Fixture: knee hurt on the lunges”/.test(say), say);
+  await page.evaluate(t => openAthlete('ben_test', 'work', 3, t), today); await L.settle(page, 1000);
+  check(r, 'opening that day marks it read: no pain reason left', (await status('ben_test', 3, today)) === 'read' && !(await page.evaluate(() => (S.ath.ben_test.reasons || []).some(x => x.key === 'pain'))), '');
+  check(r, 'a Partial with another reason ("· Out of time") is no pain stop', await page.evaluate(() => !sessionPainStop({ status: 'Partial (3 of 9 sets/units done) · Out of time' }) && sessionPainStop({ status: 'Partial (3 of 9 sets/units done) · Pain' }) && !sessionPainStop({ status: 'Complete' })), '');
+  check(r, 'no fail bar, no page errors', !(await L.failText(page)) && !log.errors.length, log.errors);
+  await page.context().close();
+  return r;
+};
+
 // ── A redraw of the athlete page keeps the coach where they are (Amir, 2026-11-30: "when im reading the logs, it jumps to the top") ──────────
 S['detail-redraw-keeps-scroll'] = async (b) => {
   const r = { id: 'detail-redraw-keeps-scroll', title: 'Reading far down The work, a redraw (a note marked read, auto on open; a quiet refresh) leaves the page where it is, on a wide screen and a phone', checks: [] };

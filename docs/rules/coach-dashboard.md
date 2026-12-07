@@ -102,7 +102,7 @@ Audited 2026-10-10 (`Content/COACH-AUDIT.md`: findings, what changed, what is op
   `node scripts/headless/intake-send.js` (19), rollback `scripts/rollback_stage123.sql`.
 - **Today is what came in** (2026-11-23; Amir's picks, `COACH_DASHBOARD.md` -> *Today, rebuilt around what came in*). The strip is the date, the season,
   `updated ... ago` (`S.freshAt`) and four counters (came in today, notes to read, applications, cycles ending this week). **Needs you is clay only for a
-  note or a sync problem** (every other reason is a grey dot; `reasonsOf()` is unchanged), and two or more people whose ONLY reason is a missing login are one
+  pain stop, a note or a sync problem** (every other reason is a grey dot; `reasonsOf()` is unchanged), and two or more people whose ONLY reason is a missing login are one
   row with **Set up all** (`bulkCreateLogins(ids)`). The right column is **Came in** (`cameInHtml()`, the last 7 days of sessions, Library sessions and
   applications, the clay dot read from `localStorage['coach.cameInSeen']` once at boot) and Courtside with its moments behind one fold; **Today has no Proof
   column and no coach-line composer: the wall is on Proof only**. **Fresh on tap:** `quietRefresh()` (doorbell tap, tab back after 3 minutes, a 5-minute beat)

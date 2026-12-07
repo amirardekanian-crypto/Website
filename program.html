@@ -192,7 +192,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=72"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=73"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -2579,6 +2579,9 @@
   .cn-body ul:last-child { margin-bottom: 0; }
   .cn-body li { margin-bottom: 6px; }
   .cn-body li:last-child { margin-bottom: 0; }
+  #hist-overlay .pc-body { padding: 0; margin-top: 12px; }   /* the pain card in the one sheet (trust fix 3) */
+  #hist-overlay .pc-h { margin: 22px 0 0; font: 600 var(--fs-title)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  #hist-overlay .pc-wa { margin-top: 22px; }
   .cn-body strong { font-weight: 700; color: var(--ink); }
 
   /* 5. How the app works: the door row (Home's and Progress's .hrow recipe): white, 1 px edge, 12 px corners, a 22 px green line icon, a green
@@ -14599,7 +14602,13 @@ function habBarHtml(hb, val) {
 // A habit's second line. The session habit says how long the next session in the plan takes (its day's `minutes`), or only where it
 // comes from: its old "45 min" was a guess that a 61-minute course day showed up (the new-customer walk, 2026-12-07). A line that only
 // repeats the name ("Walk 10,000 steps" over "10,000 steps") is left off.
+// Young athletes (Amir, 2026-12-07, trust fix 5): the programme's athlete.age or birthYear (testAge()), else the course's under-16 version.
+// Not known: false. Under 18 nobody is told to take supplements; under 16 the sleep line says 9 hours. The tick stays 7.5 h: the target is
+// the server's too (career_habit_days(), the habit XP), and a per-athlete one is a server change of its own.
+function athleteUnder(n) { const a = testAge(); return a != null ? a < n : (n >= 16 && isUnder16()); }
 function habGoalLine(hb, name) {
+  if (hb && hb.id === 'supps' && athleteUnder(18)) return 'Only what your doctor gave you';
+  if (hb && hb.id === 'sleep' && athleteUnder(16)) return '7.5 hours ticks it · aim for 9 at your age';
   if (hb && hb.id === 'strength') {
     try {
       const id = suggestedDayId(), d = id != null && ((DATA.workouts && DATA.workouts.days) || []).find((x, i) => String(x.id != null ? x.id : i + 1) === String(id));
@@ -14716,7 +14725,7 @@ function habDayXp(k) {
 function habStartHtml() {
   const H = window.AAHabits;
   const five = H.HABITS.filter(hb => hb.core).map(hb =>
-    `<li><b>${esc(H.splitEmoji(hb.name)[1] || hb.name)}</b><span>${esc(hb.goal || '')}</span></li>`).join('');
+    `<li><b>${esc(H.splitEmoji(hb.name)[1] || hb.name)}</b><span>${esc(hb.id === 'sleep' && athleteUnder(16) ? habGoalLine(hb) : (hb.goal || ''))}</span></li>`).join('');
   return `<section class="today-card today-start" aria-label="Set up your habits">
     <div class="today-head"><span class="today-k">The other 23 hours</span></div>
     <p class="hs-lead">Training is one hour. These five are the rest of it, and they are the same five for everyone, so a day means the same thing for all of us.</p>
@@ -15075,6 +15084,7 @@ function renderHabitList() {
       ${custom ? `<button type="button" class="hl-x" onclick="habRemoveOwn('${hb.id}')" aria-label="Remove ${esc(name)} and its points">✕</button>` : ''}</div>`;
   };
   const suggest = HAB_SUGGEST.filter(s => {
+    if (s.id === 'supps' && athleteUnder(18)) return false;   // never suggested under 18 (trust fix 5)
     if (s.id) return !mine.some(x => x.id === s.id) && !offToday.some(x => x.id === s.id);
     return !(HAB_CFG.custom || []).some(c => String(c.name || '').toUpperCase() === s.own.toUpperCase());
   }).map(s => {
@@ -20710,6 +20720,9 @@ function courseOfflineGapHTML() {
 // Under every course session's cover: the red flags, one tap (and, on the under-16 version, the line that an adult is there). Nothing off the course edition.
 function courseCoverHTML(day) {
   if (!courseEdition()) {   // a 1:1 athlete has no start page: the same row writes to Amir on WhatsApp, with the day named (Amir, 2026-12-06)
+    // ...or, when their notes hold a pain card (pain-ladder, modification-menu), opens it first, with the WhatsApp row under it (trust fix 3, 2026-12-07).
+    if (day && day.id != null && painCards().length)
+      return '<div class="cs-cover"><button type="button" class="cs-flag-row" onclick="openPainCard(\'' + esc(String(day.id)) + '\')"><span>If something feels wrong</span><span aria-hidden="true">›</span></button></div>';
     return day && day.id != null ? '<div class="cs-cover"><a class="cs-flag-row" href="#" target="_blank" rel="noopener" onclick="this.href=coachWhatsAppUrl(\'Something feels wrong in Day ' + esc(String(day.id)) + ': \')"><span>If something feels wrong</span><span aria-hidden="true">›</span></a></div>' : '';
   }
   return '<div class="cs-cover">' + (planVersionOf(DATA_SRC || DATA) === 'u16' ? '<p class="cs-adult">An adult is with you, start to finish.</p>' : '')
@@ -25619,11 +25632,34 @@ const EARLY_WHY = [['time', 'Out of time'], ['pain', 'Pain'], ['tired', 'Too tir
 function earlyWhyKey(day) { return ATHLETE_ID + '_whyearly_d' + day; }
 function earlyWhyOf(day) { const v = localStorage.getItem(earlyWhyKey(day)) || ''; return EARLY_WHY.some(x => x[0] === v) ? v : ''; }
 function earlyWhyLabel(day) { const v = earlyWhyOf(day), x = EARLY_WHY.find(e => e[0] === v); return x ? x[1] : ''; }
+// The athlete's own pain card (Amir, 2026-12-07, trust fix 3; INT-6, INT-10): the notes card tagged `pain-ladder` or `modification-menu`
+// (SCHEMA.md → notes), opened from the day cover's "If something feels wrong" and from the finish card's Pain chip. Their programme's own
+// words, in Farsi on a Farsi phone (faTwins()). No such card: no door, and the cover row writes to Amir on WhatsApp as before.
+const PAIN_TAGS = ['pain-ladder', 'modification-menu'];
+function painCards() {
+  return ((DATA && DATA.notes && DATA.notes.cards) || []).filter(c => c && Array.isArray(c.tags) && c.tags.some(t => PAIN_TAGS.indexOf(String(t)) >= 0));
+}
+function openPainCard(day) {
+  const ov = document.getElementById('hist-overlay'), cards = painCards();
+  if (!ov || !cards.length) return;
+  const m = ov.querySelector('.readiness-modal');
+  m.setAttribute('aria-label', 'If something feels wrong');
+  const about = day != null && day !== '' ? 'Something feels wrong in Day ' + day + ': ' : 'Something feels wrong: ';
+  m.innerHTML = `
+    <div class="readiness-eyebrow">If something feels wrong</div>
+    <h2 class="readiness-title">${esc(effortWord(cards[0].title || ''))}</h2>
+    ${cards.map((c, i) => (i ? `<h3 class="pc-h">${esc(effortWord(c.title || ''))}</h3>` : '') + `<div class="cn-body pc-body">${effortWord(c.body || '')}</div>`).join('')}
+    <div class="pc-wa">${waInlineHtml(coachWhatsAppUrl(about), 'Tell me about it', 'On WhatsApp, with the day.')}</div>`;
+  ov.classList.add('visible');
+}
+window.openPainCard = openPainCard;
 function earlyWhyHtml(day, why) {
   const d = esc(String(day));
   return `<div class="early-why"><div class="ew-q">What stopped you? <span>Optional</span></div><div class="ew-chips">` +
     EARLY_WHY.map(([k, l]) => `<button type="button" class="ew-chip${why === k ? ' on' : ''}" aria-pressed="${why === k}" onclick="setEarlyWhy('${d}', '${k}')">${esc(l)}</button>`).join('') +
-    `</div>` + (why === 'pain'
+    `</div>` + (why === 'pain' && painCards().length   // their own pain card first (trust fix 3, 2026-12-07)
+      ? `<div class="ew-wa"><button type="button" class="cs-flag-row" onclick="openPainCard('${d}')"><span>What to do about pain</span><span aria-hidden="true">›</span></button></div>` : '') +
+    (why === 'pain'
       ? `<div class="ew-wa">${waInlineHtml(coachWhatsAppUrl('About Day ' + day + ': '), 'Tell me about it', 'On WhatsApp, with your note and the day.', 'this.href=sessionWaUrl(\'' + d + '\')')}</div>` : '') +
     `</div>`;
 }
@@ -31762,6 +31798,7 @@ function wrapSheetOpeners() {
   openCheer = sheetWrap(openCheer); window.openCheer = openCheer;   // Cheer Sara: opened from her page
   openCrewSettings = sheetWrap(openCrewSettings); window.openCrewSettings = openCrewSettings;   // Crew: the yes and the switches; ‹ Back to the account
   openPushSettings = sheetWrap(openPushSettings); window.openPushSettings = openPushSettings;
+  openPainCard = sheetWrap(openPainCard); window.openPainCard = openPainCard;   // their pain card (trust fix 3)
   openVersionSheet = sheetWrap(openVersionSheet); window.openVersionSheet = openVersionSheet;   // Your version (course move step 3): ‹ Back to the account   // Reminders: ‹ Back to the account, as its door says
   window.openHistorySheet = openHistorySheet; window.openExerciseSheet = openExerciseSheet;
   window.openWhyPlan = openWhyPlan; window.openQualitySheet = openQualitySheet;
