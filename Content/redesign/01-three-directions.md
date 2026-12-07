@@ -113,3 +113,14 @@ recommended) / 2 (a week calendar) / 3 (round session pictures, like stories); t
 Other days as big picture-first cards: a (a sliding row; recommended) / b (two columns) / c (full width, one under the
 other). And the order for the rest, design only: icons, the session flow (logging, rest timer, finish card), the exercise
 page, Library, big moments, habits, messages, motion, then the pictures' mood.
+
+**5. Round 2b answers** (2026-12-07): *"1, a, order ok."* So the top of Home is the four-piece bar (one piece per session
+in its kind's colour, the next one outlined, a streak pill beside the big 2/4), the other days are a sliding row of big
+picture-first cards, and the remaining rounds go in the order above.
+
+**Asked in round 3, icons** (same board; every icon drawn in code, nothing generated, sources in `board/icons3.py`): the
+small controls (tab bar, arrows, play, check, timer, history, camera, note) are line in all three and were redrawn at one
+weight; the three differ in the big places (kind of training, habits, numbers and honours): a soft line in the kind's text
+colour / b a pastel tile with the glyph's body filled in the kind colour / c little glossy objects with their own light and
+shadow (recommended; his own "pictures instead of icons" idea, drawn so it stays light and sharp). New shapes asked about:
+recovery a lotus (not a leaf), protein a fried egg, mobility a foam roller, steps a sneaker.
