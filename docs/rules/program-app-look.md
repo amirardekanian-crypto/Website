@@ -135,8 +135,7 @@ Reference, section by section: [`PROGRAM-APP.md`](../../PROGRAM-APP.md).
   (`<id>_cabseen`, `<id>_lvseen`, `aa_cab_filter`, never synced). Progress says *N of M* and *3 new* on its row and carries one clay dot on its tab, and **no number on the tab**. **Only every tenth level
   opens the full screen with its medal** (`maybeLevelMoment()`); the levels between stay on the finished card. **Someone else's page shows Trophies: only what they have WON, no ghosts**, and only while their own
   switches (`plMark()` / `plKindOff()`) say so. Anything new from the server (`done_on`, `xp_won`, `times`, the 33 new ids) is optional: the page works before and after stage99.
-- **Dark mode is the athlete's choice** (Amir, 2026-09-27: *"Let the client choose dark mode"*): both apps start
-  light and switch only on the athlete's tap; neither follows the phone's setting.
+- **Dark mode is the athlete's choice** (Amir, 2026-09-27: *"Let the client choose dark mode"*): the app follows the phone until the athlete picks Light or Dark (B32, 2026-10-24); coach.html starts light.
 - **Clay means "look here"** (DS-01, Amir 2026-09-27; `PROGRAM-APP.md` → *Clay means look here*): the Coach's note,
   a Because, an RPE over target, the tempo digit, a banner that asks for something, the one number on a dark Home card, the numbers in a week note's headline and on the session bar's limits row, the fault cue's bar in How to do it.
   Block titles, stripes and done tints, the running bar, labels and buttons are green or grey.

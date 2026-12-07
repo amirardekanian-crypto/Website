@@ -856,7 +856,7 @@ def check_prep_rest(data, args):
             warn(f"{day}: all {len(rests)} working cards rest {int(rests[0])} s. Choose each rest for its exercise "
                  "(a heavy lift longer than a curl), not one number for the day", 'CHP-7')
 
-# COM-13: weighing in happens on Home → Body Weight in program.html. AA Proof has had no weight
+# COM-13: weighing in happens on Progress → Your body → Body weight in program.html (Home → Body Weight until 2026-10-12). AA Proof has had no weight
 # screen since 2026-09-12, yet eleven live lines in six programmes still sent athletes there (the
 # 2026-09-26 pipeline audit). A sentence that names Proof AND weighing in fails; a sleep or protein
 # line about Proof is fine, and so is "bodyweight squat" (bodyweight as the load, not a reading).
@@ -871,8 +871,9 @@ WEIGH_IN = re.compile(r'\bweigh(?:s|ed|ing)?\b|\bweigh-?ins?\b'
                       r'|\bweight\s+(?:card|screen|chart|trend|readings?|log|tab|tile|entry|entries)\b'
                       r'|\bweight\s+(?:is\s+|gets\s+|was\s+)?(?:logged|tracked|recorded|entered)\b'
                       r'|\bbody[\s-]?weight\b' + BW_AS_LOAD, re.I)
-# The right door, named in the sentence: Home, or the Body Weight card (capitalised, as on screen).
-RIGHT_DOOR = re.compile(r'\bHome\b|\bBody Weight\b')
+# The right door, named in the sentence: Progress / Your body / the Body weight row (as on screen).
+# Home and Body Weight are still accepted, the old names (live programmes still contain them).
+RIGHT_DOOR = re.compile(r'\bHome\b|\bBody Weight\b|\bProgress\b|\bYour body\b|\bBody weight\b')
 CLAUSE = re.compile(r'[,;:]|\s+(?:and|but|then|while)\s+|\s+[–-]\s+')
 
 def weigh_in_proof(sentence):
@@ -896,7 +897,7 @@ def check_text(data):
         for sen in sentences(s):
             if weigh_in_proof(sen):
                 fail(f"{where}: sends the athlete to Proof to weigh in, and Proof has had no weight screen since "
-                     f"12 Sept. Point them at Home → Body Weight in this app: \"{sen[:100]}\"", 'COM-13')
+                     f"12 Sept. Point them at Progress → Your body → Body weight in this app: \"{sen[:100]}\"", 'COM-13')
         for m in re.finditer(r'RPE\s*(?:of\s*)?(\d+(?:\.\d+)?)', s.translate(PERSIAN_DIGITS)):   # a Farsi text's ۵ too
             if float(m.group(1)) < 6: fail(f"{where}: says RPE {m.group(1)}, under the floor of 6", 'CHP-4')
         for sen in sentences(s):
