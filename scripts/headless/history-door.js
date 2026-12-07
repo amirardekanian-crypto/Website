@@ -163,7 +163,7 @@ const doorOf = nm => `(() => { const c = ${H.card(nm)}; if (!c) return null; if 
         rows: q('.hs-row').length, mrow: q('.hs-mrow').map(r => r.textContent.replace(/\s+/g, ' ').replace(/ /g, ' ').trim()), bars: q('.hs-eff').length }; });
     t.check(`${tag}: one max on the graph (not the automatic, the old or the pound one)`, mx.n === 1 && mx.tags.length === 1, JSON.stringify(mx));
     t.check(`${tag}: it sits in its date's place, between the 3rd and 4th sessions, and the line runs solid past it`, mx.between && mx.skip === 0, JSON.stringify(mx));
-    t.check(`${tag}: it carries its weight and adds no effort bars`, mx.vals.includes('85') && mx.bars === 24, JSON.stringify(mx));
+    t.check(`${tag}: it carries its weight and adds no effort bars`, mx.vals.includes(fa ? '۸۵' : '85') && mx.bars === 24, JSON.stringify(mx));
     t.check(`${tag}: a row for it in the list, in date order`, mx.rows === 7 && mx.mrow.length === 1, JSON.stringify(mx));
     if (!fa) {
       t.check('maxes: the row says it is their max, its effort and what they lifted', mx.tags[0] === 'your max' && /^[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2} · Your max · Effort 9 85 kg × 3$/.test(mx.mrow[0]), JSON.stringify(mx));

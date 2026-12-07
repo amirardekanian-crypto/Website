@@ -1,5 +1,5 @@
 {
-  "area": "Trust fixes (Amir, 2026-12-07): assisted lifts (their weight is help, so less is better: the Assisted lifts section on Records, the History door and sheet words), the trust label on an automatic record's row, the Records door to a lift's History, the perfect day that leaves the session out (stage151), the pain card's door and sheet, the habit lines for under-18s and under-16s, and the Inbox's one What's new row a week. New text, so formal شما. Drafts until Amir has read them.",
+  "area": "Trust fixes (Amir, 2026-12-07): assisted lifts (their weight is help, so less is better: the Assisted lifts section on Records, the History door and sheet words), the trust label on an automatic record's row, the Records door to a lift's History, the perfect day that leaves the session out (stage151), the pain card's door and sheet, the habit lines for under-18s and under-16s, the Inbox's one What's new row a week, and a max's weight on the History sheet. New text, so formal شما. Drafts until Amir has read them.",
   "exact": {
     "Assisted lifts": "حرکت‌های کمکی",
     "The weight on these is help, so less is better. Your best is the least help you have used.": "وزنه‌ای که روی این حرکت‌ها می‌بینید کمک است، پس کمتر بهتر است. بهترین شما کمترین کمکی است که تا حالا گرفته‌اید.",
@@ -104,6 +104,14 @@
     [
       "(\\d+ [A-Za-z]+) · ([\\d.,]+) plates × (\\d+) @ effort (\\d+) · from your sets · (Sharp|Good|Rough) estimate",
       "{d1} · {n2} پلیت × {n3} @ شدت {n4} · از ست‌های شما · برآورد {t5}"
+    ],
+    [
+      "([\\d.]+) kg × (\\d+)",
+      "{n1} کیلو × {n2}"
+    ],
+    [
+      "([\\d.]+) (lb|plates?) × (\\d+)",
+      "{n1} {t2} × {n3}"
     ]
   ]
 }

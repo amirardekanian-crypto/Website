@@ -228,6 +228,15 @@ run('exercise name tiers', () => {
   NAMES.forEach(n => same('exNameVariants vs exNameVariantsC', n, A_NAMES.exNameVariants(n), D_NAMES.exNameVariantsC(n)));
 });
 
+/* ── 1a. an assisted lift (trust fix 1, 2026-12-07) ─────────────────────────────── */
+// Its weight is help: the app files no estimate for it and the dashboard draws no lift card for it. Both read the name alone.
+const A_ASSIST = sandbox(null, fromA('assistedLift'), ['assistedLift']);
+const D_ASSIST = sandbox(null, fromD('assistedLiftC'), ['assistedLiftC']);
+run('assisted lift', () => {
+  ['Machine Assisted Pull-Up', 'Band-Assisted Pull-Up', 'Assisted Dip', 'assisted chin-up', 'Pull-Up', 'Lat Pulldown', 'Self-Assisted Pistol', '', null, 'Assistance Row']
+    .concat(NAMES.slice(0, 40)).forEach(n => same('assistedLift vs assistedLiftC', n, A_ASSIST.assistedLift(n), D_ASSIST.assistedLiftC(n)));
+});
+
 /* ── 1b. the shared name cases (TWIN-8) ──────────────────────────────────────── */
 // scripts/name_cases.json stores each name and the four tiers the athlete app gives it. This proves the dashboard gives the same four and
 // that the file is the app's CURRENT answer, so it cannot go stale. scripts/test_check_program.py then holds the programme checker's Python

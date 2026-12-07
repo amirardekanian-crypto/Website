@@ -3378,11 +3378,16 @@ function ceilAliasMapC(entries, current) {
 // row is the series of the lift's newest entry, and its `u` says the unit to print.
 const REC_UNIT_C = { lb: 'lb', plates: 'plates' };
 function recUnitC(u, n) { return u === 'plates' ? (n === 1 ? 'plate' : 'plates') : (REC_UNIT_C[u] || 'kg'); }
+// An assisted lift (Amir, 2026-12-07, trust fix 1): its weight is HELP, so an estimate of it means nothing. program.html's assistedLift() and the
+// server's career_assisted() read the name the same way; scripts/check_twins.js holds this copy to the app's. Its entries stay on the athlete's
+// record (the app draws their least help in its own list); the dashboard leaves them out of every lift card here.
+function assistedLiftC(name) { return /\bassist/i.test(String(name || '')); }
 function oneRmLifts(entries, current) {
   const alias = ceilAliasMapC(entries, current || []);
   const by = {};
   entries.forEach(e => {
     const lift = alias[e.lift] || e.lift, m = REC_UNIT_C[e.u] ? e.u : '';
+    if (assistedLiftC(lift)) return;
     const day = ((by[lift] = by[lift] || {})[m] = by[lift][m] || {});
     if (!day[e.d] || (e.t || 0) > (day[e.d].t || 0)) day[e.d] = e;
   });
