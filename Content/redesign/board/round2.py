@@ -1,0 +1,350 @@
+# Round 2 of the redesign board: the details, in the palette Amir picked
+# (reference picture 2, the calorie tracker: white cards, a soft rainbow glow at the top,
+#  small colour touches, a black main button) + the light orange from "Sun Court".
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'board'))
+from build import ic, SPRITE, fa  # icon sprite + Farsi digits
+from tokens import cr
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, 'out')
+
+# ---------------- palette ----------------
+KINDS = [  # key, en, fa, fill (graphics), text on white, pastel tint, text on dark, aurora lean colour
+    ('str', 'Strength', 'قدرت', '#7C83FF', '#5B5BFF', '#ECEDFF', '#A9AEFF', '#9EA4FF'),
+    ('pow', 'Power & speed', 'توان و سرعت', '#FFA552', '#B4460C', '#FFF0E2', '#FFB870', '#FFB37A'),
+    ('cond', 'Conditioning', 'استقامت', '#FF7EB3', '#D92476', '#FFE8F2', '#FF8FC0', '#FF9EC4'),
+    ('recov', 'Recovery & mobility', 'ریکاوری و تحرک', '#B08CFF', '#8A4DFF', '#F2ECFF', '#C9A8FF', '#C3A8FF'),
+    ('habit', 'Habits', 'عادت‌ها', '#5CC2FF', '#0B6FD0', '#E6F5FF', '#7CC4FF', '#9ED8FF'),
+]
+K = {k[0]: k for k in KINDS}
+INK, SUB, PG, CD = '#17171C', '#5F636E', '#F4F4F7', '#FFFFFF'
+DINK, DSUB, DPG, DCD = '#F1F2F5', '#A9ADB8', '#0F1015', '#1A1B22'
+
+def kind_css():
+    out = []
+    for k, en, f, fill, t, p, td, lean in KINDS:
+        out.append(f'.k-{k}{{--f:{fill};--t:{t};--p:{p}}} .dk .k-{k},.dk.k-{k}{{--t:{td};--p:{fill}2E}}')
+        out.append(f'.lean-{k}{{--A:{lean}}}')
+    return '\n'.join(out)
+
+def contrast_rows():
+    rows = []
+    for k, en, f, fill, t, p, td, lean in KINDS:
+        rows.append((k, f, fill, t, cr(t, CD), td, cr(td, DCD)))
+    return rows
+
+# ---------------- small pieces ----------------
+def chev(down=False, up=False):
+    n = 'down' if (down or up) else 'chev'
+    cls = 'up' if up else ('' if down else 'flip')
+    return f'<span class="arr">{ic(n, 16, cls)}</span>'
+
+def chip(k, lang='en'):
+    name = K[k][1] if lang == 'en' else K[k][2]
+    return f'<span class="chip k-{k}">{ic(k, 13)}{name}</span>'
+
+def status(lang='en'):
+    t = '9:41' if lang == 'en' else '۹:۴۱'
+    return f'<div class="sb"><span>{t}</span><span class="sbi"><i></i><i></i><i></i></span></div>'
+
+def tabbar(active, lang='en'):
+    names = ['Home', 'Progress', 'Library', 'Coach'] if lang == 'en' else ['خانه', 'پیشرفت', 'کتابخانه', 'مربی']
+    icons = ['home', 'prog', 'lib', 'coach']
+    return '<nav class="tb">' + ''.join(
+        f'<span class="tbi{" on" if i == active else ""}">{ic(n, 18)}{"<b>" + nm + "</b>" if i == active else ""}</span>'
+        for i, (nm, n) in enumerate(zip(names, icons))) + '</nav>'
+
+def pic(k, label, cls='', real=False):
+    """A picture slot. real=True uses the one bright sample picture (labelled as a style sample)."""
+    if real:
+        return (f'<span class="pic real {cls}"><img src="img/codex-test-1.webp" alt="" loading="lazy" decoding="async">'
+                f'<em class="plab">{ic("cam", 12)}نمونه‌ی سبک</em></span>')
+    return f'<span class="pic k-{k} {cls}"><span class="pc">{ic("cam", 18)}</span><em class="plab">{label}</em></span>'
+
+def gauge(done, total, lang='en'):
+    L = 251.3
+    n = f'{done}/{total}' if lang == 'en' else f'{fa(str(done))}/{fa(str(total))}'
+    lab = 'sessions this week' if lang == 'en' else 'جلسه‌ی این هفته'
+    run = '4 weeks in a row' if lang == 'en' else '۴ هفته پشت سر هم'
+    ticks = ''.join(f'<line x1="{100 + 92 * c:.1f}" y1="{100 - 92 * s:.1f}" x2="{100 + 99 * c:.1f}" y2="{100 - 99 * s:.1f}"/>'
+                    for c, s in ((__import__('math').cos(a), __import__('math').sin(a)) for a in [3.14159 * i / 16 for i in range(17)]))
+    return (f'<div class="gauge"><svg viewBox="0 0 200 108"><g class="gt">{ticks}</g>'
+            f'<path class="g0" d="M20 100A80 80 0 0 1 180 100"/>'
+            f'<path class="g1" d="M20 100A80 80 0 0 1 180 100" stroke-dasharray="{L * done / total:.1f} {L:.1f}"/></svg>'
+            f'<div class="gn"><b>{n}</b><small>{lab}</small></div><span class="pill">{ic("flame", 13)}{run}</span></div>')
+
+def mini_arc(k, frac, label, val, lang='en'):
+    C = 2 * 3.14159 * 15
+    return (f'<span class="ma k-{k}"><svg viewBox="0 0 40 40"><circle class="mt" cx="20" cy="20" r="15" stroke-dasharray="{C * .75:.1f} {C:.1f}"/>'
+            f'<circle class="mf" cx="20" cy="20" r="15" stroke-dasharray="{C * .75 * frac:.1f} {C:.1f}"/></svg>'
+            f'<span class="mai">{ic({"recov": "moon", "habit": "steps", "pow": "fork", "cond": "drop"}[k], 13)}</span>'
+            f'<b>{label}</b><small>{val}</small></span>')
+
+def habits_card(lang='en'):
+    if lang == 'en':
+        t, n = "Today's habits", '3 of 4'
+        items = [('recov', 1, 'Sleep', '7 h ✓'), ('habit', .65, 'Steps', '5,240 of 8,000'), ('pow', 1, 'Protein', 'done ✓'), ('cond', 1, 'Water', '2.5 L ✓')]
+    else:
+        t, n = 'عادت‌های امروز', '۳ از ۴'
+        items = [('recov', 1, 'خواب', '۷ ساعت ✓'), ('habit', .65, 'قدم', '۵٬۲۴۰ از ۸٬۰۰۰'), ('pow', 1, 'پروتئین', 'انجام شد ✓'), ('cond', 1, 'آب', '۲٫۵ لیتر ✓')]
+    return (f'<div class="cd tap hab"><div class="row1"><b>{t}</b><span class="sub">{n}</span>{chev()}</div>'
+            f'<div class="mas">{"".join(mini_arc(k, f, l, v, lang) for k, f, l, v in items)}</div></div>')
+
+DAYS = [  # n, name, kind, state, when
+    (2, 'Press Up, Pull Up', 'str', 'open', '', ''),
+    (3, 'Power From The Hips', 'pow', 'done', 'Tue', 'سه‌شنبه'),
+    (4, 'Engine Room', 'cond', 'done', 'Wed', 'چهارشنبه'),
+]
+PICLAB = {'str': 'عکس روز قدرت', 'pow': 'عکس روز توان', 'cond': 'عکس روز استقامت', 'recov': 'عکس ریکاوری'}
+
+def day_row(d, lang='en'):
+    n, name, k, state, w, wf = d
+    nn = str(n) if lang == 'en' else fa(str(n))
+    day = f'Day {nn}' if lang == 'en' else f'روز {nn}'
+    if state == 'done':
+        sub = f'<span class="donel k-{k}">{ic("check", 13)}{("Done · " + w) if lang == "en" else ("انجام شد · " + wf)}</span>'
+    else:
+        sub = chip(k, lang)
+    return (f'<div class="cd tap drow"><span class="th">{pic(k, "", "sm")}</span>'
+            f'<span class="dtx"><small>{day}</small><b><bdi>{name}</bdi></b>{sub}</span>{chev()}</div>')
+
+def nextup(v=2, lang='en'):
+    en = lang == 'en'
+    day = 'Day 1' if en else 'روز ۱'
+    meta = '4 exercises · 55 min' if en else '۴ حرکت · ۵۵ دقیقه'
+    title = '<bdi>The Squat Is Back</bdi>'
+    go = f'<span class="go">{ic("play", 18)}</span>'
+    if v == 1:
+        return (f'<div class="cd tap nx v1 aur lean-str"><span class="aurl"></span><span class="thumbr">{pic("str", "", "", True)}</span>'
+                f'<div class="nxb">{chip("str", lang)}<small>{day}</small><h3>{title}</h3><span class="m">{meta}</span></div>{go}</div>')
+    if v == 3:
+        return (f'<div class="cd tap nx v3">{pic("str", "", "", True)}<span class="melt aur lean-str"><span class="aurl"></span></span>'
+                f'<div class="nxb">{chip("str", lang)}<small>{day}</small><h3>{title}</h3><span class="m">{meta}</span></div>{go}</div>')
+    return (f'<div class="cd tap nx v2">{pic("str", "", "", True)}'
+            f'<div class="nxb">{chip("str", lang)}<small>{day}</small><h3>{title}</h3><span class="m">{meta}</span></div>{go}</div>')
+
+def screen(inner, lean='', dark=False, lang='en', cls=''):
+    dk = ' dk' if dark else ''
+    rtl = ' dir="rtl" lang="fa"' if lang == 'fa' else ''
+    return f'<div class="scr{dk} {cls}"{rtl}><div class="aur top {lean}"><span class="aurl"></span></div>{inner}</div>'
+
+def home(lang='en', dark=False, v=2):
+    en = lang == 'en'
+    hdr = (f'<div class="hdr"><div><small>{"Thursday · Forge, week 3" if en else "پنجشنبه · <bdi>Forge</bdi>، هفته‌ی ۳"}</small>'
+           f'<h2>{"Morning, Amir" if en else "صبح بخیر، امیر"}</h2></div><span class="av">AA</span></div>')
+    note = (f'<div class="cd tap note"><span class="av inv">AA</span><span class="ntx"><small>{"From Amir" if en else "از امیر"}</small>'
+            f'<b>{"Squat day is back. Film your top set." if en else "روز اسکوات برگشت. ست آخرت رو فیلم بگیر."}</b></span>{chev()}</div>')
+    sl = lambda en_, fa_: f'<div class="sl">{en_ if en else fa_}</div>'
+    inner = (status(lang) + hdr + gauge(2, 4, lang) + note + sl('Next up', 'بعدی') + nextup(v, lang)
+             + sl('Other days', 'روزهای دیگه') + '<div class="stack">' + ''.join(day_row(d, lang) for d in DAYS) + '</div>'
+             + habits_card(lang) + '<div class="pad"></div>' + tabbar(0, lang))
+    return screen(inner, 'lean-pow', dark, lang)
+
+# ---------------- training day ----------------
+def num(n, k, style, frac=0.0, done=False):
+    if style == 'b':
+        C = 2 * 3.14159 * 15
+        inner = ic('check', 15) if done else str(n)
+        return (f'<span class="nr k-{k}{" isdone" if done else ""}"><svg viewBox="0 0 36 36"><circle class="rt" cx="18" cy="18" r="15"/>'
+                + (f'<circle class="rf" cx="18" cy="18" r="15" stroke-dasharray="{C * frac:.1f} {C:.1f}" transform="rotate(-90 18 18)"/>' if frac > 0 else '') + f'</svg><b>{inner}</b></span>')
+    return f'<span class="nd k-{k}">{n}</span>'
+
+def ex_closed(n, name, line, k='str', style='b', because=False, note=False, frac=0.0, done=False):
+    ib = '<span class="ib amir">i</span>' if because else '<span class="ib">i</span>'
+    dot = '<i class="ndot"></i>' if note else ''
+    return (f'<div class="cd tap exc">{num(n, k, style, frac, done)}<span class="exn"><b>{name}{dot}</b><small>{line}</small></span>'
+            f'{ib}{chev(down=True)}</div>')
+
+def ex_open(style='b'):
+    k = 'str'
+    rows = ''.join(
+        f'<div class="setr{" live" if i == 2 else ""}{" ok" if i == 1 else ""}"><span class="sn">{i}</span>'
+        f'<span class="box"><small>last</small>40</span><span class="box">8</span>'
+        f'<span class="tick k-{k}">{ic("check", 14) if i == 1 else ""}</span></div>' for i in range(1, 5))
+    head_cls = ' aur lean-str' if style == 'c' else ''
+    aurl = '<span class="aurl"></span>' if style == 'c' else ''
+    return (f'<div class="cd exo k-{k}"><div class="exh{head_cls}">{aurl}{num(1, k, style, .25)}<span class="exn"><b>Barbell Back Squat<i class="ndot"></i></b></span>'
+            f'<span class="ib amir">i</span>{chev(up=True)}</div>'
+            f'<div class="nums"><span><b>4 × 8</b><small>sets × reps</small></span><span><b>8</b><small>effort</small></span>'
+            f'<span><b>3-0-1-0</b><small>tempo</small></span><span><b>2:30</b><small>rest</small></span></div>'
+            f'<div class="cnote"><span class="av inv sm">AA</span><p>Your only squat number is “Back Squat 3x10 +20”… <u>More</u></p></div>'
+            f'<div class="seth"><span>Set</span><span>kg</span><span>Reps</span><span></span></div>{rows}'
+            f'<div class="doors"><span class="door">{ic("play", 14)}How to do it</span><span class="door">{ic("chart", 14)}Your history</span></div></div>')
+
+def block_head(title, k, count):
+    return f'<div class="bh k-{k}"><i></i><b>{title}</b><small>{count}</small></div>'
+
+def day(dark=False, style='b'):
+    cover = (f'<div class="cov">{pic("str", "", "", True)}<span class="bk">{ic("back", 18)}</span></div>'
+             f'<div class="covt">{chip("str")}<span class="chip plain">Week 3 of 5</span><small>Day 1</small><h2>The Squat Is Back</h2>'
+             f'<p>4 exercises after a short warm-up</p></div>')
+    start = f'<div class="start">{ic("play", 16)}Start session</div>'
+    prep = (f'<div class="cd tap fold"><span class="nd k-recov">{ic("recov", 16)}</span><span class="exn"><b>Activation &amp; Prep</b>'
+            f'<small>Incline walk, then 2 rounds of 2 moves</small></span>{chev(down=True)}</div>')
+    prim = block_head('Primary', 'str', '2 exercises') + '<div class="stack">' + ex_open(style) + ex_closed(2, 'Dumbbell Romanian Deadlift', '4 × 10 · Effort 8/10', 'str', style) + '</div>'
+    acc = (block_head('Accessory', 'str', '2 exercises') + '<div class="stack">'
+           + ex_closed(3, 'Machine Seated Leg Curl', '4 × 12 · Effort 8/10', 'str', style)
+           + ex_closed(4, 'Standing Machine Calf Raise', '4 × 12 · Effort 8/10', 'str', style, because=True) + '</div>')
+    inner = status() + cover + start + prep + prim + acc + '<div class="pad"></div>' + tabbar(0)
+    return screen(inner, 'lean-str', dark, 'en', 'dayscr')
+
+def ex_variant(style):
+    """Three exercise cards in a row of work: one done, one open, one not started."""
+    return (f'<div class="scr mini exv"><div class="stack">'
+            + ex_closed(1, 'Barbell Back Squat', '4 × 8 · Effort 8/10', 'str', style, frac=1, done=True).replace('exc', 'exc isdonec')
+            + ex_open(style).replace('>1<', '>2<', 1).replace('Barbell Back Squat', 'Dumbbell Romanian Deadlift')
+            + ex_closed(3, 'Machine Seated Leg Curl', '4 × 12 · Effort 8/10', 'str', style, because=True, note=True) + '</div></div>')
+
+# ---------------- progress ----------------
+def progress(dark=False):
+    segs = ''.join(f'<i class="{c}"></i>' for c in ['f', 'f', 'h', '', ''])
+    hdr = f'<div class="hdr"><div><small>Cycle 2 of 4</small><h2 class="big">Progress</h2></div><span class="av">AA</span></div>'
+    cyc = (f'<div class="cyc"><span class="cl">Forge</span><span class="segs">{segs}</span>'
+           f'<span class="cw">Week 3 of 5 · Weeks 6–10</span><span class="pill">{ic("chart", 13)}3 lifts up this cycle</span></div>')
+    amir = f'<div class="cd tap note"><span class="av inv">AA</span><span class="ntx"><small>Amir on Forge</small><b>This is where the body starts changing.</b></span>{chev()}</div>'
+    goal = f'<div class="flat goal"><span class="nd ink">{ic("flag", 15)}</span><span class="exn"><small>December goal</small><b>Film one squat set every week</b></span></div>'
+    nums = [('23', 'Sessions', '', 'list'), ('4', 'Weeks in a row', '', 'flame'), ('6', 'Records', 'str', 'trophy'), ('41', 'Habit days', 'habit', 'habit')]
+    tiles = ''.join(f'<span class="nt{" k-" + k if k else ""}">{ic(i, 15)}<b>{v}</b><small>{l}</small></span>' for v, l, k, i in nums)
+    ach = f'<div class="cd tap brow"><span class="nd k-pow">{ic("trophy", 16)}</span><span class="exn"><b>Achievements</b><small>14 of 40 · 3 new</small></span>{chev()}</div>'
+    chart = ('<svg class="spark" viewBox="0 0 280 70" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">'
+             '<stop offset="0" stop-color="#9EA4FF" stop-opacity=".55"/><stop offset="1" stop-color="#9EA4FF" stop-opacity="0"/></linearGradient></defs>'
+             '<path class="sa" d="M0 62 40 58 80 52 120 50 160 40 200 34 240 24 280 10V70H0z"/>'
+             '<polyline points="0,62 40,58 80,52 120,50 160,40 200,34 240,24 280,10"/><circle cx="276" cy="11" r="4.5"/></svg>')
+    strong = (f'<div class="cd tap gs k-str"><div class="gst"><span class="exn"><small>Barbell Back Squat</small><b class="bign">60 kg <em>× 8</em></b></span>{chev()}</div>'
+              f'{chart}<div class="gsl"><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div></div>')
+    recs = (f'<div class="stack"><div class="cd tap brow"><span class="nd k-str">{ic("trophy", 16)}</span><span class="exn"><b>Personal records</b><small>Barbell Back Squat 60 kg × 8</small></span>{chev()}</div>'
+            f'<div class="cd tap brow"><span class="nd neu">{ic("scale", 16)}</span><span class="exn"><b>Body weight</b><small>78.4 kg this morning</small></span>{chev()}</div></div>')
+    inner = (status() + hdr + cyc + amir + goal + '<div class="sl">Your numbers</div><div class="nts">' + tiles + '</div>' + ach
+             + '<div class="sl">Getting stronger</div>' + strong + recs + '<div class="pad"></div>' + tabbar(1))
+    return screen(inner, 'lean-recov', dark)
+
+def phone(inner, cap, cls=''):
+    return f'<figure class="ph {cls}">{inner}<figcaption>{cap}</figcaption></figure>'
+
+def nx_frame(v):
+    return f'<div class="scr mini nxf"><div class="aur top lean-pow"><span class="aurl"></span></div>{nextup(v)}</div>'
+
+def after_card():
+    aims = [('str', 'shield', 'Squat + hinge, real load'), ('pow', 'pow', 'Rotational power'), ('str', 'shield', 'Serve-proof shoulder'), ('pow', 'pow', 'First step to the ball')]
+    tiles = ''.join(f'<span class="aim k-{k}"><span class="nd k-{k}">{ic(i, 15)}</span><b>{w}</b></span>' for k, i, w in aims)
+    return (f'<div class="scr mini"><div class="sl">The aims</div><div class="aims">{tiles}</div>'
+            f'<div class="cd tap note"><span class="av inv">AA</span><span class="ntx"><small>Amir</small><b>This is where the body starts changing.</b></span>{chev()}</div>'
+            f'<div class="two"><span class="cd tap minic">Why this cycle{chev()}</span><span class="cd tap minic">4 outcomes{chev()}</span></div></div>')
+
+def tapflat():
+    return (f'<div class="scr mini tf"><div><div class="cd tap brow"><span class="nd k-str">{ic("trophy", 16)}</span><span class="exn"><b>Personal records</b><small>6 lifts</small></span>{chev()}</div>'
+            f'<p>لمس می‌شه: کارت سفید، سایه‌ی نرم، فلش ته کارت</p></div>'
+            f'<div><div class="flat goal"><span class="nd ink">{ic("flag", 15)}</span><span class="exn"><small>December goal</small><b>Film one squat set</b></span></div>'
+            f'<p>فقط خبر: بدون سایه، بدون فلش، روی خود زمینه</p></div></div>')
+
+CSS = open(os.path.join(HERE, 'round2.css'), encoding='utf-8').read()
+
+PLAN = [
+    ('کست ثابت ۶ نفره', 'ساختگی، شبیه هیچ آدم واقعی نیستن؛ بقیه‌ی عکس‌ها از روی همین‌ها ساخته می‌شن تا صورت‌ها یکی بمونن.', 6, 1),
+    ('کاور روزهای تمرین', '۸ نوع روز، هر کدوم ۲ نسخه، که دو روز هم‌نوع تو یه هفته عکس یکسان نداشته باشن.', 16, 1),
+    ('کاور چرخه‌ها', '۱۰ خانواده‌ی چرخه.', 10, 1),
+    ('لحظه‌ها', 'جلسه تموم شد، رکورد تازه، خوش‌آمد.', 7, 1),
+    ('جلسه‌های کتابخانه', 'هر جلسه عکس خودش.', 44, 2),
+    ('قفسه‌های خواندنی', 'تغذیه، خواب، ذهن و بقیه.', 6, 2),
+    ('درس‌ها و تست‌های دوره', 'همه‌ی عکس‌های دوره که حالا داخل اپه.', 43, 3),
+    ('سایت', 'عکس اشتراک‌گذاری و دو عکس صفحه‌های زمین.', 3, 3),
+]
+
+def page():
+    plan_rows = ''.join(f'<tr><td><b>{a}</b><br><span class="ns">{b}</span></td><td class="n">{fa(str(n))}</td><td class="n">{fa(str(ph))}</td></tr>' for a, b, n, ph in PLAN)
+    tot = sum(p[2] for p in PLAN)
+    sw = ''.join(
+        f'<div class="sw k-{k}"><span class="swf"></span><b>{f}</b><code dir="ltr">{fill}</code>'
+        f'<small>متن روی سفید <bdi dir="ltr">{t}</bdi> · {fa(f"{c1:.1f}")} به ۱</small><small>روی تیره {fa(f"{c2:.1f}")} به ۱</small></div>'
+        for k, f, fill, t, c1, td, c2 in contrast_rows())
+    sw += (f'<div class="sw"><span class="swf ink"></span><b>مشکی: کار اصلی و صدای تو</b><code dir="ltr">{INK}</code>'
+           f'<small>روی سفید {fa(f"{cr(INK, CD):.1f}")} به ۱</small><small>شروع جلسه، یادداشت‌هات، دکمه‌ی i</small></div>')
+    return f'''<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Athlete App Redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>{CSS}
+{kind_css()}</style></head><body>{SPRITE}
+<div class="wrap">
+
+<h1>طراحی اپ، با رنگ‌های خودت</h1>
+<p class="lead">پالتی که انتخاب کردی: عکس ۲ (کالری‌شمار) به‌اضافه‌ی نارنجی روشنِ «زمین آفتابی». کارت‌ها سفیدن، یه هاله‌ی رنگین‌کمونی نرم فقط بالای هر صفحه است، رنگ‌ها تیکه‌های کوچیک‌اند (حلقه، نوار، تراشه)، و دکمه‌ی اصلی مشکیه. همه‌ی صفحه‌ها با برنامه‌ی Forge خودت کشیده شدن.</p>
+
+<h2>۱. پالت</h2>
+<div class="aurstrip aur lean-pow"><span class="aurl"></span><b>هاله‌ی بالای صفحه</b><span>نارنجی روشن · صورتی · یاسی · آبی بنفش · آبی آسمونی</span></div>
+<p class="ns">هاله بالای هر صفحه می‌شینه و پایینش در زمینه محو می‌شه. رنگ غالبش نوع همون صفحه رو نشون می‌ده: خانه نارنجی، روز قدرت آبی بنفش، پیشرفت یاسی.</p>
+<div class="sws">{sw}</div>
+<p class="ns">نوشته همیشه مشکی یا خاکستری روی سفیده، پس همه‌جا خوانا. رنگ هیچ‌وقت تنها معنی رو نمی‌رسونه: کنارش همیشه عدد یا کلمه هست، برای کوررنگی.</p>
+
+<h2>۲. سه صفحه</h2>
+<div class="phones">{phone(home(), "خانه")}{phone(day(), "روز تمرین")}{phone(progress(), "پیشرفت")}</div>
+<div class="phones" style="margin-top:18px">{phone(home(dark=True), "خانه، تیره", "peek")}{phone(day(dark=True), "روز، تیره", "peek")}{phone(home("fa"), "خانه، فارسی")}</div>
+<div class="notes">
+ <div><b>خانه</b><span>بالای صفحه، روی هاله، یه نیم‌دایره مثل عکس ۲ ولی برای جلسه‌های این هفته (۲ از ۴). زیرش یادداشت تو، کارت «بعدی» با عکس، روزهای دیگه، و عادت‌ها با چهار حلقه‌ی کوچیک (همون کارت‌های پروتئین و کربوی عکس ۲).</span></div>
+ <div><b>روز تمرین</b><span>عکس روز بالای صفحه، پایینش در هاله‌ی آبی بنفش محو می‌شه و اسم روز روش میاد. دکمه‌ی مشکی «شروع جلسه». کارت‌های تمرین سفیدن و فقط عدد کنارشون رنگیه.</span></div>
+ <div><b>پیشرفت</b><span>بالای صفحه، چرخه‌ی Forge با پنج تیکه برای پنج هفته. یادداشت تو مشکیه. عددها کاشی کم‌رنگن (فقط خبر)، بقیه کارت سفید لمسی.</span></div>
+ <div><b>صدای تو مشکیه</b><span>یادداشت‌ها، دکمه‌ی i («چرا این حرکت») و نقطه‌ی یادداشت روی کارت، همه مشکی. رنگ‌ها مال تمرینن، مشکی مال تو.</span></div>
+</div>
+
+<h2>۳. کارت «بعدی» و عکس روز</h2>
+<p class="ns">عکس‌های جدید روشن‌اند. سؤال اینه که عکس و نوشته چطور کنار هم بشینن. عکس توی نمونه‌ها همون عکس امتحانیه، فقط برای اینکه سبک رو ببینی.</p>
+<div class="three">
+ <div class="opt"><div class="ol"><b>۱ · هاله، با عکس گرد</b></div>{nx_frame(1)}<p><b>+</b> سبک‌ترین؛ عکس کوچیک، پس اینترنت کند هم مشکلی نداره.</p><p><b>−</b> عکس کمتر دیده می‌شه، و تو گفتی اپ پرعکس‌تر بشه.</p></div>
+ <div class="opt rec"><div class="ol"><b>۲ · عکس بالا، کارت سفید زیرش</b><span class="badge">پیشنهاد من</span></div>{nx_frame(2)}<p><b>+</b> عکس کامل دیده می‌شه و نوشته هیچ‌وقت روی عکس نمی‌افته، پس با هر عکسی خواناست. دقیقاً مثل کارت‌های عکس ۲.</p><p><b>−</b> کمی بلندتر از ۱.</p></div>
+ <div class="opt"><div class="ol"><b>۳ · عکس در هاله محو می‌شه</b></div>{nx_frame(3)}<p><b>+</b> خوش‌گل‌ترین و یکپارچه‌ترین؛ عکس و رنگ یکی می‌شن.</p><p><b>−</b> اگه پایین عکس شلوغ باشه، هاله باید پررنگ‌تر بشه؛ بعضی عکس‌ها رو باید دوباره برش زد.</p></div>
+</div>
+
+<h2>۴. کارت تمرین</h2>
+<p class="ns">هیچ تیکه‌ی تازه‌ای اضافه نمی‌شه: شماره، اسم، یه خط عدد، i، فلش. کارت بسته سابقه نشون نمی‌ده و وزن پیشنهادی هم نداره. فقط فرقِ اینه که رنگ کجا بشینه. هر سه با سه کارت پشت سر هم: یکی تموم شده، یکی باز، یکی هنوز شروع نشده.</p>
+<div class="three">
+ <div class="opt"><div class="ol"><b>a · عدد در دایره‌ی رنگی</b></div>{ex_variant("a")}<p><b>+</b> آروم‌ترین؛ همون کارت امروز، فقط رنگی.</p><p><b>−</b> از دور معلوم نیست کدوم حرکت تموم شده.</p></div>
+ <div class="opt rec"><div class="ol"><b>b · حلقه دور عدد پر می‌شه</b><span class="badge">پیشنهاد من</span></div>{ex_variant("b")}<p><b>+</b> مثل حلقه‌های عکس ۲: با هر ست حلقه پر می‌شه، آخرش تیک می‌خوره. بدون خوندن معلومه کجای جلسه‌ای. تیکه‌ی جدیدی نیست؛ همون دایره‌ی عدده.</p><p><b>−</b> یه کار کوچیک برنامه‌نویسی داره.</p></div>
+ <div class="opt"><div class="ol"><b>c · سر کارت باز روی هاله</b></div>{ex_variant("c")}<p><b>+</b> کارت باز خیلی واضح از بقیه جدا می‌شه.</p><p><b>−</b> هاله باید فقط بالای صفحه باشه؛ اینجا تکراری می‌شه و کارت باز شلوغ‌تر به نظر میاد.</p></div>
+</div>
+
+<h2>۵. کارت‌ها و نوشته‌ها</h2>
+<div class="grid2">
+ <div class="panel"><h3>چی لمس می‌شه، چی فقط خبره</h3>{tapflat()}
+  <table class="tok"><tr><th>گوشه‌ی کارت</th><td>۲۰ پیکسل</td></tr><tr><th>دکمه‌ها و تراشه‌ها</th><td>قرصی (کاملاً گرد)</td></tr><tr><th>فاصله‌ی کارت‌ها</th><td>۱۰ پیکسل</td></tr><tr><th>فاصله‌ی بخش‌ها</th><td>۲۴ پیکسل</td></tr><tr><th>لبه</th><td>بدون خط، فقط سایه‌ی خیلی نرم</td></tr><tr><th>حروف</th><td><bdi>Barlow</bdi>، عددهای درشت با وزن نازک مثل عکس‌هات؛ فارسی <bdi>Vazirmatn</bdi>. حروف تایپی و برچسب‌های تمام‌بزرگ حذف.</td></tr></table></div>
+ <div class="panel"><h3>همون کارت پرمتن امروز، بعد</h3><p class="ns">هدف‌های چرخه: چهار جمله شدن چهار کاشی، حرف تو پشت یه لمس، دو بخش تاشو شدن دو دکمه.</p>
+  <div class="ba"><figure><img src="img/today-aims.webp" alt="Today's aims block in the app" loading="lazy" width="390" height="570"><figcaption>امروز</figcaption></figure><figure>{after_card()}<figcaption>بعد</figcaption></figure></div></div>
+</div>
+
+<h2>۶. عکس‌ها: همه‌شون از نو</h2>
+<div class="grid2">
+ <div class="panel"><h3>سبک، هم‌رنگ پالت</h3><ul class="rules">
+  <li>روز روشن، نور گرم صبح یا عصر؛ همون نارنجی روشن پالت توی نور میاد.</li>
+  <li>رنگ توی لباس، زمین و آسمونه: لباس سفید یا یاسی و صورتی و آبی کم‌رنگ، زمین آبی تنیس، زمین پدل، باشگاه روشن. دیوار رنگ‌شده‌ی ساختگی نه.</li>
+  <li>ورزشکار طبیعی، مثل Nike Training Club: بین دو ست، گچ زدن دست، راه رفتن تو زمین. ژست تبلیغاتی نه.</li>
+  <li>صورت دیده می‌شه ولی شبیه هیچ آدم واقعی یا مشهوری نیست. لوگوی برند واقعی نه.</li>
+  <li>هیچ نوشته یا عددی تو عکس؛ فرم اجرای حرکت رو هم نشون نمی‌دیم.</li>
+  <li>هر عکس حدود ۵۰ کیلوبایت، که با اینترنت کند هم زود باز بشه.</li></ul>
+  <p class="ns">واقعی می‌مونن: عکس‌های شاگردهات، عکس‌های خودت، و برند باشگاه‌ها. اسکرین‌شات‌های اپ بعد از طراحی تازه از نو گرفته می‌شن.</p></div>
+ <div class="panel"><h3>چی و چندتا</h3>
+  <table class="plan"><thead><tr><th>تیکه</th><th class="n">عکس</th><th class="n">مرحله</th></tr></thead><tbody>{plan_rows}</tbody>
+  <tfoot><tr><td>جمع</td><td class="n">{fa(str(tot))}</td><td></td></tr></tfoot></table>
+  <p class="ns">با Codex روی پلن ChatGPT خودت ساخته می‌شه، پس از اعتبار Higgsfield چیزی کم نمی‌شه. هر عکس ۱ تا ۲ دقیقه طول می‌کشه و تو پس‌زمینه ساخته می‌شه؛ مرحله‌ای، که به سقف استفاده‌ی پلنت نخوره. اگه Higgsfield بخوای، با سه نسخه برای هر عکس حدود {fa(str(tot * 3))} اعتبار می‌شه.</p></div>
+</div>
+
+<h2>قطعه‌های کنار گذاشته</h2>
+<p class="ns">اینا انتخاب نشدن ولی همین‌جا می‌مونن، اگه بعداً تیکه‌ای ازشون خواستی: کاشی‌های درخشان پالت ۲ · زرد سبز توپ از پالت ۳ · نوار رنگی بالای هر تب (مسیر B) · کارت عکس بزرگ ۴:۵ و کاور بلند روز (مسیر C) · رنگ‌های زمین آفتابی. صفحه‌ی پالت‌ها: <a href="https://claude.ai/artifact/PvKNMGNQwKZYRctoRrb4mk">سه پالت</a>.</p>
+
+<div class="ask"><h2>سه سؤال</h2><ol>
+ <li>کارت «بعدی»: ۱، ۲ یا ۳؟</li>
+ <li>کارت تمرین: a، b یا c؟</li>
+ <li>عکس‌ها: اول ۴ نمونه با Codex بسازم که سبک رو ببینی؟ و زن‌ها تو عکس‌ها با حجاب ورزشی، بدون حجاب، یا هر دو؟<small>نمونه‌ها از اعتبار Higgsfield چیزی کم نمی‌کنن. تا نگی آره، هیچ عکسی ساخته نمی‌شه.</small></li>
+</ol></div>
+<p class="ns" style="margin-top:14px">ساختن بعد از این شروع می‌شه که باگ‌های جلسه‌ی دیگه روی اپ زنده رفت. به کد اپ هنوز دست نزدم.</p>
+</div></body></html>'''
+
+if __name__ == '__main__':
+    os.makedirs(OUT, exist_ok=True)
+    html = page()
+    with open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8') as f:
+        f.write(html)
+    print('bytes', len(html.encode('utf-8')))
+    for r in contrast_rows():
+        print(r)
+    print('sub on white', round(cr(SUB, CD), 2), 'sub on page', round(cr(SUB, PG), 2), 'dark sub', round(cr(DSUB, DCD), 2))

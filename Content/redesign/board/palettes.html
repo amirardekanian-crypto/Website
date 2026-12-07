@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Palette: pick together</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F7FA;--tx:#16171C;--mut:#585E6C;--line:#E2E5EB}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.8 Vazirmatn,system-ui,sans-serif;background:var(--bg);color:var(--tx);-webkit-text-size-adjust:100%}
+.wrap{max-width:1100px;margin:0 auto;padding:30px 18px 70px}
+h1{font-size:36px;font-weight:800;line-height:1.25}
+h2{font-size:24px;font-weight:800;line-height:1.4;margin:48px 0 6px}
+h3{font-size:22px;font-weight:800;line-height:1.3}
+.lead{color:var(--mut);max-width:64ch;margin-top:10px;font-size:17px}
+.note{color:var(--mut);font-size:14.5px;margin-top:4px;max-width:70ch}
+.en{font-family:Barlow,sans-serif;direction:ltr;unicode-bidi:isolate}
+
+/* reference cards */
+.refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px;margin-top:16px}
+.ref{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+.ref b{display:block;font-weight:700;font-size:16.5px;margin-bottom:2px}
+.ref p{font-size:15px;color:#2C2F38}
+.ref .take{margin-top:6px;font-size:14.5px;color:var(--mut)}
+.dots{display:flex;gap:6px;margin-bottom:10px}
+.dots i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.ref.codex{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:start}
+.ref.codex img{width:96px;height:120px;object-fit:cover;border-radius:14px;display:block}
+
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:14px}
+.rule{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 16px;font-size:15px}
+.rule b{display:block;font-size:15.5px}
+
+/* palette sections */
+.pal{background:#fff;border:1px solid var(--line);border-radius:30px;padding:24px;margin-top:24px}
+.pal.pick{border:2px solid #16171C}
+.palhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.palhead .en{font-size:18px;color:var(--mut);font-weight:600}
+.badge{background:#16171C;color:#fff;border-radius:99px;padding:3px 14px;font-size:13.5px;font-weight:700}
+.idea{font-size:17px;margin-top:6px;max-width:66ch}
+.palbody{display:grid;grid-template-columns:auto 1fr;gap:28px;margin-top:18px;align-items:start}
+@media (max-width:900px){.palbody{grid-template-columns:1fr}}
+.phones{display:flex;gap:16px;align-items:flex-start;direction:ltr;flex-wrap:wrap}
+.cap{font-size:13px;color:var(--mut);text-align:center;margin-top:6px;font-family:Vazirmatn}
+.side h4{font-size:16px;font-weight:800;margin:16px 0 4px}
+.side h4:first-child{margin-top:0}
+.side ul{list-style:none}
+.side li{font-size:15px;padding-right:16px;position:relative;margin:3px 0}
+.side li::before{content:"";position:absolute;right:0;top:.72em;width:7px;height:7px;border-radius:50%;background:#16171C}
+.side li.minus::before{background:transparent;box-shadow:inset 0 0 0 1.5px #16171C}
+
+/* swatches */
+.sws{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+@media (max-width:520px){.sws{grid-template-columns:repeat(2,1fr)}}
+.sw .chip{height:58px;border-radius:16px;position:relative;overflow:hidden}
+.sw .chip span{position:absolute;left:10px;bottom:7px;font:600 12px/1 Barlow,sans-serif;color:var(--on,#fff);direction:ltr}
+.sw b{display:block;font-size:14px;margin-top:5px;line-height:1.4}
+.sw small{display:block;font-size:12.5px;color:var(--mut);line-height:1.5}
+
+/* role variables */
+.rs{--a1:var(--s1);--a2:var(--s2)} .rp{--a1:var(--p1);--a2:var(--p2)} .rc{--a1:var(--c1);--a2:var(--c2)}
+.rr{--a1:var(--r1);--a2:var(--r2)} .rh{--a1:var(--h1);--a2:var(--h2)}
+.rk{--a1:var(--ink);--a2:var(--ink)}
+
+/* palette tokens */
+.P1{--pg:#F3F5FA;--cd:#FFFFFF;--ink:#14151A;--sub:#5A6070;--trk:#E3E6EE;--act:#14151A;--acton:#FFFFFF;
+ --s1:#86ABFF;--s2:#2D5BE3;--p1:#FFB45E;--p2:#D63B0E;--c1:#FF93BD;--c2:#D42A6A;--r1:#CBADFF;--r2:#7B3FF2;--h1:#7FE0B1;--h2:#0B8457}
+.P2{--pg:#F4F1F3;--cd:#FFFFFF;--ink:#1A1720;--sub:#635D6B;--trk:#E9E4EA;--act:#1A1720;--acton:#FFFFFF;
+ --s1:#C6CBFF;--s2:#5B5BFF;--p1:#FFCBA6;--p2:#D23A12;--c1:#FFBEDC;--c2:#D92476;--r1:#EBCFFF;--r2:#8A4DFF;--h1:#B6E7FF;--h2:#0B6FD0}
+.P3{--pg:#FFFFFF;--cd:#F1F2F5;--ink:#111216;--sub:#585E6C;--trk:#E4E6EB;--act:#111216;--acton:#FFFFFF;
+ --s1:#2B4BFF;--s2:#2B4BFF;--p1:#FF7A1A;--p2:#FF7A1A;--c1:#FF4D94;--c2:#FF4D94;--r1:#7A2CFF;--r2:#7A2CFF;--h1:#C5F23A;--h2:#C5F23A}
+.P3 .rp,.P3 .rc,.P3 .rh{--on:#111216}
+.ph.dk{--pg:#0E0F14;--cd:#1B1D24;--ink:#F1F2F5;--sub:#A9AEBA;--trk:#2B2E37;--act:#F1F2F5;--acton:#111216}
+
+/* phone */
+.ph{width:300px;flex:none;border-radius:40px;border:8px solid #0F1013;background:var(--pg);padding:14px 13px 12px;
+ font-family:Barlow,system-ui,sans-serif;color:var(--ink);box-shadow:0 24px 44px -28px rgba(20,22,45,.5);direction:ltr}
+.ph.dk{zoom:.74}
+.top{display:flex;justify-content:space-between;align-items:center;margin:6px 3px 12px}
+.top small{display:block;font-size:12.5px;color:var(--sub);font-weight:500;line-height:1.2}
+.top b{font-size:21px;font-weight:600;line-height:1.25}
+.av{width:36px;height:36px;border-radius:50%;background:var(--cd);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--ink)}
+.t{border-radius:22px;padding:12px 14px 13px;color:var(--on,#fff);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;min-height:112px;line-height:1.2}
+.P1 .t,.P1 .chip{background:radial-gradient(115% 90% at 100% 0%,var(--a1) 0%,transparent 60%),linear-gradient(215deg,var(--a1) 0%,var(--a2) 60%)}
+.P2 .t,.P2 .chip{background:radial-gradient(80% 60% at 100% 0%,var(--b1) 0%,transparent 72%),linear-gradient(180deg,var(--a1) 0%,var(--a2) 40%)}
+.P2{--pg:#F5F0F2}
+.P2 .t{min-height:152px}.P2 .big{min-height:200px}
+.ico{display:none}
+.P2 .ico{display:grid;position:absolute;top:11px;left:11px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.92);place-items:center}
+.P2 .ico svg{width:17px;height:17px;fill:none;stroke:var(--a2);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.P2 .rs{--b1:var(--c1)} .P2 .rp{--b1:var(--c1)} .P2 .rc{--b1:var(--r1)} .P2 .rr{--b1:var(--h1)} .P2 .rh{--b1:var(--r1)} .P2 .rk{--b1:var(--ink)}
+.P3 .t,.P3 .chip{background:var(--a2)}
+.t .l{font-size:12.5px;font-weight:600}
+.t .n{font-size:38px;font-weight:300;letter-spacing:-.02em;line-height:1;margin:7px 0 3px}
+.t .n i{font-style:normal;font-size:17px;font-weight:500;margin:0 3px 0 1px}
+.t .m{font-size:12.5px;font-weight:500}
+.big{min-height:176px}
+.big .ttl{font-size:20px;font-weight:600;margin-top:3px}
+.big .n{font-size:56px;margin-top:8px}
+.go{position:absolute;top:13px;right:13px;width:46px;height:46px;border-radius:50%;background:var(--act);display:grid;place-items:center}
+.go::after{content:"";border-left:13px solid var(--acton);border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px}
+.bar{height:6px;border-radius:9px;background:rgba(255,255,255,.35);margin-top:7px;overflow:hidden}
+.bar u{display:block;height:100%;width:65%;background:var(--on,#fff);border-radius:9px}
+.P3 .rh .bar{background:rgba(17,18,22,.18)}
+.wk{display:flex;justify-content:space-between;background:var(--cd);border-radius:18px;padding:9px 12px;margin:10px 0}
+.d{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--sub);line-height:1}
+.d i{width:22px;height:22px;border-radius:50%;background:var(--trk);display:grid;place-items:center}
+.d.done i{background:var(--a2)}
+.d.done i::after{content:"";width:8px;height:4px;border-left:2px solid var(--on,#fff);border-bottom:2px solid var(--on,#fff);transform:rotate(-45deg) translate(1px,-1px)}
+.d.now i{background:transparent;box-shadow:inset 0 0 0 2.5px var(--a2)}
+.d.now{color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.hab{display:flex;align-items:center;gap:12px;background:var(--cd);border-radius:20px;padding:10px 12px;margin-top:10px}
+.ring{width:52px;height:52px;border-radius:50%;position:relative;flex:none;
+ background:conic-gradient(var(--s2) 0 18.75%,var(--p2) 0 37.5%,var(--c2) 0 56.25%,var(--r2) 0 75%,var(--trk) 0);
+ -webkit-mask:radial-gradient(circle,transparent 19px,#000 20px);mask:radial-gradient(circle,transparent 19px,#000 20px)}
+.ringw{position:relative;width:52px;height:52px;flex:none}
+.ringw span{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:600}
+.hab b{display:block;font-size:14.5px;font-weight:600;line-height:1.2}
+.hab small{display:block;font-size:12px;color:var(--sub);line-height:1.3;margin-top:2px}
+.nav{display:flex;justify-content:space-between;background:var(--cd);border-radius:99px;padding:5px;margin-top:10px}
+.nav span{padding:7px 11px;border-radius:99px;font-size:11.5px;font-weight:600;color:var(--sub);line-height:1}
+.nav .on{background:var(--act);color:var(--acton)}
+
+/* compare */
+.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;font-size:15px}
+.cmp th,.cmp td{padding:11px 14px;text-align:right;vertical-align:top;border-bottom:1px solid var(--line)}
+.cmp tr:last-child td{border-bottom:0}
+.cmp th{background:#FAFBFC;font-weight:800}
+.cmpw{overflow-x:auto}
+.ask{background:#16171C;color:#fff;border-radius:28px;padding:24px 26px;margin-top:48px}
+.ask h2{margin-top:0;color:#fff}
+.ask ol{margin:8px 22px 0 0}
+.ask li{font-size:17px;margin:8px 0}
+.ask li small{display:block;color:#C9CCD4;font-size:14.5px}
+.foot{color:var(--mut);font-size:14px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>اول رنگ‌ها، بعد طراحی</h1>
+<p class="lead">گفتی ایده‌ی عکس اول رو دوست داری ولی چند رنگ شاد می‌خوای، و رنگ‌های عکس زمین تنیس هم به دلت نشسته. این سه پالت از همین‌ها ساخته شده‌اند. هر سه چندرنگن و فرقشون در حسیه که می‌دن. نمونه‌ها با برنامه‌ی خودت پر شده‌اند: Forge، روز ۱، اسکوات.</p>
+
+<h2>از هر عکس چی برمی‌دارم</h2>
+<div class="refs">
+ <div class="ref">
+  <div class="dots"><i style="background:#FF7A3D"></i><i style="background:#FF8DB9"></i><i style="background:#C98BFF"></i><i style="background:#8FD3FF"></i><i style="background:#EDEDF0"></i></div>
+  <b>عکس ۱: امتیاز ۸۲، کارت‌های رنگی</b>
+  <p>بهترین ایده بین همه. هر کارت رنگ خودش رو داره و رنگ مثل نور می‌درخشه، صاف و تخت نیست. عددها درشت و نازکن. زمینه خاکستری خیلی روشنه تا رنگ‌ها روش بدرخشن.</p>
+  <p class="take">مراقبش هستم: نوشته‌ی سفید روی سر روشنِ نارنجی و هلویی فقط ۲٫۴ به ۱ است و زیر آفتاب زمین خونده نمی‌شه. پس نوشته همیشه روی سر پررنگ کارت می‌شینه.</p>
+ </div>
+ <div class="ref">
+  <div class="dots"><i style="background:#FFB3C7"></i><i style="background:#C9B6FF"></i><i style="background:#A8D8FF"></i><i style="background:#FFFFFF"></i><i style="background:#14151A"></i></div>
+  <b>عکس ۲: کالری‌شمار</b>
+  <p>رنگین‌کمون فقط بالای صفحه است و بقیه سفید. دکمه‌ی + مشکیه.</p>
+  <p class="take">برمی‌دارم: همه‌ی رنگ‌ها فقط یک جا کنار هم میان، توی حلقه‌ی عادت‌ها. دکمه‌ی اصلی مشکی می‌شه.</p>
+ </div>
+ <div class="ref">
+  <div class="dots"><i style="background:#E5847F"></i><i style="background:#D96C6C"></i><i style="background:#F3C2BD"></i><i style="background:#FFFFFF"></i></div>
+  <b>عکس ۳: همه‌چیز صورتی</b>
+  <p>همه‌چیز یک رنگه، حتی عکس. قشنگه ولی رنگ هیچ چیزی رو نشون نمی‌ده.</p>
+  <p class="take">برمی‌دارم: عکس و صفحه هم‌رنگ باشن. یعنی عکس‌های جدید با همین پالت ساخته می‌شن.</p>
+ </div>
+ <div class="ref">
+  <div class="dots"><i style="background:#6FA8C9"></i><i style="background:#FFFFFF"></i><i style="background:#14151A"></i><i style="background:#F2C14E"></i></div>
+  <b>عکس ۴: عکس ورزشکار بالای صفحه</b>
+  <p>عکس روشن بالای خانه، تکه‌های سفید روی عکس، یک دکمه‌ی گرد مشکی برای شروع.</p>
+  <p class="take">برمی‌دارم: دکمه‌ی گرد مشکی ▶ برای شروع جلسه، همون که توی نمونه‌ها می‌بینی.</p>
+ </div>
+ <div class="ref">
+  <div class="dots"><i style="background:#6C7BFF"></i><i style="background:#FF7A2A"></i><i style="background:#FFFFFF"></i></div>
+  <b>عکس ۵: زمینه‌ی آبی، کارت نارنجی</b>
+  <p>زمینه‌ی آبی بنفش و یک کارت نارنجی روش. آبی و نارنجی قوی‌ترین جفت رنگ این صفحه‌اند، همون که Nike Training Club هم داره.</p>
+ </div>
+ <div class="ref codex">
+  <img src="img/codex-test-1.webp" alt="" width="96" height="120" loading="lazy">
+  <div>
+   <div class="dots"><i style="background:#3F6FC0"></i><i style="background:#72A2E3"></i><i style="background:#E8834A"></i><i style="background:#8A3FC0"></i><i style="background:#6E9B6B"></i><i style="background:#FFFFFF"></i></div>
+   <b>عکسی که ChatGPT ساخت</b>
+   <p>خودش یک پالته: آبی زمین، آبی آسمون، نارنجی دیوار، بنفش گل‌ها، سبز بوته‌ها و لباس سفید. این نارنجی همون خاکیِ برند خودته، فقط روشن‌تر؛ پس برند نمی‌شکنه.</p>
+  </div>
+ </div>
+</div>
+
+<h2>چیزهایی که هر سه پالت دارند</h2>
+<div class="rules">
+ <div class="rule"><b>زمینه روشن</b>سفید یا خاکستری خیلی روشن. رنگ روی کارت‌ها میاد، نه روی کل صفحه.</div>
+ <div class="rule"><b>هر رنگ یک معنی</b>رنگ هر کارت نوع تمرین رو می‌گه: قدرت، توان و سرعت، استقامت، ریکاوری، عادت‌ها. رنگ تزئینی نداریم.</div>
+ <div class="rule"><b>مشکی برای کار اصلی</b>شروع جلسه، ذخیره، و یادداشت‌های خودت.</div>
+ <div class="rule"><b>عدد درشت، نوشته کم</b>مثل عکس‌هات: عدد بزرگ و نازک، یک خط زیرش.</div>
+ <div class="rule"><b>تم تیره</b>همین رنگ‌ها روی زمینه‌ی تقریباً مشکی، که اونجا بیشتر هم می‌درخشن.</div>
+</div>
+
+<!-- ============ PALETTE 1 ============ -->
+<section class="pal pick P1">
+ <div class="palhead"><h3>۱ · زمین آفتابی</h3><span class="en">Sun Court</span><span class="badge">پیشنهاد من</span></div>
+ <p class="idea">رنگ‌های عکس زمین تنیس با درخشش عکس ۱. آبی زمین برای قدرت، نارنجی برای توان و سرعت، صورتی تمشکی برای استقامت، بنفش برای ریکاوری و سبز برگ برای عادت‌ها.</p>
+ <div class="palbody">
+  <div class="phones">
+   <div>
+    <div class="ph">
+     <div class="top"><div><small>Thursday · Forge, week 3</small><b>Morning, Amir</b></div><div class="av">A</div></div>
+     <div class="t big rs"><span class="go"></span><span class="l">Next up · Day 1 · Lower</span><span class="ttl">The Squat Is Back</span><span class="n">4 × 8</span><span class="m">Barbell Back Squat · 55 min</span></div>
+     <div class="wk"><span class="d"><i></i>M</span><span class="d done rp"><i></i>T</span><span class="d done rc"><i></i>W</span><span class="d now rs"><i></i>T</span><span class="d"><i></i>F</span><span class="d"><i></i>S</span><span class="d"><i></i>S</span></div>
+     <div class="grid">
+      <div class="t rp"><span class="ico"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span class="l">Day 3 · Power</span><span class="n">Done</span><span class="m">Effort 8/10</span></div>
+      <div class="t rc"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9-9.2C1.6 8.4 3.7 5 7 5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.3 0 5.4 3.4 4 6.8-2 4.6-9 9.2-9 9.2z"/></svg></span><span class="l">Day 4 · Engine</span><span class="n">Done</span><span class="m">Wednesday</span></div>
+      <div class="t rr"><span class="ico"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span><span class="l">Sleep</span><span class="n">7<i>h</i>20<i>m</i></span><span class="m">Recovery</span></div>
+      <div class="t rh"><span class="ico"><svg viewBox="0 0 24 24"><path d="M7 16c-2 0-3-1.6-3-4s1-5 3-5 2.6 2.4 2.4 5S9 16 7 16zM17 20c-2 0-2.4-2.6-2.4-5s.4-5 2.4-5 3 2.6 3 5-1 5-3 5z"/></svg></span><span class="l">Steps</span><span class="n">5,240</span><span class="m">of 8,000</span><span class="bar"><u></u></span></div>
+     </div>
+     <div class="hab"><div class="ringw"><div class="ring"></div><span>3/4</span></div><div><b>Today's habits</b><small>Sleep · Steps · Protein · Water</small></div></div>
+     <div class="nav"><span class="on">Home</span><span>Progress</span><span>Library</span><span>Coach</span></div>
+    </div>
+    <p class="cap">روشن</p>
+   </div>
+   <div>
+    <div class="ph dk">
+     <div class="top"><div><small>Thursday · Forge, week 3</small><b>Morning, Amir</b></div><div class="av">A</div></div>
+     <div class="t big rs"><span class="go"></span><span class="l">Next up · Day 1 · Lower</span><span class="ttl">The Squat Is Back</span><span class="n">4 × 8</span><span class="m">Barbell Back Squat · 55 min</span></div>
+     <div class="wk"><span class="d"><i></i>M</span><span class="d done rp"><i></i>T</span><span class="d done rc"><i></i>W</span><span class="d now rs"><i></i>T</span><span class="d"><i></i>F</span><span class="d"><i></i>S</span><span class="d"><i></i>S</span></div>
+     <div class="grid">
+      <div class="t rp"><span class="ico"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span class="l">Day 3 · Power</span><span class="n">Done</span><span class="m">Effort 8/10</span></div>
+      <div class="t rc"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9-9.2C1.6 8.4 3.7 5 7 5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.3 0 5.4 3.4 4 6.8-2 4.6-9 9.2-9 9.2z"/></svg></span><span class="l">Day 4 · Engine</span><span class="n">Done</span><span class="m">Wednesday</span></div>
+      <div class="t rr"><span class="ico"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span><span class="l">Sleep</span><span class="n">7<i>h</i>20<i>m</i></span><span class="m">Recovery</span></div>
+      <div class="t rh"><span class="ico"><svg viewBox="0 0 24 24"><path d="M7 16c-2 0-3-1.6-3-4s1-5 3-5 2.6 2.4 2.4 5S9 16 7 16zM17 20c-2 0-2.4-2.6-2.4-5s.4-5 2.4-5 3 2.6 3 5-1 5-3 5z"/></svg></span><span class="l">Steps</span><span class="n">5,240</span><span class="m">of 8,000</span><span class="bar"><u></u></span></div>
+     </div>
+     <div class="hab"><div class="ringw"><div class="ring"></div><span>3/4</span></div><div><b>Today's habits</b><small>Sleep · Steps · Protein · Water</small></div></div>
+     <div class="nav"><span class="on">Home</span><span>Progress</span><span>Library</span><span>Coach</span></div>
+    </div>
+    <p class="cap">تیره</p>
+   </div>
+  </div>
+  <div class="side">
+   <h4>رنگ‌ها و معنی‌شون</h4>
+   <div class="sws">
+    <div class="sw rs"><div class="chip"><span>#2D5BE3</span></div><b>قدرت · آبی زمین</b><small>متن سفید ۵٫۷ به ۱</small></div>
+    <div class="sw rp"><div class="chip"><span>#D63B0E</span></div><b>توان و سرعت · نارنجی</b><small>متن سفید ۴٫۷ به ۱</small></div>
+    <div class="sw rc"><div class="chip"><span>#D42A6A</span></div><b>استقامت · تمشکی</b><small>متن سفید ۴٫۸ به ۱</small></div>
+    <div class="sw rr"><div class="chip"><span>#7B3FF2</span></div><b>ریکاوری · بنفش</b><small>متن سفید ۵٫۵ به ۱</small></div>
+    <div class="sw rh"><div class="chip"><span>#0B8457</span></div><b>عادت‌ها · سبز برگ</b><small>متن سفید ۴٫۷ به ۱</small></div>
+    <div class="sw rk"><div class="chip"><span>#14151A</span></div><b>مشکی · کار اصلی</b><small>روی زمینه ۱۷ به ۱</small></div>
+   </div>
+   <p class="note">عددها برای سر پررنگ هر رنگ‌اند، همون‌جا که نوشته می‌شینه. سر روشن فقط برای درخششه.</p>
+   <h4>خوبی‌ها</h4>
+   <ul>
+    <li>ریشه‌اش تنیسه: رنگ‌های زمین، آسمون و گل‌ها.</li>
+    <li>عکس‌های جدید با همین رنگ‌ها ساخته می‌شن، پس اپ و عکس‌هاش یک چیز به نظر میان.</li>
+    <li>نارنجی از خاکی برند میاد و سبز برند هم به شکل تازه‌تر برای عادت‌ها می‌مونه.</li>
+    <li>پنج رنگ کاملاً از هم جدان، حتی توی یک نقطه‌ی کوچیک روی هفته.</li>
+   </ul>
+   <h4>ضعف‌ها</h4>
+   <ul>
+    <li class="minus">پنج رنگ پررنگ کنار هم، خانه رو کمی شلوغ‌تر از پالت ۲ نشون می‌ده.</li>
+    <li class="minus">کمتر از پالت ۲ نرم و رویاییه.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- ============ PALETTE 2 ============ -->
+<section class="pal P2">
+ <div class="palhead"><h3>۲ · درخشش</h3><span class="en">Glow</span></div>
+ <p class="idea">خود عکس ۱، با همه‌ی رنگ‌هاش: هلویی، صورتی، یاسی، آبی بنفش و آبی آسمونی، روی خاکستری گرم. هر کارت یک هاله‌ی نرم داره و لبه‌اش رنگ همسایه‌اش رو می‌گیره.</p>
+ <div class="palbody">
+  <div class="phones">
+   <div>
+    <div class="ph">
+     <div class="top"><div><small>Thursday · Forge, week 3</small><b>Morning, Amir</b></div><div class="av">A</div></div>
+     <div class="t big rs"><span class="go"></span><span class="l">Next up · Day 1 · Lower</span><span class="ttl">The Squat Is Back</span><span class="n">4 × 8</span><span class="m">Barbell Back Squat · 55 min</span></div>
+     <div class="wk"><span class="d"><i></i>M</span><span class="d done rp"><i></i>T</span><span class="d done rc"><i></i>W</span><span class="d now rs"><i></i>T</span><span class="d"><i></i>F</span><span class="d"><i></i>S</span><span class="d"><i></i>S</span></div>
+     <div class="grid">
+      <div class="t rp"><span class="ico"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span class="l">Day 3 · Power</span><span class="n">Done</span><span class="m">Effort 8/10</span></div>
+      <div class="t rc"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9-9.2C1.6 8.4 3.7 5 7 5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.3 0 5.4 3.4 4 6.8-2 4.6-9 9.2-9 9.2z"/></svg></span><span class="l">Day 4 · Engine</span><span class="n">Done</span><span class="m">Wednesday</span></div>
+      <div class="t rr"><span class="ico"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span><span class="l">Sleep</span><span class="n">7<i>h</i>20<i>m</i></span><span class="m">Recovery</span></div>
+      <div class="t rh"><span class="ico"><svg viewBox="0 0 24 24"><path d="M7 16c-2 0-3-1.6-3-4s1-5 3-5 2.6 2.4 2.4 5S9 16 7 16zM17 20c-2 0-2.4-2.6-2.4-5s.4-5 2.4-5 3 2.6 3 5-1 5-3 5z"/></svg></span><span class="l">Steps</span><span class="n">5,240</span><span class="m">of 8,000</span><span class="bar"><u></u></span></div>
+     </div>
+     <div class="hab"><div class="ringw"><div class="ring"></div><span>3/4</span></div><div><b>Today's habits</b><small>Sleep · Steps · Protein · Water</small></div></div>
+     <div class="nav"><span class="on">Home</span><span>Progress</span><span>Library</span><span>Coach</span></div>
+    </div>
+    <p class="cap">روشن</p>
+   </div>
+   <div>
+    <div class="ph dk">
+     <div class="top"><div><small>Thursday · Forge, week 3</small><b>Morning, Amir</b></div><div class="av">A</div></div>
+     <div class="t big rs"><span class="go"></span><span class="l">Next up · Day 1 · Lower</span><span class="ttl">The Squat Is Back</span><span class="n">4 × 8</span><span class="m">Barbell Back Squat · 55 min</span></div>
+     <div class="wk"><span class="d"><i></i>M</span><span class="d done rp"><i></i>T</span><span class="d done rc"><i></i>W</span><span class="d now rs"><i></i>T</span><span class="d"><i></i>F</span><span class="d"><i></i>S</span><span class="d"><i></i>S</span></div>
+     <div class="grid">
+      <div class="t rp"><span class="ico"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span class="l">Day 3 · Power</span><span class="n">Done</span><span class="m">Effort 8/10</span></div>
+      <div class="t rc"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9-9.2C1.6 8.4 3.7 5 7 5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.3 0 5.4 3.4 4 6.8-2 4.6-9 9.2-9 9.2z"/></svg></span><span class="l">Day 4 · Engine</span><span class="n">Done</span><span class="m">Wednesday</span></div>
+      <div class="t rr"><span class="ico"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span><span class="l">Sleep</span><span class="n">7<i>h</i>20<i>m</i></span><span class="m">Recovery</span></div>
+      <div class="t rh"><span class="ico"><svg viewBox="0 0 24 24"><path d="M7 16c-2 0-3-1.6-3-4s1-5 3-5 2.6 2.4 2.4 5S9 16 7 16zM17 20c-2 0-2.4-2.6-2.4-5s.4-5 2.4-5 3 2.6 3 5-1 5-3 5z"/></svg></span><span class="l">Steps</span><span class="n">5,240</span><span class="m">of 8,000</span><span class="bar"><u></u></span></div>
+     </div>
+     <div class="hab"><div class="ringw"><div class="ring"></div><span>3/4</span></div><div><b>Today's habits</b><small>Sleep · Steps · Protein · Water</small></div></div>
+     <div class="nav"><span class="on">Home</span><span>Progress</span><span>Library</span><span>Coach</span></div>
+    </div>
+    <p class="cap">تیره</p>
+   </div>
+  </div>
+  <div class="side">
+   <h4>رنگ‌ها و معنی‌شون</h4>
+   <div class="sws">
+    <div class="sw rs"><div class="chip"><span>#5B5BFF</span></div><b>قدرت · آبی بنفش</b><small>متن سفید ۴٫۸ به ۱</small></div>
+    <div class="sw rp"><div class="chip"><span>#D23A12</span></div><b>توان و سرعت · هلویی تا نارنجی</b><small>متن سفید ۴٫۸ به ۱</small></div>
+    <div class="sw rc"><div class="chip"><span>#D92476</span></div><b>استقامت · صورتی</b><small>متن سفید ۴٫۷ به ۱</small></div>
+    <div class="sw rr"><div class="chip"><span>#8A4DFF</span></div><b>ریکاوری · یاسی</b><small>متن سفید ۴٫۶ به ۱</small></div>
+    <div class="sw rh"><div class="chip"><span>#0B6FD0</span></div><b>عادت‌ها · آبی آسمونی</b><small>متن سفید ۵٫۰ به ۱</small></div>
+    <div class="sw rk"><div class="chip"><span>#1A1720</span></div><b>مشکی · کار اصلی</b><small>روی زمینه ۱۶ به ۱</small></div>
+   </div>
+   <h4>خوبی‌ها</h4>
+   <ul>
+    <li>نرم‌ترین و شادترین؛ از همه به عکس محبوبت نزدیک‌تره.</li>
+    <li>هاله‌ها باعث می‌شن هر کارت زنده و نورانی به نظر بیاد، حتی بدون عکس.</li>
+   </ul>
+   <h4>ضعف‌ها</h4>
+   <ul>
+    <li class="minus">حس اپ سلامتی و خواب می‌ده، کمتر ورزشیه.</li>
+    <li class="minus">رنگ‌های روشن کنار هم شبیه هم می‌شن: یاسیِ ریکاوری و آبی بنفشِ قدرت توی یک نقطه‌ی کوچیک.</li>
+    <li class="minus">سبز برند کلاً حذف می‌شه.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- ============ PALETTE 3 ============ -->
+<section class="pal P3">
+ <div class="palhead"><h3>۳ · پاپ</h3><span class="en">Pop</span></div>
+ <p class="idea">رنگ‌های صاف و تند مثل پوستر ورزشی، بدون درخشش: آبی برقی، نارنجی، صورتی، بنفش انگوری، و زرد سبزِ توپ تنیس برای عادت‌ها.</p>
+ <div class="palbody">
+  <div class="phones">
+   <div>
+    <div class="ph">
+     <div class="top"><div><small>Thursday · Forge, week 3</small><b>Morning, Amir</b></div><div class="av">A</div></div>
+     <div class="t big rs"><span class="go"></span><span class="l">Next up · Day 1 · Lower</span><span class="ttl">The Squat Is Back</span><span class="n">4 × 8</span><span class="m">Barbell Back Squat · 55 min</span></div>
+     <div class="wk"><span class="d"><i></i>M</span><span class="d done rp"><i></i>T</span><span class="d done rc"><i></i>W</span><span class="d now rs"><i></i>T</span><span class="d"><i></i>F</span><span class="d"><i></i>S</span><span class="d"><i></i>S</span></div>
+     <div class="grid">
+      <div class="t rp"><span class="ico"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span class="l">Day 3 · Power</span><span class="n">Done</span><span class="m">Effort 8/10</span></div>
+      <div class="t rc"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9-9.2C1.6 8.4 3.7 5 7 5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.3 0 5.4 3.4 4 6.8-2 4.6-9 9.2-9 9.2z"/></svg></span><span class="l">Day 4 · Engine</span><span class="n">Done</span><span class="m">Wednesday</span></div>
+      <div class="t rr"><span class="ico"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span><span class="l">Sleep</span><span class="n">7<i>h</i>20<i>m</i></span><span class="m">Recovery</span></div>
+      <div class="t rh"><span class="ico"><svg viewBox="0 0 24 24"><path d="M7 16c-2 0-3-1.6-3-4s1-5 3-5 2.6 2.4 2.4 5S9 16 7 16zM17 20c-2 0-2.4-2.6-2.4-5s.4-5 2.4-5 3 2.6 3 5-1 5-3 5z"/></svg></span><span class="l">Steps</span><span class="n">5,240</span><span class="m">of 8,000</span><span class="bar"><u></u></span></div>
+     </div>
+     <div class="hab"><div class="ringw"><div class="ring"></div><span>3/4</span></div><div><b>Today's habits</b><small>Sleep · Steps · Protein · Water</small></div></div>
+     <div class="nav"><span class="on">Home</span><span>Progress</span><span>Library</span><span>Coach</span></div>
+    </div>
+    <p class="cap">روشن</p>
+   </div>
+   <div>
+    <div class="ph dk">
+     <div class="top"><div><small>Thursday · Forge, week 3</small><b>Morning, Amir</b></div><div class="av">A</div></div>
+     <div class="t big rs"><span class="go"></span><span class="l">Next up · Day 1 · Lower</span><span class="ttl">The Squat Is Back</span><span class="n">4 × 8</span><span class="m">Barbell Back Squat · 55 min</span></div>
+     <div class="wk"><span class="d"><i></i>M</span><span class="d done rp"><i></i>T</span><span class="d done rc"><i></i>W</span><span class="d now rs"><i></i>T</span><span class="d"><i></i>F</span><span class="d"><i></i>S</span><span class="d"><i></i>S</span></div>
+     <div class="grid">
+      <div class="t rp"><span class="ico"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span class="l">Day 3 · Power</span><span class="n">Done</span><span class="m">Effort 8/10</span></div>
+      <div class="t rc"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9-9.2C1.6 8.4 3.7 5 7 5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.3 0 5.4 3.4 4 6.8-2 4.6-9 9.2-9 9.2z"/></svg></span><span class="l">Day 4 · Engine</span><span class="n">Done</span><span class="m">Wednesday</span></div>
+      <div class="t rr"><span class="ico"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span><span class="l">Sleep</span><span class="n">7<i>h</i>20<i>m</i></span><span class="m">Recovery</span></div>
+      <div class="t rh"><span class="ico"><svg viewBox="0 0 24 24"><path d="M7 16c-2 0-3-1.6-3-4s1-5 3-5 2.6 2.4 2.4 5S9 16 7 16zM17 20c-2 0-2.4-2.6-2.4-5s.4-5 2.4-5 3 2.6 3 5-1 5-3 5z"/></svg></span><span class="l">Steps</span><span class="n">5,240</span><span class="m">of 8,000</span><span class="bar"><u></u></span></div>
+     </div>
+     <div class="hab"><div class="ringw"><div class="ring"></div><span>3/4</span></div><div><b>Today's habits</b><small>Sleep · Steps · Protein · Water</small></div></div>
+     <div class="nav"><span class="on">Home</span><span>Progress</span><span>Library</span><span>Coach</span></div>
+    </div>
+    <p class="cap">تیره</p>
+   </div>
+  </div>
+  <div class="side">
+   <h4>رنگ‌ها و معنی‌شون</h4>
+   <div class="sws">
+    <div class="sw rs"><div class="chip"><span>#2B4BFF</span></div><b>قدرت · آبی برقی</b><small>متن سفید ۵٫۹ به ۱</small></div>
+    <div class="sw rp"><div class="chip"><span>#FF7A1A</span></div><b>توان و سرعت · نارنجی</b><small>متن مشکی ۷٫۲ به ۱</small></div>
+    <div class="sw rc"><div class="chip"><span>#FF4D94</span></div><b>استقامت · صورتی</b><small>متن مشکی ۶٫۰ به ۱</small></div>
+    <div class="sw rr"><div class="chip"><span>#7A2CFF</span></div><b>ریکاوری · بنفش انگوری</b><small>متن سفید ۵٫۸ به ۱</small></div>
+    <div class="sw rh"><div class="chip"><span>#C5F23A</span></div><b>عادت‌ها · زرد سبز توپ</b><small>متن مشکی ۱۴ به ۱</small></div>
+    <div class="sw rk"><div class="chip"><span>#111216</span></div><b>مشکی · کار اصلی</b><small>روی زمینه ۱۹ به ۱</small></div>
+   </div>
+   <h4>خوبی‌ها</h4>
+   <ul>
+    <li>پرانرژی‌ترین و ورزشی‌ترینه؛ زرد سبزِ توپ مستقیم به تنیس اشاره می‌کنه.</li>
+    <li>از همه راحت‌تر خونده می‌شه، حتی زیر آفتاب.</li>
+    <li>ساختنش از همه ساده‌تره و روی گوشی‌های قدیمی هم سبکه.</li>
+   </ul>
+   <h4>ضعف‌ها</h4>
+   <ul>
+    <li class="minus">بلنده؛ بعد از چند هفته ممکنه چشم رو خسته کنه.</li>
+    <li class="minus">نوشته‌ی بعضی کارت‌ها سفیده و بعضی مشکی.</li>
+    <li class="minus">کمتر حس برنامه‌ی گرون و شخصی می‌ده.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<h2>کنار هم</h2>
+<div class="cmpw">
+<table class="cmp">
+ <tr><th></th><th>۱ · زمین آفتابی</th><th>۲ · درخشش</th><th>۳ · پاپ</th></tr>
+ <tr><td><b>حس</b></td><td>ورزشی و آفتابی</td><td>نرم و شاد</td><td>تند و پرانرژی</td></tr>
+ <tr><td><b>از کجا اومده</b></td><td>عکس زمین تنیس + درخشش عکس ۱</td><td>خود عکس ۱</td><td>پوستر ورزشی + توپ تنیس</td></tr>
+ <tr><td><b>کارت‌ها</b></td><td>درخشش پررنگ</td><td>هاله‌ی نرم و روشن</td><td>رنگ صاف</td></tr>
+ <tr><td><b>برند</b></td><td>خاکی روشن‌تر می‌شه، سبز می‌مونه</td><td>خاکی هلویی می‌شه، سبز می‌ره</td><td>خاکی نارنجی تند می‌شه، سبز لیمویی می‌شه</td></tr>
+ <tr><td><b>خطر</b></td><td>کمی شلوغ در خانه</td><td>کمتر ورزشی</td><td>خسته‌کننده در طول زمان</td></tr>
+</table>
+</div>
+<p class="note">چرا ۱: گفتی چند رنگ شاد می‌خوای، ایده‌ی عکس ۱ رو دوست داشتی و رنگ‌های عکس زمین تنیس به دلت نشست. پالت ۱ دقیقاً همین دو تاست کنار هم، و عکس‌های جدید هم با همین آبی، نارنجی و بنفش ساخته می‌شن.</p>
+
+<div class="ask">
+ <h2>سه سؤال</h2>
+ <ol>
+  <li>کدوم پالت: ۱، ۲ یا ۳؟</li>
+  <li>چیزی از یک پالت دیگه می‌خوای؟<small>مثلاً زرد سبزِ توپ از ۳ برای عادت‌ها، یا هاله‌ی نرم ۲ فقط روی کارت «بعدی».</small></li>
+  <li>دکمه‌ی شروع جلسه: مشکی مثل عکس‌هات، یا رنگ همون روز؟</li>
+ </ol>
+</div>
+<p class="foot">هنوز هیچ عکسی ساخته نشده و کد اپ دست نخورده. بعد از انتخاب پالت، طراحی خانه، روز تمرین و پیشرفت رو با همین رنگ‌ها از نو می‌کشم.</p>
+
+</div>
+</body>
+</html>

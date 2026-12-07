@@ -5,7 +5,10 @@ right-to-left Farsi mockup). **Made:** 2026-12-07. **Source:** `board/build.py` 
 (`python build.py` writes `out/index.html`; it expects the stand-in pictures in `out/img/`, copied from `assets/art/` and three
 demo screenshots. `out/` is not committed: the artifact holds the published page).
 
-**Status:** waiting for Amir's pick. Nothing is built. Building waits until the trust-fixes session's bug fixes are live.
+**Status (2026-12-07, round 2):** the palette is picked (below). The same board link now shows round 2: Home, a training
+day and Progress redrawn in that palette, three ways for the Next up card and three for the exercise card, and a picture plan
+for every picture (135). Round 1's A/B/C with dark stand-in pictures is in the artifact's history and the parts list below.
+Nothing is built. Building waits until the trust-fixes session's bug fixes are live.
 
 ## Why
 
@@ -72,4 +75,23 @@ sky, never in painted backdrops (Codex's first test looked staged).
 
 ## Amir's answers
 
-*(to be recorded: direction letter, any parts from another direction, picture plan yes/no and the cast question.)*
+**1. Palette first** (2026-12-07): *"first we pick an interesting colour palette together, then go to design."* He showed
+five Dribbble-style app shots (sujon.co) and the Codex court test. A palette board
+(<https://claude.ai/artifact/PvKNMGNQwKZYRctoRrb4mk>, source `board/palettes.html`) offered 1 Sun Court, 2 Glow, 3 Pop.
+
+**2. The pick:** reference picture 2, the calorie tracker (*"I meant this one, picture 2"*, not palette 2), *"because it is
+lighter"*, plus *"the light orange with the Sun Court theme."* What that means in the round-2 board (`board/round2.py`,
+`board/round2.css`, built with `python round2.py` next to `build.py`):
+- White cards on a light grey page (#F4F4F7), ink text #17171C, grey #5F636E (6.0:1 on white).
+- A soft rainbow glow only at the top of each screen (light orange #FFB37A, pink #FF9EC4, lavender #A9A4FF, sky #9ED8FF),
+  fading into the page; its strongest colour follows the screen (Home orange, a strength day periwinkle, Progress lavender).
+- Colour as small pieces (rings, bars, chips, number discs), one per kind of training: strength #7C83FF (text #5B5BFF),
+  power & speed light orange #FFA552 (text #B4460C), conditioning #FF7EB3 (#D92476), recovery #B08CFF (#8A4DFF),
+  habits #5CC2FF (#0B6FD0). Every coloured text 4.5:1 or more on white and on the dark card.
+- Black for the main action and his voice: Start, the Next up play button, his notes, the "i" (Because) disc, the note dot.
+- So colour means the kind of training (round 1's direction A); B's tab bands and C's big photo cards stay as parts.
+
+**Asked in round 2:** Next up card 1 (glow, round picture) / 2 (picture on top, white card; recommended) / 3 (picture melting
+into the glow); exercise card a (coloured number disc) / b (ring around the number fills set by set; recommended) / c (open
+card's head on the glow); and pictures: four Codex samples first? women in a sports hijab, without, or both?
+
