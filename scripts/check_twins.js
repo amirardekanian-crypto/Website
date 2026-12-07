@@ -968,7 +968,7 @@ const MEASURE_CASES = {
 };
 // MEASURE_CASES:end
 const A_MEAS = sandbox('var HIST_ALIAS = {};', [lineSrc(A_SRC, 'const ONE_RM_MAX_EFFECTIVE =', 'program.html'), lineSrc(A_SRC, 'const ONE_RM_ROUND_KG', 'program.html'), lineSrc(A_SRC, 'const ONE_RM_ROUND ', 'program.html')]
-  .concat(fromA('normDigits', 'weightOf', 'unitWord', 'uKey', 'uStore', 'uWord', 'histNorm', 'histSetLogged', 'setsMeasure', 'estimateOneRM', 'histBestSet', 'cycleSetOf', 'cycleBestSet', 'winText'))
+  .concat(fromA('normDigits', 'weightOf', 'unitWord', 'uKey', 'uStore', 'uWord', 'histNorm', 'histSetLogged', 'setsMeasure', 'estimateOneRM', 'histBestSet', 'cycleSetOf', 'cycleBestSet', 'winText', 'assistedLift'))
   // cycleWins() shows three wins; the cases ask for all of them, so its limit is lifted in this copy (and the copy must differ from the app's, or the limit has moved)
   .concat([(() => { const s = fnSrc(A_SRC, 'cycleWins', 'program.html'); if (!s.includes('.slice(0, 3)')) bail('program.html: cycleWins() no longer ends in .slice(0, 3). Update scripts/check_twins.js (section 11).'); return s.replace('.slice(0, 3)', '.slice(0, 99)'); })()]),
   ['weightOf', 'setsMeasure', 'histBestSet', 'cycleBestSet', 'winText', 'cycleWins', 'estimateOneRM', 'histNorm']);

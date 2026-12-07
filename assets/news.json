@@ -2,6 +2,30 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-07-fairer-records",
+      "at": "2026-12-07T18:00:00Z",
+      "en": {
+        "title": "Fairer records",
+        "items": [
+          "Assisted pull-ups have their own list on Personal Records now. The weight there is help, so less is better.",
+          "If you typed your reps into the effort box, that session won't make a record. One set of 8 at effort 8 still counts.",
+          "A record worked out from your sets now says how good the estimate is: Sharp, Good or Rough.",
+          "Open a lift on Personal Records and tap Your history to see every session of it."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "رکوردهای منصفانه‌تر",
+        "items": [
+          "بارفیکس با کمک حالا فهرست خودش را در «رکوردهای شخصی» دارد. وزنه در این حرکت‌ها کمک است، پس کمتر بهتر است.",
+          "اگر تعداد تکرارها را در خانهٔ سختی نوشته باشید، آن جلسه رکورد نمی‌سازد. یک ست ۸ تکراری با سختی ۸ همچنان رکورد حساب می‌شود.",
+          "رکوردی که از ست‌های شما حساب شده حالا می‌گوید تخمینش چقدر دقیق است: دقیق، خوب یا تقریبی.",
+          "در «رکوردهای شخصی» یک حرکت را باز کنید و «تاریخچه» را بزنید تا همهٔ جلسه‌های آن را ببینید."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-07-under-16-tag",
       "at": "2026-12-07T14:00:00Z",
       "en": {

@@ -1,0 +1,101 @@
+{
+  "area": "Trust fixes (Amir, 2026-12-07): assisted lifts (their weight is help, so less is better: the Assisted lifts section on Records, the History door and sheet words), the trust label on an automatic record's row, and the Records door to a lift's History. New text, so formal شما. Drafts until Amir has read them.",
+  "exact": {
+    "Assisted lifts": "حرکت‌های کمکی",
+    "The weight on these is help, so less is better. Your best is the least help you have used.": "وزنه‌ای که روی این حرکت‌ها می‌بینید کمک است، پس کمتر بهتر است. بهترین شما کمترین کمکی است که تا حالا گرفته‌اید.",
+    "Least help, kg": "کمترین کمک، کیلو",
+    "Least help, lb": "کمترین کمک، پوند",
+    "Least help, plates": "کمترین کمک، پلیت",
+    "Every session of this lift": "هر جلسهٔ این حرکت"
+  },
+  "patterns": [
+    [
+      "Least help ([\\d.]+) kg × (\\d+)",
+      "کمترین کمک {n1} کیلو × {n2}"
+    ],
+    [
+      "Least help ([\\d.]+) (lb|plates?) × (\\d+)",
+      "کمترین کمک {n1} {t2} × {n3}"
+    ],
+    [
+      "Least help ([\\d.]+) kg × (\\d+) ·",
+      "کمترین کمک {n1} کیلو × {n2} ·"
+    ],
+    [
+      "Least help ([\\d.]+) (lb|plates?) × (\\d+) ·",
+      "کمترین کمک {n1} {t2} × {n3} ·"
+    ],
+    [
+      "▼ ([\\d.]+) kg less help since you started",
+      "▼ {n1} کیلو کمک کمتر نسبت به شروع"
+    ],
+    [
+      "▼ ([\\d.]+) (lb|plates?) less help since you started",
+      "▼ {n1} {t2} کمک کمتر نسبت به شروع"
+    ],
+    [
+      "(\\d+) sessions? · help down from ([\\d.]+) to ([\\d.]+) kg",
+      "{n1} جلسه · کمک از {n2} به {n3} کیلو کم شد"
+    ],
+    [
+      "(\\d+) sessions? · help down from ([\\d.]+) to ([\\d.]+) (lb|plates?)",
+      "{n1} جلسه · کمک از {n2} به {n3} {t4} کم شد"
+    ],
+    [
+      "(\\d+) sessions? · help up from ([\\d.]+) to ([\\d.]+) kg",
+      "{n1} جلسه · کمک از {n2} به {n3} کیلو بیشتر شد"
+    ],
+    [
+      "(\\d+) sessions? · help up from ([\\d.]+) to ([\\d.]+) (lb|plates?)",
+      "{n1} جلسه · کمک از {n2} به {n3} {t4} بیشتر شد"
+    ],
+    [
+      "(\\d+) sessions? · holding ([\\d.]+) kg of help",
+      "{n1} جلسه · ثابت روی {n2} کیلو کمک"
+    ],
+    [
+      "(\\d+) sessions? · holding ([\\d.]+) (lb|plates?) of help",
+      "{n1} جلسه · ثابت روی {n2} {t3} کمک"
+    ],
+    [
+      "([\\d.]+) kg less help than on (\\d{1,2} \\w+)",
+      "{n1} کیلو کمک کمتر از {d2}"
+    ],
+    [
+      "([\\d.]+) (lb|plates?) less help than on (\\d{1,2} \\w+)",
+      "{n1} {t2} کمک کمتر از {d3}"
+    ],
+    [
+      "([\\d.]+) kg more help than on (\\d{1,2} \\w+)",
+      "{n1} کیلو کمک بیشتر از {d2}"
+    ],
+    [
+      "([\\d.]+) (lb|plates?) more help than on (\\d{1,2} \\w+)",
+      "{n1} {t2} کمک بیشتر از {d3}"
+    ],
+    [
+      "The same ([\\d.]+) kg of help as on (\\d{1,2} \\w+)",
+      "همان {n1} کیلو کمکِ {d2}"
+    ],
+    [
+      "The same ([\\d.]+) (lb|plates?) of help as on (\\d{1,2} \\w+)",
+      "همان {n1} {t2} کمکِ {d3}"
+    ],
+    [
+      "(\\d+ [A-Za-z]+) · ([\\d.,]+) kg × (\\d+) @ effort (\\d+) · from your sets · (Sharp|Good|Rough) estimate",
+      "{d1} · {n2} کیلو × {n3} @ شدت {n4} · از ست‌های شما · برآورد {t5}"
+    ],
+    [
+      "(\\d+ [A-Za-z]+) · ([\\d.,]+) lb × (\\d+) @ effort (\\d+) · from your sets · (Sharp|Good|Rough) estimate",
+      "{d1} · {n2} پوند × {n3} @ شدت {n4} · از ست‌های شما · برآورد {t5}"
+    ],
+    [
+      "(\\d+ [A-Za-z]+) · ([\\d.,]+) plate × (\\d+) @ effort (\\d+) · from your sets · (Sharp|Good|Rough) estimate",
+      "{d1} · {n2} پلیت × {n3} @ شدت {n4} · از ست‌های شما · برآورد {t5}"
+    ],
+    [
+      "(\\d+ [A-Za-z]+) · ([\\d.,]+) plates × (\\d+) @ effort (\\d+) · from your sets · (Sharp|Good|Rough) estimate",
+      "{d1} · {n2} پلیت × {n3} @ شدت {n4} · از ست‌های شما · برآورد {t5}"
+    ]
+  ]
+}

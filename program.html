@@ -192,7 +192,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=70"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=71"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -11919,7 +11919,7 @@ function cycleWins(rows) {
     if (!e || e.circuit) return;
     const name = HIST_ALIAS[e.ex] || e.ex;
     const best = cycleBestSet(e);
-    if (!name || !best) return;
+    if (!name || !best || assistedLift(name)) return;   // help, not load: the server leaves it out of its wins the same way (2026-12-07)
     const k = histNorm(name) + (uKey(best.u) === 'kg' ? '' : '|' + uKey(best.u));   // one series per lift AND measure
     best.date = sess.date;   // a share card names the week each set was lifted in
     (lifts[k] = lifts[k] || { name, sets: [] }).sets.push(best);
@@ -23625,7 +23625,7 @@ function renderCeiling() {
         just tested a lift, or lifted somewhere the app was not open.</p>`
         : `<p class="ceil-after-steps">Your number lands here. Go heavy and stop close to your limit
         and it will be a good one.</p>`}
-      </div>` + addBtn + ceilingHelpHtml();
+      </div>` + addBtn + assistedHtml() + ceilingHelpHtml();
     return;
   }
 
@@ -23673,7 +23673,63 @@ function renderCeiling() {
     + `<div class="prog-sec">Your lifts</div><div class="ceil-list">${rows}</div>`
     + `<p class="ceil-note">Tap any lift to see how it has moved.<br>
         Worked out from your sets, or entered after a test.</p>`
+    + assistedHtml()
     + ceilingHelpHtml();
+}
+
+// The assisted lifts (Amir, 2026-12-07): their weight is HELP, so the best is the LEAST help at the reps done, and less help is
+// progress. One entry per lift in HIST, read from every logged session (historyFor(), newest first), never from the stored records.
+let _asstNames = [];
+function assistedLifts() {
+  const names = {};
+  (HIST || []).forEach(s => (s.entries || []).forEach(e => {
+    if (!e || e.circuit) return;
+    const nm = String(HIST_ALIAS[e.ex] || e.ex || '').trim();
+    if (nm && assistedLift(nm) && !names[histNorm(nm)]) names[histNorm(nm)] = nm;
+  }));
+  const out = [];
+  Object.keys(names).forEach(k => {
+    const name = names[k], hs = historyFor(name);
+    let lu = null;
+    for (let i = 0; i < hs.length && !lu; i++) {
+      (hs[i].entry.sets || []).slice().reverse().forEach(x => { if (!lu && histSetLogged(x) && weightOf(x.w).n != null) lu = weightOf(x.w).unit; });
+    }
+    if (!lu) return;
+    const picks = [];
+    hs.slice().reverse().forEach(h => {
+      let pk = null;
+      (h.entry.sets || []).forEach(s => {
+        if (!histSetLogged(s)) return;
+        const w = weightOf(s.w);
+        if (w.n == null || w.unit !== lu) return;
+        const reps = setReps(s, h.entry.reps || null);
+        if (!pk || w.n < pk.w || (w.n === pk.w && (reps || 0) > (pk.n || 0))) pk = { w: w.n, n: reps };
+      });
+      if (pk) picks.push({ w: pk.w, n: pk.n, d: h.date });
+    });
+    if (!picks.length) return;
+    let best = picks[0];
+    picks.forEach(p => { if (p.w < best.w || (p.w === best.w && ((p.n || 0) >= (best.n || 0)))) best = p; });
+    out.push({ name: name, u: lu, first: picks[0], best: best, n: picks.length, last: picks[picks.length - 1].d });
+  });
+  return out.sort((a, b) => (a.last < b.last ? 1 : a.last > b.last ? -1 : 0));
+}
+function assistedHtml() {
+  const lifts = assistedLifts();
+  _asstNames = lifts.map(l => l.name);
+  if (!lifts.length) return '';
+  const rows = lifts.map((l, i) => {
+    const less = l.n >= 2 && l.best.w < l.first.w ? Math.round((l.first.w - l.best.w) * 10) / 10 : 0;
+    return `
+      <button type="button" class="ceil-lift" onclick="openHistorySheet(_asstNames[${i}])">
+        <span class="ceil-lift-m">
+          <span class="ceil-lift-n">${esc(l.name)}</span>
+          <span class="ceil-lift-d">Least help ${l.best.w} ${unitWord(l.u, l.best.w)} × ${l.best.n}${less ? ` · <span class="ceil-up">▼ ${histNum(less)} ${unitWord(l.u, less)} less help since you started</span>` : ''}</span>
+        </span>
+        <span class="ceil-lift-vv"><span class="ceil-lift-v">${l.best.w}</span><span class="ceil-lift-u">${unitWord(l.u, l.best.w).toUpperCase()}</span></span>
+      </button>`;
+  }).join('');
+  return `<div class="prog-sec">Assisted lifts</div><div class="ceil-list">${rows}</div><p class="ceil-note">The weight on these is help, so less is better. Your best is the least help you have used.</p>`;
 }
 
 // "Logged 3 days ago" / "Logged 5 weeks ago". Weeks past a fortnight, because
@@ -24052,7 +24108,8 @@ function renderCeilingLift(lift) {
   const rows = l.entries.slice().reverse().map((e, i) => `
     <div class="ceil-row">
       <span class="ceil-row-s">${fmtCeilDate(e.d)} · ${e.w} ${uWord(e.u, e.w)} × ${e.r} @ effort ${e.rpe}${
-        e.test ? ' · tested' : e.auto ? ' · from your sets' : ''}</span>
+        e.test ? ' · tested' : e.auto ? ' · from your sets' + (isFinite(Number(e.r)) && isFinite(Number(e.rpe)) && e.r != null && e.rpe != null && e.r !== '' && e.rpe !== ''
+          ? ' · ' + ceilingQuality(Number(e.r) + Math.max(0, 10 - Number(e.rpe))).label + ' estimate' : '') : ''}</span>
       <b>${e.kg} ${uWord(e.u, e.kg)}</b>
       ${!window.IS_PREVIEW && hlBestSpec(lift, e.d, e.u) ? `<button type="button" class="ceil-row-share" onclick="openShareRecord(${i})" aria-label="Share this record">Share</button>` : ''}
       <button type="button" class="wt-del" onclick="armedTap(this, 'Delete?', () => removeCeilingEntry(${i}))"
@@ -24073,6 +24130,7 @@ function renderCeilingLift(lift) {
     </div>
     <div class="prog-sec">Every entry</div>
     <div class="ceil-rows">${rows}</div>
+    ${historyFor(lift).length > 0 ? `<div class="hs-actions"><button type="button" class="hrow hs-link" onclick="openHistorySheet(_ceilLift)">${hrowIc('records')}<span class="hrow-b"><span class="hrow-l">Your history</span><span class="hrow-q">Every session of this lift</span></span><span class="hrow-a" aria-hidden="true">›</span></button></div>` : ''}
     ${at >= 0 ? ceilDoor(`openCeilingForm(${at})`) : ''}
     <p class="ceil-note">Every entry names the set it came from.<br>
       Heavier sets closer to failure give the sharper numbers.</p>`;
@@ -28486,8 +28544,12 @@ function oneHandedCable(e) {
   const eq = Array.isArray(e && e.equipment) ? e.equipment : [];
   return eq.some(x => /cable/i.test(String(x))) && /(?:single|one)[- ]?(?:arm|hand|handed)\b/i.test(String((e && e.name) || ''));
 }
+// An assisted lift (Amir, 2026-12-07): its weight is HELP, so less is better (Machine Assisted Pull-Up, Band-Assisted Pull-Up).
+// Read from the name alone, as the server's career_assisted() reads it, so the phone and the server never disagree.
+function assistedLift(name) { return /\bassist/i.test(String(name || '')); }
 function recordsItself(name, exId) {
   if (testNameOf(name)) return false;   // a test card never files a record (step 5a)
+  if (assistedLift(name)) return false;   // help, not load: no estimate (2026-12-07)
   const e = spineFor(name, exId);
   if (!e || (e.impact || 'none') !== 'none') return false;
   return !!RECORD_PATTERNS[e.pattern] || (e.pattern === 'isolation' && oneHandedCable(e));
@@ -28497,13 +28559,56 @@ function recordsItself(name, exId) {
 // together. Only automatic entries, and only for a lift whose Spine entry is KNOWN and says no: a phone with no Spine yet, or a name the
 // Spine does not resolve, changes nothing. What the athlete entered by hand or tested stays.
 function dropIneligibleRecords() {
-  if (!SPINE) return false;
   const all = loadCeilingRaw(), now = Date.now(), verdict = {};
   let changed = false;
   const out = all.map(e => {
     if (!e.auto || e.del || e.test) return e;
-    if (!(e.lift in verdict)) { const sp = spineFor(e.lift); verdict[e.lift] = sp && sp.pattern ? recordsItself(e.lift) : true; }   // no entry, or one with no pattern yet: unknown, left alone
+    // 2026-12-07: an assisted lift's automatic entries go with no Spine needed (its weight is help, not load).
+    if (!(e.lift in verdict)) { const sp = SPINE ? spineFor(e.lift) : null; verdict[e.lift] = assistedLift(e.lift) ? false : !SPINE ? true : sp && sp.pattern ? recordsItself(e.lift) : true; }   // no Spine, no entry, or one with no pattern yet: unknown, left alone
     if (verdict[e.lift]) return e;
+    changed = true;
+    return Object.assign({ lift: e.lift, d: e.d, del: true, t: now }, e.u ? { u: e.u } : {});
+  });
+  if (changed) writeCeiling(out);
+  return changed;
+}
+
+// A session whose RPE is a rep count (Amir, 2026-12-07; PRG-9, PRG-11): a new athlete types each set's reps into the RPE box. One
+// 8 reps at RPE 8, or 10 at RPE 10, is a real set and files a record. A session where most rated sets carry their own reps as the
+// RPE, across at least two different rep counts, is the mistake: it files no record, and its old automatic ones go.
+function rpeIsRepCount(sess) {
+  let rated = 0, copies = 0;
+  const counts = {};
+  ((sess && sess.entries) || []).forEach(e => {
+    if (!e || e.circuit) return;
+    (e.sets || []).filter(histSetLogged).forEach(s => {
+      const n = (s.n != null && s.n !== '') ? Number(s.n) : Number(e.reps), r = Number(s.r);
+      if (!(r > 0) || !(n > 0)) return;
+      rated++;
+      if (n === r) { copies++; counts[n] = 1; }
+    });
+  });
+  return copies >= 3 && Object.keys(counts).length >= 2 && copies * 2 > rated;
+}
+// The automatic records such a session filed before this rule become tombstones, as dropIneligibleRecords() does. Hand-entered and
+// tested ones stay.
+function dropRepCountRecords(sessions) {
+  const bad = {};
+  let any = false;
+  (sessions || []).forEach(s => {
+    if (!s || !s.date || !rpeIsRepCount(s)) return;
+    (s.entries || []).forEach(e => {
+      if (!e || e.circuit) return;
+      const k = histNorm(HIST_ALIAS[e.ex] || e.ex);
+      (bad[s.date] = bad[s.date] || {})[k] = 1;
+      any = true;
+    });
+  });
+  if (!any) return false;
+  const all = loadCeilingRaw(), now = Date.now();
+  let changed = false;
+  const out = all.map(e => {
+    if (!e.auto || e.del || e.test || !bad[e.d] || !bad[e.d][histNorm(e.lift)]) return e;
     changed = true;
     return Object.assign({ lift: e.lift, d: e.d, del: true, t: now }, e.u ? { u: e.u } : {});
   });
@@ -28519,7 +28624,8 @@ function fillRecordsFrom(sessions, celebrate) {
 }
 function fillRecords(sessions, celebrate) {
   if (!ATHLETE_ID || !DATA || window.IS_PREVIEW) return;
-  const dropped = dropIneligibleRecords();
+  const d1 = dropIneligibleRecords(), d2 = dropRepCountRecords(sessions), dropped = d1 || d2;
+  const rc = (sessions || []).filter(rpeIsRepCount);   // sessions whose RPE is a rep count file nothing (2026-12-07)
   // This cycle's candidates, PLUS every lift the sessions in hand name (2026-10-20). A lift that
   // rotates out of the programme could never file a record again, not even from sessions already
   // logged: that is how a 180 kg × 10 leg press on 18 October never became one. Each name is still
@@ -28529,21 +28635,21 @@ function fillRecords(sessions, celebrate) {
   // the boot would hand out fireworks for a lift done in June.
   const want = {};
   ceilingCandidates().forEach(c => { if (recordsItself(c.name, c.exId)) want[histNorm(c.name)] = c.name; });
-  (sessions || []).forEach(s => (s.entries || []).forEach(e => {
+  (sessions || []).forEach(s => { if (rc.indexOf(s) >= 0) return; (s.entries || []).forEach(e => {
     const nm = String((e && (HIST_ALIAS[e.ex] || e.ex)) || '').trim();
     const k = histNorm(nm);
     if (!nm || k in want) return;                     // asked once per name, the noes remembered as null
     want[k] = recordsItself(nm) ? nm : null;
-  }));
+  }); });
   const found = {};                                   // lift -> measure -> date -> best set (a record is kept per measure)
-  (sessions || []).forEach(s => (s.entries || []).forEach(e => {
+  (sessions || []).forEach(s => { if (rc.indexOf(s) >= 0) return; (s.entries || []).forEach(e => {
     const lift = s.date && want[histNorm(HIST_ALIAS[e.ex] || e.ex)];
     const b = lift ? histBestSet(e) : null;
     if (!b) return;
     const m = uKey(b.u);
     const f = (((found[lift] = found[lift] || {})[m] = found[lift][m] || {}));
     if (!f[s.date] || b.est > f[s.date].est) f[s.date] = b;
-  }));
+  }); });
   const lifts = Object.keys(found);
   if (!lifts.length) { if (dropped) paintCeilingRow(); return; }
 
@@ -28648,7 +28754,7 @@ function ceilingCandidates() {
     (day.blocks || []).forEach(b => (b.exercises || []).forEach(ex => {
       if (!ex || ex.type !== 'standard') return;
       const name = String(ex.name || '').trim();
-      if (!name || seen[name]) return;
+      if (!name || seen[name] || assistedLift(name)) return;
       const r = rxOf(ex);
       if (repCount(ex) == null) return;              // holds, carries, intervals
       seen[name] = 1;
@@ -28750,7 +28856,8 @@ function ceilingSeries() {
 // last lifted in; the other stays on the record, untouched, and is its own series for every comparison (ceilingSeries()).
 function ceilingLifts() {
   const best = {};
-  ceilingSeries().forEach(sr => {
+  // an assisted lift's stored entries stay on the record but no screen draws them as estimates; its own section shows the least help
+  ceilingSeries().filter(sr => !assistedLift(sr.lift)).forEach(sr => {
     const cur = best[sr.lift];
     if (!cur || sr.latest.d > cur.latest.d || (sr.latest.d === cur.latest.d && (sr.latest.t || 0) > (cur.latest.t || 0))) best[sr.lift] = sr;
   });
@@ -31143,6 +31250,7 @@ function histNum(n) { return String(Math.round(n * 100) / 100); }
 function histSeries(name) {
   const histAll = historyFor(name), hist = histAll.slice(0, 12).filter(h => h.entry && !h.entry.circuit);
   let lu = null;
+  const assist = assistedLift(name);   // its weight is help: the LEAST of a session is its mark (2026-12-07)
   for (const h of hist) {
     const s = (h.entry.sets || []).find(x => histSetLogged(x) && weightOf(x.w).n != null);
     if (s) { lu = weightOf(s.w).unit; break; }
@@ -31151,14 +31259,14 @@ function histSeries(name) {
     const e = h.entry, sets = (e.sets || []).filter(histSetLogged), rd = h.ready;
     const reps = sets.map(s => setReps(s, e.reps || null)).filter(n => n > 0);
     let v = null, other = null;
-    if (lu) sets.forEach(s => { const w = weightOf(s.w); if (w.n == null) return; if (w.unit !== lu) other = w.unit; else if (v == null || w.n > v) v = w.n; });
+    if (lu) sets.forEach(s => { const w = weightOf(s.w); if (w.n == null) return; if (w.unit !== lu) other = w.unit; else if (v == null || (assist ? w.n < v : w.n > v)) v = w.n; });
     else if (reps.length) v = Math.max(...reps);
     // A low day as the History rows say it (B19): the check-in's plan, lower or short, and not trained as written.
     return { date: h.date, v, other, reps, rpes: sets.map(s => Number(s.r)).filter(r => r > 0),
       low: !!(rd && (rd.level === 'amber' || rd.level === 'red') && !rd.asWritten) };
   });
   const vals = pts.filter(p => p.v != null);
-  return { all: histAll.length, last: histAll[0] || null, pts, vals, lu, first: vals[0] || null, now: vals[vals.length - 1] || null };
+  return { all: histAll.length, last: histAll[0] || null, pts, vals, lu, assist, first: vals[0] || null, now: vals[vals.length - 1] || null };
 }
 // The measure's word after a number: "kg", "lb", "plates"; a lift never weighed counts reps.
 function histUnit(S, n) { return S.lu ? unitWord(S.lu, n) : 'reps'; }
@@ -31178,6 +31286,7 @@ function histDoorLine(S) {
   const ses = `${S.all} session${S.all === 1 ? '' : 's'}`;
   if (S.vals.length < 2) { const lt = S.last ? histLastText(S.last.entry) : ''; return `${ses}.${lt ? ' Last time ' + lt + '.' : ''}`; }
   const a = S.first.v, b = S.now.v, A = histNum(a), B = `${histNum(b)} ${histUnit(S, b)}`, best = S.lu ? '' : 'best set ';
+  if (S.assist && S.lu) return b < a ? `${ses} · help down from ${A} to ${B}` : b > a ? `${ses} · help up from ${A} to ${B}` : `${ses} · holding ${B} of help`;
   return b > a ? `${ses} · ${best}up from ${A} to ${B}` : b < a ? `${ses} · ${best}down from ${A} to ${B}` : `${ses} · ${best}holding ${B}`;
 }
 // The small line on the door: the same dots as the sheet, the newest filled. Nothing to draw under two sessions.
@@ -31360,7 +31469,9 @@ function histSummary(S) {
   if (S.vals.length < 2) return '';
   const a = S.first.v, b = S.now.v, d = Math.round((b - a) * 100) / 100, fd = histDayMon(S.first.date);
   let head;
-  if (S.lu) head = d > 0 ? `${histNum(d)} ${histUnit(S, d)} more than on ${fd}` : d < 0 ? `${histNum(-d)} ${histUnit(S, -d)} less than on ${fd}`
+  if (S.assist && S.lu) head = d < 0 ? `${histNum(-d)} ${histUnit(S, -d)} less help than on ${fd}` : d > 0 ? `${histNum(d)} ${histUnit(S, d)} more help than on ${fd}`
+                          : `The same ${histNum(b)} ${histUnit(S, b)} of help as on ${fd}`;
+  else if (S.lu) head = d > 0 ? `${histNum(d)} ${histUnit(S, d)} more than on ${fd}` : d < 0 ? `${histNum(-d)} ${histUnit(S, -d)} less than on ${fd}`
                           : `The same ${histNum(b)} ${histUnit(S, b)} as on ${fd}`;
   else head = d > 0 ? `Your best set went up from ${histNum(a)} to ${histNum(b)} reps since ${fd}` : d < 0 ? `Your best set went down from ${histNum(a)} to ${histNum(b)} reps since ${fd}`
                      : `The same best set of ${histNum(b)} reps as on ${fd}`;
@@ -31380,7 +31491,7 @@ function histSummary(S) {
 // sessions, already dots), read through ceilingSeries() so a renamed lift, one entry a day and a deleted day are the Records' own.
 // Only from the oldest session the sheet shows on: an older max stays in Personal Records.
 function histOwnMaxes(name, lu, from) {
-  if (!lu || typeof ceilingSeries !== 'function') return [];
+  if (!lu || typeof ceilingSeries !== 'function' || assistedLift(name)) return [];   // an assisted lift's stored entries are not drawn as maxes (2026-12-07)
   const sr = ceilingSeries().find(r => r.lift === name && uKey(r.u) === uKey(lu));
   return sr ? sr.entries.filter(e => !e.auto && Number(e.w) > 0 && (!from || e.d >= from)) : [];
 }
@@ -31497,10 +31608,12 @@ function histMaxRowHtml(e, lu) {
   return `<div class="hs-row hs-mrow"><span class="hs-d">${esc(histDateLabel(e.d).when)} · Your max${rpe > 0 ? ' · Effort ' + esc(String(rpe)) : ''}</span>
     <span class="hs-v">${esc(histNum(w) + ' ' + unitWord(lu, w) + (r > 0 ? ' × ' + r : ''))}</span></div>`;
 }
+// `card` is an exercise card, or a lift NAME (a string) when Personal Records opens it: no card, so no target and no way back to one.
 function openHistorySheet(card) {
-  const name = card.querySelector('.item-name').textContent.trim();
-  const target = card.dataset.target || null;   // the rows: a past set against the card as written
-  const today = rpeTargetOf(card) || null;       // the caption: today's target (this week's cap, a lower day)
+  const byName = typeof card === 'string';
+  const name = byName ? card : card.querySelector('.item-name').textContent.trim();
+  const target = byName ? null : (card.dataset.target || null);   // the rows: a past set against the card as written
+  const today = byName ? null : (rpeTargetOf(card) || null);       // the caption: today's target (this week's cap, a lower day)
   const histAll = historyFor(name), hist = histAll.slice(0, 12);   // the list shows 12 rows, the count is every session (Love All B9)
   const ov = document.getElementById('hist-overlay');
   if (!ov) return;
@@ -31512,7 +31625,8 @@ function openHistorySheet(card) {
   const maxes = histOwnMaxes(name, S.lu, from);
   let chart = '';
   if (S.vals.length >= 2) {
-    const label = !S.lu ? 'Most reps in a set' : S.lu === 'plates' ? 'Top stack, plates' : `Top weight, ${S.lu}`;
+    const label = S.assist && S.lu ? (S.lu === 'plates' ? 'Least help, plates' : 'Least help, ' + S.lu)
+      : !S.lu ? 'Most reps in a set' : S.lu === 'plates' ? 'Top stack, plates' : `Top weight, ${S.lu}`;
     chart = `${histSummary(S)}<div class="hs-lbl">${esc(label)}</div>${histChart(S, target, label, maxes)}`;
   }
 
@@ -31521,7 +31635,7 @@ function openHistorySheet(card) {
     .concat(maxes.map(e => ({ d: e.d, m: 1, html: histMaxRowHtml(e, S.lu) })))
     .sort((p, q) => (p.d > q.d ? -1 : p.d < q.d ? 1 : (p.m || 0) - (q.m || 0))).map(r => r.html).join('');
 
-  const hasRecord = typeof ceilingLifts === 'function' && ceilingLifts().some(l => l.lift === name);
+  const hasRecord = !byName && typeof ceilingLifts === 'function' && ceilingLifts().some(l => l.lift === name);
   ov.querySelector('.readiness-modal').innerHTML = `
     <div class="readiness-eyebrow">Your history</div>
     <h2 class="readiness-title">${esc(name)}</h2>
