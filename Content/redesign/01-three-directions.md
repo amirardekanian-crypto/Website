@@ -230,3 +230,20 @@ later. if you think explanation helps to the lessons/blogs add it. fix everythin
   workouts without their own picture, workouts and reads with no way between them; all three solved by the new Library).
 
 **Asked in round 7:** the category tiles two columns (recommended) or full width. Next round: the big moments.
+
+**10. Round 7 answer** (2026-12-07): *"two columns."* The Library's categories are two columns of very big picture tiles;
+full width stays in the parts bin.
+
+**Asked in round 8, the big moments** (same board, `board/mom8.py`; the live cycle-complete and new-mark moments captured
+from the demo by opening the app's own overlay with made-up values, nothing saved): today ONE full-screen component serves
+a cycle or the roadmap done, an achievement (its emblem), a mark's new tier, a level and the month's goal: hero (cycle
+picture with rays, or the emblem), eyebrow, title, numbers, then a sheet with the share card, Amir's words and signature,
+Share it, Tell the crew, Not now; one full-screen moment per open (D7). Directions: a (a strong aurora in the moment's
+colour, the glossy object big in the middle with rays, no picture needed) / b (picture, then the card: the finish screen's
+shape, the cycle picture on top, a white card with the emblem on its edge, four numbers, Amir's note black, a black Share;
+the share card waits behind Share so the button is always on screen; recommended) / c (the share card itself is the moment,
+tilted, with confetti). Shown in b too: an achievement, a mark (with a bar to the next mark), a level, the month's goal.
+Also asked: three sizes (a small one a bar at the top for 3 s and kept in the cabinet, a middle one a half sheet, full
+screen only for a cycle, the roadmap and rare achievements) or everything full screen as today. Three new items in What I
+saw on the way: the cycle moment's main button sits below the fold under the share card; the "8 weeks held" trophy says
+"2" (months) above words that say 8 weeks; a small achievement opens the same full screen as a finished cycle.

@@ -11,7 +11,9 @@ import expage5 as X5
 import lib6 as L6
 import seen as SN
 import check7 as C7
+import mom8 as M8
 import re
+TODAY_M = [("mom-cycle-top.webp", "چرخه تموم شد"), ("mom-cycle-bottom.webp", "پایینش"), ("mom-mark.webp", "نشان تازه")]
 TODAY_X = [("x5-about-top.webp", "ⓘ بالا"), ("x5-about-bottom.webp", "ⓘ پایین"), ("x5-how.webp", "چطور انجامش بدم"), ("x5-history.webp", "سابقه‌ات")]
 
 def flow_chosen():
@@ -339,6 +341,7 @@ def page():
     X5.R = sys.modules[__name__]
     L6.R = sys.modules[__name__]
     C7.R = sys.modules[__name__]
+    M8.R = sys.modules[__name__]
     plan_rows = ''.join(f'<tr><td><b>{a}</b><br><span class="ns">{b}</span></td><td class="n">{fa(str(n))}</td><td class="n">{fa(str(ph))}</td></tr>' for a, b, n, ph in PLAN)
     tot = sum(p[2] for p in PLAN)
     sw = ''.join(
@@ -360,6 +363,7 @@ def page():
 {L6.CSS}
 {L6.CSS2}
 {C7.CSS}
+{M8.CSS}
 {SN.CSS}</style></head><body>{SPRITE}{I3.DEFS}{X5.DEFS}
 <div class="wrap">
 
@@ -381,6 +385,8 @@ def page():
  <div><b>پیشرفت</b><span>بالای صفحه، چرخه‌ی Forge با پنج تیکه برای پنج هفته. یادداشت تو مشکیه. عددها کاشی کم‌رنگن (فقط خبر)، بقیه کارت سفید لمسی.</span></div>
  <div><b>صدای تو مشکیه</b><span>یادداشت‌ها، دکمه‌ی i («چرا این حرکت») و نقطه‌ی یادداشت روی کارت، همه مشکی. رنگ‌ها مال تمرینن، مشکی مال تو.</span></div>
 </div>
+
+{M8.section(TODAY_M)}
 
 {L6.section()}
 
@@ -466,9 +472,10 @@ def page():
 <h2>قطعه‌های کنار گذاشته</h2>
 <p class="ns">اینا انتخاب نشدن ولی همین‌جا می‌مونن، اگه بعداً تیکه‌ای ازشون خواستی: کاشی‌های درخشان پالت ۲ · زرد سبز توپ از پالت ۳ · نوار رنگی بالای هر تب (مسیر B) · کاور بلند روز (مسیر C) · نیم‌دایره‌ی جلسه‌ها بالای خانه · رنگ‌های زمین آفتابی. صفحه‌ی پالت‌ها: <a href="https://claude.ai/artifact/PvKNMGNQwKZYRctoRrb4mk">سه پالت</a>.</p>
 
-<div class="ask"><h2>یه سؤال</h2><ol>
- <li>دسته‌های کتابخونه: دو ستونه (پیشنهاد من، هر هفت دسته تقریباً با هم دیده می‌شن) یا تمام‌عرض (عکس بزرگ‌تر، ولی باید پایین بری)؟</li>
-</ol><small>بعدی: لحظه‌های بزرگ (رکورد، تموم شدن چرخه، مدال).</small></div>
+<div class="ask"><h2>دو سؤال</h2><ol>
+ <li>لحظه‌های بزرگ: a، b یا c؟</li>
+ <li>سه اندازه (نوار برای کوچیک‌ها، نیم‌صفحه برای متوسط‌ها، تمام‌صفحه فقط برای بزرگ‌ها) یا همه مثل امروز تمام‌صفحه؟</li>
+</ol><small>بعدی: عادت‌ها.</small></div>
 <p class="ns" style="margin-top:14px">ساختن بعد از این شروع می‌شه که باگ‌های جلسه‌ی دیگه روی اپ زنده رفت. به کد اپ هنوز دست نزدم.</p>
 </div></body></html>'''
 
