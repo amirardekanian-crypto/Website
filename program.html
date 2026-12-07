@@ -192,7 +192,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=66"></script>
+<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=67"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -20950,19 +20950,23 @@ testGate.ok = {};
 function openTestReady(dayId) {
   const T = testsOf();
   if (!T) return;
-  const day = T.day || {}, ready = _csList(day.ready), order = _csList(day.order), u16 = planVersionOf(DATA_SRC || DATA) === 'u16';
+  const day = T.day || {}, ready = _csList(day.ready), order = _csList(day.order), warm = _csList(day.warmup), u16 = planVersionOf(DATA_SRC || DATA) === 'u16';
   const rules = (order.length || _csText(day.orderNote) || _csText(day.split))
     ? '<details class="cs-fold" id="tr-rules"><summary><span class="cs-fl">Order and rests</span></summary><div class="cs-fold-b">'
       + (order.length ? '<ol class="cs-ul">' + order.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' : '')
       + (_csText(day.orderNote) ? '<p class="cs-p">' + esc(_csText(day.orderNote)) + '</p>' : '')
       + (_csText(day.split) ? '<p class="cs-p">' + esc(_csText(day.split)) + '</p>' : '') + '</div></details>' : '';
-  const m = _csShow(_csHero('Test day', _csText(day.title) || 'Test day', _csText(day.intro), false, TPS_ART.testday)
+  // The order's first line is "Warm-up (below on this page)": the warm-up is on this sheet too, under the order (the Farsi walk, 2026-12-06; only the Tests page had it).
+  const warmFold = warm.length ? '<details class="cs-fold" id="tr-warm"><summary><span class="cs-fl">The warm-up, the same every time</span></summary><div class="cs-fold-b"><ul class="cs-ul">'
+    + warm.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></div></details>' : '';
+  // The eyebrow is "Before you test", not "Test day": that is a day's name, which stays English on a Farsi phone (faKeepNames()).
+  const m = _csShow(_csHero('Before you test', _csText(day.title) || 'Test day', _csText(day.intro), false, TPS_ART.testday)
     + '<section class="ax-band cs-band">'
     + (ready.length ? '<h3 class="cs-sec">Only test today if all of these are true</h3><div class="tr-list">'
       + ready.map(t => '<label class="cs-tick"><input type="checkbox" class="tr-t"><span>' + esc(t) + '</span></label>').join('') + '</div>' : '')
     + (_csText(day.readyNote) ? '<p class="cs-p tr-note">' + esc(_csText(day.readyNote)) + '</p>' : '')
     + (u16 ? '<p class="cs-adult">An adult is with you, start to finish.</p>' : '')
-    + rules
+    + rules + warmFold
     + '<button type="button" class="cs-btn cs-ok" id="tr-go"' + (ready.length ? ' disabled' : '') + '>All true, start</button>'
     + '<button type="button" class="cs-link" id="tr-no">Not today</button></section>');
   if (!m) return;

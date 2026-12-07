@@ -47,6 +47,7 @@ function testsContent() {
       readyNote: 'If one is not true, test on the next good day.', readyNote_fa: 'اگر یکی درست نیست، روز خوب بعدی آزمون بدهید.',
       order: ['Jumps first.', 'Then the shuttle.', 'The Yo-Yo last.'], orderNote: 'Rest three minutes between tests.', split: 'You can split it over two days.',
       order_fa: ['اول پرش‌ها.', 'بعد شاتل.', 'آخر یو-یو.'], orderNote_fa: 'بین آزمون‌ها سه دقیقه استراحت کنید.', split_fa: 'می‌توانید آن را در دو روز انجام دهید.',
+      warmup: ['Easy jog · 2 minutes', 'Leg swings · 8 each leg'], warmup_fa: ['دویدن آرام · ۲ دقیقه', 'تاب دادن پا · ۸ تا با هر پا'],
     },
     list: [
       { id: 'vj', name: 'Vertical Jump', unit: 'cm', rule: 'best', better: 'up', tries: 3, real: { n: 5, n18: 7 }, guide: guide('Vertical Jump') },
@@ -112,6 +113,8 @@ async function suite() {
           no: (document.getElementById('tr-no') || {}).textContent, note: (document.querySelector('.tr-note') || {}).textContent, day: !document.getElementById('day-view').hidden,
           tall: Array.from(document.querySelectorAll('#hist-overlay .cs-btn, #hist-overlay .cs-link, #hist-overlay .cs-tick')).every(b => b.getBoundingClientRect().height >= 44) }));
         note('test-day-week', g.sheet && g.title === 'Test day' && g.ticks === 3 && g.go === 'All true, start' && g.off && g.no === 'Not today', 'the ready sheet: ' + JSON.stringify(g));
+        const wu = await p.evaluate(() => ({ eye: (document.querySelector('#hist-overlay .ax-eyebrow') || {}).textContent, warm: Array.from(document.querySelectorAll('#tr-warm li')).map(l => l.textContent), after: !!document.querySelector('#tr-rules ~ #tr-warm') }));
+        note('test-day-week', wu.eye === 'Before you test' && wu.warm.length === 2 && wu.after, 'the sheet is headed Before you test and shows the warm-up under the order (its first line points below): ' + JSON.stringify(wu));
         note('test-day-week', !g.day && /next good day/.test(g.note || '') && g.tall, 'the day stays shut under it, the note and every tap target 44 px: ' + JSON.stringify([g.day, g.note, g.tall]));
         await p.evaluate(() => { const t = document.querySelectorAll('.tr-t'); t[0].click(); t[1].click(); });
         note('test-day-week', await p.evaluate(() => document.getElementById('tr-go').disabled), 'two of three ticks keep Start off');
@@ -149,8 +152,9 @@ async function suite() {
         const { ctx, p } = await open({ prog: tprog(H, { week: 4, lang: 'fa' }) });
         await p.evaluate(() => openDayView('5')); await wait(500);
         const f = await p.evaluate(() => ({ rtl: document.documentElement.dir, title: (document.querySelector('.cs-hero .cs-name') || {}).textContent, go: (document.getElementById('tr-go') || {}).textContent,
+          eye: (document.querySelector('#hist-overlay .ax-eyebrow') || {}).textContent, warm: (document.querySelector('#tr-warm li') || {}).textContent, s30: AAI18N.t('30s'),
           t0: (document.querySelector('.tr-t + span') || {}).textContent, no: (document.getElementById('tr-no') || {}).textContent, latin: /[A-Za-z]/.test(document.querySelector('#hist-overlay .readiness-modal').textContent.replace(/Yo-Yo|IR1/g, '')) }));
-        note('test-day-week', f.rtl === 'rtl' && f.title === 'روز آزمون' && f.go === 'همه درست است، شروع کنیم' && f.t0 === 'خوب خوابیده‌ام.' && f.no === 'امروز نه' && !f.latin, 'the ready sheet in Farsi, right to left: ' + JSON.stringify(f));
+        note('test-day-week', f.rtl === 'rtl' && f.title === 'روز آزمون' && f.go === 'همه درست است، شروع کنیم' && f.t0 === 'خوب خوابیده‌ام.' && f.no === 'امروز نه' && !f.latin && f.eye === 'قبل از آزمون' && /^دویدن آرام.*۲ دقیقه$/.test(f.warm || '') && f.s30 === '۳۰ ثانیه', 'the ready sheet in Farsi, right to left: ' + JSON.stringify(f));
         await p.evaluate(() => { document.querySelectorAll('.tr-t').forEach(t => t.click()); document.getElementById('tr-go').click(); }); await wait(600);
         await unfold(p, 'vj');
         await p.fill(card('vj') + ' .tl-row[data-set-idx="0"] .tl-in', '50'); await p.fill(card('vj') + ' .tl-row[data-set-idx="1"] .tl-in', '52'); await p.fill(card('vj') + ' .tl-row[data-set-idx="2"] .tl-in', '51'); await wait(300);

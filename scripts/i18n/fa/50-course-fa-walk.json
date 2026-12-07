@@ -1,0 +1,9 @@
+{
+  "area": "Course move, step 12 (2026-12-06): the walk in Farsi. The test day's sheet is headed \"Before you test\" (\"Test day\" is a day's name, kept English), and a course card's time typed as \"30s\" reads as seconds. Formal (شما), plain words. Drafts until Amir has read them.",
+  "exact": {
+    "Before you test": "قبل از آزمون"
+  },
+  "patterns": [
+    ["(\\d+)s", "{n1} ثانیه"]
+  ]
+}
