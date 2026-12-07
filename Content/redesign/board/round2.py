@@ -6,6 +6,24 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from build import ic, SPRITE, fa  # icon sprite + Farsi digits
 from tokens import cr
 import icons3 as I3
+import flow4 as F4
+TODAY = {"during": [("flow-bar.webp", "بعد از شروع"), ("flow-menu.webp", "منوی ⋯")],
+         "rest": [("flow-rest.webp", "تایمر"), ("flow-games.webp", "بازی‌ها"), ("flow-mini.webp", "کوچیک‌شده")]}
+
+# Round 3 answer (icons c): line glyphs redrawn for small places, little objects for big places.
+_ic_old = ic
+_G = {'str': 'kettlebell', 'pow': 'bolt', 'cond': 'heart', 'recov': 'lotus', 'habit': 'sparkle',
+      'flame': 'flame', 'trophy': 'trophy', 'scale': 'scale', 'moon': 'moon', 'drop': 'drop', 'list': 'calendar'}
+_C = {'home': 'home', 'prog': 'progress', 'lib': 'library', 'coach': 'messages', 'play': 'play', 'check': 'check',
+      'chev': 'chevron', 'back': 'back', 'cam': 'camera'}
+def ic(name, size=20, cls=''):
+    if name in _G:
+        body = I3.LINE[_G[name]]
+    elif name in _C:
+        body = I3.CTRL[_C[name]]
+    else:
+        return _ic_old(name, size, cls)
+    return f'<svg class="i iz {cls}" viewBox="0 0 24 24" width="{size}" height="{size}" aria-hidden="true">{body}</svg>'
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'out')
@@ -79,16 +97,16 @@ def mini_arc(k, frac, label, val, lang='en'):
     C = 2 * 3.14159 * 15
     return (f'<span class="ma k-{k}"><svg viewBox="0 0 40 40"><circle class="mt" cx="20" cy="20" r="15" stroke-dasharray="{C * .75:.1f} {C:.1f}"/>'
             f'<circle class="mf" cx="20" cy="20" r="15" stroke-dasharray="{C * .75 * frac:.1f} {C:.1f}"/></svg>'
-            f'<span class="mai">{ic({"recov": "moon", "habit": "steps", "pow": "fork", "cond": "drop"}[k], 13)}</span>'
+            f'<span class="mai">{I3.oc({"recov": "moon", "cond": "sneaker", "pow": "egg", "habit": "drop"}[k], 22)}</span>'
             f'<b>{label}</b><small>{val}</small></span>')
 
 def habits_card(lang='en'):
     if lang == 'en':
         t, n = "Today's habits", '3 of 4'
-        items = [('recov', 1, 'Sleep', '7 h ✓'), ('habit', .65, 'Steps', '5,240 of 8,000'), ('pow', 1, 'Protein', 'done ✓'), ('cond', 1, 'Water', '2.5 L ✓')]
+        items = [('recov', 1, 'Sleep', '7 h ✓'), ('cond', .65, 'Steps', '5,240 of 8,000'), ('pow', 1, 'Protein', 'done ✓'), ('habit', 1, 'Water', '2.5 L ✓')]
     else:
         t, n = 'عادت‌های امروز', '۳ از ۴'
-        items = [('recov', 1, 'خواب', '۷ ساعت ✓'), ('habit', .65, 'قدم', '۵٬۲۴۰ از ۸٬۰۰۰'), ('pow', 1, 'پروتئین', 'انجام شد ✓'), ('cond', 1, 'آب', '۲٫۵ لیتر ✓')]
+        items = [('recov', 1, 'خواب', '۷ ساعت ✓'), ('cond', .65, 'قدم', '۵٬۲۴۰ از ۸٬۰۰۰'), ('pow', 1, 'پروتئین', 'انجام شد ✓'), ('habit', 1, 'آب', '۲٫۵ لیتر ✓')]
     return (f'<div class="cd tap hab"><div class="row1"><b>{t}</b><span class="sub">{n}</span>{chev()}</div>'
             f'<div class="mas">{"".join(mini_arc(k, f, l, v, lang) for k, f, l, v in items)}</div></div>')
 
@@ -258,17 +276,17 @@ def progress(dark=False):
            f'<span class="cw">Week 3 of 5 · Weeks 6–10</span><span class="pill">{ic("chart", 13)}3 lifts up this cycle</span></div>')
     amir = f'<div class="cd tap note"><span class="av inv">AA</span><span class="ntx"><small>Amir on Forge</small><b>This is where the body starts changing.</b></span>{chev()}</div>'
     goal = f'<div class="flat goal"><span class="nd ink">{ic("flag", 15)}</span><span class="exn"><small>December goal</small><b>Film one squat set every week</b></span></div>'
-    nums = [('23', 'Sessions', '', 'list'), ('4', 'Weeks in a row', '', 'flame'), ('6', 'Records', 'str', 'trophy'), ('41', 'Habit days', 'habit', 'habit')]
-    tiles = ''.join(f'<span class="nt{" k-" + k if k else ""}">{ic(i, 15)}<b>{v}</b><small>{l}</small></span>' for v, l, k, i in nums)
-    ach = f'<div class="cd tap brow"><span class="nd k-pow">{ic("trophy", 16)}</span><span class="exn"><b>Achievements</b><small>14 of 40 · 3 new</small></span>{chev()}</div>'
+    nums = [('23', 'Sessions', 'calendar'), ('4', 'Weeks in a row', 'flame'), ('6', 'Records', 'trophy'), ('41', 'Habit days', 'star')]
+    tiles = ''.join(f'<span class="nt ob">{I3.oc(i, 28)}<b>{v}</b><small>{l}</small></span>' for v, l, i in nums)
+    ach = f'<div class="cd tap brow"><span class="nd obj">{I3.oc("medal", 32)}</span><span class="exn"><b>Achievements</b><small>14 of 40 · 3 new</small></span>{chev()}</div>'
     chart = ('<svg class="spark" viewBox="0 0 280 70" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">'
              '<stop offset="0" stop-color="#9EA4FF" stop-opacity=".55"/><stop offset="1" stop-color="#9EA4FF" stop-opacity="0"/></linearGradient></defs>'
              '<path class="sa" d="M0 62 40 58 80 52 120 50 160 40 200 34 240 24 280 10V70H0z"/>'
              '<polyline points="0,62 40,58 80,52 120,50 160,40 200,34 240,24 280,10"/><circle cx="276" cy="11" r="4.5"/></svg>')
     strong = (f'<div class="cd tap gs k-str"><div class="gst"><span class="exn"><small>Barbell Back Squat</small><b class="bign">60 kg <em>× 8</em></b></span>{chev()}</div>'
               f'{chart}<div class="gsl"><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div></div>')
-    recs = (f'<div class="stack"><div class="cd tap brow"><span class="nd k-str">{ic("trophy", 16)}</span><span class="exn"><b>Personal records</b><small>Barbell Back Squat 60 kg × 8</small></span>{chev()}</div>'
-            f'<div class="cd tap brow"><span class="nd neu">{ic("scale", 16)}</span><span class="exn"><b>Body weight</b><small>78.4 kg this morning</small></span>{chev()}</div></div>')
+    recs = (f'<div class="stack"><div class="cd tap brow"><span class="nd obj">{I3.oc("trophy", 32)}</span><span class="exn"><b>Personal records</b><small>Barbell Back Squat 60 kg × 8</small></span>{chev()}</div>'
+            f'<div class="cd tap brow"><span class="nd obj">{I3.oc("scale", 32)}</span><span class="exn"><b>Body weight</b><small>78.4 kg this morning</small></span>{chev()}</div></div>')
     inner = (status() + hdr + cyc + amir + goal + '<div class="sl">Your numbers</div><div class="nts">' + tiles + '</div>' + ach
              + '<div class="sl">Getting stronger</div>' + strong + recs + '<div class="pad"></div>' + tabbar(1))
     return screen(inner, 'lean-recov', dark)
@@ -287,7 +305,7 @@ def after_card():
             f'<div class="two"><span class="cd tap minic">Why this cycle{chev()}</span><span class="cd tap minic">4 outcomes{chev()}</span></div></div>')
 
 def tapflat():
-    return (f'<div class="scr mini tf"><div><div class="cd tap brow"><span class="nd k-str">{ic("trophy", 16)}</span><span class="exn"><b>Personal records</b><small>6 lifts</small></span>{chev()}</div>'
+    return (f'<div class="scr mini tf"><div><div class="cd tap brow"><span class="nd obj">{I3.oc("trophy", 32)}</span><span class="exn"><b>Personal records</b><small>6 lifts</small></span>{chev()}</div>'
             f'<p>لمس می‌شه: کارت سفید، سایه‌ی نرم، فلش ته کارت</p></div>'
             f'<div><div class="flat goal"><span class="nd ink">{ic("flag", 15)}</span><span class="exn"><small>December goal</small><b>Film one squat set</b></span></div>'
             f'<p>فقط خبر: بدون سایه، بدون فلش، روی خود زمینه</p></div></div>')
@@ -306,6 +324,7 @@ PLAN = [
 ]
 
 def page():
+    F4.R = sys.modules[__name__]
     plan_rows = ''.join(f'<tr><td><b>{a}</b><br><span class="ns">{b}</span></td><td class="n">{fa(str(n))}</td><td class="n">{fa(str(ph))}</td></tr>' for a, b, n, ph in PLAN)
     tot = sum(p[2] for p in PLAN)
     sw = ''.join(
@@ -321,7 +340,8 @@ def page():
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>{CSS}
 {kind_css()}
-{I3.CSS}</style></head><body>{SPRITE}{I3.DEFS}
+{I3.CSS}
+{F4.CSS}</style></head><body>{SPRITE}{I3.DEFS}
 <div class="wrap">
 
 <h1>طراحی اپ، با رنگ‌های خودت</h1>
@@ -343,16 +363,18 @@ def page():
  <div><b>صدای تو مشکیه</b><span>یادداشت‌ها، دکمه‌ی i («چرا این حرکت») و نقطه‌ی یادداشت روی کارت، همه مشکی. رنگ‌ها مال تمرینن، مشکی مال تو.</span></div>
 </div>
 
-<h2>۳. آیکون‌ها: سه راه، همه با کد کشیده شدن</h2>
+{F4.section(TODAY)}
+
+<h2>۴. آیکون‌ها: انتخاب تو c</h2>
 <p class="ns">هیچ‌کدوم ساخته نشده؛ همه رو با کد کشیدم، پس توی هر اندازه‌ای تیزن و هر کدوم یکی دو کیلوبایته. آیکون‌های کوچیک (نوار پایین، فلش‌ها، شروع، تیک، تایمر) توی هر سه یکی‌ان و خطی. فرق سه راه توی جاهای بزرگه: نوع تمرین، عادت‌ها، عددها و افتخارها.</p>
 <div class="three">
  <div class="opt"><div class="ol"><b>a · خط نرم</b></div>{I3.frame('a')}{I3.dark_strip('a')}{I3.sheet('a')}<p><b>+</b> آروم و تمیز؛ کنار هر چیزی می‌شینه.</p><p><b>−</b> کم‌رنگ‌ترین؛ به «رنگ بیشتر، نوشته کمتر» کمک کمی می‌کنه.</p></div>
  <div class="opt"><div class="ol"><b>b · کاشی رنگی</b></div>{I3.frame('b')}{I3.dark_strip('b')}{I3.sheet('b')}<p><b>+</b> رنگ هر نوع واضحه؛ کوچیک هم تیز می‌مونه؛ توی تیره هم خوبه.</p><p><b>−</b> شبیه آیکون‌های تنظیمات گوشی؛ معمولی‌تر.</p></div>
- <div class="opt rec"><div class="ol"><b>c · شیء کوچیک</b><span class="badge">پیشنهاد من</span></div>{I3.frame('c')}{I3.dark_strip('c')}{I3.sheet('c')}<p><b>+</b> بامزه‌ترین. با یه نگاه شناخته می‌شه، پس نوشته کمتر لازمه. همون ایده‌ی خودت، «عکس به‌جای آیکون»، ولی با کد: سبک و تیز.</p><p><b>−</b> زیر ۲۴ پیکسل جزئیاتش گم می‌شه، پس تراشه‌ها و نوار پایین خطی می‌مونن. اگه آخر کار خواستی واقعی‌تر (سه‌بعدی) باشن، با عکس‌ها ساخته می‌شن؛ این کشیده‌ها همین‌طوری هم کار می‌کنن.</p></div>
+ <div class="opt rec"><div class="ol"><b>c · شیء کوچیک</b><span class="badge">انتخاب تو</span></div>{I3.frame('c')}{I3.dark_strip('c')}{I3.sheet('c')}<p><b>+</b> بامزه‌ترین. با یه نگاه شناخته می‌شه، پس نوشته کمتر لازمه. همون ایده‌ی خودت، «عکس به‌جای آیکون»، ولی با کد: سبک و تیز.</p><p><b>−</b> زیر ۲۴ پیکسل جزئیاتش گم می‌شه، پس تراشه‌ها و نوار پایین خطی می‌مونن. اگه آخر کار خواستی واقعی‌تر (سه‌بعدی) باشن، با عکس‌ها ساخته می‌شن؛ این کشیده‌ها همین‌طوری هم کار می‌کنن.</p></div>
 </div>
 <div class="panel" style="margin-top:14px"><h3>آیکون‌های کوچیک، توی هر سه یکی</h3>{I3.ctrl_row()}<p class="ns">از نو کشیده شدن، با همون یه ضخامت. توی فارسی فلش‌ها برعکس می‌شن (برگشت و باز کردن)؛ شروع، تیک و ساعت نه. هر کدوم جای لمسش دست‌کم ۴۴ پیکسله، حتی وقتی آیکون ۲۰ پیکسله.</p></div>
 
-<h2>۴. بالای خانه: انتخاب تو ۱</h2>
+<h2>۵. بالای خانه: انتخاب تو ۱</h2>
 <p class="ns">سه راه تازه به‌جای نیم‌دایره. هر سه همون چیز رو می‌گن: ۲ از ۴ جلسه انجام شده، سه‌شنبه توان و چهارشنبه استقامت، و بعدی روز ۱.</p>
 <div class="three">
  <div class="opt rec"><div class="ol"><b>۱ · نوار چهار تیکه</b><span class="badge">انتخاب تو</span></div>{wt_frame(1)}<p><b>+</b> هر تیکه یه جلسه است، به رنگ نوعش. با یه نگاه: چندتا، چه نوعی، کِی. مثل نوار قدم‌های عکس ۱.</p><p><b>−</b> روزهای هفته رو کامل نشون نمی‌ده.</p></div>
@@ -360,7 +382,7 @@ def page():
  <div class="opt"><div class="ol"><b>۳ · حباب‌های جلسه</b></div>{wt_frame(3)}<p><b>+</b> پر از عکس، مثل استوری اینستاگرام؛ زنده‌ترین.</p><p><b>−</b> همون عکس‌ها پایین‌تر توی کارت روزها تکرار می‌شن.</p></div>
 </div>
 
-<h2>۵. روزهای دیگه: انتخاب تو a</h2>
+<h2>۶. روزهای دیگه: انتخاب تو a</h2>
 <p class="ns">مثل مسیر C فایل اول: عکس اول میاد، نوشته روی کارت سفید زیرش، همون شکل کارت «بعدی». روز انجام‌شده یه تیک به رنگ نوعش روی عکس داره. روز ۲ هنوز عکس نداره، پس جاش خالیه.</p>
 <div class="three">
  <div class="opt rec"><div class="ol"><b>a · ردیف کشویی</b><span class="badge">انتخاب تو</span></div>{od_frame(1)}<p><b>+</b> کارت‌ها بزرگن ولی صفحه کوتاه می‌مونه؛ با انگشت به کنار می‌لغزن، مثل ردیف‌های اپل فیتنس.</p><p><b>−</b> روز آخر نصفه دیده می‌شه تا معلوم باشه بازم هست.</p></div>
@@ -368,7 +390,7 @@ def page():
  <div class="opt"><div class="ol"><b>c · یکی زیر هر کدوم، تمام‌عرض</b></div>{od_frame(3)}<p><b>+</b> بزرگ‌ترین عکس، شبیه‌ترین به مسیر C.</p><p><b>−</b> خانه خیلی بلند می‌شه و عادت‌ها می‌رن پایین؛ کارت «بعدی» دیگه خاص نیست.</p></div>
 </div>
 
-<h2>۶. کارت «بعدی» و عکس روز: انتخاب تو ۲</h2>
+<h2>۷. کارت «بعدی» و عکس روز: انتخاب تو ۲</h2>
 <p class="ns">عکس‌های جدید روشن‌اند. سؤال اینه که عکس و نوشته چطور کنار هم بشینن. عکس توی نمونه‌ها همون عکس امتحانیه، فقط برای اینکه سبک رو ببینی.</p>
 <div class="three">
  <div class="opt"><div class="ol"><b>۱ · هاله، با عکس گرد</b></div>{nx_frame(1)}<p><b>+</b> سبک‌ترین؛ عکس کوچیک، پس اینترنت کند هم مشکلی نداره.</p><p><b>−</b> عکس کمتر دیده می‌شه، و تو گفتی اپ پرعکس‌تر بشه.</p></div>
@@ -376,7 +398,7 @@ def page():
  <div class="opt"><div class="ol"><b>۳ · عکس در هاله محو می‌شه</b></div>{nx_frame(3)}<p><b>+</b> خوش‌گل‌ترین و یکپارچه‌ترین؛ عکس و رنگ یکی می‌شن.</p><p><b>−</b> اگه پایین عکس شلوغ باشه، هاله باید پررنگ‌تر بشه؛ بعضی عکس‌ها رو باید دوباره برش زد.</p></div>
 </div>
 
-<h2>۷. کارت تمرین: انتخاب تو b</h2>
+<h2>۸. کارت تمرین: انتخاب تو b</h2>
 <p class="ns">هیچ تیکه‌ی تازه‌ای اضافه نمی‌شه: شماره، اسم، یه خط عدد، i، فلش. کارت بسته سابقه نشون نمی‌ده و وزن پیشنهادی هم نداره. فقط فرقِ اینه که رنگ کجا بشینه. هر سه با سه کارت پشت سر هم: یکی تموم شده، یکی باز، یکی هنوز شروع نشده.</p>
 <div class="three">
  <div class="opt"><div class="ol"><b>a · عدد در دایره‌ی رنگی</b></div>{ex_variant("a")}<p><b>+</b> آروم‌ترین؛ همون کارت امروز، فقط رنگی.</p><p><b>−</b> از دور معلوم نیست کدوم حرکت تموم شده.</p></div>
@@ -384,7 +406,7 @@ def page():
  <div class="opt"><div class="ol"><b>c · سر کارت باز روی هاله</b></div>{ex_variant("c")}<p><b>+</b> کارت باز خیلی واضح از بقیه جدا می‌شه.</p><p><b>−</b> هاله باید فقط بالای صفحه باشه؛ اینجا تکراری می‌شه و کارت باز شلوغ‌تر به نظر میاد.</p></div>
 </div>
 
-<h2>۸. کارت‌ها و نوشته‌ها</h2>
+<h2>۹. کارت‌ها و نوشته‌ها</h2>
 <div class="grid2">
  <div class="panel"><h3>چی لمس می‌شه، چی فقط خبره</h3>{tapflat()}
   <table class="tok"><tr><th>گوشه‌ی کارت</th><td>۲۰ پیکسل</td></tr><tr><th>دکمه‌ها و تراشه‌ها</th><td>قرصی (کاملاً گرد)</td></tr><tr><th>فاصله‌ی کارت‌ها</th><td>۱۰ پیکسل</td></tr><tr><th>فاصله‌ی بخش‌ها</th><td>۲۴ پیکسل</td></tr><tr><th>لبه</th><td>بدون خط، فقط سایه‌ی خیلی نرم</td></tr><tr><th>حروف</th><td><bdi>Barlow</bdi>، عددهای درشت با وزن نازک مثل عکس‌هات؛ فارسی <bdi>Vazirmatn</bdi>. حروف تایپی و برچسب‌های تمام‌بزرگ حذف.</td></tr></table></div>
@@ -392,7 +414,7 @@ def page():
   <div class="ba"><figure><img src="img/today-aims.webp" alt="Today's aims block in the app" loading="lazy" width="390" height="570"><figcaption>امروز</figcaption></figure><figure>{after_card()}<figcaption>بعد</figcaption></figure></div></div>
 </div>
 
-<h2>۹. عکس‌ها: همه‌شون از نو، ولی آخر کار</h2>
+<h2>۱۰. عکس‌ها: همه‌شون از نو، ولی آخر کار</h2>
 <p class="ns">حرف تو: اول همه‌ی طراحی رو با دقت تموم می‌کنیم، بعد هر وقت لازم شد عکس‌ها و آیکون‌ها ساخته می‌شن. این سه تا فقط نمونه‌ان که سبک رو ببینی؛ تو صفحه‌های بالا هم جای عکس‌ها نشستن. به گفته‌ی تو خیلی روشن و شادن؛ حال‌وهواشون رو بعداً با هم درست می‌کنیم.</p>
 <div class="samples">
  <figure><img src="img/sample-1-gym.webp" alt="" loading="lazy" width="760" height="507"><figcaption><b>روز قدرت</b>زن بدون حجاب، باشگاه روشن، نور صبح</figcaption></figure>
@@ -417,10 +439,11 @@ def page():
 <h2>قطعه‌های کنار گذاشته</h2>
 <p class="ns">اینا انتخاب نشدن ولی همین‌جا می‌مونن، اگه بعداً تیکه‌ای ازشون خواستی: کاشی‌های درخشان پالت ۲ · زرد سبز توپ از پالت ۳ · نوار رنگی بالای هر تب (مسیر B) · کاور بلند روز (مسیر C) · نیم‌دایره‌ی جلسه‌ها بالای خانه · رنگ‌های زمین آفتابی. صفحه‌ی پالت‌ها: <a href="https://claude.ai/artifact/PvKNMGNQwKZYRctoRrb4mk">سه پالت</a>.</p>
 
-<div class="ask"><h2>دو سؤال</h2><ol>
- <li>آیکون‌ها: a، b یا c؟</li>
- <li>چند تا شکل تازه‌ان: ریکاوری با گل نیلوفر (به‌جای برگ)، پروتئین با تخم‌مرغ، تحرک با فوم‌رولر، قدم با کتونی. اوکی‌ان، یا چیزی دیگه تو ذهنته؟</li>
-</ol><small>بعد از این: جریان جلسه (ثبت ست، تایمر استراحت، کارت پایان).</small></div>
+<div class="ask"><h2>سه سؤال</h2><ol>
+ <li>وسط جلسه (ساعت و دکمه‌ها): a، b یا c؟</li>
+ <li>تایمر استراحت: a، b یا c؟</li>
+ <li>آخر جلسه: a، b یا c؟</li>
+</ol><small>بعد از این: صفحه‌ی حرکت (آموزش، قدم‌ها، نکته‌ها، سابقه).</small></div>
 <p class="ns" style="margin-top:14px">ساختن بعد از این شروع می‌شه که باگ‌های جلسه‌ی دیگه روی اپ زنده رفت. به کد اپ هنوز دست نزدم.</p>
 </div></body></html>'''
 

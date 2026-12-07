@@ -124,3 +124,17 @@ weight; the three differ in the big places (kind of training, habits, numbers an
 colour / b a pastel tile with the glyph's body filled in the kind colour / c little glossy objects with their own light and
 shadow (recommended; his own "pictures instead of icons" idea, drawn so it stays light and sharp). New shapes asked about:
 recovery a lotus (not a leaf), protein a fried egg, mobility a foam roller, steps a sneaker.
+
+**6. Round 3 answers** (2026-12-07): *"c, shapes ok."* Icons are the little glossy objects in the big places (kind of
+training, habits, numbers and honours), line glyphs for the small controls, all drawn in code; recovery is a lotus, protein
+a fried egg, mobility a foam roller, steps a sneaker. The board's Home, day and Progress now use them.
+
+**Asked in round 4, the session flow** (same board, `board/flow4.py`; the live app's bar, rest timer, games and minimised
+rest captured from the demo for comparison; the demo has no finished day, so no live finish card): during the session a (a
+white bar on top) / b (a black bar at the bottom where the tab bar was: clock, sets done, Pause, Rest, ⋯; recommended) / c (a
+big ring at the top); the rest timer a (full screen) / b (a half sheet from the bottom that swipes down into the bar, and is
+also Guided's rest with the set log in it; recommended) / c (only inside the bottom bar); the finish a (the card at the end
+of the day, as now) / b (a finish screen: the day's picture, a big tick, four numbers, then the ten effort keys, the note
+and Done; recommended) / c (two steps). After Done is the same for all three. Nothing that works today changes: the outbox,
+Done needing the effort, one session at a time, the two-tap Finish early and Reset, the rest's timestamp clock, wake lock,
+sound and 10-second push, a tick never opening the rest, the readiness check on Start, no load suggestion on the card.

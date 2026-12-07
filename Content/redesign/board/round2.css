@@ -330,3 +330,9 @@ h3{font-size:17px;font-weight:800;margin-bottom:6px}
 .ods .dcb b{min-height:0}
 .dcard .pic:not(.real) .pc{width:40px;height:40px;margin:-20px 0 0 -20px}
 .odays{scroll-padding-inline:11px}
+
+.iz{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.iz .b,.iz .w{fill:none}.iz .fill{fill:currentColor}
+.mai{top:17px}.mai .io{display:block}
+.nt.ob{background:var(--cd);box-shadow:var(--sh)}.nt.ob .io{margin:1px 0 3px}
+.nd.obj{background:transparent;width:36px;height:36px}
