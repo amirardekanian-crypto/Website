@@ -719,7 +719,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     {
       const { ctx, p } = await open(browser, { inbox: [], opts: { init: withNews([nw('n-new', 0.05, EN1, FA1), nw('n-old', 15, { title: 'Old news', items: ['x'], sign: 'Amir' }, null), nw('n-ten', 10, { title: 'Ten days ago', items: ['y'], sign: 'Amir' }, null)]) } });
       await waitTab(p); await p.waitForTimeout(900);
-      C.check('What\'s new: two entries inside 14 days count on the tray (the third, 15 days old, does not)', (await badge(p)) === '2', await badge(p));
+      C.check('What\'s new: never counts on the tray (trust fix 6, 2026-12-07: the badge is for people and for Amir writing to you)', (await badge(p)) === '', await badge(p));
       await openInboxFrom(p, 'home');
       const rows = await newsRowOn(p);
       C.check('…the Inbox row reads "Amir: What\'s new this week" with the first line under it', rows.some(r => r.t === 'Amir: What\'s new this week' && /The app speaks Farsi\./.test(r.q)), JSON.stringify(rows));
@@ -731,6 +731,36 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
       C.check('…a tap opens the sheet: "From Amir · <day month>", the title, the bullets and Amir\'s name', sh.on && /^From Amir · \d{1,2} [A-Z][a-z]+$/.test(sh.eyebrow) && sh.title === 'What\'s new this week' && sh.li.join('|') === 'The app speaks Farsi.|Your weeks shows every day.' && sh.sign === 'Amir', JSON.stringify(sh));
       C.check('…the entry is kept on the phone (aa_news_cache) for no signal', await p.evaluate(() => { try { return JSON.parse(localStorage.getItem('aa_news_cache')).length === 3; } catch (e) { return false; } }));
       C.check('…no page errors', !p.errs.length, p.errs.join(' | '));
+      await ctx.close();
+    }
+    {
+      // ONE ROW A WEEK (trust fix 6, 2026-12-07): two entries of this week fold into one row; the sheet holds both
+      const EN2 = { title: 'Fairer records', items: ['Assisted lifts have their own list.'], sign: 'Amir' };
+      const { ctx, p } = await open(browser, { inbox: [], opts: { init: withNews([nw('n-a', 0.01, EN1, FA1), nw('n-b', 0.02, EN2, null)]) } });
+      await waitTab(p); await p.waitForTimeout(900);
+      C.check('What\'s new, a week of two: nothing on the tray', (await badge(p)) === '', await badge(p));
+      await openInboxFrom(p, 'home');
+      const rows = await newsRowOn(p);
+      C.check('…ONE row, "Amir: What\'s new in the app", both titles under it', rows.length === 1 && rows[0].t === 'Amir: What\'s new in the app' && rows[0].q === 'What\'s new this week · Fairer records', JSON.stringify(rows));
+      await p.evaluate(() => document.querySelector('#inbox-body .ib-row[data-k="news"] .ib-go').click()); await p.waitForTimeout(400);
+      const sh = await p.evaluate(() => ({ title: (document.querySelector('#hist-overlay .readiness-title') || {}).textContent || '', hs: [...document.querySelectorAll('#hist-overlay .news-h')].map(x => x.textContent),
+        li: document.querySelectorAll('#hist-overlay ul.news-list li').length, sign: [...document.querySelectorAll('#hist-overlay p.news-sign')].map(x => x.textContent) }));
+      C.check('…its sheet: "What\'s new in the app", each entry\'s title and lines, newest first, Amir\'s name once', sh.title === 'What\'s new in the app' && sh.hs.join('|') === 'What\'s new this week|Fairer records' && sh.li === 3 && sh.sign.join('|') === 'Amir', JSON.stringify(sh));
+      C.check('…no page errors', !p.errs.length, p.errs.join(' | '));
+      await ctx.close();
+    }
+    {
+      // the same week on a Farsi phone: the row and the sheet's title in Farsi, the entries' own Farsi titles under it
+      const FA2 = { title: 'رکوردهای منصفانه‌تر', items: ['حرکت‌های کمکی فهرست خودشان را دارند.'], sign: 'امیر' };
+      const EN2 = { title: 'Fairer records', items: ['Assisted lifts have their own list.'], sign: 'Amir' };
+      const { ctx, p } = await open(browser, { inbox: [], opts: { init: "localStorage.setItem('aa_lang_beta', '1'); localStorage.setItem('aa_lang', 'fa');" + withNews([nw('n-a', 0.01, EN1, FA1), nw('n-b', 0.02, EN2, FA2)]) } });
+      await waitTab(p); await p.waitForTimeout(900);
+      await openInboxFrom(p, 'home');
+      const rows = await newsRowOn(p);
+      C.check('What\'s new, a week of two on a Farsi phone: one row reading تازه‌های اپ with both Farsi titles', rows.length === 1 && rows[0].t.indexOf('تازه‌های اپ') >= 0 && !/What's new/.test(rows[0].t) && rows[0].q.indexOf('رکوردهای منصفانه‌تر') >= 0, JSON.stringify(rows));
+      await p.evaluate(() => document.querySelector('#inbox-body .ib-row[data-k="news"] .ib-go').click()); await p.waitForTimeout(400);
+      const t = await p.evaluate(() => (document.querySelector('#hist-overlay .readiness-title') || {}).textContent || '');
+      C.check('…and its sheet\'s title is Farsi', t === 'تازه‌های اپ', t);
       await ctx.close();
     }
     {

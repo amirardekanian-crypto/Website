@@ -1,6 +1,26 @@
 {
-  "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
+  "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
+    {
+      "id": "2026-12-07-inbox-one-row",
+      "at": "2026-12-07T20:30:00Z",
+      "en": {
+        "title": "A quieter Inbox",
+        "items": [
+          "My app updates now sit in one row a week in your Inbox.",
+          "They don't add to the number on the Inbox any more. That number is for people writing to you, and for me."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "«پیام‌ها» آرام‌تر",
+        "items": [
+          "خبرهای تازهٔ اپ حالا هفته‌ای یک ردیف در «پیام‌ها» دارند.",
+          "دیگر به عدد روی «پیام‌ها» اضافه نمی‌شوند. آن عدد برای کسانی است که به شما پیام می‌دهند، و برای من."
+        ],
+        "sign": "امیر"
+      }
+    },
     {
       "id": "2026-12-07-if-something-hurts",
       "at": "2026-12-07T20:00:00Z",

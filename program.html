@@ -192,7 +192,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=73"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=74"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -6638,6 +6638,7 @@
   .cr-passon .po-go { display: inline-flex; align-items: center; gap: 8px; padding: 0 14px 0 6px; }
   /* What's new from Amir (2026-11-21): the sheet's bullets, plain and roomy */
   #hist-overlay .news-list { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--ink); }
+  #hist-overlay .news-h { margin: 20px 0 0; font: 600 var(--fs-title)/1.3 'Barlow', sans-serif; color: var(--ink); }   /* a week of What's new (trust fix 6) */
   #hist-overlay .news-sign { margin: 14px 0 0; font: 700 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
   /* The Monthly Open (stage85; Amir's pick A on the Crew and Open page): one card under the honours, above the Bell. The challenge in his words,
      the board ranked by the result, your own row marked, and one door to WhatsApp: he confirms every result from the clip, so the app never takes
@@ -33736,8 +33737,8 @@ function inboxRows() {
 }
 // ── WHAT'S NEW (2026-11-21; Amir: "after any change to program.html people should know what have changed") ────────────────────────────────────────
 // /assets/news.json holds what changed in the app, written in Amir's voice in English and Farsi (COM-1, COM-3), newest first: { items: [{ id, at, en: { title,
-// items: [...] }, fa: { title, items } }] }. Every athlete's Inbox shows each entry for 14 days as "Amir: <title>", counted on the Inbox badge until it is
-// opened like any row; a tap opens the sheet with the bullets. It is a plain file in the repo, so no table and nothing to back up, and the worker fetches .json
+// items: [...] }, fa: { title, items } }] }. Every athlete's Inbox shows each entry for 14 days as "Amir: <title>", one row a week since 2026-12-07 and never on the
+// badge (newsRows(), inboxCount()); a tap opens the sheet with the bullets. It is a plain file in the repo, so no table and nothing to back up, and the worker fetches .json
 // network-first with the last copy kept for no signal. THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with
 // its entry in the same commit; .githooks/commit-msg blocks a program.html commit without assets/news.json unless the message says [no news].
 var NEWS = null, _newsAt = 0;
@@ -33748,9 +33749,26 @@ function newsList() {
 function newsText(n) { return (window.AAI18N && window.AAI18N.fa && n.fa && n.fa.title) ? n.fa : (n.en || {}); }
 // An account made after an entry never sees it (step 12's side by side: a new buyer opened to 30 unread items from before they joined).
 function newsSince() { try { const t = Date.parse(localStorage.getItem('aa_user_since') || ''); return isFinite(t) ? t - 86400000 : 0; } catch (e) { return 0; } }
+// ONE ROW A WEEK, AND NO BADGE (Amir, 2026-12-07, trust fix 6: "go with your picks"). A busy day shipped five entries, and five rows on the badge
+// buried a cheer or a note from Amir. Each week's entries (Monday to Sunday) fold into one row: a week with one entry reads as before, a week with
+// more reads "What's new in the app" with their titles under it, and its sheet holds every entry. What's new never counts on the badge (inboxCount()):
+// the badge is for people, and for Amir writing to THIS athlete. Every change athletes notice still gets its entry (docs/rules/working-with-amir.md).
+function newsLive() {
+  const since = newsSince(), now = Date.now();
+  return newsList().filter(n => n && n.id && n.at && Date.parse(n.at) && newsText(n).title && !(since && Date.parse(n.at) < since) && now - Date.parse(n.at) < 14 * 86400000)
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+}
+function newsWeek(at) { const d = new Date(at); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return ymdLocal(d); }
+const NEWS_WEEK_TITLE = "What's new in the app";
 function newsRows() {
-  const since = newsSince();
-  return newsList().filter(n => n && n.id && n.at && newsText(n).title && !(since && Date.parse(n.at) < since)).map(n => ({ k: 'news', id: String(n.id), at: n.at, title: String(newsText(n).title), first: String((newsText(n).items || [])[0] || '') }));
+  const weeks = {}, order = [];
+  newsLive().forEach(n => { const w = newsWeek(n.at); if (!weeks[w]) { weeks[w] = []; order.push(w); } weeks[w].push(n); });
+  return order.map(w => {
+    const list = weeks[w], top = list[0];
+    return list.length === 1
+      ? { k: 'news', id: String(top.id), at: top.at, title: String(newsText(top).title), first: String((newsText(top).items || [])[0] || '') }
+      : { k: 'news', id: 'w:' + w, at: top.at, title: NEWS_WEEK_TITLE, first: list.map(n => String(newsText(n).title)).join(' · '), n: list.length };
+  });
 }
 async function loadNews() {
   if (Date.now() - _newsAt < 60000) return;
@@ -33767,8 +33785,21 @@ async function loadNews() {
   } catch (e) { /* no signal: the phone's copy stands */ }
 }
 function openNews(id) {
-  const ov = document.getElementById('hist-overlay'), n = newsList().find(x => x && String(x.id) === String(id));
-  if (!ov || !n) return;
+  const ov = document.getElementById('hist-overlay');
+  if (!ov) return;
+  if (String(id).indexOf('w:') === 0) {   // a week of entries (trust fix 6): every entry, newest first, its title and its lines, and Amir's name once
+    const wk = String(id).slice(2), list = newsLive().filter(x => newsWeek(x.at) === wk);
+    if (!list.length) return;
+    const top = newsText(list[0]), when = new Date(list[0].at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+    ov.querySelector('.readiness-modal').innerHTML = `<div class="readiness-eyebrow">From Amir · ${esc(when)}</div>
+      <h2 class="readiness-title">${esc(NEWS_WEEK_TITLE)}</h2>
+      ${list.map(x => { const t = newsText(x); return `<h3 class="news-h" dir="auto">${esc(t.title || '')}</h3><ul class="news-list">${(t.items || []).map(y => `<li dir="auto">${esc(y)}</li>`).join('')}</ul>`; }).join('')}
+      ${top.sign ? `<p class="news-sign" dir="auto">${esc(top.sign)}</p>` : ''}`;
+    ov.classList.add('visible');
+    return;
+  }
+  const n = newsList().find(x => x && String(x.id) === String(id));
+  if (!n) return;
   const t = newsText(n), when = Date.parse(n.at) ? new Date(n.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : '';
   ov.querySelector('.readiness-modal').innerHTML = `<div class="readiness-eyebrow">From Amir${when ? ' · ' + esc(when) : ''}</div>
     <h2 class="readiness-title" dir="auto">${esc(t.title || '')}</h2>
@@ -33777,7 +33808,7 @@ function openNews(id) {
   ov.classList.add('visible');
 }
 window.openNews = openNews;
-function inboxCount() { const s = inboxSeen(); return inboxRows().filter(r => Date.parse(r.at) > s).length; }
+function inboxCount() { const s = inboxSeen(); return inboxRows().filter(r => r.k !== 'news' && Date.parse(r.at) > s).length; }   // What's new is not counted (trust fix 6)
 function paintInboxTray() {
   const b = document.getElementById('global-inbox');
   if (!b) return;
