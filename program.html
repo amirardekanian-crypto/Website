@@ -192,7 +192,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=67"></script>
+<script src="/assets/js/i18n.js?v=18" data-fa="/assets/js/i18n-fa.js?v=68"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -4742,6 +4742,7 @@
   .xl-pill { display: inline-flex; padding: 2px 8px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--box); font: 700 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: .4px; text-transform: uppercase; color: var(--grey); }
   .xl-pill.pl { box-shadow: none; background: var(--tint); color: var(--grey); }
   .xl-pill.mine { background: var(--tint); box-shadow: inset 0 0 0 1px var(--green-ink); color: var(--green-ink); }
+  .xl-pill.lim { box-shadow: inset 0 0 0 1px var(--clay-ink); color: var(--clay-ink); }   /* Under 16 · Limited, only while the chip is on */
   .xl-bp { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 8px 0; border: 0; border-top: 1px solid var(--hair); background: none; cursor: pointer; text-align: start;
     font: 600 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); }
   .xl-bp:first-child { border-top: 0; }
@@ -4760,6 +4761,11 @@
   .ax-teen { padding: 14px 16px; border: 1px solid var(--clay); border-inline-start-width: 4px; border-radius: 12px; background: var(--ice-dim); color: var(--ax-ink); }
   .ax-teen .ax-lbl { color: var(--clay-ink); font-weight: 700; }
   .ax-teen p { margin: 6px 0 0; font: 500 var(--fs-body)/1.5 'Barlow', sans-serif; }
+  /* stage141's tag (direction A): Limited keeps the clay look above; Allowed is green and quiet, No is grey */
+  .ax-teen.is-allowed { border-color: var(--green-ink); background: var(--tint); }
+  .ax-teen.is-allowed .ax-lbl { color: var(--green-ink); }
+  .ax-teen.is-no { border-color: var(--box); background: var(--tint); }
+  .ax-teen.is-no .ax-lbl { color: var(--grey); }
   /* The VPN line under an in-app player, on a Farsi phone only: small, grey, on the player's own dark strip. */
   .ex-vpn { margin: 0; padding: 8px 14px 9px; background: #0a0a0c; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: rgba(255,255,255,.7); }
   .xl-row .xl-arr { flex: none; margin-left: auto; font: 600 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
@@ -31984,12 +31990,17 @@ function axLists(e) {
 // The course's two lines on an entry (step 7, stage134). "No equipment? Do this instead": one green tile per `noEquip` id that is in the Spine,
 // showing that entry's name, which opens its own About sheet (an id the Spine does not hold is skipped, like a draft in the lists above).
 // "Under 16": the entry's `teen` line (its Farsi on a Farsi phone, spineFaOverlay()), only on an under-16 account (isUnder16()) and only when the entry has one.
+const XL_U16 = { allowed: 'Under 16 · Allowed', limited: 'Under 16 · Limited', no: 'Under 16 · No' };   // stage141's tag, as the sheet names it
 function axCourseRows(e) {
   const swaps = (Array.isArray(e.noEquip) ? e.noEquip : []).filter((id, i, a) => id !== e.id && SPINE_BY_ID[id] && a.indexOf(id) === i);
-  const teen = isUnder16() && typeof e.teen === 'string' ? e.teen.trim() : '';
+  // stage141's tag (Amir's direction A): the row shows to everyone once the entry is tagged, its condition under it for Limited and No.
+  // An entry with a line and no tag yet keeps the old rule (an under-16 account only).
+  const tag = XL_U16[e.u16] ? e.u16 : '', line = typeof e.teen === 'string' ? e.teen.trim() : '';
+  const teen = !tag && isUnder16() ? line : '';
   return (swaps.length ? `<div class="ax-noeq"><div class="ax-lbl">No equipment? Do this instead</div>${swaps.map(id =>
       `<button type="button" class="ax-swap" data-id="${esc(id)}"><b translate="no">${esc(SPINE_BY_ID[id].name)}</b><span class="ax-go" aria-hidden="true">›</span></button>`).join('')}</div>` : '')
-    + (teen ? `<div class="ax-teen"><div class="ax-lbl">Under 16</div><p>${esc(teen)}</p></div>` : '');
+    + (tag ? `<div class="ax-teen is-${tag}"><div class="ax-lbl">${esc(XL_U16[tag])}</div>${line && tag !== 'allowed' ? `<p>${esc(line)}</p>` : ''}</div>`
+      : teen ? `<div class="ax-teen"><div class="ax-lbl">Under 16</div><p>${esc(teen)}</p></div>` : '');
 }
 // How do I do it? (opened whole only): the app's own player, You need and the steps (folded after two when
 // there are four or more); then, a band of their own, the two cues to think about and the one fault.
@@ -32308,7 +32319,7 @@ window.openQualitySheet = openQualitySheet;
 // Every row opens openExerciseSheet() — with the athlete's card when the exercise
 // is in their programme (so History comes along). Opened from here the sheet always
 // carries How to do it itself: the video, the steps, the cues. No new data, no second design.
-let _xlPattern = 'all', _xlNoEq = false, _xlRegion = '';
+let _xlPattern = 'all', _xlNoEq = false, _xlRegion = '', _xlU16 = false;   // _xlU16: the Under 16 chip (stage141's tag; Amir's direction A, 2026-12-07)
 // ── Step 7 (course move; Amir picked A, "More chips, more lines", 2026-12-05) ──
 // "No equipment": an entry whose EVERY equipment word is in XL_NOKIT (nothing to buy, carry or find: the floor, a wall, a mat, a partner),
 // OR that has a `noEquip` swap in the Spine. The second counts on purpose: its swap needs none, so someone with no kit finds the entry here
@@ -32417,16 +32428,21 @@ function renderExerciseLibrary() {
   const pats = Object.keys(SPINE_PATTERN).filter(p => all.some(e => e.pattern === p));
   if (_xlPattern !== 'all' && _xlPattern !== 'mine' && pats.indexOf(_xlPattern) === -1) _xlPattern = 'all';
   if (_xlRegion && !xlRegions().some(r => r[0] === _xlRegion)) _xlRegion = '';
-  const plain = _xlPattern === 'all' && !_xlNoEq && !_xlRegion;
-  chips.innerHTML = [['all', 'All', plain], ['mine', 'In your plan', _xlPattern === 'mine'], ['noeq', 'No equipment', _xlNoEq]]
-    .map(([k, l, on]) => `<button type="button" class="xl-chip${on ? ' on' : ''}" data-k="${k}"${k === 'noeq' ? '' : ` data-p="${k}"`} aria-pressed="${on ? 'true' : 'false'}">${esc(l)}</button>`).join('')
+  // Under 16 (Amir's direction A, 2026-12-07): one chip beside No equipment, there once some entry carries stage141's tag. On, the list keeps
+  // the Allowed and Limited entries and a Limited row gets the clay pill; off, the list is as it was. "No" entries leave the list while it is on.
+  const hasU16 = all.some(e => XL_U16[e.u16]);
+  if (!hasU16) _xlU16 = false;
+  const plain = _xlPattern === 'all' && !_xlNoEq && !_xlRegion && !_xlU16;
+  chips.innerHTML = [['all', 'All', plain], ['mine', 'In your plan', _xlPattern === 'mine'], ['noeq', 'No equipment', _xlNoEq]].concat(hasU16 ? [['u16', 'Under 16', _xlU16]] : [])
+    .map(([k, l, on]) => `<button type="button" class="xl-chip${on ? ' on' : ''}" data-k="${k}"${k === 'noeq' || k === 'u16' ? '' : ` data-p="${k}"`} aria-pressed="${on ? 'true' : 'false'}">${esc(l)}</button>`).join('')
     + (_xlRegion
       ? `<button type="button" class="xl-chip on" data-k="body" aria-pressed="true" aria-label="Clear body part">${esc(SPINE_REGION[_xlRegion])}${XL_X}</button>`
       : `<button type="button" class="xl-chip" data-k="body" aria-pressed="false">Body part${XL_CHEV}</button>`)
     + pats.map(p => `<button type="button" class="xl-chip${_xlPattern === p ? ' on' : ''}" data-k="p" data-p="${esc(p)}" aria-pressed="${_xlPattern === p ? 'true' : 'false'}">${esc(SPINE_PATTERN[p])}</button>`).join('');
   chips.querySelectorAll('.xl-chip').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.k;
-    if (k === 'all') { _xlPattern = 'all'; _xlNoEq = false; _xlRegion = ''; }
+    if (k === 'all') { _xlPattern = 'all'; _xlNoEq = false; _xlRegion = ''; _xlU16 = false; }
+    else if (k === 'u16') _xlU16 = !_xlU16;
     else if (k === 'mine') _xlPattern = _xlPattern === 'mine' ? 'all' : 'mine';
     else if (k === 'noeq') _xlNoEq = !_xlNoEq;
     else if (k === 'body') { if (_xlRegion) _xlRegion = ''; else { openBodyPartSheet(); return; } }
@@ -32447,10 +32463,10 @@ function renderExerciseLibrary() {
   };
   const shown = all.filter(e =>
     (_xlPattern === 'all' || (_xlPattern === 'mine' ? mine[e.id] : e.pattern === _xlPattern)) &&
-    (!_xlNoEq || xlNoEquip(e)) && (!_xlRegion || (e.loads || []).indexOf(_xlRegion) !== -1) &&
+    (!_xlNoEq || xlNoEquip(e)) && (!_xlRegion || (e.loads || []).indexOf(_xlRegion) !== -1) && (!_xlU16 || e.u16 === 'allowed' || e.u16 === 'limited') &&
     (!words.length || (h => words.every(w => h.indexOf(w) !== -1))(hay(e))));
   const row = e => {
-    const pills = xlPlaces(e).map(k => `<span class="xl-pill pl">${esc(k)}</span>`)
+    const pills = (_xlU16 && e.u16 === 'limited' ? ['<span class="xl-pill lim">U16 · Limited</span>'] : []).concat(xlPlaces(e).map(k => `<span class="xl-pill pl">${esc(k)}</span>`))
       .concat((e.loads || []).filter(r => SPINE_REGION[r]).slice(0, 3).map(r => `<span class="xl-pill">${esc(SPINE_REGION[r])}</span>`),
         mine[e.id] ? ['<span class="xl-pill mine">In your plan</span>'] : []);
     return `<button type="button" class="xl-row${mine[e.id] ? ' mine' : ''}" data-id="${esc(e.id)}"><span><b>${esc(e.name)}</b><span class="xl-pills">${pills.join('')}</span></span><span class="xl-arr" aria-hidden="true">›</span></button>`;

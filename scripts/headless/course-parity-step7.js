@@ -162,6 +162,35 @@ async function suite() {
           note('about-course-fields', a.swaps.length === 1 && a.teen === null, 'an adult account: the swap yes, the Under 16 row no: ' + J([a.swaps, a.teen]));
           await ctx.close();
         }
+        // stage141's tag (Amir's direction A, 2026-12-07): the chip, the filter, the Limited pill, and the sheet row for everyone
+        {
+          const TAGS = { 'bw-squat': ['allowed'], 'bb-squat': ['limited', 'RPE 7 at most, at least 6 reps.'], 'kb-swing': ['no', 'Use a Glute Bridge instead.'] };
+          const sp = SPINE7.map(e => TAGS[e.id] ? Object.assign({}, e, { u16: TAGS[e.id][0], teen: TAGS[e.id][1] || null }) : e);
+          const { ctx, p } = await open({ spine: sp });
+          await pane(p);
+          const c0 = await p.evaluate(() => Array.from(document.querySelectorAll('#xl-chips .xl-chip')).slice(0, 5).map(b => b.textContent.trim()));
+          await chip(p, 'u16'); await wait(250);
+          const on = await p.evaluate(() => ({ ids: Array.from(document.querySelectorAll('#xl-list .xl-row')).map(r => r.dataset.id).sort(),
+            pills: Array.from(document.querySelectorAll('#xl-list .xl-pill.lim')).map(x => x.closest('.xl-row').dataset.id + ':' + x.textContent),
+            pressed: document.querySelector('#xl-chips .xl-chip[data-k="u16"]').getAttribute('aria-pressed') }));
+          note('u16-tag', J(c0) === '["All","In your plan","No equipment","Under 16","Body part"]', 'the Under 16 chip sits beside No equipment once an entry is tagged: ' + J(c0));
+          note('u16-tag', J(on.ids) === '["bb-squat","bw-squat"]' && J(on.pills) === '["bb-squat:U16 · Limited"]' && on.pressed === 'true', 'on: Allowed and Limited only (No leaves), the Limited row alone gets the pill: ' + J(on));
+          await chip(p, 'all'); await wait(250);
+          const off = await p.evaluate(() => ({ n: document.querySelectorAll('#xl-list .xl-row').length, pills: document.querySelectorAll('#xl-list .xl-pill.lim').length }));
+          note('u16-tag', off.n === 8 && off.pills === 0, 'All turns it off: every entry back, no pill: ' + J(off));
+          const a = await about(p, 'bb-squat'), b = await about(p, 'bw-squat'), n = await about(p, 'kb-swing'), u = await about(p, 'cable-row');
+          note('u16-tag', a.teen === 'Under 16 · LimitedRPE 7 at most, at least 6 reps.' && b.teen === 'Under 16 · Allowed' && n.teen === 'Under 16 · NoUse a Glute Bridge instead.' && u.teen === null,
+            'the sheet shows the tag to an adult 1:1 athlete, its condition under Limited and No, nothing on an untagged entry: ' + J([a.teen, b.teen, n.teen, u.teen]));
+          note('u16-tag', p.errs.length === 0, 'no page errors: ' + J(p.errs.slice(0, 3)));
+          await ctx.close();
+          const f = await open({ spine: sp, init: "localStorage.setItem('aa_lang_beta', '1'); localStorage.setItem('aa_lang', 'fa');" });
+          await pane(f.p);
+          await chip(f.p, 'u16'); await wait(300);
+          const fa = await f.p.evaluate(() => ({ chip: document.querySelector('#xl-chips .xl-chip[data-k="u16"]').textContent.trim(), pill: (document.querySelector('#xl-list .xl-pill.lim') || {}).textContent }));
+          const fs2 = await about(f.p, 'bb-squat');
+          note('u16-tag', fa.chip === 'زیر ۱۶ سال' && /^زیر ۱۶\s*[·،]\s*\u200f?\s*محدود$/.test(fa.pill || '') && /^زیر ۱۶ سال\s*[·،]\s*\u200f?\s*محدود/.test(fs2.teen || ''), 'in Farsi: ' + J([fa, fs2.teen]));
+          await f.ctx.close();
+        }
         // a programme with no course at all (a 1:1 athlete): the swap still shows, the Under 16 row never
         {
           const { ctx, p } = await open();
@@ -228,7 +257,7 @@ function check(name) {
 }
 const J = x => JSON.stringify(x);
 
-const NAMES = ['library-search-fa', 'about-course-fields', 'video-vpn-note', 'fa-pill-words'];
+const NAMES = ['library-search-fa', 'about-course-fields', 'video-vpn-note', 'fa-pill-words', 'u16-tag'];
 const CHECKS7 = {};
 NAMES.forEach(n => { CHECKS7[n] = check(n); });
 module.exports = { CHECKS7 };
