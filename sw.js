@@ -757,7 +757,8 @@
 // v363: program.html and i18n-fa ?v=89 changed (2026-12-08, redesign stage 3b, the session flow): a black session bar with the clock, sets done and a menu (Pause, One set at a time, Ask Amir, Stop here, Reset, both two-tap); rest as a half sheet that folds into the bar; the finish card with the picture, tick, three tiles, effort keys and one black Done; the after-Done screen with its status line; One set at a time as one card with one black button.
 // v364: program.html and i18n-fa ?v=90 changed (2026-12-08, redesign stage 6, the Library): a search box over the tab; Workouts, Reads and Exercises tabs; one category tile per row; a save mark on every workout and a Saved row; the category page; the workout page (By Amir, four icon rows, one paragraph, Read with it, Before you start folded, When to stop); Reads as rows with the latest once; an article ends with Train it.
 // v365: program.html changed (2026-12-08, redesign stage 9, the move pictures): eleven day pictures at -v2 (dayArtFile() picks each file's version), bedrock, armour, engine and spring at -v3 with their new face boxes, and 38 Library workouts show their own picture (LIB_ART, assets/art/workouts/<id>-vN.webp; the other six keep the shelf's object).
-const CACHE = 'aap-v365';
+// v366: program.html changed (2026-12-08): the last five Library workouts show their picture (change-of-direction, first-step-speed, first-two-steps, steady-run, tennis-warm-up-routine).
+const CACHE = 'aap-v366';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
