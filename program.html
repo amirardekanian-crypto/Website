@@ -4361,6 +4361,7 @@
   #stepOverlay .step-scroll.gs-on .ex-set-log { display: none; }
   #stepOverlay .step-scroll.gs-on .step-ex-nums { margin-top: 0; }
   #stepOverlay .gs-set { margin: 16px 0 0; padding: 16px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
+  #stepOverlay .gs-set ~ .onb-hint { margin: 12px 0 0; }   /* the tour's tile sits under the set card (the set log it used to follow is hidden) */
   #stepOverlay .gs-boxes { display: flex; gap: 12px; }
   #stepOverlay .gs-box { flex: 1 1 0; min-width: 0; display: block; padding: 12px 16px 8px; border-radius: 16px; background: var(--sand); cursor: text; }
   #stepOverlay .gs-box:focus-within { box-shadow: 0 0 0 2px var(--focus); }
@@ -10740,14 +10741,14 @@ const ONB_TEXT = {
   // Worded for the row it sits under: no weight for a bodyweight move, no reps for a hold. In Guided the set is done with its own big button.
   set: (row, guided) => {
     const wt = row.querySelector('.ex-set-wbox') && row.querySelector('.ex-set-wbox').offsetParent;
-    return (guided ? (wt ? 'Weight in, then tap <b>Done · Start Rest ✓</b>.' : 'Set done? Tap <b>Done · Start Rest ✓</b>.')
+    return (guided ? (wt ? 'Weight in, then tap <b>Done · start rest ✓</b>.' : 'Set done? Tap <b>Done · start rest ✓</b>.')
       : (wt ? 'Weight in, set done: tap the <b>circle</b>.' : 'Set done? Tap the <b>circle</b>.'))
       + ' One tap means done as written.' + (row.querySelector('.ex-set-reps') ? ' Different reps? Type them first.' : '');
   },
   // A course buyer gets no next cycle written by Amir, so the promise is left off for them (the new-customer walk, 2026-12-07).
   rpe: () => 'How hard was that set? <b>10</b>: not one more rep. <b>8</b>: two left.' + (courseEdition() ? '' : ' I read every effort when I write your next cycle.'),
   rest: guided => 'Your rest is timed. Wait for the beep, or tap <b>' + (guided ? 'Skip →' : 'I\'m ready') + '</b> when you\'re ready.',
-  home: () => 'Need your phone? <b>← Home</b> keeps the clock running. Come back and finish when you\'re done.',
+  home: () => 'Need your phone? <b>Back to overview</b> keeps the clock running. Come back and finish when you\'re done.',
   // Each tab, once, in what it really holds.
   tab_plan: () => 'This is your cycle: the weeks, your records and your weight. Come back after a session and it fills in.',
   tab_library: () => 'Workouts to train, the Playbook to read, and every exercise with how to do it. Your own programme stays on Home.',
@@ -10828,7 +10829,7 @@ function onbTarget(k, ctx, day, content, t, o) {
     const row = currentStepRow();
     if (!row) return null;
     if (k === 'rpe') { const r = !item.circuit && row.classList.contains('rpe-open') && row.querySelector('.ex-set-rpe'); return r ? { at: row, ring: r, args: [] } : null; }
-    if (k === 'set' && !item.circuit && !stepDone(item)) { const b = q($('step-footer'), '.step-primary-btn'); return b ? { at: row, ring: b, args: [row, true], sig: 'g', nn: true } : null; }
+    if (k === 'set' && !item.circuit && !stepDone(item)) { const b = q($('step-footer'), '.step-primary-btn'); return b ? { at: $('gsSet') || row, ring: b, args: [row, true], sig: 'g', nn: true } : null; }
     return null;
   }
   if (ctx === 'day') {
@@ -26680,7 +26681,7 @@ function foldWhenDone(card, openStrips) {
 function scrollFinishCard(card) {
   if (!card) return;
   const y0 = window.scrollY;
-  if (!card.querySelector('.cf-moves')) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (!card.querySelector('.cf-moves') && card.getBoundingClientRect().height <= window.innerHeight - 16) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }   // a card taller than the phone (the picture, the tiles, Still to log) slides too: Done wins
   let y1 = y0;
   try {
     card.scrollIntoView({ behavior: 'instant', block: 'center' });

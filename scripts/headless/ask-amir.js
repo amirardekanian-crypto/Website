@@ -15,7 +15,7 @@ const H = require('./lib');
     const { ctx, p } = await H.openProgram(browser, { w, h: 760, prog: H.fixture(), stub: { library: H.library() } });
     await p.evaluate(`(() => { openDayView('1'); startTimerNow('1'); const c = ${H.card('Barbell Back Squat')}; c.querySelectorAll('.ex-set-check')[0].click(); try { hideAaToast(); } catch (e) {} })()`);
     await p.waitForTimeout(500);
-    const closed = await p.evaluate(() => { const a = document.querySelector('#timer-1 .session-timer-ask'); return a ? getComputedStyle(a).display : 'missing'; });
+    const closed = await p.evaluate(() => { const a = document.querySelector('#timer-1 .session-timer-ask'); return a ? (a.getClientRects().length ? getComputedStyle(a).display : 'none') : 'missing'; });
     C.check(`${w}: Ask Amir is hidden until ⋯ opens`, closed === 'none', closed);
     await p.evaluate(`(() => { const c = ${H.card('Barbell Back Squat')}; if (c.classList.contains('collapsed')) toggleExpand(c); toggleBarMore('1'); })()`);
     await p.waitForTimeout(300);

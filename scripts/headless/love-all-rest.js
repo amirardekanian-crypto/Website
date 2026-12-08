@@ -46,7 +46,7 @@ const rest = p => p.evaluate(() => {
   return { on: ov.classList.contains('visible'), clock: document.getElementById('timerDisplay').textContent,
     name: document.getElementById('timer-exercise-name').textContent, running: timerRunning, ends: timerEndsAt };
 });
-const close = async p => { await p.click('#timerXBtn'); await p.waitForTimeout(150); };
+const close = async p => { await p.click('#startStopBtn'); await p.waitForTimeout(150); };
 
 async function restTests(browser) {
   let { ctx, p } = await open(browser);

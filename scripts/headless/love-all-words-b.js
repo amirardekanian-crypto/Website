@@ -92,15 +92,15 @@ async function guided(browser) {
     const { ctx, p } = await open(browser, { w });
     await p.evaluate(() => openDayView('1'));
     await p.waitForTimeout(500);
+    // Stage 3b: once the clock runs, "One set at a time" is the switch in the bar's ⋯ menu.
     const g = () => p.evaluate(() => {
-      const b = document.querySelector('#day1 .session-timer-btn.guided') || document.querySelector('.session-timer-btn.guided');
+      const b = document.querySelector('.stb-menu .dv-sw');
       if (!b || !b.offsetParent) return null;
-      const r = b.getBoundingClientRect(), s = b.querySelector('.stb-sub'), sr = s.getBoundingClientRect();
-      return { name: b.querySelector('.stb-gl').textContent.replace(/\s+/g, ' ').trim(), line: s.textContent.trim(), sub: Math.round(sr.height),
-        inside: sr.left >= r.left - 0.5 && sr.right <= r.right + 0.5 && sr.bottom <= r.bottom + 0.5 && sr.top >= r.top - 0.5, bh: Math.round(r.height), br: Math.round(r.right) };
+      const r = b.getBoundingClientRect(), s = b.querySelector('span');
+      return { name: s.textContent.replace(/\s+/g, ' ').trim(), line: s.textContent.trim(), sub: 0, inside: r.left >= -0.5 && r.right <= innerWidth + 0.5 && s.scrollWidth <= s.clientWidth + 1, bh: Math.round(r.height), br: Math.round(r.right) };
     });
     // Stage 3: before Start the Guided button is the switch "One set at a time" under the big Start; the Guided button itself shows once the clock runs.
-    let r = await p.evaluate(() => { const b = document.querySelector('#day-view .dv-sw'); if (!b || !b.offsetParent) return null; const rc = b.getBoundingClientRect();
+    let r = await p.evaluate(() => { const b = document.querySelector('#day-view .dv-aux .dv-sw'); if (!b || !b.offsetParent) return null; const rc = b.getBoundingClientRect();
       return { line: b.querySelector('span').textContent.trim(), right: Math.round(rc.right), h: Math.round(rc.height) }; });
     t.check(`guided: before Start "One set at a time" is the switch under Start, inside the screen (${w} px)`, r && r.line === 'One set at a time' && r.right <= w && r.h >= 44, JSON.stringify(r));
     await noScroll(p, w, 'guided: before Start');
@@ -109,7 +109,7 @@ async function guided(browser) {
     await p.evaluate(() => { const m = document.querySelector('#day1 .session-timer-more, .session-timer.slim .session-timer-more'); if (m) m.click(); });
     await p.waitForTimeout(500);
     r = await g();
-    t.check(`guided: with ⋯ open the button keeps the line, inside the screen (${w} px)`, r && r.line === 'One set at a time' && r.sub <= 16 && r.inside && r.br <= w, JSON.stringify(r));
+    t.check(`guided: with ⋯ open the switch keeps its line, inside the screen (${w} px)`, r && r.line === 'One set at a time' && r.sub <= 16 && r.inside && r.br <= w, JSON.stringify(r));
     await noScroll(p, w, 'guided: ⋯ open');
     await p.evaluate(() => { window.restAfterTick = () => {}; const c = document.querySelector('#day-view .ex-set-row .ex-set-check'); if (c) c.click(); });
     await p.waitForTimeout(400);
@@ -117,8 +117,8 @@ async function guided(browser) {
     await p.waitForTimeout(400);
     r = await g();
     const fin = await p.evaluate(() => !!document.querySelector('.session-timer.has-finish'));
-    t.check(`guided: …and once a set is ticked (the fourth button shows, a 2 x 2 grid) too (${w} px)`, fin && r && r.line === 'One set at a time' && r.sub <= 16 && r.inside && r.br <= w, fin + ' ' + JSON.stringify(r));
-    await p.click('.session-timer-btn.guided');
+    t.check(`guided: …and once a set is ticked it is still there (${w} px)`, r && r.line === 'One set at a time' && r.inside && r.bh >= 44 && r.br <= w, fin + ' ' + JSON.stringify(r));
+    await p.click('.stb-menu .dv-sw');
     await p.waitForTimeout(600);
     t.check('guided: a tap on it opens Guided', await p.evaluate(() => !!STEP && STEP.day === '1'), '');
     t.check(`guided: no page errors (${w})`, !p.errs.length, p.errs.join(' | '));
@@ -153,7 +153,7 @@ async function finish(browser) {
     await p.click('#timer-1 .session-timer-finish');
     await p.waitForTimeout(200);
     const armed = await p.evaluate(() => document.querySelector('#timer-1 .session-timer-finish').textContent.trim());
-    t.check('finish: the first tap asks "Stop here?"', armed === 'Stop here?', armed);
+    t.check('finish: the first tap asks "Tap again to stop here"', armed === 'Tap again to stop here', armed);
     await noScroll(p, w, 'finish: armed');
     await p.click('#timer-1 .session-timer-finish');
     await p.waitForTimeout(900);
