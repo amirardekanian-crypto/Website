@@ -41,10 +41,10 @@ const ringIs = (p, sel) => p.evaluate(s => { const r = document.querySelector('.
 const norm = s => String(s || '').replace(/[→←✓✕]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
 // A named control is on the ring's own label (the words name real controls).
 const named = (L, names) => names.every(b => norm(L.ringText).includes(norm(b)));
+// Stage 3 (2026-12-08): the check-in is a card on the day page, no modal. Answer its questions, then the big Start begins (in Guided when the switch is on).
 const readiness = async p => {
-  await p.waitForSelector('#readiness-overlay.visible');
-  for (const q of await p.$$('.readiness-q')) await (await q.$$('.readiness-opt'))[2].click();
-  await p.click('#readiness-begin'); await wait(p, 500);
+  await p.evaluate(() => { ['sleep', 'energy', 'soreness'].forEach(k => pickReadiness('1', k, 3)); pickPain('1', false); });
+  await p.click('#timer-1 .session-timer-btn:not(.guided)'); await wait(p, 500);
 };
 const stateOf = p => p.evaluate(() => onbState());
 
@@ -104,7 +104,7 @@ function step(label, L, k, ringSel, n, total, words) {
       t.check(L0 + ' bar: with the bar\'s buttons gone there is no tile and no ring (a missing control shows nothing)', !gone.tile && gone.ring === 0, JSON.stringify(gone));
       await wait(p, 150);
     }
-    await p.click('#timer-1 .session-timer-btn.guided');
+    await p.evaluate(() => { if (!guidedPref()) toggleGuidedPref(); });   // the Guided button shows once the clock runs; before it, the switch
     await readiness(p);
     t.check(L0 + ' Guided opened', await p.evaluate(() => !!STEP && document.getElementById('stepOverlay').classList.contains('visible')));
     L = await look(p);
@@ -148,8 +148,7 @@ function step(label, L, k, ringSel, n, total, words) {
     await p.evaluate(() => openDayView('1')); await wait(p);
     let L = await look(p);
     t.check('list: opening a day by any door is the first step done (the tile is the bar\'s)', L.k === 'bar' && (await stateOf(p)).open === 1, JSON.stringify([L.k, await stateOf(p)]));
-    await p.click('#timer-1 .session-timer-btn:not(.guided)');
-    await readiness(p);
+    await readiness(p);   // answers the check-in card, then Start
     L = await look(p);
     t.check('list: the clock started, so the bar step is done and no card is open yet: no tile', L.none === true, JSON.stringify(L));
     await p.evaluate(`(() => { const c = ${H.card('Barbell Back Squat')}; if (c.classList.contains('collapsed')) toggleExpand(c); c.scrollIntoView({ block: 'center' }); })()`); await wait(p, 500);

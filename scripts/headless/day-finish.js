@@ -387,7 +387,9 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     const idle = await fit(p);
     await p.click('#timer-1 .session-timer-finish'); await p.click('#timer-1 .session-timer-reset'); await p.waitForTimeout(150);
     const armed = await fit(p);
-    const same = JSON.stringify(idle.rows.map(x => [x.n, Math.round(x.l), Math.round(x.t)])) === JSON.stringify(armed.rows.map(x => [x.n, Math.round(x.l), Math.round(x.t)]));
+    // positions against the first row: clicking a button near the foot of a short screen scrolls the page a little (stage 3: the bar sits lower on the new day page), and the whole bar moves with it
+    const rel = r => { const o = r.rows[0]; return JSON.stringify(r.rows.map(x => [x.n, Math.round(x.l - o.l), Math.round(x.t - o.t)])); };
+    const same = rel(idle) === rel(armed);
     const gap = await p.evaluate(() => { const b = document.getElementById('timer-1'); return Math.round(b.querySelector('.session-timer-actions').getBoundingClientRect().top - b.querySelector('.session-timer-more').getBoundingClientRect().bottom); });
     const tag = `${w} px, ${dark ? 'dark' : 'light'}, ${lim ? 'with' : 'no'} limits row`;
     t.check(`fit ${tag}: ⋯ open, clock ${idle.clock}, four buttons, Stop here? and Reset? armed`,

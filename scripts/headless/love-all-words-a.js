@@ -144,14 +144,14 @@ async function lowerDay(browser) {
   const { ctx, p } = await H.openProgram(browser, {});
   const q = await p.evaluate(() => {
     const id = String(DATA.workouts.days[0].id);
-    localStorage.setItem(readinessKey(id), JSON.stringify({ timestamp: new Date().toISOString(), level: 'amber', sore: '', skipped: false, drop: 1, asWritten: false }));
+    localStorage.setItem(readinessKey(id), JSON.stringify({ timestamp: new Date().toISOString(), sleep: 2, energy: 2, soreness: 4, composite: 2.67, level: 'amber', sore: '', skipped: false, drop: 1, asWritten: false }));
     openDayView(id); paintToday(id);
     const c = [...document.querySelectorAll('#day-view .checklist-item')].find(c => c.querySelector('.item-name').textContent.trim() === 'Barbell Back Squat');
     const pill = c.querySelector('.rd-pill'), line = c.querySelector('.ex-numline');
-    return { pill: pill ? pill.textContent : '', line: line ? line.innerText.replace(/\s+/g, ' ') : '', banner: (document.querySelector('.rd-in') || {}).innerText || '' };
+    return { pill: pill ? pill.textContent : '', line: line ? line.innerText.replace(/\s+/g, ' ') : '', banner: (document.querySelector('#day-view .rd-today, .rd-in') || {}).innerText || '' };
   });
   t.check('rpe: on a lower day the squat\'s pill says "Effort 7 → 6 today" and the line leaves the effort out', q.pill === 'Effort 7 → 6 today' && !/Effort/.test(q.line), JSON.stringify(q));
-  t.check('rpe: the lower-day banner says "Effort 1 lower today."', /Effort 1 lower today\./.test(q.banner) && !/RPE/.test(q.banner), q.banner.replace(/\s+/g, ' '));
+  t.check('rpe: the lower-day Today line says every effort 1 lower (stage 3)', /effort 1 lower/i.test(q.banner) && !/RPE/.test(q.banner), q.banner.replace(/\s+/g, ' '));
   await ctx.close();
 }
 

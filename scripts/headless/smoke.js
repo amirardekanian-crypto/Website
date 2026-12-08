@@ -41,7 +41,7 @@ const H = require('./lib');
     // never share a pixel, which is what used to send a low thumb into About. A done row has no chevron, a solid numeral.
     const rowsOk = await p.evaluate(() => {
       const out = [];
-      document.querySelectorAll('#day-view .day-content.active .checklist-item.collapsed').forEach(c => {
+      document.querySelectorAll('#day-view .day-content.active .checklist-item.collapsed:not(.is-prep)').forEach(c => {
         const n = c.querySelector('.ex-num'), cb = c.querySelector('.check-box');
         const nr = n.getBoundingClientRect(), br = cb.getBoundingClientRect();
         const ns = getComputedStyle(n), ab = c.querySelector('.item-name-row .ex-about');
@@ -59,11 +59,12 @@ const H = require('./lib');
       });
       return out;
     });
-    const badRows = rowsOk.filter(r => !/^\d\d$/.test(r.text) || Math.abs(r.numCx - r.boxCx) > 1 || r.boxW < 44 || r.boxH < 44 || !r.covers
-      || r.fs !== '32px' || r.stroke !== '1.5px' || (r.done ? (r.chev || r.fill === 'rgba(0, 0, 0, 0)') : (!r.chev || r.fill !== 'rgba(0, 0, 0, 0)'))
-      || (r.chev && r.chevW !== 18) || (r.clear != null && r.clear < 0) || (r.about != null && r.about < 44));
-    t.check(`program ${tag}: every closed row: its numeral is the tick, a chevron after its name, the ⓘ clear of it`,
-      rowsOk.length >= 4 && rowsOk.some(r => r.clear != null) && !badRows.length, JSON.stringify(badRows.length ? badRows : rowsOk.slice(0, 2)));
+    // Stage 3 (2026-12-08): the number sits in a ring (it fills set by set and becomes a tick), the card has no chevron (the whole head is the door),
+    // and the warm-up is one card of its own. So: the number centred in the ring's column, which covers it, no chevron, the ⓘ's target 44 px.
+    const badRows = rowsOk.filter(r => !/^\d+$/.test(r.text) || Math.abs(r.numCx - r.boxCx) > 1 || r.boxW < 40 || r.boxH < 40 || !r.covers
+      || r.chev || (r.clear != null && r.clear < 0) || (r.about != null && r.about < 44));
+    t.check(`program ${tag}: every closed card: its number is centred in the ring, no chevron, the ⓘ a 44 px target`,
+      rowsOk.length >= 4 && rowsOk.some(r => r.about != null) && !badRows.length, JSON.stringify(badRows.length ? badRows : rowsOk.slice(0, 2)));
 
     await p.evaluate(`(() => { const c = ${H.card('Barbell Back Squat')}; if (c.classList.contains('collapsed')) toggleExpand(c); c.scrollIntoView({ block: 'start' }); })()`);
     await p.waitForTimeout(300);

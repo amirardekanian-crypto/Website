@@ -88,10 +88,10 @@ async function suite() {
         const s1 = await safety(p);
         note('start-safety', s1 && s1.answer === 'none' && String(s1.at).slice(0, 10) === today, 'None saves <id>_safety: ' + JSON.stringify(s1));
         note('start-safety', (await dayOpen(p)) && !(await sheet(p)), 'then the day opens');
-        // the red-flags row on the day cover opens the Safety fold at the red flags
-        const row = await p.evaluate(() => { const r = document.querySelector('#day-view-card .cs-flag-row'); return r ? r.textContent.replace(/\s+/g, ' ').trim() : null; });
-        note('start-safety', /If something feels wrong/.test(row || ''), 'the cover carries the row: ' + JSON.stringify(row));
-        await p.evaluate(() => document.querySelector('#day-view-card .cs-flag-row').click()); await wait(700);
+        // the Something wrong? row on the day page opens the Safety fold at the red flags
+        const row = await p.evaluate(() => { const r = document.querySelector('#day-view .dv-wrong'); return r ? r.textContent.replace(/\s+/g, ' ').trim() : null; });
+        note('start-safety', /Something wrong/.test(row || ''), 'the day page carries the Something wrong? row: ' + JSON.stringify(row));
+        await p.evaluate(() => document.querySelector('#day-view .dv-wrong').click()); await wait(700);
         const fl = await p.evaluate(() => { const f = document.getElementById('cs-f-safety'), h = document.getElementById('cs-flags'), r = h && h.getBoundingClientRect();
           return { open: !!(f && f.open), flags: f ? Array.from(f.querySelectorAll('.cs-ul')).pop().textContent.replace(/\s+/g, ' ') : '', seen: !!(r && r.top >= 0 && r.bottom <= innerHeight) }; });
         note('start-safety', fl.open && /Chest pain/.test(fl.flags) && fl.seen, 'the row opens the Safety fold at the red flags: ' + JSON.stringify(fl));
@@ -180,7 +180,7 @@ async function suite() {
         // Under 16 on an adult account: a plain fold, not highlighted
         const u = await p.evaluate(() => { const f = document.getElementById('cs-f-u16'); return { mine: f.classList.contains('is-mine'), dot: !!f.querySelector('.cs-dot') }; });
         note('start-u16', !u.mine && !u.dot, 'an adult account: the Under 16 fold is plain: ' + JSON.stringify(u));
-        const cov = await p.evaluate(() => { closeHistorySheet(); openDayView(suggestedDayId()); return { adult: !!document.querySelector('#day-view-card .cs-adult'), row: !!document.querySelector('#day-view-card .cs-flag-row') }; });
+        const cov = await p.evaluate(() => { closeHistorySheet(); openDayView(suggestedDayId()); return { adult: !!document.querySelector('#day-view .cs-adult'), row: !!document.querySelector('#day-view .dv-wrong') }; });
         note('start-u16', !cov.adult && cov.row, 'an adult account has no adult line on the cover: ' + JSON.stringify(cov));
         note('start-page', p.errs.length === 0, 'no page errors: ' + p.errs.slice(0, 3).join(' | '));
         await ctx.close();
@@ -206,7 +206,7 @@ async function suite() {
         await p.evaluate(() => document.getElementById('cs-psave').click()); await wait(600);
         const sv = await safety(p);
         note('start-u16', sv && sv.answer === 'none' && sv.parent && sv.parent.name === 'Sam Rivera' && String(sv.parent.at).slice(0, 10) === today && (await dayOpen(p)), 'the parent is saved and the day opens: ' + JSON.stringify(sv));
-        const adult = await txt(p, '#day-view-card .cs-adult');
+        const adult = await txt(p, '#day-view .cs-adult');
         note('start-u16', adult === 'An adult is with you, start to finish.', 'the session cover says: ' + JSON.stringify(adult));
         await p.evaluate(() => { closeDayView(); openStartPage('u16'); }); await wait(500);
         const f = await p.evaluate(() => { const e = document.getElementById('cs-f-u16'), cs = getComputedStyle(e), dot = e.querySelector('.cs-dot'); return { open: e.open, mine: e.classList.contains('is-mine'), dot: !!dot, border: cs.borderTopColor, items: e.querySelectorAll('li').length }; });
@@ -263,8 +263,8 @@ async function suite() {
         note('start-fa', pc.title === 'برای والدین' && pc.text === 'یکی از والدین اول این صفحه را می‌خواند.' && /والد/.test(pc.lbl), 'the parent card in Farsi: ' + JSON.stringify(pc));
         await p.evaluate(() => { const n = document.getElementById('cs-pname'); n.value = 'سام'; n.dispatchEvent(new Event('input', { bubbles: true })); document.getElementById('cs-ptick').click(); document.getElementById('cs-psave').click(); }); await wait(600);
         note('start-fa', (await safety(p) || {}).parent && !!(await dayOpen(p)), 'the parent saved in Farsi and the day opened');
-        const adult = await txt(p, '#day-view-card .cs-adult'), row = await txt(p, '#day-view-card .cs-flag-row');
-        note('start-fa', adult === 'یک بزرگسال از اول تا آخر کنار شماست.' && /اگر چیزی درست/.test(row || ''), 'the session cover in Farsi: ' + JSON.stringify([adult, row]));
+        const adult = await txt(p, '#day-view .cs-adult'), row = await txt(p, '#day-view .dv-wrong');
+        note('start-fa', adult === 'یک بزرگسال از اول تا آخر کنار شماست.' && /مشکلی/.test(row || ''), 'the session cover in Farsi: ' + JSON.stringify([adult, row]));
         await p.evaluate(() => { closeDayView(); openStartPage(); }); await wait(500);
         const sp = await p.evaluate(() => {
           const t = e => e ? e.textContent.replace(/\s+/g, ' ').trim() : '';
@@ -288,7 +288,7 @@ async function suite() {
         await p.evaluate(() => closeHistorySheet());
         await p.evaluate(() => document.querySelector('#home-overview .dc-row').click()); await wait(400);
         const day = await dayOpen(p), gate = await p.evaluate(() => !!document.getElementById('cs-none') || document.getElementById('hist-overlay').classList.contains('visible'));
-        const row = await p.evaluate(() => !!document.querySelector('#day-view-card .cs-flag-row, #day-view-card .cs-adult'));
+        const row = await p.evaluate(() => !!document.querySelector('#day-view .dv-wrong, #day-view .cs-adult'));
         const key = await p.evaluate(() => localStorage.getItem(ATHLETE_ID + '_safety'));
         note('start-dormant', /^Open Day/.test(hero || ''), 'Next up keeps its words: ' + JSON.stringify(hero));
         note('start-dormant', !door && day && !gate && key === null, 'no Settings door, the day opens, no gate, nothing saved (the If something feels wrong row shows for every athlete since 2026-12-06, row=' + row + '): ' + JSON.stringify({ door, day, gate, row, key }));
