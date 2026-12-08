@@ -1,13 +1,14 @@
 # Redesign 03: the pictures the app needs
 
-**Status (2026-12-08):** a plan. Nothing is generated. Amir asked on 2026-12-08: *"start designing the pictures the app needs,
-with their sizes"*. Generation starts only after his yes to the counts below, and the pictures go into the app only after the
-redesign's code is built (`02-build-rules.md` §8, stage 9: code first, then the pictures one by one, each put in its place).
+**Status (2026-12-08):** a plan Amir has said yes to (the count, the one shape, the cut, the reuse; question 2 still open).
+Nothing is generated. He asked on 2026-12-08: *"start designing the pictures the app needs, with their sizes"*. The pictures go
+into the app only after the redesign's code is built (`02-build-rules.md` §8, stage 9: code first, then the pictures one by one,
+each put in its place).
 **Board:** <https://claude.ai/artifact/QPaEyv1K4zeTPHqspCJizu> (private to Amir, Farsi; source
-[`board/pictures03.html`](board/pictures03.html), its stand-in pictures are the round-2 to round-15 samples, carried by the published board and not in the repo): v2 (2026-12-08,
-his "one size everywhere"): the 13 old box shapes beside the one new shape, the three masters with the one 2:1 strip each file is
-cut to, and eleven phones at their real width and height (360 × 800 · 390 × 844 · 430 × 932, so the fold shows) with every
-picture in place.
+[`board/pictures03.html`](board/pictures03.html), its stand-in pictures are the round-2 to round-15 samples, carried by the
+published board and not in the repo): v3 (2026-12-08): the 13 old box shapes beside the one 2:1 shape in its four sizes, the
+three masters with the strip and the face box each file gets, eleven phones at their real width and height (360 × 800 ·
+390 × 844 · 430 × 932, so the fold shows) with every picture in place, and the Library list marking the 18 shared pictures.
 
 Sources: the rounds and answers in [`01-three-directions.md`](01-three-directions.md) (picture rule: answers 15-18; the road:
 answers 20-21), the build rules in [`02-build-rules.md`](02-build-rules.md) (rule 4, §3, §9 D), the board frames in
@@ -16,19 +17,19 @@ wiring in `program.html` (`APP_ART`, `dayArtSrc()`, `PLACE_ART`, `TPS_ART`) and 
 
 ## The count
 
-| Phase | What | Files | New | Reused samples | Other |
+| Phase | What | Files | New | Already there | Other |
 |---|---|---:|---:|---:|---|
 | 1 | Training-day pictures: 8 kinds of day × 2 versions, plus test day | 17 | 13 | 4 | |
 | 1 | Cycle pictures (the road, the cycle-done moment, the Coach thread) | 10 | 9 | 1 | the course's 4 block covers point at these |
 | 1 | Sign-in | 1 | 1 | | |
-| 1 | Amir's photo (S56) | 1 | | | a crop of `assets/img/coach.jpg` |
-| **1** | **What athletes see every week** | **29** | **23** | **5** | **1 crop** |
+| 1 | Amir's photo (S56) | 1 | | 1 | `assets/img/coach.jpg` as it is (his answer) |
+| **1** | **What athletes see every week** | **29** | **23** | **6** | |
 | 2 | Library categories (one per row, the main size) | 7 | 7 | | |
-| 2 | Library workouts, one each (his round-6 ask) | 43 | 43 | | |
-| **2** | **The Library** | **50** | **50** | | |
-| | **Total** | **79** | **73** | **5** | **1** |
+| 2 | Library workouts, one each (his round-6 ask) | 43 | 25 | | 18 share a phase-1 picture |
+| **2** | **The Library** | **50** | **32** | | **18 shared** |
+| | **Total: 79 places, 61 files** | **79** | **55** | **6** | **18 shared** |
 
-Expect about one retry in five, so about 90 generations in all, through Codex on his ChatGPT plan (no Higgsfield credits).
+Expect about one retry in five, so about 66 generations in all, through Codex on his ChatGPT plan (no Higgsfield credits).
 
 Nothing else on the new screens takes a generated picture: the habit tiles, the big moments other than a finished cycle
 (achievements, marks, levels, the month's goal), the new-best band, the roadmap-complete card, the week-done card and the
@@ -61,27 +62,29 @@ proposal: *"yes, fix it"*. So:
 - **Every picture in the app is 2:1.** In CSS a picture box is `aspect-ratio: 2 / 1` with a width, never a fixed height, so the
   box keeps its shape on every phone and shows exactly the same part of the picture on a 360, 390 or 430 px phone.
 - **The file is 2:1 itself.** Codex makes a 3:2 landscape (1536×1024); the export cuts the 2:1 strip once (the full width and
-  75% of the height, moved up or down to the picture's focus) and saves that. The box then shows the whole file: nothing is
+  75% of the height, moved up or down to show the picture best, *The cut* below) and saves that. The box then shows the whole file: nothing is
   cropped in the app, and what is judged before it ships is exactly what players see.
 - **One download per picture.** `sw.js` caches `/assets/` by URL, so Next up, the day's top, the finish screen, Home's row
   and the share card all come from the same file.
 
-Three sizes of the one shape, plus circles:
+Four sizes of the one shape, plus circles (the wide size added on his second answer: *"if somewhere the same picture can grow
+edge to edge, do it"*):
 
 | Size | At 390 (360 · 430) | Where |
 |---|---|---|
-| **Main** | the content width × half: **358 × 179** (328 × 164 · 398 × 199), corners 22 | Home's Next up · the training day's top · the finish screen's top · Progress's road card · the road, one stop per screen · between cycles (the finished cycle, Up next) · the cycle-done moment · sign-in · the Library's category cards, one per row · a category page's top · the workout cards (and "Train it" at an article's end) · a workout page's top |
+| **Wide** (edge to edge) | the phone's width × half: **390 × 195** (360 × 180 · 430 × 215), square corners, under the status bar | the top of every page opened from a card: the training day, the finish screen, a category page, a workout page; and the two big screens: the cycle-done moment and sign-in |
+| **Main** (a card) | the content width × half: **358 × 179** (328 × 164 · 398 × 199), corners 22 | every picture in a list or feed: Home's Next up · Progress's road card · the road, one stop per screen · between cycles (the finished cycle, Up next) · the Library's category cards, one per row · the workout cards (and "Train it" at an article's end) |
 | **Row** | **240 × 120**, fixed | Home's other days, the sliding row (one and a half cards show; the swipe shows the rest) |
 | **Thread** | 84% of the column: **300 × 150** | the Coach tab's "new cycle" bubble, the cycle's name under the picture |
-| **Circle** | 26 to 72 px | Amir's face (26, 30, 40, 56, 72); the road's small map (36 for the stop in view, 26 for the others: the only cut made in CSS, a square at the focus) |
+| **Circle** | 26 to 72 px | Amir's photo as it is (26, 30, 40, 56, 72); the road's small map (36 for the stop in view, 26 for the others), cut to the picture's face box (*The cut*, below) |
 | **Share card** | a **1080 × 540** band | the picture on the share card (story and post), the card's words below it |
 
-The same picture at the same size in two places lets it move: tapping Next up can grow the card into the day page's top without
-a jump (round 11: what you touched answers).
+The rule between the two big sizes: **a card in a list is Main; the top of the page it opens is Wide.** Same shape, so the same
+part of the picture shows, and tapping Next up can grow the card to the edges as the day page opens (round 11: what you touched
+answers). A picture never sits under the status bar: the page's colour strip holds the clock, and the picture starts below it.
 
 What changed from plan v1, and its cost:
-- No full-bleed picture and no fade: every picture is a card inside the 16 px margins, under the status bar, its corners rounded.
-  Calmer and more ordered, a little less dramatic.
+- No fade: the page tops are edge to edge but stop square at their bottom edge, and the words start below on the page.
 - The Library's 7 categories are **one per row** at the main size instead of two columns (two columns at 2:1 would be 173 × 86).
   Each picture is bigger than the old tile; the list is longer (about 230 px a category).
 - The workout cards are 179 tall instead of 140.
@@ -91,12 +94,27 @@ Exports:
 
 | Set | File | Covers | Budget |
 |---|---|---|---|
-| Phase 1 (days, cycles, sign-in) | **1200 × 600** WebP, quality about 72, no metadata | 3x of the main size on a 430 phone (398 × 199), and the 1080 share band | ≤ 55 KB (a busy group scene ≤ 70 KB) |
-| Phase 2 (Library) | **900 × 450** WebP, same settings | 2.5x of the main size (3x adds about 40% more bytes on Iran's internet for little) | ≤ 35 KB (a group ≤ 45 KB) |
-| Amir's photo | 240 × 240 WebP | 3x of the largest circle (72 px) | ≤ 15 KB |
+| Phase 1 (days, cycles, sign-in) | **1200 × 600** WebP, quality about 72, no metadata | 3x of the main size and 2.8x of the wide size on a 430 phone, and the 1080 share band | ≤ 55 KB (a busy group scene ≤ 70 KB) |
+| Phase 2 (Library) | **900 × 450** WebP, same settings | 2.5x of the main size, 2.3x of the wide (3x adds about 40% more bytes on Iran's internet for little) | ≤ 35 KB (a group ≤ 45 KB) |
+| Amir's photo | `assets/img/coach.jpg` as it is (800 × 800), the file every circle of his already uses | | no change |
 
 A player who trains four days a week downloads about 250 KB of pictures once (four day pictures, one cycle picture, his photo).
 The whole set is about 3 MB, most of it Library pictures that load only when their category is opened.
+
+**The cut (Amir, 2026-12-08: *"cut so the picture's content shows at its best; in the circles especially, if there is a person,
+their face shows, or the subject is clearer"*):**
+- The strip is chosen by eye for each picture, never left at the middle: the whole head with a little room above it, the hands
+  and the object that tell the story (racket, bar, band), and as little empty floor as the picture allows. Its position is
+  written down with the picture (`strip`, the top edge as a % of the master's height) so a re-export gives the same file.
+- Every picture also gets a **face box** (`face: [x, y, size]`, the centre and the side of a square, in % of the file): the head
+  and shoulders, with the face always inside it, in its upper half (Amir: *"you can cut a bigger circle; not only the face, the
+  face should be in it"*). With two or more people, the face nearest the middle; with no
+  person, the subject itself (the ball, the cone, the bar). Circles show that square, not the middle of the picture: in CSS
+  `background-size` and `background-position` from the box, the same file and no extra download.
+- Both are judged at the smallest size they take: the strip at the row size (240 × 120) or on the road card under its words,
+  the face box at 26 px.
+- Circles are in two places only: the road's small map (on Progress and on the road page, one circle per cycle, 36 px for the
+  stop in view and 26 px for the others) and Amir's own photo (as it is).
 
 **What follows for every picture (the safe zone):**
 - The whole width shows, so the rule is about height: the face and shoulders inside the strip with room above the head, and
@@ -172,7 +190,7 @@ third plain.
 | # | File | Shows | Who | Box | Reuse |
 |---|---|---|---|---|---|
 | S1 | `assets/art/start/signin-v1.webp` (1200×600, ≤ 55 KB) | A man and a woman walking off a padel court together after a session, rackets in hand, talking | pair, padel | main | generate (one garment orange) |
-| S2 | `assets/img/amir-face-v1.webp` (240×240, ≤ 15 KB) | Amir's face in natural colour, cropped above the chest so the printed word COACH is out (S56, S57) | Amir | circles | **crop of `assets/img/coach.jpg`** (800×800, natural colour already; the green came from a CSS tint in today's Coach tab) |
+| S2 | `assets/img/coach.jpg` (800×800, as it is) | Amir's own photo, in natural colour (S56); every circle of his already uses this file | Amir | circles | **as it is** (his answer, 2026-12-08: no crop) |
 
 ## Phase 2: the Library (50)
 
@@ -181,6 +199,14 @@ on its card (one per row) and its page's top, a workout on its card (and "Train 
 periwinkle, On court orange, Conditioning pink, Mobility and Recovery lilac, Breath sky, Care pink. The banner's path lives in
 the database (`public.library_categories.banner`) with `workouts/index.json` as the offline fallback; change both. Workouts get
 a new `image` field the same way. Today's 13 `sessions-*` and `read-*` banners retire with it.
+
+**18 workouts share a phase-1 picture (Amir, 2026-12-08: *"we make the pictures for the days, the cycles and the entrance, and
+these can be reused once for the Library workouts, if it's suitable"*).** Each day, cycle or sign-in picture serves at most one
+workout, and only where it fits: the garment is already the category's colour, and the picture shows the same kind of moment
+(the padel player chalking up before an upper-body set is Serve Armour's picture; the three runners walking it off are Open
+Road's). The workout's `image` points at the phase-1 file (`assets/art/days/…` or `cycles/…`, 1200 × 600), which a player has
+often cached already. The rows below say **Shares Dn/Cn**. Left unshared, because no workout fits them in colour and moment: D2,
+D13, D14, D15, D16, C2, C3, C5, C10 and sign-in. The 7 category pictures stay their own.
 
 ### Categories (7, `assets/art/library/cat-<id>-v1.webp`)
 
@@ -198,40 +224,40 @@ a new `image` field the same way. Today's 13 `sessions-*` and `read-*` banners r
 
 | # | Workout (id) | Shows | Who |
 |---|---|---|---|
-| W1 | Full-Body Power (`full-body-power`) | A tennis player at a squat rack in a club gym, setting the bar's height before her first set, chalk on her hands | one woman, tennis |
-| W2 | Serve Armour (`push-pull-pump`) | A padel player taking a pair of dumbbells from the rack, his racket bag on the bench behind | one man, padel |
-| W3 | Banded Lower Burner (`bodyweight-band-strength`) | A woman in her forties in her living room, a band looped on her wrist, a chair beside her, catching her breath | one woman, everyday |
-| W4 | Ground Work (`bodyweight-strength`) | A man in his thirties sitting up on the grass of a city park between sets, nothing but the ground | one man, everyday |
-| W5 | Torque (`trunk-and-rotation`) | A tennis player kneeling on a mat by the court fence between rotation drills | one man, tennis |
-| W6 | Tennis Warm-Up Routine (`tennis-warm-up-routine`) | Two tennis players arriving on a hard court in the morning, dropping their bags | pair, tennis |
-| W7 | First-Step Speed (`first-step-speed`) | A padel player low and ready at the back of the court before the first sprint | one woman, padel |
-| W8 | Cut & Recover (`change-of-direction`) | A tennis player walking back to the baseline after a hard cut, a few cones behind him | one man, tennis |
+| W1 | Full-Body Power (`full-body-power`) | **Shares D1** (`days/lower-a-v1.webp`): A tennis player resting on a gym bench between sets, dumbbells at her feet, her racket leaning on the bench | one woman, tennis |
+| W2 | Serve Armour (`push-pull-pump`) | **Shares D3** (`days/upper-a-v1.webp`): A padel player chalking his hands at a club gym before a pulling set, racket bag on the bench behind | one man, padel |
+| W3 | Banded Lower Burner (`bodyweight-band-strength`) | **Shares D4** (`days/upper-b-v1.webp`): A woman in her thirties sitting on her living-room floor by a window, a resistance band over her shoulder | one woman, everyday |
+| W4 | Ground Work (`bodyweight-strength`) | **Shares D10** (`days/core-b-v1.webp`): Two friends sitting on mats in a park, sharing a water bottle after a core circuit | pair, everyday |
+| W5 | Torque (`trunk-and-rotation`) | **Shares D9** (`days/core-a-v1.webp`): A tennis player sitting on a mat at the club gym between core sets, forearms on his knees | one man, tennis |
+| W6 | Tennis Warm-Up Routine (`tennis-warm-up-routine`) | **Shares D17** (`days/testday-v1.webp`): A tennis player by a row of cones on a hard court, about to start a test, a partner waiting at the far cone | pair, tennis |
+| W7 | First-Step Speed (`first-step-speed`) | **Shares C6** (`cycles/spring-v2.webp`): A padel player light on her toes at the back of the court, ready | one woman, padel |
+| W8 | Cut & Recover (`change-of-direction`) | **Shares C7** (`cycles/brakes-v2.webp`): A tennis player standing at the corner of a clay court, a long slide mark at his feet, looking back | one man, tennis |
 | W9 | Split Second (`reactive-agility`) | One player holding a tennis ball out at arm's length, another watching it, ready to react | pair, tennis |
 | W10 | Landing Gear (`landing-and-springs`) | A padel player light on his toes on the grass beside the court after a set of jumps | one man, padel |
-| W11 | Off the Mark (`first-two-steps`) | A tennis player tying back her hair at the baseline, cones set out in four directions around her | one woman, tennis |
-| W12 | Hard Stop (`braking-and-cuts`) | A padel player leaning on the side glass after a hard stop, looking across the court | one woman, padel |
+| W11 | Off the Mark (`first-two-steps`) | **Shares D6** (`days/power-b-v1.webp`): A woman in a quick lateral shuffle in a white-brick loft, window light | one woman, everyday |
+| W12 | Hard Stop (`braking-and-cuts`) | **Shares D5** (`days/power-a-v1.webp`): A padel player by the court glass, racket in hand, between explosive sets | one man, padel |
 | W13 | Eyes First (`read-and-react`) | A padel player watching a ball come off the back glass, racket ready | one man, padel |
 | W14 | Engine Builder (`engine-builder`) | A man in his fifties sitting up on a stationary bike at a neighbourhood gym, towel on the bars, easy | one man, everyday |
 | W15 | Rolling Start (`run-warm-up`) | A woman in her thirties on a running track, loosening her arms before an easy run | one woman, everyday |
 | W16 | Floor Engine (`bodyweight-intervals`) | A tennis player sitting on a studio floor against the wall after short hard intervals | one man, tennis |
-| W17 | Open Road (`steady-run`) | A woman in her forties on a quiet tree-lined road, slowing to a walk at the end of a long easy run | one woman, everyday |
+| W17 | Open Road (`steady-run`) | **Shares C8** (`cycles/engine-v2.webp`): Three adults finishing a run on a park path, walking it off | group, everyday |
 | W18 | Hold the Line (`threshold-intervals`) | A tennis player on an exercise bike between intervals, head down, hands on the bars | one woman, tennis |
-| W19 | Deep Water (`long-rally-intervals`) | A padel player bent forward, hands on his knees, at the side of the court, legs full | one man, padel |
-| W20 | Deuce Point (`repeat-effort`) | A tennis player at the baseline bouncing a ball before the next effort, towel on the fence behind | one man, tennis |
+| W19 | Deep Water (`long-rally-intervals`) | **Shares D8** (`days/conditioning-b-v1.webp`): A woman in her fifties sitting by a padel court after a hard session | one woman, everyday |
+| W20 | Deuce Point (`repeat-effort`) | **Shares D7** (`days/conditioning-a-v1.webp`): Two tennis players walking back to the baseline together between sprints, talking | pair, tennis |
 | W21 | Daily Mobility Flow (`daily-flow`) | A tennis player sitting relaxed on a mat by a window before her flow | one woman, tennis |
 | W22 | Low and Wide (`hips-and-groin`) | A padel player sitting on the grass beside the court, knees out, chatting to someone off frame | one man, padel |
-| W23 | Green Light (`everyday-mobility`) | A man in his sixties standing barefoot on a mat in his living room, ready to start | one man, everyday |
+| W23 | Green Light (`everyday-mobility`) | **Shares D12** (`days/recovery-b-v1.webp`): A man in his sixties at his open balcony door, a rolled-up mat under his arm, morning | one man, everyday |
 | W24 | Wide Ball (`wide-stance-hips`) | A tennis player at the wide edge of a court, low, just after reaching a wide ball | one woman, tennis |
-| W25 | Open The Cage (`thoracic-and-shoulder`) | A padel player rolling her shoulders by the court fence, a light dumbbell on the bench | one woman, padel |
+| W25 | Open The Cage (`thoracic-and-shoulder`) | **Shares C4** (`cycles/armour-v2.webp`): A man in his forties at a club, sitting on a bench with a resistance band looped in his hand | one man, padel |
 | W26 | Brake Pads (`ankles-and-calves`) | A man in his forties sitting on a park step, rubbing his calf | one man, everyday |
 | W27 | Reset & Roll (`reset-roll`) | A tennis player sitting on a foam roller on the gym floor, towel round his neck | one man, tennis |
 | W28 | Long Holds (`static-stretch`) | A woman in her fifties sitting cross-legged on a mat at home, eyes closed, unhurried | one woman, everyday |
-| W29 | Turnaround (`between-matches`) | A padel player between matches on a club bench, feet up on his bag, eating a banana | one man, padel |
+| W29 | Turnaround (`between-matches`) | **Shares D11** (`days/recovery-a-v1.webp`): A padel player on the courtside bench pulling on a warm top after the session | one woman, padel |
 | W30 | Hotel Floor (`travel-holds`) | A tennis player on a towel on a hotel-room floor, her suitcase open by the bed | one woman, tennis |
 | W31 | The Morning After (`day-after`) | A man in his thirties walking slowly down his street in the morning, stiff but moving | one man, everyday |
 | W32 | Night Shift (`evening-release`) | A padel player on his living-room floor in late-afternoon light, a roller and a massage ball by the sofa | one man, padel |
-| W33 | Talking Pace (`day-after-match`) | Three adults walking and talking on a park path, an easy pace | group, everyday |
-| W34 | Final Whistle (`post-competition`) | A tennis player on the courtside bench after a match, eyes closed, a slow breath, her bag beside her | one woman, tennis |
+| W33 | Talking Pace (`day-after-match`) | **Shares C9** (`cycles/reset-v2.webp`): A woman in her thirties sitting on a low park wall after an easy walk | one woman, everyday |
+| W34 | Final Whistle (`post-competition`) | **Shares C1** (`cycles/bedrock-v2.webp`): A tennis player by a clay court's wall after rain, racket at her side | one woman, tennis |
 | W35 | Switch Off (`stress-reset`) | A man in his thirties sitting on his balcony, eyes closed, a hand on his chest | one man, everyday |
 | W36 | Lights Out (`pre-sleep`) | A woman sitting on her bed in a dim room, curtains half drawn, winding down | one woman, everyday |
 | W37 | Steady Spine (`lower-back`) | A man in his fifties walking in a park, a hand on his lower back, unhurried | one man, everyday |
@@ -242,8 +268,8 @@ a new `image` field the same way. Today's 13 `sessions-*` and `read-*` banners r
 | W42 | Forearm Forge (`forearm-loading`) | A padel player on a bench with a light dumbbell resting on his knee, looking at his wrist | one man, padel |
 | W43 | Quiet Knee (`knee-and-achilles-loading`) | A woman in her sixties at the foot of a flight of outdoor steps, a hand on the rail, ready | one woman, everyday |
 
-The mix, counted from the tables: 78 pictures of people (plus Amir's photo), 32 of one woman, 33 of one man and 13 of a pair or
-group; 28 tennis, 19 padel, 31 everyday; ages from the twenties to the sixties. Many of his players are Iranian, so many of the made-up faces may look it; the set is mixed. Mood words vary (quiet,
+The mix, counted from the tables over the 60 different pictures of people (plus Amir's photo): 24 of one woman, 25 of one man
+and 11 of a pair or group; 22 tennis, 14 padel, 24 everyday; ages from the twenties to the sixties. Many of his players are Iranian, so many of the made-up faces may look it; the set is mixed. Mood words vary (quiet,
 ready, energetic, spent, relaxed) so the set does not come out all quiet and after rain (answer 18's warning).
 
 ## How each picture is made
@@ -281,14 +307,15 @@ image limit stops a run, it waits for the limit to reset. Higgsfield (1 credit a
 **Judging, before a picture goes in:** look at it whole and zoomed (shoes, rackets, hands, faces, logos, numbers, an object out
 of place); judge it as its 2:1 strip, at the main size and at the smallest size it takes (the row, 240 × 120, for a day picture; the
 road card with its words for a cycle picture);
-put it on the whole-set sheet in app order to catch near-twins (the `/image` skill's step 4); then set its focus point, export
+put it on the whole-set sheet in app order to catch near-twins (the `/image` skill's step 4); then set its strip and face box (*The cut*), export
 it with one shared script (`scripts/export_app_art.py`, written on the first day of generation: resize, WebP, strip metadata;
 no grade, a saturation cap only for a picture that comes out loud), and put it in its place. Every winner and its prompt go in
 the `/image` skill's `LEDGER.md`, and IMAGES.md §0 is rewritten for the new set when the first phase ships.
 
 **Order:** the redesign's code first (stage 1-8). Then, one by one: three day pictures as a first look for Amir (D2, D3, D7),
 the rest of the day pictures, the cycle pictures, sign-in and his photo; then the Library, category by category (Strength, On
-court, Conditioning, Mobility, Recovery, Breath, Care: each category's tile, then its workouts).
+court, Conditioning, Mobility, Recovery, Breath, Care: each category's tile, then its new workouts; the 18 shared ones are
+already made by then).
 
 ## What retires, what stays
 
@@ -303,10 +330,11 @@ court, Conditioning, Mobility, Recovery, Breath, Care: each category's tile, the
 
 - One picture shape: `aspect-ratio: 2 / 1`, never a fixed height; the main size is the content width, the row 240 px, the thread
   84% of the column (*One shape everywhere*). One shared class for all of them.
-- The files are 2:1 already, so a box needs no `object-position`; the focus is used once, at export. Only the road's small map
-  circles cut in CSS (a square at the focus: keep a `focus` per cycle entry for them).
-- No full-bleed picture and no fade: every picture is a card inside the margins, under the status bar. The board's v1 frames
-  drew full-bleed covers; v2 is the one to build.
+- The files are 2:1 already, so a box needs no `object-position`. Circles use the picture's face box (`face: [x, y, size]` per
+  art entry): `background-size` and `background-position` from it, so the face fills the circle.
+- Wide at the top of a page opened from a card (day, finish, category, workout) and on the cycle-done moment and sign-in;
+  Main for cards in lists. No picture under the status bar, no fade. The board's v1 frames drew other covers; v3 is the one
+  to build.
 - The Library's categories one per row at the main size.
 - The thread's "new cycle" bubble puts the cycle's name under the picture, not on it (rule 4).
 - The A/B rule for day pictures, above; `PLACE_ART` leaves the day cover.
@@ -328,4 +356,20 @@ court, Conditioning, Mobility, Recovery, Breath, Care: each category's tile, the
   asked whether the Library's categories go one per row (my pick) or stay two columns with a second 3:2 shape. His answer:
   "yes fix it here so i can see". Applied: *One shape everywhere*, the categories one per row (my pick, as he did not choose),
   and board v2.
-- Questions 1-3: not yet answered.
+- *(2026-12-08, his next message)* The cut: "cut so the content shows at its best; in the circles especially, the person's face,
+  or the subject clearer". Applied: *The cut* (a strip chosen by eye per picture, a face box for the circles); the board's
+  samples now show it.
+- Edge to edge: "if somewhere the same picture can grow edge to edge, do it; what do you think?" My view: yes, at the top of
+  every page opened from a card and on the two big screens, cards in lists. Applied as the **Wide** size (390 × 195).
+- Question 1: **"yes, the count is good"**: 79.
+- Question 2: he did not understand it. Asked again in plain words: an everyday client who trains in a gym (no tennis, no
+  padel) sees mostly pictures of tennis and padel players under the A/B rule. Should they see the everyday pictures first? The
+  app could tell from the line above the programme's name (`sport.badge`, e.g. "🎾 Tennis Performance"): no tennis and no padel
+  in it means the everyday pictures. Open.
+- Question 3: **"no need to crop my photo"**: `coach.jpg` stays as it is, the file the app already uses in every circle of his.
+  The plan's count stays 79: 73 new, 6 already there (5 samples and his photo).
+- *(2026-12-08, his next message)* Reuse: "we make the pictures for the days, the cycles and the entrance, and these can be
+  reused once for the Library workouts, if it's suitable". Applied: 18 workouts share a phase-1 picture (same colour, same kind
+  of moment), so the app's 79 places take 61 files, 55 of them new (23 in phase 1, 32 in the Library); about 66 generations.
+- Circles: "you can cut a bigger circle; not only the face, the face should be in it. Where do we need these circles?" Applied:
+  the face box is the head and shoulders with the face inside. Answered: the road's small map and his own photo, nowhere else.

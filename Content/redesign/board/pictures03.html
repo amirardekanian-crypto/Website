@@ -207,27 +207,32 @@ pre{background:#17171C;color:#F1F2F5;border-radius:16px;padding:16px;font:13.5px
 .olds{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;direction:ltr;margin:10px 0 4px}
 .ob{border:2px dashed var(--sub);border-radius:6px;display:grid;place-items:center;font:600 12px Barlow,sans-serif;color:var(--sub)}
 .sizes{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;direction:ltr;margin:10px 0 4px}
-.sizes figure{margin:0;direction:rtl}
+.sizes figure{margin:0;direction:rtl;max-width:100%}.sz{max-width:100%}
 .sz{aspect-ratio:2/1;border-radius:18px;overflow:hidden;position:relative;background:var(--pn)}
 .sz img{width:100%;height:100%;object-fit:cover;display:block}
 .sz.circ{aspect-ratio:1;border-radius:50%}
 .sizes figcaption{font-size:14px;line-height:1.5;margin-top:6px;color:var(--sub);max-width:360px}.sizes figcaption b{color:var(--ink);display:block;font-size:15px}
 .circs{display:flex;gap:10px;align-items:center}
+.hdr.wtop{padding:44px 0 0}
+.wtop + .mcard{margin-top:16px}
+.fc{display:block;width:100%;height:100%;border-radius:50%}
+.mm .pb.lock .fc{filter:grayscale(1);opacity:.55}
+.st.as{background:#17171C;color:#fff}
 .v2{display:inline-block;background:#17171C;color:#fff;border-radius:99px;padding:2px 14px;font-size:14px;font-weight:700;margin-bottom:10px}
 </style>
 </head>
 <body>
 <header class="band" style="padding-bottom:12px"><div class="wrap">
-<span class="v2">نسخه‌ی ۲: یه شکل، همه‌جا</span>
+<span class="v2">نسخه‌ی ۳: یه شکل، بُرش درست، بالای صفحه لب‌به‌لب</span>
 <h1>عکس‌های اپ: کجا، چه اندازه، چندتا</h1>
-<p class="lead">۷۹ عکس. ۲۹ تا برای چیزهایی که بازیکن هر هفته می‌بینه، ۵۰ تا برای کتابخونه. ۷۳ تا تازه ساخته می‌شن، ۵ تا از نمونه‌هایی که خودت پسندیدی، و عکس خودت که فقط بریده می‌شه. هیچ عکسی هنوز ساخته نشده: اول ساختن کد، بعد عکس‌ها یکی‌یکی، هر کدوم سر جای خودش.</p>
+<p class="lead">۷۹ جای عکس: ۲۹ تا برای چیزهایی که بازیکن هر هفته می‌بینه، ۵۰ تا برای کتابخونه. ۱۸ تمرین کتابخونه همون عکس یه روز یا چرخه رو می‌گیرن، پس ۶۱ فایل کافیه: ۵۵ تا تازه ساخته می‌شن، ۵ تا از نمونه‌هایی که خودت پسندیدی، و عکس خودت همون‌طور که هست. هیچ عکسی هنوز ساخته نشده: اول ساختن کد، بعد عکس‌ها یکی‌یکی، هر کدوم سر جای خودش.</p>
 <div class="counts">
-<span class="k"><b>۷۹</b><small>عکس در کل</small></span>
-<span><b>۲۹</b><small>مرحله‌ی ۱: هفتگی</small></span>
-<span><b>۵۰</b><small>مرحله‌ی ۲: کتابخونه</small></span>
-<span><b>۷۳</b><small>تازه، با Codex</small></span>
+<span class="k"><b>۷۹</b><small>جای عکس توی اپ</small></span>
+<span><b>۶۱</b><small>فایل</small></span>
+<span><b>۵۵</b><small>تازه، با Codex</small></span>
+<span><b>۱۸</b><small>تمرین با عکس روز یا چرخه</small></span>
 <span><b>۵</b><small>نمونه‌های خودت</small></span>
-<span><b>۱</b><small>عکس خودت، بریده</small></span>
+<span><b>۱</b><small>عکس خودت، همون که هست</small></span>
 </div>
 </div></header>
 
@@ -244,14 +249,16 @@ pre{background:#17171C;color:#F1F2F5;border-radius:16px;padding:16px;font:13.5px
 <h3 style="margin-top:16px">قبل: ۱۳ شکل</h3>
 <p class="sub">قاب‌های نسخه‌ی اول، نصف اندازه‌ی واقعی. عدد وسط هر کدوم نسبت عرض به ارتفاعه.</p>
 <div class="olds" id="olds"></div>
-<h3 style="margin-top:18px">حالا: یه شکل، سه اندازه</h3>
-<p class="sub">به اندازه‌ی واقعی، با همون یه عکس. اندازه‌ی اصلی با دکمه‌ی عرض گوشی بالا عوض می‌شه.</p>
+<h3 style="margin-top:18px">حالا: یه شکل، چهار اندازه</h3>
+<p class="sub">به اندازه‌ی واقعی، با همون یه عکس. لب‌به‌لب و کارت با دکمه‌ی عرض گوشی بالا عوض می‌شن.</p>
 <div class="sizes" id="sizes"></div>
 <h3 style="margin-top:22px">هر عکس یه بار بریده می‌شه</h3>
 <p>Codex عکس رو افقی ۳:۲ می‌سازه. موقع ذخیره یه نوار ۲ به ۱ ازش بریده می‌شه: تمام عرض و سه‌چهارم ارتفاع. فایل همین نواره و اپ دیگه هیچ‌جا نمی‌بُرتش. پس چیزی که من قبل از جا گذاشتن بررسی می‌کنم، دقیقاً همونیه که شاگرد می‌بینه.</p>
 <div class="msts" id="msts"></div>
 <div class="note"><b>قاعده‌ای که از این درمیاد:</b> کل عرض دیده می‌شه، پس فقط ارتفاع مهمه: صورت و شونه‌ها توی نوار، با یه کم جا بالای سر. دو گوشه‌ی بالا خلوت، چون دکمه‌ی برگشت روی عکسه (در انگلیسی چپ، در فارسی راست). پایینِ وسط هم خلوت، چون تیک پایان جلسه و نشان پایان چرخه نصفشون روی عکسه. عکس‌ها هیچ‌وقت آینه نمی‌شن. عکس‌های چرخه یه قاعده‌ی بیشتر دارن: صورت توی نیمه‌ی بالای نوار و یک‌سوم پایین ساده، چون اسم چرخه با نوشته‌ی سفید روش میاد.</div>
-<div class="note"><b>چی عوض شد، و هزینه‌اش:</b> عکس لب‌به‌لب صفحه و محو شدن دیگه نیست؛ همه‌ی عکس‌ها کارتن، بین حاشیه‌ها، زیر نوار ساعت. مرتب‌تره و یه کم کمتر نمایشی. دسته‌های کتابخونه هر کدوم یه ردیفن، به اندازه‌ی اصلی، چون دو ستونِ ۲ به ۱ فقط ۸۶ پیکسل ارتفاع داشت (پیشنهاد خودم؛ اگه دو ستون می‌خوای بگو). کارت تمرین‌ها ۱۷۹ بلنده، نه ۱۴۰. کارت جاده دیگه تیکه‌ای از ایستگاه بعدی رو نشون نمی‌ده؛ نقشه‌ی کوچیک بالاش نشون می‌ده کجای جاده‌ای. یه خوبی هم داره: عکس «بعدی» توی خانه و بالای صفحه‌ی روز یه اندازه‌ان، پس وقتی روش می‌زنی، کارت می‌تونه نرم بزرگ بشه و بشه صفحه‌ی روز.</div>
+<div class="note"><b>قاعده‌ی بین لب‌به‌لب و کارت:</b> عکسی که توی یه لیسته کارته؛ بالای صفحه‌ای که اون کارت باز می‌کنه لب‌به‌لبه. شکلشون یکیه، پس همون تیکه از عکس دیده می‌شه، و وقتی روی کارت می‌زنی کارت تا لبه‌ها باز می‌شه و صفحه رو می‌سازه. لب‌به‌لب: بالای روز تمرین، پایان جلسه، صفحه‌ی دسته و صفحه‌ی تمرین، و دو صفحه‌ی بزرگ پایان چرخه و ورود. عکس هیچ‌وقت زیر نوار ساعت نمی‌ره: ساعت روی نوار رنگی بالای صفحه‌ست و عکس زیرش شروع می‌شه.</div>
+<div class="note"><b>بُرش درست (حرف تو):</b> نوار هر عکس با چشم انتخاب می‌شه، نه از وسطش: کل سر با یه کم جا بالاش، دست‌ها، و چیزی که داستان عکس رو می‌گه (راکت، هالتر، کش). برای دایره‌ها هر عکس یه «قاب صورت» داره: سر و شونه‌ها، و صورت حتماً توش، توی نیمه‌ی بالاش. اگه چند نفرن، صورتی که به وسط نزدیک‌تره؛ اگه آدمی توی عکس نیست، خود موضوع (توپ، مخروط، هالتر). دایره‌های نقشه‌ی جاده روی گوشی‌های پایین الان همین رو نشون می‌دن. هر دو توی کوچیک‌ترین اندازه‌شون بررسی می‌شن: نوار توی ردیف ۲۴۰×۱۲۰، قاب صورت توی دایره‌ی ۲۶ پیکسلی. دایره‌ها فقط دو جای اپ هستن: نقشه‌ی کوچیک جاده (Progress و صفحه‌ی جاده، یه دایره برای هر چرخه) و عکس خودت.</div>
+<div class="note"><b>چی عوض شد، و هزینه‌اش:</b> محو شدن پایین عکس دیگه نیست؛ لبه‌ی پایین عکس صاف تموم می‌شه و نوشته‌ها زیرش روی صفحه‌ان. دسته‌های کتابخونه هر کدوم یه ردیفن، به اندازه‌ی کارت، چون دو ستونِ ۲ به ۱ فقط ۸۶ پیکسل ارتفاع داشت (پیشنهاد خودم؛ اگه دو ستون می‌خوای بگو). کارت تمرین‌ها ۱۷۹ بلنده، نه ۱۴۰. کارت جاده دیگه تیکه‌ای از ایستگاه بعدی رو نشون نمی‌ده؛ نقشه‌ی کوچیک بالاش نشون می‌ده کجای جاده‌ای.</div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
@@ -274,8 +281,9 @@ pre{background:#17171C;color:#F1F2F5;border-radius:16px;padding:16px;font:13.5px
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-<h2>مرحله‌ی ۲: کتابخونه (۵۰)</h2>
+<h2>مرحله‌ی ۲: کتابخونه (۵۰ جا، ۳۲ عکس تازه)</h2>
 <p>هفت عکس برای دسته‌ها (هر کدوم یه ردیف، به اندازه‌ی اصلی) و یه عکس برای هر کدوم از ۴۳ تمرین (حرف خودت توی دور ۶). فایل ۹۰۰×۴۵۰، حداکثر ۳۵ کیلوبایت: برای کتابخونه کافیه و با اینترنت ایران سبک‌تره. عکس هر تمرین از اسم و کارش میاد.</p>
+<div class="note"><b>۱۸ تمرین عکس یه روز یا چرخه رو می‌گیرن (حرف تو: هر عکس فقط یه بار، اگه مناسب باشه).</b> فقط جایی که بهش می‌خوره: رنگ لباس توی عکس همون رنگ دسته‌ست و همون جور لحظه رو نشون می‌ده. مثلاً پدل‌بازی که قبل از ست بالاتنه دستش رو پودر می‌زنه عکس Serve Armour هم هست، و سه نفری که آخر دویدن قدم می‌زنن عکس Open Road. توی لیست پایین با برچسب سیاه مشخص شدن. شاگرد اون عکس رو معمولاً از قبل روی گوشیش داره، پس دانلود هم نمی‌خواد. این ده‌تا با هیچ تمرینی جفت نشدن، چون رنگ یا لحظه‌شون نمی‌خورد: D2، D13، D14، D15، D16، C2، C3، C5، C10 و ورود. هفت عکس دسته‌ها مال خودشونن.</div>
 <div class="cats" id="lib"></div>
 </div></section>
 
@@ -312,11 +320,11 @@ The picture is cut to a wide 2:1 strip: keep the face and shoulders in the middl
 
 <section class="band" style="padding-top:0"><div class="wrap">
 <h2>سه سؤال</h2>
-<p class="sub">جوابت درباره‌ی اندازه‌ها توی همین نسخه اعمال شد. این سه تا هنوز بازن:</p>
+<p class="sub">جواب‌هات درباره‌ی اندازه‌ها، بُرش و لب‌به‌لب توی همین نسخه اعمال شد.</p>
 <ol class="qs">
-<li><b>۱. تعداد</b>۷۹ عکس (۲۹ هفتگی، ۵۰ کتابخونه)، ۷۳ تاش تازه. همین؟ یا چیزی کم و زیاد بشه؟</li>
-<li><b>۲. شاگردهای معمولی</b>با قاعده‌ی A و B، شاگردی که باشگاه می‌ره بیشتر عکس‌های A رو می‌بینه (تنیس‌باز و پدل‌باز). شاگرد معمولی اول نسخه‌ی معمولی رو ببینه؟ برای این یه خط توی برنامه‌اش لازمه که بگه تنیس‌باز یا پدل‌باز نیست. یا همین قاطی خوبه؟</li>
-<li><b>۳. عکس خودت</b>از همین عکس فعلی (لباس مشکی، پس‌زمینه‌ی خاکستری) فقط صورت رو ببُرم، مثل دایره‌های بالا، یا یه عکس تازه‌تر با رنگ طبیعی می‌فرستی؟</li>
+<li><b>۱. تعداد: جواب دادی</b>«آره تعدادش خوبه». ۷۹ عکس می‌مونه.</li>
+<li><b>۲. شاگردهای معمولی، ساده‌تر</b>هر نوع روز دو تا عکس داره: A یه تنیس‌باز یا پدل‌باز توی کلاب، B یه آدم معمولی توی خونه، پارک یا باشگاه محله. الان قاعده اینه: روزی که جاش «خونه»ست عکس B، بقیه‌ی روزها A. پس یه خانم چهل‌ساله که فقط برای سلامتی می‌ره باشگاه و تنیس بازی نمی‌کنه، بیشتر عکس تنیس‌باز می‌بینه، نه آدمی شبیه خودش.<br><b style="display:inline">سؤال:</b> این شاگردها اول عکس B رو ببینن؟ اپ می‌تونه از همون خط بالای اسم برنامه بفهمه (مثلاً «🎾 Tennis Performance»): اگه توش تنیس یا پدل نبود، عکس معمولی میاد. الف) آره (پیشنهاد من) ب) نه، همون قاعده‌ی «خونه» کافیه.</li>
+<li><b>۳. عکس خودت: جواب دادی</b>«لازم نیست ببری». همون <bdi>coach.jpg</bdi> که اپ الان توی همه‌ی دایره‌هات نشون می‌ده، دست نمی‌خوره.</li>
 </ol>
 </div></section>
 
@@ -326,72 +334,77 @@ const fa = s => String(s).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const K = {str:'#7C83FF', pow:'#FFA552', cond:'#FF7EB3', recov:'#B08CFF', habit:'#5CC2FF'};
 const KN = {str:'آبی بنفش (قدرت)', pow:'نارنجی (توان)', cond:'صورتی (استقامت)', recov:'یاسی (ریکاوری)', habit:'آسمانی (عادت)'};
 const PHH = {360:800, 390:844, 430:932};
-const SZN = {main:'اصلی', row:'ردیف', thread:'پیام'};
+const SZN = {wide:'لب‌به‌لب', main:'کارت', row:'ردیف', thread:'پیام'};
+const STRIP = {'w1-tennis':0, 'n2-gym-window':.04, 's3-dark-studio-padel':0, 'n1-overcast-tennis':0, 'u3-group-cooldown':.06, 'w3-strength':.15, 'w2-padel':.05, 'w4-everyday':0, 'u2-padel-rally':.25, 't1-padel-doubles':.1, 't3-everyday-client':0, 'u4-client-same':0, 'n3-padel-club':.02, 's2-window-shadow':0, 's4-concrete-sled':.05};
+const FACE = {'w1-tennis':[.68, .22, .46], 'n2-gym-window':[.43, .24, .46], 's3-dark-studio-padel':[.55, .26, .50], 'n1-overcast-tennis':[.43, .15, .30], 'u3-group-cooldown':[.57, .24, .40], 'w3-strength':[.67, .27, .44], 't1-padel-doubles':[.64, .25, .40]};
+const spos = img => STRIP[img] != null ? '50% ' + Math.round(STRIP[img] * 100) + '%' : null;
+const face = (img, D) => { const [x, y, s] = FACE[img] || [.5, .3, .5]; const l = Math.min(Math.max(x * 1.5 - s / 2, 0), 1.5 - s), tp = Math.min(Math.max(y - s / 2, 0), 1 - s); return `background:url(img/${img}.webp) ${(-l / s * D).toFixed(1)}px ${(-tp / s * D).toFixed(1)}px / ${(1.5 / s * D).toFixed(1)}px ${(D / s).toFixed(1)}px no-repeat`; };
 const OLD = [['B1',358,190],['B2',168,120],['B3',390,170],['B4',390,200],['B6',358,150],['B7',314,190],['B10',390,230],['B11',300,140],['B12',358,140],['B14',390,220],['B15',173,180],['B16',390,190],['B17',358,140],['B18',390,170]];
 document.getElementById('olds').innerHTML = OLD.map(([id, w, h]) => `<div class="ob" style="width:${w / 2}px;height:${h / 2}px" title="${id}">${(w / h).toFixed(2)}</div>`).join('');
 function drawSizes(pw) {
   const m = pw - 32;
   document.getElementById('sizes').innerHTML = [
-    ['main', m, `اصلی · ${fa(m)}×${fa(m / 2)}`, '۱۲ جا: «بعدی»، بالای روز، پایان جلسه، کارت جاده، ایستگاه جاده، بین دو چرخه، پایان چرخه، ورود، دسته‌های کتابخونه، بالای صفحه‌ی دسته، کارت تمرین، بالای صفحه‌ی تمرین'],
+    ['wide', pw, `لب‌به‌لب · ${fa(pw)}×${fa(pw / 2)}`, 'بالای هر صفحه‌ای که از یه کارت باز می‌شه: روز تمرین، پایان جلسه، صفحه‌ی دسته، صفحه‌ی تمرین؛ و پایان چرخه و ورود'],
+    ['main', m, `کارت · ${fa(m)}×${fa(m / 2)}`, 'هر عکسی که توی یه لیسته: «بعدی»، کارت جاده، ایستگاه جاده، بین دو چرخه، دسته‌های کتابخونه، کارت تمرین'],
     ['thread', 300, 'پیام · ۳۰۰×۱۵۰', 'پیام چرخه‌ی تازه توی تب مربی'],
     ['row', 240, 'ردیف · ۲۴۰×۱۲۰', 'روزهای دیگه توی خانه، کشویی']
-  ].map(([k, w, b, s]) => `<figure><div class="sz" style="width:${w}px"><img src="img/w3-strength.webp" alt="" style="object-position:50% 30%"></div><figcaption><b>${b}</b>${s}</figcaption></figure>`).join('')
-  + `<figure><div class="circs"><div class="sz circ" style="width:56px"><img src="img/amir-face.webp" alt=""></div><div class="sz circ" style="width:36px"><img src="img/w1-tennis.webp" alt="" style="object-position:38% 30%"></div></div><figcaption><b>دایره</b>عکس تو، و نقشه‌ی کوچیک جاده</figcaption></figure>`;
+  ].map(([k, w, b, s]) => `<figure><div class="sz" style="width:${w}px;${k === 'wide' ? 'border-radius:0' : ''}"><img src="img/w3-strength.webp" alt="" style="object-position:${spos('w3-strength')}"></div><figcaption><b>${b}</b>${s}</figcaption></figure>`).join('')
+  + `<figure><div class="circs"><div class="sz circ" style="width:56px"><img src="img/amir-face.webp" alt=""></div><div class="sz circ" style="width:36px"><span class="fc" style="${face('w3-strength', 36)}"></span></div><div class="sz circ" style="width:26px"><span class="fc" style="${face('w1-tennis', 26)}"></span></div></div><figcaption><b>دایره</b>عکس تو همون‌طور که هست، و نقشه‌ی جاده با قاب صورت</figcaption></figure>`;
 }
 const MST = [
-  {t:'عکس روز (نمونه: w3، می‌مونه)', img:'w3-strength', fy:.30, lg:[['۱۲۰۰×۶۰۰', 'فایل همین نواره'], ['اصلی · ردیف · اشتراک', '«بعدی»، بالای روز، پایان جلسه، ردیف روزها، کارت اشتراک']]},
-  {t:'عکس چرخه (نمونه: w1، می‌مونه)', img:'w1-tennis', fy:.26, fx:.38, lg:[['۱۲۰۰×۶۰۰', 'فایل همین نواره'], ['اصلی · پیام · اشتراک', 'جاده، بین دو چرخه، پایان چرخه، پیام چرخه‌ی تازه'], ['دایره', 'نقشه‌ی کوچیک جاده: تنها بُرشی که اپ می‌زنه']]},
-  {t:'عکس کتابخونه (نمونه‌ی جانشین)', img:'t1-padel-doubles', fy:.42, lg:[['۹۰۰×۴۵۰', 'فایل همین نواره'], ['اصلی', 'کارت دسته یا تمرین، و بالای صفحه‌اش']]}
+  {t:'عکس روز (نمونه: w3، می‌مونه)', img:'w3-strength', lg:[['۱۲۰۰×۶۰۰', 'فایل همین نواره، با چشم انتخاب شده: سر کامل، دست‌ها و راکت'], ['لب‌به‌لب · کارت · ردیف · اشتراک', 'بالای روز، پایان جلسه، «بعدی»، ردیف روزها، کارت اشتراک'], ['قاب صورت', 'برای هر دایره‌ای که این عکس رو نشون بده']]},
+  {t:'عکس چرخه (نمونه: w1، می‌مونه)', img:'w1-tennis', lg:[['۱۲۰۰×۶۰۰', 'فایل همین نواره؛ این عکس سرش بالای کادره، پس نوار از بالای عکس شروع می‌شه'], ['لب‌به‌لب · کارت · پیام', 'پایان چرخه، جاده، بین دو چرخه، پیام چرخه‌ی تازه'], ['قاب صورت', 'دایره‌ی نقشه‌ی جاده']]},
+  {t:'عکس کتابخونه (نمونه‌ی جانشین)', img:'t1-padel-doubles', lg:[['۹۰۰×۴۵۰', 'فایل همین نواره'], ['لب‌به‌لب · کارت', 'کارت دسته یا تمرین، و بالای صفحه‌اش'], ['قاب صورت', 'دو نفرن، پس صورتی که به وسط نزدیک‌تره']]}
 ];
 function drawMasters() {
   document.getElementById('msts').innerHTML = MST.map((m, mi) => {
-    const y = 250 * m.fy;
-    const circ = m.fx != null ? `<circle cx="${(1500 - 750) * m.fx + 375}" cy="${y + 375}" r="371" fill="none" stroke="#5CC2FF" stroke-width="8" stroke-dasharray="20 12"/>` : '';
-    const lg = m.lg.map(([b, s], i) => `<li><i style="background:${i === 0 ? '#fff' : i === 1 ? '#17171C' : '#5CC2FF'};box-shadow:inset 0 0 0 1px #9A9DA8"></i><b>${b}</b><span>${s}</span></li>`).join('');
+    const y = 250 * (STRIP[m.img] || 0), [fx, fy, fs] = FACE[m.img];
+    const circ = `<circle cx="${fx * 1500}" cy="${fy * 1000}" r="${fs * 500}" fill="none" stroke="#5CC2FF" stroke-width="8"/>`;
+    const lg = m.lg.map(([b, s], i) => `<li><i style="background:${i === 0 ? '#fff' : i === 1 ? '#17171C' : '#5CC2FF'};box-shadow:inset 0 0 0 1px #9A9DA8${i === 2 ? ';border-radius:50%' : ''}"></i><b>${b}</b><span>${s}</span></li>`).join('');
     return `<figure class="mst"><div class="mimg"><img src="img/${m.img}.webp" alt=""><svg viewBox="0 0 1500 1000" preserveAspectRatio="none" aria-hidden="true"><defs><mask id="mk${mi}"><rect width="1500" height="1000" fill="#fff"/><rect x="0" y="${y}" width="1500" height="750" fill="#000"/></mask></defs><rect width="1500" height="1000" fill="rgba(12,12,20,.62)" mask="url(#mk${mi})"/><rect x="5" y="${y + 5}" width="1490" height="740" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="26 14"/>${circ}</svg></div><figcaption>${m.t}</figcaption><ul class="lg">${lg}</ul></figure>`;
   }).join('');
 }
 const sb = () => `<div class="sb"><span>9:41</span><i></i></div>`;
 const tb = on => `<div class="tbar">${['Home', 'Progress', 'Library', 'Coach'].map(n => `<span class="${n === on ? 'on' : ''}">${n}</span>`).join('')}</div>`;
-const pb = (id, img, o = {}) => `<div class="pb${o.cls ? ' ' + o.cls : ''}" data-id="${id}" style="width:${o.w || '100%'}"><img src="img/${img}.webp" alt="" style="object-position:${o.pos || '50% 35%'}">${o.in || ''}<span class="dim${o.d ? ' ' + o.d : ''}"></span></div>`;
+const pb = (id, img, o = {}) => `<div class="pb${o.cls ? ' ' + o.cls : ''}" data-id="${id}" style="width:${o.w || '100%'}"><img src="img/${img}.webp" alt="" style="object-position:${spos(img) || o.pos || '50% 35%'}">${o.in || ''}<span class="dim${o.d ? ' ' + o.d : ''}"></span></div>`;
 const tile = (img, d, n, pos) => `<div class="cardx tile">${pb('row', img, {pos, w:'240px'})}<div class="tb"><small>${d}</small><b>${n}</b></div></div>`;
 const seg5 = n => '<span class="seg5">' + [0, 1, 2, 3, 4].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('') + '</span>';
 const roadWords = (big) => `<span class="scrim"></span><span class="tag">Now · stop 1 of 5</span><span class="me">AR</span><div class="rw"><b${big ? ' style="font-size:21px"' : ''}>Foundation Forge</b><em>Teaches you to move well</em>${seg5(2)}</div>`;
-const mm = () => `<div class="mm">${[['w1-tennis', '#5CC2FF', 'view'], ['n2-gym-window', '#7C83FF', ''], ['s3-dark-studio-padel', '#FFA552', 'lock'], ['n1-overcast-tennis', '#FF7EB3', 'lock'], ['u3-group-cooldown', '#B08CFF', 'lock']].map(([i, k, c]) => `<div class="pb ${c}" data-id="circle" style="--k:${k};aspect-ratio:1"><img src="img/${i}.webp" alt="" style="object-position:40% 30%"></div>`).join('')}<span class="flag"></span></div>`;
-const top = (img, pos, hc, inner = '', extra = '') => `${sb()}<div class="hdr" style="--hc:${hc}"><div style="position:relative">${pb('main', img, {cls:'solo', pos, in:inner})}${extra}</div></div>`;
+const mm = () => `<div class="mm">${[['w1-tennis', '#5CC2FF', 'view'], ['n2-gym-window', '#7C83FF', ''], ['s3-dark-studio-padel', '#FFA552', 'lock'], ['n1-overcast-tennis', '#FF7EB3', 'lock'], ['u3-group-cooldown', '#B08CFF', 'lock']].map(([i, k, c]) => `<div class="pb ${c}" data-id="circle" style="--k:${k};aspect-ratio:1"><span class="fc" style="${face(i, c === 'view' ? 32 : 22)}"></span></div>`).join('')}<span class="flag"></span></div>`;
+const top = (img, pos, hc, inner = '', extra = '') => `${sb()}<div class="hdr wtop" style="--hc:${hc}"><div style="position:relative">${pb('wide', img, {pos, in:inner})}${extra}</div></div>`;
 const PH = [
-  {t:'خانه', s:'«بعدی» به اندازه‌ی اصلی، و ردیف «روزهای دیگه» ۲۴۰×۱۲۰. هر دو از عکس روز، همون شکل.', h:() => `<div class="scr"><div class="hdr" style="--hc:#FFB37A"><small>Thursday · Foundation Forge, week 2</small><h3>Morning, Alex</h3></div>
+  {t:'خانه', s:'«بعدی» به اندازه‌ی کارت، و ردیف «روزهای دیگه» ۲۴۰×۱۲۰. هر دو از عکس روز، همون شکل.', h:() => `<div class="scr"><div class="hdr" style="--hc:#FFB37A"><small>Thursday · Foundation Forge, week 2</small><h3>Morning, Alex</h3></div>
     <div class="cardx">${pb('main', 'w3-strength', {pos:'50% 30%'})}<div class="nxb"><span class="chip str">Strength</span><small>Day 1 · Next up</small><b>Acceleration &amp; Squat Strength</b><i class="go"></i></div></div>
     <div class="wk"><b>2 of 4</b> this week <em>4 weeks in a row</em><div class="bar"><i class="on"></i><i class="on"></i><i class="nx"></i><i></i></div></div>
     <div class="sl">Other days</div><div class="odays">${tile('w2-padel', 'Day 2', 'Power From The Hips', '70% 30%')}${tile('w4-everyday', 'Day 3', 'Engine Room', '65% 30%')}${tile('n2-gym-window', 'Day 4', 'Upper Body', '50% 30%')}</div>${tb('Home')}</div>`},
-  {t:'روز تمرین', s:'بالای صفحه همون عکس «بعدی»، همون اندازه. دکمه‌ی برگشت روی گوشه‌ی عکسه، اسم روز زیرش روی سفید.', h:() => `<div class="scr">${top('w3-strength', '50% 30%', '#C9CCFF', '<span class="bk"></span>')}
+  {t:'روز تمرین', s:'بالای صفحه همون عکس «بعدی»، لب‌به‌لب: کارت باز شده. دکمه‌ی برگشت روی گوشه‌ی عکسه، اسم روز زیرش.', h:() => `<div class="scr">${top('w3-strength', '50% 30%', '#C9CCFF', '<span class="bk"></span>')}
     <div class="ttl"><span class="chip str">Strength</span><h3>Acceleration &amp; Squat Strength</h3><small>Gym · 60 min · 7 exercises</small></div>
     <div class="cardx rd"><b>Today</b> · Sleep 4 · Energy 4 · Sore 2 · No pain<br><small>Padel yesterday · 90 min · hard</small></div><div class="start">Start</div></div>`},
-  {t:'پایان جلسه', s:'همون عکس روز، همون اندازه، با تیک بزرگ پایینِ وسط.', h:() => `<div class="scr">${top('w3-strength', '50% 30%', '#C9CCFF', '', '<span class="tick"></span>')}
+  {t:'پایان جلسه', s:'همون عکس روز، لب‌به‌لب، با تیک بزرگ پایینِ وسط.', h:() => `<div class="scr">${top('w3-strength', '50% 30%', '#C9CCFF', '', '<span class="tick"></span>')}
     <div class="fin"><small>Acceleration &amp; Squat Strength</small><h3>Day 1 done</h3></div><div class="stats"><span><b>52</b>min</span><span><b>16/16</b>sets</span><span><b>3,840</b>kg</span><span><b>1</b>record</span></div>
     <div class="why" style="text-align:center"><b>How hard was that session?</b>6 · 7 · 8 · 9 · 10</div></div>`},
-  {t:'Progress', s:'نقشه‌ی کوچیک (دایره‌ها) و کارت جاده به اندازه‌ی اصلی: تنها جایی که نوشته روی عکسه.', h:() => `<div class="scr"><div class="hdr" style="--hc:#C3A8FF"><h3>Progress</h3></div>
+  {t:'Progress', s:'نقشه‌ی کوچیک: هر دایره قاب صورت عکسش رو نشون می‌ده. کارت جاده به اندازه‌ی کارت: تنها جایی که نوشته روی عکسه.', h:() => `<div class="scr"><div class="hdr" style="--hc:#C3A8FF"><h3>Progress</h3></div>
     <div class="cardx why"><b>December goal</b>Hit all 4 sessions every week.</div><div class="sl">Your road</div>${mm()}
     <div class="cardx">${pb('main', 'w1-tennis', {pos:'38% 26%', in:roadWords(), d:'mid'})}<div class="rcb"><span class="pips"><i class="on"></i><i class="on"></i><i></i><i></i></span><span><b>2 of 4 outcomes</b><small>Week 2 of 5</small></span><u>Open ›</u></div></div>${tb('Progress')}</div>`},
-  {t:'ایستگاه جاده', s:'هر ایستگاه یه صفحه، به اندازه‌ی اصلی. کناره‌ها دیگه دیده نمی‌شن؛ نقشه‌ی بالا نشون می‌ده کجایی.', h:() => `<div class="scr"><div class="hdr" style="--hc:#C3A8FF"><h3>Your road</h3></div>${mm()}
+  {t:'ایستگاه جاده', s:'هر ایستگاه یه کارت که کشیده می‌شه. نقشه‌ی بالا نشون می‌ده کجایی.', h:() => `<div class="scr"><div class="hdr" style="--hc:#C3A8FF"><h3>Your road</h3></div>${mm()}
     <div class="cardx">${pb('main', 'w1-tennis', {pos:'38% 26%', in:roadWords(1), d:'mid'})}<div class="rcb"><span><b>Built on day one</b><small>Next: Load &amp; Build, you make force</small></span></div></div>
     <div class="flags"><span><i></i>Squat with control, 5 × 5</span><span><i></i>4 sessions a week</span><span><i class="no"></i>Land soft from a box jump</span></div></div>`},
-  {t:'لحظه‌ی پایان چرخه', s:'عکس چرخه به اندازه‌ی اصلی، نشان روی لبه‌ی پایینش، کارت سفید زیرش.', h:() => `<div class="scr">${top('w1-tennis', '38% 26%', '#BFE6FF', '<span class="x">✕</span>')}
+  {t:'لحظه‌ی پایان چرخه', s:'یکی از دو صفحه‌ی بزرگ: عکس چرخه لب‌به‌لب، نشان روی لبه‌ی پایینش، کارت سفید زیرش.', h:() => `<div class="scr">${top('w1-tennis', '38% 26%', '#BFE6FF', '<span class="x">✕</span>')}
     <div class="mcard"><span class="emb"></span><small>Cycle complete</small><h3>Foundation Forge</h3><div class="stats"><span><b>16/16</b>sessions</span><span><b>5</b>weeks</span><span><b>3</b>bests</span><span><b>+7.5</b>kg</span></div>
     <div class="am"><span class="av" style="width:26px;height:26px"><img src="img/amir-face.webp" alt=""></span><span>Forge is done. You move well now. Next we make force.</span></div><div class="start">Share your cycle</div></div></div>`},
-  {t:'تب مربی', s:'عکس خودت توی دایره (۵۶ و ۲۶) و پیام چرخه‌ی تازه ۳۰۰×۱۵۰، همون شکل. اسم چرخه زیر عکس، نه روش.', h:() => `<div class="scr"><div class="hdr" style="--hc:#9EA4FF"><div class="who"><span class="av" style="width:56px;height:56px"><img src="img/amir-face.webp" alt=""></span><span><b>Amir Ardekani</b><small>Your coach. Replies on WhatsApp.</small></span></div></div>
+  {t:'تب مربی', s:'عکس خودت همون‌طور که هست توی دایره (۵۶ و ۲۶)، و پیام چرخه‌ی تازه ۳۰۰×۱۵۰، همون شکل. اسم چرخه زیر عکس، نه روش.', h:() => `<div class="scr"><div class="hdr" style="--hc:#9EA4FF"><div class="who"><span class="av" style="width:56px;height:56px"><img src="img/amir-face.webp" alt=""></span><span><b>Amir Ardekani</b><small>Your coach. Replies on WhatsApp.</small></span></div></div>
     <div class="day">Mon 30 Nov</div><div class="bub">${pb('thread', 'n2-gym-window', {pos:'50% 30%'})}<div class="bt"><small>Cycle 2 · 30 Nov to 4 Jan</small><b>Load &amp; Build</b></div></div>
     <div class="am"><span class="av" style="width:26px;height:26px"><img src="img/amir-face.webp" alt=""></span><span>Week 2: keep the squat at effort 7.</span></div><div class="wa">Reply on WhatsApp</div>${tb('Coach')}</div>`},
-  {t:'ورود', s:'عکس ورود به اندازه‌ی اصلی، بالای صفحه. نوشته‌ها زیرش روی سفید.', h:() => `<div class="scr">${top('u2-padel-rally', '50% 40%', '#FFD3B0')}
+  {t:'ورود', s:'اولین چیزی که شاگرد می‌بینه: عکس لب‌به‌لب، نوشته‌ها زیرش.', h:() => `<div class="scr">${top('u2-padel-rally', '50% 40%', '#FFD3B0')}
     <div class="si"><small>AA Performance</small><h3>A coach in your pocket.</h3><div class="fd">Username<b>alex.r</b></div><div class="fd">Password<b>••••••••</b></div><div class="start">Sign in</div></div></div>`},
-  {t:'کتابخونه', s:'هفت دسته، هر کدوم یه ردیف به اندازه‌ی اصلی. پایین صفحه همون جاییه که باید اسکرول کرد.', h:() => `<div class="scr"><div class="hdr" style="--hc:#9ED8FF"><h3>Library</h3></div><div class="srch">Search workouts, reads and exercises</div>
+  {t:'کتابخونه', s:'هفت دسته، هر کدوم یه ردیف به اندازه‌ی کارت. پایین صفحه همون جاییه که باید اسکرول کرد.', h:() => `<div class="scr"><div class="hdr" style="--hc:#9ED8FF"><h3>Library</h3></div><div class="srch">Search workouts, reads and exercises</div>
     <div class="tabs"><span class="on">Workouts 43</span><span>Reads 27</span><span>Exercises 457</span></div>
     <div class="clist">${[['n2-gym-window', 'Strength', 5], ['t1-padel-doubles', 'On court', 8], ['u3-group-cooldown', 'Conditioning', 7], ['t3-everyday-client', 'Mobility', 6], ['n1-overcast-tennis', 'Recovery', 7], ['u4-client-same', 'Breath', 3], ['n3-padel-club', 'Care', 7]].map(([i, n, c]) => `<div class="cardx">${pb('main', i, {pos:'50% 40%'})}<div class="cb"><b>${n}</b><small>${c} workouts</small></div></div>`).join('')}</div>${tb('Library')}</div>`},
-  {t:'صفحه‌ی یه دسته', s:'بالای صفحه و کارت هر تمرین، هر دو به اندازه‌ی اصلی (همین کارت آخر هر مقاله هم با «تمرینش کن» میاد).', h:() => `<div class="scr">${top('n2-gym-window', '50% 35%', '#C9CCFF', '<span class="bk"></span>')}
+  {t:'صفحه‌ی یه دسته', s:'بالای صفحه لب‌به‌لب، کارت هر تمرین به اندازه‌ی کارت (همین کارت آخر هر مقاله هم با «تمرینش کن» میاد).', h:() => `<div class="scr">${top('n2-gym-window', '50% 35%', '#C9CCFF', '<span class="bk"></span>')}
     <div class="ttl"><h3>Strength</h3><small>5 workouts · gym, dumbbells or bands</small></div>
     <div class="cardx wc">${pb('main', 's2-window-shadow', {pos:'45% 35%'})}<div class="cb"><b>Full-Body Power</b><small>Legs, Jumps &amp; Back</small><em>50 min · Barbell</em></div></div>
     <div class="cardx wc">${pb('main', 's4-concrete-sled', {pos:'50% 40%'})}<div class="cb"><b>Serve Armour</b><small>Upper Body for Racket Athletes</small><em>40 min · Dumbbells</em></div></div></div>`},
-  {t:'صفحه‌ی یه تمرین', s:'همون عکس کارت تمرین، همون اندازه، بالای صفحه.', h:() => `<div class="scr">${top('s2-window-shadow', '45% 35%', '#C9CCFF', '<span class="bk"></span>')}
+  {t:'صفحه‌ی یه تمرین', s:'همون عکس کارت تمرین، لب‌به‌لب، بالای صفحه.', h:() => `<div class="scr">${top('s2-window-shadow', '45% 35%', '#C9CCFF', '<span class="bk"></span>')}
     <div class="ttl"><span class="chip str">Strength</span><h3>Full-Body Power</h3><small>50 min · Barbell</small></div>
     <div class="why"><b>Why this session</b>A full gym session built around the back squat, with jumps in front of it while you are fresh.</div><div class="start">Start</div></div>`}
 ];
@@ -401,7 +414,7 @@ function setW(w) { const r = document.documentElement.style; r.setProperty('--pw
 for (const b of document.querySelectorAll('.seg button')) b.addEventListener('click', () => setW(+b.dataset.w));
 let w0 = 390; try { const s = +localStorage.getItem('pp-w'); if ([360, 390, 430].includes(s)) w0 = s; } catch (e) {}
 drawMasters();
-const it = (o) => `<div class="it"><div class="th" style="background:${o.img ? 'none' : 'linear-gradient(150deg,' + K[o.k] + ',color-mix(in srgb,' + K[o.k] + ' 45%,#fff))'}">${o.img ? `<img src="img/${o.img}.webp" alt="">` : o.id}</div><div><p>${o.d}</p><div class="meta"><span class="st ${o.s}">${{re:'نمونه‌ی خودت', nw:'تازه', cr:'بریده'}[o.s]}</span><code>${o.id}</code><span>${o.who}</span>${o.k ? `<span class="dot" style="background:${K[o.k]}"></span><span>${KN[o.k]}</span>` : ''}</div></div></div>`;
+const it = (o) => `<div class="it"><div class="th" style="background:${o.img ? 'none' : 'linear-gradient(150deg,' + K[o.k] + ',color-mix(in srgb,' + K[o.k] + ' 45%,#fff))'}">${o.img ? `<img src="img/${o.img}.webp" alt="">` : o.id}</div><div><p>${o.d}</p><div class="meta"><span class="st ${o.s}">${{re:'نمونه‌ی خودت', nw:'تازه', cr:'بریده', as:'همون که هست'}[o.s]}</span><code>${o.id}</code><span>${o.who}</span>${o.k ? `<span class="dot" style="background:${K[o.k]}"></span><span>${KN[o.k]}</span>` : ''}${o.lib ? `<span>· کتابخونه هم: <bdi>${o.lib.replace('&', '&amp;')}</bdi></span>` : ''}</div></div></div>`;
 const DAYS = [
   ['D1', 'str', 'تنیس‌باز روی نیمکت باشگاه بین ست‌ها، دمبل‌ها کنار پاش، راکتش به نیمکت تکیه داده (پایین‌تنه A)', 'یه زن، تنیس', 're', 'w3-strength'],
   ['D2', 'str', 'مرد چهل‌وچندساله توی باشگاه کوچیک پارکینگ خونه، بعد از یه ست، دست به کمر، نفس می‌گیره (پایین‌تنه B)', 'یه مرد، معمولی', 'nw'],
@@ -435,9 +448,11 @@ const CYC = [
 ];
 const ST = [
   ['S1', 'pow', 'ورود: یه مرد و یه زن بعد از جلسه با هم از زمین پدل بیرون میان، راکت دستشون، حرف می‌زنن (اندازه‌ی اصلی)', 'دو نفر، پدل', 'nw'],
-  ['S2', '', 'عکس خودت با رنگ طبیعی، فقط صورت، از عکس فعلی؛ کلمه‌ی COACH بیرون می‌مونه. فایل ۲۴۰×۲۴۰، دایره‌های ۲۶ تا ۷۲', 'امیر', 'cr', 'amir-face']
+  ['S2', '', 'عکس خودت همون‌طور که هست (coach.jpg)، بدون بُرش (جواب تو). همون فایلیه که اپ الان توی همه‌ی دایره‌هات نشون می‌ده', 'امیر', 'as', 'amir-face']
 ];
-const map = a => a.map(([id, k, d, who, s, img]) => it({id, k, d, who, s, img})).join('');
+const SHARE = {'Full-Body Power':'D1', 'Serve Armour':'D3', 'Banded Lower Burner':'D4', 'Ground Work':'D10', 'Torque':'D9', 'Tennis Warm-Up Routine':'D17', 'First-Step Speed':'C6', 'Cut & Recover':'C7', 'Off the Mark':'D6', 'Hard Stop':'D5', 'Open Road':'C8', 'Deep Water':'D8', 'Deuce Point':'D7', 'Green Light':'D12', 'Open The Cage':'C4', 'Turnaround':'D11', 'Talking Pace':'C9', 'Final Whistle':'C1'};
+const REV = Object.fromEntries(Object.entries(SHARE).map(([w, id]) => [id, w]));
+const map = a => a.map(([id, k, d, who, s, img]) => it({id, k, d, who, s, img, lib:REV[id]})).join('');
 document.getElementById('days').innerHTML = map(DAYS);
 document.getElementById('cycles').innerHTML = map(CYC);
 document.getElementById('start').innerHTML = map(ST);
@@ -474,7 +489,8 @@ const LIB = [
     ['Shoulder Brake', 'تنیس‌باز چهل‌وچندساله کنار فنس با یه کش سبک، دستش روی شونه'], ['Forearm Forge', 'پدل‌باز روی نیمکت، یه دمبل سبک روی زانو، به مچش نگاه می‌کنه'],
     ['Quiet Knee', 'زن شصت‌وچندساله پایین یه ردیف پله‌ی بیرونی، دست روی نرده، آماده']]]
 ];
-document.getElementById('lib').innerHTML = LIB.map(([en, faN, k, tileD, ws]) => `<article class="cat" style="--c:${K[k]}"><header><b>${faN} <bdi>· ${en}</bdi> · ${fa(ws.length)} تمرین</b><p>کاشی دسته: ${tileD}</p></header><ol>${ws.map(([n, d]) => `<li><bdi>${n.replace('&', '&amp;')}</bdi>${d}</li>`).join('')}</ol></article>`).join('');
+const PH1 = Object.fromEntries([...DAYS, ...CYC].map(r => [r[0], r[2]]));
+document.getElementById('lib').innerHTML = LIB.map(([en, faN, k, tileD, ws]) => `<article class="cat" style="--c:${K[k]}"><header><b>${faN} <bdi>· ${en}</bdi> · ${fa(ws.length)} تمرین، ${fa(ws.filter(([n]) => !SHARE[n]).length + 1)} عکس تازه</b><p>کارت دسته: ${tileD}</p></header><ol>${ws.map(([n, d]) => SHARE[n] ? `<li><bdi>${n.replace('&', '&amp;')}</bdi><span class="st re">همون عکس ${SHARE[n]}</span> ${PH1[SHARE[n]]}</li>` : `<li><bdi>${n.replace('&', '&amp;')}</bdi>${d}</li>`).join('')}</ol></article>`).join('');
 document.getElementById('copy').addEventListener('click', async () => { const b = document.getElementById('copy'); try { await navigator.clipboard.writeText(document.getElementById('brief').textContent); b.textContent = 'کپی شد'; } catch (e) { b.textContent = 'کپی نشد؛ متن رو انتخاب کن'; } setTimeout(() => { b.textContent = 'کپی متن'; }, 2500); });
 setW(w0);
 const ro = new ResizeObserver(() => chips()); ro.observe(document.getElementById('phones'));
