@@ -461,3 +461,27 @@ round, the whole app side by side.
 
 Next: round 16, his three new asks: the Crew page, the Coach tab's player notes, cycles, outcomes and how the cycles connect
 ("they go unnoticed"), and the big green monthly-goal and achievements card at the top of Progress.
+
+**Asked in round 16** (2026-12-08, board `board/crew16.py`, `coach17.py`, `prog18.py`, built by three helpers from my spec;
+today's screens captured read-only from the demo, the Crew with made-up people drawn by the app's own render functions):
+- **The Crew tab** (header pink): a (the same blocks tidied: this week, the race, four "this month" tiles, the Bell; half
+  today's 3,400 px) / b (people first: a row of today's faces like stories, ringed in the kind each trained; the weekly things
+  as one swipeable card strip, race, Amir's question, Amir's pick, the Open, plus an empty-week invite; the Bell as the main
+  body with moment tiles in kind tints; honours move to the month-end moment and Player Pages; about a third of today's
+  height; my pick) / c (three tabs: Feed, Board, Challenges). Also a Player Page in b (number tiles in kind tints, the week's
+  dots, trophies, a big Cheer button).
+- **Notes, cycles, outcomes and the road** (his "they go unnoticed"): a (all in the Coach tab: a pinned cycle card with the
+  road and outcomes, notes as tiles with "New") / b (each note comes to the athlete at its moment, on Home or the day: deload
+  in week 4, tempo on the first tempo day, rough days when the check-in is low; the Coach tab keeps them as a playbook with
+  a summary line and "New"; outcomes go to the Progress card; needs a "when" choice per note in Coach's Box; my pick) / c
+  (the road as a vertical journey: each cycle a stop with how it links to the next, the current stop with its aims, outcome
+  flags and its notes). Plus the table of when each note shows, and the five-cycle strip.
+- **The card at the top of Progress** (today: the green cycle cover, a separate goal card, achievements 800 px lower,
+  outcomes closed at the foot): a (one tall card, everything stacked) / b (the month's goal first, big, with its ring, then
+  three tiles: lifts up, new badges, outcomes; my pick) / c (a 2x2 scoreboard of big numbers). b is also drawn for no goal
+  set (the cycle's first aim takes the place), goal done, the last week, and the cycle done (an outcomes recap and Share).
+  All three on Progress's lilac, not green.
+- Seven new items in What I saw on the way (first-visit tip boxes push the cards down; no goal = a silent gap; cycle done
+  drops Amir's sentence and recaps nothing; a late goal becomes a second card; notes are long prose with no "new"; the
+  crew's "your page is here" card repeats; an empty week shows an empty race).
+

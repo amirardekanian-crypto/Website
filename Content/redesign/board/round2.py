@@ -17,6 +17,17 @@ import msg10 as M10
 import mot11 as M11
 import pic12 as P12
 import hdr13 as H13
+import importlib, types
+def _soft(name):
+    try:
+        return importlib.import_module(name)
+    except Exception as e:  # a helper's module mid-edit must not break the other sections
+        print('WARN', name, type(e).__name__, e)
+        m = types.ModuleType(name); m.R = None; m.CSS = ''; m.section = lambda *a, **k: ''
+        return m
+C16 = _soft('crew16')
+N17 = _soft('coach17')
+G18 = _soft('prog18')
 import re
 TODAY_G = [("msg-inbox.webp", "صندوق"), ("msg-coach.webp", "تب مربی"), ("msg-notes.webp", "یادداشت‌ها"), ("msg-week.webp", "یادداشت هفته"), ("msg-push.webp", "یادآورها")]
 TODAY_H = [("hab-ring.webp", "کارت امروز"), ("hab-page.webp", "صفحه‌ی عادت‌ها"), ("hab-start.webp", "بار اول")]
@@ -92,6 +103,20 @@ def tabbar(active, lang='en'):
     return '<nav class="tb">' + ''.join(
         f'<span class="tbi{" on" if i == active else ""}">{ic(n, 18)}{"<b>" + nm + "</b>" if i == active else ""}</span>'
         for i, (nm, n) in enumerate(zip(names, icons))) + '</nav>'
+
+CREW_SVG = '<path d="M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11Zm7.5-.5a2.6 2.6 0 1 0 0-5.2M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M15.5 14.2c2.4.1 4.3 1.8 4.9 4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'
+
+
+def tabbar5(active, lang='en'):
+    """The tab bar a crew member sees: Home, Progress, Library, Crew, Coach."""
+    names = ['Home', 'Progress', 'Library', 'Crew', 'Coach']
+    out = []
+    for i, nm in enumerate(names):
+        g = (f'<svg class="i iz" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">{CREW_SVG}</svg>' if nm == 'Crew'
+             else ic(['home', 'prog', 'lib', None, 'coach'][i], 18))
+        out.append(f'<span class="tbi{" on" if i == active else ""}">{g}{"<b>" + nm + "</b>" if i == active else ""}</span>')
+    return '<nav class="tb tb5">' + ''.join(out) + '</nav>'
+
 
 def pic(k, label, cls='', real=False, src='sample-1-gym'):
     """A picture slot. real=True uses a bright Codex sample picture (labelled as a sample)."""
@@ -353,6 +378,7 @@ def page():
     M11.R = sys.modules[__name__]
     P12.R = sys.modules[__name__]
     H13.R = sys.modules[__name__]
+    C16.R = N17.R = G18.R = sys.modules[__name__]
     plan_rows = ''.join(f'<tr><td><b>{a}</b><br><span class="ns">{b}</span></td><td class="n">{fa(str(n))}</td><td class="n">{fa(str(ph))}</td></tr>' for a, b, n, ph in PLAN)
     tot = sum(p[2] for p in PLAN)
     sw = ''.join(
@@ -380,7 +406,10 @@ def page():
 {M11.CSS}
 {P12.CSS}
 {SN.CSS}
-{H13.CSS}</style></head><body>{SPRITE}{I3.DEFS}{X5.DEFS}
+{H13.CSS}
+{C16.CSS}
+{N17.CSS}
+{G18.CSS}</style></head><body>{SPRITE}{I3.DEFS}{X5.DEFS}
 <div class="wrap">
 
 <h1>طراحی اپ، با رنگ‌های خودت</h1>
@@ -402,6 +431,9 @@ def page():
  <div><b>صدای تو مشکیه</b><span>یادداشت‌ها، دکمه‌ی i («چرا این حرکت») و نقطه‌ی یادداشت روی کارت، همه مشکی. رنگ‌ها مال تمرینن، مشکی مال تو.</span></div>
 </div>
 
+{C16.section()}
+{N17.section()}
+{G18.section()}
 {H13.section()}
 
 {P12.section()}
@@ -498,8 +530,10 @@ def page():
 <h2>قطعه‌های کنار گذاشته</h2>
 <p class="ns">اینا انتخاب نشدن ولی همین‌جا می‌مونن، اگه بعداً تیکه‌ای ازشون خواستی: کاشی‌های درخشان پالت ۲ · زرد سبز توپ از پالت ۳ · نوار رنگی بالای هر تب (مسیر B) · کاور بلند روز (مسیر C) · نیم‌دایره‌ی جلسه‌ها بالای خانه · رنگ‌های زمین آفتابی. صفحه‌ی پالت‌ها: <a href="https://claude.ai/artifact/PvKNMGNQwKZYRctoRrb4mk">سه پالت</a>.</p>
 
-<div class="ask"><h2>فعلاً سؤالی نیست</h2><ol>
- <li>عکس‌ها جواب گرفتن: محبوب‌هات ۱، ۵ و ۷. سؤال تازه‌ی Crew، تب Coach و کارت بالای Progress توی دور بعد میاد.</li>
+<div class="ask"><h2>سه سؤال</h2><ol>
+ <li><bdi>Crew</bdi>: a (همون بلوک‌ها، مرتب)، b (اول آدم‌ها) یا c (سه تب)؟</li>
+ <li>یادداشت‌ها و نقشه‌ی چرخه‌ها: a (همه توی تب Coach)، b (سر وقتش، جلوی چشم) یا c (نقشه‌ی راه)؟</li>
+ <li>کارت بالای <bdi>Progress</bdi>: a (همه‌چیز زیر هم)، b (اول هدف ماه) یا c (تابلوی امتیاز)؟</li>
 </ol><small>بعدی: آخرین دور، کل اپ کنار هم با همه‌ی انتخاب‌هات.</small></div>
 <div class="panel" style="margin-top:14px"><h3>برای بعد، هر وقت خواستی نظر بدی</h3><ol class="rules">
  <li>«let them be turned off» رو این‌طور خوندم: کلید «From Amir» اول روشنه و هر کسی می‌تونه خاموشش کنه. اگه منظورت این بود که اول خاموش باشه، بگو.</li>
@@ -512,7 +546,7 @@ if __name__ == '__main__':
     html = page()
     _n = iter(range(1, 99))
     html = re.sub(r'<h2>[۰-۹]+\. ', lambda m: '<h2>' + fa(str(next(_n))) + '. ', html)
-    with open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(OUT, os.environ.get('R2_OUT', 'index.html')), 'w', encoding='utf-8') as f:
         f.write(html)
     print('bytes', len(html.encode('utf-8')))
     for r in contrast_rows():
