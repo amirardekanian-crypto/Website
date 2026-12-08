@@ -28,7 +28,12 @@ def defs():
     return f'<svg width="0" height="0" style="position:absolute" aria-hidden="true">{out}</svg>'
 
 
+NATSRC = {'sample-1-gym': 'n2-gym-window', 'sample-3-track': 'n4-track-morning', 'sample-2-padel': 'n3-padel-club'}
+
+
 def picture(d, src, kind, obj, size=96, cls=''):
+    if d == 'a':
+        src = 'n1-overcast-tennis' if 'p12th' in cls else NATSRC.get(src, src)
     if d == 'c':
         return (f'<span class="p12p p12o aur lean-{kind} {cls}"><span class="aurl"></span><span class="p12ob">{I3.oc(obj, size)}</span></span>')
     flt = f' style="filter:url(#duo-{kind})"' if d == 'b' else ''
@@ -52,21 +57,21 @@ def same_three():
     """One picture, the moment's hero, three ways side by side."""
     cells = ''.join(f'<figure><div class="p12big">{picture(d, "sample-3-track", "pow", "trophy", 120)}'
                     f'<span class="p12bt"><small>Cycle 3</small><b>Cycle done</b></span></div><figcaption>{c}</figcaption></figure>'
-                    for d, c in [('a', 'a · واقعی و آفتابی'), ('b', 'b · دو رنگِ نوع تمرین'), ('c', 'c · شیء، بدون آدم')])
+                    for d, c in [('a', 'a · واقعی و طبیعی'), ('b', 'b · دو رنگِ نوع تمرین'), ('c', 'c · شیء، بدون آدم')])
     return f'<div class="p12same">{cells}</div>'
 
 
 def section():
     def opt(title, body_, pro, con, rec=False):
-        badge = '<span class="badge">پیشنهاد من</span>' if rec else ''
+        badge = '<span class="badge">انتخاب تو</span>' if rec else ''
         return f'<div class="opt{" rec" if rec else ""}"><div class="ol"><b>{title}</b>{badge}</div>{body_}<p><b>+</b> {pro}</p><p><b>−</b> {con}</p></div>'
     tot = sum(p[2] for p in R.PLAN)
-    return (defs() + '<h2>۳. حال‌وهوای عکس‌ها: سه راه</h2>'
+    return (defs() + '<h2>۴. عکس‌ها: انتخاب تو a، طبیعی نه آفتابی</h2>'
             '<p class="ns">آخرین سؤالِ قبل از ساختن عکس‌ها. امروز عکس‌های اپ سبز و تقریباً سیاهن و هیچ آدمی توشون نیست. '
             'طرح تازه یه کست شش‌نفره‌ی ساختگی داره و حدود ' + R.fa(str(tot)) + ' عکس. هنوز هیچی ساخته نشده: a همون سه نمونه‌ی دور ۲ است، '
             'b همون نمونه‌ها با دو رنگِ نوع تمرین (با یه فیلتر روی بورد)، c شیءهای براقِ آیکون‌ها، بزرگ. هر سه روی همون خانه.</p>'
             '<div class="three">'
-            + opt('a · واقعی و آفتابی', frame('a'),
+            + opt('a · واقعی و طبیعی', frame('a'),
                   'زنده‌ترین و نزدیک‌ترین به حس بازی: نور طبیعی، زمین و باشگاه واقعی، آدم‌هایی که بازیکن خودش رو توشون می‌بینه. '
                   'رنگِ نوع تمرین از هاله‌ی دور عکس میاد، پس عکس آزاده رنگ خودش رو داشته باشه.',
                   'از همه سخت‌تر برای یکدست نگه داشتن؛ هر عکس باید با کست و نور یکی بخونه.', True)
@@ -77,6 +82,7 @@ def section():
                   'همون زبان آیکون‌هایی که انتخاب کردی، بزرگ. هیچ صورتی نیست، پس هیچ خطری از شباهت به آدم واقعی هم نیست؛ ساختنش هم از همه کمتره.',
                   'آدم نداره؛ برای اپی که مربی و بازیکن‌ها قلبشن، سردترینه.')
             + '</div>'
+            + natural_panel() +
             '<div class="panel f4after"><h3>یه عکس، سه جور: لحظه‌ی «چرخه تموم شد»</h3>'
             '<p class="ns">بزرگ‌ترین جایی که یه عکس دیده می‌شه، کنار هم.</p>'
             f'{same_three()}</div>'
@@ -86,6 +92,21 @@ def section():
             '<li>عکس هیچ‌وقت حرکت ورزشی رو آموزش نمی‌ده؛ اون کار ویدیوی خودته.</li>'
             '<li>ساختن آخر از همه، وقتی تو بگی، و اول با چند نمونه.</li>'
             '<li>عکس خودت همه‌جا با رنگ طبیعی (بخش «چیزهایی که توی راه دیدم»).</li></ul></div>')
+
+
+NAT = [('n1-overcast-tennis', 'ابری، بیرون', 'تنیس روی زمین سخت، آسمون خاکستری، نور پخش و یکدست.'),
+       ('n2-gym-window', 'نور پنجره', 'باشگاه، فقط نور روز از پنجره‌های بلند، بین دو ست.'),
+       ('n3-padel-club', 'چراغ‌های باشگاه', 'پدل سرپوشیده، شب، زیر چراغ‌های سفید خود باشگاه.'),
+       ('n4-track-morning', 'صبح زود، خاکستری', 'پیست دوومیدانی، صبح ابری، نفس توی هوای سرد.')]
+
+
+def natural_panel():
+    cells = ''.join(f'<figure class="p12n"><img src="img/{f}.webp" alt="" loading="lazy"><figcaption><b>{n}</b>{t}</figcaption></figure>' for f, n, t in NAT)
+    old = ''.join(f'<img src="img/{f}.webp" alt="" loading="lazy">' for f in ('sample-1-gym', 'sample-2-padel', 'sample-3-track'))
+    return ('<div class="panel f4after p12nat"><h3>چهار نمونه‌ی تازه: طبیعی، نه آفتابی</h3>'
+            '<p class="ns">همون a، با حرف تو: نور طبیعی، بدون آفتاب طلایی. هر کدوم یه جور نور طبیعیه، با آدم‌های ساختگی. '
+            'زیرشون نمونه‌های آفتابی دور ۲ برای مقایسه.</p>'
+            f'<div class="p12ns">{cells}</div><div class="p12old"><small>دور ۲، آفتابی (کنار گذاشته)</small>{old}</div></div>')
 
 
 CSS = '''
@@ -115,4 +136,10 @@ CSS = '''
 .p12big .p12p{position:absolute;inset:0}
 .p12big:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.5),transparent 50%)}
 .p12bt{position:absolute;left:16px;bottom:14px;z-index:2;color:#fff;display:flex;flex-direction:column}.p12bt small{font-size:12px;font-weight:600}.p12bt b{font-size:24px;font-weight:600}
+.p12ns{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media (max-width:760px){.p12ns{grid-template-columns:1fr}}
+.p12n{margin:0}.p12n img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:18px;display:block}
+.p12n figcaption{font-size:13px;color:var(--mut);margin-top:6px;line-height:1.7}.p12n figcaption b{color:var(--ink);margin-left:6px}
+.p12old{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}.p12old small{font-size:12.5px;color:var(--mut);margin-left:6px}
+.p12old img{width:120px;aspect-ratio:3/2;object-fit:cover;border-radius:10px;opacity:.8}
 '''

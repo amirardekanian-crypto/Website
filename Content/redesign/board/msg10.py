@@ -91,7 +91,7 @@ def thread():
 def dir_b():
     head = (f'<div class="m10ch">{amir("big")}<span class="m10ct"><b>Amir</b><small>Your coach</small></span></div>')
     bar = f'<div class="m10reply">{R.ic("coach", 16)}Reply on WhatsApp</div>'
-    return frame(head + keep_shelf() + thread() + bar, 'm10-b', 'recov')
+    return frame(head + keep_shelf() + thread() + bar, 'm10-b', 'str')
 
 
 # ---------------- c · one bell ----------------
@@ -136,7 +136,7 @@ def coach_top():
     how = '<div class="m10how"><b>How the app works</b><span class="m10chv">›</span></div>'
     peek = (day('Mon 30 Nov') + f'<div class="m10cyc">{R.pic("pow", "", "m10pic", True, "sample-2-padel")}'
             '<span class="m10cyt"><small>Cycle 3 · 30 Nov to 4 Jan</small><b>Whip Crack</b></span></div>')
-    return frame(head + wa + keep + how + f'<div class="m10peek">{peek}</div>', 'm10-top', 'recov')
+    return frame(head + wa + keep + how + f'<div class="m10peek">{peek}</div>', 'm10-top', 'str')
 
 
 # ---------------- notifications, the same in all three ----------------

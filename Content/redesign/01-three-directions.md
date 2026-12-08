@@ -354,3 +354,23 @@ teaching an exercise, generation last and only when Amir says, starting with a f
 says no people in program.html's pictures; the redesign's cast replaces that rule once Amir picks. Three new items in What I
 saw on the way, marked as mine to fix in the build: his photo tinted green on the Coach tab; the word COACH printed on his
 photo; the Next up picture nearly black under its green wash. Next round: the last one, the whole app side by side.
+
+**15. Round 12 answer and a new note** (2026-12-08): *"i like A but i dont want the pictures to be sunny, i want them natural.
+wanna generate a few to see what i like?"* Then, on a screenshot of the Home header: *"this header at top of the pages, they
+are 3-4 colors, i want them in single color, maybe different screens should have different headers. but its like rainbow, it
+doesnt look professional."*
+
+- **Pictures a, natural not sunny.** Four new Codex samples on his ChatGPT plan (originals in `C:\Users\Amir\.codex\generated_images\`,
+  board copies `img/n1..n4-*.webp`), one kind of natural light each, made-up people, no logos: n1 an outdoor hard court on an
+  overcast day; n2 a gym lit only by tall windows on a cloudy day; n3 an indoor padel club at night under its own white lights;
+  n4 an athletics track on a grey morning (a tennis racket lies on the grass there, out of place: remade if he picks it). The
+  prompt tail that worked: "natural true-to-life colour, soft even light, no golden hour, no sunshine, no sun flare, no orange
+  glow, not glossy, not staged, like a candid documentary sports photo". Round 2's sunny samples are set aside. a's Home frame
+  on the board now uses the natural ones; b and c stay in the parts bin.
+- **One colour per header.** The four-blob glow (orange, pink, lilac, blue) is gone from the whole board. Each screen has one
+  colour: Home orange, Progress lilac, Library sky blue, Coach indigo, a training day its kind's colour, a moment its own;
+  dark mode the same colour, fainter. Asked how the one colour sits: a (one soft glow from the top corner) / b (a straight
+  fade from the top into the page, no blobs; recommended, and the board's default meanwhile) / c (a rounded solid band).
+
+**Asked in round 13:** the header a, b or c; and which of the four natural lights (or which together). Next: the last round,
+the whole app side by side.
