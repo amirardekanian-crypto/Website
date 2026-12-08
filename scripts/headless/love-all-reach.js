@@ -175,9 +175,9 @@ const DRAWN = {
  "share@320": ".hl-ph-z 288x16",
  "share@360": ".hl-ph-z 320x16",
  "share@390": ".hl-ph-z 350x16",
- "crewSwitches@320": "#hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24",
- "crewSwitches@360": "#hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24",
- "crewSwitches@390": "#hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24",
+ "crewSwitches@320": "#hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24",
+ "crewSwitches@360": "#hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24",
+ "crewSwitches@390": "#hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24",
  "moments@320": ".mo-reply 110.5x25, .mo-reply 110.5x25",
  "moments@360": ".mo-reply 110.5x25, .mo-reply 110.5x25",
  "moments@390": ".mo-reply 110.5x25, .mo-reply 110.5x25"
