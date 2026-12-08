@@ -428,12 +428,14 @@ as well as cycles"* and *"keep generating and learn from them untill you are don
 showing the move mid-repetition, for Library, day and cycle pictures: **the picture shows the move**, mid-rep, good technique,
 the kit in full view.
 
-**Made (scratch, not in the repo yet):** 29 Library pictures (one per workout in the order the stage 6 Library needs), 11
+**Made, and in `assets/art/` since Amir's *"im ok with them / prepare for app"* (the same day):** 29 Library pictures (one per workout in the order the stage 6 Library needs), 11
 day pictures (lower, upper, core, power, conditioning, full body, recovery, two of a kind where the app rotates) and 4 cycle
 pictures (bedrock, armour, engine, spring), plus two tests (serve-armour, low-and-wide). Originals, briefs, each picture's cut
-(`cuts.json`) and the sheet tool: `%USERPROFILE%\OneDrive\Pictures\AA redesign pictures 2026-12-08\move-round\`. They
-replace nothing until Amir picks them; then each is exported at its cut as a new `-vN` file (900 × 450 Library, 1200 × 600
-days and cycles), logged in `pictures/LOG.md` and `prompts.json`, and wired in stage 6 (Library) and stage 9 (days, cycles).
+(`cuts.json`) and the sheet tool: `%USERPROFILE%\OneDrive\Pictures\AA redesign pictures 2026-12-08\move-round\`. They are new files beside the old ones (31 `workouts/`, including the two tests, 11 `days/*-v2`, 4 `cycles/*-v3`;
+every path, cut, face box and size in [`pictures/LOG.md`](pictures/LOG.md) → *The move round*, the briefs in `prompts.json`
+as `<ID>-move`), and the app shows none of them until its map names them. **To wire:** days and cycles, point `APP_ART` in
+`program.html` at the new names and faces (`dayArtPick()` builds `<kind>-<a|b>-v1`, so the day files need a per-file version:
+`power-b`, `conditioning-b`, `fullbody-a` and `default-*` stay `-v1`); workouts, stage 6 reads `workouts/<id>-vN`.
 
 **Remade when close or unsure** (Amir: *"if you are unsure or if the images are too close, generate another and see if you
 like it"*): lights-out became child's pose (it was legs up the wall, final-whistle's twin), spring became a first step out of

@@ -104,3 +104,61 @@ name so it points the map at it. `library/*`, `workouts/*` and `start/*` are not
 - W42-r1: near-twin of W39 (bench, rubbing the forearm) in the same Care list
 - D4-r1: effort round 2026-12-08: a startled, wide-eyed face
 - C3-r1: effort round 2026-12-08: the head at the very top of the frame
+
+## The move round (2026-12-08): pictures that show the move
+
+Amir: *"the same thing applies to my day cards, because it should kind of shows what we are gonna train"*, then, looking at all of
+them, *"im ok with them / prepare for app"*. Each picture shows its own move mid-repetition with its kit (the rules and lessons:
+[`../03-pictures.md`](../03-pictures.md) → *The move round*). **New files beside the old ones, nothing overwritten and nothing
+re-pointed yet**: the app shows them once its map names them (days and cycles: `APP_ART` in `program.html`; workouts: stage 6).
+Cut: a fraction is where the full-width 2:1 band sits (0 top, 1 bottom); `[x, y, w]` is a window in the 1536 × 1024 original.
+Originals, briefs and `cuts.json`: `%USERPROFILE%\OneDrive\Pictures\AA redesign pictures 2026-12-08\move-round\`.
+
+| ID | File (in `assets/art/`) | Cut | Face | KB | Note |
+|---|---|---|---|---:|---|
+| W12 | `workouts/braking-and-cuts-v1.webp` | 0.5 |  | 33.9 |  |
+| W1 | `workouts/full-body-power-v1.webp` | 0.5 |  | 30.5 |  |
+| W3 | `workouts/bodyweight-band-strength-v1.webp` | 0.5 |  | 34.4 |  |
+| W4 | `workouts/bodyweight-strength-v1.webp` | 0.5 |  | 33.3 | busy background, softened 0.6 |
+| W5 | `workouts/trunk-and-rotation-v1.webp` | 0.4 |  | 34.7 |  |
+| W14 | `workouts/engine-builder-v2.webp` | 0.35 |  | 32.8 |  |
+| W16 | `workouts/bodyweight-intervals-v2.webp` | 0.5 |  | 33.0 |  |
+| W19 | `workouts/long-rally-intervals-v1.webp` | 0.4 |  | 29.0 |  |
+| W20 | `workouts/repeat-effort-v1.webp` | 0.5 |  | 32.8 |  |
+| W10 | `workouts/landing-and-springs-v2.webp` | 0.5 |  | 34.8 | busy background, softened 0.6 |
+| W21 | `workouts/daily-flow-v2.webp` | 0.5 |  | 33.7 |  |
+| W23 | `workouts/everyday-mobility-v1.webp` | 0.3 |  | 33.5 |  |
+| W25 | `workouts/thoracic-and-shoulder-v1.webp` | 0.5 |  | 28.7 |  |
+| W26 | `workouts/ankles-and-calves-v2.webp` | [120,190,1340] |  | 47.7 | window cut, the person smaller than the rest; 47.7 KB (dense foliage, softened, over the 35 KB cap) |
+| W27 | `workouts/reset-roll-v2.webp` | 0.5 |  | 33.6 |  |
+| W28 | `workouts/static-stretch-v2.webp` | 0.05 |  | 34.6 |  |
+| W29 | `workouts/between-matches-v1.webp` | 0.3 |  | 33.3 |  |
+| W30 | `workouts/travel-holds-v2.webp` | 0.3 |  | 29.1 |  |
+| W32 | `workouts/evening-release-v2.webp` | 0.5 |  | 34.5 |  |
+| W33 | `workouts/day-after-match-v1.webp` | 0.1 |  | 34.2 | busy background, softened 0.6 |
+| W34 | `workouts/post-competition-v2.webp` | 0.3 |  | 33.2 |  |
+| W36 | `workouts/pre-sleep-v2.webp` | 0.5 |  | 33.6 | second try: child's pose (the first was legs up the wall, a twin of Final Whistle) |
+| W37 | `workouts/lower-back-v2.webp` | 0.5 |  | 28.1 |  |
+| W38 | `workouts/morning-back-v2.webp` | 0.5 |  | 28.6 |  |
+| W39 | `workouts/racket-arm-v2.webp` | 0.2 |  | 30.9 |  |
+| W40 | `workouts/back-under-load-v2.webp` | 0.0 |  | 34.2 | second try: the dowel along the spine, touching head, upper back and tailbone |
+| W41 | `workouts/shoulder-endurance-v2.webp` | 0.0 |  | 32.6 |  |
+| W42 | `workouts/forearm-loading-v2.webp` | 0.5 |  | 33.5 |  |
+| W43 | `workouts/knee-and-achilles-loading-v2.webp` | [90,180,1340] |  | 29.6 | window cut, the person smaller than the rest; softened 0.6 |
+| W2 | `workouts/push-pull-pump-v1.webp` | 0.15 |  | 31.7 | the first move test |
+| W22 | `workouts/hips-and-groin-v2.webp` | 0.4 |  | 34.5 | the second move test; softened 0.6 |
+| D7 | `days/conditioning-a-v2.webp` | 0.5 | 0.55, 0.22, 0.3 | 47.5 |  |
+| D9 | `days/core-a-v2.webp` | 0.2 | 0.79, 0.52, 0.26 | 47.9 |  |
+| D1 | `days/lower-a-v2.webp` | 0.5 | 0.49, 0.18, 0.3 | 49.8 |  |
+| D5 | `days/power-a-v2.webp` | 0.05 | 0.51, 0.14, 0.26 | 53.9 |  |
+| D3 | `days/upper-a-v2.webp` | 0.0 | 0.475, 0.15, 0.26 | 52.1 | busy background, softened 0.6 |
+| D10 | `days/core-b-v2.webp` | 0.5 | 0.725, 0.24, 0.3 | 58.2 | busy background, softened 0.6 |
+| D2 | `days/lower-b-v2.webp` | 0.5 | 0.53, 0.26, 0.26 | 53.1 | busy background, softened 0.6 |
+| D11 | `days/recovery-a-v2.webp` | 0.5 | 0.76, 0.32, 0.28 | 52.2 |  |
+| D12 | `days/recovery-b-v2.webp` | 0.5 | 0.475, 0.19, 0.26 | 52.5 |  |
+| D14 | `days/fullbody-b-v2.webp` | 0.0 | 0.41, 0.13, 0.26 | 48.6 |  |
+| D4 | `days/upper-b-v2.webp` | 0.0 | 0.44, 0.36, 0.26 | 37.9 |  |
+| C1 | `cycles/bedrock-v3.webp` | 0.45 | 0.475, 0.21, 0.26 | 45.5 |  |
+| C4 | `cycles/armour-v3.webp` | 0.1 | 0.46, 0.12, 0.24 | 53.4 |  |
+| C8 | `cycles/engine-v3.webp` | 0.0 | 0.49, 0.12, 0.24 | 52.8 |  |
+| C6 | `cycles/spring-v3.webp` | 0.25 | 0.54, 0.13, 0.26 | 49.5 | second try: first step out of the split step (the first was a lateral bound, a twin of Hard Stop) |
