@@ -1,6 +1,6 @@
 ---
 name: image
-description: Generate pictures for Amir's apps and brand with the connected Higgsfield MCP. FIRST look at what we already have and reuse it (mirror, re-crop, bench, unused candidates), and only then generate what is still missing. Covers prompt craft, the exact settings and real prices, judging a candidate through the destination's own scrim and crop, checking the whole set for near-twins, grading to the house look, and shipping. Use whenever Amir asks for app art, a cover, a banner, a still for a reel or carousel, or replacing a picture. Read it before writing a single prompt.
+description: Generate pictures for Amir's apps and brand. The redesigned athlete app's pictures (days, cycles, Library) with Codex on his ChatGPT plan (Route B), everything else with the connected Higgsfield MCP. FIRST look at what we already have and reuse it (mirror, re-crop, bench, unused candidates), and only then generate what is still missing. Covers prompt craft, the exact settings and real prices, judging a candidate through the destination's own scrim and crop, checking the whole set for near-twins, grading to the house look, and shipping. Use whenever Amir asks for app art, a cover, a banner, a still for a reel or carousel, or replacing a picture. Read it before writing a single prompt.
 ---
 
 # Generating pictures — AA Performance
@@ -71,12 +71,12 @@ parallel session) instead of generated.
 
 | House | Folder | Spec to read first | The look |
 |---|---|---|---|
-| **program.html** (athlete app) | `assets/art/` | `IMAGES.md` §0 | Green-black shadows, cream highlights, clay the only saturated colour. **No people at all** (hands and feet at most). Subject on the **RIGHT** — English UI text sits left. |
+| **program.html** (athlete app, the redesign, 2026-12) | `assets/art/` | `Content/redesign/03-pictures.md` | **Route B below.** Real people, natural daylight colour, no grade; one piece of clothing in the training kind's colour; every picture shown as a 2:1 strip. Day, cycle and Library pictures **show the move** (mid-rep, good form, the kit in view). The old green-black, no-people look (`IMAGES.md` §0) is retired. |
 | **Course app** (`/tennis/app/`) | `assets/tps/` | `[[tps-art-direction]]` memory + `FARSI-PRODUCTS.md` | Same grade. Faces **turned away** allowed. Subject on the **LEFT** — the app is RTL, so Farsi titles sit right and bottom. No generated children. |
 | **AA Proof** (deleted 2026-12-01) | Proof's own art, history only | `[[proof-image-generation]]` memory | **Lavender/violet, NOT green/clay.** Do not apply the brand grade here. |
 
-Rules that hold in both app houses: **no text, no numbers, no logos.** Never depict
-exercise form. Clay `#C7552F` is the accent (`Content/DESIGN_SYSTEM.md`). A still for a reel, carousel or
+Rules that hold in both app houses: **no text, no numbers, no logos.** The course app still never depicts
+exercise form; the redesigned athlete app now does (Route B). Clay `#C7552F` is the accent (`Content/DESIGN_SYSTEM.md`). A still for a reel, carousel or
 ad keeps the no text, numbers or logos rule too. No colour is banned, in app art or in content (Amir, 2026-12-03,
 `docs/rules/design.md`). A tennis ball can be its own yellow.
 
@@ -267,6 +267,49 @@ Write one before the next round there rather than re-deriving the numbers; the c
 
 ---
 
+## Route B — Codex, for the athlete app's pictures (2026-12)
+
+Every redesign picture (days, cycles, Library, sign-in) is made with **Codex on Amir's ChatGPT plan**, not Higgsfield
+credits (`[[reference-codex-image-generation]]` memory). He asked for these rounds himself (*"keep generating and learn from
+them untill you are done"*, 2026-12-08), so the standing rule above is about Higgsfield credits; still generate only for a
+set he asked for. The plan, the shot list, the cast and every past lesson: `Content/redesign/03-pictures.md` (read *How each
+picture is made*, *What Codex taught* and *The move round* before the first prompt).
+
+**Tools** (`tools/codex/`, copy them into a scratch folder and work there, never in the repo):
+
+| File | Use |
+|---|---|
+| `example-brief.txt` | A whole brief that passed: copy it, change the four last lines |
+| `run.sh` | `bash run.sh name1 name2 ...` makes `<name>.png` from `<name>.ask`, four at a time, skipping any that exist. Run it in the background; one picture takes 1-3 minutes |
+| `sheet.py` | `python sheet.py out.png file[:cut] ...` the original beside the strip the app will show. With no cut it reads `cuts.json` |
+| `compare.py` | `python compare.py out.png days/lower-a-v1.webp=new.png ...` the live picture beside the new one at its cut (Amir: "are the day cards better now?") |
+
+**One picture:** a brief `<name>.txt` (the BRIEF paragraph, then `Exercise:`, `Who:`, `Setting:`, `App colour:`) and a
+`<name>.ask` holding only: *Read the file <name>.txt in this folder: it is an image brief. Use your image generation tool to
+make ONE image that follows it exactly, save it as <name>.png in this folder, and change nothing else.* The prompt goes on
+stdin (`codex.cmd exec -s workspace-write --skip-git-repo-check -C . -`); typed on the command line, cmd splits it.
+Codex returns 1536 × 1024.
+
+**The brief must say:**
+1. **The move, as a coach would check it:** the exact position mid-rep, what touches the floor (lying moves), how the kit sits
+   on the body (a dowel "flat along her back, touching the back of the head, between the shoulder blades and the tailbone").
+2. **The camera distance and the person's size:** "three or four metres away; the person fills about two thirds of the height,
+   the head well clear of the top edge". Without it, a tiny person in a big room.
+3. **Who** from the cast (P1-P12, each at most three times in a set), the **place** (at most three times), the kind's
+   **colour**, and the poses already made that it must not copy.
+4. The hard rules in the example (daytime, true colour, no logos or stripes on shoes, no text, nobody looks into the camera,
+   correct anatomy, an everyday person carries no racket).
+
+**Judge:** in batches of 8-14, `sheet.py` every batch. Choose each picture's cut by eye and write it in `cuts.json`: a fraction
+(0 = the top, 0.5 = the middle) or, when the person came out small, a window `[x, y, w]` in the original's pixels, w at least the
+file's width (900 Library, 1200 days and cycles). Every sheet shows the recorded cut, never the middle. Remake what fails;
+then a whole-set sheet in app order for near-twins (they are only ever seen there). If unsure, or two are close, make another
+and compare (Amir, 2026-12-08: *"if you are unsure or if the images are too close, generate another and see if you like it"*).
+
+**Keep:** originals, briefs and `cuts.json` go to `%USERPROFILE%/OneDrive/Pictures/AA redesign pictures <date>/`, outside the
+repo. A picture already wired is never overwritten: export at its cut as a new `-vN` webp, then log it in
+`Content/redesign/pictures/LOG.md` and `prompts.json`.
+
 ## Learned the hard way — append here
 
 Add a dated line whenever a round teaches something. This section is the reason the skill exists.
@@ -327,3 +370,11 @@ Add a dated line whenever a round teaches something. This section is the reason 
   it on the page's own background. Line art is a trap for tracing (its lines never close). Every
   figure came out male whatever the prompt said. Amir's viewer blocks JavaScript: a preview sent with
   SendUserFile must work on radio buttons and CSS alone.
+
+- **2026-12-08 (Route B, the move round: 29 Library, 11 day, 4 cycle pictures)** — A 2:1 strip keeps only the middle two thirds
+  of a 3:2 picture: "fill the frame" put heads at the very top, "inside the middle sixty percent" made people tiny. Ask for "the
+  top of the head about one fifth down, the feet one fifth up", and rescue a small person with a window cut instead of a third roll.
+- **2026-12-08** — About a third of each batch needed one remake; the fixes were always the brief's distance, contacts or kit,
+  never luck. Amir caught a sheet that showed the middle cut instead of the chosen one: record every cut, and sheets read it.
+- **2026-12-08** — Shown side by side with the resting pictures they replace, the move pictures say what the day trains; that,
+  not prettiness, is what Amir asked of day and cycle cards.
