@@ -1,0 +1,21 @@
+{
+  "area": "The session itself (redesign stage 3b, 2026-12-08): the bar during a session, the rest sheet, one set at a time, the finish screen, the screen after Done. New lines are formal شما (docs/rules/farsi-app.md); a line that replaces one in a list written in تو keeps تو. Drafts until Amir has read them (Farsi reader).",
+  "exact": {
+    "Done · start rest ✓": "تمام · شروع استراحت ✓",
+    "Tap again to clear today’s sets": "برای پاک کردن ست‌های امروز، دوباره بزنید",
+    "Swipe down to keep training. The time keeps going.": "برای ادامهٔ تمرین، صفحه را پایین بکشید. زمان ادامه دارد.",
+    "1 = very easy": "1 = خیلی راحت",
+    "10 = maximum effort": "10 = بیشترین شدت",
+    "min": "دقیقه",
+    "kg lifted": "کیلو وزنه",
+    "Fold the rest. It keeps running": "استراحت را ببندید. زمان ادامه دارد",
+    "Open the rest timer": "باز کردن زمان استراحت",
+    "How hard was it": "چقدر سخت بود"
+  },
+  "patterns": [
+    ["Stopped at (\\d+) of (\\d+) sets", "توقف بعد از {n1} ست از {n2} ست"],
+    ["Session duration (\\d+:\\d\\d(?::\\d\\d)?)", "مدت جلسه $1"],
+    ["of (\\d+:\\d\\d)", "از $1"],
+    ["Last time: (.+)", "دفعهٔ قبل: $1"]
+  ]
+}

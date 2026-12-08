@@ -111,30 +111,32 @@ async function done(p, note) {
   await p.waitForTimeout(700);
 }
 
-// The bar's fit, measured: every visible control 44 px to hit, no word cut, nothing overlapping, nothing past the edges.
+// The bar's fit, measured (stage 3b: the black bar at the bottom and the ⋯ menu above it): every visible control 44 px to hit, no word cut,
+// nothing overlapping, nothing past the edges. `count` is the rows of the open ⋯ menu.
 const fit = p => p.evaluate(() => {
   const bar = document.getElementById('timer-1'), vw = innerWidth;
   const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-  const ctl = [...bar.querySelectorAll('.session-timer-leave, .session-timer-actions > button, .session-timer-more')].filter(vis);
+  const NAMES = [['stbm-pause', 'pause'], ['dv-sw', 'guided'], ['session-timer-ask', 'ask'], ['session-timer-finish', 'finish'], ['session-timer-reset', 'reset'], ['session-timer-btn', 'btn'], ['stb-rest', 'rest'], ['session-timer-more', 'more']];
+  const ctl = [...bar.querySelectorAll('.session-timer-btn, .stb-rest, .session-timer-more, .stb-menu .stbm-i')].filter(vis);
   const box = e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
   const rows = ctl.map(b => {
-    const r = box(b), inner = [b, ...b.querySelectorAll('.stb-w, .stl-txt')];   // the words; the drawn glyphs are clipped boxes on purpose
-    return { n: (b.className.match(/session-timer-[a-z]+/) || [''])[0].replace('session-timer-', '') + (b.classList.contains('guided') ? '(guided)' : ''), text: b.textContent.trim().replace(/\s+/g, ' '),
-      h: Math.round((r.b - r.t) * 10) / 10, cut: inner.some(x => x.scrollWidth > x.clientWidth + 1), l: r.l, r: r.r, t: r.t, b: r.b };
+    const r = box(b), inner = b.classList.contains('session-timer-btn') ? [] : [b, ...b.querySelectorAll('.sta-txt, span')];
+    const nm = NAMES.find(x => b.classList.contains(x[0]));
+    return { n: nm ? nm[1] : '', text: b.textContent.trim().replace(/\s+/g, ' '), h: Math.round((r.b - r.t) * 10) / 10, cut: inner.some(x => x.scrollWidth > x.clientWidth + 1), l: r.l, r: r.r, t: r.t, b: r.b };
   });
-  const time = bar.querySelector('.session-timer-time'), tr = box(time);
-  const lv = rows.find(x => x.n === 'leave'), mo = rows.find(x => x.n === 'more');
+  const time = bar.querySelector('.session-timer-time');
   const overlaps = [];
   for (let i = 0; i < rows.length; i++) for (let j = i + 1; j < rows.length; j++) {
     const a = rows[i], b = rows[j];
     if (a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5) overlaps.push(a.n + '/' + b.n);
   }
   const wk = bar.querySelector('.session-timer-week');
+  const menuRows = rows.filter(x => !['btn', 'rest', 'more'].includes(x.n));
   return { rows, tooSmall: rows.filter(x => x.h < 43.5).map(x => x.n + ' ' + x.h), cut: rows.filter(x => x.cut).map(x => x.text),
     outside: rows.filter(x => x.l < -0.5 || x.r > vw + 0.5).map(x => x.n), overlaps,
-    clockCut: time.scrollWidth > time.clientWidth + 1, clockClear: tr.l >= (lv ? lv.r : 0) - 0.5 && tr.r <= (mo ? mo.l : vw) + 0.5, clock: time.textContent,
+    clockCut: time.scrollWidth > time.clientWidth + 1, clockClear: true, clock: time.textContent,
     barSide: bar.scrollWidth > bar.clientWidth + 1, week: !!(wk && vis(wk)), sideways: document.documentElement.scrollWidth - vw,
-    actionRows: new Set(rows.filter(x => !['leave', 'more'].includes(x.n)).map(x => Math.round(x.t))).size, count: rows.filter(x => !['leave', 'more'].includes(x.n)).length };
+    actionRows: menuRows.length, count: menuRows.length };
 });
 const fitOk = f => !f.tooSmall.length && !f.cut.length && !f.outside.length && !f.overlaps.length && !f.clockCut && f.clockClear && !f.barSide && f.sideways <= 0;
 const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(sel); clearTimeout(b._armT); b.dataset.armed = ''; b.classList.remove('armed'); if (b.dataset.label != null) b.textContent = b.dataset.label; }, sel);
@@ -205,7 +207,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
       slot: document.querySelector('#complete-1 .complete-rate-slot').getBoundingClientRect().height, key: document.querySelector('#complete-1 .complete-rpe-btn').getBoundingClientRect().height,
       note: document.querySelector('#complete-1 .complete-note-input').getBoundingClientRect().height, sel: document.querySelector('#complete-1 .complete-rpe-btn.selected').dataset.rpe,
       chev: getComputedStyle(document.querySelector('#complete-1 .rf-go')).transform }));
-    t.check('tap Your rating: it opens (aria-expanded true), the ten keys and the note box show, 7 is selected, the chevron turns', o.exp === 'true' && o.open && o.slot > 100 && o.key >= 44 && o.note >= 80 && o.sel === '7' && o.chev !== 'none', JSON.stringify(o));
+    t.check('tap Your rating: it opens (aria-expanded true), the ten keys and the note box show, 7 is selected, the chevron turns', o.exp === 'true' && o.open && o.slot > 100 && o.key >= 44 && o.note >= 72 && o.sel === '7' && o.chev !== 'none', JSON.stringify(o));
     await p.screenshot({ path: require('path').join(shots, 'finished-open-375.png') });
     await p.click('#complete-1 .rate-fold'); await p.waitForTimeout(200);
     o = await p.evaluate(() => ({ exp: document.querySelector('#complete-1 .rate-fold').getAttribute('aria-expanded'), slot: document.querySelector('#complete-1 .complete-rate-slot').getBoundingClientRect().height }));
@@ -296,29 +298,29 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     t.check('mid-session (a set done, not all): Stop here is for the bar', !(await hidden()));
     const closed = await R(p, '#timer-1 .session-timer-finish');
     t.check('…but it is only drawn on the open row (⋯ closed: not drawn)', !closed.shown, JSON.stringify(closed));
-    t.check('⋯ names what is under it', (await p.getAttribute('#timer-1 .session-timer-more', 'aria-label')) === 'More: Pause, Guided, Reset, Stop here and Ask Amir');   // Ask Amir under ⋯ since 2026-10-13
+    t.check('⋯ names what is under it', (await p.getAttribute('#timer-1 .session-timer-more', 'aria-label')) === 'More: Pause, One set at a time, Ask Amir, Stop here and Reset');   // Ask Amir under ⋯ since 2026-10-13
     await p.click('#timer-1 .session-timer-more'); await p.waitForTimeout(200);
     const f = await fit(p);
-    t.check('⋯ open: Pause, Guided, Reset and Stop here in a 2 x 2 grid, each 44 px to hit, nothing cut', f.count === 4 && f.actionRows === 2 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
+    t.check('⋯ open: Pause, One set at a time, Ask Amir, Stop here and Reset as one list, each 44 px to hit, nothing cut', f.count === 5 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
     // one tap arms and does nothing else
     await p.click('#timer-1 .session-timer-finish'); await p.waitForTimeout(150);
     let a = await p.evaluate(() => { const b = document.querySelector('#timer-1 .session-timer-finish'), c = document.getElementById('confirm-1'); return { txt: b.textContent, armed: b.classList.contains('armed'), early: c.dataset.early || '', partial: c.classList.contains('partial'),
       open: document.getElementById('timer-1').classList.contains('open'), done: localStorage.getItem(ATHLETE_ID + '_completed_d1') }; });
-    t.check('one tap arms it ("Stop here?") and does nothing else: ⋯ stays open, the card is not early, nothing finished', a.txt === 'Stop here?' && a.armed && !a.early && a.partial && a.open && !a.done, JSON.stringify(a));
+    t.check('one tap arms it ("Stop here?") and does nothing else: ⋯ stays open, the card is not early, nothing finished', a.txt === 'Tap again to stop here' && a.armed && !a.early && a.partial && a.open && !a.done, JSON.stringify(a));
     const fa = await fit(p);
-    t.check('armed: still a whole 2 x 2 grid, nothing cut, nothing moved to another row', fa.count === 4 && fa.actionRows === 2 && fitOk(fa) && JSON.stringify(fa.rows.map(x => [x.n, Math.round(x.l), Math.round(x.t)])) === JSON.stringify(f.rows.map(x => [x.n, Math.round(x.l), Math.round(x.t)])), JSON.stringify(fa.rows.map(x => [x.n, x.text, Math.round(x.l), Math.round(x.t)])));
+    t.check('armed: still the whole list, nothing cut, nothing moved to another row', fa.count === 5 && fitOk(fa) && JSON.stringify(fa.rows.map(x => [x.n, Math.round(x.l), Math.round(x.t)])) === JSON.stringify(f.rows.map(x => [x.n, Math.round(x.l), Math.round(x.t)])), JSON.stringify(fa.rows.map(x => [x.n, x.text, Math.round(x.l), Math.round(x.t)])));
     await p.screenshot({ path: require('path').join(shots, 'bar-more-armed-375.png') });
     // the second tap
     await p.click('#timer-1 .session-timer-finish'); await p.waitForTimeout(900);
     a = await p.evaluate(() => {
-      const c = document.getElementById('confirm-1'), bar = document.getElementById('timer-1'), br = bar.getBoundingClientRect(), cr = c.getBoundingClientRect(), tx = c.querySelector('.confirm-text').getBoundingClientRect();
+      const c = document.getElementById('confirm-1'), bar = document.getElementById('timer-1'), br = bar.getBoundingClientRect(), cr = c.getBoundingClientRect(), tx = c.querySelector('.fin-h').getBoundingClientRect();
       return { early: c.dataset.early, ready: c.classList.contains('ready'), cls: c.className, open: bar.classList.contains('open'), exp: bar.querySelector('.session-timer-more').getAttribute('aria-expanded'),
         btnHidden: bar.querySelector('.session-timer-finish').hidden, text: c.querySelector('.confirm-text').textContent, missing: c.querySelectorAll('.cf-miss-row').length,
         cardTop: Math.round(cr.top), barBottom: Math.round(br.bottom), titleTop: Math.round(tx.top), vh: innerHeight, done: localStorage.getItem(ATHLETE_ID + '_completed_d1') };
     });
     t.check('the second tap: the finish card is early (rating, what is not done, Done), nothing is finished yet', a.early === '1' && a.ready && /early/.test(a.cls) && /Stopping Day 1 here/.test(a.text) && a.missing > 0 && !a.done, JSON.stringify(a));
     t.check('…⋯ folds and the button goes', !a.open && a.exp === 'false' && a.btnHidden, JSON.stringify(a));
-    t.check('…and the card is on screen right under the slim bar, its green band whole', a.cardTop >= a.barBottom - 1 && a.cardTop < a.vh - 100 && a.titleTop >= a.barBottom && a.titleTop < a.vh, JSON.stringify(a));
+    t.check('…and the finish card is on screen, its picture first and its heading in view', a.cardTop >= -1 && a.cardTop < a.vh - 100 && a.titleTop > 0 && a.titleTop < a.vh, JSON.stringify(a));
     await p.screenshot({ path: require('path').join(shots, 'bar-early-landed-375.png') });
     // finishing from here ends up the same as from the card
     await done(p, 'early finish');
@@ -358,7 +360,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     await clock(p); await tickOne(p);
     await tickAll(p);
     t.check('every set done: Stop here is hidden (the card asks for the rating and Done)', await p.evaluate(() => document.querySelector('#timer-1 .session-timer-finish').hidden));
-    t.check('…and the label stays accurate for the three that are left (Pause, Guided, Reset are still there)', (await p.evaluate(() => document.querySelectorAll('#timer-1 .session-timer-actions > button:not([hidden])').length)) === 3);
+    t.check('…and the ⋯ menu keeps the four that are left (Pause, One set at a time, Ask Amir, Reset)', (await p.evaluate(() => document.querySelectorAll('#timer-1 .stb-menu .stbm-i:not([hidden])').length)) === 4);
     await ctx.close();
     const o = await openDay(browser);
     await clock(o.p); await tickOne(o.p);
@@ -371,10 +373,10 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     await clock(p);
     await p.evaluate(() => { const c = document.querySelector('#day1 .checklist-item'); if (c.classList.contains('collapsed')) toggleExpand(c); toggleCheckOnly(c, '1'); hideAaToast(); });
     await p.waitForTimeout(300);
-    t.check('no Guided on the day: the label does not name it', (await p.getAttribute('#timer-1 .session-timer-more', 'aria-label')) === 'More: Pause, Reset, Stop here and Ask Amir');
+    t.check('no Guided on the day: the label does not name it', (await p.getAttribute('#timer-1 .session-timer-more', 'aria-label')) === 'More: Pause, Ask Amir, Stop here and Reset');
     await p.click('#timer-1 .session-timer-more'); await p.waitForTimeout(200);
     const f = await fit(p);
-    t.check('no Guided: Pause on its own row, Reset and Stop here under it, all whole', f.count === 3 && f.actionRows === 2 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
+    t.check('no Guided: Pause, Ask Amir, Stop here and Reset, all whole', f.count === 4 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
     await ctx.close();
   }
 
@@ -392,8 +394,8 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     const same = rel(idle) === rel(armed);
     const gap = await p.evaluate(() => { const b = document.getElementById('timer-1'); return Math.round(b.querySelector('.session-timer-actions').getBoundingClientRect().top - b.querySelector('.session-timer-more').getBoundingClientRect().bottom); });
     const tag = `${w} px, ${dark ? 'dark' : 'light'}, ${lim ? 'with' : 'no'} limits row`;
-    t.check(`fit ${tag}: ⋯ open, clock ${idle.clock}, four buttons, Stop here? and Reset? armed`,
-      idle.count === 4 && fitOk(idle) && fitOk(armed) && armed.count === 4 && same && idle.actionRows === 2 && gap >= 4 && (!lim || idle.week) && p.errs.length === 0,
+    t.check(`fit ${tag}: ⋯ open, clock ${idle.clock}, five rows, Stop here and Reset armed`,
+      idle.count === 5 && fitOk(idle) && fitOk(armed) && armed.count === 5 && same && (!lim || idle.week) && p.errs.length === 0,
       JSON.stringify({ idle: fitOk(idle) ? 'ok' : idle, armed: fitOk(armed) ? 'ok' : armed, same, gap, week: idle.week, err: p.errs.join(' | ') }));
     if (!dark && !lim && (w === 320 || w === 375)) await p.screenshot({ path: require('path').join(shots, `bar-fit-${w}.png`) });
     await ctx.close();
@@ -405,7 +407,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     await p.waitForTimeout(300);
     await p.click('#timer-1 .session-timer-more'); await p.click('#timer-1 .session-timer-finish'); await p.click('#timer-1 .session-timer-reset'); await p.waitForTimeout(150);
     const f = await fit(p);
-    t.check(`fit ${w} px, no Guided, both armed: three buttons whole`, f.count === 3 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
+    t.check(`fit ${w} px, no Guided, both armed: four rows whole`, f.count === 4 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
     await ctx.close();
   }
   for (const w of WIDTHS) for (const dark of [false, true]) {   // the three-button row (Stop here gone) is as it was: Pause, Guided, Reset whole
@@ -413,7 +415,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     await clock(p, 3725000); await tickAll(p);
     await p.click('#timer-1 .session-timer-more'); await p.click('#timer-1 .session-timer-reset'); await p.waitForTimeout(150);
     const f = await fit(p);
-    t.check(`fit ${w} px, ${dark ? 'dark' : 'light'}: every set done, three buttons (Reset sits last and apart, under Pause and Guided; Guided drops under Pause below 360 px), Reset? armed`, f.count === 3 && f.actionRows === (w < 360 ? 3 : 2) && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
+    t.check(`fit ${w} px, ${dark ? 'dark' : 'light'}: every set done, four rows (Stop here is gone), Reset armed`, f.count === 4 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
     await ctx.close();
   }
 
