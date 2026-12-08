@@ -518,13 +518,15 @@ same ID. Read a rule's story and its history before changing it.
 - `REC-2` **Readiness changes the day in three ways, and never the programme.**
   Cards are prescribed by RPE, so a bad day already means a lighter weight at the same RPE. The rule
   moves what RPE does not: effort, sets and impact work.
-  - **Two signals.** Sleep, energy, stress and overall move together (across 348 answered check-ins,
-    overall tracks energy r .77, stress .55, sleep .49); their mean is the day's score **S**. Soreness
-    barely tracks any of them (r .12 to .28), so it moves impact work only. **B** is the athlete's own
-    mean S over their last 10 check-ins, used once there are 5.
-  - **Amber**: S 2.5 or lower, or at least 0.75 below B. 1 off every RPE, circuit rounds included,
+  - **Two signals.** Sleep and energy: their mean is the day's score **S**. Soreness barely tracks
+    them (r .12 to .28), so it moves impact work only. **B** is the athlete's own mean S over their last
+    10 check-ins, used once there are 5. The check-in asked stress and overall too until 2026-12-08, when
+    Amir dropped them (*"overall is in fact the average of the other questions"*, his words translated;
+    across 348 check-ins it tracked energy r .77); a check-in from before keeps its answers, and its S is still sleep and
+    energy.
+  - **Amber**: S 2.5 or lower, or at least 1.0 below B. 1 off every RPE, circuit rounds included,
     never below 6; the same sets, reps and order.
-  - **Red**: S 2.0 or lower, or sleep, energy, stress or overall at 1. Amber, and the session is the
+  - **Red**: S 2.0 or lower, or sleep or energy at 1. Amber, and the session is the
     warm-up, the first power move and the first primary lift (all its sets); the rest is optional,
     cut from the end. A day with no Primary block: the warm-up and the first working block.
   - **Sore**, on any level: soreness 2 or lower. Plyometric and landing items (the Spine's `impact`)
@@ -535,10 +537,15 @@ same ID. Read a rule's story and its history before changing it.
     day of its week (PRC-15), a lower day moves only what is still above it, and the lower target wins,
     floor 6. A flagged retest (TST-1) waits for a green day. The athlete may always train as written, and
     that choice is logged. Training as written undoes the check-in, never the week note's limit.
-  - **A run of low days is Amir's call, not the rule's**: three amber or red check-ins in five, or
-    stress 2 or lower on three of five (REC-3, PRG-1).
-  - **Why these numbers.** Simulated on 348 answered check-ins (27 athletes, April to September
-    2026), something changes on about 1 in 6: amber 6.9%, red 2.9%, sore 8.9%. "Any answer at 2 or
+  - **A run of low days is Amir's call, not the rule's**: three amber or red check-ins in five (REC-3,
+    PRG-1). Life load (REC-3) is no longer asked in the check-in; it comes from what the athlete tells
+    Amir.
+  - **Why these numbers.** Simulated again on 2026-12-08 on 673 answered check-ins (38 athletes, May to
+    December 2026): amber 6.1%, red 3.0%, sore 8.2%, against 5.8% and 2.5% for the four-answer rule it
+    replaced. It flags 39 of the 56 days the old rule flagged; the 17 it lets go are days of high stress
+    or a low overall on good sleep and energy. The gap under B is 1.0, not 0.75, because S now moves in
+    steps of 0.5 (0.75 fired amber on 10.8%). The first simulation (348 check-ins, 27 athletes, April to
+    September 2026, four answers): amber 6.9%, red 2.9%, sore 8.9%. "Any answer at 2 or
     lower" was rejected because it fires on 26.7%. The fixed 2.5 alone never reached 14 of 20 regular
     athletes, which is why B exists. The direction of each change is evidence-led (cut volume before
     intensity: Bosquet 2007, Spiering 2021; stopping further from failure costs little strength:
