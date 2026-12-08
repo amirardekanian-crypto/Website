@@ -1,10 +1,10 @@
-// The Library in the Centre Court look, without the doors page (Amir, 2026-10-13: "the Library opens on Sessions with a Sessions ·
-// Playbook · Exercises switch, remembering the last one"; "Before you start" is open the first time each session is opened and one
-// folded row after that). This checks the behaviour (the switch, the pane memory, Back from a pane, a session and an article coming
-// back to their pane at the same scroll, a suggestion's ←, the shelves, the ✓ labels, the Playbook, Exercises, Before you start, Mark
-// as done, the deep links) and the look at 320, 375 and 390 px, light and dark.
-// The harness answers get_library from workouts/ and articles/ (lib.js library(): every session and every read the repo holds, in its
-// shelves; the counts are read from it, never typed here).
+// The Library, redesign stage 6 (Amir, 2026-12-08, from the Nike Training Club screens): a header with a search box over the current tab, the tabs
+// "Workouts N · Reads N · Exercises N", one category tile per row at 2:1, a save mark on every workout and a Saved row, a category page (picture, name,
+// one plain sentence, workout cards, "Read about it"), a workout page (picture, By Amir, four icon rows, ONE paragraph, Read with it, Before you start
+// as one folded row, When to stop, Start), Reads as rows with a plain line, an article's "Train it", the Exercises list. This checks the behaviour
+// (the tabs and their memory, the search, Saved, Back, the deep links, Done's record) and the look at 320, 375 and 390 px, light and dark.
+// Starting a workout "like a training day" is stage 3b's, so Start here is only checked to be there.
+// The harness answers get_library from workouts/ and articles/ (lib.js library(); the counts are read from it, never typed here).
 // Serve the repo first (python -m http.server 8781 --bind 127.0.0.1, see lib.js), then:
 //   node scripts/headless/library.js [--out <dir>]
 'use strict';
@@ -14,11 +14,12 @@ const H = require('./lib');
 const t = H.checker();
 const LIB = H.library();
 const WHITE = 'rgb(255, 255, 255)';
-const CLAY = ['rgb(255, 165, 82)', 'rgb(180, 70, 12)', 'rgb(255, 184, 112)', 'rgb(255, 165, 82)'];
-const sessions = [].concat(...LIB.workout.map(c => c.items.map(it => ({ cat: c.id, shelf: c.title, key: c.id + '/' + it.id, it }))));
+const sessions = [].concat(...LIB.workout.map(c => c.items.filter(it => !it.hidden).map(it => ({ cat: c.id, shelf: c.title, key: c.id + '/' + it.id, it }))));
 const reads = [].concat(...LIB.article.map(c => c.items.map(it => ({ cat: c.id, title: c.title, key: c.id + '/' + it.id, it }))));
-const FULL = 'strength/full-body-power';   // 8 Before-you-start rows, countsAs strength, an intro of two paragraphs
+const CATS = LIB.workout.filter(c => c.items.some(it => !it.hidden));
+const FULL = 'strength/full-body-power';   // reads linked, countsAs strength, an intro of two paragraphs, cautions to split
 const OTHER = 'mobility/everyday-mobility';
+const fullIt = sessions.find(s => s.key === FULL).it;
 
 async function open(browser, o = {}) {
   const opts = { w: o.w || 390, h: o.h || 844, dark: !!o.dark, stub: Object.assign({ library: LIB }, o.stub || {}) };
@@ -55,284 +56,208 @@ const OVERLAP = `(() => {
 (async () => {
   const browser = await H.launch();
 
-  // ── 1. no doors; the header; the switch ──
+  // ── 1. the header, the search box, the tabs and their counts ──
   {
     const { ctx, p } = await open(browser);
     await goLib(p);
     const a = await p.evaluate(() => {
-      const tabs = [...document.querySelectorAll('#lib-switch [role=tab]')];
-      const eb = document.querySelector('#screen-workouts .lib-head .prog-eyebrow'), h1 = document.querySelector('#screen-workouts .lib-head h1');
+      const tabs = [...document.querySelectorAll('#lib-switch [role=tab]')], q = document.getElementById('lib-q');
       return {
         doors: !!document.getElementById('lib-doors') || !!document.querySelector('.lib-door') || typeof enterWorld !== 'undefined' || typeof exitWorld !== 'undefined',
-        arrows: document.querySelectorAll('#screen-workouts .nav-back').length, heads: document.querySelectorAll('#screen-workouts .w-head, #screen-workouts .pb-hero, #screen-workouts .pb-court').length,
+        arrows: document.querySelectorAll('#screen-workouts .nav-back').length, title: document.querySelector('#screen-workouts .lib-title').textContent.trim(),
         role: document.getElementById('lib-switch').getAttribute('role'),
-        tabs: tabs.map(b => ({ w: b.querySelector('.lib-tab-w').textContent, sel: b.getAttribute('aria-selected'), h: Math.round(b.getBoundingClientRect().height), n: b.querySelector('.lib-tab-n').textContent.trim(), id: b.querySelector('.lib-tab-n').id, ctl: b.getAttribute('aria-controls') })),
+        tabs: tabs.map(b => ({ w: b.querySelector('.lib-tab-w').textContent, n: b.querySelector('.lib-tab-n').textContent.trim(), sel: b.getAttribute('aria-selected'), h: Math.round(b.getBoundingClientRect().height), ctl: b.getAttribute('aria-controls') })),
         panels: ['sessions', 'playbook', 'exercises'].map(x => { const e = document.getElementById('lib-' + x); return e.getAttribute('role') + ':' + e.hidden; }),
-        eb: eb.textContent.trim(), ebCase: getComputedStyle(eb).textTransform, ebDot: getComputedStyle(eb, '::before').width, title: h1.textContent.trim(), titleSize: getComputedStyle(h1).fontSize,
+        q: { ph: q.placeholder, h: Math.round(q.getBoundingClientRect().height), size: getComputedStyle(q).fontSize, label: q.getAttribute('aria-label') },
         stored: localStorage.getItem('lib_pane'),
       };
     });
-    t.check('no doors page: no #lib-doors, no door, no enterWorld() or exitWorld(), no ← anywhere in the Library tab', !a.doors && a.arrows === 0 && a.heads === 0, JSON.stringify([a.doors, a.arrows, a.heads]));
-    t.check('the header is Progress\'s: the eyebrow "Train it, learn it, know it" in capitals with its dot, the title Library at 44 px',
-      /^Train it, learn it, know it$/.test(a.eb) && a.ebCase === 'uppercase' && a.ebDot === '7px' && a.title === 'Library' && a.titleSize === '44px', JSON.stringify([a.eb, a.ebCase, a.ebDot, a.title, a.titleSize]));
-    t.check('ONE switch: a tablist of three tabs, Workouts · Playbook · Exercises, each with aria-selected, aria-controls and 44 px at the least',
-      a.role === 'tablist' && a.tabs.map(x => x.w).join(' · ') === 'Workouts · Playbook · Exercises' && a.tabs.every(x => x.h >= 44 && x.ctl) && a.tabs.filter(x => x.sel === 'true').length === 1, JSON.stringify(a.tabs));
-    t.check('opens on Sessions by default (nothing stored yet), the other panes hidden, each pane a tabpanel', a.tabs[0].sel === 'true' && a.panels.join() === 'tabpanel:false,tabpanel:true,tabpanel:true' && a.stored === null, JSON.stringify([a.panels, a.stored]));
-    t.check('the counts keep their ids and show the numbers only (42 sessions, 21 reads, the Spine\'s entries)',
-      a.tabs.map(x => x.id).join() === 'sessions-count,playbook-count,exercises-count' && a.tabs.map(x => x.n).join() === `${sessions.length},${reads.length},${H.SPINE.length}`, JSON.stringify(a.tabs.map(x => [x.id, x.n])));
-    t.check('no page errors (the switch)', p.errs.length === 0, p.errs.join(' | '));
-
-    // ── 2. the pane memory ──
-    await p.evaluate(() => document.getElementById('lib-tab-playbook').click()); await sleep(p, 600);
-    let w = await where(p);
-    const sel = await p.evaluate(() => [...document.querySelectorAll('#lib-switch [role=tab]')].map(b => b.getAttribute('aria-selected')).join());
-    t.check('tapping Playbook shows the Playbook pane and moves aria-selected', w.pane === 'playbook' && sel === 'false,true,false', JSON.stringify([w, sel]));
-    const keys = await p.evaluate(() => ({ v: localStorage.getItem('lib_pane'), twins: Object.keys(localStorage).filter(k => /lib_pane/.test(k) && k !== 'lib_pane') }));
-    t.check('the pane is remembered under lib_pane, a key that is NOT athlete-prefixed (so it is never synced)', keys.v === 'playbook' && keys.twins.length === 0, JSON.stringify(keys));
-    await p.evaluate(() => window.scrollTo(0, 500));
-    await p.evaluate(() => document.getElementById('lib-tab-sessions').click()); await sleep(p, 600);
-    w = await where(p);
-    t.check('switching panes keeps no scroll (the Sessions pane opens at the top)', w.pane === 'sessions' && w.y === 0, JSON.stringify(w));
-    await p.evaluate(() => document.getElementById('lib-tab-exercises').click()); await sleep(p, 400);
-    await reload(p); await goLib(p);
-    w = await where(p);
-    t.check('after a reload the Library tab opens on the last pane used (Exercises)', w.screen === 'screen-workouts' && w.pane === 'exercises', JSON.stringify(w));
-    await p.evaluate(() => localStorage.setItem('lib_pane', 'nonsense'));
-    await reload(p); await goLib(p);
-    w = await where(p);
-    t.check('a stored value that is not a pane is ignored: Sessions', w.pane === 'sessions', JSON.stringify(w));
-    // the arrow keys move along the tablist
-    await p.evaluate(() => document.getElementById('lib-tab-sessions').focus());
-    await p.keyboard.press('ArrowRight'); await sleep(p, 400);
-    w = await where(p);
-    t.check('ArrowRight on the tablist moves to the next pane and focuses its tab', w.pane === 'playbook' && await p.evaluate(() => document.activeElement.id) === 'lib-tab-playbook', JSON.stringify(w));
-    t.check('no page errors (the memory)', p.errs.length === 0, p.errs.join(' | '));
-
-    // ── 3. Back from a pane goes Home, like any tab ──
-    for (const pane of ['sessions', 'playbook', 'exercises']) {
-      await p.evaluate(() => goTo('home')); await sleep(p, 250);
-      await p.evaluate(pn => { goLibrary(); return setLibPane(pn); }, pane); await sleep(p, 600);
-      const before = await where(p);
-      await p.goBack(); await sleep(p, 500);
-      const after = await where(p);
-      t.check(`the phone's Back from the ${pane} pane goes Home (NAV-01)`, before.screen === 'screen-workouts' && before.pane === pane && after.screen === 'screen-home', JSON.stringify([before, after]));
-    }
-    t.check('topLayer() no longer looks for the panes\' ←: from a pane it is the way Home', await p.evaluate(() => { goTo('home'); goLibrary(); return typeof topLayer() === 'function' && !document.querySelector('#screen-workouts .nav-back'); }));
+    t.check('no doors page and no ← in the Library tab; the title is Library', !a.doors && a.arrows === 0 && a.title === 'Library', JSON.stringify([a.doors, a.arrows, a.title]));
+    t.check('ONE tablist of three tabs, "Workouts N · Reads N · Exercises N", one selected, 44 px or more, each with aria-controls',
+      a.role === 'tablist' && a.tabs.map(x => x.w).join(' · ') === 'Workouts · Reads · Exercises' && a.tabs.every(x => x.h >= 44 && x.ctl) && a.tabs.filter(x => x.sel === 'true').length === 1, JSON.stringify(a.tabs));
+    t.check('the counts are the library\'s: workouts, reads (every article, the latest too) and exercises in the Spine',
+      +a.tabs[0].n === sessions.length && +a.tabs[1].n === reads.length && +a.tabs[2].n === H.SPINE.length, JSON.stringify([a.tabs.map(x => x.n), sessions.length, reads.length, H.SPINE.length]));
+    t.check('opens on Workouts the first time, the other panes hidden, each a tabpanel, nothing stored yet', a.tabs[0].sel === 'true' && a.panels.join() === 'tabpanel:false,tabpanel:true,tabpanel:true' && a.stored === null, JSON.stringify([a.panels, a.stored]));
+    t.check('the search box is there, 16 px text, 44 px or more, and names the tab it searches ("Search workouts")', a.q.ph === 'Search workouts' && a.q.size === '16px' && a.q.h >= 44 && !!a.q.label, JSON.stringify(a.q));
+    // the keyboard moves the tabs (arrows, Home, End)
+    await p.focus('#lib-tab-sessions');
+    await p.keyboard.press('ArrowRight'); await sleep(p, 500);
+    const k1 = await where(p);
+    await p.keyboard.press('End'); await sleep(p, 500);
+    const k2 = await where(p);
+    await p.keyboard.press('Home'); await sleep(p, 500);
+    const k3 = await where(p);
+    t.check('the arrow keys, End and Home move through the tabs and show their panes', k1.pane === 'playbook' && k2.pane === 'exercises' && k3.pane === 'sessions', JSON.stringify([k1.pane, k2.pane, k3.pane]));
+    // the pane is remembered
+    await p.evaluate(() => setLibPane('playbook')); await sleep(p, 400);
+    t.check('the chosen pane is kept (lib_pane) and the search box follows it ("Search reads")', await p.evaluate(() => localStorage.getItem('lib_pane') === 'playbook' && document.getElementById('lib-q').placeholder === 'Search reads'));
+    await p.evaluate(() => goTo('plan')); await sleep(p, 300);
+    await goLib(p);
+    t.check('coming back to the Library opens the pane it was on', (await where(p)).pane === 'playbook');
+    await reload(p);
+    await goLib(p);
+    t.check('and after a reload too', (await where(p)).pane === 'playbook');
+    t.check('no page errors (header and tabs)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
 
-  // ── 4. a session and an article come back to their pane at the same scroll ──
+  // ── 2. Workouts: one tile per row at 2:1, a count on each, no Saved row until something is saved ──
   {
     const { ctx, p } = await open(browser);
     await goLib(p);
-    for (const how of ['its ←', 'the phone\'s Back']) {
-      await p.evaluate(() => { goLibrary(); window.scrollTo(0, 450); });
-      await sleep(p, 500);
-      await p.evaluate(() => document.querySelectorAll('#lib-sessions .shelf-row')[1].click()); await sleep(p, 500);
-      const s = await where(p);
-      if (how === 'its ←') await p.evaluate(() => document.querySelector('#screen-workout .nav-back').click()); else await p.goBack();
-      await sleep(p, 600);
-      const b = await where(p);
-      t.check(`Sessions: a session opened at scroll 450 comes back with ${how} to the Sessions pane at the same scroll`, s.screen === 'screen-workout' && b.screen === 'screen-workouts' && b.pane === 'sessions' && Math.abs(b.y - 450) <= 2, JSON.stringify([s, b]));
-    }
-    for (const how of ['its ←', 'the phone\'s Back']) {
-      await p.evaluate(() => { goLibrary(); return setLibPane('playbook'); });
-      await sleep(p, 500);
-      await p.evaluate(() => window.scrollTo(0, 520)); await sleep(p, 200);
-      await p.evaluate(() => document.querySelectorAll('#lib-playbook .pb-row')[4].click()); await sleep(p, 600);
-      const s = await where(p);
-      if (how === 'its ←') await p.evaluate(() => document.querySelector('#screen-article .nav-back').click()); else await p.goBack();
-      await sleep(p, 600);
-      const b = await where(p);
-      t.check(`Playbook: an article opened at scroll 520 comes back with ${how} to the Playbook pane at the same scroll`, s.screen === 'screen-article' && b.screen === 'screen-workouts' && b.pane === 'playbook' && Math.abs(b.y - 520) <= 2, JSON.stringify([s, b]));
-    }
-    await p.evaluate(() => goLibrary()); await sleep(p, 500);
-    const top = await where(p);
-    t.check('the Library tab itself always starts at the top (the scroll is forgotten)', top.y === 0 && top.pane === 'playbook', JSON.stringify(top));
-
-    // ── 5. a suggestion's ← goes back to where it was offered ──
-    await p.evaluate(async () => { goTo('home'); window.weekSuggWanted = () => true; await paintWeekSugg(); });
-    await sleep(p, 500);
-    const sug = await p.evaluate(() => { const b = document.querySelector('#home-sugg-wrap .lib-sugg'); return b ? { file: b.dataset.file, text: b.textContent.replace(/\s+/g, ' ').trim().slice(0, 80) } : null; });
-    t.check('Home offers the week-done extra (a .lib-sugg row)', !!sug && /everyday-mobility/.test(sug.file), JSON.stringify(sug));
-    for (const how of ['its ←', 'the phone\'s Back']) {
-      await p.evaluate(async () => { goTo('home'); await paintWeekSugg(); }); await sleep(p, 300);
-      await p.evaluate(() => document.querySelector('#home-sugg-wrap .lib-sugg').click()); await sleep(p, 600);
-      const s = await where(p);
-      if (how === 'its ←') await p.evaluate(() => document.querySelector('#screen-workout .nav-back').click()); else await p.goBack();
-      await sleep(p, 600);
-      const b = await where(p);
-      t.check(`a suggested session's ${how === 'its ←' ? '←' : 'Back'} goes back to Home where it was offered, not to the Library`, s.screen === 'screen-workout' && b.screen === 'screen-home', JSON.stringify([s, b]));
-    }
-    // the finished card's suggestion goes back to the day, not Home's overview
-    const fin = await p.evaluate(async () => {
-      goTo('home'); openDayView('1'); await new Promise(r => setTimeout(r, 300));
-      const card = document.getElementById('complete-1'); if (!card) return { card: false };
-      const b = document.createElement('button'); b.dataset.file = 'mobility/everyday-mobility'; card.appendChild(b); openLibSugg(b);
-      await new Promise(r => setTimeout(r, 500));
-      const on = document.querySelector('.screen.active').id;
-      document.querySelector('#screen-workout .nav-back').click();
-      await new Promise(r => setTimeout(r, 500));
-      return { card: true, on, back: document.querySelector('.screen.active').id, day: !document.getElementById('day-view').hidden };
+    const a = await p.evaluate(() => {
+      const tiles = [...document.querySelectorAll('#wl-scroll-train .lc-tile')];
+      return {
+        tiles: tiles.map(e => ({ cat: e.dataset.cat, name: e.querySelector('.lc-name').textContent, n: e.querySelector('.lc-count').textContent, pic: (r => [Math.round(r.width), Math.round(r.height)])(e.querySelector('.hm-pic').getBoundingClientRect()), top: Math.round(e.getBoundingClientRect().top), left: Math.round(e.getBoundingClientRect().left), h: Math.round(e.getBoundingClientRect().height) })),
+        saved: !!document.querySelector('#wl-scroll-train .lc-saved'), saves: document.querySelectorAll('#wl-scroll-train .lb-save').length,
+        objs: document.querySelectorAll('#wl-scroll-train .lc-tile .lc-obj svg').length, imgs: document.querySelectorAll('#wl-scroll-train img').length,
+      };
     });
-    t.check('a suggestion offered on a finished day card comes back to that day', fin.card && fin.on === 'screen-workout' && fin.back === 'screen-home' && fin.day, JSON.stringify(fin));
-    t.check('no page errors (back to the pane)', p.errs.length === 0, p.errs.join(' | '));
+    t.check('one tile per category with workouts, in the shelves\' order, each saying how many workouts it holds',
+      a.tiles.map(x => x.cat).join() === CATS.map(c => c.id).join() && a.tiles.every((x, i) => x.n === CATS[i].items.filter(it => !it.hidden).length + (CATS[i].items.filter(it => !it.hidden).length === 1 ? ' workout' : ' workouts')), JSON.stringify(a.tiles.map(x => [x.cat, x.n])));
+    t.check('the tiles are ONE PER ROW (the same left edge, each below the last) and their picture is 2:1', a.tiles.every(x => x.left === a.tiles[0].left) && a.tiles.every((x, i) => i === 0 || x.top > a.tiles[i - 1].top) && a.tiles.every(x => Math.abs(x.pic[0] - 2 * x.pic[1]) <= 1), JSON.stringify(a.tiles.map(x => x.pic)));
+    t.check('the pictures are NOT wired yet (stage 9): the kind\'s tint and one glossy object, no <img>, no text on the picture', a.objs === a.tiles.length && a.imgs === 0);
+    t.check('no Saved row while nothing is saved, and no save mark on a tile', !a.saved && a.saves === 0);
+    t.check('no page errors (Workouts)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
 
-  // ── 6. the shelves: 3 shown, All N ›, Show fewer ‹; the cover band ──
+  // ── 3. a category page: picture, name, one plain sentence, a card per workout, "Read about it"; ← comes back at the same scroll ──
   {
     const { ctx, p } = await open(browser);
     await goLib(p);
-    const sh = await p.evaluate(() => [...document.querySelectorAll('#lib-sessions .w-shelf')].map(s => {
-      const band = s.querySelector('.shelf-band'), vis = () => [...s.querySelectorAll('.shelf-row')].filter(r => r.getClientRects().length).length;
-      const all = s.querySelector('.shelf-all');
-      const r = { n: s.querySelectorAll('.shelf-row').length, tag: band.tagName, exp: band.getAttribute('aria-expanded'), all: all ? all.textContent : null, vis: vis(), eyebrow: band.querySelector('.shelf-n').textContent, name: band.querySelector('.shelf-t').textContent, h: Math.round(band.getBoundingClientRect().height) };
-      if (band.tagName === 'BUTTON') { band.click(); r.openVis = vis(); r.openAll = band.querySelector('.shelf-all').textContent; r.openExp = band.getAttribute('aria-expanded'); band.click(); r.shutVis = vis(); r.shutAll = band.querySelector('.shelf-all').textContent; }
-      return r;
-    }));
-    t.check('seven shelves, one per category, in order, each with its sessions', sh.length === LIB.workout.length && sh.map(s => s.n).join() === LIB.workout.map(c => c.items.length).join(), JSON.stringify(sh.map(s => [s.name, s.n])));
-    t.check('a shelf of more than three shows 3 rows and "All N ›"; its band is a button with aria-expanded=false', sh.filter(s => s.n > 3).every(s => s.tag === 'BUTTON' && s.vis === 3 && s.exp === 'false' && s.all === `All ${s.n} ›`), JSON.stringify(sh.map(s => [s.n, s.tag, s.vis, s.exp, s.all])));
-    t.check('tapping the band shows them all and says "Show fewer ‹" (aria-expanded=true); tapping again folds it back', sh.filter(s => s.n > 3).every(s => s.openVis === s.n && s.openAll === 'Show fewer ‹' && s.openExp === 'true' && s.shutVis === 3 && s.shutAll === `All ${s.n} ›`), JSON.stringify(sh.map(s => [s.openVis, s.openAll, s.shutVis])));
-    t.check('a shelf of three has a plain band: no button, no pill, all three shown', sh.filter(s => s.n <= 3).length > 0 && sh.filter(s => s.n <= 3).every(s => s.tag === 'DIV' && s.all === null && s.vis === s.n), JSON.stringify(sh.filter(s => s.n <= 3)));
-    t.check('the band\'s eyebrow is "NN · Train" (the shelf\'s number), then the shelf\'s name; every band is 44 px or more', sh.every((s, i) => s.eyebrow === String(i + 1).padStart(2, '0') + ' · Train' && s.name === LIB.workout[i].title && s.h >= 44), JSON.stringify(sh.map(s => [s.eyebrow, s.name, s.h])));
-    const look = await p.evaluate(() => {
-      const s = document.querySelector('#lib-sessions .w-shelf'), band = s.querySelector('.shelf-band'), img = band.querySelector('.shelf-img'), row = s.querySelector('.shelf-row');
-      const c = (e, ps) => getComputedStyle(e, ps), gut = parseFloat(c(document.body).getPropertyValue('--g'));
-      const br = band.getBoundingClientRect(), rr = row.getBoundingClientRect();
-      return { bg: c(band).backgroundImage.slice(0, 15), radius: c(band).borderRadius, left: Math.round(br.left), right: Math.round(innerWidth - br.right), gut, rowLeft: Math.round(rr.left), blend: c(img).mixBlendMode, op: c(img).opacity, src: img.getAttribute('src'),
-        eb: c(band.querySelector('.shelf-n')).fontFamily.slice(0, 11), ebDot: c(band.querySelector('.shelf-n'), '::before').backgroundColor, ebCase: c(band.querySelector('.shelf-n')).textTransform, title: c(band.querySelector('.shelf-t')).textTransform,
-        pill: c(band.querySelector('.shelf-all')).boxShadow.slice(0, 40),
-        rows: [...document.querySelectorAll('#lib-sessions .shelf-row')].slice(0, 3).map(r => ({ w: Math.round(r.getBoundingClientRect().height), bg: c(r).backgroundColor, name: c(r.querySelector('.sr-name')).fontWeight + ' ' + c(r.querySelector('.sr-name')).fontSize, nameFam: c(r.querySelector('.sr-name')).fontFamily.slice(0, 7), forSize: c(r.querySelector('.sr-for')).fontSize,
-          meta: c(r.querySelector('.sr-meta')).fontFamily.slice(0, 11) + ' ' + c(r.querySelector('.sr-meta')).textTransform, go: r.querySelector('.sr-go').textContent, border: c(r).borderTopWidth })),
-        second: c(document.querySelectorAll('#lib-sessions .shelf-row')[1]).borderTopWidth, cards: document.querySelectorAll('#lib-sessions .shelf-row').length };
+    await p.evaluate(() => window.scrollTo(0, 300)); await sleep(p, 300);
+    const y0 = (await where(p)).y;
+    await p.evaluate(() => document.querySelector('#wl-scroll-train .lc-tile[data-cat="strength"]').click()); await sleep(p, 700);
+    const a = await p.evaluate(() => {
+      const cards = [...document.querySelectorAll('#lc-list .lw-card')], pic = document.getElementById('lc-pic').getBoundingClientRect(), back = document.querySelector('#screen-libcat .nav-back').getBoundingClientRect();
+      return {
+        screen: document.querySelector('.screen.active').id, title: document.getElementById('lc-title').textContent, say: document.getElementById('lc-say').textContent, sub: document.getElementById('lc-sub').textContent,
+        pic: [Math.round(pic.left), Math.round(pic.width), Math.round(innerWidth)], picRatio: Math.round(pic.width / pic.height * 10) / 10, back: [Math.round(back.width), Math.round(back.height)],
+        cards: cards.map(c => ({ name: c.querySelector('.lw-name').textContent, sub: c.querySelector('.lw-sub').textContent, save: c.querySelector('.lb-save').getAttribute('aria-pressed') })),
+        reads: [...document.querySelectorAll('#lc-reads .rd-row .rd-t')].map(e => e.textContent), readsH: (document.querySelector('#lc-reads .rd-h') || {}).textContent,
+        readBg: (r => r && getComputedStyle(r).backgroundColor)(document.querySelector('#lc-reads .rd-row')),
+      };
     });
-    t.check('the band is a cover: --hero (a radial gradient), 12 px corners, inside the gutter, the shelf\'s picture graded in (luminosity, 0.7), the eyebrow in Space Mono capitals with a mint dot',
-      look.bg === 'radial-gradient' && look.radius === '12px' && look.left === look.gut && look.right === look.gut && look.blend === 'luminosity' && look.op === '0.5' && /art\/library\/sessions-strength/.test(look.src) && /^"?Space Mono/.test(look.eb) && look.ebCase === 'uppercase' && look.ebDot === 'rgb(92, 194, 255)' && look.title === 'uppercase', JSON.stringify(look));
-    t.check('the sessions are paper rows on the gutter: no white card, a hairline between rows and none above the first, the name in Barlow 600 at 18 px, what it is for at 13 px, the meta in Space Mono capitals, a grey ›',
-      look.rows.every(r => r.bg === 'rgba(0, 0, 0, 0)' && +r.w >= 64 && r.name === '600 18px' && /^"?Barlow/.test(r.nameFam) && r.forSize === '13px' && /^"?Space Mono uppercase$/.test(r.meta) && r.go === '›') && look.rows[0].border === '0px' && look.second === '1px' && look.rowLeft === look.gut, JSON.stringify(look.rows));
-    t.check('no page errors (the shelves)', p.errs.length === 0, p.errs.join(' | '));
+    const str = CATS.find(c => c.id === 'strength').items.filter(it => !it.hidden);
+    t.check('a tile opens its category page: the name, one plain sentence in Amir\'s voice and the count', a.screen === 'screen-libcat' && a.title === 'Strength' && a.say.length > 20 && a.say.length < 140 && a.sub === str.length + ' workouts', JSON.stringify([a.screen, a.title, a.say, a.sub]));
+    t.check('its picture runs edge to edge (2:1) with a round back button of 44 px or more', a.pic[0] === 0 && a.pic[1] === a.pic[2] && a.picRatio === 2 && a.back[0] >= 44 && a.back[1] >= 44, JSON.stringify([a.pic, a.picRatio, a.back]));
+    t.check('a picture card for every workout in it, each with its minutes · level · kit and an unsaved bookmark',
+      a.cards.length === str.length && a.cards.every(c => /^\d+ min · (Easy|Medium|Hard) · \S/.test(c.sub) && c.save === 'false'), JSON.stringify(a.cards));
+    t.check('"Read about it": the reads its workouts are linked to, as black rows', a.readsH === 'Read about it' && a.reads.length > 0 && a.readBg === 'rgb(23, 23, 28)', JSON.stringify([a.readsH, a.reads, a.readBg]));
+    await p.evaluate(() => document.querySelector('#screen-libcat .nav-back').click()); await sleep(p, 600);
+    const b = await where(p);
+    t.check('← goes back to Workouts at the same scroll', b.screen === 'screen-workouts' && b.pane === 'sessions' && Math.abs(b.y - y0) <= 4, JSON.stringify([b, y0]));
+    t.check('no page errors (a category)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
 
-  // ── 7. the ✓ labels only where libTickLabel() gives them (the habit switched on in AA Proof); none in the demo ──
-  for (const [label, cfg] of [['strength only (the default)', null], ['Mobility and Breathe switched on', { on: { mobility: true, breathe: true } }]]) {
-    const { ctx, p } = await open(browser, cfg ? { seed: { _hab_cfg: cfg } } : {});
-    await goLib(p);
-    const rows = await p.evaluate(() => [...document.querySelectorAll('#lib-sessions .shelf-row')].map(r => ({ file: r.dataset.file, tick: (r.querySelector('.sr-tick') || {}).textContent || '', meta: r.querySelector('.sr-meta').textContent })));
-    const want = ca => ca === 'strength' ? 'Session' : ca === 'mobility' && cfg ? 'Mobility' : ca === 'breathe' && cfg ? 'Breathe' : '';
-    const bad = rows.filter(r => { const s = sessions.find(x => x.key === r.file); return !s || r.tick !== (want(s.it.countsAs) ? '✓ ' + want(s.it.countsAs) : ''); });
-    t.check(`✓ labels (${label}): exactly where the habit will tick, on all ${rows.length} rows`, rows.length === sessions.length && bad.length === 0 && rows.some(r => r.tick) && rows.some(r => !r.tick), JSON.stringify(bad.slice(0, 3)));
-    t.check(`the mono line reads minutes · kit, then the tick (${label})`, rows.every(r => /^\d+ min · [A-Za-z ]+( · ✓ [A-Za-z]+)?$/i.test(r.meta.replace(/\s+/g, ' ').trim())), JSON.stringify(rows.slice(0, 3)));
-    await ctx.close();
-  }
+  // ── 4. Saved: the bookmark on a card and on the workout page, the Saved row, kept on this phone only ──
   {
-    const prog = H.fixture();
-    const { ctx, p } = await open(browser, { query: '?client=demo', prog, stub: { demo: prog } });
+    const { ctx, p } = await open(browser);
     await goLib(p);
-    const d = await p.evaluate(() => ({ demo: !!window.IS_DEMO, ticks: document.querySelectorAll('#lib-sessions .sr-tick').length, rows: document.querySelectorAll('#lib-sessions .shelf-row').length }));
-    t.check('in the demo there is no record to write to: no ✓ label on any row', d.demo && d.ticks === 0 && d.rows === sessions.length, JSON.stringify(d));
-    await p.evaluate(() => openWorkout('strength/full-body-power')); await sleep(p, 600);
-    t.check('in the demo a session has no Mark as done', await p.evaluate(() => document.getElementById('ws-finish').hidden === true));
+    await p.evaluate(() => openLibCat('strength')); await sleep(p, 600);
+    const mark = await p.evaluate(() => { const b = document.querySelector('#lc-list .lb-save'), r = b.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), svg: getComputedStyle(b, '::before').backgroundImage !== 'none' || !!b.querySelector('svg') || getComputedStyle(b, '::before').content !== 'none' }; });
+    t.check('the save mark is a tap target of 44 px or more', mark.w >= 44 && mark.h >= 44, JSON.stringify(mark));
+    const id0 = await p.evaluate(() => document.querySelector('#lc-list .lb-save').dataset.id);
+    await p.evaluate(() => document.querySelector('#lc-list .lb-save').click()); await sleep(p, 300);
+    const s1 = await p.evaluate(id => ({ pressed: document.querySelector('#lc-list .lb-save').getAttribute('aria-pressed'), stored: JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /^lib_saved_/.test(k)) || 'x') || 'null'), screen: document.querySelector('.screen.active').id }), id0);
+    t.check('tapping the bookmark saves it (aria-pressed) without opening the workout; the id is kept on the phone', s1.pressed === 'true' && JSON.stringify(s1.stored) === JSON.stringify([id0]) && s1.screen === 'screen-libcat', JSON.stringify(s1));
+    await p.evaluate(() => document.querySelector('#screen-libcat .nav-back').click()); await sleep(p, 600);
+    const row = await p.evaluate(() => { const r = document.querySelector('#wl-scroll-train > :first-child'); return { cls: r.className, text: r.textContent.replace(/\s+/g, ' ').trim(), h: Math.round(r.getBoundingClientRect().height), chips: document.querySelectorAll('#lib-sessions .xl-chip').length }; });
+    t.check('a Saved row appears at the top of Workouts, with no count and no filters', /lc-saved/.test(row.cls) && row.text === 'Saved›' && row.h >= 44 && row.chips === 0, JSON.stringify(row));
+    await p.evaluate(() => document.querySelector('#wl-scroll-train .lc-saved').click()); await sleep(p, 600);
+    const sv = await p.evaluate(() => ({ title: document.getElementById('lc-title').textContent, cards: [...document.querySelectorAll('#lc-list .lw-card .lb-save')].map(b => b.dataset.id + ':' + b.getAttribute('aria-pressed')), reads: document.getElementById('lc-reads').children.length }));
+    t.check('the Saved row opens a list of the saved workouts, each marked saved', sv.title === 'Saved' && sv.cards.join() === id0 + ':true' && sv.reads === 0, JSON.stringify(sv));
+    await p.evaluate(() => document.querySelector('#lc-list .lb-save').click()); await sleep(p, 300);
+    t.check('un-saving there unfills the mark and the card stays until you leave (so a slip can be undone)', await p.evaluate(() => document.querySelector('#lc-list .lb-save').getAttribute('aria-pressed') === 'false' && document.querySelectorAll('#lc-list .lw-card').length === 1));
+    await p.evaluate(() => document.querySelector('#screen-libcat .nav-back').click()); await sleep(p, 600);
+    t.check('and the Saved row is gone again', await p.evaluate(() => !document.querySelector('#wl-scroll-train .lc-saved')));
+    // the workout page has its own bookmark, which follows the same list
+    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 800);
+    const w1 = await p.evaluate(() => { const b = document.getElementById('ws-save'), r = b.getBoundingClientRect(); return { id: b.dataset.id, w: Math.round(r.width), h: Math.round(r.height), on: b.getAttribute('aria-pressed') }; });
+    await p.evaluate(() => document.getElementById('ws-save').click()); await sleep(p, 300);
+    const w2 = await p.evaluate(() => ({ on: document.getElementById('ws-save').getAttribute('aria-pressed'), stored: localStorage.getItem(Object.keys(localStorage).find(k => /^lib_saved_/.test(k)) || 'x') }));
+    t.check('the workout page has a bookmark (44 px or more) that saves the same way', w1.id === 'full-body-power' && w1.w >= 44 && w1.h >= 44 && w1.on === 'false' && w2.on === 'true' && w2.stored === '["full-body-power"]', JSON.stringify([w1, w2]));
+    const sync = await p.evaluate(() => !JSON.stringify(_snapshot()).includes('lib_saved'));
+    t.check('the saved list is this phone\'s own: it never syncs to another one', sync);
+    t.check('no page errors (Saved)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
 
-  // ── 8. Playbook: the latest read as the cover, categories with reads only, paper rows, no clay ──
+  // ── 5. the search box: Workouts, Reads and Exercises each search their own tab; a new tab starts empty ──
+  {
+    const { ctx, p } = await open(browser);
+    await goLib(p);
+    const typed = async v => { await p.fill('#lib-q', v); await sleep(p, 350); };
+    await typed('barbell');
+    const w = await p.evaluate(() => [...document.querySelectorAll('#wl-scroll-train .lw-card .lw-name')].map(e => e.textContent));
+    const want = sessions.filter(s => /barbell/i.test([s.it.title, s.it.equipment, (s.it.kit || []).join(' ')].join(' '))).map(s => s.it.title);
+    t.check('typing on Workouts lists the matching workouts as cards (a word in the name, kit, level or shelf)', w.length > 0 && w.length >= want.length && want.every(n => w.includes(n)), JSON.stringify([w.length, want.length]));
+    await typed('zzzz');
+    t.check('no match says so in a plain line, with the word', await p.evaluate(() => /Nothing matches “zzzz”/.test(document.getElementById('wl-scroll-train').textContent) && !document.querySelector('#wl-scroll-train .lw-card')));
+    await typed('');
+    t.check('clearing the box brings the tiles back', await p.evaluate(() => document.querySelectorAll('#wl-scroll-train .lc-tile').length) === CATS.length);
+    await p.evaluate(() => setLibPane('playbook')); await sleep(p, 500);
+    await typed('strength');
+    const r = await p.evaluate(() => [...document.querySelectorAll('#lib-playbook .pb-row .sr-name, #lib-playbook .pb-latest .lc-name')].map(e => e.textContent));
+    t.check('typing on Reads lists the matching reads, and a new tab starts with an empty box', r.length > 0 && r.every(x => reads.some(a => a.it.title === x)), JSON.stringify(r));
+    await p.evaluate(() => setLibPane('exercises')); await sleep(p, 500);
+    t.check('switching tab empties the box and the placeholder follows', await p.evaluate(() => document.getElementById('lib-q').value === '' && document.getElementById('lib-q').placeholder === 'Search exercises'));
+    t.check('no page errors (search)', p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
+  // ── 6. Reads: the latest article shows once, then rows with the title, the plain line and the minutes ──
   {
     const { ctx, p } = await open(browser);
     await goLib(p);
     await p.evaluate(() => setLibPane('playbook')); await sleep(p, 700);
-    const withReads = LIB.article.filter(c => c.items.length), without = LIB.article.filter(c => !c.items.length);
     const a = await p.evaluate(() => {
-      const c = (e, ps) => getComputedStyle(e, ps), pane = document.getElementById('lib-playbook');
-      const cover = pane.querySelector('.pb-cover'), secs = [...pane.querySelectorAll('.lib-sec')], rows = [...pane.querySelectorAll('.pb-row')];
-      const CLAYS = ['rgb(255, 165, 82)', 'rgb(180, 70, 12)', 'rgb(255, 184, 112)', 'rgb(255, 165, 82)'];
-      const clay = [...pane.querySelectorAll('*')].filter(e => CLAYS.includes(c(e).color) || CLAYS.includes(c(e).backgroundColor));
-      return {
-        cover: cover && { tag: cover.tagName, eb: cover.querySelector('.pb-eb').textContent, title: cover.querySelector('.pb-title').textContent, min: cover.querySelector('.pb-min').textContent, bg: c(cover).backgroundImage.slice(0, 15), radius: c(cover).borderRadius, file: cover.dataset.file, titleCase: c(cover.querySelector('.pb-title')).textTransform, h: Math.round(cover.getBoundingClientRect().height) },
-        secs: secs.map(s => ({ t: s.querySelector('.lib-sec-t').textContent, n: s.querySelector('.lib-sec-n').textContent, color: c(s.querySelector('.lib-sec-t')).color, line: c(s.querySelector('.lib-sec-t'), '::after').height })),
-        rows: rows.length, kids: rows.map(r => r.parentElement.previousElementSibling.querySelector('.lib-sec-t').textContent),
-        row: rows[0] && { name: r0(rows[0]), meta: rows[0].querySelector('.sr-meta').textContent, case: c(rows[0].querySelector('.sr-meta')).textTransform, go: rows[0].querySelector('.sr-go').textContent, bg: c(rows[0]).backgroundColor },
-        coverAgain: rows.some(r => r.dataset.file === cover.dataset.file), clay: clay.map(e => e.className).slice(0, 5), old: pane.querySelectorAll('.pb-hero, .pb-dn, .pb-latest, .pb-block, .pb-disp').length, soon: /coming soon/i.test(pane.textContent), nav: pane.querySelectorAll('.nav-back').length,
-      };
-      function r0(r) { return r.querySelector('.sr-name').textContent; }
+      const names = [...document.querySelectorAll('#lib-playbook .pb-latest .lc-name, #lib-playbook .pb-row .sr-name')].map(e => e.textContent);
+      const rows = [...document.querySelectorAll('#lib-playbook .pb-row')];
+      return { names, latest: document.querySelectorAll('#lib-playbook .pb-latest').length, rows: rows.length, dups: names.length - new Set(names).size,
+        oneRow: rows.slice(0, 3).map(r => ({ name: r.querySelector('.sr-name').textContent, dek: (r.querySelector('.pb-dek') || {}).textContent || '', meta: (r.querySelector('.sr-meta') || {}).textContent || '', h: Math.round(r.getBoundingClientRect().height) })) };
     });
-    // The cover is the read ADDED last (2026-11-24, Amir: the "last blog added" was not working; it was the first read of the first shelf,
-    // always the same one): the greatest `added`. A read with no usable stamp is older than any stamped one; with none anywhere it is the
-    // first read of the first shelf, as it was. The harness library comes from the articles/ files, so it carries the real stamps.
-    const stamp = it => { const x = Date.parse(it.added); return isNaN(x) ? 0 : x; };
-    let newest = null;
-    withReads.forEach(c => c.items.forEach(it => { if (stamp(it) > (newest ? stamp(newest.it) : 0)) newest = { c, it }; }));
-    const coverCat = newest ? newest.c : withReads[0], coverRead = newest ? newest.it : withReads[0].items[0];
-    t.check('the cover is the read added last: "Latest · its shelf", its title, its minutes, --hero, 16 px corners, the whole cover one button',
-      a.cover.tag === 'BUTTON' && a.cover.eb === 'Latest · ' + coverCat.title && a.cover.title === coverRead.title && a.cover.min === coverRead.readMins + ' min read' && a.cover.bg === 'radial-gradient' && a.cover.radius === '16px' && a.cover.titleCase === 'uppercase' && a.cover.h >= 44, JSON.stringify(a.cover));
-    t.check('the articles carry added stamps, and the cover is not just the first read of the first shelf (the old fault)',
-      !!newest && newest.it.title !== withReads[0].items[0].title, JSON.stringify([newest && newest.it.title, withReads[0].items[0].title]));
-    // The latest read is the cover and is not listed again below it (2026-12-08); a shelf left with nothing else is not drawn.
-    const listed = withReads.map(c => ({ c, n: c.items.filter(it => it !== coverRead).length })).filter(x => x.n > 0);
-    t.check(`only categories that have reads are drawn (${listed.length}), each a green section title with a hairline and its count at the right; the empty shelves (${without.map(c => c.title).join(', ')}) are not there, and nothing says "coming soon"`,
-      a.secs.map(s => s.t).join() === listed.map(x => x.c.title).join() && a.secs.every((s, i) => s.n === listed[i].n + (listed[i].n === 1 ? ' article' : ' articles') && s.color === 'rgb(23, 23, 28)' && s.line === '1px') && without.every(c => !a.secs.some(s => s.t === c.title)) && !a.soon, JSON.stringify([a.secs, a.soon]));
-    t.check(`every read but the cover is a paper row under its category (${reads.length - 1}): the title in Barlow, "N min read" in mono capitals, a ›`, a.rows === reads.length - 1 && a.kids.join('|') === [].concat(...withReads.map(c => c.items.filter(it => it !== coverRead).map(() => c.title))).join('|') && !a.coverAgain && /min read$/.test(a.row.meta) && a.row.case === 'uppercase' && a.row.go === '›' && a.row.bg === 'rgba(0, 0, 0, 0)', JSON.stringify(a.row));
-    t.check('no clay header, no clay tiles: nothing in the pane is drawn in clay, and the old hero, number tiles and latest card are gone', a.clay.length === 0 && a.old === 0 && a.nav === 0, JSON.stringify([a.clay, a.old, a.nav]));
-    await p.evaluate(() => document.querySelector('#lib-playbook .pb-cover').click()); await sleep(p, 700);
-    const open1 = await p.evaluate(() => ({ screen: document.querySelector('.screen.active').id, title: document.getElementById('ar-title').textContent }));
-    t.check('the cover opens its article', open1.screen === 'screen-article' && open1.title === coverRead.title, JSON.stringify(open1));
-    t.check('no page errors (the Playbook)', p.errs.length === 0, p.errs.join(' | '));
+    t.check('the latest read shows ONCE (its own picture card, not again in the list) and no article is listed twice', a.latest === 1 && a.dups === 0 && a.names.length === reads.length, JSON.stringify([a.latest, a.dups, a.names.length, reads.length]));
+    t.check('each row has its title, its plain line and its minutes, 44 px or more tall', a.oneRow.length === 3 && a.oneRow.every(r => r.name && r.dek.length > 8 && /\d+ min/.test(r.meta) && r.h >= 44), JSON.stringify(a.oneRow));
+    await p.evaluate(() => document.querySelector('#lib-playbook .pb-row').click()); await sleep(p, 800);
+    const sc = (await where(p)).screen;
+    await p.evaluate(() => document.querySelector('#screen-article .nav-back').click()); await sleep(p, 600);
+    const b = await where(p);
+    t.check('a row opens the article and ← comes back to Reads', sc === 'screen-article' && b.screen === 'screen-workouts' && b.pane === 'playbook', JSON.stringify([sc, b]));
+    t.check('no page errors (Reads)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
-    // Two other libraries, to pin the rule itself and not only today's stamps.
-    const coverOf = async lib => {
-      const r = await open(browser, { stub: { library: lib } });
-      await goLib(r.p);
-      await r.p.evaluate(() => setLibPane('playbook')); await sleep(r.p, 700);
-      const c = await r.p.evaluate(() => { const e = document.querySelector('#lib-playbook .pb-cover'); return e && { eb: e.querySelector('.pb-eb').textContent, title: e.querySelector('.pb-title').textContent, file: e.dataset.file }; });
-      await r.ctx.close();
-      return c;
-    };
-    const clone = () => JSON.parse(JSON.stringify(LIB));
-    const lib1 = clone(), lastShelf = lib1.article.filter(c => c.items.length).pop();
-    lastShelf.items[0].added = '2099-01-01T00:00:00Z';
-    const s1 = await coverOf(lib1);
-    t.check('a read stamped newer, on the LAST shelf, becomes the cover, under its own shelf name', !!s1 && s1.title === lastShelf.items[0].title && s1.eb === 'Latest · ' + lastShelf.title, JSON.stringify(s1));
-    const lib2 = clone();
-    lib2.article.forEach(c => c.items.forEach(it => { delete it.added; }));
-    lib2.article.filter(c => c.items.length)[0].items.forEach(it => { it.added = 'not a date'; });   // a stamp that is not a time counts as none
-    const s2 = await coverOf(lib2);
-    t.check('with no usable stamp anywhere the cover is the first read of the first shelf, as it was', !!s2 && s2.title === withReads[0].items[0].title && s2.eb === 'Latest · ' + withReads[0].title, JSON.stringify(s2));
   }
 
-  // ── 9. Exercises: search and chips filter, the rows, the About sheet ──
+  // ── 7. Exercises: the one search box and the chips filter, the rows (movement and kit only), the About sheet ──
   {
     const pattern = { 'barbell-back-squat': 'squat', 'box-jump': 'jump-land', 'dumbbell-bulgarian-split-squat': 'single-leg', 'half-kneeling-pallof-press': 'anti-rotation', 'side-plank': 'anti-lateral-flexion' };
-    const spine = H.SPINE.map(e => Object.assign({}, e, { pattern: pattern[e.id] })).concat([{ id: 'goblet-squat', name: 'Goblet Squat', aliases: [], equipment: ['dumbbell'], cues: { good: ['Elbows inside the knees'], bad: [] }, purpose: 'A squat you can learn.', pattern: 'squat' }]);
+    const spine = H.SPINE.map(e => Object.assign({}, e, { pattern: pattern[e.id] })).concat([{ id: 'goblet-squat', name: 'Goblet Squat', aliases: [], equipment: ['dumbbell'], cues: { good: ['Elbows inside the knees'], bad: [] }, pattern: 'squat' }]);
     const { ctx, p } = await open(browser, { spine });
     await goLib(p);
     await p.evaluate(() => setLibPane('exercises')); await sleep(p, 500);
     const rows = () => p.evaluate(() => [...document.querySelectorAll('#xl-list .xl-row')].map(r => r.querySelector('b').textContent));
     const base = await rows();
     const a = await p.evaluate(() => {
-      const c = (e, ps) => getComputedStyle(e, ps), q = document.getElementById('xl-q'), chips = [...document.querySelectorAll('#xl-chips .xl-chip')], row = document.querySelector('#xl-list .xl-row.mine');
-      const tools = document.querySelector('.xl-tools');
+      const c = (e, ps) => getComputedStyle(e, ps), chips = [...document.querySelectorAll('#xl-chips .xl-chip')], row = document.querySelector('#xl-list .xl-row');
       return {
-        q: { h: Math.round(q.getBoundingClientRect().height), size: c(q).fontSize, border: c(q).borderTopColor, bg: c(q).backgroundColor, radius: c(q).borderRadius, ph: q.placeholder },
-        chips: chips.map(b => ({ t: b.textContent, on: b.classList.contains('on'), h: Math.round(b.getBoundingClientRect().height), font: c(b).fontFamily.slice(0, 22), size: c(b).fontSize, pill: c(b, '::before').borderRadius, fill: c(b, '::before').backgroundImage.slice(0, 15), color: c(b).color })),
-        row: row && { name: c(row.querySelector('b')).fontWeight + ' ' + c(row.querySelector('b')).fontSize, tag: row.querySelector('.xl-pill.mine') && { t: row.querySelector('.xl-pill.mine').textContent, color: c(row.querySelector('.xl-pill.mine')).color, fam: c(row.querySelector('.xl-pill.mine')).fontFamily.slice(0, 11), up: c(row.querySelector('.xl-pill.mine')).textTransform }, arr: row.querySelector('.xl-arr').textContent, bg: c(row).backgroundColor, h: Math.round(row.getBoundingClientRect().height) },
-        sticky: c(tools).position, groups: [...document.querySelectorAll('#xl-list .xl-group')].map(g => g.textContent), heads: document.querySelectorAll('#lib-exercises .w-head').length,
+        ownBox: !!document.getElementById('xl-q'), ph: document.getElementById('lib-q').placeholder,
+        chips: chips.map(b => ({ t: b.textContent, on: b.classList.contains('on'), h: Math.round(b.getBoundingClientRect().height), size: parseFloat(c(b).fontSize) })),
+        row: row && { name: c(row.querySelector('b')).fontSize, small: [...row.querySelectorAll('*')].filter(e => e.getClientRects().length && e.textContent.trim() && parseFloat(c(e).fontSize) < 12).length, text: row.textContent.replace(/\s+/g, ' ').trim() },
+        groups: [...document.querySelectorAll('#xl-list .xl-group')].map(g => g.textContent),
       };
     });
-    t.check('the search box is the set table\'s input: white, edged --field (#A89F92), 16 px text, 48 px tall', a.q.h === 48 && a.q.size === '16px' && a.q.border === 'rgb(154, 158, 169)' && a.q.bg === WHITE && a.q.radius === '10px' && a.q.ph === 'Search exercises', JSON.stringify(a.q));
-    t.check('the chips are ONE pill style (the same size and font, a pill drawn inside a 44 px control), the selected one (All) the green fill',
-      a.chips.length === 4 + new Set(Object.values(pattern)).size && a.chips.every(c => c.h >= 44 && c.size === '15px' && /^"?Barlow Condensed/.test(c.font) && c.pill === '999px') && a.chips.filter(c => c.on).length === 1 && a.chips[0].on && a.chips[0].color === 'rgb(255, 255, 255)' && a.chips.slice(1).every(c => c.fill === 'none'), JSON.stringify(a.chips));
-    t.check('the list is paper rows: the name in Barlow 600 at 18 px, "In your plan" a small green Space Mono capitals tag, a ›; the group titles are green with a hairline',
-      a.row && a.row.name === '600 18px' && a.row.tag.t === 'In your plan' && a.row.tag.color === 'rgb(23, 23, 28)' && /^"?Space Mono/.test(a.row.tag.fam) && a.row.tag.up === 'uppercase' && a.row.arr === '›' && a.row.bg === 'rgba(0, 0, 0, 0)' && a.row.h >= 64 && a.heads === 0, JSON.stringify(a.row));
-    t.check('all six exercises are listed, this athlete\'s own first and grouped (In your plan · 5, Everything else · 1), as before', base.length === 6 && base[5] === 'Goblet Squat' && a.groups.join(' | ') === 'In your plan · 5 | Everything else · 1', JSON.stringify([base, a.groups]));
-    // search
-    await p.fill('#xl-q', 'squat'); await sleep(p, 300);
+    t.check('the Exercises pane has no box of its own: the header\'s search box (placeholder "Search exercises") is its search', !a.ownBox && a.ph === 'Search exercises');
+    t.check('the chips are ONE pill style, 44 px or more, nothing under 12 px, one selected (All)', a.chips.length === 4 + new Set(Object.values(pattern)).size && a.chips.every(c => c.h >= 44 && c.size >= 12) && a.chips.filter(c => c.on).length === 1 && a.chips[0].on, JSON.stringify(a.chips));
+    t.check('a row is the movement and its kit only (no clay, nothing under 12 px)', a.row && a.row.small === 0, JSON.stringify(a.row));
+    t.check('all six exercises are listed, this athlete\'s own first and grouped', base.length === 6 && base[5] === 'Goblet Squat' && /^In your plan/.test(a.groups[0]) && /^Everything else/.test(a.groups[1]), JSON.stringify([base, a.groups]));
+    await p.fill('#lib-q', 'squat'); await sleep(p, 300);
     const sq = await rows();
-    t.check('typing in the search filters the list (squat: the back squat, the split squat and the goblet squat)', sq.length === 3 && sq.every(n => /squat/i.test(n)), JSON.stringify(sq));
-    await p.fill('#xl-q', 'zzzz'); await sleep(p, 300);
+    t.check('typing in the header\'s box filters the list (squat: the back squat, the split squat and the goblet squat)', sq.length === 3 && sq.every(n => /squat/i.test(n)), JSON.stringify(sq));
+    await p.fill('#lib-q', 'zzzz'); await sleep(p, 300);
     t.check('a search with no match says so, in a plain line', await p.evaluate(() => /Nothing matches/.test(document.querySelector('#xl-list .xl-empty').textContent) && !document.querySelector('#xl-list .xl-row')));
-    await p.fill('#xl-q', ''); await sleep(p, 300);
-    // chips
+    await p.fill('#lib-q', ''); await sleep(p, 300);
     await p.evaluate(() => [...document.querySelectorAll('#xl-chips .xl-chip')].find(b => b.textContent === 'Single leg').click()); await sleep(p, 300);
     const sl = await rows(), on = await p.evaluate(() => [...document.querySelectorAll('#xl-chips .xl-chip.on')].map(b => b.textContent));
     t.check('a pattern chip filters the list and becomes the selected one', sl.join() === 'Dumbbell Bulgarian Split Squat' && on.join() === 'Single leg', JSON.stringify([sl, on]));
@@ -340,118 +265,159 @@ const OVERLAP = `(() => {
     const mine = await rows();
     t.check('"In your plan" lists only the exercises in the current programme (not the goblet squat)', mine.length === 5 && mine.includes('Barbell Back Squat') && !mine.includes('Goblet Squat'), JSON.stringify(mine));
     await p.evaluate(() => [...document.querySelectorAll('#xl-chips .xl-chip')].find(b => b.textContent === 'All').click()); await sleep(p, 300);
-    // a row opens the About sheet
     await p.evaluate(() => document.querySelector('#xl-list .xl-row[data-id="barbell-back-squat"]').click()); await sleep(p, 600);
-    const sheet = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'); return { shown: ov.classList.contains('visible'), text: ov.querySelector('.readiness-modal').textContent.replace(/\s+/g, ' ').slice(0, 60) }; });
+    const sheet = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'); return { shown: ov.classList.contains('visible'), text: ov.querySelector('.readiness-modal').textContent.replace(/\s+/g, ' ').slice(0, 200) }; });
     t.check('a row opens the About sheet for that exercise', sheet.shown && /Barbell Back Squat/.test(sheet.text), JSON.stringify(sheet));
-    t.check('the sheet\'s Back closes it and the Exercises pane is still there', await (async () => { await p.goBack(); await sleep(p, 500); const w = await where(p); const o = await p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible')); return !o && w.screen === 'screen-workouts' && w.pane === 'exercises'; })());
+    t.check('the sheet\'s Back closes it and the Exercises pane is still there', await (async () => { await p.goBack(); await sleep(p, 500); const w = await where(p); const o = await p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible')); return w.pane === 'exercises' && !o; })());
     t.check('no page errors (Exercises)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
 
-  // ── 10. a Library session: the cover, Before you start (open once, folded after), Why this session ──
+  // ── 8. a workout page: the picture, By Amir, four icon rows, ONE paragraph, Read with it, Before you start (one folded row), When to stop, Start ──
   {
     const wk = sessions.find(s => s.key === FULL), oth = sessions.find(s => s.key === OTHER);
     const { ctx, p } = await open(browser);
     await goLib(p);
+    await p.evaluate(() => openLibCat('strength')); await sleep(p, 600);
+    await p.evaluate(() => document.querySelector('#lc-list .lw-open[data-file$="full-body-power"]').click()); await sleep(p, 900);
     const info = () => p.evaluate(() => {
-      const c = (e, ps) => getComputedStyle(e, ps), btn = document.getElementById('ws-before-btn'), body = document.getElementById('ws-before-body'), sec = document.getElementById('ws-before');
-      const vis = e => !!e.getClientRects().length;
-      return { sec: vis(sec), row: vis(btn), exp: btn.getAttribute('aria-expanded'), bodyVis: vis(body), paras: [...body.querySelectorAll('p')].map(x => x.textContent.replace(/\s+/g, ' ').trim()), parasVis: [...body.querySelectorAll('p')].filter(vis).length,
-        label: document.getElementById('ws-before-h').textContent, line: btn.querySelector('.wb-l').textContent, safety: btn.querySelector('.wb-s').textContent, rowH: Math.round(btn.getBoundingClientRect().height),
-        seen: localStorage.getItem('ws_before_seen'), twins: Object.keys(localStorage).filter(k => /ws_before_seen/.test(k) && k !== 'ws_before_seen'), inWhy: !!document.getElementById('ws-why').contains(sec) };
+      const btn = document.getElementById('ws-before-btn'), body = document.getElementById('ws-before-body'), vis = e => !!e.getClientRects().length;
+      return { row: vis(btn), exp: btn.getAttribute('aria-expanded'), bodyVis: vis(body), paras: [...body.querySelectorAll('p')].map(x => x.textContent.replace(/\s+/g, ' ').trim()), parasVis: [...body.querySelectorAll('p')].filter(vis).length,
+        label: document.getElementById('ws-before-h').textContent, n: document.getElementById('ws-before-n').textContent, rowH: Math.round(btn.getBoundingClientRect().height), sec: vis(document.getElementById('ws-before')) };
     });
-    // The cautions are split (Amir, 2026-12-08): the rows about THIS session in one folded row, the general stop rows (by label) on one sheet.
+    const a = await p.evaluate(() => {
+      const c = (e, ps) => getComputedStyle(e, ps), pic = document.getElementById('ws-pic').getBoundingClientRect(), back = document.querySelector('#screen-workout .nav-back').getBoundingClientRect(), r = id => document.getElementById(id).getBoundingClientRect();
+      const by = document.getElementById('ws-by'), av = by.querySelector('img');
+      return {
+        pic: [Math.round(pic.left), Math.round(pic.width), Math.round(innerWidth), Math.round(pic.width / pic.height * 10) / 10], back: [Math.round(back.width), Math.round(back.height)],
+        title: document.getElementById('ws-title').textContent, titleSize: parseFloat(c(document.getElementById('ws-title')).fontSize),
+        by: { text: by.textContent.trim(), vis: !by.hidden, face: av && av.getAttribute('src'), w: av ? Math.round(av.getBoundingClientRect().width) : 0 },
+        facts: [...document.querySelectorAll('#ws-facts li')].map(e => e.textContent.replace(/\s+/g, ' ').trim()), icons: document.querySelectorAll('#ws-facts li svg').length,
+        why: document.getElementById('ws-why-body').textContent.replace(/\s+/g, ' ').trim(), whyParas: document.getElementById('ws-why-body').querySelectorAll('p').length || 1,
+        reads: [...document.querySelectorAll('#ws-reads .rd-row .rd-t')].map(e => e.textContent), readsH: [...new Set([...document.querySelectorAll('#ws-reads .rd-k')].map(e => e.textContent))].join(), readBg: (x => x && c(x).backgroundColor)(document.querySelector('#ws-reads .rd-row')),
+        top: { why: r('ws-why').top, reads: r('ws-reads').top, before: r('ws-before').top, stop: r('ws-stop').top, start: r('ws-start').top, body: r('ws-body').top },
+        start: { text: document.querySelector('.ws-start-b').textContent, h: Math.round(document.querySelector('.ws-start-b').getBoundingClientRect().height), bg: c(document.querySelector('.ws-start-b')).backgroundColor },
+        cards: document.querySelectorAll('#ws-body .checklist-item').length, chip: document.getElementById('ws-chips').textContent.trim(),
+      };
+    });
+    t.check('the picture runs edge to edge (2:1) under a round back button of 44 px or more; the name is big', a.pic[0] === 0 && a.pic[1] === a.pic[2] && a.pic[3] === 2 && a.back[0] >= 44 && a.back[1] >= 44 && a.title === wk.it.title && a.titleSize >= 28, JSON.stringify([a.pic, a.back, a.title, a.titleSize]));
+    t.check('"By Amir" with his face, 24 px or more across', a.by.vis && a.by.text === 'By Amir' && /coach\.jpg/.test(a.by.face || '') && a.by.w >= 24, JSON.stringify(a.by));
+    t.check('four icon rows: minutes and level, what it is for, the kit, the format', a.facts.length === 4 && a.icons === 4 && a.facts[0] === wk.it.duration + ' · ' + wk.it.level && a.facts[1] === wk.it.focusTag && a.facts[3] === wk.it.format
+      && wk.it.kit.every(k => a.facts[2].toLowerCase().includes(String(k).toLowerCase().split(' ')[0])), JSON.stringify([a.facts, wk.it.level, wk.it.format, wk.it.kit]));
+    const intro0 = [].concat(fullIt.intro || [])[0].replace(/\s+/g, ' ').trim();
+    t.check('ONE short paragraph, in Amir\'s voice: the first of the intro, and only that', a.why === intro0 && a.whyParas === 1 && [].concat(fullIt.intro).length > 1, JSON.stringify([a.why.slice(0, 60), intro0.slice(0, 60)]));
+    t.check('"Read with it": the reads linked to the workout, black rows, in the order of its `reads`', a.readsH === 'Read with it' && a.reads.length === fullIt.reads.length && a.readBg === 'rgb(23, 23, 28)', JSON.stringify([a.readsH, a.reads, fullIt.reads]));
+    t.check('the page runs: the paragraph, Read with it, Before you start, When to stop, Start, then the exercise cards', a.top.why < a.top.reads && a.top.reads < a.top.before && a.top.before < a.top.stop && a.top.stop < a.top.start && a.top.start < a.top.body && a.cards > 0, JSON.stringify(a.top));
+    t.check('Start is the black button, 48 px or more', a.start.text === 'Start' && a.start.h >= 48 && a.start.bg === 'rgb(23, 23, 28)', JSON.stringify(a.start));
+    // Before you start: the cautions about THIS session in one folded row; the general stop rows on one sheet
     const STOP = /^(stop now|stop and get it (checked|looked at)|not today|a day or two later)$/i;
     const flat = r => (typeof r === 'string' ? r : (r.label ? r.label + ' ' : '') + r.text).replace(/\s+/g, ' ').trim();
     const isStop = r => typeof r !== 'string' && STOP.test(String(r.label || '').trim());
     const want = wk.it.before.filter(r => !isStop(r)).map(flat), stopWant = wk.it.before.filter(isStop).map(flat);
-    t.check('the full-body session has both kinds of cautions to split', want.length > 0 && stopWant.length >= 4, JSON.stringify([want.length, stopWant.length]));
-    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 700);
     const f1 = await info();
-    t.check('Before you start is ONE FOLDED ROW the first time too (aria-expanded=false), its text hidden, the line "Just for this workout" and the count on it, the row 44 px or more',
-      f1.sec && f1.row && f1.exp === 'false' && !f1.bodyVis && f1.parasVis === 0 && f1.paras.length === want.length && f1.paras.every((x, i) => x === want[i]) && f1.label === 'Before you start'
-      && f1.safety === 'Just for this workout' && f1.line === want.length + (want.length === 1 ? ' thing' : ' things') && f1.rowH >= 44, JSON.stringify([f1.exp, f1.paras.length, f1.label, f1.safety, f1.line, f1.rowH]));
-    t.check('the phone keeps no memory of it any more (no ws_before_seen)', f1.seen === null && f1.twins.length === 0, JSON.stringify([f1.seen, f1.twins]));
-    t.check('the text is in its own section, never inside "Why this session"', !f1.inWhy);
-    const ord = await p.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect(), vis = id => !!document.getElementById(id).getClientRects().length;
-      return { whyTop: r('ws-why').top, beforeTop: r('ws-before').top, stopTop: r('ws-stop').top, bodyTop: r('ws-body').top, whyVis: vis('ws-why'), whyClosed: document.getElementById('ws-why').classList.contains('is-closed'), whyBodyVis: vis('ws-why-body'), stopVis: vis('ws-stop'), stopText: document.getElementById('ws-stop').textContent.replace(/\s+/g, ' ').trim(), stopH: Math.round(r('ws-stop').height) }; });
-    t.check('the page opens on Why this session (open), then Before you start, then When to stop, then the moves', ord.whyVis && !ord.whyClosed && ord.whyBodyVis && ord.whyTop < ord.beforeTop && ord.beforeTop < ord.stopTop && ord.stopTop < ord.bodyTop && ord.stopVis && /^When to stop/.test(ord.stopText) && ord.stopH >= 44, JSON.stringify(ord));
+    t.check('Before you start is ONE FOLDED ROW (aria-expanded=false), its text hidden, the count on it, 44 px or more', f1.sec && f1.row && f1.exp === 'false' && !f1.bodyVis && f1.parasVis === 0 && f1.paras.length === want.length && f1.paras.every((x, i) => x === want[i])
+      && f1.label === 'Before you start' && f1.n === want.length + (want.length === 1 ? ' thing' : ' things') && f1.rowH >= 44, JSON.stringify([f1.exp, f1.paras.length, f1.label, f1.n, f1.rowH]));
+    await p.evaluate(() => document.getElementById('ws-before-btn').click()); await sleep(p, 200);
+    const f2 = await info();
+    t.check('a tap opens it in place with the same text, and a second tap folds it again', f2.exp === 'true' && f2.bodyVis && f2.parasVis === want.length && await (async () => { await p.evaluate(() => document.getElementById('ws-before-btn').click()); await sleep(p, 200); return (await info()).exp === 'false'; })(), JSON.stringify([f2.exp, f2.parasVis]));
     await p.evaluate(() => document.getElementById('ws-stop').click()); await sleep(p, 300);
     const sh = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'), m = ov.querySelector('.readiness-modal'); return { on: ov.classList.contains('visible'), title: (m.querySelector('.cs-name') || {}).textContent, lis: [...m.querySelectorAll('.cs-card li')].map(x => x.textContent.replace(/\s+/g, ' ').trim()) }; });
-    t.check('When to stop opens one sheet that holds every general stop row, in this session\'s own words', sh.on && sh.title === 'When to stop' && sh.lis.length === stopWant.length && sh.lis.every((x, i) => x.replace(/\.\s/, ' ') === stopWant[i] || x === stopWant[i] || x.replace('. ', ' ') === stopWant[i]), JSON.stringify(sh));
+    t.check('When to stop opens one sheet that holds every general stop row', sh.on && sh.title === 'When to stop' && sh.lis.length === stopWant.length && sh.lis.every((x, i) => x.replace('. ', ' ') === stopWant[i] || x === stopWant[i]), JSON.stringify(sh));
     await p.evaluate(() => closeHistorySheet()); await sleep(p, 200);
-    // Why this session closing must not touch it
-    await p.evaluate(() => document.getElementById('ws-before-btn').click()); await sleep(p, 200);
-    await p.evaluate(() => document.getElementById('ws-why-toggle').click()); await sleep(p, 200);
-    const why1 = await p.evaluate(() => ({ closed: document.getElementById('ws-why').classList.contains('is-closed'), exp: document.getElementById('ws-why-toggle').getAttribute('aria-expanded'), key: localStorage.getItem('ws_why_off'), body: !!document.getElementById('ws-why-body').getClientRects().length }));
-    const f1b = await info();
-    t.check('closing "Why this session" (a fold row, remembered for every session) hides none of the Before-you-start text', why1.closed && why1.exp === 'false' && why1.key === '1' && !why1.body && f1b.bodyVis && f1b.parasVis === want.length, JSON.stringify([why1, f1b.parasVis]));
-    await p.evaluate(() => document.getElementById('ws-why-toggle').click());
-    // second open: folded again, every time
-    await p.evaluate(() => goTo('workouts')); await sleep(p, 300);
-    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 700);
-    const f2 = await info();
-    t.check('the second time it is folded too (aria-expanded=false), its text hidden, the line and the count still on it, the row 44 px or more', f2.sec && f2.row && f2.exp === 'false' && !f2.bodyVis && f2.parasVis === 0 && f2.label === 'Before you start' && f2.safety === 'Just for this workout' && f2.line === want.length + (want.length === 1 ? ' thing' : ' things') && f2.rowH >= 44, JSON.stringify([f2.exp, f2.bodyVis, f2.rowH]));
-    await p.evaluate(() => document.getElementById('ws-before-btn').click()); await sleep(p, 200);
-    const f3 = await info();
-    t.check('a tap opens it in place with the same text', f3.exp === 'true' && f3.bodyVis && f3.paras.every((x, i) => x === want[i]) && f3.parasVis === want.length, JSON.stringify([f3.exp, f3.parasVis]));
-    await p.evaluate(() => document.getElementById('ws-before-btn').click()); await sleep(p, 200);
-    t.check('and a second tap folds it again', (await info()).exp === 'false');
-    // per session
-    await p.evaluate(() => goTo('workouts')); await sleep(p, 200);
-    await p.evaluate(k => openWorkout(k), OTHER); await sleep(p, 700);
+    // the other workout has its own count and its own stop row
+    await p.evaluate(() => document.querySelector('#screen-workout .nav-back').click()); await sleep(p, 500);
+    const back1 = await where(p);
+    t.check('← goes back to the category page it came from', back1.screen === 'screen-libcat', JSON.stringify(back1));
+    await p.evaluate(k => openWorkout(k), OTHER); await sleep(p, 800);
     const o1 = await info();
     const othOwn = oth.it.before.filter(r => !isStop(r)), othStop = oth.it.before.filter(isStop);
-    t.check('it is per session: another session is folded, with its own count; its stop rows are on its own When to stop row', o1.exp === 'false' && o1.line === (othOwn.length ? othOwn.length + (othOwn.length === 1 ? ' thing' : ' things') : '') && o1.sec === (othOwn.length > 0) && await p.evaluate(() => !document.getElementById('ws-stop').hidden) === (othStop.length > 0), JSON.stringify([o1.exp, o1.sec, o1.line, othOwn.length, othStop.length]));
-    // after a reload the first session is still folded
-    await reload(p); await goLib(p);
-    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 700);
-    t.check('after a reload (a new run of the app) the first session is folded', (await info()).exp === 'false');
-    // the cover
-    const cv = await p.evaluate(() => {
-      const c = (e, ps) => getComputedStyle(e, ps), hd = document.querySelector('#screen-workout .ws-header'), img = document.getElementById('ws-img'), back = document.querySelector('#screen-workout .nav-back'), gut = parseFloat(c(document.body).getPropertyValue('--g'));
-      const eb = document.getElementById('ws-eyebrow'), ti = document.getElementById('ws-title'), me = document.getElementById('ws-meta');
-      const br = back.getBoundingClientRect(), cap = document.querySelector('#screen-workout .ws-cap');
-      return { bg: c(hd).backgroundImage.slice(0, 15), imgShown: !img.hidden, src: img.getAttribute('src'), blend: c(img).mixBlendMode, op: c(img).opacity,
-        back: { w: Math.round(br.width), h: Math.round(br.height), left: Math.round(br.left), top: Math.round(br.top - hd.getBoundingClientRect().top), bg: c(back).backgroundColor, radius: c(back).borderRadius, label: back.getAttribute('aria-label'), text: back.textContent },
-        eb: eb.textContent, ebDot: c(eb, '::before').backgroundColor, ebFam: c(eb).fontFamily.slice(0, 11), title: ti.textContent, titleCase: c(ti).textTransform, titleFam: c(ti).fontFamily.slice(0, 22), meta: me.textContent, metaFam: c(me).fontFamily.slice(0, 11), metaCase: c(me).textTransform,
-        padLeft: parseFloat(c(cap).paddingLeft), gut };
-    });
-    t.check('the top is a cover: --hero with the shelf\'s picture graded in (luminosity .7), ← as the day cover\'s 44 px glass button at the top left',
-      cv.bg === 'radial-gradient' && cv.imgShown && /sessions-strength/.test(cv.src) && cv.blend === 'luminosity' && cv.op === '0.5' && cv.back.w === 44 && cv.back.h === 44 && cv.back.left === 8 && cv.back.top === 8 && cv.back.bg === 'rgba(0, 0, 0, 0.22)' && cv.back.radius === '50%' && cv.back.label === 'Back' && cv.back.text === '←', JSON.stringify(cv));
-    t.check('the eyebrow is its focus with a mint dot, the title in capitals, the mono line "50 min · Barbell" in capitals', cv.eb === wk.it.focusTag && cv.ebDot === 'rgb(92, 194, 255)' && /^"?Space Mono/.test(cv.ebFam) && cv.title === wk.it.title && cv.titleCase === 'uppercase' && /^"?Barlow Condensed/.test(cv.titleFam) && cv.meta === wk.it.duration + ' · ' + wk.it.equipment && /^"?Space Mono/.test(cv.metaFam) && cv.metaCase === 'uppercase' && cv.padLeft === cv.gut, JSON.stringify([cv.eb, cv.title, cv.meta]));
-    const bs = await p.evaluate(() => { const c = (e, ps) => getComputedStyle(e, ps), s = document.getElementById('ws-before'), k = document.querySelector('#ws-before .wb-k'), pa = document.querySelector('#ws-before-body p');
-      return { bg: c(s).backgroundColor, shadow: c(s).boxShadow, kFam: c(k).fontFamily.slice(0, 11), kColor: c(k).color, kCase: c(k).textTransform, paSize: c(pa).fontSize, paColor: c(pa).color }; });
-    await p.evaluate(() => document.getElementById('ws-before-btn').click()); await sleep(p, 200);
-    const bs2 = await p.evaluate(() => { const c = (e, ps) => getComputedStyle(e, ps), pa = document.querySelector('#ws-before-body p'); return { paSize: c(pa).fontSize, paColor: c(pa).color, line: c(pa).lineHeight }; });
-    t.check('Before you start wears the lower-day banner: a white row with a 4 px clay stripe, BEFORE YOU START in clay Space Mono capitals, the paragraphs at reading size (15 px, ink)',
-      bs.bg === WHITE && /rgb\(194, 81, 44\)[^,]*0px 0px 0px 4px|inset/.test(bs.shadow) && bs.shadow.includes('rgb(255, 165, 82)') && /^"?Space Mono/.test(bs.kFam) && bs.kColor === 'rgb(180, 70, 12)' && bs.kCase === 'uppercase' && bs2.paSize === '15px' && bs2.paColor === 'rgb(23, 23, 28)', JSON.stringify([bs, bs2]));
-    t.check('Why this session stays a fold: a green Space Mono label with the app\'s chevron on the paper, the intro at reading size', await p.evaluate(() => { const c = (e, ps) => getComputedStyle(e, ps), tg = document.getElementById('ws-why-toggle'), w = document.getElementById('ws-why'); return !w.hidden && /Why this session/.test(tg.textContent) && /^"?Space Mono/.test(c(tg).fontFamily) && c(tg).color === 'rgb(23, 23, 28)' && c(w).backgroundColor === 'rgba(0, 0, 0, 0)' && tg.getAttribute('aria-expanded') === 'true' && c(document.querySelector('#ws-why-body p')).fontSize === '15px'; }));
-    t.check('no page errors (a session)', p.errs.length === 0, p.errs.join(' | '));
+    t.check('it is per workout: another one is folded with its own count, and its stop row only when it has stop rows', o1.exp === 'false' && o1.sec === (othOwn.length > 0) && (!othOwn.length || o1.n === othOwn.length + (othOwn.length === 1 ? ' thing' : ' things')) && await p.evaluate(() => !document.getElementById('ws-stop').hidden) === (othStop.length > 0), JSON.stringify([o1, othOwn.length, othStop.length]));
+    await p.evaluate(() => document.querySelector('#screen-workout .nav-back').click()); await sleep(p, 400);
+    // a workout hidden from athletes is not in the Library, but the link still opens it
+    const hid = await p.evaluate(() => ({ listed: libAllWorkouts().some(x => x.w.id === 'front-rack-rescue'), known: !!_libItems['workouts/strength/front-rack-rescue'] || Object.keys(_libItems || {}).some(k => /front-rack-rescue/.test(k)) }));
+    t.check('Front-Rack Rescue is hidden from athletes (not in the shelves or the count)', !hid.listed, JSON.stringify(hid));
+    t.check('no page errors (a workout page)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
 
-  // storage that cannot be read or written (a private window): the card is simply open every time, the pane is Sessions
+  // storage that cannot be read or written (a private window): the pane is Workouts, nothing throws, the save mark just does not stay
   {
     const { ctx, p } = await open(browser);
     await p.evaluate(() => {
       const og = Storage.prototype.getItem, os = localStorage.setItem;
-      const blocked = k => k === 'lib_pane' || k === 'ws_before_seen';   // ws_before_seen is no longer written; blocking it must change nothing
+      const blocked = k => k === 'lib_pane' || /^lib_saved_/.test(k);
       localStorage.getItem = k => { if (blocked(k)) throw new Error('blocked'); return og.call(localStorage, k); };
       localStorage.setItem = (k, v) => { if (blocked(k)) throw new Error('blocked'); return os.call(localStorage, k, v); };
     });
     await goLib(p);
     await p.evaluate(() => document.getElementById('lib-tab-playbook').click()); await sleep(p, 500);
     const w1 = await where(p);
-    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 600);
-    await p.evaluate(() => goTo('workouts')); await sleep(p, 200);
-    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 600);
-    const open2 = await p.evaluate(() => document.getElementById('ws-before-btn').getAttribute('aria-expanded'));
-    t.check('storage blocked: the switch still works and Before you start is folded every time, with no error', w1.pane === 'playbook' && open2 === 'false' && p.errs.length === 0, JSON.stringify([w1, open2, p.errs]));
+    await p.evaluate(() => openLibCat('strength')); await sleep(p, 500);
+    await p.evaluate(() => document.querySelector('#lc-list .lb-save').click()); await sleep(p, 300);
+    t.check('storage blocked: the tabs still work and a tap on the bookmark breaks nothing', w1.pane === 'playbook' && p.errs.length === 0, JSON.stringify([w1, p.errs]));
     await ctx.close();
   }
 
+  // ── 9. an article ends with "Train it" and the linked workout's card; the deep links ──
+  {
+    const art = reads.find(r => LIB.workout.some(c => c.items.some(it => (it.reads || []).includes(r.it.id)))) || reads[0];
+    const { ctx, p } = await open(browser);
+    await goLib(p);
+    await p.evaluate(() => setLibPane('playbook')); await sleep(p, 500);
+    await p.evaluate(k => openArticle(k), art.key); await sleep(p, 900);
+    const a = await p.evaluate(() => {
+      const pic = document.getElementById('ar-pic').getBoundingClientRect(), back = document.querySelector('#screen-article .nav-back').getBoundingClientRect(), tr = document.getElementById('ar-train');
+      return { screen: document.querySelector('.screen.active').id, title: document.getElementById('ar-title').textContent, plain: document.getElementById('ar-plain').textContent,
+        pic: [Math.round(pic.left), Math.round(pic.width), Math.round(innerWidth)], back: [Math.round(back.width), Math.round(back.height)],
+        trainH: (tr.querySelector('h2') || {}).textContent, cards: [...tr.querySelectorAll('.lw-card .lw-name')].map(e => e.textContent), after: tr.getBoundingClientRect().top > document.getElementById('ar-body').getBoundingClientRect().top };
+    });
+    const linked = [].concat(...LIB.workout.map(c => c.items.filter(it => !it.hidden && (it.reads || []).includes(art.it.id)).map(it => it.title)));
+    t.check('an article opens on its picture (edge to edge, a round back button) with its title', a.screen === 'screen-article' && a.title === art.it.title && a.pic[0] === 0 && a.pic[1] === a.pic[2] && a.back[0] >= 44, JSON.stringify([a.screen, a.title, a.pic, a.back]));
+    t.check('it ends with "Train it" and the card of every workout linked to it', a.trainH === 'Train it' && a.cards.length === linked.length && linked.every(n => a.cards.includes(n)) && a.after, JSON.stringify([a.trainH, a.cards, linked]));
+    await p.evaluate(() => document.querySelector('#ar-train .lw-open').click()); await sleep(p, 800);
+    const w = await where(p);
+    await p.evaluate(() => document.querySelector('#screen-workout .nav-back').click()); await sleep(p, 600);
+    const b = await where(p);
+    t.check('the card opens the workout and its ← comes back to the article', w.screen === 'screen-workout' && b.screen === 'screen-article', JSON.stringify([w, b]));
+    await p.evaluate(() => document.querySelector('#screen-article .nav-back').click()); await sleep(p, 600);
+    t.check('and the article\'s ← comes back to Reads', (await where(p)).pane === 'playbook');
+    // a workout's own "Read with it" opens the article and comes back to the workout
+    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 800);
+    await p.evaluate(() => document.querySelector('#ws-reads .rd-row').click()); await sleep(p, 800);
+    const r1 = await where(p);
+    await p.evaluate(() => document.querySelector('#screen-article .nav-back').click()); await sleep(p, 600);
+    const r2 = await where(p);
+    t.check('"Read with it" opens the article and ← comes back to the workout', r1.screen === 'screen-article' && r2.screen === 'screen-workout', JSON.stringify([r1, r2]));
+    t.check('no page errors (an article)', p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+    // the deep links
+    const d = await open(browser, { query: '?article=' + art.key, stub: { demo: H.fixture() } });
+    await sleep(d.p, 1200);
+    const da = await d.p.evaluate(() => ({ screen: document.querySelector('.screen.active').id, title: document.getElementById('ar-title').textContent }));
+    t.check('the ?article= deep link opens the article', da.screen === 'screen-article' && da.title === art.it.title, JSON.stringify(da));
+    await d.p.evaluate(() => document.querySelector('#screen-article .nav-back').click()); await sleep(d.p, 500);
+    t.check('and its ← goes to the Library', (await where(d.p)).screen === 'screen-workouts');
+    await d.ctx.close();
+    const w2 = await open(browser, { query: '?workout=' + OTHER, stub: { demo: H.fixture() } });
+    await sleep(w2.p, 1200);
+    const dw = await w2.p.evaluate(() => ({ screen: document.querySelector('.screen.active').id, title: document.getElementById('ws-title').textContent }));
+    t.check('the ?workout= deep link opens the workout', dw.screen === 'screen-workout' && dw.title === sessions.find(x => x.key === OTHER).it.title, JSON.stringify(dw));
+    await w2.p.evaluate(() => document.querySelector('#screen-workout .nav-back').click()); await sleep(w2.p, 500);
+    t.check('and its ← goes to the Library', (await where(w2.p)).screen === 'screen-workouts');
+    await w2.ctx.close();
+  }
+
+  // ── 10. in the demo there is no record to write to: no Done ──
+  {
+    const prog = H.fixture();
+    const { ctx, p } = await open(browser, { query: '?client=demo', prog, stub: { demo: prog } });
+    await goLib(p);
+    const d = await p.evaluate(() => ({ demo: !!window.IS_DEMO, tiles: document.querySelectorAll('#wl-scroll-train .lc-tile').length }));
+    t.check('in the demo the Library still lists every category', d.demo && d.tiles === CATS.length, JSON.stringify(d));
+    await p.evaluate(() => openWorkout('strength/full-body-power')); await sleep(p, 600);
+    t.check('in the demo a workout has no Mark as done', await p.evaluate(() => document.getElementById('ws-finish').hidden === true));
+    await ctx.close();
+  }
   // ── 11. Mark as done: the screen's one primary button, its behaviour unchanged ──
   {
     const { ctx, p } = await open(browser);
@@ -529,79 +495,44 @@ const OVERLAP = `(() => {
     await ctx.close();
   }
 
-  // ── 12. an article: the cover, the pull-quote callouts, a session as a door row; the deep links ──
-  {
-    const { ctx, p } = await open(browser, { query: '?article=pre-competition/tennis-warm-up', stub: { demo: H.fixture() } })   // a public link with no ?client= opens the demo's programme;
-    await sleep(p, 1200);
-    const a = await p.evaluate(() => {
-      const c = (e, ps) => getComputedStyle(e, ps), hd = document.querySelector('#screen-article .ar-hero'), back = document.querySelector('#screen-article .nav-back');
-      const call = document.querySelector('#ar-body .ar-callout'), door = document.querySelector('#ar-body .ar-workout-card');
-      return { screen: document.querySelector('.screen.active').id, bg: c(hd).backgroundImage.slice(0, 15), eb: document.getElementById('ar-eyebrow').textContent, ebDot: c(document.getElementById('ar-eyebrow'), '::before').backgroundColor, title: document.getElementById('ar-title').textContent, titleCase: c(document.getElementById('ar-title')).textTransform, hl: document.querySelectorAll('#ar-title .hl').length,
-        meta: document.getElementById('ar-meta').textContent, metaFam: c(document.getElementById('ar-meta')).fontFamily.slice(0, 11), back: { w: Math.round(back.getBoundingClientRect().width), bg: c(back).backgroundColor },
-        callouts: document.querySelectorAll('#ar-body .ar-callout').length, call: call && { quote: c(call, '::before').content, qColor: c(call, '::before').color, bg: c(call).backgroundColor, border: c(call).borderLeftWidth, label: call.querySelector('.ar-cl').textContent, dataLabel: call.hasAttribute('data-label') },
-        door: door && { tag: door.tagName, cls: door.className, bg: c(door).backgroundColor, radius: c(door).borderRadius, edge: c(door).borderTopWidth, l: door.querySelector('.hrow-l').textContent, v: door.querySelector('.hrow-v').textContent, a: door.querySelector('.hrow-a').textContent, h: Math.round(door.getBoundingClientRect().height), file: door.dataset.file, oldTile: document.querySelectorAll('#ar-body .ar-workout-card-icon').length },
-        padLeft: parseFloat(c(document.getElementById('ar-body')).paddingLeft), gut: parseFloat(c(document.body).getPropertyValue('--g')) };
-    });
-    t.check('the ?article= deep link opens the article (a cover with the category as the eyebrow, the title in capitals, the minutes and date in mono, ← as the glass button)',
-      a.screen === 'screen-article' && a.bg === 'radial-gradient' && a.eb === 'Pre-Competition' && a.ebDot === 'rgb(92, 194, 255)' && /^The Tennis Warm-Up$/i.test(a.title) && a.titleCase === 'uppercase' && a.hl === 0 && /min read · /.test(a.meta) && /^"?Space Mono/.test(a.metaFam) && a.back.w === 44 && a.back.bg === 'rgba(0, 0, 0, 0.22)', JSON.stringify(a));
-    t.check('a callout wears the Coach\'s note pull-quote look: the clay quote mark (“), no tinted box, no side rule, the label in bold at the start of the line',
-      a.callouts > 0 && a.call.quote === '"“"' && a.call.qColor === 'rgb(255, 165, 82)' && a.call.bg === 'rgba(0, 0, 0, 0)' && a.call.border === '0px' && /\.$/.test(a.call.label) && !a.call.dataLabel, JSON.stringify(a.call));
-    t.check('a session inside an article is a door row (.hrow: white, a 1 px edge, 12 px corners, a green mono label over the name, a ›), not the old scoreboard card',
-      a.door && a.door.tag === 'BUTTON' && /hrow/.test(a.door.cls) && a.door.bg === WHITE && a.door.radius === '12px' && a.door.edge === '1px' && a.door.l === 'Session' && /Tennis Warm-Up Routine/.test(a.door.v) && a.door.a === '›' && a.door.h >= 64 && a.door.oldTile === 0, JSON.stringify(a.door));
-    t.check('the article\'s body keeps the reading layout on the gutter', a.padLeft === a.gut, JSON.stringify([a.padLeft, a.gut]));
-    await p.evaluate(() => document.querySelector('#ar-body .ar-workout-card').click()); await sleep(p, 700);
-    const sess = await p.evaluate(() => ({ screen: document.querySelector('.screen.active').id, title: document.getElementById('ws-title').textContent }));
-    t.check('the door row opens that session', sess.screen === 'screen-workout' && /Tennis Warm-Up Routine/i.test(sess.title), JSON.stringify(sess));
-    await p.evaluate(() => document.querySelector('#screen-workout .nav-back').click()); await sleep(p, 500);
-    const back = await where(p);
-    t.check('a deep-linked article\'s ← goes to the Library (on the pane the phone remembers, else Sessions)', back.screen === 'screen-workouts' && back.pane === 'sessions', JSON.stringify(back));
-    t.check('no page errors (the article)', p.errs.length === 0, p.errs.join(' | '));
-    await ctx.close();
-    const w = await open(browser, { query: '?workout=mobility/everyday-mobility', stub: { demo: H.fixture() } });
-    await sleep(w.p, 1200);
-    const dw = await w.p.evaluate(() => ({ screen: document.querySelector('.screen.active').id, title: document.getElementById('ws-title').textContent, img: !document.getElementById('ws-img').hidden }));
-    t.check('the ?workout= deep link opens the session, on its shelf\'s picture', dw.screen === 'screen-workout' && dw.title === sessions.find(x => x.key === OTHER).it.title && dw.img, JSON.stringify(dw));
-    await w.p.evaluate(() => document.querySelector('#screen-workout .nav-back').click()); await sleep(w.p, 500);
-    t.check('and its ← goes to the Library', (await where(w.p)).screen === 'screen-workouts');
-    await w.ctx.close();
-  }
 
-  // ── 13. 320, 375 and 390 px, light and dark: no sideways scroll, every control 44 px, the initials button on no text, nothing cut ──
+  // ── 13. 320, 375 and 390 px, light and dark: no sideways scroll, every control 44 px, nothing under 12 px, nothing cut, the initials button on no text ──
   for (const [width, height, dark] of [[320, 568, false], [375, 667, false], [390, 844, false], [320, 568, true], [375, 667, true], [390, 844, true]]) {
     const tag = `${width}${dark ? ' dark' : ''}`;
     const { ctx, p } = await open(browser, { w: width, h: height, dark });
     const scan = (screenSel, ctlSel) => p.evaluate(([screenSel, ctlSel]) => {
       const root = document.querySelector(screenSel);
       const controls = [...root.querySelectorAll(ctlSel)].filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return { c: (e.className || e.tagName).toString().split(' ')[0], w: Math.round(r.width), h: Math.round(r.height) }; });
-      const cut = [...root.querySelectorAll('.shelf-tx, .shelf-all, .pb-title, .ws-title, .ws-eyebrow, .ar-htitle, .ar-kicker, .lib-tab-w, .sr-name, .wb-l, .xl-row b')].filter(e => e.getClientRects().length && e.scrollWidth - e.clientWidth > 1).map(e => e.className);
-      const over = [...root.querySelectorAll('.shelf-band')].filter(b => { const a = b.querySelector('.shelf-tx').getBoundingClientRect(), x = b.querySelector('.shelf-all'); return x && x.getClientRects().length && a.right > x.getBoundingClientRect().left + 0.5; }).length;
-      return { controls, cut, over, sideways: document.documentElement.scrollWidth - innerWidth, bg: getComputedStyle(document.body).backgroundColor };
+      const small = [...root.querySelectorAll('*')].filter(e => e.getClientRects().length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12 && getComputedStyle(e).visibility !== 'hidden').map(e => (e.className || e.tagName).toString().split(' ')[0]).slice(0, 5);
+      const cut = [...root.querySelectorAll('.lc-name, .lw-name, .ws-title, .lc-title, .ar-htitle, .lib-tab-w, .sr-name, .rd-t, .wb-k')].filter(e => e.getClientRects().length && e.scrollWidth - e.clientWidth > 1).map(e => e.className.toString().split(' ')[0]);
+      return { controls, small, cut, sideways: document.documentElement.scrollWidth - innerWidth, bg: getComputedStyle(document.body).backgroundColor };
     }, [screenSel, ctlSel]);
     const checkScreen = async (name, screenSel, ctlSel, minControls) => {
       await p.evaluate(() => window.scrollTo(0, 0)); await sleep(p, 250);
       const s = await scan(screenSel, ctlSel);
       const o = await p.evaluate(OVERLAP);
-      t.check(`${tag}, ${name}: no sideways scroll, ${s.controls.length} controls all 44 px or more, nothing cut off, the initials button on no text`,
-        s.sideways <= 0 && s.controls.length >= minControls && s.controls.every(c => c.w >= 44 && c.h >= 44) && s.cut.length === 0 && s.over === 0 && !o.hidden && o.hits.length === 0, JSON.stringify({ s: s.sideways, n: s.controls.length, small: s.controls.filter(c => c.w < 44 || c.h < 44), cut: s.cut, over: s.over, hits: o.hits }));
+      t.check(`${tag}, ${name}: no sideways scroll, ${s.controls.length} controls all 44 px or more, no text under 12 px, nothing cut off, the initials button on no text`,
+        s.sideways <= 0 && s.controls.length >= minControls && s.controls.every(c => c.w >= 44 && c.h >= 44) && s.small.length === 0 && s.cut.length === 0 && !o.hits.length,
+        JSON.stringify({ s: s.sideways, n: s.controls.length, small: s.controls.filter(c => c.w < 44 || c.h < 44).slice(0, 4), tiny: s.small, cut: s.cut, hits: o.hits }));
       return s;
     };
     await goLib(p);
-    const s1 = await checkScreen('Sessions', '#screen-workouts', '#lib-switch button, #lib-sessions button', 7 + 3 + 6);
-    t.check(`${tag}: the page is ${dark ? 'the dark paper (#0F1015)' : 'the paper (#FAF7F2)'}`, s1.bg === (dark ? 'rgb(15, 16, 21)' : 'rgb(244, 244, 247)'), s1.bg);
-    await p.evaluate(() => document.querySelector('.shelf-band[aria-expanded]').click()); await sleep(p, 200);
-    await checkScreen('Sessions with a shelf open', '#screen-workouts', '#lib-switch button, #lib-sessions button', 10);
-    await p.evaluate(() => setLibPane('playbook')); await sleep(p, 500);
-    await checkScreen('Playbook', '#screen-workouts', '#lib-switch button, #lib-playbook button', 3 + 1 + 5);
-    await p.evaluate(() => setLibPane('exercises')); await sleep(p, 500);
-    await checkScreen('Exercises', '#screen-workouts', '#lib-switch button, #lib-exercises button, #lib-exercises input', 3 + 1 + 2 + 5);
-    await p.evaluate(k => { openWorkout(k); }, FULL); await sleep(p, 700);
-    await checkScreen('a Library session (Before you start open)', '#screen-workout', '#screen-workout .nav-back, #ws-before-btn, #ws-why-toggle', 3);
-    await p.evaluate(() => { goTo('workouts'); }); await sleep(p, 200);
-    await p.evaluate(k => { openWorkout(k); }, FULL); await sleep(p, 700);
-    const sf = await checkScreen('a Library session (folded)', '#screen-workout', '#screen-workout .nav-back, #ws-before-btn, #ws-why-toggle, #ws-done-btn', 4);
-    await p.evaluate(() => window.scrollTo(0, 0));
-    await p.evaluate(() => openArticle('pre-competition/tennis-warm-up')); await sleep(p, 700);
-    await checkScreen('an article', '#screen-article', '#screen-article .nav-back, #ar-body .hrow', 2);
+    const s1 = await checkScreen('Workouts', '#screen-workouts', '#lib-switch button, #lib-q, #wl-scroll-train .lc-tile', 3 + 1 + CATS.length);
+    t.check(`${tag}: the page is ${dark ? 'the dark paper' : 'the light paper'} (a token, not a picked colour)`, dark ? s1.bg !== 'rgb(244, 244, 247)' && s1.bg !== 'rgb(255, 255, 255)' : s1.bg !== 'rgb(15, 16, 21)', s1.bg);
+    await p.evaluate(() => openLibCat('strength')); await sleep(p, 600);
+    await checkScreen('a category', '#screen-libcat', '#screen-libcat .nav-back, #lc-list .lw-open, #lc-list .lb-save, #lc-reads .rd-row', 1 + 5 + 5);
+    await p.evaluate(() => goLibrary()); await sleep(p, 300);
+    await p.evaluate(() => setLibPane('playbook')); await sleep(p, 600);
+    await checkScreen('Reads', '#screen-workouts', '#lib-switch button, #lib-q, #lib-playbook .pb-row, #lib-playbook .pb-latest', 3 + 1 + 5);
+    await p.evaluate(() => setLibPane('exercises')); await sleep(p, 600);
+    await checkScreen('Exercises', '#screen-workouts', '#lib-switch button, #lib-q, #lib-exercises button', 3 + 1 + 2 + 5);
+    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 800);
+    await checkScreen('a workout page', '#screen-workout', '#screen-workout .nav-back, #ws-save, #ws-reads .rd-row, #ws-before-btn, #ws-stop, .ws-start-b', 6);
+    await p.evaluate(() => document.getElementById('ws-before-btn').click()); await sleep(p, 200);
+    await checkScreen('a workout page, Before you start open', '#screen-workout', '#screen-workout .nav-back, #ws-save, #ws-before-btn, #ws-stop, .ws-start-b', 5);
+    await p.evaluate(() => goTo('workouts')); await sleep(p, 200);
+    await p.evaluate(k => openArticle(k), reads[0].key); await sleep(p, 800);
+    await checkScreen('an article', '#screen-article', '#screen-article .nav-back', 1);
     t.check(`${tag}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }

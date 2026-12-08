@@ -1399,9 +1399,25 @@ simply draws fewer cells. All 42 sessions were converted from `chips[]` to `rx` 
       { "type": "standard", "name": "Barbell Back Squat", "exId": "barbell-back-squat",
         "rx": { "sets": 5, "reps": 5, "rest": 150 } }
     ] }
-  ]
+  ],
+  // Stage 6 (Amir, 2026-12-08), what the redesigned Library draws:
+  "level": "Hard",                       // Easy | Medium | Hard: the workout page's first icon row ("50 min · Hard"). Set once by Claude, for Amir to check.
+  "format": "Straight sets",             // Straight sets | Circuit | Intervals | Flow | Steady: the fourth icon row
+  "kit": ["Barbell", "Rack", "Dumbbells"], // every piece of kit the workout needs, in plain words: the third icon row (`equipment` stays the card's one short word)
+  "reads": ["strength-for-tennis", "rpe-explained"], // article ids (the `id` of an article in articles/index.json), in the order they are shown
+  "hidden": true                          // optional: kept out of the shelves, the counts and the search; a link that was shared still opens it (Front-Rack Rescue)
 }
 ```
+
+**`reads` goes both ways, and is stored once.** On a workout page it is "Read with it" (black rows, in this order) and on its
+category page it feeds "Read about it" (the reads of every workout in it, once each). The reverse, an article's **"Train it"** (the
+workout cards at its end), is looked up when the article is drawn: every workout whose `reads` names the article. An article file
+carries no list of workouts, so the two can never disagree. Course lessons that twin an article use the article's link. An id the
+library does not hold is skipped, never an error.
+
+**`intro`**: the workout page shows `intro[0]` only, as ONE short paragraph in Amir's voice; later paragraphs are kept in the file and
+are not drawn. `reads`, `hidden`, `level`, `format` and `kit` ride in `public.library` with the rest of the file; until the live rows carry them
+(a data patch, not applied by the stage 6 build) the app draws nothing for a missing field.
 
 ### Opening a workout (the session view)
 

@@ -101,8 +101,8 @@ async function before(browser) {
     await p.evaluate(() => goLibrary()); await p.waitForTimeout(900);
     await view(p, FULL);
     const a1 = await info(p);
-    t.check('before: the first time a session is viewed it is one folded row (text hidden), with the count and the line "Just for this workout" on it',
-      a1.exp === 'false' && !a1.vis && /^\d+ things?$/.test(a1.n) && a1.safety === 'Just for this workout' && a1.h >= 44, JSON.stringify(a1));
+    t.check('before: the first time a session is viewed it is one folded row (text hidden), with the count on it (stage 6: the row says only "Before you start" and the count)',
+      a1.exp === 'false' && !a1.vis && /^\d+ things?$/.test(a1.n) && a1.safety === a1.n && a1.h >= 44, JSON.stringify(a1));
     t.check('before: the phone keeps no ws_before_seen any more', a1.seen === null, a1.seen);
     await view(p, FULL);
     const a2 = await info(p);

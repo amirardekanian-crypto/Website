@@ -3054,10 +3054,10 @@
      card per exercise. A card's kind (k-str, k-pow, k-cond, k-rec) sets --kf (fill), --kt (text on white) and --kti (tint) for its dot, ring
      and chip; nothing that is not a kind has one. All of it is tokens, so dark mode needs no rules of its own. The session flow (the slim
      bar, rest, the finish card, Guided) is stage 3b and keeps its own look below. */
-  #day-view .k-str, #day-view .checklist-item.k-str { --kf: var(--k-str-f); --kt: var(--k-str-t); --kti: var(--k-str-tint); }
-  #day-view .k-pow, #day-view .checklist-item.k-pow { --kf: var(--k-pow-f); --kt: var(--k-pow-t); --kti: var(--k-pow-tint); }
-  #day-view .k-cond, #day-view .checklist-item.k-cond { --kf: var(--k-cond-f); --kt: var(--k-cond-t); --kti: var(--k-cond-tint); }
-  #day-view .k-rec, #day-view .checklist-item.k-rec { --kf: var(--k-rec-f); --kt: var(--k-rec-t); --kti: var(--k-rec-tint); }
+  :is(#day-view, #ws-body) .k-str, :is(#day-view, #ws-body) .checklist-item.k-str { --kf: var(--k-str-f); --kt: var(--k-str-t); --kti: var(--k-str-tint); }
+  :is(#day-view, #ws-body) .k-pow, :is(#day-view, #ws-body) .checklist-item.k-pow { --kf: var(--k-pow-f); --kt: var(--k-pow-t); --kti: var(--k-pow-tint); }
+  :is(#day-view, #ws-body) .k-cond, :is(#day-view, #ws-body) .checklist-item.k-cond { --kf: var(--k-cond-f); --kt: var(--k-cond-t); --kti: var(--k-cond-tint); }
+  :is(#day-view, #ws-body) .k-rec, :is(#day-view, #ws-body) .checklist-item.k-rec { --kf: var(--k-rec-f); --kt: var(--k-rec-t); --kti: var(--k-rec-tint); }
   #day-view-card { position: relative; padding-top: env(safe-area-inset-top, 0px); background: var(--paper); }
   #day-view-card .dv-cover { position: relative; aspect-ratio: 2 / 1; overflow: hidden; background: var(--sand); }
   #day-view-card .dv-img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -3171,64 +3171,64 @@
   #day-view .dv-mom-body p:last-child { margin-bottom: 0; }
 
   /* The warm-up: one white card; the chevron opens today's list, its rows flat inside it. */
-  #day-view .dv-warm { margin: 16px var(--g) 0; border-radius: 20px; background: var(--row); box-shadow: var(--sh); overflow: hidden; }
-  #day-view .dv-warm-h { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 12px 16px; border: 0; background: none; color: var(--ink); text-align: start; cursor: pointer; }
-  #day-view .dv-warm-ic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--k-rec-tint); color: var(--k-rec-t); }
-  #day-view .dv-warm-ic svg { width: 22px; height: 22px; }
-  #day-view .dv-warm-t { flex: 1; min-width: 0; }
-  #day-view .dv-warm-t b { display: block; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; }
-  #day-view .dv-warm-t small { display: -webkit-box; margin-top: 2px; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--grey); font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; }
-  #day-view .dv-warm-go { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--sand); color: var(--ink); }
-  #day-view .dv-warm-go::after { width: 18px; height: 18px; -webkit-mask: var(--chev-down) center / 18px no-repeat; mask: var(--chev-down) center / 18px no-repeat; transition: transform .24s cubic-bezier(.2, .8, .2, 1); }
-  #day-view .dv-warm.open .dv-warm-go::after { transform: rotate(180deg); }
-  #day-view .dv-warm-list[hidden] { display: none; }
-  #day-view .dv-warm-list { border-top: 1px solid var(--hair); }
-  #day-view .dv-warm .checklist-item { --g: 16px; margin: 0; border-radius: 0; background: none; box-shadow: none; }
-  #day-view .dv-warm .checklist-item + .checklist-item { border-top: 1px solid var(--hair); }
-  #day-view .dv-warm .checklist-item > .item-main { grid-template-columns: minmax(0, 1fr) 44px; min-height: 64px; }
-  #day-view .dv-warm .check-box { display: none; }
-  #day-view .dv-warm .item-body { grid-column: 1; }
+  :is(#day-view, #ws-body) .dv-warm { margin: 16px var(--g) 0; border-radius: 20px; background: var(--row); box-shadow: var(--sh); overflow: hidden; }
+  :is(#day-view, #ws-body) .dv-warm-h { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 12px 16px; border: 0; background: none; color: var(--ink); text-align: start; cursor: pointer; }
+  :is(#day-view, #ws-body) .dv-warm-ic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--k-rec-tint); color: var(--k-rec-t); }
+  :is(#day-view, #ws-body) .dv-warm-ic svg { width: 22px; height: 22px; }
+  :is(#day-view, #ws-body) .dv-warm-t { flex: 1; min-width: 0; }
+  :is(#day-view, #ws-body) .dv-warm-t b { display: block; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; }
+  :is(#day-view, #ws-body) .dv-warm-t small { display: -webkit-box; margin-top: 2px; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--grey); font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; }
+  :is(#day-view, #ws-body) .dv-warm-go { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--sand); color: var(--ink); }
+  :is(#day-view, #ws-body) .dv-warm-go::after { width: 18px; height: 18px; -webkit-mask: var(--chev-down) center / 18px no-repeat; mask: var(--chev-down) center / 18px no-repeat; transition: transform .24s cubic-bezier(.2, .8, .2, 1); }
+  :is(#day-view, #ws-body) .dv-warm.open .dv-warm-go::after { transform: rotate(180deg); }
+  :is(#day-view, #ws-body) .dv-warm-list[hidden] { display: none; }
+  :is(#day-view, #ws-body) .dv-warm-list { border-top: 1px solid var(--hair); }
+  :is(#day-view, #ws-body) .dv-warm .checklist-item { --g: 16px; margin: 0; border-radius: 0; background: none; box-shadow: none; }
+  :is(#day-view, #ws-body) .dv-warm .checklist-item + .checklist-item { border-top: 1px solid var(--hair); }
+  :is(#day-view, #ws-body) .dv-warm .checklist-item > .item-main { grid-template-columns: minmax(0, 1fr) 44px; min-height: 64px; }
+  :is(#day-view, #ws-body) .dv-warm .check-box { display: none; }
+  :is(#day-view, #ws-body) .dv-warm .item-body { grid-column: 1; }
 
   /* A block's header: its kind's dot, its name, its count (and the block's rest, when it says one). */
-  #day-view .section-header-prog { gap: 8px; padding: 24px var(--g) 8px; }
-  #day-view .section-header-prog::after { content: none; }
-  #day-view .dvb-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--kf, var(--ring)); }
-  #day-view .section-title { font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
-  #day-view .dvb-n { color: var(--grey); font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; }
-  #day-view .section-header-prog .section-rest { order: 0; margin: 0; margin-inline-start: auto; text-transform: none; letter-spacing: 0; font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; }
-  #day-view .section-header-prog.same-name { display: none; }
+  :is(#day-view, #ws-body) .section-header-prog { gap: 8px; padding: 24px var(--g) 8px; }
+  :is(#day-view, #ws-body) .section-header-prog::after { content: none; }
+  :is(#day-view, #ws-body) .dvb-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--kf, var(--ring)); }
+  :is(#day-view, #ws-body) .section-title { font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
+  :is(#day-view, #ws-body) .dvb-n { color: var(--grey); font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; }
+  :is(#day-view, #ws-body) .section-header-prog .section-rest { order: 0; margin: 0; margin-inline-start: auto; text-transform: none; letter-spacing: 0; font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; }
+  :is(#day-view, #ws-body) .section-header-prog.same-name { display: none; }
 
   /* The exercise card: white, one per exercise. The number sits in a ring in the kind's colour, the ring fills set by set (--p, ringFill()) and
      becomes the kind's colour with a tick once the exercise is done. The name, one grey line, and a black ⓘ only where Amir wrote a reason (a
      Because); the plain ⓘ shows once the card is open. No chevron: the card is the tap. The open card is the same white card. */
-  #day-view .checklist-item { --kt: var(--ink); --kf: var(--act); --kti: var(--sand); }
-  #day-view .checklist-item:not(.is-prep) { --g: 16px; margin: 0 20px 12px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); }
-  #day-view .checklist-item::before { content: none; }
-  #day-view .checklist-item > .item-main { min-height: 72px; padding-top: 16px; padding-bottom: 16px; }
-  #day-view .checklist-item:not(.is-prep) > .item-main { grid-template-columns: 40px minmax(0, 1fr); gap: 0 16px; }
-  #day-view .checklist-item:not(.is-prep) > .item-main:has(> .ex-side:not(:empty)) { grid-template-columns: 40px minmax(0, 1fr) 44px; }
-  #day-view .item-main:has(.ex-about.has-why) .item-body, #day-view .checklist-item:not(.collapsed) .item-main:has(.ex-about) .item-body { padding-inline-end: 28px; }
-  #day-view .check-box { width: 40px; }
-  #day-view .checklist-item .ex-num { position: absolute; inset-inline-start: var(--g); top: 50%; z-index: 0; display: grid; place-items: center; width: 40px; height: 40px; margin: 0; transform: translateY(-50%);
+  :is(#day-view, #ws-body) .checklist-item { --kt: var(--ink); --kf: var(--act); --kti: var(--sand); }
+  :is(#day-view, #ws-body) .checklist-item:not(.is-prep) { --g: 16px; margin: 0 20px 12px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); }
+  :is(#day-view, #ws-body) .checklist-item::before { content: none; }
+  :is(#day-view, #ws-body) .checklist-item > .item-main { min-height: 72px; padding-top: 16px; padding-bottom: 16px; }
+  :is(#day-view, #ws-body) .checklist-item:not(.is-prep) > .item-main { grid-template-columns: 40px minmax(0, 1fr); gap: 0 16px; }
+  :is(#day-view, #ws-body) .checklist-item:not(.is-prep) > .item-main:has(> .ex-side:not(:empty)) { grid-template-columns: 40px minmax(0, 1fr) 44px; }
+  :is(#day-view, #ws-body) .item-main:has(.ex-about.has-why) .item-body, :is(#day-view, #ws-body) .checklist-item:not(.collapsed) .item-main:has(.ex-about) .item-body { padding-inline-end: 28px; }
+  :is(#day-view, #ws-body) .check-box { width: 40px; }
+  :is(#day-view, #ws-body) .checklist-item .ex-num { position: absolute; inset-inline-start: var(--g); top: 50%; z-index: 0; display: grid; place-items: center; width: 40px; height: 40px; margin: 0; transform: translateY(-50%);
     border-radius: 50%; background: conic-gradient(var(--kt) calc(var(--p, 0) * 1%), var(--kti) 0); color: var(--kt); -webkit-text-stroke: 0; font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0;
     transition: background-color .22s linear; }
-  #day-view .checklist-item .ex-num::before { content: ''; position: absolute; z-index: -1; inset: 3px; border-radius: 50%; background: var(--row); }
-  #day-view .checklist-item.checked .ex-num { background: var(--kf); color: transparent; }
-  #day-view .checklist-item.checked .ex-num::before { content: none; }
-  #day-view .checklist-item.checked .ex-num::after { content: ''; position: absolute; inset: 0; background: var(--on-look); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 20px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 20px no-repeat; }
-  #day-view .checklist-item .item-name { font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; }
-  #day-view .checklist-item.collapsed .item-name { font-size: var(--fs-lead); font-weight: 700; }
-  #day-view .item-name .nm-tail::after, #day-view .item-name:not(:has(.nm-tail))::after { content: none; }
-  #day-view .ex-note-dot { background: var(--ink); }
-  #day-view .ex-numline { margin-top: 4px; color: var(--grey); font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; }
-  #day-view .ex-numline b { font-weight: 500; color: inherit; }
-  #day-view .ex-numline > span + span::before { margin: 0 6px; }
-  #day-view .ex-summary { margin-top: 2px; gap: 0 8px; }
-  #day-view .ex-summary-pill.modifier { padding: 0; border-radius: 0; background: none; color: var(--grey); font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
-  #day-view .item-name-row .ex-about { position: absolute; inset-inline-end: 6px; top: 50%; margin: -22px 0 0; }
-  #day-view .checklist-item.collapsed .ex-about:not(.has-why) { display: none; }
-  #day-view .item-name-row .ex-about.has-why { color: var(--act-on); }
-  #day-view .item-name-row .ex-about.has-why::before { background: var(--act); border-color: var(--act); }
+  :is(#day-view, #ws-body) .checklist-item .ex-num::before { content: ''; position: absolute; z-index: -1; inset: 3px; border-radius: 50%; background: var(--row); }
+  :is(#day-view, #ws-body) .checklist-item.checked .ex-num { background: var(--kf); color: transparent; }
+  :is(#day-view, #ws-body) .checklist-item.checked .ex-num::before { content: none; }
+  :is(#day-view, #ws-body) .checklist-item.checked .ex-num::after { content: ''; position: absolute; inset: 0; background: var(--on-look); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 20px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 20px no-repeat; }
+  :is(#day-view, #ws-body) .checklist-item .item-name { font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; }
+  :is(#day-view, #ws-body) .checklist-item.collapsed .item-name { font-size: var(--fs-lead); font-weight: 700; }
+  :is(#day-view, #ws-body) .item-name .nm-tail::after, :is(#day-view, #ws-body) .item-name:not(:has(.nm-tail))::after { content: none; }
+  :is(#day-view, #ws-body) .ex-note-dot { background: var(--ink); }
+  :is(#day-view, #ws-body) .ex-numline { margin-top: 4px; color: var(--grey); font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; }
+  :is(#day-view, #ws-body) .ex-numline b { font-weight: 500; color: inherit; }
+  :is(#day-view, #ws-body) .ex-numline > span + span::before { margin: 0 6px; }
+  :is(#day-view, #ws-body) .ex-summary { margin-top: 2px; gap: 0 8px; }
+  :is(#day-view, #ws-body) .ex-summary-pill.modifier { padding: 0; border-radius: 0; background: none; color: var(--grey); font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  :is(#day-view, #ws-body) .item-name-row .ex-about { position: absolute; inset-inline-end: 6px; top: 50%; margin: -22px 0 0; }
+  :is(#day-view, #ws-body) .checklist-item.collapsed .ex-about:not(.has-why) { display: none; }
+  :is(#day-view, #ws-body) .item-name-row .ex-about.has-why { color: var(--act-on); }
+  :is(#day-view, #ws-body) .item-name-row .ex-about.has-why::before { background: var(--act); border-color: var(--act); }
 
   /* 3. The panel and the session bar. The rail at the right edge is gone (the slim bar's line replaced it), and so is the
      32 px it kept free. */
@@ -3426,8 +3426,6 @@
      320, 390 and 600 px, light and dark; screenshots of every screen matched); what is left up there still sets
      something (a :hover or :active, a transition, a state not drawn here). --g is the gutter; in Guided the scroll area's own 16 px. */
   .step-scroll { --g: 16px; }
-  #ws-body { --g: 20px; }
-  :where(#ws-body) .checklist-item { margin-left: calc(-1 * var(--g)); margin-right: calc(-1 * var(--g)); }
 
   /* 7a. The row. No card: no white, no shadow, no stripe, no press scale; a hairline from the name column between rows. */
   :where(#day-view, .step-scroll, #ws-body) .checklist-item { position: relative; margin-top: 0; margin-bottom: 0; padding: 0; border: 0; border-radius: 0;
@@ -4295,9 +4293,6 @@
   @media (max-width: 359px) {
     :where(#day-view) .wa-inline, :where(#day-view) .session-complete .complete-habit { gap: 16px; }
   }
-  /* a Library session: its block titles' hairline runs to the edge like its rows' (the day view's do) */
-  :where(#ws-body) .section-header-prog { margin-right: calc(-1 * var(--g)); }
-  :where(#ws-body) .section-rest { margin-right: var(--g); }
   /* ══ GUIDED AND THE REST TIMER IN THE CENTRE COURT LOOK (2026-10-13) ═════════════════════════════════════════════════════
      Amir, 2026-10-13: "continue until everything has a consistent design". Guided's top bar and the rest timer still wore the
      older look (grey ring buttons, a white card, a yellow-era footer) under a day that wore Centre Court. Behaviour is untouched
@@ -4635,30 +4630,34 @@
     .timer-log .session-timer-week i { margin: 0 6px 0 0; }
   }
 
-  /* ══ THE LIBRARY IN THE CENTRE COURT LOOK (2026-10-13) ═══════════════════════════════════════════════════════════════════════
-     Amir, 2026-10-13: "continue until everything has a consistent design", and two answers: the doors page goes (the Library opens
-     straight to its content under ONE switch, Sessions · Playbook · Exercises, remembering the last pane on this phone), and "Before
-     you start" is open the first time a session is opened and one folded row after that. Behaviour is otherwise untouched
-     (renderSessionsWorld(), toggleShelf(), renderPlaybook(), renderExerciseLibrary(), openWorkout(), openArticle(), markLibraryDone());
-     this block is how the Library looks, with the little markup it needed. Colours are the app's one set (THE APP'S ONE COLOUR SET,
-     on body); no colour token is declared here. The gutter is --g. A size is a --fs- token, or a display piece with its comment.
-     1 header and switch · 2 Sessions (a cover band per shelf, then paper rows) · 3 Playbook (the latest read as the cover, green
-     section titles, paper rows) · 4 Exercises · 5 a Library session (cover, Before you start, Why this session, Mark as done) ·
-     6 an article (cover, pull-quote callouts, a session as a door row). It sits before HOME AND PROGRESS and touches nothing of the day. */
+  /* ══ THE LIBRARY, REDESIGN STAGE 6 (Amir, 2026-12-08; Content/redesign/02-build-rules.md §3 The Library) ═══════════════════════════════════════
+     The Library is a header on the sky fade, ONE search box that searches the pane on show, and ONE switch, Workouts · Reads · Exercises, each with
+     its count. Workouts is a Saved row (once something is saved) and one picture tile per category, one per row at Home's 2:1 size; a tile opens
+     its category (#screen-libcat: the picture, one plain sentence from Amir, a picture card per workout, "Read about it" as black rows); a card
+     opens the workout's page (#screen-workout, the training day's look: the picture, the kind chip, the name, "By Amir", four icon rows, one short
+     paragraph, Start, the ring-numbered exercise cards). Reads are rows; an article ends with "Train it". Exercises are rows with the movement and
+     the kit. Behaviour is in renderSessionsWorld(), renderPlaybook(), renderExerciseLibrary(), openLibCat(), openWorkout(), openArticle(),
+     markLibraryDone(). Colours are the app's one set (on body); no colour token is declared here. The gutter is --g. A size is a --fs- token or a
+     display piece with its comment; nothing under 12 px; spacing 4, 8, 12, 16, 24; sentence case; logical properties, so Farsi mirrors. Library
+     pictures are not wired until stage 9: every picture box shows its kind's tint and one glossy object, and takes a picture the day it exists.
+     1 header, search, switch · 2 Workouts (Saved row, category tiles) · 3 a category, the workout cards, Read rows · 4 Reads · 5 Exercises ·
+     6 a workout's page · 7 an article. It sits before HOME AND PROGRESS and touches nothing of the day. */
 
-  /* 1. The header is Progress's and Coach's (.prog-eyebrow with its dot, .prog-title at 44 px). Under it ONE switch: a track on the
-     sand with three equal tabs, each a word in condensed capitals over its count in mono. The chosen tab is the green fill. 52 px tall. */
-  .lib-head { margin: 14px var(--g) 18px; }
-  .lib-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0 var(--g); padding: 4px; border: 1px solid var(--hair);
-    border-radius: 14px; background: var(--sand); }
-  .lib-tab { display: grid; align-content: center; justify-items: center; gap: 4px; min-width: 0; min-height: 52px; padding: 6px 4px; border: 0; border-radius: 10px;
-    background: transparent; color: var(--grey); cursor: pointer; text-align: center; transition: transform .1s; }
-  .lib-tab:active { transform: scale(0.97); }
-  .lib-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .lib-tab-w { font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
-  .lib-tab-n { min-height: 13px; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: .5px; font-variant-numeric: tabular-nums; }
-  .lib-tab[aria-selected="true"] { background: var(--btn); color: var(--act-on); }
-  .lib-tab[aria-selected="true"] .lib-tab-n { color: color-mix(in srgb, var(--act-on) 72%, transparent); }
+  /* 1. The header is Home's greeting size. The search box is a pill, 48 px; the switch is three words with their counts and a 3 px bar under the one on show. */
+  .lib-head { margin: 16px var(--g) 8px; }
+  .lib-title { margin: 0; font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; letter-spacing: -.01em; color: var(--ink); }
+  .lib-find { margin: 0 var(--g) 12px; }
+  .lib-search { display: block; width: 100%; height: 48px; margin: 0; padding: 0 16px; border: 1px solid var(--field); border-radius: 99px; background: var(--row); color: var(--ink);
+    font: 500 var(--fs-field)/1 'Barlow', sans-serif; outline: none; -webkit-appearance: none; appearance: none; }
+  .lib-search::placeholder { color: var(--ph); opacity: 1; }
+  .lib-search:focus { border-color: var(--green-ink); box-shadow: 0 0 0 1px var(--green-ink); }
+  .lib-switch { display: flex; gap: 4px; margin: 0 var(--g); border-bottom: 1px solid var(--hair); }
+  .lib-tab { position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 12px; border: 0; background: transparent; color: var(--grey); cursor: pointer;
+    font: 600 var(--fs-body)/1 'Barlow', sans-serif; -webkit-tap-highlight-color: transparent; }
+  .lib-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 8px; }
+  .lib-tab-n { font: 500 var(--fs-small)/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; }
+  .lib-tab[aria-selected="true"] { color: var(--ink); }
+  .lib-tab[aria-selected="true"]::after { content: ''; position: absolute; inset-inline: 12px; bottom: -1px; height: 3px; border-radius: 2px; background: var(--act); }
   .lib-pane { position: relative; }
   .lib-pane[hidden] { display: none; }
   #lib-playbook { padding-bottom: 110px; }
@@ -4667,49 +4666,40 @@
   .pb-empty.co-gap { padding: 20px var(--g); }   /* the course is not on this phone yet (step 8b): inside Your course, not a whole empty pane */
   .co-gap strong { display: block; color: var(--ink); font-weight: 600; }
 
-  /* One look for every list row on the Library's paper (a shelf's sessions, a category's reads): a hairline between rows (none above
-     the first), no box. The name is Barlow 600 at the lead size, what it is for in Barlow grey, then one mono line, and a grey ›. */
-  .shelf-row, .pb-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; margin: 0; padding: 12px 0; border: 0; border-radius: 0;
-    background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
-  .shelf-row + .shelf-row, .pb-row + .pb-row { border-top: 1px solid var(--hair); }
-  .shelf-row:active, .pb-row:active { background: var(--tint); }
-  .shelf-row:focus-visible, .pb-row:focus-visible, .xl-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  /* One look for every list row on the Library's paper (a read): a hairline between rows (none above the first), no box. The name is Barlow 600 at the
+     lead size, what it is for in Barlow grey, then one line of minutes, and a grey ›. */
+  .pb-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; margin: 0; padding: 12px 0; border: 0; border-radius: 0;
+    background: transparent; color: var(--ink); text-align: start; cursor: pointer; }
+  .pb-row + .pb-row { border-top: 1px solid var(--hair); }
+  .pb-row:active { background: var(--tint); }
+  .pb-row:focus-visible, .xl-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   .sr-b { display: grid; gap: 4px; min-width: 0; }
   .sr-name { display: block; font: 600 var(--fs-lead)/1.2 'Barlow', sans-serif; text-transform: none; color: var(--ink); text-wrap: balance; }
   .sr-for { display: block; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
-  .sr-meta { display: block; font: 400 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; color: var(--grey); }
+  .sr-meta { display: block; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
   .sr-meta:empty { display: none; }
   .sr-tick { font-weight: 700; color: var(--green-ink); white-space: nowrap; }
   .sr-go { flex: none; margin-left: auto; font: 600 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
 
-  /* 2. Sessions. Each shelf is a short cover band (--hero, 12 px corners, inside the gutter): the shelf's own picture graded into the
-     green (luminosity at .7, masked from the left, a scrim to the cover's last colour), the eyebrow "● 01 · TRAIN" in Space Mono with a
-     mint dot, the shelf's name in condensed capitals, and All N › as a small light-ring pill on the right. The band is the button
-     (toggleShelf(); aria-expanded) when the shelf has more than three; a shelf of three has a plain band. Under it, three sessions
-     and the rest when it is open. */
-  #lib-sessions .w-scroll { padding: 0 0 110px; }
-  .w-shelf { margin: 22px 0 0; }
-  .shelf-band { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box;
-    width: calc(100% - 2 * var(--g)); min-height: 96px; margin: 0 var(--g); padding: 16px var(--g); border: 0; border-radius: 12px; overflow: hidden;
-    background: var(--hero); color: #fff; text-align: left; font: inherit; }
-  button.shelf-band { cursor: pointer; }
-  button.shelf-band:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .shelf-img { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; background: transparent;
-    mix-blend-mode: luminosity; opacity: .5; pointer-events: none;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.2) 28%, #000 70%);
-            mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.2) 28%, #000 70%); }
-  .shelf-scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent 30%, var(--hero-end-a) 78%, var(--hero-end) 100%); }
-  .shelf-tx { position: relative; z-index: 2; display: block; min-width: 0; }
-  .shelf-n { display: flex; align-items: center; gap: 8px; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 2px; text-transform: uppercase; color: var(--mint); }
-  .shelf-n::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--k-hab-f); }
-  .shelf-t { display: block; margin-top: 8px; font: 900 var(--fs-head)/1 'Barlow Condensed', 'AA Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif-condensed, sans-serif;
-    letter-spacing: .3px; text-transform: uppercase; color: #fff; text-wrap: balance; overflow-wrap: normal; word-break: normal; }
-  .shelf-all { position: relative; z-index: 2; flex: none; display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 999px;
-    background: rgba(0,0,0,.22); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.5); white-space: nowrap;
-    font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; color: #fff; }
-  .shelf-list { margin: 2px var(--g) 0; }
-  .w-shelf:not(.open) .shelf-row.more { display: none; }
-  .shelf-list .wl-coming { margin: 14px 0 0; font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; color: var(--grey); text-align: left; }
+  /* 2. Workouts. The Saved row (a white row, the bookmark and its name, no count), then one tile per category: Home's picture-card look, the picture
+     box 2:1 in the kind's tint with one glossy object (no text on a picture), the name under it and how many workouts, and a ›. */
+  #wl-scroll-train { display: grid; gap: 16px; padding: 16px var(--g) 110px; }
+  .lc-saved { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: 0; padding: 0 16px; border: 0; border-radius: 16px; background: var(--row); box-shadow: var(--sh);
+    color: var(--ink); font: 600 var(--fs-lead)/1.2 'Barlow', sans-serif; text-align: start; cursor: pointer; }
+  .lc-saved svg { flex: none; width: 24px; height: 24px; }
+  .lc-tile { display: block; width: 100%; margin: 0; padding: 0; border: 0; overflow: hidden; border-radius: 20px; background: var(--row); box-shadow: var(--sh); color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+  .lc-tile:active { transform: scale(.99); }
+  .lc-tile:focus-visible, .lw-open:focus-visible, .lc-saved:focus-visible, .rd-row:focus-visible, .lb-back:focus-visible, .lb-save:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .lc-obj { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+  .lc-obj .io { width: 96px; height: 96px; }
+  .lc-info { display: flex; align-items: center; gap: 12px; padding: 12px 16px 16px; }
+  .lc-info-b { flex: 1; min-width: 0; }
+  .lc-name { display: block; font: 700 var(--fs-title)/1.15 'Barlow', sans-serif; color: var(--ink); text-wrap: balance; }
+  .lc-count { display: block; margin-top: 4px; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .lc-info .sr-go, .lc-saved .sr-go { margin-inline-start: auto; }
+  .pb-latest { width: calc(100% - 2 * var(--g)); margin: 16px var(--g) 0; }
+  .pb-latest .lc-info-b > :first-child { margin-top: 0; }
+  .wl-coming { margin: 0; font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; color: var(--grey); }
 
   /* 3. Playbook. The latest read is the pane's cover (the whole cover is the link): its category's picture graded in, "● LATEST ·
      TRAINING", the title in condensed capitals, "5 MIN READ" in mono. Each category with reads is a green section title with a
@@ -4735,11 +4725,9 @@
   /* The plain line under an English title (plain() in renderPlaybook): grey and small in a row (.sr-for), white on the cover; one line, an ellipsis if longer. */
   .pb-dek { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
   .pb-cover .pb-dek { max-width: 330px; margin: 10px 0 0; font: 500 var(--fs-small)/1.35 'Barlow', sans-serif; color: rgba(255,255,255,.88); }
-  .lib-sec, .xl-group { display: flex; align-items: center; gap: 12px; margin: 26px var(--g) 2px; font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif;
-    letter-spacing: .08em; text-transform: uppercase; color: var(--green-ink); }
-  .lib-sec-t { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .lib-sec-t::after, .xl-group::after { content: ''; flex: 1; min-width: 12px; height: 1px; background: var(--hair); }   /* to the count, or the edge */
-  .lib-sec-n { flex: none; font: 400 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: none; color: var(--grey); }   /* sentence case: "11 articles", not "11 ARTICLES" */
+  .lib-sec, .xl-group { display: flex; align-items: center; gap: 12px; margin: 24px var(--g) 8px; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .lib-sec-t { flex: 1; min-width: 0; }
+  .lib-sec-n { flex: none; font: 400 var(--fs-small)/1 'Barlow', sans-serif; color: var(--grey); }
   .pb-list { margin: 0 var(--g); }
 
   /* YOUR COURSE, in the Playbook (course move, step 6; LEARN-01; Amir picked direction A, "Your course, in the Playbook"; the JS block above renderPlaybook()).
@@ -4760,6 +4748,8 @@
   .lz-gx { flex: none; font: 400 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1.2px; color: var(--grey); }
   .lz-grp .sr-go { margin-inline-start: 0; transition: transform .2s; }
   .lz-grp[aria-expanded="true"] .sr-go { transform: rotate(90deg); }
+  html[dir="rtl"] .sr-go, html.is-fa .sr-go { transform: scaleX(-1); }
+  html[dir="rtl"] .lz-grp[aria-expanded="true"] .sr-go, html.is-fa .lz-grp[aria-expanded="true"] .sr-go { transform: rotate(90deg); }
   .lz-list { margin: 0 0 8px; }
   .lz-list[hidden] { display: none; }
   .lz-row .sr-go { margin-inline-start: 0; }
@@ -4779,7 +4769,6 @@
   /* 4. Exercises. The search box is the set table's input (white, edged --field, 16 px text, 48 px tall); the chips are ONE pill style, the
      chosen one the green fill. A chip is a 44 px control whose pill is drawn 36 px tall inside it. The list is paper rows: the name in
      Barlow 600, its pattern in mono grey, IN YOUR PLAN as a small green mono tag, a grey ›. The tools stay under the top edge as you scroll. */
-  .xl-tools { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: grid; gap: 4px; padding: 8px var(--g) 4px; background: var(--paper); }
   .xl-search { display: block; width: 100%; height: 48px; margin: 0; padding: 0 14px; border: 1px solid var(--field); border-radius: 10px; background: var(--row); color: var(--ink);
     font: 500 var(--fs-field)/1 'Barlow', sans-serif; outline: none; -webkit-appearance: none; appearance: none; }
   .xl-search::placeholder { color: var(--ph); opacity: 1; }
@@ -4789,26 +4778,24 @@
   /* Room after the last chip on every engine, and a soft fade on the edge it scrolls off (Love All B, 2026-10-24): pinned to the right edge while there is more, it rests in the empty end space once the last chip is whole. */
   .xl-chips::after { content: ''; flex: none; position: sticky; right: 0; width: 28px; pointer-events: none; background: linear-gradient(to right, transparent, var(--paper)); }
   .xl-chip { position: relative; isolation: isolate; flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 0; background: none;
-    color: var(--grey); cursor: pointer; white-space: nowrap; font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+    color: var(--grey); cursor: pointer; white-space: nowrap; font: 600 var(--fs-body)/1 'Barlow', sans-serif; }
   .xl-chip::before { content: ''; position: absolute; z-index: -1; inset: 4px 0; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--box); }
   .xl-chip.on { color: #fff; }
   .xl-chip.on::before { background: var(--btn); box-shadow: none; }
   .xl-chip:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 999px; }
   .xl-list { display: block; margin: 0; padding: 4px var(--g) 110px; }
-  .xl-group { margin: 22px 0 2px; }
+  .xl-group { margin: 24px 0 8px; }
   .xl-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; margin: 0; padding: 12px 0; border: 0; border-radius: 0; background: transparent;
     color: var(--ink); text-align: left; cursor: pointer; }
   .xl-row + .xl-row { border-top: 1px solid var(--hair); }
   .xl-row:active { background: var(--tint); }
   .xl-row > span:first-child { flex: 1; min-width: 0; }
   .xl-row b { display: block; font: 600 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); text-wrap: balance; }
-  .xl-row small { display: block; margin-top: 4px; font: 400 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; color: var(--grey); }
-  .xl-row small em { font-style: normal; font-weight: 700; color: var(--green-ink); }
   /* Library → Exercises, course move step 7 (Amir picked A, "More chips, more lines", 2026-12-05): each row's small pills (where it is done,
      what it loads, the "In your plan" mark), the Body part chip with its ✕, and the Body part sheet's rows. Colours are the app's one set. */
   .xl-chip svg { flex: none; width: 10px; height: 10px; margin-inline-start: 6px; }
   .xl-row .xl-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-  .xl-pill { display: inline-flex; padding: 2px 8px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--box); font: 700 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: .4px; text-transform: uppercase; color: var(--grey); }
+  .xl-pill { display: inline-flex; padding: 2px 8px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--box); font: 600 var(--fs-label)/1.3 'Barlow', sans-serif; color: var(--grey); }
   .xl-pill.pl { box-shadow: none; background: var(--tint); color: var(--grey); }
   .xl-pill.mine { background: var(--tint); box-shadow: inset 0 0 0 1px var(--green-ink); color: var(--green-ink); }
   .xl-pill.lim { box-shadow: inset 0 0 0 1px var(--clay-ink); color: var(--clay-ink); }   /* Under 16 · Limited, only while the chip is on */
@@ -4840,50 +4827,80 @@
   .xl-row .xl-arr { flex: none; margin-left: auto; font: 600 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
   .xl-empty { margin: 16px 0 0; font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; color: var(--grey); }
 
-  /* 5. A Library session. The top is a cover: the shelf's picture graded into the green (none: the plain green), ← as the day cover's
-     44 px glass button, "● LOWER-BODY STRENGTH & POWER" (its focus) in mint, the name in condensed capitals, "50 MIN · BARBELL" in mono. */
-  #screen-workout { background: var(--paper); padding-bottom: 110px; }
-  .ws-header { position: relative; isolation: isolate; overflow: hidden; background: var(--hero); color: #fff; }
-  .ws-img { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 84% 58%; background: transparent;
-    mix-blend-mode: luminosity; opacity: .5; pointer-events: none;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.2) 28%, #000 70%);
-            mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.2) 28%, #000 70%); }
-  .ws-img[hidden] { display: none; }
-  .ws-scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent 30%, var(--hero-end-a) 78%, var(--hero-end) 100%); }
-  #screen-workout .nav-back, #screen-article .nav-back { position: absolute; top: 8px; left: 8px; z-index: 5; display: grid; place-items: center; width: 44px; height: 44px;
-    padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: #fff; background: rgba(0,0,0,.22); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-    font: 500 var(--fs-title)/1 'Barlow', sans-serif; -webkit-tap-highlight-color: transparent; }
-  #screen-workout .nav-back:active, #screen-article .nav-back:active { transform: scale(0.92); }
-  #screen-workout .nav-back:focus-visible, #screen-article .nav-back:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  .ws-cap, .ar-cap { position: relative; z-index: 2; padding: 74px var(--g) 22px; }
-  .ws-eyebrow, .ar-kicker { display: flex; align-items: flex-start; gap: 8px; margin: 0; font: 700 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: 2px; text-transform: uppercase; color: var(--mint); }
-  .ws-eyebrow::before, .ar-kicker::before { content: ''; flex: none; width: 7px; height: 7px; margin-top: 3px; border-radius: 50%; background: var(--k-hab-f); }
-  .ar-kicker:empty { display: none; }
-  .ws-title, .ar-htitle { display: block; margin: 10px 0 0; max-width: 330px;
-    font: 900 clamp(28px, 8.4vw, 36px)/.96 'Barlow Condensed', 'AA Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif-condensed, sans-serif;   /* display: the session's or the article's name, 28 to 36 px */
-    letter-spacing: .3px; text-transform: uppercase; color: #fff; text-wrap: balance; overflow-wrap: normal; word-break: normal; hyphens: manual; }
-  .ws-meta, .ar-hmeta { margin: 10px 0 0; font: 400 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,.8); }
-  .ws-meta:empty, .ar-hmeta:empty { display: none; }
-  .ws-eyebrow, .ws-title, .ws-meta, .ar-kicker, .ar-htitle, .ar-hmeta, .shelf-n, .shelf-t, .pb-eb, .pb-title, .pb-min { text-shadow: 0 1px 10px rgba(21,22,27,.55); }   /* the picture can pass behind a line, as on Progress's cover */
-  .ws-eyebrow, .ar-kicker, .shelf-n, .pb-eb { text-shadow: 0 1px 2px rgba(21,22,27,.6), 0 0 12px rgba(21,22,27,.75); }   /* the small mono lines get a tighter halo: a long one can run over the bright part of the picture */
-  .lib-head .prog-eyebrow { text-wrap: balance; }   /* 320 px: "TRAIN IT, LEARN IT, / KNOW IT", not one word alone */
+  /* 3. A category and a workout card. The cover is the picture edge to edge (under the status bar's own padding, no fade) with a round back button
+     and, on a workout, the save mark; both are white discs with the shadow, 44 px, as the day's. The head is Amir's: the name, one plain sentence,
+     how many. The cards are Home's: the picture, then the name and "40 min · Medium · Barbell"; the save mark sits on the picture's corner
+     as its own button (a button is never inside a button). "Read about it" is black rows (--act), the title and its plain line. */
+  :is(#screen-libcat, #screen-workout, #screen-article) { background: var(--paper); padding-top: env(safe-area-inset-top, 0px); }
+  :is(#screen-workout, #screen-article) { padding-bottom: 110px; }
+  .lc-cover { position: relative; }
+  .lb-back, .lb-save { position: absolute; top: 12px; z-index: 5; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%;
+    background: var(--row); color: var(--ink); box-shadow: var(--sh); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .lb-back { inset-inline-start: 12px; }
+  .lb-save { inset-inline-end: 12px; }
+  .lb-back:active, .lb-save:active { transform: scale(.92); }
+  .lb-back::before, .lb-save::before { content: ''; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--lb-ic) center / contain no-repeat; mask: var(--lb-ic) center / contain no-repeat; }
+  .lb-back { --lb-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E"); }
+  html[dir="rtl"] .lb-back::before { transform: scaleX(-1); }
+  .lb-save { --lb-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3.5h12v17l-6-4.5-6 4.5z'/%3E%3C/svg%3E"); }
+  .lb-save[aria-pressed="true"] { --lb-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3.5h12v17l-6-4.5-6 4.5z'/%3E%3C/svg%3E"); }
+  .lc-head { padding: 16px var(--g) 8px; }
+  .lc-title, .ws-title, .ar-htitle { margin: 0; color: var(--ink); font: 800 32px/1.05 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; letter-spacing: 0; text-wrap: balance; }   /* display: the day's name size */
+  .lc-say { margin: 8px 0 0; font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
+  .lc-sub { margin: 8px 0 0; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .lc-sub:empty { display: none; }
+  .lc-list { display: grid; gap: 16px; padding: 16px var(--g) 0; }
+  .lw-card { position: relative; overflow: hidden; border-radius: 20px; background: var(--row); box-shadow: var(--sh); }
+  .lw-open { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+  .lw-meta { display: block; padding: 12px 16px 16px; }
+  .lw-name { display: block; font: 700 var(--fs-title)/1.15 'Barlow', sans-serif; color: var(--ink); text-wrap: balance; }
+  .lw-sub { display: block; margin-top: 4px; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .lw-card .lb-save { top: 12px; }
+  .rd-list { display: grid; gap: 8px; margin: 16px var(--g) 0; }
+  .rd-h { margin: 24px var(--g) -8px; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .rd-h + .rd-list { margin-top: 16px; }
+  .rd-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: 0; padding: 12px 16px; border: 0; border-radius: 16px; background: var(--act); color: var(--act-on);
+    font: inherit; text-align: start; cursor: pointer; }
+  .rd-row:active { transform: scale(.99); }
+  .rd-b { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .rd-k { font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; opacity: .72; }
+  .rd-t { font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; text-wrap: balance; }
+  .rd-p { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; opacity: .72; }
+  .rd-row .sr-go { color: inherit; opacity: .72; }
+
+  /* 6. A workout's page (the training day's look). The head is white: the kind chip, the name, "By Amir" with his small face, four icon rows (minutes
+     and level · focus · kit · format). Under it Amir's one short paragraph in his black bubble, the reads, Before you start as one folded row, When
+     to stop, and Start, the one big black block; then the day's own cards (the rules for #day-view's cards reach #ws-body too). */
+  .ws-head { padding: 16px var(--g) 24px; background: var(--row); }
+  .ws-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ws-chips:empty { display: none; }
+  .ws-chips + .ws-title, .ws-chips + .ar-htitle { margin-top: 12px; }
+  .ws-by { display: flex; align-items: center; gap: 8px; margin-top: 12px; font: 600 var(--fs-body)/1 'Barlow', sans-serif; color: var(--ink); }
+  .ws-by[hidden] { display: none; }
+  .ws-by-av { flex: none; display: block; width: 32px; height: 32px; overflow: hidden; border-radius: 50%; background: var(--voice); }
+  .ws-by-av img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ws-facts { display: grid; gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+  .ws-facts:empty { display: none; }
+  .ws-facts li { display: flex; align-items: center; gap: 12px; font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  .ws-facts svg { flex: none; width: 24px; height: 24px; color: var(--grey); }
+  .ws-facts li > span { min-width: 0; }
 
   /* Before you start: the lower-day banner's recipe (a white row on the paper, a 4 px clay stripe: clay because it is a "look here"). The
      row is the fold: BEFORE YOU START in clay mono over "Safety checks: what to stop for", a short count at the right ("4 things") and the app's
      ⌄ (turned when open). It is open the first time each session is opened on this phone and one folded row after that (renderBefore(); Love All
      B4 made the head one row, 2026-10-24); it folds by its own tap only, never by Why this session's. Its paragraphs are at reading size. */
-  .ws-before { margin: 0; background: var(--row); box-shadow: inset 4px 0 0 var(--clay-fill); border-bottom: 1px solid var(--hair); }
+  .ws-before { margin: 16px 0 0; background: var(--row); box-shadow: inset 4px 0 0 var(--clay-fill); border-bottom: 1px solid var(--hair); }
   .ws-before[hidden] { display: none; }
   .ws-before-h { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: 0; padding: 8px var(--g); border: 0; border-radius: 0; background: transparent;
     color: var(--ink); text-align: left; cursor: pointer; }
   .ws-before-h:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   .wb-t { flex: 1; min-width: 0; display: grid; gap: 5px; }
-  .wb-k { font: 700 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; color: var(--clay-ink); }
+  .wb-k { font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); }
   .wb-l { flex: none; font: 500 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--grey); white-space: nowrap; }
-  .wb-s { font: 500 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }   /* folded, the row still says what it holds: a red flag is never out of sight */
-  .wb-c, .ws-fold-c { flex: none; width: 18px; height: 18px; background: var(--grey); transition: transform .2s ease;
+  .wb-s { font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }   /* folded, the row still says what it holds: a red flag is never out of sight */
+  .wb-c { flex: none; width: 18px; height: 18px; background: var(--grey); transition: transform .2s ease;
     -webkit-mask: var(--chev-down) center / 18px no-repeat; mask: var(--chev-down) center / 18px no-repeat; }
-  .ws-before-h[aria-expanded="true"] .wb-c, .ws-why-toggle[aria-expanded="true"] .ws-fold-c { transform: rotate(180deg); }
+  .ws-before-h[aria-expanded="true"] .wb-c { transform: rotate(180deg); }
   .ws-stop { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; margin: 0; padding: 8px var(--g); border: 0; border-bottom: 1px solid var(--hair); border-radius: 0;
     background: var(--row); color: var(--ink); text-align: left; cursor: pointer; }
   .ws-stop[hidden] { display: none; }
@@ -4893,23 +4910,23 @@
   .ws-before-b[hidden] { display: none; }
   .ws-before-b p { margin: 0 0 10px; font: 400 var(--fs-body)/1.55 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
   .ws-before-b p:last-child { margin-bottom: 0; }
-  .ws-before-b p b { font: 900 var(--fs-body)/1.55 'Barlow Condensed', sans-serif; letter-spacing: .4px; text-transform: uppercase; color: var(--ink); }
+  .ws-before-b p b { font: 700 var(--fs-body)/1.55 'Barlow', sans-serif; color: var(--ink); }
   .ws-before-b p b::after { content: ':'; }
 
-  /* Why this session: a fold row on the paper (a green mono label, the app's ⌄), its paragraphs at reading size. Open by default when short;
-     the choice is remembered for every session (toggleWhy()). */
-  .ws-why { margin: 0 var(--g); }
+  /* Why this session: ONE short paragraph, Amir's small black bubble (his voice colour, as the Coach tab's lines). */
+  .ws-why { margin: 16px var(--g) 0; }
   .ws-why[hidden] { display: none; }
-  .ws-why-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; margin: 0; padding: 0; border: 0; background: transparent;
-    cursor: pointer; text-align: left; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.4px; text-transform: uppercase; color: var(--green-ink); }
-  .ws-why-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-  .ws-why.is-closed .ws-why-body { display: none; }
-  .ws-why-body { padding: 0 0 16px; }
-  .ws-why-body p { margin: 0 0 10px; font: 400 var(--fs-body)/1.6 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
-  .ws-why-body p:last-child { margin-bottom: 0; }
+  .ws-why-body { max-width: 88%; padding: 12px 16px; border-radius: 20px; border-end-start-radius: 6px; background: var(--voice); color: var(--voice-ink); font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; text-wrap: pretty; }
+  #ws-reads { display: grid; gap: 8px; margin: 16px var(--g) 0; }
+  #ws-reads:empty { display: none; }
+  .ws-start { margin: 16px var(--g) 0; }
+  .ws-start-b { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; margin: 0; padding: 0 16px; border: 0; border-radius: 999px; background: var(--act); color: var(--act-on);
+    font: 700 var(--fs-lead)/1 'Barlow', sans-serif; cursor: pointer; }
+  .ws-start-b:active { transform: scale(.97); }
+  .ws-start-b:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
   /* The cards: the day's rows (CENTRE COURT). The gutter is --g, which the block titles' hairline needs to run to the edge. */
-  #screen-workout #ws-body { padding: 0 var(--g); }
+  #screen-workout #ws-body { padding: 0; }
 
   /* Mark as done: the screen's one primary button (the day's Send), full width, its note under it in grey. Done is the same size, hollow, in green text. */
   .ws-finish { margin: 0 var(--g); padding: 28px 0 40px; text-align: left; }
@@ -4925,13 +4942,15 @@
   .ws-track { margin-top: 12px; }
   .ws-track[hidden] { display: none; }
 
-  /* 6. An article. The cover is the session's: --hero, the category as the mint-dot eyebrow, the title in condensed capitals, the date and
-     minutes in mono, ← as the glass button. The body keeps its reading layout (the paragraphs, headings, lists and pictures are above, in the
-     ARTICLE READER rules). A callout takes the Coach's note's pull-quote look: Amir's voice with no box and the clay quote on the left. A session
-     inside an article is a door row (Home's .hrow look). */
-  #screen-article { background: var(--paper); }
-  .ar-hero { position: relative; isolation: isolate; overflow: hidden; background: var(--hero); color: #fff; }
-  #ar-body { padding: 22px var(--g) 110px; }
+  /* 7. An article. The cover is the workout page's (the picture box with the round back button), the category as a kind chip, the title in the same
+     display size and its plain line under it. The body keeps its reading layout (the paragraphs, headings, lists and pictures are above, in the ARTICLE
+     READER rules). A callout takes the Coach's note's pull-quote look: Amir's voice with no box and the clay quote on the left. A session inside an
+     article is a door row (Home's .hrow look). It ends with "Train it" and the linked workout's card (#ar-train). */
+  .ar-head { padding: 16px var(--g) 0; }
+  .ar-plain { margin: 8px 0 0; font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--grey); }
+  .ar-plain:empty { display: none; }
+  #ar-train:empty { display: none; }
+  #ar-body { padding: 22px var(--g) 24px; }
   #ar-body .ar-callout { position: relative; margin: 6px 0 18px; padding: 16px 0 0 56px; font: 500 var(--fs-field)/1.42 'Barlow', sans-serif; color: var(--ink); }
   #ar-body .ar-callout::before { content: '\201C'; position: absolute; left: 0; top: 14px; width: 44px; text-align: center;
     font: 900 var(--fs-display)/1 'Barlow Condensed', sans-serif; color: var(--clay); }
@@ -6423,6 +6442,7 @@
     box-shadow: 0 0 0 2px var(--paper); font: 700 var(--fs-label)/20px 'Space Mono', monospace; text-align: center; font-variant-numeric: tabular-nums; }
   .global-inbox .gi-n[hidden] { display: none; }
   .global-inbox.is-off, .global-account.is-hidden + .global-inbox, body:has(#screen-inbox.active) .global-inbox { display: none; }
+  body:has(:is(#screen-libcat, #screen-workout, #screen-article).active) :is(.global-account, .global-inbox) { display: none; }   /* the Library's pictures run to the top edge (stage 6): their own back and save marks sit there, as the day's */
   body.is-demo .global-inbox { top: 58px; }
   /* 2. The Inbox: the green head Crew's pages wear, a day heading, then rows on the paper. A row is a door (the main button) and, at most, one small action beside it. */
   #screen-inbox { padding-bottom: 110px; }
@@ -8046,87 +8066,96 @@
   <div id="mom-body"></div>
 </div>
 
-<!-- ═══ LIBRARY ═══ shared, app-wide content, in the Centre Court look (2026-10-13). One tab with a header (the eyebrow, the 44 px title) and ONE
-     switch, Sessions · Playbook · Exercises, under which the chosen pane shows. The doors page is gone (Amir, 2026-10-13); the last pane used
-     is remembered on this phone (localStorage 'lib_pane', not athlete-prefixed, never synced). The panes are tab roots: no ← in them, and the
-     phone's Back from one goes Home (topLayer()). The counts keep their ids: loadLibCounts() and paintExerciseCount() fill them (blank, never
-     "0", when a load fails). data-tab stays 'workouts' so all goTo() routing is untouched. -->
+<!-- ═══ LIBRARY ═══ redesign stage 6 (Amir, 2026-12-08; Content/redesign/02-build-rules.md §3 The Library). The header on the sky fade, ONE search box that
+     searches the pane on show, and ONE switch, Workouts · Reads · Exercises, under which the chosen pane shows (the last pane used is remembered on this
+     phone: localStorage 'lib_pane', not athlete-prefixed, never synced). The panes keep their old ids and names (sessions, playbook, exercises). Workouts is a
+     Saved row (when something is saved) and one big picture tile per category; a tile opens #screen-libcat. Reads is one row per article. Exercises is the
+     Spine as rows. The panes are tab roots: no ← in them. The counts keep their ids: loadLibCounts() and paintExerciseCount() fill them. data-tab stays
+     'workouts' so all goTo() routing is untouched. -->
 <div id="screen-workouts" class="screen">
 
   <div class="lib-head">
-    <div class="prog-eyebrow">Train it, learn it, know it</div>
-    <h1 class="prog-title">Library</h1>
+    <h1 class="lib-title">Library</h1>
+  </div>
+
+  <div class="lib-find">
+    <input id="lib-q" class="lib-search" type="search" placeholder="Search workouts" autocomplete="off" aria-label="Search this tab">
   </div>
 
   <div class="lib-switch" id="lib-switch" role="tablist" aria-label="Library">
     <button type="button" class="lib-tab" role="tab" id="lib-tab-sessions" data-pane="sessions" aria-selected="true" aria-controls="lib-sessions" onclick="setLibPane('sessions')"><span class="lib-tab-w">Workouts</span><span class="lib-tab-n" id="sessions-count">&nbsp;</span></button>
-    <button type="button" class="lib-tab" role="tab" id="lib-tab-playbook" data-pane="playbook" aria-selected="false" aria-controls="lib-playbook" tabindex="-1" onclick="setLibPane('playbook')"><span class="lib-tab-w">Playbook</span><span class="lib-tab-n" id="playbook-count">&nbsp;</span></button>
+    <button type="button" class="lib-tab" role="tab" id="lib-tab-playbook" data-pane="playbook" aria-selected="false" aria-controls="lib-playbook" tabindex="-1" onclick="setLibPane('playbook')"><span class="lib-tab-w">Reads</span><span class="lib-tab-n" id="playbook-count">&nbsp;</span></button>
     <button type="button" class="lib-tab" role="tab" id="lib-tab-exercises" data-pane="exercises" aria-selected="false" aria-controls="lib-exercises" tabindex="-1" onclick="setLibPane('exercises')"><span class="lib-tab-w">Exercises</span><span class="lib-tab-n" id="exercises-count">&nbsp;</span></button>
   </div>
 
-  <!-- Sessions: a cover band for each shelf, then its sessions as paper rows (filled by renderSessionsWorld) -->
+  <!-- Workouts: the Saved row and the category tiles (renderSessionsWorld), or the matching workouts while a search is typed -->
   <div id="lib-sessions" class="lib-pane" role="tabpanel" aria-labelledby="lib-tab-sessions">
-    <div class="w-scroll" id="wl-scroll-train"></div>
+    <div id="wl-scroll-train"></div>
   </div>
 
-  <!-- The Answer Book's door (Home Crowd step 3, idea 91): shown over the Playbook only while Amir has answered at least one question (paintAskedDoor()). -->
+  <!-- The Answer Book's door (Home Crowd step 3, idea 91): shown over the Reads only while Amir has answered at least one question (paintAskedDoor()). -->
   <div id="lib-asked" hidden></div>
 
-  <!-- Playbook: the latest read as the cover, then each category's reads as paper rows (filled by renderPlaybook) -->
+  <!-- Reads: one row per article, its plain line under the title (renderPlaybook) -->
   <div id="lib-playbook" class="lib-pane" role="tabpanel" aria-labelledby="lib-tab-playbook" hidden></div>
 
-  <!-- Exercises (2026-09-24): the Spine as a library, like the course app's.
-       Every row opens the same About sheet as the ⓘ on a card (renderExerciseLibrary). -->
+  <!-- Exercises (2026-09-24): the Spine as a library. Every row opens the same About sheet as the ⓘ on a card (renderExerciseLibrary). -->
   <div id="lib-exercises" class="lib-pane" role="tabpanel" aria-labelledby="lib-tab-exercises" hidden>
-    <div class="xl-tools">
-      <input id="xl-q" class="xl-search" type="search" placeholder="Search exercises" autocomplete="off" aria-label="Search exercises">
-      <div class="xl-chips" id="xl-chips"></div>
-    </div>
+    <div class="xl-chips" id="xl-chips"></div>
     <div class="xl-list" id="xl-list"></div>
   </div>
 </div>
 
-<!-- ═══ WORKOUT SESSION ═══ a single library workout opened from a row in
-     Library → Sessions (or a LIB-01 suggestion). Reuses the exercise-card visuals, but with its OWN local-only
-     check-off (keyed by workout id) — no athlete data, no cloud, no set-logs.
+<!-- ═══ A CATEGORY ═══ opened from a tile in Library → Workouts (openLibCat()), or the Saved row. Its picture edge to edge, the name, one plain
+     sentence from Amir, then every workout as a picture card and "Read about it" (the reads linked to its workouts) as black rows. -->
+<div id="screen-libcat" class="screen">
+  <div class="lc-cover">
+    <div class="hm-pic lc-pic" id="lc-pic"></div>
+    <button type="button" class="nav-back lb-back" onclick="goTo('workouts')" aria-label="Back to Library"></button>
+  </div>
+  <div class="lc-head">
+    <h1 class="lc-title" id="lc-title"></h1>
+    <p class="lc-say" id="lc-say"></p>
+    <p class="lc-sub" id="lc-sub"></p>
+  </div>
+  <div class="lc-list" id="lc-list"></div>
+  <div id="lc-reads"></div>
+</div>
 
-     The top is a cover in the Centre Court look (2026-10-13): the shelf's picture graded into the green (none: the plain green), ← as the
-     day cover's glass button, the session's focus as the eyebrow, its name, minutes and kit. Under it, on the paper: Before you start (open
-     the first time each session is opened on this phone, one folded row after that) and Why this session (a fold row).
-
-     The one thing here that DOES reach the server is the Done button below:
-     it writes a row to public.library_sessions, which feeds both the athlete's
-     Proof habits and the coach's report. See supabase/stage28_library_sessions.sql. -->
+<!-- ═══ WORKOUT SESSION ═══ a single library workout opened from a card in a category (or a LIB-01 suggestion, a read's "Train it", a saved one). The
+     training day's look (stage 3): the picture edge to edge with a round back button and the save mark, the kind chip, the name, "By Amir" with his
+     face, four icon rows (minutes and level · focus · kit · format), ONE short paragraph in his voice (intro[0]), "Read with it" (a black row), Before
+     you start as ONE folded row, When to stop, Start, then the white exercise cards. Check-off is local to the phone (keyed by workout id); the one thing
+     that DOES reach the server is the Done below, which writes a row to public.library_sessions (stage28, stage156) that feeds the habits and the
+     coach's report. See supabase/stage28_library_sessions.sql. -->
 <div id="screen-workout" class="screen">
-  <div class="ws-header">
-    <img class="ws-img" id="ws-img" alt="" aria-hidden="true" decoding="async" hidden onerror="this.hidden=true">
-    <div class="ws-scrim" aria-hidden="true"></div>
-    <button class="nav-back" onclick="wsBack()" aria-label="Back">←</button>
-    <div class="ws-cap">
-      <div class="ws-eyebrow" id="ws-eyebrow"></div>
-      <div class="ws-title" id="ws-title"></div>
-      <div class="ws-meta" id="ws-meta"></div>
-    </div>
+  <div class="lc-cover">
+    <div class="hm-pic lc-pic" id="ws-pic"></div>
+    <button type="button" class="nav-back lb-back" onclick="wsBack()" aria-label="Back"></button>
+    <button type="button" class="lb-save lb-save-top" id="ws-save" onclick="libToggleSave(this.dataset.id, event)" aria-pressed="false" aria-label="Save this workout"></button>
   </div>
-  <!-- Why this session: 1-2 paragraphs from the workout's own `intro`, a fold row on the paper, FIRST under the picture (Amir, 2026-12-08: a
-       workout page used to open with a screen of cautions). Open by default; the athlete's own choice is remembered across every workout. -->
-  <div class="ws-why" id="ws-why" hidden>
-    <button type="button" class="ws-why-toggle" id="ws-why-toggle" onclick="toggleWhy()"></button>
-    <div class="ws-why-body" id="ws-why-body"></div>
+  <div class="ws-head" id="ws-head">
+    <div class="ws-chips" id="ws-chips"></div>
+    <h1 class="ws-title" id="ws-title"></h1>
+    <div class="ws-by" id="ws-by" hidden><span class="ws-by-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"></span><span>By Amir</span></div>
+    <ul class="ws-facts" id="ws-facts"></ul>
   </div>
-  <!-- Before you start: the workout's own cautions (its `before` rows that are about THIS session: its kit, the 48 hours, the first time),
-       ONE folded row, closed until the athlete opens it. Its OWN element, outside "Why this session": that block can be closed and the
-       choice is remembered for every workout, and a caution must never be the thing a closed toggle hides. The general stop rows
-       (Stop now, Stop and get it checked, Not today, A day or two later) are one row under it, "When to stop", which opens a sheet
-       (renderBefore(), openWhenToStop()). Nothing is left out: the rows are only moved and folded. -->
+  <!-- Why: ONE short paragraph, Amir's small black bubble -->
+  <div class="ws-why" id="ws-why" hidden><div class="ws-why-body" id="ws-why-body"></div></div>
+  <div id="ws-reads"></div>
+  <!-- Before you start: the workout's own cautions (its `before` rows that are about THIS session: its kit, the 48 hours, the first time), ONE folded row,
+       closed until the athlete opens it. Its own element: a caution must never be the thing a closed toggle hides. The general stop rows (Stop now,
+       Stop and get it checked, Not today, A day or two later) are one row under it, "When to stop", which opens a sheet (renderBefore(),
+       openWhenToStop()). Nothing is left out: the rows are only moved and folded. -->
   <section class="ws-before" id="ws-before" aria-labelledby="ws-before-h" hidden>
     <button type="button" class="ws-before-h" id="ws-before-btn" aria-expanded="false" aria-controls="ws-before-body" onclick="toggleBefore()">
-      <span class="wb-t"><span class="wb-k" id="ws-before-h">Before you start</span><span class="wb-s">Just for this workout</span></span><span class="wb-l" id="ws-before-n"></span>
+      <span class="wb-t"><span class="wb-k" id="ws-before-h">Before you start</span><span class="wb-s" id="ws-before-n"></span></span>
       <span class="wb-c" aria-hidden="true"></span>
     </button>
     <div class="ws-before-b" id="ws-before-body" hidden></div>
   </section>
-  <button type="button" class="ws-stop" id="ws-stop" onclick="openWhenToStop()" hidden><span class="ws-stop-t">When to stop</span><span class="sr-go" aria-hidden="true">›</span></button>
+  <button type="button" class="ws-stop" id="ws-stop" onclick="openWhenToStop()" hidden><span class="ws-stop-t">When to stop: the same for every workout</span><span class="sr-go" aria-hidden="true">›</span></button>
+  <div class="ws-start" id="ws-start"><button type="button" class="ws-start-b" onclick="wsStart()">Start</button></div>
   <div id="ws-body"></div>
   <div id="ws-finish" class="ws-finish" hidden>
     <button type="button" class="ws-done-btn" id="ws-done-btn" onclick="markLibraryDone()"></button>
@@ -8134,18 +8163,20 @@
   </div>
 </div>
 
-<!-- ═══ ARTICLE ═══ a single blog/read article opened from Library → Playbook
-     or via ?article= deep-link. Mirrors #screen-workout: a cover in the Centre Court look, then the reading layout. -->
+<!-- ═══ ARTICLE ═══ a single read opened from Library → Reads or via ?article= deep-link. The workout page's shape: the picture box with the round back button,
+     the kind chip, the title and its plain line, the reading layout, and "Train it" with the linked workout's card at the end. -->
 <div id="screen-article" class="screen">
-  <div class="ar-hero">
-    <button class="nav-back" onclick="arBack()" aria-label="Back to library">←</button>
-    <div class="ar-cap">
-      <div class="ar-kicker" id="ar-eyebrow"></div>
-      <h1 class="ar-htitle" id="ar-title"></h1>
-      <div class="ar-hmeta" id="ar-meta"></div>
-    </div>
+  <div class="lc-cover ar-hero">
+    <div class="hm-pic lc-pic" id="ar-pic"></div>
+    <button type="button" class="nav-back lb-back" onclick="arBack()" aria-label="Back"></button>
+  </div>
+  <div class="ar-head">
+    <div class="ws-chips" id="ar-eyebrow"></div>
+    <h1 class="ar-htitle" id="ar-title"></h1>
+    <p class="ar-plain" id="ar-plain"></p>
   </div>
   <div id="ar-body"></div>
+  <div id="ar-train"></div>
 </div>
 
 <!-- ═══ ARCHIVE ═══ a single completed past program. Not a bottom-nav tab —
@@ -11971,6 +12002,7 @@ function dayImageCategory(day) {
 const KIND_OF_CATEGORY = { power: 'pow', conditioning: 'cond', recovery: 'rec' };   // lower, upper, core, fullbody, default → str
 function dayKindOf(day) {
   if (!day) return 'str';
+  if (day.kind) return day.kind;   // a Library workout names its kind itself (its shelf's)
   return KIND_OF_CATEGORY[dayImageCategory(day)] || 'str';
 }
 // A block's kind reads its title, the way blockCategory() does, without blockCategory's index fallback.
@@ -12145,9 +12177,9 @@ const KIND_ICON = {
   cond: '<path d="M20.8 6.6a4.6 4.6 0 0 0-7.8-2.1L12 5.4l-1-1a4.6 4.6 0 1 0-6.6 6.4l6.6 7 .9-.9"/><polyline points="13 14 15.5 14 17 11.5 19 16 20.5 13 22.5 13"/>',
   rec: '<circle cx="12" cy="4" r="2"/><path d="M5 9l4.5 1.5L12 9l2.5 1.5L19 9"/><path d="M9.5 10.5 8 21M14.5 10.5 16 21"/>',
 };
-// One kind chip: the kind's tint and text colour (the --k-<kind>-* tokens), a line icon and the kind's name.
-function homeKindChip(kind) {
-  return `<span class="hm-chip hk-${kind}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${KIND_ICON[kind] || KIND_ICON.str}</svg>${KIND_WORD[kind] || KIND_WORD.str}</span>`;
+// One kind chip: the kind's tint and text colour (the --k-<kind>-* tokens), a line icon and the kind's name (or `label`: a Library workout's chip names its shelf).
+function homeKindChip(kind, label) {
+  return `<span class="hm-chip hk-${kind}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${KIND_ICON[kind] || KIND_ICON.str}</svg>${esc(label || KIND_WORD[kind] || KIND_WORD.str)}</span>`;
 }
 // A picture that failed to load: hide it; the box keeps the kind's tint.
 function homeImgError(img) {
@@ -14722,9 +14754,9 @@ function goTo(screen, historyId, keepContent) {
     const bb = document.querySelector('#screen-' + screen + ' .nav-back');
     if (bb) bb.setAttribute('aria-label', SUB_FROM[screen] === 'home' ? 'Back to Home' : 'Back to Progress');
   }
-  if (was === 'screen-workouts' && (screen === 'workout' || screen === 'article')) _libScrollY = window.scrollY;
-  const libBack = screen === 'workouts' && (was === 'screen-workout' || was === 'screen-article') && _libScrollY != null;
-  if (screen !== 'workout' && screen !== 'article') { if (!libBack) _libScrollY = null; }
+  if (was === 'screen-workouts' && (screen === 'workout' || screen === 'article' || screen === 'libcat')) _libScrollY = window.scrollY;
+  const libBack = screen === 'workouts' && (was === 'screen-workout' || was === 'screen-article' || was === 'screen-libcat') && _libScrollY != null;
+  if (screen !== 'workout' && screen !== 'article' && screen !== 'libcat') { if (!libBack) _libScrollY = null; }
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('screen-' + screen).classList.add('active');
   // The rail is the open day's progress: only in a day view (POL-01; it sat on the overview too).
@@ -14802,7 +14834,7 @@ function goTo(screen, historyId, keepContent) {
   // Update the global tab bar's active button. Personal Records and Body weight are reached from
   // Progress (Amir, 2026-10-12), so that tab stays lit while you are inside them.
   // Every screen lights the tab it belongs to (POL-01: Workout, Article and Archive lit none).
-  const litTab = ({ ceiling: 'plan', weight: 'plan', workout: 'workouts', article: 'workouts', archive: 'plan',
+  const litTab = ({ ceiling: 'plan', weight: 'plan', workout: 'workouts', article: 'workouts', libcat: 'workouts', archive: 'plan',
                     habits: 'plan', moments: 'plan', achievements: 'plan', system: 'plan', crewboard: 'crew', crewwho: 'crew', crewplayer: 'crew',
                     inbox: ({ ceiling: 'plan', weight: 'plan', habits: 'plan', moments: 'plan', achievements: 'plan', system: 'plan', crewboard: 'crew', crewwho: 'crew' })[_inboxFrom] || _inboxFrom })[screen] || screen;
   document.querySelectorAll('#global-tabs .nav-item').forEach(n => {
@@ -14988,7 +15020,7 @@ const LIB_PANES = ['sessions', 'playbook', 'exercises'];
 const LIB_PANE_KEY = 'lib_pane';
 let _libPane = null;
 let _trainManifest = null, _readManifest = null;
-let _sessionsRendered = false, _playbookRendered = false, _libCountsLoaded = false;
+let _playbookRendered = false, _libCountsLoaded = false;
 function libPaneStored() {
   try { const v = localStorage.getItem(LIB_PANE_KEY); if (LIB_PANES.indexOf(v) >= 0) return v; } catch (e) { /* private window */ }
   return 'sessions';
@@ -25125,8 +25157,11 @@ window.renderCeilingLiftAt = renderCeilingLiftAt;
 window.renderCeilingLift = renderCeilingLift;
 window.renderCeiling = renderCeiling;
 
+const LIB_FIND = { sessions: 'Search workouts', playbook: 'Search reads', exercises: 'Search exercises' };
 function showLibPane(which) {
   _libPane = which;
+  const lq = document.getElementById('lib-q');
+  if (lq) lq.placeholder = LIB_FIND[which] || '';   // the search box searches the pane on show
   LIB_PANES.forEach(p => {
     const el = document.getElementById('lib-' + p);
     if (el) el.hidden = (p !== which);
@@ -25143,6 +25178,8 @@ async function setLibPane(which, opts) {
   const keep = !!(opts && opts.keep);
   showLibPane(which);
   if (!keep) {
+    const lq = document.getElementById('lib-q');
+    if (lq) lq.value = '';   // a new pane starts with an empty search
     try { localStorage.setItem(LIB_PANE_KEY, which); } catch (e) { /* private window: it just forgets */ }
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
@@ -25151,6 +25188,12 @@ async function setLibPane(which, opts) {
   else renderExerciseLibrary();
 }
 window.setLibPane = setLibPane;
+// The search box: each key searches the pane on show.
+(function () {
+  const q = document.getElementById('lib-q');
+  if (!q) return;
+  q.addEventListener('input', () => { if (_libPane === 'exercises') renderExerciseLibrary(); else if (_libPane === 'playbook') renderPlaybook(); else renderSessionsWorld(); });
+})();
 // A tablist moves with the arrow keys, Home and End.
 (function () {
   const sw = document.getElementById('lib-switch');
@@ -25228,8 +25271,8 @@ async function _loadLibManifests() {
               const bk = (it !== it0 && Array.isArray(it0.before)) ? libWsKinds(it0.before) : null;
               if (bk) it._bk = bk;
               if (key) _libItems[key] = it;
-              return Object.assign({}, it, { file: key });
-            }),
+              return Object.assign({}, it, { file: key, hidden: !!(it0 && it0.hidden) });
+            }).filter(x => !x.hidden),   // hidden: out of every list and search; still in _libItems, so a shared link opens it
           })),
         });
         if (!_trainManifest || fromPhone) _trainManifest = shape(res.data.workout, 'workouts');
@@ -25256,56 +25299,150 @@ async function _loadLibManifests() {
   }
 }
 
-// ── SESSIONS pane — the shelves as a list (LIB-01, Amir 2026-09-27, pick A) ─────────────────
-// Each shelf's photo once, as a cover band (2026-10-13: the Centre Court look) holding its number and name; under it, the first three sessions as rows
-// that say what each is for, its minutes and kit, and ✓ the AA Proof habit it ticks (only when Proof will give
-// one: libTickLabel()). A longer shelf wears "All N ›" on its band, which shows the rest in place. Before, every
-// card wore its shelf's one photo, two showed per shelf, the other 28 sat behind a sideways swipe, and the ›
-// beside each name did nothing. The shelves, their order and every session page are as they were.
-const SHELF_SHOWN = 3;
+// ── WORKOUTS pane (redesign stage 6; Amir, 2026-12-08) — the Saved row, then ONE picture tile per category ─────────────────────────────
+// A category is only an id, a title and a picture in the database; how it looks is here, in one place: its kind (the colour of its tint and its chip),
+// its glossy object, and the one plain sentence Amir says on its page. A category this table does not know is a strength-coloured sparkle with no
+// sentence. Pictures for the Library are not wired until stage 9, so a tile is the kind's tint and the object; the 2:1 box takes a picture later.
+const LIB_CAT = {
+  strength:     { kind: 'str',  obj: 'kettlebell', say: 'Get stronger without wrecking your week. Pick the one that fits today.' },
+  conditioning: { kind: 'cond', obj: 'heart',      say: 'Build the engine that keeps you running in the last game.' },
+  'on-court':   { kind: 'pow',  obj: 'bolt',       say: 'Quick feet, hard stops and clean turns. Take these to the court.' },
+  mobility:     { kind: 'rec',  obj: 'roller',     say: 'Loosen your hips, ankles and back so you move free.' },
+  recovery:     { kind: 'rec',  obj: 'lotus',      say: 'Easy work after a hard day or match, so you are ready again.' },
+  breath:       { kind: 'hab',  obj: 'wind',       say: 'Slow your breathing and your head. Good after a match or before bed.' },
+  care:         { kind: 'rec',  obj: 'drop',       say: 'Gentle work for a sore back, shoulder, knee or arm.' },
+};
+function libCatLook(id) { return LIB_CAT[id] || { kind: 'str', obj: 'sparkle', say: '' }; }
+const LIB_SAVED = '_saved';   // the Saved row's id where a category's goes (openLibCat())
+// What is typed in the search box, folded like the Exercises' search (accents, Arabic letters, digits): '' when nothing is.
+function libQuery() { const q = document.getElementById('lib-q'); return q ? xlFold(q.value).trim() : ''; }
+// Every workout an athlete can see, in the shelves' order. (A workout with `hidden: true` never reaches the manifest: _loadLibManifests() keeps it in
+// _libItems only, so a link that was shared still opens it.)
+function libAllWorkouts() {
+  const out = [];
+  ((_trainManifest && _trainManifest.categories) || []).forEach(c => (c.workouts || []).forEach(w => out.push({ cat: c, w })));
+  return out;
+}
+// ── Saved: a mark on a workout card and on its page keeps it in the Saved row. The list is this phone's own (lib_saved_<athlete>, not an <id>_ key,
+// so it is never synced) and holds workout ids, newest last.
+function libSavedKey() { return 'lib_saved_' + (ATHLETE_ID || 'guest'); }
+function libSaved() {
+  try { const a = JSON.parse(localStorage.getItem(libSavedKey()) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+function libIsSaved(id) { return libSaved().indexOf(id) >= 0; }
+function libSaveBtn(id, on) {
+  return `<button type="button" class="lb-save" data-id="${esc(id)}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${on ? 'Remove from saved' : 'Save this workout'}" onclick="libToggleSave(this.dataset.id, event)"></button>`;
+}
+function libToggleSave(id, ev) {
+  if (ev) ev.stopPropagation();
+  if (!id || window.IS_PREVIEW) return;   // the coach's preview never writes to an athlete's phone
+  const a = libSaved(), i = a.indexOf(id);
+  if (i >= 0) a.splice(i, 1); else a.push(id);
+  try { localStorage.setItem(libSavedKey(), JSON.stringify(a)); } catch (e) { /* storage full: the mark just does not stay */ }
+  libPaintSaves();
+}
+window.libToggleSave = libToggleSave;
+// Every save mark on the page follows the list, and the Saved row appears or goes.
+function libPaintSaves() {
+  const a = libSaved();
+  document.querySelectorAll('.lb-save[data-id]').forEach(b => {
+    const on = a.indexOf(b.dataset.id) >= 0;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', on ? 'Remove from saved' : 'Save this workout');
+  });
+  renderSessionsWorld();
+}
+function libSavedWorkouts() {
+  const all = libAllWorkouts();
+  return libSaved().slice().reverse().map(id => all.find(x => x.w.id === id)).filter(Boolean);
+}
+// One picture box: the kind's tint and one glossy object (no text on a picture).
+function libPicInner(look) { habObjDefs(); return `<span class="lc-obj">${ckObjSvg(look.obj, 96)}</span>`; }
+function libKitShort(w) { return /^(bodyweight|none|no kit)$/i.test(String(w.equipment || '')) ? 'No kit' : String(w.equipment || ''); }
+// "40 min · Medium · Barbell": each piece its own text node, so the Farsi words translate piece by piece.
+function libSubHtml(w) { return [w.duration, w.level, libKitShort(w)].filter(Boolean).map(p => `<span>${esc(p)}</span>`).join(' · '); }
+function libWorkoutCard(w) {
+  const look = libCatLook(w.category);
+  return `<div class="lw-card"><button type="button" class="lw-open" data-file="${esc(w.file || '')}" onclick="openWorkout(this.dataset.file)">`
+    + `<span class="hm-pic hk-${look.kind}">${libPicInner(look)}</span>`
+    + `<span class="lw-meta"><span class="lw-name">${esc(w.title || '')}</span><span class="lw-sub">${libSubHtml(w)}</span></span></button>`
+    + libSaveBtn(w.id, libIsSaved(w.id)) + '</div>';
+}
+function libTileHtml(cat) {
+  const look = libCatLook(cat.id), n = (cat.workouts || []).length;
+  return `<button type="button" class="lc-tile" data-cat="${esc(cat.id)}" onclick="openLibCat(this.dataset.cat)">`
+    + `<span class="hm-pic hk-${look.kind}">${libPicInner(look)}</span>`
+    + `<span class="lc-info"><span class="lc-info-b"><span class="lc-name">${esc(cat.title || '')}</span><span class="lc-count">${n} ${n === 1 ? 'workout' : 'workouts'}</span></span><span class="sr-go" aria-hidden="true">›</span></span></button>`;
+}
+const LIB_BOOKMARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.5-6 4.5z"/></svg>';
 async function renderSessionsWorld() {
-  if (_sessionsRendered) return;
   const scroll = document.getElementById('wl-scroll-train');
   if (!scroll) return;
   await ensureLibManifests();
   if (!_trainManifest) { scroll.innerHTML = '<div class="wl-empty">Couldn\'t load workouts. Check your connection and try again.</div>'; return; }
-  const cats = _trainManifest.categories || [];
-  if (!cats.length) { scroll.innerHTML = '<div class="wl-empty">No workouts yet. Check back soon.</div>'; return; }
-  scroll.innerHTML = cats.map((cat, i) => {
-    const list = Array.isArray(cat.workouts) ? cat.workouts : [];
-    const num = String(i + 1).padStart(2, '0');
-    const more = list.length > SHELF_SHOWN;
-    // The cover band: the shelf's own picture graded into the green, "● 01 · TRAIN", the shelf's name, All N › on the right.
-    const img = cat.banner ? `<img class="shelf-img" src="${esc(cat.banner)}" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">` : '';
-    const band = `${img}<span class="shelf-scrim" aria-hidden="true"></span><span class="shelf-tx"><span class="shelf-n">${num} · Train</span><span class="shelf-t">${esc(cat.title || '')}</span></span>`
-      + (more ? `<span class="shelf-all">All ${list.length} ›</span>` : '');
-    const head = more
-      ? `<button type="button" class="shelf-band" aria-expanded="false" aria-label="${esc(cat.title || '')}: all ${list.length} workouts" data-n="${list.length}" onclick="toggleShelf(this)">${band}</button>`
-      : `<div class="shelf-band">${band}</div>`;
-    const rows = list.length
-      ? list.map((w, j) => shelfRowHtml(w, j >= SHELF_SHOWN)).join('')
-      : `<div class="wl-coming">Your coach is adding ${esc((cat.title || '').toLowerCase())} workouts. Check back soon.</div>`;
-    return `<div class="w-shelf">${head}<div class="shelf-list">${rows}</div></div>`;
-  }).join('');
-  _sessionsRendered = true;
+  const all = libAllWorkouts();
+  if (!all.length) { scroll.innerHTML = '<div class="wl-empty">No workouts yet. Check back soon.</div>'; return; }
+  const raw = document.getElementById('lib-q'), q = libQuery();
+  if (q) {
+    // Typing: the workouts that match, as the category page's cards. Every word must match, in the name, what it is for, the kit, the level or the shelf.
+    const words = q.split(/\s+/).filter(Boolean);
+    const hit = all.filter(x => { const h = xlFold([x.w.title, x.w.focusTag, x.w.equipment, (x.w.kit || []).join(' '), x.w.level, x.w.format, x.cat.title].join(' ')); return words.every(t => h.indexOf(t) >= 0); });
+    scroll.innerHTML = hit.length ? hit.map(x => libWorkoutCard(x.w)).join('') : `<div class="xl-empty">Nothing matches “${esc(raw.value.trim())}”. Try another word.</div>`;
+    return;
+  }
+  const saved = libSavedWorkouts().length;
+  scroll.innerHTML = (saved ? `<button type="button" class="lc-saved" onclick="openLibCat('${LIB_SAVED}')">${LIB_BOOKMARK}<span>Saved</span><span class="sr-go" aria-hidden="true">›</span></button>` : '')
+    + (_trainManifest.categories || []).filter(c => (c.workouts || []).length).map(libTileHtml).join('');
 }
-function shelfRowHtml(w, more) {
-  const tick = libTickLabel(w.countsAs);
-  const meta = [w.duration, w.equipment].filter(Boolean).map(esc).join(' · ');
-  return `<button type="button" class="shelf-row${more ? ' more' : ''}" data-file="${esc(w.file || '')}" onclick="openWorkout(this.dataset.file)">
-      <span class="sr-b"><span class="sr-name">${esc(w.title || '')}</span>${w.focusTag ? `<span class="sr-for">${esc(w.focusTag)}</span>` : ''}<span class="sr-meta">${meta}${
-        tick ? `${meta ? ' · ' : ''}<span class="sr-tick">✓ ${esc(tick)}</span>` : ''}</span></span>
-      <span class="sr-go" aria-hidden="true">›</span></button>`;
+
+// ── A CATEGORY (or the Saved row): its picture edge to edge, its name, one plain sentence from Amir, a picture card per workout, and "Read about it"
+// (the reads its workouts are linked to, by their `reads` ids) as black rows. The page stays drawn when a workout is opened from it, so ← comes back to it.
+// A read's plain line (Amir, 2026-12-08: "Train By Feel" is about the menstrual cycle, "Spurt Season" about growth spurts): the first short plain name of
+// the article (its seoTitle without the " | Amir Ardekanian" tail; its description's first sentence when it has none). Not in Farsi: the Farsi titles are
+// already plain, and an item's `fa` copy carries the English description.
+function libPlain(a) {
+  if (window.AAI18N && AAI18N.fa) return '';
+  const clean = x => String(x || '').replace(/\s+/g, ' ').trim();
+  let d = clean(a && a.seoTitle).replace(/\s*[|–—]\s[^|–—]*$/, '').replace(/\s*\|.*$/, '').trim();
+  if (!d) { const x = clean(a && a.description), m = x.match(/^(.{30,}?[.?!])(?:\s|$)/); d = m ? m[1] : x; }
+  return (!d || d.toLowerCase() === clean(a && a.title).toLowerCase()) ? '' : d;
 }
-function toggleShelf(btn) {
-  const shelf = btn.closest('.w-shelf');
-  const open = !shelf.classList.contains('open');
-  shelf.classList.toggle('open', open);
-  btn.setAttribute('aria-expanded', String(open));
-  const all = btn.querySelector('.shelf-all');
-  if (all) all.textContent = open ? 'Show fewer ‹' : 'All ' + btn.dataset.n + ' ›';
+// The articles an id list names, in the list's order (an id the library does not hold is skipped).
+function libReadItems(ids) {
+  const out = [];
+  (ids || []).forEach(id => {
+    for (const c of ((_readManifest && _readManifest.categories) || [])) {
+      const hit = (c.articles || []).find(a => a.id === id);
+      if (hit) { if (out.indexOf(hit) < 0) out.push(hit); return; }
+    }
+  });
+  return out;
 }
-window.toggleShelf = toggleShelf;
+function libReadRow(a, kick) {
+  const p = libPlain(a);
+  return `<button type="button" class="rd-row" data-file="${esc(a.file || '')}" onclick="openArticle(this.dataset.file)"><span class="rd-b">${kick ? `<span class="rd-k">${esc(kick)}</span>` : ''}`
+    + `<span class="rd-t">${esc(a.title || '')}</span>${p ? `<span class="rd-p" translate="no">${esc(p)}</span>` : ''}</span><span class="sr-go" aria-hidden="true">›</span></button>`;
+}
+async function openLibCat(id) {
+  await ensureLibManifests();
+  const saved = id === LIB_SAVED;
+  const cat = saved ? null : ((_trainManifest && _trainManifest.categories) || []).find(c => c.id === id);
+  if (!saved && !cat) return;
+  const list = saved ? libSavedWorkouts().map(x => x.w) : (cat.workouts || []);
+  const look = saved ? { kind: 'hab', obj: 'star', say: 'The workouts you saved, all in one place.' } : libCatLook(id);
+  const pic = document.getElementById('lc-pic');
+  pic.className = 'hm-pic lc-pic hk-' + look.kind;
+  pic.innerHTML = libPicInner(look);
+  document.getElementById('lc-title').textContent = saved ? 'Saved' : (cat.title || '');
+  document.getElementById('lc-say').textContent = look.say;
+  document.getElementById('lc-sub').textContent = list.length ? list.length + (list.length === 1 ? ' workout' : ' workouts') : '';
+  document.getElementById('lc-list').innerHTML = list.length ? list.map(libWorkoutCard).join('')
+    : '<p class="wl-coming">Nothing saved yet. Tap the bookmark on a workout to keep it here.</p>';
+  const reads = saved ? [] : libReadItems([].concat(...list.map(w => w.reads || [])));
+  document.getElementById('lc-reads').innerHTML = reads.length ? '<h2 class="rd-h">Read about it</h2><div class="rd-list">' + reads.map(a => libReadRow(a)).join('') + '</div>' : '';
+  goTo('libcat');
+}
+window.openLibCat = openLibCat;
 
 // ── A SESSION AT THE RIGHT MOMENT (LIB-01, Amir 2026-09-27, pick C) ──────────────────────────────
 // Two moments the app actually knows, and never a rest day (Home never names one):
@@ -25533,10 +25670,11 @@ function openLibSugg(btn) {
 }
 window.openLibSugg = openLibSugg;
 // An article opened from the finished card (The Last Word, #140) comes back the same way; from anywhere else, to the Library.
+let _wsFrom = '', _arFrom = '', _arCurKey = null;   // where the open workout / article was opened from ('libcat', 'article' / 'workout'); the open article's key
 function arBack() {
   const r = _arReturn;
   _arReturn = null;
-  if (!r) { goTo('workouts'); return; }
+  if (!r) { goTo(_arFrom === 'workout' ? 'workout' : 'workouts'); return; }
   _wsReturn = r;
   wsBack();
 }
@@ -25544,7 +25682,7 @@ window.arBack = arBack;
 function wsBack() {
   const r = _wsReturn;
   _wsReturn = null;
-  if (!r) { goTo('workouts'); return; }
+  if (!r) { goTo(_wsFrom === 'article' ? 'article' : _wsFrom === 'libcat' ? 'libcat' : 'workouts'); return; }
   goTo('home');
   if (r.day) {
     openDayView(r.day);
@@ -25717,8 +25855,10 @@ function lessonWatchEnd(key) {
   _lzObs.observe(s);
 }
 
+let _pbSearching = false;   // the Reads were last drawn for a search: the next plain draw must not be skipped as cached
 async function renderPlaybook() {
-  if (_playbookRendered) { if (learnOf()) paintLessonTrack(); return; }   // a course's ticks are repainted at every visit; the Playbook below them is cached
+  const q = libQuery();
+  if (_playbookRendered && !q && !_pbSearching) { if (learnOf()) paintLessonTrack(); return; }   // a course's ticks are repainted at every visit; the Reads below them are cached
   const host = document.getElementById('lib-playbook');
   if (!host) return;
   await ensureLibManifests();
@@ -25726,28 +25866,29 @@ async function renderPlaybook() {
   const cats = (_readManifest.categories || []).filter(c => (c.articles || []).length);
   if (!cats.length) { host.innerHTML = (learnOf() ? '<div id="pb-course"></div>' : '') + '<div class="pb-empty">Your coach is adding the Playbook. Check back soon.</div>'; _playbookRendered = true; if (learnOf()) paintLessonTrack(); return; }
   const mins = n => n ? esc(String(n)) + ' min read' : '';
-  const lr = latestRead(cats), first = lr.cat, latest = lr.art;   // first: the shelf the cover's read sits on
-  // A plain line under an English title (Amir, 2026-12-08: "Train By Feel" is about the menstrual cycle, "Spurt Season" about growth spurts): the first
-  // short plain name of the article (its seoTitle without the " | Amir Ardekanian" tail; its description's first sentence when it has none). Not in Farsi: the Farsi titles are already plain, and an item's `fa` copy carries the English description.
-  const plain = (a, cls) => {
-    if (window.AAI18N && AAI18N.fa) return '';
-    const clean = x => String(x || '').replace(/\s+/g, ' ').trim();
-    let d = clean(a && a.seoTitle).replace(/\s*[|\u2013\u2014]\s[^|\u2013\u2014]*$/, '').replace(/\s*\|.*$/, '').trim();
-    if (!d) { const x = clean(a && a.description), m = x.match(/^(.{30,}?[.?!])(?:\s|$)/); d = m ? m[1] : x; }
-    if (!d || d.toLowerCase() === clean(a && a.title).toLowerCase()) return '';
-    return `<span class="${cls}" translate="no">${esc(d)}</span>`;
-  };
-  const cover = `<button type="button" class="pb-cover" data-file="${esc(latest.file || '')}" onclick="openArticle(this.dataset.file)">`
-    + (articleArt(latest.file) ? tpsPic(articleArt(latest.file), 'pb-img') : first.banner ? `<img class="pb-img" src="${esc(first.banner)}" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">` : '')
-    + `<span class="pb-scrim" aria-hidden="true"></span><span class="pb-body"><span class="pb-eb">Latest · ${esc(first.title || '')}</span>`
-    + `<span class="pb-title">${esc(latest.title || '')}</span>${plain(latest, 'pb-dek')}<span class="pb-min">${mins(latest.readMins)}</span></span></button>`;
-  // The latest read is the cover and is not listed again below it (Amir, 2026-12-08); a shelf left with nothing else is not drawn.
+  const plain = (a, cls) => { const d = libPlain(a); return d ? `<span class="${cls}" translate="no">${esc(d)}</span>` : ''; };   // the plain line under an English title (libPlain())
+  const rowOf = a => `<button type="button" class="pb-row" data-file="${esc(a.file || '')}" onclick="openArticle(this.dataset.file)"><span class="sr-b"><span class="sr-name">${esc(a.title || '')}</span>${plain(a, 'sr-for pb-dek')}<span class="sr-meta">${mins(a.readMins)}</span></span><span class="sr-go" aria-hidden="true">›</span></button>`;
+  if (q) {
+    // Typing: the reads that match, as plain rows. Every word must match, in the title, its plain line or its shelf.
+    _pbSearching = true;
+    const words = q.split(/\s+/).filter(Boolean), hit = [];
+    cats.forEach(c => c.articles.forEach(a => { const h = xlFold([a.title, libPlain(a), c.title].join(' ')); if (words.every(t => h.indexOf(t) >= 0)) hit.push(a); }));
+    host.innerHTML = hit.length ? `<div class="pb-list">${hit.map(rowOf).join('')}</div>` : `<div class="pb-empty">Nothing matches “${esc(document.getElementById('lib-q').value.trim())}”. Try another word.</div>`;
+    return;
+  }
+  _pbSearching = false;
+  const lr = latestRead(cats), first = lr.cat, latest = lr.art;   // first: the shelf the latest read sits on
+  // The latest read shows ONCE, as a picture card at the top (Amir, 2026-12-08) and is not listed again below it; a shelf left with nothing else is not drawn.
+  // A course lesson's own picture when it has one, else the kind's tint and the glossy object (no text on a picture).
+  const art = articleArt(latest.file);
+  const cover = `<button type="button" class="lc-tile pb-latest" data-file="${esc(latest.file || '')}" onclick="openArticle(this.dataset.file)">`
+    + `<span class="hm-pic hk-hab">${art ? tpsPic(art, 'hm-img') : libPicInner({ obj: 'star' })}</span>`
+    + `<span class="lc-info"><span class="lc-info-b"><span class="lc-count"><span>Latest</span> · <span>${esc(first.title || '')}</span></span><span class="lc-name">${esc(latest.title || '')}</span>${plain(latest, 'lc-count')}<span class="lc-count">${mins(latest.readMins)}</span></span><span class="sr-go" aria-hidden="true">›</span></span></button>`;
   const sections = cats.map(c => {
     const list = c.articles.filter(a => a !== latest);
     const n = list.length;
     if (!n) return '';
-    const rows = list.map(a => `<button type="button" class="pb-row" data-file="${esc(a.file || '')}" onclick="openArticle(this.dataset.file)"><span class="sr-b"><span class="sr-name">${esc(a.title || '')}</span>${plain(a, 'sr-for pb-dek')}<span class="sr-meta">${mins(a.readMins)}</span></span><span class="sr-go" aria-hidden="true">›</span></button>`).join('');
-    return `<div class="lib-sec"><span class="lib-sec-t">${esc(c.title || '')}</span><span class="lib-sec-n">${n} ${n === 1 ? 'article' : 'articles'}</span></div><div class="pb-list">${rows}</div>`;
+    return `<div class="lib-sec"><span class="lib-sec-t">${esc(c.title || '')}</span><span class="lib-sec-n">${n} ${n === 1 ? 'article' : 'articles'}</span></div><div class="pb-list">${list.map(rowOf).join('')}</div>`;
   }).join('');
   // A course edition (a programme with `learn`) opens with Your course in its own host, and the Playbook stays whole under a small label.
   // Everything else (every 1:1 athlete) gets exactly the markup it always did.
@@ -25755,7 +25896,6 @@ async function renderPlaybook() {
   _playbookRendered = true;
   if (learnOf()) paintLessonTrack();
 }
-
 // (renderTrainLibrary, renderReadLibrary, toggleLibCat and renderCues were removed on
 // 2026-09-26, POL-01: nothing had called them since the Library became three doors.)
 
@@ -25768,10 +25908,13 @@ async function openArticle(file, opts) {
   const body  = document.getElementById('ar-body');
   const eyebrow = document.getElementById('ar-eyebrow');
   const titleEl  = document.getElementById('ar-title');
-  const metaEl   = document.getElementById('ar-meta');
+  const plainEl  = document.getElementById('ar-plain');
   if (!body) return;
 
+  const act = document.querySelector('.screen.active');
+  if (act && act.id !== 'screen-article') _arFrom = act.id === 'screen-workout' ? 'workout' : '';   // ← goes back to the workout a read was opened from
   body.innerHTML = '<div class="wl-empty">Loading…</div>';
+  document.getElementById('ar-train').innerHTML = '';
   goTo('article');
 
   // Same as openWorkout: the cache get_library() filled, fetch only as fallback.
@@ -25789,21 +25932,21 @@ async function openArticle(file, opts) {
     return;
   }
 
-  const arHero = document.querySelector('#screen-article .ar-hero');
-  if (arHero) {   // a lesson's cover on its article, for every reader; other articles keep the plain green
-    arHero.querySelectorAll('.cyc-img, .cyc-scrim').forEach(n => n.remove());
-    arHero.classList.remove('no-img');
-    const aa = articleArt(file);
-    if (aa) arHero.insertAdjacentHTML('afterbegin', tpsHero(aa));
-  }
-  eyebrow.textContent = lesson ? 'Your course · Lesson ' + lesson.n + ' of ' + lesson.total : (article.category || '');
+  _arCurKey = file;
+  // The cover: a lesson's own picture when it has one (for every reader), else the tint and the glossy object; the shelf and the minutes as chips, the title,
+  // and its plain line (a lesson's group instead, in a course).
+  const aa = articleArt(file);
+  const arPic = document.getElementById('ar-pic');
+  arPic.className = 'hm-pic lc-pic hk-hab';
+  arPic.innerHTML = aa ? tpsPic(aa, 'hm-img') : libPicInner({ obj: 'star' });
+  const chip = t => `<span class="hm-chip hk-hab">${esc(t)}</span>`;
+  eyebrow.innerHTML = [lesson ? 'Your course · Lesson ' + lesson.n + ' of ' + lesson.total : (article.category || ''), article.readMins ? article.readMins + ' min read' : ''].filter(Boolean).map(chip).join('');
   titleEl.textContent = article.title || '';
-  metaEl.textContent  = [
-    article.readMins ? article.readMins + ' min read' : '',
-    lesson ? (lesson.group || '') : (article.date || '')
-  ].filter(Boolean).join(' · ');
+  plainEl.textContent = lesson ? (lesson.group || '') : libPlain(article);
+  plainEl.setAttribute('translate', lesson ? 'yes' : 'no');   // an English plain line is Amir's own words (libPlain())
 
   body.innerHTML = renderArticleBlocks(article.blocks || []);
+  libPaintTrainIt(article, file);
   if (lesson) {
     _lzCur = { key: file, n: lesson.n, total: lesson.total, group: lesson.group };
     body.insertAdjacentHTML('beforeend', lessonFoot(file, lesson));
@@ -25812,6 +25955,18 @@ async function openArticle(file, opts) {
   }
 }
 window.openArticle = openArticle;
+
+// "Train it" (redesign stage 6): the workouts whose `reads` name this article, as their picture cards, at the foot of the read. A course lesson twins an article
+// (LESSON_OF_ARTICLE), so it finds the same workouts by the article it twins.
+async function libPaintTrainIt(article, file) {
+  const host = document.getElementById('ar-train');
+  await ensureLibManifests();
+  if (!host || _arCurKey !== file) return;   // another read was opened while the library loaded
+  const ids = [article && article.id], k = String(file || '').replace(/^articles\//, '');
+  if (k.indexOf('course/') === 0) { const hit = Object.keys(LESSON_OF_ARTICLE).find(x => LESSON_OF_ARTICLE[x] === k.slice(7)); if (hit) ids.push(hit.split('/').pop()); }
+  const wk = libAllWorkouts().map(x => x.w).filter(w => (w.reads || []).some(r => ids.indexOf(r) >= 0));
+  host.innerHTML = wk.length ? '<h2 class="rd-h">Train it</h2><div class="lc-list">' + wk.map(libWorkoutCard).join('') + '</div>' : '';
+}
 
 // Renders an array of typed content blocks to HTML.
 // Block types: p · h · list · ol (numbered) · callout · warn (a warning card, label default "Careful") · img · workout
@@ -25916,8 +26071,7 @@ let _wsCurrent = null;   // { id, checkKey, slug, countsAs } for the open workou
 //
 // THE LIBRARY IS THE DATABASE (get_library(), held in _libItems / _trainManifest by
 // ensureLibManifests), so a link resolves through it FIRST and opens the very object the
-// shelf's own card opens. That is what lets the header find its shelf picture (libBannerFor
-// matches on the manifest's own key) and what makes an edit made in the database show up on a
+// shelf's own card opens. That is what makes an edit made in the database show up on a
 // link that was shared earlier. Until 2026-09-20 this read workouts/index.json and the JSON
 // files instead, so a shared link never got the picture and served the FILE's copy of a session.
 // The files are the fallback only when the database could not be reached at all.
@@ -25969,46 +26123,16 @@ window.openWorkoutDeepLink = openWorkoutDeepLink;
 // rather than guessing from `file` — `file` is 'category/id' when the library
 // came from the database and a real path (possibly with a .json tail) on the
 // legacy file fallback.
-// ── "Why this session" ──────────────────────────────────────────────────────
-// Each library workout carries an `intro`: one or two short paragraphs saying
-// why the session exists and how it runs. It lives in the header rather than in
-// the exercise cards, which is what lets the Coach's Notes on the exercises stay
-// to one sentence each — the reasoning has somewhere else to go now.
-//
-// The open/closed choice is stored ONCE for every workout, not per workout: it
-// is a preference about how much preamble you want, and an athlete who closed it
-// on their tenth session does not want to close it again on the next one.
-//
-// Three states, since 2026-09-20: '1' closed, '0' open, and NOTHING stored yet. With no choice
-// made, an intro of up to WS_WHY_LONG words opens (as it always has), and a longer one starts
-// closed so the exercises are not two screens down the phone. That default applies ONLY to a
-// workout that has a Before-you-start card (see renderWhy): on any other, the red flags may
-// still be written into the intro. On a workout that has the card, nothing that keeps an
-// athlete safe lives in here, because the card is never behind a toggle.
-const WS_WHY_KEY = 'ws_why_off';
-const WS_WHY_LONG = 100;   // no longer used (2026-12-08): the Why opens by default whatever its length, and the cautions are folded under it
-function _wsWhyClosed(isLong) {
-  try {
-    const v = localStorage.getItem(WS_WHY_KEY);
-    if (v === '1') return true;
-    if (v === '0') return false;
-  } catch (e) { /* private window: fall through to the default */ }
-  return !!isLong;
-}
+// ── The workout's one paragraph (redesign stage 6, Amir 2026-12-08) ────────────────────────────────────────────────────────────────────
+// Each library workout carries an `intro`: one or two short paragraphs saying why the session exists. The page shows the FIRST, in Amir's small black
+// bubble under the head, and nothing folds it. Nothing that keeps an athlete safe lives in it: the cautions are `before`, folded under it (renderBefore()).
 function renderWhy(wk) {
   const wrap = document.getElementById('ws-why');
   const body = document.getElementById('ws-why-body');
-  const btn  = document.getElementById('ws-why-toggle');
-  if (!wrap || !body || !btn) return;
-  const paras = Array.isArray(wk && wk.intro) ? wk.intro.filter(Boolean)
-              : (wk && typeof wk.intro === 'string' && wk.intro ? [wk.intro] : []);
-  if (!paras.length) { wrap.hidden = true; body.innerHTML = ''; return; }
-  wrap.hidden = false;
-  body.innerHTML = paras.map(p => `<p>${esc(p)}</p>`).join('');
-  const closed = _wsWhyClosed(false);   // open unless the athlete closed it: the Why is the first thing on the page (2026-12-08), its cautions are folded under it
-  wrap.classList.toggle('is-closed', closed);
-  btn.innerHTML = `<span>Why this session</span><span class="ws-fold-c" aria-hidden="true"></span>`;
-  btn.setAttribute('aria-expanded', String(!closed));
+  if (!wrap || !body) return;
+  const paras = Array.isArray(wk && wk.intro) ? wk.intro.filter(Boolean) : (wk && typeof wk.intro === 'string' && wk.intro ? [wk.intro] : []);
+  wrap.hidden = !paras.length;
+  body.textContent = paras[0] || '';
 }
 // The cautions (2026-12-08, Amir: a workout page opened with a screen of cautions before the Why). `before` is an array of { label, text } rows;
 // a bare string is accepted too. They are SPLIT, nothing is dropped:
@@ -26064,16 +26188,6 @@ function toggleBefore() {
   _wsBeforeOpen(!(btn && btn.getAttribute('aria-expanded') === 'true'));
 }
 window.toggleBefore = toggleBefore;
-function toggleWhy() {
-  const wrap = document.getElementById('ws-why');
-  const btn  = document.getElementById('ws-why-toggle');
-  if (!wrap) return;
-  const closed = !wrap.classList.contains('is-closed');
-  wrap.classList.toggle('is-closed', closed);
-  if (btn) btn.setAttribute('aria-expanded', String(!closed));
-  try { localStorage.setItem(WS_WHY_KEY, closed ? '1' : '0'); } catch (e) {}
-}
-window.toggleWhy = toggleWhy;
 
 function _wsSlug(wk, file) {
   if (wk && wk.category && wk.id) return 'workouts/' + wk.category + '/' + wk.id;
@@ -26081,23 +26195,40 @@ function _wsSlug(wk, file) {
   return f.indexOf('workouts/') === 0 ? f : 'workouts/' + f;
 }
 
-// Which shelf a workout sits on, and therefore which picture its own screen
-// opens with. Read from the manifest rather than tracked separately, so it
-// cannot drift from what the shelf itself is showing.
-function libBannerFor(file) {
-  const cats = (_trainManifest && _trainManifest.categories) || [];
-  for (const c of cats) {
-    if ((c.workouts || []).some(w => (w.file || '') === file)) return c.banner || '';
-  }
-  return '';
+// The page's four icon rows: minutes and level · what it is for · the kit · the format. Each word is its own text node, so the Farsi translates word by word.
+const LIB_IC = {
+  time: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  focus: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
+  kit: '<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>',
+  format: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+};
+function libFactsHtml(wk) {
+  const sp = t => `<span>${esc(t)}</span>`;
+  const row = (ic, inner) => `<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LIB_IC[ic]}</svg><span>${inner}</span></li>`;
+  const kit = Array.isArray(wk.kit) ? wk.kit : (wk.equipment ? [libKitShort(wk)] : []);
+  return row('time', [wk.duration, wk.level].filter(Boolean).map(sp).join(' · '))
+    + (wk.focusTag ? row('focus', sp(wk.focusTag)) : '')
+    + row('kit', kit.length ? kit.map(sp).join(', ') : sp('No kit'))
+    + (wk.format ? row('format', sp(wk.format)) : '');
 }
+// Start. A Library workout starts like a training day (the slim bar, the clock, rest, finish) once the session flow of stage 3b reaches it; until then
+// Start takes you to the first exercise.
+function wsStart() {
+  const b = document.getElementById('ws-body');
+  if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+window.wsStart = wsStart;
 
 async function openWorkout(file) {
   if (!file) return;
   const body = document.getElementById('ws-body');
-  document.getElementById('ws-eyebrow').textContent = 'Workout';
+  const act = document.querySelector('.screen.active');
+  if (act && act.id !== 'screen-workout') _wsFrom = act.id === 'screen-libcat' ? 'libcat' : act.id === 'screen-article' ? 'article' : '';   // ← goes back to where it was opened from
   document.getElementById('ws-title').textContent = 'Loading…';
-  document.getElementById('ws-meta').textContent = '';
+  document.getElementById('ws-chips').innerHTML = '';
+  document.getElementById('ws-facts').innerHTML = '';
+  document.getElementById('ws-reads').innerHTML = '';
+  document.getElementById('ws-by').hidden = true;
   body.innerHTML = '';
   // Both stay cleared until the workout is actually loaded, so a failed load
   // cannot leave the PREVIOUS workout's Done button on screen pointing at the
@@ -26137,32 +26268,52 @@ async function openWorkout(file) {
     mins: parseInt(String(wk.duration || ''), 10) || 30, effort: 'normal' };
   markLibSeen(wk.id);   // a suggestion for this session has done its job (LIB-01)
 
-  // The cover — the shelf's picture graded into the green when there is one, the plain green when there is not.
-  const wsImg = document.getElementById('ws-img');
-  if (wsImg) {
-    const art = libBannerFor(file);
-    if (art) { wsImg.hidden = false; wsImg.src = art; } else { wsImg.hidden = true; wsImg.removeAttribute('src'); }
-  }
-  document.getElementById('ws-eyebrow').textContent = wk.focusTag || 'Workout';
+  // The page's head (stage 6): the picture box in the shelf's kind (its tint and glossy object; no picture until stage 9), the kind chip with the shelf's name,
+  // the name, By Amir, four icon rows, the save mark, then the one paragraph, the reads and the cautions.
+  await ensureLibManifests();
+  const look = libCatLook(wk.category);
+  const cat = ((_trainManifest && _trainManifest.categories) || []).find(c => c.id === wk.category);
+  const wsPic = document.getElementById('ws-pic');
+  wsPic.className = 'hm-pic lc-pic hk-' + look.kind;
+  wsPic.innerHTML = libPicInner(look);
+  document.getElementById('ws-chips').innerHTML = homeKindChip(look.kind, cat ? cat.title : '');
   document.getElementById('ws-title').textContent = wk.title || 'Workout';
-  const meta = [wk.duration, wk.equipment].filter(Boolean).join(' · ');
-  document.getElementById('ws-meta').textContent = meta;
+  document.getElementById('ws-by').hidden = false;
+  document.getElementById('ws-facts').innerHTML = libFactsHtml(wk);
+  const sv = document.getElementById('ws-save');
+  sv.dataset.id = id;
+  libPaintSaves();
   renderWhy(wk);
+  document.getElementById('ws-reads').innerHTML = libReadItems(wk.reads || []).map(a => libReadRow(a, 'Read with it')).join('');
   renderBefore(wk);
 
-  // Body — reuse the SAME exercise card renderers as the training screen. We
-  // pass a fixed dayId of 'ws' purely so the markup is well-formed; the inline
-  // check handlers it generates are neutralised below by re-binding our own.
+  // Body: the SAME exercise cards as the training day (renderExercise()), with the warm-up as its one folded card and a header per block (a kind dot,
+  // its name and its count), as the day draws them. We pass a fixed dayId of 'ws' purely so the markup is well-formed; the inline check handlers it
+  // generates are neutralised below by re-binding our own.
   let num = 1;
   let html = '';
   (wk.blocks || []).forEach((block, bIdx) => {
-    // is-prep: a warm-up by its TITLE (isPrepBlockTitle()), never by blockCategory()'s index fallback. The day's look (Centre Court) keys the warm-up's paper card on it; block-warmup only picks a colour.
-    const blockClass = blockCategory(block.title, bIdx) + (isPrepBlockTitle(block.title) ? ' is-prep' : '');
+    // is-prep: a warm-up by its TITLE (isPrepBlockTitle()), never by blockCategory()'s index fallback. k-<kind>: the block's kind (blockKindOf()), the workout's
+    // own when its title names none; a warm-up has none.
+    const prep = isPrepBlockTitle(block.title), kind = prep ? null : blockKindOf(block, { kind: look.kind });
+    const blockClass = blockCategory(block.title, bIdx) + (prep ? ' is-prep' : '') + (kind ? ' k-' + kind : '');
     // A section can prescribe ONE rest for everything in it (`block.rest`, seconds; CHP-7), exactly as on
     // the training day: the header says it once, every timer in the section uses it, and an exercise's own
     // rx.rest overrides it. The training-day header (search section-rest) is the other copy: change both.
     const blockRest = (typeof block.rest === 'number' && block.rest > 0) ? block.rest : 0;
-    html += `<div class="section-header-prog ${blockClass}${sameNameBlock(block, blockRest) ? ' same-name' : ''}"><div class="section-icon">${block.icon || ''}</div><span class="section-title">${esc(block.title)}</span>${
+    if (prep) {
+      // The day's warm-up card (the other copy: the training day's, search dv-warm-h): one white card with its name and its first moves.
+      const names = (block.exercises || []).map(ex => ex.name).filter(Boolean);
+      const line = names.slice(0, 3).join(', ') + (names.length > 3 ? ' +' + (names.length - 3) : '');
+      html += `<section class="dv-warm" data-day="ws"><button type="button" class="dv-warm-h" aria-expanded="false" onclick="toggleWarm(this.parentElement)">`
+        + `<span class="dv-warm-ic" aria-hidden="true">${window.ICON('mobility', 1.6)}</span>`
+        + `<span class="dv-warm-t"><b>${esc(block.title)}</b><small translate="no">${esc(line)}</small></span><span class="dv-warm-go" aria-hidden="true"></span></button>`
+        + `<div class="dv-warm-list" hidden>${(block.exercises || []).map(ex => renderExercise(ex, 'ws', 0, blockClass, block.title, blockRest)).join('')}</div></section>`;
+      return;
+    }
+    const nEx = (block.exercises || []).length;
+    html += `<div class="section-header-prog ${blockClass}${sameNameBlock(block, blockRest) ? ' same-name' : ''}"><i class="dvb-dot" aria-hidden="true"></i><span class="section-title">${esc(block.title)}</span>`
+      + `<span class="dvb-n"><span>${nEx} exercise${nEx === 1 ? '' : 's'}</span></span>${
       blockRest ? `<span class="section-rest">Rest ${esc(formatRestLabel(blockRest))}</span>` : ''}</div>`;
     (block.exercises || []).forEach(ex => {
       html += renderExercise(ex, 'ws', num++, blockClass, block.title, blockRest);
@@ -34076,7 +34227,7 @@ function xlCardFor(id) {
 }
 function renderExerciseLibrary() {
   const list = document.getElementById('xl-list'), chips = document.getElementById('xl-chips');
-  const q = document.getElementById('xl-q');
+  const q = document.getElementById('lib-q');
   if (!list || !chips || !q) return;
   const all = (SPINE || []).slice();
   paintExerciseCount();
@@ -34112,7 +34263,6 @@ function renderExerciseLibrary() {
     else _xlPattern = b.dataset.p;
     renderExerciseLibrary();
   }));
-  if (!q._wired) { q._wired = true; q.addEventListener('input', () => renderExerciseLibrary()); }
 
   // Every word must match, both sides folded (xlFold), and the haystack holds the Farsi of the pattern, the body parts, the place and the equipment words too.
   if (/[\u0600-\u06FF]/.test(q.value)) xlNeedFaWords();

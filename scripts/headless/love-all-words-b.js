@@ -237,10 +237,10 @@ async function playbook(browser) {
     await p.click('#lib-tab-playbook');   // the athlete taps the switch
     await p.waitForTimeout(900);
     const r = await p.evaluate(() => {
-      const tab = document.querySelector('#lib-tab-playbook .lib-tab-w'), l = document.querySelector('#lib-playbook .pb-lead'), c = document.querySelector('#lib-playbook .pb-cover');
+      const tab = document.querySelector('#lib-tab-playbook .lib-tab-w'), l = document.querySelector('#lib-playbook .pb-lead'), c = document.querySelector('#lib-playbook .pb-latest');
       return { tab: tab && tab.textContent.trim(), line: l && l.textContent.trim(), above: !!(l && c && l.getBoundingClientRect().bottom <= c.getBoundingClientRect().top + 1), grey: l && getComputedStyle(l).color };
     });
-    t.check(`playbook: the switch still says "Playbook" (${w} px)`, r.tab === 'Playbook', JSON.stringify(r));
+    t.check(`playbook: the switch says "Reads" (stage 6, ${w} px)`, r.tab === 'Reads', JSON.stringify(r));
     t.check('playbook: …and the pane opens with "Articles from me"', r.line === 'Articles from me' && r.above, JSON.stringify(r));
     await fits(p, '#lib-playbook .pb-lead', w, 'playbook: the line');
     await noScroll(p, w, 'playbook: the pane');
