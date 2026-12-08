@@ -1,8 +1,8 @@
 # Redesign 03: the pictures the app needs
 
 **Status (2026-12-08):** settled: Amir has said yes to all of it (the count, the one shape, the cut, the reuse, the profile rule).
-**All 61 files are made and in `assets/art/`** under their final names, wired to nothing yet (56 generated with Codex on
-2026-12-08, 5 samples exported from their originals; *Generated*, below). He asked on 2026-12-08: *"start designing the
+**All 61 files are made and in `assets/art/`** under their final names, wired to nothing yet (58 generated with Codex on
+2026-12-08, 8 of them made again with effort the same day; 3 samples exported from their originals; *Generated*, below). He asked on 2026-12-08: *"start designing the
 pictures the app needs, with their sizes"*. The pictures go into the app only after the redesign's code is built
 (`02-build-rules.md` §8, stage 9: code first, then the pictures one by one, each put in its place).
 **Board:** <https://claude.ai/artifact/QPaEyv1K4zeTPHqspCJizu> (private to Amir, Farsi; source
@@ -20,15 +20,15 @@ wiring in `program.html` (`APP_ART`, `dayArtSrc()`, `PLACE_ART`, `TPS_ART`) and 
 
 | Phase | What | Files | New | Already there | Other |
 |---|---|---:|---:|---:|---|
-| 1 | Training-day pictures: 8 kinds of day × 2 versions, plus test day | 17 | 13 | 4 | who sees A comes from the profile |
+| 1 | Training-day pictures: 8 kinds of day × 2 versions, plus test day | 17 | 15 | 2 | who sees A comes from the profile |
 | 1 | Cycle pictures (the road, the cycle-done moment, the Coach thread) | 10 | 10 | | the course's 4 block covers point at these |
 | 1 | Sign-in | 1 | 1 | | |
 | 1 | Amir's photo (S56) | 1 | | 1 | `assets/img/coach.jpg` as it is (his answer) |
-| **1** | **What athletes see every week** | **29** | **24** | **5** | |
+| **1** | **What athletes see every week** | **29** | **26** | **3** | |
 | 2 | Library categories (one per row, the main size) | 7 | 7 | | |
 | 2 | Library workouts, one each (his round-6 ask) | 43 | 25 | 1 (w1) | 17 share a phase-1 picture |
 | **2** | **The Library** | **50** | **32** | **1** | **17 shared** |
-| | **Total: 79 places, 62 files** | **79** | **56** | **6** | **17 shared** |
+| | **Total: 79 places, 62 files** | **79** | **58** | **4** | **17 shared** |
 
 Expect about one retry in five, so about 67 generations in all, through Codex on his ChatGPT plan (no Higgsfield credits).
 
@@ -155,16 +155,16 @@ course's gym, court and home still lifes) leaves the day cover: the A/B rule tak
 | D1 | `lower-a-v1.webp` | A tennis player resting on a gym bench between sets, dumbbells at her feet, her racket leaning on the bench | one woman, tennis | periwinkle | quiet | **sample w3** (round 15, board 19), original `.codex/generated_images/01a2531f-6779-…` |
 | D2 | `lower-b-v1.webp` | A man in his forties in a small garage gym after a set, hands on hips, getting his breath back | one man, everyday | periwinkle | real, breathing | generate |
 | D3 | `upper-a-v1.webp` | A padel player chalking his hands at a club gym before a pulling set, racket bag on the bench behind | one man, padel | periwinkle | focused | generate |
-| D4 | `upper-b-v1.webp` | A woman in her thirties sitting on her living-room floor by a window, a resistance band over her shoulder | one woman, everyday | periwinkle | quiet | generate |
-| D5 | `power-a-v1.webp` | A padel player by the court glass, racket in hand, between explosive sets | one man, padel | orange | ready | **sample w2** (board 18), original `01a2531f-65f4-…` |
+| D4 | `upper-b-v1.webp` | A woman in her thirties on her living-room floor right after a set of push-ups, sitting back on her heels, a resistance band loose in one hand, flushed and breathing hard (effort round, 2026-12-08; was "sitting on her floor by a window, a band over her shoulder") | one woman, everyday (P5) | periwinkle | flushed, proud | generate |
+| D5 | `power-a-v1.webp` | A padel player straight after an explosive set by the court glass, chest heaving, sweat through his shirt, gripping his racket (effort round, 2026-12-08; was sample w2, standing calm by the glass) | one man, padel (P1) | orange | fired up | generate (sample w2 kept with the originals) |
 | D6 | `power-b-v1.webp` | A woman in a quick lateral shuffle in a white-brick loft, window light | one woman, everyday | orange (rust: a shade deeper than ours) | energetic | **sample s1** (round 13, board 5, one of his three favourites), original `01a2530f-dc16-…` |
 | D7 | `conditioning-a-v1.webp` | Two tennis players walking back to the baseline together between sprints, talking | pair, tennis | pink | spent, real | generate |
-| D8 | `conditioning-b-v1.webp` | A woman in her fifties sitting by a padel court after a hard session | one woman, everyday | pink | quiet | **sample w4** (board 20), original `01a2531f-6903-…` |
-| D9 | `core-a-v1.webp` | A tennis player sitting on a mat at the club gym between core sets, forearms on his knees | one man, tennis | periwinkle | focused | generate |
+| D8 | `conditioning-b-v1.webp` | A woman in her fifties right after a hard run interval, leaning on a park railing, eyes shut, breathing hard, her shirt dark with sweat (effort round, 2026-12-08; was sample w4, sitting by a padel court) | one woman, everyday (P2) | pink | spent, real | generate (sample w4 kept with the originals) |
+| D9 | `core-a-v1.webp` | A tennis player flat on his back on a gym mat after his last core set, a forearm across his forehead, sweat through his shirt, his racket and balls by the wall (effort round, 2026-12-08; was "sitting on a mat between core sets") | one man, tennis (P3) | periwinkle | spent | generate |
 | D10 | `core-b-v1.webp` | Two friends sitting on mats in a park, sharing a water bottle after a core circuit | pair, everyday | periwinkle | relaxed | generate |
 | D11 | `recovery-a-v1.webp` | A padel player on the courtside bench pulling on a warm top after the session | one woman, padel | lilac | relaxed | generate |
 | D12 | `recovery-b-v1.webp` | A man in his sixties at his open balcony door, a rolled-up mat under his arm, morning | one man, everyday | lilac | calm | generate |
-| D13 | `fullbody-a-v1.webp` | A tennis player in the club gym in the morning, rolling his shoulders between a kettlebell and a plyo box, his racket bag on the bench (was "walking into the club gym with his bag": a near-twin of C1, seen on the whole-set sheet, 2026-12-08) | one man, tennis | periwinkle | ready | generate |
+| D13 | `fullbody-a-v1.webp` | A tennis player behind a loaded sled on the gym's turf lane, hands on hips, breathing hard, sweat through his shirt, his racket bag on the bench (effort round, 2026-12-08; before that "rolling his shoulders between a kettlebell and a box", itself the fix for a near-twin of C1) | one man, tennis (P4) | periwinkle | breathing hard, determined | generate |
 | D14 | `fullbody-b-v1.webp` | Three adults of different ages at a neighbourhood gym between stations, talking | group, everyday | periwinkle (one of them) | relaxed | generate |
 | D15 | `default-a-v1.webp` | A tennis player tying her plain shoes on the courtside bench before the session | one woman, tennis | periwinkle | ready | generate |
 | D16 | `default-b-v1.webp` | A woman in her forties filling her bottle at a gym water fountain | one woman, everyday | periwinkle | real | generate |
@@ -187,14 +187,14 @@ third plain.
 |---|---|---|---|---|---|---|
 | C1 | `bedrock-v2.webp` | A woman in her thirties walking into a quiet gym in the morning for one of her first sessions, a bottle in her hand | one woman, everyday | sky | calm, ready | generate (sample w1, its picture until now, moves to W34) |
 | C2 | `iron-v2.webp` | A bald man in his late thirties with a short beard at a loaded barbell in a rack, both hands resting on the bar, looking down at it before a heavy set; no racket in the picture (was "chalk on his hands": a near-twin of D3, 2026-12-08) | one man, everyday | periwinkle | serious | generate |
-| C3 | `build-v2.webp` | A woman stepping away from a cable machine at a gym, towel over her shoulder; no racket in the picture | one woman, everyday | periwinkle | steady | generate |
+| C3 | `build-v2.webp` | A woman tightening her lifting belt beside a loaded squat rack, chalk on her hands, eyes on the bar: the second before a heavy set; no racket in the picture (effort round, 2026-12-08; was "stepping away from a cable machine") | one woman, everyday (P6) | periwinkle | steely | generate |
 | C4 | `armour-v2.webp` | A man in his forties at a gym, sitting on a bench with a resistance band looped in his hand | one man, everyday | lilac | determined | generate |
 | C5 | `voltage-v2.webp` | A tennis player beside a court wall holding a medicine ball at his hip, about to throw | one man, tennis | orange | energetic | generate |
 | C6 | `spring-v2.webp` | A padel player light on her toes at the back of the court, ready | one woman, padel | orange | ready | generate |
-| C7 | `brakes-v2.webp` | A tennis player standing at the corner of a clay court, a long slide mark at his feet, looking back | one man, tennis | orange | focused | generate |
+| C7 | `brakes-v2.webp` | A tennis player just pulled up from a hard sprint on a clay court, low on bent knees, one hand on the clay, a long slide mark behind him (effort round, 2026-12-08; was "standing at the corner, looking back") | one man, tennis (P7) | orange | fierce, breathing hard | generate |
 | C8 | `engine-v2.webp` | Three adults finishing a run on a park path, walking it off | group, everyday | pink (one of them) | spent, real | generate |
 | C9 | `reset-v2.webp` | A woman in her thirties sitting on a low park wall after an easy walk | one woman, everyday | lilac | relaxed | generate |
-| C10 | `peak-v2.webp` | A tennis player walking on to a match court, bag over her shoulder | one woman, tennis | pink | focused | generate |
+| C10 | `peak-v2.webp` | A tennis player at the baseline about to serve, the ball in her hand, sweat on her face, eyes on the far court (effort round, 2026-12-08; was "walking on to a match court") | one woman, tennis (P8) | pink | fierce focus | generate |
 
 ### Sign-in and Amir (2)
 
@@ -238,23 +238,23 @@ Library is the same for everyone: a workout made for the court shows the court.
 |---|---|---|---|
 | W1 | Full-Body Power (`full-body-power`) | **Shares D1** (`days/lower-a-v1.webp`): A tennis player resting on a gym bench between sets, dumbbells at her feet, her racket leaning on the bench | one woman, tennis |
 | W2 | Serve Armour (`push-pull-pump`) | **Shares D3** (`days/upper-a-v1.webp`): A padel player chalking his hands at a club gym before a pulling set, racket bag on the bench behind | one man, padel |
-| W3 | Banded Lower Burner (`bodyweight-band-strength`) | **Shares D4** (`days/upper-b-v1.webp`): A woman in her thirties sitting on her living-room floor by a window, a resistance band over her shoulder | one woman, everyday |
+| W3 | Banded Lower Burner (`bodyweight-band-strength`) | **Shares D4** (`days/upper-b-v1.webp`): A woman in her thirties on her living-room floor right after a set of push-ups, sitting back on her heels, a resistance band loose in one hand, flushed and breathing hard | one woman, everyday |
 | W4 | Ground Work (`bodyweight-strength`) | **Shares D10** (`days/core-b-v1.webp`): Two friends sitting on mats in a park, sharing a water bottle after a core circuit | pair, everyday |
-| W5 | Torque (`trunk-and-rotation`) | **Shares D9** (`days/core-a-v1.webp`): A tennis player sitting on a mat at the club gym between core sets, forearms on his knees | one man, tennis |
+| W5 | Torque (`trunk-and-rotation`) | **Shares D9** (`days/core-a-v1.webp`): A tennis player flat on his back on a gym mat after his last core set, a forearm across his forehead, sweat through his shirt, his racket and balls by the wall | one man, tennis |
 | W6 | Tennis Warm-Up Routine (`tennis-warm-up-routine`) | **Shares D17** (`days/testday-v1.webp`): A tennis player by a row of cones on a hard court, about to start a test, a partner waiting at the far cone | pair, tennis |
 | W7 | First-Step Speed (`first-step-speed`) | **Shares C6** (`cycles/spring-v2.webp`): A padel player light on her toes at the back of the court, ready | one woman, padel |
-| W8 | Cut & Recover (`change-of-direction`) | **Shares C7** (`cycles/brakes-v2.webp`): A tennis player standing at the corner of a clay court, a long slide mark at his feet, looking back | one man, tennis |
+| W8 | Cut & Recover (`change-of-direction`) | **Shares C7** (`cycles/brakes-v2.webp`): A tennis player just pulled up from a hard sprint on a clay court, low on bent knees, one hand on the clay, a long slide mark behind him | one man, tennis |
 | W9 | Split Second (`reactive-agility`) | One player holding a tennis ball out at arm's length, another watching it, ready to react | pair, tennis |
 | W10 | Landing Gear (`landing-and-springs`) | A padel player light on his toes on the grass beside the court after a set of jumps | one man, padel |
 | W11 | Off the Mark (`first-two-steps`) | **Shares D6** (`days/power-b-v1.webp`): A woman in a quick lateral shuffle in a white-brick loft, window light | one woman, everyday |
-| W12 | Hard Stop (`braking-and-cuts`) | **Shares D5** (`days/power-a-v1.webp`): A padel player by the court glass, racket in hand, between explosive sets | one man, padel |
+| W12 | Hard Stop (`braking-and-cuts`) | **Shares D5** (`days/power-a-v1.webp`): A padel player straight after an explosive set by the court glass, chest heaving, sweat through his shirt, gripping his racket | one man, padel |
 | W13 | Eyes First (`read-and-react`) | A padel player watching a ball come off the back glass, racket ready | one man, padel |
 | W14 | Engine Builder (`engine-builder`) | A man in his fifties sitting up on a stationary bike at a neighbourhood gym, towel on the bars, easy | one man, everyday |
 | W15 | Rolling Start (`run-warm-up`) | A woman in her thirties on a running track, loosening her arms before an easy run | one woman, everyday |
 | W16 | Floor Engine (`bodyweight-intervals`) | A tennis player sitting on a studio floor against the wall after short hard intervals | one man, tennis |
 | W17 | Open Road (`steady-run`) | **Shares C8** (`cycles/engine-v2.webp`): Three adults finishing a run on a park path, walking it off | group, everyday |
 | W18 | Hold the Line (`threshold-intervals`) | A tennis player on an exercise bike between intervals, head down, hands on the bars | one woman, tennis |
-| W19 | Deep Water (`long-rally-intervals`) | **Shares D8** (`days/conditioning-b-v1.webp`): A woman in her fifties sitting by a padel court after a hard session | one woman, everyday |
+| W19 | Deep Water (`long-rally-intervals`) | **Shares D8** (`days/conditioning-b-v1.webp`): A woman in her fifties right after a hard run interval, leaning on a park railing, eyes shut, breathing hard, her shirt dark with sweat | one woman, everyday |
 | W20 | Deuce Point (`repeat-effort`) | **Shares D7** (`days/conditioning-a-v1.webp`): Two tennis players walking back to the baseline together between sprints, talking | pair, tennis |
 | W21 | Daily Mobility Flow (`daily-flow`) | A tennis player sitting relaxed on a mat by a window before her flow | one woman, tennis |
 | W22 | Low and Wide (`hips-and-groin`) | A padel player sitting on the grass beside the court, knees out, chatting to someone off frame | one man, padel |
@@ -306,6 +306,46 @@ Subject: <the row's "Shows">. Who: <the row's "Who">. Mood: <the row's mood>. Ap
 Composition lines: **day and workout pictures** "Keep the face and shoulders in the middle of the frame, away from every edge;
 the picture is cut to a wide 2:1 strip, so leave room above the head." **Cycle pictures** "Keep the face in the upper half of the frame; the bottom third is
 plain and calm, where white words will sit." **Categories and sign-in** as the day pictures.
+
+**Effort and the cast** (Amir, 2026-12-08, after the first set: *"lets generate images that need a bit more intensity, and is
+more related to training and mood"*, agreeing to the four changes below):
+
+1. **The mood follows the kind of day.** Strength, power, conditioning, core, full-body and test pictures, and their cycles,
+   show **effort**: the second just after (breathing hard, sweat through the shirt, flushed, hands on hips or knees, flat on
+   the mat) or the second just before (belt tightened, chalked, eyes on the bar or the far court). Recovery, mobility, breath
+   and care stay calm, with the brief above. Effort pictures use this brief instead (the hard rules are the same, the
+   no-mid-repetition rule is said as "just ended or about to begin"):
+   ```
+   A striking photo for a coaching app for tennis and padel players and everyday people who train hard. Direction: one person
+   large in the frame, in the middle of a hard session: intense, physical and real, the setting simple. Real effort shows:
+   sweat on the face and soaking through the shirt, flushed skin, breathing hard, a set jaw, eyes locked on something. The
+   effort has just ended or is about to begin: nobody is mid-repetition. One piece of their clothing is in the app colour
+   named below, clearly that colour; the rest of the outfit is ordinary. Crisp daylight with real shadows and a little more
+   contrast. Be creative with the camera. The only hard rules: <as above>; nobody looks into the camera. Landscape 3:2.
+   Subject: … Who: <kind>: <the cast member>. Mood: … App colour: … <composition line, with the Generated lessons>
+   ```
+2. **A cast, not "a made-up adult".** Codex left alone makes the same two people (a dark-haired man with short curls and
+   stubble, a dark-haired woman with her hair up), and the first set shows it. Every new picture names one of these twelve
+   made-up people in its Who line, and one person appears at most three times in the whole set:
+
+   | | Who | Plays |
+   |---|---|---|
+   | P1 | a lean man in his late twenties, short buzz cut, light stubble, olive skin | padel |
+   | P2 | a wiry, tanned woman in her fifties, short grey pixie cut | neither |
+   | P3 | a broad-shouldered man in his early thirties, straight black hair short at the sides, trimmed black beard | tennis |
+   | P4 | a fair-skinned man in his early twenties, short reddish-brown hair, freckles | tennis |
+   | P5 | a woman in her thirties, shoulder-length straight chestnut hair worn loose, light freckles | neither |
+   | P6 | a strong woman in her forties, black hair in a single long braid | neither |
+   | P7 | a man in his late thirties, closely cropped greying hair, short grey-black beard | tennis |
+   | P8 | a woman in her mid-twenties, dark brown skin, short natural curls | tennis |
+   | P9 | a lean man in his late fifties, white hair, white moustache | neither |
+   | P10 | a woman in her early sixties, silver hair in a short bob | neither |
+   | P11 | a heavier-built man in his late thirties, short black hair, full black beard | neither |
+   | P12 | a woman in her late thirties, black hair in a sharp chin-length bob | padel |
+3. **A place at most three times.** The white gym wall with a window and a dumbbell rack is in about fifteen of the first set;
+   from now on a setting (that wall, a park path, a court bench, a living-room floor) appears at most three times in the set.
+4. **Batches of eight at most,** then the whole-set sheet before the next batch: every near-twin of the first set was seen
+   there, and four subjects were made twice because the sheet came late.
 
 **The route: Codex on his ChatGPT plan** (the `reference-codex-image-generation` memory), one picture per call, one by one:
 
@@ -359,8 +399,13 @@ strip, face box and note: [`pictures/LOG.md`](pictures/LOG.md); the exact prompt
   (the head at the very top or the moment at the very bottom, so no strip held it), C8 (legs fogged), L6 and W26 (a racket
   beside an everyday person), W41 (a taut band read as mid-repetition).
 - **For Amir to look at** (kept; his call): W14 and W18 are both a pink bike in Conditioning (both are bike workouts); Mobility
-  has three seated men in lilac (W22, W25 = C4, W26); C1 and C3 are both a woman walking through a gym; D1, D13, D16, C3 and C4
-  have the head close to the top (an editorial crop).
+  has three seated men in lilac (W22, W25 = C4, W26); D1, D16 and C4 have the head close to the top (an editorial crop).
+- **The effort round** (the same day, his *"a bit more intensity, and more related to training and mood"*; the rules in *How
+  each picture is made* → *Effort and the cast*): 8 calm pictures where the day is hard work were made again, each with its own
+  cast member: D4 (P5), D5 (P1), D8 (P2), D9 (P3), D13 (P4), C3 (P6), C7 (P7), C10 (P8). D5 and D8 were samples w2 and w4,
+  so the set now has 58 new files and 3 samples. The five Library workouts that share them (W3, W5, W8, W12, W19) follow. D4
+  and C3 were made twice (a startled face; the head at the very top). C7's shoe had a small mark painted out. The files
+  replace the calm ones at the same paths, which no app has ever loaded; the calm versions stay with the originals (`calm/`).
 
 **What Codex taught** (add these lines to every prompt in this route; the `/image` skill's `LEDGER.md` gets them at placement):
 

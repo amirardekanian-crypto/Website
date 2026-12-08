@@ -9,11 +9,13 @@ code points at them (`../02-build-rules.md` §8, stage 9). What each picture sho
 **On the phone they download once** (Amir: *"the images should download once and on next times reload from storage, because
 clients are Iranian"*). That is already how `sw.js` treats every `/assets/art/` file: cache-first in `art-aap-v1`, a cache
 that a `CACHE` bump never deletes; installed apps also ask the browser to keep their storage (`navigator.storage.persist()`).
-So a picture never changes at its path: a new picture is a new `-vN` name.
+So a picture never changes at its path: a new picture is a new `-vN` name. (The one exception came before any app loaded
+them: the effort round of 2026-12-08, Amir's *"a bit more intensity, and more related to training and mood"*, replaced 8 files
+at their paths while nothing pointed at them yet. From the first wiring on, a redo is always a new name.)
 
 - **Strip:** where the 2:1 band sits in the 1536 × 1024 original (0 top, 1 bottom; the band's top is strip × 256 px).
 - **Face:** the face box on THIS file for the circles (centre x, centre y, size of the height, as fractions). Days and cycles only.
-- **Prompts:** [`prompts.json`](prompts.json), the exact text each picture was made from (the five samples were made in the
+- **Prompts:** [`prompts.json`](prompts.json), the exact text each picture was made from (the three samples were made in the
   board rounds; their prompts are in those rounds).
 - **Originals** (PNGs, rejects, the tools that cut these files): `%USERPROFILE%\OneDrive\Pictures\AA redesign pictures 2026-12-08\`,
   outside the repo; most are also in `.codex/generated_images/<thread>/` (`codex-originals.json` there).
@@ -23,30 +25,30 @@ So a picture never changes at its path: a new picture is a new `-vN` name.
 | D1 | `days/lower-a-v1.webp` | 0.15 | 0.67, 0.2, 0.42 | 39.0 | sample w3 (round 15), exported 2026-12-08 from its Codex original; head close to the top, as on the board |
 | D2 | `days/lower-b-v1.webp` | 0.05 | 0.49, 0.36, 0.46 | 43.8 | garage gym, periwinkle tee, sweat patch; hands on hips cut at the wrists by the strip, the gesture still reads |
 | D3 | `days/upper-a-v1.webp` | 0.25 | 0.5, 0.32, 0.44 | 53.0 | chalking hands, padel racket with holes in a plain bag, padel court through the window |
-| D4 | `days/upper-b-v1.webp` | 0.35 | 0.47, 0.33, 0.46 | 38.3 | living-room floor by a window, band over the shoulder; tank and band both periwinkle |
-| D5 | `days/power-a-v1.webp` | 0.05 | 0.79, 0.22, 0.44 | 28.8 | sample w2, exported 2026-12-08 from its Codex original |
+| D4 | `days/upper-b-v1.webp` | 0.1 | 0.48, 0.27, 0.42 | 47.8 | effort round 2026-12-08: P5 kneeling back on her heels after push-ups, band in hand, sweat through the tank; r1 had a startled face |
+| D5 | `days/power-a-v1.webp` | 0 | 0.55, 0.3, 0.44 | 51.5 | effort round 2026-12-08: P1 bent forward by the glass after an explosive set, sweat through the shirt; the racket below the strip |
 | D6 | `days/power-b-v1.webp` | 0 | 0.62, 0.22, 0.44 | 42.5 | sample s1 (one of his three favourites), exported 2026-12-08 from its Codex original |
 | D7 | `days/conditioning-a-v1.webp` | 0.3 | 0.39, 0.42, 0.42 | 42.6 | pair walking back on a green court, pink tee on her; a tiny mark on his wristband sits below the strip |
-| D8 | `days/conditioning-b-v1.webp` | 0 | 0.71, 0.33, 0.46 | 46.9 | sample w4, exported 2026-12-08 from its Codex original |
-| D9 | `days/core-a-v1.webp` | 0.1 | 0.49, 0.3, 0.44 | 48.1 | on a mat between core sets, racket and balls by the wall, clay court through the glass; a small mark on the wristband painted out (D9-orig.png kept) |
+| D8 | `days/conditioning-b-v1.webp` | 0.15 | 0.5, 0.3, 0.46 | 53.7 | effort round 2026-12-08: P2 leaning on a park railing after a run interval, eyes shut, breathing hard |
+| D9 | `days/core-a-v1.webp` | 0.2 | 0.3, 0.35, 0.44 | 52.7 | effort round 2026-12-08: P3 flat on the mat after the last core set, forearm on his forehead, racket and balls by the wall |
 | D10 | `days/core-b-v1.webp` | 0.2 | 0.33, 0.33, 0.4 | 49.0 | two friends on mats in a park, she hands him the bottle; plain shoes |
 | D11 | `days/recovery-a-v1.webp` | 0.15 | 0.41, 0.29, 0.42 | 53.8 | padel player pulling a lilac sweater on at the courtside bench, padel courts behind, racket with holes |
 | D12 | `days/recovery-b-v1.webp` | 0.25 | 0.43, 0.19, 0.36 | 47.7 | man in his sixties at the balcony door, lilac tee and lilac mat; book spines unreadable |
-| D13 | `days/fullbody-a-v1.webp` | 0.15 | 0.49, 0.18, 0.3 | 48.4 | r2: tennis player rolling his shoulders between a kettlebell and a box, racket bag on the bench, court through the glass |
+| D13 | `days/fullbody-a-v1.webp` | 0.2 | 0.44, 0.24, 0.4 | 52.0 | effort round 2026-12-08: P4 behind a loaded sled on the turf lane, hands on hips; the sled posts show at the bottom |
 | D14 | `days/fullbody-b-v1.webp` | 0.15 | 0.26, 0.38, 0.4 | 48.5 | three adults of three ages talking between stations; periwinkle on the woman on the left |
 | D15 | `days/default-a-v1.webp` | 0.5 | 0.46, 0.17, 0.36 | 48.6 | r2: tying a plain shoe on the courtside bench, the whole moment in the middle |
 | D16 | `days/default-b-v1.webp` | 0.25 | 0.7, 0.27, 0.4 | 44.5 | r2: filling a bottle at a wall fountain; her bun touches the top, accepted as an editorial crop |
 | D17 | `days/testday-v1.webp` | 0.35 | 0.3, 0.19, 0.32 | 51.0 | checks her watch (no numbers) by a cone line, partner at the far cone; sock marks painted out (D17-orig.png kept) |
 | C1 | `cycles/bedrock-v2.webp` | 0.0 | 0.42, 0.17, 0.36 | 41.8 | r2: walks into a quiet gym, sky tee, bottle in hand, plain wall on the right |
 | C2 | `cycles/iron-v2.webp` | 0.0 | 0.53, 0.17, 0.3 | 52.4 | r2: bald bearded man, both hands resting on the loaded bar in the rack; plates plain |
-| C3 | `cycles/build-v2.webp` | 0.0 | 0.37, 0.15, 0.32 | 36.8 | steps away from a cable machine, towel on the shoulder; head close to the top, accepted |
+| C3 | `cycles/build-v2.webp` | 0.3 | 0.15, 0.21, 0.26 | 44.5 | effort round 2026-12-08: P6 tightening her belt by a loaded rack, chalked hands; r1 had the head at the very top; C2 next to it is also a barbell rack |
 | C4 | `cycles/armour-v2.webp` | 0.0 | 0.48, 0.19, 0.34 | 42.8 | man in his forties on a bench, lilac band in his hands; head close to the top, accepted |
 | C5 | `cycles/voltage-v2.webp` | 0.0 | 0.36, 0.19, 0.32 | 54.6 | medicine ball at the hip by the court wall, about to throw; big plain wall on the right |
 | C6 | `cycles/spring-v2.webp` | 0.0 | 0.345, 0.19, 0.3 | 54.9 | padel player ready at the back of the court, racket with holes |
-| C7 | `cycles/brakes-v2.webp` | 0.15 | 0.51, 0.15, 0.26 | 53.6 | r2 shot from further back: whole figure, slide mark beside his feet, plain clay below |
+| C7 | `cycles/brakes-v2.webp` | 0.15 | 0.66, 0.3, 0.36 | 53.6 | effort round 2026-12-08: P7 low on the clay after a hard stop, hand on the court, slide mark behind; a shoe mark painted out (C7-orig.png) |
 | C8 | `cycles/engine-v2.webp` | 0.15 | 0.29, 0.2, 0.28 | 63.4 | r2: three walk it off on a park path; a chest mark and a shorts mark painted out; 63 KB (dense foliage, softened 0.6, over the 55 KB cap) |
 | C9 | `cycles/reset-v2.webp` | 0.1 | 0.32, 0.17, 0.32 | 53.3 | sits on a low park wall after a walk, lilac tee, bottle; q62 for the hedge |
-| C10 | `cycles/peak-v2.webp` | 0.0 | 0.37, 0.21, 0.34 | 44.0 | walks on to a match court, bag over her shoulder, pink tank; plain green wall on the right |
+| C10 | `cycles/peak-v2.webp` | 0.25 | 0.5, 0.2, 0.26 | 51.6 | effort round 2026-12-08: P8 at the baseline about to serve, ball in hand; small in the frame, the court below for the words |
 | S1 | `start/signin-v1.webp` | 0.15 | 0.35, 0.33, 0.38 | 54.6 | padel player (teardrop racket bag) and an everyday client in his fifties walk out of a gym talking |
 | L1 | `library/cat-strength-v1.webp` | 0.35 |  | 33.2 | clean, no logos; judged at row 240 and wide 390 |
 | L2 | `library/cat-on-court-v1.webp` | 0.5 |  | 33.8 | clean, no logos; judged at row 240 and wide 390 |
@@ -82,7 +84,7 @@ So a picture never changes at its path: a new picture is a new `-vN` name.
 | W42 | `workouts/forearm-loading-v1.webp` | 0.1 |  | 34.5 | second subject (standing, dumbbell hanging loose, looking at his forearm); r1 was a near-twin of W39 in Care |
 | W43 | `workouts/knee-and-achilles-loading-v1.webp` | 0.2 |  | 35.0 | clean, no logos; judged at row 240 and wide 390 |
 
-**Rejected** (kept in the originals folder as `<ID>-r1.png`):
+**Rejected** (kept in the originals folder as `<ID>-r1.png`; the calm versions the effort round replaced are in `calm/` there):
 
 - D15-r1: face high, the hands tying the shoe at the very bottom: the strip cuts the moment; faint mark on the shoe tongue; looks into the camera
 - D16-r1: face at the very top, bottle at the very bottom: no strip holds both
@@ -96,3 +98,5 @@ So a picture never changes at its path: a new picture is a new `-vN` name.
 - W26-r1: a racket beside an everyday man
 - W41-r1: band held taut: reads as mid-repetition
 - W42-r1: near-twin of W39 (bench, rubbing the forearm) in the same Care list
+- D4-r1: effort round 2026-12-08: a startled, wide-eyed face
+- C3-r1: effort round 2026-12-08: the head at the very top of the frame
