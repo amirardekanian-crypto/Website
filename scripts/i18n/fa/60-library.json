@@ -2,6 +2,7 @@
   "area": "The Library, redesign stage 6 (2026-12-08): the search box, the Saved row and mark, the category pages and their one plain sentence from Amir, the workout page's By Amir and four icon rows (level, format and kit words), Read about it / Read with it / Train it, the Reads tab. NEW text, so formal شما (docs/rules/farsi-app.md), plain, short, warm. Drafts until Amir has read them. A workout's own words (its name, focus, paragraph) come from its Farsi copy in the Library, not from here.",
   "exact": {
     "Search workouts": "جستجوی تمرین‌ها",
+    "Search this tab": "جستجو در این بخش",
     "Search reads": "جستجوی مقاله‌ها",
     "Reads": "مقاله‌ها",
     "Saved": "ذخیره‌شده‌ها",
