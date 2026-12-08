@@ -590,3 +590,20 @@ The review is board section 3 (`review21.py`). Measured on the board's own frame
 - Next, on his go: the three main screens drawn again with these fixes beside today's, then the missing screens high
   first, then the rules into the design doc, then the build after trust-fixes, then the pictures one by one.
 Asked: start applying it as written, or change anything first?
+
+### Answer 23: "start your fixes" (2026-12-08), step 1: the three main screens drawn again
+Board section 3 (`fix22.py`, v 1796696061-bd1e). Each row shows the last round's frame (now) and then the fixed one, with the build rules
+applied inside every new frame (one big black block per screen; nothing a player reads under 12 px; spacing 4 · 8 · 12 · 16 · 24):
+- Home: Next up first, right under the greeting (from 387 px down to 142); the week as one line, "2 of 4 this week" with
+  "4 weeks in a row" beside it, no big number; Amir's note a small black bubble with "Got it", one line once read; the open
+  day first in Other days, done days faded; habit tiles three per row; one kind chip on Next up. Home 1,547 → 1,280 px.
+- The day: a shorter picture (168 px) with the name below it on white. The review had said "the name on the picture",
+  which broke his round-10 pick (text never on the picture), so that is corrected in the review too. The readiness card has four rows, and "Where?"
+  opens only on high soreness or pain (drawn on its own). Answered, the card is two lines. Start while the card still asks
+  ~1,000 → 612 px; after answering the first exercise 900 → 708 (not the ~530 I estimated). The tempo note is a small black
+  bubble. Exercise cards lose the chevron and the grey i; the black i stays only where Amir wrote a reason.
+- Progress: the cycle and week only on the road card; the goal card's third tile is sessions 6 of 20; the road card is compact
+  (picture, name, week, 2 of 4 outcomes, Open ›, which opens the full stop); "4 weeks in a row" with Home's name; three
+  quiet rows (records, body weight, achievements). The goal now says 4 sessions a week (it said 3 while the week has 4).
+- Three small fixes: no Reset session after Done; Reply on WhatsApp back under the Coach tab; a search box in the Library.
+- Farsi Home and day, dark Home, day and Progress. Next: the seven high missing screens.
