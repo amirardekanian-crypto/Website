@@ -1,9 +1,10 @@
 # Redesign 03: the pictures the app needs
 
 **Status (2026-12-08):** settled: Amir has said yes to all of it (the count, the one shape, the cut, the reuse, the profile rule).
-Nothing is generated. He asked on 2026-12-08: *"start designing the pictures the app needs, with their sizes"*. The pictures go
-into the app only after the redesign's code is built (`02-build-rules.md` §8, stage 9: code first, then the pictures one by one,
-each put in its place).
+**All 61 files are made and staged** in [`pictures/`](pictures/) under their final names (56 generated with Codex on
+2026-12-08, 5 samples exported from their originals; *Generated*, below). He asked on 2026-12-08: *"start designing the
+pictures the app needs, with their sizes"*. The pictures go into the app only after the redesign's code is built
+(`02-build-rules.md` §8, stage 9: code first, then the pictures one by one, each put in its place).
 **Board:** <https://claude.ai/artifact/QPaEyv1K4zeTPHqspCJizu> (private to Amir, Farsi; source
 [`board/pictures03.html`](board/pictures03.html), its stand-in pictures are the round-2 to round-15 samples, carried by the
 published board and not in the repo): v4 (2026-12-08): the 13 old box shapes beside the one 2:1 shape in its four sizes, the
@@ -163,7 +164,7 @@ course's gym, court and home still lifes) leaves the day cover: the A/B rule tak
 | D10 | `core-b-v1.webp` | Two friends sitting on mats in a park, sharing a water bottle after a core circuit | pair, everyday | periwinkle | relaxed | generate |
 | D11 | `recovery-a-v1.webp` | A padel player on the courtside bench pulling on a warm top after the session | one woman, padel | lilac | relaxed | generate |
 | D12 | `recovery-b-v1.webp` | A man in his sixties at his open balcony door, a rolled-up mat under his arm, morning | one man, everyday | lilac | calm | generate |
-| D13 | `fullbody-a-v1.webp` | A tennis player walking into the club gym with his bag in the morning | one man, tennis | periwinkle | ready | generate |
+| D13 | `fullbody-a-v1.webp` | A tennis player in the club gym in the morning, rolling his shoulders between a kettlebell and a plyo box, his racket bag on the bench (was "walking into the club gym with his bag": a near-twin of C1, seen on the whole-set sheet, 2026-12-08) | one man, tennis | periwinkle | ready | generate |
 | D14 | `fullbody-b-v1.webp` | Three adults of different ages at a neighbourhood gym between stations, talking | group, everyday | periwinkle (one of them) | relaxed | generate |
 | D15 | `default-a-v1.webp` | A tennis player tying her plain shoes on the courtside bench before the session | one woman, tennis | periwinkle | ready | generate |
 | D16 | `default-b-v1.webp` | A woman in her forties filling her bottle at a gym water fountain | one woman, everyday | periwinkle | real | generate |
@@ -185,7 +186,7 @@ third plain.
 | # | File (`assets/art/cycles/`) | Shows | Who | Colour | Mood | Reuse |
 |---|---|---|---|---|---|---|
 | C1 | `bedrock-v2.webp` | A woman in her thirties walking into a quiet gym in the morning for one of her first sessions, a bottle in her hand | one woman, everyday | sky | calm, ready | generate (sample w1, its picture until now, moves to W34) |
-| C2 | `iron-v2.webp` | A man by a loaded rack at a gym, chalk on his hands, before a heavy set; no racket in the picture | one man, everyday | periwinkle | serious | generate |
+| C2 | `iron-v2.webp` | A bald man in his late thirties with a short beard at a loaded barbell in a rack, both hands resting on the bar, looking down at it before a heavy set; no racket in the picture (was "chalk on his hands": a near-twin of D3, 2026-12-08) | one man, everyday | periwinkle | serious | generate |
 | C3 | `build-v2.webp` | A woman stepping away from a cable machine at a gym, towel over her shoulder; no racket in the picture | one woman, everyday | periwinkle | steady | generate |
 | C4 | `armour-v2.webp` | A man in his forties at a gym, sitting on a bench with a resistance band looped in his hand | one man, everyday | lilac | determined | generate |
 | C5 | `voltage-v2.webp` | A tennis player beside a court wall holding a medicine ball at his hip, about to throw | one man, tennis | orange | energetic | generate |
@@ -226,7 +227,7 @@ Library is the same for everyone: a workout made for the court shows the court.
 | L1 | Strength | Two people sharing a rack at a bright club gym, a tennis player and an everyday client, talking between sets | pair |
 | L2 | On court | Three players walking on to a padel court with their rackets at the start of a session | group |
 | L3 | Conditioning | Two runners on a park path catching their breath after hill sprints | pair |
-| L4 | Mobility | Two friends on mats on a rooftop in daylight, chatting between moves | pair |
+| L4 | Mobility | Two friends on a rooftop in daylight between mobility moves: she stands with a foam roller under her arm, he sits on a mat looking up at her, talking (was "two friends on mats, chatting": a near-twin of D10, 2026-12-08) | pair |
 | L5 | Recovery | A tennis player lying on the grass beside the court, eyes closed, racket on his chest | one man, tennis |
 | L6 | Breath | A woman sitting on a low wall by the sea in the morning, eyes closed, one slow breath | one woman, everyday |
 | L7 | Care | A man in his fifties on a park bench, a hand on his knee, a walking path behind him | one man, everyday |
@@ -276,7 +277,7 @@ Library is the same for everyone: a workout made for the court shows the court.
 | W39 | Racket Arm (`racket-arm`) | A tennis player on the courtside bench rubbing his forearm, racket across his knees | one man, tennis |
 | W40 | Iron Back (`back-under-load`) | A padel player standing tall at the gym with one kettlebell by her side, about to walk | one woman, padel |
 | W41 | Shoulder Brake (`shoulder-endurance`) | A tennis player in her forties by a fence with a light band tied to it, a hand on her shoulder | one woman, tennis |
-| W42 | Forearm Forge (`forearm-loading`) | A padel player on a bench with a light dumbbell resting on his knee, looking at his wrist | one man, padel |
+| W42 | Forearm Forge (`forearm-loading`) | A padel player standing in a small gym between sets, a light dumbbell hanging loose in one hand, looking at his forearm (was "on a bench with a light dumbbell on his knee": a near-twin of W39 in the same Care list, 2026-12-08) | one man, padel |
 | W43 | Quiet Knee (`knee-and-achilles-loading`) | A woman in her sixties at the foot of a flight of outdoor steps, a hand on the rail, ready | one woman, everyday |
 
 The mix, counted from the tables over the 61 different pictures of people (plus Amir's photo): 25 of one woman, 25 of one man
@@ -327,6 +328,47 @@ the `/image` skill's `LEDGER.md`, and IMAGES.md §0 is rewritten for the new set
 the rest of the day pictures, the cycle pictures, sign-in and his photo; then the Library, category by category (Strength, On
 court, Conditioning, Mobility, Recovery, Breath, Care: each category's tile, then its new workouts; the 18 shared ones are
 already made by then).
+
+## Generated (2026-12-08)
+
+Amir: *"when you are done, start generating the images using codex"*; after the first look at D2, D3 and D7: *"i like these 3.
+continue"*. All 56 new pictures were made with Codex (`codex exec`, his ChatGPT plan), each judged on its own (the original
+with the strip marked, the wide and row sizes at 2x, the circles at 72, 36 and 26 px, zooms for marks and hands) and then on
+whole-set sheets in app order. With the 5 samples cut from their Codex originals, **the 61 files are staged in
+[`pictures/`](pictures/)** at the paths they take under `assets/art/` (`days/`, `cycles/`, `start/`, `library/`, `workouts/`).
+Each file's strip, face box and note: [`pictures/LOG.md`](pictures/LOG.md); the exact prompts:
+[`pictures/prompts.json`](pictures/prompts.json). **Nothing is in the app:** placing them is stage 9, by the redesign session.
+
+- **The files are final:** phase 1 at 1200 × 600, the Library at 900 × 450, WebP, no metadata, no grade, cut on the 2:1 strip
+  chosen by eye. Placing them is a copy, so `scripts/export_app_art.py` is only needed to redo one; the script that cut them
+  (`export.py`, with `retouch.py` and the sheet tools) is with the originals.
+- **The originals** (1536 × 1024 PNGs, the 12 rejects, the before-retouch copies, `judged.json`, the judging sheets):
+  `%USERPROFILE%\OneDrive\Pictures\AA redesign pictures 2026-12-08\`, outside the repo; most are also in
+  `.codex/generated_images/` (`codex-originals.json` there).
+- **Sizes:** every phase-1 file under 55 KB but C8 (three people on a leafy park path), 63 KB at quality 50 and softened a
+  little: inside the busy group-scene ceiling (70 KB). Every Library file under 35 KB.
+- **Painted out** (small logo-like marks; the original kept as `<ID>-orig.png`): D9 (wristband), D17 (both socks), C8 (a chest
+  and a shorts mark).
+- **Four subjects changed** when the whole-set sheet showed a near-twin (each row above says what it was): D13 (twin of C1),
+  C2 (twin of D3), L4 (twin of D10), W42 (twin of W39 in the same Care list). Re-runs on the same subject: D15, D16, C1, C7
+  (the head at the very top or the moment at the very bottom, so no strip held it), C8 (legs fogged), L6 and W26 (a racket
+  beside an everyday person), W41 (a taut band read as mid-repetition).
+- **For Amir to look at** (kept; his call): W14 and W18 are both a pink bike in Conditioning (both are bike workouts); Mobility
+  has three seated men in lilac (W22, W25 = C4, W26); C1 and C3 are both a woman walking through a gym; D1, D13, D16, C3 and C4
+  have the head close to the top (an editorial crop).
+
+**What Codex taught** (add these lines to every prompt in this route; the `/image` skill's `LEDGER.md` gets them at placement):
+
+1. The face **and the hands** sit in the middle band; the top and bottom eighths of the frame are cut. The top of the head
+   about a fifth of the way down. Codex otherwise puts heads at the very top and the moment at the very bottom.
+2. "Nobody looks into the camera."
+3. An everyday person: "No racket, no racket bag and no sports kit for any sport anywhere in the picture: this person does not
+   play tennis or padel." Without it Codex adds a racket, because the brief's first line names tennis and padel.
+4. A cycle picture: "the bottom third of the frame shows ordinary plain ground (the floor, the path or the court surface),
+   nothing faded or blurred". "Plain" alone fogged the legs.
+5. When the whole body must show: "shot from further back: whole figure about half the height".
+6. Never a band or a weight held under tension: it reads as mid-repetition. A weight hangs loose or rests.
+7. Every near-twin was caught on the whole-set sheet, none on a single picture.
 
 ## What retires, what stays
 

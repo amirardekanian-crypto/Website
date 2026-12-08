@@ -202,7 +202,8 @@ in steps and nothing waits for everything. Each stage follows sections 1-6 and t
 8. **Everything else:** sign-in and the first open, the account sheet, the offline lines, the empty and between-cycles
    screens, the share sheet; "Your moments" removed; Farsi and dark checked on every screen.
 9. **Pictures,** one by one, each put in its place. The plan (79 pictures in two phases, the boxes, the prompts, the route):
-   [`03-pictures.md`](03-pictures.md).
+   [`03-pictures.md`](03-pictures.md). The 61 files are made (2026-12-08) and wait in
+   [`pictures/`](pictures/) at their `assets/art/` paths, with each one's face box in [`pictures/LOG.md`](pictures/LOG.md).
 
 ## 9. Everything found on the way, and where each is fixed
 
