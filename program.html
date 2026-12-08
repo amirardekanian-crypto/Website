@@ -10478,14 +10478,21 @@ window.signOutSafely = signOutSafely;
 // that already has the app. Ship a new file as -v2 and change it here.
 const APP_ART = {
   cycles: {
-    bedrock: 'bedrock-v1', iron: 'iron-v1', build: 'build-v1', armour: 'armour-v1',
-    voltage: 'voltage-v1', spring: 'spring-v1', brakes: 'brakes-v1',
-    engine: 'engine-v1', reset: 'reset-v1', peak: 'peak-v1',
+    bedrock: 'bedrock-v2', iron: 'iron-v2', build: 'build-v2', armour: 'armour-v2',
+    voltage: 'voltage-v2', spring: 'spring-v2', brakes: 'brakes-v2',
+    engine: 'engine-v2', reset: 'reset-v2', peak: 'peak-v2',
   },
-  // The course's four block covers (assets/tps/, LOOK-10), paths under assets/. A cycle's `art` can name them, for anyone; they are pictures, NOT art words:
-  // the ten families above are the coaching vocabulary (CYCLE_ART_RULES, coach QM_ART + QM_PHASE, SCHEMA.md, scripts/check_parity.py), and a cover has no headline quality.
-  covers: { 'first-light': 'tps/first-light', 'morning-load': 'tps/morning-load', 'full-acceleration': 'tps/full-acceleration', 'under-lights': 'tps/under-lights' },
-  pos: { 'first-light': '50% 40%', 'morning-load': '50% 45%', 'full-acceleration': '50% 45%', 'under-lights': '50% 38%' },   // object-position: the course's own crops
+  // The course's four block covers now wear the cycle pictures (redesign stage 4, 03-pictures.md → Cycle pictures): a cycle whose `art` names one
+  // draws its family's picture, so there are no mirrored course covers any more. They are pictures' names, NOT art words: the ten families above are
+  // the coaching vocabulary (CYCLE_ART_RULES, coach QM_ART + QM_PHASE, SCHEMA.md, scripts/check_parity.py).
+  covers: { 'first-light': 'bedrock', 'morning-load': 'build', 'full-acceleration': 'voltage', 'under-lights': 'peak' },
+  // Where the face is on each picture, [centre x, centre y, size] as fractions of the 2:1 file (Content/redesign/pictures/LOG.md, the Face column):
+  // the road's small map fills its circles with it (cycleFaceStyle()).
+  face: {
+    bedrock: [0.42, 0.17, 0.36], iron: [0.53, 0.17, 0.30], build: [0.15, 0.21, 0.26], armour: [0.48, 0.19, 0.34],
+    voltage: [0.36, 0.19, 0.32], spring: [0.345, 0.19, 0.30], brakes: [0.66, 0.30, 0.36],
+    engine: [0.29, 0.20, 0.28], reset: [0.32, 0.17, 0.32], peak: [0.50, 0.20, 0.26],
+  },
   days: {
     lower: 'lower-v1', upper: 'upper-v1', power: 'power-v1', conditioning: 'conditioning-v1',
     core: 'core-v1', recovery: 'recovery-v1', fullbody: 'fullbody-v1', default: 'default-v1',
@@ -10571,7 +10578,8 @@ const CYCLE_ART_RULES = [
 ];
 function cycleArt(cycle) {
   const named = String((cycle && cycle.art) || '').toLowerCase().trim();
-  if (APP_ART.cycles[named] || APP_ART.covers[named]) return named;
+  if (APP_ART.cycles[named]) return named;
+  if (APP_ART.covers[named]) return APP_ART.covers[named];   // a course block cover's name is its family's picture now
   // ⚠️ THE NAME ONLY. Two wider haystacks were tried against the live roster
   // and both were worse. The focus list describes everything a block touches
   // ("change of direction", "aerobic", "braking"), so every cycle matched an
@@ -10938,16 +10946,23 @@ function paintTabTile(screen) {
   _tabTile = key;
 }
 
-// The picture of a cycle: its FAMILY's file (see cycleArt()), never its name. The cover on Progress and the archive's cover use it.
+// The picture of a cycle: its FAMILY's file (see cycleArt()), never its name. The road, the archive's cover and Home between cycles use it.
+// Every file is 2:1 and its path never changes (a new picture is a new -vN name here).
 function cycleArtUrl(cycle) {
-  const fam = cycleArt(cycle), cover = APP_ART.covers[fam];
-  return cover ? 'assets/' + cover + '.webp' : ART_CYCLES + (APP_ART.cycles[fam] || APP_ART.cycles.bedrock) + '.webp';   // a cover is a path under assets/
+  return ART_CYCLES + (APP_ART.cycles[cycleArt(cycle)] || APP_ART.cycles.bedrock) + '.webp';
 }
-// A cycle's picture as an <img> for a cover (and, with its scrim, a header): the course's block covers are mirrored and cropped by their own position (tpsPic()).
+// A cycle's picture as an <img> for a cover (and, with its scrim, a header).
 function cycleArtImg(cycle, scrim) {
-  const fam = cycleArt(cycle), flip = !!APP_ART.covers[fam], pos = APP_ART.pos[fam];
-  return '<img class="cyc-img' + (flip ? ' art-flip' : '') + '" alt="" aria-hidden="true" decoding="async" src="' + cycleArtUrl(cycle) + '"' + (pos ? ' style="object-position:' + pos + '"' : '')
-    + ' onerror="cycleImgError(this)">' + (scrim ? '<span class="cyc-scrim"></span>' : '');
+  return '<img class="cyc-img" alt="" aria-hidden="true" decoding="async" src="' + cycleArtUrl(cycle) + '" onerror="cycleImgError(this)">'
+    + (scrim ? '<span class="cyc-scrim"></span>' : '');
+}
+// A circle that shows a cycle's face, as an inline style: the picture as the background, scaled and moved so the face box fills the circle
+// (the road's small map). The box is the picture's own, so a picture drawn again at its path would need its face box here too.
+function cycleFaceStyle(cycle) {
+  const f = APP_ART.face[cycleArt(cycle)] || APP_ART.face.bedrock;
+  const q = 0.9 / f[2], r = 2 * q;   // the face fills 90% of the circle: the picture is q circles high and r circles wide
+  const pos = (c, k) => ((0.5 - c * k) / (1 - k) * 100).toFixed(1) + '%';
+  return `background-image:url(${cycleArtUrl(cycle)});background-size:${(r * 100).toFixed(0)}% auto;background-position:${pos(f[0], r)} ${pos(f[1], q)}`;
 }
 
 // A cycle's picture failed to load: hide the broken <img> and flag its cover `.no-img`, so the green under it shows (the This cycle
