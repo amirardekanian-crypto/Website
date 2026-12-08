@@ -558,3 +558,35 @@ the approved frame from its own round, brought in line with one story (Alex, Day
   grey (#2A2C35) everywhere, so his voice stays apart.
 Asked: anything to change, or is the design done (then the pictures, on his word, and the build after trust-fixes)?
 
+
+### Answer 22: pictures after the build, then a final review (2026-12-08)
+Amir: the pictures wait until the app is rebuilt in code; then they are generated one by one, each put straight in its
+place. Before that, catch the problems: go through every page of the real app for anything not designed, then judge every
+design against what the redesign was for (the order a person sees things, the spacing, simple, clear, information that
+helps instead of fighting for attention), give a final opinion, then start.
+
+The review is board section 3 (`review21.py`). Measured on the board's own frames:
+- My verdict: the palette, mood and most pieces are right; the order of the three main screens is not yet. The main
+  action is not always first, some facts are said two or three times, black means both "the main action" and "Amir's
+  voice" so the two compete, some text is too small, the spacing is not one scale, and 16 screens or states are not
+  designed, seven of them important.
+- Order (now vs proposed, block heights measured, a line where a phone's first screen ends): Home's Next up sits 320 px
+  down under the week bar and Amir's black card, so Next up goes first and his note folds to one line once read. On the day the
+  first exercise is 870 px down (the picture 214, the name block 144, the asking readiness card 644), so the name goes on
+  the picture, the readiness card is four rows with "Where?" opening only on soreness or pain, the court as one line, the
+  answered card one line, the tempo note one line: the first exercise comes up to about 530. Progress says the cycle and week three times
+  and the outcomes twice, and its road card is 439 px: the road card goes compact there, the goal card's third tile
+  becomes sessions, and records, body weight and the cabinet come back as three quiet rows.
+- Not designed, high: sign-in/loading/error; Guided's set screen; the ⋯ menu and its confirms; "Something feels wrong";
+  offline and saved states; empty and between-cycle states; the account and settings sheet (the AR circle). Medium: records
+  and body weight; the cabinet; the habits page; share cards; the unit menu. Low (a recolour): the rest games; the
+  crew board and "what the crew sees"; the manual and what's new; the cycle archive.
+- 22 issues with proposals, among them: Reset off the after-Done screen (only in ⋯, confirmed); "4 weeks in a row" on Home vs "3
+  weeks held" on Progress (one number, one name); the Coach tab lost b's black "Reply on WhatsApp"; the Library needs search
+  for 457 exercises; done days come before the open day in Other days; every card has a grey i plus a chevron.
+- Rules proposed for the build: one big black block per screen, the main action; Amir's voice stays black but small (a line or a
+  bubble) unless it is the screen's job (the Coach tab). No text a player must read under 12 px (11 only beside a number).
+  One spacing scale, 4 · 8 · 12 · 16 · 24 (12 between cards, 16 inside, 24 between sections).
+- Next, on his go: the three main screens drawn again with these fixes beside today's, then the missing screens high
+  first, then the rules into the design doc, then the build after trust-fixes, then the pictures one by one.
+Asked: start applying it as written, or change anything first?
