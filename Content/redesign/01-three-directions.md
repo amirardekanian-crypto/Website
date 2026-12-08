@@ -277,3 +277,33 @@ number count the same thing; in dark mode the pale backs behind the objects go a
 items in What I saw on the way: sleep takes 15 taps of + (steps 20); the session row ticks itself and says nothing; the
 unfilled day chips carry no word ("Missed a day? Fill it in"); "5 LEFT" and "0/5" say one number twice; "FOR EVERYONE" sits
 beside each of the five instead of once as the group's name. Next round: messages (Inbox, Amir's notes, notifications).
+
+**12. Round 9 answer** (2026-12-08): *"B."* The habits on Home are tiles: one tile per habit in its colour, a big number and
+a + that adds one glass or one serving in one tap, the small ring with the level at the top, "3 of 5" once, "Add your own"
+an empty tile, and "Missed a day? Fill it in" over the day chips. Sleep logs by ready chips, steps typed or by big chips
+with sport apart (the Court Log). a and c stay in the parts bin. Four of the five habit "seen" items are solved by it; "FOR
+EVERYONE" five times on the habits page stays a proposal.
+
+**Asked in round 10, messages** (same board, `board/msg10.py`; the Inbox, the Coach tab, an opened note, the week note and
+the Reminders sheet captured from the demo, the week note drawn by the app's own renderHome() from a made-up note held in
+memory, nothing saved): Amir's words live in four places today (Home's week note; the Coach tab's WhatsApp card and seven
+closed notes; the Inbox beside the initials, where crew cheers and likes, his Mailbag answers, phone-made rows and the app's
+news sit together; the news sheet). Directions: a (the same places redrawn: the Inbox with his photo, news as one line "What's
+new · 4 things", the Coach tab's notes as tiles) / b (the Coach tab is Amir: everything he says in one thread in time order,
+like a conversation, black bubbles: a new cycle with its picture, the week note, his answer to their question, the app's
+news as one line; the notes that keep (effort, tempo, rough days, med ball...) as tiles at the top with a dot when new; a black
+"Reply on WhatsApp" at the bottom because he answers there; the Inbox becomes people only, its number counts people;
+recommended) / c (one bell on every screen, a sheet with Amir and Crew). Notifications, the same in all three: the lock screen
+says what is waiting ("Day 2 is waiting · Upper Body & Shoulder Armour", "Mina cheered you · and 4 more things on the Bell",
+"Amir wrote your week note · Big week..."); Reminders with the four switches as objects and colours, the time as four chips
+(Morning 9, Midday 13, Evening 18, Night 21) instead of an hour per tap; the ask a half sheet with the notification's preview
+at the same moments as today (install, joining the crew, their own tap), the phone's box only after "Turn them on". What does
+not change: talking to Amir is WhatsApp, the app is not a chat; the week note stays on Home (in b it is also the newest
+message); card notes and finish messages stay in context; one permission, one chance; nothing before 8am or after 10pm, two
+a day at most, the crew folded; under 13 no faces or names (GAME-9); both languages (COM-1). Twelve new items in What I saw
+on the way: news titles joined by dots (16 in one row); every news row titled "What's new in the app"; "AA" in the Inbox but
+his photo elsewhere; "coach" three times at the Coach tab's top; the "This is me" card repeats the WhatsApp card; the number
+printed under the WhatsApp button; seven closed notes with nothing marking the new one, and a week's note ("Week 4 - Deload")
+that stays after its week; two kinds of signature; the reminder hour one tap per hour (up to 14); notifications that do not
+say what ("Time to train", "The crew has been busy"); his call: a "From Amir" switch (week note, new cycle, his answer, under
+the same two-a-day cap); his call: the demo has the Inbox and crew off, so a visitor never sees them. Next round: motion.

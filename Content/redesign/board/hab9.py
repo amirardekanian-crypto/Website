@@ -144,11 +144,11 @@ def sheets():
 
 def section(today):
     def opt(title, body_, pro, con, rec=False):
-        badge = '<span class="badge">پیشنهاد من</span>' if rec else ''
+        badge = '<span class="badge">انتخاب تو</span>' if rec else ''
         return f'<div class="opt{" rec" if rec else ""}"><div class="ol"><b>{title}</b>{badge}</div>{body_}<p><b>+</b> {pro}</p><p><b>−</b> {con}</p></div>'
     strip = ('<div class="f4strip"><span class="f4sl">امروز</span>' + ''.join(
         f'<figure class="f4today"><img src="img/{f}" alt="" loading="lazy"><figcaption>{c}</figcaption></figure>' for f, c in today) + '</div>')
-    return ('<h2>۳. عادت‌ها: سه راه</h2>'
+    return ('<h2>۳. عادت‌ها: انتخاب تو b</h2>'
             '<p class="ns">کارت عادت‌های خانه. امروز: حلقه (هر تیکه یه عادت، سطح وسطش)، «۵ مونده» درشت کنارش، روزهای پر نشده، '
             'و یه ردیف برای هر عادت با دایره‌ی آیکون، اسم، نوار نقطه‌ای و − / +. پنج تا برای همه یکی‌ان، تا سه تا مال خودشون. '
             'هر سه راه همون پنج تا رو با شیءهای کوچیک نشون می‌ده: جلسه کتل‌بل، قدم کفش، خواب ماه، پروتئین تخم‌مرغ، آب قطره.</p>'
