@@ -492,3 +492,29 @@ choice per note), and the cycle's outcomes move to the Progress card. The card a
 goal and three tiles (lifts up, new badges, outcomes), with the cycle's first aim in its place when no goal is set. a and c of
 each stay in the parts bin. Next: the last round, the whole app side by side with every choice.
 
+- *"Teach the programme-writing skill that a note can come at a special time."* Done (commit 56afda63): `/program-engage`
+  gives every card a `summary` (+ `_fa`) and a `when` (start, first-day:tempo, first-day:<exId>, month-start, after-session,
+  low-readiness, pain); SCHEMA.md documents both, `check_program.py` warns on a `when` outside the list. The app ignores
+  both until the redesign is built.
+
+**Asked in round 16b, the road drawn again** (2026-12-08, board `board/road19.py`, section 3): *"I didn't understand how you
+designed the road map and how it gets more attractive."* Fair: in notes b the road was only the five-pill strip; the real
+road was direction c, which was not picked. So c's road goes inside b, as Progress's road, right under the Progress card
+(the card's "Outcomes 2 of 4" tile, and Home's "Up next" between cycles, open it at the current stop). Drawn beside today's
+Game Plan (five rows at the foot of Progress, four of them grey):
+- **a, the road with stops (my pick):** a winding path; each cycle a round stop with its picture and its kind colour; the
+  travelled part a solid colour line, the road ahead dotted. Under each stop its tagline (what it gave you or gives you).
+  The done stop carries "3 of 4 hit"; the current stop is big, with the athlete's face on it, a ring that fills week by week,
+  "Week 2 of 5" and its outcome pips; the next stop shows its start date; locked stops are blurred with a lock. The road
+  ends at a flag: the roadmap's one big goal ("A full spring season, pain-free and first to the ball", end date).
+  Tapping the current stop opens its page: the cycle picture, Amir's one sentence and "Read my whole note", "How it
+  connects" (Forge, you move well → Build, you make force → Power, into speed), four outcome flags that fill when hit with
+  the proof beside them ("Squat +7.5 kg"), and Amir's notes for this stop as chips. A done stop opens its report (outcomes
+  hit, sessions, lifts up, what it gave the next cycle, Share); a locked stop shows its blurred picture and the teaser; the
+  flag shows the big goal, set by Amir on day one.
+- b (picture cards stacked, one per cycle) and c (one stop at a time, swipe) for comparison.
+- What it needs: an outcome "hit" tick in Coach's Box (or suggested by `/cycle-report`), since nothing records it today;
+  one new roadmap line for the big goal (+ `_fa`), written by `/program-roadmap` (without it the flag shows the end date);
+  a picture per stop from the brief; the taglines already exist. Two new items in What I saw on the way (the road has no
+  end and no outcome is ever marked hit; in Farsi the road mirrors).
+
