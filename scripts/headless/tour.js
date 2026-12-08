@@ -92,9 +92,9 @@ function step(label, L, k, ringSel, n, total, words) {
 
     await p.click('#home-overview .dc-hero .dc-go'); await wait(p);
     L = await look(p);
-    step(L0 + ' bar', L, 'bar', '.session-timer-btn.guided', 2, 6, 'Guided');
-    t.check(L0 + ' bar: the ring is on Guided, and Start is a real button too', await ringIs(p, '#timer-1 .session-timer-btn.guided') && await p.evaluate(() => /Start/.test(document.querySelector('#timer-1 .session-timer-btn:not(.guided)').textContent)));
-    t.check(L0 + ' bar: it names Guided and Start as labelled', L.bolds.join() === 'Guided,Start' && /guided/i.test(L.ringText), JSON.stringify(L.bolds));
+    step(L0 + ' bar', L, 'bar', '.session-timer-btn:not(.guided)', 2, 6, 'Start');
+    t.check(L0 + ' bar: the ring is on Start (the big button)', await ringIs(p, '#timer-1 .session-timer-btn:not(.guided)') && await p.evaluate(() => /Start/.test(document.querySelector('#timer-1 .session-timer-btn:not(.guided)').textContent)));
+    t.check(L0 + ' bar: it names Start and One set at a time as labelled', L.bolds.join() === 'Start,One set at a time' && /start/i.test(L.ringText), JSON.stringify(L.bolds));
     t.check(L0 + ' bar: the tile sits right under the bar', await p.evaluate(() => document.getElementById('onbHint').previousElementSibling === document.getElementById('timer-1')));
     // a step whose control is gone shows nothing: take both buttons off the bar and ask again
     if (w === 390) {

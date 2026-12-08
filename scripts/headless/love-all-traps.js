@@ -84,7 +84,7 @@ async function c(browser) {
     t.check(`c ${w}: Home's Next up card says Day 3 (its id, not its place)`, /Day 3$/.test(r.hero.trim()) && /Open Day 3/.test(r.go), JSON.stringify(r));
     t.check(`c ${w}: the Not finished card and the cards agree on Day 3`, /Day 3 wasn't finished/.test(r.uf), JSON.stringify(r));
     await p.evaluate("openDayView('3')"); await p.waitForTimeout(500);
-    const v = await p.evaluate(() => (document.querySelector('#day-view-card .day-card-num') || {}).textContent || '');
+    const v = await p.evaluate(() => (document.querySelector('#day-view-card .dv-day') || {}).textContent || '');
     t.check(`c ${w}: the open day's own card says Day 3`, /Day 3/.test(v), v);
     await p.evaluate("closeDayView()"); await p.waitForTimeout(300);
     t.check(`c ${w}: the row for Day 1 says Day 1`, r.rows.some(x => /^Day 1,.*\|1$/.test(x)), JSON.stringify(r.rows));
@@ -101,8 +101,8 @@ async function d(browser) {
     const label = await p.evaluate(() => (document.querySelector('.wel .wel-go') || {}).textContent || '');
     t.check(`d ${name}: the button says Open Day ${want}`, label === 'Open Day ' + want, label);
     await p.click('.wel .wel-go'); await p.waitForTimeout(600);
-    const o = await p.evaluate(() => { const v = document.getElementById('day-view'); return { open: !!v && !v.hidden, card: (document.querySelector('#day-view-card .day-card-num') || {}).textContent || '', wel: !!document.querySelector('.wel') }; });
-    t.check(`d ${name}: the tap opens that day (${want}) and closes Welcome`, o.open && o.card === 'Day ' + want && !o.wel, JSON.stringify(o));
+    const o = await p.evaluate(() => { const v = document.getElementById('day-view'); return { open: !!v && !v.hidden, card: (document.querySelector('#day-view-card .dv-day') || {}).textContent || '', wel: !!document.querySelector('.wel') }; });
+    t.check(`d ${name}: the tap opens that day (${want}) and closes Welcome`, o.open && o.card.trim() === 'Day ' + want && !o.wel, JSON.stringify(o));
     t.check(`d ${name}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }

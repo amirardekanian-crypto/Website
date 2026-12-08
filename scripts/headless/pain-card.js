@@ -20,7 +20,7 @@ function prog(withCard) {
 }
 const cover = p => p.evaluate(() => {
   openDayView('1');
-  const r = document.querySelector('#day-view .cs-cover .cs-flag-row');
+  const r = document.querySelector('#day-view .dv-wrong');
   return r ? { tag: r.tagName, text: r.textContent.replace(/\s+/g, ' ').trim(), href: r.getAttribute('href') || '' } : null;
 });
 const sheet = p => p.evaluate(() => {
@@ -37,8 +37,8 @@ const sheet = p => p.evaluate(() => {
     // With a pain card
     let { ctx, p } = await H.openProgram(browser, { w, h: 800, prog: prog(true), stub: { library: H.library() } });
     const c1 = await cover(p);
-    C.check(`${w}: with a pain card the cover row is a button that says "If something feels wrong"`, c1 && c1.tag === 'BUTTON' && /If something feels wrong/.test(c1.text), JSON.stringify(c1));
-    await p.click('#day-view .cs-cover .cs-flag-row'); await p.waitForTimeout(300);
+    C.check(`${w}: with a pain card the cover row is a button that says "If something feels wrong"`, c1 && c1.tag === 'BUTTON' && /Something wrong?/.test(c1.text), JSON.stringify(c1));
+    await p.click('#day-view .dv-wrong'); await p.waitForTimeout(300);
     const s1 = await sheet(p);
     C.check(`${w}: it opens their card: eyebrow, its title, its own words, no sideways scroll`, s1.open && /If something feels wrong/.test(s1.eyebrow) && s1.title === 'Knee pain ladder'
       && /5 or more:<\/strong> stop and tell me/.test(s1.body) && s1.sideways <= 0, JSON.stringify(s1).slice(0, 300));
@@ -65,7 +65,7 @@ const sheet = p => p.evaluate(() => {
     // Without one: as before
     ({ ctx, p } = await H.openProgram(browser, { w, h: 800, prog: prog(false), stub: { library: H.library() } }));
     const c2 = await cover(p);
-    C.check(`${w}: with no pain card the cover row is still the WhatsApp link`, c2 && c2.tag === 'A' && /If something feels wrong/.test(c2.text), JSON.stringify(c2));
+    C.check(`${w}: with no pain card the cover row is still the WhatsApp link`, c2 && c2.tag === 'A' && /Something wrong?/.test(c2.text), JSON.stringify(c2));
     await p.evaluate(() => {
       const items = [...document.querySelectorAll('#day1 .checklist-item')].slice(0, 3);
       items.forEach(c => { if (!c.classList.contains('checked')) toggleCheckOnly(c, '1'); });

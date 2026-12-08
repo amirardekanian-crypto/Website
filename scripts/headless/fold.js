@@ -51,19 +51,19 @@ const card = nm => `[...document.querySelectorAll('#day-view .checklist-item')].
     C.check(`${kind}: the head stays put — same height, same name size, same place, the numeral where it was`,
       open.mainH === shut.mainH && open.nameSize === shut.nameSize && open.nameLeft === shut.nameLeft && open.numLeft === shut.numLeft,
       JSON.stringify({ shut: [shut.mainH, shut.nameSize, shut.nameLeft, shut.numLeft], open: [open.mainH, open.nameSize, open.nameLeft, open.numLeft] }));
-    // redesign stage 1 (2026-12-08): an open card stays the white card (--head-green is 0 in every state); only the chevron turns over.
-    C.check(`${kind}: the head stays white (no green layer) and the chevron turns over`,
-      shut.green === 0 && mid.green === 0 && open.green === 0 && /matrix\(-1/.test(open.turn) && open.turn !== shut.turn,
+    // redesign stage 1 (2026-12-08): an open card stays the white card (--head-green is 0 in every state); the card has no chevron (Amir's stage 3 drawings: the whole head is the door).
+    C.check(`${kind}: the head stays white (no green layer) and carries no chevron`,
+      shut.green === 0 && mid.green === 0 && open.green === 0 && open.turn === 'none',
       JSON.stringify({ green: [shut.green, mid.green, open.green], turn: open.turn }));
     C.check(`${kind}: once open, nothing is left behind (no pinned height, no folding class)`,
-      !open.style && !/folding|closing/.test(open.cls) && !open.cls.includes('collapsed'), JSON.stringify([open.cls, open.style]));
+      !open.style.replace(/--p:[^;]*;?/, '').trim() && !/folding|closing/.test(open.cls) && !open.cls.includes('collapsed'), JSON.stringify([open.cls, open.style]));
 
     C.check(`${kind}: the line of numbers reads the same open as closed — the scoreboard's words stay off it`,
       open.nums === shut.nums && open.nums.length > 4, JSON.stringify({ shut: shut.nums, open: open.nums }));
     if (kind === 'lift') {
       // the tempo guide keeps its door (COACH-02): the word 'tempo' is off the line, so the hidden button is
       // stretched over the digits and they carry the dotted underline
-      const t = await p.evaluate(`(() => { const e = ${card(nm)}.querySelector('.nl-tempo'), b = e.querySelector('.nl-help');
+      const t = await p.evaluate(`(() => { const e = ${card(nm)}.querySelector('.nl-tempo'), b = e.querySelector('.nl-help'); e.scrollIntoView({ block: 'center' });
         const r = e.getBoundingClientRect(), br = b.getBoundingClientRect();
         return { size: getComputedStyle(b).fontSize, under: getComputedStyle(e).textDecorationLine, w: Math.round(br.width), h: Math.round(br.height),
           x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
@@ -88,7 +88,7 @@ const card = nm => `[...document.querySelectorAll('#day-view .checklist-item')].
       JSON.stringify({ open: open.h, shutting: shutting.h, back: back.h, cls: shutting.cls }));
     C.check(`${kind}: the body is still drawn while the box shrinks (nothing vanishes under it)`,
       shutting.body > 20 && shutting.body === open.body, JSON.stringify({ open: open.body, shutting: shutting.body }));
-    C.check(`${kind}: closed again, clean`, !back.style && !/folding|closing/.test(back.cls) && back.h === shut.h && back.green === 0, JSON.stringify([back.cls, back.style, back.h, shut.h]));
+    C.check(`${kind}: closed again, clean`, !back.style.replace(/--p:[^;]*;?/, '').trim() && !/folding|closing/.test(back.cls) && back.h === shut.h && back.green === 0, JSON.stringify([back.cls, back.style, back.h, shut.h]));
     C.check(`${kind}: no page errors`, !p.errs.length, JSON.stringify(p.errs));
     await ctx.close();
   }
@@ -101,7 +101,7 @@ const card = nm => `[...document.querySelectorAll('#day-view .checklist-item')].
   const now = await p.evaluate(`(() => { const c = ${card('Barbell Back Squat')}; toggleExpand(c);
     return { h: Math.round(c.getBoundingClientRect().height), cls: c.className, style: c.getAttribute('style') || '' }; })()`);
   C.check('less motion: the card opens at once, with no fold and nothing pinned',
-    now.h > was + 100 && !/folding|closing/.test(now.cls) && !now.style, JSON.stringify({ was, now }));
+    now.h > was + 100 && !/folding|closing/.test(now.cls) && !now.style.replace(/--p:[^;]*;?/, '').trim(), JSON.stringify({ was, now }));
   C.check('less motion: no page errors', !p.errs.length, JSON.stringify(p.errs));
   await ctx.close();
   await browser.close();
