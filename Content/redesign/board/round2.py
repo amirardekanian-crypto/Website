@@ -14,6 +14,7 @@ import check7 as C7
 import mom8 as M8
 import hab9 as H9
 import msg10 as M10
+import mot11 as M11
 import re
 TODAY_G = [("msg-inbox.webp", "صندوق"), ("msg-coach.webp", "تب مربی"), ("msg-notes.webp", "یادداشت‌ها"), ("msg-week.webp", "یادداشت هفته"), ("msg-push.webp", "یادآورها")]
 TODAY_H = [("hab-ring.webp", "کارت امروز"), ("hab-page.webp", "صفحه‌ی عادت‌ها"), ("hab-start.webp", "بار اول")]
@@ -348,6 +349,7 @@ def page():
     M8.R = sys.modules[__name__]
     H9.R = sys.modules[__name__]
     M10.R = sys.modules[__name__]
+    M11.R = sys.modules[__name__]
     plan_rows = ''.join(f'<tr><td><b>{a}</b><br><span class="ns">{b}</span></td><td class="n">{fa(str(n))}</td><td class="n">{fa(str(ph))}</td></tr>' for a, b, n, ph in PLAN)
     tot = sum(p[2] for p in PLAN)
     sw = ''.join(
@@ -372,6 +374,7 @@ def page():
 {M8.CSS}
 {H9.CSS}
 {M10.CSS}
+{M11.CSS}
 {SN.CSS}</style></head><body>{SPRITE}{I3.DEFS}{X5.DEFS}
 <div class="wrap">
 
@@ -393,6 +396,8 @@ def page():
  <div><b>پیشرفت</b><span>بالای صفحه، چرخه‌ی Forge با پنج تیکه برای پنج هفته. یادداشت تو مشکیه. عددها کاشی کم‌رنگن (فقط خبر)، بقیه کارت سفید لمسی.</span></div>
  <div><b>صدای تو مشکیه</b><span>یادداشت‌ها، دکمه‌ی i («چرا این حرکت») و نقطه‌ی یادداشت روی کارت، همه مشکی. رنگ‌ها مال تمرینن، مشکی مال تو.</span></div>
 </div>
+
+{M11.section()}
 
 {M10.section(TODAY_G)}
 
@@ -485,8 +490,11 @@ def page():
 <p class="ns">اینا انتخاب نشدن ولی همین‌جا می‌مونن، اگه بعداً تیکه‌ای ازشون خواستی: کاشی‌های درخشان پالت ۲ · زرد سبز توپ از پالت ۳ · نوار رنگی بالای هر تب (مسیر B) · کاور بلند روز (مسیر C) · نیم‌دایره‌ی جلسه‌ها بالای خانه · رنگ‌های زمین آفتابی. صفحه‌ی پالت‌ها: <a href="https://claude.ai/artifact/PvKNMGNQwKZYRctoRrb4mk">سه پالت</a>.</p>
 
 <div class="ask"><h2>یه سؤال</h2><ol>
- <li>پیام‌ها: a (همون جاها، از نو)، b (تب مربی یعنی تو، صندوق فقط تیم) یا c (یه زنگوله)؟</li>
-</ol><small>بعدی: حرکت (انیمیشن‌ها و جابه‌جایی‌ها).</small></div>
+ <li>حرکت: a (آروم، فقط محو شدن)، b (جواب لمس) یا c (زنده)؟</li>
+</ol><small>بعدی: حال‌وهوای عکس‌ها، و بعدش آخرین دور: کل اپ کنار هم.</small></div>
+<div class="panel" style="margin-top:14px"><h3>برای بعد، هر وقت خواستی نظر بدی</h3><ol class="rules">
+ <li>«let them be turned off» رو این‌طور خوندم: کلید «From Amir» اول روشنه و هر کسی می‌تونه خاموشش کنه. اگه منظورت این بود که اول خاموش باشه، بگو.</li>
+</ol></div>
 <p class="ns" style="margin-top:14px">ساختن بعد از این شروع می‌شه که باگ‌های جلسه‌ی دیگه روی اپ زنده رفت. به کد اپ هنوز دست نزدم.</p>
 </div></body></html>'''
 

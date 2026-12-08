@@ -307,3 +307,33 @@ printed under the WhatsApp button; seven closed notes with nothing marking the n
 that stays after its week; two kinds of signature; the reminder hour one tap per hour (up to 14); notifications that do not
 say what ("Time to train", "The crew has been busy"); his call: a "From Amir" switch (week note, new cycle, his answer, under
 the same two-a-day cap); his call: the demo has the Inbox and crew off, so a visitor never sees them. Next round: motion.
+
+**13. Round 10 answers** (2026-12-08): *"B. let them be turned off. the demo should function like the app itself, just instead
+of sending data to me, save it on their local storage. fix other things how you think best, if you want my opinion write them
+later."*
+
+- **Messages b:** the Coach tab is Amir. One thread of everything he says, in time order, black bubbles (a new cycle with its
+  picture, the week note, his answer to their question, the app's news as one line); the notes that keep as tiles at the top
+  with a dot when new; the WhatsApp card once with "Copy number"; a black "Reply on WhatsApp" at the bottom. The Inbox beside
+  the initials is people only and its number counts people; the Coach tab's icon gets a dot when Amir writes. The week note
+  stays on Home and is also the thread's newest message. a and c stay in the parts bin.
+- **"From Amir" reminders:** a fifth switch (the week note, a new cycle, his answer), under the same two-a-day cap, and anyone
+  can turn it off. My reading of "let them be turned off": it starts on, like the others. Written on the board under "For
+  later" in case he meant off by default.
+- **The demo works like the app itself (a build rule):** everything a real athlete can do, the demo does too, the Inbox and
+  the crew included, with made-up people (no face like a real person). Nothing goes to Amir or the server; what a visitor does
+  is kept in their own browser storage.
+- **Everything else:** all of What I saw on the way is approved as proposed (the twelve message items, "FOR EVERYONE" once,
+  the trophy's one unit); questions he may want to weigh in on go on a "For later" list on the board instead of the question
+  box.
+
+**Asked in round 11, motion** (same board, `board/mot11.py`; looping CSS demos, the motion itself, not pictures). Four
+moments drawn three ways each: a + on a habit tile, a set ticked on the card, the rest sheet going into the bar, a finished
+cycle's big moment. Directions: a (quiet: fades only, nothing moves, 150 ms) / b (answers the touch: only what was touched
+moves; the button presses, the number rolls, the ring's segment draws, +XP rises and goes, the rest sheet folds into the bar,
+the big moment in order: picture, card, numbers counting, Share last; 200-300 ms; recommended) / c (alive: springy tiles,
+objects wobble, the aurora drifts, rays and confetti; 400-600 ms). His October rule is the base of all three: what you did not
+touch does not move. What does not change: the exercise card opens as he picked (the row stays put, the card on its own
+height); nothing on Home moves by itself; Reduce Motion gets a's fades in every direction; one full-screen moment per open;
+screens change with a short fade, no sideways slide. Next round: the picture mood, then the last round, the whole app side by
+side.
