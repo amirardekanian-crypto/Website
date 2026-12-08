@@ -99,7 +99,7 @@ async function suite() {
         note('lessons-track', JSON.stringify(t.nexts) === '["course/read-card:Next"]', 'one row is marked Next: ' + JSON.stringify(t.nexts));
         note('lessons-track', JSON.stringify(t.exp) === '["false","true","false"]' && JSON.stringify(t.shown) === '[false,true,false]' && /^1The basics2 of 2/.test(t.gtx[0]) && /^3Recovery0 of 2/.test(t.gtx[2]), 'the next lesson\'s group is open, the others one line each (n · title · x of y): ' + JSON.stringify([t.exp, t.gtx]));
         note('lessons-track', /^For: Parents$/.test(t.aud[1]) && t.aud.filter(Boolean).length === 1 && t.sum[1] === 'Why lifting helps.' && t.sum.filter(Boolean).length === 1, 'the audience tag and the summary only where the lesson has them: ' + JSON.stringify([t.aud, t.sum]));
-        note('lessons-track', t.all === 'All Playbook articles' && t.after === 'lz-all' && t.pbRows === t.pbLib && t.pbCats >= 3, 'the Playbook is whole below its label (' + t.pbRows + ' of ' + t.pbLib + ' articles): ' + JSON.stringify([t.all, t.pbRows, t.pbLib]));
+        note('lessons-track', t.all === 'All Playbook articles' && t.after === 'lz-all' && t.pbRows === t.pbLib - 1 && t.pbCats >= 3, 'the Playbook is whole below its label, the latest one shown once, as the cover (' + t.pbRows + ' of ' + t.pbLib + ' articles): ' + JSON.stringify([t.all, t.pbRows, t.pbLib]));
         note('lessons-track', t.tall && t.wide, 'every tap target 44 px and nothing wider than the phone: ' + JSON.stringify([t.tall, t.wide]));
         // a closed group opens in place
         await p.evaluate(() => document.querySelectorAll('#pb-course .lz-grp')[2].click());
@@ -208,14 +208,17 @@ async function suite() {
           const cats = (_readManifest.categories || []).filter(c => (c.articles || []).length);
           const mins = n => n ? esc(String(n)) + ' min read' : '';
           const lr = latestRead(cats), first = lr.cat, latest = lr.art;
+          // 2026-12-08: the plain line under an English title (the first sentence of its description), and the latest read not listed again
+          const plain = (a, cls) => { const d = String((a && a.description) || '').replace(/\s+/g, ' ').trim(); if (!d) return ''; const m = d.match(/^(.{30,}?[.?!])(?:\s|$)/); return `<span class="${cls}" translate="no">${esc(m ? m[1] : d)}</span>`; };
           const cover = `<button type="button" class="pb-cover" data-file="${esc(latest.file || '')}" onclick="openArticle(this.dataset.file)">`
             + (first.banner ? `<img class="pb-img" src="${esc(first.banner)}" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">` : '')
             + `<span class="pb-scrim" aria-hidden="true"></span><span class="pb-body"><span class="pb-eb">Latest · ${esc(first.title || '')}</span>`
-            + `<span class="pb-title">${esc(latest.title || '')}</span><span class="pb-min">${mins(latest.readMins)}</span></span></button>`;
+            + `<span class="pb-title">${esc(latest.title || '')}</span>${plain(latest, 'pb-dek')}<span class="pb-min">${mins(latest.readMins)}</span></span></button>`;
           const sections = cats.map(c => {
-            const n = c.articles.length;
-            const rows = c.articles.map(a => `<button type="button" class="pb-row" data-file="${esc(a.file || '')}" onclick="openArticle(this.dataset.file)"><span class="sr-b"><span class="sr-name">${esc(a.title || '')}</span><span class="sr-meta">${mins(a.readMins)}</span></span><span class="sr-go" aria-hidden="true">›</span></button>`).join('');
-            return `<div class="lib-sec"><span class="lib-sec-t">${esc(c.title || '')}</span><span class="lib-sec-n">${n} ${n === 1 ? 'read' : 'reads'}</span></div><div class="pb-list">${rows}</div>`;
+            const list = c.articles.filter(a => a !== latest), n = list.length;
+            if (!n) return '';
+            const rows = list.map(a => `<button type="button" class="pb-row" data-file="${esc(a.file || '')}" onclick="openArticle(this.dataset.file)"><span class="sr-b"><span class="sr-name">${esc(a.title || '')}</span>${plain(a, 'sr-for pb-dek')}<span class="sr-meta">${mins(a.readMins)}</span></span><span class="sr-go" aria-hidden="true">›</span></button>`).join('');
+            return `<div class="lib-sec"><span class="lib-sec-t">${esc(c.title || '')}</span><span class="lib-sec-n">${n} ${n === 1 ? 'article' : 'articles'}</span></div><div class="pb-list">${rows}</div>`;
           }).join('');
           const want = '<p class="pb-lead">Articles from me</p>' + cover + sections;
           const tmp = document.createElement('div'); tmp.innerHTML = want;
