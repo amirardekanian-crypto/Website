@@ -132,7 +132,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     t.check(`${tag} readiness: no sideways scroll and every control is 44 px`, rr.over <= 0 && (await small(p, '#readiness-overlay .readiness-modal')).length === 0, rr.over);
     const rk = await p.evaluate(() => { const o = document.querySelector('#readiness-overlay .readiness-opt'), q = document.querySelector('.readiness-q-text'), sk = [...document.querySelectorAll('#readiness-overlay button')].find(b => /skip for today/i.test(b.textContent));
       return { keyH: Math.round(o.getBoundingClientRect().height), keyBg: getComputedStyle(o).backgroundColor, qFont: getComputedStyle(q).fontFamily, qCase: getComputedStyle(q).textTransform, skip: !!sk, qs: document.querySelectorAll('.readiness-q').length }; });
-    t.check(`${tag} readiness: five green-titled questions, keys of 48 px or more, Skip for today`, rk.qs === 5 && rk.keyH >= 48 && /Barlow Condensed/.test(rk.qFont) && rk.qCase === 'uppercase' && rk.skip && rk.keyBg === (dark ? ROW_DARK : WHITE), JSON.stringify(rk));
+    t.check(`${tag} readiness: three green-titled questions, keys of 48 px or more, Skip for today`, rk.qs === 3 && rk.keyH >= 48 && /Barlow Condensed/.test(rk.qFont) && rk.qCase === 'uppercase' && rk.skip && rk.keyBg === (dark ? ROW_DARK : WHITE), JSON.stringify(rk));
     await p.evaluate(() => { const q = document.querySelectorAll('.readiness-q'); for (let i = 0; i < 3; i++) q[i].querySelectorAll('.readiness-opt')[i + 1].click(); });
     await p.waitForTimeout(250);
     await shot(p, `sheet-readiness-${file}`);
@@ -261,20 +261,20 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     await p.evaluate(() => openReadiness('1')); await p.waitForTimeout(250);
     const state = () => p.evaluate(() => { const b = document.getElementById('readiness-begin'); return { t: b.textContent.trim(), dis: b.disabled, bg: (c => { if (c.backgroundImage === 'none') return c.backgroundColor; const e = document.createElement('i'); e.style.backgroundImage = 'var(--btn)'; document.body.appendChild(e); const v = getComputedStyle(e).backgroundImage; e.remove(); return c.backgroundImage === v ? 'BTN' : c.backgroundImage; })(getComputedStyle(b)) }; });
     let s = await state();
-    t.check(`readiness ${tag}: starts "0 of 5 answered", disabled and grey`, s.t === '0 of 5 answered' && s.dis && s.bg === (dark ? 'rgb(32, 32, 32)' : SAND), JSON.stringify(s));
+    t.check(`readiness ${tag}: starts "0 of 3 answered", disabled and grey`, s.t === '0 of 3 answered' && s.dis && s.bg === (dark ? 'rgb(32, 32, 32)' : SAND), JSON.stringify(s));
     const qs = await p.$$('.readiness-q');
-    for (let i = 0; i < 4; i++) await (await qs[i].$$('.readiness-opt'))[2].click();
+    for (let i = 0; i < 2; i++) await (await qs[i].$$('.readiness-opt'))[2].click();
     s = await state();
-    t.check(`readiness ${tag}: "4 of 5 answered" after four`, s.t === '4 of 5 answered' && s.dis, JSON.stringify(s));
+    t.check(`readiness ${tag}: "2 of 3 answered" after two`, s.t === '2 of 3 answered' && s.dis, JSON.stringify(s));
     await p.waitForTimeout(250);
     const sel = await p.evaluate(() => { const o = document.querySelector('.readiness-q .readiness-opt.selected'), n = o.querySelector('.readiness-opt-num'); return { bg: getComputedStyle(o).backgroundColor, num: getComputedStyle(n).color, one: document.querySelectorAll('.readiness-q:first-child .readiness-opt.selected').length }; });
     t.check(`readiness ${tag}: the chosen key is the day's selected green (--mark), its number white, one per question`, sel.bg === (dark ? MARK_DARK : GREEN) && sel.num === WHITE && sel.one === 1, JSON.stringify(sel));
-    await (await qs[4].$$('.readiness-opt'))[3].click();
+    await (await qs[2].$$('.readiness-opt'))[3].click();
     s = await state();
     t.check(`readiness ${tag}: "Begin session ▶", enabled, the primary green`, /begin session/i.test(s.t) && !s.dis && s.bg === 'BTN', JSON.stringify(s));
     await p.click('#readiness-begin'); await p.waitForTimeout(300);
     const b = await p.evaluate(() => ({ shown: document.getElementById('readiness-overlay').classList.contains('visible'), r: JSON.parse(localStorage.getItem(readinessKey('1')) || 'null') }));
-    t.check(`readiness ${tag}: Begin closes it, starts the clock and stores the five answers`, !b.shown && await started() && b.r && !b.r.skipped && b.r.sleep === 3 && b.r.overall === 4 && b.r.stress === 3, JSON.stringify(b));
+    t.check(`readiness ${tag}: Begin closes it, starts the clock and stores the three answers`, !b.shown && await started() && b.r && !b.r.skipped && b.r.sleep === 3 && b.r.soreness === 4 && b.r.stress === undefined && b.r.overall === undefined, JSON.stringify(b));
     t.check(`readiness ${tag}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }

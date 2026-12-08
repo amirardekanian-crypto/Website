@@ -471,6 +471,28 @@ const ANSWERS = [{ sleep: 4, energy: 4, stress: 4, overall: 4, soreness: 3 }, { 
   { sleep: '4', energy: '4', stress: '3', overall: '2' }, { sleep: 2.5, energy: 3, stress: 3.5, overall: 4 }, { skipped: true, sleep: 4, energy: 4, stress: 4, overall: 4 }, {}, null, undefined,
   { sleep: null, energy: 4, stress: 4, overall: 4 }, { sleep: 'x', energy: 4, stress: 4, overall: 4 }, { sleep: 4, energy: 4, stress: 4, overall: 4, composite: 1 }];
 run('check-in score (readinessS)', () => ANSWERS.forEach(r => same('readinessS vs readinessSC', r, A_USUAL.readinessS(r), D_USUAL.readinessSC(r))));
+// REC-2 (2026-12-08): S is sleep and energy only; red at sleep or energy 1 (not stress or overall); amber 1.0 under the athlete's usual.
+// A new check-in has three answers; an old one still carries stress and overall, which now change nothing.
+run('check-in verdict (readinessPlan), REC-2 sleep + energy', () => {
+  const A_PLAN = sandbox('var HIST = null;', ['READY_AMBER_S', 'READY_FOUR', 'READY_BASE_N'].map(k => lineSrc(A_SRC, 'const ' + k, 'program.html')).concat(fromA('readinessS', 'readinessPlan')), ['readinessS', 'readinessPlan']);
+  const CASES = [
+    ['a new 3-answer check-in', { sleep: 4, energy: 4, soreness: 3 }, null, 'green', 4],
+    ['an old 5-answer check-in, same S', { sleep: 4, energy: 4, soreness: 3, stress: 1, overall: 1 }, null, 'green', 4],
+    ['red by sleep 1', { sleep: 1, energy: 5, soreness: 5 }, null, 'red', 3],
+    ['red by energy 1', { sleep: 5, energy: 1, soreness: 5 }, null, 'red', 3],
+    ['not red when only stress is 1 (old row)', { sleep: 4, energy: 4, soreness: 4, stress: 1, overall: 4 }, null, 'green', 4],
+    ['not red when only overall is 1 (old row)', { sleep: 4, energy: 4, soreness: 4, stress: 4, overall: 1 }, null, 'green', 4],
+    ['amber by the 1.0 gap (S 3 against a usual of 4)', { sleep: 3, energy: 3, soreness: 4 }, 4, 'amber', 3],
+    ['not amber at 0.75 under the usual (S 3.25 against 4)', { sleep: 3, energy: 3.5, soreness: 4 }, 4, 'green', 3.25],
+    ['amber at S 2.5', { sleep: 2, energy: 3, soreness: 4 }, null, 'amber', 2.5],
+    ['red at S 2.0', { sleep: 2, energy: 2, soreness: 4 }, null, 'red', 2],
+  ];
+  CASES.forEach(([label, r, base, level, score]) => {
+    const got = A_PLAN.readinessPlan(r, base);
+    expect('readinessPlan: ' + label, { r, base }, { level: got.level, score: got.score }, { level, score });
+    same('readinessS vs readinessSC: ' + label, r, A_USUAL.readinessS(r), D_USUAL.readinessSC(r));
+  });
+});
 // The usual: the app reads the phone's history (newest first, each row's `ready`); the dashboard is handed the scores newest first.
 const HISTORIES = [[], [4], [4, 4, 4, 4], [4, 4, 4, 4, 4], [3, 4, 5, 3, 4, 5], [1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 5, 5, 5, 5], [5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1],
   [2.5, 3.25, 4, 4.75, 3], [4, 4, 4, 4, 4, 4, 4, 4, 4, 4], [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1], [3, 3, 3, 3, 3.5]];
@@ -641,6 +663,7 @@ run('check-in line round trip', () => {
   const rnd = n => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return 1 + (seed % n); };
   for (let i = 0; i < 300; i++) {
     const ans = { sleep: rnd(5), energy: rnd(5), soreness: rnd(5), stress: rnd(5), overall: rnd(5) };
+    if (i % 2) { delete ans.stress; delete ans.overall; }   // a check-in since 2026-12-08 has three answers; the odd rounds are those, the even ones an old five-answer row
     const base = i % 3 === 0 ? null : 2 + (rnd(30) / 10);
     const plan = A_RD.readinessPlan(ans, base);
     const r = Object.assign({ timestamp: '2026-10-10T08:00:00.000Z', composite: 3, skipped: false }, ans, plan, { asWritten: i % 7 === 0 });

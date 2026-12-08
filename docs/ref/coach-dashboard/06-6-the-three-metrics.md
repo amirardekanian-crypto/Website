@@ -26,11 +26,11 @@ load. It comes back when those are filled in or are more than 4 weeks old. On th
 ### Readiness
 
 The athlete's check-in, scored out of 5 **the way their app scores it** (REC-2), **higher = fresher**. The score is the mean of
-sleep, energy, stress and how ready they feel (soreness is asked, but it only moves impact work, so it is left out), and
+sleep and energy (soreness is asked, but it only moves impact work, so it is left out; since 2026-12-08, REC-2, stress and how ready they feel are no longer asked, and an old check-in's answers to them are ignored), and
 **their usual is the mean of their last ten earlier scores, once they have five**. A 2/5 therefore reads as *"down from their
 usual 4.1"* rather than against a generic cutoff. The app stores both with the check-in (`score`, `base`; `base` is null while
 they had fewer than five) and the dashboard shows what was stored. A check-in from before 2026-09-26, or one imported from an
-email, has neither, so the score is worked out from the four answers and the usual from the check-ins before it, by the same
+email, has neither, so the score is worked out from the sleep and energy answers and the usual from the check-ins before it, by the same
 rule (`readinessSC()` and `usualC()` are the twins of `readinessS()` and `readinessBase()` in `program.html`; `scripts/check_twins.js`
 runs both on the same check-ins).
 

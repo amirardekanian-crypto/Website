@@ -4998,16 +4998,16 @@ function acwrZone(r) {
   return { label: 'Low load', cls: 'amber' };
 }
 // The check-in as the athlete's app scores it (REC-2, 2026-09-26; audit TWIN-3 and TODAY-11, fixed 2026-10-11): the score S is the mean of
-// sleep, energy, stress and how ready they feel (soreness is left out: it only moves impact work), and their "usual" is the mean of
+// sleep and energy (soreness is left out: it only moves impact work; stress and how ready they feel stopped being asked on 2026-12-08, REC-2), and their "usual" is the mean of
 // their last ten scores BEFORE this one, once there are five. readinessS() and readinessBase() in program.html are the twins;
 // scripts/check_twins.js runs both on the same check-ins. The chart used to plot the old composite (soreness in, how ready they feel
 // out) against an all-time mean, so it could disagree with the number above it, which reads the app's own verdict.
-const READY_FOUR_C = ['sleep', 'energy', 'stress', 'overall'];
+const READY_FOUR_C = ['sleep', 'energy'];   // name kept as the twin of READY_FOUR; the two signals of S
 const READY_BASE_N_C = 10, READY_BASE_MIN_C = 5;
 function readinessSC(r) {
   if (!r || r.skipped) return null;
   const v = READY_FOUR_C.map(k => Number(r[k]));
-  return v.every(x => x >= 1 && x <= 5) ? v.reduce((a, b) => a + b, 0) / 4 : null;
+  return v.every(x => x >= 1 && x <= 5) ? v.reduce((a, b) => a + b, 0) / v.length : null;
 }
 function usualC(scoresNewestFirst) {
   const last = scoresNewestFirst.slice(0, READY_BASE_N_C);
@@ -5354,7 +5354,7 @@ function scoreReadyChartC(m) {
 }
 function scoreReadyC(m) {
   const r = m.readiness, lp = m.latestPlan;
-  const how = 'Their check-in before each session: sleep, energy, stress and how ready they feel, each 1 to 5. Higher is fresher, as the athlete\'s app scores it. Usual = the average of their last 10.';
+  const how = 'Their check-in before each session: sleep and energy, each 1 to 5. Higher is fresher, as the athlete\'s app scores it. Usual = the average of their last 10.';
   if (!r) return scoreCardC('a-score-ready', 'pulse', 'Readiness', scoreVerdictC('No check-ins yet', 'a-mut', 'minus'),
     '<p class="a-none">No readiness check-ins yet.</p>', 'Their check-ins show here once they answer the one before a session.', how);
   const LV = { green: ['Normal', 'a-good', 'check'], amber: ['Lower day', 'a-watch', 'down'], red: ['Short day', 'a-miss', 'down'] };
@@ -6948,20 +6948,18 @@ function planLabelC(rd) {
   return bits.join(' · ') + (rd.asWritten ? ' (trained as written)' : '');
 }
 // A run of low days is Amir's call, not the app's (REC-2): 3 of the last 5 answered
-// check-ins (in the last 3 weeks) on a lower or short day, or stress 2 or lower on 3 of 5.
-// Levels come from the athlete's app since 2026-09-26; older check-ins count for stress.
+// check-ins (in the last 3 weeks) on a lower or short day. The "stress 2 or lower on 3 of 5" clause went on 2026-12-08
+// (the check-in no longer asks stress). Levels come from the athlete's app since 2026-09-26.
 const LOW_RUN_DAYS = 21;
 function lowRunOf(sessions) {
   const cut = addDays(todayKey(), -LOW_RUN_DAYS);
   const rs = (sessions || []).filter(s => s.completed_on && s.completed_on >= cut)
     .sort((x, y) => String(y.completed_on).localeCompare(String(x.completed_on)))
-    .map(s => jparse(s.readiness)).filter(r => r && typeof r === 'object' && !r.skipped && r.stress != null)
+    .map(s => jparse(s.readiness)).filter(r => r && typeof r === 'object' && !r.skipped && (r.level || (r.sleep != null && r.energy != null)))
     .slice(0, 5);
   if (rs.length < 3) return '';
   const low = rs.filter(r => r.level === 'amber' || r.level === 'red').length;
-  const stressed = rs.filter(r => Number(r.stress) <= 2).length;
   if (low >= 3) return `${low} of the last ${rs.length} check-ins were lower days`;
-  if (stressed >= 3) return `stress 2 or lower on ${stressed} of the last ${rs.length} check-ins`;
   return '';
 }
 
@@ -7939,7 +7937,7 @@ function workDayCard(athleteId, pd, dayNum, sessions, lib, defaultOpen) {
     else if (bigMark) metaBits.push(bigMark.trim());
     if (s.session_rpe != null && s.duration_min != null) metaBits.push(aChip('load ' + (s.session_rpe * s.duration_min), '', 'load'));
     const rd = jparse(s.readiness);
-    // The score the athlete's app judged the day on (sleep, energy, stress and overall) when it stored one, so the number beside "lower
+    // The score the athlete's app judged the day on (sleep and energy) when it stored one, so the number beside "lower
     // day" is the one that made it lower; a check-in from before 2026-09-26 or an imported email has only the composite.
     const rdNum = rd && !rd.skipped ? (typeof rd.score === 'number' ? round1(rd.score) : rd.composite) : null;
     if (rdNum != null) metaBits.push(aChip('readiness ' + rdNum + '/5', '', 'heart'));
@@ -9236,9 +9234,10 @@ function parseSessionEmail(text) {
   if (/^\(?none\)?$/i.test(note)) note = '';
   const who = grab(/^\s*Athlete:?[ \t]*\n?[ \t]*([^\n]+)/m);
   let readiness = null;
-  const oneLine = t.match(/Composite\s+([\d.]+)\/5\s*·\s*Sleep\s+(\d+)\s*·\s*Energy\s+(\d+)\s*·\s*Soreness\s+(\d+)\s*·\s*Stress\s+(\d+)\s*·\s*Overall\s+(\d+)/i);
+  const oneLine = t.match(/Composite\s+([\d.]+)\/5\s*·\s*Sleep\s+(\d+)\s*·\s*Energy\s+(\d+)\s*·\s*Soreness\s+(\d+)(?:\s*·\s*Stress\s+(\d+)\s*·\s*Overall\s+(\d+))?/i);
   if (oneLine) {
-    readiness = { composite: Number(oneLine[1]), sleep: +oneLine[2], energy: +oneLine[3], soreness: +oneLine[4], stress: +oneLine[5], overall: +oneLine[6] };
+    readiness = { composite: Number(oneLine[1]), sleep: +oneLine[2], energy: +oneLine[3], soreness: +oneLine[4] };
+    if (oneLine[5] != null) { readiness.stress = +oneLine[5]; readiness.overall = +oneLine[6]; }   // an email from before 2026-12-08
   } else if (/Readiness[^\n]*skipped/i.test(t)) {
     readiness = { skipped: true };
   } else {
@@ -9255,8 +9254,8 @@ function parseSessionEmail(text) {
   if (readiness && !readiness.skipped) {
     const plan = parseCheckinPlan(t);
     if (plan) {
-      const four = [readiness.sleep, readiness.energy, readiness.stress, readiness.overall].map(Number);
-      Object.assign(readiness, plan, four.every(x => x >= 1 && x <= 5) ? { score: Math.round(four.reduce((a, b) => a + b, 0) / 4 * 100) / 100 } : {});
+      const two = [readiness.sleep, readiness.energy].map(Number);   // S is sleep and energy (REC-2, 2026-12-08)
+      Object.assign(readiness, plan, two.every(x => x >= 1 && x <= 5) ? { score: Math.round(two.reduce((a, b) => a + b, 0) / 2 * 100) / 100 } : {});
     }
   }
   return { day, focus, status, session_rpe: rpeM ? rpeM[1] : '', duration_min: durM ? durM[1] : '', readiness, day_note: note, summary, who };

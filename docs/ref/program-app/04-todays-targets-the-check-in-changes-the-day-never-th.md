@@ -8,7 +8,7 @@ off in their notes.
   stored in the same `<id>_readiness_<day>` object: `{ level: green|amber|red, sore: ''|half|skip,
   drop, score, base, asWritten }`. The session record carries it to the server, so coach.html, the
   email and a reload all read what the athlete was shown; nothing recomputes it later.
-  `score` (S) is the mean of sleep, energy, stress and overall; `base` (B) is the athlete's own mean
+  `score` (S) is the mean of sleep and energy (see the 2026-12-08 note below); `base` (B) is the athlete's own mean
   S over their last 10 answered check-ins, once there are 5, from `get_my_history()`'s `ready`
   (**`supabase/stage40_history_readiness.sql`**). The old `composite` is untouched.
   The emailed report carries the verdict as a `Today: …` line (`readinessPlanLine()`), and coach.html's
@@ -58,7 +58,8 @@ off in their notes.
 - **coach.html** shows *lower day* / *short day* / *sore* on the session, prints the prescribed RPE as
   `RPE 7 → 6 that day`, judges the sets against that, leaves excused work out of *not done*, and
   lists **a run of low days** under Needs you: 3 of the last 5 check-ins (within 3 weeks) on a
-  lower or short day, or stress 2 or lower on 3 of 5. That run is Amir's call, never the app's.
+  lower or short day (the stress clause went on 2026-12-08). That run is Amir's call, never the app's.
+- **2026-12-08 (REC-2): the check-in asks sleep, energy and soreness.** S is sleep and energy; the amber gap is 1.0 (was 0.75); red is S 2.0 or lower, or sleep or energy at 1. Stress and overall are no longer asked (`READINESS_QUESTIONS` holds three, `READINESS_CORE` is sleep, energy, soreness; the composite is the mean of those three). Old check-ins keep their stress/overall answers and stay readable everywhere; their S is now sleep and energy too, and a stored `score` stays as it was stored. The emailed Readiness field ends at Soreness for a new check-in; coach.html's email import reads it with or without the two.
 - Found while testing: a running session's **Guided** button was clay text on a clay fill, a blank
   block, for the whole session. Fixed in the same change.
 

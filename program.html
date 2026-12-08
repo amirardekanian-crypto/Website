@@ -192,7 +192,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=80"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=81"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -2979,7 +2979,7 @@
   .sp-sec { display: block; margin: 0; }
   .sp-court { margin: 10px 0 0; font: 400 var(--fs-lead)/1.45 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
 
-  /* 8. The readiness check: the five questions as green section titles, the answers as the day's keys (white, edged, 10 px corners; the chosen one
+  /* 8. The readiness check: the questions as green section titles, the answers as the day's keys (white, edged, 10 px corners; the chosen one
      --mark, the day's selected key), the label under each number as before, Begin as the primary green button (grey and counting until every
      question is answered), Skip for today as quiet text. */
   .readiness-questions { margin-top: 2px; }
@@ -13794,7 +13794,7 @@ const APP_GUIDE = [
   { icon: 'activity', key: 'rpe', title: 'Effort & Tempo',
     body: `<p><strong>Effort.</strong> How hard it was, out of 10. 10 means no reps left. 8 means two left. 7 means about three left.</p><p><strong>Tempo</strong> = the speed of each rep. The card shows how long the lowering takes, like <strong>Down 3 s</strong>. The whole tempo is written as 3 or 4 numbers like <strong>3-1-1</strong> or <strong>3-1-1-0</strong>: down, pause, up, and sometimes a pause at the top. Example for a squat: 3 sec down, 1 sec pause at the bottom, 1 sec up, 0 sec pause at the top.</p>` },
   { icon: 'mindset', title: 'The readiness check',
-    body: `<p>Before a session, a quick <strong>readiness check</strong> pops up: five questions (1–5) on sleep, energy, soreness, stress, and how ready you feel overall. It takes about ten seconds.</p><p>Answer honestly. There are no right answers. On a lower day the app changes <strong>today's targets</strong>, never your programme: every effort 1 lower (never below 6), and on a really rough day the session is just the warm-up, your first power move and your first main lift, with the rest optional. Sore? Jumps and landings are halved, or skipped if it's bad. A line at the top of the session says what changed, and <strong>Train as written</strong> puts it all back. It also tells me how you're walking in, so I can adjust your <em>next</em> week. Skip it and I'm coaching with less information.</p>` },
+    body: `<p>Before a session, a quick <strong>readiness check</strong> pops up: three questions (1–5) on sleep, energy and soreness. It takes about ten seconds.</p><p>Answer honestly. There are no right answers. On a lower day the app changes <strong>today's targets</strong>, never your programme: every effort 1 lower (never below 6), and on a really rough day the session is just the warm-up, your first power move and your first main lift, with the rest optional. Sore? Jumps and landings are halved, or skipped if it's bad. A line at the top of the session says what changed, and <strong>Train as written</strong> puts it all back. It also tells me how you're walking in, so I can adjust your <em>next</em> week. Skip it and I'm coaching with less information.</p>` },
   { icon: 'edit', title: 'Logging your sets',
     body: `<p>A closed exercise shows its numbers on one line, like <strong>4 × 6 · Effort 7/10 · Down 3 s · Rest 2 min 30 s</strong> (sets × reps, the effort target, how long the lowering takes, the rest), my green pill when there's a grip or an intention, and a small orange dot when I've left you a <strong>Coach's Note</strong>. Its big number on the left turns solid green once it's done. The small arrow next to its name means it opens, and the <strong>i</strong> after it is its info.</p><p>Tap it to open it (tap its name again to close it): its numbers go big in the green top, then my note, then <strong>How to do it</strong> (the video when there is one, what you need, the steps, then the cues), then Your history on an exercise you've done before, then your sets. How to do it opens by itself the first time you meet an exercise and is folded after that. The ▶ on it means there is a video. If the video won't play on your phone, tap <strong>Open in YouTube</strong> under it.</p><p>Every set is already written for you: the <strong>reps</strong> box shows the number I prescribed.</p><p>Put in the weight you used, then <strong>tap the circle</strong> when the set is done. A jump, a hold or a bodyweight move has no kg box. Once you've logged a weight on an exercise, it keeps one. That one tap means "done as written". On a hold, like a plank, the circle times it for you: tap it and the hold timer fills the screen, big enough to read from the floor. Get set during 3-2-1, then it counts down and ticks the set at 0. <strong>Stop</strong> or <strong>✕</strong> stops it. On a hold done each side, it waits after the first side: get set on the other side and tap <strong>Start side 2</strong>. Did fewer (or more)? Type what you actually did: it turns orange, and I see it.</p><p>The small <strong>kg</strong> at the top of the weight boxes, or inside each box on a superset, is the unit. Some machines show pounds, and some show no weight at all. Tap it and pick <strong>kg</strong>, <strong>lb</strong> or <strong>plates</strong>. For plates, count the stack and type that number. Pick it once on an exercise and it stays that way next time. Picked the wrong one? Tap <strong>Undo</strong> in the note that shows.</p><p>An empty weight box shows last time's weight in grey, under a small <em>LAST</em>. That is only a reminder: it is not saved until you type a number. A weight you type fills the empty sets below it, so one number in set 1 does the lot. If a weight is far above your numbers for that lift, the circle asks once first: tap it again to keep it.</p><p>Once a set is ticked, <strong>How hard?</strong> opens under it. Tap your RPE, 6 to 10. It folds into a small tag you can tap to change, and tapping the number you picked clears it. A superset or circuit asks once a round, with the same buttons.</p><p>When the last set has its RPE, the card folds into one small line of what you did, and the next exercise opens.</p><p>A <strong>warm-up</strong> is a short list: tap a movement for its steps and cues, ▶ plays its video (with <strong>Open in YouTube</strong> under the player if it won't play), and <strong>tap the circle</strong> on the right when it's done. A superset or circuit has <strong>a circle for each round</strong> under its movements: tick each round as you finish it. In a superset or circuit each movement's cues stay open, and <strong>How to do it</strong> under them shows its steps (and its video, when the line starts with ▶).</p><p>In <strong>Guided</strong> mode you log each set on the rest screen, while you rest: the weight, the reps and your RPE. Supersets and circuits come round by round.</p><p>Under the sets, <strong>Note</strong> sits on the left and <strong>Rest ⏱</strong> on the right. The <strong>Note</strong> is for today's session: I get it with this session only, and it stays in your history. Tap <strong>Your history</strong> on the open exercise to read it.</p>` },
   { icon: 'tracking', key: 'guided', title: 'Guided mode',
@@ -26132,16 +26132,14 @@ function initTimers() {
 
 // ── Readiness check ──
 // 1–5 self-report, 5 = best/freshest for EVERY item (direction never flips, so
-// the coach can read scores at a glance). The first four feed the composite; the
-// fifth ("overall") is a standalone gut-check and is excluded from composite.
+// the coach can read scores at a glance). Three questions since 2026-12-08 (REC-2): sleep,
+// energy, soreness. Stress and "overall" were dropped; old check-ins keep their answers.
 const READINESS_QUESTIONS = [
   { key: 'sleep',    text: 'How well did you sleep last night?',   labels: ['Very poor', 'Poor', 'OK', 'Good', 'Excellent'] },
   { key: 'energy',   text: 'How are your energy levels right now?', labels: ['Exhausted', 'Tired', 'OK', 'Good', 'Very fresh'] },
   { key: 'soreness', text: 'How sore are your muscles today?',      labels: ['Very sore', 'Sore', 'Mild', 'Slight', 'None'] },
-  { key: 'stress',   text: "How's your stress / mood today?",       labels: ['Very stressed', 'Stressed', 'Neutral', 'Good', 'Great'] },
-  { key: 'overall',  text: 'Overall, how ready do you feel?',       labels: ['Not ready', 'Bit off', 'OK', 'Good', 'Fully ready'] },
 ];
-const READINESS_CORE = ['sleep', 'energy', 'soreness', 'stress'];
+const READINESS_CORE = ['sleep', 'energy', 'soreness'];
 function readinessKey(day) { return ATHLETE_ID + '_readiness_' + day; }
 function loadReadiness(day) {
   try { return JSON.parse(localStorage.getItem(readinessKey(day))) || null; } catch (e) { return null; }
@@ -26153,23 +26151,24 @@ function loadReadiness(day) {
 // is answered, and stored with it ({ level, sore, drop, score, base, asWritten }), so the
 // session record, coach.html and a reload all read the same answer and nothing
 // recomputes it later with different history.
-//   score (S): the mean of sleep, energy, stress and overall. Soreness barely tracks
-//     them (r .12 to .28 across 348 check-ins), so it only ever moves impact work.
+//   score (S): the mean of sleep and energy (since 2026-12-08; stress and overall are no
+//     longer asked, and an old check-in's are ignored). Soreness barely tracks them
+//     (r .12 to .28 across 348 check-ins), so it only ever moves impact work.
 //   base (B): the athlete's own mean S over their last 10 answered check-ins, once there
 //     are 5 (get_my_history's `ready`, stage40).
-//   amber: S 2.5 or lower, or at least 0.75 under B. Every RPE 1 lower (drop), never below 6.
-//   red: S 2.0 or lower, or any of the four at 1. Amber, and the session is the warm-up,
+//   amber: S 2.5 or lower, or at least 1.0 under B. Every RPE 1 lower (drop), never below 6.
+//   red: S 2.0 or lower, or sleep or energy at 1. Amber, and the session is the warm-up,
 //     the first power move and the first primary lift; the rest is optional (redDayCore()).
 //   sore: soreness 2 or lower, on any level: jumps and landings at half the sets, at least
 //     one; at 1, skipped. Lifts are unchanged: RPE already regulates a sore muscle.
 // The athlete can always train as written (asWritten), and that choice is kept and sent.
-const READY_AMBER_S = 2.5, READY_RED_S = 2.0, READY_BASE_GAP = 0.75;
+const READY_AMBER_S = 2.5, READY_RED_S = 2.0, READY_BASE_GAP = 1.0;
 const READY_BASE_N = 10, READY_BASE_MIN = 5, RPE_FLOOR = 6;
-const READY_FOUR = ['sleep', 'energy', 'stress', 'overall'];
+const READY_FOUR = ['sleep', 'energy'];   // name kept for check_twins.js; the two signals of S since REC-2 (2026-12-08)
 function readinessS(r) {
   if (!r || r.skipped) return null;
   const v = READY_FOUR.map(k => Number(r[k]));
-  return v.every(x => x >= 1 && x <= 5) ? v.reduce((a, b) => a + b, 0) / 4 : null;
+  return v.every(x => x >= 1 && x <= 5) ? v.reduce((a, b) => a + b, 0) / v.length : null;
 }
 // Newest first, from the phone's copy of the server history; today's own check-in is not
 // in it yet. Null until there are READY_BASE_MIN answered check-ins to go on.
@@ -26255,14 +26254,13 @@ function beginSession() {
   const day = _readinessDay;
   if (day == null) return;
   const core = READINESS_CORE.map(k => _readinessSel[k]);
+  // composite = the mean of the three answers asked (sleep, energy, soreness); S in readinessS is sleep and energy only.
   const composite = Math.round((core.reduce((a, b) => a + b, 0) / core.length) * 100) / 100;
   const readiness = {
     timestamp: new Date().toISOString(),
     sleep: _readinessSel.sleep,
     energy: _readinessSel.energy,
     soreness: _readinessSel.soreness,
-    stress: _readinessSel.stress,
-    overall: _readinessSel.overall,
     composite,
     skipped: false,
   };
@@ -26283,7 +26281,7 @@ function skipReadiness() {
   if (day == null) return;
   const readiness = {
     timestamp: new Date().toISOString(),
-    sleep: null, energy: null, soreness: null, stress: null, overall: null,
+    sleep: null, energy: null, soreness: null,
     composite: null, skipped: true,
   };
   const yday = ydayActs();
@@ -27609,8 +27607,9 @@ function buildSessionData(day) {
       readinessSummary = `Readiness (at start) — composite ${readiness.composite}/5:\n${lines}`;
       readinessField =
         `Composite ${readiness.composite}/5 · Sleep ${readiness.sleep} · ` +
-        `Energy ${readiness.energy} · Soreness ${readiness.soreness} · ` +
-        `Stress ${readiness.stress} · Overall ${readiness.overall}`;
+        `Energy ${readiness.energy} · Soreness ${readiness.soreness}` +
+        // a check-in answered before 2026-12-08 (same day, still on the phone) may carry the two retired answers
+        (readiness.stress != null ? ` · Stress ${readiness.stress} · Overall ${readiness.overall}` : '');
       // What the check-in changed today (REC-2). AFTER the answers: coach.html's email
       // import reads the first "sore…: n" it meets, which must stay the soreness answer.
       const planLine = readinessPlanLine(readiness);

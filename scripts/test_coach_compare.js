@@ -470,8 +470,8 @@ console.log('12. email import: the check-in line');
   const ses = (day, rd) => ({ completed_on: day, readiness: rd });
   const d = n => '2026-09-' + String(n).padStart(2, '0');
   is(readinessSC(ans(4, 4, 4, 4, 1)), 4, 'the score leaves soreness out (the composite would say 3.25)');
-  is(readinessSC(ans(5, 5, 1, 1, 5)), 3, 'the score counts how ready they feel and stress');
-  is([readinessSC({ skipped: true, sleep: 4, energy: 4, stress: 4, overall: 4 }), readinessSC(null), readinessSC({ sleep: 4, energy: 4, stress: 4 }), readinessSC({ sleep: 0, energy: 4, stress: 4, overall: 4 })], [null, null, null, null], 'a skipped, empty, incomplete or out-of-range check-in has no score');
+  is(readinessSC(ans(5, 5, 1, 1, 5)), 5, 'the score is sleep and energy only (REC-2, 2026-12-08): stress and overall on an old check-in change nothing');
+  is([readinessSC({ skipped: true, sleep: 4, energy: 4, stress: 4, overall: 4 }), readinessSC(null), readinessSC({ sleep: 4, stress: 4 }), readinessSC({ sleep: 0, energy: 4, stress: 4, overall: 4 })], [null, null, null, null], 'a skipped, empty, incomplete or out-of-range check-in has no score');
   is([usualC([4, 4, 4, 4]), usualC([4, 4, 4, 4, 3])], [null, 3.8], 'their usual needs five check-ins');
   is(usualC([5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1]), 5, 'their usual is the last ten, newest first');
   // an older or imported check-in (no score, no base): both are worked out, the way the app would have
@@ -486,7 +486,7 @@ console.log('12. email import: the check-in line');
   is(readinessSeries(legacy.slice(0, 5).concat([ses(d(6), ans(4, 4, 4, 4, 3, { score: 4, base: null }))]))[5].base, null, 'a stored `base: null` (fewer than five at the time) stays null');
   is(readinessSeries(legacy.slice(0, 5).concat([ses(d(6), ans(4, 4, 4, 4, 3, { score: 4, base: '3.9' }))]))[5].base, null, 'a stored usual that is not a number is no usual');
   // a skipped or unreadable check-in is not a point and does not disturb the others; a JSON string is read
-  const mixed = [ses(d(1), JSON.stringify(ans(4, 4, 4, 4, 3))), ses(d(2), { skipped: true }), ses(d(3), null), ses(d(4), ans(3, 3, 3, 3, 3)), ses(d(5), { sleep: 4, energy: 4, stress: 4 }), ses(null, ans(2, 2, 2, 2, 2))];
+  const mixed = [ses(d(1), JSON.stringify(ans(4, 4, 4, 4, 3))), ses(d(2), { skipped: true }), ses(d(3), null), ses(d(4), ans(3, 3, 3, 3, 3)), ses(d(5), { sleep: 4, stress: 4 }), ses(null, ans(2, 2, 2, 2, 2))];
   is(readinessSeries(mixed).map(p => [p.iso, p.v]), [[d(1), 4], [d(4), 3]], 'only answered, dated check-ins are points');
   is(readinessStats([]), null, 'no check-ins: no card');
   is(readinessStats(readinessSeries([ses(d(1), ans(4, 4, 4, 4, 3))])), { baseline: null, latest: 4, delta: null, n: 1 }, 'under five check-ins there is no usual and no delta');

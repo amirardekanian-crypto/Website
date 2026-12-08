@@ -56,14 +56,14 @@ const t = H.checker();
     await p.evaluate(() => openReadiness('1')); await p.waitForTimeout(200);
     const txt = () => p.evaluate(() => { const b = document.getElementById('readiness-begin'); return { t: b.textContent.trim(), dis: b.disabled }; });
     let s = await txt();
-    t.check('readiness: starts "0 of 5 answered", disabled', s.t === '0 of 5 answered' && s.dis, JSON.stringify(s));
+    t.check('readiness: starts "0 of 5 answered", disabled', s.t === '0 of 3 answered' && s.dis, JSON.stringify(s));
     const opts = await p.$$('.readiness-q');
-    for (let i = 0; i < 3; i++) await (await opts[i].$$('.readiness-opt'))[2].click();
+    for (let i = 0; i < 2; i++) await (await opts[i].$$('.readiness-opt'))[2].click();
     s = await txt();
-    t.check('readiness: "3 of 5 answered" after three answers', s.t === '3 of 5 answered' && s.dis, JSON.stringify(s));
-    for (let i = 3; i < 5; i++) await (await opts[i].$$('.readiness-opt'))[2].click();
+    t.check('readiness: "2 of 3 answered" after two answers', s.t === '2 of 3 answered' && s.dis, JSON.stringify(s));
+    for (let i = 2; i < 3; i++) await (await opts[i].$$('.readiness-opt'))[2].click();
     s = await txt();
-    t.check('readiness: "Begin session ▶", enabled, after five', /begin session/i.test(s.t) && !s.dis, JSON.stringify(s));
+    t.check('readiness: "Begin session ▶", enabled, after three', /begin session/i.test(s.t) && !s.dis, JSON.stringify(s));
     await ctx.close();
   }
 

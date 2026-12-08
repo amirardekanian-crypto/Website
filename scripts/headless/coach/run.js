@@ -2548,7 +2548,7 @@ S['readiness-chart'] = async (b) => {
     check(r, 'the big number is the latest check-in\'s score (2.5, not the composite 2.75), against their usual 3.6', /^Readiness Lower day 2\.5 today 3\.6 usual/.test(chart.text), chart.text);
     check(r, 'it says how far under their usual, in the app\'s measure', /-1\.1 vs their usual \(the mean of their last ten check-ins before this one\)/.test(chart.text), chart.text);
     check(r, 'one dot per answered check-in (11) and a dashed line at their usual', chart.dots === 11 && chart.dashed === 1, { dots: chart.dots, dashed: chart.dashed });
-    check(r, 'the legend names the measure the app uses, and the old "Composite per session" wording is gone', /sleep, energy, stress and how ready they feel/.test(chart.text) && /as the athlete's app scores it/.test(chart.text) && !/omposite/.test(chart.text), chart.text);
+    check(r, 'the legend names the measure the app uses, and the old "Composite per session" wording is gone', /sleep and energy, each 1 to 5/.test(chart.text) && /as the athlete's app scores it/.test(chart.text) && !/omposite/.test(chart.text), chart.text);
   }
   check(r, 'the verdict and the chart name the same check-in: 2.5 against their usual 3.6, a lower day', /Readiness Lower day 2\.5 today 3\.6 usual/.test(strip), strip);
   // The day cards: the number beside the verdict is the one that made it.
