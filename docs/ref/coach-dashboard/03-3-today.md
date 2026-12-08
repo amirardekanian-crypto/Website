@@ -127,6 +127,7 @@ grey underneath, and **one button on the right named for what happens**. The nam
 | `lowrun`, `idle` | **Open** | opens their work |
 | `cycle` | **Open cycle** | opens their work |
 | `renew` | **Open file** | opens their File |
+| `words` | **Read their words** | opens their work, where *Their words* is (Players' words, `COACH_DASHBOARD.md` → *18*) |
 | `login` | **Set up login** | opens their File and puts the cursor in the password box (`openAthleteLogin()`) |
 | `signup`, `silent`, `upgrade` | **WhatsApp ↗** | their number as a `wa.me` link in a new tab (`waLink()`); a plain **Open** (their Proof) when there is no number it can open |
 
@@ -136,6 +137,7 @@ Only one reason's button per row, and none is the green primary button: a list o
 |---|---|---|
 | **Stopped with pain — Day N** | A session finished early with the Pain chip (`status` ends "· Pain", `sessionPainStop()`), `coach_status` still `new`, arrived in the last 14 days, note or no note (trust fix 3, 2026-12-07). Clay, first in the row, and kept for a paused athlete. It clears as a note does: opening the day or Mark read | 120+ |
 | **N notes to read** | A session carries a note (the day note, or a note on an exercise), `coach_status` is still `new`, and the note **arrived** in the last 14 days: the day it reached the server (`updated_at`), not the day the athlete trained. A phone that syncs a fortnight late delivers a note that is new to you; filed by its training day it used to land in *older notes* and never reach this list. The newest arrival comes first | 100+ |
+| **Said how Cycle N went: Okay** | A Players' words answer (stage152, `COACH_DASHBOARD.md` → *18. Players' words*) that Amir has not marked read (`coach_read_at` empty). Tone warn when the score is 1-2 (the dot stays grey) | 90 when the score is 1-2, else 40 |
 | **Session not synced** | The phone sent a report for a day that has no `session_history` row, hidden or not (every number here is wrong for them until it is fixed) | 80 |
 | **Run of low days** | A coached athlete's last 5 check-ins (within 3 weeks) hold 3 lower or short days (REC-2; the stress clause was removed 2026-12-08: the run is your call, never the app's) | 70 |
 | **Cycle ended N days ago — renew?** | The current cycle's `endDate` passed in the last 14 days | 60 |

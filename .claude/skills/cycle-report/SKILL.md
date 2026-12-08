@@ -104,6 +104,12 @@ because athletes often start a day or two before the date) and run them:
   another leg day, and the check-ins after big days against the rest. Coach.html's own functions do the counting. **Information only (REC-7).**
 - **Q6** the monthly goal (`career_goals`): one row per calendar month from the cycle's start to next month, with the line,
   the day it was ticked, and `can_write` (the server takes a write or a tick only for last, this or next month).
+- **Q9** Their words (stage152, from 2026-12-08, Players' words): `select cycle_index, cycle_name, score, change_text, share,
+  site_state, created_at from public.athlete_words where athlete_id = '<id>' order by cycle_index;` The app asks once per cycle,
+  in its last 7 days: how was it (score 1 Not for me · 2 Okay · 3 Good · 4 Great · 5 Best yet) and "One thing I should change?",
+  both only for Amir. Their words for the website (`friend_text`) are a separate consent that Amir approves in coach.html → Leads
+  → Words: never quote them in the report or the Debrief. No row for this cycle yet = not answered (the report carries the link,
+  Step 4).
 - **Q7** Move minutes (stage127, from 2026-11-24): `select public.get_five_weeks('<id>')` → `weeks[].move` (`plan`, `lib`, `court`,
   `other`, `walk`, `total`, `steps` a day) and the top-level `move.number` (their Steps number today). Run it in the closing week:
   the five weeks are the ones Your weeks shows today. **Information only (REC-7)**, and the walking part is only as good as the typed steps.
@@ -132,7 +138,8 @@ Work through this list. Each line is a finding only if the data says so.
 | **Promises and gates** | each note card and each `message.outcomes` line against the evidence | Done / partly / not yet, with its number |
 | **Baselines** | every number the cycle promised to change: is there a starting value? | No baseline = the promise can never be shown; add a test to the next cycle's week 1 |
 | **Sleep** | readiness `sleep`: avg, and poor nights by weekday | Call a pattern only at 3+ points; 2 is "watch" |
-| **Words** | day notes, messages, calls | What the athlete said goes in "what you told me" |
+| **Words** | day notes, messages, calls, Q9's `change_text` | What the athlete said goes in "what you told me"; Q9's change line always does, with what the next cycle does about it (Amir decides at Step 3 when it touches the programming) |
+| **Their score** | Q9: this cycle's score, and the scores across cycles | A 1 or 2 (Not for me, Okay), or a drop of two, is a question for Amir at Step 3 before the report goes out: never answered in the report itself |
 | **Monthly goal** | Q6: each goal the cycle touched, ticked or not, against the evidence (a "3 sessions every week" goal is checked against Q2) | Met and not ticked: Amir ticks it at Step 3. It feeds the next goal (Step 3) |
 | **Stacked** | Q8's line, as it prints | How the days piled up around the gym (REC-5's double-day rule): one line in the Debrief's Training line; when it repeats, a question for Amir at Step 3. Never a load or day change by itself (REC-7) |
 | **Court time** | Q5: court hours per week, the hard ones, and any that fell the day before a session (match it with Q2's dates) | Recovery and the training days: it explains a low readiness or a flat week. Never a load change by itself (REC-7): what it suggests goes to Amir at Step 3 |
@@ -224,6 +231,11 @@ what's next, and what I need from you.>
 ۱. …
 <optional: one data request, e.g. match heart rate if he has a watch>
 
+<only when Q9 has no row for this cycle: one line and the link, in his language, e.g.
+ "One minute: tell me how this cycle went, in the app → https://amirardekani.com/program.html#words"
+ «یه دقیقه: توی اپ بهم بگو این سیکل چطور بود ← https://amirardekani.com/program.html#words»
+ Never ask for words for the website here: the app asks, and only the athlete chooses.>
+
 <Sign-off, one line> 
 امیر
 ```
@@ -275,7 +287,8 @@ moves the dose.
 **Profile changes** — only what changed: an injury new or resolved, kit, gym, schedule, goal, a
 film verdict. "None" when nothing did.
 
-**Into C<NN+1>** — each decision in a few words, its reason only when it isn't plain · a decision
+**Into C<NN+1>** — Q9's change line first when there is one, as "Asked: <their point, a few words> → <what C<NN+1> does, or
+kept and why>" (/program-engage answers it in the next cycle's message: "You said, we did") · each decision in a few words, its reason only when it isn't plain · a decision
 beyond the locked roadmap is marked **ROADMAP DEVIATION** with the data point that forced it ·
 new baselines (what, which week) · exercises in, out or still deferred · a start date that moved.
 

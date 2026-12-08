@@ -1,0 +1,68 @@
+{
+  "area": "Players' words (Amir, 2026-12-08): the end-of-cycle ask (How was Cycle N?, one thing to change, a line for a friend, may I put it on my website? with four levels of consent), the Inbox's two rows (the ask, and Amir's shorter version waiting for an OK) and Your words in the account (state lines, OK or no to the short version, Take it back). New text, so the athlete is شما (docs/rules/farsi-app.md, since 2026-11-21); Amir speaks in the first person; the athlete's own answers (the five score words, the four levels) are in their first person. 'Your account' keeps its old words (حساب تو). Drafts until Amir has read them.",
+  "exact": {
+    "Your words": "حرف‌های شما",
+    "Amir asks · 1 minute": "امیر می‌پرسه · ۱ دقیقه",
+    "Not for me": "به دردم نخورد",
+    "Okay": "معمولی",
+    "Best yet": "بهترینش",
+    "One thing I should change?": "یه چیزی هست که من باید عوض کنم؟",
+    "Anything. Only I see this.": "هر چیزی. فقط خودم می‌بینم.",
+    "Send to Amir": "بفرستید برای امیر",
+    "Skip and send": "رد کنید و بفرستید",
+    "What would you tell a friend who plays?": "به دوستی که بازی می‌کنه چی می‌گید؟",
+    "A line or two, in your own words.": "یکی دو خط، با حرف‌های خودتون.",
+    "Skip it if you like.": "اگه خواستید ردش کنید.",
+    "Can I put this on my website?": "می‌تونم اینو روی سایتم بذارم؟",
+    "Only Amir sees this.": "فقط امیر می‌بینه.",
+    "The line under your name": "خط زیر اسمتون",
+    "e.g. Club padel player": "مثلاً بازیکن پدل باشگاهی",
+    "No, it's just for you": "نه، فقط برای خودتون",
+    "Yes, first name only": "بله، فقط اسم کوچیکم",
+    "Yes, full name": "بله، اسم کاملم",
+    "Yes, full name and my photo": "بله، اسم کامل و عکسم",
+    "Take it back any time: your account → Your words.": "هر وقت خواستید پسش بگیرید: حساب تو ← حرف‌های شما.",
+    "Thanks. I read every word.": "ممنون. همه‌ش رو می‌خونم.",
+    "If I put it on the site, I read it first. If I shorten it, you see the short one and say OK before it goes up.": "اگه بذارمش روی سایت، اول خودم می‌خونمش. اگه کوتاهش کنم، نسخهٔ کوتاه رو می‌بینید و تا تأیید نکنید روی سایت نمی‌ره.",
+    "No signal. Your answers are saved on this phone. Send again when you're back online.": "آنتن نیست. جواب‌هاتون روی همین گوشی ذخیره شده. وقتی آنلاین شدید دوباره بفرستید.",
+    "Already sent for this cycle. Thanks.": "برای این دوره قبلاً فرستادید. ممنون.",
+    "That didn't send. Try again in a minute.": "نرفت. یه دقیقهٔ دیگه دوباره امتحان کنید.",
+    "1 session": "۱ جلسه",
+    "· 1 session": "· ۱ جلسه",
+    "Waiting for Amir.": "منتظر تأیید امیر.",
+    "On amirardekani.com.": "روی amirardekani.com هست.",
+    "Not on the site.": "روی سایت نیست.",
+    "Taken back. Only Amir has it.": "پس گرفتید. فقط پیش امیر می‌مونه.",
+    "Amir shortened it for the site. OK?": "امیر برای سایت کوتاهش کرد. موافقید؟",
+    "OK, put it up": "بله، بذارش روی سایت",
+    "No, keep it off": "نه، نذارش",
+    "Take it back": "پسش بگیرید",
+    "Tap again: it comes off the site": "دوباره بزنید: از سایت برداشته می‌شه",
+    "Nothing of yours is on the site.": "چیزی از شما روی سایت نیست.",
+    "No signal. Try again when you're back online.": "آنتن نیست. وقتی آنلاین شدید دوباره امتحان کنید.",
+    "That didn't work. Try again in a minute.": "نشد. یه دقیقهٔ دیگه دوباره امتحان کنید.",
+    "One minute. Three questions.": "یه دقیقه. سه تا سؤال.",
+    "shortened your words for the site": "حرف‌هاتون رو برای سایت کوتاه کرد",
+    "Read it and say OK.": "بخونید و تأیید کنید."
+  },
+  "patterns": [
+    [
+      "How was Cycle (\\d+)\\?",
+      "دورهٔ {n1} چطور بود؟"
+    ],
+    [
+      "· (\\d+) sessions?",
+      "· {n1} جلسه"
+    ],
+    [
+      "asks: how was Cycle (\\d+)\\?",
+      "می‌پرسه: دورهٔ {n1} چطور بود؟"
+    ],
+    [
+      "With Amir: (\\d+) cycles? · (\\d+) sessions?",
+      "با امیر: {n1} دوره · {n2} جلسه"
+    ]
+  ],
+  "split": [],
+  "readback": []
+}

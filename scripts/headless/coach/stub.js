@@ -1110,6 +1110,33 @@
       return { ok: true, dry_run: dry, kind: kind, key: key, shown_as: shown, confirm_word: word, counts: counts, total: total,
         intake_candidates: cands, intake_erased: counts.hab_intake == null ? null : counts.hab_intake, affiliates_unlinked: unlinked, log_id: logId };
     },
+    // stage152 (Players' words): coach_words(p_id, p_action, p_text, p_role), emulated from supabase/stage152_athlete_words.sql. Like words_row() the answer has
+    // NO athlete_id, coach_read_at or photo (has_photo instead). A refused action raises the SQL's message (words:state, words:young, words:private, words:gone).
+    coach_words: function (p) {
+      var rows = tbl('athlete_words'), w = rows.find(function (r) { return r.id === p.p_id; });
+      if (!w) throw new Error('words:gone');
+      var act = p.p_action, now = nowIso(), blank = function (v) { v = v == null ? '' : String(v).trim(); return v === '' ? null : v; };
+      if (act === 'read') { w.coach_read_at = w.coach_read_at || now; }
+      else if (act === 'approve') {
+        if (w.share === 'none' || !w.friend_text) throw new Error('words:private');
+        if (['waiting', 'declined', 'needs_ok'].indexOf(w.site_state) < 0) throw new Error('words:state');
+        if ((ST.wordsYoung || []).indexOf(w.athlete_id) >= 0) throw new Error('words:young');
+        var text = blank(p.p_text) || w.friend_text, role = blank(p.p_role) || w.role_line;
+        if (text.length > 600 || (role || '').length > 60) throw new Error('words:long');
+        if (text === w.friend_text && (role || null) === (w.role_line || null)) { w.site_text = text; w.site_role = role; w.proposed_text = null; w.proposed_role = null; w.site_state = 'live'; }
+        else { w.proposed_text = text; w.proposed_role = role; w.site_text = null; w.site_role = null; w.site_state = 'needs_ok'; }
+        w.decided_at = now; w.coach_read_at = w.coach_read_at || now;
+      } else if (act === 'decline') {
+        if (['waiting', 'needs_ok'].indexOf(w.site_state) < 0) throw new Error('words:state');
+        w.proposed_text = null; w.proposed_role = null; w.site_state = 'declined'; w.decided_at = now; w.coach_read_at = w.coach_read_at || now;
+      } else if (act === 'take_down') {
+        if (w.site_state !== 'live') throw new Error('words:state');
+        w.site_text = null; w.site_role = null; w.site_state = 'declined'; w.decided_at = now;
+      } else throw new Error('words:action');
+      return { id: w.id, cycle_index: w.cycle_index, cycle_name: w.cycle_name, score: w.score, change_text: w.change_text, friend_text: w.friend_text, lang: w.lang, share: w.share,
+        shown_name: w.shown_name, role_line: w.role_line, has_photo: !!w.photo, proposed_text: w.proposed_text, proposed_role: w.proposed_role, site_text: w.site_text,
+        site_role: w.site_role, site_state: w.site_state, created_at: w.created_at, decided_at: w.decided_at, ok_at: w.ok_at, withdrawn_at: w.withdrawn_at };
+    },
     forget_contact: function (p) {
       ['hab_contacts', 'leaderboard_optin', 'athlete_progress'].forEach(function (n) { DB[n] = tbl(n).filter(function (r) { return r.athlete_id !== p.p_athlete_id; }); });
       DB.hab_notes = tbl('hab_notes').filter(function (r) { return r.athlete_id !== p.p_athlete_id; }); return null;

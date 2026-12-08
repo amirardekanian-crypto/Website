@@ -267,6 +267,14 @@
   .tcard .ach{margin-top:18px;display:flex;flex-direction:column;gap:7px;}
   .tcard .ach div{display:flex;align-items:flex-start;gap:9px;font-size:14px;color:rgba(255,255,255,.66);line-height:1.4;}
   .tcard .ach .ic{color:var(--clay-2);flex-shrink:0;}
+  /* Players' words (2026-12-08): cards from site_words(), appended by assets/js/site-words.js. Same frame, no photo. */
+  .tcard.tc-words{padding:26px;}
+  .tc-words .tcw-quote{font-weight:500;font-size:18px;line-height:1.7;color:rgba(255,255,255,.92);margin:auto 0 22px;overflow-wrap:anywhere;}
+  .tc-words .tcw-by{margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,.14);display:flex;align-items:center;gap:14px;}
+  .tc-words .tcw-face{width:48px;height:48px;border-radius:50%;object-fit:cover;flex-shrink:0;display:block;}
+  .tc-words .tcw-name{font-weight:800;font-size:20px;color:#fff;line-height:1.3;overflow-wrap:anywhere;}
+  .tc-words .tcw-role{font-size:14px;color:rgba(255,255,255,.7);margin-top:2px;line-height:1.5;}
+  .tc-words .tcw-pill{align-self:flex-start;margin-top:18px;padding:6px 14px;border-radius:999px;background:#F8E6DF;color:#9A3A1B;font-size:14px;font-weight:700;line-height:1.4;}
   /* contact */
   .contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:42px;}
   .contact-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:34px 28px;text-align:center;transition:transform .18s var(--ease),box-shadow .2s,border-color .2s;}
@@ -965,6 +973,7 @@ document.getElementById('yr').textContent=new Date().getFullYear().toLocaleStrin
 })();
 </script>
 <script src="/assets/js/fa-nav.js?v=1" defer></script>
+<script src="/assets/js/site-words.js?v=1" defer></script>
 <script src="/assets/js/site-chat.js?v=2" data-site="fa" defer></script>
 </body>
 </html>

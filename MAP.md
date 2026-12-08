@@ -134,6 +134,7 @@ Three layers, in the order a designer should read them:
   [`assets/js/shared.js`](assets/js/shared.js) (nav, footer, video pop-ups, install prompt, scroll reveal).
   The Farsi homepage and product pages keep their own nav; [`assets/js/fa-nav.js`](assets/js/fa-nav.js) opens and closes their phone menu (☰).
   The chat bubble on both homepages and the two Farsi product pages is [`assets/js/site-chat.js`](assets/js/site-chat.js); its answers come from the Edge Function `site-chat` and [`Content/CHATBOT-FACTS.md`](Content/CHATBOT-FACTS.md) (CLAUDE.md → *The website chatbot*).
+  [`assets/js/site-words.js`](assets/js/site-words.js) adds **Players' words** to both homepages' testimonial rail: the cards athletes agreed to and Amir approved, read live from `site_words(lang)` (stage152), English words on the English page, Farsi on the Farsi page: [`PROGRAM-APP.md`](PROGRAM-APP.md) → *Players' words*.
   [`assets/js/track.js`](assets/js/track.js) counts Apply, WhatsApp and demo clicks and the apply form's steps in Plausible (funnel pages only).
   [`assets/js/sharecard.js`](assets/js/sharecard.js) is **Highlight Reel**, the training app's share cards (a win drawn as an Instagram Story or post,
   English or Farsi; every Farsi word in its `FA` table was approved by Amir on 2026-10-19): [`PROGRAM-APP.md`](PROGRAM-APP.md) → *Highlight Reel*.

@@ -2,6 +2,30 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-08-players-words",
+      "at": "2026-12-08T15:00:00Z",
+      "en": {
+        "title": "Tell me how your cycle went",
+        "items": [
+          "In the last week of each cycle I ask you three short questions. It's in your Inbox. One minute.",
+          "Your score and the one thing I should change are only for me. I read every word.",
+          "If you want, your words can go on my website. You pick the name, the photo and the line about you. If I shorten it, you see it and say OK first.",
+          "Changed your mind? Your account → Your words → Take it back. It comes off the site at once."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "بگید این دوره چطور بود",
+        "items": [
+          "هفتهٔ آخر هر دوره سه تا سؤال کوتاه ازتون می‌پرسم. توی «پیام‌ها»ست. یه دقیقه.",
+          "نمره‌تون و اون یه چیزی که باید عوض کنم فقط برای خودمه. همه‌ش رو می‌خونم.",
+          "اگه بخواید، حرف‌تون می‌تونه بره روی سایتم. اسم، عکس و خط زیر اسمتون رو خودتون انتخاب می‌کنید. اگه کوتاهش کنم، اول خودتون می‌بینید و تأیید می‌کنید.",
+          "نظرتون عوض شد؟ «حساب تو» ← «حرف‌های شما» ← «پسش بگیرید». همون لحظه از سایت برداشته می‌شه."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-08-three-questions",
       "at": "2026-12-08T14:00:00Z",
       "en": {

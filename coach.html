@@ -2094,6 +2094,40 @@
 
   /* ── Look A, part 7: the Athletes list, "Order of play" (2026-11-28, the same board). Scoped to #content.afa.a-v-athletes. ── */
   /* ── end of part 7 ── */
+
+  /* ── PLAYERS' WORDS (2026-12-08): the "Their words" card on an athlete's work page, and Leads → Words. Five sizes, three radii, one level of container:
+     the quoted words are a left rule, never a second box. ── */
+  #content.afa .aw-line { margin-top: 8px; font-size: 14px; color: var(--a-muted); }
+  #content.afa .aw-row { padding: 16px 0 0; margin-top: 16px; border-top: 1px solid var(--a-line); }
+  #content.afa .aw-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+  #content.afa .aw-cy { font-size: 14px; font-weight: 600; color: var(--a-ink); }
+  #content.afa .aw-nm { font-weight: 400; color: var(--a-muted); }
+  #content.afa .aw-top .btn { margin-left: auto; }
+  #content.afa .aw-q { margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--a-ink); overflow-wrap: anywhere; }
+  #content.afa .aw-l { font-size: 12px; font-weight: 600; color: var(--a-muted); margin-right: 4px; }
+  #content.afa .aw-st { margin-top: 8px; font-size: 12px; color: var(--a-muted); }
+  #content.afa .aw-st a { color: var(--a-her); }
+  .wd-hint { margin: 0 0 12px; font-size: 14px; color: var(--muted); max-width: 72ch; }
+  .wd-card { padding: 16px 0; border-top: 1px solid var(--rule); }
+  .wd-card:first-of-type { border-top: 0; padding-top: 4px; }
+  .wd-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+  .wd-name { font-size: 17px; font-weight: 600; line-height: 1.3; }
+  .wd-cy { font-size: 14px; color: var(--muted); }
+  .wd-quote { margin: 12px 0 0; padding: 4px 0 4px 16px; border-left: 3px solid var(--line); max-width: 72ch; }
+  .wd-quote p { font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+  .wd-by { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+  .wd-by img { width: 48px; height: 48px; border-radius: 999px; object-fit: cover; flex: none; border: 1px solid var(--line); }
+  .wd-by b { display: block; font-size: 14px; font-weight: 600; }
+  .wd-by span { display: block; font-size: 12px; color: var(--muted); }
+  .wd-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .wd-acts .btn.danger.armed { background: var(--clay-fill); border-color: var(--clay-fill); color: #fff; }
+  .wd-edit { margin-top: 16px; display: grid; gap: 8px; max-width: 72ch; }
+  .wd-edit label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .wd-edit textarea, .wd-edit input { width: 100%; padding: 8px 12px; border: 1px solid var(--line); background: var(--card); font-size: 14px; line-height: 1.5; }
+  .wd-edit textarea { min-height: 96px; resize: vertical; }
+  .wd-edit .wd-h { font-size: 12px; color: var(--muted); }
+  @media (max-width: 899px) { .wd-edit textarea, .wd-edit input { font-size: 16px; } }
+  /* ── end of players' words ── */
 </style>
 </head>
 <body>
@@ -2434,6 +2468,7 @@ const S = {
   contacts: [],    // contact_list() rows
   status: {},      // athlete_status rows by athlete id: only the PAUSED and FORMER ones (stage63); no row means active
   intake: [],      // hab_intake rows — coaching apply-form submissions, with the athlete each became and the outcome (stage61)
+  words: [],       // athlete_words rows (stage152, Players' words): the end-of-cycle answers, with the photo as a data URL; the coach_words() answer is merged in
   rules: null,     // xp_rules.rules jsonb
   seasons: [],     // seasons rows, newest first
   optin: {},       // athlete_id -> {display_name, title}
@@ -2537,7 +2572,7 @@ function ensureSessionsFull(athleteId) {
 
 async function loadAll() {
   if (DEMO) { demoStore(); S.ready = true; S.freshAt = Date.now(); return; }
-  const [prog, hist, notes, contacts, rules, seasons, optin, intake, affs, stat] = await Promise.all([
+  const [prog, hist, notes, contacts, rules, seasons, optin, intake, affs, stat, wrd] = await Promise.all([
     selectAll('athlete_progress', 'athlete_id, athlete_name, data, updated_at'),
     loadHistory(),
     sb.from('hab_notes').select('*').gte('day', addDays(todayKey(), -7)),
@@ -2548,6 +2583,7 @@ async function loadAll() {
     selectAll('hab_intake', '*'),   // the table itself, paged (stage61): intake_list() cannot return the new columns and stops at the row cap
     sb.from('affiliates').select('*').order('code'),
     selectAll('athlete_status', '*'),
+    selectAll('athlete_words', '*'),   // stage152: Players' words, the photo (a data URL) included
   ]);
   const firstErr = [prog, hist, notes, rules, seasons, optin].find(r => r && r.error);
   if (firstErr) throw new Error(firstErr.error.message);
@@ -2567,6 +2603,10 @@ async function loadAll() {
   LOAD_ERR.intake = intake && intake.error ? intake.error.message : intake && intake.short ? `only ${intake.data.length} of ${intake.total} intake forms came back` : '';
   LOAD_ERR.affiliates = affs && affs.error ? affs.error.message : '';
   LOAD_ERR.status = stat && stat.error ? stat.error.message : '';
+  // A server that has not had stage152 yet has no athlete_words: that is "no words", not a failed read. Any other failure is named in the banner.
+  const noWordsTable = !!(wrd && wrd.error && (wrd.error.code === 'PGRST205' || wrd.error.code === '42P01' || /could not find the table|does not exist/i.test(wrd.error.message || '')));
+  S.words = (wrd && !wrd.error && wrd.data) || (noWordsTable ? [] : (S.words || []));
+  LOAD_ERR.words = wrd && wrd.error && !noWordsTable ? wrd.error.message : wrd && wrd.short ? `only ${wrd.data.length} of ${wrd.total} rows came back` : '';
   await Promise.all([loadLogins(), loadCoachingLogs(), loadLibrary(), loadPrograms(), loadStepsTgtC()]);
   assemble();
   S.ready = true;
@@ -2582,7 +2622,7 @@ const LOAD_ERR_LABEL = {
   affiliates: 'affiliate codes', chats: 'website chats', status: 'paused and former marks', library: 'the library', clogs: 'coaching logs', levels: 'habit levels',
   court: 'Courtside, the goals and your lines', bell: 'the Bell (the crew\'s posts and answers)', bellReplies: 'the replies under the crew\'s posts', open: 'the Monthly Open',
   crewWeekly: 'the crew\'s week and Mailbag', faces: 'the crew\'s photos', cheers: 'the crew\'s cheers', partner: 'the athletes\' partner codes',
-  libDone: 'the Library sessions athletes marked done',
+  libDone: 'the Library sessions athletes marked done', words: 'the athletes\' words',
   activity: 'the court time athletes logged', habits: 'the habit engine', stepsTgt: 'the athletes\' own Steps targets',
 };
 function paintLoadWarn() {
@@ -3019,6 +3059,8 @@ const BACKUP_TABLES = [
   'exercises', 'exercise_coach', 'qualities', 'coaching_log_versions', 'spine_versions',
   'buyer_notes', 'erasure_log', 'athlete_status',
   'chat_conversations', 'chat_messages',
+  // Players' words (stage152): the end-of-cycle answers, the consent sentence and the photo copy. A person's data; coach_erase_person() knows it.
+  'athlete_words',
 ];
 
 const PASSWORD_TABLES = ['athlete_identities', 'tps_accounts', 'assess_accounts'];
@@ -3503,8 +3545,12 @@ function assemble() {
   S.contacts.forEach(c => { const a = get(c.athlete_id); a.contact = c; });
   // The sessions the coach hid (stage60) belong to an athlete who exists anyway; they never create a roster row of their own.
   (S.histHidden || []).forEach(r => { const a = map[r.athlete_id]; if (a) a.hidden.push(r); });
+  // Players' words (stage152) the coach has not marked read, newest first: reasonsOf()'s 'words' reason.
+  const wordsNewBy = {};
+  (S.words || []).forEach(w => { if (w.coach_read_at == null) (wordsNewBy[w.athlete_id] = wordsNewBy[w.athlete_id] || []).push(w); });
 
   Object.values(map).forEach(a => {
+    a.wordsNew = (wordsNewBy[a.id] || []).slice().sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)));
     const p = S.programs[a.id];
     if (p && p.athlete) {
       const nm = [p.athlete.firstName, p.athlete.lastName].filter(Boolean).join(' ');
@@ -3575,6 +3621,9 @@ function cycleDatesOf(p) {
   const ok = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : null;   // a missing date is "no date", never "ended"
   return { name: cyc.name || '', weeks: cyc.weeks || '', start: ok(cyc.startDate), end: ok(cyc.endDate) };
 }
+// The same five words as program.html's WORDS_SCORE (Players' words, stage152); index = score - 1. Keep the two identical.
+const WORDS_SCORE = ['Not for me', 'Okay', 'Good', 'Great', 'Best yet'];
+const wordsScoreWord = s => WORDS_SCORE[(Number(s) || 0) - 1] || '';
 function reasonsOf(a) {
   const out = [];
   const add = (key, tone, text, weight, sub) => out.push({ key, tone, text, weight, sub });
@@ -3586,6 +3635,9 @@ function reasonsOf(a) {
   const pn = a.painRecent ? a.painRecent.length : 0;
   if (pn) add('pain', 'warn', pn === 1 ? `stopped with pain — Day ${a.painRecent[0].day}` : `${pn} sessions stopped with pain — latest Day ${a.painRecent[0].day}`, 120 + pn, 'work');
   if (n) add('note', 'warn', n + ' note' + (n === 1 ? '' : 's') + ' to read', 100 + n, 'work');
+  // Their words after a cycle (stage152): the newest one Amir has not marked read. A low score (1 or 2) is a warning; the rest is a note. Kept for a paused athlete, like a note.
+  const wn = a.wordsNew && a.wordsNew[0];
+  if (wn) { const low = Number(wn.score) <= 2; add('words', low ? 'warn' : 'note', `said how Cycle ${Number(wn.cycle_index) + 1} went: ${wordsScoreWord(wn.score)}`, low ? 90 : 40, 'work'); }
   if (a.syncGaps && a.syncGaps.length) {
     const g = a.syncGaps[0];
     // Ranked high: every session-derived number on the dashboard is wrong for them until it is resolved.
@@ -3737,7 +3789,7 @@ const TABS = [
   { id: 'buyers', label: 'Buyers' },
 ];
 // The sub-tabs of Leads and Buyers: the address part (the first has none), the label, and what it shows (renderLeads(), renderBuyers()).
-const LEAD_TABS = [{ sub: '', label: 'Applications' }, { sub: 'codes', label: 'Referral codes' }, { sub: 'chats', label: 'Chats' }];
+const LEAD_TABS = [{ sub: '', label: 'Applications' }, { sub: 'codes', label: 'Referral codes' }, { sub: 'chats', label: 'Chats' }, { sub: 'words', label: 'Words' }];
 const BUYER_TABS = [{ sub: '', key: 'course', label: 'Course' }, { sub: 'testing', key: 'assess', label: 'Testing app' }];
 // #a/<id> opens an athlete's file; #a/<id>/<sub> opens it on one of its three
 // screens, so any of them can be bookmarked or reloaded in place. A retired
@@ -3752,7 +3804,7 @@ function route() { return routeOf((location.hash || '#today').slice(1)); }
 function routeOfUrl(url) { const i = String(url || '').indexOf('#'); return routeOf(i < 0 ? 'today' : String(url).slice(i + 1) || 'today'); }
 // #leads opens the applications; #leads/codes the referral codes; #leads/chats the website chatbot's saved chats. #buyers opens the course logins; #buyers/testing the
 // testing app's. As with Exercises, anything else after the slash reads as the first one.
-const LEAD_SUBS = ['codes', 'chats'];   // #leads/signups (the free signups, gone with AA Proof 2026-12-01) reads as the applications
+const LEAD_SUBS = ['codes', 'chats', 'words'];   // #leads/signups (the free signups, gone with AA Proof 2026-12-01) reads as the applications
 const BUYER_SUBS = ['testing'];
 // The addresses of the nine-tab dashboard (until 2026-10-12): bookmarks, old links and the harness still use them. They land in the new place and the
 // address bar is rewritten in place (fixLegacyHash), so there is no extra history entry.
@@ -4649,6 +4701,12 @@ function cameInItems() {
     if (!d || isNaN(d) || dkey(d) < cut) return;
     out.push({ k: 'a', i, key: 'a|' + i.id, t: d.getTime(), time: true });
   });
+  // Players' words (stage152): an answer to the end-of-cycle ask, from the last 7 days.
+  (S.words || []).forEach(w => {
+    const d = w.created_at ? new Date(w.created_at) : null;
+    if (!d || isNaN(d) || skip(w.athlete_id) || dkey(d) < cut) return;
+    out.push({ k: 'w', w, key: 'w|' + w.id, t: d.getTime(), time: true });
+  });
   out.forEach(x => { x.day = dkey(new Date(x.t)); });
   return out.sort((a, b) => (b.t - a.t) || a.key.localeCompare(b.key));
 }
@@ -4670,6 +4728,13 @@ function cameInRowHtml(x) {
     const l = x.l, id = l.athlete_id;
     name = nameOf(id);
     say = `Library: ${l.title || unslug(l.slug)}${l.duration_min != null ? ' · ' + l.duration_min + ' min' : ''}`;
+    go = `openAthlete(${jsq(id)},'work')`;
+    face = avaHtml('pface', id, name);
+  } else if (x.k === 'w') {
+    const w = x.w, id = w.athlete_id;
+    name = nameOf(id);
+    say = `Cycle ${Number(w.cycle_index) + 1}: ${wordsScoreWord(w.score)}${w.share && w.share !== 'none' ? ' · for the site' : ''}`;
+    if (w.change_text) note = `<span class="s cm-note" dir="auto">“${esc(w.change_text)}”</span>`;
     go = `openAthlete(${jsq(id)},'work')`;
     face = avaHtml('pface', id, name);
   } else {
@@ -4707,7 +4772,7 @@ function cameInHtml() {
 // (Unread chat messages left with the in-app chat on 2026-09-26: athletes reach Amir on WhatsApp.)
 let _needAll = false;
 // The button label for the top reason's key. The three below are WhatsApp links when the person has a number, else "Open".
-const NEED_ACT = { sync: 'Open sessions', lowrun: 'Open', cycle: 'Open cycle', renew: 'Open file', login: 'Set up login', idle: 'Open' };
+const NEED_ACT = { sync: 'Open sessions', lowrun: 'Open', cycle: 'Open cycle', renew: 'Open file', login: 'Set up login', idle: 'Open', words: 'Read their words' };
 const NEED_WA_KEYS = ['signup', 'silent', 'upgrade'];
 function needPanelHtml() {
   const people = Object.values(S.ath).filter(a => (a.reasons || []).length)
@@ -4768,6 +4833,10 @@ function needPanelHtml() {
   const newIntake = newApplications();
   if (newIntake) also.push(housekeeping('clay', `${newIntake} new application${newIntake === 1 ? '' : 's'}`, 'Coaching apply forms waiting in Leads',
     `<a class="btn sm" href="#leads">Open Leads</a>`));
+  // Words waiting for the site (stage152): Amir's yes or no is owed, in Leads → Words. Not a reason: reasonsOf() and the people count do not change.
+  const wordsWaiting = wordsWaitingN();
+  if (wordsWaiting) also.push(housekeeping('clay', `${wordsWaiting} quote${wordsWaiting === 1 ? '' : 's'} waiting for the site`, 'Approve, shorten or say not now in Leads',
+    `<a class="btn sm" href="#leads/words">Open Words</a>`));
   // Logins created and not yet sent (the same rule as the Tools panel's list, pendingCredsHtml(): a stored first password is what makes a login "unsent").
   // Nothing while the list of logins failed to load: it would be a list of nobody.
   const unsent = LOAD_ERR.logins ? [] : Object.values(S.logins || {}).filter(r => r.initial_password).sort((x, y) => x.athlete_id.localeCompare(y.athlete_id));
@@ -8142,6 +8211,7 @@ function workTabHtml(D) {
   return `${logsWarn}
     <div class="a-stack">
       ${aSafeC('The read', () => readLineC(D))}
+      ${aSafeC('Their words', () => wordsCardC(D))}
       ${aSafeC('Score cards', () => scoreCardsC(D))}
       ${aSafeC('The cycle', () => cycleCardC(D))}
       ${side.length === 2 ? `<div class="a-row2">${side.join('')}</div>` : side.join('')}
@@ -8604,7 +8674,7 @@ function needsLineHtml(a) {
   if (!need.length && !noNum && !goal && !((a.needReplySessions || []).length && !SYSTEM_IDS.includes(a.id) && a.id !== AMIR_ATHLETE_ID)) return '';
   // Mark all read: every note of theirs still new, the recent and the older (a.needReplySessions), in one tap.
   const unread = (a.needReplySessions || []).length;
-  const icoOf = r => ({ note: 'msg', cycle: 'pen', renew: 'pen', sync: 'alert', login: 'info' }[r.key] || (/login/.test(r.text) ? 'info' : 'flag'));
+  const icoOf = r => ({ note: 'msg', words: 'msg', cycle: 'pen', renew: 'pen', sync: 'alert', login: 'info' }[r.key] || (/login/.test(r.text) ? 'info' : 'flag'));
   const first = need.findIndex(r => r.tone === 'warn');
   // Every unread note is its own row, with its day, date and words, and opens that session (Amir, 2026-11-30: "i should be able to see the different notes,
   // and their location ... clickable"). It lists every note Mark all read clears (recent and older), so the box and the button count the same notes; the one
@@ -13343,10 +13413,10 @@ window.openApplication = openApplication;
 // (Affiliates) were three places; they are one, with three sub-tabs styled like the athlete file's (.subrail / .stab). #leads is the applications,
 // #leads/signups the free signups, #leads/codes the referral codes. Each sub-tab is a view that returns its HTML and a function that wires it.
 function leadsBarHtml(sub) {
-  const newN = newApplications();
+  const newN = newApplications(), wordsN = wordsWaitingN();
   return `<div class="subrail lead-subrail" data-sub="${esc(sub)}" role="navigation" aria-label="Leads">${LEAD_TABS.map(t => {
     const on = (sub || '') === t.sub;
-    return `<a class="stab${on ? ' active' : ''}"${on ? ' aria-current="page"' : ''} href="#leads${t.sub ? '/' + t.sub : ''}">${t.label}${!t.sub && newN ? `<span class="n" title="${newN} new application${newN === 1 ? '' : 's'}">${newN}</span>` : ''}</a>`;
+    return `<a class="stab${on ? ' active' : ''}"${on ? ' aria-current="page"' : ''} href="#leads${t.sub ? '/' + t.sub : ''}">${t.label}${!t.sub && newN ? `<span class="n" title="${newN} new application${newN === 1 ? '' : 's'}">${newN}</span>` : ''}${t.sub === 'words' && wordsN ? `<span class="n" title="${wordsN} quote${wordsN === 1 ? '' : 's'} waiting for you">${wordsN}</span>` : ''}</a>`;
   }).join('')}</div>`;
 }
 // The count on Applications follows a status change (renderRail() runs after one).
@@ -13364,10 +13434,156 @@ function renderLeads() {
   const c = $('content');
   const prev = c.querySelector('.lead-subrail');
   c.classList.toggle('no-anim', !!prev && prev.dataset.sub === sub);   // a redraw of the sub-tab already showing does not replay the entrance
-  c.innerHTML = leadsBarHtml(sub) + (sub === 'codes' ? affiliatesViewHtml() : sub === 'chats' ? chatsViewHtml() : intakeViewHtml());
+  c.innerHTML = leadsBarHtml(sub) + (sub === 'codes' ? affiliatesViewHtml() : sub === 'chats' ? chatsViewHtml() : sub === 'words' ? wordsViewHtml() : intakeViewHtml());
   if (sub === 'codes') wireAffiliates($('affView'));
   else if (sub === 'chats') { wireChats($('chView')); chatsEnsure(); }
   else if (!sub) wireIntake($('inView'));
+}
+
+// --- LEADS → Words (stage152, Players' words, 2026-12-08): what players wrote after a cycle, and Amir's yes or no for the site. Two yeses put a card on the
+// site: the player's (in the app) and Amir's here. Anything Amir changes goes back to the player for an OK (needs_ok). coach_words() answers the row
+// (words_row(): no photo, no athlete_id, no coach_read_at), so the answer is MERGED into the row in S.words and the redraw follows.
+let _wordsEdit = null, _wordsTake = null, _wordsBusy = false;   // the row being shortened { id, text, role }; the row whose Take down awaits its second tap; a call in flight
+const WORDS_LEVEL = { first: 'First name', full: 'Full name', photo: 'Full name and photo' };
+const WORDS_STATE = { none: 'Only for you', waiting: 'Waiting for you', needs_ok: 'Waiting for their OK on your shorter version', live: 'On the site', declined: 'Not on the site', withdrawn: 'Taken back' };
+const WORDS_ERR = { 'words:state': 'It changed on their phone. Reload.', 'words:young': 'Under 18: it can\'t go on the site.', 'words:private': 'They kept it private: nothing to put on the site.',
+  'words:long': 'Too long: 600 characters for the words, 60 for the line.', 'words:gone': 'That row is gone. Reload.', 'words:action': 'The server did not know that action. Reload.' };
+const wordsWaitingN = () => (S.words || []).filter(w => w.site_state === 'waiting').length;
+const wordsNewest = rows => rows.slice().sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)));
+// Only a JPEG/PNG/WebP data URL becomes a picture; anything else the column might hold draws no face.
+const wordsPhotoOk = p => typeof p === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p);
+// The card as the site would draw it: the words, then the name, the line under it and (at the photo level) the face.
+function wordsSiteCardHtml(w, text, role) {
+  const face = w.share === 'photo' && wordsPhotoOk(w.photo) ? `<img src="${esc(w.photo)}" alt="">` : '';
+  return `<blockquote class="wd-quote"><p dir="auto">“${esc(text)}”</p>
+    <div class="wd-by">${face}<div><b dir="auto">${esc(w.shown_name || nameOf(w.athlete_id))}</b>${role ? `<span dir="auto">${esc(role)}</span>` : ''}</div></div></blockquote>`;
+}
+function wordsCardHtml(w) {
+  const lang = w.lang === 'fa' ? 'FA' : 'EN', site = w.lang === 'fa' ? 'Farsi site' : 'English site';
+  const head = `<div class="wd-head"><span class="wd-name"><bdi>${esc(nameOf(w.athlete_id))}</bdi></span><span class="wd-cy">Cycle ${Number(w.cycle_index) + 1}${w.cycle_name ? ` · <bdi translate="no">${esc(w.cycle_name)}</bdi>` : ''}</span>
+      <span class="ipill ${w.lang === 'fa' ? 'fa' : 'en'}">${lang} → ${site}</span><span class="ipill">${esc(WORDS_LEVEL[w.share] || '')}</span></div>`;
+  const id = jsq(w.id), ed = _wordsEdit && _wordsEdit.id === w.id ? _wordsEdit : null;
+  if (w.site_state === 'waiting') {
+    const editor = ed ? `<div class="wd-edit">
+        <label for="wdText">The words</label><textarea id="wdText" maxlength="600" dir="auto" oninput="_wordsEdit.text=this.value">${esc(ed.text)}</textarea>
+        <label for="wdRole">The line under the name</label><input id="wdRole" maxlength="60" dir="auto" value="${esc(ed.role)}" oninput="_wordsEdit.role=this.value">
+        <p class="wd-h">If you change anything, they see it and say OK before it goes up. If you change nothing, it goes live now.</p>
+        <div class="wd-acts"><button class="btn primary" onclick="wordsApproveEdited(${id}, this)">Send to them for OK</button><button class="btn quiet" onclick="wordsShorten(null)">Cancel</button></div>
+      </div>` : '';
+    return `<div class="wd-card" data-wid="${esc(w.id)}" data-state="waiting">${head}${wordsSiteCardHtml(w, w.friend_text || '', w.role_line)}
+      ${ed ? editor : `<div class="wd-acts"><button class="btn primary" onclick="wordsAct(${id}, 'approve', this)">Approve for the site</button>
+        <button class="btn" onclick="wordsShorten(${id})">Shorten</button><button class="btn quiet" onclick="wordsAct(${id}, 'decline', this)">Not now</button></div>`}
+    </div>`;
+  }
+  if (w.site_state === 'needs_ok') return `<div class="wd-card" data-wid="${esc(w.id)}" data-state="needs_ok">${head}${wordsSiteCardHtml(w, w.proposed_text || '', w.proposed_role)}
+      <div class="wd-acts"><button class="btn quiet" onclick="wordsAct(${id}, 'decline', this)">Not now</button></div></div>`;
+  if (w.site_state === 'live') return `<div class="wd-card" data-wid="${esc(w.id)}" data-state="live">${head}${wordsSiteCardHtml(w, w.site_text || '', w.site_role)}
+      <div class="wd-acts"><button class="btn danger" onclick="wordsTakeDown(${id}, this)">Take down</button></div></div>`;
+  return `<div class="wd-card" data-wid="${esc(w.id)}" data-state="declined">${head}${wordsSiteCardHtml(w, w.friend_text || '', w.role_line)}
+    <div class="wd-acts"><button class="btn" onclick="wordsAct(${id}, 'approve', this)">Approve for the site</button></div></div>`;
+}
+function wordsViewHtml() {
+  const by = st => wordsNewest((S.words || []).filter(w => w.site_state === st));
+  const sec = (title, st, empty) => {
+    const rows = by(st);
+    return `<section class="panel"><div class="phead"><span class="t hd">${title}</span><span class="r">${rows.length}</span></div>
+      ${rows.length ? rows.map(wordsCardHtml).join('') : `<p class="empty">${empty}</p>`}</section>`;
+  };
+  const how = howFold('wdHow', [
+    '<b>What the player agreed to.</b> After a cycle the app asks them three things. Only they and you see the score and the one thing to change. What they would tell a friend can go on your website only if they chose it: first name, full name, or full name and photo.',
+    '<b>Two yeses.</b> Nothing goes on the site until they said yes in the app and you said yes here.',
+    '<b>Your changes need their OK.</b> If you shorten the words or change the line, it goes back to them and goes up only when they say OK. Nothing you write goes up without it.',
+    '<b>They can take it back any time.</b> It leaves the site at once. Take down does the same from your side, and the card can come back later with Approve.',
+    '<b>Under 18 never shows.</b> The server refuses it even if you press Approve.',
+    '<b>Two languages.</b> The English site shows words written in English, the Farsi site words written in Farsi.',
+  ]);
+  const lw = LOAD_ERR.words ? `<p class="empty t-clay">The words did not load: ${esc(LOAD_ERR.words)}</p>` : '';
+  return `<div id="wdView" class="in-view solo">
+    <section class="panel"><p class="wd-hint">What players wrote after a cycle. Approve what you want on the site.</p>${lw}${how}</section>
+    ${sec('Waiting for you', 'waiting', 'Nothing is waiting for you.')}
+    ${sec('Waiting for their OK', 'needs_ok', 'Nothing is waiting for a player.')}
+    ${sec('On the site', 'live', 'Nothing of theirs is on the site yet.')}
+    ${sec('Not now', 'declined', 'Nothing here.')}
+  </div>`;
+}
+// Draw again wherever the words show: the Leads tab, and the card on the athlete's page (after the rows or the reasons changed).
+function wordsRedraw() { assemble(); render(); }
+function wordsShorten(id) {
+  if (id == null) _wordsEdit = null;
+  else { const w = (S.words || []).find(x => x.id === id); if (!w) return; _wordsEdit = { id, text: w.friend_text || '', role: w.role_line || '' }; }
+  render();
+  if (id != null) { const t = $('wdText'); if (t) t.focus({ preventScroll: true }); }
+}
+function wordsApproveEdited(id, btn) {
+  if (!_wordsEdit || _wordsEdit.id !== id) return;
+  const text = String(_wordsEdit.text || '').trim(), role = String(_wordsEdit.role || '').trim();
+  if (!text) { toast('The words cannot be empty.'); return; }
+  return wordsAct(id, 'approve', btn, text, role);
+}
+// One coach_words() call. Zero rows back, or no answer, is a failure (writeFailed()); the answer is merged into the row in memory.
+async function wordsAct(id, action, btn, text, role) {
+  if (DEMO) { toast('Demo mode — nothing saved'); return; }
+  if (_wordsBusy) return;
+  const w = (S.words || []).find(x => x.id === id);
+  if (!w) return;
+  _wordsBusy = true; if (btn) btn.disabled = true;
+  try {
+    const args = { p_id: id, p_action: action };
+    if (action === 'approve' && text != null) { args.p_text = text; args.p_role = role == null ? null : role; }
+    const res = await sb.rpc('coach_words', args);
+    const bad = res.error ? res.error.message : writeFailed({ data: res.data && res.data.id ? [res.data] : [] }, 'changed');
+    if (bad) {
+      const known = Object.keys(WORDS_ERR).find(k => String(bad).indexOf(k) >= 0);
+      fail(known ? WORDS_ERR[known] : 'The words were not changed: ' + bad);
+      if (btn) btn.disabled = false;
+      return;
+    }
+    const i = S.words.findIndex(x => x.id === id);
+    const read = action === 'take_down' ? w.coach_read_at : (w.coach_read_at || new Date().toISOString());   // the server marks it read on read, approve and decline
+    S.words[i] = Object.assign({}, w, res.data, { coach_read_at: read });
+    if (action === 'approve' || action === 'take_down' || action === 'decline') _wordsEdit = null;
+    _wordsTake = null;
+    toast(action === 'approve' ? (S.words[i].site_state === 'live' ? 'On the site now' : 'Sent to them for OK')
+      : action === 'decline' ? 'Not now' : action === 'take_down' ? 'Taken down' : 'Marked read');
+    wordsRedraw();
+  } catch (e) {
+    fail('The words were not changed: ' + String((e && e.message) || e));
+    if (btn) btn.disabled = false;
+  } finally { _wordsBusy = false; }
+}
+// Mark read: the card's button. Opening the card never does it by itself.
+function wordsMarkRead(id, btn) { return wordsAct(id, 'read', btn); }
+// Take down asks with a second tap: the button turns clay and says what it will do for 4 seconds, no dialog.
+function wordsTakeDown(id, btn) {
+  if (_wordsTake !== id) {
+    _wordsTake = id; btn.textContent = 'Tap again: it comes off the site'; btn.classList.add('armed');
+    clearTimeout(wordsTakeDown._h);
+    wordsTakeDown._h = setTimeout(() => { if (_wordsTake === id) { _wordsTake = null; if (btn.isConnected) { btn.textContent = 'Take down'; btn.classList.remove('armed'); } } }, 4000);
+    return;
+  }
+  clearTimeout(wordsTakeDown._h);
+  return wordsAct(id, 'take_down', btn);
+}
+Object.assign(window, { wordsShorten, wordsApproveEdited, wordsAct, wordsMarkRead, wordsTakeDown });
+// "Their words" on an athlete's work page (look A): the scores across the cycles, then one row per cycle, newest first. Nothing at all without a row.
+function wordsCardC(D) {
+  const id = D.athleteId, rows = (S.words || []).filter(w => w.athlete_id === id).sort((x, y) => Number(y.cycle_index) - Number(x.cycle_index));
+  if (!rows.length) return '';
+  const line = rows.slice().reverse().map(w => `Cycle ${Number(w.cycle_index) + 1} ${wordsScoreWord(w.score)}`).join(' · ');
+  const row = w => {
+    const tone = Number(w.score) <= 2 ? 'miss' : Number(w.score) >= 4 ? 'her' : '';
+    const st = WORDS_STATE[w.site_state] || '';
+    const go = w.site_state === 'waiting' || w.site_state === 'needs_ok' ? ` <a href="#leads/words">Open in Leads → Words</a>` : '';
+    return `<div class="aw-row" data-wid="${esc(w.id)}">
+      <div class="aw-top"><span class="aw-cy">Cycle ${Number(w.cycle_index) + 1}${w.cycle_name ? ` <span class="aw-nm" translate="no">· ${esc(w.cycle_name)}</span>` : ''}</span>${aChip(wordsScoreWord(w.score), tone)}
+        ${w.coach_read_at == null ? `<button class="btn sm" onclick="wordsMarkRead(${jsq(w.id)}, this)">Mark read</button>` : ''}</div>
+      ${w.change_text ? `<p class="aw-q"><span class="aw-l">Change:</span><span dir="auto">${esc(w.change_text)}</span></p>` : ''}
+      ${w.friend_text ? `<p class="aw-q"><span class="aw-l">To a friend:</span><span dir="auto">${esc(w.friend_text)}</span></p>` : ''}
+      <p class="aw-st">${esc(st)}${go}</p>
+    </div>`;
+  };
+  return `<section class="a-card" id="wordsCard" aria-label="Their words"><h3 class="a-h">${aIco('msg')}Their words<span class="a-hsub">${rows.length} cycle${rows.length === 1 ? '' : 's'}</span></h3>
+    <p class="aw-line">${esc(line)}</p>${rows.map(row).join('')}</section>`;
 }
 
 // --- LEADS → Chats (2026-10-17): what people asked the website chatbot. chat_conversations / chat_messages (stage67) are written only by the
@@ -13821,6 +14037,18 @@ function demoStore() {
     shortlist: [{ slot: 'weeks_held', athlete_id: 'demo_mina', n: 4 }, { slot: 'gain', athlete_id: 'demo_lena', lift: 'Barbell Back Squat', pct: 27.1 }, { slot: 'comeback', athlete_id: 'demo_omid', n: 2, gone: 16 }] };
   S.goals = { demo_ana: { [monthOf(t)]: { athlete_id: 'demo_ana', month: monthOf(t), line: 'Squat 3 times a week, every week. Log every set.', done_at: null } } };
   S.amirNotes = {};
+  // Players' words (stage152), made up: one waiting for the site (full name, a friend line), one live, one private with a low score.
+  const wrow = (o) => Object.assign({ cycle_name: 'Foundations', change_text: null, friend_text: null, lang: 'en', share: 'none', shown_name: null, role_line: null, photo: null,
+    proposed_text: null, proposed_role: null, site_text: null, site_role: null, site_state: 'none', coach_read_at: null, decided_at: null, ok_at: null, withdrawn_at: null }, o);
+  S.words = [
+    wrow({ id: 'demo-w1', athlete_id: 'demo_ana', cycle_index: 2, cycle_name: 'Cycle 3 — Foundations', score: 4, change_text: 'More shoulder work before matches, please.',
+      friend_text: 'Amir builds the plan around your week, and he answers. My serve is faster and my shoulder stopped hurting.', share: 'full', shown_name: 'Ana Demo', role_line: 'Club tennis player',
+      site_state: 'waiting', created_at: ago(5) }),
+    wrow({ id: 'demo-w2', athlete_id: 'demo_lena', cycle_index: 1, cycle_name: 'Cycle 2 — Build', score: 5, change_text: 'Nothing. Keep going.',
+      friend_text: 'Best coaching I have had. Every session has a reason.', share: 'first', shown_name: 'Lena', role_line: 'Padel player', site_text: 'Best coaching I have had. Every session has a reason.',
+      site_role: 'Padel player', site_state: 'live', coach_read_at: ago(60), decided_at: ago(60), created_at: ago(100) }),
+    wrow({ id: 'demo-w3', athlete_id: 'demo_mina', cycle_index: 0, cycle_name: 'Cycle 1 — Base', score: 2, change_text: 'Sessions ran too long for my week.', created_at: ago(30) }),
+  ];
   assemble();
 }
 

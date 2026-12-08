@@ -213,6 +213,25 @@ function loungeSeed(db, today) {
   const jon = db.programs.find(p => p.athlete_id === 'jon_court');
   if (jon) jon.data.athlete.lang = 'fa';
 }
+// ── Players' words (stage152), made up like everything here ───────────────────────────────────────────────────────────────────────
+// buildSeed({ words: true }) seeds public.athlete_words (the stub's coach_words() emulates the SQL; without the option the table is empty and every other
+// scenario runs with no words). Ava: cycle 1 waiting for the site (full name, a line with markup on purpose), cycle 2 live and already read. Ben: cycle 1 a
+// low score, private (nothing for the site), unread. Eli: cycle 1 first name, waiting (the test makes him "under 18" in the stub).
+function wordsSeed(db, today) {
+  const w = o => Object.assign({ cycle_name: null, change_text: null, friend_text: null, lang: 'en', share: 'none', shown_name: null, role_line: null, consent_words: null, consent_at: null,
+    photo: null, proposed_text: null, proposed_role: null, site_text: null, site_role: null, site_state: 'none', coach_read_at: null, decided_at: null, ok_at: null, withdrawn_at: null,
+    updated_at: o.created_at }, o);
+  db.athlete_words = [
+    w({ id: 'f0000000-0000-4000-8000-000000000001', athlete_id: 'ava_test', cycle_index: 0, cycle_name: 'Fixture Base', score: 4, change_text: 'More <b>shoulder</b> work, please.',
+      friend_text: 'Amir builds it around your week <i>and</i> answers.', share: 'full', shown_name: 'Ava Test', role_line: 'Club tennis player', consent_at: iso(today, 2), site_state: 'waiting', created_at: iso(today, 2) }),
+    w({ id: 'f0000000-0000-4000-8000-000000000002', athlete_id: 'ava_test', cycle_index: 1, cycle_name: 'Fixture Build', score: 5, change_text: 'Nothing.',
+      friend_text: 'Best coaching I have had.', share: 'first', shown_name: 'Ava', role_line: 'Padel player', consent_at: iso(today, 40), site_text: 'Best coaching I have had.', site_role: 'Padel player',
+      site_state: 'live', coach_read_at: iso(today, 39), decided_at: iso(today, 39), created_at: iso(today, 40) }),
+    w({ id: 'f0000000-0000-4000-8000-000000000003', athlete_id: 'ben_test', cycle_index: 0, cycle_name: 'Fixture Base', score: 2, change_text: 'Sessions ran too long.', created_at: iso(today, 1) }),
+    w({ id: 'f0000000-0000-4000-8000-000000000004', athlete_id: 'eli_new', cycle_index: 0, cycle_name: 'Fixture Base', score: 3, change_text: null, lang: 'fa',
+      friend_text: 'خیلی خوب بود.', share: 'first', shown_name: 'الی', role_line: 'بازیکن پدل', consent_at: iso(today, 3), site_state: 'waiting', created_at: iso(today, 3) }),
+  ];
+}
 // ── The weekly crew (stage102), made up like everything here ─────────────────────────────────────────────────────
 // buildSeed({ weekly: true }) turns the stub's stage102 coach functions on (coach_crew_weekly and its four writes) and seeds them: window.__DB.crew_weekly is
 // the object coach_crew_weekly() answers. The Bell's clock is Thursday 2026-11-12, so this week is Monday 2026-11-09. Two open questions and one answered.
@@ -463,6 +482,7 @@ function buildSeed(opt) {
   if (opt.lounge) loungeSeed(db, today);
   if (opt.partner) partnerSeed(db, today);
   if (opt.weekly) weeklySeed(db, today);
+  if (opt.words) wordsSeed(db, today);
   if (opt.bigHistory) {
     for (let i = 0; i < opt.bigHistory; i++) {
       db.session_history.push(session('bulk_' + (i % 40), 'Bulk ' + (i % 40), (i % 3) + 1, daysAgo(today, 30 + Math.floor(i / 40))));

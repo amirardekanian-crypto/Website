@@ -56,6 +56,16 @@ Progress's Now card shows only the FIRST SENTENCE of paragraph 1 (signed, as a h
 100 characters); the rest of the note sits behind a tap (Doors, 2026-10-19). Write that sentence
 so it stands alone: no greeting, no name.
 
+**You said, we did** (Amir, 2026-12-08, Players' words: *"im ok with your picks"*). At the end of each cycle the app asks the
+athlete "One thing I should change?" (`public.athlete_words`, only Amir sees it). When the cycle just finished has an answer
+with a `change_text`, paragraph 2 opens with ONE plain line that answers it, in Amir's voice: what this cycle does about it
+("You asked for more upper body. Day 2 has it now."), or, when the design kept it as it was, why ("You said the sessions run
+long. They stay about 60 minutes this cycle, because…"). Read it with
+`select change_text, score from public.athlete_words where athlete_id = '<id>' and cycle_index = <the finished cycle's index>;`
+(the /cycle-report Debrief usually carries it too). Never quote the athlete's words back at length, never answer a score, and
+never mention their words for the website (`friend_text`, `share`): that is a separate consent, not coaching. No answer, no line.
+The Farsi twin carries the same line (PART 6). It is not the headline sentence: paragraph 1 still stands alone.
+
 **OUTCOMES** — 3–6 concrete, measurable, athlete-specific results for THIS cycle. Short
 phrases, not sentences (they render as a dotted list behind an "Expected outcomes" row; a tick
 would say they are done).

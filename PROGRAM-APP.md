@@ -64,8 +64,8 @@ Moved out of `CLAUDE.md` on 2026-09-26: what was built, why, and the traps. Data
 | 54 | [🏟️ Players' Lounge (2026-10-24): the Player Page, faces, the cheer, This cycle, Player facts and signatures (steps 0 to 6)](docs/ref/program-app/54-players-lounge.md) | 21 KB |
 | 55 | [🏟️ Players' Lounge, continued: @names, First Serve, Bring a partner, the cards and the Open wall (steps 7 to 11), and the 2026-10-25 fixes](docs/ref/program-app/55-players-lounge-continued.md) | 23 KB |
 | 56 | [🏅 The cabinet: Achievements as emblems, a medal every ten levels, Trophies on a Player Page (the Emblem Cabinet, 2026-10-25)](docs/ref/program-app/56-the-cabinet.md) | 10 KB |
-| 57 | [🏠 Home Crowd (round 7 step 1, 2026-10-25): line icons for the reactions, a smaller band, one name for the settings, tap cues, asking where they finish, Amir's Pick as a card, Land on It](docs/ref/program-app/57-home-crowd.md) | 14 KB |
-| 58 | [📬 Home Crowd steps 2-4 (2026-10-25): the Inbox, the weekly Toss and photo, the Mailbag and the Answer Book, a reply line, a hello, Proof becomes Crew](docs/ref/program-app/58-home-crowd-steps-2-4.md) | 8 KB |
+| 57 | [🏠 Home Crowd (round 7 step 1, 2026-10-25): reaction icons, settings, tap cues, Amir's Pick, Land on It](docs/ref/program-app/57-home-crowd.md) | 14 KB |
+| 58 | [📬 Home Crowd steps 2-4 (2026-10-25): the Inbox, the Toss, the Mailbag, Proof becomes Crew](docs/ref/program-app/58-home-crowd-steps-2-4.md) | 8 KB |
 | 59 | [🫶 The feed pass (round 10, 2026-11-20): one heart per post and line, a post in the Instagram order, replies that fold, Trained Today's faces, Add Yours](docs/ref/program-app/59-the-feed-pass.md) | 7 KB |
 | 60 | [🏆 Moment cards (2026-11-20): every Bell moment is one card, a badge, one big fact and the heart](docs/ref/program-app/60-moment-cards.md) | 5 KB |
 | 61 | [🗳️ Vote to See, Caught Up, Show Your Face (2026-11-20): the Toss waits for your vote, the feed says what is new, a cheer asks for your face](docs/ref/program-app/61-vote-caught-up-face.md) | 4 KB |
@@ -82,7 +82,8 @@ Moved out of `CLAUDE.md` on 2026-09-26: what was built, why, and the traps. Data
 | 72 | [Course buyer: run, 85%](docs/ref/program-app/72-course-buyers.md) | 5 KB |
 | 73 | [Course master](docs/ref/program-app/73-course-master.md) | 4 KB |
 | 74 | [What counts](docs/ref/program-app/74-what-counts.md) | 3 KB |
+| 75 | [💬 Players' words (2026-12-08)](docs/ref/program-app/75-players-words.md) | 6 KB |
 
 ---
 
-*73 sections. A reference written "`PROGRAM-APP.md` → *Section*" is the row with that name.*
+*75 sections. A reference written "`PROGRAM-APP.md` → *Section*" is the row with that name.*

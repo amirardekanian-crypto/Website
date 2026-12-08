@@ -757,6 +757,23 @@ moment) is the earlier pitch *The lesson arrives when it matters*, not a new ide
 | 204 | Tour Finish Line | When the last step is done, one line on the finish card: "That's the app. The rest is training." with a tick, so the tour has an end | COURSE | pitched 2026-12-06 (from the course move's step 11) |
 | 205 | Who Skipped the Tour | coach.html shows which new athletes skipped the tour or stopped at a step, so Amir knows whom to message in week 1 | COURSE | pitched 2026-12-06 (from the course move's step 11) |
 
+## Round 17 · 2026-12-08 · "Players' Words" (feedback and testimonials, piece 7 of the UI/UX roadmap)
+
+Board: https://claude.ai/artifact/YM6WDuGfsG9eJ4Jc4ZLGhP (three looks for the ask, B picked; A and C stay on it as a parts bin).
+Amir: *"im ok with your picks"*. Built in `supabase/stage152_athlete_words.sql`, program.html (the sheet, Inbox, Your words),
+coach.html (Came in, Needs you, Their words, Leads → Words) and the two home pages (`assets/js/site-words.js`).
+
+| # | Name | What | Needs | Status |
+|---|---|---|---|---|
+| 206 | Players' Words | In a cycle's last week Amir asks three questions in the app (a score from Not for me to Best yet, one thing to change, what you would tell a friend who plays): an Inbox row from Amir, a sheet that opens itself once, and `program.html#words` in the WhatsApp cycle report | — | **built** 2026-12-08 |
+| 207 | Words You Can Take Back | The site step offers four levels (only Amir reads it, first name, full name, name and photo) with a live preview of the card; the athlete types the line about them, the exact consent words are stored with the time, and Account → Your words takes it off the site at once | 206 | **built** 2026-12-08 |
+| 208 | Amir Shortens, They Say OK | Amir may cut a long quote in coach.html, but any change to the words or the line goes back to the athlete's Inbox and waits for their OK before it shows | 207 | **built** 2026-12-08 |
+| 209 | The Real Fact Line | Every site card carries "Online with Amir · N cycles · N sessions", counted by the server from their programme and logs, so no number on a card is typed by hand | 207 | **built** 2026-12-08 |
+| 210 | You Said, We Did (grown out of 206) | The athlete's "one thing I should change" comes back answered: /program-engage opens the next cycle's message with one line on it, and /cycle-report's Debrief records "Asked: … → what the next cycle does" | 206 | **built** 2026-12-08 (in the two skills) |
+| 211 | Words on Home | In the final week the Home screen shows one row "Amir asks: how was Cycle N?" that opens the same sheet | 206 | waits for the redesign's Home stage (told to that session) |
+| 212 | Consent for the Twelve | The twelve in-person athletes on the sites today have no recorded consent; Amir asks each once, and their words move to the server like everyone else's or come down | 207 | left for Amir (the board's seen-on-the-way list) |
+
+
 ## Grown out of deep-dives
 
 | # | Name | What | Needs | Status |

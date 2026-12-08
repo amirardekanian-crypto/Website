@@ -746,7 +746,8 @@
 // v352: program.html and i18n-fa ?v=79 changed (2026-12-08, batch 2 of the found-on-the-way fixes, the Library): the tab is Workouts, not Sessions; "11 articles" not "11 reads"; the latest article shows once, at the top; a plain line under each English article title; Exercises rows show the movement type and the kit, not the joints; a workout page opens on Why, with Before you start folded and the general stop rows on one When to stop sheet.
 // v353: program.html, coach.html, habits-core.js (?v=3) and i18n-fa ?v=80 changed (2026-12-08, habits "what counts", Amir: "im ok with your picks"): every habit says what counts and what does not (habits-core.js COUNTS), on Daily habits and the start screen; Breathe and Supplements have new lines; two under-16 Farsi lines in تو.
 // v354: program.html and i18n-fa ?v=81 changed (2026-12-08, REC-2): the check-in before a session asks sleep, energy and soreness (stress and "how ready do you feel" are gone); S is sleep and energy, amber at 1.0 under the athlete's usual, red at sleep or energy 1.
-const CACHE = 'aap-v354';
+// v355: program.html and i18n-fa ?v=82 changed (2026-12-08, Players' words, Amir: "im ok with your picks"): the end-of-cycle ask (Inbox rows wa and wo, a sheet that opens once per cycle, the #words link) and Your words in the account.
+const CACHE = 'aap-v355';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -793,7 +794,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=19',
-  '/assets/js/i18n-fa.js?v=81',
+  '/assets/js/i18n-fa.js?v=82',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

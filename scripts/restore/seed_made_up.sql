@@ -320,6 +320,12 @@ insert into public.activity_log (id, athlete_id, day, kind, minutes, effort, cre
   ('7e1d0c6a-0000-4000-8000-000000000001', 'ava_test', '2026-11-20', 'tennis', 60, 'normal', '2026-11-20 18:00:00+00');
 -- Your Number (stage125): one made-up steps target, so the rehearsal backs up and restores a row of steps_targets
 insert into public.steps_targets (athlete_id, from_day, steps, set_at) values ('ava_test', '2026-11-20', 8500, '2026-11-20 18:00:00+00');
+-- Players' words (stage152): one made-up answer with consent and a tiny photo data URL, so the rehearsal backs up and restores a row of athlete_words
+insert into public.athlete_words (id, athlete_id, cycle_index, cycle_name, score, change_text, friend_text, lang, share, shown_name, role_line, consent_words,
+                                  consent_at, photo, site_text, site_role, site_state, decided_at, created_at) values
+  ('5e1d0c6a-0000-4000-8000-000000000001', 'ava_test', 1, 'Made-up Cycle', 4, E'more ''sprint'' work', 'Made-up words for a friend.', 'en', 'photo',
+   'Ava Test', 'Club player', 'Name and photo · my words, this name, my photo and this line on amirardekani.com. I can take it back any time. (v1)',
+   '2026-11-21 18:00:00+00', 'data:image/jpeg;base64,AAAA', 'Made-up words for a friend.', 'Club player', 'live', '2026-11-22 09:00:00+00', '2026-11-21 18:00:00+00');
 -- the counters, as a live database would have them after those explicit ids (the rehearsal's erasures then get 8, 9 and 10)
 select setval(pg_get_serial_sequence('public.erasure_log', 'id'), 7);
 select setval('public.coaching_log_versions_id_seq', 9);

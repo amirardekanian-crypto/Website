@@ -5,6 +5,8 @@ Newest at the top. One entry per reaction; never rewrite an old one — add a ne
 
 ## Liked
 
+- **2026-12-08 · Round 17 'Players' Words' (feedback and testimonials): "im ok with your picks".** Every pick taken as drawn: look B (three short steps with a live preview of the site card), the ask in a cycle's last week (Inbox row, a sheet that opens itself once, the link in his WhatsApp report), a 1-5 score kept for him only, four consent levels with the athlete's own line, under-18 never on the site, the site reading live from the server per language, and the grown idea You Said, We Did. What it teaches: when the brief is about trust (consent, real words, no invented quotes) he accepts the strict version without trimming it, so pitch the honest option as the pick and say plainly what it costs (here: the twelve cards on the sites today have no recorded consent).
+
 - **2026-11-24 · Round 15 'Over the Line': "go with your picks", then the three shapes of an achievement.** His words: *"about any medals
   or achievements, some achievements should always be like this : lets think about walking, walking 10 steps for a day / walking 100,000
   in a month , or walking 300,000 a month / but walking 10,000 for 3 days, 7 days, and 10 days in a row shows consistency as well and

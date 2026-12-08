@@ -192,7 +192,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=81"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=82"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -7411,6 +7411,68 @@
   .error-btn.ghost { background: transparent; color: var(--green-ink); box-shadow: inset 0 0 0 1.5px var(--field); }
   .error-btn:focus-visible { outline: 2px solid var(--green-ink); outline-offset: 2px; }
 
+  /* ══ PLAYERS' WORDS (2026-12-08) ═══════════════════════════════════════════════════════════════════════════════
+     The end-of-cycle ask (How was Cycle N?, a friend's line, may I put it on my website?) and Your words (the account's door). Redesign build rules:
+     black is the one main action of a screen and Amir's voice (the preview card), nothing under 12 px (the app's type scale), spacing 4·8·12·16·24,
+     sentence case, a destructive tap is confirmed by a second tap that turns the button clay for 4 seconds (armedTap()). Colours are the page's tokens. */
+  .wd-by { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .wd-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 12px 0 0; }
+  .wd-bar i { display: block; height: 4px; border-radius: 2px; background: var(--hair); }
+  .wd-bar i.on { background: var(--ink); }
+  .readiness-title.wd-title { margin-top: 12px; text-transform: none; letter-spacing: 0; line-height: 1.12; }
+  .readiness-sub.wd-sub { margin-top: 8px; }
+  .wd-lbl { display: block; margin: 24px 0 8px; font: 700 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  .wd-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+  .wd-chip { min-height: 44px; margin: 0; padding: 0 16px; border: 1.5px solid var(--field); border-radius: 22px; background: var(--row); color: var(--ink); cursor: pointer;
+    font: 700 var(--fs-body)/1 'Barlow', sans-serif; }
+  .wd-chip[aria-checked="true"] { border-color: var(--green-ink); background: var(--tint); color: var(--green-ink); box-shadow: inset 0 0 0 1px var(--green-ink); }
+  .wd-ta, .wd-in { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 12px; border: 1.5px solid var(--field); border-radius: 12px; background: var(--row); color: var(--ink);
+    font: 400 var(--fs-field)/1.4 'Barlow', sans-serif; }
+  .wd-ta { min-height: 96px; resize: vertical; }
+  .wd-in { min-height: 48px; }
+  .wd-ta::placeholder, .wd-in::placeholder { color: var(--ph); }
+  .wd-ta:focus-visible, .wd-in:focus-visible, .wd-chip:focus-visible, .wd-opt:focus-visible { outline: 2px solid var(--green-ink); outline-offset: 2px; }
+  .wd-hint { margin: 8px 0 0; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
+  .wd-hint.is-err { color: var(--clay-ink); font-weight: 600; }
+  .wd-main { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; margin: 24px 0 0; padding: 0 16px; border: 0; border-radius: 26px; background: var(--ink); color: var(--paper);
+    cursor: pointer; font: 700 var(--fs-body)/1 'Barlow', sans-serif; }
+  .wd-main:disabled { opacity: .35; cursor: default; }
+  .wd-main:focus-visible { outline: 2px solid var(--green-ink); outline-offset: 2px; }
+  .wd-main:not(:disabled):active { transform: scale(.98); }
+  .wd-quiet, .wd-prev { display: block; min-height: 44px; margin: 8px 0 0; padding: 0 12px; border: 0; border-radius: 8px; background: none; cursor: pointer; font: 600 var(--fs-body)/1 'Barlow', sans-serif; color: var(--grey); }
+  .wd-quiet { width: 100%; }
+  .wd-prev { margin-top: 12px; padding-left: 0; color: var(--green-ink); font-size: var(--fs-small); }
+  .wd-quiet:focus-visible, .wd-prev:focus-visible { outline: 2px solid var(--green-ink); outline-offset: 2px; }
+  .wd-card { margin: 16px 0 0; padding: 20px; border-radius: 16px; background: #111; color: #fff; }
+  .wd-q { margin: 0; font: 500 var(--fs-lead)/1.4 'Barlow', sans-serif; overflow-wrap: anywhere; text-wrap: pretty; }
+  .wd-who { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+  .wd-who .cr-fl { width: 40px; height: 40px; background: rgba(255,255,255,.16); color: #fff; }
+  .wd-nm { min-width: 0; display: grid; gap: 4px; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: rgba(255,255,255,.78); }
+  .wd-nm b { font: 700 var(--fs-body)/1.2 'Barlow', sans-serif; color: #fff; overflow-wrap: anywhere; }
+  .wd-pill { display: inline-block; margin-top: 16px; padding: 8px 12px; border-radius: 99px; background: rgba(255,255,255,.14); font: 600 var(--fs-label)/1.2 'Barlow', sans-serif; color: #fff; }
+  .wd-opts { display: grid; gap: 8px; margin: 16px 0 0; }
+  .wd-opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin: 0; padding: 8px 16px; border: 1.5px solid var(--hair); border-radius: 12px; background: var(--row); color: var(--ink);
+    cursor: pointer; text-align: start; font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; }
+  .wd-opt::before { content: ''; flex: none; width: 20px; height: 20px; box-sizing: border-box; border: 2px solid var(--field); border-radius: 50%; }
+  .wd-opt[aria-checked="true"] { border-color: var(--green-ink); background: var(--tint); }
+  .wd-opt[aria-checked="true"]::before { border-color: var(--green-ink); background: radial-gradient(circle, var(--green-ink) 0 4px, transparent 5px); }
+  .wd-thanks { margin: 24px 0 0; }
+  .wd-thanks .wn-sig { margin-top: 12px; }
+  .wd-item { margin: 16px 0 0; padding: 16px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row); }
+  .wd-ih { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font: 700 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  .wd-ih span { font-weight: 400; color: var(--grey); }
+  .wd-itx { margin: 8px 0 0; font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--ink); overflow-wrap: anywhere; text-wrap: pretty; }
+  .wd-st { margin: 8px 0 0; font: 600 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
+  .wd-st.is-live { color: var(--green-ink); }
+  .wd-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .wd-acts .wd-main, .wd-acts .wd-quiet { width: auto; flex: 1 1 140px; margin: 0; }
+  .wd-acts .wd-quiet { box-shadow: inset 0 0 0 1.5px var(--field); border-radius: 26px; min-height: 52px; }
+  .wd-back { min-height: 44px; margin: 12px 0 0; padding: 0 12px; border: 0; border-radius: 22px; background: none; cursor: pointer; font: 600 var(--fs-small)/1 'Barlow', sans-serif; color: var(--clay-ink); }
+  .wd-back.armed { background: var(--clay-fill); color: #fff; }
+  .wd-back:focus-visible { outline: 2px solid var(--green-ink); outline-offset: 2px; }
+  .wd-empty { margin: 24px 0 0; font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--grey); }
+  .wd-hide[hidden] { display: none; }
+
 </style>
 </head>
 <body>
@@ -10117,6 +10179,7 @@ function acctIc(kind) {
     bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16zM10 20a2 2 0 0 0 4 0"/>',   // Reminders (the row had no drawing)
     course: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>',   // Your course: a book
     offline: '<path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/>',   // Saved for offline, not yet: a download
+    quote: '<path d="M9.5 7.5C7 8 5.5 9.7 5.5 12v4.5h5V12h-3"/><path d="M18.5 7.5C16 8 14.5 9.7 14.5 12v4.5h5V12h-3"/>',   // Your words (Players' words): speech marks
     offlineDone: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',   // ...and done: a tick
     person: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/>',
     game: '<circle cx="12" cy="12" r="9"/><path d="M4.2 7.5c4.5 1.5 4.5 7.5 0 9M19.8 7.5c-4.5 1.5-4.5 7.5 0 9"/>',   // Your game: a ball
@@ -10187,6 +10250,7 @@ function openAccount(e) {
       ${courseDoorHTML()}
       ${courseOfflineRowHTML()}
       ${pushReady() ? door('acct-push', 'bell', 'Reminders') : ''}
+      ${wordsShared().length ? door('acct-words', 'quote', 'Your words') : ''}
       ${crewOn() && !pages && !u13 ? door('acct-crew', 'sees', 'What the crew sees') : ''}
       ${door('acct-help', 'help', 'How the app works')}
       <a class="hrow" href="/privacy.html" target="_blank" rel="noopener">${acctIc('privacy')}<span class="hrow-b"><span class="hrow-v">Privacy</span></span><span class="hrow-a" aria-hidden="true">›</span></a>
@@ -10215,6 +10279,8 @@ function openAccount(e) {
   document.getElementById('acct-help').addEventListener('click', () => openHelp());   // ‹ Back returns here
   const psh = document.getElementById('acct-push');
   if (psh) psh.addEventListener('click', () => openPushSettings());   // ‹ Back returns here
+  const awd = document.getElementById('acct-words');
+  if (awd) awd.addEventListener('click', () => openWordsList());   // Players' words: ‹ Back returns here
   const ver = document.getElementById('acct-version');
   if (ver) ver.addEventListener('click', () => openVersionSheet());   // ‹ Back returns here
   const crs = document.getElementById('acct-course');
@@ -31862,6 +31928,7 @@ function wrapSheetOpeners() {
   openCrewSettings = sheetWrap(openCrewSettings); window.openCrewSettings = openCrewSettings;   // Crew: the yes and the switches; ‹ Back to the account
   openPushSettings = sheetWrap(openPushSettings); window.openPushSettings = openPushSettings;
   openPainCard = sheetWrap(openPainCard); window.openPainCard = openPainCard;   // their pain card (trust fix 3)
+  openWords = sheetWrap(openWords); window.openWords = openWords; openWordsList = sheetWrap(openWordsList); window.openWordsList = openWordsList;   // Players' words: Your words comes ‹ Back to the account
   openVersionSheet = sheetWrap(openVersionSheet); window.openVersionSheet = openVersionSheet;   // Your version (course move step 3): ‹ Back to the account   // Reminders: ‹ Back to the account, as its door says
   window.openHistorySheet = openHistorySheet; window.openExerciseSheet = openExerciseSheet;
   window.openWhyPlan = openWhyPlan; window.openQualitySheet = openQualitySheet;
@@ -33798,7 +33865,8 @@ function inboxRows() {
   const rec = inboxStore(INBOX_KNOWN)[ATHLETE_ID], local = rec && Array.isArray(rec.rows) ? rec.rows : [];
   const server = INBOX && Array.isArray(INBOX.rows) ? INBOX.rows : [];
   // What's new from Amir stays 14 days; everything else 7 (2026-11-21)
-  return server.concat(local, newsRows()).filter(r => r && Date.parse(r.at) && Date.now() - Date.parse(r.at) < (r.k === 'news' ? 14 : 7) * 86400000).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  // Players' words: the ask (wa) and Amir's shorter version (wo) stay until they are answered, so the 7-day cut leaves them out
+  return server.concat(local, newsRows(), wordsInboxRows()).filter(r => r && Date.parse(r.at) && (r.k === 'wa' || r.k === 'wo' || Date.now() - Date.parse(r.at) < (r.k === 'news' ? 14 : 7) * 86400000)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
 // ── WHAT'S NEW (2026-11-21; Amir: "after any change to program.html people should know what have changed") ────────────────────────────────────────
 // /assets/news.json holds what changed in the app, written in Amir's voice in English and Farsi (COM-1, COM-3), newest first: { items: [{ id, at, en: { title,
@@ -33904,6 +33972,7 @@ function inboxBoot() {
   loadNews();   // What's new (2026-11-21): at most once a minute
   inboxScan(); paintInboxTray();
   if (Date.now() - _inboxAt > 20000) refreshInbox();
+  wordsBoot();   // Players' words: the phone's copy now, the server's behind it, the sheet once per cycle
 }
 function openInbox() {
   if (!crewAllowed()) return;
@@ -33988,6 +34057,8 @@ function inboxSpec(r, i) {
     case 'nc': t = Number(r.n) > 1 ? `${Number(r.n)} new notes from <b>Amir</b>` : 'A new note from <b>Amir</b>'; q = String(r.title || ''); face = { amir: true, who: 'Amir' }; break;
     case 'cy': t = `Your new cycle is here${r.name ? ': <b>' + esc(r.name) + '</b>' : ''}`; q = 'See its aims and your plan'; face = { amir: true, who: 'Amir' }; break;
     case 'pl': t = '<b>Amir</b> updated your plan'; q = 'See what changed and why'; face = { amir: true, who: 'Amir' }; break;
+    case 'wa': t = `<b>Amir</b> asks: how was Cycle ${Number(r.idx) + 1}?`; q = 'One minute. Three questions.'; face = { amir: true, who: 'Amir' }; break;   // Players' words
+    case 'wo': t = '<b>Amir</b> shortened your words for the site'; q = 'Read it and say OK.'; face = { amir: true, who: 'Amir' }; break;
     default: return null;
   }
   const p = crewPersonOf(face);
@@ -34064,6 +34135,8 @@ function inboxGo(i) {
       setTimeout(() => { const b = document.getElementById('cn-h-' + Number(r.i)); if (b) { if (b.getAttribute('aria-expanded') !== 'true') b.click(); try { b.scrollIntoView({ block: 'center' }); } catch (e) { b.scrollIntoView(); } } }, 60);
       break;
     }
+    case 'wa': openWords(); break;   // Players' words
+    case 'wo': openWordsList(); break;
     case 'cy': case 'pl': inboxShowPlan(); break;   // the Game Plan on Progress, the current cycle's row open with its aims (2026-11-21; it opened Home before)
   }
 }
@@ -34421,6 +34494,406 @@ function initCrewDeepLink() {
       if (e.data && e.data.aa === 'go' && e.data.screen === 'inbox') goToInboxSoon();
     });
   }
+  if (location.hash === '#words') {   // Players' words: the link Amir's WhatsApp cycle report carries (amirardekani.com/program.html#words)
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    goToWordsSoon();
+  }
+  window.addEventListener('hashchange', () => {
+    if (location.hash !== '#words') return;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    goToWordsSoon();
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  PLAYERS' WORDS (2026-12-08)
+// ═══════════════════════════════════════════════════════════════════════
+// Amir picked everything on the board (Players' words). Once a cycle, in its last 7 days, he asks three things: how was it (five words), the one thing to
+// change (only he sees it), and what the player would tell a friend who plays. The friend's line can go on amirardekani.com, but only after TWO yeses: the
+// player's (four levels of consent, shown on the card itself) and Amir's; a shorter version he makes comes back here for an OK (the Inbox's `wo` row);
+// taking it back is one tap in the account (Your words) and the card leaves the site at once. Under 18 nothing goes on the site (can_share).
+// The server is supabase/stage152_athlete_words.sql: words_mine(), words_send(), words_answer(), words_withdraw(). WORDS is the last words_mine() answer,
+// kept in localStorage `aa.words.<id>` as { at, d } so the Inbox row draws offline. The demo keeps WORDS as it is in `aa.words.demo` and nothing reaches the
+// server; it has no Inbox, so only the #words link opens the sheet there (the link Amir's WhatsApp cycle report carries).
+// The draft (score, the two texts, the level, the line under the name) is kept in `aa.words.draft.<id>.<cycle>` as it is typed: a closed sheet or no signal
+// never loses it. The score words are the same array as coach.html's WORDS_SCORE (keep them identical). No displayed text is ever compared in code (Farsi swaps it).
+const WORDS_SCORE = ['Not for me', 'Okay', 'Good', 'Great', 'Best yet'];
+const WORDS_LEVELS = [['none', "No, it's just for you"], ['first', 'Yes, first name only'], ['full', 'Yes, full name'], ['photo', 'Yes, full name and my photo']];
+var WORDS = null, _wordsAt = 0, _wordsBusy = false, _wordsMissing = false, _wordsTried = false;
+var _wd = null, _wStep = 1, _wIdx = 0, _wErr = '', _wBusy = false, _wDone = false, _wListErr = '', _wListBusy = '';
+
+function wordsKey() { return window.IS_DEMO ? 'aa.words.demo' : 'aa.words.' + ATHLETE_ID; }
+function wordsCurIdx() { const i = DATA && DATA.currentCycleIndex; return Number.isInteger(i) && i >= 0 ? i : 0; }
+function wordsIsFa() { return !!(window.AAI18N && window.AAI18N.fa); }
+// Their words in quote marks: « » in Farsi (the site does the same), “ ” in English. Escaped here.
+function wordsQuote(t) { return wordsIsFa() ? '«' + esc(t) + '»' : '“' + esc(t) + '”'; }
+function wordsAthleteNames() {
+  const a = (DATA && DATA.athlete) || {}, f = a.name_fa || {};
+  const en1 = String(a.firstName || '').trim(), en2 = String(a.lastName || '').trim(), fa1 = String(f.first || '').trim(), fa2 = String(f.last || '').trim();
+  return { en_first: en1, en_full: [en1, en2].filter(Boolean).join(' '), fa_first: fa1 || en1, fa_full: [fa1, fa2].filter(Boolean).join(' ') || [en1, en2].filter(Boolean).join(' ') };
+}
+// What the sheet uses when the server has not answered (no signal on a link): the cycle number, the programme's own names, a photo only if the crew has one of mine.
+function wordsFallback() {
+  let face = false; try { face = crewMe().fv != null; } catch (e) { face = false; }
+  return { rows: [], names: wordsAthleteNames(), can_share: true, has_face: face, cycle_index: wordsCurIdx() };
+}
+function wordsDemoDefault() {
+  return { rows: [], names: { en_first: 'Alex', en_full: 'Alex Rivera', fa_first: 'الکس', fa_full: 'الکس ریورا' }, can_share: true, has_face: false, cycle_index: wordsCurIdx() };
+}
+function wordsRead() {
+  if (WORDS) return WORDS;
+  try {
+    const raw = JSON.parse(localStorage.getItem(wordsKey()) || 'null');
+    if (window.IS_DEMO) { if (raw && Array.isArray(raw.rows)) WORDS = raw; }
+    else if (raw && raw.d && Array.isArray(raw.d.rows)) { WORDS = raw.d; _wordsAt = Number(raw.at) || 0; }
+  } catch (e) { /* no copy yet */ }
+  if (!WORDS && window.IS_DEMO && DATA) WORDS = wordsDemoDefault();
+  return WORDS;
+}
+function wordsSave() { try { _lsRawSet(wordsKey(), JSON.stringify(window.IS_DEMO ? WORDS : { at: _wordsAt, d: WORDS })); } catch (e) { /* storage full: the copy in memory is enough for this run */ } }
+function wordsRows() { const W = wordsRead(); return W && Array.isArray(W.rows) ? W.rows.filter(Boolean) : []; }
+// Everything they ever offered for the site: a level above "just Amir", or any state the site side moved it to.
+function wordsShared() { return wordsRows().filter(r => r.share !== 'none' || ['needs_ok', 'live', 'waiting', 'declined', 'withdrawn'].indexOf(r.site_state) >= 0); }
+function wordsPutRow(row) {
+  if (!row || row.cycle_index == null) return;
+  const W = wordsRead() || wordsFallback();
+  W.rows = [row].concat((W.rows || []).filter(r => r && r.cycle_index !== row.cycle_index && r.id !== row.id)).sort((a, b) => b.cycle_index - a.cycle_index);
+  WORDS = W; if (!window.IS_DEMO) _wordsAt = Date.now();
+  wordsSave();
+}
+async function wordsRefresh() {
+  if (!crewAllowed() || _wordsBusy || _wordsMissing) return false;
+  _wordsBusy = true;
+  try {
+    const sb = await _sbReady();
+    if (!sb) return false;
+    const r = await _withTimeout(sb.rpc('words_mine'), 10000);
+    if (_noAnswer(r)) return false;   // no signal: the copy on the phone stands
+    if (r.error) { if (crewMissingErr(r)) _wordsMissing = true; return false; }
+    if (!r.data || !Array.isArray(r.data.rows)) return false;
+    WORDS = r.data; _wordsAt = Date.now(); wordsSave();
+    return true;
+  } catch (e) { return false; }
+  finally { _wordsBusy = false; }
+}
+function wordsYmd(s) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null; }
+function wordsSessions(idx) {
+  const cur = ((DATA && DATA.cycles) || [])[idx], s0 = cur && cur.startDate ? String(cur.startDate).slice(0, 10) : '';
+  return Array.isArray(HIST) && s0 ? HIST.filter(h => String(h.date).slice(0, 10) >= s0).length : (Array.isArray(HIST) ? HIST.length : 0);
+}
+// Due: the current cycle is dated, today is in its last 7 days or up to 3 weeks after, one session of it is done, and no answer for it yet. Never a course buyer.
+function wordsDue() {
+  if (!crewAllowed() || window.IS_DEMO || isCourseLogin() || !DATA || !Array.isArray(HIST) || !WORDS || !Array.isArray(WORDS.rows)) return null;
+  const idx = wordsCurIdx(), cur = (DATA.cycles || [])[idx];
+  if (!cur || !cur.startDate || !cur.endDate) return null;
+  const en = wordsYmd(cur.endDate), t = new Date(); t.setHours(0, 0, 0, 0);
+  if (!en || !wordsYmd(cur.startDate)) return null;
+  const toEnd = Math.round((en - t) / 86400000);
+  if (toEnd > 6 || toEnd < -21) return null;
+  const sessions = wordsSessions(idx);
+  if (!sessions) return null;
+  if (WORDS.rows.some(r => r && r.cycle_index === idx)) return null;
+  return { idx, name: String(cur.name || ''), sessions };
+}
+// The Inbox rows: the ask (dated when this phone first saw it due, so the badge counts it once) and, for each of Amir's shorter versions waiting for an OK, one more.
+function wordsInboxRows() {
+  wordsRead();
+  const rows = [], due = wordsDue();
+  if (due) {
+    let seen = {}; try { seen = JSON.parse(localStorage.getItem('aa.words.seen') || '{}') || {}; } catch (e) { seen = {}; }
+    const k = ATHLETE_ID + ':' + due.idx;
+    if (!Date.parse(seen[k])) { seen[k] = new Date().toISOString(); try { _lsRawSet('aa.words.seen', JSON.stringify(seen)); } catch (e) { /* the row is dated now */ } }
+    rows.push({ k: 'wa', at: seen[k], idx: due.idx, name: due.name });
+  }
+  wordsRows().filter(r => r.site_state === 'needs_ok').forEach(r => rows.push({ k: 'wo', at: r.decided_at || r.created_at || new Date().toISOString(), id: r.id }));
+  return rows;
+}
+function wordsBoot() {
+  if (!crewAllowed()) return;
+  wordsRead();
+  paintInboxTray();
+  const stale = !WORDS || Date.now() - _wordsAt > 600000;
+  (stale ? wordsRefresh() : Promise.resolve(false)).then(() => { paintInboxTray(); if (onInbox()) renderInbox(); }).catch(() => {});
+  if (!_wordsTried) { _wordsTried = true; setTimeout(() => wordsMaybeOpen(0), 1500); }
+}
+// Opens the sheet once per athlete and cycle, when the Home screen is quiet. Anything open: nothing is marked, the next boot tries again.
+function wordsMaybeOpen(tries) {
+  paintInboxTray();
+  const due = wordsDue();
+  if (!due) { if ((!Array.isArray(HIST) || !WORDS || isLoading) && tries < 6) setTimeout(() => wordsMaybeOpen(tries + 1), 1500); return; }
+  let asked = {}; try { asked = JSON.parse(localStorage.getItem('aa.words.asked') || '{}') || {}; } catch (e) { asked = {}; }
+  if ((asked[ATHLETE_ID] || []).indexOf(due.idx) >= 0) return;
+  const home = document.getElementById('screen-home'), dv = document.getElementById('day-view');
+  const busy = !home || !home.classList.contains('active') || (dv && !dv.hidden && dv.offsetParent !== null)
+    || document.querySelector('#hist-overlay.visible, #readiness-overlay.visible, #stepOverlay.visible, #timerOverlay.visible, #holdOverlay.visible, .hl-moment')
+    || document.body.classList.contains('session-on') || sessionUnderway() || activeDayId();
+  if (busy) return;
+  asked[ATHLETE_ID] = (asked[ATHLETE_ID] || []).concat(due.idx);
+  try { _lsRawSet('aa.words.asked', JSON.stringify(asked)); } catch (e) { /* asked again next time */ }
+  openWords(false);
+}
+// ── the draft ──
+function wordsDraftKey(idx) { return 'aa.words.draft.' + (ATHLETE_ID || 'demo') + '.' + idx; }
+function wordsDraftLoad(idx) {
+  let o = null; try { o = JSON.parse(localStorage.getItem(wordsDraftKey(idx)) || 'null'); } catch (e) { o = null; }
+  o = o && typeof o === 'object' ? o : {};
+  return { score: [1, 2, 3, 4, 5].indexOf(Number(o.score)) >= 0 ? Number(o.score) : 0, change: String(o.change || '').slice(0, 1000), friend: String(o.friend || '').slice(0, 600),
+    share: ['none', 'first', 'full', 'photo'].indexOf(o.share) >= 0 ? o.share : 'none', role: typeof o.role === 'string' ? o.role.slice(0, 60) : null };
+}
+function wordsDraftSave() { try { _lsRawSet(wordsDraftKey(_wIdx), JSON.stringify(_wd)); } catch (e) { /* storage full: the sheet still holds it */ } }
+// "Club padel player": from the crew's Your game, only when it names a sport AND a level; else empty.
+function wordsRoleGuess() {
+  try {
+    if (wordsIsFa() || typeof crewPageGet !== 'function' || !crewPagesOn()) return '';   // English only: a Farsi card's line is the athlete's own words (the placeholder shows an example)
+    const c = crewPageGet('me'), g = c && c.p && c.p.game ? plGameClean(c.p.game) : null;
+    if (!g || !g.sports.length || !g.plays_at) return '';
+    const lv = { fun: 'Recreational', club: 'Club', competition: 'Competitive' }[g.plays_at];
+    return lv ? (lv + ' ' + PL_SPORTS[g.sports[0]].toLowerCase() + ' player').slice(0, 60) : '';
+  } catch (e) { return ''; }
+}
+function wordsNameFor(share, W) {
+  const n = (W && W.names) || {}, fa = wordsIsFa();
+  const pick = k => n[(fa ? 'fa_' : 'en_') + k] || n['en_' + k] || '';
+  return share === 'first' ? pick('first') : pick('full');
+}
+function wordsOpts(W) { return WORDS_LEVELS.filter(o => o[0] !== 'photo' || (W && W.has_face)); }
+function wordsModal() { return document.querySelector('#hist-overlay .readiness-modal'); }
+function wordsRoot() { return document.getElementById('wd-root'); }
+
+// ── the sheet: three steps, then thanks ──
+function openWords(force) {
+  const ov = document.getElementById('hist-overlay'), m = wordsModal();
+  if (!ov || !m || !DATA || window.IS_PREVIEW) return;
+  const W = wordsRead() || wordsFallback(), idx = wordsCurIdx();
+  if (W.rows.some(r => r && r.cycle_index === idx)) { if (force) openWordsList(); return; }
+  _wIdx = idx; _wStep = 1; _wErr = ''; _wBusy = false; _wDone = false;
+  _wd = wordsDraftLoad(idx);
+  m.innerHTML = '<div id="wd-root"></div>';
+  wordsDraw();
+  ov.classList.add('visible');
+  m.scrollTop = 0;
+}
+window.openWords = openWords;
+function wordsDraw() {
+  const root = wordsRoot();
+  if (!root || !_wd) return;
+  const W = WORDS || wordsFallback(), idx = _wIdx, cur = ((DATA && DATA.cycles) || [])[idx] || {}, d = _wd;
+  const n = _wDone ? 3 : _wStep, bar = `<div class="wd-bar" aria-hidden="true">${[1, 2, 3].map(i => `<i${i <= n ? ' class="on"' : ''}></i>`).join('')}</div>`;
+  const amir = `<div class="wd-by">${crewFace(crewPersonOf({ amir: true, who: 'Amir' }))}<span>Amir asks · 1 minute</span></div>`;
+  const sn = wordsSessions(idx), nm = String(cur.name || '');
+  const sub = `<p class="readiness-sub wd-sub">${nm ? `<span translate="no">${esc(nm)}</span> · ` : ''}${sn === 1 ? '1 session' : sn + ' sessions'}</p>`;
+  const err = _wErr ? `<p class="wd-hint is-err" role="alert">${_wErr}</p>` : '';
+  let h = '';
+  if (_wDone) {
+    h = `${bar}<h2 class="readiness-title wd-title">Thanks. I read every word.</h2>
+      <div class="wd-thanks">${WN_SIG}</div>
+      ${d.sentShare && d.sentShare !== 'none' ? '<p class="wd-hint">If I put it on the site, I read it first. If I shorten it, you see the short one and say OK before it goes up.</p>' : ''}
+      <button type="button" class="wd-main" onclick="closeHistorySheet()">Done</button>`;
+  } else if (_wStep === 1) {
+    const send = !W.can_share;
+    h = `${bar}${amir}<h2 class="readiness-title wd-title" id="wd-t1">How was Cycle ${idx + 1}?</h2>${sub}
+      <div class="wd-chips" role="radiogroup" aria-labelledby="wd-t1">${WORDS_SCORE.map((w, i) => `<button type="button" class="wd-chip" role="radio" aria-checked="${d.score === i + 1}" onclick="wordsPick(${i + 1})">${w}</button>`).join('')}</div>
+      <label class="wd-lbl" for="wd-change">One thing I should change?</label>
+      <textarea class="wd-ta" id="wd-change" maxlength="1000" placeholder="Anything. Only I see this." oninput="wordsType('change', this)">${esc(d.change)}</textarea>
+      ${err}
+      <button type="button" class="wd-main" id="wd-next" onclick="${send ? 'wordsSend()' : 'wordsNext()'}"${d.score && !_wBusy ? '' : ' disabled'}>${send ? 'Send to Amir' : 'Next'}</button>
+      <button type="button" class="wd-quiet" onclick="closeHistorySheet()">Not now</button>`;
+  } else if (_wStep === 2) {
+    const has = !!d.friend.trim();
+    h = `${bar}<h2 class="readiness-title wd-title" id="wd-t2">What would you tell a friend who plays?</h2>
+      <textarea class="wd-ta" id="wd-friend" maxlength="600" aria-labelledby="wd-t2" placeholder="A line or two, in your own words." oninput="wordsType('friend', this)" style="margin-top:16px">${esc(d.friend)}</textarea>
+      <p class="wd-hint">Skip it if you like.</p>
+      ${err}
+      <button type="button" class="wd-main" id="wd-next" onclick="wordsNext()"${_wBusy ? ' disabled' : ''}><span class="wd-l-next wd-hide"${has ? '' : ' hidden'}>Next</span><span class="wd-l-skip wd-hide"${has ? ' hidden' : ''}>Skip and send</span></button>
+      <button type="button" class="wd-prev" onclick="wordsGo(1)">‹ Back</button>`;
+  } else {
+    if (d.role == null) { d.role = wordsRoleGuess(); wordsDraftSave(); }
+    const opts = wordsOpts(W);
+    if (!opts.some(o => o[0] === d.share)) d.share = 'full';
+    h = `${bar}<h2 class="readiness-title wd-title" id="wd-t3">Can I put this on my website?</h2>
+      <div class="wd-card" id="wd-card">${wordsCardHTML()}</div>
+      <label class="wd-lbl" for="wd-role">The line under your name</label>
+      <input type="text" class="wd-in" id="wd-role" maxlength="60" placeholder="e.g. Club padel player" value="${esc(d.role)}" oninput="wordsType('role', this)">
+      <div class="wd-opts" role="radiogroup" aria-labelledby="wd-t3">${opts.map(o => `<button type="button" class="wd-opt" role="radio" aria-checked="${d.share === o[0]}" data-share="${o[0]}" onclick="wordsShare('${o[0]}')">${esc(o[1])}</button>`).join('')}</div>
+      <p class="wd-hint">Take it back any time: your account → Your words.</p>
+      ${err}
+      <button type="button" class="wd-main" id="wd-next" onclick="wordsSend()"${_wBusy ? ' disabled' : ''}>Send to Amir</button>
+      <button type="button" class="wd-prev" onclick="wordsGo(2)">‹ Back</button>`;
+  }
+  root.innerHTML = h;
+  const sh = wordsModal(), er = root.querySelector('.is-err');
+  if (er) { try { er.scrollIntoView({ block: 'nearest' }); } catch (e) { /* the message is on the page */ } } else if (sh) sh.scrollTop = 0;
+}
+// The preview card, redrawn on every change: exactly the words, the name at the chosen level, the face only at the photo level, the line, the pill.
+function wordsCardHTML() {
+  const W = WORDS || wordsFallback(), d = _wd, share = d.share, name = share === 'none' ? '' : wordsNameFor(share, W), role = share === 'none' ? '' : String(d.role || '').trim();
+  const face = share === 'photo' ? `<span aria-hidden="true">${crewFace(crewPersonOf({ me: true, who: name }), 'line')}</span>` : '';
+  const who = share === 'none' ? '<span class="wd-nm"><span>Only Amir sees this.</span></span>'
+    : `<span class="wd-nm"><b translate="no">${esc(name)}</b>${role ? `<span dir="auto" translate="no">${esc(role)}</span>` : ''}</span>`;
+  const cycles = Math.max(wordsCurIdx() + 1, 1), sess = Array.isArray(HIST) ? HIST.length : 0;
+  return `<p class="wd-q" dir="auto" translate="no">${wordsQuote(d.friend.trim())}</p><div class="wd-who">${face}${who}</div>`
+    + `<span class="wd-pill">With Amir: ${cycles} ${cycles === 1 ? 'cycle' : 'cycles'} · ${sess} ${sess === 1 ? 'session' : 'sessions'}</span>`;
+}
+function wordsPick(n) {
+  if (!_wd) return;
+  _wd.score = n; wordsDraftSave();
+  document.querySelectorAll('#wd-root .wd-chip').forEach((b, i) => b.setAttribute('aria-checked', String(i + 1 === n)));
+  const nx = document.getElementById('wd-next'); if (nx) nx.disabled = !!_wBusy;
+}
+function wordsType(field, el) {
+  if (!_wd) return;
+  _wd[field] = el.value; wordsDraftSave();
+  if (field === 'friend') {
+    const has = !!el.value.trim(), a = document.querySelector('#wd-root .wd-l-next'), b = document.querySelector('#wd-root .wd-l-skip');
+    if (a && b) { a.hidden = !has; b.hidden = has; }
+  } else if (field === 'role') { const c = document.getElementById('wd-card'); if (c) c.innerHTML = wordsCardHTML(); }
+}
+function wordsShare(v) {
+  if (!_wd) return;
+  _wd.share = v; wordsDraftSave();
+  document.querySelectorAll('#wd-root .wd-opt').forEach(b => b.setAttribute('aria-checked', String(b.dataset.share === v)));
+  const c = document.getElementById('wd-card'); if (c) c.innerHTML = wordsCardHTML();
+}
+function wordsGo(step) { _wStep = step; _wErr = ''; wordsDraw(); }
+function wordsNext() {
+  if (!_wd || _wBusy) return;
+  if (_wStep === 1) { if (_wd.score) wordsGo(2); }
+  else if (_wStep === 2) { if (_wd.friend.trim()) wordsGo(3); else wordsSend(true); }
+}
+// The one send. Under 18 (can_share false) it goes from step 1 and nothing is offered to the site; an empty friend's line (Skip and send) goes private.
+async function wordsSend(skipFriend) {
+  if (!_wd || _wBusy || !_wd.score) return;
+  const W = WORDS || wordsFallback(), d = _wd, idx = _wIdx, cur = ((DATA && DATA.cycles) || [])[idx] || {};
+  const friend = skipFriend || !W.can_share ? '' : d.friend.trim();
+  const share = friend && W.can_share ? d.share : 'none';
+  const role = share === 'none' ? '' : String(d.role || '').trim();
+  const lvl = (WORDS_LEVELS.find(o => o[0] === share) || WORDS_LEVELS[0])[1];
+  const consent = share === 'none' ? null : `${lvl} · my words, this name${share === 'photo' ? ', my photo' : ''} and this line on amirardekani.com. I can take it back any time. (v1)`;
+  const args = { p_cycle_index: idx, p_cycle_name: String(cur.name || '') || null, p_score: d.score, p_change: d.change.trim() || null, p_friend: friend || null,
+    p_lang: wordsIsFa() ? 'fa' : 'en', p_share: share, p_role: role || null, p_consent_words: consent };
+  _wBusy = true; _wErr = '';
+  const nx = document.getElementById('wd-next'); if (nx) nx.disabled = true;
+  const fail = (msg) => { _wBusy = false; _wErr = msg; if (wordsRoot() && !_wDone) wordsDraw(); };
+  if (window.IS_DEMO) {
+    const row = { id: 'demo-' + idx, cycle_index: idx, cycle_name: args.p_cycle_name, score: args.p_score, change_text: args.p_change, friend_text: args.p_friend, lang: args.p_lang, share,
+      shown_name: share === 'none' ? null : wordsNameFor(share, W), role_line: role || null, has_photo: share === 'photo', proposed_text: null, proposed_role: null, site_text: null, site_role: null,
+      site_state: share === 'none' ? 'none' : 'waiting', created_at: new Date().toISOString(), decided_at: null, ok_at: null, withdrawn_at: null };
+    wordsSent(row, share);
+    return;
+  }
+  try {
+    const sb = await _sbReady();
+    if (!sb) { fail(wordsNoSignal()); return; }
+    const r = await _withTimeout(sb.rpc('words_send', args), 15000);
+    if (_noAnswer(r)) { fail(wordsNoSignal()); return; }
+    if (r.error) {
+      if (String(r.error.message || '').indexOf('words:sent') >= 0) {
+        _wBusy = false; wordsClearDraft(idx); wordsMarkAsked(idx);
+        await wordsRefresh(); paintInboxTray(); if (onInbox()) renderInbox();
+        _wErr = 'Already sent for this cycle. Thanks.'; if (wordsRoot()) wordsDraw();
+        return;
+      }
+      fail("That didn't send. Try again in a minute.");
+      return;
+    }
+    wordsSent(r.data, share);
+  } catch (e) { fail("That didn't send. Try again in a minute."); }
+}
+function wordsNoSignal() { return "No signal. Your answers are saved on this phone. Send again when you're back online."; }
+function wordsClearDraft(idx) { try { localStorage.removeItem(wordsDraftKey(idx)); } catch (e) { /* nothing to clear */ } }
+function wordsMarkAsked(idx) {
+  let asked = {}; try { asked = JSON.parse(localStorage.getItem('aa.words.asked') || '{}') || {}; } catch (e) { asked = {}; }
+  if ((asked[ATHLETE_ID] || []).indexOf(idx) < 0) { asked[ATHLETE_ID] = (asked[ATHLETE_ID] || []).concat(idx); try { _lsRawSet('aa.words.asked', JSON.stringify(asked)); } catch (e) { /* asked once more */ } }
+}
+function wordsSent(row, share) {
+  wordsPutRow(row); wordsClearDraft(_wIdx); wordsMarkAsked(_wIdx);
+  _wBusy = false; _wDone = true; _wErr = ''; _wd = { sentShare: share };
+  paintInboxTray(); if (onInbox()) renderInbox();
+  if (wordsRoot()) wordsDraw();
+}
+
+// ── Your words (the account's door; Amir's shorter version waiting for an OK) ──
+function openWordsList() {
+  const ov = document.getElementById('hist-overlay'), m = wordsModal();
+  if (!ov || !m || !DATA || window.IS_PREVIEW) return;
+  wordsRead();
+  _wListErr = ''; _wListBusy = ''; _wDone = false; _wd = null;
+  m.innerHTML = '<h2 class="readiness-title wd-title">Your words</h2><div id="wd-list"></div>';
+  wordsListDraw();
+  ov.classList.add('visible');
+  m.scrollTop = 0;
+  wordsRefresh().then(ok => { if (ok && document.getElementById('wd-list')) wordsListDraw(); paintInboxTray(); }).catch(() => {});
+}
+window.openWordsList = openWordsList;
+const WORDS_STATE = { waiting: 'Waiting for Amir.', live: 'On amirardekani.com.', declined: 'Not on the site.', withdrawn: 'Taken back. Only Amir has it.' };
+function wordsListDraw() {
+  const el = document.getElementById('wd-list');
+  if (!el) return;
+  const rows = wordsShared();
+  let h = _wListErr ? `<p class="wd-hint is-err" role="alert">${_wListErr}</p>` : '';
+  if (!rows.length) { el.innerHTML = h + '<p class="wd-empty">Nothing of yours is on the site.</p>'; return; }
+  h += rows.map(r => {
+    const ok = r.site_state === 'needs_ok', text = r.site_state === 'live' ? (r.site_text || r.friend_text) : (r.friend_text || ''), id = esc(String(r.id)), busy = _wListBusy === String(r.id) ? ' disabled' : '';
+    const quote = t => `<p class="wd-itx" dir="auto" translate="no">${wordsQuote(t)}</p>`;
+    let body = '';
+    if (ok) {
+      body = `<p class="wd-st">Amir shortened it for the site. OK?</p>${quote(r.proposed_text || '')}
+        <div class="wd-acts"><button type="button" class="wd-main" onclick="wordsAnswer('${id}', true)"${busy}>OK, put it up</button><button type="button" class="wd-quiet" onclick="wordsAnswer('${id}', false)"${busy}>No, keep it off</button></div>`;
+    } else {
+      body = (text ? quote(text) : '') + `<p class="wd-st${r.site_state === 'live' ? ' is-live' : ''}">${WORDS_STATE[r.site_state] || ''}</p>`;
+    }
+    const canBack = ['waiting', 'needs_ok', 'live', 'declined'].indexOf(r.site_state) >= 0;
+    return `<article class="wd-item"><div class="wd-ih">Cycle ${Number(r.cycle_index) + 1}${r.cycle_name ? ` <span translate="no">${esc(r.cycle_name)}</span>` : ''}</div>${body}`
+      + (canBack ? `<button type="button" class="wd-back" onclick="wordsTakeBack(this, '${id}')"${busy}>Take it back</button>` : '') + '</article>';
+  }).join('');
+  el.innerHTML = h;
+}
+async function wordsCall(id, name, args, local) {
+  if (_wListBusy) return;
+  _wListBusy = String(id); _wListErr = ''; wordsListDraw();
+  let row = null;
+  if (window.IS_DEMO) row = local();
+  else {
+    try {
+      const sb = await _sbReady();
+      const r = sb ? await _withTimeout(sb.rpc(name, args), 12000) : null;
+      if (_noAnswer(r)) _wListErr = "No signal. Try again when you're back online.";
+      else if (r.error) _wListErr = "That didn't work. Try again in a minute.";
+      else row = r.data;
+    } catch (e) { _wListErr = "That didn't work. Try again in a minute."; }
+  }
+  _wListBusy = '';
+  if (row && row.cycle_index != null) wordsPutRow(row);
+  else if (!_wListErr) _wListErr = "That didn't work. Try again in a minute.";
+  paintInboxTray(); if (onInbox()) renderInbox();
+  wordsListDraw();
+  if (!window.IS_DEMO) wordsRefresh().then(ok => { if (ok && document.getElementById('wd-list')) wordsListDraw(); paintInboxTray(); }).catch(() => {});
+}
+function wordsRowById(id) { return wordsRows().find(r => String(r.id) === String(id)); }
+function wordsAnswer(id, yes) {
+  wordsCall(id, 'words_answer', { p_id: id, p_ok: !!yes }, () => {
+    const r = wordsRowById(id); if (!r) return null;
+    return yes ? Object.assign({}, r, { site_text: r.proposed_text, site_role: r.proposed_role, proposed_text: null, proposed_role: null, site_state: 'live', ok_at: new Date().toISOString() })
+      : Object.assign({}, r, { share: 'none', has_photo: false, proposed_text: null, proposed_role: null, site_text: null, site_role: null, site_state: 'withdrawn', withdrawn_at: new Date().toISOString() });
+  });
+}
+function wordsTakeBack(btn, id) {
+  armedTap(btn, 'Tap again: it comes off the site', () => wordsCall(id, 'words_withdraw', { p_id: id }, () => {
+    const r = wordsRowById(id); if (!r) return null;
+    return Object.assign({}, r, { share: 'none', has_photo: false, proposed_text: null, proposed_role: null, site_text: null, site_role: null, site_state: 'withdrawn', withdrawn_at: new Date().toISOString() });
+  }));
+}
+// The #words link (Amir's WhatsApp cycle report): waits for the app, then the sheet, forced; a row already there opens Your words instead.
+function goToWordsSoon() {
+  let left = 30;
+  const tick = async () => {
+    if (typeof DATA === 'undefined' || !DATA || isLoading || !document.getElementById('day-view')) { if (--left > 0) setTimeout(tick, 300); return; }
+    if (window.IS_PREVIEW || isCourseLogin()) return;
+    if (document.body.classList.contains('session-on') || document.querySelector('#stepOverlay.visible, #timerOverlay.visible, #holdOverlay.visible, #readiness-overlay.visible')) return;
+    if (crewAllowed()) { wordsRead(); if (!WORDS || Date.now() - _wordsAt > 600000) await wordsRefresh(); }
+    openWords(true);
+  };
+  tick();
 }
 </script>
 

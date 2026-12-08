@@ -3494,7 +3494,7 @@ S['nav-seven'] = async (b) => {
   // 5. Leads: Applications · Referral codes · Chats
   await L.go(page, 'leads'); await L.settle(page, 400);
   let subs = await subsOf('.lead-subrail');
-  check(r, 'Leads has three sub-tabs, Applications first and marked, with a count of the new ones; its address is #leads', JSON.stringify(subs.map(s => s.label)) === JSON.stringify(['Applications', 'Referral codes', 'Chats']) && JSON.stringify(subs.map(s => s.href)) === JSON.stringify(['#leads', '#leads/codes', '#leads/chats']) && subs[0].on && subs[0].n === '2' && !subs[1].n && !subs[2].n && (await page.locator('#inView').count()) === 1, subs);
+  check(r, 'Leads has four sub-tabs (Words added 2026-12-08), Applications first and marked, with a count of the new ones; its address is #leads', JSON.stringify(subs.map(s => s.label)) === JSON.stringify(['Applications', 'Referral codes', 'Chats', 'Words']) && JSON.stringify(subs.map(s => s.href)) === JSON.stringify(['#leads', '#leads/codes', '#leads/chats', '#leads/words']) && subs[0].on && subs[0].n === '2' && !subs[1].n && !subs[2].n && !subs[3].n && (await page.locator('#inView').count()) === 1, subs);
   check(r, 'the page title names the screen: Applications · Leads', (await page.title()) === "Applications · Leads · The Coach's Box", await page.title());
   await L.go(page, 'leads/signups'); await L.settle(page, 400);
   check(r, 'the old address #leads/signups (the free signups, gone with AA Proof 2026-12-01) opens the applications', (await page.locator('#inView').count()) === 1 && (await page.locator('#funnelPanel').count()) === 0 && (await page.locator('.lead-subrail .stab.active').textContent()).startsWith('Applications'), await hash());
@@ -9171,6 +9171,90 @@ S['course-group'] = async (b) => {
   check(r, 'the Course filter holds only the buyers', d.names.length === 2 && d.names.indexOf('Mia') >= 0, d.names);
   check(r, 'no page errors', !log.errors.length, log.errors);
   await page.context().close();
+  return r;
+};
+
+// ── Players' words (stage152, 2026-12-08): Needs you, Came in, the athlete's card, Leads → Words ─────────────────────────────────────
+S['words'] = async (b) => {
+  const r = { id: 'words', title: 'Players\' words: the Needs-you reason, Came in, the athlete card (Mark read), and Leads → Words (approve, shorten, not now, take down with a second tap, under 18)', checks: [] };
+  const { page, log } = await L.openCoach(b, { hash: 'today', seed: { words: true } });
+  await L.settle(page, 600);
+  const reasons = id => page.evaluate(i => (S.ath[i].reasons || []).filter(x => x.key === 'words').map(x => ({ tone: x.tone, text: x.text, weight: x.weight, sub: x.sub })), id);
+  const ben = await reasons('ben_test'), ava = await reasons('ava_test'), eli = await reasons('eli_new');
+  check(r, 'a low score (2) is a warning, weight 90, and says which cycle and the score word', ben.length === 1 && ben[0].tone === 'warn' && ben[0].weight === 90 && ben[0].text === 'said how Cycle 1 went: Okay' && ben[0].sub === 'work', ben);
+  check(r, 'a good score is a note, weight 40; only the unread row counts (Ava\'s read one does not)', ava.length === 1 && ava[0].tone === 'note' && ava[0].weight === 40 && ava[0].text === 'said how Cycle 1 went: Great' && eli[0].text === 'said how Cycle 1 went: Good', { ava, eli });
+  const need = (await page.locator('.need').allInnerTexts()).join(' | ').replace(/\s+/g, ' ');
+  check(r, 'Needs you shows the reason on Today', /said how Cycle 1 went: Okay/.test(need), need.slice(0, 400));
+  const came = await page.locator('.cm-row[data-k="w"]').allInnerTexts();
+  check(r, 'Came in has a row per answer: "Cycle 1: Great · for the site" with the change in quotes, and one with no site mark', came.length === 3 && came.some(t => /Cycle 1: Great · for the site/.test(t)) && came.some(t => /Cycle 1: Okay/.test(t) && !/for the site/.test(t) && /Sessions ran too long/.test(t)), came);
+  const also = await page.locator('.also').innerText();
+  check(r, 'Also waiting has one row for the quotes waiting for the site (2), not a reason', /2 quotes waiting for the site/.test(also), also);
+  // the athlete's page
+  await page.evaluate(() => { location.hash = 'a/ava_test/work'; }); await L.settle(page, 700);
+  const card = page.locator('#wordsCard');
+  const ctext = (await card.innerText()).replace(/\s+/g, ' ');
+  check(r, 'the card heads the scores across the cycles, oldest first', /Cycle 1 Great · Cycle 2 Best yet/.test(ctext), ctext);
+  check(r, 'a row per cycle with Change:, To a friend: and the state in words', /Change:\s*More <b>shoulder<\/b> work/.test(ctext) && /To a friend:/.test(ctext) && /Waiting for you/.test(ctext) && /On the site/.test(ctext), ctext);
+  check(r, 'their text is escaped (no element made from it)', (await card.locator('b, i').count()) === 0, '');
+  check(r, 'opening the card marks nothing read', (await L.db(page)).athlete_words.find(w => w.id.endsWith('1')).coach_read_at == null, '');
+  const n0 = await L.nCalls(page);
+  await card.locator('.aw-row').last().locator('button', { hasText: 'Mark read' }).click(); await L.settle(page, 600);
+  const rd = (await L.callsSince(page, n0)).filter(c => c.kind === 'rpc' && c.name === 'coach_words');
+  check(r, 'Mark read is one coach_words call (read) and the reason clears', rd.length === 1 && rd[0].payload.p_action === 'read' && (await reasons('ava_test')).length === 0, rd.map(c => c.payload));
+  check(r, 'no Mark read button left on that row', (await card.locator('button', { hasText: 'Mark read' }).count()) === 0, '');
+  // Leads → Words
+  await page.evaluate(() => { location.hash = 'leads/words'; }); await L.settle(page, 700);
+  const badge = await page.locator('.lead-subrail a[href="#leads/words"] .n').innerText();
+  check(r, 'the Words sub-tab wears the count of quotes waiting (2)', badge === '2', badge);
+  const waiting = page.locator('#wdView .wd-card[data-state="waiting"]');
+  const wt = (await waiting.first().innerText()).replace(/\s+/g, ' ');
+  check(r, 'a waiting card says who, which cycle, the language\'s site, the level, and shows the card as the site would', /Ava Test|Ava/.test(wt) && /Cycle 1/.test(wt) && /EN → English site/.test(wt) && /Full name/.test(wt) && /Club tennis player/.test(wt), wt);
+  check(r, 'the Farsi one says Farsi site', /FA → Farsi site/.test((await waiting.nth(1).innerText()).replace(/\s+/g, ' ')), '');
+  const hintTxt = await page.locator('#wdHow').innerText();
+  check(r, 'a How this works fold is there', /Two yeses/.test(await page.locator('#wdHow').evaluate(el => { el.open = true; return el.innerText; })) || /Two yeses/.test(hintTxt), hintTxt);
+  // Shorten Eli, send for OK
+  await waiting.nth(1).locator('button', { hasText: 'Shorten' }).click();
+  await page.locator('#wdText').fill('خیلی خوب.');
+  await page.locator('#wdRole').fill('پدل');
+  const n1 = await L.nCalls(page);
+  await page.locator('.wd-acts button', { hasText: 'Send to them for OK' }).click(); await L.settle(page, 600);
+  const sh = (await L.callsSince(page, n1)).filter(c => c.name === 'coach_words');
+  const d1 = await L.db(page), eliRow = d1.athlete_words.find(w => w.athlete_id === 'eli_new');
+  check(r, 'Shorten sends the changed text and line (approve with p_text, p_role) and the row waits for their OK', sh.length === 1 && sh[0].payload.p_action === 'approve' && sh[0].payload.p_text === 'خیلی خوب.' && sh[0].payload.p_role === 'پدل' && eliRow.site_state === 'needs_ok', { sh: sh.map(c => c.payload), st: eliRow.site_state });
+  check(r, 'it moves to "Waiting for their OK", read-only, with Not now', (await page.locator('#wdView .wd-card[data-state="needs_ok"]').count()) === 1 && /Not now/.test(await page.locator('#wdView .wd-card[data-state="needs_ok"]').innerText()) && (await page.locator('#wdView .wd-card[data-state="needs_ok"] textarea').count()) === 0, '');
+  check(r, 'the tab badge falls to 1', (await page.locator('.lead-subrail a[href="#leads/words"] .n').innerText()) === '1', '');
+  // Approve Ava unchanged: live
+  const n2 = await L.nCalls(page);
+  await page.locator('#wdView .wd-card[data-state="waiting"] button', { hasText: 'Approve for the site' }).click(); await L.settle(page, 600);
+  const ap = (await L.callsSince(page, n2)).filter(c => c.name === 'coach_words');
+  check(r, 'Approve sends no text and goes live', ap.length === 1 && ap[0].payload.p_action === 'approve' && !('p_text' in ap[0].payload) && (await L.db(page)).athlete_words.find(w => w.athlete_id === 'ava_test' && w.cycle_index === 0).site_state === 'live', ap.map(c => c.payload));
+  check(r, 'two cards are now On the site', (await page.locator('#wdView .wd-card[data-state="live"]').count()) === 2, '');
+  // Take down: the first tap asks, the second does it
+  const live = page.locator('#wdView .wd-card[data-state="live"]').first();
+  const n3 = await L.nCalls(page);
+  await live.locator('button', { hasText: 'Take down' }).click();
+  const armed = await live.locator('button.armed').innerText();
+  check(r, 'the first tap only arms the button and says what it will do; no call yet', /Tap again: it comes off the site/.test(armed) && !(await L.callsSince(page, n3)).some(c => c.name === 'coach_words'), armed);
+  await live.locator('button.armed').click(); await L.settle(page, 600);
+  const td = (await L.callsSince(page, n3)).filter(c => c.name === 'coach_words');
+  check(r, 'the second tap is one take_down call and the card moves to Not now', td.length === 1 && td[0].payload.p_action === 'take_down' && (await page.locator('#wdView .wd-card[data-state="declined"]').count()) === 1, td.map(c => c.payload));
+  // Under 18 and a stale state come back as the page's words, never a silent no-op
+  await page.evaluate(() => { window.__STUB.wordsYoung = ['ava_test']; });
+  await page.locator('#wdView .wd-card[data-state="declined"] button', { hasText: 'Approve for the site' }).click(); await L.settle(page, 500);
+  check(r, 'words:young is told in plain words and the row is unchanged', /Under 18: it can't go on the site\./.test(await L.failText(page)) && (await page.locator('#wdView .wd-card[data-state="declined"]').count()) === 1, await L.failText(page));
+  await page.evaluate(() => { window.__STUB.rlsDeny = {}; window.__STUB.fail.push({ kind: 'rpc', name: 'coach_words', message: 'words:state', times: 1 }); });
+  await page.locator('#wdView .wd-card[data-state="needs_ok"] button', { hasText: 'Not now' }).click(); await L.settle(page, 500);
+  check(r, 'words:state says it changed on their phone', /It changed on their phone\. Reload\./.test(await L.failText(page)) && (await page.locator('#wdView .wd-card[data-state="needs_ok"]').count()) === 1, await L.failText(page));
+  // a failed read is named in the banner, not drawn as no words
+  check(r, 'no page errors', !log.errors.length, log.errors);
+  await page.screenshot({ path: path.join(L.OUT, 'words-leads.png'), fullPage: true });
+  await page.context().close();
+  // A failed read of the table: the banner names it
+  const o2 = await L.openCoach(b, { hash: 'today', seed: { words: true, stub: { fail: [{ kind: 'from', name: 'athlete_words', message: 'boom', times: 1 }] } } });
+  await L.settle(o2.page, 600);
+  const warn = await o2.page.evaluate(() => { const e = document.getElementById('loadwarn'); return e && !e.hidden ? e.innerText : ''; });
+  check(r, 'a failed read of athlete_words is named in the banner ("the athletes\' words")', /the athletes' words/.test(warn), warn);
+  await o2.page.context().close();
   return r;
 };
 
