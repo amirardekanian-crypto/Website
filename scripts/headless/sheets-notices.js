@@ -126,18 +126,6 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
       await shot(p, `sheet-${name.toLowerCase()}-${file}`);
       await p.evaluate(() => closeHistorySheet()); await p.waitForTimeout(150);
     }
-    // The readiness check.
-    await p.evaluate(() => openReadiness('1')); await p.waitForTimeout(350);
-    const rr = await row(p, '#readiness-overlay .readiness-modal');
-    t.check(`${tag} readiness: the same top row, Close top right, and Skip for today is still there`, rr.isBar && rr.close && rr.close.gapR <= 24 && rr.close.h >= 44 && rr.nClose === 1, JSON.stringify(rr.close));
-    t.check(`${tag} readiness: no sideways scroll and every control is 44 px`, rr.over <= 0 && (await small(p, '#readiness-overlay .readiness-modal')).length === 0, rr.over);
-    const rk = await p.evaluate(() => { const o = document.querySelector('#readiness-overlay .readiness-opt'), q = document.querySelector('.readiness-q-text'), sk = [...document.querySelectorAll('#readiness-overlay button')].find(b => /skip for today/i.test(b.textContent));
-      return { keyH: Math.round(o.getBoundingClientRect().height), keyBg: getComputedStyle(o).backgroundColor, qFont: getComputedStyle(q).fontFamily, qCase: getComputedStyle(q).textTransform, skip: !!sk, qs: document.querySelectorAll('.readiness-q').length }; });
-    t.check(`${tag} readiness: three green-titled questions, keys of 48 px or more, Skip for today`, rk.qs === 3 && rk.keyH >= 48 && /Barlow Condensed/.test(rk.qFont) && rk.qCase === 'uppercase' && rk.skip && rk.keyBg === (dark ? ROW_DARK : WHITE), JSON.stringify(rk));
-    await p.evaluate(() => { const q = document.querySelectorAll('.readiness-q'); for (let i = 0; i < 3; i++) q[i].querySelectorAll('.readiness-opt')[i + 1].click(); });
-    await p.waitForTimeout(250);
-    await shot(p, `sheet-readiness-${file}`);
-    await p.evaluate(() => cancelReadiness());
     t.check(`${tag}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
@@ -235,48 +223,26 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     t.check('scrolled, a swipe that starts mid-page is a scroll: the sheet stays', await sheetOn(p));
     await swipe(24, 160); await p.waitForTimeout(500);
     t.check('scrolled, a swipe that starts on the top row closes it', !(await sheetOn(p)));
-    // the readiness check: Close, the tap above and Back cancel, and nothing starts
-    for (const how of ['Close', 'the tap above', 'Back']) {
-      await p.evaluate(() => { openReadiness('1'); }); await p.waitForTimeout(250);
-      if (how === 'Close') await p.click('#readiness-overlay .sheet-close');
-      else if (how === 'Back') await p.evaluate(() => history.back());
-      else await p.mouse.click(187, 8);
-      await p.waitForTimeout(350);
-      const s = await p.evaluate(() => { const t = loadTimer('1'); return { shown: document.getElementById('readiness-overlay').classList.contains('visible'), started: !!(t && (t.sessionStart || t.running)), day: _readinessDay }; });
-      t.check(`the readiness check: ${how} cancels it and nothing starts`, !s.shown && !s.started && s.day === null, JSON.stringify(s));
-    }
     t.check('no page errors (closing)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
 
-  // ── 5. The readiness check: Skip for today starts the clock; the answers and Begin behave as before ──
+  // ── 5. The check-in card on the day page (stage 3, 2026-12-08: the readiness modal is gone): Start with no answers stores a skipped check; three answers and Start store them ──
   for (const dark of [false, true]) {
     const tag = dark ? 'dark' : 'light';
     const { ctx, p } = await setup({ fonts: false, dark });
     const started = () => p.evaluate(() => { const t = loadTimer('1'); return !!(t && (t.sessionStart || t.running)); });
-    await p.evaluate(() => openReadiness('1')); await p.waitForTimeout(250);
-    await p.click('#readiness-overlay .readiness-skip'); await p.waitForTimeout(300);
-    const sk = await p.evaluate(() => ({ shown: document.getElementById('readiness-overlay').classList.contains('visible'), r: JSON.parse(localStorage.getItem(readinessKey('1')) || 'null') }));
-    t.check(`readiness ${tag}: Skip for today closes it, starts the clock and stores a skipped check`, !sk.shown && await started() && sk.r && sk.r.skipped === true, JSON.stringify(sk));
+    await p.evaluate(() => beginSession('1')); await p.waitForTimeout(300);
+    const sk = await p.evaluate(() => JSON.parse(localStorage.getItem(readinessKey('1')) || 'null'));
+    t.check(`check-in ${tag}: Start with no answers starts the clock and stores a skipped check`, await started() && sk && sk.skipped === true, JSON.stringify(sk));
     await p.evaluate(() => { resetDay('1'); }); await p.waitForTimeout(200);
-    await p.evaluate(() => openReadiness('1')); await p.waitForTimeout(250);
-    const state = () => p.evaluate(() => { const b = document.getElementById('readiness-begin'); return { t: b.textContent.trim(), dis: b.disabled, bg: (c => { if (c.backgroundImage === 'none') return c.backgroundColor; const e = document.createElement('i'); e.style.backgroundImage = 'var(--btn)'; document.body.appendChild(e); const v = getComputedStyle(e).backgroundImage; e.remove(); return c.backgroundImage === v ? 'BTN' : c.backgroundImage; })(getComputedStyle(b)) }; });
-    let s = await state();
-    t.check(`readiness ${tag}: starts "0 of 3 answered", disabled and grey`, s.t === '0 of 3 answered' && s.dis && s.bg === (dark ? 'rgb(34, 38, 45)' : SAND), JSON.stringify(s));
-    const qs = await p.$$('.readiness-q');
-    for (let i = 0; i < 2; i++) await (await qs[i].$$('.readiness-opt'))[2].click();
-    s = await state();
-    t.check(`readiness ${tag}: "2 of 3 answered" after two`, s.t === '2 of 3 answered' && s.dis, JSON.stringify(s));
-    await p.waitForTimeout(250);
-    const sel = await p.evaluate(() => { const o = document.querySelector('.readiness-q .readiness-opt.selected'), n = o.querySelector('.readiness-opt-num'); return { bg: getComputedStyle(o).backgroundColor, num: getComputedStyle(n).color, one: document.querySelectorAll('.readiness-q:first-child .readiness-opt.selected').length }; });
-    t.check(`readiness ${tag}: the chosen key is the day's selected green (--mark), its number white, one per question`, sel.bg === (dark ? MARK_DARK : GREEN) && sel.num === WHITE && sel.one === 1, JSON.stringify(sel));
-    await (await qs[2].$$('.readiness-opt'))[3].click();
-    s = await state();
-    t.check(`readiness ${tag}: "Begin session ▶", enabled, the primary green`, /begin session/i.test(s.t) && !s.dis && (s.bg === 'BTN' || s.bg === (dark ? 'rgb(241, 242, 245)' : 'rgb(23, 23, 28)')), JSON.stringify(s));
-    await p.click('#readiness-begin'); await p.waitForTimeout(300);
-    const b = await p.evaluate(() => ({ shown: document.getElementById('readiness-overlay').classList.contains('visible'), r: JSON.parse(localStorage.getItem(readinessKey('1')) || 'null') }));
-    t.check(`readiness ${tag}: Begin closes it, starts the clock and stores the three answers`, !b.shown && await started() && b.r && !b.r.skipped && b.r.sleep === 3 && b.r.soreness === 4 && b.r.stress === undefined && b.r.overall === undefined, JSON.stringify(b));
-    t.check(`readiness ${tag}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
+    await p.evaluate(() => { pickReadiness('1', 'sleep', 3); pickReadiness('1', 'energy', 2); pickReadiness('1', 'soreness', 4); pickPain('1', false); }); await p.waitForTimeout(250);
+    const sel = await p.evaluate(() => ({ on: document.querySelectorAll('#day-view .rdy-dot.on').length, r: JSON.parse(localStorage.getItem(readinessKey('1')) || 'null') }));
+    t.check(`check-in ${tag}: with the pain answer the check-in is stored at once`, sel.r && !sel.r.skipped && sel.r.sleep === 3 && sel.r.soreness === 4, JSON.stringify(sel));
+    await p.evaluate(() => beginSession('1')); await p.waitForTimeout(300);
+    const b = await p.evaluate(() => JSON.parse(localStorage.getItem(readinessKey('1')) || 'null'));
+    t.check(`check-in ${tag}: Start keeps the three answers and starts the clock`, await started() && b && !b.skipped && b.sleep === 3 && b.energy === 2 && b.soreness === 4, JSON.stringify(b));
+    t.check(`check-in ${tag}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
 
@@ -454,11 +420,6 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     await p.evaluate(() => openHelp()); await p.waitForTimeout(300);
     await shot(p, 'sheet-help-1280x800');
     await p.evaluate(() => closeHistorySheet());
-    await p.evaluate(() => openReadiness('1')); await p.waitForTimeout(300);
-    const rd = await p.evaluate(() => { const r = document.getElementById('readiness-overlay').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width), innerWidth]; });
-    t.check('1280: the readiness check\'s dim covers the whole window too', rd[0] === 0 && rd[1] === rd[2], JSON.stringify(rd));
-    await shot(p, 'sheet-readiness-1280x800');
-    await p.evaluate(() => cancelReadiness());
     t.check('1280: no page errors', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }

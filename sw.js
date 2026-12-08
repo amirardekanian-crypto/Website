@@ -750,7 +750,8 @@
 // v356: program.html, coach.html, habits-core.js (?v=4) and i18n-fa ?v=83 changed (2026-12-08, stage154, Amir: "fix the watch double count too"): Add activity asks Add to my steps / Already in my steps; an activity the watch already counted adds no steps (move_steps_credit(), moveCreditOf(), moveCreditOfC()).
 // v357: program.html changed (2026-12-08, redesign stage 1, "the ground"): the whole app changes colour, nothing moves. A cool page and white cards, ink as the main action, a colour for each tab's header, the floating tab bar, the five kinds' colours and the orange look-here accent. No words or places change.
 // v358: program.html and i18n-fa ?v=84 changed (2026-12-08, redesign stage 2, Home): Next up first as a picture card with one play button; the week as one line with its bar and weeks in a row; Amir's week note as a small bubble with Got it (one line once read); the other days as picture cards; habits as tiles three to a row; between cycles the finished cycle, the next stop and one Message Amir.
-const CACHE = 'aap-v358';
+// v359: program.html, coach.html and i18n-fa ?v=85 changed (2026-12-08, redesign stage 3, the training day): the day's picture with its name under it on white; the check-in card on the page (sleep, energy, soreness, Anything hurting? with Where?, the court line), saved as answered and folded to two lines, instead of the window on Start; one black Start; the One set at a time switch and Something wrong?; Amir's moment note; the warm-up as one card; each exercise a card whose number ring fills set by set. The coach's report shows Pain: yes (where).
+const CACHE = 'aap-v359';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -797,7 +798,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=19',
-  '/assets/js/i18n-fa.js?v=84',
+  '/assets/js/i18n-fa.js?v=85',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

@@ -193,7 +193,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=84"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=85"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -708,8 +708,6 @@
      force them off when hidden inside the day view. */
   #day-view .day-tabs[hidden], #day-view .prog-cycle-hero[hidden] { display: none !important; }
   /* The day's cover (its card, the ← and the moon) is drawn by the CENTRE COURT block at the end of this sheet. */
-  /* The day card above already names the day, so hide the redundant focus chip. */
-  #day-view .day-focus-tag { display: none; }
   /* The account button (NAV-02, 2026-09-27), where the floating dark-mode toggle sat: top
      right on Home / Progress / Library / Coach, the athlete's initials. It opens Theme,
      Install, Help, Privacy and Sign out (openAccount()). The day view keeps its own
@@ -1441,26 +1439,6 @@
      Clay for a lower or short day, like every other "off the written plan" mark in the
      app; steel blue for a sore-only day. Never a yellow: no amber here, whatever the
      rule calls the level. */
-  .rd-banner { margin: 12px 0 4px; }
-  .rd-in { border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px;
-    background: rgba(255,165,82,0.08); box-shadow: inset 3px 0 0 var(--ice); }
-  .rd-in.rd-sore { background: rgba(62,106,146,0.09); box-shadow: inset 3px 0 0 #3E6A92; }
-  .rd-in.rd-plain { background: var(--grey-card); box-shadow: none; }
-  .rd-k { font-family: 'Space Mono', monospace; font-size: var(--fs-label); font-weight: 700; letter-spacing: 1.2px;
-    text-transform: uppercase; color: var(--clay-ink); }
-  .rd-in.rd-sore .rd-k { color: #3E6A92; }
-  .rd-in.rd-plain .rd-k { color: var(--grey-text); }
-  .rd-t { font-family: 'Barlow', sans-serif; font-size: var(--fs-body); line-height: 1.45; color: var(--grey-dark); }
-  .rd-btn { justify-self: start; margin-top: 2px; min-height: 34px; padding: 0 14px; border-radius: 99px;
-    border: 0; background: transparent; box-shadow: inset 0 0 0 1.5px var(--grey-mid); color: var(--grey-dark);
-    font-family: 'Barlow', sans-serif; font-weight: 600; font-size: var(--fs-small); cursor: pointer; }
-  body[data-dark] .rd-in { background: rgba(255,184,112,0.12); }
-  body[data-dark] .rd-in.rd-sore { background: rgba(141,179,214,0.12); box-shadow: inset 3px 0 0 #8DB3D6; }
-  body[data-dark] .rd-in.rd-sore .rd-k { color: #8DB3D6; }
-  body[data-dark] .rd-in.rd-plain { background: #252525; }
-  body[data-dark] .rd-k { color: var(--look-ink); }
-  body[data-dark] .rd-t { color: #ddd; }
-  body[data-dark] .rd-btn { color: #ddd; box-shadow: inset 0 0 0 1.5px #444; }
   .ex-summary-pill.rd-pill { background: transparent; color: var(--clay-ink); box-shadow: inset 0 0 0 1.5px var(--ice); }
   /* Neutral, not clay: a filled clay pill already means the Coach's Note. */
   .ex-summary-pill.rd-tag { background: var(--grey-dark); color: var(--white); }
@@ -2301,7 +2279,6 @@
   body[data-dark] .step-complete-title { color: #f0f0f0; }
   .step-complete-sub { font-size: var(--fs-body); color: var(--grey-text); max-width: 280px; margin: 0 auto; line-height: 1.5; }
 
-  .day-focus-tag { display: inline-block; background: var(--yellow); color: var(--act-on); font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: var(--fs-label); letter-spacing: 2px; text-transform: uppercase; padding: 4px 10px; border-radius: 2px; margin-bottom: 16px; }
 
   /* ── Weight Log ── */
   /* ── Personal note per exercise (saves to localStorage per athlete + exercise) ── */
@@ -2355,7 +2332,6 @@
   body[data-dark] .rpe-btn { border-color: #444; color: #9a9a9a; }
   body[data-dark] .rpe-label { color: #9a9a9a; }
   body[data-dark] .chip { background: #2a2a2a; color: #aaa; }
-  body[data-dark] .day-focus-tag { opacity: 0.9; }
   body[data-dark] .round-row { border-color: #333; color: #777; }
   body[data-dark] details.cues .cue.good { background: #1a2a0a; color: #7ab040; }
   body[data-dark] details.cues .cue.bad  { background: #2a0a0a; color: #c06060; }
@@ -2467,7 +2443,7 @@
      its size: the full-width actions at --fs-body (--fs-lead for the welcome and Done · send to coach), the
      compact ones in a card or the session bar smaller, where their widths were measured (WK-02, WK-03).
      A new primary action joins this list; a secondary one is outlined (Guided, Reset). */
-  .signin-go, .wel-go, .error-btn, .readiness-begin, .session-timer-btn:not(.guided), .step-primary-btn,
+  .signin-go, .wel-go, .error-btn, .session-timer-btn:not(.guided), .step-primary-btn,
   .session-confirm.ready .confirm-btn, .timer-ctrl-btn.btn-start, .wt-save, .rest-btn, .ex-1rm-save, .hl-share, .hl-m-go, .cr-go, .cab-go {
     background: var(--btn); color: var(--act-on); border: 0; border-radius: 8px; min-height: 44px;
     font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
@@ -2839,9 +2815,9 @@
   .readiness-sub.sheet-mono { font: 400 var(--fs-label)/1.5 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; }
 
   /* Green section titles (Progress's .prog-sec): condensed capitals in green with a hairline to the edge. */
-  .readiness-q-text, .sp-lbl, .wp-head, .acct-grp { display: flex; align-items: center; gap: 12px; margin: 26px 0 8px; font: 700 var(--fs-body)/1.2 'Barlow Condensed', sans-serif; letter-spacing: .08em;
+  .sp-lbl, .wp-head, .acct-grp { display: flex; align-items: center; gap: 12px; margin: 26px 0 8px; font: 700 var(--fs-body)/1.2 'Barlow Condensed', sans-serif; letter-spacing: .08em;
     text-transform: uppercase; color: var(--green-ink); }
-  .readiness-q-text::after, .sp-lbl::after, .acct-grp::after { content: ''; flex: 1; min-width: 0; height: 1px; background: var(--hair); }
+  .sp-lbl::after, .acct-grp::after { content: ''; flex: 1; min-width: 0; height: 1px; background: var(--hair); }
 
   /* Door rows (Home's and Progress's .hrow recipe): white, rounded 12, a 1 px edge, a 22 px green line icon, the label in Space Mono over the
      value, a grey ›. Account's three doors and History's way to Personal Records. */
@@ -2954,28 +2930,6 @@
   .sp-sec { display: block; margin: 0; }
   .sp-court { margin: 10px 0 0; font: 400 var(--fs-lead)/1.45 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
 
-  /* 8. The readiness check: the questions as green section titles, the answers as the day's keys (white, edged, 10 px corners; the chosen one
-     --mark, the day's selected key), the label under each number as before, Begin as the primary green button (grey and counting until every
-     question is answered), Skip for today as quiet text. */
-  .readiness-questions { margin-top: 2px; }
-  .readiness-q { margin: 0; }
-  .readiness-q-text { margin: 24px 0 10px; }
-  .readiness-scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-  .readiness-opt { display: flex; flex-direction: column; align-items: center; min-height: 64px; padding: 8px 2px 7px; gap: 4px; border: 0; border-radius: 10px; background: var(--row); box-shadow: inset 0 0 0 1px var(--box);
-    cursor: pointer; transition: background .12s, transform .08s; }
-  .readiness-opt:active { transform: scale(0.95); }
-  .readiness-opt:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .readiness-opt-num { font: 700 var(--fs-title)/1 'Barlow Condensed', sans-serif; color: var(--ink); }
-  .readiness-opt-lab { display: flex; align-items: center; min-height: 26px; font: 400 var(--fs-label)/1.15 'Barlow', sans-serif; text-align: center; color: var(--grey); }   /* two lines at 11 px, so every digit sits level */
-  .readiness-opt.selected { background: var(--mark); box-shadow: none; }   /* --mark: #0E4A36 in light, #1B7254 in dark (#0E4A36 sinks on #181818) */
-  .readiness-opt.selected .readiness-opt-num, .readiness-opt.selected .readiness-opt-lab { color: #fff; }
-  .readiness-actions { margin-top: 26px; }
-  .readiness-begin { display: block; width: 100%; min-height: 52px; padding: 0 14px; font-size: var(--fs-lead); transition: transform .1s; }
-  .readiness-begin:active { transform: scale(0.98); }
-  .readiness-begin .rb-g { display: inline-block; vertical-align: -1px; margin-inline-start: 8px; }
-  .readiness-begin:disabled { opacity: 1; background: var(--sand); color: var(--grey); box-shadow: inset 0 0 0 1px var(--hair); cursor: not-allowed; }
-  .readiness-skip { display: block; width: 100%; min-height: 44px; margin-top: 8px; border: 0; background: none; cursor: pointer; font: 400 var(--fs-body)/1 'Barlow', sans-serif;
-    color: var(--grey); text-decoration: underline; text-underline-offset: 3px; }
 
   /* 9. The banner: a state that lasts, at the top of the screen it is about. The day's lower-day recipe (readinessBannerHtml()): a white row,
      a hairline above and below, a 4 px stripe in the colour that asks (grey: offline; clay: look here), the label in that colour in Space Mono
@@ -3083,52 +3037,189 @@
      rule moved with them: --clay for a fill, --clay-ink for small clay text (#B5461F on the paper in light mode), --clay-big for
      text of 18.66 px bold or more (#C7552F), --clay-on-green on the green. */
 
-  /* 2. The cover (P4, D's short one, about 270 px): the day's photo graded into the green, ← and the moon as 44 px glass
-     buttons, the "● DAY 1" eyebrow (a mint dot), the focus in 44 px capitals, what the day builds as tiles with a › (each still
-     opens its quality: paintDayQualities()). dayCardHTML() draws Home's cards too: everything here is CSS on
-     #day-view-card, and its markup is untouched. "7 blocks · 10 movements" goes; the list says so. */
-  #day-view-card { position: relative; }
-  #day-view-card .current-message { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; overflow: hidden;
-    opacity: 1; animation: fadeUp 0.3s ease both; }   /* it moves with the panel under it, so no seam opens between them */
-  #day-view-card .current-message::before, #day-view-card .current-message::after { display: none; }
-  #day-view-card .day-view-back, #day-view-card .day-view-dark { position: absolute; top: 8px; z-index: 5; display: grid; place-items: center;
-    width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: #fff; background: rgba(0,0,0,.22);
-    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font: 500 var(--fs-title)/1 'Barlow', sans-serif; line-height: 1;
-    -webkit-tap-highlight-color: transparent; }
-  #day-view-card .day-view-back { left: 8px; }
-  #day-view-card .day-view-dark { right: 8px; }
-  #day-view-card .day-view-dark svg { width: 20px; height: 20px; }
-  #day-view-card .day-view-back:active, #day-view-card .day-view-dark:active { transform: scale(0.92); }
-  #day-view-card .day-view-back:focus-visible, #day-view-card .day-view-dark:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  #day-view-card .cm-banner { display: block; position: relative; isolation: isolate; overflow: hidden; width: 100%; aspect-ratio: auto;
-    min-height: 0; max-height: none; border-radius: 0; background: var(--hero); color: #fff; }
-  #day-view-card .cm-banner-img { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; object-position: 84% 58%;
-    background: transparent; mix-blend-mode: luminosity; opacity: .5; pointer-events: none;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.2) 28%, #000 70%);
-            mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.2) 28%, #000 70%); }
-  #day-view-card .cm-banner-scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    background: linear-gradient(180deg, transparent 30%, var(--hero-end-a) 78%, var(--hero-end) 100%); }
-  #day-view-card .cm-banner-caption { position: relative; z-index: 2; width: auto; align-self: auto; padding: 74px var(--g) 24px; }
-  #day-view-card .cm-name { display: flex; align-items: center; gap: 8px; margin: 0; font: 700 var(--fs-label)/1.2 'Space Mono', monospace;
-    letter-spacing: 2px; text-transform: uppercase; color: var(--mint); }   /* the dot and the words mint (Amir r2: "2 mint") */
-  #day-view-card .cm-name::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--k-hab-f); }
-  /* The focus title keeps every word whole. Its face is also our own file (the site's, assets/fonts/), so a phone that is
-     offline or cannot reach Google Fonts still draws it condensed instead of breaking "ACCELERA / TION" in a wide fallback;
-     sw.js pre-caches it. It shrinks with the screen under 400 px so the longest word fits at 320. */
-  @font-face { font-family: 'AA Barlow Condensed'; font-style: normal; font-weight: 900; font-display: swap;
-    src: url('/assets/fonts/BarlowCondensed-900.woff2') format('woff2'); }
-  #day-view-card .day-card-name { margin: 10px 0 0; max-width: 330px;
-    font: 900 clamp(32px, 11.3vw, var(--fs-display))/.94 'Barlow Condensed', 'AA Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif-condensed, sans-serif;   /* display: the day's focus, 35 to 44 px */
-    letter-spacing: .3px; text-transform: uppercase; color: #fff; text-wrap: balance; overflow-wrap: normal; word-break: normal; hyphens: manual; }
-  #day-view-card .cm-weeks { display: none; }
-  #day-view-card .dq-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
-  #day-view-card .dq-row:empty { display: none; }
-  #day-view-card .dq-chip { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px 0 14px; border: 0;
-    border-radius: 10px; cursor: pointer; font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1.2px; text-transform: uppercase;
-    color: #fff; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  #day-view-card .dq-chip::after { content: '\203A'; margin-top: -2px; font: 500 var(--fs-lead)/1 'Barlow', sans-serif; opacity: .6; }
-  #day-view-card .dq-chip.main { background: #fff; color: #17171C; box-shadow: none; }
-  #day-view-card .dq-chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  /* 2. THE DAY'S PAGE (redesign stage 3, 2026-12-08; Amir's drawings z22-3 to z22-16, Content/redesign/02-build-rules.md §3). Top to bottom:
+     the day's picture in the Wide 2:1 box (no picture under the status bar, no fade) with the back button and the moon; the head on white
+     (the kinds as chips, "Day 1", the name, "10 exercises · about 55 min"); the check-in card (.rdy); Start, the one big black block; the
+     switch and "Something wrong?"; a moment's note; the warm-up card; the blocks, each header a kind dot, a name and a count, and one white
+     card per exercise. A card's kind (k-str, k-pow, k-cond, k-rec) sets --kf (fill), --kt (text on white) and --kti (tint) for its dot, ring
+     and chip; nothing that is not a kind has one. All of it is tokens, so dark mode needs no rules of its own. The session flow (the slim
+     bar, rest, the finish card, Guided) is stage 3b and keeps its own look below. */
+  #day-view .k-str, #day-view .checklist-item.k-str { --kf: var(--k-str-f); --kt: var(--k-str-t); --kti: var(--k-str-tint); }
+  #day-view .k-pow, #day-view .checklist-item.k-pow { --kf: var(--k-pow-f); --kt: var(--k-pow-t); --kti: var(--k-pow-tint); }
+  #day-view .k-cond, #day-view .checklist-item.k-cond { --kf: var(--k-cond-f); --kt: var(--k-cond-t); --kti: var(--k-cond-tint); }
+  #day-view .k-rec, #day-view .checklist-item.k-rec { --kf: var(--k-rec-f); --kt: var(--k-rec-t); --kti: var(--k-rec-tint); }
+  #day-view-card { position: relative; padding-top: env(safe-area-inset-top, 0px); background: var(--paper); }
+  #day-view-card .dv-cover { position: relative; aspect-ratio: 2 / 1; overflow: hidden; background: var(--sand); }
+  #day-view-card .dv-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  #day-view-card .day-view-back, #day-view-card .day-view-dark { position: absolute; top: 12px; z-index: 5; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 0; border-radius: 50%; background: var(--row); color: var(--ink); box-shadow: var(--sh); cursor: pointer; }
+  #day-view-card .day-view-back { inset-inline-start: 12px; }
+  #day-view-card .day-view-dark { inset-inline-end: 12px; }
+  #day-view-card .day-view-back svg, #day-view-card .day-view-dark svg { width: 22px; height: 22px; }
+  html[dir="rtl"] #day-view-card .day-view-back svg { transform: scaleX(-1); }
+  #day-view-card .day-view-back:active, #day-view-card .day-view-dark:active { transform: scale(.92); }
+  #day-view-card .day-view-back:focus-visible, #day-view-card .day-view-dark:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #day-view-card .dv-head { padding: 16px var(--g) 24px; background: var(--row); }
+  #day-view-card .dv-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  #day-view-card .dv-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; border-radius: 999px; background: var(--kti, var(--sand));
+    color: var(--kt, var(--ink)); font: 600 var(--fs-small)/1 'Barlow', sans-serif; }
+  #day-view-card .dv-chip i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--kf); }
+  #day-view-card .dv-day { margin-top: 16px; color: var(--grey); font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; }
+  #day-view-card .dv-name { margin: 4px 0 0; color: var(--ink); font: 800 32px/1.05 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; letter-spacing: 0; text-wrap: balance; }
+  #day-view-card .dv-meta { margin: 8px 0 0; color: var(--grey); font: 400 var(--fs-body)/1.3 'Barlow', sans-serif; }
+  #day-view-card .cs-adult { margin: 12px 0 0; }
+
+  /* The check-in card (paintReadiness()): open, five circles a question; folded, two lines. */
+  #day-view .rdy { margin: 16px var(--g) 0; padding: 16px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); color: var(--ink); }
+  #day-view .rdy[hidden] { display: none; }
+  #day-view .rdy-head, #day-view .rdy-fh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  #day-view .rdy-title { margin: 0; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
+  #day-view .rdy-time { color: var(--grey); font: 400 var(--fs-small)/1 'Barlow', sans-serif; }
+  #day-view .rdy-row { margin-top: 16px; }
+  #day-view .rdy-name { margin-bottom: 8px; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  #day-view .rdy-dots { display: flex; justify-content: space-between; gap: 8px; }
+  #day-view .rdy-dot { flex: none; width: 44px; height: 44px; padding: 0; border: 2px solid var(--box); border-radius: 50%; background: transparent; cursor: pointer; transition: background-color .12s, border-color .12s, transform .08s; }
+  #day-view .rdy-dot:active { transform: scale(.93); }
+  #day-view .rdy-dot.on { background: var(--k-str-f); border-color: var(--k-str-f); }
+  #day-view .rdy-ends { display: flex; justify-content: space-between; margin-top: 4px; color: var(--grey); font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; }
+  #day-view .rdy button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #day-view .rdy-where { margin-top: 16px; }
+  #day-view .rdy-wq { margin-bottom: 8px; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; }
+  #day-view .rdy-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  #day-view .rdy-chip, #day-view .rdy-b { display: inline-block; min-height: 36px; padding: 10px 12px; border: 0; border-radius: 999px; background: var(--sand); color: var(--ink);
+    font: 600 var(--fs-small)/1.1 'Barlow', sans-serif; cursor: pointer; }
+  #day-view .rdy-b { min-height: 0; cursor: default; }
+  #day-view .rdy-chip.on { background: var(--k-str-f); color: var(--on-look); }
+  #day-view .rdy-pain { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hair); }
+  #day-view .rdy-pq b { display: block; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; }
+  #day-view .rdy-pq small { display: block; margin-top: 2px; color: var(--grey); font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; }
+  #day-view .rdy-yn { display: flex; gap: 8px; }
+  #day-view .rdy-yb { min-width: 72px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--sand); color: var(--ink); font: 600 var(--fs-body)/1 'Barlow', sans-serif; cursor: pointer; }
+  #day-view .rdy-yb.on { background: var(--k-str-f); color: var(--on-look); }
+  #day-view .rdy-door { margin-top: 12px; }
+  #day-view .rdy-court { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair);
+    font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
+  #day-view .rdy-court b { color: var(--ink); font-weight: 600; }
+  #day-view .rdy-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--k-str-t); font: 700 var(--fs-small)/1 'Barlow', sans-serif; cursor: pointer; }
+  #day-view .rdy-fh { align-items: center; }
+  #day-view .rdy-fh .rdy-link { margin: -8px 0; }
+  #day-view .rdy-ft { font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; }
+  #day-view .rdy-done { display: block; width: 100%; min-height: 44px; margin-top: 12px; border: 0; border-radius: 999px; background: var(--sand); color: var(--ink); font: 700 var(--fs-body)/1 'Barlow', sans-serif; cursor: pointer; }
+  #day-view .rdy-sum { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; font-size: 0; }
+  #day-view .rdy-sum .rdy-b:first-child::first-letter { text-transform: uppercase; }
+  #day-view .rd-today { margin: 12px 0 0; padding-inline-start: 12px; border-inline-start: 3px solid var(--look); font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--ink); }
+  #day-view .rd-today b { font-weight: 600; }
+  #day-view .rd-today b > span:first-child { display: block; margin-bottom: 2px; color: var(--look-ink); font: 600 var(--fs-label)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  #day-view .rd-today.is-plain { border-inline-start-color: var(--hair); }
+  #day-view .rd-today.is-plain b > span:first-child { color: var(--grey); }
+  #day-view .rd-today .rdy-link { min-height: 44px; margin-top: 0; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  #day-view .rd-more { display: block; margin-top: 4px; font-weight: 400; color: var(--grey); }
+
+  /* Start: the bar, before the session, is one big black button (the one big black block on the page); its clock and its label come back as the
+     slim bar (after Start) and the finished bar (after Done), which keep their own look below. */
+  #day-view .session-timer:not(.slim):not(.finished) { display: block; margin: 16px var(--g) 0; padding: 0; background: none; color: var(--ink); }
+  #day-view .session-timer:not(.slim):not(.finished) .session-timer-body { display: none; }
+  #day-view .session-timer:not(.slim) .session-timer-actions { margin: 0; }
+  #day-view .session-timer:not(.slim) :is(.session-timer-btn.guided, .session-timer-ask, .session-timer-sep) { display: none; }
+  #day-view .session-timer:not(.slim):not(.finished) .session-timer-btn:not(.guided) { flex: 1 1 0; min-height: 56px; border-radius: 999px; background: var(--act); color: var(--act-on);
+    box-shadow: none; font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  #day-view .session-timer:not(.slim):not(.finished) .stb-g { color: var(--act-on); }
+  #day-view .session-timer:not(.slim):not(.finished) .session-timer-reset:not([hidden]) { min-height: 56px; border-radius: 999px; background: var(--row); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--box); }
+  #day-view .session-timer:not(.slim):not(.finished) .session-timer-reset.armed { background: var(--danger); color: var(--on-danger); box-shadow: none; }
+  #day-view .session-timer:not(.slim):not(.finished) button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #day-view .session-timer:not(.slim):not(.finished) .session-timer-week { margin: 12px 0 0; padding: 0; border: 0; background: none; color: var(--grey); }
+  #day-view .session-timer:not(.slim):not(.finished) .session-timer-week .stw-k { color: var(--grey); }
+  #day-view .session-timer:not(.slim):not(.finished) .session-timer-week i { color: var(--ring); }
+  #day-view .session-timer:not(.slim):not(.finished) .session-timer-week em { color: var(--look-ink); }
+  #day-view .session-timer.finished { margin: 16px var(--g) 0; border-radius: 20px; }
+
+  /* The switch and "Something wrong?" under Start; both go once the session has started (the same two live under ⋯ on the slim bar). */
+  #day-view .dv-aux { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px var(--g) 0; }
+  #day-view .session-timer.slim ~ .dv-aux, #day-view .session-timer.finished ~ .dv-aux { display: none; }
+  #day-view .dv-sw { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; cursor: pointer; text-align: start; }
+  #day-view .dv-sw i { position: relative; flex: none; width: 44px; height: 26px; border-radius: 999px; background: var(--box); transition: background-color .15s; }
+  #day-view .dv-sw i::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--row); box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: inset-inline-start .15s; }
+  #day-view .dv-sw[aria-checked="true"] i { background: var(--act); }
+  #day-view .dv-sw[aria-checked="true"] i::after { inset-inline-start: 21px; background: var(--act-on); }
+  #day-view .dv-sw:focus-visible, #day-view .dv-wrong:focus-visible, #day-view .dv-mom-b:focus-visible, #day-view .dv-warm-h:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #day-view .dv-wrong { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--k-str-t); font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; text-decoration: none; cursor: pointer; }
+  #day-view .dv-wrong i, #day-view .dv-mom-go, #day-view .dv-warm-go::after { content: ''; flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--chev) center / 12px no-repeat; mask: var(--chev) center / 12px no-repeat; }
+  html[dir="rtl"] #day-view .dv-wrong i, html[dir="rtl"] #day-view .dv-mom-go { transform: scaleX(-1); }
+
+  /* A moment's note from Amir: one small black bubble, his initials, the line, ›; it opens the card in place. */
+  #day-view .dv-mom { margin: 12px var(--g) 0; }
+  #day-view .dv-mom[hidden] { display: none; }
+  #day-view .dv-mom-b { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 16px 8px 8px; border: 0; border-radius: 28px; background: var(--bar); color: #fff; text-align: start; cursor: pointer; }
+  html[dir="rtl"] #day-view .dv-mom-b { padding: 8px 8px 8px 16px; }
+  #day-view .dv-mom-av { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #17171C; font: 700 var(--fs-label)/1 'Barlow', sans-serif; }
+  #day-view .dv-mom-t { flex: 1; min-width: 0; }
+  #day-view .dv-mom-t b { display: block; font: 700 var(--fs-body)/1.25 'Barlow', sans-serif; }
+  #day-view .dv-mom-t small { display: block; margin-top: 2px; color: rgba(255,255,255,.78); font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; }
+  #day-view .dv-mom-go { color: #fff; }
+  #day-view .dv-mom-b[aria-expanded="true"] .dv-mom-go { transform: rotate(90deg); }
+  #day-view .dv-mom-body { margin-top: 8px; padding: 16px; border-radius: 20px; background: var(--bar); color: #fff; font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; }
+  #day-view .dv-mom-body p { margin: 0 0 8px; }
+  #day-view .dv-mom-body p:last-child { margin-bottom: 0; }
+
+  /* The warm-up: one white card; the chevron opens today's list, its rows flat inside it. */
+  #day-view .dv-warm { margin: 16px var(--g) 0; border-radius: 20px; background: var(--row); box-shadow: var(--sh); overflow: hidden; }
+  #day-view .dv-warm-h { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 12px 16px; border: 0; background: none; color: var(--ink); text-align: start; cursor: pointer; }
+  #day-view .dv-warm-ic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--k-rec-tint); color: var(--k-rec-t); }
+  #day-view .dv-warm-ic svg { width: 22px; height: 22px; }
+  #day-view .dv-warm-t { flex: 1; min-width: 0; }
+  #day-view .dv-warm-t b { display: block; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; }
+  #day-view .dv-warm-t small { display: -webkit-box; margin-top: 2px; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--grey); font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; }
+  #day-view .dv-warm-go { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--sand); color: var(--ink); }
+  #day-view .dv-warm-go::after { width: 18px; height: 18px; -webkit-mask: var(--chev-down) center / 18px no-repeat; mask: var(--chev-down) center / 18px no-repeat; transition: transform .24s cubic-bezier(.2, .8, .2, 1); }
+  #day-view .dv-warm.open .dv-warm-go::after { transform: rotate(180deg); }
+  #day-view .dv-warm-list[hidden] { display: none; }
+  #day-view .dv-warm-list { border-top: 1px solid var(--hair); }
+  #day-view .dv-warm .checklist-item { --g: 16px; margin: 0; border-radius: 0; background: none; box-shadow: none; }
+  #day-view .dv-warm .checklist-item + .checklist-item { border-top: 1px solid var(--hair); }
+  #day-view .dv-warm .checklist-item > .item-main { grid-template-columns: minmax(0, 1fr) 44px; min-height: 64px; }
+  #day-view .dv-warm .check-box { display: none; }
+  #day-view .dv-warm .item-body { grid-column: 1; }
+
+  /* A block's header: its kind's dot, its name, its count (and the block's rest, when it says one). */
+  #day-view .section-header-prog { gap: 8px; padding: 24px var(--g) 8px; }
+  #day-view .section-header-prog::after { content: none; }
+  #day-view .dvb-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--kf, var(--ring)); }
+  #day-view .section-title { font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
+  #day-view .dvb-n { color: var(--grey); font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; }
+  #day-view .section-header-prog .section-rest { order: 0; margin: 0; margin-inline-start: auto; text-transform: none; letter-spacing: 0; font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; }
+  #day-view .section-header-prog.same-name { display: none; }
+
+  /* The exercise card: white, one per exercise. The number sits in a ring in the kind's colour, the ring fills set by set (--p, ringFill()) and
+     becomes the kind's colour with a tick once the exercise is done. The name, one grey line, and a black ⓘ only where Amir wrote a reason (a
+     Because); the plain ⓘ shows once the card is open. No chevron: the card is the tap. The open card is the same white card. */
+  #day-view .checklist-item { --kt: var(--ink); --kf: var(--act); --kti: var(--sand); }
+  #day-view .checklist-item:not(.is-prep) { --g: 16px; margin: 0 20px 12px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); }
+  #day-view .checklist-item::before { content: none; }
+  #day-view .checklist-item > .item-main { min-height: 72px; padding-top: 16px; padding-bottom: 16px; }
+  #day-view .checklist-item:not(.is-prep) > .item-main { grid-template-columns: 40px minmax(0, 1fr); gap: 0 16px; }
+  #day-view .checklist-item:not(.is-prep) > .item-main:has(> .ex-side:not(:empty)) { grid-template-columns: 40px minmax(0, 1fr) 44px; }
+  #day-view .item-main:has(.ex-about.has-why) .item-body, #day-view .checklist-item:not(.collapsed) .item-main:has(.ex-about) .item-body { padding-inline-end: 28px; }
+  #day-view .check-box { width: 40px; }
+  #day-view .checklist-item .ex-num { position: absolute; inset-inline-start: var(--g); top: 50%; z-index: 0; display: grid; place-items: center; width: 40px; height: 40px; margin: 0; transform: translateY(-50%);
+    border-radius: 50%; background: conic-gradient(var(--kt) calc(var(--p, 0) * 1%), var(--kti) 0); color: var(--kt); -webkit-text-stroke: 0; font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0;
+    transition: background-color .22s linear; }
+  #day-view .checklist-item .ex-num::before { content: ''; position: absolute; z-index: -1; inset: 3px; border-radius: 50%; background: var(--row); }
+  #day-view .checklist-item.checked .ex-num { background: var(--kf); color: transparent; }
+  #day-view .checklist-item.checked .ex-num::before { content: none; }
+  #day-view .checklist-item.checked .ex-num::after { content: ''; position: absolute; inset: 0; background: var(--on-look); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 20px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 20px no-repeat; }
+  #day-view .checklist-item .item-name { font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; }
+  #day-view .checklist-item.collapsed .item-name { font-size: var(--fs-lead); font-weight: 700; }
+  #day-view .item-name .nm-tail::after, #day-view .item-name:not(:has(.nm-tail))::after { content: none; }
+  #day-view .ex-note-dot { background: var(--ink); }
+  #day-view .ex-numline { margin-top: 4px; color: var(--grey); font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; }
+  #day-view .ex-numline b { font-weight: 500; color: inherit; }
+  #day-view .ex-numline > span + span::before { margin: 0 6px; }
+  #day-view .ex-summary { margin-top: 2px; gap: 0 8px; }
+  #day-view .ex-summary-pill.modifier { padding: 0; border-radius: 0; background: none; color: var(--grey); font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  #day-view .item-name-row .ex-about { position: absolute; inset-inline-end: 6px; top: 50%; margin: -22px 0 0; }
+  #day-view .checklist-item.collapsed .ex-about:not(.has-why) { display: none; }
+  #day-view .item-name-row .ex-about.has-why { color: var(--act-on); }
+  #day-view .item-name-row .ex-about.has-why::before { background: var(--act); border-color: var(--act); }
 
   /* 3. The panel and the session bar. The rail at the right edge is gone (the slim bar's line replaced it), and so is the
      32 px it kept free. */
@@ -3279,9 +3370,8 @@
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 10px 24px -14px rgba(0,0,0,.5); animation: onbIn 0.22s ease both; }
   .onb-hint::before { content: ''; position: absolute; top: -6px; left: 30px; width: 12px; height: 12px; border-radius: 2px;
     background: var(--bar); transform: rotate(45deg); }
-  /* the notch under Guided's middle (the ring is on it): Start is 1.3 of the row's 2.3 shares, Guided the other 1, with a 10 px gap between */
-  .onb-hint[data-k="bar"]::before { left: calc((100% - 10px) * 0.7826 + 4px); }
-  .onb-hint[data-k="bar"][data-sig$="s"]::before { left: calc((100% - 10px) * 0.2826 - 6px); }   /* no Guided on this day (circuits only): Start carries the ring */
+  /* the notch under Start's middle (the ring is on it: the one big black button) */
+  .onb-hint[data-k="bar"]::before { left: calc(50% - 6px); }
   :where(#day-view, .step-scroll) .ex-set-log .onb-hint { margin: 6px 0 10px; }
   .onb-hint[data-k="set"]::before { left: auto; right: 16px; }   /* at the set's circle, the row's last 44 px */
   .onb-hint[data-k="rpe"]::before { left: 58%; }                  /* at the 6 to 10 keys */
@@ -3486,7 +3576,7 @@
   :where(#day-view, .step-scroll, #ws-body) .checklist-item .nl-lab { display: none; }
   :where(#day-view, .step-scroll, #ws-body) .checklist-item:not(.collapsed) .nl-tempo { position: relative;
     text-decoration: underline dotted var(--head-mute); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
-  :where(#day-view, .step-scroll, #ws-body) .checklist-item:not(.collapsed) .nl-tempo .nl-help { display: block; position: absolute; inset: 0 -10px -24px;
+  :where(#day-view, .step-scroll, #ws-body) .checklist-item:not(.collapsed) .nl-tempo .nl-help { display: block; position: absolute; inset: 0 -10px -28px;
     width: auto; margin: 0; padding: 0; border: 0; background: none; font-size: 0; line-height: 0; cursor: pointer; }
   .step-ex-nums .nl-cap { display: none; }   /* Guided's header copies the line: the scoreboard's captions stay off it */
   /* the intent pill, and the lower day's clay pills in its shape */
@@ -3498,7 +3588,7 @@
   :where(#day-view, .step-scroll, #ws-body) .ex-summary-pill.modifier.nocaps { text-transform: none; letter-spacing: 0; }
   :where(#day-view, .step-scroll, #ws-body) .ex-summary-pill.rd-pill, :where(#day-view, .step-scroll, #ws-body) .ex-summary-pill.rd-tag,
   :where(#day-view, .step-scroll, #ws-body) .rd-tag.rd-item { display: inline-block; margin-left: 0; padding: 6px 10px; border-radius: 999px; box-shadow: none;
-    background: var(--clay-fill); color: var(--on-look); font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
+    background: var(--look); color: var(--on-look); font: 600 var(--fs-label)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; white-space: nowrap; }
   :where(#day-view, .step-scroll, #ws-body) .checklist-item.checked .ex-summary { opacity: 1; }
   :where(#day-view, .step-scroll, #ws-body) .checklist-item.rd-optional .item-name { opacity: 1; color: var(--grey); }
   :where(#day-view, .step-scroll, #ws-body) .checklist-item.rd-skip .item-name { opacity: 1; color: var(--grey); text-decoration: line-through; text-decoration-thickness: 1.5px; }
@@ -3773,6 +3863,7 @@
   :where(#day-view, .step-scroll, #ws-body) .ex-set-row.rpe-open .ex-set-rpetag { border: 0; }
   :where(#day-view, .step-scroll, #ws-body) .ex-set-row.rpe-open .ex-set-rpetag.empty { visibility: hidden; }
   :where(#day-view, .step-scroll, #ws-body) .ex-set-rpetag.over { color: #fff; }
+  .dot-note { margin: 6px var(--g, 0) 10px; padding: 10px 14px; border-radius: 12px; background: var(--look); color: var(--on-look); font: 500 var(--fs-small)/1.4 'Barlow', sans-serif; cursor: pointer; }
   .orange-note { margin: 4px 0 8px; padding: 8px 12px; border-radius: 10px; background: var(--clay-fill); color: var(--on-look); font-size: var(--fs-small); line-height: 1.35; }
   :where(#day-view, .step-scroll, #ws-body) .ex-set-rpetag.over::before { background: var(--clay-fill); }
   :where(#day-view, .step-scroll, #ws-body) .ex-set-rpetag.under { color: #fff; }
@@ -4212,23 +4303,6 @@
     letter-spacing: 1.2px; text-transform: uppercase; }
   :where(#day-view) .session-complete .complete-habit::after { content: '\203A'; }
 
-  /* 10. The lower-day banner (readinessBannerHtml()): a white row under the bar, full width, a 4 px stripe in the colour that
-     asks (clay a lower or short day, steel blue a sore one, none when training as written), its label in that colour, the
-     sentence in ink, and Train as written as the one text link (green condensed capitals, the chevron). The cards' pills are
-     section 7's clay pills. */
-  :where(#day-view) .rd-banner { margin: 0; }
-  :where(#day-view) .rd-in, :where(#day-view) .rd-in.rd-sore, :where(#day-view) .rd-in.rd-plain { gap: 6px; padding: 16px var(--g) 6px; border-radius: 0; background: var(--row);
-    box-shadow: inset 4px 0 0 var(--clay-fill); border-bottom: 1px solid var(--hair); }
-  :where(#day-view) .rd-in.rd-sore { box-shadow: inset 4px 0 0 #3E6A92; }
-  :where(#day-view) .rd-in.rd-plain { box-shadow: none; }
-  :where(#day-view) .rd-k { font: 700 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; color: var(--clay-ink); }
-  :where(#day-view) .rd-in.rd-sore .rd-k { color: var(--steel); }
-  :where(#day-view) .rd-in.rd-plain .rd-k { color: var(--grey); }
-  :where(#day-view) .rd-t { font: 500 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
-  :where(#day-view) .rd-btn { display: inline-flex; align-items: center; gap: 6px; justify-self: start; min-height: 44px; margin: 0; padding: 0 12px 0 0; border: 0; border-radius: 0;
-    background: none; box-shadow: none; white-space: nowrap; font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: .8px; text-transform: uppercase; color: var(--green-ink); }
-  :where(#day-view) .rd-btn::after { content: ''; flex: none; width: 12px; height: 12px; background: var(--green-ink); -webkit-mask: var(--chev) center / 12px no-repeat; mask: var(--chev) center / 12px no-repeat; }
-
   /* 8-10 in dark mode: the old dark rules name these parts at body[data-dark] weight; these repeat them with the tokens */
   body[data-dark] :where(#day-view) .session-confirm.ready .confirm-text { color: #fff; }
   body[data-dark] :where(#day-view) .session-confirm.early .confirm-missing-tag { color: var(--clay-on-green); }
@@ -4236,13 +4310,6 @@
   body[data-dark] :where(#day-view) .session-complete .complete-title { color: #fff; }
   body[data-dark] :where(#day-view) .session-complete .complete-habit-text { color: var(--ink); }
   body[data-dark] :where(#day-view) .session-complete .complete-habit-text b { color: var(--green-ink); }
-  body[data-dark] :where(#day-view) .rd-in, body[data-dark] :where(#day-view) .rd-in.rd-sore, body[data-dark] :where(#day-view) .rd-in.rd-plain { background: var(--row); }
-  body[data-dark] :where(#day-view) .rd-in.rd-sore { box-shadow: inset 4px 0 0 #8DB3D6; }
-  body[data-dark] :where(#day-view) .rd-k { color: var(--clay-ink); }
-  body[data-dark] :where(#day-view) .rd-in.rd-sore .rd-k { color: var(--steel); }
-  body[data-dark] :where(#day-view) .rd-in.rd-plain .rd-k { color: var(--grey); }
-  body[data-dark] :where(#day-view) .rd-t { color: var(--ink); }
-  body[data-dark] :where(#day-view) .rd-btn { color: var(--green-ink); box-shadow: none; }
   body[data-dark] :where(#day-view) .complete-rpe-btn.selected { background: var(--mark); }   /* #0E4A36 sinks on #181818 */
   @media (max-width: 359px) {
     :where(#day-view) .wa-inline, :where(#day-view) .session-complete .complete-habit { gap: 16px; }
@@ -5576,7 +5643,6 @@
      fade (written for the mirrored picture) then falls on the right, under the words. */
   html.is-fa .art-flip, html[dir="rtl"] .art-flip { transform: none; }
   .cyc-img.art-flip, .pb-img.art-flip { -webkit-mask-image: linear-gradient(270deg, transparent 0%, rgba(0,0,0,.16) 40%, #000 82%); mask-image: linear-gradient(270deg, transparent 0%, rgba(0,0,0,.16) 40%, #000 82%); }
-  #day-view-card .cm-banner-img.art-flip { -webkit-mask-image: linear-gradient(270deg, transparent 0%, rgba(0,0,0,.2) 28%, #000 70%); mask-image: linear-gradient(270deg, transparent 0%, rgba(0,0,0,.2) 28%, #000 70%); }
   /* A sheet's head (week page, start page, test guide...) with a picture: the picture and its scrim under the words, the same graded look as the This cycle cover. */
   .ax-hero.has-pic { isolation: isolate; overflow: hidden; }
   .ax-hero.has-pic > :not(.cyc-img):not(.cyc-scrim) { position: relative; z-index: 2; }
@@ -5747,8 +5813,7 @@
   .cs-hb { display: block; font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; }
   .cs-hb b { display: block; font-weight: 700; color: var(--ink); }
   .cs-hb .cs-t { display: block; margin-top: 2px; color: var(--grey); }
-  /* on the day's cover: one quiet row, and the under-16 line above it */
-  .cs-cover { padding: 12px var(--g) 0; }
+  /* on the day's head: the under-16 line */
   .cs-adult { margin: 0 0 8px; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
   .cs-flag-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row);
     cursor: pointer; text-align: start; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--ink); }
@@ -7518,6 +7583,12 @@
   .wd-back:focus-visible { outline: 2px solid var(--green-ink); outline-offset: 2px; }
   .wd-empty { margin: 24px 0 0; font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--grey); }
   .wd-hide[hidden] { display: none; }
+
+  /* Redesign stage 3 (Amir's fix round, 2026-12-08): sentence case on the day page, no capitals and no letter-spacing (02-build-rules §1 rule 6), 12 px at the least.
+     The pill, "Today:", "Tell me about it", the card's labels and the set header read as plain words; the toast's button too. */
+  #day-view .wa-inline-txt b, #day-view .ex-how-t, #day-view .lt-door-t, #day-view .ex-section-label, #day-view .ex-set-header, #day-view .ex-set-header > div,
+  #day-view .rest-btn, #day-view .note-row summary, #day-view .ex-kit b, #day-view .aa-toast-x, .aa-toast-x, .aa-toast-go { text-transform: none; letter-spacing: 0; }
+  #day-view .ex-how-t, #day-view .lt-door-t, #day-view .ex-section-label, #day-view .ex-set-header { font-family: 'Barlow', sans-serif; font-weight: 600; font-size: var(--fs-small); }
 </style>
 </head>
 <body>
@@ -8163,23 +8234,6 @@
 
 <!-- A note in a box in the middle of the screen: aaToast() fills it. One at a time, with a button. -->
 <div class="aa-toast" id="aaToast" role="status" aria-live="polite" hidden></div>
-
-<!-- Readiness check — shown on Start, before the timer runs. Records the answers and,
-     on a lower day, eases today's targets (REC-2; never the programme). -->
-<div class="readiness-overlay" id="readiness-overlay" onclick="if(event.target===this)cancelReadiness()">
-  <div class="readiness-modal" role="dialog" aria-modal="true" aria-label="Readiness check">
-    <div class="sheet-bar"><button type="button" class="sheet-close" aria-label="Close" onclick="cancelReadiness()">Close</button></div>
-    <div class="readiness-eyebrow">Before you start</div>
-    <h2 class="readiness-title">Readiness check</h2>
-    <p class="readiness-sub">Ten seconds, and honest answers. On a lower day the app eases today's targets for you, and you can still train as written.</p>
-    <p class="readiness-yday" id="readiness-yday" hidden></p>
-    <div class="readiness-questions" id="readiness-questions"></div>
-    <div class="readiness-actions">
-      <button type="button" class="readiness-begin" id="readiness-begin" disabled onclick="beginSession()"><span class="rb-w">Begin session</span><svg class="play-mk rb-g" viewBox="0 0 10 12" width="10" height="12" aria-hidden="true" focusable="false"><path d="M1 0L10 6L1 12Z" fill="currentColor"/></svg></button>
-      <button type="button" class="readiness-skip" onclick="skipReadiness()">Skip for today</button>
-    </div>
-  </div>
-</div>
 
 <!-- The Card Remembers: the History sheet. Reuses the readiness sheet's look;
      openHistorySheet() fills it. Sits above Guided Mode (z-index in CSS). -->
@@ -10632,7 +10686,7 @@ const ONB_TEXT = {
   open: (go, test) => test
     ? 'Your first session is a test day. Warm up, then the tests. I\'ll walk you through it.'
     : 'Your first day is ready. Tap <b>' + esc(go) + '</b> and I\'ll show you the rest as you go.',
-  bar: () => 'Start the session. <b>Guided</b>: one set at a time, with your rest timed. Or <b>Start</b>, and tick as you go.',
+  bar: g => g ? '<b>Start</b> when you begin, and tick as you go. Or switch on <b>One set at a time</b> first, and I take you through it with your rest timed.' : '<b>Start</b> when you begin, and tick as you go.',
   // Worded for the row it sits under: no weight for a bodyweight move, no reps for a hold. In Guided the set is done with its own big button.
   set: (row, guided) => {
     const wt = row.querySelector('.ex-set-wbox') && row.querySelector('.ex-set-wbox').offsetParent;
@@ -10732,8 +10786,8 @@ function onbTarget(k, ctx, day, content, t, o) {
     const openCard = '.checklist-item:not(.collapsed) ', bar = $('timer-' + day);
     if (k === 'bar') {
       if (!bar || (t && (t.finished || t.sessionStart))) return null;
-      const b = q(bar, '.session-timer-btn.guided') || q(bar, '.session-timer-btn');
-      return b ? { at: bar, ring: b, args: [], sig: b.classList.contains('guided') ? 'g' : 's' } : null;
+      const b = q(bar, '.session-timer-btn:not(.guided)'), g = !!q(bar, '.session-timer-btn.guided');   // Start; the switch under it only where there are sets
+      return b ? { at: bar, ring: b, args: [g], sig: g ? 'g' : 's' } : null;
     }
     if (k === 'set') { const row = q(content, openCard + '.ex-set-row.live'), c = q(row, '.ex-set-check'); return c ? { at: row, ring: c, args: [row, false] } : null; }
     if (k === 'rpe') { const row = q(content, openCard + '.ex-set-row.rpe-open'), r = q(row, '.ex-set-rpe'); return r ? { at: row, ring: r, args: [] } : null; }
@@ -10872,7 +10926,7 @@ function cycleImgError(img) {
 // Day-card image failed (category file missing) → drop to the green gradient.
 function dayImgError(img) {
   img.style.display = 'none';
-  const banner = img.closest('.cm-banner');
+  const banner = img.closest('.cm-banner, .dv-cover');
   if (banner) banner.classList.add('no-img');
 }
 
@@ -11574,7 +11628,6 @@ const DAY_IMAGE_RULES = [
 // one span a part so each part takes its Farsi alone, the separator drawn by CSS (.d-meta). A day with none of them keeps its old line,
 // byte for byte. Its cover's picture is the course's room picture for its place (assets/tps/), unless the day names its `art`.
 const PLACE_WORD = { gym: 'Gym', court: 'Court', home: 'Home' };
-const PLACE_ART = { gym: 'assets/tps/gym-room.webp', court: 'assets/tps/court-room.webp', home: 'assets/tps/home-room.webp' };
 function dayMetaHTML(day, sub, opt) {
   const place = day && PLACE_WORD[day.place], mins = day && Number(day.minutes) > 0 ? Math.round(Number(day.minutes)) : 0;
   const who = opt && day && typeof day.forWhom === 'string' && day.forWhom.trim() ? day.forWhom.trim() : '';
@@ -11582,11 +11635,50 @@ function dayMetaHTML(day, sub, opt) {
   const parts = who ? [who, place, mins ? mins + ' min' : ''] : [opt ? 'Optional' : '', place, mins ? mins + ' min' : '', sub];
   return '<span class="d-meta">' + parts.filter(Boolean).map(p => `<span>${esc(p)}</span>`).join('') + '</span>';
 }
+// THE DAY'S PICTURE (redesign stage 3, 03-pictures.md → Which day gets which). Each family has two files: A at a club (a tennis or padel
+// player), B everyday. Who sees which comes from the programme's sport.plays ("tennis" | "padel" | "both" | "none", SCHEMA.md); a programme
+// without it behaves as a player's. A player: a day whose place is home takes B, any other day A; a player who plays neither takes B always.
+// A file already shown on an earlier day of the week gives way (a player gets the other version, anyone else the next everyday picture), so
+// Home's rows never show one picture twice. dayArtSrc() is the one function every screen asks.
+function dayPlaysRacket() {
+  const p = DATA && DATA.sport && typeof DATA.sport.plays === 'string' ? DATA.sport.plays.toLowerCase().trim() : '';
+  return !p || p === 'tennis' || p === 'padel' || p === 'both';
+}
+function dayArtPick(day, used, racket) {
+  const fam = APP_ART.days[dayImageCategory(day)] ? dayImageCategory(day) : 'default';
+  const f = v => fam + '-' + v + '-v1';
+  const want = racket ? (day && day.place === 'home' ? 'b' : 'a') : 'b';
+  let file = f(want);
+  if (used.has(file)) {
+    if (racket) { const o = f(want === 'a' ? 'b' : 'a'); if (!used.has(o)) file = o; }
+    else {
+      const alt = ['default', 'fullbody'].concat(Object.keys(APP_ART.days)).map(k => k + '-b-v1').find(x => !used.has(x));
+      if (alt) file = alt;
+    }
+  }
+  return file;
+}
+let _dayArtPlan = null;
+function dayArtPlan() {
+  const days = DATA && DATA.workouts && DATA.workouts.days;
+  if (!Array.isArray(days)) return null;
+  const racket = dayPlaysRacket();
+  if (_dayArtPlan && _dayArtPlan.days === days && _dayArtPlan.racket === racket) return _dayArtPlan;
+  const used = new Set(), files = days.map(d => {
+    if (d && d.testDay === true) return null;
+    const file = dayArtPick(d, used, racket);
+    used.add(file);
+    return file;
+  });
+  return (_dayArtPlan = { days, racket, files });
+}
 function dayArtSrc(day) {
   const named = String((day && day.art) || '').toLowerCase().trim();
-  if (!APP_ART.days[named] && day && day.testDay === true && testListOf().length) return TPS_PATH + TPS_ART.testday.f + '.webp';   // a test day's cover
-  if (!APP_ART.days[named] && day && PLACE_ART[day.place]) return PLACE_ART[day.place];
-  return ART_DAYS + (APP_ART.days[dayImageCategory(day)] || APP_ART.days.default) + '.webp';
+  if (!APP_ART.days[named] && day && day.testDay === true && testListOf().length) return ART_DAYS + 'testday-v1.webp';   // a test day's cover
+  const plan = dayArtPlan();
+  let i = plan ? plan.days.indexOf(day) : -1;
+  if (i < 0 && plan && day && day.id != null) i = plan.days.findIndex(d => d && String(d.id) === String(day.id));
+  return ART_DAYS + ((i >= 0 && plan.files[i]) || dayArtPick(day, new Set(), dayPlaysRacket())) + '.webp';
 }
 function dayImageCategory(day) {
   const named = String((day && day.art) || '').toLowerCase().trim();
@@ -11691,21 +11783,48 @@ function dayCardHTML(day, dayNum, total, opts) {
       + `</div><button type="button" class="dc-go hm-go" onclick="event.stopPropagation(); openDayView('${idStr}')" aria-label="${esc(goW)}"><span class="hm-sr">${goW}</span>${playMark(10, 12)}</button></div></div>`;
   }
 
-  // The day view's cover (static): never clickable, no progress, no data-dc.
-  let h = `<div class="current-message day-ov-card">`;
-  h += `<div class="cm-banner">`;
-  h += `<img class="cm-banner-img${catImg.indexOf(TPS_PATH) === 0 ? ' art-flip' : ''}" alt="${esc(name)}" ` +
-       `src="${catImg}" onerror="dayImgError(this)">`;
-  h += `<div class="cm-banner-scrim"></div>`;
-  h += `<div class="cm-banner-caption">`;
-  h += `<div class="cm-name day-card-num">Day ${dayNum}${opt ? ' · Optional' : ''}</div>`;
-  h += `<div class="day-card-name">${esc(name)}</div>`;
-  h += `<div class="cm-weeks">${dayMetaHTML(day, sub, false) || esc(sub)}</div>`;
-  // The Quality Map: what this day builds. Filled by paintDayQualities() once the
-  // Spine and the approved qualities are in memory; empty (and invisible) until then.
-  h += `<div class="dq-row" data-dq="${idStr}"></div>`;
-  h += `</div></div></div>`;
-  return h + courseCoverHTML(day);   // the course edition's red-flags row (nothing otherwise)
+}
+
+// THE DAY PAGE'S HEAD (redesign stage 3, 2026-12-08): the day's picture in the Wide 2:1 box with the back button and the moon, and under it,
+// on the page, the kinds the day trains as chips and "Week 2 of 5", "Day 1", the day's name and "10 exercises · about 55 min". Each part of
+// a line is its own span, so each has its own Farsi. The picture is dayArtSrc(day), the one entry point Home calls too.
+const KIND_NAME = { str: 'Strength', pow: 'Power & speed', cond: 'Conditioning', rec: 'Recovery' };
+// The session's length in minutes, to the nearest 5: the day's own `minutes` when it says so, else the sets, their work and their rest added up.
+function dayEstMin(day) {
+  const own = Number(day && day.minutes);
+  if (own > 0) return Math.max(5, Math.round(own / 5) * 5);
+  let sec = 0;
+  ((day && day.blocks) || []).forEach(b => (b.exercises || []).forEach(ex => {
+    if (ex.type === 'circuit') { sec += 300; return; }
+    const rx = rxOf(ex), sets = parseInt(rx.sets, 10) || 1;
+    sec += ex.type === 'standard' ? sets * (40 + (rx.rest || b.rest || 60)) : 60;
+  }));
+  return Math.max(5, Math.round(sec / 300) * 5);
+}
+function dayHeadHTML(day, idx) {
+  const id = day.id != null ? day.id : idx + 1;
+  const name = day.title || day.focusTag || ('Day ' + id);
+  const blocks = Array.isArray(day.blocks) ? day.blocks : [];
+  const moveCount = blocks.reduce((n, b) => n + ((b.exercises || []).length), 0);
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const kinds = [dayKindOf(day)];
+  blocks.forEach(b => { const k = blockKindOf(b, day); if (k && kinds.indexOf(k) < 0) kinds.push(k); });
+  const wk = cycleWeekInfo(currentCycleData());
+  const wkTxt = wk && !wk.before && !wk.after ? 'Week ' + wk.n + (wk.base ? '' : ' of ' + wk.total) : '';
+  const lockedDay = !!window.IS_COURSE_DEMO && day.locked === true;
+  const count = lockedDay ? '' : day.testDay === true && testCountOf(day) ? plural(testCountOf(day), 'test') : plural(moveCount, 'exercise');
+  const meta = [count, lockedDay ? '' : 'about ' + dayEstMin(day) + ' min'].filter(Boolean).map(p => `<span>${esc(p)}</span>`).join(' · ');
+  const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  return `<div class="dv-cover"><img class="dv-img" alt="" src="${dayArtSrc(day)}" onerror="dayImgError(this)">`
+    + `<button type="button" class="day-view-back" onclick="closeDayView()" aria-label="Back to overview">${chev}</button>`
+    + `<button type="button" class="day-view-dark" onclick="toggleDark(event)" aria-label="Toggle dark mode">${window.ICON('moon', 1.6)}</button></div>`
+    + `<div class="dv-head"><div class="dv-chips">${kinds.map(k => `<span class="dv-chip k-${k}"><i aria-hidden="true"></i><span>${KIND_NAME[k]}</span></span>`).join('')}`
+    + (wkTxt ? `<span class="dv-chip dv-wk"><span>${wkTxt}</span></span>` : '') + `</div>`
+    + `<div class="dv-day"><span>Day ${esc(String(id))}</span>${dayIsOptional(day) ? ' · <span>Optional</span>' : ''}</div>`
+    + `<h1 class="dv-name">${esc(name)}</h1>`
+    + (meta ? `<p class="dv-meta">${meta}</p>` : '')
+    + (courseEdition() && planVersionOf(DATA_SRC || DATA) === 'u16' ? '<p class="cs-adult">An adult is with you, start to finish.</p>' : '')
+    + `</div>`;
 }
 
 // The suggested day, by id (HOME-01): a session under way today first; otherwise, unless the cycle is over (PROG-02: nothing is
@@ -12481,19 +12600,14 @@ function openDayView(dayId) {
   const days = (DATA.workouts && DATA.workouts.days) || [];
   const i = days.findIndex(d => String(d.id) === String(dayId));
   const cardEl = document.getElementById('day-view-card');
-  if (cardEl && i >= 0) {
-    cardEl.innerHTML =
-      `<button class="day-view-back" onclick="closeDayView()" aria-label="Back to overview">←</button>` +
-      `<button class="day-view-dark" onclick="toggleDark(event)" aria-label="Toggle dark mode">${window.ICON('moon', 1.6)}</button>` +
-      dayCardHTML(days[i], i + 1, days.length, { static: true });
-    paintDayQualities();
-  }
+  if (cardEl && i >= 0) cardEl.innerHTML = dayHeadHTML(days[i], i);   // no picture under the status bar, no fade (03-pictures.md)
 
   // switchDay() compares against the raw day ids (numbers in the JSON) with ===,
   // so coerce numeric strings back to Number before handing it over.
   const n = (typeof dayId === 'string' && /^\d+$/.test(dayId)) ? Number(dayId) : dayId;
   switchDay(n);
   renderTimer(String(dayId));   // the bar as of now (the week's limits row may have changed since boot)
+  paintDayNote(String(dayId));   // a moment's note from Amir, when one is due
   paintWeekTargets(String(dayId)).forEach(c => { if (c._paintSets) c._paintSets(); });   // and the colours' target
   paintLastWord(String(dayId));   // The Last Word on a day finished today (#140); otherwise LIB-01's sore row
   paintHints(String(dayId));   // the tour: a day opened is its first step done
@@ -12630,8 +12744,10 @@ function renderHome() {
     // circuits and warm-ups stay list-only for now (see openStepMode/buildStepSeq).
     const hasStandard = (day.blocks || []).some(b => (b.exercises || []).some(ex => ex.type === 'standard'));
     let html = `<div id="day${day.id}" class="day-content${i === 0 ? ' active' : ''}">`;
-    html += `<div class="day-focus-tag">${esc(day.focusTag)}</div>`;
-    // No week note here: it lives on Home only (Amir, 2026-10-12: "dont show this at the top of each day workout").
+    // THE DAY'S PAGE (stage 3), top to bottom after its head (openDayView()): the check-in card (paintReadiness()), Start (the bar below, one big
+    // black button until the session starts), the "One set at a time" switch and "Something wrong?", a moment's note from Amir, the warm-up as
+    // one card, then the blocks. No week note here: it lives on Home only (Amir, 2026-10-12: "dont show this at the top of each day workout").
+    html += `<section class="rdy" id="rdy-${day.id}" data-day="${day.id}" hidden></section>`;
     const limits = weekLimitsHTML(cur, day);   // this week's cap and sets fewer, the bar's last row (renderTimer() keeps it current)
     html += `<div class="session-timer${limits ? ' has-week' : ''}" id="timer-${day.id}" data-day="${day.id}">
       <button type="button" class="session-timer-leave" onclick="closeDayView()" aria-label="Home (the session keeps running)"><span aria-hidden="true">←</span><span class="stl-txt">Home</span></button>
@@ -12651,20 +12767,34 @@ function renderHome() {
       <div class="stb-prog" role="progressbar" aria-label="Sets done in this session" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
       ${limits}
     </div>`;
-    // Today's targets: filled by paintToday() after a lower-day check-in (REC-2).
-    html += `<div class="rd-banner" hidden></div>`;
+    html += `<div class="dv-aux">${hasStandard ? `<button type="button" class="dv-sw" role="switch" aria-checked="${guidedPref()}" onclick="toggleGuidedPref()"><i aria-hidden="true"></i><span>One set at a time</span></button>` : '<span></span>'}${somethingWrongHTML(day)}</div>`;
+    html += `<div class="dv-mom" id="mom-${day.id}" hidden></div>`;
 
-    // Continuous numbering across the whole day (1 → total exercises)
+    // Numbering across the working blocks (1 → their exercises); the warm-up's rows have no number, their tick is the circle at the right.
     let exerciseNum = 1;
     day.blocks.forEach((block, bIdx) => {
-      // is-prep: a warm-up by its TITLE (isPrepBlockTitle()), never by blockCategory()'s index fallback. The day's look (Centre Court) keys the warm-up's paper card on it; block-warmup only picks a colour.
-      const blockClass = blockCategory(block.title, bIdx) + (isPrepBlockTitle(block.title) ? ' is-prep' : '');
+      // is-prep: a warm-up by its TITLE (isPrepBlockTitle()), never by blockCategory()'s index fallback. The day's look keys the warm-up's card on it; block-warmup only picks a colour.
+      // k-<kind>: the block's training kind (blockKindOf()) picks the colour of its dot and of its cards' rings; a warm-up has none.
+      const prep = isPrepBlockTitle(block.title), kind = prep ? null : blockKindOf(block, day);
+      const blockClass = blockCategory(block.title, bIdx) + (prep ? ' is-prep' : '') + (kind ? ' k-' + kind : '');
       // A block can prescribe ONE rest for everything in it (`block.rest`, seconds).
       // Eight cards in a Primary block repeating "REST 2m" is the same fact eight
       // times; stating it on the section header says it once and still lets any
       // exercise override with its own rx.rest.
       const blockRest = (typeof block.rest === 'number' && block.rest > 0) ? block.rest : 0;
-      html += `<div class="section-header-prog ${blockClass}${sameNameBlock(block, blockRest) ? ' same-name' : ''}"><div class="section-icon">${block.icon || ''}</div><span class="section-title">${esc(block.title)}</span>${
+      if (prep) {
+        // The warm-up: one white card with its icon, its name, one line (its first moves) and a chevron that opens today's list.
+        const names = block.exercises.map(ex => ex.name).filter(Boolean);
+        const line = names.slice(0, 3).join(', ') + (names.length > 3 ? ' +' + (names.length - 3) : '');
+        html += `<section class="dv-warm" data-day="${day.id}"><button type="button" class="dv-warm-h" aria-expanded="false" onclick="toggleWarm(this.parentElement)">`
+          + `<span class="dv-warm-ic" aria-hidden="true">${window.ICON('mobility', 1.6)}</span>`
+          + `<span class="dv-warm-t"><b>${esc(block.title)}</b><small translate="no">${esc(line)}</small></span><span class="dv-warm-go" aria-hidden="true"></span></button>`
+          + `<div class="dv-warm-list" hidden>${block.exercises.map(ex => renderExercise(ex, day.id, 0, blockClass, block.title, blockRest)).join('')}</div></section>`;
+        return;
+      }
+      const nEx = block.exercises.length;
+      html += `<div class="section-header-prog ${blockClass}${sameNameBlock(block, blockRest) ? ' same-name' : ''}"><i class="dvb-dot" aria-hidden="true"></i><span class="section-title">${esc(block.title)}</span>`
+        + `<span class="dvb-n"><span>${nEx} exercise${nEx === 1 ? '' : 's'}</span></span>${
         blockRest ? `<span class="section-rest">Rest ${esc(formatRestLabel(blockRest))}</span>` : ''}</div>`;
       block.exercises.forEach(ex => {
         html += renderExercise(ex, day.id, exerciseNum++, blockClass, block.title, blockRest);
@@ -13369,7 +13499,8 @@ function renderExercise(ex, dayId, num, blockClass, blockTitle, blockRest) {
 
   // The exercise's number, zero-padded ("06"): P24's outlined numeral on the left, solid green once done (Centre Court r2).
   // Nothing reads its text; .item-name is the key.
-  const numBadge = num ? `<div class="ex-num">${String(num).padStart(2, '0')}</div>` : '';
+  // The training day's ring numeral is the plain number ("6"); a Library session keeps its zero-padded one.
+  const numBadge = num ? `<div class="ex-num">${dayId === 'ws' ? String(num).padStart(2, '0') : String(num)}</div>` : '';
   // Sets count drives how many rows the per-set log will render.
   const testId = isStandard && ex.testId && testOf(ex.testId) ? ex.testId : '';   // a test card (step 5a): each try is a set
   const setsCount = testId ? testTries(testOf(testId)) : (parseInt(rx.sets, 10) || 1);
@@ -13559,7 +13690,7 @@ function renderCircuit(ex, dayId, num, blockClass, blockTitle, blockRest) {
     : `<span class="nl-rest"><span class="nl-k">Rest </span>${esc(formatRestLabel(_rxC.rest))}</span>`);
   const numLine = nlBits.length ? `<div class="ex-numline">${nlBits.join('')}</div>` : '';
 
-  const numBadge = num ? `<div class="ex-num">${String(num).padStart(2, '0')}</div>` : '';   // "09", as on a card
+  const numBadge = num ? `<div class="ex-num">${dayId === 'ws' ? String(num).padStart(2, '0') : String(num)}</div>` : '';   // "09" in a Library session, "9" on the day
 
   // How many rounds? The first number in rx.rounds or a legacy "×3 Rounds" string. Drives one RPE
   // row per round below. Min 1. (2026-09-26: this read parseInt("×3 Rounds") = NaN → 1 for every
@@ -14325,7 +14456,6 @@ function topLayer() {
   if (on('setsOverlay')) return closeBetweenSets;
   if (on('holdOverlay')) return holdStopAll;   // a hold counting: Back stops it and ticks nothing
   if (on('timerOverlay')) return closeTimer;
-  if (on('readiness-overlay')) return cancelReadiness;
   if (on('hist-overlay')) return _SHEET.stack.length ? sheetBack : closeHistorySheet;   // a page back first (SHEET-01)
   if (on('stepOverlay')) return closeStepMode;
   const scr = document.querySelector('.screen.active');
@@ -14380,7 +14510,7 @@ function initBackNav() {
   // Every way a layer opens or closes goes through one of these nodes' class or hidden
   // attribute, so watching them catches all of them without touching each function.
   const mo = new MutationObserver(() => navSync());
-  ['rallyOverlay', 'splitOverlay', 'setsOverlay', 'holdOverlay', 'timerOverlay', 'readiness-overlay', 'hist-overlay', 'stepOverlay', 'day-view', 'crew-viewer', 'yoyoOverlay'].forEach(id => {
+  ['rallyOverlay', 'splitOverlay', 'setsOverlay', 'holdOverlay', 'timerOverlay', 'hist-overlay', 'stepOverlay', 'day-view', 'crew-viewer', 'yoyoOverlay'].forEach(id => {
     const e = document.getElementById(id);
     if (e) mo.observe(e, { attributes: true, attributeFilter: ['class', 'hidden'] });
   });
@@ -21079,16 +21209,15 @@ function courseOfflineGap() {
 function courseOfflineGapHTML() {
   return courseOfflineGap() ? '<div class="pb-empty co-gap"><strong>The course isn\'t on this phone yet</strong> The first time, the app needs the internet. Connect once and it saves itself.</div>' : '';
 }
-// Under every course session's cover: the red flags, one tap (and, on the under-16 version, the line that an adult is there). Nothing off the course edition.
-function courseCoverHTML(day) {
-  if (!courseEdition()) {   // a 1:1 athlete has no start page: the same row writes to Amir on WhatsApp, with the day named (Amir, 2026-12-06)
-    // ...or, when their notes hold a pain card (pain-ladder, modification-menu), opens it first, with the WhatsApp row under it (trust fix 3, 2026-12-07).
-    if (day && day.id != null && painCards().length)
-      return '<div class="cs-cover"><button type="button" class="cs-flag-row" onclick="openPainCard(\'' + esc(String(day.id)) + '\')"><span>If something feels wrong</span><span aria-hidden="true">›</span></button></div>';
-    return day && day.id != null ? '<div class="cs-cover"><a class="cs-flag-row" href="#" target="_blank" rel="noopener" onclick="this.href=coachWhatsAppUrl(\'Something feels wrong in Day ' + esc(String(day.id)) + ': \')"><span>If something feels wrong</span><span aria-hidden="true">›</span></a></div>' : '';
-  }
-  return '<div class="cs-cover">' + (planVersionOf(DATA_SRC || DATA) === 'u16' ? '<p class="cs-adult">An adult is with you, start to finish.</p>' : '')
-    + '<button type="button" class="cs-flag-row" onclick="openStartPage(\'flags\')"><span>If something feels wrong</span><span aria-hidden="true">›</span></button></div>';
+// "Something wrong?" on the day's page, beside the "One set at a time" switch (it was the cover's "If something feels wrong" row; the same
+// behaviour): the course edition opens its red flags; a 1:1 athlete whose notes hold a pain card (pain-ladder, modification-menu) opens it first,
+// with the WhatsApp row under it (trust fix 3, 2026-12-07); anyone else writes to Amir on WhatsApp, with the day named (Amir, 2026-12-06).
+function somethingWrongHTML(day) {
+  if (!day || day.id == null) return '<span></span>';
+  const d = esc(String(day.id)), label = '<span>Something wrong?</span><i aria-hidden="true"></i>';
+  if (courseEdition()) return `<button type="button" class="dv-wrong" onclick="openStartPage('flags')">${label}</button>`;
+  if (painCards().length) return `<button type="button" class="dv-wrong" onclick="openPainCard('${d}')">${label}</button>`;
+  return `<a class="dv-wrong" href="#" target="_blank" rel="noopener" onclick="this.href=coachWhatsAppUrl('Something feels wrong in Day ${d}: ')">${label}</a>`;
 }
 // `#start`, `#start/safety`, `#start/whofor`, `#start/u16`, `#start/howto` (initCrewDeepLink()): waits for the app, gives up after six seconds, and
 // never opens over a session, Guided, the rest clock or the check-in. Only the course edition has a start page.
@@ -21097,7 +21226,7 @@ function goToStartSoon(part) {
   const tick = () => {
     if (typeof DATA === 'undefined' || !DATA || isLoading || !_appUp || !document.getElementById('hist-overlay')) { if (--left > 0) setTimeout(tick, 300); return; }
     if (!courseEdition()) return;
-    if (document.body.classList.contains('session-on') || document.querySelector('#stepOverlay.visible, #timerOverlay.visible, #holdOverlay.visible, #readiness-overlay.visible')) return;
+    if (document.body.classList.contains('session-on') || document.querySelector('#stepOverlay.visible, #timerOverlay.visible, #holdOverlay.visible')) return;
     openStartPage(part);
   };
   tick();
@@ -26135,7 +26264,16 @@ function paintDoneLines(day) {
     const txt = card.classList.contains('checked') ? doneLineText(card) : '';
     if (el.textContent !== txt) el.textContent = txt;
     card.classList.toggle('is-done', !!txt);
+    card.style.setProperty('--p', String(ringFill(card)));   // the number's ring fills set by set (the training day's look)
   });
+}
+// How much of the card's ring is drawn, 0 to 100: the sets done of its sets, or all of it once the card is done.
+function ringFill(card) {
+  if (card.classList.contains('checked')) return 100;
+  if (card.classList.contains('round-group') || !card.querySelector('.ex-set-log')) return 0;
+  const total = parseInt(card.dataset.sets, 10) || 1;
+  const done = loadSetLog(logNameOf(card), total, card.dataset.day).filter(s => s.d).length;
+  return Math.round(100 * Math.min(done, total) / total);
 }
 function doneLineText(card) {
   if (card.dataset.testId) return testDoneLine(card);
@@ -26297,11 +26435,10 @@ function toggleSessionTimer(day) {
     renderTimer(day);
   }
   if (t && t.finished) return;
-  // A fresh start (no time banked, not running, never stamped) goes through the
-  // readiness check first — the timer only begins once they Begin/Skip. This is
-  // why modal time is naturally excluded from the session duration.
+  // A fresh start (no time banked, not running, never stamped) stores the day's check-in first (beginSession(): the card on the day's page
+  // was answered, or this is "Skip for today"), and then the clock begins.
   if (!t || (!t.running && (t.acc || 0) === 0 && !t.sessionStart)) {
-    openReadiness(day);
+    beginSession(day);
     return;
   }
   if (t.running) {
@@ -26327,9 +26464,8 @@ function startTimerNow(day) {
   saveTimer(day, t);
   renderTimer(day);
   if (navigator.vibrate) navigator.vibrate(8);
-  // Guided ▶ was tapped on a day with no timer running yet, so it went through the
-  // readiness check first (see openGuided) — now that the session has actually begun,
-  // open the guided view it was waiting to show.
+  // Guided was asked for on a day with no timer running yet (openGuided(), or the "One set at a time" switch): now that the session has
+  // actually begun, open the guided view it was waiting to show.
   if (window._pendingGuidedDay === day) { window._pendingGuidedDay = null; openStepMode(day); }
 }
 // Called by Done (finishDay()) — locks the duration in.
@@ -26399,6 +26535,7 @@ function renderTimer(day) {
   el.classList.toggle('slim', slim);
   if (!slim) foldBarMore(el);
   paintSessionChrome();
+  paintReadiness(day);   // "Change" goes once the session starts
   paintHints(day);
 }
 // "Pause ⏸": the word in its own span, so the narrowest slim bar can show the symbol alone.
@@ -26536,104 +26673,276 @@ function readinessPlan(r, base) {
   };
 }
 
-let _readinessDay = null;     // which day the open modal belongs to
-let _readinessSel = {};       // key → 1..5 selections for the open modal
-
-function openReadiness(day) {
-  _readinessDay = day;
-  _readinessSel = {};
-  // #127 Yesterday on Court: what the athlete logged yesterday, said above the questions. Information only (REC-7): it changes no
-  // target. The same list rides on the stored check-in (readiness.yday), so coach.html can show it on the session.
-  const yd = document.getElementById('readiness-yday'), acts = ydayActs();
-  if (yd) { yd.innerHTML = acts.length ? ydayLineHtml(acts) : ''; yd.hidden = !acts.length; }
-  const wrap = document.getElementById('readiness-questions');
-  wrap.innerHTML = READINESS_QUESTIONS.map(q => `
-    <div class="readiness-q" data-key="${q.key}">
-      <div class="readiness-q-text">${q.text}</div>
-      <div class="readiness-scale">
-        ${q.labels.map((lab, i) => `
-          <button type="button" class="readiness-opt" data-val="${i + 1}"
-            onclick="pickReadiness('${q.key}', ${i + 1}, this)">
-            <span class="readiness-opt-num">${i + 1}</span>
-            <span class="readiness-opt-lab">${lab}</span>
-          </button>`).join('')}
-      </div>
-    </div>`).join('');
-  const beginBtn = document.getElementById('readiness-begin');
-  beginBtn.disabled = true;
-  beginBtn.textContent = '0 of ' + READINESS_QUESTIONS.length + ' answered';
-  document.getElementById('readiness-overlay').classList.add('visible');
+// ── THE READINESS CARD (redesign stage 3, 2026-12-08; Amir's drawings z22-3 to z22-6, Content/redesign/board/fix22.py) ─────────────────
+// It was a modal on Start. It is a card on the day's own page now, under the day's name: "How are you walking in?", sleep, energy and sore
+// muscles as five circles each, "Anything hurting?" (pain, not soreness) and the court line, read from the Court Log (#127, ydayActs(); never
+// a second court question). Soreness 1 or 2, or a Yes to pain, opens "Where?" (a short list of body areas, soreWhere / painWhere). A Yes to pain
+// also shows the pain door (painCards() / openPainCard(), else the WhatsApp row). Answered, the card folds to two lines: what they said, and
+// what it does to today ("Today: jumps and landings halved, because you are sore.", readinessBannerHtml()).
+// The stored check-in is the one REC-2 always stored (sleep, energy, soreness, composite, level, sore, drop, score, base, asWritten, yday)
+// plus pain (true | false), soreWhere and painWhere, once the pain question is answered. An old row has none of the three and reads as before.
+// It is SAVED the moment the three questions and the pain answer are given, so today's targets are on the cards before Start (paintToday()).
+// Start with nothing answered is "Skip for today" ({ skipped: true }, changes nothing): the card has no Skip button. Three answers and no pain
+// answer when Start is tapped are saved the old way, with no pain field. "Change" re-opens the card until the session starts.
+const RDY_ROWS = [
+  { key: 'sleep',    name: 'Sleep',        lo: 'poor',  hi: 'great' },
+  { key: 'energy',   name: 'Energy',       lo: 'empty', hi: 'full' },
+  { key: 'soreness', name: 'Sore muscles', lo: 'very',  hi: 'not at all' },
+];
+// What "Where?" offers. The words are what is stored (lowercase) and what the coach dashboard shows.
+const RDY_AREAS = ['ankle & calf', 'knee', 'hip & groin', 'quad', 'hamstring', 'low back', 'shoulder', 'elbow & wrist'];
+// The folded line's words, by the answer 1 to 5. Each is one span, so each has its own Farsi (scripts/i18n/fa/56-day-page.json).
+const RDY_SAY = {
+  sleep:    ['slept very badly', 'slept badly', 'slept OK', 'slept well', 'slept great'],
+  energy:   ['running on empty', 'low energy', 'half full', 'good energy', 'full of energy'],
+  soreness: ['very sore muscles', 'sore muscles', 'a little sore', 'barely sore', 'not sore'],
+};
+const _rdy = {};   // day → the answers being given or changed: { sleep, energy, soreness, pain, soreWhere, painWhere, open, saved }
+function rdySt(day) { const k = String(day); return _rdy[k] || (_rdy[k] = { soreWhere: [], painWhere: [] }); }
+function rdyToday(r) { return !!(r && r.timestamp && new Date(r.timestamp).toDateString() === new Date().toDateString()); }
+// A check-in answered TODAY with all three questions, or null (none, skipped, one from another day).
+function rdyAnswered(day) {
+  const r = loadReadiness(day);
+  return r && !r.skipped && rdyToday(r) && READINESS_CORE.every(k => Number(r[k]) >= 1 && Number(r[k]) <= 5) ? r : null;
 }
-
-function pickReadiness(key, val, btn) {
-  _readinessSel[key] = val;
-  // Single-select within this question's row.
-  const row = btn.closest('.readiness-scale');
-  row.querySelectorAll('.readiness-opt').forEach(b => b.classList.remove('selected'));
-  btn.classList.add('selected');
-  // Begin only unlocks once every question is answered.
-  const answered = READINESS_QUESTIONS.filter(q => _readinessSel[q.key]).length;
-  const allAnswered = answered === READINESS_QUESTIONS.length;
-  const beginBtn = document.getElementById('readiness-begin');
-  beginBtn.disabled = !allAnswered;
-  if (allAnswered) beginBtn.innerHTML = '<span class="rb-w">Begin session</span>' + playMark(10, 12).replace('class="play-mk"', 'class="play-mk rb-g"');
-  else beginBtn.textContent = answered + ' of ' + READINESS_QUESTIONS.length + ' answered';   // a grey button that says why
-  if (navigator.vibrate) navigator.vibrate(5);
+function rdyStarted(day) { const t = loadTimer(day); return !!(t && t.sessionStart && !sessionIsStale(t.sessionStart)); }
+function dayHasStandard(day) {
+  const d = dayDataOf(day);
+  return !!(d && (d.blocks || []).some(b => (b.exercises || []).some(ex => ex.type === 'standard')));
 }
-
-function closeReadinessModal() {
-  document.getElementById('readiness-overlay').classList.remove('visible');
-}
-
-// Backdrop tap before answering → cancel. Nothing is saved, no session starts.
-function cancelReadiness() {
-  closeReadinessModal();
-  _readinessDay = null;
-  _readinessSel = {};
-  window._pendingGuidedDay = null;   // Guided was waiting on this readiness check — it wasn't answered
-}
-
-function beginSession() {
-  const day = _readinessDay;
-  if (day == null) return;
-  const core = READINESS_CORE.map(k => _readinessSel[k]);
-  // composite = the mean of the three answers asked (sleep, energy, soreness); S in readinessS is sleep and energy only.
-  const composite = Math.round((core.reduce((a, b) => a + b, 0) / core.length) * 100) / 100;
-  const readiness = {
-    timestamp: new Date().toISOString(),
-    sleep: _readinessSel.sleep,
-    energy: _readinessSel.energy,
-    soreness: _readinessSel.soreness,
-    composite,
-    skipped: false,
-  };
+// The answers given so far, stored as the check-in. `noPain`: Start was tapped before the pain question was answered, so the old format.
+function rdyCommit(day, noPain) {
+  const s = rdySt(day), prev = rdyAnswered(day);
+  const composite = Math.round((READINESS_CORE.reduce((a, k) => a + s[k], 0) / READINESS_CORE.length) * 100) / 100;
+  const readiness = { timestamp: prev ? prev.timestamp : new Date().toISOString(), sleep: s.sleep, energy: s.energy, soreness: s.soreness, composite, skipped: false };
+  if (!noPain) {
+    readiness.pain = s.pain === true;
+    readiness.soreWhere = s.soreness <= 2 ? s.soreWhere.slice() : [];
+    readiness.painWhere = s.pain === true ? s.painWhere.slice() : [];
+  }
   const yday = ydayActs();
   if (yday.length) readiness.yday = yday;   // #127: what they played the day before, for coach.html
   const plan = readinessPlan(readiness, readinessBase());
   if (plan) Object.assign(readiness, plan, { asWritten: false });
   localStorage.setItem(readinessKey(day), JSON.stringify(readiness));
-  closeReadinessModal();
-  startTimerNow(day);
-  _readinessDay = null;
-  _readinessSel = {};
-  paintToday(day);
+  return readiness;
+}
+// A change to the answers: saved the moment the card is complete (and today's targets follow at once), else only redrawn. The FIRST time it
+// completes, the card folds, except on a Yes to pain, which keeps it open for "Where?"; a change after that stays open until Done.
+function rdyAfter(day) {
+  const s = rdySt(day);
+  if (READINESS_CORE.every(k => s[k] >= 1) && typeof s.pain === 'boolean') {
+    const first = !s.saved;
+    rdyCommit(day, false);
+    s.saved = true;
+    if (first && s.pain !== true) s.open = false;
+    paintToday(day);
+  } else paintReadiness(day);
+}
+function pickReadiness(day, key, val) {
+  const s = rdySt(day);
+  s[key] = val;
+  if (key === 'soreness' && val > 2) s.soreWhere = [];
+  s.open = true;
+  if (navigator.vibrate) navigator.vibrate(5);
+  rdyAfter(day);
+}
+function pickPain(day, yes) {
+  const s = rdySt(day);
+  s.pain = !!yes;
+  if (!yes) s.painWhere = [];
+  s.open = true;
+  if (navigator.vibrate) navigator.vibrate(5);
+  rdyAfter(day);
+}
+function pickWhere(day, which, i) {
+  const s = rdySt(day), list = which === 'pain' ? s.painWhere : s.soreWhere, a = RDY_AREAS[i];
+  if (!a) return;
+  const at = list.indexOf(a);
+  if (at >= 0) list.splice(at, 1); else list.push(a);
+  s.open = true;
+  rdyAfter(day);
+}
+// "Change": the card opens again with what was said, until the session starts.
+function openReadiness(day) {
+  day = String(day);
+  if (rdyStarted(day)) return;
+  const s = rdySt(day), r = rdyAnswered(day);
+  if (r) Object.assign(s, { sleep: r.sleep, energy: r.energy, soreness: r.soreness, pain: typeof r.pain === 'boolean' ? r.pain : undefined,
+    soreWhere: (r.soreWhere || []).slice(), painWhere: (r.painWhere || []).slice(), saved: true });
+  s.open = true;
+  paintReadiness(day);
+}
+// Done, under a card that was answered and is still open (a Yes to pain, or after Change).
+function closeReadiness(day) { rdySt(day).open = false; paintReadiness(day); }
+
+function rdyAreas(list) {
+  const sp = t => `<span>${esc(t)}</span>`;
+  return list.map((a, i) => (i ? (i === list.length - 1 ? ' ' + sp('and') + ' ' : ', ') : '') + sp(a)).join('');
+}
+function rdyRowHtml(day, row, val) {
+  const d = esc(String(day));
+  return `<div class="rdy-row" role="group" aria-label="${row.name}"><div class="rdy-name">${row.name}</div><div class="rdy-scale">
+    <div class="rdy-dots">${[1, 2, 3, 4, 5].map(i => `<button type="button" class="rdy-dot${val === i ? ' on' : ''}" data-k="${row.key}${i}" aria-pressed="${val === i}" aria-label="${row.name} ${i} of 5" onclick="pickReadiness('${d}', '${row.key}', ${i})"></button>`).join('')}</div>
+    <div class="rdy-ends"><span>${row.lo}</span><span>${row.hi}</span></div></div></div>`;
+}
+function rdyWhereHtml(day, which, list) {
+  const d = esc(String(day));
+  return `<div class="rdy-where" role="group" aria-label="Where?"><div class="rdy-wq">Where?</div><div class="rdy-chips">${RDY_AREAS.map((a, i) =>
+    `<button type="button" class="rdy-chip${list.indexOf(a) >= 0 ? ' on' : ''}" data-k="${which}w${i}" aria-pressed="${list.indexOf(a) >= 0}" onclick="pickWhere('${d}', '${which}', ${i})"><span>${esc(a)}</span></button>`).join('')}</div></div>`;
+}
+// Pain Yes: the athlete's own pain card first (trust fix 3), else the WhatsApp row, as the day cover's "If something feels wrong" always did.
+function rdyDoorHtml(day) {
+  const d = esc(String(day));
+  return '<div class="rdy-door">' + (painCards().length
+    ? `<button type="button" class="cs-flag-row" onclick="openPainCard('${d}')"><span>What to do about pain</span><span aria-hidden="true">›</span></button>`
+    : waInlineHtml(coachWhatsAppUrl('Something feels wrong in Day ' + day + ': '), 'Tell me about it', 'On WhatsApp, with the day.')) + '</div>';
+}
+function rdyCourtHtml() {
+  const acts = ydayActs();
+  if (!acts.length) return '';
+  const eff = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
+  return `<div class="rdy-court"><span class="rdy-ck">Court, last 24 h:</span> <b>${acts.map(a =>
+    `<span>${esc(ACT_LABEL[a.kind] || 'Activity')}</span> · <span>${a.mins} min</span> · <span>${esc(eff[a.effort])}</span>`).join(' + ')}</b>`
+    + `<button type="button" class="rdy-link" data-k="court" onclick="openActivitySheet()">Change</button></div>`;
+}
+function rdyOpenHtml(day, s) {
+  const d = esc(String(day));
+  const sore = s.soreness >= 1 && s.soreness <= 2, complete = READINESS_CORE.every(k => s[k] >= 1) && typeof s.pain === 'boolean';
+  return `<div class="rdy-head"><h2 class="rdy-title">How are you walking in?</h2><span class="rdy-time">10 s</span></div>`
+    + RDY_ROWS.map(r => rdyRowHtml(day, r, s[r.key]) + (r.key === 'soreness' && sore ? rdyWhereHtml(day, 'sore', s.soreWhere) : '')).join('')
+    + `<div class="rdy-pain"><div class="rdy-pq"><b>Anything hurting?</b><small>pain, not soreness</small></div>`
+    + `<div class="rdy-yn" role="group" aria-label="Anything hurting?"><button type="button" class="rdy-yb${s.pain === false ? ' on' : ''}" data-k="painno" aria-pressed="${s.pain === false}" onclick="pickPain('${d}', false)">No</button>`
+    + `<button type="button" class="rdy-yb${s.pain === true ? ' on' : ''}" data-k="painyes" aria-pressed="${s.pain === true}" onclick="pickPain('${d}', true)">Yes</button></div></div>`
+    + (s.pain === true ? rdyWhereHtml(day, 'pain', s.painWhere) + rdyDoorHtml(day) : '')
+    + rdyCourtHtml()
+    + (complete && s.saved ? `<button type="button" class="rdy-done" data-k="done" onclick="closeReadiness('${d}')">Done</button>` : '');
+}
+// What they said, as a row of pills (each part its own span, so its own Farsi): "Slept well", "half full", "sore hamstring", "no pain", "padel yesterday".
+function rdySumHtml(r) {
+  const sp = t => `<span>${esc(t)}</span>`, pill = h => `<span class="rdy-b">${h}</span>`, bits = [];
+  bits.push(pill(sp(RDY_SAY.sleep[r.sleep - 1])));
+  bits.push(pill(sp(RDY_SAY.energy[r.energy - 1])));
+  const sw = Array.isArray(r.soreWhere) ? r.soreWhere : [];
+  bits.push(pill(r.soreness <= 2 && sw.length ? sp('sore') + ' ' + rdyAreas(sw) : sp(RDY_SAY.soreness[r.soreness - 1])));
+  if (r.pain === true) bits.push(pill(sp('pain') + (Array.isArray(r.painWhere) && r.painWhere.length ? ' ' + rdyAreas(r.painWhere) : '')));
+  else if (r.pain === false) bits.push(pill(sp('no pain')));
+  (Array.isArray(r.yday) ? r.yday : []).forEach(a => bits.push(pill(`<span class="rdy-lc">${sp(ACT_LABEL[a.kind] || 'Activity')} ${sp('yesterday')}</span>`)));
+  return bits.join('');
+}
+function rdyFoldHtml(day, r, canChange) {
+  return `<div class="rdy-fh"><b class="rdy-ft">Walking in</b>${canChange ? `<button type="button" class="rdy-link" data-k="change" onclick="openReadiness('${esc(String(day))}')">Change</button>` : ''}</div>`
+    + `<p class="rdy-sum">${rdySumHtml(r)}</p>` + readinessBannerHtml(day, r, dayDataOf(day));
+}
+// Draws the day's card from the stored check-in and the answers under way. Cheap to call: it only touches the page when the markup changed,
+// and a tap's focus stays on the control it was on.
+function paintReadiness(day) {
+  day = String(day);
+  const el = document.getElementById('rdy-' + day);
+  if (!el || !DATA) return;
+  const r = rdyAnswered(day), s = _rdy[day];
+  let html = '', mode = '';
+  if (rdyStarted(day)) { if (r) { mode = 'fold'; html = rdyFoldHtml(day, r, false); } }
+  else if (r && !(s && s.open)) { mode = 'fold'; html = rdyFoldHtml(day, r, true); }
+  else { mode = 'open'; html = rdyOpenHtml(day, s || rdySt(day)); }
+  el.hidden = !html;
+  el.dataset.mode = html ? mode : '';
+  if (el._html === html) return;
+  const had = el.contains(document.activeElement) && document.activeElement.dataset ? document.activeElement.dataset.k : '';
+  el._html = html;
+  el.innerHTML = html;
+  if (had) { const b = el.querySelector('[data-k="' + had + '"]'); if (b) b.focus({ preventScroll: true }); }
+}
+// The Court Log changed under an open card: read it again (the stored copy of an answered, not yet started check-in follows).
+function rdyRefresh() {
+  document.querySelectorAll('#day-panels .rdy').forEach(el => {
+    const day = el.dataset.day, r = rdyAnswered(day);
+    if (r && !rdyStarted(day)) {
+      const yday = ydayActs();
+      const same = JSON.stringify(yday) === JSON.stringify(r.yday || []);
+      if (!same) { if (yday.length) r.yday = yday; else delete r.yday; localStorage.setItem(readinessKey(day), JSON.stringify(r)); }
+    }
+    el._html = null;
+    paintReadiness(day);
+  });
 }
 
-function skipReadiness() {
-  const day = _readinessDay;
-  if (day == null) return;
-  const readiness = {
-    timestamp: new Date().toISOString(),
-    sleep: null, energy: null, soreness: null,
-    composite: null, skipped: true,
-  };
-  const yday = ydayActs();
-  if (yday.length) readiness.yday = yday;   // #127: a skipped check-in still says what they played the day before
-  localStorage.setItem(readinessKey(day), JSON.stringify(readiness));
-  closeReadinessModal();
+// Start (the big black button, toggleSessionTimer()'s fresh start). The card's answers are already stored when it was answered. Three answers
+// and no pain answer are stored the old way; anything less is "Skip for today" and changes nothing (the card has no Skip button of its own).
+function beginSession(day) {
+  day = String(day);
+  const s = _rdy[day];
+  if (!rdyAnswered(day)) {
+    if (s && READINESS_CORE.every(k => s[k] >= 1)) rdyCommit(day, true);
+    else {
+      const readiness = { timestamp: new Date().toISOString(), sleep: null, energy: null, soreness: null, composite: null, skipped: true };
+      const yday = ydayActs();
+      if (yday.length) readiness.yday = yday;   // #127: a skipped check-in still says what they played the day before
+      localStorage.setItem(readinessKey(day), JSON.stringify(readiness));
+    }
+  }
+  delete _rdy[day];
+  if (guidedPref() && dayHasStandard(day)) window._pendingGuidedDay = day;   // the "One set at a time" switch: Start begins in Guided
   startTimerNow(day);
-  _readinessDay = null;
-  _readinessSel = {};
+  paintToday(day);
+}
+// The warm-up card opens and closes its list (the chevron turns). `open` forces it: "Show me" on the unticked warm-up opens it first.
+function toggleWarm(sec, open) {
+  const list = sec.querySelector('.dv-warm-list'), btn = sec.querySelector('.dv-warm-h');
+  const on = typeof open === 'boolean' ? open : list.hidden;
+  list.hidden = !on;
+  btn.setAttribute('aria-expanded', String(on));
+  sec.classList.toggle('open', on);
+}
+// A MOMENT'S NOTE from Amir (SCHEMA.md → notes.cards[].when): one small black bubble under the Start row, his initials, the card's title and
+// its one line, and › that opens the card in place. Today it brings a `first-day:<exercise>` card on the first day that holds that exercise, a
+// `low-readiness` card on a lower day and a `pain` card when the check-in says pain, each once (marked seen the first time it is opened).
+function dayNoteCard(day) {
+  const d = dayDataOf(day);
+  if (!d || !DATA || !DATA.notes) return null;
+  const names = [];
+  (d.blocks || []).forEach(b => (b.exercises || []).forEach(ex => { names.push(String(ex.exId || '').toLowerCase()); names.push(String(ex.name || '').toLowerCase()); }));
+  const r = todayPlan(day), rr = rdyAnswered(day);
+  const today = new Date().toDateString();
+  for (const c of (DATA.notes.cards || [])) {
+    const w = c && typeof c.when === 'string' ? c.when : '';
+    let key = '';
+    if (w.indexOf('first-day:') === 0) { const t = w.slice(10).toLowerCase(); if (t && names.some(n => n.indexOf(t) >= 0)) key = w; }
+    else if (w === 'low-readiness' && r && (r.level === 'amber' || r.level === 'red')) key = w + ':' + today;
+    else if (w === 'pain' && rr && rr.pain === true) key = w + ':' + today;
+    if (key && localStorage.getItem(ATHLETE_ID + '_momseen_' + key) !== '1') return { card: c, key };
+  }
+  return null;
+}
+function paintDayNote(day) {
+  const el = document.getElementById('mom-' + day);
+  if (!el || el.querySelector('.dv-mom-body:not([hidden])')) return;   // one being read stays
+  const n = dayNoteCard(day), k = n ? n.key : '';
+  if (el.dataset.key === k) return;
+  el.dataset.key = k;
+  el.hidden = !n;
+  if (!n) { el.innerHTML = ''; return; }
+  const c = n.card, sum = c.summary || '';
+  el.innerHTML = `<button type="button" class="dv-mom-b" aria-expanded="false" onclick="openDayNote('${esc(String(day))}')"><span class="dv-mom-av" aria-hidden="true">AA</span>`
+    + `<span class="dv-mom-t"><b dir="auto">${esc(effortWord(c.title || ''))}</b>${sum ? `<small dir="auto">${esc(sum)}</small>` : ''}</span><span class="dv-mom-go" aria-hidden="true"></span></button>`
+    + `<div class="dv-mom-body" hidden>${effortWord(c.body || '')}</div>`;
+}
+function openDayNote(day) {
+  const el = document.getElementById('mom-' + day), n = el && dayNoteCard(day);
+  if (!el) return;
+  const body = el.querySelector('.dv-mom-body'), btn = el.querySelector('.dv-mom-b');
+  const on = body.hidden;
+  body.hidden = !on;
+  btn.setAttribute('aria-expanded', String(on));
+  if (on && n) localStorage.setItem(ATHLETE_ID + '_momseen_' + n.key, '1');   // seen once it has been opened; it goes the next time the page is drawn
+}
+// The "One set at a time" switch on the day page: this phone's choice (aa_guided, no athlete prefix, never synced), read by Start.
+function guidedPref() { try { return localStorage.getItem('aa_guided') === '1'; } catch (e) { return false; } }
+function toggleGuidedPref() {
+  const on = !guidedPref();
+  try { localStorage.setItem('aa_guided', on ? '1' : '0'); } catch (e) { /* storage blocked: it stays off */ }
+  document.querySelectorAll('.dv-sw').forEach(b => b.setAttribute('aria-checked', String(on)));
+  if (navigator.vibrate) navigator.vibrate(5);
 }
 
 // ── Today's targets on the day's cards (Fork 2A) ─────────────────────────────────
@@ -26733,31 +27042,32 @@ function readinessPlanLine(r) {
   return 'Today: ' + bits.join(' · ') + (r.asWritten ? ' — trained as written by choice' : '');
 }
 
+// The second line of the folded check-in card: what it does to today, in plain words, with its one switch (readinessPlanLine() says the same
+// for the report, in its own fixed words; the two must mean the same). Each part is its own span, so each has its own Farsi. Nothing here
+// for a check-in with no verdict (an old one, a skipped one).
 function readinessBannerHtml(day, r, dayData) {
+  if (!r || !r.level) return '';
   const low = r.level === 'amber' || r.level === 'red';
-  if (!low && !r.sore) return '';
-  const title = r.level === 'red' ? 'Short day' : low ? 'Lower day' : 'Sore today';
-  const d = esc(String(day));
+  const d = esc(String(day)), sp = t => `<span>${esc(t)}</span>`;
   if (r.asWritten) {
-    return `<div class="rd-in rd-plain"><div class="rd-k">Training as written</div>
-      <div class="rd-t">Your check-in ${low ? 'suggested ' + (r.level === 'red' ? 'a short day' : 'a lower day') : 'said you were sore today'}. Your call, and I'll see it with the session.</div>
-      <button type="button" class="rd-btn" onclick="setAsWritten('${d}', false)">Use today's targets</button></div>`;
+    return `<p class="rd-today is-plain"><b>${sp('Today:')} ${sp('as written, your call.')}</b> <button type="button" class="rdy-link" onclick="setAsWritten('${d}', false)">Use today's targets</button></p>`;
   }
-  const lines = [];
-  if (low) lines.push('Effort 1 lower today.');
+  const parts = [];
+  if (r.level === 'red') parts.push('a short day, because sleep or energy is low');
+  else if (low) parts.push('every effort 1 lower, because sleep or energy is low');
+  if (r.sore === 'half') parts.push('jumps and landings halved, because you are sore');
+  if (r.sore === 'skip') parts.push('no jumps or landings, because you are sore');
+  if (!parts.length) return `<p class="rd-today is-plain"><b>${sp('Today:')} ${sp('as written.')}</b></p>`;
+  let more = '';
   if (r.level === 'red' && dayData) {
     const c = redDayCore(dayData);
     const what = c.primary
       ? 'the warm-up, ' + (c.power ? c.power + ' and ' : '') + c.primary
       : 'the warm-up and the ' + (c.block ? 'block that starts with ' + c.block : 'first block');
-    lines.push('The session is ' + what + '. The rest is optional: drop it from the end.');
+    more = `<span class="rd-more">The session is ${esc(what)}. The rest is optional: drop it from the end.</span>`;
   }
-  if (r.sore === 'half') lines.push('Sore: jumps and landings at half the sets. Lifts unchanged.');
-  if (r.sore === 'skip') lines.push('Sore: no jumps or landings today. Lifts unchanged.');
-  return `<div class="rd-in rd-${r.level === 'red' ? 'short' : low ? 'lower' : 'sore'}">
-    <div class="rd-k">${esc(title)} · today's targets</div>
-    <div class="rd-t">${lines.map(esc).join(' ')}</div>
-    <button type="button" class="rd-btn" onclick="setAsWritten('${d}', true)">Train as written</button></div>`;
+  return `<p class="rd-today"><b>${sp('Today:')} ${parts.map(sp).join('<span>; </span>')}<span>.</span></b>${more}`
+    + ` <button type="button" class="rdy-link" onclick="setAsWritten('${d}', true)">Train as written</button></p>`;
 }
 
 // Everything the painter changed carries data-rd-orig (the element's own HTML before) or
@@ -26832,12 +27142,8 @@ function paintToday(day) {
     delete c.dataset.rdSets;
   });
   paintWeekTargets(day);   // this week's note sets the colours' target on every day, check-in or not
-  const banner = panel.querySelector('.rd-banner');
-  if (banner) {
-    const h = r ? readinessBannerHtml(day, r, dayData) : '';
-    banner.innerHTML = h;
-    banner.hidden = !h;
-  }
+  paintReadiness(day);   // the card on the day's page: its folded second line says what today's targets are
+  paintDayNote(day);
   if (r && !r.asWritten && dayData) {
     const flat = [];
     (dayData.blocks || []).forEach(b => (b.exercises || []).forEach(ex => flat.push(ex)));
@@ -27947,12 +28253,16 @@ function buildSessionData(day) {
       const lab = (q, v) => (v ? `${v}/5 (${q.labels[v - 1]})` : '—');
       const lines = READINESS_QUESTIONS.map(q =>
         `  ${q.text.replace(/\?$/, '')}: ${lab(q, readiness[q.key])}`).join('\n');
-      readinessSummary = `Readiness (at start) — composite ${readiness.composite}/5:\n${lines}`;
+      // The pain question (stage 3): a line ONLY when the answer is Yes, after the three answers. Never the word "sore", so the first
+      // "sore…: n" in the text stays the soreness answer.
+      const painLine = readiness.pain === true ? 'Pain: yes' + (Array.isArray(readiness.painWhere) && readiness.painWhere.length ? ' (' + readiness.painWhere.join(', ') + ')' : '') : '';
+      readinessSummary = `Readiness (at start) — composite ${readiness.composite}/5:\n${lines}` + (painLine ? '\n  ' + painLine : '');
       readinessField =
         `Composite ${readiness.composite}/5 · Sleep ${readiness.sleep} · ` +
         `Energy ${readiness.energy} · Soreness ${readiness.soreness}` +
         // a check-in answered before 2026-12-08 (same day, still on the phone) may carry the two retired answers
-        (readiness.stress != null ? ` · Stress ${readiness.stress} · Overall ${readiness.overall}` : '');
+        (readiness.stress != null ? ` · Stress ${readiness.stress} · Overall ${readiness.overall}` : '') +
+        (painLine ? ' · ' + painLine : '');
       // What the check-in changed today (REC-2). AFTER the answers: coach.html's email
       // import reads the first "sore…: n" it meets, which must stay the soreness answer.
       const planLine = readinessPlanLine(readiness);
@@ -29812,7 +30122,7 @@ function nudgeUnticked(day) {
   const one = names.length === 1;
   aaToast(`You haven't ticked ${list}. Done ${one ? 'it' : 'them'}? Tap ${one ? 'its number' : 'their numbers'}. Skipped ${one ? 'it' : 'them'}? That's fine.`,
     { kicker: 'Warm-up', action: 'Show me', dismiss: 'Got it', ms: 0,
-      run: () => { const c = left.find(x => !x.classList.contains('checked')); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
+      run: () => { const c = left.find(x => !x.classList.contains('checked')); if (!c) return; const w = c.closest('.dv-warm'); if (w) toggleWarm(w, true); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
 }
 
 // Mark every set as done (or undone) — used when the row's check circle is
@@ -30725,7 +31035,7 @@ function goFinishSoon() {
     if (typeof DATA === 'undefined' || !DATA || isLoading || !document.getElementById('day-view')) { if (--left > 0) setTimeout(tick, 300); return; }
     const day = activeDayId();
     if (!day) return;
-    if (document.querySelector('#stepOverlay.visible, #timerOverlay.visible, #holdOverlay.visible, #readiness-overlay.visible')) return;
+    if (document.querySelector('#stepOverlay.visible, #timerOverlay.visible, #holdOverlay.visible')) return;
     const act = document.querySelector('.day-content.active'), dv = document.getElementById('day-view');
     if (!(act && act.id === 'day' + day && dv && !dv.hidden)) openDayView(day);
     setTimeout(() => {
@@ -30867,18 +31177,39 @@ function orangeNote(row) {
   return true;
 }
 // The dot by an exercise's name means Amir left a note on it, and nothing on the screen said so (the new-customer walk, 2026-12-07).
-// The first time a day shows one, once per athlete on this phone, the note at the foot says it; never over a tour tile.
+// The first time a day shows one, once per athlete on this phone, a small note sits right under that exercise (stage 3 fix round, 2026-12-08:
+// it was a box in the middle of the screen and covered the check-in and Start). It waits until the exercise is on the screen, so it is
+// never told out of sight, and it never sits over a tour tile.
+let _dotWait = null;
 function noteDotTold() {
-  if (window.IS_PREVIEW || !ATHLETE_ID || document.getElementById('onbHint')) return;
+  if (_dotWait && _dotWait.card.isConnected) return;
+  if (_dotWait) { _dotWait.io.disconnect(); _dotWait = null; }
+  if (document.querySelector('.dot-note') || window.IS_PREVIEW || !ATHLETE_ID || document.getElementById('onbHint')) return;
   const dv = document.getElementById('day-view'), dc = dv && !dv.hidden && dv.querySelector('.day-content.active');
   const dot = dc && [...dc.querySelectorAll('.ex-note-dot')].find(d => d.offsetParent);
-  if (!dot) return;
-  try {
-    const k = ATHLETE_ID + '_dot_told';
-    if (localStorage.getItem(k)) return;
-    localStorage.setItem(k, '1');
-  } catch (e) { return; }
-  aaToast('The dot by a name means I left you a note on that exercise. Open the exercise to read it.');
+  const card = dot && dot.closest('.checklist-item');
+  if (!card) return;
+  const k = ATHLETE_ID + '_dot_told';
+  try { if (localStorage.getItem(k)) return; } catch (e) { return; }
+  let shown = false;
+  const show = () => {
+    _dotWait = null;
+    if (shown || !card.isConnected || document.getElementById('onbHint')) return;
+    shown = true;
+    try { localStorage.setItem(k, '1'); } catch (e) {}
+    const el = document.createElement('div');
+    el.className = 'dot-note';
+    el.setAttribute('role', 'status');
+    el.textContent = 'The dot by a name means I left you a note on that exercise. Open the exercise to read it.';
+    el.addEventListener('click', () => el.remove());
+    card.insertAdjacentElement('afterend', el);
+    setTimeout(() => el.remove(), 9000);
+  };
+  const r = card.getBoundingClientRect();
+  if (!('IntersectionObserver' in window) || (r.top >= 0 && r.bottom <= innerHeight)) { show(); return; }
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting && e.intersectionRatio > 0.9)) { io.disconnect(); show(); } }, { threshold: [0.9] });
+  _dotWait = { io, card };
+  io.observe(card);
 }
 function hideAaToast() {
   clearTimeout(_toastT); _toastT = null; _toastRun = null; _toastOff = null;
@@ -30965,10 +31296,9 @@ async function guidedWake(on) {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && STEP) guidedWake(true); });
 
-// Tapped instead of (or before) Start. A day with no timer running yet must pass the
-// same readiness check Start would show; startTimerNow() carries on into Guided Mode
-// via _pendingGuidedDay once that's answered (or skipped). A day already under way (or
-// finished) has no modal to wait for, so the guided view opens immediately.
+// Tapped under ⋯ on the slim bar (before the session, the "One set at a time" switch on the day page is this phone's choice, and Start reads it:
+// beginSession()). A day with no timer running yet starts first; startTimerNow() carries on into Guided Mode via _pendingGuidedDay. A day
+// already under way (or finished) has nothing to start, so the guided view opens immediately.
 function openGuided(day) {
   window._pendingGuidedDay = day;
   foldBarMore(document.getElementById('timer-' + day));   // opened from ⋯ on the slim bar
@@ -30980,8 +31310,8 @@ function openGuided(day) {
   const t = loadTimer(day);
   const stale = !!(t && t.sessionStart && sessionIsStale(t.sessionStart));
   if (!t || stale || (!t.running && !t.finished)) toggleSessionTimer(day);
-  const ro = document.getElementById('readiness-overlay');
-  if (!ro || !ro.classList.contains('visible')) {
+  // A fresh start opened Guided from startTimerNow() and cleared the wait; a clock that was already going or paused opens it here.
+  if (window._pendingGuidedDay === day) {
     window._pendingGuidedDay = null;
     openStepMode(day);
   }
@@ -32096,6 +32426,7 @@ function openHistorySheet(card) {
   ov.classList.add('visible');
 }
 function closeHistorySheet() {
+  rdyRefresh();   // the Court Log may have changed: an open check-in card reads what it now says about yesterday
   const ov = document.getElementById('hist-overlay');
   if (ov) { stopInlineVideos(ov); ov.classList.remove('visible'); const m = ov.querySelector('.readiness-modal'); if (m) { m.classList.remove('cr-half'); m.setAttribute('aria-label', 'Exercise history'); } }
 }
@@ -32164,9 +32495,9 @@ function paintSheetBack() {
   syncSheetScrolled(m);
 }
 function syncSheetScrolled(m) { if (m) m.classList.toggle('is-scrolled', m.scrollTop > 2); }
-// A sheet's scroll joins its row to the page (the readiness check's too).
+// A sheet's scroll joins its row to the page.
 function initSheetBars() {
-  ['hist-overlay', 'readiness-overlay'].forEach(id => {
+  ['hist-overlay'].forEach(id => {
     const m = document.querySelector('#' + id + ' .readiness-modal');
     if (m) m.addEventListener('scroll', () => syncSheetScrolled(m), { passive: true });
   });
@@ -34472,7 +34803,7 @@ function goToInboxSoon() {
     if (typeof crewAllowed !== 'function' || typeof goTo !== 'function' || !document.getElementById('inbox-body')) { if (--left > 0) setTimeout(tick, 300); return; }
     if (!crewAllowed()) return;
     if (document.body.classList.contains('session-on')
-        || document.querySelector('#stepOverlay.visible, #timerOverlay.visible, #readiness-overlay.visible')) return;
+        || document.querySelector('#stepOverlay.visible, #timerOverlay.visible')) return;
     _inboxAt = 0;   // something is new: ask now, whatever the 20 s rule says
     openInbox();
   };
@@ -34733,7 +35064,7 @@ function goToCrewSoon() {
     // Mid-session it stays put (2026-10-20): the session screen hides the tab bar, so Crew opened under it had no way back on an
     // iPhone, and Guided, the rest clock and the check-in sit on top of whatever is behind them. The post waits on Crew for later.
     if (document.body.classList.contains('session-on')
-        || document.querySelector('#stepOverlay.visible, #timerOverlay.visible, #readiness-overlay.visible')) return;
+        || document.querySelector('#stepOverlay.visible, #timerOverlay.visible')) return;
     const since = crewSeenAt();   // idea 77: read BEFORE Crew opens, which writes the new time
     _bellAt = 0;                  // a crew notification means something is new: ask now, whatever the 20 s rule says
     goTo('crew');
@@ -34904,7 +35235,7 @@ function wordsMaybeOpen(tries) {
   if ((asked[ATHLETE_ID] || []).indexOf(due.idx) >= 0) return;
   const home = document.getElementById('screen-home'), dv = document.getElementById('day-view');
   const busy = !home || !home.classList.contains('active') || (dv && !dv.hidden && dv.offsetParent !== null)
-    || document.querySelector('#hist-overlay.visible, #readiness-overlay.visible, #stepOverlay.visible, #timerOverlay.visible, #holdOverlay.visible, .hl-moment')
+    || document.querySelector('#hist-overlay.visible, #stepOverlay.visible, #timerOverlay.visible, #holdOverlay.visible, .hl-moment')
     || document.body.classList.contains('session-on') || sessionUnderway() || activeDayId();
   if (busy) return;
   asked[ATHLETE_ID] = (asked[ATHLETE_ID] || []).concat(due.idx);
@@ -35168,7 +35499,7 @@ function goToWordsSoon() {
   const tick = async () => {
     if (typeof DATA === 'undefined' || !DATA || isLoading || !document.getElementById('day-view')) { if (--left > 0) setTimeout(tick, 300); return; }
     if (window.IS_PREVIEW || isCourseLogin()) return;
-    if (document.body.classList.contains('session-on') || document.querySelector('#stepOverlay.visible, #timerOverlay.visible, #holdOverlay.visible, #readiness-overlay.visible')) return;
+    if (document.body.classList.contains('session-on') || document.querySelector('#stepOverlay.visible, #timerOverlay.visible, #holdOverlay.visible')) return;
     if (crewAllowed()) { wordsRead(); if (!WORDS || Date.now() - _wordsAt > 600000) await wordsRefresh(); }
     openWords(true);
   };
@@ -35189,7 +35520,6 @@ function goToWordsSoon() {
   else initBackNav();
   // A sheet slides down to close (NAV-01's close grammar).
   initSheetSwipe('hist-overlay', () => closeHistorySheet());
-  initSheetSwipe('readiness-overlay', () => cancelReadiness());
   initCrewDeepLink();   // a crew notification lands on the Bell (stage86)
   pushAskOnInstall();   // installed from the Home Screen: ask for the phone once (Amir, 2026-10-20)
 

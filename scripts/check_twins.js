@@ -658,6 +658,22 @@ run('check-in line round trip', () => {
     });
   })));
 
+  // 2b. the pain question (redesign stage 3, 2026-12-08): the report adds "Pain: yes (where)" ONLY when pain is true, AFTER the answers, so the verdict
+  // still reads, the first "sore…: n" is still the soreness answer, and a check-in from before it (no pain field) writes what it always wrote.
+  [undefined, false, true].forEach(pain => [[], ['knee'], ['knee', 'low back']].forEach(where => ['red', 'amber', 'green'].forEach(level => ['', 'half', 'skip'].forEach(sore => {
+    const r = { timestamp: '2026-10-10T08:00:00.000Z', sleep: 3, energy: 4, soreness: 2, composite: 3, skipped: false, level, sore, drop: level === 'green' ? 0 : 1, score: 3.5, base: null, asWritten: false };
+    if (pain !== undefined) Object.assign(r, { pain, painWhere: pain ? where : [], soreWhere: ['hamstring'] });
+    const rep = writeReport(r), line = A_RD.readinessPlanLine(r);
+    const want = line ? { level, sore, drop: level === 'green' ? 0 : 1, asWritten: false } : null;
+    // (a three-answer Readiness field is read inside the whole email, never alone: that is how it always was)
+    expect('pain: the full summary still reads the verdict', r, D_RD.parseCheckinPlan(rep.summary), want);
+    expect('pain: ...the summary wrapped by a mail client', r, D_RD.parseCheckinPlan(rep.summary.replace(/ · /g, ' ·\n').replace(/ (RPE|jumps|landings|as) /g, ' $1\n')), want);
+    const got = D_RD.parseSessionEmail(emailFrom(rep, '')).readiness;
+    expect('pain: the soreness answer stays the first "sore" number', r, [got.sleep, got.energy, got.soreness, got.level], [3, 4, 2, line ? level : undefined]);
+    expect('pain: a pain line only when pain is true, in both places', r, [/Pain: yes/.test(rep.summary), /Pain: yes/.test(rep.field)], [pain === true, pain === true]);
+    if (pain === true && where.length) expect('pain: the line names where', r, rep.summary.indexOf('(' + where.join(', ') + ')') > 0, true);
+  }))));
+
   // 3. the score and the verdict over a grid of answers, written by the app's own code from its own plan.
   let seed = 7;
   const rnd = n => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return 1 + (seed % n); };

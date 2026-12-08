@@ -49,21 +49,20 @@ const t = H.checker();
     }
   }
 
-  // ── 2. readiness: the grey button says why ──
+  // ── 2. the check-in card (stage 3, 2026-12-08: a card on the day page, no modal and no grey button): it stays open until all four answers are in, then folds ──
   {
     const { ctx, p } = await H.openProgram(browser, { prog });
     await p.evaluate(() => openDayView('1')); await p.waitForTimeout(300);
-    await p.evaluate(() => openReadiness('1')); await p.waitForTimeout(200);
-    const txt = () => p.evaluate(() => { const b = document.getElementById('readiness-begin'); return { t: b.textContent.trim(), dis: b.disabled }; });
-    let s = await txt();
-    t.check('readiness: starts "0 of 5 answered", disabled', s.t === '0 of 3 answered' && s.dis, JSON.stringify(s));
-    const opts = await p.$$('.readiness-q');
-    for (let i = 0; i < 2; i++) await (await opts[i].$$('.readiness-opt'))[2].click();
-    s = await txt();
-    t.check('readiness: "2 of 3 answered" after two answers', s.t === '2 of 3 answered' && s.dis, JSON.stringify(s));
-    for (let i = 2; i < 3; i++) await (await opts[i].$$('.readiness-opt'))[2].click();
-    s = await txt();
-    t.check('readiness: "Begin session ▶", enabled, after three', /begin session/i.test(s.t) && !s.dis, JSON.stringify(s));
+    const st = () => p.evaluate(() => { const c = document.querySelector('#day-view .day-content.active .rdy'), s = document.querySelector('#day-view .day-content.active .session-timer-btn:not(.guided)');
+      return { mode: c && c.dataset.mode, dots: c ? c.querySelectorAll('.rdy-dot').length : 0, start: s ? !s.disabled : null }; });
+    let s = await st();
+    t.check('check-in: the card is open with its three questions and Start is never grey', s.mode === 'open' && s.dots === 15 && s.start === true, JSON.stringify(s));
+    await p.evaluate(() => { pickReadiness('1', 'sleep', 3); pickReadiness('1', 'energy', 3); }); await p.waitForTimeout(150);
+    s = await st();
+    t.check('check-in: two answers and the card is still open', s.mode === 'open', JSON.stringify(s));
+    await p.evaluate(() => { pickReadiness('1', 'soreness', 4); pickPain('1', false); }); await p.waitForTimeout(250);
+    s = await st();
+    t.check('check-in: all four answered and the card folds to its two lines', s.mode === 'fold', JSON.stringify(s));
     await ctx.close();
   }
 
@@ -110,17 +109,17 @@ const t = H.checker();
     await ctx.close();
   }
 
-  // ── 6. sore-only wording ──
+  // ── 6. the Today line's wording (stage 3: "Today: ..." says what the check-in did, in one plain line) ──
   {
     const { ctx, p } = await H.openProgram(browser, { prog });
     const out = await p.evaluate(() => ({
-      sore: readinessBannerHtml('1', { level: 'green', sore: 'half', asWritten: true }, {}),
-      low: readinessBannerHtml('1', { level: 'amber', sore: null, asWritten: true }, {}),
-      red: readinessBannerHtml('1', { level: 'red', sore: null, asWritten: true }, {}),
+      sore: readinessBannerHtml('1', { level: 'green', sore: 'half' }, {}),
+      low: readinessBannerHtml('1', { level: 'amber', sore: null }, {}),
+      red: readinessBannerHtml('1', { level: 'red', sore: null }, {}),
     }));
-    t.check('sore-only: "said you were sore today"', /Your check-in said you were sore today\./.test(out.sore), out.sore.replace(/\s+/g, ' ').slice(0, 200));
-    t.check('lower day: "suggested a lower day"', /Your check-in suggested a lower day\./.test(out.low));
-    t.check('short day: "suggested a short day"', /Your check-in suggested a short day\./.test(out.red));
+    t.check('sore-only: "jumps and landings halved, because you are sore"', /jumps and landings halved, because you are sore/.test(out.sore), out.sore.replace(/\s+/g, ' ').slice(0, 200));
+    t.check('lower day: "every effort 1 lower"', /every effort 1 lower/.test(out.low));
+    t.check('short day: "a short day"', /a short day/.test(out.red));
     await ctx.close();
   }
 
@@ -229,7 +228,7 @@ const t = H.checker();
       tt = await toast(p);
       t.check('clock not running: one offer to start it (a Start button)', tt.shown && /clock isn't running/.test(tt.txt) && tt.go, JSON.stringify(tt));
       if (tt.go) { await p.click('#aaToast .aa-toast-go'); await p.waitForTimeout(300); }
-      t.check('Start opens the readiness check first', await p.evaluate(() => document.getElementById('readiness-overlay').classList.contains('visible')));
+      t.check('Start on the offer starts the clock (no readiness modal any more)', await p.evaluate(() => { const t = loadTimer('1'); return !!(t && (t.sessionStart || t.running)) && !document.getElementById('readiness-overlay'); }));
       t.check('no page errors (first-timer)', p.errs.length === 0, p.errs.join(' | '));
       await ctx.close();
     }

@@ -1,0 +1,93 @@
+{
+  "area": "The training day's page and its check-in card (redesign stage 3, 2026-12-08): the head's chips and line, the card's three questions, Anything hurting?, Where?, the folded line and its Today sentence, Start's tour tile, Something wrong?. The athlete reads these, so they are تو like the rest of the day. Drafts until Amir has read them (Farsi reader).",
+  "exact": {
+    "Something wrong?": "مشکلی هست؟",
+    "How are you walking in?": "امروز چطور آمده‌اید؟",
+    "Walking in": "حال امروز شما",
+    "Sleep": "خواب",
+    "Energy": "انرژی",
+    "Sore muscles": "کوفتگی عضله",
+    "poor": "بد",
+    "great": "عالی",
+    "empty": "خالی",
+    "full": "پر",
+    "very": "خیلی",
+    "not at all": "اصلاً",
+    "slept very badly": "خیلی بد خوابیده‌اید",
+    "slept badly": "بد خوابیده‌اید",
+    "slept OK": "خواب معمولی",
+    "slept well": "خوب خوابیده‌اید",
+    "slept great": "عالی خوابیده‌اید",
+    "running on empty": "بی‌انرژی",
+    "low energy": "انرژی کم",
+    "half full": "نصفه‌انرژی",
+    "good energy": "انرژی خوب",
+    "full of energy": "پر انرژی",
+    "very sore muscles": "عضله‌هاتون خیلی کوفته است",
+    "sore muscles": "عضله‌هاتون کوفته است",
+    "a little sore": "کمی کوفتگی",
+    "barely sore": "تقریباً بدون کوفتگی",
+    "not sore": "بدون کوفتگی",
+    "sore": "کوفتگی",
+    "pain": "درد",
+    "no pain": "بدون درد",
+    "Anything hurting?": "جایی درد دارید؟",
+    "pain, not soreness": "درد، نه کوفتگی",
+    "Where?": "کجا؟",
+    "ankle & calf": "مچ پا و ساق",
+    "knee": "زانو",
+    "quad": "چهارسر ران",
+    "hamstring": "همسترینگ",
+    "low back": "کمر",
+    "shoulder": "شانه",
+    "elbow & wrist": "آرنج و مچ دست",
+    "and": "و",
+    "Change": "تغییر",
+    "Court, last 24 h:": "زمین، ۲۴ ساعت گذشته:",
+    "Today:": "امروز:",
+    "a short day, because sleep or energy is low": "یک روز کوتاه، چون خواب یا انرژی‌تون کم است",
+    "every effort 1 lower, because sleep or energy is low": "هر تلاش یک پله پایین‌تر، چون خواب یا انرژی‌تون کم است",
+    "jumps and landings halved, because you are sore": "پرش و فرودها نصف، چون کوفتگی دارید",
+    "no jumps or landings, because you are sore": "بدون پرش و فرود، چون کوفتگی دارید",
+    "as written.": "طبق برنامه.",
+    "as written, your call.": "طبق برنامه، انتخاب با شماست.",
+    "Power & speed": "قدرت و سرعت",
+    "when you begin, and tick as you go. Or switch on": "را بزنید وقتی شروع می‌کنید و همین‌طور که جلو می‌روید تیک بزنید. یا اول این را روشن کنید:",
+    "first, and I take you through it with your rest timed.": "تا ست‌به‌ست جلو ببرمتون، با استراحتِ زمان‌دار.",
+    "when you begin, and tick as you go.": "را بزنید وقتی شروع می‌کنید و همین‌طور که جلو می‌روید تیک بزنید."
+  },
+  "patterns": [
+    [
+      "about (\\d+) min",
+      "حدود {n1} دقیقه"
+    ],
+    [
+      "The session is the warm-up, (.+) and (.+)\\. The rest is optional: drop it from the end\\.",
+      "جلسه امروز گرم کردن، $1 و $2 است. بقیه اختیاری است: از آخر حذفش کنید."
+    ],
+    [
+      "The session is the warm-up, (.+)\\. The rest is optional: drop it from the end\\.",
+      "جلسه امروز گرم کردن و $1 است. بقیه اختیاری است: از آخر حذفش کنید."
+    ],
+    [
+      "The session is the warm-up and the first block\\. The rest is optional: drop it from the end\\.",
+      "جلسه امروز گرم کردن و بلوک اول است. بقیه اختیاری است: از آخر حذفش کنید."
+    ],
+    [
+      "The session is the warm-up and the block that starts with (.+)\\. The rest is optional: drop it from the end\\.",
+      "جلسه امروز گرم کردن و بلوکی است که با $1 شروع می‌شود. بقیه اختیاری است: از آخر حذفش کنید."
+    ],
+    [
+      "Sleep (\\d) of 5",
+      "خواب، {n1} از ۵"
+    ],
+    [
+      "Energy (\\d) of 5",
+      "انرژی، {n1} از ۵"
+    ],
+    [
+      "Sore muscles (\\d) of 5",
+      "کوفتگی عضله، {n1} از ۵"
+    ]
+  ]
+}

@@ -144,8 +144,8 @@ const HIST_MET = H.HISTORY.map(s => Object.assign({}, s, { log: s.log.concat([{ 
     const cl = await how(p, 'Cueless Lift');
     t.check(`${tag}: an entry with steps and no cues: its steps, and the card's own cues`, cl.steps === 3 && cl.cues.join('|') === 'OWN CUELESS CUE', JSON.stringify(cl));
 
-    // 4. circuits: a warm-up row folds steps with cues; a working circuit folds only its steps
-    const warm = await p.evaluate(`(() => { const c = ${circuitCard('Hip Primer')}; if (c.classList.contains('collapsed')) toggleExpand(c);
+    // 4. circuits: a warm-up row folds steps with cues; a working circuit folds only its steps (stage 3: the warm-up is one folded card, so it is opened first)
+    const warm = await p.evaluate(`(() => { const c = ${circuitCard('Hip Primer')}; { const w = c.closest('.dv-warm'); if (w) toggleWarm(w, true); } if (c.classList.contains('collapsed')) toggleExpand(c);
       const row = [...c.querySelectorAll('.round-row')].find(r => r.textContent.includes('Cat-Cow'));
       const vis = e => !!(e && e.offsetParent && e.getBoundingClientRect().height > 0);
       const before = { steps: vis(row.querySelector('.ex-steps')), cues: vis(row.querySelector('.ex-cue')), tog: vis(row.querySelector('.round-cue-tog')) };

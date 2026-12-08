@@ -11,18 +11,18 @@ const t = H.checker();
 
 async function openDay(browser, ready, prog) {
   const { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, prog: prog || H.fixture(),
-    seed: ready ? { _readiness_1: Object.assign({ timestamp: Date.now() }, ready) } : {} });
+    seed: ready ? { _readiness_1: Object.assign({ timestamp: Date.now(), sleep: 2, energy: 2, soreness: 4, composite: 2.7, skipped: false }, ready) } : {} });
   await p.evaluate(() => openDayView('1'));
   await p.waitForTimeout(400);
   return { ctx, p };
 }
-const banner = p => p.evaluate(() => { const b = document.querySelector('#day1 .rd-banner'); return b && !b.hidden ? b.textContent.replace(/\s+/g, ' ').trim() : ''; });
+const banner = p => p.evaluate(() => { const b = document.querySelector('#day-view .rd-today'); return b && !b.hidden ? b.textContent.replace(/\s+/g, ' ').trim() : ''; });
 
 async function b11(browser) {
   for (const [name, ready] of [['amber', { level: 'amber', drop: 1, sore: '' }], ['red', { level: 'red', drop: 1, sore: '' }]]) {
     const { ctx, p } = await openDay(browser, ready);
     const txt = await banner(p);
-    t.check(`B11 ${name} day: the banner says "Effort 1 lower today."`, /Effort 1 lower today\./.test(txt), txt);
+    t.check(`B11 ${name} day: the Today line says "every effort 1 lower"`, (name === 'red' ? /a short day/ : /every effort 1 lower/).test(txt), txt);
     t.check(`B11 ${name} day: the banner never says what did not change`, !/same sets|same reps/i.test(txt), txt);
     t.check(`B11 ${name} day: no em-dash or semicolon in the banner`, !/[—;]/.test(txt), txt);
     t.check(`B11 ${name} day: no page errors`, p.errs.length === 0, p.errs.join(' | '));

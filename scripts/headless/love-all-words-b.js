@@ -58,9 +58,10 @@ async function qualities(browser) {
     // Redesign stage 2: Next up on Home is a picture card (no Quality Map on it); the Quality Map lives on the day's own head, checked below.
     await p.evaluate(() => openDayView('1'));
     await p.waitForTimeout(500);
-    const lead2 = await p.evaluate(() => { const e = document.querySelector('#day-view-card .dq-lead'); return e ? e.textContent.trim() : null; });
-    t.check(`qualities: the day head says "Today builds:" too (${w} px)`, lead2 === 'Today builds:', String(lead2));
-    await fits(p, '#day-view-card .dq-lead', w, 'qualities: day-head line');
+    // Stage 3 (2026-12-08): the day head shows the day's kinds as chips (Strength, Power...) instead of "Today builds:" and the quality chips, which stay on Home.
+    const chips = await p.evaluate(() => [...document.querySelectorAll('#day-view .dv-head .dv-chip')].map(c => c.textContent.trim()));
+    t.check(`qualities: the day head leads with the day's kind chips (${w} px)`, chips.length >= 1, chips.join(' | '));
+    await fits(p, '#day-view .dv-head .dv-chips', w, 'qualities: day-head chips');
     await noScroll(p, w, 'qualities: day head');
     t.check(`qualities: no page errors (${w})`, !p.errs.length, p.errs.join(' | '));
     await ctx.close();
@@ -98,9 +99,10 @@ async function guided(browser) {
       return { name: b.querySelector('.stb-gl').textContent.replace(/\s+/g, ' ').trim(), line: s.textContent.trim(), sub: Math.round(sr.height),
         inside: sr.left >= r.left - 0.5 && sr.right <= r.right + 0.5 && sr.bottom <= r.bottom + 0.5 && sr.top >= r.top - 0.5, bh: Math.round(r.height), br: Math.round(r.right) };
     });
-    let r = await g();
-    t.check(`guided: before Start the button is still "Guided" with "One set at a time" under it (${w} px)`, r && /^Guided/.test(r.name) && r.line === 'One set at a time', JSON.stringify(r));
-    t.check('guided: …the line is one line, grey, and inside the button', r && r.sub <= 16 && r.inside && r.br <= w, JSON.stringify(r));
+    // Stage 3: before Start the Guided button is the switch "One set at a time" under the big Start; the Guided button itself shows once the clock runs.
+    let r = await p.evaluate(() => { const b = document.querySelector('#day-view .dv-sw'); if (!b || !b.offsetParent) return null; const rc = b.getBoundingClientRect();
+      return { line: b.querySelector('span').textContent.trim(), right: Math.round(rc.right), h: Math.round(rc.height) }; });
+    t.check(`guided: before Start "One set at a time" is the switch under Start, inside the screen (${w} px)`, r && r.line === 'One set at a time' && r.right <= w && r.h >= 44, JSON.stringify(r));
     await noScroll(p, w, 'guided: before Start');
     await p.evaluate(() => startTimerNow('1'));
     await p.waitForTimeout(500);

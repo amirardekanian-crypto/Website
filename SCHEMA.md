@@ -284,6 +284,7 @@ card has something to open (see "Advancing to the Next Cycle").
 | `athlete.lastName` | string | ✅ | Last name (yellow accent in hero) |
 | `athlete.avatar` | string | optional | URL or path to athlete's photo. Falls back to initials when missing. |
 | `sport.badge` | string | optional | Goal/purpose text under the name on the athlete card, e.g. `"🏋️ Tennis Performance"` |
+| `sport.plays` | string | optional | Whether the athlete plays tennis or padel: `"tennis"`, `"padel"`, `"both"` or `"none"` (redesign stage 3, 2026-12-08; the profile block's `sport:` line, which is not the `aim:` line). It picks which of the two day pictures an athlete sees (`dayArtSrc()`, `Content/redesign/03-pictures.md` → *Which day gets which*): a player sees the club version (A), except on a day whose `place` is `home`, which takes the everyday one (B); `"none"` sees only the everyday pictures; the same file never shows on two days of one week. **Absent = a player's** (today's mix) until the programme's next assemble. `/program-design` writes it, `/program-assemble` carries it. |
 | `currentCycleIndex` | number | ✅ | 0-based index into `cycles[]` |
 | `cycles` | array | ✅ | All training cycles (can be 1, 5, 12 — any number) |
 | `workouts` | object | ✅ | The training days for the current cycle |
@@ -1168,7 +1169,7 @@ is the athlete's pain card. The day cover's *If something feels wrong* opens it 
 under it), and so does a door under the finish card's Pain chip (`painCards()`, `openPainCard()`). With
 no such card, the cover row writes to Amir on WhatsApp as before.
 
-Two more optional keys (2026-12-08, for the redesign; the app ignores both until it is built): **`summary`** (+
+Two more optional keys (2026-12-08, for the redesign; **`when`** is read since stage 3: the day's page brings a `first-day:<exercise>` card on the first day that holds that exercise, a `low-readiness` card on a lower day and a `pain` card when the check-in says pain, once each, as one small bubble under Start; the other moments are Home's and the finish screen's, built in their own stages): **`summary`** (+
 `summary_fa`), one line of at most 12 words that the Coach tab's playbook shows under the title, and **`when`**, the
 moment the app brings the card to the athlete on Home or the day, once: `start` · `first-day:tempo` ·
 `first-day:<exId>` · `month-start` · `after-session` · `low-readiness` · `pain`. No `when` means the card lives only
@@ -1197,6 +1198,17 @@ single unbroken paragraph, it renders as one dense block with no visual structur
 ```
 
 ---
+
+### The check-in (`<athlete>_readiness_<day>` in the athlete's progress, and `session_history.readiness`)
+
+Not part of a programme file: what the athlete says on the day's page before Start (`paintReadiness()`, redesign stage 3), stored as JSON.
+`timestamp`, `sleep`, `energy`, `soreness` (1 to 5 each), `composite`, `skipped`, then what the check-in decided (`level`, `sore`, `drop`,
+`score`, `base`, `asWritten`, REC-2) and `yday` (what the Court Log holds for the day before). Since stage 3 it also carries, once the
+pain question is answered: **`pain`** (`true` | `false`: pain, not soreness), **`soreWhere`** (body areas, only when soreness is 1 or 2) and
+**`painWhere`** (body areas, only when pain is true), each from `ankle & calf`, `knee`, `hip & groin`, `quad`, `hamstring`, `low back`,
+`shoulder`, `elbow & wrist`. A row from before has none of the three and reads as it always did; Start without answering stores
+`{ skipped: true }`. The emailed report adds one line, `Pain: yes (knee)`, after the answers and only when `pain` is true;
+coach.html shows `pain` and the two lists as chips on the session, and still reads the report (`scripts/check_twins.js` §6).
 
 ## Common Workflows
 

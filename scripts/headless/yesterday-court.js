@@ -34,10 +34,10 @@ async function open(browser, fw, extra) {
     const { ctx, p } = await open(browser, weeks([PADEL_Y, { day: at(-3), k: 'court', kind: 'tennis', title: 'Tennis', mins: 60, effort: 'normal', id: 't1' }]));
     await p.evaluate(() => openReadiness('1'));
     await p.waitForTimeout(250);
-    const line = await p.evaluate(() => { const e = document.getElementById('readiness-yday'); return e && !e.hidden ? e.textContent.replace(/\s+/g, ' ').trim() : null; });
-    t.check('the check-in says what they logged yesterday, and only yesterday', line === 'Yesterday: Padel · 90 min · Hard', line);
-    await p.evaluate(() => { document.querySelectorAll('#readiness-questions .readiness-scale').forEach(r => r.querySelectorAll('.readiness-opt')[3].click()); });
-    await p.evaluate(() => beginSession());
+    const line = await p.evaluate(() => { const e = document.querySelector('#day-view .rdy-court b'); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; });
+    t.check('the check-in says what they logged yesterday, and only yesterday', line === 'Padel · 90 min · Hard', line);
+    await p.evaluate(() => { ['sleep', 'energy', 'soreness'].forEach(k => pickReadiness('1', k, 4)); pickPain('1', false); });
+    await p.evaluate(() => beginSession('1'));
     await p.waitForTimeout(300);
     const stored = await p.evaluate(() => JSON.parse(localStorage.getItem(readinessKey('1')) || 'null'));
     t.check('the stored check-in carries it as readiness.yday', stored && Array.isArray(stored.yday) && stored.yday.length === 1
@@ -51,8 +51,8 @@ async function open(browser, fw, extra) {
     const { ctx, p } = await open(browser, weeks([{ day: at(-2), k: 'court', kind: 'padel', title: 'Padel', mins: 90, effort: 'hard', id: 'p2' }]));
     await p.evaluate(() => openReadiness('1'));
     await p.waitForTimeout(250);
-    const hidden = await p.evaluate(() => document.getElementById('readiness-yday').hidden);
-    await p.evaluate(() => skipReadiness());
+    const hidden = await p.evaluate(() => !document.querySelector('#day-view .rdy-court'));
+    await p.evaluate(() => beginSession('1'));
     const stored = await p.evaluate(() => JSON.parse(localStorage.getItem(readinessKey('1')) || 'null'));
     t.check('nothing logged yesterday: no line, and no yday on the check-in', hidden && stored && !('yday' in stored), JSON.stringify(stored));
     await ctx.close();
@@ -106,8 +106,8 @@ async function open(browser, fw, extra) {
     await p.waitForTimeout(800);
     await p.evaluate(() => openReadiness('1'));
     await p.waitForTimeout(400);
-    const fa = await p.evaluate(() => document.getElementById('readiness-yday').textContent.replace(/\s+/g, ' ').trim());
-    t.check('in Farsi the check-in line reads in Farsi', /دیروز/.test(fa) && !/[A-Za-z]{3,}/.test(fa), fa);
+    const fa = await p.evaluate(() => (document.querySelector('#day-view .rdy-court') || document.body).textContent.replace(/\s+/g, ' ').trim());
+    t.check('in Farsi the check-in line reads in Farsi', /(دیروز|۲۴)/.test(fa) && !/[A-Za-z]{3,}/.test(fa), fa);
     await ctx.close();
   }
 
