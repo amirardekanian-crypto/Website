@@ -67,7 +67,13 @@ Every picture box (its height, width, fade, focus point and what sits on it) is 
   3. The week in one line: "2 of 4 this week", "4 weeks in a row", and the four-piece bar.
   4. Amir's week note as a small black bubble with "Got it"; one line once read.
   5. Other days: the open day first, done days faded.
-  6. Habit tiles, three to a row.
+  6. Habit tiles, three to a row. The + on a tile still adds one in one tap without opening the sheet. The tile's logging
+     sheet opens on a "What counts?" panel (Amir's pick b, 2026-12-08, live as aa829b59): the habit's line, small picture
+     chips where they help (water: a 250 ml glass, a 500 ml bottle = 2, two tea glasses = 1), then the ✓ lines and the ✗
+     lines. It reads `habCounts(hb)` in program.html, which applies the under-18 and under-16 swaps to `hb.counts`
+     (`COUNTS` in `assets/js/habits-core.js`). Custom habits have none. Farsi: `scripts/i18n/fa/54-what-counts.json`. A
+     rebuilt Daily habits page and start screen keep reading `hb.counts`, as `.hl-cnt` / `.hl-yes` / `.hl-no` do today.
+     Drawing: board https://claude.ai/artifact/SR32Jtq6mAkNiJT9K1F7bY (`Content/habits-what-counts/board.html`, phone b).
   7. The tab bar.
 
   Added only when they apply:
