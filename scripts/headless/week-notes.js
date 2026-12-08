@@ -204,17 +204,18 @@ function expectOk(s, want) {
     t.check('session bar: a day done without the clock hides the row', r.row && !r.shown, JSON.stringify(r));
     await ctx.close();
   }
-  {   // The ⋯ row keeps its gap under the first line, and the row stays the last thing in the bar.
+  {   // The limits chip floats above the black bar; with ⋯ open the menu takes that place and the chip waits, then it is back.
     const { ctx, p } = await H.openProgram(browser, { prog: prog(MID(5), { last: BACKOFF }), w: 360 });
     await bar(p, true);
     const g = await p.evaluate(() => {
-      const id = String(DATA.workouts.days[0].id); toggleBarMore(id);
-      const b = document.getElementById('timer-' + id);
-      const more = b.querySelector('.session-timer-more').getBoundingClientRect(), act = b.querySelector('.session-timer-actions').getBoundingClientRect();
-      const wk = b.querySelector('.session-timer-week').getBoundingClientRect();
-      return { gap: Math.round(act.top - more.bottom), rowLast: wk.top >= act.bottom - 1 };
+      const id = String(DATA.workouts.days[0].id), b = document.getElementById('timer-' + id), vis = e => e.getBoundingClientRect().height > 0;
+      const wk = b.querySelector('.session-timer-week'), shut = vis(wk), above = wk.getBoundingClientRect().bottom <= b.getBoundingClientRect().top + 1;
+      toggleBarMore(id);
+      const open = vis(wk), menu = vis(b.querySelector('.stb-menu'));
+      toggleBarMore(id);
+      return { shut, above, open, menu, back: vis(wk) };
     });
-    t.check('session bar: with ⋯ open the second row keeps a gap and the limits row sits under it', g.gap >= 4 && g.rowLast, JSON.stringify(g));
+    t.check('session bar: the limits chip sits above the bar, waits while ⋯ is open, and comes back', g.shut && g.above && !g.open && g.menu && g.back, JSON.stringify(g));
     await ctx.close();
   }
   {   // An app left open across a week boundary: opening the day redraws the row from the cycle as it is now.
@@ -242,7 +243,7 @@ function expectOk(s, want) {
     if (STEP && STEP.seq[STEP.pos].group) stepPrimary();
     if ((wk && !wk.hidden ? wk.textContent.replace(/\s+/g, ' ').trim() : null) !== wuRow) return { step: 'the warm-up step and the first set disagree: ' + wuRow };
     const step = wk && !wk.hidden ? wk.textContent.replace(/\s+/g, ' ').trim() : null;
-    const b = [...document.querySelectorAll('#step-footer button')].find(x => /Start Rest/.test(x.textContent));
+    const b = [...document.querySelectorAll('#step-footer button')].find(x => /start rest/i.test(x.textContent));
     if (b) b.click();
     const t = document.getElementById('aaToast'); if (t && !t.hidden) { const k = t.querySelector('button'); if (k) k.click(); }
     const log = document.getElementById('timerLog');
@@ -289,7 +290,7 @@ function expectOk(s, want) {
       const k = STEP.seq.findIndex(it => it.circuit);
       if (k < 0) return { circuit: false };
       STEP.pos = k; renderStep();
-      const b = [...document.querySelectorAll('#step-footer button')].find(x => /Start Rest/.test(x.textContent));
+      const b = [...document.querySelectorAll('#step-footer button')].find(x => /start rest/i.test(x.textContent));
       if (b) b.click();
       const log = document.getElementById('timerLog');
       const row = log && !log.hidden ? log.querySelector('.session-timer-week') : null;

@@ -2,6 +2,30 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-08-new-session",
+      "at": "2026-12-09T00:30:00Z",
+      "en": {
+        "title": "Training is calmer",
+        "items": [
+          "Once you press Start, a black bar at the bottom shows your time and your sets.",
+          "Rest opens as a half sheet. Swipe it down and the clock keeps going in the bar.",
+          "Pause, One set at a time and Ask Amir are behind the three dots.",
+          "At the end there's one Done."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "صفحهٔ تمرین آرام‌تر شد",
+        "items": [
+          "بعد از زدن «شروع»، یک نوار مشکی پایین صفحه زمان و ست‌هایتان را نشان می‌دهد.",
+          "استراحت در نیمهٔ صفحه باز می‌شود. اگر آن را پایین بکشید، زمان در نوار ادامه دارد.",
+          "توقف، «یک ست در هر لحظه» و «از امیر بپرسید» پشت سه نقطه هستند.",
+          "در آخر فقط یک دکمهٔ «تمام» هست."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-08-new-progress",
       "at": "2026-12-08T23:30:00Z",
       "en": {

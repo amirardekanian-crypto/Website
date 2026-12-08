@@ -193,7 +193,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=88"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=89"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -819,7 +819,7 @@
   }
 
   .day-content { display: none; padding: 20px 32px 120px 20px; }
-  .day-content.active { display: block; animation: fadeUp 0.3s ease both; }
+  .day-content.active { display: block; animation: fadeIn 0.3s ease both; }   /* opacity only: a transform left on it would make the fixed session bar sit in the page, not on the screen */
 
   /* The progress rail at the right edge is gone (#v-progress stays in the DOM, hidden): the slim bar's line
      replaced it (CENTRE COURT, at the end of this sheet). */
@@ -887,7 +887,6 @@
   body.is-preview .global-inbox { top: calc(var(--preview-h, 34px) + 14px); }
   body.is-preview .step-overlay, body.is-preview .timer-overlay, body.is-preview #stepOverlay,
   body.is-preview .rally-overlay { top: var(--preview-h, 34px); }
-  body.is-preview :where(#day-view) .session-timer.slim { top: var(--preview-h, 34px); }
   @media (max-width: 460px) {
     .demo-banner { gap: 8px; padding: 7px 10px; font-size: var(--fs-label); }
     /* The language pill joins Apply and Exit in the right-hand column, which leaves the sentence beside them narrower. So the pill goes
@@ -2178,9 +2177,7 @@
   .complete-rate-slot .finish-rate { display: block; margin-top: 8px; }
   .complete-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 36px; color: var(--green-ink); text-transform: uppercase; line-height: 1; margin-bottom: 6px; }
   .complete-sub { font-size: var(--fs-small); color: var(--grey-text); font-weight: 300; margin-bottom: 20px; }
-  .reset-session-btn.armed { color: var(--danger); border-color: var(--danger); }
   /* Away from Send (LOG-02): it used to sit 10 px under it, one tap from wiping the session. */
-  .reset-session-btn { margin-top: 26px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: var(--fs-small); letter-spacing: 1.5px; text-transform: uppercase; background: transparent; color: var(--grey-text); border: 1px solid var(--grey-mid); padding: 12px 24px; border-radius: 4px; cursor: pointer; }
 
 
   /* ── Notes ── */
@@ -2429,7 +2426,7 @@
      its size: the full-width actions at --fs-body (--fs-lead for the welcome and Done · send to coach), the
      compact ones in a card or the session bar smaller, where their widths were measured (WK-02, WK-03).
      A new primary action joins this list; a secondary one is outlined (Guided, Reset). */
-  .signin-go, .wel-go, .error-btn, .session-timer-btn:not(.guided), .step-primary-btn,
+  .signin-go, .wel-go, .error-btn, .session-timer-btn, .step-primary-btn,
   .session-confirm.ready .confirm-btn, .timer-ctrl-btn.btn-start, .wt-save, .rest-btn, .ex-1rm-save, .hl-share, .hl-m-go, .cr-go, .cab-go {
     background: var(--btn); color: var(--act-on); border: 0; border-radius: 8px; min-height: 44px;
     font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
@@ -2532,6 +2529,19 @@
   #hist-overlay .pc-body { padding: 0; margin-top: 12px; }   /* a note and the pain card in the one sheet */
   #hist-overlay .pc-h { margin: 22px 0 0; font: 600 var(--fs-title)/1.3 'Barlow', sans-serif; color: var(--ink); }
   #hist-overlay .pc-wa { margin-top: 22px; }
+  /* Something wrong? (stage 3b, something-wrong.png): Amir's own card in the sheet, on the paper: a small grey line, the card's title in 28 px,
+     his words, then ONE black pill, "Tell me about it", with its grey line under it. */
+  #hist-overlay [aria-label="If something feels wrong"] .readiness-eyebrow { margin-top: 16px; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
+  #hist-overlay [aria-label="If something feels wrong"] .readiness-eyebrow::before { display: none; }
+  #hist-overlay [aria-label="If something feels wrong"] .readiness-title { margin-top: 4px; font: 700 var(--fs-head)/1.15 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); text-wrap: balance; }
+  #hist-overlay [aria-label="If something feels wrong"] .pc-wa { margin-top: 24px; }
+  #hist-overlay [aria-label="If something feels wrong"] .pc-wa .wa-inline { position: relative; justify-content: center; min-height: 56px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--btn); color: var(--act-on); }
+  #hist-overlay [aria-label="If something feels wrong"] .pc-wa .wa-inline > svg { color: var(--act-on); }
+  #hist-overlay [aria-label="If something feels wrong"] .pc-wa .wa-inline-txt { flex: none; display: flex; align-items: center; gap: 12px; }
+  #hist-overlay [aria-label="If something feels wrong"] .pc-wa .wa-inline-txt b { font: 700 var(--fs-lead)/1 'Barlow', sans-serif; color: var(--act-on); }
+  #hist-overlay [aria-label="If something feels wrong"] .pc-wa .wa-inline-txt small { position: absolute; inset-inline: 0; top: calc(100% + 8px); text-align: center; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  #hist-overlay [aria-label="If something feels wrong"] .pc-wa .wa-inline-go { display: none; }
+  #hist-overlay [aria-label="If something feels wrong"] .pc-wa { margin-bottom: 32px; }
   .cn-body strong { font-weight: 700; color: var(--ink); }
   /* the course's handbook (course edition only): its title and rows as white cards, like the playbook */
   #screen-notes .hb-wrap .prog-sec { display: block; margin: 24px var(--g) 8px; padding: 0; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
@@ -3120,8 +3130,7 @@
   #day-view .session-timer:not(.slim):not(.finished) { display: block; margin: 16px var(--g) 0; padding: 0; background: none; color: var(--ink); }
   #day-view .session-timer:not(.slim):not(.finished) .session-timer-body { display: none; }
   #day-view .session-timer:not(.slim) .session-timer-actions { margin: 0; }
-  #day-view .session-timer:not(.slim) :is(.session-timer-btn.guided, .session-timer-ask, .session-timer-sep) { display: none; }
-  #day-view .session-timer:not(.slim):not(.finished) .session-timer-btn:not(.guided) { flex: 1 1 0; min-height: 56px; border-radius: 999px; background: var(--act); color: var(--act-on);
+  #day-view .session-timer:not(.slim):not(.finished) .session-timer-btn { flex: 1 1 0; min-height: 56px; border-radius: 999px; background: var(--act); color: var(--act-on);
     box-shadow: none; font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
   #day-view .session-timer:not(.slim):not(.finished) .stb-g { color: var(--act-on); }
   #day-view .session-timer:not(.slim):not(.finished) .session-timer-reset:not([hidden]) { min-height: 56px; border-radius: 999px; background: var(--row); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--box); }
@@ -3234,7 +3243,7 @@
   :where(#day-view) .session-timer { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "label time" "acts acts" "week week"; align-items: center; column-gap: 12px;
     margin: 0; padding: 16px var(--g) 20px; border-top: 0; background: var(--foot); color: #fff; }
-  :where(#day-view) .session-timer-leave, :where(#day-view) .session-timer-more, :where(#day-view) .stb-prog { display: none; }
+  :where(#day-view) .session-timer-more, :where(#day-view) .stb-prog { display: none; }
   :where(#day-view) .session-timer-body { display: contents; }
   :where(#day-view) .session-timer-label { grid-area: label; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     font: 400 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.6px; text-transform: uppercase; color: rgba(255,255,255,.72); }
@@ -3248,22 +3257,6 @@
     background: var(--tile-on-green); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), 0 10px 22px -10px rgba(0,0,0,.6);
     font: 700 var(--fs-lead)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; transition: transform 0.1s; }
   :where(#day-view) .session-timer .session-timer-btn:active { transform: scale(0.97); }
-  :where(#day-view) .session-timer .session-timer-btn.guided { flex: 1 1 0; background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.5); }
-  /* Guided carries a small grey line under its name (Plain Words, Amir 2026-10-25): what it does, in the button itself. */
-  :where(#day-view) .session-timer .session-timer-btn.guided { flex-direction: column; gap: 4px; }
-  :where(#day-view) .session-timer .stb-gl { display: inline-flex; align-items: center; gap: 8px; }
-  :where(#day-view) .session-timer .stb-sub { display: block; max-width: 100%; font: 500 var(--fs-label)/1.15 'Barlow', sans-serif; letter-spacing: 0; text-transform: none;
-    color: rgba(255,255,255,.7); white-space: normal; text-align: center; }
-  :where(#day-view) .session-timer-reset[hidden] { display: none; }
-  :where(#day-view) .session-timer-reset:not([hidden]) { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 52px;
-    padding: 0 14px; border: 0; border-radius: 8px; cursor: pointer; white-space: nowrap; color: #fff; background: transparent;
-    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.3); font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px;
-    text-transform: uppercase; }
-  :where(#day-view) .session-timer-reset.armed { background: var(--danger); color: var(--on-danger); box-shadow: none; }   /* "Reset?": the second tap resets */
-  /* Finish early, the fourth button under ⋯ (Amir 2026-10-13): drawn like Reset, and only ever on the OPEN slim bar (the finish
-     card has its own); paintFinishBtn() shows it. */
-  :where(#day-view) .session-timer-finish { display: none; }
-  :where(#day-view) .session-timer-finish.armed { background: var(--danger); color: var(--on-danger); box-shadow: none; }   /* "Finish early?": the second tap finishes */
   :where(#day-view) .session-timer button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   /* ▶ and the pause mark, drawn in mint: the glyphs (setTimerBtn()) render as colour emoji on some phones. The word stays text. */
   :where(#day-view) .session-timer .stb-g { position: relative; flex: none; display: inline-block; width: 10px; height: 12px; overflow: hidden;
@@ -3282,81 +3275,73 @@
   :where(#day-view) .session-timer-week i { margin: 0 8px 0 0; color: rgba(255,255,255,.4); }   /* the space before it is the markup's */
   .session-timer-week em { font-style: normal; }   /* the numbers' wrapper, wherever the row is drawn (Guided too) */
 
-  /* The SLIM bar (P9), from Start until Done: a 56 px green strip, sticky at the top: ← HOME · the clock (centred between
-     ← Home and Pause) · PAUSE outlined white with the mint pause mark · ⋯, and a 3 px mint line along the strip's foot that
-     fills as sets are done (updateProgress() writes its width). The week's limits stay under the strip, on a darker green.
-     At 320 px no word goes. */
-  :where(#day-view) .session-timer.slim { position: sticky; top: 0; z-index: 40; grid-template-columns: auto minmax(0, 1fr) auto auto;
-    grid-template-rows: 56px auto; grid-template-areas: "leave time acts more" "week week week week"; column-gap: 4px;
-    padding: 0 4px 0 2px; border-top: 0; background: var(--bar); }
-  body.is-demo :where(#day-view) .session-timer.slim { top: 44px; }   /* under the demo banner */
-  :where(#day-view) .session-timer.slim .session-timer-leave { grid-area: leave; display: inline-flex; align-items: center; gap: 6px; min-width: 44px;
-    min-height: 44px; padding: 0 10px; border: 0; background: none; cursor: pointer; color: #fff; white-space: nowrap;
-    font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
-  /* the ← drawn (P9's short, bold arrow; the glyph is a thin long one in most fonts): the text moves out of its box */
-  :where(#day-view) .session-timer.slim .session-timer-leave span[aria-hidden] { flex: none; width: 18px; height: 18px; overflow: hidden;
-    text-indent: 40px; white-space: nowrap; background: currentColor;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M11 18l-6-6 6-6'/%3E%3C/svg%3E") center / 18px no-repeat;
-            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M11 18l-6-6 6-6'/%3E%3C/svg%3E") center / 18px no-repeat; }
+  /* THE BAR DURING A SESSION (redesign stage 3b; Amir's pick "b", drawing during-bar.png): a black pill at the foot of the screen, where the tab
+     bar was (the tab bar hides while a session runs, body.session-on): the clock, "5 of 16 sets" with a thin line under it, Pause, Rest and ⋯.
+     While a rest is folded into it (minimiseTimer()) the clock is the rest's countdown and a tap opens the rest sheet again. ⋯ opens a small
+     sheet over the bar (.stb-menu): Pause, One set at a time, Ask Amir, a line, then Stop here and Reset apart in red. The week's limits ride as
+     one small chip above the bar. Before Start and after Done none of this shows (the day page draws those). */
+  :where(#day-view) .stb-sets, :where(#day-view) .stb-rest, :where(#day-view) .stb-menu, :where(#day-view) .stb-rest-clock { display: none; }
+  :where(#day-view) .session-timer.slim { position: fixed; z-index: 40; left: calc(var(--app-gutter, 0px) + 12px); right: calc(var(--app-gutter, 0px) + 12px);
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "time sets acts more";
+    align-items: center; column-gap: 12px; min-height: 64px; margin: 0; padding: 10px 10px 10px 20px; border-radius: 32px; background: var(--bar); color: #fff;
+    box-shadow: 0 14px 30px -10px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.07); }
   :where(#day-view) .session-timer.slim .session-timer-label { display: none; }
-  :where(#day-view) .session-timer.slim .session-timer-time { justify-self: center; font-size: var(--fs-title); letter-spacing: 0; }
-  :where(#day-view) .session-timer.slim .session-timer-actions { gap: 6px; margin: 0; }
-  :where(#day-view) .session-timer.slim .session-timer-btn { flex: none; min-height: 44px; padding: 0 14px; gap: 7px; font-size: var(--fs-body);
-    background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.45); }
-  :where(#day-view) .session-timer.slim .session-timer-btn.guided, :where(#day-view) .session-timer.slim .session-timer-reset { display: none; }
-  :where(#day-view) .session-timer.slim .session-timer-more { grid-area: more; display: inline-flex; align-items: center; justify-content: center;
-    width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; color: #fff;
-    font: 700 var(--fs-title)/1 'Barlow', sans-serif; letter-spacing: 1px; }
-  :where(#day-view) .session-timer.slim .session-timer-week { margin: 0 -4px 0 -2px; padding: 7px var(--g) 10px; border-top: 0; background: rgba(0,0,0,.18); }
-  :where(#day-view) .session-timer.slim .stb-prog { display: block; position: absolute; left: 0; right: 0; top: 53px; height: 3px;   /* the 56 px strip's foot, above the limits row */
-    background: rgba(255,255,255,.12); pointer-events: none; }
-  :where(#day-view) .stb-prog i { display: block; width: 0; height: 100%; border-radius: 0 2px 2px 0; background: var(--k-hab-f);
-    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
-  /* ⋯ open: Pause, Guided and Reset on a second row, still on the green (the first row keeps ← Home, the clock and ⋯) */
-  :where(#day-view) .session-timer.slim.open { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: 56px auto auto auto;
-    grid-template-areas: "leave time more" "acts acts acts" "ask ask ask" "week week week"; }
-  /* Ask Amir under ⋯ (2026-10-13): one row, the whole width, WhatsApp with the open exercise named (askAmirUrl()). */
-  :where(#day-view) .session-timer-ask { display: none; }
-  /* 2026-12-08: the link sits INSIDE .session-timer-actions now, so it can come before the hairline and the two that cannot be undone (order 4) */
-  :where(#day-view) .session-timer.slim.open .session-timer-actions .session-timer-ask { order: 4; flex: 1 0 100%; display: flex; align-items: center; gap: 10px; min-height: 44px;
-    margin: 0; padding: 0 14px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.3); color: #fff;
-    text-decoration: none; font-size: var(--fs-body); font-weight: 600; }
-  :where(#day-view) .session-timer-ask svg { flex: none; width: 18px; height: 18px; }
-  :where(#day-view) .session-timer-ask .sta-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  :where(#day-view) .session-timer.slim.open .session-timer-actions { gap: 8px; padding: 6px 8px 12px 10px; }
-  :where(#day-view) .session-timer.slim.open .session-timer-actions > * { flex: 1 1 0; min-width: 0; }
-  :where(#day-view) .session-timer.slim.open .session-timer-btn.guided { display: inline-flex; }
-  :where(#day-view) .session-timer.slim.open .session-timer-reset:not([hidden]) { display: inline-flex; min-height: 44px; }
-  :where(#day-view) .session-timer.slim.open .session-timer-finish:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px;
-    border: 0; border-radius: 8px; cursor: pointer; white-space: nowrap; color: #fff; background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.3);
-    font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
-  :where(#day-view) .session-timer.slim.open .session-timer-finish.armed { background: var(--danger); color: var(--on-danger); box-shadow: none; }
-  /* Four buttons do not fit on one row at ANY phone width (measured at 390 px: 101 + 109 + 83 + 153 px with their labels armed,
-     against the 372 px the row has), and a label that changes when it is armed must never push a neighbour between the two taps:
-     with Finish early showing, the row is a 2 x 2 grid of equal cells (Pause, Guided / Reset, Finish early). A day with no Guided
-     has three: Pause takes the first row on its own, Reset and Finish early share the second. */
-  /* 2026-12-08 (Amir: "fix the 24 items"): under ⋯ the two that cannot be undone, Reset and Stop here, sit last and apart: Pause and
-     Guided keep the first row, a hairline, then the two in the clay that reads on the green (--clay-on-green; the app has no red). The
-     armed second tap is unchanged. The row wraps instead of the old 2 x 2 grid, so an armed label still never moves a neighbour. */
-  :where(#day-view) .session-timer.slim.open .session-timer-actions { flex-wrap: wrap; }
-  :where(#day-view) .session-timer-sep { display: none; }
-  :where(#day-view) .session-timer.slim.open.has-reset .session-timer-sep { display: block; order: 5; flex: 1 0 100%; height: 1px; margin: 6px 0 2px; background: rgba(255,255,255,.2); }
-  :where(#day-view) .session-timer.slim.open .session-timer-reset:not([hidden]), :where(#day-view) .session-timer.slim.open .session-timer-finish:not([hidden]) { order: 6; color: var(--clay-on-green); box-shadow: inset 0 0 0 1.5px rgba(247,161,131,.5); }
-  :where(#day-view) .session-timer.slim.open .session-timer-reset.armed, :where(#day-view) .session-timer.slim.open .session-timer-finish.armed { color: var(--on-danger); background: var(--danger); box-shadow: none; }
-  :where(#day-view) .session-timer.slim.open .session-timer-more { background: rgba(255,255,255,.12); color: #fff; }   /* was mint, 2.4 to 2.6:1 on the lighter tile (Love All L6, 2026-10-24) */
+  :where(#day-view) .session-timer.slim .session-timer-time, :where(#day-view) .session-timer.slim .stb-rest-clock { grid-area: time; font: 700 var(--fs-head)/1 'Barlow Condensed', sans-serif;
+    letter-spacing: 0; font-variant-numeric: tabular-nums; color: #fff; }   /* display: the session clock */
+  :where(#day-view) .session-timer.slim.long .session-timer-time { font-size: var(--fs-title); }
+  :where(#day-view) .session-timer.slim .stb-rest-clock { flex-direction: column; align-items: flex-start; gap: 4px; padding: 0; border: 0; background: none; cursor: pointer; }
+  :where(#day-view) .session-timer.slim.resting .session-timer-time { display: none; }
+  :where(#day-view) .session-timer.slim.resting .stb-rest-clock:not([hidden]) { display: flex; }
+  :where(#day-view) .stb-rest-clock .src-k { font: 600 var(--fs-label)/1 'Barlow', sans-serif; color: var(--mint); }
+  :where(#day-view) .stb-rest-clock .src-t { font: inherit; }
+  :where(#day-view) .stb-rest-clock.warn .src-t { color: var(--clay-on-green); }
+  :where(#day-view) .session-timer.slim .stb-sets { grid-area: sets; display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; }
+  :where(#day-view) .stb-sets-t { font: 700 var(--fs-body)/1.1 'Barlow', sans-serif; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :where(#day-view) .session-timer.slim .stb-prog { display: block; position: static; height: 4px; border-radius: 2px; overflow: hidden; background: rgba(255,255,255,.2); pointer-events: none; }
+  :where(#day-view) .stb-prog i { display: block; width: 0; height: 100%; border-radius: 2px; background: var(--k-str-f); transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+  :where(#day-view) .session-timer.slim .session-timer-actions { grid-area: acts; display: flex; gap: 8px; margin: 0; }
+  :where(#day-view) .session-timer.slim :is(.session-timer-btn, .stb-rest, .session-timer-more) { position: relative; display: inline-flex; align-items: center; justify-content: center;
+    flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: #fff; background: rgba(255,255,255,.14); box-shadow: none; }
+  :where(#day-view) .session-timer.slim .session-timer-more { grid-area: more; }
+  :where(#day-view) .session-timer.slim .stb-rest { display: inline-flex; }
+  :where(#day-view) .session-timer.slim :is(.session-timer-btn, .stb-rest, .session-timer-more):active { transform: scale(.94); }
+  :where(#day-view) .session-timer.slim :is(.session-timer-btn, .stb-rest, .session-timer-more):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  :where(#day-view) .session-timer.slim.open .session-timer-more, :where(#day-view) .session-timer.slim.resting .stb-rest { background: rgba(255,255,255,.28); }
+  :where(#day-view) .session-timer.slim .stb-rest svg, :where(#day-view) .session-timer.slim .session-timer-more svg { width: 22px; height: 22px; }
+  :where(#day-view) .session-timer.slim .session-timer-btn .stb-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  :where(#day-view) .session-timer.slim .session-timer-btn .stb-g { width: 14px; height: 16px; color: #fff; }
+  :where(#day-view) .session-timer.slim .session-timer-btn[data-sym="pause"] .stb-g::before { left: 1px; top: 0; width: 4px; height: 16px; background: #fff; box-shadow: 7px 0 0 #fff; }
+  :where(#day-view) .session-timer.slim .session-timer-btn .stb-g .play-mk { left: 1px; top: 2px; }
+  /* the week's limits: one small chip over the bar (the numbers in the light orange that reads on black) */
+  :where(#day-view) .session-timer.slim .session-timer-week { position: absolute; inset-inline: 0; bottom: calc(100% + 8px); margin: 0; padding: 8px 16px; border: 0; border-radius: 16px; background: var(--bar);
+    box-shadow: 0 8px 20px -8px rgba(0,0,0,.5); font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: #fff; }
+  :where(#day-view) .session-timer.slim .session-timer-week .stw-k { margin-inline-end: 8px; font: inherit; font-weight: 400; letter-spacing: 0; text-transform: none; color: rgba(255,255,255,.7); }
+  :where(#day-view) .session-timer.slim.open .session-timer-week { display: none; }
+  /* ⋯: the small sheet over the bar */
+  :where(#day-view) .session-timer.slim.open .stb-menu { display: block; }
+  :where(#day-view) .stb-menu { position: absolute; inset-inline-end: 0; bottom: calc(100% + 10px); width: min(320px, calc(100vw - 48px)); padding: 8px 0; border-radius: 24px;
+    background: var(--row); color: var(--ink); box-shadow: 0 18px 44px -10px rgba(0,0,0,.4), 0 0 0 1px var(--hair); }
+  #day-view .stb-menu .stbm-i { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; margin: 0; padding: 8px 20px; border: 0; border-radius: 0; background: none; cursor: pointer;
+    color: var(--ink); text-align: start; text-decoration: none; font: 600 var(--fs-body)/1.25 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  #day-view .stb-menu .stbm-i[hidden] { display: none; }
+  #day-view .stb-menu .stbm-i:active { background: var(--tint); }
+  #day-view .stb-menu .stbm-i:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  #day-view .stb-menu .stbm-i svg { flex: none; width: 18px; height: 18px; }
+  #day-view .stb-menu .stbm-pause .i-pl, #day-view .stb-menu .stbm-pause.is-play .i-ps { display: none; }
+  #day-view .stb-menu .stbm-pause.is-play .i-pl { display: block; }
+  #day-view .stb-menu .sta-txt { min-width: 0; overflow-wrap: anywhere; }
+  #day-view .stb-menu .stbm-line { display: block; height: 1px; margin: 6px 20px; background: var(--hair); }
+  #day-view .stb-menu .stbm-red { color: var(--danger); }
+  #day-view .stb-menu .stbm-red.armed { background: var(--danger); color: var(--on-danger); }
   @media (max-width: 359px) {
-    :where(#day-view) .session-timer-actions { gap: 8px; }
-    :where(#day-view) .session-timer.has-reset:not(.slim) .session-timer-btn { padding: 0 8px; font-size: var(--fs-body); }
-    :where(#day-view) .session-timer-reset:not([hidden]) { padding: 0 10px; }
-    /* three buttons on one row leave Guided too little room for its grey line: it takes the row under Pause and Reset instead */
-    :where(#day-view) .session-timer.slim.open:not(.has-finish) .session-timer-actions { flex-wrap: wrap; }
-    :where(#day-view) .session-timer.slim.open:not(.has-finish) .session-timer-btn.guided { order: 1; flex: 1 1 100%; }
-    :where(#day-view) .session-timer-week, :where(#day-view) .session-timer-week .stw-k { letter-spacing: -.4px; }
-    :where(#day-view) .session-timer-week .stw-k { margin-right: 6px; }   /* "Back-off week · Max effort 7 · 1 set fewer" stays one line at 320 px */
-    :where(#day-view) .session-timer-week i { margin: 0 4px 0 0; }
-    :where(#day-view) .session-timer.slim .session-timer-leave { padding: 0 8px 0 10px; gap: 5px; }
-    :where(#day-view) .session-timer.slim .session-timer-btn { padding: 0 10px; gap: 6px; }
-    :where(#day-view) .session-timer.slim.long .session-timer-time { font-size: var(--fs-lead); }   /* "1:05:12", so every word stays */
+    :where(#day-view) .session-timer.slim { column-gap: 8px; padding-inline-start: 14px; }
+    :where(#day-view) .session-timer.slim .session-timer-time, :where(#day-view) .session-timer.slim .stb-rest-clock { font-size: var(--fs-title); }
+    :where(#day-view) .session-timer.slim .session-timer-actions { gap: 6px; }
+    :where(#day-view) .session-timer-week, :where(#day-view) .session-timer-week .stw-k { letter-spacing: 0; }
+    /* before Start the row is its own line under the button, in the day's small caps: "Back-off week · Max effort 7 · 1 set fewer" stays one line at 320 px */
+    #day-view .session-timer:not(.slim):not(.finished) .session-timer-week, #day-view .session-timer:not(.slim):not(.finished) .session-timer-week .stw-k { letter-spacing: -.4px; }
+    #day-view .session-timer:not(.slim):not(.finished) .session-timer-week .stw-k { margin-right: 6px; }
+    #day-view .session-timer:not(.slim):not(.finished) .session-timer-week i { margin-right: 4px; }
   }
 
   /* 4. The tour's tile (P66, then course move step 11): a green tile with Amir's photo (the week note's .wn-av), his words in white
@@ -3424,32 +3409,14 @@
   :where(#day-view, #ws-body) .section-header-prog.same-name { display: none; }
   :where(#day-view, #ws-body) .section-header-prog:has(+ .checklist-item:not(.collapsed):not(.is-prep)) { margin-bottom: 12px; }
 
-  /* 6. Scroll margins. foldWhenDone() scrolls the next card to the top (block: start), under the slim bar (56 px, 87 with
-     the week's limits row, 14 more when that row wraps at 320 px) and the demo banner's 44 px, plus 16 px: Chrome's
-     smooth scroll stops about 16 px short of an instant one (measured 2026-10-12, before this re-skin too), and the open
-     card's head must never slide under the bar. Then 38 px more, so the row just folded (a done row is 54 px) shows whole
-     above it, never a cut-off sliver under the bar. Done turns the bar back into the full one, in the flow, so the
-     finished card goes to the top. */
-  :where(#day-view) .checklist-item { scroll-margin-top: 110px; }
-  :where(#day-view) .day-content.has-week .checklist-item { scroll-margin-top: 142px; }
-  body.is-demo :where(#day-view) .checklist-item { scroll-margin-top: 154px; }
-  body.is-demo :where(#day-view) .day-content.has-week .checklist-item { scroll-margin-top: 186px; }
-  @media (max-width: 359px) {
-    :where(#day-view) .day-content.has-week .checklist-item { scroll-margin-top: 156px; }
-    body.is-demo :where(#day-view) .day-content.has-week .checklist-item { scroll-margin-top: 200px; }
-  }
+  /* 6. Scroll margins. foldWhenDone() scrolls the next card to the top (block: start), under the demo banner's 44 px when it shows (the
+     session bar is at the foot now, stage 3b), plus 16 px: Chrome's smooth scroll stops about 16 px short of an instant one (measured
+     2026-10-12), and then 38 px more, so the row just folded (a done row is 54 px) shows whole above it, never a cut-off sliver. Done
+     turns the finished card to the top. */
+  :where(#day-view) .checklist-item { scroll-margin-top: 54px; }
+  body.is-demo :where(#day-view) .checklist-item { scroll-margin-top: 98px; }
   :where(#day-view) .session-complete { scroll-margin-top: 16px; }
   body.is-demo :where(#day-view) .session-complete { scroll-margin-top: 60px; }
-  /* The finish card lands under the slim bar when Finish early (under ⋯) takes the athlete to it (finishEarlyFromBar(), block:
-     start): the bar's 56 px (87 with the limits row, 14 more when that wraps at 320 px) and the demo banner's 44 px, plus 16 px. */
-  :where(#day-view) .session-confirm { scroll-margin-top: 72px; }
-  :where(#day-view) .day-content.has-week .session-confirm { scroll-margin-top: 103px; }
-  body.is-demo :where(#day-view) .session-confirm { scroll-margin-top: 116px; }
-  body.is-demo :where(#day-view) .day-content.has-week .session-confirm { scroll-margin-top: 147px; }
-  @media (max-width: 359px) {
-    :where(#day-view) .day-content.has-week .session-confirm { scroll-margin-top: 117px; }
-    body.is-demo :where(#day-view) .day-content.has-week .session-confirm { scroll-margin-top: 161px; }
-  }
 
   /* 7. THE CARDS (Centre Court 2/3). Calm paper: a card is a row on the paper with a hairline between rows, not a box.
      The one strong green thing is the open card's head. Selectors repeat the old rule they replace, so the weight ties
@@ -4121,52 +4088,71 @@
   :where(#day-view) .session-confirm.partial .confirm-btn { min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: transparent; color: var(--ink);
     box-shadow: inset 0 0 0 1.5px var(--box); font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1.2px; text-transform: uppercase; }
   :where(#day-view) .session-confirm .confirm-btn.armed { background: var(--danger); color: var(--on-danger); box-shadow: none; }
-  /* ready (every set done, or Finish early taken twice): the green band, the eyebrow in mint, the words at 44 px */
-  :where(#day-view) .session-confirm.ready { flex-direction: column; margin: 28px 0 0; background: none; }
-  :where(#day-view) .session-confirm.ready .confirm-body { padding: 26px var(--g) 28px; background: var(--hero); color: #fff; }
-  :where(#day-view) .session-confirm.ready .confirm-top { flex-direction: column; align-items: flex-start; gap: 0; }
-  :where(#day-view) .session-confirm.ready .confirm-count { order: -1; display: flex; align-items: center; gap: 8px; font: 700 var(--fs-label)/1.2 'Space Mono', monospace;
-    letter-spacing: 2px; text-transform: uppercase; color: var(--mint); }
-  :where(#day-view) .session-confirm.ready .confirm-count::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--k-hab-f); }
-  :where(#day-view) .session-confirm.ready .confirm-text { margin-top: 12px; font: 900 var(--fs-display)/.92 'Barlow Condensed', sans-serif; letter-spacing: .4px; color: #fff; text-wrap: balance; }
+  /* ready (every set done, or Stop here taken twice) is the finish screen (stage 3b): a white card, the day's picture in the Wide 2:1 box on
+     top, a tick half on it, the day's name small, "Day N done" big, the numbers as tiles; then the effort keys, the note and one black Done. */
+  :where(#day-view) .session-confirm.ready { flex-direction: column; margin: 24px var(--g) 0; background: var(--row); border-radius: 24px; box-shadow: var(--sh); overflow: hidden; }
+  .fin-top { display: none; }
+  :where(#day-view) .session-confirm.ready .fin-top { display: block; text-align: center; }
+  .fin-art { aspect-ratio: 2 / 1; overflow: hidden; background: var(--sand); }
+  .fin-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .fin-tick { position: relative; z-index: 1; display: grid; place-items: center; width: 56px; height: 56px; margin: -28px auto 0; border-radius: 50%; background: var(--btn); color: var(--act-on);
+    box-shadow: 0 0 0 4px var(--row); font: 700 var(--fs-head)/1 'Barlow', sans-serif; }
+  .fin-tick[hidden] { display: none; }
+  .fin-name { margin: 12px 16px 0; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .fin-h { margin: 4px 16px 0; font: 700 var(--fs-display)/1.05 'Barlow', sans-serif; letter-spacing: 0; color: var(--ink); text-wrap: balance; }
+  .fin-tiles { display: flex; justify-content: center; gap: 8px; margin: 16px 16px 0; }
+  .fin-tiles:empty { display: none; }
+  .fin-tile { flex: 1 1 0; max-width: 112px; min-width: 0; padding: 12px 4px; border-radius: 16px; background: var(--sand); }
+  .fin-tile b { display: block; font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .fin-tile span { display: block; margin-top: 4px; font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  :where(#day-view) .session-confirm.ready .confirm-body { padding: 0 var(--g); background: none; color: var(--ink); }
+  :where(#day-view) .session-confirm.ready .confirm-top { display: none; }
   :where(#day-view) .session-confirm.ready .confirm-bar { display: none; }
-  /* finishing early: what is not done, listed on the green (the one place "not done" is said) */
-  :where(#day-view) .session-confirm.early .confirm-missing { margin-top: 18px; }
-  :where(#day-view) .session-confirm.early .confirm-missing-label { margin-bottom: 4px; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.4px; color: var(--mint); }
-  :where(#day-view) .session-confirm.early .confirm-missing ul { font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: #fff; }
-  :where(#day-view) .session-confirm.early .confirm-missing li { min-height: 40px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.16); }
+  /* stopping early: what stopped you, on the paper */
+  :where(#day-view) .session-confirm.early .confirm-missing { margin-top: 16px; }
+  :where(#day-view) .session-confirm.early .confirm-missing-label { margin-bottom: 4px; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  :where(#day-view) .session-confirm.early .confirm-missing ul { font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  :where(#day-view) .session-confirm.early .confirm-missing li { min-height: 40px; padding: 8px 0; border-top: 1px solid var(--hair); }
   :where(#day-view) .session-confirm.early .confirm-missing li:first-child { border-top: 0; }
-  :where(#day-view) .session-confirm.early .confirm-missing-tag { font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1px; color: var(--clay-on-green); }
+  :where(#day-view) .session-confirm.early .confirm-missing-tag { font: 600 var(--fs-small)/1 'Barlow', sans-serif; color: var(--clay-ink); }
   /* the rating: two rows of five big keys; the note; the WhatsApp row (the About sheet's Your history recipe) */
-  :where(#day-view) .finish-rate { padding: 28px var(--g) 0; text-align: left; }
+  :where(#day-view) .finish-rate { padding: 24px var(--g) 0; text-align: start; }
   :where(#day-view) .complete-rate-slot .finish-rate { margin-top: 0; }
   :where(#day-view) .complete-rpe { max-width: none; margin: 0; }
-  :where(#day-view) .complete-rpe-label { margin: 0; font: 700 var(--fs-title)/1.05 'Barlow Condensed', sans-serif; letter-spacing: .5px; text-transform: uppercase; color: var(--green-ink); }
-  :where(#day-view) .complete-rpe-hint { margin: 6px 0 0; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
-  :where(#day-view) .complete-rpe-buttons { gap: 8px; margin-top: 16px; }
-  :where(#day-view) .complete-rpe-btn { height: 52px; border: 0; border-radius: 10px; background: var(--row); box-shadow: inset 0 0 0 1px var(--box);
-    font: 700 var(--fs-title)/1 'Barlow Condensed', sans-serif; color: var(--ink); }
-  :where(#day-view) .complete-rpe-btn.selected { background: var(--fill); color: var(--act-on); box-shadow: none; }
-  :where(#day-view) .complete-note { max-width: none; margin: 28px 0 0; }
-  :where(#day-view) .complete-note-label { margin: 0; font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: .8px; text-transform: uppercase; color: var(--green-ink); }
-  :where(#day-view) .complete-note-input { min-height: 96px; margin-top: 10px; padding: 12px 14px; border: 1px solid var(--box); border-radius: 12px; background: var(--row);
+  :where(#day-view) .complete-rpe-label { margin: 0; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
+  :where(#day-view) .complete-rpe-hint { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 0; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  /* the ten keys, blue (easy) to orange (maximum): a tint each, the chosen one black */
+  :where(#day-view) .complete-rpe-buttons { gap: 4px; margin-top: 12px; }
+  :where(#day-view) .complete-rpe-btn { height: 48px; border: 0; border-radius: 12px; background: hsl(var(--rh, 220) 85% 94%); color: hsl(var(--rh, 220) 55% 32%);
+    font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0; }
+  :where(#day-view) .complete-rpe-btn.selected { background: var(--btn); color: var(--act-on); box-shadow: none; }
+  :where(#day-view) .complete-rpe-btn:nth-child(1) { --rh: 210; } :where(#day-view) .complete-rpe-btn:nth-child(2) { --rh: 218; }
+  :where(#day-view) .complete-rpe-btn:nth-child(3) { --rh: 240; } :where(#day-view) .complete-rpe-btn:nth-child(4) { --rh: 255; }
+  :where(#day-view) .complete-rpe-btn:nth-child(5) { --rh: 270; } :where(#day-view) .complete-rpe-btn:nth-child(6) { --rh: 285; }
+  :where(#day-view) .complete-rpe-btn:nth-child(7) { --rh: 300; } :where(#day-view) .complete-rpe-btn:nth-child(8) { --rh: 340; }
+  :where(#day-view) .complete-rpe-btn:nth-child(9) { --rh: 20; } :where(#day-view) .complete-rpe-btn:nth-child(10) { --rh: 28; }
+  body[data-dark] :where(#day-view) .complete-rpe-btn { background: hsl(var(--rh, 220) 30% 22%); color: hsl(var(--rh, 220) 80% 80%); }
+  body[data-dark] :where(#day-view) .complete-rpe-btn.selected { background: var(--btn); color: var(--act-on); }
+  :where(#day-view) .complete-note { max-width: none; margin: 24px 0 0; }
+  :where(#day-view) .complete-note-label { margin: 0; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
+  :where(#day-view) .complete-note-input { min-height: 72px; margin-top: 8px; padding: 12px 16px; border: 0; border-radius: 16px; background: var(--sand);
     color: var(--ink); font: 400 var(--fs-field)/1.4 'Barlow', sans-serif; }
   :where(#day-view) .complete-note-input::placeholder { color: var(--ph); }
-  :where(#day-view) .complete-note-input:focus { border-color: var(--green-ink); }
+  :where(#day-view) .complete-note-input:focus { outline: 2px solid var(--focus); outline-offset: 0; }
   :where(#day-view) .wa-inline, :where(#day-view) .session-complete .complete-habit { display: flex; align-items: center; gap: 24px; width: 100%; min-height: 64px; margin: 12px 0 0;
     padding: 12px 14px 12px 11px; border: 1px solid var(--box); border-radius: 14px; background: var(--row); color: var(--ink); text-decoration: none; text-align: left; box-sizing: border-box; }
   :where(#day-view) .wa-inline > svg { flex: none; width: 20px; height: 20px; color: var(--green-ink); }
   :where(#day-view) .wa-inline-txt { flex: 1; min-width: 0; display: grid; gap: 5px; }
-  :where(#day-view) .wa-inline-txt b { font: 700 var(--fs-label)/1.1 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; color: var(--green-ink); }
+  :where(#day-view) .wa-inline-txt b { font: 700 var(--fs-body)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
   :where(#day-view) .wa-inline-txt small { font: 500 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
   /* the → is drawn as the one grey chevron */
   :where(#day-view) .wa-inline-go, :where(#day-view) .session-complete .complete-habit::after { flex: none; width: 12px; height: 12px; overflow: hidden; color: transparent;
     font: 400 var(--fs-label)/1 'Barlow', sans-serif; background: var(--grey); -webkit-mask: var(--chev) center / 12px no-repeat; mask: var(--chev) center / 12px no-repeat; }
   :where(#day-view) .finish-hint { padding: 14px var(--g) 0; font: 600 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--clay-ink); text-align: left; }
-  :where(#day-view) .session-confirm.ready .confirm-foot { flex-direction: column; align-items: stretch; gap: 4px; padding: 20px var(--g) 16px; }
+  :where(#day-view) .session-confirm.ready .confirm-foot { flex-direction: column; align-items: stretch; gap: 4px; padding: 24px var(--g) 16px; }
   /* the WhatsApp row is its OWN row under Done (Amir 2026-10-13: it competed with Done inside the note's box): quiet, the same
      door look it had, shown when the card is ready or early like the rating. The finished card has the same row (.complete-wa). */
-  :where(#day-view) .finish-wa { display: none; padding: 0 var(--g) 32px; }
+  :where(#day-view) .finish-wa { display: none; padding: 0 var(--g) 24px; }
   /* Finishing early asks why (EARLY_WHY, 2026-10-13): one optional tap, paper chips, the green when chosen. Pain brings the
      WhatsApp row up under the question, so the one at the foot goes. */
   :where(#day-view) .early-why { margin-top: 18px; }
@@ -4175,8 +4161,7 @@
   :where(#day-view) .confirm-norpe:empty, :where(#day-view) .session-confirm:not(.ready) .confirm-norpe { display: none; }
   /* Still to log (Amir, 2026-10-25; missingToLog()): on the paper, one row per exercise, its name and what is missing in clay
      (it asks for something), the grey chevron; a tap opens the card at it. A row goes as soon as it is logged. */
-  :where(#day-view) .cf-miss-k { padding: 6px 0 8px; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.4px;
-    text-transform: uppercase; color: var(--green-ink); }
+  :where(#day-view) .cf-miss-k { padding: 16px 0 8px; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
   :where(#day-view) .cf-miss-row { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%;
     min-height: 52px; margin: 0; padding: 10px 28px 10px 0; border: 0; border-top: 1px solid var(--hair); background: none; color: var(--ink);
     font: inherit; text-align: left; cursor: pointer; }
@@ -4204,8 +4189,6 @@
   :where(#day-view) .ew-q { font-size: var(--fs-body); font-weight: 600; line-height: 1.3; color: var(--ink); }
   :where(#day-view) .ew-q span { margin-left: 6px; font-size: var(--fs-small); font-weight: 400; color: var(--grey); }
   /* The question sits on the early card's green panel in both themes, and ink was 1.2:1 there in the light one (Love All L6, 2026-10-24): white and a pale mint. */
-  :where(#day-view) .session-confirm.early .ew-q { color: #fff; }
-  :where(#day-view) .session-confirm.early .ew-q span { color: #C9CBD3; }
   :where(#day-view) .ew-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   :where(#day-view) .ew-chip { min-height: 44px; padding: 0 16px; border: 1px solid var(--hair); border-radius: 999px; background: var(--row);
     color: var(--ink); font: inherit; font-size: var(--fs-body); font-weight: 600; cursor: pointer; }
@@ -4215,8 +4198,8 @@
   :where(#day-view) .session-confirm.ready.why-pain .finish-wa { display: none; }   /* beats .ready .finish-wa (below) */
   :where(#day-view) .session-confirm.ready .finish-wa { display: block; }
   :where(#day-view) .finish-wa .wa-inline, :where(#day-view) .complete-wa .wa-inline { margin: 0; }
-  :where(#day-view) .session-confirm.ready .confirm-btn { width: 100%; min-height: 56px; border: 0; border-radius: 8px; background: var(--btn); color: var(--act-on); box-shadow: none;
-    font: 700 var(--fs-lead)/1 'Barlow Condensed', sans-serif; letter-spacing: 1.2px; text-transform: uppercase; }
+  :where(#day-view) .session-confirm.ready .confirm-btn { width: 100%; min-height: 56px; border: 0; border-radius: 999px; background: var(--btn); color: var(--act-on); box-shadow: none;
+    font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
   :where(#day-view) .session-confirm.ready .confirm-btn.armed { background: var(--danger); color: var(--on-danger); }
   :where(#day-view) .confirm-back { align-self: center; min-height: 44px; color: var(--grey); }
 
@@ -4227,31 +4210,29 @@
      one tap, outside the fold), the "Your rating" row (.rate-fold) with the rating and the note folded behind it (moveRatePanel() moves them into the slot;
      closed every time the card is shown), then Send the update and Reset Session. Send the update and the send status stay
      outside the fold. Rows are placed by class, so the DOM order stays as it was. */
-  :where(#day-view) .session-complete { margin: 28px 0 0; padding: 0 0 32px; border: 0; border-radius: 0; background: none; text-align: left; overflow: hidden; }
+  :where(#day-view) .session-complete { margin: 24px 0 0; padding: 0 0 24px; border: 0; border-radius: 0; background: none; text-align: center; overflow: hidden; }
   :where(#day-view) .session-complete.visible { display: grid; grid-template-columns: minmax(0, 1fr); }
-  :where(#day-view) .session-complete::before { content: ''; grid-column: 1; grid-row: 1 / 6; background: var(--hero); }
   :where(#day-view) .session-complete > * { grid-column: 1; position: relative; min-width: 0; }
-  /* E opens the card on its words: no photo band (paintCompleteArt() still fills the node; the day view never shows it) */
+  /* after Done (stage 3b, after-done.png): no colour block, no Reset. "Day N done" big, the duration under it, the status as one pill, then
+     Amir's words, the wins, the doors, and "Your rating" as one quiet row. */
   :where(#day-view) .session-complete .complete-art { display: none; }
-  :where(#day-view) .session-complete .complete-emoji { display: none; }   /* DAY 1 DONE says it, the way the About sheet opens on its words */
-  :where(#day-view) .session-complete .complete-title { grid-row: 2; margin: 0; padding: 30px var(--g) 0; font: 900 var(--fs-display)/.92 'Barlow Condensed', sans-serif;
-    letter-spacing: .4px; text-transform: uppercase; color: #fff; text-wrap: balance; }
-  :where(#day-view) .session-complete .complete-sub { grid-row: 3; margin: 18px var(--g) 0; padding: 16px 0 0 56px; border-top: 1px solid rgba(255,255,255,.16);
-    font: 500 var(--fs-lead)/1.42 'Barlow', sans-serif; color: #fff; text-wrap: pretty; }
+  :where(#day-view) .session-complete .complete-emoji { display: none; }   /* "Day N done" says it */
+  :where(#day-view) .session-complete .complete-title { grid-row: 2; margin: 0; padding: 24px var(--g) 0; font: 700 var(--fs-display)/1.05 'Barlow', sans-serif;
+    letter-spacing: 0; text-transform: none; color: var(--ink); text-wrap: balance; }
+  :where(#day-view) .session-complete .complete-dur { grid-row: 3; margin: 4px var(--g) 0; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  :where(#day-view) .session-complete .complete-dur[hidden] { display: none; }
+  :where(#day-view) .session-complete .complete-sub { grid-row: 4; margin: 16px var(--g) 0; padding: 0; font: 500 var(--fs-lead)/1.42 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
   :where(#day-view) .session-complete .complete-sub:empty { display: none; }
-  :where(#day-view) .session-complete .complete-sub::before { content: '\201C'; position: absolute; left: 0; top: 15px; width: 44px; text-align: center;
-    font: 900 var(--fs-display)/1 'Barlow Condensed', sans-serif; color: var(--clay-on-green); }
-  :where(#day-view) .session-complete .complete-by { grid-row: 4; display: flex; align-items: flex-end; justify-content: flex-end; gap: 10px; padding: 8px var(--g) 24px; color: #fff; }
-  :where(#day-view) .session-complete .complete-by .wn-sig { width: 104px; height: 37px; margin: 0; color: #fff; }
-  :where(#day-view) .session-complete .complete-by .wn-av { width: 40px; height: 40px; margin: 0; box-shadow: 0 0 0 2px rgba(255,255,255,.92); }
-  /* What the session earned (Career Mode phase 2, paintCareerEarn()): at the left of the signature row, on the green, the XP in white
-     and the level in mint. */
-  :where(#day-view) .session-complete .complete-by .complete-earn { margin-right: auto; align-self: center; display: grid; gap: 4px; }
+  :where(#day-view) .session-complete .complete-by { grid-row: 5; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px var(--g) 0; color: var(--ink); }
+  :where(#day-view) .session-complete .complete-by .wn-sig { width: 104px; height: 37px; margin: 0; color: var(--ink); }
+  :where(#day-view) .session-complete .complete-by .wn-av { width: 40px; height: 40px; margin: 0; box-shadow: 0 0 0 2px var(--row); }
+  /* What the session earned (Career Mode phase 2, paintCareerEarn()): beside the signature, the XP in ink and the level in grey. */
+  :where(#day-view) .session-complete .complete-by .complete-earn { margin-inline-end: auto; align-self: center; display: grid; gap: 4px; text-align: start; }
   :where(#day-view) .session-complete .complete-by .complete-earn[hidden] { display: none; }
-  :where(#day-view) .complete-earn .earn-xp { font: 900 var(--fs-title)/1 'Barlow Condensed', sans-serif; letter-spacing: .4px; color: #fff; }
-  :where(#day-view) .complete-earn .earn-lv { font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; color: var(--mint); }
-  :where(#day-view) .complete-earn .earn-share { margin-left: auto; min-height: 36px; padding: 0 12px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px;
-    background: transparent; color: #fff; cursor: pointer; font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; }
+  :where(#day-view) .complete-earn .earn-xp { font: 700 var(--fs-head)/1 'Barlow', sans-serif; letter-spacing: 0; color: var(--ink); }
+  :where(#day-view) .complete-earn .earn-lv { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
+  :where(#day-view) .complete-earn .earn-share { margin-inline-start: auto; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px;
+    background: var(--btn); color: var(--act-on); cursor: pointer; font: 700 var(--fs-small)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
   :where(#day-view) .session-complete > .complete-habit + .complete-actions { grid-row: 6; display: block; margin: 0; padding: 20px var(--g) 0; }
   :where(#day-view) .session-complete > .complete-habit { grid-row: 8; width: auto; max-width: none; margin: 12px var(--g) 0; cursor: pointer; }
   :where(#day-view) .session-complete > .complete-habit[hidden] { display: none; }
@@ -4268,7 +4249,7 @@
     padding: 12px 14px 12px 16px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row); color: var(--ink); cursor: pointer; text-align: left; }
   :where(#day-view) .rate-fold:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   :where(#day-view) .rate-fold .rf-txt { flex: 1; min-width: 0; display: grid; gap: 4px; }
-  :where(#day-view) .rate-fold .rf-txt b { font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.4px; text-transform: uppercase; color: var(--green-ink); }
+  :where(#day-view) .rate-fold .rf-txt b { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
   :where(#day-view) .rate-fold .rf-line { min-width: 0; overflow-wrap: anywhere; font: 600 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--ink); }
   :where(#day-view) .rate-fold .rf-go { flex: none; width: 18px; height: 18px; background: var(--grey); transition: transform .2s ease;
     -webkit-mask: var(--chev-down) center / 18px no-repeat; mask: var(--chev-down) center / 18px no-repeat; }
@@ -4278,18 +4259,20 @@
   :where(#day-view) .session-complete > .complete-rate-slot .finish-rate { padding-top: 24px; }
   :where(#day-view) .session-complete > .complete-rate-slot + .complete-actions { grid-row: 12; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px;
     margin: 0; padding: 28px var(--g) 0; }
-  :where(#day-view) .send-session-status { min-height: 0; text-align: left; font: 600 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--grey); }
-  :where(#day-view) .send-session-status.success { color: var(--green-ink); }
-  :where(#day-view) .send-session-status.pending { color: var(--clay-ink); }
+  /* the status line, five states (paintSendStatus()): sending (grey), saved on the phone (clay), saved but did not reach the coach (red, with Try
+     again), with your coach (green), and the update to send (the black button under it). One pill, centred; empty it takes no room. */
+  :where(#day-view) .send-session-status { min-height: 0; text-align: center; font: 600 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--grey); }
+  :where(#day-view) .send-session-status:not(:empty) { display: block; margin: 0; padding: 12px 16px; border-radius: 16px; background: var(--sand); }
+  :where(#day-view) .send-session-status.success { background: var(--k-hab-tint, var(--sand)); color: var(--green-ink); }
+  :where(#day-view) .send-session-status.pending { background: var(--sand); color: var(--clay-ink); }
+  :where(#day-view) .send-session-status.pending.err { color: var(--danger); }
+  :where(#day-view) .send-session-status .send-retry { display: inline-flex; align-items: center; margin-inline-start: 8px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--btn); color: var(--act-on);
+    font: 700 var(--fs-small)/1 'Barlow', sans-serif; cursor: pointer; }
   /* the demo's "Apply to get yours" link: the app's own link look (as the sign-in help's), not the browser's blue */
   .send-session-status a { color: var(--green-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   :where(#day-view) .send-retry { min-height: 44px; }
-  :where(#day-view) .send-session-btn { min-width: 0; min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--btn); color: var(--act-on);
-    font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
-  :where(#day-view) .reset-session-btn { min-height: 44px; margin: 0; padding: 0 18px; border: 0; border-radius: 8px; background: transparent; color: var(--ink);
-    box-shadow: inset 0 0 0 1.5px var(--box); font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1.2px; text-transform: uppercase; }
-  :where(#day-view) .reset-session-btn.armed { background: var(--danger); color: var(--on-danger); box-shadow: none; }
-  :where(#day-view) .reset-session-btn { max-width: 100%; line-height: 1.2; padding-top: 8px; padding-bottom: 8px; }   /* the armed words are a sentence: they wrap inside the button */
+  :where(#day-view) .send-session-btn { width: 100%; min-width: 0; min-height: 56px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--btn); color: var(--act-on);
+    font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
   /* AA Proof's row opens the other app: an open-out glyph (its ✓ is transparent), so the only ✓ on the card is the send status */
   :where(#day-view) .session-complete .complete-habit-mark { flex: none; width: 20px; height: 20px; border-radius: 0; overflow: hidden; color: transparent;
     font: 400 var(--fs-label)/1 'Barlow', sans-serif; background: var(--green-ink);
@@ -4304,10 +4287,8 @@
   :where(#day-view) .session-complete .complete-habit::after { content: '\203A'; }
 
   /* 8-10 in dark mode: the old dark rules name these parts at body[data-dark] weight; these repeat them with the tokens */
-  body[data-dark] :where(#day-view) .session-confirm.ready .confirm-text { color: #fff; }
   body[data-dark] :where(#day-view) .session-confirm.early .confirm-missing-tag { color: var(--clay-on-green); }
   body[data-dark] :where(#day-view) .wa-inline { border-color: var(--box); color: var(--ink); }
-  body[data-dark] :where(#day-view) .session-complete .complete-title { color: #fff; }
   body[data-dark] :where(#day-view) .session-complete .complete-habit-text { color: var(--ink); }
   body[data-dark] :where(#day-view) .session-complete .complete-habit-text b { color: var(--green-ink); }
   body[data-dark] :where(#day-view) .complete-rpe-btn.selected { background: var(--mark); }   /* #0E4A36 sinks on #181818 */
@@ -4326,62 +4307,75 @@
      1 Guided's bar · 2 its footer · 3 the rest timer's green band · 4 its paper in Guided: the log of the set just done and
      the Next line. A size is a --fs- token, or a display piece with its comment. */
 
-  /* 1. Guided's bar: the slim session bar's green (--bar), full width, safe-area aware. One eyebrow line (the exercise's place,
-     the set's), ? and ✕ as the cover's 44 px glass buttons, then the exercise's name in 22 px condensed capitals (two lines at
-     most) with its ⓘ at the right end, then the week's limits row on its darker green. Under 390 px the set's place goes on a
-     second line under the exercise's (one line would not fit beside two 44 px buttons). The body's own copy of the name is
-     hidden in here, never in the day. */
+  /* 1. Guided's head (redesign stage 3b, one-set.png): on the paper, no colour block. ✕ at the start, ? at the end, and between them where the
+     exercise sits ("Exercise 3 of 5", small and grey) over the set ("Set 2 of 4", bold); then the exercise's name in 28 px with its ⓘ (the card's
+     own, black as on the cards) at the end of its row, and the week's limits as one grey strip. The body's own copy of the name is hidden. */
   #stepOverlay { background: var(--paper); }
-  #stepOverlay .step-head { flex: none; background: var(--bar); color: #fff; }
-  #stepOverlay .step-topbar { display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px; grid-template-areas: "eb help exit" "nm nm nm";
-    align-items: center; column-gap: 4px; padding: calc(env(safe-area-inset-top, 0px) + 2px) 8px 8px 16px; }
-  #stepOverlay .step-topbar-text { grid-area: eb; display: flex; align-items: center; column-gap: 8px; min-width: 0; min-height: 44px; }
-  #stepOverlay .step-eyebrow, #stepOverlay .step-pill { font: 700 var(--fs-label)/1.35 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase;
-    white-space: nowrap; }
-  #stepOverlay .step-eyebrow { display: flex; align-items: center; gap: 8px; color: #C9CBD3; }   /* the mint a shade lighter: 4.4:1 on the bar's green (Love All L6, 2026-10-24) */
-  #stepOverlay .step-eyebrow::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--k-hab-f); }
-  #stepOverlay .step-pill { color: #fff; }
-  #stepOverlay .step-pill:not(:empty)::before { content: '\00B7'; margin-right: 8px; color: rgba(255,255,255,.5); }
+  #stepOverlay .step-head { flex: none; background: var(--paper); color: var(--ink); }
+  #stepOverlay .step-topbar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; grid-template-areas: "exit eb help" "nm nm nm";
+    align-items: center; column-gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 8px) 16px 4px; }
+  #stepOverlay .step-topbar-text { grid-area: eb; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 44px; text-align: center; }
+  #stepOverlay .step-eyebrow { font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); white-space: nowrap; }
+  #stepOverlay .step-pill { font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); white-space: nowrap; }
   #stepOverlay .step-help, #stepOverlay .step-exit { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0;
-    border-radius: 50%; cursor: pointer; color: #fff; background: rgba(0,0,0,.22); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-    font: 500 var(--fs-lead)/1 'Barlow', sans-serif; }
-  #stepOverlay .step-help { grid-area: help; font: 900 var(--fs-lead)/1 'Barlow Condensed', sans-serif; }
+    border-radius: 50%; cursor: pointer; color: var(--ink); background: var(--row); box-shadow: var(--sh); font: 500 var(--fs-lead)/1 'Barlow', sans-serif; }
+  #stepOverlay .step-help { grid-area: help; font-weight: 700; }
   #stepOverlay .step-exit { grid-area: exit; }
   #stepOverlay .step-help:active, #stepOverlay .step-exit:active { transform: scale(0.92); }
-  #stepOverlay .step-help:focus-visible, #stepOverlay .step-exit:focus-visible, #stepOverlay .step-about:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  #stepOverlay .step-namerow { grid-area: nm; display: flex; align-items: center; gap: 4px; min-width: 0; min-height: 44px; }
-  #stepOverlay .step-name { flex: 1; min-width: 0; margin: 0; padding: 0;
-    font: 900 var(--fs-title)/1.05 'Barlow Condensed', 'AA Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif-condensed, sans-serif;
-    letter-spacing: .4px; text-transform: uppercase; color: #fff; text-wrap: balance; overflow-wrap: normal; word-break: normal;
-    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
-  /* the card's ⓘ, as the open card's head draws it on the green: a 22 px white ring with a 13 px i, a Because the 28 px clay disc;
-     both 44 px to hit. It is the last thing on the name's row, centred under the ✕ above it. */
+  #stepOverlay .step-help:focus-visible, #stepOverlay .step-exit:focus-visible, #stepOverlay .step-about:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #stepOverlay .step-namerow { grid-area: nm; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; margin-top: 12px; }
+  #stepOverlay .step-name { flex: 1; min-width: 0; margin: 0; padding: 0; font: 700 var(--fs-head)/1.15 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink);
+    text-wrap: balance; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  /* the card's ⓘ: a black disc with a white i, the Because a clay disc; 44 px to hit */
   #stepOverlay .step-about { position: relative; z-index: 0; flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0;
-    border: 0; border-radius: 50%; background: none; cursor: pointer; color: #fff; font: 700 var(--fs-small)/1 'Barlow', sans-serif; }
+    border: 0; border-radius: 50%; background: none; cursor: pointer; color: var(--act-on); font: 700 var(--fs-small)/1 'Barlow', sans-serif; }
   #stepOverlay .step-about[hidden] { display: none; }
-  #stepOverlay .step-about::before { content: ''; position: absolute; z-index: -1; inset: 11px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.7); }
-  #stepOverlay .step-about.has-why { font-size: var(--fs-body); }
-  #stepOverlay .step-about.has-why::before { inset: 8px; background: var(--clay-fill); border-color: var(--clay-fill); box-shadow: 0 0 0 1.5px rgba(255,255,255,.85); }
-  /* the week's limits (weekLimitsHTML()), the slim bar's row: label grey-white, the numbers clay on the green */
-  #stepOverlay .step-week { padding: 7px 16px 10px; background: rgba(0,0,0,.18); }
-  #stepOverlay .step-week .session-timer-week { display: block; margin: 0; padding: 0; border: 0;
-    font: 700 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; color: #fff; }
-  #stepOverlay .step-week .stw-k { margin-right: 10px; font: inherit; font-weight: 400; letter-spacing: inherit; color: rgba(255,255,255,.62); }
+  #stepOverlay .step-about::before { content: ''; position: absolute; z-index: -1; inset: 8px; border-radius: 50%; background: var(--act); }
+  #stepOverlay .step-about.has-why { color: var(--on-look); }
+  #stepOverlay .step-about.has-why::before { background: var(--clay-fill); }
+  /* the week's limits (weekLimitsHTML()): one grey strip, the numbers in the look-here orange */
+  #stepOverlay .step-week { margin: 8px 16px 0; padding: 8px 12px; border-radius: 12px; background: var(--sand); }
+  #stepOverlay .step-week .session-timer-week { display: block; margin: 0; padding: 0; border: 0; font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
+  #stepOverlay .step-week .stw-k { margin-inline-end: 8px; font: inherit; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--grey); }
   #stepOverlay .step-week .session-timer-week b { font-weight: 700; white-space: nowrap; }
-  #stepOverlay .step-week .session-timer-week em { color: var(--clay-on-green); }
-  #stepOverlay .step-week .session-timer-week i { margin: 0 8px 0 0; color: rgba(255,255,255,.4); }
-  #stepOverlay .step-scroll { padding: 14px 16px 16px; }
-  #stepOverlay .step-ex-name { display: none; }   /* the bar carries the name */
-  @media (max-width: 389px) {
-    #stepOverlay .step-topbar-text { flex-direction: column; align-items: flex-start; justify-content: center; column-gap: 0; }
-    #stepOverlay .step-pill { padding-left: 15px; }   /* under the eyebrow's text: its 7 px dot and 8 px gap */
-    #stepOverlay .step-pill:not(:empty)::before { content: none; }
-  }
-  @media (max-width: 359px) {
-    #stepOverlay .step-week .session-timer-week, #stepOverlay .step-week .stw-k { letter-spacing: 0; }
-    #stepOverlay .step-week .stw-k { margin-right: 8px; }
-    #stepOverlay .step-week .session-timer-week i { margin: 0 6px 0 0; }
-  }
+  #stepOverlay .step-week .session-timer-week em { color: var(--look-ink); }
+  #stepOverlay .step-week .session-timer-week i { margin-inline-end: 8px; color: var(--ring); }
+  #stepOverlay .step-scroll { padding: 8px 16px 16px; }
+  #stepOverlay .step-ex-name { display: none; }   /* the head carries the name */
+  /* THE SET IN HAND (paintGuidedSet()): a white card with Weight and Reps as two big boxes, How hard? as five keys, then what last time was and the
+     exercise's sets as a small list. The set table itself stays in the card, hidden here, and is what these boxes write through. */
+  #stepOverlay .step-scroll.gs-on .ex-set-log { display: none; }
+  #stepOverlay .step-scroll.gs-on .step-ex-nums { margin-top: 0; }
+  #stepOverlay .gs-set { margin: 16px 0 0; padding: 16px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
+  #stepOverlay .gs-set ~ .onb-hint { margin: 12px 0 0; }   /* the tour's tile sits under the set card (the set log it used to follow is hidden) */
+  #stepOverlay .gs-boxes { display: flex; gap: 12px; }
+  #stepOverlay .gs-box { flex: 1 1 0; min-width: 0; display: block; padding: 12px 16px 8px; border-radius: 16px; background: var(--sand); cursor: text; }
+  #stepOverlay .gs-box:focus-within { box-shadow: 0 0 0 2px var(--focus); }
+  #stepOverlay .gs-lab { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  #stepOverlay .gs-unit { min-height: 28px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--row); color: var(--ink); cursor: pointer; font: 700 var(--fs-small)/1 'Barlow', sans-serif; }
+  #stepOverlay .gs-unit:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #stepOverlay .gs-in { display: block; width: 100%; min-width: 0; padding: 4px 0 8px; border: 0; border-radius: 0; background: none; box-shadow: none; outline: 0; color: var(--ink);
+    font: 600 40px/1.1 'Barlow', sans-serif; letter-spacing: 0; font-variant-numeric: tabular-nums; }   /* display: the set's numbers */
+  #stepOverlay .gs-in::placeholder { color: var(--ring); opacity: .8; font-weight: 500; }
+  #stepOverlay .gs-how { margin: 16px 0 8px; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  #stepOverlay .gs-rpe { display: flex; gap: 8px; }
+  #stepOverlay .gs-rpe button { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 0; border: 0; border-radius: 12px; background: var(--sand); color: var(--ink); cursor: pointer;
+    font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0; }
+  #stepOverlay .gs-rpe button.on { background: var(--act); color: var(--act-on); }
+  #stepOverlay .gs-rpe button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #stepOverlay .gs-last { margin: 16px 4px 0; font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  #stepOverlay .gs-list { margin: 12px 0 0; padding: 0; list-style: none; }
+  #stepOverlay .gs-list li { display: flex; align-items: center; gap: 12px; min-height: 44px; font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  #stepOverlay .gs-n { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--row); box-shadow: inset 0 0 0 1.5px var(--box);
+    color: var(--grey); font: 700 var(--fs-small)/1 'Barlow', sans-serif; }
+  #stepOverlay .gs-list li.done .gs-n { background: var(--gk, var(--k-str-f)); box-shadow: none; color: var(--on-look); }
+  #stepOverlay .gs-list li.now { color: var(--ink); font-weight: 700; }
+  #stepOverlay .gs-list li.now .gs-n { box-shadow: inset 0 0 0 2px var(--gk, var(--k-str-f)); color: var(--ink); }
+  #stepOverlay .gs-ck { margin-inline-start: auto; color: var(--grey); }
+  #stepOverlay .step-complete { padding: 48px 12px; }
+  #stepOverlay .step-complete-check { width: 72px; height: 72px; background: var(--gk, var(--k-str-f)); color: var(--on-look); font-size: var(--fs-head); }
+  #stepOverlay .step-complete-title { font: 700 var(--fs-head)/1.15 'Barlow', sans-serif; letter-spacing: 0; color: var(--ink); }
+  #stepOverlay .step-complete-sub { color: var(--grey); }
 
   /* 2. Guided's footer: one row on the paper under a hairline. ‹ Prev is outlined and not drawn on the first step; the primary is
      the day's green (--btn) when it logs or finishes (Done · Start Rest ✓, Finish Session ✓) and outlined when it only moves
@@ -4400,19 +4394,14 @@
   #stepOverlay .sg-name { display: block; font-size: var(--fs-body); font-weight: 600; line-height: 1.25; }
   #stepOverlay .sg-dose { display: block; margin-top: 2px; font-size: var(--fs-small); color: var(--grey); }
   #stepOverlay .sg-hint { margin: 14px 0 0; font-size: var(--fs-small); line-height: 1.4; color: var(--grey); }
-  #stepOverlay .step-footer { flex: none; display: flex; gap: 10px; padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 12px);
-    border-top: 1px solid var(--hair); background: var(--paper); }
-  #stepOverlay .step-nav-btn, #stepOverlay .step-primary-btn { min-height: 52px; padding: 0 14px; border: 0; border-radius: 8px; cursor: pointer; white-space: nowrap;
-    font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; transition: transform 0.1s; }
-  @media (min-width: 400px) { #stepOverlay .step-nav-btn, #stepOverlay .step-primary-btn { font-size: var(--fs-lead); } }   /* --fs-body under 400 px: "Done · Start Rest ✓" beside ‹ Prev must hold in a fallback font too */
-  #stepOverlay .step-nav-btn { flex: none; background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--box); }
-  #stepOverlay .step-primary-btn { flex: 1 1 0; min-width: 0; background: var(--btn); color: var(--act-on); box-shadow: none; }
-  #stepOverlay .step-primary-btn.is-next { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--box); }
+  #stepOverlay .step-footer { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 12px); background: var(--paper); }
+  #stepOverlay .step-nav-btn, #stepOverlay .step-primary-btn { min-height: 56px; padding: 0 16px; border: 0; cursor: pointer; white-space: nowrap;
+    font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; transition: transform 0.1s; }
+  #stepOverlay .step-nav-btn { flex: none; min-width: 44px; border-radius: 999px; background: none; color: var(--grey); box-shadow: none; font-size: var(--fs-body); }
+  #stepOverlay .step-primary-btn { flex: 1 1 0; min-width: 0; border-radius: 999px; background: var(--btn); color: var(--act-on); box-shadow: none; }
+  #stepOverlay .step-primary-btn.is-next { background: var(--row); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--box); }
   #stepOverlay .step-nav-btn:active, #stepOverlay .step-primary-btn:active { transform: scale(0.98); }
   #stepOverlay .step-nav-btn:focus-visible, #stepOverlay .step-primary-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  @media (max-width: 359px) {
-    #stepOverlay .step-nav-btn, #stepOverlay .step-primary-btn { padding: 0 10px; letter-spacing: .8px; }
-  }
 
   /* 3. The rest timer: a focus screen. The green band (the cover's --hero) holds the sound icon top left, ✕ top right (both the
      cover's 44 px glass buttons), the eyebrow, the ring and the controls: Pause / Start (the cover's light-ring green button, the
@@ -4433,12 +4422,11 @@
     min-height: 44px; margin: 0 calc(8px - var(--g)) 12px; }
   .timer-sound { justify-self: start; }
   .timer-tr { justify-self: end; display: flex; gap: 4px; }
-  .timer-overlay.guided .timer-min { display: none; }   /* Guided keeps its rest whole: the rest screen is where the set is logged, and its end moves the steps on */
-  .timer-sound, .timer-x, .timer-min { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  .timer-sound, .timer-x { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
     color: #fff; background: rgba(0,0,0,.22); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font: 500 var(--fs-lead)/1 'Barlow', sans-serif; }
-  .timer-sound:active, .timer-x:active, .timer-min:active { transform: scale(0.92); }
-  .timer-min svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-  /* The minimised rest: under the rest timer (100) and the sheets, over Guided (90) and the tab bar (60). paintRestMini() sets its bottom. */
+  .timer-sound:active, .timer-x:active { transform: scale(0.92); }
+  /* The minimised rest OUTSIDE a session bar (a Library workout has none; in a day the black bar shows the countdown, paintRestMini()): a small black
+     pill at the foot of the screen, under the rest sheet (100) and the sheets, over Guided (90) and the tab bar (60). paintRestMini() sets its bottom. */
   .rest-mini { position: fixed; left: calc(var(--app-gutter) + 12px); right: calc(var(--app-gutter) + 12px); bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
     z-index: 95; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; border: 0; border-radius: 14px; cursor: pointer;
     background: var(--hero); color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.28), inset 0 0 0 1px rgba(255,255,255,.08); text-align: left; animation: fadeIn 0.2s ease; }
@@ -4482,7 +4470,7 @@
   .hold-overlay.waiting .hold-controls { flex-wrap: wrap; }
   .hold-overlay.waiting .hold-controls #holdGoBtn { flex: 1 1 100%; }   /* Start side 2 keeps the whole row; Finish and Stop sit under it */
   @media (max-height: 620px) { .hold-overlay .timer-ring { width: 220px; height: 220px; } .hold-overlay .timer-display { font-size: 104px; } .hold-overlay .timer-display.long { font-size: 84px; } }   /* display: a short phone */
-  .timer-sound:focus-visible, .timer-x:focus-visible, .timer-min:focus-visible, .timer-overlay .timer-ctrl-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .timer-sound:focus-visible, .timer-x:focus-visible, .timer-overlay .timer-ctrl-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .timer-sound svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .timer-sound .tsnd-off { display: none; }
   .timer-sound.off .tsnd-on { display: none; }
@@ -4514,64 +4502,87 @@
   .timer-overlay .btn-start[data-sym="pause"]::before { width: 3px; height: 12px; margin-right: 5px; border-radius: 1px; background: var(--k-hab-f); box-shadow: 5px 0 0 var(--k-hab-f); }
   .timer-overlay .timer-ctrl-btn.btn-close { width: min(360px, 100%); min-height: 48px; margin: 10px 0 auto; background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.45); }
   .timer-overlay .timer-ctrl-btn.btn-close[hidden] { display: none; }
-  /* The rest games (2026-10-17 Off the Glass, 2026-10-18 Split Step): ONE door, the band's last line, and a small shelf under it with a
-     row per game. Each game fills its own full-screen layer over the timer (assets/js/rally.js, assets/js/splitstep.js; PROGRAM-APP.md →
+  /* The rest games (2026-10-17 Off the Glass, 2026-10-18 Split Step): ONE door under the controls, and a small shelf under it with a row per
+     game. Each game fills its own full-screen layer over the sheet (assets/js/rally.js, assets/js/splitstep.js; PROGRAM-APP.md →
      Off the Glass, Split Step). */
-  .timer-play { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; margin: 14px 0 0; padding: 0 18px; border: 0; border-radius: 999px; cursor: pointer;
-    color: #fff; background: rgba(0,0,0,.22); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); font: 700 var(--fs-body)/1 'Barlow', sans-serif; }
+  .timer-play { display: flex; align-items: center; gap: 10px; width: fit-content; min-height: 48px; margin: 16px auto 0; padding: 0 20px 0 16px; border: 0; border-radius: 999px; cursor: pointer;
+    color: var(--ink); background: var(--sand); font: 600 var(--fs-body)/1 'Barlow', sans-serif; }
   .timer-play:active { transform: scale(0.97); }
-  .timer-play:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  .timer-play .tp-ball { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(201,203,211,.45); }
-  .timer-play[aria-expanded="true"] { background: rgba(0,0,0,.34); box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
-  /* the shelf: opens inline in the band, one row per game, the one played last first (toggleRestGames() orders them) */
-  .timer-games { display: flex; flex-direction: column; gap: 8px; width: min(360px, 100%); margin: 10px 0 0; }
+  .timer-play:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .timer-play .tp-ball { flex: none; width: 16px; height: 16px; margin-inline-end: 12px; border-radius: 50%; background: var(--k-hab-f);
+    box-shadow: 9px 0 0 var(--k-pow-f), 18px 0 0 var(--k-cond-f), 27px 0 0 var(--k-str-f); }
+  /* the shelf: opens inline in the sheet, one row per game, the one played last first (toggleRestGames() orders them) */
+  .timer-games { display: flex; flex-direction: column; gap: 8px; width: 100%; margin: 12px 0 0; }
   .timer-games[hidden] { display: none; }
-  .tg-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 12px; width: 100%; min-height: 56px; padding: 8px 14px; border: 0; border-radius: 14px; cursor: pointer; text-align: left;
-    color: #fff; background: rgba(0,0,0,.22); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); font-family: 'Barlow', sans-serif; }
+  .tg-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 12px; width: 100%; min-height: 56px; padding: 8px 16px; border: 0; border-radius: 16px; cursor: pointer; text-align: start;
+    color: var(--ink); background: var(--sand); font-family: 'Barlow', sans-serif; }
   .tg-row:active { transform: scale(0.98); }
-  .tg-row:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  .tg-dot { grid-row: 1 / span 2; grid-column: 1; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(201,203,211,.45); }
-  .tg-row[data-game="rally"] .tg-dot { border-radius: 3px; background: var(--look); }   /* Off the Glass: the puck */
-  .tg-row[data-game="sets"] .tg-dot { background: radial-gradient(circle at 30% 30%, #fff 55%, #ECEEF2 100%); box-shadow: 0 0 0 3px rgba(201,203,211,.45), inset 0 0 0 1px rgba(201,203,211,.9); }   /* Between Sets: the ball, white with a mint ring */
-  .tg-row[data-game="lob"] .tg-dot { box-shadow: 0 0 0 3px rgba(201,203,211,.45), 0 0 0 7px rgba(201,203,211,.18); }   /* The Lob: the ball, white with a soft halo */
-  .tg-row b { grid-row: 1; grid-column: 2; white-space: nowrap; font: 700 var(--fs-lead)/1 'Barlow Condensed', sans-serif; letter-spacing: .6px; text-transform: uppercase; }
-  .tg-row small { grid-row: 2; grid-column: 2; margin-top: 3px; min-width: 0; font-size: var(--fs-small); line-height: 1.25; font-weight: 500; color: rgba(255,255,255,.75); }
-  .tg-chev { grid-row: 1 / span 2; grid-column: 3; font-size: var(--fs-lead); line-height: 1; color: rgba(255,255,255,.75); }
+  .tg-row:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .tg-dot { grid-row: 1 / span 2; grid-column: 1; width: 12px; height: 12px; border-radius: 50%; background: var(--k-hab-f); }
+  .tg-row[data-game="rally"] .tg-dot { border-radius: 3px; background: var(--k-pow-f); }   /* Off the Glass: the puck */
+  .tg-row[data-game="sets"] .tg-dot { background: var(--k-cond-f); }   /* Between Sets: the ball */
+  .tg-row[data-game="lob"] .tg-dot { background: var(--k-str-f); }   /* The Lob: the ball */
+  .tg-row b { grid-row: 1; grid-column: 2; white-space: nowrap; font: 700 var(--fs-body)/1.2 'Barlow', sans-serif; }
+  .tg-row small { grid-row: 2; grid-column: 2; margin-top: 3px; min-width: 0; font-size: var(--fs-small); line-height: 1.25; font-weight: 500; color: var(--grey); }
+  .tg-chev { grid-row: 1 / span 2; grid-column: 3; font-size: var(--fs-lead); line-height: 1; color: var(--grey); }
+  html[dir="rtl"] .tg-chev { transform: scaleX(-1); }
   /* SERVE CLOCK (idea #39, Amir 2026-10-18 "go with your picks"): with 25 s left (30 on a rest of 100 s or more) the games stop, the door
-     goes and the band holds the next set and one thing to think about, where the door was. In Guided the same cue is one line on the paper
-     under Next. The cue is the Coach's words, so it keeps the clay bar that means look here (PROGRAM-APP.md → Off the Glass → Serve Clock). */
+     goes and the sheet holds the next set and one thing to think about, where the door was. In Guided the same cue is one line on the paper
+     under Next. The cue is the Coach's words, so it keeps the bar that means look here (PROGRAM-APP.md → Off the Glass → Serve Clock). */
   .timer-play[hidden], .timer-getset[hidden], .timer-cue[hidden] { display: none; }
-  .timer-getset { width: min(360px, 100%); margin: 14px 0 0; text-align: left; }
-  .timer-getset .tgs-k { font: 700 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; color: var(--mint); }
-  .timer-getset .tgs-next { margin-top: 4px; font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: #fff; overflow-wrap: anywhere; }
-  .timer-getset .tn-k { font: 700 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(255,255,255,.75); }
-  .timer-cue { margin: 10px 0 0; padding: 2px 0 2px 12px; border-left: 3px solid var(--clay-on-green); font: 500 var(--fs-body)/1.4 'Barlow', sans-serif; color: #fff; overflow-wrap: anywhere; }
-  .timer-paper .timer-cue { margin-top: 12px; border-left-color: var(--clay); color: var(--ink); }
-  @media (max-height: 620px) {   /* a 568-600 px phone only: the ring gives up some height so the block fits (the rest of the phones have room, and the ring never jumps) */
-    .timer-overlay.has-getset .timer-ring { width: 140px; height: 140px; margin-top: 0; }
-    .timer-overlay.has-getset .timer-display { font-size: 58px; }   /* display: the rest clock */
-    .timer-overlay.has-getset .timer-controls { margin: 12px 0 0; }
-    .timer-overlay.has-getset .timer-top { margin-bottom: 4px; }
-  }
+  .timer-getset { width: 100%; margin: 16px 0 0; padding: 12px 16px; border-radius: 16px; background: var(--sand); text-align: start; }
+  .timer-getset .tgs-k { font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .timer-getset .tgs-next { margin-top: 4px; font: 700 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
+  .timer-getset .tn-k { font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .timer-cue { margin: 10px 0 0; padding: 2px 0; padding-inline-start: 12px; border-inline-start: 3px solid var(--look); font: 500 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
+  .timer-paper .timer-cue { margin-top: 12px; }
+
+  /* THE REST SHEET (redesign stage 3b; Amir's pick "b", rest-sheet.png): a white half sheet from the bottom over a dimmed page. A handle (or a swipe down,
+     or a tap on the dim) folds it into the black session bar and the time keeps going (minimiseTimer()). Under the handle the ring in the exercise's
+     colour (--rk) with the clock in it, "Rest · of 2:30", the exercise and the set coming next; then −15 s · +15 s · I'm ready (the black one), the
+     games door, and one line saying how to fold it. In Guided the paper under it holds the set log (4) and the fold line goes. The hold screen
+     still draws itself from the shared .timer-* rules above. */
+  #timerOverlay { padding-top: 24px; background: rgba(15,16,21,.45); overscroll-behavior: contain; }
+  #timerOverlay .timer-band { flex: none; display: block; margin-top: auto; padding: 0 var(--g) calc(env(safe-area-inset-bottom, 0px) + 24px); border-radius: 28px 28px 0 0;
+    background: var(--row); color: var(--ink); box-shadow: 0 -12px 40px -12px rgba(0,0,0,.35); touch-action: pan-y; }
+  #timerOverlay:is(.has-log, .has-next, .has-tour) .timer-band { padding-bottom: 8px; }
+  #timerOverlay .timer-handle { display: block; width: 100%; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+  #timerOverlay .timer-handle i { display: block; width: 40px; height: 5px; margin: 19px auto 0; border-radius: 3px; background: var(--box); }
+  #timerOverlay.guided .timer-handle { pointer-events: none; }
+  #timerOverlay .timer-paper { flex: none; background: var(--row); }
+  #timerOverlay .timer-log { border-top: 1px solid var(--hair); }
+  #timerOverlay .timer-main { position: relative; display: flex; align-items: center; gap: 20px; padding-top: 8px; }
+  #timerOverlay .timer-ring { flex: none; width: 124px; height: 124px; margin: 0; }
+  #timerOverlay .timer-ring circle { stroke-width: 10; }
+  #timerOverlay .ring-bg { stroke: var(--sand); }
+  #timerOverlay .ring-progress { stroke: var(--rk, var(--k-str-f)); }
+  #timerOverlay .timer-display { font: 600 32px/1 'Barlow', sans-serif; letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--ink); }   /* display: the rest clock */
+  #timerOverlay .timer-display.warning { color: var(--look-ink); }
+  #timerOverlay .timer-info { flex: 1; min-width: 0; padding-inline-end: 40px; text-align: start; }
+  #timerOverlay .timer-eyebrow { display: block; text-align: start; font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
+  #timerOverlay .timer-label { color: var(--grey); }
+  #timerOverlay .timer-label::before { display: none; }
+  #timerOverlay .timer-of:not(:empty)::before { content: '\00B7\00A0'; }
+  #timerOverlay .timer-exercise-name { margin-top: 4px; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
+  #timerOverlay .timer-exercise-name:not(:empty)::before { content: none; }
+  #timerOverlay .timer-setline { margin-top: 4px; font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  #timerOverlay .timer-setline:empty { display: none; }
+  #timerOverlay .timer-sound { position: absolute; top: 0; inset-inline-end: 0; width: 44px; height: 44px; color: var(--ink); background: var(--sand); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  #timerOverlay .timer-controls { width: 100%; margin: 20px 0 0; gap: 8px; }
+  #timerOverlay .timer-ctrl-btn { min-height: 52px; border-radius: 999px; font: 600 var(--fs-body)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  #timerOverlay .timer-ctrl-btn.btn-add { flex: 1 1 0; background: var(--sand); color: var(--ink); box-shadow: none; }
+  #timerOverlay .timer-ctrl-btn.btn-start { flex: 1.5 1 0; min-height: 52px; background: var(--act); color: var(--act-on); box-shadow: none; font-weight: 700; }
+  #timerOverlay .timer-ctrl-btn.btn-close { width: 100%; min-height: 48px; margin: 10px 0 0; background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--box); }
+  #timerOverlay .timer-ctrl-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #timerOverlay .timer-fold-hint { display: flex; align-items: center; gap: 8px; margin: 16px 0 0; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  #timerOverlay .timer-fold-hint svg { flex: none; width: 20px; height: 20px; }
+  #timerOverlay.guided .timer-fold-hint { display: none; }
+  @media (max-height: 640px) { #timerOverlay .timer-ring { width: 96px; height: 96px; } #timerOverlay .timer-display { font-size: var(--fs-title); } }
+
   .rally-overlay { position: fixed; inset: 0; z-index: 105; display: none; overflow: hidden; background: #15161B;
     padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); overscroll-behavior: contain; user-select: none; -webkit-user-select: none; }
   .rally-overlay.visible { display: block; }
   body.is-demo .rally-overlay { top: var(--demo-h, 44px); }
-  /* Guided's rest: the ring gives up some height to the paper under the band, more on a short phone */
-  .timer-overlay.has-log .timer-ring, .timer-overlay.has-next .timer-ring, .timer-overlay.has-tour .timer-ring { width: 176px; height: 176px; margin-top: 0; }
-  .timer-overlay.has-log .timer-display, .timer-overlay.has-next .timer-display, .timer-overlay.has-tour .timer-display { font-size: 72px; }   /* display: the rest clock */
-  .timer-overlay.has-log .timer-controls, .timer-overlay.has-next .timer-controls, .timer-overlay.has-tour .timer-controls { margin: 16px 0 0; }
-  @media (max-height: 720px) {
-    .timer-overlay.has-log .timer-ring, .timer-overlay.has-next .timer-ring, .timer-overlay.has-tour .timer-ring { width: 140px; height: 140px; }
-    .timer-overlay.has-log .timer-display, .timer-overlay.has-next .timer-display, .timer-overlay.has-tour .timer-display { font-size: 58px; }   /* display: the rest clock */
-    .timer-overlay.has-log .timer-controls, .timer-overlay.has-next .timer-controls, .timer-overlay.has-tour .timer-controls { margin-top: 12px; }
-  }
-  @media (max-height: 620px) {   /* a 568-600 px phone: the log and the week's limits still come early on the screen */
-    .timer-overlay.has-log .timer-ring, .timer-overlay.has-next .timer-ring, .timer-overlay.has-tour .timer-ring { width: 104px; height: 104px; }
-    .timer-overlay.has-log .timer-display, .timer-overlay.has-next .timer-display, .timer-overlay.has-tour .timer-display { font-size: var(--fs-display); }
-    .timer-overlay.has-log .timer-top, .timer-overlay.has-next .timer-top { margin-bottom: 4px; }
-  }
-
   /* 4. The paper under the band, in Guided: the log of the set just done in the day's set-table look (white boxes edged --field,
      48 px keys, the selected key --mark; over target clay and under target steel, as before), the week's limits under the RPE
      keys, then one Next line. The list's timer has none of it, and its band fills the screen. */
@@ -8310,37 +8321,37 @@
 <button class="global-inbox is-off" id="global-inbox" type="button" onclick="openInbox()" aria-label="Inbox" title="Inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l2.4-7a1.6 1.6 0 0 1 1.5-1h10.2a1.6 1.6 0 0 1 1.5 1L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 13h5.2l1.2 2.4h5.2l1.2-2.4H21"/></svg><span class="gi-n" hidden></span></button>
 
 <!-- ═══ TIMER ═══ -->
-<!-- The rest timer is a focus screen (Centre Court, 2026-10-13): a green band with the sound icon top left, ✕ top right, the
-     eyebrow, the ring and its controls; in Guided the paper under it holds the log of the set just done and a Next line.
-     ✕ calls closeTimer(), as the bottom Close/Skip → did; in Guided the Skip → button stays on the band. -->
-<div class="timer-overlay" id="timerOverlay">
-  <div class="timer-band">
-    <div class="timer-top">
+<!-- The rest timer is a half sheet from the bottom (redesign stage 3b): the ring in the exercise's colour, what is resting and what comes next,
+     −15 s · +15 s · I'm ready, the games door. In Guided the paper under it holds the log of the set just done and a Next line, and I'm ready
+     (or Skip →) moves on. closeTimer() ends it; minimiseTimer() folds it into the session bar. -->
+<div class="timer-overlay" id="timerOverlay" onclick="if(event.target===this)minimiseTimer()">
+  <div class="timer-band" role="dialog" aria-label="Rest">
+    <!-- Stage 3b (Amir's pick "b", rest-sheet.png): the rest is a half sheet from the bottom. Its handle (or a swipe down) folds it into the black session bar,
+         and the time keeps going. The ring takes the exercise's kind colour (showTimer() sets --rk). -->
+    <button type="button" class="timer-handle" id="timerHandle" onclick="minimiseTimer()" aria-label="Fold the rest. It keeps running"><i aria-hidden="true"></i></button>
+    <div class="timer-main">
+      <div class="timer-ring">
+        <svg viewBox="0 0 220 220">
+          <circle class="ring-bg" cx="110" cy="110" r="100"/>
+          <circle class="ring-progress" id="ringProgress" cx="110" cy="110" r="100" stroke-dasharray="628" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-inner"><div class="timer-display" id="timerDisplay">2:00</div></div>
+      </div>
+      <div class="timer-info">
+        <div class="timer-eyebrow"><span class="timer-label">Rest</span> <span class="timer-of" id="timerOf"></span></div>
+        <div class="timer-exercise-name" id="timer-exercise-name"></div>
+        <div class="timer-setline" id="timerSetLine"></div>
+      </div>
       <button type="button" class="timer-sound" id="timerSoundBtn" onclick="toggleRestSound()" aria-pressed="true" aria-label="Sound on" title="Sound on">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19z"/><g class="tsnd-on"><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18.4 6.2a8.2 8.2 0 0 1 0 11.6"/></g><g class="tsnd-off"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg>
       </button>
-      <div class="timer-eyebrow"><span class="timer-label">Rest</span> <span class="timer-exercise-name" id="timer-exercise-name"></span></div>
-      <div class="timer-tr">
-        <!-- Minimise (Amir, 2026-11-02): the rest keeps running in a bar at the foot of every screen (#restMini). The list's rests only. -->
-        <button type="button" class="timer-min" id="timerMinBtn" onclick="minimiseTimer()" aria-label="Minimise the rest. It keeps running" title="Minimise">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>
-        </button>
-        <button type="button" class="timer-x" id="timerXBtn" onclick="closeTimer()" aria-label="Close the rest timer">✕</button>
-      </div>
-    </div>
-    <div class="timer-ring">
-      <svg viewBox="0 0 220 220">
-        <circle class="ring-bg" cx="110" cy="110" r="100"/>
-        <circle class="ring-progress" id="ringProgress" cx="110" cy="110" r="100" stroke-dasharray="628" stroke-dashoffset="0"/>
-      </svg>
-      <div class="timer-inner"><div class="timer-display" id="timerDisplay">2:00</div></div>
     </div>
     <div class="timer-controls">
       <button class="timer-ctrl-btn btn-add" onclick="addTimerSeconds(-15)" aria-label="Take 15 seconds off the rest">&minus;15 s</button>
       <button class="timer-ctrl-btn btn-add" onclick="addTimerSeconds(15)" aria-label="Add 15 seconds to the rest">+15 s</button>
       <button class="timer-ctrl-btn btn-start" id="startStopBtn" onclick="closeTimer()" aria-label="I'm ready. End the rest now">I'm ready</button>
     </div>
-    <!-- Guided Mode only (showTimer() unhides it): moves on to the next set, as ✕ does. -->
+    <!-- Guided Mode only (showTimer() unhides it): moves on to the next set, as I'm ready does. -->
     <button class="timer-ctrl-btn btn-close" id="timerCloseBtn" onclick="closeTimer()" hidden>Skip →</button>
     <!-- The rest games: one door, and a shelf with a row per game (toggleRestGames() / openRestGame()). A game stops when the rest does. -->
     <button type="button" class="timer-play" id="timerPlayBtn" aria-expanded="false" aria-controls="timerGames" onclick="toggleRestGames()"><span class="tp-ball" aria-hidden="true"></span>Play while you rest</button>
@@ -8356,6 +8367,7 @@
       <div class="tgs-next" id="timerGetNext"></div>
       <p class="timer-cue" id="timerGetCue" hidden></p>
     </div>
+    <p class="timer-fold-hint" id="timerFoldHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg><span>Swipe down to keep training. The time keeps going.</span></p>
   </div>
   <div class="timer-paper">
     <!-- Guided Mode only: describe the set just done while resting (stepAfterDone). -->
@@ -10878,14 +10890,14 @@ const ONB_TEXT = {
   // Worded for the row it sits under: no weight for a bodyweight move, no reps for a hold. In Guided the set is done with its own big button.
   set: (row, guided) => {
     const wt = row.querySelector('.ex-set-wbox') && row.querySelector('.ex-set-wbox').offsetParent;
-    return (guided ? (wt ? 'Weight in, then tap <b>Done · Start Rest ✓</b>.' : 'Set done? Tap <b>Done · Start Rest ✓</b>.')
+    return (guided ? (wt ? 'Weight in, then tap <b>Done · start rest ✓</b>.' : 'Set done? Tap <b>Done · start rest ✓</b>.')
       : (wt ? 'Weight in, set done: tap the <b>circle</b>.' : 'Set done? Tap the <b>circle</b>.'))
       + ' One tap means done as written.' + (row.querySelector('.ex-set-reps') ? ' Different reps? Type them first.' : '');
   },
   // A course buyer gets no next cycle written by Amir, so the promise is left off for them (the new-customer walk, 2026-12-07).
   rpe: () => 'How hard was that set? <b>10</b>: not one more rep. <b>8</b>: two left.' + (courseEdition() ? '' : ' I read every effort when I write your next cycle.'),
-  rest: guided => 'Your rest is timed. Wait for the beep, or tap <b>' + (guided ? 'Skip →' : '✕') + '</b> when you\'re ready.',
-  home: () => 'Need your phone? <b>← Home</b> keeps the clock running. Come back and finish when you\'re done.',
+  rest: guided => 'Your rest is timed. Wait for the beep, or tap <b>' + (guided ? 'Skip →' : 'I\'m ready') + '</b> when you\'re ready.',
+  home: () => 'Need your phone? <b>Back to overview</b> keeps the clock running. Come back and finish when you\'re done.',
   // Each tab, once, in what it really holds.
   tab_plan: () => 'This is your cycle: the weeks, your records and your weight. Come back after a session and it fills in.',
   tab_library: () => 'Workouts to train, the Playbook to read, and every exercise with how to do it. Your own programme stays on Home.',
@@ -10957,7 +10969,7 @@ function onbTarget(k, ctx, day, content, t, o) {
   if (ctx === 'rest') {
     const guided = typeof timerOnComplete !== 'undefined' && !!timerOnComplete;
     if (k === 'rpe') { const tl = $('timerLog'), r = tl && !tl.hidden && tl.querySelector('.tl-rpe'); return r ? { at: tl, ring: r, args: [] } : null; }
-    if (k === 'rest') { const b = guided ? $('timerCloseBtn') : $('timerXBtn'), p = q($('timerOverlay'), '.timer-paper'); return b && !b.hidden && p ? { at: p, ring: b, where: 'prepend', args: [guided], sig: guided ? 'g' : 'l', nn: !guided } : null; }
+    if (k === 'rest') { const b = guided ? $('timerCloseBtn') : $('startStopBtn'), p = q($('timerOverlay'), '.timer-paper'); return b && !b.hidden && p ? { at: p, ring: b, where: 'prepend', args: [guided], sig: guided ? 'g' : 'l', nn: !guided } : null; }
     return null;
   }
   if (ctx === 'guided') {
@@ -10966,22 +10978,22 @@ function onbTarget(k, ctx, day, content, t, o) {
     const row = currentStepRow();
     if (!row) return null;
     if (k === 'rpe') { const r = !item.circuit && row.classList.contains('rpe-open') && row.querySelector('.ex-set-rpe'); return r ? { at: row, ring: r, args: [] } : null; }
-    if (k === 'set' && !item.circuit && !stepDone(item)) { const b = q($('step-footer'), '.step-primary-btn'); return b ? { at: row, ring: b, args: [row, true], sig: 'g', nn: true } : null; }
+    if (k === 'set' && !item.circuit && !stepDone(item)) { const b = q($('step-footer'), '.step-primary-btn'); return b ? { at: $('gsSet') || row, ring: b, args: [row, true], sig: 'g', nn: true } : null; }
     return null;
   }
   if (ctx === 'day') {
     const openCard = '.checklist-item:not(.collapsed) ', bar = $('timer-' + day);
     if (k === 'bar') {
       if (!bar || (t && (t.finished || t.sessionStart))) return null;
-      const b = q(bar, '.session-timer-btn:not(.guided)'), g = !!q(bar, '.session-timer-btn.guided');   // Start; the switch under it only where there are sets
+      const b = q(bar, '.session-timer-btn'), g = !!q(content, '.dv-aux .dv-sw');   // Start; the switch under it only where there are sets
       return b ? { at: bar, ring: b, args: [g], sig: g ? 'g' : 's' } : null;
     }
     if (k === 'set') { const row = q(content, openCard + '.ex-set-row.live'), c = q(row, '.ex-set-check'); return c ? { at: row, ring: c, args: [row, false] } : null; }
     if (k === 'rpe') { const row = q(content, openCard + '.ex-set-row.rpe-open'), r = q(row, '.ex-set-rpe'); return r ? { at: row, ring: r, args: [] } : null; }
     if (k === 'home') {
       if (!bar || !bar.classList.contains('slim') || !o.set) return null;
-      const b = q(bar, '.session-timer-leave');
-      return b ? { at: bar, ring: b, args: [] } : null;
+      const b = q($('day-view-card'), '.day-view-back');
+      return b ? { at: $('day-view-card'), ring: b, args: [] } : null;
     }
     return null;
   }
@@ -12910,21 +12922,26 @@ function renderHome() {
     html += `<section class="rdy" id="rdy-${day.id}" data-day="${day.id}" hidden></section>`;
     const limits = weekLimitsHTML(cur, day);   // this week's cap and sets fewer, the bar's last row (renderTimer() keeps it current)
     html += `<div class="session-timer${limits ? ' has-week' : ''}" id="timer-${day.id}" data-day="${day.id}">
-      <button type="button" class="session-timer-leave" onclick="closeDayView()" aria-label="Home (the session keeps running)"><span aria-hidden="true">←</span><span class="stl-txt">Home</span></button>
       <div class="session-timer-body">
         <div class="session-timer-label">Ready when you are</div>
         <div class="session-timer-time">00:00</div>
+        <button type="button" class="stb-rest-clock" hidden onclick="restoreTimer()" aria-label="Open the rest timer"><span class="src-k">Rest</span><span class="src-t"></span></button>
       </div>
+      <div class="stb-sets"><b class="stb-sets-t">0 of 0 sets</b>
+        <div class="stb-prog" role="progressbar" aria-label="Sets done in this session" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div>
       <div class="session-timer-actions">
         <button type="button" class="session-timer-btn" data-sym="play" onclick="toggleSessionTimer('${day.id}')"><span class="stb-w">Start</span><span class="stb-g" aria-hidden="true">${playMark(10, 12)}</span></button>
-        ${hasStandard ? `<button type="button" class="session-timer-btn guided" onclick="openGuided('${day.id}')"><span class="stb-gl">Guided<span class="stb-g" aria-hidden="true">${playMark(10, 12)}</span></span><small class="stb-sub">One set at a time</small></button>` : ''}
-        <a class="session-timer-ask" href="#" target="_blank" rel="noopener" onclick="this.href=askAmirUrl('${day.id}')">${WA_ICON}<span class="sta-txt">Ask Amir</span></a>
-        <i class="session-timer-sep" aria-hidden="true"></i>
-        <button type="button" class="session-timer-reset" hidden onclick="armedTap(this, 'Reset?', () => resetDay('${day.id}'))">Reset</button>
-        <button type="button" class="session-timer-finish" hidden onclick="armedTap(this, 'Stop here?', () => finishEarlyFromBar('${day.id}'))">Stop here</button>
+        <button type="button" class="stb-rest" onclick="barRest('${day.id}')" aria-label="Rest timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.8l2.4 1.4M9.5 3h5"/></svg></button>
       </div>
-      <button type="button" class="session-timer-more" aria-expanded="false" aria-label="More: Pause, ${hasStandard ? 'Guided, ' : ''}Reset, Stop here and Ask Amir" onclick="toggleBarMore('${day.id}')">⋯</button>
-      <div class="stb-prog" role="progressbar" aria-label="Sets done in this session" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+      <button type="button" class="session-timer-more" aria-haspopup="menu" aria-expanded="false" aria-label="More: Pause, ${hasStandard ? 'One set at a time, ' : ''}Ask Amir, Stop here and Reset" onclick="toggleBarMore('${day.id}')"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg></button>
+      <div class="stb-menu" role="menu">
+        <button type="button" class="stbm-i stbm-pause" role="menuitem" onclick="barPause('${day.id}')"><svg class="i-ps" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg><svg class="i-pl" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg><span class="stbm-pt">Pause</span></button>
+        ${hasStandard ? `<button type="button" class="stbm-i dv-sw" role="switch" aria-checked="${guidedPref()}" onclick="barGuided('${day.id}')"><i aria-hidden="true"></i><span>One set at a time</span></button>` : ''}
+        <a class="stbm-i session-timer-ask" role="menuitem" href="#" target="_blank" rel="noopener" onclick="this.href=askAmirUrl('${day.id}')">${WA_ICON}<span class="sta-txt">Ask Amir</span></a>
+        <i class="stbm-line" aria-hidden="true"></i>
+        <button type="button" class="stbm-i stbm-red session-timer-finish" role="menuitem" hidden onclick="armedTap(this, 'Tap again to stop here', () => finishEarlyFromBar('${day.id}'))">Stop here</button>
+        <button type="button" class="stbm-i stbm-red session-timer-reset" role="menuitem" hidden onclick="armedTap(this, 'Tap again to clear today\u2019s sets', () => resetDay('${day.id}'))">Reset</button>
+      </div>
       ${limits}
     </div>`;
     html += `<div class="dv-aux">${hasStandard ? `<button type="button" class="dv-sw" role="switch" aria-checked="${guidedPref()}" onclick="toggleGuidedPref()"><i aria-hidden="true"></i><span>One set at a time</span></button>` : '<span></span>'}${somethingWrongHTML(day)}</div>`;
@@ -12976,6 +12993,16 @@ function renderHome() {
     // rows build the same link at tap time and the note typed in the box comes along (sessionWaUrl()).
     const sessionWa = waInlineHtml(coachWhatsAppUrl('About Day ' + day.id + ': '), 'Ask me on WhatsApp', 'Pain, a swap, a question: I answer there, not in the app. Your note comes along.', 'this.href=sessionWaUrl(\'' + day.id + '\')');
     html += `<div class="session-confirm" id="confirm-${day.id}">
+      <!-- The finish screen (redesign stage 3b, finish-screen.png): the day's own picture in the Wide 2:1 box, a tick half on it, the
+           day's name small, "Day N done" big and the numbers. Shown only when the card is ready (every set ticked, or Stop here taken):
+           refreshConfirmCard() writes the heading and the tiles. -->
+      <div class="fin-top">
+        <div class="fin-art"><img alt="" aria-hidden="true" loading="lazy" decoding="async" src="${dayArtSrc(day)}" onerror="dayImgError(this)"></div>
+        <div class="fin-tick" aria-hidden="true">✓</div>
+        <div class="fin-name">${esc(day.title || '')}</div>
+        <h2 class="fin-h"></h2>
+        <div class="fin-tiles"></div>
+      </div>
       <div class="confirm-body">
         <div class="confirm-top"><span class="confirm-text">In progress</span><span class="confirm-count"></span></div>
         <div class="confirm-bar" aria-hidden="true"><i></i></div>
@@ -12986,13 +13013,13 @@ function renderHome() {
       <div class="confirm-earn" aria-live="polite"></div>
       <div class="finish-rate">
         <div class="complete-rpe">
-          <div class="complete-rpe-label">Session effort</div>
-          <div class="complete-rpe-hint">1 = very easy · 10 = maximum effort</div>
+          <div class="complete-rpe-label">How hard was that session?</div>
           <div class="complete-rpe-buttons" data-key="${sRpeKey}">
             ${[1,2,3,4,5,6,7,8,9,10].map(n =>
               `<button type="button" class="complete-rpe-btn" data-rpe="${n}" aria-label="Session rating ${n} of 10">${n}</button>`
             ).join('')}
           </div>
+          <div class="complete-rpe-hint"><span>1 = very easy</span><span>10 = maximum effort</span></div>
         </div>
         <div class="complete-note">
           <div class="complete-note-label">Anything for Amir?</div>
@@ -13010,6 +13037,7 @@ function renderHome() {
       <div class="complete-art" id="complete-art-${day.id}" hidden aria-hidden="true"></div>
       <div class="complete-emoji">✓</div>
       <div class="complete-title">${esc(day.completionTitle)}</div>
+      <div class="complete-dur" id="dur-${day.id}" hidden></div>
       <div class="complete-sub">${esc(day.completionMessage)}</div>
       <div class="complete-by"><span class="complete-earn" id="earn-${day.id}" hidden aria-live="polite"></span>${WN_SIG}<span class="wn-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span></div>
       <!-- Highlight Reel (2026-10-17): a New best or a Retest beaten in this session, each with Share (paintWinBand()) -->
@@ -26496,14 +26524,9 @@ function refreshConfirmCard(day, status) {
   card.querySelector('.confirm-text').textContent =
     isFull ? `All done with Day ${day}` : early ? `Stopping Day ${day} here` : 'In progress';
   // The words count sets only (Love All B30): warm-up rows (.is-prep) are units in done/total, which decide Partial and pay, but are not sets.
-  let pd = 0, pt = 0;
-  document.querySelectorAll(`.is-prep[data-day="${day}"]`).forEach(c => {
-    const n = parseInt(c.dataset.sets, 10) || 0;
-    if (c.classList.contains('round-group') || !n) { pt += 1; pd += c.classList.contains('checked') ? 1 : 0; return; }
-    pt += n; pd += loadSetLog(logNameOf(c), n, day).filter(s => s.d).length;
-  });
-  const sd = Math.max(0, done - pd), st = Math.max(0, total - pt);
+  const { sd, st } = setCountsOf(day, status);
   card.querySelector('.confirm-count').textContent = `${sd} of ${st} sets` + (!ready && st > 0 && sd >= st ? ', warm-up left' : '');
+  if (ready) paintFinishTop(card, day, isFull, sd, st);
   card.querySelector('.confirm-bar i').style.width = (total ? Math.round(done / total * 100) : 0) + '%';
   const missEl = card.querySelector('.confirm-missing');
   const why = early ? earlyWhyOf(day) : '';
@@ -26532,6 +26555,34 @@ function refreshConfirmCard(day, status) {
   paintFinishBtn(day, status);   // the bar's Finish early (under ⋯) goes when the card is ready or early
 }
 
+// The kg a day has lifted so far: every ticked set's weight times its reps, kg as kg, lb converted, plates left out (a stack is not a weight).
+// Rounded to the nearest kg. Read from the set logs, so it is the same number the day's rows show.
+function dayLiftedKg(day) {
+  let kg = 0;
+  document.querySelectorAll(`.checklist-item[data-day="${day}"][data-sets]`).forEach(c => {
+    if (c.classList.contains('round-group')) return;
+    loadSetLog(logNameOf(c), parseInt(c.dataset.sets, 10) || 1, day).forEach(x => {
+      if (!x || !x.d) return;
+      const w = weightOf(x.w), reps = parseFloat(String(x.n || '').replace(',', '.'));
+      if (!(w.n > 0) || !(reps > 0) || w.unit === 'plates') return;
+      kg += w.n * (w.unit === 'lb' ? 0.45359237 : 1) * reps;
+    });
+  });
+  return Math.round(kg);
+}
+// The finish screen's heading and number tiles: minutes (the session clock), sets, kg lifted. A tile with nothing to say is left out,
+// so a day with no weights shows two. Records are not here: they are filed when Done is tapped (collectWins()), so they show on the
+// finished card's bands.
+function paintFinishTop(card, day, isFull, sd, st) {
+  const h = card.querySelector('.fin-h'), tiles = card.querySelector('.fin-tiles');
+  if (!h || !tiles) return;
+  const ms = timerElapsedMs(day), min = Math.round(ms / 60000), kg = dayLiftedKg(day);
+  h.textContent = isFull ? 'Day ' + day + ' done' : 'Stopped at ' + sd + ' of ' + st + ' sets';
+  card.querySelector('.fin-tick').hidden = !isFull;
+  const t = [[min > 0 ? String(min) : '', 'min'], [st > 0 ? sd + '/' + st : '', 'sets'], [kg > 0 ? kg.toLocaleString('en') : '', 'kg lifted']].filter(x => x[0]);
+  const html = t.map(x => `<div class="fin-tile"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  if (tiles.dataset.h !== html) { tiles.innerHTML = html; tiles.dataset.h = html; }
+}
 // What is still to log on a day (refreshConfirmCard()'s Still to log), in the day's order: [{ card, name, lines, set }], `set` the
 // first set to open at. Optional (a red day) and skipped (sore) work is never missing. Plain words: "Sets 3 and 4 not ticked",
 // "No weight on set 2", "No effort on sets 1 and 2", "Round 2 not ticked", "No effort on round 1", "Not ticked".
@@ -26781,7 +26832,7 @@ function foldWhenDone(card, openStrips) {
 function scrollFinishCard(card) {
   if (!card) return;
   const y0 = window.scrollY;
-  if (!card.querySelector('.cf-moves')) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (!card.querySelector('.cf-moves') && card.getBoundingClientRect().height <= window.innerHeight - 16) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }   // a card taller than the phone (the picture, the tiles, Still to log) slides too: Done wins
   let y1 = y0;
   try {
     card.scrollIntoView({ behavior: 'instant', block: 'center' });
@@ -26828,6 +26879,7 @@ function updateProgress(day) {
   const pct = done / total * 100;
   const vFill = document.getElementById('v-fill');
   if (vFill) vFill.style.width = pct + '%';
+  paintBarSets(day);
   const line = document.querySelector('#timer-' + day + ' .stb-prog');
   if (line) { line.firstElementChild.style.width = pct + '%'; line.setAttribute('aria-valuenow', String(Math.round(pct))); }
 
@@ -26968,6 +27020,9 @@ function renderTimer(day) {
     labelEl.textContent = 'Ready when you are';
   }
   el.classList.toggle('long', timeEl.textContent.length > 5);
+  const pm = el.querySelector('.stbm-pause');   // ⋯'s first row says what the bar's round button does
+  if (pm) { pm.querySelector('.stbm-pt').textContent = running ? 'Pause' : 'Resume'; pm.classList.toggle('is-play', !running); }
+  paintBarSets(day);
   paintResetBtn(day);
   // The week's limits row, from the cycle as it is now: an app left open across a week boundary redraws it here.
   const dayObj = ((DATA && DATA.workouts && DATA.workouts.days) || []).find(d => String(d.id) === String(day));
@@ -27036,6 +27091,54 @@ function askAmirUrl(day) {
 }
 window.askAmirUrl = askAmirUrl;
 window.toggleBarMore = toggleBarMore;
+// A tap anywhere else closes ⋯ (the menu is a small sheet over the page, not a row of the bar any more).
+document.addEventListener('pointerdown', e => {
+  const open = document.querySelector('.session-timer.open');
+  if (open && !(e.target.closest && e.target.closest('.stb-menu, .session-timer-more'))) foldBarMore(open);
+}, true);
+// ⋯ → Pause / Resume.
+function barPause(day) {
+  foldBarMore(document.getElementById('timer-' + day));
+  toggleSessionTimer(day);
+}
+// ⋯ → One set at a time: this phone's switch, and turned on in a session already under way it opens right now.
+function barGuided(day) {
+  toggleGuidedPref();
+  if (guidedPref()) { foldBarMore(document.getElementById('timer-' + day)); openGuided(day); }
+}
+// The bar's Rest: the rest sheet for the card in use (the Rest button's own seconds), or the one already running folded in the bar.
+function barRest(day) {
+  if (timerMini) { restoreTimer(); return; }
+  const ov = document.getElementById('timerOverlay');
+  if (ov && ov.classList.contains('visible')) return;
+  const inDay = c => c && c.isConnected && c.closest('#day' + day);
+  const card = (inDay(_lastCard) && (cardDetail(_lastCard) || _lastCard).querySelector('.rest-btn')) ? _lastCard
+    : [...document.querySelectorAll('#day' + day + ' .checklist-item:not(.collapsed)')].find(c => (cardDetail(c) || c).querySelector('.rest-btn'))
+      || [...document.querySelectorAll('#day' + day + ' .checklist-item')].find(c => (cardDetail(c) || c).querySelector('.rest-btn'));
+  const btn = card ? (cardDetail(card) || card).querySelector('.rest-btn') : null;
+  const parsed = btn ? parseInt(btn.getAttribute('data-rest'), 10) : NaN;
+  const secs = Number.isFinite(parsed) && parsed > 0 ? parsed : 120;
+  const nm = card && card.querySelector('.item-name') ? card.querySelector('.item-name').textContent.trim() : '';
+  openRest(secs, nm, card ? { card, circuit: !!(btn && btn.dataset.circuit === '1') || card.classList.contains('round-group'),
+    test: !!(btn && btn.dataset.test === '1') && inRetestWindow() } : null);
+}
+// "5 of 16 sets" on the bar: the same count the finish card gives (warm-up rows are units, not sets: refreshConfirmCard()).
+function setCountsOf(day, status) {
+  status = status || getDayCompletion(day);
+  let pd = 0, pt = 0;
+  document.querySelectorAll(`.is-prep[data-day="${day}"]`).forEach(c => {
+    const n = parseInt(c.dataset.sets, 10) || 0;
+    if (c.classList.contains('round-group') || !n) { pt += 1; pd += c.classList.contains('checked') ? 1 : 0; return; }
+    pt += n; pd += loadSetLog(logNameOf(c), n, day).filter(s => s.d).length;
+  });
+  return { sd: Math.max(0, status.done - pd), st: Math.max(0, status.total - pt) };
+}
+function paintBarSets(day) {
+  const t = document.querySelector('#timer-' + day + ' .stb-sets-t');
+  if (!t) return;
+  const c = setCountsOf(day), txt = c.sd + ' of ' + c.st + ' sets';
+  if (t.textContent !== txt) t.textContent = txt;
+}
 // While a session is on in the open day, the tab bar hides (body.session-on): ← Home in the
 // bar, or the phone's Back, is the way out, and the clock keeps running. Mid-session the two
 // bars covered 26% of an iPhone SE screen; the slim bar alone makes it 9%.
@@ -27932,6 +28035,8 @@ function paintSendStatus(day) {
   paintRateFold(day);   // a reload, a reset or a synced change: the "Your rating" row's line says what is saved
   const upd = document.querySelector(`#complete-${day} .send-session-btn`);
   if (upd) upd.hidden = true;
+  const dur = document.getElementById('dur-' + day), durMs = timerElapsedMs(day);
+  if (dur) { dur.hidden = !(durMs >= 60000); if (!dur.hidden) dur.textContent = 'Session duration ' + fmtClock(durMs); }   // the finished card's second line
   if (window.IS_DEMO) {
     el.className = 'send-session-status';
     el.innerHTML = 'Demo only: in the real app this goes straight to your coach. <a href="/form.html">Apply to get yours →</a>';
@@ -27951,7 +28056,7 @@ function paintSendStatus(day) {
     el.className = 'send-session-status';
     el.textContent = 'Sending to your coach…';
   } else if (pend || recWait) {
-    el.className = 'send-session-status pending';
+    el.className = 'send-session-status pending' + (pend && pend.err === 'http' ? ' err' : '');
     el.innerHTML = pend && pend.err === 'http'
       ? 'Saved on your phone. It didn’t reach your coach yet. <button type="button" class="send-retry" onclick="flushOutbox()">Try again</button>'
       : 'Saved on your phone. It goes to your coach when you have signal.';
@@ -30965,7 +31070,7 @@ function restNextOfCard(card) {
       const i = loadSetLog(logNameOf(c), total, day).findIndex((s, k) => k < need && !s.d);
       return i < 0 ? null : { no: i + 1, total: need };
     };
-    const mk = (c, s) => ({ name: nm(c), exId: c.dataset.exid || '', circuit: circuit(c), no: s ? s.no : 0, total: s ? s.total : 0 });
+    const mk = (c, s) => ({ name: nm(c), exId: c.dataset.exid || '', circuit: circuit(c), no: s ? s.no : 0, total: s ? s.total : 0, card: c });
     const struck = card.classList.contains('rd-skip');
     const mine = struck ? null : openSet(card);
     if (mine && mine.no > 1) return mk(card, mine);
@@ -31079,12 +31184,12 @@ function showTimer(secs, name, onComplete, ctx) {
   timerCtx = ctx || null;
   timerOnComplete = onComplete;
   document.getElementById('timer-exercise-name').textContent = name;
-  // ✕ (top right) is the list's Close and Guided's Skip → alike: both call closeTimer(), which in Guided moves on. Guided keeps
-  // its Skip → button on the band (it moves on, it is not only a close); the list has no bottom button any more.
+  // I'm ready ends a list's rest; Guided keeps its Skip → under the controls (it moves on, it is not only an end).
   const skip = document.getElementById('timerCloseBtn');
   if (skip) skip.hidden = !onComplete;
-  const xBtn = document.getElementById('timerXBtn');
-  if (xBtn) xBtn.setAttribute('aria-label', onComplete ? 'Skip the rest' : 'Close the rest timer');
+  const of = document.getElementById('timerOf');
+  if (of) of.textContent = 'of ' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
+  paintRestHead(!!onComplete);
   // The set-log panel belongs to Guided Mode's rest only; the manual Rest button never shows it.
   const tl = document.getElementById('timerLog');
   if (tl) { tl.hidden = !(onComplete && tl.dataset.ready === '1'); tl.dataset.ready = ''; }
@@ -31092,7 +31197,9 @@ function showTimer(secs, name, onComplete, ctx) {
   foldRestGames();   // every new rest opens with the shelf shut
   const ov = document.getElementById('timerOverlay');
   hideRestMini();   // a new rest always opens whole
-  ov.classList.toggle('guided', !!onComplete);   // Guided's rest has no Minimise
+  const kd = timerCtx && timerCtx.card && /\bk-(str|pow|cond|rec|hab)\b/.exec(timerCtx.card.className);
+  ov.style.setProperty('--rk', kd ? 'var(--k-' + kd[1] + '-f)' : '');   // the ring takes the exercise's kind colour
+  ov.classList.toggle('guided', !!onComplete);   // Guided's rest has no fold
   ov.classList.toggle('has-log', !!(tl && !tl.hidden));
   ov.classList.toggle('has-next', nextShown);
   ov.classList.add('visible');
@@ -31102,20 +31209,46 @@ function showTimer(secs, name, onComplete, ctx) {
   paintHints(timerCtx && timerCtx.card ? timerCtx.card.dataset.day : STEP ? STEP.day : null);   // the tour: the rest, and Guided's effort keys
 }
 
-// ── Minimise (Amir, 2026-11-02: "add a minimise function to rest timer, so the athlete can minimise the rest, and check other training
-// without losing rest time") ──
-// The overlay goes, the clock does not: nothing here touches timerEndsAt, so the bar, the beep at zero, Serve Clock and the phone's
-// notification all keep the one clock. A tap on the bar opens the rest timer as it was. At zero the bar says Go and goes with the rest
-// (timerDone() → closeTimer()). A game open on the rest closes (it lives on the overlay). The list's rests only: Guided has none.
+// What the sheet says next to the ring besides the exercise: the set that comes after this rest and its reps, "Set 3 of 4 · 8 reps" (the next
+// exercise's name too when the next set is another one's). Guided reads its own step list, the list reads the card the Rest button belongs to
+// (restNextOfCard()). Nothing known: no line.
+function paintRestHead(guided) {
+  const el = document.getElementById('timerSetLine');
+  if (!el) return;
+  let nx = null;
+  try {
+    if (guided && STEP) { const n = STEP.seq[STEP.pos + 1]; if (n && !n.group) nx = { name: n.name, no: n.circuit ? 0 : n.setI + 1, total: n.total, card: n.card, circuit: !!n.circuit }; }
+    else if (!guided && timerCtx && timerCtx.card) nx = restNextOfCard(timerCtx.card);
+  } catch (e) { nx = null; }
+  const here = (document.getElementById('timer-exercise-name') || {}).textContent || '';
+  const parts = [];
+  if (nx) {
+    if (nx.name && nx.name !== here) parts.push(nx.name);
+    if (!nx.circuit && nx.no) parts.push('Set ' + nx.no + ' of ' + nx.total);
+    const reps = nx.card && !nx.circuit ? String(nx.card.dataset.reps || '').trim() : '';
+    if (reps && nx.no) parts.push(reps + ' reps');
+  }
+  el.textContent = parts.join(' · ');
+}
+
+// ── Fold the rest into the session bar (Amir, 2026-11-02: "add a minimise function to rest timer, so the athlete can minimise the rest, and
+// check other training without losing rest time"; stage 3b: the sheet folds, the black bar shows the countdown) ──
+// The sheet goes, the clock does not: nothing here touches timerEndsAt, so the bar, the beep at zero, Serve Clock and the phone's
+// notification all keep the one clock. The black session bar of the open day swaps its clock for the rest's countdown, and a tap on it opens
+// the sheet again. Where there is no such bar (a Library workout, or the athlete went Home) the small black pill (#restMini) does the same.
+// At zero it says Go and goes with the rest (timerDone() → closeTimer()). A game open on the rest closes (it lives on the sheet). The list's
+// rests only: Guided has none.
+function restBar() {
+  const dv = document.getElementById('day-view');
+  return dv && !dv.hidden ? dv.querySelector('.day-content.active .session-timer.slim') : null;
+}
 function minimiseTimer() {
   const ov = document.getElementById('timerOverlay');
   if (!ov.classList.contains('visible') || timerOnComplete) return;
   closeRestGames(); foldRestGames();
   ov.classList.remove('visible');
   timerMini = true;
-  const bar = document.getElementById('restMini');
   document.getElementById('restMiniName').textContent = document.getElementById('timer-exercise-name').textContent;
-  bar.hidden = false;
   paintRestMini();
   clearInterval(_restMiniPos); _restMiniPos = setInterval(placeRestMini, 400);   // the tab bar comes and goes as the athlete moves about
   if (navigator.vibrate) navigator.vibrate(6);
@@ -31126,15 +31259,19 @@ function restoreTimer() {
   document.getElementById('timerOverlay').classList.add('visible');
   if (timerRunning) timerTick(); else updateTimerDisplay();
   syncRestDoor();
-  const x = document.getElementById('timerMinBtn'); if (x) x.focus({ preventScroll: true });
+  const x = document.getElementById('timerHandle'); if (x) x.focus({ preventScroll: true });
 }
 function hideRestMini() {
   timerMini = false;
   clearInterval(_restMiniPos); _restMiniPos = null;
   const bar = document.getElementById('restMini');
   if (bar) bar.hidden = true;
+  document.querySelectorAll('.session-timer.resting').forEach(b => {
+    b.classList.remove('resting');
+    const rc = b.querySelector('.stb-rest-clock'); if (rc) rc.hidden = true;
+  });
 }
-// The bar sits above whatever is fixed to the foot of the screen: the tab bar when it shows, else the phone's own edge.
+// The pill sits above whatever is fixed to the foot of the screen: the tab bar when it shows, else the phone's own edge.
 function placeRestMini() {
   const bar = document.getElementById('restMini');
   if (!bar || bar.hidden) return;
@@ -31146,17 +31283,43 @@ function placeRestMini() {
 }
 function paintRestMini() {
   if (!timerMini) return;
-  const bar = document.getElementById('restMini'), t = document.getElementById('restMiniTime');
-  if (!bar || !t) return;
+  const pill = document.getElementById('restMini'), t = document.getElementById('restMiniTime');
+  if (!pill || !t) return;
   const left = timerRunning ? timerLeft() : timerRemaining, go = !timerRunning && timerGoTimeout;
   const clock = go ? 'Go' : Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+  const warn = !!go || (timerRunning && left <= 10);
+  const word = timerRunning || go ? 'Rest' : 'Paused';
+  const label = go ? 'Rest over. Go' : `Rest ${timerRunning ? '' : 'paused, '}${left} seconds left. Tap to open the rest timer`;
+  const bar = restBar(), rc = bar && bar.querySelector('.stb-rest-clock');
+  document.querySelectorAll('.session-timer.resting').forEach(b => { if (b !== bar) { b.classList.remove('resting'); const x = b.querySelector('.stb-rest-clock'); if (x) x.hidden = true; } });
+  if (rc) {
+    pill.hidden = true;
+    bar.classList.add('resting'); rc.hidden = false;
+    rc.querySelector('.src-t').textContent = clock;
+    rc.querySelector('.src-k').textContent = word;
+    rc.classList.toggle('warn', warn);
+    rc.setAttribute('aria-label', label);
+    return;
+  }
+  pill.hidden = false;
   t.textContent = clock;
-  bar.classList.toggle('warn', !!go || (timerRunning && left <= 10));
-  const k = bar.querySelector('.rm-k');
-  if (k) k.textContent = timerRunning || go ? 'Rest' : 'Paused';
-  bar.setAttribute('aria-label', go ? 'Rest over. Go' : `Rest ${timerRunning ? '' : 'paused, '}${left} seconds left. Tap to open the rest timer`);
+  pill.classList.toggle('warn', warn);
+  const k = pill.querySelector('.rm-k');
+  if (k) k.textContent = word;
+  pill.setAttribute('aria-label', label);
   placeRestMini();
 }
+// A swipe down on the sheet folds it (the handle and a tap on the dim do the same). Not in Guided, whose rest is where the set is logged.
+(function () {
+  const ov = document.getElementById('timerOverlay'), band = ov && ov.querySelector('.timer-band');
+  if (!band) return;
+  let y0 = null, dy = 0;
+  band.addEventListener('touchstart', e => { if (timerOnComplete || ov.scrollTop > 0 || e.touches.length !== 1) { y0 = null; return; } y0 = e.touches[0].clientY; dy = 0; }, { passive: true });
+  band.addEventListener('touchmove', e => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); band.style.transition = 'none'; band.style.transform = dy ? 'translateY(' + dy + 'px)' : ''; }, { passive: true });
+  const end = () => { if (y0 == null) return; const fold = dy > 70; y0 = null; band.style.transition = ''; band.style.transform = ''; if (fold) minimiseTimer(); };
+  band.addEventListener('touchend', end, { passive: true });
+  band.addEventListener('touchcancel', end, { passive: true });
+})();
 
 function closeTimer() {
   clearTimeout(timerGoTimeout); timerGoTimeout = null;
@@ -31851,7 +32014,7 @@ function renderStep() {
   if (!STEP) return;
   const item = STEP.seq[STEP.pos];
   const scroll = document.getElementById('step-scroll');
-  if (item.group) { renderGroupStep(item, scroll); return; }
+  if (item.group) { scroll.classList.remove('gs-on'); renderGroupStep(item, scroll); return; }
   warmClockStop(null);
 
   if (STEP.homeCard !== item.card) {
@@ -31893,6 +32056,7 @@ function renderStep() {
   document.getElementById('step-name').textContent = item.name;   // the bar carries the name now; the body's copy is hidden by CSS
   paintStepAbout();
   renderStepFooter();
+  paintGuidedSet(item);
   // The top of the exercise first (its name, note); the current row is sticky
   // (CSS), so it stays on screen above the footer however long the card above it is. It
   // sat under the footer on 4 of 14 steps at 375×667, 8 of 14 at 320×568 (WK-01). Sticky
@@ -32017,7 +32181,7 @@ function renderStepFooter() {
   const isLast = STEP.pos === STEP.seq.length - 1;
   const it = STEP.seq[STEP.pos];
   const done = stepDone(it);
-  const label = done ? (isLast ? 'Finish session ✓' : 'Next →') : it.group ? 'Done ✓' : 'Done · Start Rest ✓';
+  const label = done ? (isLast ? 'Finish session ✓' : 'Next →') : it.group ? 'Done ✓' : 'Done · start rest ✓';
   // A group not yet ticked has Skip where ‹ Prev would be on the first step: it moves on, and the items stay unticked.
   const skip = it.group && !done && !isLast ? `<button type="button" class="step-nav-btn" onclick="stepAdvance()">Skip</button>` : '';
   document.getElementById('step-footer').innerHTML =
@@ -32043,6 +32207,106 @@ function stepAbout() {
   if (src) src.click();
 }
 
+// ── ONE SET AT A TIME: the set on screen (redesign stage 3b; Amir's pick "b", one-set.png) ──
+// Only the set in hand is big: Weight (empty, never a suggested load: PRG-2) with its unit menu, Reps, then How hard? 6 to 10, and under them what
+// last time was, then the exercise's sets as a small list. Nothing here is a second copy of the log: the boxes are a face for the set row's OWN
+// inputs (the real rows stay in the card, hidden here, with the note and the doors still under the list), every keystroke goes through them as
+// the rest screen's log does (paintTimerLog()), and an effort picked before Done waits in STEP.gsRpe until the real tick is made (applyGuidedRpe()).
+function guidedLastLine(item) {
+  try {
+    const h = HIST ? historyFor(item.name)[0] : null;
+    const sets = (h && h.entry && !h.entry.circuit && h.entry.sets) || [];
+    const ls = sets[item.setI] || sets[sets.length - 1];
+    if (!ls) return '';
+    const lw = lastWeightOf(item.name, item.setI, {});
+    const L = lw ? splitW(lw) : null;
+    const n = parseInt(ls.n, 10) > 0 ? parseInt(ls.n, 10) : null;
+    const w = L && L.num ? L.num + ' ' + unitWord(L.unit || 'kg', parseFloat(L.num)) : '';
+    const lead = w ? w + (n ? ' × ' + n : '') : (n ? n + ' reps' : '');
+    const eff = Number(ls.r) > 0 ? 'effort ' + ls.r : '';
+    return [lead, eff].filter(Boolean).join(' · ');
+  } catch (e) { return ''; }
+}
+function paintGuidedSet(item) {
+  const sc = document.getElementById('step-scroll');
+  if (!sc) return;
+  const old = document.getElementById('gsSet'); if (old) old.remove();
+  const oldL = document.getElementById('gsLast'); if (oldL) oldL.remove();
+  const oldS = document.getElementById('gsList'); if (oldS) oldS.remove();
+  const row = !item.circuit && STEP && STEP.homeDetail ? currentStepRow() : null;
+  sc.classList.toggle('gs-on', !!row);
+  if (!row) return;
+  const card = item.card, day = STEP.day;
+  const kd = /\bk-(str|pow|cond|rec|hab)\b/.exec(card.className);
+  sc.style.setProperty('--gk', kd ? 'var(--k-' + kd[1] + '-f)' : 'var(--k-str-f)');
+  const wIn = row.querySelector('.ex-set-weight'), rIn = row.querySelector('.ex-set-reps');
+  const kgOn = !!(wIn && !row.closest('.ex-set-log.no-kg'));
+  const planned = rIn ? String(rIn.getAttribute('placeholder') || '').replace(/ each side$/, '') : '';
+  const unit = cardUnit(card);
+  const sel = () => { const b = row.querySelector('.rpe-btn.selected'); return b ? b.dataset.rpe : (STEP.gsRpe && STEP.gsRpe.pos === STEP.pos ? STEP.gsRpe.v : ''); };
+  const el = document.createElement('div');
+  el.id = 'gsSet'; el.className = 'gs-set';
+  const unitLab = (unit === 'plates' ? 'Plates' : unit === 'lb' ? 'Lb' : 'Kg') + (unit !== 'plates' && perHand(card) ? ' / hand' : '');
+  el.innerHTML =
+    ((kgOn || rIn) ? `<div class="gs-boxes">
+      ${kgOn ? `<label class="gs-box"><span class="gs-lab"><span>Weight</span><button type="button" class="gs-unit" aria-haspopup="menu" aria-expanded="false" aria-label="Weight in ${unit}. Tap to choose a unit">${esc(unitLab)} ▾</button></span>
+        <input class="gs-in gs-kg" type="text" inputmode="decimal" autocomplete="off" value="${esc(wIn.value)}" placeholder="${unitWord(unit)}" aria-label="Weight on set ${item.setI + 1}"></label>` : ''}
+      ${rIn ? `<label class="gs-box"><span class="gs-lab"><span>Reps</span></span>
+        <input class="gs-in gs-reps" type="text" inputmode="numeric" autocomplete="off" value="${esc(rIn.value)}" placeholder="${esc(planned)}" aria-label="Reps on set ${item.setI + 1}"></label>` : ''}
+    </div>` : '') +
+    `<div class="gs-how">How hard?</div>
+    <div class="gs-rpe" role="group" aria-label="How hard was it">${[6, 7, 8, 9, 10].map(v => `<button type="button" data-rpe="${v}" aria-pressed="${sel() === String(v)}" class="${sel() === String(v) ? 'on' : ''}">${v}</button>`).join('')}</div>`;
+  const anchor = sc.querySelector('.step-ex-pills') || sc.querySelector('.step-ex-nums') || sc.firstChild;
+  if (anchor) anchor.after(el); else sc.prepend(el);
+  const last = guidedLastLine(item);
+  const lastEl = document.createElement('p');
+  lastEl.id = 'gsLast'; lastEl.className = 'gs-last';
+  if (last) { lastEl.textContent = 'Last time: ' + last; el.after(lastEl); }
+  const list = document.createElement('ol');
+  list.id = 'gsList'; list.className = 'gs-list';
+  (last ? lastEl : el).after(list);
+  const drawList = () => {
+    const log = loadSetLog(logNameOf(card), item.total, day);
+    const reps = String(card.dataset.reps || '').trim();
+    list.innerHTML = Array.from({ length: item.total }, (_, i) => {
+      const s = log[i] || {}, now = i === item.setI, done = !!s.d;
+      const w = s.w && weightOf(s.w).n != null ? (() => { const L = splitW(s.w); return L.num + ' ' + unitWord(L.unit || 'kg', parseFloat(L.num)); })() : '';
+      const n = parseInt(s.n, 10) > 0 ? parseInt(s.n, 10) : (parseInt(reps, 10) > 0 ? parseInt(reps, 10) : null);
+      const txt = now && !done ? 'now' : done ? [w ? w + (n ? ' × ' + n : '') : (n ? n + ' reps' : ''), Number(s.r) > 0 ? 'effort ' + s.r : ''].filter(Boolean).join(' · ') : (reps ? reps + ' reps' : '');
+      return `<li class="${done ? 'done' : ''}${now ? ' now' : ''}"><span class="gs-n">${i + 1}</span><span class="gs-t">${esc(txt)}</span>${done ? '<span class="gs-ck" aria-hidden="true">✓</span>' : ''}</li>`;
+    }).join('');
+  };
+  drawList();
+  const kg = el.querySelector('.gs-kg'), rp = el.querySelector('.gs-reps'), ub = el.querySelector('.gs-unit');
+  if (kg) kg.addEventListener('input', () => {
+    const v = normDigits(kg.value); if (v !== kg.value) kg.value = v;
+    wIn.value = v; wIn.dispatchEvent(new Event('input')); drawList();
+  });
+  if (kg) kg.addEventListener('change', () => { if (row.classList.contains('done')) kgCheckTicked(item.name, composeW(wIn.value, cardUnit(card)), card, item.setI); });
+  if (rp) rp.addEventListener('input', () => {
+    const v = normDigits(rp.value); if (v !== rp.value) rp.value = v;
+    rIn.value = v; rIn.dispatchEvent(new Event('input')); drawList();
+  });
+  if (ub) ub.addEventListener('click', () => openUnitMenu(ub, cardUnit(card), u => pickCardUnit(card, u, () => paintGuidedSet(item))));
+  el.querySelectorAll('.gs-rpe button').forEach(b => b.addEventListener('click', () => {
+    const v = b.dataset.rpe, was = sel() === v;
+    if (row.classList.contains('done')) { const rb = row.querySelector(`.rpe-btn[data-rpe="${v}"]`); if (rb && !was) rb.click(); }
+    else STEP.gsRpe = was ? null : { pos: STEP.pos, v };
+    el.querySelectorAll('.gs-rpe button').forEach(x => { const on = !was && x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+    if (navigator.vibrate) navigator.vibrate(8);
+    paintHints(day);
+  }));
+  paintHints(day);
+}
+// The effort picked on the set screen goes into the real row once its tick is made: the row's own key, as a tap on it would.
+function applyGuidedRpe(item) {
+  const g = STEP && STEP.gsRpe;
+  if (!g || g.pos !== STEP.pos) return;
+  STEP.gsRpe = null;
+  const row = currentStepRow(), rb = row && row.querySelector(`.rpe-btn[data-rpe="${g.v}"]`);
+  if (rb && !rb.classList.contains('selected')) rb.click();
+}
+
 // The one big button. Marking a set done goes through the row's OWN check-circle click —
 // the exact listener attachSetLog() wired up (saves the log, updates the day's
 // progress) — this function never touches that data itself.
@@ -32060,6 +32324,7 @@ function stepPrimary() {
       holdStop(tick);                                            // Done says it is done: a hold's circle is not waited for
       tick._now = true; tick.click(); tick._now = false;
       if (!stepDone(item)) return;   // the weight asked first (kgLooksWrong()): the next tap of Done keeps it
+      applyGuidedRpe(item);
     }
     stepAfterDone();
   } else if (STEP.pos === STEP.seq.length - 1) {

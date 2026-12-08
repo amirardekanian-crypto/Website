@@ -35,7 +35,7 @@ const look = p => p.evaluate(() => {
     rings: rings.length, ringText: ring ? ring.textContent.replace(/\s+/g, ' ').trim() : '', ringCls: ring ? ring.className + ' #' + ring.id : '',
     outline: cs ? cs.outlineWidth + ' ' + cs.outlineStyle : '', offset: cs ? cs.outlineOffset : '',
     flow: !['fixed', 'absolute'].includes(getComputedStyle(el).position), under: rr ? er.top >= rr.bottom - 6 : false,
-    visible: er.width > 0 && er.height > 0 && er.bottom > 0 && er.top < innerHeight, over: document.documentElement.scrollWidth - innerWidth };
+    visible: er.width > 0 && er.height > 0 && er.bottom > 0 && er.top < innerHeight, geo: [Math.round(er.top), Math.round(er.bottom), innerHeight, Math.round(((document.getElementById('step-footer')||{getBoundingClientRect(){return{top:0}}}).getBoundingClientRect().top))], over: document.documentElement.scrollWidth - innerWidth };
 });
 const ringIs = (p, sel) => p.evaluate(s => { const r = document.querySelector('.tour-ring'); return !!r && r.matches(s); }, sel);
 const norm = s => String(s || '').replace(/[→←✓✕]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -67,7 +67,7 @@ function step(label, L, k, ringSel, n, total, words) {
   t.check(label + ': Skip tour, his photo, no Got it', L.skip && L.avatar && !L.ok);
   // 2.5 px in the sheet; a 1x screen draws an outline whole pixels wide, so it reads 2px there and 2.5 px on a phone
   t.check(label + ': the ring is a 2.5 px outline, 3 px off', /^2(\.5)?px solid/.test(L.outline) && L.offset === '3px', L.outline + ' ' + L.offset);
-  t.check(label + ': the tile is in the page flow, in view', L.flow && L.visible, JSON.stringify([L.flow, L.visible]));
+  t.check(label + ': the tile is in the page flow, in view', L.flow && L.visible, JSON.stringify([L.flow, L.visible, L.geo]));
   t.check(label + ': no sideways scroll', L.over <= 0, L.over);
   if (words) t.check(label + ': the words say ' + words, new RegExp(words).test(L.text), L.text);
 }
@@ -111,9 +111,9 @@ function step(label, L, k, ringSel, n, total, words) {
     t.check(L0 + ' Guided: no tile on the warm-up step (nothing to tick with a set\'s control)', L.none === true && L.rings === 0, JSON.stringify(L));
     await p.click('#step-footer .step-primary-btn'); await wait(p, 450);
     L = await look(p);
-    step(L0 + ' set in Guided', L, 'set', '.step-primary-btn', 3, 6, 'Done · Start Rest');
+    step(L0 + ' set in Guided', L, 'set', '.step-primary-btn', 3, 6, 'Done · start rest');
     t.check(L0 + ' set in Guided: the ring is on Done and it names Done · Start Rest as labelled', await ringIs(p, '#step-footer .step-primary-btn') && named(L, L.bolds) && L.bolds.length === 1, JSON.stringify([L.bolds, L.ringText]));
-    t.check(L0 + ' set in Guided: the tile is under the set row, inside Guided\'s screen', await p.evaluate(() => { const e = document.getElementById('onbHint'); return !!e && !!e.closest('#step-scroll') && e.previousElementSibling.classList.contains('ex-set-row'); }));
+    t.check(L0 + ' set in Guided: the tile is under the set row, inside Guided\'s screen', await p.evaluate(() => { const e = document.getElementById('onbHint'); return !!e && !!e.closest('#step-scroll') && e.previousElementSibling.classList.contains('gs-set'); }));
     await p.click('#onbHint p'); await wait(p, 150);
     t.check(L0 + ' set in Guided: a tap on the tile does nothing else', await p.evaluate(() => !!document.getElementById('onbHint') && !!STEP));
     if (w === 390) await ringTakesNoRoom(L0 + ' Guided set', p);
@@ -130,10 +130,10 @@ function step(label, L, k, ringSel, n, total, words) {
     t.check(L0 + ' rest skipped: the rest step is done', (await stateOf(p)).rest === 1, JSON.stringify(await stateOf(p)));
     await p.click('#stepOverlay .step-exit'); await wait(p, 350);   // out of Guided: the day, the slim bar, a set logged
     L = await look(p);
-    step(L0 + ' home', L, 'home', '.session-timer-leave', 6, 6, 'Need your phone');
-    t.check(L0 + ' home: the ring is on ← Home, named as labelled', await ringIs(p, '#timer-1 .session-timer-leave') && /home/i.test(L.ringText) && L.bolds.join() === '← Home', JSON.stringify([L.bolds, L.ringText]));
-    t.check(L0 + ' home: the tile sits right under the slim bar', await p.evaluate(() => document.getElementById('onbHint').previousElementSibling === document.getElementById('timer-1')));
-    await p.click('#timer-1 .session-timer-leave'); await wait(p, 350);
+    step(L0 + ' home', L, 'home', '.day-view-back', 6, 6, 'Need your phone');
+    t.check(L0 + ' home: the ring is on the back arrow, named as labelled', await ringIs(p, '#day-view-card .day-view-back') && L.bolds.join() === 'Back to overview', JSON.stringify([L.bolds, L.ringText]));
+    t.check(L0 + ' home: the tile sits in the day page', await p.evaluate(() => document.getElementById('onbHint').parentElement === document.getElementById('day-view-card') || !!document.getElementById('onbHint').closest('#day-view')));
+    await p.click('#day-view-card .day-view-back'); await wait(p, 350);
     L = await look(p);
     const st = await stateOf(p);
     t.check(L0 + ' ← Home: the tour is over: no tile, no ring, six steps done', L.none && L.rings === 0 && ['open', 'bar', 'set', 'rpe', 'rest', 'home'].every(k => st[k] === 1), JSON.stringify(st));
@@ -168,13 +168,13 @@ function step(label, L, k, ringSel, n, total, words) {
     t.check('list: with the effort in, the rest\'s control is not on the screen, so the next step to show is ← Home', L.k === 'home' && L.n === 'Step 6 of 6', JSON.stringify([L.k, L.n]));
     await p.evaluate(() => openRest(60, 'Barbell Back Squat', null)); await wait(p, 450);
     L = await look(p);
-    step('list rest', L, 'rest', '#timerXBtn', 5, 6, 'rest is timed');
-    t.check('list rest: the ring is on ✕ (the list\'s timer has no Skip), named so', await ringIs(p, '#timerXBtn') && L.bolds.join() === '✕', JSON.stringify(L.bolds));
-    await p.click('#timerXBtn'); await wait(p, 450);
+    step('list rest', L, 'rest', '#startStopBtn', 5, 6, 'rest is timed');
+    t.check('list rest: the ring is on Im ready (the list\'s timer has no Skip), named so', await ringIs(p, '#startStopBtn') && L.bolds.join() === "I'm ready", JSON.stringify(L.bolds));
+    await p.click('#startStopBtn'); await wait(p, 450);
     t.check('list rest: closing the rest is the rest step done, and the tile leaves with it', (await stateOf(p)).rest === 1 && (await p.evaluate(() => !document.querySelector('.timer-paper > #onbHint'))));
     L = await look(p);
-    t.check('list: back in the day, ← Home is the step', L.k === 'home' && await ringIs(p, '.session-timer-leave'), JSON.stringify(L.k));
-    await p.click('#timer-1 .session-timer-leave'); await wait(p, 350);
+    t.check('list: back in the day, the back arrow is the step', L.k === 'home' && await ringIs(p, '.day-view-back'), JSON.stringify(L.k));
+    await p.click('#day-view-card .day-view-back'); await wait(p, 350);
     t.check('list ← Home: done, nothing left on screen', (await look(p)).none && (await stateOf(p)).home === 1);
     t.check('list: no page errors', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
