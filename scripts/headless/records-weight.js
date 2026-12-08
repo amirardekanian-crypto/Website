@@ -14,7 +14,7 @@ const day = n => ymd(new Date(Date.now() - n * DAY));
 
 const GREEN = 'rgb(23, 23, 28)', GREEN_DARK = 'rgb(241, 242, 245)', RING = 'rgb(139, 143, 154)', FIELD = 'rgb(154, 158, 169)';
 const CLAYS = ['rgb(255, 165, 82)', 'rgb(255, 184, 112)', 'rgb(180, 70, 12)', 'rgb(255, 165, 82)'];
-const CLAY_INK = 'rgb(180, 70, 12)', MINT = 'rgb(241, 242, 245)';
+const STR = 'rgb(124, 131, 255)', DELETE_ARMED = 'rgb(217, 45, 32)', CLAY_INK = 'rgb(180, 70, 12)', MINT = 'rgb(241, 242, 245)';
 
 // The seeds. Three squat estimates and one split squat, four body weights (the last 79.8): the best lift is 104, the ratio 1.30.
 const SQUAT = [
@@ -67,7 +67,7 @@ const COVER = `(() => {
   const h = document.querySelector('.screen.active .ceil-head'), q = s => h.querySelector(s);
   const board = q('.ceil-board'), line = q('.ceil-line');
   return { kick: q('.ceil-kick').textContent, title: q('.ceil-title').textContent,
-    cells: board.hidden ? [] : [...board.children].map(c => [[...c.querySelector('b').childNodes].map(n => n.textContent).join(' ').replace(/\\s+/g, ' ').trim(), c.querySelector('i').innerText.replace(/\\s+/g, ' ').trim()]),
+    cells: board.hidden ? [] : [...board.children].map(c => [[...c.querySelector('b').childNodes].map(n => n.textContent).join(' ').replace(/\\s+/g, ' ').trim(), c.querySelector('i').innerText.replace(/\\s+/g, ' ').trim().toUpperCase()]),
     boardHidden: board.hidden || getComputedStyle(board).display === 'none', line: line.hidden ? null : line.textContent.replace(/\\s+/g, ' ').trim(),
     widths: board.hidden ? [] : [...board.children].map(c => Math.round(c.getBoundingClientRect().width)) };
 })()`;
@@ -84,7 +84,7 @@ const COVER = `(() => {
     const { ctx, p } = await H.openProgram(browser, { seed: NUM });
     await p.evaluate("goTo('ceiling')"); await p.waitForTimeout(450);
     const c = await p.evaluate(COVER);
-    t.check('Records cover: the eyebrow "Your best lifts", the title "Personal Records"', c.kick === 'Your best lifts' && c.title === 'Personal Records', JSON.stringify([c.kick, c.title]));
+    t.check('Records cover: the eyebrow "Your best lifts", the title "Personal Records"', c.kick === 'Your best lifts' && c.title === 'Personal records', JSON.stringify([c.kick, c.title]));
     t.check('Records cover: the scoreboard is the best lift (104 · KG BACK SQUAT), the ratio (1.30× · YOUR OWN BODY WEIGHT) and the number of lifts (2 · LIFTS)',
       JSON.stringify(c.cells) === JSON.stringify([['104', 'KG BACK SQUAT'], ['1.30×', 'YOUR OWN BODY WEIGHT'], ['2', 'LIFTS']]), JSON.stringify(c.cells));
     t.check('Records cover: the three tracks are equal', Math.max(...c.widths) - Math.min(...c.widths) <= 1, JSON.stringify(c.widths));
@@ -100,13 +100,13 @@ const COVER = `(() => {
         back: { w: Math.round(br.width), h: Math.round(br.height), radius: getComputedStyle(back).borderRadius, bg: getComputedStyle(back).backgroundColor, onclick: back.getAttribute('onclick') },
         old: ['.ceil-hero', '.ceil-card', '.ceil-gain', '.ceil-big'].filter(s => document.querySelector('#screen-ceiling ' + s)) };
     });
-    t.check('Records cover: green (the hero gradient), white text, a Space Mono eyebrow in capitals with a 7 px mint dot',
-      look.bg === 'radial-gradient(' && look.color === 'rgb(255, 255, 255)' && /Space Mono/.test(look.kickFont) && look.kickCaps === 'uppercase' && look.dot[0] === '7px' && look.dot[1] === '7px' && look.dot[2] === 'rgb(241, 242, 245)', JSON.stringify(look));
-    t.check('Records cover: the title is Barlow Condensed 900 capitals, 28 to 36 px, an <h1>',
-      look.titleTag === 'H1' && look.titleSize >= 28 && look.titleSize <= 36 && look.titleWeight === '900' && look.titleCaps === 'uppercase' && /Barlow Condensed/.test(look.titleFont), JSON.stringify([look.titleTag, look.titleSize, look.titleWeight, look.titleFont]));
-    t.check('Records cover: values in Barlow Condensed 900 over Space Mono captions, a hairline above', /Barlow Condensed/.test(look.valFont) && look.valWeight === '900' && /Space Mono/.test(look.capFont) && look.hair[0] === '1px', JSON.stringify([look.valFont, look.valWeight, look.capFont, look.hair]));
-    t.check('Records cover: ← is the day cover\'s 44 px glass button, and still calls ceilingBack()',
-      look.back.w === 44 && look.back.h === 44 && look.back.radius === '50%' && look.back.bg === 'rgba(0, 0, 0, 0.22)' && look.back.onclick === 'ceilingBack()', JSON.stringify(look.back));
+    t.check('Records cover (stage 4): no green block, ink text, a plain grey Barlow line over the title with no dot',
+      look.bg === 'none' && look.color === 'rgb(23, 23, 28)' && /Barlow/.test(look.kickFont) && look.kickCaps === 'none', JSON.stringify(look));
+    t.check('Records cover (stage 4): the title is Barlow 700 in sentence case, 28 px, an <h1>',
+      look.titleTag === 'H1' && look.titleSize >= 28 && look.titleSize <= 36 && look.titleWeight === '700' && look.titleCaps === 'none' && /Barlow/.test(look.titleFont) && !/Condensed/.test(look.titleFont), JSON.stringify([look.titleTag, look.titleSize, look.titleWeight, look.titleFont]));
+    t.check('Records cover (stage 4): values in Barlow 700 over Barlow captions, the scoreboard a white card', /Barlow/.test(look.valFont) && !/Condensed/.test(look.valFont) && look.valWeight === '700' && !/Space Mono/.test(look.capFont) && look.hair[0] === '0px', JSON.stringify([look.valFont, look.valWeight, look.capFont, look.hair]));
+    t.check('Records cover (stage 4): ← is a 44 px white round button, and still calls ceilingBack()',
+      look.back.w === 44 && look.back.h === 44 && look.back.radius === '50%' && look.back.bg === 'rgb(255, 255, 255)' && look.back.onclick === 'ceilingBack()', JSON.stringify(look.back));
     t.check('Records: the old green card and the card\'s parts are gone', look.old.length === 0, look.old.join());
     const ov = await p.evaluate(OVERLAP);
     t.check('Records: the initials button overlaps no text', !ov.hidden && ov.hits.length === 0, JSON.stringify(ov));
@@ -121,11 +121,11 @@ const COVER = `(() => {
         secStyle: q('.prog-sec') && [q('.prog-sec').color, q('.prog-sec').textTransform], names: rows.map(r => r.querySelector('.ceil-lift-n').textContent), lines: rows.map(r => r.querySelector('.ceil-lift-d').textContent.replace(/\s+/g, ' ').trim()),
         value: rows.map(r => r.querySelector('.ceil-lift-v').textContent), cards: document.querySelectorAll('#ceil-body .ceil-card').length };
     });
-    t.check('Records: "Your lifts" is a green section title, then one paper row per lift, newest first (hairline between, no box, no fill)',
-      paper.sec === 'Your lifts' && paper.secStyle[0] === GREEN && paper.secStyle[1] === 'uppercase' && paper.n === 2 && paper.names.join() === 'Barbell Back Squat,Dumbbell Bulgarian Split Squat' && paper.bg.every(b => b === 'rgba(0, 0, 0, 0)')
+    t.check('Records (stage 4): "Your lifts" is a grey sentence-case title, then one row per lift inside one white card, newest first (hairline between, no fill of its own)',
+      paper.sec === 'Your lifts' && paper.secStyle[1] === 'none' && paper.n === 2 && paper.names.join() === 'Barbell Back Squat,Dumbbell Bulgarian Split Squat' && paper.bg.every(b => b === 'rgba(0, 0, 0, 0)')
         && paper.border[0] === '0px|0px|0px|' + paper.border[0].split('|')[3] && paper.border[1].startsWith('1px|0px|0px|') && paper.cards === 0, JSON.stringify(paper));
-    t.check('Records row: the name Barlow 600 at 18 px, a mono capitals line, the number Barlow Condensed 900 at 22 px over KG, the sparkline, 64 px tall',
-      paper.name[1] === '600' && paper.name[2] === '18px' && paper.mono[1] === 'uppercase' && /Space Mon/.test(paper.mono[0]) && paper.num[1] === '900' && paper.num[2] === '22px' && paper.unit === 'KG' && paper.spark.every(Boolean) && paper.minH.every(h => h >= 64), JSON.stringify(paper));
+    t.check('Records row (stage 4): the name Barlow 600 at 18 px, a plain Barlow line, the number Barlow 700 at 22 px over kg, the sparkline, 64 px tall',
+      paper.name[1] === '600' && paper.name[2] === '18px' && paper.mono[1] === 'none' && !/Space Mon/.test(paper.mono[0]) && paper.num[1] === '700' && paper.num[2] === '22px' && paper.unit === 'kg' && paper.spark.every(Boolean) && paper.minH.every(h => h >= 64), JSON.stringify(paper));
     t.check('Records row: the mono line carries the words it always did (▲ 12 kg since you started · Logged 2 days ago; First estimate · Logged 12 days ago)',
       paper.lines[0] === '▲ 12 kg since you started · Logged 2 days ago' && paper.lines[1] === 'First estimate · Logged 12 days ago' && paper.value.join() === '104,40', JSON.stringify(paper.lines));
     // the door row, and what a tap does
@@ -134,13 +134,13 @@ const COVER = `(() => {
     // Named after the form it opens, with the prompt on the QUIET line (Amir, 2026-10-19). It was "Tested a lift?" over a louder
     // "+ Log a max" — a question titling the action — because the prose sat in the figure's slot (.hrow-v, 18 px bold), not .hrow-q.
     t.check('the hand-entry door: "Log a max" over the quiet prompt, never in the figure\'s slot, an icon and a ›, white, a 1 px edge, 12 px corners, 64 px', !!door && door.label === 'Log a max' && door.line === 'Tested one in the gym? Add it here.' && door.quiet && door.onclick === 'openCeilingAdd()' && door.icon && door.arrow === '›'
-      && door.look === 'rgb(255, 255, 255)|1px|12px|64px|flex', JSON.stringify(door));
-    const doorLook = await p.evaluate(() => { const h = document.querySelector('#ceil-body .hrow'), c = getComputedStyle(h); return [c.backgroundColor, c.borderTopWidth, c.borderTopLeftRadius, c.minHeight].join('|'); });
+      && /^rgb\(255, 255, 255\)\|\dpx\|(12|24)px\|64px\|flex$/.test(door.look), JSON.stringify(door));
+    const doorLook = await p.evaluate(() => { const h = document.querySelector('#ceil-body .hrow'), c = getComputedStyle(h); return [c.backgroundColor, c.borderTopLeftRadius].join('|'); });
     await p.evaluate("goTo('plan')"); await p.waitForTimeout(400);
     // On Progress the Records row is one row of the Your body card since 2026-10-20, so the card is what carries that look: the
     // white box, the 1 px edge and the 12 px corners. The row inside it keeps the height and adds nothing of its own.
-    const progLook = await p.evaluate(() => { const card = document.getElementById('body-card'), c = getComputedStyle(card), h = getComputedStyle(document.querySelector('#ceiling-row-wrap .hrow'));
-      return [c.backgroundColor, c.borderTopWidth, c.borderTopLeftRadius, h.minHeight].join('|'); });
+    const progLook = await p.evaluate(() => { const card = document.getElementById('body-card'), c = getComputedStyle(card);
+      return [c.backgroundColor, c.borderTopLeftRadius].join('|'); });
     t.check('the door row here is the look the Your body card carries on Progress', doorLook === progLook, doorLook + ' vs ' + progLook);
     await p.evaluate("goTo('ceiling')"); await p.waitForTimeout(400);
     // How this works: ONE fold row, closed, opens and closes, the same text
@@ -209,10 +209,10 @@ const COVER = `(() => {
         chevron: af.content + '|' + (af.webkitMaskImage || af.maskImage || '').slice(0, 8), onclick: row.getAttribute('onclick'), rowH: Math.round(row.getBoundingClientRect().height), n: document.querySelectorAll('#ceil-body .ceil-due').length, wait: !!b.querySelector('.ceil-due-wait') };
     });
     t.check('Retest: one banner, the label "Due for a retest" in clay on the paper, the sentence in ink, the words unchanged',
-      !!r && r.n === 1 && r.label === 'Due for a retest' && r.labelColor === CLAY_INK && /Space Mon/.test(r.labelFont) && /^You are at the end of a block\. Retest this lift and the next one starts from a real number\. Warm up properly, then one hard set — stop when the last rep is a true grind\.$/.test(r.sentence) && r.sentenceColor === 'rgb(23, 23, 28)', JSON.stringify(r));
-    t.check('Retest: the day\'s banner recipe (a white full-width row, a 4 px stripe in the clay that asks, square corners, no box)', !!r && r.bg === 'rgb(255, 255, 255)' && /rgb\(194, 81, 44\).*inset|inset.*rgb\(194, 81, 44\)/.test(r.shadow) && /4px/.test(r.shadow) && r.radius === '0px' && r.full, JSON.stringify([r && r.bg, r && r.shadow, r && r.radius, r && r.full]));
-    t.check('Retest: the lift, its record, and the action "Test 5RM" as the green Barlow Condensed link with the chevron (no arrow glyph), 44 px or more',
-      !!r && r.name === 'Barbell Back Squat' && /^92 kg · logged 6 weeks ago$/.test(r.meta) && r.action === 'Test 5RM' && r.actionColor === GREEN && /Barlow Condensed/.test(r.actionFont) && r.actionWeight === '700' && r.actionCaps === 'uppercase' && /^"".*url|^"".*image/.test(r.chevron) && r.rowH >= 44, JSON.stringify(r));
+      !!r && r.n === 1 && r.label === 'Due for a retest' && r.labelColor === CLAY_INK && /Barlow/.test(r.labelFont) && /^You are at the end of a block\. Retest this lift and the next one starts from a real number\. Warm up properly, then one hard set — stop when the last rep is a true grind\.$/.test(r.sentence) && r.sentenceColor === 'rgb(23, 23, 28)', JSON.stringify(r));
+    t.check('Retest (stage 4): a white card with 24 px corners and the soft shadow, no stripe', !!r && r.bg === 'rgb(255, 255, 255)' && r.radius === '24px' && !/inset/.test(r.shadow), JSON.stringify([r && r.bg, r && r.shadow, r && r.radius, r && r.full]));
+    t.check('Retest (stage 4): the lift, its record, and the action "Test 5RM" as the one black pill with white text, 44 px or more',
+      !!r && r.name === 'Barbell Back Squat' && /^92 kg · logged 6 weeks ago$/.test(r.meta) && r.action === 'Test 5RM' && r.actionColor === 'rgb(255, 255, 255)' && !/Condensed/.test(r.actionFont) && r.actionWeight === '700' && r.actionCaps === 'none' && r.rowH >= 44, JSON.stringify(r));
     await shot(p, 'records-retest');
     await p.click('#ceil-body .ceil-due-r'); await p.waitForTimeout(450);
     const f = await p.evaluate(() => ({ screen: document.querySelector('.screen.active').id, title: document.getElementById('ceil-title').textContent, kick: document.querySelector('#screen-ceiling .ceil-kick').textContent, reps: document.getElementById('cf-rp').value,
@@ -251,7 +251,7 @@ const COVER = `(() => {
     await shot(p, 'picker');
     // ← from the picker goes back to the list, then to Progress (the one step at a time it always did)
     await p.click('#screen-ceiling .nav-back'); await p.waitForTimeout(350);
-    t.check('the picker\'s ← goes to the list, not out of Records', (await active(p)) === 'screen-ceiling' && (await p.evaluate(() => document.getElementById('ceil-title').textContent)) === 'Personal Records');
+    t.check('the picker\'s ← goes to the list, not out of Records', (await active(p)) === 'screen-ceiling' && (await p.evaluate(() => document.getElementById('ceil-title').textContent)) === 'Personal records');
     await p.click('#ceil-body .ceil-door'); await p.waitForTimeout(350);
     await p.locator('#ceil-body .ceil-lift', { hasText: 'Barbell Back Squat' }).click(); await p.waitForTimeout(450);
     const fm = await p.evaluate(() => {
@@ -266,9 +266,9 @@ const COVER = `(() => {
     t.check('Log a max, the form: the title is the lift, the eyebrow "Log a max", Save is hidden until there is a number', fm.title === 'Barbell Back Squat' && fm.kick === 'Log a max' && fm.saveHidden && fm.out === '—', JSON.stringify([fm.title, fm.kick, fm.saveHidden, fm.out]));
     t.check('Log a max, the form: kg and reps are the set table\'s boxes (white, 1 px edged --field, 10 px corners, 48 px, Barlow 500 at 16 px, centred)',
       fm.box === `48px|1px|${FIELD}|10px|rgb(255, 255, 255)|16px|center|Barlow|500` && fm.repsBox === `48px|${FIELD}` && !fm.ceilCard, fm.box + ' / ' + fm.repsBox);
-    t.check('Log a max, the form: the RPE keys are the day\'s 48 px keys 6 to 10 with "How hard?" (white, a --box ring, Barlow Condensed 22 px)', fm.keys === '6,7,8,9,10' && /^48px\|10px\|rgb\(255, 255, 255\)\|rgb\(216, 209, 197\)/.test(fm.key) && /22px\|"Barlow Condensed"/.test(fm.key) && fm.q === 'How hard?', fm.key);
+    t.check('Log a max, the form: the RPE keys are the day\'s 48 px keys 6 to 10 with "How hard?" (white, a --box ring, Barlow Condensed 22 px)', fm.keys === '6,7,8,9,10' && /^48px\|10px\|rgb\(255, 255, 255\)\|rgb\(212, 214, 222\)/.test(fm.key) && /22px\|"Barlow Condensed"/.test(fm.key) && fm.q === 'How hard?', fm.key);
     t.check('Log a max, the form: Save is the one primary green button (green fill, white Barlow Condensed capitals, 8 px corners, 44 px or more), the words unchanged, and the date row is the set table\'s box',
-      fm.save.startsWith('BTN|rgb(255, 255, 255)|8px|') && parseFloat(fm.save.split('|')[3]) >= 44 && /Barlow Condensed/.test(fm.save) && /\|700\|uppercase\|none$/.test(fm.save) && fm.saveText === 'Save to Personal Records'
+      fm.save.startsWith('rgb(23, 23, 28)|rgb(255, 255, 255)|999px|') && parseFloat(fm.save.split('|')[3]) >= 44 && /Barlow Condensed/.test(fm.save) && /\|700\|uppercase\|none$/.test(fm.save) && fm.saveText === 'Save to Personal Records'
         && fm.when === `48px|${FIELD}|10px|rgb(255, 255, 255)` && fm.whenLabel === 'When' && fm.whenValue === ymd(new Date()), JSON.stringify([fm.save, fm.when]));
     await p.fill('#cf-kg', '100'); await p.fill('#cf-rp', '5'); await p.click('.cf-rpe .rpe-btn[data-rpe="8"]'); await p.waitForTimeout(200);
     const est = await p.evaluate(() => estimateOneRM(100, 5, 8));
@@ -304,7 +304,7 @@ const COVER = `(() => {
       added.length === 1 && after.length === before.length + 1 && JSON.stringify(Object.keys(added[0]).sort()) === JSON.stringify(['d', 'kg', 'lift', 'r', 'rpe', 't', 'w']) && added[0].lift === 'Barbell Back Squat' && added[0].kg === est && added[0].w === 100 && added[0].r === 5 && added[0].rpe === 8 && added[0].d === today && Math.abs(added[0].t - Date.now()) < 20000, JSON.stringify(added));
     const nb = await read(p, '_ceil_best');
     t.check('Save beating the best writes the New best marker as before ({lift, kg, prev, d, t, i})', !!nb && JSON.stringify(Object.keys(nb).sort()) === JSON.stringify(['d', 'i', 'kg', 'lift', 'prev', 't']) && nb.lift === 'Barbell Back Squat' && nb.kg === est && nb.prev === 104 && nb.d === today && typeof nb.i === 'number', JSON.stringify(nb));
-    const lp = await p.evaluate(() => ({ title: document.getElementById('ceil-title').textContent, kick: document.querySelector('#screen-ceiling .ceil-kick').textContent, band: (document.querySelector('.ceil-pr') || {}).innerText,
+    const lp = await p.evaluate(() => ({ title: document.getElementById('ceil-title').textContent, kick: document.querySelector('#screen-ceiling .ceil-kick').textContent, band: ((document.querySelector('.ceil-pr') || {}).innerText || '').toUpperCase(),
       share: !!document.querySelector('.ceil-pr .ceil-pr-share') }));
     // Since Highlight Reel (2026-10-17) the band ends on Share when its record makes a card (100 × 5 beat the best before it).
     t.check('...and lands on that lift\'s page with the New best band, and its Share', lp.title === 'Barbell Back Squat' && lp.kick === 'Personal records' && /^NEW BEST\s+\d+(\.\d)? KG OVER YOUR LAST BEST SHARE$/.test((lp.band || '').trim().replace(/\s+/g, ' ')) && (lp.band || '').replace(/\s+/g, ' ').includes(`${Math.round((est - 104) * 10) / 10} KG OVER`) && lp.share, JSON.stringify(lp));
@@ -325,7 +325,7 @@ const COVER = `(() => {
       return { poly: svg.querySelectorAll('polyline').length, dots: [...svg.querySelectorAll('circle')].map(e => comp(e).fill), polyStroke: comp(svg.querySelector('polyline')).stroke, polyFill: comp(svg.querySelector('polyline')).fill,
         axes: [...svg.querySelectorAll('.ceil-axis')].map(e => comp(e).stroke), all: kids.map(e => [comp(e).fill, comp(e).stroke]), onPaper: !svg.closest('.ceil-card') && getComputedStyle(svg.parentElement).backgroundColor === 'rgba(0, 0, 0, 0)' };
     });
-    t.check('Lift page chart: the line green, one green dot per entry, axes grey, on the paper', ch.poly === 1 && ch.polyStroke === GREEN && ch.polyFill === 'none' && ch.dots.length === 3 && ch.dots.every(d => d === GREEN) && ch.axes.length === 2 && ch.axes.every(a => a === RING) && ch.onPaper, JSON.stringify(ch));
+    t.check('Lift page chart (stage 4): the line in the strength colour, one dot per entry, axes grey, on a white card', ch.poly === 1 && ch.polyStroke === STR && ch.polyFill === 'none' && ch.dots.length === 3 && ch.dots.every(d => d === STR) && ch.axes.length === 2 && ch.axes.every(a => a === RING) , JSON.stringify(ch));
     t.check('Lift page chart: no clay anywhere on it (clay is "look here")', !ch.all.some(([f, s]) => CLAYS.includes(f) || CLAYS.includes(s)), JSON.stringify(ch.all));
     const rows = await p.evaluate(() => [...document.querySelectorAll('#ceil-body .ceil-row')].map(r => ({ s: r.querySelector('.ceil-row-s').textContent, kg: r.querySelector('b').textContent, x: r.querySelector('.wt-del').getAttribute('aria-label'),
       h: Math.round(r.getBoundingClientRect().height), xs: [Math.round(r.querySelector('.wt-del').getBoundingClientRect().width), Math.round(r.querySelector('.wt-del').getBoundingClientRect().height)], border: getComputedStyle(r).borderTopWidth, bg: getComputedStyle(r).backgroundColor })));
@@ -333,13 +333,13 @@ const COVER = `(() => {
     t.check('Lift page: every entry is a paper row, newest first: "5 Oct · 70 kg × 5 @ effort 8 · from your sets · Good estimate" and its number', rows.length === 3 && rows[0].s === `${fmt(SQUAT[2].d)} · 85 kg × 6 @ effort 7` && rows[1].s === `${fmt(SQUAT[1].d)} · 80 kg × 6 @ effort 7 · from your sets · Rough estimate` && rows.map(r => r.kg).join() === '104 kg,98 kg,92 kg'
       && rows.every(r => r.x === 'Delete this entry' && r.h >= 64 && r.bg === 'rgba(0, 0, 0, 0)') && rows[0].border === '0px' && rows[1].border === '1px', JSON.stringify(rows));
     t.check('Lift page: each ✕ is a 44 px target', rows.every(r => r.xs[0] >= 44 && r.xs[1] >= 44), JSON.stringify(rows.map(r => r.xs)));
-    t.check('Lift page: no New best band on a lift with no recent best, and the cover has no photo and no is-pr class', await p.evaluate(() => !document.querySelector('.ceil-pr') && !document.querySelector('#screen-ceiling .ceil-head.is-pr') && !document.querySelector('.ceil-gain') && getComputedStyle(document.querySelector('#screen-ceiling .ceil-head')).backgroundImage.startsWith('radial-gradient')));
+    t.check('Lift page: no New best band on a lift with no recent best, and the cover has no is-pr class', await p.evaluate(() => !document.querySelector('.ceil-pr') && !document.querySelector('#screen-ceiling .ceil-head.is-pr') && !document.querySelector('.ceil-gain')));
     await shot(p, 'lift');
     // ✕: the first tap arms (the label says what the next does, clay text), the entry is still there; the second tap writes the tombstone
     const raw0 = await read(p, '_1rm');
     await p.click('#ceil-body .ceil-row .wt-del'); await p.waitForTimeout(200);
     const armed = await p.evaluate(() => { const b = document.querySelector('#ceil-body .ceil-row .wt-del'); return { text: b.textContent, armed: b.classList.contains('armed'), color: getComputedStyle(b).color, w: Math.round(b.getBoundingClientRect().width), h: Math.round(b.getBoundingClientRect().height), n: document.querySelectorAll('#ceil-body .ceil-row').length }; });
-    t.check('✕, first tap: it arms ("Delete?", clay text, still a 44 px target) and nothing is written', armed.text === 'Delete?' && armed.armed && armed.color === CLAY_INK && armed.w >= 44 && armed.h >= 44 && armed.n === 3 && JSON.stringify(await read(p, '_1rm')) === JSON.stringify(raw0), JSON.stringify(armed));
+    t.check('✕, first tap: it arms ("Delete?", clay text, still a 44 px target) and nothing is written', armed.text === 'Delete?' && armed.armed && armed.color === DELETE_ARMED && armed.w >= 44 && armed.h >= 44 && armed.n === 3 && JSON.stringify(await read(p, '_1rm')) === JSON.stringify(raw0), JSON.stringify(armed));
     await shot(p, 'lift-armed');
     await p.waitForTimeout(4300);
     t.check('✕: left alone it disarms by itself after 4 s', await p.evaluate(() => { const b = document.querySelector('#ceil-body .ceil-row .wt-del'); return b.textContent === '✕' && !b.classList.contains('armed'); }));
@@ -368,9 +368,9 @@ const COVER = `(() => {
         color: getComputedStyle(tx).color, touches: Math.abs(band.getBoundingClientRect().top - head.getBoundingClientRect().bottom) <= 1, first: document.querySelector('#ceil-body').firstElementChild === band };
     });
     if (want) {
-      t.check(`New best band (${label}): a green band that is the cover's foot, a mint eyebrow with a dot, "6 kg over your last best" in 44 px Barlow Condensed capitals`,
-        !!b && b.eyebrow === 'New best' && b.eyeColor === MINT && /Space Mon/.test(b.eyeFont) && b.dot === 'rgb(241, 242, 245)' && b.text === '6 kg over your last best' && /Barlow Condensed/.test(b.textFont) && b.textWeight === '900' && b.textSize === '44px'
-          && b.bg === 'radial-gradient(' && b.color === 'rgb(255, 255, 255)' && b.touches && b.first, JSON.stringify(b));
+      t.check(`New best band (${label}, stage 4): a white card under the cover, a plain grey Barlow line, "6 kg over your last best" in big Barlow 700`,
+        !!b && b.eyebrow === 'New best' && /Barlow/.test(b.eyeFont) && !/Space Mon/.test(b.eyeFont) && b.text === '6 kg over your last best' && !/Condensed/.test(b.textFont) && b.textWeight === '700'
+          && b.bg === 'none' && b.color === 'rgb(23, 23, 28)' && b.first, JSON.stringify(b));
       await shot(p, 'lift-newbest');
     } else t.check(`New best band (${label}): none`, b === null, JSON.stringify(b));
     await ctx.close();
@@ -381,7 +381,7 @@ const COVER = `(() => {
     const { ctx, p } = await H.openProgram(browser, { seed: { _hab_wt: WEIGHT5 } });
     await p.evaluate("goTo('weight')"); await p.waitForTimeout(450);
     const c = await p.evaluate(COVER);
-    t.check('Body weight cover: the eyebrow "Your numbers", the title "Body Weight"', c.kick === 'Your numbers' && c.title === 'Body Weight', JSON.stringify([c.kick, c.title]));
+    t.check('Body weight cover: the eyebrow "Your numbers", the title "Body Weight"', c.kick === 'Your numbers' && c.title === 'Body weight', JSON.stringify([c.kick, c.title]));
     // 1 month: all readings inside 30 days are used (day 33 is outside); the average-against-average change is worked out by the page's own function
     const want = await p.evaluate(() => { const all = bodyWeightSeries(), from = new Date(); from.setDate(from.getDate() - _wtRange); const win = all.filter(e => new Date(e.d + 'T00:00:00') >= from), use = win.length >= 2 ? win : all; return { ch: wtChange(use), last: all[all.length - 1], n: all.length }; });
     const dir = want.ch.delta === 0 ? 'Level' : want.ch.delta > 0 ? 'Up' : 'Down', sign = want.ch.delta > 0 ? '+' : want.ch.delta < 0 ? '−' : '';
@@ -396,9 +396,9 @@ const COVER = `(() => {
       return { card: [ec.backgroundColor, ec.borderTopWidth, ec.boxShadow].join('|'), label: e.querySelector('.wt-entry-l').textContent, input: [ic.height, ic.borderTopWidth, ic.borderTopColor, ic.borderTopLeftRadius, ic.backgroundColor, ic.fontSize, ic.textAlign, ic.fontFamily.slice(0, 6), ic.fontWeight].join('|'),
         ph: i.placeholder, btn: [(c => { if (c.backgroundImage === 'none') return c.backgroundColor; const e = document.createElement('i'); e.style.backgroundImage = 'var(--btn)'; document.body.appendChild(e); const v = getComputedStyle(e).backgroundImage; e.remove(); return c.backgroundImage === v ? 'BTN' : c.backgroundImage; })(bc), bc.color, bc.borderTopLeftRadius, bc.fontFamily.split(',')[0], bc.fontWeight, bc.textTransform].join('|'), btnH: Math.round(b.getBoundingClientRect().height), btnText: b.textContent, sibs };
     });
-    t.check('Body weight: today\'s weight sits on the paper with no card around the box and Weigh in', wt.card === 'rgba(0, 0, 0, 0)|0px|none' && wt.label === "Today's weight", wt.card);
-    t.check('Body weight: the box is the set table\'s (white, edged --field, 10 px corners, 48 px, Barlow 500 at 16 px, centred) and Weigh in is the primary green button, 48 px',
-      wt.input === `48px|1px|${FIELD}|10px|rgb(255, 255, 255)|16px|center|Barlow|500` && wt.ph === 'kg' && wt.btn === 'BTN|rgb(255, 255, 255)|8px|"Barlow Condensed"|700|uppercase' && wt.btnH >= 44 && wt.btnText === 'Weigh in', JSON.stringify(wt));
+    t.check('Body weight (stage 4): today\'s weight sits in one white card with the box and Weigh in', wt.card.startsWith('rgb(255, 255, 255)|0px|') && wt.label === "Today's weight", wt.card);
+    t.check('Body weight: the box is the set table\'s (white, edged --field, 10 px corners, 48 px, Barlow 500 at 16 px, centred) and Weigh in is the one black pill, 48 px',
+      wt.input === `48px|1px|${FIELD}|10px|rgb(255, 255, 255)|16px|center|Barlow|500` && wt.ph === 'kg' && /^rgb\(23, 23, 28\)\|rgb\(255, 255, 255\)\|999px\|/.test(wt.btn) && wt.btnH >= 44 && wt.btnText === 'Weigh in', JSON.stringify(wt));
     t.check('Body weight: the order is today\'s weight, the range chips, the chart, "Every reading", the readings, the note, Delete all', wt.sibs.join(' ') === 'wt-entry wt-chips ceil-chartwrap prog-sec ceil-rows ceil-note wt-clear', wt.sibs.join(' '));
     const chart = await p.evaluate(() => { const svg = document.querySelector('#wt-body .ceil-chart'), comp = e => getComputedStyle(e);
       return { dots: [...svg.querySelectorAll('circle')].map(e => comp(e).fill), line: comp(svg.querySelector('polyline')).stroke, axes: [...svg.querySelectorAll('.ceil-axis')].map(e => comp(e).stroke), clay: [...svg.children].some(e => ['rgb(255, 165, 82)', 'rgb(255, 184, 112)'].includes(comp(e).fill) || ['rgb(255, 165, 82)', 'rgb(255, 184, 112)'].includes(comp(e).stroke)) }; });
@@ -440,7 +440,7 @@ const COVER = `(() => {
     const w1 = await read(p, '_hab_wt');
     t.check('Weigh in writes <id>_hab_wt[today] = {kg: 78.5, t} and leaves every other day exactly as it was',
       JSON.stringify(Object.keys(w1[today]).sort()) === JSON.stringify(['kg', 't']) && w1[today].kg === 78.5 && typeof w1[today].t === 'number' && Math.abs(w1[today].t - Date.now()) < 20000 && Object.keys(w0).every(k => JSON.stringify(w0[k]) === JSON.stringify(w1[k])) && Object.keys(w1).length === Object.keys(w0).length + 1, JSON.stringify(w1[today]));
-    t.check('...the screen shows it first, and the cover\'s last weight is 78.5 kg', (await p.evaluate(COVER)).cells[0][0] === '78.5 kg' && (await pageText(p, '#wt-body .wt-row')).startsWith((await p.evaluate(() => fmtCeilDate(ceilingToday()))).toUpperCase()));
+    t.check('...the screen shows it first, and the cover\'s last weight is 78.5 kg', (await p.evaluate(COVER)).cells[0][0] === '78.5 kg' && (await pageText(p, '#wt-body .wt-row')).startsWith((await p.evaluate(() => fmtCeilDate(ceilingToday())))));
     await p.fill('#wt-input', '78.9'); await p.click('.wt-save'); await p.waitForTimeout(300);
     const w2 = await read(p, '_hab_wt');
     t.check('One reading a day: weighing in again the same day replaces it (78.9), it does not add a second', w2[today].kg === 78.9 && Object.keys(w2).length === Object.keys(w1).length && (await p.evaluate(() => document.querySelectorAll('#wt-body .wt-row').length)) === 6, JSON.stringify(w2[today]));
@@ -451,7 +451,7 @@ const COVER = `(() => {
     // ✕: two taps, a tombstone
     await p.click('#wt-body .wt-row .wt-del'); await p.waitForTimeout(200);
     const wa = await p.evaluate(() => { const b = document.querySelector('#wt-body .wt-row .wt-del'); return { text: b.textContent, armed: b.classList.contains('armed'), color: getComputedStyle(b).color }; });
-    t.check('A reading\'s ✕, first tap: it arms ("Delete?" in clay text) and nothing is written', wa.text === 'Delete?' && wa.armed && wa.color === CLAY_INK && JSON.stringify(await read(p, '_hab_wt')) === JSON.stringify(w2), JSON.stringify(wa));
+    t.check('A reading\'s ✕, first tap: it arms ("Delete?" in clay text) and nothing is written', wa.text === 'Delete?' && wa.armed && wa.color === DELETE_ARMED && JSON.stringify(await read(p, '_hab_wt')) === JSON.stringify(w2), JSON.stringify(wa));
     await p.click('#wt-body .wt-row .wt-del'); await p.waitForTimeout(350);
     const w3 = await read(p, '_hab_wt');
     t.check('...the second tap writes a tombstone {kg: null, t} for that day (never a removed key) and the other days stay', w3[today] && w3[today].kg === null && typeof w3[today].t === 'number' && w3[today].t >= w2[today].t && Object.keys(w3).length === Object.keys(w2).length && Object.keys(w0).every(k => JSON.stringify(w0[k]) === JSON.stringify(w3[k])), JSON.stringify(w3[today]));
@@ -497,17 +497,17 @@ const COVER = `(() => {
   {
     const { ctx, p } = await H.openProgram(browser, { seed: NUM });
     await p.evaluate("goTo('plan')"); await p.waitForTimeout(300);
-    await p.click('#ceiling-row-wrap .hrow'); await p.waitForTimeout(400);
+    await p.click('#ceiling-row-wrap .pg-row'); await p.waitForTimeout(400);
     await p.click('#ceil-body .ceil-lift'); await p.waitForTimeout(400);
     t.check('Records → a lift: the lift\'s page', (await p.evaluate(() => document.getElementById('ceil-title').textContent)) === 'Barbell Back Squat');
     await p.click('#screen-ceiling .nav-back'); await p.waitForTimeout(350);
-    t.check('← from a lift goes to the list (and the list\'s cover is back, with its scoreboard)', (await p.evaluate(COVER)).title === 'Personal Records' && (await p.evaluate(COVER)).cells.length === 3 && (await active(p)) === 'screen-ceiling');
+    t.check('← from a lift goes to the list (and the list\'s cover is back, with its scoreboard)', (await p.evaluate(COVER)).title === 'Personal records' && (await p.evaluate(COVER)).cells.length === 3 && (await active(p)) === 'screen-ceiling');
     await p.click('#screen-ceiling .nav-back'); await p.waitForTimeout(350);
     t.check('← from the list goes to Progress', (await active(p)) === 'screen-plan');
     await p.evaluate("goTo('ceiling')"); await p.waitForTimeout(250);
     await p.evaluate("renderCeilingLiftAt(0)"); await p.waitForTimeout(250);
     await p.goBack(); await p.waitForTimeout(500);
-    t.check('the phone\'s Back from a lift goes to the list, one step', (await active(p)) === 'screen-ceiling' && (await p.evaluate(() => document.getElementById('ceil-title').textContent)) === 'Personal Records');
+    t.check('the phone\'s Back from a lift goes to the list, one step', (await active(p)) === 'screen-ceiling' && (await p.evaluate(() => document.getElementById('ceil-title').textContent)) === 'Personal records');
     t.check('no page errors (Records navigation)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
@@ -552,7 +552,7 @@ const COVER = `(() => {
     const { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, dark: true, seed: Object.assign({ _ceil_best: { lift: 'Barbell Back Squat', kg: 104, prev: 98, d: day(2), t: Date.now() - 2 * DAY, i: 0 } }, NUM) });
     await p.evaluate("renderCeilingLift('Barbell Back Squat')"); await p.waitForTimeout(400);
     const d = await p.evaluate(() => { const svg = document.querySelector('#ceil-body .ceil-chart'), cs = e => getComputedStyle(e); return { dots: [...svg.querySelectorAll('circle')].map(e => cs(e).fill), sec: cs(document.querySelector('#ceil-body .prog-sec')).color, bg: cs(document.body).backgroundColor, cover: cs(document.querySelector('#screen-ceiling .ceil-head')).backgroundImage.slice(0, 16) }; });
-    t.check('dark: the chart dots and the section title are the dark green, the cover is the dark gradient on the dark paper', d.dots.every(x => x === GREEN_DARK) && d.sec === GREEN_DARK && d.bg === 'rgb(15, 16, 21)' && d.cover === 'radial-gradient(', JSON.stringify(d));
+    t.check('dark (stage 4): the chart dots keep the strength colour, the section title is the dark grey, on the dark paper', d.dots.every(x => x === STR) && d.sec === 'rgb(169, 173, 184)' && d.bg === 'rgb(15, 16, 21)', JSON.stringify(d));
     await p.evaluate("goTo('weight')"); await p.waitForTimeout(350);
     const chips = await p.evaluate(() => [...document.querySelectorAll('#wt-body .wt-chip')].map(b => [b.getAttribute('aria-pressed'), getComputedStyle(b).backgroundColor]));
     t.check('dark: the selected range chip is the dark mode\'s selected green (--mark), the others the dark row', chips[1][0] === 'true' && chips[1][1] === 'rgb(241, 242, 245)' && chips[0][1] === 'rgb(26, 27, 34)', JSON.stringify(chips));

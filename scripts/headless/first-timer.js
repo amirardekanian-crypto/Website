@@ -36,14 +36,12 @@ const t = H.checker();
       const { ctx, p } = await H.openProgram(browser, { prog: pg });
       await p.evaluate(() => goTo('plan'));
       await p.waitForTimeout(300);
-      const got = await p.evaluate(() => { const e = document.querySelector('#cycle-card-wrap .cyc-dates'); return e ? e.innerText : ''; });
-      const want = f(c.startDate) + ' – ' + f(c.endDate);
-      t.check('Progress cover dates are the cycle\'s own days, ' + tag + ' (TZ ' + (process.env.TZ || 'default') + ')', got.toUpperCase().replace(/\s+/g, ' ').includes(want), 'want "' + want + '" in "' + got.replace(/\s+/g, ' ').slice(0, 160) + '"');
+      // stage 4: the road's Now card says "Week N of 5" (no dates line on it any more); N counts local days from the cycle's own start, 34 days before its end
+      const got = await p.evaluate(() => { const e = document.querySelector('#road-wrap .rd-card.is-now .rd-ft small'); return e ? e.innerText : ''; });
       const todayLocal = new Date(); todayLocal.setHours(0, 0, 0, 0);
-      const [y, m, d] = c.endDate.split('-').map(Number);
-      const left = Math.round((new Date(y, m - 1, d) - todayLocal) / 86400000);
-      if (left >= 0 && left <= 14) t.check('days left on the cover count from the local end day, ' + tag, new RegExp('\\b' + left + ' days? left', 'i').test(got), got.replace(/\s+/g, ' ') + ' (want ' + left + ')');
-      else t.check('no days left on the cover before the last 14 days, ' + tag, !/left/i.test(got), got.replace(/\s+/g, ' '));
+      const [sy, sm, sd] = c.startDate.split('-').map(Number);
+      const wk = Math.min(5, Math.floor(Math.round((todayLocal - new Date(sy, sm - 1, sd)) / 86400000) / 7) + 1);
+      t.check('Progress: the Now card counts its week from the local start day, ' + tag + ' (TZ ' + (process.env.TZ || 'default') + ')', got.replace(/\s+/g, ' ').trim() === 'Week ' + wk + ' of 5', 'want "Week ' + wk + ' of 5" got "' + got.replace(/\s+/g, ' ') + '"');
       t.check('no days-left banner and no dates line in the header, ' + tag, await p.evaluate(() => !document.getElementById('sub-banner-wrap') && !document.querySelector('.sub-banner, .athlete-card-dates')));
       await ctx.close();
     }
@@ -172,13 +170,16 @@ const t = H.checker();
     const { ctx, p } = await H.openProgram(browser, { prog });
     await p.evaluate(() => goTo('plan')); await p.waitForTimeout(300);
     const on = () => p.evaluate(() => document.querySelector('.screen.active').id);
-    const row = () => p.evaluate(() => { const r = document.querySelector('#road-wrap .road-row.is-now'); return { open: r.classList.contains('is-open'), exp: r.querySelector('.road-head').getAttribute('aria-expanded') }; });
-    await p.evaluate(() => { for (const sel of ['.road-aims', '.road-from', '.road-ubtn']) { const b = document.querySelector('#road-wrap .road-row.is-now ' + sel); if (!b) throw new Error('the Now card has no ' + sel); b.click(); } });   // his line, the aims and a fold row: none of them leaves Progress
-    t.check('tapping the current cycle\'s text stays on Progress, still open', (await on()) === 'screen-plan' && (await row()).open, await on());
-    await p.evaluate(() => document.querySelector('#road-wrap .road-row.is-now .road-head').click()); await p.waitForTimeout(300);
-    t.check('tapping the current cycle\'s row folds it, and stays on Progress', (await on()) === 'screen-plan' && !(await row()).open && (await row()).exp === 'false', JSON.stringify(await row()));
-    await p.evaluate(() => document.querySelector('#road-wrap .road-row.is-now .road-head').click()); await p.waitForTimeout(300);
-    t.check('tapping it again opens it, and stays on Progress', (await on()) === 'screen-plan' && (await row()).open && (await row()).exp === 'true', JSON.stringify(await row()));
+    const row = () => p.evaluate(() => { const r = document.querySelector('#road-wrap .rd-card.is-now'); const b = r.querySelector('.rd-more'); return { open: !r.querySelector('.rd-open').hidden, exp: b.getAttribute('aria-expanded') }; });
+    await p.evaluate(() => document.querySelector('#road-wrap .rd-card.is-now .rd-more').click()); await p.waitForTimeout(300);
+    t.check('Open on the current stop unfolds it, and stays on Progress', (await on()) === 'screen-plan' && (await row()).open && (await row()).exp === 'true', JSON.stringify(await row()));
+    await p.evaluate(() => { for (const sel of ['.rd-note', '.rd-chips li']) { const b = document.querySelector('#road-wrap .rd-card.is-now ' + sel); if (b) b.click(); } });   // his note opens a sheet, the aims do nothing: neither leaves Progress
+    t.check('tapping the stop\'s note or aims stays on Progress, still open', (await on()) === 'screen-plan' && (await row()).open, await on());
+    await p.evaluate(() => { const h = document.getElementById('hist-overlay'); if (h && h.classList.contains('visible') && window.closeHistorySheet) closeHistorySheet(); }); await p.waitForTimeout(300);
+    await p.evaluate(() => document.querySelector('#road-wrap .rd-card.is-now .rd-more').click()); await p.waitForTimeout(300);
+    t.check('Close folds it, and stays on Progress', (await on()) === 'screen-plan' && !(await row()).open && (await row()).exp === 'false', JSON.stringify(await row()));
+    await p.evaluate(() => document.querySelector('#road-wrap .rd-card.is-now .rd-more').click()); await p.waitForTimeout(300);
+    t.check('Open again unfolds it, and stays on Progress', (await on()) === 'screen-plan' && (await row()).open && (await row()).exp === 'true', JSON.stringify(await row()));
     await ctx.close();
   }
 

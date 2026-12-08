@@ -49,7 +49,7 @@ async function b(browser) {
       await p.evaluate("goTo('plan')"); await p.waitForTimeout(700);
       const r = await p.evaluate(() => {
         const q = s => [...document.querySelectorAll(s)].map(e => e.textContent.replace(/\s+/g, ' ').trim());
-        return { tr: q('.tr-n'), door: q('#ceiling-row-wrap .hrow-v small'), side: document.documentElement.scrollWidth - window.innerWidth };
+        return { tr: q('.tr-n'), door: q('#ceiling-row-wrap .pg-row-v small'), side: document.documentElement.scrollWidth - window.innerWidth };
       });
       await p.evaluate("goTo('ceiling')"); await p.waitForTimeout(600);
       const cov = await p.evaluate(() => document.querySelector('.screen.active .ceil-board').innerText.replace(/\s+/g, ' '));

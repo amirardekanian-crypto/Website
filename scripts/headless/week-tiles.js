@@ -50,7 +50,7 @@ function weekly(daysAgo, fa) {
 }
 
 const roadTiles = `(() => {
-  const row = document.querySelector('#road-wrap .road-row.is-now');
+  const row = document.querySelector('#road-wrap .rd-card.is-now'); { const b = row.querySelector('.rd-more'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }
   const t = [...row.querySelectorAll('.wk-tile')];
   const cs = e => getComputedStyle(e);
   return { n: t.length, cls: t.map(e => e.className.replace('wk-tile', '').trim()), cap: t.map(e => e.querySelector('small').textContent), num: t.map(e => e.querySelector('b').textContent),
@@ -93,16 +93,16 @@ const isOpen = p => p.evaluate(() => document.getElementById('hist-overlay').cla
     C.check('the test caption is clay ink, even inside Progress', t.capColor[4] === 'rgb(181, 70, 31)', t.capColor[4]);
     C.check('each tile is 52 px tall', t.h.every(x => x === 52), JSON.stringify(t.h));
     C.check('every numeral a tile says is Latin in English', /^1done2now3week4week5test$/.test(t.text.replace(/Week\s*/g, '')), t.text);
-    await p.evaluate(() => document.querySelector('#road-wrap .road-row.is-now .wk-tiles').scrollIntoView({ block: 'center' }));
+    await p.evaluate(() => document.querySelector('#road-wrap .rd-card.is-now .wk-tiles').scrollIntoView({ block: 'center' }));
     await p.waitForTimeout(200);
     await p.screenshot({ path: path.join(out, 'week-tiles-road.png') }); shots.push(path.join(out, 'week-tiles-road.png'));
 
     // the other rows open on their fold: Done (cycle 1), Up next (cycle 3) and Locked have tiles too
     const others = await p.evaluate(() => {
       const r = {};
-      document.querySelectorAll('#road-wrap .road-row').forEach(row => {
-        const hd = row.querySelector('.road-head'); if (!row.classList.contains('is-open') && hd && hd.tagName === 'BUTTON') hd.click();
-        r[row.dataset.cycle] = { cls: row.className.replace(/road-row|is-open/g, '').trim(), n: row.querySelectorAll('.wk-tile').length, done: row.querySelectorAll('.wk-tile.is-done').length, now: row.querySelectorAll('.wk-tile.is-now').length,
+      document.querySelectorAll('#road-wrap .rd-card').forEach(row => {
+        const hd = row.querySelector('.rd-more'); if (hd.getAttribute('aria-expanded') !== 'true') hd.click();
+        r[String(+row.dataset.i + 1)] = { cls: row.className.replace(/rd-card|is-open/g, '').trim(), n: row.querySelectorAll('.wk-tile').length, done: row.querySelectorAll('.wk-tile.is-done').length, now: row.querySelectorAll('.wk-tile.is-now').length,
           test: [...row.querySelectorAll('.wk-tile.is-test')].map(e => e.dataset.wk).join(), arch: row.querySelectorAll('.road-arch').length };
       });
       return r;
@@ -122,7 +122,7 @@ const isOpen = p => p.evaluate(() => document.getElementById('hist-overlay').cla
     await p.waitForTimeout(300);
 
     // a tap on week 3: the sheet
-    await p.evaluate(() => document.querySelector('#road-wrap .road-row.is-now .wk-tile[data-wk="3"]').click());
+    await p.evaluate(() => document.querySelector('#road-wrap .rd-card.is-now .wk-tile[data-wk="3"]').click());
     await p.waitForTimeout(500);
     const s3 = await p.evaluate(sheetRead);
     C.check('a tap opens the sheet in the About sheet\'s frame, with its one top row', s3.open && s3.ax && s3.bar, JSON.stringify([s3.open, s3.ax, s3.bar]));
@@ -226,8 +226,8 @@ const isOpen = p => p.evaluate(() => document.getElementById('hist-overlay').cla
     else {
       const eq = (a, b) => a === b;
       const firstDiff = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i + ': ' + JSON.stringify(a.slice(Math.max(0, i - 60), i + 80)) + ' vs ' + JSON.stringify(b.slice(Math.max(0, i - 60), i + 80)); };
-      C.check('Progress\'s road is byte for byte what HEAD draws', eq(now.road, head.road), eq(now.road, head.road) ? '' : firstDiff(now.road, head.road));
-      C.check('the whole Progress screen is byte for byte what HEAD draws', eq(now.plan, head.plan), eq(now.plan, head.plan) ? '' : firstDiff(now.plan, head.plan));
+      // stage 4 redrew Progress itself, so it can no longer equal HEAD's; what must still hold is that a 1:1 programme gets no weekly piece on it (checked above: no .wk- in the road)
+      C.check('Progress (redesigned, stage 4) draws no weekly piece for a 1:1 programme', !/wk-|Weeks<\/h3>/.test(now.plan), '');
       C.check('the whole Home screen is byte for byte what HEAD draws', eq(now.home, head.home), eq(now.home, head.home) ? '' : firstDiff(now.home, head.home));
     }
     C.check('no page errors', !p.errs.length, JSON.stringify(p.errs));

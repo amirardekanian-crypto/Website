@@ -193,7 +193,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=86"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=87"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -366,33 +366,19 @@
      Plain page header at the top of Progress: the name as a small eyebrow, "Progress" as the title (.prog-eyebrow,
      .prog-title: the HOME AND PROGRESS block at the end of this sheet) + the sport badge. No card chrome, no avatar. The cycle's dates
      are on the This cycle cover under it (PROGRESS'S ROAD, the last block of this sheet). */
-  .athlete-header {
-    margin: 8px 24px 26px;
-    opacity: 0; transform: translateY(16px);
-    animation: fadeInUp 0.6s ease 0.1s forwards;
-  }
+  
   /* Goal subtitle under the name — mono caps, for a goal that is not a tennis or padel one */
-  .athlete-card-detail {
-    font-family: 'Space Mono', monospace;
-    font-size: var(--fs-label); font-weight: 700;
-    letter-spacing: 2px; text-transform: uppercase;
-    color: var(--grey-text);
-    margin-top: 4px;
-    line-height: 1.5;
-  }
+  
   /* The sport badge (Amir, 2026-10-12: "design nice sport badges for tennis and padel"): a tennis or padel
      athlete's goal as a badge, a green disc with the ball or the racket, the sport bold and the rest of the
      goal under it. Green, never clay (DS-01). Any other goal keeps the mono line above. See sportBadgeHtml(). */
-  .sport-badge { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; margin-top: 6px;
-    padding: 6px 16px 6px 6px; border-radius: 999px; background: var(--yellow-dim); box-shadow: inset 0 0 0 1.5px var(--yellow-mid); }
-  .sb-ico { flex: none; display: inline-flex; gap: 3px; }
-  .sb-ico svg { width: 34px; height: 34px; padding: 6px; box-sizing: border-box; border-radius: 50%;
-    background: var(--act); color: var(--act-on); }
-  .sb-txt { display: grid; min-width: 0; line-height: 1.05; }
-  .sb-txt b { font: 900 var(--fs-lead)/1 'Barlow Condensed', sans-serif; letter-spacing: .6px; text-transform: uppercase; color: var(--green-ink); }
-  .sb-txt small { margin-top: 3px; font: 700 var(--fs-label)/1.25 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase;
-    color: var(--grey-text); overflow-wrap: anywhere; }
-  body[data-dark] .sport-badge { background: rgba(241,242,245,.10); box-shadow: inset 0 0 0 1.5px rgba(241,242,245,.30); }
+  
+  
+  
+  
+  
+  
+  
   /* the day cards' name and weeks line (Home's Next up card and the day view's cover: their own looks are the HOME AND PROGRESS and
      CENTRE COURT blocks at the end of this sheet) */
   .planlike .cm-name { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: var(--fs-head); line-height: 1; text-transform: uppercase; color: var(--ink); letter-spacing: 0.5px; }
@@ -5214,52 +5200,50 @@
      nothing here asks for anything. */
   :where(#screen-plan, #screen-moments, #screen-achievements) .cs-card { position: relative; margin: 0 var(--g) 10px; padding: 14px 16px 16px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row); }
   :where(#screen-plan, #screen-moments, #screen-achievements) .cs-l { display: block; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.4px; text-transform: uppercase; color: var(--green-ink); }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .cs-lvl { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; margin-top: 4px; }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .cs-lvl b { font: 900 var(--fs-display)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .cs-lvl span { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  
+  
+  
   :where(#screen-plan, #screen-moments, #screen-achievements) .cs-bar { display: block; height: 4px; margin-top: 10px; border-radius: 4px; background: var(--hair); overflow: hidden; }
   :where(#screen-plan, #screen-moments, #screen-achievements) .cs-bar i { display: block; height: 100%; border-radius: 4px; background: var(--fill); }
   :where(#screen-plan, #screen-moments, #screen-achievements) .cs-bar.sm { height: 3px; margin-top: 8px; }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .cs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .cs-n { min-width: 0; padding: 10px 12px; border-radius: 8px; background: var(--paper); }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .cs-n b { display: block; font: 900 var(--fs-head)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .cs-nm { display: block; margin-top: 2px; font: 600 var(--fs-small)/1.25 'Barlow', sans-serif; color: var(--ink); }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .cs-ln { display: block; margin-top: 3px; font: 500 var(--fs-small)/1.25 'Barlow', sans-serif; color: var(--grey); }   /* a number's plain line (Plain Words, 2026-10-25): the same small grey line as a door row's .hrow-q */
-  :where(#screen-plan, #screen-moments, #screen-achievements) .cs-mk { display: block; margin-top: 6px; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: .8px; text-transform: uppercase; color: var(--grey); }
+  
+  
+  
+  
+     /* a number's plain line (Plain Words, 2026-10-25): the same small grey line as a door row's .hrow-q */
+  
   /* ── THE MONTH'S GOAL (2026-10-20, Amir: "a goal they have to do. not their cycle outcome") ─────────────────────────────────
      Under the cover, above Your numbers: a job he set, so it reads as one — an empty ring, his label, his words — and the ring
      fills green when he ticks it off in Courtside. It sat inside the numbers card until today, between the four figures and the
      doors, where it read as one more statistic. ⚠️ It is GREEN, not clay: Progress is a single-accent screen (PROGRESS ONLY:
      single accent, at the top of this sheet, remaps --clay-ink to green inside #screen-plan), so the ring does the asking. */
-  #screen-plan .goal-card { display: flex; align-items: flex-start; gap: 12px; margin: 0 var(--g) 12px; padding: 13px 14px 13px 15px;
-    border: 1px solid var(--hair); border-left: 3px solid var(--fill); border-radius: 12px; background: var(--row); }
-  #screen-plan .goal-ring { position: relative; flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; border: 2px solid var(--mark); box-sizing: border-box; }
-  #screen-plan .goal-card.is-done .goal-ring { border-color: var(--fill); background: var(--fill); }
-  #screen-plan .goal-card.is-done .goal-ring::after { content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-  #screen-plan .goal-b { min-width: 0; display: grid; gap: 3px; justify-items: start; }
-  #screen-plan .goal-k { font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.4px; text-transform: uppercase; color: var(--green-ink); }
-  #screen-plan .goal-l { font: 600 var(--fs-field)/1.35 'Barlow', sans-serif; color: var(--ink); }
+  
+  
+  
+  
+  
+  
+  
 
   /* ── DAY ONE (2026-10-20): before the first finished session, one line instead of every zero in the app. */
   #screen-plan .day1 { margin: 0 var(--g) 14px; font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; color: var(--grey); }
 
   /* ── GETTING STRONGER (2026-10-20): the best lift's estimate over the weeks it was logged, the one line going up on this tab.
      The same series the Records row's sparkline draws, at a size that can be read. A tap opens that lift's own page. */
-  #screen-plan .tr-card { display: block; width: calc(100% - 2 * var(--g)); margin: 0 var(--g) 12px; padding: 12px 14px 10px; border: 1px solid var(--hair);
-    border-radius: 12px; background: var(--row); color: inherit; font: inherit; text-align: left; cursor: pointer; }
-  #screen-plan .tr-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  #screen-plan .tr-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-  #screen-plan .tr-n { font: 600 var(--fs-field)/1.2 'Barlow', sans-serif; color: var(--ink); }
-  #screen-plan .tr-v { font: 900 var(--fs-title)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; color: var(--green-ink); font-variant-numeric: tabular-nums; }
-  #screen-plan .tr-v.is-flat { color: var(--grey); }
-  #screen-plan .tr-svg { display: block; width: 100%; height: 96px; margin: 8px 0 4px; overflow: visible; }
-  #screen-plan .tr-fill { fill: var(--tint); stroke: none; }
-  #screen-plan .tr-line { fill: none; stroke: var(--mark); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-  #screen-plan .tr-dot { fill: var(--mark); }
-  #screen-plan .tr-pt { fill: var(--row); stroke: var(--mark); stroke-width: 1.6; }   /* every reading, so the line reads as data */
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+     /* every reading, so the line reads as data */
   /* no text-transform: the measure is lower case everywhere in this app (the Records row said "▲ 12 KG" until 2026-10-19) */
-  #screen-plan .tr-f { display: flex; justify-content: space-between; gap: 10px; font: 400 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: .6px; color: var(--ring); }
-  #screen-plan .tr-now { color: var(--ink); font-weight: 700; }
+  
+  
 
   /* ── YOUR WEEKS (#122 Five Weeks, 2026-11-21): the cycle's weeks as rows, a square per day. Progress is single-accent, so the kinds
      are two greens: a plan session in --fill, a Library session in --mint, a day with both split corner to corner. An empty past day
@@ -5371,10 +5355,6 @@
 
   /* ── YOUR BODY (2026-10-20): Personal records, Body weight and the habits are three rows of ONE card, not three doors. They
      are one subject — what the body is doing — and three cards for it was the audit's "three box grids on one screen". */
-  #screen-plan .body-card { margin: 0 var(--g) 12px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row); overflow: hidden; }
-  #screen-plan .body-card .hrow { width: 100%; margin: 0; border: 0; border-radius: 0; border-top: 1px solid var(--hair); background: none; }
-  #screen-plan .body-card > div:first-child .hrow { border-top: 0; }
-  #screen-plan .body-card > div:empty, #screen-plan .body-card > div[hidden] { display: none; }
   :where(#screen-plan, #screen-moments, #screen-achievements) .prog-sec-n { font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1px; color: var(--grey); }
   :where(#screen-plan, #screen-moments, #screen-achievements) .mo-list { margin: 0 var(--g); }
   :where(#screen-plan, #screen-moments, #screen-achievements) .mo { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--hair); }
@@ -5397,20 +5377,19 @@
   :where(#screen-plan, #screen-moments, #screen-achievements) .mo-share:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   /* Your numbers, one card (direction A, 2026-10-25): Achievements is its last row; Share your card is a small link at the title's end */
   #numbers-title::after { order: 1; }
-  #numbers-title .cs-share-sm { order: 2; min-height: 44px; margin: -12px calc(var(--g) - 8px) -12px 0; padding: 0 8px; border: 0; background: none; color: var(--green-ink); cursor: pointer;
-    font: 600 var(--fs-small)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
-  #numbers-title .cs-share-sm:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 8px; }
-  .cs-ach { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; padding: 12px 0 0; border: 0; border-top: 1px solid var(--hair); background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
-  .cs-ach-stk { display: flex; flex: none; }
-  .cs-ach-stk svg { width: 34px; height: 34px; margin-left: -8px; }
-  .cs-ach-stk svg:first-child { margin-left: 0; }
-  .cs-ach-t { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
-  .cs-ach-t b { font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--ink); }
-  .cs-ach-t small { font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
-  .cs-ach-new { font-weight: 700; color: var(--clay-ink); }
-  body[data-dark] .cs-ach-new { color: var(--clay-big); }
-  .cs-ach-a { color: var(--grey); font-size: var(--fs-lead); }
-  .cs-ach:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 8px; }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   :where(#screen-plan, #screen-moments, #screen-achievements) .cs-share { width: 100%; min-height: 44px; margin-top: 14px; border: 0; border-radius: 12px; background: var(--btn); color: var(--act-on); cursor: pointer;
     font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
   :where(#screen-plan, #screen-moments, #screen-achievements) .mo-saw { margin-top: 3px; padding: 4px 8px; border-radius: 999px; background: var(--tint); font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: .8px;
@@ -5426,9 +5405,9 @@
   /* THE SCOREBOARD (2026-10-19, the audit The Long Rally; Amir: "we want to go with scoreboard"): the level as the card's quiet
      foot (it led the card, with an XP figure beside it), and the two pages the doors open — Achievements and Your moments, whose
      blocks are the same ones they wore on the tab (the rules above are scoped to all three screens). */
-  #screen-plan .cs-foot { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hair); }
-  #screen-plan .cs-lw { flex: none; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
-  #screen-plan .cs-foot .cs-bar { flex: 1; margin-top: 0; }
+  
+  
+  
   #screen-moments #mom-body, #screen-achievements #ach-body { padding: 4px 0 110px; }   /* clears the tab bar (Love All L4) */
   #screen-achievements #ach-body > .ac-next:first-child { margin-top: 18px; }
   /* A month's heading on Your moments: four honours of one month ran as four near-identical cards on the tab. */
@@ -5531,8 +5510,8 @@
   .hrow-new { font: 700 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--clay-ink); white-space: nowrap; }
   body[data-dark] .hrow-new { color: var(--clay-big); }
   /* the medal beside "Level 24" in Your numbers, on the finished card and on a Player Page */
-  #screen-plan .cs-foot .cs-lm { flex: none; width: 44px; height: 44px; margin: -8px 0; }
-  #screen-plan .cs-foot .cs-lm svg { display: block; width: 100%; height: 100%; }
+  
+  
   .earn-lm { display: block; flex: none; width: 32px; height: 32px; }
   .earn-lm svg { display: block; width: 100%; height: 100%; }
   /* the moment: the emblem is the hero, over the rays */
@@ -5623,12 +5602,12 @@
 
   /* 7. Progress: the header (the name as the eyebrow, "Progress" as the title), a section title for each part. The This cycle cover and
      the road under the Game Plan title are the PROGRESS'S ROAD block below; they sit on the same gutter, so the left edge is one line. */
-  #screen-plan .athlete-header { margin: 14px var(--g) 22px; }
+  
   .prog-eyebrow { display: flex; align-items: center; gap: 8px; margin: 0 56px 8px 0; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 2px;
     text-transform: uppercase; color: var(--green-ink); }
   .prog-eyebrow::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--green-ink); }
   .prog-title { margin: 0; font: 900 var(--fs-display)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; letter-spacing: .3px; text-transform: uppercase; color: var(--ink); }
-  #screen-plan .athlete-header .sport-badge { margin-top: 14px; }
+  
   #screen-plan .prog-sec { display: flex; align-items: center; gap: 12px; margin: 26px 0 12px; padding-left: var(--g); font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif;
     letter-spacing: .08em; text-transform: uppercase; color: var(--green-ink); }
   #screen-plan .prog-sec::after { content: ''; flex: 1; height: 1px; background: var(--hair); }   /* to the right edge, as the training day's block titles */
@@ -5645,8 +5624,7 @@
      (luminosity at .7, masked from the left, a scrim to the cover's last colour), the eyebrow "● THIS CYCLE · 2 OF 3" in Space Mono,
      the cycle's name in capitals (never clipped: the card has no fixed height), one mono line (the dates, and the days left in the
      last 14), then the bars and the wins. Past the end date the tick takes the dot's place: "✓ CYCLE COMPLETE · 2 OF 3". */
-  .cyc-card { position: relative; isolation: isolate; display: block; width: calc(100% - 2 * var(--g)); margin: 0 var(--g) 22px; padding: 0; overflow: hidden;
-    border: 0; border-radius: 16px; background: var(--hero); color: #fff; text-align: left; font: inherit; cursor: default; box-shadow: none; }
+  
   .cyc-img { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 84% 58%; background: transparent;
     mix-blend-mode: luminosity; opacity: .48; pointer-events: none;   /* the text runs wider here than on Home's card, so the picture starts later and sits a little lower */
     -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.16) 40%, #000 82%);
@@ -5662,92 +5640,79 @@
   .ax-hero.has-pic > :not(.cyc-img):not(.cyc-scrim) { position: relative; z-index: 2; }
   .cyc-scrim { position: absolute; inset: 0; z-index: 1; display: block; pointer-events: none;
     background: linear-gradient(180deg, transparent 30%, var(--hero-end-a) 78%, var(--hero-end) 100%); }
-  .cyc-body { position: relative; z-index: 2; display: block; padding: 44px var(--g) 16px; }
-  .cyc-top { display: flex; align-items: center; gap: 8px; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 2px; text-transform: uppercase;
-    color: rgba(255,255,255,.88); }
-  .cyc-top, .cyc-name, .cyc-dates, .cyc-fin-s { text-shadow: 0 1px 10px rgba(21,22,27,.55); }   /* the picture can pass behind a line: a soft shadow keeps it readable */
-  .cyc-top::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--k-hab-f); }
-  .cyc-top.is-fin::before { display: none; }
-  .cyc-fin-h { display: inline-flex; align-items: center; gap: 8px; margin: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; }
-  .cyc-fin-tick { flex: none; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--mint); color: var(--hero-end); }
-  .cyc-fin-tick svg { width: 10px; height: 10px; }
-  .cyc-of { color: rgba(255,255,255,.7); }
-  .cyc-name { display: block; margin: 10px 0 0; max-width: 330px;
-    font: 900 clamp(28px, 8.4vw, 36px)/.96 'Barlow Condensed', 'AA Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif-condensed, sans-serif;   /* display: the cycle's name, 28 to 36 px */
-    letter-spacing: .3px; text-transform: uppercase; color: #fff; text-wrap: balance; overflow-wrap: normal; word-break: normal; hyphens: manual; }
-  .cyc-dates, .cyc-fin-s { display: block; margin: 10px 0 0; font: 400 var(--fs-label)/1.4 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,.8); }
-  .cyc-dates b { font-weight: 700; color: var(--mint); }
-  .cyc-row { display: grid; grid-template-columns: minmax(96px, auto) 1fr; align-items: center; gap: 14px; margin-top: 14px; }
-  .cyc-dates + .cyc-row, .cyc-fin-s + .cyc-row, .cyc-fin-s + .cyc-fin-meter { margin-top: 22px; }
-  .cyc-k { font: 900 var(--fs-title)/1 'Barlow Condensed', sans-serif; color: var(--clay-on-green); white-space: nowrap; }
-  .cyc-k small { margin-left: 6px; font: 700 var(--fs-label) 'Space Mono', monospace; letter-spacing: .02em; color: rgba(255,255,255,.82); }
-  .cyc-bar { display: flex; gap: 3px; }
-  .cyc-bar i { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.18); }
-  .cyc-bar i.on { background: var(--clay-on-green); }
-  .cyc-bar-solid { display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,.18); overflow: hidden; }
-  .cyc-bar-solid i { display: block; height: 100%; background: var(--clay-on-green); }
+  
+  
+     /* the picture can pass behind a line: a soft shadow keeps it readable */
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   /* Amir's first sentence on the cover, and the way to the rest of it (THE SCOREBOARD, 2026-10-19: Amir picked "a teaser line and
      a jump" for this card). A plain button, the width of the body: his line in italic, then Read it in mint. The cover keeps its
      one strong thing — nothing here is clay. */
-  .cyc-note { display: block; width: 100%; margin: 20px 0 0; padding: 14px 0 0; border: 0; border-top: 1px solid rgba(255,255,255,.14); background: none;
-    text-align: left; font: inherit; color: inherit; cursor: pointer; }
-  .cyc-note-q { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-    font: italic 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: rgba(255,255,255,.92); quotes: "\201C" "\201D"; }
-  .cyc-note-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font: 700 var(--fs-label)/1 'Space Mono', monospace;
-    letter-spacing: .1em; text-transform: uppercase; color: var(--mint); }
-  .cyc-note-go i { font-style: normal; font-size: var(--fs-body); }
-  .cyc-note:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  
+  
+  
+  
+  
   /* The verdict over the wins (2026-10-20): a sentence, not a label, so the cover answers "is this working?" in the first screen. */
-  .cyc-wins-h { display: block; margin: 20px 0 4px; font: 600 var(--fs-field)/1.3 'Barlow', sans-serif; color: #fff; }
-  .cyc-win { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-top: 1px solid rgba(255,255,255,.14);
-    font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; }
-  .cyc-win b { font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--mint); text-align: right; }
+  
+  
+  
   @media (max-width: 380px) {   /* a narrow phone: the lift, and its win under it */
-    .cyc-win { display: block; }
-    .cyc-win b { display: block; text-align: left; margin-top: 2px; }
+    
+    
   }
-  .cyc-fin-meter { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-top: 14px; }
-  .cyc-fin-meter span { display: grid; gap: 6px; font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: .06em; color: rgba(255,255,255,.82); }
-  .cyc-fin-meter span::before { content: ''; height: 6px; border-radius: 3px; background: var(--clay-on-green); }
+  
+  
+  
 
   /* 2. The road: one row per cycle, on the paper. A hairline between rows (not above the first), no box. The cycle's number is the outlined
      numeral (Barlow Condensed 900, 32 px, a green outline; P24, as Home's day rows), solid green once the cycle is done; its name in
      Barlow 600 over a mono line ("WEEKS 6–10 · NOW"); at the right a chevron (a fold: grey ⌄, turned when open), a grey › (the cycle
      before this one opens its archive), a lock (a cycle that is not open yet) or the Now tag. Done: the numeral solid. Now: outlined
      green, a mint tag, OPEN. Up next: outlined grey-green, closed. Locked: outlined grey, a lock. The same row is Home's Up next. */
-  .road { --road-ind: 54px; --road-edge: 38px; margin: 0 var(--g); }   /* --road-edge: the text edge inside an open row (a 30 px numeral column and an 8 px gap) */
-  .road-row ~ .road-row { border-top: 1px solid var(--hair); }   /* ~, not +: the Why door can sit between two rows */
-  .road-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; column-gap: 10px; width: 100%; min-height: 64px; margin: 0; padding: 10px 0;
-    border: 0; border-radius: 0; background: transparent; color: var(--ink); text-align: left; font: inherit; cursor: default; }
-  button.road-head { cursor: pointer; }
-  button.road-head:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-  button.road-head:active { background: var(--tint); }
-  .road-num { font: 900 32px/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif;   /* display: the cycle's number, P24 as the exercise numerals on the training day */
-    color: transparent; -webkit-text-stroke: 1.5px var(--green-ink); paint-order: stroke fill; font-variant-numeric: tabular-nums; }
-  .road-row.is-done .road-num { color: var(--green-ink); }
-  .road-row.is-next .road-num { -webkit-text-stroke-color: var(--ring); -webkit-text-stroke-color: color-mix(in srgb, var(--green-ink) 45%, var(--ring)); }
-  .road-row.is-locked .road-num { -webkit-text-stroke-color: var(--ring); }
-  .road-tx { display: block; min-width: 0; }
-  .road-nm { display: block; font: 600 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); text-wrap: balance; }
-  .road-ln { display: block; margin-top: 4px; font: 400 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; color: var(--grey); }
-  .road-ln b { font-weight: 700; }
-  .road-row.is-done .road-ln b, .road-row.is-now .road-ln b { color: var(--green-ink); }
-  .road-st { display: flex; align-items: center; gap: 6px; }
-  .road-tag { display: inline-block; padding: 4px 8px 3px; border-radius: 999px; background: var(--k-hab-tint); color: var(--k-hab-t);
-    font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1.4px; text-transform: uppercase; }
-  .road-lock { display: inline-flex; color: var(--ring); }
-  .road-lock svg { width: 16px; height: 16px; }
-  .road-chev { display: block; width: 28px; height: 28px; background-color: var(--grey); transition: transform .25s ease;
-    -webkit-mask: var(--chev-down) center / 18px no-repeat; mask: var(--chev-down) center / 18px no-repeat; }
-  .road-row.is-open > .road-head .road-chev { transform: rotate(180deg); }
-  .road-go { padding-right: 4px; font: 600 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
+     /* --road-edge: the text edge inside an open row (a 30 px numeral column and an 8 px gap) */
+     /* ~, not +: the Why door can sit between two rows */
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   /* the fold: a grid row that grows from 0 to its content; closed, it is hidden to the eye, the keyboard and a screen reader */
-  .road-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
-  .road-row.is-open > .road-body { grid-template-rows: 1fr; }
-  .road-in { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s linear .3s; }
-  .road-row.is-open > .road-body > .road-in { visibility: visible; transition-delay: 0s; }
-  .road-in::after { content: ''; display: block; height: 18px; }
-  @media (prefers-reduced-motion: reduce) { .road-body, .road-in, .road-chev { transition: none; } }
+  
+  
+  
+  
+  
   /* WHERE AND HOW LONG (course move, step 3, PLAN-04; dayMetaHTML()): a day's line in parts, "Court · 60 min · 6 exercises", the dot drawn here
      so each part takes its Farsi alone; in Farsi the separator is the Persian comma (no middle dot beside a Persian digit). Only a day with a place,
      minutes or forWhom draws .d-meta. */
@@ -5823,7 +5788,7 @@
   .cs-flags-h { margin: 16px 0 6px; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--clay-ink); }
   .cs-how { list-style: none; margin: 0 0 6px; padding: 0; border-top: 1px solid var(--hair); }
   .cs-how li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--hair); }
-  .cs-n { font: 900 var(--fs-title)/1 'Barlow Condensed', sans-serif; color: var(--green-ink); }
+  
   .cs-hb { display: block; font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; }
   .cs-hb b { display: block; font-weight: 700; color: var(--ink); }
   .cs-hb .cs-t { display: block; margin-top: 2px; color: var(--grey); }
@@ -6076,62 +6041,60 @@
      a hairline, a 22 px green icon, the title, a grey line, the one chevron) above the Because door. The outcomes are expectations, so
      a plain 6 px dot: never a tick (a tick is Done) and never a ring (a ring is the tap-to-log circle). One clay thing: the stripe on
      his signed line. Every word is Amir's, shown once, verbatim. */
-  .road-tagline { margin: 0 0 2px var(--road-ind); font: italic 400 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--grey); }
+  
   /* a section title: the training day's block-title look (condensed capitals in green, a hairline to the edge) */
-  .road-sec { display: flex; align-items: center; gap: 12px; margin: 24px 0 10px; font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif;
-    letter-spacing: .08em; text-transform: uppercase; color: var(--green-ink); }
-  .road-sec::after { content: ''; flex: 1; height: 1px; background: var(--hair); }
-  .road-aims { list-style: none; margin: 0; padding: 0; }
-  .road-aims li { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 8px; align-items: baseline; padding: 0 0 14px; }
-  .road-aims li:last-child { padding-bottom: 0; }
-  .road-n { font: 900 var(--fs-title)/1 'Barlow Condensed', sans-serif; color: var(--green-ink); font-variant-numeric: tabular-nums; }
-  .road-aim { font: 600 var(--fs-lead)/1.3 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; overflow-wrap: break-word; }
+  
+  
+  
+  
+  
+  
+  
   /* Amir: his first sentence, signed. The clay stripe sits in the numeral column's right edge, so the text starts on the aims' edge. */
-  .road-from { position: relative; margin: 26px 0 0 30px; padding: 0 3px 0 8px; }   /* 3 px on the right so the photo's white ring is not clipped by the fold */
-  .road-from::before { content: ''; position: absolute; left: 0; top: 3px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--clay); }
-  .road-first { margin: 0; font: 500 var(--fs-lead)/1.35 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; overflow-wrap: break-word; }
-  .road-first.is-long { font: 400 var(--fs-field)/1.5 'Barlow', sans-serif; }   /* a first sentence over 100 characters is no headline: the same sentence, set quieter */
-  .road-from .wn-sign { margin-top: 12px; padding-top: 0; border-top: 0; flex-direction: row-reverse; justify-content: flex-end; gap: 12px; }   /* his photo, then his signature, left under his words */
+     /* 3 px on the right so the photo's white ring is not clipped by the fold */
+  
+  
+     /* a first sentence over 100 characters is no headline: the same sentence, set quieter */
+     /* his photo, then his signature, left under his words */
   /* the two folds: each opens and closes on its own, inside the row's own fold */
-  .road-doors { margin: 26px 0 0; }
-  .road-units { border-bottom: 1px solid var(--hair); }
-  .road-unit { border-top: 1px solid var(--hair); }
-  .road-ubtn { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px; margin: 0; padding: 12px 0; border: 0; border-radius: 0; background: transparent;
-    -webkit-appearance: none; appearance: none; color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
-  .road-ubtn:active { background: var(--tint); }
-  .road-ubtn:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-  .road-ubtn .hrow-ic { flex: none; display: inline-flex; width: 22px; height: 22px; color: var(--green-ink); }
-  .road-ubtn .hrow-ic svg { width: 22px; height: 22px; }
-  .road-ubtn .road-chev { flex: none; }
-  .road-ut { flex: 1; min-width: 0; display: grid; gap: 2px; }
-  .road-ul { font: 600 var(--fs-field)/1.25 'Barlow', sans-serif; color: var(--ink); text-wrap: balance; }
-  .road-uq { font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
-  .road-unit.is-open .road-chev { transform: rotate(180deg); }
-  .road-ufold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
-  .road-unit.is-open > .road-ufold { grid-template-rows: 1fr; }
-  .road-uin { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s linear .3s; }
-  .road-unit.is-open > .road-ufold > .road-uin { visibility: inherit; transition-delay: 0s; }   /* inherit, never visible: a folded Now row must still hide an open note from the eye and a screen reader */
-  @media (prefers-reduced-motion: reduce) { .road-ufold, .road-uin { transition: none; } }
-  .road-doors .hrow:focus-visible { outline-offset: -2px; }   /* the Because door's focus ring sits inside the row's clip */
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+     /* inherit, never visible: a folded Now row must still hide an open note from the eye and a screen reader */
+  
+     /* the Because door's focus ring sits inside the row's clip */
   /* inside the note fold: Amir's words on the same text edge, with a grey stripe so they read as the rest of his signed line */
-  .road-note { position: relative; padding: 2px 3px 22px var(--road-edge); }
-  .road-note::before { content: ''; position: absolute; left: 30px; top: 6px; bottom: 26px; width: 3px; border-radius: 2px; background: var(--ring); }
-  .road-note p { font: 400 var(--fs-body)/1.55 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; overflow-wrap: break-word; }
-  .road-note p + p { margin-top: 10px; }
-  .road-outs { list-style: none; margin: 0; padding: 0 3px 20px 0; }
-  .road-outs li { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 8px; align-items: start; padding: 5px 0; }
-  .road-dot { justify-self: end; display: block; width: 6px; height: 6px; margin-top: 8px; border-radius: 50%; background: var(--grey); }
-  .road-out { font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; overflow-wrap: break-word; }
+  
+  
+  
+  
+  
+  
+  
+  
   /* Up next and Locked: the teaser follows the aims on the same text edge */
-  .road-lead { margin: 2px 0 0 var(--road-edge); font: 600 var(--fs-field)/1.35 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
-  .road-paras { margin: 8px 0 0 var(--road-edge); }
-  .road-paras p { font: 400 var(--fs-body)/1.55 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
-  .road-paras p + p { margin-top: 10px; }
-  .road-tagline + .road-lead, .road-tagline + .road-paras { margin-top: 8px; }
-  .road-aims + .road-lead, .road-aims + .road-paras { margin-top: 18px; }   /* the teaser follows the aims */
-  .road .hrow.road-why-door { width: 100%; margin: 20px 0 0; }   /* a door row: the full width of the road, not the gutter twice */
-  .road-door { padding: 2px 0 18px; }   /* past the end date the door sits directly under the current cycle's Done row */
-  .road-door .hrow.road-why-door { margin: 0; }
+  
+  
+  
+  
+  
+     /* the teaser follows the aims */
+     /* a door row: the full width of the road, not the gutter twice */
+     /* past the end date the door sits directly under the current cycle's Done row */
+  
   .road-why-door .hrow-l { text-wrap: balance; }   /* on the narrowest phone the label breaks in two even halves, never one word on a line of its own */
   .road-why-door .hrow-q { font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; }   /* this door sits inside the cycle card, under fold rows whose second line is 13 px: "7 reasons" matches them (every other .hrow-q is a sentence and keeps 15 px) */
 
@@ -6208,14 +6171,11 @@
 
   /* 2. On the This cycle card: a row under the wins, and the button once the cycle is complete (white on the green: a green button
      would vanish there). */
-  .cyc-share { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; margin: 4px 0 0; padding: 0;
-    border: 0; border-top: 1px solid rgba(255,255,255,.14); background: none; color: #fff; cursor: pointer; text-align: left;
-    font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
-  .cyc-share-a { font: 600 var(--fs-title)/1 'Barlow', sans-serif; color: rgba(255,255,255,.75); }
-  .cyc-share:focus-visible, .cyc-share-go:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  .cyc-share-go { display: block; width: 100%; min-height: 48px; margin: 18px 0 2px; padding: 0 16px; border: 0; border-radius: 8px; background: #fff; color: var(--fill); cursor: pointer;
-    font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
-  .cyc-share-go:active { transform: scale(.98); }
+  
+  
+  
+  
+  
 
   /* 3. The moment: the Welcome's cover and sheet, a burst of court lines from the cover's middle, the card itself small on the paper. */
   .hl-moment { position: fixed; top: 0; bottom: 0; left: var(--app-gutter); right: var(--app-gutter); z-index: 211; display: flex; flex-direction: column; overflow-y: auto;
@@ -7623,6 +7583,229 @@
   #day-view .wa-inline-txt b, #day-view .ex-how-t, #day-view .lt-door-t, #day-view .ex-section-label, #day-view .ex-set-header, #day-view .ex-set-header > div,
   #day-view .rest-btn, #day-view .note-row summary, #day-view .ex-kit b, #day-view .aa-toast-x, .aa-toast-x, .aa-toast-go { text-transform: none; letter-spacing: 0; }
   #day-view .ex-how-t, #day-view .lt-door-t, #day-view .ex-section-label, #day-view .ex-set-header { font-family: 'Barlow', sans-serif; font-weight: 600; font-size: var(--fs-small); }
+  /* ══ PROGRESS, REDESIGN STAGE 4 (Amir, 2026-12-08): the header, the month's goal card, the road (the small map, one card per stop), Your numbers, Getting stronger, More ══
+     Cards are white on the paper with --sh, 24 px corners; the five training kinds (.hk-*, set in HOME OVERVIEW above) tint a tile; the one black main action is --act.
+     Nothing under 12 px; spacing 4 · 8 · 12 · 16 · 24; logical properties, so Farsi mirrors without a rule of its own (the map starts on the right).
+     paintRoad(), goalCardHTML(), progNumbersHTML(), trendCardHTML(), pgRowHTML(). ═════════════════════════════════════════════════════════════════════════ */
+  #screen-plan { padding-top: 0; }
+  #screen-plan .pg-hd { padding-block: 16px 8px; padding-inline: var(--g) 72px; }
+  #screen-plan .pg-title { margin: 0; font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; letter-spacing: -.01em; color: var(--ink); }
+  #screen-plan .pg-h { display: block; margin: 24px var(--g) 8px; padding: 0; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
+  #screen-plan .pg-h::after { display: none; }
+  #screen-plan .pg-h[hidden] { display: none; }
+  .rd-chev { display: inline-block; flex: none; width: 16px; height: 16px; background-color: currentColor; -webkit-mask: var(--chev) center / 10px no-repeat; mask: var(--chev) center / 10px no-repeat; }
+  html[dir="rtl"] .rd-chev, html.is-fa .rd-chev { transform: scaleX(-1); }
+  /* the goal card */
+  .gl-card { margin: 12px var(--g) 0; padding: 16px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
+  .gl-card.gl-bare { padding: 12px; }
+  .gl-top { display: flex; align-items: flex-start; gap: 12px; }
+  .gl-main { flex: 1; min-width: 0; }
+  .gl-from { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .gl-chip { display: inline-block; padding: 4px 12px; border-radius: 99px; background: var(--k-rec-tint); color: var(--k-rec-t); font: 600 var(--fs-label)/1.2 'Barlow', sans-serif; }
+  .gl-av { position: relative; flex: none; display: grid; place-items: center; width: 28px; height: 28px; overflow: hidden; border-radius: 50%; background: var(--voice); color: var(--voice-ink); }
+  .gl-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .gl-av i { font: 700 var(--fs-label)/1 'Barlow', sans-serif; font-style: normal; }
+  .gl-from em { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; font-style: normal; color: var(--grey); }
+  .gl-text { margin: 12px 0 0; font: 700 var(--fs-title)/1.2 'Barlow', sans-serif; color: var(--ink); text-wrap: balance; }
+  .gl-ringw { flex: none; display: grid; justify-items: center; gap: 4px; width: 72px; text-align: center; }
+  .gl-ring { position: relative; display: grid; place-items: center; width: 64px; height: 64px; }
+  .gl-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .gl-rt { fill: none; stroke: var(--prog-track); stroke-width: 6; }
+  .gl-rf { fill: none; stroke: var(--k-rec-f); stroke-width: 6; stroke-linecap: round; }
+  .gl-ring b { position: relative; font: 500 var(--fs-lead)/1 'Barlow', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .gl-ring b small { font-size: var(--fs-label); color: var(--grey); }
+  .gl-rl { font: 400 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .gl-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 16px; }
+  .gl-bare .gl-tiles { margin-top: 0; }
+  .gl-tile { display: grid; align-content: center; gap: 4px; min-height: 76px; padding: 12px 8px; border: 0; border-radius: 16px; background: var(--kb); color: var(--kt); font: inherit; text-align: center; }
+  button.gl-tile { cursor: pointer; }
+  button.gl-tile:focus-visible, .rd-more:focus-visible, .rd-note:focus-visible, .rd-stop:focus-visible, .pg-row:focus-visible, .tr-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .gl-tile b { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font: 500 var(--fs-title)/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; }
+  .gl-tile b em { font: 400 var(--fs-small)/1 'Barlow', sans-serif; font-style: normal; opacity: .7; }
+  .gl-up svg { display: block; width: 18px; height: 18px; }
+  .gl-tile span { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  .gl-late { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px var(--g) 0; padding: 12px 16px; border-radius: 16px; background: var(--row); box-shadow: var(--sh); }
+  .gl-lt { flex: 1 1 100%; margin: 0; font: 600 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--ink); }
+  .gl-late .mo-share, .gl-card .mo-share { justify-self: auto; margin-top: 0; }
+  /* the road: the small map */
+  .rd-map { display: flex; align-items: center; margin: 0 var(--g) 8px; padding: 8px 4px; }
+  .rd-stop { position: relative; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--sand); box-shadow: inset 0 0 0 2px var(--hair); cursor: pointer; }
+  .rd-face { position: absolute; inset: 3px; border-radius: 50%; background-color: var(--sand); background-repeat: no-repeat; }
+  .rd-stop.is-view { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--k-str-f); }
+  .rd-stop.is-locked .rd-face, .rd-stop.is-next .rd-face { filter: grayscale(1) blur(1.5px); opacity: .6; }
+  .rd-ok { position: absolute; inset-inline-end: -3px; bottom: -3px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--act); color: var(--act-on); box-shadow: 0 0 0 2px var(--paper); }
+  .rd-ok svg { display: block; width: 10px; height: 10px; }
+  .rd-link { flex: 1; min-width: 6px; height: 0; border-top: 2px dotted var(--box); }
+  .rd-link.on { border-top: 3px solid var(--k-str-f); }
+  .rd-flag { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--act); color: var(--act-on); }
+  .rd-flag svg { display: block; width: 16px; height: 16px; }
+  /* one card per screen: each is the deck's width less the gutters, centred, so no neighbour shows */
+  .rd-deck { display: flex; align-items: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .rd-deck::-webkit-scrollbar { display: none; }
+  .rd-card { flex: 0 0 calc(100% - 2 * var(--g)); min-width: 0; margin-inline: var(--g); overflow: hidden; scroll-snap-align: center; scroll-snap-stop: always; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
+  .rd-pic { position: relative; aspect-ratio: 2 / 1; overflow: hidden; background: var(--k-str-tint); }
+  .rd-pic .cyc-img { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; mix-blend-mode: normal; opacity: 1; -webkit-mask-image: none; mask-image: none; }
+  .rd-card.is-locked .cyc-img { filter: blur(6px) grayscale(.4); transform: scale(1.06); }
+  .rd-pic .cyc-scrim { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(21,22,27,.18) 0%, rgba(21,22,27,0) 30%, rgba(21,22,27,.78) 100%); }
+  .rd-chip { position: absolute; z-index: 2; inset-block-start: 12px; inset-inline-start: 12px; padding: 4px 12px; border-radius: 99px; background: var(--row); color: var(--ink); font: 600 var(--fs-label)/1.2 'Barlow', sans-serif; }
+  .rd-card.is-now .rd-chip { color: var(--k-str-t); }
+  .rd-lock { position: absolute; z-index: 2; inset-block-start: 12px; inset-inline-end: 12px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--row); color: var(--ink); }
+  .rd-lock svg { display: block; width: 16px; height: 16px; }
+  .rd-tt { position: absolute; z-index: 2; inset-inline: 16px; inset-block-end: 12px; color: #fff; }
+  .rd-nm { display: block; font: 700 var(--fs-title)/1.15 'Barlow', sans-serif; text-shadow: 0 1px 8px rgba(0,0,0,.35); }
+  .rd-ln { display: block; margin-top: 2px; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+  .rd-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; height: 4px; margin-top: 8px; }
+  .rd-seg i { border-radius: 99px; background: rgba(255,255,255,.38); }
+  .rd-seg i.on { background: #fff; }
+  .rd-foot { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; }
+  html[dir="rtl"] .rd-foot, html.is-fa .rd-foot { padding: 8px 16px 8px 8px; }
+  .rd-pips { display: flex; flex: none; gap: 4px; }
+  .rd-pips i { width: 8px; height: 8px; border-radius: 50%; background: var(--prog-track); }
+  .rd-pips i.on { background: var(--k-str-f); }
+  .rd-ft { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .rd-ft b { font: 600 var(--fs-body)/1.25 'Barlow', sans-serif; color: var(--ink); }
+  .rd-ft small { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .rd-more { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--k-str-t); font: 600 var(--fs-body)/1 'Barlow', sans-serif; cursor: pointer; }
+  .rd-more[aria-expanded="true"] .rd-chev { transform: rotate(90deg); }
+  .rd-dots { display: flex; justify-content: center; gap: 8px; padding: 12px 0 0; }
+  .rd-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--prog-track); transition: background-color .2s ease; }
+  .rd-dots i.on { background: var(--k-str-f); }
+  /* the stop, opened in place */
+  .rd-open { display: grid; gap: 12px; padding: 4px 16px 16px; border-top: 1px solid var(--hair); }
+  .rd-open[hidden] { display: none; }
+  .rd-link-line { margin: 12px 0 0; font: 400 var(--fs-small)/1.45 'Barlow', sans-serif; color: var(--grey); }
+  .rd-link-line b { font-weight: 700; color: var(--ink); }
+  .rd-sec { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 4px 0 0; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .rd-sec span { font-weight: 500; }
+  .rd-outs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .rd-out { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 8px; align-content: start; padding: 12px; border-radius: 16px; background: var(--paper); }
+  .rd-oi { grid-row: span 2; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--prog-track); color: var(--grey); }
+  .rd-oi svg { display: block; width: 12px; height: 12px; }
+  .rd-out b { font: 600 var(--fs-small)/1.25 'Barlow', sans-serif; color: var(--ink); }
+  .rd-out small { font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .rd-out.is-hit { background: var(--k-str-tint); }
+  .rd-out.is-hit .rd-oi { background: var(--k-str-f); color: var(--on-look); }
+  .rd-out.is-hit small { color: var(--k-str-t); }
+  .rd-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .rd-chips li { padding: 8px 12px; border-radius: 99px; background: var(--paper); font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  .rd-tag { margin: 0; font: 600 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--ink); }
+  .rd-lead, .rd-p { margin: 0; font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
+  .rd-open .fw-card { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+  .rd-open [hidden] { display: none; }
+  #screen-plan #numbers-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  #screen-plan #numbers-title[hidden] { display: none; }
+  .sh-corner { position: absolute; inset-block-start: 0; inset-inline-end: 0; display: flex; z-index: 2; }
+  .sh-ic { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--grey); cursor: pointer; }
+  .sh-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .sh-ic:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; border-radius: 12px; }
+  .gl-card, .gl-late { position: relative; }
+  .gl-card.has-sh .gl-ringw { margin-top: 24px; }
+  .gl-card.has-sh .gl-main { padding-inline-end: 24px; }
+  .rd-pic .sh-ic { color: #fff; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .55)); }
+  #numbers-title .sh-ic { margin-block: -14px; margin-inline-end: -12px; }
+  .pn-lv { display: flex; align-items: center; gap: 12px; width: calc(100% - 2 * var(--g)); min-height: 48px; margin: 8px var(--g) 0; padding: 8px 12px; border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh); color: var(--ink); text-align: start; cursor: pointer; font: inherit; }
+  .pn-lm { flex: none; width: 28px; height: 28px; display: inline-block; }
+  .pn-lm svg { width: 100%; height: 100%; }
+  .pn-ln { font: 600 var(--fs-body)/1 'Barlow', sans-serif; white-space: nowrap; }
+  .pn-bar { flex: 1; min-width: 0; height: 4px; border-radius: 2px; background: var(--hair); overflow: hidden; }
+  .pn-bar i { display: block; height: 100%; border-radius: 2px; background: var(--k-str-f); }
+  .pn-lv:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .rd-open .wk-tiles { margin-inline: 0; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+  .rd-note, .rd-open .hrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; margin: 0; padding: 0 16px; border: 0; border-radius: 16px; background: var(--paper); color: var(--ink); font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; text-align: start; cursor: pointer; }
+  /* Your numbers */
+  .pn-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 var(--g); padding: 12px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
+  .pn-t { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 12px; border-radius: 16px; background: var(--paper); }
+  .pn-t b { font: 500 var(--fs-title)/1 'Barlow', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .pn-t span { font: 400 var(--fs-small)/1.25 'Barlow', sans-serif; color: var(--grey); }
+  /* Getting stronger */
+  .tr-card { display: block; width: calc(100% - 2 * var(--g)); margin: 0 var(--g); padding: 16px; border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh); color: inherit; font: inherit; text-align: start; cursor: pointer; }
+  .tr-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .tr-hb { display: grid; gap: 4px; min-width: 0; }
+  .tr-n { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .tr-big { font: 300 var(--fs-head)/1.1 'Barlow', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .tr-big b { font-weight: 300; }
+  .tr-big em { font: 400 var(--fs-small)/1 'Barlow', sans-serif; font-style: normal; color: var(--grey); }
+  .tr-go { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--paper); color: var(--ink); -webkit-mask: none; mask: none; }
+  .tr-go::before { content: ''; width: 16px; height: 16px; background-color: currentColor; -webkit-mask: var(--chev) center / 10px no-repeat; mask: var(--chev) center / 10px no-repeat; }
+  .tr-svg { display: block; width: 100%; height: 96px; margin: 12px 0 8px; overflow: visible; }
+  .tr-fill { fill: var(--k-str-tint); stroke: none; }
+  .tr-line { fill: none; stroke: var(--k-str-f); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .tr-f { display: flex; justify-content: space-between; gap: 8px; font: 500 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .tr-v { color: var(--k-str-t); font-weight: 600; }
+  .tr-v.is-flat { color: var(--grey); }
+  /* More */
+  #screen-plan .body-card { margin: 0 var(--g); border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh); overflow: hidden; }
+  #screen-plan .body-card > div:empty, #screen-plan .body-card > div[hidden] { display: none; }
+  #screen-plan .body-card > div + div > .pg-row, #screen-plan .body-card > div + div { border-top: 1px solid var(--hair); }
+  .pg-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 16px; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+  .pg-ic { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--kb); color: var(--kt); }
+  .pg-ic svg { display: block; width: 20px; height: 20px; }
+  .pg-rt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .pg-rt b { font: 600 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  .pg-rt small { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .pg-new { font-weight: 700; color: var(--look-ink); }
+  .pg-ch { color: var(--grey); }
+  .hm-hgo { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .hm-hgo:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) { .rd-dots i, .rd-chev { transition: none; } }
+
+  /* ══ PROGRESS SUB-SCREENS, REDESIGN STAGE 4: Personal records, a lift, Log a max, Body weight, Achievements ══
+     The same page voice as Progress: sentence-case Barlow title, a plain grey line over it (no dot, no capitals), the scoreboard and the lists as white cards
+     on the paper, the retest and the doors as cards, the one black action. Behaviour untouched; only the look. Habits, Your moments, the Crew and How it works keep
+     their own pages for the stages that own them. */
+  #screen-ceiling .ceil-kick, #screen-weight .ceil-kick, #screen-achievements .ceil-kick { margin: 0; font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
+  #screen-ceiling .ceil-kick::before, #screen-weight .ceil-kick::before, #screen-achievements .ceil-kick::before { display: none; }
+  #screen-ceiling .ceil-title, #screen-weight .ceil-title, #screen-achievements .ceil-title { margin: 4px 0 0; max-width: none; font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; letter-spacing: -.01em; text-transform: none; color: var(--ink); }
+  #screen-ceiling .ceil-board, #screen-weight .ceil-board, #screen-achievements .ceil-board { margin: 16px 0 0; padding: 16px; border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
+  #screen-ceiling .ceil-board > span, #screen-weight .ceil-board > span, #screen-achievements .ceil-board > span { padding-inline-end: 8px; row-gap: 4px; }
+  #screen-ceiling .ceil-board b, #screen-weight .ceil-board b, #screen-achievements .ceil-board b { font: 700 var(--fs-head)/1 'Barlow', sans-serif; letter-spacing: -.01em; }
+  #screen-ceiling .ceil-board b small, #screen-weight .ceil-board b small, #screen-achievements .ceil-board b small { font: 600 var(--fs-body)/1 'Barlow', sans-serif; letter-spacing: 0; }
+  #screen-ceiling .ceil-board i, #screen-weight .ceil-board i, #screen-achievements .ceil-board i { font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
+  #screen-ceiling .ceil-line, #screen-weight .ceil-line, #screen-achievements .ceil-line { margin-top: 12px; font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; }
+  #screen-ceiling .ceil-intro { font-size: var(--fs-body); color: var(--grey); }
+  #screen-ceiling .prog-sec, #screen-achievements .prog-sec, #screen-weight .prog-sec { margin: 24px var(--g) 8px; padding: 0; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
+  #screen-ceiling .prog-sec::after, #screen-achievements .prog-sec::after, #screen-weight .prog-sec::after { display: none; }
+  /* the retest: a white card, one black Test 5RM */
+  #screen-ceiling .ceil-due { margin: 16px var(--g) 0; padding: 12px 16px; border: 0; border-radius: 24px; box-shadow: var(--sh); }
+  #screen-ceiling .ceil-due-t { font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--clay-ink); }
+  #screen-ceiling .ceil-due-r { padding-inline: 0; }
+  #screen-ceiling .ceil-due-a { padding: 12px 20px; border-radius: 999px; background: var(--act); color: var(--act-on); font: 700 var(--fs-body)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  #screen-ceiling .ceil-due-a::after { display: none; }
+  /* the lifts: one white card, rows with a hairline */
+  #screen-ceiling .ceil-list, #screen-weight .ceil-rows, #screen-ceiling .ceil-rows { margin: 0 var(--g); padding: 4px 16px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
+  #screen-ceiling .ceil-lift { padding: 12px 0; }
+  #screen-ceiling .ceil-lift-d, #screen-ceiling .ceil-pick-s, #screen-ceiling .ceil-row-s, #screen-weight .wt-row-d { font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  #screen-ceiling .ceil-lift-v, #screen-ceiling .ceil-row b, #screen-weight .wt-row b { font: 700 var(--fs-title)/1 'Barlow', sans-serif; color: var(--ink); }
+  #screen-ceiling .ceil-lift-u { font: 500 var(--fs-small)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  #screen-ceiling .ceil-lift-u, #screen-ceiling .ceil-lift-vv { text-transform: none; }
+  #screen-ceiling .ceil-note { color: var(--grey); }
+  /* a lift's page: the dark block becomes a white card with the number in ink */
+  #screen-ceiling .ceil-pr { margin: 16px var(--g) 0; padding: 16px; border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh); color: var(--ink); }
+  #screen-ceiling .ceil-pr-k { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
+  #screen-ceiling .ceil-pr-k::before { display: none; }
+  #screen-ceiling .ceil-pr-t { font: 700 var(--fs-display)/1 'Barlow', sans-serif; letter-spacing: -.02em; text-transform: none; color: var(--ink); }
+  #screen-ceiling .ceil-chartwrap { margin: 16px var(--g) 0; padding: 16px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
+  #screen-ceiling .ceil-trace { stroke: var(--k-str-f); } #screen-ceiling .ceil-dot { fill: var(--k-str-f); }
+  /* doors and forms as cards */
+  #screen-ceiling .hrow, #screen-weight .hrow, #screen-achievements .hrow { border-radius: 24px; }
+  #screen-ceiling .ceil-help { margin: 16px var(--g) 0; padding: 0 16px; border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
+  #screen-ceiling .ceil-form, #screen-weight .wt-entry { padding: 16px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
+  #screen-weight .wt-entry-l, #screen-ceiling .ceil-when label { font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  #screen-weight .wt-chips .wt-chip[aria-pressed="true"], #screen-weight .wt-chips .wt-chip.wt-chip-on { background: var(--act); color: var(--act-on); }
+  #screen-weight .wt-save, #screen-ceiling .ex-1rm-save { background: var(--act); color: var(--act-on); border-radius: 999px; }
+  /* the cabinet */
+  #screen-achievements .cab-chip { border: 0; background: var(--row); box-shadow: var(--sh); font: 600 var(--fs-small)/1 'Barlow', sans-serif; }
+  #screen-achievements .cab-chip[aria-pressed="true"], #screen-achievements .cab-chip.on { background: var(--act); color: var(--act-on); }
+  #screen-achievements .cab-grid { margin: 0 var(--g); padding: 12px 4px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
+  #screen-weight .wt-save, #screen-ceiling .ceil-save { font: 600 var(--fs-body)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  #screen-achievements .cab-card { border-radius: 24px; box-shadow: var(--sh); }
+  #screen-achievements .cab-t { font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  #screen-achievements .cab-k, #screen-achievements .cab-n { font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  :where(#screen-achievements) .ac-next { border: 0; border-radius: 24px; box-shadow: var(--sh); text-align: start; }
+  #screen-achievements .ac-nm { font: 700 var(--fs-head)/1.15 'Barlow', sans-serif; }
+  #screen-achievements .ac-next .cs-l { font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  .cab-sh-kind { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  #screen-weight .wt-chips .wt-chip { font: 600 var(--fs-body)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
 </style>
 </head>
 <body>
@@ -7742,68 +7925,27 @@
 <div id="screen-plan" class="screen planlike">
 
 
-  <!-- Header: the athlete's name as the eyebrow, "Progress" as the title, then the sport badge. The cycle's dates and days left are on the cover below. -->
+  <!-- Progress, redesign stage 4 (Amir, 2026-12-08), top to bottom: the header · the month's goal card (#goal-wrap, goalCardHTML()) · day one's line
+       (#dayone-wrap) · Your road (#road-wrap: the small map, one card per stop, paintRoad(); the cycle and the week live ONLY here, and the
+       current stop's Open holds its week tiles) · Your numbers (#career-card-wrap) · Getting stronger (#trend-wrap) · More (#body-card: Personal
+       records, Body weight, Achievements). -->
   <div id="athlete-card-wrap"></div>
-
-  <!-- This cycle card (PROG-01, paintCycleCard()): Progress's one green cover (the cycle's picture, its name, its dates and days left),
-       then where the cycle is, sessions done, the wins. It lived on Home until 2026-10-12. -->
-  <div id="cycle-card-wrap"></div>
-
-  <!-- Your numbers, then the doors (THE SCOREBOARD, Amir 2026-10-19: "we want to go with scoreboard", direction A of the audit
-       The Long Rally). ONE card of four figures with the level under them, and then every long thing on this tab as a door row to
-       its own page: Personal records · Body weight · Daily habits · Achievements · Your moments. The training's own numbers come
-       first, the career's after them. Four section titles went with the move: the rows say what they are.
-       Without the career (offline with no copy, the demo, the coach's preview) the card and the last two doors are not drawn, and
-       Records, Body weight and the habits stand on their own. paintNumbers(). -->
-  <!-- The month's goal, under the cover (2026-10-20, Amir: "i built something to give one person or the whole squad a goal they
-       have to do. not their cycle outcome"). It is a JOB he set, so it reads as one: his label in clay, his line in ink, a ring
-       that fills when he ticks it off — and it sits up here with his voice, not among the numbers. goalCardHTML(). -->
   <div id="goal-wrap"></div>
-
-  <!-- Day one (2026-10-20): before the first finished session every number on this tab is a zero — level 1, 0 of 8, None yet
-       four times, an empty habit week, no moments. The screen was at its emptiest exactly when the athlete is newest, so until
-       that first session it is the cover, this line, what they CAN fill in (body weight, the habits) and the plan. paintDayOne(). -->
   <div id="dayone-wrap"></div>
-
-  <!-- Your weeks (#122 Five Weeks, round 11, 2026-11-21; Amir: "an activity tracker for people so they can see what kind of activity
-       they had over the past month or 5 weeks", then "go with your picks"). The cycle's weeks as rows, a square per day: a plan session
-       in green, a Library session in mint, both split. A tap on a day lists what was in it. From get_five_weeks() (stage115), the same
-       weeks as the Player Page's bars. + Add activity (Court Log, #123, stage116) puts tennis, padel and the rest on it too.
-       Private: never on the crew's screens. paintFiveWeeks(), openActivitySheet(). -->
-  <h2 class="prog-sec" id="fw-title" hidden>Your weeks</h2>
-  <div id="fw-wrap"></div>
-
-  <h2 class="prog-sec" id="numbers-title">Your numbers</h2>
+  <div id="road-wrap"></div>
+  <h2 class="pg-h" id="numbers-title"><span>Your numbers</span><span id="numbers-share"></span></h2>
   <div id="career-card-wrap"></div>
-  <!-- Getting stronger (2026-10-20): the one thing this tab could not show — a line going up. The best lift's estimate over the
-       weeks it was logged, from the same series the Records row's sparkline draws. trendCardHTML(). -->
-  <h2 class="prog-sec" id="trend-title" hidden>Getting stronger</h2>
+  <h2 class="pg-h" id="trend-title" hidden>Getting stronger</h2>
   <div id="trend-wrap"></div>
-  <!-- Your body: Personal records, Body weight and the habits are ONE card of three rows (2026-10-20). They are one subject —
-       what the body is doing — and were three separate doors. The habits are ONE door: the two figures and the last seven days
-       are on the page behind it, where the list of what you track already lived. Home's Today card is where a habit is ticked. -->
-  <h2 class="prog-sec" id="body-title">Your body</h2>
+  <h2 class="pg-h" id="body-title">More</h2>
   <div class="body-card" id="body-card">
     <div id="ceiling-row-wrap"></div>
     <div id="weight-row-wrap"></div>
-    <div id="habits-block-wrap"></div>
+    <div id="achievements-row-wrap"></div>
   </div>
-  <!-- Achievements (Four Courts) and Your moments are door rows here and pages behind them (#screen-achievements,
-       #screen-moments). They were 1,102 px of this tab until the audit. Their title arrived with Your body (2026-10-20):
-       without one they read as two more rows of the body card above them. paintCareerCard(). -->
-  <h2 class="prog-sec" id="earned-title" hidden>What you've earned</h2>
-  <div id="career-courts-wrap"></div>
-  <div id="career-moments-wrap"></div>
-
-  <!-- The Game Plan (Amir, 2026-10-13): its section title, then ONE road of paper rows, a row per cycle (paintRoad()):
-       Done (the one before the current opens its archive), Now (open), Up next, Locked. -->
-  <div id="road-wrap"></div>
 
   <!-- Simple fallback for athletes without cycles -->
   <div id="home-simple-meta-wrap" style="padding: 0 24px;"></div>
-
-  <!-- Daily Habits are on Home, under the week's days (Amir, 2026-09-12). Personal Records and Body weight are
-       the "Your numbers" rows above (2026-10-12). -->
 
 </div>
 
@@ -7818,7 +7960,7 @@
   <div class="ceil-head">
     <button class="nav-back" onclick="ceilingBack()" aria-label="Back">←</button>
     <div class="ceil-kick">Your best lifts</div>
-    <h1 class="ceil-title" id="ceil-title">Personal Records</h1>
+    <h1 class="ceil-title" id="ceil-title">Personal records</h1>
     <div class="ceil-board" id="ceil-board" hidden></div>
     <p class="ceil-line" id="ceil-line" hidden></p>
   </div>
@@ -7832,7 +7974,7 @@
   <div class="ceil-head">
     <button class="nav-back" onclick="subBack('weight')" aria-label="Back to Progress">←</button>
     <div class="ceil-kick">Your numbers</div>
-    <h1 class="ceil-title">Body Weight</h1>
+    <h1 class="ceil-title">Body weight</h1>
     <div class="ceil-board" id="wt-board" hidden></div>
     <p class="ceil-line" id="wt-line" hidden></p>
   </div>
@@ -9962,7 +10104,6 @@ setTimeout(() => bootStuck('nothing answered in ' + Math.round(BOOT_CEILING_MS /
   if (PLAN_OFFLINE && PLAN_OFFLINE.fast) setTimeout(_resumeSync, 0);
   habLoad();
   paintTodayCard();
-  paintHabitsBlock();
 
   restoreState();
   // A day left unfinished on an earlier date is filed now, before anything can be tapped,
@@ -10478,14 +10619,21 @@ window.signOutSafely = signOutSafely;
 // that already has the app. Ship a new file as -v2 and change it here.
 const APP_ART = {
   cycles: {
-    bedrock: 'bedrock-v1', iron: 'iron-v1', build: 'build-v1', armour: 'armour-v1',
-    voltage: 'voltage-v1', spring: 'spring-v1', brakes: 'brakes-v1',
-    engine: 'engine-v1', reset: 'reset-v1', peak: 'peak-v1',
+    bedrock: 'bedrock-v2', iron: 'iron-v2', build: 'build-v3', armour: 'armour-v2',
+    voltage: 'voltage-v2', spring: 'spring-v2', brakes: 'brakes-v2',
+    engine: 'engine-v2', reset: 'reset-v2', peak: 'peak-v2',
   },
-  // The course's four block covers (assets/tps/, LOOK-10), paths under assets/. A cycle's `art` can name them, for anyone; they are pictures, NOT art words:
-  // the ten families above are the coaching vocabulary (CYCLE_ART_RULES, coach QM_ART + QM_PHASE, SCHEMA.md, scripts/check_parity.py), and a cover has no headline quality.
-  covers: { 'first-light': 'tps/first-light', 'morning-load': 'tps/morning-load', 'full-acceleration': 'tps/full-acceleration', 'under-lights': 'tps/under-lights' },
-  pos: { 'first-light': '50% 40%', 'morning-load': '50% 45%', 'full-acceleration': '50% 45%', 'under-lights': '50% 38%' },   // object-position: the course's own crops
+  // The course's four block covers now wear the cycle pictures (redesign stage 4, 03-pictures.md → Cycle pictures): a cycle whose `art` names one
+  // draws its family's picture, so there are no mirrored course covers any more. They are pictures' names, NOT art words: the ten families above are
+  // the coaching vocabulary (CYCLE_ART_RULES, coach QM_ART + QM_PHASE, SCHEMA.md, scripts/check_parity.py).
+  covers: { 'first-light': 'bedrock', 'morning-load': 'build', 'full-acceleration': 'voltage', 'under-lights': 'peak' },
+  // Where the face is on each picture, [centre x, centre y, size] as fractions of the 2:1 file (Content/redesign/pictures/LOG.md, the Face column):
+  // the road's small map fills its circles with it (cycleFaceStyle()).
+  face: {
+    bedrock: [0.42, 0.17, 0.36], iron: [0.53, 0.17, 0.30], build: [0.15, 0.21, 0.26], armour: [0.48, 0.19, 0.34],
+    voltage: [0.36, 0.19, 0.32], spring: [0.345, 0.19, 0.30], brakes: [0.66, 0.30, 0.36],
+    engine: [0.29, 0.20, 0.28], reset: [0.32, 0.17, 0.32], peak: [0.50, 0.20, 0.26],
+  },
   days: {
     lower: 'lower-v1', upper: 'upper-v1', power: 'power-v1', conditioning: 'conditioning-v1',
     core: 'core-v1', recovery: 'recovery-v1', fullbody: 'fullbody-v1', default: 'default-v1',
@@ -10571,7 +10719,8 @@ const CYCLE_ART_RULES = [
 ];
 function cycleArt(cycle) {
   const named = String((cycle && cycle.art) || '').toLowerCase().trim();
-  if (APP_ART.cycles[named] || APP_ART.covers[named]) return named;
+  if (APP_ART.cycles[named]) return named;
+  if (APP_ART.covers[named]) return APP_ART.covers[named];   // a course block cover's name is its family's picture now
   // ⚠️ THE NAME ONLY. Two wider haystacks were tried against the live roster
   // and both were worse. The focus list describes everything a block touches
   // ("change of direction", "aerobic", "braking"), so every cycle matched an
@@ -10924,7 +11073,7 @@ function paintTabTile(screen) {
   const o = onbState();
   if (o[key]) return;
   if (onbVeteran() && !o.replay) { onbSeenMany(Object.keys(ONB_TABS).map(s => ONB_TABS[s])); return; }
-  const head = { plan: '#cycle-card-wrap', workouts: '#screen-workouts .lib-head', crew: '#screen-crew .crew-head' }[screen];
+  const head = { plan: '#goal-wrap', workouts: '#screen-workouts .lib-head', crew: '#screen-crew .crew-head' }[screen];
   const at = document.querySelector(head);
   if (!at) return;
   const el = document.createElement('div');
@@ -10938,23 +11087,30 @@ function paintTabTile(screen) {
   _tabTile = key;
 }
 
-// The picture of a cycle: its FAMILY's file (see cycleArt()), never its name. The cover on Progress and the archive's cover use it.
+// The picture of a cycle: its FAMILY's file (see cycleArt()), never its name. The road, the archive's cover and Home between cycles use it.
+// Every file is 2:1 and its path never changes (a new picture is a new -vN name here).
 function cycleArtUrl(cycle) {
-  const fam = cycleArt(cycle), cover = APP_ART.covers[fam];
-  return cover ? 'assets/' + cover + '.webp' : ART_CYCLES + (APP_ART.cycles[fam] || APP_ART.cycles.bedrock) + '.webp';   // a cover is a path under assets/
+  return ART_CYCLES + (APP_ART.cycles[cycleArt(cycle)] || APP_ART.cycles.bedrock) + '.webp';
 }
-// A cycle's picture as an <img> for a cover (and, with its scrim, a header): the course's block covers are mirrored and cropped by their own position (tpsPic()).
+// A cycle's picture as an <img> for a cover (and, with its scrim, a header).
 function cycleArtImg(cycle, scrim) {
-  const fam = cycleArt(cycle), flip = !!APP_ART.covers[fam], pos = APP_ART.pos[fam];
-  return '<img class="cyc-img' + (flip ? ' art-flip' : '') + '" alt="" aria-hidden="true" decoding="async" src="' + cycleArtUrl(cycle) + '"' + (pos ? ' style="object-position:' + pos + '"' : '')
-    + ' onerror="cycleImgError(this)">' + (scrim ? '<span class="cyc-scrim"></span>' : '');
+  return '<img class="cyc-img" alt="" aria-hidden="true" decoding="async" src="' + cycleArtUrl(cycle) + '" onerror="cycleImgError(this)">'
+    + (scrim ? '<span class="cyc-scrim"></span>' : '');
+}
+// A circle that shows a cycle's face, as an inline style: the picture as the background, scaled and moved so the face box fills the circle
+// (the road's small map). The box is the picture's own, so a picture drawn again at its path would need its face box here too.
+function cycleFaceStyle(cycle) {
+  const f = APP_ART.face[cycleArt(cycle)] || APP_ART.face.bedrock;
+  const q = 0.9 / f[2], r = 2 * q;   // the face fills 90% of the circle: the picture is q circles high and r circles wide
+  const pos = (c, k) => ((0.5 - c * k) / (1 - k) * 100).toFixed(1) + '%';
+  return `background-image:url(${cycleArtUrl(cycle)});background-size:${(r * 100).toFixed(0)}% auto;background-position:${pos(f[0], r)} ${pos(f[1], q)}`;
 }
 
 // A cycle's picture failed to load: hide the broken <img> and flag its cover `.no-img`, so the green under it shows (the This cycle
 // cover on Progress, the archive's cover, a day card's banner).
 function cycleImgError(img) {
   img.style.display = 'none';
-  const cover = img.closest('.cm-banner, .cyc-card, .archive-banner, .ax-hero, .ar-hero');
+  const cover = img.closest('.cm-banner, .rd-pic, .archive-banner, .ax-hero, .ar-hero');
   if (cover) cover.classList.add('no-img');
 }
 
@@ -10965,16 +11121,6 @@ function dayImgError(img) {
   if (banner) banner.classList.add('no-img');
 }
 
-// ── THE ROAD (Amir, 2026-10-13: "do Progress's road cards in the Centre Court look") ─────────────────────────────────
-// One row per cycle, on the paper: the cycle's number as the outlined numeral (solid green once it is done), its name over a mono
-// line ("WEEKS 6–10 · NOW"), a chevron when the row folds. Done (every cycle before the current one, and the current one past its
-// end date: PROG-02), Now (OPEN, and short: the tagline, the aims, Amir's first sentence signed, then two folds, the rest of his note and the
-// outcomes, then Why your plan looks like this: Doors, 2026-10-19), Up next (closed: the aims, the teaser), Locked (a lock, and a fold only
-// when it has a tagline, aims or a teaser). The cycle before the current one opens its archive
-// when it has one. Home between cycles draws the next cycle's row with the same function (betweenCyclesHTML()).
-// o = { state, idp (the body's id prefix), archive (a programHistory id), whyN (reasons: Now only), open (the fold's last state),
-//       units ({ note, fin }: the Now row's two folds as the athlete left them) }.
-// Functions, not consts: the road is drawn from boot(), which can run before a const further down has been evaluated.
 // Written only when it changed: goTo('plan') repaints the cover and the road on every visit, and a new <img> each time would flash the cover's
 // picture (it decodes after the green is already there). The last string written is kept on the element.
 function paintInto(el, html) {
@@ -10987,7 +11133,6 @@ function roadStateOf(i, idx, over) {
   if (i === idx) return over ? 'done' : 'now';
   return i === idx + 1 ? 'next' : 'locked';
 }
-function roadWord(state) { return { done: 'Done', now: 'Now', next: 'Up next', locked: 'Locked' }[state] || ''; }
 function roadIc(kind) {
   const d = { lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>' }[kind] || '';
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -11007,124 +11152,197 @@ function firstSentence(text) {
   return { first: s, rest: '' };
 }
 function roadList(v) { return (Array.isArray(v) ? v : []).map(x => String(x == null ? '' : x).trim()).filter(Boolean); }
-// The tagline (one italic line) and The aims: the top of every open row on the road, Now, Up next and Locked, and so of Home between cycles.
-function roadAimsHTML(c) {
-  const aims = roadList(c.focuses);
-  let h = '';
-  if (c.tagline) h += `<p class="road-tagline">${esc(c.tagline)}</p>`;
-  if (aims.length) h += `<h3 class="road-sec">The aims</h3><ol class="road-aims" role="list">${aims.map((a, k) =>
-    `<li><span class="road-n" aria-hidden="true">${k + 1}</span><span class="road-aim">${esc(a)}</span></li>`).join('')}</ol>`;
-  return h;
-}
-// A fold inside the Now row (the rest of Amir's note, the outcomes): a row in the .ceil-help grammar that opens and closes on its own. k keys it, so a
-// repaint of the road (paintRoad()) keeps it as the athlete left it.
-function roadUnitHTML(id, k, icon, title, sub, inner, open) {
-  const ic = { note: '<path d="M5 6.5h14M5 12h14M5 17.5h8.5"/>', flag: '<path d="M6 21V4"/><path d="M6 5h11.5l-2.8 3.8 2.8 3.8H6"/>' }[icon] || '';
-  return `<div class="road-unit${open ? ' is-open' : ''}" data-k="${k}"><button type="button" class="road-ubtn" aria-expanded="${open ? 'true' : 'false'}" aria-controls="${id}" onclick="toggleRoadUnit(this)">`
-    + `<span class="hrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span>`
-    + `<span class="road-ut"><span class="road-ul">${esc(title)}</span><span class="road-uq">${esc(sub)}</span></span><i class="road-chev" aria-hidden="true"></i></button>`
-    + `<div class="road-ufold" id="${id}"><div class="road-uin">${inner}</div></div></div>`;
-}
 // Why your plan looks like this · N reasons: a door row (.hrow) to the Why page. Inside the Now row while the cycle runs, under its Done row after it.
 function roadDoorHTML(n) {
   return `<button type="button" class="hrow road-why-door" onclick="openWhyPlan()">${hrowIc('why')}`
     + `<span class="hrow-b"><span class="hrow-l">Why your plan looks like this</span><span class="hrow-q">${n} reason${n === 1 ? '' : 's'}</span></span><span class="hrow-a" aria-hidden="true">›</span></button>`;
 }
-function roadRowHTML(c, i, o) {
-  o = o || {};
-  const state = o.state || 'locked', n = i + 1, idp = o.idp || 'road-body-';
-  const list = roadList;
-  const attr = s => esc(s).replace(/"/g, '&quot;');   // these go inside attributes (esc() escapes quotes itself since 2026-10-20)
-  const name = c.name || ('Cycle ' + n);
-  let body = '';
-  // Now, Up next and Locked all open on the cycle's tagline (one italic line) and The aims; nothing the old folded cards showed is lost.
-  if (state === 'now' || state === 'next' || state === 'locked') body += roadAimsHTML(c);
-  if (state === 'now') {
-    const msg = c.message || {}, why = list(msg.paragraphs), outs = list(msg.outcomes), units = o.units || {};
-    // Doors: Amir's first sentence on the card, signed as the week note signs (his photo, then his signature, left under his words, a clay stripe
-    // beside them); the rest of his note (what is left of paragraph one, then the others) and the outcomes fold behind two rows. Every word once, verbatim.
-    const fs = why.length ? firstSentence(why[0]) : { first: '', rest: '' };
-    const noteParas = [fs.rest].concat(why.slice(1)).filter(Boolean);
-    if (fs.first) body += `<section class="road-from" aria-label="From Amir"><p class="road-first${fs.first.length > 100 ? ' is-long' : ''}">${esc(fs.first)}</p>`
-      + `<div class="wn-sign">${WN_SIG}<span class="wn-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span></div></section>`;
-    let doors = '';
-    if (noteParas.length || outs.length) {
-      doors += '<div class="road-units">';
-      if (noteParas.length) doors += roadUnitHTML(`${idp}${n}-note`, 'note', 'note', 'Why this cycle matters', 'The rest of my note', `<div class="road-note">${noteParas.map(p => `<p>${esc(p)}</p>`).join('')}</div>`, !!units.note);
-      if (outs.length) doors += roadUnitHTML(`${idp}${n}-fin`, 'fin', 'flag', 'Expected outcomes', `${outs.length} thing${outs.length === 1 ? '' : 's'} to hit`,
-        `<ul class="road-outs" role="list">${outs.map(t => `<li><span class="road-dot" aria-hidden="true"></span><span class="road-out">${esc(t)}</span></li>`).join('')}</ul>`, !!units.fin);
-      doors += '</div>';
-    }
-    // Because: the cycle's reasons on one page, from the first one (Line Call, 2026-10-13: it needed three, and the guide sent
-    // athletes to a door that was not there). Past the end date the same door sits under the current cycle's Done row instead (paintRoad()).
-    if (o.whyN >= 1) doors += roadDoorHTML(o.whyN);
-    if (doors) body += `<div class="road-doors">${doors}</div>`;
-  } else if (state === 'next' || state === 'locked') {
-    const t = c.teaser || {}, lead = String(t.subtitle || '').trim(), paras = list(t.paragraphs);
-    if (lead) body += `<p class="road-lead">${esc(lead)}</p>`;
-    if (paras.length) body += `<div class="road-paras">${paras.map((p, k) => k === paras.length - 1 && paras.length > 1 ? `<p><em>${esc(p)}</em></p>` : `<p>${esc(p)}</p>`).join('')}</div>`;
+// ── PROGRESS'S ROAD (redesign stage 4, Amir 2026-12-08: the road is c, one stop per screen) ─────────────────────────────────────────────────────
+// The small map (each stop's face from its picture, cycleFaceStyle(): done ones ticked, the current one ringed, the flag at the end), then ONE card
+// per stop in a sideways row that snaps, so no card shows a peek of the next. The card is the cycle's picture (2:1) with "Now · stop 2 of 5", its
+// name, its one line and its week bar ON the picture (the one place a word sits on a picture, Amir's pick), then under it the outcomes line and Open ›.
+// Open unfolds the stop in place: what it builds on and what comes next, its outcomes with the ticks Amir gave them (get_my_outcomes(), refreshMoments()),
+// its aims, the weeks (the Five Weeks tracker, a weekly programme's tiles), Amir's note for the stop, and the Why and archive doors.
+// The cycle and the week are shown ONLY here. Rewritten from the Game Plan's paper rows; the road's data and its states (roadStateOf()) are what they were.
+var _roadOpen = {}, _roadView = null;
+function roadOutcomesOf(i) {
+  const o = MOM_T && MOM_T.out && Array.isArray(MOM_T.out.cycles) ? MOM_T.out.cycles.find(x => x && Number(x.cycle_index) === i) : null;
+  return o || null;
+}
+// A tick per outcome (true reached, false not reached, null not judged), kept only for the words the server judged: the count it answers is by place.
+function roadHitsOf(c, i) {
+  const outs = roadList(c && c.message && c.message.outcomes), o = roadOutcomesOf(i);
+  return outs.map((t, k) => { const h = o && Array.isArray(o.hit) ? o.hit[k] : null; return h === true ? true : h === false ? false : null; });
+}
+// "2 of 4 outcomes" only once every outcome is judged (judged === total); before that the count of them, never a made-up verdict.
+function roadOutLine(c, i) {
+  const outs = roadList(c && c.message && c.message.outcomes);
+  if (!outs.length) return { txt: '', dots: '' };
+  const o = roadOutcomesOf(i), all = !!o && Number(o.total) === outs.length && Number(o.judged) === Number(o.total);
+  const hits = roadHitsOf(c, i);
+  return { txt: all ? `${o.reached} of ${o.total} outcomes` : outs.length === 1 ? '1 outcome' : `${outs.length} outcomes`,
+    dots: `<span class="rd-pips" aria-hidden="true">${hits.map(h => `<i${h === true ? ' class="on"' : ''}></i>`).join('')}</span>` };
+}
+// A proof line, only from real data: the outcome names a lift (its whole name, its short name, or its last word when only one lift ends that way) that has
+// personal records both at the cycle's start and now. "Back Squat +7.5 kg". Anything else: no line.
+function roadProofOf(c, text) {
+  const start = String((c && c.startDate) || '').slice(0, 10), t = String(text || '').toLowerCase();
+  if (!start || !t) return '';
+  let lifts = [];
+  try { lifts = ceilingLifts(); } catch (e) { return ''; }
+  const last = l => String(l.lift).toLowerCase().split(/\s+/).pop();
+  const hit = lifts.filter(l => {
+    const nm = String(l.lift).toLowerCase(), sh = shortLift(l.lift).toLowerCase();
+    if (t.indexOf(nm) >= 0 || t.indexOf(sh) >= 0) return true;
+    return t.split(/[^a-z]+/).indexOf(last(l)) >= 0 && lifts.filter(x => last(x) === last(l)).length === 1;
+  });
+  const best = hit.sort((a, b) => String(b.lift).length - String(a.lift).length)[0];
+  if (!best) return '';
+  const before = best.entries.filter(e => e.d <= start), a = before[before.length - 1], b = best.entries[best.entries.length - 1];
+  if (!a || !b || b.d <= start) return '';
+  const d = Math.round((b.kg - a.kg) * 10) / 10;
+  return d > 0 ? `${shortLift(best.lift)} +${d} ${uWord(best.u, d)}` : '';
+}
+function roadTickIc(on) {
+  return on ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4"/><path d="M6 5h11.5l-2.8 3.8 2.8 3.8H6"/></svg>';
+}
+function roadMapHTML(cycles, idx, over) {
+  let h = '';
+  cycles.forEach((c, i) => {
+    const st = roadStateOf(i, idx, over), n = i + 1, name = c.name || ('Cycle ' + n);
+    if (i) h += `<i class="rd-link${i <= idx ? ' on' : ''}" aria-hidden="true"></i>`;
+    h += `<button type="button" class="rd-stop is-${st}" data-i="${i}" onclick="roadJump(${i})" aria-label="${esc('Stop ' + n + ', ' + name + ', ' + ({ done: 'done', now: 'now', next: 'up next', locked: 'later' }[st])).replace(/"/g, '&quot;')}">`
+      + `<span class="rd-face" style="${cycleFaceStyle(c)}"></span>${st === 'done' ? `<span class="rd-ok">${roadTickIc(true)}</span>` : ''}</button>`;
+  });
+  return `<div class="rd-map" role="group" aria-label="Your road">${h}<i class="rd-link" aria-hidden="true"></i><span class="rd-flag" aria-hidden="true">${roadTickIc(false)}</span></div>`;
+}
+function roadBar(c, st) {
+  const w = cycleWeekInfo(c);
+  if (!w) return '';
+  const on = st === 'done' ? w.total : st === 'now' ? w.wk : 0;
+  return `<span class="rd-seg" aria-hidden="true">${Array.from({ length: Math.min(w.total, 12) }, (_, k) => `<i${k < on ? ' class="on"' : ''}></i>`).join('')}</span>`;
+}
+// The "built on / next" line: the stop before it by name and what it gave, the stop after it by name and what it is for.
+function roadLinkLine(cycles, i) {
+  const bit = c => c ? `<b translate="no">${esc(c.name || '')}</b>${c.tagline ? ', ' + esc(c.tagline) : ''}` : '';
+  const p = cycles[i - 1], n = cycles[i + 1];
+  if (!p && !n) return '';
+  return `<p class="rd-link-line">${p ? `<span>Built on</span> ${bit(p)}` : ''}${p && n ? ' <span aria-hidden="true">→</span> ' : ''}${n ? `<span>${p ? 'next' : 'Next:'}</span> ${bit(n)}` : ''}</p>`;
+}
+function roadOpenHTML(c, i, o) {
+  const cycles = o.cycles, st = o.state, outs = roadList(c.message && c.message.outcomes), hits = roadHitsOf(c, i);
+  let h = roadLinkLine(cycles, i);
+  if (outs.length) {
+    const tiles = outs.map((t, k) => {
+      const hit = hits[k], proof = hit === false ? '' : roadProofOf(c, t);
+      return `<li class="rd-out${hit === true ? ' is-hit' : ''}${hit === false ? ' is-miss' : ''}"><span class="rd-oi">${roadTickIc(hit === true)}</span><b>${esc(t)}</b>`
+        + `<small>${hit === true ? (proof ? esc(proof) : 'Reached') : hit === false ? 'Not reached' : (proof ? esc(proof) : st === 'done' ? 'Not judged yet' : 'Not yet')}</small></li>`;
+    }).join('');
+    const ol = roadOutLine(c, i);
+    h += `<h3 class="rd-sec">Outcomes<span>${esc(ol.txt)}</span></h3><ul class="rd-outs" role="list">${tiles}</ul>`;
   }
-  // A weekly programme: the cycle's weeks open the row, as tiles (weekTilesHTML(), dormant for every other programme). A row that was a plain
-  // "done" row (no fold) is a fold now, so its archive door moves inside, under the tiles.
-  const wkTiles = weekTilesHTML(c, i, state);
-  if (wkTiles) body = wkTiles + (state === 'done' && o.archive ? `<button type="button" class="hrow road-arch" data-hist="${attr(o.archive)}" onclick="goTo('archive', this.dataset.hist)">${hrowIc('records')}`
-    + `<span class="hrow-b"><span class="hrow-l">Cycle archive</span><span class="hrow-q">What you logged</span></span><span class="hrow-a" aria-hidden="true">›</span></button>` : '') + body;
-  const fold = !!body, open = fold && (o.open != null ? !!o.open : state === 'now');
-  const archive = state === 'done' && !fold && o.archive ? String(o.archive) : '';
-  // The Now row says NOW once (2026-10-19, The Long Rally audit): the green pill is the state, so the mono line keeps only the
-  // weeks. The pill is NOT aria-hidden any more — it is the row's only state word now, and the button's name must still carry it.
-  const word = state === 'now' ? '' : roadWord(state);
-  // One count per number (Plain Words, 2026-10-25): the cover says "Cycle 2 of 5" and "Week 2 of 5", so the road says how long the cycle is, "5 weeks".
-  const wkTxt = (() => { const m = /(\d+)\s*[–—-]\s*(\d+)/.exec(String(c.weeks || '')); const k = m ? Number(m[2]) - Number(m[1]) + 1 : 0; return k > 0 ? k + (k === 1 ? ' week' : ' weeks') : (c.weeks || ''); })();
-  const line = (wkTxt ? esc(wkTxt) : '') + (wkTxt && word ? ' · ' : '') + (word ? `<b>${word}</b>` : '');
-  const inner = `<span class="road-num" aria-hidden="true">${n}</span>`
-    + `<span class="road-tx"><span class="road-nm">${esc(name)}</span><span class="road-ln">${line}</span></span>`
-    + `<span class="road-st">${state === 'now' ? '<span class="road-tag">Now</span>' : ''}${state === 'locked' ? `<span class="road-lock" aria-hidden="true">${roadIc('lock')}</span>` : ''}`
-    + `${fold ? '<i class="road-chev" aria-hidden="true"></i>' : archive ? '<span class="road-go" aria-hidden="true">›</span>' : ''}</span>`;
-  const head = fold
-    ? `<button type="button" class="road-head" aria-expanded="${open ? 'true' : 'false'}" aria-controls="${idp}${n}" onclick="toggleRoad(this)">${inner}</button>`
-    : archive
-      ? `<button type="button" class="road-head" data-hist="${attr(archive)}" aria-label="Cycle ${n}, ${attr(name)}, done. Open its archive." onclick="goTo('archive', this.dataset.hist)">${inner}</button>`
-      : `<div class="road-head">${inner}</div>`;
-  return `<div class="road-row is-${state}${open ? ' is-open' : ''}" data-cycle="${n}">${head}`
-    + (fold ? `<div class="road-body" id="${idp}${n}"><div class="road-in">${body}</div></div>` : '') + `</div>`;
+  const aims = roadList(c.focuses);
+  if (aims.length) h += `<h3 class="rd-sec">What it trains</h3><ul class="rd-chips" role="list">${aims.map(a => `<li>${esc(a)}</li>`).join('')}</ul>`;
+  if (st === 'next' || st === 'locked') {
+    const t = c.teaser || {}, lead = String(t.subtitle || '').trim(), paras = roadList(t.paragraphs);
+    if (c.tagline) h += `<p class="rd-tag">${esc(c.tagline)}</p>`;
+    if (lead) h += `<p class="rd-lead">${esc(lead)}</p>`;
+    h += paras.map(p => `<p class="rd-p">${esc(p)}</p>`).join('');
+  }
+  {
+    const wk = weekTilesHTML(c, i, st);   // every stop: done, now, next and locked keep their tiles (weekTilesHTML() draws each state)
+    if (wk) h += `<h3 class="rd-sec">Weeks</h3>${wk}`;
+  }
+  if (st === 'now') h += `<h3 class="rd-sec" id="fw-title" hidden>Your weeks</h3><div id="fw-wrap"></div>`;
+  const say = (c.message && roadList(c.message.paragraphs).length) || (c.teaser && roadList(c.teaser.paragraphs).length);
+  if (say && st !== 'locked') h += `<button type="button" class="rd-note" onclick="openStopNote(${i})"><span>Amir’s note for this stop</span><i class="rd-chev" aria-hidden="true"></i></button>`;
+  if (o.whyN >= 1 && st === 'now') h += roadDoorHTML(o.whyN);
+  if (o.archive) h += `<button type="button" class="hrow road-arch" data-hist="${esc(o.archive).replace(/"/g, '&quot;')}" onclick="goTo('archive', this.dataset.hist)">${hrowIc('records')}`
+    + `<span class="hrow-b"><span class="hrow-l">Cycle archive</span><span class="hrow-q">What you logged</span></span><span class="hrow-a" aria-hidden="true">›</span></button>`;
+  if (o.over && o.whyN >= 1 && st === 'done') h += roadDoorHTML(o.whyN);
+  return h;
 }
-function toggleRoad(btn) {
-  const row = btn && btn.closest('.road-row');
-  if (!row) return;
-  const open = row.classList.toggle('is-open');
+function roadCardHTML(c, i, o) {
+  const st = o.state, n = i + 1, total = o.cycles.length, name = c.name || ('Cycle ' + n), open = !!_roadOpen[i];
+  const chip = { now: 'Now', done: 'Done', next: 'Up next', locked: 'Later' }[st] + ' · stop ' + n + ' of ' + total;
+  const ol = roadOutLine(c, i), w = cycleWeekInfo(c);
+  const when = st === 'now' && w ? `Week ${w.n} of ${w.total}` : st === 'next' && c.startDate ? 'Starts ' + cycDate(c.startDate) : st === 'done' ? 'Done' + (c.endDate ? ' ' + cycDate(c.endDate) : '') : (c.weeks ? esc(String(c.weeks)) : '');
+  const main = ol.txt || (st === 'next' || st === 'locked' ? 'Coming up' : name);
+  return `<section class="rd-card is-${st}" data-i="${i}" aria-label="${esc('Stop ' + n + ' of ' + total + ': ' + name).replace(/"/g, '&quot;')}">
+    <div class="rd-pic">${cycleArtImg(c, true)}<span class="rd-chip">${esc(chip)}</span>${o.share ? `<span class="sh-corner">${shareIcBtn('openShareCycle()', o.last ? 'Share the whole road' : 'Share your cycle')}</span>` : ''}${st === 'locked' ? `<span class="rd-lock" aria-hidden="true">${roadIc('lock')}</span>` : ''}
+      <div class="rd-tt"><b class="rd-nm" translate="no">${esc(name)}</b>${c.tagline ? `<span class="rd-ln" translate="no">${esc(c.tagline)}</span>` : ''}${roadBar(c, st)}</div></div>
+    <div class="rd-foot">${ol.dots}<span class="rd-ft"><b>${esc(main)}</b>${when ? `<small>${when}</small>` : ''}</span>
+      <button type="button" class="rd-more" aria-expanded="${open ? 'true' : 'false'}" aria-controls="rd-open-${i}" onclick="toggleStop(this)">${open ? 'Close' : 'Open'}<i class="rd-chev" aria-hidden="true"></i></button></div>
+    <div class="rd-open" id="rd-open-${i}"${open ? '' : ' hidden'}>${roadOpenHTML(c, i, o)}</div></section>`;
+}
+function toggleStop(btn) {
+  const card = btn && btn.closest('.rd-card');
+  if (!card) return;
+  const i = Number(card.dataset.i), open = !_roadOpen[i];
+  _roadOpen[i] = open;
   btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  btn.firstChild.nodeValue = open ? 'Close' : 'Open';
+  const body = card.querySelector('.rd-open');
+  if (body) body.hidden = !open;
+  if (open) { try { paintFiveWeeks(); } catch (e) { /* the tracker waits for its data */ } card.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 }
-window.toggleRoad = toggleRoad;
-// The two folds inside the Now row open and close on their own (Enter and Space too: they are buttons).
-function toggleRoadUnit(btn) {
-  const unit = btn && btn.closest('.road-unit');
-  if (!unit) return;
-  const open = unit.classList.toggle('is-open');
-  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+window.toggleStop = toggleStop;
+function roadJump(i) {
+  const deck = document.getElementById('road-deck'), card = deck && deck.children[i];
+  if (!card) return;
+  _roadView = i;
+  card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
 }
-window.toggleRoadUnit = toggleRoadUnit;
-// Progress's road, under the Game Plan title (#road-wrap). renderPlan() paints it at boot and goTo('plan') on every visit (so a
-// cycle that ended while the app sat open reads Done), keeping each row's fold, and the two folds inside the Now row, as the athlete left them.
+window.roadJump = roadJump;
+// The card on show follows the scroll: the dots and the map's ring move with it.
+function roadScroll() {
+  const deck = document.getElementById('road-deck');
+  if (!deck || !deck.clientWidth) return;
+  const k = Math.max(0, Math.min(deck.children.length - 1, Math.round(Math.abs(deck.scrollLeft) / deck.clientWidth)));
+  _roadView = k;
+  document.querySelectorAll('#road-wrap .rd-dots i').forEach((d, j) => d.classList.toggle('on', j === k));
+  document.querySelectorAll('#road-wrap .rd-stop').forEach((b, j) => b.classList.toggle('is-view', j === k));
+}
+window.roadScroll = roadScroll;
+// The deck opens on the current stop (or the one the athlete was looking at), without a glide. Only a visible deck can be placed.
+function roadSnap(idx) {
+  const deck = document.getElementById('road-deck');
+  if (!deck || !deck.clientWidth) return;
+  const k = _roadView == null ? idx : _roadView, card = deck.children[k];
+  if (card) { deck.style.scrollBehavior = 'auto'; card.scrollIntoView({ behavior: 'instant', inline: 'center', block: 'nearest' }); deck.style.scrollBehavior = ''; }
+  roadScroll();
+}
+window.roadSnap = roadSnap;
+// Progress's road (#road-wrap). renderPlan() paints it at boot and goTo('plan') on every visit (so a cycle that ended while the app sat open reads Done).
 function paintRoad() {
   const wrap = document.getElementById('road-wrap');
   const cycles = (DATA && Array.isArray(DATA.cycles)) ? DATA.cycles : [];
-  if (!wrap || !cycles.length) return;
+  if (!wrap) return;
+  if (!cycles.length) { paintInto(wrap, ''); return; }
   const idx = Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0;
   const over = !!cycleOver();
-  const was = {};
-  wrap.querySelectorAll('.road-row').forEach(r => { was[r.dataset.cycle] = r.classList.contains('is-open'); });
-  const wasUnits = {};
-  wrap.querySelectorAll('.road-unit').forEach(u => { const r = u.closest('.road-row'); if (r) (wasUnits[r.dataset.cycle] = wasUnits[r.dataset.cycle] || {})[u.dataset.k] = u.classList.contains('is-open'); });
   const hist = Array.isArray(DATA.programHistory) ? DATA.programHistory : [];
-  const nWhy = whyList().length;
-  paintInto(wrap, `<h2 class="prog-sec">Game Plan</h2>${window.IS_COURSE_DEMO ? cdCountHTML('weeks') : ''}<div class="road">` + cycles.map((c, i) => {
-    const state = roadStateOf(i, idx, over);
-    return roadRowHTML(c, i, { state, whyN: state === 'now' ? nWhy : 0, archive: i === idx - 1 && hist.length ? hist[0].id : '', open: was[i + 1], units: wasUnits[i + 1] })
-      + (i === idx && over && nWhy >= 1 ? `<div class="road-door">${roadDoorHTML(nWhy)}</div>` : '');   // past its end date: directly under the current cycle's Done row
-  }).join('') + `</div>`);
+  const nWhy = whyList().length, canShare = !window.IS_PREVIEW && !!over && (() => { try { return hlCycleSpecs().length > 0; } catch (e) { return false; } })();
+  const cards = cycles.map((c, i) => roadCardHTML(c, i, { state: roadStateOf(i, idx, over), cycles, whyN: (i === idx) ? nWhy : 0, over,
+    archive: i === idx - 1 && hist.length ? hist[0].id : '', share: i === idx && canShare, last: !cycles[idx + 1] })).join('');
+  paintInto(wrap, `<h2 class="pg-h">Your road</h2>${window.IS_COURSE_DEMO ? cdCountHTML('weeks') : ''}${roadMapHTML(cycles, idx, over)}`
+    + `<div class="rd-deck" id="road-deck" onscroll="roadScroll()">${cards}</div>`
+    + `<div class="rd-dots" aria-hidden="true">${cycles.map(() => '<i></i>').join('')}</div>`);
+  try { paintFiveWeeks(); } catch (e) { /* the tracker paints itself when its data comes */ }
+  roadSnap(idx);
 }
 window.paintRoad = paintRoad;
+// Amir's note for a stop, in the sheet the other notes use: its name, then his words, signed.
+function openStopNote(i) {
+  const c = (DATA && DATA.cycles || [])[i];
+  if (!c) return;
+  const paras = roadList(c.message && c.message.paragraphs).concat(roadList(c.teaser && c.teaser.paragraphs).filter(() => !(c.message && c.message.paragraphs)));
+  if (!paras.length) return;
+  _csShow(_csHero('Progress', c.name || ('Cycle ' + (i + 1)), c.tagline || '')
+    + `<section class="ax-band cs-band">${paras.map(p => `<p class="cs-p">${esc(p)}</p>`).join('')}<div class="ax-sig"><span class="ax-by">${WN_SIG}<span class="wn-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span></span></div></section>`);
+}
+window.openStopNote = openStopNote;
 
 // ═══════════════════════════════════════════════════════════════════════
 //  HOME OVERVIEW HELPERS (landing page on #screen-home)
@@ -12378,86 +12596,6 @@ function cycDate(iso) {
   const s = String(iso || '').slice(0, 10), d = new Date(s + 'T00:00:00');
   return isNaN(d) ? '' : d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()];
 }
-// The This cycle card (PROG-01) is Progress's one green thing, a cover in the Centre Court look (Amir, 2026-10-13): the cycle's picture graded
-// into the green, "● THIS CYCLE · 2 OF 3" in Space Mono over the cycle's NAME in capitals, one mono line under it with the cycle's dates and,
-// in its last 14 days, the days left (the days-left banner and the header's dates line it replaced are gone), then the bars and the wins.
-// Past the end date it says so in the same place: "● CYCLE COMPLETE · 2 OF 3" ("● ROADMAP COMPLETE" on the last), the dates line becomes
-// "Finished 2 Nov · 5 of 5 weeks". The dates are calendar days (cycleDayNo(), cycDate()), never new Date('YYYY-MM-DD').
-function paintCycleCard() {
-  const wrap = document.getElementById('cycle-card-wrap');   // on Progress since 2026-10-12 (it was the top of Home)
-  if (!wrap || !DATA) return;
-  const cycles = DATA.cycles || [];
-  const cIdx = Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0;
-  const cur = cycles[cIdx];
-  const p = cur ? cycleProgress() : null;
-  if (!p) { paintInto(wrap, ''); return; }   // no dates (5 of 35 live programmes), or before the cycle: nothing to count yet. The old small line is gone.
-  const bar = (n, on) => n > 24
-    ? `<span class="cyc-bar cyc-bar-solid"><i style="width:${Math.min(100, Math.round(on / n * 100))}%"></i></span>`
-    : `<span class="cyc-bar">${Array.from({ length: n }, (_, i) => `<i${i < on ? ' class="on"' : ''}></i>`).join('')}</span>`;
-  // No wins yet: nothing in that place (Amir, 2026-10-12: the "Your wins show here" line is gone).
-  // Highlight Reel (2026-10-17): one row under the wins opens the share sheet with each win to pick from. A win only the RPE tells
-  // (felt easier) is not offered, so the row shows only when one can be shared. Never in the coach's preview.
-  const canShare = !window.IS_PREVIEW && p.wins.some(w => w.share);
-  const wins = p.wins.length
-    // The verdict (2026-10-20, the audit's open item): the heading over the wins is a sentence that answers "is this working?",
-    // not the label "Wins this cycle". It counts what the card already proves underneath it, so nothing is said twice.
-    ? `<span class="cyc-wins-h">${p.wins.length} lift${p.wins.length === 1 ? '' : 's'} up this cycle</span>` + p.wins.map(w => `<span class="cyc-win"><span>${esc(w.name)}</span><b>${esc(w.txt)}</b></span>`).join('')
-      + (canShare && !p.over ? `<button type="button" class="cyc-share" onclick="openShareWins()"><span>Share a win</span><span class="cyc-share-a" aria-hidden="true">›</span></button>` : '')
-    : '';
-  // The picture, graded into the green by CSS (luminosity, masked from the left, a scrim to the cover's last colour). A file that is
-  // missing leaves the green (cycleImgError()).
-  const photo = cycleArtImg(p.cur, true);
-  const name = `<h2 class="cyc-name">${esc(p.cur.name || '')}</h2>`;
-  if (p.over) {   // the day after the end date (PROG-02): the same card, saying the cycle is complete
-    const last = !p.over.next;
-    const lens = cycles.map(c => (cycleWeekInfo(c) || {}).total);
-    const weeks = lens.every(n => n) ? lens.reduce((a, n) => a + n, 0) : 0;   // the roadmap's weeks, when every cycle is dated
-    const what = last ? ` · ${cycles.length} cycle${cycles.length === 1 ? '' : 's'}${weeks ? ' · ' + weeks + ' week' + (weeks === 1 ? '' : 's') : ''}` : '';   // a finished cycle's weeks are on the Week row under it (one count per number)
-    paintInto(wrap, `<div class="cyc-card">${photo}<div class="cyc-body">
-      <span class="cyc-top is-fin"><span class="cyc-fin-h"><span class="cyc-fin-tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>${last ? 'Roadmap complete' : 'Cycle complete'}</span>${last ? '' : `<span class="cyc-of">· ${p.cIdx + 1} of ${p.count}</span>`}</span>
-      ${name}
-      <span class="cyc-fin-s">Finished ${cycDate(p.cur.endDate)}${what}</span>
-      ${last ? `<span class="cyc-fin-meter">${cycles.map((c, i) => `<span>C${i + 1}</span>`).join('')}</span>`
-             : `<span class="cyc-row"><span class="cyc-k">Week ${p.wk.total}<small>of ${p.wk.total}</small></span>${bar(p.wk.total, p.wk.total)}</span>`}
-      <span class="cyc-row"><span class="cyc-k">${p.done}<small>of ${p.planned} session${p.planned === 1 ? '' : 's'}</small></span>${bar(p.planned, p.done)}</span>
-      ${wins}
-      ${window.IS_PREVIEW || !p.done ? '' : `<button type="button" class="cyc-share-go" onclick="openShareCycle()">${last ? 'Share the whole road' : 'Share your cycle'}</button>`}
-    </div></div>`);
-    return;
-  }
-  // It is ON Progress now, so it is a plain card: no tap, no ›. The days left show in the cycle's last 14 days (the rule the banner had).
-  const left = cycleDayNo(p.cur.endDate) - todayDayNo();
-  const sd = cycDate(p.cur.startDate), ed = cycDate(p.cur.endDate);
-  const dates = (sd && ed ? sd + ' – ' + ed : sd || ed) + (left >= 0 && left <= 14 ? ` · <b>${left} ${left === 1 ? 'day' : 'days'} left</b>` : '');
-  // Amir's first sentence, on the cover (THE SCOREBOARD, 2026-10-19; Amir picked direction B for this card: a teaser and a jump,
-  // not the whole note moved up). Until now the cover gave the name and two bars, and what the cycle was FOR sat 2,600 px below
-  // it inside the road. The words are not repeated: this is the same sentence the road's Now row leads with, and Read it goes
-  // there (openCycleNote()).
-  const msg = (p.cur.message && Array.isArray(p.cur.message.paragraphs)) ? p.cur.message.paragraphs.filter(Boolean) : [];
-  const lead = msg.length ? firstSentence(String(msg[0])).first : '';
-  const note = lead ? `<button type="button" class="cyc-note" onclick="openCycleNote()" aria-label="${esc('From Amir: ' + lead + ' Read the whole note.').replace(/"/g, '&quot;')}">
-      <q class="cyc-note-q">${esc(lead)}</q><span class="cyc-note-go">Read it<i aria-hidden="true">›</i></span></button>` : '';
-  paintInto(wrap, `<div class="cyc-card">${photo}<div class="cyc-body">
-      <span class="cyc-top">Cycle ${p.cIdx + 1} of ${p.count}</span>
-      ${name}
-      ${dates ? `<span class="cyc-dates">${dates}</span>` : ''}
-      <span class="cyc-row"><span class="cyc-k">Week ${p.wk.n}${p.wk.base ? '' : `<small>of ${p.wk.total}</small>`}</span>${bar(p.wk.total, p.wk.wk)}</span>
-      <span class="cyc-row"><span class="cyc-k">${p.done}<small>of ${p.planned} session${p.planned === 1 ? '' : 's'}</small></span>${bar(p.planned, p.done)}</span>
-      ${note}
-      ${wins}
-    </div></div>`);
-}
-window.paintCycleCard = paintCycleCard;
-// Read it, on the cover's teaser (2026-10-19): the road's Now row, opened if the athlete had folded it, and scrolled to.
-function openCycleNote() {
-  const row = document.querySelector('#road-wrap .road-row.is-now');
-  if (!row) return;
-  const head = row.querySelector('.road-head');
-  if (!row.classList.contains('is-open') && head && head.tagName === 'BUTTON') toggleRoad(head);
-  setTimeout(() => row.scrollIntoView({ block: 'start', behavior: 'smooth' }), 0);
-}
-window.openCycleNote = openCycleNote;
-
 // Home between cycles (PROG-02), in the redesign's look (stage 2; the board's "between cycles"): the finished cycle as a picture card, "Up next"
 // and the next cycle as a picture card, the one ask ("Ready for Cycle N? Message Amir to start it.") with ONE black Message Amir button,
 // "Between cycles" and its line, the day trained least, and "Repeat a session" folded. The words, the WhatsApp link and the folding
@@ -12556,7 +12694,6 @@ function paintWeek() {
   paintLiveClocks();
   markSuggestedDay();
   paintHints(null);   // the tour's first step sits under Next up, which was just drawn again
-  paintCycleCard();   // the history may just have arrived (the card is on Progress)
   paintBetweenFold();
   paintHold();        // Hold Serve's next step follows the week's count (and between cycles, its count waits)
   paintCareer();      // the career's level row (Career Mode, once the XP switch is on)
@@ -12679,22 +12816,10 @@ function renderPlan() {
   // ── New schema: cycles[] + currentCycleIndex (single source of truth)
   const cycles = Array.isArray(DATA.cycles) ? DATA.cycles : [];
 
-  // ── PROGRESS HEADER (name as the eyebrow, "Progress" as the title, the sport badge) ──────
-  // Plain page header — no card chrome, no avatar. The athlete's name is the small eyebrow and the screen's name is the
-  // title (Amir, 2026-10-12: the Game Plan tab became Progress). The goal badge
-  // may carry a leading emoji (e.g. "🎾 Tennis Performance"); strip it so the
-  // subtitle reads as clean mono caps like the rest of the page. The cycle's dates and its days left are on the
-  // This cycle cover under it now (paintCycleCard(), 2026-10-13), so the header has no dates line.
-  const rawGoal = (DATA.sport && DATA.sport.badge) ? DATA.sport.badge : '';
-  const goalText = esc(rawGoal.replace(/^[^A-Za-z0-9]+/, '').trim());
-  document.getElementById('athlete-card-wrap').innerHTML = `
-    <div class="athlete-header">
-      <div class="prog-eyebrow">${esc([a.firstName, a.lastName].filter(Boolean).join(' '))}</div>
-      <h1 class="prog-title">Progress</h1>
-      ${sportBadgeHtml(rawGoal) || (goalText ? `<div class="athlete-card-detail">${goalText}</div>` : '')}
-    </div>`;
+  // ── PROGRESS HEADER (redesign stage 4): "Progress" on the lilac fade, the account circle at its right (the global account button owns that corner). No eyebrow.
+  document.getElementById('athlete-card-wrap').innerHTML = '<div class="pg-hd"><h1 class="pg-title">Progress</h1></div>';
 
-  // ── THE ROAD: the Game Plan title, then one row per cycle (Done · Now · Up next · Locked), on the paper (paintRoad()).
+  // ── THE ROAD: the small map and one card per stop (paintRoad()).
   if (cycles.length) {
     paintRoad();
   } else {
@@ -12744,9 +12869,6 @@ function renderHome() {
   // Between cycles the week's place holds betweenCyclesHTML() instead (PROG-02).
   const greetEl = document.getElementById('home-greeting-wrap');
   if (greetEl) { const g = homeGreetHTML(cur); if (greetEl.innerHTML !== g) greetEl.innerHTML = g; }
-
-  // The This cycle card (PROG-01) is on Progress (Amir, 2026-10-12): paintCycleCard() fills #cycle-card-wrap.
-  paintCycleCard();
 
   const weekWrap = document.getElementById('home-week-wrap');
   const over = cycleOver();
@@ -14629,10 +14751,8 @@ function goTo(screen, historyId, keepContent) {
   try { paintCoachDot(); } catch (e) {}   // and the Coach tab's while something of Amir's is new
   if (screen === 'plan') {
     paintNumbers();
-    paintHabitsBlock();
-    refreshMomentsIfOld();   // Your moments, the goal and Amir's lines (Career Mode round 5)
-    paintCycleCard();
-    paintRoad();   // a cycle that ended while the app sat open reads Done; every row keeps its fold
+    refreshMomentsIfOld();   // the goal, Amir's lines and the outcome ticks (Career Mode round 5, stage153)
+    paintRoad();   // a cycle that ended while the app sat open reads Done; the open stops stay open
   }
 
   // Leaving Personal Records by any route other than its own back chevron drops the
@@ -15219,7 +15339,7 @@ function todayCardHtml() {
   const tiles = list.map(hb => habTileHtml(hb, k)).join('')
     + `<button type="button" class="hm-tile hm-add" onclick="goTo('habits')"><span class="hm-addp" aria-hidden="true">${HAB_PLUS}</span><small class="hm-tn">Add your own</small></button>`;
   const more = actHintHtml() + playedRowHtml(k);   // #126 under the tiles
-  return `<h2 class="hm-h">Your day</h2><section class="today-card yd${isToday ? '' : ' is-past'}" aria-label="Today's habits">
+  return `<h2 class="hm-h"><button type="button" class="hm-hgo" onclick="goTo('habits')">Your day<i class="rd-chev" aria-hidden="true"></i></button></h2><section class="today-card yd${isToday ? '' : ' is-past'}" aria-label="Today's habits">
     <div class="yd-head">
       <div class="yd-b">
         ${isToday ? '' : `<span class="today-k">Filling in ${esc(H.dayLong(k))}</span>`}
@@ -15251,9 +15371,9 @@ function habRingHtml(k, list) {
   if (!mid) { mid = done + '/' + n; kick = 'Done'; }
   const inner = `<svg viewBox="0 0 84 84" aria-hidden="true">${list.map((hb, i) => arc(i, 'tr-seg', seg)).join('')}${list.map((hb, i) => part(hb) > 0 ? arc(i, 'tr-on' + (part(hb) === 1 ? ' tr-full' : '') + ' hk-' + habLook(hb)[1], seg * part(hb)) : '').join('')}</svg>
     <span class="today-mid"><b>${esc(mid)}</b><span>${esc(kick)}</span></span>`;
-  // With the level in it the ring is a button to Your numbers (2026-10-24, Amir). With the day's count in it, it stays a picture.
-  if (kick === 'Level') return `<button type="button" class="today-ring today-ring-go" onclick="goCareer()" aria-label="Your level. Open your numbers">${inner}</button>`;
-  return `<div class="today-ring" role="img" aria-label="${esc(done + ' of ' + n + ' done today')}">${inner}</div>`;
+  // The ring is a button to Daily habits (Amir, 2026-12-08, redesign stage 4: "tapping the Your day ring or its heading opens the Daily habits page"); with the
+  // level in it (2026-10-24) it said "Your level" and went to Your numbers, which is no longer where the career lives.
+  return `<button type="button" class="today-ring today-ring-go" onclick="goTo('habits')" aria-label="${esc(kick === 'Level' ? 'Level ' + mid + '. ' : '')}${esc(done + ' of ' + n + ' done today. Open your daily habits')}">${inner}</button>`;
 }
 // A habit's sheet: What counts? first (the engine's one copy, habCounts()), then the row the card used to have: − and +, the typed number, the meter.
 // It follows the card (paintTodayCard() repaints it) and is drawn in place, so a held + keeps its place.
@@ -15507,24 +15627,6 @@ function habTickOn(id, dayKey) {
 // So: two figures, the week as a table, and ONE door. There is no per-habit page — a habit's own level,
 // its consistency ladder and its history were AA Proof's, and the career on this screen already answers
 // "how am I doing" with numbers that count the training too.
-function paintHabitsBlock() {
-  const wrap = document.getElementById('habits-block-wrap');
-  if (!wrap) return;
-  const h = (habOn() && HAB_CFG && HAB_CFG.onboarded) ? habDoorHtml() : '';
-  if (wrap.innerHTML !== h) wrap.innerHTML = h;
-}
-// ONE door on Progress (THE SCOREBOARD, 2026-10-19): the month's figure, the run under it. The two figures and the week's
-// table are on the page behind it now (habFigsHtml()), beside the list of what you track — they were 331 px of the tab, and
-// the seven days they drew are the seven Home's Today card already walks through.
-function habDoorHtml() {
-  const month = habDaysThisMonth();
-  // The MONTH, and only the month (2026-10-20). Home's card owns the day and the run now and opens the same page, so the two
-  // say different things: Home answers "what is left now", this row answers "how is the month going".
-  return `<button type="button" class="hrow" onclick="goTo('habits')" aria-label="${esc('Daily habits: ' + month + ' days this month').replace(/"/g, '&quot;')}">
-      ${hrowIc('habits')}<span class="hrow-b"><span class="hrow-l">Daily habits</span>
-        <span class="hrow-v"><span class="hrow-vv">${month} day${month === 1 ? '' : 's'}</span><small>this month</small></span></span>
-      <span class="hrow-a" aria-hidden="true">›</span></button>`;
-}
 // The habits page's own head: the two figures, what the habits have earned, the last seven days, and the door to the
 // achievements they can win (#hab-figs-body, renderHabitList()).
 function habFigsHtml() {
@@ -16759,7 +16861,8 @@ function paintCareer() {
     } catch (e) { /* the bands are extra: never stop the card */ }
   });
 }
-// The Career row opens Your numbers on Progress (round 5: the career's home is this app now).
+
+// ?go=numbers (the old AA Proof door card's deep link) opens Your numbers on Progress.
 function goCareer() {
   goTo('plan');
   setTimeout(() => { const t = document.getElementById('numbers-title'); if (t) t.scrollIntoView({ block: 'start' }); }, 0);
@@ -16788,20 +16891,22 @@ async function refreshMoments() {
   try {
     const sb = await _sbReady();
     if (!sb) return;
-    const [m, a, c] = await Promise.all([
+    const [m, a, c, oc] = await Promise.all([
       _withTimeout(sb.rpc('get_my_moments', { p_athlete_id: ATHLETE_ID }), 10000),
       _withTimeout(sb.rpc('get_awards', { p_athlete_id: ATHLETE_ID }), 10000),
-      _withTimeout(sb.rpc('get_achievements', { p_athlete_id: ATHLETE_ID }), 10000).catch(() => null)]);   // Four Courts (stage80)
+      _withTimeout(sb.rpc('get_achievements', { p_athlete_id: ATHLETE_ID }), 10000).catch(() => null),   // Four Courts (stage80)
+      _withTimeout(sb.rpc('get_my_outcomes'), 10000).catch(() => null)]);   // the outcome ticks Amir gave (stage153): the road's "2 of 4 outcomes"
+    const okOut = r => !!r && !_noAnswer(r) && !r.error && !!r.data && Array.isArray(r.data.cycles);
     const ok = r => !!r && !_noAnswer(r) && !r.error && !!r.data && r.data.athlete_id === ATHLETE_ID;
-    if (!ok(m) && !ok(a) && !ok(c)) return;   // offline or refused: keep the copy
+    if (!ok(m) && !ok(a) && !ok(c) && !okOut(oc)) return;   // offline or refused: keep the copy
     const prev = MOM_T || {};
-    MOM_T = { my: ok(m) ? m.data : (prev.my || null), aw: ok(a) ? a.data : (prev.aw || null), ach: ok(c) ? c.data : (prev.ach || null), at: Date.now() };
+    MOM_T = { my: ok(m) ? m.data : (prev.my || null), aw: ok(a) ? a.data : (prev.aw || null), ach: ok(c) ? c.data : (prev.ach || null), out: okOut(oc) ? oc.data : (prev.out || null), at: Date.now() };
     _momAt = Date.now();
     // A line read in this run that the server still has unread: tell it again (the first call may have been lost).
     ((MOM_T.my && MOM_T.my.notes) || []).forEach(n => { if (n && !n.read && _noteReadQ[n.day]) markNoteRead(n.day); });
     try { _lsRawSet(momKey(), JSON.stringify(MOM_T)); } catch (e) { /* storage full: shown this visit */ }
   } catch (e) { /* keep the copy */ }
-  finally { _momBusy = false; paintNote(); paintCareerCard(); }
+  finally { _momBusy = false; paintNote(); paintCareerCard(); try { paintRoad(); } catch (e) { /* the next visit paints it */ } }
 }
 function refreshMomentsIfOld() { if (Date.now() - _momAt > 2 * 60000) refreshMoments(); }
 
@@ -16852,80 +16957,79 @@ async function markNoteRead(day) {
   } catch (e) { /* the next answer tells it again (refreshMoments()) */ }
 }
 
-// Progress → Your numbers: the career's card and the month's goal (careerCardHTML()), then Your moments (momentsHTML()). Nothing without
-// the career (careerOnT()); then the two rows stay under Your numbers and the Records and body title hides.
-var _ccHtml = '', _moHtml = '', _goHtml = '', _trHtml = '';
+// Progress, redesign stage 4: the month's goal card (goalCardHTML()), Your numbers (progNumbersHTML()) and More's Achievements row (paintAchRow()).
+// Nothing without the career is invented: with no profile the numbers read the phone's own history and the records.
+var _ccHtml = '', _goHtml = '', _arHtml = '';
 function paintCareerCard() {
-  const cw = document.getElementById('career-card-wrap'), mw = document.getElementById('career-moments-wrap'), aw = document.getElementById('career-courts-wrap');
-  if (!cw || !mw) return;
-  let c = '', m = '', a = '', g = '';
-  try { c = careerCardHTML(); } catch (e) { c = ''; }
-  // Direction A of "Your numbers, one card" (Amir, 2026-10-25: "wow A is gorgeous"): Achievements is the card's last row, so neither door is drawn
-  // here any more, and Your moments has no door at all ("remove your moments"); his lines live on the Coach tab, the trophies in the cabinet.
-  a = ''; m = '';
-  const nt = document.getElementById('numbers-title');
-  if (nt) {
-    const sh = c && !window.IS_PREVIEW ? '<button type="button" class="cs-share-sm" onclick="sharePlayerCard()" aria-label="Share your card">Share ↗</button>' : '';
-    const want = 'Your numbers' + sh;
-    if (nt.innerHTML !== want) nt.innerHTML = want;
-  }
-  try { g = goalCardHTML(); } catch (e) { g = ''; }   // his job for the month, under the cover (2026-10-20)
-  const gw = document.getElementById('goal-wrap');
-  if (gw && g !== _goHtml) { gw.innerHTML = g; _goHtml = g; }
+  const cw = document.getElementById('career-card-wrap'), gw = document.getElementById('goal-wrap');
+  if (!cw || !gw) return;
+  let c = '', g = '';
+  try { c = progNumbersHTML(); } catch (e) { c = ''; }
+  try { g = goalCardHTML(); } catch (e) { g = ''; }
+  if (g !== _goHtml) { gw.innerHTML = g; _goHtml = g; }
   if (c !== _ccHtml) { cw.innerHTML = c; _ccHtml = c; }
-  if (aw && a !== _acHtml) { aw.innerHTML = a; _acHtml = a; }
-  if (m !== _moHtml) { mw.innerHTML = m; _moHtml = m; }
-  const et = document.getElementById('earned-title');
-  if (et) et.hidden = !(a || m);   // the title belongs to the two doors: no doors, no title
+  paintAchRow();
+  try {
+    const ns = document.getElementById('numbers-share');
+    if (ns) {
+      const ok = !window.IS_PREVIEW && careerOnT() && CAREER_T && CAREER_T.p && CAREER_T.p.career && typeof CAREER_T.p.career.level === 'number';
+      const sh = ok ? shareIcBtn('sharePlayerCard()', 'Share your card') : '';
+      if (ns.innerHTML !== sh) ns.innerHTML = sh;
+    }
+  } catch (e) { /* the heading stays plain */ }
   // A page that is open repaints with the door that leads to it (an answer can land while the athlete is reading it).
   const on = (document.querySelector('.screen.active') || {}).id;
   if (on === 'screen-moments') renderMoments();
   if (on === 'screen-achievements') renderAchievements();
-  if (typeof paintDayOne === 'function') paintDayOne();   // keeps "Your numbers" in step with the card under it
+  if (typeof paintDayOne === 'function') paintDayOne();
   try { paintCabDot(); } catch (e) { /* the next move settles it */ }
   try { if (DATA) renderNotes(); } catch (e) { /* his lines wait for the Coach tab's next draw */ }
 }
-function careerCardHTML() {
-  if (!careerOnT() || !DATA) return '';
-  const p = CAREER_T.p, c = p.career || {};
-  if (typeof c.level !== 'number') return '';
-  const L = careerLevelOf(c.xp, p.rules);
-  const pct = L.level_cost > 0 ? Math.max(0, Math.min(100, Math.round(L.xp_in_level / L.level_cost * 100))) : 0;
-  const cells = catalogueOnT() ? careerMarkCells(p) : [];
-  const fmt = v => v.toLocaleString('en-US');
-  // THE SCOREBOARD (2026-10-19, the audit The Long Rally; Amir: "we want to go with scoreboard"). The four numbers LEAD and the
-  // level is a quiet line under them. What went: the XP figure ("1,310 XP to level 12" — the one piece of arcade on a coach's
-  // screen, and no athlete knows what an XP is), each cell's "Next 25" and its own bar (five bars in one card; the nearest mark
-  // is on Home's Career row and on the finish card, where there is room to say what it means), and "best 7" on weeks held (a
-  // mark above the best run read as an error). Nothing on the server changed: the numbers and the level are exactly as they were.
-  // A number that has a name of its own wears one plain line under its words (Plain Words, 2026-10-25).
-  const CS_LINE = { weeks_held: 'Weeks in a row you trained', comebacks: 'Comebacks that held for a week' };
-  const cell = x => `<div class="cs-n"><b>${fmt(x.value)}</b><span class="cs-nm">${esc(careerMarkWords(x.key, x.value))}</span>${CS_LINE[x.key] ? `<span class="cs-ln">${CS_LINE[x.key]}</span>` : ''}</div>`;
-  let h = `<div class="cs-card" role="group" aria-label="${esc('Your numbers. Level ' + L.level + '.').replace(/"/g, '&quot;')}">
-    ${cells.length ? `<div class="cs-grid">${cells.map(cell).join('')}</div>` : ''}
-    <div class="cs-foot">${cabMedal(L.level, 'cs-lm')}<span class="cs-lw">Level ${L.level}</span><span class="cs-bar" aria-hidden="true"><i style="width:${pct}%"></i></span></div>
-    ${csAchRowHTML()}</div>`;
-  return h;
+// The plan days' finished sessions as dates, one per session (the app's own history plus a finish stamp not yet in it, as cycleProgress() reads them).
+function goalSessionDates() {
+  const ids = planDayIds(), seen = new Set();
+  (HIST || []).forEach(x => { if (x && ids.indexOf(String(x.day)) >= 0) seen.add(String(x.date).slice(0, 10) + '|' + x.day); });
+  ids.forEach(id => { if (completedHere(localStorage.getItem(ATHLETE_ID + '_completed_d' + id))) seen.add(sessionDateFor(id) + '|' + id); });
+  return Array.from(seen).map(k => k.split('|')[0]);
 }
-// The card's last row (direction A, 2026-10-25): the three newest emblems won, "50 of 127", "3 new" in clay while some are unseen; a tap opens the cabinet.
-function csAchRowHTML() {
-  let items = [];
-  try { items = cabItems(); } catch (e) { items = []; }
-  if (!items.length) return '';
-  const E = cabE(), c = cabCounts(items), fresh = cabUnseen(items).length;
-  const newest = items.filter(x => x.won && x.day).sort((x, y) => String(y.day).localeCompare(String(x.day)) || y.tier - x.tier).slice(0, 3);
-  const stk = newest.map(x => x.kind === 'mark' ? E.mark(x.markId, x.tierIdx, { won: true }) : E.ach(x.id, { won: true })).join('');
-  return `<button type="button" class="cs-ach" onclick="goTo('achievements')" aria-label="${esc('Achievements: ' + c.won + ' of ' + c.all + (fresh ? ', ' + fresh + ' new' : '')).replace(/"/g, '&quot;')}">
-    ${stk ? `<span class="cs-ach-stk" aria-hidden="true">${stk}</span>` : ''}<span class="cs-ach-t"><b>Achievements</b><small>${c.won} of ${c.all}${fresh ? ` · <span class="cs-ach-new">${fresh} new</span>` : ''}</small></span>
-    <span class="cs-ach-a" aria-hidden="true">›</span></button>`;
+// What the month's goal measures, from its words, and how far the month is (TWIN of coach.html goalCountC(); scripts/check_twins.js runs both).
+// "N sessions a week" counts the month's weeks (Monday to Sunday, every week that touches the month) that hold N finished sessions on any days (SES-17: players pick
+// their days). "N sessions this month" counts the sessions in the month. A goal with any other measure has none: null, and the card draws no ring.
+function goalCount(line, month, dates) {
+  // A goal Amir writes in words ("Four sessions a week") counts the same as one in digits.
+  const WN = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, fifteen: 15, twenty: 20 };
+  const s = String(line || '').toLowerCase().replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty)\b/g, w => String(WN[w])), mm = /^(\d{4})-(\d{2})/.exec(String(month || ''));
+  if (!mm) return null;
+  const dl = (Array.isArray(dates) ? dates : []).map(d => String(d || '').slice(0, 10)).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
+  const y = +mm[1], mo = +mm[2] - 1, pad = n => String(n).padStart(2, '0');
+  const key = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  let m = /(\d+)\s*(?:finished\s+|full\s+)?(?:sessions?|workouts?)\b[^.;]*?\b(?:a|per|each|every)\s+week\b/.exec(s);
+  if (m && +m[1] > 0) {
+    const need = +m[1], last = new Date(y, mo + 1, 0), w = new Date(y, mo, 1);
+    w.setDate(w.getDate() - ((w.getDay() + 6) % 7));
+    let have = 0, weeks = 0;
+    for (; w <= last; w.setDate(w.getDate() + 7)) {
+      const e = new Date(w); e.setDate(e.getDate() + 6);
+      const from = key(w), to = key(e);
+      weeks++;
+      if (dl.filter(d => d >= from && d <= to).length >= need) have++;
+    }
+    return { have, of: weeks, unit: 'weeks' };
+  }
+  m = /(\d+)\s*(?:finished\s+|full\s+)?(?:sessions?|workouts?)\b[^.;]*?\b(?:this|a|per|each|every|in the)\s+month\b/.exec(s);
+  if (m && +m[1] > 0) {
+    const pre = y + '-' + pad(mo + 1);
+    return { have: dl.filter(d => d.slice(0, 7) === pre).length, of: +m[1], unit: 'sessions' };
+  }
+  return null;
 }
-// The month's goal, on its own card under the cover (2026-10-20, Amir: "i built something to give one person or the whole squad
-// a goal they have to do. not their cycle outcome"). It sat in the middle of the card above, between the four numbers and the
-// doors, where it read as one more statistic. It is a job he set: his label in clay (DS-01 — it asks for something), his line in
-// ink, and a ring that fills green when he ticks it off in Courtside. One line, at most 140 characters, from career_goals.
-// A goal ticked after its month (Amir ticks at the end of a CYCLE, which is not the end of a month; 2026-11-21: "when its ticked,
-// it will be for end of the cycle, how they can see they have done it?") stays on the card for 7 days from the tick, above this
-// month's own goal, so the tick is seen. After that it lives on in Achievements → Goals (cabGoals(), from momentsList()'s kind 'goal').
+function goalRingHTML(n, g) {
+  if (!n) return '';
+  const R = 26, C = +(2 * Math.PI * R).toFixed(1), f = Math.max(0, Math.min(1, n.have / n.of));
+  return `<span class="gl-ring" role="img" aria-label="${esc(`${n.have} of ${n.of} ${n.unit}`).replace(/"/g, '&quot;')}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="gl-rt" cx="32" cy="32" r="${R}"/>`
+    + `<circle class="gl-rf" cx="32" cy="32" r="${R}" stroke-dasharray="${(C * f).toFixed(1)} ${C}" transform="rotate(-90 32 32)"/></svg><b>${Math.min(n.have, 99)}<small>/${n.of}</small></b></span>`
+    + `<small class="gl-rl">${n.have} of ${n.of} ${n.unit}</small>`;
+}
 const GOAL_LATE_DAYS = 7;
 function goalLateDone() {
   const my = MOM_T && MOM_T.my, cur = my && my.goal && my.goal.month, now = Date.now();
@@ -16933,14 +17037,98 @@ function goalLateDone() {
       && now - new Date(g.done_at).getTime() < GOAL_LATE_DAYS * 864e5)
     .sort((a, b) => String(b.month).localeCompare(String(a.month)))[0] || null;
 }
+const PG_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+function goalTilesHTML() {
+  let p = null;
+  try { p = cycleProgress(); } catch (e) { p = null; }
+  let fresh = 0;
+  try { fresh = cabUnseen(cabItems()).length; } catch (e) { fresh = 0; }
+  const t = (k, big, lab, click) => `<${click ? 'button type="button" onclick="' + click + '"' : 'div'} class="gl-tile hk-${k}"><b>${big}</b><span>${esc(lab)}</span></${click ? 'button' : 'div'}>`;
+  let h = '';
+  if (p) h += t('str', `<i class="gl-up">${PG_UP}</i>${p.wins.length}`, p.wins.length === 1 ? 'lift up' : 'lifts up');
+  h += t('pow', String(fresh), fresh === 1 ? 'new badge' : 'new badges', "goTo('achievements')");
+  if (p) h += t('rec', `${p.done}<em>/${p.planned}</em>`, p.planned === 1 ? 'session' : 'sessions');
+  return h ? `<div class="gl-tiles">${h}</div>` : '';
+}
+// The month's goal first, big, with its ring, then three tiles (Amir, round 16: "b b b"); with no goal set, the cycle's first aim takes its place; a goal ticked
+// after its month stays on the card for 7 days, as a small card above this month's (2026-11-21).
+// Every Share on Progress is one small paper-plane line icon (Amir, 2026-12-08), 20 px in a 44 px target, in the top corner of what it shares.
+const SH_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5L10.5 13.5"/><path d="M21.5 2.5L14.5 21.5l-4-8-8-4z"/></svg>';
+function shareIcBtn(fn, label) { return `<button type="button" class="sh-ic" onclick="${fn}" aria-label="${esc(label).replace(/"/g, '&quot;')}">${SH_IC}</button>`; }
+function winShareBtn() {
+  try { const p = cycleProgress(); return p && !window.IS_PREVIEW && !p.over && p.wins.some(w => w.share) ? shareIcBtn('openShareWins()', 'Share a win') : ''; } catch (e) { return ''; }
+}
 function goalCardHTML() {
-  const cur = MOM_T && MOM_T.my && MOM_T.my.goal;
-  const card = g => `<div class="goal-card${g.done_at ? ' is-done' : ''}">
-    <span class="goal-ring" aria-hidden="true"></span>
-    <span class="goal-b"><span class="goal-k">${esc(momMonth(g.month, true))} · ${g.done_at ? 'done' : 'from Amir'}</span><span class="goal-l">${esc(g.line)}</span>`
-    + (g.done_at && !window.IS_PREVIEW ? `<button type="button" class="mo-share" onclick="shareGoal('${esc(String(g.month).slice(0, 10))}')">Share</button>` : '')
-    + `</span></div>`;
-  return [goalLateDone(), cur].filter(g => g && g.line).map(card).join('');
+  const my = MOM_T && MOM_T.my, cur = my && my.goal && my.goal.line ? my.goal : null, late = goalLateDone();
+  const dates = (() => { try { return goalSessionDates(); } catch (e) { return []; } })();
+  let h = '';
+  if (late) h += `<div class="gl-late"><span class="gl-chip">${esc(momMonth(late.month, true))} goal · done</span><p class="gl-lt">${esc(late.line)}</p>`
+    + (!window.IS_PREVIEW ? `<span class="sh-corner">${shareIcBtn(`shareGoal('${esc(String(late.month).slice(0, 10))}')`, 'Share your goal')}</span>` : '') + `</div>`;
+  const cycles = (DATA && DATA.cycles) || [], cc = cycles[Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0];
+  const aim = !cur && cc ? roadList(cc.focuses)[0] : '';
+  const tiles = goalTilesHTML();
+  const wsh = winShareBtn();
+  if (!cur && !aim) return h + (tiles ? `<div class="gl-card gl-bare${wsh ? ' has-sh' : ''}">${wsh ? `<span class="sh-corner">${wsh}</span>` : ''}${tiles}</div>` : '');
+  const text = cur ? cur.line : aim, n = cur ? goalCount(cur.line, cur.month, dates) : null;
+  const done = !!(cur && cur.done_at);
+  const chip = cur ? `${esc(momMonth(cur.month, true))} goal${done ? ' · done' : ''}` : 'Aim of this cycle';
+  const gsh = (done && !window.IS_PREVIEW ? shareIcBtn(`shareGoal('${esc(String(cur.month).slice(0, 10))}')`, 'Share your goal') : '') + wsh;
+  h += `<div class="gl-card${done ? ' is-done' : ''}${gsh ? ' has-sh' : ''}">${gsh ? `<span class="sh-corner">${gsh}</span>` : ''}<div class="gl-top"><div class="gl-main"><div class="gl-from"><span class="gl-chip">${chip}</span>`
+    + (cur ? `<span class="gl-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span><em>from Amir</em>` : '')
+    + `</div><p class="gl-text" dir="auto">${esc(text)}</p></div>${n ? `<div class="gl-ringw">${goalRingHTML(n)}</div>` : ''}</div>`
+    + tiles + `</div>`;
+  return h;
+}
+// How many sessions the phone knows of, one per date and day: the numbers' fallback without a career.
+function progSessionTotal() {
+  const seen = new Set();
+  (HIST || []).forEach(x => { if (x) seen.add(String(x.date).slice(0, 10) + '|' + x.day); });
+  return seen.size;
+}
+// Your numbers: three tiles, "4 weeks in a row" (Home's name for it, rule 5), sessions and personal bests. The career's own counts when the profile is in, else
+// the phone's.
+function progNumbersHTML() {
+  let weeks = null, sessions = null, bestsC = null;
+  try {
+    if (careerOnT() && catalogueOnT()) {
+      const cells = careerMarkCells(CAREER_T.p), g = k => { const c = cells.find(x => x.key === k); return c ? c.value : null; };
+      weeks = g('weeks_held'); sessions = g('sessions_with_amir'); bestsC = g('personal_bests');
+    }
+  } catch (e) { /* the phone's own below */ }
+  if (weeks == null) { try { const st = holdState(); weeks = st && st.now ? st.now : 0; } catch (e) { weeks = 0; } }
+  if (sessions == null) sessions = progSessionTotal();
+  if (!hasFinishedASession() && !(sessions > 0)) return '';   // day one: nothing to count yet (a profile that already counts sessions is not day one)
+  const bests = bestsC != null ? bestsC : recordCount(), f = v => Number(v).toLocaleString('en-US');
+  const cell = (n, lab) => `<div class="pn-t"><b>${f(n)}</b><span>${esc(lab)}</span></div>`;
+  let lvl = '';
+  try {
+    if (careerOnT() && CAREER_T && CAREER_T.p && CAREER_T.p.career && typeof CAREER_T.p.career.level === 'number') {
+      const L = careerLevelOf(CAREER_T.p.career.xp, CAREER_T.p.rules), pct = L.level_cost > 0 ? Math.max(0, Math.min(100, Math.round(L.xp_in_level / L.level_cost * 100))) : 0;
+      lvl = `<button type="button" class="pn-lv" onclick="goTo('achievements')" aria-label="Level ${L.level}. Open your achievements">${cabMedal(L.level, 'pn-lm')}<span class="pn-ln">Level ${L.level}</span><span class="pn-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><i class="rd-chev" aria-hidden="true"></i></button>`;
+    }
+  } catch (e) { lvl = ''; }
+  return `<div class="pn-row" role="group" aria-label="Your numbers">${cell(weeks, weeks === 1 ? 'week in a row' : 'weeks in a row')}${cell(sessions, sessions === 1 ? 'session' : 'sessions')}${cell(bests, bests === 1 ? 'personal best' : 'personal bests')}</div>${lvl}`;
+}
+// The Achievements row under More: "18 of 40", the newest won.
+function paintAchRow() {
+  const el = document.getElementById('achievements-row-wrap');
+  if (!el) return;
+  let h = '';
+  try {
+    const items = cabItems();
+    if (items.length) {
+      const c = cabCounts(items), fresh = cabUnseen(items).length;
+      const newest = items.filter(x => x.won && x.day).sort((x, y) => String(y.day).localeCompare(String(x.day)) || y.tier - x.tier)[0];
+      h = pgRowHTML('hk-pow', 'ach', 'Achievements', `${c.won} of ${c.all}${newest ? ' · newest ' + esc(newest.short || newest.name) : ''}${fresh ? ` · <span class="pg-new">${fresh} new</span>` : ''}`, "goTo('achievements')",
+        'Achievements: ' + c.won + ' of ' + c.all + (fresh ? ', ' + fresh + ' new' : ''));
+    }
+  } catch (e) { h = ''; }
+  if (h !== _arHtml) { el.innerHTML = h; _arHtml = h; }
+}
+// One quiet row under More: a tinted line icon, the name, one line, a chevron.
+function pgRowHTML(kind, ic, name, line, click, label, id) {
+  return `<button type="button"${id ? ` id="${id}"` : ''} class="pg-row ${kind}" onclick="${click}"${label ? ` aria-label="${esc(label).replace(/"/g, '&quot;')}"` : ''}><span class="pg-ic">${hrowIc(ic)}</span>`
+    + `<span class="pg-rt"><b>${esc(name)}</b><small>${line}</small></span><i class="pg-ch rd-chev" aria-hidden="true"></i></button>`;
 }
 // "2026-09-01" → "September" (long) or "Sep".
 function momMonth(d, long) {
@@ -17124,7 +17312,6 @@ function achSub(it) {
   return rule ? rule + ' · ' + tail : achLine(it);
 }
 function achPct(it) { const n = Math.max(1, Number(it.need) || 1); return Math.max(0, Math.min(100, Math.round((Number(it.have) || 0) / n * 100))); }
-var _acHtml = '';
 // ── THE CABINET (2026-10-25; Amir picked direction A of the Emblem Cabinet: "go with your picks"; the look is the block THE CABINET in the sheet) ──
 // Achievements is a cabinet of EMBLEMS. assets/js/emblems.js (window.AAEmblem) draws them, one per achievement and one per tier of the four marks,
 // and a medal for every ten levels; this part decides WHAT is on the shelf and what each one says. Items are achItems() (get_achievements(), stage80)
@@ -17271,18 +17458,6 @@ function paintCabDot() {
   if (n && !dot) b.insertAdjacentHTML('beforeend', '<span class="nav-dot" aria-hidden="true"></span>');
   else if (!n && dot) dot.remove();
   if (n) b.setAttribute('aria-label', 'Progress, ' + n + ' new in your achievements'); else b.removeAttribute('aria-label');
-}
-// Progress's door to Achievements: "50 of 127", "3 new" in clay while some are unseen, and what is closest as the quiet line.
-function courtsDoorHTML() {
-  const items = cabItems();
-  if (!items.length) return '';
-  const c = cabCounts(items), fresh = cabUnseen(items).length;
-  const nx = MOM_T.ach.next && !MOM_T.ach.next.day ? achItems().find(i => i.id === MOM_T.ach.next.id) : null;
-  const sub = nx ? momName(nx.name) + ' · ' + achLine(nx) : 'Every one of them, earned.';
-  return `<button type="button" class="hrow" onclick="goTo('achievements')" aria-label="${esc('Achievements: ' + c.won + ' of ' + c.all + (fresh ? ', ' + fresh + ' new' : '') + '. ' + sub).replace(/"/g, '&quot;')}">
-    ${hrowIc('ach')}<span class="hrow-b"><span class="hrow-l">Achievements</span>
-      <span class="hrow-v"><span class="hrow-vv">${c.won} of ${c.all}</span>${fresh ? `<span class="hrow-new">${fresh} new</span>` : ''}<small>${esc(sub)}</small></span></span>
-    <span class="hrow-a" aria-hidden="true">›</span></button>`;
 }
 // The page: the cabinet (#screen-achievements). It was Next up and four tiles until 2026-10-25.
 function renderAchievements() {
@@ -22178,12 +22353,9 @@ function heightLine() {
 }
 function heightRowHTML() {
   if (!heightOn()) return '';
-  const a = heightLoad(), last = a[a.length - 1], line = '<span class="hrow-q hb-gl">' + esc(heightLine()) + '</span>';
-  if (!last) return '<button type="button" class="hrow quiet" id="height-row" onclick="openHeightSheet()">' + hrowIc('height')
-    + '<span class="hrow-b"><span class="hrow-l">Height</span><span class="hrow-q">Once a month, in the morning. Tap to add your first.</span>' + line + '</span><span class="hrow-a" aria-hidden="true">›</span></button>';
-  return '<button type="button" class="hrow" id="height-row" onclick="openHeightSheet()">' + hrowIc('height')
-    + '<span class="hrow-b"><span class="hrow-l">Height</span><span class="hrow-v"><span class="hrow-vv">' + testFmt('cm', last.cm) + ' cm</span><small>' + esc(_csDate(last.at)) + '</small></span>' + line
-    + '</span><span class="hrow-a" aria-hidden="true">›</span></button>';
+  const a = heightLoad(), last = a[a.length - 1], gl = esc(heightLine());
+  if (!last) return pgRowHTML('hk-hab', 'height', 'Height', 'Once a month, in the morning. Tap to add your first.' + (gl ? ' ' + gl : ''), 'openHeightSheet()', '', 'height-row');
+  return pgRowHTML('hk-hab', 'height', 'Height', testFmt('cm', last.cm) + ' cm · ' + esc(_csDate(last.at)) + (gl ? ' · ' + gl : ''), 'openHeightSheet()', '', 'height-row');
 }
 function openHeightSheet() {
   if (!heightOn()) return;
@@ -23067,15 +23239,14 @@ function trendCardHTML() {
   const up = best.delta > 0, flat = best.delta === 0;
   const move = flat ? 'No change yet' : (up ? '▲ ' : '▼ ') + Math.abs(best.delta) + ' ' + uWord(best.u, Math.abs(best.delta));
   const say = `${shortLift(best.lift)}, ${last.kg} ${u}, ${flat ? 'the same as when you started' : move.replace('▲ ', 'up ').replace('▼ ', 'down ') + ' since ' + fmtCeilDate(first.d)}`;
+  const reps = best.latest.r ? ` <em>× ${esc(String(best.latest.r))}</em>` : '';
   return `<button type="button" class="tr-card" onclick="renderCeilingLift('${String(best.lift).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')" aria-label="${esc(say).replace(/"/g, '&quot;')}">
-    <span class="tr-h"><span class="tr-n">${esc(shortLift(best.lift))}</span><span class="tr-v${up ? '' : ' is-flat'}">${esc(move)}</span></span>
+    <span class="tr-h"><span class="tr-hb"><span class="tr-n">${esc(shortLift(best.lift))}</span><span class="tr-big"><b>${esc(String(last.kg))}</b> ${esc(u)}${reps}</span></span><i class="tr-go rd-chev" aria-hidden="true"></i></span>
     <svg class="tr-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
       <path class="tr-fill" d="${area}"/>
       <path class="tr-line" d="${line}"/>
-      ${v.slice(0, -1).map((n, i) => `<circle class="tr-pt" cx="${x(i)}" cy="${y(n)}" r="2.6"/>`).join('')}
-      <circle class="tr-dot" cx="${x(v.length - 1)}" cy="${y(last.kg)}" r="4"/>
     </svg>
-    <span class="tr-f"><span>${esc(fmtCeilDate(first.d))} · ${first.kg} ${esc(uWord(best.u, first.kg))}</span><span class="tr-now">${last.kg} ${esc(u)}</span></span>
+    <span class="tr-f"><span>${esc(fmtCeilDate(first.d))}</span><span class="tr-v${up ? '' : ' is-flat'}">${esc(move)}</span><span>${esc(fmtCeilDate(last.d))}</span></span>
   </button>`;
 }
 function paintTrend() {
@@ -24105,36 +24276,16 @@ function deleteActivity(btn, id, day) {
 }
 window.deleteActivity = deleteActivity;
 
+// How many estimates are on the record (the Personal records row and the Your numbers tile say the same count).
+function recordCount() { return ceilingLifts().reduce((n, l) => n + l.entries.length, 0); }
+// More's first row: "12 · best Back Squat 85 kg". The best lift's number counts up when it has moved since it was last seen (ceilingSeen(), ceilingCountUp()).
 function ceilingCardHtml() {
   const lifts = ceilingLifts();
-
-  if (!lifts.length) {
-    return `<button type="button" class="hrow quiet" onclick="goTo('ceiling')">
-      ${hrowIc('records')}<span class="hrow-b"><span class="hrow-l">Personal records</span><span class="hrow-q">Fill in by themselves as you train.</span></span><span class="hrow-a" aria-hidden="true">›</span></button>`;
-  }
-
-  const best = ceilingBest(lifts);
-  const bw   = latestBodyWeight();
-  const bkg  = recKgEq(best.latest);
-  const foot = bw && bkg != null
-    ? `${esc(shortLift(best.lift))} · <b>${(bkg / bw.kg).toFixed(2)}× bodyweight</b>`
-    : `<b>${esc(shortLift(best.lift))}</b>`;
-  // The change and the period it covers (2026-10-19, The Long Rally audit): "▲ 12 kg since you started" — the words the Records
-  // page itself puts on this very number (renderCeiling()), so the row and the page it opens say the same thing. It was
-  // "▲ 12 KG": the measure shouted in capitals where the figure above it says kg, and no period at all, so the number could have
-  // been this cycle's or this year's. delta is measured from the lift's FIRST entry (ceilingSeries()).
-  const delta = best.delta > 0 ? `▲ ${best.delta} ${uWord(best.u, best.delta)} since you started` : '';
-
-  // Idea 3 — count to the new number. The figure animates ONLY when this lift's
-  // best has moved since the athlete last saw this card; an unchanged number
-  // just sits there. ceilingSeen() below owns that comparison (in the same measure: a number in another one is no "last seen").
-  const seen = ceilingSeen(best.u);
+  if (!lifts.length) return pgRowHTML('hk-str', 'records', 'Personal records', 'Fill in by themselves as you train.', "goTo('ceiling')");
+  const best = ceilingBest(lifts), seen = ceilingSeen(best.u);
   const from = (seen != null && seen !== best.latest.kg) ? seen : null;
-
-  return `<button type="button" class="hrow" onclick="goTo('ceiling')">
-    ${hrowIc('records')}<span class="hrow-b"><span class="hrow-l">Personal records</span>
-      <span class="hrow-v"><span class="hrow-vv"><span class="hrow-n" data-to="${best.latest.kg}"${from != null ? ` data-from="${from}"` : ''}>${from != null ? from : best.latest.kg}</span> ${uWord(best.u, best.latest.kg)}</span><small>${esc(shortLift(best.lift))}${delta ? ' · ' + delta : ''}</small></span></span>
-    <span class="hrow-sp">${ncSpark(best.entries)}</span><span class="hrow-a" aria-hidden="true">›</span></button>`;
+  const line = `${recordCount()} · best ${esc(shortLift(best.lift))} <span class="hrow-n" data-to="${best.latest.kg}"${from != null ? ` data-from="${from}"` : ''}>${from != null ? from : best.latest.kg}</span> ${uWord(best.u, best.latest.kg)}`;
+  return pgRowHTML('hk-str', 'records', 'Personal records', line, "goTo('ceiling')");
 }
 
 // Progress's "Your numbers" rows (Amir, 2026-10-12: Personal records and Body weight moved here from Home). renderPlan() paints
@@ -24160,14 +24311,14 @@ function paintDayOne() {
   const on = !hasFinishedASession();
   const wrap = document.getElementById('dayone-wrap');
   if (wrap) {
-    const h = on && !window.IS_DEMO ? '<p class="day1">Nothing here yet. Your numbers, your records and your moments fill in as you train.</p>' : '';
+    const h = on && !window.IS_DEMO ? '<p class="day1">Nothing here yet. Your numbers and your records fill in as you train.</p>' : '';
     if (wrap.innerHTML !== h) wrap.innerHTML = h;
   }
-  ['numbers-title', 'career-card-wrap', 'ceiling-row-wrap', 'career-courts-wrap', 'career-moments-wrap'].forEach(id => {
+  ['numbers-title', 'career-card-wrap', 'ceiling-row-wrap'].forEach(id => {
     const e = document.getElementById(id);
     if (e) e.hidden = on;
   });
-  // The heading goes whenever the card under it is empty too: Career off, the demo, the coach's preview, offline with no copy (Love All B20).
+  // The heading goes whenever the tiles under it are empty too: the demo, the coach's preview, a phone with no history (Love All B20).
   const nt = document.getElementById('numbers-title'), cc = document.getElementById('career-card-wrap');
   if (nt && cc && !cc.innerHTML.trim()) nt.hidden = true;
 }
@@ -24377,7 +24528,7 @@ function renderCeiling() {
   _ceilFrom = null;
   _ceilAdd = null;
   ceilHeadPlain('Your best lifts');
-  document.getElementById('ceil-title').textContent = 'Personal Records';
+  document.getElementById('ceil-title').textContent = 'Personal records';
   const lifts = ceilingLifts();
   const body  = document.getElementById('ceil-body');
 
@@ -24447,7 +24598,7 @@ function renderCeiling() {
           <span class="ceil-lift-d"><span class="${up ? 'ceil-up' : (!flat && l.entries.length > 1) ? 'ceil-down' : ''}">${trend}</span> · ${esc(agoLabel(l.age))}</span>
         </span>
         <span class="${l.delta < 0 ? 'ceil-down' : 'ceil-up'}">${ceilSpark(l.entries)}</span>
-        <span class="ceil-lift-vv"><span class="ceil-lift-v">${l.latest.kg}</span><span class="ceil-lift-u">${uWord(l.u, l.latest.kg).toUpperCase()}</span></span>
+        <span class="ceil-lift-vv"><span class="ceil-lift-v">${l.latest.kg}</span><span class="ceil-lift-u">${uWord(l.u, l.latest.kg)}</span></span>
       </button>`;
   }).join('');
 
@@ -29895,24 +30046,12 @@ function bodyWeightSeries() {
 // (goWeight()), the one place a reading is logged.
 function weightCardHtml() {
   const series = bodyWeightSeries();
-
-  if (!series.length) {
-    return `<button type="button" class="hrow quiet" onclick="goWeight()">
-      ${hrowIc('weight')}<span class="hrow-b"><span class="hrow-l">Body weight</span><span class="hrow-q">Tap to add your first reading.</span></span><span class="hrow-a" aria-hidden="true">›</span></button>`;
-  }
-
+  if (!series.length) return pgRowHTML('hk-rec', 'weight', 'Body weight', 'Tap to add your first reading.', 'goWeight()');
   const last = series[series.length - 1];
-  // The same number as the Body Weight screen (B10, 2026-10-24): wtChange() over the same range,
-  // average against average, never one morning against another.
+  // The same number as the Body Weight screen (B10, 2026-10-24): wtChange() over the same range, average against average, never one morning against another.
   const ch = wtChange(wtRangeSeries(series));
-  const trend = !ch ? 'First reading'
-    : ch.delta === 0 ? 'Level on your average'
-    : `${ch.delta > 0 ? '▲' : '▼'} ${Math.abs(ch.delta)} kg on your average`;
-
-  return `<button type="button" class="hrow" onclick="goWeight()">
-    ${hrowIc('weight')}<span class="hrow-b"><span class="hrow-l">Body weight</span>
-      <span class="hrow-v"><span class="hrow-vv">${last.kg} kg</span><small>${esc(trend)}</small></span></span>
-    <span class="hrow-sp">${ncSpark(series.map(e => ({ kg: e.kg })))}</span><span class="hrow-a" aria-hidden="true">›</span></button>`;
+  const trend = !ch ? 'first reading' : ch.delta === 0 ? 'level on your average' : `${ch.delta > 0 ? 'up' : 'down'} ${Math.abs(ch.delta)} kg on your average`;
+  return pgRowHTML('hk-rec', 'weight', 'Body weight', `${last.kg} kg · ${esc(trend)}`, 'goWeight()');
 }
 
 // ── Writing body weight ────────────────────────────────────────────────────
@@ -33411,27 +33550,6 @@ async function refreshQualities() {
     paintDayQualities();
   } catch (e) { /* offline: the cached copy stays */ }
 }
-// The sport badge on Game Plan's header (Amir, 2026-10-12): for a tennis or padel goal ("🎾 Tennis Performance",
-// "🎾 Padel — Return to Performance", "🎾 Tennis / Padel Performance") a badge with the ball, the racket or both, the
-// sport bold and the rest of the goal under it; '' for any other goal, which keeps its mono line.
-const SPORT_ICON = {
-  tennis: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">'
-    + '<circle cx="12" cy="12" r="9"/><path d="M5.3 5.7c3.2 3.4 3.2 9.2 0 12.6M18.7 5.7c-3.2 3.4-3.2 9.2 0 12.6"/></svg>',
-  padel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true">'
-    + '<path d="M12 1.6c4.3 0 7.2 3 7.2 7.1 0 3.6-2.4 6.5-5.5 7.2v1.3h-3.4v-1.3c-3.1-.7-5.5-3.6-5.5-7.2 0-4.1 2.9-7.1 7.2-7.1z"/>'
-    + '<path d="M10.4 17.2h3.2v5.2h-3.2z"/><g fill="currentColor" stroke="none"><circle cx="9.3" cy="6.6" r="1.05"/><circle cx="12" cy="5.4" r="1.05"/>'
-    + '<circle cx="14.7" cy="6.6" r="1.05"/><circle cx="9.3" cy="9.9" r="1.05"/><circle cx="12" cy="11.1" r="1.05"/><circle cx="14.7" cy="9.9" r="1.05"/></g></svg>',
-};
-function sportBadgeHtml(raw) {
-  const g = String(raw || '').replace(/^[^A-Za-z0-9]+/, '').trim();
-  const t = /tennis/i.test(g), p = /padel/i.test(g);
-  if (!t && !p) return '';
-  const sport = t && p ? 'Tennis · Padel' : /beach tennis/i.test(g) ? 'Beach Tennis' : t ? 'Tennis' : 'Padel';
-  const rest = g.replace(/beach tennis|tennis|padel/ig, ' ').replace(/\s*\/\s*/g, ' ')
-    .replace(/^[\s·—–&-]+|[\s·—–&-]+$/g, '').replace(/\s{2,}/g, ' ');
-  return `<div class="sport-badge" aria-label="${esc(g)}"><span class="sb-ico">${t ? SPORT_ICON.tennis : ''}${p ? SPORT_ICON.padel : ''}</span>`
-    + `<span class="sb-txt"><b>${esc(sport)}</b>${rest ? `<small>${esc(rest)}</small>` : ''}</span></div>`;
-}
 function isRacketSport() {
   return /tennis|padel/i.test(String((DATA && DATA.sport && DATA.sport.badge) || ''));
 }
@@ -34924,16 +35042,16 @@ function inboxGo(i) {
   }
 }
 window.inboxGo = inboxGo;
-// Progress, scrolled to the Game Plan, the current cycle's row opened and lit: its aims, its focus and what comes next are in it.
+// Progress, scrolled to the road, the current stop's card opened and lit: its aims, its outcomes and what comes next are in it.
 function inboxShowPlan() {
   goTo('plan');
   setTimeout(() => {
-    const row = document.querySelector('#road-wrap .road-row.is-now') || document.querySelector('#road-wrap .road-row');
-    if (!row) return;
-    const head = row.querySelector('button.road-head[aria-expanded="false"]');
-    if (head) head.click();
-    try { row.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { row.scrollIntoView(); }
-    crewLight('#road-wrap .road-row.is-now', 'stay');
+    const card = document.querySelector('#road-wrap .rd-card.is-now') || document.querySelector('#road-wrap .rd-card');
+    if (!card) return;
+    if (!_roadOpen[Number(card.dataset.i)]) { const b = card.querySelector('.rd-more'); if (b) b.click(); }
+    roadJump(Number(card.dataset.i));
+    try { card.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { card.scrollIntoView(); }
+    crewLight('#road-wrap .rd-card.is-now', 'stay');
   }, 120);
 }
 // Your own cheers (Cheers this week on your page), newest first, with the newest row lit. The one place both Land on It (step 1) and the Inbox's cheer rows use.

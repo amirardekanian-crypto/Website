@@ -752,7 +752,8 @@
 // v358: program.html and i18n-fa ?v=84 changed (2026-12-08, redesign stage 2, Home): Next up first as a picture card with one play button; the week as one line with its bar and weeks in a row; Amir's week note as a small bubble with Got it (one line once read); the other days as picture cards; habits as tiles three to a row; between cycles the finished cycle, the next stop and one Message Amir.
 // v359: program.html, coach.html and i18n-fa ?v=85 changed (2026-12-08, redesign stage 3, the training day): the day's picture with its name under it on white; the check-in card on the page (sleep, energy, soreness, Anything hurting? with Where?, the court line), saved as answered and folded to two lines, instead of the window on Start; one black Start; the One set at a time switch and Something wrong?; Amir's moment note; the warm-up as one card; each exercise a card whose number ring fills set by set. The coach's report shows Pain: yes (where).
 // v360: program.html and i18n-fa ?v=86 changed (2026-12-08, redesign stage 5, the Coach tab and the Inbox): the Coach tab is Amir's one thread (a new cycle, the week note, his answers, one What's new line) with his playbook under it and one Reply on WhatsApp; the WhatsApp card with Copy number behind his name; a dot on the Coach tab for something new; the Inbox counts people only; a fifth reminder switch, From Amir.
-const CACHE = 'aap-v360';
+// v361: program.html, coach.html and i18n-fa ?v=87 changed (2026-12-08, redesign stage 4, Progress): the month's goal card with a ring counting the weeks that met the goal (coach.html shows the same, goalCountC), three tiles; Your road as faces then one picture card per stop, Open with outcomes, what it trains, its weeks and Amir's note; Your numbers as three tiles and a Level line; Personal records, Body weight, More and Achievements in the new look; every Share a small send icon; the cycle pictures at -v2 (build at -v3).
+const CACHE = 'aap-v361';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -799,7 +800,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=19',
-  '/assets/js/i18n-fa.js?v=86',
+  '/assets/js/i18n-fa.js?v=87',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

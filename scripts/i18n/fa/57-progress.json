@@ -1,0 +1,95 @@
+{
+  "area": "Progress, redesign stage 4 (2026-12-08): the road, the goal card, Your numbers, records, body weight. Drafts until Amir has read them. Formal شما per docs/rules/farsi-app.md.",
+  "exact": {
+    "Your road": "مسیر شما",
+    "Outcomes": "نتیجه‌ها",
+    "What it trains": "چی رو تمرین می‌ده",
+    "Weeks": "هفته‌ها",
+    "Not reached": "نرسیدید",
+    "Not judged yet": "هنوز بررسی نشده",
+    "Later": "بعداً",
+    "Coming up": "در راهه",
+    "Starts": "شروع",
+    "up next": "بعدی",
+    "Amir’s note for this stop": "یادداشت امیر برای این مرحله",
+    "new badge": "نشان جدید",
+    "new badges": "نشان‌های جدید",
+    "lifts up": "حرکت بهتر شده",
+    "1 month": "۱ ماه",
+    "3 months": "۳ ماه",
+    "Test 5RM": "تست ۵RM",
+    "Rough estimate": "برآورد تقریبی",
+    "from Amir": "از طرف امیر",
+    "Personal records": "رکوردهای شخصی",
+    "Body weight": "وزن بدن",
+    "Getting stronger": "قوی‌تر شدن",
+    "More": "بیشتر",
+    "Reached": "رسیدید",
+    "Not yet": "هنوز نه",
+    "session": "جلسه",
+    "personal best": "رکورد شخصی",
+    "week in a row": "هفتهٔ پشت‌سرهم",
+    "Built on": "ادامهٔ",
+    "next": "بعدی:",
+    "Next:": "بعدی:",
+    "Share your goal": "هدفتان را به اشتراک بگذارید"
+  },
+  "patterns": [
+    [
+      "(\\d+) of (\\d+) outcomes",
+      "{n1} از {n2} نتیجه"
+    ],
+    [
+      "(\\d+) outcomes?",
+      "{n1} نتیجه"
+    ],
+    [
+      "Week (\\d+) of (\\d+)",
+      "هفتهٔ {n1} از {n2}"
+    ],
+    [
+      "(\\d+) of (\\d+) weeks",
+      "{n1} از {n2} هفته"
+    ],
+    [
+      "(\\d+) of (\\d+) sessions",
+      "{n1} از {n2} جلسه"
+    ],
+    [
+      "(\\d+) weeks in a row",
+      "{n1} هفته پشت سر هم"
+    ],
+    [
+      "(\\d+) personal bests?",
+      "{n1} رکورد شخصی"
+    ],
+    [
+      "(\\d+) sessions",
+      "{n1} جلسه"
+    ],
+    [
+      "Now · stop (\\d+) of (\\d+)",
+      "اکنون · مرحلهٔ {n1} از {n2}"
+    ],
+    [
+      "Done · stop (\\d+) of (\\d+)",
+      "انجام شد · مرحلهٔ {n1} از {n2}"
+    ],
+    [
+      "Up next · stop (\\d+) of (\\d+)",
+      "بعدی · مرحلهٔ {n1} از {n2}"
+    ],
+    [
+      "Later · stop (\\d+) of (\\d+)",
+      "بعداً · مرحلهٔ {n1} از {n2}"
+    ],
+    [
+      "Level (\\d+)",
+      "سطح {n1}"
+    ],
+    [
+      "Level (\\d+)\\. Open your achievements",
+      "سطح {n1}. نشان‌هاتان را باز کنید"
+    ]
+  ]
+}

@@ -2,6 +2,30 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-08-new-progress",
+      "at": "2026-12-08T23:30:00Z",
+      "en": {
+        "title": "Progress is new",
+        "items": [
+          "This month's goal comes first, with a ring for the weeks you've hit it.",
+          "Your road shows every cycle as a picture. Tap Open to see what it trains and what we're aiming for.",
+          "Your numbers, your level, your records and your body weight are all one tap away.",
+          "To share something, tap the little send arrow in its corner."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "صفحهٔ پیشرفت تازه شد",
+        "items": [
+          "هدف این ماه اول میاد، با یه حلقه برای هفته‌هایی که بهش رسیدید.",
+          "مسیرتون هر دوره رو با یه عکس نشون می‌ده. «باز کن» رو بزنید تا ببینید روی چی کار می‌کنه و هدفمون چیه.",
+          "عددهاتون، سطحتون، رکوردها و وزنتون همه با یه لمس در دسترسن.",
+          "برای فرستادن هر چیزی، فلش کوچیک گوشه‌اش رو بزنید."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-08-coach-thread",
       "at": "2026-12-08T22:00:00Z",
       "en": {

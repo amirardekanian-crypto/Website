@@ -4615,7 +4615,40 @@ window.honourElse = honourElse;
 window.whyType = whyType;
 window.honourWhy = honourWhy;
 
+// The monthly goal's count, as the athlete's Progress card draws it (TWIN of program.html goalCount(); scripts/check_twins.js runs both).
+function goalCountC(line, month, dates) {
+  // A goal Amir writes in words ("Four sessions a week") counts the same as one in digits.
+  const WN = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, fifteen: 15, twenty: 20 };
+  const s = String(line || '').toLowerCase().replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty)\b/g, w => String(WN[w])), mm = /^(\d{4})-(\d{2})/.exec(String(month || ''));
+  if (!mm) return null;
+  const dl = (Array.isArray(dates) ? dates : []).map(d => String(d || '').slice(0, 10)).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
+  const y = +mm[1], mo = +mm[2] - 1, pad = n => String(n).padStart(2, '0');
+  const key = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  let m = /(\d+)\s*(?:finished\s+|full\s+)?(?:sessions?|workouts?)\b[^.;]*?\b(?:a|per|each|every)\s+week\b/.exec(s);
+  if (m && +m[1] > 0) {
+    const need = +m[1], last = new Date(y, mo + 1, 0), w = new Date(y, mo, 1);
+    w.setDate(w.getDate() - ((w.getDay() + 6) % 7));
+    let have = 0, weeks = 0;
+    for (; w <= last; w.setDate(w.getDate() + 7)) {
+      const e = new Date(w); e.setDate(e.getDate() + 6);
+      const from = key(w), to = key(e);
+      weeks++;
+      if (dl.filter(d => d >= from && d <= to).length >= need) have++;
+    }
+    return { have, of: weeks, unit: 'weeks' };
+  }
+  m = /(\d+)\s*(?:finished\s+|full\s+)?(?:sessions?|workouts?)\b[^.;]*?\b(?:this|a|per|each|every|in the)\s+month\b/.exec(s);
+  if (m && +m[1] > 0) {
+    const pre = y + '-' + pad(mo + 1);
+    return { have: dl.filter(d => d.slice(0, 7) === pre).length, of: +m[1], unit: 'sessions' };
+  }
+  return null;
+}
 // The monthly goal (one line, one tick) and "From Amir" (one line a day), under the athlete's name. Clients with a programme only.
+function goalCountTag(a, month, line) {
+  const n = goalCountC(line, month, (a.sessions || []).map(s => s.completed_on));
+  return n ? `<span class="from-sent">${n.have} of ${n.of} ${n.unit}</span>` : '';
+}
 function goalLineHtml(a) {
   if (!a || !S.court || !S.court.on || !inTotals(a) || !S.programs[a.id]) return '';
   if (S.court.goalsErr) return `<div class="det-goal" id="goalLine"><span class="gk">The monthly goal did not load</span><span class="from-sent">${esc(S.court.goalsErr)} · tap ↻ Refresh</span></div>`;
@@ -4624,7 +4657,7 @@ function goalLineHtml(a) {
   let goal;
   if (_goalEdit === a.id) goal = `<span class="gk">${esc(mn)} goal</span><input id="goalIn" class="goal-in" maxlength="140" value="${esc(_goalDraft)}" placeholder="One line: what this month is for" aria-label="${esc(mn)} goal for ${esc(a.name)}"
       oninput="_goalDraft=this.value" onkeydown="if(event.key==='Enter')goalSave(${idq});if(event.key==='Escape')goalCancel()"><button class="btn sm primary" onclick="goalSave(${idq})">Save</button><button class="btn sm quiet" onclick="goalCancel()">Cancel</button>`;
-  else if (g) goal = `<span class="gk">${esc(mn)} goal</span><span class="gl" dir="auto">${esc(g.line)}</span>${g.done_at
+  else if (g) goal = `<span class="gk">${esc(mn)} goal</span><span class="gl" dir="auto">${esc(g.line)}</span>${goalCountTag(a, m, g.line)}${g.done_at
       ? `<span class="gdone">✓ Done ${esc(dayMonth(dkey(new Date(g.done_at))))}</span><button class="btn sm quiet" onclick="goalDone(${idq}, false)">Undo</button>`
       : `<button class="btn sm" onclick="goalDone(${idq}, true)">✓ Mark done</button>`}<button class="btn sm quiet" onclick="goalEdit(${idq})">Edit</button>`;
   else goal = `<span class="gk">No ${esc(mn)} goal yet</span><button class="btn sm" onclick="goalEdit(${idq})">Write one</button>`;
