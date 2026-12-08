@@ -10664,7 +10664,7 @@ const ONB_TEXT = {
   open: (go, test) => test
     ? 'Your first session is a test day. Warm up, then the tests. I\'ll walk you through it.'
     : 'Your first day is ready. Tap <b>' + esc(go) + '</b> and I\'ll show you the rest as you go.',
-  bar: g => g ? 'Tap <b>Start</b>, and tick as you go. Or switch on <b>One set at a time</b> first: I take you through it, with your rest timed.' : 'Tap <b>Start</b>, and tick as you go.',
+  bar: g => g ? '<b>Start</b> when you begin, and tick as you go. Or switch on <b>One set at a time</b> first, and I take you through it with your rest timed.' : '<b>Start</b> when you begin, and tick as you go.',
   // Worded for the row it sits under: no weight for a bodyweight move, no reps for a hold. In Guided the set is done with its own big button.
   set: (row, guided) => {
     const wt = row.querySelector('.ex-set-wbox') && row.querySelector('.ex-set-wbox').offsetParent;
@@ -28036,12 +28036,16 @@ function buildSessionData(day) {
       const lab = (q, v) => (v ? `${v}/5 (${q.labels[v - 1]})` : '—');
       const lines = READINESS_QUESTIONS.map(q =>
         `  ${q.text.replace(/\?$/, '')}: ${lab(q, readiness[q.key])}`).join('\n');
-      readinessSummary = `Readiness (at start) — composite ${readiness.composite}/5:\n${lines}`;
+      // The pain question (stage 3): a line ONLY when the answer is Yes, after the three answers. Never the word "sore", so the first
+      // "sore…: n" in the text stays the soreness answer.
+      const painLine = readiness.pain === true ? 'Pain: yes' + (Array.isArray(readiness.painWhere) && readiness.painWhere.length ? ' (' + readiness.painWhere.join(', ') + ')' : '') : '';
+      readinessSummary = `Readiness (at start) — composite ${readiness.composite}/5:\n${lines}` + (painLine ? '\n  ' + painLine : '');
       readinessField =
         `Composite ${readiness.composite}/5 · Sleep ${readiness.sleep} · ` +
         `Energy ${readiness.energy} · Soreness ${readiness.soreness}` +
         // a check-in answered before 2026-12-08 (same day, still on the phone) may carry the two retired answers
-        (readiness.stress != null ? ` · Stress ${readiness.stress} · Overall ${readiness.overall}` : '');
+        (readiness.stress != null ? ` · Stress ${readiness.stress} · Overall ${readiness.overall}` : '') +
+        (painLine ? ' · ' + painLine : '');
       // What the check-in changed today (REC-2). AFTER the answers: coach.html's email
       // import reads the first "sore…: n" it meets, which must stay the soreness answer.
       const planLine = readinessPlanLine(readiness);

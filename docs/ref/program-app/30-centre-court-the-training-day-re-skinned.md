@@ -190,6 +190,14 @@ dashboard do not change.
   screenshots of the day view, Guided, a Library session, Home, Game Plan, Records and the About sheet matched before and after.
   Two that looked dead while a transition ran were kept (Guided's dimmed sets, a circuit's How to do it chevron turning). What is
   left above the block still sets something: a `:hover` or `:active`, a transition, or a state those runs never drew.
+- **The training day, redesigned (stage 3, 2026-12-08)**: the day's picture in the Wide 2:1 box under the status bar with no fade (`dayHeadHTML()`, picture by
+  `dayArtSrc()`: the A/B rule, `sport.plays` in SCHEMA.md, a programme without it behaves as a player's, `PLACE_ART` is gone); the head on white (the kinds the day trains as chips
+  from `dayKindOf()` / `blockKindOf()`, Week N of M, Day N, the name, "10 exercises · about 55 min"); the check-in card (`.rdy`); **Start** as the one big black block
+  (the same `.session-timer` bar, drawn as the button until the session starts, then the slim bar as before); under it the **One set at a time** switch
+  (`aa_guided` on this phone, read by `beginSession()`, replaces the Guided button before the session) and **Something wrong?** (the old cover row, same behaviour, `somethingWrongHTML()`);
+  a moment's note (`notes.cards[].when`, `paintDayNote()`); the warm-up as one white card (`.dv-warm`, its rows unnumbered, a chevron opens the list); each block a header (kind dot,
+  name, count) and one white card per exercise: the number in a ring that fills set by set (`--p`, `ringFill()`, `paintDoneLines()`) and becomes a tick, one grey line, a black ⓘ only on a Because
+  (the plain ⓘ shows once the card is open), no chevron. The session flow (slim bar, rest, finish card, Guided) is stage 3b and keeps its stage-1 look.
 
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*

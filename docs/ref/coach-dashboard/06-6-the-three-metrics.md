@@ -52,6 +52,9 @@ read 33%). Shown up to 100%, with "N more than planned" when they did extra. Gre
 60–84%, red < 60%.
 
 ---
+- **Pain on the check-in (stage 3, 2026-12-08).** The athlete's day card now asks "Anything hurting?" (pain, not soreness) and where. The stored check-in carries `pain`, `painWhere` and
+  `soreWhere`; a session's meta row shows a red **pain: knee** chip and a **sore: hamstring** chip when they are there, and nothing for a check-in from before. The emailed report adds one line,
+  `Pain: yes (knee)`, after the answers; `parseSessionEmail()` still reads the answers and the verdict from it (`scripts/check_twins.js` §6).
 
 ---
 *One section of the reference. The index is [`COACH_DASHBOARD.md`](../../../COACH_DASHBOARD.md); the rules are in [`docs/rules/`](../../../docs/README.md).*

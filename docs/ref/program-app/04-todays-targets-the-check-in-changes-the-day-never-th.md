@@ -62,6 +62,15 @@ off in their notes.
 - **2026-12-08 (REC-2): the check-in asks sleep, energy and soreness.** S is sleep and energy; the amber gap is 1.0 (was 0.75); red is S 2.0 or lower, or sleep or energy at 1. Stress and overall are no longer asked (`READINESS_QUESTIONS` holds three, `READINESS_CORE` is sleep, energy, soreness; the composite is the mean of those three). Old check-ins keep their stress/overall answers and stay readable everywhere; their S is now sleep and energy too, and a stored `score` stays as it was stored. The emailed Readiness field ends at Soreness for a new check-in; coach.html's email import reads it with or without the two.
 - Found while testing: a running session's **Guided** button was clay text on a clay fill, a blank
   block, for the whole session. Fixed in the same change.
+- **The check-in is a card on the day's page, not a modal (redesign stage 3, 2026-12-08)** (Amir's drawings z22-3 to z22-6; `Content/redesign/02-build-rules.md` §3).
+  "How are you walking in?": sleep, energy and sore muscles as five circles each, then **Anything hurting?** (pain, not soreness) No / Yes, then the court line
+  from the Court Log (`ydayActs()`, never a second court question) with Change. Soreness 1 or 2, or pain Yes, opens **Where?** (eight body areas,
+  `soreWhere` / `painWhere`); pain Yes also shows the pain door (`painCards()` / `openPainCard()`, else the WhatsApp row). It is SAVED as soon as the
+  three answers and the pain answer are given (`rdyCommit()`, the same REC-2 object plus `pain`, `soreWhere`, `painWhere`), so today's targets are on the cards
+  before Start (`paintToday()`); answered, it folds to two lines (what they said as pills, and the bold **Today:** sentence from `readinessBannerHtml()`, in plain
+  words, with Train as written); Change re-opens it until the session starts. **Start with nothing answered is "Skip for today"** (`{ skipped: true }`): the card
+  has no Skip button. `readinessPlanLine()` (the report's words) and `parseCheckinPlan()` are untouched; the report adds `Pain: yes (where)` after the answers,
+  only when pain is true (`scripts/check_twins.js` §6). `beginSession(day)` replaces `openReadiness()`'s Begin; `#readiness-overlay` and its CSS are gone.
 
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*

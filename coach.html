@@ -8033,6 +8033,9 @@ function workDayCard(athleteId, pd, dayNum, sessions, lib, defaultOpen) {
     if (plan) plan.split(' · ').forEach(p => metaBits.push(aChip(p, 'watch')));
     // #127 Yesterday on Court (2026-11-22): what the athlete had logged the day before, carried on the check-in (readiness.yday).
     if (rd && Array.isArray(rd.yday) && rd.yday.length) metaBits.push(aChip('the day before: ' + rd.yday.map(ydayWordC).join(' + '), '', 'ball'));
+    // The pain question on the day's card (redesign stage 3, 2026-12-08): pain, not soreness, and where. A check-in from before it has none of the three, and shows nothing here.
+    if (rd && rd.pain === true) metaBits.push(aChip('pain' + (Array.isArray(rd.painWhere) && rd.painWhere.length ? ': ' + rd.painWhere.join(', ') : ''), 'miss', 'alert'));
+    if (rd && Array.isArray(rd.soreWhere) && rd.soreWhere.length) metaBits.push(aChip('sore: ' + rd.soreWhere.join(', '), 'watch'));
   } else {
     metaBits.push(statusChip);
     metaBits.push(`<span class="wday-none">${thisCycle ? 'nothing logged on this day this cycle yet' : 'nothing logged against this day yet'}</span>`);
