@@ -3296,7 +3296,7 @@ function pickLibraryFile(kind) {
   input.click();
 }
 
-const LIBDONE_COLS = 'athlete_id, slug, completed_on, title, duration_min, created_at';   // created_at: when it reached the server, for Came in
+const LIBDONE_COLS = 'athlete_id, slug, completed_on, title, duration_min, created_at, minutes, effort, session_rpe';   // stage156: minutes, effort, session_rpe   // created_at: when it reached the server, for Came in
 async function loadLibrary() {
   S.libCats = [];
   S.lib = [];
@@ -4777,7 +4777,9 @@ function cameInRowHtml(x) {
   } else if (x.k === 'l') {
     const l = x.l, id = l.athlete_id;
     name = nameOf(id);
-    say = `Library: ${l.title || unslug(l.slug)}${l.duration_min != null ? ' · ' + l.duration_min + ' min' : ''}`;
+    // stage156: the minutes they did and how hard, when the phone sent them; the workout's own length otherwise
+    const lm = l.minutes != null ? l.minutes : l.duration_min;
+    say = `Library: ${l.title || unslug(l.slug)}${lm != null ? ' · ' + lm + ' min' : ''}${l.effort ? ' · ' + l.effort : ''}${l.session_rpe != null ? ' · RPE ' + l.session_rpe : ''}`;
     go = `openAthlete(${jsq(id)},'work')`;
     face = avaHtml('pface', id, name);
   } else if (x.k === 'w') {

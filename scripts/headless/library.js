@@ -476,6 +476,32 @@ const OVERLAP = `(() => {
     await ctx.close();
   }
 
+  // ── 11a. Stage156: Done records the minutes and how hard, and waits on the phone until the server has it (no finished session lost) ──
+  {
+    const { ctx, p } = await open(browser);
+    await goLib(p);
+    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 700);
+    const ask = await p.evaluate(() => ({ mins: (document.getElementById('ws-mins') || {}).value, chips: [...document.querySelectorAll('#ws-ask .pl-chip')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')) }));
+    t.check('above Done: Minutes filled with the workout’s own length, and How hard with Normal chosen', ask.mins === '50' && ask.chips.join() === 'Easy,Normal*,Hard', JSON.stringify(ask));
+    await p.evaluate(() => { const f = document.getElementById('ws-mins'); f.value = '35'; f.dispatchEvent(new Event('input')); wsPickEffort('hard');
+      window.__STUB.mode = 'offline'; document.getElementById('ws-done-btn').click(); });
+    await sleep(p, 700);
+    const off = await p.evaluate(() => ({ q: JSON.parse(localStorage.getItem(ATHLETE_ID + '_lsq') || '[]'), note: document.getElementById('ws-done-note').textContent, text: document.getElementById('ws-done-btn').textContent, askHidden: document.getElementById('ws-ask').hidden }));
+    t.check('offline: the Done waits on the phone with 35 min and hard, and says so', off.q.length === 1 && off.q[0].p_minutes === 35 && off.q[0].p_effort === 'hard' && off.q[0].p_slug === 'workouts/strength/full-body-power'
+      && off.note === "Saved on your phone. It goes to Amir when you're back online." && off.text === 'Done today ✓' && off.askHidden, JSON.stringify(off));
+    await p.evaluate(() => { window.__STUB.mode = 'online'; window.dispatchEvent(new Event('online')); });
+    await sleep(p, 900);
+    const on = await p.evaluate(() => ({ q: JSON.parse(localStorage.getItem(ATHLETE_ID + '_lsq') || '[]'),
+      calls: (window.__STUB.params || []).filter(x => x[0] === 'log_library_session').map(x => x[1]), note: document.getElementById('ws-done-note').textContent }));
+    const last = on.calls[on.calls.length - 1] || {};
+    t.check('back online: it goes with its minutes, effort and date, the queue is empty and the line says Amir sees it',
+      on.q.length === 0 && last.p_minutes === 35 && last.p_effort === 'hard' && /^\d{4}-\d{2}-\d{2}$/.test(last.p_on || '') && on.note === "Done. I'll see it.", JSON.stringify(on));
+    const sync = await p.evaluate(() => !JSON.stringify(_snapshot()).includes('_lsq'));
+    t.check('the Library queue never syncs to another phone', sync);
+    t.check('no page errors (the Library queue)', p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
   // ── 11b. Mark as done ticks the habit the session counts as, on Today's card (2026-10-20: AA Proof did it, and since it was retired
   //        nothing did), and offers an add-on habit the athlete does not track, as AA Proof's offer did ──
   {

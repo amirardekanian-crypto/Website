@@ -118,7 +118,7 @@ Every picture is one shape, 2:1 (wide 390 × 195 at a page top, main 358 × 179 
 - **The Library:**
   1. A search box.
   2. Three tabs: Workouts, Reads, Exercises.
-  3. Very big category tiles, two columns.
+  3. Very big category tiles, one per row (Amir, 2026-12-08: "one per row is correct"), the main 2:1 size.
 - **The Coach tab:**
   1. Amir's thread.
   2. The playbook tiles, with a dot when new.
@@ -209,7 +209,28 @@ in steps and nothing waits for everything. Each stage follows sections 1-6 and t
    Personal records, body weight, the cabinet.
 5. **The Coach tab and the Inbox:** Amir's words in one thread, notes as tiles at their moment, Reply on WhatsApp, the Inbox
    counting people only, the "From Amir" reminder switch.
-6. **The Library:** three tabs, the big category tiles, reads and workouts linked both ways.
+6. **The Library:** three tabs, the big category tiles, reads and workouts linked both ways. Added 2026-12-08 (Amir, from the
+   Nike Training Club screens: "i like your other takes"):
+   - **A save mark** (an outline bookmark, filled when saved) on every workout card and on the workout page, and a **Saved**
+     row at the top of Workouts when anything is saved. No count and no filters (6 workouts a category does not need them).
+   - **The workout page:** the picture edge to edge with a round back button; the big name; "By Amir" with his small face;
+     four icon rows (minutes and level · focus · kit · format); ONE short paragraph in his voice (`intro[0]`); then Before you
+     start and When to stop as today.
+   - **Category page:** its picture edge to edge, the name and one plain sentence in his voice.
+   - **Starting a workout works like a training day** (Amir, 2026-12-08: "i agree"): one black Start, the day's white cards
+     whose ring fills set by set, One set at a time, the rest timer; no check-in. Three new fields on every workout, filled
+     for all 43 and checked by Amir once: `level` (Easy / Medium / Hard), `format` (straight sets / circuit / intervals) and
+     the full kit list.
+   - **It is recorded** — **the server part is LIVE (stage156, 652e15b7, aap-v361)**: the columns, the queue (`<id>_lsq`), Minutes and
+     How hard above Done, the weeks and coach.html; the sets wait for the Start. (Amir: "record it as an activity in their activity and training logs"). This IS a server change,
+     its own stage, built before the Library's look: `library_sessions` gains the sets (`log` jsonb, the same shape as a
+     training day's), `session_rpe`, `effort` and `summary`; `log_library_session()` takes them; the row is saved through the
+     session queue like a training day (no finished session lost). One row, read in three places: the athlete's Court Log
+     list (as an activity, with its minutes and effort), each exercise's history on its card (every card carries an `exId`),
+     and coach.html's athlete page next to the programme sessions. No new table; the stage first checks `library_sessions` is in `BACKUP_TABLES` and the snapshot, and adds it if not.
+   - **Pictures:** every workout's picture shows its signature move mid-rep with its kit in frame, cropped tight, the face
+     working (NTC's lesson). About 20 of today's 26 are remade, and the 17 shared day or cycle pictures are judged by the
+     same test. The 7 category pictures stay.
 7. **The Crew:** people first.
 8. **Everything else:** sign-in and the first open, the account sheet, the offline lines, the empty and between-cycles
    screens, the share sheet; "Your moments" removed; Farsi and dark checked on every screen.

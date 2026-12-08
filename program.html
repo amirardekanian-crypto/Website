@@ -193,7 +193,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=87"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=88"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -4908,6 +4908,8 @@
   .ws-done-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .ws-done-btn:disabled { opacity: .55; cursor: default; }
   .ws-done-btn.is-done { background: transparent; color: var(--green-ink); box-shadow: inset 0 0 0 1.5px var(--green-ink); }
+  .ws-ask { margin: 0 0 18px; }
+  .ws-ask[hidden] { display: none; }
   .ws-done-note { margin: 12px 0 0; font: 400 var(--fs-small)/1.6 'Barlow', sans-serif; color: var(--grey); }
   .ws-track { margin-top: 12px; }
   .ws-track[hidden] { display: none; }
@@ -8725,7 +8727,7 @@ function _snapshot() {
     // The session queue (sessions waiting for save_session) is this phone's too, for the
     // same reason; and a cloud copy pulled back over it would wipe a session still waiting.
     // So is the note of what fileUnfinished() filed: it is said on this phone only.
-    if (k === prefix + 'csq' || k === prefix + 'autofiled') continue;
+    if (k === prefix + 'csq' || k === prefix + 'lsq' || k === prefix + 'autofiled') continue;   // lsq: the Library queue (stage156), the same reason
     // The finish card's New best and Retest bands (Highlight Reel): this phone's view of a session it finished, never progress.
     if (k && k.indexOf(prefix + 'hlwin_d') === 0) continue;
     // Hold Serve's copy of the server's held weeks (Career Mode): a cache of the server's facts, never progress.
@@ -8856,7 +8858,7 @@ async function syncFromCloud(athleteId, key, isLive) {
       if (k.indexOf(prefix) !== 0) return;
       if (k === prefix + 'snapAt' || k === prefix + 'lastEditAt') return;  // bookkeeping, not data
       if (k === prefix + 'drops'  || k === prefix + 'skey')       return;  // ditto — see _snapshot()
-      if (k === prefix + 'csq' || k === prefix + 'autofiled')     return;  // this phone's own; old blobs still hold a queue
+      if (k === prefix + 'csq' || k === prefix + 'lsq' || k === prefix + 'autofiled')     return;  // this phone's own; old blobs still hold a queue
       if (k.indexOf(prefix + 'crewboard') === 0)                  return;  // a cache (and the Race's copies); old blobs still hold one (_snapshot())
       if (k === prefix + 'crewpages')                             return;  // other people's pages: a cache, never pulled
       if (k === prefix + 'signnote')                              return;  // said once on this phone (Players' Lounge, step 6)
@@ -9357,6 +9359,7 @@ async function _replayQueue() {
   // queue too, and coach preview runs under Amir's own sign-in, which
   // save_session accepts — a replay there would write into the athlete's record.
   if (window.IS_DEMO || window.IS_PREVIEW || !ATHLETE_ID || _replaying) return;
+  if (_lsqLoad().length) { const lsb = _sb(); if (lsb) _replayLibQueue(lsb); }   // stage156: Library Dones wait in their own queue
   if (!_csqLoad().length) return;
   const sb = _sb(); if (!sb) return;
   _replaying = true;
@@ -24129,7 +24132,7 @@ function openFiveWeeksDay(day) {
       return `<div class="pl-row">${actIconHtml(d.kind)}<div><span class="t">${esc(fwTitle(d) || 'Activity')}</span><span class="q">${esc(q)}</span></div>${d.id ? `<span class="act-btns">${tell}<button type="button" class="act-del" onclick="deleteActivity(this, '${esc(String(d.id))}', '${day}')">Delete</button></span>` : '<span></span>'}</div>`;
     }
     const lib = k === 'library';
-    const q = [lib ? (FW_SHELF[d.shelf] ? FW_SHELF[d.shelf] + ' · Library' : 'Library session') : 'Plan session', Number(d.mins) > 0 ? Math.round(Number(d.mins)) + ' min' : ''].filter(Boolean).join(' · ');
+    const q = [lib ? (FW_SHELF[d.shelf] ? FW_SHELF[d.shelf] + ' · Library' : 'Library session') : 'Plan session', Number(d.mins) > 0 ? Math.round(Number(d.mins)) + ' min' : '', lib ? (effort[d.effort] || '') : ''].filter(Boolean).join(' · ');   // stage156: a Library row says how hard
     return `<div class="pl-row">${actIconHtml(lib ? 'other' : 'gym')}<div><span class="t" dir="auto">${esc(fwTitle(d) || (lib ? 'Library session' : 'Plan session'))}</span><span class="q">${esc(q)}</span></div>${d.extra ? '<span class="pl-xt">Extra</span>' : '<span></span>'}</div>`;
   };
   ov.querySelector('.readiness-modal').innerHTML = `
@@ -26101,7 +26104,9 @@ async function openWorkout(file) {
   }
 
   const id = wk.id || file;
-  _wsCurrent = { id, checkKey: 'wkout_' + id, slug: _wsSlug(wk, file), countsAs: wk.countsAs || '' };
+  _wsCurrent = { id, checkKey: 'wkout_' + id, slug: _wsSlug(wk, file), countsAs: wk.countsAs || '',
+    // stage156: what Done records, besides "did it": the minutes (the workout's own length to start) and how hard, the Court Log's three words
+    mins: parseInt(String(wk.duration || ''), 10) || 30, effort: 'normal' };
   markLibSeen(wk.id);   // a suggestion for this session has done its job (LIB-01)
 
   // The cover — the shelf's picture graded into the green when there is one, the plain green when there is not.
@@ -26264,10 +26269,22 @@ function renderLibraryDone() {
   btn.disabled = false;
   btn.classList.toggle('is-done', done);
   btn.textContent = done ? 'Done today ✓' : 'Mark as done';
+  // Stage156: how long and how hard, asked right above Done (the Court Log's words), so the Done is recorded like a session. Gone once it is done.
+  let ask = document.getElementById('ws-ask');
+  if (!ask) { ask = document.createElement('div'); ask.id = 'ws-ask'; ask.className = 'ws-ask'; wrap.insertBefore(ask, btn); }
+  ask.hidden = done;
+  if (!done) {
+    const c = _wsCurrent, chip = (v, l) => `<button type="button" class="pl-chip" aria-pressed="${c.effort === v}" onclick="wsPickEffort('${v}')">${esc(l)}</button>`;
+    ask.innerHTML = `<div class="act-sec">Minutes</div>
+      <div class="act-min"><input id="ws-mins" type="number" inputmode="numeric" min="1" max="600" step="5" value="${Number(c.mins) || ''}" aria-label="Minutes" oninput="_wsCurrent && (_wsCurrent.mins = this.value)"></div>
+      <div class="act-sec">How hard</div><div class="act-row">${ACT_EFFORT.map(([v, l]) => chip(v, l)).join('')}</div>`;
+  }
 
   // Promise a habit tick only when Done gives one (CNT-01, libTickLabel()): an add-on habit counts only once the athlete has
   // switched it on. Otherwise the Done still reaches the coach. The tick is on Today's card now: AA Proof is retired.
-  if (done) {
+  if (done && _lsqHas(_wsCurrent.slug)) {
+    note.textContent = "Saved on your phone. It goes to Amir when you're back online.";
+  } else if (done) {
     note.textContent = "Done. I'll see it.";   // the habit tick still happens in markLibraryDone(); this line is Amir's, in his voice (B13)
   } else {
     note.textContent = label
@@ -26307,35 +26324,66 @@ async function markLibraryDone() {
   const btn  = document.getElementById('ws-done-btn');
   const note = document.getElementById('ws-done-note');
   if (!btn || btn.disabled) return;
-
+  const mins = Math.round(Number(_wsCurrent.mins));
+  if (!(mins >= 1 && mins <= 600)) {
+    if (note) note.textContent = 'How many minutes? Type a number.';
+    const f = document.getElementById('ws-mins'); if (f) f.focus();
+    return;
+  }
+  // Stage156: a Done now carries what was done, so it is a session and goes through a queue like one (no finished session lost,
+  // docs/rules/program-app.md). It waits on the phone (<id>_lsq) until the server has it; the server takes a row up to 7 days late.
+  const entry = _lsqAdd({ p_slug: _wsCurrent.slug, p_on: ymdLocal(new Date()), p_minutes: mins, p_effort: _wsCurrent.effort || 'normal' });
+  localStorage.setItem(_wsDoneKey(_wsCurrent.id), JSON.stringify({ date: new Date().toDateString() }));
+  habTickOn(_wsCurrent.countsAs);   // the habit it counts as, when they track it (Today's card)
+  if (navigator.vibrate) navigator.vibrate([15, 40, 15]);
   btn.disabled = true;
   btn.textContent = 'Saving…';
-  try {
-    const sb = await _sbReady();
-    if (!sb) throw new Error('offline');
-    const { error } = await sb.rpc('log_library_session', {
-      p_athlete_id: ATHLETE_ID,
-      p_slug:       _wsCurrent.slug,
-    });
-    if (error) throw error;
-    localStorage.setItem(_wsDoneKey(_wsCurrent.id),
-      JSON.stringify({ date: new Date().toDateString() }));
-    habTickOn(_wsCurrent.countsAs);   // the habit it counts as, when they track it (Today's card)
-    loadFiveWeeks();                  // Your weeks (#122): the Library square for today
-    if (navigator.vibrate) navigator.vibrate([15, 40, 15]);
-    renderLibraryDone();
-  } catch (e) {
-    // Deliberately NOT queued for replay like a programme session is. A
-    // programme session carries RPE, notes and set logs that would be lost;
-    // this is one row saying "did this today", and a replay that lands
-    // tomorrow would date it wrong — the server only accepts today or
-    // yesterday. Better to say it plainly and let them tap again.
-    btn.disabled = false;
-    btn.classList.remove('is-done');
-    btn.textContent = 'Mark as done';
-    if (note) note.textContent = 'Could not save that. Check your connection and tap again.';
-  }
+  const sb = await _sbReady().catch(() => null);
+  if (sb && entry && await _lsqSend(sb, entry)) { _lsqDrop(entry); loadFiveWeeks(); }   // Your weeks (#122): the Library square for today
+  renderLibraryDone();
 }
+// ── The Library queue (stage156): one entry per workout and day, the newest version wins. Drained with the session queue (_replayQueue()).
+function _lsqKey() { return ATHLETE_ID + '_lsq'; }
+function _lsqLoad() {
+  try { const q = JSON.parse(localStorage.getItem(_lsqKey()) || '[]'); return Array.isArray(q) ? q : []; } catch (e) { return []; }
+}
+function _lsqSave(q) { try { _lsRawSet(_lsqKey(), JSON.stringify(q.slice(-40))); } catch (e) { /* storage full: the call still goes */ } }
+function _lsqSame(a, b) { return a.p_slug === b.p_slug && a.p_on === b.p_on; }
+function _lsqAdd(base) {
+  if (!ATHLETE_ID) return null;
+  const entry = Object.assign({}, base, { _q: Date.now() + '.' + Math.random().toString(36).slice(2, 8) });
+  _lsqSave(_lsqLoad().filter(e => !_lsqSame(e, entry)).concat([entry]));
+  return entry;
+}
+function _lsqDrop(entry) { _lsqSave(_lsqLoad().filter(e => e._q !== entry._q)); }
+function _lsqHas(slug) { const on = ymdLocal(new Date()); return _lsqLoad().some(e => e.p_slug === slug && e.p_on === on); }
+// true when the server has it. A refusal that can never succeed (the workout unpublished, older than 7 days) also leaves the queue: kept, it
+// would be sent at every open for ever. Anything else (no answer, offline) stays.
+async function _lsqSend(sb, entry) {
+  const args = Object.assign({ p_athlete_id: ATHLETE_ID }, entry);
+  delete args._q;
+  try {
+    const res = await _withTimeout(sb.rpc('log_library_session', args), SESSION_SAVE_MS);
+    if (res && !res.error) return true;
+    const m = String((res && res.error && res.error.message) || '');
+    return /no published workout|within the last 7 days|slug required/.test(m);
+  } catch (e) { return false; }
+}
+let _lsqBusy = false;
+async function _replayLibQueue(sb) {
+  if (_lsqBusy || !_lsqLoad().length) return;
+  _lsqBusy = true;
+  let sent = false;
+  try {
+    for (const entry of _lsqLoad()) {
+      if (!_lsqLoad().some(e => e._q === entry._q)) continue;
+      if (await _lsqSend(sb, entry)) { _lsqDrop(entry); sent = true; }
+    }
+  } finally { _lsqBusy = false; }
+  if (sent) { try { loadFiveWeeks(); if (_wsCurrent) renderLibraryDone(); } catch (e) {} }
+}
+function wsPickEffort(v) { if (!_wsCurrent) return; _wsCurrent.effort = v; renderLibraryDone(); }
+window.wsPickEffort = wsPickEffort;
 window.markLibraryDone = markLibraryDone;
 
 function switchDay(n) {

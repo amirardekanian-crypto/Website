@@ -26,6 +26,28 @@
       }
     },
     {
+      "id": "2026-12-08-library-log",
+      "at": "2026-12-08T23:00:00Z",
+      "en": {
+        "title": "Library workouts count now",
+        "items": [
+          "When you finish a Library workout, tell me how long it took and how hard it felt.",
+          "It shows on your weeks next to your tennis and padel, and I see it.",
+          "No signal? It waits on your phone and sends itself later."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "تمرین‌های کتابخونه حالا حساب می‌شن",
+        "items": [
+          "وقتی یه تمرین کتابخونه رو تموم کردی، بگو چقدر طول کشید و چقدر سخت بود.",
+          "کنار تنیس و پدلت توی هفته‌هات نشون داده می‌شه و من می‌بینمش.",
+          "اینترنت نداری؟ روی گوشیت می‌مونه و بعداً خودش فرستاده می‌شه."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-08-coach-thread",
       "at": "2026-12-08T22:00:00Z",
       "en": {
