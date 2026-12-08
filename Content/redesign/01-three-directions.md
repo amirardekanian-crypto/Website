@@ -539,3 +539,22 @@ Coach's Box. I read his "no" as also covering the roadmap goal line, so the last
 `/program-roadmap` is unchanged. The winding road (small circles and big tiles) and the stacked cards stay in the parts bin.
 In Farsi the map starts on the right and the swipe runs the other way.
 
+**Asked in the last round, the whole app side by side** (2026-12-08, his *"go"*; board `board/whole20.py`, section 3, every
+row sliding sideways). Home, the training day and Progress are drawn again with every pick together; every other screen is
+the approved frame from its own round, brought in line with one story (Alex, Day 1 Acceleration & Squat Strength, the squat
+4 × 6 at effort 7, the newer sample pictures, the rest sheet's −15 s · +15 s · I'm ready):
+- A training day: Home (header orange; the four-piece bar; Amir's week card; Next up with its picture; other days sliding;
+  the habit tiles), the day (picture, the answered readiness card, black Start with "One set at a time" as a switch and
+  "Something feels wrong? Tell Amir", the tempo note at its moment, ring cards in Power and Strength blocks), in session (the
+  black bar), rest (the half sheet), finish, after Done, the cycle's big moment.
+- The tabs: Progress (the month's goal card, then the road with the current stop, Your numbers, Getting stronger), the
+  Library (three tabs, two columns of big category pictures), the Coach tab (Amir's thread and the playbook), the Crew.
+- One tap further: the exercise page (How), the readiness card still asking, a Library category, a done stop on the road,
+  the Inbox (people only), a Player Page.
+- Farsi (Home and the day, mirrored, exercise names in English as now) and dark (Home, the day, Progress).
+- A table of all the picks, and three new items in What I saw on the way, all my proposals: the habit tiles take a third of
+  Home (about 450 of 1,550 px), so three per row, smaller; four cards stand before the day's first exercise, so a moment's
+  note on the day is one black line under Start (the full card stays on Home); in dark mode Amir's black cards become dark
+  grey (#2A2C35) everywhere, so his voice stays apart.
+Asked: anything to change, or is the design done (then the pictures, on his word, and the build after trust-fixes)?
+
