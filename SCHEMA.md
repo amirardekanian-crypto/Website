@@ -391,7 +391,7 @@ back-off. `/program-design` decides which weeks get a note and the dose, `/progr
 | Field | Type | Description |
 |-------|------|-------------|
 | `paragraphs` | string[] | Amir's note on Progress's Now card: the first sentence of `paragraphs[0]` is shown on the card (so it should stand alone), the rest is behind the "Why this cycle matters" row |
-| `outcomes` | string[] | The "Expected outcomes" row on the Now card, a dotted list ("6 things to hit") |
+| `outcomes` | string[] | The "Expected outcomes" row on the Now card, a dotted list ("6 things to hit") . Whether each was reached is NOT stored here: Amir judges it in coach.html and it lives in `public.outcome_hits`, keyed by the cycle's place and the outcome's place in this list, with its words (stage153, 2026-12-08). Change an outcome's words and its old tick stops counting; the athlete reads the answer with `get_my_outcomes()` |
 
 #### `teaser` (only rendered on the next cycle)
 

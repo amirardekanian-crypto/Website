@@ -41,11 +41,24 @@
 //                              and by the every-minute job while a line is owed (coach_push_tick()). coach_push_take() is the one door:
 //                              a line is taken for 2 minutes, so two callers at once send it once; the words are coach_push_words()'s.
 //
-// THE FOUR KINDS, and where each one is decided: habits and workout in push_due() (stage84, hourly,
+// THE FIVE KINDS, and where each one is decided: habits and workout in push_due() (stage84, hourly,
 // at the athlete's own hour), crew in crew_push_due() (stage86, every 15 minutes), cycle in
-// cycle_push_due() (stage87, hourly). All four answer in the same columns, so the loop below carries
-// them without knowing which is which; the only places this file can tell them apart are the three
-// `kind ===` tests, because each kind writes down what it sent in its own way.
+// cycle_push_due() (stage87, hourly), and From Amir in amir_push_due() (stage155, hourly: his week note
+// and his answer to a question). All five answer in the same columns, so the loop below carries
+// them without knowing which is which; the only places this file can tell them apart are the
+// `kind ===` tests at the end, because each kind writes down what it sent in its own way.
+//
+// TWO A DAY IN ALL (stage154, Amir 2026-12-08: «همه، تیم هم»). However many kinds are owed, an athlete is
+// sent at most two of them on their local day, and the crew at most one of the two. push_cap_take() is
+// the one door: asked before a group is sent, it locks the athlete's rows, so this run and the crew's
+// 15-minute run, which meet at :00, can never both take the last place. A group it refuses is simply
+// not sent and its own mark is not moved, so it stays owed (the crew's news and a cycle until tomorrow;
+// a reminder, which belongs to its hour, is not sent that day). Groups go in the order of PRIORITY below,
+// so when two places are left and four kinds are owed, Amir's own words and a new cycle go first.
+// Every phone failed: push_cap_back() gives the place back. The rest alert, the "still open" reminder
+// and the coach's doorbell are not counted and do not pass this door.
+// A row may carry `url`, where a tap lands (stage154: the crew's, since sw.js can no longer tell a folded
+// crew notification by its title); sw.js reads it before its own guess.
 //
 // THE CREW (stage86). public.crew_push_due() answers in exactly the same columns as push_due(), so
 // everything below carries both without knowing the difference. Two things do differ, and they are
@@ -106,8 +119,11 @@ function inBackground(p: Promise<unknown>) {
 
 interface Due {
   endpoint: string; p256dh: string; auth: string; athlete_id: string; kind: string;
-  title: string; body: string; tag: string; ttl: number; day: string;
+  title: string; body: string; tag: string; ttl: number; day: string; url?: string | null;
 }
+// stage154: the order groups are sent in, so the two places of the day go to what matters most.
+const PRIORITY: Record<string, number> = { amir: 0, cycle: 1, workout: 2, habits: 3, crew: 4 };
+const missing = (m: string) => /does not exist|could not find|schema cache/i.test(m);
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
@@ -219,10 +235,17 @@ Deno.serve(async (req) => {
     // "Your next cycle is ready" (stage87). On the HOURLY run only: a published cycle is a state that
     // stays true, so there is nothing to catch quickly, and the crew's 15-minute tick is left alone.
     const { data, error } = await db.rpc('cycle_push_due', dry ? { p_mark: false } : {});
-    if (error && !/does not exist|could not find|schema cache/i.test(error.message)) {
+    if (error && !missing(error.message)) {
       return json({ error: 'cycle_push_due: ' + error.message }, 500);
     }
     due.push(...((data ?? []) as Due[]));
+    // From Amir (stage155): his week note, his answer to a question. Hourly, like the cycle; until stage155
+    // is applied there is no such function, which is read and ignored like the crew's before stage86.
+    const a = await db.rpc('amir_push_due', dry ? { p_mark: false } : {});
+    if (a.error && !missing(a.error.message)) {
+      return json({ error: 'amir_push_due: ' + a.error.message }, 500);
+    }
+    due.push(...((a.data ?? []) as Due[]));
   }
 
   // One notification per athlete per kind, however many phones they have: the ledger is marked once,
@@ -233,21 +256,30 @@ Deno.serve(async (req) => {
     const g = groups.get(k);
     if (g) g.push(d); else groups.set(k, [d]);
   }
+  // stage154: the most important kind first, so the cap's two places go to it.
+  const ordered = [...groups.values()].sort((x, y) => (PRIORITY[x[0].kind] ?? 9) - (PRIORITY[y[0].kind] ?? 9));
 
   if (dry) {
     return json({
       dry: true, phones: due.length, people: groups.size,
       // No athlete id and no endpoint: this answer is read from a browser.
-      would: [...groups.values()].map(g => ({ kind: g[0].kind, title: g[0].title, phones: g.length })),
+      would: ordered.map(g => ({ kind: g[0].kind, title: g[0].title, phones: g.length })),
     });
   }
 
-  let sent = 0, failed = 0, dropped = 0;
+  let sent = 0, failed = 0, dropped = 0, capped = 0;
   const trouble: { status: number; body?: string }[] = [];
 
-  for (const [, phones] of groups) {
+  for (const phones of ordered) {
+    const who = { p_athlete_id: phones[0].athlete_id, p_kind: phones[0].kind, p_day: phones[0].day };
+    // Two a day in all (stage154). No answer is no send, so the cap is never passed by a hiccup; before
+    // stage154 is applied there is no such function and nothing is capped.
+    const cap = await db.rpc('push_cap_take', who);
+    if (cap.error && !missing(cap.error.message)) { if (trouble.length < 5) trouble.push({ status: 0, body: 'push_cap_take: ' + cap.error.message }); continue; }
+    if (!cap.error && cap.data === false) { capped++; continue; }
     const payload = JSON.stringify({
       title: phones[0].title, body: phones[0].body, tag: phones[0].tag, sent: Date.now(),
+      ...(phones[0].url ? { url: phones[0].url } : {}),
     });
     let anyOk = false;
     for (const p of phones) {
@@ -272,11 +304,15 @@ Deno.serve(async (req) => {
     // still only fires at the athlete's own hour, "once more" is that evening, not a retry storm.
     // The crew's ledger is a watermark instead of a day, so it has its own one-line answer; a total
     // failure leaves the watermark where it was and the next 15-minute tick sends the same news.
+    if (!anyOk && !cap.error) await db.rpc('push_cap_back', who);   // nothing arrived: the place is given back
     if (phones[0].kind === 'crew') {
       await db.rpc('crew_push_done', { p_athlete_id: phones[0].athlete_id, p_ok: anyOk });
     } else if (phones[0].kind === 'cycle') {
       // stage87's mark is which cycle they were told about, not a day in a ledger.
       await db.rpc('cycle_push_done', { p_athlete_id: phones[0].athlete_id, p_ok: anyOk });
+    } else if (phones[0].kind === 'amir') {
+      // stage155's marks: the week note they were told about, and the answers up to the one just sent.
+      await db.rpc('amir_push_done', { p_athlete_id: phones[0].athlete_id, p_ok: anyOk });
     } else {
       await db.rpc('push_done', {
         p_athlete_id: phones[0].athlete_id, p_kind: phones[0].kind, p_day: phones[0].day, p_ok: anyOk,
@@ -284,5 +320,5 @@ Deno.serve(async (req) => {
     }
   }
 
-  return json({ people: groups.size, sent, failed, dropped, trouble });
+  return json({ people: groups.size, sent, failed, dropped, capped, trouble });
 });

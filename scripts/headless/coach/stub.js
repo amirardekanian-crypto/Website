@@ -452,9 +452,48 @@
   }
   function intakeFriend(i) { var p = i.payload || {}; return (i.name && String(i.name).trim()) || [p['First Name'], p['Last Name']].filter(Boolean).join(' ').trim() || null; }
   function errCode(msg, code) { var e = new Error(msg); e.code = code; return e; }
+  // stage153's outcomes_of(), the one reader both sides use (see coach_outcomes below).
+  function outcomesOfS(id) {
+    var pr = tbl('programs').find(function (x) { return x.athlete_id === id; });
+    if (!pr) return null;
+    var d = pr.data || {}, cci = /^\d{1,3}$/.test(String(d.currentCycleIndex)) ? Number(d.currentCycleIndex) : 0, out = [];
+    (Array.isArray(d.cycles) ? d.cycles : []).forEach(function (c, ci) {
+      var w = c && c.message && Array.isArray(c.message.outcomes) ? c.message.outcomes : [];
+      if (ci > cci || !w.length) return;
+      var at = null, hit = w.map(function (t, k) {
+        var h = tbl('outcome_hits').find(function (r) { return r.athlete_id === id && r.cycle_index === ci && r.idx === k; });
+        if (!h || h.outcome !== String(t == null ? '' : t).trim()) return null;
+        if (!at || h.at > at) at = h.at;
+        return h.hit;
+      });
+      out.push({ cycle_index: ci, num: /^\d{1,3}$/.test(String(c.num)) ? Number(c.num) : ci + 1, total: w.length,
+        reached: hit.filter(function (x) { return x === true; }).length, judged: hit.filter(function (x) { return x !== null; }).length, hit: hit, at: at });
+    });
+    return { cycle_index: cci, cycles: out };
+  }
   var RPC = {
     // Your weeks (stage115/122): get_five_weeks(p_athlete_id) answers window.__STUB.fiveWeeks[<athlete id>] as given ({ weeks, acts, ... }), null for anyone not in it (scenario stacked-panel).
     get_five_weeks: function (p) { var m = ST.fiveWeeks || {}; return m[p.p_athlete_id] || null; },
+    // stage153 (S4, 2026-12-08): the cycle's outcomes, emulated from supabase/stage153_outcome_hits.sql. outcomes_of(): the cycles up to
+    // currentCycleIndex that have outcomes, a tick counted only while its words equal the programme's words at that place. coach_outcome_hit()
+    // refuses an athlete with no programme, a future cycle and an outcome the programme does not have, keeps the programme's words (never the
+    // page's) and never writes the programme. On for every scenario: a fixture programme has no outcomes, so no card draws unless a test adds some.
+    coach_outcomes: function (p) { return outcomesOfS(p.p_athlete_id); },
+    coach_outcome_hit: function (p) {
+      var pr = tbl('programs').find(function (x) { return x.athlete_id === p.p_athlete_id; });
+      if (!pr) throw new Error('outcomes:no_programme');
+      var d = pr.data || {}, cci = /^\d{1,3}$/.test(String(d.currentCycleIndex)) ? Number(d.currentCycleIndex) : 0;
+      if (p.p_cycle_index == null || p.p_cycle_index > cci) throw new Error('outcomes:future');
+      var c = (d.cycles || [])[p.p_cycle_index], w = c && c.message && Array.isArray(c.message.outcomes) && p.p_idx >= 0 && p.p_idx <= 19 ? c.message.outcomes[p.p_idx] : null;
+      if (typeof w !== 'string' || !w.trim()) throw new Error('outcomes:no_outcome');
+      var rows = tbl('outcome_hits'), i = rows.findIndex(function (r) { return r.athlete_id === p.p_athlete_id && r.cycle_index === p.p_cycle_index && r.idx === p.p_idx; });
+      if (p.p_hit == null) { if (i >= 0) rows.splice(i, 1); }
+      else {
+        var row = { athlete_id: p.p_athlete_id, cycle_index: p.p_cycle_index, idx: p.p_idx, outcome: w.trim().slice(0, 600), hit: !!p.p_hit, at: new Date().toISOString() };
+        if (i >= 0) rows[i] = row; else rows.push(row);
+      }
+      return outcomesOfS(p.p_athlete_id);
+    },
     // ---- stage102: the weekly crew (the Toss, the bank, the Mailbag). Every write answers coach_crew_weekly() again, as the SQL does. ----
     coach_crew_weekly: function () { return weeklyOut(); },
     coach_crew_week_set: function (p) {

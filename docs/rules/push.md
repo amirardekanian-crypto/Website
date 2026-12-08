@@ -231,3 +231,7 @@ finish on the session"* (*"remind them 10 min"*). How they were built, what was 
 - Guards: `scripts/push/rehearse_rest_push.mjs` (49), `scripts/push/rehearse_finish_push.mjs` (40),
   `scripts/headless/rest-push.js` (11), `scripts/headless/finish-nudge.js` (20). Ways back: `rollback_stage108.sql` FIRST,
   then `rollback_stage107.sql`, on Amir's word only.
+
+## Continued in push-2.md
+
+Two a day in all, the words that say what (stage154) and From Amir (stage155), 2026-12-08: [`push-2.md`](push-2.md).

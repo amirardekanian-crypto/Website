@@ -9034,6 +9034,76 @@ S['stacked-panel'] = async (b) => {
   return r;
 };
 
+// ── The cycle's outcomes, judged (stage153, 2026-12-08; S4 of the redesign review): Reached / Not reached per outcome on The work ──
+S['outcome-ticks'] = async (b) => {
+  const r = { id: 'outcome-ticks', title: 'Outcomes: the current cycle\'s outcomes each with Reached / Not reached (coach_outcome_hit, the picked one pressed, a second tap takes it back), "N of M reached", the cycle before folded and open while unjudged, a stale tick not counted, the programme never written, no card on a server without stage153', checks: [] };
+  const FX = require('./fixtures'), TODAY = '2026-12-10';
+  const { page, log } = await L.openCoach(b, { fixedTime: TODAY + 'T10:00:00Z' });
+  await page.evaluate(() => {
+    const p = window.__DB.programs.find(x => x.athlete_id === 'ava_test');
+    p.data.cycles = [
+      { num: 1, name: 'Base Camp (fixture)', weeks: 'Weeks 1-5', message: { paragraphs: ['Made up.'], outcomes: ['Squat 5 clean reps at RPE 7', 'Run 20 minutes without stopping', 'Hit 8,000 steps most days'] } },
+      { num: 2, name: 'Steel Pillars (fixture)', weeks: 'Weeks 6-10', message: { paragraphs: ['Made up.'], outcomes: ['Trap bar deadlift up 10 kg', 'Single-leg balance 30 s each side', 'Two court sessions a week', 'No missed week'] } },
+      { num: 3, name: 'Later (fixture)', weeks: 'Weeks 11-15', message: { outcomes: ['Not judged yet: a future cycle'] } },
+    ];
+    p.data.currentCycleIndex = 1;
+    window.__DB.outcome_hits = [
+      { athlete_id: 'ava_test', cycle_index: 0, idx: 0, outcome: 'Squat 5 clean reps at RPE 7', hit: true, at: '2026-11-01T10:00:00Z' },
+      { athlete_id: 'ava_test', cycle_index: 0, idx: 1, outcome: 'Run 15 minutes without stopping', hit: true, at: '2026-11-01T10:00:00Z' },   // words that changed since: not counted
+    ];
+  });
+  await page.evaluate(() => hardRefresh()); await L.settle(page, 900);
+  const before = await page.evaluate(() => JSON.stringify(window.__DB.programs.find(x => x.athlete_id === 'ava_test').data));
+  await L.go(page, 'a/ava_test/work');
+  await L.settle(page, 600);
+  const read = () => page.evaluate(() => {
+    const c = document.querySelector('section.a-ocs'); if (!c) return null;
+    const txt = e => (e ? e.innerText.replace(/\s+/g, ' ').trim() : '');
+    const rowsOf = box => [...box.querySelectorAll(':scope > .a-oc-list > .a-oc')].map(x => ({ cls: x.className, t: txt(x.querySelector('.a-oc-t')),
+      pressed: [...x.querySelectorAll('button')].map(bt => bt.getAttribute('aria-pressed')) }));
+    const more = [...c.querySelectorAll('details.a-oc-more')];
+    return { head: txt(c.querySelector('.a-h')), verdict: txt(c.querySelector('.a-verdict')), rows: rowsOf(c),
+      more: more.map(d => ({ sum: txt(d.querySelector('summary')), open: d.open, rows: rowsOf(d) })), foot: txt(c.querySelector('.a-foot')) };
+  });
+  let a = await read();
+  check(r, 'Ava (Cycle 2 of 3, current): an Outcomes card headed "Outcomes Cycle 2: Steel Pillars (fixture)"', !!a && /^Outcomes\s*Cycle 2: Steel Pillars \(fixture\)/.test(a.head), a && a.head);
+  check(r, 'nothing judged yet in Cycle 2: the verdict says "Not judged yet"', !!a && a.verdict === 'Not judged yet', a && a.verdict);
+  check(r, 'four rows, each with Reached and Not reached, none pressed', !!a && a.rows.length === 4 && a.rows.every(x => x.pressed.join() === 'false,false') && a.rows[0].t === 'Trap bar deadlift up 10 kg', a && a.rows);
+  check(r, 'the future Cycle 3 is not shown; Cycle 1 is one fold, open (one of its outcomes is unjudged)', !!a && a.more.length === 1 && a.more[0].open && /^Cycle 1: Base Camp \(fixture\)/.test(a.more[0].sum), a && a.more);
+  check(r, 'Cycle 1 counts only the tick whose words still match: "1 of 3 reached" (the run tick was given against "15 minutes", the programme now says 20)', !!a && a.more[0] && /· 1 of 3 reached$/.test(a.more[0].sum) && a.more[0].rows[0].pressed.join() === 'true,false' && a.more[0].rows[1].pressed.join() === 'false,false', a && a.more[0]);
+  const clickBtn = (scope, row, which) => page.evaluate(([scope, row, which]) => {
+    const box = scope === 'cur' ? document.querySelector('section.a-ocs > .a-oc-list') : document.querySelector('details.a-oc-more > .a-oc-list');
+    box.querySelectorAll(':scope > .a-oc')[row].querySelectorAll('button')[which].click();
+  }, [scope, row, which]);
+  const lastHit = async () => { const cs = (await L.calls(page)).filter(c => c.kind === 'rpc' && c.name === 'coach_outcome_hit'); return cs.length ? cs[cs.length - 1] : null; };
+  await clickBtn('cur', 0, 0); await L.settle(page, 400);
+  let c1 = await lastHit(); a = await read();
+  check(r, 'Reached on the first outcome sends coach_outcome_hit(ava_test, 1, 0, true)', !!c1 && JSON.stringify(c1.payload) === JSON.stringify({ p_athlete_id: 'ava_test', p_cycle_index: 1, p_idx: 0, p_hit: true }) && c1.result && c1.result.ok, c1);
+  check(r, 'the card redraws: "1 of 4 reached", the first row pressed on Reached, its icon a tick', !!a && a.verdict === '1 of 4 reached' && a.rows[0].pressed.join() === 'true,false' && /is-hit/.test(a.rows[0].cls), a);
+  await clickBtn('cur', 1, 1); await L.settle(page, 400);
+  c1 = await lastHit(); a = await read();
+  check(r, 'Not reached on the second sends p_hit false and the verdict stays "1 of 4 reached" with the second row pressed on Not reached', !!c1 && c1.payload.p_idx === 1 && c1.payload.p_hit === false && !!a && a.verdict === '1 of 4 reached' && a.rows[1].pressed.join() === 'false,true' && /is-miss/.test(a.rows[1].cls), { c1, a });
+  await clickBtn('cur', 0, 0); await L.settle(page, 400);
+  c1 = await lastHit(); a = await read();
+  check(r, 'a second tap on the pressed Reached takes it back: p_hit null, "0 of 4 reached"', !!c1 && c1.payload.p_idx === 0 && c1.payload.p_hit === null && !!a && a.verdict === '0 of 4 reached' && a.rows[0].pressed.join() === 'false,false', { c1, a });
+  await clickBtn('old', 1, 0); await L.settle(page, 400);
+  c1 = await lastHit(); a = await read();
+  check(r, 'an earlier cycle can be judged too (a cycle is judged at its end): Cycle 1\'s second outcome Reached, "2 of 3 reached"', !!c1 && c1.payload.p_cycle_index === 0 && c1.payload.p_idx === 1 && c1.payload.p_hit === true && !!a && /· 2 of 3 reached$/.test(a.more[0].sum), { c1, a });
+  const row = await page.evaluate(() => window.__DB.outcome_hits.find(h => h.athlete_id === 'ava_test' && h.cycle_index === 0 && h.idx === 1));
+  check(r, 'the tick keeps the programme\'s words now ("20 minutes"), not the old ones', !!row && row.outcome === 'Run 20 minutes without stopping' && row.hit === true, row);
+  const after = await page.evaluate(() => JSON.stringify(window.__DB.programs.find(x => x.athlete_id === 'ava_test').data));
+  check(r, 'the programme is never written (PRC-1, PRC-2): byte-identical, and no programs write was sent', before === after && !(await L.calls(page)).some(c => c.kind === 'from' && c.name === 'programs' && c.op && c.op !== 'select'), { same: before === after });
+  // A server without stage153: no card, and no failure line.
+  await page.evaluate(() => { window.__STUB.missingRpc = ['coach_outcomes', 'coach_outcome_hit']; });
+  await page.evaluate(() => hardRefresh()); await L.settle(page, 900);
+  await L.go(page, 'a/ava_test/work'); await L.settle(page, 600);
+  const gone = await read(), bar = await L.failText(page);
+  check(r, 'a server without stage153 draws no Outcomes card and raises no failure', gone === null && !/outcome/i.test(bar || ''), { gone, bar });
+  check(r, 'no page errors', !log.errors.length, log.errors);
+  await page.context().close();
+  return r;
+};
+
 // ── Look A, part 3: the cycle calendar on The work (coach.html cycleCardC): weeks as rows, sessions and court as cells, the back-to-back bracket, the tallies, the plain lines ──
 S['look-a-cycle-calendar'] = async (b) => {
   const r = { id: 'look-a-cycle-calendar', title: 'Look A cycle calendar: one row per week, D-number + minutes cells, bolt on a big day, a half cell, a hard court cell, the back-to-back bracket, the tallies, the gap and back-to-back lines; undated cycle keeps the old panels; the grid scrolls inside its box at 390', checks: [] };

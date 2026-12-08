@@ -1890,6 +1890,20 @@
   #content.afa .cy-line.watch .a-ico { color: var(--a-watch); }
   #content.afa .cy-foot { margin: 12px 0 0; font-size: 12px; color: var(--a-muted); }
   /* ── end of part 3 ── */
+  /* ── Look A, part 3b (stage153, 2026-12-08): the cycle's outcomes, each with Reached / Not reached (outcomesCardC()).
+     One hairline-divided row per outcome; the picked button is filled in its verdict's colour (green reached, red not), the other stays an outline. ── */
+  #content.afa .a-oc-list { margin-top: 12px; }
+  #content.afa .a-oc { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid var(--a-line); }
+  #content.afa .a-oc:first-child { border-top: 0; }
+  #content.afa .a-oc-t { flex: 1 1 260px; min-width: 0; font-size: 14px; line-height: 1.45; }
+  #content.afa .a-oc-t .a-ico { vertical-align: -3px; margin-right: 4px; }
+  #content.afa .a-oc.is-hit .a-oc-t .a-ico { color: var(--a-good); }
+  #content.afa .a-oc.is-miss .a-oc-t .a-ico { color: var(--a-miss-ink); }
+  #content.afa .a-oc.is-open .a-oc-t .a-ico { color: var(--a-usual-ink); }
+  #content.afa .a-oc-b { display: flex; gap: 8px; flex: none; }
+  #content.afa .a-oc-b .btn[aria-pressed="true"].is-hit { background: var(--a-good); border-color: var(--a-good); color: #fff; }
+  #content.afa .a-oc-b .btn[aria-pressed="true"].is-miss { background: var(--a-miss); border-color: var(--a-miss); color: #fff; }
+  /* ── end of part 3b ── */
   /*
      (a gap, so the five parts of the build merge without touching each other)
   */
@@ -2215,6 +2229,7 @@ const TABLE_KEYS = {
   career_goals: ['athlete_id', 'month'], career_notes: ['athlete_id', 'day'],
   crew_weeks: ['week_start'], crew_toss_votes: ['week_start', 'athlete_id'],   // stage102: no id column
   coach_push_subs: ['endpoint'],   // stage123: the coach's devices, no id column
+  outcome_hits: ['athlete_id', 'cycle_index', 'idx'],   // stage153: one tick per outcome, no id column
 };
 function keysOf(table) {
   return TABLE_KEYS[table] || (['programs', 'athlete_progress', 'coaching_logs', 'hab_contacts', 'leaderboard_optin', 'athlete_keys', 'athlete_status', 'career_scores', 'athlete_profile']
@@ -3053,6 +3068,8 @@ const BACKUP_TABLES = [
   'activity_log',
   // Your Number (stage125): the personal Steps target Amir set for an athlete, one row per change. Coaching data, kept for good.
   'steps_targets',
+  // The cycle's outcomes, judged (stage153, 2026-12-08): Amir's Reached / Not reached for each outcome. Coaching data, kept for good.
+  'outcome_hits',
   'affiliates',
   'tps_content', 'course_en', 'tps_accounts', 'assess_content', 'assess_accounts',
   'assess_players', 'assess_notes', 'assess_results',
@@ -8214,6 +8231,7 @@ function workTabHtml(D) {
       ${aSafeC('Their words', () => wordsCardC(D))}
       ${aSafeC('Score cards', () => scoreCardsC(D))}
       ${aSafeC('The cycle', () => cycleCardC(D))}
+      ${aSafeC('Outcomes', () => outcomesCardC(D))}
       ${side.length === 2 ? `<div class="a-row2">${side.join('')}</div>` : side.join('')}
       ${cards.length ? `<h3 class="a-h a-sech">${aIco('list')}Sessions this cycle</h3><div class="a-days">${cards.join('')}</div>`
         : `<p class="empty">${D.a.tier === 'coached' || S.progSrc[athleteId] !== 'db'
@@ -8310,6 +8328,85 @@ async function setStepsTargetC(id, steps, el) {
   }
 }
 window.setStepsTargetC = setStepsTargetC;
+// ── The cycle's outcomes, judged (stage153, 2026-12-08; S4 of the redesign review, Content/redesign/02-build-rules.md §9) ─────────────────
+// Each outcome of a cycle gets Reached or Not reached, so a finished cycle can say "3 of 4 reached" in the athlete's app (redesign stage 4,
+// get_my_outcomes()). Both sides read the one SQL reader, outcomes_of(): coach_outcomes(id) here. A tick is kept in outcome_hits with the
+// outcome's words; it never touches the programme (PRC-1, PRC-2). The current cycle is open; earlier cycles with outcomes are folded under
+// it, the one just before open while any of its outcomes is unjudged (a cycle is judged at its end, often after the next one is published).
+// A server without stage153, and the demo, draw no card. Read once per athlete per store, like the steps target.
+const _ocC = {};
+async function outcomesC(id) {
+  if (DEMO) return null;
+  const hit = _ocC[id];
+  if (hit && hit.stamp === S.stamp) return hit;
+  let v;
+  try {
+    const r = await sb.rpc('coach_outcomes', { p_athlete_id: id });
+    const gone = r && r.error && (r.error.code === 'PGRST202' || /could not find the function/i.test(r.error.message || ''));
+    v = { stamp: S.stamp, data: r && !r.error ? r.data : null, err: r && r.error && !gone ? r.error.message : '' };
+  } catch (e) { v = { stamp: S.stamp, data: null, err: String(e && e.message || e) }; }
+  _ocC[id] = v;
+  return v;
+}
+function outcomesCardC(D) {
+  const p = D.program, oc = D.oc;
+  if (!p || !Array.isArray(p.cycles) || !oc || (!oc.data && !oc.err)) return '';
+  const cci = Number.isInteger(p.currentCycleIndex) ? p.currentCycleIndex : 0;
+  const wordsOf = c => (c && c.message && Array.isArray(c.message.outcomes) ? c.message.outcomes : []).map(x => String(x == null ? '' : x).trim());
+  const list = [];
+  for (let i = Math.min(cci, p.cycles.length - 1); i >= 0; i--) { const w = wordsOf(p.cycles[i]); if (w.some(Boolean)) list.push({ i, w }); }
+  if (!list.length || list[0].i !== cci) return '';   // the current cycle has no outcomes: nothing to judge now
+  if (!oc.data) return `<p class="a-ctx a-miss">${aIco('alert')}<span>The outcomes did not load (${esc(oc.err)}).</span></p>`;
+  const rows = {};
+  (oc.data.cycles || []).forEach(c => { if (c && Number.isInteger(c.cycle_index)) rows[c.cycle_index] = c; });
+  const numOf = i => { const n = Number(p.cycles[i] && p.cycles[i].num); return n > 0 ? n : i + 1; };
+  const sayOf = (w, hits) => {
+    const n = w.filter(Boolean).length, reached = hits.filter(h => h === true).length, judged = hits.filter(h => h === true || h === false).length;
+    return { n, reached, judged, text: judged ? `${reached} of ${n} reached` : 'Not judged yet' };
+  };
+  const listHtml = (i, w, hits) => `<div class="a-oc-list">${w.map((t, k) => {
+    if (!t) return '';
+    const h = hits[k] === true ? 'hit' : hits[k] === false ? 'miss' : 'open';
+    const btn = (val, label) => {
+      const on = (val && h === 'hit') || (!val && h === 'miss');
+      return `<button class="btn sm is-${val ? 'hit' : 'miss'}" aria-pressed="${on}" onclick="setOutcomeHitC(${jsq(D.athleteId)}, ${i}, ${k}, ${on ? 'null' : val}, this)" title="${esc(on ? 'Tap again to take it back' : label)}">${esc(label)}</button>`;
+    };
+    return `<div class="a-oc is-${h}"><span class="a-oc-t" dir="auto">${aIco(h === 'hit' ? 'check' : h === 'miss' ? 'x' : 'minus')}${esc(t)}</span><span class="a-oc-b">${btn(true, 'Reached')}${btn(false, 'Not reached')}</span></div>`;
+  }).join('')}</div>`;
+  const hitsOf = i => { const r = rows[i]; return r && Array.isArray(r.hit) ? r.hit : []; };
+  const cur = list[0], curHits = hitsOf(cur.i), s = sayOf(cur.w, curHits);
+  const tone = !s.judged ? 'a-mut' : s.reached === s.n ? 'a-good' : 'a-her';
+  const earlier = list.slice(1).map((c, j) => {
+    const hh = hitsOf(c.i), e = sayOf(c.w, hh), name = p.cycles[c.i] && p.cycles[c.i].name ? ': ' + p.cycles[c.i].name : '';
+    const open = j === 0 && e.judged < e.n;
+    return `<details class="a-oc-more" id="oc-${esc(D.athleteId)}-${c.i}"${open ? ' open' : ''}><summary>Cycle ${numOf(c.i)}${esc(name)} <span class="muted">· ${esc(e.text)}</span></summary>${listHtml(c.i, c.w, hh)}</details>`;
+  }).join('');
+  return `<section class="a-card a-ocs">
+    <h3 class="a-h">${aIco('flag')}Outcomes<span class="a-hsub">Cycle ${numOf(cur.i)}${p.cycles[cur.i] && p.cycles[cur.i].name ? ': ' + esc(p.cycles[cur.i].name) : ''}</span></h3>
+    <p class="a-verdict ${tone}">${aIco(s.judged ? 'target' : 'clock')}<span>${esc(s.text)}</span></p>
+    ${listHtml(cur.i, cur.w, curHits)}
+    ${earlier}
+    <p class="a-foot">Their app counts these on the cycle's card ("3 of 4 reached"). A tick never changes the programme. Tap a picked button again to take it back.</p>
+  </section>`;
+}
+// hit: true = reached, false = not reached, null = take the tick back. The server checks the cycle and the outcome exist and keeps the programme's words.
+async function setOutcomeHitC(id, ci, idx, hit, el) {
+  if (DEMO) { toast('The demo saves nothing.'); return; }
+  const box = el && el.parentElement;
+  if (box) box.querySelectorAll('button').forEach(b => { b.disabled = true; });
+  try {
+    const r = await sb.rpc('coach_outcome_hit', { p_athlete_id: id, p_cycle_index: ci, p_idx: idx, p_hit: hit });
+    if (!r || r.error || !r.data) throw (r && r.error) || new Error('no answer');
+    _ocC[id] = { stamp: S.stamp, data: r.data, err: '' };
+    if (_D && _D.athleteId === id) { _D.oc = _ocC[id]; renderDetailBody(); }
+    toast(hit === null ? 'Tick taken back.' : hit ? 'Marked reached.' : 'Marked not reached.');
+  } catch (e) {
+    if (box) box.querySelectorAll('button').forEach(b => { b.disabled = false; });
+    const m = String((e && e.message) || e);
+    toast(/outcomes:no_outcome|outcomes:future/.test(m) ? 'That outcome is not in their programme any more. Refresh the page.' : 'That did not save: ' + m);
+  }
+}
+window.setOutcomeHitC = setOutcomeHitC;
 // One logged activity in words, for the session card's "the day before" (#127): "Padel 90 min, hard".
 const ACT_WORD_C = { tennis: 'Tennis', match: 'Match', padel: 'Padel', beach_tennis: 'Beach tennis', pickleball: 'Pickleball', squash: 'Squash',
   badminton: 'Badminton', run: 'Running', cycling: 'Cycling', swim: 'Swimming', football: 'Football', gym: 'Gym', other: 'Other' };
@@ -8722,7 +8819,7 @@ async function renderDetail(athleteId, sub) {
     const lib = await exLib();
     // Their sessions' text and log (the boot read only the numbers). A failure is kept on the file and said on the
     // work tab, never drawn as days nobody logged. Five weeks (#124) is read beside it, from the athlete's own reader.
-    const [full, fw, act, st] = await Promise.all([ensureSessionsFull(athleteId), fiveWeeksC(athleteId), activityOf(athleteId), stepsTargetsC(athleteId)]);
+    const [full, fw, act, st, oc] = await Promise.all([ensureSessionsFull(athleteId), fiveWeeksC(athleteId), activityOf(athleteId), stepsTargetsC(athleteId), outcomesC(athleteId)]);
     const now = route();
     if (req !== _detailReq || now.view !== 'detail' || now.id !== athleteId) return;
     // The awaits above can span a reload of the store (assemble() builds new athlete objects): draw the current one.
@@ -8738,6 +8835,7 @@ async function renderDetail(athleteId, sub) {
       fw,
       act,
       st,
+      oc,
       metrics: athleteMetrics(history, planDaysC(program).length, optionalDayIdsC(program)),
       stamp: S.stamp,
     };

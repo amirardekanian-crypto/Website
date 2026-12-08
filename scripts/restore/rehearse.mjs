@@ -31,7 +31,7 @@ const SHORT_LIVED = ['crew_faces', 'crew_cheers', 'crew_award_likes', 'crew_ment
                      'crew_replies',                            // the replies (stage92): they die with their post at 7 days, so the same promise
                      'push_sent',                              // and what went out today (stage84): it rebuilds itself by not sending twice
                      'crew_push_q', 'crew_push_seen',
-                     'push_cycle_seen',
+                     'push_cycle_seen', 'push_amir_seen',   // From Amir's marks (stage155): they rebuild themselves like push_cycle_seen
                      'coach_inbox'];   // what is owed the coach's doorbell (stage123): 7 days, ids only, a restore must not ring again          // which cycle each athlete was last told about (stage87): it rebuilds itself          // the crew's queue and its watermarks (stage86): the queue keeps the Bell's own 7 days, the watermarks rebuild themselves
 const COACH_JWT = JSON.stringify({ email: 'amirardekanian@gmail.com', role: 'authenticated', sub: '00000000-0000-4000-8000-00000000c0c0' });
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'restore-rehearsal-'));

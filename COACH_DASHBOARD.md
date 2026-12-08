@@ -43,6 +43,7 @@ like an empty list or a success.
 | 16 | [16. Players' Lounge (2026-10-24)](docs/ref/coach-dashboard/16-players-lounge.md) | 4 KB |
 | 17 | [17. The Course group (2026-12-06)](docs/ref/coach-dashboard/17-course-group.md) | 1 KB |
 | 18 | [18. Players' words (2026-12-08)](docs/ref/coach-dashboard/18-players-words.md) | 3 KB |
+| 19 | [19. The cycle's outcomes, judged (2026-12-08)](docs/ref/coach-dashboard/19-outcome-ticks.md) | 2 KB |
 
 ---
 

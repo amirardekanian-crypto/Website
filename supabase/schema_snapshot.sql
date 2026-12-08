@@ -8,7 +8,7 @@
 -- schemas is here: Supabase makes the first four itself, and `backup` held one-off rollback copies, not part of the product.
 -- The extensions the live project has: pg_cron (pg_catalog), pg_net (extensions), pg_stat_statements (extensions), pgcrypto (extensions), plpgsql (pg_catalog), supabase_vault (vault), uuid-ossp (extensions).
 -- A new Supabase project already has all of them (plpgsql, pgcrypto, uuid-ossp, pg_stat_statements, supabase_vault).
--- 82 tables, 435 functions, 12 sequences.
+-- 84 tables, 449 functions, 12 sequences.
 
 set check_function_bodies = off;
 set search_path = public;
@@ -29,7 +29,8 @@ create table public.activity_log (
   kind text not null,
   minutes integer not null,
   effort text not null,
-  created_at timestamp with time zone default now() not null
+  created_at timestamp with time zone default now() not null,
+  watch boolean default false not null
 );
 
 create table public.affiliates (
@@ -722,6 +723,15 @@ create table public.messages (
   read_by_athlete boolean default false not null
 );
 
+create table public.outcome_hits (
+  athlete_id text not null,
+  cycle_index integer not null,
+  idx smallint not null,
+  outcome text not null,
+  hit boolean not null,
+  at timestamp with time zone default now() not null
+);
+
 create table public.program_versions (
   id bigint default nextval('program_versions_id_seq'::regclass) not null,
   athlete_id text not null,
@@ -736,6 +746,15 @@ create table public.programs (
   data jsonb not null,
   updated_at timestamp with time zone default now() not null,
   updated_by text
+);
+
+create table public.push_amir_seen (
+  athlete_id text not null,
+  week_key text,
+  week_pending text,
+  answer_upto timestamp with time zone,
+  answer_pending timestamp with time zone,
+  at timestamp with time zone default now() not null
 );
 
 create table public.push_config (
@@ -782,7 +801,10 @@ create table public.push_subs (
   rest_at timestamp with time zone,
   rest_token uuid,
   finish_at timestamp with time zone,
-  finish_token uuid
+  finish_token uuid,
+  cap_day date,
+  cap_n smallint default 0 not null,
+  cap_crew smallint default 0 not null
 );
 
 create table public.qualities (
@@ -1017,6 +1039,121 @@ begin
 
   return query select p_athlete_id, null::text;
 end; $function$;
+
+CREATE OR REPLACE FUNCTION public.amir_push_done(p_athlete_id text, p_ok boolean DEFAULT true)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+begin
+  update public.push_amir_seen
+     set week_key = case when p_ok and week_pending is not null then week_pending else week_key end,
+         answer_upto = case when p_ok and answer_pending is not null then greatest(coalesce(answer_upto, answer_pending), answer_pending)
+                            else answer_upto end,
+         week_pending = null, answer_pending = null, at = now()
+   where athlete_id = p_athlete_id;
+  -- The same bookkeeping push_done() does, so a handset that has stopped answering runs out of patience (fails = 5) here too.
+  update public.push_subs
+     set last_sent_at = now(),
+         last_ok_at = case when p_ok then now() else last_ok_at end,
+         fails = case when p_ok then 0 else least(32767, fails + 1) end
+   where athlete_id = p_athlete_id;
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.amir_push_due(p_now timestamp with time zone DEFAULT now(), p_mark boolean DEFAULT true)
+ RETURNS TABLE(endpoint text, p256dh text, auth text, athlete_id text, kind text, title text, body text, tag text, ttl integer, day date, url text)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+-- The returned column athlete_id is also a column of push_amir_seen; the column is what is meant (stage86 explains).
+#variable_conflict use_column
+begin
+  if coalesce(p_mark, true) then
+    -- A mark whose athlete has no phone any more goes (cycle_push_sweep()'s rule, here so no new job is needed).
+    delete from public.push_amir_seen s where not exists (select 1 from public.push_subs p where p.athlete_id = s.athlete_id);
+    -- First sight: write down where they are and tell them nothing. An athlete whose phone is seen today is not told about the
+    -- week note they already have, nor about an answer from before.
+    insert into public.push_amir_seen (athlete_id, week_key, answer_upto, at)
+    select distinct on (f.athlete_id) f.athlete_id, f.week_key, coalesce(f.answer_at, now()), now()
+      from public.amir_push_fold(p_now) f where not f.seen
+     order by f.athlete_id
+    on conflict (athlete_id) do nothing;
+    -- The cutoff this send covers, written before a single push leaves.
+    update public.push_amir_seen s
+       set week_pending = case when f.what = 'week' then f.week_key end,
+           answer_pending = case when f.what = 'answer' then f.answer_at end,
+           at = now()
+      from (select distinct on (x.athlete_id) x.* from public.amir_push_fold(p_now) x
+             where x.seen and x.what is not null and public.push_cap_left(x.athlete_id, 'amir', x.day)
+             order by x.athlete_id) f
+     where s.athlete_id = f.athlete_id;
+  end if;
+
+  return query
+    select f.endpoint, f.p256dh, f.auth, f.athlete_id, 'amir'::text, w.title, w.body, 'amir'::text, 7200, f.day,
+           case when f.what = 'answer' and f.crew then '/program.html#crew' end   -- his answer is his post on the Bell
+      from public.amir_push_fold(p_now) f
+      cross join lateral public.amir_push_words(f.what, f.lang) w
+     where f.seen and f.what is not null and public.push_cap_left(f.athlete_id, 'amir', f.day);
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.amir_push_fold(p_now timestamp with time zone DEFAULT now())
+ RETURNS TABLE(athlete_id text, endpoint text, p256dh text, auth text, lang text, day date, seen boolean, week_key text, answer_at timestamp with time zone, what text, crew boolean)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  with phone as (
+    select s.endpoint, s.p256dh, s.auth, s.athlete_id, s.lang, s.kinds,
+           public.push_local(p_now, s.tz_offset)::date as local_day,
+           extract(hour from public.push_local(p_now, s.tz_offset))::int as local_hour
+      from public.push_subs s
+     where s.fails < 5
+  ),
+  awake as (
+    select p.* from phone p
+     where p.local_hour between 8 and 21 and public.push_on(p.kinds, 'amir')
+  ),
+  prog as (
+    select a.* from awake a
+      join public.programs pr on pr.athlete_id = a.athlete_id
+     where coalesce(pr.data -> 'athlete' ->> 'tier', 'coached') <> 'free'
+  ),
+  st as (
+    select g.*, wn.note_key, wn.week_from,
+           (select max(q.answered_at) from public.crew_questions q
+             where q.athlete_id = g.athlete_id and q.answered_at is not null) as last_answer,
+           sn.athlete_id is not null as was_seen, sn.week_key as seen_week, sn.answer_upto as seen_answer
+      from prog g
+      left join lateral public.push_week_note(g.athlete_id, g.local_day) wn on true
+      left join public.push_amir_seen sn on sn.athlete_id = g.athlete_id
+  )
+  select s.athlete_id, s.endpoint, s.p256dh, s.auth, s.lang, s.local_day,
+         s.was_seen, s.note_key, s.last_answer,
+         case when s.last_answer is not null and s.last_answer > coalesce(s.seen_answer, '-infinity'::timestamptz) then 'answer'
+              when s.note_key is not null and s.note_key is distinct from s.seen_week
+                   and (s.local_day > s.week_from or s.local_hour >= 9) then 'week'
+         end,
+         exists (select 1 from public.crew_members() m where m.athlete_id = s.athlete_id)
+    from st s
+$function$;
+
+CREATE OR REPLACE FUNCTION public.amir_push_words(p_what text, p_lang text)
+ RETURNS TABLE(title text, body text)
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO 'public'
+AS $function$
+  select t.title, t.body from (values
+    ('week',   'en', 'Amir wrote your week note',       'Have a read before you train.'),
+    ('week',   'fa', 'امیر یادداشت این هفته‌ت رو نوشت',  'قبل از تمرین یه نگاه بنداز.'),
+    ('answer', 'en', 'Amir answered your question',     'Open the app to read it.'),
+    ('answer', 'fa', 'امیر جواب سؤالت رو داد',           'برنامه رو باز کن و بخونش.')
+  ) as t(what, lang, title, body)
+  where t.what = p_what and t.lang = (case when p_lang = 'fa' then 'fa' else 'en' end)
+$function$;
 
 CREATE OR REPLACE FUNCTION public.assess_member()
  RETURNS boolean
@@ -5242,7 +5379,7 @@ declare
   c_athlete_tables constant text[] := array[
     'programs', 'program_versions', 'coaching_logs', 'coaching_log_versions',
     'session_history', 'athlete_progress', 'hab_notes', 'hab_titles', 'hab_season_results', 'leaderboard_optin',
-    'library_sessions', 'activity_log', 'steps_targets', 'athlete_words', 'messages', 'call_logs', 'cycle_reports', 'athlete_keys', 'hab_contacts', 'athlete_identities', 'athlete_status', 'career_facts', 'career_scores', 'career_awards', 'career_recognition', 'courtside_marks', 'career_honours', 'career_goals', 'career_notes', 'athlete_profile', 'crew_mentions', 'crew_replies', 'crew_award_likes', 'crew_cheers', 'crew_faces', 'crew_cheer_tally', 'crew_kudos', 'crew_photos', 'crew_posts', 'crew_open_results', 'crew_rings', 'crew_consent', 'push_sent', 'push_subs', 'crew_push_q', 'crew_push_seen', 'push_cycle_seen', 'referral_credits', 'crew_toss_votes', 'crew_questions', 'coach_inbox'];
+    'library_sessions', 'activity_log', 'steps_targets', 'athlete_words', 'outcome_hits', 'push_amir_seen', 'messages', 'call_logs', 'cycle_reports', 'athlete_keys', 'hab_contacts', 'athlete_identities', 'athlete_status', 'career_facts', 'career_scores', 'career_awards', 'career_recognition', 'courtside_marks', 'career_honours', 'career_goals', 'career_notes', 'athlete_profile', 'crew_mentions', 'crew_replies', 'crew_award_likes', 'crew_cheers', 'crew_faces', 'crew_cheer_tally', 'crew_kudos', 'crew_photos', 'crew_posts', 'crew_open_results', 'crew_rings', 'crew_consent', 'push_sent', 'push_subs', 'crew_push_q', 'crew_push_seen', 'push_cycle_seen', 'referral_credits', 'crew_toss_votes', 'crew_questions', 'coach_inbox'];
   -- Not clients: the public demo, and the identity coach.html reads the board through (AMIR_ATHLETE_ID there).
   c_protected constant text[] := array['demo', 'tps-master'];   -- stage137: the course master. The coach's own id is no longer listed (Amir, 2026-12-06: he protects it himself later)
   -- Arabic-Indic (U+0660-0669) and Persian (U+06F0-06F9) digits, and what they fold to.
@@ -6031,6 +6168,47 @@ begin
   end if;
   return public.coach_open();
 end $function$;
+
+CREATE OR REPLACE FUNCTION public.coach_outcome_hit(p_athlete_id text, p_cycle_index integer, p_idx integer, p_hit boolean)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare v_cci integer; v_words text;
+begin
+  if not public.is_coach() then raise exception 'coach only'; end if;
+  select case when (pr.data ->> 'currentCycleIndex') ~ '^\d{1,3}$' then (pr.data ->> 'currentCycleIndex')::int else 0 end,
+         case when p_cycle_index between 0 and 99 and p_idx between 0 and 19
+                   and jsonb_typeof(pr.data -> 'cycles' -> p_cycle_index -> 'message' -> 'outcomes' -> p_idx) = 'string'
+              then btrim(pr.data -> 'cycles' -> p_cycle_index -> 'message' -> 'outcomes' ->> p_idx) end
+    into v_cci, v_words
+    from public.programs pr where pr.athlete_id = p_athlete_id;
+  if v_cci is null then raise exception 'outcomes:no_programme'; end if;
+  if p_cycle_index is null or p_cycle_index > v_cci then raise exception 'outcomes:future'; end if;
+  if v_words is null or v_words = '' then raise exception 'outcomes:no_outcome'; end if;
+  if p_hit is null then
+    delete from public.outcome_hits where athlete_id = p_athlete_id and cycle_index = p_cycle_index and idx = p_idx;
+  else
+    insert into public.outcome_hits as h (athlete_id, cycle_index, idx, outcome, hit, at)
+    values (p_athlete_id, p_cycle_index, p_idx, left(v_words, 600), p_hit, now())
+    on conflict (athlete_id, cycle_index, idx) do update set outcome = excluded.outcome, hit = excluded.hit, at = now();
+  end if;
+  return public.outcomes_of(p_athlete_id);
+end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.coach_outcomes(p_athlete_id text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+begin
+  if not public.is_coach() then raise exception 'coach only'; end if;
+  return public.outcomes_of(p_athlete_id);
+end
+$function$;
 
 CREATE OR REPLACE FUNCTION public.coach_partner_code_make(p_athlete text)
  RETURNS jsonb
@@ -8761,17 +8939,14 @@ begin
 end $function$;
 
 CREATE OR REPLACE FUNCTION public.crew_push_due(p_now timestamp with time zone DEFAULT now(), p_mark boolean DEFAULT true)
- RETURNS TABLE(endpoint text, p256dh text, auth text, athlete_id text, kind text, title text, body text, tag text, ttl integer, day date)
+ RETURNS TABLE(endpoint text, p256dh text, auth text, athlete_id text, kind text, title text, body text, tag text, ttl integer, day date, url text)
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
 -- ⚠️ This function RETURNS a column called athlete_id, so inside it a bare `athlete_id` is both an
 -- output parameter and a column of crew_push_seen, and the insert below (its column list and its
--- `on conflict`) is refused as ambiguous. The column is what is meant everywhere here. (The rehearsal
--- found this: it is an error on every call, not a wrong answer, so nothing could have shipped — but
--- the names have to stay as they are, because they are the shape push_due() already answers in and
--- the sender reads.)
+-- `on conflict`) is refused as ambiguous. The column is what is meant everywhere here. (stage86's rehearsal found this.)
 #variable_conflict use_column
 begin
   perform public.crew_push_sweep();
@@ -8780,15 +8955,17 @@ begin
   -- while the sender is working is kept for the next tick rather than stepped over.
   if coalesce(p_mark, true) then
     insert into public.crew_push_seen (athlete_id, pending, at)
-    -- stage96: DISTINCT. An athlete with two subscribed phones is two rows of the fold, and one INSERT cannot touch the same watermark twice
-    -- (ON CONFLICT DO UPDATE command cannot affect row a second time), which stopped every crew notification the day somebody added a second phone.
+    -- stage96: DISTINCT. An athlete with two subscribed phones is two rows of the fold, and one INSERT cannot touch the same watermark twice.
     select distinct f.athlete_id, p_now, now() from public.crew_push_fold(p_now) f
     on conflict (athlete_id) do update set pending = p_now, at = now();
   end if;
 
+  -- stage154: `url`. Several things open the Inbox, one opens the Crew tab (Home Crowd steps 1 and 2d). sw.js used to tell the two
+  -- apart by the folded title, which is gone; it reads d.url before anything else.
   return query
     select f.endpoint, f.p256dh, f.auth, f.athlete_id, 'crew'::text,
-           w.title, w.body, 'crew'::text, 3600, f.day
+           w.title, w.body, 'crew'::text, 3600, f.day,
+           case when f.n > 1 then '/program.html#inbox' else '/program.html#crew' end
       from public.crew_push_fold(p_now) f
       cross join lateral public.crew_push_words(f.n, f.one_kind, f.one_who, f.one_mine, f.lang) w;
 end $function$;
@@ -8835,9 +9012,11 @@ AS $function$
   ),
   -- Awake where they are: 08:00 to 21:59 local, so nothing lands after ten at night or before eight
   -- in the morning. What happened overnight waits in the queue and arrives at eight.
+  -- stage154: and the crew's one notification of the day not sent yet (two a day in all, the crew one of them).
   awake as (
     select p.* from phone p
      where p.local_hour between 8 and 21 and public.push_on(p.kinds, 'crew')
+       and public.push_cap_left(p.athlete_id, 'crew', p.local_day)
   ),
   -- Only a crew member is sent the crew. A no, an under-13, a former athlete and the demo are not
   -- crew_members(), and nothing of theirs is in the Bell either.
@@ -8855,9 +9034,10 @@ AS $function$
   ev as (
     select mk.athlete_id as to_id, mk.endpoint, mk.p256dh, mk.auth, mk.lang, mk.local_day,
            q.created_at, q.kind,
-           case when q.athlete_id = public.coach_note_id() then 'Amir' else d.name end as by_name,
-           (q.target_key is not null and q.target_key = mk.crew_key) as to_me,
-           (q.kind in ('cheer', 'reply', 'mention')) as aimed   -- stage96: goes to its target's phones only, never counted in a fold
+           -- stage154: Amir's own name in the phone's language, now that a named event leads every crew notification
+           case when q.athlete_id = public.coach_note_id() then case when mk.lang = 'fa' then 'امیر' else 'Amir' end else d.name end as by_name,
+           coalesce(q.target_key is not null and q.target_key = mk.crew_key, false) as to_me,
+           (q.kind in ('cheer', 'reply', 'mention')) as aimed
       from mark mk
       join public.crew_push_q q
         on q.created_at > coalesce(mk.upto, q.created_at - interval '1 second')
@@ -8869,36 +9049,20 @@ AS $function$
             or coalesce((d.kinds ->> q.kind)::boolean, true))
        -- stage96: an aimed event is owed to its target alone
        and (q.kind not in ('cheer', 'reply', 'mention') or (q.target_key is not null and q.target_key = mk.crew_key))
-  ),
-  -- Folded: one notification per athlete. When it is the only thing, it is named; when it is six, it
-  -- is counted. The newest one is the one that gets named — which no answer depends on today, because
-  -- a folded notification names nobody; it is here so that changing the folded words later needs no
-  -- new thinking about which event they would be about.
-  fold as (
-    select e.to_id, e.endpoint, e.p256dh, e.auth, e.lang, e.local_day, count(*)::int as n,
-           (array_agg(e.kind order by e.created_at desc))[1] as one_kind,
-           (array_agg(coalesce(e.by_name, 'Someone') order by e.created_at desc))[1] as one_who,
-           (array_agg(e.to_me order by e.created_at desc))[1] as one_mine
-      from ev e
-     where not e.aimed
-     group by e.to_id, e.endpoint, e.p256dh, e.auth, e.lang, e.local_day
-  ),
-  -- stage96: a phone owed an aimed event is told THAT, naming its sender: the newest one, as one notification, never as a count. (push-send sends
-  -- the first row's words to every row it groups under one athlete, kind and day, so there is one row per phone.)
-  named as (
-    select distinct on (e.to_id, e.endpoint)
-           e.to_id, e.endpoint, e.p256dh, e.auth, e.lang, e.local_day, 1 as n, e.kind as one_kind,
-           coalesce(e.by_name, 'Someone') as one_who, true as one_mine
-      from ev e
-     where e.aimed
-     order by e.to_id, e.endpoint, e.created_at desc
+       -- stage155: Amir's answer to THEIR question is told to them by From Amir, not again as "Amir posted". The post and the answer are
+       -- written in one transaction (coach_question_answer()), so the queue row and answered_at carry the same now().
+       and not (q.athlete_id = public.coach_note_id() and q.kind = 'post' and public.push_on(mk.kinds, 'amir')
+                and exists (select 1 from public.crew_questions cq where cq.athlete_id = mk.athlete_id and cq.answered_at = q.created_at))
   )
-  select n.to_id, n.endpoint, n.p256dh, n.auth, n.lang, n.local_day, n.n, n.one_kind, n.one_who, n.one_mine
-    from named n
-  union all
-  select f.to_id, f.endpoint, f.p256dh, f.auth, f.lang, f.local_day, f.n, f.one_kind, f.one_who, f.one_mine
-    from fold f
-   where not exists (select 1 from named n where n.to_id = f.to_id and n.endpoint = f.endpoint)
+  -- stage154: ONE row per phone, counting everything owed (the aimed events too: stage96 sent each of them on its own, which the
+  -- crew's one-a-day cannot carry), and naming one event: an aimed one first (it is about them), then a cheer on their own moment,
+  -- then the newest. push-send sends the first row's words to every row it groups under one athlete, kind and day.
+  select e.to_id, e.endpoint, e.p256dh, e.auth, e.lang, e.local_day, count(*)::int as n,
+         (array_agg(e.kind order by e.aimed desc, (e.kind = 'kudos' and e.to_me) desc, e.created_at desc))[1] as one_kind,
+         (array_agg(coalesce(e.by_name, 'Someone') order by e.aimed desc, (e.kind = 'kudos' and e.to_me) desc, e.created_at desc))[1] as one_who,
+         (array_agg(e.to_me order by e.aimed desc, (e.kind = 'kudos' and e.to_me) desc, e.created_at desc))[1] as one_mine
+    from ev e
+   group by e.to_id, e.endpoint, e.p256dh, e.auth, e.lang, e.local_day
 $function$;
 
 CREATE OR REPLACE FUNCTION public.crew_push_sweep()
@@ -9100,16 +9264,11 @@ CREATE OR REPLACE FUNCTION public.crew_push_words(p_n integer, p_kind text, p_wh
  SET search_path TO 'public'
 AS $function$
   with l as (select case when p_lang = 'fa' then 'fa' else 'en' end as lang),
-  -- more than one thing to tell them: the count, and nothing about who or what
-  many as (
-    select case when l.lang = 'fa' then 'تو تیم خبر هست' else 'The crew has been busy' end as title,
-           case when l.lang = 'fa' then translate(p_n::text, '0123456789', '۰۱۲۳۴۵۶۷۸۹') || ' چیز تازه.'
-                else p_n::text || ' new things to see.' end as body
-      from l),
-  -- exactly one: who, and which kind of thing
-  one as (
-    select case when l.lang = 'fa' then coalesce(w.fa, 'یه خبر تو تیم') else coalesce(w.en, 'Something in the crew') end as title,
-           case when l.lang = 'fa' then 'یه سر بزن.' else 'Have a look.' end as body
+  -- stage154: the title is always the one event named (who, and which kind of thing); the body counts the rest.
+  -- Before: more than one thing was "The crew has been busy" / "6 new things to see", which named nobody.
+  t as (
+    select l.lang,
+           case when l.lang = 'fa' then coalesce(w.fa, 'یه خبر تو تیم') else coalesce(w.en, 'Something in the crew') end as title
       from l
       left join (values
         ('post',        p_who || ' posted',                 p_who || ' پست گذاشت'),
@@ -9129,10 +9288,15 @@ AS $function$
         ('reply',       p_who || ' replied to your post',   p_who || ' به پستت جواب داد'),        -- FA DRAFT for Amir
         ('mention',     p_who || ' mentioned you',          p_who || ' تو رو منشن کرد')           -- FA DRAFT for Amir
       ) as w(k, en, fa)
-        on w.k = case when p_kind = 'kudos' and coalesce(p_mine, false) then 'kudos_you' else p_kind end)
-  select title, body from many where p_n > 1
-  union all
-  select title, body from one where p_n <= 1
+        on w.k = case when p_kind = 'kudos' and coalesce(p_mine, false) then 'kudos_you' else p_kind end
+  )
+  select t.title,
+         case when coalesce(p_n, 1) <= 1 then case when t.lang = 'fa' then 'یه سر بزن.' else 'Have a look.' end
+              when p_n = 2 then case when t.lang = 'fa' then 'و یه چیز دیگه' else 'and 1 more thing' end   -- FA DRAFT for Amir
+              else case when t.lang = 'fa' then 'و ' || translate((p_n - 1)::text, '0123456789', '۰۱۲۳۴۵۶۷۸۹') || ' تا چیز دیگه'
+                        else 'and ' || (p_n - 1)::text || ' more things' end
+         end
+    from t
 $function$;
 
 CREATE OR REPLACE FUNCTION public.crew_referral(p_athlete text)
@@ -9523,20 +9687,25 @@ begin
     on conflict (athlete_id) do nothing;
   end if;
 
-  -- The cutoff this send covers, written before a single push leaves.
+  -- The cutoff this send covers, written before a single push leaves. stage155: not for a notification the day's cap stops.
   if coalesce(p_mark, true) then
     update public.push_cycle_seen s
        set pending = f.cci, at = now()
       from public.cycle_push_fold(p_now) f
-     where s.athlete_id = f.athlete_id and f.seen is not null and f.cci > f.seen;
+     where s.athlete_id = f.athlete_id and f.seen is not null and f.cci > f.seen
+       and public.push_cap_left(f.athlete_id, 'cycle', f.day);
   end if;
 
+  -- stage155: the body is the cycle's name (English in both languages, as the app shows it); stage87's line when it has none.
   return query
     select f.endpoint, f.p256dh, f.auth, f.athlete_id, 'cycle'::text,
-           w.title, w.body, 'cycle'::text, 7200, f.day
+           w.title, coalesce(nm.name, w.body), 'cycle'::text, 7200, f.day
       from public.cycle_push_fold(p_now) f
       cross join lateral public.cycle_push_words(f.lang) w
-     where f.seen is not null and f.cci > f.seen;
+      left join lateral (select left(nullif(btrim(pr.data -> 'cycles' -> f.cci ->> 'name'), ''), 120) as name
+                           from public.programs pr where pr.athlete_id = f.athlete_id) nm on true
+     where f.seen is not null and f.cci > f.seen
+       and public.push_cap_left(f.athlete_id, 'cycle', f.day);
 end $function$;
 
 CREATE OR REPLACE FUNCTION public.cycle_push_fold(p_now timestamp with time zone DEFAULT now())
@@ -9552,10 +9721,10 @@ AS $function$
       from public.push_subs s
      where s.fails < 5
   ),
-  -- Awake where they are, and the switch left on.
+  -- Awake where they are, and the switch left on. stage155: both switches, the cycle's and From Amir's.
   awake as (
     select p.* from phone p
-     where p.local_hour between 8 and 21 and public.push_on(p.kinds, 'cycle')
+     where p.local_hour between 8 and 21 and public.push_on(p.kinds, 'cycle') and public.push_on(p.kinds, 'amir')
   ),
   -- A coached athlete with a roadmap. A free Proof athlete has no cycles to be told about, and a
   -- programme with no roadmap yet (an athlete mid-intake) has nothing to announce either.
@@ -10408,7 +10577,7 @@ begin
   ad as (
     select w.week, a.day as d, 'z' || a.created_at::text || a.id::text as sk, false as in_plan,
            jsonb_build_object('day', a.day, 'k', case when a.kind in ('tennis', 'padel', 'match', 'beach_tennis', 'pickleball', 'squash', 'badminton') then 'court' else 'other' end,
-                              'kind', a.kind, 'title', initcap(replace(a.kind, '_', ' ')), 'mins', a.minutes, 'effort', a.effort, 'id', a.id) as j
+                              'kind', a.kind, 'title', initcap(replace(a.kind, '_', ' ')), 'mins', a.minutes, 'effort', a.effort, 'id', a.id, 'watch', a.watch) as j   /* stage154 */
       from public.activity_log a join w on a.day between w.wfrom and w.wto
      where a.athlete_id = p_athlete_id),
   items as (select * from fd union all select * from ad),
@@ -10427,7 +10596,7 @@ begin
                       'now', current_date between w.wfrom and w.wto,
                       'days', coalesce(wk.days, '[]'::jsonb), 'move', public.move_week(p_athlete_id, w.wfrom, w.wto)) order by w.week), '[]'::jsonb),
            -- stage122: the Court Log rows the Steps credit is worked from, whatever the weeks
-           'acts', coalesce((select jsonb_agg(jsonb_build_object('day', a.day, 'kind', a.kind, 'mins', a.minutes, 'effort', a.effort, 'id', a.id,
+           'acts', coalesce((select jsonb_agg(jsonb_build_object('day', a.day, 'kind', a.kind, 'mins', a.minutes, 'effort', a.effort, 'id', a.id, 'watch', a.watch,
                                                                  'told', exists (select 1 from public.crew_posts cp where cp.athlete_id = a.athlete_id and cp.client_key = a.id))   -- stage126
                                               order by a.day, a.created_at)
                                from public.activity_log a
@@ -10662,6 +10831,19 @@ begin
     'honours', (select coalesce(jsonb_agg(jsonb_build_object('month', h.month, 'honour', h.honour, 'value', h.value) order by h.month desc, h.honour), '[]'::jsonb)
                   from public.career_honours h where h.athlete_id = v_id and h.honour <> 'near' and h.confirmed_at is not null))   /* stage101: confirmed only */;
 end $function$;
+
+CREATE OR REPLACE FUNCTION public.get_my_outcomes()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare v_id text := public.current_athlete_id();
+begin
+  if v_id is null then raise exception 'outcomes:who'; end if;
+  return public.outcomes_of(v_id);
+end
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_names_fa()
  RETURNS jsonb
@@ -11682,7 +11864,7 @@ CREATE OR REPLACE FUNCTION public.library_touch()
 AS $function$
 begin new.updated_at := now(); return new; end $function$;
 
-CREATE OR REPLACE FUNCTION public.log_activity(p_athlete_id text, p_id uuid, p_day date, p_kind text, p_minutes integer, p_effort text)
+CREATE OR REPLACE FUNCTION public.log_activity(p_athlete_id text, p_id uuid, p_day date, p_kind text, p_minutes integer, p_effort text, p_watch boolean DEFAULT false)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -11706,8 +11888,8 @@ begin
   if (select count(*) from public.activity_log where athlete_id = p_athlete_id and day = p_day) >= 8 then
     raise exception 'activity:full';
   end if;
-  insert into public.activity_log (id, athlete_id, day, kind, minutes, effort)
-  values (p_id, p_athlete_id, p_day, p_kind, p_minutes, p_effort)
+  insert into public.activity_log (id, athlete_id, day, kind, minutes, effort, watch)
+  values (p_id, p_athlete_id, p_day, p_kind, p_minutes, p_effort, coalesce(p_watch, false))   -- stage154: steps the watch already counted
   returning * into v_row;
   return to_jsonb(v_row) || jsonb_build_object('told', public.activity_tell(v_row));   -- stage126: told to the crew as it is saved
 end
@@ -11915,13 +12097,13 @@ AS $function$
       from public.library_sessions l
      where l.athlete_id = p_athlete and l.completed_on between p_from and p_to),
   al as (
-    select a.day, a.minutes::numeric as mins, coalesce(public.activity_met(a.kind, a.effort), 0) as met, a.kind
+    select a.day, a.minutes::numeric as mins, coalesce(public.activity_met(a.kind, a.effort), 0) as met, a.kind, a.watch   /* stage154 */
       from public.activity_log a
      where a.athlete_id = p_athlete and a.day between p_from and p_to
        and not (a.kind = 'gym' and exists (select 1 from ps where ps.day = a.day))),
   runs as (
     select r.day, sum(r.mins) as m from (
-      select al.day, al.mins from al where al.kind = 'run'
+      select al.day, al.mins from al where al.kind = 'run' or al.watch   /* stage154: steps the watch already counted */
       union all
       select ls.day, ls.mins from ls where ls.slug in ('workouts/conditioning/steady-run', 'workouts/conditioning/run-warm-up')) r
      group by r.day),
@@ -11984,6 +12166,7 @@ AS $function$
            sum(round(a.minutes * coalesce(public.activity_met(a.kind, a.effort), 0) / 3.5) * 100)::integer as raw
       from public.activity_log a
      where a.athlete_id = p_athlete and a.day >= public.move_credit_from()
+       and not a.watch   -- stage154: the steps are already in what they typed
      group by a.day
   )
   select per.day, least(per.raw, round(tgt.t * public.move_cap_on(per.day))::integer), per.raw
@@ -12125,6 +12308,53 @@ begin
   end if;
   return public.crew_referral(v_me);
 end $function$;
+
+CREATE OR REPLACE FUNCTION public.outcomes_of(p_athlete text)
+ RETURNS jsonb
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  with p as (
+    select case when (pr.data ->> 'currentCycleIndex') ~ '^\d{1,3}$' then (pr.data ->> 'currentCycleIndex')::int else 0 end as cci,
+           case when jsonb_typeof(pr.data -> 'cycles') = 'array' then pr.data -> 'cycles' else '[]'::jsonb end as cycles
+      from public.programs pr where pr.athlete_id = p_athlete
+  ),
+  cy as (
+    select (c.ord - 1)::int as ci, c.v as cyc
+      from p cross join lateral jsonb_array_elements(p.cycles) with ordinality as c(v, ord)
+     where c.ord - 1 <= p.cci
+  ),
+  oc as (
+    select cy.ci, cy.cyc, (o.ord - 1)::int as idx, btrim(o.v #>> '{}') as words
+      from cy cross join lateral jsonb_array_elements(
+             case when jsonb_typeof(cy.cyc -> 'message' -> 'outcomes') = 'array' then cy.cyc -> 'message' -> 'outcomes' else '[]'::jsonb end
+           ) with ordinality as o(v, ord)
+  ),
+  j as (
+    select oc.ci, oc.cyc, oc.idx,
+           case when h.outcome = oc.words then h.hit end as hit,
+           case when h.outcome = oc.words then h.at end as at
+      from oc left join public.outcome_hits h on h.athlete_id = p_athlete and h.cycle_index = oc.ci and h.idx = oc.idx
+  ),
+  per as (
+    select j.ci,
+           min(case when (j.cyc ->> 'num') ~ '^\d{1,3}$' then (j.cyc ->> 'num')::int end) as num,
+           count(*)::int as total,
+           count(*) filter (where j.hit)::int as reached,
+           count(j.hit)::int as judged,
+           jsonb_agg(to_jsonb(j.hit) order by j.idx) as hits,
+           max(j.at) as at
+      from j group by j.ci
+  )
+  select case when not exists (select 1 from p) then null else
+    jsonb_build_object(
+      'cycle_index', (select cci from p),
+      'cycles', coalesce((select jsonb_agg(jsonb_build_object(
+                  'cycle_index', per.ci, 'num', coalesce(per.num, per.ci + 1), 'total', per.total, 'reached', per.reached,
+                  'judged', per.judged, 'hit', per.hits, 'at', per.at) order by per.ci) from per), '[]'::jsonb))
+  end
+$function$;
 
 CREATE OR REPLACE FUNCTION public.partner_code_make(p_athlete text)
  RETURNS text
@@ -12462,6 +12692,56 @@ begin
   end if;
 end $function$;
 
+CREATE OR REPLACE FUNCTION public.push_cap_back(p_athlete_id text, p_kind text, p_day date)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+begin
+  if p_kind is null or p_kind not in ('habits', 'workout', 'crew', 'cycle', 'amir') then return; end if;
+  update public.push_subs
+     set cap_n = greatest(0, cap_n - 1),
+         cap_crew = case when p_kind = 'crew' then greatest(0, cap_crew - 1) else cap_crew end
+   where athlete_id = p_athlete_id and cap_day >= p_day;
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.push_cap_left(p_athlete_id text, p_kind text, p_day date)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  select case
+    when p_kind is null or p_kind not in ('habits', 'workout', 'crew', 'cycle', 'amir') then true
+    else coalesce((
+      select case when max(s.cap_day) is null or max(s.cap_day) < p_day then true
+                  else max(s.cap_n) < 2 and (p_kind <> 'crew' or max(s.cap_crew) < 1) end
+        from public.push_subs s
+       where s.athlete_id = p_athlete_id), true)
+  end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.push_cap_take(p_athlete_id text, p_kind text, p_day date)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare v_day date; v_n int; v_c int;
+begin
+  if p_kind is null or p_kind not in ('habits', 'workout', 'crew', 'cycle', 'amir') then return true; end if;
+  -- Every phone row of the athlete, locked: a second sender waits here and then reads the first one's count.
+  perform 1 from public.push_subs where athlete_id = p_athlete_id for update;
+  select max(cap_day), max(cap_n), max(cap_crew) into v_day, v_n, v_c from public.push_subs where athlete_id = p_athlete_id;
+  if v_day is null or v_day < p_day then v_day := p_day; v_n := 0; v_c := 0; end if;
+  if coalesce(v_n, 0) >= 2 or (p_kind = 'crew' and coalesce(v_c, 0) >= 1) then return false; end if;
+  update public.push_subs
+     set cap_day = v_day, cap_n = coalesce(v_n, 0) + 1, cap_crew = coalesce(v_c, 0) + case when p_kind = 'crew' then 1 else 0 end
+   where athlete_id = p_athlete_id;
+  return true;
+end $function$;
+
 CREATE OR REPLACE FUNCTION public.push_done(p_athlete_id text, p_kind text, p_day date, p_ok boolean DEFAULT true)
  RETURNS void
  LANGUAGE plpgsql
@@ -12539,7 +12819,15 @@ AS $function$
   select p.endpoint, p.p256dh, p.auth, p.athlete_id, p.kind,
          l.title, l.body, p.kind as tag, 7200 as ttl, p.local_day
     from picked p
-    cross join lateral public.push_lines(p.kind, p.lang) l
+    -- stage154: the workout reminder names the next day (push_next_day(), the app's Next up); habits keep stage84's lines
+    left join lateral (select nd.day_id, nd.day_name from public.push_next_day(p.athlete_id, p.local_day) nd
+                        where p.kind = 'workout') nx on true
+    cross join lateral (
+      select w.title, w.body from public.push_workout_lines(nx.day_id, nx.day_name, p.lang) w where p.kind = 'workout'
+      union all
+      select h.title, h.body from public.push_lines(p.kind, p.lang) h where p.kind <> 'workout'
+    ) l
+   where public.push_cap_left(p.athlete_id, p.kind, p.local_day)   -- stage154: two a day in all
 $function$;
 
 CREATE OR REPLACE FUNCTION public.push_finish_arm(p_endpoint text, p_at timestamp with time zone)
@@ -12610,7 +12898,7 @@ CREATE OR REPLACE FUNCTION public.push_kind_list()
  IMMUTABLE
  SET search_path TO 'public'
 AS $function$
-  select array['habits', 'workout', 'crew', 'cycle']::text[]
+  select array['habits', 'workout', 'crew', 'cycle', 'amir']::text[]
 $function$;
 
 CREATE OR REPLACE FUNCTION public.push_lang_of(p_athlete_id text)
@@ -12686,6 +12974,96 @@ begin
     into v
     from public.push_subs where athlete_id = v_id;
   return v;
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.push_next_day(p_athlete text, p_day date)
+ RETURNS TABLE(day_id text, day_name text)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare
+  d jsonb; cci int; cyc jsonb; sd date; ed date; total int; wk int; n int := 1;
+  wfrom date; wto date; vl text[]; ver text; ids text[]; names text[];
+  last_id text; last_i int; done text[]; len int; k int; j int;
+begin
+  select pr.data into d from public.programs pr where pr.athlete_id = p_athlete;
+  if d is null or coalesce(d -> 'athlete' ->> 'tier', 'coached') = 'free' then return; end if;
+  cci := case when jsonb_typeof(d -> 'currentCycleIndex') = 'number' and (d ->> 'currentCycleIndex') ~ '^\d{1,3}$'
+              then (d ->> 'currentCycleIndex')::int else 0 end;
+  cyc := case when jsonb_typeof(d -> 'cycles') = 'array' then d -> 'cycles' -> cci end;
+  sd := public.career_day(cyc ->> 'startDate');
+  ed := public.career_day(cyc ->> 'endDate');
+
+  -- The training week (weekWindow()): the cycle's own weeks while it is dated and not over, else Monday to Sunday.
+  if sd is not null and ed is not null then
+    if p_day > ed then return; end if;                                   -- cycleOver(): Home suggests nothing
+    total := greatest(1, round((ed - sd)::numeric / 7)::int);            -- cycleWeekInfo()
+    wk := least(greatest(floor((p_day - sd)::numeric / 7)::int + 1, 1), total);
+    wfrom := sd + (wk - 1) * 7;
+    n := case when cyc -> 'baseline' = 'true'::jsonb then wk - 1 else wk end;   -- the plan's number: Week 0 on a baseline cycle
+  else
+    wfrom := p_day - (extract(isodow from p_day)::int - 1);
+  end if;
+  wto := wfrom + 6;
+
+  -- The athlete's version (planVersionOf()): theirs when it is on the programme's list, else the list's first.
+  select array_agg(x.v order by x.o) into vl
+    from jsonb_array_elements_text(case when jsonb_typeof(d -> 'versions') = 'array' then d -> 'versions' else '[]'::jsonb end)
+         with ordinality x(v, o)
+   where x.v in ('adult', 'u16');
+  if vl is not null then
+    ver := case when (d -> 'athlete' ->> 'version') = any (vl) then d -> 'athlete' ->> 'version' else vl[1] end;
+  end if;
+
+  -- This week's plan days, in day order (resolveWeek() then the rotation's list): never an optional day.
+  select array_agg(coalesce(x.dd ->> 'id', x.o::text) order by x.o),
+         array_agg(left(nullif(btrim(x.dd ->> 'focusTag'), ''), 120) order by x.o)
+    into ids, names
+    from jsonb_array_elements(case when jsonb_typeof(d -> 'workouts' -> 'days') = 'array' then d -> 'workouts' -> 'days' else '[]'::jsonb end)
+         with ordinality x(dd, o)
+   where jsonb_typeof(x.dd) = 'object'
+     and (x.dd -> 'optional') is distinct from 'true'::jsonb
+     and (coalesce(jsonb_typeof(x.dd -> 'weeks'), '') <> 'array'
+          or exists (select 1 from jsonb_array_elements_text(x.dd -> 'weeks') w(v)
+                      where w.v ~ '^\s*-?\d+(\.\d+)?\s*$' and w.v::numeric = n))
+     and (ver is null or coalesce(jsonb_typeof(x.dd -> 'versions'), '') <> 'array' or (x.dd -> 'versions') ? ver);
+  len := coalesce(array_length(ids, 1), 0);
+  if len = 0 then return; end if;
+
+  -- The last plan day trained in this cycle (lastTrainedDayId(), from the history: newest first, as get_my_history() orders it).
+  select h.day::text into last_id
+    from public.session_history h
+   where h.athlete_id = p_athlete and h.hidden_at is null
+     and h.day::text = any (ids)
+     and (sd is null or h.completed_on >= sd)
+   order by h.completed_on desc, h.day desc
+   limit 1;
+
+  -- Done this training week (weekDoneDays()), and the spare (careerWeekOf(), stage106): a plan day finished twice or more in the
+  -- week before, in the same cycle, from Season 1's first week, covers it this week.
+  select coalesce(array_agg(distinct h.day::text), '{}') into done
+    from public.session_history h
+   where h.athlete_id = p_athlete and h.hidden_at is null and h.completed_on between wfrom and wto;
+  if wk is not null and wk > 1 and p_day >= sd and wfrom >= date '2026-10-18' then
+    done := done || coalesce((select array_agg(z.pd)
+                                from (select h.day::text as pd from public.session_history h
+                                       where h.athlete_id = p_athlete and h.hidden_at is null
+                                         and h.completed_on between wfrom - 7 and wto - 7
+                                       group by h.day having count(*) >= 2) z), '{}');
+  end if;
+
+  -- From the day after the last one, round the list, the first not done (none trained yet: from the first day).
+  last_i := coalesce(array_position(ids, last_id), 0);
+  for k in 0 .. len - 1 loop
+    j := ((last_i + k) % len) + 1;
+    if not (ids[j] = any (done)) then
+      day_id := ids[j]; day_name := names[j];
+      return next;
+      return;
+    end if;
+  end loop;
+  return;
 end $function$;
 
 CREATE OR REPLACE FUNCTION public.push_on(p_kinds jsonb, p_kind text)
@@ -12857,6 +13235,52 @@ begin
   get diagnostics n = row_count;
   return n;
 end $function$;
+
+CREATE OR REPLACE FUNCTION public.push_week_note(p_athlete text, p_day date)
+ RETURNS TABLE(note_key text, week_from date)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare d jsonb; cci int; cyc jsonb; notes jsonb; sd date; ed date; total int; wk int; k text;
+begin
+  select pr.data into d from public.programs pr where pr.athlete_id = p_athlete;
+  if d is null or coalesce(d -> 'athlete' ->> 'tier', 'coached') = 'free' then return; end if;
+  cci := case when jsonb_typeof(d -> 'currentCycleIndex') = 'number' and (d ->> 'currentCycleIndex') ~ '^\d{1,3}$'
+              then (d ->> 'currentCycleIndex')::int else 0 end;
+  cyc := case when jsonb_typeof(d -> 'cycles') = 'array' then d -> 'cycles' -> cci end;
+  notes := cyc -> 'weekNotes';
+  if notes is null or jsonb_typeof(notes) <> 'object' then return; end if;
+  sd := public.career_day(cyc ->> 'startDate');
+  ed := public.career_day(cyc ->> 'endDate');
+  if sd is null or ed is null or p_day < sd or p_day > ed then return; end if;   -- only inside its cycle's dates
+  total := greatest(1, round((ed - sd)::numeric / 7)::int);
+  wk := least(greatest(floor((p_day - sd)::numeric / 7)::int + 1, 1), total);
+  if jsonb_typeof(notes -> wk::text) = 'object' and nullif(btrim(notes -> wk::text ->> 'text'), '') is not null then k := wk::text;
+  elsif wk = 1 and jsonb_typeof(notes -> 'first') = 'object' and nullif(btrim(notes -> 'first' ->> 'text'), '') is not null then k := 'first';
+  elsif total > 1 and wk = total and jsonb_typeof(notes -> 'last') = 'object' and nullif(btrim(notes -> 'last' ->> 'text'), '') is not null then k := 'last';
+  end if;
+  if k is null then return; end if;
+  note_key := cci::text || ':' || wk::text;   -- the week, not the key's spelling: a note moved from `first` to "1" is not news
+  week_from := sd + (wk - 1) * 7;
+  return next;
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.push_workout_lines(p_day_id text, p_name text, p_lang text)
+ RETURNS TABLE(title text, body text)
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO 'public'
+AS $function$
+  select case when p_lang = 'fa' then 'روز ' || translate(btrim(p_day_id), '0123456789', '۰۱۲۳۴۵۶۷۸۹') || ' منتظرته'
+              else 'Day ' || btrim(p_day_id) || ' is waiting' end,
+         coalesce(left(nullif(btrim(p_name), ''), 120),
+                  case when p_lang = 'fa' then 'دو روزی می‌شه خبری نیست.' else 'It has been a couple of days.' end)
+   where nullif(btrim(coalesce(p_day_id, '')), '') is not null
+  union all
+  select l.title, l.body from public.push_lines('workout', p_lang) l
+   where nullif(btrim(coalesce(p_day_id, '')), '') is null
+$function$;
 
 CREATE OR REPLACE FUNCTION public.roll_call(p_athlete_id text, p_key text DEFAULT NULL::text, p_days integer DEFAULT 7)
  RETURNS TABLE(day date, display_name text, title text, body text, pct smallint, rank_label text, is_me boolean, is_coach boolean)
@@ -14080,8 +14504,13 @@ alter table public.library_categories add constraint library_categories_pkey PRI
 alter table public.library_sessions add constraint library_sessions_pkey PRIMARY KEY (athlete_id, slug, completed_on);
 alter table public.messages add constraint messages_pkey PRIMARY KEY (id);
 alter table public.messages add constraint messages_sender_check CHECK ((sender = ANY (ARRAY['coach'::text, 'athlete'::text])));
+alter table public.outcome_hits add constraint outcome_hits_cycle_index_check CHECK (((cycle_index >= 0) AND (cycle_index <= 99)));
+alter table public.outcome_hits add constraint outcome_hits_idx_check CHECK (((idx >= 0) AND (idx <= 19)));
+alter table public.outcome_hits add constraint outcome_hits_outcome_check CHECK (((char_length(outcome) >= 1) AND (char_length(outcome) <= 600)));
+alter table public.outcome_hits add constraint outcome_hits_pkey PRIMARY KEY (athlete_id, cycle_index, idx);
 alter table public.program_versions add constraint program_versions_pkey PRIMARY KEY (id);
 alter table public.programs add constraint programs_pkey PRIMARY KEY (athlete_id);
+alter table public.push_amir_seen add constraint push_amir_seen_pkey PRIMARY KEY (athlete_id);
 alter table public.push_config add constraint push_config_id_check CHECK (id);
 alter table public.push_config add constraint push_config_pkey PRIMARY KEY (id);
 alter table public.push_cycle_seen add constraint push_cycle_seen_pkey PRIMARY KEY (athlete_id);
@@ -14302,8 +14731,10 @@ alter table public.library enable row level security;
 alter table public.library_categories enable row level security;
 alter table public.library_sessions enable row level security;
 alter table public.messages enable row level security;
+alter table public.outcome_hits enable row level security;
 alter table public.program_versions enable row level security;
 alter table public.programs enable row level security;
+alter table public.push_amir_seen enable row level security;
 alter table public.push_config enable row level security;
 alter table public.push_cycle_seen enable row level security;
 alter table public.push_sent enable row level security;
@@ -14392,6 +14823,7 @@ create policy "anyone reads library categories" on public.library_categories as 
 create policy "coach manages library categories" on public.library_categories as permissive for ALL to authenticated using (is_coach()) with check (is_coach());
 create policy "coach manage library sessions" on public.library_sessions as permissive for ALL to authenticated using (is_coach()) with check (is_coach());
 create policy "coach manage messages" on public.messages as permissive for ALL to authenticated using (is_coach()) with check (is_coach());
+create policy "coach reads outcome hits" on public.outcome_hits as permissive for SELECT to authenticated using (is_coach());
 create policy "coach manage versions" on public.program_versions as permissive for ALL to authenticated using (is_coach()) with check (is_coach());
 create policy "athlete reads own program" on public.programs as permissive for SELECT to authenticated using ((athlete_id IN ( SELECT ai.athlete_id
    FROM athlete_identities ai
@@ -14615,6 +15047,9 @@ revoke all on table public.messages from public, anon, authenticated, service_ro
 grant select, insert, update, delete, truncate, references, trigger, maintain on table public.messages to anon;
 grant select, insert, update, delete, truncate, references, trigger, maintain on table public.messages to authenticated;
 grant select, insert, update, delete, truncate, references, trigger, maintain on table public.messages to service_role;
+revoke all on table public.outcome_hits from public, anon, authenticated, service_role;
+grant select, truncate, references, trigger, maintain on table public.outcome_hits to authenticated;
+grant select, insert, update, delete, truncate, references, trigger, maintain on table public.outcome_hits to service_role;
 revoke all on table public.program_versions from public, anon, authenticated, service_role;
 grant select, insert, update, delete, truncate, references, trigger, maintain on table public.program_versions to anon;
 grant select, insert, update, delete, truncate, references, trigger, maintain on table public.program_versions to authenticated;
@@ -14623,6 +15058,8 @@ revoke all on table public.programs from public, anon, authenticated, service_ro
 grant select, insert, update, delete, truncate, references, trigger, maintain on table public.programs to anon;
 grant select, insert, update, delete, truncate, references, trigger, maintain on table public.programs to authenticated;
 grant select, insert, update, delete, truncate, references, trigger, maintain on table public.programs to service_role;
+revoke all on table public.push_amir_seen from public, anon, authenticated, service_role;
+grant select, insert, update, delete, truncate, references, trigger, maintain on table public.push_amir_seen to service_role;
 revoke all on table public.push_config from public, anon, authenticated, service_role;
 grant select, insert, update, delete, truncate, references, trigger, maintain on table public.push_config to service_role;
 revoke all on table public.push_cycle_seen from public, anon, authenticated, service_role;
@@ -14677,6 +15114,14 @@ revoke all on function public.activity_tell(p_row activity_log) from public, ano
 grant execute on function public.activity_tell(p_row activity_log) to service_role;
 revoke all on function public.add_contact(p_athlete_id text, p_display_name text, p_email text, p_whatsapp text, p_source text, p_tier text) from public, anon, authenticated, service_role;
 grant execute on function public.add_contact(p_athlete_id text, p_display_name text, p_email text, p_whatsapp text, p_source text, p_tier text) to authenticated, service_role;
+revoke all on function public.amir_push_done(p_athlete_id text, p_ok boolean) from public, anon, authenticated, service_role;
+grant execute on function public.amir_push_done(p_athlete_id text, p_ok boolean) to service_role;
+revoke all on function public.amir_push_due(p_now timestamp with time zone, p_mark boolean) from public, anon, authenticated, service_role;
+grant execute on function public.amir_push_due(p_now timestamp with time zone, p_mark boolean) to service_role;
+revoke all on function public.amir_push_fold(p_now timestamp with time zone) from public, anon, authenticated, service_role;
+grant execute on function public.amir_push_fold(p_now timestamp with time zone) to service_role;
+revoke all on function public.amir_push_words(p_what text, p_lang text) from public, anon, authenticated, service_role;
+grant execute on function public.amir_push_words(p_what text, p_lang text) to service_role;
 revoke all on function public.assess_member() from public, anon, authenticated, service_role;
 grant execute on function public.assess_member() to authenticated, service_role;
 revoke all on function public.assess_publish(p_token text, p_key text, p_body jsonb, p_version text) from public, anon, authenticated, service_role;
@@ -14975,6 +15420,10 @@ revoke all on function public.coach_open_result(p_athlete text, p_value numeric,
 grant execute on function public.coach_open_result(p_athlete text, p_value numeric, p_day date) to authenticated, service_role;
 revoke all on function public.coach_open_set(p_title text, p_how text, p_unit text, p_better text, p_id uuid) from public, anon, authenticated, service_role;
 grant execute on function public.coach_open_set(p_title text, p_how text, p_unit text, p_better text, p_id uuid) to authenticated, service_role;
+revoke all on function public.coach_outcome_hit(p_athlete_id text, p_cycle_index integer, p_idx integer, p_hit boolean) from public, anon, authenticated, service_role;
+grant execute on function public.coach_outcome_hit(p_athlete_id text, p_cycle_index integer, p_idx integer, p_hit boolean) to authenticated, service_role;
+revoke all on function public.coach_outcomes(p_athlete_id text) from public, anon, authenticated, service_role;
+grant execute on function public.coach_outcomes(p_athlete_id text) to authenticated, service_role;
 revoke all on function public.coach_partner_code_make(p_athlete text) from public, anon, authenticated, service_role;
 grant execute on function public.coach_partner_code_make(p_athlete text) to authenticated, service_role;
 revoke all on function public.coach_partner_codes() from public, anon, authenticated, service_role;
@@ -15293,6 +15742,8 @@ revoke all on function public.get_my_history(p_athlete_id text, p_days integer) 
 grant execute on function public.get_my_history(p_athlete_id text, p_days integer) to anon, authenticated, service_role;
 revoke all on function public.get_my_moments(p_athlete_id text) from public, anon, authenticated, service_role;
 grant execute on function public.get_my_moments(p_athlete_id text) to authenticated, service_role;
+revoke all on function public.get_my_outcomes() from public, anon, authenticated, service_role;
+grant execute on function public.get_my_outcomes() to authenticated, service_role;
 revoke all on function public.get_names_fa() from public, anon, authenticated, service_role;
 grant execute on function public.get_names_fa() to authenticated, service_role;
 revoke all on function public.get_profile(p_athlete_id text) from public, anon, authenticated, service_role;
@@ -15357,8 +15808,8 @@ revoke all on function public.library_sessions_for(p_athlete_id text, p_days int
 grant execute on function public.library_sessions_for(p_athlete_id text, p_days integer) to authenticated, service_role;
 revoke all on function public.library_touch() from public, anon, authenticated, service_role;
 grant execute on function public.library_touch() to anon, authenticated, service_role, public;
-revoke all on function public.log_activity(p_athlete_id text, p_id uuid, p_day date, p_kind text, p_minutes integer, p_effort text) from public, anon, authenticated, service_role;
-grant execute on function public.log_activity(p_athlete_id text, p_id uuid, p_day date, p_kind text, p_minutes integer, p_effort text) to authenticated, service_role;
+revoke all on function public.log_activity(p_athlete_id text, p_id uuid, p_day date, p_kind text, p_minutes integer, p_effort text, p_watch boolean) from public, anon, authenticated, service_role;
+grant execute on function public.log_activity(p_athlete_id text, p_id uuid, p_day date, p_kind text, p_minutes integer, p_effort text, p_watch boolean) to authenticated, service_role;
 revoke all on function public.log_library_session(p_athlete_id text, p_slug text, p_on date) from public, anon, authenticated, service_role;
 grant execute on function public.log_library_session(p_athlete_id text, p_slug text, p_on date) to anon, authenticated, service_role;
 revoke all on function public.mark_athlete_read(p_athlete_id text, p_key text) from public, anon, authenticated, service_role;
@@ -15395,6 +15846,8 @@ revoke all on function public.my_game_set(p jsonb) from public, anon, authentica
 grant execute on function public.my_game_set(p jsonb) to authenticated, service_role;
 revoke all on function public.my_partner_code(p_make boolean) from public, anon, authenticated, service_role;
 grant execute on function public.my_partner_code(p_make boolean) to authenticated, service_role;
+revoke all on function public.outcomes_of(p_athlete text) from public, anon, authenticated, service_role;
+grant execute on function public.outcomes_of(p_athlete text) to service_role;
 revoke all on function public.partner_code_make(p_athlete text) from public, anon, authenticated, service_role;
 grant execute on function public.partner_code_make(p_athlete text) to service_role;
 revoke all on function public.programme_fingerprint(p_id text) from public, anon, authenticated, service_role;
@@ -15411,6 +15864,12 @@ revoke all on function public.push_alert_due(p_within integer) from public, anon
 grant execute on function public.push_alert_due(p_within integer) to service_role;
 revoke all on function public.push_alert_take(p_endpoint text, p_kind text, p_token uuid) from public, anon, authenticated, service_role;
 grant execute on function public.push_alert_take(p_endpoint text, p_kind text, p_token uuid) to service_role;
+revoke all on function public.push_cap_back(p_athlete_id text, p_kind text, p_day date) from public, anon, authenticated, service_role;
+grant execute on function public.push_cap_back(p_athlete_id text, p_kind text, p_day date) to service_role;
+revoke all on function public.push_cap_left(p_athlete_id text, p_kind text, p_day date) from public, anon, authenticated, service_role;
+grant execute on function public.push_cap_left(p_athlete_id text, p_kind text, p_day date) to service_role;
+revoke all on function public.push_cap_take(p_athlete_id text, p_kind text, p_day date) from public, anon, authenticated, service_role;
+grant execute on function public.push_cap_take(p_athlete_id text, p_kind text, p_day date) to service_role;
 revoke all on function public.push_done(p_athlete_id text, p_kind text, p_day date, p_ok boolean) from public, anon, authenticated, service_role;
 grant execute on function public.push_done(p_athlete_id text, p_kind text, p_day date, p_ok boolean) to service_role;
 revoke all on function public.push_drop(p_endpoint text) from public, anon, authenticated, service_role;
@@ -15435,6 +15894,8 @@ revoke all on function public.push_local(p_now timestamp with time zone, p_tz_of
 grant execute on function public.push_local(p_now timestamp with time zone, p_tz_offset integer) to service_role;
 revoke all on function public.push_me() from public, anon, authenticated, service_role;
 grant execute on function public.push_me() to authenticated, service_role;
+revoke all on function public.push_next_day(p_athlete text, p_day date) from public, anon, authenticated, service_role;
+grant execute on function public.push_next_day(p_athlete text, p_day date) to service_role;
 revoke all on function public.push_on(p_kinds jsonb, p_kind text) from public, anon, authenticated, service_role;
 grant execute on function public.push_on(p_kinds jsonb, p_kind text) to service_role;
 revoke all on function public.push_rest_arm(p_endpoint text, p_end timestamp with time zone) from public, anon, authenticated, service_role;
@@ -15453,6 +15914,10 @@ revoke all on function public.push_subscribe(p_endpoint text, p_p256dh text, p_a
 grant execute on function public.push_subscribe(p_endpoint text, p_p256dh text, p_auth text, p_app text, p_hour integer, p_tz_offset integer, p_lang text, p_device text) to authenticated, service_role;
 revoke all on function public.push_sweep() from public, anon, authenticated, service_role;
 grant execute on function public.push_sweep() to service_role;
+revoke all on function public.push_week_note(p_athlete text, p_day date) from public, anon, authenticated, service_role;
+grant execute on function public.push_week_note(p_athlete text, p_day date) to service_role;
+revoke all on function public.push_workout_lines(p_day_id text, p_name text, p_lang text) from public, anon, authenticated, service_role;
+grant execute on function public.push_workout_lines(p_day_id text, p_name text, p_lang text) to service_role;
 revoke all on function public.roll_call(p_athlete_id text, p_key text, p_days integer) from public, anon, authenticated, service_role;
 grant execute on function public.roll_call(p_athlete_id text, p_key text, p_days integer) to anon, authenticated, service_role;
 revoke all on function public.save_progress(p_athlete_id text, p_athlete_name text, p_data jsonb, p_key text, p_drop text[]) from public, anon, authenticated, service_role;

@@ -36,6 +36,7 @@ The layers, the rules-file list and the house rules for writing them are in [`do
 | [`docs/rules/career.md`](docs/rules/career.md) | Career Mode |
 | [`docs/rules/recovery.md`](docs/rules/recovery.md) | recovery after a session: the Library's moments (LIB-01) and round 14's rules (Footprint, The Last Word, Day Two, Back-to-Back, Matched Pair) |
 | [`docs/rules/push.md`](docs/rules/push.md) | reminders on a phone |
+| [`docs/rules/push-2.md`](docs/rules/push-2.md) | reminders on a phone, part 2: two a day in all, the words, From Amir (2026-12-08) |
 | [`docs/rules/farsi-app.md`](docs/rules/farsi-app.md) | the athlete app in Farsi: the language switch, the words, right to left |
 | [`docs/rules/site.md`](docs/rules/site.md) | the public site, the Farsi products, the chatbot |
 | [`docs/rules/seo.md`](docs/rules/seo.md) | article pages, SEO, content parity |
