@@ -1,9 +1,15 @@
-# The redesign's pictures, staged (2026-12-08)
+# The redesign's pictures (2026-12-08)
 
 Generated with Codex on 2026-12-08 (Amir: *"when you are done, start generating the images using codex"*; after D2, D3 and D7:
-*"i like these 3. continue"*). **Not in the app yet:** they go in after the redesign's code (`../02-build-rules.md` §8,
-stage 9), each copied to `assets/art/<the same path>` and wired then. What each picture shows, and why: the rows of
+*"i like these 3. continue"*). **The files are in `assets/art/`** at the paths below (Amir, 2026-12-08: *"just put them
+somewhere so we can use them in the app"*): on the live site, ready to use, and **wired to nothing yet**. The redesign's
+code points at them (`../02-build-rules.md` §8, stage 9). What each picture shows, and why: the rows of
 [`../03-pictures.md`](../03-pictures.md); how it was made and what it taught: its *Generated* section.
+
+**On the phone they download once** (Amir: *"the images should download once and on next times reload from storage, because
+clients are Iranian"*). That is already how `sw.js` treats every `/assets/art/` file: cache-first in `art-aap-v1`, a cache
+that a `CACHE` bump never deletes; installed apps also ask the browser to keep their storage (`navigator.storage.persist()`).
+So a picture never changes at its path: a new picture is a new `-vN` name.
 
 - **Strip:** where the 2:1 band sits in the 1536 × 1024 original (0 top, 1 bottom; the band's top is strip × 256 px).
 - **Face:** the face box on THIS file for the circles (centre x, centre y, size of the height, as fractions). Days and cycles only.
@@ -12,7 +18,7 @@ stage 9), each copied to `assets/art/<the same path>` and wired then. What each 
 - **Originals** (PNGs, rejects, the tools that cut these files): `%USERPROFILE%\OneDrive\Pictures\AA redesign pictures 2026-12-08\`,
   outside the repo; most are also in `.codex/generated_images/<thread>/` (`codex-originals.json` there).
 
-| ID | File | Strip | Face | KB | Note |
+| ID | File (in `assets/art/`) | Strip | Face | KB | Note |
 |---|---|---:|---|---:|---|
 | D1 | `days/lower-a-v1.webp` | 0.15 | 0.67, 0.2, 0.42 | 39.0 | sample w3 (round 15), exported 2026-12-08 from its Codex original; head close to the top, as on the board |
 | D2 | `days/lower-b-v1.webp` | 0.05 | 0.49, 0.36, 0.46 | 43.8 | garage gym, periwinkle tee, sweat patch; hands on hips cut at the wrists by the strip, the gesture still reads |

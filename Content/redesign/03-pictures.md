@@ -1,7 +1,7 @@
 # Redesign 03: the pictures the app needs
 
 **Status (2026-12-08):** settled: Amir has said yes to all of it (the count, the one shape, the cut, the reuse, the profile rule).
-**All 61 files are made and staged** in [`pictures/`](pictures/) under their final names (56 generated with Codex on
+**All 61 files are made and in `assets/art/`** under their final names, wired to nothing yet (56 generated with Codex on
 2026-12-08, 5 samples exported from their originals; *Generated*, below). He asked on 2026-12-08: *"start designing the
 pictures the app needs, with their sizes"*. The pictures go into the app only after the redesign's code is built
 (`02-build-rules.md` §8, stage 9: code first, then the pictures one by one, each put in its place).
@@ -334,14 +334,19 @@ already made by then).
 Amir: *"when you are done, start generating the images using codex"*; after the first look at D2, D3 and D7: *"i like these 3.
 continue"*. All 56 new pictures were made with Codex (`codex exec`, his ChatGPT plan), each judged on its own (the original
 with the strip marked, the wide and row sizes at 2x, the circles at 72, 36 and 26 px, zooms for marks and hands) and then on
-whole-set sheets in app order. With the 5 samples cut from their Codex originals, **the 61 files are staged in
-[`pictures/`](pictures/)** at the paths they take under `assets/art/` (`days/`, `cycles/`, `start/`, `library/`, `workouts/`).
-Each file's strip, face box and note: [`pictures/LOG.md`](pictures/LOG.md); the exact prompts:
-[`pictures/prompts.json`](pictures/prompts.json). **Nothing is in the app:** placing them is stage 9, by the redesign session.
+whole-set sheets in app order. With the 5 samples cut from their Codex originals, **the 61 files are in `assets/art/`**
+(`days/`, `cycles/`, `start/`, `library/`, `workouts/`; Amir, 2026-12-08: *"just put them somewhere so we can use them in the
+app"*). They are on the live site and **wired to nothing yet**: the redesign's code points at them (stage 9). Each file's path,
+strip, face box and note: [`pictures/LOG.md`](pictures/LOG.md); the exact prompts:
+[`pictures/prompts.json`](pictures/prompts.json).
 
 - **The files are final:** phase 1 at 1200 × 600, the Library at 900 × 450, WebP, no metadata, no grade, cut on the 2:1 strip
-  chosen by eye. Placing them is a copy, so `scripts/export_app_art.py` is only needed to redo one; the script that cut them
-  (`export.py`, with `retouch.py` and the sheet tools) is with the originals.
+  chosen by eye. Wiring them needs no export step, so `scripts/export_app_art.py` is only needed to redo one; the script that
+  cut them (`export.py`, with `retouch.py` and the sheet tools) is with the originals.
+- **Downloaded once per phone** (Amir: *"the images should download once and on next times reload from storage, because
+  clients are Iranian"*): already how `sw.js` serves every `/assets/art/` file, cache-first in `art-aap-v1`, which no `CACHE`
+  bump deletes, and installed apps ask the browser to keep their storage. A picture is fetched the first time it is shown,
+  then always from the phone. So a picture never changes at its path: a redo is a new `-vN` file.
 - **The originals** (1536 × 1024 PNGs, the 12 rejects, the before-retouch copies, `judged.json`, the judging sheets):
   `%USERPROFILE%\OneDrive\Pictures\AA redesign pictures 2026-12-08\`, outside the repo; most are also in
   `.codex/generated_images/` (`codex-originals.json` there).
