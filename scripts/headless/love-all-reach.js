@@ -309,7 +309,8 @@ async function l6(browser) {
   const left = new Map(), all = {};
   const scenes = {
     'a card, open': async (w, dark) => {
-      const o = await H.openProgram(browser, { w, h: 844, dark });
+      // redesign stage 1 (2026-12-08): the open card's head is the white card now, not a green band. The dark note-dot notice (_dot_told) and the first-session hints sit over the middle of the screen, which is where each element is scrolled to, so they would be measured instead of the card: all are already seen.
+      const o = await H.openProgram(browser, { w, h: 844, dark, seed: { _onb: { open: 1, bar: 1, set: 1, rpe: 1, rest: 1, home: 1, tab_plan: 1, tab_library: 1, tab_coach: 1, tab_crew: 1 }, _dot_told: '1' } });
       await o.p.evaluate(`(() => { openDayView('1'); const c = ${H.card('Barbell Back Squat')}; if (c.classList.contains('collapsed')) toggleExpand(c); c.scrollIntoView({ block: 'center' }); })()`);
       await o.p.waitForTimeout(600);
       return { ...o, root: '#day-view' };
@@ -410,7 +411,7 @@ async function l6(browser) {
   must('the placeholders in the boxes of sets still to come', 'Guided', r => /ex-set-row\.dim/.test(r.el) && /::placeholder/.test(r.el));
   must('a set still to come: its number and its LAST caption', 'Guided', r => /ex-set-row\.dim/.test(r.el) && /ex-set-num|lt-ghost/.test(r.el));
   must('a circuit round still to come: its words and its keys', 'a circuit round in Guided', el(/rpe-row\.dim/));
-  must('the tempo digit on the green card head', 'a card, open', el(/t-hot/));
+  must('the tempo digit on the open card head', 'a card, open', el(/t-hot/));
   must('the clay lines of Still to log on the early finish', 'the early finish', el(/cf-miss-what/));
   must('the session bar\'s ⋯ with its menu open', 'the session bar, ⋯ open', r => r.text === '⋯');
   must('the session bar\'s ⋯', 'the session bar', r => r.text === '⋯');

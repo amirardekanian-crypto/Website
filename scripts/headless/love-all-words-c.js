@@ -181,7 +181,7 @@ async function bell(browser) {
       return { text: h2.innerText.replace(/\s+/g, ' ').trim(), line: n.textContent, color: c.color, over: h2.scrollWidth - h2.clientWidth, side: document.documentElement.scrollWidth - innerWidth };
     });
     t.check(`bell ${w}px: the heading is "The Bell" with the line "What's new"`, !!hd && /^The Bell\s+What's new$/i.test(hd.text) && hd.line === "What's new", JSON.stringify(hd));
-    t.check(`bell ${w}px: the line is the heading's own small grey line and nothing overflows`, !!hd && hd.over <= 0 && hd.side <= 0 && hd.color !== 'rgb(199, 85, 47)', JSON.stringify(hd));
+    t.check(`bell ${w}px: the line is the heading's own small grey line and nothing overflows`, !!hd && hd.over <= 0 && hd.side <= 0 && hd.color !== 'rgb(255, 165, 82)', JSON.stringify(hd));
     t.check(`bell ${w}px: no page errors`, p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }

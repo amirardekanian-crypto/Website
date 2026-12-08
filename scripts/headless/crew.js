@@ -119,7 +119,7 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
     C.check('…it asks "Join the crew?", never "Ring the bell"', /Join the crew\?/.test(s.askH) && !/Ring (it|the bell)/i.test(s.text), s.askH);
     C.check('…Amir\'s post pinned first, and its pin is a LABEL: a green outline with no fill, never clay, even on the visit that first shows it (round 7, 2026-10-25)',
       /cr-post amir/.test(s.first) && /cr-pin is-new/.test(s.pin) && !!s.pinCss && s.pinCss.tag === 'SPAN' && s.pinCss.bw === '1px' && s.pinCss.bs === 'solid' && s.pinCss.bg === 'rgba(0, 0, 0, 0)'
-      && s.pinCss.bc === s.pinCss.color && s.pinCss.color !== 'rgb(199, 85, 47)' && s.pinCss.cursor !== 'pointer', s.first + ' / ' + s.pin + ' / ' + JSON.stringify(s.pinCss));
+      && s.pinCss.bc === s.pinCss.color && s.pinCss.color !== 'rgb(255, 165, 82)' && s.pinCss.cursor !== 'pointer', s.first + ' / ' + s.pin + ' / ' + JSON.stringify(s.pinCss));
     C.check('…the Bell line in words: level, the lift (never a weight), the run', s.line === 'Mina S. reached level 14 · set a new best on Barbell Back Squat · held a week, 5 in a row', s.line);
     C.check('…no weight, no kg anywhere on Crew', !/\bkg\b|\d+\s*kg/i.test(s.text));
     C.check('…last month\'s honours: names and what they did', /Most sessions Reza K\. 14 plan sessions/.test(s.hon) && /Most improved Leila M\. Back Squat \+27\.1%/.test(s.hon), s.hon);
@@ -295,7 +295,7 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
       const r = document.querySelector(s), pick = r.querySelector('.cr-ht.is-on.is-em');
       if (!pick || r.querySelector('.cr-plus') || r.querySelector('.cr-kd')) return false;
       const c = getComputedStyle(pick), sv = pick.querySelector('i svg');
-      return !!sv && c.color !== 'rgb(199, 85, 47)' && getComputedStyle(sv).color === c.color && pick.getAttribute('aria-label').indexOf('Fire sent. Tap to take it back') === 0;
+      return !!sv && c.color !== 'rgb(255, 165, 82)' && getComputedStyle(sv).color === c.color && pick.getAttribute('aria-label').indexOf('Fire sent. Tap to take it back') === 0;
     }, R6));
     // the long-press opens the whole menu, his pick marked
     await ctxMenu(R6 + ' .cr-ht'); await p.waitForTimeout(300);
@@ -327,7 +327,7 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
       return { pickBg: cs(pick).backgroundColor, pickCount: cs(pick.querySelector('b')).color, plusBg: cs(plus).backgroundColor };
     });
     C.check('…and in the dark photo viewer (it keeps its own row) his pick is the bright chip, its count readable, the ＋ quiet',
-      viewer && viewer.pickBg === 'rgb(255, 255, 255)' && viewer.pickCount !== 'rgb(26, 26, 26)' && viewer.plusBg !== 'rgb(255, 255, 255)', JSON.stringify(viewer));
+      viewer && viewer.pickBg === 'rgb(255, 255, 255)' && viewer.pickCount !== 'rgb(23, 23, 28)' && viewer.plusBg !== 'rgb(255, 255, 255)', JSON.stringify(viewer));
     await p.evaluate(() => closeCrewPhoto());
     // taking it back (open the menu, tap the marked one) leaves the empty heart
     await ctxMenu(R6 + ' .cr-ht'); await p.waitForTimeout(300);
@@ -602,7 +602,7 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
     C.check('320 px: the Open card and its button fit', fit.right <= fit.vw && !fit.wide, JSON.stringify(fit));
     await p.evaluate(() => document.body.setAttribute('data-dark', '1')); await p.waitForTimeout(200);
     const dark = await p.evaluate(() => { const c = document.querySelector('.cr-open'); const bg = getComputedStyle(c).backgroundColor; const ink = getComputedStyle(c.querySelector('h3')).color; return { bg, ink }; });
-    C.check('dark mode: the card takes the dark paper and its title the dark ink', dark.bg !== 'rgb(255, 255, 255)' && dark.ink !== 'rgb(26, 26, 26)', JSON.stringify(dark));
+    C.check('dark mode: the card takes the dark paper and its title the dark ink', dark.bg !== 'rgb(255, 255, 255)' && dark.ink !== 'rgb(23, 23, 28)', JSON.stringify(dark));
     await ctx.close();
   }
   {
@@ -1192,9 +1192,9 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
       C.check('…the section says "Amir\'s Pick for October: Mina S."', !!d && d.label === 'Amir\'s Pick for October: Mina S.', d && d.label);
       C.check('…the mint eyebrow AMIR\'S PICK · OCTOBER and the name in white display type (22 px, uppercase)', !!d && d.eyebrow === 'AMIR\'S PICK · OCTOBER' && d.name === 'MINA S.' && d.nameFs === '22px', JSON.stringify(d && [d.eyebrow, d.name, d.nameFs]));
       C.check('…her face is 44 px with a mint ring', !!d && d.face.w === 44 && d.face.h === 44 && /109, 190, 149/.test(d.face.ring), JSON.stringify(d && d.face));
-      C.check('…the reason in ink at 15 px between green quote marks, signed Amir', !!d && d.why === '“' + WHY + '”' && d.whyFs === '15px' && d.qm === 'rgb(14, 74, 54)' && d.by === 'AA Amir', JSON.stringify(d && [d.why, d.whyFs, d.qm, d.by]));
+      C.check('…the reason in ink at 15 px between green quote marks, signed Amir', !!d && d.why === '“' + WHY + '”' && d.whyFs === '15px' && d.qm === 'rgb(23, 23, 28)' && d.by === 'AA Amir', JSON.stringify(d && [d.why, d.whyFs, d.qm, d.by]));
       C.check('…ONE row: a clay [clap] Cheer Mina (openCheer) and a green "Mina\'s page ›" (openPlayer), 44 px tall',
-        !!d && !!d.ch && !!d.lk && d.ch.t === 'Cheer Mina' && d.ch.svg && d.ch.bg === 'rgb(194, 81, 44)' && d.ch.on === `openCheer('${CKP}')` && /^Mina's page ›$/.test(d.lk.t) && d.lk.on === `openPlayer('${CKP}')`
+        !!d && !!d.ch && !!d.lk && d.ch.t === 'Cheer Mina' && d.ch.svg && d.ch.bg === 'rgb(255, 165, 82)' && d.ch.on === `openCheer('${CKP}')` && /^Mina's page ›$/.test(d.lk.t) && d.lk.on === `openPlayer('${CKP}')`
         && Math.abs(d.ch.cy - d.lk.cy) < 6 && d.lk.h >= 44, JSON.stringify(d && [d.ch, d.lk]));
       // the Cheer opens the Player Page's own sheet with no copy of her page on this phone, sends crew_cheer, and the card says it is done
       const had = await p.evaluate(ck => !!crewPageGet(ck), CKP);
@@ -1266,7 +1266,7 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
     {
       const { ctx, p } = await openCrewTab(bellP(), { opts: { dark: true } });
       const d = await p.evaluate(() => { const pk = document.querySelector('#crew-body .cr-pick'); return pk && { bg: getComputedStyle(pk).backgroundColor, why: getComputedStyle(pk.querySelector('.cr-pk-why')).color, qm: getComputedStyle(pk.querySelector('.qm')).color, top: getComputedStyle(pk.querySelector('.cr-pk-top')).backgroundImage.slice(0, 15), by: getComputedStyle(pk.querySelector('.cr-pk-by')).color }; });
-      C.check('dark mode: the row ground, the ink and the green quotes come from the tokens; the top is the hero gradient', !!d && d.bg === 'rgb(36, 36, 36)' && d.why === 'rgb(237, 237, 237)' && d.qm === 'rgb(109, 190, 149)' && /radial-gradient/.test(d.top) && d.by === 'rgb(154, 154, 154)', JSON.stringify(d));
+      C.check('dark mode: the row ground, the ink and the green quotes come from the tokens; the top is the hero gradient', !!d && d.bg === 'rgb(26, 27, 34)' && d.why === 'rgb(237, 237, 237)' && d.qm === 'rgb(241, 242, 245)' && /radial-gradient/.test(d.top) && d.by === 'rgb(154, 154, 154)', JSON.stringify(d));
       await ctx.close();
     }
     // 92 · her page: the reason under the honour row (14 px asked, the type scale's 15 px given), "Amir" small; a row with no reason is as it was
@@ -1280,7 +1280,7 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
           by: (r.querySelector('.pl-by') || {}).textContent || null, qm: r.querySelector('.qm') ? getComputedStyle(r.querySelector('.qm')).color : null }));
       });
       const w = d.find(r => r.why) || {};
-      C.check('her page: the pick row shows Amir\'s reason in quotes under its line, then "Amir"', d.length === 3 && w.t === 'Amir\'s Pick' && /October 2026/.test(w.q) && w.why === '“' + WHY + '”' && w.by === 'Amir' && w.qm === 'rgb(14, 74, 54)' && w.fs === '15px', JSON.stringify(d));
+      C.check('her page: the pick row shows Amir\'s reason in quotes under its line, then "Amir"', d.length === 3 && w.t === 'Amir\'s Pick' && /October 2026/.test(w.q) && w.why === '“' + WHY + '”' && w.by === 'Amir' && w.qm === 'rgb(23, 23, 28)' && w.fs === '15px', JSON.stringify(d));
       C.check('...a pick with no reason and another honour are as they were (no quote, no name)', d.length === 3 && d.filter(r => r.why).length === 1 && d.filter(r => !r.why).every(r => r.by === null && r.qm === null) && d.some(r => /14 plan sessions/.test(r.q)), JSON.stringify(d));
       await ctx.close();
     }

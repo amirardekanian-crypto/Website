@@ -106,7 +106,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     t.check('Progress: its three section titles (Getting stronger, Your body, Game Plan), no empty Your numbers, and no career card or career doors without the career',
       o.sec.join('|') === 'Getting stronger|Your body|Game Plan' && !o.career, JSON.stringify([o.sec, o.career]));
     t.check('Progress: the Game Plan title is 15 px capitals in green ink with a hairline to the edge',
-      !!o.gp && o.gp.size === '15px' && o.gp.caps === 'uppercase' && o.gp.color === 'rgb(14, 74, 54)' && parseFloat(o.gp.spacing) > 0, JSON.stringify(o.gp));
+      !!o.gp && o.gp.size === '15px' && o.gp.caps === 'uppercase' && o.gp.color === 'rgb(23, 23, 28)' && parseFloat(o.gp.spacing) > 0, JSON.stringify(o.gp));
     t.check('This cycle card on Progress: a plain card, no tap, no ›', !!o.card && o.card.tag === 'DIV' && !o.card.onclick && !o.card.arrow, JSON.stringify(o.card && [o.card.tag, o.card.onclick, o.card.arrow]));
     t.check('This cycle card: no "Your wins show here" line when there are no wins yet', !!o.card && !/wins show here/i.test(o.card.text) && !(await p.$('.cyc-none')), o.card && o.card.text.replace(/\s+/g, ' '));
     t.check('Progress with data: Records and Body weight rows carry their numbers',
@@ -224,7 +224,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     });
     t.check(`Next up ${w}: the long day name is whole (the caption and the card show everything they hold)`, c.capScroll <= c.capClient + 1 && c.heroScroll <= c.heroClient + 1 && c.nameIn && c.eyebrowIn && c.sideScroll <= 0, JSON.stringify(c));
     t.check(`Next up ${w}: "Next up · Day 1" over the name in 28 to 36 px Barlow Condensed 900 capitals`, c.eyebrow === 'Next up · Day 1' && c.name === LONG && parseFloat(c.nameSize) >= 28 && parseFloat(c.nameSize) <= 36 && c.nameWeight === '900', JSON.stringify([c.eyebrow, c.nameSize, c.nameWeight]));
-    t.check(`Next up ${w}: the button is green (not clay), 48 px, the width of the caption, "Open Day 1" and the drawn play mark`, !c.btn.clay && /rgb\(36, 133, 95\)/.test(c.btn.bg) && c.btn.h >= 48 && c.btn.tag === 'BUTTON' && Math.abs(c.btn.w - c.btn.cap) <= 1 && /^Open Day 1$/.test(c.btn.text) && c.btn.mark, JSON.stringify(c.btn));
+    t.check(`Next up ${w}: the button is green (not clay), 48 px, the width of the caption, "Open Day 1" and the drawn play mark`, !c.btn.clay && /rgb\(42, 44, 53\)/.test(c.btn.bg) && c.btn.h >= 48 && c.btn.tag === 'BUTTON' && Math.abs(c.btn.w - c.btn.cap) <= 1 && /^Open Day 1$/.test(c.btn.text) && c.btn.mark, JSON.stringify(c.btn));
     t.check(`Next up ${w}: corners 16 px, no sideways scroll`, c.corner === '16px' && (await sideways(p)) <= 0, c.corner);
     t.check(`Next up ${w}: a day not done is an outlined numeral (transparent fill, 1.5 px stroke, Barlow Condensed 900 at 32 px)`,
       !!c.outline && c.outline.color === 'rgba(0, 0, 0, 0)' && c.outline.stroke === '1.5px' && c.outline.size === '32px' && c.outline.weight === '900', JSON.stringify(c.outline));
@@ -284,7 +284,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
       rows: [...document.querySelectorAll('.dc-row')].map(r => r.classList.contains('is-done')).join(), st: [...document.querySelectorAll('.dc-st')].map(x => x.textContent).join(),
       sum: (document.getElementById('home-week-sum') || {}).textContent, num: getComputedStyle(document.querySelector('.dc-row .dc-num')).color }));
     t.check('all done: no Next up, two done rows with a green Done, the count says so', s.hero === 0 && s.cards === 0 && s.rows === 'true,true' && s.st === 'Done,Done' && /All 2/.test(s.sum || ''), JSON.stringify(s));
-    t.check('all done: a done numeral is solid green, a not-done one is an outline', s.num === 'rgb(14, 74, 54)', s.num);
+    t.check('all done: a done numeral is solid green, a not-done one is an outline', s.num === 'rgb(23, 23, 28)', s.num);
     await shot(p, 'home-all-done');
     await ctx.close();
   }
@@ -313,13 +313,13 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
       && /^rgb\(255, 255, 255\)\|1px\|solid\|.*\|12px\|.*\|block$/.test(a.card) && a.minH.split(',').every(n => +n >= 64), JSON.stringify(a));
     t.check('Your body with data: not quiet, the same card background, edge and corners as without data, never dark green, never dashed',
       b.quiet === 'false,false' && b.icons === 'true,true' && !b.dark && !b.dashed && b.card === a.card && b.hair === a.hair && b.bare === a.bare, JSON.stringify([a.card, b]));
-    // dark: the card is #242424 on #181818 like the day's rows (its rows carry no background of their own since 2026-10-20)
+    // dark: the card is #1A1B22 on #0F1015 like the day's rows (its rows carry no background of their own since 2026-10-20)
     const d = await H.openProgram(browser, { prog: prog(), dark: true, seed: SEED_NUMBERS });
     const dk = await d.p.evaluate(() => { goTo('plan'); const card = document.getElementById('body-card'), c = getComputedStyle(card);
       return { row: c.backgroundColor, page: getComputedStyle(document.body).backgroundColor, edge: c.borderTopColor,
         inner: getComputedStyle(document.querySelector('#ceiling-row-wrap .hrow')).backgroundColor }; });
-    t.check('dark: Your body is #242424 on #181818, and its rows add no background of their own',
-      dk.row === 'rgb(36, 36, 36)' && dk.page === 'rgb(24, 24, 24)' && dk.inner === 'rgba(0, 0, 0, 0)', JSON.stringify(dk));
+    t.check('dark: Your body is #1A1B22 on #0F1015, and its rows add no background of their own',
+      dk.row === 'rgb(26, 27, 34)' && dk.page === 'rgb(15, 16, 21)' && dk.inner === 'rgba(0, 0, 0, 0)', JSON.stringify(dk));
     await d.ctx.close();
   }
 
@@ -334,8 +334,8 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
       const c = getComputedStyle(l);
       return { style: [c.fontFamily.split(',')[0].replace(/["']/g, ''), c.fontSize, c.fontWeight, c.letterSpacing, c.textTransform, c.color].join('|'), clipped: l.scrollWidth > l.clientWidth + 1 };
     }, [sel, screen]);
-    const QUIET = 'Barlow|13px|600|normal|none|rgb(14, 74, 54)';      // a door that carries a figure: the green label
-    const LOUD = 'Barlow|16px|600|normal|none|rgb(26, 26, 26)';        // every other door: the name as the headline
+    const QUIET = 'Barlow|13px|600|normal|none|rgb(23, 23, 28)';      // a door that carries a figure: the green label
+    const LOUD = 'Barlow|16px|600|normal|none|rgb(23, 23, 28)';        // every other door: the name as the headline
     await p.evaluate(() => goTo('home')); await p.waitForTimeout(350);
     await p.evaluate(() => goTo('plan')); await p.waitForTimeout(450);
     const records = await face('#ceiling-row-wrap .hrow-l'), weight = await face('#weight-row-wrap .hrow-l'), why = await face('.road-why-door .hrow-l');
@@ -348,7 +348,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
       const f = e => { const c = getComputedStyle(e); return [c.fontSize, c.fontWeight, c.color].join('|'); };
       return s ? { name: f(l), meta: f(s) } : null; });
     t.check('the door name: it is never the twin of the metadata beside the figure (same size, but green and heavier)',
-      !!twin && twin.name !== twin.meta && /rgb\(14, 74, 54\)/.test(twin.name) && /rgb\(92, 92, 92\)/.test(twin.meta), JSON.stringify(twin));
+      !!twin && twin.name !== twin.meta && /rgb\(23, 23, 28\)/.test(twin.name) && /rgb\(95, 99, 110\)/.test(twin.meta), JSON.stringify(twin));
     // every other scope follows the same one rule
     const others = {};
     for (const [screen, sel, want] of [['ceiling', '#ceil-body .hrow-l', LOUD], ['notes', '#screen-notes .hrow-l', LOUD]]) {
@@ -497,7 +497,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     // (dayToGo(): weighted, and a day counts with one missing), so a card showing four ticks of five said "On target" while the
     // open segment beside it said one was left. The headline is the habits left; the gate's own moment is "Today counts".
     t.check('the state: four of five is "Today counts" in green ink, all five is Perfect, and what is left was clay',
-      on.verdict === 'Today counts' && on.vcolor === 'rgb(14, 74, 54)' && perfect.verdict === 'Perfect', JSON.stringify([on.verdict, on.vcolor, perfect.verdict]));
+      on.verdict === 'Today counts' && on.vcolor === 'rgb(23, 23, 28)' && perfect.verdict === 'Perfect', JSON.stringify([on.verdict, on.vcolor, perfect.verdict]));
     t.check('the ring counts what the headline counts: four filled while one is left, five when it is perfect',
       on.on === 4 && on.segs === 5 && perfect.on === 5 && perfect.ringSay === '5 of 5 done today', JSON.stringify([on.on, perfect.on, perfect.ringSay]));
     t.check('a finished session ticks the session habit here, not through another app', perfect.marks === 'true,true,true,true,true', perfect.marks);
@@ -513,7 +513,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
       marks: [...document.querySelectorAll('.today-card .hb-row')].map(m => m.classList.contains('is-done')).join(),
     }));
     t.check('filling in an earlier day says so, takes the clay edge, and shows THAT day empty',
-      /^Filling in /.test(past.head) && past.clay === 'rgb(199, 85, 47)' && past.marks === 'false,false,false,false,false', JSON.stringify(past));
+      /^Filling in /.test(past.head) && past.clay === 'rgb(255, 165, 82)' && past.marks === 'false,false,false,false,false', JSON.stringify(past));
     await p.evaluate(() => { const H2 = window.AAHabits; habSetVal('water', 8); });
     await p.waitForTimeout(150);
     const back = await p.evaluate(() => { const log = JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_log') || '{}'); const ks = Object.keys(log).sort(); return { days: ks.length, oldest: log[ks[0]] }; });
@@ -524,12 +524,12 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     await shot(p, 'home-today-card');
     await ctx.close();
 
-    // Dark: the card is the day's rows, #242424 on #181818, and the verdict reads mint rather than the light green.
+    // Dark: the card is the day's rows, #1A1B22 on #0F1015, and the verdict reads mint rather than the light green.
     const d = await H.openProgram(browser, { prog: prog(), dark: true, seed: { _hab_cfg: CFG_ON } });
     const dk = await d.p.evaluate(() => { const c = document.querySelector('.today-card'); const s = getComputedStyle(c);
       return { card: s.backgroundColor, page: getComputedStyle(document.body).backgroundColor, v: getComputedStyle(c.querySelector('.today-v')).color }; });
-    t.check('dark: the card is #242424 on #181818 and the verdict is legible on it',
-      dk.card === 'rgb(36, 36, 36)' && dk.page === 'rgb(24, 24, 24)' && dk.v !== dk.card, JSON.stringify(dk));
+    t.check('dark: the card is #1A1B22 on #0F1015 and the verdict is legible on it',
+      dk.card === 'rgb(26, 27, 34)' && dk.page === 'rgb(15, 16, 21)' && dk.v !== dk.card, JSON.stringify(dk));
     await d.ctx.close();
 
     // The narrowest phone: nothing clipped and no sideways scroll, with the longest habit name on the roster.

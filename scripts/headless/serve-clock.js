@@ -374,7 +374,7 @@ const view = p => p.evaluate(() => {
     t.check('Guided: at 30 s left (rest written 150 s) the cue shows, the door is gone and the list\'s block stays hidden', v.latched && v.gcue === 'Knees over the middle toes' && !v.door && !v.box, JSON.stringify(v));
     const gpos = await p.evaluate(() => { const n = document.getElementById('timerNext').getBoundingClientRect(), c = document.getElementById('timerCue').getBoundingClientRect(), cs = getComputedStyle(document.getElementById('timerCue'));
       return { under: c.top >= n.bottom - 1, w: c.width > 0, bw: cs.borderLeftWidth, bc: cs.borderLeftColor, col: cs.color, fs: cs.fontSize }; });
-    t.check('Guided: the cue sits under the Next line with the 3 px clay bar and 15 px ink text', gpos.under && gpos.w && gpos.bw === '3px' && gpos.bc === 'rgb(199, 85, 47)' && gpos.col !== 'rgb(255, 255, 255)' && gpos.fs === '15px', JSON.stringify(gpos));
+    t.check('Guided: the cue sits under the Next line with the 3 px clay bar and 15 px ink text', gpos.under && gpos.w && gpos.bw === '3px' && gpos.bc === 'rgb(255, 165, 82)' && gpos.col !== 'rgb(255, 255, 255)' && gpos.fs === '15px', JSON.stringify(gpos));
     await p.screenshot({ path: path.join(out, 'serve-clock-guided-390.png') });
     await p.evaluate(() => addTimerSeconds(15));
     await wait(p, 500);
@@ -564,7 +564,7 @@ const view = p => p.evaluate(() => {
       const m = await p.evaluate(() => { const ov = document.getElementById('timerOverlay'), c = document.getElementById('timerCue'), b = c.getBoundingClientRect(), o = ov.getBoundingClientRect(), cs = getComputedStyle(c);
         return { shown: !c.hidden, r: b.right, w: innerWidth, sw: document.documentElement.scrollWidth, osw: ov.scrollWidth, ow: ov.clientWidth, col: cs.color, bar: cs.borderLeftColor, text: c.textContent, bottom: b.bottom - o.top + ov.scrollTop, sh: ov.scrollHeight }; });
       t.check('Guided 320x568' + (dark ? ' dark' : '') + ': the cue shows whole, with no sideways scroll, inside the overlay\'s scroll', m.shown && m.text === 'Exhale as you turn' && m.r <= m.w && m.sw <= m.w && m.osw <= m.ow && m.bottom <= m.sh, JSON.stringify(m));
-      if (dark) t.check('Guided dark: the cue is light text with the clay bar', m.col !== 'rgb(0, 0, 0)' && m.bar === 'rgb(199, 85, 47)', JSON.stringify(m));
+      if (dark) t.check('Guided dark: the cue is light text with the clay bar', m.col !== 'rgb(0, 0, 0)' && m.bar === 'rgb(255, 165, 82)', JSON.stringify(m));
       await p.screenshot({ path: path.join(out, 'serve-clock-guided-320' + (dark ? '-dark' : '') + '.png') });
       await ctx.close();
     }

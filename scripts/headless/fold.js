@@ -51,8 +51,9 @@ const card = nm => `[...document.querySelectorAll('#day-view .checklist-item')].
     C.check(`${kind}: the head stays put — same height, same name size, same place, the numeral where it was`,
       open.mainH === shut.mainH && open.nameSize === shut.nameSize && open.nameLeft === shut.nameLeft && open.numLeft === shut.numLeft,
       JSON.stringify({ shut: [shut.mainH, shut.nameSize, shut.nameLeft, shut.numLeft], open: [open.mainH, open.nameSize, open.nameLeft, open.numLeft] }));
-    C.check(`${kind}: the green fades in behind the row and the chevron turns over`,
-      shut.green === 0 && mid.green > 0 && mid.green < 100 && open.green === 100 && /matrix\(-1/.test(open.turn) && open.turn !== shut.turn,
+    // redesign stage 1 (2026-12-08): an open card stays the white card (--head-green is 0 in every state); only the chevron turns over.
+    C.check(`${kind}: the head stays white (no green layer) and the chevron turns over`,
+      shut.green === 0 && mid.green === 0 && open.green === 0 && /matrix\(-1/.test(open.turn) && open.turn !== shut.turn,
       JSON.stringify({ green: [shut.green, mid.green, open.green], turn: open.turn }));
     C.check(`${kind}: once open, nothing is left behind (no pinned height, no folding class)`,
       !open.style && !/folding|closing/.test(open.cls) && !open.cls.includes('collapsed'), JSON.stringify([open.cls, open.style]));

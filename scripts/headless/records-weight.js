@@ -12,9 +12,9 @@ const DAY = 86400000;
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');   // the LOCAL calendar day
 const day = n => ymd(new Date(Date.now() - n * DAY));
 
-const GREEN = 'rgb(14, 74, 54)', GREEN_DARK = 'rgb(109, 190, 149)', RING = 'rgb(138, 131, 120)', FIELD = 'rgb(168, 159, 146)';
-const CLAYS = ['rgb(199, 85, 47)', 'rgb(224, 107, 67)', 'rgb(181, 70, 31)', 'rgb(194, 81, 44)'];
-const CLAY_INK = 'rgb(181, 70, 31)', MINT = 'rgb(109, 190, 149)';
+const GREEN = 'rgb(23, 23, 28)', GREEN_DARK = 'rgb(241, 242, 245)', RING = 'rgb(139, 143, 154)', FIELD = 'rgb(154, 158, 169)';
+const CLAYS = ['rgb(255, 165, 82)', 'rgb(255, 184, 112)', 'rgb(180, 70, 12)', 'rgb(255, 165, 82)'];
+const CLAY_INK = 'rgb(180, 70, 12)', MINT = 'rgb(241, 242, 245)';
 
 // The seeds. Three squat estimates and one split squat, four body weights (the last 79.8): the best lift is 104, the ratio 1.30.
 const SQUAT = [
@@ -101,7 +101,7 @@ const COVER = `(() => {
         old: ['.ceil-hero', '.ceil-card', '.ceil-gain', '.ceil-big'].filter(s => document.querySelector('#screen-ceiling ' + s)) };
     });
     t.check('Records cover: green (the hero gradient), white text, a Space Mono eyebrow in capitals with a 7 px mint dot',
-      look.bg === 'radial-gradient(' && look.color === 'rgb(255, 255, 255)' && /Space Mono/.test(look.kickFont) && look.kickCaps === 'uppercase' && look.dot[0] === '7px' && look.dot[1] === '7px' && look.dot[2] === 'rgb(109, 190, 149)', JSON.stringify(look));
+      look.bg === 'radial-gradient(' && look.color === 'rgb(255, 255, 255)' && /Space Mono/.test(look.kickFont) && look.kickCaps === 'uppercase' && look.dot[0] === '7px' && look.dot[1] === '7px' && look.dot[2] === 'rgb(241, 242, 245)', JSON.stringify(look));
     t.check('Records cover: the title is Barlow Condensed 900 capitals, 28 to 36 px, an <h1>',
       look.titleTag === 'H1' && look.titleSize >= 28 && look.titleSize <= 36 && look.titleWeight === '900' && look.titleCaps === 'uppercase' && /Barlow Condensed/.test(look.titleFont), JSON.stringify([look.titleTag, look.titleSize, look.titleWeight, look.titleFont]));
     t.check('Records cover: values in Barlow Condensed 900 over Space Mono captions, a hairline above', /Barlow Condensed/.test(look.valFont) && look.valWeight === '900' && /Space Mono/.test(look.capFont) && look.hair[0] === '1px', JSON.stringify([look.valFont, look.valWeight, look.capFont, look.hair]));
@@ -209,7 +209,7 @@ const COVER = `(() => {
         chevron: af.content + '|' + (af.webkitMaskImage || af.maskImage || '').slice(0, 8), onclick: row.getAttribute('onclick'), rowH: Math.round(row.getBoundingClientRect().height), n: document.querySelectorAll('#ceil-body .ceil-due').length, wait: !!b.querySelector('.ceil-due-wait') };
     });
     t.check('Retest: one banner, the label "Due for a retest" in clay on the paper, the sentence in ink, the words unchanged',
-      !!r && r.n === 1 && r.label === 'Due for a retest' && r.labelColor === CLAY_INK && /Space Mon/.test(r.labelFont) && /^You are at the end of a block\. Retest this lift and the next one starts from a real number\. Warm up properly, then one hard set — stop when the last rep is a true grind\.$/.test(r.sentence) && r.sentenceColor === 'rgb(26, 26, 26)', JSON.stringify(r));
+      !!r && r.n === 1 && r.label === 'Due for a retest' && r.labelColor === CLAY_INK && /Space Mon/.test(r.labelFont) && /^You are at the end of a block\. Retest this lift and the next one starts from a real number\. Warm up properly, then one hard set — stop when the last rep is a true grind\.$/.test(r.sentence) && r.sentenceColor === 'rgb(23, 23, 28)', JSON.stringify(r));
     t.check('Retest: the day\'s banner recipe (a white full-width row, a 4 px stripe in the clay that asks, square corners, no box)', !!r && r.bg === 'rgb(255, 255, 255)' && /rgb\(194, 81, 44\).*inset|inset.*rgb\(194, 81, 44\)/.test(r.shadow) && /4px/.test(r.shadow) && r.radius === '0px' && r.full, JSON.stringify([r && r.bg, r && r.shadow, r && r.radius, r && r.full]));
     t.check('Retest: the lift, its record, and the action "Test 5RM" as the green Barlow Condensed link with the chevron (no arrow glyph), 44 px or more',
       !!r && r.name === 'Barbell Back Squat' && /^92 kg · logged 6 weeks ago$/.test(r.meta) && r.action === 'Test 5RM' && r.actionColor === GREEN && /Barlow Condensed/.test(r.actionFont) && r.actionWeight === '700' && r.actionCaps === 'uppercase' && /^"".*url|^"".*image/.test(r.chevron) && r.rowH >= 44, JSON.stringify(r));
@@ -369,7 +369,7 @@ const COVER = `(() => {
     });
     if (want) {
       t.check(`New best band (${label}): a green band that is the cover's foot, a mint eyebrow with a dot, "6 kg over your last best" in 44 px Barlow Condensed capitals`,
-        !!b && b.eyebrow === 'New best' && b.eyeColor === MINT && /Space Mon/.test(b.eyeFont) && b.dot === 'rgb(109, 190, 149)' && b.text === '6 kg over your last best' && /Barlow Condensed/.test(b.textFont) && b.textWeight === '900' && b.textSize === '44px'
+        !!b && b.eyebrow === 'New best' && b.eyeColor === MINT && /Space Mon/.test(b.eyeFont) && b.dot === 'rgb(241, 242, 245)' && b.text === '6 kg over your last best' && /Barlow Condensed/.test(b.textFont) && b.textWeight === '900' && b.textSize === '44px'
           && b.bg === 'radial-gradient(' && b.color === 'rgb(255, 255, 255)' && b.touches && b.first, JSON.stringify(b));
       await shot(p, 'lift-newbest');
     } else t.check(`New best band (${label}): none`, b === null, JSON.stringify(b));
@@ -401,7 +401,7 @@ const COVER = `(() => {
       wt.input === `48px|1px|${FIELD}|10px|rgb(255, 255, 255)|16px|center|Barlow|500` && wt.ph === 'kg' && wt.btn === 'BTN|rgb(255, 255, 255)|8px|"Barlow Condensed"|700|uppercase' && wt.btnH >= 44 && wt.btnText === 'Weigh in', JSON.stringify(wt));
     t.check('Body weight: the order is today\'s weight, the range chips, the chart, "Every reading", the readings, the note, Delete all', wt.sibs.join(' ') === 'wt-entry wt-chips ceil-chartwrap prog-sec ceil-rows ceil-note wt-clear', wt.sibs.join(' '));
     const chart = await p.evaluate(() => { const svg = document.querySelector('#wt-body .ceil-chart'), comp = e => getComputedStyle(e);
-      return { dots: [...svg.querySelectorAll('circle')].map(e => comp(e).fill), line: comp(svg.querySelector('polyline')).stroke, axes: [...svg.querySelectorAll('.ceil-axis')].map(e => comp(e).stroke), clay: [...svg.children].some(e => ['rgb(199, 85, 47)', 'rgb(224, 107, 67)'].includes(comp(e).fill) || ['rgb(199, 85, 47)', 'rgb(224, 107, 67)'].includes(comp(e).stroke)) }; });
+      return { dots: [...svg.querySelectorAll('circle')].map(e => comp(e).fill), line: comp(svg.querySelector('polyline')).stroke, axes: [...svg.querySelectorAll('.ceil-axis')].map(e => comp(e).stroke), clay: [...svg.children].some(e => ['rgb(255, 165, 82)', 'rgb(255, 184, 112)'].includes(comp(e).fill) || ['rgb(255, 165, 82)', 'rgb(255, 184, 112)'].includes(comp(e).stroke)) }; });
     t.check('Body weight chart: the 7-day average line green, every raw dot green (they were clay), axes grey, no clay', chart.dots.length >= 2 && chart.dots.every(d => d === GREEN) && chart.line === GREEN && chart.axes.every(a => a === RING) && !chart.clay, JSON.stringify(chart));
     const rows = await p.evaluate(() => [...document.querySelectorAll('#wt-body .wt-row')].map(r => [r.querySelector('.wt-row-d').textContent, r.querySelector('b').textContent, Math.round(r.getBoundingClientRect().height), getComputedStyle(r).borderTopWidth, r.querySelector('.wt-del').getAttribute('aria-label')]));
     t.check('Body weight: "Every reading" is a green section title and the readings are paper rows, newest first, each with a ✕', (await p.evaluate(() => document.querySelector('#wt-body .prog-sec').textContent)) === 'Every reading' && rows.length === 5 && rows.map(r => r[1]).join() === '79.6 kg,80 kg,80.2 kg,80.6 kg,81.4 kg' && rows.every(r => r[2] >= 64 && r[4] === 'Delete this reading') && rows[0][3] === '0px' && rows[1][3] === '1px', JSON.stringify(rows));
@@ -552,10 +552,10 @@ const COVER = `(() => {
     const { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, dark: true, seed: Object.assign({ _ceil_best: { lift: 'Barbell Back Squat', kg: 104, prev: 98, d: day(2), t: Date.now() - 2 * DAY, i: 0 } }, NUM) });
     await p.evaluate("renderCeilingLift('Barbell Back Squat')"); await p.waitForTimeout(400);
     const d = await p.evaluate(() => { const svg = document.querySelector('#ceil-body .ceil-chart'), cs = e => getComputedStyle(e); return { dots: [...svg.querySelectorAll('circle')].map(e => cs(e).fill), sec: cs(document.querySelector('#ceil-body .prog-sec')).color, bg: cs(document.body).backgroundColor, cover: cs(document.querySelector('#screen-ceiling .ceil-head')).backgroundImage.slice(0, 16) }; });
-    t.check('dark: the chart dots and the section title are the dark green, the cover is the dark gradient on the dark paper', d.dots.every(x => x === GREEN_DARK) && d.sec === GREEN_DARK && d.bg === 'rgb(24, 24, 24)' && d.cover === 'radial-gradient(', JSON.stringify(d));
+    t.check('dark: the chart dots and the section title are the dark green, the cover is the dark gradient on the dark paper', d.dots.every(x => x === GREEN_DARK) && d.sec === GREEN_DARK && d.bg === 'rgb(15, 16, 21)' && d.cover === 'radial-gradient(', JSON.stringify(d));
     await p.evaluate("goTo('weight')"); await p.waitForTimeout(350);
     const chips = await p.evaluate(() => [...document.querySelectorAll('#wt-body .wt-chip')].map(b => [b.getAttribute('aria-pressed'), getComputedStyle(b).backgroundColor]));
-    t.check('dark: the selected range chip is the dark mode\'s selected green (--mark), the others the dark row', chips[1][0] === 'true' && chips[1][1] === 'rgb(27, 114, 84)' && chips[0][1] === 'rgb(36, 36, 36)', JSON.stringify(chips));
+    t.check('dark: the selected range chip is the dark mode\'s selected green (--mark), the others the dark row', chips[1][0] === 'true' && chips[1][1] === 'rgb(241, 242, 245)' && chips[0][1] === 'rgb(26, 27, 34)', JSON.stringify(chips));
     await ctx.close();
   }
 

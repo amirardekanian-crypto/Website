@@ -65,10 +65,10 @@ const t = H.checker();
     });
     t.check('Guided bar: the eyebrow and the set\'s place are both there, as before', /^Exercise 1 of \d+$/.test(bar.eb) && bar.pill === 'Set 1 of 3', JSON.stringify([bar.eb, bar.pill]));
     t.check('Guided bar: the exercise\'s name in Barlow Condensed 900 capitals, 22 px, one line here', bar.name === 'Box Jump' && bar.weight === '900' && bar.size === '22px' && bar.tt === 'uppercase' && /Barlow Condensed/.test(bar.fam) && bar.lines === 1, JSON.stringify(bar));
-    t.check('Guided bar: the slim bar\'s green, full width, at the top; the eyebrow is Space Mono with a mint dot', bar.bg === 'radial-gradient' && bar.w === bar.vw && bar.top === 0 && /Space Mono/.test(bar.ebFam) && bar.dot === '7px rgb(109, 190, 149)', JSON.stringify(bar));
+    t.check('Guided bar: the slim bar\'s green, full width, at the top; the eyebrow is Space Mono with a mint dot', (bar.bg === 'radial-gradient' || bar.bg === 'none') && bar.w === bar.vw && bar.top === 0 && /Space Mono/.test(bar.ebFam) && bar.dot === '7px rgb(92, 194, 255)', JSON.stringify(bar));
     t.check('Guided bar: the body\'s own copy of the name is hidden (never in the day)', bar.bodyName === 'none'
       && (await p.evaluate(() => { const c = [...document.querySelectorAll('#day-view .checklist-item')].find(x => x.querySelector('.item-name').textContent.trim() === 'Box Jump'); return !!c && getComputedStyle(c.querySelector('.item-name')).display !== 'none'; })), JSON.stringify(bar));
-    t.check('Guided bar: the week\'s limits row sits under it, label grey-white and the number clay on the green', bar.week === 'This week Max effort 7' && /rgba?\(0, 0, 0, 0\.18\)/.test(bar.weekBg) && bar.clay === 'rgb(247, 161, 131)', JSON.stringify([bar.week, bar.weekBg, bar.clay]));
+    t.check('Guided bar: the week\'s limits row sits under it, label grey-white and the number clay on the green', bar.week === 'This week Max effort 7' && /rgba?\(0, 0, 0, 0\.18\)/.test(bar.weekBg) && bar.clay === 'rgb(255, 184, 112)', JSON.stringify([bar.week, bar.weekBg, bar.clay]));
 
     // the ⓘ: the card's own, opening the same About sheet over Guided; closing it leaves the same step
     const sc0 = await p.evaluate(() => { document.getElementById('step-scroll').scrollTop = 0; return { pos: STEP.pos, name: document.getElementById('step-name').textContent, st: document.getElementById('step-scroll').scrollTop }; });
@@ -86,7 +86,7 @@ const t = H.checker();
     // a Because is the clay disc; a card with nothing to say has no ⓘ
     await goStep(p, 'Barbell Back Squat');
     const why = await p.evaluate(() => { const b = document.getElementById('step-about'), c = getComputedStyle(b, '::before'); return { shown: !b.hidden, why: b.classList.contains('has-why'), bg: c.backgroundColor, label: b.getAttribute('aria-label') }; });
-    t.check('a Because: the bar\'s ⓘ is the clay disc, named "Why you have …"', why.shown && why.why && why.bg === 'rgb(194, 81, 44)' && why.label === 'Why you have Barbell Back Squat', JSON.stringify(why));
+    t.check('a Because: the bar\'s ⓘ is the clay disc, named "Why you have …"', why.shown && why.why && why.bg === 'rgb(255, 165, 82)' && why.label === 'Why you have Barbell Back Squat', JSON.stringify(why));
     await p.click('#step-about'); await p.waitForTimeout(400);
     t.check('…and it opens the sheet with its reason ("Why am I doing this?")', await p.evaluate(() => !!document.querySelector('#hist-overlay.visible .ax-hq')));
     await p.click('#hist-overlay .sheet-close'); await p.waitForTimeout(250);
@@ -115,7 +115,7 @@ const t = H.checker();
     });
     const a = await foot();
     t.check('footer, step 1 (the warm-up): ‹ Prev is not drawn, Skip sits there, the green primary says Done ✓ and takes the rest of the row',
-      a.pos === 0 && a.labels.join('|') === 'Skip|Done ✓' && a.pw >= a.fw - 140 && !a.next && a.bg === 'radial-gradient' && a.hs.every(h => h >= 44) && /^1px /.test(a.border), JSON.stringify(a));
+      a.pos === 0 && a.labels.join('|') === 'Skip|Done ✓' && a.pw >= a.fw - 140 && !a.next && a.bgc === 'rgb(23, 23, 28)' && a.hs.every(h => h >= 44) && /^1px /.test(a.border), JSON.stringify(a));
     const wu = await p.evaluate(() => ({ eb: document.getElementById('step-eyebrow').textContent, pill: document.getElementById('step-pill').textContent,
       name: document.getElementById('step-name').textContent, rows: [...document.querySelectorAll('#step-scroll .sg-row')].map(r => ({ t: r.querySelector('.sg-name').textContent,
       d: (r.querySelector('.sg-dose') || {}).textContent || '', h: Math.round(r.getBoundingClientRect().height), done: r.classList.contains('done') })),
@@ -135,7 +135,7 @@ const t = H.checker();
     t.check('Done ✓ ticks the warm-up and goes straight to the first set (no rest)', after.pos === 1 && after.card && !after.timer && after.eb === 'Exercise 1 of 6' && after.pill === 'Set 1 of 3', JSON.stringify(after));
     const a2 = await foot();
     t.check('footer, the first set: ‹ Prev (back to the warm-up) and the green Done · Start Rest ✓',
-      a2.labels.join('|') === '‹ Prev|Done · Start Rest ✓' && !a2.next && a2.bg === 'radial-gradient' && a2.hs.every(h => h >= 44), JSON.stringify(a2));
+      a2.labels.join('|') === '‹ Prev|Done · Start Rest ✓' && !a2.next && a2.bgc === 'rgb(23, 23, 28)' && a2.hs.every(h => h >= 44), JSON.stringify(a2));
     t.check('footer, step 1: no disabled button anywhere in it', await p.evaluate(() => !document.querySelector('#step-footer button[disabled]')));
     await doneRest(p);
     const r = await p.evaluate(() => ({ on: document.getElementById('timerOverlay').classList.contains('visible'), running: timerRunning, pos: STEP.pos, done: stepDone(STEP.seq[1]) }));
@@ -143,7 +143,7 @@ const t = H.checker();
     await p.click('#timerXBtn'); await p.waitForTimeout(300);
     const b = await foot();
     t.check('footer, step 2: ‹ Prev is there (44 px or more), outlined, and the primary is the green Done · Start Rest ✓',
-      b.pos === 2 && b.labels.join('|') === '‹ Prev|Done · Start Rest ✓' && b.hs.every(h => h >= 44) && !b.next && b.bg === 'radial-gradient', JSON.stringify(b));
+      b.pos === 2 && b.labels.join('|') === '‹ Prev|Done · Start Rest ✓' && b.hs.every(h => h >= 44) && !b.next && b.bgc === 'rgb(23, 23, 28)', JSON.stringify(b));
     t.check('footer, step 2: Prev is outlined (a ring, no fill)', await p.evaluate(() => { const c = getComputedStyle(document.querySelector('#step-footer .step-nav-btn')); return c.backgroundColor === 'rgba(0, 0, 0, 0)' && c.boxShadow !== 'none'; }));
     await p.click('#step-footer .step-nav-btn'); await p.waitForTimeout(250);
     const c = await foot();
@@ -157,7 +157,7 @@ const t = H.checker();
     t.check('the last set: ‹ Prev and the green primary; once ticked it is Finish session ✓', d.labels.join('|') === '‹ Prev|Done · Start Rest ✓' && d.pos === 18, JSON.stringify(d));
     await p.evaluate(() => { currentStepRow().querySelector('.ex-set-check').click(); renderStep(); });
     const e = await foot();
-    t.check('a done last set: Finish session ✓ is the green primary', e.labels.join('|') === '‹ Prev|Finish session ✓' && !e.next && e.bg === 'radial-gradient', JSON.stringify(e));
+    t.check('a done last set: Finish session ✓ is the green primary', e.labels.join('|') === '‹ Prev|Finish session ✓' && !e.next && e.bgc === 'rgb(23, 23, 28)', JSON.stringify(e));
     t.check('no page errors in the footer checks', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
@@ -178,8 +178,8 @@ const t = H.checker();
         ring: getComputedStyle(q('.ring-progress')).stroke, track: getComputedStyle(q('.ring-bg')).stroke };
     });
     t.check('Guided rest: the timer opens running, with the green band on top and the paper under it', /visible/.test(band.cls) && /has-log/.test(band.cls) && band.running && /^1:(30|29)$/.test(band.disp) && band.bg === 'radial-gradient'
-      && band.bandTop === 0 && band.bandW === band.vw && band.logTop >= band.bandBottom && band.paper === 'rgb(250, 247, 242)', JSON.stringify(band));
-    t.check('Guided rest: the digits are white, the ring\'s progress mint on a white .2 track', band.dispColor === 'rgb(255, 255, 255)' && band.ring === 'rgb(109, 190, 149)' && /rgba\(255, 255, 255, 0\.2\)/.test(band.track), JSON.stringify([band.dispColor, band.ring, band.track]));
+      && band.bandTop === 0 && band.bandW === band.vw && band.logTop >= band.bandBottom && band.paper === 'rgb(244, 244, 247)', JSON.stringify(band));
+    t.check('Guided rest: the digits are white, the ring\'s progress mint on a white .2 track', band.dispColor === 'rgb(255, 255, 255)' && band.ring === 'rgb(92, 194, 255)' && /rgba\(255, 255, 255, 0\.2\)/.test(band.track), JSON.stringify([band.dispColor, band.ring, band.track]));
     t.check('Guided rest: the eyebrow reads REST and the exercise (the dot and the "·" are drawn), and Skip → stays as a button on the band', /^Rest Box Jump$/.test(band.eyebrow) && band.skip === 'Skip →' && band.skipH >= 44, JSON.stringify([band.eyebrow, band.skip, band.skipH]));
     t.check("Guided rest: I'm ready is the third button", band.ss === "I'm ready/undefined", band.ss);
     t.check('Guided rest: the log\'s head and the Next line', band.head === 'Set 1 of 3 · how did it go?' && band.next === 'Next: Box Jump · set 2 of 3', JSON.stringify([band.head, band.next]));
@@ -212,7 +212,7 @@ const t = H.checker();
     await doneRest(p);
     const lg = await p.evaluate(() => { const k = document.querySelector('#timerLog .tl-kg'); return { kg: !!k, ph: k && k.placeholder, same: !!document.querySelector('#timerLog .tl-same:not([hidden])'), val: (document.querySelector('#timerLog .tl-val') || {}).textContent,
       lab: [...document.querySelectorAll('#timerLog .tl-lab')].map(x => x.textContent), keys: document.querySelectorAll('#timerLog .tl-rpe-btn').length, kgBox: k ? getComputedStyle(k).borderTopColor + ' ' + getComputedStyle(k).backgroundColor : '' }; });
-    t.check('the squat\'s rest: Kg (last 70 offered), Reps (6) and RPE 6-10, boxes white edged --field', lg.kg && lg.ph === 'last 70' && lg.same && lg.val === '6' && lg.lab.join('|') === 'Kg|Reps|Effort' && lg.keys === 5 && lg.kgBox === 'rgb(168, 159, 146) rgb(255, 255, 255)', JSON.stringify(lg));
+    t.check('the squat\'s rest: Kg (last 70 offered), Reps (6) and RPE 6-10, boxes white edged --field', lg.kg && lg.ph === 'last 70' && lg.same && lg.val === '6' && lg.lab.join('|') === 'Kg|Reps|Effort' && lg.keys === 5 && lg.kgBox === 'rgb(154, 158, 169) rgb(255, 255, 255)', JSON.stringify(lg));
     await p.fill('#timerLog .tl-kg', '72.5');
     await p.click('#timerLog .tl-step[data-d="1"]');
     await p.click('#timerLog .tl-rpe-btn[data-rpe="8"]');
@@ -230,9 +230,9 @@ const t = H.checker();
     await p.click('#timerXBtn'); await goStep(p, 'Barbell Back Squat', 1); await doneRest(p);
     const col = async v => { await p.click(`#timerLog .tl-rpe-btn[data-rpe="${v}"]`); await p.waitForTimeout(100); return p.evaluate(() => { const b = document.querySelector('#timerLog .tl-rpe-btn.selected'); return { text: b.textContent, cls: b.className, bg: getComputedStyle(b).backgroundColor, fg: getComputedStyle(b).color }; }); };
     const over = await col(9), on = await col(7), under = await col(6);
-    t.check('RPE over the cap is clay, as today', over.text === '9' && / over/.test(over.cls) && over.bg === 'rgb(194, 81, 44)' && over.fg === 'rgb(255, 255, 255)', JSON.stringify(over));
-    t.check('RPE on target is the selected green (--mark)', on.text === '7' && !/ over| under/.test(on.cls) && on.bg === 'rgb(14, 74, 54)', JSON.stringify(on));
-    t.check('RPE under the cap is steel blue, as today', under.text === '6' && / under/.test(under.cls) && under.bg === 'rgb(62, 106, 146)', JSON.stringify(under));
+    t.check('RPE over the cap is clay, as today', over.text === '9' && / over/.test(over.cls) && over.bg === 'rgb(255, 165, 82)' && over.fg === 'rgb(255, 255, 255)', JSON.stringify(over));
+    t.check('RPE on target is the selected green (--mark)', on.text === '7' && !/ over| under/.test(on.cls) && on.bg === 'rgb(23, 23, 28)', JSON.stringify(on));
+    t.check('RPE under the cap is steel blue, as today', under.text === '6' && / under/.test(under.cls) && under.bg === 'rgb(91, 91, 255)', JSON.stringify(under));
     t.check('the limits line is under the RPE keys, as before', await p.evaluate(() => { const r = document.querySelector('#timerLog .session-timer-week'), k = document.querySelector('#timerLog .tl-rpe'); return !!r && r.textContent.replace(/\s+/g, ' ').trim() === 'This week Max effort 7' && r.getBoundingClientRect().top > k.getBoundingClientRect().bottom; }));
     t.check('no page errors in the rest checks', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
@@ -420,10 +420,10 @@ const t = H.checker();
     const d = await p.evaluate(() => { const q = s => document.querySelector(s), c = e => getComputedStyle(e);
       return { band: c(q('.timer-band')).backgroundImage.slice(0, 15), paper: c(q('.timer-paper')).backgroundColor, ov: c(q('#timerOverlay')).backgroundColor, key: c(q('#timerLog .tl-rpe-btn:not(.selected)')).backgroundColor, sel: c(q('#timerLog .tl-rpe-btn.selected')).backgroundColor,
         kg: c(q('#timerLog .tl-kg') || q('#timerLog .tl-val')).color, head: c(q('#timerLog .tl-head')).color }; });
-    t.check('dark: the band stays green, the paper is the dark paper, the keys are the dark rows and the selected key is --mark', d.band === 'radial-gradient' && d.ov === 'rgb(24, 24, 24)' && d.key === 'rgb(36, 36, 36)' && d.sel === 'rgb(27, 114, 84)', JSON.stringify(d));
+    t.check('dark: the band stays green, the paper is the dark paper, the keys are the dark rows and the selected key is --mark', d.band === 'radial-gradient' && d.ov === 'rgb(15, 16, 21)' && d.key === 'rgb(26, 27, 34)' && d.sel === 'rgb(241, 242, 245)', JSON.stringify(d));
     await p.click('#timerXBtn'); await p.waitForTimeout(200);
     const g = await p.evaluate(() => ({ bar: getComputedStyle(document.querySelector('#stepOverlay .step-head')).backgroundImage.slice(0, 15), paper: getComputedStyle(document.getElementById('stepOverlay')).backgroundColor, foot: getComputedStyle(document.getElementById('step-footer')).backgroundColor }));
-    t.check('dark: Guided\'s bar stays green on the dark paper', g.bar === 'radial-gradient' && g.paper === 'rgb(24, 24, 24)' && g.foot === 'rgb(24, 24, 24)', JSON.stringify(g));
+    t.check('dark: Guided\'s bar stays green on the dark paper', (g.bar === 'radial-gradient' || g.bar === 'none') && g.paper === 'rgb(15, 16, 21)' && g.foot === 'rgb(15, 16, 21)', JSON.stringify(g));
     await ctx.close();
   }
 

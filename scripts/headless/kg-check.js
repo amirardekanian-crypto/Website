@@ -35,7 +35,7 @@ const state = p => p.evaluate(() => {
     const a = await state(p);
     C.check('600 kg on a lift last done at 80: the first tap does not tick, it arms the tick (clay ring) and asks', !/✓/.test(a.sets.split(' ')[0]) && a.armed
       && /600 kg\? That's far above your numbers for this lift\. Tap ✓ again to keep it\./.test(a.toast), JSON.stringify(a));
-    C.check('the ring is clay', await p.evaluate(() => getComputedStyle(document.querySelector('#sq .ex-set-check.kg-armed'), '::before').borderTopColor) === 'rgb(199, 85, 47)');
+    C.check('the ring is red (the armed state, --danger)', await p.evaluate(() => getComputedStyle(document.querySelector('#sq .ex-set-check.kg-armed'), '::before').borderTopColor) === 'rgb(217, 45, 32)');
     await p.click(`${row(0)} .ex-set-check`); await p.waitForTimeout(250);
     const b = await state(p);
     C.check('a second tap within 4 s keeps it: ticked, the note box goes', b.sets.split(' ')[0] === '600✓' && !b.armed && !/far above/.test(b.toast), JSON.stringify(b));

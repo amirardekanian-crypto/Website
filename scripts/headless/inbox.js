@@ -95,7 +95,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     });
     C.check('the tray is a button beside the initials, left of them, level with them', t.on && t.tag === 'BUTTON' && t.right <= t.aLeft && Math.abs(t.top - t.aTop) < 2 && t.svg, JSON.stringify(t));
     C.check('…40 px drawn, and its tap target is 44', t.w === 40 && t.h === 40 && await p.evaluate(() => { const s = getComputedStyle(document.getElementById('global-inbox'), '::after'); return parseFloat(s.top) <= -2 || s.inset.indexOf('-2px') >= 0; }), t.w + 'x' + t.h);
-    C.check('…the count is the rows newer than the last time it was opened: nine, in clay (the one accent)', t.n === '9' && t.bg === 'rgb(194, 81, 44)' && t.label === 'Inbox, 9 new', t.n + ' ' + t.bg + ' ' + t.label);
+    C.check('…the count is the rows newer than the last time it was opened: nine, in clay (the one accent)', t.n === '9' && t.bg === 'rgb(255, 165, 82)' && t.label === 'Inbox, 9 new', t.n + ' ' + t.bg + ' ' + t.label);
     const asks = await calls(p, 'get_inbox');
     C.check('…get_inbox was asked once when the app opened, with no since on a phone that never opened it', asks.length === 1 && asks[0].p_since === null, JSON.stringify(asks));
     C.check('…and the Bell\'s own refresh asks nothing more within 20 seconds (no fast poll)', await p.evaluate(async () => { const before = window.__STUB.params.filter(x => x[0] === 'get_inbox').length; inboxBoot(); await new Promise(r => setTimeout(r, 300)); return window.__STUB.params.filter(x => x[0] === 'get_inbox').length === before; }));
@@ -358,7 +358,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     await p.waitForTimeout(600);
     const v1 = await calls(p, 'crew_vote');
     const css = await p.evaluate(() => { const b = document.querySelector('.cr-half[data-side="b"]'), c = getComputedStyle(b); return { bc: c.borderTopColor, bg: c.backgroundColor, ids: b.querySelectorAll('.cr-fl').length, a: document.querySelector('.cr-half[data-side="a"]').classList.contains('is-mine') }; });
-    C.check('…crew_vote went with side b, the half is outlined in clay and tinted, and my face joined it', v1.length === 1 && v1[0].p_side === 'b' && css.bc === 'rgb(199, 85, 47)' && /rgba\(199, 85, 47/.test(css.bg) && css.ids === 2 && !css.a, JSON.stringify([v1, css]));
+    C.check('…crew_vote went with side b, the half is outlined in clay and tinted, and my face joined it', v1.length === 1 && v1[0].p_side === 'b' && css.bc === 'rgb(255, 165, 82)' && /rgba\(199, 85, 47/.test(css.bg) && css.ids === 2 && !css.a, JSON.stringify([v1, css]));
     await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(100);
     await p.screenshot({ path: path.join(OUT, 'toss-voted.png') });
     await p.evaluate(() => document.querySelector('.cr-half[data-side="a"]').click()); await p.waitForTimeout(600);
@@ -487,7 +487,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
         bw: c.borderLeftWidth, bc: c.borderLeftColor, pin: !!post.querySelector('.cr-pin') };
     });
     C.check('Amir\'s answer wears the question above it: MINA ASKED, the question, then his words', s.has && s.e === 'MINA ASKED' && s.p === 'How often should I deload?' && s.before && s.body === 'Every fifth week, or sooner if your sleep is bad.', JSON.stringify(s));
-    C.check('…the quote has a left rule in the app\'s own mint, and the post stays pinned', s.bw === '3px' && s.bc === 'rgb(109, 190, 149)' && s.pin, s.bw + ' ' + s.bc);
+    C.check('…the quote has a left rule in the app\'s own mint, and the post stays pinned', s.bw === '3px' && s.bc === 'rgb(241, 242, 245)' && s.pin, s.bw + ' ' + s.bc);
     await p.evaluate(() => document.querySelector('#crew-body .cr-post.amir').scrollIntoView({ block: 'center' })); await p.waitForTimeout(200);
     await p.screenshot({ path: path.join(OUT, 'answer-post.png') });
     await ctx.close();

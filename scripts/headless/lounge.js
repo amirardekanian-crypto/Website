@@ -558,7 +558,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
       tileBg: getComputedStyle(document.querySelector('.pl-tiles > div')).backgroundColor, faceBg: getComputedStyle(document.querySelector('.pl-face')).backgroundColor,
       ink: getComputedStyle(document.querySelector('.pl-name')).color, paper: getComputedStyle(document.body).backgroundColor }));
     C.check('320 px, dark: nothing scrolls sideways, the long name and the tiles stay inside', n.sw <= n.w && n.name <= n.w && n.tiles, JSON.stringify(n));
-    C.check('…dark: the paper, the tiles and the ink are the dark ones', n.dark && n.tileBg !== 'rgb(255, 255, 255)' && n.ink !== 'rgb(26, 26, 26)' && n.paper !== 'rgb(250, 247, 242)', JSON.stringify(n));
+    C.check('…dark: the paper, the tiles and the ink are the dark ones', n.dark && n.tileBg !== 'rgb(255, 255, 255)' && n.ink !== 'rgb(23, 23, 28)' && n.paper !== 'rgb(244, 244, 247)', JSON.stringify(n));
     C.check('…no page errors', !p.errs.length, p.errs.join(' | '));
     await ctx.close();
   }
@@ -606,7 +606,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
     await p.evaluate(() => openPlayer('me')); await p.waitForTimeout(600);
     let l = await lone(p);
     C.check('your page: "Only you" on the comebacks row and on Trophies (its switch is off), nowhere else', l.length === 2 && l.every(x => x.t === 'Only you') && /^cb:2 comebacks/.test(l[0].where) && /^sec:Trophies · \d+$/.test(l[1].where), JSON.stringify(l));
-    C.check('…the label is small grey Space Mono, quiet', await p.evaluate(() => { const s = getComputedStyle(document.querySelector('#crewplayer-body .pl-only')); return /Space Mono/.test(s.fontFamily) && parseFloat(s.fontSize) <= 12 && s.color !== 'rgb(26, 26, 26)'; }));
+    C.check('…the label is small grey Space Mono, quiet', await p.evaluate(() => { const s = getComputedStyle(document.querySelector('#crewplayer-body .pl-only')); return /Space Mono/.test(s.fontFamily) && parseFloat(s.fontSize) <= 12 && s.color !== 'rgb(23, 23, 28)'; }));
     const note = await plain(p, '#crewplayer-body .pl-note');
     C.check('…the line stays "This is what the crew sees" and adds "Parts marked Only you stay with you."', note === 'This is what the crew sees. Parts marked Only you stay with you.', note);
     C.check('…best_lifts are sent and never drawn', !/Trap Bar/.test(await text(p, '#crewplayer-body')));
@@ -2984,7 +2984,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
     C.check('…and a tap anywhere on it opens that person\'s page (Leila\'s)', (await screenNow(a.p)) === 'screen-crewplayer' && (await a.p.evaluate(() => _playerCk)) === CK.leila);
     await a.p.evaluate(() => document.querySelector('#screen-crewplayer .nav-back').click()); await a.p.waitForTimeout(300);
     const pin = await a.p.evaluate(() => { const e = document.querySelector('.cr-post.amir .cr-pin'); if (!e) return null; const c = getComputedStyle(e); return { tag: e.tagName, bg: c.backgroundColor, bw: c.borderTopWidth, bc: c.borderTopColor, color: c.color, onclick: e.getAttribute('onclick') }; });
-    C.check('the "Pinned" label is a green outline (1 px, no fill), not a control, and not clay', !!pin && pin.tag === 'SPAN' && pin.bg === 'rgba(0, 0, 0, 0)' && pin.bw === '1px' && pin.bc === pin.color && pin.color !== 'rgb(199, 85, 47)' && !pin.onclick, JSON.stringify(pin));
+    C.check('the "Pinned" label is a green outline (1 px, no fill), not a control, and not clay', !!pin && pin.tag === 'SPAN' && pin.bg === 'rgba(0, 0, 0, 0)' && pin.bw === '1px' && pin.bc === pin.color && pin.color !== 'rgb(255, 165, 82)' && !pin.onclick, JSON.stringify(pin));
     const lf = await a.p.evaluate(() => { const b = document.querySelector('#crew-body .cr-line > button.cr-fd'); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, hit = (x, y) => { const e = document.elementFromPoint(x, y), t = e && e.closest('button'); return !!t && t.getAttribute('onclick') === b.getAttribute('onclick'); };   // the face's own target, or the name's beside it: the same door
       return { label: b.getAttribute('aria-label'), face: Math.round(b.querySelector('.cr-fl').getBoundingClientRect().width), hits: [hit(cx - 21, cy), hit(cx + 21, cy), hit(cx, cy - 21), hit(cx, cy + 21)], name: !!b.parentElement.querySelector('.cr-nb') }; });
     C.check('a moment line\'s face is a door like its name ("Mina S., their page"), 24 px drawn and a 44 px target', !!lf && lf.label === 'Mina S., their page' && lf.face === 24 && lf.hits.every(Boolean) && lf.name, JSON.stringify(lf));

@@ -37,8 +37,9 @@ function programme() {
   return P;
 }
 
-const GREEN = 'rgb(14, 74, 54)', GREEN_DARK = 'rgb(109, 190, 149)', MARK_DARK = 'rgb(27, 114, 84)', WHITE = 'rgb(255, 255, 255)', ROW_DARK = 'rgb(36, 36, 36)';
-const PAPER = 'rgb(250, 247, 242)', PAPER_DARK = 'rgb(24, 24, 24)', SAND = 'rgb(241, 236, 227)', RING = 'rgb(138, 131, 120)', CLAY_FILL = 'rgb(194, 81, 44)';
+// redesign stage 1 (2026-12-08): the app's colour set is the redesign's, so the names stay and the values are the new ones (GREEN is the accent text, now ink; MARK_DARK the made tick, now the near-white action; CLAY_FILL the orange look-here fill).
+const GREEN = 'rgb(23, 23, 28)', GREEN_DARK = 'rgb(241, 242, 245)', MARK_DARK = 'rgb(241, 242, 245)', WHITE = 'rgb(255, 255, 255)', ROW_DARK = 'rgb(26, 27, 34)';
+const PAPER = 'rgb(244, 244, 247)', PAPER_DARK = 'rgb(15, 16, 21)', SAND = 'rgb(236, 238, 242)', RING = 'rgb(139, 143, 154)', CLAY_FILL = 'rgb(255, 165, 82)';
 const MODAL = '#hist-overlay .readiness-modal';
 
 // The six pages of the one sheet, as an opener each.
@@ -261,7 +262,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     await p.evaluate(() => openReadiness('1')); await p.waitForTimeout(250);
     const state = () => p.evaluate(() => { const b = document.getElementById('readiness-begin'); return { t: b.textContent.trim(), dis: b.disabled, bg: (c => { if (c.backgroundImage === 'none') return c.backgroundColor; const e = document.createElement('i'); e.style.backgroundImage = 'var(--btn)'; document.body.appendChild(e); const v = getComputedStyle(e).backgroundImage; e.remove(); return c.backgroundImage === v ? 'BTN' : c.backgroundImage; })(getComputedStyle(b)) }; });
     let s = await state();
-    t.check(`readiness ${tag}: starts "0 of 3 answered", disabled and grey`, s.t === '0 of 3 answered' && s.dis && s.bg === (dark ? 'rgb(32, 32, 32)' : SAND), JSON.stringify(s));
+    t.check(`readiness ${tag}: starts "0 of 3 answered", disabled and grey`, s.t === '0 of 3 answered' && s.dis && s.bg === (dark ? 'rgb(34, 38, 45)' : SAND), JSON.stringify(s));
     const qs = await p.$$('.readiness-q');
     for (let i = 0; i < 2; i++) await (await qs[i].$$('.readiness-opt'))[2].click();
     s = await state();
@@ -271,7 +272,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     t.check(`readiness ${tag}: the chosen key is the day's selected green (--mark), its number white, one per question`, sel.bg === (dark ? MARK_DARK : GREEN) && sel.num === WHITE && sel.one === 1, JSON.stringify(sel));
     await (await qs[2].$$('.readiness-opt'))[3].click();
     s = await state();
-    t.check(`readiness ${tag}: "Begin session ▶", enabled, the primary green`, /begin session/i.test(s.t) && !s.dis && s.bg === 'BTN', JSON.stringify(s));
+    t.check(`readiness ${tag}: "Begin session ▶", enabled, the primary green`, /begin session/i.test(s.t) && !s.dis && (s.bg === 'BTN' || s.bg === (dark ? 'rgb(241, 242, 245)' : 'rgb(23, 23, 28)')), JSON.stringify(s));
     await p.click('#readiness-begin'); await p.waitForTimeout(300);
     const b = await p.evaluate(() => ({ shown: document.getElementById('readiness-overlay').classList.contains('visible'), r: JSON.parse(localStorage.getItem(readinessKey('1')) || 'null') }));
     t.check(`readiness ${tag}: Begin closes it, starts the clock and stores the three answers`, !b.shown && await started() && b.r && !b.r.skipped && b.r.sleep === 3 && b.r.soreness === 4 && b.r.stress === undefined && b.r.overall === undefined, JSON.stringify(b));
@@ -286,7 +287,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     await p.evaluate(() => { localStorage.setItem(outboxKey(), JSON.stringify([{ day: '1', finish: 1 }])); openAccount(); }); await p.waitForTimeout(250);
     const wt = await p.evaluate(() => { const w = document.querySelector('#hist-overlay .acct-wait'), so = document.getElementById('acct-signout'); if (!w) return null; const cs = getComputedStyle(w);
       return { text: w.textContent.slice(0, 40), colour: cs.color, bg: cs.backgroundColor, above: w.getBoundingClientRect().bottom <= so.getBoundingClientRect().top + 1 }; });
-    t.check('Account: a waiting report is said in grey above Sign out (no wash)', wt && /session report is/i.test(wt.text) && wt.colour === 'rgb(92, 92, 92)' && wt.bg === 'rgba(0, 0, 0, 0)' && wt.above, JSON.stringify(wt));
+    t.check('Account: a waiting report is said in grey above Sign out (no wash)', wt && /session report is/i.test(wt.text) && wt.colour === 'rgb(95, 99, 110)' && wt.bg === 'rgba(0, 0, 0, 0)' && wt.above, JSON.stringify(wt));
     await p.evaluate(() => { localStorage.removeItem(outboxKey()); openAccount(); closeHistorySheet(); openAccount(); }); await p.waitForTimeout(250);
     const a = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'), sub = m.querySelector('.readiness-sub'), seg = m.querySelectorAll('.acct-seg[aria-label="Theme"] button'), rows = [...m.querySelectorAll('.hrow')];
       return { eyebrow: m.querySelector('.readiness-eyebrow').textContent, title: m.querySelector('.readiness-title').textContent, subFont: getComputedStyle(sub).fontFamily, sub: sub.textContent,
@@ -300,18 +301,18 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
       a.rows.length >= 3 && /Install the app/.test(a.rows[0]) && /How the app works/.test(a.rows[a.rows.length - 2]) && /Privacy/.test(a.rows[a.rows.length - 1])
       && a.rows.slice(1, -2).every(r => /Reminders/.test(r)) && a.arrows.every(Boolean) && a.icons.every(Boolean), JSON.stringify(a.rows));
     t.check('Account: Privacy is the notice, in a new tab', a.privacy === '/privacy.html|_blank', a.privacy);
-    t.check('Account: Sign out is quiet clay text (no box)', a.signout.text === 'Sign out' && a.signout.colour === 'rgb(181, 70, 31)' && a.signout.bg === 'rgba(0, 0, 0, 0)' && a.signout.border === '0px', JSON.stringify(a.signout));
+    t.check('Account: Sign out is quiet clay text (no box)', a.signout.text === 'Sign out' && a.signout.colour === 'rgb(180, 70, 12)' && a.signout.bg === 'rgba(0, 0, 0, 0)' && a.signout.border === '0px', JSON.stringify(a.signout));
     // Theme
     await p.click('.acct-seg button[data-theme="dark"]'); await p.waitForTimeout(250);
     const chosen = () => p.evaluate(() => { const e = document.querySelector('.acct-seg[aria-label="Theme"] button[aria-pressed="true"]'), cs = getComputedStyle(e), tr = getComputedStyle(document.querySelector('.acct-seg[aria-label="Theme"] button[aria-pressed="false"]'));
       return { img: cs.backgroundImage.slice(0, 15), colour: cs.color, other: tr.backgroundColor, h: Math.round(e.getBoundingClientRect().height), track: getComputedStyle(document.querySelector('.acct-seg[aria-label="Theme"]')).borderTopLeftRadius }; });
     let th = await p.evaluate(() => ({ dark: document.body.hasAttribute('data-dark'), pressed: [...document.querySelectorAll('.acct-seg[aria-label="Theme"] button')].map(b => b.getAttribute('aria-pressed')).join(), stored: localStorage.getItem('dark_mode') }));
     th = Object.assign(th, await chosen());
-    t.check('Theme: Dark turns the app dark (stored), Dark is the pressed button, in the Library switch\'s green fill (white words) on its sand track', th.dark && th.pressed === 'false,true' && th.stored === '1' && /radial-gradient/.test(th.img) && th.colour === WHITE && th.other === 'rgba(0, 0, 0, 0)' && th.h >= 44 && th.track === '14px', JSON.stringify(th));
+    t.check('Theme: Dark turns the app dark (stored), Dark is the pressed button, in the Library switch\'s green fill (white words) on its sand track', th.dark && th.pressed === 'false,true' && th.stored === '1' && th.img === 'none' && th.colour === 'rgb(23, 23, 28)' && th.other === 'rgba(0, 0, 0, 0)' && th.h >= 44 && th.track === '14px', JSON.stringify(th));
     await p.click('.acct-seg button[data-theme="light"]'); await p.waitForTimeout(250);
     th = await p.evaluate(() => ({ dark: document.body.hasAttribute('data-dark'), pressed: [...document.querySelectorAll('.acct-seg[aria-label="Theme"] button')].map(b => b.getAttribute('aria-pressed')).join() }));
     th = Object.assign(th, await chosen());
-    t.check('Theme: Light turns it back, Light is the pressed button, filled green', !th.dark && th.pressed === 'true,false' && /radial-gradient/.test(th.img), JSON.stringify(th));
+    t.check('Theme: Light turns it back, Light is the pressed button, filled green', !th.dark && th.pressed === 'true,false' && th.img === 'none', JSON.stringify(th));
     // Help
     await p.click('#acct-help'); await p.waitForTimeout(300);
     t.check('How the app works opens the guide (cards, none open), with ‹ Back', /how the app works/i.test(await title(p)) && (await p.evaluate(() => document.querySelectorAll('#hist-overlay .help-list .note-card').length)) >= 10 && (await row(p)).back !== null);
@@ -319,7 +320,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     // Sign out: two taps; the first arms (and says so), it disarms by itself
     await p.click('#acct-signout'); await p.waitForTimeout(150);
     let so = await p.evaluate(() => { const b = document.getElementById('acct-signout'); return { text: b.textContent, armed: b.classList.contains('armed'), bg: getComputedStyle(b).backgroundColor, colour: getComputedStyle(b).color, h: Math.round(b.getBoundingClientRect().height) }; });
-    t.check('Sign out: the first tap arms it ("Tap again to sign out", a clay fill, white words, 44 px)', so.text === 'Tap again to sign out' && so.armed && so.bg === CLAY_FILL && so.colour === WHITE && so.h >= 44, JSON.stringify(so));
+    t.check('Sign out: the first tap arms it ("Tap again to sign out", a clay fill, white words, 44 px)', so.text === 'Tap again to sign out' && so.armed && so.bg === 'rgb(217, 45, 32)' && so.colour === WHITE && so.h >= 44, JSON.stringify(so));
     await p.waitForTimeout(4300);
     so = await p.evaluate(() => { const b = document.getElementById('acct-signout'); return { text: b.textContent, armed: b.classList.contains('armed') }; });
     t.check('Sign out: untouched, it disarms after 4 s (nothing signed out)', so.text === 'Sign out' && !so.armed, JSON.stringify(so));
@@ -374,7 +375,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     t.check(`note box ${tag}: above the open sheet (z ${n.z} over ${n.sheetZ}) and the sheet is still open under it`, n.sheetOpen && n.z > n.sheetZ && n.z === 215 && n.above && n.goUp, JSON.stringify({ z: n.z, sheetZ: n.sheetZ, above: n.above, goUp: n.goUp }));
     t.check(`note box ${tag}: in the middle of the screen, inside it`, Math.abs(n.cx - n.w / 2) <= 2 && Math.abs(n.cy - n.h / 2) <= 6 && n.inside, JSON.stringify({ cx: n.cx, cy: n.cy, w: n.w, h: n.h }));
     t.check(`note box ${tag}: the cover's green, white words, 16 px corners; Start is the light-ring button, Not now outlined; both 44 px`,
-      /radial-gradient/.test(n.bg) && n.colour === WHITE && n.radius === '16px' && /radial-gradient/.test(n.goBg) && n.xBg === 'rgba(0, 0, 0, 0)' && n.xRing && n.goH >= 44 && n.xH >= 44 && n.btns === 'Start|Not now', JSON.stringify(n));
+      /radial-gradient/.test(n.bg) && n.colour === WHITE && n.radius === '16px' && n.goBg === 'none' && n.xBg === 'rgba(0, 0, 0, 0)' && n.xRing && n.goH >= 44 && n.xH >= 44 && n.btns === 'Start|Not now', JSON.stringify(n));
     await shot(p, `note-box-over-sheet-${w}x${h}${dark ? '-dark' : ''}`);
     await p.click('#aaToast .aa-toast-go'); await p.waitForTimeout(250);
     const ran = await p.evaluate(() => ({ ran: window.__ran === 1, hidden: document.getElementById('aaToast').hidden, sheet: document.getElementById('hist-overlay').classList.contains('visible') }));
@@ -383,7 +384,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     await p.evaluate(() => aaToast('No weight saved on that set. Type it in the kg box.', { kicker: 'Heads up' })); await p.waitForTimeout(200);
     const k = await p.evaluate(() => { const e = document.getElementById('aaToast'), kk = e.querySelector('.aa-toast-k'), x = e.querySelector('.aa-toast-x'), dot = kk && getComputedStyle(kk, '::before');
       return { kicker: kk && kk.textContent, caps: kk && getComputedStyle(kk).textTransform, mono: kk && getComputedStyle(kk).fontFamily, dot: dot && dot.backgroundColor, xBg: getComputedStyle(x).backgroundImage.slice(0, 15), text: e.querySelector('.aa-toast-t').textContent, btn: x.textContent, order: [...e.children].map(c => c.className).join() }; });
-    t.check(`note box ${tag}: a note with a kicker: the mint-dot eyebrow over the words, a lone Got it as the light-ring button`, k.kicker === 'Heads up' && k.caps === 'uppercase' && /Space Mono/.test(k.mono) && k.dot === 'rgb(109, 190, 149)' && /radial-gradient/.test(k.xBg) && k.btn === 'Got it' && /^aa-toast-k,aa-toast-t,/.test(k.order), JSON.stringify(k));
+    t.check(`note box ${tag}: a note with a kicker: the mint-dot eyebrow over the words, a lone Got it as the light-ring button`, k.kicker === 'Heads up' && k.caps === 'uppercase' && /Space Mono/.test(k.mono) && k.dot === 'rgb(92, 194, 255)' && k.xBg === 'none' && k.btn === 'Got it' && /^aa-toast-k,aa-toast-t,/.test(k.order), JSON.stringify(k));
     await p.evaluate(() => hideAaToast());
     // and with no kicker nothing is drawn for it
     await p.evaluate(() => aaToast('One more.')); await p.waitForTimeout(100);
@@ -402,7 +403,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
       return { bg: cs.backgroundColor, radius: cs.borderTopLeftRadius, shadow: cs.boxShadow, left: Math.round(r.left), w: Math.round(r.width), vw: innerWidth, padL: parseFloat(cs.paddingLeft), borderT: cs.borderTopWidth, borderB: cs.borderBottomWidth,
         label: kk && { t: kk.textContent, font: getComputedStyle(kk).fontFamily, caps: getComputedStyle(kk).textTransform, colour: getComputedStyle(kk).color }, sentence: tx && { t: tx.textContent, colour: getComputedStyle(tx).color },
         link: a && { t: a.textContent.trim(), h: Math.round(ar.height), colour: getComputedStyle(a).color, bg: getComputedStyle(a).backgroundColor, font: getComputedStyle(a).fontFamily, chev: getComputedStyle(a, '::after').content }, over: document.documentElement.scrollWidth - innerWidth }; }, sel);
-    const gutter = w < 360 ? 16 : 20, rowBg = dark ? ROW_DARK : WHITE, ring = dark ? 'rgb(102, 102, 102)' : RING, greenInk = dark ? GREEN_DARK : GREEN, clayInk = dark ? 'rgb(224, 107, 67)' : 'rgb(181, 70, 31)';
+    const gutter = w < 360 ? 16 : 20, rowBg = dark ? ROW_DARK : WHITE, ring = dark ? 'rgb(107, 111, 122)' : RING, greenInk = dark ? GREEN_DARK : GREEN, clayInk = dark ? 'rgb(255, 184, 112)' : 'rgb(180, 70, 12)';
     // offline
     await p.evaluate(() => { PLAN_OFFLINE = { id: 'x', at: Date.now() - 3 * 3600000 }; paintPlanOffline('offline'); });
     let o = await look('#home-offline');

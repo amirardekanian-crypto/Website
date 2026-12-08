@@ -748,7 +748,8 @@
 // v354: program.html and i18n-fa ?v=81 changed (2026-12-08, REC-2): the check-in before a session asks sleep, energy and soreness (stress and "how ready do you feel" are gone); S is sleep and energy, amber at 1.0 under the athlete's usual, red at sleep or energy 1.
 // v355: program.html and i18n-fa ?v=82 changed (2026-12-08, Players' words, Amir: "im ok with your picks"): the end-of-cycle ask (Inbox rows wa and wo, a sheet that opens once per cycle, the #words link) and Your words in the account.
 // v356: program.html, coach.html, habits-core.js (?v=4) and i18n-fa ?v=83 changed (2026-12-08, stage154, Amir: "fix the watch double count too"): Add activity asks Add to my steps / Already in my steps; an activity the watch already counted adds no steps (move_steps_credit(), moveCreditOf(), moveCreditOfC()).
-const CACHE = 'aap-v356';
+// v357: program.html changed (2026-12-08, redesign stage 1, "the ground"): the whole app changes colour, nothing moves. A cool page and white cards, ink as the main action, a colour for each tab's header, the floating tab bar, the five kinds' colours and the orange look-here accent. No words or places change.
+const CACHE = 'aap-v357';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

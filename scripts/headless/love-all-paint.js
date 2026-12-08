@@ -22,7 +22,7 @@ const RECORD = `(() => {
   document.addEventListener('DOMContentLoaded', rec);
 })();`;
 async function early(browser) {
-  const DARK = 'rgb(24, 24, 24)', LIGHT = 'rgb(250, 247, 242)';
+  const DARK = 'rgb(15, 16, 21)', LIGHT = 'rgb(244, 244, 247)';
   const cases = [
     ['dark phone, no pick', 'dark', null, true],
     ['light phone, stored 1', 'light', '1', true],

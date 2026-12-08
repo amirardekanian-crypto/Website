@@ -32,7 +32,7 @@ async function bestOn(browser, totals) {
   const t = H.checker();
   const browser = await H.launch();
   const a = await bestOn(browser, [180, 240, 210, 260]);
-  t.check('this week beats the three before it: Best week yet, in clay', a.h && a.best === 'Best week yet' && a.bg === 'rgb(199, 85, 47)', JSON.stringify(a));
+  t.check('this week beats the three before it: Best week yet, in clay', a.h && a.best === 'Best week yet' && a.bg === 'rgb(255, 165, 82)', JSON.stringify(a));
   const b = await bestOn(browser, [180, 240, 260, 260]);
   t.check('a tie is not a best', b.h && b.best === null, JSON.stringify(b));
   const c = await bestOn(browser, [240, 300]);

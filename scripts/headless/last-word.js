@@ -273,7 +273,7 @@ const read = (p, day) => p.evaluate(d => {
     t.check('Farsi: the titles stay English inside <b>', !!info && info.bs.length === 2, info && JSON.stringify(info.bs));
     const miss = info && info.missing ? info.missing.filter(m => LA_TOML.some(x => m.indexOf(x) >= 0 || x.indexOf(m) >= 0)) : null;
     t.check('Farsi: AAI18N.missing holds none of the toml\'s English lines', !!info && Array.isArray(info.missing) && miss.length === 0, JSON.stringify(miss));
-    t.check('Farsi: the first line\'s stripe is on the right, in the green (not the hair grey)', !!info && info.right === 'rgb(14, 74, 54)' && info.rightW === '2px' && info.leftW === '0px', info && JSON.stringify([info.right, info.left, info.rightW, info.leftW]));
+    t.check('Farsi: the first line\'s stripe is on the right, in the green (not the hair grey)', !!info && info.right === 'rgb(23, 23, 28)' && info.rightW === '2px' && info.leftW === '0px', info && JSON.stringify([info.right, info.left, info.rightW, info.leftW]));
     t.check('no page errors (Farsi)', p.errs.length === 0, p.errs);
     await ctx.close();
   }

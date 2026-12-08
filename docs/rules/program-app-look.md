@@ -68,16 +68,8 @@ Reference, section by section: [`PROGRAM-APP.md`](../../PROGRAM-APP.md).
   for a full-screen overlay, a sheet slides down (`initSheetSwipe()`, its handle, a tap above it) and has ONE sticky top row
   (‹ Back left when a page is behind, Close right: `paintSheetBack()`, 2026-10-13); `aaToast()`'s box sits above the sheets (z 215).
   `history.scrollRestoration` is `manual`: the layer's own button places the page, never the browser.
-- **The app has ONE colour set, declared once, on `body` and `body[data-dark]`, never on `:root`** (Amir, 2026-10-12:
-  "go ahead with the shared colours"; the block *THE APP'S ONE COLOUR SET* at the top of the sheet). It is Centre Court's
-  (`--paper`, `--sand`, `--row`, `--hair`, `--box`, `--ink`, `--grey`, `--fill`, `--clay`, `--hero`…); the older names
-  (`--grey-bg`, `--grey-card`, `--white`, `--yellow`, `--ice`…) are aliases of it. A custom property holding `var()` resolves
-  where it is declared and dark mode is an attribute on `body`, so a token on `:root` would never turn dark. A new colour
-  joins that block, light and dark, and nowhere else: no screen keeps its own copy.
-- **Green or clay TEXT reads `--green-ink` / `--clay-ink`, never the fill tokens** (A11Y-01, 2026-09-26). Small clay text is
-  `--clay-ink` (#B5461F in light, 5.1:1; the brand #C7552F is only 4.1:1), clay text 18.66 px bold or larger is
-  `--clay-big` (#C7552F), clay on the green is `--clay-on-green`; in dark mode clay text is #E06B43 and green text #6DBE95.
-  `--fill` / `--yellow` (green) and `--clay` / `--ice` stay for fills and borders.
+- **The app has ONE colour set, declared once, on `body` and `body[data-dark]`, never on `:root`** (Amir, 2026-10-12). Since redesign stage 1 (2026-12-08, Amir's palette): a cool page, white cards; **ink is the main action** (`--act` / `--act-on`; `--fill`, `--mark`, `--btn`, `--tile` follow it); **orange is the one "look here" accent** (`--look` for a dot, border or fill carrying INK text, `--on-look`; `--look-ink` its text; `--clay*`, `--ice` read it); a second tap that clears is red (`--danger` / `--on-danger`); focus rings `--focus`; the five kinds `--k-str|pow|cond|rec|hab-f|t|tint|dk|h` (`02-build-rules.md` §2). Old names stayed: `--green-ink` is ink, `--mint` light text on dark, `--hero`, `--bar`, `--foot` charcoal that carries white. A `var()` token resolves where it is declared and dark mode is an attribute on `body`: a token on `:root` never turns dark. White text goes only on a dark surface or `--danger`, never on `--look`.
+- **Accent TEXT reads `--green-ink` / `--clay-ink`, never the fill tokens** (A11Y-01, 2026-09-26): small text `--clay-ink` (5.1:1 on white), 18.66 px bold or larger `--clay-big`, on a dark bar `--clay-on-green`.
 - **A week tile's clay ring is THIS week** (Amir, 2026-12-03, "A, weeks on the road"; weekly programmes only). It is the one clay thing on the road; a tile that says *test* writes its caption in `--wk-clay-ink` (Progress remaps `--clay-ink` to green), and what changed from the week before is green (`--green-ink`) on the week sheet. (`docs/ref/program-app/64-weekly-doses.md`)
 - **Anything that deletes takes two taps** (LOG-02, 2026-09-26): `armedTap(btn, label, run)` arms on the first
   tap (the label says what the next tap does) and acts on a second within 4 s. Reset session, the session bar's Reset,

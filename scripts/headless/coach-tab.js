@@ -8,7 +8,7 @@
 const path = require('path');
 const H = require('./lib');
 
-const GREEN = 'rgb(14, 74, 54)', INK = 'rgb(26, 26, 26)', GREY = 'rgb(92, 92, 92)', HAIR = 'rgb(228, 221, 209)', WHITE = 'rgb(255, 255, 255)';
+const GREEN = 'rgb(23, 23, 28)', INK = 'rgb(23, 23, 28)', GREY = 'rgb(95, 99, 110)', HAIR = 'rgb(230, 230, 236)', WHITE = 'rgb(255, 255, 255)';
 
 // Two notes (the first dated, with a list in its body), as coaches write them: an emoji for the icon, HTML for the body.
 const NOTES = { greeting: 'For You, Alex', cards: [
@@ -73,7 +73,7 @@ const tap = async (p, sel) => { await p.evaluate(sel => document.querySelector(s
     t.check('header: one h1, "Coach Amir", the same face, weight, size, colour and caps as Progress\'s title (44 px Barlow Condensed 900)',
       h.h1s === 1 && h.title === 'Coach Amir' && h.titleF === pr.title && /^Barlow Condensed\|44px\|900\|/.test(h.titleF), JSON.stringify([h.title, h.titleF, pr.title]));
     t.check('header: the eyebrow "Your coach" is Progress\'s eyebrow (Space Mono 12 px, green ink, spaced capitals) with its green dot',
-      h.eyebrow === 'Your coach' && h.eyebrowF === pr.eyebrow && /^Space Mono|12px\|12px\|700\|2px\|rgb\(14, 74, 54\)\|uppercase\|/.test(h.eyebrowF) && /7px\|7px\|rgb\(14, 74, 54\)$/.test(h.dot), JSON.stringify([h.eyebrow, h.eyebrowF, pr.eyebrow, h.dot]));
+      h.eyebrow === 'Your coach' && h.eyebrowF === pr.eyebrow && /^Space Mono|12px\|12px\|700\|2px\|rgb\(23, 23, 28\)\|uppercase\|/.test(h.eyebrowF) && /7px\|7px\|rgb\(23, 23, 28\)$/.test(h.dot), JSON.stringify([h.eyebrow, h.eyebrowF, pr.eyebrow, h.dot]));
     t.check('header: one mono line, "Strength & conditioning coach", in capitals, grey, 12 px Space Mono',
       h.role === 'Strength & conditioning coach' && h.roleCaps === 'uppercase' && /Space Mono/.test(h.roleFont) && h.roleSize === '12px' && h.roleColor === GREY, JSON.stringify([h.role, h.roleCaps, h.roleFont, h.roleSize, h.roleColor]));
     t.check('header: no photo or avatar in it (his photo is in the panel)', !h.headImg, String(h.headImg));
@@ -112,7 +112,7 @@ const tap = async (p, sel) => { await p.evaluate(sel => document.querySelector(s
     t.check('panel: the only link on the screen, nothing clickable inside it (the button is not a second link), the button is a <span>', o.anchors === 1 && o.inside === 0 && o.btnTag === 'SPAN', JSON.stringify([o.anchors, o.inside, o.btnTag]));
     t.check('panel: it has a name that holds the visible words "Open WhatsApp"', /Open WhatsApp/.test(o.label || ''), o.label);
     t.check('panel: --hero background, 16 px corners, white text, no underline, inside the gutter (margin = --g)', o.bg === hero && o.radius === '16px' && o.color === 'rgb(255, 255, 255)' && o.deco === 'none' && o.mL === o.gutter && o.mR === o.gutter, JSON.stringify([o.radius, o.color, o.deco, o.mL, o.mR, o.gutter, o.bg === hero]));
-    t.check('panel: the eyebrow "Questions, swaps, anything that hurts" in Space Mono|12px capitals with a dot', o.eye === 'Questions, swaps, anything that hurts' && /^Space Mono\|12px\|uppercase$/.test(o.eyeF) && /\|rgb\(109, 190, 149\)\|7px$/.test(o.eyeDot), JSON.stringify([o.eye, o.eyeF, o.eyeDot]));
+    t.check('panel: the eyebrow "Questions, swaps, anything that hurts" in Space Mono|12px capitals with a dot', o.eye === 'Questions, swaps, anything that hurts' && /^Space Mono\|12px\|uppercase$/.test(o.eyeF) && /\|rgb\(92, 194, 255\)\|7px$/.test(o.eyeDot), JSON.stringify([o.eye, o.eyeF, o.eyeDot]));
     t.check('panel: the title "Message me on WhatsApp" in capitals, Barlow Condensed 900, white, a display size (28 to 36 px)', /^Message me on WhatsApp$/i.test(o.title) && o.titleCaps === 'uppercase' && o.titleF === 'Barlow Condensed|900|rgb(255, 255, 255)' && o.titleSize >= 28 && o.titleSize <= 36, JSON.stringify([o.title, o.titleCaps, o.titleF, o.titleSize]));
     t.check('panel: the line keeps the old words (form videos, "I answer there, not in the app") and the eyebrow keeps questions, swaps, anything that hurts',
       o.line === 'Form videos welcome. I answer there, not in the app.' && /questions/i.test(o.text) && /swaps/i.test(o.text) && /anything that hurts/i.test(o.text) && /form videos/i.test(o.text), JSON.stringify([o.line, o.lineSize]));
@@ -247,7 +247,7 @@ const tap = async (p, sel) => { await p.evaluate(sel => document.querySelector(s
     // Number First (2026-10-19): the two doors are deliberately NOT set the same. This one carries no figure, so its name is the
     // headline (Barlow 600, 16 px, ink, sentence case); Home's habits row carries one ("3 to go"), so its name is the quiet green label.
     t.check('door row: its name is the headline voice, and Home\'s habits row — which carries a figure — is the quiet green label instead',
-      d.labelF === 'Barlow|16px|600|normal|rgb(26, 26, 26)|none' && homeRow.label === 'Barlow|13px|600|normal|rgb(14, 74, 54)|none' && d.labelF !== homeRow.label, JSON.stringify([d.labelF, homeRow.label]));
+      d.labelF === 'Barlow|16px|600|normal|rgb(23, 23, 28)|none' && homeRow.label === 'Barlow|13px|600|normal|rgb(23, 23, 28)|none' && d.labelF !== homeRow.label, JSON.stringify([d.labelF, homeRow.label]));
     t.check('door row: a 22 px green line icon, the help glyph; on the gutter; no section label above it (the only title is Notes from Amir, which is BELOW the door now, above the notes)', d.icon === '22x22' && d.iconColor === GREEN && d.helpGlyph && d.left === d.gutter && d.sibling.indexOf('hrow') > -1 && d.secBefore.join() === 'Notes from Amir' && d.secAfterDoor, JSON.stringify([d.icon, d.iconColor, d.helpGlyph, d.left, d.gutter, d.sibling, d.secBefore]));
     await tap(p, '#screen-notes .hrow:not(#coach-ask)');
     const sheet = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'); return { shown: ov.classList.contains('visible'), title: (ov.querySelector('.readiness-title') || {}).textContent, cards: ov.querySelectorAll('.help-list .note-card').length, screen: document.querySelector('.screen.active').id }; });
@@ -286,8 +286,8 @@ const tap = async (p, sel) => { await p.evaluate(sel => document.querySelector(s
     await p.evaluate(() => window.scrollTo(0, 0));   // the initials button scrolls away with its screen: measure it at the top
     const o = await p.evaluate(OVERLAP);
     t.check(`${tag}: the initials button overlaps no text at the top of the Coach tab`, !o.hidden && o.hits.length === 0, JSON.stringify(o));
-    t.check(`${tag}: ${dark ? 'dark: the page is #181818 and the door row #242424 (the one colour set)' : 'light: the page is the paper and the door row is white'}`,
-      dark ? g.bodyBg === 'rgb(24, 24, 24)' && g.rowBg === 'rgb(36, 36, 36)' : g.bodyBg === 'rgb(250, 247, 242)' && g.rowBg === WHITE, JSON.stringify([g.bodyBg, g.rowBg]));
+    t.check(`${tag}: ${dark ? 'dark: the page is #0F1015 and the door row #1A1B22 (the one colour set)' : 'light: the page is the paper and the door row is white'}`,
+      dark ? g.bodyBg === 'rgb(15, 16, 21)' && g.rowBg === 'rgb(26, 27, 34)' : g.bodyBg === 'rgb(244, 244, 247)' && g.rowBg === WHITE, JSON.stringify([g.bodyBg, g.rowBg]));
     t.check(`${tag}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }

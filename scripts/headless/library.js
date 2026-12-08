@@ -14,7 +14,7 @@ const H = require('./lib');
 const t = H.checker();
 const LIB = H.library();
 const WHITE = 'rgb(255, 255, 255)';
-const CLAY = ['rgb(199, 85, 47)', 'rgb(181, 70, 31)', 'rgb(224, 107, 67)', 'rgb(194, 81, 44)'];
+const CLAY = ['rgb(255, 165, 82)', 'rgb(180, 70, 12)', 'rgb(255, 184, 112)', 'rgb(255, 165, 82)'];
 const sessions = [].concat(...LIB.workout.map(c => c.items.map(it => ({ cat: c.id, shelf: c.title, key: c.id + '/' + it.id, it }))));
 const reads = [].concat(...LIB.article.map(c => c.items.map(it => ({ cat: c.id, title: c.title, key: c.id + '/' + it.id, it }))));
 const FULL = 'strength/full-body-power';   // 8 Before-you-start rows, countsAs strength, an intro of two paragraphs
@@ -208,7 +208,7 @@ const OVERLAP = `(() => {
         second: c(document.querySelectorAll('#lib-sessions .shelf-row')[1]).borderTopWidth, cards: document.querySelectorAll('#lib-sessions .shelf-row').length };
     });
     t.check('the band is a cover: --hero (a radial gradient), 12 px corners, inside the gutter, the shelf\'s picture graded in (luminosity, 0.7), the eyebrow in Space Mono capitals with a mint dot',
-      look.bg === 'radial-gradient' && look.radius === '12px' && look.left === look.gut && look.right === look.gut && look.blend === 'luminosity' && look.op === '0.7' && /art\/library\/sessions-strength/.test(look.src) && /^"?Space Mono/.test(look.eb) && look.ebCase === 'uppercase' && look.ebDot === 'rgb(109, 190, 149)' && look.title === 'uppercase', JSON.stringify(look));
+      look.bg === 'radial-gradient' && look.radius === '12px' && look.left === look.gut && look.right === look.gut && look.blend === 'luminosity' && look.op === '0.5' && /art\/library\/sessions-strength/.test(look.src) && /^"?Space Mono/.test(look.eb) && look.ebCase === 'uppercase' && look.ebDot === 'rgb(92, 194, 255)' && look.title === 'uppercase', JSON.stringify(look));
     t.check('the sessions are paper rows on the gutter: no white card, a hairline between rows and none above the first, the name in Barlow 600 at 18 px, what it is for at 13 px, the meta in Space Mono capitals, a grey ›',
       look.rows.every(r => r.bg === 'rgba(0, 0, 0, 0)' && +r.w >= 64 && r.name === '600 18px' && /^"?Barlow/.test(r.nameFam) && r.forSize === '13px' && /^"?Space Mono uppercase$/.test(r.meta) && r.go === '›') && look.rows[0].border === '0px' && look.second === '1px' && look.rowLeft === look.gut, JSON.stringify(look.rows));
     t.check('no page errors (the shelves)', p.errs.length === 0, p.errs.join(' | '));
@@ -246,7 +246,7 @@ const OVERLAP = `(() => {
     const a = await p.evaluate(() => {
       const c = (e, ps) => getComputedStyle(e, ps), pane = document.getElementById('lib-playbook');
       const cover = pane.querySelector('.pb-cover'), secs = [...pane.querySelectorAll('.lib-sec')], rows = [...pane.querySelectorAll('.pb-row')];
-      const CLAYS = ['rgb(199, 85, 47)', 'rgb(181, 70, 31)', 'rgb(224, 107, 67)', 'rgb(194, 81, 44)'];
+      const CLAYS = ['rgb(255, 165, 82)', 'rgb(180, 70, 12)', 'rgb(255, 184, 112)', 'rgb(255, 165, 82)'];
       const clay = [...pane.querySelectorAll('*')].filter(e => CLAYS.includes(c(e).color) || CLAYS.includes(c(e).backgroundColor));
       return {
         cover: cover && { tag: cover.tagName, eb: cover.querySelector('.pb-eb').textContent, title: cover.querySelector('.pb-title').textContent, min: cover.querySelector('.pb-min').textContent, bg: c(cover).backgroundImage.slice(0, 15), radius: c(cover).borderRadius, file: cover.dataset.file, titleCase: c(cover.querySelector('.pb-title')).textTransform, h: Math.round(cover.getBoundingClientRect().height) },
@@ -271,7 +271,7 @@ const OVERLAP = `(() => {
     // The latest read is the cover and is not listed again below it (2026-12-08); a shelf left with nothing else is not drawn.
     const listed = withReads.map(c => ({ c, n: c.items.filter(it => it !== coverRead).length })).filter(x => x.n > 0);
     t.check(`only categories that have reads are drawn (${listed.length}), each a green section title with a hairline and its count at the right; the empty shelves (${without.map(c => c.title).join(', ')}) are not there, and nothing says "coming soon"`,
-      a.secs.map(s => s.t).join() === listed.map(x => x.c.title).join() && a.secs.every((s, i) => s.n === listed[i].n + (listed[i].n === 1 ? ' article' : ' articles') && s.color === 'rgb(14, 74, 54)' && s.line === '1px') && without.every(c => !a.secs.some(s => s.t === c.title)) && !a.soon, JSON.stringify([a.secs, a.soon]));
+      a.secs.map(s => s.t).join() === listed.map(x => x.c.title).join() && a.secs.every((s, i) => s.n === listed[i].n + (listed[i].n === 1 ? ' article' : ' articles') && s.color === 'rgb(23, 23, 28)' && s.line === '1px') && without.every(c => !a.secs.some(s => s.t === c.title)) && !a.soon, JSON.stringify([a.secs, a.soon]));
     t.check(`every read but the cover is a paper row under its category (${reads.length - 1}): the title in Barlow, "N min read" in mono capitals, a ›`, a.rows === reads.length - 1 && a.kids.join('|') === [].concat(...withReads.map(c => c.items.filter(it => it !== coverRead).map(() => c.title))).join('|') && !a.coverAgain && /min read$/.test(a.row.meta) && a.row.case === 'uppercase' && a.row.go === '›' && a.row.bg === 'rgba(0, 0, 0, 0)', JSON.stringify(a.row));
     t.check('no clay header, no clay tiles: nothing in the pane is drawn in clay, and the old hero, number tiles and latest card are gone', a.clay.length === 0 && a.old === 0 && a.nav === 0, JSON.stringify([a.clay, a.old, a.nav]));
     await p.evaluate(() => document.querySelector('#lib-playbook .pb-cover').click()); await sleep(p, 700);
@@ -319,11 +319,11 @@ const OVERLAP = `(() => {
         sticky: c(tools).position, groups: [...document.querySelectorAll('#xl-list .xl-group')].map(g => g.textContent), heads: document.querySelectorAll('#lib-exercises .w-head').length,
       };
     });
-    t.check('the search box is the set table\'s input: white, edged --field (#A89F92), 16 px text, 48 px tall', a.q.h === 48 && a.q.size === '16px' && a.q.border === 'rgb(168, 159, 146)' && a.q.bg === WHITE && a.q.radius === '10px' && a.q.ph === 'Search exercises', JSON.stringify(a.q));
+    t.check('the search box is the set table\'s input: white, edged --field (#A89F92), 16 px text, 48 px tall', a.q.h === 48 && a.q.size === '16px' && a.q.border === 'rgb(154, 158, 169)' && a.q.bg === WHITE && a.q.radius === '10px' && a.q.ph === 'Search exercises', JSON.stringify(a.q));
     t.check('the chips are ONE pill style (the same size and font, a pill drawn inside a 44 px control), the selected one (All) the green fill',
-      a.chips.length === 4 + new Set(Object.values(pattern)).size && a.chips.every(c => c.h >= 44 && c.size === '15px' && /^"?Barlow Condensed/.test(c.font) && c.pill === '999px') && a.chips.filter(c => c.on).length === 1 && a.chips[0].on && a.chips[0].fill === 'radial-gradient' && a.chips.slice(1).every(c => c.fill === 'none'), JSON.stringify(a.chips));
+      a.chips.length === 4 + new Set(Object.values(pattern)).size && a.chips.every(c => c.h >= 44 && c.size === '15px' && /^"?Barlow Condensed/.test(c.font) && c.pill === '999px') && a.chips.filter(c => c.on).length === 1 && a.chips[0].on && a.chips[0].color === 'rgb(255, 255, 255)' && a.chips.slice(1).every(c => c.fill === 'none'), JSON.stringify(a.chips));
     t.check('the list is paper rows: the name in Barlow 600 at 18 px, "In your plan" a small green Space Mono capitals tag, a ›; the group titles are green with a hairline',
-      a.row && a.row.name === '600 18px' && a.row.tag.t === 'In your plan' && a.row.tag.color === 'rgb(14, 74, 54)' && /^"?Space Mono/.test(a.row.tag.fam) && a.row.tag.up === 'uppercase' && a.row.arr === '›' && a.row.bg === 'rgba(0, 0, 0, 0)' && a.row.h >= 64 && a.heads === 0, JSON.stringify(a.row));
+      a.row && a.row.name === '600 18px' && a.row.tag.t === 'In your plan' && a.row.tag.color === 'rgb(23, 23, 28)' && /^"?Space Mono/.test(a.row.tag.fam) && a.row.tag.up === 'uppercase' && a.row.arr === '›' && a.row.bg === 'rgba(0, 0, 0, 0)' && a.row.h >= 64 && a.heads === 0, JSON.stringify(a.row));
     t.check('all six exercises are listed, this athlete\'s own first and grouped (In your plan · 5, Everything else · 1), as before', base.length === 6 && base[5] === 'Goblet Squat' && a.groups.join(' | ') === 'In your plan · 5 | Everything else · 1', JSON.stringify([base, a.groups]));
     // search
     await p.fill('#xl-q', 'squat'); await sleep(p, 300);
@@ -419,15 +419,15 @@ const OVERLAP = `(() => {
         padLeft: parseFloat(c(cap).paddingLeft), gut };
     });
     t.check('the top is a cover: --hero with the shelf\'s picture graded in (luminosity .7), ← as the day cover\'s 44 px glass button at the top left',
-      cv.bg === 'radial-gradient' && cv.imgShown && /sessions-strength/.test(cv.src) && cv.blend === 'luminosity' && cv.op === '0.7' && cv.back.w === 44 && cv.back.h === 44 && cv.back.left === 8 && cv.back.top === 8 && cv.back.bg === 'rgba(0, 0, 0, 0.22)' && cv.back.radius === '50%' && cv.back.label === 'Back' && cv.back.text === '←', JSON.stringify(cv));
-    t.check('the eyebrow is its focus with a mint dot, the title in capitals, the mono line "50 min · Barbell" in capitals', cv.eb === wk.it.focusTag && cv.ebDot === 'rgb(109, 190, 149)' && /^"?Space Mono/.test(cv.ebFam) && cv.title === wk.it.title && cv.titleCase === 'uppercase' && /^"?Barlow Condensed/.test(cv.titleFam) && cv.meta === wk.it.duration + ' · ' + wk.it.equipment && /^"?Space Mono/.test(cv.metaFam) && cv.metaCase === 'uppercase' && cv.padLeft === cv.gut, JSON.stringify([cv.eb, cv.title, cv.meta]));
+      cv.bg === 'radial-gradient' && cv.imgShown && /sessions-strength/.test(cv.src) && cv.blend === 'luminosity' && cv.op === '0.5' && cv.back.w === 44 && cv.back.h === 44 && cv.back.left === 8 && cv.back.top === 8 && cv.back.bg === 'rgba(0, 0, 0, 0.22)' && cv.back.radius === '50%' && cv.back.label === 'Back' && cv.back.text === '←', JSON.stringify(cv));
+    t.check('the eyebrow is its focus with a mint dot, the title in capitals, the mono line "50 min · Barbell" in capitals', cv.eb === wk.it.focusTag && cv.ebDot === 'rgb(92, 194, 255)' && /^"?Space Mono/.test(cv.ebFam) && cv.title === wk.it.title && cv.titleCase === 'uppercase' && /^"?Barlow Condensed/.test(cv.titleFam) && cv.meta === wk.it.duration + ' · ' + wk.it.equipment && /^"?Space Mono/.test(cv.metaFam) && cv.metaCase === 'uppercase' && cv.padLeft === cv.gut, JSON.stringify([cv.eb, cv.title, cv.meta]));
     const bs = await p.evaluate(() => { const c = (e, ps) => getComputedStyle(e, ps), s = document.getElementById('ws-before'), k = document.querySelector('#ws-before .wb-k'), pa = document.querySelector('#ws-before-body p');
       return { bg: c(s).backgroundColor, shadow: c(s).boxShadow, kFam: c(k).fontFamily.slice(0, 11), kColor: c(k).color, kCase: c(k).textTransform, paSize: c(pa).fontSize, paColor: c(pa).color }; });
     await p.evaluate(() => document.getElementById('ws-before-btn').click()); await sleep(p, 200);
     const bs2 = await p.evaluate(() => { const c = (e, ps) => getComputedStyle(e, ps), pa = document.querySelector('#ws-before-body p'); return { paSize: c(pa).fontSize, paColor: c(pa).color, line: c(pa).lineHeight }; });
     t.check('Before you start wears the lower-day banner: a white row with a 4 px clay stripe, BEFORE YOU START in clay Space Mono capitals, the paragraphs at reading size (15 px, ink)',
-      bs.bg === WHITE && /rgb\(194, 81, 44\)[^,]*0px 0px 0px 4px|inset/.test(bs.shadow) && bs.shadow.includes('rgb(194, 81, 44)') && /^"?Space Mono/.test(bs.kFam) && bs.kColor === 'rgb(181, 70, 31)' && bs.kCase === 'uppercase' && bs2.paSize === '15px' && bs2.paColor === 'rgb(26, 26, 26)', JSON.stringify([bs, bs2]));
-    t.check('Why this session stays a fold: a green Space Mono label with the app\'s chevron on the paper, the intro at reading size', await p.evaluate(() => { const c = (e, ps) => getComputedStyle(e, ps), tg = document.getElementById('ws-why-toggle'), w = document.getElementById('ws-why'); return !w.hidden && /Why this session/.test(tg.textContent) && /^"?Space Mono/.test(c(tg).fontFamily) && c(tg).color === 'rgb(14, 74, 54)' && c(w).backgroundColor === 'rgba(0, 0, 0, 0)' && tg.getAttribute('aria-expanded') === 'true' && c(document.querySelector('#ws-why-body p')).fontSize === '15px'; }));
+      bs.bg === WHITE && /rgb\(194, 81, 44\)[^,]*0px 0px 0px 4px|inset/.test(bs.shadow) && bs.shadow.includes('rgb(255, 165, 82)') && /^"?Space Mono/.test(bs.kFam) && bs.kColor === 'rgb(180, 70, 12)' && bs.kCase === 'uppercase' && bs2.paSize === '15px' && bs2.paColor === 'rgb(23, 23, 28)', JSON.stringify([bs, bs2]));
+    t.check('Why this session stays a fold: a green Space Mono label with the app\'s chevron on the paper, the intro at reading size', await p.evaluate(() => { const c = (e, ps) => getComputedStyle(e, ps), tg = document.getElementById('ws-why-toggle'), w = document.getElementById('ws-why'); return !w.hidden && /Why this session/.test(tg.textContent) && /^"?Space Mono/.test(c(tg).fontFamily) && c(tg).color === 'rgb(23, 23, 28)' && c(w).backgroundColor === 'rgba(0, 0, 0, 0)' && tg.getAttribute('aria-expanded') === 'true' && c(document.querySelector('#ws-why-body p')).fontSize === '15px'; }));
     t.check('no page errors (a session)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
@@ -463,7 +463,7 @@ const OVERLAP = `(() => {
       return { text: b.textContent, note: n.textContent, bg: c(b).backgroundImage.slice(0, 15), color: c(b).color, w: Math.round(r.width), want: Math.round(innerWidth - 2 * gut), h: Math.round(r.height), fam: c(b).fontFamily.slice(0, 22), noteColor: c(n).color, noteBelow: n.getBoundingClientRect().top >= r.bottom, radius: c(b).borderRadius };
     });
     t.check('Mark as done is the primary green button, full width inside the gutter, 56 px tall, its note under it in grey',
-      m.text === 'Mark as done' && m.bg === 'radial-gradient' && m.color === WHITE && m.w === m.want && m.h >= 56 && /^"?Barlow Condensed/.test(m.fam) && m.noteBelow && m.noteColor === 'rgb(92, 92, 92)' && m.radius === '8px' && /^Tap when you finish\. It ticks your Session habit\.$/.test(m.note), JSON.stringify(m));
+      m.text === 'Mark as done' && m.bg === 'none' && m.color === WHITE && m.w === m.want && m.h >= 56 && /^"?Barlow Condensed/.test(m.fam) && m.noteBelow && m.noteColor === 'rgb(95, 99, 110)' && m.radius === '8px' && /^Tap when you finish\. It ticks your Session habit\.$/.test(m.note), JSON.stringify(m));
     await p.evaluate(() => document.getElementById('ws-done-btn').click()); await sleep(p, 600);
     const d = await p.evaluate(() => {
       const c = (e, ps) => getComputedStyle(e, ps), b = document.getElementById('ws-done-btn');
@@ -471,7 +471,7 @@ const OVERLAP = `(() => {
       return { text: b.textContent, done: b.classList.contains('is-done'), color: c(b).color, bg: c(b).backgroundColor, note: document.getElementById('ws-done-note').textContent, calls, stored: !!localStorage.getItem('wkdone_full-body-power') };
     });
     t.check('pressing it writes the row once (log_library_session with the slug) and the done state is hollow with green text, "Done today ✓"',
-      d.calls.length === 1 && d.calls[0].p_slug === 'workouts/strength/full-body-power' && d.text === 'Done today ✓' && d.done && d.color === 'rgb(14, 74, 54)' && d.bg === 'rgba(0, 0, 0, 0)' && d.note === "Done. I'll see it." && d.stored, JSON.stringify(d));
+      d.calls.length === 1 && d.calls[0].p_slug === 'workouts/strength/full-body-power' && d.text === 'Done today ✓' && d.done && d.color === 'rgb(23, 23, 28)' && d.bg === 'rgba(0, 0, 0, 0)' && d.note === "Done. I'll see it." && d.stored, JSON.stringify(d));
     t.check('no page errors (Mark as done)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
@@ -517,9 +517,9 @@ const OVERLAP = `(() => {
         padLeft: parseFloat(c(document.getElementById('ar-body')).paddingLeft), gut: parseFloat(c(document.body).getPropertyValue('--g')) };
     });
     t.check('the ?article= deep link opens the article (a cover with the category as the eyebrow, the title in capitals, the minutes and date in mono, ← as the glass button)',
-      a.screen === 'screen-article' && a.bg === 'radial-gradient' && a.eb === 'Pre-Competition' && a.ebDot === 'rgb(109, 190, 149)' && /^The Tennis Warm-Up$/i.test(a.title) && a.titleCase === 'uppercase' && a.hl === 0 && /min read · /.test(a.meta) && /^"?Space Mono/.test(a.metaFam) && a.back.w === 44 && a.back.bg === 'rgba(0, 0, 0, 0.22)', JSON.stringify(a));
+      a.screen === 'screen-article' && a.bg === 'radial-gradient' && a.eb === 'Pre-Competition' && a.ebDot === 'rgb(92, 194, 255)' && /^The Tennis Warm-Up$/i.test(a.title) && a.titleCase === 'uppercase' && a.hl === 0 && /min read · /.test(a.meta) && /^"?Space Mono/.test(a.metaFam) && a.back.w === 44 && a.back.bg === 'rgba(0, 0, 0, 0.22)', JSON.stringify(a));
     t.check('a callout wears the Coach\'s note pull-quote look: the clay quote mark (“), no tinted box, no side rule, the label in bold at the start of the line',
-      a.callouts > 0 && a.call.quote === '"“"' && a.call.qColor === 'rgb(199, 85, 47)' && a.call.bg === 'rgba(0, 0, 0, 0)' && a.call.border === '0px' && /\.$/.test(a.call.label) && !a.call.dataLabel, JSON.stringify(a.call));
+      a.callouts > 0 && a.call.quote === '"“"' && a.call.qColor === 'rgb(255, 165, 82)' && a.call.bg === 'rgba(0, 0, 0, 0)' && a.call.border === '0px' && /\.$/.test(a.call.label) && !a.call.dataLabel, JSON.stringify(a.call));
     t.check('a session inside an article is a door row (.hrow: white, a 1 px edge, 12 px corners, a green mono label over the name, a ›), not the old scoreboard card',
       a.door && a.door.tag === 'BUTTON' && /hrow/.test(a.door.cls) && a.door.bg === WHITE && a.door.radius === '12px' && a.door.edge === '1px' && a.door.l === 'Session' && /Tennis Warm-Up Routine/.test(a.door.v) && a.door.a === '›' && a.door.h >= 64 && a.door.oldTile === 0, JSON.stringify(a.door));
     t.check('the article\'s body keeps the reading layout on the gutter', a.padLeft === a.gut, JSON.stringify([a.padLeft, a.gut]));
@@ -561,7 +561,7 @@ const OVERLAP = `(() => {
     };
     await goLib(p);
     const s1 = await checkScreen('Sessions', '#screen-workouts', '#lib-switch button, #lib-sessions button', 7 + 3 + 6);
-    t.check(`${tag}: the page is ${dark ? 'the dark paper (#181818)' : 'the paper (#FAF7F2)'}`, s1.bg === (dark ? 'rgb(24, 24, 24)' : 'rgb(250, 247, 242)'), s1.bg);
+    t.check(`${tag}: the page is ${dark ? 'the dark paper (#0F1015)' : 'the paper (#FAF7F2)'}`, s1.bg === (dark ? 'rgb(15, 16, 21)' : 'rgb(244, 244, 247)'), s1.bg);
     await p.evaluate(() => document.querySelector('.shelf-band[aria-expanded]').click()); await sleep(p, 200);
     await checkScreen('Sessions with a shelf open', '#screen-workouts', '#lib-switch button, #lib-sessions button', 10);
     await p.evaluate(() => setLibPane('playbook')); await sleep(p, 500);
