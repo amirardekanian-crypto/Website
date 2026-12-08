@@ -420,6 +420,44 @@ strip, face box and note: [`pictures/LOG.md`](pictures/LOG.md); the exact prompt
 6. Never a band or a weight held under tension: it reads as mid-repetition. A weight hangs loose or rests.
 7. Every near-twin was caught on the whole-set sheet, none on a single picture.
 
+## The move round (2026-12-08)
+
+Amir, after the Nike Training Club look: Library pictures show the workout's own move and kit, cropped tight, with faces,
+warmth and effort; then *"the same thing applies to my day cards, because it should kind of shows what we are gonna train …
+as well as cycles"* and *"keep generating and learn from them untill you are done"*. This round lifts the old rule against
+showing the move mid-repetition, for Library, day and cycle pictures: **the picture shows the move**, mid-rep, good technique,
+the kit in full view.
+
+**Made (scratch, not in the repo yet):** 29 Library pictures (one per workout in the order the stage 6 Library needs), 11
+day pictures (lower, upper, core, power, conditioning, full body, recovery, two of a kind where the app rotates) and 4 cycle
+pictures (bedrock, armour, engine, spring), plus two tests (serve-armour, low-and-wide). Originals, briefs, each picture's cut
+(`cuts.json`) and the sheet tool: `%USERPROFILE%\OneDrive\Pictures\AA redesign pictures 2026-12-08\move-round\`. They
+replace nothing until Amir picks them; then each is exported at its cut as a new `-vN` file (900 × 450 Library, 1200 × 600
+days and cycles), logged in `pictures/LOG.md` and `prompts.json`, and wired in stage 6 (Library) and stage 9 (days, cycles).
+
+**For Amir to look at:** final-whistle and lights-out are both legs up the wall (a court, a bedroom); hard-stop and spring are
+both an orange lateral lunge; brake-pads, iron-back and quiet-knee are kept on a window cut with the person smaller than the
+rest.
+
+**What the move round taught** (on top of *What Codex taught* above):
+
+1. **Name the camera distance and the person's size.** "Three or four metres away; the person fills about two thirds of the
+   height, the head well clear of the top edge." Without it Codex puts a tiny person in a big room.
+2. **The cut is chosen per picture and recorded,** never assumed to be the middle: `cuts.json` holds a fraction (0 = top of
+   the picture, 0.5 = middle) or, for a picture where the person came out small, a 2:1 window `[x, y, w]` in the original's
+   pixels (w at least the file's width, so nothing is upscaled). Every sheet shows the recorded cut, never a default.
+3. **A 2:1 strip keeps only the middle two thirds of a 3:2 picture.** A standing move whose story is in the feet (calf raise,
+   tibialis raise) cannot also have the head near the top: "fill the frame" put the head at the very top; "the whole person
+   inside the middle sixty percent" made them tiny. The middle road is the window cut.
+4. **Lying moves say exactly what touches the ground** and nothing else: "head, shoulders and back flat on the towel, hips
+   close to the wall, both legs straight up the wall". Plus "the camera low, side-on, the whole body across the frame's width".
+5. **Equipment moves say how the kit sits on the body:** a dowel hinge came out with the dowel across the back until the brief
+   said "lying flat along her back, following the line of her spine, touching the back of the head, between the shoulder blades
+   and the tailbone; one hand behind the neck, the other behind the lower back". A small weight needs the camera close.
+6. **A pose already made is named as one to avoid,** or Codex copies it (spring came out as hard stop's twin the first time).
+7. **Batches of eight to fourteen, four at a time,** then a sheet; about a third of each batch was remade once, none twice
+   after the brief said distance, contacts and kit.
+
 ## What retires, what stays
 
 - Retire from `APP_ART` when the new pictures are placed: the 8 day pictures, 10 cycle pictures, the 7 moment pictures (finish
