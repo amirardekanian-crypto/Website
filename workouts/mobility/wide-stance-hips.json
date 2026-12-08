@@ -7,6 +7,10 @@
   "duration": "20 min",
   "equipment": "Bodyweight",
   "focusTag": "Hips & Groin, Loaded",
+  "level": "Medium",
+  "format": "Straight sets",
+  "kit": ["Bench"],
+  "reads": ["robust-body"],
   "intro": [
     "Every wide ball puts your groin at full length and asks it to take load. So it's worth training that position under load. We walk first, open the position, then load it. Do it on a light day.",
     "You need something firm at about knee height for the Copenhagen, like a bench or a sturdy sofa seat. A chair only works pushed hard against a wall so it can't slide. Not a bed. An easy bike does the walk's job if you'd rather."
@@ -245,6 +249,10 @@
     "met": { "value": 2.3, "code": "02101", "entry": "Stretching, mild", "source": "2024 Adult Compendium" },
     "duration": "20 min",
     "focusTag": "لگن و کشاله، با بار",
+    "level": "Medium",
+    "format": "Straight sets",
+    "kit": ["Bench"],
+    "reads": ["robust-body"],
     "equipment": "Bodyweight"
   }
 }

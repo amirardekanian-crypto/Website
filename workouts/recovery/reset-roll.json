@@ -7,6 +7,10 @@
   "duration": "15 min",
   "equipment": "Foam Roller",
   "focusTag": "Release & Down-Regulate",
+  "level": "Easy",
+  "format": "Flow",
+  "kit": ["Foam roller"],
+  "reads": ["what-helps-recovery"],
   "intro": [
     "Fifteen minutes with a foam roller, after training or on the evening of a hard day.",
     "Slow is the whole thing. Stop on the sore spots and breathe there rather than sawing back and forth."
@@ -231,6 +235,10 @@
     "met": { "value": 2.3, "code": "02101", "entry": "Stretching, mild", "source": "2024 Adult Compendium" },
     "duration": "15 min",
     "focusTag": "رها کردن و آروم شدن",
+    "level": "Easy",
+    "format": "Flow",
+    "kit": ["Foam roller"],
+    "reads": ["what-helps-recovery"],
     "equipment": "Foam Roller"
   }
 }

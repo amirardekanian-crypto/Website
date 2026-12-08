@@ -755,7 +755,8 @@
 // v360: program.html and i18n-fa ?v=86 changed (2026-12-08, redesign stage 5, the Coach tab and the Inbox): the Coach tab is Amir's one thread (a new cycle, the week note, his answers, one What's new line) with his playbook under it and one Reply on WhatsApp; the WhatsApp card with Copy number behind his name; a dot on the Coach tab for something new; the Inbox counts people only; a fifth reminder switch, From Amir.
 // v362: program.html, coach.html and i18n-fa ?v=88 changed (2026-12-08, redesign stage 4, Progress): the month's goal card with a ring counting the weeks that met the goal (coach.html shows the same, goalCountC), three tiles; Your road as faces then one picture card per stop, Open with outcomes, what it trains, its weeks and Amir's note; Your numbers as three tiles and a Level line; Personal records, Body weight, More and Achievements in the new look; every Share a small send icon; the cycle pictures at -v2 (build at -v3).
 // v363: program.html and i18n-fa ?v=89 changed (2026-12-08, redesign stage 3b, the session flow): a black session bar with the clock, sets done and a menu (Pause, One set at a time, Ask Amir, Stop here, Reset, both two-tap); rest as a half sheet that folds into the bar; the finish card with the picture, tick, three tiles, effort keys and one black Done; the after-Done screen with its status line; One set at a time as one card with one black button.
-const CACHE = 'aap-v363';
+// v364: program.html and i18n-fa ?v=90 changed (2026-12-08, redesign stage 6, the Library): a search box over the tab; Workouts, Reads and Exercises tabs; one category tile per row; a save mark on every workout and a Saved row; the category page; the workout page (By Amir, four icon rows, one paragraph, Read with it, Before you start folded, When to stop); Reads as rows with the latest once; an article ends with Train it.
+const CACHE = 'aap-v364';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -802,7 +803,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=19',
-  '/assets/js/i18n-fa.js?v=89',
+  '/assets/js/i18n-fa.js?v=90',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

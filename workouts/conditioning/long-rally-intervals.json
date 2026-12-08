@@ -7,6 +7,10 @@
   "duration": "25 min",
   "equipment": "Bodyweight",
   "focusTag": "Long-Rally Tolerance · No Kit",
+  "level": "Hard",
+  "format": "Intervals",
+  "kit": [],
+  "reads": ["tennis-fitness"],
   "intro": [
     "Some rallies don't end, and your legs are full when the next point starts. This is that feeling on purpose. Six efforts of forty seconds with eighty seconds between, which isn't enough rest, and that's the idea. Go hard, RPE 9. Each forty seconds is skater step-outs, split squats and a bear crawl, and nothing jumps.",
     "You need a clear strip four metres by two, a floor you won't slip on, shoes, and a timer that beeps. Fitted carpet is fine, a loose rug isn't. Padel rallies run longer, so padel players do fifty seconds: twenty, twenty and ten. Wrists aching? March on the spot instead of crawling."
@@ -353,6 +357,10 @@
     "met": { "value": 7.0, "code": "02210", "entry": "High intensity interval exercise, moderate effort", "source": "2024 Adult Compendium" },
     "duration": "25 min",
     "focusTag": "تحمل رالی بلند · بدون وسیله",
+    "level": "Hard",
+    "format": "Intervals",
+    "kit": [],
+    "reads": ["tennis-fitness"],
     "equipment": "Bodyweight"
   }
 }

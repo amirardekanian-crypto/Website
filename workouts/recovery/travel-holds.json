@@ -7,6 +7,10 @@
   "duration": "12 min",
   "equipment": "Bodyweight",
   "focusTag": "On the Road, Hips & Shoulders",
+  "level": "Easy",
+  "format": "Flow",
+  "kit": [],
+  "reads": ["what-helps-recovery"],
   "intro": [
     "This is the one for the road. You don't need any kit. One yoga mat of floor and twelve minutes is enough. Four positions, held long, and you breathe through each one. They're where tennis and padel players tend to feel tight: the front of the hip, the groin, the turn through the hips, and the overhead side. Pad your knees with a towel or a folded shirt. A stretch should feel like a firm pull that fades as you breathe out, never a sharp or burning one.",
     "Holding a stretch tonight won't make you flexible tomorrow, that comes from doing it again and again over weeks. What you get is feeling looser and a calm way to end the day. If you want real range at the hip and groin, do Wide Ball in the Mobility list. Don't do the long holds before you play, because they dull your power for a while."
@@ -173,6 +177,10 @@
     "met": { "value": 2.3, "code": "02101", "entry": "Stretching, mild", "source": "2024 Adult Compendium" },
     "duration": "12 min",
     "focusTag": "توی سفر، باسن و شونه",
+    "level": "Easy",
+    "format": "Flow",
+    "kit": [],
+    "reads": ["what-helps-recovery"],
     "equipment": "Bodyweight"
   }
 }

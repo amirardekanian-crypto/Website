@@ -7,6 +7,10 @@
   "duration": "20 min",
   "equipment": "Bodyweight",
   "focusTag": "Repeat-Effort Conditioning",
+  "level": "Hard",
+  "format": "Intervals",
+  "kit": [],
+  "reads": ["tennis-fitness"],
   "intro": [
     "Conditioning with nothing but a floor, built the way a rally is built: short and hard, then rest, then again.",
     "Four rounds of four movements with ninety seconds between them. The rest is part of the session — cut it short and you are training something else."
@@ -329,6 +333,10 @@
     "met": { "value": 7.0, "code": "02210", "entry": "High intensity interval exercise, moderate effort", "source": "2024 Adult Compendium" },
     "duration": "20 min",
     "focusTag": "کاندیشنینگ با تلاش تکراری",
+    "level": "Hard",
+    "format": "Intervals",
+    "kit": [],
+    "reads": ["tennis-fitness"],
     "equipment": "Bodyweight"
   }
 }

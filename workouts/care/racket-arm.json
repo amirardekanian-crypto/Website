@@ -7,6 +7,10 @@
   "duration": "12 min",
   "equipment": "Foam Roller",
   "focusTag": "Forearm, Elbow & Shoulder",
+  "level": "Easy",
+  "format": "Flow",
+  "kit": ["Foam roller","Wall"],
+  "reads": ["robust-body"],
   "intro": [
     "Twelve minutes on the arm that plays the sport: forearm, elbow and shoulder.",
     "It opens at the forearm rather than the elbow, because that is where tennis elbow actually starts — the muscles that grip the racket and brake the wrist on every shot, with the elbow just the place they attach and complain."
@@ -221,6 +225,10 @@
     "met": { "value": 2.8, "code": "02024", "entry": "Calisthenics (e.g., curl ups, abdominal crunches, plank), light effort", "source": "2024 Adult Compendium" },
     "duration": "12 min",
     "focusTag": "ساعد، آرنج و شونه",
+    "level": "Easy",
+    "format": "Flow",
+    "kit": ["Foam roller","Wall"],
+    "reads": ["robust-body"],
     "equipment": "Foam Roller"
   }
 }

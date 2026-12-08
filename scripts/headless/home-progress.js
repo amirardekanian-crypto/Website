@@ -392,7 +392,9 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
       await p.waitForTimeout(700);
       await p.evaluate(() => window.scrollTo(0, 0));
       const o = await p.evaluate(OVERLAP);
-      t.check(`the initials button overlaps no text at the top of ${name}`, !o.hidden && o.hits.length === 0, JSON.stringify(o));
+      // stage 6: an article and a Library workout open on a full-width picture with its own round back button, so the initials button is hidden there (nothing to overlap)
+      const picScreen = name === 'an article' || name === 'a Library session';
+      t.check(`the initials button overlaps no text at the top of ${name}`, (picScreen ? o.hidden : !o.hidden) && o.hits.length === 0, JSON.stringify(o));
       const max = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight);
       if (max >= 60) {
         await p.evaluate(() => window.scrollTo(0, 600));

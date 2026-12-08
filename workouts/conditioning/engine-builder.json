@@ -7,6 +7,10 @@
   "duration": "35 min",
   "equipment": "Bike",
   "focusTag": "Aerobic Base",
+  "level": "Medium",
+  "format": "Steady",
+  "kit": ["Bike"],
+  "reads": ["tennis-fitness"],
   "intro": [
     "The easy one, and the one people ruin by making it hard. Twenty-two minutes at a pace you could hold a conversation at.",
     "This is the base that lets you recover between points and between sessions. Going harder does not make it work better, it just turns it into a different session that you already do elsewhere."
@@ -227,6 +231,10 @@
     "met": { "value": 6.0, "code": "12010", "entry": "Jog/walk combination (jogging component of less than 10 minutes) (Taylor Code 180)", "source": "2024 Adult Compendium" },
     "duration": "35 min",
     "focusTag": "پایه‌ی هوازی",
+    "level": "Medium",
+    "format": "Steady",
+    "kit": ["Bike"],
+    "reads": ["tennis-fitness"],
     "equipment": "Bike"
   }
 }

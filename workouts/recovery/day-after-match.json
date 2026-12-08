@@ -7,6 +7,10 @@
   "duration": "28 min",
   "equipment": "Bodyweight",
   "focusTag": "After a Match, Easy Engine",
+  "level": "Easy",
+  "format": "Steady",
+  "kit": [],
+  "reads": ["recovery-between-matches"],
   "intro": [
     "This is for the day after a match, or after two hard days in a row. Start with twenty easy minutes of walking, an easy bike or an easy swim, slow enough to talk the whole way. Then a few minutes for your hips, calves, upper back and racket arm, through an easy range.",
     "This makes today move better. Sleep and food do the repairing. Easy movement won't fix tired legs on its own, but you'll feel less stiff, and it costs nothing. Can't hold a conversation? Slow down. This isn't fitness work. If your legs are still heavy on the third day, look at your sleep and your food first."
@@ -67,6 +71,10 @@
     "duration": "28 min",
     "equipment": "Bodyweight",
     "focusTag": "بعد از مسابقه، حرکت سبک",
+    "level": "Easy",
+    "format": "Steady",
+    "kit": [],
+    "reads": ["recovery-between-matches"],
     "intro": [
       "این برای روز بعد از مسابقه‌ست، یا بعد از دو روز سنگین پشت سر هم. با بیست دقیقه حرکت سبک شروع کنید: پیاده‌روی، دوچرخهٔ آروم یا شنای آروم، اون‌قدر آروم که تمام مدت بتونید حرف بزنید. بعد چند دقیقه برای لگن، ساق پا، بالای کمر و دست راکتتون، توی یه دامنهٔ راحت.",
       "این جلسه باعث می‌شه امروز بدنتون راحت‌تر حرکت کنه. ترمیم رو خواب و غذا انجام می‌دن. حرکت سبک به‌تنهایی خستگی پاها رو درست نمی‌کنه، ولی خشکی کمتری حس می‌کنید و هزینه‌ای هم نداره. نمی‌تونید حرف بزنید؟ آروم‌تر برید. این تمرین آمادگی نیست. اگه روز سوم هنوز پاهاتون سنگینه، اول خواب و غذاتون رو نگاه کنید."

@@ -7,6 +7,10 @@
   "duration": "15 min",
   "equipment": "Bodyweight",
   "focusTag": "Static Stretching, No Kit",
+  "level": "Easy",
+  "format": "Flow",
+  "kit": ["Mat"],
+  "reads": ["what-helps-recovery"],
   "intro": [
     "Static stretching with no kit at all, for the days you do not have a roller or do not want one.",
     "These belong after training or on a rest day, never in the ten minutes before you play. Held long enough to matter, a stretch takes a little edge off how forcefully a muscle contracts for the next hour or so — exactly what you want tonight and exactly what you do not want before a match."
@@ -241,6 +245,10 @@
     "met": { "value": 2.3, "code": "02101", "entry": "Stretching, mild", "source": "2024 Adult Compendium" },
     "duration": "15 min",
     "focusTag": "کشش ثابت، بدون وسیله",
+    "level": "Easy",
+    "format": "Flow",
+    "kit": ["Mat"],
+    "reads": ["what-helps-recovery"],
     "equipment": "Bodyweight"
   }
 }

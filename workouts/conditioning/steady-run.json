@@ -7,6 +7,10 @@
   "duration": "45 min",
   "equipment": "Bodyweight",
   "focusTag": "Long Easy Run",
+  "level": "Medium",
+  "format": "Steady",
+  "kit": [],
+  "reads": ["tennis-fitness"],
   "intro": [
     "This is the base that gets your legs back between points. You get about twenty-five seconds, and your body spends them recovering on oxygen. That's the engine this session builds. It needs shoes and a bit of flat road, nothing else, so it fits into almost any week.",
     "Run for twenty-eight minutes at one pace. You should be able to say a full sentence out loud the whole way. If you can't, slow down. Harder than that and it stops being this session, so no surges and no fast finish. Running puts braking through your legs, and court days give you plenty already. In a heavy court week, do Engine Builder on the bike instead."
@@ -289,6 +293,10 @@
     "met": { "value": 7.5, "code": "12020", "entry": "Jogging, general, self-selected pace", "source": "2024 Adult Compendium" },
     "duration": "45 min",
     "focusTag": "دوی طولانی و آروم",
+    "level": "Medium",
+    "format": "Steady",
+    "kit": [],
+    "reads": ["tennis-fitness"],
     "equipment": "Bodyweight"
   }
 }

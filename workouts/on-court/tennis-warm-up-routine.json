@@ -7,6 +7,10 @@
   "duration": "15 min",
   "equipment": "Bodyweight",
   "focusTag": "Warm-Up & Prep",
+  "level": "Easy",
+  "format": "Flow",
+  "kit": [],
+  "reads": ["tennis-warm-up"],
   "before": [
     {
       "label": "Stop and get it checked",
@@ -333,6 +337,10 @@
     "met": { "value": 5.0, "code": "15695", "entry": "Tennis, hitting balls, non-game play, moderate effort", "source": "2024 Adult Compendium" },
     "duration": "15 min",
     "focusTag": "گرم کردن و آماده‌سازی",
+    "level": "Easy",
+    "format": "Flow",
+    "kit": [],
+    "reads": ["tennis-warm-up"],
     "equipment": "Bodyweight"
   }
 }

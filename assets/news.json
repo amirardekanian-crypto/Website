@@ -2,6 +2,30 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-08-new-library",
+      "at": "2026-12-09T01:30:00Z",
+      "en": {
+        "title": "The Library is new",
+        "items": [
+          "Search at the top finds any workout, read or exercise.",
+          "Tap the bookmark on a workout to keep it in Saved.",
+          "Open a workout to see how long it takes, how hard it is and what kit you need before you start.",
+          "Every article now ends with a workout to go and do."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "کتابخانه تازه شد",
+        "items": [
+          "جستجوی بالای صفحه هر تمرین، مقاله یا حرکتی را پیدا می‌کند.",
+          "روی نشانک یک تمرین بزنید تا در «ذخیره‌شده‌ها» بماند.",
+          "یک تمرین را باز کنید تا پیش از شروع ببینید چقدر طول می‌کشد، چقدر سخت است و چه وسایلی لازم دارید.",
+          "آخر هر مقاله حالا یک تمرین برای انجام دادن هست."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-08-new-session",
       "at": "2026-12-09T00:30:00Z",
       "en": {

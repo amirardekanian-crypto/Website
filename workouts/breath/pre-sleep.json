@@ -7,6 +7,10 @@
   "duration": "10 min",
   "equipment": "Bodyweight",
   "focusTag": "Before Sleep",
+  "level": "Easy",
+  "format": "Flow",
+  "kit": ["Wall","Mat"],
+  "reads": ["sleep-and-recovery"],
   "intro": [
     "The last thing before sleep, done in your bedroom with the lights already low and nothing planned afterwards.",
     "No box breathing tonight. Counting four sides of a box keeps a part of you alert, which is what you want before a match and the opposite of what you want now. Long exhales only, and falling asleep during it means it worked."
@@ -137,6 +141,10 @@
     "met": { "value": 1.0, "code": "07075", "entry": "Meditating", "source": "2024 Adult Compendium" },
     "duration": "10 min",
     "focusTag": "قبل از خواب",
+    "level": "Easy",
+    "format": "Flow",
+    "kit": ["Wall","Mat"],
+    "reads": ["sleep-and-recovery"],
     "equipment": "Bodyweight"
   }
 }

@@ -7,6 +7,10 @@
   "duration": "20 min",
   "equipment": "Dumbbells",
   "focusTag": "Upper Back & Overhead Shoulder",
+  "level": "Easy",
+  "format": "Straight sets",
+  "kit": ["Dumbbell","Bench"],
+  "reads": ["robust-body"],
   "intro": [
     "The serve is your upper back turning and your shoulder going overhead, and both can get tight the more you play. Padel players serve underhand, but the bandeja loads the same overhead shoulder, just at half speed and a lot more often.",
     "Do it on a rest day or after a short hit. You need one dumbbell you can hold overhead with your ribs down, and something solid to lie back over, like a bench or the arm of a heavy sofa. An easy bike does the walk's job if you'd rather."
@@ -253,6 +257,10 @@
     "met": { "value": 2.3, "code": "02101", "entry": "Stretching, mild", "source": "2024 Adult Compendium" },
     "duration": "20 min",
     "focusTag": "بالای کمر و شونه‌ی بالای سر",
+    "level": "Easy",
+    "format": "Straight sets",
+    "kit": ["Dumbbell","Bench"],
+    "reads": ["robust-body"],
     "equipment": "Dumbbells"
   }
 }

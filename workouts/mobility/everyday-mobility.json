@@ -7,6 +7,10 @@
   "duration": "8 min",
   "equipment": "Bodyweight",
   "focusTag": "Daily Whole-Body Flow",
+  "level": "Easy",
+  "format": "Flow",
+  "kit": [],
+  "reads": [],
   "intro": [
     "Eight minutes, any day you like. It keeps the range you already have, and it's short enough that you'll actually do it. Nothing in here is held, so it's fine in the hour before you play. It won't warm you up for a hit or a speed session though, and the On-Court list has the session for that.",
     "Think of this as the short daily version, with nothing held. Daily Mobility Flow in this list is the fifteen minute one with long holds, so do that when you have the time and it isn't the hour before you play. The other mobility sessions are the ones that change something. Stiff and heavy the morning after a hard match? The day-after session in the Recovery list is built for that."
@@ -225,6 +229,10 @@
     "met": { "value": 2.3, "code": "02101", "entry": "Stretching, mild", "source": "2024 Adult Compendium" },
     "duration": "8 min",
     "focusTag": "فلو روزانه کل بدن",
+    "level": "Easy",
+    "format": "Flow",
+    "kit": [],
+    "reads": [],
     "equipment": "Bodyweight"
   }
 }

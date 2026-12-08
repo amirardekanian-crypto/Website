@@ -7,6 +7,10 @@
   "duration": "12 min",
   "equipment": "Bodyweight",
   "focusTag": "After a Hard Day",
+  "level": "Easy",
+  "format": "Flow",
+  "kit": ["Mat"],
+  "reads": [],
   "intro": [
     "For the days when your body is fine and your head is not. Work, travel, exams, a bad week.",
     "A little movement first to give your attention somewhere to go, then five minutes of box breathing, then two minutes of long exhales to actually drop you down."
@@ -197,6 +201,10 @@
     "met": { "value": 1.0, "code": "07075", "entry": "Meditating", "source": "2024 Adult Compendium" },
     "duration": "12 min",
     "focusTag": "بعد از یه روز سخت",
+    "level": "Easy",
+    "format": "Flow",
+    "kit": ["Mat"],
+    "reads": [],
     "equipment": "Bodyweight"
   }
 }

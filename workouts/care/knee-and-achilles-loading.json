@@ -7,6 +7,10 @@
   "duration": "32 min",
   "equipment": "Bodyweight",
   "focusTag": "Knee, Achilles & Ankle",
+  "level": "Medium",
+  "format": "Straight sets",
+  "kit": ["Wall","Step"],
+  "reads": ["training-with-injury"],
   "intro": [
     "Slow, controlled loading of the leg suits a sore knee, Achilles or ankle, so one session covers all three. If only one is sore, the session still fits. The balance work matters most if you've sprained that ankle before.",
     "Leave at least 48 hours between sessions. Don't do it the day after braking or change-of-direction work on court, or the day before a match, or when the leg is still hammered from something else. Wherever it hurts, find the depth or step height where it stays quiet and work there, because the position that hurts is the wrong position. You need a wall or a rail and a low step. Nothing here jumps. The Wall Sit is fine on its own before you play, as two holds at an RPE of 6 instead of four. If it's no better after about six weeks, see a physio, or sooner if it's getting worse or coming on earlier than it used to."
@@ -303,6 +307,10 @@
     "met": { "value": 2.8, "code": "02024", "entry": "Calisthenics (e.g., curl ups, abdominal crunches, plank), light effort", "source": "2024 Adult Compendium" },
     "duration": "32 min",
     "focusTag": "زانو، آشیل و مچ پا",
+    "level": "Medium",
+    "format": "Straight sets",
+    "kit": ["Wall","Step"],
+    "reads": ["training-with-injury"],
     "equipment": "Bodyweight"
   }
 }

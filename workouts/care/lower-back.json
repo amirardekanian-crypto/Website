@@ -7,6 +7,10 @@
   "duration": "30 min",
   "equipment": "Bodyweight",
   "focusTag": "Lower Back Pain",
+  "level": "Easy",
+  "format": "Straight sets",
+  "kit": ["Mat"],
+  "reads": ["pain-or-soreness"],
   "intro": [
     "Two or three times a week, alongside your normal training. We walk first, then free up the hips and upper back, then build the brace that keeps the middle still, then unload. Nothing here stretches or rolls your lower back, because that is the one thing a sore back does not want. Stiff in the mornings? First Light is the 14-minute one to do straight out of bed."
   ],
@@ -351,6 +355,10 @@
     "met": { "value": 2.8, "code": "02024", "entry": "Calisthenics (e.g., curl ups, abdominal crunches, plank), light effort", "source": "2024 Adult Compendium" },
     "duration": "30 min",
     "focusTag": "کمردرد",
+    "level": "Easy",
+    "format": "Straight sets",
+    "kit": ["Mat"],
+    "reads": ["pain-or-soreness"],
     "equipment": "Bodyweight"
   }
 }

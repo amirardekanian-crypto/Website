@@ -7,6 +7,10 @@
   "duration": "25 min",
   "equipment": "Dumbbells",
   "focusTag": "Elbow & Wrist Pain",
+  "level": "Easy",
+  "format": "Straight sets",
+  "kit": ["Dumbbells"],
+  "reads": ["training-with-injury"],
   "intro": [
     "Loading is what helps a sore elbow over weeks, so this is slow and light. Racket Arm, also in the Care list, is a short roll and stretch. It doesn't load the arm, and this one does.",
     "The Take the Edge Off block is fine any day, and before you play as two holds at an RPE of 6. Do the Load It block after hitting or on a day you don't hit, at least 48 hours apart. You need a bench or table edge to rest your forearm on, and something light to hold, like a one or two kilo dumbbell or a full water bottle. If a set feels easier than a 7, slow the lowering first, and only go heavier once your elbow has been quiet the next morning. Until it settles, keep heavy carrying and gripping out of your day. If it's no better after about six weeks, see a physio, or sooner if it's getting worse or coming on earlier than it used to."
@@ -297,6 +301,10 @@
     "met": { "value": 2.8, "code": "02024", "entry": "Calisthenics (e.g., curl ups, abdominal crunches, plank), light effort", "source": "2024 Adult Compendium" },
     "duration": "25 min",
     "focusTag": "درد آرنج و مچ",
+    "level": "Easy",
+    "format": "Straight sets",
+    "kit": ["Dumbbells"],
+    "reads": ["training-with-injury"],
     "equipment": "Dumbbells"
   }
 }

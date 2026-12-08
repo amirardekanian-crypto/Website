@@ -215,9 +215,9 @@ async function alwayson(browser) {
   const CFG = { onboarded: true, toured: true, installAsked: true, boardSwept: true, updatedAt: Date.now() };
   for (const w of [390, 320]) {
     const { ctx, p } = await open(browser, { w, seed: { _hab_cfg: CFG } });
-    await p.evaluate(() => goTo('plan'));
+    await p.evaluate(() => goTo('home'));
     await p.waitForTimeout(300);
-    await p.click('#habits-block-wrap .hrow');   // the door into the list, as the athlete taps it
+    await p.click('.hm-hgo');   // Home's "Your day" heading opens the list (stage 4 took the door off Progress)
     await p.waitForTimeout(400);
     const tags = await p.evaluate(() => [...document.querySelectorAll('#screen-habits .hl-row.is-core .hl-tag')].map(e => e.firstChild.textContent.trim()));
     t.check(`alwayson: each of the five says "For everyone" (${w} px)`, tags.length === 5 && tags.every(x => x === 'For everyone'), JSON.stringify(tags));
@@ -237,10 +237,10 @@ async function playbook(browser) {
     await p.click('#lib-tab-playbook');   // the athlete taps the switch
     await p.waitForTimeout(900);
     const r = await p.evaluate(() => {
-      const tab = document.querySelector('#lib-tab-playbook .lib-tab-w'), l = document.querySelector('#lib-playbook .pb-lead'), c = document.querySelector('#lib-playbook .pb-cover');
+      const tab = document.querySelector('#lib-tab-playbook .lib-tab-w'), l = document.querySelector('#lib-playbook .pb-lead'), c = document.querySelector('#lib-playbook .pb-latest');
       return { tab: tab && tab.textContent.trim(), line: l && l.textContent.trim(), above: !!(l && c && l.getBoundingClientRect().bottom <= c.getBoundingClientRect().top + 1), grey: l && getComputedStyle(l).color };
     });
-    t.check(`playbook: the switch still says "Playbook" (${w} px)`, r.tab === 'Playbook', JSON.stringify(r));
+    t.check(`playbook: the switch says "Reads" (stage 6, ${w} px)`, r.tab === 'Reads', JSON.stringify(r));
     t.check('playbook: …and the pane opens with "Articles from me"', r.line === 'Articles from me' && r.above, JSON.stringify(r));
     await fits(p, '#lib-playbook .pb-lead', w, 'playbook: the line');
     await noScroll(p, w, 'playbook: the pane');
