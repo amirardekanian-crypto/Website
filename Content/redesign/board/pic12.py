@@ -37,7 +37,12 @@ NTCSRC = {'sample-1-gym': 's4-concrete-sled', 'sample-3-track': 's1-loft-shuffle
 TSRC = {'sample-1-gym': 't2-tennis-big', 'sample-3-track': 't4-group-warmup', 'sample-2-padel': 't1-padel-doubles'}
 
 
+WSRC = {'sample-1-gym': 'w3-strength', 'sample-3-track': 'w1-tennis', 'sample-2-padel': 'w2-padel'}
+
+
 def picture(d, src, kind, obj, size=96, cls=''):
+    if d == 'w':
+        src = 'w4-everyday' if 'p12th' in cls else WSRC.get(src, src)
     if d == 't':
         src = 't3-everyday-client' if 'p12th' in cls else TSRC.get(src, src)
     if d == 'n':
@@ -76,7 +81,7 @@ def section():
         badge = '<span class="badge">انتخاب تو</span>' if rec else ''
         return f'<div class="opt{" rec" if rec else ""}"><div class="ol"><b>{title}</b>{badge}</div>{body_}<p><b>+</b> {pro}</p><p><b>−</b> {con}</p></div>'
     tot = sum(p[2] for p in R.PLAN)
-    return (defs() + '<h2>۴. عکس‌ها: انتخاب تو a، حال‌وهوای معمولی</h2>'
+    return (defs() + '<h2>۴. عکس‌ها: دستور آزاد، یه تیکه از پالت</h2>'
             '<p class="ns">آخرین سؤالِ قبل از ساختن عکس‌ها. امروز عکس‌های اپ سبز و تقریباً سیاهن و هیچ آدمی توشون نیست. '
             'طرح تازه یه کست شش‌نفره‌ی ساختگی داره و حدود ' + R.fa(str(tot)) + ' عکس. هنوز هیچی ساخته نشده: a همون سه نمونه‌ی دور ۲ است، '
             'b همون نمونه‌ها با دو رنگِ نوع تمرین (با یه فیلتر روی بورد)، c شیءهای براقِ آیکون‌ها، بزرگ. هر سه روی همون خانه.</p>'
@@ -92,7 +97,7 @@ def section():
                   'همون زبان آیکون‌هایی که انتخاب کردی، بزرگ. هیچ صورتی نیست، پس هیچ خطری از شباهت به آدم واقعی هم نیست؛ ساختنش هم از همه کمتره.',
                   'آدم نداره؛ برای اپی که مربی و بازیکن‌ها قلبشن، سردترینه.')
             + '</div>'
-            + plain_panel() + ntc_panel() + natural_panel() +
+            + free_panel() + plain_panel() + better_panel() + ntc_panel() + natural_panel() +
             '<div class="panel f4after"><h3>یه عکس، سه جور: لحظه‌ی «چرخه تموم شد»</h3>'
             '<p class="ns">بزرگ‌ترین جایی که یه عکس دیده می‌شه، کنار هم.</p>'
             f'{same_three()}</div>'
@@ -111,7 +116,7 @@ NAT = [('n1-overcast-tennis', '۱ · ابری، بیرون', 'تنیس روی ز
 
 
 def natural_panel():
-    cells = ''.join(f'<figure class="p12n"><img src="img/{f}.webp" alt="" loading="lazy"><figcaption>{_cap(n)}{t}</figcaption></figure>' for f, n, t in NAT)
+    cells = ''.join(_fig(f, n, t) for f, n, t in NAT)
     old = ''.join(f'<img src="img/{f}.webp" alt="" loading="lazy">' for f in ('sample-1-gym', 'sample-2-padel', 'sample-3-track'))
     return ('<div class="panel f4after p12nat"><h3>چهار نمونه‌ی دور قبل: طبیعی، نه آفتابی</h3>'
             '<p class="ns">همون a، با حرف تو: نور طبیعی، بدون آفتاب طلایی. هر کدوم یه جور نور طبیعیه، با آدم‌های ساختگی. '
@@ -121,14 +126,46 @@ def natural_panel():
 
 NTC = [('s1-loft-shuffle', '۵ · نور پنجره، لوفت سفید', 'جابه‌جایی کناری، مثل پوشش زمین. تاپ نارنجی، همون رنگ «توان».'),
        ('s2-window-shadow', '۶ · سایه‌ی پنجره روی دیوار', 'بین دو ست، دمبل دستش. خاکستری، با یه رک آبی پشتش.'),
-       ('s3-dark-studio-padel', '۷ · استودیوی تیره، یه نور کناری', 'حالت آماده با راکت پدل. دراماتیک‌ترین؛ به نظرم فقط برای لحظه‌های بزرگ.'),
+       ('s3-dark-studio-padel', '۷ · استودیوی تیره، یه نور کناری', 'حالت آماده با راکت پدل. دراماتیک‌ترین.'),
        ('s4-concrete-sled', '۸ · بتن خام، نور سخت', 'هل دادن سورتمه، تاپ قرمز تیره.')]
 
-MINE = [('نور', 'روز، آفتاب هم خوبه. رنگ‌ها واقعی؛ نه نارنجی غروب، نه زیادی پررنگ.'),
-        ('حال‌وهوا', 'معمولی و واقعی: تمرکز یا آرامش. نه خنده‌ی ژستی و تبلیغاتی، که ایراد عکس‌های اول بود.'),
-        ('آدم‌ها', 'گاهی یه بازیکن بزرگ توی قاب، گاهی چند نفر با هم. بازیکن تنیس و پدل، و ورزشکار عادی هم، چون مشتری عادی هم داری.'),
-        ('لباس', 'لباس تمرین معمولی، هر رنگی.'),
-        ('لحظه', 'دور و بر تمرین، نه وسط یه حرکت؛ فرم توی عکس ساختگی معمولاً یه جاش غلطه.')]
+MINE = [('جهت', 'از محبوب‌هات (۱، ۵ و ۷): یه آدم، بزرگ توی قاب، متمرکز و واقعی، پس‌زمینه‌ی ساده، یه طرف قاب آروم برای اسم روز.'),
+        ('یه تیکه از پالت', 'همیشه یه تیکه از لباس به یکی از پنج رنگ اپه (آبی بنفش، نارنجی، صورتی، یاسی، آبی آسمونی). بقیه‌ی لباس معمولی.'),
+        ('آزادی', 'جا، نور، لحظه و دوربین با خود ChatGPT؛ خلاق باشه و غافلگیرمون کنه. آفتاب، پنجره یا استودیوی تیره، هر کدوم که عکس رو قشنگ کنه.'),
+        ('فقط این‌ها نه', 'لوگو و نشان برند، نوشته و عدد؛ صورت شبیه آدم واقعی یا معروف؛ حجاب؛ خنده‌ی ژستی و تبلیغاتی؛ وسط یه تکرار حرکت (فرم توی عکس ساختگی معمولاً یه جاش غلطه).'),
+        ('آدم‌ها', 'بازیکن تنیس و پدل و ورزشکار عادی؛ گاهی چند نفر. کست ثابت لازم نیست.')]
+
+UNEW = [('u1-tennis-same', '۱۳ · همون ۹، یه طرف قاب', 'جا برای اسم روز سمت چپ، آسمون کارت‌پستالی رفت، رنگ‌ها آروم‌تر.'),
+        ('u2-padel-rally', '۱۴ · همون ۱۰، رالی واقعی', 'میله‌ی جلو رفت؛ یکی والی می‌زنه، اون یکی پوشش می‌ده. مرد معمولی‌تر.'),
+        ('u3-group-cooldown', '۱۵ · همون ۱۲، بدون ژست', 'آخر دویدن، خسته، لباس‌ها ست نیستن، بدن‌ها معمولی.'),
+        ('u4-client-same', '۱۶ · همون ۱۱، جای دیگه', 'پیست، بین دو تکرار آروم. (امتحان «همون آدم»، که دیگه لازم نیست.)')]
+
+
+WNEW = [('w1-tennis', '۱۷ · تنیس، آبی آسمونی', 'بعد از بارون، کنار دیوار زمین خاکی، راکت دستش.'),
+         ('w2-padel', '۱۸ · پدل، نارنجی', 'غروب آبی، کنار شیشه‌ی زمین، یه طرف قاب.'),
+         ('w3-strength', '۱۹ · روز قدرت، آبی بنفش', 'باشگاه، بین دو ست روی نیمکت، راکت کنارش.'),
+         ('w4-everyday', '۲۰ · مشتری پنجاه‌ساله، صورتی', 'کنار زمین پدل، نفس تازه می‌کنه.')]
+
+
+def free_panel():
+    cells = ''.join(_fig(f, n, t) for f, n, t in WNEW)
+    mine = ''.join(f'<li><b>{h}.</b> {t}</li>' for h, t in MINE)
+    return ('<div class="panel f4after p12nat"><h3>چهار نمونه‌ی تازه: دستور آزاد، یه تیکه از پالت</h3>'
+            '<p class="ns">حرف تو: ChatGPT خلاق باشه، فقط جهت و ایرادهای بزرگ رو بهش بگیم؛ و همیشه یه تیکه از لباس از پالت ما. '
+            'دستور فقط جهت بود و چند تا «نه»؛ جا، نور و لحظه رو خودش انتخاب کرد. هر کدوم یه رنگ پالت.</p>'
+            f'<div class="p12ns">{cells}</div>'
+            '<div class="p12mine"><figure>' + frame('w') + '<figcaption>همون خانه، با ۱۷، ۱۸، ۱۹ (و ۲۰ کوچیک)</figcaption></figure>'
+            f'<div class="cd p12op"><h4>جهت عکس‌ها، و چند تا نه</h4><ol>{mine}</ol>'
+            '<p class="p12warn">یه چیز که دیدم: آزاد که شد، هر چهارتا آروم و بعد از تمرین شدن، سه‌تاشون بعد از بارون. '
+            'برای کار اصلی، توی دستور هر عکس فقط حسش رو عوض می‌کنم (پرانرژی، آروم، آماده)، که همه یه‌جور نشن.</p></div></div></div>')
+
+
+def better_panel():
+    cells = ''.join(_fig(f, n, t) for f, n, t in UNEW)
+    return ('<div class="panel f4after p12nat"><h3>همون چهارتا، بهتر شده</h3>'
+            '<p class="ns">جای نوشته، بدون ژست، بدن‌های معمولی، رنگ‌های آروم‌تر. برای کار اصلی، همین درس‌ها روی هر عکس.</p>'
+            f'<div class="p12ns">{cells}</div></div>')
+
 
 TNEW = [('t2-tennis-big', '۹ · یه بازیکن، بزرگ', 'تنیس، روز آفتابی، اسپلیت‌استپ قبل از برگشت.'),
         ('t1-padel-doubles', '۱۰ · دو نفر', 'پدل دونفره، بعدازظهر آفتابی، هر دو آماده کنار تور.'),
@@ -137,14 +174,22 @@ TNEW = [('t2-tennis-big', '۹ · یه بازیکن، بزرگ', 'تنیس، رو
 
 
 def plain_panel():
-    cells = ''.join(f'<figure class="p12n"><img src="img/{f}.webp" alt="" loading="lazy"><figcaption>{_cap(n)}{t}</figcaption></figure>' for f, n, t in TNEW)
+    cells = ''.join(_fig(f, n, t) for f, n, t in TNEW)
     mine = ''.join(f'<li><b>{h}.</b> {t}</li>' for h, t in MINE)
     return ('<div class="panel f4after p12nat"><h3>چهار نمونه‌ی تازه، با حرف تو</h3>'
             '<p class="ns">حرف تو: آفتاب و روز مشکلی نداره؛ عکس‌های اول زیادی شاد بودن. گاهی یه بازیکن بزرگ، گاهی چند نفر، ورزشکار عادی هم؛ '
             'لباس هر رنگی. این چهارتا با همین ساخته شدن. آدم‌ها ساختگی‌ان و هیچ لوگویی نیست.</p>'
             f'<div class="p12ns">{cells}</div>'
-            '<div class="p12mine"><figure>' + frame('t') + '<figcaption>همون خانه، با ۹، ۱۰، ۱۲ (و ۱۱ کوچیک)</figcaption></figure>'
-            f'<div class="cd p12op"><h4>قانون عکس‌ها، با حرف تو</h4><ol>{mine}</ol></div></div></div>')
+            '</div>')
+
+
+FAV = {'n1-overcast-tennis', 's1-loft-shuffle', 's3-dark-studio-padel'}
+
+
+def _fig(f, n, t):
+    fav = ' fav' if f in FAV else ''
+    heart = '<span class="p12fav">محبوب تو</span>' if f in FAV else ''
+    return f'<figure class="p12n{fav}"><span class="p12im"><img src="img/{f}.webp" alt="" loading="lazy">{heart}</span><figcaption>{_cap(n)}{t}</figcaption></figure>'
 
 
 def _cap(n):
@@ -155,7 +200,7 @@ def _cap(n):
 
 
 def ntc_panel():
-    cells = ''.join(f'<figure class="p12n"><img src="img/{f}.webp" alt="" loading="lazy"><figcaption>{_cap(n)}{t}</figcaption></figure>' for f, n, t in NTC)
+    cells = ''.join(_fig(f, n, t) for f, n, t in NTC)
     return ('<div class="panel f4after p12nat"><h3>چهار نمونه‌ی دور قبل، با حس عکس‌های Nike</h3>'
             '<p class="ns">از اون عکس‌ها این‌ها رو گرفتم: نور نرم پنجره یا یه نور کناری، لباس سیاه و خاکستری با یه رنگ پررنگ، بازیکن بزرگ توی قاب، '
             'دوربین پایین، عرق واقعی. خود عکس‌های Nike روی بورد نمیان، فقط حسشون. هیچ لوگویی نیست، و آدم‌ها ساختگی‌ان.</p>'
@@ -204,4 +249,7 @@ CSS = '''
 .p12sw i{width:14px;height:14px;border-radius:50%;background:var(--f)}
 @media (max-width:900px){.p12mine{grid-template-columns:1fr}.p12mine figure{justify-self:center}}
 .p12no{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--act,#17171C);color:var(--acton,#fff);font-style:normal;font-size:11.5px;margin-inline-end:6px;vertical-align:1px}
+.p12im{position:relative;display:block}.p12n.fav .p12im img{outline:3px solid var(--act,#17171C);outline-offset:3px}
+.p12fav{position:absolute;top:10px;right:10px;background:var(--act,#17171C);color:var(--acton,#fff);font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+.p12warn{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:var(--pg,#F4F4F7);font-size:13.5px;line-height:1.7;color:var(--sub)}
 '''

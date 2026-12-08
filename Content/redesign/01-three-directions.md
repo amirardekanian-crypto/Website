@@ -422,3 +422,36 @@ clients too. And the clothes don't have to be black and dark."*
 
 **Asked in round 15:** do 9-12 feel right, and if not what to change; which of the twelve samples fit the app. Next: the last
 round, the whole app side by side.
+
+**18. Round 15 answers: the picture brief is settled** (2026-12-08). In order:
+- *"I like the images. Can we improve them or are you happy?"* My critique: 9 centred with no room for the day's name and a
+  postcard sky; 10 a pole through the man's leg and two identical demo poses; 11 the best, but the people behind it show
+  exercise form; 12 the most stock-like (everyone grinning, shoes matching tops). Four improved versions (board 13-16:
+  `img/u1..u4`): the same tennis player moved to one side, a real padel rally with no pole and an ordinary partner, the group
+  at the end of a run with real bodies, the same client on a track (a test of keeping one made-up person via Codex's `-i`
+  reference image, which works).
+- *"No, a fixed cast isn't needed. Of the pictures you made, the woman holding the padel racket is very attractive, the
+  woman doing the side lunge is very good, the tennis woman is very good."* His favourites: 7 (charcoal studio, padel
+  racket), 5 (window-lit loft, lateral shuffle), 1 (overcast tennis). Marked "محبوب تو" on the board. What they share: one
+  person, large in the frame, focused, a simple background, one strong colour in the clothes.
+- *"I want ChatGPT to be creative. Don't restrict it much; just tell it its big faults and give it a direction."* The brief is
+  now a direction and a few hard rules; setting, light, moment and camera are left to the model.
+- *"Can one piece of their clothes always be from our palette?"* Yes: one garment in one of the five app colours, the rest
+  ordinary.
+- Four samples on that brief (board 17-20, `img/w1..w4`, top of the pictures section, Home shown in them): a tennis player in
+  sky blue by a clay court wall after rain, a padel player in orange by the glass at blue dusk, a tennis player on a strength
+  day in periwinkle resting on a bench, a client in her fifties in pink by a padel court. His word: *"great."* What I saw:
+  left free, all four came out quiet and after the work, three after rain; for the real set each picture's brief names only
+  its mood (energetic, quiet, ready) so they don't all look alike.
+- **The brief for the real set** (one subject line and one colour per picture, the rest verbatim): "A striking photo for a
+  coaching app for tennis and padel players and everyday people who train. Direction: one person large in the frame, focused
+  and real, a clean simple background, and a calm side of the frame where a title could sit. One piece of their clothing is
+  in the app colour named below, clearly that colour; the rest of the outfit is ordinary. Be creative: choose the setting,
+  the light, the moment and the camera yourself, and surprise me. The only hard rules: no logos, brand marks or brand-like
+  stripes anywhere, no text and no numbers; a made-up adult who does not resemble any real or famous person; women without
+  head coverings; no posed grins or advertising cheerfulness; do not show an exercise mid-repetition, show the moments
+  around the work instead. Landscape 3:2." Colours are named with their hex: sky blue 5CC2FF, soft orange FFA552,
+  periwinkle 7C83FF, pink FF7EB3, lilac B08CFF.
+
+Next: round 16, his three new asks: the Crew page, the Coach tab's player notes, cycles, outcomes and how the cycles connect
+("they go unnoticed"), and the big green monthly-goal and achievements card at the top of Progress.
