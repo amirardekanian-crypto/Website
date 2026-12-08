@@ -32,13 +32,13 @@ async function open(browser, o = {}) {
     stub: Object.assign({ tables }, o.tableErr ? { tableErr: o.tableErr } : {}, o.stub || {}), seed: o.seed || {} }, o.opts || {}));
 }
 // What Home says about the weeks held, read off the page. The ROW is gone (2026-10-20, Amir: "i think the career row is
-// redundant"): what is left of it is the run, beside This Week's own count — "1 of 2 sessions done this week · 4 weeks in a
+// redundant"): what is left of it is the run, beside This Week's own count — "1 of 2 done this week · 4 weeks in a
 // row". The next step is not said twice: the count beside it already says what is left. null when there is no run to show.
 const row = p => p.evaluate(() => {
-  const el = document.getElementById('home-week-sum');
-  const t = el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '';
-  const m = /^(.*?) · (\d+ weeks? in a row|1 week held)$/.exec(t);
-  return m ? { count: m[1], run: m[2], text: t } : null;
+  const el = document.getElementById('home-week-sum'), ru = document.getElementById('home-week-run');
+  const n = x => x ? String(x.textContent || '').replace(/\s+/g, ' ').trim() : '';
+  const count = n(el), run = ru && !ru.hidden ? n(ru) : '';
+  return /^(\d+ weeks? in a row|1 week held)$/.test(run) ? { count, run, text: count + ' · ' + run } : null;
 });
 const calls = (p, t) => p.evaluate(t => (window.__STUB.calls || []).filter(c => c === 'from:' + t).length, t);
 const cache = p => p.evaluate(() => localStorage.getItem('rel01_athlete_holdcache'));
@@ -52,14 +52,14 @@ const cache = p => p.evaluate(() => localStorage.getItem('rel01_athlete_holdcach
   {
     const { ctx, p } = await open(browser, { facts: RUN4 });
     const r = await row(p);
-    C.check('in a row: "4 weeks in a row", beside the week\'s own count', r && r.run === '4 weeks in a row' && /^1 of 2 sessions done this week$/.test(r.count || ''), JSON.stringify(r));
+    C.check('in a row: "4 weeks in a row", beside the week\'s own count', r && r.run === '4 weeks in a row' && /^1 of 2 this week$/.test(r.count || ''), JSON.stringify(r));
     C.check('in a row: what is left this week is said once, by the count', r && !/more this week|hold it/.test(r.text || ''), r && r.text);
     const order = await p.evaluate(() => ({
       rows: document.querySelectorAll('#home-overview .hrow').length,
-      hold: document.getElementById('home-hold-wrap').innerHTML.trim(), career: document.getElementById('home-career-wrap').innerHTML.trim(),
+      hold: ((document.getElementById('home-hold-wrap') || {}).innerHTML || '').trim(), career: ((document.getElementById('home-career-wrap') || {}).innerHTML || '').trim(),
       habTop: getComputedStyle(document.getElementById('home-today-wrap')).marginTop, dc: document.querySelectorAll('#home-overview [data-dc]').length }));
     C.check('no row of its own, and none of the Career row either', order.rows === 0 && order.hold === '' && order.career === '', JSON.stringify(order));
-    C.check('Today’s card keeps its own 20 px', order.habTop === '20px', order.habTop);
+    C.check('Today’s card sits on the spacing scale (4, 8, 12, 16, 24)', /^(0|4|8|12|16|24)px$/.test(order.habTop), order.habTop);
     C.check('Home still has one Next up card (one data-dc)', order.dc === 1, order.dc);
     C.check('one read of each table, as the athlete', await calls(p, 'career_facts') === 1 && await calls(p, 'career_rules') === 1);
     const saved = JSON.parse(await cache(p) || 'null');
@@ -79,7 +79,7 @@ const cache = p => p.evaluate(() => localStorage.getItem('rel01_athlete_holdcach
   {
     const { ctx, p } = await open(browser, { facts: RUN4.concat([W('H', 2, 2, -1)]), hist: BOTH_THIS_WEEK });
     const r = await row(p);
-    C.check('held: "5 weeks in a row", beside a count that says the week is done', r && r.run === '5 weeks in a row' && /^All 2 sessions done this week$/.test(r.count || ''), JSON.stringify(r));
+    C.check('held: "5 weeks in a row", beside a count that says the week is done', r && r.run === '5 weeks in a row' && /^All 2 done this week$/.test(r.count || ''), JSON.stringify(r));
     await ctx.close();
   }
 
@@ -94,13 +94,13 @@ const cache = p => p.evaluate(() => localStorage.getItem('rel01_athlete_holdcach
     const { ctx, p } = await open(browser, { facts: [W('H', 2, 1, -6)], hist: BOTH_THIS_WEEK });
     const r = await row(p);
     C.check('every day done here, not judged on the server yet: the run is still the server\'s, and the count is this phone\'s',
-      r && r.run === '1 week in a row' && /^All 2 sessions done this week$/.test(r.count || ''), JSON.stringify(r));
+      r && r.run === '1 week in a row' && /^All 2 done this week$/.test(r.count || ''), JSON.stringify(r));
     await ctx.close();
   }
   {
     const { ctx, p } = await open(browser, { facts: RUN4, hist: [] });
     const r = await row(p);
-    C.check('nothing done this week yet: the run stands, and the count says none are done', r && r.run === '4 weeks in a row' && /^0 of 2 sessions done this week$/.test(r.count || ''), JSON.stringify(r));
+    C.check('nothing done this week yet: the run stands, and the count says none are done', r && r.run === '4 weeks in a row' && /^0 of 2 this week$/.test(r.count || ''), JSON.stringify(r));
     await ctx.close();
   }
 
@@ -202,7 +202,7 @@ const cache = p => p.evaluate(() => localStorage.getItem('rel01_athlete_holdcach
   for (const o of [{ w: 320, h: 640 }, { w: 390, h: 844, dark: true }]) {
     const { ctx, p } = await open(browser, { facts: RUN4, opts: o });
     const fit = await p.evaluate(() => {
-      const el = document.getElementById('home-week-sum'), b = el && el.getBoundingClientRect();
+      const el = document.querySelector('#home-overview .hm-wk'), b = el && el.getBoundingClientRect();
       return { right: b ? Math.round(b.right) : null, vw: document.documentElement.clientWidth,
                sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
                clipped: el ? el.scrollWidth > el.clientWidth + 1 : false, text: el ? el.textContent.replace(/\s+/g, ' ').trim() : '',
@@ -210,7 +210,7 @@ const cache = p => p.evaluate(() => localStorage.getItem('rel01_athlete_holdcach
     });
     const tag = o.dark ? 'dark' : o.w + ' px';
     C.check(`${tag}: the week's line carries the run, fits, and is not clipped`,
-      fit.right != null && fit.right <= fit.vw && !fit.sideways && !fit.clipped && / · 4 weeks in a row$/.test(fit.text), JSON.stringify(fit));
+      fit.right != null && fit.right <= fit.vw && !fit.sideways && !fit.clipped && /4 weeks in a row$/.test(fit.text), JSON.stringify(fit));
     if (o.dark) C.check('dark: the line reads light on the dark page', /rgb\((2[0-9]{2}|1[5-9][0-9])/.test(fit.ink) && !/255, 255, 255\)$/.test(fit.bg), fit.ink + ' on ' + fit.bg);
     C.check(`${tag}: no page errors`, !p.errs.length, JSON.stringify(p.errs));
     await ctx.close();

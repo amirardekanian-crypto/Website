@@ -28,7 +28,7 @@ async function open(browser, log, acts) {
   return { ctx, p };
 }
 const row = p => p.evaluate(() => {
-  const w = document.querySelector('.hb-wrap[data-h="steps"]');
+  const w = (openHabSheet('steps'), document.querySelector('#hb-sheet .hb-wrap[data-h="steps"]'));
   return w && { name: w.querySelector('.hb-name').textContent, sub: (w.querySelector('.hb-sub') || {}).textContent, mv: (w.querySelector('.hb-mv') || {}).textContent || '',
     now: (w.querySelector('.hb-now') || {}).textContent, done: !!w.querySelector('.hb-row.is-done'), val: window.AAHabits.valOf(window.AAHabits.TKEY(), 'steps') };
 });

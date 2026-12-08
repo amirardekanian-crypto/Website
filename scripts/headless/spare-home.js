@@ -32,7 +32,7 @@ const read = p => p.evaluate(() => {
     next: suggestedDayId(),
     hero: [...document.querySelectorAll('#home-overview [data-dc]')].map(e => e.getAttribute('data-dc')).join(','),
     rows: [...document.querySelectorAll('#home-overview .dc-row')].map(e => ({ id: e.getAttribute('data-dl'),
-      done: e.classList.contains('is-done'), sub: t(e.querySelector('small')), aria: e.getAttribute('aria-label') })),
+      done: e.classList.contains('is-done'), sub: t(e.querySelector('.dc-st')), aria: e.getAttribute('aria-label') })),
     doneOn: weekDoneOn(), from: weekWindow().from,
     hold: hs && { done: hs.done, total: hs.total },
   };
@@ -51,7 +51,7 @@ const row = (r, id) => r.rows.find(x => x.id === id) || {};
   };
 
   await run('a spare, nothing done yet', LAST, r => {
-    C.check('a spare, nothing done yet: it is in the count', /^1 of 2 sessions done this week/.test(r.count), r.count);
+    C.check('a spare, nothing done yet: it is in the count', /^1 of 2 this week/.test(r.count), r.count);
     C.check('…the day still needed is Next up, not the covered one', r.next === '2' && r.hero === '2', JSON.stringify([r.next, r.hero]));
     const d1 = row(r, '1');
     C.check('…the covered day is a done row that says why', d1.done && d1.sub === 'Counts from last week' && /, counts from last week$/.test(d1.aria || ''), JSON.stringify(d1));
@@ -59,14 +59,14 @@ const row = (r, id) => r.rows.find(x => x.id === id) || {};
   }, { stub: { tables: { career_rules: [{ version: 1 }], career_facts: [] } } });
 
   await run('a spare completes the week', [S(-1, '2')].concat(LAST), r => {
-    C.check('a spare completes the week: the count says all done', /^All 2 sessions done this week/.test(r.count), r.count);
+    C.check('a spare completes the week: the count says all done', /^All 2 done this week/.test(r.count), r.count);
     C.check('…nothing is Next up', r.next === null && r.hero === '', JSON.stringify([r.next, r.hero]));
-    C.check('…one row done this week, one from last week', row(r, '2').sub === 'Done this week' && row(r, '1').sub === 'Counts from last week', JSON.stringify(r.rows));
+    C.check('…one row done this week, one from last week', /^Done/.test(row(r, '2').sub) && row(r, '1').sub === 'Counts from last week', JSON.stringify(r.rows));
     C.check('…the week-done extra has its date: the day the last plan day was done', r.doneOn === at(-1), r.doneOn);
   });
 
   await run('the covered day trained again', [S(-1, '1')].concat(LAST), r => {
-    C.check('the covered day trained again: it reads Done this week and counts once', row(r, '1').sub === 'Done this week' && /^1 of 2 /.test(r.count) && r.next === '2', JSON.stringify(r));
+    C.check('the covered day trained again: it reads Done this week and counts once', /^Done/.test(row(r, '1').sub) && /^1 of 2 /.test(r.count) && r.next === '2', JSON.stringify(r));
   });
 
   await run('no spare', [S(-1, '2'), S(-5, '2'), S(-9, '1')], r => {

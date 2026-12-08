@@ -35,7 +35,7 @@ const row = p => p.evaluate(() => {
   const prev = w.previousElementSibling;
   return { name: w.querySelector('.hb-name').textContent, sub: w.querySelector('.pt-sub').textContent.replace(/\s+/g, ' ').trim(),
     yes: w.querySelector('.pt-yes').textContent, more: [...w.querySelectorAll('.pt-more button')].map(b => b.textContent),
-    afterSteps: !!(prev && prev.matches('.hb-wrap[data-h="steps"]')) };
+    afterSteps: !!(w.closest('.yd-more') && w.closest('.yd-more').previousElementSibling.matches('.yd-grid')) };
 });
 
 (async () => {
@@ -47,7 +47,7 @@ const row = p => p.evaluate(() => {
     const { ctx, p } = await open(browser, { fw: weeks([OLDER, PADEL]) });
     const r = await row(p);
     const dayName = await p.evaluate(d => window.AAHabits.dayLong(d), PADEL.day);
-    t.check('after 5 pm the row sits under Steps with the last activity', r && r.afterSteps && r.name === 'Played today?'
+    t.check('after 5 pm the row sits under the habit tiles with the last activity', r && r.afterSteps && r.name === 'Played today?'
       && r.sub === `Padel · 75 min · Hard · like ${dayName}` && r.yes === 'Yes, add it' && r.more.join('|') === 'Something else|Not today', JSON.stringify(r));
     await p.click('#home-today-wrap .pt-yes');
     await p.waitForTimeout(800);

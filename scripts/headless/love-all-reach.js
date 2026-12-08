@@ -28,7 +28,7 @@ async function home(browser, w, dark) {
   const o = await H.openProgram(browser, { w, h: 800, dark, seed: { _hab_cfg: HAB_CFG } });
   await o.p.evaluate(() => goTo('home'));
   await o.p.waitForTimeout(700);
-  return Object.assign(o, { sels: ['#home-overview .hb-day', '#home-overview .hb-step', '#home-overview .today-go'] });
+  return Object.assign(o, { sels: ['#home-overview .hm-tb', '#home-overview .hm-plus', '#home-overview .yd-link'] });
 }
 const goStep = (p, name, setI = 0) => p.evaluate(([n, s]) => { const i = STEP.seq.findIndex(x => x.name === n && x.setI === s); STEP.pos = i; renderStep(); return i; }, [name, setI]);
 async function guided(browser, w, dark) {
@@ -160,9 +160,9 @@ const DRAWN = {
  "demo@320": ".demo-banner-exit 35.5x15.5, .demo-banner-cta 58.5x25.5",
  "demo@360": ".demo-banner-exit 35.5x15.5, .demo-banner-cta 58.5x25.5",
  "demo@390": ".demo-banner-exit 35.5x15.5, .demo-banner-cta 58.5x25.5",
- "home@320": "#home-overview .hb-day 33x37.5, #home-overview .hb-day 30x37.5, #home-overview .hb-day 24.5x37.5, #home-overview .hb-day 40x37.5, #home-overview .hb-step 34x34, #home-overview .hb-step 34x34, #home-overview .hb-step 34x34, #home-overview .hb-step 34x34, #home-overview .hb-step 34x34, #home-overview .hb-step 34x34, #home-overview .hb-step 34x34, #home-overview .hb-step 34x34, #home-overview .today-go 32x32",
- "home@360": "#home-overview .hb-day 33x37.5, #home-overview .hb-day 31x37.5, #home-overview .hb-day 31x37.5, #home-overview .hb-day 40x37.5, #home-overview .hb-step 34x34, #home-overview .hb-step 34x34, #home-overview .hb-step 34x34, #home-overview .hb-step 34x34, #home-overview .hb-step 34x34, #home-overview .hb-step 34x34, #home-overview .hb-step 34x34, #home-overview .hb-step 34x34, #home-overview .today-go 32x32",
- "home@390": "#home-overview .hb-day 41.5x37.5, #home-overview .hb-day 41.5x37.5, #home-overview .hb-day 41.5x37.5, #home-overview .hb-day 41.5x37.5, #home-overview .hb-step 34x34, #home-overview .hb-step 34x34, #home-overview .hb-step 34x34, #home-overview .hb-step 34x34, #home-overview .hb-step 34x34, #home-overview .hb-step 34x34, #home-overview .hb-step 34x34, #home-overview .hb-step 34x34, #home-overview .today-go 32x32",
+ "home@320": "#home-overview .hm-tb 80x99, #home-overview .hm-tb 80x99, #home-overview .hm-tb 80x99, #home-overview .hm-tb 80x99, #home-overview .hm-tb 80x99, #home-overview .hm-plus 32x32, #home-overview .hm-plus 32x32, #home-overview .hm-plus 32x32, #home-overview .hm-plus 32x32, #home-overview .yd-link 89.5x26",
+ "home@360": "#home-overview .hm-tb 90.5x99, #home-overview .hm-tb 90.5x99, #home-overview .hm-tb 90.5x99, #home-overview .hm-tb 90.5x99, #home-overview .hm-tb 90.5x99, #home-overview .hm-plus 32x32, #home-overview .hm-plus 32x32, #home-overview .hm-plus 32x32, #home-overview .hm-plus 32x32, #home-overview .yd-link 89.5x26",
+ "home@390": "#home-overview .hm-tb 100.5x99, #home-overview .hm-tb 100.5x99, #home-overview .hm-tb 100.5x99, #home-overview .hm-tb 100.5x99, #home-overview .hm-tb 100.5x99, #home-overview .hm-plus 32x32, #home-overview .hm-plus 32x32, #home-overview .hm-plus 32x32, #home-overview .hm-plus 32x32, #home-overview .yd-link 89.5x26",
  "guided@320": "#timerLog .tl-rpe-btn 46.5x48, #timerLog .tl-rpe-btn 46.5x48, #timerLog .tl-rpe-btn 46.5x48, #timerLog .tl-rpe-btn 46.5x48, #timerLog .tl-rpe-btn 46.5x48, #timerLog .tl-unit 36x44",
  "guided@360": "#timerLog .tl-rpe-btn 51x48, #timerLog .tl-rpe-btn 51x48, #timerLog .tl-rpe-btn 51x48, #timerLog .tl-rpe-btn 51x48, #timerLog .tl-rpe-btn 51x48, #timerLog .tl-unit 36x44",
  "guided@390": "#timerLog .tl-rpe-btn 57x48, #timerLog .tl-rpe-btn 57x48, #timerLog .tl-rpe-btn 57x48, #timerLog .tl-rpe-btn 57x48, #timerLog .tl-rpe-btn 57x48, #timerLog .tl-unit 36x44",

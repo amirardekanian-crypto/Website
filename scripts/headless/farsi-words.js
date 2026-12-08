@@ -43,10 +43,11 @@ const read = p => p.evaluate(() => {
   return {
     fa: !!(window.AAI18N && AAI18N.fa), first: firstSentence(cur.message.paragraphs[0]).first, wn: weekNoteHTML(cur),
     callout: renderCoachNote(sq.note), notes: document.getElementById('notes-container').innerHTML,
-    home: (document.querySelector('.wn') || {}).textContent || '',
+    home: (document.querySelector('.week-note') || {}).textContent || '',
   };
 });
-const head = wn => (wn.match(/<h3 class="wn-head"[^>]*>([\s\S]*?)<\/h3>/) || [, ''])[1].replace(/<[^>]+>/g, '');
+// Redesign stage 2: the week note is one paragraph (no headline cut), so the text is the whole of Amir's words.
+const head = wn => (wn.match(/<p class="hm-nt"[^>]*>([\s\S]*?)<\/p>/) || [, ''])[1].replace(/<[^>]+>/g, '').replace(/\u00a0|&nbsp;/g, ' ');
 
 (async () => {
   const C = H.checker();
@@ -58,8 +59,8 @@ const head = wn => (wn.match(/<h3 class="wn-head"[^>]*>([\s\S]*?)<\/h3>/) || [, 
     C.check('Farsi programme, Farsi app: the app is in Farsi', r.fa, String(r.fa));
     C.check('the Coach\'s Note draws as written', r.callout.includes(FA.note), r.callout.slice(0, 200));
     C.check('the cover cuts the Farsi message at its first sentence', r.first === 'این سیکل پایه‌ی همه چیزه.', r.first);
-    C.check('the week note\'s headline is its first Farsi sentence only', head(r.wn) === 'این هفته هیچ ستی بالای شدت ۷ نرو.', head(r.wn));
-    C.check('the week note\'s second sentence stands under it', /<p class="wn-stand"[^>]*>از هفته/.test(r.wn), r.wn.slice(0, 400));
+    C.check('the week note shows both Farsi sentences whole, the first one first', head(r.wn).startsWith('این هفته هیچ ستی بالای شدت ۷ نرو.') && /از هفته/.test(head(r.wn)), head(r.wn));
+    C.check('the week note is drawn as the new card (label, For this week, Got it)', /data-label="هفته‌ی سبک"/.test(r.wn) && /hm-got/.test(r.wn), r.wn.slice(0, 300));
     C.check('Home\'s This Week draws it', r.home.includes('هیچ ستی'), r.home.slice(0, 200));
     C.check('the Coach tab draws the Farsi card', r.notes.includes(FA.cardTitle) && r.notes.includes('<strong>سرعت</strong>'), '');
     C.check('no page errors (Farsi)', !p.errs.length, JSON.stringify(p.errs));
@@ -69,16 +70,16 @@ const head = wn => (wn.match(/<h3 class="wn-head"[^>]*>([\s\S]*?)<\/h3>/) || [, 
     const { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, prog: prog(false) });
     const r = await read(p);
     C.check('English programme, English app: the first sentence is cut as before', r.first === 'This is where everything starts.', r.first);
-    C.check('English: the week note headline is cut as before', head(r.wn).split('&nbsp;').join(' ') === 'No set above effort 7 this week.', head(r.wn));
+    C.check('English: the week note shows its words whole', head(r.wn).split('&nbsp;').join(' ') === 'No set above effort 7 this week. From next week the card is your target.', head(r.wn));
     C.check('no page errors (English)', !p.errs.length, JSON.stringify(p.errs));
     await ctx.close();
   }
   {
     const { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, prog: prog(true), init: FARSI, query: '?client=demo&fa=1', stub: { demo: prog(true) } });
-    const r = await p.evaluate(() => ({ demo: !!window.IS_DEMO, fa: !!(window.AAI18N && AAI18N.fa), home: (document.querySelector('.wn') || {}).textContent || '',
-      head: ((document.querySelector('.wn-head') || {}).textContent || '') }));
+    const r = await p.evaluate(() => ({ demo: !!window.IS_DEMO, fa: !!(window.AAI18N && AAI18N.fa), home: (document.querySelector('.week-note') || {}).textContent || '',
+      head: ((document.querySelector('.week-note .hm-nt') || {}).textContent || '') }));
     C.check('demo: ?client=demo&fa=1 opens in Farsi', r.demo && r.fa, JSON.stringify(r).slice(0, 120));
-    C.check('demo: the week note\'s headline is its first Farsi sentence', r.head.trim() === 'این هفته هیچ ستی بالای شدت ۷ نرو.', r.head);
+    C.check('demo: the week note starts with its first Farsi sentence', r.head.trim().replace(/\u00a0/g, ' ').startsWith('این هفته هیچ ستی بالای شدت ۷ نرو.'), r.head);
     C.check('no page errors (demo)', !p.errs.length, JSON.stringify(p.errs));
     await ctx.close();
   }

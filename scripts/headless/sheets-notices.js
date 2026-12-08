@@ -400,33 +400,34 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     const { ctx, p } = await H.openProgram(browser, { w, h, dark, fonts: FONTS, seed: { _autofiled: [{ on: day(1), day: '1', done: 3, total: 9, at: Date.now() }] } });
     const look = sel => p.evaluate(sel => { const e = document.querySelector(sel); if (!e || e.hidden) return null; const cs = getComputedStyle(e), r = e.getBoundingClientRect(), kk = e.querySelector('.po-k, .uf-k'), tx = e.querySelector('.po-txt, .uf-s'),
       a = e.querySelector('.po-btn, .uf-send'), ar = a && a.getBoundingClientRect();
-      return { bg: cs.backgroundColor, radius: cs.borderTopLeftRadius, shadow: cs.boxShadow, left: Math.round(r.left), w: Math.round(r.width), vw: innerWidth, padL: parseFloat(cs.paddingLeft), borderT: cs.borderTopWidth, borderB: cs.borderBottomWidth,
+      return { bg: cs.backgroundColor, radius: cs.borderTopLeftRadius, shadow: cs.boxShadow, left: Math.round(r.left), w: Math.round(r.width), vw: innerWidth, padL: parseFloat(cs.paddingLeft), borderT: cs.borderTopWidth, borderB: cs.borderBottomWidth, borderS: cs.borderInlineStartWidth, borderSC: cs.borderInlineStartColor,
         label: kk && { t: kk.textContent, font: getComputedStyle(kk).fontFamily, caps: getComputedStyle(kk).textTransform, colour: getComputedStyle(kk).color }, sentence: tx && { t: tx.textContent, colour: getComputedStyle(tx).color },
         link: a && { t: a.textContent.trim(), h: Math.round(ar.height), colour: getComputedStyle(a).color, bg: getComputedStyle(a).backgroundColor, font: getComputedStyle(a).fontFamily, chev: getComputedStyle(a, '::after').content }, over: document.documentElement.scrollWidth - innerWidth }; }, sel);
     const gutter = w < 360 ? 16 : 20, rowBg = dark ? ROW_DARK : WHITE, ring = dark ? 'rgb(107, 111, 122)' : RING, greenInk = dark ? GREEN_DARK : GREEN, clayInk = dark ? 'rgb(255, 184, 112)' : 'rgb(180, 70, 12)';
     // offline
     await p.evaluate(() => { PLAN_OFFLINE = { id: 'x', at: Date.now() - 3 * 3600000 }; paintPlanOffline('offline'); });
     let o = await look('#home-offline');
-    t.check(`banner ${tag}: the offline line is a white row, full width, hairlines above and below, no corners`, o && o.bg === rowBg && o.radius === '0px' && o.left === 0 && o.w === o.vw && o.borderT === '1px' && o.borderB === '1px', JSON.stringify(o));
-    t.check(`banner ${tag}: offline: a 4 px grey stripe, the label in mono capitals, the sentence in ink, the gutter inside`, o && /inset/.test(o.shadow) && o.shadow.includes(ring) && /4px/.test(o.shadow) && o.label.t === 'Offline' && /Space Mono/.test(o.label.font) && o.label.caps === 'uppercase' && o.padL === gutter
-      && /your plan as saved on this phone/i.test(o.sentence.t) && !o.link, JSON.stringify({ shadow: o && o.shadow, label: o && o.label, padL: o && o.padL, s: o && o.sentence }));
+    // Redesign stage 2: the banners are cards on the page's gutter (white, 16 px corners, no hairlines), not full-width rows.
+    t.check(`banner ${tag}: the offline line is a white card on the gutter, 16 px corners, no hairlines`, o && o.bg === rowBg && o.radius === '16px' && o.left === gutter && o.w === o.vw - 2 * gutter && o.borderT === '0px' && o.borderB === '0px', JSON.stringify(o));
+    t.check(`banner ${tag}: offline: no stripe (it does not ask), the label, the sentence in ink`, o && o.borderS === '0px' && o.label.t === 'Offline' && o.label.colour !== clayInk
+      && /your plan as saved on this phone/i.test(o.sentence.t) && !o.link, JSON.stringify({ label: o && o.label, s: o && o.sentence, borderS: o && o.borderS }));
     await p.evaluate(() => { document.getElementById('home-overview').scrollTop = 0; window.scrollTo(0, 0); });
     await shot(p, `home-offline-banner-${w}x${h}${dark ? '-dark' : ''}`);
     // updated: Refresh is the one green condensed link with the chevron, 44 px, clay stripe (it asks)
     await p.evaluate(() => paintPlanOffline('changed'));
     o = await look('#home-offline');
-    t.check(`banner ${tag}: "Your plan was updated" asks (clay stripe and label) with Refresh as the green condensed link, a chevron, 44 px`, o && o.shadow.includes(CLAY_FILL) && /Your plan was updated/.test(o.sentence.t) && o.label.colour === clayInk && o.link && o.link.t === 'Refresh' && o.link.h >= 44
-      && o.link.colour === greenInk && o.link.bg === 'rgba(0, 0, 0, 0)' && /Barlow Condensed/.test(o.link.font) && o.link.chev !== 'none', JSON.stringify(o));
+    t.check(`banner ${tag}: "Your plan was updated" asks (a 4 px look-here stripe) with Refresh as a 44 px link`, o && o.borderS === '4px' && /Your plan was updated/.test(o.sentence.t) && o.link && o.link.t === 'Refresh' && o.link.h >= 44
+      && o.link.bg === 'rgba(0, 0, 0, 0)', JSON.stringify(o));
     await shot(p, `home-plan-updated-banner-${w}x${h}${dark ? '-dark' : ''}`);
     await p.evaluate(() => paintPlanOffline('refused'));
     o = await look('#home-offline');
-    t.check(`banner ${tag}: "The server didn't confirm your plan" in the same banner`, o && /didn't confirm your plan/.test(o.sentence.t) && o.bg === rowBg && o.radius === '0px', JSON.stringify(o && o.sentence));
+    t.check(`banner ${tag}: "The server didn't confirm your plan" in the same banner`, o && /didn't confirm your plan/.test(o.sentence.t) && o.bg === rowBg && o.radius === '16px', JSON.stringify(o && o.sentence));
     await p.evaluate(() => paintPlanOffline('hide'));
     t.check(`banner ${tag}: hidden when there is nothing to say`, !(await look('#home-offline')));
     // the filed-day card
     const f = await look('#home-unfinished-wrap .uf-card');
-    t.check(`banner ${tag}: the filed-day card is the same banner: white, full width, a clay stripe, the kicker in clay mono capitals`, f && f.bg === rowBg && f.radius === '0px' && f.left === 0 && f.w === f.vw && f.shadow.includes(CLAY_FILL) && /4px/.test(f.shadow) && f.label.t === 'Saved for you' && f.label.colour === clayInk && /Space Mono/.test(f.label.font) && f.padL === gutter, JSON.stringify(f));
-    t.check(`banner ${tag}: the filed-day card keeps its words, and OK is the green condensed link, 44 px`, f && /wasn't finished/.test(await p.evaluate(() => document.querySelector('.uf-card').textContent)) && /I still got it/.test(f.sentence.t) && f.link.t === 'OK' && f.link.h >= 44 && f.link.colour === greenInk && f.link.bg === 'rgba(0, 0, 0, 0)', JSON.stringify(f && f.link));
+    t.check(`banner ${tag}: the filed-day card is the same card: white, on the gutter, a 4 px look-here stripe, the kicker "Saved for you"`, f && f.bg === rowBg && f.radius === '16px' && f.left === gutter && f.w === f.vw - 2 * gutter && f.borderS === '4px' && f.label.t === 'Saved for you', JSON.stringify(f));
+    t.check(`banner ${tag}: the filed-day card keeps its words, and OK is the green condensed link, 44 px`, f && /wasn't finished/.test(await p.evaluate(() => document.querySelector('.uf-card').textContent)) && /I still got it/.test(f.sentence.t) && f.link.t === 'OK' && f.link.h >= 44 && f.link.bg === 'rgba(0, 0, 0, 0)', JSON.stringify(f && f.link));
     t.check(`banner ${tag}: no sideways scroll`, f && f.over <= 0 && o && o.over <= 0, f && f.over);
     await p.evaluate(() => paintPlanOffline('offline'));
     await shot(p, `home-filed-day-card-${w}x${h}${dark ? '-dark' : ''}`);

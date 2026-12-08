@@ -58,7 +58,7 @@ function prog() {
 
   // Home names it, on its row
   const row = await p.evaluate(() => { HIST = []; paintWeek(); const el = document.querySelector('.dc-row[data-dl="3"]'); return el ? { txt: el.textContent, aria: el.getAttribute('aria-label'), cls: el.className } : null; });
-  C.check('Home: the Day 3 row says Optional', !!row && /Optional ·/.test(row.txt), row && row.txt);
+  C.check('Home: the Day 3 row says Optional', !!row && /Optional/.test(row.txt), row && row.txt);
   C.check('Home: its label reads "optional" to a screen reader', !!row && /, optional/.test(row.aria), row && row.aria);
   C.check('Home: Days 1 and 2 do not say Optional', await p.evaluate(() => ['1', '2'].every(id => { const el = document.querySelector(`.dc-row[data-dl="${id}"], .dc-hero[data-dc="${id}"]`); return !el || !/Optional/.test(el.textContent); })));
 

@@ -24,8 +24,8 @@ const fw = acts => ({ n: 1, from: at(-3), to: at(3), current: true, acts,
     await p.waitForTimeout(300);
     const h1 = await hint(p);
     C.check('the first change to Steps opens it, under Steps, with Add activity and Got it', /Played tennis or padel today\?/.test(h1) && /counts toward your steps/.test(h1) && /Add activity/.test(h1) && /Got it/.test(h1), h1);
-    const under = await p.evaluate(() => { const b = document.querySelector('.ah-wrap'), s = document.querySelector('.hb-wrap[data-h="steps"]'); return !!(b && s && s.nextElementSibling === b); });
-    C.check('it sits straight under the Steps row', under, under);
+    const under = await p.evaluate(() => { const b = document.querySelector('.ah-wrap'), m = b && b.closest('.yd-more'); return !!(m && m.previousElementSibling && m.previousElementSibling.matches('.yd-grid')); });
+    C.check('it sits under the habit tiles', under, under);
     const seen = await p.evaluate(() => localStorage.getItem(ATHLETE_ID + '_act_hint') === window.AAHabits.TKEY());
     C.check('it is marked seen for today the moment it opens', seen, seen);
     await p.evaluate(() => document.querySelector('.ah-no').click());

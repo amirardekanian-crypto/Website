@@ -91,10 +91,10 @@ const row = p => p.evaluate(() => {
   const ring = document.querySelector('#home-overview .today-ring');
   return { big: 'Level ' + n(mid.querySelector('b').textContent), kick: n(mid.querySelector('span').textContent),
            segs: ring.querySelectorAll('.tr-seg').length, on: ring.querySelectorAll('.tr-on').length,
-           aria: n(ring.getAttribute('aria-label')), week: n((document.getElementById('home-week-sum') || {}).textContent),
+           aria: n(ring.getAttribute('aria-label')), week: n((document.getElementById('home-week-sum') || {}).textContent) + (document.getElementById('home-week-run') && !document.getElementById('home-week-run').hidden ? ' \u00b7 ' + n(document.getElementById('home-week-run').textContent) : ''),
            text: n(document.querySelector('#home-today-wrap').innerText),
            rows: [...document.querySelectorAll('#home-overview .hrow')].map(r => n(r.querySelector('.hrow-l').textContent)),
-           career: document.getElementById('home-career-wrap').innerHTML.trim(), hold: document.getElementById('home-hold-wrap').innerHTML.trim() };
+           career: ((document.getElementById('home-career-wrap') || {}).innerHTML || '').trim(), hold: ((document.getElementById('home-hold-wrap') || {}).innerHTML || '').trim() };
 });
 const waitRow = (p, ms) => p.waitForFunction(() => { const s = document.querySelector('#home-overview .today-mid span'); return !!s && s.textContent === 'Level'; },
   null, { timeout: ms || 5000 }).then(() => true, () => false);
@@ -273,7 +273,7 @@ async function trainingBase(browser, C) {
     const order = await p.evaluate(() => {
       const ids = [...document.querySelectorAll('#home-overview > div')].map(d => d.id);
       return { note: ids.indexOf('home-note-wrap'), today: ids.indexOf('home-today-wrap'), sugg: ids.indexOf('home-sugg-wrap'),
-        careerHtml: document.getElementById('home-career-wrap').innerHTML.trim(), holdHtml: document.getElementById('home-hold-wrap').innerHTML.trim() };
+        careerHtml: ((document.getElementById('home-career-wrap') || {}).innerHTML || '').trim(), holdHtml: ((document.getElementById('home-hold-wrap') || {}).innerHTML || '').trim() };
     });
     C.check('on: the days, then New from Amir, then Today\u2019s card, and the two old wraps stay in the page empty',
       order.sugg < order.note && order.note < order.today && order.careerHtml === '' && order.holdHtml === '', JSON.stringify(order));
@@ -284,8 +284,8 @@ async function trainingBase(browser, C) {
       JSON.stringify([await calls(p, 'rpc:get_profile'), await calls(p, 'rpc:get_my_moments'), await calls(p, 'rpc:get_awards')]));
     // With the level in it the ring is a button to Your numbers (2026-10-24); the card's own › still goes to the habits page.
     // goCareer() is also the deep link AA Proof's door card uses (?go=numbers).
-    const ringTap = await p.evaluate(() => ({ button: document.querySelector('#home-overview .today-ring').tagName, go: (document.querySelector('.today-go') || {}).getAttribute('aria-label') }));
-    C.check('on: the ring is a button, and the card\'s › opens the habits page', ringTap.button === 'BUTTON' && ringTap.go === 'Open your habits', JSON.stringify(ringTap));
+    const ringTap = await p.evaluate(() => ({ button: document.querySelector('#home-overview .today-ring').tagName, go: (document.querySelector('#home-overview .hm-add') || {}).textContent }));
+    C.check('on: the ring is a button, and the Add your own tile is the way to the habits page', ringTap.button === 'BUTTON' && /Add your own/.test(ringTap.go || ''), JSON.stringify(ringTap));
     await p.evaluate(() => goCareer());
     await p.waitForTimeout(800);
     const tap = await p.evaluate(() => ({ screen: document.querySelector('.screen.active').id, url: location.pathname + location.search, top: Math.round(document.getElementById('numbers-title').getBoundingClientRect().top) }));
@@ -329,7 +329,7 @@ async function trainingBase(browser, C) {
     const seed = { _careercache: { p: profile(10000), at: Date.now() - 3600000 } };
     let { ctx, p } = await openP(browser, { seed, stub: { stall: { get_profile: true } }, facts: HOLD_FACTS, hist: ONE_DONE });
     C.check('copy: the level from the phone\'s copy while the server is still thinking', !!(await row(p)) && (await row(p)).big === 'Level ' + L10.level, JSON.stringify(await row(p)));
-    C.check('copy: no row of any kind on Home', await p.evaluate(() => document.getElementById('home-hold-wrap').innerHTML.trim() === '' && document.getElementById('home-career-wrap').innerHTML.trim() === ''));
+    C.check('copy: no row of any kind on Home', await p.evaluate(() => ((document.getElementById('home-hold-wrap') || {}).innerHTML || '').trim() === '' && ((document.getElementById('home-career-wrap') || {}).innerHTML || '').trim() === ''));
     await ctx.close();
     ({ ctx, p } = await openP(browser, { seed, rules: RULES_OFF }));
     await p.waitForTimeout(1200);
@@ -344,8 +344,8 @@ async function trainingBase(browser, C) {
   //     read from career_facts and not from the profile; the level lands in the ring when the profile does.
   {
     const { ctx, p } = await openP(browser, { stub: { stall: { get_profile: true } }, facts: HOLD_FACTS, hist: ONE_DONE });
-    await p.waitForFunction(() => / · 3 weeks in a row$/.test((document.getElementById('home-week-sum') || {}).textContent || ''), null, { timeout: 5000 }).catch(() => {});
-    const h = await p.evaluate(() => ({ week: (document.getElementById('home-week-sum') || {}).textContent, kick: (document.querySelector('#home-overview .today-mid span') || {}).textContent }));
+    await p.waitForFunction(() => /3 weeks in a row$/.test((document.getElementById('home-week-run') || {}).textContent || ''), null, { timeout: 5000 }).catch(() => {});
+    const h = await p.evaluate(() => ({ week: (document.getElementById('home-week-sum') || {}).textContent + ' · ' + ((document.getElementById('home-week-run') || {}).textContent || ''), kick: (document.querySelector('#home-overview .today-mid span') || {}).textContent }));
     C.check('no level yet (no answer, no copy): the run shows beside the week and the ring counts the day', (await row(p)) === null && / · 3 weeks in a row$/.test(h.week || '') && h.kick === 'Done', JSON.stringify(h));
     await p.evaluate(() => { window.__STUB.stall = {}; refreshCareer(); });
     await waitRow(p);
@@ -375,7 +375,7 @@ async function trainingBase(browser, C) {
       const v = document.querySelector('#home-today-wrap .today-v');
       return v ? v.textContent.trim() : null;
     });
-    C.check(`Today's card, switch ${name}: it says the state itself`, said === null || /left|counts|Perfect/.test(said), said);
+    C.check(`Today's card, switch ${name}: it says the state itself`, said === null || /^\d+ of \d+$/.test(said), said);
     await ctx.close();
   }
   // 6. what a session earns: Day 1 ticked through (no RPE, no check-in), not done this week, the week not complete with it
@@ -443,8 +443,8 @@ async function trainingBase(browser, C) {
     const { ctx, p } = await openP(browser, { w: 320, facts: HOLD_FACTS, hist: ONE_DONE });
     await waitRow(p);
     const fit = await p.evaluate(() => {
-      const head = document.querySelector('#home-overview .today-head').getBoundingClientRect();
-      const bits = [...document.querySelectorAll('#home-overview .today-ring, #home-overview .today-v, #home-overview .hb-day, #home-overview .today-go')].map(e => Math.round(e.getBoundingClientRect().right));
+      const head = document.querySelector('#home-overview .yd-head').getBoundingClientRect();
+      const bits = [...document.querySelectorAll('#home-overview .today-ring, #home-overview .today-v, #home-overview .hm-tile')].map(e => Math.round(e.getBoundingClientRect().right));
       return { right: Math.round(head.right), bits, vw: innerWidth, sideways: document.documentElement.scrollWidth > innerWidth };
     });
     C.check('320 px: the ring, the state, the days and the › all fit, no sideways scroll', fit.right <= fit.vw && fit.bits.every(v => v <= fit.vw) && !fit.sideways, JSON.stringify(fit));
@@ -524,11 +524,11 @@ async function trainingLight(browser, C) {
     const { ctx, p } = await openRW(browser, { w, opts: { dark }, facts: HOLD_FACTS, hist: ONE_DONE });
     await waitRow(p);
     const m = await p.evaluate(() => {
-      const head = document.querySelector('#home-overview .today-head'), hr = head.getBoundingClientRect();
-      const bits = [...head.querySelectorAll('.today-ring, .today-v, .today-s, .hb-day, .today-go')].map(e => Math.round(e.getBoundingClientRect().right));
+      const head = document.querySelector('#home-overview .yd-head'), hr = head.getBoundingClientRect();
+      const bits = [...head.querySelectorAll('.today-ring, .today-v, .today-s, .today-s')].map(e => Math.round(e.getBoundingClientRect().right));
       const v = head.querySelector('.today-v'), lh = parseFloat(getComputedStyle(v).lineHeight) || 28;
       return { right: Math.round(hr.right), vw: innerWidth, side: document.documentElement.scrollWidth > innerWidth, bits,
-               lines: Math.round(v.getBoundingClientRect().height / lh), week: (document.getElementById('home-week-sum') || {}).textContent,
+               lines: Math.round(v.getBoundingClientRect().height / lh), week: (document.getElementById('home-week-sum') || {}).textContent + ' · ' + ((document.getElementById('home-week-run') || {}).textContent || ''),
                ink: getComputedStyle(document.querySelector('.today-mid b')).color, bg: getComputedStyle(document.querySelector('.today-card')).backgroundColor };
     });
     C.check(`light ${w}px${dark ? ' dark' : ''}: the ring, the state, the days and the › all fit, the state takes at most two lines`,
@@ -671,13 +671,12 @@ async function trainingLight(browser, C) {
     const { ctx, p } = await openRW(browser, { stub: { myMoments: MM }, facts: HOLD_FACTS, hist: ONE_DONE });
     await p.waitForFunction(() => !!document.querySelector('#home-note-wrap .from-amir'), null, { timeout: 8000 }).catch(() => {});
     const n = await p.evaluate(() => { const r = document.querySelector('#home-note-wrap .from-amir'); if (!r) return null; const lab = r.querySelector('.hrow-l');
-      return { label: lab.textContent.trim(), color: getComputedStyle(lab).color, q: r.querySelector('.note-q').textContent, aria: r.getAttribute('aria-label'), av: !!r.querySelector('.note-av'),
-        dot: getComputedStyle(r.querySelector('.note-av'), '::after').backgroundColor, tag: r.tagName };
+      return { label: lab.textContent.trim(), color: getComputedStyle(lab).color, q: r.querySelector('.note-q').textContent, aria: r.getAttribute('aria-label'), av: !!r.querySelector('.hm-av'), tag: r.tagName };
     });
-    C.check('New from Amir: a row on Home with his newest unread line in quotes and the label in clay (the one clay thing on Home until it is read)', !!n && n.label === 'New from Amir' && n.tag === 'BUTTON' && n.q === MM.notes[0].line && CLAY.test(n.color) && n.av && CLAY.test(n.dot), JSON.stringify(n));
+    C.check('New from Amir: a row on Home with his initials and photo and his newest unread line in quotes (redesign stage 2: no clay, the palette is the brand\'s)', !!n && n.label === 'New from Amir' && n.tag === 'BUTTON' && n.q === MM.notes[0].line && n.av && !CLAY.test(n.color), JSON.stringify(n));
     C.check('New from Amir: its aria-label says what it is', !!n && n.aria === 'New from Amir: ' + MM.notes[0].line, n && n.aria);
-    const place = await p.evaluate(() => { const ids = [...document.querySelectorAll('#home-overview > div')].map(d => d.id); return [ids.indexOf('home-sugg-wrap'), ids.indexOf('home-note-wrap'), ids.indexOf('home-career-wrap')]; });
-    C.check('New from Amir: after the week\'s days, above the Career row', place[0] < place[1] && place[1] < place[2], place.join());
+    const place = await p.evaluate(() => { const ids = [...document.querySelectorAll('#home-overview > div')].map(d => d.id); return [ids.indexOf('home-sugg-wrap'), ids.indexOf('home-note-wrap'), ids.indexOf('home-today-wrap')]; });
+    C.check('New from Amir: after the week\'s days, above Your day', place[0] < place[1] && place[1] < place[2], place.join());
     await shot(p, 'light-home-note-390.png');
     await p.click('#home-note-wrap .from-amir');
     await p.waitForTimeout(900);

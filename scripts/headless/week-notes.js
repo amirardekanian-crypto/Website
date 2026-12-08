@@ -300,32 +300,33 @@ function expectOk(s, want) {
     await ctx.close();
   }
 
-  // ── How Home draws it (Front Page) ─────────────────────────────────────────────────────────────────────────────────
+  // ── How Home draws it (redesign stage 2): a small black card with Amir's initials and photo, "For this week", his words, a dose line for the
+  //    numbers the words do not say, and "Got it". Read, it is one line that reopens it. The headline/clay split of the old Front Page is gone:
+  //    the whole text is one paragraph. ───────────────────────────────────────────────────────────────────────────
   const look = p => p.evaluate(() => {
     const n = document.querySelector('#home-week-wrap .week-note');
     const q = s => n && n.querySelector(s);
     const txt = el => el ? el.textContent.replace(/ /g, ' ') : null;
-    return { hi: txt(q('.wn-hi')), kick: txt(q('.wn-name')), count: txt(q('.wn-count')), countIsSum: !!q('.wn-count#home-week-sum'),
-      clay: n ? [...n.querySelectorAll('.wn-head em')].map(txt) : [], head: txt(q('.wn-head')), dose: txt(q('.wn-dose')),
-      sig: !!q('svg.wn-sig'), photo: (q('.wn-av img') || {}).getAttribute ? q('.wn-av img').getAttribute('src') : null,
-      byline: n ? /your coach|from amir/i.test(n.textContent) : null, sideways: document.documentElement.scrollWidth - window.innerWidth };
+    return { label: n ? n.getAttribute('data-label') : null, kick: txt(q('.hm-nk')), text: txt(q('[data-t]')), dose: txt(q('.hm-nd')), got: txt(q('.hm-got')),
+      photo: (q('.hm-av img') || {}).getAttribute ? q('.hm-av img').getAttribute('src') : null, hi: txt(q('.wn-hi')),
+      sum: txt(document.getElementById('home-week-sum')), byline: n ? /your coach|from amir/i.test(n.textContent) : null, sideways: document.documentElement.scrollWidth - window.innerWidth };
   });
   for (const [tag, dayIn, notes, w, check] of [
-    ['week 1: "Alex," opens it, RPE 7 is clay, the count is in the kicker, signed with no byline', MID(1), { '1': WEEK1 }, 390,
-      l => l.hi === 'Alex,' && l.kick === 'This week' && same(l.clay, ['effort 7']) && l.head === 'Keep every set at effort 7 or under this week.'
-        && l.countIsSum && /^(\d+ of 2|All 2) done$/.test(l.count) && l.dose === null && l.sig && l.photo === 'assets/img/coach.jpg' && !l.byline],
-    ['back-off: its name in the kicker, both numbers clay in the headline, nothing left for the dose line', MID(5), { last: BACKOFF }, 390,
-      l => l.kick === 'Back-off week' && same(l.clay, ['One set fewer', 'effort 7']) && l.dose === null],
+    ['week 1: "For this week", his own words whole, Got it, his photo, no byline, and no greeting line', MID(1), { '1': WEEK1 }, 390,
+      l => l.label === 'Week 1' && l.kick === 'For this week' && l.text === 'Keep every set at effort 7 or under this week. Most of these exercises are new, so find your weights first. From week 2 the card is your target.'
+        && /^(\d+ of 2 this week|All 2 done this week)$/.test(l.sum) && l.dose === null && /Got it/.test(l.got || '') && l.photo === 'assets/img/coach.jpg' && !l.byline && l.hi === null],
+    ['back-off: its name is the label, both numbers are in the words so there is no dose line', MID(5), { last: BACKOFF }, 390,
+      l => l.label === 'Back-off week' && /^One set fewer on every exercise and nothing above effort 7\./.test(l.text) && l.dose === null],
     ['numbers the words do not say go on the dose line, a cap hides the drop', MID(5), { '5': { text: 'Easy week. Lift light and leave early.', title: 'Lighter week', rpeCap: 7, setsDrop: 2, rpeDrop: 1 } }, 390,
-      l => same(l.clay, []) && l.dose === 'Max effort 7·2 sets fewer'],
-    ['a first sentence over 100 characters: the week\'s name is the headline', MID(5), { last: { text: 'One set fewer on every exercise and nothing above RPE 7, except the test sets on bench and leg press and hip thrust today. Done.', rpeCap: 7, setsDrop: 1 } }, 390,
-      l => l.head === 'Back-off week' && l.kick === 'This week'],
-    ['"every RPE at 6" (the older wording) is clay too, so the cap is not said twice', MID(5), { last: { setsDrop: 1, rpeCap: 6, text: 'One set fewer on every exercise and every RPE at 6. You get stronger in the easy week too.' } }, 390,
-      l => same(l.clay, ['One set fewer', 'effort at 6']) && l.dose === null],
-    ['an RPE drop: "one point lower" is clay, and "One less round" never claims it', MID(3), { '3': { title: 'Lighter week', rpeDrop: 1, text: 'One less round on every circuit, and every RPE one point lower. Rest well.' } }, 390,
-      l => same(l.clay, ['one point lower']) && l.dose === null],
+      l => l.label === 'Lighter week' && l.text === 'Easy week. Lift light and leave early.' && l.dose === 'Max effort 7 · 2 sets fewer'],
+    ['a long first sentence is no longer cut: the whole text is shown, under the week\'s name', MID(5), { last: { text: 'One set fewer on every exercise and nothing above RPE 7, except the test sets on bench and leg press and hip thrust today. Done.', rpeCap: 7, setsDrop: 1 } }, 390,
+      l => l.label === 'Back-off week' && /Done\.$/.test(l.text) && l.kick === 'For this week'],
+    ['"every RPE at 6" (the older wording) names the cap, so the cap is not said twice', MID(5), { last: { setsDrop: 1, rpeCap: 6, text: 'One set fewer on every exercise and every RPE at 6. You get stronger in the easy week too.' } }, 390,
+      l => l.dose === null],
+    ['an RPE drop: "one point lower" is in the words, and "One less round" does not claim it', MID(3), { '3': { title: 'Lighter week', rpeDrop: 1, text: 'One less round on every circuit, and every RPE one point lower. Rest well.' } }, 390,
+      l => l.dose === null],
     ['a drop the words do not name goes on the dose line', MID(3), { '3': { title: 'Lighter week', rpeDrop: 1, setsDrop: 1, text: 'One less set on every exercise. Rest well.' } }, 390,
-      l => same(l.clay, []) && l.dose === '1 set fewer·Effort 1 lower, not below 6'],
+      l => l.dose === '1 set fewer · Effort 1 lower, not below 6'],
     ['at 320 px nothing goes sideways', MID(5), { last: BACKOFF }, 320, l => l.sideways <= 0],
   ]) {
     const { ctx, p } = await H.openProgram(browser, { prog: prog(dayIn, notes), w });
@@ -334,18 +335,30 @@ function expectOk(s, want) {
     if (w === 320) await shot(p, 'week-notes-home-320');
     await ctx.close();
   }
-  {   // No first name on the programme: no greeting line, nothing else changes.
+  {   // Got it: the note becomes one line, kept on this phone (<athlete>_wnread), and a tap on the line reads it again.
+    const { ctx, p } = await H.openProgram(browser, { prog: prog(MID(1), { '1': WEEK1 }) });
+    await p.click('#home-week-wrap .week-note .hm-got');
+    await p.waitForTimeout(250);
+    const r = await p.evaluate(() => ({ line: !!document.querySelector('#home-week-wrap button.week-note.is-read'), bubble: !!document.querySelector('#home-week-wrap section.week-note'),
+      key: Object.keys(localStorage).filter(k => /_wnread$/.test(k)).length }));
+    t.check('Got it: the note is one line now and the read state is kept on this phone', r.line && !r.bubble && r.key === 1, JSON.stringify(r));
+    await p.click('#home-week-wrap button.week-note.is-read');
+    await p.waitForTimeout(250);
+    t.check('a tap on the line opens the note again', await p.evaluate(() => !!document.querySelector('#home-week-wrap section.week-note')));
+    await ctx.close();
+  }
+  {   // No first name on the programme: nothing about the note changes (it never greeted by name any more).
     const P = prog(MID(1), { '1': WEEK1 }); P.athlete.firstName = '';
     const { ctx, p } = await H.openProgram(browser, { prog: P });
     const l = await look(p);
-    t.check('no first name: no greeting, the note still shows', l.hi === null && l.head === 'Keep every set at effort 7 or under this week.' && p.errs.length === 0, JSON.stringify(l));
+    t.check('no first name: the note still shows', l.hi === null && /^Keep every set at effort 7/.test(l.text || '') && p.errs.length === 0, JSON.stringify(l));
     await ctx.close();
   }
-  {   // A week with no note keeps the This Week heading and its long count.
+  {   // A week with no note keeps the week line and its count.
     const { ctx, p } = await H.openProgram(browser, { prog: prog(MID(2), { '1': WEEK1 }) });
-    const s = await p.evaluate(() => ({ head: !!document.querySelector('#home-week-wrap .home-section-title'),
+    const s = await p.evaluate(() => ({ head: !!document.querySelector('#home-week-wrap .hm-week'), noNote: !document.querySelector('#home-week-wrap .week-note'),
       sum: (document.getElementById('home-week-sum') || {}).textContent }));
-    t.check('week 2, no note: This Week heading and "N of 2 sessions done this week"', s.head && /sessions done this week$/.test(s.sum || ''), JSON.stringify(s));
+    t.check('week 2, no note: the week line and "N of 2 this week", and no note card', s.head && /^\d+ of 2 this week$/.test(s.sum || '') && s.noNote, JSON.stringify(s));
     await ctx.close();
   }
 

@@ -14,7 +14,9 @@ const val = (p, id) => p.evaluate(id => AAHabits.valOf(AAHabits.AKEY(), id), id)
 async function typing(browser) {
   const { ctx, p } = await H.openProgram(browser, { prog: H.fixture(), seed: { _hab_cfg: CFG_ON } });
   await p.waitForTimeout(800);
-  const sel = id => `.hb-wrap[data-h="${id}"] .hb-now`;
+  // Redesign stage 2: the typed number lives in the habit's sheet (the tile's body opens it).
+  const sel = id => `#hb-sheet .hb-wrap[data-h="${id}"] .hb-now`;
+  await p.evaluate(() => openHabSheet('steps'));
   const box = await p.evaluate(s => { const e = document.querySelector(s); const r = e.getBoundingClientRect(); return { tag: e.tagName, w: r.width, h: r.height }; }, sel('steps'));
   t.check('type: the number is a button, and a 44 px target', box.tag === 'BUTTON' && box.h >= 44 && box.w >= 44, JSON.stringify(box));
 
@@ -35,7 +37,7 @@ async function typing(browser) {
   t.check('type: it is in the habit log (AA Proof\'s own key), same as a +', Object.values(lg).some(d => d && d.steps === 12000), JSON.stringify(lg).slice(0, 160));
 
   // The + still steps from there.
-  await p.evaluate(() => document.querySelector('.hb-wrap[data-h="steps"] .hb-step[data-d="1"]').click());
+  await p.evaluate(() => document.querySelector('#hb-sheet .hb-wrap[data-h="steps"] .hb-step[data-d="1"]').click());
   await p.waitForTimeout(200);
   t.check('type: the + still steps by 500 from the typed number', (await val(p, 'steps')) === 12500, await val(p, 'steps'));
 
@@ -63,13 +65,13 @@ async function typing(browser) {
   t.check('type: 0 clears it', (await val(p, 'steps')) === 0, await val(p, 'steps'));
 
   // Another count habit: sleep takes a half-hour, with a decimal keypad and a comma.
-  await p.click(sel('sleep')); await p.waitForTimeout(100);
+  await p.evaluate(() => openHabSheet('sleep')); await p.click(sel('sleep')); await p.waitForTimeout(100);
   const im = await p.evaluate(() => document.activeElement.getAttribute('inputmode'));
   await p.keyboard.type('7,5'); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
   t.check('type: it works on every count habit (sleep: decimal keypad, 7,5 is 7.5)', im === 'decimal' && (await val(p, 'sleep')) === 7.5, im + ' ' + await val(p, 'sleep'));
 
   // The session habit is not a count habit: no number to type.
-  t.check('type: the session habit has no number to type', await p.evaluate(() => !document.querySelector('.hb-wrap[data-h="strength"] .hb-now')));
+  t.check('type: the session habit has no number to type', await p.evaluate(() => { openHabSheet('strength'); return !document.querySelector('#hb-sheet .hb-wrap[data-h="strength"] .hb-now'); }));
   t.check('type: no page errors', p.errs.length === 0, p.errs.join(' | '));
   await ctx.close();
 }

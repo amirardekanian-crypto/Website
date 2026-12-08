@@ -54,7 +54,7 @@ async function b8(browser) {
   t.check('B8: Progress counts last night once: 2 of 10, not 3', r.p === 2 && r.planned === 10, JSON.stringify(r));
   t.check('B8: the cycle card shows 2', /^2/.test(r.card || ''), r.card);
   t.check('B8: Home puts last night in last week: no day done this week', r.week.length === 0, JSON.stringify(r.week));
-  t.check('B8: Home says 0 of 2 sessions done this week', /^0 of 2 sessions done this week/.test(r.sum || ''), r.sum);
+  t.check('B8: Home says 0 of 2 this week', /^0 of 2 this week/.test(r.sum || ''), r.sum);
   // The same stamp this afternoon: still one session, in this week.
   await p.evaluate(() => { window.Date = window.__RealDate; localStorage.setItem(ATHLETE_ID + '_completed_d2', new Date().toDateString() + '|' + progToken()); paintWeek(); });
   const r2 = await p.evaluate(() => ({ p: cycleProgress().done, week: [...weekDoneDays()] }));
@@ -148,7 +148,7 @@ async function b29(browser) {
   let o = await H.openProgram(browser, { tz: 'UTC', prog, hist: [] });
   await o.p.evaluate(() => paintWeek());
   const sum = await o.p.evaluate(() => (document.getElementById('home-week-sum') || {}).textContent);
-  t.check('B29: 0 of 1 session done this week', /^0 of 1 session done this week/.test(sum || ''), sum);
+  t.check('B29: 0 of 1 this week', /^0 of 1 this week/.test(sum || ''), sum);
   const card = await o.p.evaluate(() => { paintCycleCard(); return ([...document.querySelectorAll('#cycle-card-wrap .cyc-k small')].find(e => /session/.test(e.textContent)) || {}).textContent; });
   t.check('B29: the cycle card says "of 5 sessions" for many and nothing says "1 sessions"', /^of 5 sessions$/.test(card || ''), card);
   const words = await o.p.evaluate(() => {
@@ -163,9 +163,9 @@ async function b29(browser) {
   await o.ctx.close();
   // Meals: tap + twice on the 3-meal habit.
   o = await H.openProgram(browser, { tz: 'UTC', seed: { _hab_cfg: { onboarded: true, toured: true, installAsked: true, boardSwept: true, updatedAt: Date.now() } } });
-  const sub = () => o.p.evaluate(() => (document.querySelector('.hb-wrap[data-h="fuel"] .hb-sub') || {}).textContent);
+  const sub = () => o.p.evaluate(() => (document.querySelector('.hm-tile[data-h="fuel"] .hm-tv') || {}).textContent);
   const before = await sub();
-  const plus = '.hb-wrap[data-h="fuel"] .hb-step[data-d="1"]';
+  const plus = '.hm-tile[data-h="fuel"] .hm-plus';
   await o.p.locator(plus).scrollIntoViewIfNeeded();
   await o.p.click(plus);
   await o.p.waitForTimeout(300);
@@ -173,7 +173,7 @@ async function b29(browser) {
   await o.p.click(plus);
   await o.p.waitForTimeout(300);
   const one = await sub();
-  t.check('B29: 3 meals to go, then 2 meals to go, then 1 meal to go', before === '3 meals to go' && two === '2 meals to go' && one === '1 meal to go', JSON.stringify([before, two, one]));
+  t.check('B29: the meals tile reads 0/3, then 1/3, then 2/3 (the tile says the number; the sheet says what is left)', before === '0/3' && two === '1/3' && one === '2/3', JSON.stringify([before, two, one]));
   t.check('B29: no page errors', o.p.errs.length === 0, o.p.errs.join(' | '));
   await o.ctx.close();
 }
