@@ -38,9 +38,10 @@ Each line is the short form. The file beside it holds the full wording, which is
   index in [`.claude/COACHING-PRINCIPLES.md`](.claude/COACHING-PRINCIPLES.md) wins, and new
   text cites the ID instead of restating it. → [`docs/rules/coaching.md`](docs/rules/coaching.md)
 - **No colour is banned, yellow included** (Amir, 2026-12-03: the old no-yellow rule came from one
-  thing that looked wrong, *"free everywhere"*). Clay `#C7552F` and green stay the brand's colours:
-  clay is the apps' "look here" accent (the coach dashboard may have its own palette since 2026-11-28),
-  and on his own footage green may lead instead of clay. → [`docs/rules/design.md`](docs/rules/design.md) ·
+  thing that looked wrong, *"free everywhere"*). **The brand's palette is the redesign's, everywhere**
+  (Amir, 2026-12-08): the main action black and five training-kind colours (`Content/redesign/02-build-rules.md` §2)
+  replace clay `#C7552F` and green, the athlete app first, then the website and the content, piece by piece; a
+  piece not yet redone keeps clay and green. The coach dashboard may keep its own palette (2026-11-28). → [`docs/rules/design.md`](docs/rules/design.md) ·
   [`docs/rules/program-app-look.md`](docs/rules/program-app-look.md)
 - **Everything an athlete reads sounds like Amir typed it** (COM-3): plain words, short
   sentences. → [`docs/rules/coaching.md`](docs/rules/coaching.md)

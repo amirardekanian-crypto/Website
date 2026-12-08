@@ -14,10 +14,16 @@ sat here until 2026-09-26 live in those files and in `IMAGES.md` §0. What must 
   being yellow, i said it shouldnt be, becuase it didnt look good, then it became a rule, i dont have a problem with the colors ... free everywhere"*).
   The old no-yellow, gold, ochre and amber rule grew out of one thing that looked wrong in yellow. It is gone from both apps, the website, the pictures
   and every piece of content: judge a colour by how it looks where it sits. A thing that is yellow (a tennis ball, a highlighter, the sun) is yellow.
-- **Clay `#C7552F` and green are still the brand's colours.** In the apps clay is the "look here" accent (`docs/rules/program-app-look.md`), and the
-  coach dashboard may carry its own palette (Amir, 2026-11-28: *"the dashboard doesnt have to follow my colors"*; look A, `docs/rules/coach-dashboard.md`).
-- **On his own footage green is a second accent beside clay** (Amir, 2026-12-03: *"because of the warm color of my walls, i think you can use my
-  green as well, sometimes its better than the clay"*): clay can sink into his warm walls, so pick clay or green by which one stands out from what is behind it.
+- **The brand's palette is the redesign's, everywhere** (Amir, 2026-12-08: asked whether clay and green leave the athlete app only, he picked
+  *"Everywhere"*). Page `#F4F4F7`, card white, ink `#17171C`, grey `#5F636E`, the main action black, and five kinds' colours: strength `#7C83FF`,
+  power & speed `#FFA552`, conditioning `#FF7EB3`, recovery & mobility `#B08CFF`, habits `#5CC2FF` (their text, tint, dark and header shades:
+  `Content/redesign/02-build-rules.md` §2). It replaces clay `#C7552F` and green piece by piece: the athlete app first (redesign stage 1), then the
+  website and the content, site by site and format by format. A piece not yet redone keeps clay and green; new content moves to the new palette once
+  `Content/DESIGN_SYSTEM.md` carries it. The coach dashboard may carry its own palette (Amir, 2026-11-28: *"the dashboard doesnt have to follow my
+  colors"*; look A, `docs/rules/coach-dashboard.md`).
+- **On his own footage green is a second accent beside clay**, until his content moves to the new palette (Amir, 2026-12-03: *"because of the warm
+  color of my walls, i think you can use my green as well, sometimes its better than the clay"*): clay can sink into his warm walls, so pick clay or
+  green by which one stands out from what is behind it.
 - **Never generate a picture or a clip before Amir says yes to a plan with the credit numbers in it**:
   the credits come from a pot shared with his own work. Reuse first (`/image` Step 0). Clips: `sound:
   "off"` (the default is ON), 3 seconds, the cheapest settings, and report the cost after (`/video`).

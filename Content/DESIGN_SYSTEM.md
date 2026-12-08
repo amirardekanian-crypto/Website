@@ -4,6 +4,8 @@ A portable brand + design spec for generating on-brand content (Instagram carous
 
 > **The athlete app has its own kit: [`APP-UI-KIT.md`](APP-UI-KIT.md)** (*Centre Court*, 2026-10-12/13): tokens with dark values, type, the parts, the rules and how they adapt to Farsi/RTL. This file is the brand bible and the social/reel/web spec; where the two differ about the app, the kit wins (the app's own button is green, not clay; its labels are Space Mono, not Barlow Condensed).
 
+> **The brand has a new palette (Amir, 2026-12-08: *"Everywhere"*), §1.0.** The athlete app moves first (its redesign, stage 1); the website, the course apps and the content follow later, piece by piece (Amir: *"we do the site later"*). Until a piece is redone it keeps the clay-and-green look this file still describes in §0 and §1.1 onwards. The marks (§0) are not redrawn yet.
+
 **Essence:** premium, clinical-but-warm, lots of breathing room. A "Roland-Garros" palette — deep green + clay on warm paper, with white court-lines and a clay ball-arc as the sport motif. **No colour is banned anywhere** (Amir, 2026-12-03): judge a colour by how it looks where it sits. Persian-first, RTL for social; English for the website/wordmark.
 
 ---
@@ -49,6 +51,35 @@ A portable brand + design spec for generating on-brand content (Instagram carous
 ---
 
 ## 1. Color tokens
+
+### 1.0 The brand palette (2026-12-08)
+
+Light page, white cards, black for the one main action, and five colours that each name a kind of training. Amir picked it in the app's redesign (2026-12-07, reference picture 2 with the Sun Court light orange) and made it the brand's on 2026-12-08. The full table with every shade and the rules for using it: [`redesign/02-build-rules.md`](redesign/02-build-rules.md) §2.
+
+| Role | Light | Dark |
+|---|---|---|
+| Page | `#F4F4F7` | `#0F1015` |
+| Card | `#FFFFFF` | `#1A1B22` |
+| Ink | `#17171C` | `#F1F2F5` |
+| Grey text | `#5F636E` | `#A9ADB8` |
+| Main action | `#17171C`, white text | `#F1F2F5`, black text |
+| Amir's voice | `#17171C` | `#2A2C35` |
+
+| Kind | Fill | Text on white | Tint | Text on dark | Header |
+|---|---|---|---|---|---|
+| Strength | `#7C83FF` | `#5B5BFF` | `#ECEDFF` | `#A9AEFF` | `#9EA4FF` |
+| Power & speed | `#FFA552` | `#B4460C` | `#FFF0E2` | `#FFB870` | `#FFB37A` |
+| Conditioning | `#FF7EB3` | `#D92476` | `#FFE8F2` | `#FF8FC0` | `#FF9EC4` |
+| Recovery & mobility | `#B08CFF` | `#8A4DFF` | `#F2ECFF` | `#C9A8FF` | `#C3A8FF` |
+| Habits | `#5CC2FF` | `#0B6FD0` | `#E6F5FF` | `#7CC4FF` | `#9ED8FF` |
+
+- One big black block per screen or slide: the main action. Everything else is white cards on the light page.
+- A kind's fill takes ink text, not white (white on these fills is under 4.5:1); its "text on white" shade is the one for small coloured text.
+- The "look here" accent that clay used to be is power's orange: `#FFA552` as a fill or dot, `#B4460C` as text (`#FFB870` on dark).
+- A header fades one colour straight down into the page (the app: Home orange, Progress lilac, Library sky, Coach periwinkle, Crew pink).
+- Pictures: daytime, true colour, a normal real mood, never text on the picture (`redesign/03-pictures.md`).
+
+### 1.1 The clay-and-green palette (retiring; every piece not yet redone keeps it)
 
 | Role | Hex | Use |
 |---|---|---|

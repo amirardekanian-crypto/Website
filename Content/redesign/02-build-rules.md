@@ -78,6 +78,10 @@ Every picture is one shape, 2:1 (wide 390 × 195 at a page top, main 358 × 179 
 
   Added only when they apply:
   - First serve, one row in the first two weeks.
+  - In a cycle's last week, one row "Amir asks: how was Cycle N?" that calls `openWords()`, shown only when `wordsDue()`
+    returns an object ({ idx, name, sessions }; null hides it) (Players' words, live 5c8588ed, 2026-12-08). Its sheet also
+    opens itself once a cycle through `wordsMaybeOpen()`, which waits for a quiet Home: `#screen-home.active`, no overlay or
+    `.hl-moment`, no session. A rebuilt Home keeps those ids and classes, or updates that check with it.
   - Week done: a tick card replaces Next up, and one Library extra.
   - Between cycles: the finished cycle, the next stop, and "Message Amir" as the black button.
   - Banners under the greeting: Offline, Heads up, Update.
@@ -131,6 +135,9 @@ Every picture is one shape, 2:1 (wide 390 × 195 at a page top, main 358 × 179 
   3. Help.
   4. Sign out, apart, by second tap.
 
+  "Your words" (Players' words, live 5c8588ed, 2026-12-08) is a door in it after Reminders, shown only when `wordsShared()`
+  has any; it opens `openWordsList()`, whose ‹ Back returns to the account (`sheetWrap`). `docs/ref/program-app/75-players-words.md`.
+
   Units are not in this sheet; they live on each weight box.
 - **First open:**
   - Sign-in: picture, then the words, one black Sign in.
@@ -155,33 +162,38 @@ Every picture is one shape, 2:1 (wide 390 × 195 at a page top, main 358 × 179 
 - The readiness card's pain and where. The coach dashboard copy changes too (twins), and old rows stay readable.
 - The court line read from the Court Log.
 - Note cards with `summary` and `when`, already written by /program-engage.
-- An outcome "hit" tick in Coach's Box.
+- An outcome "hit" tick in Coach's Box. LIVE 2026-12-08 (stage153): the app reads `get_my_outcomes()`; say "3 of 4 reached"
+  only when `judged === total`. Shape and rules: `docs/ref/coach-dashboard/19-outcome-ticks.md` and the hand-over note
+  `server-c-items.md` in the redesign sessions' shared notes.
 - Workout ↔ read links (a `reads` field).
-- The Inbox counting people only.
-- The "From Amir" reminder switch.
+- The Inbox counting people only. Two of its row kinds are Amir asking, not people, and stay (Players' words, 2026-12-08):
+  `wa` (his ask, opens `openWords()`) and `wo` (his shorter version waiting for the player's OK, opens `openWordsList()`),
+  both exempt from the 7-day cut in `inboxRows()`.
+- The "From Amir" reminder switch. Server LIVE 2026-12-08 (stage155): `push_me().kinds.amir`, absent = ON (Amir: on);
+  write `push_set({ p_kinds: { amir: false } })`; add `amir` to the app's own `PUSH_KINDS`. Rules: `docs/rules/push-2.md`.
+  If the build changes which day Home suggests, change `push_next_day()` on the server too (twin of `suggestedDayId()`).
 
 ## 6. Decided after the review (Amir, 2026-12-08)
 
 - **No rest-day card, and nothing tells a player to rest.** Players choose which day they train (SES-17); Home never names a
   rest day.
-- **Stress and Overall: ON HOLD.** Amir said remove them, but they are half of REC-2: the day's score is the mean of
-  sleep, energy, stress and overall (`READY_FOUR`, `readinessS()` returns nothing unless all four are answered), its amber and
-  red thresholds were simulated on those four over 348 check-ins, and coach.html's run-of-low-days flag (`lowRunOf`) reads
-  stress. Dropping them is a REC-2 change of its own (rule text first, PRC-23; thresholds simulated again), not part of the
-  redesign. Until he decides, the build keeps all five questions and makes the card compact.
+- **Stress and Overall: dropped, as a REC-2 change of its own** (Amir approved 2026-12-08; rule text 3965288f, code live
+  f12d0e3a, sw aap-v354): the check-in asks sleep, energy and soreness; S is sleep and energy, amber at 2.5 or 1.0 under
+  the usual, red at 2.0 or sleep or energy at 1. The compact readiness card draws those three, plus the pain question of §5.
 - **"Your moments" goes.** Amir asked for it on 2026-10-25; its door went then, the screen stayed in the code with no way in.
   Remove `#screen-moments`, `renderMoments()`, `momentsHTML()`, `openShareMoments()`, `momentsDoorHTML()`, the `goTo`
   branches for 'moments', its entry in the screen whitelist and the CSS only that screen uses. Keep `momentsList()` (the
   cabinet's Honours and Goals read it), `momName()`, `hlMomentSpec()` (share cards) and the `MOM_T` cache with its
   `get_my_moments` refresh. Tests that call `goTo('moments')` change with it (love-all.js, love-all-layers.js,
-  love-all-reach.js, career.js, home-progress.js). The docs that say the screen stays in the code get a dated note, not a
+  love-all-reach.js, career.js, home-progress.js; love-all-layers.js B22 already fails on main because it still expects
+  "New from Amir opens Your moments"). The docs that say the screen stays in the code get a dated note, not a
   rewrite.
   Everything it showed is elsewhere: his short lines in the Coach tab, marks and achievements on the cabinet's shelves, the
   month's honours and done goals under Honours and goals.
 
 ## 7. Still open (For later on the board)
 
-- "From Amir" reminders start on? (My reading of his "let them be turned off".)
+- ~~"From Amir" reminders start on?~~ Answered 2026-12-08: on, and anyone can turn them off (stage155).
 
 ## 8. Build order
 
