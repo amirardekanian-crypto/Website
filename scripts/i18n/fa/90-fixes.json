@@ -18,9 +18,23 @@
     "Five": "پنجم",
     "Six": "ششم",
     "Weeks in a row": "هفته پشت‌سرهم",
-    "Months in a row": "ماه پشت‌سرهم"
+    "Months in a row": "ماه پشت‌سرهم",
+    "weeks in a row": "هفته پشت‌سرهم",
+    "week in a row": "هفته پشت‌سرهم",
+    "1 week in a row": "۱ هفتهٔ پشت‌سرهم",
+    "Anything for Amir?": "چیزی برای امیر؟",
+    "−15 s": "−۱۵ ث",
+    "+15 s": "+۱۵ ث",
+    "I'm ready": "آماده‌ام",
+    "Take 15 seconds off the rest": "۱۵ ثانیه از استراحت کم کن",
+    "Add 15 seconds to the rest": "۱۵ ثانیه به استراحت اضافه کن",
+    "I'm ready. End the rest now": "آماده‌ام. استراحت همین الان تموم شه"
   },
   "patterns": [
+    [
+      "(.+) · 1 week in a row",
+      "{t1} · ۱ هفتهٔ پشت‌سرهم"
+    ],
     [
       "Effort (\\d+(?:\\.\\d+)?) → (\\d+(?:\\.\\d+)?) today",
       "شدت $1 ← $2 امروز"

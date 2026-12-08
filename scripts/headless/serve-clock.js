@@ -114,7 +114,7 @@ const view = p => p.evaluate(() => {
     v = await view(p);
     t.check('+15s after the hand-back keeps the line and keeps the door away (about 39 s left)', v.latched && v.box && !v.door && v.left > 35 && v.next.indexOf('set 2 of 3') > 0, JSON.stringify(v));
     // Reset restarts the rest, so the door comes back
-    await p.click('#timerOverlay .btn-reset');
+    await p.evaluate(() => resetTimer());   // the Reset button is gone (2026-12-08); the clock's own restart is still what the door test needs
     await wait(p, 300);
     v = await view(p);
     t.check('Reset brings the door back and clears the get-set block', !v.latched && v.door && !v.box, JSON.stringify(v));

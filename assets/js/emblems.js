@@ -171,7 +171,7 @@
       return `<path d="M33 27 H21 V37 C21 49 29 56 39 58 M87 27 H99 V37 C99 49 91 56 81 58" ${S('none', p.fr, 4.5, RJ)}/>`
         + `<path d="M31 15 H89 V44 C89 64 77 77 60 79 C43 77 31 64 31 44 Z" ${S(p.ink, p.fr, 4, 'stroke-linejoin:round')}/>`
         + `<rect x="54" y="79" width="12" height="9" ${S(p.fr)}/><path d="M37 88 H83 L87 106 H33 Z" ${S(p.fr)}/>` + aa(60, 97.5, p.onFr, 8)
-        + num(s.n, 60, 45, p.nu, nsz(s.n, 32, 28, 22));
+        + num(s.markWeeks ? s.weeks : s.n, 60, 45, p.nu, nsz(s.markWeeks ? s.weeks : s.n, 32, 28, 22));   // a weeks-in-a-row MARK wears its weeks (8 weeks = 8), never its months
     },
     // personal bests: a shield with the number on a rising triangle
     bests(s, p) {
@@ -376,7 +376,7 @@
   // The four marks (badges.toml), tier by tier, placed in the same sections as Nike's ladders
   const MARKS = {
     century: [25, 50, 100, 200, 500].map(n => ({ sec: 'sessions', fam: 'sessions', n, tier: sessTier(n), order: n })),
-    held_weeks: [[4, 'weeks', 4], [8, 'months', 2], [12, 'months', 3], [24, 'months', 6], [52, 'months', 12]].map(([w, sec, n]) => ({ sec, fam: sec, n, weeks: w, tier: sec === 'weeks' ? weekTier(n) : monthTier(n), order: w })),
+    held_weeks: [[4, 'weeks', 4], [8, 'months', 2], [12, 'months', 3], [24, 'months', 6], [52, 'months', 12]].map(([w, sec, n]) => ({ sec, fam: sec, n, weeks: w, markWeeks: true, tier: sec === 'weeks' ? weekTier(n) : monthTier(n), order: w })),
     bests: [5, 10, 25, 50, 100].map(n => ({ sec: 'stronger', fam: 'bests', n, tier: bestTier(n), order: n })),
     comebacks: [[3, 1], [5, 2], [10, 4]].map(([n, tier]) => ({ sec: 'comebacks', fam: 'comebacks', n, tier, order: n })),
   };

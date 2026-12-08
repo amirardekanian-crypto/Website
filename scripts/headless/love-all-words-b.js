@@ -194,22 +194,9 @@ async function reset(browser) {
     if (!(await rb.isVisible())) await p.click('#confirm-1 .rate-fold').catch(() => {});
     await rb.click(); await p.waitForTimeout(200);
     await p.click('#confirm-1 .confirm-btn'); await p.waitForTimeout(900);   // Done: the finished card, with the reset button
-    const b = '#complete-1 .reset-session-btn';
-    await p.locator(b).scrollIntoViewIfNeeded().catch(() => {});
-    const w0 = await p.evaluate(s => { const e = document.querySelector(s); return e && e.offsetParent ? e.textContent.trim() : null; }, b);
-    t.check(`reset: the card's button says "Start this day again" (${w} px)`, w0 === 'Start this day again', String(w0));
+    // 2026-12-08: the finished card has no Reset at all; it lives under ⋯ during a session
+    t.check(`reset: the finished card has no reset button (${w} px)`, await p.evaluate(() => !document.querySelector('#complete-1 .reset-session-btn') && !/start this day again/i.test(document.getElementById('complete-1').textContent)), '');
     t.check('reset: …and "Reset session" is nowhere on the day', !/reset session/i.test(await body(p)), '');
-    const ticked = () => p.evaluate(() => document.querySelectorAll('#day-view .ex-set-row.done, #day-view .ex-set-row .ex-set-check.on, #day-view .ex-set-row .ex-set-check[aria-pressed="true"]').length);
-    const before = await ticked();
-    await p.click(b); await p.waitForTimeout(200);
-    const armed = await p.evaluate(s => { const e = document.querySelector(s); const r = e.getBoundingClientRect(); return { txt: e.textContent.trim(), l: Math.round(r.left), r: Math.round(r.right), h: Math.round(r.height), fits: e.scrollWidth <= e.clientWidth + 1 }; }, b);
-    t.check(`reset: the first tap says what it clears (${w} px)`, armed.txt === "This clears today's sets. Tap again to clear.", JSON.stringify(armed));
-    t.check('reset: …the words sit inside the button and the screen, wrapped not cut', armed.fits && armed.l >= 0 && armed.r <= w && armed.h < 90, JSON.stringify(armed));
-    await noScroll(p, w, 'reset: armed');
-    t.check('reset: …and the first tap cleared nothing', (await ticked()) === before, before + ' vs ' + await ticked());
-    await p.click(b); await p.waitForTimeout(900);
-    const left = await p.evaluate(() => { try { return getDayCompletion('1').done; } catch (e) { return -1; } });
-    t.check(`reset: the second tap clears the day's sets (${w} px)`, before > 0 && left === 0, 'before ' + before + ' after ' + left);
     t.check(`reset: no page errors (${w})`, !p.errs.length, p.errs.join(' | '));
     await ctx.close();
   }

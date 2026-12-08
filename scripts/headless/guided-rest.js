@@ -181,25 +181,18 @@ const t = H.checker();
       && band.bandTop === 0 && band.bandW === band.vw && band.logTop >= band.bandBottom && band.paper === 'rgb(250, 247, 242)', JSON.stringify(band));
     t.check('Guided rest: the digits are white, the ring\'s progress mint on a white .2 track', band.dispColor === 'rgb(255, 255, 255)' && band.ring === 'rgb(109, 190, 149)' && /rgba\(255, 255, 255, 0\.2\)/.test(band.track), JSON.stringify([band.dispColor, band.ring, band.track]));
     t.check('Guided rest: the eyebrow reads REST and the exercise (the dot and the "·" are drawn), and Skip → stays as a button on the band', /^Rest Box Jump$/.test(band.eyebrow) && band.skip === 'Skip →' && band.skipH >= 44, JSON.stringify([band.eyebrow, band.skip, band.skipH]));
-    t.check('Guided rest: Pause is the running button, with its mark', band.ss === 'Pause/pause', band.ss);
+    t.check("Guided rest: I'm ready is the third button", band.ss === "I'm ready/undefined", band.ss);
     t.check('Guided rest: the log\'s head and the Next line', band.head === 'Set 1 of 3 · how did it go?' && band.next === 'Next: Box Jump · set 2 of 3', JSON.stringify([band.head, band.next]));
 
-    // +15s, Pause, Reset (Reset goes back to the written rest)
-    const tm = async () => p.evaluate(() => ({ disp: document.getElementById('timerDisplay').textContent, running: timerRunning, label: document.getElementById('startStopBtn').textContent, sym: document.getElementById('startStopBtn').dataset.sym, dur: timerDuration }));
-    await p.click('.timer-controls .btn-add'); await p.waitForTimeout(150);
+    // −15 s, +15 s, I'm ready (2026-12-08: no Pause and no Reset on the rest timer)
+    const tm = async () => p.evaluate(() => ({ disp: document.getElementById('timerDisplay').textContent, running: timerRunning, label: document.getElementById('startStopBtn').textContent, dur: timerDuration }));
+    t.check('the rest controls read −15 s, +15 s, I\'m ready', (await p.evaluate(() => [...document.querySelectorAll('#timerOverlay .timer-controls .timer-ctrl-btn')].map(b => b.textContent.trim()).join('|'))) === '−15 s|+15 s|I\'m ready');
+    await p.click('.timer-controls .btn-add >> nth=1'); await p.waitForTimeout(150);
     const plus = await tm();
-    t.check('+15s adds fifteen seconds and bumps the duration so the ring never shows more than full', /^1:(45|44)$/.test(plus.disp) && plus.dur === 105 && plus.running, JSON.stringify(plus));
-    await p.click('#startStopBtn'); await p.waitForTimeout(150);
-    const paused = await tm();
-    t.check('Pause stops the clock and the button says Start (with its play mark)', !paused.running && paused.label === 'Start' && paused.sym === 'play', JSON.stringify(paused));
-    await p.waitForTimeout(1300);
-    t.check('a paused rest does not count down', (await tm()).disp === paused.disp);
-    await p.click('.timer-controls .btn-reset'); await p.waitForTimeout(150);
-    const reset = await tm();
-    t.check('Reset puts the own rest back (1:30, whatever +15s did), paused (Love All B26)', reset.disp === '1:30' && reset.dur === 90 && !reset.running && reset.label === 'Start', JSON.stringify(reset));
-    await p.click('#startStopBtn'); await p.waitForTimeout(150);
-    const again = await tm();
-    t.check('Start runs it again', again.running && again.label === 'Pause' && again.sym === 'pause', JSON.stringify(again));
+    t.check('+15 s adds fifteen seconds and bumps the duration so the ring never shows more than full', /^1:(45|44)$/.test(plus.disp) && plus.dur === 105 && plus.running, JSON.stringify(plus));
+    await p.click('.timer-controls .btn-add >> nth=0'); await p.waitForTimeout(150);
+    const minus = await tm();
+    t.check('−15 s takes fifteen off again', /^1:(30|29|28)$/.test(minus.disp) && minus.running, JSON.stringify(minus));
 
     // the sound icon: rest_sound, aria-pressed, aria-label
     const snd = () => p.evaluate(() => { const b = document.getElementById('timerSoundBtn'), r = b.getBoundingClientRect(); return { pressed: b.getAttribute('aria-pressed'), label: b.getAttribute('aria-label'), key: localStorage.getItem('rest_sound'), off: b.classList.contains('off'), w: Math.round(r.width), h: Math.round(r.height), text: b.textContent.trim(),
@@ -214,7 +207,7 @@ const t = H.checker();
     t.check('sound icon: a second tap turns it back on: rest_sound "1"', s2.key === '1' && s2.pressed === 'true' && s2.label === 'Sound on' && !s2.off, JSON.stringify(s2));
 
     // the log writes to the same keys as before: kg, reps, RPE (here through the squat's set 1, with last time's 70 kg to offer)
-    await p.click('.timer-controls .btn-reset'); await p.click('#timerXBtn'); await p.waitForTimeout(200);   // leave the rest (step 2)
+    await p.click('#timerXBtn'); await p.waitForTimeout(200);   // leave the rest (step 2)
     await goStep(p, 'Barbell Back Squat');
     await doneRest(p);
     const lg = await p.evaluate(() => { const k = document.querySelector('#timerLog .tl-kg'); return { kg: !!k, ph: k && k.placeholder, same: !!document.querySelector('#timerLog .tl-same:not([hidden])'), val: (document.querySelector('#timerLog .tl-val') || {}).textContent,

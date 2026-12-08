@@ -352,14 +352,14 @@ async function moments(browser, C, OUT) {
   }
   // a mark: the tier's emblem, not the big number
   {
-    const m1 = R.mom('badge:held_weeks:3', 'milestone', true, 600, R.badgeSpec('Hold Serve', 'consistency', 'emerald', 3, 12, '12 weeks held in a row. You keep showing up.', at(-1)));
+    const m1 = R.mom('badge:held_weeks:3', 'milestone', true, 600, R.badgeSpec('Hold Serve', 'consistency', 'emerald', 3, 12, '12 weeks in a row. You keep showing up.', at(-1)));
     const prof = rwProfile(xpForLevel(24), { moments: [m1], owned: { 'badge:held_weeks:3': at(0) }, badges: shelfRows(), achievements: [] });
     const { ctx, p } = await openMe(browser, { profile: prof });
     await p.waitForSelector('.hl-moment', { timeout: 8000 }).catch(() => {});
     await p.waitForTimeout(1200);
     const h = await heroOf(p);
-    C.check('moment: a mark\'s tier shows its emblem, "12 weeks held in a row", the next mark, Amir\'s line, Share the card; the number is in the emblem, so no big number',
-      !!h && h.has && h.em && !h.num && !h.card && h.eb === 'A new mark' && h.t === '12 weeks held in a row' && h.words === 'Every session, 12 weeks running. Keep it boring.' && h.btns[0] === 'Share the card', JSON.stringify(h));
+    C.check('moment: a mark\'s tier shows its emblem, "12 weeks in a row", the next mark, Amir\'s line, Share the card; the number is in the emblem, so no big number',
+      !!h && h.has && h.em && !h.num && !h.card && h.eb === 'A new mark' && h.t === '12 weeks in a row' && h.words === 'Every session, 12 weeks running. Keep it boring.' && h.btns[0] === 'Share the card', JSON.stringify(h));
     await ctx.close();
   }
   // a new level medal: only a tenth level opens it

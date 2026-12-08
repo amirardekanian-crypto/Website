@@ -987,19 +987,19 @@
       "هفته‌ت نگه داشته شد {n1}+ وقتی حساب بشه"
     ],
     [
-      "(\\d+) of (\\d+) (weeks? held|sessions? with Amir|personal bests?|comebacks?) · a new mark · when the week counts",
+      "(\\d+) of (\\d+) (weeks? in a row|sessions? with Amir|personal bests?|comebacks?) · a new mark · when the week counts",
       "{n1} از {n2} {t3} · علامت جدید · وقتی هفته حساب بشه"
     ],
     [
-      "(\\d+) of (\\d+) (weeks? held|sessions? with Amir|personal bests?|comebacks?) · a new mark",
+      "(\\d+) of (\\d+) (weeks? in a row|sessions? with Amir|personal bests?|comebacks?) · a new mark",
       "{n1} از {n2} {t3} · علامت جدید"
     ],
     [
-      "(\\d+) of (\\d+) (weeks? held|sessions? with Amir|personal bests?|comebacks?) · when the week counts",
+      "(\\d+) of (\\d+) (weeks? in a row|sessions? with Amir|personal bests?|comebacks?) · when the week counts",
       "{n1} از {n2} {t3} · وقتی هفته حساب بشه"
     ],
     [
-      "(\\d+) of (\\d+) (weeks? held|sessions? with Amir|personal bests?|comebacks?)",
+      "(\\d+) of (\\d+) (weeks? in a row|sessions? with Amir|personal bests?|comebacks?)",
       "{n1} از {n2} {t3}"
     ],
     [

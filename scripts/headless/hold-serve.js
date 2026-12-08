@@ -87,14 +87,14 @@ const cache = p => p.evaluate(() => localStorage.getItem('rel01_athlete_holdcach
   {
     const { ctx, p } = await open(browser, { facts: [W('H', 2, 1, -6)] });
     const r = await row(p);
-    C.check('one week: "1 week held" (never "1 weeks")', r && r.run === '1 week held', JSON.stringify(r));
+    C.check('one week: "1 week in a row" (never "1 weeks")', r && r.run === '1 week in a row', JSON.stringify(r));
     await ctx.close();
   }
   {
     const { ctx, p } = await open(browser, { facts: [W('H', 2, 1, -6)], hist: BOTH_THIS_WEEK });
     const r = await row(p);
     C.check('every day done here, not judged on the server yet: the run is still the server\'s, and the count is this phone\'s',
-      r && r.run === '1 week held' && /^All 2 sessions done this week$/.test(r.count || ''), JSON.stringify(r));
+      r && r.run === '1 week in a row' && /^All 2 sessions done this week$/.test(r.count || ''), JSON.stringify(r));
     await ctx.close();
   }
   {

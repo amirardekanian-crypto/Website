@@ -2,6 +2,30 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-08-session-small-fixes",
+      "at": "2026-12-08T09:00:00Z",
+      "en": {
+        "title": "A few small fixes in your session",
+        "items": [
+          "The rest timer has −15 s, +15 s and I'm ready now. No more Reset there.",
+          "The box under your effort says \"Anything for Amir?\" now.",
+          "Reset is gone from the finished screen. It's under ⋯ during a session, and Stop here and Reset sit at the bottom of that menu on their own.",
+          "Your weeks in a row show the same number and the same name on Home and Progress, and the 8, 12, 24 and 52 week badges show their weeks."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "چند اصلاح کوچک تو جلسه",
+        "items": [
+          "تایمر استراحت حالا «−۱۵ ث»، «+۱۵ ث» و «آماده‌ام» داره. دیگه «ریست» اونجا نیست.",
+          "کادر زیر شدت حالا می‌گه «چیزی برای امیر؟».",
+          "«ریست» از صفحهٔ تموم‌شده رفت. وسط جلسه زیر «⋯» هست، و «همین‌جا تمومش کن» و «ریست» ته اون منو، جدا از بقیه، قرار دارن.",
+          "هفته‌های پشت‌سرهمت تو خونه و پیشرفت یه عدد و یه اسم دارن، و نشان‌های ۸، ۱۲، ۲۴ و ۵۲ هفته، هفته‌هاشون رو نشون می‌دن."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-07-inbox-one-row",
       "at": "2026-12-07T20:30:00Z",
       "en": {

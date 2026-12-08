@@ -99,12 +99,19 @@ async function b26(browser) {
   await p.waitForTimeout(200);
   await p.evaluate(() => addTimerSeconds(15));
   const plus = await p.evaluate(() => document.getElementById('timerDisplay').textContent);
-  await p.evaluate(() => document.querySelector('.timer-controls .btn-reset').click());
-  const reset = await p.evaluate(() => document.getElementById('timerDisplay').textContent);
+  // 2026-12-08: the rest timer's buttons are −15 s, +15 s and I'm ready. There is no Reset and no Pause on it any more.
+  const btns = await p.evaluate(() => [...document.querySelectorAll('#timerOverlay .timer-controls .timer-ctrl-btn')].map(b => b.textContent.trim()));
+  t.check('B26: the rest controls read −15 s, +15 s, I\'m ready (no Reset, no Pause)', btns.join('|') === '−15 s|+15 s|I\'m ready', btns.join('|'));
   t.check('B26: +15s shows 2:45', plus === '2:45', plus);
-  t.check('B26: Reset returns to the card\'s 2:30', reset === '2:30', reset);
-  await p.evaluate(() => { addTimerSeconds(15); addTimerSeconds(15); document.querySelector('.timer-controls .btn-reset').click(); });
-  t.check('B26: …after two +15s as well', await p.evaluate(() => document.getElementById('timerDisplay').textContent) === '2:30');
+  await p.evaluate(() => document.querySelectorAll('.timer-controls .btn-add')[0].click());
+  const minus = await p.evaluate(() => document.getElementById('timerDisplay').textContent);
+  t.check('B26: −15 s takes it back to 2:30', minus === '2:30' || minus === '2:29', minus);
+  await p.evaluate(() => { addTimerSeconds(-15); addTimerSeconds(-9999); });
+  const floor = await p.evaluate(() => ({ left: timerRemaining, d: document.getElementById('timerDisplay').textContent }));
+  t.check('B26: −15 s never takes a rest below 0', floor.left >= 0, JSON.stringify(floor));
+  await p.evaluate(() => { showTimer(30, 'Test rest'); });
+  await p.evaluate(() => document.getElementById('startStopBtn').click());
+  t.check('B26: I\'m ready ends the rest now', await p.evaluate(() => !document.getElementById('timerOverlay').classList.contains('visible')));
   t.check('B26: no page errors', p.errs.length === 0, p.errs.join(' | '));
   await ctx.close();
 }

@@ -411,7 +411,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     await clock(p, 3725000); await tickAll(p);
     await p.click('#timer-1 .session-timer-more'); await p.click('#timer-1 .session-timer-reset'); await p.waitForTimeout(150);
     const f = await fit(p);
-    t.check(`fit ${w} px, ${dark ? 'dark' : 'light'}: every set done, three buttons (Guided under Pause and Reset below 360 px, so its grey line fits), Reset? armed`, f.count === 3 && f.actionRows === (w < 360 ? 2 : 1) && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
+    t.check(`fit ${w} px, ${dark ? 'dark' : 'light'}: every set done, three buttons (Reset sits last and apart, under Pause and Guided; Guided drops under Pause below 360 px), Reset? armed`, f.count === 3 && f.actionRows === (w < 360 ? 3 : 2) && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
     await ctx.close();
   }
 

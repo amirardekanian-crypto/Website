@@ -81,7 +81,7 @@ const secs = s => { const m = String(s).match(/^(\d+):(\d\d)$/); return m ? +m[1
     t.check(`(${w}) a tap on the bar opens the rest timer again, still running, no bar`, s.over && !s.bar && s.running && s.ends === s0.ends, JSON.stringify(s));
     t.check(`(${w}) …at the same clock`, Math.abs(secs(clock.includes(':') ? clock : '0:' + String(clock).padStart(2, '0')) - before) <= 1, JSON.stringify([clock, before]));
     // M5: Pause shows on the bar
-    await p.click('#startStopBtn');
+    await p.evaluate(() => pauseTimer());   // Pause has no button on the rest timer any more (2026-12-08); a rest is still paused when the page asks
     await p.click('#timerMinBtn');
     await p.waitForTimeout(250);
     s = await st(p);
@@ -90,7 +90,7 @@ const secs = s => { const m = String(s).match(/^(\d+):(\d\d)$/); return m ? +m[1
     await p.waitForTimeout(1300);
     t.check(`(${w}) …and stays put`, (await st(p)).time === pausedAt);
     await p.click('#restMini'); await p.waitForTimeout(150);
-    await p.click('#startStopBtn');
+    await p.evaluate(() => startTimer());
     // M4: run it out while minimised
     await p.click('#timerMinBtn');
     await p.evaluate(() => { timerEndsAt = Date.now() + 1200; });

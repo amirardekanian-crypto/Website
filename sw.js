@@ -742,7 +742,8 @@
 // v348: i18n-fa ?v=75 (2026-12-07): the History sheet's best-set row reads in Farsi ("85 kg × 3" now has its Farsi words); coach.html leaves assisted lifts out of the strength estimates, the same rule as program.html.
 // v349: i18n-fa ?v=76 (2026-12-07): the four perfect-day achievements (CLEAN SWEEP I-III, THE CENTURION) say "every habit on your list but the session", in Farsi too.
 // v350: i18n-fa ?v=77 (2026-12-07): the four perfect-day achievement lines in Farsi use تو, like the rest of the list (Amir).
-const CACHE = 'aap-v350';
+// v351: program.html, emblems.js (?v=7) and i18n-fa ?v=78 changed (2026-12-08, batch 1 of the found-on-the-way fixes): the rest timer says −15 s, +15 s, I'm ready (no Pause, no Reset there); "Anything for Amir?"; no Reset on the finished card; Stop here and Reset sit last and apart under ⋯; the weeks streak is one number named "weeks in a row"; the 8, 12, 24 and 52 week marks wear their weeks, not months.
+const CACHE = 'aap-v351';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -775,7 +776,7 @@ const SHELL = [
   // The habit engine (v195): the training app owns the habits now, so this is shell, not an extra.
   '/assets/js/habits-core.js?v=2',
   // The emblem cabinet's art (v226): the achievements, the marks and the level medals, drawn in code. By the exact URL the page asks for.
-  '/assets/js/emblems.js?v=6',
+  '/assets/js/emblems.js?v=7',
   // The face the emblems' numbers are drawn in (the training day's title uses the 900 one above).
   '/assets/fonts/BarlowCondensed-800.woff2',
   // The Farsi font, by the exact URL i18n.js asks for: a phone that never opened Farsi online has no Farsi letters offline without it.
@@ -789,7 +790,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=19',
-  '/assets/js/i18n-fa.js?v=77',
+  '/assets/js/i18n-fa.js?v=78',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',
