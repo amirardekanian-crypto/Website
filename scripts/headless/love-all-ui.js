@@ -89,13 +89,13 @@ async function before(browser) {
         bodyVis: !!body.getClientRects().length, firstTop: fr ? Math.round(fr.top) : null, vh: innerHeight, sw: document.documentElement.scrollWidth, w: innerWidth };
     });
     const first = await m();
-    t.check(`before ${FULL}: the first time it is viewed it is open, one row with the count and the safety line, its text showing`,
-      first.tag === 'BUTTON' && first.exp === 'true' && first.ctl === 'ws-before-body' && first.h >= 44 && /^\d+ things?$/.test(first.n) && first.bodyVis && first.safety === 'Safety checks: what to stop for', JSON.stringify(first));
+    t.check(`before ${FULL}: the first time it is viewed it is ONE FOLDED row (2026-12-08), the count and the line on it, its text hidden`,
+      first.tag === 'BUTTON' && first.exp === 'false' && first.ctl === 'ws-before-body' && first.h >= 44 && /^\d+ things?$/.test(first.n) && !first.bodyVis && first.safety === 'Just for this workout', JSON.stringify(first));
     await p.evaluate(() => goTo('workouts')); await p.waitForTimeout(300);
     await p.evaluate(k => openWorkout(k), FULL); await p.waitForTimeout(800);
     const c = await m();
     t.check(`before ${FULL}: the next time it is one closed row, a button with aria-expanded=false, 44 px or more, a count on the right, the safety line still on it`,
-      c.tag === 'BUTTON' && c.exp === 'false' && c.ctl === 'ws-before-body' && c.h >= 44 && /^\d+ things?$/.test(c.n) && !c.bodyVis && c.safety === 'Safety checks: what to stop for', JSON.stringify(c));
+      c.tag === 'BUTTON' && c.exp === 'false' && c.ctl === 'ws-before-body' && c.h >= 44 && /^\d+ things?$/.test(c.n) && !c.bodyVis && c.safety === 'Just for this workout', JSON.stringify(c));
     t.check(`before ${FULL}: at 390 px the first exercise starts on the first screen`, c.firstTop !== null && c.firstTop < c.vh - 60, JSON.stringify([c.firstTop, c.vh]));
     t.check(`before ${FULL}: nothing runs off the side`, c.sw <= c.w, JSON.stringify([c.sw, c.w]));
     await p.focus('#ws-before-btn'); await p.keyboard.press('Enter'); await p.waitForTimeout(250);

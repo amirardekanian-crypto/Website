@@ -95,9 +95,9 @@ async function suite() {
           const t = id => Array.from(row(id).querySelectorAll('.xl-pill')).map(x => x.textContent.trim());
           return { cone: t('cone-shuffle'), cable: t('cable-row'), curl: t('db-curl'), bw: t('bw-squat'), all: Array.from(document.querySelectorAll('#xl-list .xl-pill')).map(x => x.textContent).join(' ') };
         });
-        note('library-search-fa', pills.cone[0] === 'زمین' && pills.cone.length === 2, 'a cone drill: the Court pill then its body part: ' + J(pills.cone));
-        note('library-search-fa', pills.cable.length === 3 && pills.cable[0] === 'باشگاه', 'a cable row: Gym then two body parts: ' + J(pills.cable));
-        note('library-search-fa', pills.curl[0] === 'خانه' && pills.curl[1] === 'باشگاه', 'a curl with "bench or floor": Home and Gym: ' + J(pills.curl));
+        note('library-search-fa', pills.cone[1] === 'زمین' && pills.cone.length === 2, 'a cone drill (2026-12-08: the movement, then where, no body parts): the movement pill then the Court pill: ' + J(pills.cone));
+        note('library-search-fa', pills.cable.length === 2 && pills.cable[1] === 'باشگاه', 'a cable row: its movement then Gym, no body parts: ' + J(pills.cable));
+        note('library-search-fa', pills.curl[1] === 'خانه' && pills.curl[2] === 'باشگاه' && pills.curl.length === 3, 'a curl with "bench or floor": its movement, then Home and Gym: ' + J(pills.curl));
         note('library-search-fa', !/[A-Za-z]/.test(pills.all), 'no English letter left on a Farsi phone\'s pills: ' + pills.all.slice(0, 120));
         note('library-search-fa', p.errs.length === 0, 'no page errors: ' + J(p.errs.slice(0, 3)));
         await ctx.close();
@@ -112,7 +112,7 @@ async function suite() {
           return { cone: t('cone-shuffle'), bw: t('bw-squat'), wall: t('wall-sit'), bb: t('bb-squat'), chips: Array.from(document.querySelectorAll('#xl-chips .xl-chip')).slice(0, 4).map(b => b.textContent.trim()), fold: xlFold('۱۲٣ كةي أ a‌bَ B'),
             places: { cone: xlPlaces(SPINE.find(e => e.id === 'cone-shuffle')), cable: xlPlaces(SPINE.find(e => e.id === 'cable-row')), curl: xlPlaces(SPINE.find(e => e.id === 'db-curl')), bw: xlPlaces(SPINE.find(e => e.id === 'bw-squat')) } };
         });
-        note('library-search-fa', J(rows.cone) === '["Court","Ankle & foot"]' && J(rows.bw) === '["Home","Knee","Hip & groin"]' && J(rows.bb) === '["Gym","Knee","Low back"]', 'English pills: place, then body parts: ' + J([rows.cone, rows.bw, rows.bb]));
+        note('library-search-fa', rows.cone.length === 2 && rows.cone[1] === 'Court' && rows.bw.length === 2 && rows.bw[1] === 'Home' && rows.bb.length === 2 && rows.bb[1] === 'Gym' && ![].concat(rows.cone, rows.bw, rows.bb).some(x => /Ankle|Knee|Hip|Low back/.test(x)), 'English pills (2026-12-08): the movement, then where it is done, and no body part: ' + J([rows.cone, rows.bw, rows.bb]));
         note('library-search-fa', J(rows.chips) === '["All","In your plan","No equipment","Body part"]', 'English chips: ' + J(rows.chips));
         note('library-search-fa', rows.fold === '123 کهی ا ab b', 'the fold: digits, kaf, heh, yeh, alef, ZWNJ and marks: ' + J(rows.fold));
         await type(p, 'زانو');

@@ -75,8 +75,8 @@ const OVERLAP = `(() => {
     t.check('no doors page: no #lib-doors, no door, no enterWorld() or exitWorld(), no ← anywhere in the Library tab', !a.doors && a.arrows === 0 && a.heads === 0, JSON.stringify([a.doors, a.arrows, a.heads]));
     t.check('the header is Progress\'s: the eyebrow "Train it, learn it, know it" in capitals with its dot, the title Library at 44 px',
       /^Train it, learn it, know it$/.test(a.eb) && a.ebCase === 'uppercase' && a.ebDot === '7px' && a.title === 'Library' && a.titleSize === '44px', JSON.stringify([a.eb, a.ebCase, a.ebDot, a.title, a.titleSize]));
-    t.check('ONE switch: a tablist of three tabs, Sessions · Playbook · Exercises, each with aria-selected, aria-controls and 44 px at the least',
-      a.role === 'tablist' && a.tabs.map(x => x.w).join(' · ') === 'Sessions · Playbook · Exercises' && a.tabs.every(x => x.h >= 44 && x.ctl) && a.tabs.filter(x => x.sel === 'true').length === 1, JSON.stringify(a.tabs));
+    t.check('ONE switch: a tablist of three tabs, Workouts · Playbook · Exercises, each with aria-selected, aria-controls and 44 px at the least',
+      a.role === 'tablist' && a.tabs.map(x => x.w).join(' · ') === 'Workouts · Playbook · Exercises' && a.tabs.every(x => x.h >= 44 && x.ctl) && a.tabs.filter(x => x.sel === 'true').length === 1, JSON.stringify(a.tabs));
     t.check('opens on Sessions by default (nothing stored yet), the other panes hidden, each pane a tabpanel', a.tabs[0].sel === 'true' && a.panels.join() === 'tabpanel:false,tabpanel:true,tabpanel:true' && a.stored === null, JSON.stringify([a.panels, a.stored]));
     t.check('the counts keep their ids and show the numbers only (42 sessions, 21 reads, the Spine\'s entries)',
       a.tabs.map(x => x.id).join() === 'sessions-count,playbook-count,exercises-count' && a.tabs.map(x => x.n).join() === `${sessions.length},${reads.length},${H.SPINE.length}`, JSON.stringify(a.tabs.map(x => [x.id, x.n])));
@@ -253,7 +253,7 @@ const OVERLAP = `(() => {
         secs: secs.map(s => ({ t: s.querySelector('.lib-sec-t').textContent, n: s.querySelector('.lib-sec-n').textContent, color: c(s.querySelector('.lib-sec-t')).color, line: c(s.querySelector('.lib-sec-t'), '::after').height })),
         rows: rows.length, kids: rows.map(r => r.parentElement.previousElementSibling.querySelector('.lib-sec-t').textContent),
         row: rows[0] && { name: r0(rows[0]), meta: rows[0].querySelector('.sr-meta').textContent, case: c(rows[0].querySelector('.sr-meta')).textTransform, go: rows[0].querySelector('.sr-go').textContent, bg: c(rows[0]).backgroundColor },
-        clay: clay.map(e => e.className).slice(0, 5), old: pane.querySelectorAll('.pb-hero, .pb-dn, .pb-latest, .pb-block, .pb-disp').length, soon: /coming soon/i.test(pane.textContent), nav: pane.querySelectorAll('.nav-back').length,
+        coverAgain: rows.some(r => r.dataset.file === cover.dataset.file), clay: clay.map(e => e.className).slice(0, 5), old: pane.querySelectorAll('.pb-hero, .pb-dn, .pb-latest, .pb-block, .pb-disp').length, soon: /coming soon/i.test(pane.textContent), nav: pane.querySelectorAll('.nav-back').length,
       };
       function r0(r) { return r.querySelector('.sr-name').textContent; }
     });
@@ -268,9 +268,11 @@ const OVERLAP = `(() => {
       a.cover.tag === 'BUTTON' && a.cover.eb === 'Latest · ' + coverCat.title && a.cover.title === coverRead.title && a.cover.min === coverRead.readMins + ' min read' && a.cover.bg === 'radial-gradient' && a.cover.radius === '16px' && a.cover.titleCase === 'uppercase' && a.cover.h >= 44, JSON.stringify(a.cover));
     t.check('the articles carry added stamps, and the cover is not just the first read of the first shelf (the old fault)',
       !!newest && newest.it.title !== withReads[0].items[0].title, JSON.stringify([newest && newest.it.title, withReads[0].items[0].title]));
-    t.check(`only categories that have reads are drawn (${withReads.length}), each a green section title with a hairline and its count at the right; the empty shelves (${without.map(c => c.title).join(', ')}) are not there, and nothing says "coming soon"`,
-      a.secs.map(s => s.t).join() === withReads.map(c => c.title).join() && a.secs.every((s, i) => s.n === withReads[i].items.length + (withReads[i].items.length === 1 ? ' read' : ' reads') && s.color === 'rgb(14, 74, 54)' && s.line === '1px') && without.every(c => !a.secs.some(s => s.t === c.title)) && !a.soon, JSON.stringify([a.secs, a.soon]));
-    t.check(`every read is a paper row under its category (${reads.length}): the title in Barlow, "N min read" in mono capitals, a ›`, a.rows === reads.length && a.kids.join('|') === [].concat(...withReads.map(c => c.items.map(() => c.title))).join('|') && /min read$/.test(a.row.meta) && a.row.case === 'uppercase' && a.row.go === '›' && a.row.bg === 'rgba(0, 0, 0, 0)', JSON.stringify(a.row));
+    // The latest read is the cover and is not listed again below it (2026-12-08); a shelf left with nothing else is not drawn.
+    const listed = withReads.map(c => ({ c, n: c.items.filter(it => it !== coverRead).length })).filter(x => x.n > 0);
+    t.check(`only categories that have reads are drawn (${listed.length}), each a green section title with a hairline and its count at the right; the empty shelves (${without.map(c => c.title).join(', ')}) are not there, and nothing says "coming soon"`,
+      a.secs.map(s => s.t).join() === listed.map(x => x.c.title).join() && a.secs.every((s, i) => s.n === listed[i].n + (listed[i].n === 1 ? ' article' : ' articles') && s.color === 'rgb(14, 74, 54)' && s.line === '1px') && without.every(c => !a.secs.some(s => s.t === c.title)) && !a.soon, JSON.stringify([a.secs, a.soon]));
+    t.check(`every read but the cover is a paper row under its category (${reads.length - 1}): the title in Barlow, "N min read" in mono capitals, a ›`, a.rows === reads.length - 1 && a.kids.join('|') === [].concat(...withReads.map(c => c.items.filter(it => it !== coverRead).map(() => c.title))).join('|') && !a.coverAgain && /min read$/.test(a.row.meta) && a.row.case === 'uppercase' && a.row.go === '›' && a.row.bg === 'rgba(0, 0, 0, 0)', JSON.stringify(a.row));
     t.check('no clay header, no clay tiles: nothing in the pane is drawn in clay, and the old hero, number tiles and latest card are gone', a.clay.length === 0 && a.old === 0 && a.nav === 0, JSON.stringify([a.clay, a.old, a.nav]));
     await p.evaluate(() => document.querySelector('#lib-playbook .pb-cover').click()); await sleep(p, 700);
     const open1 = await p.evaluate(() => ({ screen: document.querySelector('.screen.active').id, title: document.getElementById('ar-title').textContent }));
@@ -359,25 +361,38 @@ const OVERLAP = `(() => {
         label: document.getElementById('ws-before-h').textContent, line: btn.querySelector('.wb-l').textContent, safety: btn.querySelector('.wb-s').textContent, rowH: Math.round(btn.getBoundingClientRect().height),
         seen: localStorage.getItem('ws_before_seen'), twins: Object.keys(localStorage).filter(k => /ws_before_seen/.test(k) && k !== 'ws_before_seen'), inWhy: !!document.getElementById('ws-why').contains(sec) };
     });
-    const want = wk.it.before.map(r => (typeof r === 'string' ? r : (r.label ? r.label + ' ' : '') + r.text).replace(/\s+/g, ' ').trim());
+    // The cautions are split (Amir, 2026-12-08): the rows about THIS session in one folded row, the general stop rows (by label) on one sheet.
+    const STOP = /^(stop now|stop and get it (checked|looked at)|not today|a day or two later)$/i;
+    const flat = r => (typeof r === 'string' ? r : (r.label ? r.label + ' ' : '') + r.text).replace(/\s+/g, ' ').trim();
+    const isStop = r => typeof r !== 'string' && STOP.test(String(r.label || '').trim());
+    const want = wk.it.before.filter(r => !isStop(r)).map(flat), stopWant = wk.it.before.filter(isStop).map(flat);
+    t.check('the full-body session has both kinds of cautions to split', want.length > 0 && stopWant.length >= 4, JSON.stringify([want.length, stopWant.length]));
     await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 700);
     const f1 = await info();
-    t.check('Before you start is OPEN the first time a session is opened: the row (heading, the safety line, a count on the right), and all the rows\' text, intact',
-      f1.sec && f1.row && f1.exp === 'true' && f1.bodyVis && f1.paras.length === want.length && f1.paras.every((x, i) => x === want[i]) && f1.parasVis === want.length && f1.label === 'Before you start'
-      && f1.safety === 'Safety checks: what to stop for' && f1.line === want.length + (want.length === 1 ? ' thing' : ' things') && f1.rowH >= 44, JSON.stringify([f1.exp, f1.paras.length, f1.label, f1.safety, f1.line, f1.rowH]));
-    t.check('the phone remembers it under ws_before_seen = {"<workout id>": 1}, a key that is not athlete-prefixed', JSON.parse(f1.seen)[wk.it.id] === 1 && f1.twins.length === 0, JSON.stringify([f1.seen, f1.twins]));
+    t.check('Before you start is ONE FOLDED ROW the first time too (aria-expanded=false), its text hidden, the line "Just for this workout" and the count on it, the row 44 px or more',
+      f1.sec && f1.row && f1.exp === 'false' && !f1.bodyVis && f1.parasVis === 0 && f1.paras.length === want.length && f1.paras.every((x, i) => x === want[i]) && f1.label === 'Before you start'
+      && f1.safety === 'Just for this workout' && f1.line === want.length + (want.length === 1 ? ' thing' : ' things') && f1.rowH >= 44, JSON.stringify([f1.exp, f1.paras.length, f1.label, f1.safety, f1.line, f1.rowH]));
+    t.check('the phone keeps no memory of it any more (no ws_before_seen)', f1.seen === null && f1.twins.length === 0, JSON.stringify([f1.seen, f1.twins]));
     t.check('the text is in its own section, never inside "Why this session"', !f1.inWhy);
+    const ord = await p.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect(), vis = id => !!document.getElementById(id).getClientRects().length;
+      return { whyTop: r('ws-why').top, beforeTop: r('ws-before').top, stopTop: r('ws-stop').top, bodyTop: r('ws-body').top, whyVis: vis('ws-why'), whyClosed: document.getElementById('ws-why').classList.contains('is-closed'), whyBodyVis: vis('ws-why-body'), stopVis: vis('ws-stop'), stopText: document.getElementById('ws-stop').textContent.replace(/\s+/g, ' ').trim(), stopH: Math.round(r('ws-stop').height) }; });
+    t.check('the page opens on Why this session (open), then Before you start, then When to stop, then the moves', ord.whyVis && !ord.whyClosed && ord.whyBodyVis && ord.whyTop < ord.beforeTop && ord.beforeTop < ord.stopTop && ord.stopTop < ord.bodyTop && ord.stopVis && /^When to stop/.test(ord.stopText) && ord.stopH >= 44, JSON.stringify(ord));
+    await p.evaluate(() => document.getElementById('ws-stop').click()); await sleep(p, 300);
+    const sh = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'), m = ov.querySelector('.readiness-modal'); return { on: ov.classList.contains('visible'), title: (m.querySelector('.cs-name') || {}).textContent, lis: [...m.querySelectorAll('.cs-card li')].map(x => x.textContent.replace(/\s+/g, ' ').trim()) }; });
+    t.check('When to stop opens one sheet that holds every general stop row, in this session\'s own words', sh.on && sh.title === 'When to stop' && sh.lis.length === stopWant.length && sh.lis.every((x, i) => x.replace(/\.\s/, ' ') === stopWant[i] || x === stopWant[i] || x.replace('. ', ' ') === stopWant[i]), JSON.stringify(sh));
+    await p.evaluate(() => closeHistorySheet()); await sleep(p, 200);
     // Why this session closing must not touch it
+    await p.evaluate(() => document.getElementById('ws-before-btn').click()); await sleep(p, 200);
     await p.evaluate(() => document.getElementById('ws-why-toggle').click()); await sleep(p, 200);
     const why1 = await p.evaluate(() => ({ closed: document.getElementById('ws-why').classList.contains('is-closed'), exp: document.getElementById('ws-why-toggle').getAttribute('aria-expanded'), key: localStorage.getItem('ws_why_off'), body: !!document.getElementById('ws-why-body').getClientRects().length }));
     const f1b = await info();
     t.check('closing "Why this session" (a fold row, remembered for every session) hides none of the Before-you-start text', why1.closed && why1.exp === 'false' && why1.key === '1' && !why1.body && f1b.bodyVis && f1b.parasVis === want.length, JSON.stringify([why1, f1b.parasVis]));
     await p.evaluate(() => document.getElementById('ws-why-toggle').click());
-    // second open: folded
+    // second open: folded again, every time
     await p.evaluate(() => goTo('workouts')); await sleep(p, 300);
     await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 700);
     const f2 = await info();
-    t.check('the second time it is ONE FOLDED ROW titled Before you start (aria-expanded=false), its text hidden, the safety line and the count still on it, the row 44 px or more', f2.sec && f2.row && f2.exp === 'false' && !f2.bodyVis && f2.parasVis === 0 && f2.label === 'Before you start' && f2.safety === 'Safety checks: what to stop for' && f2.line === want.length + (want.length === 1 ? ' thing' : ' things') && f2.rowH >= 44, JSON.stringify([f2.exp, f2.bodyVis, f2.rowH]));
+    t.check('the second time it is folded too (aria-expanded=false), its text hidden, the line and the count still on it, the row 44 px or more', f2.sec && f2.row && f2.exp === 'false' && !f2.bodyVis && f2.parasVis === 0 && f2.label === 'Before you start' && f2.safety === 'Just for this workout' && f2.line === want.length + (want.length === 1 ? ' thing' : ' things') && f2.rowH >= 44, JSON.stringify([f2.exp, f2.bodyVis, f2.rowH]));
     await p.evaluate(() => document.getElementById('ws-before-btn').click()); await sleep(p, 200);
     const f3 = await info();
     t.check('a tap opens it in place with the same text', f3.exp === 'true' && f3.bodyVis && f3.paras.every((x, i) => x === want[i]) && f3.parasVis === want.length, JSON.stringify([f3.exp, f3.parasVis]));
@@ -387,13 +402,12 @@ const OVERLAP = `(() => {
     await p.evaluate(() => goTo('workouts')); await sleep(p, 200);
     await p.evaluate(k => openWorkout(k), OTHER); await sleep(p, 700);
     const o1 = await info();
-    t.check('it is per session: a session never opened before is open the first time, with its own count', o1.exp === 'true' && o1.parasVis === oth.it.before.length && o1.line === oth.it.before.length + (oth.it.before.length === 1 ? ' thing' : ' things'), JSON.stringify([o1.exp, o1.parasVis, o1.line]));
-    const seen = await p.evaluate(() => JSON.parse(localStorage.getItem('ws_before_seen')));
-    t.check('both sessions are in the memory', seen[wk.it.id] === 1 && seen[oth.it.id] === 1, JSON.stringify(seen));
-    // after a reload the memory is still there
+    const othOwn = oth.it.before.filter(r => !isStop(r)), othStop = oth.it.before.filter(isStop);
+    t.check('it is per session: another session is folded, with its own count; its stop rows are on its own When to stop row', o1.exp === 'false' && o1.line === (othOwn.length ? othOwn.length + (othOwn.length === 1 ? ' thing' : ' things') : '') && o1.sec === (othOwn.length > 0) && await p.evaluate(() => !document.getElementById('ws-stop').hidden) === (othStop.length > 0), JSON.stringify([o1.exp, o1.sec, o1.line, othOwn.length, othStop.length]));
+    // after a reload the first session is still folded
     await reload(p); await goLib(p);
     await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 700);
-    t.check('after a reload (a new run of the app) the first session is still folded', (await info()).exp === 'false');
+    t.check('after a reload (a new run of the app) the first session is folded', (await info()).exp === 'false');
     // the cover
     const cv = await p.evaluate(() => {
       const c = (e, ps) => getComputedStyle(e, ps), hd = document.querySelector('#screen-workout .ws-header'), img = document.getElementById('ws-img'), back = document.querySelector('#screen-workout .nav-back'), gut = parseFloat(c(document.body).getPropertyValue('--g'));
@@ -423,7 +437,7 @@ const OVERLAP = `(() => {
     const { ctx, p } = await open(browser);
     await p.evaluate(() => {
       const og = Storage.prototype.getItem, os = localStorage.setItem;
-      const blocked = k => k === 'lib_pane' || k === 'ws_before_seen';
+      const blocked = k => k === 'lib_pane' || k === 'ws_before_seen';   // ws_before_seen is no longer written; blocking it must change nothing
       localStorage.getItem = k => { if (blocked(k)) throw new Error('blocked'); return og.call(localStorage, k); };
       localStorage.setItem = (k, v) => { if (blocked(k)) throw new Error('blocked'); return os.call(localStorage, k, v); };
     });
@@ -434,7 +448,7 @@ const OVERLAP = `(() => {
     await p.evaluate(() => goTo('workouts')); await sleep(p, 200);
     await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 600);
     const open2 = await p.evaluate(() => document.getElementById('ws-before-btn').getAttribute('aria-expanded'));
-    t.check('storage blocked: the switch still works and Before you start is open every time (the safe way round), with no error', w1.pane === 'playbook' && open2 === 'true' && p.errs.length === 0, JSON.stringify([w1, open2, p.errs]));
+    t.check('storage blocked: the switch still works and Before you start is folded every time, with no error', w1.pane === 'playbook' && open2 === 'false' && p.errs.length === 0, JSON.stringify([w1, open2, p.errs]));
     await ctx.close();
   }
 

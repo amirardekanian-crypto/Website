@@ -192,7 +192,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=78"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=79"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -4687,11 +4687,14 @@
     letter-spacing: .3px; text-transform: uppercase; color: #fff; text-wrap: balance; overflow-wrap: normal; word-break: normal; hyphens: manual; }
   .pb-min { display: block; margin: 12px 0 0; font: 400 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,.8); }
   .pb-min:empty { display: none; }
+  /* The plain line under an English title (plain() in renderPlaybook): grey and small in a row (.sr-for), white on the cover; two lines at most. */
+  .pb-dek { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .pb-cover .pb-dek { max-width: 330px; margin: 10px 0 0; font: 500 var(--fs-small)/1.35 'Barlow', sans-serif; color: rgba(255,255,255,.88); }
   .lib-sec, .xl-group { display: flex; align-items: center; gap: 12px; margin: 26px var(--g) 2px; font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif;
     letter-spacing: .08em; text-transform: uppercase; color: var(--green-ink); }
   .lib-sec-t { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
   .lib-sec-t::after, .xl-group::after { content: ''; flex: 1; min-width: 12px; height: 1px; background: var(--hair); }   /* to the count, or the edge */
-  .lib-sec-n { flex: none; font: 400 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1.2px; color: var(--grey); }
+  .lib-sec-n { flex: none; font: 400 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: none; color: var(--grey); }   /* sentence case: "11 articles", not "11 ARTICLES" */
   .pb-list { margin: 0 var(--g); }
 
   /* YOUR COURSE, in the Playbook (course move, step 6; LEARN-01; Amir picked direction A, "Your course, in the Playbook"; the JS block above renderPlaybook()).
@@ -4836,6 +4839,11 @@
   .wb-c, .ws-fold-c { flex: none; width: 18px; height: 18px; background: var(--grey); transition: transform .2s ease;
     -webkit-mask: var(--chev-down) center / 18px no-repeat; mask: var(--chev-down) center / 18px no-repeat; }
   .ws-before-h[aria-expanded="true"] .wb-c, .ws-why-toggle[aria-expanded="true"] .ws-fold-c { transform: rotate(180deg); }
+  .ws-stop { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; margin: 0; padding: 8px var(--g); border: 0; border-bottom: 1px solid var(--hair); border-radius: 0;
+    background: var(--row); color: var(--ink); text-align: left; cursor: pointer; }
+  .ws-stop[hidden] { display: none; }
+  .ws-stop:focus-visible { outline: 2px solid var(--green-ink); outline-offset: -2px; }
+  .ws-stop-t { flex: 1; font: 500 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--ink); }
   .ws-before-b { padding: 0 var(--g) 14px; }
   .ws-before-b[hidden] { display: none; }
   .ws-before-b p { margin: 0 0 10px; font: 400 var(--fs-body)/1.55 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
@@ -7676,7 +7684,7 @@
   </div>
 
   <div class="lib-switch" id="lib-switch" role="tablist" aria-label="Library">
-    <button type="button" class="lib-tab" role="tab" id="lib-tab-sessions" data-pane="sessions" aria-selected="true" aria-controls="lib-sessions" onclick="setLibPane('sessions')"><span class="lib-tab-w">Sessions</span><span class="lib-tab-n" id="sessions-count">&nbsp;</span></button>
+    <button type="button" class="lib-tab" role="tab" id="lib-tab-sessions" data-pane="sessions" aria-selected="true" aria-controls="lib-sessions" onclick="setLibPane('sessions')"><span class="lib-tab-w">Workouts</span><span class="lib-tab-n" id="sessions-count">&nbsp;</span></button>
     <button type="button" class="lib-tab" role="tab" id="lib-tab-playbook" data-pane="playbook" aria-selected="false" aria-controls="lib-playbook" tabindex="-1" onclick="setLibPane('playbook')"><span class="lib-tab-w">Playbook</span><span class="lib-tab-n" id="playbook-count">&nbsp;</span></button>
     <button type="button" class="lib-tab" role="tab" id="lib-tab-exercises" data-pane="exercises" aria-selected="false" aria-controls="lib-exercises" tabindex="-1" onclick="setLibPane('exercises')"><span class="lib-tab-w">Exercises</span><span class="lib-tab-n" id="exercises-count">&nbsp;</span></button>
   </div>
@@ -7725,26 +7733,25 @@
       <div class="ws-meta" id="ws-meta"></div>
     </div>
   </div>
-  <!-- Before you start: the workout's own `before` rows — what to stop for, and the
-       rules that keep it safe. Its OWN element, deliberately outside "Why this
-       session" below: that block can be closed, the choice is remembered for every
-       workout, and a red flag must never be the thing a closed toggle hides. The row
-       folds ONLY by its own tap: open the first time a session is opened on this phone (renderBefore()). -->
-  <section class="ws-before" id="ws-before" aria-labelledby="ws-before-h" hidden>
-    <button type="button" class="ws-before-h" id="ws-before-btn" aria-expanded="true" aria-controls="ws-before-body" onclick="toggleBefore()">
-      <span class="wb-t"><span class="wb-k" id="ws-before-h">Before you start</span><span class="wb-s">Safety checks: what to stop for</span></span><span class="wb-l" id="ws-before-n"></span>
-      <span class="wb-c" aria-hidden="true"></span>
-    </button>
-    <div class="ws-before-b" id="ws-before-body"></div>
-  </section>
-  <!-- Why this session: 1-2 paragraphs from the workout's own `intro`, a fold row on
-       the paper under Before you start. Open by default when short, closed when
-       long (see WS_WHY_LONG), and the athlete's own choice is remembered across
-       every workout. -->
+  <!-- Why this session: 1-2 paragraphs from the workout's own `intro`, a fold row on the paper, FIRST under the picture (Amir, 2026-12-08: a
+       workout page used to open with a screen of cautions). Open by default; the athlete's own choice is remembered across every workout. -->
   <div class="ws-why" id="ws-why" hidden>
     <button type="button" class="ws-why-toggle" id="ws-why-toggle" onclick="toggleWhy()"></button>
     <div class="ws-why-body" id="ws-why-body"></div>
   </div>
+  <!-- Before you start: the workout's own cautions (its `before` rows that are about THIS session: its kit, the 48 hours, the first time),
+       ONE folded row, closed until the athlete opens it. Its OWN element, outside "Why this session": that block can be closed and the
+       choice is remembered for every workout, and a caution must never be the thing a closed toggle hides. The general stop rows
+       (Stop now, Stop and get it checked, Not today, A day or two later) are one row under it, "When to stop", which opens a sheet
+       (renderBefore(), openWhenToStop()). Nothing is left out: the rows are only moved and folded. -->
+  <section class="ws-before" id="ws-before" aria-labelledby="ws-before-h" hidden>
+    <button type="button" class="ws-before-h" id="ws-before-btn" aria-expanded="false" aria-controls="ws-before-body" onclick="toggleBefore()">
+      <span class="wb-t"><span class="wb-k" id="ws-before-h">Before you start</span><span class="wb-s">Just for this workout</span></span><span class="wb-l" id="ws-before-n"></span>
+      <span class="wb-c" aria-hidden="true"></span>
+    </button>
+    <div class="ws-before-b" id="ws-before-body" hidden></div>
+  </section>
+  <button type="button" class="ws-stop" id="ws-stop" onclick="openWhenToStop()" hidden><span class="ws-stop-t">When to stop</span><span class="sr-go" aria-hidden="true">›</span></button>
   <div id="ws-body"></div>
   <div id="ws-finish" class="ws-finish" hidden>
     <button type="button" class="ws-done-btn" id="ws-done-btn" onclick="markLibraryDone()"></button>
@@ -10533,7 +10540,7 @@ const ONB_TEXT = {
   home: () => 'Need your phone? <b>← Home</b> keeps the clock running. Come back and finish when you\'re done.',
   // Each tab, once, in what it really holds.
   tab_plan: () => 'This is your cycle: the weeks, your records and your weight. Come back after a session and it fills in.',
-  tab_library: () => 'Sessions to train, the Playbook to read, and every exercise with how to do it. Your own programme stays on Home.',
+  tab_library: () => 'Workouts to train, the Playbook to read, and every exercise with how to do it. Your own programme stays on Home.',
   tab_coach: () => 'This is me. Message me on WhatsApp, read my notes on your cycle, or open How the app works if anything is unclear.',
   tab_crew: () => 'This is the crew\'s place: what everyone did in the last 7 days, their posts and photos, and the board. You choose what they see of you.'
 };
@@ -13769,7 +13776,7 @@ const CEILING_HELP = `
 
 const APP_GUIDE = [
   { icon: 'compass', title: 'Getting around',
-    body: `<p>Everything lives under the tabs along the bottom:</p><ul><li><strong>Home</strong> is your week. The next session comes first, then the rest of the week's days (tap one to open its workout), then a line from me when I've written you one, then today's habits as one card: the five you tick, your <strong>level</strong> in the ring, and the weeks you have held in a row beside <strong>This Week</strong>.</li><li><strong>Progress</strong> is how it's going. It shows this cycle so far (the week, sessions done, your wins and a line from me), then the job I set you for the month, then <strong>Your numbers</strong> (your four numbers, your level and your achievements), <strong>Getting stronger</strong> (your best lift, each time you set a new best), <strong>Your body</strong> (your records, your body weight and your habits) — every row there opens its own page — then the Game Plan: every cycle, what it's for and what comes next.</li><li><strong>Library</strong> is extra, on-demand sessions, articles and every exercise, separate from your programme. A switch at the top picks <strong>Sessions</strong>, <strong>Playbook</strong> or <strong>Exercises</strong>, and it opens on the one you used last. <strong>Sessions</strong> sit on shelves (Strength, Mobility, Recovery…): each shows three, with what it's for, its minutes and kit, and <strong>✓</strong> the habit it ticks. <strong>All 7 ›</strong> on a shelf's picture shows the rest. Ticking exercises off in there doesn't change your week's plan, but <strong>Mark as done</strong> at the end of a workout lets me see you did it, and ticks the matching habit on your Today card when you track that habit. Two moments bring one to you: after a check-in that says you're sore, the finished session offers a day-after session, and once every session of the week is done, Home offers a short extra. Each goes once you've opened it.</li><!--crew--><li><strong>Coach</strong> is where I talk to you. It has the notes I write for you and the button to message me on WhatsApp.</li></ul><p>The <strong>tray</strong> beside your initials is your <strong>Inbox</strong>. It lists what happened to you in the last 7 days, like a cheer, a reply or a like, and the notes and cycles I send you. A number on it means something is new. Tap a line to go there.</p><p><strong>Your initials</strong>, top right, open your account: <!--profile-->the theme, installing the app, this guide, the privacy notice, and <strong>Sign out</strong>. A word with a dotted line under it, like <strong>How hard?</strong> or <strong>tempo</strong>, opens its part of this guide too.</p><p><strong>During a session</strong> the tabs hide so the workout has the screen. The green bar at the top is the clock, <strong>Pause</strong> and <strong>⋯</strong> (Guided and Reset are in there). The line along its bottom fills as your sets get done. In a week where my note sets a limit, a row under the clock keeps that limit in view, like <strong>Max RPE 7 · 1 set fewer</strong>. That week an RPE you log over the limit turns orange. <strong>← Home</strong> takes you back, and the clock keeps running.</p><p><strong>Closing things</strong>: <strong>←</strong> at the top left takes a screen back, <strong>✕</strong> at the top right closes Guided or a video, and a sheet that slides up from the bottom closes with a swipe down, a tap above it, or <strong>Close</strong> at its top right. Your phone's Back button closes whatever is on top.</p>` },
+    body: `<p>Everything lives under the tabs along the bottom:</p><ul><li><strong>Home</strong> is your week. The next session comes first, then the rest of the week's days (tap one to open its workout), then a line from me when I've written you one, then today's habits as one card: the five you tick, your <strong>level</strong> in the ring, and the weeks you have held in a row beside <strong>This Week</strong>.</li><li><strong>Progress</strong> is how it's going. It shows this cycle so far (the week, sessions done, your wins and a line from me), then the job I set you for the month, then <strong>Your numbers</strong> (your four numbers, your level and your achievements), <strong>Getting stronger</strong> (your best lift, each time you set a new best), <strong>Your body</strong> (your records, your body weight and your habits) — every row there opens its own page — then the Game Plan: every cycle, what it's for and what comes next.</li><li><strong>Library</strong> is extra, on-demand workouts, articles and every exercise, separate from your programme. A switch at the top picks <strong>Workouts</strong>, <strong>Playbook</strong> or <strong>Exercises</strong>, and it opens on the one you used last. <strong>Workouts</strong> sit on shelves (Strength, Mobility, Recovery…): each shows three, with what it's for, its minutes and kit, and <strong>✓</strong> the habit it ticks. <strong>All 7 ›</strong> on a shelf's picture shows the rest. Ticking exercises off in there doesn't change your week's plan, but <strong>Mark as done</strong> at the end of a workout lets me see you did it, and ticks the matching habit on your Today card when you track that habit. Two moments bring one to you: after a check-in that says you're sore, the finished session offers a day-after session, and once every session of the week is done, Home offers a short extra. Each goes once you've opened it.</li><!--crew--><li><strong>Coach</strong> is where I talk to you. It has the notes I write for you and the button to message me on WhatsApp.</li></ul><p>The <strong>tray</strong> beside your initials is your <strong>Inbox</strong>. It lists what happened to you in the last 7 days, like a cheer, a reply or a like, and the notes and cycles I send you. A number on it means something is new. Tap a line to go there.</p><p><strong>Your initials</strong>, top right, open your account: <!--profile-->the theme, installing the app, this guide, the privacy notice, and <strong>Sign out</strong>. A word with a dotted line under it, like <strong>How hard?</strong> or <strong>tempo</strong>, opens its part of this guide too.</p><p><strong>During a session</strong> the tabs hide so the workout has the screen. The green bar at the top is the clock, <strong>Pause</strong> and <strong>⋯</strong> (Guided and Reset are in there). The line along its bottom fills as your sets get done. In a week where my note sets a limit, a row under the clock keeps that limit in view, like <strong>Max RPE 7 · 1 set fewer</strong>. That week an RPE you log over the limit turns orange. <strong>← Home</strong> takes you back, and the clock keeps running.</p><p><strong>Closing things</strong>: <strong>←</strong> at the top left takes a screen back, <strong>✕</strong> at the top right closes Guided or a video, and a sheet that slides up from the bottom closes with a swipe down, a tap above it, or <strong>Close</strong> at its top right. Your phone's Back button closes whatever is on top.</p>` },
   { icon: 'compass', key: 'course', title: 'Your course', when: () => courseEdition(),   // course move, step 4: only the course edition has a start page
     body: `<p>Your course has a start page: what it is, the safety questions, who it is for and how to use it.</p><p>You can open it from Your course in your settings, from the button below, or from If something feels wrong at the top of every session.</p><p><button type="button" class="cs-link" onclick="event.stopPropagation(); openStartPage()">Open the start page</button></p>` },
   { icon: 'compass', key: 'serve', title: 'First Serve: your first week', when: () => firstServeWanted(),
@@ -24287,6 +24294,9 @@ async function _loadLibManifests() {
               // block titles and rx are the same, scripts/i18n/check_library_fa.js), shown when the phone is in Farsi. No copy: English.
               const it = (window.AAI18N && AAI18N.fa && it0 && it0.fa && typeof it0.fa === 'object') ? it0.fa : it0;
               const key = it.slug || (it.id ? c.id + '/' + it.id : '');
+              // `_bk`: which of its `before` rows are the general stop rows, read off the ENGLISH labels (a Farsi copy's labels are Farsi): renderBefore().
+              const bk = (it !== it0 && Array.isArray(it0.before)) ? libWsKinds(it0.before) : null;
+              if (bk) it._bk = bk;
               if (key) _libItems[key] = it;
               return Object.assign({}, it, { file: key });
             }),
@@ -24328,9 +24338,9 @@ async function renderSessionsWorld() {
   const scroll = document.getElementById('wl-scroll-train');
   if (!scroll) return;
   await ensureLibManifests();
-  if (!_trainManifest) { scroll.innerHTML = '<div class="wl-empty">Couldn\'t load sessions. Check your connection and try again.</div>'; return; }
+  if (!_trainManifest) { scroll.innerHTML = '<div class="wl-empty">Couldn\'t load workouts. Check your connection and try again.</div>'; return; }
   const cats = _trainManifest.categories || [];
-  if (!cats.length) { scroll.innerHTML = '<div class="wl-empty">No sessions yet. Check back soon.</div>'; return; }
+  if (!cats.length) { scroll.innerHTML = '<div class="wl-empty">No workouts yet. Check back soon.</div>'; return; }
   scroll.innerHTML = cats.map((cat, i) => {
     const list = Array.isArray(cat.workouts) ? cat.workouts : [];
     const num = String(i + 1).padStart(2, '0');
@@ -24340,11 +24350,11 @@ async function renderSessionsWorld() {
     const band = `${img}<span class="shelf-scrim" aria-hidden="true"></span><span class="shelf-tx"><span class="shelf-n">${num} · Train</span><span class="shelf-t">${esc(cat.title || '')}</span></span>`
       + (more ? `<span class="shelf-all">All ${list.length} ›</span>` : '');
     const head = more
-      ? `<button type="button" class="shelf-band" aria-expanded="false" aria-label="${esc(cat.title || '')}: all ${list.length} sessions" data-n="${list.length}" onclick="toggleShelf(this)">${band}</button>`
+      ? `<button type="button" class="shelf-band" aria-expanded="false" aria-label="${esc(cat.title || '')}: all ${list.length} workouts" data-n="${list.length}" onclick="toggleShelf(this)">${band}</button>`
       : `<div class="shelf-band">${band}</div>`;
     const rows = list.length
       ? list.map((w, j) => shelfRowHtml(w, j >= SHELF_SHOWN)).join('')
-      : `<div class="wl-coming">Your coach is adding ${esc((cat.title || '').toLowerCase())} sessions. Check back soon.</div>`;
+      : `<div class="wl-coming">Your coach is adding ${esc((cat.title || '').toLowerCase())} workouts. Check back soon.</div>`;
     return `<div class="w-shelf">${head}<div class="shelf-list">${rows}</div></div>`;
   }).join('');
   _sessionsRendered = true;
@@ -24787,14 +24797,26 @@ async function renderPlaybook() {
   if (!cats.length) { host.innerHTML = (learnOf() ? '<div id="pb-course"></div>' : '') + '<div class="pb-empty">Your coach is adding the Playbook. Check back soon.</div>'; _playbookRendered = true; if (learnOf()) paintLessonTrack(); return; }
   const mins = n => n ? esc(String(n)) + ' min read' : '';
   const lr = latestRead(cats), first = lr.cat, latest = lr.art;   // first: the shelf the cover's read sits on
+  // A plain line under an English title (Amir, 2026-12-08: "Train By Feel" is about the menstrual cycle, "Spurt Season" about growth spurts): the first
+  // sentence of the article's own description. Not in Farsi: the Farsi titles are already plain, and an item's `fa` copy carries the English description.
+  const plain = (a, cls) => {
+    if (window.AAI18N && AAI18N.fa) return '';
+    const d = String((a && a.description) || '').replace(/\s+/g, ' ').trim();
+    if (!d) return '';
+    const m = d.match(/^(.{30,}?[.?!])(?:\s|$)/);
+    return `<span class="${cls}" translate="no">${esc(m ? m[1] : d)}</span>`;
+  };
   const cover = `<button type="button" class="pb-cover" data-file="${esc(latest.file || '')}" onclick="openArticle(this.dataset.file)">`
     + (articleArt(latest.file) ? tpsPic(articleArt(latest.file), 'pb-img') : first.banner ? `<img class="pb-img" src="${esc(first.banner)}" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">` : '')
     + `<span class="pb-scrim" aria-hidden="true"></span><span class="pb-body"><span class="pb-eb">Latest · ${esc(first.title || '')}</span>`
-    + `<span class="pb-title">${esc(latest.title || '')}</span><span class="pb-min">${mins(latest.readMins)}</span></span></button>`;
+    + `<span class="pb-title">${esc(latest.title || '')}</span>${plain(latest, 'pb-dek')}<span class="pb-min">${mins(latest.readMins)}</span></span></button>`;
+  // The latest read is the cover and is not listed again below it (Amir, 2026-12-08); a shelf left with nothing else is not drawn.
   const sections = cats.map(c => {
-    const n = c.articles.length;
-    const rows = c.articles.map(a => `<button type="button" class="pb-row" data-file="${esc(a.file || '')}" onclick="openArticle(this.dataset.file)"><span class="sr-b"><span class="sr-name">${esc(a.title || '')}</span><span class="sr-meta">${mins(a.readMins)}</span></span><span class="sr-go" aria-hidden="true">›</span></button>`).join('');
-    return `<div class="lib-sec"><span class="lib-sec-t">${esc(c.title || '')}</span><span class="lib-sec-n">${n} ${n === 1 ? 'read' : 'reads'}</span></div><div class="pb-list">${rows}</div>`;
+    const list = c.articles.filter(a => a !== latest);
+    const n = list.length;
+    if (!n) return '';
+    const rows = list.map(a => `<button type="button" class="pb-row" data-file="${esc(a.file || '')}" onclick="openArticle(this.dataset.file)"><span class="sr-b"><span class="sr-name">${esc(a.title || '')}</span>${plain(a, 'sr-for pb-dek')}<span class="sr-meta">${mins(a.readMins)}</span></span><span class="sr-go" aria-hidden="true">›</span></button>`).join('');
+    return `<div class="lib-sec"><span class="lib-sec-t">${esc(c.title || '')}</span><span class="lib-sec-n">${n} ${n === 1 ? 'article' : 'articles'}</span></div><div class="pb-list">${rows}</div>`;
   }).join('');
   // A course edition (a programme with `learn`) opens with Your course in its own host, and the Playbook stays whole under a small label.
   // Everything else (every 1:1 athlete) gets exactly the markup it always did.
@@ -25033,7 +25055,7 @@ window.openWorkoutDeepLink = openWorkoutDeepLink;
 // still be written into the intro. On a workout that has the card, nothing that keeps an
 // athlete safe lives in here, because the card is never behind a toggle.
 const WS_WHY_KEY = 'ws_why_off';
-const WS_WHY_LONG = 100;
+const WS_WHY_LONG = 100;   // no longer used (2026-12-08): the Why opens by default whatever its length, and the cautions are folded under it
 function _wsWhyClosed(isLong) {
   try {
     const v = localStorage.getItem(WS_WHY_KEY);
@@ -25052,33 +25074,23 @@ function renderWhy(wk) {
   if (!paras.length) { wrap.hidden = true; body.innerHTML = ''; return; }
   wrap.hidden = false;
   body.innerHTML = paras.map(p => `<p>${esc(p)}</p>`).join('');
-  const words = paras.join(' ').split(/\s+/).filter(Boolean).length;
-  // Only a workout that HAS a Before-you-start card may start closed: a session whose red flags
-  // still live in its intro (every one written before 2026-09-20) must keep opening as it always did.
-  const hasBefore = Array.isArray(wk && wk.before) && wk.before.length > 0;
-  const closed = _wsWhyClosed(hasBefore && words > WS_WHY_LONG);
+  const closed = _wsWhyClosed(false);   // open unless the athlete closed it: the Why is the first thing on the page (2026-12-08), its cautions are folded under it
   wrap.classList.toggle('is-closed', closed);
   btn.innerHTML = `<span>Why this session</span><span class="ws-fold-c" aria-hidden="true"></span>`;
   btn.setAttribute('aria-expanded', String(!closed));
 }
-// The card itself. `before` is an array of { label, text } rows; a bare string is accepted too,
-// so a hand-written file with a plain list still shows. Absent or empty → the card stays hidden,
-// which is every session written before 2026-09-20.
-//
-// Open the FIRST time each session is opened on this phone, one folded row after that (Amir, 2026-10-13: "open the first
-// time each session is opened; afterwards one row titled Before you start that opens with a tap"; he kept it on 2026-10-24 when
-// Love All B4 made the head one row with a count). The phone keeps which sessions it has shown, { "<workout id>": 1 } under
-// WS_BEFORE_KEY: NOT athlete-prefixed and never synced, because it is about this phone's reading, not the athlete's record. Where
-// it cannot be read or written (a private window) the card is simply open every time, the safe way round. The row folds by its OWN
-// tap only: nothing else hides these rows.
-const WS_BEFORE_KEY = 'ws_before_seen';
-function _wsBeforeSeen() {
-  try { const o = JSON.parse(localStorage.getItem(WS_BEFORE_KEY) || '{}'); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }
-  catch (e) { return {}; }
+// The cautions (2026-12-08, Amir: a workout page opened with a screen of cautions before the Why). `before` is an array of { label, text } rows;
+// a bare string is accepted too. They are SPLIT, nothing is dropped:
+//   own   the rows about THIS session (its kit, the 48 hours, the first time, who it is for): ONE folded row, "Before you start", closed
+//         until it is tapped, every time (it used to open the first time a session was opened);
+//   stop  the general stop rows, by label: Stop now, Stop and get it checked / looked at, Not today, A day or two later. Each workout words
+//         them for itself (which joints, which warning signs) and they are one row under the others, "When to stop", that opens a sheet.
+// The kind is read off the English label. An item the Library hands over in Farsi carries it already (`_bk`, libWsKinds(), made from the
+// English rows), because its own labels are Farsi. Absent or empty → both rows stay hidden, as every session written before 2026-09-20.
+function libWsKinds(list) {
+  return (Array.isArray(list) ? list : []).map(r => (r && typeof r === 'object' && /^(stop now|stop and get it (checked|looked at)|not today|a day or two later)$/i.test(String(r.label || '').trim())) ? 'stop' : 'own');
 }
-function _wsBeforeMark(id) {
-  try { const o = _wsBeforeSeen(); if (o[id]) return; o[id] = 1; localStorage.setItem(WS_BEFORE_KEY, JSON.stringify(o)); } catch (e) { /* private window */ }
-}
+let _wsStopRows = [];
 function _wsBeforeOpen(open) {
   const wrap = document.getElementById('ws-before');
   const body = document.getElementById('ws-before-body');
@@ -25090,19 +25102,32 @@ function _wsBeforeOpen(open) {
 function renderBefore(wk) {
   const wrap = document.getElementById('ws-before');
   const body = document.getElementById('ws-before-body');
+  const stop = document.getElementById('ws-stop');
   if (!wrap || !body) return;
-  const rows = Array.isArray(wk && wk.before) ? wk.before.filter(r => r && (typeof r === 'string' ? r : r.text)) : [];
-  if (!rows.length) { wrap.hidden = true; body.innerHTML = ''; return; }
-  body.innerHTML = rows.map(r => typeof r === 'string'
+  const list = Array.isArray(wk && wk.before) ? wk.before : [];
+  const kinds = (wk && Array.isArray(wk._bk) && wk._bk.length === list.length) ? wk._bk : libWsKinds(list);
+  const own = [], gen = [];
+  list.forEach((r, i) => { if (r && (typeof r === 'string' ? r : r.text)) (kinds[i] === 'stop' ? gen : own).push(r); });
+  _wsStopRows = gen;
+  if (stop) stop.hidden = !gen.length;
+  if (!own.length) { wrap.hidden = true; body.innerHTML = ''; return; }
+  body.innerHTML = own.map(r => typeof r === 'string'
     ? `<p>${esc(r)}</p>`
     : `<p>${r.label ? `<b>${esc(r.label)}</b> ` : ''}${esc(r.text)}</p>`).join('');
   wrap.hidden = false;
   const n = document.getElementById('ws-before-n');
-  if (n) n.textContent = rows.length + (rows.length === 1 ? ' thing' : ' things');
-  const id = wk && wk.id ? String(wk.id) : '';
-  _wsBeforeOpen(!(id && _wsBeforeSeen()[id]));
-  if (id) _wsBeforeMark(id);
+  if (n) n.textContent = own.length + (own.length === 1 ? ' thing' : ' things');
+  _wsBeforeOpen(false);
 }
+// The "When to stop" sheet: this workout's general stop rows, in its own words, as one list.
+function openWhenToStop() {
+  if (!_wsStopRows.length) return;
+  _csShow(_csHero('Safety', 'When to stop', 'If any of these happen, stop.')
+    + '<section class="ax-band cs-band"><ul class="cs-card">' + _wsStopRows.map(r => typeof r === 'string'
+      ? `<li>${esc(r)}</li>`
+      : `<li>${r.label ? `<b>${esc(r.label)}.</b> ` : ''}${esc(r.text)}</li>`).join('') + '</ul></section>');
+}
+window.openWhenToStop = openWhenToStop;
 function toggleBefore() {
   const btn = document.getElementById('ws-before-btn');
   _wsBeforeOpen(!(btn && btn.getAttribute('aria-expanded') === 'true'));
@@ -25154,6 +25179,9 @@ async function openWorkout(file) {
   // safety rows sitting under a different workout's title.
   const bef = document.getElementById('ws-before');
   if (bef) bef.hidden = true;
+  const stp = document.getElementById('ws-stop');
+  if (stp) stp.hidden = true;
+  _wsStopRows = [];
   _wsCurrent = null;
   goTo('workout');
 
@@ -25186,8 +25214,8 @@ async function openWorkout(file) {
   document.getElementById('ws-title').textContent = wk.title || 'Workout';
   const meta = [wk.duration, wk.equipment].filter(Boolean).join(' · ');
   document.getElementById('ws-meta').textContent = meta;
-  renderBefore(wk);
   renderWhy(wk);
+  renderBefore(wk);
 
   // Body — reuse the SAME exercise card renderers as the training screen. We
   // pass a fixed dayId of 'ws' purely so the markup is well-formed; the inline
@@ -32725,8 +32753,11 @@ function renderExerciseLibrary() {
     (!_xlNoEq || xlNoEquip(e)) && (!_xlRegion || (e.loads || []).indexOf(_xlRegion) !== -1) && (!_xlU16 || e.u16 === 'allowed' || e.u16 === 'limited') &&
     (!words.length || (h => words.every(w => h.indexOf(w) !== -1))(hay(e))));
   const row = e => {
-    const pills = (_xlU16 && e.u16 === 'limited' ? ['<span class="xl-pill lim">U16 · Limited</span>'] : []).concat(xlPlaces(e).map(k => `<span class="xl-pill pl">${esc(k)}</span>`))
-      .concat((e.loads || []).filter(r => SPINE_REGION[r]).slice(0, 3).map(r => `<span class="xl-pill">${esc(SPINE_REGION[r])}</span>`),
+    // A row says the movement type and where it is done (its kit). The body parts it loads are NOT here (Amir, 2026-12-08: "Knee · Hip & groin" read as
+    // "for the knee" or a warning): they stay on its page, in the About sheet.
+    const pills = (_xlU16 && e.u16 === 'limited' ? ['<span class="xl-pill lim">U16 · Limited</span>'] : [])
+      .concat(SPINE_PATTERN[e.pattern] ? [`<span class="xl-pill">${esc(SPINE_PATTERN[e.pattern])}</span>`] : [],
+        xlPlaces(e).map(k => `<span class="xl-pill pl">${esc(k)}</span>`),
         mine[e.id] ? ['<span class="xl-pill mine">In your plan</span>'] : []);
     return `<button type="button" class="xl-row${mine[e.id] ? ' mine' : ''}" data-id="${esc(e.id)}"><span><b>${esc(e.name)}</b><span class="xl-pills">${pills.join('')}</span></span><span class="xl-arr" aria-hidden="true">›</span></button>`;
   };

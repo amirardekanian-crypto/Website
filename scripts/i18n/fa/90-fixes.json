@@ -28,9 +28,18 @@
     "I'm ready": "آماده‌ام",
     "Take 15 seconds off the rest": "۱۵ ثانیه از استراحت کم کن",
     "Add 15 seconds to the rest": "۱۵ ثانیه به استراحت اضافه کن",
-    "I'm ready. End the rest now": "آماده‌ام. استراحت همین الان تموم شه"
+    "I'm ready. End the rest now": "آماده‌ام. استراحت همین الان تموم شه",
+    "Workouts": "تمرین‌ها",
+    "Just for this workout": "فقط برای همین تمرین",
+    "Safety": "ایمنی",
+    "When to stop": "کی باید وایسی",
+    "If any of these happen, stop.": "اگه هرکدوم از اینا پیش اومد، وایسا."
   },
   "patterns": [
+    [
+      "(\\d+) articles?",
+      "{n1} مقاله"
+    ],
     [
       "(.+) · 1 week in a row",
       "{t1} · ۱ هفتهٔ پشت‌سرهم"

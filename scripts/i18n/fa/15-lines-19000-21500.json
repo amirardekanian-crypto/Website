@@ -1,8 +1,8 @@
 {
   "area": "lines 19000-21500: Library sessions and Playbook panes, First Serve, article and workout reader, Done button, finish card, session timer, readiness check-in, today's targets, report send status",
   "exact": {
-    "Couldn't load sessions. Check your connection and try again.": "جلسه‌ها بارگذاری نشدن. اینترنتت رو چک کن و دوباره امتحان کن.",
-    "No sessions yet. Check back soon.": "هنوز جلسه‌ای نیست. به‌زودی سر بزن.",
+    "Couldn't load workouts. Check your connection and try again.": "تمرین‌ها بارگذاری نشدن. اینترنتت رو چک کن و دوباره امتحان کن.",
+    "No workouts yet. Check back soon.": "هنوز تمرینی نیست. به‌زودی سر بزن.",
     "Show fewer ‹": "کمتر نشون بده ‹",
     "Sore today": "امروز بدنت کوفته‌ست",
     "keep moving, tonight or tomorrow": "تکون بخور، امشب یا فردا",
@@ -131,12 +131,12 @@
       "همهٔ {n1} ›"
     ],
     [
-      "(.+): all (\\d+) sessions",
-      "$1: هر {n2} جلسه"
+      "(.+): all (\\d+) workouts",
+      "$1: هر {n2} تمرین"
     ],
     [
-      "Your coach is adding (.+) sessions\\. Check back soon\\.",
-      "مربیت داره جلسه‌های $1 رو آماده می‌کنه. به‌زودی سر بزن."
+      "Your coach is adding (.+) workouts\\. Check back soon\\.",
+      "مربیت داره تمرین‌های $1 رو آماده می‌کنه. به‌زودی سر بزن."
     ],
     [
       ": keep moving, tonight or tomorrow\\.",

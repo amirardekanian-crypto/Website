@@ -253,7 +253,7 @@ function step(label, L, k, ringSel, n, total, words) {
     const tabTile = () => p.evaluate(() => { const e = [...document.querySelectorAll('.onb-tab')]; return { n: e.length, k: e[0] && e[0].dataset.k, text: e[0] && e[0].querySelector('p').textContent.trim(), ok: !!(e[0] && e[0].querySelector('.onb-hint-ok')),
       skip: !!(e[0] && e[0].querySelector('.onb-skip')), dots: !!(e[0] && e[0].querySelector('.onb-dots')), top: e[0] ? Math.round(e[0].getBoundingClientRect().top) : -1, scr: e[0] ? e[0].closest('.screen').id : '' }; });
     const sentence = n => n >= 1;
-    const tabs = [['plan', 'tab_plan', /your cycle: the weeks, your records and your weight/, 'screen-plan'], ['workouts', 'tab_library', /Sessions to train, the Playbook to read, and every exercise/, 'screen-workouts'], ['notes', 'tab_coach', /Message me on WhatsApp/, 'screen-notes']];
+    const tabs = [['plan', 'tab_plan', /your cycle: the weeks, your records and your weight/, 'screen-plan'], ['workouts', 'tab_library', /Workouts to train, the Playbook to read, and every exercise/, 'screen-workouts'], ['notes', 'tab_coach', /Message me on WhatsApp/, 'screen-notes']];
     for (const [s, k, re, scr] of tabs) {
       await p.evaluate(x => goTo(x), s); await wait(p, 300);
       let r = await tabTile();

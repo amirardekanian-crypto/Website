@@ -2,6 +2,30 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-08-library-tidied",
+      "at": "2026-12-08T10:00:00Z",
+      "en": {
+        "title": "The Library, tidied",
+        "items": [
+          "The Library tab that said Sessions says Workouts now, so it doesn't sound like your own programme.",
+          "The Playbook says \"11 articles\" instead of \"11 reads\", and the newest article shows once, at the top. Each English title has a plain line under it.",
+          "Exercises shows the movement and the kit on each row, not the joints. The joints are still on each exercise's page.",
+          "A workout opens on why I made it. Before you start is one folded row, and When to stop is one page of its own."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "کتابخانه مرتب‌تر شد",
+        "items": [
+          "تب کتابخانه که «جلسه‌ها» بود، حالا «تمرین‌ها» ـه، که فکر نکنی برنامهٔ خودته.",
+          "راهنمای بازی حالا «۱۱ مقاله» می‌گه نه «۱۱ خوانده»، و تازه‌ترین مقاله فقط یه بار بالا نشون داده می‌شه.",
+          "تو «حرکت‌ها» هر ردیف نوع حرکت و وسیله رو نشون می‌ده، نه مفصل‌ها رو. مفصل‌ها هنوز تو صفحهٔ خود حرکت هستن.",
+          "هر تمرین با اینکه چرا ساختمش شروع می‌شه. «قبل از شروع» یه ردیف جمع‌شده‌ست و «کی باید وایسی» یه صفحهٔ جدا داره."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-08-session-small-fixes",
       "at": "2026-12-08T09:00:00Z",
       "en": {

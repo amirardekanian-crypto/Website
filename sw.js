@@ -743,7 +743,8 @@
 // v349: i18n-fa ?v=76 (2026-12-07): the four perfect-day achievements (CLEAN SWEEP I-III, THE CENTURION) say "every habit on your list but the session", in Farsi too.
 // v350: i18n-fa ?v=77 (2026-12-07): the four perfect-day achievement lines in Farsi use تو, like the rest of the list (Amir).
 // v351: program.html, emblems.js (?v=7) and i18n-fa ?v=78 changed (2026-12-08, batch 1 of the found-on-the-way fixes): the rest timer says −15 s, +15 s, I'm ready (no Pause, no Reset there); "Anything for Amir?"; no Reset on the finished card; Stop here and Reset sit last and apart under ⋯; the weeks streak is one number named "weeks in a row"; the 8, 12, 24 and 52 week marks wear their weeks, not months.
-const CACHE = 'aap-v351';
+// v352: program.html and i18n-fa ?v=79 changed (2026-12-08, batch 2 of the found-on-the-way fixes, the Library): the tab is Workouts, not Sessions; "11 articles" not "11 reads"; the latest article shows once, at the top; a plain line under each English article title; Exercises rows show the movement type and the kit, not the joints; a workout page opens on Why, with Before you start folded and the general stop rows on one When to stop sheet.
+const CACHE = 'aap-v352';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -790,7 +791,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=19',
-  '/assets/js/i18n-fa.js?v=78',
+  '/assets/js/i18n-fa.js?v=79',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',
