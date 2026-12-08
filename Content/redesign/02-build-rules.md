@@ -166,3 +166,23 @@ Board figures: section 3 holds the fixes and the missing screens; the earlier se
 ## 7. Still open (For later on the board)
 
 - "From Amir" reminders start on? (My reading of his "let them be turned off".)
+
+## 8. Build order
+
+Each stage ships live on its own (one push, its entry in `assets/news.json`, English and Farsi), so a player sees the app change
+in steps and nothing waits for everything. Each stage follows sections 1-6 and the twins rule.
+
+1. **The ground:** the tokens (page, card, ink, grey, the five kinds), the type scale with the 12 px floor, the spacing scale,
+   one colour per tab header, the bottom bar. Nothing moves yet; the whole app changes colour.
+2. **Home:** Next up first, the week as one line, Amir's note as a small bubble, the other days, habit tiles three per row.
+3. **The training day:** the shorter picture with the name on white, the readiness card (sleep, energy, soreness, pain and
+   where; Stress and Overall gone), Start, the exercise cards, one set at a time, the more menu.
+4. **Progress:** the goal card and its three tiles, the road (one stop per screen, the small map on top), the quiet rows;
+   Personal records, body weight, the cabinet.
+5. **The Coach tab and the Inbox:** Amir's words in one thread, notes as tiles at their moment, Reply on WhatsApp, the Inbox
+   counting people only, the "From Amir" reminder switch.
+6. **The Library:** three tabs, the big category tiles, reads and workouts linked both ways.
+7. **The Crew:** people first.
+8. **Everything else:** sign-in and the first open, the account sheet, the offline lines, the empty and between-cycles
+   screens, the share sheet; "Your moments" removed; Farsi and dark checked on every screen.
+9. **Pictures,** one by one, each put in its place.
