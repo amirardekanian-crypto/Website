@@ -192,13 +192,13 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=82"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=83"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
 <!-- The habit engine (2026-10-19): the roster, the log, the verdict, the day streak and the backfill window, generated
      from habits.html by scripts/build_habits_core.js while AA Proof is being retired into this app. -->
-<script defer src="/assets/js/habits-core.js?v=3"></script>
+<script defer src="/assets/js/habits-core.js?v=4"></script>
 <!-- The emblem cabinet's art (2026-10-25, Amir: direction A of the Emblem Cabinet): every achievement, mark tier and level medal is drawn in
      code (window.AAEmblem), no pictures. `defer`, like the habit engine, so boot() can get here first: every caller asks for it only when it
      draws (cabEmblem()) and the page repaints itself once it has loaded (emblemsReady()). -->
@@ -22589,8 +22589,9 @@ const MOVE_FULL_FROM = '2026-11-24';
 function moveCapOn(day) { return String(day || '') >= MOVE_FULL_FROM ? 1 : MOVE_CAP; }
 function moveMet(kind, effort) { const r = MOVE_MET[kind], i = ['easy', 'normal', 'hard'].indexOf(effort); return r && i >= 0 ? r[i] : 0; }
 // A day's activities ({ kind, mins, effort }), the Steps target and the day → { steps (capped), raw }.
+// stage154 (2026-12-08; Amir: "fix the watch double count too"): a row saved with watch (Already in my steps) adds nothing.
 function moveCreditOf(acts, target, day) {
-  const raw = (acts || []).reduce((n, a) => n + Math.round((Number(a.mins) || 0) * moveMet(a.kind, a.effort) / 3.5) * 100, 0);
+  const raw = (acts || []).reduce((n, a) => n + (a && a.watch ? 0 : Math.round((Number(a.mins) || 0) * moveMet(a.kind, a.effort) / 3.5) * 100), 0);
   return { steps: Math.min(raw, Math.round((Number(target) || 10000) * moveCapOn(day))), raw: raw };
 }
 // Day → { steps, kinds } from Your weeks' copy (FW, which the phone keeps offline). Worked out again only when FW changes.
@@ -22616,7 +22617,7 @@ function moveCreditMap() {
   });
   Object.keys(by).forEach(day => {
     const c = moveCreditOf(by[day], stepsTargetOn(day) || target, day);   // #130: capped at that day's own target (70% before stage127)
-    if (c.steps > 0) _mvMap[day] = { steps: c.steps, raw: c.raw, kinds: [...new Set(by[day].map(a => a.kind))] };
+    if (c.steps > 0) _mvMap[day] = { steps: c.steps, raw: c.raw, kinds: [...new Set(by[day].filter(a => !a.watch).map(a => a.kind))] };
   });
   return _mvMap;
 }
@@ -22697,7 +22698,7 @@ function playedRowHtml(k) {
 function playedYes() {
   const last = actLast();
   if (!last || !window.AAHabits || (_act && _act.busy)) return;
-  _act = { kind: last.kind, day: window.AAHabits.TKEY(), mins: Math.round(Number(last.mins)), effort: last.effort, key: crewNewKey(), busy: false, err: '', quick: true };
+  _act = { kind: last.kind, day: window.AAHabits.TKEY(), mins: Math.round(Number(last.mins)), effort: last.effort, watch: !!last.watch, key: crewNewKey(), busy: false, err: '', quick: true };
   saveActivity();
   paintTodayCard();
 }
@@ -23321,7 +23322,7 @@ function openFiveWeeksDay(day) {
   const row = d => {
     const k = fwKindOf(d);
     if (k === 'court' || k === 'other') {
-      const q = [Number(d.mins) > 0 ? Math.round(Number(d.mins)) + ' min' : '', effort[d.effort] || ''].filter(Boolean).join(' · ');
+      const q = [Number(d.mins) > 0 ? Math.round(Number(d.mins)) + ' min' : '', effort[d.effort] || '', d.watch ? 'Already in your steps' : ''].filter(Boolean).join(' · ');   // stage154
       // #131 Tell the crew; stage126: once it is on the crew, Add a photo (words and a photo on its post)
       const told = d.id && actTold(d.id);
       const tell = d.id && crewCanTell() ? `<button type="button" class="act-tell" onclick="tellActivity('${esc(String(d.id))}', ${told})">${told ? 'Add a photo' : 'Tell the crew'}</button>` : '';
@@ -23348,13 +23349,34 @@ function actDays() {
   const t = new Date();
   return [0, 1, 2, 3].map(i => { const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() - i); return [ymdLocal(d), i === 0 ? 'Today' : i === 1 ? 'Yesterday' : plDay(ymdLocal(d))]; });
 }
+// ── ALREADY IN MY STEPS — stage154 (2026-12-08; Amir: "fix the watch double count too") ─────────────────────────────────────────
+// A watch worn on court (or a phone in the pocket on a run) already has the steps the athlete types, so the activity's credit counted
+// them twice. The sheet asks once: Add to my steps / Already in my steps. Already = `watch` on the row: log_activity(p_watch), and the
+// server's move_steps_credit() leaves it out (moveCreditOf() and coach.html's moveCreditOfC() too). It also comes off the walking part of
+// Move minutes, the way a run always did. Cycling and swimming never ask: no step counter counts them. The choice starts as the last
+// activity of the same kind, else the last one, else Add. Forward only (D20): rows before it are all Add.
+const ACT_NO_WATCH = ['cycling', 'swim'];
+function actWatchOf(kind) {
+  if (ACT_NO_WATCH.indexOf(kind) >= 0) return false;
+  let same = null, any = null;
+  try {
+    fwFromCache();
+    moveActs().forEach(d => {
+      if (!d || ACT_NO_WATCH.indexOf(d.kind) >= 0) return;
+      if (!any || String(d.day) >= String(any.day)) any = d;
+      if (d.kind === kind && (!same || String(d.day) >= String(same.day))) same = d;
+    });
+  } catch (e) { /* no copy yet: Add */ }
+  return !!((same || any || {}).watch);
+}
 function openActivitySheet() {
   if (!ATHLETE_ID || window.IS_DEMO || window.IS_PREVIEW) return;
   // #126 (2026-11-22): the sheet opens on the athlete's last activity, so the usual hour of padel is one tap on Save. Tennis, 60,
   // Normal only for a first one.
   const last = actLast();
-  _act = { kind: last ? last.kind : 'tennis', day: ymdLocal(new Date()), mins: last ? Math.round(Number(last.mins)) : 60,
-    effort: last ? last.effort : 'normal', fromLast: !!last, key: crewNewKey(), busy: false, err: '' };
+  const kind = last ? last.kind : 'tennis';
+  _act = { kind, day: ymdLocal(new Date()), mins: last ? Math.round(Number(last.mins)) : 60,
+    effort: last ? last.effort : 'normal', watch: actWatchOf(kind), fromLast: !!last, key: crewNewKey(), busy: false, err: '' };
   paintActivitySheet();
   document.getElementById('hist-overlay').classList.add('visible');
 }
@@ -23374,12 +23396,16 @@ function paintActivitySheet() {
     <div class="act-min"><input id="act-mins" type="number" inputmode="numeric" min="5" max="600" step="5" value="${Number(_act.mins) || ''}" aria-label="Minutes" oninput="_act && (_act.mins = this.value)">
       <div class="act-row">${[30, 60, 90, 120].map(v => `<button type="button" class="pl-chip" aria-pressed="${Number(_act.mins) === v}" onclick="actPick('mins', ${v})">${v}</button>`).join('')}</div></div>
     <div class="act-sec">How hard</div><div class="act-row">${ACT_EFFORT.map(([v, l]) => chip('effort', v, l)).join('')}</div>
+    ${ACT_NO_WATCH.indexOf(_act.kind) >= 0 ? '' : `<div class="act-sec">Steps</div><div class="act-row act-watch">${[[false, 'Add to my steps'], [true, 'Already in my steps']].map(([v, l]) => `<button type="button" class="pl-chip" aria-pressed="${!!_act.watch === v}" onclick="actPick('watch', ${v})">${esc(l)}</button>`).join('')}</div>
+    ${_act.watch ? '<p class="act-from">Your watch or phone counted them. They are not added twice.</p>' : ''}`}
     <p class="act-err" role="alert">${esc(_act.err || '')}</p>
     <button type="button" class="ws-done-btn act-go" onclick="saveActivity()"${_act.busy ? ' disabled' : ''}>${_act.busy ? 'Saving…' : 'Save'}</button>`;
 }
 function actPick(group, v) {
   if (!_act || _act.busy) return;
-  _act[group] = group === 'mins' ? Number(v) : v;
+  _act[group] = group === 'mins' ? Number(v) : group === 'watch' ? !!v : v;
+  if (group === 'watch') _act.watchSet = true;                          // stage154: their own choice stays
+  else if (group === 'kind' && !_act.watchSet) _act.watch = actWatchOf(v);
   _act.err = '';
   paintActivitySheet();
 }
@@ -23393,7 +23419,8 @@ async function saveActivity() {
   try {
     const sb = await _sbReady();
     if (!sb) throw new Error('offline');
-    const res = await _withTimeout(sb.rpc('log_activity', { p_athlete_id: ATHLETE_ID, p_id: _act.key, p_day: _act.day, p_kind: _act.kind, p_minutes: mins, p_effort: _act.effort }), 10000);
+    const res = await _withTimeout(sb.rpc('log_activity', { p_athlete_id: ATHLETE_ID, p_id: _act.key, p_day: _act.day, p_kind: _act.kind, p_minutes: mins, p_effort: _act.effort,
+      p_watch: ACT_NO_WATCH.indexOf(_act.kind) < 0 && !!_act.watch }), 10000);   // stage154
     if (!res || res.error) throw (res && res.error) || new Error('no answer');
     const day = _act.day, quick = !!_act.quick, mvB = mvBefore(day);   // #150: the week as the server last said, before this row
     _act = null;
@@ -23409,8 +23436,8 @@ async function saveActivity() {
     if (told) { _bellAt = 0; try { refreshBell(); } catch (e2) { /* the Bell catches up on its own */ } }
     if (FW && fwOk(FW)) {   // shown at once, before the server's own answer replaces it
       const r = r0, wk = FW.weeks.find(w => w && day >= String(w.from) && day <= String(w.to));
-      if (wk) (wk.days = wk.days || []).push({ day, k: ACT_COURT.indexOf(r.kind) >= 0 ? 'court' : 'other', kind: r.kind, title: plCap(String(r.kind || 'activity')), mins: r.minutes, effort: r.effort, id: r.id });
-      if (Array.isArray(FW.acts) && r.id && !FW.acts.some(a => a && String(a.id) === String(r.id))) FW.acts = FW.acts.concat([{ day, kind: r.kind, mins: r.minutes, effort: r.effort, id: r.id, told }]);   // stage122: Steps follows at once
+      if (wk) (wk.days = wk.days || []).push({ day, k: ACT_COURT.indexOf(r.kind) >= 0 ? 'court' : 'other', kind: r.kind, title: plCap(String(r.kind || 'activity')), mins: r.minutes, effort: r.effort, id: r.id, watch: !!r.watch });
+      if (Array.isArray(FW.acts) && r.id && !FW.acts.some(a => a && String(a.id) === String(r.id))) FW.acts = FW.acts.concat([{ day, kind: r.kind, mins: r.minutes, effort: r.effort, id: r.id, told, watch: !!r.watch }]);   // stage122: Steps follows at once
       paintFiveWeeks();
     }
     if (mvB == null) loadFiveWeeks();   // with a count-up, mvCountUp() above is the read

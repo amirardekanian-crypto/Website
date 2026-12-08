@@ -96,3 +96,17 @@ points included. The same effort costs a fit athlete more absolute MET, so the t
 Sources: [2024 Adult Compendium](https://pacompendium.com/adult-compendium/) (Herrmann et al. 2024, J Sport Health Sci) ·
 [Cádiz Gallardo et al. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10101231/) · [Paulauskas et al. 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12213881) ·
 [Jung et al. 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11557381/) · [Smith, Buchanan & Dalleck 2018](https://ijrep.org/?p=2291)
+
+## Already in my steps (stage154, 2026-12-08)
+
+Amir: *"fix the watch double count too"*. An athlete who wears a watch on court (or carries the phone on a run) types a day's number that
+already holds the activity's steps, so the credit counted them twice. Add activity now asks **Add to my steps / Already in my steps**;
+cycling and swimming never ask (no step counter counts them) and are always added. Already is `activity_log.watch = true`:
+
+- `move_steps_credit()` leaves the row out, so `hab_log_credited()`, `move_week()` and every step total follow; the phone's `moveCreditOf()`
+  and coach.html's `moveCreditOfC()` skip it too (`scripts/check_twins.js` runs watch rows through all three).
+- `move_parts()` takes its minutes off the walking steps, 100 a minute, the rule a run always had, so the hour is court time once.
+- `get_five_weeks()` sends `watch` on the day's rows and on `acts`; the day's sheet says *Already in your steps*.
+- The sheet starts on the athlete's last choice for that kind (else their last activity's, else Add); Played today? carries the last one's.
+
+Forward only (D20): the 28 rows saved before it are all `watch = false` and keep what they paid.

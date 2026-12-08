@@ -66,7 +66,7 @@ async function open(browser, fw, extra) {
     vm.runInContext(grab(/const ACT_WORD_C = \{[\s\S]*?\};/) + '\n' + grab(/function ydayWordC\(a\) \{[\s\S]*?\n\}/), ctx);
     const w = vm.runInContext("[ydayWordC({ kind: 'padel', mins: 90, effort: 'hard' }), ydayWordC({ kind: 'beach_tennis', mins: 45.4, effort: 'easy' }), ydayWordC({ kind: 'zzz' })]", ctx);
     t.check('coach.html says it in words: "Padel 90 min, hard"', w[0] === 'Padel 90 min, hard' && w[1] === 'Beach tennis 45 min, easy' && w[2] === 'Activity', JSON.stringify(w));
-    t.check('coach.html puts it on the session card\'s line', /meta\.push\('the day before: ' \+ rd\.yday\.map\(ydayWordC\)/.test(src));
+    t.check('coach.html puts it on the session card\'s line', /metaBits\.push\(aChip\('the day before: ' \+ rd\.yday\.map\(ydayWordC\)/.test(src));
   }
 
   // ── 128: the save offers the day-after session ──

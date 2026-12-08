@@ -1,5 +1,5 @@
 {
-  "area": "What counts (Amir, 2026-12-08: \"im ok with your picks\"): every habit's line, what counts and what does not, on the habits page and the start screen (habits-core.js COUNTS), and the new goal lines of Breathe and Supplements. They join the habit list, which is تو, so they are تو too (the list exception in docs/rules/farsi-app.md). Doogh and the tea glass are the Farsi reader's own examples. Drafts until Amir has read them.",
+  "area": "What counts (Amir, 2026-12-08: \"im ok with your picks\"): every habit's line, what counts and what does not, on the habits page and the start screen (habits-core.js COUNTS), and the new goal lines of Breathe and Supplements. They join the habit list, which is تو, so they are تو too (the list exception in docs/rules/farsi-app.md). Doogh and the tea glass are the Farsi reader's own examples. Drafts until Amir has read them. stage154 (Amir, 2026-12-08: \"fix the watch double count too\"): the Steps choice on Add activity and the day sheet's line are in شما like the rest of that sheet; the habit list's line stays تو.",
   "exact": {
     "Any session in your programme, once you press Done.": "هر جلسهٔ برنامه‌ات، وقتی «تمام» رو بزنی.",
     "Stopped early? It still counts.": "زودتر تمومش کردی؟ باز هم حساب می‌شه.",
@@ -48,6 +48,17 @@
     "Something you picked up online or at the gym": "چیزی که خودت از اینترنت یا باشگاه گرفتی",
     "Only what your doctor gave you.": "فقط چیزی که دکترت داده.",
     "Anything your doctor did not give you": "هرچی که دکترت نداده",
-    "What Amir or your doctor said": "هرچی امیر یا دکترت گفته"
-  }
+    "What Amir or your doctor said": "هرچی امیر یا دکترت گفته",
+    "Watch on while you played? Pick Already in my steps, so it counts once.": "موقع بازی ساعت دستت بود؟ «از قبل توی قدم‌هامه» رو بزن که یک بار حساب بشه.",
+    "Add to my steps": "به قدم‌هام اضافه بشه",
+    "Already in my steps": "از قبل توی قدم‌هامه",
+    "Your watch or phone counted them. They are not added twice.": "ساعت یا گوشی‌تون قبلاً شمردتشون. دوباره اضافه نمی‌شن.",
+    "Already in your steps": "از قبل توی قدم‌هاتونه"
+  },
+  "patterns": [
+    [
+      "(.+) · Already in your steps",
+      "{t1} · از قبل توی قدم‌هاتونه"
+    ]
+  ]
 }

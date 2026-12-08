@@ -127,7 +127,7 @@
       yes: ['Stopped early? It still counts.', 'A Library workout that ticks your Session habit.'],
       no:  ['Tennis and padel: use Add activity. They add to your steps.'] },
     steps:    { line: 'The whole day’s number on your phone or watch.',
-      yes: ['Every step today, morning to night.', 'Tennis, padel or any sport: use Add activity, and it adds its own steps.'],
+      yes: ['Every step today, morning to night.', 'Tennis, padel or any sport: use Add activity, and it adds its own steps.', 'Watch on while you played? Pick Already in my steps, so it counts once.'],
       no:  ['Typing your sport in as steps. It would count twice.'] },
     sleep:    { line: 'The hours you actually slept, not the hours in bed.',
       yes: ['Last night’s sleep goes on today.', 'Add today’s nap.', 'Use your watch’s number, or your best guess.'],

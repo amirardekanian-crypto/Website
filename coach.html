@@ -37,7 +37,7 @@
      can never disagree about what a prescription says. See chips-selftest.html. -->
 <script src="/assets/js/chips.js?v=20261203c"></script>
 <!-- The habit engine: what a habit is and when it is met (the athlete app loads the same file). The habit grid and Athletes -> Habits draw what it answers. -->
-<script defer src="/assets/js/habits-core.js?v=3" onload="window.habEngineReady && habEngineReady()" onerror="window.habEngineFailed && habEngineFailed()"></script>
+<script defer src="/assets/js/habits-core.js?v=4" onload="window.habEngineReady && habEngineReady()" onerror="window.habEngineFailed && habEngineFailed()"></script>
 <!-- The recovery rules (round 14, 2026-11-24): Footprint's thresholds as window.AAREC, the file the athlete app reads, built from recovery/*.toml.
      The "big day" pill beside a session's RPE is footprintOfC() on them (no rules: no pill). -->
 <script src="/assets/js/recovery.js?v=1"></script>
@@ -6308,8 +6308,9 @@ const MOVE_FROM_C = '2026-11-22', MOVE_CAP_C = 0.7;
 const MOVE_FULL_FROM_C = '2026-11-24';
 function moveCapOnC(day) { return String(day || '') >= MOVE_FULL_FROM_C ? 1 : MOVE_CAP_C; }
 function moveMetC(kind, effort) { const r = MOVE_MET_C[kind], i = ['easy', 'normal', 'hard'].indexOf(effort); return r && i >= 0 ? r[i] : 0; }
+// stage154 (2026-12-08): a row saved as Already in my steps (`watch`) adds nothing, as on the server and in program.html.
 function moveCreditOfC(acts, target, day) {
-  const raw = (acts || []).reduce((n, a) => n + Math.round((Number(a.minutes) || 0) * moveMetC(a.kind, a.effort) / 3.5) * 100, 0);
+  const raw = (acts || []).reduce((n, a) => n + (a && a.watch ? 0 : Math.round((Number(a.minutes) || 0) * moveMetC(a.kind, a.effort) / 3.5) * 100), 0);
   return { steps: Math.min(raw, Math.round((Number(target) || 10000) * moveCapOnC(day))), raw: raw };
 }
 // Your Number (stage125): an athlete's own Steps target, one row per change (athlete_id, from_day, steps), read once with the lists. A day's target is the
@@ -6350,7 +6351,7 @@ function habStepsTitleC(H, h, d, by) {
   if (h.id !== 'steps' || !by || !by[d] || d < MOVE_FROM_C) return '';
   const cc = moveCreditOfC(by[d], habTgtC(h, d), d), c = Math.max(cc.steps, Number(cc.raw) || 0);
   if (c <= 0) return '';
-  const kinds = [...new Set(by[d].map(r => r.kind))];
+  const kinds = [...new Set(by[d].filter(r => !r.watch).map(r => r.kind))];
   const from = kinds.length === 1 ? (ACT_WORD_C[kinds[0]] || 'Activity') : 'your activity';
   const raw = H.valOf(d, h.id);
   return raw > 0 ? `${H.fmtVal(h, raw)} walked + ${H.fmtVal(h, c)} from ${from}` : `+${H.fmtVal(h, c)} from ${from}`;
@@ -6419,7 +6420,7 @@ function activityOf(id) {
 }
 async function activityRead(id) {
   let r;
-  try { r = await selectAll('activity_log', 'id,athlete_id,day,kind,minutes,effort', null, q => q.eq('athlete_id', id).gte('day', addDays(todayKey(), -(HAB_SPAN - 1)))); }
+  try { r = await selectAll('activity_log', 'id,athlete_id,day,kind,minutes,effort,watch', null, q => q.eq('athlete_id', id).gte('day', addDays(todayKey(), -(HAB_SPAN - 1)))); }
   catch (e) { r = { data: null, error: e }; }
   if (r.error || r.short) {
     S.actErr.one = r.error ? (r.error.message || 'no answer') : `only ${r.data.length} of ${r.total} entries came back`;
@@ -6434,7 +6435,7 @@ async function loadActAll() {
   if (DEMO || S.actAll || _actAllBusy || S.actErr.all) return;
   _actAllBusy = true;
   let r;
-  try { r = await selectAll('activity_log', 'id,athlete_id,day,kind,minutes,effort', null, q => q.gte('day', addDays(todayKey(), -6))); }
+  try { r = await selectAll('activity_log', 'id,athlete_id,day,kind,minutes,effort,watch', null, q => q.gte('day', addDays(todayKey(), -6))); }
   catch (e) { r = { data: null, error: e }; }
   _actAllBusy = false;
   if (r.error || r.short) S.actErr.all = r.error ? (r.error.message || 'no answer') : `only ${r.data.length} of ${r.total} entries came back`;

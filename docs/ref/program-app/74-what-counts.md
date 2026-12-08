@@ -43,3 +43,6 @@ Farsi: `scripts/i18n/fa/54-what-counts.json` (تو, the habit list's voice). Tes
 
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*
+
+**Steps and a watch** (stage154, the same day, Amir: *"fix the watch double count too"*): Steps' third ✓ line says to pick *Already in my
+steps* on Add activity when a watch was on, and the credit then leaves that activity out. The whole of it: [`../move-credit.md`](../move-credit.md).

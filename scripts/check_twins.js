@@ -1089,9 +1089,15 @@ run('the Steps credit of an activity (MOVE_MET, moveCreditOf / activity_met(), m
   expect('move_cap_on(): 0.7 before move_full_from(), 1.0 from then on', null, /case when p_day >= public\.move_full_from\(\) then 1\.0 else 0\.7 end/.test(sql) && A_MOVE.MOVE_CAP === 0.7, true);
   expect('move_full_from() is MOVE_FULL_FROM', null, A_MOVE.MOVE_FULL_FROM, (/date '(\d{4}-\d{2}-\d{2})'/.exec(sql.slice(sql.indexOf('FUNCTION public.move_full_from()'))) || [])[1]);
   const capOn = day => day >= A_MOVE.MOVE_FULL_FROM ? 1.0 : 0.7;
-  const sqlCredit = (acts, t, day) => { const raw = acts.reduce((n, a) => n + Math.round(a.mins * S[a.kind][['easy', 'normal', 'hard'].indexOf(a.effort)] / 3.5) * 100, 0); return { steps: Math.min(raw, Math.round(t * capOn(day))), raw }; };
+  const sqlCredit = (acts, t, day) => { const raw = acts.reduce((n, a) => n + (a.watch ? 0 : Math.round(a.mins * S[a.kind][['easy', 'normal', 'hard'].indexOf(a.effort)] / 3.5) * 100), 0); return { steps: Math.min(raw, Math.round(t * capOn(day))), raw }; };
+  // stage154: a row saved as Already in my steps (`watch`) adds nothing, on the server and on the phone
+  const mscSql = sql.slice(sql.indexOf('FUNCTION public.move_steps_credit('), sql.indexOf('$function$;', sql.indexOf('FUNCTION public.move_steps_credit(')));
+  expect('move_steps_credit() on the server leaves a watch row out (stage154)', null, /and not a\.watch/.test(mscSql), true);
+  expect('get_five_weeks() sends `watch` on each activity (stage154)', null, (sql.slice(sql.indexOf('FUNCTION public.get_five_weeks(')).match(/'watch', a\.watch/g) || []).length >= 2, true);
+  expect('the headless stub saves p_watch and sends it back (stage154)', null, /watch: !!params\.p_watch/.test(read('scripts/headless/stub.js')), true);
   [[], [{ kind: 'tennis', mins: 60, effort: 'normal' }], [{ kind: 'padel', mins: 30, effort: 'easy' }], [{ kind: 'cycling', mins: 45, effort: 'hard' }, { kind: 'gym', mins: 20, effort: 'easy' }],
-   [{ kind: 'pickleball', mins: 5, effort: 'normal' }], [{ kind: 'beach_tennis', mins: 90, effort: 'hard' }]].forEach(acts =>
+   [{ kind: 'pickleball', mins: 5, effort: 'normal' }], [{ kind: 'beach_tennis', mins: 90, effort: 'hard' }],
+   [{ kind: 'tennis', mins: 60, effort: 'normal', watch: true }], [{ kind: 'padel', mins: 90, effort: 'hard', watch: true }, { kind: 'run', mins: 30, effort: 'normal' }]].forEach(acts =>
     [10000, 8000].forEach(t => ['2026-11-23', '2026-11-24', '2026-12-30'].forEach(day => same('moveCreditOf vs the server\'s arithmetic', [acts, t, day], A_MOVE.moveCreditOf(acts, t, day), sqlCredit(acts, t, day)))));
   expect('an hour of normal tennis before stage127 is 11,700 steps, capped at 7,000', null, A_MOVE.moveCreditOf([{ kind: 'tennis', mins: 60, effort: 'normal' }], 10000, '2026-11-23'), { steps: 7000, raw: 11700 });
   expect('an hour of normal tennis from stage127 fills a 10,000 day', null, A_MOVE.moveCreditOf([{ kind: 'tennis', mins: 60, effort: 'normal' }], 10000, '2026-11-24'), { steps: 10000, raw: 11700 });
@@ -1123,9 +1129,10 @@ run('the Steps credit, coach.html copy (MOVE_MET_C, MOVE_FROM_C, MOVE_CAP_C, mov
   const efforts = ['easy', 'normal', 'hard', 'brutal'];
   const vecs = [[]];
   kinds.forEach(k => efforts.forEach(e => [0, 5, 20, 45, 60, 90, 150].forEach(m => vecs.push([{ kind: k, mins: m, effort: e }]))));
-  vecs.push([{ kind: 'tennis', mins: 60, effort: 'hard' }, { kind: 'gym', mins: 20, effort: 'easy' }, { kind: 'run', mins: 30, effort: 'normal' }], [{ kind: 'padel', effort: 'easy' }]);
+  vecs.push([{ kind: 'tennis', mins: 60, effort: 'hard' }, { kind: 'gym', mins: 20, effort: 'easy' }, { kind: 'run', mins: 30, effort: 'normal' }], [{ kind: 'padel', effort: 'easy' }],
+    [{ kind: 'tennis', mins: 60, effort: 'normal', watch: true }], [{ kind: 'padel', mins: 90, effort: 'hard', watch: true }, { kind: 'run', mins: 30, effort: 'normal' }]);   // stage154
   vecs.forEach(acts => [10000, 8000, 7500, 0, undefined].forEach(t => ['2026-11-23', '2026-11-24', undefined].forEach(day =>
-    same('moveCreditOf vs moveCreditOfC', [acts, t, day], A_MOVE.moveCreditOf(acts, t, day), D_MOVE.moveCreditOfC(acts.map(a => ({ kind: a.kind, minutes: a.mins, effort: a.effort })), t, day)))));
+    same('moveCreditOf vs moveCreditOfC', [acts, t, day], A_MOVE.moveCreditOf(acts, t, day), D_MOVE.moveCreditOfC(acts.map(a => ({ kind: a.kind, minutes: a.mins, effort: a.effort, watch: a.watch })), t, day)))));
 });
 // 2. The habit config the engine is handed: program.html habLoad() merges the saved config over defaultCfg() with `on` per key; coach.html habCfgOfC()
 //    must do exactly that. habLoad() is run as it stands (localStorage stubbed) beside habCfgOfC(), both on the real engine (assets/js/habits-core.js).

@@ -67,7 +67,7 @@
         var from70 = new Date(Date.now() - 70 * 86400000).toISOString().slice(0, 10);
         fwOut.acts = [];
         (fwOut.weeks || []).forEach(function (w) { (w.days || []).forEach(function (d) {
-          if (d && (d.k === 'court' || d.k === 'other') && d.day >= '2026-11-22' && d.day >= from70) fwOut.acts.push({ day: d.day, kind: d.kind, mins: d.mins, effort: d.effort, id: d.id });
+          if (d && (d.k === 'court' || d.k === 'other') && d.day >= '2026-11-22' && d.day >= from70) fwOut.acts.push({ day: d.day, kind: d.kind, mins: d.mins, effort: d.effort, id: d.id, watch: !!d.watch });   // stage154
         }); });
       }
       return res({ data: fwOut, error: null, status: 200 });
@@ -77,18 +77,19 @@
     // The court kinds are get_five_weeks()'s seven (ACT_COURT in program.html), not the first three.
     if (name === 'log_activity') {
       if (S.actErr) return res({ data: null, error: { message: S.actErr, code: 'P0001' }, status: 400 });
-      var row = { id: params.p_id, athlete_id: params.p_athlete_id, day: params.p_day, kind: params.p_kind, minutes: params.p_minutes, effort: params.p_effort };
+      var row = { id: params.p_id, athlete_id: params.p_athlete_id, day: params.p_day, kind: params.p_kind, minutes: params.p_minutes, effort: params.p_effort,
+        watch: !!params.p_watch };   // stage154: Already in my steps
       var fw = S.fiveWeeks, seen = false;
       var COURT = ['tennis', 'padel', 'match', 'beach_tennis', 'pickleball', 'squash', 'badminton'];
       if (fw && fw.weeks) fw.weeks.forEach(function (w) { (w.days || []).forEach(function (d) { if (d.id === row.id) seen = true; }); });
       if (fw && Array.isArray(fw.acts) && fw.acts.some(function (a) { return a && a.id === row.id; })) seen = true;
       if (fw && fw.weeks && !seen) fw.weeks.forEach(function (w) {
         if (row.day >= w.from && row.day <= w.to) (w.days = w.days || []).push({ day: row.day, k: COURT.indexOf(row.kind) >= 0 ? 'court' : 'other',
-          kind: row.kind, title: row.kind.charAt(0).toUpperCase() + row.kind.slice(1).replace(/_/g, ' '), mins: row.minutes, effort: row.effort, id: row.id });
+          kind: row.kind, title: row.kind.charAt(0).toUpperCase() + row.kind.slice(1).replace(/_/g, ' '), mins: row.minutes, effort: row.effort, id: row.id, watch: row.watch });
       });
       // stage126: `actTold` true = the server told the crew as it saved (the answer and acts say told)
       if (S.actTold) row.told = true;
-      if (fw && Array.isArray(fw.acts) && !seen) fw.acts.push({ day: row.day, kind: row.kind, mins: row.minutes, effort: row.effort, id: row.id, told: !!S.actTold });
+      if (fw && Array.isArray(fw.acts) && !seen) fw.acts.push({ day: row.day, kind: row.kind, mins: row.minutes, effort: row.effort, id: row.id, told: !!S.actTold, watch: row.watch });
       // #150 The Count-Up (scripts/headless/count-up.js): `moveAdd` = the Move minutes the server's move_week() would add for this row (a test knob,
       // never the arithmetic), put on the week the row falls in; `moveXp` = what its move_week fact pays once the total reaches `fiveWeeks.move.line`.
       if (fw && fw.weeks && !seen && S.moveAdd) fw.weeks.forEach(function (w) {

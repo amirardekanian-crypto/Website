@@ -94,6 +94,11 @@ the habits WHERE THEY LIVE.
   `valOf()`, and the headless stub answers `get_five_weeks()` with the live `acts` (check_twins holds its copies). ⚠️ **The MET table exists twice** (`activity_met()` and `MOVE_MET`):
   `scripts/check_twins.js` holds them equal. Forward only from 2026-11-22 (D20). It pays through Steps only, so Court Log itself
   still pays nothing. The table and its sources: [`../ref/move-credit.md`](../ref/move-credit.md).
+- **An activity the watch already counted adds no steps** (stage154, 2026-12-08, Amir: *"fix the watch double count too"*). Add activity
+  asks *Add to my steps / Already in my steps* (never for cycling or swimming); Already saves `activity_log.watch` (`log_activity(p_watch)`),
+  and `move_steps_credit()` leaves the row out, so do `moveCreditOf()` and `moveCreditOfC()` (check_twins). Its minutes come off the walking
+  part of Move minutes too (`move_parts()`, as a run's always did). The next sheet starts on the last choice for that kind; Played today?
+  carries it. Forward only (D20): rows before it are all Add. `scripts/headless/watch-steps.js`.
 - **Played today? asks, it never pushes** (#126, 2026-11-22, Amir: *"Build 126 first"*). After 5 pm, on a day with no activity
   logged, Home's Today card carries one row under Steps: the athlete's last activity (`actLast()`, from Your weeks' copy) saved
   again in one tap through `log_activity()`; *Something else* opens Add activity, which opens on the last activity; *Not today*
