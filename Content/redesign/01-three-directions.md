@@ -657,3 +657,14 @@ Board section 3, the same way as step 2: every element and word from today's pro
 - The unit menu: today's three (Kilograms, Pounds, Plates) and its toast with Undo; the numbers never convert, only their unit.
 Found on the way: the "Your moments" screen exists in today's app with no door to it (his words live in the Coach tab, the
 honours and goals in the cabinet). My proposal: remove it in the build.
+
+### Answer 24 (2026-12-08): the three questions before the build
+
+1. Stress and Overall: *"remove them."* The readiness check asks sleep, energy, soreness and pain (the court line comes from
+   the Court Log, not a question); old rows keep their values for the coach.
+2. A rest-day card: no. *"The athletes choose which day they do the training on; we don't tell them to rest"* (his words,
+   translated). The same as SES-17: Home never names a rest day. My proposal broke it; it is withdrawn.
+3. "Your moments": he asked where its contents would be seen. Answer: he removed it himself on 2026-10-25 ("remove your
+   moments"); only the dead screen is left in the code. His short lines are in the Coach tab, marks and achievements on the
+   cabinet's shelves, the month's honours and done goals under Honours and goals. The build removes the screen and keeps
+   `momentsList()`, which the cabinet's Goals read. Recorded in `02-build-rules.md` §6.

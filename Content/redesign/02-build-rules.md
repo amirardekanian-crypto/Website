@@ -144,8 +144,8 @@ Board figures: section 3 holds the fixes and the missing screens; the earlier se
 
 ## 5. New data the build needs
 
-- The readiness card's pain and where. The coach dashboard copy changes too (twins), and old rows with stress and overall
-  stay readable.
+- The readiness card's pain and where. Stress and Overall are no longer asked (Amir, 2026-12-08). The coach dashboard copy
+  changes too (twins), and old rows with stress and overall stay readable.
 - The court line read from the Court Log.
 - Note cards with `summary` and `when`, already written by /program-engage.
 - An outcome "hit" tick in Coach's Box.
@@ -153,8 +153,16 @@ Board figures: section 3 holds the fixes and the missing screens; the earlier se
 - The Inbox counting people only.
 - The "From Amir" reminder switch.
 
-## 6. Still open (For later on the board)
+## 6. Decided after the review (Amir, 2026-12-08)
 
-- A quiet rest-day card on Home? (No rest-day screen exists today.)
-- Stress and Overall stay out of the readiness card? (Round 7 left them out.)
+- **No rest-day card, and nothing tells a player to rest.** Players choose which day they train (SES-17); Home never names a
+  rest day.
+- **The readiness check drops Stress and Overall.**
+- **"Your moments" goes.** Amir asked for it on 2026-10-25; its door went then, the screen stayed in the code with no way in.
+  Remove `#screen-moments`, `renderMoments()` and `momentsDoorHTML()`. Keep `momentsList()`: the cabinet's Goals read it.
+  Everything it showed is elsewhere: his short lines in the Coach tab, marks and achievements on the cabinet's shelves, the
+  month's honours and done goals under Honours and goals.
+
+## 7. Still open (For later on the board)
+
 - "From Amir" reminders start on? (My reading of his "let them be turned off".)
