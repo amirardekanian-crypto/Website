@@ -58,6 +58,8 @@ backgrounds, and a header colour.
 ## 3. Screen by screen
 
 Board figures: section 3 holds the fixes and the missing screens; the earlier sections hold each round's pick.
+Every picture box (its height, width, fade, focus point and what sits on it) is in [`03-pictures.md`](03-pictures.md) →
+*The boxes*; build those sizes now, so the pictures drop in later without a layout change.
 
 - **Home:**
   1. The greeting.
@@ -193,7 +195,8 @@ in steps and nothing waits for everything. Each stage follows sections 1-6 and t
 7. **The Crew:** people first.
 8. **Everything else:** sign-in and the first open, the account sheet, the offline lines, the empty and between-cycles
    screens, the share sheet; "Your moments" removed; Farsi and dark checked on every screen.
-9. **Pictures,** one by one, each put in its place.
+9. **Pictures,** one by one, each put in its place. The plan (79 pictures in two phases, the boxes, the prompts, the route):
+   [`03-pictures.md`](03-pictures.md).
 
 ## 9. Everything found on the way, and where each is fixed
 
