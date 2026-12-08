@@ -633,3 +633,27 @@ design per screen, because each applies the language he already chose; real fork
   sign out apart, by second tap, with the waiting-report line. No units here (they live on each weight box).
 For later: no rest-day screen exists (a quiet "rest day" card on Home?); today's readiness check also asks stress and overall,
 which his round-7 card left out (keep them out?).
+
+### Step 3 (2026-12-08): the medium screens
+
+Board section 3, the same way as step 2: every element and word from today's program.html, ordered with the build rules.
+- Personal records: one name (today's header says "Personal Records", its row "Personal records"); the cover (best lift, times
+  body weight, how many lifts); a lift due for a retest gets the one black button (Test 5RM), otherwise Log a max is a quiet row
+  at the bottom; each lift one line with a small trend line. One lift's page: the New best band with Share first, then the
+  numbers, the chart and every entry (each names the set it came from, ✕ to remove). Log a max: weight, reps, How hard? 6-10,
+  the live estimate with its grade (how much to trust it), the date, one black Save.
+- Body weight: Today's weight with the black Weigh in comes first (today it sits under the numbers), then the chart (dots what
+  you weighed, the line the 7-day average, 7 days / 1 month / 3 months), every reading, and Delete all my weight history last,
+  red, by second tap.
+- Achievements: New first (today Next up leads and the new ones are fourth; a player who came from "2 new" wants those), then
+  Next up with its bar, honours and goals side by side, the level medal as one row, then everything with today's filters.
+  Each emblem keeps today's five tiers (Ink, Grass, Clay, Night, Champion); one not won yet is grey with "26 of 50". The emblem
+  sheet: Share it black, Tell the crew a link.
+- The habits page: all of today's, recoloured (the figures, the week table with each habit in its own colour, the five for
+  everyone, your own with a switch and ✕, Add one with its chips, at most 3 of your own).
+- The share sheet: the preview and the black Share first, the options under it (today Share is last; most people send the
+  default). The card is the picture that gets posted, so its words stay on it; the no-text-on-pictures rule is for the app's
+  own screens.
+- The unit menu: today's three (Kilograms, Pounds, Plates) and its toast with Undo; the numbers never convert, only their unit.
+Found on the way: the "Your moments" screen exists in today's app with no door to it (his words live in the Coach tab, the
+honours and goals in the cabinet). My proposal: remove it in the build.

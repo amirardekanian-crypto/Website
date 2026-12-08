@@ -33,6 +33,7 @@ W20 = _soft('whole20')
 V21 = _soft('review21')
 Z22 = _soft('fix22')
 Z23 = _soft('miss23')
+Z24 = _soft('med24')
 import re
 TODAY_G = [("msg-inbox.webp", "صندوق"), ("msg-coach.webp", "تب مربی"), ("msg-notes.webp", "یادداشت‌ها"), ("msg-week.webp", "یادداشت هفته"), ("msg-push.webp", "یادآورها")]
 TODAY_H = [("hab-ring.webp", "کارت امروز"), ("hab-page.webp", "صفحه‌ی عادت‌ها"), ("hab-start.webp", "بار اول")]
@@ -383,7 +384,7 @@ def page():
     M11.R = sys.modules[__name__]
     P12.R = sys.modules[__name__]
     H13.R = sys.modules[__name__]
-    C16.R = N17.R = G18.R = R19.R = W20.R = V21.R = Z22.R = Z23.R = sys.modules[__name__]
+    C16.R = N17.R = G18.R = R19.R = W20.R = V21.R = Z22.R = Z23.R = Z24.R = sys.modules[__name__]
     plan_rows = ''.join(f'<tr><td><b>{a}</b><br><span class="ns">{b}</span></td><td class="n">{fa(str(n))}</td><td class="n">{fa(str(ph))}</td></tr>' for a, b, n, ph in PLAN)
     tot = sum(p[2] for p in PLAN)
     sw = ''.join(
@@ -416,7 +417,7 @@ def page():
 {N17.CSS}
 {G18.CSS}
 {R19.CSS}
-{W20.CSS}{V21.CSS}{Z22.CSS}{Z23.CSS}</style></head><body>{SPRITE}{I3.DEFS}{X5.DEFS}
+{W20.CSS}{V21.CSS}{Z22.CSS}{Z23.CSS}{Z24.CSS}</style></head><body>{SPRITE}{I3.DEFS}{X5.DEFS}
 <div class="wrap">
 
 <h1>طراحی اپ، با رنگ‌های خودت</h1>
@@ -438,7 +439,7 @@ def page():
  <div><b>صدای تو مشکیه</b><span>یادداشت‌ها، دکمه‌ی i («چرا این حرکت») و نقطه‌ی یادداشت روی کارت، همه مشکی. رنگ‌ها مال تمرینن، مشکی مال تو.</span></div>
 </div>
 
-{Z23.section()}
+{Z24.section()}{Z23.section()}
 {Z22.section()}
 {V21.section()}
 {W20.section()}
