@@ -159,9 +159,11 @@ carries an obligation lists its key under `TAGS:` (`pain-ladder`, `film`, `weigh
 cards. The checker fails an obligation no card is tagged with, and the app never shows the tags.
 The mandatory notes described below are exactly those obligations, written well.
 **The `low-readiness` card** gives REC-2's three kinds of day in the athlete's words, using the
-check-in's own labels (Poor · Tired for a low day; Very poor · Exhausted for a rough one; Sore ·
-Very sore; the check-in asks sleep, energy and soreness only since 2026-12-08), with the RPE 6 floor in the same
-sentence as the RPE drop (CHP-4). REC-6's flexible order goes on the same card when design lists it.
+check-in's own labels (Poor · Tired for a low day; Very poor · Exhausted, or Poor and Tired together, for a
+rough one, because sleep and energy both at 2 make S 2.0; Sore · Very sore; the check-in asks sleep, energy and
+soreness only since 2026-12-08), with the RPE 6 floor in the same sentence as the RPE drop (CHP-4). The Farsi twin
+uses the labels the app shows in Farsi, never the English ones: ضعیف · خسته, خیلی بد · داغون (not خیلی ضعیف),
+کوفته · خیلی کوفته. REC-6's flexible order goes on the same card when design lists it.
 Per note: `ICON:` (emoji) · `TITLE:` (≤6 words) · `SUMMARY:` (one line, ≤12 words: the card's point in Amir's voice) ·
 `WHEN:` (the moment it comes to the athlete, or none; see below) · `TAGS:` (obligation keys, if any) · `BODY:` (prescriptive; format per the HTML
 rule below).
