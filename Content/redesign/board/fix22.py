@@ -93,7 +93,7 @@ def cover(lang):
 
 QS = [('Sleep', 'خواب', 'poor', 'بد', 'great', 'عالی'),
       ('Energy', 'انرژی', 'empty', 'خالی', 'full', 'پر'),
-      ('Sore muscles', 'کوفتگی', 'not at all', 'اصلاً', 'very', 'خیلی')]
+      ('Sore muscles', 'کوفتگی', 'very', 'خیلی', 'not at all', 'اصلاً')]
 WHERE = ['Ankle &amp; calf', 'Knee', 'Hip &amp; groin', 'Hamstring', 'Low back', 'Shoulder', 'Elbow &amp; wrist']
 
 
@@ -105,7 +105,7 @@ def q(lang, row, pick=None):
 
 
 def ask(lang='en', sore=False):
-    picks = (3, 2, 4) if sore else (None, None, None)
+    picks = (3, 2, 1) if sore else (None, None, None)
     where = ''
     if sore:
         chips = ''.join(f'<span class="{"on" if w == "Hamstring" else ""}">{w}</span>' for w in WHERE)
@@ -284,7 +284,7 @@ CSS = '''
 #z22 .w20cap{direction:rtl;text-align:right;margin:0 6px 8px;min-height:62px}
 #z22 .w20cap b{display:block;font-size:14.5px}
 #z22 .w20cap small{display:block;font-size:12px;color:var(--mut);line-height:1.55}
-.z22now,.z22new{display:inline-block;font-style:normal;font-size:11.5px;font-weight:700;border-radius:99px;padding:1px 9px;margin-bottom:4px}
+.z22now,.z22new{display:inline-block;font-style:normal;font-size:12px;font-weight:700;border-radius:99px;padding:1px 9px;margin-bottom:4px}
 .z22now{background:#EDEDF2;color:#5E6170}.z22new{background:#E9EAFF;color:#3D44D6}
 .z22tab th{width:18%;text-align:right;font-weight:600;vertical-align:top;padding:9px 10px}
 .z22tab td{text-align:right;line-height:1.8;padding:9px 10px}
@@ -334,7 +334,7 @@ CSS = '''
 .z22ht{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--p);border-radius:14px;padding:8px 8px 10px;min-height:88px}
 .z22ht .io{margin-bottom:2px}
 .z22ht b{font-size:15px;font-weight:600;line-height:1.1}
-.z22ht b em{font-style:normal;font-size:11px;font-weight:500;color:var(--sub)}
+.z22ht b em{font-style:normal;font-size:12px;font-weight:500;color:var(--sub)}
 .z22ht small{font-size:12px;color:var(--sub)}
 .z22plus{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:700;font-size:16px;color:var(--t);box-shadow:var(--sh)}
 .scr[dir=rtl] .z22plus{right:auto;left:6px}
@@ -360,7 +360,7 @@ CSS = '''
 .z22tr{display:flex;justify-content:space-between}
 .z22tr i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--hair);background:var(--cd)}
 .z22tr i.on{background:#7C83FF;box-shadow:none}
-.z22q small{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-top:2px}
+.z22q small{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:2px}
 .z22where{padding:4px 0 6px}
 .z22where b{font-size:12.5px;font-weight:600}
 .z22where div{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}

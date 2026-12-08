@@ -312,7 +312,7 @@ NOTES = [
 
 LATER = [
     '✓ جواب تو (۸ دسامبر): کارت روز استراحت نداریم. بازیکن‌ها خودشون انتخاب می‌کنن کدوم روز تمرین کنن و ما بهشون نمی‌گیم استراحت کن (<bdi>SES-17</bdi>).',
-    '✓ جواب تو (۸ دسامبر): «استرس» و «حال کلی» از چکاپ حذف می‌شن. ردیف‌های قدیمی که این دو تا رو دارن توی داشبورد مربی خونده می‌شن.',
+    '⏸ «استرس» و «حال کلی»: گفتی حذف بشن، ولی امتیاز روز (<bdi>REC-2</bdi>) میانگین خواب، انرژی، استرس و حال کلیه و بدون این دو تا هیچ روزی زرد یا قرمز نمی‌شه. دوباره پرسیدم: هر پنج تا بمونن توی یه کارت جمع‌وجور (پیشنهاد من)، یا بعداً <bdi>REC-2</bdi> جدا عوض بشه.',
 ]
 
 
@@ -420,7 +420,7 @@ CSS = '''
 .z23sr svg{position:absolute;inset:0}
 .z23sr circle{fill:none;stroke-width:3.5}
 .z23sr .t{stroke:#ECEDF2}.z23sr .f{stroke:#FFA552;stroke-linecap:round}
-.z23sr b{font-size:11px;font-weight:700}
+.z23sr b{font-size:12px;font-weight:700}
 .z23sts{display:flex;flex-direction:column}
 .z23st{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--hair)}
 .z23st:first-child{border-top:0}
@@ -484,7 +484,7 @@ CSS = '''
 .z23keys{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:8px 0 4px}
 .z23keys span{text-align:center;font-size:12.5px;font-weight:600;padding:7px 0;border-radius:8px;background:var(--pg)}
 .z23keys span.on{background:#17171C;color:#fff}
-.z23cap{font-size:11px;color:var(--sub)}
+.z23cap{font-size:12px;color:var(--sub)}
 .z23nt small{font-size:12px;color:var(--sub)}
 .z23nt p{font-size:13px;margin:4px 0 0}
 /* offline */

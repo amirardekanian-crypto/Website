@@ -144,8 +144,7 @@ Board figures: section 3 holds the fixes and the missing screens; the earlier se
 
 ## 5. New data the build needs
 
-- The readiness card's pain and where. Stress and Overall are no longer asked (Amir, 2026-12-08). The coach dashboard copy
-  changes too (twins), and old rows with stress and overall stay readable.
+- The readiness card's pain and where. The coach dashboard copy changes too (twins), and old rows stay readable.
 - The court line read from the Court Log.
 - Note cards with `summary` and `when`, already written by /program-engage.
 - An outcome "hit" tick in Coach's Box.
@@ -157,9 +156,18 @@ Board figures: section 3 holds the fixes and the missing screens; the earlier se
 
 - **No rest-day card, and nothing tells a player to rest.** Players choose which day they train (SES-17); Home never names a
   rest day.
-- **The readiness check drops Stress and Overall.**
+- **Stress and Overall: ON HOLD.** Amir said remove them, but they are half of REC-2: the day's score is the mean of
+  sleep, energy, stress and overall (`READY_FOUR`, `readinessS()` returns nothing unless all four are answered), its amber and
+  red thresholds were simulated on those four over 348 check-ins, and coach.html's run-of-low-days flag (`lowRunOf`) reads
+  stress. Dropping them is a REC-2 change of its own (rule text first, PRC-23; thresholds simulated again), not part of the
+  redesign. Until he decides, the build keeps all five questions and makes the card compact.
 - **"Your moments" goes.** Amir asked for it on 2026-10-25; its door went then, the screen stayed in the code with no way in.
-  Remove `#screen-moments`, `renderMoments()` and `momentsDoorHTML()`. Keep `momentsList()`: the cabinet's Goals read it.
+  Remove `#screen-moments`, `renderMoments()`, `momentsHTML()`, `openShareMoments()`, `momentsDoorHTML()`, the `goTo`
+  branches for 'moments', its entry in the screen whitelist and the CSS only that screen uses. Keep `momentsList()` (the
+  cabinet's Honours and Goals read it), `momName()`, `hlMomentSpec()` (share cards) and the `MOM_T` cache with its
+  `get_my_moments` refresh. Tests that call `goTo('moments')` change with it (love-all.js, love-all-layers.js,
+  love-all-reach.js, career.js, home-progress.js). The docs that say the screen stays in the code get a dated note, not a
+  rewrite.
   Everything it showed is elsewhere: his short lines in the Coach tab, marks and achievements on the cabinet's shelves, the
   month's honours and done goals under Honours and goals.
 
@@ -175,8 +183,8 @@ in steps and nothing waits for everything. Each stage follows sections 1-6 and t
 1. **The ground:** the tokens (page, card, ink, grey, the five kinds), the type scale with the 12 px floor, the spacing scale,
    one colour per tab header, the bottom bar. Nothing moves yet; the whole app changes colour.
 2. **Home:** Next up first, the week as one line, Amir's note as a small bubble, the other days, habit tiles three per row.
-3. **The training day:** the shorter picture with the name on white, the readiness card (sleep, energy, soreness, pain and
-   where; Stress and Overall gone), Start, the exercise cards, one set at a time, the more menu.
+3. **The training day:** the shorter picture with the name on white, the readiness card (compact; its questions as section 6
+   says), Start, the exercise cards, one set at a time, the more menu.
 4. **Progress:** the goal card and its three tiles, the road (one stop per screen, the small map on top), the quiet rows;
    Personal records, body weight, the cabinet.
 5. **The Coach tab and the Inbox:** Amir's words in one thread, notes as tiles at their moment, Reply on WhatsApp, the Inbox
@@ -186,3 +194,42 @@ in steps and nothing waits for everything. Each stage follows sections 1-6 and t
 8. **Everything else:** sign-in and the first open, the account sheet, the offline lines, the empty and between-cycles
    screens, the share sheet; "Your moments" removed; Farsi and dark checked on every screen.
 9. **Pictures,** one by one, each put in its place.
+
+## 9. Everything found on the way, and where each is fixed
+
+Item numbers are the board's: S1-S60 "What I saw on the way" (`board/seen.py`), I1-I6 the final review's issue groups and
+M1-M16 its missing screens (`board/review21.py`). Amir, 2026-12-08: *"before applying these to live sites, let's fix
+everything you found on the way."*
+
+**A. Fixed in the design; the redesign build carries it.** S1, S2, S7, S8, S10-S21, S33-S35, S37-S43; I1, I2, I4 (the order,
+the repeats, the quiet rows), I6 (the three rules); M1-M12 (drawn in steps 2 and 3). S3 (Amir's voice #2A2C35 in dark) and S6
+(a first-time guide is a small line under the card, never a box above it) and S9 (last month's late goal is a small line
+under the goal card for a week) are rules of the look.
+
+**B. Fixable in today's app, whatever the look (words, content, behaviour).**
+- The session: S22 the rest timer's buttons become −15 s · +15 s · I'm ready (no Reset there); S23 "Notes for Coach
+  (optional)" becomes "Anything for Amir?"; I3 Reset session leaves the after-Done screen (only in the ⋯ menu); S21 Reset and
+  Stop here sit apart at the bottom of the menu, red, by second tap.
+- One number, one name: I4's "4 weeks in a row" (Home) against "3 weeks held" (Progress); S36 the trophy's "2" under
+  "8 weeks".
+- The Library: S24 Front-Rack Rescue out of the athletes' Library (hidden, not deleted); S25 Full-Body Power's subtitle;
+  S27 a plain line under each English article title (already in its file); S28 the latest article once; S29 "11 READS"
+  becomes "11 articles"; S30 the tab "Sessions" becomes "Workouts"; S31 joint tags out of the exercise list (type and
+  equipment only); S26 Why first, the session's own three cautions in a fold, the five general ones on one "When to stop"
+  page; I5 a search box over the exercises.
+- Messages: S44 a news row is one line ("4 new things") with each item its own row inside; S45 its title is the first item;
+  S46 Amir's photo in the Inbox, not "AA"; S51 one signature, the handwritten one.
+- The Coach tab: S47 photo, name, one line (not "coach" three times); S48 one WhatsApp card, not two; S49 Copy number in it.
+- Reminders: S52 four time chips (morning, noon, afternoon, evening) for the hour.
+- Cleanup: "Your moments" removed (section 6).
+
+**C. Needs the server or another step first.** S4 the outcome "hit" tick in Coach's Box; S50 notes as tiles with a new dot
+(the `summary` and `when` fields exist); S53 notifications that say what (the session's name, the first cheerer's name);
+S54 the "From Amir" switch; S55 the demo's Inbox and Crew working, saved on the visitor's phone; stress and overall (REC-2,
+section 6).
+
+**D. Pictures, after the build.** S56 his photo in natural colour; S57 no word printed in a picture; S58 a Next up picture
+that shows something; S59 every object belongs where it stands; S60 plain shoes, no brand-like marks.
+
+**E. Not drawn, only recoloured in the build.** M13 the rest games, M14 the crew's full board and what the crew sees, M15 the
+manual and what's new, M16 the old cycles' archive (the road's done stop is nearly it).

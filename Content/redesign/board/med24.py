@@ -5,6 +5,7 @@ import icons3 as I3
 import flow4 as F4
 import whole20 as W20
 import miss23 as Z23
+import fix22 as Z22F
 
 R = None
 
@@ -228,6 +229,26 @@ def unit_menu():
     return Z23.mini('<div class="z24ul"><b class="z24un">Barbell Back Squat</b>' + table + menu + '</div>' + toast, 'z24umf')
 
 
+# ---------------- 7 · the readiness card with all five (if they stay) ----------------
+ASK5 = [('Sleep', 'Very poor', 'Excellent', 3, 'Good'), ('Energy', 'Exhausted', 'Very fresh', 2, 'OK'),
+        ('Sore muscles', 'Very sore', 'None', 1, 'Sore'), ('Stress', 'Very stressed', 'Great', None, ''),
+        ('Overall', 'Not ready', 'Fully ready', None, '')]
+
+
+def ask5():
+    rows = ''
+    for n, lo, hi, pick, word in ASK5:
+        dots = ''.join(f'<i class="{"on" if pick is not None and j == pick else ""}"></i>' for j in range(5))
+        rows += f'<div class="z24q"><b>{n}</b><span class="z22tr">{dots}</span><em>{word}</em></div>'
+    where = ('<div class="z22where"><b>Where?</b><div>' + ''.join(f'<span class="{"on" if w == "Hamstring" else ""}">{w}</span>'
+             for w in ['Ankle &amp; calf', 'Knee', 'Hip &amp; groin', 'Hamstring', 'Low back', 'Shoulder']) + '</div></div>')
+    pain = ('<div class="z22pn"><b>Anything hurting?<small>pain, not soreness</small></b>'
+            '<span class="z22yn"><span>No</span><span>Yes</span></span></div>')
+    court = '<div class="z22court">Court, last 24 h: <b>Padel · 90 min · hard</b><u>Change</u></div>'
+    return ('<div class="cd z22ask"><div class="z22ah"><b>How are you walking in?</b><small>15 s</small></div>'
+            '<div class="z24ax"><i></i><span><small>worst</small><small>best</small></span><i></i></div>' + rows + where + pain + court + '</div>')
+
+
 # ---------------- the board section ----------------
 fig = Z23.fig
 row = Z23.row
@@ -263,10 +284,12 @@ def section():
     r4 = [fig('صفحه‌ی عادت‌ها', '', habits_page())]
     r5 = [fig('فرستادن', 'پیش‌نمایش و <bdi>Share</bdi> بالا', share_sheet())]
     r6 = [fig('منوی واحد', 'و پیغامش با <bdi>Undo</bdi>', unit_menu())]
+    r7 = [fig('چکاپ الان روی بُرد', 'سه سؤال: خواب، انرژی، کوفتگی', Z23.mini(Z22F.ask('en', True), 'z22mini')),
+          fig('چکاپ با هر پنج تا', 'پیشنهاد من، اگه استرس و حال کلی بمونن', Z23.mini(ask5(), 'z22mini'))]
     notes = ''.join(f'<tr><th>{a}</th><td>{b}</td></tr>' for a, b in _notes())
     return ('<div id="z24"><h2>۳. صفحه‌های متوسط: رکوردها، وزن، افتخارها، عادت‌ها، فرستادن، واحد</h2>'
             '<p class="ns">مثل قبلی: همه‌ی کلمه‌ها و دکمه‌ها از اپ امروز، فقط ترتیب و شکل عوض شده، با قانون‌های ساخت.</p>'
-            + row('رکوردها', r1) + row('وزن بدن', r2) + row('افتخارها', r3) + row('عادت‌ها', r4) + row('فرستادن', r5) + row('منوی واحد', r6)
+            + row('رکوردها', r1) + row('وزن بدن', r2) + row('افتخارها', r3) + row('عادت‌ها', r4) + row('فرستادن', r5) + row('منوی واحد', r6) + row('چکاپ، اگه هر پنج تا بمونن', r7)
             + f'<div class="panel f4after"><h3>چرا این شکلی</h3><table class="tok z22tab"><tbody>{notes}</tbody></table></div></div>')
 
 
@@ -305,7 +328,7 @@ CSS = '''
 .z24sp circle{fill:var(--f)}
 .z24lv{display:flex;flex-direction:column;align-items:flex-end;min-width:52px}
 .z24lv b{font-size:20px;font-weight:400;line-height:1}
-.z24lv small{font-size:11px;color:var(--sub)}
+.z24lv small{font-size:12px;color:var(--sub)}
 .z24door{display:flex;align-items:center;gap:12px;padding:12px 16px;margin-top:12px}
 .z24door .exn small{font-size:12px;line-height:1.4}
 .z24band{display:flex;align-items:center;gap:12px;padding:12px 16px;margin-top:12px}
@@ -314,7 +337,7 @@ CSS = '''
 .z24ch polyline{stroke:var(--f);stroke-width:2.4;fill:none;stroke-linejoin:round;stroke-linecap:round}
 .z24ch circle{fill:var(--f)}
 .z24ch circle.raw{fill:var(--cd);stroke:var(--f);stroke-width:1.6}
-.z24chl{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);padding:0 4px}
+.z24chl{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);padding:0 4px}
 .z24er{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--hair)}
 .z24er:first-child{border-top:0}
 .z24er .exn b{font-size:13px}
@@ -360,12 +383,12 @@ CSS = '''
 .z24grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .z24cell{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;background:var(--cd);border-radius:16px;padding:12px 4px;box-shadow:var(--sh)}
 .z24cell b{font-size:12px;font-weight:600;line-height:1.25;margin-top:4px}
-.z24cell small{font-size:11px;color:var(--sub)}
+.z24cell small{font-size:12px;color:var(--sub)}
 .z24cell.off b{color:var(--sub)}
 .z24em{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--tg);box-shadow:inset 0 0 0 2.5px var(--tc)}
 .z24em.off{background:#F1F1F5;box-shadow:inset 0 0 0 2px #E1E2E8}
 .z24em.off .io{filter:grayscale(1);opacity:.45}
-.z24new{position:absolute;top:6px;right:6px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#C7552F;border-radius:99px;padding:1px 7px}
+.z24new{position:absolute;top:6px;right:6px;font-style:normal;font-size:12px;font-weight:700;color:#fff;background:#C7552F;border-radius:99px;padding:1px 7px}
 .z24nx2{display:flex;align-items:center;gap:12px;padding:12px 16px;margin-top:12px}
 .z24nx2 .exn small{font-size:12px}
 .z24nx2 .f4prog{display:block;height:6px;border-radius:4px;background:#ECEDF2;margin-top:6px;overflow:hidden}
@@ -396,7 +419,7 @@ CSS = '''
 .z24hf small{font-size:12px;color:var(--sub);line-height:1.3}
 .z24wk{padding:8px 12px;margin-top:12px}
 .z24wr{display:grid;grid-template-columns:28px repeat(7,1fr);align-items:center;gap:4px;padding:4px 0}
-.z24wr.hd span{font-size:11px;color:var(--sub);text-align:center}
+.z24wr.hd span{font-size:12px;color:var(--sub);text-align:center}
 .z24wr i{height:16px;border-radius:5px;background:#EEEFF3}
 .z24wr i.s2{background:var(--f)}
 .z24wr i.s1{background:var(--p);box-shadow:inset 0 0 0 1.5px var(--f)}
@@ -448,4 +471,10 @@ CSS = '''
 .z24ut p{font-size:13px;line-height:1.45;margin:4px 0 8px}
 .z24ut div{display:flex;gap:16px}
 .z24ut b{font-size:13px}
+.z24ax{display:grid;grid-template-columns:70px 1fr 40px;gap:8px;padding:0 0 2px}
+.z24ax span{display:flex;justify-content:space-between;font-size:12px;color:var(--sub)}
+.z24q{display:grid;grid-template-columns:70px 1fr 40px;gap:8px;align-items:center;padding:4px 0}
+.z24q>b{font-size:13px;font-weight:600;line-height:1.2}
+.z24q em{font-style:normal;font-size:12px;font-weight:600;color:#3D44D6;text-align:right}
+.z24q .z22tr i{width:20px;height:20px}
 '''

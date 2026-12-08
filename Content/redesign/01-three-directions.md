@@ -668,3 +668,7 @@ honours and goals in the cabinet). My proposal: remove it in the build.
    moments"); only the dead screen is left in the code. His short lines are in the Coach tab, marks and achievements on the
    cabinet's shelves, the month's honours and done goals under Honours and goals. The build removes the screen and keeps
    `momentsList()`, which the cabinet's Goals read. Recorded in `02-build-rules.md` §6.
+Then the coordinating session checked the answers against the code: answer 1 is a coaching-rule change. REC-2's day score is
+the mean of sleep, energy, stress and overall, its thresholds were simulated on those four, and the coach's run-of-low-days
+flag reads stress; without them no day turns amber or red. So answer 1 is on hold and asked again: keep all five questions in a
+compact card (my pick), or change REC-2 as its own step later. Answers 2 and 3 stand.
