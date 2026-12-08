@@ -12,7 +12,8 @@ search survive a redraw.
 `You · not counted` band (`rgroup you`), drawn by `renderRoster()` only under Everyone (any sort) and, under a search, only when the
 search matches. It is the ordinary row and opens `#a/amir_ardekani` in one tap. Only the row is new: `isDemoRow()` and `inTotals()` still
 keep him out of every count, chip, Needs you, Came in and Today counter, and `toReply` is 0 for him and the demo, so a note he leaves
-himself is never "to read" (`roster-you-row`).
+himself is never "to read" (`roster-you-row`). Amir's picks the same day: *keep it at the bottom*, and his own sessions stay out of
+Came in.
 
 **The list is one dense white surface** (redesign round 1, 2026-10-12; `roster-dense`): the groups are quiet label bands inside it, and each
 person is one row, a single `<button class="ath">` that opens their file. On a PC (900 px and up) the rows are aligned columns under a
