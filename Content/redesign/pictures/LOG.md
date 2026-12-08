@@ -12,6 +12,9 @@ that a `CACHE` bump never deletes; installed apps also ask the browser to keep t
 So a picture never changes at its path: a new picture is a new `-vN` name. (The one exception came before any app loaded
 them: the effort round of 2026-12-08, Amir's *"a bit more intensity, and more related to training and mood"*, replaced 8 files
 at their paths while nothing pointed at them yet. From the first wiring on, a redo is always a new name.)
+**Wired since 2026-12-08** (the redesign build): `days/*` (the training-day stage) and `cycles/*` (the Progress stage). A redo
+of one of these is a new `-vN` file (`build-v3.webp`, never `build-v2.webp` again), and the redesign session is told the new
+name so it points the map at it. `library/*`, `workouts/*` and `start/*` are not wired yet.
 
 - **Strip:** where the 2:1 band sits in the 1536 × 1024 original (0 top, 1 bottom; the band's top is strip × 256 px).
 - **Face:** the face box on THIS file for the circles (centre x, centre y, size of the height, as fractions). Days and cycles only.
