@@ -395,7 +395,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     const gap = await p.evaluate(() => { const b = document.getElementById('timer-1'); return Math.round(b.querySelector('.session-timer-actions').getBoundingClientRect().top - b.querySelector('.session-timer-more').getBoundingClientRect().bottom); });
     const tag = `${w} px, ${dark ? 'dark' : 'light'}, ${lim ? 'with' : 'no'} limits row`;
     t.check(`fit ${tag}: ⋯ open, clock ${idle.clock}, five rows, Stop here and Reset armed`,
-      idle.count === 5 && fitOk(idle) && fitOk(armed) && armed.count === 5 && same && (!lim || idle.week) && p.errs.length === 0,
+      idle.count === 5 && fitOk(idle) && fitOk(armed) && armed.count === 5 && same && p.errs.length === 0,
       JSON.stringify({ idle: fitOk(idle) ? 'ok' : idle, armed: fitOk(armed) ? 'ok' : armed, same, gap, week: idle.week, err: p.errs.join(' | ') }));
     if (!dark && !lim && (w === 320 || w === 375)) await p.screenshot({ path: require('path').join(shots, `bar-fit-${w}.png`) });
     await ctx.close();

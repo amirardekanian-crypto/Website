@@ -3352,6 +3352,10 @@
     :where(#day-view) .session-timer.slim .session-timer-time, :where(#day-view) .session-timer.slim .stb-rest-clock { font-size: var(--fs-title); }
     :where(#day-view) .session-timer.slim .session-timer-actions { gap: 6px; }
     :where(#day-view) .session-timer-week, :where(#day-view) .session-timer-week .stw-k { letter-spacing: 0; }
+    /* before Start the row is its own line under the button, in the day's small caps: "Back-off week · Max effort 7 · 1 set fewer" stays one line at 320 px */
+    #day-view .session-timer:not(.slim):not(.finished) .session-timer-week, #day-view .session-timer:not(.slim):not(.finished) .session-timer-week .stw-k { letter-spacing: -.4px; }
+    #day-view .session-timer:not(.slim):not(.finished) .session-timer-week .stw-k { margin-right: 6px; }
+    #day-view .session-timer:not(.slim):not(.finished) .session-timer-week i { margin-right: 4px; }
   }
 
   /* 4. The tour's tile (P66, then course move step 11): a green tile with Amir's photo (the week note's .wn-av), his words in white
@@ -4555,8 +4559,8 @@
   #timerOverlay .timer-band { flex: none; display: block; margin-top: auto; padding: 0 var(--g) calc(env(safe-area-inset-bottom, 0px) + 24px); border-radius: 28px 28px 0 0;
     background: var(--row); color: var(--ink); box-shadow: 0 -12px 40px -12px rgba(0,0,0,.35); touch-action: pan-y; }
   #timerOverlay:is(.has-log, .has-next, .has-tour) .timer-band { padding-bottom: 8px; }
-  #timerOverlay .timer-handle { display: block; width: 100%; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
-  #timerOverlay .timer-handle i { display: block; width: 40px; height: 5px; margin: 11px auto 0; border-radius: 3px; background: var(--box); }
+  #timerOverlay .timer-handle { display: block; width: 100%; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+  #timerOverlay .timer-handle i { display: block; width: 40px; height: 5px; margin: 19px auto 0; border-radius: 3px; background: var(--box); }
   #timerOverlay.guided .timer-handle { pointer-events: none; }
   #timerOverlay .timer-paper { flex: none; background: var(--row); }
   #timerOverlay .timer-log { border-top: 1px solid var(--hair); }
@@ -4576,7 +4580,7 @@
   #timerOverlay .timer-exercise-name:not(:empty)::before { content: none; }
   #timerOverlay .timer-setline { margin-top: 4px; font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--grey); }
   #timerOverlay .timer-setline:empty { display: none; }
-  #timerOverlay .timer-sound { position: absolute; top: 0; inset-inline-end: 0; width: 40px; height: 40px; color: var(--ink); background: var(--sand); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  #timerOverlay .timer-sound { position: absolute; top: 0; inset-inline-end: 0; width: 44px; height: 44px; color: var(--ink); background: var(--sand); -webkit-backdrop-filter: none; backdrop-filter: none; }
   #timerOverlay .timer-controls { width: 100%; margin: 20px 0 0; gap: 8px; }
   #timerOverlay .timer-ctrl-btn { min-height: 52px; border-radius: 999px; font: 600 var(--fs-body)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
   #timerOverlay .timer-ctrl-btn.btn-add { flex: 1 1 0; background: var(--sand); color: var(--ink); box-shadow: none; }
