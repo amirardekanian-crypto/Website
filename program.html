@@ -11547,6 +11547,29 @@ function dayImageCategory(day) {
   }
   return best || 'default';
 }
+// ── THE DAY'S KIND (redesign 2026-12-08, Content/redesign/02-build-rules.md §2) ──
+// One of four training kinds paints a day or a block: 'str' strength (indigo), 'pow' power (orange),
+// 'cond' conditioning (pink), 'rec' recovery (violet). The fifth colour, 'hab', is habits' and never a day's.
+// The colours are the --k-<kind>-* tokens on body. A day's kind follows its picture family
+// (dayImageCategory, earliest keyword wins), so the chip, the bar piece, the rings and the picture agree.
+const KIND_OF_CATEGORY = { power: 'pow', conditioning: 'cond', recovery: 'rec' };   // lower, upper, core, fullbody, default → str
+function dayKindOf(day) {
+  if (!day) return 'str';
+  return KIND_OF_CATEGORY[dayImageCategory(day)] || 'str';
+}
+// A block's kind reads its title, the way blockCategory() does, without blockCategory's index fallback.
+// A warm-up, prep or cool-down block returns null: the warm-up card has no kind colour of its own.
+// A title that names no kind takes its day's kind (pass the day), else strength.
+function blockKindOf(block, day) {
+  const title = (block && block.title) || '';
+  if (isPrepBlockTitle(title)) return null;
+  const t = title.toLowerCase();
+  if (/recover|mobility|stretch|flexib|prehab|regen|breath|recovery/.test(t)) return 'rec';
+  if (/plyo|power|jump|med.?ball|rotational|explos|speed|sprint|agility|throw/.test(t)) return 'pow';
+  if (/condition|cardio|engine|aerobic|hiit|metcon|interval|endur|finisher/.test(t)) return 'cond';
+  if (/strength|lift|hypertroph|accessor/.test(t)) return 'str';
+  return day ? dayKindOf(day) : 'str';
+}
 
 // The day's card, three ways (Home and Progress in the Centre Court look, Amir 2026-10-12). Home draws the week through
 // homeDaysHTML(): the suggested day as ONE big card (opts.hero), every other day as a row on the paper (no opts). The day
