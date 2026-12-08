@@ -1,6 +1,7 @@
 {
   "area": "Home, redesign stage 2 (2026-12-08): the new Home's words. Drafts until Amir has read them. Formal شما, per docs/rules/farsi-app.md. The words here are formal شما (docs/rules/farsi-app.md); the brief said تو and was overruled by Amir's rule for new Farsi.",
   "exact": {
+    "not done yet": "هنوز انجام نشده",
     "Your day": "امروز",
     "To do": "مونده",
     "Add your own": "اضافه کردن خودتون",
