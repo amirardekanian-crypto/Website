@@ -58,8 +58,8 @@ backgrounds, and a header colour.
 ## 3. Screen by screen
 
 Board figures: section 3 holds the fixes and the missing screens; the earlier sections hold each round's pick.
-Every picture box (its height, width, fade, focus point and what sits on it) is in [`03-pictures.md`](03-pictures.md) →
-*The boxes*; build those sizes now, so the pictures drop in later without a layout change.
+Every picture is one shape, 2:1, in three sizes (main 358 × 179, row 240 × 120, thread 300 × 150): [`03-pictures.md`](03-pictures.md) →
+*One shape everywhere*; build those boxes now, so the pictures drop in later without a layout change.
 
 - **Home:**
   1. The greeting.

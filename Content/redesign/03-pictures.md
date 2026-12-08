@@ -4,9 +4,10 @@
 with their sizes"*. Generation starts only after his yes to the counts below, and the pictures go into the app only after the
 redesign's code is built (`02-build-rules.md` §8, stage 9: code first, then the pictures one by one, each put in its place).
 **Board:** <https://claude.ai/artifact/QPaEyv1K4zeTPHqspCJizu> (private to Amir, Farsi; source
-[`board/pictures03.html`](board/pictures03.html), its stand-in pictures are the round-2 to round-15 samples, carried by the published board and not in the repo): every box drawn at
-its real size inside the new frames, with the sample pictures standing in, a phone-width switch (360 · 390 · 430) that shows
-what each crop keeps, and the three masters with every crop window drawn on them.
+[`board/pictures03.html`](board/pictures03.html), its stand-in pictures are the round-2 to round-15 samples, carried by the published board and not in the repo): v2 (2026-12-08,
+his "one size everywhere"): the 13 old box shapes beside the one new shape, the three masters with the one 2:1 strip each file is
+cut to, and eleven phones at their real width and height (360 × 800 · 390 × 844 · 430 × 932, so the fold shows) with every
+picture in place.
 
 Sources: the rounds and answers in [`01-three-directions.md`](01-three-directions.md) (picture rule: answers 15-18; the road:
 answers 20-21), the build rules in [`02-build-rules.md`](02-build-rules.md) (rule 4, §3, §9 D), the board frames in
@@ -22,7 +23,7 @@ wiring in `program.html` (`APP_ART`, `dayArtSrc()`, `PLACE_ART`, `TPS_ART`) and 
 | 1 | Sign-in | 1 | 1 | | |
 | 1 | Amir's photo (S56) | 1 | | | a crop of `assets/img/coach.jpg` |
 | **1** | **What athletes see every week** | **29** | **23** | **5** | **1 crop** |
-| 2 | Library categories (the very big tiles) | 7 | 7 | | |
+| 2 | Library categories (one per row, the main size) | 7 | 7 | | |
 | 2 | Library workouts, one each (his round-6 ask) | 43 | 43 | | |
 | **2** | **The Library** | **50** | **50** | | |
 | | **Total** | **79** | **73** | **5** | **1** |
@@ -50,66 +51,69 @@ people's own photos; articles and tests keep the course's still lifes (round 2 p
 - **The `/image` skill disagrees, and the redesign wins:** its program.html look (no people, a green-black grade, the subject on
   the right) was IMAGES.md §0's rule; Amir's redesign answers replaced it. These pictures get no grade, only a resize.
 
-## One picture, many boxes
+## One shape everywhere (Amir, 2026-12-08)
 
-Each picture is made once as a 3:2 landscape master (Codex returns 1536×1024) and exported as **one file**. Every box that
-shows it crops that one file with `object-fit: cover`, so a phone downloads it once (`sw.js` caches `/assets/` by URL) and
-Next up, the day's cover, the finish screen and the share card all come from the same download. Each file gets a **focus
-point** (x% y%, written when the picture is placed), used as `object-position` in every box.
+Plan v1 had 13 box shapes, from almost square (the Library tile) to a 2.6:1 strip (the workout card), and every box had a fixed
+height, so one picture was cut five ways and cut again differently on every phone width. Amir, 2026-12-08: *"as far as
+possible one picture should have the same size in different places; it gives the app a more consistent structure"*, and on my
+proposal: *"yes, fix it"*. So:
+
+- **Every picture in the app is 2:1.** In CSS a picture box is `aspect-ratio: 2 / 1` with a width, never a fixed height, so the
+  box keeps its shape on every phone and shows exactly the same part of the picture on a 360, 390 or 430 px phone.
+- **The file is 2:1 itself.** Codex makes a 3:2 landscape (1536×1024); the export cuts the 2:1 strip once (the full width and
+  75% of the height, moved up or down to the picture's focus) and saves that. The box then shows the whole file: nothing is
+  cropped in the app, and what is judged before it ships is exactly what players see.
+- **One download per picture.** `sw.js` caches `/assets/` by URL, so Next up, the day's top, the finish screen, Home's row
+  and the share card all come from the same file.
+
+Three sizes of the one shape, plus circles:
+
+| Size | At 390 (360 · 430) | Where |
+|---|---|---|
+| **Main** | the content width × half: **358 × 179** (328 × 164 · 398 × 199), corners 22 | Home's Next up · the training day's top · the finish screen's top · Progress's road card · the road, one stop per screen · between cycles (the finished cycle, Up next) · the cycle-done moment · sign-in · the Library's category cards, one per row · a category page's top · the workout cards (and "Train it" at an article's end) · a workout page's top |
+| **Row** | **240 × 120**, fixed | Home's other days, the sliding row (one and a half cards show; the swipe shows the rest) |
+| **Thread** | 84% of the column: **300 × 150** | the Coach tab's "new cycle" bubble, the cycle's name under the picture |
+| **Circle** | 26 to 72 px | Amir's face (26, 30, 40, 56, 72); the road's small map (36 for the stop in view, 26 for the others: the only cut made in CSS, a square at the focus) |
+| **Share card** | a **1080 × 540** band | the picture on the share card (story and post), the card's words below it |
+
+The same picture at the same size in two places lets it move: tapping Next up can grow the card into the day page's top without
+a jump (round 11: what you touched answers).
+
+What changed from plan v1, and its cost:
+- No full-bleed picture and no fade: every picture is a card inside the 16 px margins, under the status bar, its corners rounded.
+  Calmer and more ordered, a little less dramatic.
+- The Library's 7 categories are **one per row** at the main size instead of two columns (two columns at 2:1 would be 173 × 86).
+  Each picture is bigger than the old tile; the list is longer (about 230 px a category).
+- The workout cards are 179 tall instead of 140.
+- The road card shows no peek of the next stop; the small map above it shows where you are and that it swipes.
 
 Exports:
 
 | Set | File | Covers | Budget |
 |---|---|---|---|
-| Phase 1 (days, cycles, sign-in) | 1200×800 WebP, quality about 72, no metadata | 3x in every box, and the 1080-wide share card | ≤ 70 KB (a busy group scene ≤ 90 KB) |
-| Phase 2 (Library) | 900×600 WebP, same settings | 2x in every box (3x adds little and costs about 40% more bytes on Iran's internet) | ≤ 45 KB (a group ≤ 60 KB) |
-| Amir's photo | 240×240 WebP | 3x of the largest circle (72 px) | ≤ 15 KB |
+| Phase 1 (days, cycles, sign-in) | **1200 × 600** WebP, quality about 72, no metadata | 3x of the main size on a 430 phone (398 × 199), and the 1080 share band | ≤ 55 KB (a busy group scene ≤ 70 KB) |
+| Phase 2 (Library) | **900 × 450** WebP, same settings | 2.5x of the main size (3x adds about 40% more bytes on Iran's internet for little) | ≤ 35 KB (a group ≤ 45 KB) |
+| Amir's photo | 240 × 240 WebP | 3x of the largest circle (72 px) | ≤ 15 KB |
 
-A player who trains four days a week downloads about 300 KB of pictures once (four day pictures, one cycle picture, his photo).
-The whole set is about 4 MB, most of it Library pictures that load only when their category is opened.
-
-## The boxes (at a 390 px phone, 16 px side gutter, content 358 px)
-
-Heights are fixed; widths follow the phone. "Kept" is how much of the 3:2 master stays visible: of its height when the box is
-wider than 3:2, of its width when it is narrower. The three numbers are a 360, 390 and 430 px phone.
-
-| Box | Screen · place | Picture | CSS box at 390 | 2x / 3x px | Kept (360 · 390 · 430) | What sits on or over it |
-|---|---|---|---|---|---|---|
-| B1 | Home · Next up, picture on top of the white card | day | 358 × 190, top corners 22 | 716×380 / 1074×570 | height 87% · 80% · 72% | nothing: the kind chip and the play button are on the white card |
-| B2 | Home · Other days, sliding tiles | day | 168 × 120 (fixed width) | 336×240 / 504×360 | width 93% at every phone | a done tick top-left (top-right in Farsi); a done day at 55% opacity |
-| B3 | The training day · cover | day | 390 × 170 full bleed; fades into the page from 70% down | 780×340 / 1170×510 | height 71% · 65% · 59% | the status bar; the back button (36 px) top-left, top-right in Farsi |
-| B4 | Finish screen · top | day | 390 × 200 full bleed | 780×400 / 1170×600 | height 83% · 77% · 70% | the big tick (58 px) at the bottom centre, half on the picture |
-| B5 | Share card (story and post) | day or cycle | a 1080 × 720 band on top of the card | 1080×720 | the whole width | the card's words, below the picture (share cards keep their words) |
-| B6 | Progress · the road card, compact | cycle | 358 × 150; dark scrim from 30% down | 716×300 / 1074×450 | height 69% · 63% · 57% | **the one place words sit on a picture** (rule 4): name, line and week bar bottom-left (bottom-right in Farsi), "Now · stop 2 of 5" top-left, the athlete's face top-right |
-| B7 | The road · one stop per screen | cycle | 314 × 190 (a 14 px peek and 8 px gap each side) | 628×380 / 942×570 | height 100% · 91% · 81% | the same words as B6, larger |
-| B8 | The road · small map | cycle | a 36 px circle (the stop in view), 26 px for the others | 72 / 108 | a square at the focus point | a tick or a lock badge |
-| B9 | The road · locked stop | cycle | as B7, grey and blurred | | as B7 | a lock; the teaser below |
-| B10 | Cycle done · big moment | cycle | 390 × 230 full bleed | 780×460 / 1170×690 | height 96% · 88% · 80% | ✕ top-right; the white card covers the bottom 30 px and its emblem (76 px) the bottom centre |
-| B11 | Coach tab · Amir's thread, "new cycle" bubble | cycle | 300 × 140 (84% of the column), words under the picture | 600×280 / 900×420 | height 76% · 70% · 63% | nothing. The board drew the name on it; rule 4 moves it under the picture |
-| B12 | Home · between cycles, the finished cycle | cycle | 358 × 140, words under it on white | 716×280 / 1074×420 | height 64% · 59% · 53% | nothing |
-| B13 | Home · between cycles, Up next | cycle | the B7 card | | | as B7 |
-| B14 | Sign-in · top | sign-in | 390 × 220 full bleed; fades into the page from 70% down | 780×440 / 1170×660 | height 92% · 85% · 77% | the status bar |
-| B15 | Library · category tiles, two columns | category | 173 × 180 (12 px between) | 346×360 / 519×540 | width 59% · 64% · 72% | nothing: name and count below on the white card |
-| B16 | Library · a category's page, top | category | 390 × 190 full bleed | 780×380 / 1170×570 | height 79% · 73% · 66% | the back button top-left |
-| B17 | Library · workout card (category page; "Train it" at an article's end) | workout | 358 × 140 | 716×280 / 1074×420 | height 64% · 59% · 53% | nothing: name, plain line, minutes and kit below |
-| B18 | A workout's page · top (a workout page is a training day, round 6) | workout | 390 × 170 full bleed, as B3 | 780×340 / 1170×510 | height 71% · 65% · 59% | the back button |
-| B19 | Amir's face: the week-note bubble, the thread, the Inbox, the Coach tab's head, the Welcome sheet | Amir | circles of 26, 30, 40, 56 and 72 px | 144 / 216 | his face only | none |
+A player who trains four days a week downloads about 250 KB of pictures once (four day pictures, one cycle picture, his photo).
+The whole set is about 3 MB, most of it Library pictures that load only when their category is opened.
 
 **What follows for every picture (the safe zone):**
-- The face and shoulders sit in the **middle half of the height** (B17 at 430 px keeps only 53% of it) and the **middle 58% of
-  the width** (B15 at 360 px), around the focus point.
-- Both top corners stay calm: the back button is top-left in English and top-right in Farsi, and the status bar is above.
-- Pictures are **never mirrored**: no words sit beside a subject except on the road card, and there the whole bottom third is
-  kept calm, so the Farsi card (words bottom-right) works as well as the English one.
-- **Cycle pictures only:** the face in the upper half, the bottom third plain (floor, court, wall, grass) for the road card's
-  white words and scrim; nothing important in the bottom centre (the moment's emblem).
+- The whole width shows, so the rule is about height: the face and shoulders inside the strip with room above the head, and
+  nothing important at the very top or bottom of the 3:2 master (the strip drops 25% of the height).
+- Both top corners stay calm: the back button (or ✕) sits on the picture top-left in English, top-right in Farsi; on the road
+  card the "Now" tag and the athlete's face sit there.
+- Nothing important at the bottom centre: the finish tick (58 px) and the cycle moment's emblem (76 px) sit half on it.
+- Pictures are **never mirrored**.
+- **Cycle pictures only:** the face in the upper half of the strip and its bottom third plain (floor, court, wall, grass), for
+  the road card's white words and scrim (rule 4's one exception).
 
 ## Phase 1: what athletes see every week (29)
 
 ### Training-day pictures (17)
 
-Every row: 3:2, master 1536×1024, file 1200×800 WebP ≤ 70 KB, shown in B1-B5 (and B18's twin for Library workouts uses its
-own picture). Route: Codex (`codex.cmd exec`, see *How each picture is made*). Focus: the face, in the middle half.
+Every row: made 3:2 (1536×1024), file 2:1 1200×600 WebP ≤ 55 KB, shown in the main size (Next up, the day's top, the finish
+screen), the row and the share card. Route: Codex (`codex.cmd exec`, see *How each picture is made*). Focus: the face, in the middle half.
 
 **Which day gets which.** The day's kind is today's `dayImageCategory()` (lower, upper, power, conditioning, core, recovery,
 fullbody, default); a day's `art` word still wins, and a test day takes `testday`. Each kind has two versions: **A** at a club
@@ -142,7 +146,8 @@ course's gym, court and home still lifes) leaves the day cover: the A/B rule tak
 
 ### Cycle pictures (10)
 
-Every row: 3:2, file 1200×800 WebP ≤ 70 KB, shown in B5-B13. File names go to `-v2` because `-v1` is shipped
+Every row: made 3:2, file 2:1 1200×600 WebP ≤ 55 KB, shown in the main size (the road card, the road, between cycles, the
+cycle-done moment), the thread, the road's small map and the share card. File names go to `-v2` because `-v1` is shipped
 (`sw.js` caches by URL). The kind and colour per family: bedrock is the foundation (habits sky, as the board's Forge stop),
 iron and build strength, armour and reset recovery, voltage, spring and brakes power, engine and peak conditioning. The course's
 four block covers (`APP_ART.covers`) point at families instead of their own still lifes: first-light → bedrock, morning-load →
@@ -166,13 +171,13 @@ third plain.
 
 | # | File | Shows | Who | Box | Reuse |
 |---|---|---|---|---|---|
-| S1 | `assets/art/start/signin-v1.webp` (1200×800, ≤ 70 KB) | A man and a woman walking off a padel court together after a session, rackets in hand, talking | pair, padel | B14 | generate (one garment orange) |
-| S2 | `assets/img/amir-face-v1.webp` (240×240, ≤ 15 KB) | Amir's face in natural colour, cropped above the chest so the printed word COACH is out (S56, S57) | Amir | B19 | **crop of `assets/img/coach.jpg`** (800×800, natural colour already; the green came from a CSS tint in today's Coach tab) |
+| S1 | `assets/art/start/signin-v1.webp` (1200×600, ≤ 55 KB) | A man and a woman walking off a padel court together after a session, rackets in hand, talking | pair, padel | main | generate (one garment orange) |
+| S2 | `assets/img/amir-face-v1.webp` (240×240, ≤ 15 KB) | Amir's face in natural colour, cropped above the chest so the printed word COACH is out (S56, S57) | Amir | circles | **crop of `assets/img/coach.jpg`** (800×800, natural colour already; the green came from a CSS tint in today's Coach tab) |
 
 ## Phase 2: the Library (50)
 
-Every row: 3:2, master 1536×1024, file 900×600 WebP ≤ 45 KB. Categories show in B15 and B16 (keep the subject central: the
-tile keeps 59% of the width); workouts in B17 and B18 (and "Train it", B17). The colour is the category's (`lib6.py`): Strength
+Every row: made 3:2 (1536×1024), file 2:1 900×450 WebP ≤ 35 KB. Categories and workouts both show in the main size: a category
+on its card (one per row) and its page's top, a workout on its card (and "Train it") and its page's top. The colour is the category's (`lib6.py`): Strength
 periwinkle, On court orange, Conditioning pink, Mobility and Recovery lilac, Breath sky, Care pink. The banner's path lives in
 the database (`public.library_categories.banner`) with `workouts/index.json` as the offline fallback; change both. Workouts get
 a new `image` field the same way. Today's 13 `sessions-*` and `read-*` banners retire with it.
@@ -261,9 +266,8 @@ Subject: <the row's "Shows">. Who: <the row's "Who">. Mood: <the row's mood>. Ap
 ```
 
 Composition lines: **day and workout pictures** "Keep the face and shoulders in the middle of the frame, away from every edge;
-the picture is also cut to a wide strip." **Cycle pictures** "Keep the face in the upper half of the frame; the bottom third is
-plain and calm, where white words will sit." **Categories** "Keep the people in the centre; the picture is also cut to a
-square." **Sign-in** as the day pictures.
+the picture is cut to a wide 2:1 strip, so leave room above the head." **Cycle pictures** "Keep the face in the upper half of the frame; the bottom third is
+plain and calm, where white words will sit." **Categories and sign-in** as the day pictures.
 
 **The route: Codex on his ChatGPT plan** (the `reference-codex-image-generation` memory), one picture per call, one by one:
 
@@ -275,7 +279,8 @@ About 1-2 minutes each, so the whole set is two to three hours of generation spr
 image limit stops a run, it waits for the limit to reset. Higgsfield (1 credit a picture) is the fallback only with his yes.
 
 **Judging, before a picture goes in:** look at it whole and zoomed (shoes, rackets, hands, faces, logos, numbers, an object out
-of place); judge it through its smallest crop (B17 at 430 px for workouts, B6 for cycles, B15 for categories, B3 for days);
+of place); judge it as its 2:1 strip, at the main size and at the smallest size it takes (the row, 240 × 120, for a day picture; the
+road card with its words for a cycle picture);
 put it on the whole-set sheet in app order to catch near-twins (the `/image` skill's step 4); then set its focus point, export
 it with one shared script (`scripts/export_app_art.py`, written on the first day of generation: resize, WebP, strip metadata;
 no grade, a saturation cap only for a picture that comes out loud), and put it in its place. Every winner and its prompt go in
@@ -296,10 +301,14 @@ court, Conditioning, Mobility, Recovery, Breath, Care: each category's tile, the
 
 ## Notes for the build (the redesign session)
 
-- The box sizes above are the ones to build: fixed heights, widths from the phone, `object-fit: cover`, `object-position` from
-  each picture's focus point (a `focus` per entry in the art map, as `APP_ART.pos` does today).
-- The day cover (B3) and sign-in (B14) fade into the page from 70% down, not from 58% as the board drew it, so the picture reads.
-- The thread's "new cycle" bubble (B11) puts the cycle's name under the picture, not on it (rule 4).
+- One picture shape: `aspect-ratio: 2 / 1`, never a fixed height; the main size is the content width, the row 240 px, the thread
+  84% of the column (*One shape everywhere*). One shared class for all of them.
+- The files are 2:1 already, so a box needs no `object-position`; the focus is used once, at export. Only the road's small map
+  circles cut in CSS (a square at the focus: keep a `focus` per cycle entry for them).
+- No full-bleed picture and no fade: every picture is a card inside the margins, under the status bar. The board's v1 frames
+  drew full-bleed covers; v2 is the one to build.
+- The Library's categories one per row at the main size.
+- The thread's "new cycle" bubble puts the cycle's name under the picture, not on it (rule 4).
 - The A/B rule for day pictures, above; `PLACE_ART` leaves the day cover.
 - Library: a new `image` field per workout, in the database and in the offline fallback, as the banners are.
 
@@ -312,4 +321,11 @@ court, Conditioning, Mobility, Recovery, Breath, Care: each category's tile, the
 3. Your photo: crop it from today's `coach.jpg` (black top, dark grey background, face only), or will you send a newer photo
    in natural colour?
 
-*Answers: none yet.*
+**Answers:**
+- *(asked by Amir, not one of the three, 2026-12-08)* "As far as possible one picture should have the same size in different
+  places, so the app's structure is more consistent. You cut one picture five ways now; what do you think?" I agreed and
+  proposed one 2:1 shape with a main size of 358 × 179, a 240 × 120 row and a 300 × 150 thread bubble, the file itself 2:1, and
+  asked whether the Library's categories go one per row (my pick) or stay two columns with a second 3:2 shape. His answer:
+  "yes fix it here so i can see". Applied: *One shape everywhere*, the categories one per row (my pick, as he did not choose),
+  and board v2.
+- Questions 1-3: not yet answered.
