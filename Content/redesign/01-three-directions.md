@@ -607,3 +607,29 @@ applied inside every new frame (one big black block per screen; nothing a player
   quiet rows (records, body weight, achievements). The goal now says 4 sessions a week (it said 3 while the week has 4).
 - Three small fixes: no Reset session after Done; Reply on WhatsApp back under the Coach tab; a search box in the Library.
 - Farsi Home and day, dark Home, day and Progress. Next: the seven high missing screens.
+
+### Step 2: the seven high missing screens (2026-12-08)
+Board section 3 (`miss23.py`, v 1796696792-db5f). Every element and word is from today's program.html (origin/main,
+inventoried by a read-only agent): nothing invented, only ordered and drawn in the picked look with the build rules. One
+design per screen, because each applies the language he already chose; real forks go to For later.
+- First open: sign-in (picture on top, the words below on white, one black Sign in, the help line); the wrong-password state
+  with today's sentence under the boxes; the one-time Welcome as a half sheet signed by Amir (Open Day 1 / Look around first);
+  First serve as one row on Home for the first two weeks, and its sheet of five steps; the install offer after the first
+  session; No connection (one of the four error screens, same shape, other words); loading.
+- One set at a time: only the current set is big (weight, reps, How hard? 6-10), the other sets one small line each, the
+  weight box empty with only "Last time" (PRG-2), ‹ Prev and one black "Done · start rest"; the end screen ("Every set
+  logged", Finish session / Exit). It never finishes a session by itself.
+- The ⋯ menu: today's five items (Pause, One set at a time, Ask Amir about <exercise>, Stop here, Reset), the two that cannot
+  be undone apart at the bottom; confirmation stays the app's second tap, never a dialog (Reset turns red for four seconds and
+  says what it clears).
+- Something feels wrong: today it opens Amir's pain card if his notes have one, else WhatsApp; drawn as a half sheet with
+  his card (the words a sample) and one black "Tell me about it". Stop here with Pain shows the same two ways.
+- Offline: the after-Done line in its five states (sending, saved on the phone, didn't reach, with your coach, send the
+  update), Home's banners (Offline, Heads up, Update) and the new-version toast that never shows during a session.
+- Empty and between cycles: week done (a tick card and one Library extra in Next up's place), between cycles (the finished
+  cycle, the next road stop, "Message Amir" the only black), roadmap complete (Share the whole road), Progress before the
+  first session (the empty card).
+- The account sheet: three groups, the app first (language, theme, reminders, install), then you and the crew, then help;
+  sign out apart, by second tap, with the waiting-report line. No units here (they live on each weight box).
+For later: no rest-day screen exists (a quiet "rest day" card on Home?); today's readiness check also asks stress and overall,
+which his round-7 card left out (keep them out?).
