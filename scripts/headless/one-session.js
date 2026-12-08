@@ -39,11 +39,11 @@ function prog() {
   const home = await p.evaluate(() => ({
     d1: dayInProgress('1'), d2: dayInProgress('2'), act: activeDayId(), sug: suggestedDayId(),
     hero: (document.querySelector('.dc-hero .day-card-num') || {}).textContent || '',
-    sets: (document.querySelector('.dc-hero .dc-prog span') || {}).textContent || '',
+    sets: (document.querySelector('.dc-hero .dc-prog span') || {}).textContent || '', live: !!document.querySelector('.dc-hero.is-live'), go: (document.querySelector('.dc-hero .dc-go') || {}).getAttribute('aria-label'),
   }));
   C.check('Day 2, ticked, is under way', home.d2 === true, JSON.stringify(home));
   C.check('Day 1, which only shares the lift, is not', home.d1 === false, JSON.stringify(home));
-  C.check('Home\'s card says In progress · Day 2 and Resumes it', /In progress · Day 2/.test(home.hero) && home.act === '2' && home.sug === '2', JSON.stringify(home));
+  C.check('Home\'s card is Day 2, shows its sets and clock, and Resumes it', /^Day 2$/.test(home.hero.trim()) && home.live && home.go === 'Resume' && /sets/.test(home.sets) && home.act === '2' && home.sug === '2', JSON.stringify(home));
   C.check('the card counts Day 2\'s one set', /^1 of /.test(home.sets), home.sets);
 
   // Tapping Day 1 mid-session: it does not open, the box points back to Day 2.

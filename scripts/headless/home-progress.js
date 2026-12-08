@@ -131,7 +131,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     await p.waitForFunction(() => { const e = document.querySelector('#home-overview .today-mid span'); return !!e && e.textContent === 'Level'; }, null, { timeout: 8000 }).catch(() => {});
     await p.waitForTimeout(400);
     const home = await p.evaluate(() => ({ rows: [...document.querySelectorAll('#home-overview .hrow')].map(r => r.querySelector('.hrow-l').textContent.trim()),
-      hold: document.getElementById('home-hold-wrap').innerHTML.trim(), career: document.getElementById('home-career-wrap').innerHTML.trim(),
+      hold: ((document.getElementById('home-hold-wrap') || {}).innerHTML || '').trim(), career: ((document.getElementById('home-career-wrap') || {}).innerHTML || '').trim(),
       level: (document.querySelector('#home-overview .today-mid b') || {}).textContent, kick: (document.querySelector('#home-overview .today-mid span') || {}).textContent,
       week: (document.getElementById('home-week-sum') || {}).textContent }));
     // 2026-10-20 (Amir: "i think the career row is redundant, it just shows level when we can see level 10 times"): Home has no
@@ -141,7 +141,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
       home.rows.join() === '' && home.hold === '' && home.career === '', JSON.stringify(home));
     t.check('Home with the career: the level is in the habit card\'s ring', home.level === '11' && home.kick === 'Level', JSON.stringify([home.level, home.kick]));
     // (no career_facts in this fixture, so there is no run to sit beside the count: hold-serve.js owns that check)
-    t.check('Home with the career: the week\'s count says only the week when there is no run', /sessions? done this week$/.test((home.week || '').trim()), home.week);
+    t.check('Home with the career: the week\'s count says only the week when there is no run', /^\d+ of \d+ this week$/.test((home.week || '').trim()), home.week);
     await p.evaluate(() => goTo('plan'));
     await p.waitForFunction(() => !!document.querySelector('#career-card-wrap .cs-card'), null, { timeout: 8000 }).catch(() => {});   // 2026-10-25: Progress has no Your moments door; the card is the wait
     await p.waitForTimeout(400);
@@ -174,24 +174,24 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const { ctx, p } = await H.openProgram(browser, { prog: prog(), seed: SEED_NUMBERS });
     const h = await p.evaluate(() => {
       const home = document.getElementById('home-overview');
-      const hero = [...home.querySelectorAll('.day-ov-card')];
+      const hero = [...home.querySelectorAll('.hm-next')];
       const rows = [...home.querySelectorAll('.dc-row')];
       return { cyc: !!home.querySelector('.cyc-card, .home-cyc'), ids: ['home-ceiling-wrap', 'home-weight-wrap', 'home-cycle-wrap'].filter(i => document.getElementById(i)),
         hrows: [...home.querySelectorAll('.hrow')].map(r => r.querySelector('.hrow-l').textContent.trim()),
         text: /personal records|body weight/i.test(home.innerText),
         cards: hero.length, hero: hero[0] && { cls: hero[0].className, role: hero[0].getAttribute('role'), tab: hero[0].getAttribute('tabindex'), dc: hero[0].dataset.dc, click: hero[0].getAttribute('onclick') },
         rows: rows.map(r => ({ dl: r.dataset.dl, dc: r.dataset.dc || null, label: r.getAttribute('aria-label'), done: r.classList.contains('is-done'), role: r.getAttribute('role') })),
-        list: !!home.querySelector('.dc-list'), days: DATA.workouts.days.length,
+        list: !!home.querySelector('.hm-days'), days: DATA.workouts.days.length,
         order: [...home.children].map(c => c.id || c.className).join(' | ') };
     });
     t.check('Home: no This cycle card, no small cycle line', !h.cyc, JSON.stringify(h.ids));
     t.check('Home: no Records or Body weight row (they are on Progress), no Daily habits row (it is Today\u2019s card), and none of the old wrappers',
       h.hrows.length === 0 && !h.text && h.ids.length === 0, JSON.stringify([h.hrows, h.text, h.ids]));
-    t.check('Home: exactly one .day-ov-card, the Next up card (.dc-hero, data-dc, role button)',
+    t.check('Home: exactly one Next up card (.hm-next.dc-hero, data-dc, role button)',
       h.cards === 1 && /\bdc-hero\b/.test(h.hero.cls) && h.hero.role === 'button' && h.hero.tab === '0' && !!h.hero.dc && h.hero.click === `openDayView('${h.hero.dc}')`, JSON.stringify(h.hero));
-    t.check('Home: every other day is a .dc-row with data-dl and no data-dc, in .dc-list', h.list && h.rows.length === h.days - 1 && h.rows.every(r => r.dl && !r.dc && r.role === 'button' && r.dl !== h.hero.dc), JSON.stringify(h.rows));
+    t.check('Home: every other day is a picture card (.dc-row) with data-dl and no data-dc, in the sideways row', h.list && h.rows.length === h.days - 1 && h.rows.every(r => r.dl && !r.dc && r.role === 'button' && r.dl !== h.hero.dc), JSON.stringify(h.rows));
     t.check('Home: the fixture has Day 1 done this week, so Next up is Day 2 and Day 1 is a done row', h.hero.dc === '2' && h.rows[0].dl === '1' && h.rows[0].done && /done this week/.test(h.rows[0].label), JSON.stringify([h.hero.dc, h.rows]));
-    t.check('Home: order is the greeting, This Week, the days, then Today’s card', /home-greeting-wrap.*home-offline.*home-unfinished-wrap.*home-week-wrap.*day-cards-wrap.*home-sugg-wrap.*home-today-wrap/.test(h.order), h.order);
+    t.check('Home: order is the greeting, Next up, the week in one line, the other days, Amir\u2019s note, then Your day', /home-greeting-wrap.*home-offline.*home-unfinished-wrap.*home-next-wrap.*home-week-wrap.*home-sugg-wrap.*day-cards-wrap.*home-note-wrap.*home-today-wrap/.test(h.order), h.order);
 
     const g = await p.evaluate(() => {
       const gh = [...APP_GUIDE].find(c => c.title === 'Getting around'), st = [...APP_GUIDE].find(c => c.title === 'How your programme is structured'), rec = [...APP_GUIDE].find(c => /Personal Records/.test(c.title));
@@ -205,29 +205,26 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     await ctx.close();
   }
 
-  // ── 3. the Next up card: its title is never clipped (320, 375, 390), its button is green, the card opens the day by touch and keyboard ──
+  // ── 3. the Next up card (redesign stage 2): its title is never clipped (320, 375, 390), its button is the round black play button, the card opens the day by touch and keyboard ──
   for (const w of [320, 375, 390]) {
     const { ctx, p } = await H.openProgram(browser, { prog: prog(LONG), w, h: w === 320 ? 568 : 844, hist: [] });
     const c = await p.evaluate(() => {
-      const hero = document.querySelector('.dc-hero'), cap = hero.querySelector('.cm-banner-caption'), name = hero.querySelector('.day-card-name'), eb = hero.querySelector('.cm-name');
+      const hero = document.querySelector('.dc-hero'), body = hero.querySelector('.hm-nbody'), name = hero.querySelector('.day-card-name'), eb = hero.querySelector('.day-card-num');
       const hr = hero.getBoundingClientRect(), nr = name.getBoundingClientRect(), er = eb.getBoundingClientRect();
       const btn = hero.querySelector('.dc-go'), bs = getComputedStyle(btn), br = btn.getBoundingClientRect();
-      return { name: name.textContent, eyebrow: eb.textContent.trim(), capScroll: cap.scrollHeight, capClient: cap.clientHeight, heroScroll: hero.scrollHeight, heroClient: hero.clientHeight,
-        nameIn: nr.top >= hr.top && nr.bottom <= hr.bottom && nr.left >= hr.left && nr.right <= hr.right, eyebrowIn: er.top >= hr.top, nameLines: Math.round(nr.height / parseFloat(getComputedStyle(name).fontSize)),
-        nameSize: getComputedStyle(name).fontSize, nameWeight: getComputedStyle(name).fontWeight,
-        sideScroll: name.scrollWidth - name.clientWidth,
-        outline: (() => { const n = document.querySelector('.dc-row:not(.is-done) .dc-num'); if (!n) return null; const c = getComputedStyle(n); return { color: c.color, stroke: c.webkitTextStrokeWidth, size: c.fontSize, weight: c.fontWeight }; })(),
-        btn: { text: btn.textContent.replace(/\s+/g, ' ').trim(), mark: !!btn.querySelector('.dc-g svg.play-mk'), bg: bs.backgroundImage + ' ' + bs.backgroundColor, h: Math.round(br.height), w: Math.round(br.width),
-               cap: Math.round(cap.clientWidth - parseFloat(getComputedStyle(cap).paddingLeft) - parseFloat(getComputedStyle(cap).paddingRight)), tag: btn.tagName,
+      return { name: name.textContent, eyebrow: eb.textContent.trim(), capScroll: body.scrollHeight, capClient: body.clientHeight, heroScroll: hero.scrollHeight, heroClient: hero.clientHeight,
+        nameIn: nr.top >= hr.top && nr.bottom <= hr.bottom && nr.left >= hr.left && nr.right <= hr.right, eyebrowIn: er.top >= hr.top,
+        nameSize: getComputedStyle(name).fontSize, sideScroll: name.scrollWidth - name.clientWidth,
+        pic: (() => { const r = hero.querySelector('.hm-pic').getBoundingClientRect(); return Math.round(r.width / r.height * 10) / 10; })(),
+        btn: { text: btn.textContent.replace(/\s+/g, ' ').trim(), label: btn.getAttribute('aria-label'), mark: !!btn.querySelector('svg.play-mk'), bg: bs.backgroundColor, h: Math.round(br.height), w: Math.round(br.width), tag: btn.tagName, radius: bs.borderRadius,
                clay: /199,\s*85,\s*47/.test(bs.backgroundImage + bs.backgroundColor + bs.borderColor) },
-        corner: getComputedStyle(hero).borderRadius, heroH: Math.round(hr.height) };
+        corner: getComputedStyle(hero).borderRadius };
     });
-    t.check(`Next up ${w}: the long day name is whole (the caption and the card show everything they hold)`, c.capScroll <= c.capClient + 1 && c.heroScroll <= c.heroClient + 1 && c.nameIn && c.eyebrowIn && c.sideScroll <= 0, JSON.stringify(c));
-    t.check(`Next up ${w}: "Next up · Day 1" over the name in 28 to 36 px Barlow Condensed 900 capitals`, c.eyebrow === 'Next up · Day 1' && c.name === LONG && parseFloat(c.nameSize) >= 28 && parseFloat(c.nameSize) <= 36 && c.nameWeight === '900', JSON.stringify([c.eyebrow, c.nameSize, c.nameWeight]));
-    t.check(`Next up ${w}: the button is green (not clay), 48 px, the width of the caption, "Open Day 1" and the drawn play mark`, !c.btn.clay && /rgb\(42, 44, 53\)/.test(c.btn.bg) && c.btn.h >= 48 && c.btn.tag === 'BUTTON' && Math.abs(c.btn.w - c.btn.cap) <= 1 && /^Open Day 1$/.test(c.btn.text) && c.btn.mark, JSON.stringify(c.btn));
-    t.check(`Next up ${w}: corners 16 px, no sideways scroll`, c.corner === '16px' && (await sideways(p)) <= 0, c.corner);
-    t.check(`Next up ${w}: a day not done is an outlined numeral (transparent fill, 1.5 px stroke, Barlow Condensed 900 at 32 px)`,
-      !!c.outline && c.outline.color === 'rgba(0, 0, 0, 0)' && c.outline.stroke === '1.5px' && c.outline.size === '32px' && c.outline.weight === '900', JSON.stringify(c.outline));
+    t.check(`Next up ${w}: the long day name is whole (the card shows everything it holds)`, c.capScroll <= c.capClient + 1 && c.heroScroll <= c.heroClient + 1 && c.nameIn && c.eyebrowIn && c.sideScroll <= 0, JSON.stringify(c));
+    t.check(`Next up ${w}: "Day 1" over the name, the name at least 18 px`, c.eyebrow === 'Day 1' && c.name === LONG && parseFloat(c.nameSize) >= 18, JSON.stringify([c.eyebrow, c.nameSize]));
+    t.check(`Next up ${w}: the 2:1 picture, then a round black play button (not clay), 48 px, "Open Day 1" for a screen reader, the drawn play mark`, !c.btn.clay && c.btn.bg === 'rgb(23, 23, 28)' && c.btn.h >= 48 && c.btn.w === c.btn.h && c.btn.tag === 'BUTTON' && c.btn.label === 'Open Day 1' && c.btn.mark && c.pic === 2, JSON.stringify([c.btn, c.pic]));
+    t.check(`Next up ${w}: corners 20 px, no sideways scroll`, c.corner === '20px' && (await sideways(p)) <= 0, c.corner);
+    t.check(`Next up ${w}: a day not done is a picture card in the sideways row, 240 px wide`, await p.evaluate(() => { const r = document.querySelector('.dc-row:not(.is-done)'); return !!r && Math.round(r.getBoundingClientRect().width) === 240; }));
     if (w === 320) await shot(p, 'next-up-long-name-320');
     t.check(`Next up ${w}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
@@ -262,16 +259,16 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     await p.waitForTimeout(1300);
     const s = await p.evaluate(() => {
       const hero = document.querySelector('.dc-hero'), clk = hero.querySelector('.dc-clock');
-      return { dc: hero.dataset.dc, eyebrow: hero.querySelector('.cm-name').textContent.trim(), line: hero.querySelector('.dc-prog').textContent.replace(/\s+/g, ' ').trim(), clock: clk && clk.textContent,
-        btn: hero.querySelector('.dc-go').textContent.replace(/\s+/g, ' ').trim(), mark: !!hero.querySelector('.dc-go .dc-g svg.play-mk'), cards: document.querySelectorAll('#home-overview .day-ov-card').length, suggested: document.querySelectorAll('.day-ov-card.suggested').length,
+      return { dc: hero.dataset.dc, eyebrow: hero.querySelector('.day-card-num').textContent.trim(), line: hero.querySelector('.dc-prog').textContent.replace(/\s+/g, ' ').trim(), clock: clk && clk.textContent,
+        btn: hero.querySelector('.dc-go').getAttribute('aria-label'), mark: !!hero.querySelector('.dc-go svg.play-mk'), cards: document.querySelectorAll('#home-overview .hm-next').length, suggested: document.querySelectorAll('.dc-hero.suggested').length,
         rows: [...document.querySelectorAll('.dc-row')].map(r => r.dataset.dl).join(), old: !!document.querySelector('.dc-resume, .dc-live') };
     });
     t.check('in progress: Next up is the day under way, says In progress, its sets and its clock, and Resumes',
-      s.dc === '2' && s.eyebrow === 'In progress · Day 2' && /^\d+ of \d+ sets/.test(s.line) && /^\d+:\d\d/.test(s.clock) && s.btn === 'Resume' && s.mark && s.cards === 1 && s.suggested === 1 && s.rows === '1' && !s.old, JSON.stringify(s));
+      s.dc === '2' && s.eyebrow === 'Day 2' && /^\d+ of \d+ sets/.test(s.line) && /^\d+:\d\d/.test(s.clock) && s.btn === 'Resume' && s.mark && s.cards === 1 && s.suggested === 1 && s.rows === '1' && !s.old, JSON.stringify(s));
     await p.evaluate(() => startTimerNow('1'));
     await p.evaluate(() => paintWeek());
     const first = await p.evaluate(() => document.querySelector('.dc-hero').dataset.dc);
-    t.check('in progress: two days under way, the first in day order is Next up and there is still exactly one card', first === '1' && (await p.evaluate(() => document.querySelectorAll('#home-overview .day-ov-card').length)) === 1, first);
+    t.check('in progress: two days under way, the first in day order is Next up and there is still exactly one card', first === '1' && (await p.evaluate(() => document.querySelectorAll('#home-overview .hm-next').length)) === 1, first);
     await shot(p, 'home-in-progress');
     await ctx.close();
   }
@@ -280,11 +277,11 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const all = [{ completed_on: day(1), day: '1', readiness: 4, log: [{ ex: 'Barbell Back Squat', block: 'Strength', reps: 6, note: '', sets: [{ w: '70', n: 6, r: '7', d: true }] }] },
                  { completed_on: day(0), day: '2', readiness: 4, log: [{ ex: 'Barbell Back Squat', block: 'Strength', reps: 6, note: '', sets: [{ w: '70', n: 6, r: '7', d: true }] }] }];
     const { ctx, p } = await H.openProgram(browser, { prog: prog(), hist: all });
-    const s = await p.evaluate(() => ({ hero: document.querySelectorAll('.dc-hero').length, cards: document.querySelectorAll('#home-overview .day-ov-card').length,
-      rows: [...document.querySelectorAll('.dc-row')].map(r => r.classList.contains('is-done')).join(), st: [...document.querySelectorAll('.dc-st')].map(x => x.textContent).join(),
-      sum: (document.getElementById('home-week-sum') || {}).textContent, num: getComputedStyle(document.querySelector('.dc-row .dc-num')).color }));
-    t.check('all done: no Next up, two done rows with a green Done, the count says so', s.hero === 0 && s.cards === 0 && s.rows === 'true,true' && s.st === 'Done,Done' && /All 2/.test(s.sum || ''), JSON.stringify(s));
-    t.check('all done: a done numeral is solid green, a not-done one is an outline', s.num === 'rgb(23, 23, 28)', s.num);
+    const s = await p.evaluate(() => ({ hero: document.querySelectorAll('.dc-hero').length, cards: document.querySelectorAll('#home-overview .hm-next').length,
+      rows: [...document.querySelectorAll('.dc-row')].map(r => r.classList.contains('is-done')).join(), st: [...document.querySelectorAll('.dc-st')].map(x => (x.querySelector('span') || x).textContent).join(),
+      sum: (document.getElementById('home-week-sum') || {}).textContent, num: getComputedStyle(document.querySelector('.dc-row .dc-st')).color }));
+    t.check('all done: no Next up, two done picture cards with a Done, the count says so', s.hero === 0 && s.cards === 0 && s.rows === 'true,true' && s.st === 'Done,Done' && /All 2/.test(s.sum || ''), JSON.stringify(s));
+    t.check('all done: a done card carries its Done line in a kind colour', !!s.num && s.num !== 'rgb(0, 0, 0)', s.num);
     await shot(p, 'home-all-done');
     await ctx.close();
   }
@@ -373,8 +370,8 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const decls = (src.match(/^[^\n]*\.hrow-l \{[\s\S]*?\}/gm) || []).filter(d => /font:/.test(d));
     const shared = decls.filter(d => /#home-overview/.test(d) && /#screen-plan/.test(d) && !/hrow-vv/.test(d));
     const scopes = ['#home-overview', '#screen-plan', '#screen-ceiling', '#screen-notes', '#hist-overlay', '#ar-body', '#day-view .complete-crew'];
-    t.check('the door name: ONE shared declaration naming all seven scopes, and no scope keeps a copy of its own (the exceptions are .from-amir and the figure branch)',
-      shared.length === 1 && scopes.every(s => shared[0].indexOf(s) > -1) && decls.length === 3 && decls.filter(d => /from-amir/.test(d)).length === 1 && decls.filter(d => /hrow-vv/.test(d)).length === 1,
+    t.check('the door name: ONE shared declaration naming all seven scopes, and no scope keeps a copy of its own (the exceptions are the New from Amir row, .hm-rt and the figure branch)',
+      shared.length === 1 && scopes.every(s => shared[0].indexOf(s) > -1) && decls.length === 3 && decls.filter(d => /hm-rt/.test(d)).length === 1 && decls.filter(d => /hrow-vv/.test(d)).length === 1,
       decls.length + ' declarations: ' + decls.map(d => d.trim().slice(0, 70)).join(' || '));
     t.check('the door name: no scope still sets it in Space Mono', !/\.hrow-l \{[^}]*Space Mono/.test(src), (src.match(/\.hrow-l \{[^}]*Space Mono[^}]*\}/g) || []).join(' | '));
   }
@@ -383,22 +380,22 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
   //        and the iframe of AA Proof under it are gone; the session and the habits are one list, logged here. ──
   {
     const CFG_ON = { onboarded: true, toured: true, installAsked: true, boardSwept: true, updatedAt: Date.now() };
+    // Redesign stage 2 (2026-12-08): Your day is a ring, a headline "N of M", a line, and the habits as tiles (.hm-tile.hb-wrap): the body of
+    // a tile opens the habit's sheet (#hb-sheet, which holds the - / + row, the typed number and the meter), the corner button is a one-tap + or tick.
     const card = () => ({
       head: (document.querySelector('.today-card .today-k') || {}).textContent || '',
       verdict: (document.querySelector('.today-card .today-v') || {}).textContent,
+      said: (document.querySelector('.today-card .today-s') || {}).textContent,
       vcolor: (() => { const e = document.querySelector('.today-card .today-v'); return e ? getComputedStyle(e).color : ''; })(),
-      rows: [...document.querySelectorAll('.today-card .hb-name')].map(n => n.textContent),
-      days: [...document.querySelectorAll('.today-card .hb-day')].map(n => n.textContent.trim()),
-      sub: (document.querySelector('.today-card .today-s') || {}).textContent,
-      marks: [...document.querySelectorAll('.today-card .hb-row')].map(m => m.classList.contains('is-done')).join(),
+      tiles: [...document.querySelectorAll('.today-card .hm-tile.hb-wrap')].map(n => n.dataset.h),
+      marks: [...document.querySelectorAll('.today-card .hm-tile.hb-wrap')].map(m => m.classList.contains('is-done')).join(),
+      slip: (document.querySelector('.today-card .yd-slip') || {}).textContent || '',
       // THE RING (2026-10-20): a segment per habit on the roster, the done ones drawn over them, the level in the middle.
       segs: document.querySelectorAll('.today-card .tr-seg').length,
-      on: document.querySelectorAll('.today-card .tr-on').length,
+      on: document.querySelectorAll('.today-card .tr-full').length,
       mid: (document.querySelector('.today-card .today-mid b') || {}).textContent,
       kick: (document.querySelector('.today-card .today-mid span') || {}).textContent,
       ringSay: (document.querySelector('.today-card .today-ring') || {}).getAttribute && document.querySelector('.today-card .today-ring').getAttribute('aria-label'),
-      bars: document.querySelectorAll('.today-card .hb-bar').length,            // one segmented meter per COUNTED habit, back with the icons (2026-10-20)
-      go: !!document.querySelector('.today-card .today-go'),                    // the way to the habits page, which Home had none
       gone: !document.getElementById('home-habits-wrap') && !document.getElementById('home-proof-strip'),   // the row and the iframe both went with AA Proof
     });
 
@@ -409,7 +406,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
       head: (document.querySelector('.today-start .today-k') || {}).textContent,
       five: [...document.querySelectorAll('.today-start .hs-five b')].map(b => b.textContent),
       go: (document.querySelector('.today-start .hs-go') || {}).textContent,
-      noRows: !document.querySelector('.today-card .hb-row'),
+      noRows: !document.querySelector('.today-card .hm-tile'),
     }));
     t.check('never set up: the first screen names the five and nothing is scored yet',
       start.head === 'The other 23 hours' && start.five.length === 5 && start.five[0] === 'Finish your session'
@@ -417,11 +414,10 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     await fresh.p.click('.hs-go');
     await fresh.p.waitForTimeout(250);
     const after = await fresh.p.evaluate(card);
-    t.check('Start tracking: the card is the five habits, the four days you may still fill in, and the state',
-      after.head === '' && after.rows.length === 5 && after.days.length === 4 && after.days[3] === 'Today'
-      && after.verdict === '5 left' && after.gone, JSON.stringify(after));
-    t.check('Start tracking: the ring has a segment per habit, none of them filled, and a › to the habits page',
-      after.segs === 5 && after.on === 0 && after.bars === 4 && after.go && after.ringSay === '0 of 5 done today', JSON.stringify([after.segs, after.on, after.bars, after.go, after.ringSay]));
+    t.check('Start tracking: the card is the five habits as tiles, and the state',
+      after.head === '' && after.tiles.length === 5 && after.verdict === '0 of 5' && after.gone, JSON.stringify(after));
+    t.check('Start tracking: the ring has a segment per habit, none of them filled',
+      after.segs === 5 && after.on === 0 && after.ringSay === '0 of 5 done today', JSON.stringify([after.segs, after.on, after.ringSay]));
     t.check('the config it wrote is AA Proof\'s own key, so no history moves',
       await fresh.p.evaluate(() => !!JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_cfg') || '{}').onboarded));
     await fresh.ctx.close();
@@ -430,15 +426,15 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const { ctx, p } = await H.openProgram(browser, { prog: prog(), seed: { _hab_cfg: CFG_ON } });
 
     // ── − and + on a counted habit (2026-10-20, Amir: "i need to have proper buttons to add to sleep and reduce it") ──
-    // Before this there was a + and no way back but typing the number: four taps to undo one.
+    // Before this there was a + and no way back but typing the number: four taps to undo one. Since stage 2 they live in the habit's sheet.
     const stepper = () => p.evaluate(() => {
-      const row = id => document.querySelector('.hb-wrap[data-h="' + id + '"]');
+      const row = id => { openHabSheet(id); return document.querySelector('#hb-sheet .hb-wrap[data-h="' + id + '"]'); };
       const of = id => { const r = row(id); const b = [...r.querySelectorAll('.hb-step')];
         return { now: (r.querySelector('.hb-now') || {}).textContent, off: b.map(x => x.disabled), n: b.length }; };
-      return { sleep: of('sleep'), steps: of('steps'), session: row('strength').querySelectorAll('.hb-step').length,
+      return { sleep: of('sleep'), steps: of('steps'), session: (row('strength') || document.createElement('div')).querySelectorAll('.hb-step').length,
                val: id => 0, sleepV: AAHabits.valOf(AAHabits.AKEY(), 'sleep') };
     });
-    const tap = (id, d) => p.evaluate(([i, dd]) => document.querySelector('.hb-wrap[data-h="' + i + '"] .hb-step[data-d="' + dd + '"]').click(), [id, d]);
+    const tap = (id, d) => p.evaluate(([i, dd]) => { openHabSheet(i); document.querySelector('#hb-sheet .hb-wrap[data-h="' + i + '"] .hb-step[data-d="' + dd + '"]').click(); }, [id, d]);
     const s0 = await stepper();
     t.check('every counted habit has a − and a +, with the number between them, and the session habit has neither',
       s0.sleep.n === 2 && s0.steps.n === 2 && s0.session === 0 && s0.sleep.now === '0.0' && s0.steps.now === '0', JSON.stringify(s0));
@@ -453,7 +449,8 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     t.check('it stops at nothing, and says so', await p.evaluate(() => AAHabits.valOf(AAHabits.AKEY(), 'sleep')) === 0
       && (await stepper()).sleep.off[0] === true);
     // Holding it repeats, faster the longer it is held, and the XP pop adds the whole hold up instead of flashing every step.
-    const box = await p.evaluate(() => { const b = document.querySelector('.hb-wrap[data-h="steps"] .hb-step[data-d="1"]').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
+    await p.evaluate(() => openHabSheet('steps'));
+    const box = await p.evaluate(() => { const b = document.querySelector('#hb-sheet .hb-wrap[data-h="steps"] .hb-step[data-d="1"]').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
     await p.mouse.move(box.x, box.y); await p.mouse.down(); await p.waitForTimeout(1500); await p.mouse.up();
     await p.waitForTimeout(250);
     const held = await p.evaluate(() => AAHabits.valOf(AAHabits.AKEY(), 'steps'));
@@ -465,26 +462,32 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     t.check('at the daily cap the + is off and the − is on', JSON.stringify(capped.steps.off) === '[false,true]', JSON.stringify(capped.steps.off));
     await p.evaluate(() => { habSetVal('steps', 0); habSetVal('sleep', 0); }); await p.waitForTimeout(150);
 
-    await p.evaluate(() => habBump('water'));
-    await p.evaluate(() => habTap('sleep'));
+    // the tile's own corner + is a one tap bump of the habit's step, with no sheet in the way
+    await p.evaluate(() => closeHistorySheet && closeHistorySheet());
+    await p.waitForTimeout(150);
+    await p.evaluate(() => document.querySelector('.today-card .hm-tile[data-h="water"] .hm-plus').click());
+    await p.waitForTimeout(150);
+    t.check('the corner + on a tile adds one step to that habit and opens nothing', await p.evaluate(() => AAHabits.valOf(AAHabits.AKEY(), 'water') === 1 && !document.getElementById('hist-overlay').classList.contains('visible')));
+    await p.evaluate(() => { openHabSheet('sleep'); habTap('sleep'); });
     await p.waitForTimeout(150);
     const numRow = await p.evaluate(() => { const i = document.getElementById('hab-num-sleep'); return i && { v: i.value, unit: i.parentElement.querySelector('span').textContent }; });
     t.check('a counted habit opens its number row, prefilled with the target (a full day is two taps)',
       !!numRow && numRow.v === '7.5' && numRow.unit === 'hours', JSON.stringify(numRow));
-    await p.click('.hb-save');
+    await p.click('#hb-sheet .hb-save');
     await p.waitForTimeout(200);
+    await p.evaluate(() => closeHistorySheet && closeHistorySheet());
     const state = await p.evaluate(() => ({
       log: JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_log') || '{}'),
-      marks: [...document.querySelectorAll('.today-card .hb-row')].map(m => m.classList.contains('is-done')).join(),
+      marks: [...document.querySelectorAll('.today-card .hm-tile.hb-wrap')].map(m => m.classList.contains('is-done')).join(),
       verdict: (document.querySelector('.today-card .today-v') || {}).textContent,
-      on: document.querySelectorAll('.today-card .tr-on').length,
+      on: document.querySelectorAll('.today-card .tr-full').length,
     }));
     const today = Object.keys(state.log)[0];
     t.check('+ and the number row both land in <id>_hab_log, on today, and the card follows',
       state.log[today] && state.log[today].water === 1 && state.log[today].sleep === 7.5
-      && state.marks === 'false,false,true,false,false' && state.verdict === '4 left' && state.on === 1, JSON.stringify(state));
+      && state.marks === 'false,false,true,false,false' && state.verdict === '1 of 5' && state.on === 1, JSON.stringify(state));
 
-    // The verdict's three words, and its two colours: "N to go" asks for something and stays clay; the other two are the good news.
+    // The line's three words: what is left asks for something; the other two are the good news.
     // Four of five leaves WATER short, not the session: from 2026-12-08 a perfect day is every habit but the session (stage151,
     // PERFECT_SKIPS_SESSION_FROM), so four ticks without the session are Perfect now, and this check went red on that date.
     await p.evaluate(() => { habSetVal('steps', 10000); habSetVal('fuel', 3); habTickSession(); });
@@ -493,53 +496,51 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     await p.evaluate(() => habSetVal('water', 8));
     await p.waitForTimeout(200);
     const perfect = await p.evaluate(card);
-    // ⚠️ THE HEADLINE AND THE RING COUNT THE SAME THING (2026-10-20). The headline used to say what the gate still wanted
-    // (dayToGo(): weighted, and a day counts with one missing), so a card showing four ticks of five said "On target" while the
-    // open segment beside it said one was left. The headline is the habits left; the gate's own moment is "Today counts".
-    t.check('the state: four of five is "Today counts" in green ink, all five is Perfect, and what is left was clay',
-      on.verdict === 'Today counts' && on.vcolor === 'rgb(23, 23, 28)' && perfect.verdict === 'Perfect', JSON.stringify([on.verdict, on.vcolor, perfect.verdict]));
+    // ⚠️ THE HEADLINE AND THE RING COUNT THE SAME THING (2026-10-20): the headline is the habits done of the habits on the roster.
+    t.check('the state: four of five reads "Today counts", all five reads "Perfect day"',
+      on.said === 'Today counts' && on.verdict === '4 of 5' && perfect.said === 'Perfect day' && perfect.verdict === '5 of 5', JSON.stringify([on.said, on.verdict, perfect.said, perfect.verdict]));
     t.check('the ring counts what the headline counts: four filled while one is left, five when it is perfect',
       on.on === 4 && on.segs === 5 && perfect.on === 5 && perfect.ringSay === '5 of 5 done today', JSON.stringify([on.on, perfect.on, perfect.ringSay]));
     t.check('a finished session ticks the session habit here, not through another app', perfect.marks === 'true,true,true,true,true', perfect.marks);
-    t.check('the line under the state is the run, not a second copy of the state', /days? in a row/.test(perfect.sub), perfect.sub);
 
-    // The backfill window: today and three days back, and the card says whose day it is.
-    await p.evaluate(() => document.querySelectorAll('.today-card .hb-day')[1].click());
+    // The backfill window: "A day slipped? Fill in <day>" reaches the latest day behind that does not count yet, and says whose day it is.
+    t.check('"A day slipped?" is on the card with a Fill in link', /A day slipped\?/.test(perfect.slip) && /Fill in/.test(perfect.slip), perfect.slip);
+    await p.evaluate(() => document.querySelector('.today-card .yd-slip .yd-link').click());
     await p.waitForTimeout(200);
     const past = await p.evaluate(() => ({
       head: (document.querySelector('.today-card .today-k') || {}).textContent,
       verdict: (document.querySelector('.today-card .today-v') || {}).textContent,
-      clay: getComputedStyle(document.querySelector('.today-card')).borderTopColor,
-      marks: [...document.querySelectorAll('.today-card .hb-row')].map(m => m.classList.contains('is-done')).join(),
+      marks: [...document.querySelectorAll('.today-card .hm-tile.hb-wrap')].map(m => m.classList.contains('is-done')).join(),
+      back: /Back to today/.test((document.querySelector('.today-card .yd-slip') || {}).textContent || ''),
     }));
-    t.check('filling in an earlier day says so, takes the clay edge, and shows THAT day empty',
-      /^Filling in /.test(past.head) && past.clay === 'rgb(255, 165, 82)' && past.marks === 'false,false,false,false,false', JSON.stringify(past));
-    await p.evaluate(() => { const H2 = window.AAHabits; habSetVal('water', 8); });
+    t.check('filling in an earlier day says so, shows THAT day empty, and offers the way back',
+      /^Filling in /.test(past.head) && past.marks === 'false,false,false,false,false' && past.back, JSON.stringify(past));
+    await p.evaluate(() => { habSetVal('water', 8); });
     await p.waitForTimeout(150);
     const back = await p.evaluate(() => { const log = JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_log') || '{}'); const ks = Object.keys(log).sort(); return { days: ks.length, oldest: log[ks[0]] }; });
     t.check('…and it lands on that day, not on today', back.days === 2 && back.oldest.water === 8, JSON.stringify(back));
-    await p.evaluate(() => document.querySelectorAll('.today-card .hb-day')[3].click());
+    await p.evaluate(() => document.querySelector('.today-card .yd-slip .yd-link').click());
     await p.waitForTimeout(150);
     t.check('no page errors (Today)', p.errs.length === 0, p.errs.join(' | '));
     await shot(p, 'home-today-card');
     await ctx.close();
 
-    // Dark: the card is the day's rows, #1A1B22 on #0F1015, and the verdict reads mint rather than the light green.
+    // Dark: the card is white-on-dark's own card colour, and the headline reads on it.
     const d = await H.openProgram(browser, { prog: prog(), dark: true, seed: { _hab_cfg: CFG_ON } });
     const dk = await d.p.evaluate(() => { const c = document.querySelector('.today-card'); const s = getComputedStyle(c);
       return { card: s.backgroundColor, page: getComputedStyle(document.body).backgroundColor, v: getComputedStyle(c.querySelector('.today-v')).color }; });
-    t.check('dark: the card is #1A1B22 on #0F1015 and the verdict is legible on it',
-      dk.card === 'rgb(26, 27, 34)' && dk.page === 'rgb(15, 16, 21)' && dk.v !== dk.card, JSON.stringify(dk));
+    t.check('dark: the card is lighter than the page and the headline is legible on it',
+      dk.card !== dk.page && dk.v !== dk.card && dk.page === 'rgb(15, 16, 21)', JSON.stringify(dk));
     await d.ctx.close();
 
-    // The narrowest phone: nothing clipped and no sideways scroll, with the longest habit name on the roster.
+    // The narrowest phone: nothing clipped and no sideways scroll, every tile a 48 px tap target.
     const n = await H.openProgram(browser, { prog: prog(), w: 320, h: 568, seed: { _hab_cfg: CFG_ON } });
     const nar = await n.p.evaluate(() => ({
       side: document.documentElement.scrollWidth - window.innerWidth,
-      clipped: [...document.querySelectorAll('.today-card .hb-name')].some(e => e.scrollWidth > e.clientWidth + 1),
-      tap: Math.min(...[...document.querySelectorAll('.today-card .hb-main')].map(b => Math.round(b.getBoundingClientRect().height))),
+      clipped: [...document.querySelectorAll('.today-card .hm-tn')].some(e => e.scrollWidth > e.clientWidth + 1),
+      tap: Math.min(...[...document.querySelectorAll('.today-card .hm-tb')].map(b => Math.round(b.getBoundingClientRect().height))),
     }));
-    t.check('at 320: nothing sideways, no name clipped, every row still a 48 px tap target',
+    t.check('at 320: nothing sideways, no name clipped, every tile still a 48 px tap target',
       nar.side <= 0 && !nar.clipped && nar.tap >= 48, JSON.stringify(nar));
     await n.ctx.close();
   }
@@ -597,14 +598,14 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
       const padded = sel => { const el = document.querySelector(sel); if (!el) return null; return Math.round((el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft)) * 10) / 10; };
       const off = document.getElementById('home-offline'); off.hidden = false; off.textContent = 'Saved plan';
       document.getElementById('home-sugg-wrap').innerHTML = '<div class="lib-sugg">Extra</div>';
-      return { greeting: null, name: left('.home-greet > span:last-child', true), offline: padded('#home-offline'), unfinished: padded('.uf-card'), thisWeek: left('.wn-kick .wn-name', true) || left('.home-section-title', true),
-        note: left('.wn'), hero: left('.dc-hero'), rows: left('.dc-row'), rowNum: left('.dc-row .dc-num', true), sugg: left('#home-sugg-wrap .lib-sugg'), today: left('#home-today-wrap .today-card') };
+      return { greeting: null, offline: left('#home-offline'), unfinished: left('.uf-card'), thisWeek: left('.hm-week'),
+        note: left('.hm-note'), hero: left('.dc-hero'), rows: padded('.hm-days'), sugg: left('#home-sugg-wrap .lib-sugg'), today: left('#home-today-wrap .today-card') };
     });
     // the greeting's eyebrow starts after its 7 px dot and 8 px gap: its box, not the text, is the gutter
-    const gb = await p.evaluate(() => { const g = document.querySelector('.home-greet'); return Math.round((g.getBoundingClientRect().left + parseFloat(getComputedStyle(g).paddingLeft)) * 10) / 10; });
+    const gb = await p.evaluate(() => { const g = document.querySelector('.hm-greet'); return Math.round((g.getBoundingClientRect().left + parseFloat(getComputedStyle(g).paddingLeft)) * 10) / 10; });
     const homeEdges = Object.entries(Object.assign({}, e, { greeting: gb })).filter(([k, v]) => v != null && k !== 'name');
-    t.check(`Home ${w}: the greeting, offline line, unfinished card, This Week, the week note, Next up, the rows, the extra, the habits row and the Proof strip start at ${want} px`,
-      homeEdges.length >= 10 && homeEdges.every(([k, v]) => Math.abs(v - want) <= 0.6), JSON.stringify(homeEdges));
+    t.check(`Home ${w}: the greeting, offline line, unfinished card, the week line, the week note, Next up, the sideways row of days, the extra and Your day start at ${want} px`,
+      homeEdges.length >= 8 && homeEdges.every(([k, v]) => Math.abs(v - want) <= 0.6), JSON.stringify(homeEdges));
     await p.evaluate(() => goTo('plan'));
     await p.waitForTimeout(600);
     const q = await p.evaluate(() => {

@@ -42,7 +42,7 @@ async function blocks(browser) {
     await p.waitForTimeout(700);
     const home = await p.evaluate(() => {
       const d = DATA.workouts.days.find(x => String(x.id) === (document.querySelector('[data-dc]') || {}).dataset.dc) || DATA.workouts.days[0];
-      return { n: d.blocks.reduce((k, b) => k + b.exercises.length, 0), words: document.querySelector('#home-overview .dc-hero .cm-weeks').textContent.trim() };
+      return { n: d.blocks.reduce((k, b) => k + b.exercises.length, 0), words: document.querySelector('#home-overview .dc-hero .hm-nsub').textContent.trim().split(' \u00b7 ')[0] };
     });
     t.check(`blocks: Home's card says "${home.n} exercises" (${w} px)`, home.words === home.n + ' exercises', home.words);
     t.check('blocks: …and never "blocks" or "movements"', !/block|movement/i.test(home.words), home.words);
@@ -55,15 +55,7 @@ async function qualities(browser) {
   for (const w of [390, 320]) {
     const { ctx, p } = await open(browser, { w });
     await p.waitForTimeout(700);
-    const lead = await p.evaluate(() => { const e = document.querySelector('#home-overview .dc-hero .dq-lead'); return e ? e.textContent.trim() : null; });
-    t.check(`qualities: Home's card says "Today builds:" before the quality names (${w} px)`, lead === 'Today builds:', String(lead));
-    const names = await p.evaluate(() => [...document.querySelectorAll('#home-overview .dc-hero .dq-chip')].map(c => c.textContent.trim()));
-    t.check('qualities: …the quality names are still the chips after it', names.length >= 1, names.join(' | '));
-    t.check('qualities: …and a chip still opens its sheet', await p.evaluate(async () => {
-      const c = document.querySelector('#home-overview .dc-hero .dq-chip'); if (!c) return false; c.click();
-      await new Promise(r => setTimeout(r, 200)); const ok = !!document.querySelector('#hist-overlay.visible .readiness-title'); document.getElementById('hist-overlay').classList.remove('visible'); return ok;
-    }));
-    await fits(p, '#home-overview .dc-hero .dq-lead', w, 'qualities: Home line');
+    // Redesign stage 2: Next up on Home is a picture card (no Quality Map on it); the Quality Map lives on the day's own head, checked below.
     await p.evaluate(() => openDayView('1'));
     await p.waitForTimeout(500);
     const lead2 = await p.evaluate(() => { const e = document.querySelector('#day-view-card .dq-lead'); return e ? e.textContent.trim() : null; });

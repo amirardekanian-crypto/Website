@@ -42,12 +42,12 @@ const state = p => p.evaluate(() => ({
   sub: (document.querySelector('#screen-plan .cyc-fin-s') || {}).textContent || null,
   wins: document.querySelectorAll('#screen-plan .cyc-card .cyc-win').length,
   cardOnHome: !!document.querySelector('#screen-home .cyc-card, #screen-home .home-cyc'),
-  bt: (document.querySelector('#home-week-wrap .bt-done .hrow-l') || {}).textContent || null,
-  btSub: (document.querySelector('#home-week-wrap .bt-done .hrow-q') || {}).textContent || null,
-  upnext: !!document.querySelector('.bt-next .road-row.is-next'),
+  bt: (document.querySelector('#home-week-wrap .hm-cc .hm-ck') || {}).textContent || null,
+  btSub: (document.querySelector('#home-week-wrap .hm-cc small') || {}).textContent || null,
+  upnext: !!document.querySelector('#screen-home .hm-stop'),
   building: /building it/i.test(document.getElementById('screen-home').innerText),
   home: document.getElementById('screen-home').innerText,
-  door: (document.querySelector('.bt-wa b') || {}).textContent || null,
+  door: (document.querySelector('#screen-home .hm-ask b') || {}).textContent || null,
   folded: document.getElementById('day-cards-wrap').classList.contains('bt-folded'),
   rep: !!document.getElementById('bt-rep'),
   weekSum: !!document.getElementById('home-week-sum'),
@@ -80,7 +80,7 @@ const state = p => p.evaluate(() => ({
     let s = await state(p);
     t.check('4 days past: Progress says Cycle complete and Finished once (the 5 weeks are on the Week row, not counted twice)', s.fin === 'Cycle complete' && /^Finished \d{1,2} [A-Za-z]{3}$/i.test(s.sub), JSON.stringify(s));
     t.check('4 days past: Home has the one door row, Cycle 2 complete, and no card', s.bt === 'Cycle 2 complete' && /^Finished \d{1,2} [A-Z][a-z]{2} · see it on Progress$/.test(s.btSub || '') && !s.cardOnHome, JSON.stringify(s));
-    const door = await p.evaluate(() => { document.querySelector('#home-week-wrap .bt-done').click(); return document.querySelector('.screen.active').id; });
+    const door = await p.evaluate(() => { document.querySelector('#home-week-wrap .hm-cc').click(); return document.querySelector('.screen.active').id; });
     t.check('4 days past: the door row opens Progress', door === 'screen-plan', door);
     await p.evaluate(() => goTo('home'));
     t.check('4 days past: the cycle\'s win is still on the card (on Progress)', s.wins === 1, s.wins);
@@ -94,12 +94,10 @@ const state = p => p.evaluate(() => ({
     t.check('Repeat a session unfolds the day cards', !s.folded && (await p.evaluate(() => document.getElementById('bt-rep').getAttribute('aria-expanded'))) === 'true', JSON.stringify(s));
     await p.evaluate(() => document.getElementById('bt-rep').click());
     t.check('a second tap folds them again', (await state(p)).folded);
-    // Home's Up next is the road's own row, closed: its head folds it open in place.
-    const shut = await p.evaluate(() => { const r = document.querySelector('.bt-next .road-row.is-next'); return { open: r.classList.contains('is-open'), exp: r.querySelector('.road-head').getAttribute('aria-expanded') }; });
-    await p.evaluate(() => document.querySelector('.bt-next .road-row.is-next .road-head').click());
-    const read = await p.evaluate(() => { const r = document.querySelector('.bt-next .road-row.is-next'); return { open: r.classList.contains('is-open'), exp: r.querySelector('.road-head').getAttribute('aria-expanded'),
-      home: document.getElementById('screen-home').classList.contains('active') }; });
-    t.check('Up next starts closed, and its row opens the next cycle in place, without leaving Home', !shut.open && shut.exp === 'false' && read.open && read.exp === 'true' && read.home, JSON.stringify([shut, read]));
+    // Home's Up next is a picture card (redesign stage 2): one tap opens Progress, where the road's row folds open.
+    const go = await p.evaluate(() => { document.querySelector('#screen-home .hm-stop').click(); return document.querySelector('.screen.active').id; });
+    t.check('Up next is a card, and a tap on it opens Progress', go === 'screen-plan', go);
+    await p.evaluate(() => goTo('home'));
     await p.evaluate(() => { startTimerNow('1'); paintWeek(); });
     s = await state(p);
     t.check('a session under way is never folded away (its card carries Resume)', !s.folded, JSON.stringify(s));

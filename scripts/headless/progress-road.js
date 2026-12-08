@@ -469,30 +469,26 @@ const toPlan = async p => { await p.evaluate(() => goTo('plan')); await p.waitFo
     await e.ctx.close();
   }
 
-  // ── 9. Home between cycles: the same Up next row, folded, in the gutter; the last cycle has none ──
+  // ── 9. Home between cycles (redesign stage 2): the finished-cycle card, Up next as a picture card, the one ask; the last cycle has no Up next ──
   {
     const { ctx, p } = await H.openProgram(browser, { prog: prog({ endsIn: -4 }), w: 390, h: 844 });
-    const h = await p.evaluate(() => { const n = document.querySelector('.bt-next'), r = n && n.querySelector('.road-row.is-next'), hd = r && r.querySelector('.road-head');
-      return { row: !!r, n: r && r.dataset.cycle, num: r && r.querySelector('.road-num').textContent, name: r && r.querySelector('.road-nm').textContent, line: r && r.querySelector('.road-ln').innerText.replace(/\s+/g, ' ').trim(), exp: hd && hd.getAttribute('aria-expanded'), ctl: hd && hd.getAttribute('aria-controls'),
-        old: !!(n && n.querySelector('.current-message, .cm-banner, .cm-toggle, .cm-pill')), left: n && Math.round(n.querySelector('.road').getBoundingClientRect().left), width: n && Math.round(n.querySelector('.road').getBoundingClientRect().width),
-        collide: document.querySelectorAll('#road-body-3').length, bodyId: !!document.getElementById('bt-road-body-3'), head: [...document.querySelectorAll('#home-week-wrap .home-section-title')].map(x => x.textContent.trim()).join('|'),
-        door: (document.querySelector('.bt-wa b') || {}).textContent, done: (document.querySelector('.bt-done .hrow-l') || {}).textContent, rep: !!document.getElementById('bt-rep') }; });
-    t.check('Home between cycles: Up next is the road\'s row for cycle 3 (numeral, name, 5 WEEKS · UP NEXT), closed', h.row && h.n === '3' && h.num === '3' && h.name === 'Power Translation' && h.line === '5 WEEKS · UP NEXT' && h.exp === 'false' && h.ctl === 'bt-road-body-3' && h.bodyId, JSON.stringify(h));
-    t.check('Home between cycles: no photo card is left (no banner, pill or Read more), the row is on the 20 px gutter, and Progress\'s ids are not repeated', !h.old && h.left === 20 && h.width === 350 && h.collide === 1, JSON.stringify([h.old, h.left, h.width, h.collide]));
-    t.check('Home between cycles: the rest is as it was (Cycle 2 complete door row, Ready for Cycle 3?, Repeat a session)', h.done === 'Cycle 2 complete' && h.door === 'Ready for Cycle 3?' && h.rep && /Up next/.test(h.head), JSON.stringify([h.done, h.door, h.rep, h.head]));
-    await p.click('.bt-next .road-head'); await p.waitForTimeout(450);
-    const o = await p.evaluate(() => ({ open: document.querySelector('.bt-next .road-row').classList.contains('is-open'), exp: document.querySelector('.bt-next .road-head').getAttribute('aria-expanded'), home: document.getElementById('screen-home').classList.contains('active'),
-      lead: document.querySelector('.bt-next .road-lead') && document.querySelector('.bt-next .road-lead').textContent, vis: !!(document.querySelector('.bt-next .road-lead') && document.querySelector('.bt-next .road-lead').getClientRects().length), h: Math.round(document.querySelector('.bt-next .road-body').getBoundingClientRect().height) }));
-    t.check('Home between cycles: the row folds open in place (the teaser shows) and Home stays Home', o.open && o.exp === 'true' && o.home && o.lead === 'Strength becomes court speed.' && o.vis && o.h > 60, JSON.stringify(o));
-    const hb = await p.evaluate(() => { const body = document.querySelector('.bt-next .road-in'); return { order: [...body.children].map(e => e.className.split(' ')[0] + (e.tagName === 'H3' ? ':' + e.textContent : '')).join(' | '),
-      tagline: (body.querySelector('.road-tagline') || {}).textContent, aims: [...body.querySelectorAll('.road-aims li')].map(li => li.textContent.replace(/\s+/g, ' ').trim()).join('|') }; });
-    t.check('Home between cycles: Up next opens on the tagline, The aims, then the teaser (the same body as on Progress)', hb.order === 'road-tagline | road-sec:The aims | road-aims | road-lead | road-paras' && hb.tagline === 'Turn strength into speed' && hb.aims === '1Convert strength into usable court speed.', JSON.stringify(hb));
-    await p.focus('.bt-next .road-head'); await p.keyboard.press('Enter'); await p.waitForTimeout(450);
-    t.check('Home between cycles: Enter folds it again', await p.evaluate(() => !document.querySelector('.bt-next .road-row').classList.contains('is-open') && document.querySelector('.bt-next .road-head').getAttribute('aria-expanded') === 'false'));
+    const h = await p.evaluate(() => { const n = document.querySelector('#screen-home .hm-stop');
+      return { card: !!n, pic: !!(n && n.querySelector('img.hm-img')), stop: n && n.querySelector('small').textContent.trim(), name: n && n.querySelector('b').textContent.trim(),
+        left: n && Math.round(n.getBoundingClientRect().left), width: n && Math.round(n.getBoundingClientRect().width),
+        old: !!document.querySelector('#screen-home .bt-next, #screen-home .road-row'), collide: document.querySelectorAll('#road-body-3').length,
+        head: [...document.querySelectorAll('#home-week-wrap .hm-h')].map(x => x.textContent.trim()).join('|'),
+        door: (document.querySelector('#screen-home .hm-ask b') || {}).textContent, done: (document.querySelector('#screen-home .hm-cc .hm-ck') || {}).textContent, rep: !!document.getElementById('bt-rep'),
+        msgs: document.querySelectorAll('#screen-home .hm-msg').length };
+    });
+    t.check('Home between cycles: Up next is a picture card for cycle 3 (its picture, "Stop 3", its name)', h.card && h.pic && h.stop === 'Stop 3' && h.name === 'Power Translation', JSON.stringify(h));
+    t.check('Home between cycles: the card is on the 20 px gutter, 350 wide, the road\'s fold is not repeated and Progress\'s ids are not repeated', !h.old && h.left === 20 && h.width === 350 && h.collide === 1, JSON.stringify([h.old, h.left, h.width, h.collide]));
+    t.check('Home between cycles: the rest (Cycle 2 complete card, Ready for Cycle 3?, ONE Message Amir button, Repeat a session)', h.done === 'Cycle 2 complete' && h.door === 'Ready for Cycle 3?' && h.msgs === 1 && h.rep && /Up next/.test(h.head), JSON.stringify([h.done, h.door, h.msgs, h.rep, h.head]));
+    await p.click('#screen-home .hm-stop'); await p.waitForTimeout(450);
+    t.check('Home between cycles: the Up next card opens Progress, where the road folds', await p.evaluate(() => document.getElementById('screen-plan').classList.contains('active')));
     t.check('no page errors (Home between)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
     const last = await H.openProgram(browser, { prog: prog({ endsIn: -4, idx: 4 }), w: 390, h: 844 });
-    t.check('Home on the last cycle past its end: no Up next row (nothing is next)', await last.p.evaluate(() => !document.querySelector('.bt-next') && !document.querySelector('#screen-home .road-row')));
+    t.check('Home on the last cycle past its end: no Up next card (nothing is next)', await last.p.evaluate(() => !document.querySelector('#screen-home .hm-stop') && !document.querySelector('#screen-home .road-row')));
     await last.ctx.close();
   }
 
@@ -535,8 +531,8 @@ const toPlan = async p => { await p.evaluate(() => goTo('plan')); await p.waitFo
       && document.getElementById('archive-title').scrollWidth <= document.getElementById('archive-title').clientWidth + 1; }, g), arch);
     await ctx.close();
     const bt = await H.openProgram(browser, { prog: prog({ endsIn: -4, name: LONG }), w, h, dark });
-    await bt.p.evaluate(() => document.querySelector('.bt-next .road-head').click()); await bt.p.waitForTimeout(500);
-    t.check(`${tag}: no sideways scroll on Home between cycles with Up next open, and its row is on the gutter`, (await sideways(bt.p)) <= 0 && await bt.p.evaluate(g => Math.round(document.querySelector('.bt-next .road').getBoundingClientRect().left) === g, g), await sideways(bt.p));
+    await bt.p.waitForTimeout(500);
+    t.check(`${tag}: no sideways scroll on Home between cycles, and the Up next card is on the gutter`, (await sideways(bt.p)) <= 0 && await bt.p.evaluate(g => Math.round(document.querySelector('.hm-stop').getBoundingClientRect().left) === g, g), await sideways(bt.p));
     if (w === 320 || (w === 390 && dark)) await shot(bt.p, `progress-road-home-between-${w}${dark ? '-dark' : ''}`);
     await bt.ctx.close();
   }

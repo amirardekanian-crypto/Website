@@ -25,7 +25,7 @@ async function open(browser, o) {
   return { ctx, p };
 }
 const row = p => p.evaluate(() => {
-  const w = document.querySelector('.hb-wrap[data-h="steps"]');
+  const w = (openHabSheet('steps'), document.querySelector('#hb-sheet .hb-wrap[data-h="steps"]'));
   return w && { mv: (w.querySelector('.hb-mv') || {}).textContent || '', now: (w.querySelector('.hb-now') || {}).textContent,
     val: window.AAHabits.valOf(window.AAHabits.TKEY(), 'steps') };
 });

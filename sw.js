@@ -749,7 +749,8 @@
 // v355: program.html and i18n-fa ?v=82 changed (2026-12-08, Players' words, Amir: "im ok with your picks"): the end-of-cycle ask (Inbox rows wa and wo, a sheet that opens once per cycle, the #words link) and Your words in the account.
 // v356: program.html, coach.html, habits-core.js (?v=4) and i18n-fa ?v=83 changed (2026-12-08, stage154, Amir: "fix the watch double count too"): Add activity asks Add to my steps / Already in my steps; an activity the watch already counted adds no steps (move_steps_credit(), moveCreditOf(), moveCreditOfC()).
 // v357: program.html changed (2026-12-08, redesign stage 1, "the ground"): the whole app changes colour, nothing moves. A cool page and white cards, ink as the main action, a colour for each tab's header, the floating tab bar, the five kinds' colours and the orange look-here accent. No words or places change.
-const CACHE = 'aap-v357';
+// v358: program.html and i18n-fa ?v=84 changed (2026-12-08, redesign stage 2, Home): Next up first as a picture card with one play button; the week as one line with its bar and weeks in a row; Amir's week note as a small bubble with Got it (one line once read); the other days as picture cards; habits as tiles three to a row; between cycles the finished cycle, the next stop and one Message Amir.
+const CACHE = 'aap-v358';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -796,7 +797,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=19',
-  '/assets/js/i18n-fa.js?v=83',
+  '/assets/js/i18n-fa.js?v=84',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

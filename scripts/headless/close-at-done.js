@@ -90,7 +90,7 @@ const state = (p, day) => p.evaluate(([day, SQ, E, O]) => {
     const home = await p.evaluate(() => document.getElementById('screen-home').innerText.replace(/\s+/g, ' '));
     C.check('Home after Done: no "In progress"', !/in progress/i.test(home), home.slice(0, 220));
     C.check('Home after Done: no Resume', !/\bresume\b/i.test(home), home.slice(0, 220));
-    C.check('Home after Done: Next up is Day 2', /next up\s*·?\s*day 2/i.test(home), home.slice(0, 220));
+    C.check('Home after Done: Next up is Day 2', /next up\W*(?:\w+\s+)?day 2/i.test(home), home.slice(0, 220));
     C.check('Day 2 is not in progress and counts nothing done', !d2.inProgress && d2.done === 0, JSON.stringify({ ip: d2.inProgress, done: d2.done }));
     C.check('Day 2\'s squat: no tick, no RPE, the weight is LAST (80)', d2.squat.every(s => !s.d && !s.r && !s.w) && d2.squat[0].lw === '80', JSON.stringify(d2.squat));
     C.check('Day 2\'s circuits carry no round rating', d2.engine.every(r => !r) && d2.old.every(r => !r), JSON.stringify([d2.engine, d2.old]));

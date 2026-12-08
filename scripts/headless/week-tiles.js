@@ -168,9 +168,9 @@ const isOpen = p => p.evaluate(() => document.getElementById('hist-overlay').cla
 
     // Home: Week 2 of 5, in the note's kicker (week 2 has a note)
     await p.evaluate(() => goTo('home')); await p.waitForTimeout(300);
-    const h2 = await p.evaluate(() => { const b = document.getElementById('home-week-door'); const r = b.getBoundingClientRect(); const k = b.closest('.wn-kick'); return { t: b.textContent.trim(), h: Math.round(r.height), w: Math.round(r.width), kick: !!k, sum: document.getElementById('home-week-sum').textContent }; });
-    C.check('Home (a week with a note): "Week 2 of 5" in the kicker, a 44 px target', /^Week 2 of 5\s*›$/.test(h2.t) && h2.h >= 44 && h2.kick, JSON.stringify(h2));
-    C.check('...and the count beside it is as it was', /of \d+ done|done/.test(h2.sum), h2.sum);
+    const h2 = await p.evaluate(() => { const b = document.getElementById('home-week-door'); const r = b.getBoundingClientRect(); const k = b.closest('.hm-wk'); return { t: b.textContent.trim(), h: Math.round(r.height), w: Math.round(r.width), kick: !!k, sum: document.getElementById('home-week-sum').textContent }; });
+    C.check('Home (a week with a note): "Week 2 of 5" beside the week count, a 44 px target', /^Week 2 of 5\s*›$/.test(h2.t) && h2.h >= 44 && h2.kick, JSON.stringify(h2));
+    C.check('...and the count beside it is as it was', /done|this week/i.test(h2.sum), h2.sum);
     await p.click('#home-week-door'); await p.waitForTimeout(400);
     const hs = await p.evaluate(sheetRead);
     C.check('Home\'s line opens this week\'s sheet', hs.open && /Week 2/.test(hs.eyebrow) && hs.name === 'Heavier week', JSON.stringify([hs.open, hs.eyebrow, hs.name]));
@@ -183,7 +183,7 @@ const isOpen = p => p.evaluate(() => document.getElementById('hist-overlay').cla
   // ── 2. Week 3 (no note): Home's line sits in the plain heading ──────────────────────────────────────────────────────────
   {
     const { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, prog: weekly(15), stub: lib });
-    const h3 = await p.evaluate(() => { const b = document.getElementById('home-week-door'); return b ? { t: b.textContent.trim(), h: Math.round(b.getBoundingClientRect().height), inHead: !!b.closest('.home-section-head'), title: !!document.querySelector('.home-section-title') } : null; });
+    const h3 = await p.evaluate(() => { const b = document.getElementById('home-week-door'); return b ? { t: b.textContent.trim(), h: Math.round(b.getBoundingClientRect().height), inHead: !!b.closest('.hm-wk'), title: !!document.querySelector('.hm-week') } : null; });
     C.check('Home (a week with no note): "Week 3 of 5" beside the This Week heading', h3 && /^Week 3 of 5\s*›$/.test(h3.t) && h3.inHead && h3.h >= 44, JSON.stringify(h3));
     await p.click('#home-week-door'); await p.waitForTimeout(400);
     const hs = await p.evaluate(sheetRead);

@@ -2,6 +2,30 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-08-new-home",
+      "at": "2026-12-08T18:30:00Z",
+      "en": {
+        "title": "Home is new",
+        "items": [
+          "Your next session comes first, with its picture and one play button.",
+          "Your week is one line and a small bar. Your other days are pictures you slide through.",
+          "My note for the week is a small bubble. Tap Got it and it folds to one line.",
+          "Your habits are tiles: one tap to add, tap the tile for the details."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "خانه تازه شد",
+        "items": [
+          "جلسهٔ بعدی اول میاد، با عکسش و یه دکمهٔ شروع.",
+          "هفته یه خط و یه نوار کوچیکه. روزهای دیگه عکس‌هایی‌ان که کنار می‌کشید.",
+          "یادداشت هفته‌ی من یه حباب کوچیکه. «متوجه شدم» رو بزنید، یه خط می‌شه.",
+          "عادت‌ها کاشی‌ان: با یه لمس اضافه کنید، روی کاشی بزنید برای جزئیات."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-08-new-colours",
       "at": "2026-12-08T16:00:00Z",
       "en": {

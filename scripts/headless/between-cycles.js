@@ -33,7 +33,7 @@ const seen = P => ({ _hl_seen: { ['cycle' + (P.currentCycleIndex + 1) + '|' + P.
     await p.waitForTimeout(600);
     const r = await p.evaluate(() => {
       const pick = document.querySelector('#screen-home .bt-pick');
-      const ask = document.querySelector('#screen-home .bt-wa a');
+      const ask = document.querySelector('#screen-home .hm-msg');
       return { pick: pick ? pick.innerText.replace(/\s+/g, ' ').trim() : null, href: ask ? decodeURIComponent(ask.href) : '', h: pick ? Math.round(pick.getBoundingClientRect().height) : 0 };
     });
     C.check('between cycles: one row offers the day trained least (Day 2), in words a stranger reads', !!r.pick && /^Day 2 · Upper Body/i.test(r.pick) && /The one you did least this cycle\. A good one to repeat\./.test(r.pick) && r.h >= 44, JSON.stringify(r));

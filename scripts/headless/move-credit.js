@@ -25,8 +25,11 @@ async function open(browser, o) {
   await p.waitForTimeout(900);
   return { ctx, p };
 }
+// A habit's numbers live in its sheet (redesign stage 2): open it, give the words time to be translated, read.
+const sheetText = async (p, id, sel) => { await p.evaluate(i => openHabSheet(i), id); await p.waitForTimeout(300);
+  return p.evaluate(([i, q]) => { const e = document.querySelector('#hb-sheet .hb-wrap[data-h="' + i + '"] ' + q); return e ? e.textContent : null; }, [id, sel]); };
 const row = p => p.evaluate(() => {
-  const w = document.querySelector('.hb-wrap[data-h="steps"]');
+  const w = (openHabSheet('steps'), document.querySelector('#hb-sheet .hb-wrap[data-h="steps"]'));
   return w && { sub: (w.querySelector('.hb-sub') || {}).textContent, mv: (w.querySelector('.hb-mv') || {}).textContent,
     now: (w.querySelector('.hb-now') || {}).textContent, done: !!w.querySelector('.hb-row.is-done'),
     val: window.AAHabits.valOf(window.AAHabits.TKEY(), 'steps') };
@@ -35,7 +38,7 @@ const row = p => p.evaluate(() => {
 // scores the same log through hab_log_credited()). A row that shows one number while another one counts is what Tara hit.
 const numbersMatch = p => p.evaluate(() => {
   const A = window.AAHabits, k = A.AKEY(), bad = [];
-  document.querySelectorAll('.hb-wrap[data-h]').forEach(w => {
+  A.rosterOn(k).forEach(h0 => { openHabSheet(h0.id); const w = document.querySelector('#hb-sheet .hb-wrap[data-h="' + h0.id + '"]'); if (!w) return;
     const hb = A.byId(w.dataset.h), b = w.querySelector('button.hb-now');
     if (!hb || hb.kind !== 'count' || !b) return;
     // 2026-11-24 (Amir: "it should go up, doesnt need to give xp"): Steps shows the activity's whole worth, so past its target the drawn
@@ -64,8 +67,8 @@ const numbersMatch = p => p.evaluate(() => {
     const r2 = await row(p);
     t.check('a + saves the typed number plus one step, never the credit', saved && saved.steps === 2500 && r2.now === '14,200' && r2.val === 12500
       && r2.mv === '2,500 walked + 11,700 from Tennis', JSON.stringify([saved, r2]));
-    await p.evaluate(() => habTypeOpen('steps'));
-    const typing = await p.evaluate(() => ({ box: (document.getElementById('hab-type-steps') || {}).value, mv: (document.querySelector('.hb-wrap[data-h="steps"] .hb-mv') || {}).textContent }));
+    await p.evaluate(() => { openHabSheet('steps'); habTypeOpen('steps'); });
+    const typing = await p.evaluate(() => ({ box: (document.getElementById('hab-type-steps') || {}).value, mv: ((openHabSheet('steps'), document.querySelector('#hb-sheet .hb-wrap[data-h="steps"] .hb-mv')) || {}).textContent }));
     t.check('typing opens on the walked steps and says what the tennis adds', typing.box === '2500' && typing.mv === 'Type the steps you walked. Tennis adds 11,700.', JSON.stringify(typing));
     await p.evaluate(() => { document.getElementById('hab-type-steps').value = '3000'; habTypeSave('steps'); });
     await p.waitForTimeout(200);
@@ -124,11 +127,11 @@ const numbersMatch = p => p.evaluate(() => {
     await p.reload(); await p.waitForTimeout(1500);
     await p.evaluate(() => { if (typeof loadFiveWeeks === 'function') loadFiveWeeks(); });
     await p.waitForTimeout(900);
-    const mv = await p.evaluate(() => (document.querySelector('.hb-wrap[data-h="steps"] .hb-mv') || {}).textContent);
+    const mv = await sheetText(p, 'steps', '.hb-mv');
     t.check('in Farsi the line reads in Farsi', /قدم پیاده/.test(mv || '') && /از تنیس/.test(mv || '') && !/walked/.test(mv || ''), mv);
-    await p.evaluate(() => habTypeOpen('steps'));
+    await p.evaluate(() => { openHabSheet('steps'); habTypeOpen('steps'); });
     await p.waitForTimeout(300);
-    const mv2 = await p.evaluate(() => (document.querySelector('.hb-wrap[data-h="steps"] .hb-mv') || {}).textContent);
+    const mv2 = await sheetText(p, 'steps', '.hb-mv');
     t.check('the typing line reads in Farsi too', /بنویس/.test(mv2 || '') && /تنیس/.test(mv2 || '') && !/Type the/.test(mv2 || ''), mv2);
     await ctx.close();
   }
@@ -139,16 +142,15 @@ const numbersMatch = p => p.evaluate(() => {
     const { ctx, p } = await H.openProgram(browser, { tz: 'UTC', seed: { _hab_cfg: CFG, _hab_log: { [T]: log } }, opts: {} });
     await p.evaluate(() => { localStorage.setItem('aa_lang', 'fa'); });
     await p.reload(); await p.waitForTimeout(1500);
-    const subs = await p.evaluate(() => ['steps', 'sleep', 'fuel', 'water'].map(id => {
-      const s = document.querySelector('.hb-wrap[data-h="' + id + '"] .hb-sub');
-      return id + ': ' + (s ? s.textContent : '«no row»');
-    }));
+    const subs = [];
+    for (const id of ['steps', 'sleep', 'fuel', 'water']) { const x = await sheetText(p, id, '.hb-sub'); subs.push(id + ': ' + (x == null ? '«no row»' : x)); }
     t.check('in Farsi every "to go" line is Farsi, unit and all (' + JSON.stringify(log) + ')',
       subs.every(s => /مونده/.test(s) && !/[A-Za-z]/.test(s.split(': ')[1])), JSON.stringify(subs));
     // 2026-11-23 (Amir: "make the big number farsi digits too"): the number on each row is in Persian digits; the typing box is not.
-    const nums = await p.evaluate(() => ['steps', 'sleep', 'fuel', 'water'].map(id => (document.querySelector('.hb-wrap[data-h="' + id + '"] .hb-now') || {}).textContent));
+    const nums = [];
+    for (const id of ['steps', 'sleep', 'fuel', 'water']) nums.push(await sheetText(p, id, '.hb-now'));
     t.check('in Farsi the big number on every row is in Persian digits', nums.every(n => n && /[۰-۹]/.test(n) && !/[0-9]/.test(n)), JSON.stringify(nums));
-    await p.evaluate(() => habTypeOpen('steps'));
+    await p.evaluate(() => { openHabSheet('steps'); habTypeOpen('steps'); });
     await p.waitForTimeout(300);
     const box = await p.evaluate(() => (document.getElementById('hab-type-steps') || {}).value);
     t.check('the typing box keeps the digits the athlete types', /^[0-9]+$/.test(box || ''), JSON.stringify(box));

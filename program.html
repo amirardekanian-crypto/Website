@@ -193,7 +193,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=83"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=84"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -258,6 +258,7 @@
     --ghost: #E7E7EE; --ghost-dk: #D6D7DF;
     /* the main action: black in light, near-white in dark. --fill, --mark, --btn, --tile and --yellow all follow it. */
     --act: #17171C; --act-on: #FFFFFF;
+    --voice: #17171C; --voice-ink: #FFFFFF;   /* Amir's voice: his week note. It does not invert like --act (dark: #2A2C35 with light text) */
     --fill: var(--act); --green-ink: #17171C; --mint: #C9CBD3;
     /* the "look here" accent (orange): a dot or a fill carrying INK text, and its text on the page / on a dark bar */
     --look: #FFA552; --look-ink: #B4460C;
@@ -304,6 +305,7 @@
     --ink: #F1F2F5; --grey: #A9ADB8; --ring: #6B6F7A; --num: #A9ADB8;
     --ghost: #2A2C35; --ghost-dk: #22242B;
     --act: #F1F2F5; --act-on: #17171C;
+    --voice: #2A2C35; --voice-ink: #F1F2F5;
     --green-ink: #F1F2F5; --look-ink: #FFB870; --steel: #A9AEFF; --danger: #FF6B6B; --on-danger: #17171C; --focus: #A9AEFF;
     --clay-hero: #2A2C35;
     --tint: rgba(241,242,245,.07); --prog-track: #2E3039; --ph: #8F93A0;
@@ -522,16 +524,6 @@
       0 8px 30px rgba(23,23,28,0.06),
       inset 0 0 24px rgba(23,23,28,0.02);
   }
-  .bt-sum { margin: -6px 24px 12px; font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--grey-text); }
-  .bt-wa { margin: 0 24px 26px; }
-  .bt-next + .bt-wa .wa-inline { margin-top: 14px; }
-  .bt-rep { display: flex; align-items: center; gap: 12px; width: calc(100% - 48px); margin: 0 24px 10px; padding: 12px 14px; min-height: 56px;
-    border-radius: 12px; background: var(--white); border: 1px solid var(--grey-mid); cursor: pointer; text-align: left; font: inherit; }
-  .bt-rep-i { width: 28px; height: 28px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--grey-card); color: var(--green-ink); }
-  .bt-rep-i svg { width: 16px; height: 16px; }
-  .bt-rep .dc-nm { flex: 1; }
-  .bt-rep-a { margin-left: auto; flex: none; color: var(--grey-text); font-size: var(--fs-title); line-height: 1; transition: transform .2s ease; }
-  .bt-rep[aria-expanded="true"] .bt-rep-a { transform: rotate(90deg); }
   #day-cards-wrap.bt-folded { display: none; }
   /* The base of a card (the day cards on Home and in the day view are .current-message too) */
   .current-message {
@@ -622,22 +614,10 @@
   /* The plan saved on this phone (REL-01, 2026-09-26): one banner under the greeting while this run shows the phone's copy (.plan-offline,
      .po-*: the banner look, the SHEETS AND NOTICES block). */
   /* Section header ("This Week") */
-  .home-section-head {
-    display: flex; align-items: baseline; justify-content: space-between;
-    gap: 12px; margin: 28px 24px 14px;
-  }
-  .home-section-title {
-    font-family: 'Barlow Condensed', sans-serif; font-weight: 900;
-    font-size: var(--fs-title); letter-spacing: 0.5px; text-transform: uppercase;
-    color: var(--grey-dark);
-  }
   /* ── HOME-02 (Amir, 2026-09-26): the small cycle line, done days as rows, the in-progress
      card, and habits / records / weight as one row each. ── */
   /* Home's day rows (.dc-row) and the door rows (.hrow): the HOME AND PROGRESS block at the end of this sheet. These two
      rules are the name and small line of Repeat a session (.bt-rep) only. */
-  .dc-nm { min-width: 0; font: 900 var(--fs-body)/1.1 'Barlow Condensed', sans-serif; text-transform: uppercase; color: var(--grey-dark); }
-  .dc-nm small { display: block; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; text-transform: none; color: var(--grey-text);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
   /* A session at the right moment (LIB-01, Amir 2026-09-27, pick C): Home offers one when the week is done, the
      finished card one after a sore check-in. Its kicker is clay because it asks the athlete to look (DS-01's
      "a banner that asks for something"); the rest is the row's grey. paintWeekSugg() / paintSoreSugg(). */
@@ -648,7 +628,6 @@
   .lib-sugg-q { font: 400 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--grey-dark); }
   .lib-sugg-q b { font-weight: 600; }
   .lib-sugg-a { margin-left: auto; flex: none; color: var(--grey-text); font-size: var(--fs-title); }
-  #home-sugg-wrap:not(:empty) { margin: 14px 24px 0; }
   /* Step 8 · First Serve (2026-10-24): the ring and the one line share the suggestion's frame; the sheet lists all five */
   .fs-slot { gap: 10px; padding: 8px 14px 8px 8px; cursor: default; }
   .fs-slot .cr-bt { border: 0; background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
@@ -684,10 +663,6 @@
   .lw-art .lib-sugg-k { color: var(--grey-text); }
   /* "2 of 3 sessions done this week" (HOME-01), from paintWeek(). */
   /* An unfinished day filed by itself (DATA-02, fileUnfinished()): one banner above This Week (.uf-*: the banner look, the SHEETS AND NOTICES block). */
-  .home-week-sum { font-family: 'Barlow', sans-serif; font-size: var(--fs-body); color: var(--grey-text);
-    margin: -6px 24px 12px; }
-  .home-week-sum:empty { display: none; }
-  .home-week-sum.all { color: var(--green-ink); font-weight: 600; }
   /* A week note, any week of a cycle (weekNoteHTML + cycles[n].weekNotes, 2026-09-26; any week 2026-10-11). FRONT PAGE
      (Amir, 2026-10-12: "lets go with A", from the three directions on the Week Note Lookbook): no box, no tint. In its
      week the note IS the This Week section on Home, and only there (never at the top of a session): a heavy rule, a
@@ -696,26 +671,7 @@
      photo. Every colour is a token, so dark mode needs no rules of its own. The headline stays at --fs-head: the day
      card's DAY 1 below it is 22px capitals, so the cover line never out-shouts the training. .week-note-first, -last
      and -week stay on the section (the legacy aliases and a numeric key) and carry no rules of their own. */
-  .wn { margin: 28px 24px 24px; font-family: 'Barlow', sans-serif; color: var(--grey-dark); }
-  .wn-kick { display: flex; align-items: baseline; gap: 12px; padding-top: 10px; border-top: 2px solid var(--grey-dark);
-    font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: .14em; text-transform: uppercase; }
-  .wn-name { min-width: 0; color: var(--grey-dark); }
-  .wn-count { margin-left: auto; color: var(--grey-text); letter-spacing: .08em; white-space: nowrap; }
-  .wn-count:empty { display: none; }
-  .wn-count.all { color: var(--green-ink); }
   /* A long week name ("Week 1 · Learn the moves") stays on one line; the door and the count go to the next row when they do not fit beside it,
-     instead of squeezing the name into three lines (the new-customer walk, 2026-12-07) */
-  .wn-kick { flex-wrap: wrap; row-gap: 6px; }
-  .wn-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .wn-hi { margin: 14px 0 0; font: 500 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--grey-text); }
-  .wn-head { margin: 12px 0 0; font: 900 var(--fs-head)/1.08 'Barlow Condensed', sans-serif; color: var(--grey-dark);
-    text-wrap: balance; overflow-wrap: break-word; }
-  .wn-hi + .wn-head, .wn-hi + .wn-lead { margin-top: 4px; }
-  .wn-head em { font-style: normal; color: var(--clay-big); }   /* 28 px, 900: big clay text keeps #C7552F */
-  .wn-stand { margin: 10px 0 0; font-size: var(--fs-lead); line-height: 1.45; text-wrap: pretty; }
-  .wn-lead { margin: 12px 0 0; font-size: var(--fs-lead); line-height: 1.5; text-wrap: pretty; }
-  .wn-dose { margin: 14px 0 0; font: 700 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: .1em; text-transform: uppercase; }
-  .wn-dose i { font-style: normal; color: var(--grey-text); margin: 0 4px; }
   /* Signed: his signature in green ink and his photo (the Coach tab's), on a hairline. No "your coach": it is his note. */
   .wn-sign { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 6px;
     border-top: 1px solid var(--grey-mid); }
@@ -777,7 +733,6 @@
   .global-account.is-hidden { display: none; }
   body[data-dark] .global-account { background: var(--yellow); border-color: rgba(255,255,255,0.35); }
   /* Home's day cards (Next up) and rows: the HOME AND PROGRESS block at the end of this sheet. */
-  body[data-dark] .home-section-title { color: #f0f0f0; }
 
   /* ── Current Program Header ── */
   #screen-home { background: var(--grey-bg); }
@@ -3026,10 +2981,6 @@
      a hairline above and below, a 4 px stripe in the colour that asks (grey: offline; clay: look here), the label in that colour in Space Mono
      capitals, the sentence in ink, one green condensed link with the chevron. Home's offline line and the filed-day card; it is full width,
      so each piece carries the gutter itself. */
-  #home-overview .plan-offline, #home-overview #home-unfinished-wrap .uf-card { display: grid; justify-items: start; gap: 6px; margin: 0 0 16px; padding: 16px var(--g) 6px; border: 0; border-radius: 0;
-    border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); background: var(--row); color: var(--ink); box-shadow: inset 4px 0 0 var(--ring); }
-  #home-overview .plan-offline[hidden] { display: none; }
-  #home-overview .plan-offline.is-ask, #home-overview #home-unfinished-wrap .uf-card { box-shadow: inset 4px 0 0 var(--clay-fill); }
   .po-k, .uf-k { font: 700 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; color: var(--grey); }
   .is-ask .po-k, .uf-k { color: var(--clay-ink); }
   .po-txt, .uf-s { margin: 0; font: 500 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
@@ -4928,64 +4879,24 @@
 
   /* 2. Home's greeting: one compact block. The time of day is the eyebrow (a green dot), the first name under it. 64 px stay free
      on the right for the account button. */
-  #home-overview .home-greet { display: block; margin: 0; padding: 18px 64px 14px var(--g); font: 900 var(--fs-head)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif;
-    letter-spacing: .5px; text-transform: uppercase; color: var(--ink); opacity: 0; transform: translateY(16px); animation: fadeInUp 0.6s ease 0.1s forwards; }
-  #home-overview .home-greet > span { display: block; color: inherit; }
-  #home-overview .home-greet .home-greet-hi { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font: 700 var(--fs-label)/1.2 'Space Mono', monospace;
-    letter-spacing: 2px; text-transform: uppercase; color: var(--grey); }
-  #home-overview .home-greet .home-greet-hi::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--green-ink); }
 
   /* 3. One gutter on Home: every piece starts at --g, not 24 px. */
-  #home-overview .home-section-head { margin: 24px var(--g) 12px; }
-  #home-overview .home-week-sum { margin: -4px var(--g) 12px; }
-  #home-overview .wn { margin: 24px var(--g) 22px; }
-  #home-overview #home-sugg-wrap:not(:empty) { margin: 14px var(--g) 0; }
-  #home-overview .bt-sum { margin: -6px var(--g) 12px; }
-  #home-overview .bt-wa { margin: 0 var(--g) 26px; }
-  #home-overview .bt-rep { width: calc(100% - 2 * var(--g)); margin: 0 var(--g) 10px; }
-  #home-overview #home-today-wrap:not(:empty) { margin-top: 20px; }
 
   /* ══ TODAY: THE DAY AS ONE CARD (2026-10-19, Amir picked direction B from three) ═════════════════════════
      The session and the habits are one list, because they are one day. It replaced AA Proof's door row and
      the iframe of AA Proof under it when that app was retired into this one. Drawn by paintTodayCard();
      every colour is the app's one set, every size a --fs- token, and the gutter is --g like every other
      piece of Home. A row is 48 px of tap target with a 24 px mark, which is the day screen's own hit size. */
-  #home-overview .today-card { width: calc(100% - 2 * var(--g)); margin: 0 var(--g); box-sizing: border-box;
-    border: 1px solid var(--hair); border-radius: 14px; background: var(--row); overflow: hidden; }
   /* Filling in an earlier day: the card takes the clay edge, so the screen can never quietly be about Saturday. */
-  #home-overview .today-card.is-past { border-color: var(--clay); }
   /* THE RING (2026-10-20, Amir picked direction A from three): the head is one object and one sentence. The ring is the DAY —
      a segment per habit on the roster, filling as each is ticked — and the level sits inside it, because Home's Career row
      (which said the level and nothing anyone could act on) went the same day. Under the state: the run, or the last thing
      left, named. Then the four days you may still fill in, and a › to the habits page, which Home could not reach at all. */
-  #home-overview .today-head { display: flex; align-items: flex-start; gap: 14px;
-    padding: 16px 12px 14px 16px; border-bottom: 1px solid var(--hair); }
-  #home-overview .today-ring { position: relative; flex: none; width: 84px; height: 84px; }
-  #home-overview .today-ring-go { appearance: none; -webkit-appearance: none; border: 0; padding: 0; margin: 0; background: none; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  #home-overview .today-ring svg { display: block; width: 84px; height: 84px; transform: rotate(-90deg); }
-  #home-overview .tr-seg { stroke: var(--prog-track); }
-  #home-overview .tr-on { stroke: var(--mark); }
   /* A disc behind the number, so the segments can never cross the word under it whatever the roster's length. */
   /* flex, not grid: a two-row grid STRETCHES its rows over the 84 px and the label lands a third of the way down the ring,
      across the stroke. Flex keeps the number and its label together in the middle, whatever either one measures. */
-  #home-overview .today-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-  #home-overview .today-mid::before { content: ''; position: absolute; width: 64px; height: 64px; border-radius: 50%; background: var(--row); }
-  #home-overview .today-mid b, #home-overview .today-mid span { position: relative; }
-  #home-overview .today-mid b { display: block; font: 900 var(--fs-head)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
-  #home-overview .today-mid span { display: block; margin-top: 1px; font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: .4px; text-transform: uppercase; color: var(--grey); }   /* --ring is the line round it; as words it was 3.8:1 light, 2.7:1 dark (Love All L6, 2026-10-24) */
-  #home-overview .today-b { flex: 1; min-width: 0; }
-  #home-overview .today-k { display: block; margin-bottom: 3px; font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 2px; text-transform: uppercase; color: var(--clay-ink); }
   /* "N to go" asks for something, so it stays clay; On target and Perfect are the good news, green. */
-  #home-overview .today-v { display: block; font: 900 var(--fs-head)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; text-transform: uppercase; }
-  #home-overview .today-v.is-togo { color: var(--clay-ink); }
-  #home-overview .today-v.is-ok { color: var(--green-ink); }
-  #home-overview .today-s { display: block; margin-top: 5px; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
-  #home-overview .today-go { flex: none; width: 32px; height: 32px; margin: -4px -4px 0 0; border: 0; border-radius: 99px; background: none;
-    color: var(--grey); font: 400 var(--fs-title)/1 'Barlow', sans-serif; cursor: pointer; }
-  #home-overview .today-go:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   /* 44 px to hit, round the 32 px button (Love All L5, 2026-10-24): an invisible box, the drawn size unchanged. */
-  #home-overview .today-go { position: relative; }
-  #home-overview .today-go::before { content: ''; position: absolute; inset: -6px; }
 
 
   /* ══ THE HABIT FIGURES AND THE WEEK (2026-10-19) ════════════════════════════════════════════════════════
@@ -5090,20 +5001,7 @@
   #screen-habits .hl-note { margin: 12px var(--g) 96px; font: 400 var(--fs-small)/1.5 'Barlow', sans-serif; color: var(--grey); }
 
   /* The backfill window, as four chips: today and the three days behind it. A dot means the day counts. */
-  #home-overview .hb-days { display: flex; gap: 5px; padding: 10px 0 0; }
-  #home-overview .hb-day { flex: 1; min-height: 34px; padding: 5px 2px; border: 1px solid var(--hair); border-radius: 8px;
-    background: var(--paper); color: var(--grey); font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; cursor: pointer; }
-  #home-overview .hb-day i { display: block; width: 6px; height: 6px; margin: 4px auto 0; border-radius: 99px; background: transparent; }
-  #home-overview .hb-day.is-ok i { background: var(--k-hab-f); }
-  #home-overview .hb-day.is-on { border-color: var(--fill); background: var(--fill); color: var(--act-on); }
-  #home-overview .hb-day.is-on.is-ok i { background: #fff; }
-  #home-overview .hb-day:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   /* 44 px high to hit, and as wide as the seven days allow (Love All L5, 2026-10-24): an invisible box, the drawn button unchanged. Sideways it takes
-     only 2.5 px, half the 5 px gap each, because seven buttons across 288 px cannot each own 44 and their areas must not overlap. */
-  #home-overview .hb-day { position: relative; }
-  #home-overview .hb-day::before { content: ''; position: absolute; inset: -4px -2.5px; }
-  #home-overview .hb-day:first-child::before { left: -8px; }   /* nothing beside the first one but the ring, 14 px away */
-  #home-overview .hb-wrap + .hb-wrap { border-top: 1px solid var(--hair); }
   /* What the tick just paid (2026-10-20): it rises off the row and goes. */
   .hb-wrap { position: relative; }
   .hb-pop { position: absolute; right: 14px; top: 8px; z-index: 3; pointer-events: none; white-space: nowrap;
@@ -5116,40 +5014,40 @@
   @keyframes habPopQuiet { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
   /* The row is a div holding two real buttons: the tap target, and the + beside it (a button inside a
      button is invalid, and the browser pulls it apart). */
-  #home-overview .hb-row { display: flex; align-items: center; gap: 8px; padding-right: 12px; }
-  #home-overview .hb-main { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 48px;
+  :is(#home-overview, #hb-sheet) .hb-row { display: flex; align-items: center; gap: 8px; padding-right: 12px; }
+  :is(#home-overview, #hb-sheet) .hb-main { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 48px;
     padding: 10px 4px 10px 16px; border: 0; background: transparent; text-align: left; cursor: pointer; color: var(--ink); font-family: inherit; }
-  #home-overview .hb-main:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-  #home-overview .hb-row.is-locked .hb-main { cursor: default; }
+  :is(#home-overview, #hb-sheet) .hb-main:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  :is(#home-overview, #hb-sheet) .hb-row.is-locked .hb-main { cursor: default; }
   /* THE CIRCLE IS THE TICK, AND IT CARRIES THE HABIT'S ICON (2026-10-20, Amir: "i liked the icons and how the bar under
      was like that ... you can create new icons"). AA Proof put each habit's emoji in a circle in its own colour; this is
      that object in this app's hand — the icon set the door rows use, at 21 px, the habit's colour on the rim and its tint
      inside, and the whole circle solid green with a tick the moment the day's target is met. ⚠️ The habit's colour LABELS
      a row, it is never an accent: the app still paints with one, and it is clay. */
-  #home-overview .hb-ic { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
+  :is(#home-overview, #hb-sheet) .hb-ic { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
     box-sizing: border-box; background: var(--hbg, var(--tint)); color: var(--hcol, var(--fill));
     box-shadow: inset 0 0 0 2px var(--hcol, var(--fill)); }
-  #home-overview .hb-ic svg { display: block; width: 21px; height: 21px; }
-  #home-overview .hb-row.is-done .hb-ic { background: var(--fill); color: var(--act-on); box-shadow: none; }
+  :is(#home-overview, #hb-sheet) .hb-ic svg { display: block; width: 21px; height: 21px; }
+  :is(#home-overview, #hb-sheet) .hb-row.is-done .hb-ic { background: var(--fill); color: var(--act-on); box-shadow: none; }
   /* Dark: the colour stays on the rim and the icon, where it labels the row; the pale tint behind it does not. A
      pastel disc on near-black is the brightest thing on the card, and a habit's row is not the loudest thing on Home. */
-  body[data-dark] #home-overview .hb-ic { background: transparent; }
-  body[data-dark] #home-overview .hb-row.is-done .hb-ic { background: var(--fill); }
-  #home-overview .hb-row.is-locked .hb-ic { opacity: .5; }
-  #home-overview .hb-row.is-locked.is-done .hb-ic { opacity: 1; }
+  body[data-dark] :is(#home-overview, #hb-sheet) .hb-ic { background: transparent; }
+  body[data-dark] :is(#home-overview, #hb-sheet) .hb-row.is-done .hb-ic { background: var(--fill); }
+  :is(#home-overview, #hb-sheet) .hb-row.is-locked .hb-ic { opacity: .5; }
+  :is(#home-overview, #hb-sheet) .hb-row.is-locked.is-done .hb-ic { opacity: 1; }
   /* The name, what is left, and the meter: one stack, so the row has a left edge and a right edge and nothing in between
      competes for the middle. */
-  #home-overview .hb-b { flex: 1; min-width: 0; display: grid; gap: 1px; }
-  #home-overview .hb-name { min-width: 0; font: 600 var(--fs-field)/1.25 'Barlow', sans-serif; }
-  #home-overview .hb-row.is-done .hb-name { color: var(--grey); }
-  #home-overview .hb-mv { color: var(--ink); }   /* stage121: what Court Log added to Steps */
+  :is(#home-overview, #hb-sheet) .hb-b { flex: 1; min-width: 0; display: grid; gap: 1px; }
+  :is(#home-overview, #hb-sheet) .hb-name { min-width: 0; font: 600 var(--fs-field)/1.25 'Barlow', sans-serif; }
+  :is(#home-overview, #hb-sheet) .hb-row.is-done .hb-name { color: var(--grey); }
+  :is(#home-overview, #hb-sheet) .hb-mv { color: var(--ink); }   /* stage121: what Court Log added to Steps */
   /* 2026-11-23: "2,000 walked + 7,000 from Tennis" is longer than one line at 390 px, and an ellipsis cut off the very word that says
      where the steps came from. It wraps instead (two classes, so it outranks .hb-sub's nowrap below). */
-  #home-overview .hb-sub.hb-mv { white-space: normal; overflow: visible; }
+  :is(#home-overview, #hb-sheet) .hb-sub.hb-mv { white-space: normal; overflow: visible; }
   /* #126 Played today?: the row under Steps, the clay rim for "not done yet", one green button, two quiet links under it. */
   #home-overview .pt-main { cursor: default; }
   #home-overview .pt-wrap .hb-ic { background: transparent; color: var(--clay); box-shadow: inset 0 0 0 2px var(--clay); }
-  #home-overview .hb-sub.pt-sub { white-space: normal; overflow: visible; }
+  :is(#home-overview, #hb-sheet) .hb-sub.pt-sub { white-space: normal; overflow: visible; }
   #home-overview .pt-yes { flex: none; min-height: 36px; padding: 0 14px; border: 0; border-radius: 99px; background: var(--fill); color: var(--act-on);
     font: 600 var(--fs-small)/1 'Barlow', sans-serif; cursor: pointer; }
   #home-overview .pt-yes:disabled { opacity: .6; cursor: default; }
@@ -5158,61 +5056,57 @@
   #home-overview .pt-more button { border: 0; background: none; padding: 4px 0; color: var(--grey); font: 500 var(--fs-small)/1.2 'Barlow', sans-serif;
     cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   @media (max-width: 360px) { #home-overview .pt-more { padding-left: 58px; } }
-  #home-overview .hb-sub { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey);
+  :is(#home-overview, #hb-sheet) .hb-sub { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* ONE PIP PER STEP, NEVER A STRAIGHT BAR (Amir, on water and protein: "its not a straight bar"). The meter counts the
      same unit the + adds, so eight glasses is eight pips and one tap fills one — which a 0–100% bar could never say.
      Capped at 20, or 10,000 steps is a comb; the leading part-pip keeps part-way progress visible at any cap. It came
      back with the icons on 2026-10-20: the straight 54 px bar it replaces had been cut eight days earlier for taking
      the name's room and saying nothing with it. */
-  #home-overview .hb-bar { display: flex; gap: 3px; height: 6px; margin-top: 4px; }
-  #home-overview .hb-bar i { flex: 1; min-width: 2px; border-radius: 99px; background: var(--prog-track); }
-  #home-overview .hb-bar i.on { background: var(--hcol, var(--fill)); }
-  #home-overview .hb-bar i.part { background: var(--hcol, var(--fill)); opacity: .4; }
+  :is(#home-overview, #hb-sheet) .hb-bar { display: flex; gap: 3px; height: 6px; margin-top: 4px; }
+  :is(#home-overview, #hb-sheet) .hb-bar i { flex: 1; min-width: 2px; border-radius: 99px; background: var(--prog-track); }
+  :is(#home-overview, #hb-sheet) .hb-bar i.on { background: var(--hcol, var(--fill)); }
+  :is(#home-overview, #hb-sheet) .hb-bar i.part { background: var(--hcol, var(--fill)); opacity: .4; }
   /* − and + (2026-10-20): one pill holding two buttons, so the pair reads as one control and the row keeps its name.
      34 px of ink inside a 44 px tap target (the padding is the target), and a held button stays pressed while it repeats. */
-  #home-overview .hb-steps { flex: none; display: flex; align-items: center; gap: 2px; }
+  :is(#home-overview, #hb-sheet) .hb-steps { flex: none; display: flex; align-items: center; gap: 2px; }
   /* The number between them, in the row's own figures: 44 px wide so 7.5 and 10,000 leave the buttons where they are. */
-  #home-overview .hb-now { flex: none; min-width: 48px; height: 44px; padding: 0 2px; margin: 0; border: 0; border-radius: 10px; background: none;
+  :is(#home-overview, #hb-sheet) .hb-now { flex: none; min-width: 48px; height: 44px; padding: 0 2px; margin: 0; border: 0; border-radius: 10px; background: none;
     text-align: center; font: 700 var(--fs-field)/1 'Barlow', sans-serif;
     font-variant-numeric: tabular-nums; color: var(--ink); cursor: text; }
-  #home-overview .hb-now:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-  #home-overview input.hb-type { width: 72px; min-width: 72px; box-sizing: border-box; border: 1.5px solid var(--fill); background: var(--paper); outline: none; font-size: var(--fs-field); }
-  #home-overview .hb-now.is-done { color: var(--green-ink); }
+  :is(#home-overview, #hb-sheet) .hb-now:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  :is(#home-overview, #hb-sheet) input.hb-type { width: 72px; min-width: 72px; box-sizing: border-box; border: 1.5px solid var(--fill); background: var(--paper); outline: none; font-size: var(--fs-field); }
+  :is(#home-overview, #hb-sheet) .hb-now.is-done { color: var(--green-ink); }
   /* The narrowest phone: the pair keeps its 34 px targets and the row buys the space back from the gaps, so
      "Sleep 7.5+ hours" still gets one line. */
   @media (max-width: 359px) {
-    #home-overview .hb-main { gap: 8px; padding-left: 12px; }
-    #home-overview .hb-now { min-width: 36px; }
-    #home-overview .hb-row { gap: 4px; padding-right: 8px; }
-    #home-overview .hb-ic { width: 38px; height: 38px; }
-    #home-overview .hb-ic svg { width: 19px; height: 19px; }
+    :is(#home-overview, #hb-sheet) .hb-main { gap: 8px; padding-left: 12px; }
+    :is(#home-overview, #hb-sheet) .hb-now { min-width: 36px; }
+    :is(#home-overview, #hb-sheet) .hb-row { gap: 4px; padding-right: 8px; }
+    :is(#home-overview, #hb-sheet) .hb-ic { width: 38px; height: 38px; }
+    :is(#home-overview, #hb-sheet) .hb-ic svg { width: 19px; height: 19px; }
   }
-  #home-overview .hb-step { flex: none; width: 34px; height: 34px; margin: 5px 0; border-radius: 99px; border: 1.5px solid var(--hair);
+  :is(#home-overview, #hb-sheet) .hb-step { flex: none; width: 34px; height: 34px; margin: 5px 0; border-radius: 99px; border: 1.5px solid var(--hair);
     background: var(--paper); color: var(--green-ink); font: 600 var(--fs-lead)/1 'Barlow', sans-serif; cursor: pointer;
     touch-action: none; -webkit-user-select: none; user-select: none; }
-  #home-overview .hb-step:disabled { color: var(--grey); opacity: .45; cursor: default; }
-  #home-overview .hb-step:not(:disabled):active { border-color: var(--fill); background: var(--tint); }
-  #home-overview .hb-step:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  :is(#home-overview, #hb-sheet) .hb-step:disabled { color: var(--grey); opacity: .45; cursor: default; }
+  :is(#home-overview, #hb-sheet) .hb-step:not(:disabled):active { border-color: var(--fill); background: var(--tint); }
+  :is(#home-overview, #hb-sheet) .hb-step:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   /* 44 px to hit round the 34 px ring (Love All L5, 2026-10-24): an invisible box, the drawn size unchanged. */
-  #home-overview .hb-step { position: relative; }
-  #home-overview .hb-step::before { content: ''; position: absolute; inset: -5px; }
+  :is(#home-overview, #hb-sheet) .hb-step { position: relative; }
+  :is(#home-overview, #hb-sheet) .hb-step::before { content: ''; position: absolute; inset: -5px; }
 
   /* The number row, under its habit, prefilled with the target: a full day is two taps, a real number three. */
-  #home-overview .hb-edit { display: flex; align-items: center; gap: 8px; padding: 0 16px 12px; }
-  #home-overview .hb-field { flex: 1; display: flex; align-items: baseline; gap: 8px; min-width: 0;
+  :is(#home-overview, #hb-sheet) .hb-edit { display: flex; align-items: center; gap: 8px; padding: 0 16px 12px; }
+  :is(#home-overview, #hb-sheet) .hb-field { flex: 1; display: flex; align-items: baseline; gap: 8px; min-width: 0;
     border: 1.5px solid var(--fill); border-radius: 10px; padding: 8px 12px; background: var(--row); }
-  #home-overview .hb-field input { flex: 1; min-width: 0; width: 100%; border: 0; outline: none; background: transparent;
+  :is(#home-overview, #hb-sheet) .hb-field input { flex: 1; min-width: 0; width: 100%; border: 0; outline: none; background: transparent;
     color: var(--ink); padding: 0; font: 700 var(--fs-field)/1.2 'Barlow', sans-serif; }
-  #home-overview .hb-field span { flex: none; font: 600 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; color: var(--grey); }
-  #home-overview .hb-save { flex: none; height: 40px; padding: 0 18px; border: 0; border-radius: 99px; background: var(--fill);
+  :is(#home-overview, #hb-sheet) .hb-field span { flex: none; font: 600 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; color: var(--grey); }
+  :is(#home-overview, #hb-sheet) .hb-save { flex: none; height: 40px; padding: 0 18px; border: 0; border-radius: 99px; background: var(--fill);
     color: var(--act-on); font: 700 var(--fs-body)/1 'Barlow', sans-serif; cursor: pointer; }
 
   /* The one line that says what to do now. No button: its job is to be read. */
-  #home-overview .today-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
-    padding: 11px 16px 13px; border-top: 1px solid var(--hair); background: var(--paper); }
-  #home-overview .today-nudge { flex: 1; min-width: 0; font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--ink); }
-  #home-overview .today-streak { flex: none; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); white-space: nowrap; }
 
   /* THE FIRST SCREEN: what is tracked, said before anything is scored. The only place the app makes a deal
      with the athlete before it starts marking them (AA Proof's onboarding, which came across with the habits). */
@@ -5226,27 +5120,14 @@
   #home-overview .hs-go { width: calc(100% - 32px); margin: 14px 16px 0; min-height: 48px; border: 1.5px solid var(--green-ink); border-radius: 99px;
     background: transparent; color: var(--green-ink); font: 700 var(--fs-body)/1 'Barlow', sans-serif; cursor: pointer; }   /* quiet (Amir, 2026-12-06): Next up's Open Day is Home's one solid green */
   /* Hold Serve's row (paintHold()) leads the rows under the week: it takes the 20 px, Today's card sits under it. */
-  #home-overview #home-hold-wrap:not(:empty) { margin-top: 20px; }
   /* The Career row (paintCareer(), Career Mode phase 2) leads them once the XP switch is on: it takes the 20 px, the rows under it 10. */
-  #home-overview #home-career-wrap:not(:empty) { margin-top: 20px; }
-  #home-overview #home-career-wrap:not(:empty) + #home-hold-wrap:not(:empty) { margin-top: 0; }
 
   /* its level bar: a 3 px line along the row's foot, green filling toward the next level (never clay: it asks for nothing) */
   /* Career Mode phase 3 (careerRowHTML()): the four numbers and the nearest goal, each its own line under the level (two rows at most at 320 px) */
   /* Career Mode round 5 (the Scorecard, Amir 2026-10-19): New from Amir leads the rows under the week while his line is unread. His photo
      with a clay dot, the label in clay: the one clay thing on Home until it is read (DS-01). */
-  #home-overview #home-note-wrap:not(:empty) { margin-top: 20px; }
-  #home-overview #home-note-wrap:not(:empty) + #home-career-wrap:not(:empty) { margin-top: 0; }
   /* not .note-row: that class is the exercise card's Note. It carries no figure, so the shared rule would make it a 16 px
      headline and triple the clay on Home; clay is for what asks the athlete to act (DS-01), so this row keeps the quiet size. */
-  #home-overview .from-amir .hrow-l { font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--clay-ink); text-wrap: normal; }
-  #home-overview .note-av { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--fill);
-    color: var(--act-on); font: 700 var(--fs-label)/1 'Barlow', sans-serif; }
-  #home-overview .note-av i { font-style: normal; }
-  #home-overview .note-av img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-  #home-overview .note-av::after { content: ''; position: absolute; right: -2px; top: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--clay); border: 2px solid var(--row); }
-  #home-overview .note-q { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: italic 400 var(--fs-body)/1.35 'Barlow', sans-serif;
-    color: var(--ink); quotes: "\201C" "\201D"; }
   /* Progress → Your numbers (careerCardHTML()): one white card, the level and its bar on top, the four numbers 2 × 2 with the next mark and a
      small bar each; the month's goal as a door-row-like line under it; then Your moments as paper rows (momentsHTML()). Green and grey only:
      nothing here asks for anything. */
@@ -5610,64 +5491,12 @@
      (luminosity at .7, masked from the left), a scrim to the cover's last colour, "● NEXT UP · DAY 1" in Space Mono with a mint
      dot, the day's name in Barlow Condensed capitals, what it builds as tiles, and the green button. The card has no fixed
      height and no aspect ratio: it grows with its text, so the name is never clipped. */
-  #home-overview .dc-hero { margin: 4px var(--g) 10px; padding: 0; border: 0; border-radius: 16px; background: var(--hero); color: #fff; box-shadow: none; overflow: hidden; }
-  #home-overview .dc-hero:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  #home-overview .dc-hero .cm-banner { display: block; position: relative; isolation: isolate; overflow: hidden; width: 100%; aspect-ratio: auto;
-    min-height: 0; max-height: none; border-radius: 0; background: var(--hero); color: #fff; }
-  #home-overview .dc-hero .cm-banner-img { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; object-position: 84% 58%;
-    background: transparent; mix-blend-mode: luminosity; opacity: .5; pointer-events: none;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.2) 28%, #000 70%);
-            mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.2) 28%, #000 70%); }
-  #home-overview .dc-hero .cm-banner-scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    background: linear-gradient(180deg, transparent 30%, var(--hero-end-a) 78%, var(--hero-end) 100%); }
-  #home-overview .dc-hero .cm-banner-caption { position: relative; z-index: 2; width: auto; align-self: auto; padding: 56px var(--g) 20px; }
-  #home-overview .dc-hero .cm-name { display: flex; align-items: center; gap: 8px; margin: 0; font: 700 var(--fs-label)/1.2 'Space Mono', monospace;
-    letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,.84); }
-  #home-overview .dc-hero .cm-name::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--k-hab-f); }
-  #home-overview .dc-hero .day-card-name { margin: 10px 0 0; max-width: 330px;
-    font: 900 clamp(28px, 8.4vw, 36px)/.96 'Barlow Condensed', 'AA Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif-condensed, sans-serif;   /* display: the suggested day's name, 28 to 36 px */
-    letter-spacing: .3px; text-transform: uppercase; color: #fff; text-wrap: balance; overflow-wrap: normal; word-break: normal; hyphens: manual; }
-  #home-overview .dc-hero .cm-weeks { margin: 10px 0 0; padding: 0; font: 400 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: 1px;
-    text-transform: uppercase; color: rgba(255,255,255,.7); }
-  #home-overview .dc-hero .dq-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-  #home-overview .dc-hero .dq-row:empty { display: none; }
-  #home-overview .dc-hero .dq-chip { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px 0 14px; border: 0;
-    border-radius: 10px; cursor: pointer; font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1.2px; text-transform: uppercase;
-    color: #fff; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  #home-overview .dc-hero .dq-chip::after { content: '\203A'; margin-top: -2px; font: 500 var(--fs-lead)/1 'Barlow', sans-serif; opacity: .6; }
-  #home-overview .dc-hero .dq-chip.main { background: #fff; color: #17171C; box-shadow: none; }
-  #home-overview .dc-hero .dq-chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   /* a session under way: where it is, and its clock (paintLiveClocks() ticks .dc-clock) */
-  #home-overview .dc-hero .dc-prog { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; font: 700 var(--fs-label)/1.2 'Space Mono', monospace;
-    letter-spacing: 1.2px; text-transform: uppercase; color: rgba(255,255,255,.84); font-variant-numeric: tabular-nums; }
-  #home-overview .dc-hero .dc-clock { color: var(--mint); }
   /* the button: the cover's Start (the lighter green and a light ring), full width of the caption. Green, never clay. */
-  #home-overview .dc-hero .dc-go { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 18px; padding: 0 14px;
-    border: 0; border-radius: 8px; cursor: pointer; white-space: nowrap; color: #fff; background: var(--tile-on-green);
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), 0 10px 22px -10px rgba(0,0,0,.6);
-    font: 700 var(--fs-lead)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; transition: transform 0.1s; }
-  #home-overview .dc-hero .dc-go:active { transform: scale(0.98); }
-  #home-overview .dc-hero .dc-go:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   /* ▶ drawn in mint: the glyph renders as a colour emoji on some phones, so its text moves out of the box (as the session bar's Start does) */
-  #home-overview .dc-hero .dc-g { position: relative; flex: none; display: inline-block; width: 10px; height: 12px; color: var(--mint); }
-  #home-overview .dc-hero .dc-g .play-mk { position: absolute; left: 0; top: 0; display: block; }
 
   /* 5. The rest of the week: rows on the paper. A hairline between rows (not above the first), no box. The day's number is the
      outlined numeral (Barlow Condensed 900, 32 px, a green outline) and goes solid green once the day is done. */
-  #home-overview .dc-list { margin: 6px var(--g) 0; }
-  #home-overview .dc-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; column-gap: 10px; min-height: 64px; margin: 0; padding: 10px 0;
-    border: 0; border-radius: 0; background: transparent; cursor: pointer; }
-  #home-overview .dc-row + .dc-row { border-top: 1px solid var(--hair); }
-  #home-overview .dc-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-  #home-overview .dc-row:active { background: rgba(23,23,28,.05); }
-  #home-overview .dc-num { font: 900 32px/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif;   /* display: the day's number, P24 as the exercise numerals on the training day */
-    color: transparent; -webkit-text-stroke: 1.5px var(--green-ink); paint-order: stroke fill; font-variant-numeric: tabular-nums; }
-  #home-overview .dc-row.is-done .dc-num { color: var(--green-ink); }
-  #home-overview .dc-row .dc-nm { display: block; min-width: 0; font: 600 var(--fs-lead)/1.2 'Barlow', sans-serif; text-transform: none; color: var(--ink); text-wrap: balance; }
-  #home-overview .dc-row .dc-nm small { display: block; margin-top: 3px; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
-  #home-overview .dc-row.is-done .dc-nm { font-size: var(--fs-body); color: var(--grey); }
-  #home-overview .dc-row .dc-st { text-align: right; font: 700 var(--fs-label)/1 'Barlow Condensed', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--green-ink); }
-  #home-overview .dc-row .dc-ar { text-align: right; font: 600 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
 
   /* 6. The door rows: the About sheet's "Your history" row. White, rounded 12, a 1 px edge, a 22 px green line icon, a green Space
      Mono label over one line, a grey ›. One look with or without data (.quiet only changes the words). No dark fill, no dashes. */
@@ -5747,7 +5576,7 @@
      fade (written for the mirrored picture) then falls on the right, under the words. */
   html.is-fa .art-flip, html[dir="rtl"] .art-flip { transform: none; }
   .cyc-img.art-flip, .pb-img.art-flip { -webkit-mask-image: linear-gradient(270deg, transparent 0%, rgba(0,0,0,.16) 40%, #000 82%); mask-image: linear-gradient(270deg, transparent 0%, rgba(0,0,0,.16) 40%, #000 82%); }
-  #day-view-card .cm-banner-img.art-flip, #home-overview .dc-hero .cm-banner-img.art-flip { -webkit-mask-image: linear-gradient(270deg, transparent 0%, rgba(0,0,0,.2) 28%, #000 70%); mask-image: linear-gradient(270deg, transparent 0%, rgba(0,0,0,.2) 28%, #000 70%); }
+  #day-view-card .cm-banner-img.art-flip { -webkit-mask-image: linear-gradient(270deg, transparent 0%, rgba(0,0,0,.2) 28%, #000 70%); mask-image: linear-gradient(270deg, transparent 0%, rgba(0,0,0,.2) 28%, #000 70%); }
   /* A sheet's head (week page, start page, test guide...) with a picture: the picture and its scrim under the words, the same graded look as the This cycle cover. */
   .ax-hero.has-pic { isolation: isolate; overflow: hidden; }
   .ax-hero.has-pic > :not(.cyc-img):not(.cyc-scrim) { position: relative; z-index: 2; }
@@ -6059,10 +5888,6 @@
   .yy-vo2 { font: 900 44px/1 'Barlow Condensed', sans-serif; }
   .yy-unit { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: rgba(255,255,255,.7); }
   /* EXTRAS, IF YOU WANT (PLAN-05; homeDaysHTML()): the optional days after the plan's, under a small heading and the week's guide, each numeral a "+". */
-  #home-overview .dc-extras { margin-top: 22px; }
-  #home-overview .dc-x-h { margin: 0 0 4px; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
-  #home-overview .dc-x-g { margin: 0 0 8px; font-size: var(--fs-small); line-height: 1.4; color: var(--grey); }
-  #home-overview .dc-num.dc-plus { -webkit-text-stroke-color: var(--ring); }
   /* A CHOICE OF LIFT (SESS-08; altLineHTML(), altSegHTML()): "or X" under the closed card's numbers, the two-way switch at the top of the open card. */
   .ex-or { margin-top: 3px; font-size: var(--fs-small); line-height: 1.3; color: var(--grey); }
   .ex-or b { font-weight: 600; color: var(--ink); }
@@ -6110,7 +5935,6 @@
   .wk-tile.is-lock small { display: inline-flex; align-items: center; justify-content: center; }
   .lz-row.is-lock .sr-name, .ts-row.is-lock b { color: var(--grey); }
   .ts-a:has(.cd-lock) { display: inline-flex; align-items: center; }
-  #home-overview .dc-row .dc-ar:has(.cd-lock) { display: flex; justify-content: flex-end; }
   .hrow-a:has(.cd-lock) { display: inline-flex; align-items: center; }
   .cd-count { margin: -4px var(--g, 16px) 12px; font: 700 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
   .cs-band .cd-count { margin: 0 0 12px; }
@@ -6128,8 +5952,6 @@
   .gr-a { flex: none; color: var(--grey-text); font-size: var(--fs-title); line-height: 1; }
   .gr-row:focus-visible, .gr-day:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   /* Home before the start (Amir, 2026-12-06: "Build A", the cover): block 1's cover in Next up's own parts (.dc-hero), its button starts the run, the link under it opens the start page */
-  #home-overview .gr-before .cm-banner-caption { padding-top: 132px; }   /* room for the picture: it is the screen's one picture before the start */
-  #home-overview .gr-before .cm-weeks { font: 500 var(--fs-body)/1.45 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; text-wrap: pretty; }
   .gr-before .gr-run-err { margin: 10px 0 0; color: #fff; font-size: var(--fs-small); }
   .gr-before-link { display: flex; justify-content: center; width: 100%; min-height: 44px; align-items: center; }
   .gr-link { margin-top: 4px; }
@@ -6154,8 +5976,6 @@
   .wk-home { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -14px 0; padding: 0 4px; border: 0; background: none; cursor: pointer; -webkit-appearance: none; appearance: none;
     font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--green-ink); white-space: nowrap; }
   .wk-home:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-  .wn-kick .wk-home { margin: -14px 0 -14px auto; }
-  .wn-kick .wk-home ~ .wn-count { margin-left: 0; }
   /* The week sheet (openWeekSheet()): the About sheet's green top, then one band per day. What changed from the week before is green. */
   .wk-hero .ax-eyebrow span { display: inline; }
   .wk-hero .ax-name { margin-top: 10px; }
@@ -6235,7 +6055,6 @@
   .road-door .hrow.road-why-door { margin: 0; }
   .road-why-door .hrow-l { text-wrap: balance; }   /* on the narrowest phone the label breaks in two even halves, never one word on a line of its own */
   .road-why-door .hrow-q { font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; }   /* this door sits inside the cycle card, under fold rows whose second line is 13 px: "7 reasons" matches them (every other .hrow-q is a sentence and keeps 15 px) */
-  .bt-next { margin: 0 0 4px; }   /* Home between cycles: the road's one row, on the gutter (.road) */
 
   /* 3. The archive (a finished cycle's days, read only): a compact cover as the training day's, then each day as a block title (the
      .prog-sec look) and its exercises as paper rows with the outlined numeral. ← is the day cover's glass button. Nothing to tick. */
@@ -7293,6 +7112,217 @@
   :where(#day-view) .complete-crew .hrow-q, :where(#day-view) .complete-share .hrow-q { font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--ink); }   /* as the WhatsApp row above it */
   :where(#day-view) .complete-crew .hrow-a, :where(#day-view) .complete-share .hrow-a { flex: none; font: 600 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
 
+  /* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+     HOME, REDESIGN STAGE 2 (Amir, 2026-12-08; Content/redesign/02-build-rules.md §3). Top to bottom: the greeting · Next up (one picture
+     card) · the week in one line and Amir's note · First Serve and the week's suggestion · Other days (a sideways row of picture cards) ·
+     New from Amir and Amir asks · Your day (the habit tiles). Between cycles the week's place holds the between-cycles page (hm-cc).
+     Colour: the five training kinds (.hk-str, .hk-pow, .hk-cond, .hk-rec, .hk-hab give --kf fill, --kt text, --kb tint), the one black main
+     action (--act), cards white on the paper with --sh. Nothing under 12 px (the --fs-* tokens); spacing 4, 8, 12, 16, 24; sentence case.
+     Logical properties throughout, so Farsi mirrors without a rule of its own. ═══════════════════════════════════════════════════════════════════════════════ */
+  .hk-str { --kf: var(--k-str-f); --kt: var(--k-str-t); --kb: var(--k-str-tint); }
+  .hk-pow { --kf: var(--k-pow-f); --kt: var(--k-pow-t); --kb: var(--k-pow-tint); }
+  .hk-cond { --kf: var(--k-cond-f); --kt: var(--k-cond-t); --kb: var(--k-cond-tint); }
+  .hk-rec { --kf: var(--k-rec-f); --kt: var(--k-rec-t); --kb: var(--k-rec-tint); }
+  .hk-hab { --kf: var(--k-hab-f); --kt: var(--k-hab-t); --kb: var(--k-hab-tint); }
+  #home-overview { padding-top: 0; }
+  #home-overview .hm-greet { padding-block: 16px 8px; padding-inline: var(--g) 72px; }
+  #home-overview .hm-kick { margin: 0; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  #home-overview .hm-hi { margin: 4px 0 0; font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; letter-spacing: -.01em; color: var(--ink); }
+  #home-overview .hm-h { margin: 24px var(--g) 8px; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  #home-overview .hm-h:first-child { margin-top: 12px; }
+  /* the banners (Offline, Heads up) and the unfinished-session card: one calm white card */
+  #home-overview .plan-offline, #home-overview #home-unfinished-wrap .uf-card { display: grid; justify-items: start; gap: 4px; margin: 8px var(--g) 0; padding: 12px 16px; border: 0; border-radius: 16px; background: var(--row); box-shadow: var(--sh); font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--ink); }
+  #home-overview .plan-offline[hidden] { display: none; }
+  #home-overview .plan-offline.is-ask, #home-overview #home-unfinished-wrap .uf-card { border-inline-start: 4px solid var(--look); }
+  /* the picture: 2:1, the kind's tint under it while it loads or if it fails */
+  .hm-pic { display: block; position: relative; aspect-ratio: 2 / 1; overflow: hidden; background: var(--kb, var(--sand)); }
+  .hm-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* Next up */
+  .hm-next { display: block; margin: 8px var(--g) 0; overflow: hidden; border-radius: 20px; background: var(--row); box-shadow: var(--sh); cursor: pointer; }
+  .hm-next:focus-visible, .hm-dcard:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .hm-nrow { display: flex; align-items: flex-end; gap: 12px; padding: 12px 16px 16px; }
+  .hm-nrow-col { flex-direction: column; align-items: stretch; }
+  .hm-nbody { flex: 1; min-width: 0; }
+  .hm-nmeta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .hm-nday { display: block; margin-top: 8px; font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .hm-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 99px; background: var(--kb); color: var(--kt); font: 600 var(--fs-label)/1 'Barlow', sans-serif; }
+  .hm-chip svg { flex: none; width: 12px; height: 12px; }
+  .hm-nname { display: block; margin-top: 4px; font: 700 var(--fs-title)/1.15 'Barlow', sans-serif; color: var(--ink); text-wrap: balance; }
+  .hm-nsub { display: block; margin-top: 4px; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .hm-go { position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--act); color: var(--act-on); cursor: pointer; }
+  .hm-go .play-mk { display: block; margin-inline-start: 2px; }
+  .hm-go:active { transform: scale(.96); }
+  .hm-go:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .hm-go-wide { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px; border-radius: 99px; font: 600 var(--fs-field)/1 'Barlow', sans-serif; }
+  .hm-go-wide .play-mk { margin: 0; }
+  .hm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .hm-next .dc-prog { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  .hm-next .dc-clock { color: var(--kt); font-variant-numeric: tabular-nums; }
+  .hm-next.gr-before { cursor: default; }
+  #home-overview .gr-before .cs-run-err { margin: 8px 0 0; }
+  /* Next up's place, week done: the tick card */
+  .hm-weekdone { display: flex; align-items: center; gap: 12px; margin: 8px var(--g) 0; padding: 16px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); }
+  .hm-bigtick { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--act); color: var(--act-on); }
+  .hm-bigtick svg { width: 24px; height: 24px; }
+  .hm-weekdone b { display: block; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  .hm-weekdone small { display: block; margin-top: 2px; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  /* the week in one line: the count, the run, one bar piece per planned day */
+  .hm-week { margin: 24px var(--g) 0; }
+  .hm-wk { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+  .hm-sum { font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  .hm-sum:empty { display: none; }
+  .hm-run { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: auto; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--look-ink); }
+  .hm-run::before { content: ''; flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21c-4 0-6.8-2.8-6.8-6.4 0-3 2-4.8 3-7 .5 1.5 1.3 2.3 2 2.5 0-3.5 2-6 4.5-7.6-.5 3 1.5 4.5 2.8 6.5a7 7 0 0 1 .8 5.6C17.6 18.6 15.6 21 12 21z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21c-4 0-6.8-2.8-6.8-6.4 0-3 2-4.8 3-7 .5 1.5 1.3 2.3 2 2.5 0-3.5 2-6 4.5-7.6-.5 3 1.5 4.5 2.8 6.5a7 7 0 0 1 .8 5.6C17.6 18.6 15.6 21 12 21z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .hm-run[hidden] { display: none; }
+  .hm-wk .wk-home { margin-block: -14px; margin-inline: auto 0; }
+  .hm-bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; height: 8px; margin-top: 12px; }
+  .hm-bar:empty { display: none; }
+  .hm-p { border-radius: 99px; background: var(--prog-track); }
+  .hm-p.done { background: var(--kf); }
+  .hm-p.next { background: transparent; box-shadow: inset 0 0 0 2px var(--kf); }
+  .hm-base-ask { margin: 8px var(--g) 0; font: 500 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
+  /* Amir's initials (his photo over them when it loads), his week note and the one-line rows */
+  .hm-av { position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 40px; overflow: hidden; border-radius: 50%; background: var(--act-on); color: var(--act); box-shadow: inset 0 0 0 1.5px var(--hair); }
+  .hm-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hm-av i { font: 700 var(--fs-small)/1 'Barlow', sans-serif; font-style: normal; }
+  .hm-note { margin: 16px var(--g) 0; border-radius: 20px; background: var(--voice); color: var(--voice-ink); }
+  section.hm-note .hm-av { background: var(--voice-ink); color: var(--voice); box-shadow: none; }
+  section.hm-note { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 12px; padding: 16px; }
+  .hm-nk { display: block; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; opacity: .72; }
+  .hm-nt { margin: 4px 0 0; font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; text-wrap: pretty; }
+  .hm-nd { margin: 8px 0 0; font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; opacity: .85; }
+  .hm-got { grid-column: 2; justify-self: end; min-height: 44px; margin: -4px -8px -8px 0; padding: 0 8px; border: 0; background: none; color: inherit; font: 700 var(--fs-small)/1 'Barlow', sans-serif; cursor: pointer; }
+  html[dir="rtl"] .hm-got, html.is-fa .hm-got { margin: -4px 0 -8px -8px; }
+  .hm-got:focus-visible, .hm-rowc:focus-visible, button.hm-note:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  button.hm-note.is-read { background: var(--row); box-shadow: var(--sh); color: var(--ink); }
+  button.hm-note.is-read, .hm-rowc { display: flex; align-items: center; gap: 12px; width: calc(100% - 2 * var(--g)); min-height: 56px; padding: 8px 16px 8px 8px; border: 0; text-align: start; cursor: pointer; color: var(--ink); }
+  button.hm-note.is-read .hm-av { width: 40px; height: 40px; }
+  .hm-nl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  button.hm-note.is-read .hm-av { background: var(--voice); color: var(--voice-ink); box-shadow: none; }
+  .hm-rowc .hm-av { background: var(--voice); color: var(--voice-ink); box-shadow: none; }
+  .hm-nc { flex: none; font: 500 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
+  html[dir="rtl"] .hm-nc, html.is-fa .hm-nc { transform: scaleX(-1); }
+  .hm-rowc { margin: 16px var(--g) 0; border-radius: 20px; background: var(--row); box-shadow: var(--sh); }
+  .hm-rt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .hm-rt b, .hm-rt .hrow-l { font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--ink); text-wrap: balance; }
+  .hm-rt small { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .hm-rt .note-q { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; font-style: normal; color: var(--grey); quotes: none; }
+  #home-overview #home-sugg-wrap:not(:empty) { margin-top: 16px; }
+  /* First Serve, Day Two, the week-done extra, the crew's invitation: one white card at a time */
+  #home-sugg-wrap .lib-sugg { width: calc(100% - 2 * var(--g)); margin: 0 var(--g); padding: 12px 16px; border: 0; border-radius: 20px; background: var(--row); box-shadow: var(--sh); text-align: start; color: var(--ink); }
+  #home-sugg-wrap .lib-sugg-b { gap: 2px; }
+  #home-sugg-wrap .lib-sugg-k { font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
+  #home-sugg-wrap .lib-sugg-q { font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--ink); }
+  #home-sugg-wrap .lib-sugg-a { margin-inline-start: auto; color: var(--grey); }
+  html[dir="rtl"] #home-sugg-wrap .lib-sugg-a, html.is-fa #home-sugg-wrap .lib-sugg-a { transform: scaleX(-1); }
+  #home-sugg-wrap .fs-slot { padding: 8px 16px 8px 8px; }
+  #home-sugg-wrap .fs-ring::after { background: var(--row); }
+  #home-sugg-wrap .fs-ring span { font: 700 var(--fs-label)/1 'Barlow', sans-serif; }
+  /* Other days: a sideways row of 240 px picture cards */
+  #day-cards-wrap .hm-days { display: flex; gap: 12px; margin: 0; padding: 0 var(--g) 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+  #day-cards-wrap .hm-days::-webkit-scrollbar { display: none; }
+  .hm-dcard { flex: 0 0 240px; display: block; overflow: hidden; scroll-snap-align: start; border-radius: 20px; background: var(--row); box-shadow: var(--sh); cursor: pointer; }
+  .hm-dbody { display: block; padding: 12px 16px 16px; }
+  .hm-dcard .dc-num { display: block; font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .hm-dcard .dc-nm { display: block; margin-top: 4px; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); text-wrap: balance; }
+  .hm-dchip { display: block; margin-top: 12px; }
+  .hm-ptk { position: absolute; top: 8px; inset-inline-start: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--kf); color: #17171C; }
+  .hm-ptk svg { width: 16px; height: 16px; }
+  .hm-dline { display: block; margin-top: 4px; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .hm-dcard.is-done .hm-img { opacity: .45; }
+  .hm-dcard.is-done .dc-nm { color: var(--grey); }
+  .hm-dcard .dc-st { display: flex; align-items: center; gap: 4px; margin-top: 12px; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--kt); }
+  .hm-dcard .dc-st svg { flex: none; width: 12px; height: 12px; color: var(--kt); }
+  .hm-dcard .dc-on::before { content: '\00B7\00A0'; }
+  .hm-lock { position: absolute; top: 8px; inset-inline-end: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--row); }
+  #home-overview .dc-extras { margin-top: 8px; }
+  #home-overview .dc-x-g { margin: 0 var(--g) 8px; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
+  /* Your day: "3 of 5" and its line beside the level ring, the tiles, the habit sheet */
+  .today-card.yd { margin: 8px var(--g) 0; padding: 16px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); }
+  .today-card.yd.is-past { box-shadow: var(--sh), inset 0 0 0 2px var(--look); }
+  .yd-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .yd-b { min-width: 0; }
+  .today-k { display: block; margin-bottom: 4px; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--look-ink); }
+  .today-v { display: block; font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; color: var(--ink); }
+  .today-s { display: block; margin-top: 4px; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .today-ring { position: relative; flex: none; width: 64px; height: 64px; }
+  .today-ring-go { appearance: none; -webkit-appearance: none; border: 0; padding: 0; margin: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+  .today-ring-go:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 50%; }
+  .today-ring svg { display: block; width: 64px; height: 64px; transform: rotate(-90deg); }
+  .tr-seg { stroke: var(--prog-track); }
+  .tr-on { stroke: var(--kf); }
+  .today-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .today-mid b { display: block; font: 700 var(--fs-body)/1 'Barlow', sans-serif; color: var(--ink); }
+  .today-mid span { display: block; margin-top: 2px; font: 500 var(--fs-label)/1 'Barlow', sans-serif; color: var(--grey); }
+  .yd-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .hm-tile { position: relative; display: flex; flex-direction: column; min-height: 96px; border-radius: 16px; background: var(--kb); }
+  .hm-tb { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; height: 100%; padding: 12px 8px 12px 12px; border: 0; background: none; text-align: start; color: inherit; cursor: pointer; }
+  html[dir="rtl"] .hm-tb, html.is-fa .hm-tb { padding: 12px 12px 12px 8px; }
+  .hm-tb:focus-visible, .hm-add:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 16px; }
+  .hm-tb .io { flex: none; margin-bottom: 4px; }
+  .osh { fill: rgba(23, 23, 40, .14); }
+  .hm-tv { display: block; font: 700 var(--fs-body)/1.1 'Barlow', sans-serif; color: var(--ink); }
+  .hm-tv em { font: 500 var(--fs-label)/1 'Barlow', sans-serif; font-style: normal; color: var(--grey); }
+  .hm-tn { display: block; font: 500 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .hm-plus, .hm-tk { position: absolute; top: 8px; inset-inline-end: 8px; display: grid; place-items: center; border-radius: 50%; }
+  .hm-plus { width: 32px; height: 32px; padding: 0; border: 0; background: var(--row); color: var(--kt); box-shadow: var(--sh); cursor: pointer; }
+  .hm-plus::before { content: ''; position: absolute; inset: -6px; }
+  .hm-plus svg { width: 16px; height: 16px; }
+  .hm-plus:disabled { opacity: .4; cursor: default; }
+  .hm-plus:active { transform: scale(.94); }
+  .hm-plus:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .hm-tk { width: 24px; height: 24px; background: var(--kf); color: #17171C; }
+  .hm-tk svg { width: 14px; height: 14px; }
+  .hm-add { align-items: center; justify-content: center; gap: 4px; padding: 0; border: 0; background: transparent; box-shadow: inset 0 0 0 1.5px var(--hair); color: var(--grey); cursor: pointer; }
+  .hm-addp svg { display: block; width: 24px; height: 24px; }
+  .yd-more { display: grid; gap: 8px; margin-top: 12px; }
+  .yd-slip { margin: 12px 0 0; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
+  .yd-link { padding: 4px 0; border: 0; background: none; font: 700 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .yd-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #home-overview .today-start { margin: 8px var(--g) 0; padding-bottom: 16px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); }
+  #home-overview .today-start .today-k { margin: 16px 16px 0; }
+  #home-overview .hs-go { border-color: var(--act); background: var(--act); color: var(--act-on); }
+  #hb-sheet .hbs-head { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+  #hb-sheet .hbs-hb { min-width: 0; }
+  #hb-sheet .hbs-t { margin: 0; font: 700 var(--fs-title)/1.15 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
+  #hb-sheet .hbs-s { margin: 4px 0 0; }
+  #hb-sheet .hbs-counts { margin-top: 16px; padding: 16px; border-radius: 16px; background: var(--kb); }
+  #hb-sheet .hbs-h { margin: 0; font: 700 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  #hb-sheet .hbs-line { margin: 4px 0 0; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--ink); }
+  #hb-sheet .hl-cnt { display: grid; gap: 4px; margin-top: 8px; }
+  #hb-sheet .hl-yes, #hb-sheet .hl-no { display: flex; gap: 8px; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--ink); }
+  #hb-sheet .hl-yes::before, #hb-sheet .hl-no::before { flex: none; width: 12px; font-weight: 700; }
+  #hb-sheet .hl-yes::before { content: '\2713'; color: var(--kt); }
+  #hb-sheet .hl-no::before { content: '\2717'; color: var(--grey); }
+  #hb-sheet .hbs-log { margin-top: 16px; }
+  #hb-sheet .hb-row { --hcol: var(--kf); padding-inline-start: 0; }
+  /* Between cycles: the finished cycle, Up next, the one ask with ONE black button, the day trained least, Repeat a session */
+  .hm-cc { position: relative; display: block; width: calc(100% - 2 * var(--g)); margin: 8px var(--g) 0; padding: 0; overflow: hidden; border: 0; border-radius: 20px; background: var(--row); box-shadow: var(--sh); text-align: start; cursor: pointer; }
+  .hm-cc:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .hm-cb { display: block; padding: 12px 16px 16px; }
+  .hm-ck { display: block; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .hm-cn { display: block; margin-top: 4px; font: 700 var(--fs-title)/1.15 'Barlow', sans-serif; color: var(--ink); }
+  .hm-cb small { display: block; margin-top: 4px; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .hm-ask { margin: 24px var(--g) 0; font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--grey); }
+  .hm-ask b { font-weight: 700; color: var(--ink); }
+  .hm-msg { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px var(--g) 0; min-height: 52px; border-radius: 99px; background: var(--act); color: var(--act-on); font: 600 var(--fs-field)/1 'Barlow', sans-serif; text-decoration: none; }
+  .hm-msg svg { flex: none; width: 20px; height: 20px; }
+  .hm-msg:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .bt-sum { margin: 0 var(--g); font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--grey); }
+  .bt-pick { display: flex; align-items: center; gap: 12px; width: calc(100% - 2 * var(--g)); margin: 12px var(--g) 0; padding: 12px 16px; border: 0; border-radius: 16px; background: var(--kb); text-align: start; cursor: pointer; }
+  .bt-pick-b { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .bt-pick-l { font: 700 var(--fs-body)/1.25 'Barlow', sans-serif; color: var(--ink); }
+  .bt-pick-q { font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
+  .bt-pick-a, .bt-rep-a { flex: none; width: 12px; height: 12px; background: var(--grey); -webkit-mask: var(--chev) center / contain no-repeat; mask: var(--chev) center / contain no-repeat; }
+  html[dir="rtl"] .bt-pick-a, html.is-fa .bt-pick-a { transform: scaleX(-1); }
+  .bt-rep { display: flex; align-items: center; gap: 12px; width: calc(100% - 2 * var(--g)); min-height: 56px; margin: 12px var(--g) 0; padding: 12px 16px; border: 0; border-radius: 16px; background: var(--row); box-shadow: var(--sh); text-align: start; cursor: pointer; }
+  .bt-rep .dc-nm { flex: 1; min-width: 0; margin: 0; font: 600 var(--fs-body)/1.25 'Barlow', sans-serif; color: var(--ink); }
+  .bt-rep .dc-nm small { display: block; margin-top: 2px; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .bt-rep-a { -webkit-mask-image: var(--chev-down); mask-image: var(--chev-down); transition: transform .2s ease; }
+  .bt-rep[aria-expanded="true"] .bt-rep-a { transform: rotate(180deg); }
+  .bt-rep:focus-visible, .bt-pick:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #home-overview #day-cards-wrap.bt-folded + * { margin-top: 0; }
+
   /* ══ SIGN-IN, WELCOME, LOADING AND ERROR IN THE CENTRE COURT LOOK (2026-10-13) ═══════════════════════════════════════════
      Amir, 2026-10-13: "continue until everything has a consistent design". The four screens a person sees before or around their
      first plan wear Centre Court's look: Loading (the mark, a ring, one mono line, on the paper) · Sign in ("Baseline", Amir's pick of
@@ -7488,7 +7518,6 @@
   .wd-back:focus-visible { outline: 2px solid var(--green-ink); outline-offset: 2px; }
   .wd-empty { margin: 24px 0 0; font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--grey); }
   .wd-hide[hidden] { display: none; }
-
 </style>
 </head>
 <body>
@@ -7879,47 +7908,34 @@
 <!-- ═══ HOME ═══ -->
 <div id="screen-home" class="screen">
 
-  <!-- ── OVERVIEW (the landing page): greeting · "This Week" · Next up (the suggested day) ·
-       the rest of the week as rows · habits, records and weight rows. The This cycle card moved to Progress
-       (2026-10-12). .planlike reuses the cycle-card styling for the Next up card's photo band. ── -->
+  <!-- ── OVERVIEW (the landing page), redesign stage 2 (Amir, 2026-12-08), top to bottom: the greeting · the banners (offline, filed day) ·
+       Next up (#home-next-wrap: the suggested day's picture card, or the week-done card, or the course's Start) · the week in one line and
+       Amir's note (#home-week-wrap; between cycles it holds the between-cycles page) · First Serve and the week's suggestion (#home-sugg-wrap) ·
+       Other days (#day-cards-wrap) · New from Amir and Amir asks (#home-note-wrap, #home-words-wrap) · Your day, the habit tiles (#home-today-wrap). ── -->
   <div id="home-overview" class="planlike">
 
-    <!-- "Good morning/afternoon/evening" + first name, one compact block (the account button owns the top right) -->
+    <!-- Small line ("Thursday · Load & Build, week 2") and "Morning, Alex" (the account button owns the top right) -->
     <div id="home-greeting-wrap"></div>
 
-    <!-- Opened from the plan saved on this phone (REL-01): one quiet line, painted by
-         paintPlanOffline(), gone once the server has confirmed the plan. Under the
-         greeting, not above it: the account button owns the top right corner. -->
+    <!-- Opened from the plan saved on this phone (REL-01): one quiet line, painted by paintPlanOffline(), gone once the server has confirmed the plan. -->
     <div id="home-offline" class="plan-offline" role="status" hidden></div>
 
-    <!-- What fileUnfinished() filed (DATA-02), then "This Week": its header and the week's
-         session count (paintWeek()), or, in a week with a note, the note in their place (weekNoteHTML) -->
+    <!-- What fileUnfinished() filed (DATA-02) -->
     <div id="home-unfinished-wrap"></div>
+    <!-- Next up: the suggested day (homeNextHTML()) -->
+    <div id="home-next-wrap"></div>
+    <!-- The week in one line and Amir's week note (homeWeekHTML()); between cycles, betweenCyclesHTML() -->
     <div id="home-week-wrap"></div>
-
-    <!-- The week's days (homeDaysHTML()): Next up as one card, the others as rows. Each opens that day's workout. -->
-    <div id="day-cards-wrap"></div>
-    <!-- The week is done: one short extra from the Library, until it has been opened (LIB-01, paintWeekSugg()) -->
+    <!-- First Serve, Day Two, the week-done extra, the crew invitation: one row at a time (paintWeekSugg()) -->
     <div id="home-sugg-wrap"></div>
-
-    <!-- New from Amir (Career Mode round 5, step 3): his newest line not read yet (Courtside's "From Amir", get_my_moments()), in clay
-         until it is read; a tap marks it read and opens it under Your moments on Progress (paintNote()). Empty otherwise. -->
+    <!-- Other days: a sideways row of picture cards (homeDaysHTML()) -->
+    <div id="day-cards-wrap"></div>
+    <!-- New from Amir: his newest line not read yet (paintNote()). Empty otherwise. -->
     <div id="home-note-wrap"></div>
-    <!-- Career (Career Mode round 5, the lightest version): the level with no rank name, this week's Hold Serve line and the nearest
-         mark, the level bar; one door row (paintCareer()) to Your numbers on Progress. Empty until the server's XP switch is on, and
-         in the demo and the coach's preview. -->
-    <div id="home-career-wrap"></div>
-    <!-- Hold Serve (Career Mode, 2026-10-17): the training weeks held in a row, one door row (paintHold()), only while the Career row
-         is not drawn (it carries the same line). Empty when there is nothing true to say: offline, the demo, the coach's preview, no
-         rulebook on the server, or a week not judged yet. -->
-    <div id="home-hold-wrap"></div>
-    <!-- TODAY: the session and the habits as one list, because they are one day (direction B, Amir's pick, 2026-10-19).
-         It replaced AA Proof's row and the iframe of AA Proof under it when that app was retired into this one.
-         paintTodayCard(); the engine is assets/js/habits-core.js. -->
+    <!-- Amir asks: how was Cycle N? (paintWordsAsk(), only when wordsDue()) -->
+    <div id="home-words-wrap"></div>
+    <!-- Your day: the habit tiles (paintTodayCard(); the engine is assets/js/habits-core.js) -->
     <div id="home-today-wrap"></div>
-
-    <!-- Personal Records and Body weight were the last two rows of Home. They are on Progress now (Amir, 2026-10-12),
-         under "Your numbers": #ceiling-row-wrap and #weight-row-wrap. The habits row and the Proof strip end Home. -->
   </div>
 
   <!-- ── DAY VIEW: a single day's workout, opened from a day card. Holds the
@@ -11349,9 +11365,8 @@ function paintWeekDoor() {
   const idx = Number(DATA_SRC.currentCycleIndex) || 0, w = cycleWeekInfo((DATA_SRC.cycles || [])[idx]);
   if (!w) return;
   const btn = `<button type="button" class="wk-home" id="home-week-door" onclick="openWeekSheet(${idx}, ${DATA_WEEK})"><span>${w.base ? 'Week ' + DATA_WEEK : 'Week ' + DATA_WEEK + ' of ' + w.total}</span><span aria-hidden="true">›</span></button>`;
-  const kick = wrap.querySelector('.wn-kick .wn-name'), head = wrap.querySelector('.home-section-head');
-  if (kick) kick.insertAdjacentHTML('afterend', btn);
-  else if (head) head.insertAdjacentHTML('beforeend', btn);
+  const row = wrap.querySelector('.hm-wk');
+  if (row) row.insertAdjacentHTML('beforeend', btn);
 }
 
 // A week note, for any week of a cycle (Amir, 2026-09-26: "update the app in a way that
@@ -11412,54 +11427,95 @@ const WN_SIG = '<svg class="wn-sig" viewBox="0 0 130 46" role="img" aria-label="
 function effortWord(str) {
   return String(str == null ? '' : str).replace(/\bRPE\b/g, (m, off, all) => /^\s*$|[.!?]\s*$/.test(all.slice(0, off)) ? 'Effort' : 'effort');
 }
-function weekNoteHTML(cycle) {
-  const n = weekNoteNow(cycle);
+// ── HOME, REDESIGN STAGE 2 (Amir, 2026-12-08; Content/redesign/02-build-rules.md §3 Home) ──────────────────────────────────────────────
+// The week in one line ("2 of 4 this week", "4 weeks in a row", one bar piece per planned day in its kind's colour) and Amir's week
+// note under it: a small black bubble with his initials and "Got it", one line once read (tap it to read it again). The count and the
+// run are the same functions as before (planDayIds(), weekCoveredDays(), holdState()); only the look changed. The bar and the count
+// are written by paintWeek() into #home-week-bar and #home-week-sum, so a history that arrives late repaints them.
+// The note's read state is kept on this phone: <athlete>_wnread holds the key of the note last read (the cycle, the week), so a new week's
+// note is new again. scripts/headless/week-notes.js reads data-label (the week's name) and the [data-t] parts (the note's own words).
+const HM_AV = '<span class="hm-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span>';
+let _wnOpen = '';   // the key of a read note the athlete opened again this visit
+function wnKey(n) { return String(Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0) + ':' + n.wk; }
+function wnIsRead(n) { try { return localStorage.getItem(ATHLETE_ID + '_wnread') === wnKey(n); } catch (e) { return false; } }
+function homeWeekHTML(cur) {
+  if (courseRunState() === 'before') return '';   // not started: no week to count (step 9)
+  return `<section class="hm-week" aria-label="This week"><div class="hm-wk"><span class="hm-sum" id="home-week-sum"></span><span class="hm-run" id="home-week-run" hidden></span></div>`
+    + `<div class="hm-bar" id="home-week-bar"></div></section><div id="home-wnote">${weekNoteHTML(cur)}</div>`;
+}
+// The note, one of two shapes: a bubble (new) or one line (read). '' when this week has none.
+function weekNoteHTML(cur) {
+  const n = weekNoteNow(cur);
   if (!n) return '';
   const attr = s => esc(String(s)).replace(/"/g, '&quot;');
-  const NB = String.fromCharCode(160);   // a non-breaking space; esc() writes it as &nbsp;
+  const NB = String.fromCharCode(160);   // a non-breaking space keeps a number with its word
   const tie = s => String(s)
     .replace(/\b(RPE|effort)\s+(\d+(?:\.\d+)?)/gi, '$1' + NB + '$2')
     .replace(/(\d+(?:\.\d+)?)\s+(to|or)\s+(\d+(?:\.\d+)?)/gi, '$1' + NB + '$2' + NB + '$3')
     .replace(/\b(one|two|three|four|five|\d+)\s+(sets?|reps?)(\s+(?:fewer|less))?\b/gi, (m, a, b, c) => a + NB + b + (c ? NB + c.trim() : ''))
     .replace(/\b(week|day)\s+(\d+)\b/gi, '$1' + NB + '$2');
   const capOn = Number(n.rpeCap) > 0, setsOn = Number(n.setsDrop) > 0, dropOn = !capOn && Number(n.rpeDrop) > 0;
-  const last = weekNoteLast(cycle, n);
+  const last = weekNoteLast(cur, n);
   const name = n.title || (last ? 'Back-off week' : 'Week ' + (n.n != null ? n.n : n.wk));
-  const named = !!n.title || last;
   const text = effortWord(n.text).trim();
-  // The first sentence: up to . ! or ? followed by a space and a capital, a digit or an opening quote.
-  const m = text.match(/^(.+?[.!?؟])\s+(?=[A-Z0-9"'(“\u0600-\u06FF])/);   // and a Farsi note's (COM-1)
-  const first = m ? m[1] : text, rest = m ? text.slice(m[0].length) : '';
-  const shape = (!named && !capOn && !setsOn && !dropOn) ? 'lead' : first.length > 100 ? 'name' : 'sentence';
-  const WORD = { one: 1, two: 2, three: 3, four: 4, five: 5 };
-  const marked = { cap: false, sets: false, drop: false };
-  const cap = String(n.rpeCap).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const mark = h => {   // h is already escaped, so a tied space reads &nbsp; here
-    // "effort 7" (the week note's "RPE 7" is worded as effort first, effortWord()), and the older "every effort at 6".
-    if (capOn) h = h.replace(new RegExp('(?:RPE|effort)(?:\\s|&nbsp;)?(?:at(?:\\s|&nbsp;))?' + cap + '(?![\\d.]*\\d)', 'i'), s => { marked.cap = true; return '<em>' + s + '</em>'; });
-    if (setsOn) h = h.replace(/\b(one|two|three|four|five|\d+)(?:\s|&nbsp;)(sets?)(?:\s|&nbsp;)(fewer|less)\b/i,
-      (s, a) => (WORD[a.toLowerCase()] || Number(a)) === Number(n.setsDrop) ? (marked.sets = true, '<em>' + s + '</em>') : s);
-    // "one point lower", "1 effort lower": the effort or point word is required, so "one less set" never claims the drop.
-    if (dropOn) h = h.replace(/\b(one|two|three|\d+(?:\.\d+)?)(?:\s|&nbsp;)(?:RPE|effort|points?)(?:\s|&nbsp;)(lower|less|down)\b/i,
-      (s, a) => (WORD[a.toLowerCase()] || Number(a)) === Number(n.rpeDrop) ? (marked.drop = true, '<em>' + s + '</em>') : s);
-    return h;
-  };
-  const body = shape === 'sentence'
-    ? `<h3 class="wn-head" data-t>${mark(esc(tie(first)))}</h3>` + (rest ? `<p class="wn-stand" data-t>${esc(tie(rest))}</p>` : '')
-    : shape === 'name'
-      ? `<h3 class="wn-head">${esc(name)}</h3><p class="wn-stand" data-t>${esc(tie(text))}</p>`
-      : `<p class="wn-lead" data-t>${esc(tie(text))}</p>`;
+  // A number the words do not say goes on a small line under them (the same three, in dayRpe()'s order).
+  const has = re => re.test(text);
   const dose = [];
-  if (capOn && !marked.cap) dose.push('Max effort ' + n.rpeCap);
-  if (setsOn && !marked.sets) dose.push(n.setsDrop + (Number(n.setsDrop) === 1 ? ' set fewer' : ' sets fewer'));
-  if (dropOn && !marked.drop) dose.push('Effort ' + n.rpeDrop + ' lower, not below 6');   // CHP-4; 6 is RPE_FLOOR, see weekLimitsHTML()
-  const who = (DATA && DATA.athlete && DATA.athlete.firstName) || '';
-  return `<section class="wn week-note week-note-${n.key}" data-shape="${shape}" data-label="${attr(name)}" aria-label="${attr(name)}">
-    <div class="wn-kick"><span class="wn-name">${esc(shape === 'sentence' && named ? name : 'This week')}</span><span class="wn-count" id="home-week-sum"></span></div>
-    ${who ? `<p class="wn-hi">${esc(who)},</p>` : ''}${body}
-    ${dose.length ? `<p class="wn-dose">${dose.map(d => esc(tie(d))).join('<i>·</i>')}</p>` : ''}
-    <div class="wn-sign">${WN_SIG}<span class="wn-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span></div>
-  </section>`;
+  if (capOn && !has(new RegExp('(?:RPE|effort)\\s*(?:at\\s)?' + String(n.rpeCap).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\d.]*\\d)', 'i'))) dose.push('Max effort ' + n.rpeCap);
+  if (setsOn && !has(/\b(one|two|three|four|five|\d+)\s+(sets?)\s+(fewer|less)\b/i)) dose.push(n.setsDrop + (Number(n.setsDrop) === 1 ? ' set fewer' : ' sets fewer'));
+  if (dropOn && !has(/\b(one|two|three|\d+(?:\.\d+)?)\s+(?:RPE|effort|points?)\s+(lower|less|down)\b/i)) dose.push('Effort ' + n.rpeDrop + ' lower, not below 6');   // CHP-4; 6 is RPE_FLOOR, see weekLimitsHTML()
+  const read = wnIsRead(n) && _wnOpen !== wnKey(n);
+  const cls = `hm-note week-note week-note-${n.key}`;
+  if (read) {
+    return `<button type="button" class="${cls} is-read" data-label="${attr(name)}" onclick="wnOpen()" aria-label="${attr('For this week: ' + text)}">${HM_AV}<span class="hm-nl" data-t>${esc(tie(text))}</span><span class="hm-nc" aria-hidden="true">›</span></button>`;
+  }
+  return `<section class="${cls}" data-label="${attr(name)}" aria-label="${attr(name)}">${HM_AV}`
+    + `<div class="hm-nb2"><small class="hm-nk">For this week</small><p class="hm-nt" data-t>${esc(tie(text))}</p>`
+    + (dose.length ? `<p class="hm-nd">${dose.map(d => esc(tie(d))).join(' · ')}</p>` : '')
+    + `</div><button type="button" class="hm-got" onclick="wnGotIt()">Got it</button></section>`;
+}
+function paintWeekNote() {
+  const el = document.getElementById('home-wnote');
+  if (!el || !DATA) return;
+  const cIdx = Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0;
+  const h = weekNoteHTML((DATA.cycles || [])[cIdx]);
+  if (el.innerHTML !== h) el.innerHTML = h;
+}
+// Got it: the note is read on this phone (it goes to one line). Nothing is sent anywhere.
+function wnGotIt() {
+  const cIdx = Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0;
+  const n = weekNoteNow((DATA.cycles || [])[cIdx]);
+  if (n) { try { _lsRawSet(ATHLETE_ID + '_wnread', wnKey(n)); } catch (e) { /* the note stays new until storage works */ } }
+  _wnOpen = '';
+  paintWeekNote();
+}
+// The one line, tapped: the whole note again, until Got it.
+function wnOpen() {
+  const cIdx = Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0;
+  const n = weekNoteNow((DATA.cycles || [])[cIdx]);
+  if (n) { _wnOpen = wnKey(n); paintWeekNote(); }
+}
+window.wnGotIt = wnGotIt; window.wnOpen = wnOpen;
+// The four-piece bar: one piece per planned day, in the day's kind colour; a done day is full, the suggested day is outlined, the rest are grey.
+function weekBarHTML(ids) {
+  const days = (DATA.workouts && DATA.workouts.days) || [], cov = weekCoveredDays(), sid = suggestedDayId();
+  return ids.map(id => {
+    const d = days.find(x => String(x.id) === id);
+    return `<i class="hm-p hk-${dayKindOf(d)}${cov.has(id) ? ' done' : id === sid ? ' next' : ''}" data-d="${esc(id)}"></i>`;
+  }).join('');
+}
+// The greeting: the small line (the weekday, the cycle and its week) over "Morning, Alex". The cycle's name stays English (like every cycle name).
+function homeGreetHTML(cur) {
+  const now = new Date(), hr = now.getHours();
+  const comma = document.documentElement.classList.contains('is-fa') ? '، ' : ', ';   // Farsi's own comma
+  const hi = hr < 12 ? 'Morning' : hr < 18 ? 'Afternoon' : 'Evening';
+  const day = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][now.getDay()];
+  const w = cur ? cycleWeekInfo(cur) : null;
+  let kick = `<span>${day}</span>`;
+  if (w && w.after) kick += '<span> · </span><span>between cycles</span>';
+  else if (cur && cur.name) kick += `<span> · </span><bdi translate="no">${esc(cur.name)}</bdi>` + (w && !w.before ? `<span>${comma}</span><span>week ${esc(String(w.n))}</span>` : '');
+  const who = (DATA.athlete && DATA.athlete.firstName) || '';
+  return `<div class="hm-greet"><p class="hm-kick">${kick}</p><h1 class="hm-hi"><span>${hi}</span>${who ? `<span>${comma}</span><span class="hm-who">${esc(who)}</span>` : ''}</h1></div>`;
 }
 
 // The week's limits on the session bar (Amir, 2026-10-12: "add the cap reminder to the session bar"). The note lives
@@ -11602,10 +11658,16 @@ function dayCardHTML(day, dayNum, total, opts) {
   // never data-dc: only the Next up card carries data-dc (markSuggestedDay() and the tests look for it there).
   if (!opts.static && !opts.hero) {
     const own = weekDoneDays().has(String(id)), spare = !own && weekSpareDays().has(String(id)), done = own || spare;
-    return `<div class="dc-row${done ? ' is-done' : ''}${opt ? ' is-optional' : ''}" data-dl="${idStr}" role="button" tabindex="0" onclick="openDayView('${idStr}')" aria-label="Day ${dayNum}, ${attr(name)}${opt ? ', optional' : ''}${lockedDay ? ', locked' : ''}${own ? ', done this week' : spare ? ', counts from last week' : ''}">`
-      + `<span class="dc-num${opts.extra ? ' dc-plus' : ''}" aria-hidden="true">${opts.extra ? '+' : dayNum}</span>`
-      + `<span class="dc-nm">${esc(name)}<small>${own ? 'Done this week' : spare ? 'Counts from last week' : (dayMetaHTML(day, sub, opt) || (lockedDay ? 'Locked' : (opt ? 'Optional · ' : '') + esc(sub)))}</small></span>`
-      + (done ? `<span class="dc-st">Done</span>` : lockedDay ? `<span class="dc-ar">${cdLockIc('Locked')}</span>` : `<span class="dc-ar" aria-hidden="true">›</span>`) + `</div>`;
+    const on = own ? dayDoneWeekday(String(id)) : '';
+    // A picture card, 240 px wide in a sideways row (redesign stage 2): the day's picture, "Day N" (or the tick and the weekday it was done), its name, its line.
+    // A done day is faded. data-dl, never data-dc: only the Next up card carries data-dc (markSuggestedDay() and the tests look for it there).
+    const foot = done ? `<span class="dc-st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>${own ? 'Done' : 'Counts from last week'}</span>${own && on ? `<span class="dc-on">${on}</span>` : ''}</span>`
+      : `<span class="hm-dchip">${homeKindChip(dayKindOf(day))}</span>`;
+    const tick = done ? '<span class="hm-ptk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' : '';
+    const line = dayMetaHTML(day, sub, opt) || (lockedDay ? '<span>Locked</span>' : (opt ? '<span>Optional</span>' : '') + `<span>${esc(sub)}</span>`);
+    return `<div class="dc-row hm-dcard hk-${dayKindOf(day)}${done ? ' is-done' : ''}${opt ? ' is-optional' : ''}" data-dl="${idStr}" role="button" tabindex="0" onclick="openDayView('${idStr}')" aria-label="Day ${dayNum}, ${attr(name)}${opt ? ', optional' : ''}${lockedDay ? ', locked' : ''}${own ? ', done this week' : spare ? ', counts from last week' : ''}">`
+      + `<span class="hm-pic"><img class="hm-img${dayArtSrc(day).indexOf(TPS_PATH) === 0 ? ' art-flip' : ''}" alt="" aria-hidden="true" loading="lazy" decoding="async" src="${dayArtSrc(day)}" onerror="homeImgError(this)">${tick}${lockedDay ? `<span class="hm-lock">${cdLockIc('Locked')}</span>` : ''}</span>`
+      + `<span class="hm-dbody"><span class="dc-num${opts.extra ? ' dc-plus' : ''}">Day ${dayNum}</span><b class="dc-nm">${esc(name)}</b>${done ? '' : `<small class="hm-dline d-meta">${line}</small>`}${foot}</span></div>`;
   }
 
   // Shared category image — one of the eight in assets/art/days/.
@@ -11618,18 +11680,15 @@ function dayCardHTML(day, dayNum, total, opts) {
     const live = dayInProgress(id);
     let st = { done: 0, total: 0 };
     if (live) { try { st = getDayCompletion(String(id)); } catch (e) {} }
-    return `<div class="current-message day-ov-card is-clickable dc-hero${live ? ' is-live' : ''}" role="button" tabindex="0" onclick="openDayView('${idStr}')" data-dc="${idStr}">`
-      + `<div class="cm-banner"><img class="cm-banner-img${catImg.indexOf(TPS_PATH) === 0 ? ' art-flip' : ''}" alt="" src="${catImg}" onerror="dayImgError(this)"><div class="cm-banner-scrim"></div>`
-      + `<div class="cm-banner-caption">`
-      + `<div class="cm-name day-card-num">${live ? 'In progress' : 'Next up'} · Day ${dayNum}${opt ? ' · Optional' : ''}</div>`
-      + `<div class="day-card-name">${esc(name)}</div>`
-      + `<div class="cm-weeks">${dayMetaHTML(day, sub, false) || esc(sub)}</div>`
-      // The Quality Map: what this day builds. Filled by paintDayQualities() once the Spine and the approved
-      // qualities are in memory; empty (and invisible) until then.
-      + `<div class="dq-row" data-dq="${idStr}"></div>`
+    const goW = courseGoWord(live) || (live ? 'Resume' : 'Open Day ' + dayNum);
+    return `<div class="hm-next day-ov-card is-clickable dc-hero hk-${dayKindOf(day)}${live ? ' is-live' : ''}" role="button" tabindex="0" onclick="openDayView('${idStr}')" data-dc="${idStr}">`
+      + `<span class="hm-pic"><img class="hm-img${catImg.indexOf(TPS_PATH) === 0 ? ' art-flip' : ''}" alt="" aria-hidden="true" decoding="async" src="${catImg}" onerror="homeImgError(this)"></span>`
+      + `<div class="hm-nrow"><div class="hm-nbody">`
+      + `<div class="hm-nmeta">${homeKindChip(dayKindOf(day))}</div><small class="hm-nday day-card-num">Day ${dayNum}${opt ? ' · Optional' : ''}</small>`
+      + `<b class="hm-nname day-card-name">${esc(name)}</b>`
+      + `<small class="hm-nsub d-meta">${dayMetaHTML(day, sub, false) || `<span>${esc(sub)}</span>`}</small>`
       + (live ? `<div class="dc-prog"><span>${st.done} of ${st.total} sets</span><span class="dc-clock" data-day="${idStr}">${fmtClock(timerElapsedMs(String(id)))}</span></div>` : '')
-      + `<button type="button" class="dc-go" onclick="event.stopPropagation(); openDayView('${idStr}')">${courseGoWord(live) || (live ? 'Resume' : 'Open Day ' + dayNum)}<span class="dc-g" aria-hidden="true">${playMark(10, 12)}</span></button>`
-      + `</div></div></div>`;
+      + `</div><button type="button" class="dc-go hm-go" onclick="event.stopPropagation(); openDayView('${idStr}')" aria-label="${esc(goW)}"><span class="hm-sr">${goW}</span>${playMark(10, 12)}</button></div></div>`;
   }
 
   // The day view's cover (static): never clickable, no progress, no data-dc.
@@ -11689,24 +11748,75 @@ function lastTrainedDayId(ids) {
   return s ? String(s.day) : null;
 }
 
-// Home's days, one string for #day-cards-wrap (renderHome() and paintWeek() both write it): the suggested day as the Next up
-// card, then every other day, in day order, as rows on the paper. No suggested day (the week is done, or between cycles): rows only.
-function homeDaysHTML(days) {
+// Home's days (redesign stage 2): Next up is the suggested day as ONE picture card (homeNextHTML(), #home-next-wrap), the other days a
+// sideways row of picture cards under "Other days" (homeDaysHTML(), #day-cards-wrap): the days still to do first, then the done ones faded.
+// paintHomeDays() writes both, and only when the markup changed (a new <img> each time would flash its picture).
+const KIND_WORD = { str: 'Strength', pow: 'Power & speed', cond: 'Conditioning', rec: 'Recovery & mobility' };
+const KIND_ICON = {
+  str: '<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>',
+  pow: '<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>',
+  cond: '<path d="M20.8 6.6a4.6 4.6 0 0 0-7.8-2.1L12 5.4l-1-1a4.6 4.6 0 1 0-6.6 6.4l6.6 7 .9-.9"/><polyline points="13 14 15.5 14 17 11.5 19 16 20.5 13 22.5 13"/>',
+  rec: '<circle cx="12" cy="4" r="2"/><path d="M5 9l4.5 1.5L12 9l2.5 1.5L19 9"/><path d="M9.5 10.5 8 21M14.5 10.5 16 21"/>',
+};
+// One kind chip: the kind's tint and text colour (the --k-<kind>-* tokens), a line icon and the kind's name.
+function homeKindChip(kind) {
+  return `<span class="hm-chip hk-${kind}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${KIND_ICON[kind] || KIND_ICON.str}</svg>${KIND_WORD[kind] || KIND_WORD.str}</span>`;
+}
+// A picture that failed to load: hide it; the box keeps the kind's tint.
+function homeImgError(img) {
+  img.style.display = 'none';
+  const pic = img.closest('.hm-pic');
+  if (pic) pic.classList.add('no-img');
+}
+// The weekday a day was done this week ("Tue"), from the same two sources weekDoneDays() reads; '' when it cannot be told.
+function dayDoneWeekday(id) {
+  const win = weekWindow();
+  let best = '';
+  (HIST || []).forEach(s => { if (String(s.day) === String(id) && s.date >= win.from && s.date <= win.to && String(s.date) > best) best = String(s.date); });
+  if (completedHere(localStorage.getItem(ATHLETE_ID + '_completed_d' + id))) { const on = sessionDateFor(id); if (on >= win.from && on <= win.to && on > best) best = on; }
+  const d = best ? new Date(best.slice(0, 10) + 'T12:00:00') : null;
+  return d && !isNaN(d) ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] : '';
+}
+// The week is done: a tick card takes Next up's place (the week's one Library extra sits under it, paintWeekSugg()).
+function weekDoneHTML() {
+  const n = planDayIds().length;
+  if (!n) return '';
+  return `<h2 class="hm-h">Next up</h2><div class="hm-weekdone"><span class="hm-bigtick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>`
+    + `<div><b>Week done</b><small>${n === 1 ? 'Your session is in. Nice work.' : 'All ' + n + ' sessions are in. Nice work.'}</small></div></div>`;
+}
+function homeNextHTML(days) {
   days = days || [];
   if (courseRunState() === 'before') return courseBeforeHTML();   // the course is not started: block 1's cover with Start week 1 today, no days (step 9; Amir's "Build A", 2026-12-06)
+  if (cycleOver() || !days.length) return '';
   const sid = suggestedDayId();
-  const extras = extrasOn(days);
-  let hero = '', rows = '', xrows = '';
+  const i = sid == null ? -1 : days.findIndex((d, j) => String(d.id != null ? d.id : j + 1) === sid);
+  if (i < 0) return weekDoneHTML();
+  return `<h2 class="hm-h">${dayInProgress(sid) ? 'In progress' : 'Next up'}</h2>` + dayCardHTML(days[i], i + 1, days.length, { hero: true });
+}
+function homeDaysHTML(days) {
+  days = days || [];
+  if (courseRunState() === 'before') return '';
+  const sid = suggestedDayId(), extras = extrasOn(days), todo = [], doneRows = [];
+  let xrows = '';
   days.forEach((d, i) => {
-    if (sid != null && String(d.id != null ? d.id : i + 1) === sid) hero = dayCardHTML(d, i + 1, days.length, { hero: true });
-    else if (extras && dayIsOptional(d)) xrows += dayCardHTML(d, i + 1, days.length, { extra: true });
-    else rows += dayCardHTML(d, i + 1, days.length);
+    const id = String(d.id != null ? d.id : i + 1);
+    if (sid != null && id === sid) return;
+    if (extras && dayIsOptional(d)) { xrows += dayCardHTML(d, i + 1, days.length, { extra: true }); return; }
+    (weekDoneDays().has(id) || weekSpareDays().has(id) ? doneRows : todo).push(dayCardHTML(d, i + 1, days.length));
   });
+  const rows = todo.concat(doneRows).join('');
   const guide = extras ? addonGuideOf() : '';
-  return hero + (rows ? `<div class="dc-list">${rows}</div>` : '')
-    + (xrows ? `<div class="dc-extras"><h3 class="dc-x-h">Extras, if you want</h3>${guide ? `<p class="dc-x-g">${esc(guide)}</p>` : ''}<div class="dc-list">${xrows}</div></div>` : '')
+  // Between cycles the "Repeat a session" row above is the heading, so the label is left off.
+  return (rows ? (cycleOver() ? '' : '<h2 class="hm-h">Other days</h2>') + `<div class="dc-list hm-days">${rows}</div>` : '')
+    + (xrows ? `<div class="dc-extras"><h2 class="hm-h dc-x-h">Extras, if you want</h2>${guide ? `<p class="dc-x-g">${esc(guide)}</p>` : ''}<div class="dc-list hm-days">${xrows}</div></div>` : '')
     + courseGuaranteeRowHTML();   // the course's 85% line under the days (a started course run only: '' for everyone else)
 }
+function paintHomeDays(days) {
+  const nx = document.getElementById('home-next-wrap'), cw = document.getElementById('day-cards-wrap');
+  if (nx) { const h = homeNextHTML(days); if (nx.innerHTML !== h) nx.innerHTML = h; }
+  if (cw) { const h = homeDaysHTML(days); if (cw.innerHTML !== h) cw.innerHTML = h; }
+}
+
 // ── EXTRAS, IF YOU WANT (course move, step 3, PLAN-05; direction A, Amir 2026-12-03: "go with your picks") ──
 // The course's add-on sessions are optional days (stage109). When the week says who they are for (an optional day's forWhom) or how many to do
 // (the cycle's addonGuide, { text, text_fa }), Home draws them after the plan days under their own small heading, the guide in a line or two
@@ -12194,40 +12304,56 @@ function openCycleNote() {
 }
 window.openCycleNote = openCycleNote;
 
-// Home between cycles (PROG-02): where This Week was, the next cycle (Progress's own Up next row, folded: roadRowHTML()) when the
-// roadmap has one, the one ask, Ready for Cycle N?, and one row that unfolds the cycle's day cards.
+// Home between cycles (PROG-02), in the redesign's look (stage 2; the board's "between cycles"): the finished cycle as a picture card, "Up next"
+// and the next cycle as a picture card, the one ask ("Ready for Cycle N? Message Amir to start it.") with ONE black Message Amir button,
+// "Between cycles" and its line, the day trained least, and "Repeat a session" folded. The words, the WhatsApp link and the folding
+// (paintBetweenFold(), toggleBetweenDays()) are what they were. Cycle pictures come from cycleArtUrl() until the new ones are wired.
 function betweenCyclesHTML(o) {
   const n = o.cIdx + 1, nDays = ((DATA.workouts && DATA.workouts.days) || []).length;
-  // The roadmap's last cycle has no Cycle N+1 to name (Love All B, 2026-10-24): the ask is about what comes after the plan.
-  const ask = `<div class="bt-wa">${o.next ? waInlineHtml(coachWhatsAppUrl('About Cycle ' + (n + 1) + ': '), 'Ready for Cycle ' + (n + 1) + '?', 'Message Amir to start it.')
-    : waInlineHtml(coachWhatsAppUrl('About what comes next: '), 'What comes next?', 'Message Amir any time.')}</div>`;
-  // The Cycle complete card is on Progress now (paintCycleCard()), so Home still says the cycle ended: one door row, first.
-  const fin = `<button type="button" class="hrow bt-done" onclick="goTo('plan')">
-    <span class="hrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/></svg></span>
-    <span class="hrow-b"><span class="hrow-l">${o.next ? 'Cycle ' + n : 'Roadmap'} complete</span><span class="hrow-q">Finished ${cycDate(o.cur.endDate)} · see it on Progress</span></span><span class="hrow-a" aria-hidden="true">›</span></button>`;
-  const h = fin + (o.next
-    ? `<div class="home-section-head"><div class="home-section-title">Up next</div></div>
-      <div class="bt-next"><div class="road">${roadRowHTML(o.next, o.cIdx + 1, { state: 'next', idp: 'bt-road-body-', open: false })}</div></div>${ask}`
-    : `<div class="home-section-head"><div class="home-section-title">What's next</div></div>
-      <div class="bt-sum">That was the last cycle of your plan. I'll be in touch about what comes next.</div>${ask}`);
-  // One session to do until it starts (Line Call, 2026-10-13; Amir: "yes to all recommended"): the day trained least this cycle,
-  // usually the last of the week, the one partial weeks drop. Every day the same: none is named.
-  // In its own slot: the session history can arrive after Home is drawn, and paintWeek() then fills it again.
+  const pic = c => `<span class="hm-pic hm-pic-c"><img class="hm-img${APP_ART.covers[cycleArt(c)] ? ' art-flip' : ''}" alt="" aria-hidden="true" decoding="async" src="${cycleArtUrl(c)}" onerror="homeImgError(this)"></span>`;
+  // The Cycle complete card opens Progress, where the card says Cycle complete too.
+  const fin = `<button type="button" class="hm-cc hm-main" onclick="goTo('plan')">${pic(o.cur)}
+    <span class="hm-cb"><span class="hm-ck">${o.next ? 'Cycle ' + n : 'Roadmap'} complete</span><b class="hm-cn" translate="no">${esc(o.cur.name || '')}</b>
+    <small>Finished ${cycDate(o.cur.endDate)} · see it on Progress</small></span></button>`;
+  const nx = o.next;
+  // The next stop: its picture with its words over a dark foot (the road card is the one place Amir picked words on a picture).
+  const next = nx ? `<h2 class="hm-h">Up next</h2><button type="button" class="hm-cc hm-stop" onclick="goTo('plan')">${pic(nx)}
+    <span class="hm-cb"><span class="hm-ck">Stop ${n + 1}</span><b class="hm-cn" translate="no">${esc(nx.name || '')}</b>${nx.tagline ? `<small translate="no">${esc(nx.tagline)}</small>` : ''}</span></button>`
+    : `<h2 class="hm-h">What's next</h2><p class="bt-sum">That was the last cycle of your plan. I'll be in touch about what comes next.</p>`;
+  const ask = nx
+    ? { b: 'Ready for Cycle ' + (n + 1) + '?', t: 'Message Amir to start it.', about: 'About Cycle ' + (n + 1) + ': ' }
+    : { b: 'What comes next?', t: 'Message Amir any time.', about: 'About what comes next: ' };
+  const msg = `<p class="hm-ask"><b>${esc(ask.b)}</b> <span>${esc(ask.t)}</span></p>
+    <a class="hm-msg" href="${esc(coachWhatsAppUrl(ask.about))}" target="_blank" rel="noopener">${WA_ICON}<span>Message Amir</span></a>`;
+  // One session to do until it starts (Line Call, 2026-10-13): the day trained least this cycle. In its own slot: the session history can
+  // arrive after Home is drawn, and paintWeek() then fills it again.
   const pick = `<div id="bt-pick-slot">${btPickHTML(o.cur)}</div>`;
-  return h +`<div class="home-section-head"><div class="home-section-title">${o.next ? 'Between cycles' : 'Keep moving'}</div></div>
-    <div class="bt-sum">${o.next ? 'No new week until Cycle ' + (n + 1) + ' starts.' : 'There is no new week to train.'} Want to keep moving? Any session from ${esc(o.cur.name || 'this cycle')} still works.</div>${pick}
+  const keep = nx ? 'No new week until Cycle ' + (n + 1) + ' starts.' : 'There is no new week to train.';
+  return fin + next + msg
+    + `<h2 class="hm-h">${nx ? 'Between cycles' : 'Keep moving'}</h2><p class="bt-sum">${keep} Want to keep moving? Any session from ${esc(o.cur.name || 'this cycle')} still works.</p>${pick}
     <button type="button" class="bt-rep" id="bt-rep" aria-expanded="false" aria-controls="day-cards-wrap" onclick="toggleBetweenDays()">
-      <span class="bt-rep-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></span>
       <span class="dc-nm">Repeat a session<small>Cycle ${n} · ${nDays} session${nDays === 1 ? '' : 's'}</small></span>
-      <span class="bt-rep-a" aria-hidden="true">›</span>
+      <span class="bt-rep-a" aria-hidden="true"></span>
     </button>`;
 }
 function btPickHTML(cur) {
   const least = leastTrainedDay(cur);
-  return least ? `<button type="button" class="hrow bt-pick" onclick="openDayView('${esc(String(least.id))}')">
-    <span class="hrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg></span>
-    <span class="hrow-b"><span class="hrow-l">Day ${esc(String(least.id))}${(least.title || least.focusTag) ? ' · ' + esc(least.title || least.focusTag) : ''}</span><span class="hrow-q">The one you did least this cycle. A good one to repeat.</span></span><span class="hrow-a" aria-hidden="true">›</span></button>` : '';
+  return least ? `<button type="button" class="bt-pick hk-${dayKindOf(least)}" onclick="openDayView('${esc(String(least.id))}')">
+    <span class="bt-pick-b"><span class="bt-pick-l">Day ${esc(String(least.id))}${(least.title || least.focusTag) ? ' · ' + esc(least.title || least.focusTag) : ''}</span><span class="bt-pick-q">The one you did least this cycle. A good one to repeat.</span></span><span class="bt-pick-a" aria-hidden="true"></span></button>` : '';
 }
+// Amir asks: how was Cycle N? (Players' words, live 5c8588ed): one row in a cycle's last week, only while wordsDue() answers; it opens the
+// same sheet the Inbox row does. wordsMaybeOpen() still opens the sheet once on a quiet Home.
+function paintWordsAsk() {
+  const el = document.getElementById('home-words-wrap');
+  if (!el) return;
+  let h = '';
+  try {
+    const due = typeof wordsDue === 'function' ? wordsDue() : null;
+    if (due) h = `<button type="button" class="hm-rowc" id="home-words-row" onclick="openWords(true)">${HM_AV}<span class="hm-rt"><b>Amir asks: how was Cycle ${due.idx + 1}?</b><small>It takes a minute.</small></span><span class="hm-nc" aria-hidden="true">›</span></button>`;
+  } catch (e) { h = ''; }
+  if (el.innerHTML !== h) el.innerHTML = h;
+}
+
 // The day of this cycle trained least (betweenCyclesHTML()): sessions in the session history between its start and end dates, by
 // day; fewest wins, a tie goes to the later day. null when every day was trained as often (or nothing is known).
 function leastTrainedDay(cur) {
@@ -12268,10 +12394,9 @@ function paintWeek() {
   // Between cycles: the day trained least, once the session history is in (btPickHTML()).
   const btSlot = document.getElementById('bt-pick-slot');
   if (btSlot) { const o = cycleOver(); const h = o ? btPickHTML(o.cur) : ''; if (btSlot.innerHTML !== h) btSlot.innerHTML = h; }
-  const cw = document.getElementById('day-cards-wrap');
   const days = (DATA.workouts && DATA.workouts.days) || [];
-  if (cw && (days.length || courseRunState() === 'before')) {
-    cw.innerHTML = homeDaysHTML(days);
+  if (days.length || courseRunState() === 'before') {
+    paintHomeDays(days);
     if (typeof paintDayQualities === 'function') paintDayQualities();
   }
   paintLiveClocks();
@@ -12281,6 +12406,7 @@ function paintWeek() {
   paintBetweenFold();
   paintHold();        // Hold Serve's next step follows the week's count (and between cycles, its count waits)
   paintCareer();      // the career's level row (Career Mode, once the XP switch is on)
+  paintWordsAsk();    // the history may have just made Amir's question due
   if (cycleOver()) {   // between cycles (PROG-02): no week to count, so no week-done extra either
     const sg = document.getElementById('home-sugg-wrap');
     if (sg) sg.innerHTML = '';
@@ -12292,13 +12418,12 @@ function paintWeek() {
   const ids = planDayIds();   // the plan days only: an optional day done is a bonus, one not done is no miss
   if (!ids.length) { el.textContent = ''; return; }
   const cov = weekCoveredDays(), n = ids.filter(id => cov.has(id)).length;   // a spare counts: the week is held with it
-  // In a week with a note the count sits in the note's kicker (weekNoteHTML), in its short form.
-  el.textContent = el.classList.contains('wn-count')
-    ? (n >= ids.length ? `All ${ids.length} done` : `${n} of ${ids.length} done`)
-    : n >= ids.length ? (ids.length === 1 ? 'Session done this week' : `All ${ids.length} sessions done this week`) : `${n} of ${ids.length} session${ids.length === 1 ? '' : 's'} done this week`;
+  el.textContent = n >= ids.length ? (ids.length === 1 ? 'Done this week' : `All ${ids.length} done this week`) : `${n} of ${ids.length} this week`;
   el.classList.toggle('all', n >= ids.length);
   el.dataset.count = el.textContent;
-  paintWeekRun();   // the weeks held in a row sit beside the count (2026-10-20: Home's Hold Serve row went with the Career row)
+  const bar = document.getElementById('home-week-bar');
+  if (bar) { const h = weekBarHTML(ids); if (bar.innerHTML !== h) bar.innerHTML = h; }
+  paintWeekRun();   // the weeks held in a row sit beside the count
   paintWeekSugg();   // the week is done: one short extra (LIB-01)
 }
 
@@ -12466,46 +12591,28 @@ function renderHome() {
   }
 
   // ── HOME OVERVIEW (landing) ──────────────────────────────────────
-  // "Good morning/afternoon/evening" as the eyebrow, the first name under it (one compact block).
+  // Redesign stage 2: the greeting, Next up, the week in one line and Amir's note, Other days, then Your day (the habit tiles).
+  // Between cycles the week's place holds betweenCyclesHTML() instead (PROG-02).
   const greetEl = document.getElementById('home-greeting-wrap');
-  if (greetEl) {
-    const hr = new Date().getHours();
-    const greetWord = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-    greetEl.innerHTML = `<div class="home-greet"><span class="home-greet-hi">${greetWord}</span><span>${esc(DATA.athlete.firstName || '')}</span></div>`;
-  }
+  if (greetEl) { const g = homeGreetHTML(cur); if (greetEl.innerHTML !== g) greetEl.innerHTML = g; }
 
-  // The This cycle card (PROG-01) is on Progress now (Amir, 2026-10-12), under its header: paintCycleCard() fills #cycle-card-wrap.
-  // Home keeps no cycle line at all; between cycles it has one door row to Progress (betweenCyclesHTML()).
+  // The This cycle card (PROG-01) is on Progress (Amir, 2026-10-12): paintCycleCard() fills #cycle-card-wrap.
   paintCycleCard();
 
-  // "This Week": its header and the week's session count (paintWeek()); in a week with a note, the note IS the
-  // section (Front Page, 2026-10-12: its kicker carries the count); past the cycle's end date, Up next and Between
-  // cycles instead (PROG-02).
   const weekWrap = document.getElementById('home-week-wrap');
   const over = cycleOver();
-  if (weekWrap && over) {
-    weekWrap.innerHTML = betweenCyclesHTML(over);
-  } else if (weekWrap) {
-    weekWrap.innerHTML = weekNoteHTML(cur) || `
-      <div class="home-section-head">
-        <div class="home-section-title">This Week</div>
-      </div>
-      <div class="home-week-sum" id="home-week-sum"></div>`;
-  }
+  if (weekWrap) weekWrap.innerHTML = over ? betweenCyclesHTML(over) : homeWeekHTML(cur);
   if (weekWrap && !over) paintWeekDoor();   // a weekly programme only (DATA_WEEKLY inside)
-  paintBaselineAsk();   // the baseline cycle's one quiet line under This Week (step 5b)
+  paintBaselineAsk();   // the baseline cycle's one quiet line under the week (step 5b)
 
   const days = w.days || [];
   dayTotals = {};
 
-  // The week's days: Next up as a card, the others as rows on the paper (homeDaysHTML()). Each opens that day's workout.
-  const cardsWrap = document.getElementById('day-cards-wrap');
-  if (cardsWrap) {
-    cardsWrap.innerHTML = homeDaysHTML(days);
-  }
+  // Next up as ONE picture card, the other days as a sideways row of picture cards (homeNextHTML(), homeDaysHTML()). Each opens that day's workout.
+  paintHomeDays(days);
+  paintWordsAsk();
 
-  // The row under the week: Daily habits (AA Proof's strip under it), refreshed on every goTo('home') — renderHome() runs
-  // once at boot. Personal records and Body weight are on Progress now (paintNumbers(), Amir 2026-10-12).
+  // Your day: the habit tiles, refreshed on every goTo('home'). Personal records and Body weight are on Progress (paintNumbers()).
   paintTodayCard();
 
   const tabsHtml = days.map((day, i) => {
@@ -14609,7 +14716,94 @@ function habTypeKey(ev, id) {
 }
 window.habTypeOpen = habTypeOpen; window.habTypeSave = habTypeSave; window.habTypeKey = habTypeKey;
 
-// ── The card ──────────────────────────────────────────────────────────────────────────────────────────
+// ── YOUR DAY, REDESIGN STAGE 2 (Amir, 2026-12-08; Content/redesign/02-build-rules.md §3 and the board's round 9 b) ─────────────────────────
+// Home's habit card as tiles: "3 of 5" and one short line beside the level ring, then three tiles to a row, each in its habit's colour with a
+// small glossy object, the day's value and one tap (a + on a counted habit, a ✓ on a ticked one). Tapping the tile opens the habit's sheet:
+// What counts? first, then the row the card used to have (the − and +, the typed number, the meter). "Add your own" opens the list of habits.
+// A day that slipped says so under the tiles ("A day slipped? Fill in Saturday"); the three days behind today are still the whole window
+// (BACKFILL_DAYS). AAHabits does ALL of the counting; nothing here scores, logs or stores a thing the card did not already.
+// The objects are drawn here, once (the board's icons3.py, direction c): their gradients live in one hidden svg on the body (habObjDefs()), because a
+// gradient inside a screen that is not on show draws nothing, and the habit sheet is outside Home.
+const HAB_OBJ_SH = '<ellipse class="osh" cx="24" cy="43.5" rx="12" ry="2.2"/>';
+const HAB_OBJ_HL = 'fill="#fff" opacity=".6"';
+const HAB_OBJ = {
+  kettlebell: '<path d="M17 22v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#5555E6" stroke-width="4.4" stroke-linecap="round"/><rect x="16.5" y="37" width="15" height="4.5" rx="2.2" fill="#4646C9"/><circle cx="24" cy="28.5" r="12" fill="url(#oStr)"/>'
+    + `<ellipse cx="19" cy="23.5" rx="4.2" ry="2.5" transform="rotate(-32 19 23.5)" ${HAB_OBJ_HL}/>`,
+  sneaker: '<path d="M6 32V19.5l6.5 2.6 4.4-3.2 6.1 7.2c5.2 2.4 11 2.6 15.8 4.6a4 4 0 0 1 2.4 3.6V33H6z" fill="url(#oPow)"/>'
+    + '<path d="M5.5 32.5h37v2.2a3.8 3.8 0 0 1-3.8 3.8H9.3a3.8 3.8 0 0 1-3.8-3.8z" fill="url(#oWhite)" stroke="#DCDFE8" stroke-width=".8"/>'
+    + '<path d="M19.5 26.2l3.4-2.3M23.3 28.6l3.4-2.3M27.4 30.4l3-2" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/><path d="M9 22.5v6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>',
+  moon: '<circle cx="22" cy="25" r="14.5" fill="url(#oRecov)" mask="url(#oMoonCut)"/>'
+    + '<path d="M37 30.5c.4 2.2 1 2.8 3.2 3.2-2.2.4-2.8 1-3.2 3.2-.4-2.2-1-2.8-3.2-3.2 2.2-.4 2.8-1 3.2-3.2zM35 6.5c.3 1.6.7 2 2.3 2.3-1.6.3-2 .7-2.3 2.3-.3-1.6-.7-2-2.3-2.3 1.6-.3 2-.7 2.3-2.3z" fill="url(#oGold)"/>'
+    + `<ellipse cx="13.5" cy="22" rx="2.2" ry="4.5" transform="rotate(18 13.5 22)" ${HAB_OBJ_HL}/>`,
+  egg: '<path d="M6.5 25.5C5.9 17.7 11 11.5 18 10.7c4.8-.6 7.2 1.8 11.4 1.4 6-.4 10.6 4.4 10.6 10.4 0 5-3 7.6-3.4 11.8-.6 5.2-5.8 7.6-11 6.6-3.8-.8-6.2.8-10.2.4-5.4-.6-8.6-8-8.9-15.8z" fill="url(#oWhite)" stroke="#E2E4EC" stroke-width=".8"/>'
+    + '<circle cx="21.5" cy="24.5" r="7.2" fill="url(#oCond)"/>'
+    + `<ellipse cx="18.9" cy="21.7" rx="2.4" ry="1.5" transform="rotate(-30 18.9 21.7)" ${HAB_OBJ_HL}/>`,
+  drop: '<path d="M24 5.5s12.5 13.4 12.5 22.6a12.5 12.5 0 0 1-25 0C11.5 18.9 24 5.5 24 5.5z" fill="url(#oHab)"/>'
+    + `<ellipse cx="18.5" cy="29" rx="2.6" ry="5.2" transform="rotate(18 18.5 29)" ${HAB_OBJ_HL}/>`,
+  roller: '<path d="M37 16.5H13.5a8 8 0 0 0 0 16H37z" fill="url(#oStrL)"/><path d="M19 16.6c2 2.2 2 13.6 0 15.8M27 16.6c2 2.2 2 13.6 0 15.8" stroke="#C9CCFF" stroke-width="1.6" fill="none" opacity=".9"/>'
+    + '<ellipse cx="37" cy="24.5" rx="4.4" ry="8" fill="#ECEDFF" stroke="#7C83FF" stroke-width="1.3"/><ellipse cx="37" cy="24.5" rx="1.6" ry="3" fill="#A4A9FF"/>'
+    + '<path d="M11 20.5c-1 1.6-1.2 3.3-.6 5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".7"/>',
+  wind: '<path d="M7 18.5h21a5 5 0 1 0-5-5" fill="none" stroke="url(#oHab)" stroke-width="4.2" stroke-linecap="round"/><path d="M7 31h26a5 5 0 1 1-5 5" fill="none" stroke="#2890E3" stroke-width="4.2" stroke-linecap="round"/>'
+    + '<path d="M7 24.8h13" fill="none" stroke="#A9DEFF" stroke-width="4.2" stroke-linecap="round"/>',
+  capsule: '<g transform="rotate(-38 24 24)"><path d="M8 24a8 8 0 0 1 8-8h8v16h-8a8 8 0 0 1-8-8z" fill="url(#oCond)"/><path d="M24 16h8a8 8 0 0 1 0 16h-8z" fill="url(#oWhite)" stroke="#DCDFE8" stroke-width=".8"/>'
+    + '<path d="M12 20.5h9" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".75"/></g>',
+  sparkle: '<path d="M21 7c1.5 8.6 3.8 10.9 12.5 12.5C24.8 21 22.5 23.4 21 32c-1.5-8.6-3.8-11-12.5-12.5C17.2 17.9 19.5 15.6 21 7z" fill="url(#oHab)"/>'
+    + '<path d="M36 29c.6 3.4 1.6 4.4 5 5-3.4.6-4.4 1.6-5 5-.6-3.4-1.6-4.4-5-5 3.4-.6 4.4-1.6 5-5z" fill="url(#oPow)"/>'
+    + '<path d="M19.6 13.5c-.4 2.2-1.1 3.5-2.4 4.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".8"/>',
+};
+const HAB_OBJ_DEFS = '<svg id="hab-obj-defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>'
+  + '<radialGradient id="oStr" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#CDD0FF"/><stop offset=".55" stop-color="#7C83FF"/><stop offset="1" stop-color="#4C4CD8"/></radialGradient>'
+  + '<radialGradient id="oPow" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#FFE3BF"/><stop offset=".55" stop-color="#FFA552"/><stop offset="1" stop-color="#EC7419"/></radialGradient>'
+  + '<radialGradient id="oCond" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#FFD3E6"/><stop offset=".55" stop-color="#FF7EB3"/><stop offset="1" stop-color="#E3428A"/></radialGradient>'
+  + '<radialGradient id="oRecov" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#EADFFF"/><stop offset=".55" stop-color="#B08CFF"/><stop offset="1" stop-color="#8052EC"/></radialGradient>'
+  + '<radialGradient id="oHab" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#D6F0FF"/><stop offset=".55" stop-color="#5CC2FF"/><stop offset="1" stop-color="#2890E3"/></radialGradient>'
+  + '<radialGradient id="oGold" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#FFF2C4"/><stop offset=".55" stop-color="#FFC864"/><stop offset="1" stop-color="#EB971C"/></radialGradient>'
+  + '<radialGradient id="oWhite" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F3F4F8"/><stop offset="1" stop-color="#D3D6E0"/></radialGradient>'
+  + '<linearGradient id="oStrL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A4A9FF"/><stop offset="1" stop-color="#5D5DF0"/></linearGradient>'
+  + '<mask id="oMoonCut" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><rect width="48" height="48" fill="#fff"/><circle cx="31.5" cy="16.5" r="11.5" fill="#000"/></mask>'
+  + '</defs></svg>';
+function habObjDefs() {
+  if (!document.getElementById('hab-obj-defs') && document.body) document.body.insertAdjacentHTML('afterbegin', HAB_OBJ_DEFS);
+}
+// Each habit's object and its kind colour (the five of 02-build-rules §2); a habit of the athlete's own is a sparkle in the habits' blue.
+const HAB_LOOK = { strength: ['kettlebell', 'str'], steps: ['sneaker', 'pow'], sleep: ['moon', 'rec'], fuel: ['egg', 'cond'], water: ['drop', 'hab'], mobility: ['roller', 'str'], breathe: ['wind', 'hab'], supps: ['capsule', 'cond'] };
+function habLook(hb) { return HAB_LOOK[hb && hb.id] || ['sparkle', 'hab']; }
+function habObjSvg(obj, size) {
+  return `<svg class="io" viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true" focusable="false">${HAB_OBJ_SH}${HAB_OBJ[obj] || HAB_OBJ.sparkle}</svg>`;
+}
+const HAB_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+
+// One tile. The day's number is the number that counts (steps: the typed steps and the activity's worth, as the row says it).
+function habTileHtml(hb, k) {
+  const H = window.AAHabits, look = habLook(hb), done = H.isDone(hb, k), val = H.valOf(k, hb.id);
+  const mv = hb.id === 'steps' ? moveCreditOn(k) : null, raw = hb.id === 'steps' ? habRaw(k, hb.id) : val;
+  const mvAll = mv ? Math.max(mv.steps, Number(mv.raw) || 0) : 0;
+  const tg = hb.id === 'steps' ? stepsTargetOn(k) : 0, ownT = hb.id === 'steps' && tg !== stepsGlobal();
+  const shown = hb.id === 'steps' && (ownT || mv) ? raw + mvAll : val;
+  const target = ownT ? tg : hb.target;
+  const name = H.shortName(hb), nm = H.splitEmoji(hb.name)[1] || hb.name;
+  const big = hb.kind === 'count' ? `${H.fmtVal(hb, shown)}<em>/${H.fmtVal(hb, target)}</em>` : done ? '<span>Done</span>' : '<span>To do</span>';
+  const say = hb.kind === 'count' ? `${H.fmtVal(hb, shown)} of ${H.fmtVal(hb, target)} ${hb.unit || ''}` : done ? 'done' : 'not done yet';
+  const step = hb.kind === 'count' ? H.fmtVal(hb, hb.step || 1) : '';
+  const cap = (hb.target || 1) * (H.XP_RULES.dailyCap || 3);
+  let go = '';
+  if (done) go = `<span class="hm-tk" aria-hidden="true">${HAB_TICK}</span>`;
+  else if (hb.kind === 'count' && !hb.locked) go = `<button type="button" class="hm-plus"${raw >= cap ? ' disabled' : ''} onclick="habBump('${hb.id}', event)" aria-label="${esc('Add ' + step + ' to ' + nm)}">${HAB_PLUS}</button>`;
+  else if (!hb.locked) go = `<button type="button" class="hm-plus is-check" onclick="habTap('${hb.id}')" aria-label="${esc('Mark ' + nm + ' done')}">${HAB_TICK}</button>`;
+  return `<div class="hb-wrap hm-tile hk-${look[1]}${done ? ' is-done' : ''}${hb.locked ? ' is-locked' : ''}" data-h="${hb.id}">`
+    + `<button type="button" class="hm-tb" onclick="openHabSheet('${hb.id}')" aria-label="${esc(nm + ': ' + say + '. Open')}">${habObjSvg(look[0], 32)}<b class="hm-tv">${big}</b><small class="hm-tn">${esc(name)}</small></button>${go}</div>`;
+}
+// "A day slipped? Fill in Saturday": the latest of the days behind today that does not count yet. Filling in a day, the way back is one tap.
+function habSlipHtml(k, isToday) {
+  const H = window.AAHabits;
+  if (!isToday) return `<p class="yd-slip"><span>${esc(H.dayLong(k).replace(/^./, c => c.toUpperCase()))}</span> <button type="button" class="yd-link" onclick="habSetDay('${H.TKEY()}')">Back to today</button></p>`;
+  for (let i = 1; i <= H.BACKFILL_DAYS; i++) {
+    const d = H.fmtKey(H.addDays(H.today(), -i));
+    if (!H.dayQualifies(d)) return `<p class="yd-slip"><span>A day slipped?</span> <button type="button" class="yd-link" onclick="habSetDay('${d}')"><span>Fill in</span> <span>${esc(H.dayLong(d))}</span></button></p>`;
+  }
+  return '';
+}
+// ── The card ────────────────────────────────────────────────────────────────────────────────
 // Everything on it is logged, or says whether today counts. Nothing else earns a place.
 function paintTodayCard() {
   const wrap = document.getElementById('home-today-wrap');
@@ -14622,8 +14816,10 @@ function paintTodayCard() {
     _habWaiting = true;
     window.addEventListener('load', () => { habLoad(); paintTodayCard(); }, { once: true });
   }
+  if (habOn()) habObjDefs();
   const h = habOn() ? todayCardHtml() : '';
   if (wrap.innerHTML !== h) wrap.innerHTML = h;
+  paintHabSheet();   // a habit's sheet that is open follows the number
 }
 function todayCardHtml() {
   const H = window.AAHabits;
@@ -14631,48 +14827,44 @@ function todayCardHtml() {
   const k = H.AKEY(), isToday = k === H.TKEY();
   const v = H.verdict(k);
   const list = H.rosterOn(k);
-  const rows = list.map(hb => habRowHtml(hb, k) + (hb.id === 'steps' ? actHintHtml() + playedRowHtml(k) : '')).join('');   // #126 under Steps
   const streak = H.dayStreak();
-  // ⚠️ THE HEADLINE AND THE RING COUNT THE SAME THING (2026-10-20). They did not: the headline said what the GATE still wants
-  // (dayToGo(), weighted, and a day counts with one missing), so a card showing two ticks of five said "1 to go" and the three
-  // open segments beside it made a liar of it. The headline is the habits left now, which is what the ring draws — and the
-  // gate gets its own, better moment: the day it passes, the headline turns green and says so.
-  const undone = list.filter(hb => !H.isDone(hb, k)).length;
+  // ⚠️ THE HEADLINE AND THE RING COUNT THE SAME THING (2026-10-20): the headline is the habits done of the habits on the day's roster, which is
+  // what the ring draws. The line under it says what the GATE says (a day counts with one missing): Perfect, Today counts, or what is left.
+  const undone = list.filter(hb => !H.isDone(hb, k)).length, done = list.length - undone;
   const counts = v.state !== 'togo';
-  const said = v.state === 'perfect' ? 'Perfect'
-    : counts ? (isToday ? 'Today counts' : esc(H.dayLong(k)) + ' counts')
-    : undone + ' left';
-  // THE RING (2026-10-20, Amir picked direction A from three): the state is said ONCE, at display size, with the ring beside it.
-  // The old foot survives only in its best case — the last thing left, named — and otherwise the line under the headline is the
-  // run, which is the number that brings anyone back. The ring is the day; the level inside it is what the days add up to.
+  const said = done + ' of ' + list.length;
   const left = list.filter(hb => !H.isDone(hb, k) && !hb.locked);
   const sub = (!counts && left.length === 1) ? 'One thing left: ' + H.shortName(left[0]).toLowerCase() + '.'
+    : v.state === 'perfect' ? 'Perfect day'
+    : counts ? (isToday ? 'Today counts' : H.dayLong(k) + ' counts')
     : streak > 0 ? streak + ' day' + (streak === 1 ? '' : 's') + ' in a row'
-    : counts ? 'Anything else is extra.' : 'Tick them off as the day goes.';
-  return `<section class="today-card${isToday ? '' : ' is-past'}" aria-label="Today's habits">
-    <div class="today-head">
-      ${habRingHtml(k, list)}
-      <div class="today-b">
+    : 'Tick them off as the day goes.';
+  const tiles = list.map(hb => habTileHtml(hb, k)).join('')
+    + `<button type="button" class="hm-tile hm-add" onclick="goTo('habits')"><span class="hm-addp" aria-hidden="true">${HAB_PLUS}</span><small class="hm-tn">Add your own</small></button>`;
+  const more = actHintHtml() + playedRowHtml(k);   // #126 under the tiles
+  return `<h2 class="hm-h">Your day</h2><section class="today-card yd${isToday ? '' : ' is-past'}" aria-label="Today's habits">
+    <div class="yd-head">
+      <div class="yd-b">
         ${isToday ? '' : `<span class="today-k">Filling in ${esc(H.dayLong(k))}</span>`}
-        <span class="today-v ${counts ? 'is-ok' : 'is-togo'}">${said}</span>
-        ${sub ? `<span class="today-s">${esc(sub)}</span>` : ''}
-        ${habDaysHtml(k)}
+        <b class="today-v ${counts ? 'is-ok' : 'is-togo'}">${said}</b>
+        <span class="today-s">${esc(sub)}</span>
       </div>
-      <button type="button" class="today-go" onclick="goTo('habits')" aria-label="Open your habits">›</button>
+      ${habRingHtml(k, list)}
     </div>
-    ${rows}
+    <div class="yd-grid">${tiles}</div>
+    ${more ? `<div class="yd-more">${more}</div>` : ''}
+    ${habSlipHtml(k, isToday)}
   </section>`;
 }
-// The ring: one segment per habit on the day's roster, filled as each is done, and the level in the middle — the Career row on
-// Home said the level on its own and nothing else could be done about it (Amir, 2026-10-20: "i think the career row is
-// redundant, it just shows level when we can see level 10 times"), so the level lives here now, where the work is. Without the
-// career (offline with no copy, the demo, the coach's preview, the switch off) the middle holds the day's own count instead.
+// The ring: one segment per habit on the day's roster, each in its colour, full when done and part-full on the way; the level in the middle.
+// Without the career (offline with no copy, the demo, the coach's preview, the switch off) the middle holds the day's own count instead.
 function habRingHtml(k, list) {
   const H = window.AAHabits, n = Math.max(1, list.length);
   const done = list.filter(hb => H.isDone(hb, k)).length;
-  const R = 34, C = 2 * Math.PI * R, gap = n > 6 ? 4 : 6, seg = C / n - gap;
-  const arc = (i, cls) => `<circle class="${cls}" cx="42" cy="42" r="${R}" fill="none" stroke-width="8" stroke-linecap="round"
-    stroke-dasharray="${seg.toFixed(1)} ${(C - seg).toFixed(1)}" stroke-dashoffset="${(-i * (C / n)).toFixed(1)}"/>`;
+  const R = 33, C = 2 * Math.PI * R, gap = n > 6 ? 4 : 6, seg = C / n - gap;
+  const part = hb => H.isDone(hb, k) ? 1 : (hb.kind === 'count' ? Math.max(0, Math.min(1, H.valOf(k, hb.id) / (Number(hb.target) || 1))) : 0);
+  const arc = (i, cls, len) => `<circle class="${cls}" cx="42" cy="42" r="${R}" fill="none" stroke-width="8" stroke-linecap="round"
+    stroke-dasharray="${Math.max(0.1, len).toFixed(1)} ${(C - Math.max(0.1, len)).toFixed(1)}" stroke-dashoffset="${(-i * (C / n)).toFixed(1)}"/>`;
   let mid = '', kick = '';
   try {
     if (careerOnT() && CAREER_T.p && CAREER_T.p.career && typeof CAREER_T.p.career.level === 'number') {
@@ -14680,27 +14872,51 @@ function habRingHtml(k, list) {
     }
   } catch (e) { mid = ''; }
   if (!mid) { mid = done + '/' + n; kick = 'Done'; }
-  const inner = `<svg viewBox="0 0 84 84" aria-hidden="true">${list.map((hb, i) => arc(i, 'tr-seg')).join('')}${list.map((hb, i) => H.isDone(hb, k) ? arc(i, 'tr-on') : '').join('')}</svg>
+  const inner = `<svg viewBox="0 0 84 84" aria-hidden="true">${list.map((hb, i) => arc(i, 'tr-seg', seg)).join('')}${list.map((hb, i) => part(hb) > 0 ? arc(i, 'tr-on' + (part(hb) === 1 ? ' tr-full' : '') + ' hk-' + habLook(hb)[1], seg * part(hb)) : '').join('')}</svg>
     <span class="today-mid"><b>${esc(mid)}</b><span>${esc(kick)}</span></span>`;
-  // With the level in it the ring is a button to Your numbers (2026-10-24, Amir). With the day's count in it, it stays a picture:
-  // the card's › already opens the habits, and a second door to the same place would be noise.
+  // With the level in it the ring is a button to Your numbers (2026-10-24, Amir). With the day's count in it, it stays a picture.
   if (kick === 'Level') return `<button type="button" class="today-ring today-ring-go" onclick="goCareer()" aria-label="Your level. Open your numbers">${inner}</button>`;
   return `<div class="today-ring" role="img" aria-label="${esc(done + ' of ' + n + ' done today')}">${inner}</div>`;
 }
-// The window you may still fill in: today and the three days behind it (BACKFILL_DAYS). Nobody logs
-// perfectly on the day, every day; past that the log closes, and the limit is the feature — a record you
-// can rewrite whenever you like is a diary, not evidence. A dot means that day already counts.
-function habDaysHtml(cur) {
-  const H = window.AAHabits, out = [];
-  for (let i = H.BACKFILL_DAYS; i >= 0; i--) {
-    const d = H.fmtKey(H.addDays(H.today(), -i));
-    const on = d === cur, counts = H.dayQualifies(d);
-    out.push(`<button type="button" class="hb-day${on ? ' is-on' : ''}${counts ? ' is-ok' : ''}" onclick="habSetDay('${d}')"
-      aria-pressed="${on}" aria-label="${esc(H.dayLong(d))}${counts ? ', on target' : ''}">
-      <span>${esc(i === 0 ? 'Today' : H.dayShort(d).slice(0, 3))}</span><i aria-hidden="true"></i></button>`);
-  }
-  return `<div class="hb-days" role="group" aria-label="The days you can still fill in">${out.join('')}</div>`;
+// A habit's sheet: What counts? first (the engine's one copy, habCounts()), then the row the card used to have: − and +, the typed number, the meter.
+// It follows the card (paintTodayCard() repaints it) and is drawn in place, so a held + keeps its place.
+function habSheetHtml(id) {
+  const H = window.AAHabits, hb = H.byId(id), k = H.AKEY();
+  if (!hb) return '';
+  const look = habLook(hb), nm = H.splitEmoji(hb.name)[1] || hb.name, c = habCounts(hb), goal = habGoalLine(hb, nm);
+  const counts = c && (c.line || c.yes.length || c.no.length) ? `<section class="hbs-counts"><h3 class="hbs-h">What counts?</h3>${c.line ? `<p class="hbs-line">${esc(c.line)}</p>` : ''}${habCountsHtml(c)}</section>` : '';
+  return `<div id="hb-sheet" class="hbs hk-${look[1]}" data-h="${esc(id)}"><div class="hbs-head">${habObjSvg(look[0], 44)}<div class="hbs-hb"><h2 class="readiness-title hbs-t">${esc(nm)}</h2>${goal ? `<p class="readiness-sub hbs-s">${esc(goal)}</p>` : ''}</div></div>`
+    + `${counts}<div class="hbs-log">${habRowHtml(hb, k)}</div></div>`;
 }
+function openHabSheet(id) {
+  if (!habOn() || !HAB_CFG) return;
+  const ov = document.getElementById('hist-overlay'), m = ov && ov.querySelector('.readiness-modal');
+  if (!ov || !m) return;
+  habObjDefs();
+  const shown = ov.classList.contains('visible') ? m.querySelector('#hb-sheet') : null;
+  if (shown && shown.dataset.h === id) { paintHabSheet(); return; }   // the same habit's sheet is already open: keep what is being typed
+  _habEdit = null; _habTyping = null;
+  m.innerHTML = habSheetHtml(id);
+  sheetPlain(m);
+  ov.classList.add('visible');
+  m.scrollTop = 0;
+}
+window.openHabSheet = openHabSheet;
+function paintHabSheet() {
+  const ov = document.getElementById('hist-overlay');
+  const el = ov && ov.classList.contains('visible') ? ov.querySelector('#hb-sheet') : null;
+  if (!el || !habOn()) return;
+  const h = habSheetHtml(el.dataset.h);
+  if (!h) return;
+  const t = document.createElement('div');
+  t.innerHTML = h;
+  const fresh = t.firstElementChild;
+  if (fresh && fresh.innerHTML !== el.innerHTML) {
+    el.innerHTML = fresh.innerHTML;
+    if (_habTyping) { const i = document.getElementById('hab-type-' + _habTyping); if (i) { i.focus(); i.select(); } }
+  }
+}
+
 // Each habit's icon, from the app's own set (2026-10-20). A habit of the athlete's own has no id we know, so the emoji
 // they typed in its name picks one, and anything with no emoji falls back to the pulse line.
 const HAB_ICONS = { steps:'steps', sleep:'sleep', fuel:'nutrition', water:'water', strength:'strength', mobility:'mobility', breathe:'breathe', supps:'supps' };
@@ -14787,7 +15003,6 @@ function habRowHtml(hb, k) {
   const tg = hb.id === 'steps' ? stepsTargetOn(k) : 0, ownT = hb.id === 'steps' && tg !== stepsGlobal();
   const shown = hb.id === 'steps' && (ownT || mv) ? raw + mvAll : val;
   const name = ownT ? 'Walk ' + Number(tg).toLocaleString('en-US') + ' steps' : (H.splitEmoji(hb.name)[1] || hb.name);
-  const hue = H.hue(hb) || [];
   const mark = `<span class="hb-ic" aria-hidden="true">${done ? HAB_TICK : window.ICON(habIconKey(hb), 2)}</span>`;
   // WHAT IS LEFT, never where you are (AA Proof's own note on this line): the − and + already say the number, and "3,500
   // steps to go" is the half an athlete acts on. A habit you tick rather than count says what it ASKS for instead, which
@@ -14813,7 +15028,7 @@ function habRowHtml(hb, k) {
       <button type="button" class="hb-step" data-h="${hb.id}" data-d="1"${raw >= cap ? ' disabled' : ''} onpointerdown="habStepDown(event, this)" onclick="habStepClick(event, this)" aria-label="Add ${step} to ${esc(name)}">+</button>
     </span>` : '';
   return `<div class="hb-wrap" data-h="${hb.id}">
-    <div class="hb-row${done ? ' is-done' : ''}${hb.locked ? ' is-locked' : ''}" style="--hcol:${esc(hue[0] || '')};--hbg:${esc(hue[1] || '')}">
+    <div class="hb-row${done ? ' is-done' : ''}${hb.locked ? ' is-locked' : ''}">
       <button type="button" class="hb-main" onclick="habTap('${hb.id}')">
         ${mark}<span class="hb-b"><span class="hb-name">${esc(name)}</span>${sub ? `<span class="hb-sub">${esc(sub)}</span>` : ''}${mv ? `<span class="hb-sub hb-mv">${esc(mvLine)}</span>` : ''}${hb.kind === 'count' ? habBarHtml(hb, val) : ''}</span>
       </button>${plus}
@@ -16133,7 +16348,6 @@ function careerMarkCells(p) {
 // count under This Week, where the week already is; and the nearest mark is on Progress twice over (the Achievements door
 // names it, the finish card moves it). The two wraps stay in the page, empty, so nothing else has to move.
 function paintHomeCareer() {
-  ['home-career-wrap', 'home-hold-wrap'].forEach(id => { const e = document.getElementById(id); if (e && e.innerHTML !== '') e.innerHTML = ''; });
   paintWeekRun();
   // ⚠️ The level is drawn INSIDE the habit card now, so the card has to be repainted when the career lands — the profile
   // answers after Home is already on screen, and without this the ring keeps showing the day's count where the level belongs.
@@ -16146,14 +16360,12 @@ function holdRunText(st) {
   return st.now === 1 ? '1 week in a row' : st.now + ' weeks in a row';
 }
 function paintWeekRun() {
-  const el = document.getElementById('home-week-sum');
+  const el = document.getElementById('home-week-run');
   if (!el) return;
   let run = '';
-  try { run = holdRunText(holdState()); } catch (e) { run = '' }
-  const base = el.dataset.count != null ? el.dataset.count : el.textContent;
-  el.dataset.count = base;
-  const want = base && run ? base + ' · ' + run : (base || run);
-  if (el.textContent !== want) el.textContent = want;
+  try { run = holdRunText(holdState()); } catch (e) { run = ''; }
+  if (el.textContent !== run) el.textContent = run;
+  el.hidden = !run;
 }
 function paintCareer() {
   paintHomeCareer();
@@ -16227,10 +16439,10 @@ function paintNote() {
   let h = '';
   try {
     const n = noteNew();
-    if (n) h = `<button type="button" class="hrow from-amir" onclick="openNote('${n.day}')" aria-label="${esc('New from Amir: ' + n.line).replace(/"/g, '&quot;')}">
-      <span class="note-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span>
-      <span class="hrow-b"><span class="hrow-l">New from Amir</span><q class="note-q">${esc(n.line)}</q></span>
-      <span class="hrow-a" aria-hidden="true">›</span></button>`;
+    if (n) h = `<button type="button" class="hm-rowc from-amir" onclick="openNote('${n.day}')" aria-label="${esc('New from Amir: ' + n.line).replace(/"/g, '&quot;')}">
+      ${HM_AV}
+      <span class="hm-rt"><span class="hrow-l">New from Amir</span><q class="note-q">${esc(n.line)}</q></span>
+      <span class="hm-nc" aria-hidden="true">›</span></button>`;
   } catch (e) { h = ''; }
   if (el.innerHTML !== h) el.innerHTML = h;
 }
@@ -20609,14 +20821,13 @@ function courseGuaranteeRowHTML() {
 // The button never skips the safety question or the parent card: homeStartRun() opens them first, and after the answer the start page opens (startNext()), its button the same.
 function courseBeforeHTML() {
   const c = currentCycleData() || {}, fam = cycleArt(c);
-  return '<div class="current-message day-ov-card dc-hero gr-before" id="home-before"><div class="cm-banner">'
-    + '<img class="cm-banner-img' + (APP_ART.covers[fam] ? ' art-flip' : '') + '" alt="" aria-hidden="true" decoding="async" src="' + cycleArtUrl(c) + '" style="object-position:12% 30%" onerror="cycleImgError(this)">'   // the block covers' subject sits top left (mirrored to the right): Next up's 84% 58% showed only the floor
-    + '<div class="cm-banner-scrim"></div><div class="cm-banner-caption">'
-    + '<div class="cm-name day-card-num">Your course · Week 1</div>'
-    + '<div class="day-card-name">Your course starts today</div>'
-    + '<div class="cm-weeks">Week 1 is Gym A, a practice test day and Gym C. Start on a day you can train.</div>'
-    + '<button type="button" class="dc-go" id="home-startrun" onclick="homeStartRun(this)">Start week 1 today<span class="dc-g" aria-hidden="true">' + playMark(10, 12) + '</span></button>'
-    + '<p class="cs-note cs-run-err gr-run-err" hidden></p></div></div></div>'
+  return '<div class="hm-next dc-hero gr-before" id="home-before"><span class="hm-pic"><img class="hm-img' + (APP_ART.covers[fam] ? ' art-flip' : '') + '" alt="" aria-hidden="true" decoding="async" src="' + cycleArtUrl(c) + '" onerror="cycleImgError(this)"></span>'
+    + '<div class="hm-nrow hm-nrow-col"><div class="hm-nbody">'
+    + '<small class="day-card-num">Your course · Week 1</small>'
+    + '<b class="hm-nname day-card-name">Your course starts today</b>'
+    + '<small class="hm-nsub cm-weeks">Week 1 is Gym A, a practice test day and Gym C. Start on a day you can train.</small></div>'
+    + '<button type="button" class="dc-go hm-go hm-go-wide" id="home-startrun" onclick="homeStartRun(this)"><span>Start week 1 today</span>' + playMark(10, 12) + '</button>'
+    + '<p class="cs-note cs-run-err gr-run-err" hidden></p></div></div>'
     + '<button type="button" class="cs-link gr-link gr-before-link" id="home-before-go" onclick="openStartPage(\'\')">Read the start page first</button>';
 }
 function homeStartRun(btn) {
@@ -31994,6 +32205,7 @@ function wrapSheetOpeners() {
   openCrewSettings = sheetWrap(openCrewSettings); window.openCrewSettings = openCrewSettings;   // Crew: the yes and the switches; ‹ Back to the account
   openPushSettings = sheetWrap(openPushSettings); window.openPushSettings = openPushSettings;
   openPainCard = sheetWrap(openPainCard); window.openPainCard = openPainCard;   // their pain card (trust fix 3)
+  openHabSheet = sheetWrap(openHabSheet); window.openHabSheet = openHabSheet;   // a habit's sheet (Home's tiles)
   openWords = sheetWrap(openWords); window.openWords = openWords; openWordsList = sheetWrap(openWordsList); window.openWordsList = openWordsList;   // Players' words: Your words comes ‹ Back to the account
   openVersionSheet = sheetWrap(openVersionSheet); window.openVersionSheet = openVersionSheet;   // Your version (course move step 3): ‹ Back to the account   // Reminders: ‹ Back to the account, as its door says
   window.openHistorySheet = openHistorySheet; window.openExerciseSheet = openExerciseSheet;
@@ -34678,8 +34890,9 @@ function wordsBoot() {
   if (!crewAllowed()) return;
   wordsRead();
   paintInboxTray();
+  paintWordsAsk();
   const stale = !WORDS || Date.now() - _wordsAt > 600000;
-  (stale ? wordsRefresh() : Promise.resolve(false)).then(() => { paintInboxTray(); if (onInbox()) renderInbox(); }).catch(() => {});
+  (stale ? wordsRefresh() : Promise.resolve(false)).then(() => { paintInboxTray(); paintWordsAsk(); if (onInbox()) renderInbox(); }).catch(() => {});
   if (!_wordsTried) { _wordsTried = true; setTimeout(() => wordsMaybeOpen(0), 1500); }
 }
 // Opens the sheet once per athlete and cycle, when the Home screen is quiet. Anything open: nothing is marked, the next boot tries again.

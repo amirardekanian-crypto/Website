@@ -78,7 +78,7 @@ async function ring(browser) {
   t.check('RING: with the level in it the ring is a button', r && r.tag === 'BUTTON' && r.kick === 'Level', JSON.stringify(r));
   t.check('RING: its label says what it is and what it does', r && r.aria === 'Your level. Open your numbers', r && r.aria);
   t.check('RING: the tap target is at least 44 px', r && r.w >= 44 && r.h >= 44, r && r.w + 'x' + r.h);
-  t.check('RING: it looks as before (no border, no fill, 84 px)', r && r.border === '0px' && r.bgc === 'rgba(0, 0, 0, 0)' && r.w === 84 && r.h === 84, JSON.stringify(r));
+  t.check('RING: it looks as before (no border, no fill, 64 px since the redesign)', r && r.border === '0px' && r.bgc === 'rgba(0, 0, 0, 0)' && r.w === 64 && r.h === 64, JSON.stringify(r));
   await p.focus('#home-overview .today-ring-go');
   await p.keyboard.press('Enter');
   await p.waitForTimeout(500);
