@@ -1,6 +1,6 @@
 # Redesign 03: the pictures the app needs
 
-**Status (2026-12-08):** a plan Amir has said yes to (the count, the one shape, the cut, the reuse; question 2 still open).
+**Status (2026-12-08):** settled: Amir has said yes to all of it (the count, the one shape, the cut, the reuse, the profile rule).
 Nothing is generated. He asked on 2026-12-08: *"start designing the pictures the app needs, with their sizes"*. The pictures go
 into the app only after the redesign's code is built (`02-build-rules.md` §8, stage 9: code first, then the pictures one by one,
 each put in its place).
@@ -386,6 +386,13 @@ already made by then).
   Applied: the profile's `sport:` line decides (*Which day gets which*); a player who plays neither sees only everyday day
   pictures; the gym cycles show no racket and bedrock gets a new everyday picture (w1 moves to Final Whistle); sign-in shows
   both kinds of athlete. 79 places, 62 files, 56 new, 17 shared.
+- *(2026-12-08, his next message)* **"ok good, keep all three changes"** (the gym cycles without a racket and bedrock's new
+  everyday picture, w1 on Final Whistle, sign-in with both kinds of athlete). And for later: **"if we create a cycle that needs
+  a picture, I'll generate an image, same as a workout"**: a new cycle family, a court cycle that reaches a client who plays
+  neither, or a new Library workout gets its own picture when it is created, through the same route (*How each picture is
+  made*), one picture at a time with his yes. When the pictures go in, `/workout` and the cycle skills get that step.
+- **All questions answered. The plan is settled:** 79 places, 62 files, 56 new. Next: the redesign's code (stages 1-8), then
+  the pictures one by one, starting with D2, D3 and D7 as his first look.
 - Question 3: **"no need to crop my photo"**: `coach.jpg` stays as it is, the file the app already uses in every circle of his.
   The plan's count stays 79: 73 new, 6 already there (5 samples and his photo).
 - *(2026-12-08, his next message)* Reuse: "we make the pictures for the days, the cycles and the entrance, and these can be
