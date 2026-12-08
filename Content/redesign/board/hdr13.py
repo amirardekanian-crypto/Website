@@ -1,7 +1,7 @@
 # Round 13 of the redesign board: one colour per header (2026-12-08).
 # Amir, on the Home header: "they are 3-4 colors, i want them in single color, maybe different screens should have different
 # headers. but its like rainbow, it doesnt look professional." The four-blob glow (orange, pink, lilac, blue) goes everywhere on
-# the board; each screen keeps ONE colour. Three ways to lay that one colour down; the board's default is b until he picks.
+# the board; each screen keeps ONE colour. Three ways to lay that one colour down; He picked b (2026-12-08): a straight fade, one colour, on every screen.
 
 R = None
 
@@ -23,12 +23,12 @@ def week():
 
 def section():
     def opt(title, body_, pro, con, rec=False):
-        badge = '<span class="badge">پیشنهاد من</span>' if rec else ''
+        badge = '<span class="badge">انتخاب تو</span>' if rec else ''
         return f'<div class="opt{" rec" if rec else ""}"><div class="ol"><b>{title}</b>{badge}</div>{body_}<p><b>+</b> {pro}</p><p><b>−</b> {con}</p></div>'
     strip = ''.join(f'<figure>{head("b", s, b, l, 128)}<figcaption>{c}</figcaption></figure>' for n, s, b, l, c in SCREENS)
-    return ('<h2>۳. سر صفحه‌ها: یه رنگ</h2>'
+    return ('<h2>۳. سر صفحه‌ها: انتخاب تو b</h2>'
             '<p class="ns">حرف تو: هاله‌ی بالای صفحه چهار رنگ داشت و شبیه رنگین‌کمون بود. حالا هر صفحه فقط یه رنگ داره، و صفحه‌ها رنگ‌های متفاوت. '
-            'کل بورد رو همین الان یه‌رنگ کردم (با b)؛ هر سه راه پایین همون یه رنگن، فرقشون فقط اینه که رنگ چطور می‌شینه.</p>'
+            'تو b رو انتخاب کردی: محو صاف. کل بورد با همینه؛ a و c پایین به‌عنوان قطعه می‌مونن.</p>'
             '<div class="three">'
             + opt('a · یه هاله‌ی نرم', head('a', 'Good evening', 'Alex', 'pow', extra=week()),
                   'نزدیک‌ترین به حس امروز، فقط یه رنگ: یه نور نرم از گوشه‌ی بالا.', 'هنوز کمی «ابر» داره؛ لبه‌اش مشخص نیست.')

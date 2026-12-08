@@ -374,3 +374,29 @@ doesnt look professional."*
 
 **Asked in round 13:** the header a, b or c; and which of the four natural lights (or which together). Next: the last round,
 the whole app side by side.
+
+**16. Round 13 answer and the Nike references** (2026-12-08): *"b. i sent you some images from nike training, get inspired
+from these"* (eleven Nike Training app and campaign images; not copied to the board or the repo, only their feel taken). Then:
+*"what's your own opinion, given what you know about the app?"*
+
+- **Headers b.** One colour per screen, a straight fade from the top into the page. a and c stay in the parts bin.
+- **What I took from the references:** soft window light or one side light, a muted palette, black and grey kit with one bold
+  colour, the athlete large in the frame, a low camera, real sweat; in the app, full-bleed photo tiles with a white title.
+- **Four more Codex samples** in that feel (board copies `img/s1..s4-*.webp`), made-up people, no logos: s1 a white brick loft
+  in window light, a woman in a lateral shuffle, burnt-orange top; s2 a window-shadow grid on a pale wall, a man between sets
+  holding a hex dumbbell; s3 a charcoal studio with one side light, a woman in a ready stance with a padel racket, burgundy
+  leggings; s4 a raw concrete room with hard side light, a man pushing a sled, deep red top. The prompt tail: "premium
+  sports-brand training campaign: muted desaturated palette, black and grey training kit with one bold colour accent, natural
+  soft directional light, not sunny, no golden hour, realistic skin with a little sweat, shallow depth of field, the athlete
+  large in the frame in a dynamic moment, low camera angle", plus the no-logo and made-up-person lines. Two items in What I
+  saw on the way, mine to fix in the build: a wavy line on s1's shoe that looks like a brand's mark; s4's dark red top is not
+  a palette colour. The board numbers all eight samples (1-4 natural, 5-8 Nike feel) and shows Home with 5, 7, 8 and 6.
+- **My view, on the board and to him:** natural window or overcast light for most pictures, the dark studio only for the big
+  moments (a cycle done, a record), or the app turns heavy again; black and grey kit with ONE colour, the colour of that
+  day's training kind (strength indigo, power orange, conditioning pink, recovery lilac), so a picture matches the app with no
+  filter; tennis and padel players, court days on court and gym days in the gym, not bodybuilders; the moments around the
+  work (ready stance, breath between sets, chalk), never mid-lift, because a generated picture usually gets some part of the
+  form wrong and a coach's app cannot show bad form; the athlete large with one calm side for the words.
+
+**Asked in round 14:** my picture view, yes or what to change; and which of the eight samples fit the app. Next: the last
+round, the whole app side by side.

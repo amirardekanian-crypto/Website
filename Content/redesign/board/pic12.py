@@ -31,7 +31,12 @@ def defs():
 NATSRC = {'sample-1-gym': 'n2-gym-window', 'sample-3-track': 'n4-track-morning', 'sample-2-padel': 'n3-padel-club'}
 
 
+NTCSRC = {'sample-1-gym': 's4-concrete-sled', 'sample-3-track': 's1-loft-shuffle', 'sample-2-padel': 's3-dark-studio-padel'}
+
+
 def picture(d, src, kind, obj, size=96, cls=''):
+    if d == 'n':
+        src = 's2-window-shadow' if 'p12th' in cls else NTCSRC.get(src, src)
     if d == 'a':
         src = 'n1-overcast-tennis' if 'p12th' in cls else NATSRC.get(src, src)
     if d == 'c':
@@ -82,7 +87,7 @@ def section():
                   'همون زبان آیکون‌هایی که انتخاب کردی، بزرگ. هیچ صورتی نیست، پس هیچ خطری از شباهت به آدم واقعی هم نیست؛ ساختنش هم از همه کمتره.',
                   'آدم نداره؛ برای اپی که مربی و بازیکن‌ها قلبشن، سردترینه.')
             + '</div>'
-            + natural_panel() +
+            + ntc_panel() + natural_panel() +
             '<div class="panel f4after"><h3>یه عکس، سه جور: لحظه‌ی «چرخه تموم شد»</h3>'
             '<p class="ns">بزرگ‌ترین جایی که یه عکس دیده می‌شه، کنار هم.</p>'
             f'{same_three()}</div>'
@@ -94,19 +99,52 @@ def section():
             '<li>عکس خودت همه‌جا با رنگ طبیعی (بخش «چیزهایی که توی راه دیدم»).</li></ul></div>')
 
 
-NAT = [('n1-overcast-tennis', 'ابری، بیرون', 'تنیس روی زمین سخت، آسمون خاکستری، نور پخش و یکدست.'),
-       ('n2-gym-window', 'نور پنجره', 'باشگاه، فقط نور روز از پنجره‌های بلند، بین دو ست.'),
-       ('n3-padel-club', 'چراغ‌های باشگاه', 'پدل سرپوشیده، شب، زیر چراغ‌های سفید خود باشگاه.'),
-       ('n4-track-morning', 'صبح زود، خاکستری', 'پیست دوومیدانی، صبح ابری، نفس توی هوای سرد.')]
+NAT = [('n1-overcast-tennis', '۱ · ابری، بیرون', 'تنیس روی زمین سخت، آسمون خاکستری، نور پخش و یکدست.'),
+       ('n2-gym-window', '۲ · نور پنجره', 'باشگاه، فقط نور روز از پنجره‌های بلند، بین دو ست.'),
+       ('n3-padel-club', '۳ · چراغ‌های باشگاه', 'پدل سرپوشیده، شب، زیر چراغ‌های سفید خود باشگاه.'),
+       ('n4-track-morning', '۴ · صبح زود، خاکستری', 'پیست دوومیدانی، صبح ابری، نفس توی هوای سرد.')]
 
 
 def natural_panel():
-    cells = ''.join(f'<figure class="p12n"><img src="img/{f}.webp" alt="" loading="lazy"><figcaption><b>{n}</b>{t}</figcaption></figure>' for f, n, t in NAT)
+    cells = ''.join(f'<figure class="p12n"><img src="img/{f}.webp" alt="" loading="lazy"><figcaption>{_cap(n)}{t}</figcaption></figure>' for f, n, t in NAT)
     old = ''.join(f'<img src="img/{f}.webp" alt="" loading="lazy">' for f in ('sample-1-gym', 'sample-2-padel', 'sample-3-track'))
-    return ('<div class="panel f4after p12nat"><h3>چهار نمونه‌ی تازه: طبیعی، نه آفتابی</h3>'
+    return ('<div class="panel f4after p12nat"><h3>چهار نمونه‌ی دور قبل: طبیعی، نه آفتابی</h3>'
             '<p class="ns">همون a، با حرف تو: نور طبیعی، بدون آفتاب طلایی. هر کدوم یه جور نور طبیعیه، با آدم‌های ساختگی. '
             'زیرشون نمونه‌های آفتابی دور ۲ برای مقایسه.</p>'
             f'<div class="p12ns">{cells}</div><div class="p12old"><small>دور ۲، آفتابی (کنار گذاشته)</small>{old}</div></div>')
+
+
+NTC = [('s1-loft-shuffle', '۵ · نور پنجره، لوفت سفید', 'جابه‌جایی کناری، مثل پوشش زمین. تاپ نارنجی، همون رنگ «توان».'),
+       ('s2-window-shadow', '۶ · سایه‌ی پنجره روی دیوار', 'بین دو ست، دمبل دستش. خاکستری، با یه رک آبی پشتش.'),
+       ('s3-dark-studio-padel', '۷ · استودیوی تیره، یه نور کناری', 'حالت آماده با راکت پدل. دراماتیک‌ترین؛ به نظرم فقط برای لحظه‌های بزرگ.'),
+       ('s4-concrete-sled', '۸ · بتن خام، نور سخت', 'هل دادن سورتمه. تاپ قرمز تیره، که رنگ پالت نیست.')]
+
+MINE = [('نور', 'نور پنجره یا هوای ابری برای بیشتر عکس‌ها. استودیوی تیره فقط برای لحظه‌های بزرگ، مثل تموم شدن چرخه یا رکورد تازه؛ وگرنه اپ دوباره سنگین می‌شه.'),
+        ('لباس', 'سیاه و خاکستری، با یه رنگ که رنگ نوع همون تمرینه. این‌جوری عکس بدون هیچ فیلتری با رنگ‌های اپ یکی می‌شه.'),
+        ('موضوع', 'بازیکن تنیس و پدل، نه بدنساز. روزهای زمین روی زمین، روزهای باشگاه توی باشگاه.'),
+        ('لحظه', 'دور و بر تمرین: حالت آماده، نفس بین دو ست، گچ دست. نه وسط یه حرکت، چون فرم توی عکس ساختگی معمولاً یه جاش غلطه.'),
+        ('قاب', 'بازیکن بزرگ، یه طرف عکس آروم برای نوشته. کاشی‌ها عکس تمام‌قد با اسم سفید پایینش.')]
+
+
+def _cap(n):
+    if ' · ' in n:
+        num, name = n.split(' · ', 1)
+        return f'<b><i class="p12no">{num}</i>{name}</b>'
+    return f'<b>{n}</b>'
+
+
+def ntc_panel():
+    cells = ''.join(f'<figure class="p12n"><img src="img/{f}.webp" alt="" loading="lazy"><figcaption>{_cap(n)}{t}</figcaption></figure>' for f, n, t in NTC)
+    sw = ''.join(f'<span class="p12sw"><i class="k-{k}"></i>{n}</span>' for k, n in
+                 [('str', 'قدرت'), ('pow', 'توان'), ('cond', 'استقامت'), ('recov', 'ریکاوری')])
+    mine = ''.join(f'<li><b>{h}.</b> {t}</li>' for h, t in MINE)
+    return ('<div class="panel f4after p12nat"><h3>چهار نمونه‌ی تازه، با حس عکس‌های Nike که فرستادی</h3>'
+            '<p class="ns">از اون عکس‌ها این‌ها رو گرفتم: نور نرم پنجره یا یه نور کناری، لباس سیاه و خاکستری با یه رنگ پررنگ، بازیکن بزرگ توی قاب، '
+            'دوربین پایین، عرق واقعی. خود عکس‌های Nike روی بورد نمیان، فقط حسشون. هیچ لوگویی نیست، و آدم‌ها ساختگی‌ان.</p>'
+            f'<div class="p12ns">{cells}</div>'
+            '<div class="p12mine"><figure>' + frame('n') + '<figcaption>همون خانه، با ۵، ۷ و ۸ (و ۶ کوچیک)</figcaption></figure>'
+            f'<div class="cd p12op"><h4>نظر من، برای کل عکس‌ها</h4><ol>{mine}</ol>'
+            f'<div class="p12sws"><small>رنگ لباس = رنگ نوع تمرین</small>{sw}</div></div></div></div>')
 
 
 CSS = '''
@@ -142,4 +180,12 @@ CSS = '''
 .p12n figcaption{font-size:13px;color:var(--mut);margin-top:6px;line-height:1.7}.p12n figcaption b{color:var(--ink);margin-left:6px}
 .p12old{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}.p12old small{font-size:12.5px;color:var(--mut);margin-left:6px}
 .p12old img{width:120px;aspect-ratio:3/2;object-fit:cover;border-radius:10px;opacity:.8}
+.p12mine{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start;margin-top:18px}
+.p12mine figure{margin:0}.p12mine figcaption{text-align:center;font-size:12.5px;color:var(--mut);margin-top:6px}
+.p12op{padding:16px 18px}.p12op h4{margin:0 0 8px;font-size:16px}.p12op ol{margin:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.7}
+.p12sws{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.p12sws small{width:100%;color:var(--sub);font-size:12.5px}
+.p12sw{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px 4px 6px;border-radius:999px;background:var(--pg,#F4F4F7)}
+.p12sw i{width:14px;height:14px;border-radius:50%;background:var(--f)}
+@media (max-width:900px){.p12mine{grid-template-columns:1fr}.p12mine figure{justify-self:center}}
+.p12no{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--act,#17171C);color:var(--acton,#fff);font-style:normal;font-size:11.5px;margin-inline-end:6px;vertical-align:1px}
 '''
