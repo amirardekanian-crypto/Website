@@ -135,13 +135,13 @@ def strip():
 
 def section():
     def opt(title, body_, pro, con, rec=False, cls=''):
-        badge = '<span class="badge">پیشنهاد من</span>' if rec else ''
+        badge = '<span class="badge">انتخاب تو</span>' if rec else ''
         return f'<div class="opt n17o {cls}{" rec" if rec else ""}"><div class="ol"><b>{title}</b>{badge}</div>{body_}<p><b>+</b> {pro}</p><p><b>−</b> {con}</p></div>'
     today = ('<div class="panel f4after"><h3>امروز</h3><figure class="n17today"><img src="img/r16-coach-today.webp" alt="">'
              '<figcaption>تب Coach امروز: یادداشت‌ها زیر همه‌چیز، بسته</figcaption></figure></div>')
     rows = ''.join(f'<tr><th>{a}</th><td>{b}</td></tr>' for a, b in WHEN)
     b_body = f'<div class="n17pair"><figure>{b_home()}</figure><figure>{b_coach()}</figure></div>'
-    return ('<div id="n17"><h2>۲. یادداشت‌ها و نقشه‌ی چرخه‌ها: سه راه</h2>'
+    return ('<div id="n17"><h2>۲. یادداشت‌ها و نقشه‌ی چرخه‌ها: انتخاب تو b</h2>'
             '<p class="ns">حرف تو: یادداشت‌های هر بازیکن، چرخه‌هاش، هدف‌های هر چرخه و ربطشون به هم دیده نمی‌شن. '
             'امروز یادداشت‌ها هفت ردیف بسته‌ان، ته تب Coach، زیر واتساپ و دو تا در، و هیچ‌کدوم نمی‌گه کدوم تازه‌ست. '
             'هدف‌های چرخه (Expected outcomes) سه ضربه دورن، بسته، ته Progress. صفحه‌ی تمرین هیچ‌کدوم رو نشون نمی‌ده، '

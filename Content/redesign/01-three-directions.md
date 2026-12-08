@@ -485,3 +485,10 @@ today's screens captured read-only from the demo, the Crew with made-up people d
   drops Amir's sentence and recaps nothing; a late goal becomes a second card; notes are long prose with no "new"; the
   crew's "your page is here" card repeats; an empty week shows an empty race).
 
+**19. Round 16 answer** (2026-12-08): *"b b b."* The Crew tab is people first (today's faces, the weekly things as one swipe
+strip, the Bell as the main body, honours to the month-end moment and Player Pages). Notes come to the athlete at their
+moment on Home or the day, the Coach tab keeps them as a playbook with a summary line and "New" (Coach's Box gains a "when"
+choice per note), and the cycle's outcomes move to the Progress card. The card at the top of Progress leads with the month's
+goal and three tiles (lifts up, new badges, outcomes), with the cycle's first aim in its place when no goal is set. a and c of
+each stay in the parts bin. Next: the last round, the whole app side by side with every choice.
+

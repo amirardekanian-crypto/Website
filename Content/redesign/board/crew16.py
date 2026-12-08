@@ -129,9 +129,9 @@ def player_page():
 
 def section():
     def opt(title, body_, pro, con, rec=False):
-        badge = '<span class="badge">پیشنهاد من</span>' if rec else ''
+        badge = '<span class="badge">انتخاب تو</span>' if rec else ''
         return f'<div class="opt{" rec" if rec else ""}"><div class="ol"><b>{title}</b>{badge}</div>{body_}<p><b>+</b> {pro}</p><p><b>−</b> {con}</p></div>'
-    return ('<div id="c16"><h2>۱. <bdi>Crew</bdi>: سه راه</h2>'
+    return ('<div id="c16"><h2>۱. <bdi>Crew</bdi>: انتخاب تو b</h2>'
             '<p class="ns">امروز صفحه‌ی Crew حدود ۳۴۰۰ پیکسل قده و هشت بلوک با هم رقابت می‌کنن: هفته، مسابقه، سؤال هفته، انتخاب ماه، افتخارها، Open، و تازه بعدش Bell. '
             'بیشترش نوشته‌ست و برچسب‌های ریز. هر سه راه پایین همون آدم‌ها و همون اطلاعات رو دارن، کوتاه‌تر و زنده‌تر. سر صفحه صورتی، رنگ خود Crew.</p>'
             '<div class="panel f4after"><h3>امروز</h3><figure class="c16today"><img src="img/r16-crew-today.webp" alt="" loading="lazy">'

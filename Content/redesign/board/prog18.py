@@ -124,9 +124,9 @@ def states():
 
 def section():
     def opt(title, body_, pro, con, rec=False):
-        badge = '<span class="badge">پیشنهاد من</span>' if rec else ''
+        badge = '<span class="badge">انتخاب تو</span>' if rec else ''
         return f'<div class="opt{" rec" if rec else ""}"><div class="ol"><b>{title}</b>{badge}</div>{body_}<p><b>+</b> {pro}</p><p><b>−</b> {con}</p></div>'
-    return ('<div id="g18"><h2>۳. کارت بالای Progress: سه راه</h2>'
+    return ('<div id="g18"><h2>۳. کارت بالای <bdi>Progress</bdi>: انتخاب تو b</h2>'
             '<p class="ns">امروز سه جای جدا: کارت سبز بزرگ (اسم چرخه، تاریخ، هفته، جلسه‌ها، یه جمله‌ی تو، سه حرکتی که بالا رفته)، زیرش یه کارت سفید جدا برای هدف ماه '
             '(اگه تعیین نشده باشه هیچی نیست)، و دستاوردها ۸۰۰ پیکسل پایین‌تر توی «اعداد تو». هدف‌های چرخه هم ته صفحه، بسته. '
             'هر سه راه این‌ها رو یه کارت می‌کنن، روی همون رنگ یاسی Progress، نه سبز.</p>'
