@@ -1384,6 +1384,16 @@ run('The course\'s 85%: courseWeeksCore + courseCountOf / courseWeeksC + courseC
   expect('one a day counts once, an add-on never; week 2 is over: 1 of 2 done, the target is 7 of 8', null, [hc.done, hc.missed, hc.total, hc.target, hc.state], [2, 2, 8, 7, 'lost']);
 });
 
+// 14b. The monthly goal's count (redesign stage 4): program.html goalCount() on the Progress card, coach.html goalCountC() under the athlete's name.
+const G_A = sandbox('', fromA('goalCount'), ['goalCount']), G_D = sandbox('', fromD('goalCountC'), ['goalCountC']);
+run('Monthly goal count: goalCount / goalCountC', () => {
+  const lines = ['3 sessions a week', 'Train 2 workouts per week, no excuses', '12 sessions this month', '8 finished sessions in the month', 'Sleep better', '', '0 sessions a week', 'Hit 4 full sessions each week'];
+  const dates = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-17', '2026-11-30', '2026-12-30', 'bad', null];
+  lines.forEach(l => ['2026-12', '2026-11', '2027-02', 'x'].forEach(m => same('goalCount vs goalCountC', [l, m], G_A.goalCount(l, m, dates), G_D.goalCountC(l, m, dates))));
+  expect('3 a week in December 2026: weeks of 30 Nov, 7, 14, 21, 28 Dec; two held 3', null, G_A.goalCount('3 sessions a week', '2026-12', dates), { have: 2, of: 5, unit: 'weeks' });
+  expect('another measure draws no ring', null, G_A.goalCount('Sleep better', '2026-12', dates), null);
+});
+
 // 15. Players' words (stage152, 2026-12-08): the five score words. The athlete taps one in program.html and Amir reads the same word in coach.html
 // (Came in, Needs you, Their words), so the two WORDS_SCORE arrays must be one list in one order.
 const scoreWordsOf = (src, file) => { const m = src.match(/const WORDS_SCORE\s*=\s*(\[[^\]]*\]);/); if (!m) bail(file + ': const WORDS_SCORE = [...] is missing'); return (new Function('return ' + m[1]))(); };

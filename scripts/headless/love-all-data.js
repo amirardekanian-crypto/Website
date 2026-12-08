@@ -20,12 +20,12 @@ async function b10(browser) {
   const { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, tz: 'UTC', prog: H.fixture(), seed: { _hab_wt: WT } });
   await p.evaluate(() => goTo('plan'));
   await p.waitForTimeout(600);
-  const row = await p.evaluate(() => (document.querySelector('#weight-row-wrap .hrow') || {}).innerText || '');
+  const row = await p.evaluate(() => (document.querySelector('#weight-row-wrap .pg-row') || {}).innerText || '');
   await p.evaluate(() => goWeight());
   await p.waitForTimeout(600);
   const page = await p.evaluate(() => (document.querySelector('#wt-board') || {}).innerText || '');
   const num = s => { const m = s.match(/[0-9]+\.[0-9]/g) || []; return m; };
-  const rowDelta = (row.match(/[▲▼]\s*([0-9.]+) kg/) || [])[1];
+  const rowDelta = (row.match(/(?:up|down)\s*([0-9.]+) kg/) || [])[1];   // stage 4: "71.4 kg · up 0.7 kg on your average"
   const pageDelta = (page.match(/[+−]\s*([0-9.]+)/) || [])[1];
   t.check('B10: the row shows a change in kg', !!rowDelta, row);
   t.check('B10: the row and the Body Weight screen show the same change', !!rowDelta && rowDelta === pageDelta, JSON.stringify([rowDelta, pageDelta, page]));
@@ -128,14 +128,13 @@ async function b31(browser) {
   const P = H.fixture();
   const cur = P.cycles[P.currentCycleIndex];
   cur.startDate = '2026-10-13'; cur.endDate = '2026-11-16';
+  P.cycles[0].startDate = '2026-09-08'; P.cycles[0].endDate = '2026-10-12';   // stage 4: dates sit on the finished stop's foot, "Done 12 Oct"
   let { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, tz: 'UTC', prog: P });
   await p.evaluate(() => goTo('plan'));
   await p.waitForTimeout(500);
-  let d = await p.evaluate(() => { const e = document.querySelector('.cyc-dates'); return e ? e.textContent.trim() : null; });
-  t.check('B31: the cover reads 13 Oct – 16 Nov', d && /^13 Oct – 16 Nov/.test(d), d);
-  t.check('B31: the cover is not month first', d && !/Oct 13|Nov 16/.test(d), d);
-  const cap = await p.evaluate(() => { const e = document.querySelector('.cyc-dates'); return e ? getComputedStyle(e).textTransform : null; });
-  t.check('B31: the cover keeps its upper case', cap === 'uppercase', cap);
+  let d = await p.evaluate(() => { const e = document.querySelector('#road-wrap .rd-card.is-done .rd-ft small'); return e ? e.textContent.trim() : null; });
+  t.check('B31: the finished stop reads Done 12 Oct', d && /^Done 12 Oct/.test(d), d);
+  t.check('B31: it is not month first', d && !/Oct 12/.test(d), d);
   t.check('B31: no page errors', p.errs.length === 0, p.errs.join(' | '));
   await ctx.close();
 }

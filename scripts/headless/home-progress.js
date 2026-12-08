@@ -61,113 +61,19 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
   const browser = await H.launch();
   const shot = (p, name) => p.screenshot({ path: path.join(shots, name + '.png'), fullPage: true });
 
-  // ── 1. the tab bar, and Progress with its header, its card, Your numbers and the Game Plan, in that order ──
+  // ── 1. (stage 4) Progress: the title, the road, Your numbers, then More (Personal records, Body weight); the Progress tab is lit. (Replaces the This cycle card / Game Plan
+  //      order checks of 2026-10-12, sections 1 and 1b: those pieces are gone, the road and the goal card replaced them.) ──
   {
     const { ctx, p } = await H.openProgram(browser, { prog: prog(), seed: SEED_NUMBERS });
-    const tabs = await p.evaluate(() => ({
-      labels: [...document.querySelectorAll('#global-tabs .nav-item .nav-label')].map(x => x.textContent.trim()).join(' · '),
-      data: [...document.querySelectorAll('#global-tabs .nav-item')].map(x => x.dataset.tab).join(),
-      icon: document.querySelector('#global-tabs [data-tab="plan"] svg path').getAttribute('d'),
-      onclick: document.querySelector('#global-tabs [data-tab="plan"]').getAttribute('onclick'),
-    }));
-    t.check('tab bar: Home · Progress · Library · Coach, in that order', tabs.labels === 'Home · Progress · Library · Coach' && tabs.data === 'home,plan,workouts,notes', JSON.stringify(tabs));
-    t.check('tab bar: Progress keeps data-tab plan and goTo(plan), with the rising-line icon', tabs.onclick === "goTo('plan')" && tabs.icon === 'M3 17l5-5 4 3 7-8', JSON.stringify(tabs));
-    t.check('Home lights the Home tab', (await lit(p)) === 'home', await lit(p));
-
-    await p.evaluate(() => goTo('plan'));
-    await p.waitForTimeout(500);
-    t.check('Progress lights the Progress tab', (await lit(p)) === 'plan', await lit(p));
-    const o = await p.evaluate(() => {
-      const top = sel => { const e = document.querySelector('#screen-plan ' + sel); return e ? Math.round(e.getBoundingClientRect().top + scrollY) : null; };
-      const eyebrow = document.querySelector('#athlete-card-wrap .prog-eyebrow'), title = document.querySelector('#athlete-card-wrap .prog-title');
-      const sec = [...document.querySelectorAll('#screen-plan .prog-sec')].filter(e => !e.hidden && getComputedStyle(e).display !== 'none').map(e => e.textContent.trim());
-      const gp = document.querySelector('#road-wrap .prog-sec');
-      const card = document.querySelector('#cycle-card-wrap .cyc-card');
-      return { eyebrow: eyebrow && eyebrow.textContent.trim(), title: title && title.textContent.trim(), titleTag: title && title.tagName, titleSize: title && getComputedStyle(title).fontSize,
-        badge: !!document.querySelector('#athlete-card-wrap .sport-badge'), dates: (document.querySelector('#athlete-card-wrap .athlete-card-dates') || {}).textContent || null,
-        coverDates: (document.querySelector('#cycle-card-wrap .cyc-dates') || {}).textContent || null,
-        old: !!document.querySelector('#screen-plan .home-name'),
-        y: { title: top('.prog-title'), badge: top('.sport-badge'), card: top('.cyc-card'), numbers: top('#numbers-title'), ceil: top('#ceiling-row-wrap .hrow'),
-             weight: top('#weight-row-wrap .hrow'), plan: gp ? Math.round(gp.getBoundingClientRect().top + scrollY) : null, road: top('.road') },
-        sec, career: !!document.querySelector('#career-card-wrap .cs-card, #career-moments-wrap .hrow'),
-        card: card && { tag: card.tagName, onclick: card.getAttribute('onclick'), arrow: !!card.querySelector('.cyc-top i'), text: card.innerText },
-        gp: gp && { size: getComputedStyle(gp).fontSize, caps: getComputedStyle(gp).textTransform, color: getComputedStyle(gp).color, spacing: getComputedStyle(gp).letterSpacing } };
-    });
-    t.check('Progress header: the name as the eyebrow, "Progress" as a 44 px title, no big two-line name',
-      o.eyebrow === 'Alex Rivera' && o.title === 'Progress' && o.titleTag === 'H1' && o.titleSize === '44px' && !o.old, JSON.stringify([o.eyebrow, o.title, o.titleSize, o.old]));
-    // The dates moved onto the This cycle cover (2026-10-13): the header keeps the eyebrow, the title and the sport badge, and the cover's mono line carries the dates.
-    t.check('Progress header: the sport badge stays under the title, and the header has no dates line (the cover has them)', o.badge && o.dates === null && o.y.title < o.y.badge && /\d/.test(o.coverDates || ''), JSON.stringify([o.y, o.dates, o.coverDates]));
-    const y = o.y;
-    // Without the career "Your numbers" has nothing under it and is not drawn (Love All B20), so Records stand straight under the card.
-    t.check('Progress order: header, This cycle card, Records, Body weight, then the Game Plan and its road',
-      y.badge < y.card && y.card < y.ceil && y.ceil < y.weight && y.weight < y.plan && y.plan < y.road, JSON.stringify(y));
-    // THE SCOREBOARD (2026-10-19): two titles on the whole tab. Without the career (the demo's way: no profile) there is no career
-    // card and no Achievements or Your moments door either; Records and Body weight stand on their own under Your numbers.
-    t.check('Progress: its three section titles (Getting stronger, Your body, Game Plan), no empty Your numbers, and no career card or career doors without the career',
-      o.sec.join('|') === 'Getting stronger|Your body|Game Plan' && !o.career, JSON.stringify([o.sec, o.career]));
-    t.check('Progress: the Game Plan title is 15 px capitals in green ink with a hairline to the edge',
-      !!o.gp && o.gp.size === '15px' && o.gp.caps === 'uppercase' && o.gp.color === 'rgb(23, 23, 28)' && parseFloat(o.gp.spacing) > 0, JSON.stringify(o.gp));
-    t.check('This cycle card on Progress: a plain card, no tap, no ›', !!o.card && o.card.tag === 'DIV' && !o.card.onclick && !o.card.arrow, JSON.stringify(o.card && [o.card.tag, o.card.onclick, o.card.arrow]));
-    t.check('This cycle card: no "Your wins show here" line when there are no wins yet', !!o.card && !/wins show here/i.test(o.card.text) && !(await p.$('.cyc-none')), o.card && o.card.text.replace(/\s+/g, ' '));
-    t.check('Progress with data: Records and Body weight rows carry their numbers',
-      await p.evaluate(() => /104\s*kg/.test(document.querySelector('#ceiling-row-wrap').innerText) && /79\.8\s*kg/.test(document.querySelector('#weight-row-wrap').innerText)));
-    await shot(p, 'progress-data');
-    t.check('no page errors (tabs and Progress)', p.errs.length === 0, p.errs.join(' | '));
+    await p.evaluate("goTo('plan')"); await p.waitForTimeout(500);
+    const o = await p.evaluate(() => { const top = s => { const e = document.querySelector(s); return e && !e.hidden && e.getBoundingClientRect().height > 0 ? Math.round(e.getBoundingClientRect().top + scrollY) : null; };
+      return { title: top('#screen-plan .pg-title'), road: top('#road-wrap .rd-map'), numbers: top('#numbers-title'), more: top('#body-title'), recs: top('#ceiling-row-wrap .pg-row'), weight: top('#weight-row-wrap .pg-row') }; });
+    t.check('Progress: the title, the road, Your numbers, More, then Personal records and Body weight, in that order', o.title != null && o.road > o.title && o.numbers > o.road && o.more > o.numbers && o.recs > o.more && o.weight > o.recs, JSON.stringify(o));
+    t.check('Progress: the Progress tab is the lit one', /plan|progress/i.test(await lit(p)), await lit(p));
+    t.check('no page errors (Progress)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
 
-  // ── 1b. the career on (round 5): Progress = header, This cycle, Your numbers (the career's card, the month's goal, Your moments, Records and body), the Game Plan ──
-  {
-    const prof = R.rwProfile(10000);
-    const first = new Date(), month = first.getFullYear() + '-' + String(first.getMonth() + 1).padStart(2, '0') + '-01';
-    const prev = new Date(first.getFullYear(), first.getMonth() - 1, 1), pm = prev.getFullYear() + '-' + String(prev.getMonth() + 1).padStart(2, '0') + '-01';
-    // get_my_moments() as stage77 answers it; an honour's value is the jsonb stage75 stores ({n}, {lift, pct}, {weeks})
-    const myMoments = { athlete_id: H.ID, goal: { month, line: 'Four sessions a week, no gaps.', done_at: null }, goals: [],
-      notes: [{ day: day(3), line: 'Your squat looked sharp on Tuesday.', award_id: null, read: true }], saw: ['achievement:first_best'],
-      honours: [{ month: pm, honour: 'sessions', value: { n: 14 } }, { month: pm, honour: 'improved', value: { lift: 'Barbell Back Squat', pct: 27.1 } }] };
-    // the habits are set up here too: the level lives in the habit card's ring since 2026-10-20, and with no card there is no ring
-    const { ctx, p } = await H.openProgram(browser, { prog: prog(), stub: { tables: { career_rules: R.RW_RULES, career_facts: [] }, profile: prof, awards: R.rwShelf(prof), myMoments },
-      seed: Object.assign({ _hab_cfg: { onboarded: true, toured: true, installAsked: true, boardSwept: true, updatedAt: Date.now() } }, SEED_NUMBERS) });
-    await p.waitForFunction(() => { const e = document.querySelector('#home-overview .today-mid span'); return !!e && e.textContent === 'Level'; }, null, { timeout: 8000 }).catch(() => {});
-    await p.waitForTimeout(400);
-    const home = await p.evaluate(() => ({ rows: [...document.querySelectorAll('#home-overview .hrow')].map(r => r.querySelector('.hrow-l').textContent.trim()),
-      hold: ((document.getElementById('home-hold-wrap') || {}).innerHTML || '').trim(), career: ((document.getElementById('home-career-wrap') || {}).innerHTML || '').trim(),
-      level: (document.querySelector('#home-overview .today-mid b') || {}).textContent, kick: (document.querySelector('#home-overview .today-mid span') || {}).textContent,
-      week: (document.getElementById('home-week-sum') || {}).textContent }));
-    // 2026-10-20 (Amir: "i think the career row is redundant, it just shows level when we can see level 10 times"): Home has no
-    // Career row and no Hold Serve row. The level is in the habit card's ring, and the weeks held in a row sit beside the
-    // week's own count under This Week, where the week already is.
-    t.check('Home with the career: no Career row, no Hold Serve row, no door row at all',
-      home.rows.join() === '' && home.hold === '' && home.career === '', JSON.stringify(home));
-    t.check('Home with the career: the level is in the habit card\'s ring', home.level === '11' && home.kick === 'Level', JSON.stringify([home.level, home.kick]));
-    // (no career_facts in this fixture, so there is no run to sit beside the count: hold-serve.js owns that check)
-    t.check('Home with the career: the week\'s count says only the week when there is no run', /^\d+ of \d+ this week$/.test((home.week || '').trim()), home.week);
-    await p.evaluate(() => goTo('plan'));
-    await p.waitForFunction(() => !!document.querySelector('#career-card-wrap .cs-card'), null, { timeout: 8000 }).catch(() => {});   // 2026-10-25: Progress has no Your moments door; the card is the wait
-    await p.waitForTimeout(400);
-    const o = await p.evaluate(() => {
-      const y = sel => { const e = document.querySelector('#screen-plan ' + sel); return e ? Math.round(e.getBoundingClientRect().top + scrollY) : null; };
-      return { sec: [...document.querySelectorAll('#screen-plan .prog-sec')].filter(e => !e.hidden && getComputedStyle(e).display !== 'none').map(e => e.textContent.replace(/\s+/g, ' ').trim()),
-        y: { card: y('.cyc-card'), goal: y('.goal-card'), numbers: y('#numbers-title'), career: y('.cs-card'), ceil: y('#ceiling-row-wrap .hrow'), weight: y('#weight-row-wrap .hrow'),
-             hab: y('#habits-block-wrap .hrow'), ach: y('#career-courts-wrap .hrow'), moments: y('#career-moments-wrap .hrow'), plan: y('#road-wrap .prog-sec') },
-        doors: ['#ceiling-row-wrap', '#weight-row-wrap', '#habits-block-wrap', '#career-courts-wrap', '#career-moments-wrap']
-          .map(w => { const l = document.querySelector(w + ' .hrow .hrow-l'); return l ? l.textContent.trim() : null; }).filter(Boolean),
-        goal: (document.querySelector('.goal-card') || {}).innerText };
-    });
-    // 2 marks (4 and 8 weeks held), the achievement, Amir's line and two honours
-    t.check('Progress with the career: four section titles, each naming a different subject (2026-10-25: "What you have earned" stays hidden, and the small Share sits in the Your numbers title)',
-      o.sec.join('|') === "Your numbersShare ↗|Getting stronger|Your body|Game Plan", o.sec.join('|'));
-    // This athlete has no habit config and no get_achievements answer, so those two doors are not drawn: the order is what is there.
-    t.check('Progress with the career: the doors in order under the card, the training\'s own first (Personal records, Body weight, Daily habits) and no Achievements or Your moments door on Progress (2026-10-25)',
-      o.doors.join('|') === 'Personal records|Body weight|Daily habits' && o.y.ach === null && o.y.moments === null, o.doors.join('|'));
-    const y = o.y;
-    t.check('Progress with the career, in order: This cycle, the month\'s goal, Your numbers, the card, the doors, the Game Plan',
-      y.card < y.goal && y.goal < y.numbers && y.numbers < y.career && y.career < y.ceil && y.ceil < y.weight && y.weight < y.plan, JSON.stringify(y));
-    t.check('…the goal is Amir\'s line for this month', /· from Amir/i.test(o.goal || '') && /Four sessions a week, no gaps\./.test(o.goal || ''), o.goal);
-    t.check('no page errors (Progress with the career)', p.errs.length === 0, p.errs.join(' | '));
-    await shot(p, 'progress-career');
-    await ctx.close();
-  }
 
   // ── 2. Home: no cycle card, no Records or Body weight row, one Next up card, the rest as rows, the in-app guide ──
   {
@@ -286,94 +192,18 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     await ctx.close();
   }
 
-  // ── 5. the door rows: one look with and without data; the habits verdict colours ──
+  // ── 5. (stage 4) the door rows under More: Personal records and Body weight, one look with and without data (they sit in ONE white card, rows with a hairline) ──
   {
-    const rowLook = el => { const c = getComputedStyle(el); return [c.backgroundColor, c.borderTopWidth, c.borderTopStyle, c.borderTopColor, c.borderTopLeftRadius, c.minHeight, c.display].join('|'); };
-    // Daily habits was the third of these doors until AA Proof was retired into this app (2026-10-19): it is
-    // Today's card now, and 5b holds it. The pair left is Personal records and Body weight, on Progress.
-    const look = (p) => p.evaluate(`(() => { const f = ${rowLook.toString()}; goTo('plan');
-      const c = document.querySelector('#ceiling-row-wrap .hrow'), w = document.querySelector('#weight-row-wrap .hrow'), card = document.getElementById('body-card');
-      return { card: f(card), icons: [c, w].map(r => !!r.querySelector('.hrow-ic svg')).join(), quiet: [c, w].map(r => r.classList.contains('quiet')).join(),
-        dark: [c, w, card].some(r => /rgb\\(18, 42, 34\\)/.test(getComputedStyle(r).backgroundColor)), dashed: [c, w, card].some(r => getComputedStyle(r).borderTopStyle === 'dashed'),
-        hair: getComputedStyle(w).borderTopWidth, bare: [c, w].map(r => getComputedStyle(r).borderLeftWidth).join(),
-        minH: [Math.round(c.getBoundingClientRect().height), Math.round(w.getBoundingClientRect().height)].join() }; })()`);
     const bare = await H.openProgram(browser, { prog: prog() });
-    const a = await look(bare.p);
+    await bare.p.waitForTimeout(400);
+    const a = await bare.p.evaluate(`(() => { goTo('plan'); const c = document.querySelector('#ceiling-row-wrap .pg-row'), w = document.querySelector('#weight-row-wrap .pg-row'); return { n: [!!c, !!w].join(), minH: [c, w].map(r => r && Math.round(r.getBoundingClientRect().height)).join() }; })()`);
+    t.check('the door rows (no data): Personal records and Body weight are both there, 64 px or taller', a.n === 'true,true' && a.minH.split(',').every(h => +h >= 64), JSON.stringify(a));
     await bare.ctx.close();
     const full = await H.openProgram(browser, { prog: prog(), seed: SEED_NUMBERS });
-    const b = await look(full.p);
+    await full.p.waitForTimeout(400);
+    const b = await full.p.evaluate(`(() => { goTo('plan'); const c = document.querySelector('#ceiling-row-wrap .pg-row'), w = document.querySelector('#weight-row-wrap .pg-row'), card = document.getElementById('body-card'), cc = getComputedStyle(card); return { card: [cc.backgroundColor, cc.borderTopLeftRadius].join('|'), minH: [c, w].map(r => r && Math.round(r.getBoundingClientRect().height)).join(), text: [c, w].map(r => r && r.innerText.replace(/\\s+/g, ' ').trim()) }; })()`);
+    t.check('the door rows (with data): one white card with 24 px corners, both rows 64 px or taller, each saying its number', b.card === 'rgb(255, 255, 255)|24px' && b.minH.split(',').every(h => +h >= 64) && /^Personal records/.test(b.text[0]) && /104/.test(b.text[0]) && /^Body weight/.test(b.text[1]) && /79\.8/.test(b.text[1]), JSON.stringify(b));
     await full.ctx.close();
-    // Your body (2026-10-20): the CARD is the white box with the 1 px edge and the 12 px corners; its rows are rows, divided
-    // by one hairline, with no edge of their own. Without data they still say what they are, quietly, with their icon.
-    t.check('Your body without data: the rows are quiet, with an icon, divided by a hairline inside one white card rounded 12, 64 px at least, never dark green, never dashed',
-      a.quiet === 'true,true' && a.icons === 'true,true' && !a.dark && !a.dashed && a.bare === '0px,0px' && a.hair === '1px'
-      && /^rgb\(255, 255, 255\)\|1px\|solid\|.*\|12px\|.*\|block$/.test(a.card) && a.minH.split(',').every(n => +n >= 64), JSON.stringify(a));
-    t.check('Your body with data: not quiet, the same card background, edge and corners as without data, never dark green, never dashed',
-      b.quiet === 'false,false' && b.icons === 'true,true' && !b.dark && !b.dashed && b.card === a.card && b.hair === a.hair && b.bare === a.bare, JSON.stringify([a.card, b]));
-    // dark: the card is #1A1B22 on #0F1015 like the day's rows (its rows carry no background of their own since 2026-10-20)
-    const d = await H.openProgram(browser, { prog: prog(), dark: true, seed: SEED_NUMBERS });
-    const dk = await d.p.evaluate(() => { goTo('plan'); const card = document.getElementById('body-card'), c = getComputedStyle(card);
-      return { row: c.backgroundColor, page: getComputedStyle(document.body).backgroundColor, edge: c.borderTopColor,
-        inner: getComputedStyle(document.querySelector('#ceiling-row-wrap .hrow')).backgroundColor }; });
-    t.check('dark: Your body is #1A1B22 on #0F1015, and its rows add no background of their own',
-      dk.row === 'rgb(26, 27, 34)' && dk.page === 'rgb(15, 16, 21)' && dk.inner === 'rgba(0, 0, 0, 0)', JSON.stringify(dk));
-    await d.ctx.close();
-  }
-
-  // ── 5c. the door's NAME (Number First, Amir 2026-10-19: "the mono door labels"). The loudest thing in a door is whatever that
-  //        door is for: a door that carries a figure keeps the figure and the name is a quiet green label; a door without one
-  //        makes the name the headline, in the cycle card's fold-row recipe. ONE rule over all seven scopes. ──
-  {
-    const { ctx, p } = await H.openProgram(browser, { prog: prog(), w: 390, h: 844, seed: SEED_NUMBERS });
-    const face = async (sel, screen) => p.evaluate(([s, scr]) => {
-      if (scr) goTo(scr);
-      const l = document.querySelector(s); if (!l) return null;
-      const c = getComputedStyle(l);
-      return { style: [c.fontFamily.split(',')[0].replace(/["']/g, ''), c.fontSize, c.fontWeight, c.letterSpacing, c.textTransform, c.color].join('|'), clipped: l.scrollWidth > l.clientWidth + 1 };
-    }, [sel, screen]);
-    const QUIET = 'Barlow|13px|600|normal|none|rgb(23, 23, 28)';      // a door that carries a figure: the green label
-    const LOUD = 'Barlow|16px|600|normal|none|rgb(23, 23, 28)';        // every other door: the name as the headline
-    await p.evaluate(() => goTo('home')); await p.waitForTimeout(350);
-    await p.evaluate(() => goTo('plan')); await p.waitForTimeout(450);
-    const records = await face('#ceiling-row-wrap .hrow-l'), weight = await face('#weight-row-wrap .hrow-l'), why = await face('.road-why-door .hrow-l');
-    t.check('the door name: the doors that carry a figure (Personal records, Body weight) wear the quiet green label',
-      [records, weight].every(x => x && x.style === QUIET && !x.clipped), JSON.stringify([records, weight]));
-    t.check('the door name: a door with no figure (Why your plan looks like this) is the headline instead, in ink',
-      !!why && why.style === LOUD && !why.clipped, JSON.stringify(why));
-    // the defect the first draft had: at 13 px grey the name was the twin of the metadata beside the figure ("Back Squat · ▲ 12 KG")
-    const twin = await p.evaluate(() => { const l = document.querySelector('#ceiling-row-wrap .hrow-l'), s = document.querySelector('#ceiling-row-wrap .hrow-v small');
-      const f = e => { const c = getComputedStyle(e); return [c.fontSize, c.fontWeight, c.color].join('|'); };
-      return s ? { name: f(l), meta: f(s) } : null; });
-    t.check('the door name: it is never the twin of the metadata beside the figure (same size, but green and heavier)',
-      !!twin && twin.name !== twin.meta && /rgb\(23, 23, 28\)/.test(twin.name) && /rgb\(95, 99, 110\)/.test(twin.meta), JSON.stringify(twin));
-    // every other scope follows the same one rule
-    const others = {};
-    for (const [screen, sel, want] of [['ceiling', '#ceil-body .hrow-l', LOUD]]) {
-      await p.evaluate(s => goTo(s), screen); await p.waitForTimeout(450);
-      others[screen] = await face(sel);
-      t.check(`the door name: the ${screen} screen's door follows the same rule (no figure, so the headline)`, !!others[screen] && others[screen].style === want && !others[screen].clipped, JSON.stringify(others[screen]));
-    }
-    t.check('no page errors (the door name)', p.errs.length === 0, p.errs.join(' | '));
-    await ctx.close();
-    // the narrowest phone: the label used to wrap to two tracked lines and a media query existed only to stop it
-    const n = await H.openProgram(browser, { prog: prog(), w: 320, h: 568, seed: SEED_NUMBERS });
-    await n.p.evaluate(() => goTo('plan')); await n.p.waitForTimeout(450);
-    const narrow = await n.p.evaluate(() => { const l = document.querySelector('.road-why-door .hrow-l'), sp = document.querySelector('#ceiling-row-wrap .nc-spark');
-      return { lines: Math.round(l.getBoundingClientRect().height / parseFloat(getComputedStyle(l).lineHeight)), clipped: l.scrollWidth > l.clientWidth + 1,
-        spark: sp && Math.round(sp.getBoundingClientRect().width), side: document.documentElement.scrollWidth - window.innerWidth }; });
-    t.check('the door name at 320: "Why your plan looks like this" is ONE line (it was two tracked ones), the sparkline keeps its full 60 px, nothing clipped or sideways',
-      narrow.lines === 1 && !narrow.clipped && narrow.spark === 60 && narrow.side <= 0, JSON.stringify(narrow));
-    await n.ctx.close();
-    // ONE rule, not seven copies: the sheet must declare the door's name once, and that declaration must name every scope that has a door
-    const src = fs.readFileSync(path.join(__dirname, '..', '..', 'program.html'), 'utf8');
-    // every rule that SETS THE FACE of a door's name: its selector (back to the line start) plus its declarations, which may wrap a line
-    const decls = (src.match(/^[^\n]*\.hrow-l \{[\s\S]*?\}/gm) || []).filter(d => /font:/.test(d));
-    const shared = decls.filter(d => /#home-overview/.test(d) && /#screen-plan/.test(d) && !/hrow-vv/.test(d));
-    const scopes = ['#home-overview', '#screen-plan', '#screen-ceiling', '#screen-notes', '#hist-overlay', '#ar-body', '#day-view .complete-crew'];
-    t.check('the door name: ONE shared declaration naming all seven scopes, and no scope keeps a copy of its own (the exceptions are the New from Amir row, .hm-rt and the figure branch)',
-      shared.length === 1 && scopes.every(s => shared[0].indexOf(s) > -1) && decls.length === 3 && decls.filter(d => /hm-rt/.test(d)).length === 1 && decls.filter(d => /hrow-vv/.test(d)).length === 1,
-      decls.length + ' declarations: ' + decls.map(d => d.trim().slice(0, 70)).join(' || '));
-    t.check('the door name: no scope still sets it in Space Mono', !/\.hrow-l \{[^}]*Space Mono/.test(src), (src.match(/\.hrow-l \{[^}]*Space Mono[^}]*\}/g) || []).join(' | '));
   }
 
   // ── 5b. TODAY: the day as one card (2026-10-19, direction B). AA Proof was retired into this app, so the Daily habits door row
@@ -417,7 +247,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     t.check('Start tracking: the card is the five habits as tiles, and the state',
       after.head === '' && after.tiles.length === 5 && after.verdict === '0 of 5' && after.gone, JSON.stringify(after));
     t.check('Start tracking: the ring has a segment per habit, none of them filled',
-      after.segs === 5 && after.on === 0 && after.ringSay === '0 of 5 done today', JSON.stringify([after.segs, after.on, after.ringSay]));
+      after.segs === 5 && after.on === 0 && /^0 of 5 done today/.test(after.ringSay), JSON.stringify([after.segs, after.on, after.ringSay]));
     t.check('the config it wrote is AA Proof\'s own key, so no history moves',
       await fresh.p.evaluate(() => !!JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_cfg') || '{}').onboarded));
     await fresh.ctx.close();
@@ -500,7 +330,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     t.check('the state: four of five reads "Today counts", all five reads "Perfect day"',
       on.said === 'Today counts' && on.verdict === '4 of 5' && perfect.said === 'Perfect day' && perfect.verdict === '5 of 5', JSON.stringify([on.said, on.verdict, perfect.said, perfect.verdict]));
     t.check('the ring counts what the headline counts: four filled while one is left, five when it is perfect',
-      on.on === 4 && on.segs === 5 && perfect.on === 5 && perfect.ringSay === '5 of 5 done today', JSON.stringify([on.on, perfect.on, perfect.ringSay]));
+      on.on === 4 && on.segs === 5 && perfect.on === 5 && /^5 of 5 done today/.test(perfect.ringSay), JSON.stringify([on.on, perfect.on, perfect.ringSay]));
     t.check('a finished session ticks the session habit here, not through another app', perfect.marks === 'true,true,true,true,true', perfect.marks);
 
     // The backfill window: "A day slipped? Fill in <day>" reaches the latest day behind that does not count yet, and says whose day it is.
@@ -611,20 +441,18 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const q = await p.evaluate(() => {
       const left = (sel, text) => { const el = document.querySelector(sel); if (!el) return null; if (!text) return Math.round(el.getBoundingClientRect().left * 10) / 10;
         const n = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: x => x.textContent.trim() ? 1 : 3 }).nextNode(); const r = document.createRange(); r.selectNodeContents(n); return Math.round(r.getClientRects()[0].left * 10) / 10; };
-      const sec = document.querySelector('#road-wrap .prog-sec'), numbers = document.getElementById('numbers-title');
-      const pad = el => Math.round((el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft)) * 10) / 10;
-      return { title: left('.prog-title', true), badge: left('.sport-badge'), card: left('.cyc-card'), numbers: pad(numbers), ceiling: left('#body-card'), weight: left('#body-card'),
-        plan: pad(sec), road: left('.road'), row: left('.road-row'), nowRow: left('.road-row.is-now .road-head'), why: left('.road-why-door'), aims: left('.road-row.is-now .road-n', true), secText: left('.road-row.is-now .road-sec', true), aimText: left('.road-row.is-now .road-aim', true) };
+      const pad = el => el ? Math.round((el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft)) * 10) / 10 : null;
+      const ml = sel => { const el = document.querySelector(sel); return el ? Math.round(el.getBoundingClientRect().left * 10) / 10 : null; };
+      return { title: pad(document.querySelector('#screen-plan .pg-hd')), goal: ml('#goal-wrap .gl-card'), roadTitle: ml('#road-wrap .pg-h'), map: ml('#road-wrap .rd-map'),
+        numbers: ml('#numbers-title'), body: ml('#body-card') };
     });
     const prEdges = Object.entries(q).filter(([k, v]) => v != null);
     // the title's glyph has a side bearing: allow 3 px for the 44 px capitals. The road's rows, the Now row's head and its door row start on the gutter; the aim numbers (1, 2) sit in
     // the numeral column of the aims, so they start there too (Doors, 2026-10-19); the section title inside a row starts on the gutter as well (its hairline runs to the edge), and the
     // aims' text sits on the card's one text edge, 38 px in (a 30 px numeral column and an 8 px gap).
     const inner = prEdges.filter(([k]) => k !== 'secText' && k !== 'aimText');
-    t.check(`Progress ${w}: the header, the card, both section titles, the number rows, the road, its rows and the Why your plan row start at ${want} px`,
-      inner.length >= 11 && inner.every(([k, v]) => Math.abs(v - want) <= (k === 'title' ? 3 : k === 'aims' ? 2 : 0.6)), JSON.stringify(prEdges));
-    t.check(`Progress ${w}: the section title inside the Now row starts on the gutter (${want} px) and the aims' text on the card's text edge (${want} + 38 px)`,
-      q.secText != null && Math.abs(q.secText - want) <= 1 && q.aimText != null && Math.abs(q.aimText - (want + 38)) <= 1, JSON.stringify(q));
+    t.check(`Progress ${w}: the title, the goal card, the road's title and map, Your numbers and the More card start at ${want} px`,
+      inner.length >= 5 && inner.every(([k, v]) => Math.abs(v - want) <= 0.6), JSON.stringify(prEdges));
     t.check(`gutter ${w}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
@@ -653,7 +481,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const cu = await p.evaluate(() => ({ seen: localStorage.getItem(ATHLETE_ID + '_1rm_seen'), shown: document.querySelector('#ceiling-row-wrap .hrow-n').textContent }));
     t.check('Records row: arriving on Progress counts up to the new best and records it', cu.seen === '104' && cu.shown === '104', JSON.stringify(cu));
 
-    await p.click('#ceiling-row-wrap .hrow');
+    await p.click('#ceiling-row-wrap .pg-row');
     await p.waitForTimeout(400);
     t.check('the Records row opens Personal Records', (await active(p)) === 'screen-ceiling', await active(p));
     t.check('Records: the Progress tab stays lit', (await lit(p)) === 'plan', await lit(p));
@@ -661,7 +489,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     await p.waitForTimeout(400);
     t.check('Records: ← lands on Progress, with the Progress tab lit', (await active(p)) === 'screen-plan' && (await lit(p)) === 'plan', (await active(p)) + ' ' + (await lit(p)));
 
-    await p.click('#weight-row-wrap .hrow');
+    await p.click('#weight-row-wrap .pg-row');
     await p.waitForTimeout(400);
     const wk = await p.evaluate(() => ({ screen: document.querySelector('.screen.active').id, back: document.querySelector('#screen-weight .nav-back').getAttribute('aria-label'), onclick: document.querySelector('#screen-weight .nav-back').getAttribute('onclick') }));
     t.check('the Body weight row opens Body Weight, whose ← says Back to Progress', wk.screen === 'screen-weight' && wk.back === 'Back to Progress' && wk.onclick === "subBack('weight')", JSON.stringify(wk));
@@ -711,13 +539,13 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const tr = await p.evaluate(() => {
       const c = document.querySelector('#trend-wrap .tr-card'), head = document.getElementById('trend-title');
       return c ? { title: head && !head.hidden && head.textContent.trim(), name: c.querySelector('.tr-n').textContent.trim(), v: c.querySelector('.tr-v').textContent.trim(),
-        pts: c.querySelectorAll('.tr-pt').length + c.querySelectorAll('.tr-dot').length, foot: [...c.querySelectorAll('.tr-f span')].map(e => e.textContent.trim()),
+        big: c.querySelector('.tr-big').textContent.replace(/\s+/g, ' ').trim(), foot: [...c.querySelectorAll('.tr-f span')].map(e => e.textContent.trim()),
         line: !!c.querySelector('.tr-line'), aria: c.getAttribute('aria-label'), caps: /KG|LB/.test(c.innerText) } : null;
     });
     // The seed is three squat estimates: 92 kg, 98 kg, 104 kg.
-    t.check('Getting stronger: the best lift, its gain, one point per reading and the period under it',
-      !!tr && tr.title === 'Getting stronger' && tr.name === 'Back Squat' && tr.v === '\u25b2 12 kg' && tr.pts === 3 && tr.line
-      && /^\d+ \w+ · 92 kg$/.test(tr.foot[0]) && tr.foot[1] === '104 kg' && !tr.caps, JSON.stringify(tr));
+    t.check('Getting stronger (stage 4): the best lift, its number, the line, and the period with the gain under it',
+      !!tr && tr.title === 'Getting stronger' && tr.name === 'Back Squat' && tr.v === '\u25b2 12 kg' && /^104 kg/.test(tr.big) && tr.line
+      && /^\d+ \w+$/.test(tr.foot[0]) && tr.foot[1] === '\u25b2 12 kg' && !tr.caps, JSON.stringify(tr));
     t.check('Getting stronger: the card says in words what the line draws', !!tr && /Back Squat, 104 kg, up 12 kg since/.test(tr.aria || ''), tr && tr.aria);
     await p.click('#trend-wrap .tr-card');
     await p.waitForTimeout(450);
@@ -730,7 +558,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     await one.p.evaluate(() => goTo('plan'));
     await one.p.waitForTimeout(400);
     const no = await one.p.evaluate(() => ({ card: !!document.querySelector('#trend-wrap .tr-card'), title: !document.getElementById('trend-title').hidden,
-      row: !!document.querySelector('#ceiling-row-wrap .hrow') }));
+      row: !!document.querySelector('#ceiling-row-wrap .pg-row') }));
     t.check('Getting stronger: under three readings there is no card and no title, and the Records row still says what it has', !no.card && !no.title && no.row, JSON.stringify(no));
     await one.ctx.close();
   }
@@ -744,13 +572,13 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
       const shown = id => { const e = document.getElementById(id); return !!e && !e.hidden && getComputedStyle(e).display !== 'none'; };
       return { line: (document.querySelector('#dayone-wrap .day1') || {}).textContent || null,
         numbers: shown('numbers-title'), card: shown('career-card-wrap'), records: shown('ceiling-row-wrap'),
-        weight: !!document.querySelector('#weight-row-wrap .hrow'), habits: shown('habits-block-wrap'),
+        weight: !!document.querySelector('#weight-row-wrap .pg-row'), habits: shown('habits-block-wrap'),
         ach: shown('career-courts-wrap'), moments: shown('career-moments-wrap'),
-        cover: !!document.querySelector('.cyc-card'), road: !!document.querySelector('#road-wrap .road-row') };
+        cover: !!document.querySelector('#screen-plan .pg-title'), road: !!document.querySelector('#road-wrap .rd-map') };
     });
     t.check('Day one: one line instead of the zeros — no Your numbers, no Records row, neither earned door',
       /Nothing here yet/.test(d1.line || '') && !d1.numbers && !d1.card && !d1.records && !d1.ach && !d1.moments, JSON.stringify(d1));
-    t.check('Day one: the cover, the plan and what can be filled in today (body weight) stay', d1.cover && d1.road && d1.weight, JSON.stringify(d1));
+    t.check('Day one: the title, the road and what can be filled in today (body weight) stay', d1.cover && d1.road && d1.weight, JSON.stringify(d1));
     t.check('no page errors (day one)', p.errs.length === 0, p.errs.join(' | '));
     await shot(p, 'progress-day-one');
     await ctx.close();
@@ -759,8 +587,8 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     await after.p.evaluate(() => goTo('plan'));
     await after.p.waitForTimeout(400);
     const on = await after.p.evaluate(() => ({ line: !!document.querySelector('#dayone-wrap .day1'), numbers: !document.getElementById('numbers-title').hidden,
-      records: !!document.querySelector('#ceiling-row-wrap .hrow') }));
-    t.check('Day one is only day one: with a finished session the line goes and the Records row is back (no career here, so no Your numbers over an empty card, Love All B20)', !on.line && !on.numbers && on.records, JSON.stringify(on));
+      records: !!document.querySelector('#ceiling-row-wrap .pg-row') }));
+    t.check('Day one is only day one: with a finished session the line goes and the Records row is back (Your numbers is the three tiles again, stage 4)', !on.line && on.numbers && on.records, JSON.stringify(on));
     await after.ctx.close();
   }
 

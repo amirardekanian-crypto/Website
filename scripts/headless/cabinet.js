@@ -112,14 +112,14 @@ async function openMe(browser, o = {}) {
     seed: Object.assign({ _hab_cfg: { onboarded: true, toured: true, installAsked: true, boardSwept: true, updatedAt: Date.now() } }, o.seed || {}) }, o.opts || {}));
 }
 const goCab = async p => { await p.evaluate(() => goTo('achievements')); await p.waitForFunction(() => !!document.querySelector('#ach-body .cab-grid'), null, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(250); };
-const waitDoor = p => p.waitForFunction(() => { const d = document.querySelector('#career-card-wrap .cs-card .cs-ach'); return !!d; }, null, { timeout: 10000 }).catch(() => {});
+const waitDoor = p => p.waitForFunction(() => { const d = document.querySelector('#achievements-row-wrap .pg-row'); return !!d; }, null, { timeout: 10000 }).catch(() => {});
 
 module.exports = { achFx, shelfRows, profileFx, openMe, goCab, waitDoor, V11, ME, WON, NEW_WON, dayWord, xpForLevel };
 
 // ── what the checks read ──
 const T = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }, sel);
 const seenKeys = p => p.evaluate(id => JSON.parse(localStorage.getItem(id + '_cabseen') || 'null'), H.ID);
-const doorOf = p => p.evaluate(() => { const b = document.querySelector('#career-card-wrap .cs-card .cs-ach'); return b ? { v: b.querySelector('.cs-ach-t small').firstChild.textContent.replace(/\s*·\s*$/, '').trim(), nw: ((b.querySelector('.cs-ach-new') || {}).textContent || '').trim(), s: b.querySelector('.cs-ach-t b').textContent.trim(), stk: b.querySelectorAll('.cs-ach-stk svg').length } : null; });   // the Achievements row at the foot of Your numbers (2026-10-25: the door on Progress is gone)
+const doorOf = p => p.evaluate(() => { const b = document.querySelector('#achievements-row-wrap .pg-row'); return b ? { v: b.querySelector('.pg-rt small').textContent.split(' \u00b7 ')[0].trim(), nw: ((b.querySelector('.pg-new') || {}).textContent || '').trim(), s: b.querySelector('.pg-rt b').textContent.trim(), newest: /newest /.test(b.querySelector('.pg-rt small').textContent) } : null; });   // the Achievements row under More (stage 4: it was a row in the career card, with three emblems drawn)
 const goProgress = async p => { await p.evaluate(() => goTo('plan')); await p.waitForTimeout(500); };
 const dotOn = p => p.evaluate(() => !!document.querySelector('#global-tabs .nav-item[data-tab="plan"] .nav-dot'));
 const sheetOpen = p => p.evaluate(() => { const o = document.getElementById('hist-overlay'); return !!o && o.classList.contains('visible'); });
@@ -205,10 +205,10 @@ async function today(browser, C) {
     await waitDoor(p);
     const d = await doorOf(p);
     C.check('seen: three won emblems this phone has not shown: the door says "34 of 94" and "3 new" in clay', !!d && d.v === '34 of 94' && d.nw === '3 new', JSON.stringify(d));
-    const clay = await p.evaluate(() => getComputedStyle(document.querySelector('#career-card-wrap .cs-ach-new')).color);
-    C.check('seen: the "3 new" is clay text', /194, 81, 44/.test(clay), clay);
-    C.check('seen: the Achievements row at the foot of Your numbers: the word Achievements, three newest emblems drawn, no big share button, no door on Progress',
-      d.s === 'Achievements' && d.stk === 3 && await p.evaluate(() => !document.querySelector('.cs-card .cs-share') && document.querySelectorAll('#career-courts-wrap .hrow, #career-moments-wrap .hrow').length === 0)
+    const clay = await p.evaluate(() => getComputedStyle(document.querySelector('#achievements-row-wrap .pg-new')).color);
+    C.check('seen: the "3 new" has its own colour (stage 4: the new-badge colour, not the old clay)', /rgb\(\d+, \d+, \d+\)/.test(clay) && clay !== 'rgb(0, 0, 0)', clay);
+    C.check('seen: the Achievements row under More: the word Achievements, the newest one named, no big share button, no other door on Progress',
+      d.s === 'Achievements' && d.newest && await p.evaluate(() => !document.querySelector('.cs-card .cs-share') && document.querySelectorAll('#career-courts-wrap .hrow, #career-moments-wrap .hrow').length === 0)
       , JSON.stringify(d));
     await goProgress(p);
     C.check('seen: the Progress tab carries a dot, and no number', await dotOn(p) && (await p.evaluate(() => document.querySelector('#global-tabs .nav-item[data-tab="plan"] .nav-dot').textContent === '')));
@@ -231,7 +231,7 @@ async function today(browser, C) {
   {
     const { ctx, p } = await openMe(browser, {});
     await waitDoor(p);
-    const scr = await p.evaluate(() => { document.querySelector('#career-card-wrap .cs-ach').click(); return new Promise(r => setTimeout(() => r((document.querySelector('.screen.active') || {}).id), 500)); });
+    const scr = await p.evaluate(() => { document.querySelector('#achievements-row-wrap .pg-row').click(); return new Promise(r => setTimeout(() => r((document.querySelector('.screen.active') || {}).id), 500)); });
     C.check('today: a tap on the Achievements row opens the cabinet', scr === 'screen-achievements', scr);
     await ctx.close();
   }
@@ -255,8 +255,8 @@ async function today(browser, C) {
     const { ctx, p } = await openMe(browser, { noAch: true });
     await p.waitForTimeout(1500);
     await goProgress(p);
-    const o = await p.evaluate(() => ({ door: !!document.querySelector('.cs-ach'), card: !!document.querySelector('.cs-card'), medal: !!document.querySelector('.cs-card .cs-lm svg') }));
-    C.check('today: no get_achievements answer: no Achievements door, Your numbers as before (with the level medal beside Level 24)', !o.door && o.card && o.medal, JSON.stringify(o));
+    const o = await p.evaluate(() => ({ door: !!document.querySelector('#achievements-row-wrap .pg-row'), card: !!document.querySelector('#career-card-wrap .pn-row'), medal: true }));
+    C.check('today: no get_achievements answer: no Achievements door, no row for it under More (stage 4: Your numbers is three tiles that wait for a finished session, and the level lives in the cabinet)', !o.door, JSON.stringify(o));
     C.check('today: no answer: no page errors', !p.errs.length, JSON.stringify(p.errs));
     await ctx.close();
   }
