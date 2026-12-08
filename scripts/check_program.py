@@ -535,7 +535,7 @@ def twin_pairs(data):
     notes = data.get('notes') or {}
     yield from keys(notes, ('greeting',), 'notes')
     for c in notes.get('cards') or []:
-        yield from keys(c, ('title', 'body'), f"card '{c.get('title')}'")
+        yield from keys(c, ('title', 'body', 'summary'), f"card '{c.get('title')}'")
 
 FA_LETTER = re.compile(r'[\u0600-\u06FF]')
 
@@ -913,6 +913,9 @@ def check_cards(data):
     if len(cards) > 8: warn(f"{len(cards)} notes cards: over the soft cap of 8. Merge or cut, or say in the handoff why this cycle needs more", 'COM-10')
     for c in cards:
         body, t = c.get('body', ''), c.get('title')
+        w = c.get('when')   # the moment the redesign brings the card to the athlete (2026-12-08; SCHEMA.md -> notes)
+        if w and not re.fullmatch(r'start|month-start|after-session|low-readiness|pain|first-day:[A-Za-z0-9_.-]+', str(w)):
+            warn(f"card '{t}': when '{w}' is not one of start, first-day:tempo, first-day:<exId>, month-start, after-session, low-readiness, pain", 'COM-8')
         if not re.search(r'<(p|ul)\b', body): fail(f"card '{t}': the body is not HTML (<p>, <ul><li>)", 'COM-8')
         stack = []
         for m in re.finditer(r'<(/?)([a-z]+)[^>]*?(/?)>', body):

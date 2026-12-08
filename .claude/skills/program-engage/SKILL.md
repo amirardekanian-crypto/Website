@@ -152,8 +152,24 @@ The mandatory notes described below are exactly those obligations, written well.
 check-in's own labels (Poor · Tired · Stressed · Bit off for a low day; Very poor · Exhausted ·
 Very stressed · Not ready for a rough one; Sore · Very sore), with the RPE 6 floor in the same
 sentence as the RPE drop (CHP-4). REC-6's flexible order goes on the same card when design lists it.
-Per note: `ICON:` (emoji) · `TITLE:` (≤6 words) · `TAGS:` (obligation keys, if any) · `BODY:` (prescriptive; format per the HTML
+Per note: `ICON:` (emoji) · `TITLE:` (≤6 words) · `SUMMARY:` (one line, ≤12 words: the card's point in Amir's voice) ·
+`WHEN:` (the moment it comes to the athlete, or none; see below) · `TAGS:` (obligation keys, if any) · `BODY:` (prescriptive; format per the HTML
 rule below).
+
+**WHEN: the moment a card comes to the athlete (Amir, 2026-12-08).** The redesign brings a notes card to the athlete on
+Home or the day at the moment it matters, once, then keeps it in the Coach tab's playbook with a "New" dot until it is
+read, with the `SUMMARY` line under its title. Give each card one moment from this list, or none for a card that only
+lives in the playbook:
+- `start`: the first time they open the cycle.
+- `first-day:tempo`: the first day with a tempo prescription.
+- `first-day:<exId>`: the first day with that exercise (the med ball card takes the first med ball exercise's `exId`).
+- `month-start`: the first day of each month (a priority-area card).
+- `after-session`: after they finish a session (recovery between sessions).
+- `low-readiness`: when the check-in says sleep or energy is low. The `low-readiness` card always takes it.
+- `pain`: when the check-in says something hurts. The `pain-ladder` card always takes it.
+A week's instruction is still a week note (PART 3c), never a card with a week. Until the redesign is built the app
+ignores `when` and `summary`; write them anyway, so every programme is ready the day it ships. `summary` has its Farsi
+twin in `summary_fa` (COM-1); `when` is a code and has none.
 
 **Format the body as real HTML, not one paragraph.** `card.body` renders as HTML in the app
 (see SCHEMA.md → "notes") — write **2–4 short `<p>` paragraphs** (one idea per paragraph, not

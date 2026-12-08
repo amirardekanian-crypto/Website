@@ -1168,6 +1168,13 @@ is the athlete's pain card. The day cover's *If something feels wrong* opens it 
 under it), and so does a door under the finish card's Pain chip (`painCards()`, `openPainCard()`). With
 no such card, the cover row writes to Amir on WhatsApp as before.
 
+Two more optional keys (2026-12-08, for the redesign; the app ignores both until it is built): **`summary`** (+
+`summary_fa`), one line of at most 12 words that the Coach tab's playbook shows under the title, and **`when`**, the
+moment the app brings the card to the athlete on Home or the day, once: `start` · `first-day:tempo` ·
+`first-day:<exId>` · `month-start` · `after-session` · `low-readiness` · `pain`. No `when` means the card lives only
+in the playbook. A week's instruction is a `weekNotes` entry, never a card with a week. `/program-engage` writes both;
+`scripts/check_program.py` warns on a `when` outside the list.
+
 `card.body` renders as **HTML, not escaped plain text** — write it as 2–4 short `<p>`
 paragraphs, and use a `<ul><li>` list for anything enumerable (rules, steps, a keep/cut/skip
 breakdown). Use `<strong>` to bold the one phrase per paragraph that matters most; `<em>` for
@@ -1181,6 +1188,8 @@ single unbroken paragraph, it renders as one dense block with no visual structur
     {
       "icon": "⏱",
       "title": "Understanding Tempo",
+      "summary": "3-1-1 means three seconds down, one hold, one up.",
+      "when": "first-day:tempo",
       "body": "<p>The numbers next to exercises...</p><p><strong>Example:</strong> 3-1-1-0 means 3s down, 1s pause, 1s up, 0s pause.</p>"
     }
   ]
