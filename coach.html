@@ -3542,7 +3542,8 @@ function assemble() {
     a.needReplySessions = a.sessions.filter(sessionNeedsReply).sort(byArrival);
     a.needReplyRecent = a.needReplySessions.filter(s => noteArrivedOn(s) >= cut);
     a.needReplyStale = a.needReplySessions.length - a.needReplyRecent.length;
-    a.toReply = a.needReplyRecent.length;
+    // The notes counted as waiting (Today's counter, the Athletes badge, a row's clay edge): never the demo's or your own (ROSTER-7; the You row, 2026-12-08).
+    a.toReply = SYSTEM_IDS.includes(a.id) || a.id === AMIR_ATHLETE_ID ? 0 : a.needReplyRecent.length;
     a.painRecent = a.sessions.filter(sessionNeedsPainLook).filter(s => noteArrivedOn(s) >= cut).sort(byArrival);   // stopped with pain (trust fix 3)
     const t = todayKey();
     a.habToday = !!a.habDays[t];
@@ -5829,6 +5830,11 @@ function renderRoster() {
       <span class="a-why">${why.join(' · ')}</span>
     </button>`;
   };
+  // You (2026-12-08; Amir could not find his own file): your own training is one quiet row at the foot of Everyone, under any sort, and under a
+  // search only when it matches. Only the row is new: isDemoRow()/inTotals() still keep it out of every count, chip, Needs you and Came in (ROSTER-7).
+  const me = S.ath[AMIR_ATHLETE_ID];
+  const youGroup = me && _rFilter === 'all' && (!q || rosterHay(me).includes(q))
+    ? `<div class="rgroup you" title="Your own training: not counted anywhere">You <span class="muted">· not counted</span></div>` + rowHtml(me) : '';
   // On the attention sort, split the list where the reasons run out — the point
   // of the screen is "who is waiting on me", and a hard line says it plainly.
   if (sort === 'attention' && _rFilter === 'all') {
@@ -5844,11 +5850,11 @@ function renderRoster() {
         ? `<div class="rgroup" title="On a break: out of Needs you and Gone quiet until you make them active again">Paused <span class="c">${away.length}</span></div>` + away.map(rowHtml).join('') : '')
       + (gone.length
         ? `<div class="rgroup" title="No session, habit or app activity for ${LAPSED_DAYS}+ days, or a cycle that ended over ${CYCLE_RENEW_DAYS} days ago">Gone quiet <span class="c">${gone.length}</span></div>` + gone.map(rowHtml).join('') : '');
-    const all = body + courseGroup(courseList.map(rowHtml).join(''));
+    const all = body + courseGroup(courseList.map(rowHtml).join('')) + youGroup;
     $('rosterBox').innerHTML = all ? head + all : `<p class="empty">No one matches “${esc(q)}”.</p>`;
     return;
   }
-  const flat = (list.length ? list.map(rowHtml).join('') : '') + courseGroup(courseList.map(rowHtml).join(''));
+  const flat = (list.length ? list.map(rowHtml).join('') : '') + courseGroup(courseList.map(rowHtml).join('')) + youGroup;
   $('rosterBox').innerHTML = flat ? head + flat :
     `<p class="empty">${q ? `No one matches “${esc(q)}” here.` : `Nobody in ${esc(filt.label)} right now.`}</p>`;
 }

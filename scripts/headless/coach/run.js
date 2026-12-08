@@ -5092,9 +5092,56 @@ S['roster-demo-out'] = async (b) => {
   check(r, 'two more people with a programme change no count at all', JSON.stringify(c1) === JSON.stringify(c0), { before: c0, after: c1 });
   check(r, 'the tier chips still add up to Everyone', c1.coached + c1.free + c1.proof + c1.nofile === c1.all, c1);
   const rows = (await page.locator('#rosterBox .ath .nm').allInnerTexts()).join(' | ');
-  check(r, 'neither is a row on the roster', !/Demo Fixture|Amir Fixture/.test(rows), rows);
+  check(r, 'the demo is not a row on the roster; your own identity is one row only, the You row at the foot (roster-you-row)', !/Demo Fixture/.test(rows) && (rows.match(/Amir Fixture/g) || []).length === 1 && (await page.locator('#rosterBox .rgroup.you + .ath .nm').innerText()) === 'Amir Fixture', rows);
   const foot = (await page.locator('#content > p.empty').last().innerText()).replace(/\s+/g, ' ');
   check(r, 'the footer counts the people without them and says the demo is not counted, with a link to open it', new RegExp(c1.all + ' people').test(foot) && /public demo is not counted/.test(foot) && (await page.locator('#content a[href="#a/demo"]').count()) === 1, foot);
+  check(r, 'no page errors', !log.errors.length, log.errors);
+  await page.context().close();
+  return r;
+};
+
+// You (2026-12-08; Amir could not find his own file): one quiet row at the foot of Everyone opens it, and nothing he trains is counted anywhere.
+S['roster-you-row'] = async (b) => {
+  const r = { id: 'roster-you-row', title: 'Your own identity is one "You" row at the foot of Everyone that opens your file; every count, chip and Today counter is unchanged', checks: [] };
+  const { page, log } = await L.openCoach(b, { hash: 'athletes' });
+  const c0 = await rosterCounts(page);
+  const todayN = async () => { await L.go(page, 'today'); const n = (await page.locator('.counters .counter .n').allInnerTexts()).join('|'); const people = await page.evaluate(() => S.ath ? Object.values(S.ath).filter(a => (a.reasons || []).length).length : 0); await L.go(page, 'athletes'); return { came: n, needs: people }; };
+  const t0 = await todayN();
+  check(r, 'with no own identity on the server there is no You row', (await page.locator('#rosterBox .rgroup.you').count()) === 0, '');
+  await page.evaluate(() => {
+    const D = window.__DB, now = new Date().toISOString(), id = 'amir_ardekani';
+    const prog = JSON.parse(JSON.stringify(D.programs.find(x => x.athlete_id === 'ben_test').data));
+    prog.athlete = Object.assign({}, prog.athlete, { id, firstName: 'Amir', lastName: 'Fixture' });
+    D.programs.push({ athlete_id: id, data: prog, updated_at: now, updated_by: 'pipeline@example.invalid' });
+    // a session today with a note: it would be a Came in row, a counter and a Needs you note for anyone else
+    const s = JSON.parse(JSON.stringify(D.session_history.find(x => x.athlete_id === 'ben_test')));
+    Object.assign(s, { athlete_id: id, athlete_name: 'Amir Fixture', completed_on: todayKey(), updated_at: now, day_note: 'my own note', coach_status: 'new' });
+    D.session_history.push(s);
+    return hardRefresh();
+  });
+  await L.settle(page, 900);
+  const c1 = await rosterCounts(page);
+  check(r, 'no roster count or chip changes', JSON.stringify(c1) === JSON.stringify(c0), { before: c0, after: c1 });
+  const groups = await page.locator('#rosterBox .rgroup').allInnerTexts();
+  check(r, 'one You group, the last one on the roster, saying it is not counted', (await page.locator('#rosterBox .rgroup.you').count()) === 1 && /^YOU/i.test(groups[groups.length - 1]) && /not counted/i.test(groups[groups.length - 1]), groups);
+  const names = await page.locator('#rosterBox .ath .nm').allInnerTexts();
+  check(r, 'the last row is yours, and you are on no other row', names[names.length - 1] === 'Amir Fixture' && names.filter(n => n === 'Amir Fixture').length === 1, names);
+  const t1 = await todayN();
+  check(r, 'Today\'s four counters (came in, notes to read, applications, cycles ending) and the people in Needs you are unchanged', JSON.stringify(t1) === JSON.stringify(t0), { before: t0, after: t1 });
+  check(r, 'your session is not a Came in row', !(await page.evaluate(() => cameInItems().some(x => x.h && x.h.athlete_id === 'amir_ardekani'))), '');
+  await page.locator('#sortSel').selectOption('name'); await L.settle(page, 300);
+  const byName = await page.locator('#rosterBox .ath .nm').allInnerTexts();
+  check(r, 'on another sort it is still the last row', byName[byName.length - 1] === 'Amir Fixture' && (await page.locator('#rosterBox .rgroup.you').count()) === 1, byName);
+  await page.locator('#searchBox').fill('zzz-nobody'); await L.settle(page, 300);
+  check(r, 'a search that does not match you hides it', (await page.locator('#rosterBox .rgroup.you').count()) === 0, '');
+  await page.locator('#searchBox').fill('amir'); await L.settle(page, 300);
+  check(r, 'a search that matches you shows it', (await page.locator('#rosterBox .rgroup.you').count()) === 1, await page.locator('#rosterBox').innerText());
+  await page.locator('#searchBox').fill(''); await L.settle(page, 300);
+  await page.locator('.rfilters .rf', { hasText: 'Coached' }).click(); await L.settle(page, 300);
+  check(r, 'under another chip (Coached) there is no You row', (await page.locator('#rosterBox .rgroup.you').count()) === 0, '');
+  await page.locator('.rfilters .rf', { hasText: 'Everyone' }).click(); await L.settle(page, 300);
+  await page.locator('#rosterBox .rgroup.you + .ath').click(); await L.settle(page, 600);
+  check(r, 'one tap opens your file', /^#a\/amir_ardekani/.test(await page.evaluate(() => location.hash)) && /Amir Fixture/.test(await page.locator('#content').innerText()), await page.evaluate(() => location.hash));
   check(r, 'no page errors', !log.errors.length, log.errors);
   await page.context().close();
   return r;

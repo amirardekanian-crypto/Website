@@ -3,10 +3,16 @@
 One row per person across **both** systems, split under three headings — **Needs you**,
 **All quiet** and **Gone quiet** — so the line between "waiting on me" and "fine" is drawn rather
 than implied. Filter chips across the top (Everyone · Needs you · Coached · Free · Proof only · No file ·
-Gone quiet, and Paused and Former when someone has that status) each carry their count, and **the tier chips add up to Everyone** (the public demo and your own record are in no count and not on the list; the footer says so and links the demo, `roster-demo-out`; a former athlete is in none of them) (a person with no programme and no habits is under *No file*; a chip
+Gone quiet, and Paused and Former when someone has that status) each carry their count, and **the tier chips add up to Everyone** (the public demo and your own record are in no count; the demo is not on the list, the footer says so and links it, `roster-demo-out`; your own record is one **You** row, below; a former athlete is in none of them) (a person with no programme and no habits is under *No file*; a chip
 with nobody in it is not drawn, except Everyone, Needs you and the one you are on). Search reads the name, the id, the board name, the contact's
 name, email and WhatsApp digits (Persian ی/ک and extra spaces are normalised); the sort and the
 search survive a redraw.
+
+**You** (2026-12-08; Amir could not find his own file): `AMIR_ATHLETE_ID` is one row at the foot of the list, under a quiet
+`You · not counted` band (`rgroup you`), drawn by `renderRoster()` only under Everyone (any sort) and, under a search, only when the
+search matches. It is the ordinary row and opens `#a/amir_ardekani` in one tap. Only the row is new: `isDemoRow()` and `inTotals()` still
+keep him out of every count, chip, Needs you, Came in and Today counter, and `toReply` is 0 for him and the demo, so a note he leaves
+himself is never "to read" (`roster-you-row`).
 
 **The list is one dense white surface** (redesign round 1, 2026-10-12; `roster-dense`): the groups are quiet label bands inside it, and each
 person is one row, a single `<button class="ath">` that opens their file. On a PC (900 px and up) the rows are aligned columns under a
