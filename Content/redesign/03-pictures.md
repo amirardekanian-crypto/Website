@@ -6,9 +6,9 @@ into the app only after the redesign's code is built (`02-build-rules.md` §8, s
 each put in its place).
 **Board:** <https://claude.ai/artifact/QPaEyv1K4zeTPHqspCJizu> (private to Amir, Farsi; source
 [`board/pictures03.html`](board/pictures03.html), its stand-in pictures are the round-2 to round-15 samples, carried by the
-published board and not in the repo): v3 (2026-12-08): the 13 old box shapes beside the one 2:1 shape in its four sizes, the
+published board and not in the repo): v4 (2026-12-08): the 13 old box shapes beside the one 2:1 shape in its four sizes, the
 three masters with the strip and the face box each file gets, eleven phones at their real width and height (360 × 800 ·
-390 × 844 · 430 × 932, so the fold shows) with every picture in place, and the Library list marking the 18 shared pictures.
+390 × 844 · 430 × 932, so the fold shows) with every picture in place, and the Library list marking the 17 shared pictures.
 
 Sources: the rounds and answers in [`01-three-directions.md`](01-three-directions.md) (picture rule: answers 15-18; the road:
 answers 20-21), the build rules in [`02-build-rules.md`](02-build-rules.md) (rule 4, §3, §9 D), the board frames in
@@ -19,17 +19,17 @@ wiring in `program.html` (`APP_ART`, `dayArtSrc()`, `PLACE_ART`, `TPS_ART`) and 
 
 | Phase | What | Files | New | Already there | Other |
 |---|---|---:|---:|---:|---|
-| 1 | Training-day pictures: 8 kinds of day × 2 versions, plus test day | 17 | 13 | 4 | |
-| 1 | Cycle pictures (the road, the cycle-done moment, the Coach thread) | 10 | 9 | 1 | the course's 4 block covers point at these |
+| 1 | Training-day pictures: 8 kinds of day × 2 versions, plus test day | 17 | 13 | 4 | who sees A comes from the profile |
+| 1 | Cycle pictures (the road, the cycle-done moment, the Coach thread) | 10 | 10 | | the course's 4 block covers point at these |
 | 1 | Sign-in | 1 | 1 | | |
 | 1 | Amir's photo (S56) | 1 | | 1 | `assets/img/coach.jpg` as it is (his answer) |
-| **1** | **What athletes see every week** | **29** | **23** | **6** | |
+| **1** | **What athletes see every week** | **29** | **24** | **5** | |
 | 2 | Library categories (one per row, the main size) | 7 | 7 | | |
-| 2 | Library workouts, one each (his round-6 ask) | 43 | 25 | | 18 share a phase-1 picture |
-| **2** | **The Library** | **50** | **32** | | **18 shared** |
-| | **Total: 79 places, 61 files** | **79** | **55** | **6** | **18 shared** |
+| 2 | Library workouts, one each (his round-6 ask) | 43 | 25 | 1 (w1) | 17 share a phase-1 picture |
+| **2** | **The Library** | **50** | **32** | **1** | **17 shared** |
+| | **Total: 79 places, 62 files** | **79** | **56** | **6** | **17 shared** |
 
-Expect about one retry in five, so about 66 generations in all, through Codex on his ChatGPT plan (no Higgsfield credits).
+Expect about one retry in five, so about 67 generations in all, through Codex on his ChatGPT plan (no Higgsfield credits).
 
 Nothing else on the new screens takes a generated picture: the habit tiles, the big moments other than a finished cycle
 (achievements, marks, levels, the month's goal), the new-best band, the roadmap-complete card, the week-done card and the
@@ -136,9 +136,16 @@ screen), the row and the share card. Route: Codex (`codex.cmd exec`, see *How ea
 **Which day gets which.** The day's kind is today's `dayImageCategory()` (lower, upper, power, conditioning, core, recovery,
 fullbody, default); a day's `art` word still wins, and a test day takes `testday`. Each kind has two versions: **A** at a club
 (a tennis or padel player, a club gym or a court) and **B** everyday (an ordinary client, at home, in a park or a neighbourhood
-gym, little kit). A day whose `place` is `home` takes B; any other day takes A; and if the same file is already showing on an
-earlier day of the same week, the day takes the other version, so Home's sliding row never shows the same picture twice in a
-row (a three-day full-body week shows A, B, A). The colour is the kind the build gives the day: lower, upper, core, full body and
+gym, little kit). **Who sees which comes from the athlete's profile** (Amir, 2026-12-08: *"a tennis or padel player can see a
+normal person, but a normal person who doesn't play tennis may not like to see them … let it be connected to the athlete
+profile"*): the `sport:` line of the profile block (`program-design/PROFILE.md`), which he sets when the programme is written
+and which is not the `aim:` line, since a tennis player can train for muscle with no tennis goal.
+- **Plays tennis or padel** (`sport:` tennis, padel or both): a day whose `place` is `home` takes B; any other day takes A; and if
+  the same file already showed on an earlier day of the same week, the day takes the other version, so Home's row never shows
+  one picture twice (a three-day full-body week shows A, B, A).
+- **Plays neither** (any other `sport:`, or none): every day takes B. A repeat in the same week takes the next everyday picture
+  not shown that week: default-b, then full-body-b, then any B. A tennis or padel player is never shown to them on a day.
+- A programme without the field yet behaves as a player's (today's mix) until its next assemble. The colour is the kind the build gives the day: lower, upper, core, full body and
 default are strength (periwinkle), power is power & speed (orange), conditioning pink, recovery lilac. `PLACE_ART` (the
 course's gym, court and home still lifes) leaves the day cover: the A/B rule takes its job.
 
@@ -169,15 +176,18 @@ cycle-done moment), the thread, the road's small map and the share card. File na
 (`sw.js` caches by URL). The kind and colour per family: bedrock is the foundation (habits sky, as the board's Forge stop),
 iron and build strength, armour and reset recovery, voltage, spring and brakes power, engine and peak conditioning. The course's
 four block covers (`APP_ART.covers`) point at families instead of their own still lifes: first-light → bedrock, morning-load →
-build, full-acceleration → voltage, under-lights → peak (0 new pictures). Composition: the face in the upper half, the bottom
+build, full-acceleration → voltage, under-lights → peak (0 new pictures). **Everyone sees the road, so the cycles follow the
+profile rule too:** the gym families (bedrock, iron, build, armour) and engine and reset show people with no racket and no court,
+who fit any athlete; the four court families (voltage, spring, brakes, peak) are sport-performance cycles that a player who
+plays neither rarely gets, and if one ever does, that cycle gets an everyday version then. Composition: the face in the upper half, the bottom
 third plain.
 
 | # | File (`assets/art/cycles/`) | Shows | Who | Colour | Mood | Reuse |
 |---|---|---|---|---|---|---|
-| C1 | `bedrock-v2.webp` | A tennis player by a clay court's wall after rain, racket at her side | one woman, tennis | sky | calm | **sample w1** (board 17), original `01a2531f-658c-…` |
-| C2 | `iron-v2.webp` | A padel player by a loaded rack at a club gym, chalk on his hands, before a heavy set | one man, padel | periwinkle | serious | generate |
-| C3 | `build-v2.webp` | A tennis player stepping away from a cable machine, towel over her shoulder | one woman, tennis | periwinkle | steady | generate |
-| C4 | `armour-v2.webp` | A man in his forties at a club, sitting on a bench with a resistance band looped in his hand | one man, padel | lilac | determined | generate |
+| C1 | `bedrock-v2.webp` | A woman in her thirties walking into a quiet gym in the morning for one of her first sessions, a bottle in her hand | one woman, everyday | sky | calm, ready | generate (sample w1, its picture until now, moves to W34) |
+| C2 | `iron-v2.webp` | A man by a loaded rack at a gym, chalk on his hands, before a heavy set; no racket in the picture | one man, everyday | periwinkle | serious | generate |
+| C3 | `build-v2.webp` | A woman stepping away from a cable machine at a gym, towel over her shoulder; no racket in the picture | one woman, everyday | periwinkle | steady | generate |
+| C4 | `armour-v2.webp` | A man in his forties at a gym, sitting on a bench with a resistance band looped in his hand | one man, everyday | lilac | determined | generate |
 | C5 | `voltage-v2.webp` | A tennis player beside a court wall holding a medicine ball at his hip, about to throw | one man, tennis | orange | energetic | generate |
 | C6 | `spring-v2.webp` | A padel player light on her toes at the back of the court, ready | one woman, padel | orange | ready | generate |
 | C7 | `brakes-v2.webp` | A tennis player standing at the corner of a clay court, a long slide mark at his feet, looking back | one man, tennis | orange | focused | generate |
@@ -189,7 +199,7 @@ third plain.
 
 | # | File | Shows | Who | Box | Reuse |
 |---|---|---|---|---|---|
-| S1 | `assets/art/start/signin-v1.webp` (1200×600, ≤ 55 KB) | A man and a woman walking off a padel court together after a session, rackets in hand, talking | pair, padel | main | generate (one garment orange) |
+| S1 | `assets/art/start/signin-v1.webp` (1200×600, ≤ 55 KB) | Two people walking out of a gym together after a session, talking: a padel player with her racket bag on her shoulder and an everyday client in his fifties (the first screen everyone sees, so both kinds of athlete are in it) | pair, mixed | main | generate (one garment orange) |
 | S2 | `assets/img/coach.jpg` (800×800, as it is) | Amir's own photo, in natural colour (S56); every circle of his already uses this file | Amir | circles | **as it is** (his answer, 2026-12-08: no crop) |
 
 ## Phase 2: the Library (50)
@@ -200,13 +210,14 @@ periwinkle, On court orange, Conditioning pink, Mobility and Recovery lilac, Bre
 the database (`public.library_categories.banner`) with `workouts/index.json` as the offline fallback; change both. Workouts get
 a new `image` field the same way. Today's 13 `sessions-*` and `read-*` banners retire with it.
 
-**18 workouts share a phase-1 picture (Amir, 2026-12-08: *"we make the pictures for the days, the cycles and the entrance, and
+**17 workouts share a phase-1 picture (Amir, 2026-12-08: *"we make the pictures for the days, the cycles and the entrance, and
 these can be reused once for the Library workouts, if it's suitable"*).** Each day, cycle or sign-in picture serves at most one
 workout, and only where it fits: the garment is already the category's colour, and the picture shows the same kind of moment
 (the padel player chalking up before an upper-body set is Serve Armour's picture; the three runners walking it off are Open
 Road's). The workout's `image` points at the phase-1 file (`assets/art/days/…` or `cycles/…`, 1200 × 600), which a player has
 often cached already. The rows below say **Shares Dn/Cn**. Left unshared, because no workout fits them in colour and moment: D2,
-D13, D14, D15, D16, C2, C3, C5, C10 and sign-in. The 7 category pictures stay their own.
+D13, D14, D15, D16, C1, C2, C3, C5, C10 and sign-in. The 7 category pictures stay their own, and W34 takes sample w1. The
+Library is the same for everyone: a workout made for the court shows the court.
 
 ### Categories (7, `assets/art/library/cat-<id>-v1.webp`)
 
@@ -257,7 +268,7 @@ D13, D14, D15, D16, C2, C3, C5, C10 and sign-in. The 7 category pictures stay th
 | W31 | The Morning After (`day-after`) | A man in his thirties walking slowly down his street in the morning, stiff but moving | one man, everyday |
 | W32 | Night Shift (`evening-release`) | A padel player on his living-room floor in late-afternoon light, a roller and a massage ball by the sofa | one man, padel |
 | W33 | Talking Pace (`day-after-match`) | **Shares C9** (`cycles/reset-v2.webp`): A woman in her thirties sitting on a low park wall after an easy walk | one woman, everyday |
-| W34 | Final Whistle (`post-competition`) | **Shares C1** (`cycles/bedrock-v2.webp`): A tennis player by a clay court's wall after rain, racket at her side | one woman, tennis |
+| W34 | Final Whistle (`post-competition`) | **Sample w1** (made, board 17; until now bedrock's): A tennis player by a clay court's wall after rain, racket at her side, calm | one woman, tennis |
 | W35 | Switch Off (`stress-reset`) | A man in his thirties sitting on his balcony, eyes closed, a hand on his chest | one man, everyday |
 | W36 | Lights Out (`pre-sleep`) | A woman sitting on her bed in a dim room, curtains half drawn, winding down | one woman, everyday |
 | W37 | Steady Spine (`lower-back`) | A man in his fifties walking in a park, a hand on his lower back, unhurried | one man, everyday |
@@ -268,8 +279,8 @@ D13, D14, D15, D16, C2, C3, C5, C10 and sign-in. The 7 category pictures stay th
 | W42 | Forearm Forge (`forearm-loading`) | A padel player on a bench with a light dumbbell resting on his knee, looking at his wrist | one man, padel |
 | W43 | Quiet Knee (`knee-and-achilles-loading`) | A woman in her sixties at the foot of a flight of outdoor steps, a hand on the rail, ready | one woman, everyday |
 
-The mix, counted from the tables over the 60 different pictures of people (plus Amir's photo): 24 of one woman, 25 of one man
-and 11 of a pair or group; 22 tennis, 14 padel, 24 everyday; ages from the twenties to the sixties. Many of his players are Iranian, so many of the made-up faces may look it; the set is mixed. Mood words vary (quiet,
+The mix, counted from the tables over the 61 different pictures of people (plus Amir's photo): 25 of one woman, 25 of one man
+and 11 of a pair or group; 21 tennis, 11 padel, 28 everyday, 1 mixed; ages from the twenties to the sixties. Many of his players are Iranian, so many of the made-up faces may look it; the set is mixed. Mood words vary (quiet,
 ready, energetic, spent, relaxed) so the set does not come out all quiet and after rain (answer 18's warning).
 
 ## How each picture is made
@@ -339,6 +350,10 @@ already made by then).
 - The thread's "new cycle" bubble puts the cycle's name under the picture, not on it (rule 4).
 - The A/B rule for day pictures, above; `PLACE_ART` leaves the day cover.
 - Library: a new `image` field per workout, in the database and in the offline fallback, as the banners are.
+- Who sees the club pictures: the profile block lives in the coach-only coaching log, which the athlete app cannot read, so
+  `/program-assemble` copies its `sport:` line into the programme it publishes as one new field the app reads (for example
+  `plays: "tennis" | "padel" | "both" | "none"`, written into `SCHEMA.md` with the build), and the day-picture rule reads it
+  (*Which day gets which*). A programme without it behaves as a player's.
 
 ## Questions for Amir (answers recorded here)
 
@@ -365,7 +380,12 @@ already made by then).
 - Question 2: he did not understand it. Asked again in plain words: an everyday client who trains in a gym (no tennis, no
   padel) sees mostly pictures of tennis and padel players under the A/B rule. Should they see the everyday pictures first? The
   app could tell from the line above the programme's name (`sport.badge`, e.g. "🎾 Tennis Performance"): no tennis and no padel
-  in it means the everyday pictures. Open.
+  in it means the everyday pictures. His answer: **"a tennis or padel player can see a normal person, but a normal person who
+  doesn't play tennis may not like to see them. When we write programmes I can say whether they play tennis or padel, because
+  someone can be a tennis player but not working on tennis performance. Let it be connected to the athlete profile."**
+  Applied: the profile's `sport:` line decides (*Which day gets which*); a player who plays neither sees only everyday day
+  pictures; the gym cycles show no racket and bedrock gets a new everyday picture (w1 moves to Final Whistle); sign-in shows
+  both kinds of athlete. 79 places, 62 files, 56 new, 17 shared.
 - Question 3: **"no need to crop my photo"**: `coach.jpg` stays as it is, the file the app already uses in every circle of his.
   The plan's count stays 79: 73 new, 6 already there (5 samples and his photo).
 - *(2026-12-08, his next message)* Reuse: "we make the pictures for the days, the cycles and the entrance, and these can be
