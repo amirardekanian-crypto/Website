@@ -10665,9 +10665,9 @@ window.signOutSafely = signOutSafely;
 // that already has the app. Ship a new file as -v2 and change it here.
 const APP_ART = {
   cycles: {
-    bedrock: 'bedrock-v2', iron: 'iron-v2', build: 'build-v3', armour: 'armour-v2',
-    voltage: 'voltage-v2', spring: 'spring-v2', brakes: 'brakes-v2',
-    engine: 'engine-v2', reset: 'reset-v2', peak: 'peak-v2',
+    bedrock: 'bedrock-v3', iron: 'iron-v2', build: 'build-v3', armour: 'armour-v3',
+    voltage: 'voltage-v2', spring: 'spring-v3', brakes: 'brakes-v2',
+    engine: 'engine-v3', reset: 'reset-v2', peak: 'peak-v2',
   },
   // The course's four block covers now wear the cycle pictures (redesign stage 4, 03-pictures.md → Cycle pictures): a cycle whose `art` names one
   // draws its family's picture, so there are no mirrored course covers any more. They are pictures' names, NOT art words: the ten families above are
@@ -10676,13 +10676,19 @@ const APP_ART = {
   // Where the face is on each picture, [centre x, centre y, size] as fractions of the 2:1 file (Content/redesign/pictures/LOG.md, the Face column):
   // the road's small map fills its circles with it (cycleFaceStyle()).
   face: {
-    bedrock: [0.42, 0.17, 0.36], iron: [0.53, 0.17, 0.30], build: [0.15, 0.21, 0.26], armour: [0.48, 0.19, 0.34],
-    voltage: [0.36, 0.19, 0.32], spring: [0.345, 0.19, 0.30], brakes: [0.66, 0.30, 0.36],
-    engine: [0.29, 0.20, 0.28], reset: [0.32, 0.17, 0.32], peak: [0.50, 0.20, 0.26],
+    bedrock: [0.475, 0.21, 0.26], iron: [0.53, 0.17, 0.30], build: [0.15, 0.21, 0.26], armour: [0.46, 0.12, 0.24],
+    voltage: [0.36, 0.19, 0.32], spring: [0.54, 0.13, 0.26], brakes: [0.66, 0.30, 0.36],
+    engine: [0.49, 0.12, 0.24], reset: [0.32, 0.17, 0.32], peak: [0.50, 0.20, 0.26],
   },
   days: {
     lower: 'lower-v1', upper: 'upper-v1', power: 'power-v1', conditioning: 'conditioning-v1',
     core: 'core-v1', recovery: 'recovery-v1', fullbody: 'fullbody-v1', default: 'default-v1',
+  },
+  // The move round (2026-12-08, Amir: "im ok with them"): the day pictures that show the move are -v2; a file not named here stays -v1
+  // (power-b, conditioning-b, fullbody-a, default-a/b). dayArtFile() reads it; Content/redesign/pictures/LOG.md has each cut and face.
+  dayV: {
+    'lower-a': 'v2', 'lower-b': 'v2', 'upper-a': 'v2', 'upper-b': 'v2', 'core-a': 'v2', 'core-b': 'v2',
+    'power-a': 'v2', 'conditioning-a': 'v2', 'fullbody-b': 'v2', 'recovery-a': 'v2', 'recovery-b': 'v2',
   },
   finish:  ['finish-1-v1', 'finish-2-v1', 'finish-3-v1', 'tps/last-ball'],   // last-ball is the course's session-complete picture (assets/tps/), in the rotation for everyone
   pr:      ['pr-1-v1', 'pr-2-v1', 'pr-3-v1'],
@@ -11943,15 +11949,16 @@ function dayPlaysRacket() {
   const p = DATA && DATA.sport && typeof DATA.sport.plays === 'string' ? DATA.sport.plays.toLowerCase().trim() : '';
   return !p || p === 'tennis' || p === 'padel' || p === 'both';
 }
+function dayArtFile(k) { return k + '-' + (APP_ART.dayV[k] || 'v1'); }
 function dayArtPick(day, used, racket) {
   const fam = APP_ART.days[dayImageCategory(day)] ? dayImageCategory(day) : 'default';
-  const f = v => fam + '-' + v + '-v1';
+  const f = v => dayArtFile(fam + '-' + v);
   const want = racket ? (day && day.place === 'home' ? 'b' : 'a') : 'b';
   let file = f(want);
   if (used.has(file)) {
     if (racket) { const o = f(want === 'a' ? 'b' : 'a'); if (!used.has(o)) file = o; }
     else {
-      const alt = ['default', 'fullbody'].concat(Object.keys(APP_ART.days)).map(k => k + '-b-v1').find(x => !used.has(x));
+      const alt = ['default', 'fullbody'].concat(Object.keys(APP_ART.days)).map(k => dayArtFile(k + '-b')).find(x => !used.has(x));
       if (alt) file = alt;
     }
   }
@@ -25356,6 +25363,17 @@ function libSavedWorkouts() {
   const all = libAllWorkouts();
   return libSaved().slice().reverse().map(id => all.find(x => x.w.id === id)).filter(Boolean);
 }
+// A workout's own picture, showing its move (the move round, 2026-12-08; Content/redesign/pictures/LOG.md): id -> newest version of
+// assets/art/workouts/<id>-v<N>.webp, the file already cut to 2:1. A workout not named here keeps its shelf's tint and glossy object.
+const LIB_ART = { 'ankles-and-calves': 2, 'back-under-load': 2, 'between-matches': 1, 'bodyweight-band-strength': 1, 'bodyweight-intervals': 2, 'bodyweight-strength': 1, 'braking-and-cuts': 1, 'daily-flow': 2, 'day-after': 1, 'day-after-match': 1, 'engine-builder': 2, 'evening-release': 2, 'everyday-mobility': 1, 'forearm-loading': 2, 'full-body-power': 1, 'hips-and-groin': 2, 'knee-and-achilles-loading': 2, 'landing-and-springs': 2, 'long-rally-intervals': 1, 'lower-back': 2, 'morning-back': 2, 'post-competition': 2, 'pre-sleep': 2, 'push-pull-pump': 1, 'racket-arm': 2, 'reactive-agility': 1, 'read-and-react': 1, 'repeat-effort': 1, 'reset-roll': 2, 'run-warm-up': 1, 'shoulder-endurance': 2, 'static-stretch': 2, 'stress-reset': 1, 'thoracic-and-shoulder': 1, 'threshold-intervals': 1, 'travel-holds': 2, 'trunk-and-rotation': 1, 'wide-stance-hips': 1 };
+const ART_WORKOUTS = 'assets/art/workouts/';
+function libWorkoutPic(w, look) {
+  const v = w && LIB_ART[w.id];
+  return v ? `<img class="hm-img" alt="" aria-hidden="true" loading="lazy" decoding="async" src="${ART_WORKOUTS}${w.id}-v${v}.webp" onerror="libImgError(this)">` : libPicInner(look);
+}
+// A picture that fails to load leaves the shelf's glossy object in its place.
+function libImgError(img) { const box = img.parentNode; if (box) box.innerHTML = '<span class="lc-obj">' + ckObjSvg((libCatLook((box.dataset && box.dataset.cat) || '') || {}).obj || 'star', 96) + '</span>'; }
+window.libImgError = libImgError;
 // One picture box: the kind's tint and one glossy object (no text on a picture).
 function libPicInner(look) { habObjDefs(); return `<span class="lc-obj">${ckObjSvg(look.obj, 96)}</span>`; }
 function libKitShort(w) { return /^(bodyweight|none|no kit)$/i.test(String(w.equipment || '')) ? 'No kit' : String(w.equipment || ''); }
@@ -25364,7 +25382,7 @@ function libSubHtml(w) { return [w.duration, w.level, libKitShort(w)].filter(Boo
 function libWorkoutCard(w) {
   const look = libCatLook(w.category);
   return `<div class="lw-card"><button type="button" class="lw-open" data-file="${esc(w.file || '')}" onclick="openWorkout(this.dataset.file)">`
-    + `<span class="hm-pic hk-${look.kind}">${libPicInner(look)}</span>`
+    + `<span class="hm-pic hk-${look.kind}" data-cat="${esc(w.category || '')}">${libWorkoutPic(w, look)}</span>`
     + `<span class="lw-meta"><span class="lw-name">${esc(w.title || '')}</span><span class="lw-sub">${libSubHtml(w)}</span></span></button>`
     + libSaveBtn(w.id, libIsSaved(w.id)) + '</div>';
 }
@@ -26275,7 +26293,8 @@ async function openWorkout(file) {
   const cat = ((_trainManifest && _trainManifest.categories) || []).find(c => c.id === wk.category);
   const wsPic = document.getElementById('ws-pic');
   wsPic.className = 'hm-pic lc-pic hk-' + look.kind;
-  wsPic.innerHTML = libPicInner(look);
+  wsPic.dataset.cat = wk.category || '';
+  wsPic.innerHTML = libWorkoutPic(wk, look);
   document.getElementById('ws-chips').innerHTML = homeKindChip(look.kind, cat ? cat.title : '');
   document.getElementById('ws-title').textContent = wk.title || 'Workout';
   document.getElementById('ws-by').hidden = false;
