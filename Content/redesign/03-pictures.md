@@ -435,9 +435,10 @@ pictures (bedrock, armour, engine, spring), plus two tests (serve-armour, low-an
 replace nothing until Amir picks them; then each is exported at its cut as a new `-vN` file (900 × 450 Library, 1200 × 600
 days and cycles), logged in `pictures/LOG.md` and `prompts.json`, and wired in stage 6 (Library) and stage 9 (days, cycles).
 
-**For Amir to look at:** final-whistle and lights-out are both legs up the wall (a court, a bedroom); hard-stop and spring are
-both an orange lateral lunge; brake-pads, iron-back and quiet-knee are kept on a window cut with the person smaller than the
-rest.
+**Remade when close or unsure** (Amir: *"if you are unsure or if the images are too close, generate another and see if you
+like it"*): lights-out became child's pose (it was legs up the wall, final-whistle's twin), spring became a first step out of
+the split step (it was a lateral bound, hard-stop's twin), iron-back got the dowel truly along the spine. Brake-pads and
+quiet-knee were tried again and the old ones won; they stay on a window cut, the person a little smaller than the rest.
 
 **What the move round taught** (on top of *What Codex taught* above):
 
