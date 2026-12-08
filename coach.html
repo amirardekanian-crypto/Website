@@ -4617,7 +4617,9 @@ window.honourWhy = honourWhy;
 
 // The monthly goal's count, as the athlete's Progress card draws it (TWIN of program.html goalCount(); scripts/check_twins.js runs both).
 function goalCountC(line, month, dates) {
-  const s = String(line || '').toLowerCase(), mm = /^(\d{4})-(\d{2})/.exec(String(month || ''));
+  // A goal Amir writes in words ("Four sessions a week") counts the same as one in digits.
+  const WN = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, fifteen: 15, twenty: 20 };
+  const s = String(line || '').toLowerCase().replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty)\b/g, w => String(WN[w])), mm = /^(\d{4})-(\d{2})/.exec(String(month || ''));
   if (!mm) return null;
   const dl = (Array.isArray(dates) ? dates : []).map(d => String(d || '').slice(0, 10)).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
   const y = +mm[1], mo = +mm[2] - 1, pad = n => String(n).padStart(2, '0');
