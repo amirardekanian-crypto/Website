@@ -557,6 +557,16 @@ async function trainingLight(browser, C) {
     C.check('Your numbers (stage 4): three tiles, "weeks in a row", "sessions" and "personal bests", each a figure over its name, no XP figure anywhere on it',
       !!card && !card.xp && card.label === 'Your numbers' && JSON.stringify(card.cells) === JSON.stringify([
         { v: '3', nm: 'weeks in a row' }, { v: '24', nm: 'sessions' }, { v: '12', nm: 'personal bests' }]), JSON.stringify(card));
+    {
+      const lv = await p.evaluate(() => { const l = document.querySelector('#career-card-wrap .pn-lv'), sh = document.querySelector('#numbers-title .sh-ic'), r = e => e ? e.getBoundingClientRect() : { width: 0, height: 0 };
+        return { line: l && l.querySelector('.pn-ln') ? l.querySelector('.pn-ln').textContent.trim() : null, tag: l ? l.tagName : null, aria: l ? l.getAttribute('aria-label') : null, medal: !!(l && l.querySelector('.pn-lm svg')), bar: !!(l && l.querySelector('.pn-bar i')),
+          xp: l ? /XP/.test(l.querySelector('.pn-ln').textContent) : false, shAria: sh ? sh.getAttribute('aria-label') : null, shW: Math.round(r(sh).width), shH: Math.round(r(sh).height), shTxt: sh ? sh.textContent.trim() : null, shSvg: !!(sh && sh.querySelector('svg')),
+          comebacks: /comeback/i.test(document.getElementById('screen-plan').innerText) };
+      });
+      C.check('Your numbers (stage 4): one quiet level line under the tiles, a button to Achievements: the medal, "Level N" and a thin bar, no XP figure', lv.tag === 'BUTTON' && /^Level \d+$/.test(lv.line) && /^Level \d+\. Open your achievements$/.test(lv.aria) && lv.medal && lv.bar && !lv.xp, JSON.stringify(lv));
+      C.check('Your numbers (stage 4): the player card Share is a paper-plane icon (no word), 44 px, labelled "Share your card", beside the heading', lv.shAria === 'Share your card' && lv.shW === 44 && lv.shH === 44 && lv.shTxt === '' && lv.shSvg, JSON.stringify(lv));
+      C.check('Your numbers (stage 4): comebacks are not on Progress', !lv.comebacks, JSON.stringify(lv));
+    }
     C.check('Your numbers (stage 4): no rank, no badge name, no metal, no Grand Slam on the tiles', !!card && !RANKS.test(card.text) && !METALS.test(card.text) && !/Hold Serve|Century|Record Breaker|HARD TO KILL|Grand Slam|title/i.test(card.text), card && card.text);
     // The goal is a job Amir set, so since 2026-10-20 it is its own card under the cover, above Your numbers. Progress is a
     // single-accent screen (PROGRESS ONLY: single accent remaps --clay-ink inside #screen-plan), so the empty ring does the
@@ -595,6 +605,7 @@ async function trainingLight(browser, C) {
     await momentsReady(d.p);
     const dg = await d.p.evaluate(() => { const g = document.querySelector('.gl-card');
       return g ? { cls: g.className, l: (g.querySelector('.gl-chip').textContent + (g.querySelector('.gl-from em') ? ' \u00b7 from Amir' : '')).replace(/\s+/g, ' ').trim() } : null; });
+    C.check('a goal Amir ticked off (stage 4): its Share is a small paper-plane icon, "Share your goal", in the card corner', await d.p.evaluate(() => { const e = document.querySelector('.gl-card .sh-corner .sh-ic[aria-label="Share your goal"]'); return !!e && e.textContent.trim() === '' && Math.round(e.getBoundingClientRect().height) === 44; }), 'no icon');
     C.check('a goal Amir ticked off (stage 4): "<Month> goal · done" on the card', !!dg && /is-done/.test(dg.cls) && dg.l === monthName(monthStart(0)) + ' goal · done · from Amir', JSON.stringify(dg));
     await d.ctx.close();
     // 2026-11-21: Amir ticks at the end of a CYCLE, often in the next month. Last month's goal ticked 2 days ago shows above this month's,
@@ -607,7 +618,7 @@ async function trainingLight(browser, C) {
     await waitRow(lt.p);
     await goProgress(lt.p);
     await momentsReady(lt.p);
-    const lg = await lt.p.evaluate(() => ({ cards: [...document.querySelectorAll('#goal-wrap .gl-late, #goal-wrap .gl-card')].map(g => [(g.querySelector('.gl-chip').textContent + (g.querySelector('.gl-from em') ? ' \u00b7 from Amir' : '')).replace(/\s+/g, ' ').trim(), /is-done|gl-late/.test(g.className), !!g.querySelector('.mo-share')]),
+    const lg = await lt.p.evaluate(() => ({ cards: [...document.querySelectorAll('#goal-wrap .gl-late, #goal-wrap .gl-card')].map(g => [(g.querySelector('.gl-chip').textContent + (g.querySelector('.gl-from em') ? ' \u00b7 from Amir' : '')).replace(/\s+/g, ' ').trim(), /is-done|gl-late/.test(g.className), !!g.querySelector('.sh-ic[aria-label="Share your goal"]')]),
       moments: momentsList().filter(x => x.kind === 'goal').map(x => [x.w, x.s, x.day, !!hlMomentSpec(x)]) }));
     C.check('a goal ticked late (last month’s, 2 days ago): "<Last month> goal · done" with Share, above this month’s goal; a goal ticked 40 days ago is not on the card',
       lg.cards.length === 2 && lg.cards[0][0] === monthName(monthStart(-1)) + ' goal · done' && lg.cards[0][1] && lg.cards[0][2] && lg.cards[1][0] === monthName(monthStart(0)) + ' goal · from Amir' && !lg.cards[1][1], JSON.stringify(lg.cards));

@@ -28,7 +28,11 @@
     "Not yet": "هنوز نه",
     "session": "جلسه",
     "personal best": "رکورد شخصی",
-    "week in a row": "هفتهٔ پشت‌سرهم"
+    "week in a row": "هفتهٔ پشت‌سرهم",
+    "Built on": "ادامهٔ",
+    "next": "بعدی:",
+    "Next:": "بعدی:",
+    "Share your goal": "هدفتان را به اشتراک بگذارید"
   },
   "patterns": [
     [
@@ -78,6 +82,14 @@
     [
       "Later · stop (\\d+) of (\\d+)",
       "بعداً · مرحلهٔ {n1} از {n2}"
+    ],
+    [
+      "Level (\\d+)",
+      "سطح {n1}"
+    ],
+    [
+      "Level (\\d+)\\. Open your achievements",
+      "سطح {n1}. نشان‌هاتان را باز کنید"
     ]
   ]
 }

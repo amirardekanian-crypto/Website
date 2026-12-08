@@ -100,13 +100,12 @@ const liveReady = p => p.waitForFunction(() => {
   {
     const { ctx, p } = await open(browser, { prog: prog(-4), hist: hist(-4) });
     await p.evaluate(() => goTo('plan'));
-    const row = await p.evaluate(() => { const b = document.querySelector('#screen-plan .cyc-card .cyc-share'); return b ? { txt: [...b.children].map(s => s.textContent.trim()).join(' '), h: b.getBoundingClientRect().height, wins: document.querySelectorAll('#screen-plan .cyc-win').length,
-      verdict: (document.querySelector('#screen-plan .cyc-wins-h') || {}).textContent || null } : null; });
-    t.check('This cycle: one "Share a win ›" row under the wins (a Same effort win), 48 px', !!row && row.txt === 'Share a win ›' && row.h >= 44 && row.wins === 1, JSON.stringify(row));
+    const row = await p.evaluate(() => { const b = document.querySelector('#screen-plan .gl-card .sh-ic[aria-label="Share a win"]'); return b ? { txt: b.getAttribute('aria-label'), h: b.getBoundingClientRect().height, w: b.getBoundingClientRect().width, svg: !!b.querySelector('svg'), words: b.textContent.trim(), wins: Number((document.querySelector('#screen-plan .gl-tile.hk-str b') || {}).textContent) || 0, verdict: (document.querySelector('#screen-plan .gl-tile.hk-str span') || {}).textContent || null } : null; });
+    t.check('This cycle: one small paper-plane icon, no word, 44 px, "Share a win" in its label, in the corner of the goal card (a Same effort win)', !!row && row.txt === 'Share a win' && row.h === 44 && row.w === 44 && row.svg && row.words === '' && row.wins === 1, JSON.stringify(row));
     // The verdict (2026-10-20): the heading over the wins answers "is this working?" instead of labelling the list.
-    t.check('This cycle: the line over the wins counts them, in singular when there is one', !!row && row.verdict === '1 lift up this cycle', row && row.verdict);
-    t.check('This cycle: no Share your cycle while the cycle runs', await p.evaluate(() => !document.querySelector('#screen-plan .cyc-share-go')));
-    await p.click('#screen-plan .cyc-share');
+    t.check('This cycle: the goal card counts the wins, in singular when there is one', !!row && row.verdict === 'lift up', row && row.verdict);
+    t.check('This cycle: no Share your cycle while the cycle runs', await p.evaluate(() => !document.querySelector('#screen-plan .rd-card .sh-ic')));
+    await p.click('#screen-plan .sh-ic[aria-label="Share a win"]');
     await ready(p);
     let s = await sheet(p);
     t.check('the sheet opens on the one sheet, "Highlight Reel" over "Share a win", with Close in its top row', s.open && s.eyebrow === 'Highlight Reel' && s.title === 'Share a win' && s.close, JSON.stringify(s));
@@ -151,7 +150,7 @@ const liveReady = p => p.waitForFunction(() => {
     await p.evaluate(() => history.back()); await p.waitForTimeout(400);
     t.check('the phone\'s Back closes the sheet', !(await sheet(p)).open);
     // Reopened: the remembered choices come back.
-    await p.click('#screen-plan .cyc-share'); await ready(p);
+    await p.click('#screen-plan .sh-ic[aria-label="Share a win"]'); await ready(p);
     s = await sheet(p);
     t.check('opened again: Post, فارسی and both switches off, as left', s.segs.join() === 'Story:false,Post:true,English:false,فارسی:true' && s.tgs.join() === 'Show the weights:false,Show my name:false', JSON.stringify([s.segs, s.tgs]));
     t.check('no page errors (This cycle and the sheet)', p.errs.length === 0, p.errs.join(' | '));
@@ -180,9 +179,9 @@ const liveReady = p => p.waitForFunction(() => {
     await p.waitForTimeout(500);
     t.check('the next open: no moment again', await p.evaluate(() => !document.querySelector('.hl-moment')));
     await p.evaluate(() => goTo('plan'));
-    const go = await p.evaluate(() => { const b = document.querySelector('#screen-plan .cyc-card .cyc-share-go'); return b ? b.textContent : null; });
-    t.check('Progress: the Cycle complete card has "Share your cycle" (and no "Share a win" row, the sheet carries the wins)', go === 'Share your cycle' && await p.evaluate(() => !document.querySelector('#screen-plan .cyc-share')), go);
-    await p.click('#screen-plan .cyc-share-go'); await ready(p);
+    const go = await p.evaluate(() => { const b = document.querySelector('#screen-plan .rd-card .sh-ic'); return b ? b.getAttribute('aria-label') + '|' + b.getBoundingClientRect().height + '|' + b.textContent.trim() : null; });
+    t.check('Progress: the done stop has a small "Share your cycle" icon in its corner, no word (and no "Share a win" icon, the sheet carries the wins)', go === 'Share your cycle|44|' && await p.evaluate(() => !document.querySelector('#screen-plan .sh-ic[aria-label="Share a win"]')), go);
+    await p.click('#screen-plan .rd-card .sh-ic'); await ready(p);
     const s = await sheet(p);
     t.check('its sheet: "Share your cycle", the cycle first and then the win to pick from', s.title === 'Share your cycle' && s.picks.join() === 'Load & Build,Barbell Back Squat', JSON.stringify(s.picks));
     t.check('the Signed Off picture is a Story with the cycle\'s numbers in its caption', s.w === 1080 && s.h === 1920 && /Load & Build, signed off: 2 of \d+ sessions\./.test(s.alt), s.alt);

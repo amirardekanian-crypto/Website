@@ -7619,13 +7619,11 @@
   .gl-bare .gl-tiles { margin-top: 0; }
   .gl-tile { display: grid; align-content: center; gap: 4px; min-height: 76px; padding: 12px 8px; border: 0; border-radius: 16px; background: var(--kb); color: var(--kt); font: inherit; text-align: center; }
   button.gl-tile { cursor: pointer; }
-  button.gl-tile:focus-visible, .gl-share:focus-visible, .rd-more:focus-visible, .rd-note:focus-visible, .rd-stop:focus-visible, .rd-share:focus-visible, .pg-row:focus-visible, .tr-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  button.gl-tile:focus-visible, .rd-more:focus-visible, .rd-note:focus-visible, .rd-stop:focus-visible, .pg-row:focus-visible, .tr-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .gl-tile b { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font: 500 var(--fs-title)/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; }
   .gl-tile b em { font: 400 var(--fs-small)/1 'Barlow', sans-serif; font-style: normal; opacity: .7; }
   .gl-up svg { display: block; width: 18px; height: 18px; }
   .gl-tile span { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--ink); }
-  .gl-share { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 44px; margin-top: 8px; border: 0; background: none; color: var(--ink); font: 600 var(--fs-small)/1 'Barlow', sans-serif; cursor: pointer; }
-  .gl-dshare { margin-top: 12px; }
   .gl-late { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px var(--g) 0; padding: 12px 16px; border-radius: 16px; background: var(--row); box-shadow: var(--sh); }
   .gl-lt { flex: 1 1 100%; margin: 0; font: 600 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--ink); }
   .gl-late .mo-share, .gl-card .mo-share { justify-self: auto; margin-top: 0; }
@@ -7693,9 +7691,27 @@
   .rd-tag { margin: 0; font: 600 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--ink); }
   .rd-lead, .rd-p { margin: 0; font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
   .rd-open .fw-card { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+  .rd-open [hidden] { display: none; }
+  #screen-plan #numbers-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  #screen-plan #numbers-title[hidden] { display: none; }
+  .sh-corner { position: absolute; inset-block-start: 0; inset-inline-end: 0; display: flex; z-index: 2; }
+  .sh-ic { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--grey); cursor: pointer; }
+  .sh-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .sh-ic:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; border-radius: 12px; }
+  .gl-card, .gl-late { position: relative; }
+  .gl-card.has-sh .gl-ringw { margin-top: 24px; }
+  .gl-card.has-sh .gl-main { padding-inline-end: 24px; }
+  .rd-pic .sh-ic { color: #fff; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .55)); }
+  #numbers-title .sh-ic { margin-block: -14px; margin-inline-end: -12px; }
+  .pn-lv { display: flex; align-items: center; gap: 12px; width: calc(100% - 2 * var(--g)); min-height: 48px; margin: 8px var(--g) 0; padding: 8px 12px; border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh); color: var(--ink); text-align: start; cursor: pointer; font: inherit; }
+  .pn-lm { flex: none; width: 28px; height: 28px; display: inline-block; }
+  .pn-lm svg { width: 100%; height: 100%; }
+  .pn-ln { font: 600 var(--fs-body)/1 'Barlow', sans-serif; white-space: nowrap; }
+  .pn-bar { flex: 1; min-width: 0; height: 4px; border-radius: 2px; background: var(--hair); overflow: hidden; }
+  .pn-bar i { display: block; height: 100%; border-radius: 2px; background: var(--k-str-f); }
+  .pn-lv:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .rd-open .wk-tiles { margin-inline: 0; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
   .rd-note, .rd-open .hrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; margin: 0; padding: 0 16px; border: 0; border-radius: 16px; background: var(--paper); color: var(--ink); font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; text-align: start; cursor: pointer; }
-  .rd-share { width: 100%; min-height: 48px; border: 0; border-radius: 99px; background: var(--act); color: var(--act-on); font: 600 var(--fs-field)/1 'Barlow', sans-serif; cursor: pointer; }
   /* Your numbers */
   .pn-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 var(--g); padding: 12px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
   .pn-t { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 12px; border-radius: 16px; background: var(--paper); }
@@ -7917,7 +7933,7 @@
   <div id="goal-wrap"></div>
   <div id="dayone-wrap"></div>
   <div id="road-wrap"></div>
-  <h2 class="pg-h" id="numbers-title">Your numbers</h2>
+  <h2 class="pg-h" id="numbers-title"><span>Your numbers</span><span id="numbers-share"></span></h2>
   <div id="career-card-wrap"></div>
   <h2 class="pg-h" id="trend-title" hidden>Getting stronger</h2>
   <div id="trend-wrap"></div>
@@ -11212,7 +11228,7 @@ function roadLinkLine(cycles, i) {
   const bit = c => c ? `<b translate="no">${esc(c.name || '')}</b>${c.tagline ? ', ' + esc(c.tagline) : ''}` : '';
   const p = cycles[i - 1], n = cycles[i + 1];
   if (!p && !n) return '';
-  return `<p class="rd-link-line">${p ? `Built on ${bit(p)}` : ''}${p && n ? ' <span aria-hidden="true">→</span> ' : ''}${n ? `${p ? 'next ' : 'Next: '}${bit(n)}` : ''}</p>`;
+  return `<p class="rd-link-line">${p ? `<span>Built on</span> ${bit(p)}` : ''}${p && n ? ' <span aria-hidden="true">→</span> ' : ''}${n ? `<span>${p ? 'next' : 'Next:'}</span> ${bit(n)}` : ''}</p>`;
 }
 function roadOpenHTML(c, i, o) {
   const cycles = o.cycles, st = o.state, outs = roadList(c.message && c.message.outcomes), hits = roadHitsOf(c, i);
@@ -11245,7 +11261,6 @@ function roadOpenHTML(c, i, o) {
   if (o.archive) h += `<button type="button" class="hrow road-arch" data-hist="${esc(o.archive).replace(/"/g, '&quot;')}" onclick="goTo('archive', this.dataset.hist)">${hrowIc('records')}`
     + `<span class="hrow-b"><span class="hrow-l">Cycle archive</span><span class="hrow-q">What you logged</span></span><span class="hrow-a" aria-hidden="true">›</span></button>`;
   if (o.over && o.whyN >= 1 && st === 'done') h += roadDoorHTML(o.whyN);
-  if (o.share) h += `<button type="button" class="rd-share" onclick="openShareCycle()">${o.last ? 'Share the whole road' : 'Share your cycle'}</button>`;
   return h;
 }
 function roadCardHTML(c, i, o) {
@@ -11255,7 +11270,7 @@ function roadCardHTML(c, i, o) {
   const when = st === 'now' && w ? `Week ${w.n} of ${w.total}` : st === 'next' && c.startDate ? 'Starts ' + cycDate(c.startDate) : st === 'done' ? 'Done' + (c.endDate ? ' ' + cycDate(c.endDate) : '') : (c.weeks ? esc(String(c.weeks)) : '');
   const main = ol.txt || (st === 'next' || st === 'locked' ? 'Coming up' : name);
   return `<section class="rd-card is-${st}" data-i="${i}" aria-label="${esc('Stop ' + n + ' of ' + total + ': ' + name).replace(/"/g, '&quot;')}">
-    <div class="rd-pic">${cycleArtImg(c, true)}<span class="rd-chip">${esc(chip)}</span>${st === 'locked' ? `<span class="rd-lock" aria-hidden="true">${roadIc('lock')}</span>` : ''}
+    <div class="rd-pic">${cycleArtImg(c, true)}<span class="rd-chip">${esc(chip)}</span>${o.share ? `<span class="sh-corner">${shareIcBtn('openShareCycle()', o.last ? 'Share the whole road' : 'Share your cycle')}</span>` : ''}${st === 'locked' ? `<span class="rd-lock" aria-hidden="true">${roadIc('lock')}</span>` : ''}
       <div class="rd-tt"><b class="rd-nm" translate="no">${esc(name)}</b>${c.tagline ? `<span class="rd-ln" translate="no">${esc(c.tagline)}</span>` : ''}${roadBar(c, st)}</div></div>
     <div class="rd-foot">${ol.dots}<span class="rd-ft"><b>${esc(main)}</b>${when ? `<small>${when}</small>` : ''}</span>
       <button type="button" class="rd-more" aria-expanded="${open ? 'true' : 'false'}" aria-controls="rd-open-${i}" onclick="toggleStop(this)">${open ? 'Close' : 'Open'}<i class="rd-chev" aria-hidden="true"></i></button></div>
@@ -16954,6 +16969,14 @@ function paintCareerCard() {
   if (g !== _goHtml) { gw.innerHTML = g; _goHtml = g; }
   if (c !== _ccHtml) { cw.innerHTML = c; _ccHtml = c; }
   paintAchRow();
+  try {
+    const ns = document.getElementById('numbers-share');
+    if (ns) {
+      const ok = !window.IS_PREVIEW && careerOnT() && CAREER_T && CAREER_T.p && CAREER_T.p.career && typeof CAREER_T.p.career.level === 'number';
+      const sh = ok ? shareIcBtn('sharePlayerCard()', 'Share your card') : '';
+      if (ns.innerHTML !== sh) ns.innerHTML = sh;
+    }
+  } catch (e) { /* the heading stays plain */ }
   // A page that is open repaints with the door that leads to it (an answer can land while the athlete is reading it).
   const on = (document.querySelector('.screen.active') || {}).id;
   if (on === 'screen-moments') renderMoments();
@@ -17023,28 +17046,34 @@ function goalTilesHTML() {
   if (p) h += t('str', `<i class="gl-up">${PG_UP}</i>${p.wins.length}`, p.wins.length === 1 ? 'lift up' : 'lifts up');
   h += t('pow', String(fresh), fresh === 1 ? 'new badge' : 'new badges', "goTo('achievements')");
   if (p) h += t('rec', `${p.done}<em>/${p.planned}</em>`, p.planned === 1 ? 'session' : 'sessions');
-  const share = p && !window.IS_PREVIEW && !p.over && p.wins.some(w => w.share) ? `<button type="button" class="gl-share" onclick="openShareWins()">Share a win<i class="rd-chev" aria-hidden="true"></i></button>` : '';
-  return h ? `<div class="gl-tiles">${h}</div>${share}` : '';
+  return h ? `<div class="gl-tiles">${h}</div>` : '';
 }
 // The month's goal first, big, with its ring, then three tiles (Amir, round 16: "b b b"); with no goal set, the cycle's first aim takes its place; a goal ticked
 // after its month stays on the card for 7 days, as a small card above this month's (2026-11-21).
+// Every Share on Progress is one small paper-plane line icon (Amir, 2026-12-08), 20 px in a 44 px target, in the top corner of what it shares.
+const SH_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5L10.5 13.5"/><path d="M21.5 2.5L14.5 21.5l-4-8-8-4z"/></svg>';
+function shareIcBtn(fn, label) { return `<button type="button" class="sh-ic" onclick="${fn}" aria-label="${esc(label).replace(/"/g, '&quot;')}">${SH_IC}</button>`; }
+function winShareBtn() {
+  try { const p = cycleProgress(); return p && !window.IS_PREVIEW && !p.over && p.wins.some(w => w.share) ? shareIcBtn('openShareWins()', 'Share a win') : ''; } catch (e) { return ''; }
+}
 function goalCardHTML() {
   const my = MOM_T && MOM_T.my, cur = my && my.goal && my.goal.line ? my.goal : null, late = goalLateDone();
   const dates = (() => { try { return goalSessionDates(); } catch (e) { return []; } })();
   let h = '';
   if (late) h += `<div class="gl-late"><span class="gl-chip">${esc(momMonth(late.month, true))} goal · done</span><p class="gl-lt">${esc(late.line)}</p>`
-    + (!window.IS_PREVIEW ? `<button type="button" class="mo-share" onclick="shareGoal('${esc(String(late.month).slice(0, 10))}')">Share</button>` : '') + `</div>`;
+    + (!window.IS_PREVIEW ? `<span class="sh-corner">${shareIcBtn(`shareGoal('${esc(String(late.month).slice(0, 10))}')`, 'Share your goal')}</span>` : '') + `</div>`;
   const cycles = (DATA && DATA.cycles) || [], cc = cycles[Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0];
   const aim = !cur && cc ? roadList(cc.focuses)[0] : '';
   const tiles = goalTilesHTML();
-  if (!cur && !aim) return h + (tiles ? `<div class="gl-card gl-bare">${tiles}</div>` : '');
+  const wsh = winShareBtn();
+  if (!cur && !aim) return h + (tiles ? `<div class="gl-card gl-bare${wsh ? ' has-sh' : ''}">${wsh ? `<span class="sh-corner">${wsh}</span>` : ''}${tiles}</div>` : '');
   const text = cur ? cur.line : aim, n = cur ? goalCount(cur.line, cur.month, dates) : null;
   const done = !!(cur && cur.done_at);
   const chip = cur ? `${esc(momMonth(cur.month, true))} goal${done ? ' · done' : ''}` : 'Aim of this cycle';
-  h += `<div class="gl-card${done ? ' is-done' : ''}"><div class="gl-top"><div class="gl-main"><div class="gl-from"><span class="gl-chip">${chip}</span>`
+  const gsh = (done && !window.IS_PREVIEW ? shareIcBtn(`shareGoal('${esc(String(cur.month).slice(0, 10))}')`, 'Share your goal') : '') + wsh;
+  h += `<div class="gl-card${done ? ' is-done' : ''}${gsh ? ' has-sh' : ''}">${gsh ? `<span class="sh-corner">${gsh}</span>` : ''}<div class="gl-top"><div class="gl-main"><div class="gl-from"><span class="gl-chip">${chip}</span>`
     + (cur ? `<span class="gl-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span><em>from Amir</em>` : '')
     + `</div><p class="gl-text" dir="auto">${esc(text)}</p></div>${n ? `<div class="gl-ringw">${goalRingHTML(n)}</div>` : ''}</div>`
-    + (done && !window.IS_PREVIEW ? `<button type="button" class="mo-share gl-dshare" onclick="shareGoal('${esc(String(cur.month).slice(0, 10))}')">Share</button>` : '')
     + tiles + `</div>`;
   return h;
 }
@@ -17069,7 +17098,14 @@ function progNumbersHTML() {
   if (!hasFinishedASession() && !(sessions > 0)) return '';   // day one: nothing to count yet (a profile that already counts sessions is not day one)
   const bests = bestsC != null ? bestsC : recordCount(), f = v => Number(v).toLocaleString('en-US');
   const cell = (n, lab) => `<div class="pn-t"><b>${f(n)}</b><span>${esc(lab)}</span></div>`;
-  return `<div class="pn-row" role="group" aria-label="Your numbers">${cell(weeks, weeks === 1 ? 'week in a row' : 'weeks in a row')}${cell(sessions, sessions === 1 ? 'session' : 'sessions')}${cell(bests, bests === 1 ? 'personal best' : 'personal bests')}</div>`;
+  let lvl = '';
+  try {
+    if (careerOnT() && CAREER_T && CAREER_T.p && CAREER_T.p.career && typeof CAREER_T.p.career.level === 'number') {
+      const L = careerLevelOf(CAREER_T.p.career.xp, CAREER_T.p.rules), pct = L.level_cost > 0 ? Math.max(0, Math.min(100, Math.round(L.xp_in_level / L.level_cost * 100))) : 0;
+      lvl = `<button type="button" class="pn-lv" onclick="goTo('achievements')" aria-label="Level ${L.level}. Open your achievements">${cabMedal(L.level, 'pn-lm')}<span class="pn-ln">Level ${L.level}</span><span class="pn-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><i class="rd-chev" aria-hidden="true"></i></button>`;
+    }
+  } catch (e) { lvl = ''; }
+  return `<div class="pn-row" role="group" aria-label="Your numbers">${cell(weeks, weeks === 1 ? 'week in a row' : 'weeks in a row')}${cell(sessions, sessions === 1 ? 'session' : 'sessions')}${cell(bests, bests === 1 ? 'personal best' : 'personal bests')}</div>${lvl}`;
 }
 // The Achievements row under More: "18 of 40", the newest won.
 function paintAchRow() {
