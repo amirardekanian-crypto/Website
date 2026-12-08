@@ -453,5 +453,11 @@ round, the whole app side by side.
   around the work instead. Landscape 3:2." Colours are named with their hex: sky blue 5CC2FF, soft orange FFA552,
   periwinkle 7C83FF, pink FF7EB3, lilac B08CFF.
 
+- *"But the picture's subject has to match the training day's subject, the card's subject, right?"* Yes: every picture belongs
+  to one card, and its subject line comes from that card (a training day's kind and focus, a cycle's name and feel, a Library
+  category or session, a moment); the garment's colour is that card's kind colour (strength periwinkle, power orange,
+  conditioning pink, recovery lilac, habits sky). Only how it is shot is left free. The fixed-cast row is gone from the
+  picture plan (no fixed cast).
+
 Next: round 16, his three new asks: the Crew page, the Coach tab's player notes, cycles, outcomes and how the cycles connect
 ("they go unnoticed"), and the big green monthly-goal and achievements card at the top of Progress.
