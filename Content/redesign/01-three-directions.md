@@ -518,3 +518,11 @@ Game Plan (five rows at the foot of Progress, four of them grey):
   a picture per stop from the brief; the taglines already exist. Two new items in What I saw on the way (the road has no
   end and no outcome is ever marked hit; in Farsi the road mirrors).
 
+**20. Round 16b answer** (2026-12-08): *"I liked A, but I really loved C's big pictures."* So the road is a with c's big
+pictures: the same winding road line (solid where travelled, dotted ahead), but every stop is a big picture tile instead of
+a small round stop, the tiles stepping left and right along the line. The current stop is the biggest and full width (its
+picture, "Stop 2 of 5 · Now", the athlete's face, name and tagline, week bar, then a strip with the outcome pips and Open);
+the done stop carries "3 of 4 hit"; the next stop its start date; locked stops are blurred with a lock; the road ends at the
+dark goal card. The stop page and the done, locked and goal cards stay as drawn, the done card now with a big picture too.
+The small-circle road a, and b and c, stay in the parts bin.
+

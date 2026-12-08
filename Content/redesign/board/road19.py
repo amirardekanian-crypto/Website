@@ -152,7 +152,8 @@ def done_card():
     outs = flags([('Squat pattern clean at bodyweight', 'Week 3'), ('Hinge without back pain', 'Week 2'),
                   ('Land a jump quietly', 'Week 4'), ('Hold a side plank 45 s', None)], 'habit')
     return (f'<div class="cd r19card" style="--k:{K["habit"]};--kd:{DEEP["habit"]};--kt:{TINT["habit"]}">'
-            f'<div class="r19ch"><span class="r19th"><img src="img/s1-loft-shuffle.webp" alt=""></span><div><small>Stop 1 · Done 30 Nov</small><b>Foundation Forge</b></div>'
+            f'<div class="r19dh"><img src="img/s1-loft-shuffle.webp" alt=""><span class="r19tsh"></span>'
+            f'<div class="r19tt"><small>Stop 1 · Done 30 Nov</small><b>Foundation Forge</b></div>'
             f'<span class="r19bd2 done">{ic(TICK, 12)}</span></div>'
             '<div class="r19st"><span><b>3/4</b><small>outcomes hit</small></span><span><b>14/15</b><small>sessions</small></span><span><b>4</b><small>lifts up</small></span></div>'
             + outs +
@@ -175,6 +176,65 @@ def fin_card():
             '<b class="r19ft">A full spring season, pain-free and first to the ball</b>'
             f'<div class="r19fd">{dots}</div><p>5 stops · 25 weeks · ends 30 May</p>'
             '<div class="r19fa"><span class="av inv r19aa">AA</span>Set by Amir on day one</div></div>')
+
+
+# ---------------- a + c's big pictures (Amir, 2026-12-08: "I liked A, but I loved C's big pictures") ----------------
+CX = {'l': 119, 'r': 187, 'f': 153}   # centre of a left / right / full-width tile on a 306-wide road
+
+
+def conn(a, b, kind='ahead', h=34):
+    x1, x2 = CX[a], CX[b]
+    d = f'M{x1} 0 C{x1} {h * .55:.0f} {x2} {h * .45:.0f} {x2} {h}'
+    if kind == 'done':
+        st = f'stroke="url(#r19g2)" stroke-width="7"'
+    elif kind == 'next':
+        st = f'stroke="{K["str"]}" stroke-opacity=".6" stroke-width="5" stroke-dasharray="1 10"'
+    else:
+        st = 'stroke="#C9CAD6" stroke-width="5" stroke-dasharray="1 10"'
+    return (f'<svg class="r19cn" viewBox="0 0 306 {h}" preserveAspectRatio="none" style="height:{h}px" aria-hidden="true">'
+            f'<path d="{d}" fill="none" {st} stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>')
+
+
+GRAD2 = (f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="r19g2" x1="0" y1="0" x2="0" y2="1">'
+         f'<stop offset="0" stop-color="{K["habit"]}"/><stop offset="1" stop-color="{K["str"]}"/></linearGradient></defs></svg>')
+
+
+def big_tile(i, align):
+    key, name, line, k, pic, st, chip, _ = STOPS[i]
+    kv = f'--k:{K[k]};--kd:{DEEP[k]};--kt:{TINT[k]}'
+    chip_ic = ic(TICK, 10) if st == 'done' else (ic(LOCK, 10) if st == 'lock' else '')
+    head = {'done': f'Stop {i + 1} · Done', 'now': f'Stop {i + 1} of 5 · Now', 'next': f'Stop {i + 1} · Up next', 'lock': f'Stop {i + 1}'}[st]
+    if st == 'now':
+        seg = ''.join(f'<i class="{"on" if j < 2 else ""}"></i>' for j in range(5))
+        pips = ''.join(f'<i class="{"on" if j < 2 else ""}"></i>' for j in range(4))
+        return (f'<div class="r19bt now f" style="{kv}"><div class="r19bp"><img src="img/{pic}.webp" alt=""><span class="r19tsh"></span>'
+                f'<span class="r19tag">{head}</span><span class="av r19me2">AR</span>'
+                f'<div class="r19tt"><b>{name}</b><em>{line}</em><span class="r19seg">{seg}</span><small class="r19wk">{chip}</small></div></div>'
+                f'<div class="r19bs"><span>Outcomes</span><span class="r19pp">{pips}</span><span>2 of 4</span><b>Open ›</b></div></div>')
+    lock = f'<span class="r19lki2">{ic(LOCK, 20)}</span>' if st == 'lock' else ''
+    return (f'<div class="r19bt {st} {align}" style="{kv}"><div class="r19bp"><img src="img/{pic}.webp" alt=""><span class="r19tsh"></span>{lock}'
+            f'<span class="r19c2">{chip_ic}{chip}</span>'
+            f'<div class="r19tt"><small>{head}</small><b>{name}</b><em>{line}</em></div></div></div>')
+
+
+def big_finish():
+    dots = ''.join(f'<i style="background:{K[s[3]]}"></i>' for s in STOPS)
+    return ('<div class="r19bt fin f"><div class="r19bfin"><span class="r19fi">' + ic(FLAG, 20) + '</span><div>'
+            '<small>The goal · end of the road</small><b>A full spring season, pain-free and first to the ball</b>'
+            f'<span class="r19fd">{dots}</span><em>Ends 30 May</em></div></div></div>')
+
+
+def merged_top():
+    head = ('<div class="hdr r19h"><div><small>Progress</small><h2>Your road</h2></div><span class="av">AR</span></div>'
+            '<div class="r19sum"><span>Stop 2 of 5</span><span>7 of 25 weeks</span></div>')
+    road_ = (GRAD2 + big_tile(0, 'l') + conn('l', 'f', 'done') + big_tile(1, 'f') + conn('f', 'l', 'next') + big_tile(2, 'l'))
+    return frame(head + f'<div class="r19br">{road_}</div>', 1, 'r19-mg')
+
+
+def merged_bottom():
+    head = '<div class="r19mini"><span>Your road</span><span class="av">AR</span></div>'
+    road_ = (big_tile(2, 'l') + conn('l', 'r') + big_tile(3, 'r') + conn('r', 'l') + big_tile(4, 'l') + conn('l', 'f') + big_finish())
+    return frame(head + f'<div class="r19br">{road_}</div>', 1, 'r19-mg')
 
 
 # ---------------- the two other looks, smaller ----------------
@@ -232,9 +292,9 @@ def section():
     main = (f'<div class="r19main"><figure class="r19fig">{today}</figure>'
             f'<figure class="r19fig"><div class="r19cap">۱. کل راه</div>{overview()}</figure>'
             f'<figure class="r19fig"><div class="r19cap">۲. ایستگاه الان رو بزنی</div>{stop_page()}</figure></div>')
-    cards = (f'<div class="r19cards"><figure><div class="r19cap">۳. یه ایستگاه تموم‌شده رو بزنی</div>{done_card()}</figure>'
-             f'<figure><div class="r19cap">۴. یه ایستگاه قفل رو بزنی</div>{lock_card()}</figure>'
-             f'<figure><div class="r19cap">۵. پرچم ته راه رو بزنی</div>{fin_card()}</figure></div>')
+    cards = (f'<div class="r19cards"><figure><div class="r19cap">۴. یه ایستگاه تموم‌شده رو بزنی</div>{done_card()}</figure>'
+             f'<figure><div class="r19cap">۵. یه ایستگاه قفل رو بزنی</div>{lock_card()}</figure>'
+             f'<figure><div class="r19cap">۶. پرچم ته راه رو بزنی</div>{fin_card()}</figure></div>')
     rows = ''.join(f'<tr><th>{a}</th><td>{b}</td><td>{c}</td></tr>' for a, b, c in CHANGE)
     needs = ''.join(f'<li>{n}</li>' for n in NEEDS)
     alts = ('<div class="r19alts">'
@@ -243,12 +303,17 @@ def section():
             + opt('c · یه ایستگاه، ورق بزن', alt_swipe(), 'هر ایستگاه جای کامل خودش رو داره.',
                   'کل راه هیچ‌وقت یه جا دیده نمی‌شه؛ ربط چرخه‌ها گم می‌شه.')
             + '</div>')
-    return ('<div id="r19"><h2>۳. نقشه‌ی راه، از نو: پیشنهاد من</h2>'
-            '<p class="ns">حق داشتی که نفهمیدی: توی b نقشه رو واقعاً از نو نکشیده بودم. فقط یه نوار پنج‌تایی بود، ته بخش یادداشت‌ها. '
-            'نقشه‌ی اصلی توی c بود که انتخاب نشد. این‌جا همون نقشه‌ست، توی b، و چند برابر جذاب‌تر: '
-            'یه راه که بازیکن روش راه میره، نه پنج ردیف خاکستری ته صفحه. عکس‌ها نمونه‌ان.</p>'
-            '<div class="panel f4after r19p"><h3>a · یه راه با ایستگاه‌ها <span class="badge">پیشنهاد من</span></h3>'
-            + main + cards + '</div>'
+    merged = (f'<div class="r19main mg"><figure class="r19fig"><div class="r19cap">۱. بالای راه</div>{merged_top()}</figure>'
+              f'<figure class="r19fig"><div class="r19cap">۲. پایین‌تر، تا پرچم</div>{merged_bottom()}</figure>'
+              f'<figure class="r19fig"><div class="r19cap">۳. ایستگاه الان رو بزنی</div>{stop_page()}</figure></div>')
+    return ('<div id="r19"><h2>۳. نقشه‌ی راه: a با عکس‌های بزرگ c، انتخاب تو</h2>'
+            '<p class="ns">حرف تو: «a رو دوست داشتم، ولی عکس‌های بزرگ c رو خیلی». پس راه همون راه a ـه، با همون خط که پیچ می‌خوره، '
+            'ولی هر ایستگاه حالا یه کارت عکس بزرگه، نه یه دایره‌ی کوچیک. ایستگاه الان از همه بزرگ‌تره و تمام‌عرضه. '
+            'تیکه‌ای که رفتی خط پُره، بقیه نقطه‌چین؛ قفل‌ها محو؛ ته راه پرچم. عکس‌ها نمونه‌ان.</p>'
+            '<div class="panel f4after r19p"><h3>a + c · راه با کارت‌های عکس بزرگ <span class="badge">انتخاب تو</span></h3>'
+            + merged + cards + '</div>'
+            '<div class="panel f4after"><h3>a، همون که اول کشیدم (قطعه)</h3>'
+            '<p class="ns">با دایره‌های کوچیک. کنار گذاشته شد، ولی می‌مونه.</p>' + main + '</div>'
             '<div class="panel f4after"><h3>چی عوض می‌شه</h3>'
             f'<table class="tok r19tab"><thead><tr><th></th><th>امروز</th><th>پیشنهاد</th></tr></thead><tbody>{rows}</tbody></table></div>'
             '<div class="panel f4after"><h3>دو راه دیگه، برای مقایسه</h3>' + alts + '</div>'
@@ -349,6 +414,46 @@ CSS = '''
 .r19card.finc p{font-size:11.5px;opacity:.8;margin:7px 0 10px}
 .r19fa{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;border-top:1px solid rgba(255,255,255,.15);padding-top:9px}
 .r19fa .av{background:#fff;color:#17171C}
+/* a + c: big picture tiles on the road */
+.r19main.mg{grid-template-columns:repeat(3,1fr)}
+@media (max-width:1000px){.r19main.mg{grid-template-columns:1fr}}
+.r19br{position:relative;flex:1 1 auto;display:flex;flex-direction:column;overflow:hidden;min-height:0;padding:3px 3px 0;margin:0 -3px}
+.r19cn{display:block;width:100%;flex:none;overflow:visible;margin:-1px 0}
+.r19bt{position:relative;flex:none;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(20,20,40,.14)}
+.r19bt.l{width:78%;align-self:flex-start}.r19bt.r{width:78%;align-self:flex-end}.r19bt.f{width:100%}
+.r19bp{position:relative;height:104px}
+.r19bt.now .r19bp{height:190px}
+.r19bp img{width:100%;height:100%;object-fit:cover;display:block}
+.r19tsh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(10,10,30,.8))}
+.r19tt{position:absolute;left:11px;right:11px;bottom:9px;color:#fff;display:flex;flex-direction:column}
+.r19tt small{font-size:9.5px;font-weight:700;opacity:.9}
+.r19tt b{font-size:14.5px;font-weight:700;line-height:1.15}
+.r19tt em{font-style:normal;font-size:10.5px;opacity:.9}
+.r19bt.now{box-shadow:0 0 0 3px var(--k),0 6px 18px rgba(61,68,214,.3)}
+.r19bt.now .r19tt b{font-size:20px}.r19bt.now .r19tt em{font-size:11.5px;margin-bottom:7px}
+.r19wk{position:absolute;right:0;top:-2px;font-size:10px!important;background:rgba(255,255,255,.22);border-radius:99px;padding:2px 8px}
+.r19me2{position:absolute;right:10px;top:9px;width:28px;height:28px;font-size:10px;border:2px solid #fff;background:#17171C;color:#fff;z-index:2}
+.r19bs{display:flex;align-items:center;gap:6px;padding:8px 11px;font-size:10.5px;font-weight:700;color:var(--kd)}
+.r19bs b{margin-left:auto;font-size:11px;color:var(--ink)}
+.r19c2{position:absolute;right:8px;top:8px;display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:700;border-radius:99px;padding:2px 8px;background:#fff;color:var(--kd);z-index:2}
+.r19bt.done{box-shadow:0 0 0 2px var(--k),0 2px 10px rgba(20,20,40,.14)}
+.r19bt.next .r19bp img{filter:saturate(.7)}
+.r19bt.next{box-shadow:0 0 0 2px var(--kt),0 2px 10px rgba(20,20,40,.12)}
+.r19bt.lock .r19bp img{filter:grayscale(.9) blur(2.5px);transform:scale(1.08)}
+.r19bt.lock .r19c2{background:#EDEDF2;color:#5E6170}
+.r19lki2{position:absolute;inset:0;display:grid;place-items:center;color:#fff;z-index:1;padding-bottom:22px}
+.r19bt.fin{background:#17171C;color:#fff}
+.r19bfin{display:flex;gap:10px;align-items:flex-start;padding:12px}
+.r19bfin .r19fi{flex:none;width:40px;height:40px;margin:0}
+.r19bfin small{display:block;font-size:10px;font-weight:700;opacity:.7}
+.r19bfin b{display:block;font-size:14.5px;font-weight:700;line-height:1.2;margin:2px 0 7px}
+.r19bfin .r19fd{display:flex;gap:3px}.r19bfin em{display:block;font-style:normal;font-size:10.5px;opacity:.75;margin-top:6px}
+.r19mini{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700;margin:4px 3px 10px}
+.r19mini .av{width:28px;height:28px;font-size:10px}
+.r19dh{position:relative;height:120px;border-radius:16px;overflow:hidden}
+.r19dh img{width:100%;height:100%;object-fit:cover;display:block}
+.r19dh .r19bd2{position:absolute;right:9px;top:9px;border:2px solid #fff}
+.r19dh .r19tt b{font-size:16px}
 /* alternates */
 .r19alts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
 @media (max-width:900px){.r19alts{grid-template-columns:1fr}}
