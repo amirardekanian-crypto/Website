@@ -68,9 +68,9 @@
 - `yyBack()` **22037** — Back and ✕ (topLayer()): a running test asks two taps; anything else closes.
 - `firstServeSheetOpen()` **24927** — The sheet, when it is the page on screen, follows the steps as they tick.
 - `initSheetBars()` **32168** — A sheet's scroll joins its row to the page (the readiness check's too).
-- also: setupCloudBackup 9011 · openHelp 10343 · onbKey 10654 · onbState 10655 · onbSeenMany 10659 · onbSeen 10667
-- onbTourList 10671 · onbVeteran 10675 · onbRing 10684 · onbSkipTour 10690 · onbReplay 10692 · onbTabLeave 10828
-- paintTabTile 10832 · subBack 14185 · goTo 14187 · topLayer 14313 · initBackNav 14363 · initSheetSwipe 14396
+- also: setupCloudBackup 9010 · openHelp 10342 · onbKey 10653 · onbState 10654 · onbSeenMany 10658 · onbSeen 10666
+- onbTourList 10670 · onbVeteran 10674 · onbRing 10683 · onbSkipTour 10689 · onbReplay 10691 · onbTabLeave 10827
+- paintTabTile 10831 · subBack 14185 · goTo 14187 · topLayer 14313 · initBackNav 14363 · initSheetSwipe 14396
 - habSheetHtml 14883 · openHabSheet 14891 · paintHabSheet 14905 · sysBack 15225 · onPlayer 17426 · achDetailSheet 18703
 - openPlayer 19001 · playerBack 19017 · openPlayerScreen 19024 · playerCoverUrl 19115 · setPlayerCover 19123 · playerSportLine 19134
 - playerTilesHTML 19153 · openPlayerTrophy 19200 · playerHonRow 19210 · playerPartnerHTML 19246 · playerFactsHTML 19462 · playerHTML 19625
@@ -96,19 +96,19 @@
 ### Video and pictures
 
 - `loadInlineVideo()` **13769** — Replace the video placeholder with a YouTube iframe (inline playback).
-- also: getVideoUrl 9185 · ytVideoId 13742 · ytIsShort 13748 · ytWatchUrl 13753 · stopInlineVideos 13761 · handlePlayVideo 13800
+- also: getVideoUrl 9184 · ytVideoId 13742 · ytIsShort 13748 · ytWatchUrl 13753 · stopInlineVideos 13761 · handlePlayVideo 13800
 - openFacePhoto 19764 · applyTestSets 21356 · yyTone 21896 · actIcon 22819 · actIconHtml 22823 · hlWirePhoto 33605
 - hlPhotoUI 33628 · hlPhotoOff 33639 · hlUsePhoto 33645 · hlPhotoPick 33652 · hlPhotoState 33716
 
 ### Reminders and push
 
-- also: _pushSnapshot 8537 · pushLang 20400 · pushRefreshQuiet 22064 · pushLoadMe 22072 · openPushSettings 22090 · openPushSettingsPage 22133
+- also: _pushSnapshot 8536 · pushLang 20400 · pushRefreshQuiet 22064 · pushLoadMe 22072 · openPushSettings 22090 · openPushSettingsPage 22133
 - pushTurnOn 22135 · pushAsked 22161 · pushWorthAsking 22165 · pushTurnOnHere 22169 · pushAsk 22187 · pushAskOnInstall 22198
 - pushTurnOff 22208 · pushToggleKind 22215 · pushBumpHour 22221 · alertPushSend 30656
 
 ### Talking to the server
 
-- also: progToken 8694 · reloadNewVersion 9423 · loadMomentsCache 16400 · partnerPct 19225 · safetyLoad 20529 · testsLoad 21264
+- also: progToken 8693 · reloadNewVersion 9422 · loadMomentsCache 16400 · partnerPct 19225 · safetyLoad 20529 · testsLoad 21264
 - heightLoad 21787 · loadNamesFa 22046 · lessonsLoad 25024 · _wsLoadChecks 25655 · loadState 27778 · loadWt 29374
 - loadHistory 31886 · loadNews 34184 · bookLoadCache 34631 · loadAnswerBook 34635 · wordsDraftLoad 34916
 
@@ -116,7 +116,7 @@
 
 - `toggleRoundSteps()` **13824** — A working circuit item's steps, behind its How to do it line (2026-10-11).
 - `parseRoundCount()` **29851** — Parse a round count out of a rounds string ("×3 Rounds" → 3). Min 1.
-- also: parseCompleted 8699 · completedDate 8706 · normExName 9170 · _awaitingFile 11945 · rescueRate 12055 · cycDate 12223
+- also: parseCompleted 8698 · completedDate 8705 · normExName 9169 · _awaitingFile 11945 · rescueRate 12055 · cycDate 12223
 - parseDurationToSec 12825 · escHtml 12945 · renderNumLine 13102 · numLineText 13119 · roundNameOf 13427 · roundWord 13428
 - renderRoundCues 13842 · achPct 16749 · cabNum 16785 · _csDate 20662 · testNum 21247 · testFmt 21248
 - moveCapOn 22839 · fpCtx 23163 · fpOnDate 23337 · fwNum 23477 · paintNumbers 23776 · fmtCeilDate 23866
@@ -126,11 +126,11 @@
 
 ### Everything else
 
-- `completedHere()` **8708** — Finished, and finished on the program that is on screen now.
-- `swTookOver()` **9399** — A new worker claimed this page. Nothing is stale behind a first install.
-- `paintNewVersion()` **9406** — The note box in the middle of the screen, in clay, once it can be said.
-- `_pullOnce()` **9450** — One capped pull. If the cap wins, the answer is thrown away when it lands.
-- `wnOpen()` **11494** — The one line, tapped: the whole note again, until Got it.
+- `completedHere()` **8707** — Finished, and finished on the program that is on screen now.
+- `swTookOver()` **9398** — A new worker claimed this page. Nothing is stale behind a first install.
+- `paintNewVersion()` **9405** — The note box in the middle of the screen, in clay, once it can be said.
+- `_pullOnce()` **9449** — One capped pull. If the cap wins, the answer is thrown away when it lands.
+- `wnOpen()` **11493** — The one line, tapped: the whole note again, until Got it.
 - `renderInlineCues()` **13175** — Cues - green line for good, red line for bad, no icons. Clean.
 - `renderSteps()` **13206** — "You need" and the numbered steps, or nothing when the entry has no steps yet.
 - `onCheckBoxTap()` **13620** — Tap on the check circle → toggle completion (existing behavior)
@@ -149,12 +149,12 @@
 - `logSlotFor()` **28130** — Helper: where do weight/RPE/note rows go inside a card?
 - `setReps()` **28267** — Reps a set was actually done for: the athlete's own number, else the plan.
 - `whyList()` **32435** — Every reason in the current programme, in the order the athlete meets them.
-- also: _persistDrops 8357 · _withTimeout 8402 · _snapshot 8456 · _noAnswer 8655 · stampCompleted 8698 · mergeStoredValue 8815
-- _paintSent 9141 · faKeepNames 9249 · courseNoAccess 9340 · versionWatchOff 9396 · swCheck 9428 · initVersionWatch 9435
-- showError 9965 · isCourseLogin 9989 · _isStandalone 10201 · acctIc 10206 · openAccount 10230 · tpsPic 10458
-- tpsHero 10461 · maybeWelcome 10556 · dropHint 10689 · paintHints 10759 · paintInto 10892 · firstSentence 10910
-- _hasVersions 11105 · _inVersion 11111 · altPicks 11138 · _altOk 11142 · applyAltPicks 11143 · altLineHTML 11166
-- altSegHTML 11169 · pickAlt 11177 · altReopen 11192 · effortWord 11428 · wnKey 11440 · wnGotIt 11486
+- also: _persistDrops 8356 · _withTimeout 8401 · _snapshot 8455 · _noAnswer 8654 · stampCompleted 8697 · mergeStoredValue 8814
+- _paintSent 9140 · faKeepNames 9248 · courseNoAccess 9339 · versionWatchOff 9395 · swCheck 9427 · initVersionWatch 9434
+- showError 9964 · isCourseLogin 9988 · _isStandalone 10200 · acctIc 10205 · openAccount 10229 · tpsPic 10457
+- tpsHero 10460 · maybeWelcome 10555 · dropHint 10688 · paintHints 10758 · paintInto 10891 · firstSentence 10909
+- _hasVersions 11104 · _inVersion 11110 · altPicks 11137 · _altOk 11141 · applyAltPicks 11142 · altLineHTML 11165
+- altSegHTML 11168 · pickAlt 11176 · altReopen 11191 · effortWord 11427 · wnKey 11439 · wnGotIt 11485
 - extrasOn 11830 · ymdLocal 11869 · dismissFiled 12078 · paintWordsAsk 12346 · countTotalUnits 12766 · isPureDuration 12914
 - _cleanStr 12949 · repCount 13053 · itemNameHTML 13071 · doseText 13091 · sideWords 13101 · renderExSummary 13134
 - hasCues 13182 · stepsOf 13189 · kitLine 13192 · faKit 13201 · setSlot 13212 · renderHowTo 13255

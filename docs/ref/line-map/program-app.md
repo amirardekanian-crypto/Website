@@ -12,130 +12,130 @@
 
 | `id` | class | line |
 |---|---|---|
-| `demo-banner` | `demo-banner` | 7533 |
-| `loading` | `loading-screen` | 7543 |
-| `error-screen` | `error-screen` | 7550 |
-| `signin-screen` | `signin-screen` | 7563 |
-| `screen-plan` | `screen planlike` | 7638 |
-| `screen-ceiling` | `screen` | 7711 |
-| `screen-weight` | `screen` | 7727 |
-| `screen-habits` | `screen` | 7740 |
-| `screen-achievements` | `screen` | 7756 |
-| `screen-system` | `screen` | 7769 |
-| `screen-moments` | `screen` | 7781 |
-| `screen-workouts` | `screen` | 7795 |
-| `screen-workout` | `screen` | 7841 |
-| `screen-article` | `screen` | 7880 |
-| `screen-archive` | `screen` | 7895 |
-| `screen-home` | `screen` | 7910 |
-| `screen-crew` | `screen` | 7963 |
-| `screen-crewboard` | `screen` | 7973 |
-| `screen-crewwho` | `screen` | 7981 |
-| `screen-crewplayer` | `screen` | 7992 |
-| `crew-viewer` | `cr-viewer` | 8002 |
-| `screen-inbox` | `screen` | 8006 |
-| `screen-notes` | `screen` | 8016 |
-| `global-tabs` | `global-tabs is-hidden` | 8032 |
-| `readiness-overlay` | `readiness-overlay` | 8170 |
-| `hist-overlay` | `readiness-overlay hist-overlay` | 8187 |
+| `demo-banner` | `demo-banner` | 7532 |
+| `loading` | `loading-screen` | 7542 |
+| `error-screen` | `error-screen` | 7549 |
+| `signin-screen` | `signin-screen` | 7562 |
+| `screen-plan` | `screen planlike` | 7637 |
+| `screen-ceiling` | `screen` | 7710 |
+| `screen-weight` | `screen` | 7726 |
+| `screen-habits` | `screen` | 7739 |
+| `screen-achievements` | `screen` | 7755 |
+| `screen-system` | `screen` | 7768 |
+| `screen-moments` | `screen` | 7780 |
+| `screen-workouts` | `screen` | 7794 |
+| `screen-workout` | `screen` | 7840 |
+| `screen-article` | `screen` | 7879 |
+| `screen-archive` | `screen` | 7894 |
+| `screen-home` | `screen` | 7909 |
+| `screen-crew` | `screen` | 7962 |
+| `screen-crewboard` | `screen` | 7972 |
+| `screen-crewwho` | `screen` | 7980 |
+| `screen-crewplayer` | `screen` | 7991 |
+| `crew-viewer` | `cr-viewer` | 8001 |
+| `screen-inbox` | `screen` | 8005 |
+| `screen-notes` | `screen` | 8015 |
+| `global-tabs` | `global-tabs is-hidden` | 8031 |
+| `readiness-overlay` | `readiness-overlay` | 8169 |
+| `hist-overlay` | `readiness-overlay hist-overlay` | 8186 |
 
 ## The named style blocks
 
 | block | line |
 |---|---|
 | THE APP'S ONE COLOUR SET (redesign stage 1, Amir's palet | 232 |
-| Screens | 345 |
-| Progress header | 363 |
-| The day cards' image banner | 402 |
-| Global bottom tab bar (every nav screen; hidden while lo | 447 |
-| ONE COLOUR PER TAB, FADING STRAIGHT DOWN (redesign stage | 490 |
-| .planlike card overrides (Home's overview, the day-view  | 507 |
-| ARTICLE READER: the reading layout | 577 |
-| HOME OVERVIEW (the landing page on #screen-home) | 604 |
-| HOME-02 (Amir, 2026-09-26): the small cycle line, done d | 615 |
-| Current Program Header | 735 |
-| Suggested Day Dot | 841 |
-| Demo banner (public sample-athlete mode) | 850 |
-| Session Timer (sRPE duration) tracks wall-clock session  | 916 |
-| Readiness Check | 919 |
-| The finish card (WK-04, 2026-09-27) — see refreshConfirm | 944 |
-| Section Headers (a block's title, and its rest when writ | 1042 |
-| Checklist Items | 1045 |
-| Exercise card (refreshed: softer shadow, larger radius,  | 1046 |
-| THE EXERCISE CARD | 1098 |
-| Coach's note on an exercise (JSON "note") | 1253 |
-| Per-set log table (standard exercises) | 1284 |
-| Countersign rows (2026-09-24) see attachSetLog()/paintSe | 1409 |
-| Today's targets (Fork 2A, 2026-09-26) — see paintToday() | 1438 |
-| Last time's weight (Fork 3B, 2026-09-26) — see paintSets | 1471 |
-| The Card Remembers (2026-09-24) — see paintLastTime() | 1481 |
-| The Spine (2026-09-24) — see paintSpine() / openExercise | 1531 |
-| The working card (CARD-01/02/03, Amir 2026-09-27) — see  | 1547 |
-| The About sheet: CHANGEOVER (Amir, 2026-10-12: "lets go  | 1671 |
-| The Quality Map (2026-09-24) — see qualityMix() / paintD | 1822 |
-| Because (2026-09-24) — see whyOfCard() / whyBlock() / op | 1838 |
-| NIGHT COURT — the two companion cards at the bottom of H | 1877 |
-| The Daily Habits card is Proof's own Today hero, rebuilt | 1887 |
-| Inline per-exercise weight field on round-format circuit | 1893 |
-| Coaching Cues (refreshed: rotating chevron + soft pill c | 1947 |
-| Round Groups | 2000 |
-| Session Complete | 2078 |
-| Session RPE inside the completion card | 2112 |
-| Notes for Coach (inside the completion card, under the R | 2145 |
-| Completion actions (Send + Reset + status) | 2172 |
-| Notes | 2220 |
-| Timer the rest timer (the overlay, its ring, controls, s | 2248 |
-| Guided Mode entry point: Guided ▶ on the session bar, ou | 2266 |
-| Guided Mode — walks the day's standard exercises one set | 2268 |
-| Weight Log | 2304 |
-| Personal note per exercise (saves to localStorage per at | 2305 |
-| RPE Selector | 2336 |
-| Dark Mode | 2350 |
-| Animations | 2361 |
-| Video modal (shared.js injects this element) | 2367 |
-| A2HS install toast drawn by assets/js/shared.js (which s | 2425 |
-| ONE PRIMARY BUTTON (DS-03, 2026-09-27) | 2461 |
-| COACH IN THE CENTRE COURT LOOK (2026-10-13) | 2475 |
-| RECORDS AND BODY WEIGHT IN THE CENTRE COURT LOOK (2026-1 | 2570 |
-| SHEETS AND NOTICES IN THE CENTRE COURT LOOK (2026-10-13) | 2788 |
-| CENTRE COURT: the training day, re-skinned (Amir, 2026-1 | 3067 |
-| GUIDED AND THE REST TIMER IN THE CENTRE COURT LOOK (2026 | 4251 |
-| THE LIBRARY IN THE CENTRE COURT LOOK (2026-10-13) | 4558 |
-| HOME AND PROGRESS IN THE CENTRE COURT LOOK (2026-10-12) | 4867 |
-| TODAY: THE DAY AS ONE CARD (2026-10-19, Amir picked dire | 4883 |
-| THE HABIT FIGURES AND THE WEEK (2026-10-19) | 4900 |
-| THE MANUAL (#screen-system) | 4932 |
-| THE LIST (#screen-habits) | 4950 |
-| THE MONTH'S GOAL (2026-10-20, Amir: "a goal they have to | 5146 |
-| DAY ONE (2026-10-20): before the first finished session, | 5160 |
-| GETTING STRONGER (2026-10-20): the best lift's estimate  | 5163 |
-| YOUR WEEKS (#122 Five Weeks, 2026-11-21): the cycle's we | 5181 |
-| YOUR BODY (2026-10-20): Personal records, Body weight an | 5289 |
-| THE CABINET (2026-10-25; Amir picked direction A of the  | 5378 |
-| THE DOOR'S NAME (Number First, Amir 2026-10-19: "the mon | 5507 |
-| PROGRESS'S ROAD AND THE ARCHIVE IN THE CENTRE COURT LOOK | 5554 |
-| THE COURSE DEMO (course move step 8a, Amir: "Locked in p | 5929 |
-| THE COURSE RUN AND THE 85% (course move step 9, Amir: "O | 5942 |
-| HIGHLIGHT REEL (2026-10-17) | 6092 |
-| CREW AND THE BELL (Career Mode round 5, step 5; stage81, | 6263 |
-| THE WEEK FIRST (2026-10-20, direction B of the audit *Th | 6317 |
-| HOME CROWD, STEPS 2 TO 4 (round 7, 2026-10-25): the Inbo | 6355 |
-| PLAYERS' LOUNGE · THE PLAYER PAGE (step 0 and 1, 2026-10 | 6722 |
-| ROUND 10 · THE FEED PASS (2026-11-20; Amir, "go with you | 6863 |
-| MOMENT CARDS (2026-11-20; Amir: "go with your picks", di | 6936 |
-| PLAYERS' LOUNGE · STEPS 9 TO 11 (2026-10-24): Bring a pa | 7053 |
-| SIGN-IN, WELCOME, LOADING AND ERROR IN THE CENTRE COURT  | 7327 |
-| PLAYERS' WORDS (2026-12-08) | 7461 |
+| Screens | 347 |
+| Progress header | 365 |
+| The day cards' image banner | 404 |
+| Global bottom tab bar (every nav screen; hidden while lo | 449 |
+| ONE COLOUR PER TAB, FADING STRAIGHT DOWN (redesign stage | 492 |
+| .planlike card overrides (Home's overview, the day-view  | 509 |
+| ARTICLE READER: the reading layout | 579 |
+| HOME OVERVIEW (the landing page on #screen-home) | 606 |
+| HOME-02 (Amir, 2026-09-26): the small cycle line, done d | 617 |
+| Current Program Header | 737 |
+| Suggested Day Dot | 843 |
+| Demo banner (public sample-athlete mode) | 852 |
+| Session Timer (sRPE duration) tracks wall-clock session  | 918 |
+| Readiness Check | 921 |
+| The finish card (WK-04, 2026-09-27) — see refreshConfirm | 946 |
+| Section Headers (a block's title, and its rest when writ | 1044 |
+| Checklist Items | 1047 |
+| Exercise card (refreshed: softer shadow, larger radius,  | 1048 |
+| THE EXERCISE CARD | 1100 |
+| Coach's note on an exercise (JSON "note") | 1255 |
+| Per-set log table (standard exercises) | 1286 |
+| Countersign rows (2026-09-24) see attachSetLog()/paintSe | 1411 |
+| Today's targets (Fork 2A, 2026-09-26) — see paintToday() | 1440 |
+| Last time's weight (Fork 3B, 2026-09-26) — see paintSets | 1473 |
+| The Card Remembers (2026-09-24) — see paintLastTime() | 1483 |
+| The Spine (2026-09-24) — see paintSpine() / openExercise | 1533 |
+| The working card (CARD-01/02/03, Amir 2026-09-27) — see  | 1549 |
+| The About sheet: CHANGEOVER (Amir, 2026-10-12: "lets go  | 1673 |
+| The Quality Map (2026-09-24) — see qualityMix() / paintD | 1824 |
+| Because (2026-09-24) — see whyOfCard() / whyBlock() / op | 1840 |
+| NIGHT COURT — the two companion cards at the bottom of H | 1879 |
+| The Daily Habits card is Proof's own Today hero, rebuilt | 1889 |
+| Inline per-exercise weight field on round-format circuit | 1895 |
+| Coaching Cues (refreshed: rotating chevron + soft pill c | 1949 |
+| Round Groups | 2002 |
+| Session Complete | 2080 |
+| Session RPE inside the completion card | 2114 |
+| Notes for Coach (inside the completion card, under the R | 2147 |
+| Completion actions (Send + Reset + status) | 2174 |
+| Notes | 2222 |
+| Timer the rest timer (the overlay, its ring, controls, s | 2250 |
+| Guided Mode entry point: Guided ▶ on the session bar, ou | 2268 |
+| Guided Mode — walks the day's standard exercises one set | 2270 |
+| Weight Log | 2306 |
+| Personal note per exercise (saves to localStorage per at | 2307 |
+| RPE Selector | 2338 |
+| Dark Mode | 2352 |
+| Animations | 2363 |
+| Video modal (shared.js injects this element) | 2369 |
+| A2HS install toast drawn by assets/js/shared.js (which s | 2427 |
+| ONE PRIMARY BUTTON (DS-03, 2026-09-27) | 2463 |
+| COACH IN THE CENTRE COURT LOOK (2026-10-13) | 2477 |
+| RECORDS AND BODY WEIGHT IN THE CENTRE COURT LOOK (2026-1 | 2572 |
+| SHEETS AND NOTICES IN THE CENTRE COURT LOOK (2026-10-13) | 2790 |
+| CENTRE COURT: the training day, re-skinned (Amir, 2026-1 | 3069 |
+| GUIDED AND THE REST TIMER IN THE CENTRE COURT LOOK (2026 | 4253 |
+| THE LIBRARY IN THE CENTRE COURT LOOK (2026-10-13) | 4560 |
+| HOME AND PROGRESS IN THE CENTRE COURT LOOK (2026-10-12) | 4869 |
+| TODAY: THE DAY AS ONE CARD (2026-10-19, Amir picked dire | 4885 |
+| THE HABIT FIGURES AND THE WEEK (2026-10-19) | 4902 |
+| THE MANUAL (#screen-system) | 4934 |
+| THE LIST (#screen-habits) | 4952 |
+| THE MONTH'S GOAL (2026-10-20, Amir: "a goal they have to | 5148 |
+| DAY ONE (2026-10-20): before the first finished session, | 5162 |
+| GETTING STRONGER (2026-10-20): the best lift's estimate  | 5165 |
+| YOUR WEEKS (#122 Five Weeks, 2026-11-21): the cycle's we | 5183 |
+| YOUR BODY (2026-10-20): Personal records, Body weight an | 5291 |
+| THE CABINET (2026-10-25; Amir picked direction A of the  | 5380 |
+| THE DOOR'S NAME (Number First, Amir 2026-10-19: "the mon | 5509 |
+| PROGRESS'S ROAD AND THE ARCHIVE IN THE CENTRE COURT LOOK | 5556 |
+| THE COURSE DEMO (course move step 8a, Amir: "Locked in p | 5931 |
+| THE COURSE RUN AND THE 85% (course move step 9, Amir: "O | 5944 |
+| HIGHLIGHT REEL (2026-10-17) | 6094 |
+| CREW AND THE BELL (Career Mode round 5, step 5; stage81, | 6265 |
+| THE WEEK FIRST (2026-10-20, direction B of the audit *Th | 6319 |
+| HOME CROWD, STEPS 2 TO 4 (round 7, 2026-10-25): the Inbo | 6357 |
+| PLAYERS' LOUNGE · THE PLAYER PAGE (step 0 and 1, 2026-10 | 6724 |
+| ROUND 10 · THE FEED PASS (2026-11-20; Amir, "go with you | 6865 |
+| MOMENT CARDS (2026-11-20; Amir: "go with your picks", di | 6938 |
+| PLAYERS' LOUNGE · STEPS 9 TO 11 (2026-10-24): Bring a pa | 7055 |
+| SIGN-IN, WELCOME, LOADING AND ERROR IN THE CENTRE COURT  | 7326 |
+| PLAYERS' WORDS (2026-12-08) | 7460 |
 
 ## The functions, by area
 
 ### Boot, sign-in and the saved plan
 
-- `signOutAthlete()` **10181** — Used by the app's own sign-out control.
+- `signOutAthlete()` **10180** — Used by the app's own sign-out control.
 - `courseOfflineRowHTML()` **21071** — The Settings row, under Your course. Nothing off the course edition.
 - `courseDemoBar()` **21144** — The bar: the demo banner's words and its one button, in this mode.
-- also: fetchRetryExpired 8368 · _sb 8393 · _sbReady 8408 · _sbLoad 8424 · _sbForSignIn 8446 · paintPlanOffline 9290
-- dateDemoCycles 9317 · bootStuck 9545 · showSignIn 10029 · signOutSafely 10361 · courseOfflineOn 20945 · courseOfflineDrop 20973
+- also: fetchRetryExpired 8367 · _sb 8392 · _sbReady 8407 · _sbLoad 8423 · _sbForSignIn 8445 · paintPlanOffline 9289
+- dateDemoCycles 9316 · bootStuck 9544 · showSignIn 10028 · signOutSafely 10360 · courseOfflineOn 20945 · courseOfflineDrop 20973
 - courseOfflineWanted 20979 · courseOfflineRestore 20989 · courseOfflineLoad 21008 · courseOfflineSync 21018 · _courseOfflineRun 21024 · courseOfflineBoot 21059
 - courseOfflineRefresh 21065 · courseOfflineInner 21066 · courseOfflinePaint 21074 · courseOfflineGap 21076 · courseOfflineGapHTML 21079 · courseDemoLoad 21152
 - courseDemoFailed 21164 · dateCourseDemo 21175 · courseDemoPrep 21187 · themeBoot 30115 · demoLoad 31845 · demoHistory 31857
@@ -151,7 +151,7 @@
 - `loadCareerCache()` **22624** — The last profile this phone had, painted at once on open.
 - `rpeMark()` **28253** — An RPE as text, wrapped in <b class="rpe-over/rpe-under"> when off target.
 - `shareLevel()` **33496** — A new level, offered on the finished card when the session took them up one.
-- also: _startHoldTimer 9459 · _stopHoldTimer 9460 · playMark 13222 · markTouched 13671 · toggleExpand 13729 · habHoldStop 14641
+- also: _startHoldTimer 9458 · _stopHoldTimer 9459 · playMark 13222 · markTouched 13671 · toggleExpand 13729 · habHoldStop 14641
 - habXpPop 15040 · habXpOf 15060 · habDayXp 15076 · habXpHtml 15170 · holdKey 15592 · holdCount 15595
 - holdCycleNum 15605 · holdWeeks 15612 · holdState 15625 · paintHold 15650 · loadHoldCache 15652 · refreshHold 15662
 - refreshHoldSoon 15691 · refreshHoldIfOld 15692 · careerKey 15712 · careerOnT 15713 · careerLevelOf 15718 · careerTruthy 15733
@@ -169,7 +169,7 @@
 
 ### Share cards and wins
 
-- also: faTwins 9234 · showInstallOffer 10224 · weekWindow 11872 · winText 12123 · cycleWins 12158 · openShareMoments 16663
+- also: faTwins 9233 · showInstallOffer 10223 · weekWindow 11872 · winText 12123 · cycleWins 12158 · openShareMoments 16663
 - cabGoalShare 16977 · cabHonShare 17000 · crewInitials 17666 · crewIntroKey 19093 · crewIntroHTML 19094 · crewIntroGo 19109
 - playerShareHTML 20004 · crewShareCard 20237 · paintSessionShare 22589 · shareSession 22598 · inRetestWindow 23908 · crewInvKey 24832
 - crewInvWanted 24833 · crewInvSeen 24839 · crewInvHTML 24840 · newVerShowing 30889 · winKey 33293 · loadWins 33294
@@ -182,7 +182,7 @@
 - `openNoRpe()` **26025** — Opens the first of them with the set that needs it, its How hard? strip open.
 - `cancelReadiness()` **26589** — Backdrop tap before answering → cancel. Nothing is saved, no session starts.
 - `readinessPlanLine()` **26724** — "Today:" line for the session report and the email, or ''.
-- also: onbTarget 10708 · loadStepsTargets 22761 · stepsTargetOn 22781 · soreSuggWanted 24790 · paintSoreSugg 24797 · noRpeCards 26017
+- also: onbTarget 10707 · loadStepsTargets 22761 · stepsTargetOn 22781 · soreSuggWanted 24790 · paintSoreSugg 24797 · noRpeCards 26017
 - readinessKey 26486 · loadReadiness 26487 · readinessS 26511 · readinessBase 26518 · readinessPlan 26524 · openReadiness 26542
 - pickReadiness 26568 · closeReadinessModal 26584 · skipReadiness 26622 · rpeTargetOn 26667 · dayRpe 26682 · readinessBannerHtml 26736
 - rdTarget 26780 · paintWeekTargets 26884 · setAsWritten 26903 · rpeOn 28198 · setRpeOn 28203 · rpeVs 28240
@@ -190,9 +190,9 @@
 
 ### The set log, finishing and syncing
 
-- `_enqueueSession()` **9103** — Puts this version of the session in the queue and hands it back.
-- `_sendSession()` **9115** — One call for one entry; true when the server has it.
-- `onbDone()` **10669** — A step of the day's walk is done: so are the ones before it.
+- `_enqueueSession()` **9102** — Puts this version of the session in the queue and hands it back.
+- `_sendSession()` **9114** — One call for one entry; true when the server has it.
+- `onbDone()` **10668** — A step of the day's walk is done: so are the ones before it.
 - `sessionWaUrl()` **14145** — End of a session: the day, and whatever they typed in the note, come along.
 - `toggleSessionTimer()` **26288** — Start / Pause / Resume toggle for one day's timer.
 - `finishTimer()` **26336** — Called by Done (finishDay()) - locks the duration in.
@@ -202,9 +202,9 @@
 - `setRoundDone()` **29889** — One round ticked or not. Returns true when every round is now ticked.
 - `parseSetText()` **31520** — "Set 1: 80 ×5 @8 ✓" -> { w, n, r, d }. Older lines have no ×; n stays null.
 - `histSetLogged()` **31577** — A set counts as done work if anything was recorded on it.
-- also: syncFromCloud 8586 · staleCloudPlan 8710 · carrySet 8794 · stripSetLogSession 8803 · _csqKey 9091 · _csqLoad 9092
-- _csqSave 9097 · _csqSess 9100 · _csqId 9101 · _dequeueSession 9110 · _replayQueue 9124 · _noteFinished 9151
-- savePlanCopy 9256 · fmtSavedAt 9276 · sessionUnderway 9351 · _resumeSync 9469 · athleteFromSession 10004 · paintFinishArt 10501
+- also: syncFromCloud 8585 · staleCloudPlan 8709 · carrySet 8793 · stripSetLogSession 8802 · _csqKey 9090 · _csqLoad 9091
+- _csqSave 9096 · _csqSess 9099 · _csqId 9100 · _dequeueSession 9109 · _replayQueue 9123 · _noteFinished 9150
+- savePlanCopy 9255 · fmtSavedAt 9275 · sessionUnderway 9350 · _resumeSync 9468 · athleteFromSession 10003 · paintFinishArt 10500
 - dayDoneWeekday 11772 · weekDoneHTML 11781 · weekDoneDays 11899 · unfinishedDays 11932 · closeUnfinished 11953 · unfinishedEnd 11970
 - fileUnfinished 11983 · paintUnfinished 12019 · navSync 14351 · habSaveCfg 14566 · habSaveLog 14572 · habSaveNum 14682
 - habTypeSave 14703 · habTickSession 15106 · goalLateDone 16553 · openGoalDone 16964 · crewPhSaved 17238 · crewFaceSaved 17266
@@ -234,7 +234,7 @@
 - `clearAllWeight()` **29384** — Every reading tombstoned in one pass. Never a bare '= {}' - see above.
 - `confirmClearWeight()` **29563** — Two taps, like Reset Session - this erases everything and cannot be undone.
 - `hlHasWeights()` **33442** — Does the card carry kilos the switch can hide? (A cycle's wins can.)
-- also: ceilingPrevBest 10528 · ceilingBwHTML 21845 · ceilingCardHtml 23729 · paintCeilingRow 23765 · paintWeightRow 23772 · ceilingSeen 23801
+- also: ceilingPrevBest 10527 · ceilingBwHTML 21845 · ceilingCardHtml 23729 · paintCeilingRow 23765 · paintWeightRow 23772 · ceilingSeen 23801
 - ceilingBest 23808 · ceilingBack 23935 · returnFromCeiling 23948 · renderCeiling 23996 · openCeilingAdd 24201 · paintCeilingHits 24247
 - openCeilingForm 24273 · paintCeilingForm 24348 · chooseCeilingUnit 24436 · chooseCeilingUnitTo 24440 · ceilingHelpHtml 24451 · renderCeilingLift 24461
 - removeCeilingEntry 24549 · renderCeilingLiftAt 24559 · healRecordSoon 27222 · recordWaiting 27232 · matchRenamed 27434 · adoptRenamedExercises 27451
@@ -248,7 +248,7 @@
 
 - `showTimer()` **30333** — Shared setup for both entry points above.
 - `timerLeft()` **30449** — Whole seconds left on a running rest, read from the clock.
-- also: onbRestRoom 10688 · addonGuideOf 11825 · betweenCyclesHTML 12311 · paintBetweenFold 12375 · toggleBetweenDays 12385 · paintLiveClocks 12432
+- also: onbRestRoom 10687 · addonGuideOf 11825 · betweenCyclesHTML 12311 · paintBetweenFold 12375 · toggleBetweenDays 12385 · paintLiveClocks 12432
 - formatRestLabel 13791 · buildAppGuideCards 14079 · openSystemGuide 15224 · renderSystemGuide 15254 · plGameClean 19414 · plGameRows 19426
 - plGameStart 19483 · plGameOpen 19484 · plGameType 19493 · plGameBlur 19495 · plGamePick 19496 · plGameSet 19524
 - plGameFlush 19534 · plGameRedraw 19579 · openYourGame 19583 · coursePausesOf 20728 · openPauseSheet 20898 · openTestGuide 21423
@@ -267,7 +267,7 @@
 
 ### The day screen and the exercise cards
 
-- `dayImgError()` **10874** — Day-card image failed (category file missing) → drop to the green gradient.
+- `dayImgError()` **10873** — Day-card image failed (category file missing) → drop to the green gradient.
 - `closeDayView()` **12504** — Return from a day's workout back to the home overview.
 - `onExerciseRowTap()` **13604** — Tap on the row body (anywhere except inputs/buttons) → toggle expand/collapse.
 - `setFolded()` **13691** — The state change itself, with what has to happen alongside it either way.
@@ -277,8 +277,8 @@
 - `foldBarMore()` **26412** — ⋯ on the slim bar: Pause, Guided and Reset on a second row, and back.
 - `toggleNote()` **27364** — Accordion: opening a note closes any other open note on the Coach page.
 - `liveExerciseKeys()` **27556** — Shared by autoResetStaleDays() and migrateCarriedWeights().
-- also: foldDigits 9997 · noteNewBest 10538 · cycleDayNo 11056 · todayDayNo 11062 · _hasWeeklyRx 11085 · _rxOfWeek 11092
-- weekDaysMemo 11255 · weekNoteOf 11285 · weekNoteNow 11392 · weekNoteLast 11407 · weekNoteHTML 11448 · paintWeekNote 11478
+- also: foldDigits 9996 · noteNewBest 10537 · cycleDayNo 11055 · todayDayNo 11061 · _hasWeeklyRx 11084 · _rxOfWeek 11091
+- weekDaysMemo 11254 · weekNoteOf 11284 · weekNoteNow 11391 · weekNoteLast 11406 · weekNoteHTML 11447 · paintWeekNote 11477
 - dayMetaHTML 11578 · dayArtSrc 11585 · dayImageCategory 11591 · dayKindOf 11612 · blockKindOf 11619 · dayCardHTML 11636
 - suggestedDayId 11718 · lastTrainedDayId 11737 · homeKindChip 11762 · homeDaysHTML 11796 · paintHomeDays 11814 · dayInProgress 11838
 - activeDayId 11850 · dayIsOptional 11891 · planDayIds 11893 · dayIdIsOptional 11896 · weekSpareDays 11913 · weekCoveredDays 11917
@@ -309,9 +309,9 @@
 
 - `homeImgError()` **11766** — A picture that failed to load: hide it; the box keeps the kind's tint.
 - `openPlayerWeek()` **19379** — A week's sessions, one row each, by date.
-- also: cycleWeekInfo 11066 · _hasWeekly 11086 · resolveWeek 11112 · weekNowOf 11203 · weekPlanOf 11221 · weekTurnCheck 11234
-- weekHasTest 11262 · weekTilesHTML 11266 · weekDoseHTML 11297 · weekRowHTML 11312 · openWeekSheet 11325 · paintWeekDoor 11363
-- homeWeekHTML 11442 · weekBarHTML 11501 · homeGreetHTML 11509 · weekLimitsHTML 11530 · homeNextHTML 11787 · cycleOver 12214
+- also: cycleWeekInfo 11065 · _hasWeekly 11085 · resolveWeek 11111 · weekNowOf 11202 · weekPlanOf 11220 · weekTurnCheck 11233
+- weekHasTest 11261 · weekTilesHTML 11265 · weekDoseHTML 11296 · weekRowHTML 11311 · openWeekSheet 11324 · paintWeekDoor 11362
+- homeWeekHTML 11441 · weekBarHTML 11500 · homeGreetHTML 11508 · weekLimitsHTML 11530 · homeNextHTML 11787 · cycleOver 12214
 - btPickHTML 12339 · paintWeek 12393 · renderHome 12569 · habWeekTableHtml 15371 · paintWeekRun 16362 · crewWeekHTML 18418
 - crewWeekAch 18591 · plWeekN 19316 · plThisWeek 19324 · playerThisWeekHTML 19330 · courseWeeksOf 20745 · courseWeeksCore 20751
 - homeStartRun 20833 · cdWeekOpen 21131 · testWeekNow 21286 · testCourseWeek 21627 · loadFiveWeeks 22729 · mvWeekOf 23012
@@ -322,10 +322,10 @@
 
 - `hlCycleIdxOf()` **33176** — The dated cycle a calendar day falls in (its index), else -1.
 - `hlCycleSpec()` **33255** — Signed off: the This cycle card's own numbers, past the end date.
-- also: readPlanCopy 9215 · dropPlanCopy 9262 · planAnswerOf 9270 · showPlanRefused 9327 · cycleArt 10483 · cycleArtUrl 10854
-- cycleArtImg 10859 · cycleImgError 10867 · roadStateOf 10897 · roadWord 10902 · roadIc 10903 · roadList 10921
-- roadAimsHTML 10923 · roadUnitHTML 10933 · roadDoorHTML 10941 · roadRowHTML 10945 · toggleRoad 11004 · toggleRoadUnit 11012
-- paintRoad 11021 · planVersionOf 11106 · adoptPlan 11208 · cycleSetOf 12095 · cycleBestSet 12106 · cycleProgress 12186
+- also: readPlanCopy 9214 · dropPlanCopy 9261 · planAnswerOf 9269 · showPlanRefused 9326 · cycleArt 10482 · cycleArtUrl 10853
+- cycleArtImg 10858 · cycleImgError 10866 · roadStateOf 10896 · roadWord 10901 · roadIc 10902 · roadList 10920
+- roadAimsHTML 10922 · roadUnitHTML 10932 · roadDoorHTML 10940 · roadRowHTML 10944 · toggleRoad 11003 · toggleRoadUnit 11011
+- paintRoad 11020 · planVersionOf 11105 · adoptPlan 11207 · cycleSetOf 12095 · cycleBestSet 12106 · cycleProgress 12186
 - renderPlan 12527 · plannedReps 13048 · archiveCycleOf 13861 · plCycle 19315 · playerCycleHTML 19351 · planLangOf 20523
 - testCycleNow 21291 · testBaseCycles 21596 · yoyoPlan 21873 · currentCycle 23900 · lessonsPlan 25041 · updateProgress 26220
 - currentCycleData 26656 · currentCycleNames 29271 · openWhyPlan 32771 · hlCycleOf 33186 · hlRoadSpec 33265 · hlCycleSpecs 33281
@@ -334,7 +334,7 @@
 ### The Library
 
 - `goLibrary()` **14480** — Bottom-nav "Library" tap → the last pane used on this phone, at the top.
-- also: articleArt 10453 · wnIsRead 11441 · libPaneStored 14464 · renderLibrary 14473 · emblemsReady 16761 · pushReady 20386
+- also: articleArt 10452 · wnIsRead 11440 · libPaneStored 14464 · renderLibrary 14473 · emblemsReady 16761 · pushReady 20386
 - openTestReady 21384 · recArticle 23266 · recReady 23316 · openLwArticle 23322 · showLibPane 24567 · setLibPane 24580
 - loadLibCounts 24610 · ensureLibManifests 24643 · _loadLibManifests 24648 · libSeenKey 24761 · libSeen 24762 · libPickItem 24772
 - libSuggHtml 24779 · openLibSugg 24968 · latestRead 25004 · renderPlaybook 25159 · openArticle 25202 · openArticleDeepLink 25295

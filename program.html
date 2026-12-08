@@ -258,6 +258,7 @@
     --ghost: #E7E7EE; --ghost-dk: #D6D7DF;
     /* the main action: black in light, near-white in dark. --fill, --mark, --btn, --tile and --yellow all follow it. */
     --act: #17171C; --act-on: #FFFFFF;
+    --voice: #17171C; --voice-ink: #FFFFFF;   /* Amir's voice: his week note. It does not invert like --act (dark: #2A2C35 with light text) */
     --fill: var(--act); --green-ink: #17171C; --mint: #C9CBD3;
     /* the "look here" accent (orange): a dot or a fill carrying INK text, and its text on the page / on a dark bar */
     --look: #FFA552; --look-ink: #B4460C;
@@ -304,6 +305,7 @@
     --ink: #F1F2F5; --grey: #A9ADB8; --ring: #6B6F7A; --num: #A9ADB8;
     --ghost: #2A2C35; --ghost-dk: #22242B;
     --act: #F1F2F5; --act-on: #17171C;
+    --voice: #2A2C35; --voice-ink: #F1F2F5;
     --green-ink: #F1F2F5; --look-ink: #FFB870; --steel: #A9AEFF; --danger: #FF6B6B; --on-danger: #17171C; --focus: #A9AEFF;
     --clay-hero: #2A2C35;
     --tint: rgba(241,242,245,.07); --prog-track: #2E3039; --ph: #8F93A0;
@@ -7183,7 +7185,8 @@
   .hm-av { position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 40px; overflow: hidden; border-radius: 50%; background: var(--act-on); color: var(--act); box-shadow: inset 0 0 0 1.5px var(--hair); }
   .hm-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .hm-av i { font: 700 var(--fs-small)/1 'Barlow', sans-serif; font-style: normal; }
-  .hm-note { margin: 16px var(--g) 0; border-radius: 20px; background: var(--act); color: var(--act-on); }
+  .hm-note { margin: 16px var(--g) 0; border-radius: 20px; background: var(--voice); color: var(--voice-ink); }
+  section.hm-note .hm-av { background: var(--voice-ink); color: var(--voice); box-shadow: none; }
   section.hm-note { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 12px; padding: 16px; }
   .hm-nk { display: block; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; opacity: .72; }
   .hm-nt { margin: 4px 0 0; font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; text-wrap: pretty; }
@@ -7194,9 +7197,9 @@
   button.hm-note.is-read { background: var(--row); box-shadow: var(--sh); color: var(--ink); }
   button.hm-note.is-read, .hm-rowc { display: flex; align-items: center; gap: 12px; width: calc(100% - 2 * var(--g)); min-height: 56px; padding: 8px 16px 8px 8px; border: 0; text-align: start; cursor: pointer; color: var(--ink); }
   button.hm-note.is-read .hm-av { width: 40px; height: 40px; }
-  .hm-nl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--ink); }
-  button.hm-note.is-read .hm-av { background: var(--act); color: var(--act-on); box-shadow: none; }
-  .hm-rowc .hm-av { background: var(--act); color: var(--act-on); box-shadow: none; }
+  .hm-nl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  button.hm-note.is-read .hm-av { background: var(--voice); color: var(--voice-ink); box-shadow: none; }
+  .hm-rowc .hm-av { background: var(--voice); color: var(--voice-ink); box-shadow: none; }
   .hm-nc { flex: none; font: 500 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
   html[dir="rtl"] .hm-nc, html.is-fa .hm-nc { transform: scaleX(-1); }
   .hm-rowc { margin: 16px var(--g) 0; border-radius: 20px; background: var(--row); box-shadow: var(--sh); }
@@ -7300,10 +7303,6 @@
   .hm-ck { display: block; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
   .hm-cn { display: block; margin-top: 4px; font: 700 var(--fs-title)/1.15 'Barlow', sans-serif; color: var(--ink); }
   .hm-cb small { display: block; margin-top: 4px; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
-  .hm-sw { position: absolute; inset-inline: 0; bottom: 0; display: grid; gap: 2px; padding: 48px 16px 16px; color: #fff; background: linear-gradient(180deg, rgba(21, 22, 27, 0), rgba(21, 22, 27, .82)); }
-  .hm-sw small { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: rgba(255, 255, 255, .82); }
-  .hm-sw b { font: 700 var(--fs-title)/1.15 'Barlow', sans-serif; }
-  .hm-sw em { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; font-style: normal; color: rgba(255, 255, 255, .88); }
   .hm-ask { margin: 24px var(--g) 0; font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--grey); }
   .hm-ask b { font-weight: 700; color: var(--ink); }
   .hm-msg { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px var(--g) 0; min-height: 52px; border-radius: 99px; background: var(--act); color: var(--act-on); font: 600 var(--fs-field)/1 'Barlow', sans-serif; text-decoration: none; }
@@ -11508,14 +11507,15 @@ function weekBarHTML(ids) {
 // The greeting: the small line (the weekday, the cycle and its week) over "Morning, Alex". The cycle's name stays English (like every cycle name).
 function homeGreetHTML(cur) {
   const now = new Date(), hr = now.getHours();
+  const comma = document.documentElement.classList.contains('is-fa') ? '، ' : ', ';   // Farsi's own comma
   const hi = hr < 12 ? 'Morning' : hr < 18 ? 'Afternoon' : 'Evening';
   const day = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][now.getDay()];
   const w = cur ? cycleWeekInfo(cur) : null;
   let kick = `<span>${day}</span>`;
   if (w && w.after) kick += '<span> · </span><span>between cycles</span>';
-  else if (cur && cur.name) kick += `<span> · </span><bdi translate="no">${esc(cur.name)}</bdi>` + (w && !w.before ? `<span>, </span><span>week ${esc(String(w.n))}</span>` : '');
+  else if (cur && cur.name) kick += `<span> · </span><bdi translate="no">${esc(cur.name)}</bdi>` + (w && !w.before ? `<span>${comma}</span><span>week ${esc(String(w.n))}</span>` : '');
   const who = (DATA.athlete && DATA.athlete.firstName) || '';
-  return `<div class="hm-greet"><p class="hm-kick">${kick}</p><h1 class="hm-hi"><span>${hi}</span>${who ? `<span>, </span><span class="hm-who">${esc(who)}</span>` : ''}</h1></div>`;
+  return `<div class="hm-greet"><p class="hm-kick">${kick}</p><h1 class="hm-hi"><span>${hi}</span>${who ? `<span>${comma}</span><span class="hm-who">${esc(who)}</span>` : ''}</h1></div>`;
 }
 
 // The week's limits on the session bar (Amir, 2026-10-12: "add the cap reminder to the session bar"). The note lives
@@ -12318,7 +12318,7 @@ function betweenCyclesHTML(o) {
   const nx = o.next;
   // The next stop: its picture with its words over a dark foot (the road card is the one place Amir picked words on a picture).
   const next = nx ? `<h2 class="hm-h">Up next</h2><button type="button" class="hm-cc hm-stop" onclick="goTo('plan')">${pic(nx)}
-    <span class="hm-sw"><small>Stop ${n + 1}</small><b translate="no">${esc(nx.name || '')}</b>${nx.tagline ? `<em translate="no">${esc(nx.tagline)}</em>` : ''}</span></button>`
+    <span class="hm-cb"><span class="hm-ck">Stop ${n + 1}</span><b class="hm-cn" translate="no">${esc(nx.name || '')}</b>${nx.tagline ? `<small translate="no">${esc(nx.tagline)}</small>` : ''}</span></button>`
     : `<h2 class="hm-h">What's next</h2><p class="bt-sum">That was the last cycle of your plan. I'll be in touch about what comes next.</p>`;
   const ask = nx
     ? { b: 'Ready for Cycle ' + (n + 1) + '?', t: 'Message Amir to start it.', about: 'About Cycle ' + (n + 1) + ': ' }
