@@ -7,6 +7,9 @@
   "duration": "15 min",
   "equipment": "Bodyweight",
   "focusTag": "Ankles, Hips, Upper Back",
+  "level": "Easy",
+  "format": "Flow",
+  "kit": ["Mat"],
   "reads": [],
   "intro": [
     "Fifteen minutes on the four things a racket player actually loses: ankles, hips, upper back and shoulders.",
@@ -270,6 +273,9 @@
     "met": { "value": 2.3, "code": "02101", "entry": "Stretching, mild", "source": "2024 Adult Compendium" },
     "duration": "15 min",
     "focusTag": "مچ پا، لگن، کمر بالا",
+    "level": "Easy",
+    "format": "Flow",
+    "kit": ["Mat"],
     "reads": [],
     "equipment": "Bodyweight"
   }

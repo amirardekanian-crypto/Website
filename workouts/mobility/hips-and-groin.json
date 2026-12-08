@@ -7,6 +7,9 @@
   "duration": "15 min",
   "equipment": "Bodyweight",
   "focusTag": "Hips & Groin",
+  "level": "Easy",
+  "format": "Flow",
+  "kit": ["Mat"],
   "reads": ["robust-body"],
   "intro": [
     "Hips and groin, which is what tennis and padel punish most. Every wide ball, every open-stance forehand and every lunge to the net is an adductor at length under load.",
@@ -208,6 +211,9 @@
     "met": { "value": 2.3, "code": "02101", "entry": "Stretching, mild", "source": "2024 Adult Compendium" },
     "duration": "15 min",
     "focusTag": "لگن و کشاله",
+    "level": "Easy",
+    "format": "Flow",
+    "kit": ["Mat"],
     "reads": ["robust-body"],
     "equipment": "Bodyweight"
   }

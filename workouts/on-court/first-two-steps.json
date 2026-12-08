@@ -7,6 +7,9 @@
   "duration": "34 min",
   "equipment": "Court",
   "focusTag": "Starts in Four Directions",
+  "level": "Hard",
+  "format": "Straight sets",
+  "kit": ["Court","Cones"],
   "reads": ["speed-braking-direction"],
   "intro": [
     "Getting to the ball on time starts with your first two steps, and you can train them. Every start here is one you choose, so go flat out and take the full rest after each one. It's sixteen starts, about ninety-two metres of running in all. If you haven't done any jump work lately, do Landing Gear first, because every split-step here is a landing.",
@@ -340,6 +343,9 @@
     "met": { "value": 6.0, "code": "02032", "entry": "Circuit training, body weight exercises", "source": "2024 Adult Compendium" },
     "duration": "34 min",
     "focusTag": "استارت در چهار جهت",
+    "level": "Hard",
+    "format": "Straight sets",
+    "kit": ["Court","Cones"],
     "reads": ["speed-braking-direction"],
     "equipment": "Court"
   }

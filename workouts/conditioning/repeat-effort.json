@@ -7,6 +7,9 @@
   "duration": "30 min",
   "equipment": "Court",
   "focusTag": "Between-Point Conditioning",
+  "level": "Hard",
+  "format": "Intervals",
+  "kit": ["Court","Cones"],
   "reads": ["tennis-fitness", "what-tennis-demands"],
   "intro": [
     "A point lasts about six seconds. Then you get about twenty-five before the next one, and every other game there's a ninety second changeover. This session squeezes that shape down: six sprints, a long breather, six more. The twenty-fourth effort is the one that matters. Each game is its own card.",
@@ -364,6 +367,9 @@
     "met": { "value": 7.0, "code": "02210", "entry": "High intensity interval exercise, moderate effort", "source": "2024 Adult Compendium" },
     "duration": "30 min",
     "focusTag": "کاندیشنینگ بین نقطه‌ها",
+    "level": "Hard",
+    "format": "Intervals",
+    "kit": ["Court","Cones"],
     "reads": ["tennis-fitness", "what-tennis-demands"],
     "equipment": "Court"
   }

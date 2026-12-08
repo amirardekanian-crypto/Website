@@ -7,6 +7,9 @@
   "duration": "25 min",
   "equipment": "Bodyweight",
   "focusTag": "Ankles & Calves",
+  "level": "Easy",
+  "format": "Straight sets",
+  "kit": ["Step"],
   "reads": ["robust-body"],
   "intro": [
     "You brake with your ankle and your calf. When the ankle won't let your knee travel forward, you can end up pulling up high instead of sitting into the last step, and the push back out of the corner gets slower. So we open up the ankle first, then build the calf to hold that range.",
@@ -286,6 +289,9 @@
     "met": { "value": 2.3, "code": "02101", "entry": "Stretching, mild", "source": "2024 Adult Compendium" },
     "duration": "25 min",
     "focusTag": "مچ پا و ساق",
+    "level": "Easy",
+    "format": "Straight sets",
+    "kit": ["Step"],
     "reads": ["robust-body"],
     "equipment": "Bodyweight"
   }

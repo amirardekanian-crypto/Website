@@ -7,6 +7,9 @@
   "duration": "32 min",
   "equipment": "Bodyweight",
   "focusTag": "Knee, Achilles & Ankle",
+  "level": "Medium",
+  "format": "Straight sets",
+  "kit": ["Wall","Step"],
   "reads": ["training-with-injury"],
   "intro": [
     "Slow, controlled loading of the leg suits a sore knee, Achilles or ankle, so one session covers all three. If only one is sore, the session still fits. The balance work matters most if you've sprained that ankle before.",
@@ -304,6 +307,9 @@
     "met": { "value": 2.8, "code": "02024", "entry": "Calisthenics (e.g., curl ups, abdominal crunches, plank), light effort", "source": "2024 Adult Compendium" },
     "duration": "32 min",
     "focusTag": "زانو، آشیل و مچ پا",
+    "level": "Medium",
+    "format": "Straight sets",
+    "kit": ["Wall","Step"],
     "reads": ["training-with-injury"],
     "equipment": "Bodyweight"
   }

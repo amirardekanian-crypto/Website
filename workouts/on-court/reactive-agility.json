@@ -7,6 +7,9 @@
   "duration": "20 min",
   "equipment": "Court",
   "focusTag": "Reaction & Quickness",
+  "level": "Hard",
+  "format": "Circuit",
+  "kit": ["Cones","Tennis ball","Wall"],
   "reads": ["agility-and-reaction"],
   "intro": [
     "Quickness you cannot rehearse. Every drill here makes you react to something rather than run a pattern you already know.",
@@ -288,6 +291,9 @@
     "met": { "value": 6.0, "code": "02032", "entry": "Circuit training, body weight exercises", "source": "2024 Adult Compendium" },
     "duration": "20 min",
     "focusTag": "واکنش و چابکی",
+    "level": "Hard",
+    "format": "Circuit",
+    "kit": ["Cones","Tennis ball","Wall"],
     "reads": ["agility-and-reaction"],
     "equipment": "Court"
   }

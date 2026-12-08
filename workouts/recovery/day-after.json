@@ -7,6 +7,9 @@
   "duration": "17 min",
   "equipment": "Bodyweight",
   "focusTag": "Day After, Keep Moving",
+  "level": "Easy",
+  "format": "Flow",
+  "kit": [],
   "reads": ["how-you-get-stronger"],
   "intro": [
     "This is for the morning after, when your legs are heavy and stiff. Moving is the point. Start with ten easy minutes, walking or on a bike. Then open up your ankles, hamstrings and hips, and finish with a slow squat and a slow hinge so your body remembers what normal feels like. For the last couple of minutes you need a broom handle, and a racket held in front is fine for the squat.",
@@ -208,6 +211,9 @@
     "met": { "value": 2.3, "code": "02101", "entry": "Stretching, mild", "source": "2024 Adult Compendium" },
     "duration": "17 min",
     "focusTag": "روز بعد، حرکت کن",
+    "level": "Easy",
+    "format": "Flow",
+    "kit": [],
     "reads": ["how-you-get-stronger"],
     "equipment": "Bodyweight"
   }

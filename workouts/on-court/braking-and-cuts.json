@@ -7,6 +7,9 @@
   "duration": "39 min",
   "equipment": "Court",
   "focusTag": "Braking & the Planted Turn",
+  "level": "Hard",
+  "format": "Straight sets",
+  "kit": ["Court","Cones"],
   "reads": ["speed-braking-direction"],
   "intro": [
     "You can't cut what you can't stop, and stopping costs far more than going. This one is hard on your legs, and it brakes sideways, which is how you stop when you're pulled wide. It's twenty stops, seventeen at full speed, each with its own rest, and no run-in is longer than ten metres. Do Landing Gear first if you haven't, because a brake is a landing you have to hold.",
@@ -402,6 +405,9 @@
     "met": { "value": 6.0, "code": "02032", "entry": "Circuit training, body weight exercises", "source": "2024 Adult Compendium" },
     "duration": "39 min",
     "focusTag": "ترمز و چرخش با پای ثابت",
+    "level": "Hard",
+    "format": "Straight sets",
+    "kit": ["Court","Cones"],
     "reads": ["speed-braking-direction"],
     "equipment": "Court"
   }

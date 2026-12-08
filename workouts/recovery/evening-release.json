@@ -7,6 +7,9 @@
   "duration": "20 min",
   "equipment": "Foam Roller",
   "focusTag": "Hard Day, Roller Work",
+  "level": "Easy",
+  "format": "Flow",
+  "kit": ["Foam roller"],
   "reads": ["what-helps-recovery"],
   "intro": [
     "Everybody rolls their quads. This one goes where tennis actually lands. Your feet. The deep calf that helps you brake. The inside of the thigh from wide balls and the outside from pushing off. The backs of your thighs from all the stopping. Then your mid back and chest from serving and overheads, and three minutes of slow breathing to finish. You need a roller and a ball, and a tennis ball is fine.",
@@ -282,6 +285,9 @@
     "met": { "value": 2.3, "code": "02101", "entry": "Stretching, mild", "source": "2024 Adult Compendium" },
     "duration": "20 min",
     "focusTag": "روز سخت، کار با رولر",
+    "level": "Easy",
+    "format": "Flow",
+    "kit": ["Foam roller"],
     "reads": ["what-helps-recovery"],
     "equipment": "Foam Roller"
   }

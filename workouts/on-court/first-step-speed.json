@@ -7,6 +7,9 @@
   "duration": "25 min",
   "equipment": "Court",
   "focusTag": "Acceleration & First Step",
+  "level": "Hard",
+  "format": "Circuit",
+  "kit": ["Court","Cones"],
   "reads": ["speed-braking-direction"],
   "intro": [
     "Twenty-five minutes on the first two steps. Ten of that is the warm-up, and that is not padding — you cannot sprint off a cold hip.",
@@ -374,6 +377,9 @@
     "met": { "value": 6.0, "code": "02032", "entry": "Circuit training, body weight exercises", "source": "2024 Adult Compendium" },
     "duration": "25 min",
     "focusTag": "شتاب و قدم اول",
+    "level": "Hard",
+    "format": "Circuit",
+    "kit": ["Court","Cones"],
     "reads": ["speed-braking-direction"],
     "equipment": "Court"
   }

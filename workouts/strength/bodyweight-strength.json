@@ -7,6 +7,9 @@
   "duration": "30 min",
   "equipment": "Bodyweight",
   "focusTag": "Full-Body Strength, No Kit",
+  "level": "Medium",
+  "format": "Straight sets",
+  "kit": [],
   "reads": ["strength-for-tennis"],
   "intro": [
     "Full body with nothing but the floor. Built for a hotel room, a park, or a week when the gym is not happening.",
@@ -328,6 +331,9 @@
     "met": { "value": 3.8, "code": "02022", "entry": "Calisthenics (e.g., pushups, sit ups, pull-ups, lunges), moderate effort", "source": "2024 Adult Compendium" },
     "duration": "30 min",
     "focusTag": "قدرت کل بدن، بدون وسیله",
+    "level": "Medium",
+    "format": "Straight sets",
+    "kit": [],
     "reads": ["strength-for-tennis"],
     "equipment": "Bodyweight"
   }

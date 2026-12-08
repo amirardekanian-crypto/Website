@@ -7,6 +7,9 @@
   "duration": "32 min",
   "equipment": "Dumbbells",
   "focusTag": "Lower Back Under Load",
+  "level": "Medium",
+  "format": "Straight sets",
+  "kit": ["Dumbbells","Dowel"],
   "reads": ["pain-or-soreness"],
   "intro": [
     "Your back stays still and stiff while your hips push hard and one arm carries a load. Nothing bends or twists your spine under load.",
@@ -296,6 +299,9 @@
     "met": { "value": 2.8, "code": "02024", "entry": "Calisthenics (e.g., curl ups, abdominal crunches, plank), light effort", "source": "2024 Adult Compendium" },
     "duration": "32 min",
     "focusTag": "کمر زیر بار",
+    "level": "Medium",
+    "format": "Straight sets",
+    "kit": ["Dumbbells","Dowel"],
     "reads": ["pain-or-soreness"],
     "equipment": "Dumbbells"
   }

@@ -7,6 +7,9 @@
   "duration": "30 min",
   "equipment": "Bands",
   "focusTag": "Shoulder Pain",
+  "level": "Easy",
+  "format": "Straight sets",
+  "kit": ["Band","Light dumbbell","Wall"],
   "reads": ["training-with-injury"],
   "intro": [
     "It's light and long, because endurance is what this is after, and nothing here stretches a shoulder that already lives at the end of its range. Racket Arm, also in the Care list, is a short roll and stretch. It doesn't load the shoulder, and this one does.",
@@ -322,6 +325,9 @@
     "met": { "value": 2.8, "code": "02024", "entry": "Calisthenics (e.g., curl ups, abdominal crunches, plank), light effort", "source": "2024 Adult Compendium" },
     "duration": "30 min",
     "focusTag": "درد شونه",
+    "level": "Easy",
+    "format": "Straight sets",
+    "kit": ["Band","Light dumbbell","Wall"],
     "reads": ["training-with-injury"],
     "equipment": "Bands"
   }

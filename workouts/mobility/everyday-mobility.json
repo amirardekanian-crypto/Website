@@ -7,6 +7,9 @@
   "duration": "8 min",
   "equipment": "Bodyweight",
   "focusTag": "Daily Whole-Body Flow",
+  "level": "Easy",
+  "format": "Flow",
+  "kit": [],
   "reads": [],
   "intro": [
     "Eight minutes, any day you like. It keeps the range you already have, and it's short enough that you'll actually do it. Nothing in here is held, so it's fine in the hour before you play. It won't warm you up for a hit or a speed session though, and the On-Court list has the session for that.",
@@ -226,6 +229,9 @@
     "met": { "value": 2.3, "code": "02101", "entry": "Stretching, mild", "source": "2024 Adult Compendium" },
     "duration": "8 min",
     "focusTag": "فلو روزانه کل بدن",
+    "level": "Easy",
+    "format": "Flow",
+    "kit": [],
     "reads": [],
     "equipment": "Bodyweight"
   }

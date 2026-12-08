@@ -7,6 +7,9 @@
   "duration": "14 min",
   "equipment": "Bodyweight",
   "focusTag": "Morning Back Stiffness",
+  "level": "Easy",
+  "format": "Flow",
+  "kit": ["Mat","Wall"],
   "reads": ["pain-or-soreness"],
   "intro": [
     "Mornings are when a sore back feels stiffest. You have been still all night and the discs in your spine have soaked up water, so they are fuller and less happy to bend. That stiff feeling is not something stuck that needs stretching. It is your back being careful, and what settles it is easy movement.",
@@ -131,6 +134,9 @@
     "duration": "14 min",
     "equipment": "Bodyweight",
     "focusTag": "خشکی کمر صبح‌ها",
+    "level": "Easy",
+    "format": "Flow",
+    "kit": ["Mat","Wall"],
     "reads": ["pain-or-soreness"],
     "intro": [
       "صبح‌ها وقتیه که کمر دردناک از همه وقت خشک‌تره. کل شب بی‌حرکت بودی و دیسک‌های ستون فقراتت آب جذب کردن، پس پرترن و کمتر دوست دارن خم بشن. این حس خشکی یه چیز گیرکرده نیست که بخواد کش بیاد. کمرته که داره احتیاط می‌کنه، و چیزی که آرومش می‌کنه حرکت راحته.",

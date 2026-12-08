@@ -7,6 +7,9 @@
   "duration": "31 min",
   "equipment": "Court",
   "focusTag": "Reading the Ball off the Wall",
+  "level": "Hard",
+  "format": "Straight sets",
+  "kit": ["Tennis ball","Wall"],
   "reads": ["agility-and-reaction"],
   "intro": [
     "On court you don't choose when to move. The ball chooses for you. Every drill here ends with you reacting to a ball you can't fully predict. It's the lightest of the four on your legs, thirty-four reactions, most of them in sets of four throws.",
@@ -310,6 +313,9 @@
     "met": { "value": 6.0, "code": "02032", "entry": "Circuit training, body weight exercises", "source": "2024 Adult Compendium" },
     "duration": "31 min",
     "focusTag": "خوندن توپ از روی دیوار",
+    "level": "Hard",
+    "format": "Straight sets",
+    "kit": ["Tennis ball","Wall"],
     "reads": ["agility-and-reaction"],
     "equipment": "Court"
   }

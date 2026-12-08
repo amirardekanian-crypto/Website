@@ -7,6 +7,9 @@
   "duration": "10 min",
   "equipment": "Bodyweight",
   "focusTag": "Between Matches, Same Day",
+  "level": "Easy",
+  "format": "Flow",
+  "kit": [],
   "reads": ["recovery-between-matches"],
   "intro": [
     "You have another match today, so this one is different from the rest of the shelf. Its only job is to stop you going stiff and cold while you wait. Run it in the last twenty to thirty minutes of the gap, then go straight into your normal on-court warm-up. It doesn't replace that warm-up.",
@@ -190,6 +193,9 @@
     "met": { "value": 2.3, "code": "02101", "entry": "Stretching, mild", "source": "2024 Adult Compendium" },
     "duration": "10 min",
     "focusTag": "بین مسابقه‌ها، همون روز",
+    "level": "Easy",
+    "format": "Flow",
+    "kit": [],
     "reads": ["recovery-between-matches"],
     "equipment": "Bodyweight"
   }

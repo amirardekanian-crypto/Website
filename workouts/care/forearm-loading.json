@@ -7,6 +7,9 @@
   "duration": "25 min",
   "equipment": "Dumbbells",
   "focusTag": "Elbow & Wrist Pain",
+  "level": "Easy",
+  "format": "Straight sets",
+  "kit": ["Dumbbells"],
   "reads": ["training-with-injury"],
   "intro": [
     "Loading is what helps a sore elbow over weeks, so this is slow and light. Racket Arm, also in the Care list, is a short roll and stretch. It doesn't load the arm, and this one does.",
@@ -298,6 +301,9 @@
     "met": { "value": 2.8, "code": "02024", "entry": "Calisthenics (e.g., curl ups, abdominal crunches, plank), light effort", "source": "2024 Adult Compendium" },
     "duration": "25 min",
     "focusTag": "درد آرنج و مچ",
+    "level": "Easy",
+    "format": "Straight sets",
+    "kit": ["Dumbbells"],
     "reads": ["training-with-injury"],
     "equipment": "Dumbbells"
   }

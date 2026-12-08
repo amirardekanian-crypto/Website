@@ -7,6 +7,9 @@
   "duration": "50 min",
   "equipment": "Barbell",
   "focusTag": "Legs, jumps and back",
+  "level": "Hard",
+  "format": "Straight sets",
+  "kit": ["Barbell","Rack","Dumbbells","Band","Bike"],
   "reads": ["strength-for-tennis", "rpe-explained"],
   "intro": [
     "A full gym session built around the back squat, with jumps in front of it while you are fresh. Heavy enough to matter, not heavy enough to wreck the rest of your week.",
@@ -412,6 +415,9 @@
     "met": { "value": 5.0, "code": "02052", "entry": "Resistance (weight) training, squats, deadlift, slow or explosive effort", "source": "2024 Adult Compendium" },
     "duration": "50 min",
     "focusTag": "پا، پرش و پشت",
+    "level": "Hard",
+    "format": "Straight sets",
+    "kit": ["Barbell","Rack","Dumbbells","Band","Bike"],
     "reads": ["strength-for-tennis", "rpe-explained"],
     "equipment": "Barbell"
   }

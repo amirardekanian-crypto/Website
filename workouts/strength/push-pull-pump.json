@@ -7,6 +7,9 @@
   "duration": "40 min",
   "equipment": "Dumbbells",
   "focusTag": "Upper Body for Racket Athletes",
+  "level": "Medium",
+  "format": "Straight sets",
+  "kit": ["Dumbbells","Bench","Rower"],
   "reads": ["robust-body"],
   "intro": [
     "An upper-body session for an arm that plays a racket sport. Pull-led, because pulling is the half your sport never trains.",
@@ -396,6 +399,9 @@
     "met": { "value": 3.5, "code": "02054", "entry": "Resistance (weight) training, multiple exercises, 8-15 reps at varied resistance", "source": "2024 Adult Compendium" },
     "duration": "40 min",
     "focusTag": "بالاتنه برای ورزشکارای راکتی",
+    "level": "Medium",
+    "format": "Straight sets",
+    "kit": ["Dumbbells","Bench","Rower"],
     "reads": ["robust-body"],
     "equipment": "Dumbbells"
   }
