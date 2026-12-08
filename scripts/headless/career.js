@@ -680,14 +680,13 @@ async function trainingLight(browser, C) {
     await shot(p, 'light-home-note-390.png');
     await p.click('#home-note-wrap .from-amir');
     await p.waitForTimeout(900);
-    // 2026-10-25 (Amir: "remove your moments"): the tap lands on the Coach tab, on that line under Notes from Amir, marked and in view.
-    const s = await p.evaluate(day => { const row = document.querySelector('#notes-container .cn-line[data-note="' + day + '"]'); const r = row && row.getBoundingClientRect();
-      const all = [...document.querySelectorAll('#notes-container .cn-line')];
+    // 2026-10-25 (Amir: "remove your moments"): the tap lands on the Coach tab, on that line, marked and in view. Since stage 5 (2026-12-08) the line is a black bubble in his thread, under its day.
+    const s = await p.evaluate(day => { const row = document.querySelector('#notes-container #coach-thread .cn-line[data-note="' + day + '"]'); const r = row && row.getBoundingClientRect();
+      let dh = row ? row.previousElementSibling : null; while (dh && !dh.classList.contains('ck-day')) dh = dh.previousElementSibling;
       return { screen: (document.querySelector('.screen.active') || {}).id, row: !!row, isNew: !!row && row.classList.contains('is-new'), visible: !!row && !!row.offsetParent, inView: !!r && r.top >= 0 && r.bottom <= innerHeight,
-        say: row ? row.querySelector('.cn-say').textContent : null, date: row ? !!row.querySelector('.cn-date').textContent.trim() : false, first: all.length ? all[0].dataset.note : null,
-        sec: ([...document.querySelectorAll('#notes-container .prog-sec')].map(e => e.textContent.trim())).join() }; }, MM.notes[0].day);
-    C.check('a tap on it opens the Coach tab on that line under "Notes from Amir" (his words, dated, marked is-new, scrolled into view)',
-      s.screen === 'screen-notes' && s.row && s.isNew && s.visible && s.inView && s.say === MM.notes[0].line && s.date && s.first === MM.notes[0].day && /Notes from Amir/.test(s.sec), JSON.stringify(s));
+        say: row ? row.textContent : null, date: dh ? !!dh.textContent.trim() : false, bubble: !!row && row.classList.contains('ck-b') }; }, MM.notes[0].day);
+    C.check('a tap on it opens the Coach tab on that line in Amir\'s thread (his words in a bubble under its day, marked is-new, scrolled into view)',
+      s.screen === 'screen-notes' && s.row && s.bubble && s.isNew && s.visible && s.inView && s.say === MM.notes[0].line && s.date, JSON.stringify(s));
     const rd = await params(p, 'mark_note_read');
     C.check('…and tells the server it was read: mark_note_read(athlete, that day), once', rd.length === 1 && rd[0].p_athlete_id === H.ID && rd[0].p_day === MM.notes[0].day, JSON.stringify(rd));
     await p.evaluate(() => goTo('home'));
@@ -723,7 +722,7 @@ async function trainingLight(browser, C) {
     await fold.p.waitForFunction(() => !!document.querySelector('#home-note-wrap .from-amir'), null, { timeout: 8000 }).catch(() => {});
     await fold.p.click('#home-note-wrap .from-amir');
     await fold.p.waitForTimeout(900);
-    const f = await fold.p.evaluate(day => { const row = document.querySelector('#notes-container .cn-line[data-note="' + day + '"]'); const r = row && row.getBoundingClientRect();
+    const f = await fold.p.evaluate(day => { const row = document.querySelector('#notes-container #coach-thread .cn-line[data-note="' + day + '"]'); const r = row && row.getBoundingClientRect();
       return { visible: !!row && !!row.offsetParent, isNew: !!row && row.classList.contains('is-new'), inView: !!r && r.top >= 0 && r.bottom <= innerHeight }; }, many.notes[0].day);
     C.check('an old line far down the list: the tap opens the Coach tab, marks that line and brings it into view', f.visible && f.isNew && f.inView, JSON.stringify(f));
     await fold.ctx.close();

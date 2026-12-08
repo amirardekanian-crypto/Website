@@ -106,7 +106,7 @@ Amir, 2026-11-20, "build 116, 117 and 119". The build record is `docs/ref/progra
   to the tab"* and *"they should also know when their whole 6 month plan changes ... by clicking it goes to the tab and shows them"*). New
   note cards are one row that says how many (`nc`, opens the Coach tab at the first new card). A new cycle's row (`cy`) and a change to the
   road inside a cycle (`pl`, a fingerprint of every cycle's name, weeks, focus, aims and teaser) open Progress at the Game Plan with the
-  current cycle's row open and lit (`inboxShowPlan()`). All worked out on the phone (`inboxScan()`), no server change.
+  current cycle's row open and lit (`inboxShowPlan()`). All worked out on the phone, no server change (stage 5, 2026-12-08: these lines live in the Coach thread, `ckThread()` and `ckScanPlan()`, not the Inbox; `inboxScan()` is gone).
 
 ## Court Told, grouped (2026-11-24)
 

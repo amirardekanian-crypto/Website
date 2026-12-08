@@ -252,7 +252,7 @@ function step(label, L, k, ringSel, n, total, words) {
     const tabTile = () => p.evaluate(() => { const e = [...document.querySelectorAll('.onb-tab')]; return { n: e.length, k: e[0] && e[0].dataset.k, text: e[0] && e[0].querySelector('p').textContent.trim(), ok: !!(e[0] && e[0].querySelector('.onb-hint-ok')),
       skip: !!(e[0] && e[0].querySelector('.onb-skip')), dots: !!(e[0] && e[0].querySelector('.onb-dots')), top: e[0] ? Math.round(e[0].getBoundingClientRect().top) : -1, scr: e[0] ? e[0].closest('.screen').id : '' }; });
     const sentence = n => n >= 1;
-    const tabs = [['plan', 'tab_plan', /your cycle: the weeks, your records and your weight/, 'screen-plan'], ['workouts', 'tab_library', /Workouts to train, the Playbook to read, and every exercise/, 'screen-workouts'], ['notes', 'tab_coach', /Message me on WhatsApp/, 'screen-notes']];
+    const tabs = [['plan', 'tab_plan', /your cycle: the weeks, your records and your weight/, 'screen-plan'], ['workouts', 'tab_library', /Workouts to train, the Playbook to read, and every exercise/, 'screen-workouts']];   // the Coach tab has no tile since stage 5 (2026-12-08): the thread and the WhatsApp card are its own welcome
     for (const [s, k, re, scr] of tabs) {
       await p.evaluate(x => goTo(x), s); await wait(p, 300);
       let r = await tabTile();
@@ -270,6 +270,8 @@ function step(label, L, k, ringSel, n, total, words) {
       r = await tabTile();
       t.check(s + ': the second visit has no tile', r.n === 0, JSON.stringify(r));
     }
+    await p.evaluate(() => goTo('notes')); await wait(p, 300);
+    t.check('notes: no tab tile on the Coach tab (stage 5: it is Amir\'s thread, not a screen to explain)', (await tabTile()).n === 0);
     // Crew: the tab exists only while the Bell answers, so ask the screen directly
     await p.evaluate(() => { paintTabTile('crew'); });
     const c = await p.evaluate(() => { const e = document.querySelector('#screen-crew .onb-tab'); return e ? { k: e.dataset.k, text: e.querySelector('p').textContent, ok: !!e.querySelector('.onb-hint-ok'), after: e.previousElementSibling.className } : null; });

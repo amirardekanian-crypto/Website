@@ -16,7 +16,7 @@ project 2026-10-25 (way back: `scripts/career/rollback_stage101..103.sql`). Live
 - **The screen.** `#screen-inbox` (`openInbox()`, `goTo('inbox')`, ← is `inboxBack()`). `inboxSpec()` writes one plain sentence per row, grouped by day. Every row is a door
   (`inboxGo()`): the post or reply, lit (`inboxLight()`), your cheers, their page, the achievement, or the answer in the Answer Book. A cheer has **Cheer back** (`crewCheerBack()`,
   once a day per person, the server's rule); a join has **Say hello** (`crewSayHello()`).
-- **Rows the phone makes.** `inboxScan()` compares the week note, the notes cards and the cycle with `aa.inbox.known`: "Amir wrote your week note", "A new note from Amir", "Your
+- **Rows the phone makes (until stage 5, 2026-12-08: they are now the Coach thread's, `ckThread()` and `aa.coach.seen`, and the Inbox is people only).** `inboxScan()` compared the week note, the notes cards and the cycle with `aa.inbox.known`: "Amir wrote your week note", "A new note from Amir", "Your
   new cycle is here". A phone with no record yet only records.
 - **The folded notification.** sw.js's push handler sends `#inbox` for "The crew has been busy" (and its Farsi), `#crew` for everything else; `goToInboxSoon()` opens it.
 - **Cheer back on your page.** `playerCheerRow(r, own)`; hidden when `crewCheeredToday()` or the Inbox's `back:false` says so.

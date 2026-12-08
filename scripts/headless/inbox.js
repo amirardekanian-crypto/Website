@@ -95,7 +95,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     });
     C.check('the tray is a button beside the initials, left of them, level with them', t.on && t.tag === 'BUTTON' && t.right <= t.aLeft && Math.abs(t.top - t.aTop) < 2 && t.svg, JSON.stringify(t));
     C.check('…40 px drawn, and its tap target is 44', t.w === 40 && t.h === 40 && await p.evaluate(() => { const s = getComputedStyle(document.getElementById('global-inbox'), '::after'); return parseFloat(s.top) <= -2 || s.inset.indexOf('-2px') >= 0; }), t.w + 'x' + t.h);
-    C.check('…the count is the rows newer than the last time it was opened: nine, in clay (the one accent)', t.n === '9' && t.bg === 'rgb(255, 165, 82)' && t.label === 'Inbox, 9 new', t.n + ' ' + t.bg + ' ' + t.label);
+    C.check('…the count is the rows of people newer than the last time it was opened: eight (an answer from Amir is in the Coach thread), in clay (the one accent)', t.n === '8' && t.bg === 'rgb(255, 165, 82)' && t.label === 'Inbox, 8 new', t.n + ' ' + t.bg + ' ' + t.label);
     const asks = await calls(p, 'get_inbox');
     C.check('…get_inbox was asked once when the app opened, with no since on a phone that never opened it', asks.length === 1 && asks[0].p_since === null, JSON.stringify(asks));
     C.check('…and the Bell\'s own refresh asks nothing more within 20 seconds (no fast poll)', await p.evaluate(async () => { const before = window.__STUB.params.filter(x => x[0] === 'get_inbox').length; inboxBoot(); await new Promise(r => setTimeout(r, 300)); return window.__STUB.params.filter(x => x[0] === 'get_inbox').length === before; }));
@@ -116,7 +116,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     const many = SERVER_ROWS().concat([{ k: 'join', at: iso(now - 30e3), who: 'Omid P.', ck: CK.omid, fv: null }, { k: 'join', at: iso(now - 40e3), who: 'Kian F.', ck: ck(9), fv: null }]);
     const { ctx, p } = await open(browser, { inbox: many });
     await waitTab(p); await p.waitForTimeout(900);
-    C.check('eleven new rows read 9+', (await badge(p)) === '9+', await badge(p));
+    C.check('ten new rows read 9+', (await badge(p)) === '9+', await badge(p));
     await ctx.close();
   }
   {
@@ -140,7 +140,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     await waitTab(p); await p.waitForTimeout(900);
     await openInboxFrom(p, 'home');
     const R = {};
-    for (const k of ['cheer', 'reply', 'mention', 'like', 'award_like', 'join', 'answer']) R[k] = await rowText(p, k);
+    for (const k of ['cheer', 'reply', 'mention', 'like', 'award_like', 'join']) R[k] = await rowText(p, k);
     const all = await p.evaluate(() => [...document.querySelectorAll('#inbox-body .ib-row')].map(r => r.dataset.k + ': ' + r.querySelector('.ib-t').textContent.replace(/\s+/g, ' ').trim()));
     C.check('a cheer: "Mina S. cheered you: Strong."', all.indexOf('cheer: Mina S. cheered you: Strong.') >= 0, all.join(' | '));
     C.check('…Amir\'s cheer: "Amir cheered you."', all.indexOf('cheer: Amir cheered you.') >= 0);
@@ -150,13 +150,13 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     C.check('two likes on a moment: "Mina S. and Reza K. liked your moment"', all.indexOf('like: Mina S. and Reza K. liked your moment') >= 0);
     C.check('a like on an achievement: "Reza K. liked your achievement Lights Out"', R.award_like === 'Reza K. liked your achievement Lights Out', R.award_like);
     C.check('a join: "Sara T. joined the crew"', R.join === 'Sara T. joined the crew', R.join);
-    C.check('an answer: "Amir answered your question", with the question under it', R.answer === 'Amir answered your question' && (await p.evaluate(() => document.querySelector('#inbox-body .ib-row[data-k="answer"] .ib-q').textContent)) === 'How often should I deload?');
+    C.check('Amir\'s answer is not an Inbox row (stage 5: it is in the Coach thread)', !(await p.$('#inbox-body .ib-row[data-k="answer"]')));
     C.check('…more than two likes count the rest: "Mina, Reza and 3 others"', await p.evaluate(() => inboxSpec({ k: 'like', n: 5, who: ['Mina S.', 'Reza K.'], post: 'x', body: '' }).t.replace(/<[^>]+>/g, '')) === 'Mina S., Reza K. and 3 others liked your post');
     C.check('no em-dash and no semicolon in any sentence (COM-3)', !/[—;]/.test(all.join(' ')));
     const days = await p.evaluate(() => [...document.querySelectorAll('#inbox-body .ib-day')].map(d => d.textContent));
-    C.check('rows sit under Today and Yesterday', days[0] === 'Today' && days.indexOf('Yesterday') === 1, days.join(','));
-    C.check('…each row shows a face (the letters), its sentence and the time', await p.evaluate(() => [...document.querySelectorAll('#inbox-body .ib-row')].every(r => r.querySelector('.cr-ini') && /^\d\d:\d\d$/.test(r.querySelector('.ib-time').textContent.trim()))));
-    C.check('…Amir\'s face is the AA one', await p.evaluate(() => document.querySelector('#inbox-body .ib-row[data-k="answer"] .cr-ini.am').textContent.trim()) === 'AA');
+    C.check('rows sit under Today (the one Yesterday row was Amir\'s answer, now the Coach thread\'s)', days[0] === 'Today' && days.length === 1, days.join(','));
+    C.check('…each row shows a face (the letters, or Amir\'s photo), its sentence and the time', await p.evaluate(() => [...document.querySelectorAll('#inbox-body .ib-row')].every(r => (r.querySelector('.cr-ini') || r.querySelector('.ib-am')) && /^\d\d:\d\d$/.test(r.querySelector('.ib-time').textContent.trim()))));
+    C.check('…Amir\'s face is his photo, not the AA letters', await p.evaluate(() => { const f = [...document.querySelectorAll('#inbox-body .ib-row[data-k="cheer"]')].find(r => /^Amir/.test(r.querySelector('.ib-t').textContent)); return !!f && !!f.querySelector('.ib-am img') && !f.querySelector('.cr-ini'); }));
     C.check('…every row is a 44 px door at least', await p.evaluate(() => [...document.querySelectorAll('#inbox-body .ib-go')].every(b => b.getBoundingClientRect().height >= 44)));
     await p.evaluate(() => window.scrollTo(0, 0)); await shot(p, 'inbox');
 
@@ -183,9 +183,6 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     await go('award_like'); await p.waitForTimeout(600);
     C.check('an achievement like opens the achievement or the cabinet', (await screenNow(p)) === 'screen-achievements' || await overlay(p), await screenNow(p));
     await p.evaluate(() => { closeHistorySheet(); }); await p.waitForTimeout(200);
-    await go('answer'); await p.waitForTimeout(900);
-    C.check('an answer opens the Answer Book on that answer, tinted', (await overlay(p)) && await p.evaluate(() => { const i = document.querySelector('#hist-overlay .ab-i'); return !!i && i.classList.contains('cr-lit') && /deload/.test(i.querySelector('.ab-q').textContent); }));
-    await p.evaluate(() => closeHistorySheet());
 
     // back goes where it came from
     await openInboxFrom(p, 'workouts');
@@ -249,35 +246,17 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     await o.ctx.close();
   }
 
-  // ── 4. the three rows the phone knows by itself, and a folded notification ─────────────────────────────────────────────────
+  // ── 4. what Amir writes is the Coach thread's, not the Inbox's (stage 5, 2026-12-08); a folded notification ─────────────────────────────────
   {
     const prog = H.fixture();
     prog.cycles[prog.currentCycleIndex].weekNotes = { '2': { text: 'Keep it simple this week. Effort 7 on everything.' } };
-    const known = JSON.stringify({ [H.ID]: { wn: '', nc: [], cy: 0, rows: [] } });
-    const { ctx, p } = await open(browser, { inbox: [], opts: { prog, init: `try { localStorage.setItem('aa.inbox.known', ${JSON.stringify(known)}); } catch (e) {}` } });
+    prog.notes = prog.notes || {}; prog.notes.cards = (prog.notes.cards || []).concat([{ title: 'Sleep before match days', date: '2026-11-20', body: 'x' }]);
+    const { ctx, p } = await open(browser, { inbox: [], opts: { prog } });
     await waitTab(p); await p.waitForTimeout(900);
-    C.check('with a record of what the phone last saw, a new week note, a notes card and a cycle each make a row, and the count says three', (await badge(p)) === '3', await badge(p));
+    C.check('a week note, a notes card and a cycle make no Inbox row and no count (they are the Coach thread\'s)', (await badge(p)) === '' && (await p.evaluate(() => inboxRows().length)) === 0, await badge(p));
     await openInboxFrom(p, 'plan');
-    const all = await p.evaluate(() => [...document.querySelectorAll('#inbox-body .ib-row')].map(r => r.dataset.k + ': ' + r.querySelector('.ib-t').textContent.replace(/\s+/g, ' ').trim()));
-    C.check('"Amir wrote your week note"', all.some(x => x === 'wn: Amir wrote your week note'), all.join(' | '));
-    C.check('"A new note from Amir", with its title under it', all.some(x => x === 'nc: A new note from Amir') && /Understanding/.test(await p.evaluate(() => document.querySelector('#inbox-body .ib-row[data-k="nc"] .ib-q').textContent)), all.join(' | '));
-    C.check('"Your new cycle is here: Load & Build"', all.some(x => x === 'cy: Your new cycle is here: Load & Build'), all.join(' | '));
-    await p.evaluate(() => document.querySelector('#inbox-body .ib-row[data-k="wn"] .ib-go').click()); await p.waitForTimeout(500);
-    C.check('the week note row opens Home', (await screenNow(p)) === 'screen-home');
-    await openInboxFrom(p, 'home');
-    await p.evaluate(() => document.querySelector('#inbox-body .ib-row[data-k="nc"] .ib-go').click()); await p.waitForTimeout(500);
-    C.check('the notes row opens the Coach tab with that card open', (await screenNow(p)) === 'screen-notes' && await p.evaluate(() => document.getElementById('cn-h-0').getAttribute('aria-expanded')) === 'true');
-    await openInboxFrom(p, 'notes');
-    await p.evaluate(() => document.querySelector('#inbox-body .ib-row[data-k="cy"] .ib-go').click()); await p.waitForTimeout(400);
-    C.check('the cycle row opens Progress at the Game Plan, the current cycle row open (2026-11-21)', (await screenNow(p)) === 'screen-plan'
-      && await p.evaluate(() => { const r = document.querySelector('#road-wrap .road-row.is-now'); return !r || r.classList.contains('is-open') || !r.querySelector('button.road-head'); }));
-    await p.evaluate(() => goTo('plan'));
-    C.check('opened once, they are not new again after a reload of the list', await p.evaluate(() => { inboxScan(); return inboxCount(); }) === 0);
+    C.check('…the Inbox says so plainly', (await p.evaluate(() => document.getElementById('inbox-body').innerText.trim())) === 'Nothing new this week.');
     await ctx.close();
-    const f = await open(browser, { inbox: [] });
-    await waitTab(f.p); await f.p.waitForTimeout(800);
-    C.check('a phone with no record yet only records what is there: no local rows (a new phone is not "a new cycle")', (await f.p.evaluate(() => inboxRows().length)) === 0);
-    await f.ctx.close();
   }
   {
     const cold = await open(browser, { opts: { query: '#inbox' } });
@@ -308,30 +287,6 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
       const one = await push({ title: 'Mina S. cheered you', body: 'Have a look.', tag: 'crew' });
       C.check('sw.js: a folded crew push opens #inbox (English and Farsi), a single one still opens #crew', folded.data.url === '/program.html#inbox' && faFolded.data.url === '/program.html#inbox' && one.data.url === '/program.html#crew', [folded.data.url, faFolded.data.url, one.data.url].join(' '));
     } catch (e) { C.check('sw.js: a folded crew push opens #inbox', /The crew has been busy[\s\S]{0,200}#inbox/.test(swSrc) && /program\.html#crew/.test(swSrc), 'could not run the worker: ' + e.message); }
-  }
-
-  // ── 4b. the plan changing, and several new notes at once (2026-11-21, Amir: "they should also know when their whole 6 month plan changes") ──────────
-  {
-    const prog = H.fixture();
-    const idx = prog.currentCycleIndex;
-    prog.notes = prog.notes || {}; prog.notes.cards = (prog.notes.cards || []).concat([{ title: 'Sleep before match days', date: '2026-11-20', body: 'x' }, { title: 'Travel week', date: '2026-11-21', body: 'y' }]);
-    const known = JSON.stringify({ [H.ID]: { wn: '', nc: [], cy: idx, rm: '12345', rows: [] } });   // same cycle, an older plan fingerprint
-    const { ctx, p } = await open(browser, { inbox: [], opts: { prog, init: `try { localStorage.setItem('aa.inbox.known', ${JSON.stringify(known)}); } catch (e) {}` } });
-    await waitTab(p); await p.waitForTimeout(900);
-    await openInboxFrom(p, 'home');
-    const all = await p.evaluate(() => [...document.querySelectorAll('#inbox-body .ib-row')].map(r => r.dataset.k + ': ' + r.querySelector('.ib-t').textContent.replace(/\s+/g, ' ').trim()));
-    const n = prog.notes.cards.length;
-    C.check(`several new notes are one row that says how many ("${n} new notes from Amir")`, all.some(x => x === `nc: ${n} new notes from Amir`), all.join(' | '));
-    C.check('a plan that changed inside the same cycle: "Amir updated your plan", and no new-cycle row', all.some(x => x === 'pl: Amir updated your plan') && !all.some(x => x.indexOf('cy:') === 0), all.join(' | '));
-    await p.evaluate(() => document.querySelector('#inbox-body .ib-row[data-k="pl"] .ib-go').click()); await p.waitForTimeout(700);
-    C.check('…it opens Progress at the Game Plan', (await screenNow(p)) === 'screen-plan');
-    await ctx.close();
-    const fresh = JSON.stringify({ [H.ID]: { wn: '', nc: [], cy: idx, rows: [] } });   // a phone that never saw a plan fingerprint: no row, it only learns it
-    const b = await open(browser, { inbox: [], opts: { prog: H.fixture(), init: `try { localStorage.setItem('aa.inbox.known', ${JSON.stringify(fresh)}); } catch (e) {}` } });
-    await waitTab(b.p); await b.p.waitForTimeout(900);
-    await openInboxFrom(b.p, 'home');
-    C.check('a phone with no plan fingerprint yet makes no plan row (it only remembers this one)', !(await b.p.$('#inbox-body .ib-row[data-k="pl"]')));
-    await b.ctx.close();
   }
 
   // ── 5. the Toss card ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -426,8 +381,8 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
   {
     const { ctx, p } = await open(browser);
     await waitTab(p); await p.evaluate(() => goTo('notes')); await p.waitForTimeout(500);
-    const row = await p.evaluate(() => { const r = document.getElementById('coach-ask'), panel = document.querySelector('#notes-container .coach-panel'); return r ? { l: r.querySelector('.hrow-l').textContent, q: r.querySelector('.hrow-q').textContent, below: panel.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING, h: r.getBoundingClientRect().height } : null; });
-    C.check('the Coach tab has "Ask for the crew" under the WhatsApp panel: "Amir answers one question a week"', row && row.l === 'Ask for the crew' && row.q === 'Amir answers one question a week' && row.below && row.h >= 44, JSON.stringify(row));
+    const row = await p.evaluate(() => { const r = document.getElementById('coach-ask'), how = document.querySelector('#notes-container .ck-rows .ck-row'); return r ? { l: r.querySelector('.ck-rt b').textContent, q: r.querySelector('.ck-rt span').textContent, below: how.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING, h: r.getBoundingClientRect().height } : null; });
+    C.check('the Coach tab has "Ask for the crew" under "How the app works", below the playbook: "Amir answers one question a week"', row && row.l === 'Ask for the crew' && row.q === 'Amir answers one question a week' && row.below && row.h >= 44, JSON.stringify(row));
     await p.evaluate(() => document.getElementById('coach-ask').click()); await p.waitForTimeout(400);
     const sh = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); return { k: m.querySelector('.readiness-eyebrow').textContent, t: m.querySelector('.readiness-title').textContent, ph: m.querySelector('textarea').placeholder, cnt: m.querySelector('.cr-cnt').textContent, ok: (m.querySelector('.ca-ok') || {}).textContent, note: m.querySelector('.cr-note').textContent, go: m.querySelector('.cr-go').textContent, dis: m.querySelector('.cr-go').disabled, max: m.querySelector('textarea').maxLength }; });
     C.check('the sheet: Mailbag, Ask Amir, the placeholder, 0 / 200, the checkbox, the note and a disabled Send', sh.k === 'Mailbag' && sh.t === 'Ask Amir' && sh.ph === 'What do you want to know about your training?' && sh.cnt === '0 / 200' && sh.ok === 'You can use my first name'
@@ -708,80 +663,57 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     }
   }
 
-  // What's new from Amir (2026-11-21): /assets/news.json, one Inbox row per entry for 14 days, the sheet with the bullets and his name
+  // What's new from Amir (2026-11-21): /assets/news.json. Since stage 5 (2026-12-08) it is ONE line in the Coach thread, "What's new · N things", for 14 days; its sheet holds every entry, with the bullets and his name
   {
     const nw = (id, ageDays, en, fa) => ({ id, at: iso(now - ageDays * 86400e3), en, fa });
     const EN1 = { title: 'What\'s new this week', items: ['The app speaks Farsi.', 'Your weeks shows every day.'], sign: 'Amir' };
     const FA1 = { title: 'چیزای جدید این هفته', items: ['اپ فارسی حرف می‌زنه.', 'هفته‌های تو همهٔ روزها را نشون می‌ده.'], sign: 'امیر' };
     // the page's own fetch of the file answers this list, so the real assets/news.json never decides a check
     const withNews = list => `(function () { var f = window.fetch.bind(window); window.fetch = function (u, o) { if (/\\/assets\\/news\\.json/.test(String(u && u.url || u))) return Promise.resolve(new Response(JSON.stringify({ items: ${JSON.stringify(list)} }), { status: 200, headers: { 'Content-Type': 'application/json' } })); return f(u, o); }; })();`;
-    const newsRowOn = (p) => p.evaluate(() => [...document.querySelectorAll('#inbox-body .ib-row[data-k="news"]')].map(r => ({ t: r.querySelector('.ib-t').textContent.replace(/\s+/g, ' ').trim(), q: ((r.querySelector('.ib-q') || {}).textContent || '').replace(/\s+/g, ' ').trim() })));
+    const toCoach = async p => { await p.evaluate(() => goTo('notes')); await p.waitForTimeout(500); };
+    const newsLine = p => p.evaluate(() => { const b = document.querySelector('#coach-thread .ck-news'); return b ? b.textContent.replace(/\s+/g, ' ').replace('›', '').trim() : null; });
+    const openLine = async p => { await p.evaluate(() => document.querySelector('#coach-thread .ck-news').click()); await p.waitForTimeout(400); };
     {
       const { ctx, p } = await open(browser, { inbox: [], opts: { init: withNews([nw('n-new', 0.05, EN1, FA1), nw('n-old', 15, { title: 'Old news', items: ['x'], sign: 'Amir' }, null), nw('n-ten', 10, { title: 'Ten days ago', items: ['y'], sign: 'Amir' }, null)]) } });
       await waitTab(p); await p.waitForTimeout(900);
-      C.check('What\'s new: never counts on the tray (trust fix 6, 2026-12-07: the badge is for people and for Amir writing to you)', (await badge(p)) === '', await badge(p));
+      C.check('What\'s new: never counts on the tray (trust fix 6, 2026-12-07: the badge is for people)', (await badge(p)) === '', await badge(p));
       await openInboxFrom(p, 'home');
-      const rows = await newsRowOn(p);
-      C.check('…the Inbox row reads "Amir: What\'s new this week" with the first line under it', rows.some(r => r.t === 'Amir: What\'s new this week' && /The app speaks Farsi\./.test(r.q)), JSON.stringify(rows));
-      C.check('…an entry 10 days old still shows, and one 15 days old does not', rows.some(r => /Ten days ago/.test(r.t)) && !rows.some(r => /Old news/.test(r.t)) && rows.length === 2, JSON.stringify(rows));
-      C.check('…the tray count clears once the Inbox is opened', (await badge(p)) === '', await badge(p));
-      await p.evaluate(() => document.querySelector('#inbox-body .ib-row[data-k="news"] .ib-go').click()); await p.waitForTimeout(400);
+      C.check('…and it is not in the Inbox at all (stage 5)', !(await p.$('#inbox-body .ib-row[data-k="news"]')));
+      await toCoach(p);
+      C.check('…the Coach thread has ONE line, "What\'s new · 2 things": an entry 10 days old counts, one 15 days old does not', (await newsLine(p)) === 'What\'s new · 2 things', await newsLine(p));
+      await openLine(p);
       const sh = await p.evaluate(() => ({ on: document.getElementById('hist-overlay').classList.contains('visible'), eyebrow: (document.querySelector('#hist-overlay .readiness-eyebrow') || {}).textContent || '', title: (document.querySelector('#hist-overlay .readiness-title') || {}).textContent || '',
-        li: [...document.querySelectorAll('#hist-overlay ul.news-list li')].map(x => x.textContent), sign: (document.querySelector('#hist-overlay p.news-sign') || {}).textContent || '' }));
-      C.check('…a tap opens the sheet: "From Amir · <day month>", the title, the bullets and Amir\'s name', sh.on && /^From Amir · \d{1,2} [A-Z][a-z]+$/.test(sh.eyebrow) && sh.title === 'What\'s new this week' && sh.li.join('|') === 'The app speaks Farsi.|Your weeks shows every day.' && sh.sign === 'Amir', JSON.stringify(sh));
-      C.check('…the entry is kept on the phone (aa_news_cache) for no signal', await p.evaluate(() => { try { return JSON.parse(localStorage.getItem('aa_news_cache')).length === 3; } catch (e) { return false; } }));
+        hs: [...document.querySelectorAll('#hist-overlay .news-h')].map(x => x.textContent), li: [...document.querySelectorAll('#hist-overlay ul.news-list li')].map(x => x.textContent), sign: [...document.querySelectorAll('#hist-overlay p.news-sign')].map(x => x.textContent) }));
+      C.check('…a tap opens the sheet: "From Amir · <day month>", every live entry newest first with its bullets, and Amir\'s name once', sh.on && /^From Amir · \d{1,2} [A-Z][a-z]+$/.test(sh.eyebrow) && sh.title === 'What\'s new in the app' && sh.hs.join('|') === 'What\'s new this week|Ten days ago'
+        && sh.li.join('|') === 'The app speaks Farsi.|Your weeks shows every day.|y' && sh.sign.join('|') === 'Amir', JSON.stringify(sh));
+      C.check('…the entries are kept on the phone (aa_news_cache) for no signal', await p.evaluate(() => { try { return JSON.parse(localStorage.getItem('aa_news_cache')).length === 3; } catch (e) { return false; } }));
       C.check('…no page errors', !p.errs.length, p.errs.join(' | '));
       await ctx.close();
     }
     {
-      // ONE ROW A WEEK (trust fix 6, 2026-12-07): two entries of this week fold into one row; the sheet holds both
-      const EN2 = { title: 'Fairer records', items: ['Assisted lifts have their own list.'], sign: 'Amir' };
-      const { ctx, p } = await open(browser, { inbox: [], opts: { init: withNews([nw('n-a', 0.01, EN1, FA1), nw('n-b', 0.02, EN2, null)]) } });
-      await waitTab(p); await p.waitForTimeout(900);
-      C.check('What\'s new, a week of two: nothing on the tray', (await badge(p)) === '', await badge(p));
-      await openInboxFrom(p, 'home');
-      const rows = await newsRowOn(p);
-      C.check('…ONE row, "Amir: What\'s new in the app", both titles under it', rows.length === 1 && rows[0].t === 'Amir: What\'s new in the app' && rows[0].q === 'What\'s new this week · Fairer records', JSON.stringify(rows));
-      await p.evaluate(() => document.querySelector('#inbox-body .ib-row[data-k="news"] .ib-go').click()); await p.waitForTimeout(400);
-      const sh = await p.evaluate(() => ({ title: (document.querySelector('#hist-overlay .readiness-title') || {}).textContent || '', hs: [...document.querySelectorAll('#hist-overlay .news-h')].map(x => x.textContent),
-        li: document.querySelectorAll('#hist-overlay ul.news-list li').length, sign: [...document.querySelectorAll('#hist-overlay p.news-sign')].map(x => x.textContent) }));
-      C.check('…its sheet: "What\'s new in the app", each entry\'s title and lines, newest first, Amir\'s name once', sh.title === 'What\'s new in the app' && sh.hs.join('|') === 'What\'s new this week|Fairer records' && sh.li === 3 && sh.sign.join('|') === 'Amir', JSON.stringify(sh));
-      C.check('…no page errors', !p.errs.length, p.errs.join(' | '));
+      const { ctx, p } = await open(browser, { inbox: [], opts: { init: withNews([nw('n-a', 0.01, EN1, FA1)]) } });
+      await waitTab(p); await toCoach(p);
+      C.check('one entry reads "What\'s new · 1 thing"', (await newsLine(p)) === 'What\'s new · 1 thing', await newsLine(p));
       await ctx.close();
     }
     {
-      // the same week on a Farsi phone: the row and the sheet's title in Farsi, the entries' own Farsi titles under it
+      // the same on a Farsi phone: the line and the sheet's entries in Farsi (the Farsi titles of the entries)
       const FA2 = { title: 'رکوردهای منصفانه‌تر', items: ['حرکت‌های کمکی فهرست خودشان را دارند.'], sign: 'امیر' };
       const EN2 = { title: 'Fairer records', items: ['Assisted lifts have their own list.'], sign: 'Amir' };
       const { ctx, p } = await open(browser, { inbox: [], opts: { init: "localStorage.setItem('aa_lang_beta', '1'); localStorage.setItem('aa_lang', 'fa');" + withNews([nw('n-a', 0.01, EN1, FA1), nw('n-b', 0.02, EN2, FA2)]) } });
-      await waitTab(p); await p.waitForTimeout(900);
-      await openInboxFrom(p, 'home');
-      const rows = await newsRowOn(p);
-      C.check('What\'s new, a week of two on a Farsi phone: one row reading تازه‌های اپ with both Farsi titles', rows.length === 1 && rows[0].t.indexOf('تازه‌های اپ') >= 0 && !/What's new/.test(rows[0].t) && rows[0].q.indexOf('رکوردهای منصفانه‌تر') >= 0, JSON.stringify(rows));
-      await p.evaluate(() => document.querySelector('#inbox-body .ib-row[data-k="news"] .ib-go').click()); await p.waitForTimeout(400);
-      const t = await p.evaluate(() => (document.querySelector('#hist-overlay .readiness-title') || {}).textContent || '');
-      C.check('…and its sheet\'s title is Farsi', t === 'تازه‌های اپ', t);
+      await waitTab(p); await toCoach(p);
+      const line = await newsLine(p);
+      C.check('What\'s new on a Farsi phone: the line is Farsi, with the count', !!line && /تازه‌ها/.test(line) && !/What's new/.test(line) && /۲/.test(line), line);
+      await openLine(p);
+      const sh = await p.evaluate(() => ({ title: (document.querySelector('#hist-overlay .readiness-title') || {}).textContent || '', hs: [...document.querySelectorAll('#hist-overlay .news-h')].map(x => x.textContent), li: document.querySelectorAll('#hist-overlay ul.news-list li').length, sign: [...document.querySelectorAll('#hist-overlay p.news-sign')].map(x => x.textContent) }));
+      C.check('…and its sheet\'s title is Farsi, both entries have their Farsi titles and bullets, and the Farsi sign-off is there once', sh.title === 'تازه‌های اپ' && sh.hs.length === 2 && sh.hs.indexOf('چیزای جدید این هفته') >= 0 && sh.hs.indexOf('رکوردهای منصفانه‌تر') >= 0 && sh.li === 3 && sh.sign.join('|') === 'امیر', JSON.stringify(sh));
       await ctx.close();
     }
     {
       // no signal: the file does not answer, the copy kept on the phone stands
       const { ctx, p } = await open(browser, { inbox: [], opts: { init: `localStorage.setItem('aa_news_cache', ${JSON.stringify(JSON.stringify([nw('n-cache', 2, EN1, FA1)]))}); (function () { window.fetch = function (u, o) { return /news\.json/.test(String(u && u.url || u)) ? Promise.reject(new TypeError('offline')) : Promise.resolve(new Response('{}', { status: 404 })); }; })();` } });
-      await waitTab(p); await p.waitForTimeout(700);
-      await openInboxFrom(p, 'home');
-      const rows = await newsRowOn(p);
-      C.check('What\'s new with no signal: the copy kept on the phone still gives its row', rows.length === 1 && rows[0].t === 'Amir: What\'s new this week', JSON.stringify(rows));
-      await ctx.close();
-    }
-    {
-      const { ctx, p } = await open(browser, { inbox: [], opts: { init: "localStorage.setItem('aa_lang_beta', '1'); localStorage.setItem('aa_lang', 'fa');" + withNews([nw('n-new', 0.05, EN1, FA1)]) } });
-      await waitTab(p); await p.waitForTimeout(900);
-      const fa = await p.evaluate(() => !!(window.AAI18N && AAI18N.fa));
-      await openInboxFrom(p, 'home');
-      const rows = await newsRowOn(p);
-      C.check('What\'s new on a Farsi phone: the row reads the Farsi title and first line', fa && rows.length === 1 && rows[0].t.indexOf('چیزای جدید این هفته') >= 0 && rows[0].q.indexOf('اپ فارسی') >= 0 && !/What's new/.test(rows[0].t), JSON.stringify([fa, rows]));
-      await p.evaluate(() => document.querySelector('#inbox-body .ib-row[data-k="news"] .ib-go').click()); await p.waitForTimeout(400);
-      const sh = await p.evaluate(() => ({ title: (document.querySelector('#hist-overlay .readiness-title') || {}).textContent || '', li: document.querySelectorAll('#hist-overlay ul.news-list li').length, sign: (document.querySelector('#hist-overlay p.news-sign') || {}).textContent || '' }));
-      C.check('…and its sheet has the Farsi title, both bullets and the Farsi sign-off', sh.title === 'چیزای جدید این هفته' && sh.li === 2 && sh.sign === 'امیر', JSON.stringify(sh));
+      await waitTab(p); await p.waitForTimeout(700); await toCoach(p);
+      C.check('What\'s new with no signal: the copy kept on the phone still gives its line', (await newsLine(p)) === 'What\'s new · 1 thing', await newsLine(p));
       await ctx.close();
     }
   }

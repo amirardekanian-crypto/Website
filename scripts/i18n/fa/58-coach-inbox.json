@@ -1,0 +1,38 @@
+{
+  "area": "The Coach tab as Amir's one thread, the people-only Inbox and the fifth reminder switch (redesign stage 5, 2026-12-08): the WhatsApp card, the thread's day labels and bubbles, Amir's playbook and when each note shows, From Amir under Reminders. NEW text, so formal شما (docs/rules/farsi-app.md). Weekday names, dates and Persian digits come from the engine. Drafts until Amir has read them (Farsi reader).",
+  "exact": {
+    "Form videos welcome. I answer on WhatsApp, not in the app.": "ویدیوی حرکت را هم بفرستید. جواب را در واتس‌اپ می‌دهم، نه در اپ.",
+    "Copy number": "کپی شماره",
+    "Number copied": "شماره کپی شد",
+    "Starts": "شروع از",
+    "Started": "شروع از",
+    "one week": "یک هفته",
+    "two weeks": "دو هفته",
+    "three weeks": "سه هفته",
+    "four weeks": "چهار هفته",
+    "five weeks": "پنج هفته",
+    "six weeks": "شش هفته",
+    "seven weeks": "هفت هفته",
+    "eight weeks": "هشت هفته",
+    "nine weeks": "نه هفته",
+    "ten weeks": "ده هفته",
+    "eleven weeks": "یازده هفته",
+    "twelve weeks": "دوازده هفته",
+    "You asked:": "شما پرسیدید:",
+    "I answered this one. Tap to read it.": "این یکی را جواب دادم. بزنید تا بخوانید.",
+    "Answered for the crew": "جواب برای تیم",
+    "I updated your plan.": "برنامه‌تان را به‌روز کردم.",
+    "Amir's playbook": "دفترچهٔ امیر",
+    "Shows when you start": "هنگام شروع نشان داده می‌شود",
+    "Shows on the first day it comes up": "اولین روزی که پیش بیاید نشان داده می‌شود",
+    "Shows at the start of a month": "اول ماه نشان داده می‌شود",
+    "Shows after a session": "بعد از جلسه نشان داده می‌شود",
+    "Shows when you sleep badly": "وقتی بد می‌خوابید نشان داده می‌شود",
+    "Shows if something hurts": "اگر جایی درد بگیرد نشان داده می‌شود",
+    "My week note, a new cycle, my answer": "یادداشت هفته، دورهٔ جدید، جواب من"
+  },
+  "patterns": [
+    ["What's new · (\\d+) things?", "تازه‌ها · {n1} مورد"],
+    ["Week (\\d+)", "هفتهٔ {n1}"]
+  ]
+}
