@@ -34,7 +34,12 @@ NATSRC = {'sample-1-gym': 'n2-gym-window', 'sample-3-track': 'n4-track-morning',
 NTCSRC = {'sample-1-gym': 's4-concrete-sled', 'sample-3-track': 's1-loft-shuffle', 'sample-2-padel': 's3-dark-studio-padel'}
 
 
+TSRC = {'sample-1-gym': 't2-tennis-big', 'sample-3-track': 't4-group-warmup', 'sample-2-padel': 't1-padel-doubles'}
+
+
 def picture(d, src, kind, obj, size=96, cls=''):
+    if d == 't':
+        src = 't3-everyday-client' if 'p12th' in cls else TSRC.get(src, src)
     if d == 'n':
         src = 's2-window-shadow' if 'p12th' in cls else NTCSRC.get(src, src)
     if d == 'a':
@@ -50,7 +55,7 @@ def frame(d):
           f'<span class="p12nt"><small>Next up · Day 1</small><b>Acceleration &amp; Squat Strength</b></span>'
           f'<span class="p12go">{R.ic("play", 16)}</span></div>')
     tiles = ''.join(f'<div class="p12tl">{picture(d, s, k, o, 64)}<b>{n}</b></div>' for n, s, k, o in
-                    [('Power &amp; speed', 'sample-3-track', 'pow', 'bolt'), ('Court days', 'sample-2-padel', 'cond', 'sneaker')])
+                    [('Conditioning' if d == 't' else 'Power &amp; speed', 'sample-3-track', 'pow', 'bolt'), ('Court days', 'sample-2-padel', 'cond', 'sneaker')])
     cyc = (f'<div class="cd p12cy">{picture(d, "sample-2-padel", "pow", "flame", 40, "p12th")}'
            '<span class="p12cb"><b>Cycle 3 · Whip Crack</b><small>Week 2 of 5</small></span></div>')
     return (f'<div class="scr mini f4f p12f"><div class="aur top lean-pow"><span class="aurl"></span></div>{R.status()}'
@@ -71,7 +76,7 @@ def section():
         badge = '<span class="badge">انتخاب تو</span>' if rec else ''
         return f'<div class="opt{" rec" if rec else ""}"><div class="ol"><b>{title}</b>{badge}</div>{body_}<p><b>+</b> {pro}</p><p><b>−</b> {con}</p></div>'
     tot = sum(p[2] for p in R.PLAN)
-    return (defs() + '<h2>۴. عکس‌ها: انتخاب تو a، طبیعی نه آفتابی</h2>'
+    return (defs() + '<h2>۴. عکس‌ها: انتخاب تو a، حال‌وهوای معمولی</h2>'
             '<p class="ns">آخرین سؤالِ قبل از ساختن عکس‌ها. امروز عکس‌های اپ سبز و تقریباً سیاهن و هیچ آدمی توشون نیست. '
             'طرح تازه یه کست شش‌نفره‌ی ساختگی داره و حدود ' + R.fa(str(tot)) + ' عکس. هنوز هیچی ساخته نشده: a همون سه نمونه‌ی دور ۲ است، '
             'b همون نمونه‌ها با دو رنگِ نوع تمرین (با یه فیلتر روی بورد)، c شیءهای براقِ آیکون‌ها، بزرگ. هر سه روی همون خانه.</p>'
@@ -87,7 +92,7 @@ def section():
                   'همون زبان آیکون‌هایی که انتخاب کردی، بزرگ. هیچ صورتی نیست، پس هیچ خطری از شباهت به آدم واقعی هم نیست؛ ساختنش هم از همه کمتره.',
                   'آدم نداره؛ برای اپی که مربی و بازیکن‌ها قلبشن، سردترینه.')
             + '</div>'
-            + ntc_panel() + natural_panel() +
+            + plain_panel() + ntc_panel() + natural_panel() +
             '<div class="panel f4after"><h3>یه عکس، سه جور: لحظه‌ی «چرخه تموم شد»</h3>'
             '<p class="ns">بزرگ‌ترین جایی که یه عکس دیده می‌شه، کنار هم.</p>'
             f'{same_three()}</div>'
@@ -117,13 +122,29 @@ def natural_panel():
 NTC = [('s1-loft-shuffle', '۵ · نور پنجره، لوفت سفید', 'جابه‌جایی کناری، مثل پوشش زمین. تاپ نارنجی، همون رنگ «توان».'),
        ('s2-window-shadow', '۶ · سایه‌ی پنجره روی دیوار', 'بین دو ست، دمبل دستش. خاکستری، با یه رک آبی پشتش.'),
        ('s3-dark-studio-padel', '۷ · استودیوی تیره، یه نور کناری', 'حالت آماده با راکت پدل. دراماتیک‌ترین؛ به نظرم فقط برای لحظه‌های بزرگ.'),
-       ('s4-concrete-sled', '۸ · بتن خام، نور سخت', 'هل دادن سورتمه. تاپ قرمز تیره، که رنگ پالت نیست.')]
+       ('s4-concrete-sled', '۸ · بتن خام، نور سخت', 'هل دادن سورتمه، تاپ قرمز تیره.')]
 
-MINE = [('نور', 'نور پنجره یا هوای ابری برای بیشتر عکس‌ها. استودیوی تیره فقط برای لحظه‌های بزرگ، مثل تموم شدن چرخه یا رکورد تازه؛ وگرنه اپ دوباره سنگین می‌شه.'),
-        ('لباس', 'سیاه و خاکستری، با یه رنگ که رنگ نوع همون تمرینه. این‌جوری عکس بدون هیچ فیلتری با رنگ‌های اپ یکی می‌شه.'),
-        ('موضوع', 'بازیکن تنیس و پدل، نه بدنساز. روزهای زمین روی زمین، روزهای باشگاه توی باشگاه.'),
-        ('لحظه', 'دور و بر تمرین: حالت آماده، نفس بین دو ست، گچ دست. نه وسط یه حرکت، چون فرم توی عکس ساختگی معمولاً یه جاش غلطه.'),
-        ('قاب', 'بازیکن بزرگ، یه طرف عکس آروم برای نوشته. کاشی‌ها عکس تمام‌قد با اسم سفید پایینش.')]
+MINE = [('نور', 'روز، آفتاب هم خوبه. رنگ‌ها واقعی؛ نه نارنجی غروب، نه زیادی پررنگ.'),
+        ('حال‌وهوا', 'معمولی و واقعی: تمرکز یا آرامش. نه خنده‌ی ژستی و تبلیغاتی، که ایراد عکس‌های اول بود.'),
+        ('آدم‌ها', 'گاهی یه بازیکن بزرگ توی قاب، گاهی چند نفر با هم. بازیکن تنیس و پدل، و ورزشکار عادی هم، چون مشتری عادی هم داری.'),
+        ('لباس', 'لباس تمرین معمولی، هر رنگی.'),
+        ('لحظه', 'دور و بر تمرین، نه وسط یه حرکت؛ فرم توی عکس ساختگی معمولاً یه جاش غلطه.')]
+
+TNEW = [('t2-tennis-big', '۹ · یه بازیکن، بزرگ', 'تنیس، روز آفتابی، اسپلیت‌استپ قبل از برگشت.'),
+        ('t1-padel-doubles', '۱۰ · دو نفر', 'پدل دونفره، بعدازظهر آفتابی، هر دو آماده کنار تور.'),
+        ('t3-everyday-client', '۱۱ · مشتری عادی', 'باشگاه محله، صبح آفتابی، استراحت بین دو ست.'),
+        ('t4-group-warmup', '۱۲ · چند نفر', 'پارک، صبح روشن، سه نفر با سن‌های مختلف، گرم کردن با دویدن آروم.')]
+
+
+def plain_panel():
+    cells = ''.join(f'<figure class="p12n"><img src="img/{f}.webp" alt="" loading="lazy"><figcaption>{_cap(n)}{t}</figcaption></figure>' for f, n, t in TNEW)
+    mine = ''.join(f'<li><b>{h}.</b> {t}</li>' for h, t in MINE)
+    return ('<div class="panel f4after p12nat"><h3>چهار نمونه‌ی تازه، با حرف تو</h3>'
+            '<p class="ns">حرف تو: آفتاب و روز مشکلی نداره؛ عکس‌های اول زیادی شاد بودن. گاهی یه بازیکن بزرگ، گاهی چند نفر، ورزشکار عادی هم؛ '
+            'لباس هر رنگی. این چهارتا با همین ساخته شدن. آدم‌ها ساختگی‌ان و هیچ لوگویی نیست.</p>'
+            f'<div class="p12ns">{cells}</div>'
+            '<div class="p12mine"><figure>' + frame('t') + '<figcaption>همون خانه، با ۹، ۱۰، ۱۲ (و ۱۱ کوچیک)</figcaption></figure>'
+            f'<div class="cd p12op"><h4>قانون عکس‌ها، با حرف تو</h4><ol>{mine}</ol></div></div></div>')
 
 
 def _cap(n):
@@ -135,16 +156,11 @@ def _cap(n):
 
 def ntc_panel():
     cells = ''.join(f'<figure class="p12n"><img src="img/{f}.webp" alt="" loading="lazy"><figcaption>{_cap(n)}{t}</figcaption></figure>' for f, n, t in NTC)
-    sw = ''.join(f'<span class="p12sw"><i class="k-{k}"></i>{n}</span>' for k, n in
-                 [('str', 'قدرت'), ('pow', 'توان'), ('cond', 'استقامت'), ('recov', 'ریکاوری')])
-    mine = ''.join(f'<li><b>{h}.</b> {t}</li>' for h, t in MINE)
-    return ('<div class="panel f4after p12nat"><h3>چهار نمونه‌ی تازه، با حس عکس‌های Nike که فرستادی</h3>'
+    return ('<div class="panel f4after p12nat"><h3>چهار نمونه‌ی دور قبل، با حس عکس‌های Nike</h3>'
             '<p class="ns">از اون عکس‌ها این‌ها رو گرفتم: نور نرم پنجره یا یه نور کناری، لباس سیاه و خاکستری با یه رنگ پررنگ، بازیکن بزرگ توی قاب، '
             'دوربین پایین، عرق واقعی. خود عکس‌های Nike روی بورد نمیان، فقط حسشون. هیچ لوگویی نیست، و آدم‌ها ساختگی‌ان.</p>'
             f'<div class="p12ns">{cells}</div>'
-            '<div class="p12mine"><figure>' + frame('n') + '<figcaption>همون خانه، با ۵، ۷ و ۸ (و ۶ کوچیک)</figcaption></figure>'
-            f'<div class="cd p12op"><h4>نظر من، برای کل عکس‌ها</h4><ol>{mine}</ol>'
-            f'<div class="p12sws"><small>رنگ لباس = رنگ نوع تمرین</small>{sw}</div></div></div></div>')
+            '</div>')
 
 
 CSS = '''

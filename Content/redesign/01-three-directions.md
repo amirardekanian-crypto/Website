@@ -400,3 +400,25 @@ from these"* (eleven Nike Training app and campaign images; not copied to the bo
 
 **Asked in round 14:** my picture view, yes or what to change; and which of the eight samples fit the app. Next: the last
 round, the whole app side by side.
+
+**17. Round 14 answer, a correction of my reading** (2026-12-08): *"you misunderstood me about the light. I don't mind sun
+and pictures in the daytime with sunlight. The first pictures were too happy; if it's normal there's no problem. Sometimes
+the player can be big, it can be several players or athletes, it can even be ordinary athletes, because I have ordinary
+clients too. And the clothes don't have to be black and dark."*
+
+- **The picture rule now:** daytime, sun is fine, true-to-life colour (no sunset orange, nothing oversaturated); the mood
+  normal and real, focused or relaxed, never posed grins or advertising-cheerful (that, not the sun, was round 2's fault);
+  sometimes one player large in the frame, sometimes two or a group; tennis and padel players AND ordinary clients;
+  everyday training clothes in any colour. My "black and grey kit with the kind's colour" and "no sun" are dropped. Kept, not
+  contested: the moments around the work, never mid-lift.
+- **Four more Codex samples by that rule** (board `img/t1..t4-*.webp`, numbered 9-12), made-up adults, no logos (shoes
+  checked): 9 a tennis player large in the frame, sunny hard court, split step; 10 padel doubles, a man and a woman ready at
+  the net on a sunny afternoon; 11 an ordinary client in her forties resting by a kettlebell in a sunny neighbourhood gym;
+  12 three adults of different ages jogging a warm-up in a park. Home is shown with 9, 10, 12 and 11. The prompt tail: "daytime,
+  natural daylight, sunshine is fine, true-to-life colours, not golden-hour orange, not oversaturated; everyday training
+  clothes in ordinary colours; natural expressions, focused or relaxed, no posed grins, not advertising-cheerful", plus the
+  no-logo lines (now naming stripes, swooshes and wave lines on shoes) and made-up adults, women without head coverings.
+  The "red top off the palette" item is gone from What I saw on the way (any colour is fine now).
+
+**Asked in round 15:** do 9-12 feel right, and if not what to change; which of the twelve samples fit the app. Next: the last
+round, the whole app side by side.
