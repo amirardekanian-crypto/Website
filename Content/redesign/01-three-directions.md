@@ -337,3 +337,20 @@ touch does not move. What does not change: the exercise card opens as he picked 
 height); nothing on Home moves by itself; Reduce Motion gets a's fades in every direction; one full-screen moment per open;
 screens change with a short fade, no sideways slide. Next round: the picture mood, then the last round, the whole app side by
 side.
+
+**14. Round 11 answer** (2026-12-08): *"b."* Motion answers the touch: only what was touched moves (the button presses, the
+number rolls, the ring's segment draws, +XP rises and goes, the rest sheet folds into the bar), 200-300 ms; the big moment
+plays in order (picture, card, numbers counting, Share last). Reduce Motion gets fades only; the exercise card keeps its
+October fold (the row stays put). a and c stay in the parts bin.
+
+**Asked in round 12, the picture mood** (same board, `board/pic12.py`; nothing generated: a is round 2's three Codex
+samples as they are, b the same samples mapped to two colours of the training kind by an SVG filter on the board, c the icons'
+glossy objects drawn big), each on the same Home (Next up, the cycle row, two Library category tiles) and on the "Cycle done"
+moment: a (real and sunny: natural light, real courts and gyms, the made-up cast; the kind's colour comes from the glow around
+the picture; recommended) / b (two colours of the kind: every picture in its kind's colour, text always readable, poster-like)
+/ c (objects, no people: the icon language big, no face risk, the fewest to make, the coldest). In all three: women without
+hijab, no real logos, no face like a real or famous person, no generated children, no words or numbers in a picture, never
+teaching an exercise, generation last and only when Amir says, starting with a few. Note for the build: IMAGES.md §0 still
+says no people in program.html's pictures; the redesign's cast replaces that rule once Amir picks. Three new items in What I
+saw on the way, marked as mine to fix in the build: his photo tinted green on the Coach tab; the word COACH printed on his
+photo; the Next up picture nearly black under its green wash. Next round: the last one, the whole app side by side.

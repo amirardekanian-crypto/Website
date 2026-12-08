@@ -88,11 +88,11 @@ DIRS = [('a', 'آروم', 'فقط محو شدن. هیچی جابه‌جا نمی
 
 
 def section():
-    head = ''.join(f'<div class="mo-dh{" rec" if rec else ""}"><b>{k} · {n}</b>{"<span class=badge>پیشنهاد من</span>" if rec else ""}<p>{t}</p></div>'
+    head = ''.join(f'<div class="mo-dh{" rec" if rec else ""}"><b>{k} · {n}</b>{"<span class=badge>انتخاب تو</span>" if rec else ""}<p>{t}</p></div>'
                    for k, n, t, rec in DIRS)
     rows = ''.join(f'<div class="mo-rl">{label}</div>' + ''.join(f'<div class="mo-cl{" rec" if rec else ""}">{fn(k)}</div>' for k, n, t, rec in DIRS)
                    for label, fn in ROWS)
-    return ('<h2>۳. حرکت: سه راه</h2>'
+    return ('<h2>۳. حرکت: انتخاب تو b</h2>'
             '<p class="ns">هر خونه پایین خود حرکته، نه عکس: هر چند ثانیه یه بار تکرار می‌شه. چهار لحظه‌ای که بیشتر از همه پیش میان، هر کدوم به سه شکل. '
             'امروز: کارت حرکت روی ارتفاع خودش باز می‌شه و ردیفش سر جاش می‌مونه (انتخاب خودت در مهر، بعد از «حس می‌کنم همه‌چی تکون می‌خوره»)، '
             '+XP بلند می‌شه، پیغام‌ها از پایین میان، لحظه‌ی بزرگ با پرتو و برق باز می‌شه، تشویق‌ها می‌ترکن. '
