@@ -162,3 +162,8 @@ Originals, briefs and `cuts.json`: `%USERPROFILE%\OneDrive\Pictures\AA redesign 
 | C4 | `cycles/armour-v3.webp` | 0.1 | 0.46, 0.12, 0.24 | 53.4 |  |
 | C8 | `cycles/engine-v3.webp` | 0.0 | 0.49, 0.12, 0.24 | 52.8 |  |
 | C6 | `cycles/spring-v3.webp` | 0.25 | 0.54, 0.13, 0.26 | 49.5 | second try: first step out of the split step (the first was a lateral bound, a twin of Hard Stop) |
+| W7 | `workouts/first-step-speed-v1.webp` | 0.25 |  | 34.9 | reuses C6 (cycles/spring-v3): a first step out of the split step |
+| W11 | `workouts/first-two-steps-v1.webp` | 0.3 |  | 32.4 | drop-step and drive chasing a lob; first try was a forward sprint start, too close to W7 |
+| W8 | `workouts/change-of-direction-v1.webp` | 0.5 |  | 29.4 | reuses D7 (days/conditioning-a-v2): cone shuttle, hand at the line |
+| W17 | `workouts/steady-run-v1.webp` | 0.0 |  | 33.2 | reuses C8 (cycles/engine-v3): an easy run in the park; softened 0.6 |
+| W6 | `workouts/tennis-warm-up-routine-v1.webp` | 0.3 |  | 34.5 | reverse lunge with knee drive, at the top, by the net |
