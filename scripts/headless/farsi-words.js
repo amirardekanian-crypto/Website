@@ -42,7 +42,7 @@ const read = p => p.evaluate(() => {
   renderNotes();
   return {
     fa: !!(window.AAI18N && AAI18N.fa), first: firstSentence(cur.message.paragraphs[0]).first, wn: weekNoteHTML(cur),
-    callout: renderCoachNote(sq.note), notes: document.getElementById('notes-container').innerHTML,
+    callout: renderCoachNote(sq.note), notes: document.getElementById('notes-container').innerHTML, sheet: (openCoachCard(0), document.querySelector('#hist-overlay .readiness-modal').innerHTML),
     home: (document.querySelector('.week-note') || {}).textContent || '',
   };
 });
@@ -62,7 +62,7 @@ const head = wn => (wn.match(/<p class="hm-nt"[^>]*>([\s\S]*?)<\/p>/) || [, ''])
     C.check('the week note shows both Farsi sentences whole, the first one first', head(r.wn).startsWith('این هفته هیچ ستی بالای شدت ۷ نرو.') && /از هفته/.test(head(r.wn)), head(r.wn));
     C.check('the week note is drawn as the new card (label, For this week, Got it)', /data-label="هفته‌ی سبک"/.test(r.wn) && /hm-got/.test(r.wn), r.wn.slice(0, 300));
     C.check('Home\'s This Week draws it', r.home.includes('هیچ ستی'), r.home.slice(0, 200));
-    C.check('the Coach tab draws the Farsi card', r.notes.includes(FA.cardTitle) && r.notes.includes('<strong>سرعت</strong>'), '');
+    C.check('the Coach tab\'s playbook lists the Farsi card, and its sheet opens the Farsi words (stage 5: the body is in the sheet)', r.notes.includes(FA.cardTitle) && r.sheet.includes(FA.cardTitle) && r.sheet.includes('<strong>سرعت</strong>'), '');
     C.check('no page errors (Farsi)', !p.errs.length, JSON.stringify(p.errs));
     await ctx.close();
   }
