@@ -208,8 +208,8 @@ async function suite() {
           const cats = (_readManifest.categories || []).filter(c => (c.articles || []).length);
           const mins = n => n ? esc(String(n)) + ' min read' : '';
           const lr = latestRead(cats), first = lr.cat, latest = lr.art;
-          // 2026-12-08: the plain line under an English title (the first sentence of its description), and the latest read not listed again
-          const plain = (a, cls) => { const d = String((a && a.description) || '').replace(/\s+/g, ' ').trim(); if (!d) return ''; const m = d.match(/^(.{30,}?[.?!])(?:\s|$)/); return `<span class="${cls}" translate="no">${esc(m ? m[1] : d)}</span>`; };
+          // 2026-12-08: the plain line under an English title (its seoTitle without the site tail), and the latest read not listed again
+          const plain = (a, cls) => { const clean = x => String(x || '').replace(/\s+/g, ' ').trim(); let d = clean(a && a.seoTitle).replace(/\s*[|\u2013\u2014]\s[^|\u2013\u2014]*$/, '').replace(/\s*\|.*$/, '').trim(); if (!d) { const x = clean(a && a.description), m = x.match(/^(.{30,}?[.?!])(?:\s|$)/); d = m ? m[1] : x; } if (!d || d.toLowerCase() === clean(a && a.title).toLowerCase()) return ''; return `<span class="${cls}" translate="no">${esc(d)}</span>`; };
           const cover = `<button type="button" class="pb-cover" data-file="${esc(latest.file || '')}" onclick="openArticle(this.dataset.file)">`
             + (first.banner ? `<img class="pb-img" src="${esc(first.banner)}" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">` : '')
             + `<span class="pb-scrim" aria-hidden="true"></span><span class="pb-body"><span class="pb-eb">Latest · ${esc(first.title || '')}</span>`

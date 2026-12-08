@@ -933,7 +933,7 @@
     .demo-banner-actions { gap: 6px; }
     .demo-banner-lang { font-size: var(--fs-label); padding: 2px 8px; border-width: 1px; }
     .demo-banner-lang::before { inset: -12px -3px; }   /* 20.4 px pill + 12 px each side = 44.4 */
-    .demo-banner-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    .demo-banner-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
   }
 
   /* ── Session Timer (sRPE duration) ── tracks wall-clock session time so the coach email can report Duration and
@@ -4318,7 +4318,7 @@
   #stepOverlay .step-name { flex: 1; min-width: 0; margin: 0; padding: 0;
     font: 900 var(--fs-title)/1.05 'Barlow Condensed', 'AA Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif-condensed, sans-serif;
     letter-spacing: .4px; text-transform: uppercase; color: #fff; text-wrap: balance; overflow-wrap: normal; word-break: normal;
-    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
   /* the card's ⓘ, as the open card's head draws it on the green: a 22 px white ring with a 13 px i, a Because the 28 px clay disc;
      both 44 px to hit. It is the last thing on the name's row, centred under the ✕ above it. */
   #stepOverlay .step-about { position: relative; z-index: 0; flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0;
@@ -4453,7 +4453,7 @@
   .timer-sound.off .tsnd-on { display: none; }
   .timer-sound.off .tsnd-off { display: inline; }
   .timer-eyebrow { min-width: 0; text-align: center; font: 700 var(--fs-label)/1.4 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; color: #fff;
-    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
   .timer-label { color: var(--mint); }
   .timer-label::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--mint); vertical-align: 1px; }
   .timer-exercise-name:not(:empty)::before { content: '\00B7\00A0'; color: rgba(255,255,255,.5); }   /* the markup's space is before the dot, a no-break space after it: the dot rides with the name */
@@ -4687,8 +4687,8 @@
     letter-spacing: .3px; text-transform: uppercase; color: #fff; text-wrap: balance; overflow-wrap: normal; word-break: normal; hyphens: manual; }
   .pb-min { display: block; margin: 12px 0 0; font: 400 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,.8); }
   .pb-min:empty { display: none; }
-  /* The plain line under an English title (plain() in renderPlaybook): grey and small in a row (.sr-for), white on the cover; two lines at most. */
-  .pb-dek { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  /* The plain line under an English title (plain() in renderPlaybook): grey and small in a row (.sr-for), white on the cover; one line, an ellipsis if longer. */
+  .pb-dek { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
   .pb-cover .pb-dek { max-width: 330px; margin: 10px 0 0; font: 500 var(--fs-small)/1.35 'Barlow', sans-serif; color: rgba(255,255,255,.88); }
   .lib-sec, .xl-group { display: flex; align-items: center; gap: 12px; margin: 26px var(--g) 2px; font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif;
     letter-spacing: .08em; text-transform: uppercase; color: var(--green-ink); }
@@ -24798,13 +24798,14 @@ async function renderPlaybook() {
   const mins = n => n ? esc(String(n)) + ' min read' : '';
   const lr = latestRead(cats), first = lr.cat, latest = lr.art;   // first: the shelf the cover's read sits on
   // A plain line under an English title (Amir, 2026-12-08: "Train By Feel" is about the menstrual cycle, "Spurt Season" about growth spurts): the first
-  // sentence of the article's own description. Not in Farsi: the Farsi titles are already plain, and an item's `fa` copy carries the English description.
+  // short plain name of the article (its seoTitle without the " | Amir Ardekanian" tail; its description's first sentence when it has none). Not in Farsi: the Farsi titles are already plain, and an item's `fa` copy carries the English description.
   const plain = (a, cls) => {
     if (window.AAI18N && AAI18N.fa) return '';
-    const d = String((a && a.description) || '').replace(/\s+/g, ' ').trim();
-    if (!d) return '';
-    const m = d.match(/^(.{30,}?[.?!])(?:\s|$)/);
-    return `<span class="${cls}" translate="no">${esc(m ? m[1] : d)}</span>`;
+    const clean = x => String(x || '').replace(/\s+/g, ' ').trim();
+    let d = clean(a && a.seoTitle).replace(/\s*[|\u2013\u2014]\s[^|\u2013\u2014]*$/, '').replace(/\s*\|.*$/, '').trim();
+    if (!d) { const x = clean(a && a.description), m = x.match(/^(.{30,}?[.?!])(?:\s|$)/); d = m ? m[1] : x; }
+    if (!d || d.toLowerCase() === clean(a && a.title).toLowerCase()) return '';
+    return `<span class="${cls}" translate="no">${esc(d)}</span>`;
   };
   const cover = `<button type="button" class="pb-cover" data-file="${esc(latest.file || '')}" onclick="openArticle(this.dataset.file)">`
     + (articleArt(latest.file) ? tpsPic(articleArt(latest.file), 'pb-img') : first.banner ? `<img class="pb-img" src="${esc(first.banner)}" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">` : '')
