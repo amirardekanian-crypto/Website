@@ -45,6 +45,7 @@ name so it points the map at it. `library/*`, `workouts/*` and `start/*` are not
 | C1 | `cycles/bedrock-v2.webp` | 0.0 | 0.42, 0.17, 0.36 | 41.8 | r2: walks into a quiet gym, sky tee, bottle in hand, plain wall on the right |
 | C2 | `cycles/iron-v2.webp` | 0.0 | 0.53, 0.17, 0.3 | 52.4 | r2: bald bearded man, both hands resting on the loaded bar in the rack; plates plain |
 | C3 | `cycles/build-v2.webp` | 0.3 | 0.15, 0.21, 0.26 | 44.5 | effort round 2026-12-08: P6 tightening her belt by a loaded rack, chalked hands; r1 had the head at the very top; C2 next to it is also a barbell rack |
+| C3 (redo) | `cycles/build-v3.webp` | 0.25 | 0.49, 0.145, 0.26 | 32.5 | redo 2026-12-08, Amir: C3 ro dobare besaz. P6 has just set two kettlebells down on a dark gym floor, wiping her forehead with her wrist, top dark with sweat; dark concrete wall, no barbell, no rack. build-v2 was a near-twin of C2; kept unwired. Originals C3-v3.png (winner) and C3-v3-r1.png (b: figure too small). Head close to the top of the strip, accepted |
 | C4 | `cycles/armour-v2.webp` | 0.0 | 0.48, 0.19, 0.34 | 42.8 | man in his forties on a bench, lilac band in his hands; head close to the top, accepted |
 | C5 | `cycles/voltage-v2.webp` | 0.0 | 0.36, 0.19, 0.32 | 54.6 | medicine ball at the hip by the court wall, about to throw; big plain wall on the right |
 | C6 | `cycles/spring-v2.webp` | 0.0 | 0.345, 0.19, 0.3 | 54.9 | padel player ready at the back of the court, racket with holes |
