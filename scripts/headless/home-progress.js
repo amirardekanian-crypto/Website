@@ -485,10 +485,12 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
       && state.marks === 'false,false,true,false,false' && state.verdict === '4 left' && state.on === 1, JSON.stringify(state));
 
     // The verdict's three words, and its two colours: "N to go" asks for something and stays clay; the other two are the good news.
-    await p.evaluate(() => { const H2 = window.AAHabits, k = H2.TKEY(); habSetVal('steps', 10000); habSetVal('fuel', 3); habSetVal('water', 8); });
+    // Four of five leaves WATER short, not the session: from 2026-12-08 a perfect day is every habit but the session (stage151,
+    // PERFECT_SKIPS_SESSION_FROM), so four ticks without the session are Perfect now, and this check went red on that date.
+    await p.evaluate(() => { habSetVal('steps', 10000); habSetVal('fuel', 3); habTickSession(); });
     await p.waitForTimeout(200);
     const on = await p.evaluate(card);
-    await p.evaluate(() => habTickSession());
+    await p.evaluate(() => habSetVal('water', 8));
     await p.waitForTimeout(200);
     const perfect = await p.evaluate(card);
     // ⚠️ THE HEADLINE AND THE RING COUNT THE SAME THING (2026-10-20). The headline used to say what the gate still wanted

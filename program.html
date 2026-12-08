@@ -192,13 +192,13 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=79"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=80"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
 <!-- The habit engine (2026-10-19): the roster, the log, the verdict, the day streak and the backfill window, generated
      from habits.html by scripts/build_habits_core.js while AA Proof is being retired into this app. -->
-<script defer src="/assets/js/habits-core.js?v=2"></script>
+<script defer src="/assets/js/habits-core.js?v=3"></script>
 <!-- The emblem cabinet's art (2026-10-25, Amir: direction A of the Emblem Cabinet): every achievement, mark tier and level medal is drawn in
      code (window.AAEmblem), no pictures. `defer`, like the habit engine, so boot() can get here first: every caller asks for it only when it
      draws (cabEmblem()) and the page repaints itself once it has loaded (emblemsReady()). -->
@@ -5033,6 +5033,14 @@
   #screen-habits .hl-nm { flex: 1; min-width: 0; font: 600 var(--fs-field)/1.25 'Barlow', sans-serif; }
   #screen-habits .hl-nm small { display: block; margin-top: 2px; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
   #screen-habits .hl-row.is-core .hl-nm { color: var(--ink); }
+  /* What counts (2026-12-08): ✓ what counts, ✗ what does not, under the habit's one line. The marks are drawn, so the words are
+     one text node each and the Farsi engine swaps them whole. A row that carries them sits to its top, not its middle. */
+  #screen-habits .hl-row.has-cnt { align-items: flex-start; }
+  #screen-habits .hl-cnt { display: grid; gap: 3px; margin-top: 7px; }
+  #screen-habits .hl-yes, #screen-habits .hl-no { display: flex; gap: 7px; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--ink); }
+  #screen-habits .hl-yes::before, #screen-habits .hl-no::before { flex: none; width: 12px; font-weight: 700; }
+  #screen-habits .hl-yes::before { content: '✓'; color: var(--green-ink); }
+  #screen-habits .hl-no::before { content: '✗'; color: var(--clay-ink); }
   #screen-habits .hl-tag { flex: none; display: grid; gap: 3px; justify-items: end; font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; color: var(--green-ink); }
   /* What the habit pays, beside its name (2026-10-20): the price list, in the same quiet mono as the tag. */
   #screen-habits .hl-tag small, #screen-habits .hl-pay { font: 400 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: .6px; text-transform: none; color: var(--grey); }
@@ -14635,6 +14643,21 @@ function habGoalLine(hb, name) {
   const g = String((hb && hb.goal) || '');
   return g && name && String(name).toLowerCase().indexOf(g.toLowerCase()) >= 0 ? '' : g;
 }
+// WHAT COUNTS (2026-12-08, Amir: "im ok with your picks"): the engine's one copy (habits-core.js → COUNTS), with a younger
+// athlete's lines in place, u18 then u16, so nobody under 18 is shown a protein shake or a supplement and nobody under 16 coffee.
+// Today it is drawn on the habits page and its line on the start screen; the redesign's habit sheet reads the same (the board's b).
+function habCounts(hb) {
+  const c = hb && hb.counts;
+  if (!c) return null;
+  let out = { line: c.line || '', yes: c.yes || [], no: c.no || [] };
+  if (c.u18 && athleteUnder(18)) out = Object.assign({}, out, c.u18);
+  if (c.u16 && athleteUnder(16)) out = Object.assign({}, out, c.u16);
+  return out;
+}
+function habCountsHtml(c) {
+  if (!c || (!c.yes.length && !c.no.length)) return '';
+  return `<span class="hl-cnt">${c.yes.map(t => `<span class="hl-yes">${esc(t)}</span>`).join('')}${c.no.map(t => `<span class="hl-no">${esc(t)}</span>`).join('')}</span>`;
+}
 function habRowHtml(hb, k) {
   const H = window.AAHabits;
   const done = H.isDone(hb, k), val = H.valOf(k, hb.id);
@@ -14741,7 +14764,7 @@ function habDayXp(k) {
 function habStartHtml() {
   const H = window.AAHabits;
   const five = H.HABITS.filter(hb => hb.core).map(hb =>
-    `<li><b>${esc(H.splitEmoji(hb.name)[1] || hb.name)}</b><span>${esc(hb.id === 'sleep' && athleteUnder(16) ? habGoalLine(hb) : (hb.goal || ''))}</span></li>`).join('');
+    `<li><b>${esc(H.splitEmoji(hb.name)[1] || hb.name)}</b><span>${esc(hb.id === 'sleep' && athleteUnder(16) ? habGoalLine(hb) : ((habCounts(hb) || {}).line || hb.goal || ''))}</span></li>`).join('');
   return `<section class="today-card today-start" aria-label="Set up your habits">
     <div class="today-head"><span class="today-k">The other 23 hours</span></div>
     <p class="hs-lead">Training is one hour. These five are the rest of it, and they are the same five for everyone, so a day means the same thing for all of us.</p>
@@ -15085,15 +15108,18 @@ function renderHabitList() {
     // comes from instead, because the session pays it and the habit does not.
     const price = careerOnT()
       ? (hb.locked ? `<small>Session pays it</small>` : `<small>+${habXpFull(hb)} XP a day</small>`) : '';
+    // What counts (2026-12-08): the line under the name, then what counts and what does not. A habit of their own has none.
+    const cnt = habCounts(hb);
     if (state === 'core') {
-      return `<div class="hl-row is-core"><span class="hl-nm">${esc(name)}<small>${esc(habGoalLine(hb, name))}</small></span>
+      return `<div class="hl-row is-core${cnt ? ' has-cnt' : ''}"><span class="hl-nm">${esc(name)}<small>${esc(cnt ? cnt.line : habGoalLine(hb, name))}</small>${habCountsHtml(cnt)}</span>
         <span class="hl-tag">For everyone${price}</span></div>`;
     }
     const arming = _habArm === hb.id;
-    return `<div class="hl-row"><span class="hl-nm">${esc(name)}<small>${arming
+    const open = !arming && state !== 'off' && cnt;
+    return `<div class="hl-row${open ? ' has-cnt' : ''}"><span class="hl-nm">${esc(name)}<small>${arming
         ? 'Tap again to switch it on. It counts from today, and it cannot come off until tomorrow.'
         : state === 'off' ? 'Off from tomorrow. It still counts today.'
-        : esc(habGoalLine(hb, name))}</small></span>
+        : esc(open ? cnt.line : habGoalLine(hb, name))}</small>${open ? habCountsHtml(cnt) : ''}</span>
       ${price && state !== 'off' ? `<span class="hl-pay">+${habXpFull(hb)} XP</span>` : ''}
       <button type="button" class="hl-sw${state === 'on' ? ' is-on' : ''}${arming ? ' is-arm' : ''}" role="switch" aria-checked="${state === 'on'}"
         onclick="habToggleOn('${hb.id}')" aria-label="${state === 'on' ? 'Stop' : 'Start'} ${esc(name)}"><i></i></button>

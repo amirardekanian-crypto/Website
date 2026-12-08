@@ -77,6 +77,11 @@ the habits WHERE THEY LIVE.
   section whose numbers have not loaded draws no price list rather than drawing zeros. Detail:
   [`PROGRAM-APP.md`](../../PROGRAM-APP.md) → *The ladders come back*.
 
+- **Every habit says what counts** (2026-12-08, Amir: *"im ok with your picks"*). What one glass, one protein meal, one night is,
+  what counts and what does not: `COUNTS` in `habits-core.js`, the one copy, read as `hb.counts` (`habCounts()` puts the u18 / u16
+  lines in place: no protein shake or supplement under 18, no coffee under 16). Drawn on Daily habits and the start screen;
+  the redesign's habit sheet reads the same. ⚠️ **The targets did not change**: a definition clarifies, a new target is a D20 change.
+  Detail: [`PROGRAM-APP.md`](../../PROGRAM-APP.md) → *What counts*.
 - **Court Log counts toward Steps** (stage121, 2026-11-22, Amir: *"lets do option 1"*). Each logged activity is worth
   `round(minutes × MET ÷ 3.5) × 100` steps, a day's credit is capped at 70% of the target, and Steps for the day is the typed
   number plus the credit. **From 2026-11-24 the cap is 100% of the day's target** (stage127, #136, Amir: *"movement should give

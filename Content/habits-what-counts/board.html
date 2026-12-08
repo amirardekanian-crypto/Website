@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Habits: what counts</title>
+<meta name="claude:search" content="A design board for an athlete app's daily habits: what counts as a glass of water, a protein meal, a night's sleep and the rest. Three phone mockups show where the definitions could appear, followed by a card per habit with what counts and what does not, the evidence behind it, and numbered questions with a recommended answer. Written in Farsi, right to left, in the app's light redesign colours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE everyday product consult, plain and warm, in the coach's own Farsi
+   IDEA the app itself: the habit tiles and the sheet you log in, drawn in the redesign's look
+   PICTURE three phones side by side (a line, a sheet, a page), the sheet marked as my pick
+   COLOUR redesign tokens: page #F4F4F7, white cards, ink #17171C; each habit wears its kind's fill and tint
+   TYPE Vazirmatn for Farsi, Barlow for Latin and numbers in the English lines
+   LAYOUT title and ask across the top, phones in a row (swipe on a phone), then the habit cards in two columns, then the questions */
+:root{color-scheme:light dark;--pg:light-dark(#F4F4F7,#0F1015);--cd:light-dark(#FFFFFF,#1A1B22);--ink:light-dark(#17171C,#F1F2F5);--sub:light-dark(#5F636E,#A9ADB8);--hair:light-dark(#E6E7EC,#2A2C35);--flat:light-dark(#EDEDF2,#23252D);--act:light-dark(#17171C,#F1F2F5);--onact:light-dark(#FFFFFF,#17171C);--ok:light-dark(#0F7A4A,#6DD3A0);--no:light-dark(#B42318,#FF9C8F);--pick:light-dark(#0B6FD0,#7CC4FF)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--pg);color:var(--ink);font:16px/1.75 Vazirmatn,Tahoma,sans-serif;overflow-x:clip}
+.lat{font-family:Barlow,system-ui,sans-serif;direction:ltr;unicode-bidi:isolate}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.2;margin:0 0 10px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,30px);line-height:1.3;margin:0 0 6px;font-weight:800}
+.lead{font-size:17px;max-width:62ch;margin:0;color:var(--ink)}
+.small{font-size:14px;color:var(--sub)}
+.k-str{--f:#7C83FF;--t:light-dark(#5B5BFF,#A9AEFF);--p:light-dark(#ECEDFF,#262848)}
+.k-pow{--f:#FFA552;--t:light-dark(#B4460C,#FFB870);--p:light-dark(#FFF0E2,#3A2A1C)}
+.k-cond{--f:#FF7EB3;--t:light-dark(#D92476,#FF8FC0);--p:light-dark(#FFE8F2,#3A2030)}
+.k-rec{--f:#B08CFF;--t:light-dark(#8A4DFF,#C9A8FF);--p:light-dark(#F2ECFF,#2C2442)}
+.k-hab{--f:#5CC2FF;--t:light-dark(#0B6FD0,#7CC4FF);--p:light-dark(#E6F5FF,#1B2E3D)}
+/* phones */
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:24px}
+@media(max-width:980px){.phones{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px)}.opt{flex:0 0 min(330px,86vw);scroll-snap-align:center}}
+.opt{display:flex;flex-direction:column;gap:12px}
+.opt-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.opt-h b{font-size:20px}
+.tag{font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--flat)}
+.tag.pick{background:var(--pick);color:var(--onact)}
+.phone{position:relative;width:100%;max-width:330px;height:640px;margin:0 auto;border-radius:40px;background:var(--pg);border:8px solid light-dark(#17171C,#3A3C46);overflow:hidden;box-shadow:0 1px 0 var(--hair)}
+.opt.is-pick .phone{border-color:var(--pick)}
+.scr{position:absolute;inset:0;padding:44px 12px 12px;overflow:hidden}
+.hdr{position:absolute;inset:0 0 auto 0;height:180px;background:linear-gradient(light-dark(#FFB37A,#5A3A22),transparent)}
+.hdr.sky{background:linear-gradient(light-dark(#9ED8FF,#1D3A52),transparent)}
+.hi{position:relative;font-size:22px;font-weight:800;margin:6px 4px 12px}
+.card{position:relative;background:var(--cd);border-radius:22px;padding:12px}
+.ctop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ctop b{font-size:20px;line-height:1.2}.ctop small{display:block;font-size:12px;color:var(--sub)}
+.lvl{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:600 18px Barlow,sans-serif;background:conic-gradient(var(--pick) 0 60%,var(--flat) 0);position:relative}
+.lvl::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--cd)}.lvl i{position:relative;font-style:normal}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{position:relative;background:var(--p);border-radius:18px;padding:9px 9px 10px;min-height:118px;display:flex;flex-direction:column;gap:1px}
+.tile .num{font:600 20px/1.1 Barlow,sans-serif;direction:ltr;text-align:right;margin-top:4px}.tile .num em{font-style:normal;font-size:13px;color:var(--sub)}
+.tile small{font-size:12px;color:var(--sub);line-height:1.3}
+.tile .rule{font-size:12px;line-height:1.35;color:var(--ink);margin-top:3px}
+.plus{position:absolute;left:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:var(--cd);display:grid;place-items:center;font:700 18px Barlow,sans-serif;color:var(--t)}
+.tk{position:absolute;left:8px;top:8px;width:20px;height:20px;border-radius:50%;background:var(--f);color:#fff;display:grid;place-items:center;font-size:12px}
+.pips{display:flex;gap:2px;margin-top:4px;width:66%}.pips i{flex:1;height:5px;border-radius:3px;background:light-dark(#FFFFFFAA,#FFFFFF22)}.pips i.on{background:var(--f)}
+.add{background:transparent;border:2px dashed var(--hair);align-items:center;justify-content:center;color:var(--sub);font-size:12px}
+.link{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--t);background:var(--p);padding:4px 10px;border-radius:99px}
+.dim{position:absolute;inset:0;background:#0007}
+.sheet{position:absolute;inset:auto 0 0 0;background:var(--cd);border-radius:26px 26px 0 0;padding:10px 14px 16px;display:flex;flex-direction:column;gap:8px}
+.handle{width:40px;height:5px;border-radius:3px;background:var(--hair);margin:0 auto 2px}
+.shead{display:flex;align-items:center;gap:10px}.shead b{font-size:18px}
+.stepper{display:flex;align-items:center;justify-content:center;gap:18px}.stepper i{width:44px;height:44px;border-radius:50%;background:var(--flat);display:grid;place-items:center;font:600 22px Barlow,sans-serif;font-style:normal}.stepper b{font:500 40px Barlow,sans-serif}
+.counts{background:var(--p);border-radius:18px;padding:10px 12px}
+.counts h4{margin:0 0 6px;font-size:15px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:6px;background:var(--cd);border-radius:14px;padding:5px 9px 5px 7px;font-size:12.5px;font-weight:600;line-height:1.3}
+.yes,.no{font-size:13px;line-height:1.55;margin-top:6px;display:flex;gap:6px}
+.yes::before{content:"✓";color:var(--ok);font-weight:800}.no::before{content:"✗";color:var(--no);font-weight:800}
+.go{background:var(--act);color:var(--onact);border-radius:16px;text-align:center;font-weight:700;padding:12px;font-size:15px}
+.pagehab{background:var(--cd);border-radius:18px;padding:10px 12px;margin-bottom:8px}
+.pagehab .row{display:flex;gap:8px;align-items:center}.pagehab b{font-size:15px}.pagehab p{margin:2px 0 0;font-size:12.5px;line-height:1.5}
+.pros{font-size:14px;line-height:1.7;margin:0;padding:0 18px 0 0}
+.pros li::marker{color:var(--sub)}
+/* habit cards */
+.habs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+@media(max-width:760px){.habs{grid-template-columns:minmax(0,1fr)}}
+.hab{background:var(--cd);border-radius:22px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:6px;border-top:0}
+.hab-h{display:flex;align-items:center;gap:12px}
+.ob{flex:none;width:52px;height:52px;border-radius:50%;background:var(--p);display:grid;place-items:center}
+.hab-h b{font-size:20px;line-height:1.3}.hab-h small{display:block;font-size:13px;color:var(--sub)}
+.rule-fa{font-size:19px;font-weight:700;line-height:1.55;margin:4px 0 0}
+.rule-en{font-size:15px;color:var(--sub);line-height:1.5;margin:0;text-align:left}
+.hab .yes,.hab .no{font-size:15px;margin-top:2px}
+.young{font-size:14px;background:var(--p);border-radius:12px;padding:6px 10px;margin-top:4px}
+.ev{font-size:13.5px;color:var(--sub);line-height:1.65;margin-top:4px;border-top:1px solid var(--hair);padding-top:8px}
+.ev .lat{font-size:13px}
+/* questions */
+.qs{display:grid;gap:10px;margin-top:18px;counter-reset:q}
+.q{background:var(--cd);border-radius:20px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;counter-increment:q}
+.q::before{content:counter(q,persian);grid-row:span 3;width:40px;height:40px;border-radius:50%;background:var(--act);color:var(--onact);display:grid;place-items:center;font-weight:800;font-size:18px}
+.q b{font-size:17px;line-height:1.5}
+.q .ans{display:flex;flex-wrap:wrap;gap:6px}
+.q .ans span{font-size:14px;padding:4px 11px;border-radius:99px;background:var(--flat)}
+.q .ans span.pick{background:var(--pick);color:var(--onact);font-weight:700}
+.q p{margin:0;font-size:14px;color:var(--sub);line-height:1.6}
+.seen{margin:14px 0 0;padding:0 20px 0 0;font-size:15px;line-height:1.8}
+.foot{font-size:13px;color:var(--sub)}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>چی حساب می‌شه؟</h1>
+    <p class="lead">بازیکن‌ها نمی‌دونن یه «لیوان» چقدره، یه «وعده‌ی پروتئین» یعنی چی، یا خواب یعنی ساعت تو تخت یا ساعت خواب. اینجا برای هر عادت یه تعریف ساده نوشتم، با شواهدش، و سه جا که می‌شه نشونش داد. هدف‌ها عوض نمی‌شن (نه XP، نه روز کامل، نه دستاوردها)، فقط معنی‌شون روشن می‌شه.</p>
+    <p class="small">ظاهر گوشی‌ها با رنگ‌های طراحی جدیده. اسم‌ها و عددها نمونه‌ان.</p>
+    <p class="lead" style="margin-top:12px;font-weight:700">جواب امیر، ۸ دسامبر ۲۰۲۶: «همه پیشنهادهات». تعریف‌ها رو صفحه‌ی «عادت‌های روزانه» و صفحه‌ی شروع رفتن، و کارت «ب» با طراحی جدید میاد.</p>
+  </div>
+</header>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>کجا نشونش بدیم؟</h2>
+    <p class="small">سه راه، مثال‌ها روی «آب». پیشنهاد من «ب» ـه.</p>
+    <div class="phones" id="phones"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>تعریف هر عادت</h2>
+    <p class="small">خط بزرگ همونیه که بازیکن می‌بینه. خط انگلیسی برای بازیکن‌های انگلیسی‌زبانه. فارسی‌ها «تو» ـه، مثل بقیه‌ی لیست عادت‌ها.</p>
+    <div class="habs" id="habs"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>سؤال‌ها</h2>
+    <p class="small">با شماره جواب بده، مثلاً «۱ ب، ۲ پیشنهادت، بقیه همه پیشنهادت». آبی یعنی پیشنهاد من.</p>
+    <div class="qs" id="qs"></div>
+    <h2 style="margin-top:32px">چیزهایی که سر راه دیدم</h2>
+    <ul class="seen" id="seen"></ul>
+    <p class="foot">هیچ کدی هنوز عوض نشده. بعد از جوابت، تعریف‌ها یه جا تو موتور عادت‌ها نوشته می‌شن و همه‌ی صفحه‌ها از همون می‌خونن.</p>
+  </div>
+</section>
+
+<script>
+window.HABS_DATA = [
+  {k:'str', o:'bell', name:'جلسه', target:'خودش تیک می‌خوره',
+   fa:'هر جلسه‌ی برنامه‌ات که تهش «تموم» رو بزنی.', en:'Any session in your programme, once you press Done.',
+   yes:['اگه زودتر تمومش کردی هم حساب می‌شه.','تمرین کتابخونه‌ای که روش نوشته «جلسه حساب می‌شه».'],
+   no:['تنیس و پدل اینجا نه: با «اضافه کردن فعالیت» ثبتش کن، به قدم‌هات اضافه می‌شه.'],
+   ev:'این یکی تعریفش از خود اپه، نه مقاله: جلسه با «تموم» خودش تیک می‌خوره و XP رو خود جلسه می‌ده.'},
+  {k:'pow', o:'shoe', name:'قدم', target:'۱۰٬۰۰۰ قدم، یا عددی که برای خودشه',
+   fa:'عدد کل امروزِ گوشی یا ساعتت.', en:'The whole day’s number on your phone or watch.',
+   yes:['همه‌ی قدم‌های امروز، از صبح تا شب.','تنیس، پدل و هر ورزش دیگه رو با «اضافه کردن فعالیت» بزن: خودش به قدم‌ها اضافه می‌شه.'],
+   no:['ورزش رو خودت به شکل قدم ننویس، دو بار حساب می‌شه.'],
+   ev:'هدف همون می‌مونه. چیزی که روشن می‌شه اینه که ورزش کجا ثبت بشه.'},
+  {k:'rec', o:'moon', name:'خواب', target:'۷٫۵ ساعت',
+   fa:'ساعت‌هایی که واقعاً خوابیدی، نه ساعت‌هایی که تو تخت بودی.', en:'The hours you actually slept, not the hours in bed.',
+   yes:['خواب دیشب برای امروز ثبت می‌شه.','چرت امروز رو هم اضافه کن.','ساعت هوشمند داری، عددش رو بزن. نداری، حدودی بزن.'],
+   no:['وقتی تو تخت بیداری یا با گوشی‌ای.'],
+   young:'زیر ۱۶ سال: ۷٫۵ ساعت تیکش رو می‌زنه، ولی تو سن تو ۹ ساعت لازمه.',
+   ev:'بزرگسال‌ها ۷ تا ۹ ساعت، نوجوون‌ها ۸ تا ۱۰، بچه‌های مدرسه‌ای ۹ تا ۱۱ (<span class="lat">NSF, Hirshkowitz 2015</span>). ورزشکارها اغلب کمتر از ۷ ساعت می‌خوابن (<span class="lat">Walsh 2021, BJSM</span>). تنیس‌بازهایی که خوابشون رو با چرت به حدود ۹ ساعت رسوندن، دقت سرویسشون از ۳۶٪ به ۴۲٪ رسید (<span class="lat">Schwartz 2015</span>). چرت ۳۰ تا ۶۰ دقیقه‌ای عملکرد رو بالا برد، حتی بعد از شب کوتاه (<span class="lat">Mesas 2023, BJSM</span>). ساعت‌های هوشمند کمی بیشتر از واقع نشون می‌دن (<span class="lat">Chinoy 2021</span>).'},
+  {k:'cond', o:'egg', name:'پروتئین', target:'۳ وعده',
+   fa:'وعده‌ای که توش یه کف دست پروتئین باشه، حدود ۲۰ گرم یا بیشتر.', en:'A meal with a palm-sized serving of protein: about 20 g or more.',
+   yes:['یه کف دست مرغ، گوشت یا ماهی','۴ تا تخم‌مرغ','یه کاسه ماست یونانی (۲۰۰ گرم)','یه پیمانه پودر پروتئین','میان‌وعده هم حساب می‌شه، اگه همین‌قدر داشته باشه.'],
+   no:['نون و پنیر خالی','برنج با خورش کم‌گوشت'],
+   young:'نوجوون‌ها: کف دست خودت ملاکه. زیر ۱۸ سال پودر پروتئین تو مثال‌ها نمیاد، چون مکمله.',
+   ev:'۲۰ گرم پروتئین تخم‌مرغ بعد از تمرین ساخت عضله رو به سقف رسوند (<span class="lat">Moore 2009, AJCN</span>). <span class="lat">ISSN</span>: ۲۰ تا ۴۰ گرم در هر وعده، روزی ۱٫۴ تا ۲ گرم برای هر کیلو (<span class="lat">Jäger 2017</span>). بیشتر از اون هم هدر نمی‌ره (<span class="lat">Trommelen 2023</span>). ۱۰۰ گرم سینه‌ی مرغ پخته حدود ۳۱ گرم، یه تخم‌مرغ ۶، ۳۰ گرم پنیر سفید فقط ۴ گرم (<span class="lat">USDA</span>).'},
+  {k:'hab', o:'drop', name:'آب', target:'۸ لیوان',
+   fa:'هر لیوان ۲۵۰ میلیه. ۸ لیوان یعنی ۲ لیتر.', en:'A glass is 250 ml. 8 glasses is 2 litres.',
+   yes:['آب، چای، قهوه، شیر، دوغ، آب گازدار','بطری نیم‌لیتری = ۲ لیوان · ۲ استکان چای = ۱ لیوان','نوشیدنی ورزشی سر تمرین'],
+   no:['نوشابه، آبمیوه، انرژی‌زا: آب می‌دن، ولی قندشون زیاده.'],
+   young:'زیر ۱۶ سال: قهوه و انرژی‌زا نه. آب، شیر، دوغ، چای کم.',
+   ev:'تو آزمایش، چای، قهوه، آب گازدار و نوشیدنی ورزشی دقیقاً مثل آب بودن و شیر بهتر از آب نگه داشته شد (<span class="lat">Maughan 2016, AJCN</span>). ۴ فنجون قهوه در روز = آب (<span class="lat">Killer 2014</span>)، چای هم همین‌طور (<span class="lat">Ruxton 2011</span>). کل آب روزانه: زن‌ها ۲ لیتر، مردها ۲٫۵ لیتر، حدود یه پنجمش از غذا (<span class="lat">EFSA 2010</span>). روز تمرین بیشتر: اونقدر که وزنت بیشتر از ۲٪ کم نشه (<span class="lat">ACSM 2007</span>).'},
+  {k:'rec', o:'band', name:'کشش (عادت اضافه)', target:'۱۰ دقیقه',
+   fa:'۱۰ دقیقه کشش یا تحرک، جدا از جلسه‌ات.', en:'10 minutes of stretching or mobility, apart from your session.',
+   yes:['کشش، حرکات تحرک، یوگا، فوم رول','جلسه‌ی تحرک کتابخونه (خودش تیک می‌خوره)'],
+   no:['گرم‌کردن جلسه‌ات: اون مال خود جلسه‌ست.'],
+   ev:'بیشتر از ۵ دقیقه در هفته کشش، دامنه‌ی حرکت رو زیاد می‌کنه، و چند روز در هفته بهتر از یه روزه (<span class="lat">Thomas 2018</span>). ۱۰ دقیقه در روز خیلی بالاتر از این حداقله. فوم رول در بلندمدت مثل کشش جواب می‌ده (<span class="lat">Konrad 2024, Sports Med</span>). قول پیشگیری از آسیب نمی‌دیم (<span class="lat">Warneke 2025</span>). کشش‌های طولانی (۶۰ ثانیه یا بیشتر) درست قبل از بازی کمی از قدرت کم می‌کنن (<span class="lat">Behm 2016</span>).'},
+  {k:'hab', o:'wind', name:'تنفس (عادت اضافه)', target:'۱۰ دقیقه',
+   fa:'۱۰ دقیقه نفس آروم، نشسته یا دراز کشیده: حدود ۶ نفس در دقیقه، بازدم بلندتر از دم.', en:'10 minutes of slow breathing, sitting or lying down: about 6 breaths a minute, out longer than in.',
+   yes:['هر وقت روز','اپ مدیتیشن، اگه نفس آروم رو راهنمایی کنه','جلسه‌ی تنفس کتابخونه (خودش تیک می‌خوره)'],
+   no:['چند تا نفس عمیق وسط تمرین','مدیتیشن بدون تمرین نفس'],
+   ev:'نفس آروم ضربان و تغییرپذیری ضربان قلب رو به سمت آرامش می‌بره، هم تو یه جلسه هم با تمرین روزانه (<span class="lat">Laborde 2022</span>، ۲۲۳ مطالعه). ۵ تا ۷ نفس در دقیقه همه جواب دادن (<span class="lat">You 2024</span>، ورزشکارها). روزی ۵ دقیقه بازدم طولانی حال رو بهتر کرد (<span class="lat">Balban 2023</span>). از بینی بودن و قبل خواب بودن شواهدی نداره، برای همین از تعریف درشون آوردم.'},
+  {k:'pow', o:'pill', name:'مکمل (عادت اضافه)', target:'هر روز',
+   fa:'هرچی من یا دکترت گفتیم، همون مقدار.', en:'What I or your doctor told you to take, in that amount.',
+   yes:['مثلاً کراتین ۳ تا ۵ گرم، اگه بهت گفتم','ویتامین دی، اگه آزمایشت پایین بوده'],
+   no:['چیزی که خودت از اینترنت یا باشگاه گرفتی'],
+   young:'زیر ۱۸ سال: فقط چیزی که دکترت داده. این عادت بهت پیشنهاد هم نمی‌شه (همین الان همین‌طوره).',
+   ev:'کراتین قوی‌ترین شواهد رو داره: روزی ۳ تا ۵ گرم، ایمن (<span class="lat">ISSN, Kreider 2017</span>). مکمل‌ها سهم کوچیکی دارن و خطر آلودگی و دوپینگ هست (<span class="lat">IOC, Maughan 2018</span>). امگا ۳ شواهدش ضعیفه (<span class="lat">Philpott 2019</span>). برای نوجوون‌ها: اول غذا، نه مکمل (<span class="lat">SDA, Desbrow 2014</span>).'}
+];
+window.QS_DATA = [
+  {q:'کجا نشونش بدیم؟', a:['الف · یه خط زیر هر عادت','ب · کارت موقع ثبت','ج · یه صفحه برای همه'], pick:1,
+   why:'جواب جاییه که سؤال پیش میاد، و خونه شلوغ نمی‌شه. «الف» با «متن کمتر، رنگ بیشتر» نمی‌خونه.'},
+  {q:'کی برسه؟', a:['همین الان، تو اپ فعلی','با طراحی جدید','کلمه‌ها الان، کارت با طراحی جدید'], pick:2,
+   why:'تعریف‌ها همین امروز روی صفحه‌ی عادت‌ها و صفحه‌ی شروع عادت‌ها میان، بدون دکمه‌ی تازه. کارت «ب» با مرحله‌ی خونه‌ی طراحی جدید ساخته می‌شه، همون‌جا که کاشی‌ها ساخته می‌شن، تا یه کارت رو دو بار با دو ظاهر نسازیم.'},
+  {q:'خواب: چرت حساب بشه؟', a:['آره، اضافه‌اش کنن','نه، فقط خواب شب'], pick:0, why:'تو مطالعه‌ی تنیس، چرت جزو همون ۹ ساعت حساب شد، و چرت حتی بعد از شب کوتاه کمک کرد. خواب کل ۲۴ ساعت، با چرت، برای بازیکن ساده‌تره.'},
+  {q:'آب: چای و قهوه حساب بشه؟', a:['آره، هر نوشیدنی بی‌قند','فقط آب','آب، شیر و دوغ'], pick:0,
+   why:'تو آزمایش‌ها چای و قهوه مثل آب بودن. اگه نشمریم، بازیکنی که روزی ۶ استکان چای می‌خوره یا تیک نمی‌زنه یا راست نمی‌گه.'},
+  {q:'کشش: گرم‌کردن جلسه حساب بشه؟', a:['نه، جدا از جلسه','آره'], pick:0,
+   why:'گرم‌کردن مال جلسه‌ست و جلسه XP خودش رو می‌ده. وگرنه هر روز تمرین یه کار دو بار پول می‌گیره.'},
+  {q:'مکمل برای بزرگسال‌ها: لیست بمونه؟', a:['«هرچی من یا دکترت گفتیم»','لیست بمونه: ویتامین دی · کراتین · امگا ۳'], pick:0,
+   why:'لیست فعلی مثل نسخه برای همه‌ست: ویتامین دی بدون آزمایش، امگا ۳ با شواهد ضعیف.'},
+  {q:'پروتئین: «نون و پنیر» و «برنج با خورش کم‌گوشت» رو بگیم حساب نمی‌شه؟', a:['آره، همینا','نه، یه چیز دیگه بگو'], pick:0,
+   why:'صبحونه‌ی معمول ایرانی بیشترین سردرگمیه: ۳۰ گرم پنیر فقط ۴ گرم پروتئین داره.'},
+  {q:'فارسی‌ها «تو» باشن یا «شما»؟', a:['«تو»، مثل بقیه‌ی لیست عادت‌ها','«شما»'], pick:0,
+   why:'لیست عادت‌ها «تو» ـه («جلسه‌ات رو تموم کن»)، و قانون خودت اینه که خط تازه تو لیست «تو» همون «تو» می‌مونه.'}
+];
+window.SEEN_DATA = [
+  'دو خط زیر ۱۶ سال که دیروز اضافه شدن («در سن شما ۹ ساعت بهتر است»، «فقط چیزی که پزشک‌تان داده») «شما» ـن، وسط لیستی که «تو» ـه. پیشنهاد: «تو» بشن.',
+  'خط مکمل الان «ویتامین دی · کراتین · امگا ۳» ـه: برای بزرگسال مثل نسخه‌ی همه‌گیره.',
+  'هیچ‌جا نگفته خواب دیشب مال امروزه یا دیروز.',
+  'صفحه‌ی شروع عادت‌ها (اولین قرار با بازیکن) فقط می‌گه «۸ لیوان»، بدون اندازه‌ی لیوان.',
+  'کسی که سر تنیس ساعتش دستشه، قدم‌های زمین دو بار حساب می‌شه: یه بار ساعت، یه بار «اضافه کردن فعالیت». سقفش هدف روزه، پس XP اضافه نمی‌ده، فقط عدد بزرگ‌تر نشون داده می‌شه. فعلاً دست نمی‌زنم.',
+  'زیر ۱۸ سال «پودر پروتئین» نباید مثال باشه، چون مکمله: تو تعریف بالا براشون حذف شده.',
+  'خط تنفس الان «از راه بینی، آروم، قبل خواب» ـه. برای بینی و قبل خواب شواهدی پیدا نشد، فقط برای آروم بودن.'
+];
+</script>
+<script>
+{
+const OB = {
+  drop:'<svg viewBox="0 0 40 40" width="W" height="W"><defs><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ED8FF"/><stop offset="1" stop-color="#1E9BE8"/></linearGradient></defs><path d="M20 4C14 13 9 19 9 25a11 11 0 0 0 22 0c0-6-5-12-11-21z" fill="url(#gd)"/><ellipse cx="15.5" cy="24" rx="2.6" ry="4.5" fill="#fff" opacity=".7"/></svg>',
+  moon:'<svg viewBox="0 0 40 40" width="W" height="W"><defs><linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9C8FF"/><stop offset="1" stop-color="#8A5CF0"/></linearGradient></defs><path d="M26 5a15 15 0 1 0 9 22A12 12 0 0 1 26 5z" fill="url(#gm)"/><circle cx="14" cy="16" r="2" fill="#fff" opacity=".6"/></svg>',
+  egg:'<svg viewBox="0 0 40 40" width="W" height="W"><defs><linearGradient id="ge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE3EE"/><stop offset="1" stop-color="#F06BA4"/></linearGradient></defs><path d="M20 4c-7 0-12 11-12 19a12 12 0 0 0 24 0c0-8-5-19-12-19z" fill="url(#ge)"/><ellipse cx="15" cy="17" rx="2.5" ry="4" fill="#fff" opacity=".7"/></svg>',
+  shoe:'<svg viewBox="0 0 40 40" width="W" height="W"><defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD0A3"/><stop offset="1" stop-color="#F57F2A"/></linearGradient></defs><path d="M5 26c0-6 2-12 6-13l5 4c3 2 7 3 11 4 5 1 8 3 8 6v2H5z" fill="url(#gs)"/><rect x="5" y="28" width="30" height="5" rx="2.5" fill="#fff" opacity=".85"/></svg>',
+  bell:'<svg viewBox="0 0 40 40" width="W" height="W"><defs><linearGradient id="gk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C5C9FF"/><stop offset="1" stop-color="#5B5BFF"/></linearGradient></defs><path d="M13 14a7 7 0 0 1 14 0" fill="none" stroke="#5B5BFF" stroke-width="4"/><circle cx="20" cy="25" r="11" fill="url(#gk)"/><ellipse cx="16" cy="21" rx="3" ry="2" fill="#fff" opacity=".6"/></svg>',
+  band:'<svg viewBox="0 0 40 40" width="W" height="W"><defs><linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E7D8FF"/><stop offset="1" stop-color="#9A62F0"/></linearGradient></defs><ellipse cx="20" cy="20" rx="14" ry="9" fill="none" stroke="url(#gb)" stroke-width="6" transform="rotate(-25 20 20)"/></svg>',
+  wind:'<svg viewBox="0 0 40 40" width="W" height="W"><g fill="none" stroke="#1E9BE8" stroke-width="3.5" stroke-linecap="round"><path d="M6 15h19a5 5 0 1 0-5-5"/><path d="M6 23h24a5 5 0 1 1-5 5"/><path d="M6 31h11"/></g></svg>',
+  pill:'<svg viewBox="0 0 40 40" width="W" height="W"><g transform="rotate(-35 20 20)"><rect x="6" y="13" width="28" height="14" rx="7" fill="#FFB870"/><path d="M20 13h7a7 7 0 0 1 0 14h-7z" fill="#F57F2A"/><rect x="10" y="16" width="7" height="3" rx="1.5" fill="#fff" opacity=".7"/></g></svg>'
+};
+const ob = (k, w) => OB[k].replace(/W/g, w);
+const PIC = {
+  glass:'<svg viewBox="0 0 24 28" width="20" height="24"><path d="M4 3h16l-2 22H6z" fill="#9ED8FF" stroke="#1E9BE8" stroke-width="1.5"/><path d="M5 9h14" stroke="#1E9BE8" stroke-width="1"/></svg>',
+  bottle:'<svg viewBox="0 0 24 34" width="18" height="26"><path d="M9 2h6v5l3 4v20H6V11l3-4z" fill="#9ED8FF" stroke="#1E9BE8" stroke-width="1.5"/></svg>',
+  ist:'<svg viewBox="0 0 34 28" width="28" height="22"><g fill="#E8A35E" stroke="#B4460C" stroke-width="1.3"><path d="M3 5h10c0 4-2 6-2 9s2 4 2 8H3c0-4 2-5 2-8S3 9 3 5z"/><path d="M19 5h10c0 4-2 6-2 9s2 4 2 8H19c0-4 2-5 2-8s-2-5-2-9z"/></g></svg>'
+};
+
+const PHONES = [
+  {key:'a', title:'الف · یه خط زیر هر عادت', pick:false, pros:['صفر لمس: همیشه جلوی چشمه.'], cons:['کاشی‌ها شلوغ می‌شن: سه تا تو یه ردیف جای جمله ندارن.','دقیقاً برعکس «متن کمتر، رنگ بیشتر».'], screen:() => home(true)},
+  {key:'b', title:'ب · کارت «چی حساب می‌شه» وقتی عادت رو باز می‌کنی', pick:true, pros:['جواب همون جاییه که سؤال پیش میاد: موقع ثبت.','با عکس به جای جمله: لیوان، بطری، استکان.','صفحه‌ی خونه همون‌قدر تمیز می‌مونه. + روی کاشی هنوز با یه لمس یکی اضافه می‌کنه.'], cons:['کسی که فقط + می‌زنه شاید هیچ‌وقت نبینه. برای همین تعریف‌ها رو صفحه‌ی شروع عادت‌ها هم یه بار میان.'], screen:sheetScreen},
+  {key:'c', title:'ج · یه صفحه برای همه', pick:false, pros:['همه یه‌جا، راحت برای روز اول و برای فرستادن.'], cons:['دور از لحظه‌ی ثبت: کمتر کسی بازش می‌کنه.','یه صفحه‌ی متنی دیگه.'], screen:pageScreen}
+];
+const TILES = [
+  {k:'str', o:'bell', num:'✓', name:'جلسه', done:true, rule:'هر جلسه که «تموم» بزنی'},
+  {k:'pow', o:'shoe', num:'7,200', of:'/10k', name:'قدم', n:7, rule:'عدد کل روز گوشی یا ساعت'},
+  {k:'rec', o:'moon', num:'✓', name:'خواب', done:true, rule:'ساعت خواب، نه ساعت تخت'},
+  {k:'cond', o:'egg', num:'2', of:'/3', name:'پروتئین', n:6, rule:'یه کف دست تو هر وعده'},
+  {k:'hab', o:'drop', num:'6', of:'/8', name:'آب', n:7, rule:'لیوان ۲۵۰ میلی · چای هم'}
+];
+function tile(t, withRule) {
+  const pips = t.done ? '' : '<span class="pips">' + Array.from({length:8}, (_, i) => '<i class="' + (i < t.n ? 'on' : '') + '"></i>').join('') + '</span>';
+  return '<div class="tile k-' + t.k + '">' + (t.done ? '<span class="tk">✓</span>' : '') + ob(t.o, 32) +
+    '<span class="num">' + (t.done ? 'تموم' : t.num + '<em>' + t.of + '</em>') + '</span><small>' + t.name + '</small>' +
+    (withRule ? '<span class="rule">' + t.rule + '</span>' : pips) + (t.done ? '' : '<span class="plus">+</span>') + '</div>';
+}
+function homeCard(withRule, link) {
+  return '<div class="card"><div class="ctop"><span><b>۳ از ۵</b><small>پروتئین و آب مونده</small></span>' +
+    (link ? '<span class="link">چی حساب می‌شه؟ ›</span>' : '<span class="lvl"><i>12</i></span>') + '</div>' +
+    '<div class="grid3">' + TILES.map(t => tile(t, withRule)).join('') + '<div class="tile add">+<br>عادت خودت</div></div></div>';
+}
+function home(withRule) {
+  return '<div class="scr"><div class="hdr"></div><div class="hi">امروز</div>' + homeCard(withRule, false) + '</div>';
+}
+function sheetScreen() {
+  return '<div class="scr"><div class="hdr"></div><div class="hi">امروز</div>' + homeCard(false, false) + '<div class="dim"></div>' +
+    '<div class="sheet k-hab"><div class="handle"></div><div class="shead"><span class="ob" style="width:42px;height:42px">' + ob('drop', 26) + '</span><b>آب امروز</b></div>' +
+    '<div class="stepper"><i>−</i><b>6</b><i>+</i></div>' +
+    '<div class="counts"><h4>چی حساب می‌شه؟</h4><div class="chips">' +
+    '<span class="chip">' + PIC.glass + 'یه لیوان = ۲۵۰ میلی</span><span class="chip">' + PIC.bottle + 'بطری نیم‌لیتری = ۲</span><span class="chip">' + PIC.ist + '۲ استکان چای = ۱</span></div>' +
+    '<div class="yes">آب، چای، قهوه، شیر، دوغ</div><div class="no">نوشابه، آبمیوه، انرژی‌زا</div></div>' +
+    '<div class="go">ثبت</div></div></div>';
+}
+function pageScreen() {
+  const rows = [
+    ['hab','drop','آب','یه لیوان ۲۵۰ میلیه. آب، چای، قهوه، شیر و دوغ حساب می‌شن. نوشابه و آبمیوه نه.'],
+    ['cond','egg','پروتئین','هر وعده یه کف دست مرغ، گوشت یا ماهی، یا ۳ تا ۴ تخم‌مرغ، یا یه کاسه ماست یونانی.'],
+    ['rec','moon','خواب','ساعت‌هایی که واقعاً خوابیدی. خواب دیشب مال امروزه. چرت هم اضافه می‌شه.'],
+    ['pow','shoe','قدم','عدد کل روز گوشی یا ساعتت. ورزش رو با «اضافه کردن فعالیت» بزن.']
+  ];
+  return '<div class="scr"><div class="hdr sky"></div><div class="hi">‹ چی حساب می‌شه؟</div>' +
+    rows.map(r => '<div class="pagehab k-' + r[0] + '"><div class="row"><span class="ob" style="width:36px;height:36px">' + ob(r[1], 22) + '</span><b>' + r[2] + '</b></div><p>' + r[3] + '</p></div>').join('') + '</div>';
+}
+document.getElementById('phones').innerHTML = PHONES.map(p =>
+  '<div class="opt' + (p.pick ? ' is-pick' : '') + '"><div class="opt-h"><b>' + p.title + '</b>' + (p.pick ? '<span class="tag pick">پیشنهاد من</span>' : '') + '</div>' +
+  '<div class="phone">' + p.screen() + '</div>' +
+  '<ul class="pros">' + p.pros.map(x => '<li>' + x + '</li>').join('') + p.cons.map(x => '<li style="color:var(--sub)">' + x + '</li>').join('') + '</ul></div>').join('');
+
+const HABS = window.HABS_DATA || [];
+document.getElementById('habs').innerHTML = HABS.map(h =>
+  '<article class="hab k-' + h.k + '"><div class="hab-h"><span class="ob">' + ob(h.o, 32) + '</span><span><b>' + h.name + '</b><small>' + h.target + '</small></span></div>' +
+  '<p class="rule-fa">' + h.fa + '</p><p class="rule-en lat">' + h.en + '</p>' +
+  h.yes.map(x => '<div class="yes">' + x + '</div>').join('') + h.no.map(x => '<div class="no">' + x + '</div>').join('') +
+  (h.young ? '<div class="young">' + h.young + '</div>' : '') +
+  '<div class="ev">' + h.ev + '</div></article>').join('');
+
+const QS = window.QS_DATA || [];
+document.getElementById('qs').innerHTML = QS.map(q =>
+  '<div class="q"><b>' + q.q + '</b><div class="ans">' + q.a.map((x, i) => '<span class="' + (i === q.pick ? 'pick' : '') + '">' + x + '</span>').join('') + '</div><p>' + q.why + '</p></div>').join('');
+document.getElementById('seen').innerHTML = (window.SEEN_DATA || []).map(x => '<li>' + x + '</li>').join('');
+}
+</script>
+</body>
+</html>

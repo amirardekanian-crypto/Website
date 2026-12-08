@@ -104,9 +104,56 @@
     { id:'fuel', core:true,     name:'🍗 3 protein meals', short:'Protein', code:'FU', kind:'count', target:3,     unit:'meals',   goal:'3 meals, protein in each',       source:'Manual' },
     { id:'water', core:true,    name:'💧 Drink 8 glasses', short:'Water',     code:'WA', kind:'count', target:8,     unit:'glasses', goal:'8 glasses',                      source:'Manual' },
     { id:'mobility', name:'🧘 Stretch 10 minutes', short:'Mobility',  code:'MO', kind:'check', target:1,     unit:'session', goal:'Hips, ankles, T-spine',          source:'Manual' },
-    { id:'breathe',  name:'💨 Breathe 10 minutes', short:'Breathe',  code:'BR', kind:'check', target:1,     unit:'session', goal:'Nasal, slow, before bed',        source:'Manual' },
-    { id:'supps',    name:'💊 Take your supplements', short:'Supps', code:'SU', kind:'check', target:1,   unit:'dose',    goal:'Vitamin D · creatine · omega-3',  source:'Manual' }
+    { id:'breathe',  name:'💨 Breathe 10 minutes', short:'Breathe',  code:'BR', kind:'check', target:1,     unit:'session', goal:'Slow, about 6 breaths a minute',  source:'Manual' },
+    { id:'supps',    name:'💊 Take your supplements', short:'Supps', code:'SU', kind:'check', target:1,   unit:'dose',    goal:'What Amir or your doctor said',  source:'Manual' }
   ];
+
+  // ── WHAT COUNTS (2026-12-08, Amir: "im ok with your picks") ─────────────────
+  // Athletes could not tell what counts as a glass, a protein meal or a night's
+  // sleep: the only words were `goal`. Each habit now says it, ONCE, here, and
+  // every screen reads it (the habits page and the start screen today; the
+  // redesign's habit sheet, direction b of the board, when it is built). The
+  // targets did NOT change: XP, the perfect day and every achievement read the
+  // target, and a change there is forward only (D20). Only the meaning is written.
+  //   line  one sentence: what one of it is
+  //   yes   what counts            no   what does not
+  //   u18 / u16  replace a field for a younger athlete (program.html picks by
+  //   age, athleteUnder()): no supplement, protein shake or coffee is suggested
+  //   to the young (trust fix 5).
+  // Evidence and the three directions: Content/habits-what-counts/board.html.
+  // Farsi: scripts/i18n/fa/54-what-counts.json (the habit list's تو).
+  const COUNTS = {
+    strength: { line: 'Any session in your programme, once you press Done.',
+      yes: ['Stopped early? It still counts.', 'A Library workout that ticks your Session habit.'],
+      no:  ['Tennis and padel: use Add activity. They add to your steps.'] },
+    steps:    { line: 'The whole day’s number on your phone or watch.',
+      yes: ['Every step today, morning to night.', 'Tennis, padel or any sport: use Add activity, and it adds its own steps.'],
+      no:  ['Typing your sport in as steps. It would count twice.'] },
+    sleep:    { line: 'The hours you actually slept, not the hours in bed.',
+      yes: ['Last night’s sleep goes on today.', 'Add today’s nap.', 'Use your watch’s number, or your best guess.'],
+      no:  ['Time awake in bed, or on your phone.'],
+      u16: { yes: ['Last night’s sleep goes on today.', 'Add today’s nap.', 'Use your watch’s number, or your best guess.', 'At your age, aim for 9 hours. 7.5 ticks it.'] } },
+    fuel:     { line: 'A meal with a palm-sized serving of protein: about 20 g or more.',
+      yes: ['A palm of chicken, meat or fish', '4 eggs', 'A bowl of Greek yoghurt (200 g)', 'A protein shake', 'A snack counts if it has as much.'],
+      no:  ['Bread and cheese on its own', 'Rice with a stew that has little meat'],
+      u18: { yes: ['A palm of chicken, meat or fish', '4 eggs', 'A bowl of Greek yoghurt (200 g)', 'A snack counts if it has as much.'] } },
+    water:    { line: 'A glass is 250 ml. 8 glasses is 2 litres.',
+      yes: ['Water, tea, coffee, milk, sparkling water', 'A 500 ml bottle is 2. Two small cups of tea are 1.', 'A sports drink at training'],
+      no:  ['Soft drinks, juice, energy drinks. They have water, but too much sugar.'],
+      u16: { yes: ['Water, milk, a little tea', 'A 500 ml bottle is 2. Two small cups of tea are 1.', 'A sports drink at training'],
+             no:  ['Coffee and energy drinks', 'Soft drinks and juice. They have water, but too much sugar.'] } },
+    mobility: { line: '10 minutes of stretching or mobility, apart from your session.',
+      yes: ['Stretching, mobility drills, yoga, foam rolling', 'A Library mobility session (it ticks itself)'],
+      no:  ['Your session’s warm-up. That belongs to the session.'] },
+    breathe:  { line: '10 minutes of slow breathing, sitting or lying down: about 6 breaths a minute, out longer than in.',
+      yes: ['Any time of day', 'A meditation app, if it guides slow breathing', 'A Library breathing session (it ticks itself)'],
+      no:  ['A few deep breaths during training', 'Meditation with no breathing practice'] },
+    supps:    { line: 'What Amir or your doctor told you to take, in that amount.',
+      yes: ['Creatine, 3 to 5 g, if Amir told you to', 'Vitamin D, if a blood test showed it low'],
+      no:  ['Something you picked up online or at the gym'],
+      u18: { line: 'Only what your doctor gave you.', yes: [], no: ['Anything your doctor did not give you'] } }
+  };
+  HABITS.forEach(h => { if (COUNTS[h.id]) h.counts = COUNTS[h.id]; });
 
   const HABIT_HUES = {
     strength: ['#6C5CE7', '#EFECFB'],
@@ -432,7 +479,7 @@
   root.AAHabits = {
     bind: habitsCoreBind,
     // the catalogue
-    HABITS: HABITS, XP_RULES: XP_RULES, MAX_CUSTOM: MAX_CUSTOM, BACKFILL_DAYS: BACKFILL_DAYS, PERFECT_SKIPS_SESSION_FROM: PERFECT_SKIPS_SESSION_FROM,
+    HABITS: HABITS, COUNTS: COUNTS, XP_RULES: XP_RULES, MAX_CUSTOM: MAX_CUSTOM, BACKFILL_DAYS: BACKFILL_DAYS, PERFECT_SKIPS_SESSION_FROM: PERFECT_SKIPS_SESSION_FROM,
     all: allHabits, byId: habitById, live: live, addOns: addOnHabits, off: offHabits,
     shortName: shortName, splitEmoji: splitEmoji, hue: habitHue, lockedOnToday: lockedOnToday,
     customCount: customCount, customRoom: customRoom,

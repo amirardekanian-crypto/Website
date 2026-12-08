@@ -1,8 +1,8 @@
 # The athlete app (`program.html`) — how its programme features work
 
-Moved out of `CLAUDE.md` on 2026-09-26: the full account of what was built, why, the traps (`CLAUDE.md` keeps one tripwire per thing). Data shapes: `SCHEMA.md`; coaching rules: `.claude/COACHING-PRINCIPLES.md`. Athlete ids are plain descriptions (the repo is public).
+Moved out of `CLAUDE.md` on 2026-09-26: what was built, why, and the traps. Data shapes: `SCHEMA.md`; coaching rules: `.claude/COACHING-PRINCIPLES.md`. Athlete ids are plain descriptions (the repo is public).
 
-**This file is the index now.** Every word it ever had is still here, one file per section. Open the one you need. The rules that must never break are in [`docs/rules/`](docs/README.md).
+**This file is the index now.** Every word it ever had is still here, one file per section. The rules that must never break are in [`docs/rules/`](docs/README.md).
 
 ## The sections — open the one you need, never the whole reference
 
@@ -81,7 +81,8 @@ Moved out of `CLAUDE.md` on 2026-09-26: the full account of what was built, why,
 | 71 | [📴 The course on the phone](docs/ref/program-app/71-course-offline.md) | 5 KB |
 | 72 | [Course buyer: run, 85%](docs/ref/program-app/72-course-buyers.md) | 5 KB |
 | 73 | [Course master](docs/ref/program-app/73-course-master.md) | 4 KB |
+| 74 | [What counts](docs/ref/program-app/74-what-counts.md) | 3 KB |
 
 ---
 
-*72 sections. A reference written "`PROGRAM-APP.md` → *Section*" is the row with that name.*
+*73 sections. A reference written "`PROGRAM-APP.md` → *Section*" is the row with that name.*

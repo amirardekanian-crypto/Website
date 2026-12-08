@@ -2,6 +2,32 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-08-habits-what-counts",
+      "at": "2026-12-08T13:00:00Z",
+      "en": {
+        "title": "Every habit now says what counts",
+        "items": [
+          "Tap › on your habits card to open Daily habits. Each habit says what counts and what doesn't.",
+          "A glass of water is 250 ml. Tea and milk count too.",
+          "A protein meal is a palm of chicken, meat or fish, or 4 eggs. Bread and cheese on its own doesn't count.",
+          "Sleep is the hours you actually slept. Last night's sleep goes on today, and a nap counts.",
+          "Your targets and your XP stay the same."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "حالا هر عادت می‌گه چی حساب می‌شه",
+        "items": [
+          "روی «›» کارت عادت‌هات بزن تا «عادت‌های روزانه» باز بشه. هر عادت می‌گه چی حساب می‌شه و چی نه.",
+          "هر لیوان آب ۲۵۰ میلیه. چای، شیر و دوغ هم حساب می‌شن.",
+          "وعدهٔ پروتئین یعنی یه کف دست مرغ، گوشت یا ماهی، یا ۴ تا تخم‌مرغ. نون و پنیر خالی حساب نمی‌شه.",
+          "خواب یعنی ساعت‌هایی که واقعاً خوابیدی. خواب دیشب برای امروز ثبت می‌شه، چرت هم حساب می‌شه.",
+          "هدف‌ها و XPت همون می‌مونه."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-08-library-tidied",
       "at": "2026-12-08T10:00:00Z",
       "en": {
