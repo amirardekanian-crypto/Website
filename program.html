@@ -193,7 +193,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=85"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=86"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -2450,101 +2450,115 @@
     cursor: pointer;
   }
   .wt-save, .ex-1rm-save { font-size: var(--fs-body); }   /* they were Space Mono at the label size */
-  /* ══ COACH IN THE CENTRE COURT LOOK (2026-10-13) ═══════════════════════════════════════════════════════════════════════════
-     Amir, 2026-10-13: "continue until everything has a consistent design". The Coach tab (#screen-notes) wears Progress's and Home's
-     look: a header like Progress's (● YOUR COACH, COACH AMIR as the 44 px title, one mono line) · the WhatsApp panel, the screen's ONE
-     green thing (--hero, his photo graded in on the right the way Next up grades its photo, the cover's light-ring button, his
-     signature and photo at the foot as the week note signs; the whole panel is ONE <a>, and its button is a <span> inside it) · the
-     number as plain selectable mono text · Notes from Amir as fold rows on the paper with a hairline between (button.cn-row,
-     aria-expanded, one open at a time: renderNotes(), toggleCoachNote()) · How the app works as one door row (.hrow, Home's look).
-     Colours are the app's ONE shared set (declared on body, top of this sheet): no token is declared here. The gutter is --g.
-     It sits before CENTRE COURT and touches nothing of the day; the help sheet's guide cards keep .note-card. */
-
-  /* 1. The header: Progress's (.prog-eyebrow and .prog-title are global), and one mono line under the title. */
-  .coach-head { margin: 14px var(--g) 22px; }
-  .coach-role { margin: 12px 0 0; font: 400 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: 1.5px; text-transform: uppercase; color: var(--grey); }
-
-  /* 2. The panel: --hero, 16 px corners, inside the gutter. His photo (a square portrait on a dark grey wall) is graded into the green
-     on the right (luminosity at .7, masked from the left), under a scrim that ends on the cover's last colour; the words sit on the
-     left, clear of his face. One link: no part of it is a second control. */
-  .coach-panel { position: relative; isolation: isolate; display: block; overflow: hidden; margin: 0 var(--g); border-radius: 16px; background: var(--hero);
-    color: #fff; text-decoration: none; }
-  .coach-panel:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .coach-panel-img { position: absolute; z-index: 0; top: 0; right: 0; bottom: 0; width: 64%; height: 100%; object-fit: cover; object-position: 50% 14%;
-    background: transparent; mix-blend-mode: luminosity; opacity: .5; pointer-events: none;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.2) 28%, #000 70%);
-            mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.2) 28%, #000 70%); }
-  .coach-panel-scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    background: linear-gradient(180deg, transparent 30%, var(--hero-end-a) 78%, var(--hero-end) 100%); }
-  .coach-panel-body { position: relative; z-index: 2; display: block; padding: 26px var(--g) 16px; }
-  .coach-panel-eye { display: flex; align-items: flex-start; gap: 8px; max-width: 250px; font: 700 var(--fs-label)/1.3 'Space Mono', monospace;
-    letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,.84); text-wrap: balance; }
-  .coach-panel-eye::before { content: ''; flex: none; width: 7px; height: 7px; margin-top: 3px; border-radius: 50%; background: var(--k-hab-f); }
-  .coach-panel-title { display: block; max-width: 300px; margin: 12px 0 0;
-    font: 900 clamp(28px, 8.4vw, 36px)/.96 'Barlow Condensed', 'AA Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif-condensed, sans-serif;   /* display: the panel's title, 28 to 36 px as Next up's */
-    letter-spacing: .3px; text-transform: uppercase; color: #fff; text-wrap: balance; overflow-wrap: normal; word-break: normal; hyphens: manual; }
-  .coach-panel-line { display: block; max-width: 300px; margin: 12px 0 0; font: 500 var(--fs-body)/1.4 'Barlow', sans-serif; color: rgba(255,255,255,.9); text-wrap: pretty; }
-  /* the button: the cover's Start (the lighter green and a light ring), the full width of the panel's text. Green, never clay. */
-  .coach-panel-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; margin-top: 20px; padding: 0 14px; border-radius: 8px;
-    color: #fff; background: var(--tile-on-green); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), 0 10px 22px -10px rgba(0,0,0,.6);
-    font: 700 var(--fs-lead)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; transition: transform 0.1s; }
-  .coach-panel-btn svg { flex: none; width: 20px; height: 20px; }
-  .coach-panel:active .coach-panel-btn { transform: scale(0.98); }
-  /* the sign-off, as the week note and the finished band sign: his signature in white on the left, his photo on the right, a faint line above */
-  .coach-panel-by { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.16); color: #fff; }
-  .coach-panel-by .wn-sig { width: 104px; height: 37px; margin: 0; color: #fff; }
-
-  /* 3. The number: plain mono text under the panel, one tap selects it whole so it can be copied. */
-  .coach-num { margin: 12px var(--g) 0; font: 400 var(--fs-body)/1.3 'Space Mono', monospace; letter-spacing: .5px; color: var(--grey); -webkit-user-select: all; user-select: all; }
-
-  /* 4. Notes from Amir: the section title is Progress's (.prog-sec: 15 px condensed capitals in green with a hairline to the edge), then a
-     fold row per note on the paper. A hairline between rows, none above the first. The icon is a 22 px green line icon, the title Barlow 600,
-     the date mono grey, the chevron the app's one ⌄ (it turns when open). Open, the note's body sits on the paper under the row. */
-  #screen-notes .prog-sec { display: flex; align-items: center; gap: 12px; margin: 26px 0 12px; padding-left: var(--g); font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif;
-    letter-spacing: .08em; text-transform: uppercase; color: var(--green-ink); }
-  #screen-notes .prog-sec::after { content: ''; flex: 1; height: 1px; background: var(--hair); }
-  .cn-list { margin: 0 var(--g); }
-  .cn-item + .cn-item { border-top: 1px solid var(--hair); }
-  .cn-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 12px 0; border: 0; border-radius: 0; background: transparent; color: var(--ink);
-    text-align: left; cursor: pointer; }
-  .cn-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-  .cn-row:active { background: var(--tint); }
-  .cn-ic { flex: none; display: inline-flex; width: 22px; height: 22px; color: var(--green-ink); }
-  .cn-ic svg { width: 22px; height: 22px; }
-  .cn-main { flex: 1; min-width: 0; display: block; }
-  .cn-title { display: block; font: 600 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); text-wrap: balance; }
-  /* one of his short lines (Courtside's "From Amir"): the whole line, nothing to unfold (2026-10-25, moved here from Your moments) */
-  .cn-flat { cursor: default; }
-  .cn-say { display: block; font: 500 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--ink); }
-  .cn-line.is-new .cn-flat { background: var(--tint); border-radius: 10px; }
-  .cn-date { display: block; margin-top: 4px; font: 400 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1px; color: var(--grey); }
-  .cn-chev { flex: none; width: 18px; height: 18px; background: var(--grey); transition: transform .2s ease;
+  /* ══ THE COACH TAB, REDESIGN STAGE 5 (Amir, 2026-12-08; Content/redesign/02-build-rules.md §3 The Coach tab, messages direction b) ══════════
+     Amir's one thread. Top to bottom: the header (his photo, "Your coach", "Amir"; a tap or a pull-down shows the WhatsApp card) · the thread,
+     newest at the bottom, everything he said in black bubbles (--voice, as Home's week note) with the day between · Amir's playbook, one white
+     card per note that keeps (its object, title, one line, when it shows, a dot while new) · How the app works and the Mailbag door · one black
+     Reply on WhatsApp. White cards on the paper with --sh, nothing under 12 px (the --fs-* tokens), spacing 4 · 8 · 12 · 16 · 24, logical
+     properties throughout so Farsi mirrors without a rule of its own. renderNotes() draws it. The note's own sheet keeps .cn-body / .pc-body. */
+  #screen-notes { padding-bottom: 8px; }
+  .coach-head { display: flex; align-items: center; gap: 12px; margin: 0; padding: 16px 72px 8px var(--g); }
+  html[dir="rtl"] .coach-head, html.is-fa .coach-head { padding: 16px var(--g) 8px 72px; }
+  .coach-who { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; text-align: start; cursor: pointer; font: inherit; }
+  .coach-who:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 28px; }
+  .ck-av { position: relative; flex: none; display: block; width: 56px; height: 56px; overflow: hidden; border-radius: 50%; background: var(--voice); box-shadow: inset 0 0 0 1.5px var(--hair); }
+  .ck-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+  .coach-hn { display: grid; gap: 2px; min-width: 0; }
+  .coach-hn small { font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .coach-hn b { font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; letter-spacing: -.01em; color: var(--ink); }
+  .coach-pull { flex: none; width: 18px; height: 18px; background: var(--grey); transition: transform .2s ease;
     -webkit-mask: var(--chev-down) center / 18px no-repeat; mask: var(--chev-down) center / 18px no-repeat; }
-  .cn-row[aria-expanded="true"] .cn-chev { transform: rotate(180deg); }
-  .cn-body { padding: 0 0 20px 36px; font: 400 var(--fs-body)/1.65 'Barlow', sans-serif; color: var(--ink); }
-  .cn-body[hidden] { display: none; }
+  .coach-who[aria-expanded="true"] .coach-pull { transform: rotate(180deg); }
+  /* the WhatsApp card: shown by a pull-down or a tap on the header, and open from the start when there is no thread yet */
+  .ck-wa { display: grid; gap: 12px; margin: 8px var(--g) 0; padding: 20px 16px 8px; border-radius: 20px; background: var(--voice); color: var(--voice-ink); }
+  .ck-wa[hidden] { display: none; }
+  .ck-wa h2 { margin: 0; font: 700 var(--fs-lead)/1.25 'Barlow', sans-serif; text-wrap: balance; }
+  .ck-wa p { margin: 0; font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; opacity: .86; text-wrap: pretty; }
+  .ck-wa-go { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 24px; background: var(--voice-ink); color: var(--voice); text-decoration: none; font: 700 var(--fs-body)/1 'Barlow', sans-serif; }
+  .ck-wa-go svg { flex: none; width: 20px; height: 20px; }
+  .ck-wa-go:focus-visible, .ck-wa-cp:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .ck-wa-cp { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; font: 600 var(--fs-small)/1 'Barlow', sans-serif; }
+  .ck-wa-cp svg { flex: none; width: 16px; height: 16px; }
+  /* the thread */
+  .ck-thread { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 8px var(--g) 0; }
+  .ck-day { align-self: center; margin: 16px 0 4px; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .ck-thread > .ck-day:first-child { margin-top: 8px; }
+  .ck-b { align-self: flex-start; max-width: 88%; margin: 0; padding: 12px 16px; border: 0; border-radius: 20px; border-end-start-radius: 6px; background: var(--voice); color: var(--voice-ink);
+    font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; text-align: start; text-wrap: pretty; overflow-wrap: anywhere; }
+  button.ck-b { cursor: pointer; }
+  .ck-b:focus-visible, .ck-news:focus-visible, .ck-pb:focus-visible, .ck-row:focus-visible, .ck-pic-b:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .ck-b small { display: block; margin-bottom: 4px; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; opacity: .72; }
+  .ck-b.is-new { box-shadow: 0 0 0 3px color-mix(in srgb, var(--look) 55%, transparent); }
+  .ck-me { align-self: flex-end; border-radius: 20px; border-end-start-radius: 20px; border-end-end-radius: 6px; background: var(--row); color: var(--ink); box-shadow: var(--sh); }
+  .ck-tag { display: block; margin-top: 8px; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; opacity: .72; }
+  .ck-cyc { align-self: flex-start; width: 84%; margin: 0; padding: 0; border: 0; border-radius: 20px; overflow: hidden; background: var(--row); box-shadow: var(--sh); color: var(--ink); text-align: start; font: inherit; }
+  .ck-pic-b { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: start; font: inherit; cursor: pointer; }
+  .ck-pic { position: relative; display: block; aspect-ratio: 2 / 1; overflow: hidden; background: var(--sand); }
+  .ck-pic .cyc-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; mix-blend-mode: normal; opacity: 1; -webkit-mask-image: none; mask-image: none; }
+  .ck-pic .cyc-scrim { display: none; }
+  .ck-cyt { display: grid; gap: 2px; padding: 12px 16px 16px; }
+  .ck-cyt b { font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  .ck-cyt small { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .ck-news { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin-top: 8px; padding: 8px 16px 8px 8px; border: 0; border-radius: 20px; background: var(--row); box-shadow: var(--sh);
+    color: var(--ink); text-align: start; cursor: pointer; font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; }
+  html[dir="rtl"] .ck-news, html.is-fa .ck-news { padding: 8px 8px 8px 16px; }
+  .ck-news .io { flex: none; width: 40px; height: 40px; }
+  .ck-news span { flex: 1; min-width: 0; }
+  .ck-go { flex: none; font: 500 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
+  html[dir="rtl"] .ck-go, html.is-fa .ck-go { transform: scaleX(-1); }
+  /* Amir's playbook */
+  .ck-h { margin: 24px var(--g) 8px; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .ck-list { display: grid; gap: 8px; margin: 0 var(--g); }
+  .ck-pb { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 12px 16px 12px 12px; border: 0; border-radius: 20px; background: var(--row); box-shadow: var(--sh);
+    color: var(--ink); text-align: start; cursor: pointer; font: inherit; }
+  html[dir="rtl"] .ck-pb, html.is-fa .ck-pb { padding: 12px 12px 12px 16px; }
+  .ck-pb:active, .ck-row:active, .ck-news:active { transform: scale(.99); }
+  .ck-ob { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: var(--kb); }
+  .ck-ob .io { width: 32px; height: 32px; }
+  .ck-pt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .ck-pt b { font: 600 var(--fs-body)/1.25 'Barlow', sans-serif; color: var(--ink); text-wrap: balance; }
+  .ck-pt span { font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
+  .ck-pt em { font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; font-style: normal; color: var(--ink); opacity: .8; }
+  .ck-dot { position: absolute; top: 12px; inset-inline-end: 12px; width: 10px; height: 10px; border-radius: 50%; background: var(--look); }
+  .ck-row { display: flex; align-items: center; gap: 12px; width: calc(100% - 2 * var(--g)); min-height: 64px; margin: 8px var(--g) 0; padding: 12px 16px; border: 0; border-radius: 20px; background: var(--row); box-shadow: var(--sh);
+    color: var(--ink); text-align: start; cursor: pointer; font: inherit; }
+  .ck-rows { margin-top: 16px; }
+  .ck-row .ck-ic { flex: none; display: inline-flex; width: 24px; height: 24px; color: var(--ink); }
+  .ck-row .ck-ic svg { width: 24px; height: 24px; }
+  .ck-row .ck-rt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .ck-row .ck-rt b { font: 600 var(--fs-body)/1.25 'Barlow', sans-serif; }
+  .ck-row .ck-rt span { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  /* Reply on WhatsApp: the screen's one big black block, riding above the tab bar */
+  .ck-reply-w { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 5; margin: 8px 0 0; padding: 24px var(--g) 4px; background: linear-gradient(180deg, transparent 0, var(--paper) 36%); }
+  .ck-reply { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; border-radius: 28px; background: var(--act); color: var(--act-on); text-decoration: none; font: 700 var(--fs-lead)/1 'Barlow', sans-serif;
+    box-shadow: 0 10px 24px -12px rgba(0,0,0,.5); }
+  .ck-reply svg { flex: none; width: 20px; height: 20px; }
+  .ck-reply:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .ck-reply:active { transform: scale(.98); }
   /* a note's body is the coach's own HTML (paragraphs, lists, bold); the global reset strips the spacing, so it is restored here */
+  .cn-body { padding: 0; font: 400 var(--fs-body)/1.65 'Barlow', sans-serif; color: var(--ink); }
   .cn-body p { margin: 0 0 10px; }
   .cn-body p:last-child { margin-bottom: 0; }
-  .cn-body ul { margin: 4px 0 10px; padding-left: 20px; }
+  .cn-body ul { margin: 4px 0 10px; padding-inline-start: 20px; }
   .cn-body ul:last-child { margin-bottom: 0; }
   .cn-body li { margin-bottom: 6px; }
   .cn-body li:last-child { margin-bottom: 0; }
-  #hist-overlay .pc-body { padding: 0; margin-top: 12px; }   /* the pain card in the one sheet (trust fix 3) */
+  #hist-overlay .pc-body { padding: 0; margin-top: 12px; }   /* a note and the pain card in the one sheet */
   #hist-overlay .pc-h { margin: 22px 0 0; font: 600 var(--fs-title)/1.3 'Barlow', sans-serif; color: var(--ink); }
   #hist-overlay .pc-wa { margin-top: 22px; }
   .cn-body strong { font-weight: 700; color: var(--ink); }
-
-  /* 5. How the app works: the door row (Home's and Progress's .hrow recipe): white, 1 px edge, 12 px corners, a 22 px green line icon, a green
-     Space Mono label over one Barlow line, a grey ›. No section label above it. */
-  :where(#screen-notes) .hrow { display: flex; align-items: center; gap: 14px; width: calc(100% - 2 * var(--g)); min-height: 64px; margin: 22px var(--g) 0;
-    padding: 12px 14px 12px 16px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row); color: var(--ink); cursor: pointer; text-align: left; }
-  :where(#screen-notes) .hrow:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  :where(#screen-notes) .hrow-ic { flex: none; display: inline-flex; width: 22px; height: 22px; color: var(--green-ink); }
-  :where(#screen-notes) .hrow-ic svg { width: 22px; height: 22px; }
-  :where(#screen-notes) .hrow-b { flex: 1; min-width: 0; display: grid; gap: 2px; }   /* .hrow-l: THE DOOR'S NAME, one shared rule (Number First, in the HOME AND PROGRESS block) */
-  :where(#screen-notes) .hrow-v { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; font: 700 var(--fs-lead)/1.25 'Barlow', sans-serif; color: var(--ink); }
-  :where(#screen-notes) .hrow-a { flex: none; font: 600 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
+  /* the course's handbook (course edition only): its title and rows as white cards, like the playbook */
+  #screen-notes .hb-wrap .prog-sec { display: block; margin: 24px var(--g) 8px; padding: 0; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
+  #screen-notes .hb-wrap .prog-sec::after { display: none; }
+  #screen-notes .hb-wrap .hrow { display: flex; align-items: center; gap: 12px; width: calc(100% - 2 * var(--g)); min-height: 64px; margin: 8px var(--g) 0; padding: 12px 16px; border: 0; border-radius: 20px; background: var(--row); box-shadow: var(--sh);
+    color: var(--ink); text-align: start; cursor: pointer; }
+  #screen-notes .hb-wrap .hrow:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #screen-notes .hb-wrap .hrow-ic { flex: none; display: inline-flex; width: 24px; height: 24px; color: var(--ink); }
+  #screen-notes .hb-wrap .hrow-ic svg { width: 24px; height: 24px; }
+  #screen-notes .hb-wrap .hrow-b { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  #screen-notes .hb-wrap .hrow-a { flex: none; font: 500 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
+  html[dir="rtl"] #screen-notes .hb-wrap .hrow-a, html.is-fa #screen-notes .hb-wrap .hrow-a { transform: scaleX(-1); }
+  @media (prefers-reduced-motion: reduce) { .coach-pull { transition: none; } }
   /* ══ RECORDS AND BODY WEIGHT IN THE CENTRE COURT LOOK (2026-10-13) ═══════════════════════════════════════════════════════════
      Amir, 2026-10-13: "continue until everything has a consistent design". Personal Records (#screen-ceiling) and Body weight
      (#screen-weight) wear the look of Progress and the training day: ONE green thing a screen, the compact cover (← as the day
@@ -6462,6 +6476,26 @@
   .ib-act.is-quiet { background: none; box-shadow: inset 0 0 0 1.5px var(--field); color: var(--green-ink); }
   .ib-done { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; font: 600 var(--fs-small)/1 'Barlow', sans-serif; color: var(--green-ink); white-space: nowrap; }
   .ib-empty { margin: 26px var(--g); font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; color: var(--grey); }
+  /* Redesign stage 5 (2026-12-08), people only: "Last 7 days" small over "Inbox" big, the rows in ONE white card by day (day names in sentence case), a face with the object of what
+     they did, a black pill where a row has an action, a clay dot on what is new. Amir's own rows (the two asks about the words) wear his photo. */
+  #screen-inbox .ceil-head { padding-block: 72px 16px; }
+  #screen-inbox .ceil-kick { display: block; margin: 0; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
+  #screen-inbox .ceil-kick::before { display: none; }
+  #screen-inbox .ceil-title { margin: 2px 0 0; font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; letter-spacing: -.01em; text-transform: none; color: var(--ink); }
+  .ib-card { margin: 0 var(--g); padding: 4px 16px 8px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); }
+  .ib-card .ib-day { margin: 16px 0 4px; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
+  .ib-card .ib-row { position: relative; margin: 0; border-bottom: 0; }
+  .ib-f { position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 40px; }
+  .ib-f .cr-ini { width: 40px; height: 40px; }
+  .ib-am { display: block; width: 40px; height: 40px; overflow: hidden; border-radius: 50%; background: var(--voice); }
+  .ib-am img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+  .ib-bd { position: absolute; inset-inline-end: -4px; bottom: -4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--row); box-shadow: 0 0 0 2px var(--row); }
+  .ib-bd .io { width: 16px; height: 16px; }
+  .ib-card .ib-time { display: none; }
+  .ib-card .ib-row.is-new::before { content: ''; position: absolute; inset-inline-start: -12px; top: 50%; width: 7px; height: 7px; margin-top: -3px; border-radius: 50%; background: var(--look); }
+  #inbox-body .ib-act { background: var(--act); color: var(--act-on); }
+  #inbox-body .ib-act.is-quiet { background: var(--act); box-shadow: none; color: var(--act-on); }
+  #inbox-body .ib-done { color: var(--grey); }
   /* 3. The Toss card, "Two Halves" (idea 85 A): the question big, two halves side by side, each with a label, up to four faces stacked and a count. The half you chose is outlined and tinted in clay. */
   #screen-crew .cr-toss { margin: 0 var(--g) 14px; padding: 14px 14px 10px; border: 1px solid var(--hair); border-radius: 14px; background: var(--row); }
   #screen-crew .cr-toss .k { display: flex; align-items: center; gap: 8px; margin: 0; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.4px; text-transform: uppercase; color: var(--green-ink); }
@@ -8071,7 +8105,7 @@
 <!-- A photo on the Bell, opened (openCrewPhoto()): the whole photo on dark, who and when, the words, the Like. ✕ closes; so does Back (topLayer()). -->
 <div class="cr-viewer" id="crew-viewer" role="dialog" aria-modal="true" aria-label="A photo from the crew"></div>
 
-<!-- The Inbox (Home Crowd step 2, 2026-10-25; idea 90 A): what other people did to you in the last 7 days, and three things the phone knows by itself, in plain sentences by day. Every row is a door
+<!-- The Inbox (Home Crowd step 2, 2026-10-25; idea 90 A; people only since redesign stage 5): what other people did to you in the last 7 days, in plain sentences by day. Every row is a door
      (inboxGo()). Opened by the tray beside the initials (openInbox()), by a folded crew notification (#inbox) or goTo('inbox'); its ← goes back to where it was opened from (inboxBack()). -->
 <div id="screen-inbox" class="screen">
   <div class="ceil-head">
@@ -8084,12 +8118,14 @@
 
 <!-- ═══ NOTES ═══ -->
 <div id="screen-notes" class="screen">
-  <!-- The Coach header, in Progress's look (the Centre Court block COACH IN THE CENTRE COURT LOOK): a green-dot eyebrow, the 44 px title, one
-       mono line. His photo is in the WhatsApp panel below, not here. renderNotes() fills #notes-container. -->
+  <!-- The Coach header (redesign stage 5): his photo, "Your coach" small, "Amir" big. A tap on it, or a pull-down at the top, shows the WhatsApp
+       card (toggleCoachWa()). "Coach" is said once. renderNotes() fills #notes-container with the card, the thread and the playbook. -->
   <div class="coach-head">
-    <div class="prog-eyebrow">Your coach</div>
-    <h1 class="prog-title">Coach Amir</h1>
-    <div class="coach-role">Strength &amp; conditioning coach</div>
+    <button type="button" class="coach-who" id="coach-who" aria-expanded="false" aria-controls="coach-wa" onclick="toggleCoachWa()">
+      <span class="ck-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"></span>
+      <span class="coach-hn"><small>Your coach</small><b>Amir</b></span>
+      <span class="coach-pull" aria-hidden="true"></span>
+    </button>
   </div>
   <div id="notes-container" style="padding: 0 0 100px;"></div>
 </div>
@@ -10060,7 +10096,7 @@ async function athleteFromSession() {
     if (!sb) return '';
     const { data: { session } } = await sb.auth.getSession();
     if (!session) return '';
-    try { if (session.user && session.user.created_at) localStorage.setItem('aa_user_since', String(session.user.created_at)); } catch (e) {}   // newsRows(): no news from before the account
+    try { if (session.user && session.user.created_at) localStorage.setItem('aa_user_since', String(session.user.created_at)); } catch (e) {}   // newsLive(): no news from before the account
     let { data, error } = await sb.from('athlete_identities')
       .select('athlete_id').eq('user_id', session.user.id).maybeSingle();
     // A course buyer has no identity row: the server answers with the same id its rules use (stage139 my_athlete_id(): 'tps-<username>'
@@ -10670,12 +10706,12 @@ function maybeWelcome() {
 // is marked seen even if it was never shown, and so is every step of the day's walk before it (a tick with no Start has passed the bar).
 // <id>_onb holds which are done and syncs, so a second phone does not teach them again. An athlete who has trained before (a finished
 // session, last time's weights, a later cycle) never sees it, and the coach's preview never does; the demos always do (everyone is new).
-// Each other tab (Progress, Library, Coach, Crew) explains itself once with ONE tile and a Got it (paintTabTile()), keys tab_*.
+// Each other tab (Progress, Library, Crew) explains itself once with ONE tile and a Got it (paintTabTile()), keys tab_*.
 // "Show me the tour again" in How the app works (onbReplay(), also ?tour=1) clears the keys. The words name real controls, like the
 // guide (CNT-01): rename one and change ONB_TEXT with it. docs/ref/program-app/39-first-session-hints-onb-01-2026-09-27.md.
 const ONB_TOUR = ['c-safe', 'c-run', 'open', 'bar', 'set', 'rpe', 'rest', 'home'];
 const ONB_CHAIN = ['open', 'bar', 'set', 'rpe'];   // the day's walk: doing one passes the ones before it
-const ONB_TABS = { plan: 'tab_plan', workouts: 'tab_library', notes: 'tab_coach', crew: 'tab_crew' };
+const ONB_TABS = { plan: 'tab_plan', workouts: 'tab_library', crew: 'tab_crew' };   // the Coach tab has no tile since stage 5: its header says who it is and its card says where to write
 const ONB_TEXT = {
   'c-safe': () => 'One question before anything else. It keeps you safe.',
   'c-run': () => {
@@ -10701,7 +10737,6 @@ const ONB_TEXT = {
   // Each tab, once, in what it really holds.
   tab_plan: () => 'This is your cycle: the weeks, your records and your weight. Come back after a session and it fills in.',
   tab_library: () => 'Workouts to train, the Playbook to read, and every exercise with how to do it. Your own programme stays on Home.',
-  tab_coach: () => 'This is me. Message me on WhatsApp, read my notes on your cycle, or open How the app works if anything is unclear.',
   tab_crew: () => 'This is the crew\'s place: what everyone did in the last 7 days, their posts and photos, and the board. You choose what they see of you.'
 };
 function onbKey() { return ATHLETE_ID + '_onb'; }
@@ -10889,7 +10924,7 @@ function paintTabTile(screen) {
   const o = onbState();
   if (o[key]) return;
   if (onbVeteran() && !o.replay) { onbSeenMany(Object.keys(ONB_TABS).map(s => ONB_TABS[s])); return; }
-  const head = { plan: '#cycle-card-wrap', workouts: '#screen-workouts .lib-head', notes: '#screen-notes .coach-head', crew: '#screen-crew .crew-head' }[screen];
+  const head = { plan: '#cycle-card-wrap', workouts: '#screen-workouts .lib-head', crew: '#screen-crew .crew-head' }[screen];
   const at = document.querySelector(head);
   if (!at) return;
   const el = document.createElement('div');
@@ -14035,51 +14070,276 @@ function renderArchive(programId) {
   }).join('');
 }
 
-// ═══════════════════════════════════════════════════════════════════════
-//  5. RENDER: NOTES (unchanged)
-// ═══════════════════════════════════════════════════════════════════════
-function renderNotes() {
-  const notes = DATA.notes || {};
-
-  // ── Notes from Amir (per-client, from JSON): fold rows on the paper, all closed to start, one opens at a time
-  //    (toggleCoachNote()). The note's emoji is resolved to a matching line icon via resolveIconKey(): coaches keep
-  //    authoring with emoji and the app translates them. No raw emoji and no coloured tile. The body is the coach's own HTML
-  //    (paragraphs, lists, bold). No notes, no section.
-  const rows = (notes.cards || []).map((card, i) => `
-    <div class="cn-item">
-      <button type="button" class="cn-row" id="cn-h-${i}" aria-expanded="false" aria-controls="cn-b-${i}" onclick="toggleCoachNote(this)">
-        <span class="cn-ic" aria-hidden="true">${window.ICON(window.resolveIconKey(card.icon), 1.6)}</span>
-        <span class="cn-main"><span class="cn-title">${esc(effortWord(card.title))}</span>${card.date ? `<span class="cn-date">${esc(card.date)}</span>` : ''}</span>
-        <span class="cn-chev" aria-hidden="true"></span>
-      </button>
-      <div class="cn-body" id="cn-b-${i}" role="region" aria-labelledby="cn-h-${i}" hidden>${effortWord(card.body || '')}</div>
-    </div>`).join('');
-
-  // ── How the app works: the guide (APP_GUIDE) opens in the one sheet (COACH-02); the Coach tab keeps ONE door row for it
-  //    (Home's .hrow look), with no section label above it, and stays Amir's voice. It is named after the sheet it opens,
-  //    as the Account page's row to the same sheet already is (Amir, 2026-10-19): it read "Using the app" over a louder
-  //    "How the app works", the same thing said twice, because the prose sat in the figure's slot (.hrow-v) not .hrow-q.
-  const door = `<button type="button" class="hrow" onclick="openHelp()">
-      <span class="hrow-ic" aria-hidden="true">${window.ICON('help', 1.6)}</span>
-      <span class="hrow-b"><span class="hrow-l">How the app works</span><span class="hrow-q">Start here if anything is unclear.</span></span>
-      <span class="hrow-a" aria-hidden="true">›</span>
-    </button>`;
-
-  // ── His short lines from coach.html (Courtside's "From Amir", stage75), newest first, above the programme's notes. They lived in Your moments
-  //    until 2026-10-25 (Amir: "remove your moments"): his words belong with his words. Each is the whole line, nothing to unfold.
-  const lines = ((typeof MOM_T !== 'undefined' && MOM_T && MOM_T.my && Array.isArray(MOM_T.my.notes)) ? MOM_T.my.notes : [])
-    .filter(n => n && n.line && /^\d{4}-\d{2}-\d{2}/.test(String(n.day))).slice().sort((a, b) => String(b.day).localeCompare(String(a.day)))
-    .map(n => `<div class="cn-item cn-line" data-note="${esc(String(n.day).slice(0, 10))}"><div class="cn-row cn-flat">
-        <span class="cn-ic" aria-hidden="true">${window.ICON('note', 1.6)}</span>
-        <span class="cn-main"><span class="cn-say" dir="auto">${esc(n.line)}</span><span class="cn-date">${esc(achDay(n.day))}</span></span></div></div>`).join('');
-
-  document.getElementById('notes-container').innerHTML =
-    coachContactHtml() +
-    courseHandbookHTML() +   // the course's start page, tests and results (step 5b): nothing for a programme with no course
-    crewAskRowHTML() +   // Ask for the crew (Home Crowd step 3, idea 88 A): under the WhatsApp panel
-    door +   // first, above the notes: it is where a new athlete starts, so it must not sit under seven notes (2026-10-24)
-    (rows || lines ? `<div class="prog-sec">Notes from Amir</div><div class="cn-list">${lines}${rows}</div>` : '');
+// ═════════════════════════════════════════════════════════════════════════════
+//  5. RENDER: THE COACH TAB, REDESIGN STAGE 5 (Amir, 2026-12-08; Content/redesign/02-build-rules.md §3 The Coach tab, messages direction b)
+// ═════════════════════════════════════════════════════════════════════════════
+// Amir's one thread. renderNotes() draws, top to bottom: the WhatsApp card (hidden until a tap on the header or a pull-down, open from the start when there
+// is no thread yet) · the thread, newest at the bottom, everything he said in black bubbles with the day between: a new cycle (its picture, its name under it,
+// "starts Monday · five weeks", then a line of his), this week's note (the one Home shows, weekNoteNow()), his short lines from coach.html, the answer to a question
+// the athlete asked the crew's Mailbag, and the app's news as ONE line that opens openNews() · Amir's playbook (the notes that keep, each with its object, its
+// one line `summary` and when it shows `when`, SCHEMA.md → notes; a clay dot until it has been opened) · How the app works and the Mailbag door · one black Reply on
+// WhatsApp. The app is not a chat: nothing here sends anything, and every way to Amir ends on WhatsApp. A note whose week is over leaves the thread by itself
+// (weekNoteNow() is this week's), and stays in the playbook when it is a card.
+// What this phone has seen is aa.coach.seen ({ <athlete id>: { seen: [keys], open: [card keys] } }, this phone's own, never synced): the tab's dot (paintCoachDot())
+// counts the thread's keys not seen at the last visit, a playbook card keeps its dot until it is opened. The first time on a phone only records what is there.
+const CK_SEEN = 'aa.coach.seen';
+const CK_NUMS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const CK_OBJ = {
+  flame: '<path d="M24 5c1 7 9 11 9 21a9 9 0 0 1-18 0c0-4 2-6.5 3.5-9 1.5 3 2 4 3 4 .5-5-.5-10 2.5-16z" fill="url(#oPow)"/><path d="M24 23c1 3.2 4 4.6 4 8.2a4 4 0 0 1-8 0c0-2.4 1.6-3.4 4-8.2z" fill="url(#oGold)"/>',
+  lotus: '<path d="M12 18c6 1 10 5 12 10-7 1-11-3-12-10zM36 18c-6 1-10 5-12 10 7 1 11-3 12-10z" fill="url(#oRecov)" opacity=".75"/><path d="M24 8c4.5 4.2 6.4 10 0 20-6.4-10-4.5-15.8 0-20z" fill="url(#oRecov)"/><path d="M10 31c8 3 20 3 28 0-3 6-9 9-14 9s-11-3-14-9z" fill="url(#oStr)" opacity=".8"/>',
+  bolt: '<path d="M28 4 11 27h10l-3 17 19-26H26z" fill="url(#oGold)"/><path d="M24 9 16 23" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>',
+  star: '<path d="M24 5l5.2 11 12 1.5-8.8 8.2 2.3 12L24 31.8 13.3 37.7l2.3-12L6.8 17.5l12-1.5z" fill="url(#oHab)"/><path d="M20 15l2-4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>',
+  heart: '<path d="M24 41S8 31 8 19a8 8 0 0 1 16-2 8 8 0 0 1 16 2c0 12-16 22-16 22z" fill="url(#oCond)"/><ellipse cx="15.5" cy="17" rx="2.6" ry="1.8" transform="rotate(-35 15.5 17)" fill="#fff" opacity=".6"/>',
+};
+// A note's icon (the emoji or key the programme carries, resolveIconKey()) as an object in a kind colour, the way Home's habit tiles are drawn.
+const CK_LOOK = { sleep: ['moon', 'rec'], mindset: ['sparkle', 'hab'], nutrition: ['egg', 'cond'], bodycomp: ['egg', 'cond'], rpe: ['flame', 'pow'], progress: ['flame', 'pow'], tempo: ['wind', 'hab'],
+  deload: ['lotus', 'rec'], schedule: ['star', 'str'], cycle: ['star', 'str'], rotation: ['bolt', 'pow'], injury: ['lotus', 'rec'], strength: ['kettlebell', 'str'], cardio: ['heart', 'cond'],
+  running: ['sneaker', 'pow'], tennis: ['bolt', 'pow'], court: ['bolt', 'pow'], lowerbody: ['sneaker', 'pow'], technique: ['star', 'str'], tracking: ['sparkle', 'hab'], mobility: ['roller', 'str'],
+  newinfo: ['sparkle', 'hab'], period: ['drop', 'hab'], caution: ['lotus', 'rec'] };
+function ckObjSvg(obj, size) {
+  return `<svg class="io" viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true" focusable="false">${HAB_OBJ_SH}${CK_OBJ[obj] || HAB_OBJ[obj] || HAB_OBJ.sparkle}</svg>`;
 }
+function ckRec() { const r = inboxStore(CK_SEEN)[ATHLETE_ID]; return r && typeof r === 'object' ? r : null; }
+function ckPut(rec) {
+  if (window.IS_PREVIEW) return;
+  const all = inboxStore(CK_SEEN); all[ATHLETE_ID] = rec;
+  try { _lsRawSet(CK_SEEN, JSON.stringify(all)); } catch (e) { /* storage full: the dot just stays */ }
+}
+function onCoach() { const s = document.getElementById('screen-notes'); return !!(s && s.classList.contains('active')); }
+// A local calendar day from 'YYYY-MM-DD…', or null.
+function ckDate(v) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+function ckDayLabel(d) {
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  const diff = Math.round((t - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Yesterday';
+  return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
+}
+// What Amir has said that is still the thread's: [{ k, key, at: Date, ... }] oldest first. Keys are what this phone compares with what it has seen.
+function ckThread() {
+  const out = [];
+  if (!DATA) return out;
+  const idx = Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0, cyc = (DATA.cycles || [])[idx] || null;
+  const start = cyc ? ckDate(cyc.startDate) : null, w = cyc ? cycleWeekInfo(cyc) : null;
+  // A new cycle: from two weeks before it starts (a published next cycle) until its second week is over.
+  if (cyc && start && w && !w.after) {
+    const days = Math.round((todayDayNo() - cycleDayNo(cyc.startDate)));
+    if (days <= 13) {
+      const msg = (cyc.message && Array.isArray(cyc.message.paragraphs)) ? cyc.message.paragraphs.filter(Boolean) : [];
+      out.push({ k: 'cy', key: 'cy:' + idx, at: start, cyc, idx, before: days < 0, weeks: w.total, lead: msg.length ? firstSentence(String(msg[0])).first : '' });
+    }
+  }
+  let n = null;
+  try { n = cyc ? weekNoteNow(cyc) : null; } catch (e) { n = null; }
+  if (n && start && w) {
+    const at = new Date(start.getFullYear(), start.getMonth(), start.getDate() + (w.wk - 1) * 7);
+    out.push({ k: 'wn', key: 'wn:' + idx + '|' + n.wk + '|' + inboxHash(n.text), at, n, last: weekNoteLast(cyc, n) });
+  }
+  const lines = (typeof MOM_T !== 'undefined' && MOM_T && MOM_T.my && Array.isArray(MOM_T.my.notes)) ? MOM_T.my.notes : [];
+  lines.filter(x => x && x.line && ckDate(x.day)).forEach(x => {
+    const at = ckDate(x.day);
+    if (Date.now() - at.getTime() < 14 * 86400000 || !x.read) out.push({ k: 'ln', key: 'ln:' + String(x.day).slice(0, 10), at, line: String(x.line), day: String(x.day).slice(0, 10) });
+  });
+  ckAnswerRows().forEach(r => out.push({ k: 'an', key: 'an:' + r.at, at: new Date(Date.parse(r.at)), q: String(r.q || '') }));
+  const rec = ckRec(), pl = rec && Date.parse(rec.plAt);
+  if (pl && Date.now() - pl < 7 * 86400000) out.push({ k: 'pl', key: 'pl:' + rec.plAt, at: new Date(pl) });
+  const rank = { cy: 0, wn: 1, ln: 2, an: 3, pl: 4 };
+  return out.sort((a, b) => a.at - b.at || rank[a.k] - rank[b.k]);
+}
+// The Mailbag answers the server holds for this athlete (the rows the Inbox used to show as "Amir answered your question").
+function ckAnswerRows() {
+  return (INBOX && Array.isArray(INBOX.rows) ? INBOX.rows : []).filter(r => r && r.k === 'answer' && Date.parse(r.at));
+}
+function ckAnswerText(q) {
+  const want = String(q || '').slice(0, 120);
+  const b = (BOOK || []).find(x => x && String(x.q || '').slice(0, 120) === want);
+  return b ? String(b.a || '') : '';
+}
+var _ckBookAsked = false;
+function ckWhen(w) {
+  w = String(w || '');
+  if (!w) return '';
+  if (w === 'start') return 'Shows when you start';
+  if (w.indexOf('first-day:') === 0) return 'Shows on the first day it comes up';
+  return ({ 'month-start': 'Shows at the start of a month', 'after-session': 'Shows after a session', 'low-readiness': 'Shows when you sleep badly', 'pain': 'Shows if something hurts' })[w] || '';
+}
+function ckCardKey(c) { return 'cd:' + String((c && c.title) || '') + '|' + String((c && c.date) || ''); }
+function ckSummary(c) {
+  if (c && c.summary) return String(c.summary);
+  const t = String((c && c.body) || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();   // no summary written: the card's own first sentence
+  const f = t ? firstSentence(t).first : '';
+  return f.length > 110 ? f.slice(0, 107).replace(/\s+\S*$/, '') + '…' : f;
+}
+// Everything new to this phone in the thread and the playbook, as keys. The first time on a phone records what is there (the demo records nothing: its visitor sees it new).
+function ckKeys() {
+  const keys = ckThread().map(x => x.key);
+  ((DATA && DATA.notes && DATA.notes.cards) || []).forEach(c => keys.push(ckCardKey(c)));
+  return keys;
+}
+function ckBaseline() {
+  if (!DATA || !ATHLETE_ID || ckRec()) return;
+  const keys = ckKeys(), cards = keys.filter(k => k.indexOf('cd:') === 0);
+  // The demo shows the dots: nothing seen, and all but the first two notes opened.
+  ckPut(Object.assign(window.IS_DEMO ? { seen: [], open: cards.slice(2) } : { seen: keys, open: cards }, { rm: ckPlanHash(), cy: ckCycleIdx() }));
+}
+function ckCycleIdx() { return Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0; }
+// The plan (2026-11-21, Amir: "they should also know when their whole 6 month plan changes"): a fingerprint of every cycle's name, weeks, focus, aims and teaser, so a change Amir
+// makes to the road inside a cycle is noticed like a new note: one line in the thread for 7 days (a new cycle's own line already says to look at the plan).
+function ckPlanHash() { return inboxHash(JSON.stringify((DATA.cycles || []).map(c => c ? [c.name, c.weeks, c.focus, c.outcomes, c.teaser, c.aims] : null))); }
+function ckScanPlan() {
+  const rec = ckRec();
+  if (!rec || !DATA) return;
+  const rm = ckPlanHash(), idx = ckCycleIdx();
+  if (rec.rm === rm && rec.cy === idx) return;
+  if (rec.rm !== undefined && rec.cy === idx) rec.plAt = new Date().toISOString();
+  rec.rm = rm; rec.cy = idx;
+  ckPut(rec);
+}
+function ckUnseen() {
+  const rec = ckRec(), seen = rec && Array.isArray(rec.seen) ? rec.seen : [];
+  return ckKeys().filter(k => seen.indexOf(k) < 0);
+}
+function ckSeenAll() {
+  if (!DATA || !ATHLETE_ID) return;
+  const rec = ckRec() || { seen: [], open: [] };
+  rec.seen = ckKeys();
+  ckPut(rec);
+  paintCoachDot();
+}
+// The clay dot on the Coach tab while something of Amir's is new to this phone; it clears when the tab is opened (goTo()).
+function paintCoachDot() {
+  const b = document.querySelector('#global-tabs .nav-item[data-tab="notes"]');
+  if (!b) return;
+  let n = 0;
+  try { n = onCoach() || window.IS_PREVIEW ? 0 : ckUnseen().length; } catch (e) { n = 0; }
+  const dot = b.querySelector('.nav-dot');
+  if (n && !dot) b.insertAdjacentHTML('beforeend', '<span class="nav-dot" aria-hidden="true"></span>');
+  else if (!n && dot) dot.remove();
+  if (n) b.setAttribute('aria-label', 'Coach, something new from Amir'); else b.removeAttribute('aria-label');
+}
+var _ckWaOpen = null;   // null: open only while there is no thread; true / false once the athlete has chosen this visit
+function toggleCoachWa(force) {
+  const card = document.getElementById('coach-wa'), who = document.getElementById('coach-who');
+  if (!card) return;
+  const on = typeof force === 'boolean' ? force : card.hidden;
+  _ckWaOpen = on;
+  card.hidden = !on;
+  if (who) who.setAttribute('aria-expanded', String(on));
+}
+window.toggleCoachWa = toggleCoachWa;
+function copyCoachNumber(btn) {
+  const say = () => aaToast('Number copied');
+  const fallback = () => { const t = document.createElement('textarea'); t.value = COACH_WHATSAPP_SHOWN; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); say(); } catch (e) { /* the number is in the WhatsApp link */ } t.remove(); };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(COACH_WHATSAPP_SHOWN).then(say, fallback); else fallback(); } catch (e) { fallback(); }
+}
+window.copyCoachNumber = copyCoachNumber;
+// Pulling the thread down at the top (a touch drag, or the wheel) shows the WhatsApp card; wired once.
+var _ckPullWired = false;
+function ckWirePull() {
+  const s = document.getElementById('screen-notes');
+  if (!s || _ckPullWired) return;
+  _ckPullWired = true;
+  let y0 = null;
+  s.addEventListener('touchstart', e => { y0 = (window.scrollY || 0) <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+  s.addEventListener('touchmove', e => { if (y0 !== null && e.touches[0].clientY - y0 > 56) { y0 = null; toggleCoachWa(true); } }, { passive: true });
+  s.addEventListener('wheel', e => { if (e.deltaY < -30 && (window.scrollY || 0) <= 0) toggleCoachWa(true); }, { passive: true });
+}
+function ckCycleHTML(x) {
+  const c = x.cyc, wk = Math.max(1, x.weeks), nm = esc(String(c.name || 'Your new cycle'));
+  const d = x.at.toLocaleDateString('en-GB', { weekday: 'long' });
+  const near = Math.abs(Math.round((todayDayNo() - cycleDayNo(c.startDate)))) <= 6;
+  const when = near ? `<span>${x.before ? 'Starts' : 'Started'}</span> <span>${esc(d)}</span>` : `<span>${x.before ? 'Starts' : 'Started'}</span> <span>${esc(x.at.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))}</span>`;
+  const len = wk <= 12 ? `${CK_NUMS[wk]} ${wk === 1 ? 'week' : 'weeks'}` : `${wk} weeks`;
+  let h = `<div class="ck-cyc"><button type="button" class="ck-pic-b" onclick="inboxShowPlan()" aria-label="${esc('Your new cycle: ' + String(c.name || '')).replace(/"/g, '&quot;')}"><span class="ck-pic">${cycleArtImg(c)}</span>`
+    + `<span class="ck-cyt"><b translate="no">${nm}</b><small>${when} · <span>${esc(len)}</span></small></span></button></div>`;
+  if (x.lead) h += `<div class="ck-b" dir="auto">${esc(x.lead)}</div>`;
+  return h;
+}
+// The thread's HTML and whether it has anything in it.
+function ckThreadHTML() {
+  const items = ckThread();
+  let h = '', day = '';
+  items.forEach(x => {
+    const d = ckDayLabel(x.at);
+    if (d !== day) { h += `<div class="ck-day">${esc(d)}</div>`; day = d; }
+    if (x.k === 'cy') h += ckCycleHTML(x);
+    else if (x.k === 'wn') {
+      const n = x.n, name = n.title || (x.last ? 'Back-off week' : 'Week ' + (n.n != null ? n.n : n.wk));
+      h += `<div class="ck-b week-note-b" data-label="${esc(String(name)).replace(/"/g, '&quot;')}"><small>${esc(String(name))}</small><span dir="auto">${esc(effortWord(n.text).trim())}</span></div>`;
+    } else if (x.k === 'ln') h += `<div class="ck-b cn-line" data-note="${esc(x.day)}" dir="auto">${esc(x.line)}</div>`;
+    else if (x.k === 'pl') h += `<button type="button" class="ck-b" onclick="inboxShowPlan()"><span>I updated your plan.</span><span class="ck-tag">See what changed and why</span></button>`;
+    else if (x.k === 'an') {
+      const a = ckAnswerText(x.q);
+      h += `<div class="ck-b ck-me"><span>You asked:</span> <span dir="auto">${esc(inboxPlain(x.q))}</span></div>`
+        + `<button type="button" class="ck-b" onclick="openAnswerBook(${esc(JSON.stringify(x.q)).replace(/"/g, '&quot;')})">${a ? `<span dir="auto">${esc(a)}</span>` : '<span>I answered this one. Tap to read it.</span>'}<span class="ck-tag">Answered for the crew</span></button>`;
+    }
+  });
+  const news = newsLive().length;
+  if (news) h += `<button type="button" class="ck-news" onclick="openNews()">${ckObjSvg('sparkle', 40)}<span>What's new · ${news} ${news === 1 ? 'thing' : 'things'}</span><i class="ck-go" aria-hidden="true">›</i></button>`;
+  return { html: h, any: !!items.length || news > 0 };
+}
+function renderNotes() {
+  const el = document.getElementById('notes-container');
+  if (!el || !DATA) return;
+  habObjDefs();
+  ckBaseline();
+  ckScanPlan();
+  const notes = DATA.notes || {};
+  const th = ckThreadHTML();
+  const rec = ckRec(), opened = rec && Array.isArray(rec.open) ? rec.open : [];
+  const open = _ckWaOpen === null ? !th.any : _ckWaOpen;
+  const who = document.getElementById('coach-who');
+  if (who) who.setAttribute('aria-expanded', String(open));
+
+  // The WhatsApp card, once, with Copy number (the number is not printed under the button).
+  const wa = `<section class="ck-wa" id="coach-wa" aria-label="Message Amir"${open ? '' : ' hidden'}>
+      <h2>Questions, swaps, anything that hurts</h2>
+      <p>Form videos welcome. I answer on WhatsApp, not in the app.</p>
+      <a class="ck-wa-go" href="${esc(coachWhatsAppUrl())}" target="_blank" rel="noopener">${WA_ICON}Open WhatsApp</a>
+      <button type="button" class="ck-wa-cp" onclick="copyCoachNumber(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A1.5 1.5 0 0 1 6.5 5H15"/></svg>Copy number</button>
+    </section>`;
+
+  // Amir's playbook: the notes that keep. Tapping one opens it in the sheet (openCoachCard()).
+  const rows = (notes.cards || []).map((card, i) => {
+    const look = CK_LOOK[window.resolveIconKey(card.icon)] || ['sparkle', 'hab'], when = ckWhen(card.when), sum = ckSummary(card), fresh = opened.indexOf(ckCardKey(card)) < 0 && !!rec;
+    const newIs = !rec ? !window.IS_PREVIEW : fresh;
+    return `<button type="button" class="ck-pb" id="cn-h-${i}" onclick="openCoachCard(${i})"${newIs ? ' data-new="1"' : ''}>`
+      + `<span class="ck-ob hk-${look[1]}">${ckObjSvg(look[0], 32)}</span>`
+      + `<span class="ck-pt"><b dir="auto">${esc(effortWord(card.title))}</b>${sum ? `<span dir="auto">${esc(sum)}</span>` : ''}${when ? `<em>${esc(when)}</em>` : ''}</span>`
+      + `${newIs ? '<i class="ck-dot" aria-hidden="true"></i>' : ''}</button>`;
+  }).join('');
+
+  const rowsB = `<div class="ck-rows"><button type="button" class="ck-row" onclick="openHelp()"><span class="ck-ic" aria-hidden="true">${window.ICON('help', 1.6)}</span>`
+    + `<span class="ck-rt"><b>How the app works</b><span>Start here if anything is unclear.</span></span><i class="ck-go" aria-hidden="true">›</i></button>${crewAskRowHTML()}</div>`;
+
+  el.innerHTML = wa
+    + (th.any ? `<div class="ck-thread" id="coach-thread">${th.html}</div>` : '')
+    + courseHandbookHTML()   // the course's start page, tests and results (step 5b): nothing for a programme with no course
+    + (rows ? `<h2 class="ck-h">Amir's playbook</h2><div class="ck-list">${rows}</div>` : '')
+    + rowsB
+    + `<div class="ck-reply-w"><a class="ck-reply" href="${esc(coachWhatsAppUrl())}" target="_blank" rel="noopener">${WA_ICON}Reply on WhatsApp</a></div>`;
+  ckWirePull();
+  // A question answered on the server is only a question until the Answer Book has the words: fetch them once, then draw again.
+  if (!BOOK && !_ckBookAsked && ckAnswerRows().length && crewAllowed()) { _ckBookAsked = true; bookLoadCache(); if (BOOK) return renderNotes(); loadAnswerBook().then(() => { if (onCoach()) renderNotes(); }); }
+  paintCoachDot();
+}
+// A playbook card in the one sheet: Amir's own words, as the pain card is shown. Opened, its dot goes.
+function openCoachCard(i) {
+  const c = ((DATA && DATA.notes && DATA.notes.cards) || [])[i], ov = document.getElementById('hist-overlay');
+  if (!c || !ov) return;
+  const m = ov.querySelector('.readiness-modal');
+  m.setAttribute('aria-label', String(c.title || 'A note from Amir'));
+  m.innerHTML = `<div class="readiness-eyebrow">From Amir${c.date ? ' · ' + esc(c.date) : ''}</div>
+    <h2 class="readiness-title" dir="auto">${esc(effortWord(c.title || ''))}</h2>
+    <div class="cn-body pc-body">${effortWord(c.body || '')}</div>`;
+  ov.classList.add('visible');
+  const rec = ckRec() || { seen: ckKeys(), open: [] }, k = ckCardKey(c);
+  if (!Array.isArray(rec.open)) rec.open = [];
+  if (rec.open.indexOf(k) < 0) { rec.open.push(k); ckPut(rec); }
+  const b = document.getElementById('cn-h-' + i);
+  if (b) { b.removeAttribute('data-new'); const d = b.querySelector('.ck-dot'); if (d) d.remove(); }
+}
+window.openCoachCard = openCoachCard;
 
 // "How the app works" — the general how-to content shown to every athlete in the
 // help sheet (openHelp(), COACH-02), opened from the Coach tab's row, the account
@@ -14286,25 +14546,6 @@ function sessionWaUrl(dayId) {
   return coachWhatsAppUrl('About Day ' + dayId + title + ': ' + (why ? 'I stopped early (' + why.toLowerCase() + '). ' : '') + (note ? note + ' ' : ''));
 }
 window.sessionWaUrl = sessionWaUrl;
-// The Coach tab's WhatsApp panel, the screen's one green thing (2026-10-13): ONE <a> (the same href, target and pre-filled message
-// as before), so every part of it opens WhatsApp. The "Open WhatsApp" button is a <span> inside it, not a second link. His photo is
-// graded into the green on the right, his signature and photo sign it at the foot (WN_SIG and .wn-av, as the week note signs).
-// The number sits under it as plain selectable text (COACH_WHATSAPP_SHOWN).
-function coachContactHtml() {
-  return `<a class="coach-panel" href="${esc(coachWhatsAppUrl())}" target="_blank" rel="noopener" aria-label="Open WhatsApp and message Amir">
-      <img class="coach-panel-img" src="assets/img/coach.jpg" alt="" onerror="this.remove()">
-      <span class="coach-panel-scrim" aria-hidden="true"></span>
-      <span class="coach-panel-body">
-        <span class="coach-panel-eye">Questions, swaps, anything that hurts</span>
-        <span class="coach-panel-title">Message me on WhatsApp</span>
-        <span class="coach-panel-line">Form videos welcome. I answer there, not in the app.</span>
-        <span class="coach-panel-btn">${WA_ICON}Open WhatsApp</span>
-        <span class="coach-panel-by">${WN_SIG}</span>
-      </span>
-    </a>
-    <div class="coach-num">${COACH_WHATSAPP_SHOWN}</div>`;
-}
-
 // Where the Library was scrolled when a session or an article opened from it (POL-01): coming back
 // returns there, not to the top of the shelves. Any other route to the Library forgets it.
 let _libScrollY = null;
@@ -14361,7 +14602,12 @@ function goTo(screen, historyId, keepContent) {
     paintNewVersion(); // ← Home is the usual way out of a session, and the box waits for that
     paintBaselineAsk();   // Week 0's one quiet line, when two start days were too far apart (step 5b)
   }
-  if (screen === 'notes') paintHandbook();   // the handbook's My results line counts what was tested since the last visit (step 5b)
+  if (screen === 'notes') {
+    paintHandbook();   // the handbook's My results line counts what was tested since the last visit (step 5b)
+    if (was !== 'screen-notes') _ckWaOpen = null;   // the WhatsApp card is closed on a new visit, unless there is no thread yet
+    loadNews();   // the thread's one news line
+    try { renderNotes(); ckSeenAll(); } catch (e) { /* the tab is drawn again at the next move */ }   // the thread as it is now; the tab's dot clears
+  }
 
   // Progress — rebuild the two number rows, the cycle card and the road. They were Home's until 2026-10-12 and had the same
   // reason: a max saved during today's session, or a weight logged, would show stale until a reload. The Records
@@ -14380,6 +14626,7 @@ function goTo(screen, historyId, keepContent) {
   try { setCrewTab(); } catch (e) {}
   if (screen !== 'achievements') { _cabOpen = false; _cabNew = null; }   // the cabinet's New marks are one visit's (cabHTML())
   try { paintCabDot(); } catch (e) {}   // the Progress tab's clay dot while something won is unseen in the cabinet
+  try { paintCoachDot(); } catch (e) {}   // and the Coach tab's while something of Amir's is new
   if (screen === 'plan') {
     paintNumbers();
     paintHabitsBlock();
@@ -16582,11 +16829,11 @@ function paintNote() {
 function openNote(day) {
   _noteReadQ[day] = 1;
   paintNote();
-  // Since 2026-10-25 his lines live on the Coach tab, under Notes from Amir (Your moments is gone from Progress).
+  // Since 2026-10-25 his lines live on the Coach tab, since stage 5 as bubbles in his thread (Your moments is gone from Progress).
   try { renderNotes(); } catch (e) { /* the tab draws it when it opens */ }
   goTo('notes');   // the Coach tab is #screen-notes
   setTimeout(() => {
-    const row = document.querySelector('#notes-container .cn-line[data-note="' + String(day).slice(0, 10) + '"]');
+    const row = document.querySelector('#notes-container .cn-line[data-note="' + String(day).slice(0, 10) + '"]');   // his line, a bubble in the thread
     if (row) { row.scrollIntoView({ block: 'center' }); row.classList.add('is-new'); }
   }, 0);
   markNoteRead(day);
@@ -22214,7 +22461,10 @@ const PUSH_KINDS = [['workout', 'Train', 'When you have not trained for a couple
                     // stage87 (Amir, 2026-10-20: "so the switch stops promising nothing"): it has a
                     // sender now. A published cycle is a state, not a moment, so a phone that was off
                     // still hears about it once, whenever it comes back.
-                    ['cycle', 'A new cycle', 'When Amir publishes your next one']];
+                    ['cycle', 'A new cycle', 'When Amir publishes your next one'],
+                    // stage155 (redesign stage 5, 2026-12-08): the fifth switch, push_me().kinds.amir (absent = on), written with push_set({ amir: false }). Nothing before 8am or after 10pm,
+                    // never more than two a day: the server's own rule, the same for every kind.
+                    ['amir', 'From Amir', 'My week note, a new cycle, my answer']];
 
 function openPushSettings() {
   const ov = document.getElementById('hist-overlay');
@@ -27672,13 +27922,6 @@ function toggleNote(card) {
   const scope = card.closest('#notes-container, .help-list') || document;
   scope.querySelectorAll('.note-card.open').forEach(c => c.classList.remove('open'));
   if (!wasOpen) card.classList.add('open');
-}
-// The same rule for the Coach tab's Notes from Amir (2026-10-13): a fold row is a <button aria-expanded> over its body, one open at a time.
-function toggleCoachNote(btn) {
-  const wasOpen = btn.getAttribute('aria-expanded') === 'true';
-  const set = (b, open) => { b.setAttribute('aria-expanded', open ? 'true' : 'false'); const body = document.getElementById(b.getAttribute('aria-controls')); if (body) body.hidden = !open; };
-  document.querySelectorAll('#notes-container .cn-row[aria-expanded="true"]').forEach(b => set(b, false));
-  if (!wasOpen) set(btn, true);
 }
 
 // ── Carry an exercise's history across a rename ──────────────────────────────
@@ -34426,61 +34669,32 @@ async function crewLandAimed(since) {
 // ticked under 13 (GAME-9) reads the crew, is never named, cannot vote and can ask Amir privately.
 
 // ── Step 2 · the Inbox ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// get_inbox(p_since) answers { since, rows, new, at }: what other people did TO this athlete in the last 7 days, newest first. The phone also adds three rows it works
-// out for itself (a new week note, a new notes card, a new cycle) by comparing what is on the programme with what this phone saw last (aa.inbox.known, this phone's own,
-// never synced). The last time the Inbox was opened is aa.inbox.seen ({ <athlete id>: ISO }): the badge counts the rows newer than it, and opening the Inbox moves it.
+// get_inbox(p_since) answers { since, rows, new, at }: what other people did TO this athlete in the last 7 days, newest first. Since stage 5 (2026-12-08) the Inbox is people
+// only: cheers, likes, replies, a new member, and Amir's two asks about the words (wa, wo; Players' words). What Amir himself says (his Mailbag answers, a new week note, a
+// new cycle, the app's news) is the Coach tab's thread (ckThread()). The last time the Inbox was opened is aa.inbox.seen ({ <athlete id>: ISO }): the badge counts the rows
+// newer than it, and opening the Inbox moves it.
 var INBOX = null, _inboxBusy = false, _inboxAt = 0, _inboxMissing = false, _inboxFrom = 'home', _inboxList = [], _inboxPrev = 0;
-const INBOX_SEEN = 'aa.inbox.seen', INBOX_KNOWN = 'aa.inbox.known';
+const INBOX_SEEN = 'aa.inbox.seen';
 function inboxStore(k) { try { const o = JSON.parse(localStorage.getItem(k) || 'null'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
 function inboxSeen() { return Date.parse(inboxStore(INBOX_SEEN)[ATHLETE_ID]) || 0; }
 function inboxSeenSet(iso) { const o = inboxStore(INBOX_SEEN); o[ATHLETE_ID] = iso; try { _lsRawSet(INBOX_SEEN, JSON.stringify(o)); } catch (e) { /* storage full: the badge just stays */ } }
 function onInbox() { const s = document.getElementById('screen-inbox'); return !!(s && s.classList.contains('active')); }
 function inboxHash(s) { let h = 0; s = String(s || ''); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return String(h); }
-// The three rows the phone knows by itself. The first time on a phone only records what is there (a new phone is not "a new cycle"). After that, a different week note, a notes
-// card that was not there, or a higher cycle makes one row, dated when this phone first saw it, and it stays for 7 days.
-function inboxScan() {
-  if (!crewAllowed() || !DATA || !ATHLETE_ID) return;
-  const all = inboxStore(INBOX_KNOWN), idx = Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0, cyc = (DATA.cycles || [])[idx] || null;
-  let wnote = null;
-  try { wnote = cyc ? weekNoteNow(cyc) : null; } catch (e) { wnote = null; }
-  const wn = wnote ? idx + '|' + wnote.wk + '|' + inboxHash(wnote.text) : '';
-  const cards = ((DATA.notes && DATA.notes.cards) || []).map(c => String((c && c.title) || '') + '|' + String((c && c.date) || ''));
-  // The plan (2026-11-21, Amir: "they should also know when their whole 6 month plan changes ... by clicking it goes to the tab and shows them"):
-  // a fingerprint of every cycle's name, weeks, focus, aims and teaser, so a change Amir makes to the road is noticed like a new note.
-  const rm = inboxHash(JSON.stringify((DATA.cycles || []).map(c => c ? [c.name, c.weeks, c.focus, c.outcomes, c.teaser, c.aims] : null)));
-  const rec = all[ATHLETE_ID];
-  const now = new Date().toISOString();
-  if (!rec || typeof rec !== 'object') {
-    all[ATHLETE_ID] = { wn, nc: cards, cy: idx, rm, rows: [] };
-  } else {
-    const rows = (Array.isArray(rec.rows) ? rec.rows : []).filter(r => r && Date.now() - Date.parse(r.at) < 7 * 86400000);
-    const put = row => { const i = rows.findIndex(r => r.k === row.k); if (i >= 0) rows.splice(i, 1); rows.unshift(row); };
-    if (wn && wn !== rec.wn) put({ k: 'wn', at: now });
-    // New notes (2026-11-21, Amir: "i want them to recive a note for their new notes, and when clicked, goes to the tab"): one row that says how many
-    const known = Array.isArray(rec.nc) ? rec.nc : [], freshAll = cards.map((c, i) => known.indexOf(c) < 0 ? i : -1).filter(i => i >= 0), fresh = freshAll.length ? freshAll[0] : -1;
-    if (fresh >= 0) put({ k: 'nc', at: now, i: fresh, n: freshAll.length, title: ((DATA.notes.cards[fresh] || {}).title) || '' });
-    const advanced = Number.isInteger(rec.cy) && idx > rec.cy;
-    if (advanced) put({ k: 'cy', at: now, name: (cyc && cyc.name) || '' });
-    else if (rec.rm && rm !== rec.rm) put({ k: 'pl', at: now });   // the road changed inside a cycle: its own row (a new cycle's row already says to look at the plan)
-    all[ATHLETE_ID] = { wn, nc: cards, cy: idx, rm, rows };
-  }
-  try { _lsRawSet(INBOX_KNOWN, JSON.stringify(all)); } catch (e) { /* storage full: nothing is lost, the next open compares again */ }
-}
 // The server's own word on an Inbox cheer row: back is false once I have cheered that person today (the page of theirs may never have been fetched on this phone). Only an Inbox fetched today counts.
 function inboxCheeredBack(ck) {
   return !!(INBOX && INBOX.rows && utcDay(Date.parse(INBOX.at) || 0) === utcDay() && INBOX.rows.some(r => r && r.k === 'cheer' && !r.amir && r.ck === ck && r.back === false));
 }
+// The rows the Inbox shows: people (the server's) and the two asks about the words. The server also sends Amir's Mailbag answers (kind `answer`): those are the Coach thread's.
+const INBOX_KINDS = ['cheer', 'reply', 'mention', 'like', 'award_like', 'join', 'wa', 'wo'];
 function inboxRows() {
-  const rec = inboxStore(INBOX_KNOWN)[ATHLETE_ID], local = rec && Array.isArray(rec.rows) ? rec.rows : [];
   const server = INBOX && Array.isArray(INBOX.rows) ? INBOX.rows : [];
-  // What's new from Amir stays 14 days; everything else 7 (2026-11-21)
   // Players' words: the ask (wa) and Amir's shorter version (wo) stay until they are answered, so the 7-day cut leaves them out
-  return server.concat(local, newsRows(), wordsInboxRows()).filter(r => r && Date.parse(r.at) && (r.k === 'wa' || r.k === 'wo' || Date.now() - Date.parse(r.at) < (r.k === 'news' ? 14 : 7) * 86400000)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  return server.concat(wordsInboxRows()).filter(r => r && INBOX_KINDS.indexOf(r.k) >= 0 && Date.parse(r.at) && (r.k === 'wa' || r.k === 'wo' || Date.now() - Date.parse(r.at) < 7 * 86400000)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
 // ── WHAT'S NEW (2026-11-21; Amir: "after any change to program.html people should know what have changed") ────────────────────────────────────────
 // /assets/news.json holds what changed in the app, written in Amir's voice in English and Farsi (COM-1, COM-3), newest first: { items: [{ id, at, en: { title,
-// items: [...] }, fa: { title, items } }] }. Every athlete's Inbox shows each entry for 14 days as "Amir: <title>", one row a week since 2026-12-07 and never on the
-// badge (newsRows(), inboxCount()); a tap opens the sheet with the bullets. It is a plain file in the repo, so no table and nothing to back up, and the worker fetches .json
+// items: [...] }, fa: { title, items } }] }. Each entry is live for 14 days. Since stage 5 (2026-12-08) the news is not in the Inbox: the Coach thread shows it as ONE line,
+// "What's new · 3 things" (never on a badge), that opens openNews(), the sheet with every live entry, its bullets and his name. It is a plain file in the repo, so no table and nothing to back up, and the worker fetches .json
 // network-first with the last copy kept for no signal. THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with
 // its entry in the same commit; .githooks/commit-msg blocks a program.html commit without assets/news.json unless the message says [no news].
 var NEWS = null, _newsAt = 0;
@@ -34500,18 +34714,7 @@ function newsLive() {
   return newsList().filter(n => n && n.id && n.at && Date.parse(n.at) && newsText(n).title && !(since && Date.parse(n.at) < since) && now - Date.parse(n.at) < 14 * 86400000)
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
-function newsWeek(at) { const d = new Date(at); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return ymdLocal(d); }
-const NEWS_WEEK_TITLE = "What's new in the app";
-function newsRows() {
-  const weeks = {}, order = [];
-  newsLive().forEach(n => { const w = newsWeek(n.at); if (!weeks[w]) { weeks[w] = []; order.push(w); } weeks[w].push(n); });
-  return order.map(w => {
-    const list = weeks[w], top = list[0];
-    return list.length === 1
-      ? { k: 'news', id: String(top.id), at: top.at, title: String(newsText(top).title), first: String((newsText(top).items || [])[0] || '') }
-      : { k: 'news', id: 'w:' + w, at: top.at, title: NEWS_WEEK_TITLE, first: list.map(n => String(newsText(n).title)).join(' · '), n: list.length };
-  });
-}
+const NEWS_TITLE = "What's new in the app";
 async function loadNews() {
   if (Date.now() - _newsAt < 60000) return;
   _newsAt = Date.now();
@@ -34522,35 +34725,21 @@ async function loadNews() {
     if (!j || !Array.isArray(j.items)) return;
     NEWS = j.items;
     try { _lsRawSet('aa_news_cache', JSON.stringify(NEWS)); } catch (e) { /* the copy in memory is enough for this run */ }
-    paintInboxTray();
-    if (onInbox()) renderInbox();
+    if (onCoach()) renderNotes();   // the thread's one news line
   } catch (e) { /* no signal: the phone's copy stands */ }
 }
-function openNews(id) {
-  const ov = document.getElementById('hist-overlay');
-  if (!ov) return;
-  if (String(id).indexOf('w:') === 0) {   // a week of entries (trust fix 6): every entry, newest first, its title and its lines, and Amir's name once
-    const wk = String(id).slice(2), list = newsLive().filter(x => newsWeek(x.at) === wk);
-    if (!list.length) return;
-    const top = newsText(list[0]), when = new Date(list[0].at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
-    ov.querySelector('.readiness-modal').innerHTML = `<div class="readiness-eyebrow">From Amir · ${esc(when)}</div>
-      <h2 class="readiness-title">${esc(NEWS_WEEK_TITLE)}</h2>
-      ${list.map(x => { const t = newsText(x); return `<h3 class="news-h" dir="auto">${esc(t.title || '')}</h3><ul class="news-list">${(t.items || []).map(y => `<li dir="auto">${esc(y)}</li>`).join('')}</ul>`; }).join('')}
-      ${top.sign ? `<p class="news-sign" dir="auto">${esc(top.sign)}</p>` : ''}`;
-    ov.classList.add('visible');
-    return;
-  }
-  const n = newsList().find(x => x && String(x.id) === String(id));
-  if (!n) return;
-  const t = newsText(n), when = Date.parse(n.at) ? new Date(n.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : '';
-  ov.querySelector('.readiness-modal').innerHTML = `<div class="readiness-eyebrow">From Amir${when ? ' · ' + esc(when) : ''}</div>
-    <h2 class="readiness-title" dir="auto">${esc(t.title || '')}</h2>
-    <ul class="news-list">${(t.items || []).map(x => `<li dir="auto">${esc(x)}</li>`).join('')}</ul>
-    ${t.sign ? `<p class="news-sign" dir="auto">${esc(t.sign)}</p>` : ''}`;
+function openNews() {   // the Coach thread's one line: every live entry, newest first, its title and its lines, and Amir's name once
+  const ov = document.getElementById('hist-overlay'), list = newsLive();
+  if (!ov || !list.length) return;
+  const top = newsText(list[0]), when = new Date(list[0].at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+  ov.querySelector('.readiness-modal').innerHTML = `<div class="readiness-eyebrow">From Amir · ${esc(when)}</div>
+    <h2 class="readiness-title">${esc(NEWS_TITLE)}</h2>
+    ${list.map(x => { const t = newsText(x); return `<h3 class="news-h" dir="auto">${esc(t.title || '')}</h3><ul class="news-list">${(t.items || []).map(y => `<li dir="auto">${esc(y)}</li>`).join('')}</ul>`; }).join('')}
+    ${top.sign ? `<p class="news-sign" dir="auto">${esc(top.sign)}</p>` : ''}`;
   ov.classList.add('visible');
 }
 window.openNews = openNews;
-function inboxCount() { const s = inboxSeen(); return inboxRows().filter(r => r.k !== 'news' && Date.parse(r.at) > s).length; }   // What's new is not counted (trust fix 6)
+function inboxCount() { const s = inboxSeen(); return inboxRows().filter(r => Date.parse(r.at) > s).length; }   // people, and Amir's asks about the words; the news and his own rows are the Coach thread's
 function paintInboxTray() {
   const b = document.getElementById('global-inbox');
   if (!b) return;
@@ -34573,13 +34762,13 @@ async function refreshInbox() {
     INBOX = { rows: r.data.rows, at: r.data.at || new Date().toISOString() };
     _inboxAt = Date.now();
   } catch (e) { /* the copy stands */ }
-  finally { _inboxBusy = false; inboxScan(); paintInboxTray(); if (onInbox()) renderInbox(); }
+  finally { _inboxBusy = false; paintInboxTray(); if (onInbox()) renderInbox(); try { if (DATA) { if (onCoach()) renderNotes(); else paintCoachDot(); } } catch (e) { /* the thread draws at its next visit */ } }   // an answer may have come: the thread and its dot
 }
 // Asked when the app opens and when the Bell refreshes (refreshBell()), never on a fast poll of its own: at most once every 20 seconds.
 function inboxBoot() {
   if (!crewAllowed()) { paintInboxTray(); return; }
   loadNews();   // What's new (2026-11-21): at most once a minute
-  inboxScan(); paintInboxTray();
+  paintInboxTray();
   if (Date.now() - _inboxAt > 20000) refreshInbox();
   wordsBoot();   // Players' words: the phone's copy now, the server's behind it, the sheet once per cycle
 }
@@ -34598,7 +34787,6 @@ window.inboxBack = inboxBack;
 // Called by goTo('inbox'): the rows on the phone at once, the server's behind them. The seen time moves to now; the rows that were newer than the old one keep a clay dot for this visit.
 function openInboxScreen() {
   _inboxPrev = inboxSeen();
-  inboxScan();
   renderInbox();
   if (Date.now() - _inboxAt > 5000) refreshInbox();
 }
@@ -34660,18 +34848,15 @@ function inboxSpec(r, i) {
       t = `${nm} joined the crew`;
       if (r.ck && crewMe().can_post) act = `<button type="button" class="ib-act is-quiet" onclick="crewSayHello('${esc(r.ck)}')" aria-label="Say hello to ${esc(String(r.who || 'them').split(/\s+/)[0])}">Say hello</button>`;
       break;
-    case 'news': t = `<b>Amir</b>: ${esc(r.title || '')}`; q = r.first || ''; face = { amir: true, who: 'Amir' }; break;   // What's new (2026-11-21)
-    case 'answer': t = '<b>Amir</b> answered your question'; q = String(r.q || ''); face = { amir: true, who: 'Amir' }; break;
-    case 'wn': t = '<b>Amir</b> wrote your week note'; face = { amir: true, who: 'Amir' }; break;
-    case 'nc': t = Number(r.n) > 1 ? `${Number(r.n)} new notes from <b>Amir</b>` : 'A new note from <b>Amir</b>'; q = String(r.title || ''); face = { amir: true, who: 'Amir' }; break;
-    case 'cy': t = `Your new cycle is here${r.name ? ': <b>' + esc(r.name) + '</b>' : ''}`; q = 'See its aims and your plan'; face = { amir: true, who: 'Amir' }; break;
-    case 'pl': t = '<b>Amir</b> updated your plan'; q = 'See what changed and why'; face = { amir: true, who: 'Amir' }; break;
     case 'wa': t = `<b>Amir</b> asks: how was Cycle ${Number(r.idx) + 1}?`; q = 'One minute. Three questions.'; face = { amir: true, who: 'Amir' }; break;   // Players' words
     case 'wo': t = '<b>Amir</b> shortened your words for the site'; q = 'Read it and say OK.'; face = { amir: true, who: 'Amir' }; break;
     default: return null;
   }
   const p = crewPersonOf(face);
-  return { t, q, act, face: crewFace(p) };
+  // Amir is his photo (a circle, never the "AA" initials); a person's face wears the object of what they did, as in the board: a flame for a cheer, a heart for a like, a spark for a reply.
+  const f = (amir || face.amir) ? '<span class="ib-am" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"></span>' : crewFace(p);
+  const bd = ({ cheer: ['flame', 'pow'], like: ['heart', 'cond'], award_like: ['heart', 'cond'], reply: ['sparkle', 'hab'], mention: ['sparkle', 'hab'] })[r.k];
+  return { t, q, act, face: `<span class="ib-f">${f}${bd ? `<span class="ib-bd hk-${bd[1]}">${ckObjSvg(bd[0], 16)}</span>` : ''}</span>` };
 }
 function renderInbox() {
   const el = document.getElementById('inbox-body');
@@ -34684,7 +34869,9 @@ function renderInbox() {
     return;
   }
   const cheer = rows.find(r => r && r.k === 'cheer');
+  habObjDefs();
   let h = cheer ? crewFaceAskHTML(cheer.amir ? 'Amir' : (cheer.who || '')) + crewPassOnHTML() : '', day = '';   // Show Your Face (119) and Pass It On (118), above the rows
+  h += '<div class="ib-card">';   // the rows in one white card, by day
   rows.forEach((r, i) => {
     const s = inboxSpec(r, i);
     if (!s) return;
@@ -34694,7 +34881,7 @@ function renderInbox() {
     h += `<div class="ib-row${fresh ? ' is-new' : ''}" data-k="${esc(r.k)}"><button type="button" class="ib-go" onclick="inboxGo(${i})">${s.face}`
       + `<span class="ib-tx"><span class="ib-t">${s.t}</span>${s.q ? `<span class="ib-q" dir="auto">${esc(s.q)}</span>` : ''}</span><span class="ib-time">${esc(inboxClock(r.at))}</span></button>${s.act}</div>`;
   });
-  el.innerHTML = h + (day ? '</div>' : '');
+  el.innerHTML = h + (day ? '</div>' : '') + '</div>';
   crewWireFaces(el);
   if (onInbox()) inboxMark();
 }
@@ -34712,7 +34899,6 @@ function inboxGo(i) {
   const mine = String(crewMe().ck || '');
   switch (r.k) {
     case 'cheer': crewShowMyCheers('inbox'); break;
-    case 'news': openNews(r.id); break;
     case 'reply': case 'mention': {
       goTo('crew');
       if (r.reply) { crewUnfoldReply(r.reply); inboxLight(`#crew-body .cr-rep[data-rid="${CSS.escape(String(r.reply))}"]`); }
@@ -34733,20 +34919,8 @@ function inboxGo(i) {
       break;
     }
     case 'join': if (r.ck && crewPagesOn()) openPlayer(r.ck, 'inbox'); else goTo('crew'); break;
-    case 'answer': openAnswerBook(r.q); break;
-    case 'wn': {
-      goTo('home');
-      setTimeout(() => { const w = document.querySelector('#home-overview .week-note, .week-note'); if (w) { try { w.scrollIntoView({ block: 'center' }); } catch (e) { w.scrollIntoView(); } crewLight('.week-note', 'stay'); } }, 60);
-      break;
-    }
-    case 'nc': {
-      goTo('notes');
-      setTimeout(() => { const b = document.getElementById('cn-h-' + Number(r.i)); if (b) { if (b.getAttribute('aria-expanded') !== 'true') b.click(); try { b.scrollIntoView({ block: 'center' }); } catch (e) { b.scrollIntoView(); } } }, 60);
-      break;
-    }
     case 'wa': openWords(); break;   // Players' words
     case 'wo': openWordsList(); break;
-    case 'cy': case 'pl': inboxShowPlan(); break;   // the Game Plan on Progress, the current cycle's row open with its aims (2026-11-21; it opened Home before)
   }
 }
 window.inboxGo = inboxGo;
@@ -34910,13 +35084,13 @@ function crewPostOne() {
 }
 window.crewPostOne = crewPostOne;
 
-// ── The Mailbag (88 A): a row on the Coach tab opens one sheet with one box ──
+// ── The Mailbag (88 A): a row on the Coach tab (under Amir's playbook) opens one sheet with one box ──
 function crewAskRowHTML() {
   if (!crewAllowed()) return '';
-  return `<button type="button" class="hrow" id="coach-ask" onclick="openCrewAsk()">
-      <span class="hrow-ic" aria-hidden="true">${window.ICON('help', 1.6)}</span>
-      <span class="hrow-b"><span class="hrow-l">Ask for the crew</span><span class="hrow-q">Amir answers one question a week</span></span>
-      <span class="hrow-a" aria-hidden="true">›</span>
+  return `<button type="button" class="ck-row" id="coach-ask" onclick="openCrewAsk()">
+      <span class="ck-ic" aria-hidden="true">${window.ICON('note', 1.6)}</span>
+      <span class="ck-rt"><b>Ask for the crew</b><span>Amir answers one question a week</span></span>
+      <i class="ck-go" aria-hidden="true">›</i>
     </button>`;
 }
 function crewAskErr(msg, offline) {

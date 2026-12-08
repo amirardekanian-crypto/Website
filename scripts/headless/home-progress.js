@@ -348,7 +348,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
       !!twin && twin.name !== twin.meta && /rgb\(23, 23, 28\)/.test(twin.name) && /rgb\(95, 99, 110\)/.test(twin.meta), JSON.stringify(twin));
     // every other scope follows the same one rule
     const others = {};
-    for (const [screen, sel, want] of [['ceiling', '#ceil-body .hrow-l', LOUD], ['notes', '#screen-notes .hrow-l', LOUD]]) {
+    for (const [screen, sel, want] of [['ceiling', '#ceil-body .hrow-l', LOUD]]) {
       await p.evaluate(s => goTo(s), screen); await p.waitForTimeout(450);
       others[screen] = await face(sel);
       t.check(`the door name: the ${screen} screen's door follows the same rule (no figure, so the headline)`, !!others[screen] && others[screen].style === want && !others[screen].clipped, JSON.stringify(others[screen]));

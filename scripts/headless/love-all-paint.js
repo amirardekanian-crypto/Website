@@ -59,12 +59,13 @@ async function door(browser) {
   const { ctx, p } = await H.openProgram(browser, { prog: P });
   await p.evaluate(() => { window.scrollTo(0, 0); goTo('notes'); }); await p.waitForTimeout(500);
   const o = await p.evaluate(() => {
-    const s = document.getElementById('screen-notes'), d = s.querySelector('.hrow'), sec = s.querySelector('.prog-sec');
-    return { label: d.querySelector('.hrow-l').textContent.trim(), above: !!(d.compareDocumentPosition(sec) & Node.DOCUMENT_POSITION_FOLLOWING), top: Math.round(d.getBoundingClientRect().top), secTop: Math.round(sec.getBoundingClientRect().top),
-      rowsBelow: [...s.querySelectorAll('.cn-row')].every(r => d.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING), n: s.querySelectorAll('.hrow').length };
+    const s = document.getElementById('screen-notes'), d = s.querySelector('.ck-rows .ck-row'), sec = s.querySelector('.ck-h');
+    return { label: d.querySelector('.ck-rt b').textContent.trim(), below: !!(sec.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING), top: Math.round(d.getBoundingClientRect().top), secTop: Math.round(sec.getBoundingClientRect().top),
+      rowsAbove: [...s.querySelectorAll('.ck-pb')].every(r => d.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_PRECEDING), n: s.querySelectorAll('.ck-pb').length, onclick: d.getAttribute('onclick') };
   });
-  t.check('DOOR: "How the app works" is above "Notes from Amir" and every note, and there is still only one', o.label === 'How the app works' && o.above && o.rowsBelow && o.n === 1 && o.top < o.secTop, JSON.stringify(o));
-  await p.click('#screen-notes .hrow');
+  // Stage 5 (2026-12-08): the playbook comes first and the two white rows (How the app works, Ask for the crew) sit under it, above the one Reply on WhatsApp.
+  t.check('DOOR: "How the app works" is under "Amir\'s playbook" and every note, and opens the help', o.label === 'How the app works' && o.below && o.rowsAbove && o.n === 3 && o.top > o.secTop && o.onclick === 'openHelp()', JSON.stringify(o));
+  await p.click('#screen-notes .ck-rows .ck-row');
   await p.waitForTimeout(300);
   t.check('DOOR: a tap on it opens the help sheet', await p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible') && /How the app works/.test(document.getElementById('hist-overlay').textContent)));
   t.check('DOOR: no page errors', !p.errs.length, p.errs.join(' | '));

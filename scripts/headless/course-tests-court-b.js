@@ -35,7 +35,7 @@ let failed = 0;
     noReach: testValueOf(testOf('jr'), ['45', '47', '44'], null),
     news: (() => { localStorage.setItem('aa_user_since', '2026-12-06T10:00:00Z');
       NEWS = [{ id: 'old', at: '2026-11-01', en: { title: 'Old' } }, { id: 'new', at: '2026-12-06', en: { title: 'New' } }];
-      const a = newsRows().map(x => x.id); localStorage.removeItem('aa_user_since'); return a.join(); })(),
+      const a = newsLive().map(x => x.id); localStorage.removeItem('aa_user_since'); return a.join(); })(),
     sheet: (() => { const m = _csShow(_csHero('Test day', 'Test day', '', false)); const a = m.getAttribute('aria-label'); closeHistorySheet(); return a + '|' + m.getAttribute('aria-label'); })(),
     tries: await new Promise(res => { openDayView(5); setTimeout(() => res(Array.from(document.querySelectorAll('.checklist-item[data-test-id] .nl-dose')).map(e => e.textContent).join('|')), 600); }),
   }), ci);
