@@ -262,24 +262,119 @@ def alt_swipe():
     return frame(body, 1, 'r19-alt')
 
 
+# ---------------- c, the pick (Amir, 2026-12-08: "no, from the earlier ones let's go with direction C") ----------------
+# One stop per screen with a big picture, swiped. c's weak point was that the whole road is never seen at once, so:
+# a small map of all five stops on top, a line on every card saying what it builds on and what comes next, and a
+# last card that shows the whole road.
+def kv(k):
+    return f'--k:{K[k]};--kd:{DEEP[k]};--kt:{TINT[k]}'
+
+
+def minimap(view):
+    nodes = ''
+    for i, (key, name, line, k, pic, st, chip, _) in enumerate(STOPS):
+        cls = st + (' view' if i == view else '')
+        badge = f'<span class="r19mb">{ic(TICK, 8)}</span>' if st == 'done' else ''
+        lock = f'<span class="r19mlk">{ic(LOCK, 9)}</span>' if st == 'lock' else ''
+        nodes += f'<span class="r19mn {cls}" style="{kv(k)}"><img src="img/{pic}.webp" alt="">{lock}{badge}</span>'
+    fl = ' view' if view == 5 else ''
+    nodes += f'<span class="r19mn flag{fl}">{ic(FLAG, 11)}</span>'
+    return f'<div class="r19mm"><span class="r19ml"></span><span class="r19ml2"></span>{nodes}</div>'
+
+
+def dots(view):
+    out = ''
+    for i in range(6):
+        col = K[STOPS[i][3]] if i < 5 else '#17171C'
+        on = ' on' if i == view else ''
+        out += f'<i class="{on.strip()}" style="background:{col if (i <= 1 or i == view) else "#D5D6DF"}"></i>'
+    return f'<div class="r19dots">{out}</div>'
+
+
+def peek(i, side):
+    if i < 0 or i > 4:
+        return f'<span class="r19pk {side} none"></span>'
+    st = STOPS[i][5]
+    return f'<span class="r19pk {side} {st}"><img src="img/{STOPS[i][4]}.webp" alt=""></span>'
+
+
+def c_card(i):
+    key, name, line, k, pic, st, chip, _ = STOPS[i]
+    lock = f'<span class="r19lki2">{ic(LOCK, 22)}</span>' if st == 'lock' else ''
+    if st == 'now':
+        seg = ''.join(f'<i class="{"on" if j < 2 else ""}"></i>' for j in range(5))
+        top = (f'<span class="r19tag">Stop 2 of 5 · Now</span><span class="av r19me2">AR</span>'
+               f'<div class="r19tt"><b>{name}</b><em>{line}</em><span class="r19seg">{seg}</span><small class="r19wk">{chip}</small></div>')
+        body = (f'<div class="r19chain"><span class="d" style="{kv("habit")}">{ic(TICK, 9)}</span>Built on <b>Forge</b>, you move well'
+                f'<span class="ar">{ARROW}</span>next <b>Power</b>, into speed</div>'
+                '<div class="r19lb">Outcomes · 2 of 4</div>'
+                + flags([('Squat and RDL stronger', 'Squat +7.5 kg'), ('Pain-free serving', '3 weeks so far'),
+                         ('Sharper first step', None), ('More rotational power', None)], k)
+                + f'<div class="r19nc">{"<span>" + I3.oc("wind", 18) + "Tempo</span>"}{"<span>" + I3.oc("bolt", 18) + "Med ball work</span>"}</div>'
+                '<div class="r19open">Amir’s note for this stop <span>›</span></div>')
+    elif st == 'done':
+        top = (f'<span class="r19c2">{ic(TICK, 10)}Done 30 Nov</span>'
+               f'<div class="r19tt"><small>Stop 1</small><b>{name}</b><em>{line}</em></div>')
+        body = (f'<div class="r19chain">Gave <b>Load &amp; Build</b> clean movement to load<span class="ar">{ARROW}</span></div>'
+                '<div class="r19st sm"><span><b>3/4</b><small>outcomes hit</small></span><span><b>14/15</b><small>sessions</small></span><span><b>4</b><small>lifts up</small></span></div>'
+                + flags([('Squat pattern clean', 'Week 3'), ('Hinge without back pain', 'Week 2'),
+                         ('Land a jump quietly', 'Week 4'), ('Side plank 45 s', None)], k)
+                + '<div class="r19open">Share this stop <span>›</span></div>')
+    else:
+        top = (f'<span class="r19c2">{ic(LOCK, 10)}{chip}</span>'
+               f'<div class="r19tt"><small>Stop {i + 1}</small><b>{name}</b><em>{line}</em></div>')
+        aims = ''.join(f'<li>{t}</li>' for t in ['Sharpen the first step under fatigue', 'Fast, light power before matches',
+                                                  'Keep strength with less work'])
+        body = ('<p class="r19tz">“This is the cycle where you feel fast on court.”</p>'
+                f'<div class="r19chain">Comes after <b>Power</b>, sharpens that speed for the season</div>'
+                f'<div class="r19lb">What it will build</div><ul class="r19aim">{aims}</ul>'
+                '<div class="r19un">Opens when Power Translation ends</div>')
+    return (f'<div class="r19cc {st}" style="{kv(k)}"><div class="r19cpic"><img src="img/{pic}.webp" alt=""><span class="r19tsh"></span>{lock}{top}</div>'
+            f'<div class="r19cb">{body}</div></div>')
+
+
+def c_frame(i, hint=True):
+    head = '<div class="hdr r19h"><div><small>Progress</small><h2>Your road</h2></div><span class="av">AR</span></div>'
+    deck = f'<div class="r19deck">{peek(i - 1, "l")}{c_card(i)}{peek(i + 1, "r")}</div>'
+    tail = dots(i) + ('<div class="r19swh">Swipe for the other stops</div>' if hint else '')
+    return frame(head + minimap(i) + deck + tail, 1, 'r19-c')
+
+
+def c_end():
+    rows = ''
+    for i, (key, name, line, k, pic, st, chip, _) in enumerate(STOPS):
+        mark = ic(TICK, 9) if st == 'done' else (ic(LOCK, 9) if st == 'lock' else ('Now' if st == 'now' else ''))
+        cur = ' cur' if st == 'now' else ''
+        rows += (f'<div class="r19er {st}{cur}" style="{kv(k)}"><span class="r19ep"><img src="img/{pic}.webp" alt=""></span>'
+                 f'<div><b>{name}</b><small>{line}</small></div><span class="r19em">{mark}</span></div>')
+    card = ('<div class="r19cc end"><div class="r19eh"><span class="r19fi">' + ic(FLAG, 20) + '</span><div><small>The end of your road</small>'
+            '<b>30 May</b></div></div>'
+            f'<div class="r19el"><span class="r19ell"></span>{rows}</div><p class="r19ef">5 stops · 25 weeks · you are on stop 2</p></div>')
+    head = '<div class="hdr r19h"><div><small>Progress</small><h2>Your road</h2></div><span class="av">AR</span></div>'
+    deck = f'<div class="r19deck">{peek(4, "l")}{card}{peek(9, "r")}</div>'
+    return frame(head + minimap(5) + deck + dots(5), 1, 'r19-c')
+
+
 CHANGE = [
     ('کجاست', 'ته <bdi>Progress</bdi>، حدود ۱۲۶۰ پیکسل پایین‌تر، زیر وزن بدن',
      'درست زیر کارت بالای <bdi>Progress</bdi>. کاشی «Outcomes 2 of 4» روی اون کارت، و «بعدی» توی خانه بین دو چرخه، مستقیم میارنت سر ایستگاه الان'),
-    ('شکلش', 'پنج ردیف با عدد، چهار تاش خاکستری', 'یه مسیر رنگی که پیچ می‌خوره؛ هر چرخه یه ایستگاهه با عکس و رنگ خودش'),
+    ('شکلش', 'پنج ردیف با عدد، چهار تاش خاکستری',
+     'هر چرخه یه کارت با عکس بزرگ و رنگ خودش؛ ورق می‌زنی. همیشه روی ایستگاه الان باز می‌شه'),
+    ('کل راه یه جا', 'پنج ردیف، ولی هیچ‌کدوم چیزی نمی‌گه',
+     'بالای کارت یه نقشه‌ی کوچیک: پنج عکس کوچیک با خط بینشون و پرچم ته، با زدن هر کدوم می‌پری سراغش. ورق آخر کل راه رو زیر هم نشون می‌ده'),
     ('ربط چرخه‌ها به هم', 'دیده نمی‌شه، توی متن طولانی یادداشت قایمه',
-     'زیر هر ایستگاه یه جمله که می‌گه چی بهت داد یا می‌ده؛ توی صفحه‌ی ایستگاه الان: «قبلی ← این ← بعدی»'),
-    ('هدف‌های چرخه (<bdi>Outcomes</bdi>)', 'بسته، سه ضربه دورتر', 'چهار پرچم باز؛ هر کدوم که برسه پر می‌شه و کنارش نوشته کی یا چقدر («Squat +7.5 kg»)'),
+     'روی هر کارت یه خط: روی چی ساخته شده و بعدی چیه («Built on Forge, you move well → next Power, into speed»)'),
+    ('هدف‌های چرخه (<bdi>Outcomes</bdi>)', 'بسته، سه ضربه دورتر', 'چهار پرچم باز روی کارت؛ هر کدوم که برسه پر می‌شه و کنارش نوشته کی یا چقدر («Squat +7.5 kg»)'),
     ('چرخه‌های تموم‌شده', 'یه ردیف «Done»', 'کارنامه: چند تا از هدف‌ها رسید، جلسه‌ها، وزنه‌هایی که بالا رفت، و دکمه‌ی فرستادن'),
-    ('چرخه‌های بعدی', 'خاکستری با قفل', 'عکس محو با قفل و یه جمله‌ی کنجکاوکننده از تو (همون <bdi>teaser</bdi> که الان می‌نویسیم)'),
-    ('ته راه', 'هیچی', 'پرچم پایان: هدف بزرگ کل برنامه، که روز اول خودت نوشتی'),
-    ('بازیکن کجاست', 'یه برچسب «<bdi>NOW</bdi>»', 'صورتش روی ایستگاه الان، با یه حلقه که هفته به هفته پر می‌شه'),
+    ('چرخه‌های بعدی', 'خاکستری با قفل', 'عکس محو با قفل، یه جمله‌ی کنجکاوکننده از تو (<bdi>teaser</bdi>) و چیزهایی که قراره بسازه'),
+    ('بازیکن کجاست', 'یه برچسب «<bdi>NOW</bdi>»', 'صورتش روی کارت ایستگاه الان، با نوار هفته‌ها'),
 ]
 
 NEEDS = [
     '<b>پر شدن پرچم‌ها:</b> توی <bdi>Coach’s Box</bdi> هر هدف که رسید رو تیک می‌زنی (یا <bdi>/cycle-report</bdi> پیشنهاد می‌ده). تا تیک نخوره، پرچم خالی می‌مونه. هدف‌هایی که عدد دارن، مثل بالا رفتن اسکوات، بعداً می‌تونن خودشون پر بشن.',
-    '<b>هدف ته راه:</b> یه خط تازه توی نقشه‌ی برنامه که <bdi>/program-roadmap</bdi> می‌نویسه، انگلیسی و فارسی. بدونش، پرچم فقط تاریخ پایان رو نشون می‌ده.',
     '<b>عکس هر ایستگاه:</b> از همون دستور عکس‌ها: موضوع از تمرکز چرخه، یه تیکه لباس به رنگ چرخه. عکس‌های این‌جا فقط نمونه‌ان.',
-    '<b>جمله‌ی زیر هر ایستگاه:</b> همون جمله‌ی کوتاه هر چرخه (<bdi>tagline</bdi>) که الان توی برنامه‌ها هست؛ چیز تازه‌ای نمی‌خواد.',
+    '<b>جمله‌ی هر ایستگاه، خط «روی چی ساخته شده»، و چیزهایی که قراره بسازه:</b> از همون <bdi>tagline</bdi>، هدف‌ها (<bdi>aims</bdi>) و <bdi>teaser</bdi> هر چرخه که الان توی برنامه‌ها هست.',
+    '<b>ورق آخر</b> هم با همون اسم‌ها و تاریخ‌ها ساخته می‌شه؛ چیز تازه‌ای نمی‌خواد.',
 ]
 
 
@@ -289,35 +384,37 @@ def section():
         return f'<div class="opt r19o {cls}{" rec" if rec else ""}"><div class="ol"><b>{title}</b>{badge}</div>{body_}<p><b>+</b> {pro}</p><p><b>−</b> {con}</p></div>'
     today = ('<figure class="r19today"><img src="img/r19-road-today.webp" alt="">'
              '<figcaption>امروز: <bdi>Game Plan</bdi>، ته <bdi>Progress</bdi></figcaption></figure>')
-    main = (f'<div class="r19main"><figure class="r19fig">{today}</figure>'
-            f'<figure class="r19fig"><div class="r19cap">۱. کل راه</div>{overview()}</figure>'
-            f'<figure class="r19fig"><div class="r19cap">۲. ایستگاه الان رو بزنی</div>{stop_page()}</figure></div>')
-    cards = (f'<div class="r19cards"><figure><div class="r19cap">۴. یه ایستگاه تموم‌شده رو بزنی</div>{done_card()}</figure>'
-             f'<figure><div class="r19cap">۵. یه ایستگاه قفل رو بزنی</div>{lock_card()}</figure>'
-             f'<figure><div class="r19cap">۶. پرچم ته راه رو بزنی</div>{fin_card()}</figure></div>')
+    pick = (f'<div class="r19main mg"><figure class="r19fig"><div class="r19cap">۱. باز می‌شه روی ایستگاه الان</div>{c_frame(1)}</figure>'
+            f'<figure class="r19fig"><div class="r19cap">۲. ورق به عقب: ایستگاه تموم‌شده</div>{c_frame(0, False)}</figure>'
+            f'<figure class="r19fig"><div class="r19cap">۳. ورق به جلو: یه ایستگاه قفل</div>{c_frame(3, False)}</figure></div>'
+            f'<div class="r19main mg r19row2"><figure class="r19fig"><div class="r19cap">۴. ورق آخر: کل راه</div>{c_end()}</figure>'
+            f'<figure class="r19fig"><div class="r19cap">امروز، برای مقایسه</div>{today}</figure></div>')
     rows = ''.join(f'<tr><th>{a}</th><td>{b}</td><td>{c}</td></tr>' for a, b, c in CHANGE)
     needs = ''.join(f'<li>{n}</li>' for n in NEEDS)
-    alts = ('<div class="r19alts">'
+    main = (f'<div class="r19main"><figure class="r19fig"><div class="r19cap">کل راه</div>{overview()}</figure>'
+            f'<figure class="r19fig"><div class="r19cap">ایستگاه الان رو بزنی</div>{stop_page()}</figure></div>')
+    merged = (f'<div class="r19main mg"><figure class="r19fig"><div class="r19cap">بالای راه</div>{merged_top()}</figure>'
+              f'<figure class="r19fig"><div class="r19cap">پایین‌تر، تا پرچم</div>{merged_bottom()}</figure></div>')
+    cards = (f'<div class="r19cards"><figure><div class="r19cap">ایستگاه تموم‌شده</div>{done_card()}</figure>'
+             f'<figure><div class="r19cap">ایستگاه قفل</div>{lock_card()}</figure>'
+             f'<figure><div class="r19cap">پرچم ته راه</div>{fin_card()}</figure></div>')
+    return ('<div id="r19"><h2>۳. نقشه‌ی راه: c، انتخاب تو</h2>'
+            '<p class="ns">حرف تو: «از قبلیا، همون c رو بریم». پس هر چرخه یه کارت با عکس بزرگه و ورق می‌زنی؛ '
+            'همیشه روی ایستگاه الان باز می‌شه. ضعف c این بود که کل راه هیچ‌وقت یه جا دیده نمی‌شد، پس سه چیز اضافه کردم: '
+            'بالای کارت یه نقشه‌ی کوچیک از هر پنج ایستگاه با خط بینشون و پرچم ته، روی هر کارت یه خط که می‌گه روی چی ساخته شده و بعدی چیه، '
+            'و ورق آخر که کل راه رو زیر هم نشون می‌ده. عکس‌ها نمونه‌ان.</p>'
+            '<div class="panel f4after r19p"><h3>c · یه ایستگاه در هر صفحه، ورق بزن <span class="badge">انتخاب تو</span></h3>'
+            + pick + '</div>'
+            '<div class="panel f4after"><h3>چی عوض می‌شه</h3>'
+            f'<table class="tok r19tab"><thead><tr><th></th><th>امروز</th><th>c</th></tr></thead><tbody>{rows}</tbody></table></div>'
+            f'<div class="panel f4after"><h3>برای ساختنش چی لازمه</h3><ol class="r19needs">{needs}</ol></div>'
+            '<div class="panel f4after"><h3>قطعه‌ها: راه‌هایی که کنار گذاشته شدن</h3>'
+            '<p class="ns">a با عکس‌های بزرگ (کارت‌های عکس روی یه خط که پیچ می‌خوره):</p>' + merged + cards
+            + '<p class="ns" style="margin-top:22px">a، با دایره‌های کوچیک:</p>' + main
+            + '<p class="ns" style="margin-top:22px">b، کارت‌های عکس‌دار زیر هم:</p><div class="r19alts one">'
             + opt('b · کارت‌های عکس‌دار، زیر هم', alt_cards(), 'ساده‌ترین؛ همه‌ی چرخه‌ها یه جا با عکس.',
                   'حس سفر نداره؛ شبیه یه فهرسته، فقط قشنگ‌تر.')
-            + opt('c · یه ایستگاه، ورق بزن', alt_swipe(), 'هر ایستگاه جای کامل خودش رو داره.',
-                  'کل راه هیچ‌وقت یه جا دیده نمی‌شه؛ ربط چرخه‌ها گم می‌شه.')
-            + '</div>')
-    merged = (f'<div class="r19main mg"><figure class="r19fig"><div class="r19cap">۱. بالای راه</div>{merged_top()}</figure>'
-              f'<figure class="r19fig"><div class="r19cap">۲. پایین‌تر، تا پرچم</div>{merged_bottom()}</figure>'
-              f'<figure class="r19fig"><div class="r19cap">۳. ایستگاه الان رو بزنی</div>{stop_page()}</figure></div>')
-    return ('<div id="r19"><h2>۳. نقشه‌ی راه: a با عکس‌های بزرگ c، انتخاب تو</h2>'
-            '<p class="ns">حرف تو: «a رو دوست داشتم، ولی عکس‌های بزرگ c رو خیلی». پس راه همون راه a ـه، با همون خط که پیچ می‌خوره، '
-            'ولی هر ایستگاه حالا یه کارت عکس بزرگه، نه یه دایره‌ی کوچیک. ایستگاه الان از همه بزرگ‌تره و تمام‌عرضه. '
-            'تیکه‌ای که رفتی خط پُره، بقیه نقطه‌چین؛ قفل‌ها محو؛ ته راه پرچم. عکس‌ها نمونه‌ان.</p>'
-            '<div class="panel f4after r19p"><h3>a + c · راه با کارت‌های عکس بزرگ <span class="badge">انتخاب تو</span></h3>'
-            + merged + cards + '</div>'
-            '<div class="panel f4after"><h3>a، همون که اول کشیدم (قطعه)</h3>'
-            '<p class="ns">با دایره‌های کوچیک. کنار گذاشته شد، ولی می‌مونه.</p>' + main + '</div>'
-            '<div class="panel f4after"><h3>چی عوض می‌شه</h3>'
-            f'<table class="tok r19tab"><thead><tr><th></th><th>امروز</th><th>پیشنهاد</th></tr></thead><tbody>{rows}</tbody></table></div>'
-            '<div class="panel f4after"><h3>دو راه دیگه، برای مقایسه</h3>' + alts + '</div>'
-            f'<div class="panel f4after"><h3>برای ساختنش چی لازمه</h3><ol class="r19needs">{needs}</ol></div></div>')
+            + '</div></div></div>')
 
 
 CSS = '''
@@ -454,6 +551,61 @@ CSS = '''
 .r19dh img{width:100%;height:100%;object-fit:cover;display:block}
 .r19dh .r19bd2{position:absolute;right:9px;top:9px;border:2px solid #fff}
 .r19dh .r19tt b{font-size:16px}
+/* c, the pick: one stop per screen */
+.r19row2{margin-top:22px}
+.r19-c .hdr{margin-bottom:4px}
+.r19mm{position:relative;display:flex;justify-content:space-between;align-items:center;margin:2px 6px 10px;height:38px;flex:none}
+.r19ml{position:absolute;left:12px;right:12px;top:50%;border-top:3px dotted #C9CAD6;transform:translateY(-50%)}
+.r19ml2{position:absolute;left:12px;width:20%;top:50%;height:4px;border-radius:2px;background:linear-gradient(90deg,#5CC2FF,#7C83FF);transform:translateY(-50%)}
+.r19mn{position:relative;z-index:1;width:26px;height:26px;border-radius:50%;border:2px solid var(--k,#C9CAD6);background:#fff;flex:none;display:grid;place-items:center}
+.r19mn img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.r19mn.lock{border-color:#C9CAD6;border-style:dashed}.r19mn.lock img{filter:grayscale(1);opacity:.55}
+.r19mn.now{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--k)}
+.r19mn.view{width:36px;height:36px}
+.r19mn.flag{background:#17171C;color:#fff;border-color:#17171C}
+.r19mb{position:absolute;right:-4px;bottom:-4px;width:13px;height:13px;border-radius:50%;background:var(--kd);color:#fff;display:grid;place-items:center;border:1.5px solid #fff}
+.r19mlk{position:absolute;inset:0;display:grid;place-items:center;color:#5E6170;z-index:1}
+.r19deck{position:relative;display:flex;align-items:flex-start;gap:6px;margin:0 -11px;flex:none}
+.r19pk{flex:none;width:14px;height:190px;overflow:hidden}
+.r19pk.l{border-radius:0 14px 14px 0}.r19pk.r{border-radius:14px 0 0 14px}
+.r19pk img{width:200px;height:100%;object-fit:cover;opacity:.75;display:block}
+.r19pk.l img{margin-left:-186px}
+.r19pk.lock img{filter:grayscale(1) blur(2px)}
+.r19pk.none{visibility:hidden}
+.r19cc{flex:1;min-width:0;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 2px 12px rgba(20,20,40,.14)}
+.r19cc.now{box-shadow:0 0 0 3px var(--k),0 6px 18px rgba(61,68,214,.25)}
+.r19cc.done{box-shadow:0 0 0 2px var(--k),0 2px 12px rgba(20,20,40,.14)}
+.r19cpic{position:relative;height:190px}
+.r19cpic img{width:100%;height:100%;object-fit:cover;display:block}
+.r19cc.lock .r19cpic img{filter:grayscale(.9) blur(3px);transform:scale(1.08)}
+.r19cc.lock .r19c2{background:#EDEDF2;color:#5E6170}
+.r19cc .r19tt b{font-size:17px}.r19cc.now .r19tt b{font-size:20px}.r19cc.now .r19tt em{margin-bottom:7px}
+.r19cb{padding:9px 10px 10px}
+.r19chain{display:block;font-size:10.5px;color:var(--sub);line-height:1.45;margin-bottom:2px}
+.r19chain b{color:var(--ink);font-weight:700}
+.r19chain .d{width:15px;height:15px;border-radius:50%;background:var(--k);color:#fff;display:inline-grid;place-items:center;vertical-align:-3px;margin-right:4px}
+.r19chain .ar{color:#B5B6C2;display:inline-flex;vertical-align:-2px;margin:0 3px}
+.r19cb .r19nc{margin-top:8px}
+.r19open{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--kd);border-top:1px solid #EEE;margin-top:9px;padding-top:7px}
+.r19st.sm{margin:8px 0 6px}.r19st.sm b{font-size:15px}.r19st.sm span{padding:5px 7px}
+.r19cb .r19tz{margin:2px 0 6px}
+.r19aim{margin:0 0 8px;padding-left:16px;font-size:11px;line-height:1.45;color:var(--sub)}
+.r19cc.lock .r19un{background:#F4F4F7;color:#5E6170}
+.r19cc.end{padding:12px;background:#17171C;color:#fff}
+.r19eh{display:flex;gap:10px;align-items:center;margin-bottom:12px}.r19eh .r19fi{margin:0;width:40px;height:40px}
+.r19eh small{display:block;font-size:10.5px;opacity:.7;font-weight:700}.r19eh b{font-size:20px;font-weight:700}
+.r19el{position:relative;display:flex;flex-direction:column;gap:8px}
+.r19ell{position:absolute;left:21px;top:18px;bottom:18px;width:2px;background:rgba(255,255,255,.22)}
+.r19er{position:relative;display:flex;align-items:center;gap:10px;padding:2px 8px 2px 2px;border-radius:14px}
+.r19er.cur{background:rgba(255,255,255,.1)}
+.r19ep{width:40px;height:40px;border-radius:50%;overflow:hidden;border:2px solid var(--k);flex:none;position:relative;z-index:1;background:#17171C}
+.r19ep img{width:100%;height:100%;object-fit:cover;display:block}
+.r19er.lock .r19ep{border-color:#5E6170}.r19er.lock .r19ep img{filter:grayscale(1);opacity:.6}
+.r19er>div{flex:1;min-width:0}.r19er b{display:block;font-size:12.5px;font-weight:700}.r19er small{font-size:10.5px;opacity:.75}
+.r19em{color:var(--k);font-size:10px;font-weight:700}
+.r19er.lock .r19em{color:#8A8DA0}
+.r19ef{font-size:11px;opacity:.7;margin:12px 0 0;text-align:center}
+.r19alts.one{grid-template-columns:1fr;max-width:420px;margin:10px auto 0}
 /* alternates */
 .r19alts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
 @media (max-width:900px){.r19alts{grid-template-columns:1fr}}

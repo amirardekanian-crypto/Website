@@ -526,3 +526,16 @@ the done stop carries "3 of 4 hit"; the next stop its start date; locked stops a
 dark goal card. The stop page and the done, locked and goal cards stay as drawn, the done card now with a big picture too.
 The small-circle road a, and b and c, stay in the parts bin.
 
+**21. The road, final** (2026-12-08, after seeing the above): *"No, I think from the earlier ones let's go with that
+direction C."* So the road is c: one stop per screen, a big picture card, swiped; it always opens on the current stop. c's
+weak point (the whole road never seen at once) is answered three ways: a small map above the card (the five stops as small
+pictures on a line, solid where travelled, dotted ahead, a flag at the end; tap one to jump to it), a line on every card
+saying what it builds on and what comes next ("Built on Forge, you move well → next Power, into speed"), and a last card
+listing the whole road with today's stop marked and the end date. The current card holds the picture, "Stop 2 of 5 · Now",
+the athlete's face, the week bar, the four outcome flags with their proof, the stop's notes and "Amir's note for this stop";
+a done card holds its report (outcomes hit, sessions, lifts up, its outcomes, Share); a locked card its blurred picture, the
+teaser and what it will build. Everything comes from data the programmes already carry, except the outcome "hit" tick in
+Coach's Box. I read his "no" as also covering the roadmap goal line, so the last card works without one and
+`/program-roadmap` is unchanged. The winding road (small circles and big tiles) and the stacked cards stay in the parts bin.
+In Farsi the map starts on the right and the swipe runs the other way.
+
