@@ -7,6 +7,7 @@
   "duration": "42 min",
   "equipment": "Bike",
   "focusTag": "Threshold · No Impact",
+  "reads": ["tennis-fitness"],
   "intro": [
     "What decides a long set is how long you can stay at the edge of hard. This trains that edge on a bike, so nothing lands. It's a good one for a week when your legs have already taken a lot of court.",
     "Five efforts of four minutes, hard but controlled. You can get a short sentence out but not a long one. Down to single words? Ease off a little. Chatting freely? Add resistance on the next one. Spin easy for two minutes between each and keep pedalling, because cutting the rest short makes it a different session. A rower or a steep treadmill incline does the same job. No machine? Walk up a steep hill for the four minutes and stroll down for the two."
@@ -237,6 +238,7 @@
     "met": { "value": 7.0, "code": "02210", "entry": "High intensity interval exercise, moderate effort", "source": "2024 Adult Compendium" },
     "duration": "42 min",
     "focusTag": "آستانه · بدون ضربه",
+    "reads": ["tennis-fitness"],
     "equipment": "Bike"
   }
 }

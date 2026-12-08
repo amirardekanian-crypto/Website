@@ -7,6 +7,7 @@
   "duration": "25 min",
   "equipment": "Court",
   "focusTag": "Deceleration & Change of Direction",
+  "reads": ["speed-braking-direction"],
   "intro": [
     "First-Step Speed trains getting going. This one trains stopping, which is the half that actually decides whether you reach the next ball.",
     "You cannot accelerate again until you have killed the momentum from the last shot. Deceleration comes first while you are fresh, then the turns that use it."
@@ -349,6 +350,7 @@
     "met": { "value": 6.0, "code": "02032", "entry": "Circuit training, body weight exercises", "source": "2024 Adult Compendium" },
     "duration": "25 min",
     "focusTag": "ترمز و تغییر جهت",
+    "reads": ["speed-braking-direction"],
     "equipment": "Court"
   }
 }

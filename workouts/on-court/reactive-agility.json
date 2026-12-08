@@ -7,6 +7,7 @@
   "duration": "20 min",
   "equipment": "Court",
   "focusTag": "Reaction & Quickness",
+  "reads": ["agility-and-reaction"],
   "intro": [
     "Quickness you cannot rehearse. Every drill here makes you react to something rather than run a pattern you already know.",
     "All of it works alone, off a wall or a ball you drop yourself. Vary the throws so you cannot predict the bounce — the moment it becomes predictable it is footwork practice, not reaction."
@@ -287,6 +288,7 @@
     "met": { "value": 6.0, "code": "02032", "entry": "Circuit training, body weight exercises", "source": "2024 Adult Compendium" },
     "duration": "20 min",
     "focusTag": "واکنش و چابکی",
+    "reads": ["agility-and-reaction"],
     "equipment": "Court"
   }
 }

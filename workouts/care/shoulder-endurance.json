@@ -7,6 +7,7 @@
   "duration": "30 min",
   "equipment": "Bands",
   "focusTag": "Shoulder Pain",
+  "reads": ["training-with-injury"],
   "intro": [
     "It's light and long, because endurance is what this is after, and nothing here stretches a shoulder that already lives at the end of its range. Racket Arm, also in the Care list, is a short roll and stretch. It doesn't load the shoulder, and this one does.",
     "Do it after hitting or on a day you don't hit, and keep it out of the hours before you serve or play, because a tired shoulder makes overhead mechanics worse. The one exception is the Take the Edge Off block. Before you play, do two holds at an RPE of 6 instead of four. You need a band, something sturdy to anchor it to, like a knot in the band closed in a door, and something very light to hold. Check the band for nicks first. If it's no better after about six weeks, see a physio, or sooner if it's getting worse or coming on earlier than it used to."
@@ -321,6 +322,7 @@
     "met": { "value": 2.8, "code": "02024", "entry": "Calisthenics (e.g., curl ups, abdominal crunches, plank), light effort", "source": "2024 Adult Compendium" },
     "duration": "30 min",
     "focusTag": "درد شونه",
+    "reads": ["training-with-injury"],
     "equipment": "Bands"
   }
 }

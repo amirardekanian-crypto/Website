@@ -7,6 +7,7 @@
   "duration": "25 min",
   "equipment": "Bodyweight",
   "focusTag": "Ankles & Calves",
+  "reads": ["robust-body"],
   "intro": [
     "You brake with your ankle and your calf. When the ankle won't let your knee travel forward, you can end up pulling up high instead of sitting into the last step, and the push back out of the corner gets slower. So we open up the ankle first, then build the calf to hold that range.",
     "Do it after training or on its own day. You need a step or the bottom stair, and a wall to hold onto. No step works too, you just lose the stretch at the bottom. An easy bike does the walk's job."
@@ -285,6 +286,7 @@
     "met": { "value": 2.3, "code": "02101", "entry": "Stretching, mild", "source": "2024 Adult Compendium" },
     "duration": "25 min",
     "focusTag": "مچ پا و ساق",
+    "reads": ["robust-body"],
     "equipment": "Bodyweight"
   }
 }

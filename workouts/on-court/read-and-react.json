@@ -7,6 +7,7 @@
   "duration": "31 min",
   "equipment": "Court",
   "focusTag": "Reading the Ball off the Wall",
+  "reads": ["agility-and-reaction"],
   "intro": [
     "On court you don't choose when to move. The ball chooses for you. Every drill here ends with you reacting to a ball you can't fully predict. It's the lightest of the four on your legs, thirty-four reactions, most of them in sets of four throws.",
     "You need a wall you're allowed to hit a ball against, and a ball. Without a wall, skip this one today. For the last block, start about six metres from the wall. Do it early in the day on fresh legs, before hitting or conditioning, because tired legs make you read late. Keep it 48 hours away from hard running or jumping. The day before a match is fine, but skip the Back Away block then. Don't do it on match day. If you start reacting late or missing more, end the session there."
@@ -309,6 +310,7 @@
     "met": { "value": 6.0, "code": "02032", "entry": "Circuit training, body weight exercises", "source": "2024 Adult Compendium" },
     "duration": "31 min",
     "focusTag": "خوندن توپ از روی دیوار",
+    "reads": ["agility-and-reaction"],
     "equipment": "Court"
   }
 }

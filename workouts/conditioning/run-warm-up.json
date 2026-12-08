@@ -7,6 +7,7 @@
   "duration": "15 min",
   "equipment": "Bodyweight",
   "focusTag": "Zone 2 Run Warm-Up",
+  "reads": ["tennis-warm-up"],
   "intro": [
     "Fifteen minutes to get you from cold to ready to run. Raise, mobilise, activate, then prime.",
     "It builds in one pass rather than repeating rounds, and every piece is a step closer to running speed. Do them in order, and do not skip the last block — that is the part that actually makes the first mile feel easy."
@@ -353,6 +354,7 @@
     "met": { "value": 4.8, "code": "12025", "entry": "Jogging, in place", "source": "2024 Adult Compendium" },
     "duration": "15 min",
     "focusTag": "گرم کردن برای دویدن زون ۲",
+    "reads": ["tennis-warm-up"],
     "equipment": "Bodyweight"
   }
 }

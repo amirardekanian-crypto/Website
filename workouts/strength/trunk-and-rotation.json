@@ -7,6 +7,7 @@
   "duration": "20 min",
   "equipment": "Bodyweight",
   "focusTag": "Trunk Control & Rotation",
+  "reads": [],
   "intro": [
     "Twenty minutes on the middle of you. Rotation first while you are fresh, then the bracing work that stops the hips and ribs cheating.",
     "Slow beats fast on all of it. You are teaching the trunk to hold still while everything around it turns, which is what a forehand actually asks for."
@@ -285,6 +286,7 @@
     "met": { "value": 3.0, "code": "02056", "entry": "Body weight resistance exercises (e.g., squat, lunge, push-up, crunch), general", "source": "2024 Adult Compendium" },
     "duration": "20 min",
     "focusTag": "کنترل تنه و چرخش",
+    "reads": [],
     "equipment": "Bodyweight"
   }
 }

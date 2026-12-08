@@ -7,6 +7,7 @@
   "duration": "30 min",
   "equipment": "Court",
   "focusTag": "Between-Point Conditioning",
+  "reads": ["tennis-fitness", "what-tennis-demands"],
   "intro": [
     "A point lasts about six seconds. Then you get about twenty-five before the next one, and every other game there's a ninety second changeover. This session squeezes that shape down: six sprints, a long breather, six more. The twenty-fourth effort is the one that matters. Each game is its own card.",
     "Ten metres out and ten back, as fast as you can control, with one hard turn at the far end. Twenty-five seconds between sprints and ninety between games, so time the ninety on a watch. That twenty-five seconds is the session, so don't stretch it. You need twenty metres of flat, dry ground with real grip, a few metres clear at each end, and tape or a line marking the far end. Wear court shoes or trainers with grip, and skip wet grass and polished floors. Padel points run longer, so padel players run the out and back twice, about twelve seconds, once the normal version feels easy to control."
@@ -363,6 +364,7 @@
     "met": { "value": 7.0, "code": "02210", "entry": "High intensity interval exercise, moderate effort", "source": "2024 Adult Compendium" },
     "duration": "30 min",
     "focusTag": "کاندیشنینگ بین نقطه‌ها",
+    "reads": ["tennis-fitness", "what-tennis-demands"],
     "equipment": "Court"
   }
 }

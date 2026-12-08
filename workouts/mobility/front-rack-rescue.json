@@ -7,6 +7,7 @@
   "duration": "15 min",
   "equipment": "Foam Roller",
   "focusTag": "Clean & Jerk Front-Rack Prep",
+  "hidden": true,
   "before": [
     {
       "label": "Stop and get it looked at",
@@ -255,6 +256,7 @@
     "met": { "value": 2.3, "code": "02101", "entry": "Stretching, mild", "source": "2024 Adult Compendium" },
     "duration": "15 min",
     "focusTag": "آماده‌سازی فرانت‌رک کلین و جرک",
+    "hidden": true,
     "equipment": "Foam Roller"
   }
 }

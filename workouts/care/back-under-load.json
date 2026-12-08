@@ -7,6 +7,7 @@
   "duration": "32 min",
   "equipment": "Dumbbells",
   "focusTag": "Lower Back Under Load",
+  "reads": ["pain-or-soreness"],
   "intro": [
     "Your back stays still and stiff while your hips push hard and one arm carries a load. Nothing bends or twists your spine under load.",
     "Leave 48 hours between sessions, and not the day before a match. The Take the Edge Off block is fine on its own before you play. Do two holds at an RPE of 6 instead of four. Set the dumbbell on a table or counter at about hip height, pick it up from there and put it back the same way, never off the floor. Turn at the end of the carry by stepping your feet around, not by twisting. No room to walk fifteen metres? Hold the carry in place for thirty seconds. You also need a bench or firm sofa against a wall, and a broom handle. If it's no better after about six weeks, see a physio, or sooner if it's getting worse or coming on earlier than it used to."
@@ -295,6 +296,7 @@
     "met": { "value": 2.8, "code": "02024", "entry": "Calisthenics (e.g., curl ups, abdominal crunches, plank), light effort", "source": "2024 Adult Compendium" },
     "duration": "32 min",
     "focusTag": "کمر زیر بار",
+    "reads": ["pain-or-soreness"],
     "equipment": "Dumbbells"
   }
 }

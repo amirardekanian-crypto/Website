@@ -7,6 +7,7 @@
   "duration": "15 min",
   "equipment": "Bodyweight",
   "focusTag": "Hips & Groin",
+  "reads": ["robust-body"],
   "intro": [
     "Hips and groin, which is what tennis and padel punish most. Every wide ball, every open-stance forehand and every lunge to the net is an adductor at length under load.",
     "This trains that range rather than hoping you have it when the ball arrives. The Cossack squat in the middle is the closest thing in a gym to a wide defensive ball, and it is the position a groin tears in if you are not strong there."
@@ -207,6 +208,7 @@
     "met": { "value": 2.3, "code": "02101", "entry": "Stretching, mild", "source": "2024 Adult Compendium" },
     "duration": "15 min",
     "focusTag": "لگن و کشاله",
+    "reads": ["robust-body"],
     "equipment": "Bodyweight"
   }
 }
