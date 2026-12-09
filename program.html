@@ -53,6 +53,11 @@
     // a demo too (IS_DEMO), so every guard that keeps a demo from writing, syncing or signing in holds; IS_COURSE_DEMO adds only what is its own.
     window.IS_COURSE_DEMO = (params.get('course') === 'demo' && !client);
     window.IS_DEMO = (client === 'demo') || window.IS_COURSE_DEMO;
+    // THE FREE VERSION (Amir, 2026-12-09): the demo, installed on a phone and used. Only a link that says ?client=demo itself (not the silent demo behind an
+    // article or workout link, and not the course demo): a real working app that saves on this phone and sends nothing.
+    window.IS_FREE = !window.IS_COURSE_DEMO && params.get('client') === 'demo' && !params.get('article') && !params.get('workout');
+    // Installed, it must reopen as itself: the real manifest starts at /program.html and would lose ?client=demo (a sign-in screen). The free version has its own.
+    if (window.IS_FREE) { try { var fm = document.querySelector('link[rel="manifest"]'); if (fm) fm.setAttribute('href', '/manifest-free.json'); } catch (e) {} }
     // Coach preview: Amir opening an athlete's app from coach.html to see exactly
     // what they see. Loads their REAL programme (get_program lets the coach read
     // any athlete) but must never write — without this, clicking a set or a note
@@ -7482,6 +7487,28 @@
   .wel-go svg { flex: none; width: 14px; height: 14px; }
   .wel-skip { display: block; width: 100%; min-height: 48px; margin-top: 4px; padding: 0 12px; border: 0; background: none; color: var(--grey); cursor: pointer; font: 700 var(--fs-body)/1 'Barlow', sans-serif; }
   .wel-go:focus-visible, .wel-skip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  /* The free version (2026-12-09): the week's one summary (three number tiles over the Welcome's half sheet) and the locked Crew (a blurred picture of the tab's own
+     shapes, no people, one line, one black Apply). Both reuse .wel-go, so the button is the app's one black action. */
+  .fw-go { text-decoration: none; }
+  .fw-tiles { display: flex; gap: 8px; margin: 0 0 14px; }
+  .fw-tile { flex: 1 1 0; min-width: 0; padding: 12px 6px; border-radius: 16px; background: var(--paper); }
+  .fw-tile b { display: block; font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; color: var(--ink); }
+  .fw-tile span { display: block; margin-top: 2px; font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .fw-lock { position: relative; margin: 8px var(--g) 0; min-height: 440px; }
+  .fw-ghost { filter: blur(9px); opacity: .5; pointer-events: none; user-select: none; }
+  .fw-grings { display: flex; gap: 10px; justify-content: center; padding: 6px 0 18px; }
+  .fw-ring { display: block; width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--c); padding: 3px; box-sizing: border-box; }
+  .fw-ring i { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--box); }
+  .fw-gcard { height: 120px; margin-bottom: 18px; padding: 18px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); box-sizing: border-box; }
+  .fw-gbar { display: block; height: 12px; margin: 0 0 10px; border-radius: 6px; background: var(--box); }
+  .fw-gbar.is-s { width: 55%; }
+  .fw-glist { padding: 6px 14px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); }
+  .fw-grow { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+  .fw-grow > span { flex: 1; min-width: 0; }
+  .fw-gdot { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--box); }
+  .fw-lock-card { position: absolute; left: 0; right: 0; top: 60px; padding: 22px 18px 18px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); text-align: center; }
+  .fw-lock-card p { margin: 0 0 14px; font: 500 var(--fs-lead)/1.4 'Barlow', sans-serif; color: var(--ink); text-wrap: balance; }
+  .fw-lock-card .wel-go { margin-top: 0; }
 
   /* 4. The error screens (showError()), all one shape: the object in a white circle, the title, one line, one black action; a second way (WhatsApp, the course page) is quiet text. */
   .error-screen { position: fixed; top: 0; bottom: 0; z-index: 9998; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 40px var(--g); background: var(--paper); }
@@ -9606,8 +9633,193 @@ function dateDemoCycles(D) {
   const cycles = (D && D.cycles) || [];
   if (!cycles.length || cycles.some(c => c && c.startDate)) return;
   const i = Number.isInteger(D.currentCycleIndex) ? D.currentCycleIndex : 0;
-  const at = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return ymdLocal(d); };
+  // The free version counts its weeks from the first open (freeWeekStart(): the day this week began), so a session done on Monday is still this week's on Wednesday.
+  const at = n => { const d = window.IS_FREE ? new Date(freeWeekStart() + 'T12:00:00') : new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return ymdLocal(d); };
   cycles.forEach((c, j) => { const s0 = -7 + (j - i) * 35; c.startDate = at(s0); c.endDate = at(s0 + 34); });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  THE FREE VERSION (Amir, 2026-12-09): the demo, installed on a phone and used.
+//  Same programme (a week of three training days), no setup questions. It is a real working app: every session is started, logged and finished with Done, and kept
+//  on THIS phone (the session's own record, FREE_SESS: history, records, weeks and habits count up from it). Nothing is ever sent to the server or to Amir: every
+//  server call is already behind IS_DEMO, and tests/free-week.js watches the network for it. Never locked: the free week is a "Day 3 of 7" line, one summary of the
+//  week (once), and after day 7 the same week repeats for ever. Crew is locked and shows no people; the Inbox shows the app's news and Amir's notes.
+//  Everything here is IS_FREE only; the course demo and a real athlete never run it.
+// ═══════════════════════════════════════════════════════════════════════
+const FREE_FIRST = 'aa.free.first', FREE_SESS = 'aa.free.sessions', FREE_SUM = 'aa.free.summary', FREE_INBOX = 'aa.free.inbox', FREE_PLAN = 'aa.free.plan';
+function freeGet(k, d) { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+function freeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }   // plain setItem: a demo has no cloud copy to stamp
+function freeYmdPlus(ymd, n) { const d = new Date(ymd + 'T12:00:00'); d.setDate(d.getDate() + n); return ymdLocal(d); }
+// The day of the first open (a local date), kept on the phone; the first call writes it.
+function freeFirst() {
+  let f = '';
+  try { f = localStorage.getItem(FREE_FIRST) || ''; } catch (e) { f = ''; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f)) { f = ymdLocal(new Date()); try { localStorage.setItem(FREE_FIRST, f); } catch (e) {} }
+  return f;
+}
+// Whole days since the first open, by calendar day (a clock change or a late night never skips one).
+function freeDays() {
+  const a = freeFirst().split('-').map(Number), n = new Date();
+  return Math.max(0, Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000));
+}
+function freeDayNo() { return freeDays() + 1; }
+function freeWeekNo() { return Math.floor(freeDays() / 7) + 1; }
+// The first day of the seven this one is in: day 1 to 7 start on the first open, 8 to 14 seven days later, and so on.
+function freeWeekStart() { return freeYmdPlus(freeFirst(), Math.floor(freeDays() / 7) * 7); }
+function freeRows() { const a = freeGet(FREE_SESS, []); return Array.isArray(a) ? a.filter(r => r && r.completed_on && r.day != null) : []; }
+// The finished session's record on this phone, in the shape the server's session_history rows have (histFromRows() reads it), one row for a day and a date.
+// Written at the same point the cloud queue would take it, before anything can reload.
+function freeRecord(day, completedOn, D) {
+  if (!window.IS_FREE || !D || !completedOn) return;
+  const rd = D.readiness && typeof D.readiness === 'object' && !D.readiness.skipped ? D.readiness : null;
+  const row = {
+    completed_on: completedOn, day: Number(day), readiness: rd && typeof rd.composite === 'number' ? rd.composite : null, ready: rd,
+    session_rpe: D.sRpe || '', duration_min: D.hasDur ? String(D.durMin) : '', fin: (typeof finOf === 'function' ? finOf(day) : '') || '',
+    status: D.statusLabel, log: D.log, summary: D.summary
+  };
+  const rows = freeRows().filter(r => !(Number(r.day) === row.day && r.completed_on === completedOn));
+  rows.push(row);
+  rows.sort((a, b) => (a.completed_on < b.completed_on ? 1 : a.completed_on > b.completed_on ? -1 : 0));
+  freeSet(FREE_SESS, rows.slice(0, 150));
+  _noteFinished(day, completedOn);
+  try { loadHistory(); } catch (e) { /* the week counts at the next open */ }
+  setTimeout(() => { try { paintWeek(); } catch (e) {} }, 0);
+  setTimeout(() => { try { maybeOfferInstall(); } catch (e) {} }, 1800);
+}
+// What the visitor has done, for the summary: sessions, sets ticked, kg lifted (kg as kg, lb converted, plates left out), from their own rows only.
+function freeStats() {
+  const rows = freeRows();
+  let sets = 0, kg = 0;
+  rows.forEach(r => (Array.isArray(r.log) ? r.log : []).forEach(e => {
+    if (!e) return;
+    (e.sets || []).forEach(x => {
+      if (!x || !x.d) return;
+      sets++;
+      const w = weightOf(x.w), reps = parseFloat(String(x.n || e.reps || '').replace(',', '.'));
+      if (w.n > 0 && reps > 0 && w.unit !== 'plates') kg += w.n * (w.unit === 'lb' ? 0.45359237 : 1) * reps;
+    });
+    (e.rounds || []).forEach(() => { sets++; });
+  }));
+  return { sessions: rows.length, sets, kg: Math.round(kg) };
+}
+// The week's three plan days all done in this week (own sessions): the second way the summary comes.
+function freeWeekDone() {
+  const ids = planDayIds(), from = freeWeekStart(), to = freeYmdPlus(from, 6);
+  if (!ids.length) return false;
+  const done = new Set(freeRows().filter(r => r.completed_on >= from && r.completed_on <= to).map(r => String(r.day)));
+  return ids.every(id => done.has(id));
+}
+// ONE summary of the free week, once: on day 7, or when the week's sessions are all done, whichever comes first; then never again. Needs a session of their own
+// to say anything (a week of nothing is not summed up). It waits while anything else is on screen and comes back at the next Home.
+function freeSummaryMaybe() {
+  if (!window.IS_FREE || !DATA || freeGet(FREE_SUM, null)) return;
+  if (!(freeDayNo() >= 7 || freeWeekDone())) return;
+  const st = freeStats();
+  if (!st.sessions) return;
+  if (document.querySelector('.wel, .a2hs-toast, .hl-moment, .tour-ring') || document.body.classList.contains('session-on')) return;
+  const home = document.getElementById('screen-home');
+  if (!home || !home.classList.contains('active')) return;
+  const dv = document.getElementById('day-view');
+  if (dv && !dv.hidden) return;
+  freeSet(FREE_SUM, { at: new Date().toISOString(), sessions: st.sessions, sets: st.sets, kg: st.kg });
+  const tile = (n, w) => `<div class="fw-tile"><b>${esc(Number(n).toLocaleString('en'))}</b><span>${w}</span></div>`;
+  const el = document.createElement('div');
+  el.className = 'wel fw-sum';
+  el.innerHTML =
+    '<div class="wel-sheet" role="dialog" aria-label="Your free week">' +
+      '<div class="wel-av" aria-hidden="true"><i>AA</i><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"></div>' +
+      '<div class="wel-eyebrow">Your free week</div>' +
+      '<div class="wel-title">Here is what you did.</div>' +
+      '<div class="fw-tiles">' + tile(st.sessions, 'Sessions') + tile(st.sets, 'Sets') + (st.kg > 0 ? tile(st.kg, 'kg lifted') : '') + '</div>' +
+      '<p>Your own programme is built around you: your sport, your gym, your week.</p>' +
+      '<div class="wn-sign">' + WN_SIG + '</div>' +
+      '<a class="wel-go fw-go" href="/form.html">Continue with your own programme</a>' +
+      '<button type="button" class="wel-skip">Keep using the free version</button>' +
+    '</div>';
+  document.body.appendChild(el);
+  navSync();
+  const close = () => { el.remove(); navSync(); };
+  el.querySelector('.wel-skip').addEventListener('click', close);
+  el.addEventListener('click', e => { if (e.target === el) close(); });
+}
+// The week's place in the small line on Home, from homeGreetHTML(): "Day 3 of 7", then "Week 2" (never a countdown, never "ended").
+function freeLineHTML() {
+  const n = freeDayNo();
+  return n <= 7 ? `<span>Day ${n} of 7</span>` : `<span>Week ${freeWeekNo()}</span>`;
+}
+// The phone's copy of the free plan (the demo's programme from the server), so an installed free version opens with no signal. Not plancache: that one is a real athlete's.
+function freePlanSave(data) { if (window.IS_FREE && data) freeSet(FREE_PLAN, { at: Date.now(), data }); }
+function freePlanRead() { const o = freeGet(FREE_PLAN, null); return o && o.data && o.data.workouts ? o.data : null; }
+
+// ── The Crew tab, locked ── Present in the bar, showing no people at all: a faded picture of the tab's own shapes (rings, a strip card, rows), no name, face or number,
+// one line and one black Apply. renderCrewLocked() is what openCrew() draws in the free version.
+function freeCrewTab() {
+  const bar = document.getElementById('global-tabs');
+  if (!window.IS_FREE || !bar || bar.querySelector('.nav-item[data-tab="crew"]')) return;
+  const coach = bar.querySelector('.nav-item[data-tab="notes"]');
+  const html = `<button class="nav-item" data-tab="crew" onclick="goTo('crew')"><span class="nav-icon">${CREW_BELL_SVG}</span><span class="nav-label">Crew</span></button>`;
+  if (coach) coach.insertAdjacentHTML('beforebegin', html); else bar.insertAdjacentHTML('beforeend', html);
+}
+function renderCrewLocked() {
+  const el = document.getElementById('crew-body');
+  if (!el) return;
+  const kinds = ['cond', 'str', 'pow', 'hab', 'cond', 'str'];
+  const ring = k => `<span class="fw-ring" style="--c:var(--k-${k}-f, var(--box))"><i></i></span>`;
+  const row = () => '<div class="fw-grow"><i class="fw-gdot"></i><span><i class="fw-gbar"></i><i class="fw-gbar is-s"></i></span></div>';
+  el.innerHTML = `<div class="fw-lock">
+    <div class="fw-ghost" aria-hidden="true">
+      <div class="fw-grings">${kinds.map(ring).join('')}</div>
+      <div class="fw-gcard"><i class="fw-gbar"></i><i class="fw-gbar is-s"></i></div>
+      <div class="fw-glist">${row()}${row()}${row()}${row()}</div>
+    </div>
+    <div class="fw-lock-card" role="region" aria-label="Crew">
+      <p>When you join, you train with the crew here: see who trained today and cheer each other on.</p>
+      <a class="wel-go fw-go" href="/form.html">Apply</a>
+    </div>
+  </div>`;
+}
+
+// ── The Inbox, free ── The app's news (assets/news.json) and Amir's notes (the Coach tab's thread, which are written for everyone), one row each, newest first; a tap opens
+// it, and a row read stays read (FREE_INBOX, on this phone). No people: nobody else is here.
+function freeInboxRows() {
+  const rows = [];
+  // The news is ONE row (the way the Coach thread has it: every live entry opens in one sheet); it is unread until its newest entry has been opened.
+  const nl = newsLive();
+  if (nl.length) rows.push({ id: 'news:' + nl[0].id, at: Date.parse(nl[0].at), news: true, title: newsText(nl[0]).title || '', q: nl.length > 1 ? (nl.length - 1) + ' more' : '' });
+  let th = [];
+  try { th = ckThread(); } catch (e) { th = []; }
+  th.forEach(x => {
+    if (x.k === 'cy') rows.push({ id: x.key, at: x.at.getTime(), title: 'Your plan: a new cycle', q: x.lead || '' });
+    else if (x.k === 'wn') rows.push({ id: x.key, at: x.at.getTime(), title: (x.n && x.n.title) || 'My note for this week', q: String((x.n && x.n.text) || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 110) });
+  });
+  return rows.filter(r => r.at).sort((a, b) => b.at - a.at);
+}
+function freeInboxRead() { const a = freeGet(FREE_INBOX, []); return Array.isArray(a) ? a : []; }
+function freeInboxCount() { const r = freeInboxRead(); return freeInboxRows().filter(x => r.indexOf(x.id) < 0).length; }
+function freeInboxMark(id) { const r = freeInboxRead(); if (r.indexOf(id) < 0) { r.push(id); freeSet(FREE_INBOX, r.slice(-80)); } paintInboxTray(); }
+function freeInboxGo(i) {
+  const r = (_inboxList || [])[i];
+  if (!r) return;
+  freeInboxMark(r.id);
+  if (r.news) { openNews(); return; }
+  goTo('notes');
+}
+window.freeInboxGo = freeInboxGo;
+function renderInboxFree() {
+  const el = document.getElementById('inbox-body');
+  if (!el) return;
+  const rows = freeInboxRows(), read = freeInboxRead();
+  _inboxList = rows;
+  if (!rows.length) { el.innerHTML = '<p class="ib-empty">Nothing new this week.</p>'; return; }
+  let h = '<div class="ib-card">', day = '';
+  rows.forEach((r, i) => {
+    const d = inboxDayHead(new Date(r.at).toISOString());
+    if (d !== day) { h += `${day ? '</div>' : ''}<h2 class="ib-day">${esc(d)}</h2><div class="ib-list">`; day = d; }
+    const fresh = read.indexOf(r.id) < 0;
+    h += `<div class="ib-row${fresh ? ' is-new' : ''}" data-k="${r.news ? 'news' : 'amir'}"><button type="button" class="ib-go" onclick="freeInboxGo(${i})"><span class="ib-f"><span class="ib-am" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"></span></span>`
+      + `<span class="ib-tx"><span class="ib-t"><b>${r.news ? 'What\'s new in the app' : 'Amir'}</b></span><span class="ib-q" dir="auto"><span>${esc(r.title)}</span>${r.news && r.q ? ' <span>+' + esc(r.q.replace(/\D/g, '')) + '</span>' : r.q ? ' <span dir="auto">' + esc(r.q) + '</span>' : ''}</span></span><span class="ib-time">${esc(inboxClock(new Date(r.at).toISOString()))}</span></button></div>`;
+  });
+  el.innerHTML = h + (day ? '</div>' : '') + '</div>';
 }
 
 // The server will not give this sign-in the plan: boot's answer, and since 2026-10-13 the background check of a plan opened from
@@ -9914,6 +10126,12 @@ setTimeout(() => bootStuck('nothing answered in ' + Math.round(BOOT_CEILING_MS /
       // own script, and a tap is Settings → Language for this phone (AAI18N.setLang() saves it and reloads). translate="no": the word lists never touch it.
       const dl = document.getElementById('demo-lang');
       if (window.IS_COURSE_DEMO) courseDemoBar(db);   // the buy bar: "Course demo · Week 1 open" and Buy, in this one place
+      if (window.IS_FREE) {   // the free version: its own words, and no Exit once it is installed (there is no site behind an app on the Home Screen)
+        const bt = db.querySelector('.demo-banner-text');
+        if (bt) bt.innerHTML = '<strong>Free version</strong> · saved on this phone.';
+        const bx = db.querySelector('.demo-banner-exit');
+        if (bx && _isStandalone()) bx.hidden = true;
+      }
       if (dl && window.AAI18N && AAI18N.setLang) {
         const toFa = !AAI18N.fa;
         dl.textContent = toFa ? 'فارسی' : 'English';
@@ -9999,6 +10217,7 @@ setTimeout(() => bootStuck('nothing answered in ' + Math.round(BOOT_CEILING_MS /
         DATA = res.data;
         // Saved before anything below touches DATA, so the copy is the server's own.
         savePlanCopy(clientId, DATA);
+        freePlanSave(DATA);   // the free version's own copy (never plancache), for an open with no signal
         // The app in Farsi (assets/js/i18n.js): once the switch is for everyone, a phone that never chose opens in the language of the
         // athlete's intake form (athlete.lang). This is the first open with no saved plan, so nothing is under way: a reload is safe.
         if (window.AAI18N) AAI18N.adopt(planLangOf(DATA), true);
@@ -10024,6 +10243,10 @@ setTimeout(() => bootStuck('nothing answered in ' + Math.round(BOOT_CEILING_MS /
   }
 
   // No answer from the server: open the plan saved on this phone (REL-01).
+  if (!DATA && planAnswer === 'unreachable' && window.IS_FREE) {
+    const fp = freePlanRead();
+    if (fp) DATA = fp;   // no signal: the free plan on this phone opens, as an athlete's copy does
+  }
   if (!DATA && planAnswer === 'unreachable') {
     const copy = readPlanCopy(clientId);
     if (copy) {
@@ -10207,6 +10430,7 @@ setTimeout(() => bootStuck('nothing answered in ' + Math.round(BOOT_CEILING_MS /
     _appUp = true;                 // the app is on screen: the boot nets stand down
     document.getElementById('screen-home').classList.add('active');
     maybeWelcome();
+    if (window.IS_FREE) { try { setCrewTab(); paintInboxTray(); } catch (e) {} setTimeout(freeSummaryMaybe, 1500); }   // the locked Crew tab, the Inbox count, and the free week's summary when it is due
     if (params.get('tour') === '1') {   // ?tour=1: the tour again, from the start (the address is cleaned so a reload does not repeat it)
       try { history.replaceState(history.state, '', location.pathname + location.search.replace(/([?&])tour=1&?/, '$1').replace(/[?&]$/, '') + location.hash); } catch (e) { /* kept */ }
       onbReplay(true);
@@ -11127,6 +11351,7 @@ function paintTabTile(screen) {
   const key = ONB_TABS[screen];
   document.querySelectorAll('.onb-tab').forEach(e => e.remove());
   if (!key || window.IS_PREVIEW || !ATHLETE_ID || !DATA) return;
+  if (window.IS_FREE && screen === 'crew') return;   // the free Crew is a locked page with its own line
   const o = onbState();
   if (o[key]) return;
   if (onbVeteran() && !o.replay) { onbSeenMany(Object.keys(ONB_TABS).map(s => ONB_TABS[s])); return; }
@@ -11876,7 +12101,8 @@ function homeGreetHTML(cur) {
   const day = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][now.getDay()];
   const w = cur ? cycleWeekInfo(cur) : null;
   let kick = `<span>${day}</span>`;
-  if (w && w.after) kick += '<span> · </span><span>between cycles</span>';
+  if (window.IS_FREE) kick += '<span> · </span>' + freeLineHTML();   // the free week's day, in place of a cycle that is only the sample's
+  else if (w && w.after) kick += '<span> · </span><span>between cycles</span>';
   else if (cur && cur.name) kick += `<span> · </span><bdi translate="no">${esc(cur.name)}</bdi>` + (w && !w.before ? `<span>${comma}</span><span>week ${esc(String(w.n))}</span>` : '');
   const who = (DATA.athlete && DATA.athlete.firstName) || '';
   return `<div class="hm-greet"><p class="hm-kick">${kick}</p><h1 class="hm-hi"><span>${hi}</span>${who ? `<span>${comma}</span><span class="hm-who">${esc(who)}</span>` : ''}</h1></div>`;
@@ -14798,6 +15024,7 @@ function goTo(screen, historyId, keepContent) {
     paintWeekSugg();   // gone once its session has been opened (LIB-01)
     paintNewVersion(); // ← Home is the usual way out of a session, and the box waits for that
     paintBaselineAsk();   // Week 0's one quiet line, when two start days were too far apart (step 5b)
+    if (window.IS_FREE) setTimeout(freeSummaryMaybe, 700);   // the free week's one summary, when it is due
   }
   if (screen === 'notes') {
     paintHandbook();   // the handbook's My results line counts what was tested since the last visit (step 5b)
@@ -18077,6 +18304,7 @@ function crewMarkSeen() { const a = crewAmirPost(); if (!a) return; try { _lsRaw
 function setCrewTab() {
   const bar = document.getElementById('global-tabs');
   if (!bar) return;
+  if (window.IS_FREE) { freeCrewTab(); return; }   // always there, locked (renderCrewLocked())
   let b = bar.querySelector('.nav-item[data-tab="crew"]');
   if (!crewOn()) {
     // The tab goes, but NOBODY IS MOVED (2026-10-20). This used to call goTo('home') and take the athlete off Crew in the
@@ -18103,6 +18331,7 @@ function crewIsNew(i) {
   return !!t && t > _crewVisitFrom;
 }
 function openCrew() {
+  if (window.IS_FREE) { renderCrewLocked(); return; }   // the free version: the tab is there, locked, with no people in it
   _crewVisitFrom = crewSeenAt();   // read before renderCrew() writes the time of this visit
   _crewOpenEm = {};   // a menu the ＋ opened lasts for this visit only (it used to last until the app was reloaded)
   _hintSeen = false;   // and so is the band's hint: a visit is one sighting of it (crewCheerHint())
@@ -28152,7 +28381,8 @@ function paintSendStatus(day) {
   if (dur) { dur.hidden = !(durMs >= 60000); if (!dur.hidden) dur.textContent = 'Session duration ' + fmtClock(durMs); }   // the finished card's second line
   if (window.IS_DEMO) {
     el.className = 'send-session-status';
-    el.innerHTML = 'Demo only: in the real app this goes straight to your coach. <a href="/form.html">Apply to get yours →</a>';
+    el.innerHTML = window.IS_FREE ? 'Saved on this phone. With your own programme it goes straight to your coach. <a href="/form.html">Apply →</a>'
+      : 'Demo only: in the real app this goes straight to your coach. <a href="/form.html">Apply to get yours →</a>';
     return;
   }
   if (window.IS_PREVIEW) { el.className = 'send-session-status'; el.textContent = 'Coach preview: nothing is sent or saved.'; return; }
@@ -29060,6 +29290,7 @@ async function recordSessionToCloud(day) {
   // RPE or note, send), under the date the server files it by. They stay on the
   // phone, so the demo gets them too; nothing below this line runs in the demo.
   fillRecordsFrom([{ date: completedOn, entries: D.log.filter(e => !(e && e.test)) }], true);
+  if (window.IS_FREE) freeRecord(day, completedOn, D);   // the free version keeps the session's record on this phone, and only here
   if (window.IS_DEMO) return;
   const base = {
     p_athlete_id:   ATHLETE_ID,
@@ -30480,7 +30711,7 @@ function hasFinishedASession() {
   try { return Object.keys(localStorage).some(k => k.indexOf(ATHLETE_ID + '_completed_d') === 0 || k.indexOf(ATHLETE_ID + '_sent_d') === 0); } catch (e) { return false; }
 }
 function maybeOfferInstall() {
-  if (window.IS_DEMO || window.IS_PREVIEW || !ATHLETE_ID) return;
+  if ((window.IS_DEMO && !window.IS_FREE) || window.IS_PREVIEW || !ATHLETE_ID) return;   // the free version is meant to be installed
   const signin = document.getElementById('signin-screen');
   if (signin && signin.classList.contains('visible')) return;
   if (!hasFinishedASession()) return;
@@ -32993,7 +33224,7 @@ function demoLoad(name, h) {
   return 20;
 }
 function demoHistory() {
-  const rows = [], day0 = new Date(), nDays = ((DATA && DATA.workouts && DATA.workouts.days) || []).length;
+  const rows = [], day0 = window.IS_FREE ? new Date(freeWeekStart() + 'T12:00:00') : new Date(), nDays =((DATA && DATA.workouts && DATA.workouts.days) || []).length;
   const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
   ((DATA && DATA.workouts && DATA.workouts.days) || []).forEach((d, di) => {
     for (let k = 0; k < 4; k++) {
@@ -33023,7 +33254,9 @@ function demoHistory() {
 
 async function loadHistory() {
   if (window.IS_DEMO) {
-    HIST = histFromRows(demoHistory()); buildHistAlias(); paintAllLastTime(); fillRecordsFrom(HIST); return;
+    // The free version: the visitor's own sessions first, the sample athlete's before them (the sample dates stay before this week, demoHistory()).
+    const rows = window.IS_FREE ? freeRows().concat(demoHistory()).sort((a, b) => (a.completed_on < b.completed_on ? 1 : a.completed_on > b.completed_on ? -1 : 0)) : demoHistory();
+    HIST = histFromRows(rows); buildHistAlias(); paintAllLastTime(); fillRecordsFrom(HIST); return;
   }
   loadFiveWeeks();   // Your weeks (#122) reads the same sessions from the server's facts, so it refreshes whenever the history does
   try {
@@ -35273,6 +35506,7 @@ async function loadNews() {
     NEWS = j.items;
     try { _lsRawSet('aa_news_cache', JSON.stringify(NEWS)); } catch (e) { /* the copy in memory is enough for this run */ }
     if (onCoach()) renderNotes();   // the thread's one news line
+    if (window.IS_FREE) { paintInboxTray(); if (onInbox()) renderInboxFree(); }   // the free Inbox's count and rows follow the file
   } catch (e) { /* no signal: the phone's copy stands */ }
 }
 function openNews() {   // the Coach thread's one line: every live entry, newest first, its title and its lines, and Amir's name once
@@ -35290,7 +35524,7 @@ function inboxCount() { const s = inboxSeen(); return inboxRows().filter(r => Da
 function paintInboxTray() {
   const b = document.getElementById('global-inbox');
   if (!b) return;
-  const on = crewAllowed(), n = on ? inboxCount() : 0, el = b.querySelector('.gi-n');
+  const free = !!window.IS_FREE, on = crewAllowed() || free, n = free ? (DATA ? freeInboxCount() : 0) : on ? inboxCount() : 0, el = b.querySelector('.gi-n');
   b.classList.toggle('is-off', !on);
   if (el) { el.hidden = !n; el.textContent = n > 9 ? '9+' : String(n); }
   b.setAttribute('aria-label', n ? `Inbox, ${n} new` : 'Inbox');
@@ -35313,6 +35547,7 @@ async function refreshInbox() {
 }
 // Asked when the app opens and when the Bell refreshes (refreshBell()), never on a fast poll of its own: at most once every 20 seconds.
 function inboxBoot() {
+  if (window.IS_FREE) { loadNews(); paintInboxTray(); return; }   // the free version: the news file and the thread, nothing from a server of people
   if (!crewAllowed()) { paintInboxTray(); return; }
   loadNews();   // What's new (2026-11-21): at most once a minute
   paintInboxTray();
@@ -35320,7 +35555,7 @@ function inboxBoot() {
   wordsBoot();   // Players' words: the phone's copy now, the server's behind it, the sheet once per cycle
 }
 function openInbox() {
-  if (!crewAllowed()) return;
+  if (!crewAllowed() && !window.IS_FREE) return;
   const here = crewScreenNow();
   _inboxFrom = here === 'inbox' ? _inboxFrom : (here === 'crewplayer' ? 'crew' : here);
   goTo('inbox');
@@ -35333,6 +35568,7 @@ function inboxBack() {
 window.inboxBack = inboxBack;
 // Called by goTo('inbox'): the rows on the phone at once, the server's behind them. The seen time moves to now; the rows that were newer than the old one keep a clay dot for this visit.
 function openInboxScreen() {
+  if (window.IS_FREE) { loadNews(); renderInboxFree(); return; }
   _inboxPrev = inboxSeen();
   renderInbox();
   if (Date.now() - _inboxAt > 5000) refreshInbox();
@@ -36199,7 +36435,7 @@ function goToWordsSoon() {
   // the welcome and over Day 1. Now it waits for a later open, or comes right after a Send
   // (maybeOfferInstall() in flushOutbox()). A2HS.show() itself stands down when installed
   // or once dismissed. Not in the demo, a coach preview, or over the sign-in screen.
-  if (!window.IS_DEMO && !window.IS_PREVIEW) {
+  if ((!window.IS_DEMO || window.IS_FREE) && !window.IS_PREVIEW) {
     window.addEventListener('load', () => setTimeout(maybeOfferInstall, 2500));
   }
 </script>
