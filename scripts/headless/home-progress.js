@@ -265,7 +265,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const tap = (id, d) => p.evaluate(([i, dd]) => { openHabSheet(i); document.querySelector('#hb-sheet .hb-wrap[data-h="' + i + '"] .hb-step[data-d="' + dd + '"]').click(); }, [id, d]);
     const s0 = await stepper();
     t.check('every counted habit has a − and a +, with the number between them, and the session habit has neither',
-      s0.sleep.n === 2 && s0.steps.n === 2 && s0.session === 0 && s0.sleep.now === '0.0' && s0.steps.now === '0', JSON.stringify(s0));
+      s0.sleep.n === 2 && s0.steps.n === 2 && s0.session === 0 && s0.sleep.now === '0' && s0.steps.now === '0', JSON.stringify(s0));   // nothing logged is a plain 0, sleep too (finish sweep, 2026-12-09: it read "0.0")
     t.check('nothing logged yet: the − is off, the + is on', JSON.stringify(s0.sleep.off) === '[true,false]', JSON.stringify(s0.sleep.off));
     await tap('sleep', '1'); await tap('sleep', '1');
     const up = await stepper();
@@ -318,6 +318,9 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     // PERFECT_SKIPS_SESSION_FROM), so four ticks without the session are Perfect now, and this check went red on that date.
     await p.evaluate(() => { habSetVal('steps', 10000); habSetVal('fuel', 3); habTickSession(); });
     const on = await p.evaluate(card);
+    // "A day slipped?" only offers days this phone was in use (finish sweep, 2026-12-09: a first-day visitor had no yesterday): one glass
+    // yesterday, not enough to count, so the card has a day behind it to offer.
+    await p.evaluate(() => { const y = AAHabits.fmtKey(AAHabits.addDays(AAHabits.today(), -1)); habSetDay(y); habSetVal('water', 1); habSetDay(AAHabits.TKEY()); });
     await p.evaluate(() => habSetVal('water', 8));
     const perfect = await p.evaluate(card);
     // ⚠️ THE HEADLINE AND THE RING COUNT THE SAME THING (2026-10-20): the headline is the habits done of the habits on the roster.

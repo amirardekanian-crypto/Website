@@ -1,0 +1,67 @@
+{
+  "area": "Redesign finish, Home / habits / Inbox (2026-12-09): the finish sweep's Home items. One formal شما register on Home, the habit sheet, the habit start card, the Coach header and between cycles (the sweep found تو words beside the new formal ones); the empty Inbox card; the free Inbox's 'and N more'; whole weekday names on a done day card; 'Fill in yesterday' as one sentence. Exact words here win over the older parts (a later part wins); patterns that already existed were changed where they live (the first part wins a pattern). Drafts until Amir has read them.",
+  "exact": {
+    "To do": "مانده",
+    "A day slipped?": "روزی جا ماند؟",
+    "What counts?": "چه چیزی حساب می‌شود؟",
+    "Other days": "روزهای دیگر",
+    "Today counts": "امروز حساب می‌شود",
+    "Week done": "هفته تمام شد",
+    "It takes a minute.": "یک دقیقه وقت می‌گیرد.",
+    "Counts from last week": "از هفتهٔ پیش حساب می‌شود",
+    "Your coach": "مربی شما",
+    "Start here if anything is unclear.": "اگر چیزی روشن نیست، از اینجا شروع کنید.",
+    "Tick them off as the day goes.": "در طول روز تیکشان بزنید.",
+    "Message Amir to start it.": "به امیر پیام بدهید تا شروعش کند.",
+
+    "The other 23 hours": "۲۳ ساعت دیگر",
+    "Set up your habits": "عادت‌هایتان را راه بیندازید",
+    "Training is one hour. These five are the rest of it, and they are the same five for everyone, so a day means the same thing for all of us.": "تمرین یک ساعت است. این پنج‌تا بقیهٔ روز است، و برای همه همین پنج‌تاست، پس یک روز برای همهٔ ما یک معنی دارد.",
+    "These five are for everyone. You can add your own later.": "این پنج‌تا برای همه است. بعداً می‌توانید عادت‌های خودتان را اضافه کنید.",
+
+    "Finish your session": "جلسه‌تان را تمام کنید",
+    "Walk 10,000 steps": "۱۰٬۰۰۰ قدم راه بروید",
+    "Sleep 7.5+ hours": "بیشتر از ۷٫۵ ساعت بخوابید",
+    "Drink 8 glasses": "۸ لیوان آب بنوشید",
+    "Stretch 10 minutes": "۱۰ دقیقه کشش بدهید",
+    "Breathe 10 minutes": "۱۰ دقیقه تنفس کنید",
+    "Take your supplements": "مکمل‌هایتان را بخورید",
+    "From your programme": "از برنامهٔ شما",
+    "45 min · from your programme": "۴۵ دقیقه · از برنامهٔ شما",
+
+    "Any session in your programme, once you press Done.": "هر جلسهٔ برنامه‌تان، وقتی «تمام» را بزنید.",
+    "Stopped early? It still counts.": "زودتر تمامش کردید؟ باز هم حساب می‌شود.",
+    "A Library workout that ticks your Session habit.": "تمرینی از کتابخانه که عادت جلسه را تیک می‌زند.",
+    "Tennis and padel: use Add activity. They add to your steps.": "تنیس و پدل: با «اضافه کردن فعالیت» ثبتشان کنید. به قدم‌هایتان اضافه می‌شوند.",
+    "The whole day’s number on your phone or watch.": "عدد کل امروز در گوشی یا ساعت شما.",
+    "Tennis, padel or any sport: use Add activity, and it adds its own steps.": "تنیس، پدل یا هر ورزشی: با «اضافه کردن فعالیت» ثبتش کنید، خودش قدم‌هایش را اضافه می‌کند.",
+    "Watch on while you played? Pick Already in my steps, so it counts once.": "موقع بازی ساعت دستتان بود؟ «از قبل توی قدم‌هامه» را بزنید تا یک بار حساب شود.",
+    "Typing your sport in as steps. It would count twice.": "ورزشتان را به شکل قدم ننویسید، دو بار حساب می‌شود.",
+    "The hours you actually slept, not the hours in bed.": "ساعت‌هایی که واقعاً خوابیده‌اید، نه ساعت‌هایی که در تخت بوده‌اید.",
+    "Last night’s sleep goes on today.": "خواب دیشب برای امروز ثبت می‌شود.",
+    "Add today’s nap.":"چرت امروز را هم اضافه کنید.",
+    "Use your watch’s number, or your best guess.": "عدد ساعت هوشمندتان را بزنید، یا حدودی بزنید.",
+    "Time awake in bed, or on your phone.": "وقتی در تخت بیدارید یا با گوشی هستید.",
+    "A snack counts if it has as much.": "میان‌وعده هم حساب می‌شود، اگر همین‌قدر داشته باشد.",
+
+    "Nothing new this week": "این هفته چیز تازه‌ای نیست",
+    "Cheers, replies and likes from the crew show here.": "تشویق‌ها، جواب‌ها و لایک‌های تیم اینجا می‌آید.",
+    "Notes from Amir and what is new in the app show here.": "یادداشت‌های امیر و تازه‌های اپ اینجا می‌آید.",
+    "No signal": "اینترنت وصل نیست",
+    "The Inbox shows here when you are back online.": "وقتی دوباره آنلاین شدید، پیام‌ها اینجا می‌آید.",
+    "What's new": "تازه‌ها",
+    "Earlier changes": "تغییرهای قبلی",
+
+    "Sunday": "یکشنبه",
+    "Monday": "دوشنبه",
+    "Tuesday": "سه‌شنبه",
+    "Wednesday": "چهارشنبه",
+    "Thursday": "پنجشنبه",
+    "Friday": "جمعه",
+    "Saturday": "شنبه"
+  },
+  "patterns": [
+    ["Fill in (yesterday|Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)", "{d1} را پر کنید"],
+    ["and (\\d+) more", "و {n1} مورد دیگر"]
+  ]
+}

@@ -70,3 +70,5 @@ that would have saved time, it adds one line there in the same commit.
   (pre-commit) now fails on a name declared twice.
 - Re-check ONE failing section, not the suite: `node scripts/headless/check.js lounge.js -- --only=13` (lounge and crew take
   `--only=`); a whole-lounge rerun for one check cost 170 s on 2026-12-09.
+- Farsi words: a later part file wins an EXACT word, but the FIRST part wins a PATTERN (`build_i18n_fa.js` skips a repeated source), so
+  an existing pattern is changed in the file where it lives; a new part only adds new patterns.
