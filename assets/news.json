@@ -2,6 +2,28 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-09-polish",
+      "at": "2026-12-09T17:00:00Z",
+      "en": {
+        "title": "Small things, fixed",
+        "items": [
+          "Reminders have four time buttons: Morning, Noon, Afternoon, Evening.",
+          "To share a finished session, tap the small send arrow by my signature.",
+          "How the app works now describes the new screens."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "چند چیز کوچک درست شد",
+        "items": [
+          "یادآورها چهار دکمهٔ زمان دارند: صبح، ظهر، بعدازظهر و عصر.",
+          "برای فرستادن یک جلسهٔ تمام‌شده، فلش کوچک کنار امضای من را بزنید.",
+          "«برنامه چطور کار می‌کند» حالا صفحه‌های تازه را توضیح می‌دهد."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-09-library-start",
       "at": "2026-12-09T15:00:00Z",
       "en": {

@@ -2222,7 +2222,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
   const stampOf = (p, id) => p.evaluate(i => {
     const art = document.querySelector('#crew-body .cr-post[data-id="' + i + '"]');
     if (!art) return null;
-    const s = art.querySelector('.cr-stamp'), ph = art.querySelector('.cr-ph'), base = { share: art.querySelector('.cr-sh') ? art.querySelector('.cr-sh').textContent : null, hasPhoto: !!ph };
+    const s = art.querySelector('.cr-stamp'), ph = art.querySelector('.cr-ph'), base = { share: art.querySelector('.cr-sh') ? art.querySelector('.cr-sh').getAttribute('aria-label') : null, hasPhoto: !!ph };
     if (!s) return Object.assign(base, { stamp: null });
     const r = s.getBoundingClientRect(), b = ph.getBoundingClientRect(), t = s.querySelector('.cr-st-t'), cs = getComputedStyle(t);
     return Object.assign(base, { stamp: t.textContent, shown: t.innerText, inside: r.left >= b.left - 1 && r.right <= b.right + 1 && Math.abs(r.bottom - b.bottom) <= 1 && r.height > 20, bg: getComputedStyle(s).backgroundColor,
@@ -2268,7 +2268,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
     C.check('a tap on the photo still opens it in the viewer (the stamp is only drawn on it)', await sb.p.evaluate(() => document.getElementById('crew-viewer').classList.contains('visible')));
     await sb.p.evaluate(() => closeCrewPhoto());
     // Share: only on your own session photo
-    const shares = await sb.p.evaluate(ids => Object.keys(ids).map(k => { const a = document.querySelector('#crew-body .cr-post[data-id="' + ids[k] + '"]'); const s = a && a.querySelector('.cr-sh'); return [k, s ? s.textContent : null]; }), PID);
+    const shares = await sb.p.evaluate(ids => Object.keys(ids).map(k => { const a = document.querySelector('#crew-body .cr-post[data-id="' + ids[k] + '"]'); const s = a && a.querySelector('.cr-sh'); return [k, s ? s.getAttribute('aria-label') : null]; }), PID);
     C.check('Share is on YOUR session photo and on no other post: not on theirs, not on your plain photo post', JSON.stringify(shares) === JSON.stringify([['a', null], ['b', null], ['c', null], ['d', null], ['e', null], ['f', 'Share'], ['g', null]]), JSON.stringify(shares));
     const side = await sb.p.evaluate(id => { const a = document.querySelector('#crew-body .cr-post[data-id="' + id + '"]'), s = a.querySelector('.cr-sh').getBoundingClientRect(), d = a.querySelector('.cr-del').getBoundingClientRect(); return { sLeft: s.left, dLeft: d.left, sH: Math.round(s.height), gap: Math.round(d.left - s.right) }; }, PID.f);
     C.check('…Share sits at the left of the post\'s foot and Delete stays at the right, a thumb apart, 44 px tall', side.sLeft < side.dLeft && side.gap >= 8 && side.sH >= 44, JSON.stringify(side));
