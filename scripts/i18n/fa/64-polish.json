@@ -67,7 +67,36 @@
     "Tap a name, a face or a row anywhere on Crew and you see that person’s page: four tiles (sessions, weeks in a row, personal bests and cheers), their last 7 days as seven dots, their trophies and what they posted this week. You only see what they chose to show. Amir’s name opens the Coach tab.": "روی یک اسم، چهره یا ردیف در تیم بزنید تا صفحهٔ آن شخص را ببینید: چهار کاشی (جلسه‌ها، هفته‌های پشت‌سرهم، رکوردهای شخصی و تشویق‌ها)، هفت روز اخیرش به شکل هفت نقطه، جام‌هایش و آنچه این هفته گذاشته است. فقط آنچه خودشان نشان داده‌اند را می‌بینید. اسم امیر تب مربی را باز می‌کند.",
     "To cheer someone, open their page and tap the big": "برای تشویق کسی، صفحه‌اش را باز کنید و دکمهٔ بزرگ",
     "The crew sees your word for 7 days. You can cheer each person once a day. Or on Crew, double-tap a face in Today and the cheer goes at once, with no word. Under Today, a line says who joined this week, with Say hello. Cheers earn no XP. The": "تیم کلمهٔ شما را 7 روز می‌بیند. هر نفر را روزی یک بار می‌توانید تشویق کنید. یا در تیم روی یک چهره در «امروز» دو بار بزنید تا تشویق فوری و بدون کلمه برود. زیر «امروز» یک خط می‌گوید چه کسی این هفته پیوسته، با «سلام کن». تشویق‌ها امتیازی ندارند. عدد",
-    "Got a question for me? Open the Coach tab and tap": "سؤالی از من دارید؟ تب مربی را باز کنید و بزنید"
+    "Got a question for me? Open the Coach tab and tap": "سؤالی از من دارید؟ تب مربی را باز کنید و بزنید",
+    "Aim of this cycle": "هدف این دوره",
+    "lift up": "حرکت پیشرفت کرد",
+    "lifts up": "حرکت پیشرفت کرد",
+    "The Open ·": "The Open ·",
+    "There is no new week to train.": "هفتهٔ تازه‌ای برای تمرین نیست.",
+    "level on your average": "هم‌سطح با میانگین شما",
+    "first reading": "اولین ثبت",
+    "Nothing here yet. Your numbers and your records fill in as you train.": "هنوز چیزی اینجا نیست. عددها و رکوردهای شما با تمرین کردن پر می‌شوند."
   },
-  "patterns": []
+  "patterns": [
+    [
+      "([\\d,.]+) to go",
+      "{n1} مانده"
+    ],
+    [
+      "Starts (\\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?: \\d{4})?)",
+      "شروع {d1}"
+    ],
+    [
+      "No new week until Cycle (\\d+) starts\\.",
+      "تا شروع دورهٔ {n1} هفتهٔ تازه‌ای در کار نیست."
+    ],
+    [
+      "up ([\\d.]+) kg on your average",
+      "{n1} کیلو بالاتر از میانگین شما"
+    ],
+    [
+      "down ([\\d.]+) kg on your average",
+      "{n1} کیلو پایین‌تر از میانگین شما"
+    ]
+  ]
 }
