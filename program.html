@@ -2475,6 +2475,9 @@
   html[dir="rtl"] .ck-news, html.is-fa .ck-news { padding: 8px 8px 8px 16px; }
   .ck-news .io { flex: none; width: 40px; height: 40px; }
   .ck-news span { flex: 1; min-width: 0; }
+  .ck-news .ck-nt { display: grid; gap: 2px; }
+  .ck-news .ck-nt b { font: 600 var(--fs-body)/1.25 'Barlow', sans-serif; color: var(--ink); }
+  .ck-news .ck-nt small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
   .ck-go { flex: none; font: 500 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
   html[dir="rtl"] .ck-go, html.is-fa .ck-go { transform: scaleX(-1); }
   /* Amir's playbook */
@@ -6423,6 +6426,14 @@
   .ib-act.is-quiet { background: none; box-shadow: inset 0 0 0 1.5px var(--field); color: var(--green-ink); }
   .ib-done { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; font: 600 var(--fs-small)/1 'Barlow', sans-serif; color: var(--green-ink); white-space: nowrap; }
   .ib-empty { margin: 26px var(--g); font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; color: var(--grey); }
+  /* The free Inbox's second line: the title on its own line, then the lead (two lines at most) or "and 3 more" */
+  .ib-q2 > span { display: block; }
+  .ib-q2 .ib-qt { font-weight: 600; color: var(--ink); }
+  .ib-q2 .ib-ql { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ib-card.ib-none { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 24px 16px; text-align: center; }
+  .ib-none .io { margin-bottom: 4px; }
+  .ib-none b { font: 700 var(--fs-lead)/1.25 'Barlow', sans-serif; color: var(--ink); }
+  .ib-none span { font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
   /* Redesign stage 5 (2026-12-08), people only: "Last 7 days" small over "Inbox" big, the rows in ONE white card by day (day names in sentence case), a face with the object of what
      they did, a black pill where a row has an action, a clay dot on what is new. Amir's own rows (the two asks about the words) wear his photo. */
   #screen-inbox .ceil-head { padding-block: 72px 16px; }
@@ -6503,6 +6514,8 @@
   .cr-passon .po-go { display: inline-flex; align-items: center; gap: 8px; padding: 0 14px 0 6px; }
   /* What's new from Amir (2026-11-21): the sheet's bullets, plain and roomy */
   #hist-overlay .news-list { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--ink); }
+  #hist-overlay .news-more { margin-top: 20px; }
+  #hist-overlay .news-more summary { display: flex; align-items: center; min-height: 44px; font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); cursor: pointer; }
   #hist-overlay .news-h { margin: 20px 0 0; font: 600 var(--fs-title)/1.3 'Barlow', sans-serif; color: var(--ink); }   /* a week of What's new (trust fix 6) */
   #hist-overlay .news-sign { margin: 14px 0 0; font: 700 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
   /* The Monthly Open (stage85; Amir's pick A on the Crew and Open page): one card under the honours, above the Bell. The challenge in his words,
@@ -7220,7 +7233,7 @@
   .hk-rec { --kf: var(--k-rec-f); --kt: var(--k-rec-t); --kb: var(--k-rec-tint); }
   .hk-hab { --kf: var(--k-hab-f); --kt: var(--k-hab-t); --kb: var(--k-hab-tint); }
   #home-overview { padding-top: 0; }
-  #home-overview .hm-greet { padding-block: 16px 8px; padding-inline: var(--g) 72px; }
+  #home-overview .hm-greet { padding-block: 16px 8px; padding-inline: var(--g) 112px; overflow-wrap: anywhere; }   /* the end side clears the two 40 px header buttons (Inbox at gutter + 62 px), so a long name wraps instead of running under them */
   #home-overview .hm-kick { margin: 0; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
   #home-overview .hm-hi { margin: 4px 0 0; font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; letter-spacing: -.01em; color: var(--ink); }
   #home-overview .hm-h { margin: 24px var(--g) 8px; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--grey); }
@@ -7320,7 +7333,8 @@
   .hm-dbody { display: block; padding: 12px 16px 16px; }
   .hm-dcard .dc-num { display: block; font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
   .hm-dcard .dc-nm { display: block; margin-top: 4px; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); text-wrap: balance; }
-  .hm-dchip { display: block; margin-top: 12px; }
+  .hm-dchip { display: block; margin-bottom: 8px; }
+  .hm-dcard.is-done .hm-dchip { opacity: .6; }
   .hm-ptk { position: absolute; top: 8px; inset-inline-start: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--kf); color: #17171C; }
   .hm-ptk svg { width: 16px; height: 16px; }
   .hm-dline { display: block; margin-top: 4px; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
@@ -7349,6 +7363,8 @@
   .today-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   .today-mid b { display: block; font: 700 var(--fs-body)/1 'Barlow', sans-serif; color: var(--ink); }
   .today-mid span { display: block; margin-top: 2px; font: 500 var(--fs-label)/1 'Barlow', sans-serif; color: var(--grey); }
+  .today-mid.is-tick { color: var(--ink); }
+  .today-mid.is-tick svg { display: block; width: 24px; height: 24px; transform: none; }
   .yd-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .hm-tile { position: relative; display: flex; flex-direction: column; min-height: 96px; border-radius: 16px; background: var(--kb); }
   .hm-tb { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; height: 100%; padding: 12px 8px 12px 12px; border: 0; background: none; text-align: start; color: inherit; cursor: pointer; }
@@ -7356,7 +7372,11 @@
   .hm-tb:focus-visible, .hm-add:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 16px; }
   .hm-tb .io { flex: none; margin-bottom: 4px; }
   .osh { fill: rgba(23, 23, 40, .14); }
-  .hm-tv { display: block; font: 700 var(--fs-body)/1.1 'Barlow', sans-serif; color: var(--ink); }
+  .hm-tv { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 var(--fs-body)/1.1 'Barlow', sans-serif; color: var(--ink); }
+  @media (max-width: 359px) {
+    .hm-tv { font-size: var(--fs-small); }
+    .hm-tb, html[dir="rtl"] .hm-tb, html.is-fa .hm-tb { padding-inline: 10px 6px; }   /* Farsi's whole "۴٬۲۰۰/۱۰٬۰۰۰" fits a 320 px tile */
+  }
   .hm-tv em { font: 500 var(--fs-label)/1 'Barlow', sans-serif; font-style: normal; color: var(--grey); }
   .hm-tn { display: block; font: 500 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--grey); }
   .hm-plus, .hm-tk { position: absolute; top: 8px; inset-inline-end: 8px; display: grid; place-items: center; border-radius: 50%; }
@@ -7391,6 +7411,9 @@
   #hb-sheet .hl-no::before { content: '\2717'; color: var(--grey); }
   #hb-sheet .hbs-log { margin-top: 16px; }
   #hb-sheet .hb-row { --hcol: var(--kf); padding-inline-start: 0; }
+  /* The sheet's title already names the habit: the row shows what is left (or its goal) as its label, then the meter. */
+  #hb-sheet .hb-row .hb-name { display: none; }
+  #hb-sheet .hb-row .hb-b > .hb-sub:not(.hb-mv) { font: 600 var(--fs-field)/1.25 'Barlow', sans-serif; color: var(--ink); }
   /* Between cycles: the finished cycle, Up next, the one ask with ONE black button, the day trained least, Repeat a session */
   .hm-cc { position: relative; display: block; width: calc(100% - 2 * var(--g)); margin: 8px var(--g) 0; padding: 0; overflow: hidden; border: 0; border-radius: 20px; background: var(--row); box-shadow: var(--sh); text-align: start; cursor: pointer; }
   .hm-cc:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -9841,14 +9864,14 @@ function renderInboxFree() {
   if (!el) return;
   const rows = freeInboxRows(), read = freeInboxRead();
   _inboxList = rows;
-  if (!rows.length) { el.innerHTML = '<p class="ib-empty">Nothing new this week.</p>'; return; }
+  if (!rows.length) { el.innerHTML = inboxNoneHTML('Nothing new this week', 'Notes from Amir and what is new in the app show here.'); return; }
   let h = '<div class="ib-card">', day = '';
   rows.forEach((r, i) => {
     const d = inboxDayHead(new Date(r.at).toISOString());
     if (d !== day) { h += `${day ? '</div>' : ''}<h2 class="ib-day">${esc(d)}</h2><div class="ib-list">`; day = d; }
     const fresh = read.indexOf(r.id) < 0;
     h += `<div class="ib-row${fresh ? ' is-new' : ''}" data-k="${r.news ? 'news' : 'amir'}"><button type="button" class="ib-go" onclick="freeInboxGo(${i})"><span class="ib-f"><span class="ib-am" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"></span></span>`
-      + `<span class="ib-tx"><span class="ib-t"><b>${r.news ? 'What\'s new in the app' : 'Amir'}</b></span><span class="ib-q" dir="auto"><span>${esc(r.title)}</span>${r.news && r.q ? ' <span>+' + esc(r.q.replace(/\D/g, '')) + '</span>' : r.q ? ' <span dir="auto">' + esc(r.q) + '</span>' : ''}</span></span><span class="ib-time">${esc(inboxClock(new Date(r.at).toISOString()))}</span></button></div>`;
+      + `<span class="ib-tx"><span class="ib-t"><b>${r.news ? 'What\'s new in the app' : 'Amir'}</b></span><span class="ib-q ib-q2" dir="auto"><span class="ib-qt">${esc(r.title)}</span>${r.news && r.q ? '<span>' + esc('and ' + r.q) + '</span>' : r.q ? '<span class="ib-ql" dir="auto">' + esc(r.q) + '</span>' : ''}</span></span><span class="ib-time">${esc(inboxClock(new Date(r.at).toISOString()))}</span></button></div>`;
   });
   el.innerHTML = h + (day ? '</div>' : '') + '</div>';
 }
@@ -12326,13 +12349,14 @@ function dayCardHTML(day, dayNum, total, opts) {
     const on = own ? dayDoneWeekday(String(id)) : '';
     // A picture card, 240 px wide in a sideways row (redesign stage 2): the day's picture, "Day N" (or the tick and the weekday it was done), its name, its line.
     // A done day is faded. data-dl, never data-dc: only the Next up card carries data-dc (markSuggestedDay() and the tests look for it there).
-    const foot = done ? `<span class="dc-st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>${own ? 'Done' : 'Counts from last week'}</span>${own && on ? `<span class="dc-on">${on}</span>` : ''}</span>`
-      : `<span class="hm-dchip">${homeKindChip(dayKindOf(day))}</span>`;
+    // Every card stacks the same way as Next up (finish sweep, 2026-12-09): the kind chip first, then Day N, the name, and the line or the done tick.
+    const foot = done ? `<span class="dc-st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>${own ? 'Done' : 'Counts from last week'}</span>${own && on ? `<span class="dc-on">${on}</span>` : ''}</span>` : '';
+    const chip = `<span class="hm-dchip">${homeKindChip(dayKindOf(day))}</span>`;
     const tick = done ? '<span class="hm-ptk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' : '';
     const line = dayMetaHTML(day, sub, opt) || (lockedDay ? '<span>Locked</span>' : (opt ? '<span>Optional</span>' : '') + `<span>${esc(sub)}</span>`);
     return `<div class="dc-row hm-dcard hk-${dayKindOf(day)}${done ? ' is-done' : ''}${opt ? ' is-optional' : ''}" data-dl="${idStr}" role="button" tabindex="0" onclick="openDayView('${idStr}')" aria-label="Day ${dayNum}, ${attr(name)}${opt ? ', optional' : ''}${lockedDay ? ', locked' : ''}${own ? ', done this week' : spare ? ', counts from last week' : ''}">`
       + `<span class="hm-pic"><img class="hm-img${dayArtSrc(day).indexOf(TPS_PATH) === 0 ? ' art-flip' : ''}" alt="" aria-hidden="true" loading="lazy" decoding="async" src="${dayArtSrc(day)}" onerror="homeImgError(this)">${tick}${lockedDay ? `<span class="hm-lock">${cdLockIc('Locked')}</span>` : ''}</span>`
-      + `<span class="hm-dbody"><span class="dc-num${opts.extra ? ' dc-plus' : ''}">Day ${dayNum}</span><b class="dc-nm">${esc(name)}</b>${done ? '' : `<small class="hm-dline d-meta">${line}</small>`}${foot}</span></div>`;
+      + `<span class="hm-dbody">${chip}<span class="dc-num${opts.extra ? ' dc-plus' : ''}">Day ${dayNum}</span><b class="dc-nm">${esc(name)}</b>${done ? '' : `<small class="hm-dline d-meta">${line}</small>`}${foot}</span></div>`;
   }
 
   // Shared category image — one of the eight in assets/art/days/.
@@ -12460,14 +12484,15 @@ function homeImgError(img) {
   const pic = img.closest('.hm-pic');
   if (pic) pic.classList.add('no-img');
 }
-// The weekday a day was done this week ("Tue"), from the same two sources weekDoneDays() reads; '' when it cannot be told.
+// The weekday a day was done this week ("Tuesday"), from the same two sources weekDoneDays() reads; '' when it cannot be told.
 function dayDoneWeekday(id) {
   const win = weekWindow();
   let best = '';
   (HIST || []).forEach(s => { if (String(s.day) === String(id) && s.date >= win.from && s.date <= win.to && String(s.date) > best) best = String(s.date); });
   if (completedHere(localStorage.getItem(ATHLETE_ID + '_completed_d' + id))) { const on = sessionDateFor(id); if (on >= win.from && on <= win.to && on > best) best = on; }
   const d = best ? new Date(best.slice(0, 10) + 'T12:00:00') : null;
-  return d && !isNaN(d) ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] : '';
+  // The whole name ("Done · Monday"): Farsi's "Mon" is Five Weeks' one-letter calendar header, so a short name drew "تمام · د".
+  return d && !isNaN(d) ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()] : '';
 }
 // The week is done: a tick card takes Next up's place (the week's one Library extra sits under it, paintWeekSugg()).
 function weekDoneHTML() {
@@ -12930,7 +12955,7 @@ function betweenCyclesHTML(o) {
   const nx = o.next;
   // The next stop: its picture with its words over a dark foot (the road card is the one place Amir picked words on a picture).
   const next = nx ? `<h2 class="hm-h">Up next</h2><button type="button" class="hm-cc hm-stop" onclick="goTo('plan')">${pic(nx)}
-    <span class="hm-cb"><span class="hm-ck">Stop ${n + 1}</span><b class="hm-cn" translate="no">${esc(nx.name || '')}</b>${nx.tagline ? `<small translate="no">${esc(nx.tagline)}</small>` : ''}</span></button>`
+    <span class="hm-cb"><span class="hm-ck">Cycle ${n + 1}</span><b class="hm-cn" translate="no">${esc(nx.name || '')}</b>${nx.tagline ? `<small translate="no">${esc(nx.tagline)}</small>` : ''}</span></button>`
     : `<h2 class="hm-h">What's next</h2><p class="bt-sum">That was the last cycle of your plan. I'll be in touch about what comes next.</p>`;
   const ask = nx
     ? { b: 'Ready for Cycle ' + (n + 1) + '?', t: 'Message Amir to start it.', about: 'About Cycle ' + (n + 1) + ': ' }
@@ -14738,8 +14763,9 @@ function ckThreadHTML() {
         + `<button type="button" class="ck-b" onclick="openAnswerBook(${esc(JSON.stringify(x.q)).replace(/"/g, '&quot;')})">${a ? `<span dir="auto">${esc(a)}</span>` : '<span>I answered this one. Tap to read it.</span>'}<span class="ck-tag">Answered for the crew</span></button>`;
     }
   });
-  const news = newsLive().length;
-  if (news) h += `<button type="button" class="ck-news" onclick="openNews()">${ckObjSvg('sparkle', 40)}<span>What's new · ${news} ${news === 1 ? 'thing' : 'things'}</span><i class="ck-go" aria-hidden="true">›</i></button>`;
+  // The one news line reads like the rows under it: a bold "What's new" and the newest entry's title, never a count (finish sweep, 2026-12-09: "34 things").
+  const nl = newsLive(), news = nl.length;
+  if (news) h += `<button type="button" class="ck-news" onclick="openNews()">${ckObjSvg('sparkle', 40)}<span class="ck-nt"><b>What's new</b><small dir="auto">${esc(newsText(nl[0]).title || '')}</small></span><i class="ck-go" aria-hidden="true">›</i></button>`;
   return { html: h, any: !!items.length || news > 0 };
 }
 function renderNotes() {
@@ -15624,6 +15650,12 @@ function habObjSvg(obj, size) {
 }
 const HAB_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 
+// A habit's number as the screen shows it: the engine's format, and in Farsi the Persian thousands mark «٬» for the Latin comma
+// ("۴٬۲۰۰", never "۴,۲۰۰"). The word lists' "N to go" patterns read «٬» too. Never for a box a number is typed into.
+function habN(hb, v) {
+  const s = window.AAHabits.fmtVal(hb, v);
+  return window.AAI18N && window.AAI18N.fa ? s.replace(/(\d),(?=\d)/g, '$1٬') : s;
+}
 // One tile. The day's number is the number that counts (steps: the typed steps and the activity's worth, as the row says it).
 function habTileHtml(hb, k) {
   const H = window.AAHabits, look = habLook(hb), done = H.isDone(hb, k), val = H.valOf(k, hb.id);
@@ -15633,7 +15665,10 @@ function habTileHtml(hb, k) {
   const shown = hb.id === 'steps' && (ownT || mv) ? raw + mvAll : val;
   const target = ownT ? tg : hb.target;
   const name = H.shortName(hb), nm = H.splitEmoji(hb.name)[1] || hb.name;
-  const big = hb.kind === 'count' ? `${H.fmtVal(hb, shown)}<em>/${H.fmtVal(hb, target)}</em>` : done ? '<span>Done</span>' : '<span>To do</span>';
+  // Nothing logged reads a plain 0 (sleep's one decimal drew "0.0/7.5"); a target of 10,000 or more is "10k" (Steps' "4,200/10,000" ran out of a 320 px tile).
+  // (English only: Farsi keeps a number glued to a Latin letter Latin, so it writes the whole number and the tile's type steps down at 320.)
+  const tgt = !(window.AAI18N && window.AAI18N.fa) && Number(target) >= 10000 && Number(target) % 1000 === 0 ? (Number(target) / 1000) + 'k' : habN(hb, target);
+  const big = hb.kind === 'count' ? `${Number(shown) > 0 ? habN(hb, shown) : '0'}<em>/${tgt}</em>` : done ? '<span>Done</span>' : '<span>To do</span>';
   const say = hb.kind === 'count' ? `${H.fmtVal(hb, shown)} of ${H.fmtVal(hb, target)} ${hb.unit || ''}` : done ? 'done' : 'not done yet';
   const step = hb.kind === 'count' ? H.fmtVal(hb, hb.step || 1) : '';
   const cap = (hb.target || 1) * (H.XP_RULES.dailyCap || 3);
@@ -15648,9 +15683,14 @@ function habTileHtml(hb, k) {
 function habSlipHtml(k, isToday) {
   const H = window.AAHabits;
   if (!isToday) return `<p class="yd-slip"><span>${esc(H.dayLong(k).replace(/^./, c => c.toUpperCase()))}</span> <button type="button" class="yd-link" onclick="habSetDay('${H.TKEY()}')">Back to today</button></p>`;
+  // Only for days this phone was already in use: a first-day visitor (the demo, a new athlete) had no yesterday in the app.
+  const first = typeof H.firstLoggedDay === 'function' ? H.firstLoggedDay() : null;
+  if (!first || first >= H.TKEY()) return '';
   for (let i = 1; i <= H.BACKFILL_DAYS; i++) {
     const d = H.fmtKey(H.addDays(H.today(), -i));
-    if (!H.dayQualifies(d)) return `<p class="yd-slip"><span>A day slipped?</span> <button type="button" class="yd-link" onclick="habSetDay('${d}')"><span>Fill in</span> <span>${esc(H.dayLong(d))}</span></button></p>`;
+    if (d < first) break;
+    // One string for the button ("Fill in yesterday"), so Farsi can put the day first ("دیروز را پر کنید").
+    if (!H.dayQualifies(d)) return `<p class="yd-slip"><span>A day slipped?</span> <button type="button" class="yd-link" onclick="habSetDay('${d}')">${esc('Fill in ' + H.dayLong(d))}</button></p>`;
   }
   return '';
 }
@@ -15722,9 +15762,12 @@ function habRingHtml(k, list) {
       mid = String(careerLevelOf(CAREER_T.p.career.xp, CAREER_T.p.rules).level); kick = 'Level';
     }
   } catch (e) { mid = ''; }
-  if (!mid) { mid = done + '/' + n; kick = 'Done'; }
+  // No level: the middle no longer repeats the headline's "1 of 5" as "1/5 Done" (finish sweep, 2026-12-09). A tick once all are done, else the ring alone.
+  const allDone = !mid && done >= list.length && list.length > 0;
+  const centre = mid ? `<span class="today-mid"><b>${esc(mid)}</b><span>${esc(kick)}</span></span>`
+    : allDone ? `<span class="today-mid is-tick">${HAB_TICK}</span>` : '';
   const inner = `<svg viewBox="0 0 84 84" aria-hidden="true">${list.map((hb, i) => arc(i, 'tr-seg', seg)).join('')}${list.map((hb, i) => part(hb) > 0 ? arc(i, 'tr-on' + (part(hb) === 1 ? ' tr-full' : '') + ' hk-' + habLook(hb)[1], seg * part(hb)) : '').join('')}</svg>
-    <span class="today-mid"><b>${esc(mid)}</b><span>${esc(kick)}</span></span>`;
+    ${centre}`;
   // The ring is a button to Daily habits (Amir, 2026-12-08, redesign stage 4: "tapping the Your day ring or its heading opens the Daily habits page"); with the
   // level in it (2026-10-24) it said "Your level" and went to Your numbers, which is no longer where the career lives.
   return `<button type="button" class="today-ring today-ring-go" onclick="goTo('habits')" aria-label="${esc(kick === 'Level' ? 'Level ' + mid + '. ' : '')}${esc(done + ' of ' + n + ' done today. Open your daily habits')}">${inner}</button>`;
@@ -15734,7 +15777,13 @@ function habRingHtml(k, list) {
 function habSheetHtml(id) {
   const H = window.AAHabits, hb = H.byId(id), k = H.AKEY();
   if (!hb) return '';
-  const look = habLook(hb), nm = H.splitEmoji(hb.name)[1] || hb.name, c = habCounts(hb), goal = habGoalLine(hb, nm);
+  // The title is the row's name (an own steps target included); the row under it hides its name (CSS), so the sheet says the habit once.
+  // The line under the title is the goal only where the row does not already say it (a tick habit's row shows its goal until done)
+  // and only when it adds something to the title ("7.5 hours" under "Sleep 7.5+ hours" did not).
+  const tg = hb.id === 'steps' ? stepsTargetOn(k) : 0, ownT = hb.id === 'steps' && tg !== stepsGlobal();
+  const look = habLook(hb), nm = ownT ? 'Walk ' + Number(tg).toLocaleString('en-US') + ' steps' : (H.splitEmoji(hb.name)[1] || hb.name), c = habCounts(hb);
+  const g0 = hb.kind === 'count' || H.isDone(hb, k) ? habGoalLine(hb, nm) : '', gNum = (String(g0).match(/\d[\d.,]*/) || [])[0];
+  const goal = g0 && !(gNum && nm.indexOf(gNum) >= 0) ? g0 : '';
   const counts = c && (c.line || c.yes.length || c.no.length) ? `<section class="hbs-counts"><h3 class="hbs-h">What counts?</h3>${c.line ? `<p class="hbs-line">${esc(c.line)}</p>` : ''}${habCountsHtml(c)}</section>` : '';
   return `<div id="hb-sheet" class="hbs hk-${look[1]}" data-h="${esc(id)}"><div class="hbs-head">${habObjSvg(look[0], 44)}<div class="hbs-hb"><h2 class="readiness-title hbs-t">${esc(nm)}</h2>${goal ? `<p class="readiness-sub hbs-s">${esc(goal)}</p>` : ''}</div></div>`
     + `${counts}<div class="hbs-log">${habRowHtml(hb, k)}</div></div>`;
@@ -15846,9 +15895,9 @@ function habRowHtml(hb, k) {
   const mvAll = mv ? Math.max(mv.steps, Number(mv.raw) || 0) : 0;
   const mvFrom = mv ? (mv.kinds.length === 1 ? (ACT_LABEL[mv.kinds[0]] || 'Activity') : 'your activity') : '';
   const mvLine = !mv ? ''
-    : _habTyping === hb.id ? `Type the steps you walked. ${mvFrom.charAt(0).toUpperCase() + mvFrom.slice(1)} adds ${H.fmtVal(hb, mvAll)}.`
-    : raw > 0 ? `${H.fmtVal(hb, raw)} walked + ${H.fmtVal(hb, mvAll)} from ${mvFrom}`
-    : `+${H.fmtVal(hb, mvAll)} from ${mvFrom}`;
+    : _habTyping === hb.id ? `Type the steps you walked. ${mvFrom.charAt(0).toUpperCase() + mvFrom.slice(1)} adds ${habN(hb, mvAll)}.`
+    : raw > 0 ? `${habN(hb, raw)} walked + ${habN(hb, mvAll)} from ${mvFrom}`
+    : `+${habN(hb, mvAll)} from ${mvFrom}`;
   // #130 Your Number: a target Amir set shows in the name; the big number and what is left are real steps against it (the scorers
   // see the day scaled to everyone's target, H.valOf(), which would read 7,143 for 5,000 of 7,000)
   const tg = hb.id === 'steps' ? stepsTargetOn(k) : 0, ownT = hb.id === 'steps' && tg !== stepsGlobal();
@@ -15860,7 +15909,7 @@ function habRowHtml(hb, k) {
   // is how the session's row stops reading "Not yet" at someone who has not trained yet today.
   const left = hb.kind === 'count' && !done ? (hb.id === 'steps' ? Math.max(0, (ownT ? tg : (Number(hb.target) || 0)) - raw - (mv ? mv.steps : 0)) : Math.max(0, (Number(hb.target) || 0) - val)) : 0;
   const sub = done ? 'Done'
-    : hb.kind === 'count' ? H.fmtVal(hb, left) + ' ' + (Number(left) === 1 ? String(hb.unit || '').replace(/(ss)es$|s$/, '$1') : String(hb.unit || '')) + ' to go'
+    : hb.kind === 'count' ? habN(hb, left) + ' ' + (Number(left) === 1 ? String(hb.unit || '').replace(/(ss)es$|s$/, '$1') : String(hb.unit || '')) + ' to go'
     : habGoalLine(hb, name) || String(hb.source || '');
   const edit = _habEdit === hb.id ? `<div class="hb-edit">
       <label class="hb-field"><input id="hab-num-${hb.id}" type="number" inputmode="decimal" step="${hb.step || 1}" value="${H.fmtVal(hb, raw > 0 ? raw : mv ? Math.max(0, hb.target - mv.steps) : hb.target)}" aria-label="${esc(name)}"><span>${esc(hb.unit || '')}</span></label>
@@ -15876,7 +15925,7 @@ function habRowHtml(hb, k) {
       <button type="button" class="hb-step" data-h="${hb.id}" data-d="-1"${raw <= 0 ? ' disabled' : ''} onpointerdown="habStepDown(event, this)" onclick="habStepClick(event, this)" aria-label="Take ${step} off ${esc(name)}">−</button>
       ${_habTyping === hb.id
         ? `<input class="hb-now hb-type" id="hab-type-${hb.id}" type="text" inputmode="${Number(hb.step || 1) % 1 ? 'decimal' : 'numeric'}" enterkeyhint="done" autocomplete="off" value="${H.fmtVal(hb, raw).replace(/,/g, '')}" aria-label="${esc(name)}: type the ${esc(hb.unit || 'number')}" onkeydown="habTypeKey(event, '${hb.id}')" onblur="habTypeSave('${hb.id}')">`
-        : `<button type="button" class="hb-now${done ? ' is-done' : ''}" onclick="habTypeOpen('${hb.id}')" aria-label="${esc(name)}: ${H.fmtVal(hb, shown)} of ${H.fmtVal(hb, ownT ? tg : hb.target)} ${esc(hb.unit || '')}${mv ? ` (${esc(mvLine)})` : ''}. Tap to type a number.">${H.fmtVal(hb, shown)}</button>`}
+        : `<button type="button" class="hb-now${done ? ' is-done' : ''}" onclick="habTypeOpen('${hb.id}')" aria-label="${esc(name)}: ${H.fmtVal(hb, shown)} of ${H.fmtVal(hb, ownT ? tg : hb.target)} ${esc(hb.unit || '')}${mv ? ` (${esc(mvLine)})` : ''}. Tap to type a number.">${Number(shown) > 0 ? habN(hb, shown) : '0'}</button>`}
       <button type="button" class="hb-step" data-h="${hb.id}" data-d="1"${raw >= cap ? ' disabled' : ''} onpointerdown="habStepDown(event, this)" onclick="habStepClick(event, this)" aria-label="Add ${step} to ${esc(name)}">+</button>
     </span>` : '';
   return `<div class="hb-wrap" data-h="${hb.id}">
@@ -35939,13 +35988,16 @@ async function loadNews() {
     if (window.IS_FREE) { paintInboxTray(); if (onInbox()) renderInboxFree(); }   // the free Inbox's count and rows follow the file
   } catch (e) { /* no signal: the phone's copy stands */ }
 }
+// One entry in the sheet: its title and its lines. The sheet shows the newest three; the rest fold under "Earlier changes" (less text, 2026-12-09).
+function newsEntryHTML(x) { const t = newsText(x); return `<h3 class="news-h" dir="auto">${esc(t.title || '')}</h3><ul class="news-list">${(t.items || []).map(y => `<li dir="auto">${esc(y)}</li>`).join('')}</ul>`; }
 function openNews() {   // the Coach thread's one line: every live entry, newest first, its title and its lines, and Amir's name once
   const ov = document.getElementById('hist-overlay'), list = newsLive();
   if (!ov || !list.length) return;
   const top = newsText(list[0]), when = new Date(list[0].at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
   ov.querySelector('.readiness-modal').innerHTML = `<div class="readiness-eyebrow">From Amir · ${esc(when)}</div>
     <h2 class="readiness-title">${esc(NEWS_TITLE)}</h2>
-    ${list.map(x => { const t = newsText(x); return `<h3 class="news-h" dir="auto">${esc(t.title || '')}</h3><ul class="news-list">${(t.items || []).map(y => `<li dir="auto">${esc(y)}</li>`).join('')}</ul>`; }).join('')}
+    ${list.slice(0, 3).map(newsEntryHTML).join('')}
+    ${list.length > 3 ? `<details class="news-more"><summary>Earlier changes</summary>${list.slice(3).map(newsEntryHTML).join('')}</details>` : ''}
     ${top.sign ? `<div class="wn-sign news-sign">${WN_SIG}<span class="wn-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span></div>` : ''}`;
   ov.classList.add('visible');
 }
@@ -36021,7 +36073,7 @@ function inboxNames(names, n) {
   const shown = a.slice(0, 2);
   if (!shown.length) shown.push('Someone');
   const rest = total - shown.length;
-  const bold = shown.map(x => `<b>${esc(x)}</b>`);
+  const bold = shown.map(x => `<b><bdi>${esc(x)}</bdi></b>`);   // an isolate: in Farsi "Mina S." keeps its full stop on its own side
   if (rest > 0) return bold.join(', ') + ' and ' + rest + (rest === 1 ? ' other' : ' others');
   return crewListH(bold);
 }
@@ -36030,7 +36082,7 @@ function inboxPlain(s) { return String(s || '').replace(crewMnRe(), (m, ck, name
 function inboxSpec(r, i) {
   const amir = !!r.amir || r.who === 'Amir';
   const person = { ck: r.ck || null, fv: r.fv != null ? r.fv : null, who: r.who || '', amir };
-  const nm = amir ? '<b>Amir</b>' : `<b>${esc(r.who || 'Someone')}</b>`;
+  const nm = amir ? '<b>Amir</b>' : `<b><bdi>${esc(r.who || 'Someone')}</bdi></b>`;
   let t = '', q = '', act = '', face = person;
   switch (r.k) {
     case 'cheer': {
@@ -36071,13 +36123,21 @@ function inboxSpec(r, i) {
   const bd = ({ cheer: ['flame', 'pow'], like: ['heart', 'cond'], award_like: ['heart', 'cond'], reply: ['sparkle', 'hab'], mention: ['sparkle', 'hab'] })[r.k];
   return { t, q, act, face: `<span class="ib-f">${f}${bd ? `<span class="ib-bd hk-${bd[1]}">${ckObjSvg(bd[0], 16)}</span>` : ''}</span>` };
 }
+// An empty Inbox is the same white card the rows sit in, with a picture, a title and a line (finish sweep, 2026-12-09: one grey line on the
+// gradient read as broken or still loading). The free Inbox draws it too.
+function inboxNoneHTML(title, line) {
+  habObjDefs();
+  return `<div class="ib-card ib-none" role="status">${ckObjSvg('sparkle', 40)}<b>${esc(title)}</b>${line ? `<span>${esc(line)}</span>` : ''}</div>`;
+}
 function renderInbox() {
   const el = document.getElementById('inbox-body');
   if (!el) return;
   const rows = inboxRows();
   _inboxList = rows;
   if (!rows.length) {
-    el.innerHTML = `<p class="ib-empty">${!INBOX && _inboxBusy ? 'Loading…' : !INBOX && navigator.onLine === false ? 'No signal. The Inbox shows here when you are back online.' : 'Nothing new this week.'}</p>`;
+    el.innerHTML = !INBOX && _inboxBusy ? inboxNoneHTML('Loading…', '')
+      : !INBOX && navigator.onLine === false ? inboxNoneHTML('No signal', 'The Inbox shows here when you are back online.')
+      : inboxNoneHTML('Nothing new this week', 'Cheers, replies and likes from the crew show here.');
     if (onInbox()) inboxMark();
     return;
   }

@@ -131,7 +131,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     await ready(p);
     C.check('nothing new: no badge at all', (await badge(p)) === '');
     await openInboxFrom(p, 'home');
-    C.check('…and the Inbox says so plainly', (await p.evaluate(() => document.getElementById('inbox-body').innerText.trim())) === 'Nothing new this week.');
+    C.check('…and the Inbox says so plainly', (await p.evaluate(() => { const c = document.querySelector('#inbox-body .ib-none'); return c ? c.querySelector('b').textContent : ''; })) === 'Nothing new this week');
     await ctx.close();
   }
   {
@@ -265,7 +265,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     await ready(p);
     C.check('a week note, a notes card and a cycle make no Inbox row and no count (they are the Coach thread\'s)', (await badge(p)) === '' && (await p.evaluate(() => inboxRows().length)) === 0, await badge(p));
     await openInboxFrom(p, 'plan');
-    C.check('…the Inbox says so plainly', (await p.evaluate(() => document.getElementById('inbox-body').innerText.trim())) === 'Nothing new this week.');
+    C.check('…the Inbox says so plainly', (await p.evaluate(() => { const c = document.querySelector('#inbox-body .ib-none'); return c ? c.querySelector('b').textContent : ''; })) === 'Nothing new this week');
     await ctx.close();
   }
   {
@@ -682,7 +682,8 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     // the page's own fetch of the file answers this list, so the real assets/news.json never decides a check
     const withNews = list => `(function () { var f = window.fetch.bind(window); window.fetch = function (u, o) { if (/\\/assets\\/news\\.json/.test(String(u && u.url || u))) return Promise.resolve(new Response(JSON.stringify({ items: ${JSON.stringify(list)} }), { status: 200, headers: { 'Content-Type': 'application/json' } })); return f(u, o); }; })();`;
     const toCoach = async p => { await p.evaluate(() => goTo('notes')); await H.until(p, () => !!document.querySelector('#screen-notes.active #coach-thread .ck-news'), 3000); };   // every check below expects the line
-    const newsLine = p => p.evaluate(() => { const b = document.querySelector('#coach-thread .ck-news'); return b ? b.textContent.replace(/\s+/g, ' ').replace('›', '').trim() : null; });
+    // the line is "What's new" in bold and the newest entry's title under it (finish sweep, 2026-12-09: no count); read here as "What's new · <title>"
+    const newsLine = p => p.evaluate(() => { const b = document.querySelector('#coach-thread .ck-news'); return b ? (b.querySelector('.ck-nt b') || {}).textContent + ' · ' + (b.querySelector('.ck-nt small') || {}).textContent : null; });
     const openLine = async p => { await p.evaluate(() => document.querySelector('#coach-thread .ck-news').click()); await sheetUp(p); };
     {
       const { ctx, p } = await open(browser, { inbox: [], opts: { init: withNews([nw('n-new', 0.05, EN1, FA1), nw('n-old', 15, { title: 'Old news', items: ['x'], sign: 'Amir' }, null), nw('n-ten', 10, { title: 'Ten days ago', items: ['y'], sign: 'Amir' }, null)]) } });
@@ -691,7 +692,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
       await openInboxFrom(p, 'home');
       C.check('…and it is not in the Inbox at all (stage 5)', !(await p.$('#inbox-body .ib-row[data-k="news"]')));
       await toCoach(p);
-      C.check('…the Coach thread has ONE line, "What\'s new · 2 things": an entry 10 days old counts, one 15 days old does not', (await newsLine(p)) === 'What\'s new · 2 things', await newsLine(p));
+      C.check('…the Coach thread has ONE line, "What\'s new" with the newest entry\'s title (no count)', (await newsLine(p)) === 'What\'s new · What\'s new this week', await newsLine(p));
       await openLine(p);
       const sh = await p.evaluate(() => ({ on: document.getElementById('hist-overlay').classList.contains('visible'), eyebrow: (document.querySelector('#hist-overlay .readiness-eyebrow') || {}).textContent || '', title: (document.querySelector('#hist-overlay .readiness-title') || {}).textContent || '',
         hs: [...document.querySelectorAll('#hist-overlay .news-h')].map(x => x.textContent), li: [...document.querySelectorAll('#hist-overlay ul.news-list li')].map(x => x.textContent), sign: [...document.querySelectorAll('#hist-overlay .news-sign')].map(x => { const g = x.querySelector('svg.wn-sig'); return g ? 'sig:' + g.getAttribute('aria-label') : x.textContent; }) }));
@@ -705,7 +706,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     {
       const { ctx, p } = await open(browser, { inbox: [], opts: { init: withNews([nw('n-a', 0.01, EN1, FA1)]) } });
       await waitTab(p); await toCoach(p);
-      C.check('one entry reads "What\'s new · 1 thing"', (await newsLine(p)) === 'What\'s new · 1 thing', await newsLine(p));
+      C.check('one entry reads "What\'s new" and its title', (await newsLine(p)) === 'What\'s new · What\'s new this week', await newsLine(p));
       await ctx.close();
     }
     {
@@ -715,7 +716,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
       const { ctx, p } = await open(browser, { inbox: [], opts: { init: "localStorage.setItem('aa_lang_beta', '1'); localStorage.setItem('aa_lang', 'fa');" + withNews([nw('n-a', 0.01, EN1, FA1), nw('n-b', 0.02, EN2, FA2)]) } });
       await waitTab(p); await toCoach(p);
       const line = await newsLine(p);
-      C.check('What\'s new on a Farsi phone: the line is Farsi, with the count', !!line && /تازه‌ها/.test(line) && !/What's new/.test(line) && /۲/.test(line), line);
+      C.check('What\'s new on a Farsi phone: the line is Farsi, with the newest entry\'s Farsi title', !!line && /تازه‌ها/.test(line) && !/What's new/.test(line) && /رکوردهای منصفانه‌تر|چیزای جدید این هفته/.test(line), line);
       await openLine(p);
       const sh = await p.evaluate(() => ({ title: (document.querySelector('#hist-overlay .readiness-title') || {}).textContent || '', hs: [...document.querySelectorAll('#hist-overlay .news-h')].map(x => x.textContent), li: document.querySelectorAll('#hist-overlay ul.news-list li').length, sign: [...document.querySelectorAll('#hist-overlay .news-sign')].map(x => { const g = x.querySelector('svg.wn-sig'); return g ? 'sig:' + g.getAttribute('aria-label') : x.textContent; }) }));
       C.check('…and its sheet\'s title is Farsi, both entries have their Farsi titles and bullets, and the signature is there once (the handwritten WN_SIG, labelled امیر)', sh.title === 'تازه‌های اپ' && sh.hs.length === 2 && sh.hs.indexOf('چیزای جدید این هفته') >= 0 && sh.hs.indexOf('رکوردهای منصفانه‌تر') >= 0 && sh.li === 3 && sh.sign.join('|') === 'sig:امیر', JSON.stringify(sh));
@@ -725,7 +726,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
       // no signal: the file does not answer, the copy kept on the phone stands
       const { ctx, p } = await open(browser, { inbox: [], opts: { init: `localStorage.setItem('aa_news_cache', ${JSON.stringify(JSON.stringify([nw('n-cache', 2, EN1, FA1)]))}); (function () { window.fetch = function (u, o) { return /news\.json/.test(String(u && u.url || u)) ? Promise.reject(new TypeError('offline')) : Promise.resolve(new Response('{}', { status: 404 })); }; })();` } });
       await ready(p); await toCoach(p);
-      C.check('What\'s new with no signal: the copy kept on the phone still gives its line', (await newsLine(p)) === 'What\'s new · 1 thing', await newsLine(p));
+      C.check('What\'s new with no signal: the copy kept on the phone still gives its line', (await newsLine(p)) === 'What\'s new · What\'s new this week', await newsLine(p));
       await ctx.close();
     }
   }

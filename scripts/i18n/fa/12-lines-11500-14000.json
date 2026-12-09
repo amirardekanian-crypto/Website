@@ -775,31 +775,31 @@
       "از عادت‌هات: {n1} از {n2}. $3"
     ],
     [
-      "([\\d,.]+) (.+) to go",
-      "{n1} {t2} مونده"
+      "([\\d,.٬]+) (.+) to go",
+      "{n1} {t2} مانده"
     ],
     [
-      "([\\d,.]+) steps? to go",
-      "{n1} قدم مونده"
+      "([\\d,.٬]+) steps? to go",
+      "{n1} قدم مانده"
     ],
     [
-      "([\\d,.]+) hours? to go",
-      "{n1} ساعت مونده"
+      "([\\d,.٬]+) hours? to go",
+      "{n1} ساعت مانده"
     ],
     [
-      "([\\d,.]+) meals? to go",
-      "{n1} وعده مونده"
+      "([\\d,.٬]+) meals? to go",
+      "{n1} وعده مانده"
     ],
     [
-      "([\\d,.]+) glass(?:es)? to go",
-      "{n1} لیوان مونده"
+      "([\\d,.٬]+) glass(?:es)? to go",
+      "{n1} لیوان مانده"
     ],
     [
-      "Take ([\\d,.]+) off (.+)",
+      "Take ([\\d,.٬]+) off (.+)",
       "{n1} از $2 کم کن"
     ],
     [
-      "Add ([\\d,.]+) to (.+)",
+      "Add ([\\d,.٬]+) to (.+)",
       "{n1} به $2 اضافه کن"
     ],
     [
@@ -807,19 +807,19 @@
       "$1: {t2} رو بنویس"
     ],
     [
-      "(.+): ([\\d,.]+) of ([\\d,.]+) (.*)\\. Tap to type a number\\.",
+      "(.+): ([\\d,.٬]+) of ([\\d,.٬]+) (.*)\\. Tap to type a number\\.",
       "$1: {n2} از {n3} {t4}. برای نوشتن عدد بزن."
     ],
     [
-      "\\+([\\d,]+) XP",
+      "\\+([\\d,٬]+) XP",
       "{n1}+ امتیاز"
     ],
     [
-      "−([\\d,]+) XP",
+      "−([\\d,٬]+) XP",
       "{n1}− امتیاز"
     ],
     [
-      "\\+([\\d,]+) XP a day",
+      "\\+([\\d,٬]+) XP a day",
       "{n1}+ امتیاز در روز"
     ],
     [
@@ -947,43 +947,43 @@
       "{t1}: {n2}"
     ],
     [
-      "(Session|Session, finished early) ([\\d,]+) · Every set logged ([\\d,]+) · Check-in ([\\d,]+)",
+      "(Session|Session, finished early) ([\\d,٬]+) · Every set logged ([\\d,٬]+) · Check-in ([\\d,٬]+)",
       "{t1} {n2} · همهٔ ست‌ها ثبت شد {n3} · چک‌این {n4}"
     ],
     [
-      "Every set logged ([\\d,]+) · Check-in ([\\d,]+)",
+      "Every set logged ([\\d,٬]+) · Check-in ([\\d,٬]+)",
       "همهٔ ست‌ها ثبت شد {n1} · چک‌این {n2}"
     ],
     [
-      "(Session|Session, finished early) ([\\d,]+) · Check-in ([\\d,]+)",
+      "(Session|Session, finished early) ([\\d,٬]+) · Check-in ([\\d,٬]+)",
       "{t1} {n2} · چک‌این {n3}"
     ],
     [
-      "Check-in ([\\d,]+)",
+      "Check-in ([\\d,٬]+)",
       "چک‌این {n1}"
     ],
     [
-      "(Session|Session, finished early) ([\\d,]+) · Every set logged ([\\d,]+)",
+      "(Session|Session, finished early) ([\\d,٬]+) · Every set logged ([\\d,٬]+)",
       "{t1} {n2} · همهٔ ست‌ها ثبت شد {n3}"
     ],
     [
-      "Every set logged ([\\d,]+)",
+      "Every set logged ([\\d,٬]+)",
       "همهٔ ست‌ها ثبت شد {n1}"
     ],
     [
-      "(Session|Session, finished early) ([\\d,]+)",
+      "(Session|Session, finished early) ([\\d,٬]+)",
       "{t1} {n2}"
     ],
     [
-      "Your week held \\+([\\d,]+) · Back after a broken week \\+([\\d,]+) when it counts",
+      "Your week held \\+([\\d,٬]+) · Back after a broken week \\+([\\d,٬]+) when it counts",
       "هفته‌ت نگه داشته شد {n1}+ · برگشت بعد از یه هفتهٔ از دست رفته {n2}+ وقتی حساب بشه"
     ],
     [
-      "Back after a broken week \\+([\\d,]+) when it counts",
+      "Back after a broken week \\+([\\d,٬]+) when it counts",
       "برگشت بعد از یه هفتهٔ از دست رفته {n1}+ وقتی حساب بشه"
     ],
     [
-      "Your week held \\+([\\d,]+) when it counts",
+      "Your week held \\+([\\d,٬]+) when it counts",
       "هفته‌ت نگه داشته شد {n1}+ وقتی حساب بشه"
     ],
     [
@@ -1003,16 +1003,16 @@
       "{n1} از {n2} {t3}"
     ],
     [
-      "\\+([\\d,]+) from (.+)",
+      "\\+([\\d,٬]+) from (.+)",
       "{n1} قدم از {t2}"
     ],
     [
-      "([\\d,]+) walked \\+ ([\\d,]+) from (.+)",
+      "([\\d,٬]+) walked \\+ ([\\d,٬]+) from (.+)",
       "{n1} قدم پیاده + {n2} از {t3}"
     ],
     [
-      "Type the steps you walked\\. (.+) adds ([\\d,]+)\\.",
-      "قدم‌هایی که پیاده رفتی رو بنویس. {t1} {n2} قدم اضافه می‌کنه."
+      "Type the steps you walked\\. (.+) adds ([\\d,٬]+)\\.",
+      "قدم‌هایی را که پیاده رفته‌اید بنویسید. {t1} {n2} قدم اضافه می‌کند."
     ]
   ],
   "split": [
