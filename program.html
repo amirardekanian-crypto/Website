@@ -198,7 +198,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=95"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=96"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -858,7 +858,7 @@
     padding: 5px 12px; border-radius: 5px; text-decoration: none;
   }
   .demo-banner-exit {
-    color: var(--on-accent); opacity: 0.85; text-decoration: none;
+    color: inherit;   /* the bar's own ink: --on-accent stayed white on the white bar in dark (2026-12-09) */ opacity: 0.85; text-decoration: none;
     font-size: var(--fs-small); white-space: nowrap;
   }
   .demo-banner-exit:hover { opacity: 1; }
@@ -867,7 +867,7 @@
   .demo-banner-lang {
     font-family: 'Barlow', 'Vazirmatn', Tahoma, sans-serif; font-weight: 600;
     font-size: var(--fs-small); line-height: 1.2; white-space: nowrap;
-    background: transparent; color: var(--on-accent);
+    background: transparent; color: inherit;
     border: 1.5px solid currentColor; border-radius: 100px;
     padding: 3px 11px; cursor: pointer;
     -webkit-appearance: none; appearance: none;
