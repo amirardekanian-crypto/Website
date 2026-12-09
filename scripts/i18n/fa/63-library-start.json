@@ -1,0 +1,24 @@
+{
+  "area": "Starting a Library workout (redesign stage 6, 2026-12-09): the finish card's words, Reset's second tap and the two lines about a session left open. NEW text, so formal شما (docs/rules/farsi-app.md), plain, short, warm. Drafts until Amir has read them. Start, Pause, Resume, One set at a time, Stop here, Keep going, In progress, Done, Minutes, How hard and Reset reuse the words that were already translated.",
+  "exact": {
+    "Workout done": "تمرین تمام شد",
+    "Stopping here": "همین‌جا تمام می‌کنید",
+    "Tap again to clear your sets": "برای پاک کردن ست‌هایتان دوباره بزنید",
+    "Back to it": "بازگشت به آن",
+    "Your workout is still open": "تمرین شما هنوز باز است"
+  },
+  "patterns": [
+    [
+      "^Your (.+) is still open\\.$",
+      "{n1} هنوز باز است."
+    ],
+    [
+      "^You're in the middle of (?!Day \\d+\\.)(.+?)\\. Finish it first\\. To end it early, tap ⋯ on its bar, then Stop here\\.$",
+      "وسط «{n1}» هستید. اول آن را تمام کنید. برای زودتر تمام کردنش، روی ⋯ در نوارش بزنید، بعد «همین‌جا تمومش کن»."
+    ],
+    [
+      "^(\\d+) of (\\d+) sets \\(stopped early\\)$",
+      "{n1} از {n2} ست (زودتر تمام شد)"
+    ]
+  ]
+}

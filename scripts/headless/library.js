@@ -3,7 +3,7 @@
 // one plain sentence, workout cards, "Read about it"), a workout page (picture, By Amir, four icon rows, ONE paragraph, Read with it, Before you start
 // as one folded row, When to stop, Start), Reads as rows with a plain line, an article's "Train it", the Exercises list. This checks the behaviour
 // (the tabs and their memory, the search, Saved, Back, the deep links, Done's record) and the look at 320, 375 and 390 px, light and dark.
-// Starting a workout "like a training day" is stage 3b's, so Start here is only checked to be there.
+// Starting a workout "like a training day" is section 11c.
 // The harness answers get_library from workouts/ and articles/ (lib.js library(); the counts are read from it, never typed here).
 // Serve the repo first (python -m http.server 8781 --bind 127.0.0.1, see lib.js), then:
 //   node scripts/headless/library.js [--out <dir>]
@@ -407,7 +407,7 @@ const OVERLAP = `(() => {
     await w2.ctx.close();
   }
 
-  // ── 10. in the demo there is no record to write to: no Done ──
+  // ── 10. in the demo there is no server record to write: Done stays on the phone ──
   {
     const prog = H.fixture();
     const { ctx, p } = await open(browser, { query: '?client=demo', prog, stub: { demo: prog } });
@@ -415,7 +415,7 @@ const OVERLAP = `(() => {
     const d = await p.evaluate(() => ({ demo: !!window.IS_DEMO, tiles: document.querySelectorAll('#wl-scroll-train .lc-tile').length }));
     t.check('in the demo the Library still lists every category', d.demo && d.tiles === CATS.length, JSON.stringify(d));
     await p.evaluate(() => openWorkout('strength/full-body-power')); await sleep(p, 600);
-    t.check('in the demo a workout has no Mark as done', await p.evaluate(() => document.getElementById('ws-finish').hidden === true));
+    t.check('in the demo a workout has its Mark as done too (it is kept on the phone and sends nothing, section 11c)', await p.evaluate(() => document.getElementById('ws-finish').hidden === false));
     await ctx.close();
   }
   // ── 11. Mark as done: the screen's one primary button, its behaviour unchanged ──
@@ -468,6 +468,170 @@ const OVERLAP = `(() => {
     await ctx.close();
   }
 
+  // ── 11c. Starting a workout works like a training day (stage 6, Amir 2026-12-08 "i agree"): one black Start, the slim bar, the cards' set logs, the rest sheet,
+  //        ⋯ (Pause, One set at a time, Stop here, Reset), the finish card and ONE Done that sends the sets as `log` through the Library queue ──
+  {
+    const stepsOf = p => p.evaluate(() => {
+      const cs = [...document.querySelectorAll('#ws-body .checklist-item[data-sets]:not(.round-group)')].filter(c => c.querySelector('.ex-set-check') && !c.closest('.dv-warm'));
+      return cs.map(c => c.querySelector('.item-name').textContent.trim());
+    });
+    const tickFirst = (p, n) => p.evaluate(k => {   // tick the first set of the k-th set card, with a weight
+      const cs = [...document.querySelectorAll('#ws-body .checklist-item[data-sets]:not(.round-group)')].filter(c => c.querySelector('.ex-set-check') && !c.closest('.dv-warm'));
+      const c = cs[k]; if (c.classList.contains('collapsed')) toggleExpand(c);
+      const row = c.querySelector('.ex-set-row'), w = row.querySelector('.ex-set-weight'); w.value = '40'; w.dispatchEvent(new Event('input'));
+      row.querySelector('.ex-set-check').click();
+      return c.querySelector('.item-name').textContent.trim();
+    }, n);
+    const { ctx, p } = await open(browser);
+    await goLib(p);
+    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 900);
+    const pre = await p.evaluate(() => ({ start: document.querySelector('.ws-start-b').textContent, bar: !document.getElementById('ws-barwrap').hidden, markDone: document.getElementById('ws-done-btn').textContent, cards: document.querySelectorAll('#ws-body .ex-set-log').length }));
+    t.check('before Start: the black Start, no bar, the cards carry their set logs, and the old Mark as done is at the foot', pre.start === 'Start' && !pre.bar && pre.markDone === 'Mark as done' && pre.cards > 0, JSON.stringify(pre));
+    await p.evaluate(() => document.querySelector('.ws-start-b').click()); await sleep(p, 600);
+    const b = await p.evaluate(() => {
+      const bar = document.getElementById('timer-ws'), r = bar.getBoundingClientRect(), bg = getComputedStyle(bar).backgroundColor;
+      return { slim: bar.classList.contains('slim'), running: bar.classList.contains('running'), sets: bar.querySelector('.stb-sets-t').textContent, bottom: Math.round(innerHeight - r.bottom), h: Math.round(r.height),
+        startGone: document.getElementById('ws-start').hidden, tabs: getComputedStyle(document.getElementById('global-tabs')).display, bg, readiness: !!document.querySelector('#screen-workout .rdy, .readiness-modal.visible'),
+        doneHidden: document.getElementById('ws-finish').hidden, total: document.querySelectorAll('#ws-body .ex-set-row').length };
+    });
+    t.check('Start opens the black bar at the foot (clock running, "0 of N sets"), hides Start and the tab bar, asks no check-in',
+      b.slim && b.running && /^0 of \d+ sets$/.test(b.sets) && b.h >= 60 && b.bottom < 24 && b.startGone && b.tabs === 'none' && !b.readiness && b.doneHidden, JSON.stringify(b));
+    const names = await stepsOf(p);
+    const first = await tickFirst(p, 0); await sleep(p, 400);
+    const s1 = await p.evaluate(nm => {
+      const c = [...document.querySelectorAll('#ws-body .checklist-item')].find(x => x.querySelector('.item-name').textContent.trim() === nm);
+      const log = JSON.parse(localStorage.getItem(ATHLETE_ID + '_wsset_full-body-power_' + nm.replace(/\s+/g, '_')) || '[]');
+      return { bar: document.querySelector('#timer-ws .stb-sets-t').textContent, ring: c.style.getPropertyValue('--p'), log0: log[0], progKey: localStorage.getItem(ATHLETE_ID + '_setlog_' + nm.replace(/\s+/g, '_')), conf: document.getElementById('confirm-ws').classList.contains('visible'), confText: document.querySelector('#confirm-ws .confirm-text').textContent };
+    }, first);
+    t.check('a set logs: the bar counts it, the card\'s ring fills by its share, the weight and tick are saved under the workout\'s own key and the programme\'s log is untouched',
+      /^1 of \d+ sets$/.test(s1.bar) && Number(s1.ring) > 0 && Number(s1.ring) < 100 && s1.log0 && s1.log0.d === true && s1.log0.w === '40' && s1.progKey === null && s1.conf && s1.confText === 'In progress', JSON.stringify(s1));
+    // the ⋯ menu
+    await p.evaluate(() => toggleBarMore('ws')); await sleep(p, 300);
+    const m = await p.evaluate(() => ({ items: [...document.querySelectorAll('#timer-ws .stb-menu .stbm-i')].filter(x => x.offsetParent).map(x => x.textContent.trim()), open: document.getElementById('timer-ws').classList.contains('open') }));
+    t.check('⋯ holds Pause, One set at a time, Stop here and Reset', m.open && m.items.join() === 'Pause,One set at a time,Stop here,Reset', JSON.stringify(m));
+    await p.evaluate(() => barPause('ws')); await sleep(p, 300);
+    const pz = await p.evaluate(() => { const t0 = JSON.parse(localStorage.getItem(ATHLETE_ID + '_wstimer_full-body-power')); return { running: t0.running, label: document.querySelector('#timer-ws .stbm-pt').textContent, bar: document.getElementById('timer-ws').classList.contains('running') }; });
+    t.check('Pause stops the clock (and ⋯ then offers Resume)', pz.running === false && pz.label === 'Resume' && !pz.bar, JSON.stringify(pz));
+    await p.evaluate(() => barPause('ws')); await sleep(p, 200);
+    // the rest sheet
+    await p.evaluate(() => barRest('ws')); await sleep(p, 500);
+    const rs = await p.evaluate(() => ({ open: document.getElementById('timerOverlay').classList.contains('visible'), name: document.getElementById('timer-exercise-name').textContent }));
+    t.check('the bar\'s Rest opens the rest sheet', rs.open, JSON.stringify(rs));
+    await p.evaluate(() => closeTimer()); await sleep(p, 300);
+    // a reload keeps the session
+    await reload(p); await sleep(p, 600);
+    await goLib(p);
+    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 900);
+    const rl = await p.evaluate(() => ({ bar: !document.getElementById('ws-barwrap').hidden, sets: document.querySelector('#timer-ws .stb-sets-t').textContent, row: document.querySelector('#ws-body .ex-set-row.done') ? 1 : 0, w: (document.querySelector('#ws-body .ex-set-row.done .ex-set-weight') || {}).value }));
+    t.check('a reload mid-session brings the bar back with the logged set and its weight', rl.bar && /^1 of \d+ sets$/.test(rl.sets) && rl.row === 1 && rl.w === '40', JSON.stringify(rl));
+    // Stop here: two taps, then the card is early
+    await p.evaluate(() => toggleBarMore('ws')); await sleep(p, 250);
+    await p.evaluate(() => document.querySelector('#timer-ws .session-timer-finish').click()); await sleep(p, 200);
+    const arm1 = await p.evaluate(() => ({ text: document.querySelector('#timer-ws .session-timer-finish').textContent, early: document.getElementById('confirm-ws').classList.contains('early') }));
+    await p.evaluate(() => document.querySelector('#timer-ws .session-timer-finish').click()); await sleep(p, 500);
+    const early = await p.evaluate(() => { const c = document.getElementById('confirm-ws'); return { early: c.classList.contains('early'), ready: c.classList.contains('ready'), h: c.querySelector('.fin-h').textContent, fin: !document.getElementById('ws-finish').hidden, back: !c.querySelector('.confirm-back').hidden }; });
+    t.check('Stop here takes two taps, then the finish card says where you stopped and Minutes, How hard and Done show', arm1.text === 'Tap again to stop here' && !arm1.early && early.early && early.ready && /^Stopped at 1 of \d+ sets$/.test(early.h) && early.fin && early.back, JSON.stringify([arm1, early]));
+    await p.evaluate(() => keepGoing('ws')); await sleep(p, 300);
+    t.check('Keep going goes back to the session', await p.evaluate(() => document.getElementById('ws-finish').hidden && !document.getElementById('confirm-ws').classList.contains('early')));
+    // Reset: two taps clear it
+    await p.evaluate(() => toggleBarMore('ws')); await sleep(p, 250);
+    await p.evaluate(() => document.querySelector('#timer-ws .session-timer-reset').click()); await sleep(p, 200);
+    const stillThere = await p.evaluate(() => !!localStorage.getItem(ATHLETE_ID + '_wstimer_full-body-power'));
+    await p.evaluate(() => document.querySelector('#timer-ws .session-timer-reset').click()); await sleep(p, 900);
+    const rz = await p.evaluate(() => ({ keys: Object.keys(localStorage).filter(k => /_ws(timer|set|sess|rpe)/.test(k)), bar: !document.getElementById('ws-barwrap').hidden, start: !document.getElementById('ws-start').hidden, done: document.querySelectorAll('#ws-body .ex-set-row.done').length, tabs: getComputedStyle(document.getElementById('global-tabs')).display }));
+    t.check('Reset is two taps and puts the workout back as it was before Start (no clock, no sets, Start and the tab bar are back)', stillThere && rz.keys.length === 0 && !rz.bar && rz.start && rz.done === 0 && rz.tabs !== 'none', JSON.stringify(rz));
+    // a whole session, offline Done
+    await p.evaluate(() => document.querySelector('.ws-start-b').click()); await sleep(p, 500);
+    await p.evaluate(() => { document.querySelectorAll('#ws-body .checklist-item').forEach(c => { if (!c.classList.contains('checked')) toggleCheckOnly(c, 'ws'); }); });
+    await sleep(p, 1400);
+    const rd = await p.evaluate(() => { const c = document.getElementById('confirm-ws'); return { cls: c.className, h: c.querySelector('.fin-h').textContent, mins: Number(document.getElementById('ws-mins').value), btn: document.getElementById('ws-done-btn').textContent, chips: [...document.querySelectorAll('#ws-ask .pl-chip')].map(b => b.textContent).join(), hint: c.querySelector('.confirm-count').textContent }; });
+    t.check('every set ticked: the finish card says Workout done, with Minutes from the clock (editable), How hard and one Done',
+      /ready/.test(rd.cls) && rd.h === 'Workout done' && rd.mins >= 1 && rd.btn === 'Done' && rd.chips === 'Easy,Normal,Hard', JSON.stringify(rd));
+    await p.evaluate(() => { const f = document.getElementById('ws-mins'); f.value = '41'; f.dispatchEvent(new Event('input')); wsPickEffort('hard'); window.__STUB.mode = 'offline'; document.getElementById('ws-done-btn').click(); });
+    await sleep(p, 800);
+    const q = await p.evaluate(() => ({ q: JSON.parse(localStorage.getItem(ATHLETE_ID + '_lsq') || '[]'), btn: document.getElementById('ws-done-btn').textContent, note: document.getElementById('ws-done-note').textContent,
+      bar: !document.getElementById('ws-barwrap').hidden, tabs: getComputedStyle(document.getElementById('global-tabs')).display, sess: localStorage.getItem(ATHLETE_ID + '_wssess') }));
+    const e0 = q.q[0] || {};
+    t.check('offline Done: one row waits in <id>_lsq with the minutes, how hard, the sets as `log` (the day\'s shape) and a summary line',
+      q.q.length === 1 && e0.p_minutes === 41 && e0.p_effort === 'hard' && e0.p_slug === 'workouts/strength/full-body-power' && Array.isArray(e0.p_log) && e0.p_log.length >= 5
+      && e0.p_log.every(x => x.ex && 'block' in x && (x.circuit ? Array.isArray(x.items) && Array.isArray(x.rounds) : Array.isArray(x.sets) && x.sets.every(s => 'w' in s && 'n' in s && 'r' in s && 'd' in s)))
+      && /full-body power/i.test(e0.p_summary || '') && /\d+ of \d+ sets/.test(e0.p_summary || ''), JSON.stringify(e0).slice(0, 600));
+    t.check('after Done: the bar is gone, the tab bar is back, the line says it is saved on the phone', q.btn === 'Done today ✓' && !q.bar && q.tabs !== 'none' && q.sess === null && q.note === "Saved on your phone. It goes to Amir when you're back online.", JSON.stringify(q));
+    t.check('the sets in the row carry what was logged (every set done in the standard cards)', (e0.p_log || []).filter(x => !x.circuit).every(x => x.sets.every(s => s.d === true)), '');
+    await p.evaluate(() => { window.__STUB.mode = 'online'; window.dispatchEvent(new Event('online')); });
+    await sleep(p, 900);
+    const on = await p.evaluate(() => ({ q: JSON.parse(localStorage.getItem(ATHLETE_ID + '_lsq') || '[]'), calls: (window.__STUB.params || []).filter(x => x[0] === 'log_library_session').map(x => x[1]), note: document.getElementById('ws-done-note').textContent }));
+    const last = on.calls[on.calls.length - 1] || {};
+    t.check('back online: it is sent with its log and summary, the queue is empty and the line says Amir sees it',
+      on.q.length === 0 && Array.isArray(last.p_log) && last.p_log.length === (e0.p_log || []).length && last.p_minutes === 41 && last.p_effort === 'hard' && typeof last.p_summary === 'string' && on.note === "Done. I'll see it.", JSON.stringify([on.q.length, last.p_minutes, on.note]));
+    const sn = await p.evaluate(() => { const s = JSON.stringify(_snapshot()); return !/_ws(timer|set|sess|rpe|day)_/.test(s) && !s.includes('cwlog_ws~'); });
+    t.check('a Library session never syncs to another phone', sn);
+    t.check('no page errors (a Library session)', p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+  // An old queued row, with no log (written by the version before Start), still goes as it was
+  {
+    const { ctx, p } = await open(browser, { seed: { _lsq: [{ p_slug: 'workouts/strength/full-body-power', p_on: H.past(0), p_minutes: 30, p_effort: 'normal', _q: '1.old' }] } });
+    await sleep(p, 1500);
+    const o = await p.evaluate(() => ({ q: JSON.parse(localStorage.getItem(ATHLETE_ID + '_lsq') || '[]').length, calls: (window.__STUB.params || []).filter(x => x[0] === 'log_library_session').map(x => x[1]) }));
+    t.check('an old queued row with no log is still sent, with no log', o.q === 0 && o.calls.length === 1 && o.calls[0].p_minutes === 30 && !('p_log' in o.calls[0]), JSON.stringify(o));
+    await ctx.close();
+  }
+  // A session started two days ago and never finished is filed as it stands when the app opens (no logged set is lost), and its keys go
+  {
+    const stale = Date.now() - 2 * 86400000, on = H.past(2);
+    const { ctx, p } = await open(browser, { seed: {
+      _wssess: { id: 'full-body-power', file: 'strength/full-body-power', title: 'Full-Body Power', on },
+      '_wstimer_full-body-power': { acc: 1500000, running: false, sessionStart: stale, finished: false },
+      '_wsset_full-body-power_Countermovement_Jump': [{ w: '40', n: '', r: '', d: true }, { w: '40', n: '', r: '', d: true }, { w: '', n: '', r: '', d: false }, { w: '', n: '', r: '', d: false }],
+      '_wsday_full-body-power': on } });
+    await sleep(p, 2500);
+    const o = await p.evaluate(() => ({ q: JSON.parse(localStorage.getItem(ATHLETE_ID + '_lsq') || '[]').length, calls: (window.__STUB.params || []).filter(x => x[0] === 'log_library_session').map(x => x[1]),
+      keys: Object.keys(localStorage).filter(k => /_ws(timer|set|sess)_?/.test(k)) }));
+    const c = o.calls[0] || {};
+    const cmj = (c.p_log || []).find(x => x.ex === 'Countermovement Jump') || {};
+    t.check('a session left on an earlier day is filed as it stands: its day, 25 minutes, the two sets, a "stopped early" line; then its keys go',
+      o.calls.length === 1 && c.p_on === on && c.p_minutes === 25 && (cmj.sets || []).filter(s => s.d).length === 2 && /2 of \d+ sets \(stopped early\)/.test(c.p_summary || '') && o.q === 0 && o.keys.length === 0, JSON.stringify([o.calls.length, c.p_on, c.p_minutes, c.p_summary, o.keys]));
+    t.check('no page errors (a stale session)', p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+  // One session at a time; One set at a time (Guided) opens from ⋯; a session never starts under a day in progress
+  {
+    const { ctx, p } = await open(browser);
+    await goLib(p);
+    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 900);
+    await p.evaluate(() => document.querySelector('.ws-start-b').click()); await sleep(p, 500);
+    await p.evaluate(() => toggleBarMore('ws')); await sleep(p, 250);
+    await p.evaluate(() => barGuided('ws')); await sleep(p, 700);
+    const g = await p.evaluate(() => ({ open: document.getElementById('stepOverlay').classList.contains('visible'), day: STEP && STEP.day, steps: STEP && STEP.seq.length, txt: (document.getElementById('step-scroll') || {}).textContent.replace(/\s+/g, ' ').slice(0, 140) }));
+    t.check('One set at a time opens Guided on the workout\'s sets', g.open && g.day === 'ws' && g.steps > 5, JSON.stringify(g));
+    await p.evaluate(() => { closeStepMode(); localStorage.setItem('aa_guided', '0'); }); await sleep(p, 300);
+    // another workout while this one is under way
+    await p.evaluate(k => openWorkout(k), OTHER); await sleep(p, 900);
+    await p.evaluate(() => document.querySelector('.ws-start-b').click()); await sleep(p, 400);
+    const o = await p.evaluate(() => ({ bar: !document.getElementById('ws-barwrap').hidden, toast: (document.querySelector('.aa-toast') || {}).textContent || '', timer: localStorage.getItem(ATHLETE_ID + '_wstimer_everyday-mobility') }));
+    t.check('with one workout under way, another will not start: the box says so and offers the way back', !o.bar && /in the middle of/.test(o.toast) && o.timer === null, JSON.stringify(o));
+    t.check('no page errors (One set at a time)', p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+  // The demo: the same, saved on this phone, nothing sent
+  {
+    const prog = H.fixture();
+    const { ctx, p } = await open(browser, { query: '?client=demo', prog, stub: { demo: prog } });
+    await goLib(p);
+    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 900);
+    await p.evaluate(() => document.querySelector('.ws-start-b').click()); await sleep(p, 500);
+    const d0 = await p.evaluate(() => ({ demo: !!window.IS_DEMO, bar: !document.getElementById('ws-barwrap').hidden, sets: document.querySelector('#timer-ws .stb-sets-t').textContent }));
+    await p.evaluate(() => { document.querySelectorAll('#ws-body .checklist-item').forEach(c => { if (!c.classList.contains('checked')) toggleCheckOnly(c, 'ws'); }); });
+    await sleep(p, 1400);
+    await p.evaluate(() => document.getElementById('ws-done-btn').click()); await sleep(p, 800);
+    const d1 = await p.evaluate(() => ({ btn: document.getElementById('ws-done-btn').textContent, stored: !!localStorage.getItem('wkdone_full-body-power'), calls: (window.__STUB.params || []).filter(x => x[0] === 'log_library_session').length,
+      q: localStorage.getItem((typeof ATHLETE_ID === 'string' ? ATHLETE_ID : '') + '_lsq') }));
+    t.check('in the demo Start opens the bar and the sets count', d0.demo && d0.bar && /^0 of \d+ sets$/.test(d0.sets), JSON.stringify(d0));
+    t.check('in the demo Done is kept on the phone and sends nothing (no call, no queue)', d1.btn === 'Done today ✓' && d1.stored && d1.calls === 0 && (d1.q === null || d1.q === '[]'), JSON.stringify(d1));
+    t.check('no page errors (the demo session)', p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
   // ── 11b. Mark as done ticks the habit the session counts as, on Today's card (2026-10-20: AA Proof did it, and since it was retired
   //        nothing did), and offers an add-on habit the athlete does not track, as AA Proof's offer did ──
   {
