@@ -102,7 +102,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const g = await p.evaluate(() => {
       const gh = [...APP_GUIDE].find(c => c.title === 'Getting around'), st = [...APP_GUIDE].find(c => c.title === 'How your programme is structured'), rec = [...APP_GUIDE].find(c => /Personal Records/.test(c.title));
       const labels = (gh.body.match(/<li><strong>([^<]+)<\/strong>/g) || []).map(s => s.replace(/<[^>]+>/g, ''));
-      return { labels, game: /<strong>Game Plan<\/strong> —/.test(gh.body), progress: /Progress<\/strong> is how it's going/.test(gh.body), home: /Home<\/strong> is your week/.test(gh.body),
+      return { labels, game: /<strong>Game Plan<\/strong> —/.test(gh.body), progress: /Progress<\/strong> is how it is going/.test(gh.body), home: /Home<\/strong> is your week/.test(gh.body),
         struct: /Game Plan<\/strong> explains/.test(st.body), structOk: /on <strong>Progress<\/strong>, in the Game Plan/.test(st.body) && /Tap <strong>Why this cycle matters<\/strong> for the rest of the note and <strong>Expected outcomes<\/strong>/.test(st.body), rec: /Open <strong>Progress<\/strong>/.test(rec.body) };
     });
     t.check('the guide, Getting around: the tabs in the new order and names, Game Plan no longer a tab', g.labels.join() === 'Home,Progress,Library,Coach' && !g.game && g.progress && g.home, JSON.stringify(g));
