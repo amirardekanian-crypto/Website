@@ -768,7 +768,8 @@
 // v374: program.html and i18n-fa ?v=96 changed (2026-12-09): the demo bar's Exit and language pill take the bar's own ink (white on white in dark before); Farsi Fill in reads پر کنید (it said پرش کنید, jump), Add your own خودتان اضافه کنید.
 // v375: program.html and i18n-fa ?v=97 changed (2026-12-09): big moments in three sizes (a bar, a half sheet, the full screen), Library category pictures, sleep chips, the handwritten signature on What's new, small fixes.
 // v376: program.html changed (2026-12-09): Home's header fade is periwinkle (was power orange); the big moment's label is Barlow (was Space Mono).
-const CACHE = 'aap-v376';
+// v377: program.html changed (2026-12-09): every label, pill and figure is Barlow; Space Mono is gone from the app's screens (the rest games and share cards keep it).
+const CACHE = 'aap-v377';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
