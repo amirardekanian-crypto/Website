@@ -66,15 +66,23 @@ async function open(browser, o = {}) {
     seed: Object.assign({ _cheerhint: 'done' }, o.seed || {}) }, o.opts || {}, { init: NEWS_OFF + ((o.opts && o.opts.init) || '') }));
 }
 const calls = (p, name) => p.evaluate(n => (window.__STUB.params || []).filter(x => x[0] === n).map(x => x[1]), name);
-const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-tabs .nav-item[data-tab="crew"]'), null, { timeout: 8000 }).then(() => true, () => false);
+// The Crew tab shows once the Bell has answered, and the app asks for the Bell 2.5 s after it opens (setTimeout(crewFirstLook, 2500)): waitTab() makes
+// that same call at once instead of waiting the clock out (crewFirstLook() asks nothing when BELL is already there, so the app's own timer then does nothing).
+const waitTab = p => p.evaluate(() => { if (typeof crewFirstLook === 'function') crewFirstLook(); }).then(() => p.waitForFunction(() => !!document.querySelector('#global-tabs .nav-item[data-tab="crew"]'), null, { timeout: 8000 })).then(() => true, () => false);
 const screenNow = p => p.evaluate(() => (document.querySelector('.screen.active') || {}).id || '');
 const toast = p => p.evaluate(() => { const el = document.getElementById('aaToast'); return !el || el.hidden ? null : { text: (el.querySelector('.aa-toast-t') || {}).textContent, action: (el.querySelector('.aa-toast-go') || {}).textContent || '' }; });
 const badge = p => p.evaluate(() => { const b = document.querySelector('#global-inbox .gi-n'); return b && !b.hidden ? b.textContent : ''; });
 const rowText = (p, k) => p.evaluate(kk => { const r = document.querySelector(`#inbox-body .ib-row[data-k="${kk}"] .ib-t`); return r ? r.textContent.replace(/\s+/g, ' ').trim() : null; }, k);
 const overlay = p => p.evaluate(() => { const o = document.getElementById('hist-overlay'); return !!(o && o.classList.contains('visible')); });
 const seenMap = p => p.evaluate(() => { try { return JSON.parse(localStorage.getItem('aa.inbox.seen') || 'null'); } catch (e) { return null; } });
-const openInboxFrom = async (p, scr) => { await p.evaluate(s => goTo(s), scr || 'home'); await p.waitForTimeout(150); await p.evaluate(() => document.getElementById('global-inbox').click()); await p.waitForTimeout(500); };
-const crewRoom = async (p) => { await waitTab(p); await p.evaluate(() => goTo('crew')); await p.waitForTimeout(700); };
+// Waits for the page, never the clock (2026-12-09): each helper polls the condition the old sleep stood in for.
+const on = (p, id, max = 3000) => H.until(p, s => ((document.querySelector('.screen.active') || {}).id || '') === s, max, id);
+const sheetUp = (p, max = 3000) => H.until(p, () => { const o = document.getElementById('hist-overlay'); return !!(o && o.classList.contains('visible') && o.querySelector('.readiness-modal')); }, max);
+const called = (p, name, n = 1, max = 3000) => H.until(p, ([nm, k]) => (window.__STUB.params || []).filter(x => x[0] === nm).length >= k, max, [name, n]);
+// the boot is done: the tab is up, the Bell came back and the Inbox was asked and answered
+const ready = async p => { await waitTab(p); await H.until(p, () => typeof BELL !== 'undefined' && !!BELL && !_bellBusy && !_inboxBusy && (window.__STUB.params || []).some(x => x[0] === 'get_inbox'), 5000); await H.settle(p); };
+const openInboxFrom = async (p, scr) => { await p.evaluate(s => goTo(s), scr || 'home'); await p.evaluate(() => document.getElementById('global-inbox').click()); await on(p, 'screen-inbox'); await H.settle(p); };
+const crewRoom = async (p) => { await ready(p); await p.evaluate(() => goTo('crew')); await on(p, 'screen-crew'); await H.until(p, () => !!document.querySelector('#crew-body > *')); await H.settle(p); };
 const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); return !!(e && e.classList.contains('cr-lit')); }, sel);
 
 (async () => {
@@ -86,7 +94,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
   // ── 1. the tray and its count ────────────────────────────────────────────────────────────────────────────────────────
   {
     const { ctx, p } = await open(browser);
-    await waitTab(p); await p.waitForTimeout(900);
+    await ready(p);
     const t = await p.evaluate(() => {
       const b = document.getElementById('global-inbox'), a = document.getElementById('global-account'), rb = b.getBoundingClientRect(), ra = a.getBoundingClientRect();
       const c = getComputedStyle(b.querySelector('.gi-n'));
@@ -101,27 +109,26 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     C.check('…and the Bell\'s own refresh asks nothing more within 20 seconds (no fast poll)', await p.evaluate(async () => { const before = window.__STUB.params.filter(x => x[0] === 'get_inbox').length; inboxBoot(); await new Promise(r => setTimeout(r, 300)); return window.__STUB.params.filter(x => x[0] === 'get_inbox').length === before; }));
     C.check('…no tray badge text is placed on the tab bar (the Crew tab has no number)', !(await p.$('#global-tabs [data-tab="crew"] .nav-n')));
     // open it
-    await p.evaluate(() => document.getElementById('global-inbox').click()); await p.waitForTimeout(500);
+    await p.evaluate(() => document.getElementById('global-inbox').click()); await on(p, 'screen-inbox'); await H.until(p, () => !!localStorage.getItem('aa.inbox.seen'));
     const seen = await seenMap(p);
     C.check('opening the tray shows the Inbox screen titled Inbox', (await screenNow(p)) === 'screen-inbox' && (await p.evaluate(() => document.querySelector('#screen-inbox .ceil-title').textContent.trim())) === 'Inbox');
     C.check('…aa.inbox.seen is set for this athlete to the server\'s time, and the badge is gone', !!seen && Date.parse(seen[H.ID]) > now - 5000 && (await badge(p)) === '' && (await p.evaluate(() => document.getElementById('global-inbox').getAttribute('aria-label'))) === 'Inbox', JSON.stringify(seen));
-    await p.evaluate(() => goTo('home')); await p.waitForTimeout(200);
+    await p.evaluate(() => goTo('home')); await on(p, 'screen-home');
     C.check('…and the badge stays gone on the next refresh of the same list', await p.evaluate(async () => { await refreshInbox(); return !document.querySelector('#global-inbox .gi-n') || document.querySelector('#global-inbox .gi-n').hidden; }));
-    await p.evaluate(() => { window.__STUB.inbox.rows.unshift({ k: 'join', at: new Date(Date.now() + 60000).toISOString(), who: 'Omid P.', ck: 'a0000000-0000-4000-8000-000000000008', fv: null }); return refreshInbox(); });
-    await p.waitForTimeout(200);
+    await p.evaluate(() => { window.__STUB.inbox.rows.unshift({ k: 'join', at: new Date(Date.now() + 60000).toISOString(), who: 'Omid P.', ck: 'a0000000-0000-4000-8000-000000000008', fv: null }); return refreshInbox(); });   // refreshInbox() paints the tray before it resolves
     C.check('…a row that arrives after the visit brings the count back as 1', (await badge(p)) === '1', await badge(p));
     await ctx.close();
   }
   {
     const many = SERVER_ROWS().concat([{ k: 'join', at: iso(now - 30e3), who: 'Omid P.', ck: CK.omid, fv: null }, { k: 'join', at: iso(now - 40e3), who: 'Kian F.', ck: ck(9), fv: null }]);
     const { ctx, p } = await open(browser, { inbox: many });
-    await waitTab(p); await p.waitForTimeout(900);
+    await ready(p);
     C.check('ten new rows read 9+', (await badge(p)) === '9+', await badge(p));
     await ctx.close();
   }
   {
     const { ctx, p } = await open(browser, { inbox: [] });
-    await waitTab(p); await p.waitForTimeout(700);
+    await ready(p);
     C.check('nothing new: no badge at all', (await badge(p)) === '');
     await openInboxFrom(p, 'home');
     C.check('…and the Inbox says so plainly', (await p.evaluate(() => document.getElementById('inbox-body').innerText.trim())) === 'Nothing new this week.');
@@ -129,7 +136,8 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
   }
   {
     const { ctx, p } = await open(browser, { opts: { query: '?client=demo' }, bell: null, inbox: null });
-    await p.waitForTimeout(1200);
+    await H.settle(p);   // openProgram() already waited for the loading screen to go
+    await p.waitForTimeout(300);   // proving get_inbox is NEVER asked: a short window for a wrong ask to show up in
     C.check('the demo: no tray, and get_inbox is never asked', !(await p.evaluate(() => { const b = document.getElementById('global-inbox'); return getComputedStyle(b).display !== 'none'; })) && !(await calls(p, 'get_inbox')).length);
     await ctx.close();
   }
@@ -137,7 +145,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
   // ── 2. the rows, their words and their doors ──────────────────────────────────────────────────────────────────────────
   {
     const { ctx, p } = await open(browser, { b: {}, stub: { answerBook: BOOK() } });
-    await waitTab(p); await p.waitForTimeout(900);
+    await ready(p);
     await openInboxFrom(p, 'home');
     const R = {};
     for (const k of ['cheer', 'reply', 'mention', 'like', 'award_like', 'join']) R[k] = await rowText(p, k);
@@ -161,36 +169,38 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     await p.evaluate(() => window.scrollTo(0, 0)); await shot(p, 'inbox');
 
     // doors
-    await p.waitForTimeout(2800);   // the boot's own Bell refresh (2.5 s) repaints Crew once; the doors are tried after it
-    const go = async k => { await p.evaluate(() => goTo('home')); await p.evaluate(() => document.getElementById('global-inbox').click()); await p.waitForTimeout(350); await p.evaluate(kk => document.querySelector(`#inbox-body .ib-row[data-k="${kk}"] .ib-go`).click(), k); };
-    await go('reply'); await p.waitForTimeout(1500);   // the first visit to Crew in a run is repainted once by the board arriving: the tint comes back
+    // ready() waited for the Bell, so the boot's own 2.5 s crewFirstLook() finds BELL set and asks nothing more: the doors need not wait for it
+    const go = async k => { await p.evaluate(() => goTo('home')); await p.evaluate(() => document.getElementById('global-inbox').click()); await H.until(p, kk => !!document.querySelector(`#screen-inbox.active #inbox-body .ib-row[data-k="${kk}"] .ib-go`), 3000, k); await p.evaluate(kk => document.querySelector(`#inbox-body .ib-row[data-k="${kk}"] .ib-go`).click(), k); };
+    const litOn = (sel, max = 4000) => H.until(p, s => { const a = document.querySelector('.screen.active'), e = document.querySelector(s); return !!(a && a.id === 'screen-crew' && e && e.classList.contains('cr-lit')); }, max, sel);
+    // the first visit to Crew in a run is repainted once by the board arriving: inboxLight() lights it again, so the tint is waited for, not a clock
+    await go('reply'); await litOn('#crew-body .cr-rep[data-rid="r9"]');
     C.check('a reply opens Crew with that reply tinted', (await screenNow(p)) === 'screen-crew' && await lit(p, '#crew-body .cr-rep[data-rid="r9"]'));
-    await go('mention'); await p.waitForTimeout(700);
+    await go('mention'); await litOn('#crew-body .cr-rep[data-rid="r10"]');
     C.check('a mention opens Crew with the reply that named me tinted', (await screenNow(p)) === 'screen-crew' && await lit(p, '#crew-body .cr-rep[data-rid="r10"]'));
-    await go('like'); await p.waitForTimeout(700);
+    await go('like'); await litOn(`#crew-body .cr-post[data-id="${P_OWN}"]`);
     C.check('a like on a post opens Crew with the post tinted', (await screenNow(p)) === 'screen-crew' && await lit(p, `#crew-body .cr-post[data-id="${P_OWN}"]`));
-    await p.evaluate(() => { goTo('home'); document.getElementById('global-inbox').click(); }); await p.waitForTimeout(350);
-    await p.evaluate(() => { const rs = [...document.querySelectorAll('#inbox-body .ib-row[data-k="like"] .ib-go')]; rs[1].click(); }); await p.waitForTimeout(500);
+    await p.evaluate(() => { goTo('home'); document.getElementById('global-inbox').click(); }); await H.until(p, () => document.querySelectorAll('#screen-inbox.active #inbox-body .ib-row[data-k="like"] .ib-go').length > 1);
+    await p.evaluate(() => { const rs = [...document.querySelectorAll('#inbox-body .ib-row[data-k="like"] .ib-go')]; rs[1].click(); }); await on(p, 'screen-crew');
     C.check('…a like on a moment lands on Crew (that line has no row in this crew\'s Bell, so the top of Crew)', (await screenNow(p)) === 'screen-crew');
-    await go('cheer'); await p.waitForTimeout(900);
+    await go('cheer'); await on(p, 'screen-crewplayer');
     C.check('a cheer opens my page at Cheers this week', (await screenNow(p)) === 'screen-crewplayer' && await p.evaluate(() => _playerCk === 'me'));
-    await p.evaluate(() => playerBack()); await p.waitForTimeout(300);
+    await p.evaluate(() => playerBack()); await on(p, 'screen-inbox');
     C.check('…and ← from my page goes back to the Inbox', (await screenNow(p)) === 'screen-inbox');
-    await go('join'); await p.waitForTimeout(700);
+    await go('join'); await on(p, 'screen-crewplayer');
     C.check('a join opens that person\'s page, ← back to the Inbox', (await screenNow(p)) === 'screen-crewplayer' && await p.evaluate(k => _playerCk === k, CK.sara));
-    await p.evaluate(() => playerBack()); await p.waitForTimeout(300);
+    await p.evaluate(() => playerBack()); await on(p, 'screen-inbox');
     C.check('…', (await screenNow(p)) === 'screen-inbox');
-    await go('award_like'); await p.waitForTimeout(600);
+    await go('award_like'); await H.until(p, () => { const a = document.querySelector('.screen.active'), o = document.getElementById('hist-overlay'); return (a && a.id === 'screen-achievements') || !!(o && o.classList.contains('visible')); }, 3000);
     C.check('an achievement like opens the achievement or the cabinet', (await screenNow(p)) === 'screen-achievements' || await overlay(p), await screenNow(p));
-    await p.evaluate(() => { closeHistorySheet(); }); await p.waitForTimeout(200);
+    await p.evaluate(() => { closeHistorySheet(); }); await H.settle(p);
 
     // back goes where it came from
     await openInboxFrom(p, 'workouts');
-    await p.evaluate(() => document.querySelector('#screen-inbox .nav-back').click()); await p.waitForTimeout(300);
+    await p.evaluate(() => document.querySelector('#screen-inbox .nav-back').click()); await on(p, 'screen-workouts');
     C.check('← goes back to the screen the tray was tapped on (the Library)', (await screenNow(p)) === 'screen-workouts');
     await openInboxFrom(p, 'notes');
     C.check('…the tab the Inbox was opened from stays lit', await p.evaluate(() => (document.querySelector('#global-tabs .nav-item.active') || {}).dataset.tab) === 'notes');
-    await p.evaluate(() => history.back()); await p.waitForTimeout(400);
+    await p.evaluate(() => history.back()); await on(p, 'screen-notes');
     C.check('…and the phone\'s Back does the same', (await screenNow(p)) === 'screen-notes', await screenNow(p));
     await ctx.close();
   }
@@ -198,18 +208,18 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
   // ── 3. Cheer back, Say hello ────────────────────────────────────────────────────────────────────────────────────────────
   {
     const { ctx, p } = await open(browser, { b: { joinLine: true } });
-    await waitTab(p); await p.waitForTimeout(800);
+    await ready(p);
     await openInboxFrom(p, 'home');
     const btn = await p.evaluate(() => [...document.querySelectorAll('#inbox-body .ib-row[data-k="cheer"]')].map(r => (r.querySelector('.ib-act') || {}).textContent || '(none)'));
     C.check('Cheer back is on a crew member\'s cheer, and not on Amir\'s', btn.join(',') === 'Cheer back,(none)', btn.join(','));
     C.check('…a small button, 44 px tall', await p.evaluate(() => document.querySelector('#inbox-body .ib-act').getBoundingClientRect().height >= 44));
-    await p.evaluate(() => document.querySelector('#inbox-body .ib-row[data-k="cheer"] .ib-act').click()); await p.waitForTimeout(700);
+    await p.evaluate(() => document.querySelector('#inbox-body .ib-row[data-k="cheer"] .ib-act').click()); await called(p, 'crew_cheer'); await H.until(p, () => { const r = document.querySelector('#inbox-body .ib-row[data-k="cheer"]'); return !!r && !r.querySelector('.ib-act'); });
     const cc = await calls(p, 'crew_cheer');
     C.check('tapping it sends the cheer (the existing call, no word) to that person', cc.length === 1 && cc[0].p_subject === CK.mina && !cc[0].p_word, JSON.stringify(cc));
     C.check('…and the button turns to Cheered', await p.evaluate(() => { const r = document.querySelector('#inbox-body .ib-row[data-k="cheer"]'); return !r.querySelector('.ib-act') && /Cheered/.test(r.querySelector('.ib-done').textContent); }));
     const sh = await p.evaluate(() => [...document.querySelectorAll('#inbox-body .ib-row[data-k="join"] .ib-act')].map(b => b.textContent));
     C.check('a join row has Say hello', sh.join() === 'Say hello', sh.join());
-    await p.evaluate(() => document.querySelector('#inbox-body .ib-row[data-k="join"] .ib-act').click()); await p.waitForTimeout(500);
+    await p.evaluate(() => document.querySelector('#inbox-body .ib-row[data-k="join"] .ib-act').click()); await sheetUp(p);
     C.check('…it opens the composer with "Welcome to the crew, Sara."', (await overlay(p)) && await p.evaluate(() => document.querySelector('#hist-overlay .cr-txt').value) === 'Welcome to the crew, Sara.');
     await p.evaluate(() => closeHistorySheet());
     await ctx.close();
@@ -218,11 +228,11 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     // a cheer that can no longer go back (the server says so) has no button; a non-member has none either
     const rows = SERVER_ROWS(); rows[0].back = false;
     const { ctx, p } = await open(browser, { inbox: rows });
-    await waitTab(p); await p.waitForTimeout(700); await openInboxFrom(p, 'home');
+    await ready(p); await openInboxFrom(p, 'home');
     C.check('a cheer already answered today has no button (back is false)', !(await p.$('#inbox-body .ib-row[data-k="cheer"] .ib-act')));
     await ctx.close();
     const n = await open(browser, { b: { me: { answer: null, can_post: false } } });
-    await waitTab(n.p); await n.p.waitForTimeout(700); await openInboxFrom(n.p, 'home');
+    await ready(n.p); await openInboxFrom(n.p, 'home');
     C.check('someone who has not joined sees no Cheer back and no Say hello', !(await n.p.$('#inbox-body .ib-act')));
     await n.ctx.close();
   }
@@ -231,17 +241,17 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     const pageMe = { cheers: { total: 3, season: 2, recent: [{ ck: CK.reza, who: 'Reza K.', fv: null, coach: false, word: 'Go', day: today }, { ck: CK.mina, who: 'Mina S.', fv: null, coach: false, word: null, day: today }, { ck: null, who: 'Amir', fv: null, coach: true, word: null, day: today }] } };
     const rowsBack = SERVER_ROWS(); rowsBack[0].back = false;   // the Inbox says: you cheered Mina today
     const { ctx, p } = await open(browser, { inbox: rowsBack, stub: { crewPages: { me: pageMe } } });
-    await waitTab(p); await p.waitForTimeout(800);
-    await p.evaluate(() => openPlayer('me')); await p.waitForTimeout(900);
+    await ready(p);
+    await p.evaluate(() => openPlayer('me')); await on(p, 'screen-crewplayer'); await H.until(p, () => document.querySelectorAll('#crewplayer-body .pl-ch').length > 0);
     const rows = await p.evaluate(() => [...document.querySelectorAll('#crewplayer-body .pl-ch')].map(r => { const w = r.closest('.pl-chw'); return r.querySelector('.t').textContent + ':' + (w && w.querySelector('.ib-act') ? 'back' : 'none'); }));
     C.check('your own page: Cheer back on a crew member\'s cheer, none on one you cheered today, none on Amir\'s', rows.join() === 'Reza K.:back,Mina S.:none,Coach:none', rows.join());
-    await p.evaluate(() => document.querySelector('#crewplayer-body .pl-chw .ib-act').click()); await p.waitForTimeout(700);
+    await p.evaluate(() => document.querySelector('#crewplayer-body .pl-chw .ib-act').click()); await called(p, 'crew_cheer'); await H.until(p, () => !document.querySelector('#crewplayer-body .pl-chw .ib-act'));
     const cc = await calls(p, 'crew_cheer');
     C.check('…the button sends the cheer and goes once it has', cc.length === 1 && cc[0].p_subject === CK.reza && !(await p.$('#crewplayer-body .pl-chw .ib-act')), JSON.stringify(cc));
     await ctx.close();
     const o = await open(browser, { stub: { crewPages: { [CK.mina]: { cheers: { total: 1, season: 1, recent: [{ ck: CK.reza, who: 'Reza K.', fv: null, coach: false, word: 'x', day: today }] } } } } });
-    await waitTab(o.p); await o.p.waitForTimeout(700);
-    await o.p.evaluate(k => openPlayer(k), CK.mina); await o.p.waitForTimeout(800);
+    await ready(o.p);
+    await o.p.evaluate(k => openPlayer(k), CK.mina); await on(o.p, 'screen-crewplayer'); await H.until(o.p, () => !!document.querySelector('#crewplayer-body .pl-ch'));
     C.check('someone else\'s page never has Cheer back', !(await o.p.$('#crewplayer-body .pl-chw')));
     await o.ctx.close();
   }
@@ -252,7 +262,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     prog.cycles[prog.currentCycleIndex].weekNotes = { '2': { text: 'Keep it simple this week. Effort 7 on everything.' } };
     prog.notes = prog.notes || {}; prog.notes.cards = (prog.notes.cards || []).concat([{ title: 'Sleep before match days', date: '2026-11-20', body: 'x' }]);
     const { ctx, p } = await open(browser, { inbox: [], opts: { prog } });
-    await waitTab(p); await p.waitForTimeout(900);
+    await ready(p);
     C.check('a week note, a notes card and a cycle make no Inbox row and no count (they are the Coach thread\'s)', (await badge(p)) === '' && (await p.evaluate(() => inboxRows().length)) === 0, await badge(p));
     await openInboxFrom(p, 'plan');
     C.check('…the Inbox says so plainly', (await p.evaluate(() => document.getElementById('inbox-body').innerText.trim())) === 'Nothing new this week.');
@@ -260,17 +270,17 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
   }
   {
     const cold = await open(browser, { opts: { query: '#inbox' } });
-    await cold.p.waitForTimeout(2200);
+    await on(cold.p, 'screen-inbox', 5000); await H.until(cold.p, () => !location.hash, 2000);
     C.check('a folded crew notification (#inbox, cold) opens the Inbox', (await screenNow(cold.p)) === 'screen-inbox' && !(await cold.p.evaluate(() => location.hash)));
     await cold.ctx.close();
     const warm = await open(browser);
-    await waitTab(warm.p); await warm.p.waitForTimeout(500);
+    await ready(warm.p);
     await warm.p.evaluate(() => { navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { aa: 'go', screen: 'inbox' } })); });
-    await warm.p.waitForTimeout(1200);
+    await on(warm.p, 'screen-inbox');
     C.check('…and the same message to an open app', (await screenNow(warm.p)) === 'screen-inbox');
     await warm.p.evaluate(() => goTo('home'));
     await warm.p.evaluate(() => { navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { aa: 'go', screen: 'crew' } })); });
-    await warm.p.waitForTimeout(1200);
+    await on(warm.p, 'screen-crew');
     C.check('…while a single-event notification still lands on Crew (step 1)', (await screenNow(warm.p)) === 'screen-crew');
     await warm.ctx.close();
     // sw.js: the folded push (n > 1) carries #inbox, a single one #crew
@@ -311,20 +321,20 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     // vote, optimistic
     const r = await p.evaluate(() => { document.querySelector('.cr-half[data-side="b"]').click(); const b = document.querySelector('.cr-half[data-side="b"]'); return { mine: b.classList.contains('is-mine'), n: b.querySelector('.n').textContent, pressed: b.getAttribute('aria-pressed') }; });
     C.check('a tap on a half is optimistic: it is yours and counted at once', r.mine && r.n === '38%' && r.pressed === 'true', JSON.stringify(r));
-    await p.waitForTimeout(600);
+    await called(p, 'crew_vote'); await H.settle(p);
     const v1 = await calls(p, 'crew_vote');
     const css = await p.evaluate(() => { const b = document.querySelector('.cr-half[data-side="b"]'), c = getComputedStyle(b); return { ring: c.boxShadow, bg: c.backgroundColor, ids: b.querySelectorAll('.cr-fl').length, a: document.querySelector('.cr-half[data-side="a"]').classList.contains('is-mine') }; });
     C.check('…crew_vote went with side b, the half is outlined in its kind colour and tinted, and my face joined it', v1.length === 1 && v1[0].p_side === 'b' && /rgb\(180, 70, 12\)/.test(css.ring) && /inset/.test(css.ring) && css.bg === 'rgb(255, 240, 226)' && css.ids === 2 && !css.a, JSON.stringify([v1, css]));
-    await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(100);
+    await p.evaluate(() => window.scrollTo(0, 0)); await H.settle(p);
     await p.screenshot({ path: path.join(OUT, 'toss-voted.png') });
-    await p.evaluate(() => document.querySelector('.cr-half[data-side="a"]').click()); await p.waitForTimeout(600);
+    await p.evaluate(() => document.querySelector('.cr-half[data-side="a"]').click()); await called(p, 'crew_vote', 2); await H.settle(p);
     const s2 = await p.evaluate(() => ({ a: document.querySelector('.cr-half[data-side="a"] .n').textContent, b: document.querySelector('.cr-half[data-side="b"] .n').textContent, mineA: document.querySelector('.cr-half[data-side="a"]').classList.contains('is-mine'), mineB: document.querySelector('.cr-half[data-side="b"]').classList.contains('is-mine') }));
     C.check('tapping the other half changes the vote: 6 and 2 votes, so 75% and 25%, the outline moves', s2.a === '75%' && s2.b === '25%' && s2.mineA && !s2.mineB && (await calls(p, 'crew_vote')).length === 2, JSON.stringify(s2));
     C.check('…tapping the half you already chose sends nothing', await p.evaluate(async () => { document.querySelector('.cr-half[data-side="a"]').click(); await new Promise(r => setTimeout(r, 300)); return window.__STUB.params.filter(x => x[0] === 'crew_vote').length === 2; }));
     C.check('…the chosen vote is on the phone\'s copy of the Bell', await p.evaluate(id => JSON.parse(localStorage.getItem(id + '_crewcache')).weekly.mine, H_ID()) === 'a');
     // a vote the server refuses because the week closed
     await p.evaluate(() => { window.__STUB.bell.weekly.open = false; });
-    await p.evaluate(() => document.querySelector('.cr-half[data-side="b"]').click()); await p.waitForTimeout(600);
+    await p.evaluate(() => document.querySelector('.cr-half[data-side="b"]').click()); await H.until(p, () => { const el = document.getElementById('aaToast'); return !!(el && !el.hidden) && document.querySelector('.cr-toss .ft').textContent === 'Closed'; });
     const t = await toast(p);
     C.check('a vote on a week that closed meanwhile says so, keeps the vote it had, and the card reads Closed', t && /Voting has closed/.test(t.text) && await p.evaluate(() => { const m = document.querySelector('.cr-half.is-mine'); return !!m && m.querySelector('.l').textContent === 'Pull-ups' && m.querySelector('.n').textContent === '75%' && document.querySelector('.cr-toss .ft').textContent === 'Closed'; }), JSON.stringify(t));
     await ctx.close();
@@ -335,7 +345,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     await crewRoom(p);
     const s = await p.evaluate(() => ({ btn: document.querySelectorAll('.cr-toss button.cr-half').length, ft: document.querySelector('.cr-toss .ft').textContent, win: [...document.querySelectorAll('.cr-half')].map(h => h.classList.contains('is-win')).join(), theme: !!document.querySelector('.cr-theme') }));
     C.check('a closed week shows the result: no buttons, the winner marked, "Closed" in the foot, no photo row', s.btn === 0 && s.ft === 'Closed' && s.win === 'true,false' && !s.theme, JSON.stringify(s));
-    await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(100);
+    await p.evaluate(() => window.scrollTo(0, 0)); await H.settle(p);
     await p.screenshot({ path: path.join(OUT, 'toss-closed.png') });
     await ctx.close();
   }
@@ -344,7 +354,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     await crewRoom(p);
     const s = await p.evaluate(() => ({ btn: document.querySelectorAll('.cr-toss button.cr-half').length, counts: [...document.querySelectorAll('.cr-half .n')].map(x => x.textContent).join(), hidden: document.querySelectorAll('.cr-half.is-hidden').length, post: [...document.querySelectorAll('.cr-theme button')].map(b => b.textContent).join() }));
     C.check('a non-member sees the halves hidden (no counts) and a Join the crew button in place of Post one', s.btn === 2 && s.counts === '' && s.hidden === 2 && s.post === 'Join the crew', JSON.stringify(s));
-    await p.evaluate(() => document.querySelector('.cr-half[data-side="a"]').click()); await p.waitForTimeout(300);
+    await p.evaluate(() => document.querySelector('.cr-half[data-side="a"]').click()); await H.until(p, () => { const el = document.getElementById('aaToast'); return !!(el && !el.hidden); });
     const t = await toast(p);
     C.check('…tapping a half says to join, with the Join the crew button, and sends no vote', t && t.text === 'Join the crew to vote.' && t.action === 'Join the crew' && !(await calls(p, 'crew_vote')).length, JSON.stringify(t));
     await ctx.close();
@@ -372,7 +382,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
   {
     const { ctx, p } = await open(browser);
     await crewRoom(p);
-    await p.evaluate(() => document.querySelector('.cr-theme button').click()); await p.waitForTimeout(400);
+    await p.evaluate(() => document.querySelector('.cr-theme button').click()); await sheetUp(p);
     const s = await p.evaluate(() => ({ on: document.getElementById('hist-overlay').classList.contains('visible'), prompt: (document.querySelector('#hist-overlay .cr-prompt') || {}).textContent, ph: (document.querySelector('#hist-overlay .cr-txt') || {}).placeholder, title: document.querySelector('#hist-overlay .readiness-title').textContent }));
     C.check('Post one opens the composer with "Show us: Your gym corner" as its prompt and its placeholder', s.on && s.prompt === 'Show us: Your gym corner' && s.ph === 'Show us: Your gym corner' && s.title === 'Share with the crew', JSON.stringify(s));
     await ctx.close();
@@ -381,54 +391,54 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
   // ── 7. the Mailbag ──────────────────────────────────────────────────────────────────────────────────────────────────────────
   {
     const { ctx, p } = await open(browser);
-    await waitTab(p); await p.evaluate(() => goTo('notes')); await p.waitForTimeout(500);
+    await ready(p); await p.evaluate(() => goTo('notes')); await H.until(p, () => !!document.getElementById('coach-ask'));
     const row = await p.evaluate(() => { const r = document.getElementById('coach-ask'), how = document.querySelector('#notes-container .ck-rows .ck-row'); return r ? { l: r.querySelector('.ck-rt b').textContent, q: r.querySelector('.ck-rt span').textContent, below: how.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING, h: r.getBoundingClientRect().height } : null; });
     C.check('the Coach tab has "Ask for the crew" under "How the app works", below the playbook: "Amir answers one question a week"', row && row.l === 'Ask for the crew' && row.q === 'Amir answers one question a week' && row.below && row.h >= 44, JSON.stringify(row));
-    await p.evaluate(() => document.getElementById('coach-ask').click()); await p.waitForTimeout(400);
+    await p.evaluate(() => document.getElementById('coach-ask').click()); await sheetUp(p);
     const sh = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); return { k: m.querySelector('.readiness-eyebrow').textContent, t: m.querySelector('.readiness-title').textContent, ph: m.querySelector('textarea').placeholder, cnt: m.querySelector('.cr-cnt').textContent, ok: (m.querySelector('.ca-ok') || {}).textContent, note: m.querySelector('.cr-note').textContent, go: m.querySelector('.cr-go').textContent, dis: m.querySelector('.cr-go').disabled, max: m.querySelector('textarea').maxLength }; });
     C.check('the sheet: Mailbag, Ask Amir, the placeholder, 0 / 200, the checkbox, the note and a disabled Send', sh.k === 'Mailbag' && sh.t === 'Ask Amir' && sh.ph === 'What do you want to know about your training?' && sh.cnt === '0 / 200' && sh.ok === 'You can use my first name'
       && sh.note === 'Amir answers one question a week for the crew. He reads every one.' && sh.go === 'Send' && sh.dis && sh.max === 200, JSON.stringify(sh));
     await p.screenshot({ path: path.join(OUT, 'ask-sheet.png') });
     await p.evaluate(() => { const ta = document.querySelector('#hist-overlay textarea'); ta.value = 'How do I warm up for padel?'; ta.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#hist-overlay .ca-name').checked = true; });
     C.check('…typing counts the characters and wakes Send', await p.evaluate(() => document.querySelector('#hist-overlay .cr-cnt').textContent === '27 / 200' && !document.querySelector('#hist-overlay .cr-go').disabled));
-    await p.evaluate(() => document.querySelector('#hist-overlay .cr-go').click()); await p.waitForTimeout(600);
+    await p.evaluate(() => document.querySelector('#hist-overlay .cr-go').click()); await called(p, 'crew_ask'); await H.until(p, () => { const el = document.getElementById('aaToast'), o = document.getElementById('hist-overlay'); return !!(el && !el.hidden) && !o.classList.contains('visible'); });
     const a = await calls(p, 'crew_ask'), t = await toast(p);
     C.check('Send asks with the words and the first-name box, shows "Sent. Amir reads every one." and closes the sheet', a.length === 1 && a[0].p_body === 'How do I warm up for padel?' && a[0].p_ok_name === true && t && t.text === 'Sent. Amir reads every one.' && !(await overlay(p)), JSON.stringify([a, t]));
     await ctx.close();
   }
   {
     const { ctx, p } = await open(browser, { stub: { askLog: [{}, {}, {}] } });
-    await waitTab(p); await p.evaluate(() => { goTo('notes'); openCrewAsk(); }); await p.waitForTimeout(300);
-    await p.evaluate(() => { const ta = document.querySelector('#hist-overlay textarea'); ta.value = 'One more?'; ta.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#hist-overlay .cr-go').click(); }); await p.waitForTimeout(500);
+    await ready(p); await p.evaluate(() => { goTo('notes'); openCrewAsk(); }); await sheetUp(p);
+    await p.evaluate(() => { const ta = document.querySelector('#hist-overlay textarea'); ta.value = 'One more?'; ta.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#hist-overlay .cr-go').click(); }); await H.until(p, () => !!(document.querySelector('#hist-overlay .cr-err') || {}).textContent);
     C.check('a fourth in a day: "That\'s three today. Ask again tomorrow." and the words stay', await p.evaluate(() => document.querySelector('#hist-overlay .cr-err').textContent) === "That's three today. Ask again tomorrow." && await p.evaluate(() => document.querySelector('#hist-overlay textarea').value) === 'One more?');
     await ctx.close();
     const l = await open(browser, { stub: { askErr: 'crew:too_long' } });
-    await waitTab(l.p); await l.p.evaluate(() => { openCrewAsk(); const ta = document.querySelector('#hist-overlay textarea'); ta.value = 'x'; ta.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#hist-overlay .cr-go').click(); }); await l.p.waitForTimeout(500);
+    await ready(l.p); await l.p.evaluate(() => { openCrewAsk(); const ta = document.querySelector('#hist-overlay textarea'); ta.value = 'x'; ta.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#hist-overlay .cr-go').click(); }); await H.until(l.p, () => !!(document.querySelector('#hist-overlay .cr-err') || {}).textContent);
     C.check('too long: "Keep it to 200 characters."', await l.p.evaluate(() => document.querySelector('#hist-overlay .cr-err').textContent) === 'Keep it to 200 characters.');
     await l.ctx.close();
     const off = await open(browser);
-    await off.p.waitForTimeout(500); await off.p.evaluate(() => { window.__STUB.mode = 'offline'; openCrewAsk(); const ta = document.querySelector('#hist-overlay textarea'); ta.value = 'x'; ta.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#hist-overlay .cr-go').click(); }); await off.p.waitForTimeout(500);
+    await ready(off.p); await off.p.evaluate(() => { window.__STUB.mode = 'offline'; openCrewAsk(); const ta = document.querySelector('#hist-overlay textarea'); ta.value = 'x'; ta.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#hist-overlay .cr-go').click(); }); await H.until(off.p, () => !!(document.querySelector('#hist-overlay .cr-err') || {}).textContent);
     C.check('no signal: the question is kept and Send can be tapped again', /^No signal\. Your question is still here/.test(await off.p.evaluate(() => document.querySelector('#hist-overlay .cr-err').textContent)) && await off.p.evaluate(() => !document.querySelector('#hist-overlay .cr-go').disabled));
     await off.ctx.close();
   }
   {
     const k = await open(browser, { bell: bell({ me: { under13: true, can_post: false } }) });
-    await waitTab(k.p); await k.p.evaluate(() => { goTo('notes'); openCrewAsk(); }); await k.p.waitForTimeout(300);
+    await ready(k.p); await k.p.evaluate(() => { goTo('notes'); openCrewAsk(); }); await sheetUp(k.p);
     const hasBox = await k.p.evaluate(() => !!document.querySelector('#hist-overlay .ca-name'));
-    await k.p.evaluate(() => { const ta = document.querySelector('#hist-overlay textarea'); ta.value = 'Is this ok for me?'; ta.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#hist-overlay .cr-go').click(); }); await k.p.waitForTimeout(500);
+    await k.p.evaluate(() => { const ta = document.querySelector('#hist-overlay textarea'); ta.value = 'Is this ok for me?'; ta.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#hist-overlay .cr-go').click(); }); await called(k.p, 'crew_ask');
     const a = await calls(k.p, 'crew_ask');
     C.check('under 13 can ask privately: no name box, p_ok_name false', !hasBox && a.length === 1 && a[0].p_ok_name === false, JSON.stringify(a));
     await k.ctx.close();
     const n = await open(browser, { bell: bell({ me: { answer: null, can_post: false } }) });
-    await waitTab(n.p); await n.p.evaluate(() => goTo('notes')); await n.p.waitForTimeout(400);
+    await ready(n.p); await n.p.evaluate(() => goTo('notes')); await H.until(n.p, () => !!document.getElementById('coach-ask'));
     C.check('someone who has not joined the crew can ask too (any athlete with a programme)', !!(await n.p.$('#coach-ask')));
     await n.ctx.close();
     const g = await open(browser, { bell: null, inbox: null });
-    await g.p.waitForTimeout(800); await g.p.evaluate(() => goTo('notes')); await g.p.waitForTimeout(300);
+    await H.until(g.p, () => typeof goTo === 'function' && !!document.querySelector('#global-tabs .nav-item[data-tab="notes"]')); await g.p.evaluate(() => goTo('notes')); await H.until(g.p, () => !!document.getElementById('coach-ask'));
     C.check('…even with no crew on the server at all', !!(await g.p.$('#coach-ask')));
     await g.ctx.close();
     const d = await open(browser, { opts: { query: '?client=demo' }, bell: null, inbox: null });
-    await d.p.waitForTimeout(800); await d.p.evaluate(() => goTo('notes')); await d.p.waitForTimeout(300);
+    await H.until(d.p, () => typeof goTo === 'function' && !!document.querySelector('#global-tabs .nav-item[data-tab="notes"]')); await d.p.evaluate(() => goTo('notes')); await on(d.p, 'screen-notes'); await H.settle(d.p);
     C.check('…but not in the demo', !(await d.p.$('#coach-ask')));
     await d.ctx.close();
   }
@@ -444,7 +454,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     });
     C.check('Amir\'s answer wears the question above it: Mina asked (sentence case, redesign stage 7), the question, then his words', s.has && s.e === 'Mina asked' && s.p === 'How often should I deload?' && s.before && s.body === 'Every fifth week, or sooner if your sleep is bad.', JSON.stringify(s));
     C.check('…the quote has a left rule in the habits sky (--k-hab-f), and the post stays pinned', s.bw === '3px' && s.bc === 'rgb(92, 194, 255)' && s.pin, s.bw + ' ' + s.bc);
-    await p.evaluate(() => document.querySelector('#crew-body .cr-post.amir').scrollIntoView({ block: 'center' })); await p.waitForTimeout(200);
+    await p.evaluate(() => document.querySelector('#crew-body .cr-post.amir').scrollIntoView({ block: 'center' })); await H.settle(p);
     await p.screenshot({ path: path.join(OUT, 'answer-post.png') });
     await ctx.close();
     const n = await open(browser, { bell: bell({ askBy: null }) });
@@ -456,14 +466,14 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
   // ── 9. the Answer Book ──────────────────────────────────────────────────────────────────────────────────────────────────────────
   {
     const { ctx, p } = await open(browser, { stub: { answerBook: BOOK() } });
-    await waitTab(p); await p.evaluate(() => goLibrary()); await p.waitForTimeout(900);
-    await p.evaluate(() => setLibPane('playbook')); await p.waitForTimeout(1200);
+    await ready(p); await p.evaluate(() => goLibrary()); await on(p, 'screen-workouts');
+    await p.evaluate(() => setLibPane('playbook')); await H.until(p, () => { const a = document.getElementById('lib-asked'); return !!a && !a.hidden && /2 answers/i.test(a.innerText); });
     const d = await p.evaluate(() => { const a = document.getElementById('lib-asked'); return { vis: !a.hidden, t: a.innerText.replace(/\s+/g, ' ').trim() }; });
     C.check('the Library\'s Playbook has a door "Asked by the crew" with the count', d.vis && /Asked by the crew/i.test(d.t) && /2 answers/i.test(d.t), d.t);
-    await p.evaluate(() => setLibPane('sessions')); await p.waitForTimeout(300);
+    await p.evaluate(() => setLibPane('sessions')); await H.until(p, () => document.getElementById('lib-asked').hidden);
     C.check('…and it is not shown over Sessions', await p.evaluate(() => document.getElementById('lib-asked').hidden));
-    await p.evaluate(() => setLibPane('playbook')); await p.waitForTimeout(300);
-    await p.evaluate(() => document.getElementById('lib-asked-go').click()); await p.waitForTimeout(700);
+    await p.evaluate(() => setLibPane('playbook')); await H.until(p, () => !document.getElementById('lib-asked').hidden);
+    await p.evaluate(() => document.getElementById('lib-asked-go').click()); await H.until(p, () => document.querySelectorAll('#hist-overlay.visible .ab-i').length > 0);
     const b = await p.evaluate(() => [...document.querySelectorAll('#hist-overlay .ab-i')].map(i => ({ q: i.querySelector('.ab-q').textContent, a: i.querySelector('.ab-a').textContent, m: (i.querySelector('.ab-m') || {}).textContent || '' })));
     C.check('it lists each question (bold), Amir\'s answer, "Asked by Mina" or nothing, and the date', b.length === 2 && b[0].q === 'How often should I deload?' && /^Asked by Mina · \d+ \w+$/.test(b[0].m) && b[1].m && !/Asked by/.test(b[1].m) && /No\. It is a sign/.test(b[1].a), JSON.stringify(b));
     C.check('…the question is bold', await p.evaluate(() => getComputedStyle(document.querySelector('#hist-overlay .ab-q')).fontWeight) === '700');
@@ -471,7 +481,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     await p.evaluate(() => closeHistorySheet());
     await ctx.close();
     const e = await open(browser, { stub: { answerBook: [] } });
-    await waitTab(e.p); await e.p.evaluate(() => { goLibrary(); setLibPane('playbook'); }); await e.p.waitForTimeout(1200);
+    await ready(e.p); await e.p.evaluate(() => { goLibrary(); return setLibPane('playbook'); }); await called(e.p, 'get_answer_book'); await H.settle(e.p);
     C.check('with no answers yet there is no door', await e.p.evaluate(() => document.getElementById('lib-asked').hidden && !document.getElementById('lib-asked-go')));
     await e.ctx.close();
   }
@@ -489,7 +499,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
         beside: !!(heart.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING), svg: !!l.querySelector('svg') };
     });
     C.check('every post has a reply bubble in its icon row, 44 px square at least, after the heart; the old "Reply…" line and the join line are gone for a member', s.all && s.n === 3 && /^Reply to /.test(s.label) && s.h >= 44 && s.w >= 44 && s.beside && s.svg && !s.oldLine && !s.joinLine, JSON.stringify(s));
-    await p.evaluate(() => document.querySelector('#crew-body .cr-post[data-id="' + 'cccccccc-0000-4000-8000-000000000001' + '"] .cr-icons .cr-rp').click()); await p.waitForTimeout(500);
+    await p.evaluate(() => document.querySelector('#crew-body .cr-post[data-id="' + 'cccccccc-0000-4000-8000-000000000001' + '"] .cr-icons .cr-rp').click()); await sheetUp(p); await H.until(p, () => !!document.activeElement && document.activeElement.classList.contains('cr-rtxt'), 1500);
     const o = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); return { on: document.getElementById('hist-overlay').classList.contains('visible'), half: m.classList.contains('cr-half'), h: m.getBoundingClientRect().height / innerHeight, focus: document.activeElement && document.activeElement.classList.contains('cr-rtxt'), title: m.querySelector('.readiness-title').textContent }; });
     C.check('a tap on the bubble opens the existing reply sheet at half height with the keyboard on the box', o.on && o.half && o.h <= 0.6 && o.focus && o.title === 'To your post', JSON.stringify(o));
     await p.screenshot({ path: path.join(OUT, 'reply-half.png') });
@@ -512,31 +522,31 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
   {
     const { ctx, p } = await open(browser, { b: { noOwnPost: true }, stub: { crewPages: { me: { who: 'Alex R.', first: 'Alex', game: { sports: ['padel'], hand: 'right', side: 'left' } } } } });
     await crewRoom(p);
-    await p.evaluate(() => { crewPageRefresh('me'); }); await p.waitForTimeout(600);
-    await p.evaluate(() => document.querySelector('#crew-body .cr-comp').click()); await p.waitForTimeout(500);
+    await p.evaluate(() => crewPageRefresh('me'));   // resolves once the page is kept
+    await p.evaluate(() => document.querySelector('#crew-body .cr-comp').click()); await sheetUp(p); await H.until(p, () => !!(document.querySelector('#hist-overlay .cr-txt') || {}).value, 2000);
     const d = await p.evaluate(() => document.querySelector('#hist-overlay .cr-txt').value);
     C.check('a member who has never posted opens the composer to a hello built from their page', d === "Hi crew, I'm Alex. I play padel. Training 2 days a week.", d);
     await p.evaluate(() => closeHistorySheet());
-    await p.evaluate(() => document.querySelector('#crew-body .cr-comp').click()); await p.waitForTimeout(300);
+    await p.evaluate(() => document.querySelector('#crew-body .cr-comp').click()); await sheetUp(p); await H.settle(p);
     C.check('…it was offered once and kept like anything typed: the same words are there next time', await p.evaluate(() => document.querySelector('#hist-overlay .cr-txt').value) === d);
     await p.evaluate(() => { const ta = document.querySelector('#hist-overlay .cr-txt'); ta.value = ''; ta.dispatchEvent(new Event('input', { bubbles: true })); closeHistorySheet(); });
-    await p.evaluate(() => document.querySelector('#crew-body .cr-comp').click()); await p.waitForTimeout(300);
+    await p.evaluate(() => document.querySelector('#crew-body .cr-comp').click()); await sheetUp(p); await H.settle(p);
     C.check('…cleared, it stays cleared', await p.evaluate(() => document.querySelector('#hist-overlay .cr-txt').value) === '');
     C.check('…and no second toast came with it', !(await toast(p)));
     await ctx.close();
     const m = await open(browser, { b: { noOwnPost: true } });
     await crewRoom(m.p);
-    await m.p.evaluate(() => document.querySelector('#crew-body .cr-comp').click()); await m.p.waitForTimeout(400);
+    await m.p.evaluate(() => document.querySelector('#crew-body .cr-comp').click()); await sheetUp(m.p); await H.until(m.p, () => !!(document.querySelector('#hist-overlay .cr-txt') || {}).value, 2000);
     C.check('only the parts the app knows: with no sport on the page, no sport line', await m.p.evaluate(() => document.querySelector('#hist-overlay .cr-txt').value) === "Hi crew, I'm Alex. Training 2 days a week.", await m.p.evaluate(() => document.querySelector('#hist-overlay .cr-txt').value));
     await m.ctx.close();
     const h = await open(browser);
     await crewRoom(h.p);
-    await h.p.evaluate(() => document.querySelector('#crew-body .cr-comp').click()); await h.p.waitForTimeout(400);
+    await h.p.evaluate(() => document.querySelector('#crew-body .cr-comp').click()); await sheetUp(h.p); await H.settle(h.p);
     C.check('someone who has posted gets an empty box', await h.p.evaluate(() => document.querySelector('#hist-overlay .cr-txt').value) === '');
     await h.ctx.close();
     const t = await open(browser, { b: { noOwnPost: true } });
     await crewRoom(t.p);
-    await t.p.evaluate(() => openCrewPost('session', '1')); await t.p.waitForTimeout(300);
+    await t.p.evaluate(() => openCrewPost('session', '1')); await sheetUp(t.p); await H.settle(t.p);
     C.check('a finished session\'s composer is never the hello', !/Hi crew/.test(await t.p.evaluate(() => document.querySelector('#hist-overlay .cr-txt').value)));
     await t.ctx.close();
   }
@@ -546,7 +556,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     await crewRoom(p);
     const s = await p.evaluate(() => ({ band: [...document.querySelectorAll('.cr-today .cr-sayhi')].map(b => b.textContent), txt: (document.querySelector('.cr-today .cr-hi') || {}).textContent, line: [...document.querySelectorAll('#crew-body .cr-mc.cr-mc-joined .cr-mchi')].map(b => b.getAttribute('aria-label')), h: document.querySelector('.cr-today .cr-sayhi').getBoundingClientRect().height }));
     C.check('the Today row offers Say hello to the newest face (Leila) and a join CARD in the Bell has its own (moment cards, 2026-11-20: the lounge fixture and emblems.js make it a card)', s.band.join() === 'Say hello' && s.txt === 'Leila joined this week.' && s.line.join() === 'Say hello to Sara' && s.h >= 44, JSON.stringify(s));
-    await p.evaluate(() => document.querySelector('.cr-today .cr-sayhi').click()); await p.waitForTimeout(400);
+    await p.evaluate(() => document.querySelector('.cr-today .cr-sayhi').click()); await sheetUp(p); await H.until(p, () => !!(document.querySelector('#hist-overlay .cr-txt') || {}).value, 2000);
     C.check('…Today\'s opens the composer with "Welcome to the crew, Leila."', await p.evaluate(() => document.querySelector('#hist-overlay .cr-txt').value) === 'Welcome to the crew, Leila.');
     await ctx.close();
   }
@@ -560,7 +570,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     const block = src.slice(src.indexOf('// ══ HOME CROWD, STEPS 2 TO 4'), src.indexOf('A notification that lands on a screen (stage86)'));
     C.check('no em-dash in what an athlete reads', !/[—]/.test(block.replace(/\/\/.*$/gm, '')));
     C.check('no page errors', !p.errs.length, p.errs.join(' | '));
-    await p.setViewportSize({ width: 320, height: 800 }); await p.waitForTimeout(300);
+    await p.setViewportSize({ width: 320, height: 800 }); await H.settle(p);
     C.check('at 320 px the Inbox does not scroll sideways', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     await ctx.close();
     const dk = await open(browser, { opts: { dark: true } });
@@ -581,55 +591,55 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     const rowsN = p => p.evaluate(() => document.querySelectorAll('#inbox-body .ib-row').length);
     {
       const { ctx, p } = await open(browser);
-      await waitTab(p); await p.waitForTimeout(700); await openInboxFrom(p, 'home');
+      await ready(p); await openInboxFrom(p, 'home');
       const a = await faceAsk(p);
       C.check('face ask: in the Inbox, with a cheer row and no face, one card at the top with the newest cheerer\'s first name and its two buttons', a.length === 1 && a[0].inInbox && a[0].first && a[0].t === ASK && a[0].b === 'Add your face|Not now', JSON.stringify(a));
       C.check('…it sits above the first day heading', await p.evaluate(() => { const c = document.querySelector('#inbox-body .cr-faceask'), h = document.querySelector('#inbox-body .ib-day'); return !!c && !!h && !!(c.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING); }));
-      await p.evaluate(() => crewFaceAskNo()); await p.waitForTimeout(200);
+      await p.evaluate(() => crewFaceAskNo()); await H.until(p, () => !document.querySelector('.cr-faceask'));
       C.check('…Not now takes the card away and keeps the rest of the Inbox', (await faceAsk(p)).length === 0 && (await rowsN(p)) > 3);
       C.check('…and writes <id>_faceask = done on this phone', (await p.evaluate(id => localStorage.getItem(id + '_faceask'), H.ID)) === 'done');
-      await p.evaluate(() => renderInbox()); await p.waitForTimeout(150);
+      await p.evaluate(() => renderInbox());   // draws at once
       C.check('…and after a new render it stays gone', (await faceAsk(p)).length === 0);
       C.check('…no page errors', !p.errs.length, p.errs.join(' | '));
       await ctx.close();
     }
     {
       const { ctx, p } = await open(browser);
-      await waitTab(p); await p.waitForTimeout(700); await openInboxFrom(p, 'home');
-      await p.evaluate(() => { document.querySelector('#inbox-body .cr-faceask .fa-acts button').click(); }); await p.waitForTimeout(500);
+      await ready(p); await openInboxFrom(p, 'home');
+      await p.evaluate(() => { document.querySelector('#inbox-body .cr-faceask .fa-acts button').click(); }); await H.until(p, () => { const o = document.getElementById('hist-overlay'), a = document.querySelector('.screen.active'); return !!(o && o.classList.contains('visible')) || !!(a && a.id !== 'screen-inbox'); });
       const on = await p.evaluate(() => ({ sheet: !!document.querySelector('#hist-overlay.visible'), screen: (document.querySelector('.screen.active') || {}).id, txt: ((document.querySelector('#hist-overlay .readiness-modal') || {}).textContent || '').slice(0, 80) }));
       C.check('…Add your face opens the same photo sheet as your page does (no crash, a sheet or the page)', on.sheet || on.screen !== 'screen-inbox', JSON.stringify(on));
       await ctx.close();
     }
     {
       const { ctx, p } = await open(browser, { b: { me: { fv: 3 } } });
-      await waitTab(p); await p.waitForTimeout(700); await openInboxFrom(p, 'home');
+      await ready(p); await openInboxFrom(p, 'home');
       C.check('face ask: none when you already have a face (me.fv set)', (await faceAsk(p)).length === 0 && (await rowsN(p)) > 3);
       await ctx.close();
     }
     {
       const rows = SERVER_ROWS().filter(r => r.k !== 'cheer');
       const { ctx, p } = await open(browser, { inbox: rows });
-      await waitTab(p); await p.waitForTimeout(700); await openInboxFrom(p, 'home');
+      await ready(p); await openInboxFrom(p, 'home');
       C.check('face ask: none when the Inbox has no cheer row', (await faceAsk(p)).length === 0 && (await rowsN(p)) > 3);
       await ctx.close();
     }
     {
       const { ctx, p } = await open(browser, { b: { me: { under13: true, can_post: false } } });
-      await waitTab(p); await p.waitForTimeout(700); await openInboxFrom(p, 'home');
+      await ready(p); await openInboxFrom(p, 'home');
       C.check('face ask: none for someone under 13', (await faceAsk(p)).length === 0);
       await ctx.close();
     }
     {
       const { ctx, p } = await open(browser, { b: { me: { answer: null, can_post: false } } });
-      await waitTab(p); await p.waitForTimeout(700); await openInboxFrom(p, 'home');
+      await ready(p); await openInboxFrom(p, 'home');
       C.check('face ask: none for someone who has not joined the crew', (await faceAsk(p)).length === 0);
       await ctx.close();
     }
     {
       const rows = SERVER_ROWS().filter(r => !(r.k === 'cheer' && !r.amir));
       const { ctx, p } = await open(browser, { inbox: rows });
-      await waitTab(p); await p.waitForTimeout(700); await openInboxFrom(p, 'home');
+      await ready(p); await openInboxFrom(p, 'home');
       const a = await faceAsk(p);
       C.check('face ask: when the newest cheer is Amir\'s it reads "Amir cheered you."', a.length === 1 && /^Amir cheered you\./.test(a[0].t), JSON.stringify(a));
       await ctx.close();
@@ -639,26 +649,26 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
       const pageMe = { cheers: { total: 3, season: 2, recent: [{ ck: CK.reza, who: 'Reza K.', fv: null, coach: false, word: 'Go', day: today }, { ck: CK.mina, who: 'Mina S.', fv: null, coach: false, word: null, day: today }] } };
       const minaPage = { cheers: { total: 1, season: 1, recent: [{ ck: CK.reza, who: 'Reza K.', fv: null, coach: false, word: 'x', day: today }] } };
       const { ctx, p } = await open(browser, { stub: { crewPages: { me: pageMe, [CK.mina]: minaPage } } });
-      await waitTab(p); await p.waitForTimeout(800);
-      await p.evaluate(() => openPlayer('me')); await p.waitForTimeout(900);
+      await ready(p);
+      await p.evaluate(() => openPlayer('me')); await on(p, 'screen-crewplayer'); await H.until(p, () => !!document.querySelector('#crewplayer-body .cr-faceask'));
       const own = await p.evaluate(() => { const c = document.querySelector('#crewplayer-body .cr-faceask'), h = document.querySelector('#crewplayer-body h2[data-sec="cheers"]'); return { n: document.querySelectorAll('#crewplayer-body .cr-faceask').length, t: c ? c.querySelector('.fa-t').textContent.replace(/\s+/g, ' ').trim() : '', after: !!(c && h && h.nextElementSibling === c) }; });
       C.check('face ask: on your own page, one card right under "Cheers this week" naming the newest cheerer (Reza)', own.n === 1 && own.after && own.t === 'Reza cheered you. Add your face so the crew sees who they are cheering.', JSON.stringify(own));
-      await p.evaluate(() => crewFaceAskNo()); await p.waitForTimeout(150);
+      await p.evaluate(() => crewFaceAskNo()); await H.until(p, () => !document.querySelector('.cr-faceask'));
       C.check('…Not now removes it there too, and it stays gone on a new render of the page', await p.evaluate(() => { const gone = !document.querySelector('.cr-faceask'); renderPlayerPage(); return gone && !document.querySelector('#crewplayer-body .cr-faceask'); }));
       await ctx.close();
       const o = await open(browser, { stub: { crewPages: { me: pageMe, [CK.mina]: minaPage } } });
-      await waitTab(o.p); await o.p.waitForTimeout(700);
-      await o.p.evaluate(k => openPlayer(k), CK.mina); await o.p.waitForTimeout(800);
+      await ready(o.p);
+      await o.p.evaluate(k => openPlayer(k), CK.mina); await on(o.p, 'screen-crewplayer'); await H.until(o.p, () => !!document.querySelector('#crewplayer-body .pl-ch')); await H.settle(o.p);
       C.check('face ask: someone else\'s page, even with a cheer on it and no face of yours, never has the card', !(await o.p.$('#crewplayer-body .cr-faceask')) && !!(await o.p.$('#crewplayer-body .pl-ch')));
       await o.ctx.close();
       const f = await open(browser, { b: { me: { fv: 2 } }, stub: { crewPages: { me: pageMe } } });
-      await waitTab(f.p); await f.p.waitForTimeout(700);
-      await f.p.evaluate(() => openPlayer('me')); await f.p.waitForTimeout(900);
+      await ready(f.p);
+      await f.p.evaluate(() => openPlayer('me')); await on(f.p, 'screen-crewplayer'); await H.until(f.p, () => !!document.querySelector('#crewplayer-body .pl-ch')); await H.settle(f.p);
       C.check('face ask: your own page with a face set has no card', !(await f.p.$('#crewplayer-body .cr-faceask')) && !!(await f.p.$('#crewplayer-body .pl-ch')));
       await f.ctx.close();
       const e = await open(browser, { stub: { crewPages: { me: { cheers: { total: 0, season: 0, recent: [] } } } } });
-      await waitTab(e.p); await e.p.waitForTimeout(700);
-      await e.p.evaluate(() => openPlayer('me')); await e.p.waitForTimeout(900);
+      await ready(e.p);
+      await e.p.evaluate(() => openPlayer('me')); await on(e.p, 'screen-crewplayer'); await called(e.p, 'crew_page'); await H.until(e.p, () => !_pgBusy.me); await H.settle(e.p);
       C.check('face ask: your own page with no cheers has no card', !(await e.p.$('#crewplayer-body .cr-faceask')));
       await e.ctx.close();
     }
@@ -671,12 +681,12 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     const FA1 = { title: 'چیزای جدید این هفته', items: ['اپ فارسی حرف می‌زنه.', 'هفته‌های تو همهٔ روزها را نشون می‌ده.'], sign: 'امیر' };
     // the page's own fetch of the file answers this list, so the real assets/news.json never decides a check
     const withNews = list => `(function () { var f = window.fetch.bind(window); window.fetch = function (u, o) { if (/\\/assets\\/news\\.json/.test(String(u && u.url || u))) return Promise.resolve(new Response(JSON.stringify({ items: ${JSON.stringify(list)} }), { status: 200, headers: { 'Content-Type': 'application/json' } })); return f(u, o); }; })();`;
-    const toCoach = async p => { await p.evaluate(() => goTo('notes')); await p.waitForTimeout(500); };
+    const toCoach = async p => { await p.evaluate(() => goTo('notes')); await H.until(p, () => !!document.querySelector('#screen-notes.active #coach-thread .ck-news'), 3000); };   // every check below expects the line
     const newsLine = p => p.evaluate(() => { const b = document.querySelector('#coach-thread .ck-news'); return b ? b.textContent.replace(/\s+/g, ' ').replace('›', '').trim() : null; });
-    const openLine = async p => { await p.evaluate(() => document.querySelector('#coach-thread .ck-news').click()); await p.waitForTimeout(400); };
+    const openLine = async p => { await p.evaluate(() => document.querySelector('#coach-thread .ck-news').click()); await sheetUp(p); };
     {
       const { ctx, p } = await open(browser, { inbox: [], opts: { init: withNews([nw('n-new', 0.05, EN1, FA1), nw('n-old', 15, { title: 'Old news', items: ['x'], sign: 'Amir' }, null), nw('n-ten', 10, { title: 'Ten days ago', items: ['y'], sign: 'Amir' }, null)]) } });
-      await waitTab(p); await p.waitForTimeout(900);
+      await ready(p);
       C.check('What\'s new: never counts on the tray (trust fix 6, 2026-12-07: the badge is for people)', (await badge(p)) === '', await badge(p));
       await openInboxFrom(p, 'home');
       C.check('…and it is not in the Inbox at all (stage 5)', !(await p.$('#inbox-body .ib-row[data-k="news"]')));
@@ -684,9 +694,10 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
       C.check('…the Coach thread has ONE line, "What\'s new · 2 things": an entry 10 days old counts, one 15 days old does not', (await newsLine(p)) === 'What\'s new · 2 things', await newsLine(p));
       await openLine(p);
       const sh = await p.evaluate(() => ({ on: document.getElementById('hist-overlay').classList.contains('visible'), eyebrow: (document.querySelector('#hist-overlay .readiness-eyebrow') || {}).textContent || '', title: (document.querySelector('#hist-overlay .readiness-title') || {}).textContent || '',
-        hs: [...document.querySelectorAll('#hist-overlay .news-h')].map(x => x.textContent), li: [...document.querySelectorAll('#hist-overlay ul.news-list li')].map(x => x.textContent), sign: [...document.querySelectorAll('#hist-overlay p.news-sign')].map(x => x.textContent) }));
-      C.check('…a tap opens the sheet: "From Amir · <day month>", every live entry newest first with its bullets, and Amir\'s name once', sh.on && /^From Amir · \d{1,2} [A-Z][a-z]+$/.test(sh.eyebrow) && sh.title === 'What\'s new in the app' && sh.hs.join('|') === 'What\'s new this week|Ten days ago'
-        && sh.li.join('|') === 'The app speaks Farsi.|Your weeks shows every day.|y' && sh.sign.join('|') === 'Amir', JSON.stringify(sh));
+        hs: [...document.querySelectorAll('#hist-overlay .news-h')].map(x => x.textContent), li: [...document.querySelectorAll('#hist-overlay ul.news-list li')].map(x => x.textContent), sign: [...document.querySelectorAll('#hist-overlay .news-sign')].map(x => { const g = x.querySelector('svg.wn-sig'); return g ? 'sig:' + g.getAttribute('aria-label') : x.textContent; }) }));
+      // since 2026-12 the sign-off is his handwritten signature (WN_SIG, an SVG labelled Amir), as the week note is signed, not the word "Amir"
+      C.check('…a tap opens the sheet: "From Amir · <day month>", every live entry newest first with its bullets, and Amir\'s signature once', sh.on && /^From Amir · \d{1,2} [A-Z][a-z]+$/.test(sh.eyebrow) && sh.title === 'What\'s new in the app' && sh.hs.join('|') === 'What\'s new this week|Ten days ago'
+        && sh.li.join('|') === 'The app speaks Farsi.|Your weeks shows every day.|y' && sh.sign.join('|') === 'sig:Amir', JSON.stringify(sh));
       C.check('…the entries are kept on the phone (aa_news_cache) for no signal', await p.evaluate(() => { try { return JSON.parse(localStorage.getItem('aa_news_cache')).length === 3; } catch (e) { return false; } }));
       C.check('…no page errors', !p.errs.length, p.errs.join(' | '));
       await ctx.close();
@@ -706,14 +717,14 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
       const line = await newsLine(p);
       C.check('What\'s new on a Farsi phone: the line is Farsi, with the count', !!line && /تازه‌ها/.test(line) && !/What's new/.test(line) && /۲/.test(line), line);
       await openLine(p);
-      const sh = await p.evaluate(() => ({ title: (document.querySelector('#hist-overlay .readiness-title') || {}).textContent || '', hs: [...document.querySelectorAll('#hist-overlay .news-h')].map(x => x.textContent), li: document.querySelectorAll('#hist-overlay ul.news-list li').length, sign: [...document.querySelectorAll('#hist-overlay p.news-sign')].map(x => x.textContent) }));
-      C.check('…and its sheet\'s title is Farsi, both entries have their Farsi titles and bullets, and the Farsi sign-off is there once', sh.title === 'تازه‌های اپ' && sh.hs.length === 2 && sh.hs.indexOf('چیزای جدید این هفته') >= 0 && sh.hs.indexOf('رکوردهای منصفانه‌تر') >= 0 && sh.li === 3 && sh.sign.join('|') === 'امیر', JSON.stringify(sh));
+      const sh = await p.evaluate(() => ({ title: (document.querySelector('#hist-overlay .readiness-title') || {}).textContent || '', hs: [...document.querySelectorAll('#hist-overlay .news-h')].map(x => x.textContent), li: document.querySelectorAll('#hist-overlay ul.news-list li').length, sign: [...document.querySelectorAll('#hist-overlay .news-sign')].map(x => { const g = x.querySelector('svg.wn-sig'); return g ? 'sig:' + g.getAttribute('aria-label') : x.textContent; }) }));
+      C.check('…and its sheet\'s title is Farsi, both entries have their Farsi titles and bullets, and the signature is there once (the handwritten WN_SIG, labelled امیر)', sh.title === 'تازه‌های اپ' && sh.hs.length === 2 && sh.hs.indexOf('چیزای جدید این هفته') >= 0 && sh.hs.indexOf('رکوردهای منصفانه‌تر') >= 0 && sh.li === 3 && sh.sign.join('|') === 'sig:امیر', JSON.stringify(sh));
       await ctx.close();
     }
     {
       // no signal: the file does not answer, the copy kept on the phone stands
       const { ctx, p } = await open(browser, { inbox: [], opts: { init: `localStorage.setItem('aa_news_cache', ${JSON.stringify(JSON.stringify([nw('n-cache', 2, EN1, FA1)]))}); (function () { window.fetch = function (u, o) { return /news\.json/.test(String(u && u.url || u)) ? Promise.reject(new TypeError('offline')) : Promise.resolve(new Response('{}', { status: 404 })); }; })();` } });
-      await waitTab(p); await p.waitForTimeout(700); await toCoach(p);
+      await ready(p); await toCoach(p);
       C.check('What\'s new with no signal: the copy kept on the phone still gives its line', (await newsLine(p)) === 'What\'s new · 1 thing', await newsLine(p));
       await ctx.close();
     }

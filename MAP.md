@@ -43,6 +43,7 @@ The layers, the rules-file list and the house rules for writing them are in [`do
 | [`docs/rules/design.md`](docs/rules/design.md) | design work |
 | [`docs/rules/coaching.md`](docs/rules/coaching.md) | the coaching pipeline and the rule index |
 | [`docs/rules/working-with-amir.md`](docs/rules/working-with-amir.md) | how Amir works; verifying the live site; the hooks setup |
+| [`docs/rules/making-changes.md`](docs/rules/making-changes.md) | making an app change fast: the one check command, core and archive checks, the lessons |
 
 ## 🔎 "Where do I find…?" — jump table
 

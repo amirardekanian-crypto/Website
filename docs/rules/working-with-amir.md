@@ -17,17 +17,8 @@
 - **Push back** when something's wrong or stale; fix at the **source** and keep the two language
   sites consistent on facts. He gives blunt feedback — that's normal, not a problem.
 - **Verify before merging.** Render changes headless and check them.
-- **Test by the size of the change** (Amir, 2026-12-06: changes were taking too long because of the checks). Run the
-  checks that cover what changed, plus the pre-commit hook, and nothing more:
-  - *Small* (words, a colour, one screen's look): that screen's own headless check, if it has one. No full runs.
-  - *A new feature* (dormant for 1:1, or one new screen or sheet): its own new check, plus the existing check of each
-    screen it touches.
-  - *Risky* (how a session is saved, logged or synced; `sw.js`; a server stage; money, prices, the guarantee; sign-in):
-    the full set for that area, as before.
-  A run of every check (the full `course_parity.js --run`, every earlier step's checks, the whole coach suite) belongs
-  at the end of a milestone, in the background, never per change. Never run the same check twice: when a subagent has
-  run a check and reported it, the parent does not run it again unless the code changed after. A check that fails on
-  something the change did not touch is noted, not chased.
+- **Test by the size of the change**, with one command: [`making-changes.md`](making-changes.md) is the rule (2026-12-09; it
+  replaces the 2026-12-06 list that stood here).
 - **Names should be cool, not literal.** Workout titles, article headlines, post hooks — Amir wants
   evocative, punchy names (e.g. "Banded Lower Burner"), not flat descriptions ("Bodyweight & Band
   Strength"). Put the literal description in a tag/subtitle. When unsure, offer 3–4 options and let him pick.

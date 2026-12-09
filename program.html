@@ -7798,7 +7798,7 @@
   .rd-chips li { padding: 8px 12px; border-radius: 99px; background: var(--paper); font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--ink); }
   .rd-tag { margin: 0; font: 600 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--ink); }
   .rd-lead, .rd-p { margin: 0; font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
-  .rd-open .fw-card { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+  #screen-plan .rd-open .fw-card { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
   .rd-open [hidden] { display: none; }
   #screen-plan #numbers-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   #screen-plan #numbers-title[hidden] { display: none; }
@@ -23389,10 +23389,7 @@ async function crewSendEdit(d, go, ta, err, label) {
 }
 window.openCrewPost = openCrewPost;
 window.openCrewSettings = openCrewSettings;
-// Can this athlete put a line on the Bell right now? (The crew is opt-in and Amir can make an athlete read-only.)
-function crewCanTell() {
-  try { return !window.IS_PREVIEW && !window.IS_DEMO && crewOn() && !!crewMe().can_post; } catch (e) { return false; }
-}
+// crewCanTell() lives with Court Told below (one copy: this earlier one was shadowed by it, found 2026-12-09).
 // The moment's one-tap line: a plain crew post in the athlete's own words, then the button says it is done.
 async function crewTellMoment(btn) {
   if (!btn || btn.disabled) return;
@@ -24048,7 +24045,7 @@ function fpKeep(date, day, fp) {
 }
 // ── MATCHED PAIR — #143: the one Library session follows the body areas the session loaded (recovery/matched-pair.toml) ──────────
 // The pick whose most-loaded area has the most working sets; a tie goes to the one higher in the file; nothing loaded: the fallback.
-function fpPick(fp) {
+function mpPick(fp) {   // was fpPick until 2026-12-09: it shadowed the photo picker's fpPick(file), so Your photo never loaded (since 2026-11-24)
   const M = window.AAREC && AAREC.mp;
   if (!M || !fp) return null;
   let best = null, top = 0;
@@ -24110,7 +24107,7 @@ function lastWordOf(fp, sore) {
   const rows = [];
   if (sore) rows.push({ sore: true });   // a sore check-in still brings The Morning After, in its own words (LIB-01)
   if (f.big && f.late) rows.push({ ids: (M.late || {}).sessions, kick: (M.late || {}).kick, tag: 'late' });
-  if (f.big || f.new) { const p = fpPick(fp); if (p) rows.push({ ids: fp.evening ? p.evening : p.morning, kick: p.kick, tag: 'pair-' + p.id }); }
+  if (f.big || f.new) { const p = mpPick(fp); if (p) rows.push({ ids: fp.evening ? p.evening : p.morning, kick: p.kick, tag: 'pair-' + p.id }); }
   const rule = ((L.article || {}).rules || []).find(r => lwWhen(f, r.when));
   return { lines, rows, articles: rule ? rule.articles : [] };
 }
@@ -24232,9 +24229,9 @@ function dayTwoWhat() {
   if (!acts.length && !big && !neu) return null;
   if ((acts.length || big) && recHardDay(recDayBefore(today, 2))) return { kick: D2.two, ids: D2.twoS, tag: 'two' };
   if (acts.some(a => a.kind === 'match')) return { kick: D2.match, ids: D2.matchS, tag: 'match' };
-  if (big) { const p = fpPick(big); if (p) return { kick: D2.big, ids: p.morning, tag: 'big-' + p.id }; }
+  if (big) { const p = mpPick(big); if (p) return { kick: D2.big, ids: p.morning, tag: 'big-' + p.id }; }
   if (acts.length) return { kick: D2.hard, ids: D2.hardS, tag: 'hard' };
-  const p = fpPick(neu);
+  const p = mpPick(neu);
   return p ? { kick: D2.new, ids: p.morning, tag: 'new-' + p.id } : null;
 }
 // Home's row, in the Library suggestion's grammar, or '' (the library must be loaded: ensureLibManifests()).

@@ -27,7 +27,7 @@ const readBox = `(() => {
   const r = (go || x).getBoundingClientRect(), b = el.getBoundingClientRect(), cs = getComputedStyle(el);
   return { on: true, tone: el.getAttribute('data-tone'), k: (el.querySelector('.aa-toast-k') || {}).textContent,
     txt: el.querySelector('.aa-toast-t').textContent, go: go ? go.textContent.trim() : '', x: x.textContent.trim(),
-    h: Math.round(r.height), bg: cs.backgroundImage, ink: getComputedStyle(go || x).color,
+    h: Math.round(r.height), bg: cs.backgroundImage, bgc: cs.backgroundColor, ink: getComputedStyle(go || x).color,
     mid: Math.round(b.top + b.height / 2), half: Math.round(window.innerHeight / 2) }; })()`;
 
 (async () => {
@@ -51,28 +51,35 @@ const readBox = `(() => {
       !(await p.evaluate(readBox)).on && await p.evaluate(() => NEW_VERSION === false), '');
 
     // A new worker over an old one: the real path, through the handler controllerchange calls.
+    // Playwright's clock from here on (the page's own timers are fake; the checks below only read the page), so the 6 s an ordinary
+    // box lives can be run through in no time for "it does NOT hide itself".
+    await p.clock.install();
     await p.evaluate(() => { _hadWorker = true; swTookOver(); });
-    await p.waitForTimeout(300);            // the box slides in: measure where it lands, not on the way
+    // the box slides in (a CSS animation, real time): measure where it lands, not on the way
+    await H.until(p, () => { const el = document.getElementById('aaToast'), b = el && el.getBoundingClientRect();
+      return b && !el.hidden && Math.abs(b.top + b.height / 2 - innerHeight / 2) <= 2; }, 1500);
     const box = await p.evaluate(readBox);
     C.check('program: a new worker over an old one shows ONE box, in Amir\'s words, with both buttons',
       box.on && box.txt === WORDS && box.k === 'New version' && box.go === 'Reload' && box.x === 'Not now',
       JSON.stringify(box));
-    C.check('program: the box is CLAY, not the green, and in the middle of the screen',
-      box.tone === 'clay' && /194,\s*81,\s*44/.test(box.bg) && Math.abs(box.mid - box.half) <= 2,
-      JSON.stringify({ tone: box.tone, bg: box.bg, mid: box.mid, half: box.half }));
-    C.check('program: the Reload button is the paper with deep clay on it, and a 44 px tap target',
-      /138,\s*52,\s*24/.test(box.ink) && box.h >= 44, JSON.stringify({ ink: box.ink, h: box.h }));
+    // Redesign (2026-12-08, 02-build-rules: the main action is black): the box that was clay is the black box now, its tone still
+    // 'clay' (the token --clay-hero is #17171C), with Reload in white on it.
+    C.check('program: the box is the black one (tone clay, --clay-hero), not the ordinary box, and in the middle of the screen',
+      box.tone === 'clay' && /^rgb\(23, 23, 28\)$/.test(box.bgc) && Math.abs(box.mid - box.half) <= 2,
+      JSON.stringify({ tone: box.tone, bgc: box.bgc, mid: box.mid, half: box.half }));
+    C.check('program: the Reload button is white on the black box, and a 44 px tap target',
+      /^rgb\(255, 255, 255\)$/.test(box.ink) && box.h >= 44, JSON.stringify({ ink: box.ink, h: box.h }));
     // The two new tokens joined THE APP'S ONE COLOUR SET on body, never :root (a var() declared there resolves
     // light and dark mode would never reach it).
     const tok = await p.evaluate(() => ({
       body: getComputedStyle(document.body).getPropertyValue('--clay-hero').trim(),
       deep: getComputedStyle(document.body).getPropertyValue('--clay-deep').trim(),
       root: getComputedStyle(document.documentElement).getPropertyValue('--clay-hero').trim() }));
-    C.check('program: the clay tokens are on body, not on :root',
-      /gradient/.test(tok.body) && tok.deep === '#8A3418' && tok.root === '', JSON.stringify(tok));
+    C.check('program: the box tokens are on body, not on :root',
+      tok.body === '#17171C' && tok.deep === '#17171C' && tok.root === '', JSON.stringify(tok));
 
     // It does not hide itself: this is a note that has to still be there when they look up.
-    await p.waitForTimeout(7000);
+    await p.clock.runFor(7000);             // past the 6 s an ordinary box lives (fake clock: instant)
     C.check('program: it does NOT hide itself after a few seconds', (await p.evaluate(readBox)).on, '');
 
     // The box never dims or blocks the page under it.
@@ -123,7 +130,7 @@ const readBox = `(() => {
     const { ctx, p } = await H.openProgram(browser);
     await p.evaluate(() => aaToast('Just so you know', { kicker: 'Note' }));
     const t = await p.evaluate(readBox);
-    await p.waitForTimeout(6600);
+    await H.until(p, () => { const el = document.getElementById('aaToast'); return !el || el.hidden; }, 7000);   // its own 6 s timer
     C.check('program: an ordinary note box is unchanged — no tone, and gone by itself',
       t.on && !t.tone && t.x === 'Got it' && !(await p.evaluate(readBox)).on, JSON.stringify({ tone: t.tone, x: t.x }));
     await ctx.close();
@@ -150,9 +157,10 @@ const readBox = `(() => {
     C.check(`${name}: Reload's one door really reloads`,
       /function reloadNewVersion\(\) \{ location\.reload\(\); \}/.test(src), '');
   }
+  // The CACHE line itself (a comment above it names art-aap-v1, the picture cache, since 2026-12-08).
+  const cacheLine = sw.match(/^const CACHE = 'aap-v(\d+)';$/m);
   C.check('sw.js still names its cache, and the bump that ships this is in it',
-    /^const CACHE = 'aap-v(\d+)';$/m.test(sw) && Number(sw.match(/aap-v(\d+)/)[1]) >= 188,
-    (sw.match(/aap-v\d+/) || [])[0]);
+    !!cacheLine && Number(cacheLine[1]) >= 188, cacheLine ? cacheLine[0] : 'no CACHE line');
 
   process.exit(C.report());
 })();

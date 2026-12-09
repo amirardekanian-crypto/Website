@@ -30,7 +30,8 @@ const H = require('./lib');
     await shot(p, file + '-home');
 
     await p.evaluate(() => openDayView('1'));
-    await p.waitForTimeout(300);
+    await H.until(p, () => document.querySelectorAll('#day-view .checklist-item').length >= 4);
+    await H.settle(p);   // the day view slides in: measure the rows where they land
     const day = await p.evaluate(() => document.querySelectorAll('#day-view .checklist-item').length);
     t.check(`program ${tag}: Day 1 opens with its exercises`, day >= 4, day);
 
@@ -67,7 +68,7 @@ const H = require('./lib');
       rowsOk.length >= 4 && rowsOk.some(r => r.about != null) && !badRows.length, JSON.stringify(badRows.length ? badRows : rowsOk.slice(0, 2)));
 
     await p.evaluate(`(() => { const c = ${H.card('Barbell Back Squat')}; if (c.classList.contains('collapsed')) toggleExpand(c); c.scrollIntoView({ block: 'start' }); })()`);
-    await p.waitForTimeout(300);
+    await H.settle(p);   // the card unfolds
     // No Last time box on the card since 2026-10-12 (Amir: "the history ... should be removed from exercise cards").
     const sets = await p.evaluate(`(() => { const c = ${H.card('Barbell Back Squat')}; return { rows: c.querySelectorAll('.ex-set-row').length, want: parseInt(c.dataset.sets, 10), last: !!c.querySelector('.lt-box, .lt-strip:not(.lt-first)') }; })()`);
     t.check(`program ${tag}: the squat card opens with its sets and no Last time box`, sets.rows === sets.want && sets.rows > 0 && !sets.last, JSON.stringify(sets));
@@ -75,7 +76,7 @@ const H = require('./lib');
     await shot(p, file + '-card');
 
     await p.evaluate(() => { startTimerNow('1'); openGuided('1'); });
-    await p.waitForTimeout(400);
+    await H.until(p, () => typeof STEP !== 'undefined' && STEP.seq.length > 0 && document.getElementById('step-footer').getBoundingClientRect().height > 0);
     const g = await p.evaluate(() => ({ steps: STEP.seq.length, foot: document.getElementById('step-footer').getBoundingClientRect().height }));
     t.check(`program ${tag}: Guided opens on a step with its footer`, g.steps > 0 && g.foot > 0, JSON.stringify(g));
     await shot(p, file + '-guided');
@@ -93,7 +94,7 @@ const H = require('./lib');
       cues: { good: ['Land on the whole foot'], bad: [] }, purpose: 'One-leg power.' }]);
     const { ctx, p } = await H.openProgram(browser, { w: 390, prog, spine });
     await p.evaluate(() => openDayView('1'));
-    await p.waitForTimeout(300);
+    await H.until(p, () => document.querySelectorAll('#day-view .checklist-item').length > 0);
     const nm = 'Single-Leg Box Jump';
     const ps = await p.evaluate(`(() => { const c = ${H.card(nm)}; if (c.classList.contains('collapsed')) toggleExpand(c);
       const log = c.querySelector('.ex-set-log');

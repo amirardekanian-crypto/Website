@@ -57,6 +57,7 @@ Each line is the short form. The file beside it holds the full wording, which is
   (their Inbox, English and Farsi), or `[no news]` in the message. → [`docs/rules/working-with-amir.md`](docs/rules/working-with-amir.md)
 - **Every article is also a TPS lesson** (Amir, 2026-11-24): whenever a blog goes out, the course gets its lesson in the
   same sitting, Farsi in the course's register plus its `course_en` twin, and Amir reads the Farsi. → [`docs/rules/seo.md`](docs/rules/seo.md)
+- **One check command, once:** `node scripts/headless/check.js <area>`, and log lessons there → [`docs/rules/making-changes.md`](docs/rules/making-changes.md)
 - **Run the hooks.** `git config core.hooksPath .githooks`, once per clone; a program.html or
   sw.js commit that skips them has reached the live site before.
   → [`docs/rules/working-with-amir.md`](docs/rules/working-with-amir.md)

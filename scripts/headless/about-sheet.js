@@ -37,7 +37,7 @@ function programme() {
     // The sheet scrolls inside itself; let it run full length for the picture, then put it back.
     await p.evaluate(() => { const ov = document.getElementById('hist-overlay'), m = ov.querySelector('.readiness-modal');
       ov.style.position = 'absolute'; ov.style.bottom = 'auto'; ov.style.minHeight = '100%'; m.style.maxHeight = 'none'; });
-    await p.waitForTimeout(150);
+    await H.settle(p);
     await p.screenshot({ path: path.join(shots, name + '.png'), fullPage: true });
     await p.evaluate(() => { const ov = document.getElementById('hist-overlay'), m = ov.querySelector('.readiness-modal');
       ov.style.position = ''; ov.style.bottom = ''; ov.style.minHeight = ''; m.style.maxHeight = ''; });
@@ -74,7 +74,7 @@ function programme() {
     const { ctx, p } = await H.openProgram(browser, { w, dark, spine: SPINE, prog: programme() });
     await p.evaluate(q => { setQualities(q); paintSpine(); }, QUALS);
     await p.evaluate(() => openDayView('1'));
-    await p.waitForTimeout(300);
+    await H.until(p, () => document.querySelector('.ex-about')); await H.settle(p);
 
     // 1. The open exercise card: no Last time box (Amir: "should be removed from exercise cards").
     const cardNow = await p.evaluate(`(() => { const c = ${H.card('Barbell Back Squat')}; if (c.classList.contains('collapsed')) toggleExpand(c);
@@ -83,7 +83,7 @@ function programme() {
 
     // 2. From the card (the squat carries a reason).
     await p.evaluate(`(() => { const c = ${H.card('Barbell Back Squat')}; c.querySelector('.ex-about').click(); })()`);
-    await p.waitForTimeout(350);
+    await H.until(p, () => document.getElementById('hist-overlay').classList.contains('visible') && document.querySelector('#hist-overlay .ax-feel')); await H.settle(p);
     const s = await read(p);
     t.check(`${tag}: from a card the sheet opens in its own look`, s.visible && s.ax && /barbell back squat/i.test(s.name), JSON.stringify({ ax: s.ax, name: s.name }));
     t.check(`${tag}: the reason leads, signed with his signature and photo`, s.why && s.sig && s.photo && /your knee/i.test(s.src) && s.qs[0] === 'Why am I doing this?', JSON.stringify(s.qs) + ' ' + s.src);
@@ -98,30 +98,31 @@ function programme() {
     t.check(`${tag}: Your history says the count and last time`, /your history/i.test(s.hist) && /1 session\. Last time 70 kg × 6 · 6 · 6 · 5\./.test(s.hist), s.hist);
     t.check(`${tag}: no WhatsApp door and no impact on the sheet`, !s.wa && !s.impact, JSON.stringify({ wa: s.wa, impact: s.impact }));
     t.check(`${tag}: no sideways scroll in the sheet`, s.over <= 0, s.over);
-    if (dark) t.check(`${tag}: dark sheet`, s.bg === 'rgb(24, 24, 24)', s.bg);
+    // The redesign's dark paper (--paper #0F1015, body[data-dark]); it was #181818 before the redesign palette.
+    if (dark) t.check(`${tag}: dark sheet`, s.bg === 'rgb(15, 16, 21)', s.bg);
     await sheetShot(p, file + '-card');
 
     // 3. A tile opens the quality's page on the plain frame; ‹ Back brings the About sheet back in its look.
     await p.evaluate(() => document.querySelector('#hist-overlay .ax-tile').click());
-    await p.waitForTimeout(200);
+    await H.until(p, () => !document.querySelector('#hist-overlay .readiness-modal').classList.contains('ax-sheet'));
     const q = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal');
       return { ax: m.classList.contains('ax-sheet'), title: (m.querySelector('.readiness-title') || {}).textContent, back: !!m.querySelector('.sheet-back') }; });
     t.check(`${tag}: a tile opens its quality on the plain frame with ‹ Back`, !q.ax && q.title === 'Strength' && q.back, JSON.stringify(q));
     await p.evaluate(() => sheetBack());
-    await p.waitForTimeout(200);
+    await H.until(p, () => document.querySelector('#hist-overlay .readiness-modal').classList.contains('ax-sheet'));
     const b1 = await read(p);
     t.check(`${tag}: ‹ Back returns to the About sheet in its look`, b1.ax && b1.feel.length === 2, JSON.stringify({ ax: b1.ax, feel: b1.feel }));
     // 4. Your history opens History on the plain frame.
     await p.evaluate(() => document.getElementById('ax-hist').click());
-    await p.waitForTimeout(200);
+    await H.until(p, () => !document.querySelector('#hist-overlay .readiness-modal').classList.contains('ax-sheet'));
     const hs = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal');
       return { ax: m.classList.contains('ax-sheet'), eye: (m.querySelector('.readiness-eyebrow') || {}).textContent }; });
     t.check(`${tag}: Your history opens the History sheet, plain`, !hs.ax && hs.eye === 'Your history', JSON.stringify(hs));
     await p.evaluate(() => sheetBack());
-    await p.waitForTimeout(150);
+    await H.until(p, () => document.querySelector('#hist-overlay .readiness-modal').classList.contains('ax-sheet'));
     // 5. A linked alternative opens its own sheet, still in the look; with ‹ Back on the green.
     await p.evaluate(() => document.querySelector('#hist-overlay .ax-nlink').click());
-    await p.waitForTimeout(300);
+    await H.until(p, () => /split squat/i.test((document.querySelector('#hist-overlay .ax-name') || {}).textContent || '')); await H.settle(p);
     const alt = await read(p);
     const back = await p.evaluate(() => { const b = document.querySelector('#hist-overlay .sheet-back'), h = document.querySelector('#hist-overlay .ax-hero');
       if (!b || !h) return null; const r = b.getBoundingClientRect(), hr = h.getBoundingClientRect(), n = h.querySelector('.ax-name, .ax-eyebrow').getBoundingClientRect();
@@ -132,7 +133,7 @@ function programme() {
 
     // 6. From Library → Exercises: How do I do it?, steps folded after two, the cues, In my plan.
     await p.evaluate(() => openExerciseSheet('barbell-back-squat', null, true));
-    await p.waitForTimeout(350);
+    await H.until(p, () => document.querySelector('#hist-overlay .ax-how')); await H.settle(p);
     const L = await read(p);
     t.check(`${tag}: from the Library: How do I do it? with the player, steps folded after two`, L.how && L.video && L.steps === 5 && L.stepsShown === 2, JSON.stringify({ how: L.how, v: L.video, n: L.steps, shown: L.stepsShown }));
     t.check(`${tag}: from the Library: three cues, the fault marked, In my plan names Day 1`, L.cues === 4 && L.bad === 1 && /day 1/i.test(L.plan), JSON.stringify({ c: L.cues, b: L.bad, plan: L.plan }));
@@ -147,7 +148,7 @@ function programme() {
 
     // 7. An entry with no muscles lights its body parts, rings on the knee and the ankle, and names them.
     await p.evaluate(() => openExerciseSheet('box-jump', null, true));
-    await p.waitForTimeout(350);
+    await H.until(p, () => /box jump/i.test((document.querySelector('#hist-overlay .ax-name') || {}).textContent || '')); await H.settle(p);
     const J = await read(p);
     t.check(`${tag}: no muscles: the body parts lit and named, the joints ringed, no impact word`,
       J.feel.join('|') === 'It loads your knee, ankle & foot and hip & groin.' && J.rings >= 2 && !J.impact && !J.middle,
@@ -179,7 +180,7 @@ function programme() {
   {
     const { ctx, p } = await H.openProgram(browser, { spine: SPINE, prog: programme() });
     await p.evaluate(q => { setQualities(q); paintSpine(); }, QUALS);
-    await p.evaluate(() => openDayView('1')); await p.waitForTimeout(300);
+    await p.evaluate(() => openDayView('1')); await H.until(p, () => document.querySelector('.ex-about'));
     const bw = await p.evaluate(`(() => { ${H.card('Box Jump')}.querySelector('.ex-about').click();
       return (document.getElementById('ax-hist') || {}).innerText || ''; })()`);
     t.check('a lift with no weight: Your history reads in words, never "Last time ×"', /1 session\. Last time 4 · 4 · 3 reps\./.test(bw) && !/Last time ×/.test(bw), bw);
@@ -194,7 +195,7 @@ function programme() {
   for (const [label, spine] of [['an entry that is not approved', SPINE.filter(e => e.id !== 'half-kneeling-pallof-press')], ['no Spine on the phone at all', []]]) {
     const { ctx, p } = await H.openProgram(browser, { spine, prog: programme() });
     await p.evaluate(() => { if (!SPINE || !SPINE.length) setSpine([]); paintSpine(); });
-    await p.evaluate(() => openDayView('1')); await p.waitForTimeout(300);
+    await p.evaluate(() => openDayView('1')); await H.until(p, () => document.querySelector('.ex-about'));
     const r = await p.evaluate(`(() => { const c = ${H.card('Half Kneeling Pallof Press')}; const b = c && c.querySelector('.ex-about'); if (!b) return { ab: false };
       b.click(); const m = document.querySelector('#hist-overlay .readiness-modal'), row = document.getElementById('ax-hist');
       const out = { ab: true, ax: m.classList.contains('ax-sheet'), row: row ? row.innerText : '' };

@@ -7,7 +7,7 @@
 //      sits in grid row 7, above the habit row.
 //   2. The same finished at 18:00: Night Shift (For your legs) and Eat to Train. At 10:00: The Morning After.
 //   3. A normal day with no new exercise says one line and offers nothing; an easy day says its one line.
-//   4. An upper-body big day offers Open The Cage or Racket Arm: the pick fpPick() makes, never a Care loading session.
+//   4. An upper-body big day offers Open The Cage or Racket Arm: the pick mpPick() makes, never a Care loading session.
 //   5. A sore check-in brings LIB-01's own row (Sore today), and the lines stay.
 //   6. The seen rule: a row goes once its session or article was opened after the finish, and no other session takes its place
 //      (one offer per finished day); the article's back arrow returns to the card.
@@ -213,9 +213,9 @@ const read = (p, day) => p.evaluate(d => {
     const { ctx, p } = await open(browser, { hour: 18, day: 2 });
     await finish(p, 2, ['Incline Dumbbell Press', 'Single-Arm Dumbbell Row'], 8, 9); await settle(p);
     const r = await read(p, 2);
-    const want = await p.evaluate(() => { const f = footprintOfDay('2'), pk = fpPick(f), w = pk && libPickItem(pk.evening[0]); return { areas: f && f.areas, pick: pk && pk.id, wid: w && w.id, title: w && w.title, focus: w && w.focusTag }; });
+    const want = await p.evaluate(() => { const f = footprintOfDay('2'), pk = mpPick(f), w = pk && libPickItem(pk.evening[0]); return { areas: f && f.areas, pick: pk && pk.id, wid: w && w.id, title: w && w.title, focus: w && w.focusTag }; });
     t.check('upper body: the footprint loaded shoulder and the forearm, and is not a leg day', !!want.areas && want.areas.shoulder > 0 && want.areas['elbow-forearm-wrist'] > 0, JSON.stringify(want));
-    t.check('upper body: the row is the one fpPick() chooses (Open The Cage, or Racket Arm if the elbow won)', !!r.lib && r.lib.sugg === 'pair-' + want.pick && (want.pick === 'shoulder' || want.pick === 'arm') && r.lib.id === want.wid && (r.lib.title === 'Open The Cage' || r.lib.title === 'Racket Arm'), JSON.stringify([r.lib, want]));
+    t.check('upper body: the row is the one mpPick() chooses (Open The Cage, or Racket Arm if the elbow won)', !!r.lib && r.lib.sugg === 'pair-' + want.pick && (want.pick === 'shoulder' || want.pick === 'arm') && r.lib.id === want.wid && (r.lib.title === 'Open The Cage' || r.lib.title === 'Racket Arm'), JSON.stringify([r.lib, want]));
     t.check('upper body: never a Care loading session', !!r.lib && NEVER.indexOf(r.lib.id) < 0 && NEVER.indexOf(want.focus) < 0 && !(r.lib.id || '').match(/^(forearm-loading|shoulder-endurance|back-under-load|knee-and-achilles-loading|lower-back)$/), JSON.stringify([r.lib && r.lib.id, want.focus]));
     t.check('upper body: no leg line ("legs" or "leg day" in the words)', r.lines.length >= 1 && !r.lines.some(x => /leg/i.test(x)), JSON.stringify(r.lines));
     t.check('no page errors (upper body)', p.errs.length === 0, p.errs);

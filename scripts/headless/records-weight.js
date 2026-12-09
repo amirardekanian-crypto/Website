@@ -7,6 +7,12 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const H = require('./lib');
+// settle(p): two frames, then until no animation or transition runs (1.5 s at most). lib.js's H.settle hands waitForFunction a page function
+// that returns a Promise, which Playwright counts as truthy, so it came back at once (2026-12-09: the RPE key read mid-fade). This one waits.
+const settle = async (p, max = 1500) => {
+  await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await H.until(p, () => !document.getAnimations || document.getAnimations().every(a => a.playState !== 'running' || (a.effect && a.effect.getTiming().iterations === Infinity)), max);
+};
 
 const DAY = 86400000;
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');   // the LOCAL calendar day
@@ -82,7 +88,7 @@ const COVER = `(() => {
   // ── 1. the Records cover, with a body weight ──
   {
     const { ctx, p } = await H.openProgram(browser, { seed: NUM });
-    await p.evaluate("goTo('ceiling')"); await p.waitForTimeout(450);
+    await p.evaluate("goTo('ceiling')"); await settle(p);
     const c = await p.evaluate(COVER);
     t.check('Records cover: the eyebrow "Your best lifts", the title "Personal Records"', c.kick === 'Your best lifts' && c.title === 'Personal records', JSON.stringify([c.kick, c.title]));
     t.check('Records cover: the scoreboard is the best lift (104 · KG BACK SQUAT), the ratio (1.30× · YOUR OWN BODY WEIGHT) and the number of lifts (2 · LIFTS)',
@@ -136,23 +142,23 @@ const COVER = `(() => {
     t.check('the hand-entry door: "Log a max" over the quiet prompt, never in the figure\'s slot, an icon and a ›, white, a 1 px edge, 12 px corners, 64 px', !!door && door.label === 'Log a max' && door.line === 'Tested one in the gym? Add it here.' && door.quiet && door.onclick === 'openCeilingAdd()' && door.icon && door.arrow === '›'
       && /^rgb\(255, 255, 255\)\|\dpx\|(12|24)px\|64px\|flex$/.test(door.look), JSON.stringify(door));
     const doorLook = await p.evaluate(() => { const h = document.querySelector('#ceil-body .hrow'), c = getComputedStyle(h); return [c.backgroundColor, c.borderTopLeftRadius].join('|'); });
-    await p.evaluate("goTo('plan')"); await p.waitForTimeout(400);
+    await p.evaluate("goTo('plan')"); await settle(p);
     // On Progress the Records row is one row of the Your body card since 2026-10-20, so the card is what carries that look: the
     // white box, the 1 px edge and the 12 px corners. The row inside it keeps the height and adds nothing of its own.
     const progLook = await p.evaluate(() => { const card = document.getElementById('body-card'), c = getComputedStyle(card);
       return [c.backgroundColor, c.borderTopLeftRadius].join('|'); });
     t.check('the door row here is the look the Your body card carries on Progress', doorLook === progLook, doorLook + ' vs ' + progLook);
-    await p.evaluate("goTo('ceiling')"); await p.waitForTimeout(400);
+    await p.evaluate("goTo('ceiling')"); await settle(p);
     // How this works: ONE fold row, closed, opens and closes, the same text
     const hw = await p.evaluate(() => ({ n: document.querySelectorAll('#ceil-body details.ceil-help').length, open: document.querySelector('.ceil-help').open, label: document.querySelector('.ceil-help summary').textContent.trim(),
       sh: Math.round(document.querySelector('.ceil-help summary').getBoundingClientRect().height), bodyShown: Math.round(document.querySelector('.ceil-help').getBoundingClientRect().height) > Math.round(document.querySelector('.ceil-help summary').getBoundingClientRect().height) + 3 }));
     t.check('How this works: one fold row, closed by default (its text is not shown)', hw.n === 1 && hw.open === false && hw.label === 'How this works' && hw.bodyShown === false && hw.sh >= 64, JSON.stringify(hw));
-    await p.click('.ceil-help summary'); await p.waitForTimeout(250);
+    await p.click('.ceil-help summary'); await settle(p);
     const hw2 = await p.evaluate(() => { const probe = document.createElement('div'); probe.innerHTML = CEILING_HELP; document.body.appendChild(probe); const want = probe.textContent.replace(/\s+/g, ' ').trim(); probe.remove();
       return { open: document.querySelector('.ceil-help').open, same: document.querySelector('.ceil-help-b').textContent.replace(/\s+/g, ' ').trim() === want, shown: Math.round(document.querySelector('.ceil-help').getBoundingClientRect().height) > 200 }; });
     t.check('How this works: a tap opens it, with the same text as the guide\'s Personal Records card', hw2.open && hw2.same && hw2.shown, JSON.stringify(hw2));
     await shot(p, 'records-help-open');
-    await p.click('.ceil-help summary'); await p.waitForTimeout(250);
+    await p.click('.ceil-help summary'); await settle(p);
     t.check('How this works: a second tap closes it', await p.evaluate(() => !document.querySelector('.ceil-help').open));
     await shot(p, 'records-lifts');
     t.check('no page errors (Records cover and rows)', p.errs.length === 0, p.errs.join(' | '));
@@ -162,7 +168,7 @@ const COVER = `(() => {
   // ── 2. the Records cover with lifts and no body weight: no ratio track, a door asks for the weight ──
   {
     const { ctx, p } = await H.openProgram(browser, { seed: { _1rm: LIFTS } });
-    await p.evaluate("goTo('ceiling')"); await p.waitForTimeout(450);
+    await p.evaluate("goTo('ceiling')"); await settle(p);
     const c = await p.evaluate(COVER);
     t.check('Records without a body weight: two tracks (the best lift and the number of lifts), no ratio and no line', JSON.stringify(c.cells) === JSON.stringify([['104', 'KG BACK SQUAT'], ['2', 'LIFTS']]) && c.line === null, JSON.stringify(c));
     const ask = await p.evaluate(() => { const d = document.querySelector('#ceil-body .hrow.ceil-ask'); return d && { label: d.querySelector('.hrow-l').textContent, q: d.querySelector('.hrow-q').textContent.replace(/\s+/g, ' ').trim(), onclick: d.getAttribute('onclick'), icon: !!d.querySelector('.hrow-ic svg') }; });
@@ -171,7 +177,7 @@ const COVER = `(() => {
     const order = await p.evaluate(() => [...document.querySelectorAll('#ceil-body > *')].map(e => e.className.split(' ').slice(0, 2).join('.')));
     t.check('Records without a body weight: the order is the intro, the Add-your-weight door, + Log a max, Your lifts', order.join(' ') === 'ceil-intro hrow.ceil-ask hrow.ceil-door prog-sec ceil-list ceil-note ceil-help', order.join(' '));
     await shot(p, 'records-no-weight');
-    await p.click('#ceil-body .ceil-ask'); await p.waitForTimeout(400);
+    await p.click('#ceil-body .ceil-ask'); await settle(p);
     t.check('...and a tap opens Body weight', (await active(p)) === 'screen-weight', await active(p));
     await ctx.close();
   }
@@ -179,15 +185,15 @@ const COVER = `(() => {
   // ── 3. nothing recorded yet: the numbered steps, the sentence, the door, How this works closed ──
   {
     const { ctx, p } = await H.openProgram(browser, { seed: {} });
-    await p.evaluate("goTo('ceiling')"); await p.waitForTimeout(450);
+    await p.evaluate("goTo('ceiling')"); await settle(p);
     const e = await p.evaluate(() => ({ cover: (() => { const h = document.querySelector('#screen-ceiling .ceil-head'); return { board: h.querySelector('.ceil-board').hidden, line: h.querySelector('.ceil-line').hidden, kick: h.querySelector('.ceil-kick').textContent }; })(),
       steps: [...document.querySelectorAll('#ceil-body .ceil-steps li')].map(li => [li.textContent.replace(/\s+/g, ' ').trim(), getComputedStyle(li, '::before').content, getComputedStyle(li, '::before').color, getComputedStyle(li, '::before').fontFamily.slice(0, 10)]),
       head: document.querySelector('#ceil-body .ceil-empty strong').textContent, order: [...document.querySelectorAll('#ceil-body > *')].map(e => e.className.split(' ').slice(0, 2).join('.')),
       after: document.querySelector('#ceil-body .ceil-after-steps').textContent.replace(/\s+/g, ' ').trim(), help: { open: document.querySelector('.ceil-help').open, n: document.querySelectorAll('.ceil-help').length },
       door: !!document.querySelector('#ceil-body .hrow.ceil-door') }));
     t.check('Records empty: the cover has no scoreboard and no line', e.cover.board && e.cover.line && e.cover.kick === 'Your best lifts', JSON.stringify(e.cover));
-    t.check('Records empty: the four steps are a numbered list on the paper (01 to 04, Space Mono, green), with the same words',
-      e.steps.length === 4 && e.steps.every(s => s[1] === 'counter(ceilstep, decimal-leading-zero)') && e.steps.every(s => s[2] === GREEN && /Space Mon/.test(s[3])) && /Open any exercise in today's session\./.test(e.steps[0][0]) && /Finish the session\. Your best set lands here by itself/.test(e.steps[3][0]) && e.head === 'Nothing here yet.', JSON.stringify(e));
+    t.check('Records empty: the four steps are a numbered list on the paper (01 to 04, Barlow since the one-font move 02dd5b1b, green), with the same words',
+      e.steps.length === 4 && e.steps.every(s => s[1] === 'counter(ceilstep, decimal-leading-zero)') && e.steps.every(s => s[2] === GREEN && /Barlow/.test(s[3])) && /Open any exercise in today's session\./.test(e.steps[0][0]) && /Finish the session\. Your best set lands here by itself/.test(e.steps[3][0]) && e.head === 'Nothing here yet.', JSON.stringify(e));
     t.check('Records empty: then the one sentence about putting one in, then the + Log a max door, then How this works (closed)',
       /^Or put one in from here\. It's useful when you have just tested a lift, or lifted somewhere the app was not open\.$/.test(e.after) && e.door && e.order.join(' ') === 'ceil-intro ceil-empty hrow.ceil-door ceil-help' && e.help.n === 1 && e.help.open === false, JSON.stringify([e.after, e.door, e.order, e.help]));
     await shot(p, 'records-empty');
@@ -198,7 +204,7 @@ const COVER = `(() => {
   // ── 4. the retest: the day's banner, the same words, the action as a green condensed link; the test form opens ──
   {
     const { ctx, p } = await H.openProgram(browser, { prog: retestProg(), seed: { _1rm: [Object.assign({}, SQUAT[0], { d: day(40), t: Date.now() - 40 * DAY })], _hab_wt: WEIGHT4 } });
-    await p.evaluate("goTo('ceiling')"); await p.waitForTimeout(450);
+    await p.evaluate("goTo('ceiling')"); await settle(p);
     const r = await p.evaluate(() => {
       const b = document.querySelector('#ceil-body .ceil-due'); if (!b) return null;
       const c = getComputedStyle(b), lab = b.querySelector('.ceil-due-t'), txt = b.querySelector('.ceil-due-d'), a = b.querySelector('.ceil-due-a'), ac = getComputedStyle(a), af = getComputedStyle(a, '::after'), row = b.querySelector('.ceil-due-r');
@@ -214,14 +220,14 @@ const COVER = `(() => {
     t.check('Retest (stage 4): the lift, its record, and the action "Test 5RM" as the one black pill with white text, 44 px or more',
       !!r && r.name === 'Barbell Back Squat' && /^92 kg · logged 6 weeks ago$/.test(r.meta) && r.action === 'Test 5RM' && r.actionColor === 'rgb(255, 255, 255)' && !/Condensed/.test(r.actionFont) && r.actionWeight === '700' && r.actionCaps === 'none' && r.rowH >= 44, JSON.stringify(r));
     await shot(p, 'records-retest');
-    await p.click('#ceil-body .ceil-due-r'); await p.waitForTimeout(450);
+    await p.click('#ceil-body .ceil-due-r'); await settle(p);
     const f = await p.evaluate(() => ({ screen: document.querySelector('.screen.active').id, title: document.getElementById('ceil-title').textContent, kick: document.querySelector('#screen-ceiling .ceil-kick').textContent, reps: document.getElementById('cf-rp').value,
       intro: document.querySelector('#ceil-body .ceil-intro').textContent.replace(/\s+/g, ' ').trim(), board: document.querySelector('#screen-ceiling .ceil-board').hidden }));
     t.check('Retest: the action opens the lift\'s form as a 5RM test (reps 5, the test words, no scoreboard on the cover)', f.screen === 'screen-ceiling' && f.title === 'Barbell Back Squat' && f.kick === 'Log a max' && f.reps === '5' && /^A 5RM test: warm up in steps, then one hard set of 5\./.test(f.intro) && f.board, JSON.stringify(f));
     // a test saved as a test: test: true on the entry, and on the same day it replaces the old entry only for that day
-    await p.fill('#cf-kg', '90'); await p.click('.cf-rpe .rpe-btn[data-rpe="9"]'); await p.waitForTimeout(150);
+    await p.fill('#cf-kg', '90'); await p.click('.cf-rpe .rpe-btn[data-rpe="9"]'); await settle(p);
     const est = await p.evaluate(() => estimateOneRM(90, 5, 9));
-    await p.click('#cf-save'); await p.waitForTimeout(450);
+    await p.click('#cf-save'); await settle(p);
     const saved = (await read(p, '_1rm')).filter(e => e.d === ymd(new Date()));
     t.check('Retest saved: the entry is {lift, kg: the estimate, w, r, rpe, d: today, t, test: true}, nothing else',
       saved.length === 1 && JSON.stringify(Object.keys(saved[0]).sort()) === JSON.stringify(['d', 'kg', 'lift', 'r', 'rpe', 't', 'test', 'w']) && saved[0].lift === 'Barbell Back Squat' && saved[0].kg === est && saved[0].w === 90 && saved[0].r === 5 && saved[0].rpe === 9 && saved[0].test === true && typeof saved[0].t === 'number', JSON.stringify(saved));
@@ -230,7 +236,7 @@ const COVER = `(() => {
   {
     // no flag, no banner
     const { ctx, p } = await H.openProgram(browser, { prog: H.fixture({ dated: false }), seed: { _1rm: LIFTS, _hab_wt: WEIGHT4 } });
-    await p.evaluate("goTo('ceiling')"); await p.waitForTimeout(400);
+    await p.evaluate("goTo('ceiling')"); await settle(p);
     t.check('Retest: no flagged lift, no banner', await p.evaluate(() => !document.querySelector('.ceil-due')));
     await ctx.close();
   }
@@ -238,9 +244,9 @@ const COVER = `(() => {
   // ── 5. + Log a max: picker → form → Save writes the same entry as before, field by field ──
   {
     const { ctx, p } = await H.openProgram(browser, { seed: NUM });
-    await p.evaluate("goTo('ceiling')"); await p.waitForTimeout(400);
+    await p.evaluate("goTo('ceiling')"); await settle(p);
     const before = await read(p, '_1rm');
-    await p.click('#ceil-body .ceil-door'); await p.waitForTimeout(450);
+    await p.click('#ceil-body .ceil-door'); await settle(p);
     const pk = await p.evaluate(() => ({ title: document.getElementById('ceil-title').textContent, kick: document.querySelector('#screen-ceiling .ceil-kick').textContent, board: document.querySelector('#screen-ceiling .ceil-board').hidden,
       rows: [...document.querySelectorAll('#ceil-body .ceil-lift')].map(r => [r.querySelector('.ceil-lift-n').textContent, r.querySelector('.ceil-pick-s').textContent, r.querySelector('.ceil-go').textContent, Math.round(r.getBoundingClientRect().height), getComputedStyle(r).backgroundColor]),
       cands: ceilingCandidates().map(c => c.name), sec: document.querySelector('#ceil-body .prog-sec').textContent, intro: document.querySelector('#ceil-body .ceil-intro').textContent.replace(/\s+/g, ' ').trim() }));
@@ -250,10 +256,10 @@ const COVER = `(() => {
         && /^Pick the lift, then put in what you actually did\./.test(pk.intro), JSON.stringify(pk.rows));
     await shot(p, 'picker');
     // ← from the picker goes back to the list, then to Progress (the one step at a time it always did)
-    await p.click('#screen-ceiling .nav-back'); await p.waitForTimeout(350);
+    await p.click('#screen-ceiling .nav-back'); await settle(p);
     t.check('the picker\'s ← goes to the list, not out of Records', (await active(p)) === 'screen-ceiling' && (await p.evaluate(() => document.getElementById('ceil-title').textContent)) === 'Personal records');
-    await p.click('#ceil-body .ceil-door'); await p.waitForTimeout(350);
-    await p.locator('#ceil-body .ceil-lift', { hasText: 'Barbell Back Squat' }).click(); await p.waitForTimeout(450);
+    await p.click('#ceil-body .ceil-door'); await settle(p);
+    await p.locator('#ceil-body .ceil-lift', { hasText: 'Barbell Back Squat' }).click(); await settle(p);
     const fm = await p.evaluate(() => {
       const kg = document.getElementById('cf-kg'), rp = document.getElementById('cf-rp'); kg.blur(); const c = getComputedStyle(kg), keys = [...document.querySelectorAll('#ceil-body .cf-rpe .rpe-btn')], k0 = getComputedStyle(keys[0]), save = document.getElementById('cf-save'), sc = getComputedStyle(save);
       const when = document.getElementById('cf-day'), wc = getComputedStyle(when);
@@ -267,10 +273,10 @@ const COVER = `(() => {
     t.check('Log a max, the form: kg and reps are the set table\'s boxes (white, 1 px edged --field, 10 px corners, 48 px, Barlow 500 at 16 px, centred)',
       fm.box === `48px|1px|${FIELD}|10px|rgb(255, 255, 255)|16px|center|Barlow|500` && fm.repsBox === `48px|${FIELD}` && !fm.ceilCard, fm.box + ' / ' + fm.repsBox);
     t.check('Log a max, the form: the RPE keys are the day\'s 48 px keys 6 to 10 with "How hard?" (white, a --box ring, Barlow Condensed 22 px)', fm.keys === '6,7,8,9,10' && /^48px\|10px\|rgb\(255, 255, 255\)\|rgb\(212, 214, 222\)/.test(fm.key) && /22px\|"Barlow Condensed"/.test(fm.key) && fm.q === 'How hard?', fm.key);
-    t.check('Log a max, the form: Save is the one primary green button (green fill, white Barlow Condensed capitals, 8 px corners, 44 px or more), the words unchanged, and the date row is the set table\'s box',
-      fm.save.startsWith('rgb(23, 23, 28)|rgb(255, 255, 255)|999px|') && parseFloat(fm.save.split('|')[3]) >= 44 && /Barlow Condensed/.test(fm.save) && /\|700\|uppercase\|none$/.test(fm.save) && fm.saveText === 'Save to Personal Records'
+    t.check('Log a max, the form: Save is the one primary button (ink fill, white Barlow Condensed in sentence case since v370, a pill, 44 px or more), the words unchanged, and the date row is the set table\'s box',
+      fm.save.startsWith('rgb(23, 23, 28)|rgb(255, 255, 255)|999px|') && parseFloat(fm.save.split('|')[3]) >= 44 && /Barlow Condensed/.test(fm.save) && /\|700\|none\|none$/.test(fm.save) && fm.saveText === 'Save to Personal Records'
         && fm.when === `48px|${FIELD}|10px|rgb(255, 255, 255)` && fm.whenLabel === 'When' && fm.whenValue === ymd(new Date()), JSON.stringify([fm.save, fm.when]));
-    await p.fill('#cf-kg', '100'); await p.fill('#cf-rp', '5'); await p.click('.cf-rpe .rpe-btn[data-rpe="8"]'); await p.waitForTimeout(200);
+    await p.fill('#cf-kg', '100'); await p.fill('#cf-rp', '5'); await p.click('.cf-rpe .rpe-btn[data-rpe="8"]'); await settle(p);
     const est = await p.evaluate(() => estimateOneRM(100, 5, 8));
     const lv = await p.evaluate(() => {
       const out = document.getElementById('cf-out'), gr = document.getElementById('cf-grade'), from = document.getElementById('cf-from'), b = out.querySelector('b'), i = out.querySelector('i'), board = document.querySelector('.cf-board');
@@ -279,25 +285,25 @@ const COVER = `(() => {
         gradeFont: getComputedStyle(gr).fontFamily.split(',')[0], from: from.innerText.replace(/\s+/g, ' ').trim(), cols, hair: getComputedStyle(board).borderTopWidth, saveHidden: document.getElementById('cf-save').hidden, saveDisplay: getComputedStyle(document.getElementById('cf-save')).display, pressed: document.querySelector('.cf-rpe .rpe-btn.selected').getAttribute('aria-pressed'),
         sel: getComputedStyle(document.querySelector('.cf-rpe .rpe-btn.selected')).backgroundColor, rpe: document.getElementById('cf-rpe').value };
     });
-    t.check('Log a max, the form: the estimate and its grade are a small scoreboard under a hairline (value over caption), the words unchanged',
-      lv.out === String(est) && lv.unit === 'KG' && /^(Sharp|Good|Rough)$/.test(lv.grade) && lv.cap === 'how much to trust it' && /Barlow Condensed/.test(lv.outFont) && lv.outWeight === '900' && lv.outColor === GREEN && /Barlow Condensed/.test(lv.gradeFont) && lv.cols === 2 && lv.hair === '1px' && /^Your numbers · 2 reps left in you/.test(lv.from), JSON.stringify(lv));
+    t.check('Log a max, the form: the estimate and its grade are a small scoreboard under a hairline (value over caption, the unit lower case "kg" as everywhere now), the words unchanged',
+      lv.out === String(est) && lv.unit === 'kg' && /^(Sharp|Good|Rough)$/.test(lv.grade) && lv.cap === 'how much to trust it' && /Barlow Condensed/.test(lv.outFont) && lv.outWeight === '900' && lv.outColor === GREEN && /Barlow Condensed/.test(lv.gradeFont) && lv.cols === 2 && lv.hair === '1px' && /^Your numbers · 2 reps left in you/.test(lv.from), JSON.stringify(lv));
     t.check('Log a max, the form: a number turns Save on, and the chosen RPE key is green and pressed', lv.saveHidden === false && lv.saveDisplay === 'block' && lv.pressed === 'true' && lv.sel === GREEN && lv.rpe === '8', JSON.stringify([lv.saveHidden, lv.pressed, lv.sel, lv.rpe]));
     // Persian digits typed in the boxes (۱۰۰ kg, ۵ reps) give the same estimate as Latin ones; so does «٫» as the decimal mark
-    await p.fill('#cf-kg', '۱۰۰'); await p.fill('#cf-rp', '۵'); await p.waitForTimeout(200);
+    await p.fill('#cf-kg', '۱۰۰'); await p.fill('#cf-rp', '۵'); await settle(p);
     const pd = await p.evaluate(() => ({ out: document.getElementById('cf-out').textContent, hidden: document.getElementById('cf-save').hidden }));
     t.check('Log a max: Persian digits in the kg and reps boxes (۱۰۰, ۵) give the same estimate as Latin ones, and Save turns on', parseFloat(pd.out) === parseFloat(lv.out) && pd.hidden === false, JSON.stringify([pd, lv.out]));
-    await p.fill('#cf-kg', '۱۰۰٫۵'); await p.waitForTimeout(150);
+    await p.fill('#cf-kg', '۱۰۰٫۵'); await settle(p);
     const pd2 = await p.evaluate(() => document.getElementById('cf-out').textContent);
-    await p.fill('#cf-kg', '100.5'); await p.waitForTimeout(150);
+    await p.fill('#cf-kg', '100.5'); await settle(p);
     t.check('Log a max: a «٫» decimal in Persian digits reads like a point (۱۰۰٫۵ = 100.5)', pd2 === await p.evaluate(() => document.getElementById('cf-out').textContent), pd2);
-    await p.fill('#cf-kg', '100'); await p.fill('#cf-rp', '5'); await p.waitForTimeout(150);
+    await p.fill('#cf-kg', '100'); await p.fill('#cf-rp', '5'); await settle(p);
     await shot(p, 'form');
     // ← from the form goes back to the picker
-    await p.click('#screen-ceiling .nav-back'); await p.waitForTimeout(350);
+    await p.click('#screen-ceiling .nav-back'); await settle(p);
     t.check('the form\'s ← goes back to the picker', (await p.evaluate(() => document.getElementById('ceil-title').textContent)) === 'Log a max');
-    await p.locator('#ceil-body .ceil-lift', { hasText: 'Barbell Back Squat' }).click(); await p.waitForTimeout(400);
-    await p.fill('#cf-kg', '100'); await p.fill('#cf-rp', '5'); await p.click('.cf-rpe .rpe-btn[data-rpe="8"]'); await p.waitForTimeout(200);
-    await p.click('#cf-save'); await p.waitForTimeout(500);
+    await p.locator('#ceil-body .ceil-lift', { hasText: 'Barbell Back Squat' }).click(); await settle(p);
+    await p.fill('#cf-kg', '100'); await p.fill('#cf-rp', '5'); await p.click('.cf-rpe .rpe-btn[data-rpe="8"]'); await settle(p);
+    await p.click('#cf-save'); await settle(p);
     const after = await read(p, '_1rm'), today = ymd(new Date());
     const added = after.filter(e => !before.some(b => JSON.stringify(b) === JSON.stringify(e)));
     t.check('Save writes ONE entry, {lift, kg: the estimate, w: 100, r: 5, rpe: 8, d: today, t} with no test key, field by field, and touches no other entry',
@@ -306,8 +312,9 @@ const COVER = `(() => {
     t.check('Save beating the best writes the New best marker as before ({lift, kg, prev, d, t, i})', !!nb && JSON.stringify(Object.keys(nb).sort()) === JSON.stringify(['d', 'i', 'kg', 'lift', 'prev', 't']) && nb.lift === 'Barbell Back Squat' && nb.kg === est && nb.prev === 104 && nb.d === today && typeof nb.i === 'number', JSON.stringify(nb));
     const lp = await p.evaluate(() => ({ title: document.getElementById('ceil-title').textContent, kick: document.querySelector('#screen-ceiling .ceil-kick').textContent, band: ((document.querySelector('.ceil-pr') || {}).innerText || '').toUpperCase(),
       share: !!document.querySelector('.ceil-pr .ceil-pr-share') }));
-    // Since Highlight Reel (2026-10-17) the band ends on Share when its record makes a card (100 × 5 beat the best before it).
-    t.check('...and lands on that lift\'s page with the New best band, and its Share', lp.title === 'Barbell Back Squat' && lp.kick === 'Personal records' && /^NEW BEST\s+\d+(\.\d)? KG OVER YOUR LAST BEST SHARE$/.test((lp.band || '').trim().replace(/\s+/g, ' ')) && (lp.band || '').replace(/\s+/g, ' ').includes(`${Math.round((est - 104) * 10) / 10} KG OVER`) && lp.share, JSON.stringify(lp));
+    // Since Highlight Reel (2026-10-17) the band ends on Share when its record makes a card (100 × 5 beat the best before it); since 2026-12-08
+    // Share is the small send icon (no word), so the band's text ends on BEST and lp.share proves the icon.
+    t.check('...and lands on that lift\'s page with the New best band, and its Share', lp.title === 'Barbell Back Squat' && lp.kick === 'Personal records' && /^NEW BEST\s+\d+(\.\d)? KG OVER YOUR LAST BEST$/.test((lp.band || '').trim().replace(/\s+/g, ' ')) && (lp.band || '').replace(/\s+/g, ' ').includes(`${Math.round((est - 104) * 10) / 10} KG OVER`) && lp.share, JSON.stringify(lp));
     t.check('no page errors (Log a max)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
@@ -315,8 +322,8 @@ const COVER = `(() => {
   // ── 6. a lift's page: the cover, the chart in green, the entries, ✕ takes two taps and writes the same tombstone ──
   {
     const { ctx, p } = await H.openProgram(browser, { seed: { _1rm: SQUAT, _hab_wt: WEIGHT4 } });
-    await p.evaluate("goTo('ceiling')"); await p.waitForTimeout(350);
-    await p.click('#ceil-body .ceil-lift'); await p.waitForTimeout(450);
+    await p.evaluate("goTo('ceiling')"); await settle(p);
+    await p.click('#ceil-body .ceil-lift'); await settle(p);
     const c = await p.evaluate(COVER);
     t.check('Lift page cover: the lift\'s name is the title; the scoreboard is the latest estimate, the change since the first, the entries',
       c.title === 'Barbell Back Squat' && c.kick === 'Personal records' && JSON.stringify(c.cells) === JSON.stringify([['104', 'KG ESTIMATE'], ['+12', 'KG SINCE FIRST'], ['3', 'ENTRIES']]) && c.line === null, JSON.stringify(c));
@@ -337,13 +344,13 @@ const COVER = `(() => {
     await shot(p, 'lift');
     // ✕: the first tap arms (the label says what the next does, clay text), the entry is still there; the second tap writes the tombstone
     const raw0 = await read(p, '_1rm');
-    await p.click('#ceil-body .ceil-row .wt-del'); await p.waitForTimeout(200);
+    await p.click('#ceil-body .ceil-row .wt-del'); await settle(p);
     const armed = await p.evaluate(() => { const b = document.querySelector('#ceil-body .ceil-row .wt-del'); return { text: b.textContent, armed: b.classList.contains('armed'), color: getComputedStyle(b).color, w: Math.round(b.getBoundingClientRect().width), h: Math.round(b.getBoundingClientRect().height), n: document.querySelectorAll('#ceil-body .ceil-row').length }; });
     t.check('✕, first tap: it arms ("Delete?", clay text, still a 44 px target) and nothing is written', armed.text === 'Delete?' && armed.armed && armed.color === DELETE_ARMED && armed.w >= 44 && armed.h >= 44 && armed.n === 3 && JSON.stringify(await read(p, '_1rm')) === JSON.stringify(raw0), JSON.stringify(armed));
     await shot(p, 'lift-armed');
-    await p.waitForTimeout(4300);
+    await H.until(p, () => { const b = document.querySelector('#ceil-body .ceil-row .wt-del'); return b.textContent === '✕' && !b.classList.contains('armed'); }, 4600);   // the app's own 4 s disarm timer
     t.check('✕: left alone it disarms by itself after 4 s', await p.evaluate(() => { const b = document.querySelector('#ceil-body .ceil-row .wt-del'); return b.textContent === '✕' && !b.classList.contains('armed'); }));
-    await p.click('#ceil-body .ceil-row .wt-del'); await p.click('#ceil-body .ceil-row .wt-del'); await p.waitForTimeout(450);
+    await p.click('#ceil-body .ceil-row .wt-del'); await p.click('#ceil-body .ceil-row .wt-del'); await settle(p);
     const raw1 = await read(p, '_1rm'), gone = SQUAT[2];
     const tomb = raw1.filter(e => e.del);
     t.check('✕, second tap: writes a tombstone {lift, d, del: true, t} for that day and keeps every other entry as it was',
@@ -360,7 +367,7 @@ const COVER = `(() => {
     ['a best on another lift', { lift: 'Dumbbell Bulgarian Split Squat', kg: 40, prev: 30, d: day(2), t: Date.now() - 2 * DAY, i: 0 }, false],
   ]) {
     const { ctx, p } = await H.openProgram(browser, { seed: { _1rm: LIFTS, _hab_wt: WEIGHT4, _ceil_best: best } });
-    await p.evaluate("renderCeilingLift('Barbell Back Squat')"); await p.waitForTimeout(450);
+    await p.evaluate("renderCeilingLift('Barbell Back Squat')"); await settle(p);
     const b = await p.evaluate(() => {
       const band = document.querySelector('#ceil-body .ceil-pr'); if (!band) return null;
       const head = document.querySelector('#screen-ceiling .ceil-head'), k = band.querySelector('.ceil-pr-k'), tx = band.querySelector('.ceil-pr-t'), kc = getComputedStyle(k), dot = getComputedStyle(k, '::before');
@@ -379,7 +386,7 @@ const COVER = `(() => {
   // ── 7. Body weight: the cover, today's box and Weigh in, the chips, the chart, the readings ──
   {
     const { ctx, p } = await H.openProgram(browser, { seed: { _hab_wt: WEIGHT5 } });
-    await p.evaluate("goTo('weight')"); await p.waitForTimeout(450);
+    await p.evaluate("goTo('weight')"); await settle(p);
     const c = await p.evaluate(COVER);
     t.check('Body weight cover: the eyebrow "Your numbers", the title "Body Weight"', c.kick === 'Your numbers' && c.title === 'Body weight', JSON.stringify([c.kick, c.title]));
     // 1 month: all readings inside 30 days are used (day 33 is outside); the average-against-average change is worked out by the page's own function
@@ -420,47 +427,47 @@ const COVER = `(() => {
     await p.addStyleTag({ content: '.chip, body[data-dark] .chip, .chip-on, .chip.yellow { padding: 31px 7px !important; border-radius: 0 !important; background: rgb(255, 0, 0) !important; }' });
     const hostile = (await chips()).map(c => [c.pad, c.radius, c.bg, c.h].join('|'));
     t.check('Range chips (D6): a .chip rule anywhere changes none of their padding, corners, fill or height', JSON.stringify(hostile) === JSON.stringify(before), JSON.stringify([before, hostile]));
-    await p.click('.wt-chips button:has-text("7 days")'); await p.waitForTimeout(300);
+    await p.click('.wt-chips button:has-text("7 days")'); await settle(p);
     ch = await chips();
     const c7 = await p.evaluate(COVER);
     t.check('Range chips: 7 days switches the selection (aria-pressed and the green fill), the range becomes 7 and the cover follows',
       ch.map(c => c.pressed).join() === 'true,false,false' && ch[0].bg === GREEN && ch[1].bg === 'rgb(255, 255, 255)' && (await p.evaluate(() => _wtRange)) === 7 && c7.cells.length === 3 && c7.line && /over this range/.test(c7.line), JSON.stringify([ch.map(c => c.pressed), c7.line]));
-    await p.click('.wt-chips button:has-text("3 months")'); await p.waitForTimeout(300);
+    await p.click('.wt-chips button:has-text("3 months")'); await settle(p);
     ch = await chips();
     const c90 = await p.evaluate(COVER);
     const all90 = await p.evaluate(() => { const s = bodyWeightSeries(), d = wtChange(s).delta; return d; });
     t.check('Range chips: 3 months takes every reading (the change is the page\'s own average-against-average over all five)', ch.map(c => c.pressed).join() === 'false,false,true' && c90.cells[1][0] === `${all90 > 0 ? '+' : all90 < 0 ? '−' : ''}${Math.abs(all90)} kg` && c90.cells[2][0] === '5', JSON.stringify([ch.map(c => c.pressed), c90.cells]));
-    await p.click('.wt-chips button:has-text("1 month")'); await p.waitForTimeout(250);
+    await p.click('.wt-chips button:has-text("1 month")'); await settle(p);
 
     // Weigh in: the same write as before, one reading a day, and Progress's row follows
     const w0 = await read(p, '_hab_wt'), today = ymd(new Date());
-    await p.click('.wt-save'); await p.waitForTimeout(200);
+    await p.click('.wt-save'); await settle(p);
     t.check('Weigh in with an empty box writes nothing and puts the cursor in the box', JSON.stringify(await read(p, '_hab_wt')) === JSON.stringify(w0) && (await p.evaluate(() => document.activeElement.id)) === 'wt-input');
-    await p.fill('#wt-input', '78.5'); await p.click('.wt-save'); await p.waitForTimeout(350);
+    await p.fill('#wt-input', '78.5'); await p.click('.wt-save'); await settle(p);
     const w1 = await read(p, '_hab_wt');
     t.check('Weigh in writes <id>_hab_wt[today] = {kg: 78.5, t} and leaves every other day exactly as it was',
       JSON.stringify(Object.keys(w1[today]).sort()) === JSON.stringify(['kg', 't']) && w1[today].kg === 78.5 && typeof w1[today].t === 'number' && Math.abs(w1[today].t - Date.now()) < 20000 && Object.keys(w0).every(k => JSON.stringify(w0[k]) === JSON.stringify(w1[k])) && Object.keys(w1).length === Object.keys(w0).length + 1, JSON.stringify(w1[today]));
     t.check('...the screen shows it first, and the cover\'s last weight is 78.5 kg', (await p.evaluate(COVER)).cells[0][0] === '78.5 kg' && (await pageText(p, '#wt-body .wt-row')).startsWith((await p.evaluate(() => fmtCeilDate(ceilingToday())))));
-    await p.fill('#wt-input', '78.9'); await p.click('.wt-save'); await p.waitForTimeout(300);
+    await p.fill('#wt-input', '78.9'); await p.click('.wt-save'); await settle(p);
     const w2 = await read(p, '_hab_wt');
     t.check('One reading a day: weighing in again the same day replaces it (78.9), it does not add a second', w2[today].kg === 78.9 && Object.keys(w2).length === Object.keys(w1).length && (await p.evaluate(() => document.querySelectorAll('#wt-body .wt-row').length)) === 6, JSON.stringify(w2[today]));
-    await p.evaluate("goTo('plan')"); await p.waitForTimeout(300);
+    await p.evaluate("goTo('plan')"); await settle(p);
     t.check('Progress\'s Body weight row shows the new weight', await p.evaluate(() => /78\.9\s*kg/.test(document.querySelector('#weight-row-wrap').innerText)));
-    await p.evaluate("goTo('weight')"); await p.waitForTimeout(300);
+    await p.evaluate("goTo('weight')"); await settle(p);
 
     // ✕: two taps, a tombstone
-    await p.click('#wt-body .wt-row .wt-del'); await p.waitForTimeout(200);
+    await p.click('#wt-body .wt-row .wt-del'); await settle(p);
     const wa = await p.evaluate(() => { const b = document.querySelector('#wt-body .wt-row .wt-del'); return { text: b.textContent, armed: b.classList.contains('armed'), color: getComputedStyle(b).color }; });
     t.check('A reading\'s ✕, first tap: it arms ("Delete?" in clay text) and nothing is written', wa.text === 'Delete?' && wa.armed && wa.color === DELETE_ARMED && JSON.stringify(await read(p, '_hab_wt')) === JSON.stringify(w2), JSON.stringify(wa));
-    await p.click('#wt-body .wt-row .wt-del'); await p.waitForTimeout(350);
+    await p.click('#wt-body .wt-row .wt-del'); await settle(p);
     const w3 = await read(p, '_hab_wt');
     t.check('...the second tap writes a tombstone {kg: null, t} for that day (never a removed key) and the other days stay', w3[today] && w3[today].kg === null && typeof w3[today].t === 'number' && w3[today].t >= w2[today].t && Object.keys(w3).length === Object.keys(w2).length && Object.keys(w0).every(k => JSON.stringify(w0[k]) === JSON.stringify(w3[k])), JSON.stringify(w3[today]));
 
     // Delete all: two taps
-    await p.click('#wt-body .wt-clear'); await p.waitForTimeout(200);
+    await p.click('#wt-body .wt-clear'); await settle(p);
     const da = await p.evaluate(() => ({ text: document.querySelector('#wt-body .wt-clear').textContent, rows: document.querySelectorAll('#wt-body .wt-row').length }));
     t.check('Delete all, first tap: it asks again ("Tap again to delete every reading") and nothing is deleted', da.text === 'Tap again to delete every reading' && da.rows === 5 && JSON.stringify(await read(p, '_hab_wt')) === JSON.stringify(w3), JSON.stringify(da));
-    await p.click('#wt-body .wt-clear'); await p.waitForTimeout(400);
+    await p.click('#wt-body .wt-clear'); await settle(p);
     const w4 = await read(p, '_hab_wt');
     t.check('Delete all, second tap: every day is tombstoned ({kg: null, t}), no key is removed, and the screen is the empty one', Object.keys(w4).length === Object.keys(w3).length && Object.values(w4).every(v => v.kg === null && typeof v.t === 'number')
       && (await p.evaluate(() => document.querySelectorAll('#wt-body .wt-row').length)) === 0 && /Nothing logged yet\./.test(await pageText(p, '#wt-body')) && (await p.evaluate(COVER)).boardHidden, JSON.stringify(Object.values(w4).slice(0, 2)));
@@ -470,15 +477,15 @@ const COVER = `(() => {
   {
     // Delete all disarms by itself
     const { ctx, p } = await H.openProgram(browser, { seed: { _hab_wt: WEIGHT4 } });
-    await p.evaluate("goTo('weight')"); await p.waitForTimeout(350);
-    await p.click('#wt-body .wt-clear'); await p.waitForTimeout(4300);
+    await p.evaluate("goTo('weight')"); await settle(p);
+    await p.click('#wt-body .wt-clear'); await H.until(p, () => document.querySelector('#wt-body .wt-clear').textContent === 'Delete all my weight history', 4600);   // the app's own 4 s disarm timer
     t.check('Delete all: left alone it goes back to its own words after 4 s', (await p.evaluate(() => document.querySelector('#wt-body .wt-clear').textContent)) === 'Delete all my weight history' && Object.values(await read(p, '_hab_wt')).every(v => v.kg > 0));
     await ctx.close();
   }
   {
     // Body weight empty: the cover has no scoreboard, the sentence, the box and Weigh in, then "Nothing logged yet."
     const { ctx, p } = await H.openProgram(browser, { seed: {} });
-    await p.evaluate("goTo('weight')"); await p.waitForTimeout(450);
+    await p.evaluate("goTo('weight')"); await settle(p);
     const e = await p.evaluate(() => ({ cover: [document.querySelector('#screen-weight .ceil-board').hidden, document.querySelector('#screen-weight .ceil-line').hidden], order: [...document.querySelectorAll('#wt-body > *')].map(x => x.className.split(' ')[0]),
       intro: document.querySelector('#wt-body .ceil-intro').textContent.replace(/\s+/g, ' ').trim(), nothing: document.querySelector('#wt-body .ceil-empty strong').textContent, input: !!document.getElementById('wt-input'), save: document.querySelector('.wt-save').textContent,
       note: document.querySelector('#wt-body .ceil-empty p + p').textContent.replace(/\s+/g, ' ').trim(), chips: document.querySelectorAll('#wt-body .wt-chip').length }));
@@ -487,7 +494,7 @@ const COVER = `(() => {
         && /^One reading is just a number\. A few over a few weeks is the trend, and the trend is the part worth having\.$/.test(e.note) && e.chips === 0, JSON.stringify(e));
     await shot(p, 'weight-empty');
     // the first weigh-in from the empty screen
-    await p.fill('#wt-input', '82.3'); await p.click('.wt-save'); await p.waitForTimeout(350);
+    await p.fill('#wt-input', '82.3'); await p.click('.wt-save'); await settle(p);
     const w = await read(p, '_hab_wt');
     t.check('The first weigh-in from the empty screen writes {kg: 82.3, t} for today and shows the cover with a single reading', JSON.stringify(Object.keys(w)) === JSON.stringify([ymd(new Date())]) && w[ymd(new Date())].kg === 82.3 && (await p.evaluate(COVER)).cells.map(c => c[0]).join() === '82.3 kg,—,1' && (await p.evaluate(COVER)).line === null, JSON.stringify(await p.evaluate(COVER)));
     await ctx.close();
@@ -496,17 +503,17 @@ const COVER = `(() => {
   // ── 8. ← and Back, one step at a time (home-progress.js checks the landing on Progress; this checks the steps inside) ──
   {
     const { ctx, p } = await H.openProgram(browser, { seed: NUM });
-    await p.evaluate("goTo('plan')"); await p.waitForTimeout(300);
-    await p.click('#ceiling-row-wrap .pg-row'); await p.waitForTimeout(400);
-    await p.click('#ceil-body .ceil-lift'); await p.waitForTimeout(400);
+    await p.evaluate("goTo('plan')"); await settle(p);
+    await p.click('#ceiling-row-wrap .pg-row'); await settle(p);
+    await p.click('#ceil-body .ceil-lift'); await settle(p);
     t.check('Records → a lift: the lift\'s page', (await p.evaluate(() => document.getElementById('ceil-title').textContent)) === 'Barbell Back Squat');
-    await p.click('#screen-ceiling .nav-back'); await p.waitForTimeout(350);
+    await p.click('#screen-ceiling .nav-back'); await settle(p);
     t.check('← from a lift goes to the list (and the list\'s cover is back, with its scoreboard)', (await p.evaluate(COVER)).title === 'Personal records' && (await p.evaluate(COVER)).cells.length === 3 && (await active(p)) === 'screen-ceiling');
-    await p.click('#screen-ceiling .nav-back'); await p.waitForTimeout(350);
+    await p.click('#screen-ceiling .nav-back'); await settle(p);
     t.check('← from the list goes to Progress', (await active(p)) === 'screen-plan');
-    await p.evaluate("goTo('ceiling')"); await p.waitForTimeout(250);
-    await p.evaluate("renderCeilingLiftAt(0)"); await p.waitForTimeout(250);
-    await p.goBack(); await p.waitForTimeout(500);
+    await p.evaluate("goTo('ceiling')"); await settle(p);
+    await p.evaluate("renderCeilingLiftAt(0)"); await settle(p);
+    await p.goBack(); await H.until(p, () => document.getElementById('ceil-title').textContent === 'Personal records', 2000); await settle(p);
     t.check('the phone\'s Back from a lift goes to the list, one step', (await active(p)) === 'screen-ceiling' && (await p.evaluate(() => document.getElementById('ceil-title').textContent)) === 'Personal records');
     t.check('no page errors (Records navigation)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
@@ -533,7 +540,7 @@ const COVER = `(() => {
     const bad = { sideways: [], small: [], overlap: [], errs: [] };
     for (const [name, seed, prog, go] of STATES) {
       const { ctx, p } = await H.openProgram(browser, { w, h, dark, seed, prog: prog ? prog() : undefined });
-      await p.evaluate(go); await p.waitForTimeout(400);
+      await p.evaluate(go); await settle(p);
       if ((await sideways(p)) > 0) bad.sideways.push(name);
       const small = await p.evaluate(SMALL_CONTROLS); if (small.length) bad.small.push(name + ' ' + JSON.stringify(small));
       const ov = await p.evaluate(OVERLAP); if (ov.hidden || ov.hits.length) bad.overlap.push(name + ' ' + JSON.stringify(ov));
@@ -550,10 +557,10 @@ const COVER = `(() => {
   // ── 10. dark mode wears the same tokens: green text and the cover read in dark ──
   {
     const { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, dark: true, seed: Object.assign({ _ceil_best: { lift: 'Barbell Back Squat', kg: 104, prev: 98, d: day(2), t: Date.now() - 2 * DAY, i: 0 } }, NUM) });
-    await p.evaluate("renderCeilingLift('Barbell Back Squat')"); await p.waitForTimeout(400);
+    await p.evaluate("renderCeilingLift('Barbell Back Squat')"); await settle(p);
     const d = await p.evaluate(() => { const svg = document.querySelector('#ceil-body .ceil-chart'), cs = e => getComputedStyle(e); return { dots: [...svg.querySelectorAll('circle')].map(e => cs(e).fill), sec: cs(document.querySelector('#ceil-body .prog-sec')).color, bg: cs(document.body).backgroundColor, cover: cs(document.querySelector('#screen-ceiling .ceil-head')).backgroundImage.slice(0, 16) }; });
     t.check('dark (stage 4): the chart dots keep the strength colour, the section title is the dark grey, on the dark paper', d.dots.every(x => x === STR) && d.sec === 'rgb(169, 173, 184)' && d.bg === 'rgb(15, 16, 21)', JSON.stringify(d));
-    await p.evaluate("goTo('weight')"); await p.waitForTimeout(350);
+    await p.evaluate("goTo('weight')"); await settle(p);
     const chips = await p.evaluate(() => [...document.querySelectorAll('#wt-body .wt-chip')].map(b => [b.getAttribute('aria-pressed'), getComputedStyle(b).backgroundColor]));
     t.check('dark: the selected range chip is the dark mode\'s selected green (--mark), the others the dark row', chips[1][0] === 'true' && chips[1][1] === 'rgb(241, 242, 245)' && chips[0][1] === 'rgb(26, 27, 34)', JSON.stringify(chips));
     await ctx.close();
@@ -563,7 +570,7 @@ const COVER = `(() => {
   {
     const src = fs.readFileSync(path.join(__dirname, '..', '..', 'program.html'), 'utf8').replace(/\r\n/g, '\n');
     const head = '/* ══ RECORDS AND BODY WEIGHT IN THE CENTRE COURT LOOK (2026-10-13) ';
-    const i = src.indexOf(head), k = src.indexOf('/* ══ COACH IN THE CENTRE COURT LOOK');
+    const i = src.indexOf(head), k = src.indexOf('/* ══ THE COACH TAB, REDESIGN STAGE 5');   // the Coach block's header since redesign stage 5 (was COACH IN THE CENTRE COURT LOOK)
     const j = src.indexOf('/* ══ ', i + head.length);   // the next block's header (SHEETS AND NOTICES, then CENTRE COURT)
     const block = i > 0 ? src.slice(i, j).replace(/\/\*[\s\S]*?\*\//g, '') : '';
     t.check('CSS: ONE block headed "RECORDS AND BODY WEIGHT IN THE CENTRE COURT LOOK (2026-10-13)", after the COACH block and immediately before the next block (SHEETS AND NOTICES, then CENTRE COURT)', i > 0 && k > 0 && k < i && j > i && src.split(head).length === 2 && /^\s*$/.test(src.slice(j - 3, j)), [k, i, j].join());

@@ -111,8 +111,23 @@ async function openMe(browser, o = {}) {
   return H.openProgram(browser, Object.assign({ w: o.w || 390, h: o.h || 844, tz: 'UTC', hist: [], stub,
     seed: Object.assign({ _hab_cfg: { onboarded: true, toured: true, installAsked: true, boardSwept: true, updatedAt: Date.now() } }, o.seed || {}) }, o.opts || {}));
 }
-const goCab = async p => { await p.evaluate(() => goTo('achievements')); await p.waitForFunction(() => !!document.querySelector('#ach-body .cab-grid'), null, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(250); };
-const waitDoor = p => p.waitForFunction(() => { const d = document.querySelector('#achievements-row-wrap .pg-row'); return !!d; }, null, { timeout: 10000 }).catch(() => {});
+const goCab = async p => { await p.evaluate(() => goTo('achievements')); await H.until(p, () => !!document.querySelector('#ach-body .cab-grid'), 8000); await H.settle(p); };
+const waitDoor = p => H.until(p, () => !!document.querySelector('#achievements-row-wrap .pg-row'), 10000);
+// Back: history.back() is answered by the app's popstate handler (it closes the top layer), so wait for that event, not the clock; 1.5 s if nothing was armed.
+const back = async p => { await p.evaluate(() => new Promise(r => { const t = setTimeout(r, 1500); addEventListener('popstate', () => { clearTimeout(t); setTimeout(r, 0); }, { once: true }); history.back(); })); await H.settle(p); };
+// The first answer on this phone only notes the medal it is on (<id>_lvseen): the sign that the boot's get_profile has landed.
+const firstLook = p => H.until(p, id => !!localStorage.getItem(id + '_lvseen'), 8000, H.ID);
+// A big moment is drawn in one go (openMoment); wait for it, then for its entrance to finish.
+const momentIn = async (p, max) => { const ok = await H.until(p, () => { const m = document.querySelector('.hl-moment'); return !!m && (!!m.querySelector('.hl-m-bar') || !!(m.querySelector('.hl-m-title') || {}).textContent); }, max || 8000); await H.settle(p); return ok; };
+// A check that NOTHING opens: a short look, not a long sleep (a moment opens in the same task as the answer that decides it).
+const noMoment = async p => !(await H.until(p, () => !!document.querySelector('.hl-moment'), 300));
+// Someone's Player Page: goTo('crewplayer') then crewPageRefresh() fetches the page and stamps _pageAt[key].
+const toPlayer = async (p, k) => { await crewTab(p); await p.evaluate(k => openPlayer(k), k);   // openPlayer does nothing until the Bell has answered (the Crew tab shows)
+  await H.until(p, k => !!_pageAt[k === 'me' ? 'me' : String(k)], 5000, k); await H.settle(p); };
+// The app asks for the Bell 2.5 s after it opens (setTimeout(crewFirstLook, 2500), so the first paint is not slowed); these checks are not about that delay,
+// so they make that same call now. The timer then finds the Bell there and asks nothing.
+const bellNow = p => p.evaluate(() => { try { crewFirstLook(); } catch (e) { /* no crew in this build */ } });
+const crewTab = async p => { await bellNow(p); return H.until(p, () => !!document.querySelector('#global-tabs .nav-item[data-tab="crew"]'), 8000); };
 
 module.exports = { achFx, shelfRows, profileFx, openMe, goCab, waitDoor, V11, ME, WON, NEW_WON, dayWord, xpForLevel };
 
@@ -120,13 +135,13 @@ module.exports = { achFx, shelfRows, profileFx, openMe, goCab, waitDoor, V11, ME
 const T = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }, sel);
 const seenKeys = p => p.evaluate(id => JSON.parse(localStorage.getItem(id + '_cabseen') || 'null'), H.ID);
 const doorOf = p => p.evaluate(() => { const b = document.querySelector('#achievements-row-wrap .pg-row'); return b ? { v: b.querySelector('.pg-rt small').textContent.split(' \u00b7 ')[0].trim(), nw: ((b.querySelector('.pg-new') || {}).textContent || '').trim(), s: b.querySelector('.pg-rt b').textContent.trim(), newest: /newest /.test(b.querySelector('.pg-rt small').textContent) } : null; });   // the Achievements row under More (stage 4: it was a row in the career card, with three emblems drawn)
-const goProgress = async p => { await p.evaluate(() => goTo('plan')); await p.waitForTimeout(500); };
+const goProgress = async p => { await p.evaluate(() => goTo('plan')); await H.until(p, () => !!document.querySelector('#screen-plan.active')); await H.settle(p); };
 const dotOn = p => p.evaluate(() => !!document.querySelector('#global-tabs .nav-item[data-tab="plan"] .nav-dot'));
 const sheetOpen = p => p.evaluate(() => { const o = document.getElementById('hist-overlay'); return !!o && o.classList.contains('visible'); });
 const screenNow = p => p.evaluate(() => (document.querySelector('.screen.active') || {}).id || '');
 const calls = (p, name) => p.evaluate(n => (window.__STUB.params || []).filter(x => x[0] === n).map(x => x[1]), name);
 const dayT = iso => dayWord(iso) + (Number(iso.slice(0, 4)) !== new Date().getFullYear() ? ' ' + iso.slice(0, 4) : '');   // the app's cabDay()
-const tap = async (p, sel) => { await p.evaluate(s => document.querySelector(s).click(), sel); await p.waitForTimeout(350); };
+const tap = async (p, sel) => { await p.evaluate(s => document.querySelector(s).click(), sel); await H.settle(p); };   // a sheet or a filter paints in the tap's own task: only its slide-in is left
 const sideways = p => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 // every won key of the example athlete on the server of today: the achievements, then the marks' tiers (held weeks 3, sessions 2, bests 2, comebacks 1)
 const WON_KEYS = WON.concat(['mark:held_weeks:0', 'mark:held_weeks:1', 'mark:held_weeks:2', 'mark:century:0', 'mark:century:1', 'mark:bests:0', 'mark:bests:1', 'mark:comebacks:0']);
@@ -169,7 +184,7 @@ async function today(browser, C) {
       return { open: document.getElementById('hist-overlay').classList.contains('visible'), kind: q('.cab-sh-kind'), t: q('.readiness-title'), rule: q('.cab-sh-p'), meta: q('.cab-meta'), times: q('.cab-times'), btns: [...m.querySelectorAll('.cab-go, .cab-tell')].map(b => b.textContent.trim() || b.getAttribute('aria-label') || '') }; });
     C.check('today: a won emblem\'s sheet: "Commitment · Ink", its name, the rule as one sentence, "Won <day> · +50 XP" (the catalogue\'s price: the server sends no xp_won), Share it, and no Tell the crew without a crew',
       s1.open && s1.kind === 'Commitment · Ink' && s1.t === 'First Blood' && s1.rule === 'The first day with a session done (the WORKOUT habit).' && s1.meta === 'Won ' + fbDay + ' · +50 XP' && !s1.times && s1.btns.join() === 'Share it', JSON.stringify(s1));
-    await p.evaluate(() => history.back()); await p.waitForTimeout(350);
+    await back(p);
     C.check('today: Back closes the sheet and the cabinet is still the screen', !(await sheetOpen(p)) && (await screenNow(p)) === 'screen-achievements');
     // a not-won one: how far along, what it pays, no way to a session (it is a month count)
     await tap(p, '#ach-body .cab-cell[data-k="half_year"]');
@@ -178,7 +193,7 @@ async function today(browser, C) {
         meta: [...m.querySelectorAll('.cab-meta')].map(e => e.textContent.trim()), btns: [...m.querySelectorAll('.cab-go, .cab-tell')].map(b => b.textContent.trim() || b.getAttribute('aria-label') || '') }; });
     C.check('today: a not-won emblem\'s sheet: kind and step, its name, the rule, a bar and "3 of 6 months", "+500 XP when you win it", and no way to a session',
       s2.t === 'Half Year' && s2.ghost && s2.kind === 'Commitment · Clay' && s2.rule === 'Six whole months since the first session.' && s2.bar === '50%' && s2.meta.join('|') === '3 of 6 months|+500 XP when you win it' && !s2.btns.length, JSON.stringify(s2));
-    await p.evaluate(() => history.back()); await p.waitForTimeout(350);
+    await back(p);
     // a session count: Open Next up when a plan day is next
     await tap(p, '#ach-body .cab-cell[data-k="mark:century:2"]');
     const s3 = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); return { t: m.querySelector('.readiness-title').textContent, meta: [...m.querySelectorAll('.cab-meta')].map(e => e.textContent.trim()), btn: (m.querySelector('.cab-go') || {}).textContent || (m.querySelector('.cab-go') || { getAttribute: () => '' }).getAttribute('aria-label'), day: typeof suggestedDayId === 'function' ? suggestedDayId() : null }; });
@@ -191,10 +206,10 @@ async function today(browser, C) {
     const s4 = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); const q = s => { const e = m.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; };
       return { kind: q('.cab-sh-kind'), t: q('.readiness-title'), p: q('.cab-sh-p'), meta: q('.cab-meta') }; });
     C.check('today: the level medal you are on: "Level 24", its name, when the next comes, and the XP to level 25', s4.kind === 'Level medal · 20 to 29' && s4.t === 'Level 24' && s4.p === 'Green glaze. Your medal now. The next one comes at level 30.' && /^[\d,]+ XP to level 25$/.test(s4.meta), JSON.stringify(s4));
-    await p.evaluate(() => history.back()); await p.waitForTimeout(300);
+    await back(p);
     await tap(p, '#ach-body .cab-cell[data-k="level:40"]');
     C.check('today: a medal you have not reached is a ghost that says when it is yours', (await T(p, '#hist-overlay .cab-sh-p')) === 'Glazed. Yours when you reach level 40.' && (await T(p, '#hist-overlay .readiness-title')) === 'Level 40', await T(p, '#hist-overlay .cab-sh-p'));
-    await p.evaluate(() => history.back()); await p.waitForTimeout(300);
+    await back(p);
     C.check('today: no page errors, nothing runs sideways', !p.errs.length && (await sideways(p)) <= 0, JSON.stringify([p.errs, await sideways(p)]));
     await ctx.close();
   }
@@ -218,7 +233,7 @@ async function today(browser, C) {
     C.check('seen: opening the cabinet marks everything on it as seen: the key holds all 34 won and the dot is gone', Object.keys(await seenKeys(p)).length === 31 && !(await dotOn(p)), JSON.stringify(Object.keys(await seenKeys(p)).length));
     await tap(p, '#ach-body .cab-cell[data-k="moving_up"]');
     C.check('seen: opening an emblem takes its dot', (await p.evaluate(() => !document.querySelector('#ach-body .cab-cell[data-k="moving_up"] .cab-dot'))) && (await p.evaluate(() => document.querySelectorAll('#ach-body .cab-cell .cab-dot').length)) === 2);
-    await p.evaluate(() => history.back()); await p.waitForTimeout(300);
+    await back(p);
     await goProgress(p);
     const d2 = await doorOf(p);
     C.check('seen: back on Progress there is nothing new, the door says so and the tab has no dot', d2.nw === '' && !(await dotOn(p)), JSON.stringify(d2));
@@ -231,7 +246,9 @@ async function today(browser, C) {
   {
     const { ctx, p } = await openMe(browser, {});
     await waitDoor(p);
-    const scr = await p.evaluate(() => { document.querySelector('#achievements-row-wrap .pg-row').click(); return new Promise(r => setTimeout(() => r((document.querySelector('.screen.active') || {}).id), 500)); });
+    await p.evaluate(() => document.querySelector('#achievements-row-wrap .pg-row').click());
+    await H.until(p, () => !!document.querySelector('#screen-achievements.active'), 3000);
+    const scr = await screenNow(p);
     C.check('today: a tap on the Achievements row opens the cabinet', scr === 'screen-achievements', scr);
     await ctx.close();
   }
@@ -240,10 +257,12 @@ async function today(browser, C) {
     const { ctx, p } = await openMe(browser, { seed: { aa_cab_filter: 'won' } });
     await waitDoor(p);
     await p.evaluate(() => goTo('habits'));
-    await p.waitForTimeout(500);
+    await H.until(p, () => !!document.querySelector('#screen-habits.active .hrow'), 3000);
     const has = await p.evaluate(() => !![...document.querySelectorAll('#screen-habits .hrow')].find(x => /From your habits/.test(x.textContent)));
     await p.evaluate(() => { localStorage.setItem('aa_cab_filter', 'won'); const b = [...document.querySelectorAll('#screen-habits .hrow')].find(x => /From your habits/.test(x.textContent)); if (b) b.click(); });
-    await p.waitForTimeout(700);
+    // the cabinet opens and scrolls to its Habits section
+    await H.until(p, () => { const sec = [...document.querySelectorAll('#screen-achievements.active #ach-body .cab-sec')].find(x => ((x.querySelector('.cab-t') || {}).textContent || '').trim() === 'Habits'); const t = sec && sec.getBoundingClientRect().top; return sec && t >= -2 && t < innerHeight * 0.5; }, 3000);
+    await H.settle(p);
     const sh = await p.evaluate(() => { const sec = [...document.querySelectorAll('#ach-body .cab-sec')].find(x => ((x.querySelector('.cab-t') || {}).textContent || '').trim() === 'Habits'); const r = sec && sec.getBoundingClientRect();
       return { screen: (document.querySelector('.screen.active') || {}).id, pressed: [...document.querySelectorAll('#ach-body .cab-chip[aria-pressed="true"]')].map(b => b.textContent).join(), sec: !!sec, top: r ? Math.round(r.top) : null, vh: innerHeight }; });
     C.check('habits: "From your habits" opens the cabinet on the Habits shelf: filter set to All, scrolled to the Habits section',
@@ -253,7 +272,8 @@ async function today(browser, C) {
   // no answer: no door, no page, nothing else changes
   {
     const { ctx, p } = await openMe(browser, { noAch: true });
-    await p.waitForTimeout(1500);
+    await H.until(p, () => (window.__STUB.calls || []).indexOf('rpc:get_achievements') >= 0, 8000);   // the question went (and got no answer)
+    await H.settle(p);
     await goProgress(p);
     const o = await p.evaluate(() => ({ door: !!document.querySelector('#achievements-row-wrap .pg-row'), card: !!document.querySelector('#career-card-wrap .pn-row'), medal: true }));
     C.check('today: no get_achievements answer: no Achievements door, no row for it under More (stage 4: Your numbers is three tiles that wait for a finished session, and the level lives in the cabinet)', !o.door, JSON.stringify(o));
@@ -286,16 +306,16 @@ async function staged(browser, C) {
   await tap(p, '#ach-body .cab-cell[data-k="sessions_3"]');
   const m0 = await p.evaluate(() => ({ meta: document.querySelector('#hist-overlay .cab-meta').textContent.trim(), t: document.querySelector('#hist-overlay .readiness-title').textContent }));
   C.check('stage: a back-filled one says "Won <the day it was done>" and no XP (xp_won is 0)', m0.t === '3 Sessions' && m0.meta === 'Won ' + dayT(s3.done_on), JSON.stringify(m0));
-  await p.evaluate(() => history.back()); await p.waitForTimeout(300);
+  await back(p);
   await tap(p, '#ach-body .cab-cell[data-k="held"]');
   const m1 = await p.evaluate(() => ({ meta: document.querySelector('#hist-overlay .cab-meta').textContent.trim(), times: (document.querySelector('#hist-overlay .cab-times') || {}).textContent }));
   C.check('stage: one won after the seed says "+100 XP" (xp_won) and "Won 11 times"', m1.meta === 'Won ' + dayT(by('held').day) + ' · +100 XP' && m1.times === 'Won 11 times', JSON.stringify(m1));
-  await p.evaluate(() => history.back()); await p.waitForTimeout(300);
+  await back(p);
   // a not-won new one: weeks, with the way to the session
   await tap(p, '#ach-body .cab-cell[data-k="months_4"]');
   const m2 = await p.evaluate(() => ({ kind: document.querySelector('#hist-overlay .cab-sh-kind').textContent, meta: [...document.querySelectorAll('#hist-overlay .cab-meta')].map(e => e.textContent.trim()), btn: (document.querySelector('#hist-overlay .cab-go') || {}).textContent || document.querySelector('#hist-overlay .cab-go').getAttribute('aria-label'), rule: document.querySelector('#hist-overlay .cab-sh-p').textContent }));
   C.check('stage: "4 Months in a Row": Consistency · Clay, "12 of 16 weeks", "+800 XP when you win it", Open Next up', m2.kind === 'Consistency · Clay' && m2.meta.join('|') === '12 of 16 weeks|+800 XP when you win it' && /^Open Next up: Day \d+$/.test(m2.btn) && m2.rule === '16 training weeks held in a row.', JSON.stringify(m2));
-  await p.evaluate(() => history.back()); await p.waitForTimeout(300);
+  await back(p);
   // an id the emblem map does not know goes into Trophies with the plain drawing
   await p.evaluate(() => { MOM_T.ach.items.push({ id: 'made_up_one', name: 'Made Up One', meaning: 'commitment', rule: 'Do the made-up thing.', caption: 'Made up.', xp: 120, size: 'win', day: '2026-10-01' }); renderAchievements(); });
   const u = await p.evaluate(() => { const c = document.querySelector('#ach-body .cab-cell[data-k="made_up_one"]'); return c ? { sec: c.closest('.cab-sec').querySelector('.cab-t').textContent, svg: !!c.querySelector('svg'), l: c.querySelector('.cab-l').textContent } : null; });
@@ -335,12 +355,11 @@ async function moments(browser, C, OUT) {
   {
     const prof = rwProfile(xpForLevel(24), { owned: { 'achievement:big_apple': TODAY }, badges: shelfRows(), achievements: [], moments: [R.mom('achievement:big_apple', 'milestone', true, 150, { kind: 'achievement', name: 'Big Apple', meaning: 'commitment', caption: 'You trained while New York played.', date: TODAY })] });
     const { ctx, p } = await openMe(browser, { stage: true, profile: prof, stub: { bell: JSON.parse(JSON.stringify(crewOn)) } });
-    await p.waitForSelector('.hl-moment', { timeout: 8000 }).catch(() => {});
-    await p.waitForTimeout(1400);
+    await momentIn(p);
     const h = await heroOf(p);
     C.check('moment: an achievement\'s emblem is the hero (no big number, no small card), its kind, its name, its line, Amir\'s words, Share it',
       !!h && h.has && h.em && !h.num && !h.card && h.eb === 'Commitment' && h.t === 'Big Apple' && h.sub === 'You trained while New York played.' && h.words === 'That took weeks. It stays yours.' && h.btns[0] === 'Share it', JSON.stringify(h));
-    await p.waitForFunction(() => { const b = document.querySelector('.hl-m-crew'); return !!b && !b.hidden; }, null, { timeout: 8000 }).catch(() => {});
+    await bellNow(p); await H.until(p, () => { const b = document.querySelector('.hl-m-crew'); return !!b && !b.hidden; }, 8000);   // Tell the crew shows once the Bell has answered
     C.check('moment: Tell the crew is still offered, with its line', (await p.evaluate(() => (document.querySelector('.hl-m-crew') || {}).dataset.line)) === 'Just won Big Apple. You trained while New York played.');
     await p.screenshot({ path: path.join(OUT, 'moment-achievement-390.png') }).catch(() => {});
     // Share it opens the achievement card with the emblem in it
@@ -355,10 +374,9 @@ async function moments(browser, C, OUT) {
     const m1 = R.mom('badge:held_weeks:3', 'milestone', true, 600, R.badgeSpec('Hold Serve', 'consistency', 'emerald', 3, 12, '12 weeks in a row. You keep showing up.', at(-1)));
     const prof = rwProfile(xpForLevel(24), { moments: [m1], owned: { 'badge:held_weeks:3': at(0) }, badges: shelfRows(), achievements: [] });
     const { ctx, p } = await openMe(browser, { profile: prof });
-    await p.waitForSelector('.hl-moment', { timeout: 8000 }).catch(() => {});
-    await p.waitForTimeout(1200);
+    await momentIn(p);   // the bar closes itself after 3 s: tap it soon, never after a sleep
     C.check('moment: a mark\'s next tier is a small bar at the top (round 8), not the full screen', await p.evaluate(() => !!document.querySelector('.hl-moment.is-bar .hl-m-bar') && !document.querySelector('.hl-m-hero')));
-    await tap(p, '.hl-m-bar'); await p.waitForTimeout(500);
+    await tap(p, '.hl-m-bar'); await H.until(p, () => !!document.querySelector('.hl-moment:not(.is-bar) .hl-m-title'), 3000); await H.settle(p);
     const h = await heroOf(p);
     C.check('moment: a mark\'s tier shows its emblem, "12 weeks in a row", the next mark, Amir\'s line, Share the card; the number is in the emblem, so no big number',
       !!h && h.has && h.em && !h.num && !h.card && h.eb === 'A new mark' && h.t === '12 weeks in a row' && h.words === 'Every session, 12 weeks running. Keep it boring.' && h.btns[0] === 'Share the card', JSON.stringify(h));
@@ -368,13 +386,12 @@ async function moments(browser, C, OUT) {
   {
     const lowerXp = xpForLevel(29), upperXp = xpForLevel(30);
     const { ctx, p } = await openMe(browser, { profile: rwProfile(lowerXp, { badges: shelfRows(), achievements: [] }), stub: { bell: JSON.parse(JSON.stringify(crewOn)) } });
-    await p.waitForTimeout(1500);
-    C.check('level: the first look on a phone opens no moment and only notes the medal it is on (level 29: the 20s)', !(await p.$('.hl-moment')) && JSON.stringify(await p.evaluate(id => Object.keys(JSON.parse(localStorage.getItem(id + '_lvseen') || '{}')), H.ID)) === '["20"]');
+    await firstLook(p);
+    C.check('level: the first look on a phone opens no moment and only notes the medal it is on (level 29: the 20s)', (await noMoment(p)) && JSON.stringify(await p.evaluate(id => Object.keys(JSON.parse(localStorage.getItem(id + '_lvseen') || '{}')), H.ID)) === '["20"]');
     // 29 → 30: a new medal
     await p.evaluate(s => { const c = JSON.parse(localStorage.getItem('__stubcfg')); c.profile = JSON.parse(s); localStorage.setItem('__stubcfg', JSON.stringify(c)); window.__STUB.profile = c.profile; }, JSON.stringify(rwProfile(upperXp, { badges: shelfRows(), achievements: [] })));
-    await p.evaluate(() => refreshCareer());
-    await p.waitForSelector('.hl-moment', { timeout: 6000 }).catch(() => {});
-    await p.waitForTimeout(1300);
+    await p.evaluate(() => refreshCareer());   // async: evaluate waits for the answer, and the moment is decided in it
+    await momentIn(p, 6000);
     const h = await heroOf(p);
     C.check('level: crossing 30 opens the full-screen moment with the medal: "Level up · a new medal", "Level 30", the decade\'s name, from 30 to 39, when the next comes; Share it and Tell the crew',
       !!h && h.has && h.em && !h.card && h.eb === 'Level up · a new medal' && h.t === 'Level 30' && h.sub === 'Terracotta, from 30 to 39. The next medal comes at 40.' && h.btns.join('|') === 'Share it|Tell the crew|Not now' && !h.words, JSON.stringify(h));
@@ -383,22 +400,22 @@ async function moments(browser, C, OUT) {
     await p.screenshot({ path: path.join(OUT, 'moment-level-390.png') }).catch(() => {});
     await tap(p, '.hl-m-go');
     C.check('level: Share it is the level card in the share sheet', await p.evaluate(() => !!document.querySelector('#hist-overlay.visible .hl-prev')) && !(await p.$('.hl-moment')));
-    await p.evaluate(() => history.back()); await p.waitForTimeout(300);
+    await back(p);
     // and not again
-    await p.evaluate(() => refreshCareer()); await p.waitForTimeout(900);
-    C.check('level: not again, and a level between (31) opens nothing', !(await p.$('.hl-moment')));
+    await p.evaluate(() => refreshCareer());
+    C.check('level: not again, and a level between (31) opens nothing', await noMoment(p));
     await p.evaluate(s => { window.__STUB.profile = JSON.parse(s); }, JSON.stringify(rwProfile(xpForLevel(31), { badges: shelfRows(), achievements: [] })));
-    await p.evaluate(() => refreshCareer()); await p.waitForTimeout(900);
-    C.check('level: level 31 on the same medal is no moment', !(await p.$('.hl-moment')) && !p.errs.length, JSON.stringify(p.errs));
+    await p.evaluate(() => refreshCareer());
+    C.check('level: level 31 on the same medal is no moment', (await noMoment(p)) && !p.errs.length, JSON.stringify(p.errs));
     await ctx.close();
   }
   // a new athlete: level 9 → 10 is a moment, and the first look at level 1 to 9 notes the chalk medal
   {
     const { ctx, p } = await openMe(browser, { profile: rwProfile(xpForLevel(9), { badges: [], achievements: [] }) });
-    await p.waitForTimeout(1200);
+    await firstLook(p);
     await p.evaluate(s => { window.__STUB.profile = JSON.parse(s); }, JSON.stringify(rwProfile(xpForLevel(10), { badges: [], achievements: [] })));
     await p.evaluate(() => refreshCareer());
-    await p.waitForSelector('.hl-moment', { timeout: 6000 }).catch(() => {});
+    await momentIn(p, 6000);
     const h = await heroOf(p);
     C.check('level: a new athlete reaching 10 gets the Slate medal: "Level 10", "Slate, from 10 to 19. The next medal comes at 20."', !!h && h.t === 'Level 10' && h.sub === 'Slate, from 10 to 19. The next medal comes at 20.', JSON.stringify(h));
     await ctx.close();
@@ -406,8 +423,8 @@ async function moments(browser, C, OUT) {
   // never in the demo or the coach's preview; never over another moment
   for (const [name, query] of [['demo', '?client=demo'], ['coach preview', '?client=rel01_athlete&preview=1']]) {
     const { ctx, p } = await openMe(browser, { query: undefined, opts: { query }, profile: rwProfile(xpForLevel(30), { badges: [], achievements: [] }) });
-    await p.waitForTimeout(1500);
-    C.check(`level: ${name}: no moment`, !(await p.$('.hl-moment')));
+    await H.settle(p);   // the demo and the preview never ask for the profile (refreshCareer returns at once)
+    C.check(`level: ${name}: no moment`, await noMoment(p));
     await ctx.close();
   }
 }
@@ -440,8 +457,8 @@ function samPage() {
 async function player(browser, C, OUT) {
   const mk = o => openMe(browser, Object.assign({ stage: true, stub: { bell: bellFx(), crewPages: { [ck(7)]: samPage() } } }, o || {}));
   const { ctx, p } = await mk();
-  await p.waitForFunction(() => !!document.querySelector('#global-tabs .nav-item[data-tab="crew"]'), null, { timeout: 8000 }).catch(() => {});
-  await p.evaluate(k => openPlayer(k), ck(7)); await p.waitForTimeout(700);
+  await crewTab(p);
+  await toPlayer(p, ck(7));
   const g = await p.evaluate(() => ({ medal: !!document.querySelector('#crewplayer-body .pl-lvm svg'), chip: !!document.querySelector('#crewplayer-body .pl-lv'), medalLab: (document.querySelector('#crewplayer-body .pl-lvm') || {}).getAttribute && document.querySelector('#crewplayer-body .pl-lvm').getAttribute('aria-label'),
     secs: [...document.querySelectorAll('#crewplayer-body .prog-sec')].map(e => e.textContent.replace(/\s+/g, ' ').trim()), cells: [...document.querySelectorAll('#crewplayer-body .cab-cell')].map(c => ({ l: c.querySelector('.cab-l').textContent, s: (c.querySelector('.cab-s') || {}).textContent, btn: c.tagName === 'BUTTON', faces: c.querySelectorAll('.pl-stk > *').length, more: (c.querySelector('.pl-mo') || {}).textContent })),
     all: (document.querySelector('#crewplayer-body .cab-all') || {}).textContent, ghosts: document.querySelectorAll('#crewplayer-body .cab-cell svg').length && [...document.querySelectorAll('#crewplayer-body .cab-cell svg')].filter(s => s.innerHTML.indexOf('var(--ghost') >= 0).length, side: document.documentElement.scrollWidth - innerWidth }));
@@ -453,7 +470,7 @@ async function player(browser, C, OUT) {
   C.check('player: nothing on the page says who cheered a trophy', !(await p.evaluate(() => /every cheer|Cheered by/.test(document.getElementById('crewplayer-body').textContent))));
   C.check('player: only what they have won: every emblem is in colour, none is a ghost', g.ghosts === 0 && g.side <= 0, JSON.stringify([g.ghosts, g.side]));
   await p.screenshot({ path: path.join(OUT, 'player-top-390.png') }).catch(() => {});
-  await p.evaluate(() => { const e = document.querySelector('#crewplayer-body .cab-trh'); window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 90); }); await p.waitForTimeout(250);
+  await p.evaluate(() => { const e = document.querySelector('#crewplayer-body .cab-trh'); window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 90); }); await H.settle(p);
   await p.screenshot({ path: path.join(OUT, 'player-trophies-390.png') }).catch(() => {});
   // a trophy opens what it is: its emblem, its name, what it asks for, and who won it when (no Share, no Tell the crew: those are the winner's)
   await tap(p, '#crewplayer-body .cab-cell');
@@ -461,9 +478,9 @@ async function player(browser, C, OUT) {
     rule: (m.querySelector('.cab-sh-p') || {}).textContent || '', meta: (m.querySelector('.cab-meta') || {}).textContent || '', btns: m.querySelectorAll('.cab-go, .cab-tell').length }; });
   C.check('player: a trophy opens what it is: Night Owl, its emblem, its rule, "Won by Sam" and the day, and no Share or Tell the crew',
     (await sheetOpen(p)) && ts.t === 'Night Owl' && ts.em && /after 9 at night/.test(ts.rule) && /^Won by Sam · \d+ [A-Z][a-z]{2}$/.test(ts.meta) && ts.btns === 0, JSON.stringify(ts));
-  await p.evaluate(() => history.back()); await p.waitForTimeout(300);
+  await back(p);
   // stage105: the 50 sessions step opens as what it is, a mark's step, the way an achievement does
-  await p.evaluate(() => document.querySelector('#crewplayer-body .cab-cell[data-aid="badge:century:2"]').click()); await p.waitForTimeout(300);
+  await tap(p, '#crewplayer-body .cab-cell[data-aid="badge:century:2"]');
   const ms = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); return { t: (m.querySelector('.readiness-title') || {}).textContent, em: !!m.querySelector('.cab-sh-em svg'),
     kind: (m.querySelector('.cab-sh-kind') || {}).textContent || '', rule: (m.querySelector('.cab-sh-p') || {}).textContent || '', meta: (m.querySelector('.cab-meta') || {}).textContent || '', btns: m.querySelectorAll('.cab-go, .cab-tell').length }; });
   C.check('player: the 50 sessions step opens: its emblem, "Commitment", "Finish 50 sessions with Amir.", "Won by Sam", and no Share or Tell the crew',
@@ -475,26 +492,26 @@ async function player(browser, C, OUT) {
   C.check('player: All › is their whole shelf: "Sam\'s trophies", 17 won, the level medals first (1, 10, 20), then Sessions, Streaks, Habits… won only, no ghosts',
     a.t === 'Sam\'s trophies' && a.sub === '17 won so far.' && a.keys[0] === 'Level medals' && a.medals === 3 && a.cells === 17 && a.ghosts === 0 && a.keys.length >= 5, JSON.stringify(a));
   await p.screenshot({ path: path.join(OUT, 'player-all-390.png') }).catch(() => {});
-  await p.evaluate(() => history.back()); await p.waitForTimeout(300);
+  await back(p);
   // their own switches decide: achievements off, level off
   const off = await openMe(browser, { stage: true, stub: { bell: bellFx(), crewPages: { [ck(7)]: Object.assign(samPage(), { achievements: [], lv: null }) } } });
-  await off.p.waitForFunction(() => !!document.querySelector('#global-tabs .nav-item[data-tab="crew"]'), null, { timeout: 8000 }).catch(() => {});
-  await off.p.evaluate(k => openPlayer(k), ck(7)); await off.p.waitForTimeout(700);
+  await crewTab(off.p);
+  await toPlayer(off.p, ck(7));
   const o2 = await off.p.evaluate(() => ({ trophies: !!document.querySelector('#crewplayer-body .cab-trh'), medal: !!document.querySelector('#crewplayer-body .pl-lvm') }));
   C.check('player: what they switched off is not there: no Trophies, no medal', !o2.trophies && !o2.medal, JSON.stringify(o2));
   await off.ctx.close();
   // your own page: the medal, Trophies, and "Only you" on what the crew cannot see
   const own = await mk({ stub: { bell: Object.assign(bellFx(), { me: Object.assign(bellFx().me, { kinds: { level: false, achievement: false } }) }), crewPages: { me: Object.assign(samPage(), { kinds: { level: false, achievement: false } }) } } });
-  await own.p.waitForFunction(() => !!document.querySelector('#global-tabs .nav-item[data-tab="crew"]'), null, { timeout: 8000 }).catch(() => {});
-  await own.p.evaluate(() => openPlayer('me')); await own.p.waitForTimeout(700);
+  await crewTab(own.p);
+  await toPlayer(own.p, 'me');
   const o3 = await own.p.evaluate(() => ({ secs: [...document.querySelectorAll('#crewplayer-body .prog-sec')].map(e => e.textContent.replace(/\s+/g, ' ').trim()), lvl: (document.querySelector('#crewplayer-body .pl-lvl') || {}).textContent, medal: !!document.querySelector('#crewplayer-body .pl-lvm svg') }));
   C.check('player: on your own page a switched-off level and achievements still show, each marked Only you', o3.medal && /Level medal\s*Only you/.test(o3.lvl || '') && o3.secs.some(s => /^Trophies · \d+\s*Only you$/.test(s)), JSON.stringify(o3));
   await own.ctx.close();
   // 320 px and dark
   for (const dark of [false, true]) {
     const x = await mk({ w: 320, opts: { dark } });
-    await x.p.waitForFunction(() => !!document.querySelector('#global-tabs .nav-item[data-tab="crew"]'), null, { timeout: 8000 }).catch(() => {});
-    await x.p.evaluate(k => openPlayer(k), ck(7)); await x.p.waitForTimeout(700);
+    await crewTab(x.p);
+    await toPlayer(x.p, ck(7));
     const f = await x.p.evaluate(() => ({ side: document.documentElement.scrollWidth - innerWidth, right: Math.max(...[...document.querySelectorAll('#crewplayer-body .cab-cell')].map(c => c.getBoundingClientRect().right)) }));
     C.check(`player: 320px${dark ? ' dark' : ''}: Trophies fit, no sideways scroll`, f.side <= 0 && f.right <= 320, JSON.stringify(f));
     await x.ctx.close();
@@ -503,26 +520,26 @@ async function player(browser, C, OUT) {
   // the cabinet's own emblem as its badge, so the 2026-10-25 line "we dont need the medal of it on the crew screen" no longer holds; the achievement's and the mark's
   // badge is still the button that opens what it is, and a level card's badge is a picture with no button. (scripts/headless/crew.js, section 21, checks the cards in full.)
   const bl = await mk();
-  await bl.p.waitForFunction(() => !!document.querySelector('#global-tabs .nav-item[data-tab="crew"]'), null, { timeout: 8000 }).catch(() => {});
-  await bl.p.evaluate(() => goTo('crew')); await bl.p.waitForTimeout(800);
+  await crewTab(bl.p);
+  await bl.p.evaluate(() => goTo('crew')); await H.until(bl.p, () => document.querySelectorAll('#crew-body .cr-line').length >= 3, 5000); await H.settle(bl.p);
   const b = await bl.p.evaluate(() => [...document.querySelectorAll('#crew-body .cr-line')].map(l => ({ t: (l.querySelector('.cr-mcbig') || {}).textContent || '', card: l.classList.contains('cr-mc'), svg: !!l.querySelector('.cr-mcb svg.aae'), link: !!l.querySelector('button.cr-mcb') })));
   C.check('crew: every moment is a card with an emblem for its badge; the achievement and the mark badges are buttons, a level card\'s is not', b.length === 3 && b.every(x => x.card && x.svg) && b[0].link && b[1].link && !b[2].link, JSON.stringify(b));
   await bl.p.screenshot({ path: path.join(OUT, 'crew-line-390.png') }).catch(() => {});
   for (const [i, want] of [[0, 'an achievement'], [1, 'a mark']]) {
-    await bl.p.evaluate(n => document.querySelectorAll('#crew-body .cr-line')[n].querySelector('button.cr-mcb').click(), i); await bl.p.waitForTimeout(300);
+    await bl.p.evaluate(n => document.querySelectorAll('#crew-body .cr-line')[n].querySelector('button.cr-mcb').click(), i); await H.until(bl.p, () => document.getElementById('hist-overlay').classList.contains('visible'), 2000); await H.settle(bl.p);
     const s = await bl.p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); return { open: document.getElementById('hist-overlay').classList.contains('visible'), em: !!m.querySelector('.cab-sh-em svg'), t: (m.querySelector('.readiness-title') || {}).textContent || '', meta: (m.querySelector('.cab-meta') || {}).textContent || '' }; });
     C.check(`crew: tapping ${want}'s badge on a card opens what it is, with its emblem, name and who won it`, s.open && s.em && !!s.t && (/^Won by /.test(s.meta) || /^Won /.test(s.meta)), JSON.stringify(s));
-    await bl.p.evaluate(() => history.back()); await bl.p.waitForTimeout(300);
+    await back(bl.p);
   }
   // the emblem's sheet offers Tell the crew (one plain line, sent on the tap) while the athlete can post
   await bl.p.evaluate(() => goTo('achievements'));
-  await bl.p.waitForFunction(() => !!document.querySelector('#ach-body .cab-grid'), null, { timeout: 8000 }).catch(() => {});
+  await H.until(bl.p, () => !!document.querySelector('#ach-body .cab-grid'), 8000);
   await tap(bl.p, '#ach-body .cab-cell[data-k="held"]');
   const tc = await bl.p.evaluate(() => { const b = document.querySelector('#hist-overlay .cab-tell'); return b ? { t: b.textContent.trim(), line: b.dataset.line } : null; });
   C.check('sheet: with the crew on, a won emblem offers Tell the crew with its one line, and nothing is posted before the tap', !!tc && tc.t === 'Tell the crew' && tc.line === 'Just won Held. Your first held week. Every session, on your days.' && (await calls(bl.p, 'crew_post')).length === 0, JSON.stringify(tc));
-  await tap(bl.p, '#hist-overlay .cab-tell'); await bl.p.waitForTimeout(600);
+  await tap(bl.p, '#hist-overlay .cab-tell'); await H.until(bl.p, () => /crew knows/i.test((document.querySelector('#hist-overlay .cab-tell') || {}).textContent || ''), 3000);
   C.check('sheet: the tap puts that line on the Bell as a plain post and the button says so', (await calls(bl.p, 'crew_post')).length === 1 && /crew knows/i.test(await T(bl.p, '#hist-overlay .cab-tell')), await T(bl.p, '#hist-overlay .cab-tell'));
-  await bl.p.evaluate(() => history.back()); await bl.p.waitForTimeout(300);
+  await back(bl.p);
   C.check('crew: no page errors', !bl.p.errs.length, JSON.stringify(bl.p.errs));
   await bl.ctx.close();
   C.check('player: no page errors', !p.errs.length, JSON.stringify(p.errs));
@@ -566,7 +583,9 @@ async function shareCard(browser, C, OUT) {
 async function finish(browser, C) {
   const { toReady } = R;
   const saves = p => calls(p, 'save_session');
-  const finishIt = async p => { await toReady(p); await p.evaluate(() => document.querySelector('#confirm-1 .complete-rpe-btn[data-rpe="7"]').click()); await p.evaluate(() => finishTap('1', document.querySelector('#confirm-1 .confirm-btn'))); await p.waitForTimeout(1600); };
+  const finishIt = async p => { await toReady(p); await p.evaluate(() => document.querySelector('#confirm-1 .complete-rpe-btn[data-rpe="7"]').click()); await p.evaluate(() => finishTap('1', document.querySelector('#confirm-1 .confirm-btn'))); await H.until(p, () => (window.__STUB.params || []).some(x => x[0] === 'save_session'), 5000); };
+  // recordSessionToCloud is async and evaluate waits for it; then the new save_session call is in the stub's list
+  const resave = async p => { const n = (await saves(p)).length; await p.evaluate(() => recordSessionToCloud('1')); await H.until(p, n => (window.__STUB.params || []).filter(x => x[0] === 'save_session').length > n, 3000, n); };
   const { ctx, p } = await openMe(browser, {});
   const t0 = new Date();
   await finishIt(p);
@@ -577,23 +596,23 @@ async function finish(browser, C) {
   // a later rating or note re-saves the same session: the same time, however late
   const fin0 = last.p_session.fin;
   await p.evaluate(() => { const t = loadTimer('1'); t.sessionEnd = Date.now() + 3 * 3600000; saveTimer('1', t); });   // the clock says something else now: the stamp must hold
-  await p.evaluate(() => recordSessionToCloud('1')); await p.waitForTimeout(800);
+  await resave(p);
   const s2 = await saves(p);
   C.check('fin: a re-save (a later rating, note or replay) says the same time and never "now"', s2.length > s1.length && s2[s2.length - 1].p_session.fin === fin0, JSON.stringify([fin0, s2[s2.length - 1].p_session.fin]));
   // a clock from before this stamp existed: its sessionEnd is read
   await p.evaluate(() => { const t = loadTimer('1'); delete t.fin; t.sessionEnd = new Date(2026, 9, 20, 6, 45).getTime(); saveTimer('1', t); });
-  await p.evaluate(() => recordSessionToCloud('1')); await p.waitForTimeout(800);
+  await resave(p);
   const s3 = await saves(p);
   C.check('fin: a timer from before reads its sessionEnd ("06:45")', s3[s3.length - 1].p_session.fin === '06:45', s3[s3.length - 1].p_session.fin);
   // unknown: no clock, or Done never pressed: the key is left out, and the save still goes
   await p.evaluate(() => { localStorage.removeItem(timerKey('1')); });
   await p.evaluate(() => { const q = _csqLoad().filter(e => false); _csqSave(q); });   // an empty queue: nothing to carry from
-  await p.evaluate(() => recordSessionToCloud('1')); await p.waitForTimeout(800);
+  await resave(p);
   const s4 = await saves(p), q4 = await p.evaluate(id => JSON.parse(localStorage.getItem(id + '_csq') || '[]'), H.ID);
   C.check('fin: no clock, no time: the key is left out and the save still goes', s4.length > s3.length && !('fin' in s4[s4.length - 1].p_session) && Array.isArray(q4), JSON.stringify(s4[s4.length - 1].p_session).slice(0, 80));
   // the queue carries it: an earlier version of the same session still waiting says it
   await p.evaluate(() => { const q = _csqLoad(); q.push({ p_athlete_id: ATHLETE_ID, p_day: 1, p_completed_on: sessionDateFor('1'), p_session: { status: 'x', fin: '05:55' }, _q: 'k1' }); _csqSave(q); });
-  await p.evaluate(() => recordSessionToCloud('1')); await p.waitForTimeout(800);
+  await resave(p);
   const s5 = await saves(p);
   C.check('fin: a session still waiting in the queue keeps the time it was queued with when the clock has gone', s5[s5.length - 1].p_session.fin === '05:55', s5[s5.length - 1].p_session.fin);
   // a save never fails because of it: an old server answers the same call
@@ -611,43 +630,43 @@ async function pictures(browser, C, OUT) {
     await waitDoor(p);
     await goCab(p);
     const y = t => p.evaluate(t => { const e = [...document.querySelectorAll('#ach-body .cab-t')].find(x => x.textContent === t); return e ? Math.round(e.getBoundingClientRect().top + scrollY) : 0; }, t);
-    const at0 = async (name, yy) => { await p.evaluate(v => window.scrollTo(0, v), yy); await p.waitForTimeout(250); await p.screenshot({ path: path.join(OUT, `${name}-${tag}.png`) }); };
+    const at0 = async (name, yy) => { await p.evaluate(v => window.scrollTo(0, v), yy); await H.settle(p); await p.screenshot({ path: path.join(OUT, `${name}-${tag}.png`) }); };
     await at0('cabinet-top', 0);
     await at0('cabinet-levels', (await y('Level 24')) - 24);
     await at0('cabinet-streaks', (await y('Streaks')) - 24);
     await at0('cabinet-habits', (await y('Habits')) - 24);
     await p.evaluate(() => window.scrollTo(0, 0));
-    await tap(p, '#ach-body .cab-cell[data-k="held"]'); await p.waitForTimeout(300);
+    await tap(p, '#ach-body .cab-cell[data-k="held"]');
     await p.screenshot({ path: path.join(OUT, `sheet-won-${tag}.png`) });
-    await p.evaluate(() => history.back()); await p.waitForTimeout(300);
-    await tap(p, '#ach-body .cab-cell[data-k="months_4"]'); await p.waitForTimeout(300);
+    await back(p);
+    await tap(p, '#ach-body .cab-cell[data-k="months_4"]');
     await p.screenshot({ path: path.join(OUT, `sheet-notwon-${tag}.png`) });
-    await p.evaluate(() => history.back()); await p.waitForTimeout(300);
-    await p.evaluate(k => openPlayer(k), ck(7)); await p.waitForTimeout(800);
-    await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(250);
+    await back(p);
+    await toPlayer(p, ck(7));
+    await p.evaluate(() => window.scrollTo(0, 0)); await H.settle(p);
     await p.screenshot({ path: path.join(OUT, `player-face-${tag}.png`) });
-    await p.evaluate(() => { const e = document.querySelector('#crewplayer-body .cab-trh'); window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 96); }); await p.waitForTimeout(250);
+    await p.evaluate(() => { const e = document.querySelector('#crewplayer-body .cab-trh'); window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 96); }); await H.settle(p);
     await p.screenshot({ path: path.join(OUT, `player-trophies-${tag}.png`) });
     C.check(`pictures ${tag}: no page errors`, !p.errs.length, JSON.stringify(p.errs));
     await ctx.close();
     // the level moment
     const lo = rwProfile(xpForLevel(29), { badges: shelfRows(), achievements: [] }), hi = rwProfile(xpForLevel(30), { badges: shelfRows(), achievements: [] });
     const m = await openMe(browser, { profile: lo, opts: { dark }, stub: { bell: bellFx() } });
-    await m.p.waitForTimeout(1200);
+    await firstLook(m.p);
     await m.p.evaluate(s => { window.__STUB.profile = JSON.parse(s); }, JSON.stringify(hi));
     await m.p.evaluate(() => refreshCareer());
-    await m.p.waitForSelector('.hl-moment', { timeout: 6000 }).catch(() => {});
-    await m.p.waitForTimeout(1500);
+    await momentIn(m.p, 6000);
+    await bellNow(m.p); await H.until(m.p, () => { const b = document.querySelector('.hl-m-crew'); return !b || !b.hidden; }, 3000); await H.settle(m.p);   // the picture shows Tell the crew, as a phone would by now
     await m.p.screenshot({ path: path.join(OUT, `moment-level-${tag}.png`) });
     await m.ctx.close();
     // the first medal after the chalk one: level 10, the Slate medal
     const n9 = rwProfile(xpForLevel(9), { badges: [], achievements: [] }), n10 = rwProfile(xpForLevel(10), { badges: [], achievements: [] });
     const t = await openMe(browser, { profile: n9, opts: { dark }, stub: { bell: bellFx() } });
-    await t.p.waitForTimeout(1200);
+    await firstLook(t.p);
     await t.p.evaluate(s => { window.__STUB.profile = JSON.parse(s); }, JSON.stringify(n10));
     await t.p.evaluate(() => refreshCareer());
-    await t.p.waitForSelector('.hl-moment', { timeout: 6000 }).catch(() => {});
-    await t.p.waitForTimeout(1500);
+    await momentIn(t.p, 6000);
+    await bellNow(t.p); await H.until(t.p, () => { const b = document.querySelector('.hl-m-crew'); return !b || !b.hidden; }, 3000); await H.settle(t.p);   // the picture shows Tell the crew, as a phone would by now
     await t.p.screenshot({ path: path.join(OUT, `moment-level10-${tag}.png`) });
     await t.ctx.close();
   }
@@ -683,24 +702,21 @@ async function honours(browser, C, OUT) {
   C.check('honours: its sheet says Honour and the month, the name, what was done, and Share it', s.open && /^Honour · \w+ \d{4}$/.test(s.kind) && s.t === 'Most improved' && s.p === '+27.1% on Barbell Back Squat.' && s.btn === 'Share it' && s.hon, JSON.stringify(s));
   await tap(p, '#hist-overlay .cab-go');
   C.check('honours: Share it opens the honour card in the share sheet', await p.evaluate(() => !!document.querySelector('#hist-overlay.visible .hl-prev')));
-  await p.evaluate(() => cabSetFilter('todo')); await p.waitForTimeout(250);
+  await p.evaluate(() => cabSetFilter('todo')); await H.settle(p);
   C.check('honours: the To win filter has no honours shelf', !(await p.$('#ach-body .cab-hon')));
   C.check('honours: no page errors', !p.errs.length, JSON.stringify(p.errs));
   await ctx.close();
 }
 async function main() {
   const C = H.checker(), OUT = H.outDir(), browser = await H.launch();
+  // The sections share nothing (each opens its own phones), so three run at a time; each writes its checks to its own list, and the lists are
+  // replayed in the sections' order, so the report reads the same on every run.
+  const parts = [today, staged, moments, player, shareCard, finish, narrow, honours, pictures].map(fn => ({ fn, out: [] }));
   try {
-    await today(browser, C);
-    await staged(browser, C);
-    await moments(browser, C, OUT);
-    await player(browser, C, OUT);
-    await shareCard(browser, C, OUT);
-    await finish(browser, C);
-    await narrow(browser, C);
-    await honours(browser, C, OUT);
-    await pictures(browser, C, OUT);
-  } finally { await browser.close(); }
+    let next = 0;
+    const lane = async () => { while (next < parts.length) { const x = parts[next++]; await x.fn(browser, { check: (...a) => x.out.push(a) }, OUT); } };
+    await Promise.all([lane(), lane(), lane()]);
+  } finally { parts.forEach(x => x.out.forEach(a => C.check(...a))); await browser.close(); }
   process.exitCode = C.report() ? 1 : 0;
 }
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });

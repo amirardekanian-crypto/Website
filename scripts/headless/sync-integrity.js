@@ -31,10 +31,10 @@ const NOTE = 'left knee pinched on set 2';
 
 // A page that is changing under the test (fileUnfinished() reloads it once) throws on evaluate; wait and try again.
 async function ev(p, fn, arg) {
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 30; i++) {
     try { return await p.evaluate(fn, arg); } catch (e) {
       if (!/context|navigat|destroyed/i.test(String(e.message))) throw e;
-      await p.waitForTimeout(500);
+      await new Promise(r => setTimeout(r, 100));   // a retry pause while the new page comes up, not a wait for the app
     }
   }
   return p.evaluate(fn, arg);
@@ -48,8 +48,9 @@ const squatOf = rec => ((rec && rec.p_session && rec.p_session.log) || []).find(
 
 async function waitLoaded(p) {
   await p.waitForFunction(() => document.getElementById('loading') && document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 });
-  await p.waitForTimeout(400);
 }
+const nCalls = (p, rpc) => ev(p, n => (window.__STUB.calls || []).filter(c => c === 'rpc:' + n).length, rpc);
+const calledAgain = (p, rpc, n0, max) => H.until(p, ([n, k]) => (window.__STUB.calls || []).filter(c => c === 'rpc:' + n).length > k, max || 5000, [rpc, n0]);
 async function reload(p) { await p.reload({ waitUntil: 'domcontentloaded' }); await waitLoaded(p); }
 // The stub's config lives in localStorage; change it, then open the app again.
 async function reopen(p, change) {
@@ -57,9 +58,13 @@ async function reopen(p, change) {
   await reload(p);
 }
 // The pull runs behind the first paint on a returning phone: wait for it to be asked, then for what follows it.
-async function pulled(p, extra) {
-  try { await p.waitForFunction(() => (window.__STUB.calls || []).includes('rpc:get_progress'), null, { timeout: 15000 }); } catch (e) { /* the check below says what is wrong */ }
-  await p.waitForTimeout(extra || 2200);
+// Then the pull is over (_resumeSync() done, uploads no longer held), and the push that follows it has gone: it is sent at
+// once after a held pull, or by the app's own 1.5 s debounce (_pushSnapshot()), so up to 2 s is allowed for it.
+async function pulled(p) {
+  await H.until(p, () => (window.__STUB.calls || []).includes('rpc:get_progress'), 15000);   // the check below says what is wrong
+  await H.until(p, () => !_sbHold && !_resuming, 8000);
+  await H.until(p, () => { const c = window.__STUB.calls || []; return c.lastIndexOf('rpc:save_progress') > c.lastIndexOf('rpc:get_progress'); }, 2000);
+  await H.settle(p);
 }
 // Move the page's clock (the app reads `new Date()` and Date.now()) to a moment in the future, from now on.
 function shiftClock(p, ms) {
@@ -98,8 +103,8 @@ const hoursAgo = h => new Date(Date.now() - h * 3600e3).toISOString();
       _touched_d1: yest.toDateString(),
       _snote_Barbell_Back_Squat: { d: ymd(yest), v: NOTE },
     } });
-    try { await p.waitForFunction(id => JSON.parse(localStorage.getItem(id + '_csq') || '[]').length > 0, ID, { timeout: 8000 }); } catch (e) { /* nothing was filed: the check says so */ }
-    await p.waitForTimeout(400);
+    // fileUnfinished() files it and opens the page again before the loading screen goes, so this is the new page already.
+    await H.until(p, id => JSON.parse(localStorage.getItem(id + '_csq') || '[]').length > 0, 8000, ID);   // nothing was filed: the check says so
     const rec = (await queue(p)).find(x => x.p_day === 1);
     t.check('1a. the unfinished day is filed at the next open', !!rec, JSON.stringify((await queue(p)).map(x => [x.p_day, x.p_completed_on])));
     t.check('1a. …under the day it was trained', rec && rec.p_completed_on === ymd(yest), rec && rec.p_completed_on);
@@ -112,13 +117,13 @@ const hoursAgo = h => new Date(Date.now() - h * 3600e3).toISOString();
     const { ctx, p } = await H.openProgram(browser);
     await p.evaluate(([id, note]) => localStorage.setItem(id + '_snote_Barbell_Back_Squat', JSON.stringify({ d: ceilingToday(), v: note })), [ID, NOTE]);
     await finishDay1(p);
-    await p.waitForTimeout(500);
+    await calledAgain(p, 'save_session', 0);
     const first = await saves(p);
     t.check('1b. at Done the record carries the note', first.length >= 1 && (squatOf(first[first.length - 1]) || {}).note === NOTE, JSON.stringify(squatOf(first[first.length - 1]) && squatOf(first[first.length - 1]).note));
     const midnight = new Date(); midnight.setHours(24, 20, 0, 0);
     await shiftClock(p, midnight.getTime() - Date.now());
     await p.evaluate(id => { localStorage.setItem(id + '_srpe_1', '8'); recordSessionToCloud('1'); }, ID);
-    await p.waitForTimeout(500);
+    await calledAgain(p, 'save_session', first.length);
     const all = await saves(p), last = all[all.length - 1] || {};
     t.check('1b. after midnight the rating is sent again for the SAME row', all.length > first.length && last.p_completed_on === first[0].p_completed_on && last.p_session.session_rpe === '8', JSON.stringify([all.length, last.p_completed_on, last.p_session && last.p_session.session_rpe]));
     t.check('1b. …and the note is still in it', (squatOf(last) || {}).note === NOTE, JSON.stringify(squatOf(last) && squatOf(last).note));
@@ -132,7 +137,7 @@ const hoursAgo = h => new Date(Date.now() - h * 3600e3).toISOString();
     const old = '2026-10-01T10:00:00.000Z';
     await p.evaluate(([id, old]) => Storage.prototype.setItem.call(localStorage, id + '_lastEditAt', old), [ID, old]);
     await reload(p);
-    await pulled(p, 1200);
+    await pulled(p);
     const after = await stored(p, '_lastEditAt');
     t.check('2a. a bare open leaves the "last edited" stamp where it was', after === old, after);
     await done(ctx, p);
@@ -180,7 +185,7 @@ const hoursAgo = h => new Date(Date.now() - h * 3600e3).toISOString();
       _drops: [ID + '_completed_d1', ID + '_srpe_1'],
       _setlog_Barbell_Back_Squat: SQUAT_DONE,
     } });
-    await pulled(p, 2500);
+    await pulled(p);
     t.check('3. the stamp that was deleted stays deleted after the pull', (await stored(p, '_completed_d1')) === null, await stored(p, '_completed_d1'));
     t.check('3. …and so does the rating', (await stored(p, '_srpe_1')) === null, await stored(p, '_srpe_1'));
     t.check('3. Day 1 is not finished again', !(await p.evaluate(() => { const c = document.getElementById('complete-1'); return c && c.classList.contains('visible'); })));
@@ -210,8 +215,7 @@ const hoursAgo = h => new Date(Date.now() - h * 3600e3).toISOString();
       };
     }, off);
     await reload(p);
-    try { await p.waitForFunction(id => JSON.parse(localStorage.getItem(id + '_csq') || '[]').length > 0, ID, { timeout: 8000 }); } catch (e) { /* the check below says so */ }
-    await p.waitForTimeout(400);
+    await H.until(p, id => JSON.parse(localStorage.getItem(id + '_csq') || '[]').length > 0, 8000, ID);   // the check below says so
     const rec = (await queue(p))[0] || (await saves(p))[0];
     t.check('4. the unfinished day is filed', !!rec && /^Partial/.test(rec.p_session.status), rec && rec.p_session.status);
     t.check('4. …with no duration (the clock never stopped, the night is not the session)', !!rec && rec.p_session.duration_min === '', rec && JSON.stringify(rec.p_session.duration_min));
@@ -226,15 +230,15 @@ const hoursAgo = h => new Date(Date.now() - h * 3600e3).toISOString();
     const { ctx, p } = await H.openProgram(browser, { prog });
     const squat = () => p.evaluate(id => JSON.parse(localStorage.getItem(id + '_setlog_Barbell_Back_Squat') || 'null'), ID);
     await finishDay1(p);
-    await p.waitForTimeout(300);
+    await calledAgain(p, 'save_session', 0);
     // Day 2 starts the same evening: two squat sets at 90 kg ticked, RPE 8, and its clock running.
     await p.evaluate(id => {
       localStorage.setItem(id + '_setlog_Barbell_Back_Squat', JSON.stringify([{ w: '90', n: '', r: '8', d: true, lw: '70' }, { w: '90', n: '', r: '8', d: true, lw: '70' }, { w: '', n: '', r: '', d: false, lw: '70' }]));
       localStorage.setItem(id + '_touched_d2', new Date().toDateString());
       localStorage.setItem(id + '_timer_2', JSON.stringify({ acc: 0, running: true, resumeAt: Date.now(), sessionStart: Date.now(), finished: false }));
     }, ID);
-    await p.evaluate(() => resetDay('1'));
-    await p.waitForTimeout(300);
+    await p.evaluate(() => resetDay('1'));   // clears at once
+    await H.settle(p);
     const sets = (await squat()) || [];
     t.check('5. Day 1 was reset', (await stored(p, '_completed_d1')) === null, await stored(p, '_completed_d1'));
     t.check('5. Day 2\'s ticked sets are still ticked', sets.filter(s => s.d).length === 2, JSON.stringify(sets.map(s => s.d)));
@@ -248,13 +252,13 @@ const hoursAgo = h => new Date(Date.now() - h * 3600e3).toISOString();
     const { ctx, p } = await H.openProgram(browser, { prog });
     const squat = () => p.evaluate(id => JSON.parse(localStorage.getItem(id + '_setlog_Barbell_Back_Squat') || 'null'), ID);
     await finishDay1(p);
-    await p.waitForTimeout(300);
+    await calledAgain(p, 'save_session', 0);
     await p.evaluate(id => {
       localStorage.setItem(id + '_setlog_Barbell_Back_Squat', JSON.stringify([{ w: '90', n: '', r: '8', d: true, lw: '70' }, { w: '90', n: '', r: '8', d: true, lw: '70' }, { w: '', n: '', r: '', d: false, lw: '70' }]));
       localStorage.setItem(id + '_touched_d2', new Date().toDateString());
     }, ID);
-    await p.evaluate(() => resetDay('1'));
-    await p.waitForTimeout(300);
+    await p.evaluate(() => resetDay('1'));   // clears at once
+    await H.settle(p);
     const sets = (await squat()) || [];
     t.check('5b. ticked with no clock: Day 2\'s sets are still ticked, at 90 kg and RPE 8', sets.filter(s => s.d).length === 2 && sets[0].w === '90' && sets[0].r === '8', JSON.stringify(sets.slice(0, 3)));
     await done(ctx, p);
@@ -265,7 +269,7 @@ const hoursAgo = h => new Date(Date.now() - h * 3600e3).toISOString();
     const { ctx, p } = await H.openProgram(browser);
     // 600 typed for 60, on two sets
     await finishDay1(p, [{ w: '600', n: '8', r: '7', d: true }, { w: '600', n: '8', r: '7', d: true }, { w: '', n: '', r: '', d: false }, { w: '', n: '', r: '', d: false }]);
-    await p.waitForTimeout(500);
+    await calledAgain(p, 'save_session', 0);
     const n0 = (await saves(p)).length;
     t.check('6. Done sent the session once, with the 600 typed', n0 >= 1 && ((squatOf((await saves(p)).slice(-1)[0]) || {}).sets || [])[0].w === '600', 'saves: ' + n0);
     // The athlete spots the typo on the finished card and fixes both weight boxes.
@@ -273,15 +277,20 @@ const hoursAgo = h => new Date(Date.now() - h * 3600e3).toISOString();
       const card = [...document.querySelectorAll('#screen-home .checklist-item')].find(c => c.querySelector('.item-name').textContent.trim() === 'Barbell Back Squat');
       card.querySelectorAll('.ex-set-weight').forEach((inp, i) => { if (i < 2) { inp.value = '60'; inp.dispatchEvent(new Event('input', { bubbles: true })); } });
     });
-    try { await p.waitForFunction(n => (window.__STUB.params || []).filter(x => x[0] === 'save_session').length > n, n0, { timeout: 5000 }); } catch (e) { /* nothing was sent: the check below says so */ }
-    await p.waitForTimeout(600);
+    // resaveFinished() sends it once the typing stops (its own 1.2 s debounce): wait for the save that carries 60 and 60.
+    await H.until(p, n => { const s = (window.__STUB.params || []).filter(x => x[0] === 'save_session').map(x => x[1]); const l = s[s.length - 1];
+      const sq = s.length > n && ((l.p_session || {}).log || []).find(e => e.ex === 'Barbell Back Squat');
+      return !!sq && (sq.sets || []).slice(0, 2).map(x => x.w).join() === '60,60'; }, 5000, n0);   // nothing was sent: the check below says so
     const all = await saves(p), last = all[all.length - 1];
     t.check('6. the card holds 60 and 60', (await p.evaluate(id => JSON.parse(localStorage.getItem(id + '_donelog_d1')).sets['Barbell Back Squat'].map(s => s.w), ID)).slice(0, 2).join() === '60,60');
     t.check('6. the fix is sent: save_session again', all.length > n0, 'saves after the fix: ' + (all.length - n0));
     t.check('6. …with the corrected weights, on the same row', all.length > n0 && ((squatOf(last) || {}).sets || []).slice(0, 2).map(s => s.w).join() === '60,60' && last.p_completed_on === all[0].p_completed_on, last && JSON.stringify(((squatOf(last) || {}).sets || []).map(s => s.w)));
     // Opening the app again redraws the finished card: that writes what it already holds, and sends nothing.
     await reload(p);
-    await p.waitForTimeout(2800);
+    await pulled(p);
+    // A redrawn card that wrongly counted as a fix would send through resaveFinished()'s 1.2 s debounce: give it that time
+    // only if one was scheduled (no timer scheduled = nothing can be sent from the redraw).
+    if (await p.evaluate(() => !!(resaveFinished.t && Object.keys(resaveFinished.t).length))) await p.waitForTimeout(1300);
     t.check('6. opening the app with a finished day sends no save_session', (await saves(p)).length === 0, 'saves on the open: ' + (await saves(p)).length);
     await done(ctx, p);
   }
@@ -291,10 +300,11 @@ const hoursAgo = h => new Date(Date.now() - h * 3600e3).toISOString();
     const mine = [{ pos: 1, who: 'Sam Example', xp: 900, level: 9, is_me: false }, { pos: 2, who: 'Alex Rivera', xp: 410, level: 5, is_me: true }];
     const theirs = [{ pos: 1, who: 'Jo Placeholder', xp: 120, level: 2, is_me: false }];
     const { ctx, p } = await H.openProgram(browser, { seed: { _crewboard: mine }, stub: { progress: { [ID + '_crewboard']: JSON.stringify(theirs), [ID + '_snapAt']: new Date(Date.now() + 3600e3).toISOString() } } });
-    await pulled(p, 2500);
+    await pulled(p);
     t.check('7. a cloud copy of the board is not pulled over the phone\'s own', (await stored(p, '_crewboard')) === JSON.stringify(mine), await stored(p, '_crewboard'));
+    const pp0 = await nCalls(p, 'save_progress');
     await p.evaluate(() => _pushSnapshot(true));
-    await p.waitForTimeout(400);
+    await calledAgain(p, 'save_progress', pp0);
     const pp = await pushes(p);
     t.check('7. the board is never in a progress push', pp.length > 0 && pp.every(x => !((ID + '_crewboard') in (x.p_data || {}))), pp.length + ' pushes, ' + pp.filter(x => (ID + '_crewboard') in (x.p_data || {})).length + ' with the board');
     await done(ctx, p);
@@ -305,10 +315,11 @@ const hoursAgo = h => new Date(Date.now() - h * 3600e3).toISOString();
     const mine = { 'a0000000-0000-4000-8000-000000000002': { at: 5, p: { who: 'Sam Example', numbers: {} } } };
     const theirs = { 'a0000000-0000-4000-8000-000000000009': { at: 9, p: { who: 'Jo Placeholder', numbers: {} } } };
     const { ctx, p } = await H.openProgram(browser, { seed: { _crewpages: mine }, stub: { progress: { [ID + '_crewpages']: JSON.stringify(theirs), [ID + '_snapAt']: new Date(Date.now() + 3600e3).toISOString() } } });
-    await pulled(p, 2500);
+    await pulled(p);
     t.check('7b. a cloud copy of the pages is not pulled over the phone\'s own', (await stored(p, '_crewpages')) === JSON.stringify(mine), await stored(p, '_crewpages'));
+    const pp0 = await nCalls(p, 'save_progress');
     await p.evaluate(() => _pushSnapshot(true));
-    await p.waitForTimeout(400);
+    await calledAgain(p, 'save_progress', pp0);
     const pp = await pushes(p);
     t.check('7b. the pages are never in a progress push', pp.length > 0 && pp.every(x => !((ID + '_crewpages') in (x.p_data || {}))), pp.length + ' pushes');
     await done(ctx, p);
@@ -317,10 +328,11 @@ const hoursAgo = h => new Date(Date.now() - h * 3600e3).toISOString();
   // 7c. The one-time note that a like signs an achievement (Players' Lounge, step 6) is said once on THIS phone: never pulled onto another, never kept in the row.
   {
     const { ctx, p } = await H.openProgram(browser, { seed: { _signnote: '1' }, stub: { progress: { [ID + '_signnote']: '0', [ID + '_snapAt']: new Date(Date.now() + 3600e3).toISOString() } } });
-    await pulled(p, 2500);
+    await pulled(p);
     t.check('7c. a cloud copy of the note is not pulled over the phone\'s own', (await stored(p, '_signnote')) === '1', await stored(p, '_signnote'));
+    const pp0 = await nCalls(p, 'save_progress');
     await p.evaluate(() => _pushSnapshot(true));
-    await p.waitForTimeout(400);
+    await calledAgain(p, 'save_progress', pp0);
     const pp = await pushes(p);
     t.check('7c. the note is never in a progress push', pp.length > 0 && pp.every(x => !((ID + '_signnote') in (x.p_data || {}))), pp.length + ' pushes');
     await done(ctx, p);

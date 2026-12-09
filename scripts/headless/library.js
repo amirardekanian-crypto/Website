@@ -28,14 +28,25 @@ async function open(browser, o = {}) {
   r.p.setDefaultTimeout(8000);
   return r;
 }
-const sleep = (p, ms) => p.waitForTimeout(ms);
-const goLib = async p => { await p.evaluate(() => goLibrary()); await sleep(p, 900); };
+// Wait for the page, never the clock (2026-12-09: these checks slept a fixed 70 s). shown(p, id): that screen is up and done loading;
+// left(p, id): it is no longer up (the check then says where ← went); libReady / onPane: the Library's pane is up with its content drawn.
+const PANE_READY = { sessions: '#wl-scroll-train > *', playbook: '#lib-playbook .pb-row, #lib-playbook .pb-empty', exercises: '#xl-list > *' };
+const shown = async (p, id, max = 5000) => { await H.until(p, s => { const a = document.querySelector('.screen.active'); if (!a || a.id !== 'screen-' + s) return false;
+  if (s === 'workout') return document.getElementById('ws-title').textContent !== 'Loading…';
+  if (s === 'article') return !/Loading…/.test(document.getElementById('ar-body').textContent);
+  if (s === 'libcat') return !!document.querySelector('#lc-list .lw-card');
+  return true; }, max, id); await H.settle(p); };
+const left = async (p, id) => { await H.until(p, s => document.querySelector('.screen.active').id !== 'screen-' + s, 5000, id); await H.settle(p); };
+const libReady = async p => { await H.until(p, R => { const a = document.querySelector('.screen.active'); if (!a || a.id !== 'screen-workouts') return false;
+  const x = ['sessions', 'playbook', 'exercises'].find(x => !document.getElementById('lib-' + x).hidden); return !!x && !!document.querySelector(R[x]); }, 5000, PANE_READY); await H.settle(p); };
+const onPane = async (p, x) => { await H.until(p, ([x, R]) => !document.getElementById('lib-' + x).hidden && !!document.querySelector(R[x]), 5000, [x, PANE_READY]); await H.settle(p); };
+const goLib = async p => { await p.evaluate(() => goLibrary()); await libReady(p); };
 const where = p => p.evaluate(() => ({
   screen: document.querySelector('.screen.active').id,
   pane: ['sessions', 'playbook', 'exercises'].find(x => !document.getElementById('lib-' + x).hidden) || null,
   y: Math.round(scrollY),
 }));
-const reload = async p => { await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 }); await sleep(p, 400); };
+const reload = async p => { await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 }); await H.settle(p); };
 const OVERLAP = `(() => {
   const b = document.getElementById('global-account'), r = b.getBoundingClientRect();
   if (!r.width) return { hidden: true, hits: [] };
@@ -81,17 +92,17 @@ const OVERLAP = `(() => {
     t.check('the search box is there, 16 px text, 44 px or more, and names the tab it searches ("Search workouts")', a.q.ph === 'Search workouts' && a.q.size === '16px' && a.q.h >= 44 && !!a.q.label, JSON.stringify(a.q));
     // the keyboard moves the tabs (arrows, Home, End)
     await p.focus('#lib-tab-sessions');
-    await p.keyboard.press('ArrowRight'); await sleep(p, 500);
+    await p.keyboard.press('ArrowRight'); await onPane(p, 'playbook');
     const k1 = await where(p);
-    await p.keyboard.press('End'); await sleep(p, 500);
+    await p.keyboard.press('End'); await onPane(p, 'exercises');
     const k2 = await where(p);
-    await p.keyboard.press('Home'); await sleep(p, 500);
+    await p.keyboard.press('Home'); await onPane(p, 'sessions');
     const k3 = await where(p);
     t.check('the arrow keys, End and Home move through the tabs and show their panes', k1.pane === 'playbook' && k2.pane === 'exercises' && k3.pane === 'sessions', JSON.stringify([k1.pane, k2.pane, k3.pane]));
     // the pane is remembered
-    await p.evaluate(() => setLibPane('playbook')); await sleep(p, 400);
+    await p.evaluate(() => setLibPane('playbook')); await H.settle(p);
     t.check('the chosen pane is kept (lib_pane) and the search box follows it ("Search reads")', await p.evaluate(() => localStorage.getItem('lib_pane') === 'playbook' && document.getElementById('lib-q').placeholder === 'Search reads'));
-    await p.evaluate(() => goTo('plan')); await sleep(p, 300);
+    await p.evaluate(() => goTo('plan')); await H.settle(p);
     await goLib(p);
     t.check('coming back to the Library opens the pane it was on', (await where(p)).pane === 'playbook');
     await reload(p);
@@ -126,9 +137,9 @@ const OVERLAP = `(() => {
   {
     const { ctx, p } = await open(browser);
     await goLib(p);
-    await p.evaluate(() => window.scrollTo(0, 300)); await sleep(p, 300);
+    await p.evaluate(() => window.scrollTo(0, 300)); await H.settle(p);
     const y0 = (await where(p)).y;
-    await p.evaluate(() => document.querySelector('#wl-scroll-train .lc-tile[data-cat="strength"]').click()); await sleep(p, 700);
+    await p.evaluate(() => document.querySelector('#wl-scroll-train .lc-tile[data-cat="strength"]').click()); await shown(p, 'libcat');
     const a = await p.evaluate(() => {
       const cards = [...document.querySelectorAll('#lc-list .lw-card')], pic = document.getElementById('lc-pic').getBoundingClientRect(), back = document.querySelector('#screen-libcat .nav-back').getBoundingClientRect();
       return {
@@ -145,7 +156,7 @@ const OVERLAP = `(() => {
     t.check('a picture card for every workout in it, each with its minutes · level · kit and an unsaved bookmark',
       a.cards.length === str.length && a.cards.every(c => /^\d+ min · (Easy|Medium|Hard) · \S/.test(c.sub) && c.save === 'false'), JSON.stringify(a.cards));
     t.check('"Read about it": the reads its workouts are linked to, as black rows', a.readsH === 'Read about it' && a.reads.length > 0 && a.readBg === 'rgb(23, 23, 28)', JSON.stringify([a.readsH, a.reads, a.readBg]));
-    await p.evaluate(() => document.querySelector('#screen-libcat .nav-back').click()); await sleep(p, 600);
+    await p.evaluate(() => document.querySelector('#screen-libcat .nav-back').click()); await left(p, 'libcat');
     const b = await where(p);
     t.check('← goes back to Workouts at the same scroll', b.screen === 'screen-workouts' && b.pane === 'sessions' && Math.abs(b.y - y0) <= 4, JSON.stringify([b, y0]));
     t.check('no page errors (a category)', p.errs.length === 0, p.errs.join(' | '));
@@ -156,27 +167,27 @@ const OVERLAP = `(() => {
   {
     const { ctx, p } = await open(browser);
     await goLib(p);
-    await p.evaluate(() => openLibCat('strength')); await sleep(p, 600);
+    await p.evaluate(() => openLibCat('strength')); await H.settle(p);
     const mark = await p.evaluate(() => { const b = document.querySelector('#lc-list .lb-save'), r = b.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), svg: getComputedStyle(b, '::before').backgroundImage !== 'none' || !!b.querySelector('svg') || getComputedStyle(b, '::before').content !== 'none' }; });
     t.check('the save mark is a tap target of 44 px or more', mark.w >= 44 && mark.h >= 44, JSON.stringify(mark));
     const id0 = await p.evaluate(() => document.querySelector('#lc-list .lb-save').dataset.id);
-    await p.evaluate(() => document.querySelector('#lc-list .lb-save').click()); await sleep(p, 300);
+    await p.evaluate(() => document.querySelector('#lc-list .lb-save').click()); await H.settle(p);
     const s1 = await p.evaluate(id => ({ pressed: document.querySelector('#lc-list .lb-save').getAttribute('aria-pressed'), stored: JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /^lib_saved_/.test(k)) || 'x') || 'null'), screen: document.querySelector('.screen.active').id }), id0);
     t.check('tapping the bookmark saves it (aria-pressed) without opening the workout; the id is kept on the phone', s1.pressed === 'true' && JSON.stringify(s1.stored) === JSON.stringify([id0]) && s1.screen === 'screen-libcat', JSON.stringify(s1));
-    await p.evaluate(() => document.querySelector('#screen-libcat .nav-back').click()); await sleep(p, 600);
+    await p.evaluate(() => document.querySelector('#screen-libcat .nav-back').click()); await left(p, 'libcat');
     const row = await p.evaluate(() => { const r = document.querySelector('#wl-scroll-train > :first-child'); return { cls: r.className, text: r.textContent.replace(/\s+/g, ' ').trim(), h: Math.round(r.getBoundingClientRect().height), chips: document.querySelectorAll('#lib-sessions .xl-chip').length }; });
     t.check('a Saved row appears at the top of Workouts, with no count and no filters', /lc-saved/.test(row.cls) && row.text === 'Saved›' && row.h >= 44 && row.chips === 0, JSON.stringify(row));
-    await p.evaluate(() => document.querySelector('#wl-scroll-train .lc-saved').click()); await sleep(p, 600);
+    await p.evaluate(() => document.querySelector('#wl-scroll-train .lc-saved').click()); await shown(p, 'libcat');
     const sv = await p.evaluate(() => ({ title: document.getElementById('lc-title').textContent, cards: [...document.querySelectorAll('#lc-list .lw-card .lb-save')].map(b => b.dataset.id + ':' + b.getAttribute('aria-pressed')), reads: document.getElementById('lc-reads').children.length }));
     t.check('the Saved row opens a list of the saved workouts, each marked saved', sv.title === 'Saved' && sv.cards.join() === id0 + ':true' && sv.reads === 0, JSON.stringify(sv));
-    await p.evaluate(() => document.querySelector('#lc-list .lb-save').click()); await sleep(p, 300);
+    await p.evaluate(() => document.querySelector('#lc-list .lb-save').click()); await H.settle(p);
     t.check('un-saving there unfills the mark and the card stays until you leave (so a slip can be undone)', await p.evaluate(() => document.querySelector('#lc-list .lb-save').getAttribute('aria-pressed') === 'false' && document.querySelectorAll('#lc-list .lw-card').length === 1));
-    await p.evaluate(() => document.querySelector('#screen-libcat .nav-back').click()); await sleep(p, 600);
+    await p.evaluate(() => document.querySelector('#screen-libcat .nav-back').click()); await left(p, 'libcat');
     t.check('and the Saved row is gone again', await p.evaluate(() => !document.querySelector('#wl-scroll-train .lc-saved')));
     // the workout page has its own bookmark, which follows the same list
-    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 800);
+    await p.evaluate(k => openWorkout(k), FULL); await H.settle(p);
     const w1 = await p.evaluate(() => { const b = document.getElementById('ws-save'), r = b.getBoundingClientRect(); return { id: b.dataset.id, w: Math.round(r.width), h: Math.round(r.height), on: b.getAttribute('aria-pressed') }; });
-    await p.evaluate(() => document.getElementById('ws-save').click()); await sleep(p, 300);
+    await p.evaluate(() => document.getElementById('ws-save').click()); await H.settle(p);
     const w2 = await p.evaluate(() => ({ on: document.getElementById('ws-save').getAttribute('aria-pressed'), stored: localStorage.getItem(Object.keys(localStorage).find(k => /^lib_saved_/.test(k)) || 'x') }));
     t.check('the workout page has a bookmark (44 px or more) that saves the same way', w1.id === 'full-body-power' && w1.w >= 44 && w1.h >= 44 && w1.on === 'false' && w2.on === 'true' && w2.stored === '["full-body-power"]', JSON.stringify([w1, w2]));
     const sync = await p.evaluate(() => !JSON.stringify(_snapshot()).includes('lib_saved'));
@@ -189,7 +200,7 @@ const OVERLAP = `(() => {
   {
     const { ctx, p } = await open(browser);
     await goLib(p);
-    const typed = async v => { await p.fill('#lib-q', v); await sleep(p, 350); };
+    const typed = async v => { await p.fill('#lib-q', v); await H.settle(p); };
     await typed('barbell');
     const w = await p.evaluate(() => [...document.querySelectorAll('#wl-scroll-train .lw-card .lw-name')].map(e => e.textContent));
     const want = sessions.filter(s => /barbell/i.test([s.it.title, s.it.equipment, (s.it.kit || []).join(' ')].join(' '))).map(s => s.it.title);
@@ -198,11 +209,11 @@ const OVERLAP = `(() => {
     t.check('no match says so in a plain line, with the word', await p.evaluate(() => /Nothing matches “zzzz”/.test(document.getElementById('wl-scroll-train').textContent) && !document.querySelector('#wl-scroll-train .lw-card')));
     await typed('');
     t.check('clearing the box brings the tiles back', await p.evaluate(() => document.querySelectorAll('#wl-scroll-train .lc-tile').length) === CATS.length);
-    await p.evaluate(() => setLibPane('playbook')); await sleep(p, 500);
+    await p.evaluate(() => setLibPane('playbook')); await H.settle(p);
     await typed('strength');
     const r = await p.evaluate(() => [...document.querySelectorAll('#lib-playbook .pb-row .sr-name, #lib-playbook .pb-latest .lc-name')].map(e => e.textContent));
     t.check('typing on Reads lists the matching reads, and a new tab starts with an empty box', r.length > 0 && r.every(x => reads.some(a => a.it.title === x)), JSON.stringify(r));
-    await p.evaluate(() => setLibPane('exercises')); await sleep(p, 500);
+    await p.evaluate(() => setLibPane('exercises')); await H.settle(p);
     t.check('switching tab empties the box and the placeholder follows', await p.evaluate(() => document.getElementById('lib-q').value === '' && document.getElementById('lib-q').placeholder === 'Search exercises'));
     t.check('no page errors (search)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
@@ -212,7 +223,7 @@ const OVERLAP = `(() => {
   {
     const { ctx, p } = await open(browser);
     await goLib(p);
-    await p.evaluate(() => setLibPane('playbook')); await sleep(p, 700);
+    await p.evaluate(() => setLibPane('playbook')); await H.settle(p);
     const a = await p.evaluate(() => {
       const names = [...document.querySelectorAll('#lib-playbook .pb-latest .lc-name, #lib-playbook .pb-row .sr-name')].map(e => e.textContent);
       const rows = [...document.querySelectorAll('#lib-playbook .pb-row')];
@@ -221,9 +232,9 @@ const OVERLAP = `(() => {
     });
     t.check('the latest read shows ONCE (its own picture card, not again in the list) and no article is listed twice', a.latest === 1 && a.dups === 0 && a.names.length === reads.length, JSON.stringify([a.latest, a.dups, a.names.length, reads.length]));
     t.check('each row has its title, its plain line and its minutes, 44 px or more tall', a.oneRow.length === 3 && a.oneRow.every(r => r.name && r.dek.length > 8 && /\d+ min/.test(r.meta) && r.h >= 44), JSON.stringify(a.oneRow));
-    await p.evaluate(() => document.querySelector('#lib-playbook .pb-row').click()); await sleep(p, 800);
+    await p.evaluate(() => document.querySelector('#lib-playbook .pb-row').click()); await shown(p, 'article');
     const sc = (await where(p)).screen;
-    await p.evaluate(() => document.querySelector('#screen-article .nav-back').click()); await sleep(p, 600);
+    await p.evaluate(() => document.querySelector('#screen-article .nav-back').click()); await left(p, 'article');
     const b = await where(p);
     t.check('a row opens the article and ← comes back to Reads', sc === 'screen-article' && b.screen === 'screen-workouts' && b.pane === 'playbook', JSON.stringify([sc, b]));
     t.check('no page errors (Reads)', p.errs.length === 0, p.errs.join(' | '));
@@ -236,7 +247,7 @@ const OVERLAP = `(() => {
     const spine = H.SPINE.map(e => Object.assign({}, e, { pattern: pattern[e.id] })).concat([{ id: 'goblet-squat', name: 'Goblet Squat', aliases: [], equipment: ['dumbbell'], cues: { good: ['Elbows inside the knees'], bad: [] }, pattern: 'squat' }]);
     const { ctx, p } = await open(browser, { spine });
     await goLib(p);
-    await p.evaluate(() => setLibPane('exercises')); await sleep(p, 500);
+    await p.evaluate(() => setLibPane('exercises')); await H.settle(p);
     const rows = () => p.evaluate(() => [...document.querySelectorAll('#xl-list .xl-row')].map(r => r.querySelector('b').textContent));
     const base = await rows();
     const a = await p.evaluate(() => {
@@ -252,23 +263,23 @@ const OVERLAP = `(() => {
     t.check('the chips are ONE pill style, 44 px or more, nothing under 12 px, one selected (All)', a.chips.length === 4 + new Set(Object.values(pattern)).size && a.chips.every(c => c.h >= 44 && c.size >= 12) && a.chips.filter(c => c.on).length === 1 && a.chips[0].on, JSON.stringify(a.chips));
     t.check('a row is the movement and its kit only (no clay, nothing under 12 px)', a.row && a.row.small === 0, JSON.stringify(a.row));
     t.check('all six exercises are listed, this athlete\'s own first and grouped', base.length === 6 && base[5] === 'Goblet Squat' && /^In your plan/.test(a.groups[0]) && /^Everything else/.test(a.groups[1]), JSON.stringify([base, a.groups]));
-    await p.fill('#lib-q', 'squat'); await sleep(p, 300);
+    await p.fill('#lib-q', 'squat'); await H.settle(p);
     const sq = await rows();
     t.check('typing in the header\'s box filters the list (squat: the back squat, the split squat and the goblet squat)', sq.length === 3 && sq.every(n => /squat/i.test(n)), JSON.stringify(sq));
-    await p.fill('#lib-q', 'zzzz'); await sleep(p, 300);
+    await p.fill('#lib-q', 'zzzz'); await H.settle(p);
     t.check('a search with no match says so, in a plain line', await p.evaluate(() => /Nothing matches/.test(document.querySelector('#xl-list .xl-empty').textContent) && !document.querySelector('#xl-list .xl-row')));
-    await p.fill('#lib-q', ''); await sleep(p, 300);
-    await p.evaluate(() => [...document.querySelectorAll('#xl-chips .xl-chip')].find(b => b.textContent === 'Single leg').click()); await sleep(p, 300);
+    await p.fill('#lib-q', ''); await H.settle(p);
+    await p.evaluate(() => [...document.querySelectorAll('#xl-chips .xl-chip')].find(b => b.textContent === 'Single leg').click()); await H.settle(p);
     const sl = await rows(), on = await p.evaluate(() => [...document.querySelectorAll('#xl-chips .xl-chip.on')].map(b => b.textContent));
     t.check('a pattern chip filters the list and becomes the selected one', sl.join() === 'Dumbbell Bulgarian Split Squat' && on.join() === 'Single leg', JSON.stringify([sl, on]));
-    await p.evaluate(() => [...document.querySelectorAll('#xl-chips .xl-chip')].find(b => b.textContent === 'In your plan').click()); await sleep(p, 300);
+    await p.evaluate(() => [...document.querySelectorAll('#xl-chips .xl-chip')].find(b => b.textContent === 'In your plan').click()); await H.settle(p);
     const mine = await rows();
     t.check('"In your plan" lists only the exercises in the current programme (not the goblet squat)', mine.length === 5 && mine.includes('Barbell Back Squat') && !mine.includes('Goblet Squat'), JSON.stringify(mine));
-    await p.evaluate(() => [...document.querySelectorAll('#xl-chips .xl-chip')].find(b => b.textContent === 'All').click()); await sleep(p, 300);
-    await p.evaluate(() => document.querySelector('#xl-list .xl-row[data-id="barbell-back-squat"]').click()); await sleep(p, 600);
+    await p.evaluate(() => [...document.querySelectorAll('#xl-chips .xl-chip')].find(b => b.textContent === 'All').click()); await H.settle(p);
+    await p.evaluate(() => document.querySelector('#xl-list .xl-row[data-id="barbell-back-squat"]').click()); await H.until(p, () => document.getElementById('hist-overlay').classList.contains('visible')); await H.settle(p);
     const sheet = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'); return { shown: ov.classList.contains('visible'), text: ov.querySelector('.readiness-modal').textContent.replace(/\s+/g, ' ').slice(0, 200) }; });
     t.check('a row opens the About sheet for that exercise', sheet.shown && /Barbell Back Squat/.test(sheet.text), JSON.stringify(sheet));
-    t.check('the sheet\'s Back closes it and the Exercises pane is still there', await (async () => { await p.goBack(); await sleep(p, 500); const w = await where(p); const o = await p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible')); return w.pane === 'exercises' && !o; })());
+    t.check('the sheet\'s Back closes it and the Exercises pane is still there', await (async () => { await p.goBack(); await H.until(p, () => !document.getElementById('hist-overlay').classList.contains('visible')); await H.settle(p); const w = await where(p); const o = await p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible')); return w.pane === 'exercises' && !o; })());
     t.check('no page errors (Exercises)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
@@ -278,8 +289,8 @@ const OVERLAP = `(() => {
     const wk = sessions.find(s => s.key === FULL), oth = sessions.find(s => s.key === OTHER);
     const { ctx, p } = await open(browser);
     await goLib(p);
-    await p.evaluate(() => openLibCat('strength')); await sleep(p, 600);
-    await p.evaluate(() => document.querySelector('#lc-list .lw-open[data-file$="full-body-power"]').click()); await sleep(p, 900);
+    await p.evaluate(() => openLibCat('strength')); await H.settle(p);
+    await p.evaluate(() => document.querySelector('#lc-list .lw-open[data-file$="full-body-power"]').click()); await shown(p, 'workout');
     const info = () => p.evaluate(() => {
       const btn = document.getElementById('ws-before-btn'), body = document.getElementById('ws-before-body'), vis = e => !!e.getClientRects().length;
       return { row: vis(btn), exp: btn.getAttribute('aria-expanded'), bodyVis: vis(body), paras: [...body.querySelectorAll('p')].map(x => x.textContent.replace(/\s+/g, ' ').trim()), parasVis: [...body.querySelectorAll('p')].filter(vis).length,
@@ -317,22 +328,22 @@ const OVERLAP = `(() => {
     const f1 = await info();
     t.check('Before you start is ONE FOLDED ROW (aria-expanded=false), its text hidden, the count on it, 44 px or more', f1.sec && f1.row && f1.exp === 'false' && !f1.bodyVis && f1.parasVis === 0 && f1.paras.length === want.length && f1.paras.every((x, i) => x === want[i])
       && f1.label === 'Before you start' && f1.n === want.length + (want.length === 1 ? ' thing' : ' things') && f1.rowH >= 44, JSON.stringify([f1.exp, f1.paras.length, f1.label, f1.n, f1.rowH]));
-    await p.evaluate(() => document.getElementById('ws-before-btn').click()); await sleep(p, 200);
+    await p.evaluate(() => document.getElementById('ws-before-btn').click()); await H.settle(p);
     const f2 = await info();
-    t.check('a tap opens it in place with the same text, and a second tap folds it again', f2.exp === 'true' && f2.bodyVis && f2.parasVis === want.length && await (async () => { await p.evaluate(() => document.getElementById('ws-before-btn').click()); await sleep(p, 200); return (await info()).exp === 'false'; })(), JSON.stringify([f2.exp, f2.parasVis]));
-    await p.evaluate(() => document.getElementById('ws-stop').click()); await sleep(p, 300);
+    t.check('a tap opens it in place with the same text, and a second tap folds it again', f2.exp === 'true' && f2.bodyVis && f2.parasVis === want.length && await (async () => { await p.evaluate(() => document.getElementById('ws-before-btn').click()); await H.settle(p); return (await info()).exp === 'false'; })(), JSON.stringify([f2.exp, f2.parasVis]));
+    await p.evaluate(() => document.getElementById('ws-stop').click()); await H.until(p, () => document.getElementById('hist-overlay').classList.contains('visible')); await H.settle(p);
     const sh = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'), m = ov.querySelector('.readiness-modal'); return { on: ov.classList.contains('visible'), title: (m.querySelector('.cs-name') || {}).textContent, lis: [...m.querySelectorAll('.cs-card li')].map(x => x.textContent.replace(/\s+/g, ' ').trim()) }; });
     t.check('When to stop opens one sheet that holds every general stop row', sh.on && sh.title === 'When to stop' && sh.lis.length === stopWant.length && sh.lis.every((x, i) => x.replace('. ', ' ') === stopWant[i] || x === stopWant[i]), JSON.stringify(sh));
-    await p.evaluate(() => closeHistorySheet()); await sleep(p, 200);
+    await p.evaluate(() => closeHistorySheet()); await H.until(p, () => !document.getElementById('hist-overlay').classList.contains('visible')); await H.settle(p);
     // the other workout has its own count and its own stop row
-    await p.evaluate(() => document.querySelector('#screen-workout .nav-back').click()); await sleep(p, 500);
+    await p.evaluate(() => document.querySelector('#screen-workout .nav-back').click()); await left(p, 'workout');
     const back1 = await where(p);
     t.check('← goes back to the category page it came from', back1.screen === 'screen-libcat', JSON.stringify(back1));
-    await p.evaluate(k => openWorkout(k), OTHER); await sleep(p, 800);
+    await p.evaluate(k => openWorkout(k), OTHER); await H.settle(p);
     const o1 = await info();
     const othOwn = oth.it.before.filter(r => !isStop(r)), othStop = oth.it.before.filter(isStop);
     t.check('it is per workout: another one is folded with its own count, and its stop row only when it has stop rows', o1.exp === 'false' && o1.sec === (othOwn.length > 0) && (!othOwn.length || o1.n === othOwn.length + (othOwn.length === 1 ? ' thing' : ' things')) && await p.evaluate(() => !document.getElementById('ws-stop').hidden) === (othStop.length > 0), JSON.stringify([o1, othOwn.length, othStop.length]));
-    await p.evaluate(() => document.querySelector('#screen-workout .nav-back').click()); await sleep(p, 400);
+    await p.evaluate(() => document.querySelector('#screen-workout .nav-back').click()); await left(p, 'workout');
     // a workout hidden from athletes is not in the Library, but the link still opens it
     const hid = await p.evaluate(() => ({ listed: libAllWorkouts().some(x => x.w.id === 'front-rack-rescue'), known: !!_libItems['workouts/strength/front-rack-rescue'] || Object.keys(_libItems || {}).some(k => /front-rack-rescue/.test(k)) }));
     t.check('Front-Rack Rescue is hidden from athletes (not in the shelves or the count)', !hid.listed, JSON.stringify(hid));
@@ -350,10 +361,10 @@ const OVERLAP = `(() => {
       localStorage.setItem = (k, v) => { if (blocked(k)) throw new Error('blocked'); return os.call(localStorage, k, v); };
     });
     await goLib(p);
-    await p.evaluate(() => document.getElementById('lib-tab-playbook').click()); await sleep(p, 500);
+    await p.evaluate(() => document.getElementById('lib-tab-playbook').click()); await onPane(p, 'playbook');
     const w1 = await where(p);
-    await p.evaluate(() => openLibCat('strength')); await sleep(p, 500);
-    await p.evaluate(() => document.querySelector('#lc-list .lb-save').click()); await sleep(p, 300);
+    await p.evaluate(() => openLibCat('strength')); await H.settle(p);
+    await p.evaluate(() => document.querySelector('#lc-list .lb-save').click()); await H.settle(p);
     t.check('storage blocked: the tabs still work and a tap on the bookmark breaks nothing', w1.pane === 'playbook' && p.errs.length === 0, JSON.stringify([w1, p.errs]));
     await ctx.close();
   }
@@ -363,8 +374,8 @@ const OVERLAP = `(() => {
     const art = reads.find(r => LIB.workout.some(c => c.items.some(it => (it.reads || []).includes(r.it.id)))) || reads[0];
     const { ctx, p } = await open(browser);
     await goLib(p);
-    await p.evaluate(() => setLibPane('playbook')); await sleep(p, 500);
-    await p.evaluate(k => openArticle(k), art.key); await sleep(p, 900);
+    await p.evaluate(() => setLibPane('playbook')); await H.settle(p);
+    await p.evaluate(k => openArticle(k), art.key); await H.settle(p);
     const a = await p.evaluate(() => {
       const pic = document.getElementById('ar-pic').getBoundingClientRect(), back = document.querySelector('#screen-article .nav-back').getBoundingClientRect(), tr = document.getElementById('ar-train');
       return { screen: document.querySelector('.screen.active').id, title: document.getElementById('ar-title').textContent, plain: document.getElementById('ar-plain').textContent,
@@ -374,35 +385,35 @@ const OVERLAP = `(() => {
     const linked = [].concat(...LIB.workout.map(c => c.items.filter(it => !it.hidden && (it.reads || []).includes(art.it.id)).map(it => it.title)));
     t.check('an article opens on its picture (edge to edge, a round back button) with its title', a.screen === 'screen-article' && a.title === art.it.title && a.pic[0] === 0 && a.pic[1] === a.pic[2] && a.back[0] >= 44, JSON.stringify([a.screen, a.title, a.pic, a.back]));
     t.check('it ends with "Train it" and the card of every workout linked to it', a.trainH === 'Train it' && a.cards.length === linked.length && linked.every(n => a.cards.includes(n)) && a.after, JSON.stringify([a.trainH, a.cards, linked]));
-    await p.evaluate(() => document.querySelector('#ar-train .lw-open').click()); await sleep(p, 800);
+    await p.evaluate(() => document.querySelector('#ar-train .lw-open').click()); await shown(p, 'workout');
     const w = await where(p);
-    await p.evaluate(() => document.querySelector('#screen-workout .nav-back').click()); await sleep(p, 600);
+    await p.evaluate(() => document.querySelector('#screen-workout .nav-back').click()); await left(p, 'workout');
     const b = await where(p);
     t.check('the card opens the workout and its ← comes back to the article', w.screen === 'screen-workout' && b.screen === 'screen-article', JSON.stringify([w, b]));
-    await p.evaluate(() => document.querySelector('#screen-article .nav-back').click()); await sleep(p, 600);
+    await p.evaluate(() => document.querySelector('#screen-article .nav-back').click()); await left(p, 'article');
     t.check('and the article\'s ← comes back to Reads', (await where(p)).pane === 'playbook');
     // a workout's own "Read with it" opens the article and comes back to the workout
-    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 800);
-    await p.evaluate(() => document.querySelector('#ws-reads .rd-row').click()); await sleep(p, 800);
+    await p.evaluate(k => openWorkout(k), FULL); await H.settle(p);
+    await p.evaluate(() => document.querySelector('#ws-reads .rd-row').click()); await shown(p, 'article');
     const r1 = await where(p);
-    await p.evaluate(() => document.querySelector('#screen-article .nav-back').click()); await sleep(p, 600);
+    await p.evaluate(() => document.querySelector('#screen-article .nav-back').click()); await left(p, 'article');
     const r2 = await where(p);
     t.check('"Read with it" opens the article and ← comes back to the workout', r1.screen === 'screen-article' && r2.screen === 'screen-workout', JSON.stringify([r1, r2]));
     t.check('no page errors (an article)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
     // the deep links
     const d = await open(browser, { query: '?article=' + art.key, stub: { demo: H.fixture() } });
-    await sleep(d.p, 1200);
+    await shown(d.p, 'article', 10000);
     const da = await d.p.evaluate(() => ({ screen: document.querySelector('.screen.active').id, title: document.getElementById('ar-title').textContent }));
     t.check('the ?article= deep link opens the article', da.screen === 'screen-article' && da.title === art.it.title, JSON.stringify(da));
-    await d.p.evaluate(() => document.querySelector('#screen-article .nav-back').click()); await sleep(d.p, 500);
+    await d.p.evaluate(() => document.querySelector('#screen-article .nav-back').click()); await left(d.p, 'article');
     t.check('and its ← goes to the Library', (await where(d.p)).screen === 'screen-workouts');
     await d.ctx.close();
     const w2 = await open(browser, { query: '?workout=' + OTHER, stub: { demo: H.fixture() } });
-    await sleep(w2.p, 1200);
+    await shown(w2.p, 'workout', 10000);
     const dw = await w2.p.evaluate(() => ({ screen: document.querySelector('.screen.active').id, title: document.getElementById('ws-title').textContent }));
     t.check('the ?workout= deep link opens the workout', dw.screen === 'screen-workout' && dw.title === sessions.find(x => x.key === OTHER).it.title, JSON.stringify(dw));
-    await w2.p.evaluate(() => document.querySelector('#screen-workout .nav-back').click()); await sleep(w2.p, 500);
+    await w2.p.evaluate(() => document.querySelector('#screen-workout .nav-back').click()); await left(w2.p, 'workout');
     t.check('and its ← goes to the Library', (await where(w2.p)).screen === 'screen-workouts');
     await w2.ctx.close();
   }
@@ -414,7 +425,7 @@ const OVERLAP = `(() => {
     await goLib(p);
     const d = await p.evaluate(() => ({ demo: !!window.IS_DEMO, tiles: document.querySelectorAll('#wl-scroll-train .lc-tile').length }));
     t.check('in the demo the Library still lists every category', d.demo && d.tiles === CATS.length, JSON.stringify(d));
-    await p.evaluate(() => openWorkout('strength/full-body-power')); await sleep(p, 600);
+    await p.evaluate(() => openWorkout('strength/full-body-power')); await H.settle(p);
     t.check('in the demo a workout has its Mark as done too (it is kept on the phone and sends nothing, section 11c)', await p.evaluate(() => document.getElementById('ws-finish').hidden === false));
     await ctx.close();
   }
@@ -422,7 +433,7 @@ const OVERLAP = `(() => {
   {
     const { ctx, p } = await open(browser);
     await goLib(p);
-    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 700);
+    await p.evaluate(k => openWorkout(k), FULL); await H.settle(p);
     const m = await p.evaluate(() => {
       const c = (e, ps) => getComputedStyle(e, ps), b = document.getElementById('ws-done-btn'), n = document.getElementById('ws-done-note'), gut = parseFloat(c(document.body).getPropertyValue('--g'));
       const r = b.getBoundingClientRect();
@@ -430,7 +441,7 @@ const OVERLAP = `(() => {
     });
     t.check('Mark as done is the primary green button, full width inside the gutter, 56 px tall, its note under it in grey',
       m.text === 'Mark as done' && m.bg === 'none' && m.color === WHITE && m.w === m.want && m.h >= 56 && /^"?Barlow Condensed/.test(m.fam) && m.noteBelow && m.noteColor === 'rgb(95, 99, 110)' && m.radius === '8px' && /^Tap when you finish\. It ticks your Session habit\.$/.test(m.note), JSON.stringify(m));
-    await p.evaluate(() => document.getElementById('ws-done-btn').click()); await sleep(p, 600);
+    await p.evaluate(() => document.getElementById('ws-done-btn').click()); await H.until(p, () => (window.__STUB.params || []).some(x => x[0] === 'log_library_session') && document.getElementById('ws-done-btn').textContent === 'Done today ✓'); await H.settle(p);
     const d = await p.evaluate(() => {
       const c = (e, ps) => getComputedStyle(e, ps), b = document.getElementById('ws-done-btn');
       const calls = (window.__STUB.params || []).filter(x => x[0] === 'log_library_session').map(x => x[1]);
@@ -446,17 +457,17 @@ const OVERLAP = `(() => {
   {
     const { ctx, p } = await open(browser);
     await goLib(p);
-    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 700);
+    await p.evaluate(k => openWorkout(k), FULL); await H.settle(p);
     const ask = await p.evaluate(() => ({ mins: (document.getElementById('ws-mins') || {}).value, chips: [...document.querySelectorAll('#ws-ask .pl-chip')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')) }));
     t.check('above Done: Minutes filled with the workout’s own length, and How hard with Normal chosen', ask.mins === '50' && ask.chips.join() === 'Easy,Normal*,Hard', JSON.stringify(ask));
     await p.evaluate(() => { const f = document.getElementById('ws-mins'); f.value = '35'; f.dispatchEvent(new Event('input')); wsPickEffort('hard');
       window.__STUB.mode = 'offline'; document.getElementById('ws-done-btn').click(); });
-    await sleep(p, 700);
+    await H.until(p, () => JSON.parse(localStorage.getItem(ATHLETE_ID + '_lsq') || '[]').length === 1); await H.until(p, () => document.getElementById('ws-done-btn').textContent === 'Done today ✓'); await H.settle(p);
     const off = await p.evaluate(() => ({ q: JSON.parse(localStorage.getItem(ATHLETE_ID + '_lsq') || '[]'), note: document.getElementById('ws-done-note').textContent, text: document.getElementById('ws-done-btn').textContent, askHidden: document.getElementById('ws-ask').hidden }));
     t.check('offline: the Done waits on the phone with 35 min and hard, and says so', off.q.length === 1 && off.q[0].p_minutes === 35 && off.q[0].p_effort === 'hard' && off.q[0].p_slug === 'workouts/strength/full-body-power'
       && off.note === "Saved on your phone. It goes to Amir when you're back online." && off.text === 'Done today ✓' && off.askHidden, JSON.stringify(off));
     await p.evaluate(() => { window.__STUB.mode = 'online'; window.dispatchEvent(new Event('online')); });
-    await sleep(p, 900);
+    await H.until(p, () => JSON.parse(localStorage.getItem(ATHLETE_ID + '_lsq') || '[]').length === 0); await H.until(p, () => document.getElementById('ws-done-note').textContent === "Done. I'll see it."); await H.settle(p);
     const on = await p.evaluate(() => ({ q: JSON.parse(localStorage.getItem(ATHLETE_ID + '_lsq') || '[]'),
       calls: (window.__STUB.params || []).filter(x => x[0] === 'log_library_session').map(x => x[1]), note: document.getElementById('ws-done-note').textContent }));
     const last = on.calls[on.calls.length - 1] || {};
@@ -484,10 +495,10 @@ const OVERLAP = `(() => {
     }, n);
     const { ctx, p } = await open(browser);
     await goLib(p);
-    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 900);
+    await p.evaluate(k => openWorkout(k), FULL); await H.settle(p);
     const pre = await p.evaluate(() => ({ start: document.querySelector('.ws-start-b').textContent, bar: !document.getElementById('ws-barwrap').hidden, markDone: document.getElementById('ws-done-btn').textContent, cards: document.querySelectorAll('#ws-body .ex-set-log').length }));
     t.check('before Start: the black Start, no bar, the cards carry their set logs, and the old Mark as done is at the foot', pre.start === 'Start' && !pre.bar && pre.markDone === 'Mark as done' && pre.cards > 0, JSON.stringify(pre));
-    await p.evaluate(() => document.querySelector('.ws-start-b').click()); await sleep(p, 600);
+    await p.evaluate(() => document.querySelector('.ws-start-b').click()); await H.until(p, () => !document.getElementById('ws-barwrap').hidden); await H.settle(p);
     const b = await p.evaluate(() => {
       const bar = document.getElementById('timer-ws'), r = bar.getBoundingClientRect(), bg = getComputedStyle(bar).backgroundColor;
       return { slim: bar.classList.contains('slim'), running: bar.classList.contains('running'), sets: bar.querySelector('.stb-sets-t').textContent, bottom: Math.round(innerHeight - r.bottom), h: Math.round(r.height),
@@ -497,7 +508,7 @@ const OVERLAP = `(() => {
     t.check('Start opens the black bar at the foot (clock running, "0 of N sets"), hides Start and the tab bar, asks no check-in',
       b.slim && b.running && /^0 of \d+ sets$/.test(b.sets) && b.h >= 60 && b.bottom < 24 && b.startGone && b.tabs === 'none' && !b.readiness && b.doneHidden, JSON.stringify(b));
     const names = await stepsOf(p);
-    const first = await tickFirst(p, 0); await sleep(p, 400);
+    const first = await tickFirst(p, 0); await H.until(p, () => /^1 of/.test(document.querySelector('#timer-ws .stb-sets-t').textContent)); await H.settle(p);
     const s1 = await p.evaluate(nm => {
       const c = [...document.querySelectorAll('#ws-body .checklist-item')].find(x => x.querySelector('.item-name').textContent.trim() === nm);
       const log = JSON.parse(localStorage.getItem(ATHLETE_ID + '_wsset_full-body-power_' + nm.replace(/\s+/g, '_')) || '[]');
@@ -506,49 +517,49 @@ const OVERLAP = `(() => {
     t.check('a set logs: the bar counts it, the card\'s ring fills by its share, the weight and tick are saved under the workout\'s own key and the programme\'s log is untouched',
       /^1 of \d+ sets$/.test(s1.bar) && Number(s1.ring) > 0 && Number(s1.ring) < 100 && s1.log0 && s1.log0.d === true && s1.log0.w === '40' && s1.progKey === null && s1.conf && s1.confText === 'In progress', JSON.stringify(s1));
     // the ⋯ menu
-    await p.evaluate(() => toggleBarMore('ws')); await sleep(p, 300);
+    await p.evaluate(() => toggleBarMore('ws')); await H.until(p, () => document.getElementById('timer-ws').classList.contains('open')); await H.settle(p);
     const m = await p.evaluate(() => ({ items: [...document.querySelectorAll('#timer-ws .stb-menu .stbm-i')].filter(x => x.offsetParent).map(x => x.textContent.trim()), open: document.getElementById('timer-ws').classList.contains('open') }));
     t.check('⋯ holds Pause, One set at a time, Stop here and Reset', m.open && m.items.join() === 'Pause,One set at a time,Stop here,Reset', JSON.stringify(m));
-    await p.evaluate(() => barPause('ws')); await sleep(p, 300);
+    await p.evaluate(() => barPause('ws')); await H.settle(p);
     const pz = await p.evaluate(() => { const t0 = JSON.parse(localStorage.getItem(ATHLETE_ID + '_wstimer_full-body-power')); return { running: t0.running, label: document.querySelector('#timer-ws .stbm-pt').textContent, bar: document.getElementById('timer-ws').classList.contains('running') }; });
     t.check('Pause stops the clock (and ⋯ then offers Resume)', pz.running === false && pz.label === 'Resume' && !pz.bar, JSON.stringify(pz));
-    await p.evaluate(() => barPause('ws')); await sleep(p, 200);
+    await p.evaluate(() => barPause('ws')); await H.settle(p);
     // the rest sheet
-    await p.evaluate(() => barRest('ws')); await sleep(p, 500);
+    await p.evaluate(() => barRest('ws')); await H.until(p, () => document.getElementById('timerOverlay').classList.contains('visible')); await H.settle(p);
     const rs = await p.evaluate(() => ({ open: document.getElementById('timerOverlay').classList.contains('visible'), name: document.getElementById('timer-exercise-name').textContent }));
     t.check('the bar\'s Rest opens the rest sheet', rs.open, JSON.stringify(rs));
-    await p.evaluate(() => closeTimer()); await sleep(p, 300);
+    await p.evaluate(() => closeTimer()); await H.settle(p);
     // a reload keeps the session
-    await reload(p); await sleep(p, 600);
+    await reload(p);
     await goLib(p);
-    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 900);
+    await p.evaluate(k => openWorkout(k), FULL); await H.until(p, () => !document.getElementById('ws-barwrap').hidden); await H.settle(p);
     const rl = await p.evaluate(() => ({ bar: !document.getElementById('ws-barwrap').hidden, sets: document.querySelector('#timer-ws .stb-sets-t').textContent, row: document.querySelector('#ws-body .ex-set-row.done') ? 1 : 0, w: (document.querySelector('#ws-body .ex-set-row.done .ex-set-weight') || {}).value }));
     t.check('a reload mid-session brings the bar back with the logged set and its weight', rl.bar && /^1 of \d+ sets$/.test(rl.sets) && rl.row === 1 && rl.w === '40', JSON.stringify(rl));
     // Stop here: two taps, then the card is early
-    await p.evaluate(() => toggleBarMore('ws')); await sleep(p, 250);
-    await p.evaluate(() => document.querySelector('#timer-ws .session-timer-finish').click()); await sleep(p, 200);
+    await p.evaluate(() => toggleBarMore('ws')); await H.until(p, () => document.getElementById('timer-ws').classList.contains('open')); await H.settle(p);
+    await p.evaluate(() => document.querySelector('#timer-ws .session-timer-finish').click()); await H.settle(p);
     const arm1 = await p.evaluate(() => ({ text: document.querySelector('#timer-ws .session-timer-finish').textContent, early: document.getElementById('confirm-ws').classList.contains('early') }));
-    await p.evaluate(() => document.querySelector('#timer-ws .session-timer-finish').click()); await sleep(p, 500);
+    await p.evaluate(() => document.querySelector('#timer-ws .session-timer-finish').click()); await H.until(p, () => document.getElementById('confirm-ws').classList.contains('early')); await H.settle(p);
     const early = await p.evaluate(() => { const c = document.getElementById('confirm-ws'); return { early: c.classList.contains('early'), ready: c.classList.contains('ready'), h: c.querySelector('.fin-h').textContent, fin: !document.getElementById('ws-finish').hidden, back: !c.querySelector('.confirm-back').hidden }; });
     t.check('Stop here takes two taps, then the finish card says where you stopped and Minutes, How hard and Done show', arm1.text === 'Tap again to stop here' && !arm1.early && early.early && early.ready && /^Stopped at 1 of \d+ sets$/.test(early.h) && early.fin && early.back, JSON.stringify([arm1, early]));
-    await p.evaluate(() => keepGoing('ws')); await sleep(p, 300);
+    await p.evaluate(() => keepGoing('ws')); await H.settle(p);
     t.check('Keep going goes back to the session', await p.evaluate(() => document.getElementById('ws-finish').hidden && !document.getElementById('confirm-ws').classList.contains('early')));
     // Reset: two taps clear it
-    await p.evaluate(() => toggleBarMore('ws')); await sleep(p, 250);
-    await p.evaluate(() => document.querySelector('#timer-ws .session-timer-reset').click()); await sleep(p, 200);
+    await p.evaluate(() => toggleBarMore('ws')); await H.until(p, () => document.getElementById('timer-ws').classList.contains('open')); await H.settle(p);
+    await p.evaluate(() => document.querySelector('#timer-ws .session-timer-reset').click()); await H.settle(p);
     const stillThere = await p.evaluate(() => !!localStorage.getItem(ATHLETE_ID + '_wstimer_full-body-power'));
-    await p.evaluate(() => document.querySelector('#timer-ws .session-timer-reset').click()); await sleep(p, 900);
+    await p.evaluate(() => document.querySelector('#timer-ws .session-timer-reset').click()); await H.until(p, () => !document.getElementById('ws-start').hidden && document.getElementById('ws-barwrap').hidden); await H.settle(p);
     const rz = await p.evaluate(() => ({ keys: Object.keys(localStorage).filter(k => /_ws(timer|set|sess|rpe)/.test(k)), bar: !document.getElementById('ws-barwrap').hidden, start: !document.getElementById('ws-start').hidden, done: document.querySelectorAll('#ws-body .ex-set-row.done').length, tabs: getComputedStyle(document.getElementById('global-tabs')).display }));
     t.check('Reset is two taps and puts the workout back as it was before Start (no clock, no sets, Start and the tab bar are back)', stillThere && rz.keys.length === 0 && !rz.bar && rz.start && rz.done === 0 && rz.tabs !== 'none', JSON.stringify(rz));
     // a whole session, offline Done
-    await p.evaluate(() => document.querySelector('.ws-start-b').click()); await sleep(p, 500);
+    await p.evaluate(() => document.querySelector('.ws-start-b').click()); await H.until(p, () => !document.getElementById('ws-barwrap').hidden); await H.settle(p);
     await p.evaluate(() => { document.querySelectorAll('#ws-body .checklist-item').forEach(c => { if (!c.classList.contains('checked')) toggleCheckOnly(c, 'ws'); }); });
-    await sleep(p, 1400);
+    await H.until(p, () => document.getElementById('confirm-ws').classList.contains('ready')); await H.settle(p);
     const rd = await p.evaluate(() => { const c = document.getElementById('confirm-ws'); return { cls: c.className, h: c.querySelector('.fin-h').textContent, mins: Number(document.getElementById('ws-mins').value), btn: document.getElementById('ws-done-btn').textContent, chips: [...document.querySelectorAll('#ws-ask .pl-chip')].map(b => b.textContent).join(), hint: c.querySelector('.confirm-count').textContent }; });
     t.check('every set ticked: the finish card says Workout done, with Minutes from the clock (editable), How hard and one Done',
       /ready/.test(rd.cls) && rd.h === 'Workout done' && rd.mins >= 1 && rd.btn === 'Done' && rd.chips === 'Easy,Normal,Hard', JSON.stringify(rd));
     await p.evaluate(() => { const f = document.getElementById('ws-mins'); f.value = '41'; f.dispatchEvent(new Event('input')); wsPickEffort('hard'); window.__STUB.mode = 'offline'; document.getElementById('ws-done-btn').click(); });
-    await sleep(p, 800);
+    await H.until(p, () => JSON.parse(localStorage.getItem(ATHLETE_ID + '_lsq') || '[]').length === 1); await H.until(p, () => document.getElementById('ws-done-btn').textContent === 'Done today ✓'); await H.settle(p);
     const q = await p.evaluate(() => ({ q: JSON.parse(localStorage.getItem(ATHLETE_ID + '_lsq') || '[]'), btn: document.getElementById('ws-done-btn').textContent, note: document.getElementById('ws-done-note').textContent,
       bar: !document.getElementById('ws-barwrap').hidden, tabs: getComputedStyle(document.getElementById('global-tabs')).display, sess: localStorage.getItem(ATHLETE_ID + '_wssess') }));
     const e0 = q.q[0] || {};
@@ -559,7 +570,7 @@ const OVERLAP = `(() => {
     t.check('after Done: the bar is gone, the tab bar is back, the line says it is saved on the phone', q.btn === 'Done today ✓' && !q.bar && q.tabs !== 'none' && q.sess === null && q.note === "Saved on your phone. It goes to Amir when you're back online.", JSON.stringify(q));
     t.check('the sets in the row carry what was logged (every set done in the standard cards)', (e0.p_log || []).filter(x => !x.circuit).every(x => x.sets.every(s => s.d === true)), '');
     await p.evaluate(() => { window.__STUB.mode = 'online'; window.dispatchEvent(new Event('online')); });
-    await sleep(p, 900);
+    await H.until(p, () => JSON.parse(localStorage.getItem(ATHLETE_ID + '_lsq') || '[]').length === 0); await H.until(p, () => document.getElementById('ws-done-note').textContent === "Done. I'll see it."); await H.settle(p);
     const on = await p.evaluate(() => ({ q: JSON.parse(localStorage.getItem(ATHLETE_ID + '_lsq') || '[]'), calls: (window.__STUB.params || []).filter(x => x[0] === 'log_library_session').map(x => x[1]), note: document.getElementById('ws-done-note').textContent }));
     const last = on.calls[on.calls.length - 1] || {};
     t.check('back online: it is sent with its log and summary, the queue is empty and the line says Amir sees it',
@@ -572,7 +583,7 @@ const OVERLAP = `(() => {
   // An old queued row, with no log (written by the version before Start), still goes as it was
   {
     const { ctx, p } = await open(browser, { seed: { _lsq: [{ p_slug: 'workouts/strength/full-body-power', p_on: H.past(0), p_minutes: 30, p_effort: 'normal', _q: '1.old' }] } });
-    await sleep(p, 1500);
+    await H.until(p, () => (window.__STUB.params || []).some(x => x[0] === 'log_library_session') && JSON.parse(localStorage.getItem(ATHLETE_ID + '_lsq') || '[]').length === 0); await H.settle(p);
     const o = await p.evaluate(() => ({ q: JSON.parse(localStorage.getItem(ATHLETE_ID + '_lsq') || '[]').length, calls: (window.__STUB.params || []).filter(x => x[0] === 'log_library_session').map(x => x[1]) }));
     t.check('an old queued row with no log is still sent, with no log', o.q === 0 && o.calls.length === 1 && o.calls[0].p_minutes === 30 && !('p_log' in o.calls[0]), JSON.stringify(o));
     await ctx.close();
@@ -585,7 +596,7 @@ const OVERLAP = `(() => {
       '_wstimer_full-body-power': { acc: 1500000, running: false, sessionStart: stale, finished: false },
       '_wsset_full-body-power_Countermovement_Jump': [{ w: '40', n: '', r: '', d: true }, { w: '40', n: '', r: '', d: true }, { w: '', n: '', r: '', d: false }, { w: '', n: '', r: '', d: false }],
       '_wsday_full-body-power': on } });
-    await sleep(p, 2500);
+    await H.until(p, () => (window.__STUB.params || []).some(x => x[0] === 'log_library_session') && !Object.keys(localStorage).some(k => /_ws(timer|set|sess)_?/.test(k)), 8000); await H.settle(p);
     const o = await p.evaluate(() => ({ q: JSON.parse(localStorage.getItem(ATHLETE_ID + '_lsq') || '[]').length, calls: (window.__STUB.params || []).filter(x => x[0] === 'log_library_session').map(x => x[1]),
       keys: Object.keys(localStorage).filter(k => /_ws(timer|set|sess)_?/.test(k)) }));
     const c = o.calls[0] || {};
@@ -599,16 +610,16 @@ const OVERLAP = `(() => {
   {
     const { ctx, p } = await open(browser);
     await goLib(p);
-    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 900);
-    await p.evaluate(() => document.querySelector('.ws-start-b').click()); await sleep(p, 500);
-    await p.evaluate(() => toggleBarMore('ws')); await sleep(p, 250);
-    await p.evaluate(() => barGuided('ws')); await sleep(p, 700);
+    await p.evaluate(k => openWorkout(k), FULL); await H.settle(p);
+    await p.evaluate(() => document.querySelector('.ws-start-b').click()); await H.until(p, () => !document.getElementById('ws-barwrap').hidden); await H.settle(p);
+    await p.evaluate(() => toggleBarMore('ws')); await H.until(p, () => document.getElementById('timer-ws').classList.contains('open')); await H.settle(p);
+    await p.evaluate(() => barGuided('ws')); await H.until(p, () => document.getElementById('stepOverlay').classList.contains('visible')); await H.settle(p);
     const g = await p.evaluate(() => ({ open: document.getElementById('stepOverlay').classList.contains('visible'), day: STEP && STEP.day, steps: STEP && STEP.seq.length, txt: (document.getElementById('step-scroll') || {}).textContent.replace(/\s+/g, ' ').slice(0, 140) }));
     t.check('One set at a time opens Guided on the workout\'s sets', g.open && g.day === 'ws' && g.steps > 5, JSON.stringify(g));
-    await p.evaluate(() => { closeStepMode(); localStorage.setItem('aa_guided', '0'); }); await sleep(p, 300);
+    await p.evaluate(() => { closeStepMode(); localStorage.setItem('aa_guided', '0'); }); await H.settle(p);
     // another workout while this one is under way
-    await p.evaluate(k => openWorkout(k), OTHER); await sleep(p, 900);
-    await p.evaluate(() => document.querySelector('.ws-start-b').click()); await sleep(p, 400);
+    await p.evaluate(k => openWorkout(k), OTHER); await H.settle(p);
+    await p.evaluate(() => document.querySelector('.ws-start-b').click()); await H.until(p, () => !!document.querySelector('.aa-toast') || !document.getElementById('ws-barwrap').hidden, 2000); await H.settle(p);
     const o = await p.evaluate(() => ({ bar: !document.getElementById('ws-barwrap').hidden, toast: (document.querySelector('.aa-toast') || {}).textContent || '', timer: localStorage.getItem(ATHLETE_ID + '_wstimer_everyday-mobility') }));
     t.check('with one workout under way, another will not start: the box says so and offers the way back', !o.bar && /in the middle of/.test(o.toast) && o.timer === null, JSON.stringify(o));
     t.check('no page errors (One set at a time)', p.errs.length === 0, p.errs.join(' | '));
@@ -619,12 +630,12 @@ const OVERLAP = `(() => {
     const prog = H.fixture();
     const { ctx, p } = await open(browser, { query: '?client=demo', prog, stub: { demo: prog } });
     await goLib(p);
-    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 900);
-    await p.evaluate(() => document.querySelector('.ws-start-b').click()); await sleep(p, 500);
+    await p.evaluate(k => openWorkout(k), FULL); await H.settle(p);
+    await p.evaluate(() => document.querySelector('.ws-start-b').click()); await H.until(p, () => !document.getElementById('ws-barwrap').hidden); await H.settle(p);
     const d0 = await p.evaluate(() => ({ demo: !!window.IS_DEMO, bar: !document.getElementById('ws-barwrap').hidden, sets: document.querySelector('#timer-ws .stb-sets-t').textContent }));
     await p.evaluate(() => { document.querySelectorAll('#ws-body .checklist-item').forEach(c => { if (!c.classList.contains('checked')) toggleCheckOnly(c, 'ws'); }); });
-    await sleep(p, 1400);
-    await p.evaluate(() => document.getElementById('ws-done-btn').click()); await sleep(p, 800);
+    await H.settle(p);   // the demo visitor is a first-timer: a circle on a closed card only opens it (toggleCheckOnly), so no finish card comes; Done below is the foot's Mark as done
+    await p.evaluate(() => document.getElementById('ws-done-btn').click()); await H.until(p, () => document.getElementById('ws-done-btn').textContent === 'Done today ✓'); await H.settle(p);
     const d1 = await p.evaluate(() => ({ btn: document.getElementById('ws-done-btn').textContent, stored: !!localStorage.getItem('wkdone_full-body-power'), calls: (window.__STUB.params || []).filter(x => x[0] === 'log_library_session').length,
       q: localStorage.getItem((typeof ATHLETE_ID === 'string' ? ATHLETE_ID : '') + '_lsq') }));
     t.check('in the demo Start opens the bar and the sets count', d0.demo && d0.bar && /^0 of \d+ sets$/.test(d0.sets), JSON.stringify(d0));
@@ -638,19 +649,19 @@ const OVERLAP = `(() => {
     const CFG = { onboarded: true, toured: true, installAsked: true, boardSwept: true, updatedAt: Date.now() };
     const { ctx, p } = await open(browser, { seed: { _hab_cfg: CFG } });
     await goLib(p);
-    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 700);
-    await p.evaluate(() => document.getElementById('ws-done-btn').click()); await sleep(p, 600);
+    await p.evaluate(k => openWorkout(k), FULL); await H.settle(p);
+    await p.evaluate(() => document.getElementById('ws-done-btn').click()); await H.until(p, () => document.getElementById('ws-done-btn').textContent === 'Done today ✓'); await H.settle(p);
     const st = await p.evaluate(() => ({ log: (HAB_LOG[AAHabits.TKEY()] || {}).strength, offer: !!document.querySelector('#ws-track:not([hidden])') }));
     t.check('a Strength session: Done ticks the Session habit on the Today card, and offers nothing', st.log === 1 && !st.offer, JSON.stringify(st));
-    await p.evaluate(k => openWorkout(k), 'care/forearm-loading'); await sleep(p, 700);
+    await p.evaluate(k => openWorkout(k), 'care/forearm-loading'); await H.settle(p);
     const before = await p.evaluate(() => ({ note: document.getElementById('ws-done-note').textContent, offer: !!document.querySelector('#ws-track:not([hidden])'), counts: _wsCurrent && _wsCurrent.countsAs }));
     t.check('a Mobility session, Mobility not tracked: the note promises no tick, and nothing is offered before Done',
       before.counts === 'mobility' && before.note === 'Tap when you finish. Your coach can see you did it.' && !before.offer, JSON.stringify(before));
-    await p.evaluate(() => document.getElementById('ws-done-btn').click()); await sleep(p, 600);
+    await p.evaluate(() => document.getElementById('ws-done-btn').click()); await H.until(p, () => document.getElementById('ws-done-btn').textContent === 'Done today ✓'); await H.settle(p);
     const mid = await p.evaluate(() => { const o = document.querySelector('#ws-track:not([hidden])'); return { note: document.getElementById('ws-done-note').textContent, offer: o && o.textContent, log: (HAB_LOG[AAHabits.TKEY()] || {}).mobility }; });
     t.check('after Done: it says the coach sees it, ticks nothing, and offers "Track Mobility from today"',
       mid.note === "Done. I'll see it." && mid.offer === 'Track Mobility from today' && !mid.log, JSON.stringify(mid));
-    await p.evaluate(() => document.getElementById('ws-track').click()); await sleep(p, 500);
+    await p.evaluate(() => document.getElementById('ws-track').click()); await H.until(p, () => !!(HAB_CFG.on || {}).mobility); await H.settle(p);
     const after = await p.evaluate(() => ({ on: !!(HAB_CFG.on || {}).mobility, stored: !!(JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_cfg')).on || {}).mobility, log: (HAB_LOG[AAHabits.TKEY()] || {}).mobility,
       note: document.getElementById('ws-done-note').textContent, offer: !!document.querySelector('#ws-track:not([hidden])'), toast: (document.querySelector('.aa-toast') || {}).textContent || '' }));
     t.check('one tap: Mobility is on from today, today is ticked, the offer goes and the note says the habit is ticked',
@@ -672,7 +683,7 @@ const OVERLAP = `(() => {
       return { controls, small, cut, sideways: document.documentElement.scrollWidth - innerWidth, bg: getComputedStyle(document.body).backgroundColor };
     }, [screenSel, ctlSel]);
     const checkScreen = async (name, screenSel, ctlSel, minControls) => {
-      await p.evaluate(() => window.scrollTo(0, 0)); await sleep(p, 250);
+      await p.evaluate(() => window.scrollTo(0, 0)); await H.settle(p);
       const s = await scan(screenSel, ctlSel);
       const o = await p.evaluate(OVERLAP);
       t.check(`${tag}, ${name}: no sideways scroll, ${s.controls.length} controls all 44 px or more, no text under 12 px, nothing cut off, the initials button on no text`,
@@ -683,19 +694,19 @@ const OVERLAP = `(() => {
     await goLib(p);
     const s1 = await checkScreen('Workouts', '#screen-workouts', '#lib-switch button, #lib-q, #wl-scroll-train .lc-tile', 3 + 1 + CATS.length);
     t.check(`${tag}: the page is ${dark ? 'the dark paper' : 'the light paper'} (a token, not a picked colour)`, dark ? s1.bg !== 'rgb(244, 244, 247)' && s1.bg !== 'rgb(255, 255, 255)' : s1.bg !== 'rgb(15, 16, 21)', s1.bg);
-    await p.evaluate(() => openLibCat('strength')); await sleep(p, 600);
+    await p.evaluate(() => openLibCat('strength')); await H.settle(p);
     await checkScreen('a category', '#screen-libcat', '#screen-libcat .nav-back, #lc-list .lw-open, #lc-list .lb-save, #lc-reads .rd-row', 1 + 5 + 5);
-    await p.evaluate(() => goLibrary()); await sleep(p, 300);
-    await p.evaluate(() => setLibPane('playbook')); await sleep(p, 600);
+    await p.evaluate(() => goLibrary()); await libReady(p);
+    await p.evaluate(() => setLibPane('playbook')); await H.settle(p);
     await checkScreen('Reads', '#screen-workouts', '#lib-switch button, #lib-q, #lib-playbook .pb-row, #lib-playbook .pb-latest', 3 + 1 + 5);
-    await p.evaluate(() => setLibPane('exercises')); await sleep(p, 600);
+    await p.evaluate(() => setLibPane('exercises')); await H.settle(p);
     await checkScreen('Exercises', '#screen-workouts', '#lib-switch button, #lib-q, #lib-exercises button', 3 + 1 + 2 + 5);
-    await p.evaluate(k => openWorkout(k), FULL); await sleep(p, 800);
+    await p.evaluate(k => openWorkout(k), FULL); await H.settle(p);
     await checkScreen('a workout page', '#screen-workout', '#screen-workout .nav-back, #ws-save, #ws-reads .rd-row, #ws-before-btn, #ws-stop, .ws-start-b', 6);
-    await p.evaluate(() => document.getElementById('ws-before-btn').click()); await sleep(p, 200);
+    await p.evaluate(() => document.getElementById('ws-before-btn').click()); await H.settle(p);
     await checkScreen('a workout page, Before you start open', '#screen-workout', '#screen-workout .nav-back, #ws-save, #ws-before-btn, #ws-stop, .ws-start-b', 5);
-    await p.evaluate(() => goTo('workouts')); await sleep(p, 200);
-    await p.evaluate(k => openArticle(k), reads[0].key); await sleep(p, 800);
+    await p.evaluate(() => goTo('workouts')); await libReady(p);
+    await p.evaluate(k => openArticle(k), reads[0].key); await H.settle(p);
     await checkScreen('an article', '#screen-article', '#screen-article .nav-back', 1);
     t.check(`${tag}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();

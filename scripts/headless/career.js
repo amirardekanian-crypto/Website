@@ -1,5 +1,5 @@
 // Career Mode in both apps, the lightest version (career/CAREER_MODE.md, round 5, L1 to L11; PROGRAM-APP.md → "Career, the lightest version"; HABITS.md → "Career screens off"):
-// node scripts/headless/career.js
+// node scripts/headless/check.js career   (serves the repo itself; runs smoke and cabinet beside it)
 //
 // The server side is unchanged (supabase/stage69, stage70, stage77: the XP switch, the catalogue switch, the athlete's own moments); the stub (stub.js) answers get_profile,
 // get_awards, get_my_moments and mark_note_read in the shapes the server answers (rwProfile(), rwShelf(), myMomentsFx()). The phones' copies of the server's rules are checked
@@ -17,7 +17,7 @@
 //        card's bands and the full-screen moments are achievements and the four marks' tiers only ("A new mark"; a mark has its own share card), every other badge, a
 //        title and the Grand Slam are neither, and are never marked seen or told · Counting bands at Done, confirmed (or taken away) by the answer · Sessions with Amir counts a
 //        session finished here that no answer has counted yet (every session, since stage106) · the cap and the spare on the finish card · ?go=numbers lands on Your numbers · the session queue never waits on any of it.
-// Serve the repo first (python -m http.server 8775 --bind 127.0.0.1; see lib.js: PLAYWRIGHT, CHROMIUM, BASE), then run this.
+// Wait for the page, never by the clock: H.until / H.settle, netQuiet() where a check proves something did NOT happen.
 'use strict';
 const fs = require('fs'), path = require('path');
 const H = require('./lib');
@@ -96,8 +96,21 @@ const row = p => p.evaluate(() => {
            rows: [...document.querySelectorAll('#home-overview .hrow')].map(r => n(r.querySelector('.hrow-l').textContent)),
            career: ((document.getElementById('home-career-wrap') || {}).innerHTML || '').trim(), hold: ((document.getElementById('home-hold-wrap') || {}).innerHTML || '').trim() };
 });
-const waitRow = (p, ms) => p.waitForFunction(() => { const s = document.querySelector('#home-overview .today-mid span'); return !!s && s.textContent === 'Level'; },
-  null, { timeout: ms || 5000 }).then(() => true, () => false);
+const waitRow = (p, ms) => H.until(p, () => { const s = document.querySelector('#home-overview .today-mid span'); return !!s && s.textContent === 'Level'; }, ms || 5000).then(Boolean);
+
+// Waiting for the page, never by the clock (2026-12-09). netQuiet(p): the page has stopped asking the server (no new stub call for `ms`, up to `max`):
+// it is what a check that proves something did NOT happen waits for (no row, no profile asked, no moment). ready1(p): Day 1's finish card is ready for Done.
+async function netQuiet(p, ms = 350, max = 4000) {
+  const t0 = Date.now(); let n = -1, since = t0;
+  while (Date.now() - t0 < max) {
+    const m = await p.evaluate(() => (window.__STUB.calls || []).length);
+    if (m !== n) { n = m; since = Date.now(); } else if (Date.now() - since >= ms) break;
+    await new Promise(r => setTimeout(r, 50));
+  }
+  await H.settle(p);
+}
+const ready1 = (p, d = '1') => H.until(p, d => { const c = document.getElementById('confirm-' + d); return !!c && c.classList.contains('ready'); }, 3000, d);
+const onScreen = (p, id) => H.until(p, id => { const s = document.querySelector('.screen.active'); return !!s && s.id === id; }, 3000, id);
 const calls = (p, name) => p.evaluate(n => (window.__STUB.calls || []).filter(c => c === n).length, name);
 const params = (p, name) => p.evaluate(n => (window.__STUB.params || []).filter(c => c[0] === n).map(c => c[1]), name);
 // What a node says, line by line as the eye reads it (innerText keeps the breaks between its lines), spaces collapsed.
@@ -110,11 +123,11 @@ async function tickAll(p) {   // every card in Day 1 (day-finish.js's way), tick
       const c = document.querySelectorAll('#day1 .checklist-item')[i];
       if (c.classList.contains('collapsed')) toggleExpand(c);
       if (!c.classList.contains('checked')) toggleCheckOnly(c, '1');
-    }, i);
-    await p.waitForTimeout(100);
+    }, i);                              // toggleCheckOnly() is synchronous: no wait between ticks
   }
   await p.evaluate(() => hideAaToast());
-  await p.waitForTimeout(700);
+  await ready1(p);                      // the finish card turns ready with the last tick
+  await H.settle(p);                    // the last card's fold
 }
 async function toReady(p) {
   await p.evaluate(() => {
@@ -123,7 +136,7 @@ async function toReady(p) {
     localStorage.setItem(timerKey('1'), JSON.stringify({ running: true, resumeAt: t0, acc: 0, sessionStart: t0 }));
     renderTimer('1');
   });
-  await p.waitForTimeout(250);
+  await H.until(p, () => document.querySelectorAll('#day1 .checklist-item').length > 0, 3000);
   await tickAll(p);
 }
 
@@ -287,7 +300,7 @@ async function trainingBase(browser, C) {
     const ringTap = await p.evaluate(() => ({ button: document.querySelector('#home-overview .today-ring').tagName, go: (document.querySelector('#home-overview .hm-add') || {}).textContent }));
     C.check('on: the ring is a button, and the Add your own tile is the way to the habits page', ringTap.button === 'BUTTON' && /Add your own/.test(ringTap.go || ''), JSON.stringify(ringTap));
     await p.evaluate(() => goCareer());
-    await p.waitForTimeout(800);
+    await onScreen(p, 'screen-plan'); await H.settle(p);
     const tap = await p.evaluate(() => ({ screen: document.querySelector('.screen.active').id, url: location.pathname + location.search, top: Math.round(document.getElementById('numbers-title').getBoundingClientRect().top), atEnd: (() => { const e = document.scrollingElement; return e.scrollTop + innerHeight >= e.scrollHeight - 2; })() }));
     C.check('on: goCareer() still opens Progress at Your numbers (the deep link), and AA Proof is not opened', tap.screen === 'screen-plan' && /program\.html/.test(tap.url) && !/habits/.test(tap.url) && tap.top >= -2 && (tap.top < 160 || tap.atEnd), JSON.stringify(tap));
     C.check('on: no page errors', p.errs.length === 0, JSON.stringify(p.errs));
@@ -298,7 +311,8 @@ async function trainingBase(browser, C) {
     const { ctx, p } = await openP(browser, { facts: HOLD_FACTS, hist: ONE_DONE });
     await waitRow(p);
     await p.evaluate(() => goTo('plan'));
-    await p.waitForTimeout(600);
+    await H.until(p, () => !!document.querySelector('#career-card-wrap .pn-row') && !!document.querySelector('#weight-row-wrap .pg-row'), 3000);
+    await netQuiet(p);                                  // the goal and the moments are checked to be absent
     const o = await p.evaluate(() => {
       const c = document.querySelector('#career-card-wrap .pn-row');
       return { card: !!c, lvl: true, xp: c ? /XP/.test(c.innerText) : false, grid: false, goal: !!document.querySelector('.gl-card .gl-from em'),
@@ -313,11 +327,12 @@ async function trainingBase(browser, C) {
   // 2. the switch off, or a rulebook from before the switches (the live one until stage69): no row and no profile asked for; Progress has no career
   for (const [name, rules] of [['off', RULES_OFF], ['phase 1 rulebook', RULES_V1]]) {
     const { ctx, p } = await openP(browser, { rules });
-    await p.waitForTimeout(1200);
+    await netQuiet(p);                                  // nothing is to come: wait for the reads to stop
     C.check(`${name}: no Career row`, (await row(p)) === null, JSON.stringify(await row(p)));
     C.check(`${name}: get_profile and get_my_moments are never asked`, await calls(p, 'rpc:get_profile') === 0 && await calls(p, 'rpc:get_my_moments') === 0, JSON.stringify([await calls(p, 'rpc:get_profile'), await calls(p, 'rpc:get_my_moments')]));
     await p.evaluate(() => goTo('plan'));
-    await p.waitForTimeout(500);
+    await H.until(p, () => !!document.querySelector('#ceiling-row-wrap .pg-row'), 3000);
+    await netQuiet(p);
     const pr = await p.evaluate(() => ({ card: !!document.querySelector('#career-card-wrap .pn-row'), moments: document.querySelectorAll('#career-moments-wrap *').length > 0,
       ach: !!document.querySelector('#achievements-row-wrap .pg-row'), rows: !!document.querySelector('#ceiling-row-wrap .pg-row') }));
     C.check(`${name}: Progress has no career card and neither career door, and the two rows are there`, !pr.card && !pr.moments && !pr.ach && pr.rows, JSON.stringify(pr));
@@ -332,7 +347,8 @@ async function trainingBase(browser, C) {
     C.check('copy: no row of any kind on Home', await p.evaluate(() => ((document.getElementById('home-hold-wrap') || {}).innerHTML || '').trim() === '' && ((document.getElementById('home-career-wrap') || {}).innerHTML || '').trim() === ''));
     await ctx.close();
     ({ ctx, p } = await openP(browser, { seed, rules: RULES_OFF }));
-    await p.waitForTimeout(1200);
+    await H.until(p, id => !localStorage.getItem(id + '_careercache'), 4000, H.ID);
+    await netQuiet(p);
     // No career: the ring's middle falls back to the day's own count, which is the one thing it can always say.
     const off = await p.evaluate(() => ({ kick: (document.querySelector('#home-overview .today-mid span') || {}).textContent, mid: (document.querySelector('#home-overview .today-mid b') || {}).textContent }));
     C.check('copy: the switch off on the server takes the level and the copy away, and the ring counts the day instead',
@@ -344,10 +360,10 @@ async function trainingBase(browser, C) {
   //     read from career_facts and not from the profile; the level lands in the ring when the profile does.
   {
     const { ctx, p } = await openP(browser, { stub: { stall: { get_profile: true } }, facts: HOLD_FACTS, hist: ONE_DONE });
-    await p.waitForFunction(() => /3 weeks in a row$/.test((document.getElementById('home-week-run') || {}).textContent || ''), null, { timeout: 5000 }).catch(() => {});
+    await H.until(p, () => /3 weeks in a row$/.test((document.getElementById('home-week-run') || {}).textContent || ''), 5000);
     const h = await p.evaluate(() => ({ week: (document.getElementById('home-week-sum') || {}).textContent + ' · ' + ((document.getElementById('home-week-run') || {}).textContent || ''), kick: (document.querySelector('#home-overview .today-mid span') || {}).textContent }));
     C.check('no level yet (no answer, no copy): the run shows beside the week and the ring counts the day', (await row(p)) === null && / · 3 weeks in a row$/.test(h.week || '') && h.kick === 'Done', JSON.stringify(h));
-    await p.evaluate(() => { window.__STUB.stall = {}; refreshCareer(); });
+    await p.evaluate(() => { window.__STUB.stall = {}; _careerBusy = false; refreshCareer(); });   // the stalled call given up, as its 10 s _withTimeout() does in the app
     await waitRow(p);
     C.check('…and the level lands in the ring once the profile arrives, with the run still beside the week',
       !!(await row(p)) && / · 3 weeks in a row$/.test((await row(p)).week || ''), JSON.stringify(await row(p)));
@@ -356,9 +372,9 @@ async function trainingBase(browser, C) {
   // 4. never in the demo or the coach's preview
   for (const [name, query] of [['demo', '?client=demo'], ['coach preview', '?client=rel01_athlete&preview=1']]) {
     const { ctx, p } = await openP(browser, { query, seed: { _careercache: { p: profile(10000), at: Date.now() } }, stub: { myMoments: myMomentsFx() } });
-    await p.waitForTimeout(1200);
+    await netQuiet(p);
     await p.evaluate(() => goTo('plan'));
-    await p.waitForTimeout(500);
+    await netQuiet(p);
     const o = await p.evaluate(() => ({ note: document.getElementById('home-note-wrap').innerHTML.trim(), card: !!document.querySelector('#career-card-wrap .pn-row'),
       doors: document.querySelectorAll('#career-courts-wrap *, #career-moments-wrap *, #achievements-row-wrap .pg-row').length }));
     C.check(`${name}: no Career row, no profile asked, no moments asked, no note, no career card and neither career door on Progress`, (await row(p)) === null && await calls(p, 'rpc:get_profile') === 0 && await calls(p, 'rpc:get_my_moments') === 0
@@ -384,11 +400,11 @@ async function trainingBase(browser, C) {
     await waitRow(p);
     await toReady(p);
     const earn = await T(p, '#confirm-1 .confirm-earn');
-    C.check('finish card: "This session earns +450 XP", the session and every set logged', earn === 'THIS SESSION EARNS +450 XP Session 400 · Every set logged 50', earn);
+    C.check('finish card: "This session earns +450 XP", the session and every set logged', earn === 'This session earns +450 XP Session 400 · Every set logged 50', earn);
     const shown = await p.evaluate(() => { const e = document.querySelector('#confirm-1 .confirm-earn'); return !!e && e.getBoundingClientRect().height > 0; });
     C.check('finish card: the line shows on the ready card', shown, shown);
     await p.evaluate(() => document.querySelector('#confirm-1 .complete-rpe-btn[data-rpe="7"]').click());
-    await p.waitForTimeout(200);
+    await H.settle(p);
     // the server will count the session (and, say, a habit ticked meanwhile): its next answer is the number
     await p.evaluate(xp => { window.__STUB.profile = xp; }, profile(10470));
     const counting = await p.evaluate(() => {      // the finished card as Done paints it, before any answer (synchronously)
@@ -397,10 +413,10 @@ async function trainingBase(browser, C) {
       const sv = [...e.querySelectorAll('svg')]; sv.forEach(x => { x.style.display = 'none'; });   // the level medal's own letters are not the card's words
       const t = e.innerText.replace(/\s+/g, ' ').trim(); sv.forEach(x => { x.style.display = ''; }); return t;
     });
-    C.check('finished card: "+450 XP", adding it up until the server has the session', counting === `+450 XP LEVEL ${lvl(10450).level} · ADDING IT UP`, counting);
-    await p.waitForTimeout(1500);                   // the save lands, then the profile is asked again
+    C.check('finished card: "+450 XP", adding it up until the server has the session', counting === `+450 XP Level ${lvl(10450).level} · adding it up`, counting);
+    await H.until(p, () => { const e = document.getElementById('earn-1'); return !!e && / to \d/i.test(e.innerText) && !/adding it up/i.test(e.innerText); }, 5000);   // the save lands, then the profile is asked again
     const L2 = lvl(10470), done = await T(p, '#earn-1');
-    C.check('finished card: the server\'s number once it has the session', done === `+470 XP LEVEL ${L2.level} · ${fmt(L2.to_next)} TO ${L2.level + 1}`, done);
+    C.check('finished card: the server\'s number once it has the session', done === `+470 XP Level ${L2.level} · ${fmt(L2.to_next)} to ${L2.level + 1}`, done);
     const kept = await p.evaluate(id => JSON.parse(localStorage.getItem(id + '_earn_d1') || 'null'), H.ID);
     C.check('finished card: kept on this phone for its finished card, saved stamped', kept && kept.xp === 450 && kept.saved > 0, JSON.stringify(kept));
     C.check('finish: no rank name on the finish card or the finished card', !RANKS.test(await T(p, '#complete-1') || ''), await T(p, '#complete-1'));
@@ -415,19 +431,19 @@ async function trainingBase(browser, C) {
     await waitRow(p);
     await toReady(p);
     let earn = await T(p, '#confirm-1 .confirm-earn');
-    C.check('repeat: the second time in a week the session pays again and covers the day next week', earn === 'THIS SESSION EARNS +450 XP Session 400 · Every set logged 50 Day 1 again this week, so the session pays once more. If you miss Day 1 next week, this one covers it.', earn);
+    C.check('repeat: the second time in a week the session pays again and covers the day next week', earn === 'This session earns +450 XP Session 400 · Every set logged 50 Day 1 again this week, so the session pays once more. If you miss Day 1 next week, this one covers it.', earn);
     await ctx.close();
     ({ ctx, p } = await openP(browser, { hist: [{ completed_on: at(-1), day: '1', readiness: 4, log: [] }, { completed_on: at(-2), day: '1', readiness: 4, log: [] }] }));
     await waitRow(p);
     await toReady(p);
     earn = await T(p, '#confirm-1 .confirm-earn');
-    C.check('repeat: the third time the session itself pays nothing more, the full log still pays', earn === 'THIS SESSION EARNS +50 XP Every set logged 50 Day 1 is done twice this week already, so the session itself pays nothing more.', earn);
+    C.check('repeat: the third time the session itself pays nothing more, the full log still pays', earn === 'This session earns +50 XP Every set logged 50 Day 1 is done twice this week already, so the session itself pays nothing more.', earn);
     await ctx.close();
     ({ ctx, p } = await openP(browser, { prog: prog({ days: 2 }), hist: [{ completed_on: at(-8), day: '2', readiness: 4, log: [] }, { completed_on: at(-6), day: '2', readiness: 4, log: [] }] }));
     await waitRow(p);
     await toReady(p);
     earn = await T(p, '#confirm-1 .confirm-earn');
-    C.check('the spare: Day 2 twice last week covers it, so Day 1 holds the week', earn === 'THIS SESSION EARNS +450 XP Session 400 · Every set logged 50 Your week held +400 when it counts', earn);
+    C.check('the spare: Day 2 twice last week covers it, so Day 1 holds the week', earn === 'This session earns +450 XP Session 400 · Every set logged 50 Your week held +400 when it counts', earn);
     await ctx.close();
     const P2 = prog({ days: 2 });
     const facts = [W('H', 1, 4, -20), W('B', 1, 5, -13)];
@@ -435,7 +451,7 @@ async function trainingBase(browser, C) {
     await waitRow(p);
     await toReady(p);
     earn = await T(p, '#confirm-1 .confirm-earn');
-    C.check('the week: the held week and the bounce back, marked to come', earn === 'THIS SESSION EARNS +450 XP Session 400 · Every set logged 50 Your week held +400 · Back after a broken week +100 when it counts', earn);
+    C.check('the week: the held week and the bounce back, marked to come', earn === 'This session earns +450 XP Session 400 · Every set logged 50 Your week held +400 · Back after a broken week +100 when it counts', earn);
     await ctx.close();
   }
   // 8. 320 px: the row fits
@@ -465,8 +481,9 @@ async function openRW(browser, o = {}) {
   return H.openProgram(browser, Object.assign({ w: o.w || 390, h: 844, tz: 'UTC', prog: o.prog || prog(), hist: o.hist || [], stub,
     seed: Object.assign({ _hab_cfg: HAB_ON }, o.seed || {}), query: o.query || '' }, o.opts || {}));
 }
-const goProgress = async p => { await p.evaluate(() => goTo('plan')); await p.waitForTimeout(500); };
-const momentsReady = p => p.waitForFunction(() => !!document.querySelector('#career-card-wrap .pn-row'), null, { timeout: 8000 }).catch(() => {});   // 2026-10-25: Your moments has no door on Progress; the card is what is waited for
+const goProgress = async p => { await p.evaluate(() => goTo('plan')); await onScreen(p, 'screen-plan'); await H.settle(p); };
+// the card is drawn and get_my_moments has answered (the goal card is drawn from it)
+const momentsReady = async p => { await H.until(p, () => !!document.querySelector('#career-card-wrap .pn-row') && !!(window.MOM_T && MOM_T.my), 8000); await H.settle(p); };   // 2026-10-25: Your moments has no door on Progress; the card is what is waited for
 async function trainingLight(browser, C) {
   const OUT = H.outDir();
   const shot = (p, name) => p.screenshot({ path: path.join(OUT, name) }).catch(() => {});
@@ -545,7 +562,6 @@ async function trainingLight(browser, C) {
     await waitRow(p);
     await goProgress(p);
     await momentsReady(p);
-    await p.waitForTimeout(200);
     const card = await p.evaluate(() => {
       const c = document.querySelector('#career-card-wrap .pn-row');
       if (!c) return null;
@@ -626,7 +642,7 @@ async function trainingLight(browser, C) {
       lg.moments.length === 2 && lg.moments.some(m => m[0] === monthName(monthStart(-1)) + ' goal, done' && m[1] === 'RPE on every main lift.' && m[3])
       && lg.moments.some(m => m[0] === monthName(monthStart(-2)) + ' goal, done') && !lg.moments.some(m => /Four sessions/.test(m[1])), JSON.stringify(lg.moments));
     // Your moments has no door, so a done goal lives on in Achievements → Goals: one green card per ticked goal, newest first; a tap opens his line and Share it
-    await lt.p.evaluate(() => goTo('achievements')); await lt.p.waitForTimeout(400);
+    await lt.p.evaluate(() => goTo('achievements')); await H.until(lt.p, () => !!document.querySelector('#ach-body .cab-card[data-k^="goal:"]'), 3000);
     const cg = await lt.p.evaluate(() => { const t = [...document.querySelectorAll('#ach-body .cab-t')].map(e => e.textContent.trim());
       const cards = [...document.querySelectorAll('#ach-body .cab-card[data-k^="goal:"]')].map(c => c.querySelector('.cab-cn').textContent.replace(/\s+/g, ' ').trim());
       const first = document.querySelector('#ach-body .cab-card[data-k^="goal:"]'); if (first) first.click();
@@ -650,7 +666,6 @@ async function trainingLight(browser, C) {
       await waitRow(x.p);
       await goProgress(x.p);
       await momentsReady(x.p);
-      await x.p.waitForTimeout(200);
       const g = await x.p.evaluate(() => { const r = el => el ? el.getBoundingClientRect() : { right: 0 }; const cs = document.querySelector('#career-card-wrap .pn-row'), mo = document.querySelector('#numbers-title');
         const extra = [...document.querySelectorAll('.gl-card, .tr-card, .body-card')].map(e => Math.round(r(e).right));
         return { side: document.documentElement.scrollWidth - innerWidth, card: Math.round(r(cs).right), moments: Math.round(r(mo).right), vw: innerWidth, extra, cells: [...document.querySelectorAll('.pn-t')].map(n => Math.round(r(n).right)) }; });
@@ -665,7 +680,7 @@ async function trainingLight(browser, C) {
   {
     const MM = myMomentsFx();
     const { ctx, p } = await openRW(browser, { stub: { myMoments: MM }, facts: HOLD_FACTS, hist: ONE_DONE });
-    await p.waitForFunction(() => !!document.querySelector('#home-note-wrap .from-amir'), null, { timeout: 8000 }).catch(() => {});
+    await H.until(p, () => !!document.querySelector('#home-note-wrap .from-amir'), 8000);
     const n = await p.evaluate(() => { const r = document.querySelector('#home-note-wrap .from-amir'); if (!r) return null; const lab = r.querySelector('.hrow-l');
       return { label: lab.textContent.trim(), color: getComputedStyle(lab).color, q: r.querySelector('.note-q').textContent, aria: r.getAttribute('aria-label'), av: !!r.querySelector('.hm-av'), tag: r.tagName };
     });
@@ -675,7 +690,8 @@ async function trainingLight(browser, C) {
     C.check('New from Amir: after the week\'s days, above Your day', place[0] < place[1] && place[1] < place[2], place.join());
     await shot(p, 'light-home-note-390.png');
     await p.click('#home-note-wrap .from-amir');
-    await p.waitForTimeout(900);
+    await H.until(p, day => { const row = document.querySelector('#notes-container #coach-thread .cn-line[data-note="' + day + '"]'); const r = row && row.getBoundingClientRect(); return !!r && document.querySelector('#screen-notes.active') && r.top >= 0 && r.bottom <= innerHeight; }, 3000, MM.notes[0].day);
+    await H.until(p, () => (window.__STUB.params || []).some(x => x[0] === 'mark_note_read'), 2000);
     // 2026-10-25 (Amir: "remove your moments"): the tap lands on the Coach tab, on that line, marked and in view. Since stage 5 (2026-12-08) the line is a black bubble in his thread, under its day.
     const s = await p.evaluate(day => { const row = document.querySelector('#notes-container #coach-thread .cn-line[data-note="' + day + '"]'); const r = row && row.getBoundingClientRect();
       let dh = row ? row.previousElementSibling : null; while (dh && !dh.classList.contains('ck-day')) dh = dh.previousElementSibling;
@@ -686,38 +702,38 @@ async function trainingLight(browser, C) {
     const rd = await params(p, 'mark_note_read');
     C.check('…and tells the server it was read: mark_note_read(athlete, that day), once', rd.length === 1 && rd[0].p_athlete_id === H.ID && rd[0].p_day === MM.notes[0].day, JSON.stringify(rd));
     await p.evaluate(() => goTo('home'));
-    await p.waitForTimeout(300);
+    await H.until(p, () => document.getElementById('home-note-wrap').innerHTML.trim() === '', 2000);
     C.check('back on Home the row is gone (the other line was read already)', await p.evaluate(() => document.getElementById('home-note-wrap').innerHTML.trim() === ''));
     C.check('the answer is kept on this phone (never synced)', await p.evaluate(id => ({ kept: !!localStorage.getItem(id + '_momentscache'), synced: Object.keys(_snapshot()).filter(k => /momentscache/.test(k)) }), H.ID).then(k => k.kept && k.synced.length === 0));
     await p.reload({ waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => document.getElementById('loading') && document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 });
     await waitRow(p);
-    await p.waitForTimeout(800);
+    await netQuiet(p);                                  // the fresh get_my_moments answer is in
     C.check('after a reload the row stays gone (the server has it read)', await p.evaluate(() => document.getElementById('home-note-wrap').innerHTML.trim() === ''));
     C.check('no page errors (New from Amir)', p.errs.length === 0, JSON.stringify(p.errs));
     await ctx.close();
     // a lost call is made good by the next answer: the server still has the line unread, this run read it, so it is told again
     const lost = await openRW(browser, { stub: { myMoments: myMomentsFx(), refuse: ['mark_note_read'] } });
-    await lost.p.waitForFunction(() => !!document.querySelector('#home-note-wrap .from-amir'), null, { timeout: 8000 }).catch(() => {});
+    await H.until(lost.p, () => !!document.querySelector('#home-note-wrap .from-amir'), 8000);
     await lost.p.click('#home-note-wrap .from-amir');
-    await lost.p.waitForTimeout(500);
+    await H.until(lost.p, () => (window.__STUB.params || []).some(x => x[0] === 'mark_note_read'), 3000);
     const first = (await params(lost.p, 'mark_note_read')).length;
     await lost.p.evaluate(() => { window.__STUB.refuse = []; return refreshMoments(); });
-    await lost.p.waitForTimeout(500);
+    await H.until(lost.p, () => (window.__STUB.params || []).filter(x => x[0] === 'mark_note_read').length >= 2, 3000);
     const again = await params(lost.p, 'mark_note_read');
     C.check('a mark_note_read the server refused: the row is gone here at once, and the next answer tells the server again', first === 1 && again.length === 2 && await lost.p.evaluate(() => document.getElementById('home-note-wrap').innerHTML.trim() === ''), JSON.stringify([first, again.length]));
     await lost.ctx.close();
     // no unread line, no row; an old line far down the list is on the page like any other (there is no Show all any more)
     const quiet = await openRW(browser, { stub: { myMoments: myMomentsFx({ notes: [{ day: at(-9), line: 'New block starts Monday. Same standard.', award_id: null, read: true }] }) } });
     await waitRow(quiet.p);
-    await quiet.p.waitForTimeout(500);
+    await H.until(quiet.p, () => !!(window.MOM_T && MOM_T.my), 5000); await H.settle(quiet.p);
     C.check('no unread line: no New from Amir row', await quiet.p.evaluate(() => document.getElementById('home-note-wrap').innerHTML.trim() === ''));
     await quiet.ctx.close();
     const many = myMomentsFx({ notes: [{ day: at(-100), line: 'An old line, far down the list.', award_id: null, read: false }] });
     const fold = await openRW(browser, { stub: { myMoments: many } });
-    await fold.p.waitForFunction(() => !!document.querySelector('#home-note-wrap .from-amir'), null, { timeout: 8000 }).catch(() => {});
+    await H.until(fold.p, () => !!document.querySelector('#home-note-wrap .from-amir'), 8000);
     await fold.p.click('#home-note-wrap .from-amir');
-    await fold.p.waitForTimeout(900);
+    await H.until(fold.p, day => { const row = document.querySelector('#notes-container #coach-thread .cn-line[data-note="' + day + '"]'); const r = row && row.getBoundingClientRect(); return !!r && document.querySelector('#screen-notes.active') && r.top >= 0 && r.bottom <= innerHeight; }, 3000, many.notes[0].day);
     const f = await fold.p.evaluate(day => { const row = document.querySelector('#notes-container #coach-thread .cn-line[data-note="' + day + '"]'); const r = row && row.getBoundingClientRect();
       return { visible: !!row && !!row.offsetParent, isNew: !!row && row.classList.contains('is-new'), inView: !!r && r.top >= 0 && r.bottom <= innerHeight }; }, many.notes[0].day);
     C.check('an old line far down the list: the tap opens the Coach tab, marks that line and brings it into view', f.visible && f.isNew && f.inView, JSON.stringify(f));
@@ -725,7 +741,7 @@ async function trainingLight(browser, C) {
     // dark: New from Amir is the only row left on Home, so it is held to the habit card's own edge and fill instead
     const dk = await openRW(browser, { opts: { dark: true }, stub: { myMoments: myMomentsFx() } });
     await waitRow(dk.p);
-    await dk.p.waitForFunction(() => !!document.querySelector('#home-note-wrap .from-amir'), null, { timeout: 8000 }).catch(() => {});
+    await H.until(dk.p, () => !!document.querySelector('#home-note-wrap .from-amir'), 8000);
     const edge = await dk.p.evaluate(() => { const n = document.querySelector('#home-note-wrap .from-amir'), c = document.querySelector('#home-overview .today-card'); return n && c ? { note: getComputedStyle(n).borderTopColor, career: getComputedStyle(c).borderTopColor, noteBg: getComputedStyle(n).backgroundColor, careerBg: getComputedStyle(c).backgroundColor } : null; });
     C.check('dark: New from Amir has the same edge and fill as the habit card (one paper look)', !!edge && edge.note === edge.career && edge.noteBg === edge.careerBg, JSON.stringify(edge));
     await shot(dk.p, 'light-home-note-dark.png');
@@ -734,7 +750,7 @@ async function trainingLight(browser, C) {
   // 4b. ?go=numbers (AA Proof's door card) lands on Your numbers
   {
     const { ctx, p } = await openRW(browser, { query: '?client=' + H.ID + '&go=numbers', stub: { myMoments: myMomentsFx() } });
-    await p.waitForTimeout(1200);
+    await onScreen(p, 'screen-plan'); await netQuiet(p);
     const tap = await p.evaluate(() => ({ screen: document.querySelector('.screen.active').id, top: Math.round(document.getElementById('numbers-title').getBoundingClientRect().top), atEnd: (() => { const e = document.scrollingElement; return e.scrollTop + innerHeight >= e.scrollHeight - 2; })() }));
     C.check('?go=numbers opens Progress at Your numbers', tap.screen === 'screen-plan' && tap.top >= -2 && (tap.top < 160 || tap.atEnd), JSON.stringify(tap));
     C.check('?go=numbers: no page errors', p.errs.length === 0, JSON.stringify(p.errs));
@@ -746,8 +762,8 @@ async function trainingLight(browser, C) {
     await waitRow(p);
     await toReady(p);
     const earn = await T(p, '#confirm-1 .confirm-earn');
-    C.check('finish card: the marks it moves, crossed first: "25 of 25 sessions with Amir · a new mark" and "4 of 8 weeks held · when the week counts"',
-      /Session 400 · Every set logged 50 Your week held \+400 when it counts 25 of 25 sessions with Amir · a new mark 4 of 8 weeks held · when the week counts$/.test(earn || ''), earn);
+    C.check('finish card: the marks it moves, crossed first: "25 of 25 sessions with Amir · a new mark" and "4 of 8 weeks in a row · when the week counts"',
+      /Session 400 · Every set logged 50 Your week held \+400 when it counts 25 of 25 sessions with Amir · a new mark 4 of 8 weeks in a row · when the week counts$/.test(earn || ''), earn);
     C.check('finish card: no badge name, no metal, no "more in AA Proof" (not Paper Trail, The Long Count or Pulse Check, which are no mark)', !/Century|Hold Serve|Paper Trail|Long Count|Pulse|Love Hold|Closer|AA Proof|more/.test(earn || '') && !METALS.test(earn || ''), earn);
     C.check('finish card: exactly the two lines of the two marks', (await p.evaluate(() => document.querySelectorAll('#confirm-1 .cf-moves small').length)) === 2);
     const cls = await p.evaluate(() => [...document.querySelectorAll('#confirm-1 .cf-moves small')].map(s => s.className));
@@ -762,7 +778,7 @@ async function trainingLight(browser, C) {
     await waitRow(t2.p);
     await toReady(t2.p);
     const e2 = await T(t2.p, '#confirm-1 .confirm-earn');
-    C.check('finish card: the two-day plan moves the session mark only, no "when the week counts"', /25 of 25 sessions with Amir · a new mark$/.test(e2 || '') && !/AA Proof|when the week|weeks held/.test((e2 || '').replace(/Your week held \+400/, '')), e2);
+    C.check('finish card: the two-day plan moves the session mark only, no "when the week counts"', /25 of 25 sessions with Amir · a new mark$/.test(e2 || '') && !/AA Proof|when the week|weeks held|weeks in a row/.test((e2 || '').replace(/Your week held \+400/, '')), e2);
     await t2.ctx.close();
     // the 320 px and dark finish card: the lines wrap, the card does not run sideways
     for (const [w, dark] of [[320, false], [320, true]]) {
@@ -781,7 +797,7 @@ async function trainingLight(browser, C) {
     await waitRow(p);
     await toReady(p);
     await p.evaluate(() => document.querySelector('#confirm-1 .complete-rpe-btn[data-rpe="7"]').click());
-    await p.waitForTimeout(200);
+    await H.settle(p);
     // the answer after the save: the mark's first tier, another badge (Paper Trail) and a title, all owned, rows waiting (win and highlight sizes, so bands and not moments)
     const after = rwProfile(10470, { sessions: 25, owned: { 'badge:century:1': TODAY, 'badge:full_log:1': TODAY, 'title:bedrock': TODAY }, moments: [
       mom('badge:century:1', 'highlight', false, 300, badgeSpec('Century', 'commitment', 'bronze', 1, 25, '25 sessions with Amir.')),
@@ -795,7 +811,10 @@ async function trainingLight(browser, C) {
     C.check('Done: ONE "Adding it up" band at once, for the mark the finish card showed (25 sessions with Amir), no Share until the server has it', counting.length === 1 && counting[0].tag === 'DIV' && !counting[0].share
       && /^A NEW MARK · ADDING IT UP 25 SESSIONS WITH AMIR$/i.test(counting[0].t), JSON.stringify(counting));
     C.check('Done: nothing is told or marked seen from the phone\'s guess', (await params(p, 'mark_moments_told')).every(a => !a.p_award_ids.includes('badge:century:1')));
-    await p.waitForTimeout(1800);
+    // the save lands, the answer confirms the band and it is told
+    await H.until(p, id => { const r = JSON.parse(localStorage.getItem(id + '_earn_d1') || 'null'), b = document.querySelector('#hlwin-1 .hl-band');
+      return !!r && r.saved > 0 && !!b && b.tagName === 'BUTTON' && (window.__STUB.params || []).filter(x => x[0] === 'mark_moments_told').reduce((s, x) => s.concat(x[1].p_award_ids || []), []).includes('badge:century:1'); }, 6000, H.ID);
+    await H.settle(p);
     const rec = await p.evaluate(id => JSON.parse(localStorage.getItem(id + '_earn_d1')), H.ID);
     C.check('Done: the day\'s record keeps the awards owned at Done, the finish card\'s mark line and the save stamp', Array.isArray(rec.snap) && rec.snap.slice().sort().join() === rwProfile(0).owned.join() && rec.moves && rec.moves.lines.length === 1 && rec.saved > 0, JSON.stringify({ snap: rec.snap, saved: rec.saved, lines: rec.moves && rec.moves.lines }));
     const conf = await p.evaluate(() => [...document.querySelectorAll('#hlwin-1 .hl-band')].map(b => ({ t: b.innerText.replace(/\s+/g, ' ').trim(), tag: b.tagName, share: !!b.querySelector('.hl-band-go'), em: !!b.querySelector('em'), color: getComputedStyle(b.querySelector('.hl-band-t b') || b).color })));
@@ -809,12 +828,13 @@ async function trainingLight(browser, C) {
     C.check('a win or highlight is a band, never a full-screen moment', !(await p.$('.hl-moment')));
     await shot(p, 'light-finished-bands.png');
     await p.evaluate(() => document.querySelector('#hlwin-1 .hl-band').click());
-    await p.waitForTimeout(700);
+    await H.until(p, () => !!document.querySelector('#hist-overlay.visible') && !!(document.getElementById('hl-title') || {}).textContent, 3000);
     const sheet = await p.evaluate(() => ({ title: (document.getElementById('hl-title') || {}).textContent, open: !!document.querySelector('#hist-overlay.visible') }));
     C.check('Share on the band opens the share sheet, "Share your mark" (a mark has its own card since the design pass, 2026-10-19)', sheet.open && sheet.title === 'Share your mark', JSON.stringify(sheet));
     C.check('bands: no page errors', !p.errs.length, JSON.stringify(p.errs));
     await p.reload({ waitUntil: 'domcontentloaded' });
-    await p.waitForTimeout(1500);
+    await H.until(p, () => !!document.querySelector('#hlwin-1 .hl-band'), 6000);
+    await H.settle(p);
     const again = await p.evaluate(() => [...document.querySelectorAll('#hlwin-1 .hl-band')].map(b => b.className));
     C.check('a reload shows the same band, quietly (not animating)', again.length === 1 && again.every(c => !/is-new/.test(c)), JSON.stringify(again));
     C.check('a reload reaches the bands before the script ends: no page errors', !p.errs.length, JSON.stringify(p.errs));
@@ -827,7 +847,7 @@ async function trainingLight(browser, C) {
     await toReady(p);
     await p.evaluate(() => document.querySelector('#confirm-1 .complete-rpe-btn[data-rpe="7"]').click());
     const c0 = await p.evaluate(() => { finishTap('1', document.querySelector('#confirm-1 .confirm-btn')); return document.querySelectorAll('#hlwin-1 .hl-band').length; });
-    await p.waitForTimeout(2200);
+    await H.until(p, () => document.querySelectorAll('#hlwin-1 .hl-band').length === 0, 6000);   // the answer without the award takes the band away
     const n = await p.evaluate(() => document.querySelectorAll('#hlwin-1 .hl-band').length);
     C.check('a server that disagrees: one Counting band at Done, none once the answer lacks the award', c0 === 1 && n === 0, JSON.stringify([c0, n]));
     await ctx.close();
@@ -842,9 +862,10 @@ async function trainingLight(browser, C) {
       mom('badge:habit_water:1', 'win', false, 20, badgeSpec('HUMAN SPRINKLER', 'consistency', 'bronze', 1, 5, 'c')), mom('title:bedrock', 'highlight', false, 0, { kind: 'title', name: 'BEDROCK', meaning: 'consistency', metal: 'prismatic', from: 'BEDROCK', date: TODAY })];
     const owned = {}; ms.forEach(m => { owned[m.award_id] = TODAY; });
     await q.p.evaluate(s => { eval(s); finishTap('1', document.querySelector('#confirm-1 .confirm-btn')); }, stubSet(rwProfile(10470, { owned, moments: ms })));
-    await q.p.waitForTimeout(2200);
+    await H.until(q.p, () => { const told = (window.__STUB.params || []).filter(x => x[0] === 'mark_moments_told').reduce((s, x) => s.concat(x[1].p_award_ids || []), []); return !!document.querySelector('.hl-moment') && ['badge:bests:1', 'badge:comebacks:1', 'achievement:the_foundry'].every(id => told.includes(id)); }, 6000);
+    await netQuiet(q.p);                                // and nothing else is told after them
     const bands = await q.p.evaluate(() => ({ b: [...document.querySelectorAll('#hlwin-1 .hl-band')].map(b => b.innerText.replace(/\s+/g, ' ').trim()), more: (document.querySelector('#hlwin-1 .hl-band-more') || {}).textContent,
-      moment: (document.querySelector('.hl-moment .hl-m-title') || {}).textContent }));
+      moment: (document.querySelector('.hl-moment #hl-m-title') || {}).textContent }));
     // Since 2026-10-20 an achievement is never a band: the biggest one opens the big moment (one per open), the two marks stay bands, and the two
     // achievements left over wait unseen for their own moment on a later open. Your moments holds every one of them meanwhile.
     C.check('five rewards it tells: the achievement opens the moment, the two marks are bands, and no achievement is a band', bands.b.length === 2
@@ -862,7 +883,7 @@ async function trainingLight(browser, C) {
     await s.p.evaluate(() => { const c = JSON.parse(localStorage.getItem('__stubcfg')); c.stall = { get_profile: true }; localStorage.setItem('__stubcfg', JSON.stringify(c)); window.__STUB.stall = { get_profile: true }; });
     await s.p.evaluate(() => document.querySelector('#confirm-1 .complete-rpe-btn[data-rpe="7"]').click());
     await s.p.evaluate(() => finishTap('1', document.querySelector('#confirm-1 .confirm-btn')));
-    await s.p.waitForTimeout(1800);
+    await netQuiet(s.p);                                // the save lands, get_profile is asked and never answers
     const only = await s.p.evaluate(() => [...document.querySelectorAll('#hlwin-1 .hl-band')].map(b => b.tagName));
     C.check('no fresh answer yet: only the phone\'s own Counting band (no Share), nothing confirmed', only.length === 1 && only[0] === 'DIV', JSON.stringify(only));
     await s.ctx.close();
@@ -873,10 +894,10 @@ async function trainingLight(browser, C) {
   {
     const sessionsOf = async p => {
       await p.evaluate(() => goTo('plan'));
-      await p.waitForTimeout(300);
+      await H.until(p, () => !!document.querySelector('#career-card-wrap .pn-t'), 3000);
       const t = await p.evaluate(() => { const c = [...document.querySelectorAll('#career-card-wrap .pn-t')].find(n => /^sessions?$/.test(n.querySelector('span').textContent)); return c ? c.querySelector('b').textContent + ' sessions with Amir' : null; });
       await p.evaluate(() => goTo('home'));
-      await p.waitForTimeout(200);
+      await onScreen(p, 'screen-home');
       const m = /^(\d[\d,]*) /.exec(t || '');
       return { text: t, n: m ? Number(m[1].replace(/,/g, '')) : null };
     };
@@ -889,24 +910,23 @@ async function trainingLight(browser, C) {
         localStorage.setItem(timerKey(d), JSON.stringify({ running: true, resumeAt: t0, acc: 0, sessionStart: t0 }));
         renderTimer(d);
       }, d);
-      await p.waitForTimeout(250);
+      await H.until(p, d => document.querySelectorAll('#day' + d + ' .checklist-item').length > 0, 3000, d);
       const n = await p.evaluate(d => document.querySelectorAll('#day' + d + ' .checklist-item').length, d);
       for (let i = 0; i < n; i++) {
         await p.evaluate(([i, d]) => {
           const c = document.querySelectorAll('#day' + d + ' .checklist-item')[i];
           if (c.classList.contains('collapsed')) toggleExpand(c);
           if (!c.classList.contains('checked')) toggleCheckOnly(c, d);
-        }, [i, d]);
-        await p.waitForTimeout(100);
+        }, [i, d]);                     // synchronous: no wait between ticks
       }
       await p.evaluate(() => hideAaToast());
-      await p.waitForTimeout(700);
+      await ready1(p, d); await H.settle(p);
       await p.evaluate(d => document.querySelector('#confirm-' + d + ' .complete-rpe-btn[data-rpe="7"]').click(), d);
-      await p.waitForTimeout(200);
+      await H.settle(p);
       await p.evaluate(d => finishTap(d, document.querySelector('#confirm-' + d + ' .confirm-btn')), d);
-      await p.waitForTimeout(500);
+      await H.until(p, ([id, d]) => !!localStorage.getItem(id + '_earn_d' + d) && !!document.querySelector('#complete-' + d + '.visible'), 3000, [H.ID, d]);
       await p.evaluate(() => closeDayView());
-      await p.waitForTimeout(400);
+      await H.settle(p);
     };
     const STALL = { stall: { save_session: true } };
     // 1. Day 1 was trained yesterday: finishing it again this week adds 1 (every session counts since stage106), and so does Day 2
@@ -980,7 +1000,8 @@ async function trainingLight(browser, C) {
     const told = rwProfile(10470, { sessions: 25, owned: { 'badge:century:1': TODAY, 'badge:full_log:1': TODAY }, moments: [] });
     await p.evaluate(s => { eval(s); }, stubSet(told));
     const c0 = await p.evaluate(() => { finishTap('1', document.querySelector('#confirm-1 .confirm-btn')); return document.querySelectorAll('#hlwin-1 .hl-band').length; });
-    await p.waitForTimeout(2200);
+    await H.until(p, () => [...document.querySelectorAll('#hlwin-1 .hl-band')].every(b => !/COUNTING|ADDING IT UP/i.test(b.innerText)), 6000);
+    await netQuiet(p);
     const left = await p.evaluate(() => [...document.querySelectorAll('#hlwin-1 .hl-band')].map(b => b.innerText.replace(/\s+/g, ' ').trim()));
     C.check('an award already told (owned, not waiting): no band is left "Counting", nothing marked seen or told for it, no page errors',
       c0 === 1 && left.every(t => !/COUNTING/i.test(t)) && !(await rwSeenOf(p)) && (await params(p, 'mark_moments_told')).every(a => !a.p_award_ids.includes('badge:century:1')) && !p.errs.length, JSON.stringify({ c0, left, errs: p.errs }));
@@ -991,38 +1012,49 @@ async function trainingLight(browser, C) {
     const full = (i, size, extra) => mom('badge:held_weeks:' + i, size, true, 600, badgeSpec('Hold Serve', 'consistency', 'emerald', i, 12, '12 weeks held in a row. You keep showing up.', at(-3 + i)), extra);
     const m1 = full(3, 'milestone'), m2 = full(4, 'legend');
     let { ctx, p } = await openRW(browser, { seed: { _careercache: { p: rwProfile(10000, { moments: [m1] }), at: Date.now() - 3600000 } }, stub: { stall: { get_profile: true } } });
-    await p.waitForTimeout(1500);
+    await netQuiet(p);
     C.check('moment: none from the phone\'s copy of an answer', !(await p.$('.hl-moment')));
     await ctx.close();
     ({ ctx, p } = await openRW(browser, { profile: rwProfile(10000, { moments: [m1, m2], owned: { 'badge:held_weeks:3': at(0), 'badge:held_weeks:4': at(0) } }) }));
-    await p.waitForSelector('.hl-moment', { timeout: 6000 }).catch(() => {});
+    await H.until(p, () => !!document.querySelector('.hl-moment .hl-m-bar'), 6000);
+    // Round 8 (5c9b4896): a mark's tier is the bar at the top for 3 s, and a tap on it opens the same moment as a half sheet.
+    const bar = await p.evaluate(() => { const m = document.querySelector('.hl-moment'); const q = s => { const e = m.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; };
+      return m ? { eb: q('.hl-m-bar-t small'), t: q('#hl-m-title'), em: !!m.querySelector('.hl-m-bar-em svg'), n: document.querySelectorAll('.hl-moment').length } : null; });
+    C.check('a fresh answer opens ONE moment, the biggest, as the bar at the top: "A new mark", its emblem, "24 weeks in a row"; no metal, no badge name',
+      !!bar && bar.eb === 'A new mark' && bar.em && bar.t === '24 weeks in a row' && bar.n === 1 && !METALS.test(JSON.stringify(bar)) && !/Hold Serve/.test(JSON.stringify(bar)), JSON.stringify(bar));
+    await p.click('.hl-moment .hl-m-bar');
+    await H.until(p, () => !!document.querySelector('.hl-moment .hl-m-half'), 3000);
     const mo = await p.evaluate(() => { const m = document.querySelector('.hl-moment'); const q = s => { const e = m.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; };
-      return m ? { eb: q('.hl-m-eyebrow'), num: q('.hl-m-num'), em: !!m.querySelector('.hl-m-em svg'), t: q('.hl-m-title'), sub: q('.hl-m-sub'), next: q('.hl-m-next'), w: q('.hl-m-sheet p'), go: q('.hl-m-go'), n: document.querySelectorAll('.hl-moment').length } : null; });
-    C.check('a fresh answer opens ONE moment, the biggest: "A new mark", its emblem as the hero (the 24 is in it, no big number), "weeks held in a row", the next mark, Amir\'s line, Share the card; no metal, no badge name',
-      !!mo && mo.eb === 'A new mark' && mo.num === null && mo.em && mo.t === '24 weeks held in a row' && mo.sub === null && mo.next === 'Next mark · 52 weeks' && mo.w === 'Every session, 24 weeks running. Keep it boring.' && mo.go === 'Share the card' && mo.n === 1
+      return m ? { eb: q('.hl-m-eyebrow'), num: q('.hl-m-num'), em: !!m.querySelector('.hl-m-em svg'), t: q('.hl-m-title'), sub: q('.hl-m-sub'), next: q('.hl-m-next'), w: q('.hl-m-half p'), go: q('.hl-m-go'), n: document.querySelectorAll('.hl-moment').length } : null; });
+    C.check('a tap on the bar opens its half sheet: "A new mark", its emblem as the hero (the 24 is in it, no big number), "24 weeks in a row", the next mark, Amir\'s line, Share the card; no metal, no badge name',
+      !!mo && mo.eb === 'A new mark' && mo.num === null && mo.em && mo.t === '24 weeks in a row' && mo.sub === null && mo.next === 'Next mark · 52 weeks' && mo.w === 'Every session, 24 weeks running. Keep it boring.' && mo.go === 'Share the card' && mo.n === 1
       && !METALS.test(JSON.stringify(mo)) && !/Hold Serve/.test(JSON.stringify(mo)), JSON.stringify(mo));
-    await p.waitForTimeout(1800);
+    await H.until(p, () => (window.__STUB.params || []).filter(x => x[0] === 'mark_moments_told').some(x => (x[1].p_award_ids || []).includes('badge:held_weeks:4')), 3000);   // told on the server once it is on screen
+    await H.settle(p);
     await shot(p, 'light-moment.png');
     const seen = await rwSeenOf(p);
     C.check('only the shown one is marked seen (the other waits)', seen && seen['badge:held_weeks:4'] && !seen['badge:held_weeks:3'], JSON.stringify(seen));
-    await p.waitForTimeout(300);
     const told = await params(p, 'mark_moments_told');
     C.check('the shown one is told on the server as "training"', told.some(a => a.p_app === 'training' && a.p_award_ids.length === 1 && a.p_award_ids[0] === 'badge:held_weeks:4'), JSON.stringify(told));
     C.check('the seen list is synced (in the snapshot)', await p.evaluate(id => Object.keys(_snapshot()).includes(id + '_rw_seen'), H.ID));
     await p.evaluate(() => document.querySelector('.hl-m-skip').click());
-    await p.waitForTimeout(800);
+    await H.until(p, () => !document.querySelector('.hl-moment'), 3000); await H.settle(p);
     C.check('"Not now" closes it and nothing chains', !(await p.$('.hl-moment')));
     await p.reload({ waitUntil: 'domcontentloaded' });
-    await p.waitForSelector('.hl-moment', { timeout: 6000 }).catch(() => {});
-    const m2t = await p.evaluate(() => { const m = document.querySelector('.hl-moment'); return m ? { t: m.querySelector('.hl-m-title').textContent, w: m.querySelector('.hl-m-sheet p').textContent } : null; });
-    C.check('the next open brings the other one (12 weeks held), never the seen one, with its own line', !!m2t && m2t.t === '12 weeks held in a row' && m2t.w === 'Every session, 12 weeks running. Keep it boring.' && (await rwSeenOf(p)) && Object.keys(await rwSeenOf(p)).sort().join() === 'badge:held_weeks:3,badge:held_weeks:4', JSON.stringify(m2t));
-    await p.waitForTimeout(500);
+    await H.until(p, () => !!document.querySelector('.hl-moment .hl-m-bar'), 6000);
+    const m2b = await p.evaluate(() => (document.getElementById('hl-m-title') || {}).textContent);
+    await p.click('.hl-moment .hl-m-bar');
+    await H.until(p, () => !!document.querySelector('.hl-moment .hl-m-half p'), 3000);
+    const m2t = await p.evaluate(() => { const m = document.querySelector('.hl-moment'); return m ? { bar: null, t: m.querySelector('.hl-m-title').textContent, w: m.querySelector('.hl-m-half p').textContent } : null; });
+    if (m2t) m2t.bar = m2b;
+    C.check('the next open brings the other one (12 weeks in a row), never the seen one, with its own line', !!m2t && m2t.bar === '12 weeks in a row' && m2t.t === '12 weeks in a row' && m2t.w === 'Every session, 12 weeks running. Keep it boring.' && (await rwSeenOf(p)) && Object.keys(await rwSeenOf(p)).sort().join() === 'badge:held_weeks:3,badge:held_weeks:4', JSON.stringify(m2t));
+    await H.until(p, () => (window.__STUB.params || []).filter(x => x[0] === 'mark_moments_told').some(x => (x[1].p_award_ids || []).includes('badge:held_weeks:4')), 3000);
     C.check('the catch-up: the seen one is told again on the next answer (the server still lists it)', (await params(p, 'mark_moments_told')).some(a => a.p_award_ids.includes('badge:held_weeks:4')));
     C.check('moment: no page errors', !p.errs.length, JSON.stringify(p.errs));
     await ctx.close();
     // an achievement keeps its own name and line
     ({ ctx, p } = await openRW(browser, { profile: rwProfile(10000, { owned: { 'achievement:the_foundry': TODAY }, moments: [mom('achievement:the_foundry', 'milestone', true, 0, { kind: 'achievement', name: 'THE FOUNDRY', meaning: 'commitment', caption: 'Four weeks of putting the work in.', date: TODAY })] }) }));
-    await p.waitForSelector('.hl-moment', { timeout: 6000 }).catch(() => {});
+    await H.until(p, () => !!document.querySelector('.hl-moment'), 6000);
     const ac = await p.evaluate(() => { const m = document.querySelector('.hl-moment'); const q = s => { const e = m.querySelector(s); return e ? e.textContent.trim() : null; };
       return m ? { eb: q('.hl-m-eyebrow'), num: q('.hl-m-num'), t: q('.hl-m-title'), sub: q('.hl-m-sub'), w: q('.hl-m-sheet p'), go: q('.hl-m-go') } : null; });
     C.check('an achievement\'s moment keeps its name and its line: kind of win, "The Foundry", the caption, Amir\'s milestone line, Share it', !!ac && ac.eb === 'Commitment' && ac.num === null && ac.t === 'The Foundry'
@@ -1036,19 +1068,24 @@ async function trainingLight(browser, C) {
     const firstBlood = rwProfile(10000, { owned: { 'achievement:first_blood': TODAY },
       moments: [mom('achievement:first_blood', 'win', false, 50, { kind: 'achievement', name: 'FIRST BLOOD', meaning: 'commitment', caption: 'Your first session on the board', date: TODAY })] });
     ({ ctx, p } = await openRW(browser, { profile: firstBlood, stub: { bell: JSON.parse(JSON.stringify(crewOn)) } }));
-    await p.waitForSelector('.hl-moment', { timeout: 6000 }).catch(() => {});
+    await H.until(p, () => !!document.querySelector('.hl-moment .hl-m-bar'), 6000);
+    // Round 8 (5c9b4896): a small (win-sized) achievement is the bar at the top; a tap opens its half sheet with its own words.
+    const winBar = await p.evaluate(() => { const m = document.querySelector('.hl-moment .hl-m-bar'); return m ? { eb: m.querySelector('small').textContent.trim(), t: document.getElementById('hl-m-title').textContent.trim() } : null; });
+    await p.click('.hl-moment .hl-m-bar');
+    await H.until(p, () => !!document.querySelector('.hl-moment .hl-m-half'), 3000);
     const win = await p.evaluate(() => { const m = document.querySelector('.hl-moment'); const q = s => { const e = m && m.querySelector(s); return e ? e.textContent.trim() : null; };
-      return m ? { eb: q('.hl-m-eyebrow'), t: q('.hl-m-title'), sub: q('.hl-m-sub'), w: q('.hl-m-sheet p'), go: q('.hl-m-go') } : null; });
-    C.check('a win-sized achievement opens the full-screen moment too, with its own words', !!win && win.t === 'First Blood' && win.eb === 'Commitment'
-      && win.sub === 'Your first session on the board' && win.w === 'That one is on the board now. It stays yours.' && win.go === 'Share it', JSON.stringify(win));
+      return m ? { eb: q('.hl-m-eyebrow'), t: q('.hl-m-title'), sub: q('.hl-m-sub'), w: q('.hl-m-half p'), go: q('.hl-m-go') } : null; });
+    C.check('a win-sized achievement opens the bar at the top, and its tap the half sheet with its own words', !!winBar && winBar.eb === 'Commitment' && winBar.t === 'First Blood'
+      && !!win && win.t === 'First Blood' && win.eb === 'Commitment'
+      && win.sub === 'Your first session on the board' && win.w === 'That one is on the board now. It stays yours.' && win.go === 'Share it', JSON.stringify([winBar, win]));
     // and it carries one line for the crew, sent only on the tap (Amir: "i want a line in the crew so everyone else can see")
-    await p.waitForFunction(() => { const b = document.querySelector('.hl-m-crew'); return !!b && !b.hidden; }, null, { timeout: 8000 }).catch(() => {});
+    await H.until(p, () => { const b = document.querySelector('.hl-m-crew'); return !!b && !b.hidden; }, 8000);
     const tell = await p.evaluate(() => { const b = document.querySelector('.hl-m-crew'); return b ? { t: b.textContent.trim(), line: b.dataset.line, hidden: b.hidden } : null; });
     C.check('the moment offers "Tell the crew", with the line it would post', !!tell && !tell.hidden && tell.t === 'Tell the crew'
       && tell.line === 'Just won First Blood. Your first session on the board.', JSON.stringify(tell));
     C.check('nothing is posted before the tap', (await calls(p, 'rpc:crew_post')) === 0);
     await p.evaluate(() => document.querySelector('.hl-m-crew').click());
-    await p.waitForFunction(() => /crew knows/i.test(document.querySelector('.hl-m-crew').textContent), null, { timeout: 8000 }).catch(() => {});
+    await H.until(p, () => /crew knows/i.test(document.querySelector('.hl-m-crew').textContent), 8000);
     const sent = await p.evaluate(() => ({ t: document.querySelector('.hl-m-crew').textContent.trim(), off: document.querySelector('.hl-m-crew').disabled,
       posted: (JSON.parse(localStorage.getItem('__stubcfg') || '{}').bell.items || []).filter(i => i && i.me).map(i => i.kind + '|' + i.body) }));
     C.check('the tap puts that one line on the Bell, as a plain post, and the button stops being one', sent.off && /crew knows/i.test(sent.t)
@@ -1057,31 +1094,38 @@ async function trainingLight(browser, C) {
     await ctx.close();
     // the crew is opt-in: no Bell, no button (and the moment is unchanged)
     ({ ctx, p } = await openRW(browser, { profile: firstBlood }));
-    await p.waitForSelector('.hl-moment', { timeout: 6000 }).catch(() => {});
-    await p.waitForTimeout(900);
-    C.check('no crew (or no answer yet): the moment shows no "Tell the crew"', await p.evaluate(() => { const b = document.querySelector('.hl-m-crew'); return !!document.querySelector('.hl-moment') && (!b || b.hidden); }));
+    await H.until(p, () => !!document.querySelector('.hl-moment .hl-m-bar'), 6000);
+    await p.click('.hl-moment .hl-m-bar');              // the bar closes itself after 3 s; its half sheet stays
+    await H.until(p, () => !!document.querySelector('.hl-moment .hl-m-half'), 3000);
+    await netQuiet(p);                                  // the Bell's answer (if any) is in
+    C.check('no crew (or no answer yet): the moment shows no "Tell the crew"', await p.evaluate(() => { const b = document.querySelector('.hl-m-crew'); return !!document.querySelector('.hl-moment .hl-m-half') && (!b || b.hidden); }));
     await ctx.close();
     // every other reward opens no moment: a title, the Grand Slam, another badge, a level: not shown, not marked seen, not told
     const other = [mom('title:grand_slam', 'legend', true, 0, { kind: 'title', name: 'GRAND SLAM', meaning: 'all', metal: 'prismatic', from: 'A title in all four', date: TODAY }),
       mom('badge:full_log:2', 'milestone', true, 200, badgeSpec('Paper Trail', 'commitment', 'silver', 2, 25, '25 full logs.')), mom('title:bedrock', 'legend', true, 0, { kind: 'title', name: 'BEDROCK', meaning: 'consistency', metal: 'prismatic', from: 'BEDROCK', date: TODAY })];
     ({ ctx, p } = await openRW(browser, { profile: rwProfile(10000, { owned: { 'title:grand_slam': TODAY, 'badge:full_log:2': TODAY, 'title:bedrock': TODAY }, moments: other }) }));
-    await p.waitForTimeout(1800);
+    await waitRow(p); await netQuiet(p);
     C.check('a title, the Grand Slam and another badge open no moment, and are not marked seen or told', !(await p.$('.hl-moment')) && !(await rwSeenOf(p)) && (await calls(p, 'rpc:mark_moments_told')) === 0, JSON.stringify([await rwSeenOf(p), await calls(p, 'rpc:mark_moments_told')]));
     await ctx.close();
     // 320 px and dark: the moment fits, its buttons are 44 px or more, nothing runs sideways
     for (const dark of [false, true]) {
       const x = await openRW(browser, { w: 320, opts: { dark }, profile: rwProfile(10000, { moments: [m1], owned: { 'badge:held_weeks:3': at(0) } }) });
-      await x.p.waitForSelector('.hl-moment', { timeout: 6000 }).catch(() => {});
-      const g = await x.p.evaluate(() => { const el = document.querySelector('.hl-moment'); if (!el) return null; const b = [...el.querySelectorAll('.hl-m-go, .hl-m-skip')].map(e => Math.round(e.getBoundingClientRect().height));
+      await H.until(x.p, () => !!document.querySelector('.hl-moment .hl-m-bar'), 6000);
+      const gb = await x.p.evaluate(() => { const b = document.querySelector('.hl-moment .hl-m-bar'); return b ? { right: Math.round(b.getBoundingClientRect().right), h: Math.round(b.getBoundingClientRect().height), vw: innerWidth } : null; });
+      await x.p.click('.hl-moment .hl-m-bar');
+      await H.until(x.p, () => !!document.querySelector('.hl-moment .hl-m-half'), 3000);
+      await H.settle(x.p);
+      const g = await x.p.evaluate(() => { const el = document.querySelector('.hl-moment'); if (!el || !el.querySelector('.hl-m-title')) return null; const b = [...el.querySelectorAll('.hl-m-go, .hl-m-skip')].map(e => Math.round(e.getBoundingClientRect().height));
         return { side: document.documentElement.scrollWidth - innerWidth, buttons: b, title: el.querySelector('.hl-m-title').getBoundingClientRect().right <= innerWidth, num: el.querySelector('.hl-m-em').getBoundingClientRect().right <= innerWidth }; });
-      C.check(`320px${dark ? ' dark' : ''}: the mark's moment fits (its emblem too), no sideways scroll, its buttons are 44 px or more`, !!g && g.side <= 0 && g.buttons.every(h => h >= 44) && g.title && g.num, JSON.stringify(g));
+      C.check(`320px${dark ? ' dark' : ''}: the mark's bar fits and is 44 px or more; its half sheet fits (its emblem too), no sideways scroll, its buttons are 44 px or more`,
+        !!gb && gb.right <= gb.vw && gb.h >= 44 && !!g && g.side <= 0 && g.buttons.length === 2 && g.buttons.every(h => h >= 44) && g.title && g.num, JSON.stringify([gb, g]));
       await shot(x.p, `light-moment-320${dark ? '-dark' : ''}.png`);
       await x.ctx.close();
     }
     // never in the demo or the coach's preview
     for (const [name, query] of [['demo', '?client=demo'], ['coach preview', '?client=rel01_athlete&preview=1']]) {
       ({ ctx, p } = await openRW(browser, { query, profile: rwProfile(10000, { moments: [m1], owned: { 'badge:held_weeks:3': TODAY } }) }));
-      await p.waitForTimeout(1500);
+      await netQuiet(p);
       C.check(`${name}: no moment, no profile asked, nothing told, nothing marked seen`, !(await p.$('.hl-moment')) && (await calls(p, 'rpc:get_profile')) === 0 && (await calls(p, 'rpc:mark_moments_told')) === 0 && !(await rwSeenOf(p)));
       await ctx.close();
     }
@@ -1092,19 +1136,19 @@ async function trainingLight(browser, C) {
       const w = document.createElement('div'); w.className = 'wel'; w.id = 'fakewel'; document.body.appendChild(w);
       CAREER_T.p.moments = [m]; CAREER_T.p.owned = (CAREER_T.p.owned || []).concat('badge:held_weeks:3'); maybeRewardMoment('open');
     }, m1);
-    await p.waitForTimeout(400);
+    await H.settle(p);                               // maybeRewardMoment('open') decides synchronously
     const blocked = await p.evaluate(id => ({ mom: !!document.querySelector('.hl-moment'), seen: localStorage.getItem(id + '_rw_seen') }), H.ID);
     C.check('the Welcome on screen: no moment over it, nothing marked seen', !blocked.mom && !blocked.seen, JSON.stringify(blocked));
     await p.evaluate(() => { document.getElementById('fakewel').remove(); maybeRewardMoment('open'); });
-    await p.waitForTimeout(400);
+    await H.until(p, () => !!document.querySelector('.hl-moment'), 2000);
     C.check('…and it opens once the Welcome is gone', await p.evaluate(() => !!document.querySelector('.hl-moment')));
-    await p.evaluate(() => { document.querySelector('.hl-m-skip').click(); CAREER_T.p.moments = [{ award_id: 'badge:held_weeks:5', kind: 'badge', item: 'held_weeks', tier: 5, size: 'legend', day: '2026-10-18', full: true, spec: { kind: 'badge', name: 'X', meaning: 'consistency', metal: 'prismatic', tier: 5, n: 52, caption: 'c', date: '2026-10-18' } }]; maybeRewardMoment('open'); });
-    await p.waitForTimeout(400);
+    await p.evaluate(() => { closeMoment(); CAREER_T.p.moments = [{ award_id: 'badge:held_weeks:5', kind: 'badge', item: 'held_weeks', tier: 5, size: 'legend', day: '2026-10-18', full: true, spec: { kind: 'badge', name: 'X', meaning: 'consistency', metal: 'prismatic', tier: 5, n: 52, caption: 'c', date: '2026-10-18' } }]; maybeRewardMoment('open'); });
+    await H.settle(p);
     C.check('one full-screen moment per open: a second does not open after the first closed', !(await p.$('.hl-moment')));
     await ctx.close();
     // an old full row arrives as full:false: no takeover from the training app (a band at most)
     ({ ctx, p } = await openRW(browser, { profile: rwProfile(10000, { owned: { 'badge:held_weeks:3': at(-20) }, moments: [mom('badge:held_weeks:3', 'milestone', false, 600, badgeSpec('Hold Serve', 'consistency', 'emerald', 3, 12, 'x', at(-20)))] }) }));
-    await p.waitForTimeout(1500);
+    await waitRow(p); await netQuiet(p);
     C.check('a full row older than the keep days (full:false) opens no moment here', !(await p.$('.hl-moment')) && !(await rwSeenOf(p)), JSON.stringify(await rwSeenOf(p)));
     await ctx.close();
   }
@@ -1120,16 +1164,16 @@ async function trainingLight(browser, C) {
     await p.evaluate(s => { eval(s); }, stubSet(rwProfile(10470, { owned: { 'badge:century:3': TODAY }, moments: [m] })));
     if (ta) {
       await p.evaluate(() => { CAREER_T.p.moments = window.__STUB.profile.moments; CAREER_T.p.owned = window.__STUB.profile.owned; CAREER_T.at = Date.now(); maybeRewardMoment('open'); });
-      await p.waitForTimeout(300);
+      await H.settle(p);
       C.check('a moment never opens over the rating box in use; the row stays unseen', !(await p.$('.hl-moment')) && !(await rwSeenOf(p)), JSON.stringify(await rwSeenOf(p)));
       await p.evaluate(() => document.activeElement && document.activeElement.blur());
     }
     const before = await p.evaluate(() => { finishTap('1', document.querySelector('#confirm-1 .confirm-btn')); return !!document.querySelector('.hl-moment'); });
     C.check('after Done: no moment at the tap itself', !before);
-    await p.waitForSelector('.hl-moment', { timeout: 6000 }).catch(() => {});
-    const st = await p.evaluate(() => ({ mom: !!document.querySelector('.hl-moment'), card: !!document.querySelector('#complete-1.visible'), eb: (document.querySelector('.hl-moment .hl-m-eyebrow') || {}).textContent, num: (document.querySelector('.hl-moment .hl-m-num') || {}).textContent, em: !!document.querySelector('.hl-moment .hl-m-em svg'),
-      t: (document.querySelector('.hl-moment .hl-m-title') || {}).textContent, bands: document.querySelectorAll('#hlwin-1 .hl-band').length }));
-    C.check('after Done: the mark\'s moment (100 sessions with Amir) opens once the finished card is there, and is not also a band', st.mom && st.card && st.eb === 'A new mark' && st.num === undefined && st.em && st.t === '100 sessions with Amir' && st.bands === 0, JSON.stringify(st));
+    await H.until(p, () => !!document.querySelector('.hl-moment'), 6000);
+    const st = await p.evaluate(() => ({ mom: !!document.querySelector('.hl-moment .hl-m-bar'), card: !!document.querySelector('#complete-1.visible'), eb: (document.querySelector('.hl-moment .hl-m-bar-t small') || {}).textContent, num: (document.querySelector('.hl-moment .hl-m-num') || {}).textContent, em: !!document.querySelector('.hl-moment .hl-m-bar-em svg'),
+      t: (document.getElementById('hl-m-title') || {}).textContent, bands: document.querySelectorAll('#hlwin-1 .hl-band').length }));
+    C.check('after Done: the mark\'s moment (100 sessions with Amir) opens as the bar once the finished card is there, and is not also a band', st.mom && st.card && st.eb === 'A new mark' && st.num === undefined && st.em && st.t === '100 sessions with Amir' && st.bands === 0, JSON.stringify(st));
     C.check('after Done: no page errors', !p.errs.length, JSON.stringify(p.errs));
     await ctx.close();
   }
@@ -1140,7 +1184,7 @@ async function trainingLight(browser, C) {
     await toReady(p);
     await p.evaluate(() => document.querySelector('#confirm-1 .complete-rpe-btn[data-rpe="7"]').click());
     await p.evaluate(() => finishTap('1', document.querySelector('#confirm-1 .confirm-btn')));
-    await p.waitForTimeout(1500);
+    await H.until(p, id => { const q = localStorage.getItem(id + '_csq'); return !!document.querySelector('#complete-1.visible') && (!q || q === '[]'); }, 5000, H.ID);
     const q = await p.evaluate(id => ({ csq: localStorage.getItem(id + '_csq'), done: !!document.querySelector('#complete-1.visible') }), H.ID);
     C.check('Done finishes and the session queue empties with the reward RPC refused', q.done && (!q.csq || q.csq === '[]'), JSON.stringify(q));
     C.check('finish: no page errors', !p.errs.length, JSON.stringify(p.errs));
@@ -1151,7 +1195,7 @@ async function trainingLight(browser, C) {
     await toReady(m.p);
     await m.p.evaluate(() => document.querySelector('#confirm-1 .complete-rpe-btn[data-rpe="7"]').click());
     await m.p.evaluate(() => finishTap('1', document.querySelector('#confirm-1 .confirm-btn')));
-    await m.p.waitForTimeout(1500);
+    await H.until(m.p, id => { const q = localStorage.getItem(id + '_csq'); return !!document.querySelector('#complete-1.visible') && (!q || q === '[]'); }, 5000, H.ID);
     const q2 = await m.p.evaluate(id => ({ csq: localStorage.getItem(id + '_csq'), done: !!document.querySelector('#complete-1.visible') }), H.ID);
     await goProgress(m.p);
     const card = await m.p.evaluate(() => ({ card: !!document.querySelector('#career-card-wrap .pn-row'), moments: document.querySelectorAll('#career-moments-wrap *').length > 0 }));
@@ -1183,7 +1227,7 @@ async function trainingLight(browser, C) {
       spec: careerMarkSpec('held_weeks', 3, '2026-10-19'), none: careerMarkSpec('long_count', 1, '2026-10-19'), over: careerMarkSpec('comebacks', 4, '2026-10-19') }));
     C.check('the four marks: weeks held 4 · 8 · 12 · 24 · 52, sessions 25 · 50 · 100 · 200 · 500, bests 5 · 10 · 25 · 50 · 100, comebacks 3 · 5 · 10',
       JSON.stringify(mk.marks) === JSON.stringify({ held_weeks: { key: 'weeks_held', at: [4, 8, 12, 24, 52] }, century: { key: 'sessions_with_amir', at: [25, 50, 100, 200, 500] }, bests: { key: 'personal_bests', at: [5, 10, 25, 50, 100] }, comebacks: { key: 'comebacks', at: [3, 5, 10] } }), JSON.stringify(mk.marks));
-    C.check('a mark\'s words: "week held" for one, "weeks held" otherwise, "session with Amir", "personal bests", "comebacks"', mk.words.join() === 'week held,weeks held,session with Amir,sessions with Amir,personal bests,comebacks', mk.words.join());
+    C.check('a mark\'s words: "week in a row" for one, "weeks in a row" otherwise, "session with Amir", "personal bests", "comebacks"', mk.words.join() === 'week in a row,weeks in a row,session with Amir,sessions with Amir,personal bests,comebacks', mk.words.join());
     // Since the share cards' design pass (2026-10-19) a mark has its OWN card: the number it reached, what it counts and the next mark.
     C.check('a mark\'s card is a mark spec (its number, its key and the next mark) with no metal; a badge that is no mark, and a tier past the last, have none',
       mk.spec && mk.spec.kind === 'mark' && mk.spec.key === 'weeks_held' && mk.spec.n === 12 && mk.spec.next === 24 && !('metal' in mk.spec)
@@ -1220,7 +1264,7 @@ async function fourCourts(browser, C) {
     const { ctx, p } = await openRW(browser, { facts: HOLD_FACTS, hist: ONE_DONE, stub: { myMoments: myMomentsFx(), achievements: achFx() } });
     await waitRow(p);
     await goProgress(p);
-    await p.waitForFunction(() => !!document.querySelector('#achievements-row-wrap .pg-row'), null, { timeout: 8000 }).catch(() => {});
+    await H.until(p, () => !!document.querySelector('#achievements-row-wrap .pg-row'), 8000);
     // Since the Emblem Cabinet (2026-10-25) Achievements counts the achievements, the four marks' tiers and the level medals together (8 + 18 + 11 = 37 here).
     // Since direction A (2026-10-25) it is the last row of the Your numbers card, not a door on Progress; a tap opens the cabinet.
     const d = await p.evaluate(() => {
@@ -1231,7 +1275,7 @@ async function fourCourts(browser, C) {
     C.check('Achievements (stage 4): its row under More saying "N of 37", and no door of its own on Progress',
       !!d && d.l === 'Achievements' && /^\d+ of 37$/.test(d.v) && d.last && d.door === 0, JSON.stringify(d));
     await p.click('#achievements-row-wrap .pg-row');
-    await p.waitForTimeout(400);
+    await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-achievements' && !!document.querySelector('#ach-body .ac-next'), 3000);
     const s = await p.evaluate(() => {
       const n = document.querySelector('#ach-body .ac-next');
       return { screen: (document.querySelector('.screen.active') || {}).id, title: (document.querySelector('#screen-achievements .ceil-title') || {}).textContent.trim(),
@@ -1243,10 +1287,10 @@ async function fourCourts(browser, C) {
       !!s && !!s.next && s.next.l === 'Next up' && s.next.nm === 'Straight Talk' && s.next.s === '2 more check-ins before a session.' && s.next.bar === '92%', JSON.stringify(s && s.next));
     // 2. Next up's tap opens that emblem's sheet
     await p.click('#ach-body .ac-next');
-    await p.waitForTimeout(300);
+    await H.until(p, () => document.getElementById('hist-overlay').classList.contains('visible'), 3000);
     C.check('Next up opens its emblem in the sheet (Straight Talk, not won, 23 of 25)', await p.evaluate(() => { const ov = document.getElementById('hist-overlay'); return ov.classList.contains('visible') && ov.querySelector('.readiness-title').textContent === 'Straight Talk' && /23 of 25/.test(ov.textContent); }));
     await p.evaluate(() => history.back());
-    await p.waitForTimeout(300);
+    await H.until(p, () => !document.getElementById('hist-overlay').classList.contains('visible'), 3000);
     C.check('Back closes it', await p.evaluate(() => !document.getElementById('hist-overlay').classList.contains('visible')));
     // 3. the nudge: one step short of a held week, of a check-in total; nothing otherwise
     const nud = await p.evaluate(() => ({
@@ -1263,9 +1307,9 @@ async function fourCourts(browser, C) {
     const { ctx, p } = await openRW(browser, { w: 320, facts: HOLD_FACTS, hist: ONE_DONE, stub: { myMoments: myMomentsFx(), achievements: achFx({ checkins: 23 }) } });
     await waitRow(p);
     await goProgress(p);
-    await p.waitForFunction(() => !!document.querySelector('#career-card-wrap .cs-ach'), null, { timeout: 8000 }).catch(() => {});
+    await H.until(p, () => !!document.querySelector('#achievements-row-wrap .pg-row'), 8000);   // get_achievements has answered (was '.cs-ach', gone from the app: it always ran out its 8 s)
     await p.evaluate(() => goTo('achievements'));
-    await p.waitForTimeout(300);
+    await H.until(p, () => !!document.querySelector('#ach-body .ac-next'), 3000);
     const n = await p.evaluate(() => achNudgeHTML({ weekLeft: 3, checkin: true }));
     C.check('the nudge: today\'s check-in makes 24 of 25, so the next one gives Straight Talk', /Answer the check-in before your next session and you get Straight Talk\./.test(n), n);
     const fit = await p.evaluate(() => { const r = [...document.querySelectorAll('#ach-body .ac-next, #ach-body .cab-cell')].map(e => e.getBoundingClientRect().right); return { right: Math.max(...r), vw: innerWidth, sideways: document.documentElement.scrollWidth > innerWidth + 1 }; });
@@ -1301,7 +1345,7 @@ async function habitXp(browser, C) {
     const habAch = achFx().items.filter(i => ['proof', 'goals', 'runs_together'].indexOf(String(i.test)) >= 0 || ['habit_done', 'proof'].indexOf(String(i.reads)) >= 0);
     await waitRow(p);
     await p.evaluate(() => goTo('habits'));
-    await p.waitForTimeout(600);
+    await H.until(p, () => !!document.querySelector('#screen-habits .hab-xp b') && [...document.querySelectorAll('#screen-habits .hrow')].some(x => /From your habits/.test(x.textContent)), 3000);
     const h = await p.evaluate(() => ({
       xp: (document.querySelector('#screen-habits .hab-xp b') || {}).textContent,
       line: (document.querySelector('#screen-habits .hab-xp-t small') || {}).textContent,
@@ -1319,7 +1363,7 @@ async function habitXp(browser, C) {
     C.check('a door into the one cabinet, counting the achievements the habits themselves can win', !!h.door && /^\d+ of \d+$/.test(h.door.v) && !!h.door.s, JSON.stringify(h.door));
     C.check('the habits page fits (no sideways scroll)', !h.sideways);
     await p.evaluate(() => { const b = [...document.querySelectorAll('#screen-habits .hrow')].find(x => /From your habits/.test(x.textContent)); b.click(); });
-    await p.waitForTimeout(600);
+    await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-achievements' && !!document.querySelector('#ach-body .cab-sec'), 3000); await H.settle(p);
     // 2026-10-25: the door opens the cabinet itself on its Habits shelf (filter All, scrolled to the Habits section), not a sheet.
     const shelf = await p.evaluate(() => { const sec = [...document.querySelectorAll('#ach-body .cab-sec')].find(x => ((x.querySelector('.cab-t') || {}).textContent || '').trim() === 'Habits'); const r = sec && sec.getBoundingClientRect();
       return { screen: (document.querySelector('.screen.active') || {}).id, pressed: [...document.querySelectorAll('#ach-body .cab-chip[aria-pressed="true"]')].map(b => b.textContent).join(),
@@ -1338,7 +1382,7 @@ async function habitXp(browser, C) {
     // The tick's own flourish: a +N XP over the row that rises and goes (no box to dismiss five times a day).
     // ⚠️ The pop ADDS UP while it is on screen (a held − or + is many steps a second), so each case here starts from a clean
     // count; without that, three steps in a row would read as one growing number, which is exactly what a hold should look like.
-    const said = async (src) => { await p.evaluate(() => { _habPop = null; document.querySelectorAll('.hb-pop').forEach(e => e.remove()); }); await p.evaluate(src); await p.waitForTimeout(300);
+    const said = async (src) => { await p.evaluate(() => { _habPop = null; document.querySelectorAll('.hb-pop').forEach(e => e.remove()); }); await p.evaluate(src); await H.until(p, () => !!document.querySelector('.hb-pop'), 1000);
       return await p.evaluate(() => { const e = document.querySelector('.hb-pop'); return e ? e.textContent.trim() : null; }); };
     C.check('a habit done pays, and the tick says so (mobility 30 × 1.2)', (await said(() => { habToggleOn('mobility'); habToggleOn('mobility'); habSetVal('mobility', 1); })) === '+36 XP');
     C.check('part of a counter pays its share (half of 8 glasses: 30 × 0.5)', (await said(() => habSetVal('water', 4))) === '+15 XP');
@@ -1354,11 +1398,13 @@ async function habitXp(browser, C) {
 async function main() {
   const C = H.checker();
   const browser = await H.launch();
-  await trainingBase(browser, C);       // the XP switch on, the catalogue off
-  await trainingLight(browser, C);      // the catalogue on: Your numbers, New from Amir, the marks
-  await fourCourts(browser, C);         // Achievements on Progress: Four Courts, a kind, the nudge
-  await habitXp(browser, C);            // the habits page: what they have paid, what each one pays, the door
-  await browser.close();
+  // A throw must still close the browser: an open browser keeps node alive, and the suite then hangs with no output at all (2026-12-09: 25 minutes).
+  try {
+    await trainingBase(browser, C);       // the XP switch on, the catalogue off
+    await trainingLight(browser, C);      // the catalogue on: Your numbers, New from Amir, the marks
+    await fourCourts(browser, C);         // Achievements on Progress: Four Courts, a kind, the nudge
+    await habitXp(browser, C);            // the habits page: what they have paid, what each one pays, the door
+  } finally { await browser.close(); }
   process.exitCode = C.report() ? 1 : 0;
 }
 if (require.main === module) main().catch(e => { console.error(e); process.exitCode = 1; });

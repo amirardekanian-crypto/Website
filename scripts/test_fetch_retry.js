@@ -196,11 +196,15 @@ const tags = log => log.map(e => `${e.method} ${e.url.split('?')[0]} [${e.tag}]`
     for (const [what, tokenAnswer] of [['the token call throws (no signal)', () => { throw new TypeError('Failed to fetch'); }],
                                        ['the token call answers 503', () => new Response('{"message":"upstream down"}', { status: 503, headers: { 'Content-Type': 'application/json' } })]]) {
       s = server({ valid: ['new'], override: e => (e.url.includes('/auth/v1/token') ? tokenAnswer() : null) }); globalThis.fetch = s.fetchMock;
+      // supabase-js backs off for ~10 s of real timers here; the timers run fast-forwarded and their asked-for time is counted instead
+      // (2026-12-09: these two scenarios were 20 of the test's 20 seconds, on every program.html commit). The 15 s promise is checked on that count.
+      const realST = globalThis.setTimeout; let asked = 0;
+      globalThis.setTimeout = (f, ms, ...a) => { asked += Number(ms) || 0; return realST(f, Math.min(Number(ms) || 0, 5), ...a); };
       const t0 = Date.now();
-      r = await phone().rpc('get_program', {});
+      try { r = await phone().rpc('get_program', {}); } finally { globalThis.setTimeout = realST; }
       check(`${what}: the app gets no answer (status 0), not the stale 401`, r.status === 0 && r.error && !/JWT expired/.test(r.error.message || ''), JSON.stringify(r) + '\n' + tags(s.log).join('\n'));
       check(`${what}: and the call is not repeated with the old token`, s.log.filter(e => e.url.includes('/rest/v1/')).length === 1, tags(s.log).join('\n'));
-      check(`${what}: within a few seconds`, Date.now() - t0 < 15000, (Date.now() - t0) + ' ms');
+      check(`${what}: within a few seconds`, Date.now() - t0 + asked < 15000, (Date.now() - t0 + asked) + ' ms (timers asked for ' + asked + ')');
     }
   } catch (e) {
     failed++; console.log('CRASH ' + (e && e.stack || e));

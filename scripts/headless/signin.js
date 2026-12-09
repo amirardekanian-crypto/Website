@@ -63,7 +63,10 @@ const CASES = [
       // 'commit' so the slow case does not sit waiting for its own deferred script before we tap.
       await p.goto(H.BASE + page.url, { waitUntil: 'commit' });
       await p.waitForSelector('#signin-screen.visible', { timeout: 15000 });
-      await p.waitForTimeout(c.route === 'slow' ? 300 : 1500);
+      // showSignIn() ran past its first lines (the help link is written there, before the form is wired, which is where the
+      // 504c215 throw was); every case but the slow one also lets the page finish loading, so a late throw is caught too.
+      await H.until(p, () => /^https:\/\/wa\.me\//.test(document.getElementById('si-help-wa').getAttribute('href') || ''), 5000);
+      if (c.route !== 'slow') await p.waitForLoadState('load');
 
       t.check(`${tag}: nothing throws while the sign-in screen is wired`, thrown.length === 0, thrown.join(' | '));
 

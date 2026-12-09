@@ -21,8 +21,10 @@ const saves = p => p.evaluate(() => (window.__STUB.params || []).filter(x => x[0
 const pushes = p => p.evaluate(() => (window.__STUB.params || []).filter(x => x[0] === 'save_progress').map(x => x[1]));
 async function waitLoaded(p) {
   await p.waitForFunction(() => document.getElementById('loading') && document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 });
-  await p.waitForTimeout(400);
 }
+// How many times an RPC was called so far, and a wait until it is called again (never by the clock).
+const nCalls = (p, rpc) => p.evaluate(n => (window.__STUB.calls || []).filter(c => c === 'rpc:' + n).length, rpc);
+const calledAgain = (p, rpc, n0) => H.until(p, ([n, k]) => (window.__STUB.calls || []).filter(c => c === 'rpc:' + n).length > k, 5000, [rpc, n0]);
 // The stub's config lives in localStorage; change it and open the app again.
 async function reopen(p, change) {
   await p.evaluate(ch => { const c = JSON.parse(localStorage.getItem('__stubcfg') || '{}'); Object.assign(c, ch); localStorage.setItem('__stubcfg', JSON.stringify(c)); }, change || {});
@@ -31,12 +33,13 @@ async function reopen(p, change) {
 }
 // Tick two squat sets on Day 1, rate it and tap Done, the way the athlete does.
 async function finishDay1(p, rpe) {
+  const n0 = await nCalls(p, 'save_session');
   await p.evaluate(([id, sets, rpe]) => {
     localStorage.setItem(id + '_setlog_Barbell_Back_Squat', JSON.stringify(sets));
     localStorage.setItem(id + '_srpe_1', String(rpe));
     finishDay('1');
   }, [ID, SQUAT_DONE, rpe]);
-  await p.waitForTimeout(300);
+  await calledAgain(p, 'save_session', n0);   // the queue is written before the call is made
 }
 
 (async () => {
@@ -52,21 +55,23 @@ async function finishDay1(p, rpe) {
     t.check('Done with a server that never answers: the session waits in the queue', q.length === 1 && q[0].p_day === 1 && q[0].p_completed_on === today && q[0].p_session.session_rpe === '7', JSON.stringify(q.map(e => [e.p_day, e.p_completed_on, e.p_session.session_rpe])));
     t.check('…and the call was made (it hangs, it is not skipped)', (await saves(p)).length >= 1);
     // A rating changed after Done is a newer version of the SAME session: it replaces the waiting one.
+    const s0 = await nCalls(p, 'save_session');
     await p.evaluate(id => { localStorage.setItem(id + '_srpe_1', '8'); recordSessionToCloud('1'); }, ID);
-    await p.waitForTimeout(200);
+    await calledAgain(p, 'save_session', s0);
     q = await queue(p);
     t.check('a changed rating replaces the waiting version, still one entry', q.length === 1 && q[0].p_session.session_rpe === '8', JSON.stringify(q.map(e => e.p_session.session_rpe)));
     t.check('the finished list names the session', (await p.evaluate(id => JSON.parse(localStorage.getItem(id + '_finished') || '[]'), ID)).includes('1|' + today));
     // The queue is this phone's: never in a progress push.
+    const pp0 = await nCalls(p, 'save_progress');
     await p.evaluate(() => _pushSnapshot(true));
-    await p.waitForTimeout(300);
+    await calledAgain(p, 'save_progress', pp0);
     const pp = await pushes(p);
     const last = pp[pp.length - 1] || {};
     t.check('the queue never goes up with the progress, the finished list does', pp.length > 0 && !((ID + '_csq') in (last.p_data || {})) && ((ID + '_finished') in (last.p_data || {})), Object.keys(last.p_data || {}).filter(k => /csq|finished/.test(k)).join(','));
 
     // 2. The next open with a server that answers: the queue drains, the right version arrives, nothing is left.
     await reopen(p, { stall: {} });
-    await p.waitForTimeout(600);
+    await H.until(p, id => JSON.parse(localStorage.getItem(id + '_csq') || '[]').length === 0, 5000, ID);
     q = await queue(p);
     const s = await saves(p);
     const got = s.find(x => x.p_day === 1 && x.p_completed_on === today);
@@ -90,6 +95,8 @@ async function finishDay1(p, rpe) {
     const waiting = { p_athlete_id: ID, p_athlete_name: 'Alex Rivera', p_day: 2, p_completed_on: ymd(new Date(Date.now() - 2 * DAY)), p_session: { status: 'Complete', session_rpe: '7', duration_min: '', readiness: null, day_note: '', focus: '', summary: 'Day 2', log: [] } };
     const cloud = { [ID + '_csq']: '[]', [ID + '_snapAt']: new Date(Date.now() + 3600000).toISOString() };
     const { ctx, p } = await H.openProgram(browser, { stub: { stall: { save_session: true }, progress: cloud }, seed: { _csq: [waiting] } });
+    await H.until(p, () => (window.__STUB.calls || []).includes('rpc:get_progress'), 5000);   // the pull was made
+    await H.settle(p);
     const q = await queue(p);
     t.check('the pull leaves the waiting session alone', q.length === 1 && q[0].p_day === 2, JSON.stringify(q));
     await ctx.close();
@@ -106,14 +113,15 @@ async function finishDay1(p, rpe) {
       _touched_d1: trained.toDateString(),
       _readiness_1: readiness,
     } });
-    await p.waitForTimeout(600);
+    // fileUnfinished() files it and opens the page again before the loading screen goes, so openProgram() is on the new page.
+    await H.until(p, id => JSON.parse(localStorage.getItem(id + '_csq') || '[]').some(x => x.p_day === 1), 5000, ID);
     const got = (await queue(p)).find(x => x.p_day === 1);
     t.check('the unfinished day is filed into the queue at the next open', !!got, JSON.stringify((await queue(p)).map(x => [x.p_day, x.p_completed_on])));
     t.check('…under the day it was trained', got && got.p_completed_on === ymd(trained), got && got.p_completed_on);
     t.check('…as a partial session with its sets', got && /^Partial \(2 of/.test(got.p_session.status) && /70 ×6 @7 ✓/.test(got.p_session.summary), got && got.p_session.status);
     t.check('…with that day\'s check-in', got && got.p_session.readiness && got.p_session.readiness.composite === 4, got && JSON.stringify(got.p_session.readiness));
     await reopen(p, { stall: {} });
-    await p.waitForTimeout(600);
+    await H.until(p, id => JSON.parse(localStorage.getItem(id + '_csq') || '[]').length === 0, 5000, ID);
     t.check('the server answers: it arrives under that day', (await saves(p)).some(x => x.p_day === 1 && x.p_completed_on === ymd(trained)) && (await queue(p)).length === 0);
     const home = await p.evaluate(id => ({
       card: (document.getElementById('home-unfinished-wrap') || {}).innerText || '',
@@ -127,6 +135,7 @@ async function finishDay1(p, rpe) {
     await p.evaluate(() => document.querySelector('#home-unfinished-wrap .uf-send').click());
     t.check('OK puts the card away', !(await p.evaluate(() => document.getElementById('home-unfinished-wrap').innerText.trim())));
     await reopen(p);
+    await H.settle(p);   // filing runs before the loading screen goes; this only lets a stray replay show
     const again = (await saves(p)).filter(x => x.p_day === 1);
     t.check('the next open files nothing again', again.length === 0 && !(await p.evaluate(() => document.getElementById('home-unfinished-wrap').innerText.trim())), JSON.stringify(again));
     t.check('no page errors', p.errs.length === 0, p.errs.join(' | '));
@@ -143,11 +152,11 @@ async function finishDay1(p, rpe) {
       localStorage.setItem(id + '_touched_d1', on);
     }, [ID, SQUAT_DONE, trained.toDateString()]);
     await reopen(p, { mode: 'offline' });
-    await p.waitForTimeout(400);
+    await H.until(p, id => JSON.parse(localStorage.getItem(id + '_csq') || '[]').length > 0, 3000, ID);
     let q = await queue(p);
     t.check('offline: the unfinished day waits in the queue', q.length === 1 && q[0].p_completed_on === ymd(trained), JSON.stringify(q.map(e => e.p_completed_on)));
     await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('__stubcfg')); c.mode = 'online'; localStorage.setItem('__stubcfg', JSON.stringify(c)); window.__STUB.mode = 'online'; window.dispatchEvent(new Event('online')); });
-    await p.waitForTimeout(800);
+    await H.until(p, id => JSON.parse(localStorage.getItem(id + '_csq') || '[]').length === 0, 5000, ID);
     q = await queue(p);
     t.check('the connection comes back: it goes, the queue is empty', q.length === 0 && (await saves(p)).some(x => x.p_completed_on === ymd(trained)), JSON.stringify(q));
     await ctx.close();

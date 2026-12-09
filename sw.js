@@ -769,7 +769,8 @@
 // v375: program.html and i18n-fa ?v=97 changed (2026-12-09): big moments in three sizes (a bar, a half sheet, the full screen), Library category pictures, sleep chips, the handwritten signature on What's new, small fixes.
 // v376: program.html changed (2026-12-09): Home's header fade is periwinkle (was power orange); the big moment's label is Barlow (was Space Mono).
 // v377: program.html changed (2026-12-09): every label, pill and figure is Barlow; Space Mono is gone from the app's screens (the rest games and share cards keep it).
-const CACHE = 'aap-v377';
+// v378: program.html changed (2026-12-09): Your photo loads again (Matched Pair's fpPick renamed mpPick, it had shadowed the photo picker since 2026-11-24); one crewCanTell(); Your weeks inside a Progress stop drops its inner box (day squares 24 px+ at 320).
+const CACHE = 'aap-v378';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

@@ -8,6 +8,12 @@
 // Serve the repo first (python -m http.server <port> --bind 127.0.0.1; see lib.js: PLAYWRIGHT, CHROMIUM, BASE), then run this.
 'use strict';
 const H = require('./lib');
+// settle(p): two frames, then until no animation or transition runs (1.5 s at most). lib.js's H.settle hands waitForFunction a page function
+// that returns a Promise, which Playwright counts as truthy, so it came back at once (2026-12-09: the RPE key read mid-fade). This one waits.
+const settle = async (p, max = 1500) => {
+  await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await H.until(p, () => !document.getAnimations || document.getAnimations().every(a => a.playState !== 'running' || (a.effect && a.effect.getTiming().iterations === Infinity)), max);
+};
 
 const DAY = 86400000;
 const ymd = d => d.toISOString().slice(0, 10);
@@ -36,7 +42,10 @@ async function open(browser, o = {}) {
   const stub = Object.assign({}, o.fiveWeeks === null ? {} : { fiveWeeks: o.fiveWeeks || weeks() }, o.stub || {});
   const { ctx, p } = await H.openProgram(browser, Object.assign({ w: o.w || 390, h: 844, tz: 'UTC', dark: !!o.dark, stub, seed: o.seed || {} }, o.opts || {}));
   await p.evaluate(() => goTo('plan'));
-  await p.waitForTimeout(400);
+  // Ready when the card is drawn. A case with no card (no stage115, the demo) waits until the read was asked for (the demo never asks: 300 ms), then settles.
+  if (o.noCard) await H.until(p, () => (window.__STUB.calls || []).includes('rpc:get_five_weeks'), 300);
+  else await H.until(p, () => { const t = document.getElementById('fw-title'); return !!t && !t.hidden; }, 3000);
+  await settle(p);
   return { ctx, p };
 }
 const card = p => p.evaluate(() => {
@@ -64,25 +73,25 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => 
     C.check('days to come are outlines (4 left in week 2, 7 in week 3)', c.fut === 11, c.fut);
     C.check('today is ringed, once', c.now === 1, c.now);
     C.check('every day with something in it is a button (7 days)', c.btn === 7, c.btn);
-    C.check('the foot counts 5 plan sessions, 3 Library sessions and the minutes', /5 plan sessions/.test(c.foot) && /3 Library sessions/.test(c.foot) && /5h 47m trained/.test(c.foot), c.foot);
+    C.check('the foot counts 5 plan sessions, 3 Workouts (a Library session is a workout to athletes since 76b1dc6e) and the minutes', /5 plan sessions/.test(c.foot) && /3 Workouts/.test(c.foot) && /5h 47m trained/.test(c.foot), c.foot);
     C.check('the head names the cycle and its weeks', /Cycle 2/.test(c.head) && /3 weeks/.test(c.head), c.head);
     const held = await p.evaluate(() => [...document.querySelectorAll('#fw-wrap .fw-wl')].map(e => ({ held: e.classList.contains('is-held'), say: e.getAttribute('aria-label') || '', text: e.textContent.trim() })));
     C.check('a held week (W1) is the green tick circle, said as "Week 1, held"; the others keep W2, W3', held.length === 3 && held[0].held && held[0].say === 'Week 1, held'
       && !held[1].held && held[1].text === 'W2' && !held[2].held, JSON.stringify(held));
     C.check('the foot says 1 week held, first', /^1 week held/.test(c.foot), c.foot);
     const order = await p.evaluate(() => {
-      const ids = ['cycle-card-wrap', 'fw-title', 'numbers-title'].map(id => document.getElementById(id));
-      return ids.every(Boolean) && (ids[0].compareDocumentPosition(ids[1]) & 4) && (ids[1].compareDocumentPosition(ids[2]) & 4) ? 'ok' : 'wrong';
+      const t = document.getElementById('fw-title'), n = document.getElementById('numbers-title'), stop = t && t.closest('#road-wrap .rd-card.is-now .rd-open');
+      return stop && n && (t.compareDocumentPosition(n) & 4) ? 'ok' : 'wrong';
     });
-    C.check('it sits under the This cycle cover and above Your numbers', order === 'ok', order);
+    C.check('it sits in the current stop of Your road (redesign stage 4: the cycle card went) and above Your numbers', order === 'ok', order);
     await p.evaluate(() => document.querySelector('#fw-wrap .fw-c.is-pl').click());
-    await p.waitForTimeout(250);
+    await H.until(p, () => document.getElementById('hist-overlay').classList.contains('visible'), 2000);
     const sheet = await p.evaluate(() => {
       const ov = document.getElementById('hist-overlay');
       return { open: ov.classList.contains('visible'), text: String(ov.textContent || '').replace(/\s+/g, ' ') , rows: ov.querySelectorAll('.pl-row').length };
     });
     C.check('a tap on the split day opens its sheet with both sessions', sheet.open && sheet.rows === 2 && /Upper Push/.test(sheet.text) && /First Light/.test(sheet.text), sheet.text.slice(0, 200));
-    C.check('the Library row names its shelf and minutes', /Care · Library · 14 min/.test(sheet.text), sheet.text.slice(0, 200));
+    C.check('the Library row names its shelf and minutes (Care · Workout · 14 min)', /Care · Workout · 14 min/.test(sheet.text), sheet.text.slice(0, 200));
     await p.evaluate(() => document.getElementById('hist-overlay').classList.remove('visible'));
     // the extra session says Extra
     const extra = await p.evaluate(d => { openFiveWeeksDay(d); return document.getElementById('hist-overlay').querySelectorAll('.pl-xt').length; }, at(-1));
@@ -109,7 +118,7 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => 
 
   // ── 3. a server without stage115: no card, no error ──
   {
-    const { ctx, p } = await open(browser, { fiveWeeks: null });
+    const { ctx, p } = await open(browser, { fiveWeeks: null, noCard: true });
     const c = await card(p);
     C.check('without stage115: no card', !c.shown, JSON.stringify(c));
     C.check('without stage115: no page errors', p.errs.length === 0, p.errs.join(' | '));
@@ -126,7 +135,7 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => 
 
   // ── 5. the demo calls nothing ──
   {
-    const { ctx, p } = await open(browser, { opts: { query: '?client=demo' } });
+    const { ctx, p } = await open(browser, { noCard: true, opts: { query: '?client=demo' } });
     C.check('the demo never asks for Your weeks', await calls(p, 'get_five_weeks') === 0);
     await ctx.close();
   }
@@ -134,6 +143,8 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => 
   // ── 6. 320 px, dark mode: nothing wider than the screen ──
   {
     const { ctx, p } = await open(browser, { w: 320, dark: true });
+    await p.evaluate(() => { const b = document.querySelector('#road-wrap .rd-card.is-now .rd-more'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); });   // the stop is folded by default (redesign stage 4)
+    await settle(p);
     const r = await p.evaluate(() => {
       const w = document.querySelector('#fw-wrap .fw-card'), b = w && w.getBoundingClientRect();
       const cells = [...document.querySelectorAll('#fw-wrap .fw-c')].map(e => e.getBoundingClientRect().width);
@@ -148,7 +159,7 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => 
   {
     const { ctx, p } = await open(browser);
     await p.evaluate(() => document.querySelector('#fw-wrap .fw-add').click());
-    await p.waitForTimeout(200);
+    await H.until(p, () => document.getElementById('hist-overlay').classList.contains('visible'), 2000);
     const sheet = await p.evaluate(() => {
       const ov = document.getElementById('hist-overlay');
       return { open: ov.classList.contains('visible'), title: (ov.querySelector('.readiness-title') || {}).textContent, kinds: [...ov.querySelectorAll('.act-row')][0].querySelectorAll('.pl-chip').length,
@@ -159,7 +170,7 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => 
     // tennis, yesterday, 90, hard
     await p.evaluate(() => { actPick('day', [...document.querySelectorAll('#hist-overlay .act-row')][1].querySelectorAll('.pl-chip')[1].getAttribute('onclick').match(/'(\d{4}-\d{2}-\d{2})'/)[1]); actPick('mins', 90); actPick('effort', 'hard'); });
     await p.evaluate(() => saveActivity());
-    await p.waitForTimeout(400);
+    await H.until(p, () => !document.getElementById('hist-overlay').classList.contains('visible'), 3000);
     let c = await card(p);
     const sent = await p.evaluate(() => (window.__STUB.params || []).filter(x => x[0] === 'log_activity').map(x => x[1]));
     C.check('saved once, as the athlete: tennis, yesterday, 90 min, hard, with a draft key', sent.length === 1 && sent[0].p_athlete_id === H.ID && sent[0].p_kind === 'tennis'
@@ -170,7 +181,7 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => 
     // a run today: today already has a Library session, so library / other
     await p.evaluate(() => { openActivitySheet(); actPick('kind', 'run'); actPick('mins', 30); actPick('effort', 'easy'); });
     await p.evaluate(() => saveActivity());
-    await p.waitForTimeout(400);
+    await H.until(p, () => !document.getElementById('hist-overlay').classList.contains('visible'), 3000);
     c = await card(p);
     C.check('today is split Library / other after a run', await p.evaluate(d => { const b = [...document.querySelectorAll('#fw-wrap button.fw-c')].find(x => x.getAttribute('onclick').includes(d)); return !!b && b.classList.contains('fa-l') && b.classList.contains('fb-o'); }, at(0)));
     C.check('the foot adds 30m other', /30m other/.test(c.foot), c.foot);
@@ -182,19 +193,21 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => 
     // the server says the day is full
     await p.evaluate(() => { window.__STUB.actErr = 'activity:full'; _act.mins = 45; });
     await p.evaluate(() => saveActivity());
-    await p.waitForTimeout(300);
+    await H.until(p, () => /already has/.test((document.querySelector('#hist-overlay .act-err') || {}).textContent || ''), 3000);
     const full = await p.evaluate(() => ({ err: (document.querySelector('#hist-overlay .act-err') || {}).textContent, open: document.getElementById('hist-overlay').classList.contains('visible'), btn: (document.querySelector('#hist-overlay .act-go') || {}).disabled }));
     C.check('a full day is said in plain words, the sheet stays and Save works again', /already has 8/.test(full.err) && full.open && full.btn === false, JSON.stringify(full));
     await p.evaluate(() => { window.__STUB.actErr = null; document.getElementById('hist-overlay').classList.remove('visible'); });
     // Delete: two taps
     await p.evaluate(d => openFiveWeeksDay(d), at(-1));
-    const del = await p.evaluate(async () => {
+    const del = await p.evaluate(() => {
       const b = document.querySelector('#hist-overlay .act-del');
       b.click(); const armed = b.textContent;
       const n1 = (window.__STUB.params || []).filter(x => x[0] === 'delete_activity').length;
-      b.click(); await new Promise(r => setTimeout(r, 400));
-      return { armed, n1, n2: (window.__STUB.params || []).filter(x => x[0] === 'delete_activity').length, left: document.querySelectorAll('#hist-overlay .act-del').length };
+      b.click();
+      return { armed, n1 };
     });
+    await H.until(p, () => !document.querySelector('#hist-overlay .act-del'), 3000);
+    Object.assign(del, await p.evaluate(() => ({ n2: (window.__STUB.params || []).filter(x => x[0] === 'delete_activity').length, left: document.querySelectorAll('#hist-overlay .act-del').length })));
     C.check('Delete takes two taps, then the activity goes', del.armed === 'Tap again to delete' && del.n1 === 0 && del.n2 === 1 && del.left === 0, JSON.stringify(del));
     c = await card(p);
     C.check('and the court time leaves the foot', !/on court/.test(c.foot), c.foot);

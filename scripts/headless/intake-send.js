@@ -21,6 +21,13 @@ async function open(browser, path, { server = ['ok'], mail = 'ok', ctx = null } 
   const c = ctx || await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   const sent = [];
   let n = 0;
+  // The helper's own clock (retries after 2 s and 5 s, the 12 s ceiling on a try, the flush 1.5 s after load) runs ten times
+  // faster here: the same tries in the same order, without 20 s of waiting. Once per page, however often the context is reused.
+  await c.addInitScript(() => {
+    if (window.__fastClock) return; window.__fastClock = 1;
+    const st = window.setTimeout;
+    window.setTimeout = function (fn, ms, ...a) { return st.call(this, fn, ms >= 1000 ? ms / 10 : ms, ...a); };
+  });
   await c.unroute('**/*').catch(() => {});
   await c.route('**/*', r => {
     const u = r.request().url();
@@ -60,6 +67,8 @@ async function partnerSubmit(p) {
   });
   await p.click('#sbtn');
 }
+// Node-side wait for something the routes counted (the bodies the server was sent), polled every 50 ms.
+async function waitFor(cond, max = 5000) { const end = Date.now() + max; while (!cond() && Date.now() < end) await new Promise(r => setTimeout(r, 50)); return cond(); }
 const waitDone = (p, ms) => p.waitForFunction(() => document.getElementById('ok').classList.contains('on') || !document.getElementById('serr').hidden, null, { timeout: ms || 25000 }).catch(() => {});
 
 (async () => {
@@ -70,8 +79,9 @@ const waitDone = (p, ms) => p.waitForFunction(() => document.getElementById('ok'
     let { c, p, sent } = await open(browser, '/partner-fa.html', { server: ['fail', 'fail', 'ok'] });
     await partnerSubmit(p); await waitDone(p);
     // The success screen comes with the first road that says yes (the email here); the server's tries go on behind it.
-    for (let t = 0; t < 30 && sent.length < 3; t++) await p.waitForTimeout(500);
-    await p.waitForTimeout(500);
+    await waitFor(() => sent.length >= 3, 15000);
+    await H.until(p, () => !localStorage.getItem('aa_intake_q') && document.getElementById('ok').classList.contains('on'), 3000);
+    await waitFor(() => false, 300);   // a 4th try would come within 0.2 s (2 s on the fast clock): give it the chance to show
     let done = await p.evaluate(() => document.getElementById('ok').classList.contains('on'));
     C.check('1a. Partner form: the server failed twice and took the third try', sent.length === 3, sent.length);
     C.check('1b. all three tries carry the same retry id', sent.length === 3 && cidOf(sent[0]) && sent.every(b => cidOf(b) === cidOf(sent[0])), sent.map(cidOf).join(' '));
@@ -102,7 +112,8 @@ const waitDone = (p, ms) => p.waitForFunction(() => document.getElementById('ok'
 
     // 4
     ({ c, p, sent } = await open(browser, '/partner-fa.html', { server: ['refuse'], mail: 'ok' }));
-    await partnerSubmit(p); await waitDone(p); await p.waitForTimeout(800);
+    await partnerSubmit(p); await waitDone(p); await waitFor(() => sent.length >= 1);
+    await waitFor(() => false, 400);   // a wrong retry would come 0.2 s later on the fast clock (2 s for real): give it the chance to show
     C.check('4. a refusal of the data is tried once and never queued', sent.length === 1 && (await queued(p)).length === 0, JSON.stringify({ sent: sent.length, q: (await queued(p)).length }));
     await c.close();
 

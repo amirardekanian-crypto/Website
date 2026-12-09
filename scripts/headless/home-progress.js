@@ -65,7 +65,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
   //      order checks of 2026-10-12, sections 1 and 1b: those pieces are gone, the road and the goal card replaced them.) ──
   {
     const { ctx, p } = await H.openProgram(browser, { prog: prog(), seed: SEED_NUMBERS });
-    await p.evaluate("goTo('plan')"); await p.waitForTimeout(500);
+    await p.evaluate("goTo('plan')"); await H.settle(p);
     const o = await p.evaluate(() => { const top = s => { const e = document.querySelector(s); return e && !e.hidden && e.getBoundingClientRect().height > 0 ? Math.round(e.getBoundingClientRect().top + scrollY) : null; };
       return { title: top('#screen-plan .pg-title'), road: top('#road-wrap .rd-map'), numbers: top('#numbers-title'), more: top('#body-title'), recs: top('#ceiling-row-wrap .pg-row'), weight: top('#weight-row-wrap .pg-row') }; });
     t.check('Progress: the title, the road, Your numbers, More, then Personal records and Body weight, in that order', o.title != null && o.road > o.title && o.numbers > o.road && o.more > o.numbers && o.recs > o.more && o.weight > o.recs, JSON.stringify(o));
@@ -162,7 +162,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
   {
     const { ctx, p } = await H.openProgram(browser, { prog: prog(), hist: [] });
     await p.evaluate(() => { startTimerNow('2'); paintWeek(); });
-    await p.waitForTimeout(1300);
+    await H.until(p, () => (document.querySelector('.dc-hero .dc-clock') || {}).textContent);
     const s = await p.evaluate(() => {
       const hero = document.querySelector('.dc-hero'), clk = hero.querySelector('.dc-clock');
       return { dc: hero.dataset.dc, eyebrow: hero.querySelector('.day-card-num').textContent.trim(), line: hero.querySelector('.dc-prog').textContent.replace(/\s+/g, ' ').trim(), clock: clk && clk.textContent,
@@ -195,13 +195,11 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
   // ── 5. (stage 4) the door rows under More: Personal records and Body weight, one look with and without data (they sit in ONE white card, rows with a hairline) ──
   {
     const bare = await H.openProgram(browser, { prog: prog() });
-    await bare.p.waitForTimeout(400);
-    const a = await bare.p.evaluate(`(() => { goTo('plan'); const c = document.querySelector('#ceiling-row-wrap .pg-row'), w = document.querySelector('#weight-row-wrap .pg-row'); return { n: [!!c, !!w].join(), minH: [c, w].map(r => r && Math.round(r.getBoundingClientRect().height)).join() }; })()`);
+        const a = await bare.p.evaluate(`(() => { goTo('plan'); const c = document.querySelector('#ceiling-row-wrap .pg-row'), w = document.querySelector('#weight-row-wrap .pg-row'); return { n: [!!c, !!w].join(), minH: [c, w].map(r => r && Math.round(r.getBoundingClientRect().height)).join() }; })()`);
     t.check('the door rows (no data): Personal records and Body weight are both there, 64 px or taller', a.n === 'true,true' && a.minH.split(',').every(h => +h >= 64), JSON.stringify(a));
     await bare.ctx.close();
     const full = await H.openProgram(browser, { prog: prog(), seed: SEED_NUMBERS });
-    await full.p.waitForTimeout(400);
-    const b = await full.p.evaluate(`(() => { goTo('plan'); const c = document.querySelector('#ceiling-row-wrap .pg-row'), w = document.querySelector('#weight-row-wrap .pg-row'), card = document.getElementById('body-card'), cc = getComputedStyle(card); return { card: [cc.backgroundColor, cc.borderTopLeftRadius].join('|'), minH: [c, w].map(r => r && Math.round(r.getBoundingClientRect().height)).join(), text: [c, w].map(r => r && r.innerText.replace(/\\s+/g, ' ').trim()) }; })()`);
+        const b = await full.p.evaluate(`(() => { goTo('plan'); const c = document.querySelector('#ceiling-row-wrap .pg-row'), w = document.querySelector('#weight-row-wrap .pg-row'), card = document.getElementById('body-card'), cc = getComputedStyle(card); return { card: [cc.backgroundColor, cc.borderTopLeftRadius].join('|'), minH: [c, w].map(r => r && Math.round(r.getBoundingClientRect().height)).join(), text: [c, w].map(r => r && r.innerText.replace(/\\s+/g, ' ').trim()) }; })()`);
     t.check('the door rows (with data): one white card with 24 px corners, both rows 64 px or taller, each saying its number', b.card === 'rgb(255, 255, 255)|24px' && b.minH.split(',').every(h => +h >= 64) && /^Personal records/.test(b.text[0]) && /104/.test(b.text[0]) && /^Body weight/.test(b.text[1]) && /79\.8/.test(b.text[1]), JSON.stringify(b));
     await full.ctx.close();
   }
@@ -242,7 +240,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
       start.head === 'The other 23 hours' && start.five.length === 5 && start.five[0] === 'Finish your session'
       && start.go === 'Start tracking' && start.noRows, JSON.stringify(start));
     await fresh.p.click('.hs-go');
-    await fresh.p.waitForTimeout(250);
+    await H.until(fresh.p, () => document.querySelectorAll('.today-card .hm-tile.hb-wrap').length === 5);
     const after = await fresh.p.evaluate(card);
     t.check('Start tracking: the card is the five habits as tiles, and the state',
       after.head === '' && after.tiles.length === 5 && after.verdict === '0 of 5' && after.gone, JSON.stringify(after));
@@ -269,42 +267,40 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     t.check('every counted habit has a − and a +, with the number between them, and the session habit has neither',
       s0.sleep.n === 2 && s0.steps.n === 2 && s0.session === 0 && s0.sleep.now === '0.0' && s0.steps.now === '0', JSON.stringify(s0));
     t.check('nothing logged yet: the − is off, the + is on', JSON.stringify(s0.sleep.off) === '[true,false]', JSON.stringify(s0.sleep.off));
-    await tap('sleep', '1'); await tap('sleep', '1'); await p.waitForTimeout(150);
+    await tap('sleep', '1'); await tap('sleep', '1');
     const up = await stepper();
     t.check('the + steps by the habit\'s own step, not by one (sleep: half an hour a tap)', up.sleepV === 1 && up.sleep.now === '1.0', JSON.stringify([up.sleepV, up.sleep.now]));
-    await tap('sleep', '-1'); await p.waitForTimeout(150);
+    await tap('sleep', '-1');
     const down = await stepper();
     t.check('the − takes the same step back off', down.sleepV === 0.5 && JSON.stringify(down.sleep.off) === '[false,false]', JSON.stringify([down.sleepV, down.sleep.off]));
-    await tap('sleep', '-1'); await p.waitForTimeout(150);
+    await tap('sleep', '-1');
     t.check('it stops at nothing, and says so', await p.evaluate(() => AAHabits.valOf(AAHabits.AKEY(), 'sleep')) === 0
       && (await stepper()).sleep.off[0] === true);
     // Holding it repeats, faster the longer it is held, and the XP pop adds the whole hold up instead of flashing every step.
     await p.evaluate(() => openHabSheet('steps'));
     const box = await p.evaluate(() => { const b = document.querySelector('#hb-sheet .hb-wrap[data-h="steps"] .hb-step[data-d="1"]').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
+    // The hold is driven by the clock (HAB_HOLD_FIRST 420 ms, then faster to HAB_HOLD_MIN 70 ms): the 1.5 s hold IS the thing checked.
     await p.mouse.move(box.x, box.y); await p.mouse.down(); await p.waitForTimeout(1500); await p.mouse.up();
-    await p.waitForTimeout(250);
     const held = await p.evaluate(() => AAHabits.valOf(AAHabits.AKEY(), 'steps'));
     t.check('holding the + repeats: a second and a half of it is thousands of steps, not 500', held >= 2500, held);
+    await p.waitForTimeout(250);   // three repeat intervals at full speed (70 ms): had the release not stopped it, the value would have moved
     t.check('the release stops it', held === (await p.evaluate(() => AAHabits.valOf(AAHabits.AKEY(), 'steps'))), held);
     // The daily cap (3 x the target) is the ceiling, and the + says so when it is reached.
-    await p.evaluate(() => habSetVal('steps', 30000)); await p.waitForTimeout(150);
+    await p.evaluate(() => habSetVal('steps', 30000));
     const capped = await stepper();
     t.check('at the daily cap the + is off and the − is on', JSON.stringify(capped.steps.off) === '[false,true]', JSON.stringify(capped.steps.off));
-    await p.evaluate(() => { habSetVal('steps', 0); habSetVal('sleep', 0); }); await p.waitForTimeout(150);
+    await p.evaluate(() => { habSetVal('steps', 0); habSetVal('sleep', 0); });
 
     // the tile's own corner + is a one tap bump of the habit's step, with no sheet in the way
     await p.evaluate(() => closeHistorySheet && closeHistorySheet());
-    await p.waitForTimeout(150);
     await p.evaluate(() => document.querySelector('.today-card .hm-tile[data-h="water"] .hm-plus').click());
-    await p.waitForTimeout(150);
     t.check('the corner + on a tile adds one step to that habit and opens nothing', await p.evaluate(() => AAHabits.valOf(AAHabits.AKEY(), 'water') === 1 && !document.getElementById('hist-overlay').classList.contains('visible')));
     await p.evaluate(() => { openHabSheet('sleep'); habTap('sleep'); });
-    await p.waitForTimeout(150);
+    await H.until(p, () => document.getElementById('hab-num-sleep'), 1000);
     const numRow = await p.evaluate(() => { const i = document.getElementById('hab-num-sleep'); return i && { v: i.value, unit: i.parentElement.querySelector('span').textContent }; });
     t.check('a counted habit opens its number row, prefilled with the target (a full day is two taps)',
       !!numRow && numRow.v === '7.5' && numRow.unit === 'hours', JSON.stringify(numRow));
     await p.click('#hb-sheet .hb-save');
-    await p.waitForTimeout(200);
     await p.evaluate(() => closeHistorySheet && closeHistorySheet());
     const state = await p.evaluate(() => ({
       log: JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_log') || '{}'),
@@ -321,10 +317,8 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     // Four of five leaves WATER short, not the session: from 2026-12-08 a perfect day is every habit but the session (stage151,
     // PERFECT_SKIPS_SESSION_FROM), so four ticks without the session are Perfect now, and this check went red on that date.
     await p.evaluate(() => { habSetVal('steps', 10000); habSetVal('fuel', 3); habTickSession(); });
-    await p.waitForTimeout(200);
     const on = await p.evaluate(card);
     await p.evaluate(() => habSetVal('water', 8));
-    await p.waitForTimeout(200);
     const perfect = await p.evaluate(card);
     // ⚠️ THE HEADLINE AND THE RING COUNT THE SAME THING (2026-10-20): the headline is the habits done of the habits on the roster.
     t.check('the state: four of five reads "Today counts", all five reads "Perfect day"',
@@ -336,7 +330,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     // The backfill window: "A day slipped? Fill in <day>" reaches the latest day behind that does not count yet, and says whose day it is.
     t.check('"A day slipped?" is on the card with a Fill in link', /A day slipped\?/.test(perfect.slip) && /Fill in/.test(perfect.slip), perfect.slip);
     await p.evaluate(() => document.querySelector('.today-card .yd-slip .yd-link').click());
-    await p.waitForTimeout(200);
+    await H.until(p, () => /^Filling in /.test((document.querySelector('.today-card .today-k') || {}).textContent || ''), 1000);
     const past = await p.evaluate(() => ({
       head: (document.querySelector('.today-card .today-k') || {}).textContent,
       verdict: (document.querySelector('.today-card .today-v') || {}).textContent,
@@ -346,11 +340,10 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     t.check('filling in an earlier day says so, shows THAT day empty, and offers the way back',
       /^Filling in /.test(past.head) && past.marks === 'false,false,false,false,false' && past.back, JSON.stringify(past));
     await p.evaluate(() => { habSetVal('water', 8); });
-    await p.waitForTimeout(150);
     const back = await p.evaluate(() => { const log = JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_log') || '{}'); const ks = Object.keys(log).sort(); return { days: ks.length, oldest: log[ks[0]] }; });
     t.check('…and it lands on that day, not on today', back.days === 2 && back.oldest.water === 8, JSON.stringify(back));
     await p.evaluate(() => document.querySelector('.today-card .yd-slip .yd-link').click());
-    await p.waitForTimeout(150);
+    await H.settle(p);
     t.check('no page errors (Today)', p.errs.length === 0, p.errs.join(' | '));
     await shot(p, 'home-today-card');
     await ctx.close();
@@ -389,7 +382,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     ];
     for (const [name, go] of screens) {
       await p.evaluate(`(async () => { window.scrollTo(0, 0); await (${go.toString()})(); })()`);
-      await p.waitForTimeout(700);
+      await H.settle(p);
       await p.evaluate(() => window.scrollTo(0, 0));
       const o = await p.evaluate(OVERLAP);
       // stage 6: an article and a Library workout open on a full-width picture with its own round back button, so the initials button is hidden there (nothing to overlap)
@@ -408,7 +401,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const long = prog(LONG); long.athlete = Object.assign({}, long.athlete, { firstName: 'Alexandrina-Maria', lastName: 'Rivera-Constantinopoulos' });
     const n = await H.openProgram(browser, { prog: long, seed: SEED_NUMBERS, w: 320, h: 568 });
     for (const [name, go] of [['Home', "goTo('home')"], ['Progress', "goTo('plan')"]]) {
-      await n.p.evaluate(go); await n.p.waitForTimeout(500);
+      await n.p.evaluate(go); await H.settle(n.p);
       const o = await n.p.evaluate(OVERLAP);
       t.check(`320 px, a long name: the initials button overlaps no text at the top of ${name}`, !o.hidden && o.hits.length === 0, JSON.stringify(o));
     }
@@ -439,7 +432,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     t.check(`Home ${w}: the greeting, offline line, unfinished card, the week line, the week note, Next up, the sideways row of days, the extra and Your day start at ${want} px`,
       homeEdges.length >= 8 && homeEdges.every(([k, v]) => Math.abs(v - want) <= 0.6), JSON.stringify(homeEdges));
     await p.evaluate(() => goTo('plan'));
-    await p.waitForTimeout(600);
+    await H.settle(p);
     const q = await p.evaluate(() => {
       const left = (sel, text) => { const el = document.querySelector(sel); if (!el) return null; if (!text) return Math.round(el.getBoundingClientRect().left * 10) / 10;
         const n = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: x => x.textContent.trim() ? 1 : 3 }).nextNode(); const r = document.createRange(); r.selectNodeContents(n); return Math.round(r.getClientRects()[0].left * 10) / 10; };
@@ -464,7 +457,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const { ctx, p } = await H.openProgram(browser, { prog: prog(LONG), w, h: w === 320 ? 568 : 844, dark, seed: SEED_NUMBERS });
     const out = {};
     for (const [name, go] of [['Home', "goTo('home')"], ['Progress', "goTo('plan')"], ['Records', "goTo('ceiling')"], ['Body weight', "goTo('weight')"]]) {
-      await p.evaluate(go); await p.waitForTimeout(450);
+      await p.evaluate(go); await H.settle(p);
       out[name] = await sideways(p);
     }
     t.check(`${w}${dark ? ' dark' : ''}: no sideways scroll on Home, Progress, Records and Body weight`, Object.values(out).every(v => v <= 0), JSON.stringify(out));
@@ -479,52 +472,51 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const seen = await p.evaluate(() => localStorage.getItem(ATHLETE_ID + '_1rm_seen'));
     t.check('Records row: nothing was counted unseen at boot (the seen number is still unset)', seen === null, seen);
     await p.evaluate(() => { localStorage.setItem(ATHLETE_ID + '_1rm_seen', '90'); goTo('plan'); });
-    await p.waitForTimeout(1300);
+    await H.until(p, () => (document.querySelector('#ceiling-row-wrap .hrow-n') || {}).textContent === '104', 3000);
     const cu = await p.evaluate(() => ({ seen: localStorage.getItem(ATHLETE_ID + '_1rm_seen'), shown: document.querySelector('#ceiling-row-wrap .hrow-n').textContent }));
     t.check('Records row: arriving on Progress counts up to the new best and records it', cu.seen === '104' && cu.shown === '104', JSON.stringify(cu));
 
     await p.click('#ceiling-row-wrap .pg-row');
-    await p.waitForTimeout(400);
+    await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-ceiling', 2000);
     t.check('the Records row opens Personal Records', (await active(p)) === 'screen-ceiling', await active(p));
     t.check('Records: the Progress tab stays lit', (await lit(p)) === 'plan', await lit(p));
     await p.click('#screen-ceiling .nav-back');
-    await p.waitForTimeout(400);
+    await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-plan', 2000);
     t.check('Records: ← lands on Progress, with the Progress tab lit', (await active(p)) === 'screen-plan' && (await lit(p)) === 'plan', (await active(p)) + ' ' + (await lit(p)));
 
     await p.click('#weight-row-wrap .pg-row');
-    await p.waitForTimeout(400);
+    await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-weight', 2000);
     const wk = await p.evaluate(() => ({ screen: document.querySelector('.screen.active').id, back: document.querySelector('#screen-weight .nav-back').getAttribute('aria-label'), onclick: document.querySelector('#screen-weight .nav-back').getAttribute('onclick') }));
     t.check('the Body weight row opens Body Weight, whose ← says Back to Progress', wk.screen === 'screen-weight' && wk.back === 'Back to Progress' && wk.onclick === "subBack('weight')", JSON.stringify(wk));
     t.check('Body weight: the Progress tab stays lit', (await lit(p)) === 'plan', await lit(p));
     await p.click('#screen-weight .nav-back');
-    await p.waitForTimeout(400);
+    await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-plan', 2000);
     t.check('Body weight: ← lands on Progress', (await active(p)) === 'screen-plan' && (await lit(p)) === 'plan', await active(p));
 
     // the phone's Back (NAV-01) closes Records and Body weight through their own ←, then leaves Progress for Home
-    await p.evaluate(() => goTo('ceiling')); await p.waitForTimeout(300);
-    await p.goBack(); await p.waitForTimeout(500);
+    await p.evaluate(() => goTo('ceiling'));
+    await p.goBack(); await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-plan', 2000);
     t.check('the phone\'s Back from Records lands on Progress', (await active(p)) === 'screen-plan', await active(p));
-    await p.evaluate(() => goTo('weight')); await p.waitForTimeout(300);
-    await p.goBack(); await p.waitForTimeout(500);
+    await p.evaluate(() => goTo('weight'));
+    await p.goBack(); await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-plan', 2000);
     t.check('the phone\'s Back from Body weight lands on Progress', (await active(p)) === 'screen-plan', await active(p));
 
     // a weight logged on Body weight shows on Progress's row at once
     await p.evaluate(() => { goTo('weight'); document.getElementById('wt-input').value = '78.5'; logWeightToday(); goTo('plan'); });
-    await p.waitForTimeout(300);
     t.check('a weight logged on Body weight is on Progress\'s row', await p.evaluate(() => /78\.5\s*kg/.test(document.querySelector('#weight-row-wrap').innerText)));
 
     // Records opened from an exercise's History goes back to that exercise (two ←: out of the lift, then out of Records)
     await p.evaluate(() => { goTo('home'); openDayView('1'); });
-    await p.waitForTimeout(400);
+    await H.until(p, () => !document.getElementById('day-view').hidden && document.querySelector('#day-view .checklist-item'), 3000);
     await p.evaluate(`(() => { const c = ${H.card('Barbell Back Squat')}; if (c.classList.contains('collapsed')) toggleExpand(c); openHistorySheet(c); })()`);
-    await p.waitForTimeout(400);
+    await H.until(p, () => document.querySelector('#hs-rec'), 2000);
     const hasLink = await p.$('#hs-rec');
     t.check('the exercise\'s History offers "Open in Personal Records"', !!hasLink);
     if (hasLink) {
       await p.click('#hs-rec');
-      await p.waitForTimeout(400);
+      await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-ceiling', 2000);
       t.check('...it opens that lift on the Records screen, the Progress tab lit', (await active(p)) === 'screen-ceiling' && (await lit(p)) === 'plan', (await active(p)) + ' ' + (await lit(p)));
-      for (let i = 0; i < 3 && (await active(p)) === 'screen-ceiling'; i++) { await p.click('#screen-ceiling .nav-back'); await p.waitForTimeout(500); }
+      for (let i = 0; i < 3 && (await active(p)) === 'screen-ceiling'; i++) { await p.click('#screen-ceiling .nav-back'); await H.settle(p); }
       const back = await p.evaluate(() => ({ screen: document.querySelector('.screen.active').id, dayOpen: !document.getElementById('day-view').hidden,
         card: !!document.querySelector('#day-view .checklist-item:not(.collapsed) .item-name') && document.querySelector('#day-view .checklist-item:not(.collapsed) .item-name').textContent.trim() }));
       t.check('...and ← brings the athlete back to the squat card in Day 1, not to Progress', back.screen === 'screen-home' && back.dayOpen && back.card === 'Barbell Back Squat', JSON.stringify(back));
@@ -537,7 +529,6 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
   {
     const { ctx, p } = await H.openProgram(browser, { prog: prog(), seed: SEED_NUMBERS });
     await p.evaluate(() => goTo('plan'));
-    await p.waitForTimeout(450);
     const tr = await p.evaluate(() => {
       const c = document.querySelector('#trend-wrap .tr-card'), head = document.getElementById('trend-title');
       return c ? { title: head && !head.hidden && head.textContent.trim(), name: c.querySelector('.tr-n').textContent.trim(), v: c.querySelector('.tr-v').textContent.trim(),
@@ -550,7 +541,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
       && /^\d+ \w+$/.test(tr.foot[0]) && tr.foot[1] === '\u25b2 12 kg' && !tr.caps, JSON.stringify(tr));
     t.check('Getting stronger: the card says in words what the line draws', !!tr && /Back Squat, 104 kg, up 12 kg since/.test(tr.aria || ''), tr && tr.aria);
     await p.click('#trend-wrap .tr-card');
-    await p.waitForTimeout(450);
+    await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-ceiling', 2000);
     t.check('Getting stronger: a tap opens that lift\'s own page in Personal Records', (await active(p)) === 'screen-ceiling'
       && await p.evaluate(() => (document.querySelector('#screen-ceiling .ceil-title') || {}).textContent === 'Barbell Back Squat'), await active(p));
     t.check('no page errors (Getting stronger)', p.errs.length === 0, p.errs.join(' | '));
@@ -558,7 +549,6 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     // one reading is a sparkline, not a trend: no card and no title
     const one = await H.openProgram(browser, { prog: prog(), seed: { _1rm: [SEED_NUMBERS._1rm[0]] } });
     await one.p.evaluate(() => goTo('plan'));
-    await one.p.waitForTimeout(400);
     const no = await one.p.evaluate(() => ({ card: !!document.querySelector('#trend-wrap .tr-card'), title: !document.getElementById('trend-title').hidden,
       row: !!document.querySelector('#ceiling-row-wrap .pg-row') }));
     t.check('Getting stronger: under three readings there is no card and no title, and the Records row still says what it has', !no.card && !no.title && no.row, JSON.stringify(no));
@@ -569,7 +559,6 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
   {
     const { ctx, p } = await H.openProgram(browser, { prog: prog(), hist: [] });
     await p.evaluate(() => goTo('plan'));
-    await p.waitForTimeout(450);
     const d1 = await p.evaluate(() => {
       const shown = id => { const e = document.getElementById(id); return !!e && !e.hidden && getComputedStyle(e).display !== 'none'; };
       return { line: (document.querySelector('#dayone-wrap .day1') || {}).textContent || null,
@@ -587,7 +576,6 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     // and once a session is finished the screen fills in again
     const after = await H.openProgram(browser, { prog: prog(), seed: SEED_NUMBERS });
     await after.p.evaluate(() => goTo('plan'));
-    await after.p.waitForTimeout(400);
     const on = await after.p.evaluate(() => ({ line: !!document.querySelector('#dayone-wrap .day1'), numbers: !document.getElementById('numbers-title').hidden,
       records: !!document.querySelector('#ceiling-row-wrap .pg-row') }));
     t.check('Day one is only day one: with a finished session the line goes and the Records row is back (Your numbers is the three tiles again, stage 4)', !on.line && on.numbers && on.records, JSON.stringify(on));

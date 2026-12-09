@@ -13,15 +13,15 @@ const row = i => `#sq .ex-set-row[data-set-idx="${i}"]`;
 
 async function openSquat(p) {
   await p.evaluate(`(() => { openDayView('1'); const c = ${H.card(SQ)}; if (c.classList.contains('collapsed')) toggleExpand(c); c.id = 'sq'; try { hideAaToast(); } catch (e) {} })()`);
-  await p.waitForTimeout(300);
+  await H.until(p, () => document.querySelector('#sq .ex-set-weight')); await H.settle(p);
 }
 const unit = p => p.evaluate(() => document.querySelector('#sq .ex-set-unit').textContent);
 const boxes = p => p.evaluate(() => [...document.querySelectorAll('#sq .ex-set-weight')].map(i => ({ v: i.value, ph: i.placeholder })));
 const stored = p => p.evaluate(() => loadSetLog('Barbell Back Squat', 4, '1').map(s => s.w));
 // Pick a unit the way an athlete does: the button, then the row in the menu it opens; then put the note box away (it sits mid-screen).
 const pickUnit = async (p, u, btn = '#sq .ex-set-unit') => {
-  await p.click(btn); await p.waitForTimeout(120);
-  await p.click(`.unit-menu .unit-opt[data-u="${u}"]`); await p.waitForTimeout(150);
+  await p.click(btn);                                                      // the click below waits for the menu itself
+  await p.click(`.unit-menu .unit-opt[data-u="${u}"]`); await H.settle(p);
   await p.evaluate(() => { try { hideAaToast(); } catch (e) {} });
 };
 
@@ -109,7 +109,7 @@ const pickUnit = async (p, u, btn = '#sq .ex-set-unit') => {
     // the saved record: the summary line the email and coach.html read, and the structured log beside it
     await pickUnit(p, 'lb');                                                  // kg → lb
     await p.fill(`${row(0)} .ex-set-weight`, '135');
-    await p.click(`${row(0)} .ex-set-check`); await p.waitForTimeout(300);
+    await p.click(`${row(0)} .ex-set-check`); await H.settle(p);
     const rec = await p.evaluate(() => { const D = buildSessionData('1'); const e = D && D.log.find(x => x.ex === 'Barbell Back Squat');
       return { line: D && (D.summary.match(/Set 1: [^\n]*/) || [''])[0], sets: e && e.sets.map(s => s.w + (s.d ? '✓' : '')).join(' ') }; });
     C.check('the session summary and the saved log carry the unit ("Set 1: 135 lb ×N ✓")', /^Set 1: 135 lb ×\d+ ✓$/.test(rec.line) && /^135 lb✓ 135 lb 135 lb 135 lb$/.test(rec.sets), JSON.stringify(rec));
@@ -228,23 +228,23 @@ const pickUnit = async (p, u, btn = '#sq .ex-set-unit') => {
       { lift: 'Barbell Back Squat', kg: 290, w: 235, r: 5, rpe: 8, d: d(3), t: 1, auto: true, u: 'lb' },
     ];
     const { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, prog: H.fixture(), hist: [], seed: { _1rm: recs }, stub: { library: H.library() } });
-    await p.evaluate("goTo('ceiling')"); await p.waitForTimeout(350);
+    await p.evaluate("goTo('ceiling')"); await H.until(p, () => document.querySelector('#ceil-body .ceil-lift'));
     const list = await p.evaluate(() => ({ row: document.querySelector('#ceil-body .ceil-lift').innerText.replace(/\s+/g, ' '), cover: document.getElementById('ceil-board').innerText.replace(/\s+/g, ' ') }));
     C.check('the list shows the lift in the measure it was last lifted in, with its unit', /290/.test(list.row) && /LB/i.test(list.row) && !/KG/.test(list.row.replace(/\d+ lb/i, '')), JSON.stringify(list));
-    await p.click('#ceil-body .ceil-lift'); await p.waitForTimeout(400);
+    await p.click('#ceil-body .ceil-lift'); await H.until(p, () => document.querySelector('#ceil-body .ceil-row'));
     const page = await p.evaluate(() => ({ cover: document.getElementById('ceil-board').innerText.replace(/\s+/g, ' '), rows: [...document.querySelectorAll('#ceil-body .ceil-row')].map(r => r.innerText.replace(/\s+/g, ' ')) }));
     C.check('a lift\'s page is the pounds series only: 290 lb, +10 lb since first, two entries, each row in lb', /290/.test(page.cover) && /lb/i.test(page.cover) && /\+10/.test(page.cover) && page.rows.length === 2 && page.rows.every(r => /lb/.test(r) && !/ kg/.test(r)), JSON.stringify(page));
     await p.evaluate(() => { const i = ceilingCandidates().findIndex(c => c.name === 'Barbell Back Squat'); openCeilingForm(i); });
-    await p.waitForTimeout(300);
+    await H.until(p, () => document.getElementById('cf-unit'));
     const f = await p.evaluate(() => ({ unit: document.getElementById('cf-unit').textContent }));
     C.check('Log a max opens in the lift\'s own measure (lb) with a unit button', f.unit === 'lb', JSON.stringify(f));
-    await p.fill('#cf-kg', '240'); await p.fill('#cf-rp', '5'); await p.click('.cf-rpe .rpe-btn[data-rpe="8"]'); await p.waitForTimeout(150);
+    await p.fill('#cf-kg', '240'); await p.fill('#cf-rp', '5'); await p.click('.cf-rpe .rpe-btn[data-rpe="8"]'); await H.until(p, () => /\d/.test(document.getElementById('cf-out').innerText), 2000);
     const o1 = await p.evaluate(() => ({ out: document.getElementById('cf-out').innerText.replace(/\s+/g, ' ') }));
-    await p.click('#cf-unit'); await p.waitForTimeout(150);
-    await p.click('.unit-menu .unit-opt[data-u="plates"]'); await p.waitForTimeout(150);
+    await p.click('#cf-unit');
+    await p.click('.unit-menu .unit-opt[data-u="plates"]'); await H.until(p, () => document.getElementById('cf-unit').textContent === 'plates', 2000);
     const o2 = await p.evaluate(() => ({ unit: document.getElementById('cf-unit').textContent, out: document.getElementById('cf-out').innerText.replace(/\s+/g, ' ') }));
     C.check('the estimate follows the unit: 240 lb × 5 @ RPE 8 is 295 LB, and plates give a number of plates', /295/.test(o1.out) && /LB/i.test(o1.out) && o2.unit === 'plates' && /PLATES/i.test(o2.out), JSON.stringify([o1, o2]));
-    await p.click('#cf-save'); await p.waitForTimeout(300);
+    await p.click('#cf-save'); await H.until(p, () => loadCeilingRaw().some(e => e.d === ceilingToday()), 2000);
     const saved = await p.evaluate(() => loadCeilingRaw().filter(e => e.d === ceilingToday()).map(e => ({ kg: e.kg, w: e.w, u: e.u || '' })));
     C.check('saved in plates it is a plates entry (the first one: beats nothing), not a kilogram one', saved.length === 1 && saved[0].u === 'plates' && saved[0].w === 240, JSON.stringify(saved));
     C.check('no page errors (records screens)', !p.errs.length, JSON.stringify(p.errs));
@@ -255,18 +255,17 @@ const pickUnit = async (p, u, btn = '#sq .ex-set-unit') => {
   {
     const { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, prog: H.fixture(), hist: [], seed: { _setlog_Barbell_Back_Squat: EMPTY().map(s => Object.assign({}, s, { lw: '45 lb' })) }, stub: { library: H.library() } });
     await p.evaluate(() => { openDayView('1'); openStepMode('1'); const i = STEP.seq.findIndex(x => x.name === 'Barbell Back Squat' && x.setI === 0); STEP.pos = i; renderStep(); });
-    await p.waitForTimeout(300);
-    await p.click('#step-footer .step-primary-btn'); await p.waitForTimeout(400);
+    await p.click('#step-footer .step-primary-btn'); await H.until(p, () => document.querySelector('#timerLog .tl-unit')); await H.settle(p);
     const a = await p.evaluate(() => ({ lab: document.querySelector('#timerLog .tl-unit').textContent, ph: document.querySelector('#timerLog .tl-kg').placeholder, same: !!document.querySelector('#timerLog .tl-same:not([hidden])') }));
     C.check('Guided: last time was pounds, so the weight line says Lb, hints "last 45" and offers Same as last', a.lab === 'Lb' && a.ph === 'last 45' && a.same, JSON.stringify(a));
-    await p.click('#timerLog .tl-same'); await p.waitForTimeout(300);
+    await p.click('#timerLog .tl-same'); await H.until(p, () => loadSetLog('Barbell Back Squat', 4, '1')[0].w, 2000);
     const b = await p.evaluate(() => ({ w: loadSetLog('Barbell Back Squat', 4, '1')[0].w, box: document.querySelector('#timerLog .tl-kg').value }));
     C.check('Same as last types last time\'s weight in last time\'s unit ("45 lb"); the box shows 45', b.w === '45 lb' && b.box === '45', JSON.stringify(b));
-    await p.fill('#timerLog .tl-kg', '50'); await p.waitForTimeout(200);
+    await p.fill('#timerLog .tl-kg', '50'); await H.until(p, () => loadSetLog('Barbell Back Squat', 4, '1')[0].w === '50 lb', 2000);
     const c = await p.evaluate(() => loadSetLog('Barbell Back Squat', 4, '1')[0].w);
     C.check('typing in Guided saves in the card\'s unit', c === '50 lb', c);
-    await p.click('#timerLog .tl-unit'); await p.waitForTimeout(150);
-    await p.click('.unit-menu .unit-opt[data-u="plates"]'); await p.waitForTimeout(300);
+    await p.click('#timerLog .tl-unit');
+    await p.click('.unit-menu .unit-opt[data-u="plates"]'); await H.until(p, () => document.querySelector('#timerLog .tl-unit').textContent === 'Plates', 2000);
     const d = await p.evaluate(() => ({ lab: document.querySelector('#timerLog .tl-unit').textContent, w: loadSetLog('Barbell Back Squat', 4, '1')[0].w }));
     C.check('the Guided label is a button too: it opens the same menu and a pick of plates relabels the set ("50 plates")', d.lab === 'Plates' && d.w === '50 plates', JSON.stringify(d));
     C.check('no page errors (Guided)', !p.errs.length, JSON.stringify(p.errs));

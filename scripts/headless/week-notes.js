@@ -71,12 +71,24 @@ function expectOk(s, want) {
   const browser = await H.launch();
   const shot = (p, name) => p.screenshot({ path: path.join(shots, name + '.png'), fullPage: true });
   // One programme in a fresh page: what it shows, and that nothing threw.
-  async function run(name, dayIn, notes, want, opts) {
-    const { ctx, p } = await H.openProgram(browser, { prog: prog(dayIn, notes, opts) });
-    const s = await seen(p);
-    t.check(name, expectOk(s, want) && p.errs.length === 0, JSON.stringify(s) + (p.errs.length ? ' ERR ' + p.errs.join(' | ') : ''));
-    await ctx.close();
+  // These 50 cases only read a freshly opened page and never touch each other, so they open RUN_AT_ONCE pages at a time (each open
+  // is ~0.8 s and they were half of this suite's clock); flushRuns() reports them in the order they were written.
+  const RUN_AT_ONCE = 4, runs = [], slots = [];
+  function run(name, dayIn, notes, want, opts) {
+    const job = (async () => {
+      while (slots.length >= RUN_AT_ONCE) await Promise.race(slots);
+      const go = (async () => {
+        const { ctx, p } = await H.openProgram(browser, { prog: prog(dayIn, notes, opts) });
+        const s = await seen(p);
+        await ctx.close();
+        return [name, expectOk(s, want) && p.errs.length === 0, JSON.stringify(s) + (p.errs.length ? ' ERR ' + p.errs.join(' | ') : '')];
+      })();
+      slots.push(go);
+      try { return await go; } finally { slots.splice(slots.indexOf(go), 1); }
+    })();
+    runs.push(job);
   }
+  async function flushRuns() { for (const r of await Promise.all(runs.splice(0))) t.check(...r); }
   const note = (cls, label, body) => ({ cls: 'week-note-' + cls, label, body });
 
   // ── Legacy first / last ────────────────────────────────────────────────────────────────────────────────────────────
@@ -125,6 +137,7 @@ function expectOk(s, want) {
   await run('a stored key or wk cannot reach the class name', MID(3), { '3': { text: 'T', key: '" onmouseover="x', wk: 99 } }, note('week', 'Week 3', 'T'));
   for (const [tag, wn] of [['no weekNotes', undefined], ['an empty object', {}], ['null', null], ['an array', []], ['a string', 'x']])
     await run(`${tag}: nothing, no errors`, MID(3), wn, null);
+  await flushRuns();
 
   // ── The open day: no note at the top of a session (Home only since 2026-10-12) ─────────────────────────────────────
   for (const [dark, name] of [[false, 'week-notes-day'], [true, 'week-notes-day-dark']]) {
@@ -339,12 +352,12 @@ function expectOk(s, want) {
   {   // Got it: the note becomes one line, kept on this phone (<athlete>_wnread), and a tap on the line reads it again.
     const { ctx, p } = await H.openProgram(browser, { prog: prog(MID(1), { '1': WEEK1 }) });
     await p.click('#home-week-wrap .week-note .hm-got');
-    await p.waitForTimeout(250);
+    await H.until(p, () => document.querySelector('#home-week-wrap button.week-note.is-read'), 2000);
     const r = await p.evaluate(() => ({ line: !!document.querySelector('#home-week-wrap button.week-note.is-read'), bubble: !!document.querySelector('#home-week-wrap section.week-note'),
       key: Object.keys(localStorage).filter(k => /_wnread$/.test(k)).length }));
     t.check('Got it: the note is one line now and the read state is kept on this phone', r.line && !r.bubble && r.key === 1, JSON.stringify(r));
     await p.click('#home-week-wrap button.week-note.is-read');
-    await p.waitForTimeout(250);
+    await H.until(p, () => document.querySelector('#home-week-wrap section.week-note'), 2000);
     t.check('a tap on the line opens the note again', await p.evaluate(() => !!document.querySelector('#home-week-wrap section.week-note')));
     await ctx.close();
   }

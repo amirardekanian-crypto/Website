@@ -30,6 +30,7 @@ The atlas across the whole repo — pages, assets, skills, scripts, docs — is
 | [`rules/design.md`](rules/design.md) | design work |
 | [`rules/coaching.md`](rules/coaching.md) | the coaching pipeline and the rule index |
 | [`rules/working-with-amir.md`](rules/working-with-amir.md) | how Amir works; verifying the live site; the hooks setup |
+| [`rules/making-changes.md`](rules/making-changes.md) | making an app change fast: the one check command, core and archive checks, the lessons |
 
 ## The reference
 

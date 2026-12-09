@@ -16,8 +16,12 @@
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os');
 
+// Amir's PC keeps Playwright in the npm cache and uses the installed Chrome (2026-12-09): found here, so no env is needed there.
+const AMIR_PW = 'C:/Users/Amir/AppData/Local/npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright';
+const AMIR_CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const PW = process.env.PLAYWRIGHT
-  || (fs.existsSync('/opt/node22/lib/node_modules/playwright') ? '/opt/node22/lib/node_modules/playwright' : 'playwright');
+  || (fs.existsSync('/opt/node22/lib/node_modules/playwright') ? '/opt/node22/lib/node_modules/playwright'
+    : fs.existsSync(AMIR_PW) ? AMIR_PW : 'playwright');
 const { chromium } = require(PW);
 const BASE = process.env.BASE || 'http://127.0.0.1:8765';
 const ID = 'rel01_athlete';
@@ -26,7 +30,7 @@ const ymd = d => d.toISOString().slice(0, 10);
 const past = n => ymd(new Date(Date.now() - n * 86400000));   // 'YYYY-MM-DD', n days ago
 
 function launch() {
-  const exe = process.env.CHROMIUM || (fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
+  const exe = process.env.CHROMIUM || (fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : fs.existsSync(AMIR_CHROME) ? AMIR_CHROME : undefined);
   return chromium.launch(Object.assign({ args: ['--no-sandbox'] }, exe ? { executablePath: exe } : {}));
 }
 
@@ -149,7 +153,7 @@ async function openProgram(browser, opts = {}) {
   }, [opts.prog || fixture(), ID, opts.spine || SPINE, opts.hist || HISTORY, !!opts.dark, opts.seed || {}, opts.stub || {}, !!opts.fresh]);
   await p.goto(BASE + '/program.html' + (opts.query || ''), { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => document.getElementById('loading') && document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 });
-  await p.waitForTimeout(300);
+  await settle(p, 800);   // was a fixed 300 ms on every open (2026-12-09)
   return { ctx, p };
 }
 
@@ -178,4 +182,14 @@ function outDir() {
   return dir;
 }
 
-module.exports = { BASE, ID, STUB, launch, fixture, SPINE, HISTORY, library, openProgram, card, checker, outDir, past, NO_EMBLEMS };
+// Wait for the page to be READY, never by the clock (Amir, 2026-12-09: the checks had 24 minutes of fixed sleeps in them).
+// until(p, fn, max): polls fn (a page function returning truthy) every 50 ms, up to max ms (default 5000); returns its value, or false.
+// settle(p): two animation frames and no running animation or transition, up to 1500 ms: use it where a sleep waited for a fold or a fade.
+async function until(p, fn, max = 5000, arg) {
+  try { const h = await p.waitForFunction(fn, arg, { timeout: max, polling: 50 }); return await h.jsonValue(); } catch (e) { return false; }
+}
+async function settle(p, max = 1500) {
+  await until(p, () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() =>
+    r(!document.getAnimations || document.getAnimations().every(a => a.playState !== 'running' || (a.effect && a.effect.getTiming().iterations === Infinity)))))), max);
+}
+module.exports = { until, settle, BASE, ID, STUB, launch, fixture, SPINE, HISTORY, library, openProgram, card, checker, outDir, past, NO_EMBLEMS };

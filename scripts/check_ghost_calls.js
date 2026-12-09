@@ -212,6 +212,15 @@ for (const rel of FILES) {
     console.log('  ' + rel + ':' + lineOf(src, name) + '  ' + name + '()  called ' + count + ' time(s), declared nowhere');
     found++;
   }
+  // The twin fault: one top-level name declared TWICE. The later declaration silently wins for every caller (2026-12-09: Matched Pair's
+  // fpPick(fp) shadowed the photo picker's fpPick(file), and from 2026-11-24 no athlete could add a face photo; nothing threw).
+  const seen = new Map();
+  src.split(/\r?\n/).forEach((l, i) => {
+    const m = /^(?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)\s*\(/.exec(l);
+    if (!m) return;
+    if (seen.has(m[1])) { console.log('  ' + rel + ':' + (i + 1) + '  ' + m[1] + '()  declared twice (first at line ' + seen.get(m[1]) + '): the later one wins for every caller'); found++; }
+    else seen.set(m[1], i + 1);
+  });
 }
 console.log('');
 if (found) {

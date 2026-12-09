@@ -24,9 +24,8 @@ const prog = () => {
 const reopen = async p => {
   await p.reload({ waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => document.getElementById('loading') && document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 });
-  await p.waitForTimeout(300);
-  await p.evaluate(() => openDayView('1'));
-  await p.waitForTimeout(300);
+  await p.evaluate(() => openDayView('1'));   // paints the day at once
+  await H.settle(p);
 };
 const look = p => p.evaluate(() => {
   refreshConfirmCard('1');
@@ -55,7 +54,7 @@ const tick = (p, from, to) => p.evaluate(([a, b]) => {
   {
     const { ctx, p } = await H.openProgram(browser, { prog: prog() });
     await p.evaluate(() => openDayView('1'));
-    await p.waitForTimeout(300);
+    await H.settle(p);
     await p.evaluate(() => startTimerNow('1'));
     await tick(p, 0, 3);
     const before = await look(p);

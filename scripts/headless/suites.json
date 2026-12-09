@@ -1,0 +1,28 @@
+{
+  "_about": "Which athlete-app checks run, by area (Amir, 2026-12-09: 'the number of tests are stupid'). CORE = the checks that guard what matters: no session lost, every screen opens, the main screens, XP, Farsi. node scripts/headless/check.js <area or suite ...> runs smoke plus the core suites of those areas, in parallel, on its own server. Every other .js here is ARCHIVE: written once to prove one change, kept and runnable by name (node scripts/headless/check.js love-all-day), never run by default. A new feature adds its checks to the core suite of its area, not a new file; a new core file needs a reason here.",
+  "always": ["smoke"],
+  "areas": {
+    "home":     ["home-progress", "week-notes", "habits-list"],
+    "day":      ["day-finish", "guided-rest", "weight-units", "about-sheet", "tour"],
+    "save":     ["session-queue", "sync-integrity", "tick-memory", "intake-send"],
+    "progress": ["progress-road", "five-weeks", "records-weight", "cabinet"],
+    "library":  ["library"],
+    "coach":    ["coach-tab", "inbox"],
+    "crew":     ["crew", "lounge"],
+    "career":   ["career", "cabinet"],
+    "farsi":    ["farsi-words"],
+    "free":     ["free-week"],
+    "entry":    ["entry-screens", "signin", "new-version"],
+    "sheets":   ["sheets-notices"]
+  },
+  "why": {
+    "smoke": "every main screen opens, light and dark, nothing throws",
+    "session-queue": "a finished session is never lost (non-negotiable)",
+    "sync-integrity": "what the athlete types reaches the server whole (non-negotiable)",
+    "tick-memory": "the ticks a phone remembers",
+    "intake-send": "no form is ever lost",
+    "career": "XP and awards match the server rules (they are minted for good)",
+    "crew": "the Crew tab; long, run only when the Crew changed",
+    "lounge": "the Player Page; long, run only when the Crew changed"
+  }
+}

@@ -47,7 +47,10 @@ async function openSignedOut(browser, opts = {}) {
   await p.goto(H.BASE + '/program.html', { waitUntil: 'domcontentloaded' });
   await p.waitForSelector('#signin-screen.visible', { timeout: 15000 });
   if (opts.dark) await p.evaluate(() => document.body.setAttribute('data-dark', ''));
-  await p.waitForTimeout(opts.fonts ? 1200 : 700);   // the court photo fades up; the form is wired
+  // the form is wired (showSignIn() writes the help link first), the fonts are in for a screenshot, the court photo has faded up
+  await H.until(p, () => /^https:\/\/wa\.me\//.test(document.getElementById('si-help-wa').getAttribute('href') || ''), 5000);
+  if (opts.fonts) await p.evaluate(() => document.fonts.ready.then(() => 1));
+  await H.settle(p);
   return { ctx, p };
 }
 
@@ -58,7 +61,8 @@ async function openFresh(browser, opts = {}) {
   await p.evaluate(() => { localStorage.setItem('aa_fresh_signin', '1'); localStorage.removeItem(ATHLETE_ID + '_welcomed'); localStorage.setItem('a2hs_dismissed_v1', '1'); });
   await p.reload({ waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => document.getElementById('loading') && document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 });
-  await p.waitForTimeout(500);
+  if (opts.fonts) await p.evaluate(() => document.fonts.ready.then(() => 1));
+  await H.settle(p);   // the Welcome sheet slides up
   await p.evaluate(HELP);
   return { ctx, p };
 }
@@ -81,7 +85,9 @@ async function openLoading(browser, opts = {}) {
   if (opts.reduce) await p.emulateMedia({ reducedMotion: 'reduce' });
   await p.goto(H.BASE + '/program.html', { waitUntil: 'domcontentloaded' });
   await p.waitForSelector('#loading', { timeout: 10000 });
-  await p.waitForTimeout(400);
+  await H.until(p, () => { const m = document.querySelector('#loading .loading-mark'); return !m || (m.complete && m.naturalWidth > 0); }, 3000);   // the mark has loaded
+  if (opts.fonts) await p.evaluate(() => document.fonts.ready.then(() => 1));
+  await H.settle(p);
   await p.evaluate(HELP);
   return { ctx, p };
 }
@@ -158,7 +164,7 @@ const isClay = c => { const m = String(c).match(/rgba?\((\d+), (\d+), (\d+)/); i
     t.check('Sign in: the error line is hidden until it is needed, and nothing is under 12 px', L.err.hidden === true && L.under12.length === 0, JSON.stringify([L.err, L.under12]));
 
     // focus ring
-    await p.focus('#si-user'); await p.waitForTimeout(500);
+    await p.focus('#si-user'); await H.until(p, fc => getComputedStyle(document.querySelector('.signin-f')).borderTopColor === fc, 1500, tk['--focus']);   // the edge colour transitions in
     const foc = await p.evaluate(() => { const b = document.querySelector('.signin-f'), s = getComputedStyle(b); return { border: s.borderTopColor, within: b.matches(':focus-within') }; });
     t.check('Sign in: focus gives the box the app\'s focus colour', foc.within && foc.border === tk['--focus'], JSON.stringify([foc, tk['--focus']]));
 
@@ -274,7 +280,7 @@ const isClay = c => { const m = String(c).match(/rgba?\((\d+), (\d+), (\d+)/); i
   {
     const { ctx, p } = await openFresh(browser, {});
     await p.evaluate(() => { const orig = window.openDayView; window.__opened = []; window.openDayView = function (id) { window.__opened.push(String(id)); return orig.apply(this, arguments); }; });
-    await p.click('.wel-go'); await p.waitForTimeout(600);
+    await p.click('.wel-go'); await H.until(p, () => !document.getElementById('day-view').hidden && document.querySelectorAll('#day-view .checklist-item').length > 0, 3000);
     const od = await p.evaluate(() => ({ wel: !!document.querySelector('.wel'), dayView: !document.getElementById('day-view').hidden, cards: document.querySelectorAll('#day-view .checklist-item').length, opened: window.__opened, first: String(suggestedDayId() || DATA.workouts.days[0].id) }));
     t.check('Welcome: Open Day closes it and opens the Next up day (the first day when none is suggested)', !od.wel && od.dayView && od.cards > 0 && od.opened.length === 1 && od.opened[0] === od.first, JSON.stringify(od));
     t.check('Welcome: no page errors after Open Day', p.errs.length === 0, p.errs.join(' | '));
@@ -282,12 +288,12 @@ const isClay = c => { const m = String(c).match(/rgba?\((\d+), (\d+), (\d+)/); i
   }
   {
     const { ctx, p } = await openFresh(browser, {});
-    await p.click('.wel-skip'); await p.waitForTimeout(300);
+    await p.click('.wel-skip'); await H.until(p, () => !document.querySelector('.wel'), 1000);
     t.check('Welcome: Look around first closes it and stays on Home', await p.evaluate(() => !document.querySelector('.wel') && document.querySelector('.screen.active').id === 'screen-home'));
     await p.evaluate(() => { localStorage.setItem('aa_fresh_signin', '1'); });
     await p.reload({ waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => document.getElementById('loading') && document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 });
-    await p.waitForTimeout(500);
+    await H.settle(p);
     t.check('Welcome: it never shows twice (a second sign-in on this phone)', await p.evaluate(() => !document.querySelector('.wel')));
     t.check('Welcome: the flag is spent whether it showed or not', await p.evaluate(() => localStorage.getItem('aa_fresh_signin') === null));
     await ctx.close();
@@ -295,15 +301,15 @@ const isClay = c => { const m = String(c).match(/rgba?\((\d+), (\d+), (\d+)/); i
   {
     // a tap on the dim page above the sheet closes it; a tap on the sheet does not
     const { ctx, p } = await openFresh(browser, {});
-    await p.click('.wel-sheet .wel-title'); await p.waitForTimeout(250);
+    await p.click('.wel-sheet .wel-title');   // the click handler is synchronous: an open sheet now is an open sheet
     t.check('Welcome: a tap on the sheet itself leaves it open', await p.evaluate(() => !!document.querySelector('.wel')));
-    await p.mouse.click(200, 30); await p.waitForTimeout(300);
+    await p.mouse.click(200, 30); await H.until(p, () => !document.querySelector('.wel'), 1000);
     t.check('Welcome: a tap on the dim page above it closes it', await p.evaluate(() => !document.querySelector('.wel')));
     await ctx.close();
   }
   {
     const { ctx, p } = await openFresh(browser, {});
-    await p.goBack().catch(() => {}); await p.waitForTimeout(500);
+    await p.goBack().catch(() => {}); await H.until(p, () => !document.querySelector('.wel'), 2000);
     const after = await p.evaluate(() => ({ wel: !!document.querySelector('.wel'), path: location.pathname }));
     t.check('Welcome: the phone\'s Back closes it and stays on the app', !after.wel && /program\.html$/.test(after.path), JSON.stringify(after));
     await ctx.close();
@@ -313,7 +319,7 @@ const isClay = c => { const m = String(c).match(/rgba?\((\d+), (\d+), (\d+)/); i
     await p.evaluate(() => { localStorage.setItem('aa_fresh_signin', '1'); });
     await p.reload({ waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => document.getElementById('loading') && document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 });
-    await p.waitForTimeout(500);
+    await H.settle(p);
     t.check('Welcome: never in the demo', await p.evaluate(() => window.IS_DEMO === true && !document.querySelector('.wel')));
     await ctx.close();
   }
@@ -354,7 +360,7 @@ const isClay = c => { const m = String(c).match(/rgba?\((\d+), (\d+), (\d+)/); i
     t.check('Loading: under the ring a grey line reads "Loading your plan" in sentence case', Lo.label.raw === 'Loading your plan' && Lo.label.text === 'Loading your plan' && Lo.label.caps === 'none' && Lo.label.color === tk['--grey'] && Lo.label.y >= Lo.ring.b && Lo.label.size >= 12, JSON.stringify(Lo.label));
     t.check('Loading: the mark, the ring and the line share one centre line', Lo.centre.every(c => Math.abs(c - Lo.centre[3]) <= 1), JSON.stringify(Lo.centre));
     await p.evaluate(() => document.getElementById('loading').classList.add('hidden'));
-    await p.waitForTimeout(550);
+    await H.until(p, () => getComputedStyle(document.getElementById('loading')).opacity === '0', 1500);   // the 0.4 s fade
     const gone = await p.evaluate(() => { const s = getComputedStyle(document.getElementById('loading')); return { op: s.opacity, pe: s.pointerEvents, tr: s.transitionDuration, prop: s.transitionProperty }; });
     t.check('Loading: .hidden fades it out in 0.4 s and lets taps through', gone.op === '0' && gone.pe === 'none' && gone.tr === '0.4s' && gone.prop === 'opacity', JSON.stringify(gone));
     t.check('Loading: no page errors', p.errs.length === 0, p.errs.join(' | '));

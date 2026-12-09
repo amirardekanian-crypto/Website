@@ -39,12 +39,16 @@ async function open(browser, { w = 390, h = 844, dark = false, demo = false, see
   const o = await H.openProgram(browser, opts);
   o.p.setDefaultTimeout(8000);   // a control that is not there fails in seconds, not half a minute
   await o.p.evaluate(() => { openDayView('1'); openStepMode('1'); });
-  await o.p.waitForTimeout(350);
-  if (!atWarmup) { await o.p.evaluate(() => { if (STEP && STEP.seq[STEP.pos].group) stepPrimary(); }); await o.p.waitForTimeout(250); }
+  await H.until(o.p, () => typeof STEP !== 'undefined' && !!STEP && document.getElementById('stepOverlay').classList.contains('visible'), 3000); await H.settle(o.p);
+  if (!atWarmup) { await o.p.evaluate(() => { if (STEP && STEP.seq[STEP.pos].group) stepPrimary(); }); await H.settle(o.p); }
   return o;
 }
 const goStep = (p, name, setI = 0) => p.evaluate(([n, s]) => { const i = STEP.seq.findIndex(x => x.name === n && x.setI === s); STEP.pos = i; renderStep(); return i; }, [name, setI]);
-const doneRest = async p => { await p.click('#step-footer .step-primary-btn'); await p.waitForTimeout(500); };
+const doneRest = async p => { await p.click('#step-footer .step-primary-btn'); await H.until(p, () => document.getElementById('timerOverlay').classList.contains('visible'), 2000); await H.settle(p); };
+// the rest closed (I'm ready, ✕, Back): Guided shows the next step
+const restGone = async p => { await H.until(p, () => !document.getElementById('timerOverlay').classList.contains('visible'), 2000); await H.settle(p); };
+const sheetOn = async p => { await H.until(p, () => document.getElementById('hist-overlay').classList.contains('visible'), 2000); await H.settle(p); };
+const sheetOff = async p => { await H.until(p, () => !document.getElementById('hist-overlay').classList.contains('visible'), 2000); await H.settle(p); };
 
 const t = H.checker();
 (async () => {
@@ -74,11 +78,11 @@ const t = H.checker();
     const sc0 = await p.evaluate(() => { document.getElementById('step-scroll').scrollTop = 0; return { pos: STEP.pos, name: document.getElementById('step-name').textContent, st: document.getElementById('step-scroll').scrollTop }; });
     const ab = await p.evaluate(() => { const b = document.getElementById('step-about'), r = b.getBoundingClientRect(); return { shown: !b.hidden, w: Math.round(r.width), h: Math.round(r.height), why: b.classList.contains('has-why'), label: b.getAttribute('aria-label') }; });
     t.check('Guided bar: the ⓘ is there for a card that has one, 44 px, named for the exercise', ab.shown && ab.w === 44 && ab.h === 44 && !ab.why && ab.label === 'About Box Jump', JSON.stringify(ab));
-    await p.click('#step-about'); await p.waitForTimeout(500);
+    await p.click('#step-about'); await sheetOn(p);
     const sheet = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'); return { on: ov.classList.contains('visible'), name: (ov.querySelector('.ax-name') || {}).textContent, guided: document.getElementById('stepOverlay').classList.contains('visible'),
       z: [getComputedStyle(ov).zIndex, getComputedStyle(document.getElementById('stepOverlay')).zIndex].join('/') }; });
     t.check('the ⓘ opens the About sheet over Guided (the sheet above it)', sheet.on && sheet.name === 'Box Jump' && sheet.guided && Number(sheet.z.split('/')[0]) > Number(sheet.z.split('/')[1]), JSON.stringify(sheet));
-    await p.click('#hist-overlay .sheet-close'); await p.waitForTimeout(300);
+    await p.click('#hist-overlay .sheet-close'); await sheetOff(p);
     const back = await p.evaluate(() => ({ sheet: document.getElementById('hist-overlay').classList.contains('visible'), guided: document.getElementById('stepOverlay').classList.contains('visible'),
       pos: STEP.pos, name: document.getElementById('step-name').textContent, st: document.getElementById('step-scroll').scrollTop }));
     t.check('closing the About sheet leaves Guided on the same step, name and scroll', !back.sheet && back.guided && back.pos === sc0.pos && back.name === sc0.name && back.st === sc0.st, JSON.stringify([sc0, back]));
@@ -87,19 +91,19 @@ const t = H.checker();
     await goStep(p, 'Barbell Back Squat');
     const why = await p.evaluate(() => { const b = document.getElementById('step-about'), c = getComputedStyle(b, '::before'); return { shown: !b.hidden, why: b.classList.contains('has-why'), bg: c.backgroundColor, label: b.getAttribute('aria-label') }; });
     t.check('a Because: the bar\'s ⓘ is the clay disc, named "Why you have …"', why.shown && why.why && why.bg === 'rgb(255, 165, 82)' && why.label === 'Why you have Barbell Back Squat', JSON.stringify(why));
-    await p.click('#step-about'); await p.waitForTimeout(400);
+    await p.click('#step-about'); await sheetOn(p);
     t.check('…and it opens the sheet with its reason ("Why am I doing this?")', await p.evaluate(() => !!document.querySelector('#hist-overlay.visible .ax-hq')));
-    await p.click('#hist-overlay .sheet-close'); await p.waitForTimeout(250);
+    await p.click('#hist-overlay .sheet-close'); await sheetOff(p);
     await goStep(p, 'Mystery Carry');
     t.check('an exercise with no entry, no reason and no history has no ⓘ', await p.evaluate(() => document.getElementById('step-about').hidden && document.getElementById('step-about').getBoundingClientRect().width === 0));
 
     // ? and ✕
     await goStep(p, 'Box Jump');
-    await p.click('#stepOverlay .step-help'); await p.waitForTimeout(400);
+    await p.click('#stepOverlay .step-help'); await sheetOn(p);
     t.check('?: opens how Guided works', await p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible') && /How the app works/.test(document.querySelector('#hist-overlay .readiness-title').textContent)
       && !!document.querySelector('#hist-overlay .help-list .note-card.open')));
-    await p.evaluate(() => closeHistorySheet()); await p.waitForTimeout(250);
-    await p.click('#stepOverlay .step-exit'); await p.waitForTimeout(300);
+    await p.evaluate(() => closeHistorySheet()); await sheetOff(p);
+    await p.click('#stepOverlay .step-exit'); await H.until(p, () => STEP === null, 2000); await H.settle(p);
     t.check('✕: closes Guided (nothing logged is lost, the page scrolls again)', await p.evaluate(() => STEP === null && !document.getElementById('stepOverlay').classList.contains('visible') && document.body.style.overflow === ''));
     t.check('no page errors in the bar checks', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
@@ -123,13 +127,13 @@ const t = H.checker();
     t.check('the warm-up step: "Before exercise 1", 1 item, named by its block, Rowing with its 5 minutes, a row 56 px, nothing ticked, no ⓘ',
       wu.eb === 'Before exercise 1' && wu.pill === '1 item' && /warm/i.test(wu.name) && wu.rows.length === 1 && wu.rows[0].t === 'Rowing' && /5 min/.test(wu.rows[0].d)
       && wu.rows[0].h >= 56 && !wu.rows[0].done && !wu.about, JSON.stringify(wu));
-    await p.click('#step-scroll .sg-row'); await p.waitForTimeout(200);
+    await p.click('#step-scroll .sg-row'); await H.settle(p);
     const tap = await p.evaluate(() => ({ ring: document.querySelector('#step-scroll .sg-row').classList.contains('done'), card: document.querySelector('#day1 .checklist-item').classList.contains('checked'),
       lbl: document.querySelector('#step-footer .step-primary-btn').textContent.trim(), pos: STEP.pos }));
     t.check('a tap on its row ticks the card in the list (the same tick), and the primary turns to Next →', tap.ring && tap.card && tap.lbl === 'Next →' && tap.pos === 0, JSON.stringify(tap));
-    await p.click('#step-scroll .sg-row'); await p.waitForTimeout(200);
+    await p.click('#step-scroll .sg-row'); await H.settle(p);
     t.check('a second tap unticks it again', await p.evaluate(() => !document.querySelector('#day1 .checklist-item').classList.contains('checked')));
-    await p.click('#step-footer .step-primary-btn'); await p.waitForTimeout(300);
+    await p.click('#step-footer .step-primary-btn'); await H.until(p, () => STEP.pos === 1, 2000); await H.settle(p);
     const after = await p.evaluate(() => ({ pos: STEP.pos, eb: document.getElementById('step-eyebrow').textContent, pill: document.getElementById('step-pill').textContent,
       card: document.querySelector('#day1 .checklist-item').classList.contains('checked'), timer: document.getElementById('timerOverlay').classList.contains('visible') }));
     t.check('Done ✓ ticks the warm-up and goes straight to the first set (no rest)', after.pos === 1 && after.card && !after.timer && after.eb === 'Exercise 1 of 6' && after.pill === 'Set 1 of 3', JSON.stringify(after));
@@ -140,16 +144,16 @@ const t = H.checker();
     await doneRest(p);
     const r = await p.evaluate(() => ({ on: document.getElementById('timerOverlay').classList.contains('visible'), running: timerRunning, pos: STEP.pos, done: stepDone(STEP.seq[1]) }));
     t.check('Done · Start Rest ✓ marks the set done and opens the timer running', r.on && r.running && r.pos === 1 && r.done, JSON.stringify(r));
-    await p.click('#startStopBtn'); await p.waitForTimeout(300);
+    await p.click('#startStopBtn'); await restGone(p);
     const b = await foot();
     t.check('footer, step 2: ‹ Prev is there (44 px or more), a quiet text button, and the primary is the black Done · start rest ✓',
       b.pos === 2 && b.labels.join('|') === '‹ Prev|Done · start rest ✓' && b.hs.every(h => h >= 44) && !b.next && b.bgc === 'rgb(23, 23, 28)', JSON.stringify(b));
     t.check('footer, step 2: Prev is a quiet text button (no fill, no ring)', await p.evaluate(() => { const c = getComputedStyle(document.querySelector('#step-footer .step-nav-btn')); return c.backgroundColor === 'rgba(0, 0, 0, 0)' && c.boxShadow === 'none'; }));
-    await p.click('#step-footer .step-nav-btn'); await p.waitForTimeout(250);
+    await p.click('#step-footer .step-nav-btn'); await H.settle(p);
     const c = await foot();
     t.check('Prev goes back to the first set; the set is done, so the primary reads Next → and is outlined, not green',
       c.pos === 1 && c.labels.join('|') === '‹ Prev|Next →' && c.next && c.bgc === 'rgb(255, 255, 255)' && c.ring && c.bg === 'none', JSON.stringify(c));
-    await p.click('#step-footer .step-primary-btn'); await p.waitForTimeout(250);
+    await p.click('#step-footer .step-primary-btn'); await H.until(p, () => STEP.pos === 2, 2000); await H.settle(p);
     t.check('Next → moves on to the second set', await p.evaluate(() => STEP.pos === 2 && document.getElementById('step-pill').textContent === 'Set 2 of 3'));
     // the last step: Finish Session ✓ is the primary again
     await p.evaluate(() => { STEP.pos = STEP.seq.length - 1; renderStep(); });
@@ -187,10 +191,10 @@ const t = H.checker();
     // −15 s, +15 s, I'm ready (2026-12-08: no Pause and no Reset on the rest timer)
     const tm = async () => p.evaluate(() => ({ disp: document.getElementById('timerDisplay').textContent, running: timerRunning, label: document.getElementById('startStopBtn').textContent, dur: timerDuration }));
     t.check('the rest controls read −15 s, +15 s, I\'m ready', (await p.evaluate(() => [...document.querySelectorAll('#timerOverlay .timer-controls .timer-ctrl-btn')].map(b => b.textContent.trim()).join('|'))) === '−15 s|+15 s|I\'m ready');
-    await p.click('.timer-controls .btn-add >> nth=1'); await p.waitForTimeout(150);
+    await p.click('.timer-controls .btn-add >> nth=1'); await H.settle(p);
     const plus = await tm();
     t.check('+15 s adds fifteen seconds and bumps the duration so the ring never shows more than full', /^1:(45|44)$/.test(plus.disp) && plus.dur === 105 && plus.running, JSON.stringify(plus));
-    await p.click('.timer-controls .btn-add >> nth=0'); await p.waitForTimeout(150);
+    await p.click('.timer-controls .btn-add >> nth=0'); await H.settle(p);
     const minus = await tm();
     t.check('−15 s takes fifteen off again', /^1:(30|29|28)$/.test(minus.disp) && minus.running, JSON.stringify(minus));
 
@@ -199,15 +203,15 @@ const t = H.checker();
       on: getComputedStyle(b.querySelector('.tsnd-on')).display, slash: getComputedStyle(b.querySelector('.tsnd-off')).display }; });
     const s0 = await snd();
     t.check('sound icon: on to begin with, a 44 px button with no words, aria-pressed true, labelled Sound on', s0.pressed === 'true' && s0.label === 'Sound on' && !s0.off && s0.w === 44 && s0.h === 44 && s0.text === '' && s0.on !== 'none' && s0.slash === 'none', JSON.stringify(s0));
-    await p.click('#timerSoundBtn'); await p.waitForTimeout(120);
+    await p.click('#timerSoundBtn'); await H.settle(p);
     const s1 = await snd();
     t.check('sound icon: a tap turns it off: rest_sound "0", aria-pressed false, labelled Sound off, the slashed speaker', s1.key === '0' && s1.pressed === 'false' && s1.label === 'Sound off' && s1.off && s1.on === 'none' && s1.slash !== 'none', JSON.stringify(s1));
-    await p.click('#timerSoundBtn'); await p.waitForTimeout(120);
+    await p.click('#timerSoundBtn'); await H.settle(p);
     const s2 = await snd();
     t.check('sound icon: a second tap turns it back on: rest_sound "1"', s2.key === '1' && s2.pressed === 'true' && s2.label === 'Sound on' && !s2.off, JSON.stringify(s2));
 
     // the log writes to the same keys as before: kg, reps, RPE (here through the squat's set 1, with last time's 70 kg to offer)
-    await p.click('#startStopBtn'); await p.waitForTimeout(200);   // leave the rest (step 2)
+    await p.click('#startStopBtn'); await restGone(p);   // leave the rest (step 2)
     await goStep(p, 'Barbell Back Squat');
     await doneRest(p);
     const lg = await p.evaluate(() => { const k = document.querySelector('#timerLog .tl-kg'); return { kg: !!k, ph: k && k.placeholder, same: !!document.querySelector('#timerLog .tl-same:not([hidden])'), val: (document.querySelector('#timerLog .tl-val') || {}).textContent,
@@ -216,7 +220,7 @@ const t = H.checker();
     await p.fill('#timerLog .tl-kg', '72.5');
     await p.click('#timerLog .tl-step[data-d="1"]');
     await p.click('#timerLog .tl-rpe-btn[data-rpe="8"]');
-    await p.waitForTimeout(150);
+    await H.settle(p);
     const saved = await p.evaluate(() => { const s = loadSetLog('Barbell Back Squat', 4)[0] || {}, row = document.querySelector('#step-scroll .ex-set-row[data-set-idx="0"]');
       return { w: s.w, n: s.n, r: s.r, d: s.d, boxW: row.querySelector('.ex-set-weight').value, boxN: row.querySelector('.ex-set-reps').value, boxR: (row.querySelector('.rpe-btn.selected') || {}).textContent, rpeSel: document.querySelector('#timerLog .tl-rpe-btn.selected').textContent };
     });
@@ -228,7 +232,7 @@ const t = H.checker();
 
     // RPE colours against the squat's target (RPE 7, the week's cap too): over clay, on target the --mark green, under steel
     await p.click('#startStopBtn'); await goStep(p, 'Barbell Back Squat', 1); await doneRest(p);
-    const col = async v => { await p.click(`#timerLog .tl-rpe-btn[data-rpe="${v}"]`); await p.waitForTimeout(100); return p.evaluate(() => { const b = document.querySelector('#timerLog .tl-rpe-btn.selected'); return { text: b.textContent, cls: b.className, bg: getComputedStyle(b).backgroundColor, fg: getComputedStyle(b).color }; }); };
+    const col = async v => { await p.click(`#timerLog .tl-rpe-btn[data-rpe="${v}"]`); await H.settle(p); return p.evaluate(() => { const b = document.querySelector('#timerLog .tl-rpe-btn.selected'); return { text: b.textContent, cls: b.className, bg: getComputedStyle(b).backgroundColor, fg: getComputedStyle(b).color }; }); };
     const over = await col(9), on = await col(7), under = await col(6);
     t.check('RPE over the cap is clay, as today', over.text === '9' && / over/.test(over.cls) && over.bg === 'rgb(255, 165, 82)' && over.fg === 'rgb(255, 255, 255)', JSON.stringify(over));
     t.check('RPE on target is the selected green (--mark)', on.text === '7' && !/ over| under/.test(on.cls) && on.bg === 'rgb(23, 23, 28)', JSON.stringify(on));
@@ -244,7 +248,7 @@ const t = H.checker();
     const nextAfter = async (name, setI) => {
       await goStep(p, name, setI); await doneRest(p);
       const r = await p.evaluate(() => ({ next: document.getElementById('timerNext').hidden ? null : document.getElementById('timerNext').textContent.replace(/\s+/g, ' ').trim(), visible: document.getElementById('timerOverlay').classList.contains('visible'), skipH: !true }));
-      await p.click('#startStopBtn'); await p.waitForTimeout(200);
+      await p.click('#startStopBtn'); await restGone(p);
       return r;
     };
     t.check('Next, a middle set: Box Jump set 1 → "Next: Box Jump · set 2 of 3"', (await nextAfter('Box Jump', 0)).next === 'Next: Box Jump · set 2 of 3');
@@ -254,7 +258,7 @@ const t = H.checker();
     t.check('Next, the second-last step: the session\'s last round says "last round"', (await nextAfter('Engine', 1)).next === 'Next: Engine · last round');
     // the very last step has no rest at all: it shows the complete screen
     await goStep(p, 'Engine', 2);
-    await p.click('#step-footer .step-primary-btn'); await p.waitForTimeout(400);
+    await p.click('#step-footer .step-primary-btn'); await H.until(p, () => document.getElementById('step-pill').textContent === 'Complete', 2000); await H.settle(p);
     const last = await p.evaluate(() => ({ timer: document.getElementById('timerOverlay').classList.contains('visible'), eb: document.getElementById('step-eyebrow').textContent, pill: document.getElementById('step-pill').textContent }));
     t.check('the last set: no rest at all (so no Next line); Guided says Complete', !last.timer && last.eb === 'Guided session' && last.pill === 'Complete', JSON.stringify(last));
     await ctx.close();
@@ -273,14 +277,14 @@ const t = H.checker();
   {
     const { ctx, p } = await H.openProgram(browser, { prog: prog() });
     await p.evaluate(() => { openDayView('1'); openRest(90, 'Barbell Back Squat'); });
-    await p.waitForTimeout(500);
+    await H.until(p, () => document.getElementById('timerOverlay').classList.contains('visible'), 2000); await H.settle(p);
     const l = await p.evaluate(() => { const q = s => document.querySelector(s), ov = q('#timerOverlay'), b = q('.timer-band').getBoundingClientRect(), x = q('#startStopBtn');
       return { cls: ov.className, skip: true, next: q('#timerNext').hidden, log: q('#timerLog').hidden, paper: getComputedStyle(q('.timer-paper')).display, bandH: Math.round(b.height), vh: innerHeight,
         eyebrow: q('.timer-eyebrow').textContent.replace(/\s+/g, ' ').trim(), xl: x.getAttribute('aria-label'), running: timerRunning, step: STEP,
         name: q('.timer-exercise-name').textContent.trim() }; });
     t.check('list rest: opens running as a half sheet; no Skip button, no Next line, no log, no paper', /visible/.test(l.cls) && !/has-log|has-next/.test(l.cls) && l.skip && l.next && l.log && l.paper === 'none' && l.bandH < l.vh && l.running && l.step === null, JSON.stringify(l));
     t.check('list rest: the eyebrow says Rest of the time, the exercise is named, and the black button is Im ready', /^Rest of 1:(30|29)$/.test(l.eyebrow) && l.name === 'Barbell Back Squat' && l.xl === "I'm ready. End the rest now", JSON.stringify([l.eyebrow, l.name, l.xl]));
-    await p.click('#startStopBtn'); await p.waitForTimeout(250);
+    await p.click('#startStopBtn'); await restGone(p);
     const c = await p.evaluate(() => ({ on: document.getElementById('timerOverlay').classList.contains('visible'), running: timerRunning, step: STEP, day: !document.getElementById('day-view').hidden }));
     t.check('list rest: ✕ closes it, stops the clock, and opens nothing (the day stays)', !c.on && !c.running && c.step === null && c.day, JSON.stringify(c));
     t.check('list rest: nothing listens to a Skip that is not there (calling closeTimer() again changes nothing)', await p.evaluate(() => { closeTimer(); return !document.getElementById('timerOverlay').classList.contains('visible') && STEP === null; }));
@@ -291,24 +295,25 @@ const t = H.checker();
   // ── 6. ✕ and Skip → in Guided do what the old Skip did: the next step shows ──────────────────────────────────────────────
   {
     const { ctx, p } = await open(browser);
-    await doneRest(p); await p.click('#startStopBtn'); await p.waitForTimeout(250);
+    await doneRest(p); await p.click('#startStopBtn'); await restGone(p);
     const a = await p.evaluate(() => ({ pos: STEP.pos, pill: document.getElementById('step-pill').textContent, timer: document.getElementById('timerOverlay').classList.contains('visible'), running: timerRunning, done0: stepDone(STEP.seq[1]) }));
     t.check('Guided: ✕ on the timer skips the rest and shows the next step (the set stays done)', a.pos === 2 && a.pill === 'Set 2 of 3' && !a.timer && !a.running && a.done0, JSON.stringify(a));
-    await doneRest(p); await p.click('#startStopBtn'); await p.waitForTimeout(250);
+    await doneRest(p); await p.click('#startStopBtn'); await restGone(p);
     const b = await p.evaluate(() => ({ pos: STEP.pos, pill: document.getElementById('step-pill').textContent, timer: document.getElementById('timerOverlay').classList.contains('visible') }));
     t.check('Guided: Skip → does the same', b.pos === 3 && b.pill === 'Set 3 of 3' && !b.timer, JSON.stringify(b));
     // the rest running out on its own moves on too (the old behaviour)
     await doneRest(p);
     await p.evaluate(() => { timerEndsAt = Date.now() + 300; });
-    await p.waitForTimeout(2600);
+    // the app's own clock runs the last 300 ms out and closes the rest: wait for that, not a fixed 2.6 s
+    await H.until(p, () => STEP.pos === 4 && !document.getElementById('timerOverlay').classList.contains('visible'), 5000); await H.settle(p);
     const c = await p.evaluate(() => ({ pos: STEP.pos, timer: document.getElementById('timerOverlay').classList.contains('visible'), pill: document.getElementById('step-pill').textContent }));
     t.check('Guided: a rest that runs out closes itself and shows the next exercise\'s first set', c.pos === 4 && !c.timer && c.pill === 'Set 1 of 4', JSON.stringify(c));
     // the phone's Back closes the timer (which moves on, as Skip does), then Guided
     await doneRest(p);
-    await p.goBack(); await p.waitForTimeout(500);
+    await p.goBack(); await restGone(p);
     const d = await p.evaluate(() => ({ timer: document.getElementById('timerOverlay').classList.contains('visible'), guided: !!STEP && document.getElementById('stepOverlay').classList.contains('visible'), pos: STEP && STEP.pos }));
     t.check('the phone\'s Back closes the timer first (Guided stays, on the next step)', !d.timer && d.guided && d.pos === 5, JSON.stringify(d));
-    await p.goBack(); await p.waitForTimeout(500);
+    await p.goBack(); await H.until(p, () => STEP === null, 2000); await H.settle(p);
     const e = await p.evaluate(() => ({ guided: document.getElementById('stepOverlay').classList.contains('visible'), step: STEP, day: !document.getElementById('day-view').hidden }));
     t.check('…and a second Back closes Guided (the day stays)', !e.guided && e.step === null && e.day, JSON.stringify(e));
     t.check('no page errors in the skip and Back checks', p.errs.length === 0, p.errs.join(' | '));
@@ -371,7 +376,7 @@ const t = H.checker();
         t.check(`${tag}: a name of seventy characters stays inside two lines`, g2.length === 0, g2.join('; '));
         await goStep(p, 'Barbell Back Squat');
         if (!note || !dark) await p.screenshot({ path: path.join(shots, `guided-${w}x${h}${dark ? '-dark' : ''}${note ? '-limits' : ''}.png`) });
-        if (w === 320 || w === 375 || (w === 390 && dark)) { await p.click('#step-about'); await p.waitForTimeout(450); if (!note) await p.screenshot({ path: path.join(shots, `guided-about-${w}x${h}${dark ? '-dark' : ''}.png`) }); await p.click('#hist-overlay .sheet-close'); await p.waitForTimeout(250); }
+        if (w === 320 || w === 375 || (w === 390 && dark)) { await p.click('#step-about'); await sheetOn(p); if (!note) await p.screenshot({ path: path.join(shots, `guided-about-${w}x${h}${dark ? '-dark' : ''}.png`) }); await p.click('#hist-overlay .sheet-close'); await sheetOff(p); }
         await doneRest(p);
         const r1 = await sweepRest(p, false);
         t.check(`${tag}: the Guided rest screen fits (the band, the log, the keys, Next)`, r1.length === 0, r1.join('; '));
@@ -388,7 +393,7 @@ const t = H.checker();
       const { ctx, p } = await open(browser, { w, h, dark });
       await p.evaluate(() => closeStepMode());
       await p.evaluate(() => openRest(90, 'Dumbbell Bulgarian Split Squat'));
-      await p.waitForTimeout(450);
+      await H.until(p, () => document.getElementById('timerOverlay').classList.contains('visible'), 2000); await H.settle(p);
       const r = await sweepRest(p, false);
       t.check(`${w}x${h}${dark ? ' dark' : ''}: the list's rest timer fits`, r.length === 0, r.join('; '));
       if (!dark || w === 390) await p.screenshot({ path: path.join(shots, `rest-list-${w}x${h}${dark ? '-dark' : ''}.png`) });
@@ -403,8 +408,9 @@ const t = H.checker();
       const r = await sweepRest(p, true);
       t.check(`${w}x${h} demo: the rest screen's band starts under the banner (✕ and the sound icon are not covered)`, r.length === 0, r.join('; '));
       await p.screenshot({ path: path.join(shots, `rest-demo-${w}x${h}.png`) });
-      await p.click('#startStopBtn'); await p.waitForTimeout(200);
-      await p.evaluate(() => closeStepMode()); await p.evaluate(() => openRest(90, 'Box Jump')); await p.waitForTimeout(400);
+      await p.click('#startStopBtn'); await restGone(p);
+      await p.evaluate(() => closeStepMode()); await p.evaluate(() => openRest(90, 'Box Jump'));
+      await H.until(p, () => document.getElementById('timerOverlay').classList.contains('visible'), 2000); await H.settle(p);
       const r3 = await sweepRest(p, true);
       t.check(`${w}x${h} demo: the list's rest timer too`, r3.length === 0, r3.join('; '));
       await p.screenshot({ path: path.join(shots, `rest-list-demo-${w}x${h}.png`) });
@@ -416,12 +422,12 @@ const t = H.checker();
   // ── 8. Dark mode: the band stays green, the paper turns dark, the selected key lifts to --mark ───────────────────────────────
   {
     const { ctx, p } = await open(browser, { dark: true, note: true });
-    await doneRest(p); await p.click('#timerLog .tl-rpe-btn[data-rpe="7"]'); await p.waitForTimeout(120);
+    await doneRest(p); await p.click('#timerLog .tl-rpe-btn[data-rpe="7"]'); await H.settle(p);
     const d = await p.evaluate(() => { const q = s => document.querySelector(s), c = e => getComputedStyle(e);
       return { band: c(q('.timer-band')).backgroundImage.slice(0, 15), paper: c(q('.timer-paper')).backgroundColor, ov: c(q('#timerOverlay')).backgroundColor, key: c(q('#timerLog .tl-rpe-btn:not(.selected)')).backgroundColor, sel: c(q('#timerLog .tl-rpe-btn.selected')).backgroundColor,
         kg: c(q('#timerLog .tl-kg') || q('#timerLog .tl-val')).color, head: c(q('#timerLog .tl-head')).color }; });
     t.check('dark: the sheet is the dark paper under a scrim, the keys are the dark rows and the selected key is --mark', d.band === 'none' && d.paper === 'rgb(26, 27, 34)' && d.ov === 'rgba(15, 16, 21, 0.45)' && d.key === 'rgb(26, 27, 34)' && d.sel === 'rgb(241, 242, 245)', JSON.stringify(d));
-    await p.click('#startStopBtn'); await p.waitForTimeout(200);
+    await p.click('#startStopBtn'); await restGone(p);
     const g = await p.evaluate(() => ({ bar: getComputedStyle(document.querySelector('#stepOverlay .step-head')).backgroundImage.slice(0, 15), paper: getComputedStyle(document.getElementById('stepOverlay')).backgroundColor, foot: getComputedStyle(document.getElementById('step-footer')).backgroundColor }));
     t.check('dark: Guided\'s bar stays green on the dark paper', (g.bar === 'radial-gradient' || g.bar === 'none') && g.paper === 'rgb(15, 16, 21)' && g.foot === 'rgb(15, 16, 21)', JSON.stringify(g));
     await ctx.close();
@@ -458,19 +464,19 @@ const t = H.checker();
     p.setDefaultTimeout(8000);
     const wl = () => p.evaluate(() => Object.assign({}, window.__wl));
     await p.evaluate(() => { openDayView('1'); openStepMode('1'); });
-    await p.waitForTimeout(350);
+    await H.until(p, () => typeof STEP !== 'undefined' && !!STEP && window.__wl.live === 1, 3000); await H.settle(p);
     const a = await wl();
     t.check('Guided: a wake lock is asked for the moment it opens, and held', a.requests >= 1 && a.live === 1, JSON.stringify(a));
     await p.evaluate(() => { if (STEP.seq[STEP.pos].group) stepPrimary(); });
-    await p.waitForTimeout(250);
+    await H.settle(p);
     await p.evaluate(() => { stepPrimary(); });   // a set done: the rest starts (and asks for its own lock)
-    await p.waitForTimeout(500);
+    await H.until(p, () => document.getElementById('timerOverlay').classList.contains('visible'), 2000); await H.settle(p);
     await p.evaluate(() => { try { closeTimer(); } catch (e) {} });
-    await p.waitForTimeout(300);
+    await restGone(p);
     const b = await wl();
     t.check('Guided: a rest starting and ending does not let the screen lock go (one lock still live)', b.live === 1 && !!(await p.evaluate(() => !!STEP)), JSON.stringify(b));
     await p.evaluate(() => closeStepMode());
-    await p.waitForTimeout(300);
+    await H.until(p, () => window.__wl.live === 0, 2000);
     const c = await wl();
     t.check('Guided: closing it releases the wake lock (none live)', c.live === 0 && c.released >= 1, JSON.stringify(c));
     t.check('no page errors (wake lock)', p.errs.length === 0, p.errs.join(' | '));

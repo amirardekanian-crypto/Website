@@ -45,7 +45,7 @@ async function openDay(browser, o = {}) {
     // A WhatsApp link opens a new tab; the test only wants the href the tap builds.
     document.addEventListener('click', e => { if (e.target.closest && e.target.closest('a.wa-inline')) e.preventDefault(); }, true);
   });
-  await p.waitForTimeout(250);
+  await H.settle(p);
   return { ctx, p };
 }
 const clock = (p, ms) => p.evaluate(ms => {   // a running clock that has run `ms` already (default 12 min)
@@ -55,7 +55,7 @@ const clock = (p, ms) => p.evaluate(ms => {   // a running clock that has run `m
 }, ms || 754000);
 const tickOne = async p => {
   await p.evaluate(`(() => { const c = ${H.card(SQUAT)}; if (c.classList.contains('collapsed')) toggleExpand(c); c.querySelector('.ex-set-check').click(); hideAaToast(); })()`);
-  await p.waitForTimeout(250);
+  await H.settle(p);
 };
 async function tickAll(p) {   // every card in Day 1, the way first-timer.js does it
   const n = await p.evaluate(() => document.querySelectorAll('#day1 .checklist-item').length);
@@ -66,10 +66,17 @@ async function tickAll(p) {   // every card in Day 1, the way first-timer.js doe
       if (!c.classList.contains('checked')) toggleCheckOnly(c, '1');
       if (c.classList.contains('round-group')) c.querySelectorAll('.rpe-row').forEach(r => r.querySelector('.rpe-btn[data-rpe="7"]').click());
     }, i);
-    await p.waitForTimeout(120);
   }
   await p.evaluate(() => hideAaToast());
-  await p.waitForTimeout(900);
+  // A ticked card folds 700 ms later by the app's own timer (foldWhenDone), then the page slides to the finish card: wait for both.
+  await H.until(p, () => [...document.querySelectorAll('#day1 .checklist-item.checked[data-sets]:not(.round-group)')].every(c => c.classList.contains('collapsed')), 3000);
+  await still(p);
+}
+// The page is still: no animation running and the scroll stopped for 200 ms (a smooth scrollIntoView runs a few hundred ms).
+async function still(p) {
+  await H.settle(p);
+  await p.evaluate(() => { window.__y = NaN; window.__yn = 0; });
+  await H.until(p, () => { const y = scrollY; window.__yn = window.__y === y ? window.__yn + 1 : 0; window.__y = y; return window.__yn >= 4; }, 2000);
 }
 const R = (p, sel) => p.evaluate(sel => {
   const e = document.querySelector(sel);
@@ -87,9 +94,9 @@ async function toReady(p) {
   await clock(p);
   await tickAll(p);
   await p.evaluate(() => { const c = document.getElementById('confirm-1'); c.scrollIntoView({ block: 'center' }); });
-  await p.waitForTimeout(300);
+  await H.settle(p);
 }
-const rate = async (p, n) => { await p.click(`#confirm-1 .complete-rpe-btn[data-rpe="${n}"], #complete-1 .complete-rpe-btn[data-rpe="${n}"]`); await p.waitForTimeout(150); };
+const rate = async (p, n) => { await p.click(`#confirm-1 .complete-rpe-btn[data-rpe="${n}"], #complete-1 .complete-rpe-btn[data-rpe="${n}"]`); await H.settle(p); };
 const tapWa = (p, sel) => p.evaluate(sel => {
   const a = document.querySelector(sel);
   if (!a) return null;
@@ -106,9 +113,10 @@ const reportWent = p => p.evaluate(() => {
 // Tap Done for real: rate 7, then the Done button.
 async function done(p, note) {
   await rate(p, 7);
-  if (note) { await p.fill('#confirm-1 .complete-note-input', note); await p.waitForTimeout(150); }
+  if (note) { await p.fill('#confirm-1 .complete-note-input', note); await H.settle(p); }
   await p.click('#confirm-1 .confirm-btn');
-  await p.waitForTimeout(700);
+  await H.until(p, () => document.getElementById('complete-1').classList.contains('visible'), 3000);
+  await still(p);
 }
 
 // The bar's fit, measured (stage 3b: the black bar at the bottom and the ⋯ menu above it): every visible control 44 px to hit, no word cut,
@@ -139,6 +147,7 @@ const fit = p => p.evaluate(() => {
     actionRows: menuRows.length, count: menuRows.length };
 });
 const fitOk = f => !f.tooSmall.length && !f.cut.length && !f.outside.length && !f.overlaps.length && !f.clockCut && f.clockClear && !f.barSide && f.sideways <= 0;
+const barOpen = async p => { await H.until(p, () => document.getElementById('timer-1').classList.contains('open'), 2000); await H.settle(p); };
 const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(sel); clearTimeout(b._armT); b.dataset.armed = ''; b.classList.remove('armed'); if (b.dataset.label != null) b.textContent = b.dataset.label; }, sel);
 
 (async () => {
@@ -154,7 +163,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     t.check('in progress: the finish card is small and its WhatsApp row is hidden', await has(p, '#confirm-1', 'partial') && !(await R(p, '#confirm-1 .finish-wa')).shown && !(await R(p, '#confirm-1 .wa-inline')).shown);
     await tickAll(p);
     await p.evaluate(() => document.getElementById('confirm-1').scrollIntoView({ block: 'center' }));
-    await p.waitForTimeout(300);
+    await H.settle(p);
     t.check('every set done: the card is ready', await has(p, '#confirm-1', 'ready'));
     const m = await p.evaluate(() => {
       const c = document.getElementById('confirm-1'), foot = c.querySelector('.confirm-foot'), wa = c.querySelector('.finish-wa'), a = wa && wa.querySelector('a.wa-inline');
@@ -176,9 +185,10 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
   {   // Finishing early shows it too, and Keep going takes it away again
     const { ctx, p } = await openDay(browser);
     await clock(p); await tickOne(p);
-    await p.click('#confirm-1 .confirm-btn'); await p.click('#confirm-1 .confirm-btn'); await p.waitForTimeout(500);
+    await p.click('#confirm-1 .confirm-btn'); await p.click('#confirm-1 .confirm-btn');
+    await H.until(p, () => document.getElementById('confirm-1').classList.contains('early'), 2000); await still(p);
     t.check('finishing early: the card is early and the WhatsApp row shows', await has(p, '#confirm-1', 'early') && (await R(p, '#confirm-1 .finish-wa a.wa-inline')).shown);
-    await p.evaluate(() => keepGoing('1')); await p.waitForTimeout(200);
+    await p.evaluate(() => keepGoing('1')); await H.settle(p);
     t.check('Keep going: back to in progress, the row is hidden', await has(p, '#confirm-1', 'partial') && !(await R(p, '#confirm-1 .finish-wa')).shown);
     await ctx.close();
   }
@@ -202,39 +212,42 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     t.check('Done: the finished card has its OWN WhatsApp row, under the status and AA Proof, above the fold, outside it', m.waShown && m.waBeforeFold && m.waAfterStatus && m.waAfterHabit && !m.waInFold && m.waCount === 1, JSON.stringify(m));
     // the fold opens and closes
     await p.evaluate(() => document.querySelector('#complete-1 .rate-fold').scrollIntoView({ block: 'center' }));
-    await p.click('#complete-1 .rate-fold'); await p.waitForTimeout(200);
+    await p.click('#complete-1 .rate-fold');
+    await H.until(p, () => document.querySelector('#complete-1 .rate-fold').getAttribute('aria-expanded') === 'true', 2000); await H.settle(p);
     let o = await p.evaluate(() => ({ exp: document.querySelector('#complete-1 .rate-fold').getAttribute('aria-expanded'), open: document.getElementById('complete-1').classList.contains('rate-open'),
       slot: document.querySelector('#complete-1 .complete-rate-slot').getBoundingClientRect().height, key: document.querySelector('#complete-1 .complete-rpe-btn').getBoundingClientRect().height,
       note: document.querySelector('#complete-1 .complete-note-input').getBoundingClientRect().height, sel: document.querySelector('#complete-1 .complete-rpe-btn.selected').dataset.rpe,
       chev: getComputedStyle(document.querySelector('#complete-1 .rf-go')).transform }));
     t.check('tap Your rating: it opens (aria-expanded true), the ten keys and the note box show, 7 is selected, the chevron turns', o.exp === 'true' && o.open && o.slot > 100 && o.key >= 44 && o.note >= 72 && o.sel === '7' && o.chev !== 'none', JSON.stringify(o));
     await p.screenshot({ path: require('path').join(shots, 'finished-open-375.png') });
-    await p.click('#complete-1 .rate-fold'); await p.waitForTimeout(200);
+    await p.click('#complete-1 .rate-fold');
+    await H.until(p, () => document.querySelector('#complete-1 .rate-fold').getAttribute('aria-expanded') === 'false', 2000); await H.settle(p);
     o = await p.evaluate(() => ({ exp: document.querySelector('#complete-1 .rate-fold').getAttribute('aria-expanded'), slot: document.querySelector('#complete-1 .complete-rate-slot').getBoundingClientRect().height }));
     t.check('tap again: it closes', o.exp === 'false' && o.slot === 0, JSON.stringify(o));
 
     // The line follows the rating and the note. The report has gone, so a change offers Send the update.
     await reportWent(p);
     t.check('the report has gone: Send the update is not offered', !(await R(p, '#complete-1 .send-session-btn')).shown && /With your coach/.test(await T(p, '#send-status-1')), await T(p, '#send-status-1'));
-    await p.click('#complete-1 .rate-fold'); await p.waitForTimeout(150);
-    await p.click('#complete-1 .complete-rpe-btn[data-rpe="8"]'); await p.waitForTimeout(250);
+    await p.click('#complete-1 .rate-fold'); await H.settle(p);
+    await p.click('#complete-1 .complete-rpe-btn[data-rpe="8"]'); await H.settle(p);
     t.check('a changed rating: the line says 8 of 10, Send the update appears with the fold open', (await T(p, '#complete-1 .rf-line')) === '8 of 10 · Note: "first note"' && (await R(p, '#complete-1 .send-session-btn')).shown, await T(p, '#complete-1 .rf-line'));
     await p.fill('#complete-1 .complete-note-input', 'a much longer note than forty characters, written after Done');
     t.check('a changed note: the line shows its first 40 characters and "…"', (await T(p, '#complete-1 .rf-line')) === '8 of 10 · Note: "a much longer note than forty characters…"', await T(p, '#complete-1 .rf-line'));
-    await p.click('#complete-1 .rate-fold'); await p.waitForTimeout(200);
+    await p.click('#complete-1 .rate-fold');
+    await H.until(p, () => document.querySelector('#complete-1 .rate-fold').getAttribute('aria-expanded') === 'false', 2000); await H.settle(p);
     const s = await R(p, '#complete-1 .send-session-btn');
     t.check('the fold closed again: Send the update stays outside it, visible and 44 px tall', s.shown && s.h >= 44 && !(await R(p, '#complete-1 .complete-rate-slot')).shown, JSON.stringify(s));
     t.check('…and the WhatsApp row too', (await R(p, '#complete-1 .complete-wa a.wa-inline')).shown);
-    await p.fill('#complete-1 .complete-note-input', '', { force: true }).catch(() => {});   // a hidden box takes no typing: the note stays as it was
+    await p.fill('#complete-1 .complete-note-input', '', { force: true, timeout: 300 }).catch(() => {});   // a hidden box takes no typing: the note stays as it was
     // the WhatsApp link on the finished card carries the note saved in the (folded) box
     const href2 = await tapWa(p, '#complete-1 .complete-wa a.wa-inline');
     t.check('the finished card\'s WhatsApp link carries the saved note while the fold is closed', /About Day 1/.test(href2) && /a much longer note than forty characters, written after Done/.test(href2), href2);
     // an empty note, and a rating taken off
     await p.evaluate(() => { document.querySelector('#complete-1 .rate-fold').click(); });
     await p.fill('#complete-1 .complete-note-input', '');
-    await p.click('#complete-1 .complete-rpe-btn[data-rpe="8"]'); await p.waitForTimeout(150);   // the same key again takes the rating off
+    await p.click('#complete-1 .complete-rpe-btn[data-rpe="8"]'); await H.settle(p);   // the same key again takes the rating off
     t.check('no rating and no note: "Not rated · No note"', (await T(p, '#complete-1 .rf-line')) === 'Not rated · No note', await T(p, '#complete-1 .rf-line'));
-    await p.click('#complete-1 .complete-rpe-btn[data-rpe="6"]'); await p.waitForTimeout(150);
+    await p.click('#complete-1 .complete-rpe-btn[data-rpe="6"]'); await H.settle(p);
     t.check('a rating and no note: "6 of 10 · No note"', (await T(p, '#complete-1 .rf-line')) === '6 of 10 · No note', await T(p, '#complete-1 .rf-line'));
     t.check('no page errors (finished card)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
@@ -242,10 +255,11 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
   {   // A reload of a finished day: the card is folded again, the line says what is saved
     const { ctx, p } = await openDay(browser);
     await toReady(p); await done(p, 'kept note');
-    await p.click('#complete-1 .rate-fold'); await p.waitForTimeout(200);
+    await p.click('#complete-1 .rate-fold'); await H.settle(p);
     await p.reload({ waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => document.getElementById('loading') && document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 });
-    await p.evaluate(() => openDayView('1')); await p.waitForTimeout(500);
+    await p.evaluate(() => openDayView('1'));
+    await H.until(p, () => document.getElementById('complete-1') && document.getElementById('complete-1').classList.contains('visible'), 3000); await H.settle(p);
     const r = await p.evaluate(() => ({ open: document.getElementById('complete-1').classList.contains('rate-open'), exp: document.querySelector('#complete-1 .rate-fold').getAttribute('aria-expanded'),
       line: document.querySelector('#complete-1 .rf-line').textContent, vis: document.getElementById('complete-1').classList.contains('visible') }));
     t.check('a reload of a finished day: folded again, the line says what is saved', !r.open && r.exp === 'false' && r.line === '7 of 10 · Note: "kept note"', JSON.stringify(r));
@@ -254,19 +268,20 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
   {   // Reset brings the panel back into the finish card, and it works there
     const { ctx, p } = await openDay(browser);
     await toReady(p); await done(p, 'before the reset');
-    await p.click('#complete-1 .rate-fold'); await p.waitForTimeout(150);   // open on purpose: a reset must clear it
-    await p.evaluate(() => resetDay('1')); await p.waitForTimeout(500);
+    await p.click('#complete-1 .rate-fold'); await H.settle(p);   // open on purpose: a reset must clear it
+    await p.evaluate(() => resetDay('1'));
+    await H.until(p, () => !document.getElementById('complete-1').classList.contains('visible'), 3000); await still(p);
     const r = await p.evaluate(() => ({ open: document.getElementById('complete-1').classList.contains('rate-open'), exp: document.querySelector('#complete-1 .rate-fold').getAttribute('aria-expanded'),
       inConfirm: !!document.querySelector('#confirm-1 .finish-rate'), inSlot: !!document.querySelector('#complete-1 .complete-rate-slot .finish-rate'), doneStamp: localStorage.getItem(ATHLETE_ID + '_completed_d1'),
       completeShown: document.getElementById('complete-1').classList.contains('visible') }));
     t.check('Reset: the panel is back in the finish card, the fold is cleared, the day is not finished', r.inConfirm && !r.inSlot && !r.open && r.exp === 'false' && !r.doneStamp && !r.completeShown, JSON.stringify(r));
     t.check('Reset: the Stop here under ⋯ is gone with the ticks (nothing is logged)', await p.evaluate(() => document.querySelector('#timer-1 .session-timer-finish').hidden));
     await clock(p); await tickAll(p);
-    await p.evaluate(() => document.getElementById('confirm-1').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300);
+    await p.evaluate(() => document.getElementById('confirm-1').scrollIntoView({ block: 'center' })); await H.settle(p);
     const k = await R(p, '#confirm-1 .finish-rate .complete-rpe-btn');
     const n = await R(p, '#confirm-1 .finish-rate .complete-note-input');
     t.check('after a reset the finish card is ready again with the rating keys and the note box showing (44 px keys)', await has(p, '#confirm-1', 'ready') && k.shown && k.h >= 44 && n.shown, JSON.stringify({ k, n }));
-    await p.click('#confirm-1 .complete-rpe-btn[data-rpe="5"]'); await p.waitForTimeout(150);
+    await p.click('#confirm-1 .complete-rpe-btn[data-rpe="5"]'); await H.settle(p);
     t.check('…and the keys still rate the session', (await p.evaluate(() => localStorage.getItem(ATHLETE_ID + '_srpe_1'))) === '5');
     t.check('no page errors (reset)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
@@ -274,7 +289,8 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
   {   // Done still needs the rating
     const { ctx, p } = await openDay(browser);
     await toReady(p);
-    await p.click('#confirm-1 .confirm-btn'); await p.waitForTimeout(300);
+    await p.click('#confirm-1 .confirm-btn');
+    await H.until(p, () => /Rate the session first/.test(document.querySelector('#confirm-1 .finish-hint').textContent), 2000);
     t.check('Done without a rating: not finished, "Rate the session first" shows', !(await p.evaluate(() => localStorage.getItem(ATHLETE_ID + '_completed_d1'))) && /Rate the session first/.test(await T(p, '#confirm-1 .finish-hint')), await T(p, '#confirm-1 .finish-hint'));
     await ctx.close();
   }
@@ -299,11 +315,11 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     const closed = await R(p, '#timer-1 .session-timer-finish');
     t.check('…but it is only drawn on the open row (⋯ closed: not drawn)', !closed.shown, JSON.stringify(closed));
     t.check('⋯ names what is under it', (await p.getAttribute('#timer-1 .session-timer-more', 'aria-label')) === 'More: Pause, One set at a time, Ask Amir, Stop here and Reset');   // Ask Amir under ⋯ since 2026-10-13
-    await p.click('#timer-1 .session-timer-more'); await p.waitForTimeout(200);
+    await p.click('#timer-1 .session-timer-more'); await barOpen(p);
     const f = await fit(p);
     t.check('⋯ open: Pause, One set at a time, Ask Amir, Stop here and Reset as one list, each 44 px to hit, nothing cut', f.count === 5 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
     // one tap arms and does nothing else
-    await p.click('#timer-1 .session-timer-finish'); await p.waitForTimeout(150);
+    await p.click('#timer-1 .session-timer-finish'); await H.settle(p);
     let a = await p.evaluate(() => { const b = document.querySelector('#timer-1 .session-timer-finish'), c = document.getElementById('confirm-1'); return { txt: b.textContent, armed: b.classList.contains('armed'), early: c.dataset.early || '', partial: c.classList.contains('partial'),
       open: document.getElementById('timer-1').classList.contains('open'), done: localStorage.getItem(ATHLETE_ID + '_completed_d1') }; });
     t.check('one tap arms it ("Stop here?") and does nothing else: ⋯ stays open, the card is not early, nothing finished', a.txt === 'Tap again to stop here' && a.armed && !a.early && a.partial && a.open && !a.done, JSON.stringify(a));
@@ -311,7 +327,8 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     t.check('armed: still the whole list, nothing cut, nothing moved to another row', fa.count === 5 && fitOk(fa) && JSON.stringify(fa.rows.map(x => [x.n, Math.round(x.l), Math.round(x.t)])) === JSON.stringify(f.rows.map(x => [x.n, Math.round(x.l), Math.round(x.t)])), JSON.stringify(fa.rows.map(x => [x.n, x.text, Math.round(x.l), Math.round(x.t)])));
     await p.screenshot({ path: require('path').join(shots, 'bar-more-armed-375.png') });
     // the second tap
-    await p.click('#timer-1 .session-timer-finish'); await p.waitForTimeout(900);
+    await p.click('#timer-1 .session-timer-finish');
+    await H.until(p, () => document.getElementById('confirm-1').dataset.early === '1' && document.querySelector('#timer-1 .session-timer-finish').hidden, 2000); await still(p);
     a = await p.evaluate(() => {
       const c = document.getElementById('confirm-1'), bar = document.getElementById('timer-1'), br = bar.getBoundingClientRect(), cr = c.getBoundingClientRect(), tx = c.querySelector('.fin-h').getBoundingClientRect();
       return { early: c.dataset.early, ready: c.classList.contains('ready'), cls: c.className, open: bar.classList.contains('open'), exp: bar.querySelector('.session-timer-more').getAttribute('aria-expanded'),
@@ -333,23 +350,26 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
   {   // The armed label goes by itself, and Keep going brings the bar's button back
     const { ctx, p } = await openDay(browser);
     await clock(p); await tickOne(p);
-    await p.click('#timer-1 .session-timer-more'); await p.click('#timer-1 .session-timer-finish'); await p.waitForTimeout(4400);
+    await p.click('#timer-1 .session-timer-more'); await p.click('#timer-1 .session-timer-finish');
+    // armedTap disarms by its own 4 s clock: wait for that, not a fixed 4.4 s
+    await H.until(p, () => { const b = document.querySelector('#timer-1 .session-timer-finish'); return b.dataset.label && !b.classList.contains('armed'); }, 6000);
     const a = await p.evaluate(() => { const b = document.querySelector('#timer-1 .session-timer-finish'); return { txt: b.textContent, armed: b.classList.contains('armed') }; });
     t.check('an armed Stop here disarms by itself after 4 s', a.txt === 'Stop here' && !a.armed, JSON.stringify(a));
-    await p.evaluate(() => finishEarlyFromBar('1')); await p.waitForTimeout(300);
+    await p.evaluate(() => finishEarlyFromBar('1')); await still(p);
     t.check('after the early step the bar\'s button is gone', await p.evaluate(() => document.querySelector('#timer-1 .session-timer-finish').hidden));
-    await p.evaluate(() => keepGoing('1')); await p.waitForTimeout(200);
+    await p.evaluate(() => keepGoing('1')); await H.settle(p);
     t.check('Keep going: the bar\'s Stop here is back', !(await p.evaluate(() => document.querySelector('#timer-1 .session-timer-finish').hidden)));
     await ctx.close();
   }
   {   // The finish card's OWN Stop here still works (two taps), and shares the early step
     const { ctx, p } = await openDay(browser);
     await clock(p); await tickOne(p);
-    await p.evaluate(() => document.getElementById('confirm-1').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300);
-    await p.click('#confirm-1 .confirm-btn'); await p.waitForTimeout(150);
+    await p.evaluate(() => document.getElementById('confirm-1').scrollIntoView({ block: 'center' })); await H.settle(p);
+    await p.click('#confirm-1 .confirm-btn'); await H.settle(p);
     let a = await p.evaluate(() => { const b = document.querySelector('#confirm-1 .confirm-btn'); return { txt: b.textContent, early: document.getElementById('confirm-1').dataset.early || '' }; });
     t.check('the card\'s Stop here: one tap arms ("Tap again to stop here")', a.txt === 'Tap again to stop here' && !a.early, JSON.stringify(a));
-    await p.click('#confirm-1 .confirm-btn'); await p.waitForTimeout(700);
+    await p.click('#confirm-1 .confirm-btn');
+    await H.until(p, () => document.getElementById('confirm-1').dataset.early === '1', 2000); await still(p);
     a = await p.evaluate(() => ({ early: document.getElementById('confirm-1').dataset.early, cls: document.getElementById('confirm-1').className, btn: document.querySelector('#confirm-1 .confirm-btn').textContent,
       barBtnHidden: document.querySelector('#timer-1 .session-timer-finish').hidden, shared: typeof finishEarlyStep === 'function' && finishTap.toString().includes('finishEarlyStep') && finishEarlyFromBar.toString().includes('finishEarlyStep') }));
     t.check('…the second tap makes the card early, with Done; the bar\'s button goes; both buttons call finishEarlyStep', a.early === '1' && /ready/.test(a.cls) && /early/.test(a.cls) && /Done/.test(a.btn) && a.barBtnHidden && a.shared, JSON.stringify(a));
@@ -372,9 +392,9 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     const { ctx, p } = await openDay(browser, { prog: noGuidedProg() });
     await clock(p);
     await p.evaluate(() => { const c = document.querySelector('#day1 .checklist-item'); if (c.classList.contains('collapsed')) toggleExpand(c); toggleCheckOnly(c, '1'); hideAaToast(); });
-    await p.waitForTimeout(300);
+    await H.settle(p);
     t.check('no Guided on the day: the label does not name it', (await p.getAttribute('#timer-1 .session-timer-more', 'aria-label')) === 'More: Pause, Ask Amir, Stop here and Reset');
-    await p.click('#timer-1 .session-timer-more'); await p.waitForTimeout(200);
+    await p.click('#timer-1 .session-timer-more'); await barOpen(p);
     const f = await fit(p);
     t.check('no Guided: Pause, Ask Amir, Stop here and Reset, all whole', f.count === 4 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
     await ctx.close();
@@ -385,9 +405,9 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     const { ctx, p } = await openDay(browser, { w, h: w <= 320 ? 568 : 700, dark, prog: lim ? limitsProg() : H.fixture() });
     await clock(p, 3725000);   // 1:02:05
     await tickOne(p);
-    await p.click('#timer-1 .session-timer-more'); await p.waitForTimeout(200);
+    await p.click('#timer-1 .session-timer-more'); await barOpen(p);
     const idle = await fit(p);
-    await p.click('#timer-1 .session-timer-finish'); await p.click('#timer-1 .session-timer-reset'); await p.waitForTimeout(150);
+    await p.click('#timer-1 .session-timer-finish'); await p.click('#timer-1 .session-timer-reset'); await H.settle(p);
     const armed = await fit(p);
     // positions against the first row: clicking a button near the foot of a short screen scrolls the page a little (stage 3: the bar sits lower on the new day page), and the whole bar moves with it
     const rel = r => { const o = r.rows[0]; return JSON.stringify(r.rows.map(x => [x.n, Math.round(x.l - o.l), Math.round(x.t - o.t)])); };
@@ -404,8 +424,8 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     const { ctx, p } = await openDay(browser, { w, h: 640, prog: noGuidedProg() });
     await clock(p, 3725000);
     await p.evaluate(() => { const c = document.querySelector('#day1 .checklist-item'); if (c.classList.contains('collapsed')) toggleExpand(c); toggleCheckOnly(c, '1'); hideAaToast(); });
-    await p.waitForTimeout(300);
-    await p.click('#timer-1 .session-timer-more'); await p.click('#timer-1 .session-timer-finish'); await p.click('#timer-1 .session-timer-reset'); await p.waitForTimeout(150);
+    await H.settle(p);
+    await p.click('#timer-1 .session-timer-more'); await p.click('#timer-1 .session-timer-finish'); await p.click('#timer-1 .session-timer-reset'); await H.settle(p);
     const f = await fit(p);
     t.check(`fit ${w} px, no Guided, both armed: four rows whole`, f.count === 4 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
     await ctx.close();
@@ -413,7 +433,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
   for (const w of WIDTHS) for (const dark of [false, true]) {   // the three-button row (Stop here gone) is as it was: Pause, Guided, Reset whole
     const { ctx, p } = await openDay(browser, { w, h: 700, dark });
     await clock(p, 3725000); await tickAll(p);
-    await p.click('#timer-1 .session-timer-more'); await p.click('#timer-1 .session-timer-reset'); await p.waitForTimeout(150);
+    await p.click('#timer-1 .session-timer-more'); await p.click('#timer-1 .session-timer-reset'); await H.settle(p);
     const f = await fit(p);
     t.check(`fit ${w} px, ${dark ? 'dark' : 'light'}: every set done, four rows (Stop here is gone), Reset armed`, f.count === 4 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
     await ctx.close();
@@ -441,7 +461,8 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     });
     t.check(`finished card ${tag}: the "Your rating" row holds a 120-letter word inside it, 44 px+ tall, no sideways scroll`, fd.foldH >= 44 && fd.foldIn && !fd.lineCut && fd.waIn && fd.side <= 0 && /^7 of 10 · Note: "W+…"$/.test(fd.line), JSON.stringify(fd));
     await p.screenshot({ path: require('path').join(shots, `finished-closed-${w}${dark ? '-dark' : ''}.png`) });
-    await p.click('#complete-1 .rate-fold'); await p.waitForTimeout(250);
+    await p.click('#complete-1 .rate-fold');
+    await H.until(p, () => document.querySelector('#complete-1 .rate-fold').getAttribute('aria-expanded') === 'true', 2000); await H.settle(p);
     const op = await p.evaluate(() => { const c = document.getElementById('complete-1'), vw = innerWidth; const els = [...c.querySelectorAll('.complete-rpe-btn, .complete-note-input, .send-session-btn, .reset-session-btn, .rate-fold')].filter(e => e.getBoundingClientRect().height > 0);
       return { out: els.filter(e => { const r = e.getBoundingClientRect(); return r.left < -0.5 || r.right > vw + 0.5; }).length, small: els.filter(e => e.getBoundingClientRect().height < 43.5 && !e.matches('.complete-note-input')).map(e => e.className), n: els.length, side: document.documentElement.scrollWidth - vw }; });
     t.check(`finished card ${tag}: the fold open, every key and button inside the screen and 44 px to hit`, op.out === 0 && !op.small.length && op.n >= 12 && op.side <= 0 && p.errs.length === 0, JSON.stringify(op) + p.errs.join(' | '));
@@ -453,14 +474,14 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
   {
     const { ctx, p } = await openDay(browser);
     await clock(p); await tickAll(p);
-    await p.evaluate(() => { openGuided('1'); }); await p.waitForTimeout(500);
+    await p.evaluate(() => { openGuided('1'); }); await H.until(p, () => !!STEP, 2000); await H.settle(p);
     const g = await p.evaluate(() => ({ on: !!STEP, steps: STEP && STEP.seq.length }));
     t.check('Guided opens on the day', g.on && g.steps > 0, JSON.stringify(g));
-    await p.evaluate(() => { STEP.pos = STEP.seq.length - 1; renderStep(); }); await p.waitForTimeout(300);
+    await p.evaluate(() => { STEP.pos = STEP.seq.length - 1; renderStep(); }); await H.settle(p);
     const lab = await p.evaluate(() => { const b = [...document.querySelectorAll('#step-footer button')].find(x => /Finish session/.test(x.textContent)); return b ? b.textContent.trim() : null; });
     t.check('the last step offers Finish session ✓', !!lab, lab);
     await p.evaluate(() => { [...document.querySelectorAll('#step-footer button')].find(x => /Finish session/.test(x.textContent)).click(); });
-    await p.waitForTimeout(1000);
+    await H.until(p, () => !STEP && document.getElementById('confirm-1').classList.contains('ready'), 3000); await still(p);
     const r = await p.evaluate(() => { const c = document.getElementById('confirm-1'), r = c.getBoundingClientRect(), a = c.querySelector('.finish-wa a.wa-inline').getBoundingClientRect(), d = c.querySelector('.confirm-btn').getBoundingClientRect();
       return { closed: !STEP, ready: c.classList.contains('ready'), visible: c.classList.contains('visible'), onScreen: r.bottom > 0 && r.top < innerHeight, doneOn: d.bottom > 0 && d.top < innerHeight, waUnderDone: a.top >= d.bottom - 0.5 }; });
     t.check('Finish session ✓ closes Guided and lands on the ready finish card, with the WhatsApp row under Done', r.closed && r.ready && r.visible && r.onScreen && r.waUnderDone, JSON.stringify(r));
@@ -473,8 +494,8 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
   {   // Guided with sets left over: its Finish Session lands on the card in progress, and the bar then offers Stop here under ⋯
     const { ctx, p } = await openDay(browser);
     await clock(p); await tickOne(p);
-    await p.evaluate(() => { openGuided('1'); }); await p.waitForTimeout(400);
-    await p.evaluate(() => { stepFinish(); }); await p.waitForTimeout(900);
+    await p.evaluate(() => { openGuided('1'); }); await H.until(p, () => !!STEP, 2000); await H.settle(p);
+    await p.evaluate(() => { stepFinish(); }); await H.until(p, () => !STEP, 3000); await still(p);
     const r = await p.evaluate(() => ({ closed: !STEP, partial: document.getElementById('confirm-1').classList.contains('partial'), btnHidden: document.querySelector('#timer-1 .session-timer-finish').hidden }));
     t.check('Guided closed with sets left: the card is in progress and the bar offers Stop here', r.closed && r.partial && !r.btnHidden, JSON.stringify(r));
     await ctx.close();

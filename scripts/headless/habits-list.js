@@ -28,12 +28,12 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
     [0, 1, 2, 3, 5, 6].forEach(n => { LOG[key(n)] = { strength: n % 2 ? 0 : 1, sleep: 8, water: n === 1 ? 4 : 8, fuel: 3, steps: n === 3 ? 7000 : 10000 }; });
     const { ctx, p } = await H.openProgram(browser, { seed: { _hab_cfg: CFG, _hab_log: LOG } });
     await p.evaluate(() => goTo('plan'));
-    await p.waitForTimeout(400);
+    await H.until(p, () => document.querySelector('#screen-plan.active'));
     // Stage 4 (2026-12-08): Progress has no habit door any more (Home's Your day opens the page); the figures and the table are on the page itself.
     const b = await p.evaluate(() => ({ onPlan: document.querySelectorAll('#screen-plan .hab-fig, #screen-plan .hab-grid').length }));
     t.check('Progress carries neither the habit figures nor the table', b.onPlan === 0, JSON.stringify(b));
     await p.evaluate(() => goTo('habits'));
-    await p.waitForTimeout(400);
+    await H.until(p, () => document.querySelectorAll('#screen-habits .hab-grid .hw-c').length);
     const g = await p.evaluate(() => ({
       figs: [...document.querySelectorAll('#screen-habits .hab-fig')].map(f => f.textContent.replace(/\s+/g, ' ').trim()),
       rows: [...document.querySelectorAll('#screen-habits .hab-grid .hw-n')].map(n => n.textContent),
@@ -56,7 +56,7 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
     const LOG = {}; [0, 1, 2, 3, 4, 5, 6].forEach(n => { LOG[key(n)] = { sleep: 8 }; });
     const { ctx, p } = await H.openProgram(browser, { seed: { _hab_cfg: cfg, _hab_log: LOG } });
     await p.evaluate(() => { habToggleOn('mobility'); habToggleOn('mobility'); goTo('habits'); });
-    await p.waitForTimeout(400);
+    await H.until(p, () => [...document.querySelectorAll('#screen-habits .hab-grid .hw-n')].some(n => n.textContent === 'Mobility'));
     const r = await p.evaluate(() => {
       const names = [...document.querySelectorAll('#screen-habits .hab-grid .hw-n')].map(n => n.textContent);
       const i = names.indexOf('Mobility');
@@ -73,9 +73,8 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
   {
     const { ctx, p } = await H.openProgram(browser, { seed: { _hab_cfg: CFG } });
     await p.evaluate(() => goTo('plan'));
-    await p.waitForTimeout(300);
     await p.evaluate(() => goTo('habits'));
-    await p.waitForTimeout(300);
+    await H.until(p, () => document.querySelectorAll('#screen-habits .hl-row.is-core').length);
     const l = await p.evaluate(() => ({
       screen: (document.querySelector('.screen.active') || {}).id,
       secs: [...document.querySelectorAll('#screen-habits .prog-sec')].map(s => s.textContent),
@@ -84,49 +83,44 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
       adds: [...document.querySelectorAll('.hl-add')].map(a => a.textContent.trim()),
     }));
     t.check('the door opens the list: the five, with no off switch on any of them, and the ways to add one',
-      l.screen === 'screen-habits' && l.core === 5 && l.switches === 0 && l.secs.indexOf('The five') === 0, JSON.stringify(l));
+      l.screen === 'screen-habits' && l.core === 5 && l.switches === 0 && l.secs.indexOf('For everyone') === 0, JSON.stringify(l));
     t.check('the three old add-ons are suggestions now, beside what athletes actually wrote for themselves',
       l.adds.length === 6 && /Breathe/.test(l.adds.join()) && /sport/i.test(l.adds.join()), JSON.stringify(l.adds));
 
     // ⚠️ switching one ON is a two-tap confirm, because a toast is easy to have never read
     await p.evaluate(() => habToggleOn('supps'));
-    await p.waitForTimeout(150);
+    await H.until(p, () => document.querySelector('.hl-add.is-arm, .hl-sw.is-arm'));
     const armed = await p.evaluate(() => ({ arm: !!document.querySelector('.hl-sw.is-arm, .hl-add.is-arm'), said: (document.querySelector('.hl-add.is-arm') || {}).textContent, live: AAHabits.live().some(h => h.id === 'supps') }));
     t.check('switching one on arms first, says what the second tap signs up to, and changes nothing',
       armed.arm && !armed.live && /Counts from today/.test(armed.said || ''), JSON.stringify(armed));
     await p.evaluate(() => habToggleOn('supps'));
-    await p.waitForTimeout(200);
+    await H.until(p, () => AAHabits.live().some(h => h.id === 'supps'));
     const on = await p.evaluate(() => ({ live: AAHabits.live().some(h => h.id === 'supps'), card: [...document.querySelectorAll('#home-today-wrap .hb-name')].length, stored: !!JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_cfg')).on.supps }));
     t.check('the second tap commits it, to the config and to today\'s card', on.live && on.stored, JSON.stringify(on));
 
     // a habit of their own, the cap, and the duplicate
     await p.evaluate(() => habAddOwn('Read 10 minutes'));
     await p.evaluate(() => habAddOwn('Play your sport'));
-    await p.waitForTimeout(200);
     const own = await p.evaluate(() => ({ names: (HAB_CFG.custom || []).map(c => c.name), room: AAHabits.customRoom() }));
     t.check('a habit of their own is stored as they wrote it, not shouted back in capitals',
       own.names.join() === 'Read 10 minutes,Play your sport', JSON.stringify(own.names));
     await p.evaluate(() => habAddOwn('read 10 MINUTES'));
-    await p.waitForTimeout(150);
     const dup = await p.evaluate(() => (HAB_CFG.custom || []).length);
     t.check('the same name in another case is the same habit, not a second one that scores twice', dup === 2, dup);
     await p.evaluate(() => { habAddOwn('No sugar'); habAddOwn('One more'); });
-    await p.waitForTimeout(200);
     const cap = await p.evaluate(() => ({ n: (HAB_CFG.custom || []).length, max: AAHabits.MAX_CUSTOM }));
     t.check('three of their own is the cap, because the server pays for no more than three a day', cap.n === cap.max, JSON.stringify(cap));
 
     // ✕ takes the points; the switch keeps them
     await p.evaluate(() => { const id = HAB_CFG.custom[0].id; const k = AAHabits.TKEY(); habSetVal(id, 1); });
-    await p.waitForTimeout(150);
     const before = await p.evaluate(() => { const id = HAB_CFG.custom[0].id; return { logged: AAHabits.valOf(AAHabits.TKEY(), id) }; });
     await p.evaluate(() => { const id = HAB_CFG.custom[0].id; habRemoveOwn(id); habRemoveOwn(id); });
-    await p.waitForTimeout(250);
     const after = await p.evaluate(() => ({ n: (HAB_CFG.custom || []).length, log: JSON.stringify(JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_log') || '{}')) }));
     t.check('✕ is two taps, and it takes the habit and every day of it', before.logged === 1 && after.n === 2 && !/c_/.test(after.log), JSON.stringify([before, after]));
 
     // off is dated TOMORROW: today still counts
     await p.evaluate(() => habToggleOn('supps'));
-    await p.waitForTimeout(200);
+    await H.until(p, () => !AAHabits.live().some(h => h.id === 'supps'));
     const off = await p.evaluate(() => ({
       live: AAHabits.live().some(h => h.id === 'supps'),
       todayRoster: AAHabits.rosterOn(AAHabits.TKEY()).some(h => h.id === 'supps'),
@@ -142,7 +136,7 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
   {
     const { ctx, p } = await H.openProgram(browser, { w: 320, h: 568, seed: { _hab_cfg: CFG } });
     await p.evaluate(() => goTo('habits'));
-    await p.waitForTimeout(300);
+    await H.until(p, () => document.querySelector('#screen-habits.active .hl-field'));
     const n = await p.evaluate(() => ({
       side: document.documentElement.scrollWidth - window.innerWidth,
       field: Math.round(document.querySelector('.hl-field').getBoundingClientRect().width),

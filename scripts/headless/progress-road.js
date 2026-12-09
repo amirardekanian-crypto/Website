@@ -41,7 +41,7 @@ const roadOf = p => p.evaluate(() => [...document.querySelectorAll('#road-wrap .
   seg: c.querySelectorAll('.rd-seg i.on').length, foot: (c.querySelector('.rd-ft small') || {}).textContent, more: c.querySelector('.rd-more') ? c.querySelector('.rd-more').getAttribute('aria-expanded') : null, open: !c.querySelector('.rd-open').hidden })).map(o => o))
   .then(a => a);
 function norm2(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
-const toPlan = async p => { await p.evaluate(() => goTo('plan')); await p.waitForTimeout(500); };
+const toPlan = async p => { await p.evaluate(() => goTo('plan')); await H.until(p, () => document.querySelector('#screen-plan.active') && document.querySelector('#road-wrap .rd-card')); await H.settle(p); };
 
 (async () => {
   const shots = H.outDir();
@@ -75,7 +75,7 @@ const toPlan = async p => { await p.evaluate(() => goTo('plan')); await p.waitFo
     const o = await p.evaluate(async () => {
       const c = document.querySelector('#road-wrap .rd-card.is-now'), b = c.querySelector('.rd-more');
       const read = () => ({ exp: b.getAttribute('aria-expanded'), hidden: c.querySelector('.rd-open').hidden, label: b.textContent.trim() });
-      const a0 = read(); b.click(); await new Promise(r => setTimeout(r, 250)); const a1 = read(); b.click(); await new Promise(r => setTimeout(r, 250)); const a2 = read();
+      const a0 = read(); b.click(); const a1 = read(); b.click(); const a2 = read();   // toggleStop flips the fold at once
       return { a0, a1, a2 };
     });
     t.check('Open is a button that says what it did: Close when open, Open when folded, aria-expanded follows', o.a0.exp === 'false' && o.a0.label === 'Open' && o.a0.hidden && o.a1.exp === 'true' && o.a1.label === 'Close' && !o.a1.hidden && o.a2.exp === 'false' && o.a2.hidden, JSON.stringify(o));
@@ -85,7 +85,9 @@ const toPlan = async p => { await p.evaluate(() => goTo('plan')); await p.waitFo
         share: !!c.querySelector('[onclick*="share"]'), weeks: !!c.querySelector('#fw-wrap, .wk-tiles, .fw-wrap') }; });
     t.check('the open Now stop: what it is built on, one tile per outcome, its aims as chips, Amir\'s note, the week tracker', /Foundation Forge/.test(k.built) && k.tiles === 2 && k.aims.length === 2 && k.note && k.weeks, JSON.stringify(k));
     t.check('outcomes are expectations, not verdicts: no tick Amir has not given', k.outs.every(s => /Not yet|Not judged yet/.test(s)), JSON.stringify(k.outs));
-    const n = await p.evaluate(async () => { document.querySelector('#road-wrap .rd-card.is-now [onclick*="openStopNote"]').click(); await new Promise(r => setTimeout(r, 400)); const s = document.querySelector('#hist-overlay .readiness-modal'); return { open: !!s && s.innerText.length > 20, text: s ? norm3(s.innerText) : '' };
+    await p.evaluate(() => document.querySelector('#road-wrap .rd-card.is-now [onclick*="openStopNote"]').click());
+    await H.until(p, () => { const s = document.querySelector('#hist-overlay .readiness-modal'); return s && s.innerText.length > 20; });
+    const n = await p.evaluate(() => { const s = document.querySelector('#hist-overlay .readiness-modal'); return { open: !!s && s.innerText.length > 20, text: s ? norm3(s.innerText) : '' };
       function norm3(s) { return String(s || '').replace(/\s+/g, ' ').trim(); } });
     t.check('Amir\'s note opens as a sheet with his first paragraph', n.open && /genuinely changing/.test(n.text), JSON.stringify(n));
     t.check('no page errors (open)', p.errs.length === 0, p.errs.join(' | '));
@@ -96,18 +98,21 @@ const toPlan = async p => { await p.evaluate(() => goTo('plan')); await p.waitFo
   {
     const { ctx, p } = await H.openProgram(browser, { prog: prog(), w: 390, h: 844 });
     await toPlan(p);
-    const s = await p.evaluate(async () => {
-      document.querySelector('#road-wrap .rd-stop[data-i="2"]').click(); await new Promise(r => setTimeout(r, 500));
-      const c = document.querySelector('#road-wrap .rd-card[data-i="2"]'); const b = c.querySelector('.rd-more'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); await new Promise(r => setTimeout(r, 250));
-      const two = { view: document.querySelector('#road-wrap .rd-stop.is-view').dataset.i, text: String(c.querySelector('.rd-open').innerText).replace(/\s+/g, ' ') };
-      document.querySelector('#road-wrap .rd-stop[data-i="0"]').click(); await new Promise(r => setTimeout(r, 500));
-      const d = document.querySelector('#road-wrap .rd-card[data-i="0"]'); const b0 = d.querySelector('.rd-more'); if (b0.getAttribute('aria-expanded') !== 'true') b0.click(); await new Promise(r => setTimeout(r, 250));
-      return { two, arch: !!d.querySelector('.road-arch'), view0: document.querySelector('#road-wrap .rd-stop.is-view').dataset.i };
-    });
+    // roadJump glides the deck (smooth scroll); the map's ring follows the scroll, so wait for the ring, then open the card (toggleStop is immediate).
+    const visit = async i => {
+      await p.evaluate(i => document.querySelector(`#road-wrap .rd-stop[data-i="${i}"]`).click(), i);
+      await H.until(p, i => { const v = document.querySelector('#road-wrap .rd-stop.is-view'); return v && v.dataset.i === String(i); }, 3000, i);
+      return p.evaluate(i => { const c = document.querySelector(`#road-wrap .rd-card[data-i="${i}"]`), b = c.querySelector('.rd-more'); if (b.getAttribute('aria-expanded') !== 'true') b.click();
+        return { view: document.querySelector('#road-wrap .rd-stop.is-view').dataset.i, text: String(c.querySelector('.rd-open').innerText).replace(/\s+/g, ' '), arch: !!c.querySelector('.road-arch') }; }, i);
+    };
+    const two = await visit(2), zero = await visit(0);
+    const s = { two, arch: zero.arch, view0: zero.view };
     t.check('tapping a stop on the map brings its card into view and marks it', s.two.view === '2' && s.view0 === '0', JSON.stringify([s.two.view, s.view0]));
     t.check('the Up next stop shows its teaser', /Strength becomes court speed/.test(s.two.text) || /weights get lighter/.test(s.two.text), s.two.text.slice(0, 200));
     t.check('the finished stop has the Cycle archive door', s.arch);
-    const a = await p.evaluate(async () => { document.querySelector('#road-wrap .road-arch').click(); await new Promise(r => setTimeout(r, 500)); return document.querySelector('.screen.active').id; });
+    await p.evaluate(() => document.querySelector('#road-wrap .road-arch').click());
+    await H.until(p, () => !document.querySelector('#screen-plan.active'), 3000);
+    const a = await active(p);
     t.check('the archive door opens the archive page', /hist|archive|cycle/i.test(a), a);
     await ctx.close();
   }

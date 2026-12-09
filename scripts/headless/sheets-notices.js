@@ -9,6 +9,12 @@
 'use strict';
 const path = require('path');
 const H = require('./lib');
+// settle(p): two frames, then until no animation or transition runs (1.5 s at most). lib.js's H.settle hands waitForFunction a page function
+// that returns a Promise, which Playwright counts as truthy, so it came back at once (2026-12-09: the RPE key read mid-fade). This one waits.
+const settle = async (p, max = 1500) => {
+  await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await H.until(p, () => !document.getAnimations || document.getAnimations().every(a => a.playState !== 'running' || (a.effect && a.effect.getTiming().iterations === Infinity)), max);
+};
 
 const DAY = 86400000;
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');   // the LOCAL calendar day
@@ -67,7 +73,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     const r = await H.openProgram(browser, Object.assign({ spine: SPINE, prog: programme(), hist: HIST3, seed: { _1rm: LIFTS }, fonts: FONTS }, o));
     await r.p.evaluate(q => { setQualities(q); paintSpine(); }, QUALS);
     await r.p.evaluate(() => openDayView('1'));
-    await r.p.waitForTimeout(300);
+    await H.until(r.p, () => !!document.querySelector('#day-view .checklist-item'), 3000); await settle(r.p);
     return r;
   };
   const sheetOn = p => p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible'));
@@ -94,7 +100,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     const tag = `${w}${dark ? ' dark' : ''}`, file = `${w}x${h}${dark ? '-dark' : ''}`;
     const { ctx, p } = await setup({ w, h, dark });
     for (const [name, open, titleRe] of PAGES) {
-      await open(p); await p.waitForTimeout(450);
+      await open(p); await H.until(p, () => document.getElementById('hist-overlay').classList.contains('visible'), 2000); await settle(p);
       const r = await row(p), ax = await p.evaluate(m => document.querySelector(m).classList.contains('ax-sheet'), MODAL);
       t.check(`${tag} ${name}: the sheet is open, and the top row is its first child`, await sheetOn(p) && r.isBar && r.nBar === 1 && titleRe.test(await title(p)), JSON.stringify({ bar: r.isBar, n: r.nBar }));
       t.check(`${tag} ${name}: Close sits top right, 44 px, labelled`, r.close && r.close.gapR >= 0 && r.close.gapR <= 24 && r.close.gapT <= 16 && r.close.w >= 44 && r.close.h >= 44 && r.close.label === 'Close', JSON.stringify(r.close));
@@ -113,7 +119,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
             note: srows[2] && cs(srows[2].querySelector('.hs-n')).fontStyle, door: door && { cls: door.className, h: Math.round(door.getBoundingClientRect().height), ic: !!door.querySelector('.hrow-ic svg'), a: !!door.querySelector('.hrow-a'), r: cs(door).borderTopLeftRadius },
             eyebrow: m.querySelector('.readiness-eyebrow').textContent }; });
         t.check(`${tag} History: the chart on the paper in green (line and dots), three session rows and the seeded max's row (2026-11-23), a hairline between and none above the first`, hs.chart && hs.line === (dark ? GREEN_DARK : GREEN) && hs.dot === (dark ? GREEN_DARK : GREEN) && hs.rows === 3 && hs.maxRows === 1 && hs.first === '0px' && hs.second === '1px', JSON.stringify(hs));
-        t.check(`${tag} History: the date in mono, the set line in Barlow bold, the note in italics, Personal Records a door row`, /Space Mono/.test(hs.date) && /Barlow/.test(hs.set.f) && +hs.set.w >= 700 && hs.note === 'italic' && hs.door && /hrow/.test(hs.door.cls) && hs.door.h >= 64 && hs.door.ic && hs.door.a && hs.door.r === '12px' && hs.eyebrow === 'Your history', JSON.stringify(hs));
+        t.check(`${tag} History: the date in Barlow (one font since 02dd5b1b; it was Space Mono), the set line in Barlow bold, the note in italics, Personal Records a door row`, /Barlow/.test(hs.date) && /Barlow/.test(hs.set.f) && +hs.set.w >= 700 && hs.note === 'italic' && hs.door && /hrow/.test(hs.door.cls) && hs.door.h >= 64 && hs.door.ic && hs.door.a && hs.door.r === '12px' && hs.eyebrow === 'Your history', JSON.stringify(hs));
       }
       if (name === 'Help') {
         const hp = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'), o = m.querySelector('.note-card.open'), bar = m.querySelector('.sheet-bar'), cs = e => getComputedStyle(e);
@@ -124,7 +130,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
         t.check(`${tag} Help: fold rows: a 22 px line icon with no tile, the title in Barlow, the app's ⌄`, hp.icon === 'rgba(0, 0, 0, 0)' && hp.iconW === 22 && /Barlow/.test(hp.title) && !/Condensed/.test(hp.title) && hp.chev, JSON.stringify(hp));
       }
       await shot(p, `sheet-${name.toLowerCase()}-${file}`);
-      await p.evaluate(() => closeHistorySheet()); await p.waitForTimeout(150);
+      await p.evaluate(() => closeHistorySheet()); await H.until(p, () => !document.getElementById('hist-overlay').classList.contains('visible'), 2000); await settle(p);
     }
     t.check(`${tag}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
@@ -133,36 +139,36 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
   // ── 2. ‹ Back appears only when a page is behind, and steps back ──
   {
     const { ctx, p } = await setup({ fonts: false });
-    await p.evaluate(() => openAccount()); await p.waitForTimeout(250);
-    await p.click('#acct-help'); await p.waitForTimeout(350);
+    await p.evaluate(() => openAccount()); await settle(p);
+    await p.click('#acct-help'); await settle(p);
     let r = await row(p);
     t.check('Account → Help: ‹ Back appears on the left, before Close, 44 px, in green', r.back && r.back.gapL <= 24 && r.back.h >= 44 && r.back.w >= 44 && /Back/.test(r.back.text) && r.back.before && r.back.colour === GREEN, JSON.stringify(r.back));
     t.check('Account → Help: it is Help (the asked-for card is not asked: no key), still one Close', /how the app works/i.test(await title(p)) && r.nClose === 1 && r.nBar === 1, await title(p));
-    await p.click(`${MODAL} .sheet-back`); await p.waitForTimeout(300);
+    await p.click(`${MODAL} .sheet-back`); await settle(p);
     r = await row(p);
     t.check('‹ Back steps back to the account page, and then there is no Back', (await title(p)) === 'Alex Rivera' && r.back === null && await sheetOn(p), await title(p));
     // About → a quality → Back → About in its own look
     await p.evaluate(() => closeHistorySheet());
-    await p.evaluate(`(() => { ${H.card('Barbell Back Squat')}.querySelector('.ex-about').click(); })()`); await p.waitForTimeout(300);
+    await p.evaluate(`(() => { ${H.card('Barbell Back Squat')}.querySelector('.ex-about').click(); })()`); await settle(p);
     t.check('About: no Back (first page)', (await row(p)).back === null);
-    await p.evaluate(() => document.querySelector('#hist-overlay .ax-tile').click()); await p.waitForTimeout(250);
+    await p.evaluate(() => document.querySelector('#hist-overlay .ax-tile').click()); await settle(p);
     r = await row(p);
     t.check('About → a quality: ‹ Back, on the plain frame (the green top is gone, the row is the paper\'s)', r.back && r.close.colour === GREEN && r.barBg === PAPER && !(await p.evaluate(m => document.querySelector(m).classList.contains('ax-sheet'), MODAL)), JSON.stringify({ b: r.back, c: r.close, bg: r.barBg }));
-    await p.click(`${MODAL} .sheet-back`); await p.waitForTimeout(300);
+    await p.click(`${MODAL} .sheet-back`); await settle(p);
     r = await row(p);
     t.check('‹ Back returns to the About sheet in its look, row white on the green, no Back', r.back === null && r.close.colour === WHITE && /barbell back squat/i.test(await title(p)), JSON.stringify(r.close));
     // About → Your history: Back
-    await p.click('#ax-hist'); await p.waitForTimeout(250);
+    await p.click('#ax-hist'); await settle(p);
     r = await row(p);
     t.check('About → Your history: ‹ Back on the paper frame', r.back && /history/i.test(await p.evaluate(() => document.querySelector('#hist-overlay .readiness-eyebrow').textContent)), JSON.stringify(r.back));
     // the phone's Back steps back a page, then closes the sheet
-    await p.evaluate(() => history.back()); await p.waitForTimeout(350);
+    await p.evaluate(() => history.back()); await H.until(p, () => !document.querySelector('#hist-overlay .sheet-back'), 2000); await settle(p);
     t.check('the phone\'s Back steps back one page (the sheet stays)', await sheetOn(p) && (await row(p)).back === null && /barbell back squat/i.test(await title(p)));
-    await p.evaluate(() => history.back()); await p.waitForTimeout(350);
+    await p.evaluate(() => history.back()); await H.until(p, () => !document.getElementById('hist-overlay').classList.contains('visible'), 2000); await settle(p);
     t.check('…and the next Back closes the sheet', !(await sheetOn(p)));
     // Why → an exercise → Back → Why
-    await p.evaluate(() => openWhyPlan()); await p.waitForTimeout(250);
-    await p.click(`${MODAL} .wp-row`); await p.waitForTimeout(300);
+    await p.evaluate(() => openWhyPlan()); await settle(p);
+    await p.click(`${MODAL} .wp-row`); await settle(p);
     r = await row(p);
     t.check('Why → an exercise: ‹ Back, and it steps back to the Why page', r.back && !!(await p.evaluate(() => { document.querySelector('#hist-overlay .sheet-back').click(); return /looks like this/i.test(document.querySelector('#hist-overlay .readiness-title').textContent); })), JSON.stringify(r.back));
     t.check('no page errors (back)', p.errs.length === 0, p.errs.join(' | '));
@@ -173,10 +179,10 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
   {
     const { ctx, p } = await setup({ fonts: false });
     const stays = async (name, open) => {
-      await open(); await p.waitForTimeout(450);
+      await open(); await H.until(p, () => document.getElementById('hist-overlay').classList.contains('visible'), 2000); await settle(p);
       const before = await p.evaluate(m => { const e = document.querySelector(m); return { room: e.scrollHeight - e.clientHeight }; }, MODAL);
       await p.evaluate(m => { const e = document.querySelector(m); e.scrollTop = Math.min(e.scrollHeight, 700); e.dispatchEvent(new Event('scroll')); }, MODAL);
-      await p.waitForTimeout(250);
+      await settle(p);
       const s = await p.evaluate(m => { const e = document.querySelector(m), er = e.getBoundingClientRect(), b = e.querySelector('.sheet-bar'), br = b.getBoundingClientRect(), c = e.querySelector('.sheet-close'), cr = c.getBoundingClientRect();
         const hit = document.elementFromPoint(cr.left + cr.width / 2, cr.top + cr.height / 2);
         return { scrolled: e.scrollTop, topGap: Math.round((br.top - er.top) * 10) / 10, hit: hit === c, cls: e.classList.contains('is-scrolled'), bg: getComputedStyle(b).backgroundColor, ax: e.classList.contains('ax-sheet') }; }, MODAL);
@@ -187,7 +193,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     };
     await stays('Help', () => p.evaluate(() => openHelp()));
     await stays('About from the Library', () => p.evaluate(() => openExerciseSheet('barbell-back-squat', null, true)));
-    await p.evaluate(() => openExerciseSheet('barbell-back-squat', null, true)); await p.waitForTimeout(350);
+    await p.evaluate(() => openExerciseSheet('barbell-back-squat', null, true)); await settle(p);
     const top = await p.evaluate(m => { const b = document.querySelector(m + ' > .sheet-bar'); return { bg: getComputedStyle(b).backgroundColor, cls: document.querySelector(m).classList.contains('is-scrolled'), over: (() => { const h = document.querySelector(m + ' .ax-hero'), hr = h.getBoundingClientRect(), mr = document.querySelector(m).getBoundingClientRect(); return Math.round((hr.top - mr.top) * 10) / 10; })() }; }, MODAL);
     t.check('About at the top: the row lies over the green with no fill of its own, the green starts at the sheet\'s first pixel', top.bg === 'rgba(0, 0, 0, 0)' && !top.cls && Math.abs(top.over) <= 1, JSON.stringify(top));
     await p.evaluate(() => closeHistorySheet());
@@ -204,24 +210,24 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
         m.dispatchEvent(new TouchEvent(type, { touches: type === 'touchend' ? [] : [tc], targetTouches: type === 'touchend' ? [] : [tc], changedTouches: [tc], bubbles: true, cancelable: true })); };
       const y0 = r.top + y0off; mk('touchstart', y0); mk('touchmove', y0 + 20); mk('touchmove', y0 + dy); mk('touchend', y0 + dy);
     }, [y0off, dy]);
-    await p.evaluate(() => openAccount()); await p.waitForTimeout(250);
-    await p.click(`${MODAL} .sheet-close`); await p.waitForTimeout(250);
+    await p.evaluate(() => openAccount()); await settle(p);
+    await p.click(`${MODAL} .sheet-close`); await H.until(p, () => !document.getElementById('hist-overlay').classList.contains('visible'), 2000); await settle(p);
     t.check('Close closes the sheet', !(await sheetOn(p)));
-    await p.evaluate(() => openAccount()); await p.waitForTimeout(250);
-    await swipe(20, 160); await p.waitForTimeout(500);
+    await p.evaluate(() => openAccount()); await settle(p);
+    await swipe(20, 160); await H.until(p, () => !document.getElementById('hist-overlay').classList.contains('visible'), 2000); await settle(p);
     t.check('a swipe down from the handle closes the sheet', !(await sheetOn(p)));
-    await p.evaluate(() => openAccount()); await p.waitForTimeout(250);
-    await p.mouse.click(187, 40); await p.waitForTimeout(250);
+    await p.evaluate(() => openAccount()); await settle(p);
+    await p.mouse.click(187, 40); await H.until(p, () => !document.getElementById('hist-overlay').classList.contains('visible'), 2000); await settle(p);
     t.check('a tap above the sheet closes it', !(await sheetOn(p)));
-    await p.evaluate(() => openAccount()); await p.waitForTimeout(250);
-    await p.evaluate(() => history.back()); await p.waitForTimeout(350);
+    await p.evaluate(() => openAccount()); await settle(p);
+    await p.evaluate(() => history.back()); await H.until(p, () => !document.getElementById('hist-overlay').classList.contains('visible'), 2000); await settle(p);
     t.check('the phone\'s Back closes it', !(await sheetOn(p)));
     // scrolled Help: the swipe from the row closes it, from the middle of the page it scrolls and the sheet stays
-    await p.evaluate(() => openHelp()); await p.waitForTimeout(350);
-    await p.evaluate(m => { document.querySelector(m).scrollTop = 500; }, MODAL); await p.waitForTimeout(150);
-    await swipe(300, 160); await p.waitForTimeout(450);
+    await p.evaluate(() => openHelp()); await settle(p);
+    await p.evaluate(m => { document.querySelector(m).scrollTop = 500; }, MODAL); await settle(p);
+    await swipe(300, 160); await H.until(p, () => !document.getElementById('hist-overlay').classList.contains('visible'), 300); await settle(p);   // expected to stay open: a short look
     t.check('scrolled, a swipe that starts mid-page is a scroll: the sheet stays', await sheetOn(p));
-    await swipe(24, 160); await p.waitForTimeout(500);
+    await swipe(24, 160); await H.until(p, () => !document.getElementById('hist-overlay').classList.contains('visible'), 2000); await settle(p);
     t.check('scrolled, a swipe that starts on the top row closes it', !(await sheetOn(p)));
     t.check('no page errors (closing)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
@@ -232,14 +238,14 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     const tag = dark ? 'dark' : 'light';
     const { ctx, p } = await setup({ fonts: false, dark });
     const started = () => p.evaluate(() => { const t = loadTimer('1'); return !!(t && (t.sessionStart || t.running)); });
-    await p.evaluate(() => beginSession('1')); await p.waitForTimeout(300);
+    await p.evaluate(() => beginSession('1')); await settle(p);
     const sk = await p.evaluate(() => JSON.parse(localStorage.getItem(readinessKey('1')) || 'null'));
     t.check(`check-in ${tag}: Start with no answers starts the clock and stores a skipped check`, await started() && sk && sk.skipped === true, JSON.stringify(sk));
-    await p.evaluate(() => { resetDay('1'); }); await p.waitForTimeout(200);
-    await p.evaluate(() => { pickReadiness('1', 'sleep', 3); pickReadiness('1', 'energy', 2); pickReadiness('1', 'soreness', 4); pickPain('1', false); }); await p.waitForTimeout(250);
+    await p.evaluate(() => { resetDay('1'); }); await settle(p);
+    await p.evaluate(() => { pickReadiness('1', 'sleep', 3); pickReadiness('1', 'energy', 2); pickReadiness('1', 'soreness', 4); pickPain('1', false); }); await settle(p);
     const sel = await p.evaluate(() => ({ on: document.querySelectorAll('#day-view .rdy-dot.on').length, r: JSON.parse(localStorage.getItem(readinessKey('1')) || 'null') }));
     t.check(`check-in ${tag}: with the pain answer the check-in is stored at once`, sel.r && !sel.r.skipped && sel.r.sleep === 3 && sel.r.soreness === 4, JSON.stringify(sel));
-    await p.evaluate(() => beginSession('1')); await p.waitForTimeout(300);
+    await p.evaluate(() => beginSession('1')); await settle(p);
     const b = await p.evaluate(() => JSON.parse(localStorage.getItem(readinessKey('1')) || 'null'));
     t.check(`check-in ${tag}: Start keeps the three answers and starts the clock`, await started() && b && !b.skipped && b.sleep === 3 && b.energy === 2 && b.soreness === 4, JSON.stringify(b));
     t.check(`check-in ${tag}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
@@ -250,11 +256,11 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
   {
     const { ctx, p } = await setup({ fonts: false });
     // a report still waiting for signal: a calm line above Sign out (stage 8: a tinted card with a cloud, no clay)
-    await p.evaluate(() => { localStorage.setItem(outboxKey(), JSON.stringify([{ day: '1', finish: 1 }])); openAccount(); }); await p.waitForTimeout(250);
+    await p.evaluate(() => { localStorage.setItem(outboxKey(), JSON.stringify([{ day: '1', finish: 1 }])); openAccount(); }); await settle(p);
     const wt = await p.evaluate(() => { const w = document.querySelector('#hist-overlay .acct-wait'), so = document.getElementById('acct-signout'); if (!w) return null; const cs = getComputedStyle(w);
       return { text: w.textContent.slice(0, 40), colour: cs.color, bg: cs.backgroundColor, above: w.getBoundingClientRect().bottom <= so.getBoundingClientRect().top + 1 }; });
     t.check('Account: a waiting report is said above Sign out, in ink on a calm tint (no clay)', wt && /session report is/i.test(wt.text) && wt.colour === 'rgb(23, 23, 28)' && wt.bg !== 'rgba(0, 0, 0, 0)' && wt.above, JSON.stringify(wt));
-    await p.evaluate(() => { localStorage.removeItem(outboxKey()); openAccount(); closeHistorySheet(); openAccount(); }); await p.waitForTimeout(250);
+    await p.evaluate(() => { localStorage.removeItem(outboxKey()); openAccount(); closeHistorySheet(); openAccount(); }); await settle(p);
     const a = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'), sub = m.querySelector('.ac-sub'), seg = m.querySelectorAll('.acct-seg[aria-label="Theme"] button'), rows = [...m.querySelectorAll('.hrow')];
       return { eyebrow: m.querySelector('.ac-k').textContent, title: m.querySelector('.ac-name').textContent, subFont: getComputedStyle(sub).fontFamily, sub: sub.textContent,
         seg: [...seg].map(b => b.textContent + ':' + b.getAttribute('aria-pressed')), rows: rows.map(r => r.textContent.replace(/\s+/g, ' ').trim()), arrows: rows.map(r => !!r.querySelector('.hrow-a')), icons: rows.map(r => !!r.querySelector('.hrow-ic svg')),
@@ -269,29 +275,29 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     t.check('Account: Privacy is the notice, in a new tab', a.privacy === '/privacy.html|_blank', a.privacy);
     t.check('Account: Sign out is quiet red text, apart at the bottom (no box)', a.signout.text === 'Sign out' && a.signout.colour === 'rgb(217, 45, 32)' && a.signout.bg === 'rgba(0, 0, 0, 0)' && a.signout.border === '0px', JSON.stringify(a.signout));
     // Theme
-    await p.click('.acct-seg button[data-theme="dark"]'); await p.waitForTimeout(250);
+    await p.click('.acct-seg button[data-theme="dark"]'); await settle(p);
     const chosen = () => p.evaluate(() => { const e = document.querySelector('.acct-seg[aria-label="Theme"] button[aria-pressed="true"]'), cs = getComputedStyle(e), tr = getComputedStyle(document.querySelector('.acct-seg[aria-label="Theme"] button[aria-pressed="false"]'));
       return { img: cs.backgroundImage.slice(0, 15), colour: cs.color, other: tr.backgroundColor, h: Math.round(e.getBoundingClientRect().height), track: getComputedStyle(document.querySelector('.acct-seg[aria-label="Theme"]')).borderTopLeftRadius }; });
     let th = await p.evaluate(() => ({ dark: document.body.hasAttribute('data-dark'), pressed: [...document.querySelectorAll('.acct-seg[aria-label="Theme"] button')].map(b => b.getAttribute('aria-pressed')).join(), stored: localStorage.getItem('dark_mode') }));
     th = Object.assign(th, await chosen());
     t.check('Theme: Dark turns the app dark (stored), Dark is the pressed button, in the black fill (white words) on its pill track', th.dark && th.pressed === 'false,true' && th.stored === '1' && th.img === 'none' && th.colour === 'rgb(23, 23, 28)' && th.other === 'rgba(0, 0, 0, 0)' && th.h >= 44 && th.track === '999px', JSON.stringify(th));
-    await p.click('.acct-seg button[data-theme="light"]'); await p.waitForTimeout(250);
+    await p.click('.acct-seg button[data-theme="light"]'); await settle(p);
     th = await p.evaluate(() => ({ dark: document.body.hasAttribute('data-dark'), pressed: [...document.querySelectorAll('.acct-seg[aria-label="Theme"] button')].map(b => b.getAttribute('aria-pressed')).join() }));
     th = Object.assign(th, await chosen());
     t.check('Theme: Light turns it back, Light is the pressed button, filled green', !th.dark && th.pressed === 'true,false' && th.img === 'none', JSON.stringify(th));
     // Help
-    await p.click('#acct-help'); await p.waitForTimeout(300);
+    await p.click('#acct-help'); await settle(p);
     t.check('How the app works opens the guide (cards, none open), with ‹ Back', /how the app works/i.test(await title(p)) && (await p.evaluate(() => document.querySelectorAll('#hist-overlay .help-list .note-card').length)) >= 10 && (await row(p)).back !== null);
-    await p.click(`${MODAL} .sheet-back`); await p.waitForTimeout(250);
+    await p.click(`${MODAL} .sheet-back`); await settle(p);
     // Sign out: two taps; the first arms (and says so), it disarms by itself
-    await p.click('#acct-signout'); await p.waitForTimeout(150);
+    await p.click('#acct-signout'); await settle(p);
     let so = await p.evaluate(() => { const b = document.getElementById('acct-signout'); return { text: b.textContent, armed: b.classList.contains('armed'), bg: getComputedStyle(b).backgroundColor, colour: getComputedStyle(b).color, h: Math.round(b.getBoundingClientRect().height) }; });
     t.check('Sign out: the first tap arms it ("Tap again to sign out", a clay fill, white words, 44 px)', so.text === 'Tap again to sign out' && so.armed && so.bg === 'rgb(217, 45, 32)' && so.colour === WHITE && so.h >= 44, JSON.stringify(so));
-    await p.waitForTimeout(4300);
+    await H.until(p, () => { const b = document.getElementById('acct-signout'); return b.textContent === 'Sign out' && !b.classList.contains('armed'); }, 4600);   // the app's own 4 s disarm timer
     so = await p.evaluate(() => { const b = document.getElementById('acct-signout'); return { text: b.textContent, armed: b.classList.contains('armed') }; });
     t.check('Sign out: untouched, it disarms after 4 s (nothing signed out)', so.text === 'Sign out' && !so.armed, JSON.stringify(so));
-    await p.click('#acct-signout'); await p.waitForTimeout(150);
-    await p.click('#acct-signout'); await p.waitForTimeout(250);
+    await p.click('#acct-signout'); await settle(p);
+    await p.click('#acct-signout'); await settle(p);
     so = await p.evaluate(() => { const b = document.getElementById('acct-signout'); return b ? { text: b.textContent, dis: b.disabled } : { gone: true }; });
     t.check('Sign out: the second tap starts the safe sign-out ("Saving, then signing out…")', so.gone || (/signing out/i.test(so.text) && so.dis), JSON.stringify(so));
     await ctx.close();
@@ -302,9 +308,9 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     const tag = `${w}${dark ? ' dark' : ''}${offered ? ' with Install' : ''}`;
     const { ctx, p } = await setup({ w, h, dark, fonts: FONTS });
     if (offered) await p.evaluate(() => { const e = new Event('beforeinstallprompt', { cancelable: true }); e.prompt = () => {}; e.userChoice = Promise.resolve({ outcome: 'dismissed' }); window.dispatchEvent(e); });
-    await p.evaluate(() => goTo('home')); await p.waitForTimeout(150);
-    await p.evaluate(() => openAccount()); await p.waitForTimeout(250);
-    await p.click('#acct-install'); await p.waitForTimeout(700);
+    await p.evaluate(() => goTo('home')); await settle(p);
+    await p.evaluate(() => openAccount()); await settle(p);
+    await p.click('#acct-install'); await H.until(p, () => !!document.querySelector('.a2hs-toast'), 2000); await settle(p);
     const c = await p.evaluate(() => { const e = document.querySelector('.a2hs-toast'); if (!e) return null; const r = e.getBoundingClientRect(), cs = getComputedStyle(e), ic = e.querySelector('.a2hs-toast-icon'), btns = [...e.querySelectorAll('button')], pr = e.querySelector('button.primary'), dm = e.querySelector('[data-a2hs-dismiss]');
       return { sheetClosed: !document.getElementById('hist-overlay').classList.contains('visible'), left: Math.round(r.left), w: Math.round(r.width), bottom: Math.round(innerHeight - r.bottom), radius: cs.borderTopLeftRadius + ' ' + cs.borderBottomLeftRadius, bg: cs.backgroundColor,
         icon: getComputedStyle(ic).backgroundImage, iconW: Math.round(ic.getBoundingClientRect().width), words: e.querySelector('.a2hs-toast-body strong').textContent, how: e.querySelector('.a2hs-toast-body span').textContent.slice(0, 40),
@@ -318,7 +324,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
         c.btn.every(b => b.h >= 44) && c.btn.some(b => b.t === 'Not now') && c.dismissBg === 'rgba(0, 0, 0, 0)' && (offered ? c.btn.some(b => b.t === 'Install') && c.primBg === (dark ? MARK_DARK : GREEN) : !c.btn.some(b => b.t === 'Install')), JSON.stringify(c.btn));
       t.check(`install offer ${tag}: no sideways scroll`, c.over <= 0, c.over);
       await shot(p, `install-offer-${w}x${h}${dark ? '-dark' : ''}${offered ? '-install' : ''}`);
-      await p.click('.a2hs-toast [data-a2hs-dismiss]'); await p.waitForTimeout(500);
+      await p.click('.a2hs-toast [data-a2hs-dismiss]'); await H.until(p, () => !document.querySelector('.a2hs-toast'), 2000);
       const d = await p.evaluate(() => ({ gone: !document.querySelector('.a2hs-toast'), key: localStorage.getItem('a2hs_dismissed_v1') }));
       t.check(`install offer ${tag}: Not now dismisses it for good (the same key as before)`, d.gone && d.key === '1', JSON.stringify(d));
     }
@@ -330,8 +336,8 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
   for (const [w, h, dark] of [[375, 667, false], [320, 568, false], [390, 844, true]]) {
     const tag = `${w}${dark ? ' dark' : ''}`;
     const { ctx, p } = await setup({ w, h, dark, fonts: FONTS });
-    await p.evaluate(() => openHelp()); await p.waitForTimeout(350);
-    await p.evaluate(() => aaToast("The session clock isn't running.", { action: 'Start', ms: 20000, run: () => { window.__ran = 1; } })); await p.waitForTimeout(300);
+    await p.evaluate(() => openHelp()); await settle(p);
+    await p.evaluate(() => aaToast("The session clock isn't running.", { action: 'Start', ms: 20000, run: () => { window.__ran = 1; } })); await settle(p);
     const n = await p.evaluate(() => { const e = document.getElementById('aaToast'), r = e.getBoundingClientRect(), cs = getComputedStyle(e), ov = document.getElementById('hist-overlay'), go = e.querySelector('.aa-toast-go'), x = e.querySelector('.aa-toast-x');
       const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), hitGo = document.elementFromPoint(go.getBoundingClientRect().left + 10, go.getBoundingClientRect().top + 10);
       return { z: +cs.zIndex, sheetZ: +getComputedStyle(ov).zIndex, sheetOpen: ov.classList.contains('visible'), cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2), w: innerWidth, h: innerHeight, inside: r.left >= 0 && r.right <= innerWidth,
@@ -343,17 +349,17 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     t.check(`note box ${tag}: the app's bar colour, white words, 20 px corners; Start and Not now are quiet text buttons; both 44 px`,
       n.bg === 'none' && n.colour === WHITE && n.radius === '20px' && n.goBg === 'none' && n.xBg === 'rgba(0, 0, 0, 0)' && n.goH >= 44 && n.xH >= 44 && n.btns === 'Start|Not now', JSON.stringify(n));
     await shot(p, `note-box-over-sheet-${w}x${h}${dark ? '-dark' : ''}`);
-    await p.click('#aaToast .aa-toast-go'); await p.waitForTimeout(250);
+    await p.click('#aaToast .aa-toast-go'); await settle(p);
     const ran = await p.evaluate(() => ({ ran: window.__ran === 1, hidden: document.getElementById('aaToast').hidden, sheet: document.getElementById('hist-overlay').classList.contains('visible') }));
     t.check(`note box ${tag}: Start runs its action, hides the box, leaves the sheet open`, ran.ran && ran.hidden && ran.sheet, JSON.stringify(ran));
     // a lone Got it is the light-ring button; a kicker is a mint-dot eyebrow
-    await p.evaluate(() => aaToast('No weight saved on that set. Type it in the kg box.', { kicker: 'Heads up' })); await p.waitForTimeout(200);
+    await p.evaluate(() => aaToast('No weight saved on that set. Type it in the kg box.', { kicker: 'Heads up' })); await settle(p);
     const k = await p.evaluate(() => { const e = document.getElementById('aaToast'), kk = e.querySelector('.aa-toast-k'), x = e.querySelector('.aa-toast-x'), dot = kk && getComputedStyle(kk, '::before');
       return { kicker: kk && kk.textContent, caps: kk && getComputedStyle(kk).textTransform, mono: kk && getComputedStyle(kk).fontFamily, dot: dot && dot.backgroundColor, xBg: getComputedStyle(x).backgroundImage.slice(0, 15), text: e.querySelector('.aa-toast-t').textContent, btn: x.textContent, order: [...e.children].map(c => c.className).join() }; });
     t.check(`note box ${tag}: a note with a kicker: a sentence-case line over the words (no dot), a lone Got it as a white pill`, k.kicker === 'Heads up' && k.caps === 'none' && /Barlow/.test(k.mono) && (!k.dot || k.dot === 'rgba(0, 0, 0, 0)') && k.xBg === 'none' && k.btn === 'Got it' && /^aa-toast-k,aa-toast-t,/.test(k.order), JSON.stringify(k));
     await p.evaluate(() => hideAaToast());
     // and with no kicker nothing is drawn for it
-    await p.evaluate(() => aaToast('One more.')); await p.waitForTimeout(100);
+    await p.evaluate(() => aaToast('One more.')); await settle(p);
     t.check(`note box ${tag}: no kicker, no eyebrow`, await p.evaluate(() => !document.querySelector('#aaToast .aa-toast-k')));
     await p.evaluate(() => hideAaToast());
     t.check(`note box ${tag}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
@@ -397,7 +403,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     t.check(`banner ${tag}: no sideways scroll`, f && f.over <= 0 && o && o.over <= 0, f && f.over);
     await p.evaluate(() => paintPlanOffline('offline'));
     await shot(p, `home-filed-day-card-${w}x${h}${dark ? '-dark' : ''}`);
-    await p.click('#home-unfinished-wrap .uf-send'); await p.waitForTimeout(200);
+    await p.click('#home-unfinished-wrap .uf-send'); await settle(p);
     t.check(`banner ${tag}: OK clears the card, as before`, await p.evaluate(() => !document.querySelector('.uf-card') && !localStorage.getItem(ATHLETE_ID + '_autofiled')));
     t.check(`banner ${tag}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
@@ -406,7 +412,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
   // ── 10. A wide screen: the sheet is a centred dialog, the row is there, the dim covers the whole window ──
   {
     const { ctx, p } = await setup({ w: 1280, h: 800, fonts: FONTS });
-    await p.evaluate(() => openAccount()); await p.waitForTimeout(300);
+    await p.evaluate(() => openAccount()); await settle(p);
     const wd = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'), r = ov.getBoundingClientRect(), m = ov.querySelector('.readiness-modal'), mr = m.getBoundingClientRect(), cs = getComputedStyle(ov), bar = m.querySelector('.sheet-bar');
       return { ov: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], w: innerWidth, h: innerHeight, dim: cs.backgroundColor, mw: Math.round(mr.width), centred: Math.abs((mr.left + mr.right) / 2 - innerWidth / 2) <= 2, radius: getComputedStyle(m).borderTopLeftRadius + ' ' + getComputedStyle(m).borderBottomLeftRadius,
         handle: getComputedStyle(bar, '::before').display, bar: !!bar }; });
@@ -415,9 +421,9 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     const r = await row(p);
     t.check('1280: Close is top right of the dialog, 44 px', r.close && r.close.gapR <= 24 && r.close.h >= 44, JSON.stringify(r.close));
     await shot(p, 'sheet-account-1280x800');
-    await p.mouse.click(60, 400); await p.waitForTimeout(250);
+    await p.mouse.click(60, 400); await H.until(p, () => !document.getElementById('hist-overlay').classList.contains('visible'), 2000); await settle(p);
     t.check('1280: a tap on the dim outside the column closes the sheet', !(await sheetOn(p)));
-    await p.evaluate(() => openHelp()); await p.waitForTimeout(300);
+    await p.evaluate(() => openHelp()); await settle(p);
     await shot(p, 'sheet-help-1280x800');
     await p.evaluate(() => closeHistorySheet());
     t.check('1280: no page errors', p.errs.length === 0, p.errs.join(' | '));

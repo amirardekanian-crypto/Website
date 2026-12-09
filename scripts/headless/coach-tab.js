@@ -49,7 +49,10 @@ const OVERLAP = `(() => {
 })()`;
 
 const sideways = p => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-const goCoach = async p => { await p.evaluate(() => { window.scrollTo(0, 0); goTo('notes'); }); await p.waitForTimeout(600); };
+const goCoach = async p => { await p.evaluate(() => { window.scrollTo(0, 0); goTo('notes'); });
+  await H.until(p, () => document.getElementById('screen-notes').classList.contains('active') && !!document.getElementById('coach-who'), 3000); await H.settle(p); };
+// The app's Inbox has answered (get_inbox from the stub; the news file is stubbed in place) and the thread can be drawn from it.
+const booted = p => H.until(p, () => (_inboxAt > 0 || _inboxMissing) && !_inboxBusy && Array.isArray(NEWS), 4000);
 const dotOn = p => p.evaluate(() => !!document.querySelector('#global-tabs .nav-item[data-tab="notes"] .nav-dot'));
 const open = (browser, o = {}) => H.openProgram(browser, Object.assign({ prog: prog(), stub: { inbox: { rows: [] }, answerBook: [] } }, o, { init: NEWS([]) + (o.init || '') }));
 const SEEN = (keys) => `try { localStorage.setItem('aa.coach.seen', ${JSON.stringify(JSON.stringify({ [H.ID]: { seen: keys, open: [] } }))}); } catch (e) {}`;
@@ -82,7 +85,7 @@ const SEEN = (keys) => `try { localStorage.setItem('aa.coach.seen', ${JSON.strin
     const { ctx, p } = await open(browser);
     await ctx.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
     await goCoach(p);
-    await p.click('#coach-who'); await p.waitForTimeout(250);
+    await p.click('#coach-who'); await H.until(p, () => !document.getElementById('coach-wa').hidden, 1000);
     const o = await p.evaluate(() => {
       const c = document.getElementById('coach-wa'), a = c.querySelector('a.ck-wa-go'), cp = c.querySelector('.ck-wa-cp'), want = coachWhatsAppUrl();
       return { shown: !c.hidden, expanded: document.getElementById('coach-who').getAttribute('aria-expanded'), href: a.getAttribute('href'), want, target: a.target, rel: a.rel, label: a.innerText.trim(), cp: cp.innerText.trim(), cpTag: cp.tagName,
@@ -93,16 +96,16 @@ const SEEN = (keys) => `try { localStorage.setItem('aa.coach.seen', ${JSON.strin
       o.title === 'Questions, swaps, anything that hurts' && o.line === 'Form videos welcome. I answer on WhatsApp, not in the app.' && o.href === o.want && o.target === '_blank' && /noopener/.test(o.rel) && /Open WhatsApp/.test(o.label) && o.cp === 'Copy number' && o.cpTag === 'BUTTON' && o.anchors === 1, JSON.stringify(o));
     t.check('the message the link pre-fills still says who is writing and where (name, cycle, week)', /^Hi Amir, it's Alex \(.+, week \d+\)\. $/.test(decodeURIComponent(o.href.split('?text=')[1])), o.href);
     t.check('the number is not printed on the card (it is only copied)', !/\d{4}\s?\d{3}/.test(o.text) && o.text.indexOf('+44') < 0, o.text);
-    await p.click('.ck-wa-cp'); await p.waitForTimeout(500);
+    await p.click('.ck-wa-cp'); await H.until(p, () => { const el = document.getElementById('aaToast'); return el && !el.hidden; }, 2000);
     const toast = await p.evaluate(() => { const el = document.getElementById('aaToast'); return !el || el.hidden ? null : (el.querySelector('.aa-toast-t') || {}).textContent; });
     t.check('Copy number says "Number copied"', toast === 'Number copied', String(toast));
     const clip = await p.evaluate(() => navigator.clipboard.readText().catch(() => null));
     t.check('…and the clipboard holds COACH_WHATSAPP_SHOWN', clip === null || clip === '+44 7435 363461', String(clip));
-    await p.click('#coach-who'); await p.waitForTimeout(200);
+    await p.click('#coach-who'); await H.until(p, () => document.getElementById('coach-wa').hidden, 1000);
     t.check('a second tap on the header shuts it again', await p.evaluate(() => document.getElementById('coach-wa').hidden));
     // the pull-down, by wheel (the touch drag is the same toggleCoachWa(true))
     await p.evaluate(() => window.scrollTo(0, 0));
-    await p.mouse.move(150, 300); await p.mouse.wheel(0, -120); await p.waitForTimeout(250);
+    await p.mouse.move(150, 300); await p.mouse.wheel(0, -120); await H.until(p, () => !document.getElementById('coach-wa').hidden, 1000);
     t.check('pulling the thread down at the top (the wheel up) shows the card', await p.evaluate(() => !document.getElementById('coach-wa').hidden));
     t.check('no page errors (card)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
@@ -122,7 +125,7 @@ const SEEN = (keys) => `try { localStorage.setItem('aa.coach.seen', ${JSON.strin
   // ── 4. the thread: this week's note, a line, an answer, the plan, the news, in black bubbles ──
   {
     const { ctx, p } = await open(browser, { stub: { inbox: { rows: [AM] }, answerBook: BOOK }, init: NEWS(NEWS_ONE) });
-    await p.waitForTimeout(900); await goCoach(p); await p.waitForTimeout(500);
+    await booted(p); await goCoach(p);
     const th = await p.evaluate(() => {
       const th = document.getElementById('coach-thread'), bs = [...th.querySelectorAll('.ck-b')], cs = bs[0] ? getComputedStyle(bs[0]) : null;
       const wn = th.querySelector('.week-note-b'), an = [...th.querySelectorAll('button.ck-b')].find(b => /Every fifth week/.test(b.textContent));
@@ -135,10 +138,10 @@ const SEEN = (keys) => `try { localStorage.setItem('aa.coach.seen', ${JSON.strin
     t.check('a Mailbag answer: "You asked: <question>" on my side, his words in a bubble tagged "Answered for the crew"', th.asked.some(x => x === 'You asked: How often should I deload?') && /Every fifth week, or sooner if your sleep is bad\./.test(th.answer || '') && /Answered for the crew/.test(th.answer || ''), JSON.stringify([th.asked, th.answer]));
     t.check('the one news line is last: "What\'s new · 1 thing"', /What's new · 1 thing/.test((th.news || '').replace(/\s+/g, ' ')) && th.last === 'ck-news', JSON.stringify([th.news, th.last]));
     t.check('days stand between the bubbles (Today, Yesterday or a weekday)', th.days.length >= 1 && th.days.every(d => /^(Today|Yesterday|[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2})$/.test(d)), th.days.join(','));
-    await p.evaluate(() => [...document.querySelectorAll('#coach-thread button.ck-b')].find(b => /Every fifth week/.test(b.textContent)).click()); await p.waitForTimeout(700);
+    await p.evaluate(() => [...document.querySelectorAll('#coach-thread button.ck-b')].find(b => /Every fifth week/.test(b.textContent)).click()); await H.until(p, () => document.getElementById('hist-overlay').classList.contains('visible') && !!document.querySelector('#hist-overlay .ab-i'), 3000);
     t.check('the answer\'s bubble opens the Answer Book on that answer', await p.evaluate(() => { const o = document.getElementById('hist-overlay'); const i = o.querySelector('.ab-i'); return o.classList.contains('visible') && !!i && /deload/.test(i.querySelector('.ab-q').textContent); }));
-    await p.evaluate(() => closeHistorySheet()); await p.waitForTimeout(200);
-    await p.evaluate(() => document.querySelector('#coach-thread .ck-news').click()); await p.waitForTimeout(400);
+    await p.evaluate(() => closeHistorySheet()); await H.settle(p);
+    await p.evaluate(() => document.querySelector('#coach-thread .ck-news').click()); await H.until(p, () => document.getElementById('hist-overlay').classList.contains('visible') && !!document.querySelector('#hist-overlay .news-h'), 2000);
     t.check('the news line opens the sheet "What\'s new in the app" with every entry', await p.evaluate(() => { const o = document.getElementById('hist-overlay'); return o.classList.contains('visible') && o.querySelector('.readiness-title').textContent === "What's new in the app" && o.querySelectorAll('.news-h').length === 1; }));
     t.check('no page errors (thread)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
@@ -147,14 +150,14 @@ const SEEN = (keys) => `try { localStorage.setItem('aa.coach.seen', ${JSON.strin
   // ── 5. the plan changing: one line for seven days, opens the plan ──
   {
     const { ctx, p } = await open(browser, { init: `try { localStorage.setItem('aa.coach.seen', ${JSON.stringify(JSON.stringify({ [H.ID]: { seen: [], open: [], rm: '12345', cy: H.fixture().currentCycleIndex } }))}); } catch (e) {}` });
-    await p.waitForTimeout(600); await goCoach(p);
+    await booted(p); await goCoach(p);
     const pl = await p.evaluate(() => { const b = [...document.querySelectorAll('#coach-thread button.ck-b')].find(x => /I updated your plan/.test(x.textContent)); return b ? b.innerText.replace(/\s+/g, ' ').trim() : null; });
     t.check('a plan that changed inside the same cycle: one bubble, "I updated your plan." with "See what changed and why"', pl === 'I updated your plan. See what changed and why', String(pl));
-    await p.evaluate(() => [...document.querySelectorAll('#coach-thread button.ck-b')].find(x => /I updated your plan/.test(x.textContent)).click()); await p.waitForTimeout(700);
+    await p.evaluate(() => [...document.querySelectorAll('#coach-thread button.ck-b')].find(x => /I updated your plan/.test(x.textContent)).click()); await H.until(p, () => document.querySelector('.screen.active').id === 'screen-plan', 3000);
     t.check('…it opens Progress at the Game Plan', await p.evaluate(() => document.querySelector('.screen.active').id) === 'screen-plan');
     await ctx.close();
     const f = await open(browser);
-    await f.p.waitForTimeout(600); await goCoach(f.p);
+    await booted(f.p); await goCoach(f.p);
     t.check('a phone that never saw the plan only learns it: no plan bubble', !(await f.p.evaluate(() => [...document.querySelectorAll('#coach-thread .ck-b')].some(x => /I updated your plan/.test(x.textContent)))));
     await f.ctx.close();
   }
@@ -162,7 +165,7 @@ const SEEN = (keys) => `try { localStorage.setItem('aa.coach.seen', ${JSON.strin
   // ── 6. the playbook: a line each with its object, summary, when; a clay dot until opened; a tap opens the sheet and the dot goes ──
   {
     const { ctx, p } = await open(browser, { init: SEEN([]) });
-    await p.waitForTimeout(500); await goCoach(p);
+    await booted(p); await goCoach(p);
     const o = await p.evaluate(() => {
       const rows = [...document.querySelectorAll('#screen-notes .ck-pb')];
       return { title: (document.querySelector('#screen-notes .ck-h') || {}).textContent, n: rows.length, h: rows.map(r => Math.round(r.getBoundingClientRect().height)), names: rows.map(r => r.querySelector('.ck-pt b').textContent), sums: rows.map(r => (r.querySelector('.ck-pt span') || {}).textContent || ''),
@@ -171,11 +174,11 @@ const SEEN = (keys) => `try { localStorage.setItem('aa.coach.seen', ${JSON.strin
     t.check('"Amir\'s playbook", one 44 px line per note, each a button with its object', o.title === "Amir's playbook" && o.n === 2 && o.h.every(x => x >= 44) && o.objs.every(Boolean) && o.tags.every(x => x === 'BUTTON') && o.ids.join() === 'cn-h-0,cn-h-1', JSON.stringify(o));
     t.check('…a note shows its one-line summary (the written one, or the first sentence) and its "Shows at the start of a month" line', o.sums[0] === 'Eight hours the two nights before you play.' && o.sums[1] === 'Eat what you have eaten before.' && o.when[0] === 'Shows at the start of a month' && o.when[1] === '', JSON.stringify([o.sums, o.when]));
     t.check('…a note not opened has a dot', o.dots.every(Boolean), JSON.stringify(o.dots));
-    await p.click('#cn-h-0'); await p.waitForTimeout(400);
+    await p.click('#cn-h-0'); await H.until(p, () => document.getElementById('hist-overlay').classList.contains('visible'), 2000);
     const sh = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'); return { on: ov.classList.contains('visible'), eyebrow: (ov.querySelector('.readiness-eyebrow') || {}).textContent, title: (ov.querySelector('.readiness-title') || {}).textContent, bold: !!ov.querySelector('.cn-body strong'), li: ov.querySelectorAll('.cn-body li').length, dot0: !!document.querySelector('#cn-h-0 .ck-dot'), dot1: !!document.querySelector('#cn-h-1 .ck-dot') }; });
     t.check('a tap opens the note in the sheet: "From Amir · 12 Oct", its title, its words with bold and list kept', sh.on && sh.eyebrow === 'From Amir · 12 Oct' && sh.title === 'Sleep before the tournament' && sh.bold && sh.li === 2, JSON.stringify(sh));
     t.check('…opened, its dot goes and the other keeps its own', !sh.dot0 && sh.dot1, JSON.stringify([sh.dot0, sh.dot1]));
-    await p.evaluate(() => closeHistorySheet()); await p.waitForTimeout(200);
+    await p.evaluate(() => closeHistorySheet()); await H.settle(p);
     await p.evaluate(() => { renderNotes(); });
     t.check('…and it stays gone after the tab draws again', await p.evaluate(() => !document.querySelector('#cn-h-0 .ck-dot') && !!document.querySelector('#cn-h-1 .ck-dot')));
     t.check('no page errors (playbook)', p.errs.length === 0, p.errs.join(' | '));
@@ -198,10 +201,10 @@ const SEEN = (keys) => `try { localStorage.setItem('aa.coach.seen', ${JSON.strin
     await goCoach(p);
     const d = await p.evaluate(() => { const r = document.querySelector('#screen-notes .ck-rows .ck-row'), c = getComputedStyle(r); return { onclick: r.getAttribute('onclick'), label: r.querySelector('.ck-rt b').textContent, line: r.querySelector('.ck-rt span').textContent, h: Math.round(r.getBoundingClientRect().height), bg: c.backgroundColor, icon: !!r.querySelector('.ck-ic svg') }; });
     t.check('the row: "How the app works" over "Start here if anything is unclear.", white, 44 px or more, calling openHelp()', d.onclick === 'openHelp()' && d.label === 'How the app works' && d.line === 'Start here if anything is unclear.' && d.h >= 44 && d.bg === WHITE && d.icon, JSON.stringify(d));
-    await p.click('#screen-notes .ck-rows .ck-row'); await p.waitForTimeout(400);
+    await p.click('#screen-notes .ck-rows .ck-row'); await H.until(p, () => document.getElementById('hist-overlay').classList.contains('visible'), 2000);
     const sheet = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'); return { shown: ov.classList.contains('visible'), title: (ov.querySelector('.readiness-title') || {}).textContent, cards: ov.querySelectorAll('.help-list .note-card').length, screen: document.querySelector('.screen.active').id }; });
     t.check('tapping it opens the help sheet (How the app works, with the guide cards), the Coach tab still behind it', sheet.shown && sheet.title === 'How the app works' && sheet.cards >= 10 && sheet.screen === 'screen-notes', JSON.stringify(sheet));
-    await p.goBack(); await p.waitForTimeout(500);
+    await p.goBack(); await H.until(p, () => !document.getElementById('hist-overlay').classList.contains('visible'), 2000);
     const after = await p.evaluate(() => ({ shown: document.getElementById('hist-overlay').classList.contains('visible'), screen: document.querySelector('.screen.active').id }));
     t.check('Back closes the sheet and leaves the Coach tab', !after.shown && after.screen === 'screen-notes', JSON.stringify(after));
     t.check('no page errors (help)', p.errs.length === 0, p.errs.join(' | '));
@@ -211,7 +214,7 @@ const SEEN = (keys) => `try { localStorage.setItem('aa.coach.seen', ${JSON.strin
   // ── 9. the one Reply: black, last, the same link, never a second one; the thread's last line is not hidden under it ──
   {
     const { ctx, p } = await open(browser, { stub: { inbox: { rows: [AM] }, answerBook: BOOK }, init: NEWS(NEWS_ONE) });
-    await p.waitForTimeout(700); await goCoach(p);
+    await booted(p); await goCoach(p);
     const r = await p.evaluate(() => {
       const a = document.querySelector('#screen-notes .ck-reply'), c = getComputedStyle(a), w = getComputedStyle(a.parentElement);
       return { n: document.querySelectorAll('#screen-notes .ck-reply').length, label: a.innerText.trim(), href: a.getAttribute('href'), want: coachWhatsAppUrl(), bg: c.backgroundColor, fg: c.color, h: Math.round(a.getBoundingClientRect().height), sticky: w.position, target: a.target, rel: a.rel,
@@ -219,7 +222,7 @@ const SEEN = (keys) => `try { localStorage.setItem('aa.coach.seen', ${JSON.strin
     });
     t.check('ONE "Reply on WhatsApp": the same href as coachWhatsAppUrl(), black on white text, 44 px or more, stays at the foot', r.n === 1 && r.label === 'Reply on WhatsApp' && r.href === r.want && r.bg === INK && r.fg === WHITE && r.h >= 44 && r.sticky === 'sticky' && r.target === '_blank' && /noopener/.test(r.rel), JSON.stringify(r));
     t.check('…and sits above the tab bar', r.bottom <= r.navTop, JSON.stringify([r.bottom, r.navTop]));
-    await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(250);
+    await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await H.settle(p);
     t.check('scrolled to the end, the last row is not under the Reply', await p.evaluate(() => { const rs = [...document.querySelectorAll('#screen-notes .ck-rows .ck-row')], l = rs[rs.length - 1].getBoundingClientRect(), a = document.querySelector('#screen-notes .ck-reply').getBoundingClientRect(); return l.bottom <= a.top + 1; }));
     t.check('no page errors (reply)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
@@ -228,23 +231,23 @@ const SEEN = (keys) => `try { localStorage.setItem('aa.coach.seen', ${JSON.strin
   // ── 10. the tab's dot: what this phone has not seen; the first time only records; the tab clears it ──
   {
     const first = await open(browser);
-    await first.p.waitForTimeout(900);
+    await booted(first.p); await H.until(first.p, id => !!JSON.parse(localStorage.getItem('aa.coach.seen') || '{}')[id], 2000, H.ID);
     t.check('a phone with no record of the thread shows no dot (it only records what is there)', !(await dotOn(first.p)));
     t.check('…and what it recorded holds the keys of the thread and the notes', await first.p.evaluate(id => { const r = JSON.parse(localStorage.getItem('aa.coach.seen') || '{}')[id]; return !!r && r.seen.length >= 3 && r.seen.some(k => k.indexOf('wn:') === 0) && r.seen.some(k => k.indexOf('cd:') === 0) && r.open.length === 2; }, H.ID));
     await first.ctx.close();
     const nw = await open(browser, { init: SEEN(['cd:Sleep before the tournament|12 Oct', 'cd:Eating on match days|']) });   // the week note is new to this phone
-    await nw.p.waitForTimeout(900);
+    await booted(nw.p); await H.until(nw.p, () => !!document.querySelector('#global-tabs .nav-item[data-tab="notes"] .nav-dot'), 2000);
     t.check('a new line of Amir\'s (this week\'s note) puts a dot on the Coach tab, and says so to a screen reader', (await dotOn(nw.p)) && (await nw.p.evaluate(() => document.querySelector('#global-tabs .nav-item[data-tab="notes"]').getAttribute('aria-label'))) === 'Coach, something new from Amir');
-    await nw.p.evaluate(() => goTo('notes')); await nw.p.waitForTimeout(500);
+    await nw.p.evaluate(() => goTo('notes')); await H.until(nw.p, () => !document.querySelector('#global-tabs .nav-item[data-tab="notes"] .nav-dot'), 2000);
     t.check('opening the tab clears it', !(await dotOn(nw.p)));
-    await nw.p.evaluate(() => goTo('home')); await nw.p.waitForTimeout(300);
+    await nw.p.evaluate(() => goTo('home')); await H.settle(nw.p);
     t.check('…and it stays clear on the next screen', !(await dotOn(nw.p)));
     await nw.p.evaluate(() => { _inboxNewAnswer = 0; window.__STUB.inbox.rows.push({ k: 'answer', at: new Date().toISOString(), who: 'Amir', amir: true, q: 'A new question?', post: null }); return refreshInbox(); }).catch(() => {});
-    await nw.p.waitForTimeout(500);
+    await H.until(nw.p, () => !!document.querySelector('#global-tabs .nav-item[data-tab="notes"] .nav-dot'), 2000);
     t.check('a new answer from Amir lights it again', await dotOn(nw.p));
     await nw.ctx.close();
     const people = await open(browser, { init: SEEN(['cd:Sleep before the tournament|12 Oct', 'cd:Eating on match days|']), prog: prog({ weekNote: false }) });
-    await people.p.waitForTimeout(900);
+    await booted(people.p);
     t.check('a note already seen and nothing else new: no dot', !(await dotOn(people.p)));
     await people.ctx.close();
   }
@@ -253,7 +256,7 @@ const SEEN = (keys) => `try { localStorage.setItem('aa.coach.seen', ${JSON.strin
   {
     const { ctx, p } = await H.openProgram(browser, { prog: prog(), w: 320, h: 568 });
     await p.evaluate(() => { window.IS_DEMO = true; document.body.classList.add('is-demo'); document.getElementById('demo-banner').hidden = false; renderNotes(); goTo('notes'); window.scrollTo(0, 0); });
-    await p.waitForTimeout(500);
+    await H.until(p, () => document.getElementById('screen-notes').classList.contains('active'), 2000); await H.settle(p);
     const d = await p.evaluate(() => {
       const s = document.querySelector('.screen.active'), bn = document.getElementById('demo-banner').getBoundingClientRect(), under = [], tw = document.createTreeWalker(s, NodeFilter.SHOW_TEXT);
       for (let n; (n = tw.nextNode());) { if (!n.textContent.trim() || !n.parentElement) continue; const cs = getComputedStyle(n.parentElement); if (cs.visibility === 'hidden' || cs.display === 'none') continue;
@@ -273,8 +276,8 @@ const SEEN = (keys) => `try { localStorage.setItem('aa.coach.seen', ${JSON.strin
   for (const [w, h, dark] of [[320, 568, false], [375, 667, false], [390, 844, false], [320, 568, true], [375, 667, true], [390, 844, true]]) {
     const tag = `${w}${dark ? ' dark' : ''}`;
     const { ctx, p } = await open(browser, { w, h, dark, stub: { inbox: { rows: [AM] }, answerBook: BOOK }, init: NEWS(NEWS_ONE) });
-    await p.waitForTimeout(700); await goCoach(p);
-    await p.click('#coach-who'); await p.waitForTimeout(250);
+    await booted(p); await goCoach(p);
+    await p.click('#coach-who'); await H.until(p, () => !document.getElementById('coach-wa').hidden, 1000);
     const g = await p.evaluate(() => {
       const s = document.getElementById('screen-notes'), gut = parseFloat(getComputedStyle(document.body).getPropertyValue('--g'));
       const controls = [...s.querySelectorAll('button, a')].filter(e => e.getBoundingClientRect().width > 0).map(e => { const r = e.getBoundingClientRect(); return { c: (e.className || e.tagName).split(' ')[0] || e.id, w: Math.round(r.width), h: Math.round(r.height) }; });
@@ -297,7 +300,7 @@ const SEEN = (keys) => `try { localStorage.setItem('aa.coach.seen', ${JSON.strin
   // ── 13. the review screenshots ──
   for (const [w, h, dark] of [[375, 667, false], [320, 568, false], [390, 844, true]]) {
     const { ctx, p } = await open(browser, { w, h, dark, stub: { inbox: { rows: [AM] }, answerBook: BOOK }, init: NEWS(NEWS_ONE) });
-    await p.waitForTimeout(700); await goCoach(p);
+    await booted(p); await goCoach(p);
     const name = `coach-${w}x${h}-${dark ? 'dark' : 'light'}`;
     await p.screenshot({ path: path.join(shots, name + '-top.png') });
     await p.screenshot({ path: path.join(shots, name + '-full.png'), fullPage: true });
