@@ -1,0 +1,16 @@
+{
+  "area": "Redesign finish, Progress (2026-12-09): the unit kg on its own (records, body weight, Getting stronger, the weigh-in box), the Body weight row's line, a lift's gain on an outcome tile. Formal شما, drafts for Amir.",
+  "exact": {
+    "kg": "کیلو"
+  },
+  "patterns": [
+    [
+      "([\\d.]+) kg · (first reading|level on your average|(?:up|down) [\\d.]+ kg on your average)",
+      "{n1} کیلو · {t2}"
+    ],
+    [
+      "(.+) \\+([\\d.]+) kg",
+      "⁨$1⁩ ⁦+{n2}⁩ کیلو"
+    ]
+  ]
+}
