@@ -109,8 +109,7 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
         return { tag: e.tagName, bg: c.backgroundColor, bw: c.borderTopWidth, bs: c.borderTopStyle, bc: c.borderTopColor, color: c.color, cursor: c.cursor }; })(),
       first: (document.querySelector('#crew-body .cr-post, #crew-body .cr-line') || {}).className || '',
       line: (() => { const w = document.querySelector('.cr-line .cr-lw'); if (!w) return ''; const c = w.cloneNode(true); c.querySelectorAll('small, .cr-sayhi').forEach(x => x.remove()); return c.textContent; })(),   // each part is its own span since 2026-11-21 (the Farsi phone translates each alone)
-      hon: [...document.querySelectorAll('.cr-hon > div')].map(d => [...d.children].map(c => c.textContent.trim()).join(' ')).join('|'),
-      board: [...document.querySelectorAll('.cr-br')].map(d => d.textContent.replace(/\s+/g, ' ').trim()).join('|'),
+      board: [...document.querySelectorAll('#crew-race .cr-rr')].map(d => d.textContent.replace(/\s+/g, ' ').trim()).join('|'),
       text: document.getElementById('screen-crew').innerText,
     }));
     C.check('Crew opened: the tab is lit and its dot gone', s.lit === 'crew' && !s.dot, JSON.stringify([s.lit, s.dot]));
@@ -122,9 +121,9 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
       && s.pinCss.bc === s.pinCss.color && s.pinCss.color !== 'rgb(255, 165, 82)' && s.pinCss.cursor !== 'pointer', s.first + ' / ' + s.pin + ' / ' + JSON.stringify(s.pinCss));
     C.check('…the Bell line in words: level, the lift (never a weight), the run', s.line === 'Mina S. reached level 14 · set a new best on Barbell Back Squat · held a week, 5 in a row', s.line);
     C.check('…no weight, no kg anywhere on Crew', !/\bkg\b|\d+\s*kg/i.test(s.text));
-    C.check('…last month\'s honours: names and what they did', /Most sessions Reza K\. 14 plan sessions/.test(s.hon) && /Most improved Leila M\. Back Squat \+27\.1%/.test(s.hon), s.hon);
+    C.check('…last month\'s honours are not on the tab any more (redesign stage 7: they live on the Player Pages and in the month-end moment)', !/Most sessions|Most improved/.test(s.text) && !(await p.$('.cr-hon')), s.text.slice(0, 60));
     // ONE ladder (2026-10-20): the LV chip is gone, because the level is lifetime and the number that sorts is this season's.
-    C.check('…the board: plain numbers, your row as You, and no LV beside them', s.board === '1Reza K.6,240|2You5,910', s.board);
+    C.check('…the race card: the places, the names, your row as You, plain numbers and no LV beside them', s.board === '1RKReza K.6,240|2ARYou5,910', s.board);
     C.check('…likes with names: "Mina S., Sara T. and 1 other"', /Mina S\., Sara T\. and 1 other/.test(s.text));
     // Quiet Lines and Post Reshaped (round 10, 2026-11-20): the Like is a heart with no word on it; the words under a post are "Liked by", and the label says the rest
     C.check('…the Like is a heart, never the word Kudos, and the words under a post are "Liked by"', /Liked by/.test(s.text) && !/kudos/i.test(s.text)
@@ -503,7 +502,7 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
     const bd = await p.evaluate(() => { _boardAt = 0; return (CREW_BOARD || []).length; });
     await p.evaluate(() => { window.__STUB.crewBoard = [{ pos: 1, who: 'Mina S.', points: 900, level: 5, is_me: false }, { pos: 2, who: 'Alex R.', points: 400, level: 19, is_me: true }]; _boardAt = Date.now() - 60000; crewLive(); });
     await p.waitForTimeout(500);
-    C.check('live: the board follows (it is asked every minute at most)', await p.evaluate(() => /900/.test(document.querySelector('#crew-board').textContent)), String(bd));
+    C.check('live: the board follows (it is asked every minute at most)', await p.evaluate(() => /900/.test(document.querySelector('#crew-race').textContent)), String(bd));
     C.check('…and the tick on the Crew screen of a hidden tab or another screen asks nothing', await p.evaluate(() => { goTo('home'); const n = (window.__STUB.params || []).length; _bellAt = 0; _boardAt = 0; crewLive(); return (window.__STUB.params || []).length === n; }));
     C.check('…no page errors', !p.errs.length, p.errs.join(' | '));
     await ctx.close();
@@ -525,17 +524,17 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
       const c = document.querySelector('#screen-crew .cr-open');
       if (!c) return null;
       const y = sel => { const e = document.querySelector(sel); return e ? Math.round(e.getBoundingClientRect().top + scrollY) : null; };
-      return { k: c.querySelector('.k').textContent, title: c.querySelector('h3').textContent, how: (c.querySelector('.how') || {}).textContent || '',
-        rows: [...c.querySelectorAll('.cr-ob-r')].map(r => [r.querySelector('.p').textContent, r.querySelector('.n').textContent, r.querySelector('.v').textContent, r.classList.contains('me')]),
+      return { title: c.querySelector('h3').textContent, how: (c.querySelector('.cr-o-how') || {}).textContent || '',
+        rows: [...c.querySelectorAll('.cr-ot')].map(r => [r.querySelector('.n').textContent, r.querySelector('.v').textContent, r.classList.contains('me')]),
         mine: (c.querySelector('.cr-o-mine') || {}).textContent || '', go: c.querySelector('.cr-o-go').textContent,
-        href: c.querySelector('.cr-o-go').getAttribute('href'), more: !!c.querySelector('.cr-o-more'),
+        href: c.querySelector('.cr-o-go').getAttribute('href'), more: !!c.querySelector('.cr-sc-more'), inStrip: !!c.closest('#crew-strip'),
         above: [y('.cr-open'), y('#screen-crew .cr-comp')], text: c.innerText };
     });
-    C.check('the Open: one card headed THE OPEN with the challenge and Amir\'s words', !!o && o.k === 'The Open' && o.title === 'Wall Sit' && /knees at 90/.test(o.how), JSON.stringify(o && [o.k, o.title]));
-    C.check('…the board is ranked by the result, with the unit and your own row as You', !!o && JSON.stringify(o.rows) === JSON.stringify([['1', 'Reza K.', '120 seconds', false], ['2', 'You', '95 seconds', true]]), JSON.stringify(o && o.rows));
+    C.check('the Open: one card of the strip, headed The Open · Wall Sit, with Amir\'s words', !!o && o.inStrip && o.title === 'The Open · Wall Sit' && /knees at 90/.test(o.how), JSON.stringify(o && [o.title, o.inStrip]));
+    C.check('…the best results as tiles ranked by the result, with the unit and your own as You', !!o && JSON.stringify(o.rows) === JSON.stringify([['Reza K.', '120 seconds', false], ['You', '95 seconds', true]]), JSON.stringify(o && o.rows));
     C.check('…your own result is named under it', !!o && /Your result: 95 seconds/.test(o.mine), o && o.mine);
     C.check('…and the one door is WhatsApp, drafting the challenge', !!o && o.go === 'Send a better one' && /wa\.me|whatsapp/.test(o.href) && /Wall%20Sit|Wall\+Sit|Wall Sit/.test(decodeURI(o.href)), o && [o.go, o.href].join(' '));
-    C.check('…it sits above the composer, under the honours', !!o && o.above[0] < o.above[1], JSON.stringify(o && o.above));
+    C.check('…it sits above the composer (in the strip, under Today\'s faces)', !!o && o.above[0] < o.above[1], JSON.stringify(o && o.above));
     C.check('…no weight and no kg on the card', !!o && !/\bkg\b/i.test(o.text));
     C.check('…no page errors', !p.errs.length, p.errs.join(' | '));
     await p.screenshot({ path: require('path').join(H.outDir(), 'crew-open-390.png') }).catch(() => {});
@@ -557,24 +556,24 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
     b.open = OPEN({ board: [{ who: 'Reza K.', value: 120, place: 1, me: false }], mine: { value: 80, day: iso(now).slice(0, 10) } });
     const { ctx, p } = await open(browser, { bell: b });
     await openCrew(p);
-    const o = await p.evaluate(() => { const c = document.querySelector('#screen-crew .cr-open'); return c ? { mine: (c.querySelector('.cr-o-mine') || {}).textContent || '', rows: c.querySelectorAll('.cr-ob-r').length } : null; });
+    const o = await p.evaluate(() => { const c = document.querySelector('#screen-crew .cr-open'); return c ? { mine: (c.querySelector('.cr-o-mine') || {}).textContent || '', rows: c.querySelectorAll('.cr-ot').length } : null; });
     C.check('not in the crew: the board is the members’, and your own result still shows under it', !!o && o.rows === 1 && /Your result: 80 seconds/.test(o.mine), JSON.stringify(o));
     await ctx.close();
   }
   {
-    // a long board: the first five, Show all, and your own row even when it is outside them
+    // a long board: the four best as tiles, All 9 (a sheet with every row), and your own result named even when it is outside them
     const board = [];
     for (let i = 1; i <= 9; i++) board.push({ who: 'Athlete ' + i, value: 200 - i * 10, place: i, me: i === 8 });
     const b = bell({ answer: 'yes', can_post: true });
     b.open = OPEN({ board, mine: { value: 130, day: iso(now).slice(0, 10) } });
     const { ctx, p } = await open(browser, { bell: b });
     await openCrew(p);
-    const first = await p.evaluate(() => ({ n: document.querySelectorAll('#screen-crew .cr-ob-r').length,
-      me: !!document.querySelector('#screen-crew .cr-ob-r.me'), more: (document.querySelector('.cr-o-more') || {}).textContent || '' }));
-    C.check('a long board: five rows, your own carried in beneath them, and Show all 9', first.n === 6 && first.me && /Show all 9/.test(first.more), JSON.stringify(first));
+    const first = await p.evaluate(() => ({ n: document.querySelectorAll('#screen-crew .cr-ot').length,
+      mine: (document.querySelector('#screen-crew .cr-o-mine') || {}).textContent || '', more: (document.querySelector('.cr-open .cr-sc-more') || {}).textContent || '' }));
+    C.check('a long board: four tiles, your own result named under them, and All 9', first.n === 4 && /Your result: 120 seconds/.test(first.mine) && /All 9/.test(first.more), JSON.stringify(first));
     await p.evaluate(() => crewOpenAll()); await p.waitForTimeout(300);
-    const all = await p.evaluate(() => ({ n: document.querySelectorAll('#screen-crew .cr-ob-r').length, more: !!document.querySelector('.cr-o-more') }));
-    C.check('…Show all opens every row and the button goes', all.n === 9 && !all.more, JSON.stringify(all));
+    const all = await p.evaluate(() => ({ n: document.querySelectorAll('#hist-overlay .ol-r').length, me: !!document.querySelector('#hist-overlay .ol-r.me'), on: document.getElementById('hist-overlay').classList.contains('visible') }));
+    C.check('…All 9 opens a sheet with every row, yours marked', all.on && all.n === 9 && all.me, JSON.stringify(all));
     const fit = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth > innerWidth + 1 }));
     C.check('…no sideways scroll', !fit.wide);
     await ctx.close();
@@ -586,7 +585,7 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
       if (open_ !== undefined) b.open = open_;
       const { ctx, p } = await open(browser, { bell: b });
       await openCrew(p);
-      const o = await p.evaluate(() => ({ card: !!document.querySelector('.cr-open'), feed: !!document.querySelector('#crew-body .cr-post'), board: !!document.querySelector('.cr-brd') }));
+      const o = await p.evaluate(() => ({ card: !!document.querySelector('.cr-open'), feed: !!document.querySelector('#crew-body .cr-post'), board: !!document.querySelector('#crew-race') }));
       C.check(`${what}: no Open card, and the feed and the board are as they were`, !o.card && o.feed && o.board, JSON.stringify(o));
       C.check(`${what}: no page errors`, !p.errs.length, p.errs.join(' | '));
       await ctx.close();
@@ -598,6 +597,7 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
     b.open = OPEN();
     const { ctx, p } = await open(browser, { bell: b, opts: { w: 320 } });
     await openCrew(p);
+    await p.evaluate(() => document.querySelector('.cr-open').scrollIntoView({ inline: 'center', block: 'nearest' })); await p.waitForTimeout(400);
     const fit = await p.evaluate(() => ({ right: Math.max(...[...document.querySelectorAll('.cr-open, .cr-o-go')].map(e => e.getBoundingClientRect().right)), vw: innerWidth, wide: document.documentElement.scrollWidth > innerWidth + 1 }));
     C.check('320 px: the Open card and its button fit', fit.right <= fit.vw && !fit.wide, JSON.stringify(fit));
     await p.evaluate(() => document.body.setAttribute('data-dark', '1')); await p.waitForTimeout(200);
@@ -714,6 +714,7 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
     const today = iso(now).slice(0, 10), yday = iso(now - 86400e3).slice(0, 10);
     const b = bell({ answer: 'yes', can_post: true });
     b.week = { members: 6, sessions: 14, held: 3 };
+    b.lounge = 1; // the "In the crew" door needs stage96 (redesign stage 7: the old band was a door without it)
     b.crew = [{ who: 'Alex R.', me: true, since: '2026-10-19' }, { who: 'Mina S.', me: false, since: '2026-10-19' },
       { who: 'Reza K.', me: false, since: '2026-10-19' }];
     b.items = b.items.concat([
@@ -724,33 +725,31 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
     await waitTab(p);
     await p.evaluate(() => goTo('crew')); await p.waitForTimeout(600);
     const s = await p.evaluate(() => ({
-      band: (document.querySelector('#crew-body .cr-week') || {}).textContent || '',
-      faces: [...document.querySelectorAll('#crew-body .cr-faces .cr-face')].map(f => f.textContent).join('|'),
+      band: (document.querySelector('#crew-body .cr-today') || {}).textContent || '',
       days: [...document.querySelectorAll('#crew-body .cr-day')].map(d => d.textContent).join('|'),
       sess: [...document.querySelectorAll('#crew-body .cr-sess .cr-lw')].map(l => l.textContent.replace(/\s+/g, ' ').trim()),
       sessReact: !!document.querySelector('#crew-body .cr-sess .cr-react'),
       secs: [...document.querySelectorAll('#crew-body .prog-sec')].map(x => x.textContent),
-      bandTop: (document.querySelector('#crew-body .cr-week') || {}).offsetTop,
+      bandTop: (document.querySelector('#crew-body .cr-today') || {}).offsetTop,
       bellTop: (document.querySelector('#crew-body .cr-comp') || {}).offsetTop,
     }));
-    C.check('the band: the week\'s sessions, the weeks held and how many are in the crew', /Last 7 days · 6 in the crew/.test(s.band) && /14 sessions/.test(s.band) && /3 weeks held/.test(s.band), s.band.replace(/\s+/g, ' '));
+    C.check('Today (redesign stage 7): headed Today, with the door to the whole crew and today\'s attendance line', /^Today/.test(s.band) && /In the crew/.test(s.band) && /trained today/.test(s.band), s.band.replace(/\s+/g, ' '));
     C.check('…it is the FIRST thing on the screen, above the Bell', s.bandTop >= 0 && s.bandTop < s.bellTop, s.bandTop + ' < ' + s.bellTop);
-    C.check('…with the crew\'s initials under it, the athlete\'s own marked', s.faces === 'AR|MS|RK' && await p.evaluate(() => !!document.querySelector('#crew-body .cr-faces .cr-face.me')), s.faces);
     C.check('the day\'s attendance: ONE line a day, the athlete first as You', s.sess[0] === 'You, Mina S. and Reza K. trained today3 sessions', JSON.stringify(s.sess));
     C.check('…yesterday\'s says yesterday, and names only those who trained', s.sess[1] === 'Mina S. trained yesterday1 session', JSON.stringify(s.sess));
     C.check('…and it carries no Like: there is nothing here anyone earned', !s.sessReact);
-    C.check('the feed runs under day headings', /Today/.test(s.days) && /Yesterday/.test(s.days), s.days);
-    C.check('the board is titled The race (stage120), not Season board', s.secs.join(' ').includes('The race') && !s.secs.join(' ').includes('Season board'), s.secs.join(' | '));
+    C.check('the feed runs under day headings (the attendance of today is the row at the top, so the feed starts at the first day with a post or a line)', /Yesterday/.test(s.days) && !/Today/.test(s.days), s.days);
+    C.check('the board is the race card (stage120), not Season board', await p.evaluate(() => /The race/.test((document.querySelector('#crew-race h3') || {}).textContent || '')) && !s.secs.join(' ').includes('Season board'), s.secs.join(' | '));
     C.check('no page errors', !p.errs.length, p.errs.join(' | '));
     // 320 px, where the band's numbers and the faces have the least room
     await p.setViewportSize({ width: 320, height: 720 }); await p.waitForTimeout(300);
     C.check('320 px: nothing on the band runs off the side', await p.evaluate(() => {
-      const e = document.querySelector('#crew-body .cr-week');
+      const e = document.querySelector('#crew-body .cr-today');
       return !!e && e.getBoundingClientRect().right <= 320 && document.documentElement.scrollWidth <= 320;
     }));
     await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(200);
     // the room, on its own page
-    await p.evaluate(() => document.querySelector('#crew-body .cr-faces').click());
+    await p.evaluate(() => document.querySelector('#crew-body .cr-th-go').click());
     await p.waitForTimeout(400);
     const w = await p.evaluate(() => ({
       on: !!document.querySelector('#screen-crewwho.active'),
@@ -758,7 +757,7 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
       rows: [...document.querySelectorAll('#crewwho-body .cr-br')].map(r => r.textContent.replace(/\s+/g, ' ').trim()),
       back: !!document.querySelector('#screen-crewwho .nav-back'),
     }));
-    C.check('the faces open In the crew: every member, the athlete as You', w.on && w.title === 'In the crew' && w.rows.length === 3 && /^ARYou/.test(w.rows[0]), JSON.stringify(w.rows));
+    C.check('the "In the crew" button opens the list: every member, the athlete as You', w.on && w.title === 'In the crew' && w.rows.length === 3 && /^ARYou/.test(w.rows[0]), JSON.stringify(w.rows));
     C.check('…with the level beside a name, from the board already on this phone', /LV 19/.test(w.rows.join(' ')), w.rows.join(' | '));
     C.check('…and a ← back to Crew', w.back && await p.evaluate(() => { document.querySelector('#screen-crewwho .nav-back').click(); return true; }));
     await p.waitForTimeout(300);
@@ -775,13 +774,13 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
     await waitTab(p);
     await p.evaluate(() => goTo('crew')); await p.waitForTimeout(700);
     const s = await p.evaluate(ID => ({
-      rows: [...document.querySelectorAll('#crew-body .cr-br')].length,
-      me: !!document.querySelector('#crew-body .cr-br.me'),
-      door: [...document.querySelectorAll('#crew-body .cr-me-row')].map(x => x.textContent.replace(/›/, '').trim()),
+      rows: [...document.querySelectorAll('#crew-body .cr-rr')].length,
+      me: !!document.querySelector('#crew-body .cr-rr.me'),
+      door: [...document.querySelectorAll('#crew-body .cr-sc-more')].map(x => x.textContent.replace(/›/, '').trim()),
       asked: (window.__STUB.params || []).filter(x => x[0] === 'crew_board').length,
       kept: localStorage.getItem(ID + '_crewboard'),
     }), H.ID);
-    C.check('the board on the tab (the Race, stage120): three rows, the athlete\'s own carried in beneath them', s.rows === 4 && s.me, s.rows + ' rows');
+    C.check('the race card on the tab (stage120): three rows, the athlete\'s own carried in beneath them', s.rows === 4 && s.me, s.rows + ' rows');
     C.check('…and the rest behind a door', s.door.includes('The whole board'), s.door.join(' | '));
     C.check('…it asks crew_board, the crew only, never leaderboard_top', s.asked >= 1 && s.asked <= 2 && !(await calls(p, 'leaderboard_top')).length, s.asked + ' asks');   // the Race's 7 days, then the season once (stage120)
     C.check('…and keeps it on the phone, so the bottom of Crew needs no signal', !!s.kept && /Athlete 1/.test(s.kept));
@@ -800,10 +799,10 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
     const { ctx, p } = await open(browser, { me: { answer: 'yes', can_post: true }, stub: { noCrewBoard: true } });
     await waitTab(p);
     await p.evaluate(() => goTo('crew')); await p.waitForTimeout(700);
-    C.check('without stage91: no band and no attendance line, and the feed is as it was', await p.evaluate(() =>
-      !document.querySelector('#crew-body .cr-week') && !document.querySelector('#crew-body .cr-sess') && !!document.querySelector('#crew-body .cr-post')));
+    C.check('without stage91: no attendance line (Today says nobody yet), and the feed is as it was', await p.evaluate(() =>
+      !document.querySelector('#crew-body .cr-sess') && !!document.querySelector('#crew-body .cr-today .cr-quiet') && !!document.querySelector('#crew-body .cr-post')));
     C.check('…and the board falls back to leaderboard_top', (await calls(p, 'leaderboard_top')).length === 1
-      && await p.evaluate(() => !!document.querySelector('#crew-body .cr-br')));
+      && await p.evaluate(() => !!document.querySelector('#crew-body .cr-rr')));
     C.check('no page errors', !p.errs.length, p.errs.join(' | '));
     await ctx.close();
   }
@@ -1169,33 +1168,30 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
     const view = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), vh: innerHeight, y: Math.round(scrollY), lit: e.classList.contains('cr-lit'), anim: getComputedStyle(e).animationName }; }, sel);
     const inView = v => !!v && v.top >= 0 && v.bottom <= v.vh;
 
-    // 92 · a member sees the card: after the band, before the honours and the Bell, with the reason, the Cheer and the page link
+    // 92 · a member sees the card (redesign stage 7: a card of the strip, Amir's pick, the face and the name as a door, his words, one pink Cheer)
     {
       const { ctx, p } = await openCrewTab(bellP());
       const d = await p.evaluate(() => {
         const q = s => document.querySelector('#crew-body ' + s), after = (x, y) => !!x && !!y && !!(x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING);
-        const pk = q('.cr-pick'), bellH = [...document.querySelectorAll('#crew-body .prog-sec')].find(h => /^The Bell/.test(h.textContent)), ch = q('.cr-pick .pl-cheer'), lk = q('.cr-pick .cr-pk-pg');
+        const pk = q('.cr-pick'), bellH = [...document.querySelectorAll('#crew-body .prog-sec')].find(h => /^The Bell/.test(h.textContent)), ch = q('.cr-pick .pl-cheer'), lk = q('.cr-pick .cr-pk-who');
         const rc = e => { const r = e.getBoundingClientRect(); return { cy: r.top + r.height / 2, h: r.height, w: r.width }; };
         return pk && {
-          order: after(q('.cr-week'), pk) && after(pk, q('.cr-hon')) && after(pk, bellH), count: document.querySelectorAll('#crew-body .cr-pick').length,
-          h: Math.round(pk.getBoundingClientRect().height), topH: Math.round(q('.cr-pk-top').getBoundingClientRect().height), label: pk.getAttribute('aria-label'),
-          eyebrow: q('.cr-pk-id .e').innerText, name: q('.cr-pk-id b').innerText, nameFs: getComputedStyle(q('.cr-pk-id b')).fontSize,
-          why: q('.cr-pk-why').textContent, whyFs: getComputedStyle(q('.cr-pk-why')).fontSize, qm: getComputedStyle(q('.cr-pk-why .qm')).color,
+          order: after(q('.cr-today'), pk) && after(pk, bellH), count: document.querySelectorAll('#crew-body .cr-pick').length, inStrip: !!pk.closest('#crew-strip'),
+          label: pk.getAttribute('aria-label'), head: pk.querySelector('h3').textContent, name: q('.cr-pk-who b').innerText, nameFs: getComputedStyle(q('.cr-pk-who b')).fontSize,
+          why: q('.cr-pk-why').textContent, whyFs: getComputedStyle(q('.cr-pk-why')).fontSize, whyInk: getComputedStyle(q('.cr-pk-why')).color,
           face: (() => { const f = q('.cr-fk'), r = f.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), ring: getComputedStyle(f).boxShadow }; })(),
-          by: q('.cr-pk-by').innerText.replace(/\s+/g, ' ').trim(),
-          ch: ch && { t: ch.textContent.trim(), bg: getComputedStyle(ch).backgroundColor, on: ch.getAttribute('onclick'), svg: !!ch.querySelector('svg'), cy: rc(ch).cy },
-          lk: lk && { t: lk.textContent.replace(/\s+/g, ' ').trim(), on: lk.getAttribute('onclick'), cy: rc(lk).cy, h: rc(lk).h },
+          ch: ch && { t: ch.textContent.trim(), bg: getComputedStyle(ch).backgroundColor, ink: getComputedStyle(ch).color, on: ch.getAttribute('onclick'), svg: !!ch.querySelector('svg'), h: rc(ch).h },
+          lk: lk && { t: lk.textContent.replace(/\s+/g, ' ').trim(), on: lk.getAttribute('onclick'), h: rc(lk).h, label: lk.getAttribute('aria-label') },
         };
       });
-      C.check('the Pick card: ONE card, under the band, above the honours and the Bell heading', !!d && d.order && d.count === 1, JSON.stringify(d && [d.order, d.count]));
-      C.check('…about 170 to 200 px tall at 390 px with a two-line reason, its green top about 64 px', !!d && d.h >= 170 && d.h <= 200 && d.topH >= 60 && d.topH <= 68, JSON.stringify(d && [d.h, d.topH]));
-      C.check('…the section says "Amir\'s Pick for October: Mina S."', !!d && d.label === 'Amir\'s Pick for October: Mina S.', d && d.label);
-      C.check('…the mint eyebrow AMIR\'S PICK · OCTOBER and the name in white display type (22 px, uppercase)', !!d && d.eyebrow === 'AMIR\'S PICK · OCTOBER' && d.name === 'MINA S.' && d.nameFs === '22px', JSON.stringify(d && [d.eyebrow, d.name, d.nameFs]));
-      C.check('…her face is 44 px with a mint ring', !!d && d.face.w === 44 && d.face.h === 44 && /109, 190, 149/.test(d.face.ring), JSON.stringify(d && d.face));
-      C.check('…the reason in ink at 15 px between green quote marks, signed Amir', !!d && d.why === '“' + WHY + '”' && d.whyFs === '15px' && d.qm === 'rgb(23, 23, 28)' && d.by === 'AA Amir', JSON.stringify(d && [d.why, d.whyFs, d.qm, d.by]));
-      C.check('…ONE row: a clay [clap] Cheer Mina (openCheer) and a green "Mina\'s page ›" (openPlayer), 44 px tall',
-        !!d && !!d.ch && !!d.lk && d.ch.t === 'Cheer Mina' && d.ch.svg && d.ch.bg === 'rgb(255, 165, 82)' && d.ch.on === `openCheer('${CKP}')` && /^Mina's page ›$/.test(d.lk.t) && d.lk.on === `openPlayer('${CKP}')`
-        && Math.abs(d.ch.cy - d.lk.cy) < 6 && d.lk.h >= 44, JSON.stringify(d && [d.ch, d.lk]));
+      C.check('the Pick card: ONE card of the strip, under Today\'s faces and above the Bell heading', !!d && d.order && d.count === 1 && d.inStrip, JSON.stringify(d && [d.order, d.count, d.inStrip]));
+      C.check('…the section says "Amir\'s pick for October: Mina S."', !!d && d.label === 'Amir\'s pick for October: Mina S.', d && d.label);
+      C.check('…headed Amir\u2019s pick, the name in ink at 18 px (no capitals)', !!d && d.head === 'Amir\u2019s pick' && d.name === 'Mina S.' && d.nameFs === '18px', JSON.stringify(d && [d.head, d.name, d.nameFs]));
+      C.check('…her face is 44 px with a ring in the crew\'s pink', !!d && d.face.w === 44 && d.face.h === 44 && /255, 126, 179/.test(d.face.ring), JSON.stringify(d && d.face));
+      C.check('…the reason in ink at 15 px, Amir\'s own words with no quote marks', !!d && d.why === WHY && d.whyFs === '15px' && d.whyInk === 'rgb(23, 23, 28)', JSON.stringify(d && [d.why, d.whyFs, d.whyInk]));
+      C.check('…her face and name are ONE door to her page (openPlayer, 48 px tall) with a ›, and below it the pink [clap] Cheer Mina (openCheer, ink on pink, 52 px)',
+        !!d && !!d.ch && !!d.lk && d.ch.t === 'Cheer Mina' && d.ch.svg && d.ch.bg === 'rgb(255, 126, 179)' && d.ch.ink === 'rgb(23, 23, 28)' && d.ch.on === `openCheer('${CKP}')`
+        && /›$/.test(d.lk.t) && d.lk.on === `openPlayer('${CKP}')` && d.lk.h >= 44 && d.ch.h >= 44, JSON.stringify(d && [d.ch, d.lk]));
       // the Cheer opens the Player Page's own sheet with no copy of her page on this phone, sends crew_cheer, and the card says it is done
       const had = await p.evaluate(ck => !!crewPageGet(ck), CKP);
       await p.evaluate(() => document.querySelector('#crew-body .cr-pick .pl-cheer').click()); await p.waitForTimeout(350);
@@ -1204,18 +1200,18 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
       await p.evaluate(() => document.querySelector('#hist-overlay .ch-go').click()); await p.waitForTimeout(600);
       const af = await p.evaluate(() => ({ on: document.getElementById('hist-overlay').classList.contains('visible'), btn: !!document.querySelector('#crew-body .cr-pick .pl-cheer'), done: (document.querySelector('#crew-body .cr-pick .pl-cheered') || {}).textContent, n: document.querySelectorAll('#crew-body .cr-pick').length }));
       C.check('…Send calls crew_cheer for her, the sheet closes and the card\'s button turns to "Cheered today"', (await calls(p, 'crew_cheer')).length === 1 && (await calls(p, 'crew_cheer'))[0].p_subject === CKP && !af.on && !af.btn && af.done === 'Cheered today' && af.n === 1, JSON.stringify(af));
-      await p.evaluate(() => document.querySelector('#crew-body .cr-pick .cr-pk-pg').click()); await p.waitForTimeout(500);
-      C.check('"Mina\'s page ›" opens her page', await p.evaluate(ck => !!document.querySelector('#screen-crewplayer.active') && _playerCk === ck, CKP));
+      await p.evaluate(() => document.querySelector('#crew-body .cr-pick .cr-pk-who').click()); await p.waitForTimeout(500);
+      C.check('her face and name open her page', await p.evaluate(ck => !!document.querySelector('#screen-crewplayer.active') && _playerCk === ck, CKP));
       C.check('no page errors', !p.errs.length, p.errs.join(' | '));
       await ctx.close();
     }
-    // 92 · the card as the pick sees it: no Cheer, "Your page ›", the eyebrow still says AMIR'S PICK
+    // 92 · the card as the pick sees it: no Cheer, the door says "Your page", the card still says Amir's pick
     {
       const { ctx, p } = await openCrewTab(bellP({ name: 'Alex R.' }, pickOf({ who: 'Alex R.', ck: CKM, me: true })));
-      const d = await p.evaluate(() => { const pk = document.querySelector('#crew-body .cr-pick'); return pk && { ch: !!pk.querySelector('.pl-cheer, .pl-cheered'), lk: (pk.querySelector('.cr-pk-pg') || {}).textContent, on: (pk.querySelector('.cr-pk-pg') || {}).getAttribute('onclick'), eb: pk.querySelector('.cr-pk-id .e').innerText, nm: pk.querySelector('.cr-pk-id b').innerText, why: !!pk.querySelector('.cr-pk-why .qm') }; });
-      C.check('you are the pick: no Cheer, the link reads "Your page ›", the eyebrow still says AMIR\'S PICK · OCTOBER', !!d && !d.ch && /^Your page\s*›$/.test(d.lk.trim()) && d.on === "openPlayer('me')" && d.eb === 'AMIR\'S PICK · OCTOBER' && d.nm === 'ALEX R.' && d.why, JSON.stringify(d));
-      await p.evaluate(() => document.querySelector('#crew-body .cr-pick .cr-pk-pg').click()); await p.waitForTimeout(400);
-      C.check('…and "Your page ›" opens your own page', await p.evaluate(() => !!document.querySelector('#screen-crewplayer.active') && _playerCk === 'me'));
+      const d = await p.evaluate(() => { const pk = document.querySelector('#crew-body .cr-pick'); return pk && { ch: !!pk.querySelector('.pl-cheer, .pl-cheered'), on: (pk.querySelector('.cr-pk-who') || {}).getAttribute('onclick'), label: (pk.querySelector('.cr-pk-who') || {}).getAttribute('aria-label'), head: pk.querySelector('h3').textContent, nm: pk.querySelector('.cr-pk-who b').innerText, why: !!pk.querySelector('.cr-pk-why') }; });
+      C.check('you are the pick: no Cheer, the door reads "Opens your page", the card still says Amir\u2019s pick', !!d && !d.ch && d.on === "openPlayer('me')" && /Opens your page/.test(d.label) && d.head === 'Amir\u2019s pick' && d.nm === 'Alex R.' && d.why, JSON.stringify(d));
+      await p.evaluate(() => document.querySelector('#crew-body .cr-pick .cr-pk-who').click()); await p.waitForTimeout(400);
+      C.check('…and the door opens your own page', await p.evaluate(() => !!document.querySelector('#screen-crewplayer.active') && _playerCk === 'me'));
       await ctx.close();
     }
     // 92 · the guide says it once, in Amir's voice, and only while the app has the Crew tab
@@ -1231,7 +1227,7 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
       const noKey = bellP({}, null); delete noKey.pick;
       for (const [what, b] of [['past its until (the phone\'s copy is old)', bellP({}, pickOf({ until: iso(now - 1000) }))], ['pick: null', bellP({}, null)], ['no pick key (a server without stage100)', noKey]]) {
         const { ctx, p } = await openCrewTab(b);
-        C.check('the Pick card is not drawn: ' + what, await p.evaluate(() => !document.querySelector('#crew-body .cr-pick') && !!document.querySelector('#crew-body .cr-week')));
+        C.check('the Pick card is not drawn: ' + what, await p.evaluate(() => !document.querySelector('#crew-body .cr-pick') && !!document.querySelector('#crew-body .cr-today')));
         await ctx.close();
       }
     }
@@ -1239,8 +1235,8 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
     {
       for (const why of [null, '   ']) {
         const { ctx, p } = await openCrewTab(bellP({}, pickOf({ why })));
-        const d = await p.evaluate(() => { const pk = document.querySelector('#crew-body .cr-pick'); return pk && { w: (pk.querySelector('.cr-pk-why') || {}).textContent, qm: pk.querySelectorAll('.qm').length, ch: !!pk.querySelector('.pl-cheer'), lk: !!pk.querySelector('.cr-pk-pg'), by: !!pk.querySelector('.cr-pk-by') }; });
-        C.check(`no reason (${JSON.stringify(why)}): "Amir's pick for October", no quote marks, the Cheer and the link and the signature stay`, !!d && d.w === 'Amir\'s pick for October' && d.qm === 0 && d.ch && d.lk && d.by, JSON.stringify(d));
+        const d = await p.evaluate(() => { const pk = document.querySelector('#crew-body .cr-pick'); return pk && { w: (pk.querySelector('.cr-pk-why') || {}).textContent, qm: pk.querySelectorAll('.qm').length, ch: !!pk.querySelector('.pl-cheer'), lk: !!pk.querySelector('.cr-pk-pg') }; });
+        C.check(`no reason (${JSON.stringify(why)}): "Amir's pick for October", no quote marks, the Cheer and the door stay`, !!d && d.w === 'Amir\'s pick for October' && d.qm === 0 && d.ch && d.lk, JSON.stringify(d));
         await ctx.close();
       }
     }
@@ -1254,7 +1250,7 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
       await ctx.close();
       const u = await openCrewTab(bellP({ under13: true, can_post: false, answer: 'yes' }));
       const d = await u.p.evaluate(() => { const pk = document.querySelector('#crew-body .cr-pick'); return pk && { ch: !!pk.querySelector('.pl-cheer, .pl-cheered'), lk: !!pk.querySelector('.cr-pk-pg'), why: pk.querySelector('.cr-pk-why').textContent }; });
-      C.check('under 13: the card is drawn and read, with no Cheer and no page link', !!d && !d.ch && !d.lk && d.why.indexOf(WHY) > 0, JSON.stringify(d));
+      C.check('under 13: the card is drawn and read, with no Cheer and no page link', !!d && !d.ch && !d.lk && d.why.indexOf(WHY) >= 0, JSON.stringify(d));
       await u.ctx.close();
       // a pick whose person is not in the crew list this phone holds is still named on the sheet (the pick carries the name)
       const g = await openCrewTab(bellP({}, undefined, { crew: [] }));
@@ -1265,8 +1261,8 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
     // 92 · dark mode through the tokens only
     {
       const { ctx, p } = await openCrewTab(bellP(), { opts: { dark: true } });
-      const d = await p.evaluate(() => { const pk = document.querySelector('#crew-body .cr-pick'); return pk && { bg: getComputedStyle(pk).backgroundColor, why: getComputedStyle(pk.querySelector('.cr-pk-why')).color, qm: getComputedStyle(pk.querySelector('.qm')).color, top: getComputedStyle(pk.querySelector('.cr-pk-top')).backgroundImage.slice(0, 15), by: getComputedStyle(pk.querySelector('.cr-pk-by')).color }; });
-      C.check('dark mode: the row ground, the ink and the green quotes come from the tokens; the top is the hero gradient', !!d && d.bg === 'rgb(26, 27, 34)' && d.why === 'rgb(237, 237, 237)' && d.qm === 'rgb(241, 242, 245)' && /radial-gradient/.test(d.top) && d.by === 'rgb(154, 154, 154)', JSON.stringify(d));
+      const d = await p.evaluate(() => { const pk = document.querySelector('#crew-body .cr-pick'); return pk && { bg: getComputedStyle(pk).backgroundColor, why: getComputedStyle(pk.querySelector('.cr-pk-why')).color, head: getComputedStyle(pk.querySelector('h3')).color }; });
+      C.check('dark mode: the card\'s ground and its ink come from the tokens', !!d && d.bg !== 'rgb(255, 255, 255)' && d.why === 'rgb(241, 242, 245)' && d.head === 'rgb(241, 242, 245)', JSON.stringify(d));
       await ctx.close();
     }
     // 92 · her page: the reason under the honour row (14 px asked, the type scale's 15 px given), "Amir" small; a row with no reason is as it was
@@ -1516,11 +1512,11 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
       const { ctx, p } = await openFeed(mkBell());
       const s = await p.evaluate(() => {
         const tt = document.querySelector('#crew-body .cr-tt');
-        return !tt ? null : { head: tt.querySelector('.cr-tthd span').textContent, count: tt.querySelector('.cr-tthd small').textContent, ck: [...tt.querySelectorAll('.cr-ttp[data-ck]')].map(x => x.dataset.ck),
+        return !tt ? null : { head: tt.querySelector('.cr-th h2').textContent, ck: [...tt.querySelectorAll('.cr-ttp[data-ck]')].map(x => x.dataset.ck),
           names: [...tt.querySelectorAll('.cr-ttn')].map(x => x.textContent).join('|'), doors: [...tt.querySelectorAll('.cr-ttp .cr-ttb')].length, words: !!document.querySelector('#crew-body .cr-sess'),
           hint: (tt.querySelector('.cr-tth.cr-hint') || {}).textContent || null, cheered: tt.querySelectorAll('.is-cheered').length, mine: !!tt.querySelector('.is-me') };
       });
-      C.check('Trained Today: with `people` the day is a card with its faces, "Trained today" and "3 sessions" (a face and a first name each)', !!s && s.head === 'Trained today' && s.count === '3 sessions'
+      C.check('Today (redesign stage 7): with `people` the row is headed Today, with a ringed face and a first name each', !!s && s.head === 'Today'
         && s.ck.join() === CKP + ',' + CKR && s.names === 'Mina|Reza' && s.doors === 2, JSON.stringify(s));
       C.check('…it replaces the words line (no "trained today" sentence beside the faces), shows no cheer yet and none of your own face when you did not train', !!s && !s.words && s.cheered === 0 && !s.mine, JSON.stringify(s));
       C.check('…today\'s card carries the hint, "Double-tap a face to cheer. Tap for their page."', !!s && s.hint === 'Double-tap a face to cheer. Tap for their page.', JSON.stringify(s));
@@ -1628,10 +1624,10 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
       // the SLIM row: it is only drawn with emblems absent (since 2026-11-20 stage96 + emblems.js make a card, section 21), so emblems.js is kept from loading
       const { ctx, p } = await openFeed(mkBell({ people: null }), { opts: { init: H.NO_EMBLEMS } });
       const kd = async t => (await calls(p, 'crew_kudos')).filter(x => x.p_target === t);
-      await dbl(p, '#crew-body .cr-line .cr-lw'); await p.waitForTimeout(500);
-      C.check('two taps on a line\'s words like it (crew_kudos on, once), and the heart fills', (await kd(KEY)).length === 1 && (await kd(KEY))[0].p_on === true && await p.evaluate(() => !!document.querySelector('#crew-body .cr-line .cr-ht.is-on')));
-      await dbl(p, '#crew-body .cr-line .cr-lw'); await p.waitForTimeout(500);
-      C.check('…two taps again never take it back: no second write, the heart stays filled', (await kd(KEY)).length === 1 && await p.evaluate(() => !!document.querySelector('#crew-body .cr-line .cr-ht.is-on')));
+      await dbl(p, '#crew-body .cr-line:not(.cr-sess) .cr-lw'); await p.waitForTimeout(500);
+      C.check('two taps on a line\'s words like it (crew_kudos on, once), and the heart fills', (await kd(KEY)).length === 1 && (await kd(KEY))[0].p_on === true && await p.evaluate(() => !!document.querySelector('#crew-body .cr-line:not(.cr-sess) .cr-ht.is-on')));
+      await dbl(p, '#crew-body .cr-line:not(.cr-sess) .cr-lw'); await p.waitForTimeout(500);
+      C.check('…two taps again never take it back: no second write, the heart stays filled', (await kd(KEY)).length === 1 && await p.evaluate(() => !!document.querySelector('#crew-body .cr-line:not(.cr-sess) .cr-ht.is-on')));
       await dbl(p, '.cr-post[data-id="' + AMIR + '"] .cr-body'); await p.waitForTimeout(500);
       C.check('two taps on a post\'s words like the post', (await kd(AMIR)).length === 1 && (await kd(AMIR))[0].p_on === true);
       await dbl(p, '.cr-post[data-id="' + PHOTO + '"] .cr-ph'); await p.waitForTimeout(600);
@@ -1916,7 +1912,7 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
       const { ctx, p } = await openToss(WK());
       const s = await toss(p);
       C.check('vote to see: before a vote the halves show their words only (is-hidden: no number, no face, no bar)', !!s && s.cls === 'hidden,hidden' && s.labels === 'Pull-ups|Chin-ups' && s.n === '|' && s.faces === '0,0' && s.bars === '0,0' && s.tags === 'BUTTON,BUTTON', JSON.stringify(s));
-      C.check('…the foot says "Amir\'s question. Vote to see the answers. Closes Sunday."', !!s && s.ft === "Amir's question. Vote to see the answers. Closes Sunday.", s && s.ft);
+        C.check('…the foot says "Vote to see the answers. Closes Sunday."', !!s && s.ft === 'Vote to see the answers. Closes Sunday.', s && s.ft);
       C.check('…and a half\'s label names only the words and "Tap to vote and see the answers", never a number', !!s && /Pull-ups\. Tap to vote and see the answers/.test(s.aria) && !/\d+ votes?|%/.test(s.aria), s && s.aria);
       // a vote reveals
       await p.evaluate(() => document.querySelector('.cr-half[data-side="b"]').click()); await p.waitForTimeout(700);

@@ -1,0 +1,25 @@
+{
+  "area": "Crew, redesign stage 7 (2026-12-08): Today's faces, the strip's six cards, the Player Page's tiles. Drafts until Amir has read them. Formal شما per docs/rules/farsi-app.md. Words that older files already have (Join the crew, Say hello, The race, Cheered today ...) are left as they are.",
+  "exact": {
+    "Amir’s question": "سؤال امیر",
+    "Amir's question": "سؤال امیر",
+    "This week’s photo": "عکس این هفته",
+    "Nobody has trained yet today.": "امروز هنوز کسی تمرین نکرده است.",
+    "No one has trained yet this week. Be the first.": "این هفته هنوز کسی تمرین نکرده است. اولین نفر شما باشید.",
+    "Start today’s session": "شروع جلسهٔ امروز",
+    "You lead": "شما اول هستید",
+    "In the crew since": "عضو تیم از",
+    "Today in the crew": "امروز در تیم"
+  },
+  "patterns": [
+    ["(\\d+)(?:st|nd|rd|th)", "رتبهٔ {n1}"],
+    ["([\\d,]+) behind (.+)", "{n1} امتیاز عقب‌تر از $2"],
+    ["([\\d,]+) ahead of (.+)", "{n1} امتیاز جلوتر از $2"],
+    ["Level with (.+)", "هم‌امتیاز با $1"],
+    ["Vote to see the answers\\. Closes (\\w+)\\.", "برای دیدن جواب‌ها رأی بدهید. {d1} بسته می‌شود."],
+    ["(\\d+) votes?\\. Closes (\\w+)\\.", "{n1} رأی. {d2} بسته می‌شود."],
+    ["All (\\d+)", "همه {n1}"],
+    ["(\\d+) in all", "در مجموع {n1}"],
+    ["Amir's pick for (\\w+)", "انتخاب امیر برای {t1}"]
+  ]
+}

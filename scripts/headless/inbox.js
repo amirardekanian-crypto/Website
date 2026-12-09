@@ -296,29 +296,30 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     const s = await p.evaluate(() => {
       const t = document.querySelector('#crew-body .cr-toss'), kids = [...document.getElementById('crew-body').children].map(c => c.className.split(' ')[0]);
       const h = [...t.querySelectorAll('.cr-half')];
-      return { t: !!t, order: kids.slice(0, 5).join(','), k: t.querySelector('.k').textContent, q: t.querySelector('.q').textContent, labels: h.map(x => x.querySelector('.l').textContent), counts: h.map(x => (x.querySelector('.n') || {}).textContent || ''),
-        faces: h.map(x => x.querySelectorAll('.cr-fl').length), btn: h.map(x => x.tagName).join(), ft: t.querySelector('.ft').textContent, theme: t.querySelector('.cr-theme p').textContent, post: (t.querySelector('.cr-theme button') || {}).textContent,
+      const th = document.querySelector('#crew-body .cr-theme'), strip = [...document.querySelectorAll('#crew-strip > section')].map(c => c.className.split(' ')[1]).join(',');
+      return { t: !!t, order: kids.slice(0, 3).join(','), strip, k: t.querySelector('h3').textContent, q: t.querySelector('.q').textContent, labels: h.map(x => x.querySelector('.l').textContent), counts: h.map(x => (x.querySelector('.n') || {}).textContent || ''),
+        faces: h.map(x => x.querySelectorAll('.cr-fl').length), btn: h.map(x => x.tagName).join(), ft: t.querySelector('.ft').textContent, themeH: th.querySelector('h3').textContent, theme: th.querySelector('.q').textContent, post: (th.querySelector('button') || {}).textContent,
         h: h.map(x => Math.round(x.getBoundingClientRect().height)), w: h.map(x => Math.round(x.getBoundingClientRect().width)) };
     });
-    // the Race (stage120, 2026-11-22, Amir "A, the race card") sits between the band and the Toss when the server sends one
-    C.check('the Toss card sits right under the green band (or the Race under it), before the honours', s.t && /(^|,)cr-week,(cr-race,)?cr-toss(,|$)/.test(s.order), s.order);
-    C.check('…"This week", the question, two halves with their words, the numbers waiting for the vote (Vote to See, 116)', s.k === 'This week' && s.q === 'Pull-ups or chin-ups?' && s.labels.join() === 'Pull-ups,Chin-ups' && s.counts.join() === ',', JSON.stringify(s));
+    // redesign stage 7: Today's faces, then ONE strip (the race when the server sends one, then Amir's question, then the photo), then the Bell
+    C.check('the question is a card in the strip, under Today\'s faces and above the Bell, before the photo card', s.t && s.order === 'cr-today,cr-stripw,prog-sec' && /(^|,)(cr-race,)?cr-toss,cr-theme(,|$)/.test(s.strip), s.order + ' | ' + s.strip);
+    C.check('…"Amir\u2019s question", the question, two halves with their words, the numbers waiting for the vote (Vote to See, 116)', s.k === 'Amir\u2019s question' && s.q === 'Pull-ups or chin-ups?' && s.labels.join() === 'Pull-ups,Chin-ups' && s.counts.join() === ',', JSON.stringify(s));
     C.check('…no faces before the vote', s.faces.join() === '0,0', s.faces.join());
     C.check('…two buttons side by side', s.btn === 'BUTTON,BUTTON' && Math.abs(s.w[0] - s.w[1]) <= 2, s.btn + ' ' + s.w);
-    C.check('…the foot: "Amir\'s question. Vote to see the answers. Closes Sunday."', s.ft === "Amir's question. Vote to see the answers. Closes Sunday.", s.ft);
-    C.check('…and the theme row: "This week\'s photo: Your gym corner" with Post one', s.theme === "This week's photo: Your gym corner" && s.post === 'Post one', s.theme + ' / ' + s.post);
+    C.check('…the foot: "Vote to see the answers. Closes Sunday."', s.ft === 'Vote to see the answers. Closes Sunday.', s.ft);
+    C.check('…and the photo card: "This week\u2019s photo", Your gym corner, with Post one', s.themeH === 'This week\u2019s photo' && s.theme === 'Your gym corner' && s.post === 'Post one', s.themeH + ' / ' + s.theme + ' / ' + s.post);
     // vote, optimistic
     const r = await p.evaluate(() => { document.querySelector('.cr-half[data-side="b"]').click(); const b = document.querySelector('.cr-half[data-side="b"]'); return { mine: b.classList.contains('is-mine'), n: b.querySelector('.n').textContent, pressed: b.getAttribute('aria-pressed') }; });
     C.check('a tap on a half is optimistic: it is yours and counted at once', r.mine && r.n === '38%' && r.pressed === 'true', JSON.stringify(r));
     await p.waitForTimeout(600);
     const v1 = await calls(p, 'crew_vote');
-    const css = await p.evaluate(() => { const b = document.querySelector('.cr-half[data-side="b"]'), c = getComputedStyle(b); return { bc: c.borderTopColor, bg: c.backgroundColor, ids: b.querySelectorAll('.cr-fl').length, a: document.querySelector('.cr-half[data-side="a"]').classList.contains('is-mine') }; });
-    C.check('…crew_vote went with side b, the half is outlined in clay and tinted, and my face joined it', v1.length === 1 && v1[0].p_side === 'b' && css.bc === 'rgb(255, 165, 82)' && /rgba\(199, 85, 47/.test(css.bg) && css.ids === 2 && !css.a, JSON.stringify([v1, css]));
+    const css = await p.evaluate(() => { const b = document.querySelector('.cr-half[data-side="b"]'), c = getComputedStyle(b); return { ring: c.boxShadow, bg: c.backgroundColor, ids: b.querySelectorAll('.cr-fl').length, a: document.querySelector('.cr-half[data-side="a"]').classList.contains('is-mine') }; });
+    C.check('…crew_vote went with side b, the half is outlined in its kind colour and tinted, and my face joined it', v1.length === 1 && v1[0].p_side === 'b' && /rgb\(180, 70, 12\)/.test(css.ring) && /inset/.test(css.ring) && css.bg === 'rgb(255, 240, 226)' && css.ids === 2 && !css.a, JSON.stringify([v1, css]));
     await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(100);
     await p.screenshot({ path: path.join(OUT, 'toss-voted.png') });
     await p.evaluate(() => document.querySelector('.cr-half[data-side="a"]').click()); await p.waitForTimeout(600);
     const s2 = await p.evaluate(() => ({ a: document.querySelector('.cr-half[data-side="a"] .n').textContent, b: document.querySelector('.cr-half[data-side="b"] .n').textContent, mineA: document.querySelector('.cr-half[data-side="a"]').classList.contains('is-mine'), mineB: document.querySelector('.cr-half[data-side="b"]').classList.contains('is-mine') }));
-    C.check('tapping the other half changes the vote: 6 and 2 votes, so 75% and 25%, the clay moves', s2.a === '75%' && s2.b === '25%' && s2.mineA && !s2.mineB && (await calls(p, 'crew_vote')).length === 2, JSON.stringify(s2));
+    C.check('tapping the other half changes the vote: 6 and 2 votes, so 75% and 25%, the outline moves', s2.a === '75%' && s2.b === '25%' && s2.mineA && !s2.mineB && (await calls(p, 'crew_vote')).length === 2, JSON.stringify(s2));
     C.check('…tapping the half you already chose sends nothing', await p.evaluate(async () => { document.querySelector('.cr-half[data-side="a"]').click(); await new Promise(r => setTimeout(r, 300)); return window.__STUB.params.filter(x => x[0] === 'crew_vote').length === 2; }));
     C.check('…the chosen vote is on the phone\'s copy of the Bell', await p.evaluate(id => JSON.parse(localStorage.getItem(id + '_crewcache')).weekly.mine, H_ID()) === 'a');
     // a vote the server refuses because the week closed
@@ -358,8 +359,8 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
   {
     const { ctx, p } = await open(browser, { bell: bell({ weekly: WEEKLY({ q: null, a: null, b: null }) }) });
     await crewRoom(p);
-    const s = await p.evaluate(() => ({ halves: document.querySelectorAll('.cr-half').length, theme: !!document.querySelector('.cr-toss .cr-theme'), q: !!document.querySelector('.cr-toss .q') }));
-    C.check('a theme with no question: the card is only the theme row', s.halves === 0 && !s.q && s.theme, JSON.stringify(s));
+    const s = await p.evaluate(() => ({ halves: document.querySelectorAll('.cr-half').length, theme: !!document.querySelector('.cr-theme'), toss: !!document.querySelector('.cr-toss') }));
+    C.check('a theme with no question: no question card, only the photo card', s.halves === 0 && !s.toss && s.theme, JSON.stringify(s));
     await ctx.close();
     const n = await open(browser, { bell: bell({ weekly: null }) });
     await crewRoom(n.p);
@@ -441,14 +442,14 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
       return { has: !!q, e: q.querySelector('.e').innerText, p: q.querySelector('p').textContent, before: !!(q.compareDocumentPosition(post.querySelector('.cr-body')) & Node.DOCUMENT_POSITION_FOLLOWING), body: post.querySelector('.cr-body').textContent,
         bw: c.borderLeftWidth, bc: c.borderLeftColor, pin: !!post.querySelector('.cr-pin') };
     });
-    C.check('Amir\'s answer wears the question above it: MINA ASKED, the question, then his words', s.has && s.e === 'MINA ASKED' && s.p === 'How often should I deload?' && s.before && s.body === 'Every fifth week, or sooner if your sleep is bad.', JSON.stringify(s));
-    C.check('…the quote has a left rule in the app\'s own mint, and the post stays pinned', s.bw === '3px' && s.bc === 'rgb(241, 242, 245)' && s.pin, s.bw + ' ' + s.bc);
+    C.check('Amir\'s answer wears the question above it: Mina asked (sentence case, redesign stage 7), the question, then his words', s.has && s.e === 'Mina asked' && s.p === 'How often should I deload?' && s.before && s.body === 'Every fifth week, or sooner if your sleep is bad.', JSON.stringify(s));
+    C.check('…the quote has a left rule in the habits sky (--k-hab-f), and the post stays pinned', s.bw === '3px' && s.bc === 'rgb(92, 194, 255)' && s.pin, s.bw + ' ' + s.bc);
     await p.evaluate(() => document.querySelector('#crew-body .cr-post.amir').scrollIntoView({ block: 'center' })); await p.waitForTimeout(200);
     await p.screenshot({ path: path.join(OUT, 'answer-post.png') });
     await ctx.close();
     const n = await open(browser, { bell: bell({ askBy: null }) });
     await crewRoom(n.p);
-    C.check('a question asked without a name reads SOMEONE ASKED', await n.p.evaluate(() => document.querySelector('#crew-body .cr-post.amir .cr-askq .e').innerText) === 'SOMEONE ASKED');
+    C.check('a question asked without a name reads Someone asked', await n.p.evaluate(() => document.querySelector('#crew-body .cr-post.amir .cr-askq .e').innerText) === 'Someone asked');
     await n.ctx.close();
   }
 
@@ -540,13 +541,13 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     await t.ctx.close();
   }
   {
-    // Say hello on a new face in the band and on a join line
+    // Say hello on a new face in Today's row and on a join line
     const { ctx, p } = await open(browser, { b: { joinLine: true } });
     await crewRoom(p);
-    const s = await p.evaluate(() => ({ band: [...document.querySelectorAll('.cr-week .cr-sayhi')].map(b => b.textContent), txt: (document.querySelector('.cr-week .cr-hi') || {}).textContent, line: [...document.querySelectorAll('#crew-body .cr-mc.cr-mc-joined .cr-mchi')].map(b => b.getAttribute('aria-label')), h: document.querySelector('.cr-week .cr-sayhi').getBoundingClientRect().height }));
-    C.check('the band offers Say hello to the newest face (Leila) and a join CARD in the Bell has its own (moment cards, 2026-11-20: the lounge fixture and emblems.js make it a card)', s.band.join() === 'Say hello' && s.txt === 'Leila joined this week.' && s.line.join() === 'Say hello to Sara' && s.h >= 44, JSON.stringify(s));
-    await p.evaluate(() => document.querySelector('.cr-week .cr-sayhi').click()); await p.waitForTimeout(400);
-    C.check('…the band\'s opens the composer with "Welcome to the crew, Leila."', await p.evaluate(() => document.querySelector('#hist-overlay .cr-txt').value) === 'Welcome to the crew, Leila.');
+    const s = await p.evaluate(() => ({ band: [...document.querySelectorAll('.cr-today .cr-sayhi')].map(b => b.textContent), txt: (document.querySelector('.cr-today .cr-hi') || {}).textContent, line: [...document.querySelectorAll('#crew-body .cr-mc.cr-mc-joined .cr-mchi')].map(b => b.getAttribute('aria-label')), h: document.querySelector('.cr-today .cr-sayhi').getBoundingClientRect().height }));
+    C.check('the Today row offers Say hello to the newest face (Leila) and a join CARD in the Bell has its own (moment cards, 2026-11-20: the lounge fixture and emblems.js make it a card)', s.band.join() === 'Say hello' && s.txt === 'Leila joined this week.' && s.line.join() === 'Say hello to Sara' && s.h >= 44, JSON.stringify(s));
+    await p.evaluate(() => document.querySelector('.cr-today .cr-sayhi').click()); await p.waitForTimeout(400);
+    C.check('…Today\'s opens the composer with "Welcome to the crew, Leila."', await p.evaluate(() => document.querySelector('#hist-overlay .cr-txt').value) === 'Welcome to the crew, Leila.');
     await ctx.close();
   }
 
@@ -566,7 +567,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     await crewRoom(dk.p);
     await openInboxFrom(dk.p, 'crew');
     const c = await dk.p.evaluate(() => getComputedStyle(document.querySelector('#inbox-body .ib-t')).color);
-    C.check('dark mode: the Inbox text reads light', c === 'rgb(237, 237, 237)', c);
+    C.check('dark mode: the Inbox text reads light', c === 'rgb(241, 242, 245)', c);
     C.check('…no page errors', !dk.p.errs.length, dk.p.errs.join(' | '));
     await dk.ctx.close();
   }
