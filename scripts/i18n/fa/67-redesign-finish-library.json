@@ -1,0 +1,33 @@
+{
+  "area": "Redesign finish, sweep 4 (2026-12-09): the Library, the Coach tab, the account and help sheets, Reminders, the system guide and the archive. Formal شما where the new app's lines sat beside old informal ones; the system guide's three lines only get back the space after a bold word. Drafts for Amir to read.",
+  "exact": {
+    "Your coach": "مربی شما",
+    "Your account": "حساب شما",
+    "In your plan": "در برنامهٔ شما",
+    "Tap when you finish. Your coach can see you did it.": "وقتی تمام کردید بزنید. مربی‌تان می‌بیند که انجامش دادید.",
+    "Tap when you finish. Saved on this phone.": "وقتی تمام کردید بزنید. روی همین گوشی ذخیره می‌شود.",
+    "Done. Saved on this phone.": "تمام. روی همین گوشی ذخیره شد.",
+    "When you have not trained for a couple of days": "وقتی چند روز تمرین نکرده‌اید",
+    "Log your habits": "عادت‌هایتان را ثبت کنید",
+    "One a day, at the hour you pick": "روزی یکی، در ساعتی که انتخاب می‌کنید",
+    "When Amir publishes your next one": "وقتی امیر دورهٔ بعدی شما را منتشر می‌کند",
+    "On an iPhone a reminder only works once the app is on your Home Screen. Add it, open it from there, and come back.": "در آیفون، یادآور فقط وقتی کار می‌کند که اپ روی صفحهٔ اصلی گوشی‌تان باشد. اضافه‌اش کنید، از همان‌جا بازش کنید و برگردید.",
+    "Your phone is blocking notifications for this site. Nothing here can undo that: open your browser settings, allow notifications for amirardekani.com, then come back.": "گوشی‌تان اعلان‌های این سایت را بسته است. از اینجا نمی‌شود بازش کرد: تنظیمات مرورگرتان را باز کنید، اعلان‌های amirardekani.com را مجاز کنید و برگردید.",
+    "Off. Turn them on and you get a nudge when you have not trained, and one at the end of the day for your habits.": "خاموش است. روشنش کنید تا وقتی تمرین نکرده‌اید یادآوری بگیرید، و آخر روز هم یکی برای عادت‌هایتان.",
+    "On. Nothing before 8am or after 10pm, and never more than two in a day.": "روشن است. قبل از ۸ صبح و بعد از ۱۰ شب چیزی نمی‌آید، و روزی بیشتر از دو تا نمی‌شود.",
+    "One tap, then your phone asks you once.": "یک ضربه، بعد گوشی‌تان یک بار از شما می‌پرسد.",
+    "What reaches you. Turn any of them off.": "آنچه به شما می‌رسد. هر کدام را می‌توانید خاموش کنید.",
+    "Turn them all off": "همه را خاموش کنید",
+    "Your phone keeps the permission, so you can turn them back on here.": "گوشی‌تان اجازه را نگه می‌دارد، پس از همین‌جا می‌توانید دوباره روشنشان کنید.",
+    "Tap again to turn them off": "برای خاموش کردن دوباره بزنید",
+    "Effort and tempo": "شدت و تمپو",
+    "Personal records: the most you could lift once": "رکوردهای شخصی: بیشترین وزنه‌ای که یک بار می‌توانید بزنید",
+    "What to report and how often": "چه چیزی گزارش بدهید و هر چند وقت یک بار",
+    ". XP makes a": " می‌ده. امتیاز یه",
+    ", and the level never goes back to zero. Not at the end of a cycle, not at the end of a season.": " می‌سازه، و سطح هیچ‌وقت به صفر برنمی‌گرده. نه آخر یه دوره، نه آخر یه فصل.",
+    ". That is a moment you keep, and you can share it.": " هم برات می‌بره. یه لحظه‌ست که برای همیشه مال توئه و می‌تونی اشتراکش بذاری.",
+    "Earlier changes": "تغییرهای قبلی",
+    "each side": "هر طرف"
+  },
+  "patterns": []
+}

@@ -70,3 +70,4 @@ that would have saved time, it adds one line there in the same commit.
   (pre-commit) now fails on a name declared twice.
 - Re-check ONE failing section, not the suite: `node scripts/headless/check.js lounge.js -- --only=13` (lounge and crew take
   `--only=`); a whole-lounge rerun for one check cost 170 s on 2026-12-09.
+- In Farsi, Chrome mirrors a ‹ › inside Farsi words ("‹ برگشت" is right) but NOT a chevron alone in its own span (.hrow-a, .ck-go): turn the lone one with scaleX(-1) and leave the text one; check with a zoomed screenshot before "fixing" either. A bare "Back" is the body part in the word lists (only "‹ Back" means go back).
