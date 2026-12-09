@@ -691,7 +691,7 @@
   .complete-habit.is-intro { align-items: flex-start; text-align: left; max-width: 340px; }
   .complete-habit.is-intro .complete-habit-text { line-height: 1.5; }
   .complete-habit-text { font-size: var(--fs-small); color: var(--grey-dark); }
-  body[data-dark] .complete-habit-text { color: #EDEAE4; }
+  body[data-dark] .complete-habit-text { color: var(--ink); }
   .complete-habit-text b { color: var(--look-ink); }
   body[data-dark] .complete-habit-text b { color: var(--look-ink); }
 
@@ -1412,7 +1412,7 @@
   .ex-set-rpetag.under { color: var(--rpe-under); }
   body[data-dark] .ex-set-rpetag.under { color: var(--rpe-under); }
   .ex-set-rpe .rpe-btn.selected.over { background: var(--ice); border-color: var(--ice); color: var(--on-look); }
-  .ex-set-rpe .rpe-btn.selected.under { background: #3E6A92; border-color: #3E6A92; color: #fff; }
+  .ex-set-rpe .rpe-btn.selected.under { background: var(--steel); border-color: var(--steel); color: #fff; }
   b.rpe-under, .lt-rpe b.rpe-under, .lt-ghost b.rpe-under, .hs-d b.rpe-under,
   body[data-dark] .lt-rpe b.rpe-under, body[data-dark] .hs-d b.rpe-under { color: var(--rpe-under); }
 
@@ -1864,9 +1864,9 @@
     outline: none; text-align: center; box-sizing: border-box;
     transition: border-color 0.15s;
   }
-  .round-wt::placeholder { color: #b3ada2; }
+  .round-wt::placeholder { color: var(--ph); }
   .round-wt:focus { border-color: var(--yellow); }
-  body[data-dark] .round-wt::placeholder { color: #555; }
+  body[data-dark] .round-wt::placeholder { color: var(--ph); }
 
   /* Rest button row at the bottom of the detail */
   .ex-rest-bottom {
@@ -1948,12 +1948,12 @@
     margin-top: 0;
     line-height: 1.45;
   }
-  .cue.good { color: #2f7a17; }
-  .cue.good::before { content: '✓'; color: #6DBE45; }
+  .cue.good { color: var(--ink); }
+  .cue.good::before { content: '✓'; color: var(--act); }   /* no old green: ink text, the main action's tick */
   .cue.bad { color: #a32014; }
   .cue.bad::before { content: '✕'; color: #E74C3C; }
   body[data-dark] details.cues { border-top-color: rgba(255,255,255,0.08); }
-  body[data-dark] .cue.good { color: #9bd06f; }
+  body[data-dark] .cue.good { color: var(--ink); }
   body[data-dark] .cue.bad  { color: #e58579; }
 
   /* ── Round Groups ── */
@@ -2043,11 +2043,6 @@
      edge. scroll-margin-top keeps the sticky session timer off the band when
      finishDay() scrolls the card into view. */
   .session-complete { overflow: hidden; }   /* its scroll-margin-top: the CENTRE COURT block */
-  .complete-art { position: relative; margin: -36px -24px 0; aspect-ratio: 5 / 2; max-height: 150px; background: #1A1B22; overflow: hidden; }
-  .complete-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .complete-art::after { content: ''; position: absolute; inset: 0;
-    background: linear-gradient(to bottom, rgba(0,0,0,0) 55%, var(--white) 100%); }
-  .complete-art:not([hidden]) + .complete-emoji { margin: -32px auto 18px; position: relative; z-index: 1; background: var(--white); }
   /* --yellow is the brand green, which all but disappears on the dark card. */
   /* Refined completion medallion — circular green ring with a check, scales in with a glow */
   .complete-emoji {
@@ -2241,7 +2236,7 @@
      passes over the rows above it. A circuit round pins its RPE row the same way. */
   .step-scroll .ex-set-row.step-current,
   .step-scroll .rpe-row.step-current { position: sticky; top: 0; bottom: 0; z-index: 3;
-    background: #EDF1EE; box-shadow: 0 -6px 14px rgba(0,0,0,0.07), 0 6px 14px rgba(0,0,0,0.05); }
+    background: var(--sand); box-shadow: 0 -6px 14px rgba(0,0,0,0.07), 0 6px 14px rgba(0,0,0,0.05); }
   .step-scroll .rpe-row.step-current { border-radius: 10px; }
   /* a round still to come recedes by its keys' edge, not by fading the row (Love All L6, 2026-10-24: 55% left its words at 2.4:1) */
   .step-scroll .rpe-row.dim .rpe-btn { border-color: var(--hair); }
@@ -2305,7 +2300,7 @@
   body[data-dark] .rpe-label { color: #9a9a9a; }
   body[data-dark] .chip { background: #2a2a2a; color: #aaa; }
   body[data-dark] .round-row { border-color: #333; color: #777; }
-  body[data-dark] details.cues .cue.good { background: #1a2a0a; color: #7ab040; }
+  body[data-dark] details.cues .cue.good { background: var(--tint); color: var(--ink); }
   body[data-dark] details.cues .cue.bad  { background: #2a0a0a; color: #c06060; }
 
   /* ── Animations ── */
@@ -3976,7 +3971,7 @@
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe .rpe-btn { background: #2A2A2A; border-color: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--box); }
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe .rpe-btn.selected { background: var(--mark); color: var(--act-on); box-shadow: none; }
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe .rpe-btn.selected.over { background: var(--clay-fill); }
-  body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe .rpe-btn.selected.under { background: #3E6A92; }
+  body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe .rpe-btn.selected.under { background: var(--k-str-f); }   /* --steel is a text tint in dark */
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .checklist-item .rpe-row .rpe-btn { background: #2A2A2A; color: var(--ink); }
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .checklist-item .rpe-row .rpe-btn.selected { background: var(--mark); color: var(--act-on); }
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .rpe-label { color: var(--green-ink); }
@@ -4171,7 +4166,6 @@
   :where(#day-view) .session-complete > * { grid-column: 1; position: relative; min-width: 0; }
   /* after Done (stage 3b, after-done.png): no colour block, no Reset. "Day N done" big, the duration under it, the status as one pill, then
      Amir's words, the wins, the doors, and "Your rating" as one quiet row. */
-  :where(#day-view) .session-complete .complete-art { display: none; }
   :where(#day-view) .session-complete .complete-emoji { display: none; }   /* "Day N done" says it */
   :where(#day-view) .session-complete .complete-title { grid-row: 2; margin: 0; padding: 24px var(--g) 0; font: 700 var(--fs-display)/1.05 'Barlow', sans-serif;
     letter-spacing: 0; text-transform: none; color: var(--ink); text-wrap: balance; }
@@ -4569,7 +4563,7 @@
   .timer-log .tl-rpe-btn.selected { background: var(--mark); box-shadow: none; color: var(--act-on); }
   .timer-log .tl-rpe-btn.selected.over { background: var(--clay-fill); }
   .timer-log .tl-rpe-btn.selected.under { background: var(--steel); }
-  body[data-dark] .timer-log .tl-rpe-btn.selected.under { background: #3E6A92; }   /* the day's under key in dark (--steel is a text tint there) */
+  body[data-dark] .timer-log .tl-rpe-btn.selected.under { background: var(--k-str-f); }   /* the day's under key in dark (--steel is a text tint there) */
   .timer-log .tl-step:focus-visible, .timer-log .tl-rpe-btn:focus-visible, .timer-log .tl-same:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .timer-log .session-timer-week { display: block; margin: 16px 0 0; padding: 12px 0 0; border-top: 1px solid var(--hair);
     font: 600 var(--fs-label)/1.3 'Barlow', sans-serif; letter-spacing: 0; color: var(--ink); }
@@ -10703,10 +10697,8 @@ function showSignIn() {
       // ATHLETE_ID as boot-time constants, and re-entering boot() would double
       // up the cloud-sync and timer wiring. replace() rather than assign() is
       // kept on purpose - it stops Back landing on the sign-in card again.
-      // Tell the app this is a fresh sign-in, and start pulling the welcome
-      // picture now so it is there by the time the app has booted.
+      // Tell the app this is a fresh sign-in.
       try { localStorage.setItem('aa_fresh_signin', '1'); } catch (e) { /* storage blocked */ }
-      try { new Image().src = 'assets/art/moments/welcome-v1.webp'; } catch (e) {}
       btn.textContent = 'Signed in';
       setTimeout(() => location.replace('program.html'), 400);
       return;
@@ -10959,13 +10951,9 @@ const APP_ART = {
     'lower-a': 'v2', 'lower-b': 'v2', 'upper-a': 'v2', 'upper-b': 'v2', 'core-a': 'v2', 'core-b': 'v2',
     'power-a': 'v2', 'conditioning-a': 'v2', 'fullbody-b': 'v2', 'recovery-a': 'v2', 'recovery-b': 'v2',
   },
-  finish:  ['finish-1-v1', 'finish-2-v1', 'finish-3-v1', 'tps/last-ball'],   // last-ball is the course's session-complete picture (assets/tps/), in the rotation for everyone
-  pr:      ['pr-1-v1', 'pr-2-v1', 'pr-3-v1'],
-  welcome: 'welcome-v1',
 };
 const ART_CYCLES  = 'assets/art/cycles/';
 const ART_DAYS    = 'assets/art/days/';
-const ART_MOMENTS = 'assets/art/moments/';
 
 // The course's pictures (assets/tps/, 43 files; Amir, 2026-12-06: "one picture library for everyone"). Graded, the subject on the LEFT; the covers here fade in from
 // the left, so the img wears .art-flip (mirrored, and its fade with it) and the subject lands on the right, where the other covers' pictures sit. Each is drawn where
@@ -11053,30 +11041,6 @@ function cycleArt(cycle) {
   return 'bedrock';   // a cycle with no clue in its name is a first block far more often than not
 }
 
-// The session-complete band. Three pictures, rotated so the same one never
-// lands twice running. The stamp is the day plus today's date, so resetting and
-// finishing the same session again keeps the picture it already had instead of
-// stepping the pool on every tap.
-function paintFinishArt(day) {
-  const el = document.getElementById('complete-art-' + day);
-  if (!el) return;
-  const pool = APP_ART.finish;
-  const key  = ATHLETE_ID + '_art_finish';
-  const stamp = String(day) + '|' + new Date().toDateString();
-  let i = 0;
-  try {
-    const prev = JSON.parse(localStorage.getItem(key) || 'null');
-    if (prev && prev.k === stamp && typeof prev.i === 'number') {
-      i = ((prev.i % pool.length) + pool.length) % pool.length;
-    } else {
-      i = (((prev && typeof prev.i === 'number' ? prev.i : -1) + 1) % pool.length + pool.length) % pool.length;
-      localStorage.setItem(key, JSON.stringify({ i: i, k: stamp }));
-    }
-  } catch (e) { i = 0; }
-  el.innerHTML = '<img src="' + (pool[i].indexOf('/') >= 0 ? 'assets/' + pool[i] + '.webp' : ART_MOMENTS + pool[i] + '.webp') + '" alt="" aria-hidden="true">';
-  el.hidden = false;
-}
-
 // ── New best in Personal Records ───────────────────────────────────────
 // A new best is an estimate that beats this lift's best from ANY OTHER DAY.
 // Same-day saves replace each other, so comparing against today would make
@@ -11103,7 +11067,6 @@ function noteNewBest(lift, est, day, u) {
   try {
     localStorage.setItem(ATHLETE_ID + '_ceil_best', JSON.stringify(Object.assign({
       lift: lift, kg: est, prev: prev, d: day, t: Date.now(),
-      i: Math.floor(Math.random() * APP_ART.pr.length),
     }, uStore(u) ? { u: uStore(u) } : {})));
   } catch (e) { /* storage blocked — the record still saves, only the band is lost */ }
   return true;
@@ -13345,7 +13308,6 @@ function renderHome() {
       <div class="finish-wa">${sessionWa}</div>
     </div>`;
     html += `<div class="session-complete" id="complete-${day.id}">
-      <div class="complete-art" id="complete-art-${day.id}" hidden aria-hidden="true"></div>
       <div class="complete-emoji">✓</div>
       <div class="complete-title">${esc(day.completionTitle)}</div>
       <div class="complete-dur" id="dur-${day.id}" hidden></div>
@@ -28515,8 +28477,6 @@ function finishDay(day) {
   }
 }
 function finishDayNow(day, card) {
-  const st = getDayCompletion(day);
-  const isPartial = st.done < st.total;
   delete card.dataset.early;
   card.classList.remove('visible');
   // Lock in the session duration the moment they finish.
@@ -28526,9 +28486,6 @@ function finishDayNow(day, card) {
   localStorage.setItem(ATHLETE_ID + '_completed_d' + day, stampCompleted());
   moveRatePanel(day, true);
   const completeEl = document.getElementById('complete-' + day);
-  // The picture is the reward for finishing the session, so a partial finish
-  // keeps the plain card (Amir, 2026-09-19).
-  if (!isPartial) paintFinishArt(day);
   completeEl.classList.add('visible');
   paintCareerEarn(day);   // "+470 XP · Level 24", counting until the server has the session
   paintCrewTell(); paintSessionShare();   // Tell the crew (stage81), while this athlete can post

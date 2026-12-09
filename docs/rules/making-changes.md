@@ -70,3 +70,5 @@ that would have saved time, it adds one line there in the same commit.
   (pre-commit) now fails on a name declared twice.
 - Re-check ONE failing section, not the suite: `node scripts/headless/check.js lounge.js -- --only=13` (lounge and crew take
   `--only=`); a whole-lounge rerun for one check cost 170 s on 2026-12-09.
+- A colour token swap that only shows mid-session (the RPE keys, the pinned set) is proved faster by `getComputedStyle` in
+  `p.evaluate` than by a screenshot: the set rows are not on screen until Start, and a card is `folding` for a moment after `toggleExpand`.

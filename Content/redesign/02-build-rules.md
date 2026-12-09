@@ -266,13 +266,18 @@ under the goal card for a week) are rules of the look.
 - Reminders: S52 four time chips (morning, noon, afternoon, evening) for the hour.
 - Cleanup: "Your moments" removed (section 6).
 
-**C. Needs the server or another step first.** S4 the outcome "hit" tick in Coach's Box; S50 notes as tiles with a new dot
-(the `summary` and `when` fields exist); S53 notifications that say what (the session's name, the first cheerer's name);
-S54 the "From Amir" switch; S55 the demo's Inbox and Crew working, saved on the visitor's phone; stress and overall (REC-2,
-section 6).
+**C. Needs the server or another step first.** S50 notes as tiles with a new dot (the `summary` and `when` fields exist).
+
+*Live since (moved out of C):* S4 the outcome "hit" tick in Coach's Box (stage153), S53 notifications that say what
+(stage154) and S54 the "From Amir" switch (stage155), all three in 06127194; S55 the demo's Inbox and Crew, saved on the
+visitor's phone (the free version, 8c6cf9bb: the Inbox works, the Crew is locked by design); stress and overall left the
+check-in (REC-2, f12d0e3a).
 
 **D. Pictures, after the build.** S56 his photo in natural colour; S57 no word printed in a picture; S58 a Next up picture
 that shows something; S59 every object belongs where it stands; S60 plain shoes, no brand-like marks.
 
-**E. Not drawn, only recoloured in the build.** M13 the rest games, M14 the crew's full board and what the crew sees, M15 the
-manual and what's new, M16 the old cycles' archive (the road's done stop is nearly it).
+**E. Not drawn, only recoloured in the build. All done.** M13 the rest games (66f6a23e), M14 the crew's full board and
+what the crew sees (stage 7), M15 the manual and what's new (stage 8), M16 the old cycles' archive (stage 8). The last old
+greens and blues on athlete screens (the cues' good tick, the pinned round's tint, the RPE under key, the habit line in
+dark, the round's weight placeholder) are tokens since 2026-12-09, and the old moment pictures (`assets/art/moments/`) are
+no longer drawn or loaded.
