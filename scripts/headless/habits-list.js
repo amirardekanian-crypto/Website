@@ -29,19 +29,9 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
     const { ctx, p } = await H.openProgram(browser, { seed: { _hab_cfg: CFG, _hab_log: LOG } });
     await p.evaluate(() => goTo('plan'));
     await p.waitForTimeout(400);
-    // THE SCOREBOARD (2026-10-19): Progress carries ONE habit door; the figures and the table are on the page behind it.
-    const b = await p.evaluate(() => ({
-      doors: document.querySelectorAll('#habits-block-wrap .hrow').length,
-      name: (document.querySelector('#habits-block-wrap .hrow-l') || {}).textContent,
-      door: (document.querySelector('#habits-block-wrap .hrow-vv') || {}).textContent,
-      sub: (document.querySelector('#habits-block-wrap .hrow-v small') || {}).textContent,
-      onPlan: document.querySelectorAll('#screen-plan .hab-fig, #screen-plan .hab-grid').length,
-    }));
-    t.check('Progress carries ONE habit door, named Daily habits, and neither the figures nor the table',
-      b.doors === 1 && b.name === 'Daily habits' && b.onPlan === 0, JSON.stringify(b));
-    // The run moved to Home's card with the ring (2026-10-20): this row is the MONTH, and only the month, so the two places
-    // answer different questions — Home "what is left now", Progress "how is the month going".
-    t.check('the door is the month\'s figure, and the run is not said here too', /^\d+ days?$/.test(b.door || '') && b.sub === 'this month', JSON.stringify([b.door, b.sub]));
+    // Stage 4 (2026-12-08): Progress has no habit door any more (Home's Your day opens the page); the figures and the table are on the page itself.
+    const b = await p.evaluate(() => ({ onPlan: document.querySelectorAll('#screen-plan .hab-fig, #screen-plan .hab-grid').length }));
+    t.check('Progress carries neither the habit figures nor the table', b.onPlan === 0, JSON.stringify(b));
     await p.evaluate(() => goTo('habits'));
     await p.waitForTimeout(400);
     const g = await p.evaluate(() => ({
@@ -84,7 +74,7 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
     const { ctx, p } = await H.openProgram(browser, { seed: { _hab_cfg: CFG } });
     await p.evaluate(() => goTo('plan'));
     await p.waitForTimeout(300);
-    await p.click('#habits-block-wrap .hrow');
+    await p.evaluate(() => goTo('habits'));
     await p.waitForTimeout(300);
     const l = await p.evaluate(() => ({
       screen: (document.querySelector('.screen.active') || {}).id,

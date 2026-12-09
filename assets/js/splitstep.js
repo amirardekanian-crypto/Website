@@ -47,8 +47,8 @@
   const SHOWN_MS = 16;      // a frame drawn now reaches the glass about one frame later (Sweet Spot judges what was seen)
   const ASPECT = 0.46;      // the court's width over its length: a doubles tennis court, close to padel's 0.5
   const C = {
-    deep: '#082D20', court: '#0E4A36', line: 'rgba(255,255,255,.30)', lineHi: 'rgba(255,255,255,.72)', net: 'rgba(255,255,255,.55)',
-    ball: '#FFFFFF', seam: 'rgba(14,74,54,.5)', amir: '#C7552F', amirRim: '#E06B43', mint: '#7FD6AE',
+    deep: '#12131A', court: '#1E2030', line: 'rgba(255,255,255,.30)', lineHi: 'rgba(255,255,255,.72)', net: 'rgba(255,255,255,.55)',
+    ball: '#FFFFFF', seam: 'rgba(30,32,48,.5)', amir: '#C7552F', amirRim: '#E06B43', mint: '#9EA4FF',
   };
 
   // `need` is the rest a round needs, in seconds: the 99th-percentile length of a clean round plus 1 s (left() rounds up).
@@ -157,14 +157,14 @@
       .ss-spark div { display: flex; align-items: flex-end; gap: 4px; height: 30px; }
       .ss-spark i { flex: 1; min-width: 4px; border-radius: 2px; background: rgba(255,255,255,.38); }
       .ss-spark i.now { background: ${C.mint}; }
-      .ss-btn { margin-top: 16px; min-height: 52px; width: 100%; border: 0; border-radius: 8px; cursor: pointer; color: #fff; background: #16603F;
-        box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.55), 0 10px 22px -10px rgba(0,0,0,.6); font: 700 17px/1 ${COND}; letter-spacing: 1px; text-transform: uppercase; }
+      .ss-btn { margin-top: 16px; min-height: 52px; width: 100%; border: 0; border-radius: 8px; cursor: pointer; color: #fff; background: #17171C;
+        box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.55), 0 10px 22px -10px rgba(0,0,0,.6); font: 700 17px/1 ${COND}; letter-spacing: 0; }
       .ss-btn:active, .ss-chip:active { transform: scale(0.97); }
       .ss-wait { margin-top: 16px !important; padding: 14px 12px; border-radius: 8px; background: rgba(194,81,44,.92); color: #fff !important; font-weight: 700 !important; }
       .ss-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
       .ss-chip { min-height: 44px; padding: 0 8px; border: 0; border-radius: 999px; cursor: pointer; color: #fff; background: transparent;
         box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.36); font: 700 14px/1.1 'Barlow', sans-serif; }
-      .ss-chip[aria-pressed="true"] { color: #0E4A36; background: #fff; box-shadow: none; }
+      .ss-chip[aria-pressed="true"] { color: #1E2030; background: #fff; box-shadow: none; }
       @media (max-height: 600px) { .ss-card h3 { font-size: 28px; } .ss-big, .ss-fb b { font-size: 52px; } .ss-btn { margin-top: 12px; } }
       /* a short screen (sizeCourt() sets .ss-short under 640 px) keeps the card to one screen */
       .ss-short .ss-card { padding: 14px 14px 12px; }

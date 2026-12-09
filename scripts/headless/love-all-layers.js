@@ -3,7 +3,7 @@
 //   B7   an inline video stops when its card folds, when its sheet closes and when the athlete goes to another screen.
 //   B22  New from Amir and the habit card's › open their pages; ← and the phone's Back return to Home.
 //   B23  a lift opened from the trend card or from an exercise's History: ← and Back return there, not to the Records list first.
-//   B27  Reminders has a Back to the account sheet and its row has a bell.
+//   B27  Reminders has a Back to the account sheet and its row shows its value (stage 8: no bell).
 //   B28  a crew reply typed and dismissed comes back, per post, and goes when it is sent.
 // Serve the repo first (python -m http.server <port>; BASE=http://127.0.0.1:<port>; PLAYWRIGHT and CHROMIUM, see lib.js), then:
 //   node scripts/headless/love-all-layers.js
@@ -108,8 +108,9 @@ async function b22(browser) {
   t.check('B22: Home has New from Amir', await p.evaluate(() => !!document.querySelector('#home-note-wrap .from-amir')));
   await p.click('#home-note-wrap .from-amir');
   await p.waitForTimeout(600);
-  t.check('B22: New from Amir opens Your moments', (await active(p)) === 'screen-moments', await active(p));
-  await p.click('#screen-moments .nav-back');
+  // 2026-12-08 (stage 8): Your moments is gone; the tap lands on his line in the Coach tab, and Back goes home.
+  t.check('B22: New from Amir opens his line on the Coach tab', (await active(p)) === 'screen-notes', await active(p));
+  await back(p);
   await p.waitForTimeout(500);
   t.check('B22: its ← goes back to Home', (await active(p)) === 'screen-home', await active(p));
   await ctx.close();
@@ -130,12 +131,6 @@ async function b22(browser) {
     await p2.waitForTimeout(500);
     t.check('B22: its ← goes back to Home', (await active(p2)) === 'screen-home', await active(p2));
   }
-  // from Progress it still goes to Progress
-  await p2.evaluate(() => goTo('plan')); await p2.waitForTimeout(400);
-  await p2.evaluate(() => goTo('moments')); await p2.waitForTimeout(400);
-  await p2.click('#screen-moments .nav-back');
-  await p2.waitForTimeout(400);
-  t.check('B22: opened from Progress, ← still goes to Progress', (await active(p2)) === 'screen-plan', await active(p2));
   t.check('B22: no page errors', p2.errs.length === 0, p2.errs.join(' | '));
   await q.ctx.close();
 }
@@ -190,14 +185,14 @@ async function b27(browser) {
   const { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, prog: H.fixture(), seed: HAB });
   await p.evaluate(() => { window.pushReady = () => true; openAccount(); });
   await p.waitForTimeout(400);
-  const row = await p.evaluate(() => { const r = document.getElementById('acct-push'); if (!r) return null; const s = r.querySelector('.hrow-ic svg'); const b = s && s.getBoundingClientRect(); return { path: s ? s.innerHTML.length : 0, w: b ? b.width : 0 }; });
-  t.check('B27: the Reminders row has an icon that draws', !!row && row.path > 10 && row.w > 0, JSON.stringify(row));
+  const row = await p.evaluate(() => { const r = document.getElementById('acct-push'); if (!r) return null; const v = r.querySelector('.ac-val'); const b = r.getBoundingClientRect(); return { path: v ? v.textContent.length : 0, w: b.width }; });
+  t.check('B27: the Reminders row is there and says what it is set to (stage 8: no icons in the account sheet)', !!row && row.path > 0 && row.w > 0, JSON.stringify(row));
   await p.click('#acct-push');
   await p.waitForTimeout(500);
   t.check('B27: Reminders opens', await p.evaluate(() => /Reminders/.test(document.querySelector('#hist-overlay .readiness-title').textContent)));
   t.check('B27: it shows ‹ Back to the account', await p.evaluate(() => !!document.querySelector('#hist-overlay .sheet-back')));
   await back(p);
-  t.check('B27: the phone Back returns to the account sheet', await p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible') && /Your account/.test(document.querySelector('#hist-overlay .readiness-eyebrow').textContent)));
+  t.check('B27: the phone Back returns to the account sheet', await p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible') && /Your account/.test(document.querySelector('#hist-overlay .ac-k').textContent)));
   t.check('B27: no page errors', p.errs.length === 0, p.errs.join(' | '));
   await ctx.close();
 }

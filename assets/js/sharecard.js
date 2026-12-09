@@ -40,11 +40,11 @@
     post:  { W: 1080, H: 1350, top: 92, bottom: 1262, pad: 84, cover: 700,
              eyeY: 96, bodyY: 230, bodyEnd: 930, footY: 1000, adY: 1190 },
   };
-  // The card's colours: Centre Court's green cover, as the athlete sees it in the app (the design page's --c-* tokens).
+  // The card's colours (redesign stage 8, 2026-12-08): the brand's ink, not Centre Court's green; the words and the layout stay. Clay stays as the one warm accent.
   const C = {
-    ink: '#FFFFFF', soft: '#CFE3D8', mute: '#9FC3B2', clay: '#F08A63', clayLine: '#E06B43',
+    ink: '#FFFFFF', soft: '#E4E5EC', mute: '#A9ACBA', clay: '#F08A63', clayLine: '#E06B43',
     line: 'rgba(255,255,255,0.16)', court: 'rgba(255,255,255,0.11)', bar: 'rgba(255,255,255,0.22)', dim: 'rgba(255,255,255,0.52)',
-    deep: '#082D20', mid: '#0E4A36', light: '#1B7254', foot: '#0C3F2E', mint: '#6DBE95',
+    deep: '#0C0D11', mid: '#17181F', light: '#2A2C3A', foot: '#101117', mint: '#9EA4FF',
   };
   const FAM = {
     disp: '"Barlow Condensed", "Arial Narrow", Arial, sans-serif',
@@ -452,7 +452,7 @@
   }
 
   // ── 5. Drawing parts ──────────────────────────────────────────────────────────────────────────────────────────────────
-  // The cover's green: radial-gradient(125% 90% at 100% 0%, #1B7254, #0E4A36 46%, #082D20), an ellipse drawn by scaling a circle.
+  // The cover's ground: radial-gradient(125% 90% at 100% 0%, #2A2C3A, #17181F 46%, #0C0D11), an ellipse drawn by scaling a circle.
   function ground(x, S) {
     x.fillStyle = C.deep; x.fillRect(0, 0, S.W, S.H);
     const rx = 1.25 * S.W, ry = 0.9 * S.H;
@@ -473,11 +473,11 @@
     x.save();
     x.drawImage(im, (S.W - dw) / 2 + f.dx * slackX, (S.H - dh) / 2 + f.dy * slackY, dw, dh);
     x.globalCompositeOperation = 'multiply';            // the house grade: darker, green-leaning shadows
-    x.fillStyle = 'rgba(16,70,54,0.42)'; x.fillRect(0, 0, S.W, S.H);
+    x.fillStyle = 'rgba(16,17,24,0.42)'; x.fillRect(0, 0, S.W, S.H);
     x.restore();
     const g = x.createLinearGradient(0, 0, 0, S.H);
-    g.addColorStop(0, 'rgba(4,16,11,0.62)'); g.addColorStop(0.28, 'rgba(4,16,11,0.12)');
-    g.addColorStop(0.56, 'rgba(4,16,11,0.52)'); g.addColorStop(0.80, 'rgba(4,16,11,0.93)'); g.addColorStop(1, '#04100B');
+    g.addColorStop(0, 'rgba(6,7,10,0.62)'); g.addColorStop(0.28, 'rgba(6,7,10,0.12)');
+    g.addColorStop(0.56, 'rgba(6,7,10,0.52)'); g.addColorStop(0.80, 'rgba(6,7,10,0.93)'); g.addColorStop(1, '#06070A');
     x.fillStyle = g; x.fillRect(0, 0, S.W, S.H);
   }
   // The court: a tennis half court seen from above, faint, behind everything (the design page's motif, every card).
@@ -512,10 +512,10 @@
     x.drawImage(o, 0, 0);
     x.restore();
     const g = x.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, 'rgba(6,36,26,0.20)'); g.addColorStop(0.55, 'rgba(6,36,26,0.56)'); g.addColorStop(1, C.foot);
+    g.addColorStop(0, 'rgba(8,9,13,0.20)'); g.addColorStop(0.55, 'rgba(8,9,13,0.56)'); g.addColorStop(1, C.foot);
     x.fillStyle = g; x.fillRect(0, 0, W, H);
     const fade = x.createLinearGradient(0, H - 2, 0, H + 160);   // the cover's last row melts into the card's green
-    fade.addColorStop(0, 'rgba(12,63,46,1)'); fade.addColorStop(1, 'rgba(12,63,46,0)');
+    fade.addColorStop(0, 'rgba(16,17,23,1)'); fade.addColorStop(1, 'rgba(16,17,23,0)');
     x.fillStyle = fade; x.fillRect(0, H - 2, W, 162);
   }
   function roundRect(x, l, t, w, h, r) {

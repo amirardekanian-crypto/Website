@@ -87,16 +87,7 @@ async function crewSwitches(browser, w, dark) {
   await o.p.waitForTimeout(400);
   return Object.assign(o, { sels: ['#hist-overlay .cr-sw input'], label: true });
 }
-async function moments(browser, w, dark) {
-  const prof = C.rwProfile(10000);
-  const stub = { tables: { career_rules: C.RW_RULES, career_facts: [], career_catalogue: C.catRows() }, profile: prof, awards: C.rwShelf(prof), myMoments: C.myMomentsFx() };
-  const o = await H.openProgram(browser, { w, h: 800, dark, hist: [], stub, seed: { _hab_cfg: HAB_CFG } });
-  await o.p.waitForTimeout(900);
-  await o.p.evaluate(() => goTo('moments'));
-  await o.p.waitForTimeout(800);
-  return Object.assign(o, { sels: ['.mo-reply'] });
-}
-const SCENES = { demo, home, guided, guidedRound, logBoxes, share, crewSwitches, moments };
+const SCENES = { demo, home, guided, guidedRound, logBoxes, share, crewSwitches };
 
 // ═════════ the probe, run in the page ═════════
 // For every visible match of every selector: centre, then a point `d` px out up / down / left / right, where d is 20 or, if another probed
@@ -177,10 +168,7 @@ const DRAWN = {
  "share@390": ".hl-ph-z 350x16",
  "crewSwitches@320": "#hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24",
  "crewSwitches@360": "#hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24",
- "crewSwitches@390": "#hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24",
- "moments@320": ".mo-reply 110.5x25, .mo-reply 110.5x25",
- "moments@360": ".mo-reply 110.5x25, .mo-reply 110.5x25",
- "moments@390": ".mo-reply 110.5x25, .mo-reply 110.5x25"
+ "crewSwitches@390": "#hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24, #hist-overlay .cr-sw input 24x24"
 };
 
 const NOTES = new Set();

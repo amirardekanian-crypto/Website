@@ -166,7 +166,7 @@ async function today(browser, C) {
     // a won emblem's sheet
     await tap(p, '#ach-body .cab-cell[data-k="first_blood"]');
     const s1 = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); const q = s => { const e = m.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; };
-      return { open: document.getElementById('hist-overlay').classList.contains('visible'), kind: q('.cab-sh-kind'), t: q('.readiness-title'), rule: q('.cab-sh-p'), meta: q('.cab-meta'), times: q('.cab-times'), btns: [...m.querySelectorAll('.cab-go, .cab-tell')].map(b => b.textContent.trim()) }; });
+      return { open: document.getElementById('hist-overlay').classList.contains('visible'), kind: q('.cab-sh-kind'), t: q('.readiness-title'), rule: q('.cab-sh-p'), meta: q('.cab-meta'), times: q('.cab-times'), btns: [...m.querySelectorAll('.cab-go, .cab-tell')].map(b => b.textContent.trim() || b.getAttribute('aria-label') || '') }; });
     C.check('today: a won emblem\'s sheet: "Commitment · Ink", its name, the rule as one sentence, "Won <day> · +50 XP" (the catalogue\'s price: the server sends no xp_won), Share it, and no Tell the crew without a crew',
       s1.open && s1.kind === 'Commitment · Ink' && s1.t === 'First Blood' && s1.rule === 'The first day with a session done (the WORKOUT habit).' && s1.meta === 'Won ' + fbDay + ' · +50 XP' && !s1.times && s1.btns.join() === 'Share it', JSON.stringify(s1));
     await p.evaluate(() => history.back()); await p.waitForTimeout(350);
@@ -175,13 +175,13 @@ async function today(browser, C) {
     await tap(p, '#ach-body .cab-cell[data-k="half_year"]');
     const s2 = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); const q = s => { const e = m.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; };
       return { kind: q('.cab-sh-kind'), t: q('.readiness-title'), ghost: m.querySelector('.readiness-title').classList.contains('is-ghost'), rule: q('.cab-sh-p'), bar: (m.querySelector('.cab-bar i') || {}).style && m.querySelector('.cab-bar i').style.width,
-        meta: [...m.querySelectorAll('.cab-meta')].map(e => e.textContent.trim()), btns: [...m.querySelectorAll('.cab-go, .cab-tell')].map(b => b.textContent.trim()) }; });
+        meta: [...m.querySelectorAll('.cab-meta')].map(e => e.textContent.trim()), btns: [...m.querySelectorAll('.cab-go, .cab-tell')].map(b => b.textContent.trim() || b.getAttribute('aria-label') || '') }; });
     C.check('today: a not-won emblem\'s sheet: kind and step, its name, the rule, a bar and "3 of 6 months", "+500 XP when you win it", and no way to a session',
       s2.t === 'Half Year' && s2.ghost && s2.kind === 'Commitment · Clay' && s2.rule === 'Six whole months since the first session.' && s2.bar === '50%' && s2.meta.join('|') === '3 of 6 months|+500 XP when you win it' && !s2.btns.length, JSON.stringify(s2));
     await p.evaluate(() => history.back()); await p.waitForTimeout(350);
     // a session count: Open Next up when a plan day is next
     await tap(p, '#ach-body .cab-cell[data-k="mark:century:2"]');
-    const s3 = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); return { t: m.querySelector('.readiness-title').textContent, meta: [...m.querySelectorAll('.cab-meta')].map(e => e.textContent.trim()), btn: (m.querySelector('.cab-go') || {}).textContent, day: typeof suggestedDayId === 'function' ? suggestedDayId() : null }; });
+    const s3 = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); return { t: m.querySelector('.readiness-title').textContent, meta: [...m.querySelectorAll('.cab-meta')].map(e => e.textContent.trim()), btn: (m.querySelector('.cab-go') || {}).textContent || (m.querySelector('.cab-go') || { getAttribute: () => '' }).getAttribute('aria-label'), day: typeof suggestedDayId === 'function' ? suggestedDayId() : null }; });
     C.check('today: a mark\'s tier not won ("100 sessions with Amir"): "64 of 100 sessions", no XP line, and "Open Next up: Day N" for the day that is next', s3.t === '100 sessions with Amir' && s3.meta.join('|') === '64 of 100 sessions' && !!s3.day && s3.btn === 'Open Next up: Day ' + s3.day, JSON.stringify(s3));
     await tap(p, '#hist-overlay .cab-go');
     C.check('today: Open Next up closes the sheet and opens that day', !(await sheetOpen(p)) && (await screenNow(p)) === 'screen-home' && (await p.evaluate(() => !document.getElementById('day-view').hidden)));
@@ -293,7 +293,7 @@ async function staged(browser, C) {
   await p.evaluate(() => history.back()); await p.waitForTimeout(300);
   // a not-won new one: weeks, with the way to the session
   await tap(p, '#ach-body .cab-cell[data-k="months_4"]');
-  const m2 = await p.evaluate(() => ({ kind: document.querySelector('#hist-overlay .cab-sh-kind').textContent, meta: [...document.querySelectorAll('#hist-overlay .cab-meta')].map(e => e.textContent.trim()), btn: (document.querySelector('#hist-overlay .cab-go') || {}).textContent, rule: document.querySelector('#hist-overlay .cab-sh-p').textContent }));
+  const m2 = await p.evaluate(() => ({ kind: document.querySelector('#hist-overlay .cab-sh-kind').textContent, meta: [...document.querySelectorAll('#hist-overlay .cab-meta')].map(e => e.textContent.trim()), btn: (document.querySelector('#hist-overlay .cab-go') || {}).textContent || document.querySelector('#hist-overlay .cab-go').getAttribute('aria-label'), rule: document.querySelector('#hist-overlay .cab-sh-p').textContent }));
   C.check('stage: "4 Months in a Row": Consistency · Clay, "12 of 16 weeks", "+800 XP when you win it", Open Next up', m2.kind === 'Consistency · Clay' && m2.meta.join('|') === '12 of 16 weeks|+800 XP when you win it' && /^Open Next up: Day \d+$/.test(m2.btn) && m2.rule === '16 training weeks held in a row.', JSON.stringify(m2));
   await p.evaluate(() => history.back()); await p.waitForTimeout(300);
   // an id the emblem map does not know goes into Trophies with the plain drawing
@@ -676,7 +676,7 @@ async function honours(browser, C, OUT) {
   await p.screenshot({ path: path.join(OUT, 'cabinet-honours.png') });
   await tap(p, '#ach-body .cab-hon[data-k$=":improved"]');
   const s = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); const q = x => { const e = m.querySelector(x); return e ? e.textContent.trim() : null; };
-    return { open: document.getElementById('hist-overlay').classList.contains('visible'), kind: q('.cab-sh-kind'), t: q('.readiness-title'), p: q('.cab-sh-p'), btn: q('.cab-go'), hon: !!m.querySelector('.cab-sh-em.is-hon svg') }; });
+    return { open: document.getElementById('hist-overlay').classList.contains('visible'), kind: q('.cab-sh-kind'), t: q('.readiness-title'), p: q('.cab-sh-p'), btn: q('.cab-go') || (m.querySelector('.cab-go') || { getAttribute: () => null }).getAttribute('aria-label'), hon: !!m.querySelector('.cab-sh-em.is-hon svg') }; });
   await p.screenshot({ path: path.join(OUT, 'cabinet-honour-sheet.png') });
   C.check('honours: its sheet says Honour and the month, the name, what was done, and Share it', s.open && /^Honour · \w+ \d{4}$/.test(s.kind) && s.t === 'Most improved' && s.p === '+27.1% on Barbell Back Squat.' && s.btn === 'Share it' && s.hon, JSON.stringify(s));
   await tap(p, '#hist-overlay .cab-go');
