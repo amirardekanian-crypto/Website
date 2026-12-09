@@ -211,9 +211,9 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
     }));
     await p.evaluate(() => closeHistorySheet());
     const g = await p.evaluate(() => buildAppGuideCards());
-    C.check('the guide: a Crew card naming its controls, and Crew among the tabs', /<strong>Crew<\/strong> is the crew/.test(g) && /Share something with the crew/.test(g) && /Tell the crew/.test(g) && /<strong>Join the crew<\/strong>/.test(g));
+    C.check('the guide: a Crew card naming its controls, and Crew among the tabs', /<strong>Crew<\/strong> is the crew/.test(g) && /Share something with the crew/.test(g) && /Tell the crew/.test(g) && /a Join the crew button waits for you under the Bell/.test(g));
     C.check('…and it names the real controls: What the crew sees (not Crew and the Bell, not "of you"), In the crew › beside the numbers, and no word of a foot row', /tap your initials, then <strong>What the crew sees<\/strong>/.test(g) && !/Crew and the Bell/.test(g) && !/sees of you/.test(g)
-      && /<strong>In the crew ›<\/strong> beside the numbers/.test(g) && !/just below/.test(g));
+      && /In the crew, at the top right, lists everyone who is in it/.test(g) && !/just below/.test(g));
     C.check('…and it says like (the heart under a post, to like it), not Kudos, and never Ring it', /Tap the heart under a post or a win to like it/.test(g) && !/kudos/i.test(g) && !/Ring it/.test(g));
     // never synced
     const synced = await p.evaluate(() => Object.keys(_snapshot()).filter(k => /crewcache|crewseen/.test(k)));
@@ -1218,8 +1218,8 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
     {
       const { ctx, p } = await openCrewTab(bellP());
       const g = await p.evaluate(() => buildAppGuideCards().replace(/<[^>]+>/g, ''));
-      C.check('the guide says it: "When I pick someone for the month, a card at the top of Crew shows who and why, for a week. Tap Cheer to tell them well done."',
-        g.split('When I pick someone for the month, a card at the top of Crew shows who and why, for a week. Tap Cheer to tell them well done.').length === 2);
+      C.check("the guide says it: 'Amir's pick is the person I choose for the month, with my reason. Tap Cheer to tell them well done.'",
+        g.split("Amir's pick is the person I choose for the month, with my reason. Tap Cheer to tell them well done.").length === 2);
       await ctx.close();
     }
     // 92 · nothing to draw: a pick past its `until`, `pick: null`, and a server with no `pick` key at all

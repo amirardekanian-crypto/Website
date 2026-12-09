@@ -7148,7 +7148,7 @@
   .cr-sp { white-space: nowrap; }
   .cr-st-aa { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid #fff; border-radius: 6px; font: 900 var(--fs-body)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; }
   .cr-stn { font: 700 var(--fs-label)/1.35 'Space Mono', monospace; letter-spacing: 0; color: var(--ink); }
-  .cr-sh { flex: none; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--green-ink); font: 700 var(--fs-small)/1 'Barlow', sans-serif; cursor: pointer; }
+  .cr-sh { flex: none; }   /* the small send icon (.sh-ic), on your own session photo */
   .cr-tf { position: relative; display: grid; place-items: center; width: 46px; height: 46px; margin: 2px 0; border-radius: 50%; background: var(--tint); color: var(--green-ink);
     font: 900 var(--fs-lead)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; letter-spacing: 0; }
   #hist-overlay .ol-r { grid-template-columns: 22px 24px minmax(0, 1fr) auto; gap: 10px; min-height: 48px; padding: 6px 2px; text-align: left; }
@@ -7157,7 +7157,10 @@
   #hist-overlay .ol-r.me { width: calc(100% + 16px); margin: 0 -8px; padding-left: 10px; padding-right: 10px; border-radius: 8px; background: var(--tint); border-bottom-color: transparent; }
   #hist-overlay .ol-r.me .t, #hist-overlay .ol-r.me .p, #hist-overlay .ol-r.me .v { color: var(--green-ink); }
   /* Tell the crew, on the finished card, under the WhatsApp row (paintCrewTell()) */
-  :where(#day-view) .complete-crew, :where(#day-view) .complete-share { margin-top: 10px; }
+  :where(#day-view) .complete-crew { margin-top: 10px; }
+  /* Share the session is the small send icon beside Amir's signature on the finished card (Amir: never a row or a big button) */
+  :where(#day-view) .complete-by .complete-share { display: inline-flex; margin: 0; }
+  :where(#day-view) .complete-by .complete-share[hidden] { display: none; }
   :where(#day-view) .complete-crew[hidden], :where(#day-view) .complete-share[hidden] { display: none; }
   :where(#day-view) .complete-crew .hrow, :where(#day-view) .complete-share .hrow { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; margin: 0; padding: 12px 14px 12px 16px;
     border: 1px solid var(--hair); border-radius: 12px; background: var(--row); color: var(--ink); cursor: pointer; text-align: left; }
@@ -13063,7 +13066,7 @@ function renderHome() {
       <div class="complete-title">${esc(day.completionTitle)}</div>
       <div class="complete-dur" id="dur-${day.id}" hidden></div>
       <div class="complete-sub">${esc(day.completionMessage)}</div>
-      <div class="complete-by"><span class="complete-earn" id="earn-${day.id}" hidden aria-live="polite"></span>${WN_SIG}<span class="wn-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span></div>
+      <div class="complete-by"><span class="complete-earn" id="earn-${day.id}" hidden aria-live="polite"></span>${WN_SIG}<span class="wn-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span><div class="complete-share" data-day="${day.id}" hidden></div></div>
       <!-- Highlight Reel (2026-10-17): a New best or a Retest beaten in this session, each with Share (paintWinBand()) -->
       <div class="hl-band-slot" id="hlwin-${day.id}"></div>
       <!-- The Last Word (#140, paintLastWord()): tonight and tomorrow on the day it was finished, then one Library row and one article;
@@ -13078,7 +13081,7 @@ function renderHome() {
       <div class="complete-actions">
         <div class="send-session-status" id="send-status-${day.id}" aria-live="polite"></div>
       </div>
-      <div class="complete-wa">${sessionWa}<div class="complete-crew" data-day="${day.id}" hidden></div><div class="complete-share" data-day="${day.id}" hidden></div></div>
+      <div class="complete-wa">${sessionWa}<div class="complete-crew" data-day="${day.id}" hidden></div></div>
       <!-- The rating and the note fold behind this one row after Done (the panel moves into the slot, moveRatePanel()). Send the
            update and the send status stay outside the fold. paintRateFold() writes the line; toggleRateFold() opens it. -->
       <button type="button" class="rate-fold" aria-expanded="false" aria-controls="rate-slot-${day.id}" onclick="toggleRateFold('${day.id}')">
@@ -18553,7 +18556,7 @@ function crewPostHTML(it) {
   // reply there were two identical Deletes in the same column. Its armed words name what it takes with it.
   const del = it.me ? `<button type="button" class="cr-del" onclick="armedTap(this, 'Tap again to delete the post', () => crewDelete('${esc(it.id)}'))">Delete</button>` : '';
   // Share (Players' Lounge, step 10): ONLY on your own session photo, never on anyone else's. It opens the session card for Instagram with this very photo as its ground.
-  const shr = it.me && it.kind === 'session' && it.photo && crewPagesOn() && !window.IS_PREVIEW ? `<button type="button" class="cr-sh" onclick="crewShareCard('${esc(it.id)}')">Share</button>` : '';
+  const shr = it.me && it.kind === 'session' && it.photo && crewPagesOn() && !window.IS_PREVIEW ? shareIcBtn(`crewShareCard('${esc(it.id)}')`, 'Share').replace('class="sh-ic"', 'class="sh-ic cr-sh"') : '';
   // Post, Reshaped (round 10, 2026-11-20, idea 113, direction B): the Instagram order. A photo comes first, then the row of icons (the heart, the
   // reply bubble, Share and Delete on your own), "Liked by", and the words under it with the name in bold. A post with no photo keeps its words on
   // top. The Reply… box that sat under every post is gone: the bubble opens the same half sheet (81 A), and replies fold (crewRepsHTML()).
@@ -23135,7 +23138,7 @@ function paintSessionShare() {
   document.querySelectorAll('.complete-share[data-day]').forEach(el => {
     el.hidden = !on;
     const d = esc(el.dataset.day);
-    const html = on ? `<button type="button" class="hrow" onclick="shareSession('${d}')"><span class="hrow-ic">${CREW_CAM_SVG}</span><span class="hrow-b"><span class="hrow-l">Share the session</span><span class="hrow-q">A card for Instagram, with your own photo behind it.</span></span><span class="hrow-a" aria-hidden="true">›</span></button>` : '';
+    const html = on ? shareIcBtn(`shareSession('${d}')`, 'Share the session') : '';
     if (el.innerHTML !== html) el.innerHTML = html;
   });
 }
