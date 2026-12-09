@@ -91,8 +91,9 @@ const COVER = `(() => {
     await p.evaluate("goTo('ceiling')"); await settle(p);
     const c = await p.evaluate(COVER);
     t.check('Records cover: the eyebrow "Your best lifts", the title "Personal Records"', c.kick === 'Your best lifts' && c.title === 'Personal records', JSON.stringify([c.kick, c.title]));
-    t.check('Records cover: the scoreboard is the best lift (104 · KG BACK SQUAT), the ratio (1.30× · YOUR OWN BODY WEIGHT) and the number of lifts (2 · LIFTS)',
-      JSON.stringify(c.cells) === JSON.stringify([['104', 'KG BACK SQUAT'], ['1.30×', 'YOUR OWN BODY WEIGHT'], ['2', 'LIFTS']]), JSON.stringify(c.cells));
+    // the × is the cell's small unit since 2026-12-09, so the ratio's digits turn Persian in Farsi (i18n.js leaves a bare '1.30×' as it is)
+    t.check('Records cover: the scoreboard is the best lift (104 · KG BACK SQUAT), the ratio (1.30 × · YOUR OWN BODY WEIGHT) and the number of lifts (2 · LIFTS)',
+      JSON.stringify(c.cells.map(x => [x[0].replace(/\s+/g, ''), x[1]])) === JSON.stringify([['104', 'KG BACK SQUAT'], ['1.30×', 'YOUR OWN BODY WEIGHT'], ['2', 'LIFTS']]), JSON.stringify(c.cells));
     t.check('Records cover: the three tracks are equal', Math.max(...c.widths) - Math.min(...c.widths) <= 1, JSON.stringify(c.widths));
     t.check('Records cover: the old green card\'s words are the one line under the scoreboard',
       /^You can lift 1\.30 times your own body weight on the Barbell Back Squat\. On court that counts for more than the raw kilos\.$/.test(c.line || ''), c.line);
@@ -130,8 +131,8 @@ const COVER = `(() => {
     t.check('Records (stage 4): "Your lifts" is a grey sentence-case title, then one row per lift inside one white card, newest first (hairline between, no fill of its own)',
       paper.sec === 'Your lifts' && paper.secStyle[1] === 'none' && paper.n === 2 && paper.names.join() === 'Barbell Back Squat,Dumbbell Bulgarian Split Squat' && paper.bg.every(b => b === 'rgba(0, 0, 0, 0)')
         && paper.border[0] === '0px|0px|0px|' + paper.border[0].split('|')[3] && paper.border[1].startsWith('1px|0px|0px|') && paper.cards === 0, JSON.stringify(paper));
-    t.check('Records row (stage 4): the name Barlow 600 at 18 px, a plain Barlow line, the number Barlow 700 at 22 px over kg, the sparkline, 64 px tall',
-      paper.name[1] === '600' && paper.name[2] === '18px' && paper.mono[1] === 'none' && !/Space Mon/.test(paper.mono[0]) && paper.num[1] === '700' && paper.num[2] === '22px' && paper.unit === 'kg' && paper.spark.every(Boolean) && paper.minH.every(h => h >= 64), JSON.stringify(paper));
+    t.check('Records row (stage 4): the name Barlow 600 at 18 px, a plain Barlow line, the number Barlow 700 at 22 px over kg, the sparkline (none for a lift with one entry), 64 px tall',
+      paper.name[1] === '600' && paper.name[2] === '18px' && paper.mono[1] === 'none' && !/Space Mon/.test(paper.mono[0]) && paper.num[1] === '700' && paper.num[2] === '22px' && paper.unit === 'kg' && paper.spark.join() === 'true,false' && paper.minH.every(h => h >= 64), JSON.stringify(paper));
     t.check('Records row: the mono line carries the words it always did (▲ 12 kg since you started · Logged 2 days ago; First estimate · Logged 12 days ago)',
       paper.lines[0] === '▲ 12 kg since you started · Logged 2 days ago' && paper.lines[1] === 'First estimate · Logged 12 days ago' && paper.value.join() === '104,40', JSON.stringify(paper.lines));
     // the door row, and what a tap does
@@ -334,7 +335,7 @@ const COVER = `(() => {
     });
     t.check('Lift page chart (stage 4): the line in the strength colour, one dot per entry, axes grey, on a white card', ch.poly === 1 && ch.polyStroke === STR && ch.polyFill === 'none' && ch.dots.length === 3 && ch.dots.every(d => d === STR) && ch.axes.length === 2 && ch.axes.every(a => a === RING) , JSON.stringify(ch));
     t.check('Lift page chart: no clay anywhere on it (clay is "look here")', !ch.all.some(([f, s]) => CLAYS.includes(f) || CLAYS.includes(s)), JSON.stringify(ch.all));
-    const rows = await p.evaluate(() => [...document.querySelectorAll('#ceil-body .ceil-row')].map(r => ({ s: r.querySelector('.ceil-row-s').textContent, kg: r.querySelector('b').textContent, x: r.querySelector('.wt-del').getAttribute('aria-label'),
+    const rows = await p.evaluate(() => [...document.querySelectorAll('#ceil-body .ceil-row')].map(r => ({ s: r.querySelector('.ceil-row-s').textContent.replace(/\u00a0/g, ' '), kg: r.querySelector('b').textContent, x: r.querySelector('.wt-del').getAttribute('aria-label'),
       h: Math.round(r.getBoundingClientRect().height), xs: [Math.round(r.querySelector('.wt-del').getBoundingClientRect().width), Math.round(r.querySelector('.wt-del').getBoundingClientRect().height)], border: getComputedStyle(r).borderTopWidth, bg: getComputedStyle(r).backgroundColor })));
     const fmt = iso => { const d = new Date(iso + 'T00:00:00'); return d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]; };
     t.check('Lift page: every entry is a paper row, newest first: "5 Oct · 70 kg × 5 @ effort 8 · from your sets · Good estimate" and its number', rows.length === 3 && rows[0].s === `${fmt(SQUAT[2].d)} · 85 kg × 6 @ effort 7` && rows[1].s === `${fmt(SQUAT[1].d)} · 80 kg × 6 @ effort 7 · from your sets · Rough estimate` && rows.map(r => r.kg).join() === '104 kg,98 kg,92 kg'
@@ -409,11 +410,11 @@ const COVER = `(() => {
     t.check('Body weight: the order is today\'s weight, the range chips, the chart, "Every reading", the readings, the note, Delete all', wt.sibs.join(' ') === 'wt-entry wt-chips ceil-chartwrap prog-sec ceil-rows ceil-note wt-clear', wt.sibs.join(' '));
     const chart = await p.evaluate(() => { const svg = document.querySelector('#wt-body .ceil-chart'), comp = e => getComputedStyle(e);
       return { dots: [...svg.querySelectorAll('circle')].map(e => comp(e).fill), line: comp(svg.querySelector('polyline')).stroke, axes: [...svg.querySelectorAll('.ceil-axis')].map(e => comp(e).stroke), clay: [...svg.children].some(e => ['rgb(255, 165, 82)', 'rgb(255, 184, 112)'].includes(comp(e).fill) || ['rgb(255, 165, 82)', 'rgb(255, 184, 112)'].includes(comp(e).stroke)) }; });
-    t.check('Body weight chart: the 7-day average line green, every raw dot green (they were clay), axes grey, no clay', chart.dots.length >= 2 && chart.dots.every(d => d === GREEN) && chart.line === GREEN && chart.axes.every(a => a === RING) && !chart.clay, JSON.stringify(chart));
+    t.check('Body weight chart: the 7-day average line and every raw dot in the strength colour, as the lift chart (2026-12-09), axes grey, no clay', chart.dots.length >= 2 && chart.dots.every(d => d === STR) && chart.line === STR && chart.axes.every(a => a === RING) && !chart.clay, JSON.stringify(chart));
     const rows = await p.evaluate(() => [...document.querySelectorAll('#wt-body .wt-row')].map(r => [r.querySelector('.wt-row-d').textContent, r.querySelector('b').textContent, Math.round(r.getBoundingClientRect().height), getComputedStyle(r).borderTopWidth, r.querySelector('.wt-del').getAttribute('aria-label')]));
     t.check('Body weight: "Every reading" is a green section title and the readings are paper rows, newest first, each with a ✕', (await p.evaluate(() => document.querySelector('#wt-body .prog-sec').textContent)) === 'Every reading' && rows.length === 5 && rows.map(r => r[1]).join() === '79.6 kg,80 kg,80.2 kg,80.6 kg,81.4 kg' && rows.every(r => r[2] >= 64 && r[4] === 'Delete this reading') && rows[0][3] === '0px' && rows[1][3] === '1px', JSON.stringify(rows));
     const del = await p.evaluate(() => { const d = document.querySelector('#wt-body .wt-clear'), c = getComputedStyle(d); return { text: d.textContent, color: c.color, bg: c.backgroundColor, border: c.borderTopWidth, h: Math.round(d.getBoundingClientRect().height), last: document.querySelector('#wt-body').lastElementChild === d, onclick: d.getAttribute('onclick') }; });
-    t.check('Body weight: "Delete all my weight history" is quiet clay text at the end (no box, no dashes)', del.text === 'Delete all my weight history' && del.color === CLAY_INK && del.bg === 'rgba(0, 0, 0, 0)' && del.border === '0px' && del.h >= 44 && del.last && del.onclick === 'confirmClearWeight(this)', JSON.stringify(del));
+    t.check('Body weight: "Delete all my weight history" is quiet grey text at the end (no box, no dashes; clay retired 2026-12-09)', del.text === 'Delete all my weight history' && del.color === 'rgb(95, 99, 110)' && del.bg === 'rgba(0, 0, 0, 0)' && del.border === '0px' && del.h >= 44 && del.last && del.onclick === 'confirmClearWeight(this)', JSON.stringify(del));
     await shot(p, 'weight-data');
 
     // the range chips: ONE pill style, their own class, the selected one green filled

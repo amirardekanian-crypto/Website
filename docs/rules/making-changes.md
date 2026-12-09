@@ -72,3 +72,6 @@ that would have saved time, it adds one line there in the same commit.
   `--only=`); a whole-lounge rerun for one check cost 170 s on 2026-12-09.
 - Farsi words: a later part file wins an EXACT word, but the FIRST part wins a PATTERN (`build_i18n_fa.js` skips a repeated source), so
   an existing pattern is changed in the file where it lives; a new part only adds new patterns.
+- In Git Bash, `sed -i` on program.html rewrites every CRLF as LF (a 37,000-line diff): edit it with the Edit tool or a node script,
+  and check `git diff --stat program.html` is small before committing. A bare `1.30×` or `× 6` text node keeps Latin digits in Farsi
+  (i18n.js returns early on a `×` with no letters): put the number and the `×` in separate nodes.

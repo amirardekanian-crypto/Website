@@ -16,7 +16,8 @@ put straight in its place. Until then the sample pictures stand in.
    the ring, "1 = very easy · 10 = maximum effort").
 3. **One spacing scale: 4 · 8 · 12 · 16 · 24.** 8 between cards in one list, 12 between separate cards, 12 to 16 inside a
    card, 24 between sections.
-4. **No text on a picture** (round 10, pick 2). The one exception is the road card, which he picked as drawn (c).
+4. **No text on a picture** (round 10, pick 2), the road card and the full-size cycle moment included since 2026-12-09 (the redesign finish):
+   the stop's chip, name, line and week bar sit under its picture on white, as Home's Next up does. Only icons (share, a lock, ✕) sit on a picture.
 5. **One name for each thing, everywhere.** "4 weeks in a row" (never "weeks held"), "2 of 4", "Workouts", "articles".
 6. **Sentence case.** No all-caps labels or eyebrows, in English and in Farsi.
 7. **Confirm with a second tap, never a dialog.** The button turns red for four seconds and says what it will clear. This

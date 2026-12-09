@@ -5467,6 +5467,9 @@
   .cab-cell:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   .cab-em { display: block; width: 80px; height: 80px; }
   .cab-em svg { display: block; width: 100%; height: 100%; }
+  /* a ghost's number and details are drawn in var(--paper) (emblems.js); inside a locked cell that turns a mid grey, so "15", "40", "100" read (3:1 on white) */
+  .cab-cell.is-lk .cab-em { --paper: #868A96; }
+  body[data-dark] .cab-cell.is-lk .cab-em { --paper: #6E7280; }
   .cab-l { max-width: 100%; min-height: 2.4em; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; text-wrap: balance; overflow-wrap: anywhere; }
   .cab-s { font: 400 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--grey); }
   .cab-dot { position: absolute; top: 8px; left: calc(50% + 28px); width: 10px; height: 10px; border-radius: 50%; background: var(--clay); box-shadow: 0 0 0 2px var(--paper); }
@@ -6208,7 +6211,18 @@
   .hl-m-card { display: flex; justify-content: center; margin: 0 0 16px; }
   .hl-m-card img { display: block; width: auto; height: min(42vh, 360px); aspect-ratio: 9 / 16; border-radius: 12px; background: var(--hero); box-shadow: 0 10px 28px rgba(21,22,27,.28); }
   .hl-m-sheet p { margin: 0 0 10px; font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
-  .hl-m-sheet .wn-sign { margin-top: 8px; }
+  .hl-m-sheet .wn-sign { margin-top: 8px; justify-content: center; }   /* one layout in every size: the signature and the photo together in the centre, as the half sheet */
+  .hl-m-sheet p { text-align: center; }
+  /* the full size without an emblem: the cycle's picture alone, 2:1, in its own colours; the words come under it on the sheet */
+  .hl-m-hero.is-pic { min-height: 0; aspect-ratio: 2 / 1; padding: 0; background: var(--k-rec-tint, var(--sand)); }
+  .hl-m-hero.is-pic .hl-m-img { object-position: center; mix-blend-mode: normal; -webkit-mask-image: none; mask-image: none; }
+  .hl-m-hero.is-pic .hl-m-img.in { opacity: 1; }
+  .hl-m-hero.is-pic + .hl-m-sheet { margin-top: -16px; }
+  .hl-m-sheet > .hl-m-copy { margin: 0 0 16px; text-align: center; }
+  .hl-m-sheet .hl-m-eyebrow { justify-content: center; color: var(--grey); }
+  .hl-m-sheet .hl-m-title { margin-inline: auto; color: var(--ink); }
+  .hl-m-sheet .hl-m-num { color: var(--ink); }
+  .hl-m-sheet .hl-m-sub, .hl-m-sheet .hl-m-next { max-width: 32ch; margin: 8px auto 0; color: var(--grey); font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
   .hl-m-go { display: block; width: 100%; min-height: 52px; margin-top: 16px; padding: 0 16px; font-size: var(--fs-lead); }   /* look: the one primary button */
   /* Tell the crew, under Share it (2026-10-20): the quiet twin of the green button, and once it is sent it stops being one. */
   .hl-m-crew { display: block; width: 100%; min-height: 48px; margin-top: 10px; border: 1.5px solid var(--hair); border-radius: 12px;
@@ -6233,9 +6247,10 @@
   .hl-m-half p { margin-top: 12px; }
   .hl-m-half .wn-sign { justify-content: center; }
   .hl-m-half .hl-m-go { position: static; box-shadow: none; }
-  .hl-moment.is-bar { top: calc(env(safe-area-inset-top, 0px) + 10px); bottom: auto; height: auto; overflow: visible; background: none; pointer-events: none; animation: fadeUp 0.35s ease both; }
+  .hl-moment.is-bar { top: calc(env(safe-area-inset-top, 0px) + 8px); bottom: auto; left: calc(var(--app-gutter) + 8px); right: calc(var(--app-gutter) + 8px); height: auto; overflow: visible; background: none; pointer-events: none; animation: fadeUp 0.35s ease both; }
   .hl-m-bar { pointer-events: auto; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 14px 8px 10px; border: 0; border-radius: 16px; cursor: pointer; text-align: start;
     background: var(--bar); color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  body[data-dark] .hl-m-bar { background: var(--row); box-shadow: 0 0 0 1px var(--hair), 0 10px 30px rgba(0,0,0,.6); }   /* in dark the bar colour is nearly the page: a card colour and a hairline make it a layer */
   .hl-m-bar-em { flex: none; width: 40px; height: 40px; }
   .hl-m-bar-em svg { display: block; width: 100%; height: 100%; }
   .hl-m-bar-t { display: grid; gap: 2px; min-width: 0; }
@@ -6249,6 +6264,14 @@
   .ceil-pr.is-retest { border-top-color: rgba(255,255,255,.18); }
   .ceil-row-share { flex: none; margin: 0 2px 0 0; }
   .ceil-row-share:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  span.ceil-row-share { cursor: default; }   /* the empty slot on a row with nothing to share, so every weight lines up */
+  @media (max-width: 359px) {   /* the narrowest phone: the weight, share and ✕ on one line, the detail full width under them */
+    #screen-ceiling .ceil-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 4px; row-gap: 0; padding-block: 8px; }
+    #screen-ceiling .ceil-row b { grid-row: 1; grid-column: 1; justify-self: start; }
+    #screen-ceiling .ceil-row .ceil-row-share { grid-row: 1; grid-column: 2; }
+    #screen-ceiling .ceil-row .wt-del { grid-row: 1; grid-column: 3; }
+    #screen-ceiling .ceil-row-s { grid-row: 2; grid-column: 1 / -1; }
+  }
 
   /* 5. The share sheet, a page of the one sheet. */
   .hl-pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
@@ -7777,17 +7800,19 @@
   .rd-pic { position: relative; aspect-ratio: 2 / 1; overflow: hidden; background: var(--k-str-tint); }
   .rd-pic .cyc-img { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; mix-blend-mode: normal; opacity: 1; -webkit-mask-image: none; mask-image: none; }
   .rd-card.is-locked .cyc-img { filter: blur(6px) grayscale(.4); transform: scale(1.06); }
-  .rd-pic .cyc-scrim { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(21,22,27,.18) 0%, rgba(21,22,27,0) 30%, rgba(21,22,27,.78) 100%); }
-  .rd-chip { position: absolute; z-index: 2; inset-block-start: 12px; inset-inline-start: 12px; padding: 4px 12px; border-radius: 99px; background: var(--row); color: var(--ink); font: 600 var(--fs-label)/1.2 'Barlow', sans-serif; }
-  .rd-card.is-now .rd-chip { color: var(--k-str-t); }
+  /* No words on the picture (02-build-rules §1.4, 2026-12-09): the chip, the name, the line and the week bar sit under it on white, as Home's Next up does.
+     Only icons (share, the lock) stay on the picture. */
   .rd-lock { position: absolute; z-index: 2; inset-block-start: 12px; inset-inline-end: 12px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--row); color: var(--ink); }
   .rd-lock svg { display: block; width: 16px; height: 16px; }
-  .rd-tt { position: absolute; z-index: 2; inset-inline: 16px; inset-block-end: 12px; color: #fff; }
-  .rd-nm { display: block; font: 700 var(--fs-title)/1.15 'Barlow', sans-serif; text-shadow: 0 1px 8px rgba(0,0,0,.35); }
-  .rd-ln { display: block; margin-top: 2px; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; text-shadow: 0 1px 6px rgba(0,0,0,.35); }
-  .rd-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; height: 4px; margin-top: 8px; }
-  .rd-seg i { border-radius: 99px; background: rgba(255,255,255,.38); }
-  .rd-seg i.on { background: #fff; }
+  .rd-tt { display: block; padding: 12px 16px 0; }
+  .rd-chip { display: inline-block; margin-bottom: 8px; padding: 4px 12px; border-radius: 99px; background: var(--paper); color: var(--ink); font: 600 var(--fs-label)/1.2 'Barlow', sans-serif; }
+  .rd-card.is-now .rd-chip { background: var(--k-str-tint); color: var(--k-str-t); }
+  body[data-dark] .rd-card.is-now .rd-chip { background: color-mix(in srgb, var(--k-str-f) 22%, var(--row)); color: var(--ink); }
+  .rd-nm { display: block; font: 700 var(--fs-title)/1.15 'Barlow', sans-serif; color: var(--ink); }
+  .rd-ln { display: block; margin-top: 2px; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .rd-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; height: 4px; margin-top: 12px; }
+  .rd-seg i { border-radius: 99px; background: var(--prog-track); }
+  .rd-seg i.on { background: var(--k-str-f); }
   .rd-foot { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; }
   html[dir="rtl"] .rd-foot, html.is-fa .rd-foot { padding: 8px 16px 8px 8px; }
   .rd-pips { display: flex; flex: none; gap: 4px; }
@@ -7812,7 +7837,8 @@
   .rd-out { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 8px; align-content: start; padding: 12px; border-radius: 16px; background: var(--paper); }
   .rd-oi { grid-row: span 2; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--prog-track); color: var(--grey); }
   .rd-oi svg { display: block; width: 12px; height: 12px; }
-  .rd-out b { font: 600 var(--fs-small)/1.25 'Barlow', sans-serif; color: var(--ink); }
+  .rd-out b { font: 600 var(--fs-small)/1.25 'Barlow', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
+  @media (max-width: 359px) { .rd-outs { grid-template-columns: minmax(0, 1fr); } }
   .rd-out small { font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
   .rd-out.is-hit { background: var(--k-str-tint); }
   .rd-out.is-hit .rd-oi { background: var(--k-str-f); color: var(--on-look); }
@@ -7847,14 +7873,14 @@
   .pn-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 var(--g); padding: 12px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
   .pn-t { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 12px; border-radius: 16px; background: var(--paper); }
   .pn-t b { font: 500 var(--fs-title)/1 'Barlow', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .pn-t span { font: 400 var(--fs-small)/1.25 'Barlow', sans-serif; color: var(--grey); }
+  .pn-t span { min-height: 2.5em; font: 400 var(--fs-small)/1.25 'Barlow', sans-serif; color: var(--grey); text-wrap: balance; }   /* every tile keeps two lines, so the numbers share one line when one label wraps */
   /* Getting stronger */
   .tr-card { display: block; width: calc(100% - 2 * var(--g)); margin: 0 var(--g); padding: 16px; border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh); color: inherit; font: inherit; text-align: start; cursor: pointer; }
   .tr-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
   .tr-hb { display: grid; gap: 4px; min-width: 0; }
   .tr-n { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
-  .tr-big { font: 300 var(--fs-head)/1.1 'Barlow', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .tr-big b { font-weight: 300; }
+  .tr-big { font: 600 var(--fs-body)/1.1 'Barlow', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .tr-big b { font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; }
   .tr-big em { font: 400 var(--fs-small)/1 'Barlow', sans-serif; font-style: normal; color: var(--grey); }
   .tr-go { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--paper); color: var(--ink); -webkit-mask: none; mask: none; }
   .tr-go::before { content: ''; width: 16px; height: 16px; background-color: currentColor; -webkit-mask: var(--chev) center / 10px no-repeat; mask: var(--chev) center / 10px no-repeat; }
@@ -7922,8 +7948,17 @@
   #screen-ceiling .ceil-pr-k { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
   #screen-ceiling .ceil-pr-k::before { display: none; }
   #screen-ceiling .ceil-pr-t { font: 700 var(--fs-display)/1 'Barlow', sans-serif; letter-spacing: -.02em; text-transform: none; color: var(--ink); }
-  #screen-ceiling .ceil-chartwrap { margin: 16px var(--g) 0; padding: 16px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
-  #screen-ceiling .ceil-trace { stroke: var(--k-str-f); } #screen-ceiling .ceil-dot { fill: var(--k-str-f); }
+  #screen-ceiling .ceil-chartwrap, #screen-weight .ceil-chartwrap { margin: 16px var(--g) 0; padding: 16px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
+  #screen-ceiling .ceil-trace, #screen-weight .ceil-trace { stroke: var(--k-str-f); } #screen-ceiling .ceil-dot, #screen-weight .ceil-dot { fill: var(--k-str-f); }
+  /* the header sits 16-24 px over its first card, as cards sit apart everywhere else (it was 44: the head's padding plus the card's margin) */
+  #screen-ceiling .ceil-head, #screen-weight .ceil-head, #screen-achievements .ceil-head { padding-bottom: 0; }
+  /* the sparkline in the strength colour; a lift that went down is grey, never the old clay */
+  #screen-ceiling .ceil-spark { color: var(--k-str-f); }
+  #screen-ceiling .ceil-down .ceil-spark { color: var(--grey); }
+  /* Delete all: quiet grey text, red only while armed (armedTap) */
+  #screen-weight .wt-clear { font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--grey); text-align: start; text-decoration: underline; text-underline-offset: 3px; }
+  #screen-weight .wt-clear[data-armed="1"] { color: var(--danger); }
+  #screen-weight .wt-clear:focus-visible { outline-color: var(--focus); }
   /* doors and forms as cards */
   #screen-ceiling .hrow, #screen-weight .hrow, #screen-achievements .hrow { border-radius: 24px; }
   #screen-ceiling .ceil-help { margin: 16px var(--g) 0; padding: 0 16px; border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
@@ -7937,7 +7972,9 @@
   #screen-achievements .cab-grid { margin: 0 var(--g); padding: 12px 4px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
   #screen-weight .wt-save, #screen-ceiling .ceil-save { font: 600 var(--fs-body)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
   #screen-achievements .cab-card { border-radius: 24px; box-shadow: var(--sh); }
-  #screen-achievements .cab-t { font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  /* in dark the Latest cards leave their light step grounds for the card colour, as every other card does (the emblem keeps its colours) */
+  body[data-dark] #screen-achievements .cab-card.cab-won { background: var(--row) !important; color: var(--ink) !important; }
+  #screen-achievements .cab-t { font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }   /* the section labels as Progress's (.prog-sec): small and grey, under the page title */
   #screen-achievements .cab-k, #screen-achievements .cab-n { font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
   :where(#screen-achievements) .ac-next { border: 0; border-radius: 24px; box-shadow: var(--sh); text-align: start; }
   #screen-achievements .ac-nm { font: 700 var(--fs-head)/1.15 'Barlow', sans-serif; }
@@ -11564,7 +11601,8 @@ function roadBar(c, st) {
 }
 // The "built on / next" line: the stop before it by name and what it gave, the stop after it by name and what it is for.
 function roadLinkLine(cycles, i) {
-  const bit = c => c ? `<b translate="no">${esc(c.name || '')}</b>${c.tagline ? ', ' + esc(c.tagline) : ''}` : '';
+  // Each name sits in its own <bdi>, so a Latin name inside a Farsi sentence keeps its order; i18n.js turns the lone arrow to point the way Farsi reads.
+  const bit = c => c ? `<bdi><b translate="no">${esc(c.name || '')}</b></bdi>${c.tagline ? ', <bdi>' + esc(c.tagline) + '</bdi>' : ''}` : '';
   const p = cycles[i - 1], n = cycles[i + 1];
   if (!p && !n) return '';
   return `<p class="rd-link-line">${p ? `<span>Built on</span> ${bit(p)}` : ''}${p && n ? ' <span aria-hidden="true">→</span> ' : ''}${n ? `<span>${p ? 'next' : 'Next:'}</span> ${bit(n)}` : ''}</p>`;
@@ -11578,8 +11616,7 @@ function roadOpenHTML(c, i, o) {
       return `<li class="rd-out${hit === true ? ' is-hit' : ''}${hit === false ? ' is-miss' : ''}"><span class="rd-oi">${roadTickIc(hit === true)}</span><b>${esc(t)}</b>`
         + `<small>${hit === true ? (proof ? esc(proof) : 'Reached') : hit === false ? 'Not reached' : (proof ? esc(proof) : st === 'done' ? 'Not judged yet' : 'Not yet')}</small></li>`;
     }).join('');
-    const ol = roadOutLine(c, i);
-    h += `<h3 class="rd-sec">Outcomes<span>${esc(ol.txt)}</span></h3><ul class="rd-outs" role="list">${tiles}</ul>`;
+    h += `<h3 class="rd-sec">Outcomes</h3><ul class="rd-outs" role="list">${tiles}</ul>`;   // the count is on the fold line already
   }
   const aims = roadList(c.focuses);
   if (aims.length) h += `<h3 class="rd-sec">What it trains</h3><ul class="rd-chips" role="list">${aims.map(a => `<li>${esc(a)}</li>`).join('')}</ul>`;
@@ -11609,8 +11646,9 @@ function roadCardHTML(c, i, o) {
   const when = st === 'now' && w ? `Week ${w.n} of ${w.total}` : st === 'next' && c.startDate ? 'Starts ' + cycDate(c.startDate) : st === 'done' ? 'Done' + (c.endDate ? ' ' + cycDate(c.endDate) : '') : (c.weeks ? esc(String(c.weeks)) : '');
   const main = ol.txt || (st === 'next' || st === 'locked' ? 'Coming up' : name);
   return `<section class="rd-card is-${st}" data-i="${i}" aria-label="${esc('Stop ' + n + ' of ' + total + ': ' + name).replace(/"/g, '&quot;')}">
-    <div class="rd-pic">${cycleArtImg(c, true)}<span class="rd-chip">${esc(chip)}</span>${o.share ? `<span class="sh-corner">${shareIcBtn('openShareCycle()', o.last ? 'Share the whole road' : 'Share your cycle')}</span>` : ''}${st === 'locked' ? `<span class="rd-lock" aria-hidden="true">${roadIc('lock')}</span>` : ''}
-      <div class="rd-tt"><b class="rd-nm" translate="no">${esc(name)}</b>${c.tagline ? `<span class="rd-ln" translate="no">${esc(c.tagline)}</span>` : ''}${roadBar(c, st)}</div></div>
+    <div class="rd-pic">${cycleArtImg(c, false)}${o.share ? `<span class="sh-corner">${shareIcBtn('openShareCycle()', o.last ? 'Share the whole road' : 'Share your cycle')}</span>` : ''}${st === 'locked' ? `<span class="rd-lock" aria-hidden="true">${roadIc('lock')}</span>` : ''}
+</div>
+    <div class="rd-tt"><span class="rd-chip">${esc(chip)}</span><b class="rd-nm" translate="no">${esc(name)}</b>${c.tagline ? `<span class="rd-ln" translate="no">${esc(c.tagline)}</span>` : ''}${roadBar(c, st)}</div>
     <div class="rd-foot">${ol.dots}<span class="rd-ft"><b>${esc(main)}</b>${when ? `<small>${when}</small>` : ''}</span>
       <button type="button" class="rd-more" aria-expanded="${open ? 'true' : 'false'}" aria-controls="rd-open-${i}" onclick="toggleStop(this)">${open ? 'Close' : 'Open'}<i class="rd-chev" aria-hidden="true"></i></button></div>
     <div class="rd-open" id="rd-open-${i}"${open ? '' : ' hidden'}>${roadOpenHTML(c, i, o)}</div></section>`;
@@ -17728,7 +17766,7 @@ function cabItems() {
       const day = days[i] ? String(days[i]) : '';
       const won = !!day || (!shelf && !!cell && have >= n);   // the shelf's day when it answered, else the number
       const name = n + ' ' + careerMarkWords(mk.key, n);
-      out.push({ key: 'mark:' + id + ':' + i, kind: 'mark', id, markId: id, tierIdx: i, n, info: mi, won, day, tier: mi.tier, sec: mi.sec, order: mi.order, v11: false,
+      out.push({ key: 'mark:' + id + ':' + i, kind: 'mark', id, markId: id, tierIdx: i, n, info: mi, won, day, tier: mi.tier, sec: mi.markWeeks ? 'weeks' : mi.sec, order: mi.order, v11: false,   // the 8, 12, 24, 52 week tiers wear their weeks (cabShort()), so they sit under Weeks in a row, not Months
         meaning: CAB_MEANING[id] || '', name, short: cabShort(mi, name), have, need: n, times: 0, xp: 0, xpWon: null, unit: { held_weeks: 'weeks', century: 'sessions', bests: 'bests', comebacks: 'comebacks' }[id] });
     });
   });
@@ -17831,10 +17869,11 @@ function cabCell(c, o) {
   let sub = c.kind === 'level' ? c.sub : c.won ? hl : (c.it && c.it.test === 'best_value' && c.have > 0 ? Math.round(c.have) + '% of ' + Math.round(c.need) + '%' : c.need > 1 && c.have > 0 ? cabNum(c.have) + ' of ' + cabNum(c.need) : 'Not yet');
   if (o.sub != null) sub = o.sub;
   const lab = (c.kind === 'level' ? c.label : c.short) + '. ' + (c.won || c.reached ? (c.kind === 'level' ? sub : 'Won' + (c.day ? ' ' + cabDay(c.day) : '') + (c.times ? ', ' + c.times + ' times' : '')) : 'Not won yet. ' + sub) + (o.fresh ? '. New' : '');
+  const lk = c.kind === 'level' ? !c.reached : !c.won, cls = 'cab-cell' + (lk ? ' is-lk' : '');
   const inner = `<span class="cab-em">${svg}</span><span class="cab-l">${esc(c.kind === 'level' ? c.label : c.short)}</span>${sub ? `<span class="cab-s">${esc(sub)}</span>` : ''}${o.fresh ? '<i class="cab-dot" aria-hidden="true"></i>' : ''}${o.extra || ''}`;
-  if (o.plain) return `<div class="cab-cell">${inner}</div>`;
-  if (o.trophy) return `<button type="button" class="cab-cell" data-aid="${esc(c.key)}" onclick="openPlayerTrophy('${esc(o.trophy)}', this.dataset.aid)" aria-label="${esc(lab).replace(/"/g, '&quot;')}">${inner}</button>`;
-  return `<button type="button" class="cab-cell" data-k="${esc(c.key)}" onclick="openEmblem(this.dataset.k)" aria-label="${esc(lab).replace(/"/g, '&quot;')}">${inner}</button>`;
+  if (o.plain) return `<div class="${cls}">${inner}</div>`;
+  if (o.trophy) return `<button type="button" class="${cls}" data-aid="${esc(c.key)}" onclick="openPlayerTrophy('${esc(o.trophy)}', this.dataset.aid)" aria-label="${esc(lab).replace(/"/g, '&quot;')}">${inner}</button>`;
+  return `<button type="button" class="${cls}" data-k="${esc(c.key)}" onclick="openEmblem(this.dataset.k)" aria-label="${esc(lab).replace(/"/g, '&quot;')}">${inner}</button>`;
 }
 // The month's honours, as trophies: the ones Amir confirmed (stage104), newest first. The same rows the moments list reads (get_my_moments).
 const CAB_HON_NAME = { sessions: 'Most sessions', improved: 'Most improved', full_month: 'Full Month', pick: 'Amir\u2019s Pick' };
@@ -17902,7 +17941,7 @@ function cabCard(c) {
   const E = cabE(), g = E.ground(c.tier);
   const chip = g.text === '#FFFFFF' ? 'background:#fff;color:#1A1A1A' : 'background:#1A1A1A;color:#fff';
   const isNew = _cabNew && _cabNew.has(c.key);
-  return `<button type="button" class="cab-card" data-k="${esc(c.key)}" onclick="openEmblem(this.dataset.k)" style="background:${g.css};color:${g.text}" aria-label="${esc(c.name + (isNew ? '. New' : '') + '. Won ' + cabDay(c.day)).replace(/"/g, '&quot;')}">`
+  return `<button type="button" class="cab-card cab-won" data-k="${esc(c.key)}" onclick="openEmblem(this.dataset.k)" style="background:${g.css};color:${g.text}" aria-label="${esc(c.name + (isNew ? '. New' : '') + '. Won ' + cabDay(c.day)).replace(/"/g, '&quot;')}">`
     + (isNew ? `<span class="cab-new" style="${chip}">New</span>` : '')
     + `<span class="cab-em">${c.kind === 'mark' ? E.mark(c.markId, c.tierIdx, { won: true }) : E.ach(c.id, { won: true })}</span><span class="cab-cn">${esc(c.name)}</span></button>`;
 }
@@ -23587,7 +23626,7 @@ function trendCardHTML() {
   const up = best.delta > 0, flat = best.delta === 0;
   const move = flat ? 'No change yet' : (up ? '▲ ' : '▼ ') + Math.abs(best.delta) + ' ' + uWord(best.u, Math.abs(best.delta));
   const say = `${shortLift(best.lift)}, ${last.kg} ${u}, ${flat ? 'the same as when you started' : move.replace('▲ ', 'up ').replace('▼ ', 'down ') + ' since ' + fmtCeilDate(first.d)}`;
-  const reps = best.latest.r ? ` <em>× ${esc(String(best.latest.r))}</em>` : '';
+  const reps = best.latest.r ? ` <em>× <span>${esc(String(best.latest.r))}</span></em>` : '';   // the count in its own node: i18n.js leaves a bare '× 6' as it is, so its digit would stay Latin in Farsi
   return `<button type="button" class="tr-card" onclick="renderCeilingLift('${String(best.lift).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')" aria-label="${esc(say).replace(/"/g, '&quot;')}">
     <span class="tr-h"><span class="tr-hb"><span class="tr-n">${esc(shortLift(best.lift))}</span><span class="tr-big"><b>${esc(String(last.kg))}</b> ${esc(u)}${reps}</span></span><i class="tr-go rd-chev" aria-hidden="true"></i></span>
     <svg class="tr-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
@@ -24734,7 +24773,7 @@ function shortLift(name) {
 // A tiny sparkline for a lift's estimates. Flat when there is only one point.
 function ceilSpark(entries) {
   const v = entries.map(e => e.kg);
-  if (v.length < 2) return `<svg class="ceil-spark" viewBox="0 0 46 20"><circle cx="43" cy="10" r="2.5" fill="currentColor"/></svg>`;
+  if (v.length < 2) return `<span class="ceil-spark" aria-hidden="true"></span>`;   // one entry is no line: an empty slot (a lone dot read as a stray mark), the values still line up
   const lo = Math.min(...v), hi = Math.max(...v), span = (hi - lo) || 1;
   const pts = v.map((n, i) => `${(i / (v.length - 1)) * 42 + 2},${16 - ((n - lo) / span) * 12}`).join(' ');
   return `<svg class="ceil-spark" viewBox="0 0 46 20"><polyline points="${pts}" fill="none"
@@ -24922,7 +24961,7 @@ function renderCeiling() {
   let ask = '';
   if (bw && bkg != null) {
     const ratio = (bkg / bw.kg).toFixed(2);
-    paintCover('ceil-board', 'ceil-line', [topCell, [ratio + '×', '', 'Your own body weight'], nLifts],
+    paintCover('ceil-board', 'ceil-line', [topCell, [ratio, '×', 'Your own body weight'], nLifts],
       `You can lift ${ratio} times your own body weight on the ${esc(best.lift)}. On court that counts for more than the raw kilos.`);
   } else {
     paintCover('ceil-board', 'ceil-line', [topCell, nLifts], '');
@@ -25388,11 +25427,11 @@ function renderCeilingLift(lift) {
   // A row that set a record (it beat every entry before it) can be shared as a New best card, any time (Highlight Reel).
   const rows = l.entries.slice().reverse().map((e, i) => `
     <div class="ceil-row">
-      <span class="ceil-row-s">${fmtCeilDate(e.d)} · ${e.w} ${uWord(e.u, e.w)} × ${e.r} @ effort ${e.rpe}${
+      <span class="ceil-row-s">${fmtCeilDate(e.d)} · ${e.w} ${uWord(e.u, e.w)} × ${e.r} @ effort&nbsp;${e.rpe}${
         e.test ? ' · tested' : e.auto ? ' · from your sets' + (isFinite(Number(e.r)) && isFinite(Number(e.rpe)) && e.r != null && e.rpe != null && e.r !== '' && e.rpe !== ''
           ? ' · ' + ceilingQuality(Number(e.r) + Math.max(0, 10 - Number(e.rpe))).label + ' estimate' : '') : ''}</span>
       <b>${e.kg} ${uWord(e.u, e.kg)}</b>
-      ${!window.IS_PREVIEW && hlBestSpec(lift, e.d, e.u) ? `<button type="button" class="sh-ic ceil-row-share" onclick="openShareRecord(${i})" aria-label="Share this record">${SH_IC}</button>` : ''}
+      ${!window.IS_PREVIEW && hlBestSpec(lift, e.d, e.u) ? `<button type="button" class="sh-ic ceil-row-share" onclick="openShareRecord(${i})" aria-label="Share this record">${SH_IC}</button>` : '<span class="sh-ic ceil-row-share" aria-hidden="true"></span>'}
       <button type="button" class="wt-del" onclick="armedTap(this, 'Delete?', () => removeCeilingEntry(${i}))"
         aria-label="Delete this entry">✕</button>
     </div>`).join('');
@@ -35765,22 +35804,26 @@ function openMoment(o) {
       ${o.crew ? `<button type="button" class="hl-m-crew" data-line="${esc(o.crew)}"${crewCanTell() ? '' : ' hidden'}>Tell the crew</button>` : ''}
       <button type="button" class="hl-m-skip">Not now</button>
     </div>`;
-  } else el.innerHTML = `
-    <div class="hl-m-hero${em ? ' has-em' : ''}">
-      ${o.art ? `<img class="hl-m-img" src="${esc(o.art)}" alt="" aria-hidden="true" onload="this.classList.add('in')" onerror="this.remove()">` : ''}
-      <div class="hl-m-scrim"></div>
-      ${em ? '' : `<div class="hl-m-burst" aria-hidden="true">${rays}</div>`}
-      <button type="button" class="hl-m-x" aria-label="Close">✕</button>
-      <div class="hl-m-copy">
+  } else {
+    // No words on a picture (02-build-rules §1.4): with an emblem, the emblem and its words share the dark hero (no photo there); a cycle or the
+    // roadmap shows its picture alone, 2:1, and the eyebrow, the title and the line sit under it on the sheet.
+    const copy = `<div class="hl-m-copy">
         ${em ? `<div class="hl-m-em" role="img" aria-label="${esc(o.title || 'Emblem').replace(/"/g, '&quot;')}"><div class="hl-m-burst" aria-hidden="true">${rays}</div>${em}</div>` : ''}
         <div class="hl-m-eyebrow">${esc(o.eyebrow || '')}</div>
         ${o.num != null && !em ? `<div class="hl-m-num" aria-hidden="true">${esc(String(o.num))}</div>` : ''}
         <h2 class="hl-m-title" id="hl-m-title">${o.num != null ? `<span class="sr-only">${esc(String(o.num))} </span>` : ''}${esc(o.title || '')}</h2>
         ${o.sub ? `<div class="hl-m-sub">${esc(o.sub)}</div>` : ''}
         ${o.next ? `<div class="hl-m-next">${esc(o.next)}</div>` : ''}
-      </div>
+      </div>`;
+    el.innerHTML = `
+    <div class="hl-m-hero${em ? ' has-em' : ' is-pic'}">
+      ${o.art && !em ? `<img class="hl-m-img" src="${esc(o.art)}" alt="" aria-hidden="true" onload="this.classList.add('in')" onerror="this.remove()">` : ''}
+      ${em ? '<div class="hl-m-scrim"></div>' : ''}
+      <button type="button" class="hl-m-x" aria-label="Close">✕</button>
+      ${em ? copy : ''}
     </div>
     <div class="hl-m-sheet">
+      ${em ? '' : copy}
       ${em ? '' : '<div class="hl-m-card"><img alt="" width="1080" height="1920"></div>'}
       ${o.words ? `<p>${esc(o.words)}</p>
       <div class="wn-sign">${WN_SIG}<span class="wn-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span></div>` : ''}
@@ -35788,6 +35831,7 @@ function openMoment(o) {
       ${o.crew ? `<button type="button" class="hl-m-crew" data-line="${esc(o.crew)}"${crewCanTell() ? '' : ' hidden'}>Tell the crew</button>` : ''}
       <button type="button" class="hl-m-skip">Not now</button>
     </div>`;
+  }
   document.body.appendChild(el);
   el.querySelector('.hl-m-x').addEventListener('click', closeMoment);
   el.querySelector('.hl-m-skip').addEventListener('click', closeMoment);
