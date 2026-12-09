@@ -18317,7 +18317,7 @@ function crewPartText(p) {
     case 'achievement': return 'earned ' + momName(p.name || p.id || 'an achievement');
     case 'mark': {
       if (!p.at) return '';
-      return ({ held_weeks: `reached ${p.at} weeks held in a row`, century: `reached ${p.at} sessions with Amir`,
+      return ({ held_weeks: `reached ${p.at} weeks in a row`, century: `reached ${p.at} sessions with Amir`,
         bests: `reached ${p.at} personal bests`, comebacks: `made ${p.at} comebacks that stuck` })[p.item] || '';
     }
     case 'best': {
