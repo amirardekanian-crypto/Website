@@ -766,7 +766,8 @@
 // v372: program.html changed (2026-12-09): the free version opens on the habit card itself (ring and tiles, the five on), not the set-up screen, and a finished session ticks its habit on the phone.
 // v373: rally.js, splitstep.js, between-sets.js changed (2026-12-09): the rest games take the redesign palette, Amir's side pink, the low clock and misses deep pink, the bright accent orange; no clay. The courts keep their own colours.
 // v374: program.html and i18n-fa ?v=96 changed (2026-12-09): the demo bar's Exit and language pill take the bar's own ink (white on white in dark before); Farsi Fill in reads پر کنید (it said پرش کنید, jump), Add your own خودتان اضافه کنید.
-const CACHE = 'aap-v374';
+// v375: program.html and i18n-fa ?v=97 changed (2026-12-09): big moments in three sizes (a bar, a half sheet, the full screen), Library category pictures, sleep chips, the handwritten signature on What's new, small fixes.
+const CACHE = 'aap-v375';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -814,7 +815,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=19',
-  '/assets/js/i18n-fa.js?v=96',
+  '/assets/js/i18n-fa.js?v=97',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

@@ -198,7 +198,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=96"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=97"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -6314,7 +6314,7 @@
   .hl-tip b { font-weight: 600; color: var(--ink); }
   .hl-msg { min-height: 1.4em; margin: 6px 0 0; font: 600 var(--fs-small)/1.4 'Barlow', sans-serif; text-align: center; color: var(--ink); }
   @media (prefers-reduced-motion: reduce) {
-    .hl-band.is-new, .hl-band.is-new::after, .hl-moment { animation: none; }
+    .hl-band.is-new, .hl-band.is-new::after, .hl-moment, .hl-moment.is-bar { animation: none; }
     .hl-m-burst { display: none; }
     .hl-tg i, .hl-tg i::after, .hl-prev .hl-img { transition: none; }
   }
@@ -11196,7 +11196,7 @@ const ONB_TEXT = {
   },
   // A course buyer gets no next cycle written by Amir, so the promise is left off for them (the new-customer walk, 2026-12-07).
   rpe: () => 'How hard was that set? <b>10</b>: not one more rep. <b>8</b>: two left.' + (courseEdition() ? '' : ' I read every effort when I write your next cycle.'),
-  rest: guided => 'Your rest is timed. Wait for the beep, or tap <b>' + (guided ? 'Skip →' : 'I\'m ready') + '</b> when you\'re ready.',
+  rest: guided => 'Your rest is timed. Wait for the beep, or tap <b>I\'m ready</b> when you\'re ready.',
   home: () => 'Need your phone? <b>Back to overview</b> keeps the clock running. Come back and finish when you\'re done.',
   // Each tab, once, in what it really holds.
   tab_plan: () => 'This is your cycle: the weeks, your records and your weight. Come back after a session and it fills in.',
@@ -15156,7 +15156,7 @@ function topLayer() {
   if (document.querySelector('.unit-menu')) return () => closeUnitMenu(true);   // the unit menu is the top of anything it opened over
   if (document.querySelector('.wel')) return () => { const w = document.querySelector('.wel'); if (w) w.remove(); };   // the Welcome sits over everything
   if (document.querySelector('.a2hs-toast')) return closeInstallOffer;   // the install card (B24): Back closes it, and it stays unanswered
-  if (document.querySelector('.hl-moment')) return closeMoment;   // a cycle's moment (Highlight Reel), the Welcome's recipe
+  if (document.querySelector('.hl-moment:not(.is-bar)')) return closeMoment;   // the bar takes no guard, so Back reaches the layer under it; a cycle's moment (Highlight Reel), the Welcome's recipe
   const vm = document.querySelector('.video-modal.is-open');
   if (vm) return () => window.VideoModal && window.VideoModal.close();
   if (on('yoyoOverlay')) return yyBack;   // the Yo-Yo player (step 5a): a running test asks two taps
@@ -35710,7 +35710,7 @@ function openMoment(o) {
       <button type="button" class="hl-m-x" aria-label="Close">✕</button>
       <div class="hl-m-em" role="img" aria-label="${esc(o.title || 'Emblem').replace(/"/g, '&quot;')}">${em}</div>
       <div class="hl-m-eyebrow">${esc(o.eyebrow || '')}</div>
-      <h2 class="hl-m-title" id="hl-m-title">${esc(o.title || '')}</h2>
+      <h2 class="hl-m-title" id="hl-m-title">${esc((o.num != null ? o.num + ' ' : '') + (o.title || ''))}</h2>
       ${o.sub ? `<div class="hl-m-sub">${esc(o.sub)}</div>` : ''}
       ${o.next ? `<div class="hl-m-next">${esc(o.next)}</div>` : ''}
       ${o.words ? `<p>${esc(o.words)}</p>
@@ -35771,7 +35771,7 @@ function openMoment(o) {
 function openMomentBar(el, o, emb) {
   el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
   el.innerHTML = `<button type="button" class="hl-m-bar"><span class="hl-m-bar-em" aria-hidden="true">${emb}</span>
-    <span class="hl-m-bar-t"><small>${esc(o.eyebrow || '')}</small><b id="hl-m-title">${esc(o.title || '')}</b></span></button>`;
+    <span class="hl-m-bar-t"><small>${esc(o.eyebrow || '')}</small><b id="hl-m-title">${esc((o.num != null ? o.num + ' ' : '') + (o.title || ''))}</b></span></button>`;
   document.body.appendChild(el);
   const t = setTimeout(() => { if (document.body.contains(el)) closeMoment(); }, 3000);
   el.querySelector('.hl-m-bar').addEventListener('click', () => {
