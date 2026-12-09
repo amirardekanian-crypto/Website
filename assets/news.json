@@ -2,6 +2,30 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-09-new-crew",
+      "at": "2026-12-09T12:00:00Z",
+      "en": {
+        "title": "The Crew is new",
+        "items": [
+          "Today's faces sit at the top. Tap one for their page, double-tap to cheer.",
+          "The race, my question and the Open are one strip you can swipe.",
+          "The Bell is the rest of the page.",
+          "Each player's page shows their numbers and one big Cheer."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "صفحهٔ تیم تازه شد",
+        "items": [
+          "چهرهٔ کسانی که امروز تمرین کرده‌اند بالای صفحه است. برای دیدن صفحه‌شان یک بار بزنید و برای تشویق دو بار.",
+          "مسابقه، سؤال من و «اوپن» در یک نوار هستند که می‌توانید ورق بزنید.",
+          "بقیهٔ صفحه «زنگ» است.",
+          "صفحهٔ هر بازیکن عددهایش را نشان می‌دهد و یک دکمهٔ بزرگ تشویق دارد."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-09-first-screens",
       "at": "2026-12-09T08:00:00Z",
       "en": {

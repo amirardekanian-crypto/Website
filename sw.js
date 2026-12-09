@@ -759,7 +759,8 @@
 // v365: program.html changed (2026-12-08, redesign stage 9, the move pictures): eleven day pictures at -v2 (dayArtFile() picks each file's version), bedrock, armour, engine and spring at -v3 with their new face boxes, and 38 Library workouts show their own picture (LIB_ART, assets/art/workouts/<id>-vN.webp; the other six keep the shelf's object).
 // v366: program.html changed (2026-12-08): the last five Library workouts show their picture (change-of-direction, first-step-speed, first-two-steps, steady-run, tennis-warm-up-routine).
 // v367: program.html, emblems.js (?v=8), sharecard.js, rally.js, splitstep.js, between-sets.js and i18n-fa ?v=91 changed (2026-12-09, redesign stage 8, everything else): sign in, the welcome half sheet, First Serve, install offer, no connection and loading in the new look; the account sheet in three groups with Sign out on a second tap; reminders as switches; daily habits, the share sheet, the unit menu, emblems and the rest games recoloured; Your moments leaves Progress.
-const CACHE = 'aap-v367';
+// v368: program.html and i18n-fa ?v=92 changed (2026-12-09, redesign stage 7, the Crew tab): Today as a row of faces ringed in the kind trained (tap for the Player Page, double tap to cheer); one swipeable strip with dots (the race, Amir's question, the photo, the pick, the Open, invite); the Bell as the body of the tab; the Player Page with four tiles, the last seven days and one big Cheer; every Share a small send icon; the honours off the tab.
+const CACHE = 'aap-v368';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -806,7 +807,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=19',
-  '/assets/js/i18n-fa.js?v=91',
+  '/assets/js/i18n-fa.js?v=92',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

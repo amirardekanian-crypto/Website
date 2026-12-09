@@ -193,7 +193,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=91"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=92"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -6309,7 +6309,6 @@
      (DS-01). Colours are the app's one set. renderCrew(), crewPostHTML(), crewLineHTML(), openCrewPost(), openCrewPhoto(). */
   .nav-item .nav-dot { position: absolute; top: 6px; inset-inline-end: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--clay);
     box-shadow: 0 0 0 2px var(--row); }
-  .crew-head { margin: 14px var(--g) 6px; }
   /* A person is a DOOR now (Players' Lounge step 1, 2026-10-24): a name, a face or a row opens their page. .cr-bt is the bare button every door
      starts from (it sits BEFORE the rules it must lose to, so a row keeps its own border and a face its own ring); .cr-pl is a post's
      face-and-name door, .cr-nb a name inside a line of words, .cr-rf a reply's face. With no ck on the item (a server without stage96) none
@@ -6327,12 +6326,8 @@
   .cr-nb::after { content: ''; position: absolute; inset: -10px -3px; }
   button.cr-bt.cr-rf { position: relative; flex: none; margin-top: 1px; }
   button.cr-bt.cr-rf::after { content: ''; position: absolute; inset: -4px; }
-  button.cr-bt.cr-face { position: relative; }
-  button.cr-bt.cr-face::after { content: ''; position: absolute; inset: -9px -2px; }
   button.cr-br { width: 100%; }
   button.cr-br.me { width: calc(100% + 16px); }
-  button.cr-ob-r { width: 100%; }
-  button.cr-ob-r.me { width: calc(100% + 16px); }
   #screen-crew { padding-bottom: 110px; }
   #screen-crew .prog-sec { display: flex; align-items: center; gap: 12px; margin: 22px 0 12px; padding-left: var(--g); font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif;
     letter-spacing: .08em; text-transform: uppercase; color: var(--green-ink); }
@@ -6349,45 +6344,18 @@
     text-transform: uppercase; cursor: pointer; }
   #screen-crew .cr-ask-btns .cr-no { border: 1.5px solid var(--field); background: transparent; color: var(--green-ink); }
   /* the month's honours: four tiles 2 × 2 */
-  #screen-crew .cr-hon { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 var(--g) 6px; }
-  #screen-crew .cr-hon > div, #screen-crew .cr-hon > button { min-width: 0; padding: 10px 12px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row); }
-  #screen-crew .cr-hon > button { display: block; width: 100%; color: var(--ink); }   /* a tile with one person is a whole door (round 7, 2026-10-25) */
-  #screen-crew .cr-hon .k { display: block; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: .8px; text-transform: uppercase; color: var(--green-ink); }
-  #screen-crew .cr-hon b { display: block; margin-top: 4px; font: 900 var(--fs-lead)/1.05 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; text-transform: uppercase; color: var(--ink);
-    overflow-wrap: anywhere; }
-  #screen-crew .cr-hon small { display: block; margin-top: 2px; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
   /* ── THE WEEK FIRST (2026-10-20, direction B of the audit *The Empty Room*; Amir picked it) ───────────────────────────────
      A green band at the top of Crew holding what the crew did over the same 7 days the Bell covers. It is the one block on
      this screen that is never empty, because somebody always trained: before it, the first thing under the title on a quiet
      week was a sentence apologising for the silence. The strip of initials under the numbers is the door to who is in the
      crew — an athlete had no way to see the room at all, and joining a room you cannot see is not joining anything. */
-  #screen-crew .cr-week { margin: 0 var(--g) 14px; padding: 14px 16px 12px; border-radius: 14px; background: var(--row); box-shadow: var(--sh); color: var(--ink); }
-  #screen-crew .cr-week .k { display: flex; align-items: center; gap: 8px; margin: 0; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.4px;
-    text-transform: uppercase; color: var(--grey); }
-  #screen-crew .cr-week .k::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--k-hab-f); }
-  #screen-crew .cr-week b { display: block; margin-top: 7px; font: 900 var(--fs-head)/1.05 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; text-transform: uppercase; color: var(--ink); }
-  #screen-crew .cr-week .q { display: block; margin-top: 3px; font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
   /* AMIR'S PICK, the card (idea 92, round 7, 2026-10-25; Amir picked direction A, then "make the card a bit smaller, and it should only stay for a week"). One card under the band:
      the green top is the band's own ground (--hero) with the pick's face ringed in mint and the name in the band's display type; the bottom is a row (--row, hair border) with
      his reason in ink between green quotes, his photo and name, and ONE row: the clay Cheer (the Player Page's own .pl-cheer) and a green link to the page. Clay only on the
      thing that asks (DS-01). Every colour is a token, so dark mode needs no rules of its own. */
-  #screen-crew .cr-pick { margin: 0 var(--g) 14px; border: 1px solid var(--hair); border-radius: 14px; overflow: hidden; background: var(--row); }
-  #screen-crew .cr-pk-top { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--hero); color: #fff; }
   .cr-fk { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.18); color: #fff;
     box-shadow: 0 0 0 2px var(--k-hab-f); font: 700 var(--fs-body)/1 'Barlow', sans-serif; }
-  #screen-crew .cr-pk-id { min-width: 0; }
-  #screen-crew .cr-pk-id .e { display: block; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; color: var(--mint); }
-  #screen-crew .cr-pk-id b { display: block; margin-top: 3px; font: 900 var(--fs-title)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; text-transform: uppercase; color: #fff; overflow-wrap: anywhere; }
-  #screen-crew .cr-pk-bd { padding: 8px 14px 6px; }
-  #screen-crew .cr-pk-why { margin: 0; font: 400 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; overflow-wrap: anywhere; }
-  #screen-crew .cr-pk-why.none { color: var(--grey); }
-  .cr-pk-why .qm, .pl-why .qm { font: 600 var(--fs-head)/0 'Barlow', sans-serif; color: var(--green-ink); vertical-align: -.28em; }
-  #screen-crew .cr-pk-by { display: flex; align-items: center; gap: 8px; margin-top: 4px; font: 700 var(--fs-small)/1 'Barlow', sans-serif; color: var(--grey); }
-  #screen-crew .cr-pk-by .wn-av { width: 22px; height: 22px; margin: 0; box-shadow: none; }
-  #screen-crew .cr-pk-by .wn-av i { font-size: var(--fs-label); }
-  #screen-crew .cr-pk-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 14px; margin-top: 4px; }
-  #screen-crew .cr-pk-act .pl-cheer, #screen-crew .cr-pk-act .pl-cheered { flex: none; width: auto; min-height: 44px; margin-top: 0; padding: 0 16px; }
-  #screen-crew .cr-pk-pg { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 2px; font: 600 var(--fs-body)/1 'Barlow', sans-serif; color: var(--green-ink); }
+  .pl-why .qm { font: 600 var(--fs-head)/0 'Barlow', sans-serif; color: var(--green-ink); vertical-align: -.28em; }
   /* Land on It (idea 77, round 7, 2026-10-25): the post or reply a notification was about (or the one just posted) is tinted for about 2 seconds, then fades. Someone who asked
      their phone for less motion gets the tint without the fade; crewLight() takes the class off after the same 2 seconds either way. */
   .cr-lit { box-shadow: inset 0 0 0 100vmax var(--tint); animation: crLit 2s ease-out forwards; }
@@ -6459,45 +6427,14 @@
   #inbox-body .ib-act.is-quiet { background: var(--act); box-shadow: none; color: var(--act-on); }
   #inbox-body .ib-done { color: var(--grey); }
   /* 3. The Toss card, "Two Halves" (idea 85 A): the question big, two halves side by side, each with a label, up to four faces stacked and a count. The half you chose is outlined and tinted in clay. */
-  #screen-crew .cr-toss { margin: 0 var(--g) 14px; padding: 14px 14px 10px; border: 1px solid var(--hair); border-radius: 14px; background: var(--row); }
-  #screen-crew .cr-toss .k { display: flex; align-items: center; gap: 8px; margin: 0; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.4px; text-transform: uppercase; color: var(--green-ink); }
-  #screen-crew .cr-toss .k::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--green-ink); }
-  #screen-crew .cr-toss .q { margin: 8px 0 12px; font: 900 var(--fs-head)/1.05 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; text-transform: uppercase; color: var(--ink); text-wrap: balance; overflow-wrap: anywhere; }
-  #screen-crew .cr-halves { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  #screen-crew .cr-half { display: grid; align-content: space-between; gap: 10px; min-width: 0; min-height: 96px; padding: 12px; border: 1.5px solid var(--hair); border-radius: 12px; background: var(--paper);
-    color: var(--ink); text-align: left; font: inherit; }
-  #screen-crew button.cr-half { cursor: pointer; }
-  #screen-crew button.cr-half:active { transform: scale(0.98); }
-  #screen-crew button.cr-half:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  #screen-crew .cr-half .l { display: block; font: 700 var(--fs-lead)/1.15 'Barlow', sans-serif; color: var(--ink); overflow-wrap: anywhere; text-wrap: balance; }
-  #screen-crew .cr-half .f { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 28px; }
-  #screen-crew .cr-half .stk { display: flex; gap: 3px; min-width: 0; }
-  #screen-crew .cr-half .n { flex: none; font: 700 var(--fs-title)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
-  #screen-crew .cr-half.is-mine { border-color: var(--clay); background: var(--ice-dim); box-shadow: inset 0 0 0 1px var(--clay); }
-  #screen-crew .cr-half.is-win { border-color: var(--green-ink); background: var(--tint); }
-  #screen-crew .cr-toss .ft { margin: 10px 0 0; font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
   /* Vote to See (116, 2026-11-20): before your vote a half is its words alone, centred; after it a bar fills to that side's share, behind the words */
-  #screen-crew .cr-half { position: relative; overflow: hidden; }
-  #screen-crew .cr-half.is-hidden { align-content: center; justify-items: center; text-align: center; }
-  #screen-crew .cr-half .bar { position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); background: var(--tint); animation: crBar .6s ease-out both; pointer-events: none; }
-  #screen-crew .cr-half.is-mine .bar { background: rgba(255,165,82, .14); }
-  #screen-crew .cr-half .l, #screen-crew .cr-half .f { position: relative; }
   @keyframes crBar { from { width: 0; } to { width: var(--p, 0%); } }
-  @media (prefers-reduced-motion: reduce) { #screen-crew .cr-half .bar { animation: none; } }
-  #screen-crew .cr-tosslast { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--hair); font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
-  #screen-crew .cr-tosslast .k2 { font-weight: 700; color: var(--ink); }
-  #screen-crew .cr-tosslast b { font-weight: 600; color: var(--ink); white-space: nowrap; }
-  #screen-crew .cr-theme { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hair); }
-  #screen-crew .cr-toss > .cr-theme:first-of-type { margin-top: 8px; }
-  #screen-crew .cr-theme p { flex: 1; min-width: 0; margin: 0; font: 400 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
-  #screen-crew .cr-theme p b { font-weight: 700; }
-  #screen-crew .cr-theme .ib-act { min-width: 44px; }
   #hist-overlay .cr-prompt { margin: 10px 0 0; font: 700 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--green-ink); overflow-wrap: anywhere; }
   /* 4. The Mailbag sheet, the question above Amir's answer on the Bell, the Answer Book. The quote's rule is the app's green hairline colour, not a new one. */
   #hist-overlay .ca-ok { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 8px; font: 400 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); cursor: pointer; }
   #hist-overlay .ca-ok input { flex: none; width: 22px; height: 22px; accent-color: var(--fill); }
   #screen-crew .cr-askq, #hist-overlay .ab-i .cr-askq { margin: 10px 0 0; padding: 2px 0 2px 12px; border-left: 3px solid var(--k-hab-f); }
-  .cr-askq .e { display: block; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; color: var(--green-ink); }
+  .cr-askq .e { display: block; font: 700 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--green-ink); }
   .cr-askq p { margin: 3px 0 0; font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; overflow-wrap: anywhere; }
   .cr-post .cr-askq + .cr-body { margin-top: 10px; }
   #hist-overlay .ab-list { margin-top: 6px; }
@@ -6505,7 +6442,7 @@
   #hist-overlay .ab-i:first-child { border-top: 0; }
   #hist-overlay .ab-q { margin: 0; font: 700 var(--fs-lead)/1.25 'Barlow', sans-serif; color: var(--ink); overflow-wrap: anywhere; text-wrap: balance; }
   #hist-overlay .ab-a { margin: 8px 0 0; font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; text-wrap: pretty; }
-  #hist-overlay .ab-m { margin: 8px 0 0; font: 400 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: .8px; text-transform: uppercase; color: var(--grey); }
+  #hist-overlay .ab-m { margin: 8px 0 0; font: 400 var(--fs-label)/1.3 'Barlow', sans-serif; color: var(--grey); }
   #hist-overlay .ab-i.cr-lit { border-radius: 8px; }
   #lib-asked[hidden] { display: none; }
   /* 5. The slim Reply line under a post's action row (81 A): an input's look, 44 px tall, that opens the reply sheet at half height. And Say hello. */
@@ -6515,8 +6452,6 @@
   .readiness-modal.cr-half { max-height: 58vh; max-height: 58dvh; }
   #screen-crew .cr-sayhi { flex: none; min-height: 44px; margin-top: 6px; padding: 0 14px; border: 0; border-radius: 22px; background: none; box-shadow: inset 0 0 0 1.5px var(--field); color: var(--green-ink); cursor: pointer;
     font: 700 var(--fs-small)/1 'Barlow', sans-serif; }
-  #screen-crew .cr-bandfoot .cr-sayhi { margin-top: 0; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.5); color: #fff; }
-  #screen-crew .cr-bandfoot .cr-hi { flex: 1; min-width: 0; margin: 0; font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: rgba(255,255,255,.74); }
   #screen-crew .cr-line .cr-sayhi { margin-top: 8px; }
   /* Cheer back on your own page's cheer rows (83): the row, then a small clay button, in one hairline */
   .pl-chw { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--hair); }
@@ -6524,15 +6459,8 @@
   .pl-chw .pl-row { flex: 1; min-width: 0; border-bottom: 0; }
   #screen-crew .cr-post, #screen-crew .cr-rep, #crewplayer-body .prog-sec { scroll-margin-top: 72px; }
   /* the faces: a door, so it is a real 44 px target even though the circles are 26 px */
-  #screen-crew .cr-faces { display: flex; align-items: center; width: 100%; min-height: 44px; margin-top: 10px; padding: 0; border: 0; background: none; cursor: pointer; }
-  #screen-crew .cr-faces .cr-face { flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin-right: -6px; border: 1.5px solid #24262E; border-radius: 50%;
-    background: rgba(255,255,255,.18); color: #fff; font: 700 var(--fs-label)/1 'Barlow', sans-serif; }
-  #screen-crew .cr-faces .cr-face.me { background: var(--mint); color: #17171C; }
-  #screen-crew .cr-faces .go { margin-left: auto; padding-left: 10px; font: 600 var(--fs-small)/1 'Barlow', sans-serif; color: rgba(255,255,255,.74); }
-  #screen-crew .cr-faces:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 8px; }
   /* a day heading inside the feed: Today, Yesterday, then the day's own name. Quieter than a section title (.prog-sec), which
      names a subject; this only says when. */
-  #screen-crew .cr-day { margin: 16px var(--g) 8px; font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; color: var(--grey); }
   #screen-crew .cr-day:first-child { margin-top: 2px; }
   /* Caught Up (117, 2026-11-20): a small clay dot on what is new since your last visit, the count on its day, one quiet line where the new part ends */
   #screen-crew .cr-newdot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--clay); vertical-align: 1px; }
@@ -6563,26 +6491,6 @@
   /* The Monthly Open (stage85; Amir's pick A on the Crew and Open page): one card under the honours, above the Bell. The challenge in his words,
      the board ranked by the result, your own row marked, and one door to WhatsApp: he confirms every result from the clip, so the app never takes
      one. Green and grey, like the rest of Crew; the clay is only on the door, the one thing that asks for something (DS-01). */
-  #screen-crew .cr-open { margin: 12px var(--g) 14px; padding: 14px 16px 16px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row); }
-  #screen-crew .cr-open .k { display: block; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.4px; text-transform: uppercase; color: var(--green-ink); }
-  #screen-crew .cr-open h3 { margin: 4px 0 0; font: 900 var(--fs-head)/1.1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; text-transform: uppercase; color: var(--ink); }
-  #screen-crew .cr-open .how { margin: 6px 0 0; font: 400 var(--fs-small)/1.45 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
-  #screen-crew .cr-ob { margin-top: 12px; border-top: 1px solid var(--hair); }
-  #screen-crew .cr-ob-r { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: baseline; gap: 10px; padding: 8px 0 7px; border-bottom: 1px solid var(--hair); }
-  #screen-crew .cr-ob-r:last-child { border-bottom: 0; }
-  #screen-crew .cr-ob-r .p { font: 700 var(--fs-label)/1.2 'Space Mono', monospace; color: var(--grey); font-variant-numeric: tabular-nums; }
-  #screen-crew .cr-ob-r .n { min-width: 0; font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #screen-crew .cr-ob-r .v { font: 700 var(--fs-body)/1.2 'Space Mono', monospace; color: var(--ink); font-variant-numeric: tabular-nums; }
-  #screen-crew .cr-ob-r.me { background: var(--tint); margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-radius: 8px; border-bottom-color: transparent; }
-  #screen-crew .cr-ob-r.me .n, #screen-crew .cr-ob-r.me .v, #screen-crew .cr-ob-r.me .p { color: var(--green-ink); }
-  #screen-crew .cr-o-none { margin: 10px 0 0; font: 400 var(--fs-small)/1.45 'Barlow', sans-serif; color: var(--grey); }
-  #screen-crew .cr-o-share { display: block; margin-top: 12px; min-height: 40px; padding: 0 14px; border: 1px solid var(--hair); border-radius: 8px; background: var(--paper);
-    color: var(--green-ink); cursor: pointer; font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; }
-  #screen-crew .cr-o-go { display: inline-block; margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: var(--clay-fill); color: var(--on-look);
-    font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; text-decoration: none; }
-  #screen-crew .cr-o-mine { display: block; margin-top: 10px; font: 600 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--green-ink); }
-  #screen-crew .cr-o-more { display: block; width: 100%; margin-top: 2px; padding: 10px 0 2px; border: 0; background: none; font: 600 var(--fs-small)/1 'Barlow', sans-serif;
-    color: var(--green-ink); text-align: left; cursor: pointer; }
   /* the composer row: your initials, the prompt, the camera */
   #screen-crew .cr-comp { display: flex; align-items: center; gap: 10px; width: calc(100% - 2 * var(--g)); min-height: 52px; margin: 0 var(--g) 12px; padding: 6px 6px 6px 8px;
     border: 1px solid var(--hair); border-radius: 999px; background: var(--row); color: var(--grey); cursor: pointer; text-align: left; font: 400 var(--fs-body)/1.2 'Barlow', sans-serif; }
@@ -6599,22 +6507,20 @@
   .cr-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .cr-nm { flex: 1; min-width: 0; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
   .cr-nm small { display: block; margin-top: 2px; font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
-  .cr-when { flex: none; font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: .6px; text-transform: uppercase; color: var(--grey); }
+  .cr-when { flex: none; font: 500 var(--fs-small)/1 'Barlow', sans-serif; color: var(--grey); }
   /* "Pinned" is a LABEL, not a control (round 7, 2026-10-25, "80"): a green outline, no fill, and never clay. It used to be solid clay on a post nobody had opened, which made the one thing
      that cannot be tapped look like the one thing that asks. Clay stays on what asks for something (DS-01). `.is-new` is kept on the element as the record of that state, with no look of its own. */
-  .cr-pin { flex: none; padding: 4px 8px; border: 1px solid var(--green-ink); border-radius: 999px; background: none; font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: .8px; text-transform: uppercase;
+  .cr-pin { flex: none; padding: 4px 8px; border: 1px solid var(--green-ink); border-radius: 999px; background: none; font: 700 var(--fs-label)/1 'Barlow', sans-serif;
     color: var(--green-ink); }
   .cr-body { margin: 10px 0 0; font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; text-wrap: pretty; }
-  .cr-tag { display: inline-block; margin-top: 8px; padding: 4px 8px; border-radius: 999px; background: var(--tint); font: 700 var(--fs-label)/1 'Space Mono', monospace;
-    letter-spacing: .8px; text-transform: uppercase; color: var(--green-ink); }
+  .cr-tag { display: inline-block; margin-top: 8px; padding: 4px 8px; border-radius: 999px; background: var(--tint); font: 700 var(--fs-label)/1 'Barlow', sans-serif; color: var(--green-ink); }
   /* the photo at 4:5, cropped to fill; the whole photo opens in the viewer */
   .cr-ph { display: block; position: relative; width: 100%; aspect-ratio: 4 / 5; margin-top: 10px; padding: 0; border: 0; border-radius: 10px; overflow: hidden;
     background: var(--sand); cursor: zoom-in; }
   .cr-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   .cr-ph img:not([src]) { visibility: hidden; }
   .cr-ph:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .cr-ph .cr-ph-wait { position: absolute; inset: 0; display: grid; place-items: center; font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1px;
-    text-transform: uppercase; color: var(--grey); }
+  .cr-ph .cr-ph-wait { position: absolute; inset: 0; display: grid; place-items: center; font: 700 var(--fs-label)/1 'Barlow', sans-serif; color: var(--grey); }
   .cr-ph.is-in .cr-ph-wait { display: none; }
   .cr-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 10px; }
   .cr-foot small { flex: 1; min-width: 0; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
@@ -6678,9 +6584,6 @@
   #screen-crew .cr-post .cr-foot + .cr-foot { margin-top: 6px; }
   #screen-crew .cr-post .cr-foot .cr-del { margin-left: auto; min-width: 44px; min-height: 44px; }   /* a 44 px target by padding (round 7, 2026-10-25), not a bigger word */
   .cr-lw small { display: block; margin-top: 2px; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
-  #screen-crew .cr-me-row { display: flex; align-items: center; gap: 10px; width: calc(100% - 2 * var(--g)); min-height: 48px; margin: 4px var(--g) 0; padding: 8px 0;
-    border: 0; border-top: 1px solid var(--hair); background: none; color: var(--green-ink); font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; text-align: left; cursor: pointer; }
-  #screen-crew .cr-me-row span:first-child { flex: 1; }
   /* a "no" gets the join card's green button under its line (round 7, 2026-10-25), smaller than the card's two-up pair */
   #screen-crew .cr-join { display: block; margin: 0 var(--g) 12px; padding: 0 20px; font-size: var(--fs-body); }
   /* the season board: plain numbers, no medals (NO GOLD), your row tinted. Its own page since 2026-10-20 (#screen-crewboard),
@@ -6708,10 +6611,6 @@
   .cr-seg button.on { background: var(--fill); color: var(--act-on); }
   .cr-seg button:focus-visible { outline: 2px solid var(--fill); outline-offset: 2px; }
   #screen-crewboard .cr-seg-wrap { padding-top: 22px; }
-  .cr-race .cr-brd { padding: 2px 12px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row); }
-  .cr-race .cr-br.me { margin: 0 -12px; padding: 8px 12px; border-radius: 0; }
-  .cr-race .cr-br.me:last-child { border-radius: 0 0 11px 11px; }
-  .cr-race button.cr-br.me { width: calc(100% + 24px); }   /* edge to edge of the card (button.cr-br.me above is the plain board's +16) */
   :where(#screen-crew, #screen-crewboard) .cr-br .nt { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; row-gap: 3px; }
   .cr-mv { font: 700 var(--fs-label)/1 'Space Mono', monospace; color: var(--grey); }
   .cr-mv.up { color: var(--green-ink); }
@@ -6721,8 +6620,6 @@
   body[data-dark] .cr-dots i.y { background: var(--k-hab-f); }
   .cr-dn { flex-basis: 100%; font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
   .cr-br.p1 .cr-fl { box-shadow: 0 0 0 2px var(--clay); }
-  .cr-chase { margin: 10px var(--g) 0; font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
-  .cr-chase b { font-weight: 700; color: var(--clay-ink); }
   #screen-crewwho .cr-br .p.ini { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--tint); font: 700 var(--fs-small)/1 'Barlow', sans-serif; }
   :where(#screen-crewboard, #screen-crewwho) .cr-note { margin: 10px var(--g) 0; font: 400 var(--fs-small)/1.5 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
   /* the composer sheet (openCrewPost(), in the one sheet) */
@@ -6794,35 +6691,20 @@
      green smear. Now it is 200 px at 390 wide (51.3% of the width, so 164 at 320), never over 28% of the screen and never under 104 px, and the picture is the cycle's own
      (yours: exactly Progress's), cropped to cover at full strength with a small lift, because the pictures are dark by nature. Only a light shade: the top, where ← and your
      account face sit, and a little at the foot, where the profile face overlaps. */
-  .pl-cover { position: relative; isolation: isolate; flex: none; height: min(200px, 51.3vw, 28vh); min-height: 104px; overflow: hidden; background: var(--hero); }
-  .pl-cover .cyc-img { object-position: 50% 58%; mix-blend-mode: normal; opacity: 1; -webkit-mask-image: none; mask-image: none; filter: brightness(1.4) contrast(1.06); }
-  .pl-cover .cyc-img[hidden] { display: none; }
-  .pl-cover .cyc-scrim { background: linear-gradient(180deg, rgba(21,22,27,.38) 0%, rgba(21,22,27,0) 36%, rgba(21,22,27,0) 70%, rgba(21,22,27,.26) 100%); }
   .pl-id { position: relative; z-index: 3; padding: 0 var(--g); }
-  .pl-facewrap { position: relative; display: block; width: 88px; height: 88px; margin-top: -44px; }
-  .pl-face { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 4px var(--paper);
-    background: linear-gradient(var(--tint), var(--tint)), var(--paper); color: var(--green-ink);
-    font: 900 var(--fs-head)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; letter-spacing: .5px; text-transform: uppercase; }
+  .pl-facewrap { position: relative; display: block; width: 88px; height: 88px; margin-top: 5px; }
+  .pl-face { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--k-cond-f);
+    background: var(--k-cond-tint); color: var(--ink);
+    font: 900 var(--fs-head)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; letter-spacing: .5px; }
   .pl-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .pl-lv { position: absolute; right: -12px; bottom: 0; padding: 4px 6px; border: 1px solid var(--hair); border-radius: 8px; background: var(--row); color: var(--green-ink);
     font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: .6px; white-space: nowrap; }
-  .pl-name { margin: 10px 0 0; font: 900 var(--fs-head)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; letter-spacing: .3px; text-transform: uppercase; color: var(--ink); overflow-wrap: anywhere; }
   .pl-sub { margin: 4px 0 0; font: 600 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--ink); }
   .pl-meta { margin: 2px 0 0; font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
   .pl-quiet { margin: 12px var(--g) 0; font: 400 var(--fs-small)/1.45 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
   .pl-id + .pl-quiet { margin-top: 10px; }
-  .pl-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 var(--g); }
-  .pl-tiles > div { min-width: 0; padding: 10px 12px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row); }
   .pl-tiles > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .pl-tiles b { display: block; font: 900 var(--fs-head)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .pl-tiles small { display: block; margin-top: 3px; font: 400 var(--fs-small)/1.25 'Barlow', sans-serif; color: var(--grey); }
   /* "Only you": the quiet label on every part of YOUR page the crew cannot see (the comebacks, and anything you switched off) */
-  /* YOUR comebacks: one thin row under the tiles, full width, marked Only you (the crew never sees a broken week) */
-  .pl-cb { display: flex; align-items: baseline; gap: 8px; margin: 8px var(--g) 0; padding: 8px 12px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row); }
-  .pl-cb b { font: 900 var(--fs-title)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .pl-cb .pl-l { font: 400 var(--fs-small)/1.25 'Barlow', sans-serif; color: var(--grey); }
-  .pl-cb .pl-only { margin: 0 0 0 auto; }
-  .pl-only { display: block; margin-top: 4px; font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: .8px; text-transform: uppercase; color: var(--grey); }
   .prog-sec .pl-only { display: inline; margin: 0; white-space: nowrap; }
   .pl-lv .pl-only { margin-top: 3px; font-weight: 400; }
   .pl-list { margin: 0 var(--g); }
@@ -6844,7 +6726,6 @@
   .pl-door span:first-child { flex: 1; }
   .pl-join { display: block; width: calc(100% - 2 * var(--g)); margin: 14px var(--g) 0; font-size: var(--fs-lead); }
   #hist-overlay .pl-list { margin: 0; }
-  #screen-crew .cr-faces button.cr-bt.go { min-height: 44px; }
   /* the join question's preview of your own page (62): your face, your name, two numbers */
   #screen-crew .cr-mini { display: flex; align-items: center; gap: 10px; margin: 12px 0 2px; padding: 8px 10px; border: 1px solid var(--hair); border-radius: 10px; background: var(--paper); }
   #screen-crew .cr-mini .mb { flex: 1; min-width: 0; }
@@ -6856,7 +6737,7 @@
      a face with no picture, or a picture that fails to open, is exactly today's look. The line face (24 px) sits where a Bell line's bell was and
      in front of a board row's name. Amir's own is his photo (coach.jpg), as on the week note. */
   .fc-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
-  .cr-ini, .pl-face, #screen-crewwho .cr-br .p.ini, .cr-fl, #screen-crew .cr-faces .cr-face { position: relative; }
+  .cr-ini, .pl-face, #screen-crewwho .cr-br .p.ini, .cr-fl { position: relative; }
   .cr-fl { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--tint); color: var(--green-ink);
     font: 700 var(--fs-label)/1 'Barlow', sans-serif; }
   #screen-crew .cr-line .cr-fl { align-self: flex-start; margin-top: 1px; }
@@ -6885,13 +6766,9 @@
      The page's button is its one clay control; once you have cheered today it is a quiet green line. The band's faces grow to 40 px: a mint ring for a held
      week, NEW under a new member, and a burst of claps on a double tap (none for anyone who asked for less motion). */
   .pl-cheer, .pl-cheered { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 12px; border-radius: 8px; }
-  .pl-cheer { border: 0; background: var(--clay-fill); color: var(--on-look); cursor: pointer; font: 700 var(--fs-lead)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
   .pl-cheer:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .pl-cheer:active { filter: brightness(.94); }
-  .pl-cheered { border: 1px solid var(--hair); background: var(--tint); color: var(--green-ink); font: 700 var(--fs-body)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
   .pl-cheer svg, .pl-cheered svg { flex: none; width: 22px; height: 22px; display: block; }
-  .pl-new { margin: 12px 0 0; font: 600 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--green-ink); }
-  .pl-newtag { display: inline-block; margin-right: 8px; padding: 3px 6px; border-radius: 6px; background: var(--tint); font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: .8px; text-transform: uppercase; }
   .pl-new + .pl-cheer { margin-top: 8px; }
   .pl-ch { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 12px; text-align: left; }
   .pl-ch .cr-fl { align-self: start; margin-top: 2px; }
@@ -6900,23 +6777,10 @@
   #hist-overlay .ch-ic svg { width: 26px; height: 26px; display: block; }
   .aa-toast-ic { display: inline-block; width: 20px; height: 20px; margin-right: 8px; vertical-align: -4px; color: var(--mint); }
   .aa-toast-ic svg { width: 20px; height: 20px; display: block; }
-  #screen-crew .cr-faces.cr-fcs { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; min-height: 0; margin-top: 12px; padding: 4px 4px 0; cursor: default; }
   #screen-crew .cr-fc { position: relative; display: flex; flex-direction: column; align-items: center; flex: 0 1 40px; min-width: 30px; }
-  #screen-crew .cr-fcs .cr-face { width: 100%; height: auto; aspect-ratio: 1; margin-right: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer;
-    font: 700 var(--fs-small)/1 'Barlow', sans-serif; }
-  #screen-crew .cr-fcs .cr-face.held { box-shadow: 0 0 0 2px #24262E, 0 0 0 4px var(--mint); }   /* the gap is the band's own green (--hero is a gradient: it cannot sit in a shadow) */
-  #screen-crew .cr-fcs .cr-face.more { background: rgba(255,255,255,.14); }
-  #screen-crew .cr-fcs button.cr-bt.cr-face::after { inset: -4px auto; left: 50%; width: 44px; margin-left: -22px; }   /* a 44 px wide target round a face drawn at 40 (round 7, 2026-10-25) */
-  #screen-crew .cr-new { margin-top: 7px; font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; color: #fff; }
-  #screen-crew .cr-bandfoot { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
   #screen-crew .cr-hint { flex: 1; min-width: 0; margin: 0; font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: rgba(255,255,255,.74); }
   /* 76 B, Beside the Numbers (round 7, 2026-10-25): the two big lines on the left, "In the crew ›" on the right level with the second line. The button never wraps and the lines give way
      to it (they may wrap, it may not), so a crew of 19 or "123 sessions" cannot push it over anything at 320 px. Its 44 px target is padding drawn by ::after, not height in the band. */
-  #screen-crew .cr-bandtop { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 7px; }
-  #screen-crew .cr-bandtop b { flex: 1 1 auto; min-width: 0; margin-top: 0; }
-  #screen-crew .cr-bandtop .go { position: relative; flex: none; padding: 0 0 6px 10px; font: 600 var(--fs-small)/1 'Barlow', sans-serif; color: rgba(255,255,255,.74); white-space: nowrap; }
-  #screen-crew .cr-bandtop .go::after { content: ''; position: absolute; inset: -12px -6px -12px -6px; }
-  #screen-crew .cr-bandfoot:empty { display: none; }
   #screen-crew .cr-burst { position: absolute; left: 50%; top: 0; width: 0; height: 0; pointer-events: none; z-index: 5; }
   #screen-crew .cr-burst i { position: absolute; left: -9px; top: -4px; width: 18px; height: 18px; color: var(--mint); opacity: 0; animation: crBurst .9s ease-out forwards; animation-delay: var(--d, 0ms); }
   #screen-crew .cr-burst i svg { width: 18px; height: 18px; display: block; }
@@ -7005,14 +6869,11 @@
   #screen-crew button.cr-mcb { cursor: pointer; }
   #screen-crew button.cr-mcb:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 50%; }
   #screen-crew .cr-mcb svg { display: block; width: 56px; height: 56px; }
-  #screen-crew .cr-mcd { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--btn); color: var(--act-on);
-    font: 800 var(--fs-small)/.95 'Barlow Condensed', sans-serif; letter-spacing: .04em; text-align: center; }
   #screen-crew .cr-mcf { position: relative; display: grid; place-items: center; width: 56px; height: 56px; }
   #screen-crew .cr-mcf .cr-ttf { margin: 0; }
   #screen-crew .cr-mcnew { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); padding: 0 6px; border-radius: 999px; background: var(--mint); color: #17171C;
     font: 700 var(--fs-label)/1.35 'Barlow', sans-serif; font-style: normal; letter-spacing: .06em; }
   #screen-crew .cr-mct { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-  #screen-crew .cr-mcbig { font: 800 var(--fs-title)/1 'Barlow Condensed', sans-serif; letter-spacing: .01em; text-transform: uppercase; color: var(--ink); overflow-wrap: anywhere; }
   #screen-crew .cr-mcbig .c { color: var(--clay-ink); white-space: nowrap; }
   #screen-crew .cr-mcsub { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); overflow-wrap: anywhere; }
   #screen-crew .cr-mcsub .cr-nb { font-weight: 600; color: var(--ink); }
@@ -7040,7 +6901,7 @@
      (Amir: "the workouts can be anything other than their cycles, they can do extra, it needs to show that as well"); Player Facts for every racket sport and for people
      who play none (Amir: "applicable to all racket sports, and general people as well"); the Face Stack on an achievement ("i like face stack a bit more"). Colours are the
      app's one set; sizes are the --fs-* tokens. A filled segment reads --mark (the made-tick green that holds in dark), a chip that is on reads --btn as the account's switch does. */
-  .pl-cx { font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: .8px; text-transform: uppercase; color: var(--green-ink); white-space: nowrap; }
+  .pl-cx { font: 700 var(--fs-label)/1 'Barlow', sans-serif; color: var(--green-ink); white-space: nowrap; }
   .pl-cyc { margin: 0 var(--g); padding: 8px 12px 10px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row); }
   .pl-cyc-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-top: 2px; font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
   .pl-wb { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 36px; margin: 0; padding: 0; text-align: left; color: var(--ink); }
@@ -7053,7 +6914,7 @@
   .pl-wb.before .pl-bar i { background: transparent; border-style: dashed; opacity: .55; }
   .pl-xd { flex: none; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--k-hab-f); background: var(--tint); }
   .pl-xn { flex: none; font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: .4px; color: var(--green-ink); white-space: nowrap; }
-  .pl-rt { display: flex; justify-content: flex-end; align-items: center; gap: 5px; min-width: 62px; white-space: nowrap; font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: .6px; text-transform: uppercase; color: var(--grey); }
+  .pl-rt { display: flex; justify-content: flex-end; align-items: center; gap: 5px; min-width: 62px; white-space: nowrap; font: 700 var(--fs-label)/1 'Barlow', sans-serif; color: var(--grey); }
   .pl-hd { color: var(--green-ink); }
   .pl-now { padding: 3px 5px; border: 1px solid var(--k-hab-f); border-radius: 6px; letter-spacing: .8px; color: var(--green-ink); }
   .pl-wm { font-weight: 400; text-transform: none; letter-spacing: 0; font-size: var(--fs-small); font-family: 'Barlow', sans-serif; color: var(--grey); }
@@ -7062,7 +6923,7 @@
   .pl-wb.pl-w1 { grid-template-columns: minmax(0, 1fr) auto; margin-top: 2px; }
   .pl-w1 .pl-rt { min-width: 0; }
   .pl-cyc-f { margin: 4px 0 0; padding-top: 8px; border-top: 1px solid var(--hair); font: 400 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
-  .pl-xt { padding: 3px 6px; border: 1px solid var(--k-hab-f); border-radius: 6px; font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: .8px; text-transform: uppercase; color: var(--green-ink); }
+  .pl-xt { padding: 3px 6px; border: 1px solid var(--k-hab-f); border-radius: 6px; font: 700 var(--fs-label)/1 'Barlow', sans-serif; color: var(--green-ink); }
   #hist-overlay .pl-quiet { margin: 10px 0 0; }
   /* Step 7 · @names in replies (Name Chips): the crew's faces and names in a row ABOVE the reply field, and a name in a reply as a small green button to that page */
   #hist-overlay .cr-mpick { display: flex; gap: 6px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
@@ -7077,8 +6938,8 @@
   #hist-overlay .cr-mnote { padding: 12px 2px; font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
   .cr-mn { color: var(--green-ink); font-weight: 600; text-decoration-style: dotted; text-decoration-color: var(--green-ink); text-decoration-thickness: 1.5px; }
   /* Player facts: the tennis tour's card. Your own page edits each row in place. */
-  .pl-facts { margin: 12px var(--g) 0; padding: 10px 12px 2px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row); }
-  .pl-fk { display: block; margin-bottom: 3px; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; color: var(--green-ink); }
+  .pl-facts { margin: 8px var(--g) 0; padding: 16px 16px 4px; border-radius: 16px; background: var(--row); box-shadow: var(--sh); }
+  .pl-fk { display: block; margin-bottom: 3px; font: 700 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--green-ink); }
   .pl-f { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 8px; align-items: center; width: 100%; min-height: 44px; padding: 6px 0; border-top: 1px solid var(--hair); text-align: left; color: var(--ink); }
   .pl-f.e { grid-template-columns: 86px minmax(0, 1fr) 12px; }
   .pl-fl { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); text-align: left; }
@@ -7120,7 +6981,7 @@
          the AA mark at its right; the shade is the strip's own so it reads on any photo and in both themes) and Share, next to Delete on your own post.
      11 · The Open wall (frag-s11 A): the board as two columns of tiles, the place, the face, the result big, the name; yours outlined in mint. */
   .pt-card { margin: 12px var(--g) 0; padding: 12px 14px 14px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row); }
-  .pt-k { display: block; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; color: var(--green-ink); }
+  .pt-k { display: block; font: 700 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--green-ink); }
   .pt-code { margin: 10px 0 8px; padding: 12px 6px; border: 1.5px dashed var(--field); border-radius: 10px; background: var(--tint); text-align: center; overflow-wrap: anywhere;
     font: 700 var(--fs-head)/1.1 'Space Mono', monospace; letter-spacing: 3px; color: var(--ink); user-select: all; }
   .pt-line { margin: 8px 0 12px; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
@@ -7128,15 +6989,179 @@
   .pt-pair { display: grid; grid-template-columns: 1fr 1.7fr; gap: 8px; }
   .pt-copy { min-height: 48px; padding: 0 10px; border: 1.5px solid var(--field); border-radius: 8px; background: transparent; color: var(--green-ink); cursor: pointer;
     font: 700 var(--fs-body)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
-  .pt-copy:focus-visible, .pt-wa:focus-visible, .pl-share:focus-visible, .cr-sh:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .pt-copy:focus-visible, .pt-wa:focus-visible, .cr-sh:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .pt-wa, .pt-make { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 0 10px; text-align: center; text-decoration: none; font-size: var(--fs-body); }
   .pt-err { margin: 8px 0 0; font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--clay-ink); }
   .pt-err:empty { display: none; }
   .pt-note { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--hair); font: 600 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--green-ink); }
   .pt-sel { margin: 10px 0 0; padding: 8px 10px; border: 1px solid var(--hair); border-radius: 8px; background: var(--paper); font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--ink);
     white-space: pre-line; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
-  .pl-share { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 12px; border: 1.5px solid var(--field); border-radius: 8px; background: transparent;
-    color: var(--green-ink); cursor: pointer; font: 700 var(--fs-body)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+  /* ══ REDESIGN STAGE 7 · THE CREW TAB (2026-12-08; Amir: "b b b", people first, the pink header, about a third of the old height) ═══════════════════════════════
+     Order: the header on the pink fade, Today's faces (a ring in the kind they trained), ONE swipeable strip with a card at a time and dots, then the Bell as the body.
+     Kind colours are the five tokens of 02-build-rules §2 (--k-*-f ring/dot, -t text, -tint ground); the pink is the crew's (conditioning). Nothing here is declared as a hex.
+     Logical properties (inline-start/end) so right to left mirrors the rows and the strip. Nothing under --fs-label (12 px); one black block at a time (the card's action).
+     renderCrew(), crewFacesHTML(), crewStripHTML(), the six cards, playerHTML(). */
+  .kk-str { --kf: var(--k-str-f); } .kk-pow { --kf: var(--k-pow-f); } .kk-cond { --kf: var(--k-cond-f); } .kk-rec { --kf: var(--k-rec-f); } .kk-hab { --kf: var(--k-hab-f); }
+  .crew-head { position: relative; padding: 72px var(--g) 16px; }
+  .crew-kick, #screen-crewboard .ceil-kick, #screen-crewwho .ceil-kick { display: block; margin: 0; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
+  #screen-crewboard .ceil-kick::before, #screen-crewwho .ceil-kick::before { display: none; }
+  .crew-title, #screen-crewboard .ceil-title, #screen-crewwho .ceil-title { margin: 2px 0 0; max-width: none; font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; letter-spacing: -.01em; text-transform: none; color: var(--ink); }
+  #screen-crewboard .ceil-head, #screen-crewwho .ceil-head { padding-block: 72px 16px; }
+  :is(#screen-crew, #screen-crewboard, #screen-crewwho, #screen-crewplayer) .prog-sec { gap: 8px; margin: 24px var(--g) 8px; padding: 0; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
+  :is(#screen-crew, #screen-crewboard, #screen-crewwho, #screen-crewplayer) .prog-sec::after { display: none; }
+  :is(#screen-crew, #screen-crewboard, #screen-crewwho, #screen-crewplayer) .prog-sec .prog-sec-n { margin-inline-start: auto; font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
+  #screen-crew .cr-ask { margin: 0 var(--g) 16px; padding: 16px; border: 0; border-radius: 20px; background: var(--k-cond-tint); }
+  #screen-crew .cr-ask h2 { font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
+  #screen-crew .cr-ask-btns button { min-height: 48px; border-radius: 24px; font: 700 var(--fs-body)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  #screen-crew .cr-ask-btns .cr-no { border: 0; background: var(--row); color: var(--ink); box-shadow: var(--sh); }
+
+  /* Today: the faces, no card around them (they sit on the pink fade). The ring is the kind they trained; the clap marks a cheer you sent. */
+  #screen-crew .cr-today, #screen-crew .cr-today.cr-tt { margin: 0 0 16px; padding: 0; border: 0; border-radius: 0; background: none; }
+  .cr-th { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 var(--g); }
+  .cr-th h2 { margin: 0; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  .cr-th-go { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 8px; margin-inline-end: -8px; font: 600 var(--fs-small)/1 'Barlow', sans-serif; color: var(--ink); }
+  .cr-th-go:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 8px; }
+  #screen-crew .cr-today .cr-ttf-row { gap: 12px; margin: 0; padding: 4px var(--g) 8px; scroll-padding-inline: var(--g); }
+  #screen-crew .cr-today .cr-ttp.cr-fc { width: 60px; min-width: 60px; gap: 4px; }
+  #screen-crew .cr-today .cr-ttb { box-sizing: border-box; width: 60px; height: 60px; padding: 3px; border: 2px solid var(--kf, var(--k-cond-f)); border-radius: 50%; }
+  #screen-crew .cr-ttb:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #screen-crew .cr-ttb .cr-ttf, #screen-crew .cr-ttp.is-cheered .cr-ttb .cr-ttf, #screen-crew .cr-ttp.is-me .cr-ttb .cr-ttf { width: 100%; height: 100%; margin: 0; box-shadow: none; background: var(--k-cond-tint); color: var(--ink); }
+  #screen-crew .cr-today .cr-ttc, #screen-crew .cr-today .cr-ttplus { inset-inline-end: -4px; inset-block-end: -4px; box-shadow: 0 0 0 2px var(--paper); }
+  #screen-crew .cr-today .cr-ttc { background: var(--k-cond-f); color: var(--on-look); }
+  #screen-crew .cr-today .cr-ttn { max-width: 60px; font: 500 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  #screen-crew .cr-today .cr-ttp.is-me .cr-ttn { font-weight: 700; }
+  #screen-crew .cr-today .cr-tth { margin: 0 var(--g); }
+  #screen-crew .cr-today .cr-hint { color: var(--grey); }
+  #screen-crew .cr-today .cr-quiet, #screen-crew .cr-tdline { margin: 4px var(--g) 0; }
+  #screen-crew .cr-tdline .cr-line { margin: 0; padding: 0; background: none; }
+  .cr-hi { font-weight: 600; color: var(--ink); }
+
+  /* The strip: one card at a time, the next one's edge not shown, dots under it. */
+  .cr-stripw { margin: 0 0 8px; }
+  .cr-strip { display: flex; gap: calc(2 * var(--g)); overflow-x: auto; padding: 4px var(--g) 8px; scroll-snap-type: x mandatory; scroll-padding-inline: var(--g); scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+  .cr-strip::-webkit-scrollbar { display: none; }
+  .cr-strip:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 20px; }
+  .cr-sc { position: relative; flex: 0 0 100%; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; min-height: 196px; padding: 16px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); scroll-snap-align: start; scroll-snap-stop: always; }
+  .cr-sc > * { margin: 0; }
+  .cr-sc-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .cr-sc-h h3 { margin: 0; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+  .cr-sc-n { flex: none; font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .cr-sc-more { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-block: -8px -8px !important; font: 600 var(--fs-small)/1 'Barlow', sans-serif; color: var(--ink); }
+  .cr-sc-more:focus-visible, .cr-rr:focus-visible, .cr-ot:focus-visible, .cr-pk-who:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 10px; }
+  .cr-sc-act { align-self: flex-start; margin-top: auto !important; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 0; border-radius: 24px; background: var(--act); color: var(--act-on); cursor: pointer; text-decoration: none; font: 700 var(--fs-body)/1 'Barlow', sans-serif; }
+  .cr-sc-act:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .cr-sc-act:active { transform: scale(.97); }
+  .cr-sc .q { font: 600 var(--fs-lead)/1.3 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; overflow-wrap: anywhere; }
+  .cr-sdots { display: flex; justify-content: center; gap: 6px; margin: 4px 0 0; }
+  .cr-sdots i { display: block; width: 6px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--grey) 35%, transparent); transition: width .2s ease, background-color .2s ease; }
+  .cr-sdots i.on { width: 18px; background: var(--k-cond-t); }
+  /* 1 the race */
+  .cr-race-b { display: block; }
+  .cr-race-me { display: flex; align-items: baseline; gap: 12px; margin: 0 0 4px; }
+  .cr-race-me b { font: 900 var(--fs-display)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; color: var(--k-cond-t); font-variant-numeric: tabular-nums; }
+  .cr-race-me span { font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  .cr-race-rows { display: grid; }
+  .cr-rr { display: grid; grid-template-columns: 16px 24px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 44px; text-align: start; }
+  .cr-rr .p { font: 700 var(--fs-small)/1 'Barlow', sans-serif; font-style: normal; color: var(--grey); font-variant-numeric: tabular-nums; }
+  .cr-rr .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  .cr-rr.me .n { font-weight: 700; }
+  .cr-rr .x { font: 600 var(--fs-small)/1 'Barlow', sans-serif; color: var(--grey); font-variant-numeric: tabular-nums; }
+  /* 2 Amir's question: two tinted tiles; each fills as a bar once you have voted */
+  .cr-halves { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cr-halves .cr-half { position: relative; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-width: 0; min-height: 96px; padding: 12px; border: 0; border-radius: 16px; background: var(--kti); color: var(--ink); text-align: start; font: inherit; }
+  .cr-halves .cr-half.h-a { --kf: var(--k-str-f); --kt: var(--k-str-t); --kti: var(--k-str-tint); }
+  .cr-halves .cr-half.h-b { --kf: var(--k-pow-f); --kt: var(--k-pow-t); --kti: var(--k-pow-tint); }
+  .cr-halves button.cr-half { cursor: pointer; }
+  .cr-halves button.cr-half:active { transform: scale(.98); }
+  .cr-halves .cr-half:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .cr-halves .cr-half .bar { position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--p, 0%); background: var(--kf); opacity: .32; }
+  .cr-halves .cr-half > :not(.bar) { position: relative; }
+  .cr-halves .cr-half .l { font: 700 var(--fs-body)/1.25 'Barlow', sans-serif; text-wrap: balance; overflow-wrap: anywhere; }
+  .cr-halves .cr-half .f { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .cr-halves .cr-half .stk { display: flex; align-items: center; }
+  .cr-halves .cr-half .stk .cr-fl { margin-inline-start: -6px; box-shadow: 0 0 0 2px var(--kti); }
+  .cr-halves .cr-half .stk .cr-fl:first-child { margin-inline-start: 0; }
+  .cr-halves .cr-half .n { margin-inline-start: auto; font: 900 var(--fs-title)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; color: var(--kt); font-variant-numeric: tabular-nums; }
+  .cr-halves .cr-half.is-mine { box-shadow: inset 0 0 0 2px var(--kt); }
+  .cr-toss .ft { font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
+  .cr-tosslast { font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
+  .cr-tosslast .k2 { font-weight: 600; color: var(--ink); }
+  .cr-tosslast b { font-weight: 600; color: var(--ink); }
+  /* 4 Amir's pick: the face, the name, his reason, one pink Cheer */
+  .cr-pk-who { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; text-align: start; }
+  .cr-pk-who b { flex: 1; min-width: 0; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
+  .cr-pk-pg { flex: none; font: 500 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
+  .cr-fk { background: var(--k-cond-tint); color: var(--ink); box-shadow: 0 0 0 2px var(--row), 0 0 0 4px var(--k-cond-f); }
+  .cr-pk-why { font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; overflow-wrap: anywhere; }
+  .cr-pk-why.none { color: var(--grey); }
+  .cr-pick .pl-cheer, .cr-pick .pl-cheered { margin-top: auto; }
+  /* 5 the Open: four best results as tiles */
+  .cr-open .cr-sc-h { padding-inline-end: 40px; }
+  .cr-open .sh-corner { inset-block-start: 6px; inset-inline-end: 6px; }
+  .cr-ob { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cr-ot { box-sizing: border-box; display: grid; grid-template-columns: 24px minmax(0, 1fr); grid-template-areas: "f n" "v v"; align-items: center; gap: 4px 8px; width: 100%; min-width: 0; padding: 8px 12px; border-radius: 14px; background: var(--k-hab-tint); text-align: start; }
+  .cr-ot .cr-fl { grid-area: f; }
+  .cr-ot .n { grid-area: n; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  .cr-ot .v { grid-area: v; font: 400 var(--fs-small)/1 'Barlow', sans-serif; color: var(--grey); }
+  .cr-ot .v b { font: 900 var(--fs-title)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; color: var(--k-hab-t); font-variant-numeric: tabular-nums; }
+  .cr-ot.me { box-shadow: inset 0 0 0 2px var(--k-hab-f); }
+  .cr-o-how { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
+  .cr-o-mine, .cr-o-none { font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
+  .cr-o-mine { display: block; }
+
+  /* The Bell: the main body. Cards in white with the app's one shadow, no borders; a moment takes the tint of its kind. */
+  #screen-crew .cr-comp { min-height: 56px; margin: 0 var(--g) 16px; padding: 6px 8px 6px 12px; border: 0; border-radius: 20px; background: var(--row); box-shadow: var(--sh); color: var(--grey); }
+  #screen-crew .cr-day { margin: 24px var(--g) 8px; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  #screen-crew .cr-day:first-child { margin-top: 4px; }
+  #screen-crew .cr-post, #screen-crew .cr-ag.cr-tt, #screen-crew .cr-lines { border: 0; border-radius: 20px; background: var(--row); box-shadow: var(--sh); }
+  #screen-crew .cr-post { padding: 16px 16px 8px; }
+  #screen-crew .cr-post.amir { background: var(--k-cond-tint); box-shadow: none; }
+  #screen-crew .cr-line.cr-mc { padding: 12px 8px 12px 12px; border: 0; border-radius: 20px; background: var(--kti, var(--row)); box-shadow: none; }
+  #screen-crew .cr-line.cr-mc-best { --kti: var(--k-pow-tint); --kd: var(--k-pow-f); } #screen-crew .cr-line.cr-mc-week, #screen-crew .cr-line.cr-mc-line { --kti: var(--k-str-tint); --kd: var(--k-str-f); }
+  #screen-crew .cr-line.cr-mc-level { --kti: var(--k-rec-tint); --kd: var(--k-rec-f); } #screen-crew .cr-line.cr-mc-cycle, #screen-crew .cr-line.cr-mc-joined { --kti: var(--k-hab-tint); --kd: var(--k-hab-f); }
+  #screen-crew .cr-line.cr-mc-achievement, #screen-crew .cr-line.cr-mc-mark, #screen-crew .cr-line.cr-mc-honour { --kti: var(--k-cond-tint); --kd: var(--k-cond-f); }
+  #screen-crew .cr-mcbig { font: 700 var(--fs-lead)/1.15 'Barlow', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
+  #screen-crew .cr-mcd { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--kd, var(--k-pow-f)); color: var(--on-look); font: 800 var(--fs-small)/.95 'Barlow Condensed', sans-serif; letter-spacing: .04em; text-align: center; }
+  #screen-crew .cr-mcbig .c { color: var(--ink); }
+  #screen-crew .cr-mcnew { background: var(--k-hab-f); color: var(--on-look); letter-spacing: 0; }
+  #screen-crew .cr-mcf .cr-ttf { background: var(--row); }
+  .pl-only { display: block; margin-top: 4px; font: 600 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  #screen-crew .cr-caught { font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  .cr-fl, #screen-crew .cr-ini { background: var(--k-cond-tint); color: var(--ink); }
+
+  /* Crew's whole board and "what the crew sees": the same rows, one white card, the pink for you and for the place number */
+  :is(#screen-crewboard, #screen-crewwho) .cr-brd { padding: 4px 16px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); }
+  :is(#screen-crewboard, #screen-crewwho) .cr-br .p { color: var(--k-cond-t); }
+  :is(#screen-crewboard, #screen-crewwho) .cr-br.me { background: var(--k-cond-tint); }
+  :is(#screen-crewboard, #screen-crewwho) .cr-br .x { font: 600 var(--fs-small)/1 'Barlow', sans-serif; }
+  :is(#screen-crewboard, #screen-crewwho) .cr-br .n small { font: 500 var(--fs-label)/1 'Barlow', sans-serif; }
+
+  /* The Player Page: the back circle on the pink fade, the ringed face, the name, four kind-tinted number tiles, the week's dots, the trophies, one big pink Cheer. */
+  .pl-cover { position: relative; flex: none; height: 64px; }
+  .pl-name { margin: 16px 0 0; font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; letter-spacing: -.01em; color: var(--ink); overflow-wrap: anywhere; }
+  .pl-sub { margin: 4px 0 0; font: 500 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--grey); }
+  .pl-sub span:first-child:not(:last-child) { color: var(--ink); }
+  .pl-id .sh-corner { inset-block-start: 36px; inset-inline-end: calc(var(--g) - 12px); }
+  .pl-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 24px var(--g) 0; }
+  .pl-tiles > div { min-width: 0; padding: 12px 16px; border-radius: 16px; background: var(--kti); }
+  .pl-tiles > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .pl-tiles .k-str { --kti: var(--k-str-tint); --kt: var(--k-str-t); } .pl-tiles .k-pow { --kti: var(--k-pow-tint); --kt: var(--k-pow-t); }
+  .pl-tiles .k-cond { --kti: var(--k-cond-tint); --kt: var(--k-cond-t); } .pl-tiles .k-rec { --kti: var(--k-rec-tint); --kt: var(--k-rec-t); }
+  .pl-tiles b { display: block; font: 900 var(--fs-display)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; color: var(--kt); font-variant-numeric: tabular-nums; }
+  .pl-tiles small { display: block; margin-top: 4px; font: 500 var(--fs-small)/1.25 'Barlow', sans-serif; color: var(--ink); }
+  .pl-days { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px var(--g) 0; padding: 16px; border-radius: 16px; background: var(--row); box-shadow: var(--sh); }
+  .pl-days h2 { margin: 0; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  .pl-dots { display: flex; gap: 6px; }
+  .pl-dots i { display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--prog-track); }
+  .pl-dots i.y { background: var(--k-cond-f); }
+  .pl-dots i:last-child { box-shadow: 0 0 0 2px var(--row), 0 0 0 3px var(--ring); }
+  .pl-cta { position: sticky; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 6; margin-top: 24px; padding: 12px var(--g) 0; background: linear-gradient(to top, var(--paper) 72%, transparent); }
+  .pl-cheer, .pl-cheered { min-height: 52px; margin-top: 0; border-radius: 26px; font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  .pl-cheer { border: 0; background: var(--k-cond-f); color: var(--on-look); cursor: pointer; }
+  .pl-cheered { border: 0; background: var(--k-cond-tint); color: var(--ink); }
+  .pl-new { margin: 8px 0 0; font: 600 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--ink); }
+  .pl-newtag { display: inline-block; margin-inline-end: 8px; padding: 3px 8px; border-radius: 99px; background: var(--k-hab-tint); color: var(--k-hab-t); font: 700 var(--fs-label)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  @media (prefers-reduced-motion: reduce) { .cr-sdots i { transition: none; } .cr-sc-act:active, .cr-halves button.cr-half:active { transform: none; } }
   .cr-stamp { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px;
     background: rgba(0,0,0,.64); color: #fff; text-align: left; pointer-events: none; }
   .cr-st-t { min-width: 0; font: 700 var(--fs-label)/1.35 'Space Mono', monospace; letter-spacing: .8px; text-transform: uppercase; overflow-wrap: anywhere; }
@@ -7146,17 +7171,6 @@
   .cr-sh { flex: none; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--green-ink); font: 700 var(--fs-small)/1 'Barlow', sans-serif; cursor: pointer; }
   .cr-tf { position: relative; display: grid; place-items: center; width: 46px; height: 46px; margin: 2px 0; border-radius: 50%; background: var(--tint); color: var(--green-ink);
     font: 900 var(--fs-lead)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; letter-spacing: .5px; text-transform: uppercase; }
-  #screen-crew .cr-ob.cr-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; border-top: 0; }
-  #screen-crew .cr-tiles .cr-ob-r { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 3px; width: 100%; min-width: 0; margin: 0; padding: 10px 8px;
-    border: 1px solid var(--hair); border-radius: 12px; background: var(--paper); text-align: center; }
-  #screen-crew .cr-tiles .cr-ob-r:last-child { border-bottom: 1px solid var(--hair); }
-  #screen-crew .cr-tiles .cr-ob-r.me { margin: 0; padding: 9px 7px; border: 2px solid var(--k-hab-f); background: var(--paper); }
-  #screen-crew .cr-tiles .cr-ob-r .p { font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: .6px; color: var(--grey); }
-  #screen-crew .cr-tiles .cr-ob-r .v { margin-top: 2px; font: 900 var(--fs-head)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  #screen-crew .cr-tiles .cr-ob-r .v small { font: 600 var(--fs-small)/1 'Barlow', sans-serif; letter-spacing: 0; color: var(--grey); }
-  #screen-crew .cr-tiles .cr-ob-r .n { max-width: 100%; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #screen-crew .cr-tiles .cr-ob-r.me .p, #screen-crew .cr-tiles .cr-ob-r.me .n { color: var(--green-ink); }
-  #screen-crew .cr-tiles button.cr-ob-r:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   #hist-overlay .ol-r { grid-template-columns: 22px 24px minmax(0, 1fr) auto; gap: 10px; min-height: 48px; padding: 6px 2px; text-align: left; }
   #hist-overlay .ol-r .p { font: 700 var(--fs-label)/1.2 'Space Mono', monospace; color: var(--grey); font-variant-numeric: tabular-nums; }
   #hist-overlay .ol-r .v { font: 700 var(--fs-body)/1.2 'Space Mono', monospace; color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -8251,8 +8265,8 @@
      added to the bar only once the server answers get_bell() (setCrewTab()); never in the demo or the coach's preview. -->
 <div id="screen-crew" class="screen">
   <div class="crew-head">
-    <div class="prog-eyebrow">Train together</div>
-    <h1 class="prog-title">Crew</h1>
+    <div class="crew-kick">Train together</div>
+    <h1 class="crew-title">Crew</h1>
   </div>
   <div id="crew-body"></div>
 </div>
@@ -8280,8 +8294,6 @@
      body are drawn by renderPlayerPage() from the copy on this phone, then the server's crew_page(). The Crew tab stays lit on it. -->
 <div id="screen-crewplayer" class="screen">
   <div class="pl-cover" id="pl-cover">
-    <img class="cyc-img" id="pl-cover-img" alt="" aria-hidden="true" decoding="async" hidden>
-    <span class="cyc-scrim"></span>
     <button class="nav-back" onclick="playerBack()" aria-label="Back">←</button>
   </div>
   <div id="crewplayer-body"></div>
@@ -18093,7 +18105,6 @@ function crewIsNew(i) {
 function openCrew() {
   _crewVisitFrom = crewSeenAt();   // read before renderCrew() writes the time of this visit
   _crewOpenEm = {};   // a menu the ＋ opened lasts for this visit only (it used to last until the app was reloaded)
-  _introVisit = false;   // and "Your page is here" is one visit's card (crewIntroHTML())
   _hintSeen = false;   // and so is the band's hint: a visit is one sighting of it (crewCheerHint())
   // Amir's pinned post wears its clay pin on the visit that first shows it; from then on it is seen (the tab's dot goes at once).
   _crewFreshPin = crewAmirNew() ? crewAmirPost().id : null;
@@ -18250,17 +18261,12 @@ function crewPersonOf(it) {
   if (it.new) o.isNew = true;
   return o;
 }
-// The one drawing function for a face (`size`: 'post' 36 px, the default · 'band' · 'row' 30 px · 'line' 24 px · 'xl' the page's). The two letters
-// are always drawn; a picture, when there is one, lies over them (crewFaceImg(), step 2: the picture is HERE and nowhere else). `door` (band, and 'line' since
+// The one drawing function for a face (`size`: 'post' 36 px, the default · 'row' 30 px · 'line' 24 px · 'xl' the page's). The two letters
+// are always drawn; a picture, when there is one, lies over them (crewFaceImg(), step 2: the picture is HERE and nowhere else). `door` ('line', since
 // round 7, 2026-10-25: the face that leads a moment line) makes the face itself the button.
 function crewFace(p, size, door) {
   p = p || {};
   const ini = esc(p.amir ? 'AA' : crewInitials(p.who)), pic = crewFaceImg(p), dat = crewFaceData(p);
-  if (size === 'band') {
-    const cls = 'cr-face' + (p.me ? ' me' : '') + (p.held ? ' held' : '');
-    return door ? `<button type="button" class="cr-bt ${cls}"${dat} onclick="crewBandTap(event, '${p.me || !p.ck ? 'me' : esc(p.ck)}')" aria-label="${esc(crewDoorLabel(p) + (p.held ? ', held the week' : '') + (p.isNew ? ', new in the crew' : ''))}">${ini}${pic}</button>`
-      : `<i class="${cls}"${dat} aria-hidden="true">${ini}${pic}</i>`;
-  }
   if (size === 'row') return `<span class="p ini"${dat} aria-hidden="true">${ini}${pic}</span>`;
   if (size === 'line') {
     const f = `<span class="cr-fl"${dat} aria-hidden="true">${ini}${pic}</span>`;
@@ -18530,78 +18536,7 @@ function crewAskHTML() {
     <div class="cr-ask-btns"><button type="button" class="cr-go" onclick="crewAnswer('yes', this)">Join the crew</button><button type="button" class="cr-no" onclick="crewAnswer('no', this)">Keep it to me</button></div>
   </section>`;
 }
-function crewHonoursHTML() {
-  const H = BELL && BELL.honours;
-  if (!H || !Array.isArray(H.rows) || !H.rows.length) return '';
-  const M = crewMonth(H.month), order = ['sessions', 'improved', 'full_month', 'pick'];
-  const lbl = { sessions: 'Most sessions', improved: 'Most improved', full_month: 'Full Month', pick: "Amir's Pick" };
-  const tiles = order.map(h => {
-    const rows = H.rows.filter(r => r && r.honour === h);
-    if (!rows.length) return '';
-    const v = rows[0].value || {};
-    const sub = h === 'sessions' ? (v.n ? v.n + ' plan sessions' : '') : h === 'improved' ? (v.lift ? `${v.lift} +${v.pct}%` : '') : h === 'full_month' ? 'every week held' : 'his pick of the month';
-    const small = sub ? `<small>${esc(sub)}</small>` : '';
-    // One person: the WHOLE tile is the door to their page, its look kept (round 7, 2026-10-25, "80": it looked like a button and was not one). Two or more: each name is its own door, as before.
-    // Someone with no door (under 13, or a row the server sent no key for) is a plain tile.
-    const one = rows.length === 1 ? crewPersonOf(rows[0]) : null, name = rows[0].me ? 'You' : (rows[0].who || '');
-    if (one && crewCanDoor(one)) return crewDoor(one, 'cr-ht', `<span class="k">${lbl[h]}</span><b>${esc(name)}</b>${small}`,
-      `${lbl[h]}, ${name}${sub ? ', ' + sub : ''}. Opens ${one.me ? 'your' : 'their'} page`);
-    const who = crewListH(rows.map(r => crewNameHTML(crewPersonOf(r), r.me ? 'You' : r.who)));
-    return `<div><span class="k">${lbl[h]}</span><b>${who}</b>${small}</div>`;
-  }).join('');
-  return tiles ? `<h2 class="prog-sec">${esc(M)} honours</h2><div class="cr-hon">${tiles}</div>` : '';
-}
-// ── The Monthly Open: one card on Crew (stage85; Amir, 2026-10-19: "for crew and the open go with your picks", direction A) ──────────────
-// get_bell() carries it as `open`: { id, title, how, unit, better, board: [{ who, value, place, me }], mine }. A challenge Amir has not set, or a
-// server without stage85, sends null or nothing and the card is not drawn. The app NEVER writes a result: he confirms every one from the clip on
-// WhatsApp (nothing is stored), so the only control here is that door. The board shows the first five, the athlete's own row wherever it is.
-var _openAll = false;
-function crewOpenNum(v) {
-  const n = Number(v);
-  return !isFinite(n) ? '' : (Math.round(n * 100) / 100).toLocaleString('en-GB');
-}
-function crewOpenHTML() {
-  const o = BELL && BELL.open;
-  if (!o || !o.title) return '';
-  const board = Array.isArray(o.board) ? o.board : [];
-  const unit = o.unit ? ' ' + o.unit : '';
-  // their own row when they are on the board, else the number the server sends anyway (`mine`): an athlete who has not joined the crew is not on
-  // the board, and would otherwise never see the result Amir confirmed for them
-  const mine = board.find(r => r && r.me) || null;
-  const myVal = mine ? mine.value : (o.mine && o.mine.value);
-  // The Open Wall (Players' Lounge, step 11): with stage96 the board is a grid of tiles, the first eight and "All 14 ›". A server without it keeps the rows as they were.
-  const wall = crewPagesOn();
-  const shown = wall ? board.slice(0, 8) : _openAll ? board : board.slice(0, 5);
-  const rows = shown.concat(mine && shown.indexOf(mine) < 0 ? [mine] : []).map(r => {
-    if (wall) return crewOpenTile(r, o.unit);
-    const inner = `<span class="p">${Number(r.place) || ''}</span>`
-      + `<span class="n">${esc(r.me ? 'You' : (r.who || 'Athlete'))}</span>`
-      + `<span class="v">${esc(crewOpenNum(r.value) + unit)}</span>`, cls = 'cr-ob-r' + (r.me ? ' me' : '');
-    return crewDoor(crewPersonOf(r), cls, inner) || `<div class="${cls}">${inner}</div>`;
-  }).join('');
-  const msg = `My result for ${o.title}: `;
-  return `<section class="cr-open" aria-labelledby="cr-open-h">
-    <span class="k">The Open</span>
-    <h3 id="cr-open-h">${esc(o.title)}</h3>
-    ${o.how ? `<p class="how">${esc(o.how)}</p>` : ''}
-    ${board.length ? `<div class="cr-ob${wall ? ' cr-tiles' : ''}">${rows}</div>` : '<p class="cr-o-none">Nobody has put a result up yet. Be first.</p>'}
-    ${wall ? (board.length > 8 ? `<button type="button" class="cr-o-more" onclick="crewOpenAll()">All ${board.length} ›</button>` : '')
-      : !_openAll && board.length > 5 ? `<button type="button" class="cr-o-more" onclick="crewOpenAll()">Show all ${board.length}</button>` : ''}
-    ${myVal != null ? `<span class="cr-o-mine">Your result: ${esc(crewOpenNum(myVal) + unit)}. Beat it and send me the new one.</span>` : ''}
-    ${myVal != null && !window.IS_PREVIEW ? '<button type="button" class="cr-o-share" onclick="shareOpen()">Share your result</button>' : ''}
-    <a class="cr-o-go" href="${esc(coachWhatsAppUrl(msg))}" target="_blank" rel="noopener">${myVal != null ? 'Send a better one' : 'Send Amir your result'}</a>
-  </section>`;
-}
-// One tile of the wall: the place, the face, the result big, the name. Yours is outlined mint (.me). A tile opens that person's page (yours, yours): a door, or
-// a plain tile when the person has none (under 13, or a row with no key). The unit stays small beside the number.
-function crewOpenTile(r, unit) {
-  const pp = crewPersonOf(r), name = r.me ? 'You' : (r.who || 'Athlete'), cls = 'cr-ob-r' + (r.me ? ' me' : ''), place = Number(r.place) || '';
-  const inner = `<span class="p">${place}</span>${crewFace(pp, 'tile')}`
-    + `<span class="v"><b>${esc(crewOpenNum(r.value))}</b>${unit ? ' <small>' + esc(unit) + '</small>' : ''}</span>`
-    + `<span class="n">${esc(name)}</span>`;
-  return crewDoor(pp, cls, inner, `${name}, place ${place}, ${crewOpenNum(r.value)}${unit ? ' ' + unit : ''}`) || `<div class="${cls}">${inner}</div>`;
-}
-// "All 14 ›": the whole board as a list in a sheet, every row a door to that person's page. Without stage96 the rows simply open in place, as they always did.
+// "All 14 ›": the whole board as a list in a sheet, every row a door to that person's page (a plain row where the person has no door).
 function openCrewOpenList() {
   const ov = document.getElementById('hist-overlay'), o = BELL && BELL.open;
   if (!ov || !o || !o.title) return;
@@ -18621,7 +18556,7 @@ function openCrewOpenList() {
   crewWireFaces(ov.querySelector('.readiness-modal'));
 }
 function crewOpenGo(ck) { closeHistorySheet(); openPlayer(ck); }
-function crewOpenAll() { if (crewPagesOn()) { openCrewOpenList(); return; } _openAll = true; renderCrew(); }
+function crewOpenAll() { openCrewOpenList(); }
 window.crewOpenAll = crewOpenAll; window.openCrewOpenList = openCrewOpenList; window.crewOpenGo = crewOpenGo;
 function crewPostHTML(it) {
   const name = it.amir ? 'Amir' : it.me ? 'You' : (it.who || 'Athlete');
@@ -18965,78 +18900,213 @@ function crewMnFit() {
     if (box && !box.hidden) { const top = box.getBoundingClientRect().top - m.getBoundingClientRect().top; if (top < 60) m.scrollTop = Math.max(0, m.scrollTop + top - 60); }   // not under the sheet's top row
   } else { ov.style.top = ''; ov.style.bottom = ''; ov.style.height = ''; m.style.maxHeight = ''; m.classList.remove('cr-kb'); }
 }
-// ── The week first (direction B, Amir's pick, 2026-10-20) ────────────────────────────────────────────────────────────────
-// The band at the top of Crew: what the crew did over the same 7 days the Bell covers, and a strip of initials that opens the
-// room. It is drawn whenever the server sends the numbers, even when they are nought — "nobody has trained yet this week" is
-// still the week, and it is the one block here that cannot be empty of meaning. A server without stage91 sends no `week` and
-// the band is simply not there.
-function crewWeekHTML() {
-  const w = BELL && BELL.week;
-  if (!w || typeof w.sessions !== 'number') return '';
-  const n = Number(w.sessions) || 0, held = Number(w.held) || 0, mem = Number(w.members) || 0;
-  const big = n ? `${n} session${n === 1 ? '' : 's'}` : 'Nobody has trained yet';
-  const two = held ? `<br>${held} week${held === 1 ? '' : 's'} held` : '';
-  const crew = (BELL && Array.isArray(BELL.crew)) ? BELL.crew : [];
-  // With stage96 every face is a door to its owner's page, and the row's own door is the words "In the crew ›" (a button inside a button is not
-  // allowed, so the row is a div and a tap on the empty part of it still opens In the crew). Without it: the one button it always was.
-  const doors = crewDoorOn();
-  // Step 3, In the Band (Amir: "go with your picks", the clap button "something more understandable to any one"): the faces grow to 40 px, each a door to its
-  // page, a mint ring round the ones who held this week, NEW under the ones who joined this week. One tap opens the page after 250 ms unless a second tap
-  // comes (crewBandTap()), and a double tap cheers at once. "+N" and "In the crew ›" open the list.
-  const bandFace = c => {
-    const p = crewPersonOf(c), f = crewFace(p, 'band', doors && crewCanDoor(p));
-    return doors ? `<span class="cr-fc">${f}${p.isNew ? '<span class="cr-new">New</span>' : ''}</span>` : f;
-  };
-  const more = crew.length > 6 ? (doors ? `<span class="cr-fc"><button type="button" class="cr-bt cr-face more" onclick="goTo('crewwho')" aria-label="See who is in the crew">+${crew.length - 6}</button></span>` : `<i class="cr-face" aria-hidden="true">+${crew.length - 6}</i>`) : '';
-  const faces = crew.slice(0, 6).map(bandFace).join('') + more;
-  const hint = doors && crewCanLike() && crewCheerHint() ? '<span class="q cr-hint">Double-tap a face to cheer. Tap to see their page.</span>' : '';
-  // Say hello (86, Home Crowd step 4b): under the band, for the newest face that joined this week, while the one-time cheer hint is not using the line
-  const newbie = doors && !hint && crewMe().can_post ? crew.find(c => c && c.new && !c.me && c.ck) : null;
-  const hi = newbie ? `<span class="cr-hi">${esc(String(newbie.who || 'Someone').split(/\s+/)[0])} joined this week.</span><button type="button" class="cr-sayhi" onclick="crewSayHello('${esc(newbie.ck)}')" aria-label="Say hello to ${esc(String(newbie.who || 'them').split(/\s+/)[0])}">Say hello</button>` : '';
-  // The band smaller (round 7, 2026-10-25, "76 B", Beside the Numbers): "In the crew ›" sits to the right of the two big lines, level with the second, and the foot line is only there
-  // while the one-time cheer hint is, so a band with no hint is about 50 px shorter. Every word is as it was. The fallback with no pages (no `doors`) is still the one button it always was.
-  const goBtn = crew.length && doors ? `<button type="button" class="cr-bt go" onclick="goTo('crewwho')" aria-label="See who is in the crew">In the crew ›</button>` : '';
-  const door = !crew.length ? ''
-    : doors ? `<div class="cr-faces cr-fcs">${faces}</div>${hint || hi ? `<div class="cr-bandfoot">${hint}${hi}</div>` : ''}`
-    : `<button type="button" class="cr-faces" onclick="goTo('crewwho')" aria-label="See who is in the crew">${faces}<span class="go">In the crew ›</span></button>`;
-  return `<section class="cr-week" aria-label="The crew this week">
-    <p class="k">Last 7 days · ${mem} in the crew</p>
-    <div class="cr-bandtop"><b>${esc(big)}${two}</b>${goBtn}</div>
-    ${n ? '' : '<span class="q">Finish one and the crew sees it.</span>'}
-    ${door}</section>`;
+// ── THE CREW TAB, PEOPLE FIRST (redesign stage 7, Amir 2026-12-08, round 16 "b b b"; drawings crew-3 and crew-5, Content/redesign/02-build-rules.md §3) ──────────────────
+// Top to bottom: the header on the pink fade · Today's faces (a row like stories: each face ringed, you first; a tap opens their page, a double tap cheers) · ONE swipeable
+// strip, a card at a time, each drawn only when it has something (the race, Amir's question, this week's photo, Amir's pick, the Open, and an invite on an empty week) with dots under it ·
+// the Bell: the composer, then the moments as tiles in their kind's tint, posts, day labels. The month's honours are not on the tab any more: they are a moment on the Bell
+// and a row on the Player Page (get_bell()'s `honours` is still read by nothing here and kept by the server). Everything a card shows is as it was: the same data, calls and rules.
+// A card's ring is its kind's colour: the crew's own pink for other people (the server sends no kind per person), and the kind of today's finished session for you.
+function crewMyKindToday() {
+  const today = ymdLocal(new Date()), days = (DATA && DATA.workouts && DATA.workouts.days) || [];
+  let kind = '';
+  days.forEach(d => {
+    try {
+      const v = localStorage.getItem(ATHLETE_ID + '_completed_d' + d.id);
+      if (completedHere(v) && ymdLocal(new Date(completedDate(v))) === today) kind = dayKindOf(d);
+    } catch (e) { /* no kind: the crew's pink */ }
+  });
+  return kind;
 }
-// ── Amir's Pick, as a card (idea 92, round 7, 2026-10-25) ────────────────────────────────────────────────────────────────
-// Amir picked direction A of the page, then: "make the card a bit smaller, and it should only stay for a week". get_bell() (stage100) carries `pick`: null,
-// or { month, who, ck, fv, me, why, at, until }, the newest pick of the last 7 days whose person is in the crew with the honours switch on. A server without
-// stage100 sends none and nothing is drawn; the phone's copy can be old, so a card past its `until` is not drawn either. The green top is the band's own ground,
-// the reason is Amir's own words (or "Amir's pick for October" when he wrote none). The clay Cheer is the one thing that asks (DS-01) and is the Player Page's own
-// button: openCheer() offers a non-member to join, as a Like does, and needs no copy of their page. Under 13 (or a server without pages): no Cheer and no page link.
-function crewPickHTML(inPlace) {
-  if (inPlace) {   // a cheer (from this card, or a double tap in the band) turns the card's button into "Cheered today" without redrawing the whole tab
-    const el = onCrew() ? document.querySelector('#crew-body .cr-pick') : null;
-    if (el) { el.outerHTML = crewPickHTML(); crewWireFaces(document.getElementById('crew-body')); }
-    return '';
+function crewTodayItem() {
+  const today = ymdLocal(new Date());
+  return ((BELL && BELL.items) || []).find(i => i && i.t === 'sess' && String(i.day || '').slice(0, 10) === today) || null;
+}
+// The faces of a "trained" line: you first (with a + on today's row when a photo can still be added), then everyone the server named. A face is a button: one tap opens the page
+// after 250 ms, two cheer (crewBandTap()).
+function crewTtFaces(it, today) {
+  const canCheer = crewCanLike();
+  const faces = it.people.filter(p => p && p.ck).map(p => {
+    const pp = crewPersonOf({ ck: p.ck, fv: p.fv, who: p.who });
+    if (p.cheered) _cheered[pp.ck] = utcDay();   // the server's word on today's cheer, so a double-tap here says "Come back tomorrow" on every phone
+    const done = today && crewCheeredToday(pp.ck), first = String(p.who || '').split(/\s+/)[0];
+    return `<span class="cr-fc cr-ttp kk-cond${done ? ' is-cheered' : ''}" data-ck="${esc(pp.ck)}"><button type="button" class="cr-bt cr-ttb" onclick="crewBandTap(event, '${esc(pp.ck)}')"`
+      + ` aria-label="${esc(crewDoorLabel(pp) + (canCheer && today ? (done ? '. You cheered them today' : '. Double-tap to cheer') : ''))}">${crewFace(pp, 'tt')}`
+      + `${done ? `<i class="cr-ttc" aria-hidden="true">${CLAP_SVG}</i>` : ''}</button><span class="cr-ttn" dir="auto">${esc(first)}</span></span>`;
+  }).join('');
+  // You first, when you trained. On today's row, with a session from today not yet on the Bell, your face carries a + that opens Tell the crew for it
+  // (idea 120 Add Yours): the same door as the finished card, where people already look. A session still goes with a photo.
+  let mine = '';
+  if (it.me) {
+    const me = crewPersonOf({ me: true }), day = today ? crewAddYoursDay() : null, kk = 'kk-' + ((today && crewMyKindToday()) || 'cond');
+    mine = day ? `<span class="cr-fc cr-ttp is-me ${kk}"><button type="button" class="cr-bt cr-ttb" onclick="openCrewPost('session', '${esc(day)}')" aria-label="Add a photo from today's session">${crewFace(me, 'tt')}<i class="cr-ttplus" aria-hidden="true">+</i></button><span class="cr-ttn">You</span></span>`
+      : `<span class="cr-fc cr-ttp is-me ${kk}"><button type="button" class="cr-bt cr-ttb" onclick="openPlayer('me')" aria-label="Your page">${crewFace(me, 'tt')}</button><span class="cr-ttn">You</span></span>`;
   }
+  return { row: mine + faces, any: !!(mine || faces) };
+}
+// Today: the faces of everyone who trained, you first, "In the crew ›" at the end of the heading (the list of the whole crew), one quiet line when nobody has yet.
+function crewFacesHTML() {
+  if (!BELL) return '';
+  const it = crewTodayItem(), crew = Array.isArray(BELL.crew) ? BELL.crew : [], doors = crewDoorOn();
+  const head = `<div class="cr-th"><h2>Today</h2>${crew.length ? `<button type="button" class="cr-bt cr-th-go" onclick="goTo('crewwho')" aria-label="See who is in the crew">In the crew <span aria-hidden="true">›</span></button>` : ''}</div>`;
+  // Say hello (86, Home Crowd step 4b): under the faces (or under the quiet line), for the newest face that joined this week, while the one-time cheer hint is not using the line
+  const hello = hintOn => {
+    const newbie = !hintOn && doors && crewMe().can_post ? crew.find(c => c && c.new && !c.me && c.ck) : null;
+    return newbie ? `<p class="cr-tth"><span class="cr-hi">${esc(String(newbie.who || 'Someone').split(/\s+/)[0])} joined this week.</span><button type="button" class="cr-sayhi" onclick="crewSayHello('${esc(newbie.ck)}')" aria-label="Say hello to ${esc(String(newbie.who || 'them').split(/\s+/)[0])}">Say hello</button></p>` : '';
+  };
+  if (!it || !(it.me || (it.names || []).length || (it.people || []).length)) return `<section class="cr-today" aria-label="Today in the crew">${head}<p class="cr-quiet">Nobody has trained yet today.</p>${hello(false)}</section>`;
+  if (!Array.isArray(it.people) || !crewDoorOn()) return `<section class="cr-today" aria-label="Today in the crew">${head}<div class="cr-tdline">${crewSessHTML(it)}</div>${hello(false)}</section>`;
+  const f = crewTtFaces(it, true);
+  const hint = f.row && crewCanLike() && crewCheerHint() ? '<p class="cr-tth cr-hint">Double-tap a face to cheer. Tap for their page.</p>' : '';
+  return `<section class="cr-today cr-tt" data-key="${esc(it.key)}" aria-label="Today in the crew">${head}<div class="cr-ttf-row">${f.row}</div>${hint}${hello(!!hint)}</section>`;
+}
+// ── the strip ──
+function crewStripHTML() {
+  if (!crewAllowed()) return '';
+  const cards = [crewRaceCard(), crewQuestionCard(), crewThemeCard(), crewPickCard(), crewOpenCard(), crewInviteCard()].filter(Boolean);
+  if (!cards.length) return '';
+  return `<section class="cr-stripw" aria-label="This week in the crew"><div class="cr-strip" id="crew-strip" tabindex="0">${cards.join('')}</div>`
+    + (cards.length > 1 ? `<div class="cr-sdots" aria-hidden="true">${cards.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : '') + '</section>';
+}
+// The dots follow the card that is in front. One listener on the strip, put on again after each redraw of the tab.
+function crewWireStrip() {
+  const s = document.getElementById('crew-strip');
+  if (!s || s._wired) return;
+  s._wired = true;
+  s.addEventListener('scroll', () => {
+    const w = s.clientWidth || 1, i = Math.round(Math.abs(s.scrollLeft) / w);
+    s.parentNode.querySelectorAll('.cr-sdots i').forEach((d, j) => d.classList.toggle('on', j === i));
+  }, { passive: true });
+}
+// One card replaced where it stands (a cheer, a vote), the strip kept at the card it was on; a card that is no longer there redraws the tab.
+function crewCardPaint(cls, html) {
+  if (!onCrew()) return;
+  const el = document.querySelector('#crew-strip .' + cls);
+  if (!el || !html) { renderCrew(); return; }
+  el.outerHTML = html;
+  crewWireFaces(document.getElementById('crew-strip'));
+}
+function crewScNum(v) { return Number(v || 0).toLocaleString('en-GB'); }
+// 1. The race: your place big and how far from the next one, the top three beside it; the card opens the whole board (the 7 days, the month and the season are there).
+function crewRaceCard() {
+  const s = crewScopeNow(), board = crewRows(s);
+  if (!Array.isArray(board) || !board.length) return '';
+  const me = board.find(r => r && r.is_me), pos = me ? Number(me.pos) || 0 : 0, xp = me ? Number(me.xp) || 0 : 0;
+  const first = r => esc(String(r.who || '').split(/\s+/)[0]);
+  let big = '', sub = '';
+  if (me && pos) {
+    big = crewOrdinal(pos);
+    const up = board.find(r => r && Number(r.pos) === pos - 1), two = board.find(r => r && Number(r.pos) === 2);
+    if (pos === 1) sub = two && xp ? `${crewScNum(xp - Number(two.xp || 0))} ahead of ${first(two)}` : 'You lead';
+    else if (up) { const gap = Number(up.xp || 0) - xp; sub = gap > 0 ? `${crewScNum(gap)} behind ${first(up)}` : `Level with ${first(up)}`; }
+  }
+  const rows = board.filter(r => r && Number(r.pos) <= 3).concat(board.filter(r => r && Number(r.pos) > 3 && r.is_me)).map(r => {
+    const p = crewPersonOf(r), inner = `<i class="p">${Number(r.pos) || ''}</i>${crewFace(p, 'line')}<span class="n" dir="auto">${esc(r.is_me ? 'You' : r.who || '')}</span><span class="x">${crewScNum(r.xp)}</span>`;
+    return crewDoor(p, 'cr-rr' + (r.is_me ? ' me' : ''), inner) || `<div class="cr-rr${r.is_me ? ' me' : ''}">${inner}</div>`;
+  }).join('');
+  const more = board.length > 3 ? `<button type="button" class="cr-bt cr-sc-more" onclick="goTo('crewboard')">The whole board <span aria-hidden="true">›</span></button>` : '';
+  return `<section class="cr-sc cr-race" id="crew-race" aria-label="The race"><div class="cr-sc-h"><h3>The race</h3><span class="cr-sc-n">${esc(CREW_SCOPE_WORDS[s][1])}</span></div>`
+    + `<div class="cr-race-b">${big ? `<div class="cr-race-me"><b>${esc(big)}</b>${sub ? `<span>${sub}</span>` : ''}</div>` : ''}<div class="cr-race-rows">${rows}</div></div>${more}</section>`;
+}
+// 2. Amir's question: the two answers as tinted tiles. Until you vote the tiles show only their words, as a poll does (Vote to See, idea 116); after your vote (or once the week
+// closes, or for an account that cannot vote) each tile fills as a bar with its percent and up to three faces. Closed: the result, nothing to tap. A non-member can see the counts and is
+// asked to join when they tap. Under 13: counts only, no tap, no faces. Last week's question shows its result at the foot (stage114 `last`).
+function crewQuestionCard() {
+  const w = crewWeekly();
+  if (!w || !w.q) return '';
+  const me = crewMe(), kid = !!me.under13, open = w.open !== false;
+  const v = w.votes && typeof w.votes === 'object' ? w.votes : {}, na = Number(v.a) || 0, nb = Number(v.b) || 0, tot = na + nb;
+  const hidden = open && !kid && !w.mine;   // the answer waits for your vote
+  const half = s => {
+    const label = String(w[s] || ''), n = s === 'a' ? na : nb, mine = w.mine === s, win = !open && n > (s === 'a' ? nb : na);
+    const pct = tot ? Math.round(n / tot * 100) : 0;
+    const faces = kid || hidden ? '' : (Array.isArray(v['f' + s]) ? v['f' + s] : []).slice(0, 3).map(f => crewFace(crewPersonOf({ ck: f.ck, fv: f.fv, who: f.who, me: !!f.me }), 'line')).join('');
+    const inner = hidden ? `<span class="l" dir="auto">${esc(label)}</span>`
+      : `<span class="bar" style="--p:${pct}%" aria-hidden="true"></span><span class="l" dir="auto">${esc(label)}</span><span class="f"><span class="stk">${faces}</span><span class="n">${pct}%</span></span>`;
+    const cls = 'cr-half h-' + s + (mine ? ' is-mine' : '') + (win ? ' is-win' : '') + (hidden ? ' is-hidden' : ' is-shown');
+    const say = hidden ? label : `${label}. ${n} ${n === 1 ? 'vote' : 'votes'}, ${pct}%`;
+    if (!open || kid) return `<div class="${cls}" role="group" aria-label="${esc(say)}${mine ? '. Your vote' : ''}">${inner}</div>`;
+    return `<button type="button" class="${cls}" data-side="${s}" aria-pressed="${mine}" aria-label="${esc(say + (mine ? '. Your vote' : hidden ? '. Tap to vote and see the answers' : '. Tap to vote'))}" onclick="crewVote('${s}')">${inner}</button>`;
+  };
+  const foot = !open ? 'Closed' : hidden ? `Vote to see the answers. Closes ${esc(crewClosesWord(w))}.` : `${tot} ${tot === 1 ? 'vote' : 'votes'}. Closes ${esc(crewClosesWord(w))}.`;
+  const L = w.last && typeof w.last === 'object' && w.last.q ? w.last : null;
+  const last = L ? `<p class="cr-tosslast"><span class="k2">Last week</span> <span dir="auto">${esc(L.q)}</span> <b dir="auto"><span>${esc(L.a)}</span> <span class="tn">${Number(L.na) || 0}</span></b> · <b dir="auto"><span>${esc(L.b)}</span> <span class="tn">${Number(L.nb) || 0}</span></b></p>` : '';
+  return `<section class="cr-sc cr-toss" aria-label="Amir's question"><div class="cr-sc-h"><h3>Amir’s question</h3></div><p class="q" dir="auto">${esc(w.q)}</p>`
+    + `<div class="cr-halves">${half('a')}${half('b')}</div><p class="ft">${foot}</p>${last}</section>`;
+}
+// 3. This week's photo (Post one, 87 C): a card of its own, Post one for a member, Join the crew for someone who is not.
+function crewThemeCard() {
+  const w = crewWeekly();
+  if (!w || !w.theme || w.open === false) return '';
+  const me = crewMe(), kid = !!me.under13, can = !!me.can_post, ask = !kid && !can;
+  return `<section class="cr-sc cr-theme" aria-label="This week’s photo"><div class="cr-sc-h"><h3>This week’s photo</h3></div><p class="q" dir="auto">${esc(w.theme)}</p>`
+    + (can ? '<button type="button" class="cr-sc-act" onclick="crewPostOne()">Post one</button>'
+      : ask ? '<button type="button" class="cr-sc-act" onclick="crewAnswer(\'yes\', this)">Join the crew</button>' : '') + '</section>';
+}
+function crewTossPaint() {
+  if (!onCrew()) return;
+  if (!document.querySelector('#crew-strip .cr-toss')) { if (crewWeekly()) renderCrew(); return; }
+  crewCardPaint('cr-toss', crewQuestionCard());
+}
+// 4. Amir's pick (idea 92, round 7): get_bell() (stage100) carries `pick`: null, or { month, who, ck, fv, me, why, at, until }, the newest pick of the last 7 days whose person is in the
+// crew with the honours switch on. A server without stage100 sends none and nothing is drawn; the phone's copy can be old, so a card past its `until` is not drawn either. The reason is
+// Amir's own words (or "Amir's pick for December" when he wrote none). The pink Cheer is the Player Page's own button: openCheer() offers a non-member to join, as a Like does, and needs
+// no copy of their page. Under 13 (or a server without pages): no Cheer and no page door.
+function crewPickCard() {
   const pk = BELL && BELL.pick;
   if (!pk || typeof pk !== 'object' || !pk.who || Date.now() > Date.parse(pk.until)) return '';
   const M = crewMonth(pk.month);
   if (!M) return '';
   const p = crewPersonOf({ ck: pk.ck, fv: pk.fv, who: pk.who, me: !!pk.me }), name = p.who || String(pk.who);
   const first = name.trim().split(/\s+/)[0] || 'them', why = typeof pk.why === 'string' ? pk.why.trim() : '', key = p.me ? 'me' : p.ck;
+  const who = `${crewFace(p, 'pick')}<b dir="auto">${esc(name)}</b>`;
+  const id = crewDoor(p, 'cr-pk-who', `${who}<span class="cr-pk-pg" aria-hidden="true">›</span>`, `${name}. Opens ${p.me ? 'your' : 'their'} page`) || `<div class="cr-pk-who">${who}</div>`;
   let act = '';
-  if (crewDoorOn() && key) {
-    const cheer = p.me ? '' : crewCheeredToday(key)
+  if (crewDoorOn() && key && !p.me) {
+    act = crewCheeredToday(key)
       ? `<span class="pl-cheered" role="status">${CLAP_SVG}<span>Cheered today</span></span>`
       : `<button type="button" class="pl-cheer" onclick="openCheer('${esc(key)}')">${CLAP_SVG}<span>Cheer ${esc(first)}</span></button>`;
-    act = `<div class="cr-pk-act">${cheer}<button type="button" class="cr-bt cr-pk-pg" onclick="openPlayer('${esc(key)}')">${p.me ? 'Your page' : esc(first) + "'s page"} <span aria-hidden="true">›</span></button></div>`;
   }
-  const words = why ? `<p class="cr-pk-why" dir="auto"><span class="qm" aria-hidden="true">“</span>${esc(why)}<span class="qm" aria-hidden="true">”</span></p>`
-    : `<p class="cr-pk-why none">Amir's pick for ${esc(M)}</p>`;
-  return `<section class="cr-pick" aria-label="${esc(`Amir's Pick for ${M}: ${name}`)}">
-    <div class="cr-pk-top">${crewFace(p, 'pick')}<div class="cr-pk-id"><span class="e">Amir's pick · ${esc(M)}</span><b>${esc(name)}</b></div></div>
-    <div class="cr-pk-bd">${words}
-      <div class="cr-pk-by"><span class="wn-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span><span>Amir</span></div>${act}</div></section>`;
+  const words = why ? `<p class="cr-pk-why" dir="auto">${esc(why)}</p>` : `<p class="cr-pk-why none">Amir's pick for ${esc(M)}</p>`;
+  return `<section class="cr-sc cr-pick" aria-label="${esc(`Amir's pick for ${M}: ${name}`)}"><div class="cr-sc-h"><h3>Amir’s pick</h3></div>${id}${words}${act}</section>`;
 }
+// 5. The Monthly Open (stage85): get_bell() carries it as `open`: { id, title, how, unit, better, board: [{ who, value, place, me }], mine }. A challenge Amir has not set, or a server without
+// stage85, sends null or nothing and the card is not drawn. The app NEVER writes a result: he confirms every one from the clip on WhatsApp (nothing is stored), so the only controls
+// here are that door and the small send icon (the card to share). The card shows the four best results; "All 14 ›" opens the whole board in a sheet.
+function crewOpenNum(v) {
+  const n = Number(v);
+  return !isFinite(n) ? '' : (Math.round(n * 100) / 100).toLocaleString('en-GB');
+}
+function crewOpenCard() {
+  const o = BELL && BELL.open;
+  if (!o || !o.title) return '';
+  const board = Array.isArray(o.board) ? o.board : [], unit = o.unit ? ' ' + o.unit : '';
+  // their own row when they are on the board, else the number the server sends anyway (`mine`): an athlete who has not joined the crew is not on
+  // the board, and would otherwise never see the result Amir confirmed for them
+  const mine = board.find(r => r && r.me) || null, myVal = mine ? mine.value : (o.mine && o.mine.value);
+  const tiles = board.slice(0, 4).map(r => {
+    const pp = crewPersonOf(r), name = r.me ? 'You' : (r.who || 'Athlete'), cls = 'cr-ot' + (r.me ? ' me' : ''), place = Number(r.place) || '';
+    const inner = `${crewFace(pp, 'line')}<span class="v"><b>${esc(crewOpenNum(r.value))}</b>${o.unit ? ' <small>' + esc(o.unit) + '</small>' : ''}</span><span class="n" dir="auto">${esc(name)}</span>`;
+    return crewDoor(pp, cls, inner, `${name}, place ${place}, ${crewOpenNum(r.value)}${unit}`) || `<div class="${cls}">${inner}</div>`;
+  }).join('');
+  const msg = `My result for ${o.title}: `;
+  const send = myVal != null && !window.IS_PREVIEW ? `<span class="sh-corner">${shareIcBtn('shareOpen()', 'Share your result')}</span>` : '';
+  return `<section class="cr-sc cr-open" aria-label="The Open"><div class="cr-sc-h"><h3>The Open · <span dir="auto">${esc(o.title)}</span></h3></div>`
+    + (o.how ? `<p class="cr-o-how" dir="auto">${esc(o.how)}</p>` : '')
+    + (board.length ? `<div class="cr-ob">${tiles}</div>` : '<p class="cr-o-none">Nobody has put a result up yet. Be first.</p>')
+    + (board.length > 4 ? `<button type="button" class="cr-bt cr-sc-more" onclick="crewOpenAll()">All ${board.length} <span aria-hidden="true">›</span></button>` : '')
+    + (myVal != null ? `<span class="cr-o-mine">Your result: ${esc(crewOpenNum(myVal) + unit)}. Beat it and send me the new one.</span>` : '')
+    + `<a class="cr-sc-act cr-o-go" href="${esc(coachWhatsAppUrl(msg))}" target="_blank" rel="noopener">${myVal != null ? 'Send a better one' : 'Send Amir your result'}</a>${send}</section>`;
+}
+// 6. An empty week: nobody has trained yet, so the card asks. "Start today's session" opens the day Next up suggests, when there is one.
+function crewInviteCard() {
+  const w = BELL && BELL.week;
+  if (!w || typeof w.sessions !== 'number' || w.sessions > 0) return '';
+  let sid = null;
+  try { sid = suggestedDayId(); } catch (e) { sid = null; }
+  return `<section class="cr-sc cr-invite" aria-label="This week"><div class="cr-sc-h"><h3>This week</h3></div><p class="q">No one has trained yet this week. Be the first.</p>`
+    + (sid != null ? `<button type="button" class="cr-sc-act" onclick="openDayView('${esc(String(sid))}')">Start today’s session</button>` : '') + '</section>';
+}
+
 // The day's attendance: ONE line a day for the whole crew, never one each (Amir, 2026-10-20: *"only if they want to, unless
 // if 20 ppl train, we wil have 20 bells"*). The server folds it and names only the athletes whose switch is on; this writes
 // the sentence. No reactions on it — there is nothing here anyone earned. It never rings a phone (stage91's note says why).
@@ -19049,31 +19119,15 @@ function crewSessHTML(it) {
   // Trained Today (round 10, 2026-11-20, idea 114, direction B): the day's people as faces, once the server sends them (stage111's `people`).
   // A double-tap on a face is the Cheer and a tap opens their page, exactly as in the week band (crewBandTap()). This line had no reactions on
   // purpose (2026-10-20: "nothing here to congratulate"); Amir picked 114 on 2026-11-20, so turning up is now something the crew can cheer.
-  if (Array.isArray(it.people) && crewPagesOn()) return crewTrainedHTML(it, when, tail, n);
+  if (Array.isArray(it.people) && crewDoorOn()) return crewTrainedHTML(it, when, tail, n);
   return `<div class="cr-line cr-sess" data-key="${esc(it.key)}"><span class="cr-bell-ic">${CREW_TICK_SVG}</span>
     <span class="cr-lw">${esc(crewList(all))} trained ${esc(tail)}<small>${n} session${n === 1 ? '' : 's'}</small></span></div>`;
 }
 function crewTrainedHTML(it, when, tail, n) {
-  const today = when === 'Today', canCheer = crewCanLike();
-  const faces = it.people.filter(p => p && p.ck).map(p => {
-    const pp = crewPersonOf({ ck: p.ck, fv: p.fv, who: p.who });
-    if (p.cheered) _cheered[pp.ck] = utcDay();   // the server's word on today's cheer, so a double-tap here says "Come back tomorrow" on every phone
-    const done = today && crewCheeredToday(pp.ck), first = String(p.who || '').split(/\s+/)[0];
-    return `<span class="cr-fc cr-ttp${done ? ' is-cheered' : ''}" data-ck="${esc(pp.ck)}"><button type="button" class="cr-bt cr-ttb" onclick="crewBandTap(event, '${esc(pp.ck)}')"`
-      + ` aria-label="${esc(crewDoorLabel(pp) + (canCheer && today ? (done ? '. You cheered them today' : '. Double-tap to cheer') : ''))}">${crewFace(pp, 'tt')}`
-      + `${done ? `<i class="cr-ttc" aria-hidden="true">${CLAP_SVG}</i>` : ''}</button><span class="cr-ttn" dir="auto">${esc(first)}</span></span>`;
-  }).join('');
-  // You first, when you trained. On today's row, with a session from today not yet on the Bell, your face carries a + that opens Tell the crew for it
-  // (idea 120 Add Yours, grown from 114): the same door as the finished card, where people already look. A session still goes with a photo.
-  let mine = '';
-  if (it.me) {
-    const me = crewPersonOf({ me: true }), day = today ? crewAddYoursDay() : null;
-    mine = day ? `<span class="cr-fc cr-ttp is-me"><button type="button" class="cr-bt cr-ttb" onclick="openCrewPost('session', '${esc(day)}')" aria-label="Add a photo from today's session">${crewFace(me, 'tt')}<i class="cr-ttplus" aria-hidden="true">+</i></button><span class="cr-ttn">You</span></span>`
-      : `<span class="cr-fc cr-ttp is-me"><button type="button" class="cr-bt cr-ttb" onclick="openPlayer('me')" aria-label="Your page">${crewFace(me, 'tt')}</button><span class="cr-ttn">You</span></span>`;
-  }
-  const hint = today && canCheer && faces && crewCheerHintWanted() ? '<p class="cr-tth cr-hint">Double-tap a face to cheer. Tap for their page.</p>' : '';
+  const today = when === 'Today', f = crewTtFaces(it, today);
+  const hint = today && f.row && crewCanLike() && crewCheerHintWanted() ? '<p class="cr-tth cr-hint">Double-tap a face to cheer. Tap for their page.</p>' : '';
   return `<div class="cr-tt" data-key="${esc(it.key)}"><div class="cr-tthd"><span>Trained ${esc(tail)}</span><small>${n} session${n === 1 ? '' : 's'}</small></div>
-    <div class="cr-ttf-row">${mine}${faces}</div>${hint}</div>`;
+    <div class="cr-ttf-row">${f.row}</div>${hint}</div>`;
 }
 // The band's hint counter, read without counting a showing (crewCheerHint() counts the band's own three showings).
 function crewCheerHintWanted() {
@@ -19320,16 +19374,14 @@ window.openCrewMedals = openCrewMedals;
 // The Race (stage120) draws its rows here too: under each name, the last 7 days as seven dots on the 7-day board (a filled dot is a day
 // they earned anything, today last), or "N days" on the other two; ▲/▼ beside a name when they moved since the last day this phone saw
 // the board; first place's face in a clay ring (Clay means look here; never a medal, NO GOLD). `all` is the whole board's page; `race`
-// is the card on the tab: the top three, then you (and only you) if you are not in them.
-function crewBoardHTML(all, s, race) {
+// (the card on the tab, crewRaceCard(), draws its own top three).
+function crewBoardHTML(s) {
   s = s || 'season';
   const board = crewRows(s);
   if (!Array.isArray(board) || !board.length) {
     return `<p class="cr-quiet">${navigator.onLine === false ? 'The board shows here when you are back online.' : 'The board shows here once you have signal.'}</p>`;
   }
-  const top = race ? 3 : 5;
-  const rows = all ? board : board.filter(r => Number(r.pos) <= top).concat(board.filter(r => Number(r.pos) > top && r.is_me));
-  return rows.map(r => {
+  return board.map(r => {
     // A row that is a door wears the small › that every other door row on Crew has (round 7, 2026-10-25, "80"); a plain row (no key, under 13) has none.
     const p = crewPersonOf(r), dr = crewCanDoor(p), cls = 'cr-br' + (r.is_me ? ' me' : '') + (dr ? ' dr' : '') + (Number(r.pos) === 1 && Number(r.xp) > 0 ? ' p1' : ''), nm = esc(r.is_me ? 'You' : r.who || '');
     const mv = crewMoved(s, r), arrow = mv ? `<span class="cr-mv${mv > 0 ? ' up' : ''}" aria-label="${mv > 0 ? 'up ' + mv : 'down ' + (-mv)}">${mv > 0 ? '▲' + mv : '▼' + (-mv)}</span>` : '';
@@ -19345,43 +19397,15 @@ function crewBoardHTML(all, s, race) {
 }
 const CREW_SCOPE_WORDS = { week: ['7 days', 'Last 7 days', 'the last 7 days'], month: ['Month', 'Last 30 days', 'the last 30 days'], season: ['Season', 'This season', 'this season'] };
 function crewOrdinal(n) { const v = n % 100; return n + (v >= 11 && v <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); }
-// The one line under the rows that makes it a race: who is just above you and by how much, or that you lead and by how much.
-function crewChaseHTML(s) {
-  const board = crewRows(s) || [], me = board.find(r => r && r.is_me);
-  if (!me) return '';
-  const pos = Number(me.pos) || 0, xp = Number(me.xp) || 0, n = v => Number(v || 0).toLocaleString('en-GB');
-  if (pos === 1) {
-    const two = board.find(r => r && Number(r.pos) === 2);
-    if (!xp) return '';
-    return `<p class="cr-chase">You lead ${CREW_SCOPE_WORDS[s][2]}.${two ? ` ${esc(String(two.who || '').split(/\s+/)[0])} is <b>${n(xp - Number(two.xp || 0))} points</b> behind you.` : ''}</p>`;
-  }
-  const up = board.find(r => r && Number(r.pos) === pos - 1);
-  if (!up) return '';
-  const gap = Number(up.xp || 0) - xp, first = esc(String(up.who || '').split(/\s+/)[0]);
-  return gap > 0
-    ? `<p class="cr-chase"><b>${n(gap)} points</b> behind ${first} for ${crewOrdinal(pos - 1)}.</p>`
-    : `<p class="cr-chase">Level with ${first}. <b>One more point</b> takes ${crewOrdinal(pos - 1)}.</p>`;
-}
 function crewSegHTML(s) {
   return `<div class="cr-seg" role="tablist" aria-label="Which race">${['week', 'month', 'season'].map(k =>
     `<button type="button" role="tab" data-scope="${k}" aria-selected="${k === s}" class="${k === s ? 'on' : ''}" onclick="crewPickScope('${k}')">${CREW_SCOPE_WORDS[k][0]}</button>`).join('')}</div>`;
-}
-// The card on the tab, under the crew's week (Amir, 2026-11-22: direction A). The whole board is its door.
-function crewRaceHTML() {
-  if (!crewAllowed()) return '';
-  const s = crewScopeNow(), board = crewRows(s);
-  const tabs = _raceOff || _boardPlain ? '' : crewSegHTML(s);
-  const more = Array.isArray(board) && board.length > 3 ? `<button type="button" class="cr-me-row" onclick="goTo('crewboard')"><span>The whole board</span><span aria-hidden="true">›</span></button>` : '';
-  return `<section class="cr-race" id="crew-race"><h2 class="prog-sec">The race<span class="prog-sec-n">${CREW_SCOPE_WORDS[s][1]}</span></h2>${tabs}`
-    + `<div class="cr-brd" id="crew-board">${crewBoardHTML(false, s, true)}</div>${crewChaseHTML(s)}${more}</section>`;
 }
 function crewPickScope(s) {
   if (!CREW_SCOPE_WORDS[s] || s === CREW_SCOPE) return;
   CREW_SCOPE = s;
   try { localStorage.setItem('aa_crew_scope', s); } catch (e) { /* this visit only */ }
   loadCrewBoard(s);
-  const card = document.getElementById('crew-race');
-  if (card && onCrew()) { card.outerHTML = crewRaceHTML(); crewWireFaces(document.getElementById('crew-race')); }
   if (onCrewPage()) renderCrewPage();
   refreshCrewBoard(s);
 }
@@ -19401,16 +19425,11 @@ function renderCrew() {
   const el = document.getElementById('crew-body');
   if (!el) return;
   if (!BELL) { el.innerHTML = `<p class="cr-quiet">${navigator.onLine === false ? 'No signal. The crew shows here when you are back online.' : 'Loading the crew…'}</p>`; return; }
-  const me = crewMe(), items = (BELL.items || []).filter(i => i && (i.t === 'post' || i.t === 'line' || i.t === 'sess'));
+  const me = crewMe(), todayIt = crewTodayItem(), items = (BELL.items || []).filter(i => i && (i.t === 'post' || i.t === 'line' || i.t === 'sess') && i !== todayIt);   // today's "trained" line is the faces row at the top
   let h = '';
   if (!me.answer && !me.under13) h += crewAskHTML();
-  h += crewIntroHTML();         // "Your page is here", once, for a member who joined before pages existed (Players' Lounge)
-  h += crewWeekHTML();          // the week first (direction B): never an empty room
-  h += crewRaceHTML();          // the Race (stage120, Amir 2026-11-22, direction A): under the week, where it is seen, not 440 px down the feed
-  h += crewTossHTML();          // this week's question and photo theme (Home Crowd step 3, idea 85 A): under the band, the Pick card after it
-  h += crewPickHTML();          // Amir's Pick, for a week (idea 92, round 7, 2026-10-25): under the band, above the honours
-  h += crewHonoursHTML();
-  h += crewOpenHTML();
+  h += crewFacesHTML();         // Today's faces (redesign stage 7): people first
+  h += crewStripHTML();         // the swipeable strip: the race, Amir's question, the photo, Amir's pick, the Open, an invite on an empty week
   h += `<h2 class="prog-sec">The Bell<span class="prog-sec-n">What's new</span></h2>`;   // its plain line (Plain Words, 2026-10-25); the week it covers is said in the band above
   if (me.can_post) h += `<button type="button" class="cr-comp" onclick="openCrewPost()">${crewFace(crewPersonOf({ me: true }))}<span class="t">Share something with the crew</span><span class="cr-cam">${CREW_CAM_SVG}</span></button>`;
   else if (me.under13) h += '<p class="cr-quiet">You can read the crew here. Posting is off for your account.</p>';
@@ -19455,8 +19474,12 @@ function renderCrew() {
   closeLines();
   h += feed || `<p class="cr-quiet">Quiet so far this week.${me.can_post ? ' Share a photo from training and get it going.' : ''}</p>`;
   // (the foot row "What the crew sees of you ›" that sat here is gone, round 7, 2026-10-25, "78 One door, one name": the Profile group in your initials is its one place)
-  // (the board that sat here, *This season* under the whole feed, is the Race at the top since stage120, 2026-11-22: crewRaceHTML())
+  // (the board that sat here, *This season* under the whole feed, is the race card in the strip since stage 7, crewRaceCard(), and the whole board is its own page)
+  const was = document.getElementById('crew-strip'), at = was ? was.scrollLeft : 0;   // a redraw keeps the card the strip was on
   el.innerHTML = h;
+  const now = document.getElementById('crew-strip');
+  if (now && at) now.scrollLeft = at;
+  crewWireStrip();
   crewWirePhotos(el);
   crewWireFaces(el);
   if (!me.answer && !me.under13 && crewPagesOn()) crewPageEnsure('me');   // the question's preview of your own page
@@ -19478,7 +19501,7 @@ function renderCrewPage() {
       month: 'Points from the last 30 days, and how many of those days had points.',
       season: 'Points for this season only, and how many days of it had points.' };
     b.innerHTML = (_raceOff || _boardPlain ? '' : `<div class="cr-seg-wrap">${crewSegHTML(s)}</div>`)
-      + `<div class="cr-brd" style="margin-top:${_raceOff || _boardPlain ? 22 : 6}px">${crewBoardHTML(true, s)}</div>`
+      + `<div class="cr-brd" style="margin-top:${_raceOff || _boardPlain ? 22 : 6}px">${crewBoardHTML(s)}</div>`
       + `<p class="cr-note">${notes[s]} Everything you train and every habit you tick adds to it. Nothing on Crew earns a point.</p>`;
     crewWireFaces(b);
   }
@@ -19509,7 +19532,7 @@ window.renderCrewPage = renderCrewPage;
 // a quiet "No signal" line. The server decides what is on a page (GAME-9: a switch off removes its block), so a missing block is simply not drawn.
 // A comeback is yours alone: it is drawn on your own page only, whatever the server sends. Social things pay nothing (GAME-6).
 var _playerCk = null, _playerFrom = null, _playerScroll = 0, _playerTrail = [], _playerNote = '', _playerHTML = '', _playerHint = '';
-var _pageAt = {}, _pgBusy = {}, _introVisit = false;
+var _pageAt = {}, _pgBusy = {};
 const CREW_PAGES_MAX = 30;
 var _crewPagesMem = null;
 function crewPagesKey() { return ATHLETE_ID + '_crewpages'; }
@@ -19644,45 +19667,12 @@ function paintAskMini() {
   const el = document.getElementById('crew-ask-mini');
   if (el && onCrew()) { el.outerHTML = crewAskMiniHTML(); crewWireFaces(document.getElementById('crew-ask-mini')); }
 }
-// ── the one-time card for a member who joined before pages existed ──
-function crewIntroKey() { return ATHLETE_ID + '_pageintro'; }
-function crewIntroHTML() {
-  if (!crewPagesOn() || window.IS_PREVIEW) return '';
-  const me = crewMe();
-  if (me.answer !== 'yes' || me.under13) return '';
-  if (!_introVisit) {
-    try { if (localStorage.getItem(crewIntroKey())) return ''; } catch (e) { return ''; }
-    _introVisit = true;   // shown on this visit, and on no other
-    try { _lsRawSet(crewIntroKey(), '1'); } catch (e) {}
-  }
-  return `<section class="cr-ask" id="crew-intro" aria-labelledby="crew-intro-h">
-    <h2 id="crew-intro-h">Your page is here</h2>
-    <p>This is what the crew sees.</p>
-    <div class="cr-ask-btns"><button type="button" class="cr-go" onclick="crewIntroGo('page')">See your page</button><button type="button" class="cr-no" onclick="crewIntroGo('sees')">What the crew sees</button></div>
-  </section>`;
-}
-function crewIntroGo(what) { if (what === 'page') openPlayer('me', 'crew'); else openCrewSettings(); }
-window.crewIntroGo = crewIntroGo;
 // ── drawing the page ──
 // The cover (Amir's main session, 2026-10-24). YOUR page wears the picture of your own current cycle, from cycleArt() on the programme on this
 // phone, so it is exactly the cover of your Progress card. Someone else's wears the family they send as `art` when it names one of the app's
 // pictures, and `bedrock` when it does not. The server never sends a cycle's name, so the app never guesses one for another person.
-function playerCoverUrl(key, p) {
-  if (key === 'me') {
-    const cycles = (DATA && DATA.cycles) || [], i = Number.isInteger(DATA && DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0;
-    return cycleArtUrl(cycles[i] || {});
-  }
-  const a = String((p && p.art) || '').toLowerCase().trim();
-  return cycleArtUrl({ art: (APP_ART.cycles[a] || APP_ART.covers[a]) ? a : 'bedrock' });
-}
-function setPlayerCover(url) {
-  const img = document.getElementById('pl-cover-img');
-  if (!img) return;
-  if (!url) { img.hidden = true; img.removeAttribute('src'); return; }
-  if (img.getAttribute('src') !== url) { img.hidden = false; img.onerror = () => { img.hidden = true; }; img.src = url; }
-  else img.hidden = false;
-}
-function plSince(iso) { const m = /^(\d{4})-(\d{2})/.exec(String(iso || '')); return m ? crewMonth(iso) + ' ' + m[1] : ''; }
+// "Oct": the month a person joined the crew, short (the line under their name says it)
+function plSince(iso) { const m = /^(\d{4})-(\d{2})/.exec(String(iso || '')); return m ? PL_MON[Number(m[2]) - 1] || '' : ''; }
 // What goes under the name besides the date: the sport line (step 5: the first sport and its side, "Padel · left side", from the athlete's own
 // Player facts and NEVER from the programme's sport badge, which can name an injury; nothing for someone who plays no sport) and, on someone
 // else's page, the New Balls line and the cheer (step 3).
@@ -19705,20 +19695,30 @@ function plMark(p, own, kind, mk) {
   if (mk) mk.n++;
   return PL_ONLY;
 }
+// Four tiles in the kinds' tints (redesign stage 7): sessions, weeks in a row, personal bests, and then comebacks on YOUR page or cheers on anyone else's. A comeback is yours alone (the crew
+// never sees a broken week, whatever the server sends: the never list); your cheers total moves to the Cheers heading (playerCheersHTML()). The server decides what is sent (GAME-9): a number
+// that is not sent has no tile.
 function playerTilesHTML(p, own, mk) {
   const n = p.numbers || {}, t = [];
-  const one = (v, a, b, kind) => `<b>${Number(v) || 0}</b><small>${Number(v) === 1 ? a : b}</small>${kind === undefined ? '' : plMark(p, own, kind, mk)}`;
+  const one = (cls, v, a, b, kind) => t.push(`<div class="${cls}"><b>${Number(v) || 0}</b><small>${Number(v) === 1 ? a : b}</small>${kind === undefined ? '' : plMark(p, own, kind, mk)}</div>`);
   const weeks = n.weeks && typeof n.weeks === 'object' ? n.weeks.now : n.weeks;
-  if (weeks != null) t.push(one(weeks, 'week in a row', 'weeks in a row', 'week'));
-  if (n.sessions != null) t.push(courseEdition() ? one(n.sessions, 'session', 'sessions', 'session') : one(n.sessions, 'session with Amir', 'sessions with Amir', 'session'));
-  if (n.bests != null) t.push(one(n.bests, 'personal best', 'personal bests', 'best'));
-  // The same four tiles on EVERY page, yours too (Amir, 2026-10-24: "the number of cheers a person has got, should be shown on their acount"): the last is
-  // `cheers.total`, the Cheers people sent that person with the clap button since they joined. Since stage98 (Amir, 2026-10-25: "the number of cheers is wrong") a
-  // like is NOT in it: the phone adds nothing for a like, and a cheer you send is one more (crewCheerDone()). It has no switch, so it is there whenever the server sends it.
-  if (p.cheers && p.cheers.total != null) t.push(one(p.cheers.total, 'cheer', 'cheers'));
-  // YOUR comebacks are a fifth, thin row under the tiles, marked Only you: the crew never sees a broken week (the never list), whatever the server sends.
-  const cb = own && n.comebacks != null ? `<div class="pl-cb"><b>${Number(n.comebacks) || 0}</b><span class="pl-l">${Number(n.comebacks) === 1 ? 'comeback' : 'comebacks'}</span>${plMark(p, own, null, mk)}</div>` : '';
-  return (t.length ? `<div class="pl-tiles">${t.map(x => `<div>${x}</div>`).join('')}</div>` : '') + cb;
+  if (n.sessions != null) one('k-str', n.sessions, 'session', 'sessions', 'session');
+  if (weeks != null) one('k-pow', weeks, 'week in a row', 'weeks in a row', 'week');
+  if (n.bests != null) one('k-cond', n.bests, 'personal best', 'personal bests', 'best');
+  if (own) { if (n.comebacks != null) one('k-rec', n.comebacks, 'comeback', 'comebacks', null); }
+  // The Cheers people sent that person with the clap button since they joined (`cheers.total`; Amir, 2026-10-24: "the number of cheers a person has got, should be shown on their acount").
+  // A like is NOT in it (stage98): the phone adds nothing for a like, and a cheer you send is one more (crewCheerDone()).
+  else if (p.cheers && p.cheers.total != null) one('k-rec', p.cheers.total, 'cheer', 'cheers');
+  return t.length ? `<div class="pl-tiles">${t.join('')}</div>` : '';
+}
+// The last 7 days as seven dots, today last (pink: a day with points), from the week board's copy on this phone; nothing when the board has no row for the person.
+function plDotsHTML(key, p) {
+  const rows = crewRows('week');
+  const r = Array.isArray(rows) && rows.find(x => x && (key === 'me' || p.me ? x.is_me : (!!p.ck && x.ck === p.ck)));
+  const wk = r && typeof r.wk === 'string' && /^[01]{7}$/.test(r.wk) ? r.wk : '';
+  if (!wk) return '';
+  const n = wk.replace(/0/g, '').length;
+  return `<div class="pl-days" role="img" aria-label="${n} of the last 7 days"><h2>Last 7 days</h2><div class="pl-dots">${[...wk].map(c => `<i${c === '1' ? ' class="y"' : ''}></i>`).join('')}</div></div>`;
 }
 // ── TROPHIES (the Emblem Cabinet, 2026-10-25): someone else's page shows only what they have WON (no ghosts), newest first. No faces of who cheered
 // (Amir, 2026-10-25: "we dont need to see who cheered for their trophy"): a tap opens what the trophy is (openPlayerTrophy()). The page's own
@@ -20185,18 +20185,19 @@ function playerHTML(key, p, note) {
   // switched off for the crew still shows on YOUR page, and a line under the dates says Only you.
   const lvN = Number(p.lv) > 0 ? Number(p.lv) : 0, lvMark = lvN ? plMark(p, own, 'level', mk) : '';
   const lv = lvN ? (cabE() ? `<span class="pl-lvm" role="img" aria-label="Level ${lvN}">${cabE().level(lvN)}</span>` : `<span class="pl-lv">LV ${lvN}</span>`) : '';
-  const since = plSince(p.since), sub = playerSportLine(p);
+  const since = plSince(p.since), sport = playerSportLine(p);
   // Your own face is the door to your photo (Ring Faces): a small camera on it says so. An athlete under 13 has no photo to add.
   const faceH = crewFace({ ck: p.ck, fv: p.fv, who, me: own, amir: false }, 'xl');
   const face = own && !p.under13
     ? `<button type="button" class="cr-bt pl-fbtn" onclick="openFacePhoto()" aria-label="${crewPersonOf({ me: true }).fv != null ? 'Change your photo' : 'Add your photo'}">${faceH}<span class="pl-cam" aria-hidden="true">${CREW_CAM_SVG}</span></button>` : faceH;
   let h = `<div class="pl-id"><span class="pl-facewrap">${face}${lv}</span>
     <h1 class="pl-name" dir="auto">${esc(who)}</h1>
-    ${sub ? `<p class="pl-sub">${esc(sub)}</p>` : ''}${since ? `<p class="pl-meta">With Amir since ${esc(since)}</p>` : ''}${lvMark ? `<p class="pl-meta pl-lvl">Level medal${lvMark}</p>` : ''}${playerActionsHTML(key, p)}</div>`;
+    ${sport || since ? `<p class="pl-sub">${sport ? `<span dir="auto">${esc(sport)}</span>` : ''}${sport && since ? '<i aria-hidden="true"> · </i>' : ''}${since ? `<span>In the crew since</span> <span>${esc(since)}</span>` : ''}</p>` : ''}${lvMark ? `<p class="pl-meta pl-lvl">Level medal${lvMark}</p>` : ''}${own ? playerShareHTML() : playerNewHTML(key, p)}</div>`;
   if (note) h += `<p class="pl-quiet" role="status">${esc(note)}</p>`;
   let b = '';
   const tiles = playerTilesHTML(p, own, mk);
-  if (tiles) b += `<h2 class="prog-sec">${own ? 'Your numbers' : esc(first) + "'s numbers"}</h2>${tiles}`;
+  if (tiles) b += tiles;
+  b += plDotsHTML(key, p);
   if (own) b += playerPartnerHTML(p);      // Bring a partner (step 9): your page only, right after the numbers
   b += playerCycleHTML(key, p, own, mk);   // This cycle (step 4): the week bars, with the extra sessions as dots
   b += playerActivityHTML(p, own, first);   // their own activity, only when they chose to show it (stage118, 2026-11-21)
@@ -20217,7 +20218,8 @@ function playerHTML(key, p, note) {
     if (p.member === false && !p.under13) h += `<p class="pl-note">Only you see this page now. Join the crew and this is what they see.</p><button type="button" class="cr-go pl-join" onclick="playerJoin()">Join the crew</button>`;
     else if (!p.under13) h += `<p class="pl-note">This is what the crew sees.${mk.n ? ' Parts marked Only you stay with you.' : ''}</p><button type="button" class="cr-bt pl-door" onclick="openCrewSettings()"><span>What the crew sees</span><span aria-hidden="true">›</span></button>`;
   }
-  return h + b;
+  const cta = own ? '' : playerCheerHTML(key, p);
+  return h + b + (cta ? `<div class="pl-cta">${cta}</div>` : '');
 }
 // Join from your own page: yes, then the page is asked for again so it says it is the crew's too.
 async function playerJoin() {
@@ -20235,7 +20237,6 @@ function renderPlayerPage() {
   const body = document.getElementById('crewplayer-body');
   if (!body) return;
   const key = _playerCk, c = key ? crewPageGet(key) : null;
-  setPlayerCover(c ? playerCoverUrl(key, c.p) : key === 'me' ? playerCoverUrl('me') : '');
   const html = c ? playerHTML(key, c.p, _playerNote) : playerLoadingHTML(key);
   if (html === _playerHTML) return;   // nothing changed: a thumb is not rebuilt under
   // Nobody is moved off what they are typing: a field of Player facts that has the keyboard is not redrawn under the thumb (plGameBlur() catches up).
@@ -20453,7 +20454,7 @@ function crewCheerWords(err, nm) {
 // The server's answer is the truth: a cheer went, or it says why not. On the copy of their page it is one more cheer, yours, and "Cheered today".
 function crewCheerDone(ck, word, season) {
   _cheered[ck] = utcDay();
-  crewPickHTML(true);   // the Pick card's button says "Cheered today" (idea 92)
+  crewCardPaint('cr-pick', crewPickCard());   // the Pick card's button says "Cheered today" (idea 92)
   if (onInbox()) renderInbox();   // an Inbox row's Cheer back turns to "Cheered" (Home Crowd step 2)
   const c = crewPageGet(ck);
   if (!c) { _playerHTML = ''; if (onPlayer()) renderPlayerPage(); return; }   // their page was never fetched here: your own page's cheer rows still need to see "cheered today"
@@ -20488,7 +20489,7 @@ async function crewCheerSend(ck, word) {
 function crewCheerFail(ck, r, nm) {
   if (r.offline) { aaToast('No signal. Cheer again when you are back online.'); return; }
   if (r.err === 'crew:gone') { crewPageDrop(ck); _bellAt = 0; refreshBell(); if (onPlayer() && _playerCk === ck) playerBack(); }
-  if (r.err === 'crew:cheer_today') { _cheered[ck] = utcDay(); _playerHTML = ''; if (onPlayer()) renderPlayerPage(); crewPickHTML(true); if (onInbox()) renderInbox(); }
+  if (r.err === 'crew:cheer_today') { _cheered[ck] = utcDay(); _playerHTML = ''; if (onPlayer()) renderPlayerPage(); crewCardPaint('cr-pick', crewPickCard()); if (onInbox()) renderInbox(); }
   aaToast(crewCheerWords(r.err, nm));
 }
 function crewCheerSentToast(nm) { aaToast(`Cheer sent to ${nm}`, { kicker: 'Crew', icon: CLAP_SVG, ms: 3500 }); }
@@ -20508,7 +20509,6 @@ function crewCheerHint() {
 function crewHintDone() {
   try { _lsRawSet(crewHintKey(), 'done'); } catch (e) {}
   document.querySelectorAll('.cr-hint').forEach(e => e.remove());
-  document.querySelectorAll('.cr-bandfoot').forEach(e => { if (!e.children.length) e.remove(); });   // the foot line is only there for the hint (round 7, "76 B")
 }
 // A small burst of claps over the face. Not for anyone who asked their phone for less motion: the toast says it then.
 function crewBurst(el) {
@@ -20559,16 +20559,17 @@ function crewMarkCheered(ck) {
 function playerShareHTML() {
   let ok = false;
   try { ok = !window.IS_PREVIEW && !!hlPlayerSpec(); } catch (e) { ok = false; }
-  return ok ? '<button type="button" class="pl-share" onclick="sharePlayerCard()">Share my card</button>' : '';
+  return ok ? `<span class="sh-corner">${shareIcBtn('sharePlayerCard()', 'Share my card')}</span>` : '';   // one small paper-plane icon (Amir, 2026-12-08), in the corner of the card it shares
 }
-// On someone else's page: the New Balls line and the one clay control on it. After you have cheered today it is a quiet green line, not a button.
-function playerActionsHTML(key, p) {
-  if (key === 'me' || p.me) return playerShareHTML();
+// On someone else's page: the New Balls line under the name, and the one big Cheer at the foot (pink, the crew's colour, with ink on it). After you have cheered today it is a quiet line, not a button.
+function playerNewHTML(key, p) {
+  return crewCanLike() && p.member !== false && p.new ? '<p class="pl-new"><span class="pl-newtag">New</span>Joined this week. Say hello.</p>' : '';
+}
+function playerCheerHTML(key, p) {
   if (!crewCanLike() || p.member === false) return '';
-  const fresh = p.new ? '<p class="pl-new"><span class="pl-newtag">New</span>Joined this week. Say hello.</p>' : '';
-  return fresh + (crewCheeredToday(key)
+  return crewCheeredToday(key)
     ? `<span class="pl-cheered" role="status">${CLAP_SVG}<span>Cheered today</span></span>`
-    : `<button type="button" class="pl-cheer" onclick="openCheer('${esc(key)}')">${CLAP_SVG}<span>Cheer</span></button>`);
+    : `<button type="button" class="pl-cheer" onclick="openCheer('${esc(key)}')">${CLAP_SVG}<span>Cheer ${esc(plFirst(p) || 'them')}</span></button>`;
 }
 // "Cheers this week": the last 7 days' cheers, newest first: the face, the name (Coach for Amir), the word, the day. The number is the tile's (`cheers.total`, every cheer
 // sent with the clap button since joining, no likes); a season count beside it would say the same thing twice, so the heading carries none.
@@ -20649,7 +20650,8 @@ function playerCheersHTML(p, own) {
   const cheerer = own ? rows.find(r => r && !(r.me)) : null;   // the newest cheer from someone else (119)
   const face = cheerer ? crewFaceAskHTML(cheerer.amir ? 'Amir' : (cheerer.who || '')) : '';
   const pass = cheerer ? crewPassOnHTML() : '';   // Pass It On (118), under the face ask
-  return `<h2 class="prog-sec" data-sec="cheers">Cheers this week</h2>${face}${pass}<div class="pl-list">${rows.map(r => playerCheerRow(r, own)).join('')}${ask}</div>`;
+  const all = own && ch.total != null && Number(ch.total) > 0 ? `<span class="prog-sec-n">${Number(ch.total)} in all</span>` : '';
+  return `<h2 class="prog-sec" data-sec="cheers">Cheers this week${all}</h2>${face}${pass}<div class="pl-list">${rows.map(r => playerCheerRow(r, own)).join('')}${ask}</div>`;
 }
 // The sheet "Cheer Sara": a word if you like, 100 characters, and Send.
 function openCheer(key) {
@@ -20899,7 +20901,7 @@ async function crewAnswer(ans, btn) {
   if (!r || r.error || !r.data) { aaToast(_noAnswer(r) ? 'No signal. Answer again when you are back online.' : 'That did not save. Try again.'); return false; }
   if (BELL) BELL.me = r.data;
   if (ans === 'no') { crewPagesClear(); crewFacesClear(); }   // leaving means gone: no page and no face of another person stays on this phone
-  else { crewPageDrop('me'); try { _lsRawSet(crewIntroKey(), '1'); } catch (e) {} }   // and someone who has just joined is not told "your page is here"
+  else crewPageDrop('me');
   renderCrew();
   // Joining is the second moment worth asking for a phone (Amir, 2026-10-20): they have just chosen to
   // be seen by the crew, and the crew is the one thing here that happens while the app is shut. The ask
@@ -35535,56 +35537,6 @@ function crewWeekly() { const w = BELL && BELL.weekly; return w && typeof w === 
 function crewClosesWord(w) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String((w && w.closes) || ''));
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).toLocaleDateString('en-GB', { weekday: 'long' }) : 'Sunday';
-}
-// The Toss card, "Two Halves" (85 A): the question big, two halves side by side (the side's words, up to four faces stacked, the count), the half you chose outlined in clay.
-// Closed with a question: the result, nothing to tap, "Closed". A non-member can see the counts and is asked to join when they tap. Under 13: counts only, no tap, no faces.
-// The photo theme row (87 C) sits at the foot, or alone when the week has only a theme.
-// Vote to See (idea 116, round 10; Amir 2026-11-20: "build 116, 117 and 119"): until you vote, the halves show only their words, as an Instagram poll does,
-// so the tap is how you find out what the crew thinks. After your vote (or once the week closes, or for an account that cannot vote) each half fills as a bar with its
-// percent and the faces. Last week's question shows its result at the foot (stage114 `last`).
-function crewTossHTML() {
-  const w = crewWeekly();
-  if (!w) return '';
-  const me = crewMe(), kid = !!me.under13, open = w.open !== false;
-  let h = '';
-  if (w.q) {
-    const v = w.votes && typeof w.votes === 'object' ? w.votes : {}, na = Number(v.a) || 0, nb = Number(v.b) || 0, tot = na + nb;
-    const hidden = open && !kid && !w.mine;   // the answer waits for your vote
-    const half = s => {
-      const label = String(w[s] || ''), n = s === 'a' ? na : nb, mine = w.mine === s, win = !open && n > (s === 'a' ? nb : na);
-      const pct = tot ? Math.round(n / tot * 100) : 0;
-      const faces = kid || hidden ? '' : (Array.isArray(v['f' + s]) ? v['f' + s] : []).slice(0, 3).map(f => crewFace(crewPersonOf({ ck: f.ck, fv: f.fv, who: f.who, me: !!f.me }), 'line')).join('');
-      const inner = hidden ? `<span class="l" dir="auto">${esc(label)}</span>`
-        : `<span class="bar" style="--p:${pct}%" aria-hidden="true"></span><span class="l" dir="auto">${esc(label)}</span><span class="f"><span class="stk">${faces}</span><span class="n">${pct}%</span></span>`;
-      const cls = 'cr-half' + (mine ? ' is-mine' : '') + (win ? ' is-win' : '') + (hidden ? ' is-hidden' : ' is-shown');
-      const say = hidden ? label : `${label}. ${n} ${n === 1 ? 'vote' : 'votes'}, ${pct}%`;
-      if (!open || kid) return `<div class="${cls}" role="group" aria-label="${esc(say)}${mine ? '. Your vote' : ''}">${inner}</div>`;
-      return `<button type="button" class="${cls}" data-side="${s}" aria-pressed="${mine}" aria-label="${esc(say + (mine ? '. Your vote' : hidden ? '. Tap to vote and see the answers' : '. Tap to vote'))}" onclick="crewVote('${s}')">${inner}</button>`;
-    };
-    const foot = !open ? 'Closed' : hidden ? `Amir's question. Vote to see the answers. Closes ${esc(crewClosesWord(w))}.`
-      : `${tot} ${tot === 1 ? 'vote' : 'votes'}. Closes ${esc(crewClosesWord(w))}.`;
-    h += `<p class="k">This week</p><h3 class="q" dir="auto">${esc(w.q)}</h3><div class="cr-halves">${half('a')}${half('b')}</div><p class="ft">${foot}</p>`;
-  } else h += '<p class="k">This week</p>';
-  const L = w.last && typeof w.last === 'object' && w.last.q ? w.last : null;
-  if (L) {
-    const la = Number(L.na) || 0, lb = Number(L.nb) || 0;
-    h += `<p class="cr-tosslast"><span class="k2">Last week</span> <span dir="auto">${esc(L.q)}</span> <b dir="auto"><span>${esc(L.a)}</span> <span class="tn">${la}</span></b> · <b dir="auto"><span>${esc(L.b)}</span> <span class="tn">${lb}</span></b></p>`;
-  }
-  if (w.theme && open) {
-    const can = !!me.can_post, ask = !kid && !can;
-    h += `<div class="cr-theme"><p>This week's photo: <b dir="auto">${esc(w.theme)}</b></p>`
-      + (can ? '<button type="button" class="ib-act" onclick="crewPostOne()">Post one</button>'
-        : ask ? '<button type="button" class="ib-act is-quiet" onclick="crewAnswer(\'yes\', this)">Join the crew</button>' : '') + '</div>';
-  }
-  return `<section class="cr-toss" aria-label="This week in the crew">${h}</section>`;
-}
-function crewTossPaint() {
-  const el = document.querySelector('#crew-body .cr-toss');
-  if (!el) { if (onCrew() && crewWeekly()) renderCrew(); return; }
-  const html = crewTossHTML();
-  if (!html) { el.remove(); return; }
-  el.outerHTML = html;
-  crewWireFaces(document.getElementById('crew-body'));
 }
 var _voteBusy = false;
 async function crewVote(side) {

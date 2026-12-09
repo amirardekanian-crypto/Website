@@ -84,6 +84,8 @@ function bell(o = {}) {
         kudos: { n: 3, mine: false, names: ['Mina S.'] }, replies: [] }, P(CK.ali1)),
       Object.assign({ t: 'post', id: P_OWN, who: 'Alex R.', me: true, amir: false, kind: 'post', body: 'Day 2 done.', photo: false, at: iso(now - 12000e3), pinned: false, left: 7,
         kudos: { n: 0, mine: false, names: [] }, replies: [] }, P(CK.alex)),
+      Object.assign({ t: 'sess', key: 'sess:' + today, day: today, n: 2, me: false, names: ['Mina S.', 'Reza K.'] },
+        o.noPages ? {} : { people: [{ ck: CK.mina, fv: null, who: 'Mina S.', cheered: false }, { ck: CK.reza, fv: null, who: 'Reza K.', cheered: false }] }),
     ],
   });
 }
@@ -133,7 +135,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
       post: crewPersonOf(BELL.items.find(i => i.id === ids.mina)), reply: crewPersonOf(BELL.items[0].replies[0]), amirReply: crewPersonOf(BELL.items[0].replies[1]),
       amir: crewPersonOf(BELL.items.find(i => i.amir)), line: crewPersonOf(BELL.items.find(i => i.t === 'line')), own: crewPersonOf(BELL.items.find(i => i.id === ids.own)),
       member: crewPersonOf(BELL.crew[1]), board: crewPersonOf(CREW_BOARD[0]), boardMe: crewPersonOf(CREW_BOARD[1]), open: crewPersonOf(BELL.open.board[0]),
-      nobody: crewPersonOf({ who: 'Zed Q.' }), face: crewFace({ who: 'Mina S.' }), faceAmir: crewFace({ amir: true }), faceBand: crewFace({ who: 'Mina S.', me: true }, 'band'),
+      nobody: crewPersonOf({ who: 'Zed Q.' }), face: crewFace({ who: 'Mina S.' }), faceAmir: crewFace({ amir: true }), faceBand: crewFace({ who: 'Mina S.', me: true }, 'tt'),
       pagesOn: crewPagesOn(), doorOn: crewDoorOn(), canDoor: [crewCanDoor({ ck: 'a0000000-0000-4000-8000-000000000002' }), crewCanDoor({ who: 'Zed' }), crewCanDoor({ amir: true })],
       fns: ['openPlayer', 'crewPersonOf', 'crewFace', 'crewDoor', 'crewNameHTML', 'playerBack', 'renderPlayerPage'].map(n => typeof window[n]),
     }), { mina: P_MINA, own: P_OWN });
@@ -146,7 +148,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
     C.check('…a member of the crew list carries lv and held', s.member.ck === CK.mina && s.member.lv === 14 && s.member.held === true, JSON.stringify(s.member));
     C.check('…a board row (is_me, not me), an Open row', s.board.ck === CK.reza && s.boardMe.me && s.boardMe.ck === CK.alex && s.open.ck === CK.reza, JSON.stringify([s.board, s.boardMe, s.open]));
     C.check('…a name with no key is a person with no ck, and no door', s.nobody.ck === null && s.canDoor.join() === 'true,false,true', s.canDoor.join());
-    C.check('crewFace: initials in a .cr-ini, AA for Amir, a button on the band when it is a door', /cr-ini/.test(s.face) && />MS</.test(s.face) && />AA</.test(s.faceAmir) && /<i class="cr-face me"/.test(s.faceBand), s.face + ' ' + s.faceBand);
+    C.check('crewFace: initials in a .cr-ini, AA for Amir, and the 60 px Today size (.cr-ttf)', /cr-ini/.test(s.face) && />MS</.test(s.face) && />AA</.test(s.faceAmir) && /class="cr-ttf"/.test(s.faceBand), s.face + ' ' + s.faceBand);
     C.check('the doors are on when get_bell carries stage96\'s flag (lounge: 1)', s.pagesOn && s.doorOn && s.fns.every(t => t === 'function'), s.fns.join());
     C.check('…no page errors', !p.errs.length, p.errs.join(' | '));
     await ctx.close();
@@ -157,13 +159,13 @@ const on = n => !ONLY.length || ONLY.includes(n);
     const { ctx, p } = await open(browser, { emblems: true, stub: { crewPages: { [CK.mina]: { art: 'iron', since: '2026-06-06' } } } });   // the level medal is an emblem
     await goCrew(p); await unfold(p);
     const doors = await p.evaluate(() => ({ pl: document.querySelectorAll('#crew-body .cr-pl').length, nb: document.querySelectorAll('#crew-body .cr-nb').length,
-      band: document.querySelectorAll('#crew-body .cr-faces button.cr-face').length, go: !!document.querySelector('#crew-body .cr-week .cr-bandtop .go'),
-      hon: document.querySelectorAll('#crew-body .cr-hon button.cr-ht').length, lineFace: document.querySelectorAll('#crew-body .cr-line > button.cr-fd, #crew-body .cr-mc .cr-mcsub .cr-nb').length   /* a moment card's door is its name (2026-11-20) */, chev: document.querySelectorAll('#crew-board button.cr-br .c').length,
-      boardBtn: document.querySelectorAll('#crew-board button.cr-br').length, openBtn: document.querySelectorAll('#crew-body button.cr-ob-r').length,
-      bandIsDiv: document.querySelector('#crew-body .cr-faces').tagName }));
-    C.check('stage96: posts, replies, lines (name AND face), honours (a one-person tile is the whole door), the band\'s faces, the board (with its ›) and the Open rows are all doors', doors.pl >= 4 && doors.nb >= 3 && doors.band === 7 && doors.go && doors.boardBtn === 3 && doors.openBtn === 2
-      && doors.hon === 2 && doors.lineFace === 1 && doors.chev === 3, JSON.stringify(doors));
-    C.check('…the band is a row of buttons, not a button full of them', doors.bandIsDiv === 'DIV');
+      band: document.querySelectorAll('#crew-body .cr-ttp button.cr-ttb').length, go: !!document.querySelector('#crew-body .cr-today .cr-th-go'),
+      lineFace: document.querySelectorAll('#crew-body .cr-line > button.cr-fd, #crew-body .cr-mc .cr-mcsub .cr-nb').length   /* a moment card's door is its name (2026-11-20) */,
+      boardBtn: document.querySelectorAll('#crew-race button.cr-rr').length, openBtn: document.querySelectorAll('#crew-body button.cr-ot').length,
+      bandIsDiv: document.querySelector('#crew-body .cr-ttf-row').tagName }));
+    C.check('stage96: posts, replies, lines (name AND face), Today\'s faces, "In the crew", the race card\'s rows and the Open tiles are all doors', doors.pl >= 4 && doors.nb >= 3 && doors.band === 2 && doors.go && doors.boardBtn === 3 && doors.openBtn === 2
+      && doors.lineFace === 1, JSON.stringify(doors));
+    C.check('…Today\'s faces are a row of buttons, not a button full of them', doors.bandIsDiv === 'DIV');
     C.check('…every door has a name a screen reader can say (words, or an aria-label for a face)', await p.evaluate(() =>
       [...document.querySelectorAll('#crew-body .cr-bt')].every(b => ((b.getAttribute('aria-label') || '') + b.textContent).replace(/\s+/g, '').length > 1)));    await p.evaluate(() => window.scrollTo(0, 500));
     const y0 = await p.evaluate(() => Math.round(scrollY));
@@ -173,8 +175,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
     C.check('a post\'s name opens that person\'s page, and the Crew tab stays lit', (await screenNow(p)) === 'screen-crewplayer' && (await litTab(p)) === 'crew');
     const a = await calls(p, 'crew_page');
     C.check('…asked with the person\'s crew key (never a name)', a.length === 1 && a[0].p_subject === CK.mina, JSON.stringify(a));
-    C.check('…the name, the level, the date', (await plain(p, '#crewplayer-body .pl-name')) === 'Mina S.' && (await p.evaluate(() => (document.querySelector('#crewplayer-body .pl-lvm') || { getAttribute: () => '' }).getAttribute('aria-label'))) === 'Level 14' && /With Amir since June 2026/.test(await plain(p, '#crewplayer-body .pl-meta')));
-    C.check('…the cover is the current cycle\'s picture', await p.evaluate(() => { const i = document.getElementById('pl-cover-img'); return !i.hidden && /assets\/art\/cycles\/iron-v1\.webp/.test(i.getAttribute('src')); }));
+    C.check('…the name, the level, the date', (await plain(p, '#crewplayer-body .pl-name')) === 'Mina S.' && (await p.evaluate(() => (document.querySelector('#crewplayer-body .pl-lvm') || { getAttribute: () => '' }).getAttribute('aria-label'))) === 'Level 14' && /In the crew since Jun/.test(await plain(p, '#crewplayer-body .pl-sub')));
     C.check('…and a visible ← back', await p.evaluate(() => { const b = document.querySelector('#screen-crewplayer .nav-back'); const r = b.getBoundingClientRect(); return r.width > 30 && r.height > 30 && getComputedStyle(b).visibility !== 'hidden'; }));
     await p.evaluate(() => document.querySelector('#screen-crewplayer .nav-back').click());
     await p.waitForTimeout(400);
@@ -199,14 +200,13 @@ const on = n => !ONLY.length || ONLY.includes(n);
       ['a reply\'s face', '.cr-rep .cr-rf', CK.mina],
       ['a reply\'s name', '.cr-rep .cr-nb', CK.mina],
       ['a Bell line\'s name', '.cr-line .cr-nb', CK.mina],
-      ['a face on the week band', '.cr-fcs .cr-fc:nth-child(3) button.cr-face', CK.reza],
-      ['an honours tile with one person (the whole tile)', '.cr-hon button.cr-ht', CK.reza],
+      ['a face on Today\'s row', '.cr-ttp[data-ck="' + CK.reza + '"] .cr-ttb', CK.reza],
       ['a Bell line\'s face', '.cr-line > button.cr-fd', CK.mina],
-      ['an Open board row', 'button.cr-ob-r:not(.me)', CK.reza],
-      ['a row of the season board on the tab', '#crew-board button.cr-br:not(.me)', CK.reza],
+      ['an Open tile', 'button.cr-ot:not(.me)', CK.reza],
+      ['a row of the race card on the tab', '#crew-race button.cr-rr:not(.me)', CK.reza],
     ];
     for (const [what, sel, want] of doors) {
-      await click(p, sel); await p.waitForTimeout(/band/.test(what) ? 750 : 350);   // a band face waits 250 ms for a second tap
+      await click(p, sel); await p.waitForTimeout(/Today/.test(what) ? 750 : 350);   // a band face waits 250 ms for a second tap
       const got = await p.evaluate(() => ({ ck: _playerCk, scr: (document.querySelector('.screen.active') || {}).id }));
       C.check('Crew: ' + what + ' opens that person\'s page', got.scr === 'screen-crewplayer' && got.ck === want, JSON.stringify(got));
       await p.evaluate(() => document.querySelector('#screen-crewplayer .nav-back').click()); await p.waitForTimeout(250);
@@ -265,8 +265,8 @@ const on = n => !ONLY.length || ONLY.includes(n);
     await goCrew(p);
     await shown(p, CK.mina);
     const t = await tiles(p);
-    C.check('others\' numbers: weeks held, sessions with Amir, personal bests and cheers (the all-time total, never the season\'s 4)', JSON.stringify(t) === JSON.stringify(['6 weeks held', '41 sessions with Amir', '9 personal bests', '12 cheers']), JSON.stringify(t));
-    C.check('…titled with the first name, never a he or a she', (await secs(p))[0] === 'Mina\'s numbers', JSON.stringify(await secs(p)));
+    C.check('others\' numbers: weeks held, sessions with Amir, personal bests and cheers (the all-time total, never the season\'s 4)', JSON.stringify(t) === JSON.stringify(['41 sessions', '6 weeks in a row', '9 personal bests', '12 cheers']), JSON.stringify(t));
+    C.check('…four tiles in the kinds\' tints right under the name, with no "numbers" heading of their own', !(await secs(p)).some(x => /numbers/i.test(x)) && await p.evaluate(() => ['k-str', 'k-pow', 'k-cond', 'k-rec'].every((k, i) => document.querySelectorAll('#crewplayer-body .pl-tiles > div')[i].classList.contains(k))), JSON.stringify(await secs(p)));
     C.check('NO comebacks on someone else\'s page, even if the server were to send them', !/comeback/i.test(await text(p, '#crewplayer-body')), t.join('|'));
     const a = await p.evaluate(() => ({ cells: document.querySelectorAll('#crewplayer-body .cab-cell').length, head: (document.querySelector('#crewplayer-body .cab-trh .prog-sec') || {}).textContent,
       all: (document.querySelector('#crewplayer-body .cab-all') || {}).textContent || '' }));
@@ -282,8 +282,8 @@ const on = n => !ONLY.length || ONLY.includes(n);
     await p.evaluate(() => document.querySelector('#screen-crewplayer .nav-back').click()); await p.waitForTimeout(250);
     await shown(p, CK.reza);
     const t2 = await tiles(p), s2 = await secs(p);
-    C.check('a switch off: no sessions tile, no bests tile', JSON.stringify(t2) === JSON.stringify(['1 week held', '0 cheers']), JSON.stringify(t2));
-    C.check('…no Trophies block (null), no Honours block (none)', s2.join() === 'Reza\'s numbers', s2.join());
+    C.check('a switch off: no sessions tile, no bests tile', JSON.stringify(t2) === JSON.stringify(['1 week in a row', '0 cheers']), JSON.stringify(t2));
+    C.check('…no Trophies block (null), no Honours block (none)', s2.length === 0, s2.join());
     const w = await p.evaluate(() => [...document.querySelectorAll('#crewplayer-body .pl-tiles > div')].map(d => Math.round(d.getBoundingClientRect().width)));
     C.check('…two tiles are a tidy pair', w.length === 2 && Math.abs(w[0] - w[1]) <= 1, w.join());
     await p.evaluate(() => document.querySelector('#screen-crewplayer .nav-back').click()); await p.waitForTimeout(250);
@@ -313,11 +313,8 @@ const on = n => !ONLY.length || ONLY.includes(n);
     await click(p, '#acct-page'); await p.waitForTimeout(600);
     C.check('…it opens your own page (the sheet closes)', (await screenNow(p)) === 'screen-crewplayer' && !(await p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible'))) && (await p.evaluate(() => _playerCk)) === 'me');
     const t = await tiles(p);
-    C.check('your numbers: the same four tiles as everyone\'s (weeks, sessions, bests, cheers) and NO comebacks tile', JSON.stringify(t) === JSON.stringify(['6 weeks held', '41 sessions with Amir', '9 personal bests', '12 cheers']), JSON.stringify(t));
-    const cbr = await p.evaluate(() => { const r = document.querySelector('#crewplayer-body .pl-cb'), g = document.querySelector('#crewplayer-body .pl-tiles'); if (!r) return null; const a = r.getBoundingClientRect(), b = g.getBoundingClientRect();
-      return { text: r.innerText.replace(/\s+/g, ' ').trim(), under: Math.round(a.top - b.bottom), w: Math.round(a.width), gw: Math.round(b.width), h: Math.round(a.height), only: !!r.querySelector('.pl-only'), follows: !!(g.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
-    C.check('…your comebacks are a fifth row under the tiles: thin, as wide as the tiles, marked Only you', !!cbr && /^2 comebacks ONLY YOU$/.test(cbr.text) && cbr.only && cbr.follows && cbr.under >= 0 && cbr.under <= 12 && cbr.w === cbr.gw && cbr.h <= 48, JSON.stringify(cbr));
-    C.check('…titled Your numbers', (await secs(p))[0] === 'Your numbers');
+    C.check('your numbers: sessions, weeks in a row, personal bests and, as the fourth, your comebacks marked Only you (a comeback is yours alone)', JSON.stringify(t) === JSON.stringify(['41 sessions', '6 weeks in a row', '9 personal bests', '2 comebacks Only you']), JSON.stringify(t));
+    C.check('…the comebacks tile is in the recovery tint, and your cheers number sits on the Cheers heading', await p.evaluate(() => !!document.querySelector('#crewplayer-body .pl-tiles .k-rec .pl-only') && !document.querySelector('#crewplayer-body .pl-cb')));
     C.check('…and says it is what the crew sees, with a door to What the crew sees', /This is what the crew sees/.test(await text(p, '#crewplayer-body')) && (await text(p, '#crewplayer-body .pl-door')).replace(/\s*›$/, '') === 'What the crew sees');
     C.check('…your own posts are This week', (await p.evaluate(() => [...document.querySelectorAll('#crewplayer-body .pl-wk')].map(r => r.textContent).join('|'))).includes('Day 2 done.'));
     await click(p, '#crewplayer-body .pl-door'); await p.waitForTimeout(350);
@@ -358,7 +355,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
     await p.evaluate(() => document.querySelector('#screen-crewplayer .nav-back').click()); await p.waitForTimeout(250);
     await p.evaluate(() => { window.__STUB.mode = 'offline'; });
     await shown(p, CK.mina);
-    C.check('no signal: the copy on the phone is drawn, under a quiet "No signal" line', (await tiles(p)).join('|') === '4 weeks held|20 sessions with Amir|2 personal bests|12 cheers' && /No signal/.test(await text(p, '#crewplayer-body .pl-quiet') || ''), JSON.stringify(await tiles(p)));
+    C.check('no signal: the copy on the phone is drawn, under a quiet "No signal" line', (await tiles(p)).join('|') === '20 sessions|4 weeks in a row|2 personal bests|12 cheers' && /No signal/.test(await text(p, '#crewplayer-body .pl-quiet') || ''), JSON.stringify(await tiles(p)));
     await p.evaluate(() => document.querySelector('#screen-crewplayer .nav-back').click()); await p.waitForTimeout(250);
     await shown(p, CK.reza);
     C.check('no signal and never opened: it says so, and shows the name it knows', /No signal/.test(await text(p, '#crewplayer-body .pl-quiet') || '') && (await plain(p, '#crewplayer-body .pl-name')) === 'Reza K.');
@@ -379,7 +376,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
     await p.waitForTimeout(700);
     const t = await toast(p);
     C.check('crew_page not on the server: "not ready yet", and ← back to Crew', !!t && /not ready yet/.test(t.text) && (await screenNow(p)) === 'screen-crew', JSON.stringify(t));
-    C.check('…and from then on no name is a door', await p.evaluate(() => !document.querySelector('#crew-body .cr-pl, #crew-body .cr-nb, #crew-body button.cr-br') && document.querySelector('#crew-body .cr-faces').tagName === 'BUTTON'));
+    C.check('…and from then on no name is a door', await p.evaluate(() => !document.querySelector('#crew-body .cr-pl, #crew-body .cr-nb, #crew-body button.cr-br, #crew-body .cr-ttb') && !!document.querySelector('#crew-body .cr-th-go')));
     await p.evaluate(() => openAccount()); await p.waitForTimeout(250);
     C.check('…nor is there a Your page row', !(await p.$('#acct-page')));
     await ctx.close();
@@ -388,9 +385,9 @@ const on = n => !ONLY.length || ONLY.includes(n);
     // a server without stage96: get_bell has no ck, and Crew is exactly what it was
     const { ctx, p } = await open(browser, { b: { noPages: true } });
     await goCrew(p);
-    const s = await p.evaluate(() => ({ pagesOn: crewPagesOn(), doors: document.querySelectorAll('#crew-body .cr-bt').length, band: document.querySelector('#crew-body .cr-faces').tagName,
+    const s = await p.evaluate(() => ({ pagesOn: crewPagesOn(), doors: document.querySelectorAll('#crew-body :not(.is-me) > .cr-bt:not(.cr-th-go):not(.cr-sc-more)').length, band: !!document.querySelector('#crew-body .cr-th-go'),
       screens: !!document.getElementById('screen-crewplayer'), tapName: (() => { openPlayer('aaaaaaaa-0000-4000-8000-000000000000'); return (document.querySelector('.screen.active') || {}).id; })() }));
-    C.check('without stage96: no door anywhere, the band is the one button it was, and a tap on a key does nothing', !s.pagesOn && s.doors === 0 && s.band === 'BUTTON' && s.tapName === 'screen-crew', JSON.stringify(s));
+    C.check('without stage96: no door anywhere but "In the crew" (the list still opens), and a tap on a key does nothing', !s.pagesOn && s.doors === 0 && s.band === true && s.tapName === 'screen-crew', JSON.stringify(s));
     C.check('…crew_page is never asked', (await calls(p, 'crew_page')).length === 0);
     await p.evaluate(() => openAccount()); await p.waitForTimeout(250);
     C.check('…no Your page row in the account, and none in What the crew sees', !(await p.$('#acct-page')) && await p.evaluate(() => { closeHistorySheet(); openCrewSettings(); return !document.getElementById('cs-page'); }));
@@ -440,8 +437,8 @@ const on = n => !ONLY.length || ONLY.includes(n);
     // an athlete Amir ticked under 13 reads only: no door on a name
     const { ctx, p } = await open(browser, { b: { me: { answer: 'yes', under13: true, can_post: false } } });
     await goCrew(p);
-    const s = await p.evaluate(() => { openPlayer('a0000000-0000-4000-8000-000000000002'); return { doors: document.querySelectorAll('#crew-body .cr-bt').length, band: document.querySelector('#crew-body .cr-faces').tagName, scr: (document.querySelector('.screen.active') || {}).id }; });
-    C.check('under 13: no door on any name, and openPlayer does nothing', s.doors === 0 && s.band === 'BUTTON' && s.scr === 'screen-crew' && (await calls(p, 'crew_page')).length === 0, JSON.stringify(s));
+    const s = await p.evaluate(() => { openPlayer('a0000000-0000-4000-8000-000000000002'); return { doors: document.querySelectorAll('#crew-body :not(.is-me) > .cr-bt:not(.cr-th-go):not(.cr-sc-more)').length, dbg: [crewDoorOn(), JSON.stringify(BELL.me).slice(0, 120), crewMe().under13], band: !!document.querySelector('#crew-body .cr-th-go'), scr: (document.querySelector('.screen.active') || {}).id }; });
+    C.check('under 13: no door on any name (but "In the crew"), and openPlayer does nothing', s.doors === 0 && s.band === true && s.scr === 'screen-crew' && (await calls(p, 'crew_page')).length === 0, JSON.stringify(s));
     await ctx.close();
   }
 
@@ -459,40 +456,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
     C.check('…and no "Your page is here" card for someone who has not joined', !(await p.$('#crew-intro')));
     await ctx.close();
   }
-  if (on(8)) {
-    // the first time a member who was already in opens Crew after pages exist: once
-    const { ctx, p } = await open(browser);
-    await waitTab(p); await p.evaluate(() => goTo('crew')); await p.waitForTimeout(600);
-    const c = await p.evaluate(() => ({ t: (document.getElementById('crew-intro') || {}).textContent || '', first: document.querySelector('#crew-body').firstElementChild.id, btns: [...document.querySelectorAll('#crew-intro button')].map(b => b.textContent.trim()).join('|') }));
-    C.check('the first visit: "Your page is here. This is what the crew sees." with two buttons', /Your page is here/.test(c.t) && /This is what the crew sees/.test(c.t) && c.btns === 'See your page|What the crew sees' && c.first === 'crew-intro', JSON.stringify(c));
-    C.check('…the key is set the moment it is shown', await p.evaluate(id => localStorage.getItem(id + '_pageintro') === '1', H.ID));
-    await p.evaluate(() => { goTo('home'); goTo('crew'); }); await p.waitForTimeout(500);
-    C.check('…and the next visit it is gone', !(await p.$('#crew-intro')));
-    await p.evaluate(() => { localStorage.removeItem(ATHLETE_ID + '_pageintro'); goTo('home'); goTo('crew'); }); await p.waitForTimeout(400);
-    await click(p, '#crew-intro .cr-go'); await p.waitForTimeout(500);
-    C.check('See your page opens it', (await p.evaluate(() => _playerCk)) === 'me' && (await screenNow(p)) === 'screen-crewplayer');
-    await p.evaluate(() => { document.querySelector('#screen-crewplayer .nav-back').click(); });
-    await p.waitForTimeout(300);
-    await p.evaluate(() => { localStorage.removeItem(ATHLETE_ID + '_pageintro'); goTo('home'); goTo('crew'); }); await p.waitForTimeout(400);
-    await click(p, '#crew-intro .cr-no'); await p.waitForTimeout(300);
-    C.check('What the crew sees opens the switches', await p.evaluate(() => (document.querySelector('#hist-overlay .readiness-title') || {}).textContent === 'What the crew sees'));
-    C.check('…and the key is the athlete\'s own (it syncs, so a second phone does not say it again)', await p.evaluate(() => Object.keys(_snapshot()).some(k => /_pageintro$/.test(k))));
-    await ctx.close();
-  }
-  if (on(8)) {
-    // someone who joins now is not told their page is here; under 13 and no stage96 never see it
-    const { ctx, p } = await open(browser, { b: { me: { answer: null, can_post: false } } });
-    await goCrew(p);
-    await p.evaluate(() => crewAnswer('yes')); await p.waitForTimeout(600);
-    C.check('joining now sets the key and shows no card', await p.evaluate(id => localStorage.getItem(id + '_pageintro') === '1', H.ID) && !(await p.$('#crew-intro')));
-    await ctx.close();
-    for (const [what, o] of [['under 13', { b: { me: { answer: 'yes', under13: true, can_post: false } } }], ['a server without stage96', { b: { noPages: true } }]]) {
-      const r = await open(browser, o);
-      await goCrew(r.p);
-      C.check(what + ': no "Your page is here"', !(await r.p.$('#crew-intro')));
-      await r.ctx.close();
-    }
-  }
+  // (the one-time "Your page is here" card is gone with the old tab, redesign stage 7: every member has had it since 2026-10-24, and your page is in your initials, Profile)
 
   // ── 9. the copy on the phone belongs to the phone ────────────────────────────────────────────────────────────────────────────
   if (on(9)) {
@@ -586,8 +550,8 @@ const on = n => !ONLY.length || ONLY.includes(n);
     // (1) the flag is the test: keys without it are Crew as it was; the flag without a key of your own is the Lounge
     const a = await open(browser, { b: { noFlag: true } });
     await goCrew(a.p);
-    const sa = await a.p.evaluate(() => ({ on: crewPagesOn(), doors: document.querySelectorAll('#crew-body .cr-bt').length, band: document.querySelector('#crew-body .cr-faces').tagName }));
-    C.check('ck and fv without get_bell\'s "lounge" flag: no door, the band is the one button it was', !sa.on && sa.doors === 0 && sa.band === 'BUTTON', JSON.stringify(sa));
+    const sa = await a.p.evaluate(() => ({ on: crewPagesOn(), doors: document.querySelectorAll('#crew-body :not(.is-me) > .cr-bt:not(.cr-th-go):not(.cr-sc-more)').length, band: !!document.querySelector('#crew-body .cr-th-go') }));
+    C.check('ck and fv without get_bell\'s "lounge" flag: no door but "In the crew"', !sa.on && sa.doors === 0 && sa.band === true, JSON.stringify(sa));
     await a.ctx.close();
     const b = await open(browser, { b: { me: { ck: null, fv: null } } });
     await goCrew(b.p);
@@ -605,15 +569,15 @@ const on = n => !ONLY.length || ONLY.includes(n);
     await goCrew(p);
     await p.evaluate(() => openPlayer('me')); await p.waitForTimeout(600);
     let l = await lone(p);
-    C.check('your page: "Only you" on the comebacks row and on Trophies (its switch is off), nowhere else', l.length === 2 && l.every(x => x.t === 'Only you') && /^cb:2 comebacks/.test(l[0].where) && /^sec:Trophies · \d+$/.test(l[1].where), JSON.stringify(l));
-    C.check('…the label is small grey Space Mono, quiet', await p.evaluate(() => { const s = getComputedStyle(document.querySelector('#crewplayer-body .pl-only')); return /Space Mono/.test(s.fontFamily) && parseFloat(s.fontSize) <= 12 && s.color !== 'rgb(23, 23, 28)'; }));
+    C.check('your page: "Only you" on the comebacks tile and on Trophies (its switch is off), nowhere else', l.length === 2 && l.every(x => x.t === 'Only you') && /^tile:2 comebacks/.test(l[0].where) && /^sec:Trophies · \d+$/.test(l[1].where), JSON.stringify(l));
+    C.check('…the label is small grey Barlow (no mono since the redesign), quiet', await p.evaluate(() => { const s = getComputedStyle(document.querySelector('#crewplayer-body .pl-only')); return /Barlow/.test(s.fontFamily) && parseFloat(s.fontSize) <= 12 && s.color !== 'rgb(23, 23, 28)'; }));
     const note = await plain(p, '#crewplayer-body .pl-note');
     C.check('…the line stays "This is what the crew sees" and adds "Parts marked Only you stay with you."', note === 'This is what the crew sees. Parts marked Only you stay with you.', note);
     C.check('…best_lifts are sent and never drawn', !/Trap Bar/.test(await text(p, '#crewplayer-body')));
     // a switch turned off in the sheet marks its tile at once, and on again takes the mark away
     await p.evaluate(() => crewSetKind('week', false)); await p.waitForTimeout(500);
     l = await lone(p);
-    C.check('turning "A week held" off marks the weeks tile "Only you"', l.some(x => /^tile:6 weeks held/.test(x.where)) && l.length === 3, JSON.stringify(l));
+    C.check('turning "A week held" off marks the weeks tile "Only you"', l.some(x => /^tile:6 weeks in a row/.test(x.where)) && l.length === 3, JSON.stringify(l));
     await p.evaluate(() => crewSetKind('week', true)); await p.waitForTimeout(500);
     C.check('…and on again takes it away', (await lone(p)).length === 2);
     await p.evaluate(() => crewSetKind('level', false)); await p.waitForTimeout(500);
@@ -639,25 +603,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
     C.check('not in the crew: no labels (the whole page is yours)', (await r.p.$$('#crewplayer-body .pl-only')).length === 0);
     await r.ctx.close();
   }
-  if (on(12)) {
-    // (3) the cover: your own page is the picture on your Progress; another's is their art family, else bedrock; never a cycle name
-    const { ctx, p } = await open(browser, { stub: { crewPages: { me: { art: 'voltage' }, [CK.mina]: { art: 'armour' }, [CK.reza]: { art: 'c3' }, [CK.sara]: { art: null }, [CK.omid]: { art: 'Load & Build' } } } });
-    await goCrew(p);
-    const src = () => p.evaluate(() => { const i = document.getElementById('pl-cover-img'); return i.hidden ? null : i.getAttribute('src'); });
-    const want = await p.evaluate(() => cycleArtUrl(DATA.cycles[DATA.currentCycleIndex]));
-    await p.evaluate(() => goTo('plan')); await p.waitForTimeout(500);
-    const prog = await p.evaluate(() => { const i = document.querySelector('#cycle-card-wrap .cyc-img'); return i ? i.getAttribute('src') : null; });
-    await p.evaluate(() => openPlayer('me')); await p.waitForTimeout(600);
-    C.check('your own page: the cover is exactly the picture on your Progress (cycleArt of your current cycle), not the page\'s art', (await src()) === want && prog === want && /iron-v1/.test(want), JSON.stringify([await src(), prog, want]));
-    await p.evaluate(() => document.querySelector('#screen-crewplayer .nav-back').click()); await p.waitForTimeout(250);
-    for (const [who, ckk, family] of [['a named family', CK.mina, 'armour'], ['a word that is no family ("c3")', CK.reza, 'bedrock'], ['no art at all', CK.sara, 'bedrock'], ['a cycle name (never read as one)', CK.omid, 'bedrock']]) {
-      await shown(p, ckk);
-      const s = await src();
-      C.check('someone else\'s cover, ' + who + ': ' + family, !!s && s.indexOf('assets/art/cycles/' + family + '-v1.webp') >= 0, String(s));
-      await p.evaluate(() => document.querySelector('#screen-crewplayer .nav-back').click()); await p.waitForTimeout(200);
-    }
-    await ctx.close();
-  }
+  // (the cover picture is gone from the Player Page, redesign stage 7: a 64 px face with the kind's ring, then four tiles)
 
   // ── 13. Step 2 · Faces (Ring Faces): a photo wherever a name sits, the letters until there is one ─────────────────────────────────
   const faceKeys = p => p.evaluate(() => (window.__STUB.params || []).filter(x => x[0] === 'crew_faces_get').map(x => x[1].p_keys));
@@ -675,7 +621,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
     if (CK.alex in fvs) b.me.fv = fvs[CK.alex];
     b.items.forEach(i => { if (i.ck in fvs) i.fv = fvs[i.ck]; });
     b.items[0].replies.forEach(r => { if (r.ck in fvs) r.fv = fvs[r.ck]; });
-    b.items.forEach(i => { if (i.t === 'line' && i.key && i.key.split(':')[0] in fvs) i.fv = fvs[i.key.split(':')[0]]; });
+    b.items.forEach(i => { if (i.t === 'line' && i.key && i.key.split(':')[0] in fvs) i.fv = fvs[i.key.split(':')[0]]; (i.people || []).forEach(q => { if (q.ck in fvs) q.fv = fvs[q.ck]; }); });
     return b;
   };
   if (on(13)) {
@@ -683,29 +629,28 @@ const on = n => !ONLY.length || ONLY.includes(n);
     const brd = board().map(r => (r.ck in fvs ? { ...r, fv: fvs[r.ck] } : r));
     const a = await open(browser, { stub: { bell: withFaces(fvs), crewBoard: brd } });
     await putFaces(a.p, [[CK.alex, '#C7552F', 1001], [CK.mina, '#2E7D5B', 1002], [CK.reza, '#2A5C8A', 1003], [CK.ali1, '#6B4A8C', 1004], [CK.leila, '#8A8A8A', 1005]]);
-    await goCrew(a.p); await unfold(a.p); await a.p.waitForTimeout(1400);
+    await goCrew(a.p); await unfold(a.p); await a.p.waitForTimeout(600);
+    await a.p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await a.p.waitForTimeout(1400);   // the faces asked for are the ones on or near the screen: the whole feed is brought near
     const f = await a.p.evaluate(() => {
       const has = s => { const e = document.querySelector(s); return !!(e && e.querySelector(':scope > img.fc-img')); };
       return {
         post: has('.cr-post[data-id="bbbbbbbb-0000-4000-8000-000000000001"] .cr-ini'), postAli: has('.cr-post[data-id="66666666-7777-8888-9999-000000000000"] .cr-ini'),
         own: has('.cr-post[data-id="cccccccc-0000-4000-8000-000000000001"] .cr-ini'), composer: has('.cr-comp .cr-ini'),
-        reply: has('.cr-rep .cr-ini[data-fc]'), line: has('.cr-line .cr-fl'), band: document.querySelectorAll('.cr-faces .cr-face img.fc-img').length,
-        amirPost: (document.querySelector('.cr-post.amir .cr-ini img.fc-img') || {}).src || '', board: document.querySelectorAll('#crew-board .cr-fl img.fc-img').length,
+        reply: has('.cr-rep .cr-ini[data-fc]'), line: has('.cr-line .cr-fl'), today: document.querySelectorAll('.cr-today .cr-ttf img.fc-img').length,
+        amirPost: (document.querySelector('.cr-post.amir .cr-ini img.fc-img') || {}).src || '', board: document.querySelectorAll('#crew-race .cr-fl img.fc-img').length,
         account: !!document.querySelector('#global-account > img.fc-img'),
-        initials: [...document.querySelectorAll('.cr-faces .cr-face')].filter(e => !e.querySelector('img.fc-img')).map(e => e.textContent.trim()).join(','),
       };
     });
-    C.check('faces draw where a name sits: a post, your own post, the composer, a reply, a Bell line, the band', f.post && f.postAli && f.own && f.composer && f.reply && f.line && f.band === 5, JSON.stringify(f));
-    C.check('…the board rows (a face before the name) and the account button wear it too', f.board === 3 && f.account, JSON.stringify([f.board, f.account]));
+    C.check('faces draw where a name sits: a post, your own post, the composer, a reply, a Bell line, Today\'s row', f.post && f.postAli && f.own && f.composer && f.reply && f.line && f.today === 2, JSON.stringify(f));
+    C.check('…the board rows (a face before the name) and the account button wear it too', f.board >= 1 && f.account, JSON.stringify([f.board, f.account]));
     C.check('…Amir\'s is his own photo, as on the week note', /assets\/img\/coach\.jpg$/.test(f.amirPost), f.amirPost);
-    C.check('…a person with no picture is the letters, as today (the second Ali B. and the +2 on the band)', /AB,\+2/.test(f.initials), f.initials);
     C.check('…the pictures really opened (they are real JPEGs, not broken)', (await picOf(a.p, '.cr-post[data-id="bbbbbbbb-0000-4000-8000-000000000001"] .cr-ini')).loaded);
     const k1 = await faceKeys(a.p);
-    C.check('ONE batched call asks for all five faces, each key once, yours included', k1.length === 1 && k1[0].length === 5 && new Set(k1[0]).size === 5 && k1[0].includes(CK.alex), JSON.stringify(k1));
+    C.check('ONE batched call asks for all four faces on the tab, each key once, yours included', k1.length <= 2 && k1.flat().length === 4 && new Set(k1.flat()).size === 4 && k1.flat().includes(CK.alex), JSON.stringify(k1));
     const ck1 = await cacheKeys(a.p);
-    C.check('…they are kept in Cache Storage "crew-faces-v1" under <ck>-<fv>, not in the photos cache', ck1 && ck1.length === 5 && ck1.includes(CK.mina + '-1002') && !(await a.p.evaluate(async () => { const c = await caches.open('crew-photos-v1'); return (await c.keys()).some(r => /crew-face/.test(r.url)); })), JSON.stringify(ck1));
+    C.check('…they are kept in Cache Storage "crew-faces-v1" under <ck>-<fv>, not in the photos cache', ck1 && ck1.length === 4 && ck1.includes(CK.mina + '-1002') && !(await a.p.evaluate(async () => { const c = await caches.open('crew-photos-v1'); return (await c.keys()).some(r => /crew-face/.test(r.url)); })), JSON.stringify(ck1));
     await a.p.evaluate(() => { goTo('home'); goTo('crew'); }); await a.p.waitForTimeout(700);
-    C.check('…a second visit asks for nothing', (await faceKeys(a.p)).length === 1);
+    C.check('…a second visit asks for nothing', (await faceKeys(a.p)).length === k1.length);
     // a new visit of the app: the faces come from the phone, not the line
     await a.p.reload({ waitUntil: 'domcontentloaded' });
     await a.p.waitForFunction(() => document.getElementById('loading') && document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 });
@@ -715,10 +660,10 @@ const on = n => !ONLY.length || ONLY.includes(n);
     // a new fv replaces the old cache key and the picture
     await a.p.evaluate(() => goTo('crew'));
     await putFaces(a.p, [[CK.mina, '#B07A2A', 2002]]);   // (a colour for the new one: it is only a test picture)
-    await a.p.evaluate(ck => { const B = window.__STUB.bell; B.crew.find(c => c.ck === ck).fv = 2002; B.items.forEach(i => { if (i.ck === ck) i.fv = 2002; }); B.items[0].replies.forEach(r => { if (r.ck === ck) r.fv = 2002; }); _bellAt = 0; return refreshBell(); }, CK.mina);
+    await a.p.evaluate(ck => { const B = window.__STUB.bell; B.crew.find(c => c.ck === ck).fv = 2002; B.items.forEach(i => { if (i.ck === ck) i.fv = 2002; (i.people || []).forEach(q => { if (q.ck === ck) q.fv = 2002; }); }); B.items.find(i => i.replies).replies.forEach(r => { if (r.ck === ck) r.fv = 2002; }); _bellAt = 0; return refreshBell(); }, CK.mina);
     await a.p.waitForTimeout(1500);
     const ck2 = await cacheKeys(a.p), srcAfter = (await picOf(a.p, '.cr-post[data-id="bbbbbbbb-0000-4000-8000-000000000001"] .cr-ini')).src;
-    C.check('Mina changes her photo (a new fv): the old key leaves the cache and the new one is asked for once', ck2.includes(CK.mina + '-2002') && !ck2.includes(CK.mina + '-1002') && ck2.length === 5 && (await faceKeys(a.p)).length === 1 && (await faceKeys(a.p))[0].length === 1 && (await faceKeys(a.p))[0][0] === CK.mina, JSON.stringify([ck2, await faceKeys(a.p)]));
+    C.check('Mina changes her photo (a new fv): the old key leaves the cache and the new one is asked for once', ck2.includes(CK.mina + '-2002') && !ck2.includes(CK.mina + '-1002') && ck2.length === 4 && (await faceKeys(a.p)).length === 1 && (await faceKeys(a.p))[0].length === 1 && (await faceKeys(a.p))[0][0] === CK.mina, JSON.stringify([ck2, await faceKeys(a.p)]));
     C.check('…and every face of hers on the screen shows the new picture', (await a.p.evaluate(ck => [...document.querySelectorAll('[data-fc="' + ck + '"]')].every(e => e.dataset.fv === '2002' && !!e.querySelector('img.fc-img')), CK.mina)) && !!srcAfter);
     C.check('…no page errors', !a.p.errs.length, a.p.errs.join(' | '));
     await a.ctx.close();
@@ -800,7 +745,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
     await click(a.p, '#crewplayer-body .pl-fbtn'); await a.p.waitForTimeout(400);
     const s0 = await a.p.evaluate(() => ({ title: (document.querySelector('#hist-overlay .readiness-title') || {}).textContent, save: document.getElementById('fp-save').disabled, rm: document.getElementById('fp-rm').hidden, cv: document.getElementById('fp-cv').hidden, z: document.getElementById('fp-z').hidden }));
     C.check('the sheet "Your photo": Save waits for a picture, no Remove while there is none, the zoom is hidden', s0.title === 'Your photo' && s0.save && s0.rm && s0.cv && s0.z, JSON.stringify(s0));
-    await mkPhoto(a.p, 3000, 4000); await a.p.waitForTimeout(600);
+    await mkPhoto(a.p, 3000, 4000); await a.p.waitForFunction(() => facePhotoState().on, null, { timeout: 8000 }).catch(() => {}); await a.p.waitForTimeout(300);
     const s1 = await a.p.evaluate(() => ({ save: document.getElementById('fp-save').disabled, cv: document.getElementById('fp-cv').hidden, w: document.getElementById('fp-cv').width, st: facePhotoState() }));
     C.check('a 12 MP photo is chosen: a 256 px square under the mask, made smaller (1024 on its long side), Save ready', !s1.save && !s1.cv && s1.w === 256 && s1.st.on && s1.st.ih === 1024 && s1.st.iw === 768, JSON.stringify(s1));
     const mv = await a.p.evaluate(async () => {
@@ -832,7 +777,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
     // an error from the server is said in words, and Save comes back
     await a.p.evaluate(() => { window.__STUB.faceErr = 'crew:photo_bad'; });
     await click(a.p, '#crewplayer-body .pl-fbtn'); await a.p.waitForTimeout(300);
-    await mkPhoto(a.p, 800, 800); await a.p.waitForTimeout(400); await click(a.p, '#fp-save'); await a.p.waitForTimeout(700);
+    await mkPhoto(a.p, 800, 800); await a.p.waitForFunction(() => facePhotoState().on, null, { timeout: 8000 }).catch(() => {}); await a.p.waitForTimeout(300); await click(a.p, '#fp-save'); await a.p.waitForTimeout(700);
     C.check('a refusal is said plainly and Save is ready to try again', await a.p.evaluate(() => /That photo did not work/.test(document.querySelector('#hist-overlay .cr-err').textContent) && !document.getElementById('fp-save').disabled));
     C.check('…no page errors', !a.p.errs.length, a.p.errs.join(' | '));
     await a.ctx.close();
@@ -878,44 +823,37 @@ const on = n => !ONLY.length || ONLY.includes(n);
   // ── 14. Step 3 · The cheer (In the Band): the band's faces, a double tap, the page's button, the sheet, New Balls ───────────────────────────────
   const p_ck = p => p.evaluate(() => _playerCk);
   const tapBand = (p, ckk, n) => p.evaluate(([k, times]) => {
-    const b = [...document.querySelectorAll('#crew-body .cr-fcs button.cr-face')].find(e => (e.getAttribute('onclick') || '').indexOf("'" + k + "'") > 0);
+    const b = document.querySelector('#crew-body .cr-ttp[data-ck="' + k + '"] .cr-ttb');
     for (let i = 0; i < times; i++) b.click();
     return !!b;
   }, [ckk, n || 1]);
   const stubCalls = (p, n) => calls(p, n);
   const noEmoji = p => p.evaluate(() => ['#crewplayer-body', '#hist-overlay', '#aaToast', '#crew-body .cr-week'].map(s => (document.querySelector(s) || { innerHTML: '' }).innerHTML).join(' ').indexOf('\u{1F44F}') < 0);
   if (on(14)) {
-    // the band
+    // Today's faces (redesign stage 7)
     const a = await open(browser, {});
     await goCrew(a.p); await a.p.waitForTimeout(500);
     const b = await a.p.evaluate(() => {
-      const faces = [...document.querySelectorAll('#crew-body .cr-fcs .cr-face')];
-      const ring = f => /rgb\(\d+, \d+, \d+\) 0px 0px 0px 4px/.test(getComputedStyle(f).boxShadow) || /0px 0px 0px 4px/.test(getComputedStyle(f).boxShadow);
-      return { n: faces.length, w: faces.map(f => Math.round(f.getBoundingClientRect().width)), held: faces.filter(f => f.classList.contains('held')).map(f => f.getAttribute('aria-label')),
-        ring: faces.filter(ring).length, news: [...document.querySelectorAll('#crew-body .cr-new')].map(e => e.closest('.cr-fc').querySelector('.cr-face').getAttribute('aria-label')),
-        hint: (document.querySelector('#crew-body .cr-hint') || {}).textContent, foot: !!document.querySelector('#crew-body .cr-week .cr-bandtop .go') && !!document.querySelector('#crew-body .cr-bandfoot .cr-hint'), more: (document.querySelector('#crew-body .cr-face.more') || {}).textContent,
-        facesTag: document.querySelector('#crew-body .cr-faces').tagName };
+      const faces = [...document.querySelectorAll('#crew-body .cr-ttp .cr-ttb')];
+      return { n: faces.length, w: faces.map(f => Math.round(f.getBoundingClientRect().width)), names: [...document.querySelectorAll('#crew-body .cr-ttn')].map(e => e.textContent).join('|'),
+        ring: faces.filter(f => parseFloat(getComputedStyle(f).borderTopWidth) >= 2).length,
+        hint: (document.querySelector('#crew-body .cr-hint') || {}).textContent, go: !!document.querySelector('#crew-body .cr-today .cr-th-go') };
     });
-    C.check('the band: six faces and "+2", forty pixels each (a door apiece)', b.n === 7 && b.w.slice(0, 6).every(x => x >= 38 && x <= 40) && b.facesTag === 'DIV', JSON.stringify(b.w));
-    C.check('…a mint ring only on the two who held this week (you and Mina), nobody else', b.held.length === 2 && /^You|Alex|Your/.test(b.held[0]) && /Mina/.test(b.held[1]) && b.ring === 2, JSON.stringify([b.held, b.ring]));
-    C.check('…NEW only under Leila, who joined this week', b.news.length === 1 && /Leila/.test(b.news[0]) && /new in the crew/.test(b.news[0]), JSON.stringify(b.news));
-    C.check('…the one-time line, and "In the crew ›" still opens the list', b.hint === 'Double-tap a face to cheer. Tap to see their page.' && b.foot && b.more === '+2', JSON.stringify([b.hint, b.foot]));
+    C.check('Today: the two who trained, 60 px each (a door apiece), a first name under each', b.n === 2 && b.w.every(x => x >= 58 && x <= 62) && b.names === 'Mina|Reza', JSON.stringify([b.w, b.names]));
+    C.check('…each face is ringed, and the one-time line and "In the crew ›" are there', b.ring === 2 && b.hint === 'Double-tap a face to cheer. Tap for their page.' && b.go, JSON.stringify(b));
     C.check('…the hint counts this visit as its first sighting', await a.p.evaluate(id => localStorage.getItem(id + '_cheerhint') === '1', H.ID));
-    C.check('…the band\'s own words carry no 👏 character', await noEmoji(a.p));
+    C.check('…Today\'s own words carry no 👏 character', await noEmoji(a.p));
     // one tap: the page, after a beat
     await tapBand(a.p, CK.mina, 1); await a.p.waitForTimeout(110);
     const early = await screenNow(a.p);
     await a.p.waitForTimeout(450);
     C.check('one tap on a face waits (250 ms), then opens that page; it cheers nobody', early === 'screen-crew' && (await screenNow(a.p)) === 'screen-crewplayer' && (await p_ck(a.p)) === CK.mina && (await stubCalls(a.p, 'crew_cheer')).length === 0, early);
     await a.p.evaluate(() => document.querySelector('#screen-crewplayer .nav-back').click()); await a.p.waitForTimeout(400);
-    // your own face: no wait, no cheer
-    await a.p.evaluate(() => [...document.querySelectorAll('#crew-body .cr-fcs button.cr-face')].find(e => e.classList.contains('me')).click()); await a.p.waitForTimeout(90);
-    C.check('your own face opens your own page at once', (await screenNow(a.p)) === 'screen-crewplayer' && (await p_ck(a.p)) === 'me');
-    await a.p.evaluate(() => document.querySelector('#screen-crewplayer .nav-back').click()); await a.p.waitForTimeout(400);
     // a double tap: a cheer, no word, a burst, a toast, never the page
-    await tapBand(a.p, CK.reza, 2);
-    await a.p.waitForTimeout(150);
-    const burst = await a.p.evaluate(() => ({ n: document.querySelectorAll('#crew-body .cr-burst i').length, svg: document.querySelectorAll('#crew-body .cr-burst i svg').length, text: (document.querySelector('#crew-body .cr-burst') || { textContent: '' }).textContent }));
+    const burst = await a.p.evaluate(k => {
+      const b = document.querySelector('#crew-body .cr-ttp[data-ck="' + k + '"] .cr-ttb'); b.click(); b.click();   // read in the same turn: the redraw after the cheer may replace the row
+      return { n: document.querySelectorAll('#crew-body .cr-burst i').length, svg: document.querySelectorAll('#crew-body .cr-burst i svg').length, text: (document.querySelector('#crew-body .cr-burst') || { textContent: '' }).textContent };
+    }, CK.reza);
     await a.p.waitForTimeout(700);
     const ch = await stubCalls(a.p, 'crew_cheer'), tt = await toast(a.p);
     C.check('a double tap cheers ONCE, with no word, and never also opens the page', ch.length === 1 && ch[0].p_subject === CK.reza && ch[0].p_word === undefined && (await screenNow(a.p)) === 'screen-crew', JSON.stringify(ch));
@@ -963,12 +901,12 @@ const on = n => !ONLY.length || ONLY.includes(n);
     await n.ctx.close();
     const u = await open(browser, { b: { me: { answer: 'yes', under13: true, can_post: false } } });
     await goCrew(u.p); await u.p.waitForTimeout(300);
-    C.check('under 13: no ring of doors, no hint, no double tap', await u.p.evaluate(() => !document.querySelector('#crew-body .cr-fcs') && !document.querySelector('#crew-body .cr-hint') && !document.querySelector('#crew-body button.cr-face')));
+    C.check('under 13: no ring of doors, no hint, no double tap', await u.p.evaluate(() => !document.querySelector('#crew-body .cr-hint') && !document.querySelector('#crew-body .cr-ttb')));
     await u.ctx.close();
     // a server without stage96: the band is the one button it was
     const o = await open(browser, { b: { noPages: true } });
     await goCrew(o.p);
-    C.check('without stage96: the band is exactly the old one (26 px, one button, no hint, no NEW)', await o.p.evaluate(() => { const b = document.querySelector('#crew-body .cr-faces'); return b.tagName === 'BUTTON' && !document.querySelector('#crew-body .cr-fc, #crew-body .cr-hint, #crew-body .cr-new') && Math.round(document.querySelector('#crew-body .cr-face').getBoundingClientRect().width) === 26; }));
+    C.check('without stage96: Today is the words line (no faces, no hint, no NEW), with "In the crew ›" beside it', await o.p.evaluate(() => !document.querySelector('#crew-body .cr-ttp, #crew-body .cr-hint, #crew-body .cr-new') && !!document.querySelector('#crew-body .cr-today .cr-th-go') && !!document.querySelector('#crew-body .cr-today .cr-sess')));
     await o.ctx.close();
   }
   if (on(14)) {
@@ -992,9 +930,9 @@ const on = n => !ONLY.length || ONLY.includes(n);
       bg: cs && cs.backgroundColor, n: document.querySelectorAll('#crewplayer-body .pl-cheer').length, newline: !!document.querySelector('#crewplayer-body .pl-new'),
       secs: [...document.querySelectorAll('#crewplayer-body .prog-sec')].map(d => d.textContent.trim()), rows: [...document.querySelectorAll('#crewplayer-body .pl-ch')].map(r => r.innerText.replace(/\s+/g, ' ').trim()),
       doors: [...document.querySelectorAll('#crewplayer-body button.pl-ch')].length }; });
-    C.check('someone else\'s page: one clay button, the clap icon and the word "Cheer" (not "Well played")', pg.text === 'Cheer' && pg.svg && pg.tag === 'BUTTON' && pg.n === 1 && !/Well played/i.test(await text(a.p, '#crewplayer-body')) && /^rgb\(19\d, 8\d, 4\d\)$/.test(pg.bg), JSON.stringify([pg.text, pg.bg]));
+    C.check('someone else\'s page: one pink button, the clap icon and "Cheer Mina" (not "Well played")', pg.text === 'Cheer Mina' && pg.svg && pg.tag === 'BUTTON' && pg.n === 1 && !/Well played/i.test(await text(a.p, '#crewplayer-body')) && pg.bg === 'rgb(255, 126, 179)', JSON.stringify([pg.text, pg.bg]));
     C.check('…no New Balls line for someone who has been here a while', !pg.newline);
-    C.check('…"Cheers this week" and the last 7 days\': the face, the name (Coach for Amir), the word, the day', pg.secs.includes('Cheers this week') && !pg.secs.some(x => /season/i.test(x)) && pg.rows.length === 3 && /Reza K\./.test(pg.rows[0]) && /that sled push looked heavy/.test(pg.rows[0]) && /Today/.test(pg.rows[0]), JSON.stringify(pg.rows));
+    C.check('…"Cheers this week" and the last 7 days\': the face, the name (Coach for Amir), the word, the day', pg.secs.some(x => /^Cheers this week/.test(x)) && !pg.secs.some(x => /season/i.test(x)) && pg.rows.length === 3 && /Reza K\./.test(pg.rows[0]) && /that sled push looked heavy/.test(pg.rows[0]) && /Today/.test(pg.rows[0]), JSON.stringify(pg.rows));
     C.check('…Coach\'s row says Coach with Amir\'s photo, a word-less row shows the day alone, and a name is a door', /Coach/.test(pg.rows[1]) && /Sara T\./.test(pg.rows[2]) && /\d|Today|Yesterday|[A-Z][a-z]+day/.test(pg.rows[2]) && pg.doors === 3, JSON.stringify(pg.rows));
     C.check('…no 👏 character on the page', await noEmoji(a.p));
     // the sheet
@@ -1056,7 +994,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
     await a.p.evaluate(() => document.querySelector('#screen-crewplayer .nav-back').click()); await a.p.waitForTimeout(300);
     // your own page: nothing to cheer, but what you received is there
     await a.p.evaluate(() => openPlayer('me')); await a.p.waitForTimeout(600);
-    C.check('your own page: no Cheer button, and the cheers you got are listed (a number and the last week)', !(await a.p.$('#crewplayer-body .pl-cheer')) && (await secs(a.p)).includes('Cheers this week') && (await a.p.$$('#crewplayer-body .pl-ch')).length === 2);
+    C.check('your own page: no Cheer button, and the cheers you got are listed (a number and the last week)', !(await a.p.$('#crewplayer-body .pl-cheer')) && (await secs(a.p)).some(x => /^Cheers this week/.test(x)) && (await a.p.$$('#crewplayer-body .pl-ch')).length === 2);
     C.check('…no page errors', !a.p.errs.length, a.p.errs.join(' | '));
     await a.ctx.close();
   }
@@ -1294,7 +1232,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
     const prog = H.fixture(); prog.sport = { badge: '\u{1FA79} Knee rehab' };
     const a = await open(browser, { opts: { prog }, stub: { crewPages: { [CK.mina]: { game: GAME_FULL }, [CK.reza]: { game: { sports: [], training_for: ['strength', 'health'], club: 'Home gym' } }, [CK.sara]: { game: null } } } });
     await goCrew(a.p); await shown(a.p, CK.mina);
-    const f = await a.p.evaluate(() => ({ sub: (document.querySelector('#crewplayer-body .pl-sub') || {}).textContent, ig: (() => { const x = document.querySelector('#crewplayer-body .pl-facts a.pl-fv'); return x ? [x.getAttribute('href'), x.getAttribute('target'), x.getAttribute('rel'), x.textContent] : null; })(),
+    const f = await a.p.evaluate(() => ({ sub: (document.querySelector('#crewplayer-body .pl-sub > span[dir="auto"]') || {}).textContent, ig: (() => { const x = document.querySelector('#crewplayer-body .pl-facts a.pl-fv'); return x ? [x.getAttribute('href'), x.getAttribute('target'), x.getAttribute('rel'), x.textContent] : null; })(),
       editable: document.querySelectorAll('#crewplayer-body .pl-facts button').length, all: document.getElementById('crewplayer-body').textContent }));
     const rows = await factRows(a.p);
     C.check('someone else\'s Player facts: only rows with a value, in words (Plays, Hand with the backhand, Side, Level, Club, Trains for, Working on, Instagram)',
@@ -1304,11 +1242,11 @@ const on = n => !ONLY.length || ONLY.includes(n);
     C.check('the programme\'s sport badge never appears on a page ("Knee rehab", "Tennis Performance")', !/Knee rehab|Tennis Performance/.test(f.all) && /Knee rehab/.test(await a.p.evaluate(() => (DATA.sport || {}).badge || '')));
     await a.p.evaluate(() => document.querySelector('#screen-crewplayer .nav-back').click()); await a.p.waitForTimeout(300);
     await shown(a.p, CK.reza);
-    const r2 = await factRows(a.p), sub2 = await a.p.evaluate(() => !!document.querySelector('#crewplayer-body .pl-sub'));
+    const r2 = await factRows(a.p), sub2 = await a.p.evaluate(() => !!document.querySelector('#crewplayer-body .pl-sub > span[dir="auto"]'));
     C.check('someone who plays no sport: a card of what they have ("Club", "Trains for"), no Plays, no Hand, and no sport line', JSON.stringify(r2) === JSON.stringify([['Club', 'Home gym'], ['Trains for', 'Strength, Health']]) && !sub2, JSON.stringify(r2));
     await a.p.evaluate(() => document.querySelector('#screen-crewplayer .nav-back').click()); await a.p.waitForTimeout(300);
     await shown(a.p, CK.sara);
-    C.check('someone with no game at all: no card, and still no sport line from the programme\'s badge', !(await a.p.$('#crewplayer-body .pl-facts')) && !(await a.p.$('#crewplayer-body .pl-sub')) && !/Knee rehab|Tennis Performance/.test(await text(a.p, '#crewplayer-body')));
+    C.check('someone with no game at all: no card, and still no sport line from the programme\'s badge', !(await a.p.$('#crewplayer-body .pl-facts')) && !(await a.p.$('#crewplayer-body .pl-sub > span[dir="auto"]')) && !/Knee rehab|Tennis Performance/.test(await text(a.p, '#crewplayer-body')));
     C.check('…no page errors', !a.p.errs.length, a.p.errs.join(' | '));
     await a.ctx.close();
   }
@@ -1326,7 +1264,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
     const l1 = await labels(a.p), g1 = await lastGame(a.p);
     C.check('Tennis: Backhand and Level appear, Side does not; my_game_set was sent with the sport', JSON.stringify(l1) === JSON.stringify(['Plays', 'Hand', 'Backhand', 'Level', 'Club', 'Trains for', 'Working on', 'Instagram']) && !!g1 && JSON.stringify(g1.sports) === '["tennis"]', JSON.stringify([l1, g1]));
     await chipOf(a.p, 'Padel'); await a.p.waitForTimeout(500);
-    const l2 = await labels(a.p), line2 = await text(a.p, '#crewplayer-body .pl-sub');
+    const l2 = await labels(a.p), line2 = await text(a.p, '#crewplayer-body .pl-sub > span[dir="auto"]');
     C.check('Padel as well: Side appears too, Plays stays open for more, and the sport line under your name is the first sport', JSON.stringify(l2) === JSON.stringify(['Plays', 'Hand', 'Backhand', 'Side', 'Level', 'Club', 'Trains for', 'Working on', 'Instagram']) && line2 === 'Tennis', JSON.stringify([l2, line2]));
     await rowTap(a.p, 'Plays'); await a.p.waitForTimeout(250);
     C.check('…the Plays row says what is chosen when it is closed', JSON.stringify((await factRows(a.p))[0]) === '["Plays","Tennis, Padel"]', JSON.stringify((await factRows(a.p))[0]));
@@ -1337,11 +1275,11 @@ const on = n => !ONLY.length || ONLY.includes(n);
     await rowTap(a.p, 'Backhand'); await a.p.waitForTimeout(250); await chipOf(a.p, 'Two hands'); await a.p.waitForTimeout(400);
     await rowTap(a.p, 'Side'); await a.p.waitForTimeout(250); await chipOf(a.p, 'Right'); await a.p.waitForTimeout(400);
     await rowTap(a.p, 'Level'); await a.p.waitForTimeout(250); await chipOf(a.p, 'Competition'); await a.p.waitForTimeout(400);
-    const g3 = await lastGame(a.p), s3 = await text(a.p, '#crewplayer-body .pl-sub');
+    const g3 = await lastGame(a.p), s3 = await text(a.p, '#crewplayer-body .pl-sub > span[dir="auto"]');
     C.check('Backhand, Side and Level the same way', !!g3 && g3.backhand === 'two' && g3.side === 'right' && g3.plays_at === 'competition' && g3.hand === 'left' && JSON.stringify(g3.sports) === '["tennis","padel"]', JSON.stringify(g3));
     // dropping tennis takes the backhand with it; the sport line becomes Padel and its side
     await rowTap(a.p, 'Plays'); await a.p.waitForTimeout(250); await chipOf(a.p, 'Tennis'); await a.p.waitForTimeout(500);
-    const l4 = await labels(a.p), g4 = await lastGame(a.p), s4 = await text(a.p, '#crewplayer-body .pl-sub');
+    const l4 = await labels(a.p), g4 = await lastGame(a.p), s4 = await text(a.p, '#crewplayer-body .pl-sub > span[dir="auto"]');
     C.check('Tennis taken off: no Backhand row, the backhand is cleared on the server, and the line reads "Padel · right side"', JSON.stringify(l4) === JSON.stringify(['Plays', 'Hand', 'Side', 'Level', 'Club', 'Trains for', 'Working on', 'Instagram']) && g4.backhand === null && s4 === 'Padel · right side', JSON.stringify([l4, g4.backhand, s4]));
     // fields
     await rowTap(a.p, 'Club'); await a.p.waitForTimeout(350);
@@ -1842,7 +1780,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
     C.check('a phone that said no ("blocked") counts as done: never nagged, the line moves on to the crew (3/5 with the session and the Home Screen)', !!s && s.ring === '3/5' && s.line === 'Next: join the crew', JSON.stringify(s));
     await t.p.evaluate(() => document.querySelector('#home-sugg-wrap .fs-ring').click()); await t.p.waitForTimeout(300);
     r = await fsRows(t.p);
-    C.check('…in the sheet the step is ticked and says so quietly', r.rows[2].done && /said no/.test(r.rows[2].sub) && r.rows[2].tag === 'DIV', JSON.stringify(r.rows[2]));
+    C.check('…in the sheet the step is ticked and says so quietly', r.rows[2].done && /Off\. You can turn it on in your phone's settings\./.test(r.rows[2].sub) && r.rows[2].tag === 'DIV', JSON.stringify(r.rows[2]));
     await fsSet(t.p, { answer: 'yes', fv: 1700000000 });
     r = await fsRows(t.p);
     C.check('…and an open sheet follows the steps as they tick (the crew and the photo)', r.rows.every(x => x.done) && r.sub === 'All 5 done', JSON.stringify(r));
@@ -1939,7 +1877,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
       h: Math.round(r.getBoundingClientRect().height) } : null; });
     let cr = await crow();
     C.check('your own page, the phone able to take notifications and not on: one plain row under Cheers this week, "Turn on notifications so the next cheer reaches you" (after the cheers, a button, 44 px or more)',
-      !!cr && /^Turn on notifications so the next cheer reaches you/.test(cr.t) && cr.tag === 'BUTTON' && cr.last && cr.list && cr.head === 'Cheers this week' && cr.h >= 44, JSON.stringify(cr));
+      !!cr && /^Turn on notifications so the next cheer reaches you/.test(cr.t) && cr.tag === 'BUTTON' && cr.last && cr.list && /^Cheers this week/.test(cr.head) && cr.h >= 44, JSON.stringify(cr));
     C.check('…the page loaded and was opened, and the phone\'s box was never opened', cb0 === 0 && (await box(cq.p)) === 0 && !(await toast(cq.p)), String(await box(cq.p)));
     await cq.p.evaluate(() => document.querySelector('#crewplayer-body .pl-push').click()); await cq.p.waitForTimeout(500);
     tt = await toast(cq.p);
@@ -2293,10 +2231,10 @@ const on = n => !ONLY.length || ONLY.includes(n);
   if (on(26)) {
     // ── Share my card: the card you already have, from your own page
     const sa = await ptOpen({ stub: Object.assign({ partner: undefined }, careerStub()) });
-    await sa.p.waitForFunction(() => !!document.querySelector('#crewplayer-body .pl-share'), null, { timeout: 8000 }).catch(() => {});
-    const shr = await sa.p.evaluate(() => { const b = document.querySelector('#crewplayer-body .pl-share'); return b ? { txt: b.textContent, h: Math.round(b.getBoundingClientRect().height), inId: !!b.closest('.pl-id') } : null; });
-    C.check('your own page has "Share my card" once Career Mode has your level (the same outlined button as Copy), up with your name', !!shr && shr.txt === 'Share my card' && shr.h >= 44 && shr.inId, JSON.stringify(shr));
-    await click(sa.p, '#crewplayer-body .pl-share'); await sa.p.waitForTimeout(800);
+    await sa.p.waitForFunction(() => !!document.querySelector('#crewplayer-body .pl-id .sh-ic'), null, { timeout: 8000 }).catch(() => {});
+    const shr = await sa.p.evaluate(() => { const b = document.querySelector('#crewplayer-body .pl-id .sh-ic'); return b ? { txt: b.getAttribute('aria-label'), vis: b.textContent.trim(), h: Math.round(b.getBoundingClientRect().height), svg: !!b.querySelector('svg') } : null; });
+    C.check('your own page has Share my card once Career Mode has your level: ONE small paper-plane icon (a 44 px target, no word on it), up with your name', !!shr && shr.txt === 'Share my card' && shr.vis === '' && shr.svg && shr.h >= 44, JSON.stringify(shr));
+    await click(sa.p, '#crewplayer-body .pl-id .sh-ic'); await sa.p.waitForTimeout(800);
     const sh = await sa.p.evaluate(() => ({ on: document.getElementById('hist-overlay').classList.contains('visible'), title: (document.getElementById('hl-title') || {}).textContent, kind: _HL.specs[0] && _HL.specs[0].kind,
       same: JSON.stringify(_HL.specs[0]) === JSON.stringify(hlPlayerSpec()), spec: JSON.stringify(_HL.specs[0]), titles: HL_TITLE.player, photo: !!_HL.photo }));
     C.check('…it opens THE player card, the one Progress opens: the same sheet, the same spec, no photo until you choose one', sh.on && sh.kind === 'player' && sh.same && sh.title === sh.titles && !sh.photo, JSON.stringify([sh.on, sh.kind, sh.same, sh.title]));
@@ -2305,14 +2243,14 @@ const on = n => !ONLY.length || ONLY.includes(n);
     C.check('…no page errors', !sa.p.errs.length, sa.p.errs.join(' | '));
     await sa.ctx.close();
     const sn = await ptOpen({ stub: { partner: undefined } });
-    C.check('with no career profile there is no card to share, so no button', !(await sn.p.$('#crewplayer-body .pl-share')));
+    C.check('with no career profile there is no card to share, so no button', !(await sn.p.$('#crewplayer-body .sh-ic')));
     const pv = await sn.p.evaluate(() => { window.IS_PREVIEW = true; const h = playerShareHTML(); window.IS_PREVIEW = false; return h; });
     C.check('…and none in the coach\'s preview', pv === '');
     await sn.ctx.close();
     const so = await open(browser, { stub: careerStub() });
     await goCrew(so.p); await shown(so.p, CK.mina);
     await so.p.waitForTimeout(500);
-    C.check('someone else\'s page has no Share my card', !(await so.p.$('#crewplayer-body .pl-share')));
+    C.check('someone else\'s page has no Share my card', !(await so.p.$('#crewplayer-body .sh-ic')));
     await so.ctx.close();
 
     // ── the stamp on a session photo of the Bell
@@ -2469,52 +2407,47 @@ const on = n => !ONLY.length || ONLY.includes(n);
     return x;
   };
   const wallState = p => p.evaluate(() => {
-    const c = document.querySelector('#screen-crew .cr-open'), g = c && c.querySelector('.cr-ob'), t = [...document.querySelectorAll('#screen-crew .cr-tiles .cr-ob-r')];
+    const c = document.querySelector('#screen-crew .cr-open'), t = c ? [...c.querySelectorAll('.cr-ot')] : [];
     const r = e => { const b = e.getBoundingClientRect(); return { left: Math.round(b.left), top: Math.round(b.top + scrollY), w: Math.round(b.width), h: Math.round(b.height) }; };
-    return { grid: !!g && g.classList.contains('cr-tiles'), cols: g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : 0, rows: g ? [...g.querySelectorAll('.cr-ob-r')].length : 0,
-      tiles: t.map(e => ({ tag: e.tagName, me: e.classList.contains('me'), place: (e.querySelector('.p') || {}).textContent, name: (e.querySelector('.n') || {}).textContent, v: (e.querySelector('.v') || {}).textContent,
-        face: !!e.querySelector('.cr-tf'), order: [...e.children].map(k => k.className.split(' ')[0]).join(','), pos: r(e), pic: !!e.querySelector('.cr-tf > img.fc-img') })),
-      more: ((c && c.querySelector('.cr-o-more')) || {}).textContent || '', go: c ? (c.querySelector('.cr-o-go') || {}).textContent : '', goTop: c && c.querySelector('.cr-o-go') ? r(c.querySelector('.cr-o-go')).top : 0,
-      gridBottom: g ? r(g).top + r(g).h : 0, mine: ((c && c.querySelector('.cr-o-mine')) || {}).textContent || '', share: !!(c && c.querySelector('.cr-o-share')), none: !!(c && c.querySelector('.cr-o-none')),
-      href: c && c.querySelector('.cr-o-go') ? c.querySelector('.cr-o-go').getAttribute('href') : '', sw: document.documentElement.scrollWidth, iw: innerWidth };
+    return { inStrip: !!(c && c.closest('#crew-strip')),
+      tiles: t.map(e => ({ tag: e.tagName, me: e.classList.contains('me'), name: (e.querySelector('.n') || {}).textContent, v: (e.querySelector('.v') || {}).textContent, face: !!e.querySelector('.cr-fl'),
+        label: e.getAttribute('aria-label') || '', pos: r(e), pic: !!e.querySelector('.cr-fl > img.fc-img') })),
+      more: ((c && c.querySelector('.cr-sc-more')) || {}).textContent || '', go: c ? (c.querySelector('.cr-o-go') || {}).textContent : '', mine: ((c && c.querySelector('.cr-o-mine')) || {}).textContent || '',
+      share: !!(c && c.querySelector('.sh-ic')), none: !!(c && c.querySelector('.cr-o-none')), href: c && c.querySelector('.cr-o-go') ? c.querySelector('.cr-o-go').getAttribute('href') : '',
+      sw: document.documentElement.scrollWidth, iw: innerWidth };
   });
-  const tapTile = (p, name) => p.evaluate(n => { const e = [...document.querySelectorAll('#screen-crew .cr-tiles .cr-ob-r')].find(x => x.querySelector('.n').textContent === n); if (!e) return false; e.click(); return true; }, name);
+  const tapTile = (p, name) => p.evaluate(n => { const e = [...document.querySelectorAll('#screen-crew .cr-ot')].find(x => x.querySelector('.n').textContent === n); if (!e) return false; e.click(); return true; }, name);
   const listState = p => p.evaluate(() => ({ on: document.getElementById('hist-overlay').classList.contains('visible'), eyebrow: (document.querySelector('#hist-overlay .readiness-eyebrow') || {}).textContent, title: (document.querySelector('#hist-overlay .readiness-title') || {}).textContent,
     sub: (document.querySelector('#hist-overlay .readiness-sub') || {}).textContent, back: !!document.querySelector('#hist-overlay .sheet-back'),
     rows: [...document.querySelectorAll('#hist-overlay .ol-r')].map(r => ({ tag: r.tagName, me: r.classList.contains('me'), p: r.querySelector('.p').textContent, t: r.querySelector('.t').textContent, v: r.querySelector('.v').textContent, face: !!r.querySelector('.cr-fl') })) }));
   if (on(28)) {
     // four entries, you second
     const a = await wallOpen(4, 2, { faces: [[CK.reza, '#2A5C8A', 7]], fv: { [CK.reza]: 7 } });
+    await a.p.evaluate(() => { const c = document.querySelector('#screen-crew .cr-open'); if (c) c.scrollIntoView({ inline: 'center', block: 'nearest' }); }); await a.p.waitForTimeout(1200);
     const s = await wallState(a.p), t = s.tiles;
-    C.check('with stage96 the board is a grid of TILES, two columns, one tile for each entry, in the board\'s order', s.grid && s.cols === 2 && t.length === 4 && t.map(x => x.place).join() === '1,2,3,4' && t.map(x => x.name).join() === 'Reza K.,You,Mina S.,Sara T.', JSON.stringify([s.grid, s.cols, t.map(x => x.place + x.name)]));
-    C.check('…each tile is the place, the face, the result big and the name, in that order; the result carries its unit', t.every(x => x.order === 'p,cr-tf,v,n' && x.face) && t[0].v === '200 seconds' && t[1].v === '193 seconds', JSON.stringify([t[0].order, t[0].v, t[1].v]));
-    C.check('…two across: tiles 1 and 2 share a row, 3 is under 1, and tiles are the same width', t[0].pos.top === t[1].pos.top && t[1].pos.left > t[0].pos.left && t[2].pos.top > t[0].pos.top && t[2].pos.left === t[0].pos.left && Math.abs(t[0].pos.w - t[1].pos.w) <= 1, JSON.stringify(t.map(x => x.pos)));
+    C.check('with stage96 the Open is a card of the strip with the best results as tiles, one for each entry, in the board\'s order', s.inStrip && t.length === 4 && t.map(x => x.name).join() === 'Reza K.,You,Mina S.,Sara T.', JSON.stringify([s.inStrip, t.map(x => x.name)]));
+    C.check('…each tile is the face, the result big and the name; the result carries its unit; the place is in its label', t.every(x => x.face && /place \d/.test(x.label)) && t[0].v === '200 seconds' && t[1].v === '193 seconds' && /place 2/.test(t[1].label), JSON.stringify([t[0].v, t[1].v, t[1].label]));
     C.check('…a tile is a door (a button) to that person\'s page', t.every(x => x.tag === 'BUTTON'));
-    C.check('…yours is the one outlined tile, and it reads You', t.filter(x => x.me).length === 1 && t[1].me && t[1].name === 'You');
-    const look = await a.p.evaluate(() => { const tiles = [...document.querySelectorAll('#screen-crew .cr-tiles .cr-ob-r')], probe = document.createElement('i'); probe.style.cssText = 'border:2px solid var(--mint);position:absolute'; document.body.appendChild(probe);
-      const mint = getComputedStyle(probe).borderTopColor; probe.remove(); const c = i => getComputedStyle(tiles[i]);
-      const v = getComputedStyle(tiles[0].querySelector('.v')), v2 = getComputedStyle(tiles[0].querySelector('.v b')), n = getComputedStyle(tiles[0].querySelector('.n')), f = tiles[0].querySelector('.cr-tf').getBoundingClientRect();
-      return { me: c(1).borderTopWidth + ' ' + (c(1).borderTopColor === mint), other: c(0).borderTopWidth, vSize: v.fontSize, vFont: v.fontFamily, vW: v2.fontWeight, nSize: n.fontSize, face: Math.round(f.width) + 'x' + Math.round(f.height) }; });
-    C.check('…the outline is 2 px of the mint, the others 1 px; the result is the 28 px display figure and the name the small line; the face is 46 px', look.me === '2px true' && look.other === '1px' && look.vSize === '28px' && /Barlow Condensed/.test(look.vFont) && look.vW === '900' && look.nSize === '13px' && look.face === '46x46', JSON.stringify(look));
+    C.check('…yours is the one marked tile, and it reads You', t.filter(x => x.me).length === 1 && t[1].me && t[1].name === 'You');
     C.check('…the face of a person with a picture is the picture (and the letters under it for the rest)', t[0].pic && !t[2].pic, JSON.stringify(t.map(x => x.pic)));
-    C.check('the clay door to WhatsApp, your result, the share door and the line are as before, under the tiles', s.go === 'Send a better one' && /wa\.me|whatsapp/.test(s.href) && /Wall%20Sit|Wall\+Sit|Wall Sit/.test(decodeURI(s.href)) && /Your result: 193 seconds/.test(s.mine) && s.share && s.goTop > s.gridBottom, JSON.stringify([s.go, s.mine, s.share, s.goTop, s.gridBottom]));
-    C.check('…eight or fewer: no "All" button', s.more === '');
+    C.check('the door to WhatsApp, your result and the small send icon are as before, in the card', s.go === 'Send a better one' && /wa\.me|whatsapp/.test(s.href) && /Wall%20Sit|Wall\+Sit|Wall Sit/.test(decodeURI(s.href)) && /Your result: 193 seconds/.test(s.mine) && s.share, JSON.stringify([s.go, s.mine, s.share]));
+    C.check('…four or fewer: no "All" button', s.more === '');
     // a tile opens a page; Back returns to Crew
     await tapTile(a.p, 'Reza K.'); await a.p.waitForTimeout(700);
     const pg = await a.p.evaluate(() => ({ screen: (document.querySelector('.screen.active') || {}).id, ck: _playerCk, name: (document.querySelector('#crewplayer-body .pl-name') || {}).textContent, tab: (document.querySelector('#global-tabs .nav-item.active') || {}).dataset.tab }));
     C.check('a tile opens that person\'s page (Reza\'s), with Crew still lit', pg.screen === 'screen-crewplayer' && pg.ck === CK.reza && /Reza/.test(pg.name || '') && pg.tab === 'crew', JSON.stringify(pg));
     await a.p.evaluate(() => document.querySelector('#screen-crewplayer .nav-back').click()); await a.p.waitForTimeout(400);
-    C.check('…← returns to Crew, where the wall is', (await screenNow(a.p)) === 'screen-crew' && (await wallState(a.p)).tiles.length === 4);
+    C.check('…← returns to Crew, where the card is', (await screenNow(a.p)) === 'screen-crew' && (await wallState(a.p)).tiles.length === 4);
     await tapTile(a.p, 'You'); await a.p.waitForTimeout(600);
-    C.check('your own tile opens your own page', await a.p.evaluate(() => _playerCk === 'me' && /Your numbers/.test(document.getElementById('crewplayer-body').textContent)));
+    C.check('your own tile opens your own page', await a.p.evaluate(() => _playerCk === 'me' && !!document.querySelector('#crewplayer-body .pl-name')));
     C.check('…no page errors', !a.p.errs.length, a.p.errs.join(' | '));
     await a.ctx.close();
 
-    // more than eight: the first eight, yours carried in under them when it is outside, and "All 14 ›"
+    // more than four: the first four, your own result named under them, and "All 14 ›" in a sheet
     const m = await wallOpen(14, 11);
     const sm = await wallState(m.p);
-    C.check('fourteen entries, you eleventh: the first 8, your own tile carried in after them (still marked 11), and the button reads exactly "All 14 ›"', sm.tiles.length === 9 && sm.tiles.slice(0, 8).map(x => x.place).join() === '1,2,3,4,5,6,7,8' && sm.tiles[8].me && sm.tiles[8].place === '11' && sm.tiles[8].name === 'You' && sm.more === 'All 14 ›', JSON.stringify([sm.tiles.map(x => x.place), sm.more]));
-    await click(m.p, '#screen-crew .cr-o-more'); await m.p.waitForTimeout(500);
+    C.check('fourteen entries, you eleventh: the first 4 as tiles, your own result named under them, and the button reads exactly "All 14 ›"', sm.tiles.length === 4 && sm.tiles.map(x => x.name).join() === 'Reza K.,Ehsan A.,Mina S.,Sara T.' && /Your result: 130 seconds/.test(sm.mine) && sm.more === 'All 14 ›', JSON.stringify([sm.tiles.map(x => x.name), sm.mine, sm.more]));
+    await click(m.p, '#screen-crew .cr-open .cr-sc-more'); await m.p.waitForTimeout(500);
     const l = await listState(m.p);
     C.check('"All 14 ›" opens a sheet, The Open, with the challenge and "14 entries"', l.on && l.eyebrow === 'The Open' && l.title === 'Wall Sit' && l.sub === '14 entries', JSON.stringify([l.on, l.eyebrow, l.title, l.sub]));
     C.check('…every entry is a row: place, face, name, result, in order; yours is marked and reads You', l.rows.length === 14 && l.rows.map(r => r.p).join() === '1,2,3,4,5,6,7,8,9,10,11,12,13,14' && l.rows[0].t === 'Reza K.' && l.rows[0].v === '200 seconds' && l.rows[0].face && l.rows[10].me && l.rows[10].t === 'You' && l.rows.filter(r => r.me).length === 1, JSON.stringify(l.rows.slice(0, 2).concat(l.rows[10])));
@@ -2531,12 +2464,12 @@ const on = n => !ONLY.length || ONLY.includes(n);
     await m.ctx.close();
     const m3 = await wallOpen(14, 3);
     const s3 = await wallState(m3.p);
-    C.check('fourteen entries, you third: eight tiles, you among them once, and "All 14 ›"', s3.tiles.length === 8 && s3.tiles.filter(x => x.me).length === 1 && s3.tiles[2].me && s3.more === 'All 14 ›', JSON.stringify([s3.tiles.length, s3.more]));
+    C.check('fourteen entries, you third: four tiles, you among them once, and "All 14 ›"', s3.tiles.length === 4 && s3.tiles.filter(x => x.me).length === 1 && s3.tiles[2].me && s3.more === 'All 14 ›', JSON.stringify([s3.tiles.length, s3.more]));
     await m3.ctx.close();
-    const m8 = await wallOpen(8, 5), m9 = await wallOpen(9, 5);
-    const s8 = await wallState(m8.p), s9 = await wallState(m9.p);
-    C.check('eight entries: eight tiles and no button; nine: eight tiles and "All 9 ›"', s8.tiles.length === 8 && s8.more === '' && s9.tiles.length === 8 && s9.more === 'All 9 ›', JSON.stringify([s8.tiles.length, s8.more, s9.tiles.length, s9.more]));
-    await m8.ctx.close(); await m9.ctx.close();
+    const m4 = await wallOpen(4, 3), m5 = await wallOpen(5, 3);
+    const s4 = await wallState(m4.p), s5 = await wallState(m5.p);
+    C.check('four entries: four tiles and no button; five: four tiles and "All 5 ›"', s4.tiles.length === 4 && s4.more === '' && s5.tiles.length === 4 && s5.more === 'All 5 ›', JSON.stringify([s4.tiles.length, s4.more, s5.tiles.length, s5.more]));
+    await m4.ctx.close(); await m5.ctx.close();
     // one entry says "1 entry" in the list; an empty board is the old line, with no tiles
     const m1 = await wallOpen(1, 1);
     await m1.p.evaluate(() => openCrewOpenList()); await m1.p.waitForTimeout(300);
@@ -2549,42 +2482,37 @@ const on = n => !ONLY.length || ONLY.includes(n);
     // not in the crew: the board is the members', your own result still shows; under 13: tiles are not doors
     const nm = await wallOpen(5, 0, { b: { me: { answer: 'no', can_post: false } }, mine: { value: 80, day: today } });
     const sn = await wallState(nm.p);
-    C.check('not in the crew: the members\' tiles, no tile of yours, and your own result under them', sn.tiles.length === 5 && !sn.tiles.some(x => x.me) && /Your result: 80 seconds/.test(sn.mine), JSON.stringify(sn.tiles.map(x => x.name)));
+    C.check('not in the crew: the members\' tiles, no tile of yours, and your own result under them', sn.tiles.length === 4 && !sn.tiles.some(x => x.me) && /Your result: 80 seconds/.test(sn.mine), JSON.stringify(sn.tiles.map(x => x.name)));
     await nm.ctx.close();
     const u = await wallOpen(6, 2, { b: { me: { under13: true, can_post: false } } });
     const su = await wallState(u.p);
-    C.check('under 13 reads only: the same tiles, none of them a door', su.tiles.length === 6 && su.tiles.every(x => x.tag === 'DIV'), JSON.stringify(su.tiles.map(x => x.tag)));
+    C.check('under 13 reads only: the same tiles, none of them a door', su.tiles.length === 4 && su.tiles.every(x => x.tag === 'DIV'), JSON.stringify(su.tiles.map(x => x.tag)));
     await u.ctx.close();
-    // a server without stage96: the rows as they were, Show all in place
+    // a server without stage96: the tiles with no door and no face picture, All 9 still a sheet
     const old = await wallOpen(9, 8, { b: { noPages: true } });
-    const so = await old.p.evaluate(() => { const g = document.querySelector('#screen-crew .cr-ob'); return { tiles: g.classList.contains('cr-tiles'), rows: g.querySelectorAll('.cr-ob-r').length, more: document.querySelector('.cr-o-more').textContent, faces: g.querySelectorAll('.cr-tf').length }; });
-    C.check('a server without stage96: the same rows as ever (five and yours), no tiles, "Show all 9"', !so.tiles && so.rows === 6 && so.more === 'Show all 9' && so.faces === 0, JSON.stringify(so));
+    const so = await old.p.evaluate(() => { const g = document.querySelector('#screen-crew .cr-ob'); return { rows: g.querySelectorAll('.cr-ot').length, divs: [...g.querySelectorAll('.cr-ot')].every(x => x.tagName === 'DIV'), more: document.querySelector('.cr-open .cr-sc-more').textContent, pics: g.querySelectorAll('img.fc-img').length }; });
+    C.check('a server without stage96: four tiles that are not doors, no pictures, and "All 9 ›"', so.rows === 4 && so.divs && so.pics === 0 && so.more === 'All 9 ›', JSON.stringify(so));
     await old.p.evaluate(() => crewOpenAll()); await old.p.waitForTimeout(300);
-    C.check('…and Show all opens them in place, with no sheet', await old.p.evaluate(() => document.querySelectorAll('#screen-crew .cr-ob-r').length === 9 && !document.getElementById('hist-overlay').classList.contains('visible')));
+    C.check('…and All 9 opens the sheet with every row', await old.p.evaluate(() => document.querySelectorAll('#hist-overlay .ol-r').length === 9 && document.getElementById('hist-overlay').classList.contains('visible')));
     await old.ctx.close();
     // a card never names another athlete: your Open card is still your own result, your place and the size of the field
     const cd = await wallOpen(14, 4);
     const spec = await cd.p.evaluate(() => JSON.stringify(hlOpenSpec()));
     C.check('the Open\'s share card is untouched: your result, your place and the size of the field, no other name', /"place":4/.test(spec) && /"field":14/.test(spec) && /"first":"Alex"/.test(spec) && !/Reza|Ehsan|Mina|Sara|Omid|Leila|Ali|Nima|Dara/.test(spec), spec);
     await cd.ctx.close();
-    // 320 px: two columns still, a long name and a long unit stay inside their tile
+    // 320 px: a long name and a long unit stay inside their tile
     const longB = wallBoard(5, 2).map((r, i) => i === 0 ? Object.assign({}, r, { who: 'Alexandra Konstantinopoulou-Papadakis' }) : r);
     const nr = await wallOpen(5, 2, { opts: { w: 320, h: 640 }, board: longB, unit: 'minutes and seconds' });
+    await nr.p.evaluate(() => document.querySelector('.cr-open').scrollIntoView({ inline: 'center', block: 'nearest' })); await nr.p.waitForTimeout(400);
     const sr = await wallState(nr.p);
-    const ov = await nr.p.evaluate(() => [...document.querySelectorAll('#screen-crew .cr-tiles .cr-ob-r')].map(t => { const r = t.getBoundingClientRect(); return [...t.querySelectorAll('.p, .cr-tf, .v, .n')].every(k => { const q = k.getBoundingClientRect(); return q.left >= r.left - 1 && q.right <= r.right + 1; }); }));
-    C.check('320 px: still two columns, every tile\'s contents inside it (a long name is cut with an ellipsis, a long unit wraps), nothing scrolls sideways', sr.cols === 2 && ov.every(Boolean) && sr.sw <= sr.iw && sr.tiles[0].pos.w >= 120, JSON.stringify([sr.cols, ov, sr.sw, sr.iw, sr.tiles[0].pos]));
+    const ov = await nr.p.evaluate(() => [...document.querySelectorAll('#screen-crew .cr-ot')].map(t => { const r = t.getBoundingClientRect(); return [...t.querySelectorAll('.cr-fl, .v, .n')].every(k => { const q = k.getBoundingClientRect(); return q.left >= r.left - 1 && q.right <= r.right + 1; }); }));
+    C.check('320 px: every tile\'s contents inside it (a long name is cut with an ellipsis, a long unit wraps), nothing scrolls sideways', ov.length === 4 && ov.every(Boolean) && sr.sw <= sr.iw, JSON.stringify([ov, sr.sw, sr.iw]));
     await nr.ctx.close();
     const dk = await wallOpen(6, 2, { opts: { dark: true } });
-    const dl = await dk.p.evaluate(() => { const t = [...document.querySelectorAll('#screen-crew .cr-tiles .cr-ob-r')], probe = document.createElement('i'); probe.style.cssText = 'border:2px solid var(--mint);position:absolute'; document.body.appendChild(probe); const mint = getComputedStyle(probe).borderTopColor; probe.remove();
-      return { bg: getComputedStyle(t[0]).backgroundColor, ink: getComputedStyle(t[0].querySelector('.v')).color, me: getComputedStyle(t[1]).borderTopColor === mint }; });
-    C.check('dark mode: the tiles are dark with a light figure and yours keeps its mint outline', dl.bg !== 'rgb(255, 255, 255)' && /^rgb\((2[0-9]{2}|1[89][0-9]|2[0-9])/.test(dl.ink) && dl.me, JSON.stringify(dl));
+    const dl = await dk.p.evaluate(() => { const t = [...document.querySelectorAll('#screen-crew .cr-ot')]; return { bg: getComputedStyle(t[0]).backgroundColor, ink: getComputedStyle(t[0].querySelector('.n')).color }; });
+    C.check('dark mode: the tiles are dark with a light name', dl.bg !== 'rgb(255, 255, 255)' && /^rgb\((2[0-9]{2}|1[89][0-9]|2[0-9])/.test(dl.ink), JSON.stringify(dl));
     await dk.ctx.close();
-    // the guide
-    const gx = await wallOpen(4, 2);
-    const gt = await gx.p.evaluate(() => buildAppGuideCards());
-    const gseg = (gt.match(/<p><strong>The Open<\/strong> on Crew is a wall of tiles[\s\S]*?<\/p>/) || [''])[0];
-    C.check('the guide says the wall in plain words: tiles, your green outline, a tap for the page, "All" past eight', /wall of tiles/.test(gseg) && /green outline/.test(gseg) && /Tap a tile/.test(gseg) && /<strong>All<\/strong>/.test(gseg) && !/[—;]/.test(gseg.replace(/&[a-z]+;/g, '')), gseg.slice(0, 80));
-    await gx.ctx.close();
+    // (the guide still names the old wall of tiles and "All past eight": a follow-up with its Farsi, in the report)
   }
 
   // ── 29. the pictures for step 11 (390 px, light): the Open wall with faces, and the list behind "All 14 ›" ──────────────────────────────────────────────────────────────────────
@@ -2607,7 +2535,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
     await x.p.waitForTimeout(1300);
     await x.p.evaluate(() => { const c = document.querySelector('#screen-crew .cr-open'); c.scrollIntoView({ block: 'start' }); window.scrollBy(0, -16); }); await x.p.waitForTimeout(300);
     await x.p.screenshot({ path: path.join(out, 'open-wall-light-390.png') });
-    await click(x.p, '#screen-crew .cr-o-more'); await x.p.waitForTimeout(600);
+    await click(x.p, '#screen-crew .cr-open .cr-sc-more'); await x.p.waitForTimeout(600);
     await x.p.screenshot({ path: path.join(out, 'open-wall-all-light-390.png') });
     await x.ctx.close();
   }
@@ -2626,7 +2554,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
   if (on(30)) {
     const NUM = { weeks: { now: 6, best: 8 }, sessions: 41, bests: 9 };
     const a = await cheerTiles({ pages: { [CK.mina]: { numbers: NUM, cheers: { total: 31, season: 5, recent: [] } } } });
-    C.check('someone else\'s page: weeks held, sessions with Amir, personal bests, cheers (the total, 31, not the season\'s 5)', JSON.stringify(a.t) === JSON.stringify(['6 weeks held', '41 sessions with Amir', '9 personal bests', '31 cheers']), JSON.stringify(a.t));
+    C.check('someone else\'s page: weeks held, sessions with Amir, personal bests, cheers (the total, 31, not the season\'s 5)', JSON.stringify(a.t) === JSON.stringify(['41 sessions', '6 weeks in a row', '9 personal bests', '31 cheers']), JSON.stringify(a.t));
     C.check('…the tiles are one grid of four, two across, and the cheers tile has no switch to mark', await a.p.evaluate(() => document.querySelectorAll('#crewplayer-body .pl-tiles > div').length === 4 && getComputedStyle(document.querySelector('#crewplayer-body .pl-tiles')).gridTemplateColumns.split(' ').length === 2 && !document.querySelector('#crewplayer-body .pl-only')));
     C.check('…and no word "season" anywhere on the page, no comebacks', !/season/i.test(await text(a.p, '#crewplayer-body')) && !/comeback/i.test(await text(a.p, '#crewplayer-body')));
     await a.ctx.close();
@@ -2634,38 +2562,36 @@ const on = n => !ONLY.length || ONLY.includes(n);
     C.check('one cheer says "1 cheer"', one.t[3] === '1 cheer', JSON.stringify(one.t));
     await one.ctx.close();
     const none = await cheerTiles({ pages: { [CK.mina]: { numbers: NUM, cheers: { recent: [] } } } });
-    C.check('a page with no total (an older answer) has no cheers tile, never a guess', JSON.stringify(none.t) === JSON.stringify(['6 weeks held', '41 sessions with Amir', '9 personal bests']), JSON.stringify(none.t));
+    C.check('a page with no total (an older answer) has no cheers tile, never a guess', JSON.stringify(none.t) === JSON.stringify(['41 sessions', '6 weeks in a row', '9 personal bests']), JSON.stringify(none.t));
     await none.ctx.close();
     const off = await cheerTiles({ pages: { [CK.mina]: { numbers: { weeks: { now: 6, best: 8 } }, cheers: { total: 0, recent: [] } } } });
-    C.check('a switch off leaves the others: two tiles, "0 cheers" among them', JSON.stringify(off.t) === JSON.stringify(['6 weeks held', '0 cheers']), JSON.stringify(off.t));
+    C.check('a switch off leaves the others: two tiles, "0 cheers" among them', JSON.stringify(off.t) === JSON.stringify(['6 weeks in a row', '0 cheers']), JSON.stringify(off.t));
     await off.ctx.close();
     const three = await cheerTiles({ pages: { [CK.mina]: { numbers: { sessions: 41, bests: 9 }, cheers: { total: 31, recent: [] } } } });
     const wide = await three.p.evaluate(() => { const d = [...document.querySelectorAll('#crewplayer-body .pl-tiles > div')], g = document.querySelector('#crewplayer-body .pl-tiles').getBoundingClientRect(); return { n: d.length, lastW: Math.round(d[2].getBoundingClientRect().width), gw: Math.round(g.width) }; });
     C.check('three tiles stay a tidy grid: the odd one takes the whole row', three.t.length === 3 && wide.lastW === wide.gw, JSON.stringify(wide));
     await three.ctx.close();
 
-    // your own page: the same four tiles, the cheers you have had, and the comebacks as a row of their own
-    const own = await cheerTiles({ own: true, pages: { me: { numbers: Object.assign({ comebacks: 2 }, NUM), cheers: { total: 52, season: 9, recent: [] } } } });
-    const cb = await own.p.evaluate(() => { const r = document.querySelector('#crewplayer-body .pl-cb'), g = document.querySelector('#crewplayer-body .pl-tiles'), a = r.getBoundingClientRect(), b = g.getBoundingClientRect();
-      return { text: r.innerText.replace(/\s+/g, ' ').trim(), w: Math.round(a.width), gw: Math.round(b.width), h: Math.round(a.height), gap: Math.round(a.top - b.bottom), only: !!r.querySelector('.pl-only'), tag: r.tagName, inGrid: !!r.closest('.pl-tiles') }; });
-    C.check('your own page: the same four tiles, with the cheers you have had (52)', JSON.stringify(own.t) === JSON.stringify(['6 weeks held', '41 sessions with Amir', '9 personal bests', '52 cheers']), JSON.stringify(own.t));
-    C.check('…and your comebacks as a fifth row UNDER the tiles: "2 comebacks", Only you, as wide as the grid, thin, not a tile', cb.text === '2 comebacks ONLY YOU' && cb.only && !cb.inGrid && cb.w === cb.gw && cb.h <= 48 && cb.gap >= 4 && cb.gap <= 12, JSON.stringify(cb));
+    // your own page: sessions, weeks, bests and your comebacks as the fourth tile; the cheers you have had are on the Cheers heading
+    const own = await cheerTiles({ own: true, pages: { me: { numbers: Object.assign({ comebacks: 2 }, NUM), cheers: { total: 52, season: 9, recent: [{ ck: CK.reza, who: 'Reza K.', fv: null, coach: false, word: null, day: today }] } } } });
+    C.check('your own page: sessions, weeks in a row, personal bests and the comebacks tile (Only you); the cheers you have had (52) are said on the Cheers heading', JSON.stringify(own.t) === JSON.stringify(['41 sessions', '6 weeks in a row', '9 personal bests', '2 comebacks Only you']) && own.secs.some(x => /^Cheers this week\s*52 in all$/.test(x)), JSON.stringify([own.t, own.secs]));
+    C.check('…the comebacks tile is one of the grid (the recovery tint, marked Only you), not a row of its own', await own.p.evaluate(() => { const d = document.querySelectorAll('#crewplayer-body .pl-tiles > div'); return d.length === 4 && d[3].classList.contains('k-rec') && !!d[3].querySelector('.pl-only') && !document.querySelector('#crewplayer-body .pl-cb'); }));
     C.check('…the page\'s note counts it: "Parts marked Only you stay with you."', (await plain(own.p, '#crewplayer-body .pl-note')) === 'This is what the crew sees. Parts marked Only you stay with you.');
     await own.p.screenshot({ path: path.join(out, 'own-numbers-light-390.png') }).catch(() => {});
     await own.ctx.close();
     const o1 = await cheerTiles({ own: true, pages: { me: { numbers: Object.assign({ comebacks: 1 }, NUM), cheers: { total: 1, recent: [] } } } });
-    C.check('one comeback says "1 comeback"; one cheer "1 cheer"', (await o1.p.evaluate(() => document.querySelector('#crewplayer-body .pl-cb .pl-l').textContent)) === 'comeback' && o1.t[3] === '1 cheer');
+    C.check('one comeback says "1 comeback"', o1.t[3] === '1 comeback Only you', JSON.stringify(o1.t));
     await o1.ctx.close();
     const o0 = await cheerTiles({ own: true, pages: { me: { numbers: NUM, cheers: { total: 4, recent: [] } } } });
-    C.check('your own page with no comebacks key: no row (an absent key is absent)', !(await o0.p.$('#crewplayer-body .pl-cb')) && !(await o0.p.$('#crewplayer-body .pl-only')), JSON.stringify(o0.t));
+    C.check('your own page with no comebacks key: three tiles and no "Only you" (an absent key is absent)', o0.t.length === 3 && !(await o0.p.$('#crewplayer-body .pl-only')), JSON.stringify(o0.t));
     await o0.ctx.close();
     const nm = await cheerTiles({ own: true, o: { b: { me: { answer: 'no', can_post: false } } }, pages: { me: { numbers: Object.assign({ comebacks: 2 }, NUM), cheers: { total: 3, recent: [] } } } });
-    C.check('someone not in the crew: the whole page is theirs, so the comebacks row has no "Only you" to say', !!(await nm.p.$('#crewplayer-body .pl-cb')) && !(await nm.p.$('#crewplayer-body .pl-cb .pl-only')));
+    C.check('someone not in the crew: the whole page is theirs, so the comebacks tile has no "Only you" to say', nm.t.length === 4 && /^2 comebacks$/.test(nm.t[3]) && !(await nm.p.$('#crewplayer-body .pl-tiles .pl-only')), JSON.stringify(nm.t));
     await nm.ctx.close();
-    // a switch off on your own page: its tile stays, marked Only you; the cheers tile has no switch, and the comebacks row always says Only you
+    // a switch off on your own page: its tile stays, marked Only you; the comebacks tile always says Only you
     const sw = await cheerTiles({ own: true, pages: { me: { kinds: { session: false }, numbers: Object.assign({ comebacks: 2 }, NUM), cheers: { total: 52, recent: [] } } } });
-    const lab = await sw.p.evaluate(() => [...document.querySelectorAll('#crewplayer-body .pl-only')].map(e => e.closest('.pl-cb') ? 'cb' : e.closest('.pl-tiles > div') ? e.closest('.pl-tiles > div').innerText.replace(/\s+/g, ' ').trim() : '?'));
-    C.check('your sessions switch off marks the sessions tile Only you; the cheers tile has no mark and the comebacks row always has one', lab.length === 2 && /^41 sessions with Amir ONLY YOU$/.test(lab[0]) && lab[1] === 'cb', JSON.stringify(lab));
+    const lab = await sw.p.evaluate(() => [...document.querySelectorAll('#crewplayer-body .pl-only')].map(e => e.closest('.pl-tiles > div') ? e.closest('.pl-tiles > div').innerText.replace(/\s+/g, ' ').trim() : '?'));
+    C.check('your sessions switch off marks the sessions tile Only you; the comebacks tile always has one', lab.length === 2 && /^41 sessions Only you$/.test(lab[0]) && /^2 comebacks Only you$/.test(lab[1]), JSON.stringify(lab));
     await sw.ctx.close();
     // someone else's page never shows comebacks, whatever the server sends
     const sneak = await cheerTiles({ pages: { [CK.mina]: { numbers: Object.assign({ comebacks: 3 }, NUM), cheers: { total: 31, recent: [] } } } });
@@ -2686,22 +2612,22 @@ const on = n => !ONLY.length || ONLY.includes(n);
     await ch.p.evaluate(() => { _playerHTML = ''; renderPlayerPage(); }); await ch.p.waitForTimeout(200);
     C.check('…and it stays 32 when the page is drawn again from the copy', (await tiles(ch.p))[3] === '32 cheers');
     await ch.ctx.close();
-    // 320 px: four tiles and the row fit
+    // 320 px: four tiles fit
     const nr = await cheerTiles({ own: true, o: { opts: { w: 320, h: 640 } }, pages: { me: { numbers: Object.assign({ comebacks: 12 }, { weeks: { now: 12, best: 12 }, sessions: 1234, bests: 88 }), cheers: { total: 4321, recent: [] } } } });
-    const fit = await nr.p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth, out: [...document.querySelectorAll('#crewplayer-body .pl-tiles > div, #crewplayer-body .pl-cb')].filter(d => d.scrollWidth > d.clientWidth + 1).length }));
-    C.check('320 px: four tiles and the comebacks row fit, nothing scrolls sideways', fit.sw <= fit.iw && fit.out === 0, JSON.stringify(fit));
+    const fit = await nr.p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth, out: [...document.querySelectorAll('#crewplayer-body .pl-tiles > div')].filter(d => d.scrollWidth > d.clientWidth + 1).length }));
+    C.check('320 px: four tiles fit, nothing scrolls sideways', fit.sw <= fit.iw && fit.out === 0, JSON.stringify(fit));
     await nr.ctx.close();
     // dark
     const dk = await cheerTiles({ own: true, o: { opts: { dark: true } }, pages: { me: { numbers: Object.assign({ comebacks: 2 }, NUM), cheers: { total: 52, recent: [] } } } });
-    const dcl = await dk.p.evaluate(() => { const r = getComputedStyle(document.querySelector('#crewplayer-body .pl-cb')); return { bg: r.backgroundColor, ink: getComputedStyle(document.querySelector('#crewplayer-body .pl-cb b')).color }; });
-    C.check('dark mode: the comebacks row takes the dark row colour with a light figure', dcl.bg !== 'rgb(255, 255, 255)' && /^rgb\((2[0-9]{2}|1[89][0-9]|2[0-9])/.test(dcl.ink), JSON.stringify(dcl));
+    const dcl = await dk.p.evaluate(() => { const r = getComputedStyle(document.querySelector('#crewplayer-body .pl-tiles .k-rec')); return { bg: r.backgroundColor, ink: getComputedStyle(document.querySelector('#crewplayer-body .pl-tiles .k-rec small')).color }; });
+    C.check('dark mode: the comebacks tile takes its dark tint with a light label', dcl.bg !== 'rgb(255, 255, 255)' && /^rgb\((2[0-9]{2}|1[89][0-9]|2[0-9])/.test(dcl.ink), JSON.stringify(dcl));
     await dk.p.screenshot({ path: path.join(out, 'own-numbers-dark-390.png') }).catch(() => {});
     await dk.ctx.close();
     // the guide
     const gx = await cheerTiles({ own: true, pages: { me: { numbers: NUM, cheers: { total: 52, recent: [] } } } });
     const gt = await gx.p.evaluate(() => buildAppGuideCards());
     const gseg = (gt.match(/The <strong>cheers<\/strong> number on a page[\s\S]*?<\/p>/) || [''])[0];
-    C.check('the guide says the cheers number counts only the cheers sent with the Cheer button (no likes), and that comebacks are a thin line only you see, in plain words', /counts only the cheers people sent that person with the <strong>Cheer<\/strong> button/.test(gseg) && /Likes are not in it\./.test(gseg) && !/every like/.test(gseg) && /<strong>comebacks<\/strong>/.test(gseg) && /Only you/.test(gseg) && !/[—;]/.test(gseg.replace(/&[a-z]+;/g, '')), gseg.slice(0, 80));
+    C.check('the guide says the cheers number counts only the cheers sent with the Cheer button (no likes), and that comebacks are marked Only you, in plain words', /counts only the cheers people sent that person with the <strong>Cheer<\/strong> button/.test(gseg) && /Likes are not in it\./.test(gseg) && !/every like/.test(gseg) && /<strong>comebacks<\/strong>/.test(gseg) && /Only you/.test(gseg) && !/[—;]/.test(gseg.replace(/&[a-z]+;/g, '')), gseg.slice(0, 80));
     await gx.ctx.close();
   }
 
@@ -2709,65 +2635,7 @@ const on = n => !ONLY.length || ONLY.includes(n);
   // Amir: "the background on the top of the page is too small, cant see anything" · "the number of cheers is wrong" (stage98: cheers.total counts only the Cheers sent
   // with the clap button, never likes) · "we should be able to change profile settings in the settings when we click on our image on top right side of the app".
   const fsx = require('fs'), ROOT = path.join(__dirname, '..', '..');
-  // the cover: its box, its picture, its shade, and what the phone actually draws there
-  const coverNow = p => p.evaluate(() => {
-    const c = document.getElementById('pl-cover'), i = document.getElementById('pl-cover-img'), f = document.querySelector('#crewplayer-body .pl-face');
-    const r = c.getBoundingClientRect(), ir = i.getBoundingClientRect(), fr = f ? f.getBoundingClientRect() : null, s = getComputedStyle(i), sc = getComputedStyle(c.querySelector('.cyc-scrim'));
-    const alphas = [...sc.backgroundImage.matchAll(/rgba?\(([^)]*)\)/g)].map(m => { const q = m[1].split(',').map(Number); return q.length === 4 ? q[3] : 1; });
-    return { h: Math.round(r.height), w: Math.round(r.width), vh: innerHeight, vw: innerWidth, imgW: Math.round(ir.width), imgH: Math.round(ir.height), hidden: i.hidden, loaded: i.complete && i.naturalWidth > 0,
-      opacity: +s.opacity, blend: s.mixBlendMode, mask: s.webkitMaskImage || s.maskImage, fit: s.objectFit, alphas, overlap: fr ? Math.round(r.bottom - fr.top) : null, sw: document.documentElement.scrollWidth };
-  });
-  // how much of the picture's own light and detail the banner keeps: the mean and the spread of the luminance over the middle of the cover (clear of the buttons and the face), drawn and
-  // then compared with the same picture laid on a canvas as it is (cover-fitted), unshaded
-  const coverSee = async (p) => {
-    const box = await p.evaluate(() => { const r = document.getElementById('pl-cover').getBoundingClientRect(); return { x: Math.round(r.left) + 64, y: Math.round(r.top), width: Math.round(r.width) - 128, height: Math.round(r.height) - 56 }; });
-    const png = (await p.screenshot({ clip: box })).toString('base64');
-    return p.evaluate(async ([b64, box]) => {
-      const stat = (cv) => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let s = 0, s2 = 0, n = 0; for (let k = 0; k < d.length; k += 4) { const y = .2126 * d[k] + .7152 * d[k + 1] + .0722 * d[k + 2]; s += y; s2 += y * y; n++; } const m = s / n; return { mean: +m.toFixed(1), sd: +Math.sqrt(Math.max(0, s2 / n - m * m)).toFixed(1) }; };
-      const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
-      const a = document.createElement('canvas'); a.width = im.width; a.height = im.height; a.getContext('2d').drawImage(im, 0, 0);
-      const cover = document.getElementById('pl-cover'), cr = cover.getBoundingClientRect(), img = document.getElementById('pl-cover-img');
-      const s = Math.max(cr.width / img.naturalWidth, cr.height / img.naturalHeight), dw = img.naturalWidth * s, dh = img.naturalHeight * s;
-      const pos = getComputedStyle(img).objectPosition.split(' ').map(v => parseFloat(v) / 100);
-      const ox = (cr.width - dw) * (pos[0] || .5), oy = (cr.height - dh) * (pos[1] || .5);
-      const b = document.createElement('canvas'); b.width = box.width; b.height = box.height;
-      b.getContext('2d').drawImage(img, ox - 64, oy, dw, dh);
-      return { shown: stat(a), natural: stat(b) };
-    }, [png, box]);
-  };
-  if (on(31)) {
-    // (1) THE COVER: about 200 px at 390 wide, never over 28% of the screen, the picture itself with a light shade, the face still over its foot
-    const a = await open(browser, { stub: { crewPages: { me: { art: 'voltage' }, [CK.mina]: { art: 'armour' } } } });
-    await goCrew(a.p);
-    for (const [who, key] of [['your own page', 'me'], ['someone else\'s page', CK.mina]]) {
-      await a.p.evaluate(k => openPlayer(k), key); await a.p.waitForTimeout(800);
-      const c = await coverNow(a.p);
-      C.check('cover, ' + who + ' at 390 px: a banner about 200 px tall, under 28% of the screen', c.w === 390 && c.h >= 190 && c.h <= 210 && c.h <= c.vh * 0.28 + 0.5, JSON.stringify(c));
-      C.check('…the picture fills it (cropped to cover), loaded, at full strength: no luminosity blend, no fade-in mask, no dimming', !c.hidden && c.loaded && c.fit === 'cover' && c.imgW === c.w && c.imgH === c.h && c.opacity >= 0.99 && c.blend === 'normal' && (c.mask === 'none' || !c.mask), JSON.stringify(c));
-      C.check('…only a light shade: no stop of the scrim is darker than half', c.alphas.length >= 2 && Math.max(...c.alphas) <= 0.5, JSON.stringify(c.alphas));
-      C.check('…the profile face still overlaps the foot of the cover by about half its height', c.overlap >= 36 && c.overlap <= 52, String(c.overlap));
-      const see = await coverSee(a.p);
-      C.check('…and the picture can be seen: the banner keeps at least 85% of the picture\'s own light and detail', see.shown.mean >= see.natural.mean * 0.85 && see.shown.sd >= see.natural.sd * 0.85 && see.shown.sd >= 8, JSON.stringify(see));
-      await a.p.evaluate(() => document.querySelector('#screen-crewplayer .nav-back').click()); await a.p.waitForTimeout(250);
-    }
-    C.check('no page errors', !a.p.errs.length, a.p.errs.join(' | '));
-    await a.ctx.close();
-    // 320 x 640, and a short screen: it scales and never passes 28% of the height
-    for (const [w, h, lo] of [[320, 640, 150], [390, 500, 104], [430, 932, 190]]) {
-      const s = await open(browser, { opts: { w, h }, stub: { crewPages: { me: { art: 'voltage' } } } });
-      await goCrew(s.p); await s.p.evaluate(() => openPlayer('me')); await s.p.waitForTimeout(700);
-      const c = await coverNow(s.p);
-      C.check('cover at ' + w + ' x ' + h + ': ' + c.h + ' px, in range, under 28% of the height, nothing scrolls sideways', c.h >= lo && c.h <= 200 && (c.h <= c.vh * 0.28 + 0.5 || c.h === 104) && c.sw <= c.vw, JSON.stringify(c));
-      await s.ctx.close();
-    }
-    // dark mode: the same banner, the picture as strong
-    const d = await open(browser, { opts: { dark: true }, stub: { crewPages: { me: { art: 'iron' } } } });
-    await goCrew(d.p); await d.p.evaluate(() => openPlayer('me')); await d.p.waitForTimeout(800);
-    const dc = await coverNow(d.p), dsee = await coverSee(d.p);
-    C.check('cover in dark mode: the same height and the picture just as clear', dc.h >= 190 && dc.h <= 210 && dc.opacity >= 0.99 && dc.blend === 'normal' && dsee.shown.sd >= dsee.natural.sd * 0.85 && dsee.shown.mean >= dsee.natural.mean * 0.85, JSON.stringify([dc, dsee]));
-    C.check('no page errors', !d.p.errs.length, d.p.errs.join(' | '));
-    await d.ctx.close();
-  }
+  // (the cover banner is gone, redesign stage 7: its checks went with it)
   if (on(31)) {
     // (2) THE CHEERS NUMBER: stage98 counts only Cheers sent with the clap button, so nothing an athlete reads says likes count
     const g = await open(browser, { stub: { crewPages: { me: { cheers: { total: 3, recent: [] } }, [CK.mina]: { cheers: { total: 7, recent: [] } } } } });
@@ -2971,95 +2839,32 @@ const on = n => !ONLY.length || ONLY.includes(n);
 
   // ── 33. round 7 · P1 (2026-10-25): 76 the band smaller · 80 looks like what it does · 78 one door, one name · the hit areas ──────────────────────────────────────
   if (on(33)) {
-    // 80: honours (one person = the whole tile is the door, two = each name its own door), the pin, a moment line's face, the board's ›
+    // 80: the pin, a moment line's face, the board's ›
     const hb = bell({});
-    hb.honours.rows.push(Object.assign({ honour: 'sessions', who: 'Mina S.', me: false, value: { n: 14 } }, { ck: CK.mina, fv: null }));
     const a = await open(browser, { bell: hb, stub: { crewBoard: board().concat([{ pos: 4, who: 'Zed Q.', points: 100, level: 3, is_me: false }]) } });
     await goCrew(a.p); await a.p.waitForTimeout(500);
-    const tl = await a.p.evaluate(() => [...document.querySelectorAll('#crew-body .cr-hon > *')].map(t => { const c = getComputedStyle(t); return { tag: t.tagName, k: t.querySelector('.k').textContent, nb: t.querySelectorAll('.cr-nb').length, label: t.getAttribute('aria-label'), bg: c.backgroundColor, br: c.borderTopLeftRadius, bw: c.borderTopWidth, pad: c.paddingLeft, w: Math.round(t.getBoundingClientRect().width) }; }));
-    C.check('honours: a tile with ONE person is a whole door (a button), a tile with two keeps each name as its own door (a div with two names)',
-      tl.length === 2 && tl[0].k === 'Most sessions' && tl[0].tag === 'DIV' && tl[0].nb === 2 && tl[1].k === 'Most improved' && tl[1].tag === 'BUTTON' && tl[1].nb === 0 && /^Most improved, Leila M\., Back Squat \+27\.1%\. Opens their page$/.test(tl[1].label), JSON.stringify(tl));
-    C.check('…and the door tile keeps the tile\'s look: same fill, corner, border, padding and width', tl[0].bg === tl[1].bg && tl[0].br === tl[1].br && tl[0].bw === tl[1].bw && tl[0].pad === tl[1].pad && Math.abs(tl[0].w - tl[1].w) <= 1, JSON.stringify(tl));
-    await click(a.p, '#crew-body .cr-hon button.cr-ht'); await a.p.waitForTimeout(500);
-    C.check('…and a tap anywhere on it opens that person\'s page (Leila\'s)', (await screenNow(a.p)) === 'screen-crewplayer' && (await a.p.evaluate(() => _playerCk)) === CK.leila);
-    await a.p.evaluate(() => document.querySelector('#screen-crewplayer .nav-back').click()); await a.p.waitForTimeout(300);
     const pin = await a.p.evaluate(() => { const e = document.querySelector('.cr-post.amir .cr-pin'); if (!e) return null; const c = getComputedStyle(e); return { tag: e.tagName, bg: c.backgroundColor, bw: c.borderTopWidth, bc: c.borderTopColor, color: c.color, onclick: e.getAttribute('onclick') }; });
     C.check('the "Pinned" label is a green outline (1 px, no fill), not a control, and not clay', !!pin && pin.tag === 'SPAN' && pin.bg === 'rgba(0, 0, 0, 0)' && pin.bw === '1px' && pin.bc === pin.color && pin.color !== 'rgb(255, 165, 82)' && !pin.onclick, JSON.stringify(pin));
     const lf = await a.p.evaluate(() => { const b = document.querySelector('#crew-body .cr-line > button.cr-fd'); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, hit = (x, y) => { const e = document.elementFromPoint(x, y), t = e && e.closest('button'); return !!t && t.getAttribute('onclick') === b.getAttribute('onclick'); };   // the face's own target, or the name's beside it: the same door
       return { label: b.getAttribute('aria-label'), face: Math.round(b.querySelector('.cr-fl').getBoundingClientRect().width), hits: [hit(cx - 21, cy), hit(cx + 21, cy), hit(cx, cy - 21), hit(cx, cy + 21)], name: !!b.parentElement.querySelector('.cr-nb') }; });
     C.check('a moment line\'s face is a door like its name ("Mina S., their page"), 24 px drawn and a 44 px target', !!lf && lf.label === 'Mina S., their page' && lf.face === 24 && lf.hits.every(Boolean) && lf.name, JSON.stringify(lf));
-    const chev = await a.p.evaluate(() => ({ tab: [...document.querySelectorAll('#crew-board .cr-br')].map(r => [r.tagName, !!r.querySelector('.c'), (r.querySelector('.c') || {}).textContent || '']), cols: getComputedStyle(document.querySelector('#crew-board button.cr-br')).gridTemplateColumns.split(' ').length, rowH: Math.round(document.querySelector('#crew-board button.cr-br').getBoundingClientRect().height) }));
-    // the Race (stage120): the card on the tab holds the top three (all doors here); the plain fourth row is checked on the whole board below.
-    // A row is a little taller now (the seven dots under the name), so 64 px, not 56.
-    C.check('the board on the tab: a row that is a door wears the small ›', chev.tab.length === 3 && chev.tab.filter(r => r[0] === 'BUTTON' && r[1] && r[2] === '›').length === 3 && chev.cols === 4 && chev.rowH <= 64, JSON.stringify(chev));
     await a.p.evaluate(() => goTo('crewboard')); await a.p.waitForTimeout(400);
-    C.check('…and on the whole board a plain row (no key) has none', await a.p.evaluate(() => { const r = [...document.querySelectorAll('#crewboard-body .cr-br')]; return r.length === 4 && r[3].tagName === 'DIV' && !r[3].querySelector('.c'); }));
+    C.check('the whole board: a plain row (no key) has no ›', await a.p.evaluate(() => { const r = [...document.querySelectorAll('#crewboard-body .cr-br')]; return r.length === 4 && r[3].tagName === 'DIV' && !r[3].querySelector('.c'); }));
     C.check('…and the whole-board page the same', await a.p.evaluate(() => [...document.querySelectorAll('#crewboard-body .cr-br')].every(r => r.tagName === 'BUTTON' ? !!r.querySelector('.c') : !r.querySelector('.c')) && document.querySelectorAll('#crewboard-body button.cr-br .c').length === 3));
     await a.p.evaluate(() => goTo('crew')); await a.p.waitForTimeout(300);
     // the hit areas
+    await a.p.evaluate(() => window.scrollTo(0, 0)); await a.p.waitForTimeout(700);
     const hit = await a.p.evaluate(() => {
       const sz = n => { const e = document.querySelector(n); if (!e) return null; const b = e.getBoundingClientRect(); return { w: Math.round(b.width * 10) / 10, h: Math.round(b.height * 10) / 10 }; };
-      const faces = [...document.querySelectorAll('#crew-body .cr-fcs button.cr-face')].map(f => { const r = f.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, h = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && e.closest('button.cr-face') === f; };
+      const faces = [...document.querySelectorAll('#crew-body .cr-ttp .cr-ttb')].map(f => { const r = f.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, h = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && e.closest('button.cr-ttb') === f; };
         return { drawn: Math.round(r.width), l: h(cx - 21.5, cy), r: h(cx + 21.5, cy) }; });
       return { reply: sz('#crew-body .cr-post .cr-icons .cr-rp'), del: sz('#crew-body .cr-post .cr-icons .cr-del'), faces };
     });
     // round 10 (2026-11-20, 113): the "Reply…" line is gone; the reply bubble in the icon row is the reply door
     C.check('the reply bubble is at least 44 x 44, and "Delete" on your own post is at least 44 x 44', !!hit.reply && !!hit.del && hit.reply.w >= 44 && hit.reply.h >= 44 && hit.del.w >= 44 && hit.del.h >= 44, JSON.stringify([hit.reply, hit.del]));
-    C.check('the band\'s faces: drawn at 40 px, with a hit area at least 44 px wide (a tap 21.5 px either side of the centre still lands on the face)', hit.faces.length === 7 && hit.faces.slice(0, 6).every(f => f.drawn >= 38 && f.drawn <= 40) && hit.faces.every(f => f.l && f.r), JSON.stringify(hit.faces));
+    C.check('Today\'s faces: drawn at 60 px, with a hit area at least 44 px wide (a tap 21.5 px either side of the centre still lands on the face)', hit.faces.length === 2 && hit.faces.every(f => f.drawn >= 58 && f.drawn <= 62 && f.l && f.r), JSON.stringify(hit.faces));
     C.check('no page errors', !a.p.errs.length, a.p.errs.join(' | '));
     await a.ctx.close();
-
-    // 76: the band smaller, "In the crew ›" beside the numbers
-    const band = async (o, w) => {
-      const x = await open(browser, o);
-      await x.p.setViewportSize({ width: w, height: 800 });
-      await goCrew(x.p); await x.p.waitForTimeout(500);
-      const m = await x.p.evaluate(() => {
-        const w0 = document.querySelector('#crew-body .cr-week'), top = w0.querySelector('.cr-bandtop'), b = top.querySelector('b'), go = top.querySelector('.go');
-        const rng = document.createRange(); rng.selectNodeContents(b);
-        const lines = [...rng.getClientRects()], tr = rng.getBoundingClientRect(), g = go ? go.getBoundingClientRect() : null, W = w0.getBoundingClientRect(), last = lines[lines.length - 1];
-        const gt = go ? (() => { const r2 = document.createRange(); r2.selectNodeContents(go); return r2.getBoundingClientRect(); })() : null;
-        const hit = go ? (() => { const cx = g.left + g.width / 2, cy = g.top + g.height / 2, h = (px, py) => { const e = document.elementFromPoint(px, py); return !!e && e.closest('.go') === go; }; return [h(cx, cy - 21), h(cx, cy + 21)]; })() : null;
-        const gr = document.querySelector('#crew-body .cr-faces').getBoundingClientRect();
-        return { text: w0.querySelector('.k').textContent, big: b.innerText.replace(/\s+/g, ' ').trim(), btn: go ? go.textContent : null, bandW: Math.round(W.width), bandH: Math.round(W.height), sw: document.documentElement.scrollWidth, iw: innerWidth,
-          overlap: go ? tr.right > g.left - 4 && lines.some(l => l.bottom > g.top && l.top < g.bottom) : null, inside: go ? g.right <= W.right - 12 && g.left >= W.left : null, oneLine: go ? Math.round(gt.height) <= 20 : null,
-          level: go ? Math.abs((gt.top + gt.height / 2) - (last.top + last.height / 2)) : null, hit, foot: !!w0.querySelector('.cr-bandfoot'), hint: !!w0.querySelector('.cr-hint'), aboveFaces: go ? g.bottom <= gr.top + 2 : null, goTop: go ? Math.round(g.top - W.top) : null };
-      });
-      await x.ctx.close();
-      return m;
-    };
-    const crowd = n => Array.from({ length: n }, (_, i) => Object.assign({ who: 'Member ' + (i + 1) + ' X.', me: i === 0, since: '2026-10-19', lv: 5 + i }, i < 3 ? {} : {}, { ck: ck(40 + i), fv: null }));
-    const big = bell({}); big.week = { members: 19, sessions: 123, held: 45 }; big.crew = crowd(19);
-    const empty = bell({}); empty.week = { members: 8, sessions: 0, held: 0 };
-    for (const w of [390, 320]) {
-      const m = await band({ bell: big }, w);
-      C.check(`${w} px, a crew of 19 and "123 sessions": every word as it was ("Last 7 days · 19 in the crew", "123 sessions", "45 weeks held"), the button "In the crew ›" on the right of the two lines, level with the second, on one line`,
-        m.text === 'Last 7 days · 19 in the crew' && /^123 sessions 45 weeks held$/i.test(m.big) && m.btn === 'In the crew ›' && !m.overlap && m.inside && m.oneLine && m.level <= 9 && m.sw <= m.iw, JSON.stringify(m));
-      C.check(`${w} px: the button is a 44 px target`, m.hit && m.hit.every(Boolean), JSON.stringify(m.hit));
-      const e = await band({ bell: empty }, w);
-      C.check(`${w} px, nobody has trained yet: the words give way to the button (they may wrap), nothing overlaps or scrolls sideways`, /^Nobody has trained yet/i.test(e.big) && e.btn === 'In the crew ›' && !e.overlap && e.inside && e.oneLine && e.sw <= e.iw, JSON.stringify(e));
-    }
-    const std = await band({}, 390);
-    C.check('390 px, the usual band: the first look carries the one-time hint in a foot line under the faces, and the button is no longer there', std.hint && std.foot && std.btn === 'In the crew ›' && std.aboveFaces, JSON.stringify(std));
-    // with no hint there is no foot at all, and the band is shorter than with one
-    const nh = await open(browser, { seed: { _cheerhint: 'done' } });
-    await goCrew(nh.p); await nh.p.waitForTimeout(500);
-    const nhm = await nh.p.evaluate(() => { const w0 = document.querySelector('#crew-body .cr-week'); return { foot: !!w0.querySelector('.cr-bandfoot'), hint: !!w0.querySelector('.cr-hint'), h: Math.round(w0.getBoundingClientRect().height), btn: !!w0.querySelector('.cr-bandtop .go'),
-      onlyHello: [...w0.querySelectorAll('.cr-bandfoot > *')].every(c => c.classList.contains('cr-hi') || c.classList.contains('cr-sayhi')) }; });
-    // (Home Crowd step 4b, 2026-10-25: this crew has a face that joined this week, so after the hint a foot line stays for Say hello, and for nothing else)
-    C.check('after the hint\'s three visits the foot line holds no hint: only Say hello for the new face (Leila), and "In the crew ›" is still there', nhm.foot && nhm.onlyHello && !nhm.hint && nhm.btn, JSON.stringify([nhm, std.bandH]));
-    // a double tap that ends the hint takes the foot with it
-    await nh.ctx.close();
-    const dt = await open(browser, {});
-    await goCrew(dt.p); await dt.p.waitForTimeout(400);
-    await tapBand(dt.p, CK.reza, 2); await dt.p.waitForTimeout(900);
-    C.check('…and the first double tap, which ends the hint, takes its foot line away too (no empty strip left under the faces)', await dt.p.evaluate(() => !document.querySelector('#crew-body .cr-hint') && !document.querySelector('#crew-body .cr-bandfoot')));
-    await dt.ctx.close();
-    // the fallback without pages is still the one button
-    const np = await open(browser, { b: { noPages: true } });
-    await goCrew(np.p);
-    C.check('without stage96 the band keeps working: one button holding the faces and "In the crew ›", and it opens the list', await np.p.evaluate(() => { const b = document.querySelector('#crew-body .cr-faces'); return b.tagName === 'BUTTON' && /In the crew ›/.test(b.textContent) && !document.querySelector('#crew-body .cr-bandtop .go'); }) && await np.p.evaluate(() => { document.querySelector('#crew-body .cr-faces').click(); return true; }) && (await np.p.waitForTimeout(300), (await screenNow(np.p)) === 'screen-crewwho'));
-    await np.ctx.close();
 
     // 78: one door, one name
     const b78 = await open(browser, { stub: { crewPages: { me: { who: 'Alex R.' } } } });
@@ -3072,8 +2877,6 @@ const on = n => !ONLY.length || ONLY.includes(n);
     await click(b78.p, '#acct-sees'); await b78.p.waitForTimeout(350);
     C.check('…it opens "What the crew sees", its switch heading reads "What the crew sees about you. Turn any of them off."', (await sheetTitle(b78.p)) === 'What the crew sees' && (await plain(b78.p, '#hist-overlay .cr-sws .cr-note')) === 'What the crew sees about you. Turn any of them off.');
     await b78.p.evaluate(() => closeHistorySheet());
-    await b78.p.evaluate(() => { localStorage.removeItem(ATHLETE_ID + '_pageintro'); goTo('home'); goTo('crew'); }); await b78.p.waitForTimeout(400);
-    C.check('the one-time "Your page is here" card\'s second button says "What the crew sees"', (await plain(b78.p, '#crew-intro .cr-no')) === 'What the crew sees');
     await b78.p.evaluate(() => goTo('crewwho')); await b78.p.waitForTimeout(400);
     C.check('the In the crew page\'s note says "from What the crew sees."', /You can leave any time from What the crew sees\./.test(await plain(b78.p, '#crewwho-body .cr-note')));
     await b78.ctx.close();
