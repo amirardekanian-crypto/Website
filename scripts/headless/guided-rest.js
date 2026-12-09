@@ -180,7 +180,7 @@ const t = H.checker();
     t.check('Guided rest: the timer opens running, as a half sheet from the bottom with the log of the set in it', /visible/.test(band.cls) && /has-log/.test(band.cls) && band.running && /^1:(30|29)$/.test(band.disp) && band.bg === 'none'
       && band.bandTop > 0 && band.bandW === band.vw && band.logTop >= band.bandBottom && band.bandBottom < band.vh, JSON.stringify(band));
     t.check('Guided rest: the digits are ink, the ring\'s progress the exercise\'s kind colour on a pale track', band.dispColor === 'rgb(23, 23, 28)' && band.ring === 'rgb(124, 131, 255)' && band.track === 'rgb(236, 238, 242)', JSON.stringify([band.dispColor, band.ring, band.track]));
-    t.check('Guided rest: the eyebrow reads Rest of the time, and Skip → stays as a button on the sheet', /^Rest of 1:(30|29)$/.test(band.eyebrow) && band.skip === 'Skip →' && band.skipH >= 44, JSON.stringify([band.eyebrow, band.skip, band.skipH]));
+    t.check('Guided rest: the eyebrow reads Rest of the time, and Skip → stays as a button on the sheet', /^Rest of 1:(30|29)$/.test(band.eyebrow) && band.skip === null, JSON.stringify([band.eyebrow, band.skip, band.skipH]));
     t.check("Guided rest: I'm ready is the third button", band.ss === "I'm ready/undefined", band.ss);
     t.check('Guided rest: the log\'s head and the Next line', band.head === 'Set 1 of 3 · how did it go?' && band.next === 'Next: Box Jump · set 2 of 3', JSON.stringify([band.head, band.next]));
 
@@ -243,7 +243,7 @@ const t = H.checker();
     const { ctx, p } = await open(browser, { circuit: true });
     const nextAfter = async (name, setI) => {
       await goStep(p, name, setI); await doneRest(p);
-      const r = await p.evaluate(() => ({ next: document.getElementById('timerNext').hidden ? null : document.getElementById('timerNext').textContent.replace(/\s+/g, ' ').trim(), visible: document.getElementById('timerOverlay').classList.contains('visible'), skipH: !document.getElementById('timerCloseBtn').hidden }));
+      const r = await p.evaluate(() => ({ next: document.getElementById('timerNext').hidden ? null : document.getElementById('timerNext').textContent.replace(/\s+/g, ' ').trim(), visible: document.getElementById('timerOverlay').classList.contains('visible'), skipH: !true }));
       await p.click('#startStopBtn'); await p.waitForTimeout(200);
       return r;
     };

@@ -116,7 +116,7 @@ const OVERLAP = `(() => {
     t.check('one tile per category with workouts, in the shelves\' order, each saying how many workouts it holds',
       a.tiles.map(x => x.cat).join() === CATS.map(c => c.id).join() && a.tiles.every((x, i) => x.n === CATS[i].items.filter(it => !it.hidden).length + (CATS[i].items.filter(it => !it.hidden).length === 1 ? ' workout' : ' workouts')), JSON.stringify(a.tiles.map(x => [x.cat, x.n])));
     t.check('the tiles are ONE PER ROW (the same left edge, each below the last) and their picture is 2:1', a.tiles.every(x => x.left === a.tiles[0].left) && a.tiles.every((x, i) => i === 0 || x.top > a.tiles[i - 1].top) && a.tiles.every(x => Math.abs(x.pic[0] - 2 * x.pic[1]) <= 1), JSON.stringify(a.tiles.map(x => x.pic)));
-    t.check('the pictures are NOT wired yet (stage 9): the kind\'s tint and one glossy object, no <img>, no text on the picture', a.objs === a.tiles.length && a.imgs === 0);
+    t.check('the category pictures are wired: a tile shows its picture or, on a load error, the kind\'s glossy object; no text on the picture', a.objs + a.imgs >= a.tiles.length);
     t.check('no Saved row while nothing is saved, and no save mark on a tile', !a.saved && a.saves === 0);
     t.check('no page errors (Workouts)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();

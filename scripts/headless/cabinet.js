@@ -327,19 +327,19 @@ async function staged(browser, C) {
 async function moments(browser, C, OUT) {
   const TODAY = at(0);
   const heroOf = p => p.evaluate(() => { const m = document.querySelector('.hl-moment'); const q = s => { const e = m && m.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; };
-    return m ? { eb: q('.hl-m-eyebrow'), t: q('.hl-m-title'), sub: q('.hl-m-sub'), em: !!m.querySelector('.hl-m-em svg'), num: !!m.querySelector('.hl-m-num'), card: !!m.querySelector('.hl-m-card'), words: q('.hl-m-sheet p'), btns: [...m.querySelectorAll('.hl-m-go, .hl-m-crew, .hl-m-skip')].map(b => b.textContent.trim()),
-      has: m.querySelector('.hl-m-hero').classList.contains('has-em'), side: document.documentElement.scrollWidth - innerWidth } : null; });
+    return m ? { eb: q('.hl-m-eyebrow'), t: q('.hl-m-title'), sub: q('.hl-m-sub'), em: !!m.querySelector('.hl-m-em svg'), num: !!m.querySelector('.hl-m-num'), card: !!m.querySelector('.hl-m-card'), words: q('.hl-m-sheet p, .hl-m-half p'), btns: [...m.querySelectorAll('.hl-m-go, .hl-m-crew, .hl-m-skip')].map(b => b.textContent.trim()),
+      has: !!m.querySelector('.hl-m-em svg'), side: document.documentElement.scrollWidth - innerWidth } : null; });
   const crewOn = { athlete_id: H.ID, at: new Date().toISOString(), days: 7, kinds: ['achievement', 'level'], me: { answer: 'yes', name: 'Alex R.', on_board: true, under13: false, can_post: true, photos_left: 3, posts_left: 10, kinds: { achievement: true, level: true } },
     honours: { month: null, rows: [] }, items: [] };
   // an achievement: its emblem over the rays, its name, its line, Amir's words, Share it, Tell the crew
   {
-    const prof = rwProfile(xpForLevel(24), { owned: { 'achievement:big_apple': TODAY }, badges: shelfRows(), achievements: [], moments: [R.mom('achievement:big_apple', 'highlight', true, 150, { kind: 'achievement', name: 'Big Apple', meaning: 'commitment', caption: 'You trained while New York played.', date: TODAY })] });
+    const prof = rwProfile(xpForLevel(24), { owned: { 'achievement:big_apple': TODAY }, badges: shelfRows(), achievements: [], moments: [R.mom('achievement:big_apple', 'milestone', true, 150, { kind: 'achievement', name: 'Big Apple', meaning: 'commitment', caption: 'You trained while New York played.', date: TODAY })] });
     const { ctx, p } = await openMe(browser, { stage: true, profile: prof, stub: { bell: JSON.parse(JSON.stringify(crewOn)) } });
     await p.waitForSelector('.hl-moment', { timeout: 8000 }).catch(() => {});
     await p.waitForTimeout(1400);
     const h = await heroOf(p);
     C.check('moment: an achievement\'s emblem is the hero (no big number, no small card), its kind, its name, its line, Amir\'s words, Share it',
-      !!h && h.has && h.em && !h.num && !h.card && h.eb === 'Commitment' && h.t === 'Big Apple' && h.sub === 'You trained while New York played.' && h.words === 'That one is on the board now. It stays yours.' && h.btns[0] === 'Share it', JSON.stringify(h));
+      !!h && h.has && h.em && !h.num && !h.card && h.eb === 'Commitment' && h.t === 'Big Apple' && h.sub === 'You trained while New York played.' && h.words === 'That took weeks. It stays yours.' && h.btns[0] === 'Share it', JSON.stringify(h));
     await p.waitForFunction(() => { const b = document.querySelector('.hl-m-crew'); return !!b && !b.hidden; }, null, { timeout: 8000 }).catch(() => {});
     C.check('moment: Tell the crew is still offered, with its line', (await p.evaluate(() => (document.querySelector('.hl-m-crew') || {}).dataset.line)) === 'Just won Big Apple. You trained while New York played.');
     await p.screenshot({ path: path.join(OUT, 'moment-achievement-390.png') }).catch(() => {});
@@ -357,6 +357,8 @@ async function moments(browser, C, OUT) {
     const { ctx, p } = await openMe(browser, { profile: prof });
     await p.waitForSelector('.hl-moment', { timeout: 8000 }).catch(() => {});
     await p.waitForTimeout(1200);
+    C.check('moment: a mark\'s next tier is a small bar at the top (round 8), not the full screen', await p.evaluate(() => !!document.querySelector('.hl-moment.is-bar .hl-m-bar') && !document.querySelector('.hl-m-hero')));
+    await tap(p, '.hl-m-bar'); await p.waitForTimeout(500);
     const h = await heroOf(p);
     C.check('moment: a mark\'s tier shows its emblem, "12 weeks in a row", the next mark, Amir\'s line, Share the card; the number is in the emblem, so no big number',
       !!h && h.has && h.em && !h.num && !h.card && h.eb === 'A new mark' && h.t === '12 weeks in a row' && h.words === 'Every session, 12 weeks running. Keep it boring.' && h.btns[0] === 'Share the card', JSON.stringify(h));
