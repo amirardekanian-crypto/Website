@@ -482,7 +482,7 @@
 
   /* ─── ONE COLOUR PER TAB, FADING STRAIGHT DOWN (redesign stage 1, round 13 b, 2026-12-08) ──────────────────────────────────────────
      Each tab screen carries a 310 px fade at its top, behind its content, taking no taps. --hdr is the tab's header colour (the kind
-     colours of 02-build-rules §2: Home power orange, Progress recovery lilac, Library habits sky, Coach strength periwinkle, Crew
+     colours of 02-build-rules §2: Home periwinkle (was power orange until 2026-12-09), Progress recovery lilac, Library habits sky, Coach strength periwinkle, Crew
      conditioning pink). The screens that hang off a tab wear that tab's colour. The training day keeps its charcoal cover for now:
      the day's own kind colour comes in stage 3. */
   :is(#screen-home, #screen-plan, #screen-workouts, #screen-notes, #screen-crew, #screen-ceiling, #screen-weight, #screen-habits, #screen-achievements, #screen-system, #screen-inbox, #screen-crewboard, #screen-crewwho, #screen-crewplayer) { position: relative; isolation: isolate; }
@@ -491,7 +491,7 @@
     background: linear-gradient(180deg, color-mix(in srgb, var(--hdr) 64%, #fff) 0%, color-mix(in srgb, var(--hdr) 30%, #fff) 55%, rgba(255,255,255,0) 100%); }
   body[data-dark] :is(#screen-home, #screen-plan, #screen-workouts, #screen-notes, #screen-crew, #screen-ceiling, #screen-weight, #screen-habits, #screen-achievements, #screen-system, #screen-inbox, #screen-crewboard, #screen-crewwho, #screen-crewplayer)::before {
     background: linear-gradient(180deg, color-mix(in srgb, var(--hdr) 42%, transparent) 0%, color-mix(in srgb, var(--hdr) 14%, transparent) 55%, transparent 100%); }
-  :is(#screen-home, #screen-habits, #screen-inbox) { --hdr: var(--k-pow-h); }
+  :is(#screen-home, #screen-habits, #screen-inbox) { --hdr: var(--k-str-h); }   /* Amir, 2026-12-09: "i dont like home header color": the orange went, Home takes the periwinkle its own week bar and chips wear */
   :is(#screen-plan, #screen-ceiling, #screen-weight, #screen-achievements) { --hdr: var(--k-rec-h); }
   :is(#screen-workouts) { --hdr: var(--k-hab-h); }
   :is(#screen-notes, #screen-system) { --hdr: var(--k-str-h); }
@@ -6189,7 +6189,7 @@
   /* each ray carries its angle as `rotate` (inline), so this translateY runs outward along it */
   @keyframes hlRay { 0% { opacity: 0; transform: translateY(14px); } 35% { opacity: 1; } 100% { opacity: 0; transform: translateY(160px); } }
   .hl-m-copy { position: relative; z-index: 2; }
-  .hl-m-eyebrow { display: flex; align-items: center; gap: 8px; margin: 0; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 0; color: var(--mint); }
+  .hl-m-eyebrow { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; color: var(--mint); }
   .hl-m-eyebrow::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--k-hab-f); }
   .hl-m-title { margin: 10px 0 0; max-width: 340px;
     font: 900 clamp(32px, 10vw, 44px)/.96 'Barlow Condensed', 'AA Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif-condensed, sans-serif;   /* display: the moment, 32 to 44 px */

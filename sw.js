@@ -767,7 +767,8 @@
 // v373: rally.js, splitstep.js, between-sets.js changed (2026-12-09): the rest games take the redesign palette, Amir's side pink, the low clock and misses deep pink, the bright accent orange; no clay. The courts keep their own colours.
 // v374: program.html and i18n-fa ?v=96 changed (2026-12-09): the demo bar's Exit and language pill take the bar's own ink (white on white in dark before); Farsi Fill in reads پر کنید (it said پرش کنید, jump), Add your own خودتان اضافه کنید.
 // v375: program.html and i18n-fa ?v=97 changed (2026-12-09): big moments in three sizes (a bar, a half sheet, the full screen), Library category pictures, sleep chips, the handwritten signature on What's new, small fixes.
-const CACHE = 'aap-v375';
+// v376: program.html changed (2026-12-09): Home's header fade is periwinkle (was power orange); the big moment's label is Barlow (was Space Mono).
+const CACHE = 'aap-v376';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
