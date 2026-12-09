@@ -7038,10 +7038,10 @@
 
   /* The strip: one card at a time, the next one's edge not shown, dots under it. */
   .cr-stripw { margin: 0 0 8px; }
-  .cr-strip { display: flex; gap: calc(2 * var(--g)); overflow-x: auto; padding: 4px var(--g) 8px; scroll-snap-type: x mandatory; scroll-padding-inline: var(--g); scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+  .cr-strip { display: flex; align-items: flex-start; gap: calc(2 * var(--g)); overflow-x: auto; padding: 4px var(--g) 8px; scroll-snap-type: x mandatory; scroll-padding-inline: var(--g); scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
   .cr-strip::-webkit-scrollbar { display: none; }
   .cr-strip:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 20px; }
-  .cr-sc { position: relative; flex: 0 0 100%; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; min-height: 196px; padding: 16px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); scroll-snap-align: start; scroll-snap-stop: always; }
+  .cr-sc { position: relative; flex: 0 0 100%; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); scroll-snap-align: start; scroll-snap-stop: always; }
   .cr-sc > * { margin: 0; }
   .cr-sc-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
   .cr-sc-h h3 { margin: 0; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
