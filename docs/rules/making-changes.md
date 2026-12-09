@@ -24,8 +24,10 @@ that would have saved time, it adds one line there in the same commit.
    coach, crew, career, farsi, free, entry, sheets; `--list` shows them). It serves the repo itself, needs no env on
    Amir's PC, runs smoke plus that area's core suites **at the same time**, and prints one summary. Run it once.
    A check that fails on something the change did not touch is noted, not chased.
-4. **Ship:** bump `sw.js` (its CACHE **and** its `// vNNN:` note line above it, or the hook blocks), `i18n-fa.js?v=` if
-   Farsi words changed, the news line or `[no news]`, rebuild the line map last, one commit, `git push origin main`.
+4. **Ship with ONE command:** `node scripts/ship.js "What changed. News: ... or [no news]" [--add new files]` (from your own
+   worktree). It bumps `sw.js` (CACHE and its `// vNNN:` note), rebuilds and bumps the Farsi words if they changed, rebuilds the
+   line map, stops if program.html changed without a news line or `[no news]`, commits, pushes to main and waits until the site
+   is live. `--dry` shows what it would do.
 
 - **Core and archive.** [`scripts/headless/suites.json`](../../scripts/headless/suites.json) names the ~28 core
   suites by area. Every other file in `scripts/headless/` is archive: kept, runnable by name, never run by default.
