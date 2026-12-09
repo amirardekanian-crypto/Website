@@ -9788,7 +9788,9 @@ function freeInboxRows() {
   if (nl.length) rows.push({ id: 'news:' + nl[0].id, at: Date.parse(nl[0].at), news: true, title: newsText(nl[0]).title || '', q: nl.length > 1 ? (nl.length - 1) + ' more' : '' });
   let th = [];
   try { th = ckThread(); } catch (e) { th = []; }
+  const faOnly = !!(window.AAI18N && AAI18N.fa), hasFa = t => /[؀-ۿ]/.test(String(t || ''));   // a note the programme has no Farsi twin for stays out of a Farsi Inbox
   th.forEach(x => {
+    if (faOnly && !hasFa(x.k === 'cy' ? x.lead : x.n && x.n.text)) return;
     if (x.k === 'cy') rows.push({ id: x.key, at: x.at.getTime(), title: 'Your plan: a new cycle', q: x.lead || '' });
     else if (x.k === 'wn') rows.push({ id: x.key, at: x.at.getTime(), title: (x.n && x.n.title) || 'My note for this week', q: String((x.n && x.n.text) || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 110) });
   });
@@ -10128,7 +10130,7 @@ setTimeout(() => bootStuck('nothing answered in ' + Math.round(BOOT_CEILING_MS /
       if (window.IS_COURSE_DEMO) courseDemoBar(db);   // the buy bar: "Course demo · Week 1 open" and Buy, in this one place
       if (window.IS_FREE) {   // the free version: its own words, and no Exit once it is installed (there is no site behind an app on the Home Screen)
         const bt = db.querySelector('.demo-banner-text');
-        if (bt) bt.innerHTML = '<strong>Free version</strong> · saved on this phone.';
+        if (bt) bt.innerHTML = '<strong>Free version</strong>';
         const bx = db.querySelector('.demo-banner-exit');
         if (bx && _isStandalone()) bx.hidden = true;
       }
@@ -10313,6 +10315,8 @@ setTimeout(() => bootStuck('nothing answered in ' + Math.round(BOOT_CEILING_MS /
 
   if (window.IS_COURSE_DEMO) courseDemoPrep(DATA);
   else if (window.IS_DEMO) dateDemoCycles(DATA);
+  // The free version is nameless: nobody is "Alex" on a visitor's phone (greeting, avatar, account sheet, share cards and notes all fall back to no name).
+  if (window.IS_FREE && DATA.athlete) { DATA.athlete.firstName = ''; DATA.athlete.lastName = ''; }
   // The ONE place the loaded programme becomes the plan of this week (every source above: the server, the phone's copy, the
   // local file, the demo and the coach's preview). A programme with no weekly fields comes through as the very same object.
   adoptPlan(DATA);
@@ -10358,7 +10362,7 @@ setTimeout(() => bootStuck('nothing answered in ' + Math.round(BOOT_CEILING_MS /
   themeBoot();   // the stored pick, or the phone's own dark mode until a pick is made (B32)
 
   const _currentCycle = (DATA.cycles || [])[DATA.currentCycleIndex || 0];
-  document.title = window.IS_COURSE_DEMO ? 'Course demo' : `${DATA.athlete.firstName} ${DATA.athlete.lastName}${_currentCycle ? ' — ' + _currentCycle.name : ''}`;
+  document.title = window.IS_COURSE_DEMO ? 'Course demo' : window.IS_FREE ? 'AA Free' : `${DATA.athlete.firstName} ${DATA.athlete.lastName}${_currentCycle ? ' — ' + _currentCycle.name : ''}`;
 
   // If an exercise was renamed since last time, bring its weights and notes onto
   // the new name — the storage key is the display name, so a rename orphans them
@@ -10775,7 +10779,7 @@ function openAccount(e) {
     ? (u13 ? '' : faceDoor('acct-photo', crewCanLike() ? 'Your photo' : 'Join the crew to add a photo')) + door('acct-page', 'Your page') + door('acct-game', 'Your game') + (u13 ? '' : door('acct-sees', 'What the crew sees'))
     : (crewOn() && !u13 ? door('acct-crew', 'What the crew sees') : '');
   const install = (!_isStandalone() && window.A2HS) ? door('acct-install', 'Install the app') : '';
-  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join('') || 'AA';
+  const initials = window.IS_FREE ? '' : name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join('') || 'AA';
   const out = (window.IS_DEMO || window.IS_PREVIEW) ? '' : `
     <div class="acct-out">
       ${waiting ? `<p class="acct-wait"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.2 4.4 4.4 0 0 0 7 18z"/></svg><span>${waiting === 1 ? 'A session report is' : waiting + ' session reports are'} still waiting for signal. It stays on this phone and goes when you sign in here again.</span></p>` : ''}
@@ -10784,7 +10788,7 @@ function openAccount(e) {
     </div>`;
   const hasLang = !!(window.AAI18N && AAI18N.beta);
   ov.querySelector('.readiness-modal').innerHTML = `
-    <div class="ac-head"><span class="ac-av" aria-hidden="true">${esc(initials)}</span>
+    <div class="ac-head"><span class="ac-av" aria-hidden="true">${initials ? esc(initials) : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/></svg>'}</span>
       <div class="ac-who"><div class="ac-k">Your account</div><h2 class="ac-name">${esc(name)}</h2><p class="ac-sub">${sub}</p></div></div>
     ${group('The app', `
       ${hasLang ? seg('Language', 'lang', `<button type="button" data-lang="en" aria-pressed="${!AAI18N.fa}">English</button><button type="button" data-lang="fa" lang="fa" aria-pressed="${AAI18N.fa}">فارسی</button>`) : ''}
@@ -31321,7 +31325,8 @@ function syncDarkToggle() {
   if (btn) {
     const a = (DATA && DATA.athlete) || {};
     const ini = ((a.firstName || '').trim().charAt(0) + (a.lastName || '').trim().charAt(0)).toUpperCase();
-    btn.textContent = ini || (ATHLETE_ID || 'A').charAt(0).toUpperCase();
+    if (window.IS_FREE && !ini) { btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/></svg>'; btn.setAttribute('aria-label', 'Account'); }
+    else btn.textContent = ini || (ATHLETE_ID || 'A').charAt(0).toUpperCase();
     crewAccountFace(btn);   // your face over your initials, once the crew has one
   }
   const dark = document.body.hasAttribute('data-dark');
@@ -33255,7 +33260,8 @@ function demoHistory() {
 async function loadHistory() {
   if (window.IS_DEMO) {
     // The free version: the visitor's own sessions first, the sample athlete's before them (the sample dates stay before this week, demoHistory()).
-    const rows = window.IS_FREE ? freeRows().concat(demoHistory()).sort((a, b) => (a.completed_on < b.completed_on ? 1 : a.completed_on > b.completed_on ? -1 : 0)) : demoHistory();
+    // A clean start (Amir, 2026-12-09): the free version holds only the visitor's own sessions, no sample past.
+    const rows = window.IS_FREE ? freeRows().sort((a, b) => (a.completed_on < b.completed_on ? 1 : a.completed_on > b.completed_on ? -1 : 0)) : demoHistory();
     HIST = histFromRows(rows); buildHistAlias(); paintAllLastTime(); fillRecordsFrom(HIST); return;
   }
   loadFiveWeeks();   // Your weeks (#122) reads the same sessions from the server's facts, so it refreshes whenever the history does

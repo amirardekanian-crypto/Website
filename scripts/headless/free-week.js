@@ -43,7 +43,13 @@ const row = (day, on) => ({ completed_on: on, day, readiness: 4, ready: null, se
     k = await kick(p);
     C.check('two days later it says Day 3 of 7', /Day 3 of 7/.test(String(k)), String(k));
     C.check('the demo bar says Free version, with Apply', await p.evaluate(() => { const b = document.getElementById('demo-banner'); return !b.hidden && /free version/i.test(b.innerText) && !!b.querySelector('a.demo-banner-cta[href="/form.html"]'); }));
+    C.check('a clean start: no sample history, no Day 1 tick, nothing done this week (a new visitor)', await p.evaluate(() => (HIST || []).length === 0 && weekDoneDays().size === 0 && !document.querySelector('.day-ov-card .done-tick')));
+    C.check('nameless: no Alex or Rivera on Home, the avatar is a glyph', await p.evaluate(() => !/Alex|Rivera/.test(document.getElementById('screen-home').innerText) && !!document.getElementById('global-account').querySelector('svg') && !/^AR$/.test(document.getElementById('global-account').textContent.trim())));
+    await p.setViewportSize({ width: 320, height: 700 }); await p.waitForTimeout(250);
+    C.check('the bar is short and whole at 320 px', await p.evaluate(() => { const t = document.querySelector('#demo-banner .demo-banner-text'); return t.scrollWidth <= t.clientWidth + 1 && /free version/i.test(t.innerText); }));
+    await p.setViewportSize({ width: 390, height: 844 });
     // 2. A session Done is saved on the phone, and nothing is written to the server
+    await p.evaluate(d => localStorage.setItem('aa.free.first', d), ago(1)); await reopen(p);
     await finishDay1(p);
     const r = await ownRows(p);
     C.check('a finished session is saved on the phone (own record, day 1, today)', r.length === 1 && r[0].day === 1 && r[0].completed_on === ymd(new Date()) && Array.isArray(r[0].log) && r[0].log.length > 0, JSON.stringify(r.map(x => [x.day, x.completed_on])));
