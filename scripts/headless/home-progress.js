@@ -100,7 +100,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     t.check('Home: order is the greeting, Next up, the week in one line, the other days, Amir\u2019s note, then Your day', /home-greeting-wrap.*home-offline.*home-unfinished-wrap.*home-next-wrap.*home-week-wrap.*home-sugg-wrap.*day-cards-wrap.*home-note-wrap.*home-today-wrap/.test(h.order), h.order);
 
     const g = await p.evaluate(() => {
-      const gh = [...APP_GUIDE].find(c => c.title === 'Getting around'), st = [...APP_GUIDE].find(c => c.title === 'How your programme is structured'), rec = [...APP_GUIDE].find(c => /Personal Records/.test(c.title));
+      const gh = [...APP_GUIDE].find(c => c.title === 'Getting around'), st = [...APP_GUIDE].find(c => c.title === 'How your programme is structured'), rec = [...APP_GUIDE].find(c => /Personal records/i.test(c.title));
       const labels = (gh.body.match(/<li><strong>([^<]+)<\/strong>/g) || []).map(s => s.replace(/<[^>]+>/g, ''));
       return { labels, game: /<strong>Game Plan<\/strong> —/.test(gh.body), progress: /Progress<\/strong> is how it is going/.test(gh.body), home: /Home<\/strong> is your week/.test(gh.body),
         struct: /Game Plan<\/strong> explains/.test(st.body), structOk: /on <strong>Progress<\/strong>, in the Game Plan/.test(st.body) && /Tap <strong>Why this cycle matters<\/strong> for the rest of the note and <strong>Expected outcomes<\/strong>/.test(st.body), rec: /Open <strong>Progress<\/strong>/.test(rec.body) };

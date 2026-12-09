@@ -244,7 +244,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     await ready(p);
     await p.evaluate(() => openPlayer('me')); await on(p, 'screen-crewplayer'); await H.until(p, () => document.querySelectorAll('#crewplayer-body .pl-ch').length > 0);
     const rows = await p.evaluate(() => [...document.querySelectorAll('#crewplayer-body .pl-ch')].map(r => { const w = r.closest('.pl-chw'); return r.querySelector('.t').textContent + ':' + (w && w.querySelector('.ib-act') ? 'back' : 'none'); }));
-    C.check('your own page: Cheer back on a crew member\'s cheer, none on one you cheered today, none on Amir\'s', rows.join() === 'Reza K.:back,Mina S.:none,Coach:none', rows.join());
+    C.check('your own page: Cheer back on a crew member\'s cheer, none on one you cheered today, none on Amir\'s', rows.join() === 'Reza K.:back,Mina S.:none,Amir:none', rows.join());
     await p.evaluate(() => document.querySelector('#crewplayer-body .pl-chw .ib-act').click()); await called(p, 'crew_cheer'); await H.until(p, () => !document.querySelector('#crewplayer-body .pl-chw .ib-act'));
     const cc = await calls(p, 'crew_cheer');
     C.check('…the button sends the cheer and goes once it has', cc.length === 1 && cc[0].p_subject === CK.reza && !(await p.$('#crewplayer-body .pl-chw .ib-act')), JSON.stringify(cc));

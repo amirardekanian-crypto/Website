@@ -351,8 +351,8 @@ async function trainingBase(browser, C) {
     await netQuiet(p);
     // No career: the ring's middle falls back to the day's own count, which is the one thing it can always say.
     const off = await p.evaluate(() => ({ kick: (document.querySelector('#home-overview .today-mid span') || {}).textContent, mid: (document.querySelector('#home-overview .today-mid b') || {}).textContent }));
-    C.check('copy: the switch off on the server takes the level and the copy away, and the ring counts the day instead',
-      (await row(p)) === null && off.kick === 'Done' && /^\d\/5$/.test(off.mid || '')
+    C.check('copy: the switch off on the server takes the level and the copy away, and the ring centre stays empty (the headline counts the day, 2026-12-09)',
+      (await row(p)) === null && !off.kick && !/\d\/5/.test(off.mid || '')
       && !(await p.evaluate(id => localStorage.getItem(id + '_careercache'), H.ID)), JSON.stringify([off, await row(p)]));
     await ctx.close();
   }
@@ -362,7 +362,7 @@ async function trainingBase(browser, C) {
     const { ctx, p } = await openP(browser, { stub: { stall: { get_profile: true } }, facts: HOLD_FACTS, hist: ONE_DONE });
     await H.until(p, () => /3 weeks in a row$/.test((document.getElementById('home-week-run') || {}).textContent || ''), 5000);
     const h = await p.evaluate(() => ({ week: (document.getElementById('home-week-sum') || {}).textContent + ' · ' + ((document.getElementById('home-week-run') || {}).textContent || ''), kick: (document.querySelector('#home-overview .today-mid span') || {}).textContent }));
-    C.check('no level yet (no answer, no copy): the run shows beside the week and the ring counts the day', (await row(p)) === null && / · 3 weeks in a row$/.test(h.week || '') && h.kick === 'Done', JSON.stringify(h));
+    C.check('no level yet (no answer, no copy): the run shows beside the week and the ring has no level', (await row(p)) === null && / · 3 weeks in a row$/.test(h.week || '') && !h.kick, JSON.stringify(h));
     await p.evaluate(() => { window.__STUB.stall = {}; _careerBusy = false; refreshCareer(); });   // the stalled call given up, as its 10 s _withTimeout() does in the app
     await waitRow(p);
     C.check('…and the level lands in the ring once the profile arrives, with the run still beside the week',
