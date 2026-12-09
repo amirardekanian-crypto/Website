@@ -48,7 +48,7 @@
   const ASPECT = 0.46;      // the court's width over its length: a doubles tennis court, close to padel's 0.5
   const C = {
     deep: '#12131A', court: '#1E2030', line: 'rgba(255,255,255,.30)', lineHi: 'rgba(255,255,255,.72)', net: 'rgba(255,255,255,.55)',
-    ball: '#FFFFFF', seam: 'rgba(30,32,48,.5)', amir: '#C7552F', amirRim: '#E06B43', mint: '#9EA4FF',
+    ball: '#FFFFFF', seam: 'rgba(30,32,48,.5)', amir: '#FF7EB3', amirRim: '#D92476', mint: '#9EA4FF',
   };
 
   // `need` is the rest a round needs, in seconds: the 99th-percentile length of a clean round plus 1 s (left() rounds up).
@@ -108,7 +108,7 @@
       .ss-clock { grid-column: 2; justify-self: center; display: inline-flex; align-items: baseline; gap: 8px; padding: 6px 14px; border-radius: 999px; white-space: nowrap;
         background: rgba(0,0,0,.32); color: #fff; font: 700 12px/1 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; }
       .ss-clock b { font: 900 26px/1 ${COND}; letter-spacing: 0; font-variant-numeric: tabular-nums; }
-      .ss-clock.low { background: #C2512C; animation: ssPulse 1s ease-in-out infinite; }
+      .ss-clock.low { background: #D92476; animation: ssPulse 1s ease-in-out infinite; }
       @keyframes ssPulse { 50% { transform: scale(1.06); } }
       .ss-x { grid-column: 3; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
         color: #fff; background: rgba(0,0,0,.32); font: 500 20px/1 'Barlow', sans-serif; }
@@ -121,7 +121,7 @@
       .ss-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       .ss-dots i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.5); }
       .ss-dots i.ok { background: #fff; box-shadow: none; }
-      .ss-dots i.bad { background: #C2512C; box-shadow: none; }
+      .ss-dots i.bad { background: #D92476; box-shadow: none; }
       .ss-fb { position: absolute; left: 50%; top: 30%; z-index: 2; width: calc(100% - 32px); transform: translate(-50%, -50%); text-align: center; pointer-events: none; color: #fff; }
       .ss-fb b { display: block; font: 900 64px/1 ${COND}; letter-spacing: -1px; font-variant-numeric: tabular-nums; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
       .ss-fb b.word { font-size: 44px; letter-spacing: 0; text-transform: uppercase; }
@@ -129,7 +129,7 @@
       .ss-fb span { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 7px 12px; border-radius: 999px;
         background: rgba(0,0,0,.38); font: 600 15px/1.25 'Barlow', sans-serif; }
       .ss-fb span::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: ${C.mint}; }
-      .ss-fb.bad span::before { background: #E06B43; }
+      .ss-fb.bad span::before { background: #FFA552; }
       /* centred in the space under the clock (--ss-top and --ss-bot are measured by sizeCourt(), safe areas included) */
       .ss-card { position: absolute; left: 50%; z-index: 3; transform: translate(-50%, -50%); width: min(320px, calc(100% - 32px));
         top: calc(var(--ss-top, 66px) + (100% - var(--ss-top, 66px) - var(--ss-bot, 14px)) / 2);

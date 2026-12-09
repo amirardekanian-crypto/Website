@@ -430,8 +430,8 @@ var _aaT = function (s) { return (window.AAI18N && window.AAI18N.t) ? window.AAI
   // Kits. The ball is white.
   CD.KIT = {
     you: { shirt: '#F4EFE6', shirtDark: '#D5CBBB', shorts: '#0E4A36', skin: '#C68E68', hair: '#2A1E17', shoe: '#FFFFFF',
-      band: '#C7552F', frame: '#1C1C1C', throat: '#C7552F' },
-    amir: { shirt: '#0E4A36', shirtDark: '#082F22', shorts: '#F4EFE6', skin: '#B27B56', hair: '#1E1612', shoe: '#FFFFFF',
+      band: '#FF7EB3', frame: '#1C1C1C', throat: '#FF7EB3' },
+    amir: { shirt: '#7C83FF', shirtDark: '#5B5BFF', shorts: '#F4EFE6', skin: '#B27B56', hair: '#1E1612', shoe: '#FFFFFF',
       cap: '#F4EFE6', frame: '#1C1C1C', throat: '#6DBE95' }
   };
   CD.CROWD = ['#F4EFE6', '#E4DDD1', '#C9C0B2', '#9C9488', '#6B6B6B', '#3A3A3A', '#0E4A36', '#1B7254', '#6DBE95',
@@ -2278,7 +2278,7 @@ var _aaT = function (s) { return (window.AAI18N && window.AAI18N.t) ? window.AAI
       x.font = 'italic 700 ' + Math.round(q.size * sc) + 'px ' + FD;
       const ty = p[1] - k * q.rise;
       x.globalAlpha = a;
-      x.lineWidth = 4; x.strokeStyle = q.clay ? 'rgba(199,85,47,.95)' : 'rgba(6,30,22,.75)';
+      x.lineWidth = 4; x.strokeStyle = q.clay ? 'rgba(217,36,118,.95)' : 'rgba(6,30,22,.75)';
       x.strokeText(_aaT(q.text), p[0], ty);
       x.fillStyle = '#FBF8F2';
       x.fillText(_aaT(q.text), p[0], ty);
@@ -2329,7 +2329,7 @@ var _aaT = function (s) { return (window.AAI18N && window.AAI18N.t) ? window.AAI
     if (age > 0.75) {
       const v = _aaT(mc.inn ? 'IN' : 'OUT');
       x.font = 'italic 700 30px ' + FD;
-      x.lineWidth = 5; x.strokeStyle = mc.inn ? 'rgba(14,74,54,.95)' : 'rgba(199,85,47,.95)';
+      x.lineWidth = 5; x.strokeStyle = mc.inn ? 'rgba(14,74,54,.95)' : 'rgba(217,36,118,.95)';
       x.strokeText(v, cx, cy + R + 22);
       x.fillStyle = '#FBF8F2';
       x.fillText(v, cx, cy + R + 22);
@@ -2639,7 +2639,7 @@ var _aaT = function (s) { return (window.AAI18N && window.AAI18N.t) ? window.AAI
 
   const CSS = `
 .cd-root{--cd-ink:#F4EFE6;--cd-dim:rgba(244,239,230,.74);--cd-faint:rgba(244,239,230,.16);--cd-glass:rgba(12,13,17,.8);
---cd-card:rgba(12,13,17,.95);--cd-clay:#C7552F;--cd-clay-hi:#E06B43;--cd-mint:#9EA4FF;--cd-green:#1E2030;
+--cd-card:rgba(12,13,17,.95);--cd-clay:#D92476;--cd-clay-hi:#FFA552;--cd-mint:#9EA4FF;--cd-green:#1E2030;
 --cd-fd:'Barlow Condensed','Arial Narrow',sans-serif;--cd-fb:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
 position:relative;overflow:hidden;background:#0C0D11;color:var(--cd-ink);font-family:var(--cd-fb);
 -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;outline:none}
@@ -2667,7 +2667,7 @@ background:var(--cd-glass);border:1px solid var(--cd-faint);-webkit-backdrop-fil
 .cd-rest{height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--cd-faint);background:var(--cd-glass);display:flex;flex-direction:column;justify-content:center;align-items:flex-end}
 .cd-rest-l{font:600 12px/1 var(--cd-fb);letter-spacing:.08em;text-transform:uppercase;color:var(--cd-dim)}
 .cd-rest-t{font:700 18px/1.05 var(--cd-fd);font-variant-numeric:tabular-nums}
-.cd-rest.warn{border-color:var(--cd-clay);background:rgba(199,85,47,.9)}
+.cd-rest.warn{border-color:var(--cd-clay);background:rgba(217,36,118,.9)}
 .cd-rest.warn .cd-rest-l{color:var(--cd-ink)}
 .cd-speed{position:absolute;right:10px;top:58px;padding:5px 9px;border-radius:8px;background:var(--cd-glass);border:1px solid var(--cd-faint);
 display:flex;gap:6px;align-items:baseline;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s}

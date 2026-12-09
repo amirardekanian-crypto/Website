@@ -5,7 +5,7 @@ var _aaT = function (s) { return (window.AAI18N && window.AAI18N.t) ? window.AAI
 // your racket is the bottom one, Amir's is the top one, and a point is the ball through the gap in the other end's wall.
 //
 // What makes it a rest game, not just a game (PROGRAM-APP.md → *Off the Glass*):
-//   · The rest clock is always on screen, turns clay in the last 10 s, and the game stops the moment the rest ends
+//   · The rest clock is always on screen, turns orange in the last 10 s, and the game stops the moment the rest ends
 //     (program.html calls Rally.timeUp() from timerDone(), then closeTimer() closes both). It never runs past a rest.
 //   · Full time (2026-10-18): ONE match a session, first to 15, that waits between rests. The match belongs to the session, not the
 //     rest: it lives in a variable of this file (memory only, a reload starts fresh), and opening the game again for the same session
@@ -52,7 +52,7 @@ var _aaT = function (s) { return (window.AAI18N && window.AAI18N.t) ? window.AAI
   const BANK_REACH = 0.75;
   const C = {
     court: '#1E2030', courtDeep: '#12131A', line: 'rgba(255,255,255,.28)', glass: 'rgba(190,196,255,.55)',
-    you: '#FFFFFF', youHole: '#17171C', amir: '#C7552F', amirHole: '#8E3A1E', ball: '#FFFFFF', clay: '#E06B43', mint: '#9EA4FF',
+    you: '#FFFFFF', youHole: '#17171C', amir: '#FF7EB3', amirHole: '#D92476', ball: '#FFFFFF', clay: '#FFA552', mint: '#9EA4FF',
   };
   const STORE = 'rally_stats';
 
