@@ -193,7 +193,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=92"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=93"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -3100,20 +3100,20 @@
 
   /* Start: the bar, before the session, is one big black button (the one big black block on the page); its clock and its label come back as the
      slim bar (after Start) and the finished bar (after Done), which keep their own look below. */
-  #day-view .session-timer:not(.slim):not(.finished) { display: block; margin: 16px var(--g) 0; padding: 0; background: none; color: var(--ink); }
-  #day-view .session-timer:not(.slim):not(.finished) .session-timer-body { display: none; }
-  #day-view .session-timer:not(.slim) .session-timer-actions { margin: 0; }
-  #day-view .session-timer:not(.slim):not(.finished) .session-timer-btn { flex: 1 1 0; min-height: 56px; border-radius: 999px; background: var(--act); color: var(--act-on);
+  :is(#day-view, #screen-workout) .session-timer:not(.slim):not(.finished) { display: block; margin: 16px var(--g) 0; padding: 0; background: none; color: var(--ink); }
+  :is(#day-view, #screen-workout) .session-timer:not(.slim):not(.finished) .session-timer-body { display: none; }
+  :is(#day-view, #screen-workout) .session-timer:not(.slim) .session-timer-actions { margin: 0; }
+  :is(#day-view, #screen-workout) .session-timer:not(.slim):not(.finished) .session-timer-btn { flex: 1 1 0; min-height: 56px; border-radius: 999px; background: var(--act); color: var(--act-on);
     box-shadow: none; font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
-  #day-view .session-timer:not(.slim):not(.finished) .stb-g { color: var(--act-on); }
-  #day-view .session-timer:not(.slim):not(.finished) .session-timer-reset:not([hidden]) { min-height: 56px; border-radius: 999px; background: var(--row); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--box); }
-  #day-view .session-timer:not(.slim):not(.finished) .session-timer-reset.armed { background: var(--danger); color: var(--on-danger); box-shadow: none; }
-  #day-view .session-timer:not(.slim):not(.finished) button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  #day-view .session-timer:not(.slim):not(.finished) .session-timer-week { margin: 12px 0 0; padding: 0; border: 0; background: none; color: var(--grey); }
-  #day-view .session-timer:not(.slim):not(.finished) .session-timer-week .stw-k { color: var(--grey); }
-  #day-view .session-timer:not(.slim):not(.finished) .session-timer-week i { color: var(--ring); }
-  #day-view .session-timer:not(.slim):not(.finished) .session-timer-week em { color: var(--look-ink); }
-  #day-view .session-timer.finished { margin: 16px var(--g) 0; border-radius: 20px; }
+  :is(#day-view, #screen-workout) .session-timer:not(.slim):not(.finished) .stb-g { color: var(--act-on); }
+  :is(#day-view, #screen-workout) .session-timer:not(.slim):not(.finished) .session-timer-reset:not([hidden]) { min-height: 56px; border-radius: 999px; background: var(--row); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--box); }
+  :is(#day-view, #screen-workout) .session-timer:not(.slim):not(.finished) .session-timer-reset.armed { background: var(--danger); color: var(--on-danger); box-shadow: none; }
+  :is(#day-view, #screen-workout) .session-timer:not(.slim):not(.finished) button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  :is(#day-view, #screen-workout) .session-timer:not(.slim):not(.finished) .session-timer-week { margin: 12px 0 0; padding: 0; border: 0; background: none; color: var(--grey); }
+  :is(#day-view, #screen-workout) .session-timer:not(.slim):not(.finished) .session-timer-week .stw-k { color: var(--grey); }
+  :is(#day-view, #screen-workout) .session-timer:not(.slim):not(.finished) .session-timer-week i { color: var(--ring); }
+  :is(#day-view, #screen-workout) .session-timer:not(.slim):not(.finished) .session-timer-week em { color: var(--look-ink); }
+  :is(#day-view, #screen-workout) .session-timer.finished { margin: 16px var(--g) 0; border-radius: 20px; }
 
   /* The switch and "Something wrong?" under Start; both go once the session has started (the same two live under ⋯ on the slim bar). */
   #day-view .dv-aux { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px var(--g) 0; }
@@ -3213,39 +3213,39 @@
      limits with only their numbers in light clay. Reset joins the row when sets were logged without the clock. After
      Done it says "Session duration" and the clock, nothing else. The first .session-timer-btn is Start/Pause, always
      (renderTimer()). Grid areas place everything, so the DOM order (the limits row last) never matters. */
-  :where(#day-view) .session-timer { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  :where(#day-view, #screen-workout) .session-timer { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "label time" "acts acts" "week week"; align-items: center; column-gap: 12px;
     margin: 0; padding: 16px var(--g) 20px; border-top: 0; background: var(--foot); color: #fff; }
-  :where(#day-view) .session-timer-more, :where(#day-view) .stb-prog { display: none; }
-  :where(#day-view) .session-timer-body { display: contents; }
-  :where(#day-view) .session-timer-label { grid-area: label; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  :where(#day-view, #screen-workout) .session-timer-more, :where(#day-view, #screen-workout) .stb-prog { display: none; }
+  :where(#day-view, #screen-workout) .session-timer-body { display: contents; }
+  :where(#day-view, #screen-workout) .session-timer-label { grid-area: label; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     font: 400 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.6px; text-transform: uppercase; color: rgba(255,255,255,.72); }
-  :where(#day-view) .session-timer-time { grid-area: time; white-space: nowrap; color: #fff;
+  :where(#day-view, #screen-workout) .session-timer-time { grid-area: time; white-space: nowrap; color: #fff;
     font: 700 32px/1 'Space Mono', monospace; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }   /* display: the session clock, its box 32 px tall */
-  :where(#day-view) .session-timer-actions { grid-area: acts; display: flex; gap: 10px; min-width: 0; margin-top: 16px; }
-  :where(#day-view) .session-timer.finished .session-timer-actions { display: none; }
+  :where(#day-view, #screen-workout) .session-timer-actions { grid-area: acts; display: flex; gap: 10px; min-width: 0; margin-top: 16px; }
+  :where(#day-view, #screen-workout) .session-timer.finished .session-timer-actions { display: none; }
   /* Start: beats the ONE PRIMARY BUTTON rule by weight (two classes, later) */
-  :where(#day-view) .session-timer .session-timer-btn { flex: 1.3 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center;
+  :where(#day-view, #screen-workout) .session-timer .session-timer-btn { flex: 1.3 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center;
     gap: 8px; min-height: 52px; padding: 0 14px; border: 0; border-radius: 8px; cursor: pointer; white-space: nowrap; color: #fff;
     background: var(--tile-on-green); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), 0 10px 22px -10px rgba(0,0,0,.6);
     font: 700 var(--fs-lead)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; transition: transform 0.1s; }
-  :where(#day-view) .session-timer .session-timer-btn:active { transform: scale(0.97); }
-  :where(#day-view) .session-timer button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  :where(#day-view, #screen-workout) .session-timer .session-timer-btn:active { transform: scale(0.97); }
+  :where(#day-view, #screen-workout) .session-timer button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   /* ▶ and the pause mark, drawn in mint: the glyphs (setTimerBtn()) render as colour emoji on some phones. The word stays text. */
-  :where(#day-view) .session-timer .stb-g { position: relative; flex: none; display: inline-block; width: 10px; height: 12px; overflow: hidden;
+  :where(#day-view, #screen-workout) .session-timer .stb-g { position: relative; flex: none; display: inline-block; width: 10px; height: 12px; overflow: hidden;
     text-indent: 40px; white-space: nowrap; }
-  :where(#day-view) .session-timer .stb-g { color: var(--mint); }
-  :where(#day-view) .session-timer .stb-g .play-mk { position: absolute; left: 0; top: 0; display: block; text-indent: 0; }
-  :where(#day-view) .session-timer [data-sym="pause"] .stb-g::before { content: ''; position: absolute; left: 1px; top: 1px; width: 3px; height: 10px; border-radius: 1px;
+  :where(#day-view, #screen-workout) .session-timer .stb-g { color: var(--mint); }
+  :where(#day-view, #screen-workout) .session-timer .stb-g .play-mk { position: absolute; left: 0; top: 0; display: block; text-indent: 0; }
+  :where(#day-view, #screen-workout) .session-timer [data-sym="pause"] .stb-g::before { content: ''; position: absolute; left: 1px; top: 1px; width: 3px; height: 10px; border-radius: 1px;
     background: var(--k-hab-f); box-shadow: 5px 0 0 var(--k-hab-f); }
   /* The week's limits (weekLimitsHTML()): "THIS WEEK  MAX RPE 7 · 1 SET FEWER", the numbers in light clay (they ask the
      athlete to hold back; #E06B43 reads on the green). It flows as text and wraps at a word. */
-  :where(#day-view) .session-timer-week { grid-area: week; display: block; margin: 16px 0 0; padding: 13px 0 0; border-top: 1px solid rgba(255,255,255,.10);
+  :where(#day-view, #screen-workout) .session-timer-week { grid-area: week; display: block; margin: 16px 0 0; padding: 13px 0 0; border-top: 1px solid rgba(255,255,255,.10);
     font: 700 var(--fs-label)/1.3 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; color: #fff; }
-  :where(#day-view) .session-timer-week .stw-k { margin-right: 10px; font: inherit; font-weight: 400; letter-spacing: inherit; color: rgba(255,255,255,.62); }
-  :where(#day-view) .session-timer-week b { font-weight: 700; white-space: nowrap; }
-  :where(#day-view) .session-timer-week em { color: var(--clay-on-green); }
-  :where(#day-view) .session-timer-week i { margin: 0 8px 0 0; color: rgba(255,255,255,.4); }   /* the space before it is the markup's */
+  :where(#day-view, #screen-workout) .session-timer-week .stw-k { margin-right: 10px; font: inherit; font-weight: 400; letter-spacing: inherit; color: rgba(255,255,255,.62); }
+  :where(#day-view, #screen-workout) .session-timer-week b { font-weight: 700; white-space: nowrap; }
+  :where(#day-view, #screen-workout) .session-timer-week em { color: var(--clay-on-green); }
+  :where(#day-view, #screen-workout) .session-timer-week i { margin: 0 8px 0 0; color: rgba(255,255,255,.4); }   /* the space before it is the markup's */
   .session-timer-week em { font-style: normal; }   /* the numbers' wrapper, wherever the row is drawn (Guided too) */
 
   /* THE BAR DURING A SESSION (redesign stage 3b; Amir's pick "b", drawing during-bar.png): a black pill at the foot of the screen, where the tab
@@ -3253,68 +3253,68 @@
      While a rest is folded into it (minimiseTimer()) the clock is the rest's countdown and a tap opens the rest sheet again. ⋯ opens a small
      sheet over the bar (.stb-menu): Pause, One set at a time, Ask Amir, a line, then Stop here and Reset apart in red. The week's limits ride as
      one small chip above the bar. Before Start and after Done none of this shows (the day page draws those). */
-  :where(#day-view) .stb-sets, :where(#day-view) .stb-rest, :where(#day-view) .stb-menu, :where(#day-view) .stb-rest-clock { display: none; }
-  :where(#day-view) .session-timer.slim { position: fixed; z-index: 40; left: calc(var(--app-gutter, 0px) + 12px); right: calc(var(--app-gutter, 0px) + 12px);
+  :where(#day-view, #screen-workout) .stb-sets, :where(#day-view, #screen-workout) .stb-rest, :where(#day-view, #screen-workout) .stb-menu, :where(#day-view, #screen-workout) .stb-rest-clock { display: none; }
+  :where(#day-view, #screen-workout) .session-timer.slim { position: fixed; z-index: 40; left: calc(var(--app-gutter, 0px) + 12px); right: calc(var(--app-gutter, 0px) + 12px);
     bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "time sets acts more";
     align-items: center; column-gap: 12px; min-height: 64px; margin: 0; padding: 10px 10px 10px 20px; border-radius: 32px; background: var(--bar); color: #fff;
     box-shadow: 0 14px 30px -10px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.07); }
-  :where(#day-view) .session-timer.slim .session-timer-label { display: none; }
-  :where(#day-view) .session-timer.slim .session-timer-time, :where(#day-view) .session-timer.slim .stb-rest-clock { grid-area: time; font: 700 var(--fs-head)/1 'Barlow Condensed', sans-serif;
+  :where(#day-view, #screen-workout) .session-timer.slim .session-timer-label { display: none; }
+  :where(#day-view, #screen-workout) .session-timer.slim .session-timer-time, :where(#day-view, #screen-workout) .session-timer.slim .stb-rest-clock { grid-area: time; font: 700 var(--fs-head)/1 'Barlow Condensed', sans-serif;
     letter-spacing: 0; font-variant-numeric: tabular-nums; color: #fff; }   /* display: the session clock */
-  :where(#day-view) .session-timer.slim.long .session-timer-time { font-size: var(--fs-title); }
-  :where(#day-view) .session-timer.slim .stb-rest-clock { flex-direction: column; align-items: flex-start; gap: 4px; padding: 0; border: 0; background: none; cursor: pointer; }
-  :where(#day-view) .session-timer.slim.resting .session-timer-time { display: none; }
-  :where(#day-view) .session-timer.slim.resting .stb-rest-clock:not([hidden]) { display: flex; }
-  :where(#day-view) .stb-rest-clock .src-k { font: 600 var(--fs-label)/1 'Barlow', sans-serif; color: var(--mint); }
-  :where(#day-view) .stb-rest-clock .src-t { font: inherit; }
-  :where(#day-view) .stb-rest-clock.warn .src-t { color: var(--clay-on-green); }
-  :where(#day-view) .session-timer.slim .stb-sets { grid-area: sets; display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; }
-  :where(#day-view) .stb-sets-t { font: 700 var(--fs-body)/1.1 'Barlow', sans-serif; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  :where(#day-view) .session-timer.slim .stb-prog { display: block; position: static; height: 4px; border-radius: 2px; overflow: hidden; background: rgba(255,255,255,.2); pointer-events: none; }
-  :where(#day-view) .stb-prog i { display: block; width: 0; height: 100%; border-radius: 2px; background: var(--k-str-f); transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
-  :where(#day-view) .session-timer.slim .session-timer-actions { grid-area: acts; display: flex; gap: 8px; margin: 0; }
-  :where(#day-view) .session-timer.slim :is(.session-timer-btn, .stb-rest, .session-timer-more) { position: relative; display: inline-flex; align-items: center; justify-content: center;
+  :where(#day-view, #screen-workout) .session-timer.slim.long .session-timer-time { font-size: var(--fs-title); }
+  :where(#day-view, #screen-workout) .session-timer.slim .stb-rest-clock { flex-direction: column; align-items: flex-start; gap: 4px; padding: 0; border: 0; background: none; cursor: pointer; }
+  :where(#day-view, #screen-workout) .session-timer.slim.resting .session-timer-time { display: none; }
+  :where(#day-view, #screen-workout) .session-timer.slim.resting .stb-rest-clock:not([hidden]) { display: flex; }
+  :where(#day-view, #screen-workout) .stb-rest-clock .src-k { font: 600 var(--fs-label)/1 'Barlow', sans-serif; color: var(--mint); }
+  :where(#day-view, #screen-workout) .stb-rest-clock .src-t { font: inherit; }
+  :where(#day-view, #screen-workout) .stb-rest-clock.warn .src-t { color: var(--clay-on-green); }
+  :where(#day-view, #screen-workout) .session-timer.slim .stb-sets { grid-area: sets; display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; }
+  :where(#day-view, #screen-workout) .stb-sets-t { font: 700 var(--fs-body)/1.1 'Barlow', sans-serif; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :where(#day-view, #screen-workout) .session-timer.slim .stb-prog { display: block; position: static; height: 4px; border-radius: 2px; overflow: hidden; background: rgba(255,255,255,.2); pointer-events: none; }
+  :where(#day-view, #screen-workout) .stb-prog i { display: block; width: 0; height: 100%; border-radius: 2px; background: var(--k-str-f); transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+  :where(#day-view, #screen-workout) .session-timer.slim .session-timer-actions { grid-area: acts; display: flex; gap: 8px; margin: 0; }
+  :where(#day-view, #screen-workout) .session-timer.slim :is(.session-timer-btn, .stb-rest, .session-timer-more) { position: relative; display: inline-flex; align-items: center; justify-content: center;
     flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: #fff; background: rgba(255,255,255,.14); box-shadow: none; }
-  :where(#day-view) .session-timer.slim .session-timer-more { grid-area: more; }
-  :where(#day-view) .session-timer.slim .stb-rest { display: inline-flex; }
-  :where(#day-view) .session-timer.slim :is(.session-timer-btn, .stb-rest, .session-timer-more):active { transform: scale(.94); }
-  :where(#day-view) .session-timer.slim :is(.session-timer-btn, .stb-rest, .session-timer-more):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  :where(#day-view) .session-timer.slim.open .session-timer-more, :where(#day-view) .session-timer.slim.resting .stb-rest { background: rgba(255,255,255,.28); }
-  :where(#day-view) .session-timer.slim .stb-rest svg, :where(#day-view) .session-timer.slim .session-timer-more svg { width: 22px; height: 22px; }
-  :where(#day-view) .session-timer.slim .session-timer-btn .stb-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  :where(#day-view) .session-timer.slim .session-timer-btn .stb-g { width: 14px; height: 16px; color: #fff; }
-  :where(#day-view) .session-timer.slim .session-timer-btn[data-sym="pause"] .stb-g::before { left: 1px; top: 0; width: 4px; height: 16px; background: #fff; box-shadow: 7px 0 0 #fff; }
-  :where(#day-view) .session-timer.slim .session-timer-btn .stb-g .play-mk { left: 1px; top: 2px; }
+  :where(#day-view, #screen-workout) .session-timer.slim .session-timer-more { grid-area: more; }
+  :where(#day-view, #screen-workout) .session-timer.slim .stb-rest { display: inline-flex; }
+  :where(#day-view, #screen-workout) .session-timer.slim :is(.session-timer-btn, .stb-rest, .session-timer-more):active { transform: scale(.94); }
+  :where(#day-view, #screen-workout) .session-timer.slim :is(.session-timer-btn, .stb-rest, .session-timer-more):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  :where(#day-view, #screen-workout) .session-timer.slim.open .session-timer-more, :where(#day-view, #screen-workout) .session-timer.slim.resting .stb-rest { background: rgba(255,255,255,.28); }
+  :where(#day-view, #screen-workout) .session-timer.slim .stb-rest svg, :where(#day-view, #screen-workout) .session-timer.slim .session-timer-more svg { width: 22px; height: 22px; }
+  :where(#day-view, #screen-workout) .session-timer.slim .session-timer-btn .stb-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  :where(#day-view, #screen-workout) .session-timer.slim .session-timer-btn .stb-g { width: 14px; height: 16px; color: #fff; }
+  :where(#day-view, #screen-workout) .session-timer.slim .session-timer-btn[data-sym="pause"] .stb-g::before { left: 1px; top: 0; width: 4px; height: 16px; background: #fff; box-shadow: 7px 0 0 #fff; }
+  :where(#day-view, #screen-workout) .session-timer.slim .session-timer-btn .stb-g .play-mk { left: 1px; top: 2px; }
   /* the week's limits: one small chip over the bar (the numbers in the light orange that reads on black) */
-  :where(#day-view) .session-timer.slim .session-timer-week { position: absolute; inset-inline: 0; bottom: calc(100% + 8px); margin: 0; padding: 8px 16px; border: 0; border-radius: 16px; background: var(--bar);
+  :where(#day-view, #screen-workout) .session-timer.slim .session-timer-week { position: absolute; inset-inline: 0; bottom: calc(100% + 8px); margin: 0; padding: 8px 16px; border: 0; border-radius: 16px; background: var(--bar);
     box-shadow: 0 8px 20px -8px rgba(0,0,0,.5); font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: #fff; }
-  :where(#day-view) .session-timer.slim .session-timer-week .stw-k { margin-inline-end: 8px; font: inherit; font-weight: 400; letter-spacing: 0; text-transform: none; color: rgba(255,255,255,.7); }
-  :where(#day-view) .session-timer.slim.open .session-timer-week { display: none; }
+  :where(#day-view, #screen-workout) .session-timer.slim .session-timer-week .stw-k { margin-inline-end: 8px; font: inherit; font-weight: 400; letter-spacing: 0; text-transform: none; color: rgba(255,255,255,.7); }
+  :where(#day-view, #screen-workout) .session-timer.slim.open .session-timer-week { display: none; }
   /* ⋯: the small sheet over the bar */
-  :where(#day-view) .session-timer.slim.open .stb-menu { display: block; }
-  :where(#day-view) .stb-menu { position: absolute; inset-inline-end: 0; bottom: calc(100% + 10px); width: min(320px, calc(100vw - 48px)); padding: 8px 0; border-radius: 24px;
+  :where(#day-view, #screen-workout) .session-timer.slim.open .stb-menu { display: block; }
+  :where(#day-view, #screen-workout) .stb-menu { position: absolute; inset-inline-end: 0; bottom: calc(100% + 10px); width: min(320px, calc(100vw - 48px)); padding: 8px 0; border-radius: 24px;
     background: var(--row); color: var(--ink); box-shadow: 0 18px 44px -10px rgba(0,0,0,.4), 0 0 0 1px var(--hair); }
-  #day-view .stb-menu .stbm-i { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; margin: 0; padding: 8px 20px; border: 0; border-radius: 0; background: none; cursor: pointer;
+  :is(#day-view, #screen-workout) .stb-menu .stbm-i { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; margin: 0; padding: 8px 20px; border: 0; border-radius: 0; background: none; cursor: pointer;
     color: var(--ink); text-align: start; text-decoration: none; font: 600 var(--fs-body)/1.25 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
-  #day-view .stb-menu .stbm-i[hidden] { display: none; }
-  #day-view .stb-menu .stbm-i:active { background: var(--tint); }
-  #day-view .stb-menu .stbm-i:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-  #day-view .stb-menu .stbm-i svg { flex: none; width: 18px; height: 18px; }
-  #day-view .stb-menu .stbm-pause .i-pl, #day-view .stb-menu .stbm-pause.is-play .i-ps { display: none; }
-  #day-view .stb-menu .stbm-pause.is-play .i-pl { display: block; }
-  #day-view .stb-menu .sta-txt { min-width: 0; overflow-wrap: anywhere; }
-  #day-view .stb-menu .stbm-line { display: block; height: 1px; margin: 6px 20px; background: var(--hair); }
-  #day-view .stb-menu .stbm-red { color: var(--danger); }
-  #day-view .stb-menu .stbm-red.armed { background: var(--danger); color: var(--on-danger); }
+  :is(#day-view, #screen-workout) .stb-menu .stbm-i[hidden] { display: none; }
+  :is(#day-view, #screen-workout) .stb-menu .stbm-i:active { background: var(--tint); }
+  :is(#day-view, #screen-workout) .stb-menu .stbm-i:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  :is(#day-view, #screen-workout) .stb-menu .stbm-i svg { flex: none; width: 18px; height: 18px; }
+  :is(#day-view, #screen-workout) .stb-menu .stbm-pause .i-pl, :is(#day-view, #screen-workout) .stb-menu .stbm-pause.is-play .i-ps { display: none; }
+  :is(#day-view, #screen-workout) .stb-menu .stbm-pause.is-play .i-pl { display: block; }
+  :is(#day-view, #screen-workout) .stb-menu .sta-txt { min-width: 0; overflow-wrap: anywhere; }
+  :is(#day-view, #screen-workout) .stb-menu .stbm-line { display: block; height: 1px; margin: 6px 20px; background: var(--hair); }
+  :is(#day-view, #screen-workout) .stb-menu .stbm-red { color: var(--danger); }
+  :is(#day-view, #screen-workout) .stb-menu .stbm-red.armed { background: var(--danger); color: var(--on-danger); }
   @media (max-width: 359px) {
-    :where(#day-view) .session-timer.slim { column-gap: 8px; padding-inline-start: 14px; }
-    :where(#day-view) .session-timer.slim .session-timer-time, :where(#day-view) .session-timer.slim .stb-rest-clock { font-size: var(--fs-title); }
-    :where(#day-view) .session-timer.slim .session-timer-actions { gap: 6px; }
-    :where(#day-view) .session-timer-week, :where(#day-view) .session-timer-week .stw-k { letter-spacing: 0; }
+    :where(#day-view, #screen-workout) .session-timer.slim { column-gap: 8px; padding-inline-start: 14px; }
+    :where(#day-view, #screen-workout) .session-timer.slim .session-timer-time, :where(#day-view, #screen-workout) .session-timer.slim .stb-rest-clock { font-size: var(--fs-title); }
+    :where(#day-view, #screen-workout) .session-timer.slim .session-timer-actions { gap: 6px; }
+    :where(#day-view, #screen-workout) .session-timer-week, :where(#day-view, #screen-workout) .session-timer-week .stw-k { letter-spacing: 0; }
     /* before Start the row is its own line under the button, in the day's small caps: "Back-off week · Max effort 7 · 1 set fewer" stays one line at 320 px */
-    #day-view .session-timer:not(.slim):not(.finished) .session-timer-week, #day-view .session-timer:not(.slim):not(.finished) .session-timer-week .stw-k { letter-spacing: -.4px; }
-    #day-view .session-timer:not(.slim):not(.finished) .session-timer-week .stw-k { margin-right: 6px; }
-    #day-view .session-timer:not(.slim):not(.finished) .session-timer-week i { margin-right: 4px; }
+    :is(#day-view, #screen-workout) .session-timer:not(.slim):not(.finished) .session-timer-week, :is(#day-view, #screen-workout) .session-timer:not(.slim):not(.finished) .session-timer-week .stw-k { letter-spacing: -.4px; }
+    :is(#day-view, #screen-workout) .session-timer:not(.slim):not(.finished) .session-timer-week .stw-k { margin-right: 6px; }
+    :is(#day-view, #screen-workout) .session-timer:not(.slim):not(.finished) .session-timer-week i { margin-right: 4px; }
   }
 
   /* 4. The tour's tile (P66, then course move step 11): a green tile with Amir's photo (the week note's .wn-av), his words in white
@@ -4043,27 +4043,27 @@
      line is the progress bar now); ready, the green moves here: a band that says so, then the rating, the note, the WhatsApp
      row and one Done; after Done the finished card is signed the way the About sheet signs its reason. refreshConfirmCard()
      and finishDay() set the same classes as before (partial, ready, early, visible). Full-bleed; each part carries --g. */
-  :where(#day-view) .session-confirm { margin: 0; padding: 0; gap: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  :where(#day-view, #screen-workout) .session-confirm { margin: 0; padding: 0; gap: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
   /* in progress: IN PROGRESS over the count, Finish early (outlined grey: it ends the session, two taps) on the right */
-  :where(#day-view) .session-confirm.partial { flex-direction: row; align-items: center; gap: 12px; margin: 28px var(--g) 8px; padding-top: 16px;
+  :where(#day-view, #screen-workout) .session-confirm.partial { flex-direction: row; align-items: center; gap: 12px; margin: 28px var(--g) 8px; padding-top: 16px;
     border-top: 1px solid var(--hair); }
-  :where(#day-view) .session-confirm.partial .confirm-body { flex: 1; min-width: 0; }
+  :where(#day-view, #screen-workout) .session-confirm.partial .confirm-body { flex: 1; min-width: 0; }
   /* the armed "Tap again to stop here" is wider than Stop here: the count wraps beside it instead of running under it (new-customer walk, 2026-12-07) */
-  :where(#day-view) .session-confirm.partial .confirm-count { white-space: normal; }
-  :where(#day-view) .session-confirm.partial .confirm-foot { flex-shrink: 0; }
-  :where(#day-view) .session-confirm.partial .confirm-top { flex-direction: column; align-items: flex-start; gap: 4px; }
-  :where(#day-view) .session-confirm.partial .confirm-bar { display: none; }
-  :where(#day-view) .session-confirm .confirm-text { font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.4px; text-transform: uppercase; color: var(--green-ink); }
-  :where(#day-view) .session-confirm .confirm-count { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; color: var(--grey); white-space: nowrap; }
-  :where(#day-view) .session-confirm .confirm-foot { margin: 0; }
-  :where(#day-view) .session-confirm.partial .confirm-btn { min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: transparent; color: var(--ink);
+  :where(#day-view, #screen-workout) .session-confirm.partial .confirm-count { white-space: normal; }
+  :where(#day-view, #screen-workout) .session-confirm.partial .confirm-foot { flex-shrink: 0; }
+  :where(#day-view, #screen-workout) .session-confirm.partial .confirm-top { flex-direction: column; align-items: flex-start; gap: 4px; }
+  :where(#day-view, #screen-workout) .session-confirm.partial .confirm-bar { display: none; }
+  :where(#day-view, #screen-workout) .session-confirm .confirm-text { font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.4px; text-transform: uppercase; color: var(--green-ink); }
+  :where(#day-view, #screen-workout) .session-confirm .confirm-count { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; color: var(--grey); white-space: nowrap; }
+  :where(#day-view, #screen-workout) .session-confirm .confirm-foot { margin: 0; }
+  :where(#day-view, #screen-workout) .session-confirm.partial .confirm-btn { min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: transparent; color: var(--ink);
     box-shadow: inset 0 0 0 1.5px var(--box); font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1.2px; text-transform: uppercase; }
-  :where(#day-view) .session-confirm .confirm-btn.armed { background: var(--danger); color: var(--on-danger); box-shadow: none; }
+  :where(#day-view, #screen-workout) .session-confirm .confirm-btn.armed { background: var(--danger); color: var(--on-danger); box-shadow: none; }
   /* ready (every set done, or Stop here taken twice) is the finish screen (stage 3b): a white card, the day's picture in the Wide 2:1 box on
      top, a tick half on it, the day's name small, "Day N done" big, the numbers as tiles; then the effort keys, the note and one black Done. */
-  :where(#day-view) .session-confirm.ready { flex-direction: column; margin: 24px var(--g) 0; background: var(--row); border-radius: 24px; box-shadow: var(--sh); overflow: hidden; }
+  :where(#day-view, #screen-workout) .session-confirm.ready { flex-direction: column; margin: 24px var(--g) 0; background: var(--row); border-radius: 24px; box-shadow: var(--sh); overflow: hidden; }
   .fin-top { display: none; }
-  :where(#day-view) .session-confirm.ready .fin-top { display: block; text-align: center; }
+  :where(#day-view, #screen-workout) .session-confirm.ready .fin-top { display: block; text-align: center; }
   .fin-art { aspect-ratio: 2 / 1; overflow: hidden; background: var(--sand); }
   .fin-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .fin-tick { position: relative; z-index: 1; display: grid; place-items: center; width: 56px; height: 56px; margin: -28px auto 0; border-radius: 50%; background: var(--btn); color: var(--act-on);
@@ -4076,19 +4076,19 @@
   .fin-tile { flex: 1 1 0; max-width: 112px; min-width: 0; padding: 12px 4px; border-radius: 16px; background: var(--sand); }
   .fin-tile b { display: block; font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
   .fin-tile span { display: block; margin-top: 4px; font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
-  :where(#day-view) .session-confirm.ready .confirm-body { padding: 0 var(--g); background: none; color: var(--ink); }
-  :where(#day-view) .session-confirm.ready .confirm-top { display: none; }
-  :where(#day-view) .session-confirm.ready .confirm-bar { display: none; }
+  :where(#day-view, #screen-workout) .session-confirm.ready .confirm-body { padding: 0 var(--g); background: none; color: var(--ink); }
+  :where(#day-view, #screen-workout) .session-confirm.ready .confirm-top { display: none; }
+  :where(#day-view, #screen-workout) .session-confirm.ready .confirm-bar { display: none; }
   /* stopping early: what stopped you, on the paper */
-  :where(#day-view) .session-confirm.early .confirm-missing { margin-top: 16px; }
-  :where(#day-view) .session-confirm.early .confirm-missing-label { margin-bottom: 4px; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
-  :where(#day-view) .session-confirm.early .confirm-missing ul { font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
-  :where(#day-view) .session-confirm.early .confirm-missing li { min-height: 40px; padding: 8px 0; border-top: 1px solid var(--hair); }
-  :where(#day-view) .session-confirm.early .confirm-missing li:first-child { border-top: 0; }
-  :where(#day-view) .session-confirm.early .confirm-missing-tag { font: 600 var(--fs-small)/1 'Barlow', sans-serif; color: var(--clay-ink); }
+  :where(#day-view, #screen-workout) .session-confirm.early .confirm-missing { margin-top: 16px; }
+  :where(#day-view, #screen-workout) .session-confirm.early .confirm-missing-label { margin-bottom: 4px; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  :where(#day-view, #screen-workout) .session-confirm.early .confirm-missing ul { font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  :where(#day-view, #screen-workout) .session-confirm.early .confirm-missing li { min-height: 40px; padding: 8px 0; border-top: 1px solid var(--hair); }
+  :where(#day-view, #screen-workout) .session-confirm.early .confirm-missing li:first-child { border-top: 0; }
+  :where(#day-view, #screen-workout) .session-confirm.early .confirm-missing-tag { font: 600 var(--fs-small)/1 'Barlow', sans-serif; color: var(--clay-ink); }
   /* the rating: two rows of five big keys; the note; the WhatsApp row (the About sheet's Your history recipe) */
-  :where(#day-view) .finish-rate { padding: 24px var(--g) 0; text-align: start; }
-  :where(#day-view) .complete-rate-slot .finish-rate { margin-top: 0; }
+  :where(#day-view, #screen-workout) .finish-rate { padding: 24px var(--g) 0; text-align: start; }
+  :where(#day-view, #screen-workout) .complete-rate-slot .finish-rate { margin-top: 0; }
   :where(#day-view) .complete-rpe { max-width: none; margin: 0; }
   :where(#day-view) .complete-rpe-label { margin: 0; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
   :where(#day-view) .complete-rpe-hint { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 0; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
@@ -4119,60 +4119,60 @@
   /* the → is drawn as the one grey chevron */
   :where(#day-view) .wa-inline-go, :where(#day-view) .session-complete .complete-habit::after { flex: none; width: 12px; height: 12px; overflow: hidden; color: transparent;
     font: 400 var(--fs-label)/1 'Barlow', sans-serif; background: var(--grey); -webkit-mask: var(--chev) center / 12px no-repeat; mask: var(--chev) center / 12px no-repeat; }
-  :where(#day-view) .finish-hint { padding: 14px var(--g) 0; font: 600 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--clay-ink); text-align: left; }
-  :where(#day-view) .session-confirm.ready .confirm-foot { flex-direction: column; align-items: stretch; gap: 4px; padding: 24px var(--g) 16px; }
+  :where(#day-view, #screen-workout) .finish-hint { padding: 14px var(--g) 0; font: 600 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--clay-ink); text-align: left; }
+  :where(#day-view, #screen-workout) .session-confirm.ready .confirm-foot { flex-direction: column; align-items: stretch; gap: 4px; padding: 24px var(--g) 16px; }
   /* the WhatsApp row is its OWN row under Done (Amir 2026-10-13: it competed with Done inside the note's box): quiet, the same
      door look it had, shown when the card is ready or early like the rating. The finished card has the same row (.complete-wa). */
-  :where(#day-view) .finish-wa { display: none; padding: 0 var(--g) 24px; }
+  :where(#day-view, #screen-workout) .finish-wa { display: none; padding: 0 var(--g) 24px; }
   /* Finishing early asks why (EARLY_WHY, 2026-10-13): one optional tap, paper chips, the green when chosen. Pain brings the
      WhatsApp row up under the question, so the one at the foot goes. */
-  :where(#day-view) .early-why { margin-top: 18px; }
+  :where(#day-view, #screen-workout) .early-why { margin-top: 18px; }
   /* "No RPE on 4 lifts. Add them ›" on the ready card (noRpeCards()): a plain link line, clay because it asks (2026-10-13). */
-  :where(#day-view) .confirm-norpe { padding: 12px var(--g) 0; }
-  :where(#day-view) .confirm-norpe:empty, :where(#day-view) .session-confirm:not(.ready) .confirm-norpe { display: none; }
+  :where(#day-view, #screen-workout) .confirm-norpe { padding: 12px var(--g) 0; }
+  :where(#day-view, #screen-workout) .confirm-norpe:empty, :where(#day-view, #screen-workout) .session-confirm:not(.ready) .confirm-norpe { display: none; }
   /* Still to log (Amir, 2026-10-25; missingToLog()): on the paper, one row per exercise, its name and what is missing in clay
      (it asks for something), the grey chevron; a tap opens the card at it. A row goes as soon as it is logged. */
-  :where(#day-view) .cf-miss-k { padding: 16px 0 8px; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
-  :where(#day-view) .cf-miss-row { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%;
+  :where(#day-view, #screen-workout) .cf-miss-k { padding: 16px 0 8px; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
+  :where(#day-view, #screen-workout) .cf-miss-row { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%;
     min-height: 52px; margin: 0; padding: 10px 28px 10px 0; border: 0; border-top: 1px solid var(--hair); background: none; color: var(--ink);
     font: inherit; text-align: left; cursor: pointer; }
-  :where(#day-view) .cf-miss-row::after { content: ''; position: absolute; right: 4px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
+  :where(#day-view, #screen-workout) .cf-miss-row::after { content: ''; position: absolute; right: 4px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
     background: var(--grey); -webkit-mask: var(--chev) center / 12px no-repeat; mask: var(--chev) center / 12px no-repeat; }
-  :where(#day-view) .cf-miss-nm { font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
-  :where(#day-view) .cf-miss-what { font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--clay-ink); }
-  :where(#day-view) .cf-norpe { display: block; min-height: 44px; margin-top: 0; padding: 0; border: 0; background: none; color: var(--clay-ink);
+  :where(#day-view, #screen-workout) .cf-miss-nm { font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  :where(#day-view, #screen-workout) .cf-miss-what { font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--clay-ink); }
+  :where(#day-view, #screen-workout) .cf-norpe { display: block; min-height: 44px; margin-top: 0; padding: 0; border: 0; background: none; color: var(--clay-ink);
     font: inherit; font-size: var(--fs-body); font-weight: 600; text-align: left; cursor: pointer; }
   /* What the session earns (Career Mode phase 2, paintConfirmEarn()): the XP in Barlow Condensed, what makes it up in grey, what only the
      server decides (the held week) on its own line. Green and ink, never clay: it asks for nothing. */
-  :where(#day-view) .confirm-earn { padding: 14px var(--g) 0; }
-  :where(#day-view) .confirm-earn:empty, :where(#day-view) .session-confirm:not(.ready) .confirm-earn { display: none; }
-  :where(#day-view) .cf-earn { display: grid; gap: 4px; }
-  :where(#day-view) .cf-earn-k { font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.4px; text-transform: uppercase; color: var(--green-ink); }
-  :where(#day-view) .cf-earn b { font: 700 var(--fs-title)/1.1 'Barlow Condensed', sans-serif; letter-spacing: .4px; color: var(--ink); }
-  :where(#day-view) .cf-earn small { font: 500 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
+  :where(#day-view, #screen-workout) .confirm-earn { padding: 14px var(--g) 0; }
+  :where(#day-view, #screen-workout) .confirm-earn:empty, :where(#day-view, #screen-workout) .session-confirm:not(.ready) .confirm-earn { display: none; }
+  :where(#day-view, #screen-workout) .cf-earn { display: grid; gap: 4px; }
+  :where(#day-view, #screen-workout) .cf-earn-k { font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.4px; text-transform: uppercase; color: var(--green-ink); }
+  :where(#day-view, #screen-workout) .cf-earn b { font: 700 var(--fs-title)/1.1 'Barlow Condensed', sans-serif; letter-spacing: .4px; color: var(--ink); }
+  :where(#day-view, #screen-workout) .cf-earn small { font: 500 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
   /* What the session moves (Career Mode phase 3, careerMoves(); round 5: the four marks only): at most three grey lines under the XP, a mark it
      reaches in ink. The same box and the same grey as the XP lines, no card, no clay (DS-01: it asks for nothing). */
-  :where(#day-view) .cf-moves { display: grid; gap: 4px; margin-top: 10px; }
-  :where(#day-view) .cf-moves small { font: 500 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
-  :where(#day-view) .cf-moves small.is-crossed { font-weight: 700; color: var(--ink); }
+  :where(#day-view, #screen-workout) .cf-moves { display: grid; gap: 4px; margin-top: 10px; }
+  :where(#day-view, #screen-workout) .cf-moves small { font: 500 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
+  :where(#day-view, #screen-workout) .cf-moves small.is-crossed { font-weight: 700; color: var(--ink); }
   /* The nudge (Four Courts' finish-card line): one step short of an achievement, said once, in green: a word, not a banner. */
-  :where(#day-view) .cf-nudge { display: block; margin-top: 8px; font: 600 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--green-ink); }
-  :where(#day-view) .ew-q { font-size: var(--fs-body); font-weight: 600; line-height: 1.3; color: var(--ink); }
-  :where(#day-view) .ew-q span { margin-left: 6px; font-size: var(--fs-small); font-weight: 400; color: var(--grey); }
+  :where(#day-view, #screen-workout) .cf-nudge { display: block; margin-top: 8px; font: 600 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--green-ink); }
+  :where(#day-view, #screen-workout) .ew-q { font-size: var(--fs-body); font-weight: 600; line-height: 1.3; color: var(--ink); }
+  :where(#day-view, #screen-workout) .ew-q span { margin-left: 6px; font-size: var(--fs-small); font-weight: 400; color: var(--grey); }
   /* The question sits on the early card's green panel in both themes, and ink was 1.2:1 there in the light one (Love All L6, 2026-10-24): white and a pale mint. */
-  :where(#day-view) .ew-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-  :where(#day-view) .ew-chip { min-height: 44px; padding: 0 16px; border: 1px solid var(--hair); border-radius: 999px; background: var(--row);
+  :where(#day-view, #screen-workout) .ew-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  :where(#day-view, #screen-workout) .ew-chip { min-height: 44px; padding: 0 16px; border: 1px solid var(--hair); border-radius: 999px; background: var(--row);
     color: var(--ink); font: inherit; font-size: var(--fs-body); font-weight: 600; cursor: pointer; }
-  :where(#day-view) .ew-chip.on { background: var(--fill); border-color: var(--fill); color: var(--act-on); }
-  :where(#day-view) .ew-wa { margin-top: 12px; }
-  :where(#day-view) .ew-wa .wa-inline { margin: 0; }
-  :where(#day-view) .session-confirm.ready.why-pain .finish-wa { display: none; }   /* beats .ready .finish-wa (below) */
-  :where(#day-view) .session-confirm.ready .finish-wa { display: block; }
-  :where(#day-view) .finish-wa .wa-inline, :where(#day-view) .complete-wa .wa-inline { margin: 0; }
-  :where(#day-view) .session-confirm.ready .confirm-btn { width: 100%; min-height: 56px; border: 0; border-radius: 999px; background: var(--btn); color: var(--act-on); box-shadow: none;
+  :where(#day-view, #screen-workout) .ew-chip.on { background: var(--fill); border-color: var(--fill); color: var(--act-on); }
+  :where(#day-view, #screen-workout) .ew-wa { margin-top: 12px; }
+  :where(#day-view, #screen-workout) .ew-wa .wa-inline { margin: 0; }
+  :where(#day-view, #screen-workout) .session-confirm.ready.why-pain .finish-wa { display: none; }   /* beats .ready .finish-wa (below) */
+  :where(#day-view, #screen-workout) .session-confirm.ready .finish-wa { display: block; }
+  :where(#day-view, #screen-workout) .finish-wa .wa-inline, :where(#day-view, #screen-workout) .complete-wa .wa-inline { margin: 0; }
+  :where(#day-view, #screen-workout) .session-confirm.ready .confirm-btn { width: 100%; min-height: 56px; border: 0; border-radius: 999px; background: var(--btn); color: var(--act-on); box-shadow: none;
     font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
-  :where(#day-view) .session-confirm.ready .confirm-btn.armed { background: var(--danger); color: var(--on-danger); }
-  :where(#day-view) .confirm-back { align-self: center; min-height: 44px; color: var(--grey); }
+  :where(#day-view, #screen-workout) .session-confirm.ready .confirm-btn.armed { background: var(--danger); color: var(--on-danger); }
+  :where(#day-view, #screen-workout) .confirm-back { align-self: center; min-height: 44px; color: var(--grey); }
 
   /* 9. After Done: the finished card, signed. A grid; its ::before paints the green band behind the picture (when the session
      was finished whole), DAY N DONE, the message with the clay quote and Amir's signature and photo (.complete-by: WN_SIG and
@@ -4226,7 +4226,7 @@
   :where(#day-view) .session-complete.rate-open .rate-fold .rf-go { transform: rotate(180deg); }
   :where(#day-view) .session-complete > .complete-rate-slot { grid-row: 11; display: none; }
   :where(#day-view) .session-complete.rate-open > .complete-rate-slot { display: block; }
-  :where(#day-view) .session-complete > .complete-rate-slot .finish-rate { padding-top: 24px; }
+  :where(#day-view, #screen-workout) .session-complete > .complete-rate-slot .finish-rate { padding-top: 24px; }
   :where(#day-view) .session-complete > .complete-rate-slot + .complete-actions { grid-row: 12; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px;
     margin: 0; padding: 28px var(--g) 0; }
   /* the status line, five states (paintSendStatus()): sending (grey), saved on the phone (clay), saved but did not reach the coach (red, with Try
@@ -4257,7 +4257,7 @@
   :where(#day-view) .session-complete .complete-habit::after { content: '\203A'; }
 
   /* 8-10 in dark mode: the old dark rules name these parts at body[data-dark] weight; these repeat them with the tokens */
-  body[data-dark] :where(#day-view) .session-confirm.early .confirm-missing-tag { color: var(--clay-on-green); }
+  body[data-dark] :where(#day-view, #screen-workout) .session-confirm.early .confirm-missing-tag { color: var(--clay-on-green); }
   body[data-dark] :where(#day-view) .wa-inline { border-color: var(--box); color: var(--ink); }
   body[data-dark] :where(#day-view) .session-complete .complete-habit-text { color: var(--ink); }
   body[data-dark] :where(#day-view) .session-complete .complete-habit-text b { color: var(--green-ink); }
@@ -4913,6 +4913,13 @@
   .ws-done-note { margin: 12px 0 0; font: 400 var(--fs-small)/1.6 'Barlow', sans-serif; color: var(--grey); }
   .ws-track { margin-top: 12px; }
   .ws-track[hidden] { display: none; }
+  /* Under the finish card of a started workout (stage 6's Start): Minutes, How hard and the one Done as one white card, the Done a pill as the day's. */
+  .ws-finish.ws-after { margin: 12px var(--g) 28px; padding: 6px 16px 20px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
+  .ws-finish.ws-after .ws-done-btn { border-radius: 999px; font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  .ws-finish.ws-after .ws-ask { margin-bottom: 14px; }
+  /* A Library session has ONE Done, in the card below (Minutes, How hard, Done): the finish card keeps only Stop here before it is ready and Keep going once it is early. */
+  #confirm-ws.ready .confirm-btn { display: none; }
+  #confirm-ws.ready:not(.early) .confirm-foot { display: none; }
 
   /* 7. An article. The cover is the workout page's (the picture box with the round back button), the category as a kind chip, the title in the same
      display size and its plain line under it. The body keeps its reading layout (the paragraphs, headings, lists and pictures are above, in the ARTICLE
@@ -8169,6 +8176,7 @@
   </section>
   <button type="button" class="ws-stop" id="ws-stop" onclick="openWhenToStop()" hidden><span class="ws-stop-t">When to stop: the same for every workout</span><span class="sr-go" aria-hidden="true">›</span></button>
   <div class="ws-start" id="ws-start"><button type="button" class="ws-start-b" onclick="wsStart()">Start</button></div>
+  <div id="ws-barwrap" hidden></div>   <!-- the session bar of a started workout (wsBarHTML()): the training day's own, under the day id 'ws' -->
   <div id="ws-body"></div>
   <div id="ws-finish" class="ws-finish" hidden>
     <button type="button" class="ws-done-btn" id="ws-done-btn" onclick="markLibraryDone()"></button>
@@ -8781,6 +8789,8 @@ function _snapshot() {
     // The session queue (sessions waiting for save_session) is this phone's too, for the
     // same reason; and a cloud copy pulled back over it would wipe a session still waiting.
     // So is the note of what fileUnfinished() filed: it is said on this phone only.
+    if (k && k.indexOf(prefix + 'ws') === 0) continue;   // a Library session in progress (stage 6's Start): its clock, sets and ratings are this phone's
+    if (k && k.indexOf(prefix + 'cwlog_ws~') === 0) continue;   // and a Library circuit's weights
     if (k === prefix + 'csq' || k === prefix + 'lsq' || k === prefix + 'autofiled') continue;   // lsq: the Library queue (stage156), the same reason
     // The finish card's New best and Retest bands (Highlight Reel): this phone's view of a session it finished, never progress.
     if (k && k.indexOf(prefix + 'hlwin_d') === 0) continue;
@@ -10194,6 +10204,7 @@ setTimeout(() => bootStuck('nothing answered in ' + Math.round(BOOT_CEILING_MS /
   try { if (_isStandalone() && navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {}); } catch (e) {}
   paintWeek();   // pills, suggested day and the week's count (HOME-01)
   paintUnfinished();   // "Tuesday's Day 2 wasn't finished. I still got it" (DATA-02)
+  wsBoot();   // a Library session left open: filed if it is from an earlier day, said once on Home if it is still today's (stage 6's Start)
   setTimeout(flushOutbox, 2500);   // a report left waiting for signal goes now (WK-04)
   // restoreState() ran updateProgress() while isLoading was still true, which
   // suppresses the finish card. Re-run it now so users who closed the
@@ -11051,7 +11062,7 @@ function onbTarget(k, ctx, day, content, t, o) {
 // Called whenever the day's state moves: progress, the clock, a card opened or closed, an RPE, Guided, the rest, the sheets of the
 // course, Home drawn. Cheap, and it only moves the one element when it must. `day` may be null: then it is the open day, or none.
 function paintHints(day) {
-  if (window.IS_PREVIEW || !ATHLETE_ID || !DATA) return;
+  if (window.IS_PREVIEW || !ATHLETE_ID || !DATA || String(day) === 'ws') return;   // the tour is the programme's
   setTimeout(() => { try { noteDotTold(); } catch (e) {} }, 0);   // after the tile has its place, so it never sits over one
   const list = onbTourList();
   let o = onbState();
@@ -11892,6 +11903,7 @@ function homeGreetHTML(cur) {
 // inRetestWindow(): the back-off week), the RPE line says so, or the bar would forbid the one hard set the week asks
 // for (TST-4: two lines must never give opposite instructions for the same set). '' when there is nothing to say.
 function weekLimitsHTML(cycle, day) {
+  if (day && day._ws) return '';   // a Library session has no week note
   const n = weekNoteNow(cycle);
   if (!n) return '';
   const capOn = Number(n.rpeCap) > 0, setsOn = Number(n.setsDrop) > 0, dropOn = !capOn && Number(n.rpeDrop) > 0;
@@ -12813,6 +12825,12 @@ function openDayView(dayId) {
     const n = days.findIndex(d => String(d.id) === act) + 1;
     aaToast(`You're in the middle of Day ${n}. Finish it first. To end it early, tap ⋯ on its bar, then Stop here.`,
       { kicker: 'One session at a time', action: `Back to Day ${n}`, run: () => openDayView(act) });
+    return;
+  }
+  const wsA = wsActive();
+  if (wsA) {   // a Library session under way holds the one place too (stage 6's Start)
+    aaToast(`You're in the middle of ${wsA.title || 'a Library workout'}. Finish it first. To end it early, tap ⋯ on its bar, then Stop here.`,
+      { kicker: 'One session at a time', action: 'Back to it', run: () => openWorkout(wsA.file) });
     return;
   }
   // An install card already up on Home goes when a day opens (it never sits over the finish card) and is asked again on the way home (B24).
@@ -14032,7 +14050,7 @@ function toggleCheckOnly(item, day) {
 // (toggleCheckOnly(), syncExerciseCheck()), never by the redraws that also run updateProgress()
 // (boot, switchDay, paintToday, restoreState), which would re-date Tuesday's ticks to today.
 function markTouched(day) {
-  if (isLoading || day == null) return;
+  if (isLoading || day == null || String(day) === 'ws') return;   // a Library session is not a day of the programme
   localStorage.setItem(ATHLETE_ID + '_touched_d' + day, new Date().toDateString());
   // When the day was last touched (stage108's reminder, the rescue's end time). This phone's own, never synced: _lsRawSet().
   try { _lsRawSet(ATHLETE_ID + '_lastact_d' + day, String(Date.now())); } catch (e) {}
@@ -14771,6 +14789,7 @@ function goTo(screen, historyId, keepContent) {
   if (screen !== 'workout' && screen !== 'article' && screen !== 'libcat') { if (!libBack) _libScrollY = null; }
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('screen-' + screen).classList.add('active');
+  paintSessionChrome();   // a Library session's bar goes with its page, and the tabs come back
   // The rail is the open day's progress: only in a day view (POL-01; it sat on the overview too).
   const _dv = document.getElementById('day-view');
   document.getElementById('v-progress').classList.toggle('active', screen === 'home' && !!_dv && !_dv.hidden);
@@ -26172,13 +26191,273 @@ function libFactsHtml(wk) {
     + row('kit', kit.length ? kit.map(sp).join(', ') : sp('No kit'))
     + (wk.format ? row('format', sp(wk.format)) : '');
 }
-// Start. A Library workout starts like a training day (the slim bar, the clock, rest, finish) once the session flow of stage 3b reaches it; until then
-// Start takes you to the first exercise.
+// ═══ STARTING A LIBRARY WORKOUT (redesign stage 6, Amir 2026-12-08: "i agree") ═══════════════════════════════
+// One black Start begins what a training day gives: the slim black bar (the clock, "N of M sets", Rest, ⋯ with Pause, One set at a time, Stop here and
+// Reset), the white cards whose number ring fills set by set, the set log on each card (weight, reps, effort as its rx asks), the rest sheet, One set
+// at a time and the finish card, ending in ONE Done. No check-in. It is the day's own machinery under the day id 'ws': the cards are drawn by
+// renderExercise(), the bar by renderTimer(), the card by refreshConfirmCard() and Guided by openStepMode(). What differs, and only here:
+//   · the clock, the sets, the ratings and the circuit weights are the OPEN WORKOUT's own keys, `<id>_ws<kind>_<workout id>…` (wsKey(), written with
+//     _lsRawSet: they stay on this phone and the snapshot skips them), so a Goblet Squat here never becomes the programme's last time;
+//   · dayDataOf('ws') is the workout as a day (wsDayData()), getDayCompletion('ws') counts its units (wsTotal());
+//   · Done (markLibraryDone()) sends the sets as `log` (the training day's shape, wsBuildLog()), a summary line, the minutes (the clock, editable)
+//     and How hard through the Library's own queue <id>_lsq, which is written on the phone before the call and leaves only on the server's answer.
+// A session left unfinished stays on the phone with its clock and sets. A reload brings it back where it was (wsRestore()); a day later it is filed as it
+// stands, like a training day left open (wsSweep(), wsBoot()). Reset clears it, on a second tap.
+// A visitor with no athlete record, and the coach's preview, get no session: Start takes them to the first exercise, as before.
+function wsLive() { return !!ATHLETE_ID && !window.IS_PREVIEW; }
+function wsKey(kind, extra) { return ATHLETE_ID + '_ws' + kind + '_' + (_wsCurrent ? _wsCurrent.id : '') + (extra ? '_' + extra : ''); }
+function wsNm(name) { return String(name).replace(/\s+/g, '_'); }
+function wsRpeKey(key) { return wsKey('rpe', String(key).split('_rpe_').slice(1).join('_rpe_')); }
+function wsDayData() {
+  const w = _wsCurrent && _wsCurrent.wk;
+  return w ? { id: 'ws', _ws: true, title: w.title || '', focusTag: w.focusTag || '', blocks: w.blocks || [] } : null;
+}
+function wsTotal() { const d = wsDayData(); return d ? countTotalUnits(d) : 0; }
+const WS_SESS = () => ATHLETE_ID + '_wssess';   // the one Library session under way on this phone: { id, file, title, on }
+function wsSessGet() { try { return JSON.parse(localStorage.getItem(WS_SESS()) || 'null'); } catch (e) { return null; } }
+function wsSessTimer(id) { try { return JSON.parse(localStorage.getItem(ATHLETE_ID + '_wstimer_' + id) || 'null'); } catch (e) { return null; } }
+// The session under way: started, not finished, not left from an earlier day. Null when none.
+function wsActive() {
+  const p = wsSessGet();
+  if (!p || !p.id) return null;
+  const t = wsSessTimer(p.id);
+  return t && t.sessionStart && !t.finished && !sessionIsStale(t.sessionStart) ? p : null;
+}
+function wsSessSet(p) { try { if (p) _lsRawSet(WS_SESS(), JSON.stringify(p)); else _lsRawRemove(WS_SESS()); } catch (e) { /* storage full: the session still runs */ } }
+// The keys a workout keeps on this phone (all of them, for Reset and a new day).
+function wsClearData(id) {
+  const pre = [ATHLETE_ID + '_wstimer_' + id, ATHLETE_ID + '_wsset_' + id + '_', ATHLETE_ID + '_wsrpe_' + id + '_', ATHLETE_ID + '_cwlog_ws~' + id + '~', ATHLETE_ID + '_wsday_' + id, ATHLETE_ID + '_clockasked_dws'];
+  const drop = [];
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && pre.some(x => k === x || (x.slice(-1) === '_' || x.slice(-1) === '~') && k.indexOf(x) === 0)) drop.push(k); }
+  drop.forEach(k => _lsRawRemove(k));
+  localStorage.removeItem('wkout_' + id);
+}
+// Open: what an earlier day left for this workout. A started session that was never finished is filed as it stands (wsFileStale()); anything else
+// (ticks with no Start) is simply cleared, as the daily ticks always were. Then today's stamp.
+function wsSweep() {
+  const id = _wsCurrent.id, dayKey = ATHLETE_ID + '_wsday_' + id, today = ymdLocal(new Date());
+  const was = localStorage.getItem(dayKey);
+  const t = wsSessTimer(id);
+  if (was && was !== today && !(t && t.sessionStart && !t.finished && !sessionIsStale(t.sessionStart))) {
+    if (t && t.sessionStart && !t.finished) wsFileStale(id, was);
+    wsClearData(id);
+    const p = wsSessGet(); if (p && p.id === id) wsSessSet(null);
+  }
+  _lsRawSet(dayKey, today);
+}
+// The sets of a workout as a log, the training day's shape (buildSessionData(): { ex, block, reps, sets: [{ w, n, r, d }], note }, a circuit
+// { ex, block, circuit: true, items: [{ name, w }], rounds: [{ round, r }], note }). Read from storage, not from the cards, so a session left
+// on an earlier day can be filed at boot with no page drawn.
+function wsBuildLog(dd) {
+  const out = [];
+  ((dd && dd.blocks) || []).forEach(block => (block.exercises || []).forEach(ex => {
+    const name = ex && ex.name;
+    if (!name) return;
+    if (ex.type === 'circuit') {
+      const items = ex.items || [], rx = rxOf(ex);
+      const warm = ex.warmup === true, prep = isPrepBlockTitle(block.title);
+      const logW = warm ? false : (ex.logWeight !== undefined ? ex.logWeight !== false : !prep);
+      const logR = warm ? false : (ex.logRPE !== undefined ? ex.logRPE !== false : !prep);
+      if (!logW && !logR) return;   // a primer logs nothing, as the day's
+      const rounds = parseRoundCount(rx.rounds || ex.rounds);
+      let weights = [];
+      if (logW) { try { weights = (JSON.parse(localStorage.getItem(circuitWKey('ws~' + _wsCurrent.id + '~' + name))) || []).map(x => typeof x === 'string' ? x : ''); } catch (e) {} }
+      const rr = [];
+      for (let r = 1; r <= rounds; r++) { const v = rpeOn('ws', circuitRpeKey(name, r)); if (v) rr.push({ round: r, r: v }); }
+      out.push({ ex: name, block: block.title || '', circuit: true, items: items.map((it, i) => ({ name: it.name, w: weights[i] || '' })), rounds: rr, note: '' });
+    } else if (ex.type === 'standard' && !(ex.testId && testOf(ex.testId))) {
+      const planned = plannedReps(ex), n = parseInt(rxOf(ex).sets, 10) || 1;
+      const log = loadSetLog(exLogName(dd, ex), n, 'ws');
+      out.push({ ex: name, block: block.title || '', reps: planned, sets: log.map(s => ({ w: s.w || '', n: setReps(s, planned), r: s.r || '', d: !!s.d })), note: '' });
+    }
+  }));
+  return out;
+}
+// "Full Body Power: 14 of 16 sets · 4,250 kg lifted": the warm-up's sets are not counted, as the bar's count leaves them out (setCountsOf()).
+function wsSummary(dd, log, early) {
+  let sd = 0, st = 0, kg = 0;
+  const prep = new Set();
+  ((dd && dd.blocks) || []).forEach(b => { if (isPrepBlockTitle(b.title)) prep.add(String(b.title || '')); });
+  log.forEach(e => {
+    if (e.circuit || prep.has(String(e.block || ''))) return;
+    (e.sets || []).forEach(s => {
+      st++;
+      if (!s.d) return;
+      sd++;
+      const w = weightOf(s.w), reps = parseFloat(String(s.n || '').replace(',', '.'));
+      if (w.n > 0 && reps > 0 && w.unit !== 'plates') kg += w.n * (w.unit === 'lb' ? 0.45359237 : 1) * reps;
+    });
+  });
+  kg = Math.round(kg);
+  return { sd, st, text: [(dd && dd.title) || 'Workout', st ? sd + ' of ' + st + ' sets' + (early && sd < st ? ' (stopped early)' : '') : '', kg > 0 ? kg.toLocaleString('en') + ' kg lifted' : ''].filter(Boolean).join(' · ') };
+}
+// A session started on an earlier day and never finished goes into the Library queue as it stands, for the day it was started, so the sets are not lost
+// (the server takes a row up to 7 days late). Nothing logged: nothing to file. Returns true when it was queued.
+function wsFileStale(id, on) {
+  const wk = _wsCurrent && _wsCurrent.id === id ? _wsCurrent.wk : null;
+  if (!wk || !ATHLETE_ID || window.IS_DEMO) return false;
+  const dd = wsDayData(), log = wsBuildLog(dd), sum = wsSummary(dd, log, true);
+  if (!sum.sd) return false;
+  const age = (Date.now() - new Date(on + 'T12:00:00').getTime()) / 86400000;
+  if (!(age <= 6)) return false;   // too old for the server's 7 days
+  const t = wsSessTimer(id), mins = t ? Math.round((t.acc || 0) / 60000) : 0;
+  _lsqAdd({ p_slug: _wsCurrent.slug, p_on: on, p_minutes: mins >= 1 && mins <= 600 ? mins : null, p_effort: 'normal', p_log: log, p_summary: sum.text });
+  return true;
+}
+// Open: the ticks of the cards that have no set log (warm-up rows, circuits) come back from their own key, and every card that has one from its sets.
+function wsRestore() {
+  const body = document.getElementById('ws-body');
+  const saved = _wsLoadChecks(_wsCurrent.checkKey);
+  body.querySelectorAll('.checklist-item').forEach((item, i) => {
+    if (saved[i]) item.classList.add('checked');
+    const total = parseInt(item.dataset.sets, 10) || 1;
+    if (item.classList.contains('round-group')) { item.classList.toggle('checked', roundTicks(item).every(Boolean) || !!saved[i]); paintRoundTicks(item); }
+    else if (item.querySelector('.ex-set-log')) item.classList.toggle('checked', loadSetLog(logNameOf(item), total, 'ws').every(s => s.d));
+    if (item.classList.contains('checked')) item.classList.add('collapsed');
+    if (item._paintSets) item._paintSets();
+  });
+}
+// The bar: the training day's (renderHome(), search "session-timer"), under the day id 'ws'. A copy: change both. Shown only from Start until Done (wsPaintStart()).
+function wsBarHTML(hasStandard) {
+  return `<div class="session-timer" id="timer-ws" data-day="ws">
+      <div class="session-timer-body">
+        <div class="session-timer-label">Ready when you are</div>
+        <div class="session-timer-time">00:00</div>
+        <button type="button" class="stb-rest-clock" hidden onclick="restoreTimer()" aria-label="Open the rest timer"><span class="src-k">Rest</span><span class="src-t"></span></button>
+      </div>
+      <div class="stb-sets"><b class="stb-sets-t">0 of 0 sets</b>
+        <div class="stb-prog" role="progressbar" aria-label="Sets done in this session" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div>
+      <div class="session-timer-actions">
+        <button type="button" class="session-timer-btn" data-sym="play" onclick="toggleSessionTimer('ws')"><span class="stb-w">Start</span><span class="stb-g" aria-hidden="true">${playMark(10, 12)}</span></button>
+        <button type="button" class="stb-rest" onclick="barRest('ws')" aria-label="Rest timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.8l2.4 1.4M9.5 3h5"/></svg></button>
+      </div>
+      <button type="button" class="session-timer-more" aria-haspopup="menu" aria-expanded="false" aria-label="More: Pause, ${hasStandard ? 'One set at a time, ' : ''}Stop here and Reset" onclick="toggleBarMore('ws')"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg></button>
+      <div class="stb-menu" role="menu">
+        <button type="button" class="stbm-i stbm-pause" role="menuitem" onclick="barPause('ws')"><svg class="i-ps" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg><svg class="i-pl" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg><span class="stbm-pt">Pause</span></button>
+        ${hasStandard ? `<button type="button" class="stbm-i dv-sw" role="switch" aria-checked="${guidedPref()}" onclick="barGuided('ws')"><i aria-hidden="true"></i><span>One set at a time</span></button>` : ''}
+        <i class="stbm-line" aria-hidden="true"></i>
+        <button type="button" class="stbm-i stbm-red session-timer-finish" role="menuitem" hidden onclick="armedTap(this, 'Tap again to stop here', () => finishEarlyFromBar('ws'))">Stop here</button>
+        <button type="button" class="stbm-i stbm-red session-timer-reset" role="menuitem" hidden onclick="armedTap(this, 'Tap again to clear your sets', () => wsReset())">Reset</button>
+      </div>
+    </div>`;
+}
+// The finish card: the training day's (renderHome(), search "session-confirm"), its picture, tick, name, numbers and Still to log; Minutes, How hard and the
+// one Done follow it (#ws-finish, renderLibraryDone()) once it is ready or early. A copy: change both.
+function wsFinishHTML(wk, look) {
+  return `<div class="session-confirm" id="confirm-ws">
+      <div class="fin-top">
+        <div class="fin-art hm-pic lc-pic hk-${esc(look.kind)}" data-cat="${esc(wk.category || '')}">${libWorkoutPic(wk, look)}</div>
+        <div class="fin-tick" aria-hidden="true">✓</div>
+        <div class="fin-name">${esc(wk.title || '')}</div>
+        <h2 class="fin-h"></h2>
+        <div class="fin-tiles"></div>
+      </div>
+      <div class="confirm-body">
+        <div class="confirm-top"><span class="confirm-text">In progress</span><span class="confirm-count"></span></div>
+        <div class="confirm-bar" aria-hidden="true"><i></i></div>
+        <div class="confirm-missing"></div>
+      </div>
+      <div class="confirm-norpe"></div>
+      <div class="finish-hint" aria-live="polite"></div>
+      <div class="confirm-foot">
+        <button type="button" class="confirm-btn" onclick="wsFinishTap(this)">Stop here</button>
+        <button type="button" class="confirm-back" hidden onclick="keepGoing('ws')">Keep going</button>
+      </div>
+    </div>
+    <div class="session-complete" id="complete-ws" hidden></div>`;
+}
+// The card's one button before it is ready: Stop here, on two taps (the day's finishTap()). Once ready, Done is #ws-done-btn below.
+function wsFinishTap(btn) {
+  const card = document.getElementById('confirm-ws');
+  if (!card) return;
+  if (card.classList.contains('ready')) { markLibraryDone(); return; }
+  armedTap(btn, 'Tap again to stop here', () => { finishEarlyStep('ws'); card.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+}
+window.wsFinishTap = wsFinishTap;
+// Start. A session under way elsewhere (a day, or another Library workout) holds the one place (activeDayId()); otherwise it is the day's Start.
 function wsStart() {
-  const b = document.getElementById('ws-body');
-  if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!_wsCurrent || !_wsCurrent.live) {   // no session here (signed out, the coach's preview): to the first exercise
+    const b = document.getElementById('ws-body');
+    if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  const t = loadTimer('ws');
+  if (t && t.finished) return;
+  if (!t || (!t.running && !(t.acc > 0) && !t.sessionStart)) {
+    const act = DATA ? activeDayId() : null, other = wsActive();
+    if (act) {
+      const n = ((DATA.workouts && DATA.workouts.days) || []).findIndex(d => String(d.id) === act) + 1;
+      aaToast(`You're in the middle of Day ${n}. Finish it first. To end it early, tap ⋯ on its bar, then Stop here.`,
+        { kicker: 'One session at a time', action: `Back to Day ${n}`, run: () => { goTo('home'); openDayView(act); } });
+      return;
+    }
+    if (other && other.id !== _wsCurrent.id) {
+      aaToast(`You're in the middle of ${other.title || 'another workout'}. Finish it first. To end it early, tap ⋯ on its bar, then Stop here.`,
+        { kicker: 'One session at a time', action: 'Back to it', run: () => openWorkout(other.file) });
+      return;
+    }
+  }
+  toggleSessionTimer('ws');
 }
 window.wsStart = wsStart;
+// The clock has just begun (beginSession('ws')): this workout is the session under way.
+function wsStarted() {
+  if (!_wsCurrent) return;
+  wsSessSet({ id: _wsCurrent.id, file: _wsCurrent.file, title: (_wsCurrent.wk && _wsCurrent.wk.title) || '', on: ymdLocal(new Date()) });
+  _lsRawSet(ATHLETE_ID + '_wsday_' + _wsCurrent.id, ymdLocal(new Date()));
+  renderLibraryDone();
+}
+// The page's Start and the bar swap places: the bar from Start until Done, Start before and (gone) after. Called by renderTimer('ws').
+function wsPaintStart() {
+  const wrap = document.getElementById('ws-barwrap'), start = document.getElementById('ws-start');
+  if (!wrap || !_wsCurrent) return;
+  const t = loadTimer('ws');
+  const on = !!(_wsCurrent.live && t && t.sessionStart && !t.finished && !sessionIsStale(t.sessionStart));
+  wrap.hidden = !on;
+  if (start) start.hidden = !!(_wsCurrent.live && t && t.sessionStart && (t.finished || on));
+  paintSessionChrome();
+}
+// The finish card follows the sets: Minutes, How hard and Done show once it is ready (every set ticked, or Stop here taken).
+function wsPaintFinish() { if (_wsCurrent) renderLibraryDone(); }
+// Reset (the bar's ⋯, two taps): the sets, ratings, clock and ticks of this workout go, and the page is drawn again as it was before Start.
+function wsReset() {
+  if (!_wsCurrent) return;
+  const id = _wsCurrent.id, file = _wsCurrent.file;
+  if (timerMini) hideRestMini();
+  const ov = document.getElementById('timerOverlay'); if (ov && ov.classList.contains('visible')) closeTimer();
+  wsClearData(id);
+  const p = wsSessGet(); if (p && p.id === id) wsSessSet(null);
+  localStorage.removeItem(_wsDoneKey(id));
+  openWorkout(file);
+}
+window.wsReset = wsReset;
+// Boot: a session started on an earlier day and never finished is filed as it stands (the workout must be known: the Library's own copy), and a
+// session still under way today is said once on Home, so it is never forgotten behind the tabs.
+async function wsBoot() {
+  if (!ATHLETE_ID || window.IS_PREVIEW) return;
+  const p = wsSessGet();
+  if (!p || !p.id) return;
+  const t = wsSessTimer(p.id);
+  if (!t || !t.sessionStart || t.finished) { wsSessSet(null); return; }
+  if (!sessionIsStale(t.sessionStart)) {
+    setTimeout(() => {
+      const act = document.querySelector('.screen.active');
+      if (act && act.id === 'screen-home' && wsActive())
+        aaToast(`Your ${p.title || 'workout'} is still open.`, { kicker: 'Library', action: 'Open', run: () => openWorkout(p.file) });
+    }, 2600);
+    return;
+  }
+  try {
+    await ensureLibManifests();
+    const wk = _libItems[p.file];
+    if (!wk) return;   // not known yet: it waits, kept on the phone, until the Library is
+    const keep = _wsCurrent;
+    _wsCurrent = { id: p.id, file: p.file, wk, slug: _wsSlug(wk, p.file) };
+    try { wsFileStale(p.id, p.on || ymdLocal(new Date(t.sessionStart))); wsClearData(p.id); wsSessSet(null); }
+    finally { _wsCurrent = keep; }
+    const sb = _sb(); if (sb) _replayLibQueue(sb);
+  } catch (e) { /* kept for the next open */ }
+}
 
 async function openWorkout(file) {
   if (!file) return;
@@ -26224,10 +26503,11 @@ async function openWorkout(file) {
   }
 
   const id = wk.id || file;
-  _wsCurrent = { id, checkKey: 'wkout_' + id, slug: _wsSlug(wk, file), countsAs: wk.countsAs || '',
+  _wsCurrent = { id, file, wk, live: wsLive(), checkKey: 'wkout_' + id, slug: _wsSlug(wk, file), countsAs: wk.countsAs || '',
     // stage156: what Done records, besides "did it": the minutes (the workout's own length to start) and how hard, the Court Log's three words
     mins: parseInt(String(wk.duration || ''), 10) || 30, effort: 'normal' };
   markLibSeen(wk.id);   // a suggestion for this session has done its job (LIB-01)
+  if (_wsCurrent.live) wsSweep();   // what an earlier day left on this phone for this workout is filed or cleared first
 
   // The page's head (stage 6): the picture box in the shelf's kind (its tint and glossy object; no picture until stage 9), the kind chip with the shelf's name,
   // the name, By Amir, four icon rows, the save mark, then the one paragraph, the reads and the cautions.
@@ -26283,6 +26563,24 @@ async function openWorkout(file) {
   });
   body.innerHTML = html || `<div class="wl-empty">This workout has no exercises yet.</div>`;
   paintSpine();   // a library exercise shows its Spine entry's steps and cues (its own cues only without one)
+  const barWrap = document.getElementById('ws-barwrap');
+  if (_wsCurrent.live && html) {
+    // A session can run here (a signed-in athlete, or the demo): the cards keep the day's own handlers and set logs, the bar and the finish card are drawn.
+    const hasStd = (wk.blocks || []).some(b => (b.exercises || []).some(ex => ex.type === 'standard'));
+    barWrap.innerHTML = wsBarHTML(hasStd);
+    body.insertAdjacentHTML('beforeend', wsFinishHTML(wk, look));
+    initSetOrRPE('#ws-body');
+    wsRestore();
+    renderLibraryDone();
+    renderTimer('ws');
+    updateProgress('ws');
+    { const a = wsActive(); if (a && a.id === id) hideAaToast(); }   // "Your workout is still open" has done its job
+    window.scrollTo(0, 0);
+    return;
+  }
+  barWrap.innerHTML = ''; barWrap.hidden = true;
+  const ws0 = document.getElementById('ws-start'); if (ws0) ws0.hidden = false;
+  paintSessionChrome();
 
   // Re-bind check-off to our local-only handler. The rendered cards carry the
   // training screen's inline onclick (onCheckBoxTap / onExerciseRowTap), which
@@ -26401,23 +26699,32 @@ function renderLibraryDone() {
   // No athlete, no record to write to. The Library is also reachable by a
   // signed-out visitor and by the coach in read-only preview, and neither
   // should be able to put a row in someone's training record.
-  if (!ATHLETE_ID || window.IS_DEMO || window.IS_PREVIEW) { wrap.hidden = true; return; }
-  wrap.hidden = false;
+  // The demo records too, on this phone only (markLibraryDone() sends nothing there). A started session (stage 6's Start) asks for its Minutes, How hard
+  // and Done only once its finish card is ready (every set ticked, or Stop here); before Start it is the old "Mark as done" at the foot of the page.
+  if (!wsLive()) { wrap.hidden = true; return; }
+  const tw = loadTimer('ws'), under = !!(_wsCurrent.live && tw && tw.sessionStart && !tw.finished && !sessionIsStale(tw.sessionStart));
+  const conf = document.getElementById('confirm-ws');
+  wrap.hidden = under && !(conf && conf.classList.contains('ready'));
+  wrap.classList.toggle('ws-after', !!(conf && _wsCurrent.live && tw && tw.sessionStart));   // under the finish card: no gap of its own
+  if (wrap.hidden) return;
+  if (under && !_wsCurrent.minsT) _wsCurrent.mins = Math.max(1, Math.round(timerElapsedMs('ws') / 60000));   // the clock's minutes, editable
 
   const label = libTickLabel(_wsCurrent.countsAs);
   const done  = _wsIsDoneToday(_wsCurrent.id);
 
   btn.disabled = false;
   btn.classList.toggle('is-done', done);
-  btn.textContent = done ? 'Done today ✓' : 'Mark as done';
+  btn.textContent = done ? 'Done today ✓' : under ? 'Done' : 'Mark as done';
   // Stage156: how long and how hard, asked right above Done (the Court Log's words), so the Done is recorded like a session. Gone once it is done.
   let ask = document.getElementById('ws-ask');
   if (!ask) { ask = document.createElement('div'); ask.id = 'ws-ask'; ask.className = 'ws-ask'; wrap.insertBefore(ask, btn); }
   ask.hidden = done;
-  if (!done) {
+  const sig = [done, _wsCurrent.effort, _wsCurrent.minsT ? 't' : _wsCurrent.mins].join('|');
+  if (!done && ask.dataset.sig !== sig) {
+    ask.dataset.sig = sig;
     const c = _wsCurrent, chip = (v, l) => `<button type="button" class="pl-chip" aria-pressed="${c.effort === v}" onclick="wsPickEffort('${v}')">${esc(l)}</button>`;
     ask.innerHTML = `<div class="act-sec">Minutes</div>
-      <div class="act-min"><input id="ws-mins" type="number" inputmode="numeric" min="1" max="600" step="5" value="${Number(c.mins) || ''}" aria-label="Minutes" oninput="_wsCurrent && (_wsCurrent.mins = this.value)"></div>
+      <div class="act-min"><input id="ws-mins" type="number" inputmode="numeric" min="1" max="600" step="5" value="${Number(c.mins) || ''}" aria-label="Minutes" oninput="_wsCurrent && (_wsCurrent.mins = this.value, _wsCurrent.minsT = true)"></div>
       <div class="act-sec">How hard</div><div class="act-row">${ACT_EFFORT.map(([v, l]) => chip(v, l)).join('')}</div>`;
   }
 
@@ -26461,7 +26768,7 @@ function libTrackHabit() {
 window.libTrackHabit = libTrackHabit;
 
 async function markLibraryDone() {
-  if (!_wsCurrent || !ATHLETE_ID || window.IS_DEMO || window.IS_PREVIEW) return;
+  if (!_wsCurrent || !wsLive()) return;
   const btn  = document.getElementById('ws-done-btn');
   const note = document.getElementById('ws-done-note');
   if (!btn || btn.disabled) return;
@@ -26473,7 +26780,19 @@ async function markLibraryDone() {
   }
   // Stage156: a Done now carries what was done, so it is a session and goes through a queue like one (no finished session lost,
   // docs/rules/program-app.md). It waits on the phone (<id>_lsq) until the server has it; the server takes a row up to 7 days late.
-  const entry = _lsqAdd({ p_slug: _wsCurrent.slug, p_on: ymdLocal(new Date()), p_minutes: mins, p_effort: _wsCurrent.effort || 'normal' });
+  // A started session (stage 6's Start) also says what was done: the sets as `log` (the training day's shape) and a summary line. A Done with no Start
+  // is what it was: the minutes and how hard. The row waits in <id>_lsq until the server answers; the demo keeps it on the phone and sends nothing.
+  const t0 = loadTimer('ws'), under = !!(_wsCurrent.live && t0 && t0.sessionStart && !t0.finished);
+  const base = { p_slug: _wsCurrent.slug, p_on: ymdLocal(new Date()), p_minutes: mins, p_effort: _wsCurrent.effort || 'normal' };
+  if (under) {
+    const dd = wsDayData(), log = wsBuildLog(dd), conf = document.getElementById('confirm-ws');
+    const sum = wsSummary(dd, log, !!(conf && conf.dataset.early === '1'));
+    if (JSON.stringify(log).length < 55000) base.p_log = log;   // the server takes 60 KB
+    base.p_summary = sum.text;
+    finishTimer('ws');
+    wsSessSet(null);
+  }
+  const entry = window.IS_DEMO ? null : _lsqAdd(base);
   localStorage.setItem(_wsDoneKey(_wsCurrent.id), JSON.stringify({ date: new Date().toDateString() }));
   habTickOn(_wsCurrent.countsAs);   // the habit it counts as, when they track it (Today's card)
   if (navigator.vibrate) navigator.vibrate([15, 40, 15]);
@@ -26482,6 +26801,7 @@ async function markLibraryDone() {
   const sb = await _sbReady().catch(() => null);
   if (sb && entry && await _lsqSend(sb, entry)) { _lsqDrop(entry); loadFiveWeeks(); }   // Your weeks (#122): the Library square for today
   renderLibraryDone();
+  if (_wsCurrent.live) { renderTimer('ws'); const conf = document.getElementById('confirm-ws'); if (conf) refreshConfirmCard('ws'); }
 }
 // ── The Library queue (stage156): one entry per workout and day, the newest version wins. Drained with the session queue (_replayQueue()).
 function _lsqKey() { return ATHLETE_ID + '_lsq'; }
@@ -26564,7 +26884,7 @@ function weekSetsDrop(card) {
   return n ? Math.max(0, Math.min(3, parseInt(n.setsDrop, 10) || 0)) : 0;
 }
 function getDayCompletion(day) {
-  let total = dayTotals[day] || 0;
+  let total = day === 'ws' ? wsTotal() : dayTotals[day] || 0;
   // The exercise cards only: the session clock and Home's clock carry data-day too, and a stray .checked on one counted (restoreState()).
   const items = document.querySelectorAll(`.checklist-item[data-day="${day}"]`);
   let done = 0;
@@ -26635,16 +26955,16 @@ function refreshConfirmCard(day, status) {
   card.dataset.total = total;
 
   card.querySelector('.confirm-text').textContent =
-    isFull ? `All done with Day ${day}` : early ? `Stopping Day ${day} here` : 'In progress';
+    isFull ? (day === 'ws' ? 'All done' : `All done with Day ${day}`) : early ? (day === 'ws' ? 'Stopping here' : `Stopping Day ${day} here`) : 'In progress';
   // The words count sets only (Love All B30): warm-up rows (.is-prep) are units in done/total, which decide Partial and pay, but are not sets.
   const { sd, st } = setCountsOf(day, status);
   card.querySelector('.confirm-count').textContent = `${sd} of ${st} sets` + (!ready && st > 0 && sd >= st ? ', warm-up left' : '');
   if (ready) paintFinishTop(card, day, isFull, sd, st);
   card.querySelector('.confirm-bar i').style.width = (total ? Math.round(done / total * 100) : 0) + '%';
   const missEl = card.querySelector('.confirm-missing');
-  const why = early ? earlyWhyOf(day) : '';
+  const why = early && day !== 'ws' ? earlyWhyOf(day) : '';   // a Library session does not ask why
   // What is not done is said once, on the paper under the green: Still to log (missingToLog()). The green keeps the why.
-  missEl.innerHTML = early ? earlyWhyHtml(day, why) : '';
+  missEl.innerHTML = early && day !== 'ws' ? earlyWhyHtml(day, why) : '';
   card.classList.toggle('why-pain', why === 'pain');
   // STILL TO LOG (Amir, 2026-10-25: "it doesnt say what is missing, if its an rpe, if its a weight or a set, it should tell them what
   // is missing, and when its ticked, it should be removed"). It replaced "No effort on 4 lifts" (2026-10-13) and the early card's
@@ -26660,12 +26980,13 @@ function refreshConfirmCard(day, status) {
     if (nrEl.dataset.h !== h) { nrEl.innerHTML = h; nrEl.dataset.h = h; }
   }
   const btn = card.querySelector('.confirm-btn');
-  if (btn.dataset.armed !== '1') btn.textContent = ready ? (courseEdition() ? 'Done · save ✓' : 'Done · send to coach ✓') : 'Stop here';   // a course buyer has no coach reading it
+  if (btn.dataset.armed !== '1') btn.textContent = ready ? (day === 'ws' ? 'Done' : courseEdition() ? 'Done · save ✓' : 'Done · send to coach ✓') : 'Stop here';   // a course buyer has no coach reading it
   const back = card.querySelector('.confirm-back');
   if (back) back.hidden = !early;
   if (!ready) { const h = card.querySelector('.finish-hint'); if (h) h.textContent = ''; }
   paintConfirmEarn(day, ready);   // Career Mode: what the session earns, once it can be finished
   paintFinishBtn(day, status);   // the bar's Finish early (under ⋯) goes when the card is ready or early
+  if (day === 'ws') wsPaintFinish();   // a Library session: Minutes, How hard and Done below, once the card is ready
 }
 
 // The kg a day has lifted so far: every ticked set's weight times its reps, kg as kg, lb converted, plates left out (a stack is not a weight).
@@ -26690,7 +27011,7 @@ function paintFinishTop(card, day, isFull, sd, st) {
   const h = card.querySelector('.fin-h'), tiles = card.querySelector('.fin-tiles');
   if (!h || !tiles) return;
   const ms = timerElapsedMs(day), min = Math.round(ms / 60000), kg = dayLiftedKg(day);
-  h.textContent = isFull ? 'Day ' + day + ' done' : 'Stopped at ' + sd + ' of ' + st + ' sets';
+  h.textContent = isFull ? (day === 'ws' ? 'Workout done' : 'Day ' + day + ' done') : 'Stopped at ' + sd + ' of ' + st + ' sets';
   card.querySelector('.fin-tick').hidden = !isFull;
   const t = [[min > 0 ? String(min) : '', 'min'], [st > 0 ? sd + '/' + st : '', 'sets'], [kg > 0 ? kg.toLocaleString('en') : '', 'kg lifted']].filter(x => x[0]);
   const html = t.map(x => `<div class="fin-tile"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
@@ -27017,11 +27338,12 @@ function updateProgress(day) {
 // run segments and `resumeAt` is an absolute timestamp. Using a timestamp (not
 // a tick counter) means elapsed time keeps advancing across app close/reload
 // and only freezes on pause — i.e. true wall-clock session duration.
-function timerKey(day) { return ATHLETE_ID + '_timer_' + day; }
+// A Library session's clock (day 'ws', stage 6's Start) is the open workout's own and stays on this phone (wsKey(), _lsRawSet: never synced).
+function timerKey(day) { return String(day) === 'ws' ? wsKey('timer') : ATHLETE_ID + '_timer_' + day; }
 function loadTimer(day) {
   try { return JSON.parse(localStorage.getItem(timerKey(day))) || null; } catch (e) { return null; }
 }
-function saveTimer(day, t) { localStorage.setItem(timerKey(day), JSON.stringify(t)); }
+function saveTimer(day, t) { if (String(day) === 'ws') _lsRawSet(timerKey(day), JSON.stringify(t)); else localStorage.setItem(timerKey(day), JSON.stringify(t)); }
 function timerElapsedMs(day) {
   const t = loadTimer(day);
   if (!t) return 0;
@@ -27138,8 +27460,8 @@ function renderTimer(day) {
   paintBarSets(day);
   paintResetBtn(day);
   // The week's limits row, from the cycle as it is now: an app left open across a week boundary redraws it here.
-  const dayObj = ((DATA && DATA.workouts && DATA.workouts.days) || []).find(d => String(d.id) === String(day));
-  const lim = weekLimitsHTML(currentCycleData(), dayObj);
+  const dayObj = dayDataOf(day);
+  const lim = day === 'ws' ? '' : weekLimitsHTML(currentCycleData(), dayObj);
   const row = el.querySelector('.session-timer-week');
   if (!lim) { if (row) row.remove(); }
   else if (!row || row.outerHTML !== lim) { if (row) row.remove(); el.insertAdjacentHTML('beforeend', lim); }
@@ -27154,6 +27476,7 @@ function renderTimer(day) {
   paintSessionChrome();
   paintReadiness(day);   // "Change" goes once the session starts
   paintHints(day);
+  if (day === 'ws') wsPaintStart();   // the page's Start and the bar swap places, the finish card follows
 }
 // "Pause ⏸": the word in its own span, so the narrowest slim bar can show the symbol alone.
 function setTimerBtn(btn, word, sym) {
@@ -27259,7 +27582,8 @@ function paintSessionChrome() {
   const dv = document.getElementById('day-view');
   const act = document.querySelector('.day-content.active');
   const bar = act && act.querySelector('.session-timer');
-  document.body.classList.toggle('session-on', !!(dv && !dv.hidden && bar && bar.classList.contains('slim')));
+  const wsBar = document.getElementById('timer-ws'), wsOn = !!(wsBar && wsBar.classList.contains('slim') && document.getElementById('screen-workout').classList.contains('active'));   // a Library session (stage 6)
+  document.body.classList.toggle('session-on', wsOn || !!(dv && !dv.hidden && bar && bar.classList.contains('slim')));
 }
 // Single shared 1s tick updates every running timer's display.
 let _timerTick = null;
@@ -27536,6 +27860,12 @@ function rdyRefresh() {
 // and no pain answer are stored the old way; anything less is "Skip for today" and changes nothing (the card has no Skip button of its own).
 function beginSession(day) {
   day = String(day);
+  if (day === 'ws') {   // a Library workout: no check-in (stage 6). The clock begins, and Guided if the switch asks for it.
+    if (guidedPref() && dayHasStandard(day)) window._pendingGuidedDay = day;
+    startTimerNow(day);
+    wsStarted();
+    return;
+  }
   const s = _rdy[day];
   if (!rdyAnswered(day)) {
     if (s && READINESS_CORE.every(k => s[k] >= 1)) rdyCommit(day, true);
@@ -28739,6 +29069,7 @@ function saveState() {
       .map(i => i.classList.contains('checked'));
   });
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if (document.querySelector('#ws-body .checklist-item')) _wsSaveChecks();   // an open Library workout's ticks (its own key)
 }
 
 function loadState() {
@@ -29120,6 +29451,7 @@ function setLogKey(exName) {
 // Five live programmes had a day like it on 2026-11-23. scripts/headless/same-name.js.
 function logNameAt(name, occ) { return occ > 1 ? name + ' (' + occ + ')' : name; }
 function dayDataOf(dayId) {
+  if (String(dayId) === 'ws') return wsDayData();   // the open Library workout, as a day (stage 6's Start)
   const days = (DATA && DATA.workouts && DATA.workouts.days) || [];
   return days.find(d => String(d.id) === String(dayId)) || null;
 }
@@ -29166,11 +29498,13 @@ function saveDoneLog(day, o) {
 }
 // A circuit round's rating as a card of `day` sees it: the finished day's own copy, else the per-name key.
 function rpeOn(day, key) {
+  if (String(day) === 'ws') return localStorage.getItem(wsRpeKey(key)) || '';
   const dl = loadDoneLog(day);
   if (dl && dl.rpe && Object.prototype.hasOwnProperty.call(dl.rpe, key)) return dl.rpe[key] || '';
   return localStorage.getItem(key) || '';
 }
 function setRpeOn(day, key, v) {
+  if (String(day) === 'ws') { if (v) _lsRawSet(wsRpeKey(key), v); else _lsRawRemove(wsRpeKey(key)); missRefresh(day); return; }
   const dl = loadDoneLog(day);
   if (dl && dl.rpe && Object.prototype.hasOwnProperty.call(dl.rpe, key)) {
     if ((dl.rpe[key] || '') === (v || '')) return;
@@ -29185,12 +29519,12 @@ function loadSetLog(exName, totalSets, day) {
   const own = !!(dl && dl.sets && Array.isArray(dl.sets[exName]));
   if (own) log = dl.sets[exName].map(s => Object.assign({}, s));
   else {
-    try { log = JSON.parse(localStorage.getItem(setLogKey(exName))) || []; }
+    try { log = JSON.parse(localStorage.getItem(String(day) === 'ws' ? wsKey('set', wsNm(exName)) : setLogKey(exName))) || []; }
     catch (e) {}
   }
   // First time? Seed set 1 with the legacy single weight + RPE so athletes
   // who already had values entered don't lose them.
-  if (log.length === 0 && !own) {
+  if (log.length === 0 && !own && String(day) !== 'ws') {
     const k = exName.replace(/\s+/g, '_');
     const oldW = localStorage.getItem(ATHLETE_ID + '_wlog_' + k) || '';
     const oldR = localStorage.getItem(ATHLETE_ID + '_rpe_'  + k) || '';
@@ -29245,6 +29579,7 @@ function saveSetLogValue(exName, log, day) {
     if (JSON.stringify(dl.sets[exName]) === JSON.stringify(log)) return;
     dl.sets[exName] = log; saveDoneLog(day, dl); resaveFinished(day); return;
   }
+  if (String(day) === 'ws') { _lsRawSet(wsKey('set', wsNm(exName)), JSON.stringify(log)); missRefresh(day); return; }   // a Library session's sets: this phone's, its own
   localStorage.setItem(setLogKey(exName), JSON.stringify(log));
   missRefresh(day);
 }
@@ -30788,8 +31123,8 @@ function setAllSetsDone(card, done) {
 }
 
 // Public init that decides per-card whether to use per-set log or legacy single-RPE
-function initSetOrRPE() {
-  document.querySelectorAll('#screen-home .checklist-item').forEach(card => {
+function initSetOrRPE(root) {
+  document.querySelectorAll((root || '#screen-home') + ' .checklist-item').forEach(card => {
     // A simple exercise has no rest button. A circuit may have none either (a warm-up with no
     // written rest, WK-05), and is still a circuit.
     // A simple exercise logs nothing: only its How to do it opens the first time (openHowSimple()).
@@ -30893,14 +31228,14 @@ function attachCircuitLog(card) {
   // set (2026-10-18): the box holds the number and the tag after it is the circuit's unit, the same in every box (circuitUnit(), setCircuitUnit(); Name Tag, 2026-10-19).
   if (logWeight) {
     const inputs = card.querySelectorAll('.round-wt');
-    const stored = loadCircuitWeights(name, inputs.length);
+    const stored = loadCircuitWeights(cwn(card, name), inputs.length);
     inputs.forEach((inp, i) => {
       inp.value = splitW(stored[i] || '').num;
       inp.addEventListener('click', e => e.stopPropagation());
       inp.addEventListener('input', () => {
-        const g = loadCircuitWeights(name, inputs.length);
+        const g = loadCircuitWeights(cwn(card, name), inputs.length);
         g[i] = composeW(normDigits(inp.value), circuitUnit(card));
-        saveCircuitWeights(name, g);
+        saveCircuitWeights(cwn(card, name), g, card);
       });
     });
     card.querySelectorAll('.circ-unit').forEach(ub => ub.addEventListener('click', ev => { ev.stopPropagation(); openUnitMenu(ub, circuitUnit(card), u => pickCardUnit(card, u)); }));
@@ -30934,7 +31269,7 @@ function attachCircuitLog(card) {
 function circuitUnit(card) {
   if (card._unit) return card._unit;
   const name = card.querySelector('.item-name').textContent.trim();
-  const g = loadCircuitWeights(name, card.querySelectorAll('.round-wt').length);
+  const g = loadCircuitWeights(cwn(card, name), card.querySelectorAll('.round-wt').length);
   const mine = g.find(x => weightOf(x).n != null);
   if (mine) return weightOf(mine).unit;
   if (HIST) {
@@ -30953,14 +31288,14 @@ function setCircuitUnit(card, unit) {
   card._unit = unit;
   const name = card.querySelector('.item-name').textContent.trim();
   const inputs = card.querySelectorAll('.round-wt');
-  const g = loadCircuitWeights(name, inputs.length);
+  const g = loadCircuitWeights(cwn(card, name), inputs.length);
   let changed = false;
   g.forEach((w, i) => {
     if (!w || weightOf(w).n == null) return;
     const w2 = composeW(splitW(w).num, unit);
     if (w2 !== w) { g[i] = w2; changed = true; }
   });
-  if (changed) saveCircuitWeights(name, g);
+  if (changed) saveCircuitWeights(cwn(card, name), g, card);
   paintCircuitUnit(card);
 }
 
@@ -30976,9 +31311,12 @@ function loadCircuitWeights(name, nItems) {
   while (g.length < nItems) g.push('');
   return g.slice(0, nItems);
 }
-function saveCircuitWeights(name, g) {
-  localStorage.setItem(circuitWKey(name), JSON.stringify(g));
+function saveCircuitWeights(name, g, card) {
+  if (card && card.dataset.day === 'ws') _lsRawSet(circuitWKey(name), JSON.stringify(g));   // a Library circuit: this phone's only
+  else localStorage.setItem(circuitWKey(name), JSON.stringify(g));
 }
+// A Library circuit's weights are kept under the workout's own name for it, so they never become a programme circuit's last time.
+function cwn(card, name) { return card && card.dataset.day === 'ws' ? 'ws~' + (_wsCurrent ? _wsCurrent.id : '') + '~' + name : name; }
 
 // Only added to "main" exercises (those with a rest button), same scope as the set log.
 // ── The exercise note: ONE PER SESSION (Amir, 2026-09-24) ──────────────────
@@ -31352,6 +31690,7 @@ function paintRestHead(guided) {
 // At zero it says Go and goes with the rest (timerDone() → closeTimer()). A game open on the rest closes (it lives on the sheet). The list's
 // rests only: Guided has none.
 function restBar() {
+  if (document.getElementById('screen-workout').classList.contains('active')) return document.querySelector('#timer-ws.slim');   // a Library session's bar
   const dv = document.getElementById('day-view');
   return dv && !dv.hidden ? dv.querySelector('.day-content.active .session-timer.slim') : null;
 }
@@ -31952,9 +32291,10 @@ function offerClock(day) {
   if (localStorage.getItem(ATHLETE_ID + '_completed_d' + day)) return;
   const askKey = ATHLETE_ID + '_clockasked_d' + day, today = new Date().toDateString();
   if (localStorage.getItem(askKey) === today) return;
-  localStorage.setItem(askKey, today);
+  if (day === 'ws') _lsRawSet(askKey, today); else localStorage.setItem(askKey, today);
   // Its Start only starts the clock of the day it was offered for, and only while that day is the one open. Leaving the day takes the box away.
   offerClock.run = () => {
+    if (day === 'ws') { if (document.getElementById('screen-workout').classList.contains('active')) wsStart(); return; }   // a Library workout's own Start
     const act = document.querySelector('.day-content.active'), dv = document.getElementById('day-view');
     if (act && act.id === 'day' + day && dv && !dv.hidden) toggleSessionTimer(day);
   };
@@ -32043,7 +32383,7 @@ function buildStepSeq(day) {
   const struck = c => c.classList.contains('rd-skip') || c.classList.contains('rd-optional');
   const cards = all.filter(c => logs(c) && !struck(c));
   // The block each card sits in, from the day's data: the cards are drawn one per exercise, in order (as paintWeekTargets() reads them).
-  const dayData = ((DATA && DATA.workouts && DATA.workouts.days) || []).find(d => String(d.id) === String(day));
+  const dayData = dayDataOf(day);
   const blockOf = [], blockMin = [];
   ((dayData && dayData.blocks) || []).forEach(b => (b.exercises || []).forEach(() => { blockOf.push(String(b.title || '')); blockMin.push(warmMinOf(b)); }));
   const seq = [];
@@ -32160,7 +32500,7 @@ function renderStep() {
   // This week's limits, the session bar's row (weekLimitsHTML()), on every step.
   const wk = document.getElementById('step-week');
   if (wk) {
-    const lim = weekLimitsHTML(currentCycleData(), ((DATA && DATA.workouts && DATA.workouts.days) || []).find(d => String(d.id) === String(STEP.day)));
+    const lim = weekLimitsHTML(currentCycleData(), dayDataOf(STEP.day));
     if (wk.innerHTML !== lim) wk.innerHTML = lim;
     wk.hidden = !lim;
   }
@@ -32264,7 +32604,7 @@ function renderGroupStep(item, scroll) {
   // This week's limits from the first step: the warm-up is part of the session too.
   const wk = document.getElementById('step-week');
   if (wk) {
-    const lim = weekLimitsHTML(currentCycleData(), ((DATA && DATA.workouts && DATA.workouts.days) || []).find(d => String(d.id) === String(day)));
+    const lim = weekLimitsHTML(currentCycleData(), dayDataOf(day));
     if (wk.innerHTML !== lim) wk.innerHTML = lim;
     wk.hidden = !lim;
   }
@@ -32493,7 +32833,7 @@ function paintTimerLog(row, item) {
   const repsNow = () => parseInt(normDigits(repsIn.value), 10) || (isRange ? null : planned);
   const selRpe = () => { const b = row.querySelector('.rpe-btn.selected'); return b ? b.dataset.rpe : ''; };
   // This week's limits under the RPE buttons, where the colour shows (Amir, 2026-10-12: "show the cap row in Guided too").
-  const lim = STEP ? weekLimitsHTML(currentCycleData(), ((DATA && DATA.workouts && DATA.workouts.days) || []).find(d => String(d.id) === String(STEP.day))) : '';
+  const lim = STEP ? weekLimitsHTML(currentCycleData(), dayDataOf(STEP.day)) : '';
   function draw() {
     const n = repsIn ? repsNow() : null;
     const off = repsIn && repsIn.value !== '';
@@ -32566,7 +32906,7 @@ function paintRoundLog(row, item) {
   if (!tl) return;
   if (!row) { tl.dataset.ready = ''; return; }
   // This week's limits under the RPE buttons, as on a set's rest screen (paintTimerLog()).
-  const lim = STEP ? weekLimitsHTML(currentCycleData(), ((DATA && DATA.workouts && DATA.workouts.days) || []).find(d => String(d.id) === String(STEP.day))) : '';
+  const lim = STEP ? weekLimitsHTML(currentCycleData(), dayDataOf(STEP.day)) : '';
   function draw() {
     const sel = row.querySelector('.rpe-btn.selected');
     tl.innerHTML = `
