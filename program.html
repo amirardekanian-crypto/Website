@@ -25592,6 +25592,11 @@ function libWorkoutPic(w, look) {
   const v = w && LIB_ART[w.id];
   return v ? `<img class="hm-img" alt="" aria-hidden="true" loading="lazy" decoding="async" src="${ART_WORKOUTS}${w.id}-v${v}.webp" onerror="libImgError(this)">` : libPicInner(look);
 }
+// A category's own picture (the 7 pictures of the redesign, assets/art/library/cat-<id>-v1.webp, cut to 2:1). A file that fails leaves the glossy object.
+const LIB_CAT_ART = { strength: 1, 'on-court': 1, conditioning: 1, mobility: 1, recovery: 1, breath: 1, care: 1 };
+function libCatPic(id, look) {
+  return LIB_CAT_ART[id] ? `<img class="hm-img" alt="" aria-hidden="true" loading="lazy" decoding="async" src="assets/art/library/cat-${id}-v1.webp" onerror="libImgError(this)">` : libPicInner(look);
+}
 // A picture that fails to load leaves the shelf's glossy object in its place.
 function libImgError(img) { const box = img.parentNode; if (box) box.innerHTML = '<span class="lc-obj">' + ckObjSvg((libCatLook((box.dataset && box.dataset.cat) || '') || {}).obj || 'star', 96) + '</span>'; }
 window.libImgError = libImgError;
@@ -25610,7 +25615,7 @@ function libWorkoutCard(w) {
 function libTileHtml(cat) {
   const look = libCatLook(cat.id), n = (cat.workouts || []).length;
   return `<button type="button" class="lc-tile" data-cat="${esc(cat.id)}" onclick="openLibCat(this.dataset.cat)">`
-    + `<span class="hm-pic hk-${look.kind}">${libPicInner(look)}</span>`
+    + `<span class="hm-pic hk-${look.kind}" data-cat="${esc(cat.id)}">${libCatPic(cat.id, look)}</span>`
     + `<span class="lc-info"><span class="lc-info-b"><span class="lc-name">${esc(cat.title || '')}</span><span class="lc-count">${n} ${n === 1 ? 'workout' : 'workouts'}</span></span><span class="sr-go" aria-hidden="true">›</span></span></button>`;
 }
 const LIB_BOOKMARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.5-6 4.5z"/></svg>';
@@ -25671,7 +25676,8 @@ async function openLibCat(id) {
   const look = saved ? { kind: 'hab', obj: 'star', say: 'The workouts you saved, all in one place.' } : libCatLook(id);
   const pic = document.getElementById('lc-pic');
   pic.className = 'hm-pic lc-pic hk-' + look.kind;
-  pic.innerHTML = libPicInner(look);
+  pic.dataset.cat = saved ? '' : id;
+  pic.innerHTML = saved ? libPicInner(look) : libCatPic(id, look);
   document.getElementById('lc-title').textContent = saved ? 'Saved' : (cat.title || '');
   document.getElementById('lc-say').textContent = look.say;
   document.getElementById('lc-sub').textContent = list.length ? list.length + (list.length === 1 ? ' workout' : ' workouts') : '';
