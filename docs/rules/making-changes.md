@@ -77,3 +77,5 @@ that would have saved time, it adds one line there in the same commit.
   (i18n.js returns early on a `×` with no letters): put the number and the `×` in separate nodes.
 - In Farsi, Chrome mirrors a ‹ › inside Farsi words ("‹ برگشت" is right) but NOT a chevron alone in its own span (.hrow-a, .ck-go): turn the lone one with scaleX(-1) and leave the text one; check with a zoomed screenshot before "fixing" either. A bare "Back" is the body part in the word lists (only "‹ Back" means go back).
 - Farsi words: a later part file wins an EXACT line, but the FIRST part wins a repeated pattern (the build skips it silently): to change an old pattern, edit it in its own file. A text › is not mirrored in the Farsi app (checked 2026-12-09): turn it with scaleX(-1).
+- A colour token swap that only shows mid-session (the RPE keys, the pinned set) is proved faster by `getComputedStyle` in
+  `p.evaluate` than by a screenshot: the set rows are not on screen until Start, and a card is `folding` for a moment after `toggleExpand`.

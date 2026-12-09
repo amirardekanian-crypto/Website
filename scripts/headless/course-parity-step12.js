@@ -330,7 +330,7 @@ async function suite() {
         await p.evaluate(() => { closeHistorySheet(); openLockedSheet('lesson', { title: 'x' }); }); await wait(400);
         surfaces.push(['locked page', await p.evaluate(() => { const i = document.querySelector('#hist-overlay .cs-hero img, #hist-overlay .ax-hero img:not(.wn-av img)'); return i ? i.getAttribute('src') : null; })]);
         await p.evaluate(() => { closeHistorySheet(); openDayView('1'); }); await wait(400);
-        surfaces.push(['the session\'s end', await p.evaluate(() => { paintFinishArt('1'); const i = document.querySelector('#complete-art-1 img'); return i ? i.getAttribute('src') : null; })]);
+        // the session's end has no picture since 2026-12-09 (the old moment art was retired; "Day N done" says it)
         surfaces.push(['session rooms', await p.evaluate(() => [dayArtSrc({ place: 'gym' }), dayArtSrc({ place: 'court' }), dayArtSrc({ place: 'home' })].join())]);
         const none = surfaces.filter(s => !s[1]).map(s => s[0]);
         note('course-art', !none.length, none.length ? 'surfaces drawn with no picture: ' + none.join(', ') : 'every surface has its picture');
