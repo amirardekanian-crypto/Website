@@ -75,3 +75,4 @@ that would have saved time, it adds one line there in the same commit.
 - In Git Bash, `sed -i` on program.html rewrites every CRLF as LF (a 37,000-line diff): edit it with the Edit tool or a node script,
   and check `git diff --stat program.html` is small before committing. A bare `1.30×` or `× 6` text node keeps Latin digits in Farsi
   (i18n.js returns early on a `×` with no letters): put the number and the `×` in separate nodes.
+- In Farsi, Chrome mirrors a ‹ › inside Farsi words ("‹ برگشت" is right) but NOT a chevron alone in its own span (.hrow-a, .ck-go): turn the lone one with scaleX(-1) and leave the text one; check with a zoomed screenshot before "fixing" either. A bare "Back" is the body part in the word lists (only "‹ Back" means go back).

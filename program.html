@@ -485,14 +485,14 @@
      colours of 02-build-rules §2: Home periwinkle (was power orange until 2026-12-09), Progress recovery lilac, Library habits sky, Coach strength periwinkle, Crew
      conditioning pink). The screens that hang off a tab wear that tab's colour. The training day keeps its charcoal cover for now:
      the day's own kind colour comes in stage 3. */
-  :is(#screen-home, #screen-plan, #screen-workouts, #screen-notes, #screen-crew, #screen-ceiling, #screen-weight, #screen-habits, #screen-achievements, #screen-system, #screen-inbox, #screen-crewboard, #screen-crewwho, #screen-crewplayer) { position: relative; isolation: isolate; }
-  :is(#screen-home, #screen-plan, #screen-workouts, #screen-notes, #screen-crew, #screen-ceiling, #screen-weight, #screen-habits, #screen-achievements, #screen-system, #screen-inbox, #screen-crewboard, #screen-crewwho, #screen-crewplayer)::before {
+  :is(#screen-home, #screen-plan, #screen-workouts, #screen-notes, #screen-crew, #screen-ceiling, #screen-weight, #screen-habits, #screen-achievements, #screen-system, #screen-inbox, #screen-crewboard, #screen-crewwho, #screen-crewplayer, #screen-archive) { position: relative; isolation: isolate; }
+  :is(#screen-home, #screen-plan, #screen-workouts, #screen-notes, #screen-crew, #screen-ceiling, #screen-weight, #screen-habits, #screen-achievements, #screen-system, #screen-inbox, #screen-crewboard, #screen-crewwho, #screen-crewplayer, #screen-archive)::before {
     content: ''; position: absolute; z-index: -1; top: 0; left: 0; right: 0; height: 310px; pointer-events: none;
     background: linear-gradient(180deg, color-mix(in srgb, var(--hdr) 64%, #fff) 0%, color-mix(in srgb, var(--hdr) 30%, #fff) 55%, rgba(255,255,255,0) 100%); }
-  body[data-dark] :is(#screen-home, #screen-plan, #screen-workouts, #screen-notes, #screen-crew, #screen-ceiling, #screen-weight, #screen-habits, #screen-achievements, #screen-system, #screen-inbox, #screen-crewboard, #screen-crewwho, #screen-crewplayer)::before {
+  body[data-dark] :is(#screen-home, #screen-plan, #screen-workouts, #screen-notes, #screen-crew, #screen-ceiling, #screen-weight, #screen-habits, #screen-achievements, #screen-system, #screen-inbox, #screen-crewboard, #screen-crewwho, #screen-crewplayer, #screen-archive)::before {
     background: linear-gradient(180deg, color-mix(in srgb, var(--hdr) 42%, transparent) 0%, color-mix(in srgb, var(--hdr) 14%, transparent) 55%, transparent 100%); }
   :is(#screen-home, #screen-habits, #screen-inbox) { --hdr: var(--k-str-h); }   /* Amir, 2026-12-09: "i dont like home header color": the orange went, Home takes the periwinkle its own week bar and chips wear */
-  :is(#screen-plan, #screen-ceiling, #screen-weight, #screen-achievements) { --hdr: var(--k-rec-h); }
+  :is(#screen-plan, #screen-ceiling, #screen-weight, #screen-achievements, #screen-archive) { --hdr: var(--k-rec-h); }
   :is(#screen-workouts) { --hdr: var(--k-hab-h); }
   :is(#screen-notes, #screen-system) { --hdr: var(--k-str-h); }
   :is(#screen-crew, #screen-crewboard, #screen-crewwho, #screen-crewplayer) { --hdr: var(--k-cond-h); }
@@ -2489,7 +2489,7 @@
   .ck-pb:active, .ck-row:active, .ck-news:active { transform: scale(.99); }
   .ck-ob { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: var(--kb); }
   .ck-ob .io { width: 32px; height: 32px; }
-  .ck-pt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .ck-pt { flex: 1; min-width: 0; display: grid; gap: 2px; padding-inline-end: 16px; }   /* room for the new dot (.ck-dot) in both directions */
   .ck-pt b { font: 600 var(--fs-body)/1.25 'Barlow', sans-serif; color: var(--ink); text-wrap: balance; }
   .ck-pt span { font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
   .ck-pt em { font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; font-style: normal; color: var(--ink); opacity: .8; }
@@ -2503,7 +2503,7 @@
   .ck-row .ck-rt b { font: 600 var(--fs-body)/1.25 'Barlow', sans-serif; }
   .ck-row .ck-rt span { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
   /* Reply on WhatsApp: the screen's one big black block, riding above the tab bar */
-  .ck-reply-w { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 5; margin: 8px 0 0; padding: 24px var(--g) 4px; background: linear-gradient(180deg, transparent 0, var(--paper) 36%); }
+  .ck-reply-w { position: sticky; bottom: calc(56px + env(safe-area-inset-bottom, 0px)); z-index: 5; margin: 8px 0 0; padding: 24px var(--g) 24px; background: linear-gradient(180deg, transparent 0, var(--paper) 36%); }
   .ck-reply { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; border-radius: 28px; background: var(--act); color: var(--act-on); text-decoration: none; font: 700 var(--fs-lead)/1 'Barlow', sans-serif;
     box-shadow: 0 10px 24px -12px rgba(0,0,0,.5); }
   .ck-reply svg { flex: none; width: 20px; height: 20px; }
@@ -2545,6 +2545,9 @@
   #screen-notes .hb-wrap .hrow-b { flex: 1; min-width: 0; display: grid; gap: 2px; }
   #screen-notes .hb-wrap .hrow-a { flex: none; font: 500 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
   html[dir="rtl"] #screen-notes .hb-wrap .hrow-a, html.is-fa #screen-notes .hb-wrap .hrow-a { transform: scaleX(-1); }
+  /* Every row's › points the reading way in Farsi (the account sheet, the help sheet, Reminders, as the Coach tab's): a chevron alone in its span is
+     not mirrored by the browser, so it is turned here. The sheet's "‹ برگشت" needs nothing: a chevron inside Farsi words is mirrored already. */
+  html[dir="rtl"] .hrow-a:not(:has(.cd-lock)), html.is-fa .hrow-a:not(:has(.cd-lock)) { display: inline-block; transform: scaleX(-1); }
   @media (prefers-reduced-motion: reduce) { .coach-pull { transition: none; } }
   /* ══ RECORDS AND BODY WEIGHT IN THE CENTRE COURT LOOK (2026-10-13) ═══════════════════════════════════════════════════════════
      Amir, 2026-10-13: "continue until everything has a consistent design". Personal Records (#screen-ceiling) and Body weight
@@ -4618,6 +4621,8 @@
   .lib-tab-n { font: 500 var(--fs-small)/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; }
   .lib-tab[aria-selected="true"] { color: var(--ink); }
   .lib-tab[aria-selected="true"]::after { content: ''; position: absolute; inset-inline: 12px; bottom: -1px; height: 3px; border-radius: 2px; background: var(--act); }
+  /* A 320 px phone: the three words and their counts fit without the page scrolling sideways. */
+  @media (max-width: 359px) { .lib-switch { gap: 0; } .lib-tab { padding: 0 8px; } .lib-tab[aria-selected="true"]::after { inset-inline: 8px; } }
   .lib-pane { position: relative; }
   .lib-pane[hidden] { display: none; }
   #lib-playbook { padding-bottom: 110px; }
@@ -4733,7 +4738,7 @@
     font: 500 var(--fs-field)/1 'Barlow', sans-serif; outline: none; -webkit-appearance: none; appearance: none; }
   .xl-search::placeholder { color: var(--ph); opacity: 1; }
   .xl-search:focus { border-color: var(--green-ink); box-shadow: 0 0 0 1px var(--green-ink); }
-  .xl-chips { display: flex; gap: 4px; margin: 0 calc(-1 * var(--g)); padding: 0 var(--g); overflow-x: auto; scrollbar-width: none; }
+  .xl-chips { display: flex; gap: 4px; margin: 0; padding: 0 var(--g); overflow-x: auto; scrollbar-width: none; }
   .xl-chips::-webkit-scrollbar { display: none; }
   /* Room after the last chip on every engine, and a soft fade on the edge it scrolls off (Love All B, 2026-10-24): pinned to the right edge while there is more, it rests in the empty end space once the last chip is whole. */
   .xl-chips::after { content: ''; flex: none; position: sticky; right: 0; width: 28px; pointer-events: none; background: linear-gradient(to right, transparent, var(--paper)); }
@@ -4790,9 +4795,9 @@
   /* 3. A category and a workout card. The cover is the picture edge to edge (under the status bar's own padding, no fade) with a round back button
      and, on a workout, the save mark; both are white discs with the shadow, 44 px, as the day's. The head is Amir's: the name, one plain sentence,
      how many. The cards are Home's: the picture, then the name and "40 min · Medium · Barbell"; the save mark sits on the picture's corner
-     as its own button (a button is never inside a button). "Read about it" is black rows (--act), the title and its plain line. */
+     as its own button (a button is never inside a button). "Read about it" is quiet white rows (the one black block is Start), the title and its plain line. */
   :is(#screen-libcat, #screen-workout, #screen-article) { background: var(--paper); padding-top: env(safe-area-inset-top, 0px); }
-  :is(#screen-workout, #screen-article) { padding-bottom: 110px; }
+  :is(#screen-libcat, #screen-workout, #screen-article) { padding-bottom: 110px; }
   .lc-cover { position: relative; }
   .lb-back, .lb-save { position: absolute; top: 12px; z-index: 5; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%;
     background: var(--row); color: var(--ink); box-shadow: var(--sh); cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -4819,14 +4824,14 @@
   .rd-list { display: grid; gap: 8px; margin: 16px var(--g) 0; }
   .rd-h { margin: 24px var(--g) -8px; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--grey); }
   .rd-h + .rd-list { margin-top: 16px; }
-  .rd-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: 0; padding: 12px 16px; border: 0; border-radius: 16px; background: var(--act); color: var(--act-on);
+  .rd-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: 0; padding: 12px 16px; border: 0; border-radius: 16px; background: var(--row); color: var(--ink); box-shadow: var(--sh);
     font: inherit; text-align: start; cursor: pointer; }
   .rd-row:active { transform: scale(.99); }
   .rd-b { flex: 1; min-width: 0; display: grid; gap: 2px; }
-  .rd-k { font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; opacity: .72; }
+  .rd-k { font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
   .rd-t { font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; text-wrap: balance; }
-  .rd-row .rd-p { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: inherit; opacity: .72; }
-  .rd-row .sr-go { color: inherit; opacity: .72; }
+  .rd-row .rd-p { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .rd-row .sr-go { color: var(--grey); }
 
   /* 6. A workout's page (the training day's look). The head is white: the kind chip, the name, "By Amir" with his small face, four icon rows (minutes
      and level · focus · kit · format). Under it Amir's one short paragraph in his black bubble, the reads, Before you start as one folded row, When
@@ -4845,13 +4850,13 @@
   .ws-facts svg { flex: none; width: 24px; height: 24px; color: var(--grey); }
   .ws-facts li > span { min-width: 0; }
 
-  /* Before you start: the lower-day banner's recipe (a white row on the paper, a 4 px clay stripe: clay because it is a "look here"). The
+  /* Before you start: a white card on the paper, as every card around it (the old 4 px clay stripe went with the redesign). The
      row is the fold: BEFORE YOU START in clay mono over "Safety checks: what to stop for", a short count at the right ("4 things") and the app's
      ⌄ (turned when open). It is open the first time each session is opened on this phone and one folded row after that (renderBefore(); Love All
      B4 made the head one row, 2026-10-24); it folds by its own tap only, never by Why this session's. Its paragraphs are at reading size. */
-  .ws-before { margin: 16px 0 0; background: var(--row); box-shadow: inset 4px 0 0 var(--clay-fill); border-bottom: 1px solid var(--hair); }
+  .ws-before { margin: 16px var(--g) 0; overflow: hidden; border-radius: 16px; background: var(--row); box-shadow: var(--sh); }
   .ws-before[hidden] { display: none; }
-  .ws-before-h { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: 0; padding: 8px var(--g); border: 0; border-radius: 0; background: transparent;
+  .ws-before-h { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: 0; padding: 8px 16px; border: 0; border-radius: 0; background: transparent;
     color: var(--ink); text-align: left; cursor: pointer; }
   .ws-before-h:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   .wb-t { flex: 1; min-width: 0; display: grid; gap: 5px; }
@@ -4861,12 +4866,12 @@
   .wb-c { flex: none; width: 18px; height: 18px; background: var(--grey); transition: transform .2s ease;
     -webkit-mask: var(--chev-down) center / 18px no-repeat; mask: var(--chev-down) center / 18px no-repeat; }
   .ws-before-h[aria-expanded="true"] .wb-c { transform: rotate(180deg); }
-  .ws-stop { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; margin: 0; padding: 8px var(--g); border: 0; border-bottom: 1px solid var(--hair); border-radius: 0;
-    background: var(--row); color: var(--ink); text-align: left; cursor: pointer; }
+  .ws-stop { display: flex; align-items: center; gap: 12px; width: calc(100% - 2 * var(--g)); min-height: 48px; margin: 8px var(--g) 0; padding: 8px 16px; border: 0; border-radius: 16px;
+    background: var(--row); box-shadow: var(--sh); color: var(--ink); text-align: left; cursor: pointer; }
   .ws-stop[hidden] { display: none; }
   .ws-stop:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   .ws-stop-t { flex: 1; font: 500 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--ink); }
-  .ws-before-b { padding: 0 var(--g) 14px; }
+  .ws-before-b { padding: 0 16px 14px; }
   .ws-before-b[hidden] { display: none; }
   .ws-before-b p { margin: 0 0 10px; font: 400 var(--fs-body)/1.55 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
   .ws-before-b p:last-child { margin-bottom: 0; }
@@ -4891,8 +4896,10 @@
   /* Mark as done: the screen's one primary button (the day's Send), full width, its note under it in grey. Done is the same size, hollow, in green text. */
   .ws-finish { margin: 0 var(--g); padding: 28px 0 40px; text-align: left; }
   .ws-finish[hidden] { display: none; }
-  .ws-done-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; margin: 0; padding: 0 16px; border: 0; border-radius: 8px; cursor: pointer;
-    background: var(--btn); color: var(--act-on); font: 700 var(--fs-lead)/1 'Barlow Condensed', sans-serif; letter-spacing: 0; transition: opacity .15s; }
+  .ws-done-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; margin: 0; padding: 0 16px; border: 0; border-radius: 999px; cursor: pointer;
+    background: var(--btn); color: var(--act-on); font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0; transition: opacity .15s; }
+  /* Before Start, Mark as done is the outlined second button: Start is the page's one black block. */
+  .ws-finish:not(.ws-after) .ws-done-btn:not(.is-done) { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--box); }
   .ws-done-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .ws-done-btn:disabled { opacity: .55; cursor: default; }
   .ws-done-btn.is-done { background: transparent; color: var(--green-ink); box-shadow: inset 0 0 0 1.5px var(--green-ink); }
@@ -6121,9 +6128,16 @@
   .archive-ex-detail { display: block; margin-top: 3px; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; letter-spacing: 0; color: var(--grey); }
   .archive-empty { margin: 28px var(--g) 0; font: 400 var(--fs-lead)/1.5 'Barlow', sans-serif; color: var(--grey); }
   /* Redesign stage 8: the archive wears the page voice: no words over a picture, sentence case, ink on paper, the day titles as grey section titles. */
-  .archive-banner { background: var(--hdr, var(--grey-bg)); color: var(--ink); }
-  .archive-banner .arc-img, .archive-banner .arc-scrim { display: none; }
-  .archive-back { color: var(--ink); background: var(--row); box-shadow: var(--sh); }
+  .archive-banner { background: transparent; color: var(--ink); }
+  .archive-banner .arc-scrim { display: none; }
+  /* The cycle's picture, 2:1 as every picture (03-pictures.md), the words under it (no words on a picture). No picture: the header fade and the words. */
+  .archive-banner .arc-img { position: static; display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-position: center; mix-blend-mode: normal; opacity: 1;
+    -webkit-mask-image: none; mask-image: none; }
+  .archive-banner .arc-img[hidden] { display: none; }
+  .archive-banner:has(.arc-img:not([hidden])) .arc-cap { padding-top: 16px; }
+  .archive-back { top: 12px; left: 12px; color: var(--ink); background: var(--row); box-shadow: var(--sh); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .archive-back svg { width: 22px; height: 22px; }
+  html[dir="rtl"] .archive-back svg, html.is-fa .archive-back svg { transform: scaleX(-1); }
   .archive-back:focus-visible { outline-color: var(--focus); }
   .arc-cap { padding: 74px var(--g) 16px; }
   .archive-label { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
@@ -6541,6 +6555,15 @@
   #hist-overlay .news-more summary { display: flex; align-items: center; min-height: 44px; font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); cursor: pointer; }
   #hist-overlay .news-h { margin: 20px 0 0; font: 600 var(--fs-title)/1.3 'Barlow', sans-serif; color: var(--ink); }   /* a week of What's new (trust fix 6) */
   #hist-overlay .news-sign { margin: 14px 0 0; font: 700 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  /* past the latest three: Earlier changes, each entry one folded row (its title and the app's ⌄), its bullets on a tap */
+  #hist-overlay .news-older { margin: 28px 0 4px; font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  #hist-overlay .news-old { border-bottom: 1px solid var(--hair); }
+  #hist-overlay .news-old summary { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 0; list-style: none; cursor: pointer; font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  #hist-overlay .news-old summary::-webkit-details-marker { display: none; }
+  #hist-overlay .news-old summary::after { content: ''; flex: none; width: 18px; height: 18px; margin-inline-start: auto; background: var(--grey); transition: transform .2s ease;
+    -webkit-mask: var(--chev-down) center / 18px no-repeat; mask: var(--chev-down) center / 18px no-repeat; }
+  #hist-overlay .news-old[open] summary::after { transform: rotate(180deg); }
+  #hist-overlay .news-old .news-list { margin: 0 0 14px; }
   /* The Monthly Open (stage85; Amir's pick A on the Crew and Open page): one card under the honours, above the Bell. The challenge in his words,
      the board ranked by the result, your own row marked, and one door to WhatsApp: he confirms every result from the clip, so the app never takes
      one. Green and grey, like the rest of Crew; the clay is only on the door, the one thing that asks for something (DS-01). */
@@ -8314,7 +8337,7 @@
   <div class="archive-banner" id="archive-banner">
     <img class="arc-img" id="archive-img" alt="" aria-hidden="true" decoding="async" hidden onerror="cycleImgError(this)">
     <div class="arc-scrim"></div>
-    <button class="archive-back" onclick="goTo('plan')" aria-label="Back to Progress">←</button>
+    <button class="archive-back" onclick="goTo('plan')" aria-label="Back to Progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="arc-cap">
       <div class="archive-label" id="archive-label">Completed</div>
       <div class="archive-title" id="archive-title"></div>
@@ -10879,7 +10902,7 @@ function openAccount(e) {
   const hasLang = !!(window.AAI18N && AAI18N.beta);
   ov.querySelector('.readiness-modal').innerHTML = `
     <div class="ac-head"><span class="ac-av" aria-hidden="true">${initials ? esc(initials) : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/></svg>'}</span>
-      <div class="ac-who"><div class="ac-k">Your account</div><h2 class="ac-name">${esc(name)}</h2><p class="ac-sub">${sub}</p></div></div>
+      <div class="ac-who">${a.firstName || a.lastName ? '<div class="ac-k">Your account</div>' : ''}<h2 class="ac-name">${esc(name)}</h2><p class="ac-sub">${sub}</p></div></div>
     ${group('The app', `
       ${hasLang ? seg('Language', 'lang', `<button type="button" data-lang="en" aria-pressed="${!AAI18N.fa}">English</button><button type="button" data-lang="fa" lang="fa" aria-pressed="${AAI18N.fa}">فارسی</button>`) : ''}
       ${seg('Theme', 'theme', `<button type="button" data-theme="light" aria-pressed="${!dark}">Light</button><button type="button" data-theme="dark" aria-pressed="${dark}">Dark</button>`)}
@@ -14578,6 +14601,12 @@ function paintArchiveCover(label, title, weeks, art) {
     if (art) { img.hidden = false; img.src = art; } else { img.hidden = true; img.removeAttribute('src'); }
   }
 }
+// An old prescription, kept left to right in Farsi ("3×10" was drawn "۱۰×۳"); the old "3×8+8" reads "3×8 each side".
+function archiveDetail(d) {
+  const s = String(d).trim(), m = /^(\d+)\s*×\s*(\d+)\s*\+\s*(\d+)$/.exec(s);
+  if (m && m[2] === m[3]) return `<bdi dir="ltr">${m[1]}×${m[2]}</bdi> each side`;
+  return `<bdi dir="ltr">${esc(s)}</bdi>`;
+}
 function renderArchive(programId) {
   const program = (DATA.programHistory || []).find(p => p.id === programId);
   if (!program) return;
@@ -14593,7 +14622,7 @@ function renderArchive(programId) {
     const exs = Array.isArray(day.exercises) ? day.exercises : [];
     return `<section class="archive-day"><h2 class="archive-day-title">${esc([day.label, day.focus].filter(Boolean).join(' · '))}</h2>${
       exs.map((ex, k) => `<div class="archive-ex"><span class="archive-ex-num" aria-hidden="true">${k + 1}</span>`
-        + `<span class="archive-ex-tx"><span class="archive-ex-name">${esc(ex.name)}</span>${ex.detail ? `<span class="archive-ex-detail">${esc(ex.detail)}</span>` : ''}</span></div>`).join('')}</section>`;
+        + `<span class="archive-ex-tx"><span class="archive-ex-name">${esc(ex.name)}</span>${ex.detail ? `<span class="archive-ex-detail">${archiveDetail(ex.detail)}</span>` : ''}</span></div>`).join('')}</section>`;
   }).join('');
 }
 
@@ -14916,13 +14945,13 @@ const CEILING_HELP = `
 const APP_GUIDE = [
   { icon: 'compass', title: 'Getting around',
     body: `<p>Everything lives under the tabs along the bottom:</p><ul><li><strong>Home</strong> is your week. Next up comes first: tap the play button to open it. Under it is your week in one line, like 2 of 4 this week and 4 weeks in a row, with a bar that fills as you train. If I wrote you a note for the week, it sits there as a small black bubble. Tap Got it when you have read it. Then come the other days (tap one to open it) and your habits, three to a row. Tap the + on a habit to add one. Tap the habit itself to see what counts.</li><li><strong>Progress</strong> is how it is going. At the top is the aim of this cycle, with three small numbers under it. Then the road: every cycle is a stop, and the one you are on comes first. Tap its card to open it. After that come your numbers, Getting stronger, and a few quiet rows for personal records, body weight and achievements. Each one opens its own page.</li><li><strong>Library</strong> is extra, apart from your programme. It has three tabs: Workouts, Reads and Exercises. A search box at the top finds what you want. Workouts sit in big picture tiles, one to a row. Open a workout to see what it is for, its minutes, its level and its kit. A workout you pick yourself never changes your week's plan. Two moments bring one to you: after a check-in that says you are sore, the finished session offers a day-after workout, and once every session of the week is done, Home offers a short extra. Each goes once you have opened it.</li><!--crew--><li><strong>Coach</strong> is where I talk to you: my notes in one thread, the playbook, and a black Reply on WhatsApp button at the bottom.</li></ul><p>The <strong>tray</strong> beside your initials is your <strong>Inbox</strong>. It lists what happened to you in the last 7 days, like a cheer, a reply or a like, and the notes and cycles I send you. A number on it means something is new. Tap a line to go there.</p><p><strong>Your initials</strong>, top right, open your account, in three groups. The app: language, theme, reminders and installing. <!--profile-->Help: this guide and the privacy notice. <strong>Sign out</strong> sits apart at the bottom and takes a second tap. A word with a dotted line under it, like <strong>How hard?</strong> or <strong>tempo</strong>, opens its part of this guide too.</p><p><strong>During a session</strong> the tabs hide so the workout has the screen. The black bar at the bottom is the clock, <strong>Pause</strong> and <strong>⋯</strong> (One set at a time, Ask Amir, Stop here and Reset are in there). The line along it fills as your sets get done. In a week where my note sets a limit, a row under the clock keeps that limit in view, like <strong>Max RPE 7 · 1 set fewer</strong>. That week an RPE you log over the limit turns orange. <strong>← Home</strong> takes you back, and the clock keeps running.</p><p><strong>Closing things</strong>: <strong>←</strong> at the top left takes a screen back, <strong>✕</strong> at the top right closes a video, and a sheet that slides up from the bottom closes with a swipe down, a tap above it, or <strong>Close</strong> at its top right. Your phone's Back button closes whatever is on top.</p>` },
-  { icon: 'compass', key: 'course', title: 'Your course', when: () => courseEdition(),   // course move, step 4: only the course edition has a start page
+  { icon: 'book', key: 'course', title: 'Your course', when: () => courseEdition(),   // course move, step 4: only the course edition has a start page
     body: `<p>Your course has a start page: what it is, the safety questions, who it is for and how to use it.</p><p>You can open it from Your course in your settings, from the button below, or from If something feels wrong at the top of every session.</p><p><button type="button" class="cs-link" onclick="event.stopPropagation(); openStartPage()">Open the start page</button></p>` },
-  { icon: 'compass', key: 'serve', title: 'First Serve: your first week', when: () => firstServeWanted(),
+  { icon: 'sun', key: 'serve', title: 'First Serve: your first week', when: () => firstServeWanted(),
     body: `<p>While you are new, a line called <strong>First Serve</strong> sits on Home, under the days. It has five steps: finish your first session, add the app to your Home Screen, turn on notifications, join the crew and add your photo. It shows you one at a time, like <strong>Next: add the app to your Home Screen</strong>. Tap the line and the app takes you there. Tap the small ring, like <strong>2/5</strong>, to see all five.</p><p>Turn on notifications asks your phone once, and only when you tap its button. You can say no. It goes when you have done them all, or two weeks after your first session.</p>` },
   { icon: 'cycle', title: 'How your programme is structured',
     body: `<p>Your whole plan is built in layers, each with a purpose:</p><ul><li><strong>Cycles</strong>: blocks of about 5 weeks, each with one clear goal that builds on the last (foundation → strength → power…). Your plan <em>will</em> change every few weeks. That's by design, not a glitch. When a week works differently, like a week for finding your weights, a test week or a lighter back-off week, my note for that week opens <strong>This Week</strong> on Home and tells you exactly what changes. When the last week is over, Home says so with a <strong>Cycle complete</strong> row, and your cycle card on <strong>Progress</strong> reads <strong>Cycle complete</strong> too. There's no new week to train until the next cycle starts. Ready for it? Message me from the button on Home and we'll start it. Want to keep moving meanwhile? <strong>Repeat a session</strong> opens the cycle's days.</li><li><strong>Days</strong>: each cycle has a few training days (Day 1, Day 2, Day 3…), each with its own focus.</li><li><strong>Blocks</strong>: the parts of a day, like warm-up, strength and power, in order.</li><li><strong>Exercises</strong>: each carries its sets, reps, tempo and target effort, and <strong>How to do it</strong>: plain steps, coaching cues, and a demo video when there is one.</li></ul><p>The <strong>Why this cycle matters</strong> note on <strong>Progress</strong>, in the Game Plan (your current cycle opens by itself, tap any other to open it), explains what we're chasing right now. The card shows my first line. Tap <strong>Why this cycle matters</strong> for the rest of the note and <strong>Expected outcomes</strong> for what we're aiming to hit.</p>` },
-  { icon: 'activity', key: 'rpe', title: 'Effort & Tempo',
+  { icon: 'rpe', key: 'rpe', title: 'Effort and tempo',
     body: `<p><strong>Effort.</strong> How hard it was, out of 10. 10 means no reps left. 8 means two left. 7 means about three left.</p><p><strong>Tempo</strong> = the speed of each rep. The card shows how long the lowering takes, like <strong>Down 3 s</strong>. The whole tempo is written as 3 or 4 numbers like <strong>3-1-1</strong> or <strong>3-1-1-0</strong>: down, pause, up, and sometimes a pause at the top. Example for a squat: 3 sec down, 1 sec pause at the bottom, 1 sec up, 0 sec pause at the top.</p>` },
   { icon: 'mindset', title: 'The readiness check',
     body: `<p>Before a session, a quick <strong>readiness check</strong> pops up: three questions (1–5) on sleep, energy and soreness. It takes about ten seconds.</p><p>Answer honestly. There are no right answers. On a lower day the app changes <strong>today's targets</strong>, never your programme: every effort 1 lower (never below 6), and on a really rough day the session is just the warm-up, your first power move and your first main lift, with the rest optional. Sore? Jumps and landings are halved, or skipped if it's bad. A line at the top of the session says what changed, and <strong>Train as written</strong> puts it all back. It also tells me how you're walking in, so I can adjust your <em>next</em> week. Skip it and I'm coaching with less information.</p>` },
@@ -14930,13 +14959,13 @@ const APP_GUIDE = [
     body: `<p>A closed exercise shows its numbers on one line, like <strong>4 × 6 · Effort 7/10 · Down 3 s · Rest 2 min 30 s</strong> (sets × reps, the effort target, how long the lowering takes, the rest), my pill when there's a grip or an intention, and a small orange dot when I've left you a <strong>Coach's Note</strong>. A black <strong>i</strong> after its name means I wrote you a reason for it.</p><p>Tap it to open it (tap its name again to close it): its numbers go big at the top, then my note, then <strong>How to do it</strong> (the video when there is one, what you need, the steps, then the cues), then Your history on an exercise you've done before, then your sets. How to do it opens by itself the first time you meet an exercise and is folded after that. The ▶ on it means there is a video. If the video won't play on your phone, tap <strong>Open in YouTube</strong> under it.</p><p>Every set is already written for you: the <strong>reps</strong> box shows the number I prescribed.</p><p>Put in the weight you used, then <strong>tap the circle</strong> when the set is done. A jump, a hold or a bodyweight move has no kg box. Once you've logged a weight on an exercise, it keeps one. That one tap means "done as written". On a hold, like a plank, the circle times it for you: tap it and the hold timer fills the screen, big enough to read from the floor. Get set during 3-2-1, then it counts down and ticks the set at 0. <strong>Stop</strong> or <strong>✕</strong> stops it. On a hold done each side, it waits after the first side: get set on the other side and tap <strong>Start side 2</strong>. Did fewer (or more)? Type what you actually did: it turns orange, and I see it.</p><p>The small <strong>kg</strong> at the top of the weight boxes, or inside each box on a superset, is the unit. Some machines show pounds, and some show no weight at all. Tap it and pick <strong>kg</strong>, <strong>lb</strong> or <strong>plates</strong>. For plates, count the stack and type that number. Pick it once on an exercise and it stays that way next time. Picked the wrong one? Tap <strong>Undo</strong> in the note that shows.</p><p>An empty weight box shows last time's weight in grey, under a small <em>LAST</em>. That is only a reminder: it is not saved until you type a number. A weight you type fills the empty sets below it, so one number in set 1 does the lot. If a weight is far above your numbers for that lift, the circle asks once first: tap it again to keep it.</p><p>Once a set is ticked, <strong>How hard?</strong> opens under it. Tap your RPE, 6 to 10. It folds into a small tag you can tap to change, and tapping the number you picked clears it. A superset or circuit asks once a round, with the same buttons.</p><p>When the last set has its RPE, the card folds into one small line of what you did, and the next exercise opens.</p><p>A <strong>warm-up</strong> is a short list: tap a movement for its steps and cues, ▶ plays its video (with <strong>Open in YouTube</strong> under the player if it won't play), and <strong>tap the circle</strong> on the right when it's done. A superset or circuit has <strong>a circle for each round</strong> under its movements: tick each round as you finish it. In a superset or circuit each movement's cues stay open, and <strong>How to do it</strong> under them shows its steps (and its video, when the line starts with ▶).</p><p>With <strong>One set at a time</strong> on, only the set you are on is big: the weight, the reps and your effort. Supersets and circuits come round by round.</p><p>Under the sets, <strong>Note</strong> sits on the left and <strong>Rest ⏱</strong> on the right. The <strong>Note</strong> is for today's session: I get it with this session only, and it stays in your history. Tap <strong>Your history</strong> on the open exercise to read it.</p>` },
   { icon: 'tracking', key: 'guided', title: 'One set at a time',
     body: `<p><strong>One set at a time</strong> takes you through the session with only the set you are on big: the weight, the reps and <strong>How hard?</strong>, from 6 to 10. The weight box starts empty, with last time beside it. Do the set, fill it in and tap <strong>Done · start rest</strong>. The rest opens as a half sheet that says what comes next. When it is over you move to the next set, or tap <strong>I'm ready</strong> to start early. <strong>‹ Prev</strong> goes back a set. The small <strong>i</strong> by the exercise&rsquo;s name in the top bar says what it is for. Supersets and circuits come round by round. It starts with your warm-up: tick each part as you do it, or tap <strong>Done ✓</strong> for all of it. <strong>Skip</strong> moves on, and I see it was skipped. In a week where my note sets a limit, it sits under the top bar and under the effort buttons while you rest, like <strong>Max effort 7</strong>.</p><p>At the end, <strong>Finish session ✓</strong> takes you to the card to rate the session and tap <strong>Done</strong>. <strong>✕</strong> closes it at any point, and everything you logged stays.</p><p>Before you start, it is a switch under <strong>Start</strong>. Once the clock is going, it's under <strong>⋯</strong>.</p>` },
-  { icon: 'compass', title: 'The ⓘ: what an exercise is for',
+  { icon: 'technique', title: 'The ⓘ: what an exercise is for',
     body: `<p>The small <strong>i</strong> at the right end of every exercise answers what you'd ask me about it. <strong>What does it do?</strong> and the qualities it builds (tap one to read what it means). <strong>How does it help on court?</strong> <strong>Where will I feel it?</strong> shows your body front and back with the working muscles in green, and a line under it names them, the main ones first.</p><p>Then three short lists. Under <strong>Too hard?</strong> are the <strong>Regressions</strong>, easier versions of the same movement. Under <strong>Too easy?</strong> are the <strong>Progressions</strong>, harder versions. Under <strong>Other kit?</strong> are the <strong>Alternatives</strong>, the same movement on other equipment. Tap a name to read about it. A name marked <em>Not in the app yet</em> has no page of its own yet.</p><p>When the <strong>i</strong> is orange, I picked that exercise because of something about <em>you</em>: your goal, your knee, your last test. The sheet opens with that reason under <strong>Why am I doing this?</strong>, signed by me. When your plan has reasons like that, they're on one page too: tap <strong>Why your plan looks like this</strong> on <strong>Progress</strong>, under your current cycle in the Game Plan.</p><p><strong>Your history</strong> at the bottom says how many times you've done it and what you did last time. Tap it for your last 12 sessions.</p><p>Every exercise is also in <strong>Library → Exercises</strong>, with <strong>How do I do it?</strong> (the video when there is one, the steps and the cues), and there you can also see every day of your plan that uses it. Moving to a harder version is my call, made when I write your next cycle. If your gym doesn't have the equipment, message me and I'll swap it.</p>` },
-  { icon: 'compass', title: 'What each day builds',
+  { icon: 'schedule', title: 'What each day builds',
     body: `<p>The <strong>Next up</strong> card on Home, and the top of each day, show up to three words, like <strong>Strength · Brakes · Spring</strong>. They're what that day trains most, strongest first, worked out from the exercises in it. Warm-ups don't count.</p><p>Tap one to see what it means. The same words show on an exercise's <strong>i</strong> sheet.</p>` },
-  { icon: 'activity', title: 'Your history on every exercise',
+  { icon: 'progress', title: 'Your history on every exercise',
     body: `<p>Every exercise remembers what you did. An empty weight box shows last time's weight in grey, under a small <em>LAST</em>. A set that ran <strong>over</strong> its target last time also shows a faint <em>Last time</em> line beside today's row.</p><p>For the whole story, open the exercise and tap <strong>Your history</strong>, right under How to do it. It says how many times you've done it and where you started, then shows every session as a dot with its heaviest set, and under it a bar for each set's effort against your target. Your reps, efforts and notes are under the graph.</p><p>A superset or circuit still shows <strong>Last time</strong> when you open it, because its boxes don't show last time's weights.</p><p>It shows what you did, never what to lift. Train to today's effort target, and I'll put a weight in the Coach's Note when I want one.</p>` },
-  { icon: 'activity', title: 'Personal Records: the most you could lift once',
+  { icon: 'strength', title: 'Personal records: the most you could lift once',
     body: `<p>Open <strong>Progress</strong> and tap <strong>Personal Records</strong> to see this for every
     exercise you train, and how it has moved.</p>` + CEILING_HELP },
   { icon: 'check-circle', title: 'Finishing a session',
@@ -14944,17 +14973,17 @@ const APP_GUIDE = [
   // 2026-11-24: The Last Word (#140) and Matched Pair (#143), round 14 'The Changeover', told here by the What's new rule.
   { icon: 'moon', key: 'recovery', title: 'After a session: tonight and tomorrow',
     body: `<p>On the day you finish a session, under the green card, I write you two or three lines called <strong>Tonight and tomorrow</strong>: what to eat, when to sleep, what tomorrow may feel like, and when your next hard day fits. A big session gets different words from an easy one.</p><p>Under them there may be one session from the Library that fits where the work landed, and one article. Sore at the check-in? It's still The Morning After.</p><p>Sleep and food do the repairing. The sessions help you move and feel better.</p>` },
-  { icon: 'activity', key: 'career', title: 'Career: your level',
+  { icon: 'steps', key: 'career', title: 'Career: your level',
     body: `<p>Your level is under Your numbers on Progress. The weeks you have held in a row are on Home, under Next up. Your level counts everything you do with me: every session you finish, your daily habits and the weeks you hold. It never goes back to zero.</p><p>When a session is ready to finish, its card says what it earns. Logging every set and answering the check-in first add to it, and so does a week you hold. After <strong>Done</strong>, the green card shows what the session added and your level. It says <strong>adding it up</strong> until my side has it.</p><p>Your four numbers are in <strong>Your numbers</strong> on Progress: the weeks you've held in a row, your sessions with me, your personal bests and your comebacks, with your level under them. Reach a mark and it opens full screen.</p><p><strong>Achievements</strong> is a row under your numbers. It says how many you have and which one you're closest to. Open it and you see your cabinet. Every achievement is an emblem. In colour, you have won it. In grey, you have not, and it says what is left. <strong>Latest</strong> comes first, and <strong>New</strong> sits on what you have not seen yet. A small dot on <strong>Progress</strong> says there is something new in there. The chips under <strong>All achievements</strong> show only what you have won, or what is left, or one kind: consistency, commitment, progress or resilience. Tap an emblem to see what it asks for and how far along you are. Every ten levels you win a new level medal. When a session leaves you one step short of an achievement, its card tells you.</p><p>When I set you a job for the month, it sits at the top of Progress, in the aim of this cycle. It is something to do, not a target for your training — I tick it off when you have done it. <strong>Achievements</strong> is the last row of <strong>Your numbers</strong>, with your three newest. Tap it to open your cabinet. The short notes I send you are on the <strong>Coach</strong> tab, under <strong>Notes from Amir</strong>. A new one shows on Home until you open it.</p>` },
   { icon: 'check-circle', key: 'hold', title: 'Hold Serve: weeks in a row you trained',
     body: `<p>A week is <strong>held</strong> when you finish every session in it. Stopping a session early still counts. Workouts you pick yourself don't.</p><p>Hold weeks in a row and the weeks in a row on Home go up. The line beside it says how many sessions are left this week. Miss a week and it starts again from the next week you hold. The time between cycles never counts against you.</p><p>The weeks are your plan's own weeks, the same ones <strong>This Week</strong> counts. The number is worked out on my side, so after a week ends it can take until your next session to update.</p>` },
-  { icon: 'activity', key: 'weeks', title: 'Your weeks and your own activity',   // 2026-11-21: Five Weeks (#122) and Court Log (#123), told in the guide by the What's new rule
+  { icon: 'court', key: 'weeks', title: 'Your weeks and your own activity',   // 2026-11-21: Five Weeks (#122) and Court Log (#123), told in the guide by the What's new rule
     body: `<p>Your weeks, on Progress, shows your cycle a week to a row, with a square for each day. A plan session is green, a workout you pick yourself is mint, and a held week has a tick. Tap a day to see what you did. Tennis, padel, a match or a run never shows in your plan, so add it: tap + Add activity, choose what it was, which day (today or the last 3 days), the minutes and how hard, then tap Save. Court time is dark on your weeks, anything else grey. I see it too, and it goes to the crew as you save it, with what you played and how long, never how hard. Then tap Add a photo to put a photo or a line on it. To keep it off the crew, tap your initials, then What the crew sees, and turn off Your activity.</p>` },
-  { icon: 'compass', key: 'lang', title: 'Language',   // 2026-11-21: Settings → Language for every athlete
+  { icon: 'newinfo', key: 'lang', title: 'Language',   // 2026-11-21: Settings → Language for every athlete
     body: `<p>The app speaks English and Farsi. Tap your initials, then Language, to switch. Everything I write for you comes in both languages, and the names of the exercises stay in English.</p>` },
-  { icon: 'activity', key: 'share', title: 'Share a win',
+  { icon: 'note', key: 'share', title: 'Share a win',
     body: `<p>A win can become a card for your Instagram Story or a post, signed by me. You'll find <strong>Share</strong> where the win shows: on the finish card after a <strong>New best</strong> or a <strong>Retest beaten</strong>, under your wins on <strong>Progress</strong> (<strong>Share a win ›</strong>), on the cycle card once a cycle is complete (<strong>Share your cycle</strong>), and on a lift's page in <strong>Personal Records</strong>.</p><p>Pick <strong>Story</strong> or <strong>Post</strong>, and <strong>English</strong> or <strong>فارسی</strong>. Turn off <strong>Show the weights</strong> and the card shows only what you gained. Turn off <strong>Show my name</strong> and it leaves your name out. <strong>Share</strong> opens your phone's share sheet, and <strong>Save image</strong> keeps it for later. <strong>Copy caption</strong> copies a line to post with it.</p><p><strong>Use your own photo</strong> puts a picture from your phone behind the card. Drag it to move it and pinch to zoom, or use the <strong>Zoom</strong> slider. <strong>Remove the photo</strong> puts the card back as it was. The picture stays on your phone: only the finished card goes anywhere, and only when you tap Share or Save image.</p><p>Every achievement and mark in your cabinet has its own <strong>Share it</strong>, however long ago you won it. <strong>Share ↗</strong>, beside <strong>Your numbers</strong>, makes a card of where you are right now: your level, your four numbers and your best lifts. The month's goal gets one once it's done, a new level gets one on the finished session, your result in <strong>The Open</strong> gets one on Crew, and <strong>Share the session</strong> on the finished card makes one of the session itself.</p><p>The card is drawn on your phone. Nothing leaves it until you tap Share or Save image, and I never post anything for you. Mention <strong>@amirardekanian</strong> in your Story and I can share it too.</p>` },
-  { icon: 'clipboard', title: 'What to report & how often',
+  { icon: 'clipboard', title: 'What to report and how often',
     body: `<p><strong>Every session</strong> → rate it and tap <strong>Done</strong> (above).</p><p><strong>Once a week</strong> → quick WhatsApp with how the week felt: sleep, stress, niggles, tennis load.</p><p><strong>Anytime</strong> → pain that lasts more than 48 hours, missed sessions, or anything that feels off.</p>` },
   { icon: 'phone-install', title: 'Install the app on your home screen',
     body: `<p><strong>iPhone:</strong> open this page in Safari, tap the Share button, then "Add to Home Screen".</p><p><strong>Android:</strong> open in Chrome, tap the menu (⋮), then "Install app" or "Add to Home Screen".</p><p>Once installed it opens like a normal app: full screen, no browser bar.</p><p>When I update the app, an orange note says <strong>A new version of the app is ready</strong>. Tap <strong>Reload</strong> and it loads in a second. You don't have to close it from your phone and open it again. <strong>Not now</strong> puts it away. Mid-session it waits until you've finished, so a reload never takes your sets with it.</p>` },
@@ -14966,8 +14995,8 @@ const APP_GUIDE = [
 
 // Crew and the Bell (stage81): the card shows, and Getting around names the tab, only while the app has the tab (crewOn()), so the guide never
 // names a control the athlete cannot see (CNT-01).
-APP_GUIDE.splice(APP_GUIDE.findIndex(c => c.title === 'What to report & how often'), 0,
-  { icon: 'compass', key: 'crew', title: 'Crew', when: () => crewOn(),   // was "Crew and the Bell"; nothing in the app carries that name any more (round 7, 2026-10-25, "78")
+APP_GUIDE.splice(APP_GUIDE.findIndex(c => c.title === 'What to report and how often'), 0,
+  { icon: 'tennis', key: 'crew', title: 'Crew', when: () => crewOn(),   // was "Crew and the Bell"; nothing in the app carries that name any more (round 7, 2026-10-25, "78")
     body: `<p><strong>Crew</strong> is our crew's own place. The first time you open it I ask you one thing: join the crew, or keep it to yourself. If you keep it to yourself, a Join the crew button waits for you under the Bell for when you change your mind.</p><p><strong>Today</strong> is the row of faces at the top: everyone who trained today, you first. Tap a face to see their page. Double-tap a face to cheer them. The ring round your own face is the colour of the training you did today. In the crew, at the top right, lists everyone who is in it.</p><p>If you trained today and have not posted it, your own face has a +. Tap it to add a photo from your session.</p><p><strong>The strip</strong> is the row of cards under Today. Swipe sideways, one card at a time, and the dots show where you are. A card is only there when it has something to say:</p><ul><li><strong>The race</strong> shows your place and how far you are from the next one. Tap The whole board to see everyone, for the 7 days, the month and the season.</li><li><strong>Amir's question</strong> is one question a week with two answers. Tap one to vote, then you see what the crew said. Last week's answer sits under it.</li><li><strong>This week's photo</strong> is a theme I set. Tap Post one to add yours.</li><li><strong>Amir's pick</strong> is the person I choose for the month, with my reason. Tap Cheer to tell them well done.</li><li><strong>The Open</strong> is one challenge for the whole crew. Do it, send me the clip on WhatsApp, and I put your result on the board. The small send icon shares your result.</li><li><strong>This week</strong> shows only when nobody has trained yet this week. It asks you to be the first.</li></ul><p><strong>The Bell</strong> is under the strip. Join the crew and it rings for you when you finish a session, reach a new level, hold a week, hit a mark, earn an achievement, set a personal best, finish a cycle or win one of the month's honours. Sessions fold into one line a day naming everyone who trained. Effort, your check-in, pain, body weight and habits never go there.</p><p>Share something with the crew, at the top of the Bell, posts a message (up to 280 characters) and a photo if you like. Your phone makes the photo smaller before it is sent and takes its location off. Everything you post is gone after 7 days, and I can remove any post. On the finished card, Tell the crew posts your session with a photo from it.</p><p>Tap the heart under a post or a win to like it, or double-tap the post. Hold the heart for four more ways to say it. The bubble beside the heart opens a reply, up to 140 characters. A reply goes after 7 days with its post. You can delete your own, and I can remove any. Nothing on Crew earns XP.</p><p>When someone cheers you, you can cheer them back with one tap.</p><p>Got a question for me? Open the Coach tab and tap <strong>Ask for the crew</strong>. I answer one a week, and the answer shows on Crew with your question above it. <strong>Asked by the crew</strong>, in the Library under Reads, keeps every answer. Nobody is named or counted who has not joined.</p><!--pages--><p>To leave the crew, or turn off any of what the crew sees about you, tap your initials, then <strong>What the crew sees</strong>.</p>` });
 // TOUR-02 (course move, step 12): the controls that hide, one short card each (the title is what shows while a card is shut, so it carries the
 // control's own word). A card is drawn only while the control is on the phone (a programme with versions, a test list, the course's offline copy),
@@ -14977,15 +15006,15 @@ APP_GUIDE.splice(APP_GUIDE.findIndex(c => c.title === 'What to report & how ofte
   const lk = (fn, label) => `<p><button type="button" class="cs-link" onclick="event.stopPropagation(); ${fn}">${label}</button></p>`;
   const yoyo = () => testListOf().some(t => t.player === 'yoyo-ir1' || t.player === 'yo-yo-ir1');
   APP_GUIDE.splice(APP_GUIDE.findIndex(c => c.title === 'Questions or problems'), 0,
-    { icon: 'compass', key: 'version', title: 'Switch your version', when: () => !!planVersionOf(DATA_SRC || DATA),
+    { icon: 'rotation', key: 'version', title: 'Switch your version', when: () => !!planVersionOf(DATA_SRC || DATA),
       body: '<p>Tap your initials, then <strong>Your version</strong>, to pick <strong>16 and over</strong> or <strong>Under 16</strong>. It changes between sessions, never in the middle of one.</p>' + lk('openVersionSheet()', 'Open Your version') },
     { icon: 'tracking', key: 'warmclock', title: 'Warm-up timer',
       body: '<p>When I write the minutes of a warm-up, Guided shows a clock above it. The button says <strong>Start 8 min</strong>, or however long I wrote. Then <strong>Pause</strong> and <strong>Resume</strong>. It beeps at zero with the rest timer&rsquo;s sound.</p>' },
-    { icon: 'compass', key: 'xsearch', title: 'Search exercises',
+    { icon: 'mobility', key: 'xsearch', title: 'Search exercises',
       body: '<p>In Library, open <strong>Exercises</strong> and type in <strong>Search exercises</strong>. Every row opens the same page as the <strong>i</strong> on a card.</p>' + lk("closeHistorySheet(); goTo('workouts'); setLibPane('exercises')", 'Open Exercises') },
-    { icon: 'activity', key: 'maxcalc', title: 'Max calculator',
+    { icon: 'tempo', key: 'maxcalc', title: 'Max calculator',
       body: '<p><strong>Log a max</strong>, in Personal Records, is a calculator. Put in the heaviest set, the reps and how hard it felt. It works out your max for you.</p>' + lk('closeHistorySheet(); openCeilingAdd()', 'Open Log a max') },
-    { icon: 'activity', key: 'yoyosound', title: 'Yo-Yo sound', when: yoyo,
+    { icon: 'breathe', key: 'yoyosound', title: 'Yo-Yo sound', when: yoyo,
       body: '<p>The Yo-Yo test plays its own beeps. Before you start, tap <strong>Test the sound</strong> and turn the volume up.</p>' },
     { icon: 'clipboard', key: 'printres', title: 'Print your results', when: () => testListOf().length > 0,
       body: '<p><strong>Print this page</strong> is at the bottom of <strong>My results</strong>. It prints your results alone, nothing else.</p>' + lk('openResultsPage()', 'Open My results') },
@@ -26241,6 +26270,9 @@ async function renderPlaybook() {
 // 2026-09-26, POL-01: nothing had called them since the Library became three doors.)
 
 // ── OPEN ARTICLE (single article reader) ──
+// A label from an article file in sentence case (02-build-rules §1.6): "Watch Out" reads "Watch out". Only a Capitalised word after the first changes,
+// so RPE, numbers and Farsi stay as written.
+function arSentence(s) { return String(s).replace(/(\s)([A-Z])([a-z]+)/g, (m, sp, a, rest) => sp + a.toLowerCase() + rest); }
 async function openArticle(file, opts) {
   if (!file) return;
   const lesson = opts && opts.lesson && typeof opts.lesson === 'object' ? opts.lesson : null;   // a course lesson (openLesson()): the reader's lesson mode
@@ -26328,9 +26360,9 @@ function renderArticleBlocks(blocks) {
       case 'ol':
         return `<ol class="ar-ol">${(b.items || []).map(i => `<li>${esc(i)}</li>`).join('')}</ol>`;
       case 'warn':
-        return `<div class="ar-warn" role="note"><b class="ar-wl">${esc(b.label || 'Careful')}</b>${esc(b.text || '')}</div>`;
+        return `<div class="ar-warn" role="note"><b class="ar-wl">${esc(arSentence(b.label || 'Careful'))}</b>${esc(b.text || '')}</div>`;
       case 'callout':
-        return `<div class="ar-callout"><b class="ar-cl">${esc(b.label || 'Rule')}.</b> ${esc(b.text || '')}</div>`;   // the Coach's note's pull-quote look
+        return `<div class="ar-callout"><b class="ar-cl">${esc(arSentence(b.label || 'Rule'))}.</b> ${esc(b.text || '')}</div>`;   // the Coach's note's pull-quote look
       case 'img':
         return `<figure style="margin:0 0 4px">
           <img class="ar-img" src="${esc(b.src || '')}" alt="${esc(b.caption || '')}" loading="lazy">
@@ -27093,12 +27125,14 @@ function renderLibraryDone() {
   // switched it on. Otherwise the Done still reaches the coach. The tick is on Today's card now: AA Proof is retired.
   if (done && _lsqHas(_wsCurrent.slug)) {
     note.textContent = "Saved on your phone. It goes to Amir when you're back online.";
+  } else if (done && window.IS_DEMO) {
+    note.textContent = 'Done. Saved on this phone.';   // the free version and the demo send nothing to Amir
   } else if (done) {
     note.textContent = "Done. I'll see it.";   // the habit tick still happens in markLibraryDone(); this line is Amir's, in his voice (B13)
   } else {
     note.textContent = label
       ? 'Tap when you finish. It ticks your ' + label + ' habit.'
-      : 'Tap when you finish. Your coach can see you did it.';
+      : window.IS_DEMO ? 'Tap when you finish. Saved on this phone.' : 'Tap when you finish. Your coach can see you did it.';
   }
   // An add-on habit this session counts as, which they do not track: offered once it is done, as AA Proof offered it.
   let offer = document.getElementById('ws-track');

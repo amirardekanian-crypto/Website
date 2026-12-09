@@ -155,7 +155,8 @@ const OVERLAP = `(() => {
     t.check('its picture runs edge to edge (2:1) with a round back button of 44 px or more', a.pic[0] === 0 && a.pic[1] === a.pic[2] && a.picRatio === 2 && a.back[0] >= 44 && a.back[1] >= 44, JSON.stringify([a.pic, a.picRatio, a.back]));
     t.check('a picture card for every workout in it, each with its minutes · level · kit and an unsaved bookmark',
       a.cards.length === str.length && a.cards.every(c => /^\d+ min · (Easy|Medium|Hard) · \S/.test(c.sub) && c.save === 'false'), JSON.stringify(a.cards));
-    t.check('"Read about it": the reads its workouts are linked to, as black rows', a.readsH === 'Read about it' && a.reads.length > 0 && a.readBg === 'rgb(23, 23, 28)', JSON.stringify([a.readsH, a.reads, a.readBg]));
+    // redesign finish (2026-12-09): quiet white rows, so Start stays the page's one black block
+    t.check('"Read about it": the reads its workouts are linked to, as quiet white rows', a.readsH === 'Read about it' && a.reads.length > 0 && a.readBg === 'rgb(255, 255, 255)', JSON.stringify([a.readsH, a.reads, a.readBg]));
     await p.evaluate(() => document.querySelector('#screen-libcat .nav-back').click()); await left(p, 'libcat');
     const b = await where(p);
     t.check('← goes back to Workouts at the same scroll', b.screen === 'screen-workouts' && b.pane === 'sessions' && Math.abs(b.y - y0) <= 4, JSON.stringify([b, y0]));
@@ -317,7 +318,7 @@ const OVERLAP = `(() => {
       && wk.it.kit.every(k => a.facts[2].toLowerCase().includes(String(k).toLowerCase().split(' ')[0])), JSON.stringify([a.facts, wk.it.level, wk.it.format, wk.it.kit]));
     const intro0 = [].concat(fullIt.intro || [])[0].replace(/\s+/g, ' ').trim();
     t.check('ONE short paragraph, in Amir\'s voice: the first of the intro, and only that', a.why === intro0 && a.whyParas === 1 && [].concat(fullIt.intro).length > 1, JSON.stringify([a.why.slice(0, 60), intro0.slice(0, 60)]));
-    t.check('"Read with it": the reads linked to the workout, black rows, in the order of its `reads`', a.readsH === 'Read with it' && a.reads.length === fullIt.reads.length && a.readBg === 'rgb(23, 23, 28)', JSON.stringify([a.readsH, a.reads, fullIt.reads]));
+    t.check('"Read with it": the reads linked to the workout, quiet white rows, in the order of its `reads`', a.readsH === 'Read with it' && a.reads.length === fullIt.reads.length && a.readBg === 'rgb(255, 255, 255)', JSON.stringify([a.readsH, a.reads, fullIt.reads]));
     t.check('the page runs: the paragraph, Read with it, Before you start, When to stop, Start, then the exercise cards', a.top.why < a.top.reads && a.top.reads < a.top.before && a.top.before < a.top.stop && a.top.stop < a.top.start && a.top.start < a.top.body && a.cards > 0, JSON.stringify(a.top));
     t.check('Start is the black button, 48 px or more', a.start.text === 'Start' && a.start.h >= 48 && a.start.bg === 'rgb(23, 23, 28)', JSON.stringify(a.start));
     // Before you start: the cautions about THIS session in one folded row; the general stop rows on one sheet
@@ -439,8 +440,9 @@ const OVERLAP = `(() => {
       const r = b.getBoundingClientRect();
       return { text: b.textContent, note: n.textContent, bg: c(b).backgroundImage.slice(0, 15), color: c(b).color, w: Math.round(r.width), want: Math.round(innerWidth - 2 * gut), h: Math.round(r.height), fam: c(b).fontFamily.slice(0, 22), noteColor: c(n).color, noteBelow: n.getBoundingClientRect().top >= r.bottom, radius: c(b).borderRadius };
     });
-    t.check('Mark as done is the primary green button, full width inside the gutter, 56 px tall, its note under it in grey',
-      m.text === 'Mark as done' && m.bg === 'none' && m.color === WHITE && m.w === m.want && m.h >= 56 && /^"?Barlow Condensed/.test(m.fam) && m.noteBelow && m.noteColor === 'rgb(95, 99, 110)' && m.radius === '8px' && /^Tap when you finish\. It ticks your Session habit\.$/.test(m.note), JSON.stringify(m));
+    // redesign finish (2026-12-09): before Start, Mark as done is the outlined second button (a Barlow pill, ink text): Start is the one black block
+    t.check('Mark as done is the outlined pill under the cards, full width inside the gutter, 56 px tall, its note under it in grey',
+      m.text === 'Mark as done' && m.bg === 'none' && m.color === 'rgb(23, 23, 28)' && m.w === m.want && m.h >= 56 && /^"?Barlow/.test(m.fam) && !/Condensed/.test(m.fam) && m.noteBelow && m.noteColor === 'rgb(95, 99, 110)' && m.radius === '999px' && /^Tap when you finish\. It ticks your Session habit\.$/.test(m.note), JSON.stringify(m));
     await p.evaluate(() => document.getElementById('ws-done-btn').click()); await H.until(p, () => (window.__STUB.params || []).some(x => x[0] === 'log_library_session') && document.getElementById('ws-done-btn').textContent === 'Done today ✓'); await H.settle(p);
     const d = await p.evaluate(() => {
       const c = (e, ps) => getComputedStyle(e, ps), b = document.getElementById('ws-done-btn');
