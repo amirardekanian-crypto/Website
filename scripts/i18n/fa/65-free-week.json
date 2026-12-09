@@ -1,0 +1,20 @@
+{
+  "area": "The free version (2026-12-09): the demo installed on a phone and used. The demo bar's words, the day line on Home (Day 3 of 7), the week's one summary, the locked Crew, the Inbox rows. NEW text, so formal شما (docs/rules/farsi-app.md), plain, short, warm. Drafts until Amir has read them.",
+  "exact": {
+    "Free version": "نسخهٔ رایگان",
+    "· saved on this phone.": "· روی همین گوشی ذخیره می‌شود.",
+    "Saved on this phone. With your own programme it goes straight to your coach.": "روی همین گوشی ذخیره شد. با برنامهٔ خودتان، این مستقیم به مربی‌تان می‌رسد.",
+    "Apply →": "درخواست بدهید ←",
+    "Your free week": "هفتهٔ رایگان شما",
+    "Here is what you did.": "این است کاری که انجام دادید.",
+    "Your own programme is built around you: your sport, your gym, your week.": "برنامهٔ اختصاصی شما دور شما ساخته می‌شود: ورزش شما، باشگاه شما، هفتهٔ شما.",
+    "Continue with your own programme": "ادامه با برنامهٔ اختصاصی خودتان",
+    "Keep using the free version": "ادامه با نسخهٔ رایگان",
+    "When you join, you train with the crew here: see who trained today and cheer each other on.": "وقتی عضو شوید، اینجا با تیم تمرین می‌کنید: ببینید چه کسانی امروز تمرین کرده‌اند و همدیگر را تشویق کنید.",
+    "Your plan: a new cycle": "برنامهٔ شما: یک دورهٔ تازه",
+    "My note for this week": "نکتهٔ من برای این هفته"
+  },
+  "patterns": [
+    ["^Day (\\d+) of (\\d+)$", "روز {n1} از {n2}"]
+  ]
+}
