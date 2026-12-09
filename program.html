@@ -5168,7 +5168,10 @@
   :is(#home-overview, #hb-sheet) .hb-step::before { content: ''; position: absolute; inset: -5px; }
 
   /* The number row, under its habit, prefilled with the target: a full day is two taps, a real number three. */
-  :is(#home-overview, #hb-sheet) .hb-edit { display: flex; align-items: center; gap: 8px; padding: 0 16px 12px; }
+  :is(#home-overview, #hb-sheet) .hb-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 16px 12px; }
+  :is(#home-overview, #hb-sheet) .hb-chips { flex: 1 0 100%; display: flex; gap: 8px; }
+  :is(#home-overview, #hb-sheet) .hb-chip { flex: 1; min-height: 44px; padding: 0 4px; border: 1.5px solid var(--hair); border-radius: 99px; background: var(--row); color: var(--ink);
+    font: 700 var(--fs-body)/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; }
   :is(#home-overview, #hb-sheet) .hb-field { flex: 1; display: flex; align-items: baseline; gap: 8px; min-width: 0;
     border: 1.5px solid var(--fill); border-radius: 10px; padding: 8px 12px; background: var(--row); }
   :is(#home-overview, #hb-sheet) .hb-field input { flex: 1; min-width: 0; width: 100%; border: 0; outline: none; background: transparent;
@@ -11397,7 +11400,7 @@ function paintTabTile(screen) {
   el.innerHTML = `<span class="wn-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span>`
     + `<p>${ONB_TEXT[key]()}</p><button type="button" class="onb-hint-ok">Got it</button>`;
   el.querySelector('.onb-hint-ok').addEventListener('click', () => { onbSeen(key); _tabTile = null; el.remove(); });
-  if (screen === 'plan') at.before(el); else at.after(el);
+  at.after(el);   // S6: a first-time hint is a small line under the card (the goal card on Progress), never a box above it
   _tabTile = key;
 }
 
@@ -15528,6 +15531,14 @@ function habSaveNum(id) {
   if (isFinite(n)) habSetVal(id, n); else paintTodayCard();
 }
 window.habSaveNum = habSaveNum;
+// A preset hour for sleep (S38): it fills the number box and saves through habSaveNum(), so it writes what the box writes. 9+ is 9.
+function habSleepChip(n) {
+  const el = document.getElementById('hab-num-sleep');
+  if (!el) return;
+  el.value = String(n);
+  habSaveNum('sleep');
+}
+window.habSleepChip = habSleepChip;
 // ── Tap the number to type it (Love All round 4, 2026-10-24): 12,000 steps was 24 taps on the +. The number is a button; a tap turns
 // it into a number box in the same place, and Enter or leaving the box saves it through habSetVal(), the one door the + and − use, so
 // the cap, the floor, the XP and the day's window are the same. Escape or an empty box leaves the number as it was.
@@ -15855,6 +15866,7 @@ function habRowHtml(hb, k) {
   const edit = _habEdit === hb.id ? `<div class="hb-edit">
       <label class="hb-field"><input id="hab-num-${hb.id}" type="number" inputmode="decimal" step="${hb.step || 1}" value="${H.fmtVal(hb, raw > 0 ? raw : mv ? Math.max(0, hb.target - mv.steps) : hb.target)}" aria-label="${esc(name)}"><span>${esc(hb.unit || '')}</span></label>
       <button type="button" class="hb-save" onclick="habSaveNum('${hb.id}')">Save</button>
+      ${hb.id === 'sleep' ? `<div class="hb-chips" role="group" aria-label="Hours slept">${[6, 7, 7.5, 8, 9].map(n => `<button type="button" class="hb-chip" onclick="habSleepChip(${n})">${n === 9 ? '9+' : n}</button>`).join('')}</div>` : ''}
     </div>` : '';
   // ⚠️ THE − AND + ARE THEIR OWN BUTTONS, BESIDE THE ROW, NEVER INSIDE IT. A <button> nested in a <button> is
   // invalid, and the browser un-nests it: the row came apart and the + lost its tap. The row is a plain
@@ -16257,7 +16269,7 @@ function renderHabitList() {
     const cnt = habCounts(hb);
     if (state === 'core') {
       return `<div class="hl-row is-core${hk}${cnt ? ' has-cnt' : ''}"><span class="hl-dot" aria-hidden="true"></span><span class="hl-nm">${esc(name)}<small>${esc(cnt ? cnt.line : habGoalLine(hb, name))}</small>${habCountsHtml(cnt)}</span>
-        <span class="hl-tag">For everyone${price}</span></div>`;
+        ${price ? `<span class="hl-tag">${price}</span>` : ''}</div>`;
     }
     const arming = _habArm === hb.id;
     const open = !arming && state !== 'off' && cnt;
@@ -16286,7 +16298,7 @@ function renderHabitList() {
   }).join('');
   body.innerHTML = `
     <p class="hl-lead">Five are the same for everyone, so a day means the same thing for all of us. Everything under them is yours to choose.</p>
-    <h2 class="prog-sec">The five</h2>
+    <h2 class="prog-sec">For everyone</h2>
     <div class="hl-group">${core.map(hb => row(hb, 'core')).join('')}</div>
     ${mine.length || offToday.length ? `<h2 class="prog-sec">Yours</h2><div class="hl-group">${mine.map(hb => row(hb, 'on')).join('')}${offToday.map(hb => row(hb, 'off')).join('')}</div>` : ''}
     <h2 class="prog-sec">Add one</h2>
@@ -35940,7 +35952,7 @@ function openNews() {   // the Coach thread's one line: every live entry, newest
   ov.querySelector('.readiness-modal').innerHTML = `<div class="readiness-eyebrow">From Amir · ${esc(when)}</div>
     <h2 class="readiness-title">${esc(NEWS_TITLE)}</h2>
     ${list.map(x => { const t = newsText(x); return `<h3 class="news-h" dir="auto">${esc(t.title || '')}</h3><ul class="news-list">${(t.items || []).map(y => `<li dir="auto">${esc(y)}</li>`).join('')}</ul>`; }).join('')}
-    ${top.sign ? `<p class="news-sign" dir="auto">${esc(top.sign)}</p>` : ''}`;
+    ${top.sign ? `<div class="wn-sign news-sign">${WN_SIG}<span class="wn-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span></div>` : ''}`;
   ov.classList.add('visible');
 }
 window.openNews = openNews;
