@@ -949,10 +949,10 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
       bg: cs && cs.backgroundColor, n: document.querySelectorAll('#crewplayer-body .pl-cheer').length, newline: !!document.querySelector('#crewplayer-body .pl-new'),
       secs: [...document.querySelectorAll('#crewplayer-body .prog-sec')].map(d => d.textContent.trim()), rows: [...document.querySelectorAll('#crewplayer-body .pl-ch')].map(r => r.innerText.replace(/\s+/g, ' ').trim()),
       doors: [...document.querySelectorAll('#crewplayer-body button.pl-ch')].length }; });
-    C.check('someone else\'s page: one pink button, the clap icon and "Cheer Mina" (not "Well played")', pg.text === 'Cheer Mina' && pg.svg && pg.tag === 'BUTTON' && pg.n === 1 && !/Well played/i.test(await text(a.p, '#crewplayer-body')) && pg.bg === 'rgb(255, 126, 179)', JSON.stringify([pg.text, pg.bg]));
+    C.check('someone else\'s page: one black button (the main action, redesign finish 2026-12-09), the clap icon and "Cheer Mina" (not "Well played")', pg.text === 'Cheer Mina' && pg.svg && pg.tag === 'BUTTON' && pg.n === 1 && !/Well played/i.test(await text(a.p, '#crewplayer-body')) && pg.bg === 'rgb(23, 23, 28)', JSON.stringify([pg.text, pg.bg]));
     C.check('…no New Balls line for someone who has been here a while', !pg.newline);
     C.check('…"Cheers this week" and the last 7 days\': the face, the name (Coach for Amir), the word, the day', pg.secs.some(x => /^Cheers this week/.test(x)) && !pg.secs.some(x => /season/i.test(x)) && pg.rows.length === 3 && /Reza K\./.test(pg.rows[0]) && /that sled push looked heavy/.test(pg.rows[0]) && /Today/.test(pg.rows[0]), JSON.stringify(pg.rows));
-    C.check('…Coach\'s row says Coach with Amir\'s photo, a word-less row shows the day alone, and a name is a door', /Coach/.test(pg.rows[1]) && /Sara T\./.test(pg.rows[2]) && /\d|Today|Yesterday|[A-Z][a-z]+day/.test(pg.rows[2]) && pg.doors === 3, JSON.stringify(pg.rows));
+    C.check('…Amir\'s row says Amir (as every post and reply on Crew does) with his photo, a word-less row shows the day alone, and a name is a door', /Amir/.test(pg.rows[1]) && !/Coach/.test(pg.rows[1]) && /Sara T\./.test(pg.rows[2]) && /\d|Today|Yesterday|[A-Z][a-z]+day/.test(pg.rows[2]) && pg.doors === 3, JSON.stringify(pg.rows));
     C.check('…no 👏 character on the page', await noEmoji(a.p));
     // the sheet
     await click(a.p, '#crewplayer-body .pl-cheer'); await quiet(a.p, 350);

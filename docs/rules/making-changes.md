@@ -70,3 +70,4 @@ that would have saved time, it adds one line there in the same commit.
   (pre-commit) now fails on a name declared twice.
 - Re-check ONE failing section, not the suite: `node scripts/headless/check.js lounge.js -- --only=13` (lounge and crew take
   `--only=`); a whole-lounge rerun for one check cost 170 s on 2026-12-09.
+- Farsi words: a later part file wins an EXACT line, but the FIRST part wins a repeated pattern (the build skips it silently): to change an old pattern, edit it in its own file. A text › is not mirrored in the Farsi app (checked 2026-12-09): turn it with scaleX(-1).

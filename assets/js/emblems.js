@@ -11,12 +11,13 @@
    - The level medal is direction C's struck medal: a new design every ten levels (LVD), the level number on it.
    - The AA monogram sits where Nike puts its swoosh.
 
-   API (window.AAEmblem): ach(id, {won}) · mark(markId, tierIndex, {won}) · level(L, {won}) · info(id) · markInfo(markId, tierIndex)
+   API (window.AAEmblem): ach(id, {won}) · mark(markId, tierIndex, {won}) · level(L, {won, small}) · info(id) · markInfo(markId, tierIndex)
    · SECTIONS · stepName(i) · LEVEL_STEPS. Each drawing returns an <svg> string (viewBox 0 0 120 120); size it with CSS.
    An unknown id still draws: a plain notched trophy with a star, so a new catalogue line never shows a hole. */
 (function () {
   'use strict';
-  const INK = '#1A1A1A', PAPER = '#F5F5F8', GREEN = '#0E4A36', CLAY = '#C7552F';
+  // GREEN is the strength periwinkle since the redesign finish (2026-12-09): the court green was retired (02-build-rules §2); the name stays
+  const INK = '#1A1A1A', PAPER = '#F5F5F8', GREEN = '#3A3AB8', CLAY = '#C7552F';
   const GHOST = 'var(--ghost, #E7E7EE)', GHOST_DK = 'var(--ghost-dk, #D3D4DD)', GPAPER = 'var(--paper, #F5F5F8)';
   const P_ = 'aae-';   // every gradient id carries this, so nothing on the page can collide with it
 
@@ -24,25 +25,25 @@
   const CHALK_FR = [[0, '#FFFFFF'], [.3, '#E6E0D5'], [.58, '#A39B8F'], [.82, '#6A6359'], [1, '#B9B1A5']];
   const CLAY_FR = [[0, '#FFD2BF'], [.3, '#E58A64'], [.58, '#C7552F'], [.82, '#7E2F15'], [1, '#B5461F']];
   const INK_OBJ = [[0, '#4B4B4B'], [.45, '#1F1F1F'], [1, '#0B0B0B']];
-  const GREEN_OBJ = [[0, '#2E9470'], [.45, '#0E4A36'], [1, '#05261B']];
+  const GREEN_OBJ = [[0, '#9EA4FF'], [.45, '#5B5BFF'], [1, '#25257A']];
   const CLAY_OBJ = [[0, '#EE9A76'], [.45, '#C7552F'], [1, '#6E2812']];
   const CHALK_NU = [[0, '#FFFFFF'], [1, '#E2DCD1']];
   const CLAY_NU = [[0, '#FFC9B3'], [.55, '#E9835B'], [1, '#C7552F']];
-  const RIB_INK = [[0, '#0B0B0B'], [.5, '#3A3A3A'], [1, '#0B0B0B']], RIB_GREEN = [[0, '#0A3A2A'], [.5, '#1B7254'], [1, '#0A3A2A']];
+  const RIB_INK = [[0, '#0B0B0B'], [.5, '#3A3A3A'], [1, '#0B0B0B']], RIB_GREEN = [[0, '#2A2A8F'], [.5, '#7C83FF'], [1, '#2A2A8F']];
   const STEPS = [
     { name: 'Ink', fr: CHALK_FR, obj: INK_OBJ, objMid: '#141414', nu: CHALK_NU, det: '#CFC8BC', aa: '#CFC8BC', band: INK, bandTx: '#FFFFFF', rib: RIB_INK, stripe: PAPER, acc: CLAY, ground: ['#FFFFFF', '#E2DCD2'], gTx: INK },
-    { name: 'Grass', fr: CHALK_FR, obj: GREEN_OBJ, objMid: '#0B3D2C', nu: CHALK_NU, det: '#6DBE95', aa: '#9FD8BB', band: GREEN, bandTx: '#FFFFFF', rib: RIB_GREEN, stripe: PAPER, acc: CLAY, ground: ['#EAF5EF', '#BCD9CA'], gTx: INK },
+    { name: 'Grass', fr: CHALK_FR, obj: GREEN_OBJ, objMid: '#4646C8', nu: CHALK_NU, det: '#A9AEFF', aa: '#C9CCFF', band: GREEN, bandTx: '#FFFFFF', rib: RIB_GREEN, stripe: PAPER, acc: CLAY, ground: ['#ECEDFF', '#C4C7FF'], gTx: INK },
     { name: 'Clay', fr: CHALK_FR, obj: CLAY_OBJ, objMid: '#A9441F', nu: CHALK_NU, det: '#F7B79C', aa: '#FFD9C8', band: CLAY, bandTx: '#FFFFFF', rib: [[0, '#8A3418'], [.5, '#D9683F'], [1, '#8A3418']], stripe: PAPER, acc: INK, ground: ['#FBEAE2', '#EDBBA3'], gTx: INK },
     { name: 'Night', fr: CLAY_FR, obj: INK_OBJ, objMid: '#141414', nu: CLAY_NU, det: '#C7552F', aa: '#E9835B', band: INK, bandTx: '#F7A183', rib: RIB_INK, stripe: CLAY, acc: CLAY, ground: ['#3A3A3A', '#0E0E0E'], gTx: '#FFFFFF' },
-    { name: 'Champion', fr: CLAY_FR, obj: GREEN_OBJ, objMid: '#0B3D2C', nu: CHALK_NU, det: '#F7A183', aa: '#F7A183', band: GREEN, bandTx: '#FFFFFF', rib: RIB_GREEN, stripe: CLAY, acc: CLAY, key: PAPER, ground: ['#1B7254', '#06241A'], gTx: '#FFFFFF' },
+    { name: 'Champion', fr: CLAY_FR, obj: GREEN_OBJ, objMid: '#4646C8', nu: CHALK_NU, det: '#F7A183', aa: '#F7A183', band: GREEN, bandTx: '#FFFFFF', rib: RIB_GREEN, stripe: CLAY, acc: CLAY, key: PAPER, ground: ['#7C83FF', '#25257A'], gTx: '#FFFFFF' },
   ];
   // the level medal's materials (direction C): chalk, slate, green glaze, terracotta, and glazed (green in a terracotta rim)
   const MAT = [
     { cn: [[0, '#FFFFFF'], [.3, '#F1ECE3'], [.72, '#CFC6B8'], [1, '#948A7B']], cf: [[0, '#E6DFD3'], [1, '#C6BDAE']], nu: [[0, '#FFFFFF'], [1, '#F1ECE3']] },
     { cn: [[0, '#7A7A7A'], [.3, '#4A4A4A'], [.72, '#262626'], [1, '#0B0B0B']], cf: [[0, '#3E3E3E'], [1, '#1E1E1E']], nu: [[0, '#B4B4B4'], [1, '#5A5A5A']] },
-    { cn: [[0, '#9FD8BB'], [.3, '#2E9470'], [.72, '#0E4A36'], [1, '#04201A']], cf: [[0, '#1B7254'], [1, '#0B3D2C']], nu: [[0, '#CFEDDD'], [1, '#5DB389']] },
+    { cn: [[0, '#C9CCFF'], [.3, '#7C83FF'], [.72, '#3A3AB8'], [1, '#17175A']], cf: [[0, '#5B5BFF'], [1, '#3A3AB8']], nu: [[0, '#ECEDFF'], [1, '#9EA4FF']] },
     { cn: [[0, '#FFD2BF'], [.3, '#E58A64'], [.72, '#C7552F'], [1, '#6E2812']], cf: [[0, '#D8673E'], [1, '#A9441F']], nu: [[0, '#FFE6DA'], [1, '#F0A27F']] },
-    { cn: [[0, '#FFD2BF'], [.3, '#E58A64'], [.72, '#C7552F'], [1, '#6E2812']], cf: [[0, '#1B7254'], [1, '#0B3D2C']], nu: [[0, '#FFFFFF'], [1, '#D9EFE3']] },
+    { cn: [[0, '#FFD2BF'], [.3, '#E58A64'], [.72, '#C7552F'], [1, '#6E2812']], cf: [[0, '#5B5BFF'], [1, '#3A3AB8']], nu: [[0, '#FFFFFF'], [1, '#E2E4FF']] },
   ];
 
   // ── the gradients, put on the page once ──
@@ -401,21 +402,21 @@
   const LVD = [
     { r: '1–9', rim: 'C0-cn', face: 'C0-cf', rel: 'C0-nu', d: '#6A6359', h: '#FFFFFF', line: '#7A7266', edge: 'plain', tails: ['#D8D1C5', INK], name: 'Chalk' },
     { r: '10–19', rim: 'C1-cn', face: 'C1-cf', rel: 'C1-nu', d: '#000000', h: '#9A9A9A', line: '#000000', edge: 'reeded', tails: [INK, PAPER], name: 'Slate' },
-    { r: '20–29', rim: 'C2-cn', face: 'C2-cf', rel: 'C2-nu', d: '#021610', h: '#BFE6D2', line: '#021610', edge: 'beaded', tails: [GREEN, PAPER], name: 'Green glaze' },
+    { r: '20–29', rim: 'C2-cn', face: 'C2-cf', rel: 'C2-nu', d: '#11113F', h: '#DADCFF', line: '#11113F', edge: 'beaded', tails: [GREEN, PAPER], name: 'Green glaze' },
     { r: '30–39', rim: 'C3-cn', face: 'C3-cf', rel: 'C3-nu', d: '#5A1E0B', h: '#FFE0D2', line: '#5A1E0B', edge: 'notched', tails: [CLAY, PAPER], name: 'Terracotta' },
-    { r: '40–49', rim: 'C3-cn', face: 'C2-cf', rel: 'C4-nu', d: '#021610', h: '#FFFFFF', line: '#5A1E0B', edge: 'laurel', tails: [GREEN, CLAY], name: 'Glazed' },
+    { r: '40–49', rim: 'C3-cn', face: 'C2-cf', rel: 'C4-nu', d: '#11113F', h: '#FFFFFF', line: '#5A1E0B', edge: 'laurel', tails: [GREEN, CLAY], name: 'Glazed' },
     { r: '50–59', rim: 'C3-cn', face: 'C1-cf', rel: 'C3-nu', d: '#000000', h: '#FFE0D2', line: '#5A1E0B', edge: 'reeded', extra: 'star', tails: [INK, CLAY], name: 'Night' },
-    { r: '60–69', rim: 'C0-cn', face: 'C2-cf', rel: 'C4-nu', d: '#021610', h: '#FFFFFF', line: '#7A7266', edge: 'beaded', extra: 'court', tails: [GREEN, PAPER], name: 'Court' },
+    { r: '60–69', rim: 'C0-cn', face: 'C2-cf', rel: 'C4-nu', d: '#11113F', h: '#FFFFFF', line: '#7A7266', edge: 'beaded', extra: 'court', tails: [GREEN, PAPER], name: 'Court' },
     { r: '70–79', rim: 'C3-cn', face: 'C0-cf', rel: 'L-clay', d: '#5A1E0B', h: '#FFFFFF', line: '#5A1E0B', edge: 'scallop', tails: [CLAY, GREEN], name: 'Rosette' },
     { r: '80–89', rim: 'C1-cn', face: 'C1-cf', rel: 'C0-nu', d: '#000000', h: '#FFFFFF', line: '#000000', edge: 'wreath', tails: [INK, CLAY], name: 'Wreath' },
     { r: '90–99', rim: 'C3-cn', face: 'C0-cf', rel: 'L-clay', d: '#5A1E0B', h: '#FFFFFF', line: '#5A1E0B', edge: 'beaded', extra: 'sun', tails: [CLAY, PAPER], name: 'Sunburst' },
-    { r: '100+', rim: 'C3-cn', face: 'C2-cf', rel: 'C4-nu', d: '#021610', h: '#FFFFFF', line: '#5A1E0B', edge: 'wreath', extra: 'stars', tails: [GREEN, CLAY], name: 'Centenary' },
+    { r: '100+', rim: 'C3-cn', face: 'C2-cf', rel: 'C4-nu', d: '#11113F', h: '#FFFFFF', line: '#5A1E0B', edge: 'wreath', extra: 'stars', tails: [GREEN, CLAY], name: 'Centenary' },
   ];
   function debossed(r, cx, cy) {
     const a = (deg, rr) => [cx + rr * Math.cos(deg * Math.PI / 180), cy + rr * Math.sin(deg * Math.PI / 180)].map(v => v.toFixed(1)).join(' ');
     return `<circle cx="${cx}" cy="${cy}" r="${r}" ${S(GHOST)}/><path d="M${a(135, r - 1.6)}A${r - 1.6} ${r - 1.6} 0 0 1 ${a(315, r - 1.6)}" ${S('none', GHOST_DK, 3.2)}/><path d="M${a(315, r - 1.4)}A${r - 1.4} ${r - 1.4} 0 0 1 ${a(135, r - 1.4)}" ${S('none', GPAPER, 2.2, 'opacity:.8')}/>`;
   }
-  function levelInner(L, won) {
+  function levelInner(L, won, small) {
     L = Math.max(1, Math.floor(+L || 1));
     const D = LVD[Math.min(10, Math.floor(L / 10))], cx = 60, cy = 50;
     const wreath = D.edge === 'wreath', R = wreath ? 38 : 44, F = R - 10;
@@ -436,11 +437,11 @@
     if (D.edge === 'notched') o += ring(12, R - 1.5, cx, cy).map(([x, y], i) => `<path d="M0 -3.2 L3.4 2.8 H-3.4 Z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${i * 30 + 180})" ${S(D.line, null, 0, 'opacity:.55')}/>`).join('');
     if (D.edge === 'laurel') for (const side of [-1, 1]) for (let i = 0; i < 5; i++) { const a = 90 + side * (16 + i * 15), x = cx + band * Math.cos(a * Math.PI / 180), y = cy + band * Math.sin(a * Math.PI / 180); o += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="1.7" ry="3.8" transform="rotate(${(a + 90).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" ${S(D.h, D.line, .4)}/>`; }
     o += `<circle cx="${cx}" cy="${cy}" r="${F}" ${S(U(D.face), 'rgba(0,0,0,.3)', 1.2)}/><circle cx="${cx}" cy="${cy}" r="${F - 2.6}" ${S('none', D.h, .7, 'opacity:.45')}/>`;
-    if (D.extra === 'court') o += `<path d="M48 ${cy - 22} H72 V${cy + 22} H48 Z M48 ${cy - 11} H72 M48 ${cy + 11} H72 M60 ${cy - 11} V${cy + 11}" ${S('none', '#BFE6D2', .9, 'opacity:.5')}/><path d="M45 ${cy} H75" ${S('none', '#BFE6D2', 1.6, 'opacity:.6')}/>`;
+    if (D.extra === 'court') o += `<path d="M48 ${cy - 22} H72 V${cy + 22} H48 Z M48 ${cy - 11} H72 M48 ${cy + 11} H72 M60 ${cy - 11} V${cy + 11}" ${S('none', '#DADCFF', .9, 'opacity:.5')}/><path d="M45 ${cy} H75" ${S('none', '#DADCFF', 1.6, 'opacity:.6')}/>`;
     if (D.extra === 'sun') o += Array.from({ length: 24 }, (_, i) => { const a1 = i * 15 * Math.PI / 180, a2 = (i * 15 + 6) * Math.PI / 180; return `<path d="M${cx} ${cy}L${(cx + F * Math.cos(a1)).toFixed(1)} ${(cy + F * Math.sin(a1)).toFixed(1)}L${(cx + F * Math.cos(a2)).toFixed(1)} ${(cy + F * Math.sin(a2)).toFixed(1)}Z" ${S(CLAY, null, 0, 'opacity:.13')}/>`; }).join('');
     const star = (x, y, r, col) => `<path d="${Array.from({ length: 10 }, (_, i) => { const rr = i % 2 ? r * .45 : r, a = (-90 + i * 36) * Math.PI / 180; return (i ? 'L' : 'M') + (x + rr * Math.cos(a)).toFixed(1) + ' ' + (y + rr * Math.sin(a)).toFixed(1); }).join('')}Z" ${S(col)}/>`;
     const stars = D.extra === 'star' ? 1 : D.extra === 'stars' ? Math.min(5, Math.max(1, Math.floor(L / 100))) : 0;
-    const draw = col => num(L, cx, cy + 1, col, ns) + word('LEVEL', cx, cy + 20, 5.6, col, 1.4)
+    const draw = col => num(L, cx, cy + 1, col, ns) + (small ? '' : word('LEVEL', cx, cy + 20, 5.6, col, 1.4))
       + Array.from({ length: stars }, (_, i) => star(cx + (i - (stars - 1) / 2) * 10, cy - 19, 4.2, col)).join('');
     return o + `<g transform="translate(1 1.3)" style="opacity:.6">${draw(D.d)}</g><g transform="translate(-.7 -.8)" style="opacity:.9">${draw(D.h)}</g>${draw(U(D.rel))}`;
   }
@@ -468,7 +469,7 @@
     return laurel
       + `<path d="M34 26 H22 V36 C22 48 30 55 40 57 M86 26 H98 V36 C98 48 90 55 80 57" ${S('none', fr, 5, RJ)}/>`
       + `<path d="M30 16 H90 V44 C90 66 77 80 60 82 C43 80 30 66 30 44 Z" ${S(obj, fr, 4.5, 'stroke-linejoin:round')}/>`
-      + `<g transform="translate(60 49) scale(.78) translate(-60 -52)">${sign(nu, won ? '#0B3D2C' : GHOST)}</g>`
+      + `<g transform="translate(60 49) scale(.78) translate(-60 -52)">${sign(nu, won ? '#3A3AB8' : GHOST)}</g>`
       + `<rect x="53" y="82" width="14" height="8" ${S(fr)}/>`
       + `<path d="M24 90 H96 L90 100 L96 110 H24 L30 100 Z" ${S(cl, won ? '#7E2F15' : null, .8)}/>`
       + (label ? `<text x="60" y="104.5" text-anchor="middle" style="${FONT};fill:${won ? '#fff' : GPAPER};font-size:12px;letter-spacing:1.5px">${label}</text>` : '')
@@ -483,7 +484,7 @@
     /** One tier of a mark (badges.toml id: century, held_weeks, bests, comebacks; tierIndex from 0). */
     mark(markId, tierIndex, opts) { const o = opts || {}, t = (MARKS[markId] || [])[tierIndex | 0]; return drawSpec(t || FALLBACK, !!o.won, o.label); },
     /** The level medal: the level's own number on its decade's design. opts: { won } (default true) */
-    level(L, opts) { const o = opts || {}; return svgWrap(levelInner(L, o.won !== false), o.label || ('Level ' + L)); },
+    level(L, opts) { const o = opts || {}; return svgWrap(levelInner(L, o.won !== false, !!o.small), o.label || ('Level ' + L)); },
     /** Where an achievement sits: { sec, fam, tier, order, n, v11 } or null for an id the cabinet does not know. */
     info(id) { return CAT[id] ? Object.assign({}, CAT[id]) : null; },
     markInfo(markId, tierIndex) { const t = (MARKS[markId] || [])[tierIndex | 0]; return t ? Object.assign({}, t) : null; },
