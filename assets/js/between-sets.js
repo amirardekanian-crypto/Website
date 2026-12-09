@@ -2638,10 +2638,10 @@ var _aaT = function (s) { return (window.AAI18N && window.AAI18N.t) ? window.AAI
   const CD = window.CourtDuel, U = CD.U, G = CD.Game.prototype, esc = U.esc;
 
   const CSS = `
-.cd-root{--cd-ink:#F4EFE6;--cd-dim:rgba(244,239,230,.74);--cd-faint:rgba(244,239,230,.16);--cd-glass:rgba(5,32,23,.8);
---cd-card:rgba(5,30,22,.95);--cd-clay:#C7552F;--cd-clay-hi:#E06B43;--cd-mint:#6DBE95;--cd-green:#0E4A36;
+.cd-root{--cd-ink:#F4EFE6;--cd-dim:rgba(244,239,230,.74);--cd-faint:rgba(244,239,230,.16);--cd-glass:rgba(12,13,17,.8);
+--cd-card:rgba(12,13,17,.95);--cd-clay:#C7552F;--cd-clay-hi:#E06B43;--cd-mint:#9EA4FF;--cd-green:#1E2030;
 --cd-fd:'Barlow Condensed','Arial Narrow',sans-serif;--cd-fb:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-position:relative;overflow:hidden;background:#05231A;color:var(--cd-ink);font-family:var(--cd-fb);
+position:relative;overflow:hidden;background:#0C0D11;color:var(--cd-ink);font-family:var(--cd-fb);
 -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;outline:none}
 .cd-root:focus-visible{box-shadow:inset 0 0 0 2px var(--cd-mint)}
 .cd-root [hidden]{display:none!important}

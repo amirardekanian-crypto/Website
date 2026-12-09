@@ -799,8 +799,8 @@ async function trainingLight(browser, C) {
     const rec = await p.evaluate(id => JSON.parse(localStorage.getItem(id + '_earn_d1')), H.ID);
     C.check('Done: the day\'s record keeps the awards owned at Done, the finish card\'s mark line and the save stamp', Array.isArray(rec.snap) && rec.snap.slice().sort().join() === rwProfile(0).owned.join() && rec.moves && rec.moves.lines.length === 1 && rec.saved > 0, JSON.stringify({ snap: rec.snap, saved: rec.saved, lines: rec.moves && rec.moves.lines }));
     const conf = await p.evaluate(() => [...document.querySelectorAll('#hlwin-1 .hl-band')].map(b => ({ t: b.innerText.replace(/\s+/g, ' ').trim(), tag: b.tagName, share: !!b.querySelector('.hl-band-go'), em: !!b.querySelector('em'), color: getComputedStyle(b.querySelector('.hl-band-t b') || b).color })));
-    C.check('after the answer: the one band confirmed (Counting gone, Share there), plain text and never clay, and Paper Trail and the title are no band', conf.length === 1 && conf[0].tag === 'BUTTON' && conf[0].share && !conf[0].em && !/COUNTING/i.test(conf[0].t)
-      && /^A NEW MARK 25 SESSIONS WITH AMIR SHARE$/i.test(conf[0].t) && !CLAY.test(conf[0].color), JSON.stringify(conf));
+    C.check('after the answer: the one band confirmed (Counting gone, the small send icon there: stage 8), plain text and never clay, and Paper Trail and the title are no band', conf.length === 1 && conf[0].tag === 'BUTTON' && conf[0].share && !conf[0].em && !/COUNTING/i.test(conf[0].t)
+      && /^A NEW MARK 25 SESSIONS WITH AMIR$/i.test(conf[0].t) && !CLAY.test(conf[0].color), JSON.stringify(conf));
     const told = await params(p, 'mark_moments_told');
     C.check('the band is told on the server as "training"; Paper Trail and the title are not', told.some(a => a.p_app === 'training' && a.p_award_ids.includes('badge:century:1')) && told.every(a => !a.p_award_ids.includes('badge:full_log:1') && !a.p_award_ids.includes('title:bedrock')), JSON.stringify(told));
     const seen = await rwSeenOf(p);

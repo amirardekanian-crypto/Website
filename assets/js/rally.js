@@ -51,8 +51,8 @@ var _aaT = function (s) { return (window.AAI18N && window.AAI18N.t) ? window.AAI
   // 19 to 27% of the goals, whoever plays, and Amir's `react` was brought down with it.)
   const BANK_REACH = 0.75;
   const C = {
-    court: '#0E4A36', courtDeep: '#082D20', line: 'rgba(255,255,255,.28)', glass: 'rgba(170,235,205,.55)',
-    you: '#FFFFFF', youHole: '#16603F', amir: '#C7552F', amirHole: '#8E3A1E', ball: '#FFFFFF', clay: '#E06B43', mint: '#7FD6AE',
+    court: '#1E2030', courtDeep: '#12131A', line: 'rgba(255,255,255,.28)', glass: 'rgba(190,196,255,.55)',
+    you: '#FFFFFF', youHole: '#17171C', amir: '#C7552F', amirHole: '#8E3A1E', ball: '#FFFFFF', clay: '#E06B43', mint: '#9EA4FF',
   };
   const STORE = 'rally_stats';
 
@@ -120,7 +120,7 @@ var _aaT = function (s) { return (window.AAI18N && window.AAI18N.t) ? window.AAI
       .rally-msg h3 { margin: 0 0 6px; font: 900 34px/1 'Barlow Condensed', 'AA Barlow Condensed', 'Arial Narrow', sans-serif; text-transform: uppercase; }
       .rally-msg p { margin: 0; font: 500 15px/1.4 'Barlow', sans-serif; color: rgba(255,255,255,.85); white-space: pre-line; }
       .rally-msg .rally-go { margin-top: 16px; min-height: 48px; width: 100%; border: 0; border-radius: 8px; cursor: pointer; color: #fff;
-        background: #16603F; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.55); font: 700 17px/1 'Barlow Condensed', sans-serif;
+        background: #17171C; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.55); font: 700 17px/1 'Barlow Condensed', sans-serif;
         letter-spacing: 1px; text-transform: uppercase; }
       .rally-msg .rally-go[hidden] { display: none; }`;
     document.head.appendChild(st);
@@ -609,7 +609,7 @@ var _aaT = function (s) { return (window.AAI18N && window.AAI18N.t) ? window.AAI
       g.shadowColor = 'rgba(255,255,255,.8)'; g.shadowBlur = speed(S.ball) > S.vmax * 0.6 ? 16 : 6;
       g.fillStyle = C.ball; g.beginPath(); g.arc(S.ball.x, S.ball.y, S.br, 0, Math.PI * 2); g.fill();
       g.shadowBlur = 0;
-      g.strokeStyle = 'rgba(14,74,54,.45)'; g.lineWidth = 1.5;   // the seam
+      g.strokeStyle = 'rgba(30,32,48,.45)'; g.lineWidth = 1.5;   // the seam
       g.beginPath(); g.arc(S.ball.x - S.br * 0.9, S.ball.y, S.br * 0.75, -0.9, 0.9); g.stroke();
       g.beginPath(); g.arc(S.ball.x + S.br * 0.9, S.ball.y, S.br * 0.75, Math.PI - 0.9, Math.PI + 0.9); g.stroke();
       g.globalAlpha = 1;
@@ -836,7 +836,7 @@ var _aaT = function (s) { return (window.AAI18N && window.AAI18N.t) ? window.AAI
       .lob-shadow { background: radial-gradient(circle, rgba(0,0,0,.5) 0%, rgba(0,0,0,0) 70%); }
       .lob-halo { inset: -16%; background: radial-gradient(circle, rgba(127,214,174,.4) 0%, rgba(127,214,174,0) 68%); }
       .lob-ball { overflow: hidden; background: radial-gradient(circle at 36% 32%, #fff 0%, #F4FBF7 55%, #D5EDE0 100%); box-shadow: 0 0 36px 4px rgba(127,214,174,.3); }
-      .lob-ball::before, .lob-ball::after { content: ''; position: absolute; top: 0; width: 100%; height: 100%; border-radius: 50%; border: 3px solid rgba(14,74,54,.16); box-sizing: border-box; }
+      .lob-ball::before, .lob-ball::after { content: ''; position: absolute; top: 0; width: 100%; height: 100%; border-radius: 50%; border: 3px solid rgba(30,32,48,.16); box-sizing: border-box; }
       .lob-ball::before { left: -64%; }
       .lob-ball::after { left: 64%; }
       .lob-word { margin: 28px 0 0; min-height: 1.2em; font: 900 34px/1.1 'Barlow Condensed', 'AA Barlow Condensed', 'Arial Narrow', sans-serif; text-transform: uppercase; letter-spacing: .5px; transition: opacity .6s ease; }

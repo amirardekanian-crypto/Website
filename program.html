@@ -193,7 +193,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=90"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=91"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -203,7 +203,7 @@
 <!-- The emblem cabinet's art (2026-10-25, Amir: direction A of the Emblem Cabinet): every achievement, mark tier and level medal is drawn in
      code (window.AAEmblem), no pictures. `defer`, like the habit engine, so boot() can get here first: every caller asks for it only when it
      draws (cabEmblem()) and the page repaints itself once it has loaded (emblemsReady()). -->
-<script defer src="/assets/js/emblems.js?v=7" onload="window.emblemsReady && emblemsReady()"></script>
+<script defer src="/assets/js/emblems.js?v=8" onload="window.emblemsReady && emblemsReady()"></script>
 <!-- The recovery rules (round 14 'The Changeover', 2026-11-24): Footprint's thresholds, The Last Word's lines, Matched Pair's map, as
      window.AAREC, generated from recovery/*.toml by scripts/build_recovery.py (coach.html reads the same file). `defer`: whatever drew
      before it arrived is drawn again by recReady() (the finished cards, Home's suggestion). -->
@@ -480,14 +480,14 @@
      colours of 02-build-rules §2: Home power orange, Progress recovery lilac, Library habits sky, Coach strength periwinkle, Crew
      conditioning pink). The screens that hang off a tab wear that tab's colour. The training day keeps its charcoal cover for now:
      the day's own kind colour comes in stage 3. */
-  :is(#screen-home, #screen-plan, #screen-workouts, #screen-notes, #screen-crew, #screen-ceiling, #screen-weight, #screen-habits, #screen-achievements, #screen-moments, #screen-system, #screen-inbox, #screen-crewboard, #screen-crewwho, #screen-crewplayer) { position: relative; isolation: isolate; }
-  :is(#screen-home, #screen-plan, #screen-workouts, #screen-notes, #screen-crew, #screen-ceiling, #screen-weight, #screen-habits, #screen-achievements, #screen-moments, #screen-system, #screen-inbox, #screen-crewboard, #screen-crewwho, #screen-crewplayer)::before {
+  :is(#screen-home, #screen-plan, #screen-workouts, #screen-notes, #screen-crew, #screen-ceiling, #screen-weight, #screen-habits, #screen-achievements, #screen-system, #screen-inbox, #screen-crewboard, #screen-crewwho, #screen-crewplayer) { position: relative; isolation: isolate; }
+  :is(#screen-home, #screen-plan, #screen-workouts, #screen-notes, #screen-crew, #screen-ceiling, #screen-weight, #screen-habits, #screen-achievements, #screen-system, #screen-inbox, #screen-crewboard, #screen-crewwho, #screen-crewplayer)::before {
     content: ''; position: absolute; z-index: -1; top: 0; left: 0; right: 0; height: 310px; pointer-events: none;
     background: linear-gradient(180deg, color-mix(in srgb, var(--hdr) 64%, #fff) 0%, color-mix(in srgb, var(--hdr) 30%, #fff) 55%, rgba(255,255,255,0) 100%); }
-  body[data-dark] :is(#screen-home, #screen-plan, #screen-workouts, #screen-notes, #screen-crew, #screen-ceiling, #screen-weight, #screen-habits, #screen-achievements, #screen-moments, #screen-system, #screen-inbox, #screen-crewboard, #screen-crewwho, #screen-crewplayer)::before {
+  body[data-dark] :is(#screen-home, #screen-plan, #screen-workouts, #screen-notes, #screen-crew, #screen-ceiling, #screen-weight, #screen-habits, #screen-achievements, #screen-system, #screen-inbox, #screen-crewboard, #screen-crewwho, #screen-crewplayer)::before {
     background: linear-gradient(180deg, color-mix(in srgb, var(--hdr) 42%, transparent) 0%, color-mix(in srgb, var(--hdr) 14%, transparent) 55%, transparent 100%); }
   :is(#screen-home, #screen-habits, #screen-inbox) { --hdr: var(--k-pow-h); }
-  :is(#screen-plan, #screen-ceiling, #screen-weight, #screen-achievements, #screen-moments) { --hdr: var(--k-rec-h); }
+  :is(#screen-plan, #screen-ceiling, #screen-weight, #screen-achievements) { --hdr: var(--k-rec-h); }
   :is(#screen-workouts) { --hdr: var(--k-hab-h); }
   :is(#screen-notes, #screen-system) { --hdr: var(--k-str-h); }
   :is(#screen-crew, #screen-crewboard, #screen-crewwho, #screen-crewplayer) { --hdr: var(--k-cond-h); }
@@ -622,19 +622,21 @@
   .fs-ring::after { content: ''; position: absolute; inset: 10px; border-radius: 50%; background: var(--white); }
   .fs-ring span { position: relative; z-index: 1; font: 700 var(--fs-label)/1 'Space Mono', monospace; color: var(--ink); font-variant-numeric: tabular-nums; }
   .fs-go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0; }
-  #hist-overlay .fs-list { margin-top: 6px; }
-  #hist-overlay .fs-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) 14px; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 0; border: 0; border-top: 1px solid var(--hair);
-    background: none; text-align: left; font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  /* First serve's sheet (redesign stage 8): the five steps one under another, a number in a circle (the done one a --look circle with a tick, its words struck through), a grey › in a round chip */
+  #hist-overlay .fs-list { margin-top: 16px; }
+  #hist-overlay .fs-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 32px; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 0; border: 0; border-top: 1px solid var(--hair);
+    background: none; text-align: start; font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); cursor: pointer; }
   #hist-overlay .fs-row:first-child { border-top: 0; }
-  #hist-overlay .fs-row.done { grid-template-columns: 24px minmax(0, 1fr); font-weight: 400; color: var(--grey); }
+  #hist-overlay .fs-row.done { grid-template-columns: 28px minmax(0, 1fr); cursor: default; }
+  #hist-overlay .fs-row.done .fs-t { color: var(--grey); text-decoration: line-through; }
   #hist-overlay .fs-row:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
-  #hist-overlay .fs-t small { display: block; margin-top: 2px; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
-  #hist-overlay .fs-c { color: var(--grey); font-size: var(--fs-lead); }
-  #hist-overlay .fs-dot { position: relative; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--ring); box-sizing: border-box; }
-  #hist-overlay .fs-row.done .fs-dot { border-color: var(--fill); background: var(--fill); }
-  #hist-overlay .fs-row.off .fs-dot { border-color: var(--ring); background: transparent; }
+  #hist-overlay .fs-t small { display: block; margin-top: 2px; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); text-decoration: none; }
+  #hist-overlay .fs-c { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--sand); color: var(--grey); font-size: var(--fs-lead); }
+  #hist-overlay .fs-dot { position: relative; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--box); box-sizing: border-box; font: 600 var(--fs-small)/1 'Barlow', sans-serif; color: var(--ink); }
+  #hist-overlay .fs-row.done .fs-dot { border-color: var(--look); background: var(--look); font-size: 0; }
+  #hist-overlay .fs-row.off .fs-dot { border-color: var(--box); background: transparent; font-size: var(--fs-small); }
   #hist-overlay .fs-row.off .fs-dot::after { display: none; }
-  #hist-overlay .fs-row.done .fs-dot::after { content: ''; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  #hist-overlay .fs-row.done .fs-dot::after { content: ''; position: absolute; left: 10px; top: 5px; width: 5px; height: 10px; border: solid var(--on-look); border-width: 0 2px 2px 0; transform: rotate(45deg); }
   .complete-sugg-slot:not(:empty) { margin: 0 0 4px; }
   .session-complete .lib-sugg { background: var(--grey-bg); }
   /* #140 The Last Word (2026-11-24): tonight and tomorrow, in the suggestion's slot on the finished card. A Space Mono label in green
@@ -2427,7 +2429,7 @@
      compact ones in a card or the session bar smaller, where their widths were measured (WK-02, WK-03).
      A new primary action joins this list; a secondary one is outlined (Guided, Reset). */
   .signin-go, .wel-go, .error-btn, .session-timer-btn, .step-primary-btn,
-  .session-confirm.ready .confirm-btn, .timer-ctrl-btn.btn-start, .wt-save, .rest-btn, .ex-1rm-save, .hl-share, .hl-m-go, .cr-go, .cab-go {
+  .session-confirm.ready .confirm-btn, .timer-ctrl-btn.btn-start, .wt-save, .rest-btn, .ex-1rm-save, .hl-share, .hl-m-go, .cr-go {
     background: var(--btn); color: var(--act-on); border: 0; border-radius: 8px; min-height: 44px;
     font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
     cursor: pointer;
@@ -2572,12 +2574,12 @@
 
   /* 1. The cover (a compact one: no picture, it is the screen's one green thing). ← is the day cover's 44 px glass button. The
      eyebrow, the title and the scoreboard are the archive's and the day's; a long lift name wraps whole, never clipped. */
-  #screen-ceiling .ceil-head, #screen-weight .ceil-head, #screen-habits .ceil-head, #screen-moments .ceil-head, #screen-achievements .ceil-head, #screen-crewboard .ceil-head, #screen-crewwho .ceil-head, #screen-system .ceil-head { position: relative; padding: 74px var(--g) 22px; background: transparent; color: var(--ink); }
-  #screen-ceiling .nav-back, #screen-weight .nav-back, #screen-habits .nav-back, #screen-moments .nav-back, #screen-achievements .nav-back, #screen-crewboard .nav-back, #screen-crewwho .nav-back, #screen-crewplayer .nav-back, #screen-system .nav-back { position: absolute; top: 8px; left: 8px; z-index: 5; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  #screen-ceiling .ceil-head, #screen-weight .ceil-head, #screen-habits .ceil-head, #screen-achievements .ceil-head, #screen-crewboard .ceil-head, #screen-crewwho .ceil-head, #screen-system .ceil-head { position: relative; padding: 74px var(--g) 22px; background: transparent; color: var(--ink); }
+  #screen-ceiling .nav-back, #screen-weight .nav-back, #screen-habits .nav-back, #screen-achievements .nav-back, #screen-crewboard .nav-back, #screen-crewwho .nav-back, #screen-crewplayer .nav-back, #screen-system .nav-back { position: absolute; top: 8px; left: 8px; z-index: 5; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
     border: 0; border-radius: 50%; cursor: pointer; color: var(--ink); background: var(--row); box-shadow: var(--sh);
     font: 500 var(--fs-title)/1 'Barlow', sans-serif; -webkit-tap-highlight-color: transparent; }
-  #screen-ceiling .nav-back:active, #screen-weight .nav-back:active, #screen-habits .nav-back:active, #screen-moments .nav-back:active, #screen-achievements .nav-back:active, #screen-crewboard .nav-back:active, #screen-crewwho .nav-back:active, #screen-crewplayer .nav-back:active, #screen-system .nav-back:active { transform: scale(0.92); }
-  #screen-ceiling .nav-back:focus-visible, #screen-weight .nav-back:focus-visible, #screen-habits .nav-back:focus-visible, #screen-moments .nav-back:focus-visible, #screen-achievements .nav-back:focus-visible, #screen-crewboard .nav-back:focus-visible, #screen-crewwho .nav-back:focus-visible, #screen-crewplayer .nav-back:focus-visible, #screen-system .nav-back:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #screen-ceiling .nav-back:active, #screen-weight .nav-back:active, #screen-habits .nav-back:active, #screen-achievements .nav-back:active, #screen-crewboard .nav-back:active, #screen-crewwho .nav-back:active, #screen-crewplayer .nav-back:active, #screen-system .nav-back:active { transform: scale(0.92); }
+  #screen-ceiling .nav-back:focus-visible, #screen-weight .nav-back:focus-visible, #screen-habits .nav-back:focus-visible, #screen-achievements .nav-back:focus-visible, #screen-crewboard .nav-back:focus-visible, #screen-crewwho .nav-back:focus-visible, #screen-crewplayer .nav-back:focus-visible, #screen-system .nav-back:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .ceil-kick { display: flex; align-items: center; gap: 8px; margin: 0; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 2px; text-transform: uppercase; color: var(--grey); }
   .ceil-kick::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--k-hab-f); }
   .ceil-title { margin: 10px 0 0; max-width: 330px;
@@ -2595,9 +2597,9 @@
   #ceil-body, #wt-body { padding: 0 0 110px; }
   .ceil-intro { margin: 22px var(--g) 0; font: 400 var(--fs-lead)/1.45 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
   .ceil-note { margin: 20px var(--g) 0; font: 400 var(--fs-small)/1.55 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
-  :where(#screen-ceiling, #screen-weight, #screen-habits, #screen-moments, #screen-achievements, #screen-crewboard, #screen-crewwho, #screen-crewplayer, #screen-system) .prog-sec { display: flex; align-items: center; gap: 12px; margin: 26px 0 8px; padding-left: var(--g); font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif;
+  :where(#screen-ceiling, #screen-weight, #screen-habits, #screen-achievements, #screen-crewboard, #screen-crewwho, #screen-crewplayer, #screen-system) .prog-sec { display: flex; align-items: center; gap: 12px; margin: 26px 0 8px; padding-left: var(--g); font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif;
     letter-spacing: .08em; text-transform: uppercase; color: var(--green-ink); }
-  :where(#screen-ceiling, #screen-weight, #screen-habits, #screen-moments, #screen-achievements, #screen-crewboard, #screen-crewwho, #screen-crewplayer, #screen-system) .prog-sec::after { content: ''; flex: 1; height: 1px; background: var(--hair); }   /* to the right edge, as Progress's section titles */
+  :where(#screen-ceiling, #screen-weight, #screen-habits, #screen-achievements, #screen-crewboard, #screen-crewwho, #screen-crewplayer, #screen-system) .prog-sec::after { content: ''; flex: 1; height: 1px; background: var(--hair); }   /* to the right edge, as Progress's section titles */
 
   /* 3. Door rows (Home's and Progress's .hrow recipe): + Log a max, and Add your weight when there is no body weight yet. */
   :where(#screen-ceiling) .hrow { display: flex; align-items: center; gap: 14px; width: calc(100% - 2 * var(--g)); min-height: 64px; margin: 22px var(--g) 0;
@@ -2804,7 +2806,7 @@
   @media (min-width: 560px) { .sheet-bar { margin-left: -24px; margin-right: -24px; padding-left: 14px; padding-right: 14px; } .sheet-bar::before { display: none; } }
   .readiness-modal.is-scrolled > .sheet-bar { box-shadow: 0 1px 0 var(--hair); }
   .sheet-back, .sheet-close { display: inline-flex; align-items: center; min-height: 44px; margin: 0; padding: 0 10px; border: 0; border-radius: 8px; background: none; cursor: pointer; white-space: nowrap;
-    font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: .8px; text-transform: uppercase; color: var(--green-ink); }
+    font: 600 var(--fs-body)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
   .sheet-close { margin-left: auto; }
   .sheet-back:active, .sheet-close:active { background: var(--tint); }
   .sheet-back:focus-visible, .sheet-close:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
@@ -2817,17 +2819,16 @@
   .readiness-modal.ax-sheet.is-scrolled > .sheet-bar { background: var(--fill); box-shadow: none; }
 
   /* 3. The head of a page: the eyebrow with a green dot (the Progress header's), the name or the question as the title, one grey line. */
-  .readiness-eyebrow { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 2px; text-transform: uppercase; color: var(--green-ink); }
-  .readiness-eyebrow::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--green-ink); }
-  .readiness-title { margin: 10px 0 0; font: 900 var(--fs-head)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; letter-spacing: .3px; text-transform: uppercase; color: var(--ink);
+  .readiness-eyebrow { margin: 10px 0 0; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .readiness-title { margin: 4px 0 0; font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; letter-spacing: 0; color: var(--ink);
     text-wrap: balance; overflow-wrap: anywhere; }
   .readiness-sub, .sp-purpose { margin: 10px 0 0; font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
-  .readiness-sub.sheet-mono { font: 400 var(--fs-label)/1.5 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; }
+  .readiness-sub.sheet-mono { font: 400 var(--fs-small)/1.45 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
 
   /* Green section titles (Progress's .prog-sec): condensed capitals in green with a hairline to the edge. */
-  .sp-lbl, .wp-head, .acct-grp { display: flex; align-items: center; gap: 12px; margin: 26px 0 8px; font: 700 var(--fs-body)/1.2 'Barlow Condensed', sans-serif; letter-spacing: .08em;
+  .sp-lbl, .wp-head { display: flex; align-items: center; gap: 12px; margin: 26px 0 8px; font: 700 var(--fs-body)/1.2 'Barlow Condensed', sans-serif; letter-spacing: .08em;
     text-transform: uppercase; color: var(--green-ink); }
-  .sp-lbl::after, .acct-grp::after { content: ''; flex: 1; min-width: 0; height: 1px; background: var(--hair); }
+  .sp-lbl::after { content: ''; flex: 1; min-width: 0; height: 1px; background: var(--hair); }
 
   /* Door rows (Home's and Progress's .hrow recipe): white, rounded 12, a 1 px edge, a 22 px green line icon, the label in Space Mono over the
      value, a grey ›. Account's three doors and History's way to Personal Records. */
@@ -2841,30 +2842,10 @@
   :where(#hist-overlay) .hrow-v { font: 700 var(--fs-lead)/1.25 'Barlow', sans-serif; color: var(--ink); }
   :where(#hist-overlay) .hrow-a { flex: none; font: 600 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
 
-  /* 4. Account (openAccount()): Theme as two buttons (the day's Start and Guided pair: the chosen one filled green, the other outlined), the
-     three doors, and Sign out as quiet clay text at the end (two taps, unchanged; armed, it fills). The waiting note above it is grey. */
+  /* 4. Account and Reminders: the look is THE ACCOUNT AND REMINDERS SHEETS block (redesign stage 8); .acct-list is the crew's sheet's list */
   .acct-list { display: grid; gap: 10px; margin-top: 22px; }
-  /* PROFILE, the account sheet's first group (2026-10-25, Amir: "we should be able to change profile settings in the settings when we click on our image on top right side"): a green
-     section title, then four of the sheet's own door rows. Your photo's row wears your face in the icon's place (28 px in the 22 px slot, so every row's words start in one column). */
-  .acct-grp + .acct-list { margin-top: 0; }
   #hist-overlay .hrow-ic.is-face { width: 28px; height: 28px; margin: 0 -3px; }
   #hist-overlay .hrow-ic.is-face .cr-fl { width: 28px; height: 28px; }
-  .acct-theme { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); margin-bottom: 4px; }
-  .acct-lbl { font: 600 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); }
-  .acct-seg { display: grid; grid-template-columns: repeat(2, minmax(76px, 1fr)); gap: 4px; min-width: 176px; padding: 4px; border: 1px solid var(--hair); border-radius: 14px; background: var(--sand); }
-  .acct-seg button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--grey); cursor: pointer; transition: transform .1s;
-    font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
-  .acct-seg button:active { transform: scale(0.97); }
-  .acct-seg button[aria-pressed="true"] { background: var(--btn); color: var(--act-on); }
-  .acct-seg button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .acct-out { display: grid; justify-items: start; gap: 6px; margin-top: 22px; }
-  .acct-wait { margin: 0 0 6px; font: 400 var(--fs-small)/1.45 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
-  .acct-signout { min-height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer;
-    font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: .8px; text-transform: uppercase; color: var(--clay-ink); }
-  .acct-signout.armed { padding: 0 16px; background: var(--danger); color: var(--on-danger); }
-  .acct-signout:disabled { opacity: .7; cursor: default; }
-  .acct-signout:focus-visible { outline: 2px solid var(--clay-ink); outline-offset: 2px; }
-  .acct-foot { margin: 0; font: 400 var(--fs-small)/1.45 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
 
   /* 5. Help (openHelp(), APP_GUIDE): each card a fold row on the paper: a 22 px green line icon, the title in Barlow 600, the app's ⌄ (it
      turns when open), a hairline between; no coloured tiles. The card asked for is open and scrolled to (under the row: scroll-margin). */
@@ -2966,9 +2947,8 @@
   /* 10. The note box (aaToast()): in the middle of the screen, never dimming the page, one at a time. The cover's look: the green, white words, the
      mint-dot eyebrow when it has a kicker, the light-ring button (a lone Got it is the button; with a Start, Not now is outlined). It sits ABOVE the
      sheets (they are 200 and 210) and under the video pop-up (1000). */
-  .aa-toast { z-index: 215; gap: 12px; padding: 20px 18px 16px; border-radius: 16px; background: var(--hero); color: #fff; box-shadow: 0 12px 40px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,.08); }
-  .aa-toast-k { display: flex; align-items: center; gap: 8px; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,.84); }
-  .aa-toast-k::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--k-hab-f); }
+  .aa-toast { z-index: 215; gap: 12px; padding: 20px 20px 12px; border-radius: 20px; background: var(--bar); color: #fff; box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+  .aa-toast-k { font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: rgba(255,255,255,.72); }
   .aa-toast-t { font: 500 var(--fs-body)/1.45 'Barlow', sans-serif; color: #fff; text-wrap: pretty; }
   /* THE COUNT-UP (#150, 2026-11-24): a Court Log save says what it added to the week. The big number in the condensed face, "Move minutes" in the
      clay that reads on the green, the week's bar with what was there in mint and what this save added in clay, the line as a tick when the week is past it. */
@@ -2980,10 +2960,10 @@
   .aa-toast-bar i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 99px; background: var(--k-hab-f); }
   .aa-toast-bar i.is-new { background: var(--clay-on-green); }
   .aa-toast-bar s { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,.7); text-decoration: none; }
-  .aa-toast-go, .aa-toast-x { min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; cursor: pointer; color: #fff;
-    font: 700 var(--fs-lead)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
-  .aa-toast-x { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.5); }
-  .aa-toast-go, .aa-toast-x:only-child { background: var(--tile-on-green); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), 0 10px 22px -10px rgba(0,0,0,.6); }
+  .aa-toast-go, .aa-toast-x { min-height: 44px; padding: 0 12px 0 0; border: 0; border-radius: 8px; background: transparent; cursor: pointer; color: #fff;
+    font: 700 var(--fs-body)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  .aa-toast-x { color: rgba(255,255,255,.72); }
+  .aa-toast-x:only-child { padding: 0 24px; border-radius: 999px; background: #fff; color: var(--on-look); }
   .aa-toast-go:focus-visible, .aa-toast-x:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   /* Every note box lets a tap through to what is under it (a box that waits for an answer must never sit over a set's RPE or kg button and
      eat the tap); only its own buttons catch one. A tap outside it also puts it away (aaToast's pointerdown, below), and still lands. */
@@ -2993,41 +2973,34 @@
      app itself ("A new version of the app is ready", 2026-10-19; Amir: "lets go with C but in ckay"). The primary button is the
      paper with --clay-deep on it, which is the strongest thing that can sit on clay. */
   .aa-toast[data-tone="clay"] { background: var(--clay-hero); }
-  .aa-toast[data-tone="clay"] .aa-toast-k::before { background: rgba(255,255,255,.78); }
-  .aa-toast[data-tone="clay"] .aa-toast-go, .aa-toast[data-tone="clay"] .aa-toast-x:only-child {
-    background: #fff; color: var(--clay-deep); box-shadow: 0 10px 22px -10px rgba(0,0,0,.6); }
 
   /* 10b. The unit menu (openUnitMenu(), 2026-10-19; Amir: "if someone miss clicks the weight measure it changes ... I want the person to be able
      to choose between the 3"). A tap on a unit button opens these three rows under it and changes nothing; a pick changes the unit. Fixed to the
      page and placed from its button's box, above the sheets (200, 210) and the note box (215). It sits on body, so it takes the app's colours. */
-  .unit-menu { position: fixed; z-index: 220; box-sizing: border-box; width: 232px; padding: 6px; border: 1px solid var(--box); border-radius: 14px; background: var(--row);
+  .unit-menu { position: fixed; z-index: 220; box-sizing: border-box; width: 232px; padding: 6px; border: 0; border-radius: 20px; background: var(--row);
     box-shadow: 0 14px 36px -10px rgba(0,0,0,.35); }
-  .unit-menu-k { padding: 8px 10px 6px; font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; color: var(--grey); }
-  .unit-opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin: 0; padding: 0 10px; border: 0; border-radius: 10px; background: none; cursor: pointer;
-    text-align: left; color: var(--ink); -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; }
+  .unit-menu-k { padding: 8px 10px 4px; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .unit-opt { display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: center; column-gap: 12px; width: 100%; min-height: 52px; margin: 0; padding: 6px 10px; border: 0; border-radius: 10px; background: none; cursor: pointer;
+    text-align: start; color: var(--ink); -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; }
   .unit-opt:active { background: var(--tint); }
   .unit-opt:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-  .unit-opt-dot { flex: none; width: 22px; height: 22px; box-sizing: border-box; border: 1.5px solid var(--field); border-radius: 50%; background: var(--row); }
-  .unit-opt[aria-checked="true"] .unit-opt-dot { border: 6px solid var(--green-ink); }
-  .unit-opt-n { font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; }
-  .unit-opt-h { margin-left: auto; font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); text-align: right; }
+  .unit-opt-dot { grid-row: 1 / span 2; width: 22px; height: 22px; box-sizing: border-box; border: 1.5px solid var(--field); border-radius: 50%; background: var(--row); }
+  .unit-opt[aria-checked="true"] .unit-opt-dot { border: 6px solid var(--act); }
+  .unit-opt-n { font: 700 var(--fs-body)/1.2 'Barlow', sans-serif; }
+  .unit-opt-h { font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
 
   /* 11. The install offer (drawn by assets/js/shared.js, which serves the public site too, so it is styled here and nowhere else): a card that
-     rises from the bottom, white, 16 px top corners, the app's icon, the words as they are, Install as the primary green button and Not now
+     floats above the bar (redesign stage 8), white, 24 px corners, the words as they are, Install as the one black button and Not now
      as quiet text (program.html relabels shared.js's "Dismiss"). */
-  .a2hs-toast { left: 50%; bottom: 0; width: 100%; max-width: var(--app-w); display: grid; grid-template-columns: 48px minmax(0, 1fr); grid-template-areas: "ic body" "act act"; align-items: center; column-gap: 14px; row-gap: 14px;
-    padding: 18px var(--g) calc(14px + env(safe-area-inset-bottom, 0px)); border: 0; border-top: 1px solid var(--hair); border-radius: 16px 16px 0 0; background: var(--row); color: var(--ink);
-    box-shadow: 0 -8px 40px rgba(0,0,0,.25); transform: translateX(-50%) translateY(110%); }
+  .a2hs-toast { left: 50%; bottom: 0; width: calc(100% - 2 * var(--g)); max-width: calc(var(--app-w) - 2 * var(--g)); display: block; margin-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    padding: 20px; border: 0; border-radius: 24px; background: var(--row); color: var(--ink); box-shadow: 0 12px 40px rgba(0,0,0,.28); transform: translateX(-50%) translateY(140%); }
   .a2hs-toast.is-visible { transform: translateX(-50%) translateY(0); }
-  .a2hs-toast-icon { grid-area: ic; width: 48px; height: 48px; border-radius: 12px; font-size: 0; color: transparent; background: var(--paper) url('/assets/img/icon-192.png') center / cover; box-shadow: inset 0 0 0 1px var(--hair); }
-  .a2hs-toast-body { grid-area: body; min-width: 0; }
-  .a2hs-toast-body strong { display: block; margin-bottom: 4px; font: 700 var(--fs-lead)/1.1 'Barlow Condensed', sans-serif; letter-spacing: .6px; text-transform: uppercase; color: var(--ink); }
+  .a2hs-toast-icon { display: none; }
+  .a2hs-toast-body strong { display: block; margin-bottom: 4px; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
   .a2hs-toast-body span { display: block; font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
-  .a2hs-toast-actions { grid-area: act; display: flex; align-items: center; gap: 8px; }
-  .a2hs-toast button { min-height: 48px; padding: 0 16px; border: 0; border-radius: 8px; background: none; cursor: pointer; font: 600 var(--fs-body)/1 'Barlow', sans-serif; color: var(--grey); }
-  .a2hs-toast button.primary { flex: 1; background: var(--fill); color: var(--act-on); font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
-  body[data-dark] .a2hs-toast button.primary { background: var(--mark); }
-  .a2hs-toast-actions button:only-child { margin-left: auto; }
+  .a2hs-toast-actions { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+  .a2hs-toast button { min-height: 48px; padding: 0 16px; border: 0; border-radius: 999px; background: none; cursor: pointer; font: 700 var(--fs-body)/1 'Barlow', sans-serif; color: var(--grey); }
+  .a2hs-toast button.primary { padding: 0 24px; background: var(--btn); color: var(--act-on); font: 700 var(--fs-body)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
   .a2hs-toast button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
   /* ══ CENTRE COURT: the training day, re-skinned (Amir, 2026-10-12: "lets go with E. exercise number inside the circle.
@@ -4229,8 +4202,7 @@
   :where(#day-view) .session-complete .complete-by .complete-earn[hidden] { display: none; }
   :where(#day-view) .complete-earn .earn-xp { font: 700 var(--fs-head)/1 'Barlow', sans-serif; letter-spacing: 0; color: var(--ink); }
   :where(#day-view) .complete-earn .earn-lv { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
-  :where(#day-view) .complete-earn .earn-share { margin-inline-start: auto; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px;
-    background: var(--btn); color: var(--act-on); cursor: pointer; font: 700 var(--fs-small)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  :where(#day-view) .complete-earn .earn-share { margin-inline-start: auto; }
   :where(#day-view) .session-complete > .complete-habit + .complete-actions { grid-row: 6; display: block; margin: 0; padding: 20px var(--g) 0; }
   :where(#day-view) .session-complete > .complete-habit { grid-row: 8; width: auto; max-width: none; margin: 12px var(--g) 0; cursor: pointer; }
   :where(#day-view) .session-complete > .complete-habit[hidden] { display: none; }
@@ -5065,24 +5037,32 @@
   #screen-habits .hl-cnt { display: grid; gap: 3px; margin-top: 7px; }
   #screen-habits .hl-yes, #screen-habits .hl-no { display: flex; gap: 7px; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--ink); }
   #screen-habits .hl-yes::before, #screen-habits .hl-no::before { flex: none; width: 12px; font-weight: 700; }
-  #screen-habits .hl-yes::before { content: '✓'; color: var(--green-ink); }
-  #screen-habits .hl-no::before { content: '✗'; color: var(--clay-ink); }
-  #screen-habits .hl-tag { flex: none; display: grid; gap: 3px; justify-items: end; font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; color: var(--green-ink); }
+  #screen-habits .hl-yes::before { content: '✓'; color: var(--ht, var(--ink)); }
+  #screen-habits .hl-no::before { content: '✗'; color: var(--grey); }
+  /* Redesign stage 8: each habit is one of the five kinds' colours (hk-str, hk-pow, hk-cond, hk-rec, hk-hab): a dot at the start of its row, its tick, its switch. */
+  #screen-habits .hk-str { --hf: var(--k-str-f); --ht: var(--k-str-t); --hti: var(--k-str-tint); }
+  #screen-habits .hk-pow { --hf: var(--k-pow-f); --ht: var(--k-pow-t); --hti: var(--k-pow-tint); }
+  #screen-habits .hk-cond { --hf: var(--k-cond-f); --ht: var(--k-cond-t); --hti: var(--k-cond-tint); }
+  #screen-habits .hk-rec { --hf: var(--k-rec-f); --ht: var(--k-rec-t); --hti: var(--k-rec-tint); }
+  #screen-habits .hk-hab { --hf: var(--k-hab-f); --ht: var(--k-hab-t); --hti: var(--k-hab-tint); }
+  #screen-habits .hl-dot { flex: none; width: 12px; height: 12px; margin-top: 4px; border-radius: 50%; background: var(--hf, var(--ink)); }
+  #screen-habits .hl-row:not(.has-cnt) .hl-dot { margin-top: 0; }
+  #screen-habits .hl-tag { flex: none; display: grid; gap: 3px; justify-items: end; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--ht, var(--ink)); }
   /* What the habit pays, beside its name (2026-10-20): the price list, in the same quiet mono as the tag. */
-  #screen-habits .hl-tag small, #screen-habits .hl-pay { font: 400 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: .6px; text-transform: none; color: var(--grey); }
+  #screen-habits .hl-tag small, #screen-habits .hl-pay { font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
   #screen-habits .hl-pay { flex: none; }
   /* The switch. Armed (the first of the two taps to turn one ON) it outlines in clay and the row says why. */
   #screen-habits .hl-sw { flex: none; width: 52px; height: 32px; border-radius: 99px; border: 1.5px solid var(--box); background: var(--sand); padding: 0; cursor: pointer; }
   #screen-habits .hl-sw i { display: block; width: 24px; height: 24px; margin: 1px; border-radius: 99px; background: var(--row); box-shadow: 0 1px 2px rgba(0,0,0,.18); transition: transform .14s ease; }
-  #screen-habits .hl-sw.is-on { background: var(--fill); border-color: var(--fill); }
+  #screen-habits .hl-sw.is-on { background: var(--hf, var(--fill)); border-color: var(--hf, var(--fill)); }
   #screen-habits .hl-sw.is-on i { transform: translateX(20px); }
   #screen-habits .hl-sw.is-arm { border-color: var(--danger); box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 18%, transparent); }
   #screen-habits .hl-sw:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  #screen-habits .hl-x { flex: none; width: 36px; height: 36px; border-radius: 99px; border: 1px solid var(--hair); background: var(--paper); color: var(--clay-ink); font: 600 var(--fs-body)/1 'Barlow', sans-serif; cursor: pointer; }
+  #screen-habits .hl-x { flex: none; width: 36px; height: 36px; border-radius: 99px; border: 1px solid var(--hair); background: var(--paper); color: var(--danger); font: 600 var(--fs-body)/1 'Barlow', sans-serif; cursor: pointer; }
 
   #screen-habits .hl-adds { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 var(--g); }
   #screen-habits .hl-add { min-height: 44px; padding: 0 14px; border: 1px solid var(--hair); border-radius: 99px; background: var(--row);
-    color: var(--green-ink); font: 600 var(--fs-body)/1 'Barlow', sans-serif; cursor: pointer; }
+    color: var(--ink); font: 600 var(--fs-body)/1 'Barlow', sans-serif; cursor: pointer; }
   #screen-habits .hl-add[disabled] { opacity: .45; cursor: default; }
   /* Armed: the first of the two taps that switch a habit on. Clay, because it is asking for something. */
   #screen-habits .hl-add.is-arm { border-color: var(--danger); color: var(--danger); box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 18%, transparent); }
@@ -5230,14 +5210,14 @@
   /* Progress → Your numbers (careerCardHTML()): one white card, the level and its bar on top, the four numbers 2 × 2 with the next mark and a
      small bar each; the month's goal as a door-row-like line under it; then Your moments as paper rows (momentsHTML()). Green and grey only:
      nothing here asks for anything. */
-  :where(#screen-plan, #screen-moments, #screen-achievements) .cs-card { position: relative; margin: 0 var(--g) 10px; padding: 14px 16px 16px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row); }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .cs-l { display: block; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.4px; text-transform: uppercase; color: var(--green-ink); }
+  :where(#screen-plan, #screen-achievements) .cs-card { position: relative; margin: 0 var(--g) 10px; padding: 14px 16px 16px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row); }
+  :where(#screen-plan, #screen-achievements) .cs-l { display: block; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1.4px; text-transform: uppercase; color: var(--green-ink); }
   
   
   
-  :where(#screen-plan, #screen-moments, #screen-achievements) .cs-bar { display: block; height: 4px; margin-top: 10px; border-radius: 4px; background: var(--hair); overflow: hidden; }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .cs-bar i { display: block; height: 100%; border-radius: 4px; background: var(--fill); }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .cs-bar.sm { height: 3px; margin-top: 8px; }
+  :where(#screen-plan, #screen-achievements) .cs-bar { display: block; height: 4px; margin-top: 10px; border-radius: 4px; background: var(--hair); overflow: hidden; }
+  :where(#screen-plan, #screen-achievements) .cs-bar i { display: block; height: 100%; border-radius: 4px; background: var(--fill); }
+  :where(#screen-plan, #screen-achievements) .cs-bar.sm { height: 3px; margin-top: 8px; }
   
   
   
@@ -5387,26 +5367,10 @@
 
   /* ── YOUR BODY (2026-10-20): Personal records, Body weight and the habits are three rows of ONE card, not three doors. They
      are one subject — what the body is doing — and three cards for it was the audit's "three box grids on one screen". */
-  :where(#screen-plan, #screen-moments, #screen-achievements) .prog-sec-n { font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1px; color: var(--grey); }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .mo-list { margin: 0 var(--g); }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .mo { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--hair); }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .mo:first-child { border-top: 0; padding-top: 2px; }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .mo-list:not(.all) .mo:nth-child(n+7) { display: none; }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .mo.is-new { animation: moNew 2.4s ease-out; }
+  :where(#screen-plan, #screen-achievements) .prog-sec-n { font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1px; color: var(--grey); }
   @keyframes moNew { 0%, 40% { background: var(--tint); } 100% { background: transparent; } }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .mo-d { font: 700 var(--fs-label)/1.1 'Space Mono', monospace; letter-spacing: .6px; text-transform: uppercase; color: var(--grey); }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .mo-d b { display: block; font: 900 var(--fs-title)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; letter-spacing: 0; color: var(--ink); }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .mo-b { min-width: 0; display: grid; gap: 3px; justify-items: start; }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .mo-w { font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .mo-s { font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .mo-from { font: italic 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--clay-ink); quotes: "\201C" "\201D"; }   /* his words: the Coach's note's clay */
-  :where(#screen-plan, #screen-moments, #screen-achievements) .mo-reply { padding: 4px 0; font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--green-ink); text-decoration: underline; text-underline-offset: 3px; position: relative; }
   /* 44 px to hit (Love All L5, 2026-10-24); the link is drawn as before */
-  :where(#screen-plan, #screen-moments, #screen-achievements) .mo-reply::before { content: ''; position: absolute; inset: -10px -4px; }
   /* Share, on every moment that can be drawn and on the month's goal once it is done (the share cards' pass, 2026-10-19). */
-  :where(#screen-plan, #screen-moments, #screen-achievements) .mo-share { justify-self: start; margin-top: 6px; min-height: 36px; padding: 0 12px; border: 1px solid var(--hair); border-radius: 999px;
-    background: var(--paper); color: var(--green-ink); cursor: pointer; font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .mo-share:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   /* Your numbers, one card (direction A, 2026-10-25): Achievements is its last row; Share your card is a small link at the title's end */
   #numbers-title::after { order: 1; }
   
@@ -5422,34 +5386,24 @@
   
   
   
-  :where(#screen-plan, #screen-moments, #screen-achievements) .cs-share { width: 100%; min-height: 44px; margin-top: 14px; border: 0; border-radius: 12px; background: var(--btn); color: var(--act-on); cursor: pointer;
+  :where(#screen-plan, #screen-achievements) .cs-share { width: 100%; min-height: 44px; margin-top: 14px; border: 0; border-radius: 12px; background: var(--btn); color: var(--act-on); cursor: pointer;
     font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .mo-saw { margin-top: 3px; padding: 4px 8px; border-radius: 999px; background: var(--tint); font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: .8px;
-    text-transform: uppercase; color: var(--green-ink); }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .mo-more { display: block; margin: 2px var(--g) 0; padding: 12px 0; border: 0; background: none; font: 600 var(--fs-body)/1 'Barlow', sans-serif; color: var(--green-ink); cursor: pointer; }
   /* Progress → Achievements, Four Courts (Career Mode round 5; Amir's pick A on the page Achievements, 2026-10-19): the Next up card (the one the
      athlete is closest to, its line and bar; a tap opens its emblem since the cabinet, 2026-10-25). The four kind tiles that sat under it are gone: the kinds are
      the cabinet's filter now (THE CABINET, below). Green and grey only: it asks for nothing (DS-01). From get_achievements() (stage80). */
-  :where(#screen-plan, #screen-moments, #screen-achievements) .ac-next { display: block; width: calc(100% - 2 * var(--g)); margin: 0 var(--g) 10px; padding: 14px 16px 16px; border: 1px solid var(--hair);
+  :where(#screen-plan, #screen-achievements) .ac-next { display: block; width: calc(100% - 2 * var(--g)); margin: 0 var(--g) 10px; padding: 14px 16px 16px; border: 1px solid var(--hair);
     border-radius: 12px; background: var(--row); text-align: left; font: inherit; color: inherit; cursor: pointer; }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .ac-nm { display: block; margin-top: 4px; font: 900 var(--fs-head)/1.1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; color: var(--ink); }
-  :where(#screen-plan, #screen-moments, #screen-achievements) .ac-s { display: block; margin-top: 4px; font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
+  :where(#screen-plan, #screen-achievements) .ac-nm { display: block; margin-top: 4px; font: 900 var(--fs-head)/1.1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; color: var(--ink); }
+  :where(#screen-plan, #screen-achievements) .ac-s { display: block; margin-top: 4px; font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
   /* THE SCOREBOARD (2026-10-19, the audit The Long Rally; Amir: "we want to go with scoreboard"): the level as the card's quiet
      foot (it led the card, with an XP figure beside it), and the two pages the doors open — Achievements and Your moments, whose
      blocks are the same ones they wore on the tab (the rules above are scoped to all three screens). */
   
   
   
-  #screen-moments #mom-body, #screen-achievements #ach-body { padding: 4px 0 110px; }   /* clears the tab bar (Love All L4) */
+  #screen-achievements #ach-body { padding: 4px 0 110px; }   /* clears the tab bar (Love All L4) */
   #screen-achievements #ach-body > .ac-next:first-child { margin-top: 18px; }
   /* A month's heading on Your moments: four honours of one month ran as four near-identical cards on the tab. */
-  #screen-moments .mom-month { display: flex; align-items: baseline; gap: 8px; margin: 22px var(--g) 6px;
-    font: 900 var(--fs-title)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; text-transform: uppercase; color: var(--ink); }
-  #screen-moments .mom-month:first-child { margin-top: 14px; }
-  #screen-moments .mom-yr { font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1px; color: var(--grey); }
-  #screen-moments .mom-month .prog-sec-n { margin-left: auto; }
-  #screen-moments .mom-share-door { margin-bottom: 6px; }
-  #screen-moments .mom-none { margin: 20px var(--g); font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; color: var(--grey); }
   /* A kind, opened (openCourt(), in the shared sheet): earned ones first with their day, then the rest with what earns them and, once started, a
      bar; the kind's nearest wears Next. */
   #hist-overlay .ac-list { margin-top: 6px; }
@@ -5530,7 +5484,7 @@
   .cab-bar i { display: block; height: 100%; border-radius: 3px; background: var(--fill); }
   .cab-meta { margin: 0; font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
   .cab-times { margin: 0; font: 700 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--green-ink); }
-  .cab-go { display: block; width: 100%; max-width: 280px; min-height: 52px; margin-top: 8px; padding: 0 16px; font-size: var(--fs-lead); }   /* look: the one primary button */
+  .cab-go { margin-top: 4px; }   /* stage 8: a small send icon, never a word */
   .cab-tell { display: block; width: 100%; max-width: 280px; min-height: 48px; border: 1.5px solid var(--hair); border-radius: 12px; background: var(--row); color: var(--green-ink); cursor: pointer;
     font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
   .cab-tell:disabled { cursor: default; }
@@ -5592,12 +5546,12 @@
 
   /* 6. The door rows: the About sheet's "Your history" row. White, rounded 12, a 1 px edge, a 22 px green line icon, a green Space
      Mono label over one line, a grey ›. One look with or without data (.quiet only changes the words). No dark fill, no dashes. */
-  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements, #screen-moments) .hrow { display: flex; align-items: center; gap: 14px; width: calc(100% - 2 * var(--g)); min-height: 64px; margin: 0 var(--g) 10px;
+  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements) .hrow { display: flex; align-items: center; gap: 14px; width: calc(100% - 2 * var(--g)); min-height: 64px; margin: 0 var(--g) 10px;
     padding: 12px 14px 12px 16px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row); color: var(--ink); cursor: pointer; text-align: left; }
-  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements, #screen-moments) .hrow:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements, #screen-moments) .hrow-ic { flex: none; display: inline-flex; width: 22px; height: 22px; color: var(--green-ink); }
-  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements, #screen-moments) .hrow-ic svg { width: 22px; height: 22px; }
-  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements, #screen-moments) .hrow-b { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements) .hrow:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements) .hrow-ic { flex: none; display: inline-flex; width: 22px; height: 22px; color: var(--green-ink); }
+  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements) .hrow-ic svg { width: 22px; height: 22px; }
+  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements) .hrow-b { flex: 1; min-width: 0; display: grid; gap: 2px; }
   /* ── THE DOOR'S NAME (Number First, Amir 2026-10-19: "the mono door labels") ────────────────────────────────────────
      The label used to be 11 px Space Mono 700, tracked and in capitals, on all 51 doors: the name of the place you are
      going, set as the smallest and least readable thing in the row, and declared SIX times (this block, #screen-notes,
@@ -5616,19 +5570,19 @@
     font: 600 var(--fs-field)/1.25 'Barlow', sans-serif; letter-spacing: normal; text-transform: none; color: var(--ink); text-wrap: balance; }
   :where(#home-overview, #screen-plan, #screen-habits, #screen-ceiling, #screen-notes, #hist-overlay, #ar-body, #day-view .complete-crew, #day-view .complete-share) .hrow-b:has(.hrow-vv) .hrow-l {
     font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--green-ink); text-wrap: normal; }
-  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements, #screen-moments) .hrow-v { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; font: 700 var(--fs-lead)/1.25 'Barlow', sans-serif; color: var(--ink); }
-  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements, #screen-moments) .hrow-vv { white-space: nowrap; }   /* the value never breaks; the small line under it wraps whole */
-  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements, #screen-moments) .hrow-v small { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
-  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements, #screen-moments) .hrow-v.is-togo { color: var(--clay-ink); }   /* "2 to go" asks for something */
-  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements, #screen-moments) .hrow-v.is-ok { color: var(--green-ink); }
-  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements, #screen-moments) .hrow-q { font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--grey); }
+  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements) .hrow-v { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; font: 700 var(--fs-lead)/1.25 'Barlow', sans-serif; color: var(--ink); }
+  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements) .hrow-vv { white-space: nowrap; }   /* the value never breaks; the small line under it wraps whole */
+  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements) .hrow-v small { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements) .hrow-v.is-togo { color: var(--clay-ink); }   /* "2 to go" asks for something */
+  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements) .hrow-v.is-ok { color: var(--green-ink); }
+  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements) .hrow-q { font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--grey); }
   /* the sparkline belongs to the number, so it sits on the number's line: cleared by the quiet name's own line height, never a fixed nudge (at 320 the metadata wraps to a third line) */
-  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements, #screen-moments) .hrow-sp { flex: none; align-self: start; margin-top: calc(var(--fs-small) * 1.3); color: var(--green-ink); }
-  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements, #screen-moments) .hrow-sp .nc-spark { width: 60px; height: 24px; display: block; }
-  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements, #screen-moments) .hrow-a { flex: none; font: 600 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
-  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements, #screen-moments) .hrow-sp + .hrow-a { margin-left: -4px; }
+  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements) .hrow-sp { flex: none; align-self: start; margin-top: calc(var(--fs-small) * 1.3); color: var(--green-ink); }
+  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements) .hrow-sp .nc-spark { width: 60px; height: 24px; display: block; }
+  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements) .hrow-a { flex: none; font: 600 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
+  :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements) .hrow-sp + .hrow-a { margin-left: -4px; }
   @media (max-width: 359px) {   /* the narrowest phone: tighter gaps, and one more pixel of air because 320 stacks the name, the figure and its line */
-    :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements, #screen-moments) .hrow { gap: 10px; padding-right: 12px; }
+    :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements) .hrow { gap: 10px; padding-right: 12px; }
     :where(#home-overview, #screen-plan, #screen-habits, #screen-ceiling, #screen-notes, #hist-overlay, #ar-body, #day-view .complete-crew, #day-view .complete-share) .hrow-b { gap: 3px; }
   }
 
@@ -6165,6 +6119,20 @@
   .archive-ex-name { display: block; font: 600 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); text-wrap: balance; }
   .archive-ex-detail { display: block; margin-top: 3px; font: 400 var(--fs-small)/1.3 'Space Mono', monospace; letter-spacing: .04em; color: var(--grey); }
   .archive-empty { margin: 28px var(--g) 0; font: 400 var(--fs-lead)/1.5 'Barlow', sans-serif; color: var(--grey); }
+  /* Redesign stage 8: the archive wears the page voice: no words over a picture, sentence case, ink on paper, the day titles as grey section titles. */
+  .archive-banner { background: var(--hdr, var(--grey-bg)); color: var(--ink); }
+  .archive-banner .arc-img, .archive-banner .arc-scrim { display: none; }
+  .archive-back { color: var(--ink); background: var(--row); box-shadow: var(--sh); }
+  .archive-back:focus-visible { outline-color: var(--focus); }
+  .arc-cap { padding: 74px var(--g) 16px; }
+  .archive-label { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
+  .archive-label::before { display: none; }
+  .archive-title { font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; letter-spacing: -.01em; text-transform: none; color: var(--ink); }
+  .archive-weeks { font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
+  .archive-day-title { font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
+  .archive-day-title::after { display: none; }
+  .archive-ex-num { -webkit-text-stroke: 0; color: var(--ink); font: 700 var(--fs-title)/1 'Barlow', sans-serif; }
+  .archive-ex-detail { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; letter-spacing: 0; }
   /* ══ HIGHLIGHT REEL (2026-10-17) ════════════════════════════════════════════════════════════════════════════════════════════
      Amir approved the design page (https://claude.ai/artifact/SuyYRPeX9n2SdbiUvoHhkF, "go with your picks"): a share card for each win,
      drawn on the phone by assets/js/sharecard.js, and a celebration where each win already shows. Five places: (1) the finished card's
@@ -6187,8 +6155,8 @@
   .hl-band-t small::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--k-hab-f); }
   .hl-band-t b { font: 700 var(--fs-lead)/1.2 'Barlow Condensed', sans-serif; letter-spacing: .4px; text-transform: uppercase; color: #fff; overflow-wrap: anywhere; }
   .hl-band-t b em { font-style: normal; color: var(--clay-on-green); }
-  .hl-band-go { flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.62);
-    font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #fff; }
+  .hl-band-go { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: #fff; }
+  .hl-band-go svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   /* the burst: two clay and mint sparks run across the band once when it first appears (never again on a reload) */
   .hl-band.is-new { animation: hlPop .5s cubic-bezier(.2,.9,.3,1.3) both; }
   /* a reward the phone has decided and the server has not confirmed yet (Career Mode phase 3): the same band with "Counting" in its mint label
@@ -6256,12 +6224,10 @@
 
   /* 4. Personal Records: Share on the New best band (on its green) and on each record's row (green text, 44 px to hit). */
   .ceil-pr-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-  .ceil-pr-share { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: none; cursor: pointer;
-    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.62); font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #fff; }
+  .ceil-pr-share { flex: none; color: #fff; }
   .ceil-pr-share:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .ceil-pr.is-retest { border-top-color: rgba(255,255,255,.18); }
-  .ceil-row-share { flex: none; display: grid; place-items: center; min-width: 44px; height: 44px; margin: 0 2px 0 0; padding: 0 6px; border: 0; border-radius: 10px; background: transparent; cursor: pointer;
-    font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; color: var(--green-ink); }
+  .ceil-row-share { flex: none; margin: 0 2px 0 0; }
   .ceil-row-share:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
   /* 5. The share sheet, a page of the one sheet. */
@@ -6287,11 +6253,11 @@
   .hl-prev.is-busy .hl-live { opacity: .55; }
   .hl-ph { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--hair); }
   .hl-ph-btn, .hl-ph-off { min-height: 44px; padding: 0 14px; border: 1px solid var(--hair); border-radius: 12px; background: var(--sand); color: var(--ink); cursor: pointer;
-    font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+    font: 600 var(--fs-body)/1 'Barlow', sans-serif; }
   .hl-ph-off { color: var(--grey); }
   .hl-ph-on { display: grid; gap: 10px; }
   .hl-ph-z { display: flex; align-items: center; gap: 12px; }
-  .hl-ph-z span { font: 700 var(--fs-label)/1 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; color: var(--grey); }
+  .hl-ph-z span { font: 600 var(--fs-small)/1 'Barlow', sans-serif; color: var(--grey); }
   .hl-ph-z input { flex: 1; min-width: 0; accent-color: var(--green-ink); }
   /* The zoom slider is 44 px to touch (Love All L5, 2026-10-24): the control is 44 high with the same track and thumb centred in it, pulled back 14 px each way
      so the row keeps its 16 px. The button above is a control too, so the row moves down 4 px to keep the two touch areas apart. */
@@ -6299,12 +6265,12 @@
   .hl-ph-z input { position: relative; height: 44px; margin: -14px 0; }
   .hl-ph-tip { font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
   .hl-wait { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 8px 12px; border-radius: 999px; background: rgba(21,22,27,.7);
-    font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; color: #fff; white-space: nowrap; }
+    font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: #fff; white-space: nowrap; }
   .hl-prev:not(.is-busy) .hl-wait { display: none; }
   .hl-ctl { display: grid; gap: 10px; margin: 18px 0 0; }
   .hl-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--hair); border-radius: 14px; background: var(--sand); }
   .hl-seg button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--grey); cursor: pointer;
-    font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+    font: 600 var(--fs-body)/1 'Barlow', sans-serif; }
   .hl-seg button[lang="fa"] { font: 700 var(--fs-body)/1 'Vazirmatn', 'Tahoma', sans-serif; letter-spacing: 0; text-transform: none; }
   .hl-seg button[aria-pressed="true"] { background: var(--btn); color: var(--act-on); }
   .hl-seg button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -6317,16 +6283,19 @@
   body[data-dark] .hl-tg[aria-checked="true"] i { background: var(--mark); }
   .hl-tg[aria-checked="true"] i::after { transform: translateX(18px); }
   .hl-tg:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .hl-share { display: block; width: 100%; min-height: 52px; margin: 16px 0 0; padding: 0 16px; font-size: var(--fs-lead); }   /* look: the one primary button */
+  .hl-share { display: block; width: 100%; min-height: 52px; margin: 16px 0 0; padding: 0 16px; border-radius: 999px; font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }   /* look: the one black main action, first under the preview */
+  .hl-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; }
+  .hl-two .hl-save, .hl-two .hl-copy { margin: 0; }
+  .hl-opts { margin: 24px 0 0; padding-top: 4px; border-top: 1px solid var(--hair); }
   .hl-share:disabled, .hl-save:disabled { opacity: .55; cursor: default; }
-  .hl-save { display: block; width: 100%; min-height: 48px; margin: 8px 0 0; padding: 0 16px; border: 0; border-radius: 8px; background: transparent; color: var(--green-ink); cursor: pointer;
-    box-shadow: inset 0 0 0 1.5px var(--field); font: 700 var(--fs-body)/1 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
-  .hl-copy { display: block; width: 100%; min-height: 44px; margin: 4px 0 0; padding: 0 12px; border: 0; background: none; color: var(--green-ink); cursor: pointer;
-    font: 600 var(--fs-body)/1 'Barlow', sans-serif; }
+  .hl-save { display: block; width: 100%; min-height: 48px; margin: 8px 0 0; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer;
+    box-shadow: inset 0 0 0 1.5px var(--hair); font: 600 var(--fs-body)/1 'Barlow', sans-serif; color: var(--ink); }
+  .hl-copy { display: block; width: 100%; min-height: 48px; margin: 0; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--ink); cursor: pointer;
+    box-shadow: inset 0 0 0 1.5px var(--hair); font: 600 var(--fs-body)/1 'Barlow', sans-serif; }
   .hl-save:focus-visible, .hl-copy:focus-visible, .hl-share:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .hl-tip { margin: 10px 0 0; font: 400 var(--fs-small)/1.45 'Barlow', sans-serif; text-align: center; color: var(--grey); text-wrap: pretty; }
   .hl-tip b { font-weight: 600; color: var(--ink); }
-  .hl-msg { min-height: 1.4em; margin: 6px 0 0; font: 600 var(--fs-small)/1.4 'Barlow', sans-serif; text-align: center; color: var(--green-ink); }
+  .hl-msg { min-height: 1.4em; margin: 6px 0 0; font: 600 var(--fs-small)/1.4 'Barlow', sans-serif; text-align: center; color: var(--ink); }
   @media (prefers-reduced-motion: reduce) {
     .hl-band.is-new, .hl-band.is-new::after, .hl-moment { animation: none; }
     .hl-m-burst { display: none; }
@@ -7415,139 +7384,178 @@
   .bt-rep:focus-visible, .bt-pick:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   #home-overview #day-cards-wrap.bt-folded + * { margin-top: 0; }
 
-  /* ══ SIGN-IN, WELCOME, LOADING AND ERROR IN THE CENTRE COURT LOOK (2026-10-13) ═══════════════════════════════════════════
-     Amir, 2026-10-13: "continue until everything has a consistent design". The four screens a person sees before or around their
-     first plan wear Centre Court's look: Loading (the mark, a ring, one mono line, on the paper) · Sign in ("Baseline", Amir's pick of
-     2026-09-12, kept: the court photo under its scrim, the mark, the headline with its clay COACH, the mantra, the paper sheet
-     rising over it, the help line and the footer; now the mint-dot eyebrow, the sheet at the app's sheet radius, the set table's boxes
-     and the day's banner for an error) · Welcome (a cover: the picture graded into --hero as every other cover does it, the
-     glass ✕, a sheet on the paper, Amir's signature under his two lines, the one primary button) · Error (the paper, a clay icon, an ink
-     title, the primary button and its outlined twin). Behaviour is untouched: every id, handler, autocomplete name, the eye, the
-     retry, showError()'s titles, icons, words and buttons, the Welcome's three ways out and the phone's Back.
-     Colours are the app's ONE set (THE APP'S ONE COLOUR SET, on body); none is declared here and none is hard-coded except the
-     white of a text on the green and a mask's alpha. The gutter is --g. Font sizes are the --fs-* tokens, or a display size with its
-     comment. ⚠️ The sign-in hero is a background COLOUR (the cover's --hero) with the <img> over it, never a background-image: the
-     form paints from markup in ~47 ms and must not wait on a photo, so the green stands in until the court fades up. */
+  /* ══ FIRST OPEN, REDESIGN STAGE 8 (Amir, 2026-12-08; Content/redesign/02-build-rules.md §3 First open) ═══════════════════════════════════
+     Loading, Sign in, the Welcome and the error screens, one look: the paper page, white pills, ONE black action (--act), sentence case, nothing under 12 px,
+     no text on a picture. Behaviour is untouched: every id, handler, autocomplete name, the eye, the retry, showError()'s titles, icons, words and buttons,
+     the Welcome's ways out (Open Day, Look around first, the phone's Back) and the sign-in's checks. Colours are the app's ONE set, declared on body; none is
+     declared here. ⚠️ The sign-in picture fades up over the paper (--sand stands in until it arrives): the form paints from markup in ~47 ms and must not wait
+     on a photo. */
 
-  /* 1. Loading: the paper, the mark, a 32 px ring, one mono line. Reduced motion turns the ring slowly: it never stops. */
+  /* 1. Loading: Amir's mark, a ring, one grey line. Reduced motion turns the ring slowly: it never stops. */
   .loading-screen { position: fixed; top: 0; bottom: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center;
     background: var(--paper); transition: opacity 0.4s ease; }   /* left and right: the column's gutter, set with the other fixed chrome */
   .loading-screen.hidden { opacity: 0; pointer-events: none; }
-  .loading-mark { display: block; width: 52px; height: 52px; margin: 0 0 26px; border-radius: 13px; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
-  .loading-spinner { width: 32px; height: 32px; border: 3px solid var(--hair); border-top-color: var(--green-ink); border-radius: 50%; animation: spin 0.8s linear infinite; }
-  .loading-text { margin-top: 18px; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 2px; text-transform: uppercase; color: var(--grey); }
+  .loading-mark { display: block; width: 48px; height: 48px; margin: 0 0 16px; border-radius: 50%; }
+  .loading-spinner { width: 28px; height: 28px; border: 3px solid var(--hair); border-top-color: var(--ink); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  .loading-text { margin-top: 12px; font: 500 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--grey); }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .loading-spinner { animation-duration: 3s; } }
 
-  /* 2. Sign in. The screen behind the card (a wide window) is the cover's last colour; the card is the paper; the hero is --hero with the
-     court photo over it under a scrim (a mask of the cover's last colour: the plain photo, not graded). */
-  .signin-screen { display: none; position: fixed; inset: 0; z-index: 900; overflow-y: auto; background: var(--hero-end); }
+  /* 2. Sign in. The picture on top, fading straight down into the page; then the words, the two boxes, one black Sign in, the help line. */
+  .signin-screen { display: none; position: fixed; inset: 0; z-index: 900; overflow-y: auto; background: var(--paper); }
   .signin-screen.visible { display: block; }
   .signin-card { display: flex; flex-direction: column; width: 100%; max-width: 460px; min-height: 100%; margin: 0 auto; background: var(--paper); }
-  /* ⚠️ The copy is pushed down by margin-top:auto inside a padded flex column, NOT anchored with `bottom`: a short screen makes a short
-     hero and a bottom-anchored block then starts wherever it lands (the logo once sat 22 px from the top of a 667 px phone, under the
-     status bar). The padding is the floor. 296 px is what the block needs, raised from 264 when the mantra's second line joined it. */
-  .si-hero { position: relative; flex: 0 0 auto; overflow: hidden; display: flex; flex-direction: column; height: clamp(296px, 42vh, 380px);
-    padding: calc(env(safe-area-inset-top, 0px) + 44px) 26px 52px; background: var(--hero); }
-  .si-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .55s cubic-bezier(.16,1,.3,1); }
+  .si-hero { position: relative; flex: 0 0 auto; overflow: hidden; height: clamp(250px, 38vh, 320px); background: var(--sand);
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); }
+  .si-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; opacity: 0; transition: opacity .55s cubic-bezier(.16,1,.3,1); }
   .si-hero-img.in { opacity: 1; }
-  .si-hero-scrim { position: absolute; inset: 0; background: var(--hero-end);
-    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.96) 6%, rgba(0,0,0,.4) 56%, rgba(0,0,0,.52));
-            mask-image: linear-gradient(to top, rgba(0,0,0,.96) 6%, rgba(0,0,0,.4) 56%, rgba(0,0,0,.52)); }
-  .si-hero-copy { position: relative; z-index: 2; margin-top: auto; }
-  .signin-mark { display: block; width: 52px; height: 52px; margin: 0 0 16px; border-radius: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.34); }
-  /* the mint-dot eyebrow, as every cover's (Space Mono capitals, a 7 px mint dot, white-ish text) */
-  .si-eyebrow { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 2px; text-transform: uppercase;
-    color: rgba(255,255,255,.88); }
-  .si-eyebrow::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--k-hab-f); }
-  .signin-title { margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: var(--fs-display); line-height: .92; letter-spacing: .005em; text-transform: uppercase;
-    color: var(--on-accent); }
-  .signin-title em { font-style: normal; color: var(--clay-on-green); }   /* the brand line: clay on the green */
-  /* The other half of the mantra belongs WITH the first half (Amir, 2026-09-12). Barlow, not Condensed: a second line of condensed
-     capitals under a 44 px condensed headline competes with it instead of answering it. */
-  .si-mantra { margin: 13px 0 0; font-family: 'Barlow', sans-serif; font-size: var(--fs-lead); font-weight: 400; line-height: 1.38; letter-spacing: .01em; color: rgba(255,255,255,.8); }
-  /* the sheet: the paper, its top corners the app's one sheet's (#hist-overlay .readiness-modal, 16 px) */
-  .si-sheet { position: relative; z-index: 2; flex: 1 1 auto; display: flex; flex-direction: column; margin-top: -30px; padding: 30px 26px 26px;
-    border-radius: 16px 16px 0 0; background: var(--paper); }
-  .signin-f { display: block; margin-bottom: 15px; }
-  .signin-f > span { display: block; margin-bottom: 7px; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: .13em; text-transform: uppercase; color: var(--grey); }
-  /* the set table's box (and the Library's search box): white, edged --field, 16 px (an iPhone zooms the page under that), 48 px tall, a 10 px radius; focus is green */
-  .signin-f input { display: block; width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--field); border-radius: 10px; background: var(--row); color: var(--ink);
-    font: 500 var(--fs-field)/1.2 'Barlow', sans-serif; outline: none; -webkit-appearance: none; appearance: none; transition: border-color .35s cubic-bezier(.16,1,.3,1); }
-  .signin-f input:focus { border-color: var(--green-ink); box-shadow: 0 0 0 1px var(--green-ink); }
+  .si-sheet { position: relative; z-index: 2; flex: 1 1 auto; display: flex; flex-direction: column; margin-top: -28px; padding: 0 var(--g) 24px; }
+  .si-hero-copy { margin: 0 0 24px; }
+  .si-eyebrow { margin: 0 0 8px; font: 700 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--look-ink); }
+  .signin-title { margin: 0; font: 700 34px/1.08 'Barlow', sans-serif; letter-spacing: -.005em; color: var(--ink); text-wrap: balance; }   /* display: the sign-in's one headline */
+  .si-mantra { margin: 8px 0 0; font: 400 var(--fs-lead)/1.35 'Barlow', sans-serif; color: var(--grey); }
+  /* a box: a white pill, its word at the left in grey, what is typed after it (16 px: an iPhone zooms the page under that); focus is the app's ring */
+  .signin-f { display: flex; align-items: center; gap: 12px; min-height: 52px; margin-bottom: 12px; padding: 0 18px; border: 1.5px solid var(--hair); border-radius: 26px; background: var(--row);
+    transition: border-color .2s ease; cursor: text; }
+  .signin-f > span { flex: none; width: 84px; font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .signin-f:focus-within { border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
+  .signin-f input { display: block; flex: 1; min-width: 0; width: 100%; min-height: 48px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--ink);
+    font: 600 var(--fs-field)/1.2 'Barlow', sans-serif; outline: none; -webkit-appearance: none; appearance: none; }
   /* a password manager's fill keeps the box's own colours (the browser paints a pale blue or yellow over them) */
   .signin-f input:-webkit-autofill { -webkit-box-shadow: 0 0 0 100px var(--row) inset; -webkit-text-fill-color: var(--ink); caret-color: var(--ink); }
-  /* Reveal toggle. The input gains room on the right so revealed text never runs under the button; 48 px of target. */
-  .signin-f .si-wrap { position: relative; }
-  .signin-f .si-wrap input { padding-right: 52px; }
-  .si-eye { position: absolute; top: 0; right: 0; display: flex; align-items: center; justify-content: center; width: 48px; height: 100%; padding: 0; border: 0; background: none;
-    color: var(--grey); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .si-eye:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; border-radius: 0 10px 10px 0; }
+  .signin-f .si-wrap { position: relative; display: flex; flex: 1; min-width: 0; }
+  .signin-f .si-wrap input { padding-inline-end: 40px; }
+  .si-eye { position: absolute; top: 50%; inset-inline-end: -12px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-top: -22px; padding: 0; border: 0;
+    border-radius: 50%; background: none; color: var(--grey); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .si-eye:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   .si-eye svg { display: block; width: 20px; height: 20px; }
   .si-eye .si-eye-slash { display: none; }
-  .si-eye.on { color: var(--green-ink); }
+  .si-eye.on { color: var(--ink); }
   .si-eye.on .si-eye-slash { display: block; }
-  /* the one primary button: its look is the list in ONE PRIMARY BUTTON; here its size and place */
-  .signin-go { display: block; width: 100%; min-height: 52px; margin-top: 6px; padding: 16px; font-size: var(--fs-body); transition: transform .35s cubic-bezier(.16,1,.3,1); }
+  /* a wrong password: both boxes edged pink, the sentence under them (it sits between the boxes and the button) */
+  .signin-card.is-bad .signin-f { border-color: var(--k-cond-f); }
+  .signin-err { margin: 0 0 12px; padding: 12px 16px; border-radius: 16px; background: var(--k-cond-tint); color: var(--ink); font: 500 var(--fs-body)/1.4 'Barlow', sans-serif; text-wrap: pretty; }
+  .signin-err[hidden] { display: none; }
+  /* the one main action: black, full width, a pill (the list in ONE PRIMARY BUTTON gives the colours; sentence case here) */
+  .signin-go { display: block; width: 100%; min-height: 52px; margin-top: 4px; padding: 0 16px; border-radius: 26px; font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none;
+    transition: transform .2s ease; }
   .signin-go:active { transform: translateY(1px); }
   .signin-go:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .signin-go[disabled] { opacity: .6; cursor: default; box-shadow: none; }
-  /* the error line is the day's banner: a white row, a 4 px clay stripe at the left, the words in ink (no tinted box, no clay text) */
-  .signin-err { margin-top: 13px; padding: 12px 14px 12px 18px; border: 1px solid var(--hair); border-radius: 10px; background: var(--row); box-shadow: inset 4px 0 0 var(--clay-fill);
-    font: 500 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
-  .signin-help { margin: 16px 0 0; font-size: var(--fs-small); line-height: 1.5; text-align: center; color: var(--grey); }
+  .signin-go[disabled] { opacity: .6; cursor: default; }
+  .signin-help { margin: 16px 0 0; font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; text-align: center; color: var(--grey); text-wrap: balance; }
   /* the link is a 44 px target that takes no room: padding out, margin back in */
-  .signin-help a { display: inline-block; margin: -13px 0; padding: 13px 2px; color: var(--green-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .signin-help a { display: inline-block; margin: -13px 0; padding: 13px 2px; color: var(--ink); font-weight: 700; text-decoration: none; }
   .signin-help a:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 4px; }
-  /* Anchors the bottom of the sheet: without it a tall phone leaves ~200 px of bare paper under the help line, which reads as unfinished. */
-  .signin-foot { margin: auto 0 0; padding-top: 22px; text-align: center; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--grey); }
+  .signin-foot { margin: auto 0 0; padding-top: 24px; text-align: center; font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
 
-  /* 3. Welcome, shown once after a new athlete's first sign-in. A cover (the picture graded into --hero exactly as the archive's is: luminosity,
-     masked from the left, a scrim to the cover's last colour), the glass ✕ (the archive's ←, mirrored), a paper sheet at the app's sheet radius
-     with his two lines, his signature (the week note's) and the primary button. It sits in the app's column on a wide window, as every layer does. */
-  .wel { position: fixed; top: 0; bottom: 0; left: var(--app-gutter); right: var(--app-gutter); z-index: 200; display: flex; flex-direction: column; overflow-y: auto; background: var(--paper);
-    animation: fadeUp 0.35s ease both; }
-  .wel-hero { position: relative; isolation: isolate; flex: none; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; min-height: clamp(220px, 38vh, 380px);
-    padding: calc(env(safe-area-inset-top, 0px) + 64px) var(--g) 48px; background: var(--hero); color: var(--on-accent); }
-  .wel-img { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 84% 14%; background: transparent; mix-blend-mode: luminosity;
-    opacity: 0; transition: opacity 0.5s ease; pointer-events: none;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.2) 28%, #000 70%);
-            mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.2) 28%, #000 70%); }
-  .wel-img.in { opacity: .7; }
-  .wel-scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent 30%, var(--hero-end-a) 78%, var(--hero-end) 100%); }
-  .wel-copy { position: relative; z-index: 2; }
-  .wel-eyebrow { display: flex; align-items: center; gap: 8px; margin: 0; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 2px; text-transform: uppercase; color: var(--mint); }
-  .wel-eyebrow::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--k-hab-f); }
-  .wel-title { margin: 10px 0 0; max-width: 340px;
-    font: 900 clamp(32px, 10vw, 44px)/.96 'Barlow Condensed', 'AA Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif-condensed, sans-serif;   /* display: the welcome, 32 to 44 px */
-    letter-spacing: .3px; text-transform: uppercase; color: var(--on-accent); text-wrap: balance; overflow-wrap: normal; word-break: normal; hyphens: manual; }
-  .wel-x { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 8px); right: 8px; z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0;
-    border-radius: 50%; cursor: pointer; color: var(--on-accent); background: rgba(0,0,0,.22); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-    font: 500 var(--fs-lead)/1 'Barlow', sans-serif; -webkit-tap-highlight-color: transparent; }
-  .wel-x:active { transform: scale(0.92); }
-  .wel-x:focus-visible { outline: 2px solid var(--on-accent); outline-offset: 2px; }
-  .wel-sheet { position: relative; z-index: 2; flex: 1 0 auto; margin-top: -30px; padding: 26px var(--g) calc(env(safe-area-inset-bottom, 0px) + 22px); border-radius: 16px 16px 0 0; background: var(--paper); }
-  .wel-sheet p { margin: 0 0 10px; font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
-  .wel-sheet p.sub { font-size: var(--fs-small); color: var(--grey); }
-  .wel-sheet .wn-sign { margin-top: 12px; }
-  .wel-go { display: block; width: 100%; min-height: 52px; margin-top: 18px; padding: 0 16px; font-size: var(--fs-lead); }   /* look: the one primary button */
-  .wel-skip { display: block; width: 100%; min-height: 48px; margin-top: 6px; padding: 0 12px; border: 0; background: none; color: var(--green-ink); cursor: pointer;
-    font: 600 var(--fs-body)/1 'Barlow', sans-serif; }
+  /* 3. Welcome, once, after a new athlete's first sign-in: a half sheet over Home, signed by Amir. Open Day N is the one black block; Look around first closes it. */
+  .wel { position: fixed; top: 0; bottom: 0; left: var(--app-gutter); right: var(--app-gutter); z-index: 200; display: flex; flex-direction: column; justify-content: flex-end;
+    background: rgba(15,16,21,.45); animation: fadeUp 0.3s ease both; }
+  .wel-sheet { position: relative; max-height: 92%; overflow-y: auto; padding: 12px var(--g) calc(env(safe-area-inset-bottom, 0px) + 16px); border-radius: 28px 28px 0 0; background: var(--row);
+    text-align: center; }
+  .wel-sheet::before { content: ''; display: block; width: 40px; height: 5px; margin: 0 auto 16px; border-radius: 3px; background: var(--box); }
+  .wel-av { position: relative; display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 12px; overflow: hidden; border-radius: 50%; background: var(--voice); }
+  .wel-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .wel-av i { font: 700 var(--fs-lead)/1 'Barlow', sans-serif; font-style: normal; color: var(--voice-ink); }
+  .wel-eyebrow { margin: 0; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .wel-title { margin: 4px 0 12px; font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; color: var(--ink); text-wrap: balance; }   /* --fs-head */
+  .wel-sheet p { margin: 0 0 12px; font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
+  .wel-sheet .wn-sign { justify-content: center; margin-top: 4px; padding-top: 0; border-top: 0; }
+  .wel-sheet .wn-av { display: none; }
+  .wel-sheet .wn-sig { margin: 0; }
+  .wel-go { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; margin-top: 12px; padding: 0 16px; border-radius: 26px;
+    font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  .wel-go svg { flex: none; width: 14px; height: 14px; }
+  .wel-skip { display: block; width: 100%; min-height: 48px; margin-top: 4px; padding: 0 12px; border: 0; background: none; color: var(--grey); cursor: pointer; font: 700 var(--fs-body)/1 'Barlow', sans-serif; }
   .wel-go:focus-visible, .wel-skip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-  /* 4. Error (showError()): the paper, the icon in clay (an error is "look here"), the title in ink, the words in ink, then the primary button and its
-     outlined twin (the Guided footer's Next → look: green-ink text, the box edge). The primary's look is the list in ONE PRIMARY BUTTON. */
+  /* 4. The error screens (showError()), all one shape: the object in a white circle, the title, one line, one black action; a second way (WhatsApp, the course page) is quiet text. */
   .error-screen { position: fixed; top: 0; bottom: 0; z-index: 9998; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 40px var(--g); background: var(--paper); }
   .error-screen.visible { display: flex; }
-  .error-icon { margin-bottom: 16px; color: var(--clay-big); }   /* a 46 px drawn icon, not text: it keeps the brand clay */
-  .error-icon svg { display: block; width: 46px; height: 46px; }
-  .error-title { margin: 0 0 8px; font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: var(--fs-head); line-height: 1; text-transform: uppercase; text-align: center; color: var(--ink); }
-  .error-msg { max-width: 340px; font: 400 var(--fs-body)/1.6 'Barlow', sans-serif; text-align: center; color: var(--ink); text-wrap: pretty; }
-  .error-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 300px; margin-top: 24px; }
+  .error-icon { display: grid; place-items: center; width: 84px; height: 84px; margin-bottom: 24px; border-radius: 50%; background: var(--row); color: var(--k-str-t); box-shadow: var(--sh); }
+  .error-icon svg { display: block; width: 40px; height: 40px; }
+  .error-title { margin: 0 0 8px; font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; text-align: center; color: var(--ink); }   /* --fs-head */
+  .error-msg { max-width: 340px; font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; text-align: center; color: var(--grey); text-wrap: pretty; }
+  .error-actions { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 358px; margin-top: 24px; }
   .error-actions:empty { display: none; }
-  .error-btn { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 18px; font-size: var(--fs-body); text-align: center; text-decoration: none; }
-  .error-btn.ghost { background: transparent; color: var(--green-ink); box-shadow: inset 0 0 0 1.5px var(--field); }
+  .error-btn { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 18px; border-radius: 26px; font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none;
+    text-align: center; text-decoration: none; }
+  .error-btn.ghost { min-height: 48px; background: transparent; color: var(--grey); font-size: var(--fs-body); box-shadow: none; }
   .error-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* ══ THE ACCOUNT AND REMINDERS SHEETS, REDESIGN STAGE 8 (Amir, 2026-12-08; 02-build-rules.md §3 The account sheet) ═══════════════════════════════════
+     The frame is the page (#hist-overlay's paper); inside it white cards on it, as everywhere. Account: the name on top, then three groups (The app · You and the crew · Help) of
+     rows with a hairline between, Sign out apart at the bottom (red text; armed, a red pill saying what the next tap does). Reminders: one card of five switches, each kind in
+     its own colour, then the hour and Turn them all off. Sentence case, nothing under 12 px, one black thing at most (a segment that is chosen, a switch that is on). */
+  .ac-head { display: flex; align-items: center; gap: 16px; margin: 4px 0 8px; }
+  .ac-av { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--row); box-shadow: var(--sh); font: 700 var(--fs-lead)/1 'Barlow', sans-serif; color: var(--ink); }
+  .ac-who { min-width: 0; }
+  .ac-k { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .ac-name { margin: 2px 0 0; font: 700 var(--fs-title)/1.15 'Barlow', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
+  .ac-sub { margin: 2px 0 0; font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
+  .ac-grp { margin-top: 16px; }
+  .ac-gt { margin: 0 4px 8px; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .ac-card { padding: 0 16px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); }
+  /* a door row inside a card: no box of its own, a hairline between rows, the label at the left, a grey word and › at the right */
+  .ac-card .hrow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin: 0; padding: 8px 0; border: 0; border-top: 1px solid var(--hair); border-radius: 0; background: none;
+    box-shadow: none; color: var(--ink); text-align: start; text-decoration: none; cursor: pointer; }
+  .ac-card > .hrow:first-child, .ac-card > .acct-theme:first-child { border-top: 0; }
+  .ac-card .hrow:active { background: var(--tint); }
+  .ac-card .hrow-ic:not(.is-face) { display: none; }
+  .ac-card .hrow-v, .ac-card .hrow-l { font: 600 var(--fs-body)/1.25 'Barlow', sans-serif; color: var(--ink); }
+  .ac-card .hrow-q { font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
+  .ac-val { flex: none; font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .ac-card .hrow-a { color: var(--grey); }
+  /* Language and Theme: a label and a pill of two (the chosen one black) */
+  .acct-theme { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 6px 0; border-top: 1px solid var(--hair); }
+  .acct-lbl { font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  .acct-seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: minmax(64px, 1fr); gap: 2px; padding: 3px; border-radius: 999px; background: var(--sand); }
+  .acct-seg button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--grey); cursor: pointer; transition: background .2s ease, color .2s ease;
+    font: 600 var(--fs-body)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  .acct-seg button:active { transform: scale(0.97); }
+  .acct-seg button[aria-pressed="true"] { background: var(--btn); color: var(--act-on); }
+  .acct-seg button[lang="fa"] { font-family: 'Vazirmatn', 'Tahoma', sans-serif; }
+  .acct-seg button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  /* Sign out apart: red text, by second tap (red for four seconds, saying what it does) */
+  .acct-out { display: grid; justify-items: center; gap: 8px; margin-top: 24px; text-align: center; }
+  .acct-wait { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 8px; padding: 12px 16px; border-radius: 16px; background: var(--k-pow-tint); color: var(--ink); text-align: start;
+    font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; text-wrap: pretty; }
+  .acct-wait svg { flex: none; width: 22px; height: 22px; margin-top: 1px; color: var(--k-pow-t); }
+  .acct-signout { min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; background: none; cursor: pointer; font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--danger); }
+  .acct-signout.armed { background: var(--danger); color: var(--on-danger); }
+  .acct-signout:disabled { opacity: .7; cursor: default; }
+  .acct-signout:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .acct-foot { margin: 0; font: 400 var(--fs-small)/1.45 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
+  .acct-lang-note { margin: 8px 4px 0; }
+
+  /* Reminders */
+  .rm-head { margin: 4px 0 16px; text-align: center; }
+  .rm-title { margin: 0; font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; color: var(--ink); }
+  .rm-sub { margin: 8px 0 0; font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
+  .rm-card { padding: 4px 16px; }
+  .rm-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 0; border-top: 1px solid var(--hair); cursor: pointer; }
+  .rm-row:first-child { border-top: 0; }
+  .rm-ic { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--c); color: var(--t); }
+  .rm-ic svg { width: 22px; height: 22px; }
+  .rm-t { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .rm-t b { font: 700 var(--fs-body)/1.25 'Barlow', sans-serif; color: var(--ink); }
+  .rm-t small { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  /* the switch: the real checkbox, drawn as a pill; black when on. Its row is the target (52 px and up); the box itself is 46 x 28. */
+  .rm-sw { flex: none; position: relative; width: 46px; height: 28px; margin: 0; border-radius: 999px; background: var(--box); cursor: pointer; -webkit-appearance: none; appearance: none; transition: background .2s ease; }
+  .rm-sw::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .2s ease; }
+  .rm-sw:checked { background: var(--btn); }
+  body[data-dark] .rm-sw:checked::after { background: var(--act-on); }
+  .rm-sw:checked::after { transform: translateX(18px); }
+  [dir="rtl"] .rm-sw:checked::after { transform: translateX(-18px); }
+  .rm-sw:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .rm-note { margin: 8px 4px 16px; font: 400 var(--fs-small)/1.45 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
+  .rm-card + .rm-note { margin-bottom: 12px; }
+  .rm-off { margin-top: 8px; text-align: center; }
+  .rm-off .hrow { display: inline-flex; width: auto; min-height: 48px; padding: 0 24px; border: 0; background: none; box-shadow: none; }
+  .rm-off .hrow-l { font: 700 var(--fs-body)/1 'Barlow', sans-serif; color: var(--danger); }
+  .rm-off .hrow-l.armed { padding: 14px 24px; border-radius: 999px; background: var(--danger); color: var(--on-danger); }
+  .rm-off .rm-note { margin-top: 0; }
+  @media (prefers-reduced-motion: reduce) { .rm-sw, .rm-sw::after, .acct-seg button { transition: none; } }
 
   /* ══ PLAYERS' WORDS (2026-12-08) ═══════════════════════════════════════════════════════════════════════════════
      The end-of-cycle ask (How was Cycle N?, a friend's line, may I put it on my website?) and Your words (the account's door). Redesign build rules:
@@ -7659,7 +7667,6 @@
   .gl-tile span { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--ink); }
   .gl-late { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px var(--g) 0; padding: 12px 16px; border-radius: 16px; background: var(--row); box-shadow: var(--sh); }
   .gl-lt { flex: 1 1 100%; margin: 0; font: 600 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--ink); }
-  .gl-late .mo-share, .gl-card .mo-share { justify-self: auto; margin-top: 0; }
   /* the road: the small map */
   .rd-map { display: flex; align-items: center; margin: 0 var(--g) 8px; padding: 8px 4px; }
   .rd-stop { position: relative; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--sand); box-shadow: inset 0 0 0 2px var(--hair); cursor: pointer; }
@@ -7798,6 +7805,13 @@
   #screen-ceiling .ceil-intro { font-size: var(--fs-body); color: var(--grey); }
   #screen-ceiling .prog-sec, #screen-achievements .prog-sec, #screen-weight .prog-sec { margin: 24px var(--g) 8px; padding: 0; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
   #screen-ceiling .prog-sec::after, #screen-achievements .prog-sec::after, #screen-weight .prog-sec::after { display: none; }
+  /* Redesign stage 8: Daily habits and How it works wear the same page voice (the title, the grey line, the section titles, white cards on the paper) */
+  #screen-habits .ceil-kick, #screen-system .ceil-kick { margin: 0; font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
+  #screen-habits .ceil-kick::before, #screen-system .ceil-kick::before { display: none; }
+  #screen-habits .ceil-title, #screen-system .ceil-title { margin: 4px 0 0; max-width: none; font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; letter-spacing: -.01em; text-transform: none; color: var(--ink); }
+  #screen-habits .prog-sec, #screen-system .prog-sec { margin: 24px var(--g) 8px; padding: 0; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
+  #screen-habits .prog-sec::after, #screen-system .prog-sec::after { display: none; }
+  #screen-habits .hl-group { border: 0; border-radius: 24px; box-shadow: var(--sh); }
   /* the retest: a white card, one black Test 5RM */
   #screen-ceiling .ceil-due { margin: 16px var(--g) 0; padding: 12px 16px; border: 0; border-radius: 24px; box-shadow: var(--sh); }
   #screen-ceiling .ceil-due-t { font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--clay-ink); }
@@ -7883,22 +7897,19 @@
 <div class="signin-screen" id="signin-screen">
   <form class="signin-card" id="signin-form" autocomplete="on" onsubmit="return false">
     <div class="si-hero">
-      <!-- Fades up over the green so a slow photo never holds the form back, and
+      <!-- Fades up over the paper so a slow photo never holds the form back, and
            never shows a blank frame. fetchpriority high: it is the only image on
            this screen and it is above the fold. -->
-      <img class="si-hero-img" src="court-sessions.jpg" alt="" aria-hidden="true"
+      <img class="si-hero-img" src="assets/art/start/signin-v1.webp" alt="" aria-hidden="true"
            fetchpriority="high" decoding="async"
            onload="this.classList.add('in')" onerror="this.remove()">
-      <div class="si-hero-scrim"></div>
-      <div class="si-hero-copy">
-        <img class="signin-mark" src="assets/img/icon-192.png" alt="AA Performance"
-             width="52" height="52" decoding="async">
-        <div class="si-eyebrow">AA Performance</div>
-        <h1 class="signin-title">A <em>coach</em> in<br>your pocket.</h1>
-        <p class="si-mantra">A path to your target.</p>
-      </div>
     </div>
     <div class="si-sheet">
+    <div class="si-hero-copy">
+      <div class="si-eyebrow">AA Performance</div>
+      <h1 class="signin-title">A coach in your pocket.</h1>
+      <p class="si-mantra">A path to your target.</p>
+    </div>
     <label class="signin-f">
       <span>Username</span>
       <input id="si-user" name="username" autocomplete="username" autocapitalize="none"
@@ -7924,8 +7935,8 @@
         </button>
       </div>
     </label>
-    <button class="signin-go" id="si-go" type="submit">Sign in</button>
     <div class="signin-err" id="si-err" hidden></div>
+    <button class="signin-go" id="si-go" type="submit">Sign in</button>
     <p class="signin-help">Lost your details? <a id="si-help-wa" href="https://wa.me/" target="_blank" rel="noopener">Message Amir</a> and he'll send new ones.</p>
     <div class="signin-foot">amirardekani.com</div>
     </div>
@@ -8052,18 +8063,6 @@
     <h1 class="ceil-title">How it works</h1>
   </div>
   <div id="sys-body"></div>
-</div>
-
-<!-- ═══ YOUR MOMENTS ═══ every mark, achievement, line from Amir and honour, newest first and GROUPED BY MONTH (2026-10-19,
-     THE SCOREBOARD: on the tab it was a 716 px list that printed four honours of one month in a row). A sub-screen of
-     Progress, reached from its door row. renderMoments(). -->
-<div id="screen-moments" class="screen">
-  <div class="ceil-head">
-    <button class="nav-back" onclick="subBack('moments')" aria-label="Back to Progress">←</button>
-    <div class="ceil-kick">Your numbers</div>
-    <h1 class="ceil-title">Your moments</h1>
-  </div>
-  <div id="mom-body"></div>
 </div>
 
 <!-- ═══ LIBRARY ═══ redesign stage 6 (Amir, 2026-12-08; Content/redesign/02-build-rules.md §3 The Library). The header on the sky fade, ONE search box that
@@ -10380,6 +10379,7 @@ function showSignIn() {
     if (!user || !pass) return;
 
     errBox.hidden = true;
+    form.classList.remove('is-bad');
     btn.disabled = true;
     btn.textContent = 'Signing in…';
     try {
@@ -10447,6 +10447,7 @@ function showSignIn() {
           ? 'The sign-in could not load on this connection. Check your connection, or switch between wifi and mobile data, then tap Sign in again.'
           : 'Could not sign in just now. Check your connection and try again.');
       errBox.hidden = false;
+      form.classList.add('is-bad');   // both boxes edged pink under the sentence
       btn.disabled = false;
       btn.textContent = 'Sign in';
     }
@@ -10496,6 +10497,15 @@ function acctIc(kind) {
   }[kind] || '';
   return `<span class="hrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${draw}</svg></span>`;
 }
+// What the Reminders row says at its right: On · 6pm, Off, or nothing until the phone has asked the server (pushLoadMe() fills it in).
+function acctPushVal() {
+  try {
+    const me = typeof PUSH_ME !== 'undefined' ? PUSH_ME : null;
+    if (!window.AAPush || me === null || me === undefined) return '';
+    if (AAPush.state() === 'on' && me.on) { const h = me.hour || 20; return '<span>On</span> · ' + (h % 12 || 12) + (h < 12 ? 'am' : 'pm'); }
+    return '<span>Off</span>';
+  } catch (e) { return ''; }
+}
 // The install offer, from shared.js (which serves the public site, so its words are relabelled here): its dismiss button says Not now.
 function showInstallOffer() {
   if (!window.A2HS || typeof window.A2HS.show !== 'function') return;
@@ -10514,57 +10524,46 @@ function openAccount(e) {
   const sub = window.IS_DEMO ? 'The demo keeps your taps on this phone only. Nothing reaches me.'
     : window.IS_PREVIEW ? 'Coach preview: you are looking at this athlete\'s app as your coach sign-in.'
     : 'Signed in on this phone.';
-  const door = (id, ic, words) => `<button type="button" class="hrow" id="${id}">${acctIc(ic)}<span class="hrow-b"><span class="hrow-v">${words}</span></span><span class="hrow-a" aria-hidden="true">›</span></button>`;
-  // PROFILE (Players' Lounge, 2026-10-25; Amir: "we should be able to change profile settings in the settings when we click on our image on top right side of the app as well. Its part of
-  // the settings"): the first group of this sheet, only while the server has the Lounge. Your photo wears your face and opens the photo sheet (not in the crew: "Join the crew to add a
-  // photo", which goes to the crew's own question; under 13: no row), Your game is your page's own card in a sheet, Your page is the row that used to sit lower down (it is here once), and
-  // What the crew sees is the crew's switches (an athlete under 13 has nothing the crew sees, as on the page, so no door). Each sheet comes ‹ Back to this one.
-  // ONE row, here (round 7, 2026-10-25, "78"): the separate "Crew and the Bell" row below opened the very same sheet and is gone. Only a server with no Players' Lounge has no Profile group; then
-  // the one row sits in the main list under the same name, so nobody loses the switches.
+  // REDESIGN STAGE 8 (2026-12-08): three groups of white rows on the page, the name on top, Sign out apart at the bottom. No icons on the rows (a face stays on Your photo).
+  // door(): a row that opens a page; `val` is a grey word before the ›. The ids and what each opens are as they were.
+  const door = (id, words, val) => `<button type="button" class="hrow" id="${id}"><span class="hrow-b"><span class="hrow-v">${words}</span></span>${val ? `<span class="ac-val">${val}</span>` : ''}<span class="hrow-a" aria-hidden="true">›</span></button>`;
+  const seg = (label, key, buttons) => `<div class="acct-theme"><span class="acct-lbl">${label}</span><span class="acct-seg${key === 'lang' ? ' acct-lang' : ''}" role="group" aria-label="${label}"${key === 'lang' ? ' translate="no"' : ''}>${buttons}</span></div>`;
+  // YOU AND THE CREW (Players' Lounge, 2026-10-25; Amir: "we should be able to change profile settings in the settings when we click on our image on top right side of the app as well. Its part of
+  // the settings"): only while the server has the Lounge. Your photo wears your face and opens the photo sheet (not in the crew: "Join the crew to add a photo", which goes to the crew's own
+  // question; under 13: no row), Your page is your own page, Your game its card in a sheet, What the crew sees the crew's switches (an athlete under 13 has nothing the crew sees, so no door).
+  // Each sheet comes ‹ Back to this one. Only a server with no Players' Lounge has no such group; then What the crew sees sits under Help's neighbour as the one row, so nobody loses the switches.
   const pages = crewPagesOn(), u13 = !!crewMe().under13, self = pages ? crewPersonOf({ me: true }) : null;
   const faceDoor = (id, words) => `<button type="button" class="hrow" id="${id}"><span class="hrow-ic is-face" aria-hidden="true">${crewFace(Object.assign({}, self, { who: self.who || name }), 'line')}</span><span class="hrow-b"><span class="hrow-v">${words}</span></span><span class="hrow-a" aria-hidden="true">›</span></button>`;
-  const profile = !pages ? '' : `
-    <h3 class="acct-grp">Profile</h3>
-    <div class="acct-list acct-prof">
-      ${u13 ? '' : faceDoor('acct-photo', crewCanLike() ? 'Your photo' : 'Join the crew to add a photo')}
-      ${door('acct-game', 'game', 'Your game')}
-      ${door('acct-page', 'person', 'Your page')}
-      ${u13 ? '' : door('acct-sees', 'sees', 'What the crew sees')}
-    </div>`;
-  const install = (!_isStandalone() && window.A2HS) ? door('acct-install', 'install', 'Install the app') : '';
+  const group = (title, rows) => rows.trim() ? `<section class="ac-grp"><h3 class="ac-gt">${title}</h3><div class="ac-card">${rows}</div></section>` : '';
+  const crewRows = pages
+    ? (u13 ? '' : faceDoor('acct-photo', crewCanLike() ? 'Your photo' : 'Join the crew to add a photo')) + door('acct-page', 'Your page') + door('acct-game', 'Your game') + (u13 ? '' : door('acct-sees', 'What the crew sees'))
+    : (crewOn() && !u13 ? door('acct-crew', 'What the crew sees') : '');
+  const install = (!_isStandalone() && window.A2HS) ? door('acct-install', 'Install the app') : '';
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join('') || 'AA';
   const out = (window.IS_DEMO || window.IS_PREVIEW) ? '' : `
     <div class="acct-out">
-      ${waiting ? `<p class="acct-wait">${waiting === 1 ? 'A session report is' : waiting + ' session reports are'} still waiting for signal. It stays on this phone and goes when you sign in here again.</p>` : ''}
+      ${waiting ? `<p class="acct-wait"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.2 4.4 4.4 0 0 0 7 18z"/></svg><span>${waiting === 1 ? 'A session report is' : waiting + ' session reports are'} still waiting for signal. It stays on this phone and goes when you sign in here again.</span></p>` : ''}
       <button type="button" class="acct-signout" id="acct-signout">Sign out</button>
       <p class="acct-foot">Your training stays saved. Sign in again with your username and password.</p>
     </div>`;
+  const hasLang = !!(window.AAI18N && AAI18N.beta);
   ov.querySelector('.readiness-modal').innerHTML = `
-    <div class="readiness-eyebrow">Your account</div>
-    <h2 class="readiness-title">${esc(name)}</h2>
-    <p class="readiness-sub sheet-mono">${sub}</p>${profile}
-    <div class="acct-list">
-      <div class="acct-theme"><span class="acct-lbl">Theme</span>
-        <span class="acct-seg" role="group" aria-label="Theme">
-          <button type="button" data-theme="light" aria-pressed="${!dark}">Light</button>
-          <button type="button" data-theme="dark" aria-pressed="${dark}">Dark</button>
-        </span></div>
-      ${(window.AAI18N && AAI18N.beta) ? `<div class="acct-theme"><span class="acct-lbl">Language</span>
-        <span class="acct-seg acct-lang" role="group" aria-label="Language" translate="no">
-          <button type="button" data-lang="en" aria-pressed="${!AAI18N.fa}">English</button>
-          <button type="button" data-lang="fa" lang="fa" aria-pressed="${AAI18N.fa}">فارسی</button>
-        </span></div>
-      <p class="acct-foot acct-lang-note">The app and your coach's notes show in the language you choose. Every cycle is written in both.</p>` : ''}
+    <div class="ac-head"><span class="ac-av" aria-hidden="true">${esc(initials)}</span>
+      <div class="ac-who"><div class="ac-k">Your account</div><h2 class="ac-name">${esc(name)}</h2><p class="ac-sub">${sub}</p></div></div>
+    ${group('The app', `
+      ${hasLang ? seg('Language', 'lang', `<button type="button" data-lang="en" aria-pressed="${!AAI18N.fa}">English</button><button type="button" data-lang="fa" lang="fa" aria-pressed="${AAI18N.fa}">فارسی</button>`) : ''}
+      ${seg('Theme', 'theme', `<button type="button" data-theme="light" aria-pressed="${!dark}">Light</button><button type="button" data-theme="dark" aria-pressed="${dark}">Dark</button>`)}
+      ${pushReady() ? door('acct-push', 'Reminders', acctPushVal()) : ''}
+      ${wordsShared().length ? door('acct-words', 'Your words') : ''}
       ${install}
       ${versionDoorHTML()}
       ${courseDoorHTML()}
-      ${courseOfflineRowHTML()}
-      ${pushReady() ? door('acct-push', 'bell', 'Reminders') : ''}
-      ${wordsShared().length ? door('acct-words', 'quote', 'Your words') : ''}
-      ${crewOn() && !pages && !u13 ? door('acct-crew', 'sees', 'What the crew sees') : ''}
-      ${door('acct-help', 'help', 'How the app works')}
-      <a class="hrow" href="/privacy.html" target="_blank" rel="noopener">${acctIc('privacy')}<span class="hrow-b"><span class="hrow-v">Privacy</span></span><span class="hrow-a" aria-hidden="true">›</span></a>
-    </div>
+      ${courseOfflineRowHTML()}`)}
+    ${hasLang ? '<p class="acct-foot acct-lang-note">The app and your coach\'s notes show in the language you choose. Every cycle is written in both.</p>' : ''}
+    ${group('You and the crew', crewRows)}
+    ${group('Help', door('acct-help', 'How the app works') + `<a class="hrow" href="/privacy.html" target="_blank" rel="noopener"><span class="hrow-b"><span class="hrow-v">Privacy</span></span><span class="hrow-a" aria-hidden="true">›</span></a>`)}
     ${out}`;
+  if (pushReady()) pushLoadMe(() => { const v = ov.querySelector('#acct-push'); if (v && ov.classList.contains('visible')) { const o = v.querySelector('.ac-val'), t = acctPushVal(); if (o) o.innerHTML = t; else if (t) v.querySelector('.hrow-b').insertAdjacentHTML('afterend', '<span class="ac-val">' + t + '</span>'); } });
   ov.querySelectorAll('.acct-seg button[data-theme]').forEach(b => b.addEventListener('click', () => {
     if ((b.dataset.theme === 'dark') !== document.body.hasAttribute('data-dark')) toggleDark();
   }));
@@ -10868,20 +10867,14 @@ function maybeWelcome() {
   const el = document.createElement('div');
   el.className = 'wel';
   el.innerHTML =
-    '<div class="wel-hero">' +
-      '<img class="wel-img" src="' + ART_MOMENTS + APP_ART.welcome + '.webp" alt="" aria-hidden="true" onload="this.classList.add(\'in\')">' +
-      '<div class="wel-scrim"></div>' +
-      '<button type="button" class="wel-x" aria-label="Close">✕</button>' +
-      '<div class="wel-copy">' +
-        '<div class="wel-eyebrow">You\'re in</div>' +
-        '<div class="wel-title">Welcome, ' + esc(first) + '.</div>' +
-      '</div>' +
-    '</div>' +
-    '<div class="wel-sheet">' +
+    '<div class="wel-sheet" role="dialog" aria-label="Welcome">' +
+      '<div class="wel-av" aria-hidden="true"><i>AA</i><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"></div>' +
+      '<div class="wel-eyebrow">You\'re in</div>' +
+      '<div class="wel-title">Welcome, ' + esc(first) + '.</div>' +
       '<p>' + plan + '</p>' +
-      '<p class="sub">Any questions, message me on WhatsApp. The button is in the Coach tab.</p>' +
-      '<div class="wn-sign">' + WN_SIG + '<span class="wn-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span></div>' +   // his two lines, signed as the week note is
-      '<button type="button" class="wel-go">Open Day ' + esc(String(wDay && wDay.id != null ? wDay.id : 1)) + '</button>' +
+      '<p>Any questions, message me on WhatsApp. The button is in the Coach tab.</p>' +
+      '<div class="wn-sign">' + WN_SIG + '</div>' +   // his two lines, signed as the week note is
+      '<button type="button" class="wel-go"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>Open Day ' + esc(String(wDay && wDay.id != null ? wDay.id : 1)) + '</button>' +
       '<button type="button" class="wel-skip">Look around first</button>' +
     '</div>';
   document.body.appendChild(el);
@@ -10895,7 +10888,7 @@ function maybeWelcome() {
   });
   const closeWelcome = function () { el.remove(); navSync(); };
   el.querySelector('.wel-skip').addEventListener('click', closeWelcome);
-  el.querySelector('.wel-x').addEventListener('click', closeWelcome);
+  el.addEventListener('click', function (e) { if (e.target === el) closeWelcome(); });   // a tap on the dim behind the sheet
 }
 
 // ── The tour: Amir walks you through (ONB-01, 2026-09-27; grown into the tour 2026-12-06, course move step 11, Amir picked B) ──
@@ -14756,7 +14749,7 @@ function goTo(screen, historyId, keepContent) {
   if (screen !== 'article') _arReturn = null;
   if (screen !== 'crewplayer') { _playerFrom = null; _playerTrail = []; }   // a Player Page's ← goes where it was opened from; nowhere else remembers it
   const was = (document.querySelector('.screen.active') || {}).id || '';
-  if (screen in { weight: 1, habits: 1, achievements: 1, moments: 1 }) {
+  if (screen in { weight: 1, habits: 1, achievements: 1 }) {
     if (was === 'screen-home' || was === 'screen-plan') SUB_FROM[screen] = was.slice(7);
     const bb = document.querySelector('#screen-' + screen + ' .nav-back');
     if (bb) bb.setAttribute('aria-label', SUB_FROM[screen] === 'home' ? 'Back to Home' : 'Back to Progress');
@@ -14806,7 +14799,6 @@ function goTo(screen, historyId, keepContent) {
   // row counts up to a new best here (paintNumbers() runs ceilingCountUp() while Progress is the screen on show).
   if (screen === 'habits') { refreshMomentsIfOld(); renderHabitList(); }   // the achievements door reads the same answer Progress asks for
   // Progress's own pages (THE SCOREBOARD, 2026-10-19): built on every visit from the same copy the doors read.
-  if (screen === 'moments') renderMoments();
   if (screen === 'achievements') renderAchievements();
   if (screen === 'system') renderSystemGuide();
   // Crew's own two pages: built from the copy on this phone, so they open with no signal (2026-10-20).
@@ -14842,8 +14834,8 @@ function goTo(screen, historyId, keepContent) {
   // Progress (Amir, 2026-10-12), so that tab stays lit while you are inside them.
   // Every screen lights the tab it belongs to (POL-01: Workout, Article and Archive lit none).
   const litTab = ({ ceiling: 'plan', weight: 'plan', workout: 'workouts', article: 'workouts', libcat: 'workouts', archive: 'plan',
-                    habits: 'plan', moments: 'plan', achievements: 'plan', system: 'plan', crewboard: 'crew', crewwho: 'crew', crewplayer: 'crew',
-                    inbox: ({ ceiling: 'plan', weight: 'plan', habits: 'plan', moments: 'plan', achievements: 'plan', system: 'plan', crewboard: 'crew', crewwho: 'crew' })[_inboxFrom] || _inboxFrom })[screen] || screen;
+                    habits: 'plan', achievements: 'plan', system: 'plan', crewboard: 'crew', crewwho: 'crew', crewplayer: 'crew',
+                    inbox: ({ ceiling: 'plan', weight: 'plan', habits: 'plan', achievements: 'plan', system: 'plan', crewboard: 'crew', crewwho: 'crew' })[_inboxFrom] || _inboxFrom })[screen] || screen;
   document.querySelectorAll('#global-tabs .nav-item').forEach(n => {
     n.classList.toggle('active', n.dataset.tab === litTab);
     if (n.dataset.tab === litTab) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current');   // a screen reader says which tab is open
@@ -15970,9 +15962,11 @@ function renderHabitList() {
   // saying so, instead of vanishing into "Add one" while it is still being scored.
   const offToday = H.off().filter(hb => H.lockedOnToday(hb));
   const room = H.customRoom();
+  const HK = { strength: 'str', steps: 'pow', sleep: 'rec', fuel: 'cond', water: 'hab', mobility: 'str', breathe: 'hab', supps: 'pow' };   // each habit wears one of the five kinds' colours (stage 8)
   const row = (hb, state) => {
     const name = H.splitEmoji(hb.name)[1] || hb.name;
     const custom = String(hb.id).indexOf('c_') === 0;
+    const hk = ' hk-' + (HK[hb.id] || 'rec');
     // Every row says what it pays (2026-10-20): the price list the athlete never had. The session row says where its XP
     // comes from instead, because the session pays it and the habit does not.
     const price = careerOnT()
@@ -15980,12 +15974,12 @@ function renderHabitList() {
     // What counts (2026-12-08): the line under the name, then what counts and what does not. A habit of their own has none.
     const cnt = habCounts(hb);
     if (state === 'core') {
-      return `<div class="hl-row is-core${cnt ? ' has-cnt' : ''}"><span class="hl-nm">${esc(name)}<small>${esc(cnt ? cnt.line : habGoalLine(hb, name))}</small>${habCountsHtml(cnt)}</span>
+      return `<div class="hl-row is-core${hk}${cnt ? ' has-cnt' : ''}"><span class="hl-dot" aria-hidden="true"></span><span class="hl-nm">${esc(name)}<small>${esc(cnt ? cnt.line : habGoalLine(hb, name))}</small>${habCountsHtml(cnt)}</span>
         <span class="hl-tag">For everyone${price}</span></div>`;
     }
     const arming = _habArm === hb.id;
     const open = !arming && state !== 'off' && cnt;
-    return `<div class="hl-row${open ? ' has-cnt' : ''}"><span class="hl-nm">${esc(name)}<small>${arming
+    return `<div class="hl-row${hk}${open ? ' has-cnt' : ''}"><span class="hl-dot" aria-hidden="true"></span><span class="hl-nm">${esc(name)}<small>${arming
         ? 'Tap again to switch it on. It counts from today, and it cannot come off until tomorrow.'
         : state === 'off' ? 'Off from tomorrow. It still counts today.'
         : esc(open ? cnt.line : habGoalLine(hb, name))}</small>${open ? habCountsHtml(cnt) : ''}</span>
@@ -16826,7 +16820,7 @@ function paintCareerEarn(day) {
       const up = fresh && L.level > was && !window.IS_PREVIEW;
       h = `<span class="earn-xp">+${gained.toLocaleString('en-US')} XP</span>`
         + `<span class="earn-lv">${cabMedal(L.level, 'earn-lm')}<span>Level ${L.level} · ${fresh ? `${L.to_next.toLocaleString('en-US')} to ${L.level + 1}` : 'adding it up'}</span></span>`
-        + (up ? `<button type="button" class="earn-share" onclick="shareLevel(${L.level})">Share level ${L.level}</button>` : '');
+        + (up ? `<button type="button" class="sh-ic earn-share" onclick="shareLevel(${L.level})" aria-label="Share level ${L.level}">${SH_IC}</button>` : '');
     }
   } catch (err) { h = ''; }
   if (el.innerHTML !== h) el.innerHTML = h;
@@ -17049,7 +17043,6 @@ function paintCareerCard() {
   } catch (e) { /* the heading stays plain */ }
   // A page that is open repaints with the door that leads to it (an answer can land while the athlete is reading it).
   const on = (document.querySelector('.screen.active') || {}).id;
-  if (on === 'screen-moments') renderMoments();
   if (on === 'screen-achievements') renderAchievements();
   if (typeof paintDayOne === 'function') paintDayOne();
   try { paintCabDot(); } catch (e) { /* the next move settles it */ }
@@ -17267,68 +17260,8 @@ function momentsList() {
   out.forEach(x => { x.saw = !!(x.award_id && saw.has(x.award_id)); });
   return out.sort((a, b) => String(b.sort).localeCompare(String(a.sort)) || (a.kind === 'note' ? -1 : 0));
 }
-// Progress's door to Your moments (THE SCOREBOARD, 2026-10-19): the count as the figure, the newest moment as the quiet line.
-// The list itself is the page behind it (#screen-moments, renderMoments()); it was 716 px of the tab, the tallest block on it.
-function momentsDoorHTML() {
-  const list = momentsList();
-  if (!list.length) return '';
-  const top = list[0];
-  // A line from Amir is titled "From Amir" in the list, which says nothing on a door: the door carries his words themselves.
-  const sub = top.kind === 'note' && top.s ? top.s : top.w;
-  return `<button type="button" class="hrow" onclick="goTo('moments')" aria-label="${esc('Your moments: ' + list.length + '. Newest: ' + sub).replace(/"/g, '&quot;')}">
-    ${hrowIc('moments')}<span class="hrow-b"><span class="hrow-l">Your moments</span>
-      <span class="hrow-v"><span class="hrow-vv">${list.length}</span><small>${esc(sub)}</small></span></span>
-    <span class="hrow-a" aria-hidden="true">›</span></button>`;
-}
-// The page: every moment, newest first, under its month (2026-10-19). On the tab they ran as one flat list, so four honours of
-// the same month read as four near-identical cards in a row; a month's heading says what they are at once.
-function renderMoments() {
-  const body = document.getElementById('mom-body');
-  if (!body) return;
-  const h = momentsHTML();
-  const n = window.IS_PREVIEW ? 0 : momentsList().filter(x => hlMomentSpec(x)).length;
-  // ONE share door, above the list (2026-10-20), and only when there is a card to draw.
-  const door = n ? `<button type="button" class="hrow mom-share-door" onclick="openShareMoments()">${hrowIc('share')}`
-    + `<span class="hrow-b"><span class="hrow-l">Share a moment</span><span class="hrow-q">${n} card${n === 1 ? '' : 's'} to pick from, signed by Amir.</span></span>`
-    + `<span class="hrow-a" aria-hidden="true">›</span></button>` : '';
-  body.innerHTML = h ? door + h : `<p class="mom-none">Your marks, your achievements, Amir's lines and the month's honours land here as you earn them.</p>`;
-}
-window.renderMoments = renderMoments;
-// Every moment that can be drawn, in one sheet, newest first (the share cards' own picker then chooses between them).
-function openShareMoments() {
-  const specs = momentsList().map(x => hlMomentSpec(x)).filter(Boolean);
-  if (specs.length) openShareSheet(specs, 0);
-}
-window.openShareMoments = openShareMoments;
-function momentsHTML() {
-  const list = momentsList();
-  if (!list.length) return '';
-  const row = (x, i) => {
-    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(x.day));
-    const d = x.honour ? `<b>${esc(momMonth(x.day))}</b>${m ? m[1] : ''}` : m ? `<b>${m[3]}</b>${esc(momMonth(x.day))}` : '';
-    const reply = x.kind === 'note' ? `<a class="mo-reply" href="${esc(coachWhatsAppUrl('About your note: “' + x.s + '” '))}" target="_blank" rel="noopener">Reply on WhatsApp</a>` : '';
-    // Every moment that can be drawn is still shareable (Amir, 2026-10-19), but through ONE door at the top of the page, not a
-    // button on every row (2026-10-20): in the quietest list in the app the buttons were the loudest thing on it. The sheet
-    // takes every card at once and opens on the one that was picked (openShareMoments(), openShareSheet()).
-    return `<div class="mo mo-${x.kind}"${x.note ? ` data-note="${esc(x.note)}"` : ''}><span class="mo-d">${d}</span><span class="mo-b">`
-      + `<span class="mo-w">${esc(x.w)}</span>`
-      + (x.kind === 'note' ? `<q class="mo-from">${esc(x.s)}</q>${reply}` : x.s ? `<span class="mo-s">${esc(x.s)}</span>` : '')
-      + (x.saw ? '<span class="mo-saw">Amir saw this</span>' : '') + `</span></div>`;
-  };
-  // One block per month, newest month first. A moment's index in the FLAT list is what shareMoment() takes, so the rows keep it.
-  let out = '', month = '';
-  list.forEach((x, i) => {
-    const m = String(x.day || '').slice(0, 7);
-    if (m !== month) {
-      if (month) out += '</div>';
-      month = m;
-      const n = list.filter(y => String(y.day || '').slice(0, 7) === m).length;
-      out += `<h2 class="mom-month">${esc(momMonth(m + '-01', true))} <span class="mom-yr">${esc(m.slice(0, 4))}</span><span class="prog-sec-n">${n}</span></h2><div class="mo-list all">`;
-    }
-    out += row(x, i);
-  });
-  return out + (month ? '</div>' : '');
-}
+// Your moments, the screen, is gone (redesign stage 8, Amir 2026-12-08: Answer 24). momentsList() stays: the cabinet's Honours and goals read it. His short lines are in the Coach tab, the marks and achievements
+// on the cabinet's shelves.
 // ── Progress → Achievements: the data, and Next up (Four Courts, Career Mode round 5, 2026-10-19; the page itself is the cabinet below, 2026-10-25) ─────────────────────────────────────────────────────
 // get_achievements() (stage80) is every achievement the athlete can see: earned ones with their day, the rest with have and need from the
 // server's own measures, and `next`, the one to lead with. It comes with get_my_moments() and get_awards() (refreshMoments()) and is kept in the
@@ -17592,7 +17525,7 @@ function openGoalDone(key) {
     <p class="cab-sh-kind">From Amir · ${esc(g.done)}</p>
     <h2 class="readiness-title">${esc(g.name)}</h2>
     <p class="cab-sh-p" dir="auto">${esc(g.x.s)}</p>
-    ${sp && !window.IS_PREVIEW && !window.IS_DEMO ? `<button type="button" class="cab-go" data-k="${esc(g.key)}" onclick="cabGoalShare(this.dataset.k)">Share it</button>` : ''}</div>`;
+    ${sp && !window.IS_PREVIEW && !window.IS_DEMO ? `<button type="button" class="sh-ic cab-go" data-k="${esc(g.key)}" onclick="cabGoalShare(this.dataset.k)" aria-label="Share it">${SH_IC}</button>` : ''}</div>`;
   ov.classList.add('visible');
 }
 window.openGoalDone = openGoalDone;
@@ -17615,7 +17548,7 @@ function openHonour(key) {
     <p class="cab-sh-kind">Honour · ${esc(h.mon)}</p>
     <h2 class="readiness-title">${esc(h.name)}</h2>
     ${h.x.s ? `<p class="cab-sh-p">${esc(h.x.s)}</p>` : ''}
-    ${sp && !window.IS_PREVIEW && !window.IS_DEMO ? `<button type="button" class="cab-go" data-k="${esc(h.key)}" onclick="cabHonShare(this.dataset.k)">Share it</button>` : ''}</div>`;
+    ${sp && !window.IS_PREVIEW && !window.IS_DEMO ? `<button type="button" class="sh-ic cab-go" data-k="${esc(h.key)}" onclick="cabHonShare(this.dataset.k)" aria-label="Share it">${SH_IC}</button>` : ''}</div>`;
   ov.classList.add('visible');
 }
 window.openHonour = openHonour;
@@ -17735,7 +17668,7 @@ function openEmblem(key) {
     const paid = c.kind === 'ach' ? (c.xpWon != null ? c.xpWon : c.xp) : 0;   // what it was minted with; the catalogue's price when the server does not say
     tail += `<p class="cab-meta">Won ${esc(cabDay(c.day))}${paid > 0 ? ' · +' + paid.toLocaleString('en-US') + ' XP' : ''}</p>`;
     if (c.times) tail += `<p class="cab-times">Won ${c.times} times</p>`;
-    if (!window.IS_PREVIEW && !window.IS_DEMO && c.day) tail += `<button type="button" class="cab-go" onclick="cabGo('share', this.dataset.k)" data-k="${esc(c.key)}">Share it</button>`;
+    if (!window.IS_PREVIEW && !window.IS_DEMO && c.day) tail += `<button type="button" class="sh-ic cab-go" onclick="cabGo('share', this.dataset.k)" data-k="${esc(c.key)}" aria-label="Share it">${SH_IC}</button>`;
     // the one line for the Bell, in the athlete's own words, sent only on the tap
     const line = c.kind === 'mark' ? 'Just reached ' + c.name + '.' : 'Just won ' + c.name + '.' + (c.it && c.it.caption ? ' ' + String(c.it.caption).replace(/\.$/, '') + '.' : '');
     if (crewCanTell()) tail += `<button type="button" class="cab-tell" data-line="${esc(line)}" onclick="crewTellMoment(this)">Tell the crew</button>`;
@@ -22721,25 +22654,33 @@ function openPushSettings() {
       ? 'Your phone is blocking notifications for this site. Nothing here can undo that: open your browser settings, allow notifications for amirardekani.com, then come back.'
     : !live ? 'Off. Turn them on and you get a nudge when you have not trained, and one at the end of the day for your habits.'
     : 'On. Nothing before 8am or after 10pm, and never more than two in a day.';
-  const rows = live ? PUSH_KINDS.map(k => `<label class="cr-sw"><span>${esc(k[1])}<small>${esc(k[2])}</small></span>
-      <input type="checkbox" data-pkind="${k[0]}" ${AAPush.kindOn(me, k[0]) ? 'checked' : ''}></label>`).join('') : '';
+  // REDESIGN STAGE 8: the title in the middle, one white card of switches (each kind in its own colour, a black switch), the hour as one row, Turn them all off apart at the bottom.
+  const ic = (kind, d) => `<span class="rm-ic" style="--c:var(--k-${kind}-tint);--t:var(--k-${kind}-t)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`;
+  const PUSH_IC = {
+    workout: ic('str', '<path d="M6.5 8v8M17.5 8v8M3.5 10v4M20.5 10v4M6.5 12h11"/>'),
+    habits: ic('hab', '<path d="M12 3.5s6 6.2 6 10.2a6 6 0 0 1-12 0c0-4 6-10.2 6-10.2z"/>'),
+    crew: ic('cond', '<path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/>'),
+    cycle: ic('pow', '<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'),
+    amir: ic('rec', '<path d="M5 6.5h14v9H12l-4 3.5v-3.5H5z"/>'),
+  };
+  const rows = live ? PUSH_KINDS.map(k => `<label class="rm-row">${PUSH_IC[k[0]] || ''}<span class="rm-t"><b>${esc(k[1])}</b><small>${esc(k[2])}</small></span>
+      <input type="checkbox" class="rm-sw" role="switch" data-pkind="${k[0]}" ${AAPush.kindOn(me, k[0]) ? 'checked' : ''}></label>`).join('') : '';
   ov.querySelector('.readiness-modal').innerHTML = `
-    <div class="readiness-eyebrow">Your phone</div>
-    <h2 class="readiness-title">Reminders</h2>
-    <p class="readiness-sub">${esc(note)}</p>
-    ${st === 'off' || (st === 'on' && !live) ? `<div class="acct-list">
+    <div class="rm-head"><h2 class="rm-title readiness-title">Reminders</h2>
+    <p class="rm-sub">${esc(note)}</p></div>
+    ${st === 'off' || (st === 'on' && !live) ? `<div class="ac-card">
       <button type="button" class="hrow" id="push-on"><span class="hrow-b"><span class="hrow-l">Turn reminders on</span>
         <span class="hrow-q">One tap, then your phone asks you once.</span></span><span class="hrow-a" aria-hidden="true">›</span></button>
     </div>` : ''}
-    ${live ? `<div class="cr-sws"><p class="cr-note">What reaches you. Turn any of them off.</p>${rows}</div>
-    <div class="acct-list"><div class="acct-theme"><span class="acct-lbl">Time of day</span>
+    ${live ? `<div class="ac-card rm-card">${rows}</div>
+    <p class="rm-note">What reaches you. Turn any of them off.</p>
+    <div class="ac-card"><div class="acct-theme"><span class="acct-lbl">Time of day</span>
       <span class="acct-seg" role="group" aria-label="The hour your reminders arrive">
         <button type="button" id="push-hour">${String(hour).padStart(2, '0')}:00</button></span></div></div>
-    <p class="cr-note">Tap the time to move it an hour, between 8am and 10pm.${me && me.phones > 1 ? ' It applies to all ' + me.phones + ' of your phones.' : ''}</p>
-    <div class="acct-list"><button type="button" class="hrow" id="push-off"><span class="hrow-b">
-      <span class="hrow-l">Turn them all off</span>
-      <span class="hrow-q">Your phone keeps the permission, so you can turn them back on here.</span></span>
-      <span class="hrow-a" aria-hidden="true">›</span></button></div>` : ''}`;
+    <p class="rm-note">Tap the time to move it an hour, between 8am and 10pm.${me && me.phones > 1 ? ' It applies to all ' + me.phones + ' of your phones.' : ''}</p>
+    <div class="rm-off"><button type="button" class="hrow" id="push-off"><span class="hrow-b">
+      <span class="hrow-l">Turn them all off</span></span></button>
+      <p class="rm-note">Your phone keeps the permission, so you can turn them back on here.</p></div>` : ''}`;
   const onBtn = ov.querySelector('#push-on');
   if (onBtn) onBtn.addEventListener('click', () => pushTurnOn());
   const offBtn = ov.querySelector('#push-off');
@@ -25087,7 +25028,7 @@ function renderCeilingLift(lift) {
   // Highlight Reel (2026-10-17): the band gets Share when its record makes a card (the set as lifted beat a best before it), and a
   // retest logged here in the last 7 days that beat the one before gets its own band.
   const canBest = fresh && !window.IS_PREVIEW && !!hlBestSpec(lift, best.d, best.u);
-  const share = (fn, what) => `<button type="button" class="ceil-pr-share" onclick="${fn}()" aria-label="Share your ${what}">Share</button>`;
+  const share = (fn, what) => `<button type="button" class="sh-ic ceil-pr-share" onclick="${fn}()" aria-label="Share your ${what}">${SH_IC}</button>`;
   const rt = !window.IS_PREVIEW && hlLiftRetest(lift);
   const band = (rt ? `<div class="ceil-pr is-retest"><div class="ceil-pr-k">Retest beaten</div><div class="ceil-pr-row"><div class="ceil-pr-t">${esc(hlSetText(rt))}</div>${share('openShareRetest', 'retest')}</div></div>` : '')
     + (fresh && !(rt && rt.now.date === best.d)   // the same day's test is said once, as the retest
@@ -25114,7 +25055,7 @@ function renderCeilingLift(lift) {
         e.test ? ' · tested' : e.auto ? ' · from your sets' + (isFinite(Number(e.r)) && isFinite(Number(e.rpe)) && e.r != null && e.rpe != null && e.r !== '' && e.rpe !== ''
           ? ' · ' + ceilingQuality(Number(e.r) + Math.max(0, 10 - Number(e.rpe))).label + ' estimate' : '') : ''}</span>
       <b>${e.kg} ${uWord(e.u, e.kg)}</b>
-      ${!window.IS_PREVIEW && hlBestSpec(lift, e.d, e.u) ? `<button type="button" class="ceil-row-share" onclick="openShareRecord(${i})" aria-label="Share this record">Share</button>` : ''}
+      ${!window.IS_PREVIEW && hlBestSpec(lift, e.d, e.u) ? `<button type="button" class="sh-ic ceil-row-share" onclick="openShareRecord(${i})" aria-label="Share this record">${SH_IC}</button>` : ''}
       <button type="button" class="wt-del" onclick="armedTap(this, 'Delete?', () => removeCeilingEntry(${i}))"
         aria-label="Delete this entry">✕</button>
     </div>`).join('');
@@ -25623,12 +25564,12 @@ function firstServeHTML() {
 function firstServeSheetHTML() {
   const st = fsSteps(), done = st.filter(s => s.done).length;
   // A no from the phone still lets the list finish (nothing here can undo it), but it is not ticked: it reads Off (the new-customer walk, 2026-12-07).
-  const row = s => s.done
-    ? `<div class="fs-row done${s.blocked ? ' off' : ''}"><span class="fs-dot" aria-hidden="true"></span><span class="fs-t">${esc(s.label)}${s.blocked ? '<small>Off. You can turn it on in your phone\'s settings.</small>' : ''}</span><span class="sr-only">${s.blocked ? 'Off' : 'Done'}</span></div>`
-    : `<button type="button" class="cr-bt fs-row" onclick="firstServeDo('${s.id}')"><span class="fs-dot" aria-hidden="true"></span><span class="fs-t">${esc(s.label)}</span><span class="fs-c" aria-hidden="true">›</span></button>`;
+  const row = (s, i) => s.done
+    ? `<div class="fs-row done${s.blocked ? ' off' : ''}"><span class="fs-dot" aria-hidden="true">${s.blocked ? i + 1 : ''}</span><span class="fs-t">${esc(s.label)}${s.blocked ? '<small>Off. You can turn it on in your phone\'s settings.</small>' : ''}</span><span class="sr-only">${s.blocked ? 'Off' : 'Done'}</span></div>`
+    : `<button type="button" class="cr-bt fs-row" onclick="firstServeDo('${s.id}')"><span class="fs-dot" aria-hidden="true">${i + 1}</span><span class="fs-t">${esc(s.label)}</span><span class="fs-c" aria-hidden="true">›</span></button>`;
   return `<div class="readiness-eyebrow">Your first week</div>
     <h2 class="readiness-title">First serve</h2>
-    <p class="readiness-sub">${done === st.length ? 'All ' + st.length + ' done' : done + ' of ' + st.length + ' done'}</p>
+    <p class="sr-only">${done === st.length ? 'All ' + st.length + ' done' : done + ' of ' + st.length + ' done'}</p>
     <div class="fs-list">${st.map(row).join('')}</div>
     <p class="cr-note">Home shows you one at a time. It goes when you have done them all, or after your first two weeks.</p>`;
 }
@@ -34542,7 +34483,7 @@ function paintWinBand(day, quiet) {
       const what = s.kind === 'retest' ? 'Retest beaten' : 'New best';
       return `<button type="button" class="${cls}" data-bk="${attr(key)}" onclick="openShareFromBand('${d}', ${share.indexOf(s)})" aria-label="${attr(what + ': ' + s.lift + ', ' + hlSetText(s) + '. Share it')}">
       <span class="hl-band-t"><small>${what}</small><b>${esc(s.lift)} <em>${esc(hlSetText(s))}</em></b></span>
-      <span class="hl-band-go" aria-hidden="true">Share</span></button>`;
+      <span class="hl-band-go" aria-hidden="true">${SH_IC}</span></button>`;
     }
     // A reward: its name in the bold line as plain text (clay is "look here" only, DS-01: never the <em>). No metal since round 5 (L2).
     // A mark has no name of its own (it is its number and what it counts), so the band writes that.
@@ -34554,7 +34495,7 @@ function paintWinBand(day, quiet) {
     }
     return `<button type="button" class="${cls}" data-bk="${attr(key)}" onclick="openShareFromBand('${d}', ${share.indexOf(s)})" aria-label="${attr(what + ': ' + nm + '. Share it')}">
       <span class="hl-band-t"><small>${esc(what)}</small><b>${esc(nm)}</b></span>
-      <span class="hl-band-go" aria-hidden="true">Share</span></button>`;
+      <span class="hl-band-go" aria-hidden="true">${SH_IC}</span></button>`;
   }).join('') + (items.length > 3 ? `<small class="hl-band-more">+${items.length - 3} more in your Achievements, on Progress</small>` : '');
   if (!on || slot.innerHTML !== html) slot.innerHTML = html;
   if ((on ? fresh : !quiet) && navigator.vibrate) navigator.vibrate([12, 60, 12]);
@@ -34721,9 +34662,17 @@ function openShareSheet(specs, i) {
   m.innerHTML = `
     <div class="readiness-eyebrow">Highlight Reel</div>
     <h2 class="readiness-title" id="hl-title">${esc(HL_TITLE[s.kind] || 'Share it')}</h2>
+    <div class="hl-prev is-busy${pr.size === 'post' ? ' is-post' : ''}" id="hl-prev"><img class="hl-img" id="hl-img" alt="" width="1080" height="${pr.size === 'post' ? 1350 : 1920}"><div class="hl-live" id="hl-live" hidden></div><span class="hl-wait">Drawing your card…</span></div>
+    <button type="button" class="hl-share" id="hl-share" disabled>Share</button>
+    <div class="hl-two">
+      <button type="button" class="hl-save" id="hl-save" disabled>Save image</button>
+      <button type="button" class="hl-copy" id="hl-copy">Copy caption</button>
+    </div>
+    <p class="hl-msg" id="hl-msg" role="status" aria-live="polite"></p>
+    <p class="hl-tip">Mention <b>@amirardekanian</b> in your Story so Amir can share it too.</p>
+    <div class="hl-opts">
     ${specs.length > 1 ? `<div class="hl-pick" role="radiogroup" aria-label="Which card">${specs.map((x, j) =>
       `<button type="button" role="radio" data-j="${j}" aria-checked="${j === _HL.i}">${esc(hlLabel(x))}</button>`).join('')}</div>` : ''}
-    <div class="hl-prev is-busy${pr.size === 'post' ? ' is-post' : ''}" id="hl-prev"><img class="hl-img" id="hl-img" alt="" width="1080" height="${pr.size === 'post' ? 1350 : 1920}"><div class="hl-live" id="hl-live" hidden></div><span class="hl-wait">Drawing your card…</span></div>
     <div class="hl-ph">
       <button type="button" class="hl-ph-btn" id="hl-ph-btn">Use your own photo</button>
       <input type="file" id="hl-ph-file" accept="image/*" hidden>
@@ -34739,11 +34688,7 @@ function openShareSheet(specs, i) {
       ${tg('weights', 'Show the weights')}
       ${tg('name', 'Show my name')}
     </div>
-    <button type="button" class="hl-share" id="hl-share" disabled>Share</button>
-    <button type="button" class="hl-save" id="hl-save" disabled>Save image</button>
-    <button type="button" class="hl-copy" id="hl-copy">Copy caption</button>
-    <p class="hl-tip">Mention <b>@amirardekanian</b> in your Story so Amir can share it too.</p>
-    <p class="hl-msg" id="hl-msg" role="status" aria-live="polite"></p>`;
+    </div>`;
   hlWire(m);
   ov.classList.add('visible');
   hlPaint();
@@ -35380,7 +35325,7 @@ function openInbox() {
 }
 window.openInbox = openInbox;
 function inboxBack() {
-  const ok = ['home', 'plan', 'workouts', 'notes', 'crew', 'habits', 'weight', 'moments', 'achievements', 'system', 'ceiling', 'crewboard', 'crewwho'];
+  const ok = ['home', 'plan', 'workouts', 'notes', 'crew', 'habits', 'weight', 'achievements', 'system', 'ceiling', 'crewboard', 'crewwho'];
   goTo(ok.indexOf(_inboxFrom) >= 0 ? _inboxFrom : 'home');
 }
 window.inboxBack = inboxBack;

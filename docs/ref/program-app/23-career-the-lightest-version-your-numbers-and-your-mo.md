@@ -86,3 +86,5 @@ changed: the server, the XP and the levels are exactly as before.
 
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*
+
+> **Note, 2026-12-08 (redesign stage 8):** the Your moments screen this section describes is gone (see the dated note in 51-the-scoreboard.md). `momentsList()` and `get_my_moments` stay.

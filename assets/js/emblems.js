@@ -16,8 +16,8 @@
    An unknown id still draws: a plain notched trophy with a star, so a new catalogue line never shows a hole. */
 (function () {
   'use strict';
-  const INK = '#1A1A1A', PAPER = '#FAF7F2', GREEN = '#0E4A36', CLAY = '#C7552F';
-  const GHOST = 'var(--ghost, #E6E0D6)', GHOST_DK = 'var(--ghost-dk, #D2C9BB)', GPAPER = 'var(--paper, #FAF7F2)';
+  const INK = '#1A1A1A', PAPER = '#F5F5F8', GREEN = '#0E4A36', CLAY = '#C7552F';
+  const GHOST = 'var(--ghost, #E7E7EE)', GHOST_DK = 'var(--ghost-dk, #D3D4DD)', GPAPER = 'var(--paper, #F5F5F8)';
   const P_ = 'aae-';   // every gradient id carries this, so nothing on the page can collide with it
 
   // ── the five steps ──

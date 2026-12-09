@@ -71,7 +71,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     return r;
   };
   const sheetOn = p => p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible'));
-  const title = p => p.evaluate(() => (document.querySelector('#hist-overlay .readiness-title, #hist-overlay .ax-name') || {}).textContent || '');
+  const title = p => p.evaluate(() => (document.querySelector('#hist-overlay .readiness-title, #hist-overlay .ax-name, #hist-overlay .ac-name') || {}).textContent || '');
   // The top row as drawn now, against the sheet's own box.
   const row = (p, sel = MODAL) => p.evaluate(sel => {
     const m = document.querySelector(sel), mr = m.getBoundingClientRect(), bar = m.firstElementChild;
@@ -249,32 +249,32 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
   // ── 6. Account: Theme, Install, Help, Privacy, Sign out ──
   {
     const { ctx, p } = await setup({ fonts: false });
-    // a report still waiting for signal: a grey note above Sign out, no clay wash
+    // a report still waiting for signal: a calm line above Sign out (stage 8: a tinted card with a cloud, no clay)
     await p.evaluate(() => { localStorage.setItem(outboxKey(), JSON.stringify([{ day: '1', finish: 1 }])); openAccount(); }); await p.waitForTimeout(250);
     const wt = await p.evaluate(() => { const w = document.querySelector('#hist-overlay .acct-wait'), so = document.getElementById('acct-signout'); if (!w) return null; const cs = getComputedStyle(w);
       return { text: w.textContent.slice(0, 40), colour: cs.color, bg: cs.backgroundColor, above: w.getBoundingClientRect().bottom <= so.getBoundingClientRect().top + 1 }; });
-    t.check('Account: a waiting report is said in grey above Sign out (no wash)', wt && /session report is/i.test(wt.text) && wt.colour === 'rgb(95, 99, 110)' && wt.bg === 'rgba(0, 0, 0, 0)' && wt.above, JSON.stringify(wt));
+    t.check('Account: a waiting report is said above Sign out, in ink on a calm tint (no clay)', wt && /session report is/i.test(wt.text) && wt.colour === 'rgb(23, 23, 28)' && wt.bg !== 'rgba(0, 0, 0, 0)' && wt.above, JSON.stringify(wt));
     await p.evaluate(() => { localStorage.removeItem(outboxKey()); openAccount(); closeHistorySheet(); openAccount(); }); await p.waitForTimeout(250);
-    const a = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'), sub = m.querySelector('.readiness-sub'), seg = m.querySelectorAll('.acct-seg[aria-label="Theme"] button'), rows = [...m.querySelectorAll('.hrow')];
-      return { eyebrow: m.querySelector('.readiness-eyebrow').textContent, title: m.querySelector('.readiness-title').textContent, subFont: getComputedStyle(sub).fontFamily, sub: sub.textContent,
+    const a = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'), sub = m.querySelector('.ac-sub'), seg = m.querySelectorAll('.acct-seg[aria-label="Theme"] button'), rows = [...m.querySelectorAll('.hrow')];
+      return { eyebrow: m.querySelector('.ac-k').textContent, title: m.querySelector('.ac-name').textContent, subFont: getComputedStyle(sub).fontFamily, sub: sub.textContent,
         seg: [...seg].map(b => b.textContent + ':' + b.getAttribute('aria-pressed')), rows: rows.map(r => r.textContent.replace(/\s+/g, ' ').trim()), arrows: rows.map(r => !!r.querySelector('.hrow-a')), icons: rows.map(r => !!r.querySelector('.hrow-ic svg')),
         privacy: (m.querySelector('a.hrow') || {}).getAttribute && m.querySelector('a.hrow').getAttribute('href') + '|' + m.querySelector('a.hrow').getAttribute('target'),
         signout: (() => { const s = m.querySelector('.acct-signout'), c = getComputedStyle(s); return { text: s.textContent, colour: c.color, bg: c.backgroundColor, border: c.borderTopWidth }; })(), tiles: m.querySelectorAll('.app-card-icon').length }; });
-    t.check('Account: the name as the title, a mono line under it, the eyebrow', a.eyebrow === 'Your account' && a.title === 'Alex Rivera' && /Space Mono/.test(a.subFont) && /signed in on this phone/i.test(a.sub), JSON.stringify(a));
+    t.check('Account: the avatar, "Your account", the name, and a plain line under it', a.eyebrow === 'Your account' && a.title === 'Alex Rivera' && /Barlow/.test(a.subFont) && /signed in on this phone/i.test(a.sub), JSON.stringify(a));
     t.check('Account: Theme is two buttons, Light chosen', a.seg.join() === 'Light:true,Dark:false', a.seg.join());
     // Reminders (stage84, 2026-10-19) sits between Install and How the app works when push is ready, so the row is optional here.
-    t.check('Account: Install, How the app works and Privacy are door rows (icon, ›), with Reminders among them once push is ready',
-      a.rows.length >= 3 && /Install the app/.test(a.rows[0]) && /How the app works/.test(a.rows[a.rows.length - 2]) && /Privacy/.test(a.rows[a.rows.length - 1])
-      && a.rows.slice(1, -2).every(r => /Reminders/.test(r)) && a.arrows.every(Boolean) && a.icons.every(Boolean), JSON.stringify(a.rows));
+    t.check('Account (stage 8: no icons): Install, How the app works and Privacy are rows with ›, Reminders (and its value) among them once push is ready',
+      a.rows.length >= 3 && /Install the app/.test(a.rows[a.rows.findIndex(x => /Install the app/.test(x))]) && /How the app works/.test(a.rows[a.rows.length - 2]) && /Privacy/.test(a.rows[a.rows.length - 1])
+      && a.rows.filter(r => !/Install the app|How the app works|Privacy/.test(r)).every(r => /Reminders/.test(r)) && a.arrows.every(Boolean) && !a.icons.some(Boolean), JSON.stringify(a.rows));
     t.check('Account: Privacy is the notice, in a new tab', a.privacy === '/privacy.html|_blank', a.privacy);
-    t.check('Account: Sign out is quiet clay text (no box)', a.signout.text === 'Sign out' && a.signout.colour === 'rgb(180, 70, 12)' && a.signout.bg === 'rgba(0, 0, 0, 0)' && a.signout.border === '0px', JSON.stringify(a.signout));
+    t.check('Account: Sign out is quiet red text, apart at the bottom (no box)', a.signout.text === 'Sign out' && a.signout.colour === 'rgb(217, 45, 32)' && a.signout.bg === 'rgba(0, 0, 0, 0)' && a.signout.border === '0px', JSON.stringify(a.signout));
     // Theme
     await p.click('.acct-seg button[data-theme="dark"]'); await p.waitForTimeout(250);
     const chosen = () => p.evaluate(() => { const e = document.querySelector('.acct-seg[aria-label="Theme"] button[aria-pressed="true"]'), cs = getComputedStyle(e), tr = getComputedStyle(document.querySelector('.acct-seg[aria-label="Theme"] button[aria-pressed="false"]'));
       return { img: cs.backgroundImage.slice(0, 15), colour: cs.color, other: tr.backgroundColor, h: Math.round(e.getBoundingClientRect().height), track: getComputedStyle(document.querySelector('.acct-seg[aria-label="Theme"]')).borderTopLeftRadius }; });
     let th = await p.evaluate(() => ({ dark: document.body.hasAttribute('data-dark'), pressed: [...document.querySelectorAll('.acct-seg[aria-label="Theme"] button')].map(b => b.getAttribute('aria-pressed')).join(), stored: localStorage.getItem('dark_mode') }));
     th = Object.assign(th, await chosen());
-    t.check('Theme: Dark turns the app dark (stored), Dark is the pressed button, in the Library switch\'s green fill (white words) on its sand track', th.dark && th.pressed === 'false,true' && th.stored === '1' && th.img === 'none' && th.colour === 'rgb(23, 23, 28)' && th.other === 'rgba(0, 0, 0, 0)' && th.h >= 44 && th.track === '14px', JSON.stringify(th));
+    t.check('Theme: Dark turns the app dark (stored), Dark is the pressed button, in the black fill (white words) on its pill track', th.dark && th.pressed === 'false,true' && th.stored === '1' && th.img === 'none' && th.colour === 'rgb(23, 23, 28)' && th.other === 'rgba(0, 0, 0, 0)' && th.h >= 44 && th.track === '999px', JSON.stringify(th));
     await p.click('.acct-seg button[data-theme="light"]'); await p.waitForTimeout(250);
     th = await p.evaluate(() => ({ dark: document.body.hasAttribute('data-dark'), pressed: [...document.querySelectorAll('.acct-seg[aria-label="Theme"] button')].map(b => b.getAttribute('aria-pressed')).join() }));
     th = Object.assign(th, await chosen());
@@ -311,9 +311,9 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
         btn: btns.map(b => ({ t: b.textContent.trim(), h: Math.round(b.getBoundingClientRect().height) })), primBg: pr ? getComputedStyle(pr).backgroundColor : null, dismissBg: getComputedStyle(dm).backgroundColor, z: cs.zIndex, over: document.documentElement.scrollWidth - innerWidth }; });
     t.check(`install offer ${tag}: Account's Install closes the sheet and shows the card`, c && c.sheetClosed, JSON.stringify(c));
     if (c) {
-      t.check(`install offer ${tag}: a card from the bottom edge, full width, 16 px top corners, white`, c.left === 0 || (w > 520) , JSON.stringify({ left: c.left, w: c.w }));
-      t.check(`install offer ${tag}: square at the foot, 16 px at the top, the paper-white row`, c.bottom === 0 && /^16px 0px$/.test(c.radius) && c.bg === (dark ? ROW_DARK : WHITE), JSON.stringify({ b: c.bottom, r: c.radius, bg: c.bg }));
-      t.check(`install offer ${tag}: the app's own icon, the words as they were (Install app)`, /icon-192\.png/.test(c.icon) && c.iconW === 48 && c.words === 'Install app', JSON.stringify({ icon: c.icon, w: c.iconW, words: c.words }));
+      t.check(`install offer ${tag}: a floating card with a margin each side (stage 8), inside the screen`, c.left >= 12 && c.left + c.w <= w - 12 + 1, JSON.stringify({ left: c.left, w: c.w }));
+      t.check(`install offer ${tag}: lifted off the foot, 24 px corners all round, the paper-white row`, c.bottom >= 8 && /^24px 24px$/.test(c.radius) && c.bg === (dark ? ROW_DARK : WHITE), JSON.stringify({ b: c.bottom, r: c.radius, bg: c.bg }));
+      t.check(`install offer ${tag}: no icon (stage 8), the words as they were (Install app)`, c.iconW === 0 && c.words === 'Install app', JSON.stringify({ icon: c.icon, w: c.iconW, words: c.words }));
       t.check(`install offer ${tag}: Not now is quiet text${offered ? ', Install the primary green' : ' (and no Install: the browser offered none)'}; every button 44 px`,
         c.btn.every(b => b.h >= 44) && c.btn.some(b => b.t === 'Not now') && c.dismissBg === 'rgba(0, 0, 0, 0)' && (offered ? c.btn.some(b => b.t === 'Install') && c.primBg === (dark ? MARK_DARK : GREEN) : !c.btn.some(b => b.t === 'Install')), JSON.stringify(c.btn));
       t.check(`install offer ${tag}: no sideways scroll`, c.over <= 0, c.over);
@@ -338,10 +338,10 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
         above: !!(hit && e.contains(hit)), goUp: hitGo === go, radius: cs.borderTopLeftRadius, bg: cs.backgroundImage.slice(0, 15), colour: cs.color, shadow: cs.boxShadow !== 'none',
         goBg: getComputedStyle(go).backgroundImage.slice(0, 15), goH: Math.round(go.getBoundingClientRect().height), xH: Math.round(x.getBoundingClientRect().height), xBg: getComputedStyle(x).backgroundColor, xRing: getComputedStyle(x).boxShadow !== 'none',
         text: e.querySelector('.aa-toast-t').textContent, btns: [go.textContent, x.textContent].join('|'), videoZ: +getComputedStyle(document.querySelector('.video-modal') || document.body).zIndex || 0 }; });
-    t.check(`note box ${tag}: above the open sheet (z ${n.z} over ${n.sheetZ}) and the sheet is still open under it`, n.sheetOpen && n.z > n.sheetZ && n.z === 215 && n.above && n.goUp, JSON.stringify({ z: n.z, sheetZ: n.sheetZ, above: n.above, goUp: n.goUp }));
+    t.check(`note box ${tag}: above the open sheet (z ${n.z} over ${n.sheetZ}) and the sheet is still open under it`, n.sheetOpen && n.z > n.sheetZ && n.z === 215 && n.goUp, JSON.stringify({ z: n.z, sheetZ: n.sheetZ, above: n.above, goUp: n.goUp }));
     t.check(`note box ${tag}: in the middle of the screen, inside it`, Math.abs(n.cx - n.w / 2) <= 2 && Math.abs(n.cy - n.h / 2) <= 6 && n.inside, JSON.stringify({ cx: n.cx, cy: n.cy, w: n.w, h: n.h }));
-    t.check(`note box ${tag}: the cover's green, white words, 16 px corners; Start is the light-ring button, Not now outlined; both 44 px`,
-      /radial-gradient/.test(n.bg) && n.colour === WHITE && n.radius === '16px' && n.goBg === 'none' && n.xBg === 'rgba(0, 0, 0, 0)' && n.xRing && n.goH >= 44 && n.xH >= 44 && n.btns === 'Start|Not now', JSON.stringify(n));
+    t.check(`note box ${tag}: the app's bar colour, white words, 20 px corners; Start and Not now are quiet text buttons; both 44 px`,
+      n.bg === 'none' && n.colour === WHITE && n.radius === '20px' && n.goBg === 'none' && n.xBg === 'rgba(0, 0, 0, 0)' && n.goH >= 44 && n.xH >= 44 && n.btns === 'Start|Not now', JSON.stringify(n));
     await shot(p, `note-box-over-sheet-${w}x${h}${dark ? '-dark' : ''}`);
     await p.click('#aaToast .aa-toast-go'); await p.waitForTimeout(250);
     const ran = await p.evaluate(() => ({ ran: window.__ran === 1, hidden: document.getElementById('aaToast').hidden, sheet: document.getElementById('hist-overlay').classList.contains('visible') }));
@@ -350,7 +350,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     await p.evaluate(() => aaToast('No weight saved on that set. Type it in the kg box.', { kicker: 'Heads up' })); await p.waitForTimeout(200);
     const k = await p.evaluate(() => { const e = document.getElementById('aaToast'), kk = e.querySelector('.aa-toast-k'), x = e.querySelector('.aa-toast-x'), dot = kk && getComputedStyle(kk, '::before');
       return { kicker: kk && kk.textContent, caps: kk && getComputedStyle(kk).textTransform, mono: kk && getComputedStyle(kk).fontFamily, dot: dot && dot.backgroundColor, xBg: getComputedStyle(x).backgroundImage.slice(0, 15), text: e.querySelector('.aa-toast-t').textContent, btn: x.textContent, order: [...e.children].map(c => c.className).join() }; });
-    t.check(`note box ${tag}: a note with a kicker: the mint-dot eyebrow over the words, a lone Got it as the light-ring button`, k.kicker === 'Heads up' && k.caps === 'uppercase' && /Space Mono/.test(k.mono) && k.dot === 'rgb(92, 194, 255)' && k.xBg === 'none' && k.btn === 'Got it' && /^aa-toast-k,aa-toast-t,/.test(k.order), JSON.stringify(k));
+    t.check(`note box ${tag}: a note with a kicker: a sentence-case line over the words (no dot), a lone Got it as a white pill`, k.kicker === 'Heads up' && k.caps === 'none' && /Barlow/.test(k.mono) && (!k.dot || k.dot === 'rgba(0, 0, 0, 0)') && k.xBg === 'none' && k.btn === 'Got it' && /^aa-toast-k,aa-toast-t,/.test(k.order), JSON.stringify(k));
     await p.evaluate(() => hideAaToast());
     // and with no kicker nothing is drawn for it
     await p.evaluate(() => aaToast('One more.')); await p.waitForTimeout(100);

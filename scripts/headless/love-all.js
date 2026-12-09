@@ -52,7 +52,7 @@ async function l1(browser) {
     const { ctx, p } = await openCareer(browser, w, h);
     await p.waitForTimeout(1200);
     const shown = {};
-    for (const [name, open, body] of [['Achievements', "goTo('achievements')", '#ach-body'], ['Your moments', "goTo('moments')", '#mom-body'], ['How it works', "openSystemGuide('achievements')", '#sys-body']]) {
+    for (const [name, open, body] of [['Achievements', "goTo('achievements')", '#ach-body'], ['How it works', "openSystemGuide('achievements')", '#sys-body']]) {
       await p.evaluate(open);
       await p.waitForTimeout(700);
       const m = await p.evaluate(body => {

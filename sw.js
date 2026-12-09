@@ -758,7 +758,8 @@
 // v364: program.html and i18n-fa ?v=90 changed (2026-12-08, redesign stage 6, the Library): a search box over the tab; Workouts, Reads and Exercises tabs; one category tile per row; a save mark on every workout and a Saved row; the category page; the workout page (By Amir, four icon rows, one paragraph, Read with it, Before you start folded, When to stop); Reads as rows with the latest once; an article ends with Train it.
 // v365: program.html changed (2026-12-08, redesign stage 9, the move pictures): eleven day pictures at -v2 (dayArtFile() picks each file's version), bedrock, armour, engine and spring at -v3 with their new face boxes, and 38 Library workouts show their own picture (LIB_ART, assets/art/workouts/<id>-vN.webp; the other six keep the shelf's object).
 // v366: program.html changed (2026-12-08): the last five Library workouts show their picture (change-of-direction, first-step-speed, first-two-steps, steady-run, tennis-warm-up-routine).
-const CACHE = 'aap-v366';
+// v367: program.html, emblems.js (?v=8), sharecard.js, rally.js, splitstep.js, between-sets.js and i18n-fa ?v=91 changed (2026-12-09, redesign stage 8, everything else): sign in, the welcome half sheet, First Serve, install offer, no connection and loading in the new look; the account sheet in three groups with Sign out on a second tap; reminders as switches; daily habits, the share sheet, the unit menu, emblems and the rest games recoloured; Your moments leaves Progress.
+const CACHE = 'aap-v367';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -791,7 +792,7 @@ const SHELL = [
   // The habit engine (v195): the training app owns the habits now, so this is shell, not an extra.
   '/assets/js/habits-core.js?v=4',
   // The emblem cabinet's art (v226): the achievements, the marks and the level medals, drawn in code. By the exact URL the page asks for.
-  '/assets/js/emblems.js?v=7',
+  '/assets/js/emblems.js?v=8',
   // The face the emblems' numbers are drawn in (the training day's title uses the 900 one above).
   '/assets/fonts/BarlowCondensed-800.woff2',
   // The Farsi font, by the exact URL i18n.js asks for: a phone that never opened Farsi online has no Farsi letters offline without it.
@@ -805,7 +806,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=19',
-  '/assets/js/i18n-fa.js?v=90',
+  '/assets/js/i18n-fa.js?v=91',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

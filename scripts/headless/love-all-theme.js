@@ -8,7 +8,7 @@ const C = require('./career');
 const t = H.checker();
 
 const isDark = p => p.evaluate(() => document.body.hasAttribute('data-dark'));
-const pressed = p => p.evaluate(() => [...document.querySelectorAll('#hist-overlay .acct-seg button')].map(b => b.dataset.theme + ':' + b.getAttribute('aria-pressed')).join());
+const pressed = p => p.evaluate(() => [...document.querySelectorAll('#hist-overlay .acct-seg[aria-label="Theme"] button')].map(b => b.dataset.theme + ':' + b.getAttribute('aria-pressed')).join());
 const bg = p => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
 async function theme(browser) {
@@ -27,7 +27,7 @@ async function theme(browser) {
     t.check('B32: following the phone stores no pick', await p.evaluate(() => localStorage.getItem('dark_mode') === null));
     // The switch tells the truth while following.
     await p.click('#global-account');
-    await p.waitForSelector('#hist-overlay .acct-seg button');
+    await p.waitForSelector('#hist-overlay .acct-seg[aria-label="Theme"] button');
     t.check(`B32: the account sheet's Theme shows ${scheme} while following`, (await pressed(p)) === `light:${!want},dark:${want}`, await pressed(p));
     // A pick wins: pick the opposite of the phone.
     await p.click(`#hist-overlay .acct-seg button[data-theme="${want ? 'light' : 'dark'}"]`);

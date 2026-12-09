@@ -2,6 +2,30 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-09-first-screens",
+      "at": "2026-12-09T08:00:00Z",
+      "en": {
+        "title": "Your account is new",
+        "items": [
+          "Sign in, the welcome and your account page have a cleaner look.",
+          "Your account has three groups now: the app, help, and sign out.",
+          "Reminders are simple switches.",
+          "Your daily habits and sharing match the rest of the app."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "حساب شما تازه شد",
+        "items": [
+          "صفحهٔ ورود، خوش‌آمد و صفحهٔ حساب شما ساده‌تر شده‌اند.",
+          "حساب شما حالا سه بخش دارد: برنامه، راهنما و خروج.",
+          "یادآورها کلیدهای ساده‌ای هستند.",
+          "عادت‌های روزانه و اشتراک‌گذاری هم شبیه بقیهٔ برنامه شده‌اند."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-08-move-pictures",
       "at": "2026-12-09T02:30:00Z",
       "en": {

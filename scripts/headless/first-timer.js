@@ -148,14 +148,14 @@ const t = H.checker();
     await ctx.close();
   }
 
-  // ── 8. Welcome: a ✕, and the phone's Back closes it without leaving the page ──
+  // ── 8. Welcome (stage 8: a half sheet, no ✕): Look around first and the dim page close it, and the phone's Back closes it without leaving the page ──
   {
     const { ctx, p } = await H.openProgram(browser, { prog });
     const open = () => p.evaluate(() => { localStorage.setItem('aa_fresh_signin', '1'); localStorage.removeItem(ATHLETE_ID + '_welcomed'); maybeWelcome(); return !!document.querySelector('.wel'); });
     t.check('Welcome opens', await open());
-    t.check('Welcome has a ✕', await p.evaluate(() => !!document.querySelector('.wel .wel-x')));
-    await p.click('.wel .wel-x'); await p.waitForTimeout(300);
-    t.check('✕ closes the Welcome', await p.evaluate(() => !document.querySelector('.wel')));
+    t.check('Welcome has Look around first and no ✕', await p.evaluate(() => !!document.querySelector('.wel .wel-skip') && !document.querySelector('.wel .wel-x')));
+    await p.click('.wel .wel-skip'); await p.waitForTimeout(300);
+    t.check('Look around first closes the Welcome', await p.evaluate(() => !document.querySelector('.wel')));
     await open();
     await p.goBack().catch(() => {}); await p.waitForTimeout(500);
     const after = await p.evaluate(() => ({ wel: !!document.querySelector('.wel'), path: location.pathname }));
