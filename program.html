@@ -15371,6 +15371,9 @@ function habLoad() {
     const raw = JSON.parse(localStorage.getItem(habKeyLog()) || '{}');
     HAB_LOG = (raw && typeof raw === 'object') ? raw : {};
   } catch (e) { HAB_LOG = {}; }
+  // The free version is the app as it is (Amir, 2026-12-09: "its a copy of the current app just for free"): it opens on the habit
+  // card itself, the ring and the tiles, with the five on, not on the set-up screen a new athlete sees once.
+  if (window.IS_FREE && !HAB_CFG.onboarded) { HAB_CFG.onboarded = true; try { localStorage.setItem(habKeyCfg(), JSON.stringify(HAB_CFG)); } catch (e) {} }
   HAB_VIEW = habViewOf(HAB_LOG);
   H.bind(HAB_CFG, HAB_VIEW, HAB_UI);
   // The timeline of which habits were tracked when: stamped from the first logged day on a phone that has
@@ -15925,7 +15928,7 @@ function habTickSession(dayKey) { habTickOn('strength', dayKey); }
 // did). Only a habit that day's roster holds, as AA Proof's importLibraryDays() kept it: one the athlete does not track would add
 // XP the day's denominator never counted. True when the habit is ticked.
 function habTickOn(id, dayKey) {
-  if (!habOn() || window.IS_DEMO || !id) return false;
+  if (!habOn() || (window.IS_DEMO && !window.IS_FREE) || !id) return false;   // the free version ticks on the phone like the app
   const H = window.AAHabits, k = dayKey || H.TKEY();
   if (!H.canLog(k)) return false;                 // older than the window: the server still counts it
   if (!H.rosterOn(k).some(h => h.id === id)) return false;
@@ -28509,7 +28512,7 @@ function finishDayNow(day, card) {
   // The session habit is this app's own now (2026-10-19): tick it here, on the day it was trained, and say so.
   // It used to be ticked in AA Proof, which read the session off the server because it could not trust another
   // app's storage. One app has no such problem.
-  if (!window.IS_DEMO && !window.IS_PREVIEW) {   // nobody's habit ticked in a demo or a preview (POL-01)
+  if ((!window.IS_DEMO || window.IS_FREE) && !window.IS_PREVIEW) {   // nobody's habit ticked in a demo or a preview (POL-01); the free version is the visitor's own, on their phone
     habTickSession();                            // today: a session is finished on the day it is trained
     const tick = document.getElementById('habit-tick-' + day);
     if (tick) {

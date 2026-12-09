@@ -763,7 +763,8 @@
 // v369: program.html and i18n-fa ?v=93 changed (2026-12-09, Library Start): a Library workout starts like a training day (the black bar, sets logged on the cards, the rest sheet, the menu, the finish card) and its Done sends the sets as log with the minutes and effort through its own queue.
 // v370: program.html and i18n-fa ?v=94 changed (2026-12-09, redesign polish): the guide follows the new screens and the new Crew; Farsi for the sentences built in pieces; sentence case everywhere (187 all-caps rules and 194 wide letter-spacings gone); Share the session is a small send icon by Amir's signature; the Crew strip's cards fit their content; reminders get four time chips (08, 12, 16, 19) and Another time; the crew's week line says weeks in a row.
 // v371: program.html and i18n-fa ?v=95 changed (2026-12-09, the free version): ?client=demo is the free version, its own manifest (manifest-free.json) so a home-screen launch reopens it; a clean nameless start saved on the phone, nothing sent; Day N of 7 then Week N; one week summary with Continue with your own programme; never locked; Crew locked with no people; Inbox with the news.
-const CACHE = 'aap-v371';
+// v372: program.html changed (2026-12-09): the free version opens on the habit card itself (ring and tiles, the five on), not the set-up screen, and a finished session ticks its habit on the phone.
+const CACHE = 'aap-v372';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
