@@ -5203,7 +5203,7 @@
   /* not .note-row: that class is the exercise card's Note. It carries no figure, so the shared rule would make it a 16 px
      headline and triple the clay on Home; clay is for what asks the athlete to act (DS-01), so this row keeps the quiet size. */
   /* Progress → Your numbers (careerCardHTML()): one white card, the level and its bar on top, the four numbers 2 × 2 with the next mark and a
-     small bar each; the month's goal as a door-row-like line under it; then Your moments as paper rows (momentsHTML()). Green and grey only:
+     small bar each; the month's goal as a door-row-like line under it. Green and grey only:
      nothing here asks for anything. */
   :where(#screen-plan, #screen-achievements) .cs-card { position: relative; margin: 0 var(--g) 10px; padding: 14px 16px 16px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row); }
   :where(#screen-plan, #screen-achievements) .cs-l { display: block; font: 700 var(--fs-label)/1.2 'Space Mono', monospace; letter-spacing: 0; color: var(--green-ink); }
@@ -7372,7 +7372,7 @@
   .hm-addp svg { display: block; width: 24px; height: 24px; }
   .yd-more { display: grid; gap: 8px; margin-top: 12px; }
   .yd-slip { margin: 12px 0 0; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
-  .yd-link { padding: 4px 0; border: 0; background: none; font: 700 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .yd-link { min-height: 44px; padding: 4px 0; border: 0; background: none; font: 700 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .yd-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   #home-overview .today-start { margin: 8px var(--g) 0; padding-bottom: 16px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); }
   #home-overview .today-start .today-k { margin: 16px 16px 0; }
@@ -8448,8 +8448,7 @@
       <button class="timer-ctrl-btn btn-add" onclick="addTimerSeconds(15)" aria-label="Add 15 seconds to the rest">+15 s</button>
       <button class="timer-ctrl-btn btn-start" id="startStopBtn" onclick="closeTimer()" aria-label="I'm ready. End the rest now">I'm ready</button>
     </div>
-    <!-- Guided Mode only (showTimer() unhides it): moves on to the next set, as I'm ready does. -->
-    <button class="timer-ctrl-btn btn-close" id="timerCloseBtn" onclick="closeTimer()" hidden>Skip →</button>
+    <!-- S22: −15 s · +15 s · I'm ready, in a list and in Guided Mode alike. Guided's old Skip did what I'm ready does, so it went. -->
     <!-- The rest games: one door, and a shelf with a row per game (toggleRestGames() / openRestGame()). A game stops when the rest does. -->
     <button type="button" class="timer-play" id="timerPlayBtn" aria-expanded="false" aria-controls="timerGames" onclick="toggleRestGames()"><span class="tp-ball" aria-hidden="true"></span>Play while you rest</button>
     <div class="timer-games" id="timerGames" hidden>
@@ -11270,7 +11269,7 @@ function onbTarget(k, ctx, day, content, t, o) {
   if (ctx === 'rest') {
     const guided = typeof timerOnComplete !== 'undefined' && !!timerOnComplete;
     if (k === 'rpe') { const tl = $('timerLog'), r = tl && !tl.hidden && tl.querySelector('.tl-rpe'); return r ? { at: tl, ring: r, args: [] } : null; }
-    if (k === 'rest') { const b = guided ? $('timerCloseBtn') : $('startStopBtn'), p = q($('timerOverlay'), '.timer-paper'); return b && !b.hidden && p ? { at: p, ring: b, where: 'prepend', args: [guided], sig: guided ? 'g' : 'l', nn: !guided } : null; }
+    if (k === 'rest') { const b = $('startStopBtn'), p = q($('timerOverlay'), '.timer-paper'); return b && !b.hidden && p ? { at: p, ring: b, where: 'prepend', args: [guided], sig: guided ? 'g' : 'l', nn: !guided } : null; }
     return null;
   }
   if (ctx === 'guided') {
@@ -13079,7 +13078,7 @@ function openDayView(dayId) {
   }
   const wsA = wsActive();
   if (wsA) {   // a Library session under way holds the one place too (stage 6's Start)
-    aaToast(`You're in the middle of ${wsA.title || 'a Library workout'}. Finish it first. To end it early, tap ⋯ on its bar, then Stop here.`,
+    aaToast(`You're in the middle of ${wsA.title || 'a workout'}. Finish it first. To end it early, tap ⋯ on its bar, then Stop here.`,
       { kicker: 'One session at a time', action: 'Back to it', run: () => openWorkout(wsA.file) });
     return;
   }
@@ -14852,7 +14851,7 @@ const CEILING_HELP = `
 
 const APP_GUIDE = [
   { icon: 'compass', title: 'Getting around',
-    body: `<p>Everything lives under the tabs along the bottom:</p><ul><li><strong>Home</strong> is your week. Next up comes first: tap the play button to open it. Under it is your week in one line, like 2 of 4 this week and 4 weeks in a row, with a bar that fills as you train. If I wrote you a note for the week, it sits there as a small black bubble. Tap Got it when you have read it. Then come the other days (tap one to open it) and your habits, three to a row. Tap the + on a habit to add one. Tap the habit itself to see what counts.</li><li><strong>Progress</strong> is how it is going. At the top is the aim of this cycle, with three small numbers under it. Then the road: every cycle is a stop, and the one you are on comes first. Tap its card to open it. After that come your numbers, Getting stronger, and a few quiet rows for personal records, body weight and achievements. Each one opens its own page.</li><li><strong>Library</strong> is extra, apart from your programme. It has three tabs: Workouts, Reads and Exercises. A search box at the top finds what you want. Workouts sit in big picture tiles, one to a row. Open a workout to see what it is for, its minutes, its level and its kit. A Library workout never changes your week's plan. Two moments bring one to you: after a check-in that says you are sore, the finished session offers a day-after workout, and once every session of the week is done, Home offers a short extra. Each goes once you have opened it.</li><!--crew--><li><strong>Coach</strong> is where I talk to you: my notes in one thread, the playbook, and a black Reply on WhatsApp button at the bottom.</li></ul><p>The <strong>tray</strong> beside your initials is your <strong>Inbox</strong>. It lists what happened to you in the last 7 days, like a cheer, a reply or a like, and the notes and cycles I send you. A number on it means something is new. Tap a line to go there.</p><p><strong>Your initials</strong>, top right, open your account, in three groups. The app: language, theme, reminders and installing. <!--profile-->Help: this guide and the privacy notice. <strong>Sign out</strong> sits apart at the bottom and takes a second tap. A word with a dotted line under it, like <strong>How hard?</strong> or <strong>tempo</strong>, opens its part of this guide too.</p><p><strong>During a session</strong> the tabs hide so the workout has the screen. The black bar at the bottom is the clock, <strong>Pause</strong> and <strong>⋯</strong> (One set at a time, Ask Amir, Stop here and Reset are in there). The line along it fills as your sets get done. In a week where my note sets a limit, a row under the clock keeps that limit in view, like <strong>Max RPE 7 · 1 set fewer</strong>. That week an RPE you log over the limit turns orange. <strong>← Home</strong> takes you back, and the clock keeps running.</p><p><strong>Closing things</strong>: <strong>←</strong> at the top left takes a screen back, <strong>✕</strong> at the top right closes a video, and a sheet that slides up from the bottom closes with a swipe down, a tap above it, or <strong>Close</strong> at its top right. Your phone's Back button closes whatever is on top.</p>` },
+    body: `<p>Everything lives under the tabs along the bottom:</p><ul><li><strong>Home</strong> is your week. Next up comes first: tap the play button to open it. Under it is your week in one line, like 2 of 4 this week and 4 weeks in a row, with a bar that fills as you train. If I wrote you a note for the week, it sits there as a small black bubble. Tap Got it when you have read it. Then come the other days (tap one to open it) and your habits, three to a row. Tap the + on a habit to add one. Tap the habit itself to see what counts.</li><li><strong>Progress</strong> is how it is going. At the top is the aim of this cycle, with three small numbers under it. Then the road: every cycle is a stop, and the one you are on comes first. Tap its card to open it. After that come your numbers, Getting stronger, and a few quiet rows for personal records, body weight and achievements. Each one opens its own page.</li><li><strong>Library</strong> is extra, apart from your programme. It has three tabs: Workouts, Reads and Exercises. A search box at the top finds what you want. Workouts sit in big picture tiles, one to a row. Open a workout to see what it is for, its minutes, its level and its kit. A workout you pick yourself never changes your week's plan. Two moments bring one to you: after a check-in that says you are sore, the finished session offers a day-after workout, and once every session of the week is done, Home offers a short extra. Each goes once you have opened it.</li><!--crew--><li><strong>Coach</strong> is where I talk to you: my notes in one thread, the playbook, and a black Reply on WhatsApp button at the bottom.</li></ul><p>The <strong>tray</strong> beside your initials is your <strong>Inbox</strong>. It lists what happened to you in the last 7 days, like a cheer, a reply or a like, and the notes and cycles I send you. A number on it means something is new. Tap a line to go there.</p><p><strong>Your initials</strong>, top right, open your account, in three groups. The app: language, theme, reminders and installing. <!--profile-->Help: this guide and the privacy notice. <strong>Sign out</strong> sits apart at the bottom and takes a second tap. A word with a dotted line under it, like <strong>How hard?</strong> or <strong>tempo</strong>, opens its part of this guide too.</p><p><strong>During a session</strong> the tabs hide so the workout has the screen. The black bar at the bottom is the clock, <strong>Pause</strong> and <strong>⋯</strong> (One set at a time, Ask Amir, Stop here and Reset are in there). The line along it fills as your sets get done. In a week where my note sets a limit, a row under the clock keeps that limit in view, like <strong>Max RPE 7 · 1 set fewer</strong>. That week an RPE you log over the limit turns orange. <strong>← Home</strong> takes you back, and the clock keeps running.</p><p><strong>Closing things</strong>: <strong>←</strong> at the top left takes a screen back, <strong>✕</strong> at the top right closes a video, and a sheet that slides up from the bottom closes with a swipe down, a tap above it, or <strong>Close</strong> at its top right. Your phone's Back button closes whatever is on top.</p>` },
   { icon: 'compass', key: 'course', title: 'Your course', when: () => courseEdition(),   // course move, step 4: only the course edition has a start page
     body: `<p>Your course has a start page: what it is, the safety questions, who it is for and how to use it.</p><p>You can open it from Your course in your settings, from the button below, or from If something feels wrong at the top of every session.</p><p><button type="button" class="cs-link" onclick="event.stopPropagation(); openStartPage()">Open the start page</button></p>` },
   { icon: 'compass', key: 'serve', title: 'First Serve: your first week', when: () => firstServeWanted(),
@@ -14884,9 +14883,9 @@ const APP_GUIDE = [
   { icon: 'activity', key: 'career', title: 'Career: your level',
     body: `<p>Your level is under Your numbers on Progress. The weeks you have held in a row are on Home, under Next up. Your level counts everything you do with me: every session you finish, your daily habits and the weeks you hold. It never goes back to zero.</p><p>When a session is ready to finish, its card says what it earns. Logging every set and answering the check-in first add to it, and so does a week you hold. After <strong>Done</strong>, the green card shows what the session added and your level. It says <strong>adding it up</strong> until my side has it.</p><p>Your four numbers are in <strong>Your numbers</strong> on Progress: the weeks you've held in a row, your sessions with me, your personal bests and your comebacks, with your level under them. Reach a mark and it opens full screen.</p><p><strong>Achievements</strong> is a row under your numbers. It says how many you have and which one you're closest to. Open it and you see your cabinet. Every achievement is an emblem. In colour, you have won it. In grey, you have not, and it says what is left. <strong>Latest</strong> comes first, and <strong>New</strong> sits on what you have not seen yet. A small dot on <strong>Progress</strong> says there is something new in there. The chips under <strong>All achievements</strong> show only what you have won, or what is left, or one kind: consistency, commitment, progress or resilience. Tap an emblem to see what it asks for and how far along you are. Every ten levels you win a new level medal. When a session leaves you one step short of an achievement, its card tells you.</p><p>When I set you a job for the month, it sits at the top of Progress, in the aim of this cycle. It is something to do, not a target for your training — I tick it off when you have done it. <strong>Achievements</strong> is the last row of <strong>Your numbers</strong>, with your three newest. Tap it to open your cabinet. The short notes I send you are on the <strong>Coach</strong> tab, under <strong>Notes from Amir</strong>. A new one shows on Home until you open it.</p>` },
   { icon: 'check-circle', key: 'hold', title: 'Hold Serve: weeks in a row you trained',
-    body: `<p>A week is <strong>held</strong> when you finish every session in it. Stopping a session early still counts. Library sessions don't.</p><p>Hold weeks in a row and the weeks in a row on Home go up. The line beside it says how many sessions are left this week. Miss a week and it starts again from the next week you hold. The time between cycles never counts against you.</p><p>The weeks are your plan's own weeks, the same ones <strong>This Week</strong> counts. The number is worked out on my side, so after a week ends it can take until your next session to update.</p>` },
+    body: `<p>A week is <strong>held</strong> when you finish every session in it. Stopping a session early still counts. Workouts you pick yourself don't.</p><p>Hold weeks in a row and the weeks in a row on Home go up. The line beside it says how many sessions are left this week. Miss a week and it starts again from the next week you hold. The time between cycles never counts against you.</p><p>The weeks are your plan's own weeks, the same ones <strong>This Week</strong> counts. The number is worked out on my side, so after a week ends it can take until your next session to update.</p>` },
   { icon: 'activity', key: 'weeks', title: 'Your weeks and your own activity',   // 2026-11-21: Five Weeks (#122) and Court Log (#123), told in the guide by the What's new rule
-    body: `<p>Your weeks, on Progress, shows your cycle a week to a row, with a square for each day. A plan session is green, a Library session is mint, and a held week has a tick. Tap a day to see what you did. Tennis, padel, a match or a run never shows in your plan, so add it: tap + Add activity, choose what it was, which day (today or the last 3 days), the minutes and how hard, then tap Save. Court time is dark on your weeks, anything else grey. I see it too, and it goes to the crew as you save it, with what you played and how long, never how hard. Then tap Add a photo to put a photo or a line on it. To keep it off the crew, tap your initials, then What the crew sees, and turn off Your activity.</p>` },
+    body: `<p>Your weeks, on Progress, shows your cycle a week to a row, with a square for each day. A plan session is green, a workout you pick yourself is mint, and a held week has a tick. Tap a day to see what you did. Tennis, padel, a match or a run never shows in your plan, so add it: tap + Add activity, choose what it was, which day (today or the last 3 days), the minutes and how hard, then tap Save. Court time is dark on your weeks, anything else grey. I see it too, and it goes to the crew as you save it, with what you played and how long, never how hard. Then tap Add a photo to put a photo or a line on it. To keep it off the crew, tap your initials, then What the crew sees, and turn off Your activity.</p>` },
   { icon: 'compass', key: 'lang', title: 'Language',   // 2026-11-21: Settings → Language for every athlete
     body: `<p>The app speaks English and Farsi. Tap your initials, then Language, to switch. Everything I write for you comes in both languages, and the names of the exercises stay in English.</p>` },
   { icon: 'activity', key: 'share', title: 'Share a win',
@@ -16134,7 +16133,7 @@ function renderSystemGuide() {
                ['A retest', pr.retest_done], ['A session from the Library', pr.library_session],
                ['A week held', pr.week_held], ['Holding a week after a broken one', pr.bounce_back],
                ['A full moving week (300 Move minutes)', pr.move_week]])
-    + `<p>A week is <strong>held</strong> when you finish every session in it. Stopping a session early still counts. Library sessions do not.</p>`
+    + `<p>A week is <strong>held</strong> when you finish every session in it. Stopping a session early still counts. Workouts you pick yourself do not.</p>`
     + `<p>The weeks between cycles never count against you.</p>`
     + (pr.move_week ? `<p>A full moving week is 300 Move minutes from everything you do: your plan, the Library, your sport and your walking. It is on Your weeks, on Progress.</p>` : ''));
 
@@ -24304,7 +24303,7 @@ function fiveWeeksHTML() {
   const foot = [
     held ? `<span><i class="fw-k is-h"></i><b>${held}</b> <span>${held === 1 ? 'week held' : 'weeks held'}</span></span>` : '',
     n.plan ? `<span><i class="fw-k is-p"></i><b>${n.plan}</b> <span>${n.plan === 1 ? 'plan session' : 'plan sessions'}</span></span>` : '',
-    n.library ? `<span><i class="fw-k is-l"></i><b>${n.library}</b> <span>${n.library === 1 ? 'Library session' : 'Library sessions'}</span></span>` : '',
+    n.library ? `<span><i class="fw-k is-l"></i><b>${n.library}</b> <span>${n.library === 1 ? 'Workout' : 'Workouts'}</span></span>` : '',
     n.court ? `<span><i class="fw-k is-c"></i><b>${fwMins(m.court)}</b> <span>on court</span></span>` : '',
     n.other ? `<span><i class="fw-k is-o"></i><b>${fwMins(m.other)}</b> <span>other</span></span>` : '',
     mins ? `<span><b>${fwMins(mins)}</b> <span>trained</span></span>` : ''
@@ -24432,8 +24431,8 @@ function openFiveWeeksDay(day) {
       return `<div class="pl-row">${actIconHtml(d.kind)}<div><span class="t">${esc(fwTitle(d) || 'Activity')}</span><span class="q">${esc(q)}</span></div>${d.id ? `<span class="act-btns">${tell}<button type="button" class="act-del" onclick="deleteActivity(this, '${esc(String(d.id))}', '${day}')">Delete</button></span>` : '<span></span>'}</div>`;
     }
     const lib = k === 'library';
-    const q = [lib ? (FW_SHELF[d.shelf] ? FW_SHELF[d.shelf] + ' · Library' : 'Library session') : 'Plan session', Number(d.mins) > 0 ? Math.round(Number(d.mins)) + ' min' : '', lib ? (effort[d.effort] || '') : ''].filter(Boolean).join(' · ');   // stage156: a Library row says how hard
-    return `<div class="pl-row">${actIconHtml(lib ? 'other' : 'gym')}<div><span class="t" dir="auto">${esc(fwTitle(d) || (lib ? 'Library session' : 'Plan session'))}</span><span class="q">${esc(q)}</span></div>${d.extra ? '<span class="pl-xt">Extra</span>' : '<span></span>'}</div>`;
+    const q = [lib ? (FW_SHELF[d.shelf] ? FW_SHELF[d.shelf] + ' · Workout' : 'Workout') : 'Plan session', Number(d.mins) > 0 ? Math.round(Number(d.mins)) + ' min' : '', lib ? (effort[d.effort] || '') : ''].filter(Boolean).join(' · ');   // stage156: a Library row says how hard
+    return `<div class="pl-row">${actIconHtml(lib ? 'other' : 'gym')}<div><span class="t" dir="auto">${esc(fwTitle(d) || (lib ? 'Workout' : 'Plan session'))}</span><span class="q">${esc(q)}</span></div>${d.extra ? '<span class="pl-xt">Extra</span>' : '<span></span>'}</div>`;
   };
   ov.querySelector('.readiness-modal').innerHTML = `
     <div class="readiness-eyebrow">Your weeks</div>
@@ -31915,9 +31914,7 @@ function showTimer(secs, name, onComplete, ctx) {
   timerCtx = ctx || null;
   timerOnComplete = onComplete;
   document.getElementById('timer-exercise-name').textContent = name;
-  // I'm ready ends a list's rest; Guided keeps its Skip → under the controls (it moves on, it is not only an end).
-  const skip = document.getElementById('timerCloseBtn');
-  if (skip) skip.hidden = !onComplete;
+  // I'm ready ends the rest, and in Guided Mode it moves on to the next set (S22: no second Skip button).
   const of = document.getElementById('timerOf');
   if (of) of.textContent = 'of ' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
   paintRestHead(!!onComplete);

@@ -123,10 +123,10 @@ function step(label, L, k, ringSel, n, total, words) {
     t.check(L0 + ' effort: the ring is on the 6 to 10 keys, under the rest screen\'s log', await ringIs(p, '#timerLog .tl-rpe') && await p.evaluate(() => document.getElementById('onbHint').previousElementSibling.id === 'timerLog'));
     await p.click('#timerLog .tl-rpe-btn[data-rpe="8"]'); await wait(p, 350);
     L = await look(p);
-    step(L0 + ' rest in Guided', L, 'rest', '#timerCloseBtn', 5, 6, 'rest is timed');
-    t.check(L0 + ' rest: the ring is on Skip →, named as labelled', await ringIs(p, '#timerCloseBtn') && L.bolds.join() === 'Skip →' && /skip/i.test(L.ringText), JSON.stringify([L.bolds, L.ringText]));
+    step(L0 + ' rest in Guided', L, 'rest', '#startStopBtn', 5, 6, 'rest is timed');
+    t.check(L0 + ' rest: the ring is on Skip →, named as labelled', await ringIs(p, '#startStopBtn') && L.bolds.join() === 'Skip →' && /skip/i.test(L.ringText), JSON.stringify([L.bolds, L.ringText]));
     t.check(L0 + ' rest: the tile is under the green band, first on the paper', await p.evaluate(() => document.getElementById('onbHint').parentElement.classList.contains('timer-paper')));
-    await p.click('#timerCloseBtn'); await wait(p, 450);   // Skip →: the rest is over
+    await p.click('#startStopBtn'); await wait(p, 450);   // Skip →: the rest is over
     t.check(L0 + ' rest skipped: the rest step is done', (await stateOf(p)).rest === 1, JSON.stringify(await stateOf(p)));
     await p.click('#stepOverlay .step-exit'); await wait(p, 350);   // out of Guided: the day, the slim bar, a set logged
     L = await look(p);

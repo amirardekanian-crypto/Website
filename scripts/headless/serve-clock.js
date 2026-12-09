@@ -381,7 +381,7 @@ const view = p => p.evaluate(() => {
     v = await view(p);
     t.check('Guided: +15s keeps the cue and keeps the door away', v.latched && v.gcue === 'Knees over the middle toes' && !v.door, JSON.stringify(v));
     // Skip moves on, and the next rest starts clean
-    await p.click('#timerCloseBtn');
+    await p.click('#startStopBtn');
     await wait(p, 300);
     await p.click('#step-footer .step-primary-btn');
     await wait(p, 500);

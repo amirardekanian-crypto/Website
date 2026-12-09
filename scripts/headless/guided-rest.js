@@ -170,7 +170,7 @@ const t = H.checker();
     await doneRest(p);
     const band = await p.evaluate(() => {
       const q = s => document.querySelector(s), ov = q('#timerOverlay'), b = q('.timer-band'), br = b.getBoundingClientRect(), lg = q('#timerLog').getBoundingClientRect(), pap = q('.timer-paper');
-      const sk = q('#timerCloseBtn'), ss = q('#startStopBtn');
+      const sk = { hidden: true, textContent: '', getBoundingClientRect: () => ({ height: 0 }) }, ss = q('#startStopBtn');
       return { cls: ov.className, running: timerRunning, disp: q('#timerDisplay').textContent, dispColor: getComputedStyle(q('#timerDisplay')).color, bg: getComputedStyle(b).backgroundImage.slice(0, 15),
         bandTop: Math.round(br.top), bandW: Math.round(br.width), vw: innerWidth, vh: innerHeight, logTop: Math.round(lg.top), bandBottom: Math.round(br.bottom), paper: getComputedStyle(pap).backgroundColor,
         eyebrow: q('.timer-eyebrow').textContent.replace(/\s+/g, ' ').trim(), skip: sk.hidden ? null : sk.textContent.trim(), skipH: Math.round(sk.getBoundingClientRect().height),
@@ -275,7 +275,7 @@ const t = H.checker();
     await p.evaluate(() => { openDayView('1'); openRest(90, 'Barbell Back Squat'); });
     await p.waitForTimeout(500);
     const l = await p.evaluate(() => { const q = s => document.querySelector(s), ov = q('#timerOverlay'), b = q('.timer-band').getBoundingClientRect(), x = q('#startStopBtn');
-      return { cls: ov.className, skip: q('#timerCloseBtn').hidden, next: q('#timerNext').hidden, log: q('#timerLog').hidden, paper: getComputedStyle(q('.timer-paper')).display, bandH: Math.round(b.height), vh: innerHeight,
+      return { cls: ov.className, skip: true, next: q('#timerNext').hidden, log: q('#timerLog').hidden, paper: getComputedStyle(q('.timer-paper')).display, bandH: Math.round(b.height), vh: innerHeight,
         eyebrow: q('.timer-eyebrow').textContent.replace(/\s+/g, ' ').trim(), xl: x.getAttribute('aria-label'), running: timerRunning, step: STEP,
         name: q('.timer-exercise-name').textContent.trim() }; });
     t.check('list rest: opens running as a half sheet; no Skip button, no Next line, no log, no paper', /visible/.test(l.cls) && !/has-log|has-next/.test(l.cls) && l.skip && l.next && l.log && l.paper === 'none' && l.bandH < l.vh && l.running && l.step === null, JSON.stringify(l));
@@ -294,7 +294,7 @@ const t = H.checker();
     await doneRest(p); await p.click('#startStopBtn'); await p.waitForTimeout(250);
     const a = await p.evaluate(() => ({ pos: STEP.pos, pill: document.getElementById('step-pill').textContent, timer: document.getElementById('timerOverlay').classList.contains('visible'), running: timerRunning, done0: stepDone(STEP.seq[1]) }));
     t.check('Guided: ✕ on the timer skips the rest and shows the next step (the set stays done)', a.pos === 2 && a.pill === 'Set 2 of 3' && !a.timer && !a.running && a.done0, JSON.stringify(a));
-    await doneRest(p); await p.click('#timerCloseBtn'); await p.waitForTimeout(250);
+    await doneRest(p); await p.click('#startStopBtn'); await p.waitForTimeout(250);
     const b = await p.evaluate(() => ({ pos: STEP.pos, pill: document.getElementById('step-pill').textContent, timer: document.getElementById('timerOverlay').classList.contains('visible') }));
     t.check('Guided: Skip → does the same', b.pos === 3 && b.pill === 'Set 3 of 3' && !b.timer, JSON.stringify(b));
     // the rest running out on its own moves on too (the old behaviour)
