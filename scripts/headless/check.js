@@ -7,6 +7,7 @@
 //   node scripts/headless/check.js love-all-day   any suite by name (archive ones too)
 //   node scripts/headless/check.js --core         every core suite (rare: a big merge)
 //   node scripts/headless/check.js --list         the areas and their suites
+//   node scripts/headless/check.js lounge.js -- --only=13   arguments after -- go to the suites (one section of lounge or crew)
 //
 // Areas and the core list live in suites.json. Playwright/Chrome are found by lib.js (Amir's PC paths built in). PAR=n caps how many
 // run at once (default: a third of the CPUs, at least 2). Exit 0 = everything passed.
@@ -14,7 +15,8 @@
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os'), { spawn } = require('child_process');
 const HERE = __dirname, ROOT = path.resolve(HERE, '..', '..');
 const S = JSON.parse(fs.readFileSync(path.join(HERE, 'suites.json'), 'utf8'));
-const args = process.argv.slice(2);
+const all = process.argv.slice(2), dd = all.indexOf('--');
+const args = dd < 0 ? all : all.slice(0, dd), PASS = dd < 0 ? [] : all.slice(dd + 1);   // after --: handed to every suite (e.g. -- --only=13)
 
 if (args.includes('--list') || !args.length) {
   console.log('always: ' + S.always.join(', '));
@@ -53,7 +55,7 @@ server.listen(0, '127.0.0.1', async () => {
   const one = () => new Promise(done => {
     const name = list[next++]; if (!name) return done();
     const t = Date.now(); let log = '';
-    const c = spawn(process.execPath, [path.join(HERE, name + '.js')], { cwd: ROOT, env: Object.assign({}, process.env, { BASE }) });
+    const c = spawn(process.execPath, [path.join(HERE, name + '.js')].concat(name === 'smoke' ? [] : PASS), { cwd: ROOT, env: Object.assign({}, process.env, { BASE }) });
     c.stdout.on('data', d => { log += d; }); c.stderr.on('data', d => { log += d; });
     c.on('close', code => {
       const m = log.match(/(\d+) passed, (\d+) failed/g), last = m ? m[m.length - 1].match(/(\d+) passed, (\d+) failed/) : null;

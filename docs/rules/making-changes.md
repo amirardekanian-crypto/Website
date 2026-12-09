@@ -66,3 +66,5 @@ that would have saved time, it adds one line there in the same commit.
 - **Two top-level functions with one name: the later wins silently.** Matched Pair's `fpPick(fp)` shadowed the photo picker's
   `fpPick(file)`, so from 2026-11-24 to 2026-12-09 no athlete could add a face photo, and nothing threw. `check_ghost_calls.js`
   (pre-commit) now fails on a name declared twice.
+- Re-check ONE failing section, not the suite: `node scripts/headless/check.js lounge.js -- --only=13` (lounge and crew take
+  `--only=`); a whole-lounge rerun for one check cost 170 s on 2026-12-09.
