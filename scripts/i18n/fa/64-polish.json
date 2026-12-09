@@ -75,7 +75,10 @@
     "There is no new week to train.": "هفتهٔ تازه‌ای برای تمرین نیست.",
     "level on your average": "هم‌سطح با میانگین شما",
     "first reading": "اولین ثبت",
-    "Nothing here yet. Your numbers and your records fill in as you train.": "هنوز چیزی اینجا نیست. عددها و رکوردهای شما با تمرین کردن پر می‌شوند."
+    "Nothing here yet. Your numbers and your records fill in as you train.": "هنوز چیزی اینجا نیست. عددها و رکوردهای شما با تمرین کردن پر می‌شوند.",
+    "Noon": "ظهر",
+    "Another time": "ساعت دیگر",
+    "Pick when they arrive, between 8am and 10pm.": "ساعت رسیدنشان را انتخاب کنید، بین ۸ صبح تا ۱۰ شب."
   },
   "patterns": [
     [
@@ -97,6 +100,14 @@
     [
       "down ([\\d.]+) kg on your average",
       "{n1} کیلو پایین‌تر از میانگین شما"
+    ],
+    [
+      "Pick when they arrive, between 8am and 10pm\\. It applies to all (\\d+) of your phones\\.",
+      "ساعت رسیدنشان را انتخاب کنید، بین ۸ صبح تا ۱۰ شب. برای هر {n1} گوشی شما اعمال می‌شود."
+    ],
+    [
+      "Another time: (\\d{2}:\\d{2})\\. Tap to move it an hour",
+      "ساعت دیگر: {n1}. برای یک ساعت جلوتر رفتن بزنید"
     ]
   ]
 }

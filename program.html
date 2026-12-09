@@ -7545,6 +7545,18 @@
   .rm-sw:checked::after { transform: translateX(18px); }
   [dir="rtl"] .rm-sw:checked::after { transform: translateX(-18px); }
   .rm-sw:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .rm-hour { padding: 12px 12px 4px; }
+  .rm-hour .acct-lbl { display: block; margin: 0 4px 8px; }
+  .rm-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .rm-chip { display: grid; gap: 2px; align-content: center; justify-items: center; min-height: 56px; padding: 6px 4px; border: 1.5px solid var(--hair); border-radius: 14px; background: var(--row); color: var(--ink); cursor: pointer; }
+  .rm-chip span { font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .rm-chip b { font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; }
+  .rm-chip[aria-pressed="true"] { background: var(--btn); border-color: transparent; color: var(--act-on); }
+  .rm-chip[aria-pressed="true"] span { color: inherit; }
+  .rm-chip:focus-visible, .rm-other:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .rm-other { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 4px 0 0; padding: 0 4px; border: 0; background: none; color: var(--grey); font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; cursor: pointer; }
+  .rm-other span { text-decoration: underline; text-underline-offset: 3px; }
+  .rm-other b { font-weight: 600; color: var(--ink); }
   .rm-note { margin: 8px 4px 16px; font: 400 var(--fs-small)/1.45 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
   .rm-card + .rm-note { margin-bottom: 12px; }
   .rm-off { margin-top: 8px; text-align: center; }
@@ -22612,6 +22624,8 @@ function pushLoadMe(then) {
   _sbReady().then(sb => sb && AAPush.me(sb)).then(done, () => done(null));
 }
 
+// S52 (redesign polish, 2026-12-09): four chips for the hour, the current hour's chip selected. Any other hour (8 to 22) is "Another time" below them.
+const PUSH_HOURS = [[8, 'Morning'], [12, 'Noon'], [16, 'Afternoon'], [19, 'Evening']];
 const PUSH_KINDS = [['workout', 'Train', 'When you have not trained for a couple of days'],
                     ['habits', 'Log your habits', 'One a day, at the hour you pick'],
                     // stage86 (Amir, 2026-10-19: "everything in the crew should ring for everyone"):
@@ -22659,10 +22673,10 @@ function openPushSettings() {
     </div>` : ''}
     ${live ? `<div class="ac-card rm-card">${rows}</div>
     <p class="rm-note">What reaches you. Turn any of them off.</p>
-    <div class="ac-card"><div class="acct-theme"><span class="acct-lbl">Time of day</span>
-      <span class="acct-seg" role="group" aria-label="The hour your reminders arrive">
-        <button type="button" id="push-hour">${String(hour).padStart(2, '0')}:00</button></span></div></div>
-    <p class="rm-note">Tap the time to move it an hour, between 8am and 10pm.${me && me.phones > 1 ? ' It applies to all ' + me.phones + ' of your phones.' : ''}</p>
+    <div class="ac-card rm-hour"><span class="acct-lbl">Time of day</span>
+      <div class="rm-chips" role="group" aria-label="The hour your reminders arrive">${PUSH_HOURS.map(c => `<button type="button" class="rm-chip" data-h="${c[0]}" aria-pressed="${hour === c[0]}"><span>${c[1]}</span><b>${String(c[0]).padStart(2, '0')}:00</b></button>`).join('')}</div>
+      <button type="button" class="rm-other" id="push-hour" aria-label="Another time: ${String(hour).padStart(2, '0')}:00. Tap to move it an hour"><span>Another time</span>${PUSH_HOURS.some(c => c[0] === hour) ? '' : `<b>${String(hour).padStart(2, '0')}:00</b>`}</button></div>
+    <p class="rm-note">Pick when they arrive, between 8am and 10pm.${me && me.phones > 1 ? ' It applies to all ' + me.phones + ' of your phones.' : ''}</p>
     <div class="rm-off"><button type="button" class="hrow" id="push-off"><span class="hrow-b">
       <span class="hrow-l">Turn them all off</span></span></button>
       <p class="rm-note">Your phone keeps the permission, so you can turn them back on here.</p></div>` : ''}`;
@@ -22672,6 +22686,7 @@ function openPushSettings() {
   if (offBtn) offBtn.addEventListener('click', () => armedTap(offBtn.querySelector('.hrow-l'), 'Tap again to turn them off', () => pushTurnOff()));
   const hr = ov.querySelector('#push-hour');
   if (hr) hr.addEventListener('click', () => pushBumpHour());
+  ov.querySelectorAll('.rm-chip').forEach(c => c.addEventListener('click', () => pushSetHour(Number(c.dataset.h))));
   ov.querySelectorAll('input[data-pkind]').forEach(i =>
     i.addEventListener('change', () => pushToggleKind(i.dataset.pkind, i.checked, i)));
   ov.classList.add('visible');
@@ -22765,12 +22780,16 @@ async function pushToggleKind(kind, on, input) {
   if (me) PUSH_ME = me;
   else { if (input) input.checked = !on; aaToast('That did not save'); }
 }
-async function pushBumpHour() {
-  const h = ((PUSH_ME && PUSH_ME.hour) || 20) + 1;
+// The one write of the hour (push_set's p_hour, the same call the time button always made): a chip sets its hour, "Another time" moves it on by one.
+async function pushSetHour(h) {
   const sb = await _sbReady();
-  const me = sb ? await AAPush.set(sb, null, h > 22 ? 8 : h) : null;
+  const me = sb ? await AAPush.set(sb, null, h) : null;
   if (me) PUSH_ME = me; else aaToast('That did not save');
   openPushSettingsPage();
+}
+async function pushBumpHour() {
+  const h = ((PUSH_ME && PUSH_ME.hour) || 20) + 1;
+  return pushSetHour(h > 22 ? 8 : h);
 }
 
 // "What the crew sees" (round 7, 2026-10-25, "78 One door, one name"): this sheet used to be called Crew and the Bell and was reached by THREE rows (the initials' Profile group, a second
