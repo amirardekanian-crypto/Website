@@ -6671,7 +6671,7 @@
   :where(#screen-crew, #screen-crewboard, #screen-crewwho, #screen-crewplayer) .cr-br:first-child { border-top: 0; }
   :where(#screen-crew, #screen-crewboard, #screen-crewwho, #screen-crewplayer) .cr-br.me { margin: 0 -8px; padding: 8px; border-top: 0; border-radius: 8px; background: var(--tint); }
   :where(#screen-crew, #screen-crewboard, #screen-crewwho, #screen-crewplayer) .cr-br.me + .cr-br { border-top: 0; }
-  :where(#screen-crew, #screen-crewboard, #screen-crewwho, #screen-crewplayer) .cr-br .p { font: 900 var(--fs-lead)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; color: var(--green-ink); font-variant-numeric: tabular-nums; }
+  :where(#screen-crew, #screen-crewboard, #screen-crewwho, #screen-crewplayer) .cr-br .p { font: 700 var(--fs-small)/1 'Barlow', sans-serif; color: var(--grey); font-variant-numeric: tabular-nums; }
   :where(#screen-crew, #screen-crewboard, #screen-crewwho, #screen-crewplayer) .cr-br .n { min-width: 0; overflow-wrap: anywhere; }
   :where(#screen-crew, #screen-crewboard, #screen-crewwho, #screen-crewplayer) .cr-br .n small { margin-left: 6px; font: 600 var(--fs-label)/1 'Barlow', sans-serif; color: var(--grey); }
   :where(#screen-crew, #screen-crewboard, #screen-crewwho, #screen-crewplayer) .cr-br .x { font: 600 var(--fs-small)/1 'Barlow', sans-serif; color: var(--grey); font-variant-numeric: tabular-nums; }
@@ -6691,11 +6691,10 @@
   .cr-mv { font: 600 var(--fs-label)/1 'Barlow', sans-serif; color: var(--grey); }
   .cr-mv.up { color: var(--green-ink); }
   .cr-dots { display: flex; flex-basis: 100%; gap: 3px; }
-  .cr-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--hair); }
-  .cr-dots i.y { background: var(--fill); }
-  body[data-dark] .cr-dots i.y { background: var(--k-hab-f); }
+  .cr-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--prog-track); }
+  .cr-dots i.y { background: var(--k-cond-f); }   /* the Player Page's dots (.pl-dots): pink, in light and dark */
   .cr-dn { flex-basis: 100%; font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
-  .cr-br.p1 .cr-fl { box-shadow: 0 0 0 2px var(--clay); }
+  .cr-br.p1 .cr-fl { box-shadow: 0 0 0 2px var(--k-cond-f); }
   #screen-crewwho .cr-br .p.ini { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--tint); font: 700 var(--fs-small)/1 'Barlow', sans-serif; }
   :where(#screen-crewboard, #screen-crewwho) .cr-note { margin: 10px var(--g) 0; font: 400 var(--fs-small)/1.5 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
   /* the composer sheet (openCrewPost(), in the one sheet) */
@@ -6715,7 +6714,7 @@
   #hist-overlay .cr-add input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   #hist-overlay .cr-note { margin-top: 10px; font: 400 var(--fs-small)/1.45 'Barlow', sans-serif; color: var(--grey); }
   #hist-overlay .cr-note b { font-weight: 600; color: var(--ink); }
-  #hist-overlay .cr-go { display: block; width: 100%; min-height: 52px; margin-top: 16px; font-size: var(--fs-lead); }
+  #hist-overlay .cr-go { display: block; width: 100%; min-height: 52px; margin-top: 16px; border-radius: 26px; font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
   #hist-overlay .cr-go:disabled { opacity: .45; cursor: default; }
   #hist-overlay .cr-err { min-height: 0; margin-top: 10px; font: 600 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--clay-ink); }
   #hist-overlay .cr-err:empty { display: none; }
@@ -6724,7 +6723,6 @@
     color: var(--ink); cursor: pointer; }
   #hist-overlay .cr-sw span { flex: 1; min-width: 0; }
   #hist-overlay .cr-sw small { display: block; margin-top: 2px; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
-  #hist-overlay .cr-sw input { flex: none; width: 24px; height: 24px; accent-color: var(--fill); }
   /* The whole row is the switch (a label), and it is 52 px high; Love All L5 (2026-10-24) added the 12 px past the box on the right, so a tap beside it
      counts too. The box sits at the row's edge, with the sheet's padding beyond it, so this is an invisible extension and nothing else moves. */
   #hist-overlay .cr-sw { position: relative; }
@@ -6733,7 +6731,7 @@
   #hist-overlay .cr-sws[hidden] { display: none; }
   /* the photo, opened: full screen, dark, the whole photo, its words and likes */
   .cr-viewer { position: fixed; top: 0; bottom: 0; left: var(--app-gutter); right: var(--app-gutter); z-index: 212; display: none; flex-direction: column; gap: 12px;
-    padding: calc(env(safe-area-inset-top, 0px) + 12px) var(--g) calc(env(safe-area-inset-bottom, 0px) + 16px); background: #0B0F0D; color: #fff; overflow-y: auto; }
+    padding: calc(env(safe-area-inset-top, 0px) + 12px) var(--g) calc(env(safe-area-inset-bottom, 0px) + 16px); background: #17171C; color: #fff; overflow-y: auto; }
   .cr-viewer.visible { display: flex; }
   .cr-viewer .cr-who { color: #fff; }
   .cr-viewer .cr-nm { color: #fff; }
@@ -6828,8 +6826,8 @@
     background: var(--tint); touch-action: none; }
   #hist-overlay .fp-frame canvas { display: block; width: 100%; height: 100%; }
   #hist-overlay .fp-frame canvas[hidden] { display: none; }
-  #hist-overlay .fp-cur { position: absolute; inset: 0; display: grid; place-items: center; color: var(--green-ink);
-    font: 900 var(--fs-display)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; text-transform: uppercase; }
+  #hist-overlay .fp-cur { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink);
+    font: 700 var(--fs-display)/1 'Barlow', sans-serif; }
   #hist-overlay .fp-cur[hidden] { display: none; }
   #hist-overlay .fp-help { margin: 10px 0 0; text-align: center; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
   #hist-overlay #fp-z { display: block; width: 100%; margin: 12px 0 0; accent-color: var(--green-ink); }
@@ -7134,7 +7132,7 @@
   /* 1 the race */
   .cr-race-b { display: block; }
   .cr-race-me { display: flex; align-items: baseline; gap: 12px; margin: 0 0 4px; }
-  .cr-race-me b { font: 900 var(--fs-display)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; color: var(--k-cond-t); font-variant-numeric: tabular-nums; }
+  .cr-race-me b { font: 300 var(--fs-display)/1 'Barlow', sans-serif; color: var(--k-cond-t); font-variant-numeric: tabular-nums; }
   .cr-race-me span { font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
   .cr-race-rows { display: grid; }
   .cr-rr { display: grid; grid-template-columns: 16px 24px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 44px; text-align: start; }
@@ -7179,7 +7177,8 @@
   .cr-ot .cr-fl { grid-area: f; }
   .cr-ot .n { grid-area: n; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--ink); }
   .cr-ot .v { grid-area: v; font: 400 var(--fs-small)/1 'Barlow', sans-serif; color: var(--grey); }
-  .cr-ot .v b { font: 900 var(--fs-title)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; color: var(--k-hab-t); font-variant-numeric: tabular-nums; }
+  .cr-ot .v b { font: 300 var(--fs-title)/1 'Barlow', sans-serif; color: var(--k-hab-t); font-variant-numeric: tabular-nums; }
+  .cr-ot .v small { font: 400 var(--fs-small)/1 'Barlow', sans-serif; }
   .cr-ot.me { box-shadow: inset 0 0 0 2px var(--k-hab-f); }
   .cr-o-how { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
   .cr-o-mine, .cr-o-none { font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
@@ -7207,7 +7206,6 @@
 
   /* Crew's whole board and "what the crew sees": the same rows, one white card, the pink for you and for the place number */
   :is(#screen-crewboard, #screen-crewwho) .cr-brd { padding: 4px 16px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); }
-  :is(#screen-crewboard, #screen-crewwho) .cr-br .p { color: var(--k-cond-t); }
   :is(#screen-crewboard, #screen-crewwho) .cr-br.me { background: var(--k-cond-tint); }
   :is(#screen-crewboard, #screen-crewwho) .cr-br .x { font: 600 var(--fs-small)/1 'Barlow', sans-serif; }
   :is(#screen-crewboard, #screen-crewwho) .cr-br .n small { font: 500 var(--fs-label)/1 'Barlow', sans-serif; }
@@ -7223,7 +7221,7 @@
   .pl-tiles > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .pl-tiles .k-str { --kti: var(--k-str-tint); --kt: var(--k-str-t); } .pl-tiles .k-pow { --kti: var(--k-pow-tint); --kt: var(--k-pow-t); }
   .pl-tiles .k-cond { --kti: var(--k-cond-tint); --kt: var(--k-cond-t); } .pl-tiles .k-rec { --kti: var(--k-rec-tint); --kt: var(--k-rec-t); }
-  .pl-tiles b { display: block; font: 900 var(--fs-display)/1 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; color: var(--kt); font-variant-numeric: tabular-nums; }
+  .pl-tiles b { display: block; font: 300 var(--fs-display)/1 'Barlow', sans-serif; color: var(--kt); font-variant-numeric: tabular-nums; }
   .pl-tiles small { display: block; margin-top: 4px; font: 500 var(--fs-small)/1.25 'Barlow', sans-serif; color: var(--ink); }
   .pl-days { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px var(--g) 0; padding: 16px; border-radius: 16px; background: var(--row); box-shadow: var(--sh); }
   .pl-days h2 { margin: 0; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--ink); }
@@ -7235,6 +7233,18 @@
   .pl-cheer, .pl-cheered { min-height: 52px; margin-top: 0; border-radius: 26px; font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
   .pl-cheer { border: 0; background: var(--k-cond-f); color: var(--on-look); cursor: pointer; }
   .pl-cheered { border: 0; background: var(--k-cond-tint); color: var(--ink); }
+  /* redesign finish (2026-12-09): on the Player Page the Cheer is the screen's main action, so it is the one black block (02-build-rules §1.1); the Pick card's stays pink */
+  .pl-cta .pl-cheer { background: var(--btn); color: var(--act-on); }
+  .pl-cta { background: linear-gradient(to top, var(--paper) 55%, transparent); }
+  /* the Player Page's lists (Honours, Cheers this week, Posted this week) sit in the same white card as Player facts */
+  #crewplayer-body .pl-list { padding: 4px 16px; border-radius: 16px; background: var(--row); box-shadow: var(--sh); }
+  #crewplayer-body .pl-list > :first-child { border-top: 0; }
+  /* the level medal on a dark face: a light rim so it does not sink into it */
+  body[data-dark] .pl-lvm svg { filter: drop-shadow(0 0 1px #F1F2F5) drop-shadow(0 2px 4px rgba(0,0,0,.25)); }
+  /* the whole board and In the crew: your row is the same inset pill on both */
+  :is(#screen-crewboard, #screen-crewwho) .cr-brd > .cr-br.me { margin: 0 -8px; padding: 8px; border-radius: 10px; }
+  /* Farsi: a text chevron is not mirrored by the browser here, so the Crew's door chevrons are turned to point the reading way */
+  html.is-fa :is(.cr-br .c, .cr-th-go span, .cr-sc-more span, .pl-row .c, .pl-door span[aria-hidden], #cs-page .hrow-a) { display: inline-block; transform: scaleX(-1); }
   .pl-new { margin: 8px 0 0; font: 600 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--ink); }
   .pl-newtag { display: inline-block; margin-inline-end: 8px; padding: 3px 8px; border-radius: 99px; background: var(--k-hab-tint); color: var(--k-hab-t); font: 700 var(--fs-label)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
   @media (prefers-reduced-motion: reduce) { .cr-sdots i { transition: none; } .cr-sc-act:active, .cr-halves button.cr-half:active { transform: none; } }
@@ -19399,7 +19409,7 @@ function crewRaceCard() {
     else if (up) { const gap = Number(up.xp || 0) - xp; sub = gap > 0 ? `${crewScNum(gap)} behind ${first(up)}` : `Level with ${first(up)}`; }
   }
   const rows = board.filter(r => r && Number(r.pos) <= 3).concat(board.filter(r => r && Number(r.pos) > 3 && r.is_me)).map(r => {
-    const p = crewPersonOf(r), inner = `<i class="p">${Number(r.pos) || ''}</i>${crewFace(p, 'line')}<span class="n" dir="auto">${esc(r.is_me ? 'You' : r.who || '')}</span><span class="x">${crewScNum(r.xp)}</span>`;
+    const p = crewPersonOf(r), inner = `<i class="p">${Number(r.pos) || ''}</i>${crewFace(p, 'line')}<span class="n">${r.is_me ? 'You' : `<bdi>${esc(r.who || '')}</bdi>`}</span><span class="x">${crewScNum(r.xp)}</span>`;
     return crewDoor(p, 'cr-rr' + (r.is_me ? ' me' : ''), inner) || `<div class="cr-rr${r.is_me ? ' me' : ''}">${inner}</div>`;
   }).join('');
   const more = board.length > 3 ? `<button type="button" class="cr-bt cr-sc-more" onclick="goTo('crewboard')">The whole board <span aria-hidden="true">›</span></button>` : '';
@@ -19484,7 +19494,7 @@ function crewOpenCard() {
   const mine = board.find(r => r && r.me) || null, myVal = mine ? mine.value : (o.mine && o.mine.value);
   const tiles = board.slice(0, 4).map(r => {
     const pp = crewPersonOf(r), name = r.me ? 'You' : (r.who || 'Athlete'), cls = 'cr-ot' + (r.me ? ' me' : ''), place = Number(r.place) || '';
-    const inner = `${crewFace(pp, 'line')}<span class="v"><b>${esc(crewOpenNum(r.value))}</b>${o.unit ? ' <small>' + esc(o.unit) + '</small>' : ''}</span><span class="n" dir="auto">${esc(name)}</span>`;
+    const inner = `${crewFace(pp, 'line')}<span class="v"><b>${esc(crewOpenNum(r.value))}</b>${o.unit ? ' <small>' + esc(o.unit) + '</small>' : ''}</span><span class="n">${r.me ? 'You' : `<bdi>${esc(name)}</bdi>`}</span>`;
     return crewDoor(pp, cls, inner, `${name}, place ${place}, ${crewOpenNum(r.value)}${unit}`) || `<div class="${cls}">${inner}</div>`;
   }).join('');
   const msg = `My result for ${o.title}: `;
@@ -19782,7 +19792,7 @@ function crewBoardHTML(s) {
   }
   return board.map(r => {
     // A row that is a door wears the small › that every other door row on Crew has (round 7, 2026-10-25, "80"); a plain row (no key, under 13) has none.
-    const p = crewPersonOf(r), dr = crewCanDoor(p), cls = 'cr-br' + (r.is_me ? ' me' : '') + (dr ? ' dr' : '') + (Number(r.pos) === 1 && Number(r.xp) > 0 ? ' p1' : ''), nm = esc(r.is_me ? 'You' : r.who || '');
+    const p = crewPersonOf(r), dr = crewCanDoor(p), cls = 'cr-br' + (r.is_me ? ' me' : '') + (dr ? ' dr' : '') + (Number(r.pos) === 1 && Number(r.xp) > 0 ? ' p1' : ''), nm = r.is_me ? 'You' : `<bdi>${esc(r.who || '')}</bdi>`;
     const mv = crewMoved(s, r), arrow = mv ? `<span class="cr-mv${mv > 0 ? ' up' : ''}" aria-label="${mv > 0 ? 'up ' + mv : 'down ' + (-mv)}">${mv > 0 ? '▲' + mv : '▼' + (-mv)}</span>` : '';
     const wk = typeof r.wk === 'string' && /^[01]{7}$/.test(r.wk) ? r.wk : '';
     const sub = s === 'week' && wk
@@ -19909,7 +19919,7 @@ function renderCrewPage() {
     const crew = (BELL && Array.isArray(BELL.crew)) ? BELL.crew : [];
     const rows = crew.map(c => {
       const lv = crewLevelOf(c), p = crewPersonOf(c), cls = 'cr-br' + (c.me ? ' me' : '');
-      const inner = `${crewFace(p, 'row')}<span class="n">${esc(c.me ? 'You' : c.who || '')}</span><span class="x">${lv ? 'LV ' + lv : ''}</span>`;
+      const inner = `${crewFace(p, 'row')}<span class="n">${c.me ? 'You' : `<bdi>${esc(c.who || '')}</bdi>`}</span><span class="x">${lv ? 'LV ' + lv : ''}</span>`;
       return crewDoor(p, cls, inner) || `<div class="${cls}">${inner}</div>`;
     }).join('');
     w.innerHTML = rows
@@ -20099,7 +20109,7 @@ function plMark(p, own, kind, mk) {
 // that is not sent has no tile.
 function playerTilesHTML(p, own, mk) {
   const n = p.numbers || {}, t = [];
-  const one = (cls, v, a, b, kind) => t.push(`<div class="${cls}"><b>${Number(v) || 0}</b><small>${Number(v) === 1 ? a : b}</small>${kind === undefined ? '' : plMark(p, own, kind, mk)}</div>`);
+  const one = (cls, v, a, b, kind) => t.push(`<div class="${cls}"><b>${(Number(v) || 0).toLocaleString('en-GB')}</b><small>${Number(v) === 1 ? a : b}</small>${kind === undefined ? '' : plMark(p, own, kind, mk)}</div>`);
   const weeks = n.weeks && typeof n.weeks === 'object' ? n.weeks.now : n.weeks;
   if (n.sessions != null) one('k-str', n.sessions, 'session', 'sessions', 'session');
   if (weeks != null) one('k-pow', weeks, 'week in a row', 'weeks in a row', 'week');
@@ -20583,14 +20593,14 @@ function playerHTML(key, p, note) {
   // Their level medal on the corner of their face (the Emblem Cabinet), where the LV chip was; the chip stays until the emblem script has loaded. A level you
   // switched off for the crew still shows on YOUR page, and a line under the dates says Only you.
   const lvN = Number(p.lv) > 0 ? Number(p.lv) : 0, lvMark = lvN ? plMark(p, own, 'level', mk) : '';
-  const lv = lvN ? (cabE() ? `<span class="pl-lvm" role="img" aria-label="Level ${lvN}">${cabE().level(lvN)}</span>` : `<span class="pl-lv">LV ${lvN}</span>`) : '';
+  const lv = lvN ? (cabE() ? `<span class="pl-lvm" role="img" aria-label="Level ${lvN}">${cabE().level(lvN, { small: true })}</span>` : `<span class="pl-lv">LV ${lvN}</span>`) : '';
   const since = plSince(p.since), sport = playerSportLine(p);
   // Your own face is the door to your photo (Ring Faces): a small camera on it says so. An athlete under 13 has no photo to add.
   const faceH = crewFace({ ck: p.ck, fv: p.fv, who, me: own, amir: false }, 'xl');
   const face = own && !p.under13
     ? `<button type="button" class="cr-bt pl-fbtn" onclick="openFacePhoto()" aria-label="${crewPersonOf({ me: true }).fv != null ? 'Change your photo' : 'Add your photo'}">${faceH}<span class="pl-cam" aria-hidden="true">${CREW_CAM_SVG}</span></button>` : faceH;
   let h = `<div class="pl-id"><span class="pl-facewrap">${face}${lv}</span>
-    <h1 class="pl-name" dir="auto">${esc(who)}</h1>
+    <h1 class="pl-name"><bdi>${esc(who)}</bdi></h1>
     ${sport || since ? `<p class="pl-sub">${sport ? `<span dir="auto">${esc(sport)}</span>` : ''}${sport && since ? '<i aria-hidden="true"> · </i>' : ''}${since ? `<span>In the crew since</span> <span>${esc(since)}</span>` : ''}</p>` : ''}${lvMark ? `<p class="pl-meta pl-lvl">Level medal${lvMark}</p>` : ''}${own ? playerShareHTML() : playerNewHTML(key, p)}</div>`;
   if (note) h += `<p class="pl-quiet" role="status">${esc(note)}</p>`;
   let b = '';
@@ -20629,7 +20639,7 @@ window.playerJoin = playerJoin;
 function playerLoadingHTML(key) {
   const own = key === 'me', who = own ? (crewMe().name || '') : _playerHint;
   const say = _playerNote || (navigator.onLine === false ? 'No signal. This page shows when you are back online.' : 'Loading…');
-  return `<div class="pl-id"><span class="pl-facewrap">${crewFace({ who, me: own }, 'xl')}</span>${who ? `<h1 class="pl-name" dir="auto">${esc(who)}</h1>` : ''}</div><p class="pl-quiet" role="status">${say}</p>`;
+  return `<div class="pl-id"><span class="pl-facewrap">${crewFace({ who, me: own }, 'xl')}</span>${who ? `<h1 class="pl-name"><bdi>${esc(who)}</bdi></h1>` : ''}</div><p class="pl-quiet" role="status">${say}</p>`;
 }
 function renderPlayerPage() {
   if (!onPlayer()) return;
@@ -20984,7 +20994,7 @@ function playerActivityHTML(p, own, first) {
 function playerCheerRow(r, own) {
   const mineCk = crewMe().ck, pp = r.coach ? { amir: true, who: 'Amir' } : { ck: r.ck || null, fv: r.fv == null ? null : r.fv, who: r.who || '', me: !!(mineCk && r.ck === mineCk) };
   const q = [r.word ? `<span dir="auto">${esc(r.word)}</span>` : '', esc(crewDayWord(r.day))].filter(Boolean).join(' · ');
-  const inner = `${crewFace(pp, 'line')}<span><span class="t">${esc(r.coach ? 'Coach' : (pp.me ? 'You' : (r.who || 'Someone')))}</span><span class="q">${q}</span></span>${crewCanDoor(pp) ? '<span class="c" aria-hidden="true">›</span>' : ''}`;
+  const inner = `${crewFace(pp, 'line')}<span><span class="t">${esc(r.coach ? 'Amir' : (pp.me ? 'You' : (r.who || 'Someone')))}</span><span class="q">${q}</span></span>${crewCanDoor(pp) ? '<span class="c" aria-hidden="true">›</span>' : ''}`;
   const row = crewDoor(pp, 'pl-row pl-ch', inner) || `<div class="pl-row pl-ch">${inner}</div>`;
   // Cheer back (83, Home Crowd step 2e): on YOUR page only, a cheer from a crew member can be answered once a day, the server's own rule; gone when you already cheered them today.
   const back = !!own && !r.coach && !!r.ck && !pp.me && crewCanLike() && !crewCheeredToday(r.ck) && !inboxCheeredBack(r.ck);
@@ -23203,7 +23213,7 @@ function openCrewSettings() {
   const ov = document.getElementById('hist-overlay');
   if (!ov || !BELL) return;
   const me = crewMe(), yes = me.answer === 'yes', kinds = me.kinds || {};
-  const sw = CREW_KINDS.map(([k, w, s]) => `<label class="cr-sw"><span>${esc(w)}${s ? `<small>${esc(s)}</small>` : ''}</span><input type="checkbox" data-kind="${k}" ${(CREW_KINDS_OFF.indexOf(k) >= 0 ? kinds[k] === true : kinds[k] !== false) ? 'checked' : ''}></label>`).join('');
+  const sw = CREW_KINDS.map(([k, w, s]) => `<label class="cr-sw"><span>${esc(w)}${s ? `<small>${esc(s)}</small>` : ''}</span><input type="checkbox" class="rm-sw" data-kind="${k}" ${(CREW_KINDS_OFF.indexOf(k) >= 0 ? kinds[k] === true : kinds[k] !== false) ? 'checked' : ''}></label>`).join('');
   ov.querySelector('.readiness-modal').innerHTML = `
     <div class="readiness-eyebrow">Crew</div>
     <h2 class="readiness-title">What the crew sees</h2>
