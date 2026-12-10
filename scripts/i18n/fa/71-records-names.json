@@ -1,0 +1,14 @@
+{
+  "area": "Personal records, one name (IA-P2-3 follow-up, Amir 2026-12-10: \"fix the achievement name as well\"): the Career catalogue and coach.html now say personal record(s); each Farsi line is the twin of its old \"personal best\" key, the same Farsi (رکورد شخصی). A new part only adds; the old keys stay where they live.",
+  "exact": {
+    "15 Personal Records": "۱۵ رکورد شخصی",
+    "3 Personal Records": "۳ رکورد شخصی",
+    "75 Personal Records": "۷۵ رکورد شخصی"
+  },
+  "patterns": [
+    [
+      "(Weeks held|Sessions with Amir|Personal records|Comebacks): (\\d+(?: · \\d+)*)",
+      "{t1}: {n2}"
+    ]
+  ]
+}

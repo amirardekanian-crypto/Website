@@ -57,7 +57,7 @@ full_screen = ["milestone", "legend"]
 [feedback]
 when = "in the same moment as the tap; never waits for the network (the phone previews from the rulebook, GAME-2)"
 shows = ["what it earned: +XP, rising from the thing tapped", "where it moved them: the level bar fills and the meaning's number ticks up", "the nearest goal it touched: a badge's next tier, this week's mission or the quest step, with its new count"]
-crossing = "a tier, mission or quest step it completes gets its moment right then, at its size; one only the server can decide (a personal best, a held week, a cycle finished) shows at once marked pending and is confirmed when the server answers"
+crossing = "a tier, mission or quest step it completes gets its moment right then, at its size; one only the server can decide (a personal record, a held week, a cycle finished) shows at once marked pending and is confirmed when the server answers"
 never = "a tap that changes nothing on screen, or a number that changes without the athlete seeing it move"
 
 [feedback.habit_done]
@@ -137,8 +137,8 @@ asks_before_story = "a pre-written WhatsApp asking whether Amir may feature them
 # DRAFTS in Amir's voice (plain words, short sentences, COM-3): he rewrites them. Every Farsi line is his to write.
 
 [message.bests]
-used_for = "Record Breaker marks (personal bests 5 · 10 · 25 · 50 · 100)"
-en = "{n} personal bests now. Keep stacking them."
+used_for = "Record Breaker marks (personal records 5 · 10 · 25 · 50 · 100)"
+en = "{n} personal records now. Keep stacking them."
 fa = ""
 
 [message.comebacks]
@@ -177,7 +177,7 @@ en = "Every plan session in {month}. Full Month. Respect."
 fa = ""
 
 [message.personal_best]
-used_for = "a personal best"
+used_for = "a personal record"
 en = "Saw your {exercise}. {gain}. That's the work."
 fa = ""
 

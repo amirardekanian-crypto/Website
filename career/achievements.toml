@@ -248,10 +248,10 @@ name = "First Best"
 meaning = "progress"
 reads = "personal_best"
 test = "first"
-rule = "The first personal best."
+rule = "The first personal record."
 xp = 100
 size = "highlight"
-caption = "Your first personal best. Not the last."
+caption = "Your first personal record. Not the last."
 free = false
 origin = "new"
 
@@ -261,7 +261,7 @@ meaning = "progress"
 reads = "personal_best"
 test = "patterns_in_cycle"
 groups = { squat = ["squat"], hinge = ["hinge"], push = ["push-horizontal", "push-vertical"], pull = ["pull-horizontal", "pull-vertical"], single_leg = ["single-leg"] }
-rule = "A personal best in each main movement pattern in one cycle: squat, hinge, push, pull and single leg (the Spine's pattern field)."
+rule = "A personal record in each main movement pattern in one cycle: squat, hinge, push, pull and single leg (the Spine's pattern field)."
 xp = 400
 size = "milestone"
 caption = "Stronger everywhere, in one cycle."
@@ -294,7 +294,7 @@ reads = "personal_best"
 test = "cycle_proving"
 bests = 3
 retests = 1
-rule = "In one cycle: three personal bests, a retest beaten and every week held."
+rule = "In one cycle: three personal records, a retest beaten and every week held."
 xp = 600   # version 6 (2026-10-20): it pays now
 size = "milestone"
 caption = "Proved it on the test and in the log."
@@ -1328,48 +1328,48 @@ origin = "new"
 added_in = 11
 paid_from = "2026-10-25"
 
-# ── Personal bests ──
+# ── Personal records ──
 
 [achievement.bests_3]
-name = "3 Personal Bests"
+name = "3 Personal Records"
 meaning = "progress"
 reads = "personal_best"
 test = "total"
 at = 3
-rule = "3 personal bests."
+rule = "3 personal records."
 xp = 150
 size = "win"
-caption = "Three personal bests. You are getting better."
+caption = "Three personal records. You are getting better."
 free = false
 origin = "new"
 added_in = 11
 paid_from = "2026-10-25"
 
 [achievement.bests_15]
-name = "15 Personal Bests"
+name = "15 Personal Records"
 meaning = "progress"
 reads = "personal_best"
 test = "total"
 at = 15
-rule = "15 personal bests."
+rule = "15 personal records."
 xp = 600
 size = "milestone"
-caption = "Fifteen personal bests."
+caption = "Fifteen personal records."
 free = false
 origin = "new"
 added_in = 11
 paid_from = "2026-10-25"
 
 [achievement.bests_75]
-name = "75 Personal Bests"
+name = "75 Personal Records"
 meaning = "progress"
 reads = "personal_best"
 test = "total"
 at = 75
-rule = "75 personal bests."
+rule = "75 personal records."
 xp = 2200
 size = "legend"
-caption = "Seventy-five personal bests. Stronger, again and again."
+caption = "Seventy-five personal records. Stronger, again and again."
 free = false
 origin = "new"
 added_in = 11
@@ -2430,7 +2430,7 @@ meaning = "progress"
 reads = "personal_best"
 test = "month_count"
 at = 3
-rule = "3 personal bests in one calendar month."
+rule = "3 personal records in one calendar month."
 xp = 250
 size = "milestone"
 caption = "Three bests in one month."
@@ -2445,7 +2445,7 @@ meaning = "progress"
 reads = "personal_best"
 test = "cycles_running"
 at = 3
-rule = "A personal best in 3 cycles in a row."
+rule = "A personal record in 3 cycles in a row."
 xp = 400
 size = "milestone"
 caption = "A new best in three cycles running."

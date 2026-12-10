@@ -4232,7 +4232,7 @@ window.toggleHide = toggleHide;
 const COURT_LINES = {
   week_held: '{n} weeks in a row, every session. Keep it boring.',
   century: "{n} sessions with me. Don't stop now.",
-  bests: '{n} personal bests now. Keep stacking them.',
+  bests: '{n} personal records now. Keep stacking them.',
   comebacks: "You came back again. That's {n} times. Good.",
   first_best: 'Saw your first best on the {exercise}. Many more to come.',
   held: 'First full week. Now do it again.',
@@ -4342,7 +4342,7 @@ const courtFact = (row, kind) => (row.facts || []).find(f => f.kind === kind) ||
 // The moment in plain words.
 function courtWords(row) {
   const s = row.spec || {}, n = s.n;
-  if (row.kind === 'badge') return ({ held_weeks: `${n} weeks held in a row`, century: `${n} sessions with you`, bests: `${n} personal bests`, comebacks: `${n} comebacks` })[row.item] || s.name || row.item;
+  if (row.kind === 'badge') return ({ held_weeks: `${n} weeks held in a row`, century: `${n} sessions with you`, bests: `${n} personal records`, comebacks: `${n} comebacks` })[row.item] || s.name || row.item;
   if (row.item === 'first_best') { const f = courtFact(row, 'personal_best'); return 'First best' + (f && f.value && f.value.lift ? ' · ' + f.value.lift : ''); }
   if (row.item === 'first_cycle') { const v = (courtFact(row, 'cycle_finished') || {}).value; return v ? `First cycle done, ${v.done} of ${v.planned}` : 'First cycle done'; }
   if (row.item === 'held') return 'First full week held';
@@ -10095,7 +10095,7 @@ const BELL_ERRS = {   // the server's messages (raise exception 'crew:…') in p
   'crew:who': 'That athlete has no programme on the server, so there is nobody to tick.',
 };
 const BELL_HOW = [
-  '<b>What rings the Bell:</b> a new level, a week held (with the run), the four marks, an achievement, a personal best (the lift only, never the weight), a cycle finished, the month\'s honours, a Monthly Open result and joining the crew. One line per athlete per day, only from their latest yes, and only the kinds they have not switched off.',
+  '<b>What rings the Bell:</b> a new level, a week held (with the run), the four marks, an achievement, a personal record (the lift only, never the weight), a cycle finished, the month\'s honours, a Monthly Open result and joining the crew. One line per athlete per day, only from their latest yes, and only the kinds they have not switched off.',
   '<b>What never rings:</b> a weight, an RPE, a check-in answer, pain, body weight, a habit or a broken week. A finished session reaches the Bell only when the athlete taps Tell the crew and adds a photo.',
   '<b>Posts and photos</b> live 7 days, then the server deletes them. They are left out of the weekly backup on purpose, so a backup kept for twelve weeks never breaks that promise. Remove takes a post off every phone at once. <b>Replies</b> sit under their post and go with it at 7 days. You see the replies the crew sees. Remove on a reply takes just that reply off every phone. <b>Likes</b> and replies pay nothing (GAME-6).',
 ];
@@ -14226,7 +14226,7 @@ function demoStore() {
     { athlete_id: 'demo_ana', award_id: 'achievement:held', kind: 'achievement', item: 'held', size: 'highlight', at: ago(1), spec: { name: 'Held', caption: 'Your first held week. Every session, on your days.' }, facts: [] },
     { athlete_id: 'demo_lena', award_id: 'achievement:first_cycle', kind: 'achievement', item: 'first_cycle', size: 'milestone', at: ago(2), spec: { name: 'First Cycle', caption: 'A whole cycle, finished.' }, facts: [{ kind: 'cycle_finished', value: { cycle: 1, done: 13, planned: 12 } }] },
     { athlete_id: 'demo_mina', award_id: 'badge:held_weeks:2', kind: 'badge', item: 'held_weeks', tier: 2, size: 'highlight', at: ago(3), spec: { name: 'Hold Serve', n: 8 }, facts: [] },
-    { athlete_id: 'demo_omid', award_id: 'achievement:first_best', kind: 'achievement', item: 'first_best', size: 'highlight', at: ago(4), spec: { name: 'First Best', caption: 'Your first personal best. Not the last.' }, facts: [{ kind: 'personal_best', value: { lift: 'Goblet Squat', kg: 24 } }] },
+    { athlete_id: 'demo_omid', award_id: 'achievement:first_best', kind: 'achievement', item: 'first_best', size: 'highlight', at: ago(4), spec: { name: 'First Best', caption: 'Your first personal record. Not the last.' }, facts: [{ kind: 'personal_best', value: { lift: 'Goblet Squat', kg: 24 } }] },
     { athlete_id: 'demo_lena', award_id: 'achievement:back', kind: 'achievement', item: 'back', size: 'highlight', at: ago(30), spec: { name: 'Back on Court' }, facts: [], saw_at: ago(20), sent_at: ago(20) },
   ] };
   S.honours = { month: lastMonthKey(), frozen: false, pick: null, pick_open: true, rows: [],
