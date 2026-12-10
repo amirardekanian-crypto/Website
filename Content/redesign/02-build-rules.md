@@ -38,6 +38,10 @@ put straight in its place. Until then the sample pictures stand in.
 | Grey text | `#5F636E` | `#A9ADB8` |
 | Main action | `#17171C` with white text | `#F1F2F5` with black text |
 | Amir's voice | `#17171C` | `#2A2C35` |
+| Neutrals (2026-12-10, UI-P3-2: in the code since stage 1, now in the rules) | `--sand` `#ECEEF2` (a band, the grey pill) · `--hair` `#E6E6EC` (a hairline edge) · `--box` `#D4D6DE` (a key's or a field's edge) · `--field` `#9A9EA9` (a set box's edge) · `--ghost` `#E7E7EE` (what is not won yet) | `--sand` `#22262D` · `--hair` `#2A2C35` · `--box` `#4A4D58` · `--field` `#5A5D68` · `--ghost` `#2A2C35` |
+| Scrim | `--scrim` 50% `#0F1015`, behind every sheet, the rest timer and the welcome | the same |
+
+A dark-mode rule uses these tokens, never a raw grey (`#2A2A2A`, `#DDD` and the like were replaced on 2026-12-10).
 
 Kinds of training: each has a fill colour, a text colour for white backgrounds, a pastel tint, a text colour for dark
 backgrounds, and a header colour. The text colours were darkened on 2026-12-10 (UX-AUDIT P2-3) so each passes 4.5:1 on its own tint; the danger red is `#C42A1E`.

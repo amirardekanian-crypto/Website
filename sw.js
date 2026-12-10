@@ -788,7 +788,8 @@
 // v394: app files changed (2026-12-10): Your weeks is back on Progress, open, between Your road and Your numbers, in every state (Amir, 2026-12-10: "We used to have these, the activity of a month all in one place.
 // v395: app files changed (2026-12-10): Fewer black blocks: the week note is a white bubble, Got it, Rest, the finish card Stop here and Cheer back are grey pills, the active tab is grey; only the next thing to press stays black (UX P2-1b, UI-P1-2, UI-P2-2b).
 // v396: app files changed (2026-12-10): Every tab shows its name: 12 px labels under every icon, equal-width tabs, Crew's icon is two people instead of a bell (UX P1-2).
-const CACHE = 'aap-v396';
+// v397: app files changed (2026-12-10): One scrim token and no raw old greys in dark mode (UI-P3-2): sheets, the rest timer and the welcome share --scrim; 29 dark rules use the tokens; the neutrals and the scrim are in the build rules' §2.
+const CACHE = 'aap-v397';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

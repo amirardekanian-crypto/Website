@@ -416,7 +416,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     const wd = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'), r = ov.getBoundingClientRect(), m = ov.querySelector('.readiness-modal'), mr = m.getBoundingClientRect(), cs = getComputedStyle(ov), bar = m.querySelector('.sheet-bar');
       return { ov: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], w: innerWidth, h: innerHeight, dim: cs.backgroundColor, mw: Math.round(mr.width), centred: Math.abs((mr.left + mr.right) / 2 - innerWidth / 2) <= 2, radius: getComputedStyle(m).borderTopLeftRadius + ' ' + getComputedStyle(m).borderBottomLeftRadius,
         handle: getComputedStyle(bar, '::before').display, bar: !!bar }; });
-    t.check('1280: the dim covers the whole window, not the 520 px column', wd.ov[0] === 0 && wd.ov[1] === 0 && wd.ov[2] === wd.w && wd.ov[3] === wd.h && /rgba\(26, 26, 26/.test(wd.dim), JSON.stringify(wd));
+    t.check('1280: the dim covers the whole window, not the 520 px column', wd.ov[0] === 0 && wd.ov[1] === 0 && wd.ov[2] === wd.w && wd.ov[3] === wd.h && /rgba\(15, 16, 21, 0\.5\)/.test(wd.dim), JSON.stringify(wd));
     t.check('1280: a centred dialog with all four corners at 16 px, no handle, and the top row is there', wd.centred && wd.mw <= 520 && wd.radius === '16px 16px' && wd.handle === 'none' && wd.bar, JSON.stringify(wd));
     const r = await row(p);
     t.check('1280: Close is top right of the dialog, 44 px', r.close && r.close.gapR <= 24 && r.close.h >= 44, JSON.stringify(r.close));

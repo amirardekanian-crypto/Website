@@ -270,6 +270,7 @@
     --clay: var(--look); --clay-ink: var(--look-ink); --clay-big: var(--look-ink); --clay-fill: var(--look); --clay-on-green: #FFB870;
     --steel: #5B5BFF; --danger: #C42A1E; --on-danger: #FFFFFF; --focus: #5B5BFF;
     --on-look: #17171C;   /* ink on a --look fill (white on it is 2.0:1); the same in both modes */
+    --scrim: rgba(15,16,21,.5);   /* the ONE dimmed page behind a sheet, the rest timer and the welcome (UI-P3-2: there were two); the same in both modes */
     /* the "new version" box is a black box now (it was the clay one); --clay-deep is the ink on its white button */
     --clay-hero: #17171C; --clay-deep: #17171C;
     --tint: rgba(23,23,28,.05); --prog-track: #E7E7EE; --ph: #6B6F7A;
@@ -913,7 +914,7 @@
   .readiness-overlay {
     display: none;
     position: fixed; inset: 0; z-index: 200;
-    background: rgba(26,26,26,0.55);
+    background: var(--scrim);
     backdrop-filter: blur(2px);
     align-items: flex-end; justify-content: center;
     padding: 0;
@@ -981,7 +982,7 @@
   .session-confirm.early .confirm-text { color: var(--look-ink); }
   body[data-dark] .session-confirm.early .confirm-text,
   body[data-dark] .session-confirm.early .confirm-missing-tag { color: var(--look-ink); }
-  body[data-dark] .confirm-bar { background: #2a2a2a; }
+  body[data-dark] .confirm-bar { background: var(--sand); }
   .confirm-missing { display: none; margin-top: 10px; }
   .session-confirm.early .confirm-missing { display: block; }
   .confirm-missing-label {
@@ -1104,7 +1105,7 @@
     line-height: 1.4;
     white-space: nowrap;
   }
-  body[data-dark] .ex-summary-pill { background: #2a2a2a; color: #ddd; }
+  body[data-dark] .ex-summary-pill { background: var(--row); color: var(--ink); }
   /* Modifier pills (technique chips: 3s eccentric · 1s squeeze · glute focus ·
      max intent · holds…). Green so they stand out next to the grey stat pills,
      and they stay next to the name when the card is opened. */
@@ -1207,7 +1208,7 @@
     line-height: 1.4;
     margin-top: 3px;
   }
-  body[data-dark] .ex-setup { color: #999; }
+  body[data-dark] .ex-setup { color: var(--grey); }
 
   /* Coaching cues — green accent for "good", red accent for "bad". No icons. */
   .ex-cue {
@@ -1221,7 +1222,7 @@
     line-height: 1.5;
     color: var(--grey-dark);
   }
-  body[data-dark] .ex-cue { color: #ddd; border-top-color: rgba(255,255,255,0.08); }
+  body[data-dark] .ex-cue { color: var(--ink); border-top-color: rgba(255,255,255,0.08); }
   .ex-cue:first-of-type { border-top: none; padding-top: 4px; }
   .ex-cue::before {
     content: '';
@@ -1295,7 +1296,7 @@
     border-top: 1px solid var(--grey-card);
     transition: opacity 0.2s;
   }
-  body[data-dark] .ex-set-row { border-top-color: #2a2a2a; }
+  body[data-dark] .ex-set-row { border-top-color: var(--hair); }
   /* Sets that aren't the active one fade slightly so the eye lands on the
      current set first. The "active" set is the first one not yet marked done. */
   .ex-set-row.dim { opacity: 1; }
@@ -1326,7 +1327,7 @@
   }
   .ex-set-weight:focus { border-color: var(--yellow); }
   .ex-set-weight::placeholder { color: #bbb; }
-  body[data-dark] .ex-set-weight::placeholder { color: #555; }
+  body[data-dark] .ex-set-weight::placeholder { color: var(--ph); }
   .ex-set-rpe {
     display: flex;
     gap: 3px;
@@ -1385,7 +1386,7 @@
   .ex-set-reps::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   .ex-set-reps::placeholder { color: var(--grey-dark); opacity: 0.55; font-weight: 400; }
   .ex-set-reps:focus { border-color: var(--yellow); }
-  body[data-dark] .ex-set-reps::placeholder { color: #ddd; }
+  body[data-dark] .ex-set-reps::placeholder { color: var(--ink); }
 
   /* ── Countersign rows (2026-09-24) ── see attachSetLog()/paintSets().
      16px text in both inputs: below 16px iOS zooms the whole page on focus, which
@@ -1398,7 +1399,7 @@
   .ex-set-row.done .ex-set-weight:focus,
   .ex-set-row.done .ex-set-reps:focus { background: var(--grey-card); }
   body[data-dark] .ex-set-row.done .ex-set-reps:not(:placeholder-shown) { color: var(--clay-ink); }
-  body[data-dark] .ex-set-row.done .ex-set-reps:placeholder-shown::placeholder { color: #eee; }
+  body[data-dark] .ex-set-row.done .ex-set-reps:placeholder-shown::placeholder { color: var(--ink); }
   .ex-set-check::after { font-size: var(--fs-lead); }
   /* RPE tag: invisible until the set is ticked. */
   .ex-set-rpetag {
@@ -1452,7 +1453,7 @@
     display: grid;
     gap: 5px;
   }
-  body[data-dark] .lt-strip { background: #1e1e1e; border-color: #2a2a2a; }
+  body[data-dark] .lt-strip { background: var(--row); border-color: var(--hair); }
   .lt-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
   .lt-when {
     font-family: 'Barlow', sans-serif; font-size: var(--fs-label); letter-spacing: 0;
@@ -1468,16 +1469,16 @@
     letter-spacing: 0.2px; color: var(--grey-dark); overflow-wrap: anywhere;
   }
   .lt-big b { font-weight: 700; }
-  body[data-dark] .lt-big { color: #eee; }
+  body[data-dark] .lt-big { color: var(--ink); }
   .lt-rpe { font-family: 'Barlow', sans-serif; font-size: var(--fs-label); color: var(--grey-dark); }
-  body[data-dark] .lt-rpe { color: #ccc; }
+  body[data-dark] .lt-rpe { color: var(--grey); }
   .lt-rpe b, .lt-ghost b { color: var(--clay-ink); }
   body[data-dark] .lt-rpe b, body[data-dark] .lt-ghost b { color: var(--look-ink); }
   .lt-low { color: var(--grey-text); }
   .lt-note { font-family: 'Barlow', sans-serif; font-style: italic; font-size: var(--fs-small); color: var(--grey-text); white-space: pre-line; }
   .lt-first { grid-template-columns: auto 1fr; align-items: baseline; gap: 10px; }
   .lt-first-txt { font-family: 'Barlow', sans-serif; font-size: var(--fs-small); color: var(--grey-dark); }
-  body[data-dark] .lt-first-txt { color: #ccc; }
+  body[data-dark] .lt-first-txt { color: var(--grey); }
   .lt-ghost {
     grid-column: 2 / -1;
     font-family: 'Barlow', sans-serif; font-size: var(--fs-label); color: var(--grey-text);
@@ -1503,7 +1504,7 @@
   /* 20 px to look at, 44 px to hit (A11Y-01: WCAG 2.2 asks for 24 at least). */
   .ex-about::after { content: ''; position: absolute; inset: -12px; }
   .ex-about:hover, .ex-about:focus-visible { border-color: var(--ice); color: var(--clay-ink); outline: none; }
-  body[data-dark] .ex-about { border-color: #555; color: #aaa; }
+  body[data-dark] .ex-about { border-color: var(--box); color: var(--grey); }
 
   /* ── The working card (CARD-01/02/03, Amir 2026-09-27) — see renderExercise() ──
      Closed: the name (a clay dot for a Coach's Note), one line of numbers, the pills,
@@ -1539,7 +1540,7 @@
      second time beside it (the tempo has had four shapes: do not re-litigate it). */
   .ex-numline .t-hot { color: var(--clay-ink); font-weight: 700; }
   .nl-lab { font-weight: 400; color: var(--grey-text); }
-  body[data-dark] .ex-numline { color: #ddd; }
+  body[data-dark] .ex-numline { color: var(--ink); }
   .ex-summary { margin-top: 7px; }
   .step-ex-nums { margin: 2px 0 0; }
   .step-ex-pills { margin: 8px 0 2px; }
@@ -1572,7 +1573,7 @@
   .ex-how-body { padding: 0 12px 8px; }
   .ex-how .ex-vunit { margin-top: 2px; }
   .ex-how .ex-section-label { display: none; }
-  body[data-dark] .ex-how { background: #1e1e1e; border-color: #2a2a2a; }
+  body[data-dark] .ex-how { background: var(--row); border-color: var(--hair); }
   /* The row's words: "How to do it", then a quiet count of what it holds. On a narrow phone the count
      wraps under it rather than pushing the chevron off the row. The ▶ only with a video. */
   .ex-how-play[hidden] { display: none; }
@@ -1589,8 +1590,8 @@
     box-shadow: inset 0 0 0 1.5px currentColor; color: var(--green-ink); display: inline-flex; align-items: center; justify-content: center;
     font-family: 'Barlow', sans-serif; font-weight: 700; font-size: var(--fs-label); line-height: 1; transform: translateY(-1px); }
   .ex-how .ex-steps-slot:not(:empty) + .ex-cues-slot .ex-section-label { display: block; margin: 14px 0 4px; }
-  body[data-dark] .ex-kit { color: #999; }
-  body[data-dark] .ex-kit b, body[data-dark] .ex-steps li { color: #ddd; }
+  body[data-dark] .ex-kit { color: var(--grey); }
+  body[data-dark] .ex-kit b, body[data-dark] .ex-steps li { color: var(--ink); }
 
   /* The open card's Last time slot: the "First time" line only since 2026-10-12 (paintLastTime()). */
   .lt-slot:empty { display: none; }
@@ -1602,7 +1603,7 @@
   .ex-set-log.no-kg .ex-set-header > div:nth-child(2) { display: none; }
   .ex-set-log.no-kg .ex-set-dose { display: block; font-family: 'Barlow', sans-serif; font-weight: 600; font-size: var(--fs-body);
     color: var(--grey-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  body[data-dark] .ex-set-log.no-kg .ex-set-dose { color: #ddd; }
+  body[data-dark] .ex-set-log.no-kg .ex-set-dose { color: var(--ink); }
   .sp-purpose { font-family: 'Barlow', sans-serif; font-size: var(--fs-body); line-height: 1.45; color: var(--grey-dark); margin: 2px 0 10px; }
   body[data-dark] .sp-purpose { color: #e8e8e8; }
   .sp-sec { display: grid; gap: 6px; margin-top: 14px; }
@@ -1611,7 +1612,7 @@
     color: var(--grey-text);
   }
   .sp-court { font-family: 'Barlow', sans-serif; font-size: var(--fs-body); color: var(--grey-dark); margin: 0; }
-  body[data-dark] .sp-court { color: #ddd; }
+  body[data-dark] .sp-court { color: var(--ink); }
   /* The muscle map (stage42) — see bodyMapSvg() / bodyPartsHtml(). The body sits on the sheet itself (Amir:
      "the body should be on a light background, whatever it is in that page"): warm greys on paper,
      dark greys in dark mode. These are the drawing's base colours; the About sheet (.ax-sheet, below)
@@ -1808,11 +1809,11 @@
   .why-src.goal { background: var(--ice); color: var(--on-look); }
   .why-src.body { background: var(--yellow); color: var(--act-on); }
   .why-src.cycle { background: transparent; color: var(--clay-ink); border: 1.5px solid var(--ice); }
-  body[data-dark] .why-src { background: #2a2a2a; color: #ddd; }
+  body[data-dark] .why-src { background: var(--row); color: var(--ink); }
   body[data-dark] .why-src.goal { background: var(--look-ink); color: #fff; }
   body[data-dark] .why-src.cycle { background: transparent; color: var(--look-ink); border-color: var(--look-ink); }
   .wp-grp { display: grid; gap: 6px; border-top: 1px solid var(--grey-card); padding-top: 11px; margin-top: 12px; }
-  body[data-dark] .wp-grp { border-top-color: #2a2a2a; }
+  body[data-dark] .wp-grp { border-top-color: var(--hair); }
   .wp-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .wp-head small { font-family: 'Barlow', sans-serif; font-size: var(--fs-label); color: var(--grey-text); }
   .wp-row {
@@ -1822,7 +1823,7 @@
   .wp-row b { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: var(--fs-body); letter-spacing: 0.2px; display: flex; justify-content: space-between; gap: 8px; }
   .wp-row b small { font-family: 'Barlow', sans-serif; font-weight: 400; font-size: var(--fs-label); letter-spacing: 0; color: var(--grey-text); white-space: nowrap; }
   .wp-row span { font-family: 'Barlow', sans-serif; font-size: var(--fs-small); line-height: 1.4; color: var(--grey-text); }
-  body[data-dark] .wp-row { background: #1e1e1e; border-color: #2a2a2a; color: #eee; }
+  body[data-dark] .wp-row { background: var(--row); border-color: var(--hair); color: var(--ink); }
 
   /* .ex-1rm-* (the fields of Records → Log a max), .ceil-* and .wt-* (Personal Records and Body weight): their look is the RECORDS AND BODY
      WEIGHT IN THE CENTRE COURT LOOK block, just before CENTRE COURT. The older rules (the yellow header, the card, the dark overrides) went with it. */
@@ -2274,7 +2275,7 @@
     .note-row summary:hover { color: var(--grey-dark); background: rgba(0,0,0,0.025); }
   }
   .note-row summary:active { background: rgba(0,0,0,0.05); }
-  body[data-dark] .note-row { border-color: #333; }
+  body[data-dark] .note-row { border-color: var(--hair); }
 
   .weight-log { border-top: 1px solid var(--grey-card); padding: 9px 16px; display: flex; align-items: center; gap: 10px; }
   .weight-log label { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: var(--fs-label); letter-spacing: 0; color: var(--grey-text); white-space: nowrap; flex-shrink: 0; }
@@ -2296,10 +2297,10 @@
   /* ── Dark Mode ── */
   /* Dark mode's colours are the dark half of THE APP'S ONE COLOUR SET, at the top of this sheet. The rules below are the non-token
      dark rules: a colour that has no token. */
-  body[data-dark] .rpe-btn { border-color: #444; color: #9a9a9a; }
-  body[data-dark] .rpe-label { color: #9a9a9a; }
-  body[data-dark] .chip { background: #2a2a2a; color: #aaa; }
-  body[data-dark] .round-row { border-color: #333; color: #777; }
+  body[data-dark] .rpe-btn { border-color: var(--box); color: var(--grey); }
+  body[data-dark] .rpe-label { color: var(--grey); }
+  body[data-dark] .chip { background: var(--row); color: var(--grey); }
+  body[data-dark] .round-row { border-color: var(--hair); color: var(--grey); }
   body[data-dark] details.cues .cue.good { background: var(--tint); color: var(--ink); }
   body[data-dark] details.cues .cue.bad  { background: #2a0a0a; color: #c06060; }
 
@@ -3989,11 +3990,11 @@
   /* over: ink on the orange fill (--on-look; white on it was 1.95:1). under: ink on dark mode's light --steel (white on it was 2:1) */
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-rpetag.over { color: var(--on-look); }
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-rpetag.under { color: var(--act-on); }
-  body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe .rpe-btn { background: #2A2A2A; border-color: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--box); }
+  body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe .rpe-btn { background: var(--row); border-color: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--box); }
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe .rpe-btn.selected { background: var(--mark); color: var(--act-on); box-shadow: none; }
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe .rpe-btn.selected.over { background: var(--clay-fill); }
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe .rpe-btn.selected.under { background: var(--k-str-f); }   /* --steel is a text tint in dark */
-  body[data-dark] :where(#day-view, .step-scroll, #ws-body) .checklist-item .rpe-row .rpe-btn { background: #2A2A2A; color: var(--ink); }
+  body[data-dark] :where(#day-view, .step-scroll, #ws-body) .checklist-item .rpe-row .rpe-btn { background: var(--row); color: var(--ink); }
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .checklist-item .rpe-row .rpe-btn.selected { background: var(--mark); color: var(--act-on); }
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .rpe-label { color: var(--green-ink); }
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .note-row textarea { border-color: var(--box); }
@@ -4509,7 +4510,7 @@
      colour (--rk) with the clock in it, "Rest · of 2:30", the exercise and the set coming next; then −15 s · +15 s · I'm ready (the black one), the
      games door, and one line saying how to fold it. In Guided the paper under it holds the set log (4) and the fold line goes. The hold screen
      still draws itself from the shared .timer-* rules above. */
-  #timerOverlay { padding-top: 24px; background: rgba(15,16,21,.45); overscroll-behavior: contain; }
+  #timerOverlay { padding-top: 24px; background: var(--scrim); overscroll-behavior: contain; }
   #timerOverlay .timer-band { flex: none; display: block; margin-top: auto; padding: 0 var(--g) calc(env(safe-area-inset-bottom, 0px) + 24px); border-radius: 28px 28px 0 0;
     background: var(--row); color: var(--ink); box-shadow: 0 -12px 40px -12px rgba(0,0,0,.35); touch-action: pan-y; }
   #timerOverlay:is(.has-log, .has-next, .has-tour) .timer-band { padding-bottom: 8px; }
@@ -7576,7 +7577,7 @@
 
   /* 3. Welcome, once, after a new athlete's first sign-in: a half sheet over Home, signed by Amir. Open Day N is the one black block; Look around first closes it. */
   .wel { position: fixed; top: 0; bottom: 0; left: var(--app-gutter); right: var(--app-gutter); z-index: 200; display: flex; flex-direction: column; justify-content: flex-end;
-    background: rgba(15,16,21,.45); animation: fadeUp 0.3s ease both; }
+    background: var(--scrim); animation: fadeUp 0.3s ease both; }
   .wel-sheet { position: relative; max-height: 92%; overflow-y: auto; padding: 12px var(--g) calc(env(safe-area-inset-bottom, 0px) + 16px); border-radius: 28px 28px 0 0; background: var(--row);
     text-align: center; }
   .wel-sheet::before { content: ''; display: block; width: 40px; height: 5px; margin: 0 auto 16px; border-radius: 3px; background: var(--box); }
