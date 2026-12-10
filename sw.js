@@ -776,7 +776,8 @@
 // v382: app files changed (2026-12-10): Darker text colours on the Strength, Recovery, Conditioning and Habits tints, and on Sign out, so they pass contrast AA.
 // v383: app files changed (2026-12-10): The face card's Not now is a plain text button again, not a black one.
 // v384: app files changed (2026-12-10): Icons drawn at one stroke by size (1.75 at 19-26 px, 2 at 14-18 px) and every lone typed › drawn as the app's chevron (UI-P3-1).
-const CACHE = 'aap-v384';
+// v385: app files changed (2026-12-10): Mid-session, an exercise opens on its sets and How to do it folds to one line, open on tap; the help card says so (UX P1-4).
+const CACHE = 'aap-v385';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -824,7 +825,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=19',
-  '/assets/js/i18n-fa.js?v=97',
+  '/assets/js/i18n-fa.js?v=98',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

@@ -19,7 +19,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), { execSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
-const sh = c => execSync(c, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+const sh = c => execSync(c, { cwd: ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const say = m => console.log('ship: ' + m);
 const die = m => { console.error('ship: STOPPED: ' + m); process.exit(1); };
 

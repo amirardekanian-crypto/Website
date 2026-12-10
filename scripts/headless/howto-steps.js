@@ -270,6 +270,25 @@ const HIST_MET = H.HISTORY.map(s => Object.assign({}, s, { log: s.log.concat([{ 
     await ctx.close();
   }
 
+  // 8b. UX P1-4: a first meeting opens its How to do it before Start; after Start a card opens on its sets (How folded, one tap away),
+  // an open one the athlete chose stays, and a simple warm-up card keeps its own first-time rule
+  {
+    const { ctx, p } = await H.openProgram(browser, { prog: programme(), spine: spine(), hist: [] });
+    await p.evaluate(() => openDayView('1'));
+    await p.waitForTimeout(300);
+    const before = await how(p, 'Barbell Back Squat'), rowBefore = await how(p, 'Rowing');
+    await p.evaluate(() => beginSession('1'));
+    await H.until(p, () => document.body.classList.contains('session-on'));
+    const after = await how(p, 'Barbell Back Squat'), rowAfter = await how(p, 'Rowing');
+    await p.evaluate(() => paintAllLastTime());
+    const again = await how(p, 'Barbell Back Squat');
+    t.check('first meeting, before Start: the squat How to do it opens by itself', before && before.open === true, JSON.stringify(before && before.open));
+    t.check('after Start: the squat opens on its sets, How to do it folded', after && after.open === false && again && again.open === false, JSON.stringify({ after: after && after.open, again: again && again.open }));
+    t.check('after Start: a simple warm-up card keeps its How to do it', rowBefore.open === true && rowAfter.open === true, JSON.stringify({ rowBefore: rowBefore.open, rowAfter: rowAfter.open }));
+    t.check('Start and first meeting: no page errors', p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
   // 9. an old phone's cached Spine has no steps at all: the cards still draw, cues only
   {
     const old = spine().map(e => { const o = Object.assign({}, e); delete o.steps; return o; });
