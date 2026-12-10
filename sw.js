@@ -774,7 +774,8 @@
 // v380: app files changed (2026-12-10): Dark mode: the live set number, the made tick (set, warm-up row, circuit round) and the effort tag are drawn in ink on their light fills again (UI-P1-1).
 // v381: app files changed (2026-12-10): Getting stronger no longer shows reps next to the estimated best; it says estimate.
 // v382: app files changed (2026-12-10): Darker text colours on the Strength, Recovery, Conditioning and Habits tints, and on Sign out, so they pass contrast AA.
-const CACHE = 'aap-v382';
+// v383: app files changed (2026-12-10): The face card's Not now is a plain text button again, not a black one.
+const CACHE = 'aap-v383';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
