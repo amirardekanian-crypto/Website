@@ -40,15 +40,15 @@ put straight in its place. Until then the sample pictures stand in.
 | Amir's voice | `#17171C` | `#2A2C35` |
 
 Kinds of training: each has a fill colour, a text colour for white backgrounds, a pastel tint, a text colour for dark
-backgrounds, and a header colour.
+backgrounds, and a header colour. The text colours were darkened on 2026-12-10 (UX-AUDIT P2-3) so each passes 4.5:1 on its own tint; the danger red is `#C42A1E`.
 
 | Kind | Fill | Text on white | Tint | Text on dark | Header |
 |---|---|---|---|---|---|
-| Strength | `#7C83FF` | `#5B5BFF` | `#ECEDFF` | `#A9AEFF` | `#9EA4FF` |
+| Strength | `#7C83FF` | `#4B4BEB` | `#ECEDFF` | `#A9AEFF` | `#9EA4FF` |
 | Power & speed | `#FFA552` | `#B4460C` | `#FFF0E2` | `#FFB870` | `#FFB37A` |
-| Conditioning | `#FF7EB3` | `#D92476` | `#FFE8F2` | `#FF8FC0` | `#FF9EC4` |
-| Recovery & mobility | `#B08CFF` | `#8A4DFF` | `#F2ECFF` | `#C9A8FF` | `#C3A8FF` |
-| Habits | `#5CC2FF` | `#0B6FD0` | `#E6F5FF` | `#7CC4FF` | `#9ED8FF` |
+| Conditioning | `#FF7EB3` | `#BD1D66` | `#FFE8F2` | `#FF8FC0` | `#FF9EC4` |
+| Recovery & mobility | `#B08CFF` | `#7A3CEB` | `#F2ECFF` | `#C9A8FF` | `#C3A8FF` |
+| Habits | `#5CC2FF` | `#0A64BC` | `#E6F5FF` | `#7CC4FF` | `#9ED8FF` |
 
 - **Headers:** one colour per screen, fading straight down into the page (round 13, b). Home is orange (power's header
   colour), Progress lilac (recovery's), the Library sky (habits'), the Coach tab periwinkle (strength's), the Crew pink
