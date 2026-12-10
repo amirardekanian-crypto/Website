@@ -1,6 +1,9 @@
 {
   "area": "UX audit fixes (2026-12-10): words for the changes in docs/record/UX-AUDIT-2026-12-09.md. Formal شما register. A new part only adds; to change an old pattern, edit it where it lives.",
   "exact": {
+    "Add a note for Amir": "یادداشتی برای امیر بنویسید",
+    "optional": "اختیاری",
+    "add them": "اضافه‌شان کنید",
     "optional · 10 s": "اختیاری · ۱۰ ثانیه",
     "(the video when there is one, what you need, the steps, then the cues), then Your history on an exercise you've done before, then your sets. Before you start, How to do it opens by itself the first time you meet an exercise. Once the session is running, an exercise opens on its sets and How to do it stays one tap away. The ▶ on it means there is a video. If the video won't play on your phone, tap": "(ویدیو اگر باشد، چیزی که لازم دارید، مراحل، بعد نکته‌ها)، بعد «تاریخچهٔ تو» برای حرکتی که قبلاً انجام داده‌اید، بعد ست‌های شما. پیش از شروع، «چطور انجامش بدی» اولین باری که با یک حرکت روبه‌رو می‌شوید خودش باز می‌شود. وقتی جلسه شروع شد، هر حرکت روی ست‌هایش باز می‌شود و «چطور انجامش بدی» فقط یک ضربه فاصله دارد. ▶ یعنی ویدیو دارد. اگر ویدیو روی گوشی شما پخش نشد، زیرش بزنید",
     "Coaching cues": "نکته‌های تمرینی",
@@ -8,5 +11,8 @@
     "Where does it hurt?": "کجایتان درد می‌کند؟",
     "When the last set has its effort, the card folds into one small line of what you did, even if an earlier set has none, and the next exercise opens. Tick the next set and a set you did not rate folds into a small tag that says How hard?: tap it to rate.": "وقتی آخرین ست شدتش را گرفت، کارت حتی اگر ستی پیش از آن شدت نداشته باشد، به یک خط کوچک از کاری که کرده‌اید جمع می‌شود و حرکت بعدی باز می‌شود. ست بعدی را که تیک بزنید، ستی که شدتش را نگفته‌اید به یک برچسب کوچک «چقدر سخت بود؟» جمع می‌شود: برای ثبت شدتش روی آن بزنید."
   },
-  "patterns": []
+  "patterns": [
+    ["(\\d+) sets? (?:has|have) no weight or effort", "{n1} ست وزنه یا شدت ندارد"],
+    ["(\\d+) things? (?:is|are) still to log", "{n1} مورد هنوز ثبت نشده"]
+  ]
 }

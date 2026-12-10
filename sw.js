@@ -791,7 +791,8 @@
 // v397: app files changed (2026-12-10): One scrim token and no raw old greys in dark mode (UI-P3-2): sheets, the rest timer and the welcome share --scrim; 29 dark rules use the tokens; the neutrals and the scrim are in the build rules' §2.
 // v398: app files changed (2026-12-10): Start is held at the foot of your training day, where the session bar sits, with the tab bar out of the way; the check-in says optional · 10 s; the tour's Start tile rides above it (UX P1-1).
 // v399: app files changed (2026-12-10): In dark mode the ticks on held weeks (Your weeks) and on earned achievements show again: both drew a white tick on --fill, which is light in dark mode; they now use --act-on, the colour made for text on it (light: white 
-const CACHE = 'aap-v399';
+// v400: app files changed (2026-12-10): The finish card: Day done and the tiles, the rating, a one-line note, the gaps folded into one line, and Done held at the foot while the card is on screen, the session bar steps aside (UX P2-6).
+const CACHE = 'aap-v400';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -839,7 +840,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=20',
-  '/assets/js/i18n-fa.js?v=102',
+  '/assets/js/i18n-fa.js?v=103',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

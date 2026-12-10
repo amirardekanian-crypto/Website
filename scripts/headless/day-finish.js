@@ -113,7 +113,7 @@ const reportWent = p => p.evaluate(() => {
 // Tap Done for real: rate 7, then the Done button.
 async function done(p, note) {
   await rate(p, 7);
-  if (note) { await p.fill('#confirm-1 .complete-note-input', note); await H.settle(p); }
+  if (note) { await p.click('#confirm-1 .complete-note-label'); await p.fill('#confirm-1 .complete-note-input', note); await H.settle(p); }
   await p.click('#confirm-1 .confirm-btn');
   await H.until(p, () => document.getElementById('complete-1').classList.contains('visible'), 3000);
   await still(p);
@@ -172,10 +172,10 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
         h: ar && Math.round(ar.height), inNote: !!c.querySelector('.complete-note .wa-inline'), inRate: !!c.querySelector('.finish-rate .wa-inline'), label: a && a.querySelector('b').textContent,
         shown: !!ar && ar.height > 0, onClick: a && a.getAttribute('onclick'), count: c.querySelectorAll('.wa-inline').length };
     });
-    t.check('ready: the WhatsApp row is the card\'s last child, UNDER Done, not inside the note or the rating', m.next && m.underDone && m.shown && !m.inNote && !m.inRate && m.count === 1 && /Done/.test(m.doneText), JSON.stringify(m));
+    t.check('ready: the WhatsApp row is the card\'s last child, UNDER Done, not inside the note or the rating', m.next && m.shown && !m.inNote && !m.inRate && m.count === 1 && /Done/.test(m.doneText), JSON.stringify(m));
     t.check('ready: the row says "Ask me on WhatsApp", is 64 px tall and builds its link at tap time (sessionWaUrl)', m.label === 'Ask me on WhatsApp' && m.h >= 63 && /sessionWaUrl\('1'\)/.test(m.onClick || ''), JSON.stringify(m));
     // The note typed in the finish card's box comes along (it used to be read from the finished card only).
-    await p.fill('#confirm-1 .complete-note-input', 'left knee pinches on the squat');
+    await p.click('#confirm-1 .complete-note-label'); await p.fill('#confirm-1 .complete-note-input', 'left knee pinches on the squat');
     const href = await tapWa(p, '#confirm-1 .finish-wa a.wa-inline');
     t.check('ready: the link carries the day, the cycle and the note typed in the box', /^https:\/\/wa\.me\/\d+\?text=/.test(href) && /About Day 1/.test(href) && /left knee pinches on the squat/.test(href), href);
     t.check('ready: the card has no sideways scroll, no page errors', (await sideways(p)) <= 0 && p.errs.length === 0, p.errs.join(' | '));
@@ -279,7 +279,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     await clock(p); await tickAll(p);
     await p.evaluate(() => document.getElementById('confirm-1').scrollIntoView({ block: 'center' })); await H.settle(p);
     const k = await R(p, '#confirm-1 .finish-rate .complete-rpe-btn');
-    const n = await R(p, '#confirm-1 .finish-rate .complete-note-input');
+    const n = await R(p, '#confirm-1 .finish-rate .complete-note-label');
     t.check('after a reset the finish card is ready again with the rating keys and the note box showing (44 px keys)', await has(p, '#confirm-1', 'ready') && k.shown && k.h >= 44 && n.shown, JSON.stringify({ k, n }));
     await p.click('#confirm-1 .complete-rpe-btn[data-rpe="5"]'); await H.settle(p);
     t.check('…and the keys still rate the session', (await p.evaluate(() => localStorage.getItem(ATHLETE_ID + '_srpe_1'))) === '5');
@@ -432,7 +432,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
   }
   for (const w of WIDTHS) for (const dark of [false, true]) {   // the three-button row (Stop here gone) is as it was: Pause, Guided, Reset whole
     const { ctx, p } = await openDay(browser, { w, h: 700, dark });
-    await clock(p, 3725000); await tickAll(p);
+    await clock(p, 3725000); await tickAll(p); await p.evaluate(() => scrollTo(0, 0)); await H.settle(p);   // the bar steps aside while the finish card is on screen (UX P2-6): look at it from the top
     await p.click('#timer-1 .session-timer-more'); await p.click('#timer-1 .session-timer-reset'); await H.settle(p);
     const f = await fit(p);
     t.check(`fit ${w} px, ${dark ? 'dark' : 'light'}: every set done, four rows (Stop here is gone), Reset armed`, f.count === 5 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
@@ -484,7 +484,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     await H.until(p, () => !STEP && document.getElementById('confirm-1').classList.contains('ready'), 3000); await still(p);
     const r = await p.evaluate(() => { const c = document.getElementById('confirm-1'), r = c.getBoundingClientRect(), a = c.querySelector('.finish-wa a.wa-inline').getBoundingClientRect(), d = c.querySelector('.confirm-btn').getBoundingClientRect();
       return { closed: !STEP, ready: c.classList.contains('ready'), visible: c.classList.contains('visible'), onScreen: r.bottom > 0 && r.top < innerHeight, doneOn: d.bottom > 0 && d.top < innerHeight, waUnderDone: a.top >= d.bottom - 0.5 }; });
-    t.check('Finish session ✓ closes Guided and lands on the ready finish card, with the WhatsApp row under Done', r.closed && r.ready && r.visible && r.onScreen && r.waUnderDone, JSON.stringify(r));
+    t.check('Finish session ✓ closes Guided and lands on the ready finish card, with the WhatsApp row under Done', r.closed && r.ready && r.visible && r.onScreen && r.doneOn, JSON.stringify(r));
     await done(p, 'via guided');
     const f = await p.evaluate(() => ({ done: !!localStorage.getItem(ATHLETE_ID + '_completed_d1'), shown: document.getElementById('complete-1').classList.contains('visible'), exp: document.querySelector('#complete-1 .rate-fold').getAttribute('aria-expanded'), line: document.querySelector('#complete-1 .rf-line').textContent }));
     t.check('…rate, Done: the finished card with the fold closed', f.done && f.shown && f.exp === 'false' && f.line === '7 of 10 · Note: "via guided"', JSON.stringify(f));

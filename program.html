@@ -198,7 +198,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=102"></script>
+<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=103"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -4142,6 +4142,23 @@
     background: var(--grey); -webkit-mask: var(--chev) center / 12px no-repeat; mask: var(--chev) center / 12px no-repeat; }
   :where(#day-view, #screen-workout) .cf-miss-nm { font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
   :where(#day-view, #screen-workout) .cf-miss-what { font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--clay-ink); }
+  /* THE FINISH CARD, pick A (UX P2-6, Amir 2026-12-10): Day done and the tiles, the rating, a one-line note, the gaps folded into one line, and Done held at the foot of the screen where
+     the session bar was (the bar and a Start not yet taken step aside while the card is ready). The unfinished list opens under its line. */
+  #day-view .complete-note { margin-top: 12px; }
+  #day-view .complete-note-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 0; border: 0; border-top: 1px solid var(--hair); background: none; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; text-align: start; cursor: pointer; }
+  #day-view .complete-note-label .cn-opt { color: var(--grey); font-weight: 500; font-size: var(--fs-small); }
+  #day-view .complete-note:not(.is-open) .complete-note-input { display: none; }
+  #day-view .complete-note.is-open .complete-note-label .cn-opt { display: none; }
+  :where(#day-view, #screen-workout) .cf-miss-k { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 0; border: 0; border-top: 1px solid var(--hair); background: none; font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--clay-ink); text-align: start; cursor: pointer; }
+  :where(#day-view, #screen-workout) .cf-miss-go { flex: none; color: var(--grey); font-weight: 500; font-size: var(--fs-small); }
+  :where(#day-view, #screen-workout) .cf-miss:not(.is-open) .cf-miss-list { display: none; }
+  #day-view .session-confirm.ready[data-inview="1"] .confirm-foot { position: fixed; z-index: 45; left: calc(var(--app-gutter, 0px) + 12px); right: calc(var(--app-gutter, 0px) + 12px); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); flex-direction: row-reverse; align-items: center; gap: 8px; padding: 0; margin: 0; }
+  #day-view .session-confirm.ready .confirm-btn { flex: 1 1 0; min-height: 58px; border-radius: 999px; box-shadow: 0 10px 30px -10px rgba(0,0,0,.5); }
+  #day-view .session-confirm.ready .confirm-back:not([hidden]) { flex: none; min-height: 58px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--sand); color: var(--ink); font: 600 var(--fs-body)/1 'Barlow', sans-serif; }
+  #day-view .session-confirm.ready[data-inview="1"] { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  #day-view .session-confirm.ready.visible { animation: none; }   /* an animation fill keeps a transform on the card, and a fixed Done inside it would ride the card, not the screen */
+  #day-view .session-confirm.ready .confirm-norpe { padding-top: 0; }
+  #day-view .day-content:has(.session-confirm.ready[data-inview="1"]) .session-timer:not(.finished) { display: none; }
   :where(#day-view, #screen-workout) .cf-norpe { display: block; min-height: 44px; margin-top: 0; padding: 0; border: 0; background: none; color: var(--clay-ink);
     font: inherit; font-size: var(--fs-body); font-weight: 600; text-align: left; cursor: pointer; }
   /* What the session earns (Career Mode phase 2, paintConfirmEarn()): the XP in Barlow Condensed, what makes it up in grey, what only the
@@ -13463,7 +13480,6 @@ function renderHome() {
         <div class="confirm-bar" aria-hidden="true"><i></i></div>
         <div class="confirm-missing"></div>
       </div>
-      <div class="confirm-norpe"></div>
       <!-- Career Mode (phase 2): what this session earns, before Done (paintConfirmEarn(); empty until the XP switch is on) -->
       <div class="confirm-earn" aria-live="polite"></div>
       <div class="finish-rate">
@@ -13476,11 +13492,12 @@ function renderHome() {
           </div>
           <div class="complete-rpe-hint"><span>1 = very easy</span><span>10 = maximum effort</span></div>
         </div>
-        <div class="complete-note">
-          <div class="complete-note-label">Anything for Amir?</div>
+        <div class="complete-note${savedNote ? ' is-open' : ''}">
+          <button type="button" class="complete-note-label" onclick="openNoteBox(this)"><span>Add a note for Amir</span><span class="cn-opt">optional</span></button>
           <textarea class="complete-note-input" dir="auto" data-key="${noteKey}" placeholder="How it went, anything that felt off…">${esc(savedNote)}</textarea>
         </div>
       </div>
+      <div class="confirm-norpe"></div>
       <div class="finish-hint" aria-live="polite"></div>
       <div class="confirm-foot">
         <button type="button" class="confirm-btn" onclick="finishTap('${day.id}', this)">Stop here</button>
@@ -27389,9 +27406,17 @@ function getDayCompletion(day) {
 //   - ready (every set done): "All done with Day X", the rating, the note and Done
 //   - early (two taps on Finish early): the same, plus the list of what is not done
 // Also stores done/total on the card's dataset.
+// While the finish card is on screen (160 px of it or more) the session bar steps aside and Done is held at the foot (data-inview, read by the CSS; UX P2-6).
+function watchFinishCard(card) {
+  if (card._fio || card.id === 'confirm-ws') return;
+  if (!('IntersectionObserver' in window)) return;
+  card._fio = new IntersectionObserver(es => { card.dataset.inview = es[es.length - 1].isIntersecting ? '1' : '0'; }, { rootMargin: '0px 0px -160px 0px' });
+  card._fio.observe(card);
+}
 function refreshConfirmCard(day, status) {
   const card = document.getElementById('confirm-' + day);
   if (!card) return;
+  watchFinishCard(card);
   status = status || getDayCompletion(day);
   const { done, total, missing } = status;
   const isFull = total > 0 && done === total;
@@ -27425,9 +27450,12 @@ function refreshConfirmCard(day, status) {
   const nrEl = card.querySelector('.confirm-norpe');
   if (nrEl) {
     const ms = ready ? missingToLog(day) : [], d = esc(String(day));
-    const h = ms.length ? `<div class="cf-miss"><div class="cf-miss-k">Still to log</div>${ms.map((m, k) =>
+    const we = ms.reduce((a, m) => a + (m.we || 0), 0), oth = ms.reduce((a, m) => a + (m.oth || 0), 0), tot = we + oth, open = card.dataset.missOpen === '1';
+    const sum = oth === 0 ? (we + (we === 1 ? ' set has' : ' sets have') + ' no weight or effort') : (tot + (tot === 1 ? ' thing is' : ' things are') + ' still to log');
+    // ONE line (UX P2-6, Amir 2026-12-10: pick A): the gaps fold under it; a tap opens today's Still to log list, and it stays open while the list is repaired.
+    const h = ms.length ? `<div class="cf-miss${open ? ' is-open' : ''}"><button type="button" class="cf-miss-k" aria-expanded="${open}" onclick="toggleMiss('${d}')"><span>${sum}</span><span class="cf-miss-go">add them</span></button><div class="cf-miss-list">${ms.map((m, k) =>
       `<button type="button" class="cf-miss-row" onclick="goMissing('${d}', ${k})"><span class="cf-miss-nm">${esc(m.name)}</span>${
-        m.lines.map(l => `<span class="cf-miss-what">${esc(l)}</span>`).join('')}</button>`).join('')}</div>` : '';
+        m.lines.map(l => `<span class="cf-miss-what">${esc(l)}</span>`).join('')}</button>`).join('')}</div></div>` : '';
     if (nrEl.dataset.h !== h) { nrEl.innerHTML = h; nrEl.dataset.h = h; }
   }
   const btn = card.querySelector('.confirm-btn');
@@ -27482,17 +27510,19 @@ function missingToLog(day) {
     const nameEl = card.querySelector('.item-name');
     if (!nameEl) return;
     const name = nameEl.textContent.trim(), lines = [];
-    let set = null;
+    let set = null, we = 0, oth = 0;
     if (card.classList.contains('round-group')) {
       const t = roundTicks(card), n = t.length;
       const notT = t.map((x, i) => x ? -1 : i).filter(i => i >= 0);
+      oth += notT.length;
       if (notT.length) lines.push(n === 1 ? 'Not ticked' : cap(nthList('round', notT)) + ' not ticked');
       if (card.dataset.logRpe !== '0') {
         const noR = t.map((x, i) => x && !rpeOn(day, circuitRpeKey(name, i + 1)) ? i : -1).filter(i => i >= 0);
+        we += noR.length;
         if (noR.length) lines.push('No effort on ' + (n === 1 ? 'it' : nthList('round', noR)));
       }
     } else if (!card.querySelector('.ex-log')) {
-      if (!card.classList.contains('checked')) lines.push('Not ticked');
+      if (!card.classList.contains('checked')) { lines.push('Not ticked'); oth += 1; }
     } else {
       const total = parseInt(card.dataset.sets, 10) || 1;
       const log = loadSetLog(logNameOf(card), total, day), need = setsAskedOf(card, total);
@@ -27500,13 +27530,14 @@ function missingToLog(day) {
       const notT = pick((s, i) => i < need && !s.d);
       const noW = kgWanted(card) ? pick(s => s.d && !String(s.w || '').trim()) : [];
       const noR = card.dataset.target ? pick(s => s.d && !s.r) : [];
+      oth += notT.length; we += new Set(noW.concat(noR)).size;
       if (notT.length) lines.push(cap(nthList('set', notT)) + ' not ticked');
       if (noW.length) lines.push('No weight on ' + nthList('set', noW));
       if (noR.length) lines.push('No effort on ' + nthList('set', noR));
       const first = notT.concat(noW, noR);
       set = first.length ? Math.min.apply(null, first) : null;
     }
-    if (lines.length) out.push({ card, name, lines, set });
+    if (lines.length) out.push({ card, name, lines, set, we, oth });
   });
   return out;
 }
@@ -27520,6 +27551,23 @@ function goMissing(day, k) {
   c.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 window.goMissing = goMissing;
+// The one folded line on the finish card: a tap shows or hides the list under it.
+function toggleMiss(day) {
+  const c = document.getElementById('confirm-' + day);
+  if (!c) return;
+  c.dataset.missOpen = c.dataset.missOpen === '1' ? '0' : '1';
+  refreshConfirmCard(day);
+}
+window.toggleMiss = toggleMiss;
+// "Add a note for Amir": one line, and a tap opens the box.
+function openNoteBox(btn) {
+  const w = btn.closest('.complete-note');
+  if (!w) return;
+  w.classList.add('is-open');
+  const ta = w.querySelector('.complete-note-input');
+  if (ta) ta.focus();
+}
+window.openNoteBox = openNoteBox;
 // A set, a weight or a rating saved: the list follows, but only while the card is asking for the rating.
 function missRefresh(day) {
   if (isLoading || day == null || day === '') return;
@@ -27716,6 +27764,7 @@ function foldWhenDone(card, openStrips) {
 // Done wins when both cannot be. Moved instantly to measure, then smoothly to where it ended (no jump). Without the line it is the plain centring.
 function scrollFinishCard(card) {
   if (!card) return;
+  if (card.id !== 'confirm-ws') { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }   // Done is held at the foot of the screen (UX P2-6): the card comes in from its top, the picture, the tiles and the rating
   const y0 = window.scrollY;
   if (!card.querySelector('.cf-moves') && card.getBoundingClientRect().height <= window.innerHeight - 16) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }   // a card taller than the phone (the picture, the tiles, Still to log) slides too: Done wins
   let y1 = y0;
