@@ -140,15 +140,16 @@ const COVER = `(() => {
       look: [c.backgroundColor, c.borderTopWidth, c.borderTopLeftRadius, c.minHeight, c.display].join('|'), icon: !!d.querySelector('.hrow-ic svg'), arrow: d.querySelector('.hrow-a').textContent }; });
     // Named after the form it opens, with the prompt on the QUIET line (Amir, 2026-10-19). It was "Tested a lift?" over a louder
     // "+ Log a max" — a question titling the action — because the prose sat in the figure's slot (.hrow-v, 18 px bold), not .hrow-q.
-    t.check('the hand-entry door: "Log a max" over the quiet prompt, never in the figure\'s slot, an icon and a ›, white, a 1 px edge, 12 px corners, 64 px', !!door && door.label === 'Log a max' && door.line === 'Tested one in the gym? Add it here.' && door.quiet && door.onclick === 'openCeilingAdd()' && door.icon && door.arrow === '›'
-      && /^rgb\(255, 255, 255\)\|\dpx\|(12|24)px\|64px\|flex$/.test(door.look), JSON.stringify(door));
+    t.check('the hand-entry door: "Log a max" over the quiet prompt, never in the figure\'s slot, an icon and a ›, white, a 1 px edge, 20 px corners (UI-P3-3), 64 px', !!door && door.label === 'Log a max' && door.line === 'Tested one in the gym? Add it here.' && door.quiet && door.onclick === 'openCeilingAdd()' && door.icon && door.arrow === '›'
+      && /^rgb\(255, 255, 255\)\|\dpx\|20px\|64px\|flex$/.test(door.look), JSON.stringify(door));
     const doorLook = await p.evaluate(() => { const h = document.querySelector('#ceil-body .hrow'), c = getComputedStyle(h); return [c.backgroundColor, c.borderTopLeftRadius].join('|'); });
     await p.evaluate("goTo('plan')"); await settle(p);
     // On Progress the Records row is one row of the Your body card since 2026-10-20, so the card is what carries that look: the
     // white box, the 1 px edge and the 12 px corners. The row inside it keeps the height and adds nothing of its own.
     const progLook = await p.evaluate(() => { const card = document.getElementById('body-card'), c = getComputedStyle(card);
       return [c.backgroundColor, c.borderTopLeftRadius].join('|'); });
-    t.check('the door row here is the look the Your body card carries on Progress', doorLook === progLook, doorLook + ' vs ' + progLook);
+    // UI-P3-3 (2026-12-10): every door is 20 px; the card keeps its own corners, so only the white is shared.
+    t.check('the door row here is white as the Your body card on Progress, with the one door radius, 20', doorLook.split('|')[0] === progLook.split('|')[0] && doorLook.split('|')[1] === '20px', doorLook + ' vs ' + progLook);
     await p.evaluate("goTo('ceiling')"); await settle(p);
     // How this works: ONE fold row, closed, opens and closes, the same text
     const hw = await p.evaluate(() => ({ n: document.querySelectorAll('#ceil-body details.ceil-help').length, open: document.querySelector('.ceil-help').open, label: document.querySelector('.ceil-help summary').textContent.trim(),

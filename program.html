@@ -2590,7 +2590,7 @@
 
   /* 3. Door rows (Home's and Progress's .hrow recipe): + Log a max, and Add your weight when there is no body weight yet. */
   :where(#screen-ceiling) .hrow { display: flex; align-items: center; gap: 14px; width: calc(100% - 2 * var(--g)); min-height: 64px; margin: 22px var(--g) 0;
-    padding: 12px 14px 12px 16px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row); color: var(--ink); cursor: pointer; text-align: left; }
+    padding: 12px 14px 12px 16px; border: 1px solid var(--hair); border-radius: 20px; background: var(--row); color: var(--ink); cursor: pointer; text-align: left; }
   :where(#screen-ceiling) .hrow:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   :where(#screen-ceiling) .hrow-ic { flex: none; display: inline-flex; width: 22px; height: 22px; color: var(--green-ink); }
   :where(#screen-ceiling) .hrow-ic svg { width: 22px; height: 22px; }
@@ -2819,7 +2819,7 @@
 
   /* Door rows (Home's and Progress's .hrow recipe): white, rounded 12, a 1 px edge, a 22 px green line icon, the label in Space Mono over the
      value, a grey ›. Account's three doors and History's way to Personal Records. */
-  :where(#hist-overlay) .hrow { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; margin: 0; padding: 12px 14px 12px 16px; border: 1px solid var(--hair); border-radius: 12px;
+  :where(#hist-overlay) .hrow { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; margin: 0; padding: 12px 14px 12px 16px; border: 1px solid var(--hair); border-radius: 20px;
     background: var(--row); color: var(--ink); cursor: pointer; text-align: left; text-decoration: none; }
   :where(#hist-overlay) .hrow:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   :where(#hist-overlay) .hrow:active { background: var(--tint); }
@@ -3582,7 +3582,7 @@
      row (P50): Note on the left, Rest ⏱ with its time on the right. Not sticky. An open Note's box spans the row under it. */
   :where(#day-view, .step-scroll, #ws-body) .ex-detail { padding: 0; border-top: 0; background: none; }
   :where(#day-view, .step-scroll, #ws-body) .checklist-item:is(:not(.collapsed), .closing) > .ex-detail { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
-    padding: 0 var(--g) 18px; border-top: 0; background: none; }
+    padding: 0 var(--g) 16px; border-top: 0; background: none; }
   :where(#day-view, .step-scroll, #ws-body) .checklist-item:is(:not(.collapsed), .closing):not(.is-prep) > .ex-detail { border-bottom: 1px solid var(--hair); }
   :where(#day-view, .step-scroll, #ws-body) .checklist-item:is(:not(.collapsed), .closing) > .ex-detail > *,
   :where(#day-view, .step-scroll, #ws-body) .checklist-item:is(:not(.collapsed), .closing) > .ex-detail > .ex-log > * { grid-column: 1 / -1; }
@@ -4932,7 +4932,7 @@
     font: 900 var(--fs-display)/1 'Barlow Condensed', sans-serif; color: var(--clay); }
   #ar-body .ar-callout .ar-cl { font-weight: 700; color: var(--ink); }
   #ar-body .hrow { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; margin: 18px 0 6px; padding: 12px 14px 12px 16px; border: 1px solid var(--hair);
-    border-radius: 12px; background: var(--row); color: var(--ink); cursor: pointer; text-align: left; }
+    border-radius: 20px; background: var(--row); color: var(--ink); cursor: pointer; text-align: left; }
   #ar-body .hrow:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   #ar-body .hrow-ic { flex: none; display: inline-flex; width: 22px; height: 22px; color: var(--green-ink); }
   #ar-body .hrow-ic svg { width: 22px; height: 22px; }
@@ -5557,7 +5557,7 @@
   /* 6. The door rows: the About sheet's "Your history" row. White, rounded 12, a 1 px edge, a 22 px green line icon, a green Space
      Mono label over one line, a grey ›. One look with or without data (.quiet only changes the words). No dark fill, no dashes. */
   :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements) .hrow { display: flex; align-items: center; gap: 14px; width: calc(100% - 2 * var(--g)); min-height: 64px; margin: 0 var(--g) 10px;
-    padding: 12px 14px 12px 16px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row); color: var(--ink); cursor: pointer; text-align: left; }
+    padding: 12px 14px 12px 16px; border: 1px solid var(--hair); border-radius: 20px; background: var(--row); color: var(--ink); cursor: pointer; text-align: left; }
   :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements) .hrow:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements) .hrow-ic { flex: none; display: inline-flex; width: 22px; height: 22px; color: var(--green-ink); }
   :where(#home-overview, #screen-plan, #screen-habits, #screen-achievements) .hrow-ic svg { width: 22px; height: 22px; }
@@ -7272,7 +7272,7 @@
   :where(#day-view) .complete-by .complete-share[hidden] { display: none; }
   :where(#day-view) .complete-crew[hidden], :where(#day-view) .complete-share[hidden] { display: none; }
   :where(#day-view) .complete-crew .hrow, :where(#day-view) .complete-share .hrow { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; margin: 0; padding: 12px 14px 12px 16px;
-    border: 1px solid var(--hair); border-radius: 12px; background: var(--row); color: var(--ink); cursor: pointer; text-align: left; }
+    border: 1px solid var(--hair); border-radius: 20px; background: var(--row); color: var(--ink); cursor: pointer; text-align: left; }
   :where(#day-view) .complete-crew .hrow-ic, :where(#day-view) .complete-share .hrow-ic { flex: none; display: inline-flex; width: 22px; height: 22px; color: var(--green-ink); }
   :where(#day-view) .complete-crew .hrow-ic svg, :where(#day-view) .complete-share .hrow-ic svg { width: 22px; height: 22px; }
   :where(#day-view) .complete-crew .hrow-b, :where(#day-view) .complete-share .hrow-b { flex: 1; min-width: 0; display: grid; gap: 2px; }   /* .hrow-l: THE DOOR'S NAME, one shared rule (Number First, in the HOME AND PROGRESS block) */
@@ -8004,7 +8004,7 @@
   #screen-weight .wt-clear[data-armed="1"] { color: var(--danger); }
   #screen-weight .wt-clear:focus-visible { outline-color: var(--focus); }
   /* doors and forms as cards */
-  #screen-ceiling .hrow, #screen-weight .hrow, #screen-achievements .hrow { border-radius: 24px; }
+  #screen-ceiling .hrow, #screen-weight .hrow, #screen-achievements .hrow { border-radius: 20px; }   /* one door radius everywhere (UI-P3-3) */
   #screen-ceiling .ceil-help { margin: 16px var(--g) 0; padding: 0 16px; border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
   #screen-ceiling .ceil-form, #screen-weight .wt-entry { padding: 16px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
   #screen-weight .wt-entry-l, #screen-ceiling .ceil-when label { font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
