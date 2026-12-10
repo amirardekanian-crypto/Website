@@ -501,6 +501,25 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     await ctx.close();
   }
 
+  // ── UX P1-3: list-view logging folds as you go. Ticking set N+1 folds set N's unrated "How hard?" row into a tag, and the LAST set's
+  // effort folds the card (even with earlier sets unrated) and opens the next card.
+  {
+    const { ctx, p } = await openDay(browser);
+    await p.evaluate(`(() => { const c = ${H.card(SQUAT)}; if (c.classList.contains('collapsed')) toggleExpand(c); window.__c = c; })()`);
+    const n = await p.evaluate(() => window.__c.querySelectorAll('.ex-set-row').length);
+    const tick = i => p.evaluate(i => { window.__c.querySelectorAll('.ex-set-check')[i].click(); hideAaToast(); }, i);
+    await tick(0); await H.settle(p); await tick(1); await H.settle(p);
+    const mid = await p.evaluate(() => ({ open: [...window.__c.querySelectorAll('.ex-set-row.rpe-open')].length, firstTag: window.__c.querySelector('.ex-set-row .ex-set-rpetag').textContent }));
+    t.check('logging: after two ticks only the newest "How hard?" row is open, and the first set folded into a "How hard?" tag', n >= 3 && mid.open === 1 && mid.firstTag === 'How hard?', JSON.stringify({ n, mid }));
+    for (let i = 2; i < n; i++) { await tick(i); await H.settle(p); }
+    await p.evaluate(() => { const rows = window.__c.querySelectorAll('.ex-set-row'); rows[rows.length - 1].querySelector('.rpe-btn[data-rpe="7"]').click(); });
+    const folded = await H.until(p, () => window.__c.classList.contains('collapsed'));
+    const nextOpen = await H.until(p, () => { const cs = [...document.querySelectorAll('#day1 .checklist-item')]; const nx = cs.slice(cs.indexOf(window.__c) + 1).find(c => !c.classList.contains('checked') && !c.classList.contains('rd-skip')); return !nx || !nx.classList.contains('collapsed'); });
+    t.check('logging: the effort on the last set folds the card with earlier sets unrated, and the next card opens', folded && nextOpen, JSON.stringify({ folded, nextOpen }));
+    t.check('logging: no page errors', p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
   await browser.close();
   const failed = t.report();
   console.log('screenshots: ' + shots);
