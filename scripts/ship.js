@@ -89,12 +89,15 @@ say('pushed ' + sh('git log --oneline -1').slice(0, 90));
 const want = (read('sw.js').match(/const CACHE = 'aap-v(\d+)'/) || [])[1];
 if (!files.some(APP) || !want) process.exit(0);
 const https = require('https');
-const get = () => new Promise(r => https.get('https://amirardekani.com/sw.js?nc=' + Date.now(), res => {
+// www: the bare domain answers 301 to www and https.get does not follow it, so until 2026-12-10 every ship waited the whole 5 minutes
+// and said "not live" while the site already served the new version.
+const get = () => new Promise(r => https.get('https://www.amirardekani.com/sw.js?nc=' + Date.now(), res => {
   let d = ''; res.on('data', c => { d += c; }); res.on('end', () => r(d));
 }).on('error', () => r('')));
 (async () => {
   for (let i = 0; i < 30; i++) {
-    if (((await get()).match(/const CACHE = 'aap-v(\d+)'/) || [])[1] === want) return say('LIVE: aap-v' + want);
+    const live = +(((await get()).match(/const CACHE = 'aap-v(\d+)'/) || [])[1] || 0);
+    if (live >= +want) return say('LIVE: aap-v' + live + (live > +want ? ' (a later push on top of aap-v' + want + ')' : ''));   // another session may push meanwhile
     await new Promise(r => setTimeout(r, 10000));
   }
   say('pushed, but the site does not serve aap-v' + want + ' after 5 minutes: check GitHub Pages');

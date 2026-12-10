@@ -88,3 +88,5 @@ that would have saved time, it adds one line there in the same commit.
 - **A check that something is on the page uses `H.visible(p, sel)`** (lib.js), never the element's own `hidden` flag or a JS `.click()`:
   from 2026-12-08 to 12-10 five-weeks passed 45/0 while Your weeks sat inside a closed road card mid-cycle and was not drawn at all
   between cycles. A section that shows in more than one state (mid-cycle, between cycles, before the first) is checked in each.
+- Node's `https.get` does not follow redirects, and amirardekani.com answers 301 to www: a live check asks `https://www.amirardekani.com`.
+  ship.js asked the bare domain, so every ship waited 5 minutes and said "not live" while the site was live (fixed 2026-12-10).
