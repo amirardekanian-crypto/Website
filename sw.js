@@ -780,7 +780,8 @@
 // v386: app files changed (2026-12-10): A How this works line in the session bar menu, on the rest sheet and on the habit sheet opens its help card (UX P2-8); the checks follow the darker red (P2-3).
 // v387: app files changed (2026-12-10): Every door row has one radius, 20, and the open exercise card's detail ends at 16 (UI-P3-3); the records and sheets checks expect 20.
 // v388: app files changed (2026-12-10): Small fixes: the session bar count fits at 360 px, the two Where?
-const CACHE = 'aap-v388';
+// v389: app files changed (2026-12-10): Names in the Crew now have a full 44 px tap area under a line of words; the lounge check measures it (UX P3-3).
+const CACHE = 'aap-v389';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

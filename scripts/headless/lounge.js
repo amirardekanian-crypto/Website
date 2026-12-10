@@ -220,6 +220,9 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
       ['an Open tile', 'button.cr-ot:not(.me)', CK.reza],
       ['a row of the race card on the tab', '#crew-race button.cr-rr:not(.me)', CK.reza],
     ];
+    // UX P3-3: a name's tap area is 44 px tall (its drawn height plus an invisible ::after), though the name is drawn smaller
+    const hit = await p.evaluate(() => ['.cr-pl', '.cr-nb'].map(s => { const e = document.querySelector('#crew-body ' + s); return e ? [s, Math.round(e.getBoundingClientRect().height + parseFloat(getComputedStyle(e, '::after').height) - e.getBoundingClientRect().height)] : [s, 0]; }));
+    C.check('Crew: the tap area of a name (face-and-name door, name in a line) is 44 px tall', hit.every(x => x[1] >= 44), JSON.stringify(hit));
     for (const [what, sel, want] of doors) {
       await click(p, sel); if (/Today/.test(what)) await p.waitForTimeout(300); await quiet(p, 450);   // a band face waits 250 ms (the app's clock) for a second tap before it opens the page
       const got = await p.evaluate(() => ({ ck: _playerCk, scr: (document.querySelector('.screen.active') || {}).id }));
