@@ -493,6 +493,9 @@ async function player(browser, C, OUT) {
   await p.evaluate(() => { const e = document.querySelector('#crewplayer-body .cab-trh'); window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 90); }); await H.settle(p);
   await p.screenshot({ path: path.join(OUT, 'player-trophies-390.png') }).catch(() => {});
   // a trophy opens what it is: its emblem, its name, what it asks for, and who won it when (no Share, no Tell the crew: those are the winner's)
+  // The rule comes from the achievements catalogue (get_achievements() -> MOM_T.ach, read by achItems()), which arrives after the page paints: a tap before it
+  // lands opens the sheet with rule "" (the flake). Wait for the catalogue to hold Night Owl's rule, then tap; what the check asserts is unchanged.
+  await p.waitForFunction(() => { const c = achItems().find(x => String(x.id) === 'night_owl'); return !!(c && (c.rule || c.caption)); }, null, { timeout: 15000 }).catch(() => null);
   await tap(p, '#crewplayer-body .cab-cell');
   const ts = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); return { t: (m.querySelector('.readiness-title') || {}).textContent, em: !!m.querySelector('.cab-sh-em svg'),
     rule: (m.querySelector('.cab-sh-p') || {}).textContent || '', meta: (m.querySelector('.cab-meta') || {}).textContent || '', btns: m.querySelectorAll('.cab-go, .cab-tell').length }; });

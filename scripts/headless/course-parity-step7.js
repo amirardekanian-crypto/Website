@@ -43,7 +43,7 @@ async function suite() {
     const open = extra => H.openProgram(browser, Object.assign({ w: 390, h: 844, hist: [], spine: SPINE7, stub: { library: H.library() } }, extra));
     const pane = async p => { await p.evaluate(() => { goTo('workouts'); return setLibPane('exercises'); }); await wait(500); };
     const ids = p => p.evaluate(() => Array.from(document.querySelectorAll('#xl-list .xl-row')).map(r => r.dataset.id).sort());
-    const type = async (p, v) => { await p.evaluate(v => { const q = document.getElementById('xl-q'); q.value = v; q.dispatchEvent(new Event('input')); }, v); await wait(250); };
+    const type = async (p, v) => { await p.evaluate(v => { const q = document.getElementById('lib-q'); q.value = v; q.dispatchEvent(new Event('input')); }, v); await wait(250); };
     const chip = (p, k) => p.evaluate(k => { const b = document.querySelector('#xl-chips .xl-chip[data-k="' + k + '"]'); b.click(); }, k);
     const J = x => JSON.stringify(x);
     try {
@@ -128,11 +128,15 @@ async function suite() {
       }
       // ── The About sheet's course rows ──
       {
+        // The exercise page has three tabs now (How, Why, History): the course's two rows sit on Why, the equipment line and the steps on How.
         const about = (p, id) => p.evaluate(async id => {
-          openExerciseSheet(id, null, true); await new Promise(r => setTimeout(r, 300));
+          openExerciseSheet(id, null, true, 'why'); await new Promise(r => setTimeout(r, 300));
           const m = document.querySelector('#hist-overlay .readiness-modal'), q = s => m.querySelector(s);
-          return { swaps: Array.from(m.querySelectorAll('.ax-swap')).map(b => b.textContent.replace(/\s+/g, ' ').replace('›', '').trim()), swapIds: Array.from(m.querySelectorAll('.ax-swap')).map(b => b.dataset.id),
-            lbl: (q('.ax-noeq .ax-lbl') || {}).textContent, teen: q('.ax-teen') ? q('.ax-teen').textContent.replace(/\s+/g, ' ').trim() : null, kit: (q('.ex-kit') || {}).textContent || '', name: (q('.ax-name') || {}).textContent };
+          const out = { swaps: Array.from(m.querySelectorAll('.ax-swap')).map(b => b.textContent.replace(/\s+/g, ' ').replace('›', '').trim()), swapIds: Array.from(m.querySelectorAll('.ax-swap')).map(b => b.dataset.id),
+            lbl: (q('.ax-noeq .ax-lbl') || {}).textContent, teen: q('.ax-teen') ? q('.ax-teen').textContent.replace(/\s+/g, ' ').trim() : null, name: (q('.ex-name') || {}).textContent };
+          const how = q('.ex-seg [data-tab="how"]'); if (how) { how.click(); await new Promise(r => setTimeout(r, 200)); }
+          out.kit = (q('.ex-kit') || {}).textContent || '';
+          return out;
         }, id);
         // English, under 16
         {
@@ -142,8 +146,8 @@ async function suite() {
           note('about-course-fields', a.lbl === 'No equipment? Do this instead', 'the row\'s label: ' + a.lbl);
           note('about-course-fields', a.teen === 'Under 16Capped: RPE 7 at most, 6 reps at least.', 'the Under 16 row shows on an under-16 account: ' + a.teen);
           note('about-course-fields', /You need: barbell, rack/.test(a.kit), 'English equipment: ' + a.kit);
-          await p.evaluate(() => document.querySelector('#hist-overlay .ax-swap').click()); await wait(300);
-          const n2 = await p.evaluate(() => ({ name: document.querySelector('#hist-overlay .ax-name').textContent, steps: document.querySelectorAll('#hist-overlay .ax-steps li').length }));
+          await p.evaluate(() => { document.querySelector('#hist-overlay .ex-seg [data-tab="why"]').click(); document.querySelector('#hist-overlay .ax-swap').click(); }); await wait(300);
+          const n2 = await p.evaluate(() => ({ name: document.querySelector('#hist-overlay .ex-name').textContent, steps: document.querySelectorAll('#hist-overlay .ax-steps li').length }));
           note('about-course-fields', n2.name === 'Bodyweight Squat' && n2.steps === 3, 'tapping the swap opens that exercise\'s About sheet, whole: ' + J(n2));
           const b = await about(p, 'bw-squat');
           note('about-course-fields', J(b.swaps) === '[]' && b.teen === null && b.lbl === undefined, 'an entry with neither line shows neither row: ' + J(b));
@@ -264,6 +268,6 @@ module.exports = { CHECKS7 };
 
 if (require.main === module) {
   (async () => {
-    for (const n of NAMES) { const r = await CHECKS7[n](); console.log((r.pass ? 'PASS ' : 'FAIL ') + n + '  [' + r.detail.slice(0, 2500) + ']'); }
+    for (const n of NAMES) { const r = await CHECKS7[n](); console.log((r.pass ? 'PASS ' : 'FAIL ') + n + '  [' + r.detail.slice(0, 2500) + ']'); if (!r.pass) process.exitCode = 1; }
   })().catch(e => { console.error(e); process.exit(1); });
 }

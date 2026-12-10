@@ -96,8 +96,8 @@ Exercises · STEP, LEARN AND TESTS). A part two screens use lives in the shared 
   sideways scroll, text under 12 px, "·" beside a Persian digit, emoji, 44 px targets, cover or paper header, one
   green button; the tour's targets on their screens and all 15 tour steps with a ring; Start's button before and after a week;
   step by step, the Yo-Yo player, the 1RM calculator and sign in). It fetches the public demo once from Supabase (so it needs
-  the network) and unlocks two tests and makes a test day in memory; no course content is kept in the repo. Run it, and
-  `youtube-course.js`, after any change to the course app.
+  the network) and unlocks two tests and makes a test day in memory; no course content is kept in the repo. Run it
+  after any change to the course app.
 
 ## Exercises come from the Spine
 
@@ -155,7 +155,7 @@ a plain `https://www.youtube.com/watch?v=` link (`ytWatch()`; a Short keeps `/sh
 the YouTube app or the browser. The red YouTube mark sits at the start edge and the external-link arrow, mirrored for RTL, at the
 end. The bar is a sibling of `.video`, never inside it: the iframe fills that box and would cover it the moment the embed loads.
 Only a YouTube address gets one (`ytWatch()` checks the host; `ytId()` itself still reads any link with a `v=`). The comment
-above `videoBlock()` now says what the code does. Check it with `scripts/headless/youtube-course.js` (demo mode against a stub).
+above `videoBlock()` now says what the code does. Check it with `scripts/headless/youtube.js` (the course's player is program.html's since the move; `youtube-course.js` was deleted 2026-12-10).
 Re-run `python scripts/stamp_tps_app.py` after any edit here.
 
 ## The course app's pictures

@@ -108,7 +108,7 @@ async function suite() {
         // opening the course-only lesson 3
         await p.evaluate(() => document.querySelector('#pb-course .lz-cover').click()); await wait(700);
         const a = await p.evaluate(() => ({
-          eb: document.getElementById('ar-eyebrow').textContent, title: document.getElementById('ar-title').textContent, meta: document.getElementById('ar-meta').textContent,
+          eb: (document.querySelector('#ar-eyebrow .hm-chip') || {}).textContent, title: document.getElementById('ar-title').textContent, meta: Array.from(document.querySelectorAll('#ar-eyebrow .hm-chip')).slice(1).map(c => c.textContent).join(' ') + ' ' + document.getElementById('ar-plain').textContent,
           ol: document.querySelectorAll('#ar-body .ar-ol li').length, warn: document.querySelectorAll('#ar-body .ar-warn').length,
           next: (document.querySelector('#ar-body .lz-nextrow .hrow-v') || {}).textContent, nextL: (document.querySelector('#ar-body .lz-nextrow .hrow-l') || {}).textContent,
           readHidden: document.getElementById('lz-read').hidden, y: window.scrollY,
@@ -122,13 +122,13 @@ async function suite() {
         note('lessons-track', !!k1['course/read-card'] && !!k1[K1] && k1[K1] === T1 && !(await p.evaluate(() => document.getElementById('lz-read').hidden)), 'reaching the end writes <id>_lessons and shows "Lesson read": ' + JSON.stringify(k1));
         // Next lesson
         await p.evaluate(() => document.querySelector('#ar-body .lz-nextrow').click()); await wait(700);
-        const n4 = await p.evaluate(() => ({ eb: document.getElementById('ar-eyebrow').textContent, title: document.getElementById('ar-title').textContent, y: window.scrollY, read: document.getElementById('lz-read').hidden }));
+        const n4 = await p.evaluate(() => ({ eb: (document.querySelector('#ar-eyebrow .hm-chip') || {}).textContent, title: document.getElementById('ar-title').textContent, y: window.scrollY, read: document.getElementById('lz-read').hidden }));
         note('lessons-track', n4.eb === 'Your course · Lesson 4 of 6' && /Lift for the Court/.test(n4.title) && n4.y === 0 && n4.read, 'the Next lesson door opens lesson 4 at the top, not yet read: ' + JSON.stringify(n4));
         const k2 = await key(p);
         note('lessons-track', !k2[K4] && !!k2['course/read-card'], 'opening a lesson does not mark it: ' + JSON.stringify(Object.keys(k2)));
         // the last lesson has no Next lesson
         await p.evaluate(() => openLesson('course/level-3')); await wait(600);
-        const last = await p.evaluate(() => ({ eb: document.getElementById('ar-eyebrow').textContent, next: document.querySelectorAll('#ar-body .lz-nextrow').length, p: document.querySelectorAll('#ar-body .ar-p').length }));
+        const last = await p.evaluate(() => ({ eb: (document.querySelector('#ar-eyebrow .hm-chip') || {}).textContent, next: document.querySelectorAll('#ar-body .lz-nextrow').length, p: document.querySelectorAll('#ar-body .ar-p').length }));
         note('lessons-track', last.eb === 'Your course · Lesson 6 of 6' && last.next === 0 && last.p === 1, 'the last lesson has no Next lesson row: ' + JSON.stringify(last));
         // back: the ticks are fresh and the cover moved on
         await p.evaluate(() => arBack()); await wait(600);
@@ -158,7 +158,7 @@ async function suite() {
         note('lessons-track', /نیازهای تنیس/.test(t.names[0]) && /چرا وزنه کمک می‌کند/.test(t.sum) && /والدین/.test(t.aud) && /برای/.test(t.aud), 'Farsi: a library lesson takes the library\'s Farsi copy, the summary and audience their twins: ' + JSON.stringify([t.names[0], t.sum, t.aud]));
         note('lessons-track', t.head === 'دورهٔ شما' && /از/.test(t.count) && /خوانده/.test(t.count) && /بعدی/.test(t.eb) && t.tag === 'بعدی' && /راهنمای بازی/.test(t.all), 'Farsi: the app\'s own words are translated: ' + JSON.stringify([t.head, t.count, t.eb, t.tag, t.all]));
         await p.evaluate(() => document.querySelector('#pb-course .lz-cover').click()); await wait(700);
-        const a = await p.evaluate(() => ({ eb: document.getElementById('ar-eyebrow').textContent, title: document.getElementById('ar-title').textContent, ol: Array.from(document.querySelectorAll('#ar-body .ar-ol li')).map(l => l.textContent), warn: (document.querySelector('#ar-body .ar-warn') || {}).textContent, wl: (document.querySelector('#ar-body .ar-wl') || {}).textContent, nextL: (document.querySelector('#ar-body .lz-nextrow .hrow-l') || {}).textContent }));
+        const a = await p.evaluate(() => ({ eb: (document.querySelector('#ar-eyebrow .hm-chip') || {}).textContent, title: document.getElementById('ar-title').textContent, ol: Array.from(document.querySelectorAll('#ar-body .ar-ol li')).map(l => l.textContent), warn: (document.querySelector('#ar-body .ar-warn') || {}).textContent, wl: (document.querySelector('#ar-body .ar-wl') || {}).textContent, nextL: (document.querySelector('#ar-body .lz-nextrow .hrow-l') || {}).textContent }));
         note('lessons-track', /دورهٔ شما/.test(a.eb) && /درس/.test(a.eb) && a.title === 'کارت خود را بخوانید' && a.ol[0] === 'نام را بخوانید.' && /مفصلی/.test(a.warn) && /مراقب/.test(a.wl) && a.nextL === 'درس بعدی', 'Farsi: a lesson\'s page uses blocks_fa, the warning label and the Next lesson door: ' + JSON.stringify(a));
         note('lessons-track', p.errs.length === 0, 'no page errors in Farsi: ' + p.errs.slice(0, 3).join(' | '));
         await ctx.close();
@@ -185,7 +185,7 @@ async function suite() {
         }); await wait(600);
         const s = await p.evaluate(() => {
           const li = document.querySelectorAll('#ar-body ol.ar-ol li'), w = document.querySelectorAll('#ar-body .ar-warn');
-          const cs = getComputedStyle(w[0]), clay = getComputedStyle(document.body).getPropertyValue('--clay').trim();
+          const cs = getComputedStyle(w[0]), clay = (() => { const t = document.createElement('i'); t.style.borderTop = '1px solid var(--clay)'; document.body.appendChild(t); const c = getComputedStyle(t).borderTopColor; t.remove(); return c; })();   // --clay resolved (the redesign made it the Look orange, 2026-12-08)
           return { li: Array.from(li).map(l => l.textContent), ulLi: document.querySelectorAll('#ar-body ul.ar-list li').length, warn: w.length, w0: w[0].textContent, lab: Array.from(w).map(x => x.querySelector('.ar-wl').textContent),
             imgs: document.querySelectorAll('#ar-body img').length, pwn: window.__pwn, bold: document.querySelectorAll('#ar-body .ar-wl b').length, callout: document.querySelectorAll('#ar-body .ar-callout').length,
             border: cs.borderTopColor, bg: cs.backgroundColor, clay, num: getComputedStyle(li[1], '::before').content, labCol: getComputedStyle(w[0].querySelector('.ar-wl')).color,
@@ -194,7 +194,7 @@ async function suite() {
         note('lesson-sections', s.li.length === 3 && s.li[0] === 'Step one' && s.warn === 2 && s.callout === 1 && s.ulLi === 2 && s.h === 1, 'p, h, list, ol, warn and callout all draw (3 numbered items, 2 warnings): ' + JSON.stringify([s.li, s.warn, s.callout, s.ulLi]));
         note('lesson-sections', s.lab[0] === 'Careful' && s.lab[1] === 'Stop <b>now</b>' && s.bold === 0, 'a warning\'s label defaults to Careful and a label is text, not markup: ' + JSON.stringify(s.lab));
         note('lesson-sections', s.imgs === 0 && s.pwn === undefined && /<img src=x onerror=/.test(s.w0) && /<img src=x onerror=/.test(s.li[1]), 'a text with <img onerror> is shown as text, in a warning and in a numbered item: ' + JSON.stringify([s.imgs, s.pwn, s.w0]));
-        note('lesson-sections', /^rgb\(199, 85, 47\)$/.test(s.border) && s.bg !== 'rgba(0, 0, 0, 0)' && s.num === 'counter(ar-ol)' && s.labCol !== s.border, 'the warning has a clay edge and a tint (label in clay ink), the numbers come from a counter: ' + JSON.stringify([s.border, s.bg, s.num, s.labCol]));
+        note('lesson-sections', s.border === s.clay && s.bg !== 'rgba(0, 0, 0, 0)' && s.num === 'counter(ar-ol)' && s.labCol !== s.border, 'the warning has a clay edge and a tint (label in clay ink), the numbers come from a counter: ' + JSON.stringify([s.border, s.bg, s.num, s.labCol]));
         note('lesson-sections', p.errs.length === 0, 'no page errors: ' + p.errs.slice(0, 3).join(' | '));
         await ctx.close();
       }
@@ -209,15 +209,17 @@ async function suite() {
           const mins = n => n ? esc(String(n)) + ' min read' : '';
           const lr = latestRead(cats), first = lr.cat, latest = lr.art;
           // 2026-12-08: the plain line under an English title (its seoTitle without the site tail), and the latest read not listed again
-          const plain = (a, cls) => { const clean = x => String(x || '').replace(/\s+/g, ' ').trim(); let d = clean(a && a.seoTitle).replace(/\s*[|\u2013\u2014]\s[^|\u2013\u2014]*$/, '').replace(/\s*\|.*$/, '').trim(); if (!d) { const x = clean(a && a.description), m = x.match(/^(.{30,}?[.?!])(?:\s|$)/); d = m ? m[1] : x; } if (!d || d.toLowerCase() === clean(a && a.title).toLowerCase()) return ''; return `<span class="${cls}" translate="no">${esc(d)}</span>`; };
-          const cover = `<button type="button" class="pb-cover" data-file="${esc(latest.file || '')}" onclick="openArticle(this.dataset.file)">`
-            + (first.banner ? `<img class="pb-img" src="${esc(first.banner)}" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">` : '')
-            + `<span class="pb-scrim" aria-hidden="true"></span><span class="pb-body"><span class="pb-eb">Latest · ${esc(first.title || '')}</span>`
-            + `<span class="pb-title">${esc(latest.title || '')}</span>${plain(latest, 'pb-dek')}<span class="pb-min">${mins(latest.readMins)}</span></span></button>`;
+          const plain = (a, cls) => { const d = libPlain(a); return d ? `<span class="${cls}" translate="no">${esc(d)}</span>` : ''; };   // the plain line under an English title (libPlain())
+          const rowOf = a => `<button type="button" class="pb-row" data-file="${esc(a.file || '')}" onclick="openArticle(this.dataset.file)"><span class="sr-b"><span class="sr-name">${esc(a.title || '')}</span>${plain(a, 'sr-for pb-dek')}<span class="sr-meta">${mins(a.readMins)}</span></span><span class="sr-go" aria-hidden="true">›</span></button>`;
+          // 2026-12-08 (Library redesign, stage 6): the latest read is a picture card (.lc-tile.pb-latest), the lesson's own picture or the glossy star
+          const art = articleArt(latest.file);
+          const cover = `<button type="button" class="lc-tile pb-latest" data-file="${esc(latest.file || '')}" onclick="openArticle(this.dataset.file)">`
+            + `<span class="hm-pic hk-hab">${art ? tpsPic(art, 'hm-img') : libPicInner({ obj: 'star' })}</span>`
+            + `<span class="lc-info"><span class="lc-info-b"><span class="lc-count"><span>Latest</span> · <span>${esc(first.title || '')}</span></span><span class="lc-name">${esc(latest.title || '')}</span>${plain(latest, 'lc-count')}<span class="lc-count">${mins(latest.readMins)}</span></span><span class="sr-go" aria-hidden="true">›</span></span></button>`;
           const sections = cats.map(c => {
             const list = c.articles.filter(a => a !== latest), n = list.length;
             if (!n) return '';
-            const rows = list.map(a => `<button type="button" class="pb-row" data-file="${esc(a.file || '')}" onclick="openArticle(this.dataset.file)"><span class="sr-b"><span class="sr-name">${esc(a.title || '')}</span>${plain(a, 'sr-for pb-dek')}<span class="sr-meta">${mins(a.readMins)}</span></span><span class="sr-go" aria-hidden="true">›</span></button>`).join('');
+            const rows = list.map(rowOf).join('');
             return `<div class="lib-sec"><span class="lib-sec-t">${esc(c.title || '')}</span><span class="lib-sec-n">${n} ${n === 1 ? 'article' : 'articles'}</span></div><div class="pb-list">${rows}</div>`;
           }).join('');
           const want = '<p class="pb-lead">Articles from me</p>' + cover + sections;
@@ -229,7 +231,7 @@ async function suite() {
         note('lessons-dormant', d.same && d.len > 500, 'the Playbook\'s HTML is what the old template made from the same library, its cover picture aside (' + d.len + ' characters)');
         // an article still opens as it did: its category in the eyebrow, no lesson foot, no ol/warn artefacts
         await p.evaluate(() => openArticle('training/what-tennis-demands')); await wait(600);
-        const ar = await p.evaluate(() => ({ eb: document.getElementById('ar-eyebrow').textContent, foot: document.querySelectorAll('#ar-body .lz-read, #ar-body .lz-nextrow, #ar-body .lz-sentinel').length, meta: document.getElementById('ar-meta').textContent, blocks: document.querySelectorAll('#ar-body > *').length }));
+        const ar = await p.evaluate(() => ({ eb: (document.querySelector('#ar-eyebrow .hm-chip') || {}).textContent, foot: document.querySelectorAll('#ar-body .lz-read, #ar-body .lz-nextrow, #ar-body .lz-sentinel').length, meta: Array.from(document.querySelectorAll('#ar-eyebrow .hm-chip')).slice(1).map(c => c.textContent).join(' ') + ' ' + document.getElementById('ar-plain').textContent, blocks: document.querySelectorAll('#ar-body > *').length }));
         note('lessons-dormant', ar.eb === 'Training' && ar.foot === 0 && /min read/.test(ar.meta) && ar.blocks > 5, 'an article opens as it did, with no lesson foot: ' + JSON.stringify(ar));
         const wrote = await p.evaluate(() => localStorage.getItem(ATHLETE_ID + '_lessons'));
         note('lessons-dormant', wrote === null && p.errs.length === 0, 'nothing is written and no page errors: ' + JSON.stringify([wrote, p.errs.slice(0, 3)]));
@@ -274,6 +276,6 @@ module.exports = { CHECKS6, lprog, learnFixture };
 
 if (require.main === module) {
   (async () => {
-    for (const n of NAMES) { const r = await CHECKS6[n](); console.log((r.pass ? 'PASS ' : 'FAIL ') + n + '  [' + r.detail.slice(0, 2500) + ']'); }
+    for (const n of NAMES) { const r = await CHECKS6[n](); console.log((r.pass ? 'PASS ' : 'FAIL ') + n + '  [' + r.detail.slice(0, 2500) + ']'); if (!r.pass) process.exitCode = 1; }
   })().catch(e => { console.error(e); process.exit(1); });
 }

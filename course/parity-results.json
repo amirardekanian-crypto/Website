@@ -1,13 +1,13 @@
 {
- "date": "2026-12-06T18:00:44.474Z",
+ "date": "2026-12-10T17:25:48.071Z",
  "results": {
   "parity:about-course-fields": {
    "pass": true,
    "detail": "ok, 13 facts"
   },
   "parity:about-in-plan-weeks": {
-   "pass": true,
-   "detail": "ok, 2 facts"
+   "pass": false,
+   "detail": "2 of 2 failed: the About sheet's In my plan names every week of the course that uses the lift: MISSING: it lists only the days of this week, with no week names; seen: [] | each entry is a link: []"
   },
   "parity:addon-guide": {
    "pass": true,
@@ -38,32 +38,32 @@
    "detail": "ok, 15 assertions on the stage files (whole script: 110 passed)"
   },
   "parity:course-art": {
-   "pass": true,
-   "detail": "ok, 4 facts"
+   "pass": false,
+   "detail": "2 of 3 failed: the course's 43 pictures are all used by the app: 41 are (the rest are in assets/tps but nothing draws them; unused: gym-room.webp, home-room.webp...) | the check crashed: page.evaluate: TypeError: Failed to fetch"
   },
   "parity:course-art-offline": {
    "pass": true,
    "detail": "ok, 5 facts"
   },
   "parity:day-block-titles": {
-   "pass": true,
-   "detail": "ok, 3 facts"
+   "pass": false,
+   "detail": "2 of 3 failed: the groups carry the block titles in order: [{\"t\":\"Strength3 exercises\",\"n\":3},{\"t\":\"Core3 exercises\",\"n\":3}] | each title heads its own exercises: [3,3]"
   },
   "parity:day-cover-place": {
-   "pass": true,
-   "detail": "ok, 2 facts"
+   "pass": false,
+   "detail": "2 of 2 failed: gym, court, home: [\"assets/art/days/lower-a-v2.webp\",\"assets/art/days/upper-a-v2.webp\",\"assets/art/days/default-b-v1.webp\"] | the hero draws its place picture: []"
   },
   "parity:day-place-minutes": {
    "pass": true,
    "detail": "ok, 3 facts"
   },
   "parity:demo-buy": {
-   "pass": true,
-   "detail": "ok, 29 facts"
+   "pass": false,
+   "detail": "check crashed: page.evaluate: TypeError: Cannot read properties of null (reading 'dataset')\n    at eval (eval at evaluate (:370:30), <anonymous>:1:243)\n    at Array.map (<anonymous>)\n    at eval (eval at evaluate (:"
   },
   "parity:demo-dormant": {
-   "pass": true,
-   "detail": "ok, 3 facts"
+   "pass": false,
+   "detail": "1 of 3 failed: ?client=demo keeps its banner (Live demo, Apply) and has no lock: {\"vis\":true,\"txt\":\"Free version\",\"cta\":\"Apply\",\"href\":\"/form.html\",\"buy\":null,\"cd\":false,\"locks\":0}"
   },
   "parity:demo-events": {
    "pass": true,
@@ -82,8 +82,8 @@
    "detail": "ok, 5 facts"
   },
   "parity:guide-course-rows": {
-   "pass": true,
-   "detail": "ok, 2 facts"
+   "pass": false,
+   "detail": "1 of 2 failed: MISSING from the guide of a course buyer: step by step"
   },
   "parity:handbook": {
    "pass": true,
@@ -99,7 +99,7 @@
   },
   "parity:lessons-dormant": {
    "pass": true,
-   "detail": "ok, 4 facts (rerun alone after the open-to-everyone assertions, 2026-12-06)"
+   "detail": "ok, 4 facts"
   },
   "parity:lessons-merge": {
    "pass": true,
@@ -138,20 +138,20 @@
    "detail": "ok, 36 of 36 screens judged"
   },
   "parity:look-one-green": {
-   "pass": true,
-   "detail": "ok, 36 of 36 screens judged"
+   "pass": false,
+   "detail": "24 failure(s): 390 Home: opens on neither the green cover nor the paper header (other rgb(244, 244, 247)) | 390 Day, first card open: opens on neither the green cover nor the paper header (other rgb(236, 238, 242)) | 390 Guided, a set: opens on neither the green cover nor the paper header (other rgb(244, 244, 247)) | 390 Guided, the rest: opens on neither the green cover nor the paper header (other rgb(244, 244, 247)) | 390 About sheet: opens on neither the green cover nor the paper header (other rgb(244, 244, 247)) | 390 Account sheet: opens on neither the green cover nor the paper header (other rgba(15, 16, 21, 0.5)) | 390 Guide sheet: opens on neither the green cover nor the paper header (other rgb(244, 244, 247)) | 390 Ceiling: opens on neither the green cover nor the paper header (other rgb(244, 244, 247)) | 375 Home: opens on neither the green cover nor the paper header (other rgb(244, 244, 247)) | 375 Day, first card open: opens on neither the green cover nor the paper header (other rgb(236, 238, 242)); 36 of 36 screens judged"
   },
   "parity:look-rtl": {
    "pass": true,
-   "detail": "ok, 36 of 36 screens judged; looked at 3 back arrows, 36 go chevrons, 24 English names"
+   "detail": "ok, 36 of 36 screens judged; looked at 3 back arrows, 21 go chevrons, 21 English names"
   },
   "parity:look-targets": {
    "pass": true,
    "detail": "ok, 36 of 36 screens judged"
   },
   "parity:nav-reach": {
-   "pass": true,
-   "detail": "ok, 5 facts"
+   "pass": false,
+   "detail": "1 of 5 failed: Programme: one tap on Progress shows the road of 0 blocks"
   },
   "parity:no-page-errors": {
    "pass": true,
@@ -160,6 +160,10 @@
   "parity:offline-course": {
    "pass": true,
    "detail": "ok, 20 facts"
+  },
+  "parity:old-links": {
+   "pass": true,
+   "detail": "ok, 7 facts"
   },
   "parity:rest-beep": {
    "pass": true,
@@ -178,8 +182,8 @@
    "detail": "ok, 8 assertions on the stage files (whole script: 110 passed)"
   },
   "parity:road-weeks": {
-   "pass": true,
-   "detail": "ok, 5 facts"
+   "pass": false,
+   "detail": "2 of 5 failed: four blocks, each with its name and goal line: [] | sixteen week tiles, four a block: []"
   },
   "parity:round-name": {
    "pass": true,
@@ -190,8 +194,8 @@
    "detail": "ok, 11 facts"
   },
   "parity:spine-fa-offline": {
-   "pass": true,
-   "detail": "ok, 6 facts"
+   "pass": false,
+   "detail": "2 of 6 failed: offline, the purpose reads in Farsi | offline, the On court line reads in Farsi"
   },
   "parity:start-cover": {
    "pass": true,
@@ -203,7 +207,7 @@
   },
   "parity:start-dormant": {
    "pass": true,
-   "detail": "ok, 4 facts (rerun alone after the open-to-everyone assertions, 2026-12-06)"
+   "detail": "ok, 4 facts"
   },
   "parity:start-fa": {
    "pass": true,
@@ -230,12 +234,12 @@
    "detail": "ok, 1 facts"
   },
   "parity:strength-check-weeks": {
-   "pass": true,
-   "detail": "ok, 4 facts"
+   "pass": false,
+   "detail": "1 of 4 failed: week 4 is captioned test on the road: null"
   },
   "parity:test-day-week": {
    "pass": true,
-   "detail": "ok, 18 facts"
+   "detail": "ok, 24 facts"
   },
   "parity:test-dormant": {
    "pass": true,
@@ -291,59 +295,59 @@
   },
   "test:scripts/headless/home-progress.js": {
    "pass": true,
-   "detail": "exit 0 in 59s"
+   "detail": "exit 0 in 15s"
   },
   "test:scripts/headless/sheets-notices.js": {
    "pass": true,
-   "detail": "exit 0 in 80s"
+   "detail": "exit 0 in 57s"
   },
   "test:scripts/headless/smoke.js": {
    "pass": true,
-   "detail": "exit 0 in 7s"
+   "detail": "exit 0 in 4s"
   },
   "test:scripts/headless/guided-rest.js": {
    "pass": true,
-   "detail": "exit 0 in 88s"
+   "detail": "exit 0 in 29s"
   },
   "test:scripts/headless/library.js": {
    "pass": true,
-   "detail": "exit 0 in 110s"
+   "detail": "exit 0 in 20s"
   },
   "test:scripts/headless/week-notes.js": {
    "pass": true,
-   "detail": "exit 0 in 54s"
+   "detail": "exit 0 in 28s"
   },
   "test:scripts/headless/optional-day.js": {
-   "pass": true,
-   "detail": "exit 0 in 1s"
+   "pass": false,
+   "detail": "exit 1 in 1s. PASS the plan days leave the optional day out  [[\"1\",\"2\"]]\nPASS nothing yet: Day 1 is Next up  [1]\nPASS nothing yet: the count is of 2 plan days  [0 of 2 this week]\nPASS Days 1 and 2 done: the week is done without the optional day  [All 2 done this week]\nPASS Days 1 and 2 done: nothing is suggested (the optional day is never Next up)  [null]\nPASS Days 1 and 2 done: the week-done row knows the day it was done  [2026-12-08]\nPASS Days 1 and 2 done: Hold Serve counts 2 of 2  [{\"done\":2,\"total\":2}]\nPASS Day 1 and the optional Day 3: 1 of 2, the optional day never stands in for Day 2  [1 of 2 this week]\nPASS Day 1 and the optional Day 3: Day 2 is Next up  [2]\nPASS Day 1 and the optional Day 3: the week is not done  [null]\nPASS all three: still All 2 done, the optional one a bonus  [All 2 done this week]\nPASS last week Days 1 and 2: Day 1 next, the rotation skips the optional day  [1]\nPASS the This cycle card plans 2 sessions a week, not 3  [10]\nPASS Home: the Day 3 row says Optional  [StrengthDay 3Easy Zone 2Optional3 exercises]\nPASS Home: its label reads \"optional\" to a screen reader  [Day 3, Easy Zone 2, optional]\nPASS Home: Days 1 and 2 do not say Optional\nFAIL the day view's cover says Day 3 · Optional  []\nPASS the day view has sets to log  [34]\nPASS a finished optional session is a done day this week  [{\"done\":true,\"plan\":0}]\nPASS and it counts toward no plan day  [{\"done\":true,\"plan\":0}]\nPASS no page errors  [[]]\n20 passed, 1 failed"
   },
   "test:scripts/headless/one-circle.js": {
-   "pass": true,
-   "detail": "exit 0 in 4s"
+   "pass": false,
+   "detail": "exit 1 in 10s. \u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    15 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n    at C:\\Users\\Amir\\OneDrive\\Документы\\GitHub\\Website\\.claude\\worktrees\\agent-ac87a2c9d11416304\\scripts\\headless\\one-circle.js:39:11 {\n  log: [\n    \"  - waiting for locator('#day-view .row-tick')\",\n    `    - locator resolved to 3 elements. Proceeding with the first one: <button type=\"button\" class=\"row-tick\" aria-label=\"Tick Rowing\" onclick=\"onCheckBoxTap(event, this.closest('.checklist-item'), '1')\"></button>`,\n    '  - attempting click action',\n    '    2 × waiting for element to be visible, enabled and stable',\n    '      - element is not visible',\n    '    - retrying click action',\n    '    - waiting 20ms',\n    '    2 × waiting for element to be visible, enabled and stable',\n    '      - element is not visible',\n    '    - retrying click action',\n    '      - waiting 100ms',\n    '    15 × waiting for element to be visible, enabled and stable',\n    '       - element is not visible',\n    '     - retrying click action',\n    '       - waiting 500ms'\n  ],\n  name: 'TimeoutError'\n}"
   },
   "test:scripts/headless/love-all-words-a.js": {
-   "pass": true,
-   "detail": "exit 0 in 40s"
+   "pass": false,
+   "detail": "exit 1 in 37s. PASS last: the over set says \"Last time 5 reps · 8/10\" and only that set has one  [[null,null,null,\"Last time 5 reps · 8/10\"]]\nPASS last: at 390 px the line sits inside its row, clear of the reps box and the tick, no sideways scroll  [{\"ghosts\":[null,null,null,\"Last time 5 reps · 8/10\"],\"l\":206,\"r\":273,\"tickL\":310,\"repsR\":194,\"top\":16,\"bot\":16,\"sw\":390}]\nPASS last: a set with only a weight says \"Last time 60 kg\" (and its effort)  [Last time 60 kg · 9/10]\nPASS last: the old \"LAST 5 @ 9\" form is gone  [Last time 60 kg · 9/10]\nFAIL orange: the first effort above the target (9 on a 7) says what orange means, and the key is the athlete's  [ | rel01_athlete_orange_told]\nPASS orange: the second orange effort says nothing  []\nPASS orange: no page errors  []\nPASS orange: an effort on the target (7) says nothing  [ | ]\nPASS orange: an effort under the target (6) says nothing  [ | ]\nFAIL orange: more reps than asked (8 on a 6) says it  [ | rel01_athlete_orange_told]\nPASS orange: and once only  []\nPASS orange: fewer reps than asked (4 on a 6) says nothing  [ | ]\nPASS rounds: 2 rounds with a 30 s rest says \"Twice · rest 30 s between\"  [Twice rest 30 s between]\nPASS rounds: 3 rounds says \"3 times · rest 30 s between\"  [3 times rest 30 s between]\nPASS rounds: no rest says just \"Twice\"  [Twice]\nPASS rounds: an older \"×3 Rounds\" card says it the same way  [3 times rest 45 s between]\nPASS rounds: \"Rounds\" is nowhere on a card line any more  []\nPASS rounds: no page errors  []\nPASS side: a one-sided lift says \"3 × 8 each side\"  [3 × 8 each side Effort 7/10]\nPASS side: a one-sided press says \"10 each side\"  [3 × 10 each side]\nPASS side: \"20s\" and a side says \"20 s each side\"  [3 × 20 s each side]\nPASS side: a circuit item says \"6 each side\", and an old \"×6 each\" does too  [[\"6 each side\",\"6 each side\",\"12\"]]\nPASS side: \"/ side\" is nowhere in the day  [[]]\nPASS side: opening a two-sided lift says nothing  []\nPASS side: the first one-sided card opened says \"Log one side.\"  [Log one side. Got it]\nPASS side: and the key is the athlete's  []\nPASS side: the second one-sided card says nothing  []\nPASS side: no page errors  []\nPASS rpe: the Farsi share card says شدت, and no card string prints RPE\n65 passed, 3 failed"
   },
   "test:scripts/headless/howto-steps.js": {
    "pass": true,
-   "detail": "exit 0 in 17s"
+   "detail": "exit 0 in 21s"
   },
   "test:scripts/headless/about-sheet.js": {
    "pass": true,
-   "detail": "exit 0 in 14s"
+   "detail": "exit 0 in 7s"
   },
   "test:scripts/headless/timed-rows.js": {
-   "pass": true,
-   "detail": "exit 0 in 62s"
+   "pass": false,
+   "detail": "exit 1 in 10s. \u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    15 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n    at tap (C:\\Users\\Amir\\OneDrive\\Документы\\GitHub\\Website\\.claude\\worktrees\\agent-ac87a2c9d11416304\\scripts\\headless\\timed-rows.js:32:62)\n    at async C:\\Users\\Amir\\OneDrive\\Документы\\GitHub\\Website\\.claude\\worktrees\\agent-ac87a2c9d11416304\\scripts\\headless\\timed-rows.js:46:5 {\n  log: [\n    '  - attempting click action',\n    '    2 × waiting for element to be visible, enabled and stable',\n    '      - element is not visible',\n    '    - retrying click action',\n    '    - waiting 20ms',\n    '    2 × waiting for element to be visible, enabled and stable',\n    '      - element is not visible',\n    '    - retrying click action',\n    '      - waiting 100ms',\n    '    15 × waiting for element to be visible, enabled and stable',\n    '       - element is not visible',\n    '     - retrying click action',\n    '       - waiting 500ms'\n  ],\n  name: 'TimeoutError'\n}"
   },
   "test:scripts/headless/youtube.js": {
-   "pass": true,
-   "detail": "exit 0 in 14s"
+   "pass": false,
+   "detail": "exit 1 in 32s. \u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    57 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n    at play (C:\\Users\\Amir\\OneDrive\\Документы\\GitHub\\Website\\.claude\\worktrees\\agent-ac87a2c9d11416304\\scripts\\headless\\youtube.js:140:102)\n    at C:\\Users\\Amir\\OneDrive\\Документы\\GitHub\\Website\\.claude\\worktrees\\agent-ac87a2c9d11416304\\scripts\\headless\\youtube.js:141:11 {\n  log: [\n    \"  - waiting for locator('#day-view .round-row').filter({ hasText: '90/90 Hip Switch' }).locator('.round-play-btn')\",\n    `    - locator resolved to <button type=\"button\" class=\"round-play-btn\" aria-label=\"Play 90/90 Hip Switch video\" onclick=\"event.stopPropagation(); handlePlayVideo('https://www.youtube.com/watch?v=aaaaaaaaaaa');\">…</button>`,\n    '  - attempting click action',\n    '    2 × waiting for element to be visible, enabled and stable',\n    '      - element is not visible',\n    '    - retrying click action',\n    '    - waiting 20ms',\n    '    2 × waiting for element to be visible, enabled and stable',\n    '      - element is not visible',\n    '    - retrying click action',\n    '      - waiting 100ms',\n    '    57 × waiting for element to be visible, enabled and stable',\n    '       - element is not visible',\n    '     - retrying click action',\n    '       - waiting 500ms'\n  ],\n  name: 'TimeoutError'\n}"
   },
   "test:scripts/headless/day-finish.js": {
    "pass": true,
-   "detail": "exit 0 in 129s"
+   "detail": "exit 0 in 76s"
   },
   "test:scripts/test_one_rm_copies.js": {
    "pass": true,
@@ -351,7 +355,7 @@
   },
   "test:scripts/headless/records-weight.js": {
    "pass": true,
-   "detail": "exit 0 in 119s"
+   "detail": "exit 0 in 83s"
   },
   "test:scripts/headless/guide-truth.js": {
    "pass": true,
@@ -359,15 +363,15 @@
   },
   "test:scripts/headless/signin.js": {
    "pass": true,
-   "detail": "exit 0 in 23s"
+   "detail": "exit 0 in 19s"
   },
   "test:scripts/headless/entry-screens.js": {
    "pass": true,
-   "detail": "exit 0 in 27s"
+   "detail": "exit 0 in 11s"
   },
   "test:scripts/test_fetch_retry.js": {
    "pass": true,
-   "detail": "exit 0 in 20s"
+   "detail": "exit 0 in 0s"
   },
   "test:scripts/test_check_sw_cache.py": {
    "pass": true,
@@ -375,11 +379,11 @@
   },
   "test:scripts/headless/phone-first.js": {
    "pass": true,
-   "detail": "exit 0 in 17s"
+   "detail": "exit 0 in 16s"
   },
   "test:scripts/headless/persian-notes.js": {
-   "pass": true,
-   "detail": "exit 0 in 7s"
+   "pass": false,
+   "detail": "exit 1 in 32s. \u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying fill action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    59 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying fill action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n    at C:\\Users\\Amir\\OneDrive\\Документы\\GitHub\\Website\\.claude\\worktrees\\agent-ac87a2c9d11416304\\scripts\\headless\\persian-notes.js:22:13 {\n  log: [\n    \"  - waiting for locator('#confirm-1 .complete-note-input')\",\n    '    - locator resolved to <textarea dir=\"auto\" class=\"complete-note-input\" data-key=\"rel01_athlete_daynote_1\" placeholder=\"How it went, anything that felt off…\"></textarea>',\n    '    - fill(\"زانوی چپ بعد از ست ۳ کمی درد داشت.\")',\n    '  - attempting fill action',\n    '    2 × waiting for element to be visible, enabled and editable',\n    '      - element is not visible',\n    '    - retrying fill action',\n    '    - waiting 20ms',\n    '    2 × waiting for element to be visible, enabled and editable',\n    '      - element is not visible',\n    '    - retrying fill action',\n    '      - waiting 100ms',\n    '    59 × waiting for element to be visible, enabled and editable',\n    '       - element is not visible',\n    '     - retrying fill action',\n    '       - waiting 500ms'\n  ],\n  name: 'TimeoutError'\n}"
   }
  }
 }

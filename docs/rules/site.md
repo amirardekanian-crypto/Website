@@ -52,7 +52,7 @@
   circuit rows** (beside the ▶ it pushed a superset's row 6 to 36 px past its card at 360 to 390 px); a warm-up item's pop-up
   carries the bar instead, and a working circuit's item plays in its own How to do it line (Centre Court round 2), the card's player with the bar under it. The earlier "open in the YouTube app" link (2026-09-23) was tried and removed the same day; this one
   is Amir's later call. `privacy.html` §2.7 stays true (nothing leaves until the athlete taps). Guards: `scripts/headless/youtube.js`
-  (program.html, shared.js) and `youtube-course.js` (the course app).
+  (program.html, shared.js; the course uses program.html's player since the move, so `youtube-course.js` was deleted 2026-12-10).
   The three parsers must agree: `ytId()` in `tennis/app/app.js`, `ytVideoId()` in `program.html`, the modal in
   `assets/js/shared.js`. (Since 2026-09-26 the site modal in `shared.js` matches: the same link shapes, a tall
   9:16 box for a Short, and only a YouTube address embeds; any other link opens as a link.) The watch address is built from the same
