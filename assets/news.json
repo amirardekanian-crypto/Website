@@ -2,6 +2,26 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-10-achievements-fold",
+      "at": "2026-12-10T19:00:00Z",
+      "en": {
+        "title": "Achievements are shorter",
+        "items": [
+          "Each group of achievements folds to one row with the badges you've won. Tap the row to see all of them.",
+          "The dates under the badges are a little bigger."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "صفحهٔ دستاوردها کوتاه‌تر شد",
+        "items": [
+          "هر گروه از دستاوردها توی یه ردیف جمع می‌شه که نشان‌هایی که گرفتی رو نشون می‌ده. روی ردیف بزن تا همه‌شون رو ببینی.",
+          "تاریخ زیر نشان‌ها یه کم بزرگ‌تر شده."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-10-exercise-page",
       "at": "2026-12-10T18:00:00Z",
       "en": {

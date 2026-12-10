@@ -208,7 +208,7 @@
 <!-- The emblem cabinet's art (2026-10-25, Amir: direction A of the Emblem Cabinet): every achievement, mark tier and level medal is drawn in
      code (window.AAEmblem), no pictures. `defer`, like the habit engine, so boot() can get here first: every caller asks for it only when it
      draws (cabEmblem()) and the page repaints itself once it has loaded (emblemsReady()). -->
-<script defer src="/assets/js/emblems.js?v=8" onload="window.emblemsReady && emblemsReady()"></script>
+<script defer src="/assets/js/emblems.js?v=9" onload="window.emblemsReady && emblemsReady()"></script>
 <!-- The recovery rules (round 14 'The Changeover', 2026-11-24): Footprint's thresholds, The Last Word's lines, Matched Pair's map, as
      window.AAREC, generated from recovery/*.toml by scripts/build_recovery.py (coach.html reads the same file). `defer`: whatever drew
      before it arrived is drawn again by recReady() (the finished cards, Home's suggestion). -->
@@ -5492,6 +5492,24 @@
   #screen-achievements .cab-k { margin: 10px var(--g) 2px; font: 600 var(--fs-label)/1.2 'Barlow', sans-serif; letter-spacing: 0; color: var(--grey); }
   #screen-achievements .cab-sec { padding-top: 4px; border-top: 1px solid var(--hair); margin-top: 6px; }
   #screen-achievements .cab-sec .cab-h { margin-top: 18px; }
+  /* a group folded to one row (P3-2 B): its badges won, small, and a chevron; the row opens the full grid */
+  #screen-achievements .cab-fold { display: flex; align-items: center; gap: 12px; width: calc(100% - 2 * var(--g)); min-height: 64px; margin: 0 var(--g); padding: 12px 16px; border: 1px solid var(--hair); border-radius: 20px;
+    background: var(--row); color: var(--ink); cursor: pointer; text-align: left; }
+  #screen-achievements .cab-fold:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #screen-achievements .cab-fold:active { background: var(--tint); }
+  #screen-achievements .cab-mini { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
+  #screen-achievements .cab-mb { flex: none; display: block; width: 40px; height: 40px; }
+  #screen-achievements .cab-mb svg { display: block; width: 100%; height: 100%; }
+  #screen-achievements .cab-mb.is-lk { --paper: #868A96; }
+  body[data-dark] #screen-achievements .cab-mb.is-lk { --paper: #6E7280; }
+  #screen-achievements .cab-more { margin-inline-start: 4px; font: 600 var(--fs-body)/1 'Barlow', sans-serif; color: var(--grey); }
+  #screen-achievements .cab-chv { flex: none; width: 14px; height: 14px; background: currentColor; color: var(--grey); transition: transform .2s;
+    -webkit-mask: var(--chev) center / 12px no-repeat; mask: var(--chev) center / 12px no-repeat; }
+  #screen-achievements .cab-fold[aria-expanded="true"] .cab-chv { transform: rotate(90deg); }
+  html[dir="rtl"] #screen-achievements .cab-chv, html.is-fa #screen-achievements .cab-chv { transform: scaleX(-1); }
+  html[dir="rtl"] #screen-achievements .cab-fold[aria-expanded="true"] .cab-chv, html.is-fa #screen-achievements .cab-fold[aria-expanded="true"] .cab-chv { transform: rotate(90deg); }
+  #screen-achievements .cab-body { padding-top: 6px; }
+  #screen-achievements .cab-body[hidden] { display: none; }
   #screen-achievements .cab-none { margin: 20px var(--g); font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; color: var(--grey); }
   /* Latest: big cards on the step's own ground, side by side */
   .cab-latest { display: flex; gap: 10px; margin: 0; padding: 2px var(--g) 8px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 0 var(--g); }
@@ -16289,6 +16307,7 @@ function habAchDoorHtml() {
 // The cabinet, opened on one shelf (its section title, e.g. "Habits"): All is chosen so the whole shelf shows, and the page scrolls to it.
 function openCabShelf(title) {
   try { if (cabFilter() !== 'all') cabSetFilter('all'); } catch (e) { /* the page draws with what it has */ }
+  _cabOpenSec[String(title).toLowerCase()] = true;   // the shelf asked for opens
   goTo('achievements');
   setTimeout(() => {
     const want = [title, window.AAI18N ? AAI18N.t(title) : title];   // in Farsi the shelf's title is drawn translated
@@ -17868,6 +17887,20 @@ function achPct(it) { const n = Math.max(1, Number(it.need) || 1); return Math.m
 // server adds (done_on, xp_won, times, the 33 new ids) is optional: without it the page is what the server sends today.
 // The functions are functions and the state is `var`, never a top-level const: Home's first paint can reach the painters before the script has got this far.
 var _cabFilter = null, _cabNew = null, _cabOpen = false;
+// Which groups of "All achievements" the athlete opened or folded (P3-2 B, Amir 2026-12-10): in memory only, never stored. A group with no word here is
+// folded under the All chip and open under any other chip (the chip asked for what matches, so it shows).
+var _cabOpenSec = {};
+function cabSecOpen(key) { return key in _cabOpenSec ? _cabOpenSec[key] : cabFilter() !== 'all'; }
+function cabToggle(key) {
+  const open = !cabSecOpen(key);
+  _cabOpenSec[key] = open;
+  const sec = [...document.querySelectorAll('#ach-body .cab-sec')].find(x => x.dataset.sec === key);
+  if (!sec) return;
+  const b = sec.querySelector('.cab-fold'), body = sec.querySelector('.cab-body');
+  if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (body) body.hidden = !open;
+}
+window.cabToggle = cabToggle;
 function cabE() { return window.AAEmblem || null; }
 // The emblem script is `defer`: a repaint once it has arrived, for what was drawn before it (the career card's medal).
 function emblemsReady() { try { paintCareerCard(); } catch (e) { /* the next answer paints it */ } try { if (onCrew()) renderCrew(); } catch (e) { /* the moment cards wait for the emblems; the slim rows stand in */ } }
@@ -17882,6 +17915,7 @@ function cabFilter() {
 function cabSetFilter(f) {
   if (CAB_FILTERS.indexOf(f) < 0) return;
   _cabFilter = f;
+  _cabOpenSec = {};   // a new chip starts from its own default
   try { _lsRawSet('aa_cab_filter', f); } catch (e) { /* private window: it just forgets */ }
   const bar = document.querySelector('#ach-body .cab-filter'), top = bar ? bar.getBoundingClientRect().top : null;
   renderAchievements();
@@ -18026,11 +18060,22 @@ function renderAchievements() {
 }
 window.renderAchievements = renderAchievements;
 // The cell on a grid: a button when it opens something (`key`), else a plain box (someone else's shelf).
+function cabSvg(c, o) {
+  const E = cabE();
+  return c.kind === 'level' ? E.level(c.cur ? ((o && o.lv) || cabLevel()) : c.from, { won: c.reached })
+    : c.kind === 'mark' ? E.mark(c.markId, c.tierIdx, { won: c.won }) : E.ach(c.id, { won: c.won });
+}
+// A group folded to one row (P3-2 B): up to five of the badges WON as small badges, then "+N"; a group with nothing won shows its first three greyed out.
+function cabFoldRow(list, key, label) {
+  const isWon = c => (c.kind === 'level' ? c.reached : c.won), won = list.filter(isWon);
+  const show = won.length ? won.slice(0, 5) : list.slice(0, 3), more = won.length > 5 ? won.length - 5 : 0, open = cabSecOpen(key);
+  return `<button type="button" class="cab-fold" aria-expanded="${open}" aria-label="${esc(label + ', ' + won.length + ' of ' + list.length).replace(/"/g, '&quot;')}" onclick="cabToggle('${esc(key)}')">`
+    + `<span class="cab-mini">${show.map(c => `<span class="cab-mb${isWon(c) ? '' : ' is-lk'}">${cabSvg(c)}</span>`).join('')}${more ? `<span class="cab-more">+${more}</span>` : ''}</span><i class="cab-chv" aria-hidden="true"></i></button>`;
+}
 function cabCell(c, o) {
   o = o || {};
   const E = cabE();
-  const svg = c.kind === 'level' ? E.level(c.cur ? (o.lv || cabLevel()) : c.from, { won: c.reached })
-    : c.kind === 'mark' ? E.mark(c.markId, c.tierIdx, { won: c.won }) : E.ach(c.id, { won: c.won });
+  const svg = cabSvg(c, o);
   const hl = c.times ? c.times + ' times' : c.day ? cabDay(c.day) : '';
   let sub = c.kind === 'level' ? c.sub : c.won ? hl : (c.it && c.it.test === 'best_value' && c.have > 0 ? Math.round(c.have) + '% of ' + Math.round(c.need) + '%' : c.need > 1 && c.have > 0 ? cabNum(c.have) + ' of ' + cabNum(c.need) : 'Not yet');
   if (o.sub != null) sub = o.sub;
@@ -18146,8 +18191,8 @@ function cabHTML(items) {
   const mds = isKind ? [] : md.filter(m => f === 'all' || (f === 'won' ? m.reached : !m.reached));
   if (mds.length) {
     any = true;
-    h += `<div class="cab-sec"><div class="cab-h"><h2 class="cab-t">Level ${cabLevel()}</h2><span class="cab-n">${md.filter(m => m.reached).length} of ${md.length} medals</span></div>`
-      + `<div class="cab-grid">${mds.map(m => cabCell(m)).join('')}</div></div>`;
+    h += `<div class="cab-sec" data-sec="level"><div class="cab-h"><h2 class="cab-t">Level ${cabLevel()}</h2><span class="cab-n">${md.filter(m => m.reached).length} of ${md.length} medals</span></div>`
+      + cabFoldRow(mds, 'level', 'Level ' + cabLevel()) + `<div class="cab-body"${cabSecOpen('level') ? '' : ' hidden'}><div class="cab-grid">${mds.map(m => cabCell(m)).join('')}</div></div></div>`;
   }
   const grid = list => `<div class="cab-grid">${list.map(c => cabCell(c, { fresh: isNewOf(c) })).join('')}</div>`;
   const secs = E.SECTIONS, done = {};
@@ -18168,7 +18213,8 @@ function cabHTML(items) {
       inner = Object.keys(lad).map(k => grid(lad[k])).join('') + (ones.length ? grid(ones) : '');
     } else inner = grid(sort(shown));
     const title = s.group === 'streaks' ? 'Streaks' : s.t;
-    h += `<div class="cab-sec"><div class="cab-h"><h2 class="cab-t">${esc(title)}</h2><span class="cab-n">${shown.filter(c => c.won).length} of ${shown.length}</span></div>${inner}</div>`;
+    const sk = s.group || s.k;
+    h += `<div class="cab-sec" data-sec="${esc(sk)}"><div class="cab-h"><h2 class="cab-t">${esc(title)}</h2><span class="cab-n">${shown.filter(c => c.won).length} of ${shown.length}</span></div>${cabFoldRow(sort(shown), sk, title)}<div class="cab-body"${cabSecOpen(sk) ? '' : ' hidden'}>${inner}</div></div>`;
   });
   if (!any) h += `<p class="cab-none">${f === 'won' ? 'Nothing won yet. Your first one is close.' : 'Nothing here.'}</p>`;
   return h;

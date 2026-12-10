@@ -111,7 +111,7 @@ async function openMe(browser, o = {}) {
   return H.openProgram(browser, Object.assign({ w: o.w || 390, h: o.h || 844, tz: 'UTC', hist: [], stub,
     seed: Object.assign({ _hab_cfg: { onboarded: true, toured: true, installAsked: true, boardSwept: true, updatedAt: Date.now() } }, o.seed || {}) }, o.opts || {}));
 }
-const goCab = async p => { await p.evaluate(() => goTo('achievements')); await H.until(p, () => !!document.querySelector('#ach-body .cab-grid'), 8000); await H.settle(p); };
+const goCab = async p => { await p.evaluate(() => goTo('achievements')); await H.until(p, () => !!document.querySelector('#ach-body .cab-grid'), 8000); await p.evaluate(() => document.querySelectorAll('#ach-body .cab-fold[aria-expanded="false"]').forEach(b => b.click())); await H.settle(p); };   // P3-2: a group is one folded row until it is opened
 const waitDoor = p => H.until(p, () => !!document.querySelector('#achievements-row-wrap .pg-row'), 10000);
 // Back: history.back() is answered by the app's popstate handler (it closes the top layer), so wait for that event, not the clock; 1.5 s if nothing was armed.
 const back = async p => { await p.evaluate(() => new Promise(r => { const t = setTimeout(r, 1500); addEventListener('popstate', () => { clearTimeout(t); setTimeout(r, 0); }, { once: true }); history.back(); })); await H.settle(p); };
@@ -159,6 +159,25 @@ async function today(browser, C) {
     C.check('today: Progress\'s door says "34 of 94" (23 achievements and 8 mark tiers won, 3 level medals: 83 items and 11 medals), with nothing new on a first look',
       !!d && d.v === '34 of 94' && d.nw === '', JSON.stringify(d));
     C.check('today: a first look marks what is already won as seen, and the Progress tab has no dot', (await seenKeys(p)) && Object.keys(await seenKeys(p)).length === 31 && !(await dotOn(p)), JSON.stringify(await seenKeys(p)));
+    // P3-2 B (Amir, 2026-12-10): a group is one folded row (badges won, up to five, then +N), a tap opens the grid and a second folds it; a chip other than All opens what matches.
+    await p.evaluate(() => goTo('achievements')); await H.until(p, () => !!document.querySelector('#ach-body .cab-fold'), 8000); await H.settle(p);
+    const fold = () => p.evaluate(() => { const s = [...document.querySelectorAll('#ach-body .cab-sec')].find(x => x.dataset.sec === 'sessions'), b = s.querySelector('.cab-fold'), body = s.querySelector('.cab-body');
+      return { n: document.querySelectorAll('#ach-body .cab-sec').length, folds: document.querySelectorAll('#ach-body .cab-fold').length, open: b.getAttribute('aria-expanded'), hidden: body.hidden, vis: !!body.querySelector('.cab-cell').offsetParent,
+        mini: s.querySelectorAll('.cab-mb:not(.is-lk)').length, ghosts: s.querySelectorAll('.cab-mb.is-lk').length, more: (s.querySelector('.cab-more') || {}).textContent || '', w: Math.round(s.querySelector('.cab-mb').getBoundingClientRect().width),
+        date: getComputedStyle(document.querySelector('#ach-body .cab-s')).fontSize, stored: Object.keys(localStorage).some(k => /cab_open|cabopen/i.test(k)) }; });
+    const f0 = await fold();
+    await p.evaluate(() => document.querySelector('#ach-body .cab-filter').scrollIntoView({ block: 'start' })); await p.screenshot({ path: path.join(process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : require('os').tmpdir(), 'folded-390.png') }).catch(() => {});
+    C.check('P3-2: every group is one folded row: its header, then a white row of small badges (40 px) and a chevron; the grid is hidden', f0.folds === f0.n && f0.open === 'false' && f0.hidden && !f0.vis && f0.w === 40 && f0.mini <= 5, JSON.stringify(f0));
+    C.check('P3-2: the dates under a badge are 12 px (the type token)', f0.date === '12px', f0.date);
+    await p.evaluate(() => document.querySelector('#ach-body .cab-sec[data-sec="sessions"] .cab-fold').click()); await H.settle(p);
+    const f1 = await fold();
+    C.check('P3-2: a tap on the row opens the group\'s grid, nothing is stored', f1.open === 'true' && !f1.hidden && f1.vis && !f1.stored, JSON.stringify(f1));
+    await p.evaluate(() => document.querySelector('#ach-body .cab-sec[data-sec="sessions"] .cab-fold').click()); await H.settle(p);
+    C.check('P3-2: a second tap folds it again', (await fold()).open === 'false');
+    await p.evaluate(() => cabSetFilter('won')); await H.settle(p);
+    const f2 = await p.evaluate(() => ({ open: [...document.querySelectorAll('#ach-body .cab-fold')].map(b => b.getAttribute('aria-expanded')) }));
+    C.check('P3-2: a chip other than All opens the groups it shows', f2.open.length > 0 && f2.open.every(x => x === 'true'), JSON.stringify(f2));
+    await p.evaluate(() => cabSetFilter('all')); await H.settle(p);
     await goCab(p);
     const pg = await p.evaluate(() => ({
       title: document.querySelector('#screen-achievements .ceil-title').textContent.trim(), line: document.getElementById('ach-line').textContent.trim(),

@@ -801,7 +801,8 @@
 // v407: app files changed (2026-12-10): The exercise page, step 2 of 2: the Your history door and the Library open the same page (History and How tabs); the old History sheet and the old combined Library sheet are gone, and the old About sheet's markup and sty
 // v408: app files changed (2026-12-10): Sessions with Amir is back on Your numbers (Amir, 2026-12-10): it counts every session, not this cycle's.
 // v409: app files changed (2026-12-10): A guard for the UI audit's look rules: check.js look (look-rules.js) opens 13 screens light and dark and fails on a word in Barlow Condensed, a typed arrow standing alone, text under 12 px or a second black button on the
-const CACHE = 'aap-v409';
+// v410: app files changed (2026-12-10): Achievements are shorter (UX P3-2, Amir's pick B, 2026-12-10): each group folds to one row, its badges won (up to 5, then +N) and a chevron; tap to open the grid, tap again to fold; a chip other than All opens what it sh
+const CACHE = 'aap-v410';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -835,7 +836,7 @@ const SHELL = [
   // The habit engine (v195): the training app owns the habits now, so this is shell, not an extra.
   '/assets/js/habits-core.js?v=4',
   // The emblem cabinet's art (v226): the achievements, the marks and the level medals, drawn in code. By the exact URL the page asks for.
-  '/assets/js/emblems.js?v=8',
+  '/assets/js/emblems.js?v=9',
   // The face the emblems' numbers are drawn in (the training day's title uses the 900 one above).
   '/assets/fonts/BarlowCondensed-800.woff2',
   // The Farsi font, by the exact URL i18n.js asks for: a phone that never opened Farsi online has no Farsi letters offline without it.

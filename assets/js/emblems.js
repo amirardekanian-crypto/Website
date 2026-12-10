@@ -456,7 +456,7 @@
     pick: c => `<text x="60" y="66" text-anchor="middle" style="${FONT};fill:${c};font-size:30px;letter-spacing:1px">AA</text>` + hstar(60, 33, 7, c),
   };
   function hstar(x, y, r, col) { return `<path d="${Array.from({ length: 10 }, (_, i) => { const rr = i % 2 ? r * .45 : r, a = (-90 + i * 36) * Math.PI / 180; return (i ? 'L' : 'M') + (x + rr * Math.cos(a)).toFixed(1) + ' ' + (y + rr * Math.sin(a)).toFixed(1); }).join('')}Z" ${S(col)}/>`; }
-  const MON3 = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];   // sentence case (P3-2, Amir 2026-12-10)
   function honourInner(kind, month, won) {
     const m = /^(\d{4})-(\d{2})/.exec(String(month || '')), label = m ? MON3[Number(m[2]) - 1] + ' ' + m[1] : '';
     const sign = HON_SIGN[kind] || HON_SIGN.pick;
@@ -472,7 +472,7 @@
       + `<g transform="translate(60 49) scale(.78) translate(-60 -52)">${sign(nu, won ? '#3A3AB8' : GHOST)}</g>`
       + `<rect x="53" y="82" width="14" height="8" ${S(fr)}/>`
       + `<path d="M24 90 H96 L90 100 L96 110 H24 L30 100 Z" ${S(cl, won ? '#7E2F15' : null, .8)}/>`
-      + (label ? `<text x="60" y="104.5" text-anchor="middle" style="${FONT};fill:${won ? '#fff' : GPAPER};font-size:12px;letter-spacing:1.5px">${label}</text>` : '')
+      + (label ? `<text x="60" y="104.5" text-anchor="middle" style="${FONT};fill:${won ? '#fff' : GPAPER};font-size:12px;letter-spacing:.5px">${label}</text>` : '')
       + hstar(42, 8, 4.5, cl) + hstar(60, 5, 6, cl) + hstar(78, 8, 4.5, cl);
   }
 
