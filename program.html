@@ -198,7 +198,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=111"></script>
+<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=112"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -9734,13 +9734,44 @@ function setupCloudBackup(athleteId, data, key) {
 // (current_athlete_id()); a stored legacy key rides along and changes nothing.
 const SESSION_SAVE_MS = 20000;
 function _csqKey() { return ATHLETE_ID + '_csq'; }
+// A phone with no room (logic audit B-2, 2026-12-10): a queue that does not fit is kept in memory, so this visit still sends it, and
+// <id>_csqfull lists the sessions that are not stored on the phone. Their finished cards say so, never "With your coach".
+let _csqMem = null;
+const _csqLost = new Set();   // this visit's sessions held in memory only
 function _csqLoad() {
+  if (_csqMem) return _csqMem.slice();
   try { const q = JSON.parse(localStorage.getItem(_csqKey()) || '[]'); return Array.isArray(q) ? q : []; }
   catch (e) { return []; }
 }
+function _csqFullKey() { return ATHLETE_ID + '_csqfull'; }
+function _csqFullList() { try { const a = JSON.parse(localStorage.getItem(_csqFullKey()) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function _csqFullPut(a) {
+  try { if (a.length) _lsRawSet(_csqFullKey(), JSON.stringify(a.slice(-10))); else if (localStorage.getItem(_csqFullKey()) != null) _lsRawRemove(_csqFullKey()); }
+  catch (e) { /* not even that fits: this visit's memory still knows */ }
+}
 // Raw: the queue is this phone's bookkeeping, not progress, so it never stamps an edit or a push.
 function _csqSave(q) {
-  try { _lsRawSet(_csqKey(), JSON.stringify(q.slice(-40))); } catch (e) { /* storage full: the call still goes */ }
+  q = q.slice(-40);
+  try {
+    _lsRawSet(_csqKey(), JSON.stringify(q));
+    _csqMem = null; _csqLost.clear();
+    // Stored now, so off the list. One listed at an earlier visit and no longer in the queue stays until the server has it (Try again).
+    const inQ = q.map(_csqSess), a = _csqFullList();
+    if (a.length) _csqFullPut(a.filter(k => !inQ.includes(k)));
+  } catch (e) {
+    // Storage full: the call still goes, from memory. What is not on the phone is listed, small enough to fit where the queue did not.
+    let stored = [];
+    try { stored = JSON.parse(localStorage.getItem(_csqKey()) || '[]').map(_csqId); } catch (e2) {}
+    _csqMem = q;
+    const keys = q.filter(x => !stored.includes(_csqId(x))).map(_csqSess);
+    _csqLost.clear(); keys.forEach(k => _csqLost.add(k));
+    _csqFullPut([...new Set(_csqFullList().concat(keys))]);
+  }
+}
+// This session waits to be sent and the phone could not keep it: in memory only, or listed at a visit whose memory is gone.
+function _csqNotKept(day) {
+  const k = Number(day) + '|' + sessionDateFor(day);
+  return _csqLost.has(k) || _csqFullList().includes(k);
 }
 function _csqSess(e) { return Number(e && e.p_day) + '|' + String((e && e.p_completed_on) || ''); }
 function _csqId(e) { return e._q || JSON.stringify(e); }   // entries from before 2026-10-12 have no _q
@@ -9753,8 +9784,10 @@ function _enqueueSession(base) {
 }
 // The server has this version: it leaves the queue. A newer version of the same session stays.
 function _dequeueSession(entry) {
-  const id = _csqId(entry);
+  const id = _csqId(entry), k = _csqSess(entry);
   _csqSave(_csqLoad().filter(e => _csqId(e) !== id));
+  // The server has it: off the not-kept list too, unless a newer version of the same session still waits.
+  if (!_csqLoad().some(e => _csqSess(e) === k)) { _csqLost.delete(k); const a = _csqFullList(); if (a.includes(k)) _csqFullPut(a.filter(x => x !== k)); }
 }
 // One call for one entry; true when the server has it.
 async function _sendSession(sb, entry) {
@@ -27497,7 +27530,9 @@ function renderLibraryDone() {
 
   // Promise a habit tick only when Done gives one (CNT-01, libTickLabel()): an add-on habit counts only once the athlete has
   // switched it on. Otherwise the Done still reaches the coach. The tick is on Today's card now: AA Proof is retired.
-  if (done && _lsqHas(_wsCurrent.slug)) {
+  if (done && _lsqMem && _lsqHas(_wsCurrent.slug)) {
+    note.textContent = "Your phone is full, so this isn't saved yet. Keep the app open until you're online, or free some space.";   // B-2
+  } else if (done && _lsqHas(_wsCurrent.slug)) {
     note.textContent = "Saved on your phone. It goes to Amir when you're back online.";
   } else if (done && window.IS_DEMO) {
     note.textContent = 'Done. Saved on this phone.';   // the free version and the demo send nothing to Amir
@@ -27541,6 +27576,10 @@ async function markLibraryDone() {
   const btn  = document.getElementById('ws-done-btn');
   const note = document.getElementById('ws-done-note');
   if (!btn || btn.disabled) return;
+  // Already done today and not started again: the tap does nothing. It used to queue a second Done with no sets, which replaced
+  // the one still waiting on the phone, sets and all (logic audit L-1, 2026-12-10).
+  const t0 = loadTimer('ws'), under = !!(_wsCurrent.live && t0 && t0.sessionStart && !t0.finished);
+  if (!under && _wsIsDoneToday(_wsCurrent.id)) return;
   const mins = Math.round(Number(_wsCurrent.mins));
   if (!(mins >= 1 && mins <= 600)) {
     if (note) note.textContent = 'How many minutes? Type a number.';
@@ -27551,7 +27590,6 @@ async function markLibraryDone() {
   // docs/rules/program-app.md). It waits on the phone (<id>_lsq) until the server has it; the server takes a row up to 7 days late.
   // A started session (stage 6's Start) also says what was done: the sets as `log` (the training day's shape) and a summary line. A Done with no Start
   // is what it was: the minutes and how hard. The row waits in <id>_lsq until the server answers; the demo keeps it on the phone and sends nothing.
-  const t0 = loadTimer('ws'), under = !!(_wsCurrent.live && t0 && t0.sessionStart && !t0.finished);
   const base = { p_slug: _wsCurrent.slug, p_on: ymdLocal(new Date()), p_minutes: mins, p_effort: _wsCurrent.effort || 'normal' };
   if (under) {
     const dd = wsDayData(), log = wsBuildLog(dd), conf = document.getElementById('confirm-ws');
@@ -27562,7 +27600,7 @@ async function markLibraryDone() {
     wsSessSet(null);
   }
   const entry = window.IS_DEMO ? null : _lsqAdd(base);
-  localStorage.setItem(_wsDoneKey(_wsCurrent.id), JSON.stringify({ date: new Date().toDateString() }));
+  try { localStorage.setItem(_wsDoneKey(_wsCurrent.id), JSON.stringify({ date: new Date().toDateString() })); } catch (e) { /* storage full: the Done still goes (B-2) */ }
   habTickOn(_wsCurrent.countsAs);   // the habit it counts as, when they track it (Today's card)
   if (navigator.vibrate) navigator.vibrate([15, 40, 15]);
   btn.disabled = true;
@@ -27574,14 +27612,22 @@ async function markLibraryDone() {
 }
 // ── The Library queue (stage156): one entry per workout and day, the newest version wins. Drained with the session queue (_replayQueue()).
 function _lsqKey() { return ATHLETE_ID + '_lsq'; }
+let _lsqMem = null;   // the queue a full phone could not keep (B-2): sent from memory this visit, and the Done's line says it is not saved
 function _lsqLoad() {
+  if (_lsqMem) return _lsqMem.slice();
   try { const q = JSON.parse(localStorage.getItem(_lsqKey()) || '[]'); return Array.isArray(q) ? q : []; } catch (e) { return []; }
 }
-function _lsqSave(q) { try { _lsRawSet(_lsqKey(), JSON.stringify(q.slice(-40))); } catch (e) { /* storage full: the call still goes */ } }
+function _lsqSave(q) {
+  q = q.slice(-40);
+  try { _lsRawSet(_lsqKey(), JSON.stringify(q)); _lsqMem = null; } catch (e) { _lsqMem = q; /* storage full: the call still goes */ }
+}
 function _lsqSame(a, b) { return a.p_slug === b.p_slug && a.p_on === b.p_on; }
 function _lsqAdd(base) {
   if (!ATHLETE_ID) return null;
   const entry = Object.assign({}, base, { _q: Date.now() + '.' + Math.random().toString(36).slice(2, 8) });
+  // A newer Done of the same workout and day keeps the waiting one's sets and summary when it has none, as the server's upsert does (L-1).
+  const was = _lsqLoad().find(e => _lsqSame(e, entry));
+  if (was) { if (entry.p_log == null && was.p_log != null) entry.p_log = was.p_log; if (entry.p_summary == null && was.p_summary != null) entry.p_summary = was.p_summary; }
   _lsqSave(_lsqLoad().filter(e => !_lsqSame(e, entry)).concat([entry]));
   return entry;
 }
@@ -27596,7 +27642,10 @@ async function _lsqSend(sb, entry) {
     const res = await _withTimeout(sb.rpc('log_library_session', args), SESSION_SAVE_MS);
     if (res && !res.error) return true;
     const m = String((res && res.error && res.error.message) || '');
-    return /no published workout|within the last 7 days|slug required/.test(m);
+    // "within the last 7 days" leaves the queue only when the Done really is older than that. Before stage158 the server said the same
+    // words for a Done after midnight in Iran (the phone's day is the server's tomorrow), and the phone dropped it as sent (logic audit B-1).
+    if (/within the last 7 days/.test(m)) return String(entry.p_on || '') < ymdLocal(new Date(Date.now() - 7 * 864e5));
+    return /no published workout|slug required/.test(m);
   } catch (e) { return false; }
 }
 let _lsqBusy = false;
@@ -27777,7 +27826,8 @@ function dayLiftedKg(day) {
     if (c.classList.contains('round-group')) return;
     loadSetLog(logNameOf(c), parseInt(c.dataset.sets, 10) || 1, day).forEach(x => {
       if (!x || !x.d) return;
-      const w = weightOf(x.w), reps = parseFloat(String(x.n || '').replace(',', '.'));
+      // setReps(): an empty n means "as written" (the plan's reps); a hold or a carry has no planned reps and adds nothing (logic audit S-3).
+      const w = weightOf(x.w), reps = setReps(x, cardReps(c));
       if (!(w.n > 0) || !(reps > 0) || w.unit === 'plates') return;
       kg += w.n * (w.unit === 'lb' ? 0.45359237 : 1) * reps;
     });
@@ -29437,7 +29487,7 @@ function paintSendStatus(day) {
   const pend = loadOutbox().find(x => isSess(x, day, sessOf(day)));
   // The session's record (save_session) still waiting in the queue on this phone (Line Call, 2026-10-13). The line used to
   // follow the email alone, so it could say "With your coach" while the dashboard did not have the session (the 12 Oct loss).
-  const recWait = recordWaiting(day);
+  const recWait = recordWaiting(day), notKept = _csqNotKept(day);
   const finished = completedHere(localStorage.getItem(ATHLETE_ID + '_completed_d' + day));
   const sent = localStorage.getItem(ATHLETE_ID + '_sent_d' + day);
   // Recent enough to belong to this session (a session can end past midnight, DATA-02).
@@ -29446,6 +29496,10 @@ function paintSendStatus(day) {
   if (pend && _flushing) {
     el.className = 'send-session-status';
     el.textContent = 'Sending to your coach…';
+  } else if (notKept) {
+    // B-2: the phone had no room for this session's record and the server does not have it yet. Try again builds it again and sends it.
+    el.className = 'send-session-status pending err';
+    el.innerHTML = 'Your phone is full, so this session isn’t saved yet. Free some space, then <button type="button" class="send-retry" onclick="recordSessionToCloud(\'' + esc(String(day)) + '\')">Try again</button>';
   } else if (pend || recWait) {
     el.className = 'send-session-status pending' + (pend && pend.err === 'http' ? ' err' : '');
     el.innerHTML = pend && pend.err === 'http'
@@ -30447,10 +30501,10 @@ function saveDoneLog(day, o) {
 }
 // A circuit round's rating as a card of `day` sees it: the finished day's own copy, else the per-name key.
 function rpeOn(day, key) {
-  if (String(day) === 'ws') return localStorage.getItem(wsRpeKey(key)) || '';
+  if (String(day) === 'ws') return foldDigits(localStorage.getItem(wsRpeKey(key)) || '');
   const dl = loadDoneLog(day);
-  if (dl && dl.rpe && Object.prototype.hasOwnProperty.call(dl.rpe, key)) return dl.rpe[key] || '';
-  return localStorage.getItem(key) || '';
+  if (dl && dl.rpe && Object.prototype.hasOwnProperty.call(dl.rpe, key)) return foldDigits(dl.rpe[key] || '');
+  return foldDigits(localStorage.getItem(key) || '');
 }
 function setRpeOn(day, key, v) {
   if (String(day) === 'ws') { if (v) _lsRawSet(wsRpeKey(key), v); else _lsRawRemove(wsRpeKey(key)); missRefresh(day); return; }
@@ -32335,7 +32389,9 @@ function selectRPE(btn, key, e) {
   btn.closest('.rpe-row').querySelectorAll('.rpe-btn').forEach(b => b.classList.remove('selected'));
   if (was) { setRpeOn(onDay, key, ''); return; }
   btn.classList.add('selected');
-  setRpeOn(onDay, key, btn.textContent.trim());
+  // The number from data-rpe, never the button's text: in Farsi the text is "۸" (the word list turns every digit Persian), and the
+  // summary, coach.html and Guided read 6-10 (logic audit N-1, 2026-12-10). Nothing on the server was stored the Farsi way (count, same day).
+  setRpeOn(onDay, key, btn.dataset.rpe || foldDigits(btn.textContent.trim()));
 
   // Collapse the card once the client has logged everything we need. For a
   // multi-round circuit that means every round row has a rating — don't
@@ -33866,10 +33922,10 @@ function paintRoundLog(row, item) {
       <div class="tl-head">Round ${item.setI + 1} of ${item.total} · how hard?</div>
       <div class="tl-line tl-rpe">
         <span class="tl-lab">Effort</span>
-        ${[6,7,8,9,10].map(v => `<button type="button" class="tl-rpe-btn${sel && sel.textContent.trim() === String(v) ? ' selected' : ''}" data-rpe="${v}">${v}</button>`).join('')}
+        ${[6,7,8,9,10].map(v => `<button type="button" class="tl-rpe-btn${sel && sel.dataset.rpe === String(v) ? ' selected' : ''}" data-rpe="${v}">${v}</button>`).join('')}
       </div>${lim}`;
     tl.querySelectorAll('.tl-rpe-btn').forEach(b => b.addEventListener('click', () => {
-      const rb = [...row.querySelectorAll('.rpe-btn')].find(x => x.textContent.trim() === b.dataset.rpe);
+      const rb = [...row.querySelectorAll('.rpe-btn')].find(x => x.dataset.rpe === b.dataset.rpe);   // by data-rpe: in Farsi the text is ۸ (N-2)
       if (rb) rb.click();
       if (navigator.vibrate) navigator.vibrate(8);
       draw();

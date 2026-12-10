@@ -811,7 +811,8 @@
 // v417: app files changed (2026-12-10): Hurts, or can't do it?
 // v418: app files changed (2026-12-10): Hurts, or can't do it?
 // v419: app files changed (2026-12-10): Progress in two views, Results and Your plan (logic audit SYS-4; Amir 2026-12-10: "i like the C, the plan can live on the other page / but the results should be like the score board / but dont remove achievements and per
-const CACHE = 'aap-v419';
+// v420: app files changed (2026-12-10): Logic audit, the Now items (Amir 2026-12-10: yes to B-1, N-1, L-1, S-3 and B-2).
+const CACHE = 'aap-v420';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -859,7 +860,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=20',
-  '/assets/js/i18n-fa.js?v=111',
+  '/assets/js/i18n-fa.js?v=112',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',
