@@ -458,7 +458,9 @@
     // The Team feed's "when" under a moment (2026-11-21): a short day name is the whole day, never the one-letter "پ" a calendar strip uses.
     ['.cr-when,.cr-lnwhen', { Mon: 'دوشنبه', Tue: 'سه‌شنبه', Wed: 'چهارشنبه', Thu: 'پنجشنبه', Fri: 'جمعه', Sat: 'شنبه', Sun: 'یکشنبه' }],
     // ...and "You" before it means you liked it: "تو، دیروز" read as "you, yesterday".
-    ['.cr-kww', { 'You': 'لایک شما' }]];
+    ['.cr-kww', { 'You': 'لایک شما' }],
+    // A sheet's back button (2026-12-10, UI-P2-2a): its chevron is drawn now, so its word stands alone as "Back", which the lists read as the body part.
+    ['.sheet-back,.wd-prev', { 'Back': 'برگشت' }]];
   // A count standing alone beside Farsi words (the Team screen first, 2026-11-21) (a heart's count, a vote's percent, last week's tally, the +6 face): Persian digits,
   // and the Persian percent sign (2026-11-21: "57%" and "1" sat beside "۷ رأی" and "۳ جلسه").
   // (2026-11-23, Amir: "make the big number farsi digits too") A habit row's big number (.hb-now: 9,000 steps, 7.5 hours) sat in Latin

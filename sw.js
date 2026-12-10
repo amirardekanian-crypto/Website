@@ -784,7 +784,8 @@
 // v390: app files changed (2026-12-10): List-view logging folds as you go: ticking a set folds the earlier unrated effort rows into a How hard?
 // v391: app files changed (2026-12-10): Weeks are counted inside the cycle everywhere: the welcome says how long the cycle is (5 weeks), Home says week 2 of 5, the road and the archive cover say 5 weeks instead of Weeks 6-10 (UX P3-5).
 // v392: app files changed (2026-12-10): Daily habits now lights Home, where it is opened from, instead of Progress (Amir, 2026-12-10).
-const CACHE = 'aap-v392';
+// v393: app files changed (2026-12-10): One back button and three button roles (UI-P2-2a): the sub-pages' backs carry the day page's drawn chevron, a sheet's Back is a drawn chevron plus Back (i18n.js CTX keeps it برگشت, v20), .b-main/.b-second/.b-quiet, Open 
+const CACHE = 'aap-v393';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -831,7 +832,7 @@ const SHELL = [
   '/assets/js/between-sets.js',
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
-  '/assets/js/i18n.js?v=19',
+  '/assets/js/i18n.js?v=20',
   '/assets/js/i18n-fa.js?v=101',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.

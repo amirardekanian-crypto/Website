@@ -2,6 +2,26 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-10-one-back-button",
+      "at": "2026-12-10T12:30:00Z",
+      "en": {
+        "title": "One back button",
+        "items": [
+          "Every page has the same round back button now.",
+          "The main buttons are one size: Open Day, I'm ready and Weigh in."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "یک دکمهٔ برگشت",
+        "items": [
+          "همهٔ صفحه‌ها حالا همان دکمهٔ گرد برگشت را دارند.",
+          "دکمه‌های اصلی یک اندازه شدند: باز کردن روز، آماده‌ام و ثبت وزن."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-10-ux-fixes",
       "at": "2026-12-10T12:00:00Z",
       "en": {
