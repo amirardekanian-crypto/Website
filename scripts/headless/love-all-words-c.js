@@ -112,7 +112,7 @@ async function holdserve(browser) {
     const cs = await cells(p);
     const wh = cs.find(c => /weeks? held/i.test(c.nm));
     t.check(`holdserve ${w}px: the weeks-held number wears "Weeks in a row you trained"`, !!wh && wh.ln === 'Weeks in a row you trained', JSON.stringify(cs));
-    t.check(`holdserve ${w}px: the other numbers keep to their words (no line on sessions or bests)`, cs.filter(c => /sessions? with Amir|personal bests?/i.test(c.nm)).every(c => !/in a row/.test(c.ln || '')), JSON.stringify(cs));
+    t.check(`holdserve ${w}px: the other numbers keep to their words (no line on sessions or bests)`, cs.filter(c => /sessions? with Amir|personal (bests?|records?)/i.test(c.nm)).every(c => !/in a row/.test(c.ln || '')), JSON.stringify(cs));
     t.check(`holdserve ${w}px: nothing overflows (the tile, the page)`, cs.every(c => c.over <= 0) && (await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, JSON.stringify(cs));
     const ttl = await p.evaluate(() => {
       return buildAppGuideCards('hold').replace(/<[^>]+>/g, '|').replace(/\s+/g, ' '); });
@@ -177,11 +177,11 @@ async function bell(browser) {
     const hd = await p.evaluate(() => {
       const h2 = [...document.querySelectorAll('#crew-body .prog-sec')].find(x => /^The Bell/i.test(x.textContent.trim()));
       if (!h2) return null;
-      const n = h2.querySelector('.prog-sec-n'), c = getComputedStyle(n);
-      return { text: h2.innerText.replace(/\s+/g, ' ').trim(), line: n.textContent, color: c.color, over: h2.scrollWidth - h2.clientWidth, side: document.documentElement.scrollWidth - innerWidth };
+      const n = h2.querySelector('.prog-sec-n');
+      return { text: h2.innerText.replace(/\s+/g, ' ').trim(), line: n ? n.textContent : null, over: h2.scrollWidth - h2.clientWidth, side: document.documentElement.scrollWidth - innerWidth };
     });
-    t.check(`bell ${w}px: the heading is "The Bell" with the line "What's new"`, !!hd && /^The Bell\s+What's new$/i.test(hd.text) && hd.line === "What's new", JSON.stringify(hd));
-    t.check(`bell ${w}px: the line is the heading's own small grey line and nothing overflows`, !!hd && hd.over <= 0 && hd.side <= 0 && hd.color !== 'rgb(255, 165, 82)', JSON.stringify(hd));
+    t.check(`bell ${w}px: the heading is "The Bell", without "What's new" (that name is the app news on Coach, IA-P2-3)`, !!hd && hd.text === 'The Bell' && hd.line === null, JSON.stringify(hd));
+    t.check(`bell ${w}px: nothing overflows`, !!hd && hd.over <= 0 && hd.side <= 0, JSON.stringify(hd));
     t.check(`bell ${w}px: no page errors`, p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }

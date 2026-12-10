@@ -111,7 +111,8 @@ async function openMe(browser, o = {}) {
   return H.openProgram(browser, Object.assign({ w: o.w || 390, h: o.h || 844, tz: 'UTC', hist: [], stub,
     seed: Object.assign({ _hab_cfg: { onboarded: true, toured: true, installAsked: true, boardSwept: true, updatedAt: Date.now() } }, o.seed || {}) }, o.opts || {}));
 }
-const goCab = async p => { await p.evaluate(() => goTo('achievements')); await H.until(p, () => !!document.querySelector('#ach-body .cab-grid'), 8000); await p.evaluate(() => document.querySelectorAll('#ach-body .cab-fold[aria-expanded="false"]').forEach(b => b.click())); await H.settle(p); };   // P3-2: a group is one folded row until it is opened
+const goCab = async p => { await p.evaluate(() => { goTo('plan'); goTo('achievements'); });   // through Progress, where its door is (it lights the tab it came from, IA-P3-1)
+  await H.until(p, () => !!document.querySelector('#ach-body .cab-grid'), 8000); await p.evaluate(() => document.querySelectorAll('#ach-body .cab-fold[aria-expanded="false"]').forEach(b => b.click())); await H.settle(p); };   // P3-2: a group is one folded row until it is opened
 const waitDoor = p => H.until(p, () => !!document.querySelector('#achievements-row-wrap .pg-row'), 10000);
 // Back: history.back() is answered by the app's popstate handler (it closes the top layer), so wait for that event, not the clock; 1.5 s if nothing was armed.
 const back = async p => { await p.evaluate(() => new Promise(r => { const t = setTimeout(r, 1500); addEventListener('popstate', () => { clearTimeout(t); setTimeout(r, 0); }, { once: true }); history.back(); })); await H.settle(p); };

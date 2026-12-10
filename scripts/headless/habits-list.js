@@ -84,6 +84,13 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
     }));
     t.check('the door opens the list: the five, with no off switch on any of them, and the ways to add one',
       l.screen === 'screen-habits' && l.core === 5 && l.switches === 0 && l.secs.indexOf('For everyone') === 0, JSON.stringify(l));
+    // Home's "Add your own" tile lands on "Add one", on screen, not at the top of the page (IA-P3-2)
+    await p.evaluate(() => goTo('home'));
+    const addTile = await H.visible(p, '#screen-home .hm-add', 4000);
+    if (addTile) await p.click('#screen-home .hm-add'); else await p.evaluate(() => habitsAtAdd());
+    await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-habits', 3000);
+    const at = await p.evaluate(() => { const r = document.getElementById('hl-add-sec').getBoundingClientRect(); return { top: Math.round(r.top), y: Math.round(scrollY), h: innerHeight }; });
+    t.check('"Add your own" on Home opens Daily habits at Add one, in view', addTile && at.y > 0 && at.top >= 0 && at.top < at.h - 120, JSON.stringify(Object.assign({ addTile }, at)));
     t.check('the three old add-ons are suggestions now, beside what athletes actually wrote for themselves',
       l.adds.length === 6 && /Breathe/.test(l.adds.join()) && /sport/i.test(l.adds.join()), JSON.stringify(l.adds));
 

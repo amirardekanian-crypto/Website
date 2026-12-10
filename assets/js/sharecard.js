@@ -138,11 +138,11 @@
     mantra: 'A coach in your pocket.',
     markEye: 'A new mark',
     // The words under a mark's number, and Amir's line about it. `n` arrives already written in the card's language.
-    markWords: { weeks_held: 'weeks held in a row', sessions_with_amir: 'sessions with Amir', personal_bests: 'personal bests', comebacks: 'comebacks' },
+    markWords: { weeks_held: 'weeks held in a row', sessions_with_amir: 'sessions with Amir', personal_bests: 'personal records', comebacks: 'comebacks' },
     markLine: {
       weeks_held: n => [['Every session, '], [`${n} weeks running.`, 1], [' Keep it boring.']],
       sessions_with_amir: n => [[`${n} sessions in.`, 1], [' This is how it adds up.']],
-      personal_bests: n => [[`${n} personal bests.`, 1], [' You are getting stronger.']],
+      personal_bests: n => [[`${n} personal records.`, 1], [' You are getting stronger.']],
       comebacks: n => [[`${n} times you came back.`, 1], [' That is the part that counts.']],
     },
     markUnit: { weeks_held: 'weeks', sessions_with_amir: 'sessions', personal_bests: 'bests', comebacks: 'comebacks' },
@@ -158,7 +158,7 @@
     yourResult: 'Your result',
     // The player card: their own card, any day
     playerEye: 'The card',
-    playerNums: { weeks: 'weeks held', sessions: 'sessions with Amir', bests: 'personal bests', comebacks: 'comebacks' },
+    playerNums: { weeks: 'weeks held', sessions: 'sessions with Amir', bests: 'personal records', comebacks: 'comebacks' },
     playerLifts: 'Best lifts',
     playerSince: d => `With Amir since ${d}`,
     // A new level, the month's goal, a session

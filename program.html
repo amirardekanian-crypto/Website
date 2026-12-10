@@ -198,7 +198,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=106"></script>
+<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=107"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -2582,10 +2582,12 @@
   /* 1. The cover (a compact one: no picture, it is the screen's one green thing). ← is the day cover's 44 px glass button. The
      eyebrow, the title and the scoreboard are the archive's and the day's; a long lift name wraps whole, never clipped. */
   #screen-ceiling .ceil-head, #screen-weight .ceil-head, #screen-habits .ceil-head, #screen-achievements .ceil-head, #screen-crewboard .ceil-head, #screen-crewwho .ceil-head, #screen-system .ceil-head { position: relative; padding: 74px var(--g) 22px; background: transparent; color: var(--ink); }
-  #screen-ceiling .nav-back, #screen-weight .nav-back, #screen-habits .nav-back, #screen-achievements .nav-back, #screen-crewboard .nav-back, #screen-crewwho .nav-back, #screen-crewplayer .nav-back, #screen-system .nav-back { position: absolute; top: 8px; left: 8px; z-index: 5; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  #screen-ceiling .nav-back, #screen-weight .nav-back, #screen-habits .nav-back, #screen-achievements .nav-back, #screen-crewboard .nav-back, #screen-crewwho .nav-back, #screen-crewplayer .nav-back, #screen-system .nav-back, #screen-crew .nav-back { position: absolute; top: 8px; left: 8px; z-index: 5; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
     border: 0; border-radius: 50%; cursor: pointer; color: var(--ink); background: var(--row); box-shadow: var(--sh);
     font: 500 var(--fs-title)/1 'Barlow', sans-serif; -webkit-tap-highlight-color: transparent; }
-  #screen-ceiling .nav-back:active, #screen-weight .nav-back:active, #screen-habits .nav-back:active, #screen-achievements .nav-back:active, #screen-crewboard .nav-back:active, #screen-crewwho .nav-back:active, #screen-crewplayer .nav-back:active, #screen-system .nav-back:active { transform: scale(0.92); }
+  #screen-ceiling .nav-back:active, #screen-weight .nav-back:active, #screen-habits .nav-back:active, #screen-achievements .nav-back:active, #screen-crewboard .nav-back:active, #screen-crewwho .nav-back:active, #screen-crewplayer .nav-back:active, #screen-system .nav-back:active, #screen-crew .nav-back:active { transform: scale(0.92); }
+  #screen-crew .nav-back[hidden] { display: none; }   /* only there when an Inbox row opened Crew (IA-P2-1) */
+  #hl-add-sec { scroll-margin-top: 16px; }   /* Home's "Add your own" lands on it (IA-P3-2) */
   #screen-ceiling .nav-back:focus-visible, #screen-weight .nav-back:focus-visible, #screen-habits .nav-back:focus-visible, #screen-achievements .nav-back:focus-visible, #screen-crewboard .nav-back:focus-visible, #screen-crewwho .nav-back:focus-visible, #screen-crewplayer .nav-back:focus-visible, #screen-system .nav-back:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .ceil-kick { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 var(--fs-label)/1.2 'Barlow', sans-serif; letter-spacing: 0; color: var(--grey); }
   .ceil-kick::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--k-hab-f); }
@@ -8376,7 +8378,7 @@
   <div class="ceil-head">
     <button class="nav-back" onclick="sysBack()" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="ceil-kick">Everything, explained</div>
-    <h1 class="ceil-title">How it works</h1>
+    <h1 class="ceil-title">What a day counts for</h1>
   </div>
   <div id="sys-body"></div>
 </div>
@@ -8568,6 +8570,7 @@
      added to the bar only once the server answers get_bell() (setCrewTab()); never in the demo or the coach's preview. -->
 <div id="screen-crew" class="screen">
   <div class="crew-head">
+    <button class="nav-back" id="crew-back" hidden onclick="goTo('inbox')" aria-label="Back to Inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="crew-kick">Train together</div>
     <h1 class="crew-title">Crew</h1>
   </div>
@@ -9102,7 +9105,7 @@ function _snapshot() {
     // Your moments (Career Mode round 5): a cache of get_my_moments() and get_awards(), never progress.
     if (k === prefix + 'momentscache') continue;
     // Crew (stage81): a cache of get_bell(), and the newest post of Amir's opened on this phone. Neither is progress.
-    if (k === prefix + 'crewcache' || k === prefix + 'crewseen' || k === prefix + 'crewseen_at') continue;   // _at: when Crew was last on this phone's screen (Land on It, 2026-10-25)
+    if (k === prefix + 'crewcache' || k === prefix + 'crewseen' || k === prefix + 'crewseen_at' || k === prefix + 'crewgone') continue;   // _at: when Crew was last on this phone's screen (Land on It, 2026-10-25)
     // The crew's board (loadCrewBoard()): a cache of crew_board(), other athletes' names and points. Never progress, and
     // never this athlete's to keep in their own row. The Race (stage120) keeps its 7-day and 30-day copies and yesterday's places
     // beside it, every one under a name that starts the same: crewboard_week, crewboard_month, crewboard_rank.
@@ -11415,7 +11418,7 @@ const ONB_TEXT = {
   // A course buyer gets no next cycle written by Amir, so the promise is left off for them (the new-customer walk, 2026-12-07).
   rpe: () => 'How hard was that set? <b>10</b>: not one more rep. <b>8</b>: two left.' + (courseEdition() ? '' : ' I read every effort when I write your next cycle.'),
   rest: guided => 'Your rest is timed. Wait for the beep, or tap <b>I\'m ready</b> when you\'re ready.',
-  home: () => 'Need your phone? <b>Back to overview</b> keeps the clock running. Come back and finish when you\'re done.',
+  home: () => 'Need your phone? <b>Back to Home</b> keeps the clock running. Come back and finish when you\'re done.',
   // Each tab, once, in what it really holds.
   tab_plan: () => 'This is your cycle: the weeks, your records and your weight. Come back after a session and it fills in.',
   tab_library: () => 'Workouts to train, the Playbook to read, and every exercise with how to do it. Your own programme stays on Home.',
@@ -12608,7 +12611,7 @@ function dayHeadHTML(day, idx) {
   const meta = [count, lockedDay ? '' : 'about ' + dayEstMin(day) + ' min'].filter(Boolean).map(p => `<span>${esc(p)}</span>`).join(' · ');
   const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   return `<div class="dv-cover"><img class="dv-img" alt="" src="${dayArtSrc(day)}" onerror="dayImgError(this)">`
-    + `<button type="button" class="day-view-back" onclick="closeDayView()" aria-label="Back to overview">${chev}</button>`
+    + `<button type="button" class="day-view-back" onclick="closeDayView()" aria-label="Back to Home">${chev}</button>`
     + `<button type="button" class="day-view-dark" onclick="toggleDark(event)" aria-label="Toggle dark mode">${window.ICON('moon')}</button></div>`
     + `<div class="dv-head"><div class="dv-chips">${kinds.map(k => `<span class="dv-chip k-${k}"><i aria-hidden="true"></i><span>${KIND_NAME[k]}</span></span>`).join('')}`
     + (wkTxt ? `<span class="dv-chip dv-wk"><span>${wkTxt}</span></span>` : '') + `</div>`
@@ -15117,7 +15120,7 @@ const APP_GUIDE = [
   { icon: 'moon', key: 'recovery', title: 'After a session: tonight and tomorrow',
     body: `<p>On the day you finish a session, under the green card, I write you two or three lines called <strong>Tonight and tomorrow</strong>: what to eat, when to sleep, what tomorrow may feel like, and when your next hard day fits. A big session gets different words from an easy one.</p><p>Under them there may be one session from the Library that fits where the work landed, and one article. Sore at the check-in? It's still The Morning After.</p><p>Sleep and food do the repairing. The sessions help you move and feel better.</p>` },
   { icon: 'steps', key: 'career', title: 'Career: your level',
-    body: `<p>Your level is under Your numbers on Progress. The weeks you have held in a row are on Home, under Next up. Your level counts everything you do with me: every session you finish, your daily habits and the weeks you hold. It never goes back to zero.</p><p>When a session is ready to finish, its card says what it earns. Logging every set and answering the check-in first add to it, and so does a week you hold. After <strong>Done</strong>, the green card shows what the session added and your level. It says <strong>adding it up</strong> until my side has it.</p><p>Your four numbers are in <strong>Your numbers</strong> on Progress: the weeks you've held in a row, your sessions with me, your personal bests and your comebacks, with your level under them. Reach a mark and it opens full screen.</p><p><strong>Achievements</strong> is a row under your numbers. It says how many you have and which one you're closest to. Open it and you see your cabinet. Every achievement is an emblem. In colour, you have won it. In grey, you have not, and it says what is left. <strong>Latest</strong> comes first, and <strong>New</strong> sits on what you have not seen yet. A small dot on <strong>Progress</strong> says there is something new in there. The chips under <strong>All achievements</strong> show only what you have won, or what is left, or one kind: consistency, commitment, progress or resilience. Tap an emblem to see what it asks for and how far along you are. Every ten levels you win a new level medal. When a session leaves you one step short of an achievement, its card tells you.</p><p>When I set you a job for the month, it sits at the top of Progress, in the aim of this cycle. It is something to do, not a target for your training — I tick it off when you have done it. <strong>Achievements</strong> is the last row of <strong>Your numbers</strong>, with your three newest. Tap it to open your cabinet. The short notes I send you are on the <strong>Coach</strong> tab, under <strong>Notes from Amir</strong>. A new one shows on Home until you open it.</p>` },
+    body: `<p>Your level is under Your numbers on Progress. The weeks you have held in a row are on Home, under Next up. Your level counts everything you do with me: every session you finish, your daily habits and the weeks you hold. It never goes back to zero.</p><p>When a session is ready to finish, its card says what it earns. Logging every set and answering the check-in first add to it, and so does a week you hold. After <strong>Done</strong>, the green card shows what the session added and your level. It says <strong>adding it up</strong> until my side has it.</p><p>Your four numbers are in <strong>Your numbers</strong> on Progress: the weeks you've held in a row, your sessions with me, your personal records and your comebacks, with your level under them. Reach a mark and it opens full screen.</p><p><strong>Achievements</strong> is a row under your numbers. It says how many you have and which one you're closest to. Open it and you see your cabinet. Every achievement is an emblem. In colour, you have won it. In grey, you have not, and it says what is left. <strong>Latest</strong> comes first, and <strong>New</strong> sits on what you have not seen yet. A small dot on <strong>Progress</strong> says there is something new in there. The chips under <strong>All achievements</strong> show only what you have won, or what is left, or one kind: consistency, commitment, progress or resilience. Tap an emblem to see what it asks for and how far along you are. Every ten levels you win a new level medal. When a session leaves you one step short of an achievement, its card tells you.</p><p>When I set you a job for the month, it sits at the top of Progress, in the aim of this cycle. It is something to do, not a target for your training — I tick it off when you have done it. <strong>Achievements</strong> is the last row of <strong>Your numbers</strong>, with your three newest. Tap it to open your cabinet. The short notes I send you are on the <strong>Coach</strong> tab, under <strong>Notes from Amir</strong>. A new one shows on Home until you open it.</p>` },
   { icon: 'check-circle', key: 'hold', title: 'Hold Serve: weeks in a row you trained',
     body: `<p>A week is <strong>held</strong> when you finish every session in it. Stopping a session early still counts. Workouts you pick yourself don't.</p><p>Hold weeks in a row and the weeks in a row on Home go up. The line beside it says how many sessions are left this week. Miss a week and it starts again from the next week you hold. The time between cycles never counts against you.</p><p>The weeks are your plan's own weeks, the same ones <strong>This Week</strong> counts. The number is worked out on my side, so after a week ends it can take until your next session to update.</p>` },
   { icon: 'court', key: 'weeks', title: 'Your weeks and your own activity',   // 2026-11-21: Five Weeks (#122) and Court Log (#123), told in the guide by the What's new rule
@@ -15140,7 +15143,7 @@ const APP_GUIDE = [
 // names a control the athlete cannot see (CNT-01).
 APP_GUIDE.splice(APP_GUIDE.findIndex(c => c.title === 'What to report and how often'), 0,
   { icon: 'tennis', key: 'crew', title: 'Crew', when: () => crewOn(),   // was "Crew and the Bell"; nothing in the app carries that name any more (round 7, 2026-10-25, "78")
-    body: `<p><strong>Crew</strong> is our crew's own place. The first time you open it I ask you one thing: join the crew, or keep it to yourself. If you keep it to yourself, a Join the crew button waits for you under the Bell for when you change your mind.</p><p><strong>Today</strong> is the row of faces at the top: everyone who trained today, you first. Tap a face to see their page. Double-tap a face to cheer them. The ring round your own face is the colour of the training you did today. In the crew, at the top right, lists everyone who is in it.</p><p>If you trained today and have not posted it, your own face has a +. Tap it to add a photo from your session.</p><p><strong>The strip</strong> is the row of cards under Today. Swipe sideways, one card at a time, and the dots show where you are. A card is only there when it has something to say:</p><ul><li><strong>The race</strong> shows your place and how far you are from the next one. Tap The whole board to see everyone, for the 7 days, the month and the season.</li><li><strong>Amir's question</strong> is one question a week with two answers. Tap one to vote, then you see what the crew said. Last week's answer sits under it.</li><li><strong>This week's photo</strong> is a theme I set. Tap Post one to add yours.</li><li><strong>Amir's pick</strong> is the person I choose for the month, with my reason. Tap Cheer to tell them well done.</li><li><strong>The Open</strong> is one challenge for the whole crew. Do it, send me the clip on WhatsApp, and I put your result on the board. The small send icon shares your result.</li><li><strong>This week</strong> shows only when nobody has trained yet this week. It asks you to be the first.</li></ul><p><strong>The Bell</strong> is under the strip. Join the crew and it rings for you when you finish a session, reach a new level, hold a week, hit a mark, earn an achievement, set a personal best, finish a cycle or win one of the month's honours. Sessions fold into one line a day naming everyone who trained. Effort, your check-in, pain, body weight and habits never go there.</p><p>Share something with the crew, at the top of the Bell, posts a message (up to 280 characters) and a photo if you like. Your phone makes the photo smaller before it is sent and takes its location off. Everything you post is gone after 7 days, and I can remove any post. On the finished card, Tell the crew posts your session with a photo from it.</p><p>Tap the heart under a post or a win to like it, or double-tap the post. Hold the heart for four more ways to say it. The bubble beside the heart opens a reply, up to 140 characters. A reply goes after 7 days with its post. You can delete your own, and I can remove any. Nothing on Crew earns XP.</p><p>When someone cheers you, you can cheer them back with one tap.</p><p>Got a question for me? Open the Coach tab and tap <strong>Ask for the crew</strong>. I answer one a week, and the answer shows on Crew with your question above it. <strong>Asked by the crew</strong>, in the Library under Reads, keeps every answer. Nobody is named or counted who has not joined.</p><!--pages--><p>To leave the crew, or turn off any of what the crew sees about you, tap your initials, then <strong>What the crew sees</strong>.</p>` });
+    body: `<p><strong>Crew</strong> is our crew's own place. The first time you open it I ask you one thing: join the crew, or keep it to yourself. If you keep it to yourself, a Join the crew button waits for you under the Bell for when you change your mind.</p><p><strong>Today</strong> is the row of faces at the top: everyone who trained today, you first. Tap a face to see their page. Double-tap a face to cheer them. The ring round your own face is the colour of the training you did today. In the crew, at the top right, lists everyone who is in it.</p><p>If you trained today and have not posted it, your own face has a +. Tap it to add a photo from your session.</p><p><strong>The strip</strong> is the row of cards under Today. Swipe sideways, one card at a time, and the dots show where you are. A card is only there when it has something to say:</p><ul><li><strong>The race</strong> shows your place and how far you are from the next one. Tap The whole board to see everyone, for the 7 days, the month and the season.</li><li><strong>Amir's question</strong> is one question a week with two answers. Tap one to vote, then you see what the crew said. Last week's answer sits under it.</li><li><strong>This week's photo</strong> is a theme I set. Tap Post one to add yours.</li><li><strong>Amir's pick</strong> is the person I choose for the month, with my reason. Tap Cheer to tell them well done.</li><li><strong>The Open</strong> is one challenge for the whole crew. Do it, send me the clip on WhatsApp, and I put your result on the board. The small send icon shares your result.</li><li><strong>This week</strong> shows only when nobody has trained yet this week. It asks you to be the first.</li></ul><p><strong>The Bell</strong> is under the strip. Join the crew and it rings for you when you finish a session, reach a new level, hold a week, hit a mark, earn an achievement, set a personal record, finish a cycle or win one of the month's honours. Sessions fold into one line a day naming everyone who trained. Effort, your check-in, pain, body weight and habits never go there.</p><p>Share something with the crew, at the top of the Bell, posts a message (up to 280 characters) and a photo if you like. Your phone makes the photo smaller before it is sent and takes its location off. Everything you post is gone after 7 days, and I can remove any post. On the finished card, Tell the crew posts your session with a photo from it.</p><p>Tap the heart under a post or a win to like it, or double-tap the post. Hold the heart for four more ways to say it. The bubble beside the heart opens a reply, up to 140 characters. A reply goes after 7 days with its post. You can delete your own, and I can remove any. Nothing on Crew earns XP.</p><p>When someone cheers you, you can cheer them back with one tap.</p><p>Got a question for me? Open the Coach tab and tap <strong>Ask for the crew</strong>. I answer one a week, and the answer shows on Crew with your question above it. <strong>Asked by the crew</strong>, in the Library under Reads, keeps every answer. Nobody is named or counted who has not joined.</p><!--pages--><p>To leave the crew, or turn off any of what the crew sees about you, tap your initials, then <strong>What the crew sees</strong>.</p>` });
 // TOUR-02 (course move, step 12): the controls that hide, one short card each (the title is what shows while a card is shut, so it carries the
 // control's own word). A card is drawn only while the control is on the phone (a programme with versions, a test list, the course's offline copy),
 // so the guide never names a control the athlete cannot see (CNT-01). Every bold name is the real label: Your version, Start 8 min, Search
@@ -15169,7 +15172,7 @@ APP_GUIDE.splice(APP_GUIDE.findIndex(c => c.title === 'What to report and how of
 }
 function buildAppGuideCards(openKey) {
   // Players' Lounge, step 1: the Player Page. Named only while the server has it (crewPagesOn()), so the guide never names a control that is not there.
-  const GUIDE_PAGES = `<p>Tap a name, a face or a row anywhere on Crew and you see that person's page: four tiles (sessions, weeks in a row, personal bests and cheers), their last 7 days as seven dots, their trophies and what they posted this week. You only see what they chose to show. Amir's name opens the Coach tab. <strong>Your page</strong> is in the <strong>You and the crew</strong> group when you tap your initials, with <strong>Your photo</strong>, <strong>Your game</strong> and <strong>What the crew sees</strong>. Your page is what the crew sees. When you are asked to join the crew, your own page is shown first, so you know what they would see.</p><p>To add your photo, tap your initials, then <strong>Your photo</strong>. Or open <strong>Your page</strong> and tap your face. Choose a photo, drag it into place, pinch or use the slider to zoom, then tap <strong>Save</strong>. <strong>Remove</strong> takes it off again. The crew sees it in a circle wherever your name is. Until you add one, your initials stay.</p><p>To cheer someone, open their page and tap the big <strong>Cheer</strong>. Add a word if you like, up to 100 characters, and tap <strong>Send</strong>. The crew sees your word for 7 days. You can cheer each person once a day. Or on Crew, double-tap a face in Today and the cheer goes at once, with no word. Under Today, a line says who joined this week, with Say hello. Cheers earn no XP. The <strong>cheers</strong> number on a page counts only the cheers people sent that person with the <strong>Cheer</strong> button since they joined the crew. Likes are not in it. When your phone can take notifications and they are off, a line under <strong>Cheers this week</strong> on your own page turns them on, so the next cheer reaches you. Your own page also shows your <strong>comebacks</strong> in a thin line under your numbers, marked Only you.</p><p>On your own page, <strong>This cycle</strong> shows one bar for each week, cut into the sessions the plan has that week. A filled piece is a session done. A solid bar that says <strong>Held</strong> is a week held. A session beyond the plan is a small dot after the bar, with a number like +1. Tap a week to see its sessions by date. On someone else's page you see <strong>This week</strong>: one bar for their week, and how many sessions they have done this cycle. You never see their past weeks. The crew sees only the dates.</p><p><strong>Player facts</strong> is a small card for your game. Tap your initials, then <strong>Your game</strong>, or open your own page, and tap a row to change it: your sport or sports (any racket sport, or none), your hand, your backhand or your side where they apply, your level, your club, what you train for, what you are working on and your Instagram name. A row you leave empty stays off your page, and the crew sees the rest.</p><p>Tap a trophy on someone's page, or the name of an achievement on Crew, to see what it is and what it asks for.</p><p>To name someone in a reply, type <strong>@</strong> and tap their name in the row above the box. Keep typing and the row shortens. Their name in your reply opens their page, and they get a note on their phone. You can name 5 people in one reply.</p><p>A photo you post with <strong>Tell the crew</strong> wears a small stamp across its foot: the session, the minutes, <strong>WEEK HELD</strong> when that session held your week, and the day. You read the stamp before you post. On your own session photo, tap <strong>Share</strong> and you get the session card for Instagram with that photo behind it. Nobody else's photo has Share.</p><p><strong>Share my card</strong>, on your own page, opens the same card as <strong>Share your card</strong> on Progress.</p><p><strong>The Open</strong> on Crew is a wall of tiles: the place, the face, the result and the name. Your tile has a green outline. Tap a tile to see that person's page. When more than 8 are on the board, tap <strong>All</strong> to see every one.</p>`;
+  const GUIDE_PAGES = `<p>Tap a name, a face or a row anywhere on Crew and you see that person's page: four tiles (sessions, weeks in a row, personal records and cheers), their last 7 days as seven dots, their trophies and what they posted this week. You only see what they chose to show. Amir's name opens the Coach tab. <strong>Your page</strong> is in the <strong>You and the crew</strong> group when you tap your initials, with <strong>Your photo</strong>, <strong>Your game</strong> and <strong>What the crew sees</strong>. Your page is what the crew sees. When you are asked to join the crew, your own page is shown first, so you know what they would see.</p><p>To add your photo, tap your initials, then <strong>Your photo</strong>. Or open <strong>Your page</strong> and tap your face. Choose a photo, drag it into place, pinch or use the slider to zoom, then tap <strong>Save</strong>. <strong>Remove</strong> takes it off again. The crew sees it in a circle wherever your name is. Until you add one, your initials stay.</p><p>To cheer someone, open their page and tap the big <strong>Cheer</strong>. Add a word if you like, up to 100 characters, and tap <strong>Send</strong>. The crew sees your word for 7 days. You can cheer each person once a day. Or on Crew, double-tap a face in Today and the cheer goes at once, with no word. Under Today, a line says who joined this week, with Say hello. Cheers earn no XP. The <strong>cheers</strong> number on a page counts only the cheers people sent that person with the <strong>Cheer</strong> button since they joined the crew. Likes are not in it. When your phone can take notifications and they are off, a line under <strong>Cheers this week</strong> on your own page turns them on, so the next cheer reaches you. Your own page also shows your <strong>comebacks</strong> in a thin line under your numbers, marked Only you.</p><p>On your own page, <strong>This cycle</strong> shows one bar for each week, cut into the sessions the plan has that week. A filled piece is a session done. A solid bar that says <strong>Held</strong> is a week held. A session beyond the plan is a small dot after the bar, with a number like +1. Tap a week to see its sessions by date. On someone else's page you see <strong>This week</strong>: one bar for their week, and how many sessions they have done this cycle. You never see their past weeks. The crew sees only the dates.</p><p><strong>Player facts</strong> is a small card for your game. Tap your initials, then <strong>Your game</strong>, or open your own page, and tap a row to change it: your sport or sports (any racket sport, or none), your hand, your backhand or your side where they apply, your level, your club, what you train for, what you are working on and your Instagram name. A row you leave empty stays off your page, and the crew sees the rest.</p><p>Tap a trophy on someone's page, or the name of an achievement on Crew, to see what it is and what it asks for.</p><p>To name someone in a reply, type <strong>@</strong> and tap their name in the row above the box. Keep typing and the row shortens. Their name in your reply opens their page, and they get a note on their phone. You can name 5 people in one reply.</p><p>A photo you post with <strong>Tell the crew</strong> wears a small stamp across its foot: the session, the minutes, <strong>WEEK HELD</strong> when that session held your week, and the day. You read the stamp before you post. On your own session photo, tap <strong>Share</strong> and you get the session card for Instagram with that photo behind it. Nobody else's photo has Share.</p><p><strong>Share my card</strong>, on your own page, opens the same card as <strong>Share your card</strong> on Progress.</p><p><strong>The Open</strong> on Crew is a wall of tiles: the place, the face, the result and the name. Your tile has a green outline. Tap a tile to see that person's page. When more than 8 are on the board, tap <strong>All</strong> to see every one.</p>`;
   // Bring a partner is named only while the card is on the page (the server has partner codes, stage97)
   const GUIDE_PARTNER = `<p><strong>Bring a partner</strong> is a card on your own page, under your numbers. Tap <strong>Get your code</strong> and it makes one for you. A friend who uses your code gets 10% off. You get 10% off your next cycle. <strong>Send on WhatsApp</strong> sends them your code and the link, and <strong>Copy</strong> copies the same words so you can send them anywhere. When a friend has joined, the card says so. A code earns no XP.</p>`;
   const myPage = (() => { try { const c = crewPageGet('me'); return c && c.p; } catch (e) { return null; } })();
@@ -15253,8 +15256,28 @@ let _wsReturn = null;   // where a suggested Library session's ← goes (LIB-01)
 let _arReturn = null;   // where an article opened from the finished card goes back to (The Last Word, #140): arBack()
 // A page of Progress's "Your numbers" can also be opened from Home (New from Amir, the habit card's ›): its ← and the phone's Back return to the tab
 // that opened it, Progress otherwise. Set on the way in; a page reached from another page (the manual) keeps the tab it first came from.
+// Opened from an Inbox row (IA-P2-1, 2026-12-10), it goes back to the Inbox; that return is one visit's, so another route forgets it.
 const SUB_FROM = {};
-function subBack(screen) { goTo(SUB_FROM[screen] === 'home' ? 'home' : 'plan'); }
+let _crewFromInbox = false;   // Crew opened by an Inbox row (a reply, a mention, a like): its ← and the phone's Back return to the Inbox (IA-P2-1)
+function subBack(screen) { const f = SUB_FROM[screen]; goTo(f === 'home' ? 'home' : f === 'inbox' ? 'inbox' : 'plan'); }
+// The tab a screen lights (POL-01): its own, or for a page opened from somewhere, that place's (IA-P3-1, 2026-12-10). Achievements
+// and the XP page light the tab of the page they came from, the Inbox lights the tab it was opened from. depth stops a loop.
+function tabOf(screen, depth) {
+  const d = (depth || 0) + 1;
+  if (d > 5) return 'home';
+  if (screen === 'achievements' || screen === 'weight') { const f = SUB_FROM[screen]; return f === 'home' ? 'home' : f === 'inbox' ? tabOf('inbox', d) : 'plan'; }
+  if (screen === 'habits') return SUB_FROM.habits === 'inbox' ? tabOf('inbox', d) : 'home';
+  if (screen === 'system') return tabOf(_sysFrom === 'achievements' ? 'achievements' : 'habits', d);
+  if (screen === 'inbox') return _inboxFrom === 'inbox' ? 'home' : tabOf(_inboxFrom || 'home', d);
+  return ({ ceiling: 'plan', workout: 'workouts', article: 'workouts', libcat: 'workouts', archive: 'plan', crewboard: 'crew', crewwho: 'crew', crewplayer: 'crew' })[screen] || screen;
+}
+// Home's "Add your own" tile opens Daily habits at "Add one", not at its top, 830 px above (IA-P3-2). goTo() draws the list, so it is there.
+function habitsAtAdd() {
+  goTo('habits');
+  const h = document.getElementById('hl-add-sec');
+  if (h) { try { h.scrollIntoView({ block: 'start' }); } catch (e) { h.scrollIntoView(); } }
+}
+window.habitsAtAdd = habitsAtAdd;
 window.subBack = subBack;
 function goTo(screen, historyId, keepContent) {
   onbTabLeave(screen);   // the tab tile that was up is done with (the tour's)
@@ -15266,9 +15289,14 @@ function goTo(screen, historyId, keepContent) {
   const was = (document.querySelector('.screen.active') || {}).id || '';
   if (screen in { weight: 1, habits: 1, achievements: 1 }) {
     if (was === 'screen-home' || was === 'screen-plan') SUB_FROM[screen] = was.slice(7);
+    else if (was === 'screen-inbox') { if (screen !== _inboxFrom) SUB_FROM[screen] = 'inbox'; }   // the Inbox opened from this page: going there is a return, not a new trip
+    else if (SUB_FROM[screen] === 'inbox' && was !== 'screen-system' && was !== 'screen-' + screen) delete SUB_FROM[screen];
     const bb = document.querySelector('#screen-' + screen + ' .nav-back');
-    if (bb) bb.setAttribute('aria-label', SUB_FROM[screen] === 'home' ? 'Back to Home' : 'Back to Progress');
+    if (bb) bb.setAttribute('aria-label', SUB_FROM[screen] === 'home' ? 'Back to Home' : SUB_FROM[screen] === 'inbox' ? 'Back to Inbox' : 'Back to Progress');
   }
+  if (screen !== 'crew') _crewFromInbox = false;
+  const crb = document.getElementById('crew-back');
+  if (crb) crb.hidden = !(screen === 'crew' && _crewFromInbox);
   if (was === 'screen-workouts' && (screen === 'workout' || screen === 'article' || screen === 'libcat')) _libScrollY = window.scrollY;
   const libBack = screen === 'workouts' && (was === 'screen-workout' || was === 'screen-article' || was === 'screen-libcat') && _libScrollY != null;
   if (screen !== 'workout' && screen !== 'article' && screen !== 'libcat') { if (!libBack) _libScrollY = null; }
@@ -15350,9 +15378,7 @@ function goTo(screen, historyId, keepContent) {
   // Update the global tab bar's active button. Personal Records and Body weight are reached from
   // Progress (Amir, 2026-10-12), so that tab stays lit while you are inside them.
   // Every screen lights the tab it belongs to (POL-01: Workout, Article and Archive lit none).
-  const litTab = ({ ceiling: 'plan', weight: 'plan', workout: 'workouts', article: 'workouts', libcat: 'workouts', archive: 'plan',
-                    habits: 'home', achievements: 'plan', system: 'plan', crewboard: 'crew', crewwho: 'crew', crewplayer: 'crew',
-                    inbox: ({ ceiling: 'plan', weight: 'plan', habits: 'home', achievements: 'plan', system: 'plan', crewboard: 'crew', crewwho: 'crew' })[_inboxFrom] || _inboxFrom })[screen] || screen;
+  const litTab = tabOf(screen);
   document.querySelectorAll('#global-tabs .nav-item').forEach(n => {
     n.classList.toggle('active', n.dataset.tab === litTab);
     if (n.dataset.tab === litTab) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current');   // a screen reader says which tab is open
@@ -15941,7 +15967,7 @@ function todayCardHtml() {
     : streak > 0 ? streak + ' day' + (streak === 1 ? '' : 's') + ' in a row'
     : 'Tick them off as the day goes.';
   const tiles = list.map(hb => habTileHtml(hb, k)).join('')
-    + `<button type="button" class="hm-tile hm-add" onclick="goTo('habits')"><span class="hm-addp" aria-hidden="true">${HAB_PLUS}</span><small class="hm-tn">Add your own</small></button>`;
+    + `<button type="button" class="hm-tile hm-add" onclick="habitsAtAdd()"><span class="hm-addp" aria-hidden="true">${HAB_PLUS}</span><small class="hm-tn">Add your own</small></button>`;
   const more = actHintHtml() + playedRowHtml(k);   // #126 under the tiles
   return `<h2 class="hm-h"><button type="button" class="hm-hgo" onclick="goTo('habits')">Your day<i class="rd-chev" aria-hidden="true"></i></button></h2><section class="today-card yd${isToday ? '' : ' is-past'}" aria-label="Today's habits">
     <div class="yd-head">
@@ -16333,9 +16359,9 @@ window.sysBack = sysBack;
 // The door, on both pages that lead here. Its name says what it opens, and the line under it is prose, so it sits in
 // .hrow-q and not in the figure's slot.
 function sysDoorHtml(from) {
-  return `<button type="button" class="hrow" onclick="openSystemGuide('${from}')" aria-label="How it works: what a day counts for, and what everything is worth">
-    ${hrowIc('why')}<span class="hrow-b"><span class="hrow-l">How it works</span>
-      <span class="hrow-q">What a day counts for, and what everything is worth.</span></span>
+  return `<button type="button" class="hrow" onclick="openSystemGuide('${from}')" aria-label="What a day counts for: what each session, habit and week is worth">
+    ${hrowIc('why')}<span class="hrow-b"><span class="hrow-l">What a day counts for</span>
+      <span class="hrow-q">What each session, habit and week is worth.</span></span>
     <span class="hrow-a" aria-hidden="true">›</span></button>`;
 }
 function sysCard(title, icon, body, open) {
@@ -16571,7 +16597,7 @@ function renderHabitList() {
     <h2 class="prog-sec">For everyone</h2>
     <div class="hl-group">${core.map(hb => row(hb, 'core')).join('')}</div>
     ${mine.length || offToday.length ? `<h2 class="prog-sec">Yours</h2><div class="hl-group">${mine.map(hb => row(hb, 'on')).join('')}${offToday.map(hb => row(hb, 'off')).join('')}</div>` : ''}
-    <h2 class="prog-sec">Add one</h2>
+    <h2 class="prog-sec" id="hl-add-sec">Add one</h2>
     <div class="hl-adds">${suggest}</div>
     <div class="hl-new">
       <label class="hl-field"><input id="hab-new" type="text" maxlength="24" placeholder="Anything else you hold yourself to" aria-label="A habit of your own"${room <= 0 ? ' disabled' : ''}></label>
@@ -17208,7 +17234,7 @@ function rwMomentFor(m) {
     const tier = Number(m.spec.tier || m.tier), n = mk.at[tier - 1], nx = mk.at[tier];
     const unit = { weeks_held: 'weeks', sessions_with_amir: 'sessions', personal_bests: 'bests', comebacks: 'comebacks' }[mk.key];
     const words = { weeks_held: `Every session, ${n} weeks running. Keep it boring.`, sessions_with_amir: `${n} session${n === 1 ? '' : 's'} in. This is how it adds up.`,
-      personal_bests: `${n} personal bests. You're getting stronger.`, comebacks: `${n} times you came back. That's the part that counts.` }[mk.key];
+      personal_bests: `${n} personal records. You're getting stronger.`, comebacks: `${n} times you came back. That's the part that counts.` }[mk.key];
     return { size: 'bar', eyebrow: 'A new mark', num: n, title: careerMarkWords(mk.key, n), sub: '',
       next: nx ? 'Next mark · ' + nx + ' ' + unit : '', art, words, go: 'Share the card', specs: [sp], emblem: { k: 'mark', id: m.item, tier: tier - 1 } };
   }
@@ -17416,7 +17442,7 @@ function careerMarkWords(key, n) {
   const one = n === 1;
   const amir = courseEdition() ? '' : ' with Amir';   // a course buyer trains on their own: "1 of 25 sessions"
   return { weeks_held: one ? 'week in a row' : 'weeks in a row', sessions_with_amir: one ? 'session' + amir : 'sessions' + amir,
-    personal_bests: one ? 'personal best' : 'personal bests', comebacks: one ? 'comeback' : 'comebacks' }[key] || '';
+    personal_bests: one ? 'personal record' : 'personal records', comebacks: one ? 'comeback' : 'comebacks' }[key] || '';
 }
 // The profile's ladder with only the four marks in it: the finish card moves on them and nothing else (careerMoves() is a twin and stays
 // as it is; it is handed a smaller ladder).
@@ -17673,7 +17699,7 @@ function goalTilesHTML() {
   let h = '';
   // "This cycle so far" (UX P2-7, Amir 2026-12-10: pick A, window this cycle): the tiles name their window, and a tile whose number is 0 is left out.
   if (p && p.wins.length) h += t('str', `<i class="gl-up">${PG_UP}</i>${p.wins.length}`, p.wins.length === 1 ? 'lift up' : 'lifts up');
-  if (fresh) h += t('pow', String(fresh), fresh === 1 ? 'new badge' : 'new badges', "goTo('achievements')");
+  if (fresh) h += t('pow', String(fresh), fresh === 1 ? 'new achievement' : 'new achievements', "goTo('achievements')");
   if (p && p.done) h += t('rec', `${p.done}<em>/${p.planned}</em>`, p.planned === 1 ? 'session' : 'sessions');
   return h ? `<div class="gl-sub">This cycle so far</div><div class="gl-tiles">${h}</div>` : '';
 }
@@ -17712,7 +17738,7 @@ function progSessionTotal() {
   (HIST || []).forEach(x => { if (x) seen.add(String(x.date).slice(0, 10) + '|' + x.day); });
   return seen.size;
 }
-// Your numbers: three tiles, "4 weeks in a row" (Home's name for it, rule 5), sessions and personal bests. The career's own counts when the profile is in, else
+// Your numbers: three tiles, "4 weeks in a row" (Home's name for it, rule 5), sessions and personal records. The career's own counts when the profile is in, else
 // the phone's.
 function progNumbersHTML() {
   let weeks = null, sessions = null, bestsC = null;
@@ -17734,7 +17760,7 @@ function progNumbersHTML() {
       lvl = `<button type="button" class="pn-lv" onclick="goTo('achievements')" aria-label="Level ${L.level}. Open your achievements">${cabMedal(L.level, 'pn-lm')}<span class="pn-ln">Level ${L.level}</span><span class="pn-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><i class="rd-chev" aria-hidden="true"></i></button>`;
     }
   } catch (e) { lvl = ''; }
-  return `<div class="pn-row" role="group" aria-label="Your numbers">${cell(weeks, weeks === 1 ? 'week in a row' : 'weeks in a row')}${cell(sessions, sessions === 1 ? 'session' : 'sessions')}${cell(bests, bests === 1 ? 'personal best' : 'personal bests')}</div>${lvl}`;
+  return `<div class="pn-row" role="group" aria-label="Your numbers">${cell(weeks, weeks === 1 ? 'week in a row' : 'weeks in a row')}${cell(sessions, sessions === 1 ? 'session' : 'sessions')}${cell(bests, bests === 1 ? 'personal record' : 'personal records')}</div>${lvl}`;
 }
 // The Achievements row under More: "18 of 40", the newest won.
 function paintAchRow() {
@@ -17937,7 +17963,7 @@ function cabShort(info, name) {
     if (info.markWeeks) return info.weeks + ' weeks in a row';   // the 8, 12, 24 and 52 week marks: their weeks, as the emblem wears them
     if (info.fam === 'weeks') return n === 1 ? '1 week in a row' : n + ' weeks in a row';
     if (info.fam === 'months') return n === 12 ? 'A year in a row' : n + ' months in a row';
-    if (info.fam === 'bests') return n === 1 ? 'First best' : n + ' personal bests';
+    if (info.fam === 'bests') return n === 1 ? 'First best' : n + ' personal records';
     if (info.fam === 'comebacks') return n + ' comebacks';
   }
   return name;
@@ -18225,7 +18251,7 @@ function cabHTML(items) {
 function cabRule(c) {
   if (c.kind === 'ach') return String((c.it && (c.it.rule || c.it.caption)) || '');
   const n = c.n;
-  return { held_weeks: `Hold ${n} weeks in a row.`, century: courseEdition() ? `Finish ${n} sessions.` : `Finish ${n} sessions with Amir.`, bests: `Set ${n} personal bests.`, comebacks: `Make ${n} comebacks that stuck.` }[c.markId] || '';
+  return { held_weeks: `Hold ${n} weeks in a row.`, century: courseEdition() ? `Finish ${n} sessions.` : `Finish ${n} sessions with Amir.`, bests: `Set ${n} personal records.`, comebacks: `Make ${n} comebacks that stuck.` }[c.markId] || '';
 }
 function cabProg(c) {
   if (!(c.need > 1) || !(c.have > 0)) return null;   // nothing done yet: the rule says what it asks, and a bar at nought says nothing
@@ -18564,6 +18590,21 @@ function crewKey() { return ATHLETE_ID + '_crewcache'; }
 function crewSeenKey() { return ATHLETE_ID + '_crewseen'; }
 function crewAllowed() { return !window.IS_DEMO && !window.IS_PREVIEW && !!ATHLETE_ID; }
 function crewOn() { return crewAllowed() && !!BELL && !_crewMissing; }
+// The TAB keeps its place from the first frame (IA-P2-2, 2026-12-10): it is drawn for everyone Crew is for, before the Bell answers
+// (Crew shows "Loading the crew…" or "No signal" until then), so Coach never jumps from slot 4 to 5 a second after the app opens. A
+// server that says there is no Crew (crewMissingErr(), twice) is stored on this phone and the tab goes at the NEXT launch, never
+// mid-visit; a good answer takes the mark away again.
+var _crewGoneAtBoot = null;
+function crewGoneKey() { return ATHLETE_ID + '_crewgone'; }
+function crewTabOn() {
+  if (!crewAllowed()) return false;
+  if (_crewGoneAtBoot === null) { try { _crewGoneAtBoot = localStorage.getItem(crewGoneKey()) === '1'; } catch (e) { _crewGoneAtBoot = false; } }
+  return !_crewGoneAtBoot;
+}
+function crewGoneMark(gone) {
+  try { if (gone) _lsRawSet(crewGoneKey(), '1'); else localStorage.removeItem(crewGoneKey()); } catch (e) { /* storage: this visit only */ }
+  if (!gone && _crewGoneAtBoot) { _crewGoneAtBoot = false; setCrewTab(); }   // the server answers again: the tab comes back now
+}
 function onCrew() { const s = document.getElementById('screen-crew'); return !!(s && s.classList.contains('active')); }
 // Crew's own two pages (This season, In the crew): open over the tab, with their own ← back to it.
 function onCrewPage() {
@@ -18619,14 +18660,14 @@ async function refreshBell() {
       // seconds after any stage is applied, and one of those used to take the Crew tab away, delete the saved feed and throw
       // the athlete back to Home in the middle of reading it — then the next open downloaded the whole thing again. The tab
       // hides for this session only, and what is on the phone is kept: it is 7 days old at worst and the sweep is the server's.
-      if (crewMissingErr(r)) { _crewMiss2 = _crewMiss2 + 1; if (_crewMiss2 >= 2) _crewMissing = true; }
+      if (crewMissingErr(r)) { _crewMiss2 = _crewMiss2 + 1; if (_crewMiss2 >= 2) { _crewMissing = true; crewGoneMark(true); } }
       return;
     }
     _crewMiss2 = 0;
     if (!r.data) return;
-    if (r.data.same) { _bellAt = Date.now(); _crewMissing = false; return; }   // nothing new: the copy stands, nothing was sent
+    if (r.data.same) { _bellAt = Date.now(); _crewMissing = false; crewGoneMark(false); return; }   // nothing new: the copy stands, nothing was sent
     if (r.data.athlete_id !== ATHLETE_ID) return;
-    BELL = r.data; _bellAt = Date.now(); _crewMissing = false;
+    BELL = r.data; _bellAt = Date.now(); _crewMissing = false; crewGoneMark(false);
     const sig = JSON.stringify(BELL);
     changed = sig !== _bellSig; _bellSig = sig;
     try { _lsRawSet(crewKey(), sig); } catch (e) { /* storage full: shown this visit */ }
@@ -18653,13 +18694,13 @@ function crewFirstLook() { if (crewAllowed() && !BELL && !_crewMissing) refreshB
 function crewAmirPost() { return ((BELL && BELL.items) || []).find(i => i && i.t === 'post' && i.amir && i.pinned) || null; }
 function crewAmirNew() { const a = crewAmirPost(); if (!a) return false; try { return localStorage.getItem(crewSeenKey()) !== a.id; } catch (e) { return false; } }
 function crewMarkSeen() { const a = crewAmirPost(); if (!a) return; try { _lsRawSet(crewSeenKey(), a.id); } catch (e) {} setCrewTab(); }
-// The tab: added before Coach while the Bell answers, gone when it does not. Its clay dot: Amir's pinned post, not opened here yet.
+// The tab: before Coach from the first frame (crewTabOn(), IA-P2-2). Its clay dot: Amir's pinned post, not opened here yet.
 function setCrewTab() {
   const bar = document.getElementById('global-tabs');
   if (!bar) return;
   if (window.IS_FREE) { freeCrewTab(); return; }   // always there, locked (renderCrewLocked())
   let b = bar.querySelector('.nav-item[data-tab="crew"]');
-  if (!crewOn()) {
+  if (!crewTabOn()) {
     // The tab goes, but NOBODY IS MOVED (2026-10-20). This used to call goTo('home') and take the athlete off Crew in the
     // middle of reading it, on one bad answer from the server. If they are on the screen, they keep it until they leave.
     if (b && !onCrew() && !onCrewPage()) b.remove();
@@ -18905,7 +18946,7 @@ function crewPartText(p) {
     case 'mark': {
       if (!p.at) return '';
       return ({ held_weeks: `reached ${p.at} weeks in a row`, century: `reached ${p.at} sessions with Amir`,
-        bests: `reached ${p.at} personal bests`, comebacks: `made ${p.at} comebacks that stuck` })[p.item] || '';
+        bests: `reached ${p.at} personal records`, comebacks: `made ${p.at} comebacks that stuck` })[p.item] || '';
     }
     case 'best': {
       const l = (p.lifts || []).filter(Boolean), more = Number(p.more) || 0;
@@ -19803,7 +19844,7 @@ function crewMcFace(it, lead, first) {
     }
     case 'achievement': {
       const d = achDetailOf(p);
-      // Short (Amir, 2026-11-21: "fix all"): the catalogue's one-line caption on your own card. It speaks to you ("Your first personal best"),
+      // Short (Amir, 2026-11-21: "fix all"): the catalogue's one-line caption on your own card. It speaks to you ("Your first personal record"),
       // so someone else's card says "a new achievement". The full rule is one tap away, on the badge.
       return { badge: d ? d.svg : E.ach(String(p.id || ''), won), big: esc(momName(p.name || p.id || 'An achievement')), sub: it.me && d && d.caption ? esc(d.caption) : 'a new achievement', door: true };
     }
@@ -20012,7 +20053,7 @@ function renderCrew() {
   if (!me.answer && !me.under13) h += crewAskHTML();
   h += crewFacesHTML();         // Today's faces (redesign stage 7): people first
   h += crewStripHTML();         // the swipeable strip: the race, Amir's question, the photo, Amir's pick, the Open, an invite on an empty week
-  h += `<h2 class="prog-sec">The Bell<span class="prog-sec-n">What's new</span></h2>`;   // its plain line (Plain Words, 2026-10-25); the week it covers is said in the band above
+  h += `<h2 class="prog-sec">The Bell</h2>`;   // its plain line (Plain Words, 2026-10-25); the week it covers is said in the band above
   if (me.can_post) h += `<button type="button" class="cr-comp" onclick="openCrewPost()">${crewFace(crewPersonOf({ me: true }))}<span class="t">Share something with the crew</span><span class="cr-cam">${CREW_CAM_SVG}</span></button>`;
   else if (me.under13) h += '<p class="cr-quiet">You can read the crew here. Posting is off for your account.</p>';
   // A no is not a door closing (Amir, 2026-10-20: *"if ghazal wants to come back, let her have a way"*). The way back was
@@ -20277,7 +20318,7 @@ function plMark(p, own, kind, mk) {
   if (mk) mk.n++;
   return PL_ONLY;
 }
-// Four tiles in the kinds' tints (redesign stage 7): sessions, weeks in a row, personal bests, and then comebacks on YOUR page or cheers on anyone else's. A comeback is yours alone (the crew
+// Four tiles in the kinds' tints (redesign stage 7): sessions, weeks in a row, personal records, and then comebacks on YOUR page or cheers on anyone else's. A comeback is yours alone (the crew
 // never sees a broken week, whatever the server sends: the never list); your cheers total moves to the Cheers heading (playerCheersHTML()). The server decides what is sent (GAME-9): a number
 // that is not sent has no tile.
 function playerTilesHTML(p, own, mk) {
@@ -20286,7 +20327,7 @@ function playerTilesHTML(p, own, mk) {
   const weeks = n.weeks && typeof n.weeks === 'object' ? n.weeks.now : n.weeks;
   if (n.sessions != null) one('k-str', n.sessions, 'session', 'sessions', 'session');
   if (weeks != null) one('k-pow', weeks, 'week in a row', 'weeks in a row', 'week');
-  if (n.bests != null) one('k-cond', n.bests, 'personal best', 'personal bests', 'best');
+  if (n.bests != null) one('k-cond', n.bests, 'personal record', 'personal records', 'best');
   if (own) { if (n.comebacks != null) one('k-rec', n.comebacks, 'comeback', 'comebacks', null); }
   // The Cheers people sent that person with the clap button since they joined (`cheers.total`; Amir, 2026-10-24: "the number of cheers a person has got, should be shown on their acount").
   // A like is NOT in it (stage98): the phone adds nothing for a like, and a cheer you send is one more (crewCheerDone()).
@@ -21502,7 +21543,7 @@ window.crewAnswer = crewAnswer;
 const CREW_KINDS = [
   ['session', 'A session finished', 'One line a day, naming whoever trained'],
   ['level', 'A new level'], ['week', 'A week held', 'And how many in a row'], ['mark', 'A mark', '8 weeks in a row, 50 sessions with Amir, 10 bests…'],
-  ['achievement', 'An achievement'], ['best', 'A personal best', 'The lift and its weight'], ['cycle', 'A cycle finished'],
+  ['achievement', 'An achievement'], ['best', 'A personal record', 'The lift and its weight'], ['cycle', 'A cycle finished'],
   ['honour', "The month's honours"], ['open', 'The Monthly Open'],
   // Your activity (2026-11-21; Amir: "let people choose if they allow other people to see their activity or no like other things in the setting"): what you add
   // on Your weeks (Court Log). stage126 (2026-11-23; Amir: "every activity needs to be sent to crew, unless they turn it off in their settings"):
@@ -25579,7 +25620,7 @@ window.chooseCeilingUnit = chooseCeilingUnit;
 function ceilingHelpHtml() {
   return `
     <details class="ceil-help">
-      <summary>${hrowIc('why')}<span>How this works</span></summary>
+      <summary>${hrowIc('why')}<span>How a record is found</span></summary>
       <div class="ceil-help-b">${CEILING_HELP}</div>
     </details>`;
 }
@@ -31106,7 +31147,7 @@ function ceilAliasMap() {
   return names.length ? matchRenamed(names, current) : {};
 }
 
-// ── What is allowed to have a personal best ──────────────────────────────
+// ── What is allowed to have a personal record ──────────────────────────────
 // Every exercise in the CURRENT cycle that could honestly carry one: a
 // `standard` (loaded, logged) movement whose reps chip is a rep count rather
 // than a hold or an interval. Nothing outside the plan, and never free text —
@@ -36498,13 +36539,13 @@ function inboxGo(i) {
   switch (r.k) {
     case 'cheer': crewShowMyCheers('inbox'); break;
     case 'reply': case 'mention': {
-      goTo('crew');
+      _crewFromInbox = true; goTo('crew');
       if (r.reply) { crewUnfoldReply(r.reply); inboxLight(`#crew-body .cr-rep[data-rid="${CSS.escape(String(r.reply))}"]`); }
       else if (r.post) inboxLight(crewPostSel(r.post));
       break;
     }
     case 'like': {
-      goTo('crew');
+      _crewFromInbox = true; goTo('crew');
       if (r.post) inboxLight(crewPostSel(r.post));
       else if (r.day && mine) inboxLight(`#crew-body .cr-line[data-key="${CSS.escape(mine + ':' + String(r.day))}"]`);
       break;
@@ -36516,7 +36557,7 @@ function inboxGo(i) {
       if (!done) goTo('achievements');
       break;
     }
-    case 'join': if (r.ck && crewPagesOn()) openPlayer(r.ck, 'inbox'); else goTo('crew'); break;
+    case 'join': if (r.ck && crewPagesOn()) openPlayer(r.ck, 'inbox'); else { _crewFromInbox = true; goTo('crew'); } break;
     case 'wa': openWords(); break;   // Players' words
     case 'wo': openWordsList(); break;
   }

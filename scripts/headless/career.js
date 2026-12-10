@@ -516,7 +516,7 @@ async function trainingLight(browser, C) {
     await goProgress(o2.p);
     // The next mark left the card with THE SCOREBOARD (2026-10-19); the four numbers themselves still all show, small or zero.
     const cells = await o2.p.evaluate(() => [...document.querySelectorAll('#career-card-wrap .pn-t')].map(n => n.querySelector('b').textContent + ' ' + n.querySelector('span').textContent));
-    C.check('light, on: the three numbers show on Progress, the phone own run when the profile holds none (stage 4)', cells.join(' ; ') === '3 weeks in a row ; 3 sessions ; 1 personal best', cells.join(' ; '));
+    C.check('light, on: the three numbers show on Progress, the phone own run when the profile holds none (stage 4)', cells.join(' ; ') === '3 weeks in a row ; 3 sessions ; 1 personal record', cells.join(' ; '));
     await o2.ctx.close();
     // a number at 0 is never the nearest mark: 0 comebacks is 3 from 3, but "3 comebacks to 3 comebacks" says nothing, so Home stays quiet
     const z = rwProfile(10000, { sessions: 3, four: { consistency: { key: 'weeks_held', value: 0, best: 0 }, commitment: { key: 'sessions_with_amir', value: 3 }, progress: { key: 'personal_bests', value: 1 }, resilience: { key: 'comebacks', value: 0 } },
@@ -570,9 +570,9 @@ async function trainingLight(browser, C) {
     });
     // Stage 4 (2026-12-08): Your numbers is three tiles, the career's own counts: weeks in a row (weeks held), sessions (with Amir), personal bests. The level, the XP bar
     // and the comebacks left this card (the level is the cabinet's row, and Home's Career row has the nearest mark); no XP figure anywhere.
-    C.check('Your numbers (stage 4): three tiles, "weeks in a row", "sessions" and "personal bests", each a figure over its name, no XP figure anywhere on it',
+    C.check('Your numbers (stage 4): three tiles, "weeks in a row", "sessions" and "personal records", each a figure over its name, no XP figure anywhere on it',
       !!card && !card.xp && card.label === 'Your numbers' && JSON.stringify(card.cells) === JSON.stringify([
-        { v: '3', nm: 'weeks in a row' }, { v: '24', nm: 'sessions' }, { v: '12', nm: 'personal bests' }]), JSON.stringify(card));
+        { v: '3', nm: 'weeks in a row' }, { v: '24', nm: 'sessions' }, { v: '12', nm: 'personal records' }]), JSON.stringify(card));
     {
       const lv = await p.evaluate(() => { const l = document.querySelector('#career-card-wrap .pn-lv'), sh = document.querySelector('#numbers-title .sh-ic'), r = e => e ? e.getBoundingClientRect() : { width: 0, height: 0 };
         return { line: l && l.querySelector('.pn-ln') ? l.querySelector('.pn-ln').textContent.trim() : null, tag: l ? l.tagName : null, aria: l ? l.getAttribute('aria-label') : null, medal: !!(l && l.querySelector('.pn-lm svg')), bar: !!(l && l.querySelector('.pn-bar i')),
@@ -1227,7 +1227,7 @@ async function trainingLight(browser, C) {
       spec: careerMarkSpec('held_weeks', 3, '2026-10-19'), none: careerMarkSpec('long_count', 1, '2026-10-19'), over: careerMarkSpec('comebacks', 4, '2026-10-19') }));
     C.check('the four marks: weeks held 4 · 8 · 12 · 24 · 52, sessions 25 · 50 · 100 · 200 · 500, bests 5 · 10 · 25 · 50 · 100, comebacks 3 · 5 · 10',
       JSON.stringify(mk.marks) === JSON.stringify({ held_weeks: { key: 'weeks_held', at: [4, 8, 12, 24, 52] }, century: { key: 'sessions_with_amir', at: [25, 50, 100, 200, 500] }, bests: { key: 'personal_bests', at: [5, 10, 25, 50, 100] }, comebacks: { key: 'comebacks', at: [3, 5, 10] } }), JSON.stringify(mk.marks));
-    C.check('a mark\'s words: "week in a row" for one, "weeks in a row" otherwise, "session with Amir", "personal bests", "comebacks"', mk.words.join() === 'week in a row,weeks in a row,session with Amir,sessions with Amir,personal bests,comebacks', mk.words.join());
+    C.check('a mark\'s words: "week in a row" for one, "weeks in a row" otherwise, "session with Amir", "personal records", "comebacks"', mk.words.join() === 'week in a row,weeks in a row,session with Amir,sessions with Amir,personal records,comebacks', mk.words.join());
     // Since the share cards' design pass (2026-10-19) a mark has its OWN card: the number it reached, what it counts and the next mark.
     C.check('a mark\'s card is a mark spec (its number, its key and the next mark) with no metal; a badge that is no mark, and a tier past the last, have none',
       mk.spec && mk.spec.kind === 'mark' && mk.spec.key === 'weeks_held' && mk.spec.n === 12 && mk.spec.next === 24 && !('metal' in mk.spec)

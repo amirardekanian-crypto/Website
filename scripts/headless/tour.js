@@ -133,7 +133,7 @@ function step(label, L, k, ringSel, n, total, words) {
     await p.click('#stepOverlay .step-exit'); await tile(p, 'home');   // out of Guided: the day, the slim bar, a set logged
     L = await look(p);
     step(L0 + ' home', L, 'home', '.day-view-back', 6, 6, 'Need your phone');
-    t.check(L0 + ' home: the ring is on the back arrow, named as labelled', await ringIs(p, '#day-view-card .day-view-back') && L.bolds.join() === 'Back to overview', JSON.stringify([L.bolds, L.ringText]));
+    t.check(L0 + ' home: the ring is on the back arrow, named as labelled', await ringIs(p, '#day-view-card .day-view-back') && L.bolds.join() === 'Back to Home', JSON.stringify([L.bolds, L.ringText]));
     t.check(L0 + ' home: the tile sits in the day page', await p.evaluate(() => document.getElementById('onbHint').parentElement === document.getElementById('day-view-card') || !!document.getElementById('onbHint').closest('#day-view')));
     await p.click('#day-view-card .day-view-back'); await tile(p, null);
     L = await look(p);

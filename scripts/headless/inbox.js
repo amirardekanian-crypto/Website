@@ -175,6 +175,11 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     // the first visit to Crew in a run is repainted once by the board arriving: inboxLight() lights it again, so the tint is waited for, not a clock
     await go('reply'); await litOn('#crew-body .cr-rep[data-rid="r9"]');
     C.check('a reply opens Crew with that reply tinted', (await screenNow(p)) === 'screen-crew' && await lit(p, '#crew-body .cr-rep[data-rid="r9"]'));
+    C.check('…Crew shows a ← back to the Inbox (IA-P2-1)', await H.visible(p, '#crew-back'));
+    await p.evaluate(() => topLayer()()); await on(p, 'screen-inbox');
+    C.check("…and the phone's Back goes to the Inbox, not Home", (await screenNow(p)) === 'screen-inbox');
+    await p.evaluate(() => goTo('crew')); await H.settle(p);
+    C.check('…Crew opened by its own tab has no ←', !(await H.visible(p, '#crew-back')));
     await go('mention'); await litOn('#crew-body .cr-rep[data-rid="r10"]');
     C.check('a mention opens Crew with the reply that named me tinted', (await screenNow(p)) === 'screen-crew' && await lit(p, '#crew-body .cr-rep[data-rid="r10"]'));
     await go('like'); await litOn(`#crew-body .cr-post[data-id="${P_OWN}"]`);
@@ -193,6 +198,18 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     await go('award_like'); await H.until(p, () => { const a = document.querySelector('.screen.active'), o = document.getElementById('hist-overlay'); return (a && a.id === 'screen-achievements') || !!(o && o.classList.contains('visible')); }, 3000);
     C.check('an achievement like opens the achievement or the cabinet', (await screenNow(p)) === 'screen-achievements' || await overlay(p), await screenNow(p));
     await p.evaluate(() => { closeHistorySheet(); }); await H.settle(p);
+    // the cabinet route (an achievement not in the cabinet yet): Achievements opened from the Inbox goes back to it and lights the Inbox's tab
+    await openInboxFrom(p, 'home'); await p.evaluate(() => goTo('achievements')); await on(p, 'screen-achievements');
+    C.check("Achievements opened from the Inbox: ← says Back to Inbox, Home (the Inbox's tab) is lit (IA-P2-1, IA-P3-1)", await p.evaluate(() =>
+      document.querySelector('#screen-achievements .nav-back').getAttribute('aria-label') === 'Back to Inbox' && document.querySelector('#global-tabs .nav-item.active').dataset.tab === 'home'));
+    await p.evaluate(() => openSystemGuide('achievements')); await on(p, 'screen-system');
+    C.check('…the XP page from there lights the same tab', await p.evaluate(() => document.querySelector('#global-tabs .nav-item.active').dataset.tab === 'home'));
+    await p.evaluate(() => sysBack()); await on(p, 'screen-achievements');
+    await p.evaluate(() => document.querySelector('#screen-achievements .nav-back').click()); await on(p, 'screen-inbox');
+    C.check('…and ← goes back to the Inbox', (await screenNow(p)) === 'screen-inbox');
+    await p.evaluate(() => goTo('plan')); await p.evaluate(() => goTo('achievements')); await H.settle(p);
+    C.check("…opened from Progress next time, it is Progress's again", await p.evaluate(() =>
+      document.querySelector('#screen-achievements .nav-back').getAttribute('aria-label') === 'Back to Progress' && document.querySelector('#global-tabs .nav-item.active').dataset.tab === 'plan'));
 
     // back goes where it came from
     await openInboxFrom(p, 'workouts');

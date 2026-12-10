@@ -56,11 +56,15 @@ const waitTab = async p => { await firstLookNow(p); return !!(await H.until(p, (
   const C = H.checker();
   const browser = await H.launch();
 
-  // 1. no answer from get_bell: no tab, no Crew in the guide or the account sheet
+  // 1. no answer from get_bell: the tab is there from the first frame (IA-P2-2, 2026-12-10: Coach never jumps a slot), Crew says it is loading
+  //    or has no signal; the guide and the account sheet still wait for an answer before they talk about Crew
   {
     const { ctx, p } = await open(browser, { bell: null });
     await asked(p, 'get_bell_if_new'); await H.settle(p);   // the first look (2.5 s after boot) has asked and had its no-answer
-    C.check('no get_bell answer: the four tabs only', (await tabs(p)) === 'home,plan,workouts,notes', await tabs(p));
+    C.check('no get_bell answer: Crew is in the bar anyway, before Coach (IA-P2-2)', (await tabs(p)) === 'home,plan,workouts,crew,notes', await tabs(p));
+    await p.evaluate(() => goTo('crew')); await H.settle(p);
+    C.check('…and Crew says it is loading, or that there is no signal, instead of a blank', await p.evaluate(() => /Loading the crew|No signal/.test((document.querySelector('#crew-body .cr-quiet') || {}).textContent || '')));
+    await p.evaluate(() => goTo('home')); await H.settle(p);
     const g = await p.evaluate(() => buildAppGuideCards());
     C.check('…the guide has no Crew card and no Crew tab', !/Crew and the Bell/.test(g) && !/<strong>Crew<\/strong> is the crew/.test(g) && !/<!--crew-->/.test(g));
     await p.evaluate(() => openAccount()); await H.settle(p);
@@ -87,7 +91,10 @@ const waitTab = async p => { await firstLookNow(p); return !!(await H.until(p, (
     C.check('…a second one hides the tab, still without deleting the copy or moving them',
       left2 !== null && await p.evaluate(() => !!document.querySelector('#screen-crew.active')), String(left2).slice(0, 30));
     await p.evaluate(() => goTo('home')); await H.settle(p);
-    C.check('…and once they leave, the tab is gone', (await tabs(p)) === 'home,plan,workouts,notes', await tabs(p));
+    C.check('…and once they leave, the tab still stands: it never goes mid-visit (IA-P2-2)', (await tabs(p)).includes('crew'), await tabs(p));
+    C.check('…the phone keeps a note that this server has no Crew', await p.evaluate(id => localStorage.getItem(id + '_crewgone') === '1', H.ID));
+    await p.reload(); await H.until(p, () => !!document.querySelector('#global-tabs .nav-item[data-tab="home"]'), 10000); await H.settle(p);
+    C.check('…and the next launch opens with four tabs, from the first frame', (await tabs(p)) === 'home,plan,workouts,notes', await tabs(p));
     await ctx.close();
   }
   // 2b. a phone that has never had an answer asks once at boot, so a new athlete gets the tab without opening anything

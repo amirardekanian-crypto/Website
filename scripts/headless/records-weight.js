@@ -154,7 +154,7 @@ const COVER = `(() => {
     // How this works: ONE fold row, closed, opens and closes, the same text
     const hw = await p.evaluate(() => ({ n: document.querySelectorAll('#ceil-body details.ceil-help').length, open: document.querySelector('.ceil-help').open, label: document.querySelector('.ceil-help summary').textContent.trim(),
       sh: Math.round(document.querySelector('.ceil-help summary').getBoundingClientRect().height), bodyShown: Math.round(document.querySelector('.ceil-help').getBoundingClientRect().height) > Math.round(document.querySelector('.ceil-help summary').getBoundingClientRect().height) + 3 }));
-    t.check('How this works: one fold row, closed by default (its text is not shown)', hw.n === 1 && hw.open === false && hw.label === 'How this works' && hw.bodyShown === false && hw.sh >= 64, JSON.stringify(hw));
+    t.check('How this works: one fold row, closed by default (its text is not shown)', hw.n === 1 && hw.open === false && hw.label === 'How a record is found' && hw.bodyShown === false && hw.sh >= 64, JSON.stringify(hw));
     await p.click('.ceil-help summary'); await settle(p);
     const hw2 = await p.evaluate(() => { const probe = document.createElement('div'); probe.innerHTML = CEILING_HELP; document.body.appendChild(probe); const want = probe.textContent.replace(/\s+/g, ' ').trim(); probe.remove();
       return { open: document.querySelector('.ceil-help').open, same: document.querySelector('.ceil-help-b').textContent.replace(/\s+/g, ' ').trim() === want, shown: Math.round(document.querySelector('.ceil-help').getBoundingClientRect().height) > 200 }; });

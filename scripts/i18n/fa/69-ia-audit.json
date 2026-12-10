@@ -1,0 +1,76 @@
+{
+  "area": "Structure audit fixes (2026-12-10): words for the changes in docs/record/IA-AUDIT-2026-12-10.md. Informal تو, spoken (Amir, 2026-12-10; docs/rules/farsi-app.md). A new part only adds; to change an old pattern, edit it where it lives.",
+  "exact": {
+    "Back to Inbox": "برگشت به پیام‌ها",
+    "What a day counts for": "یه روز برای چی حساب می‌شه",
+    "What each session, habit and week is worth.": "هر جلسه، عادت و هفته چقدر می‌ارزه.",
+    "What a day counts for: what each session, habit and week is worth": "یه روز برای چی حساب می‌شه: هر جلسه، عادت و هفته چقدر می‌ارزه",
+    "How a record is found": "رکورد چطور حساب می‌شه",
+    "new achievement": "دستاورد جدید",
+    "new achievements": "دستاورد جدید",
+    "on Progress: the weeks you've held in a row, your sessions with me, your personal records and your comebacks, with your level under them. Reach a mark and it opens full screen.": "تو پیشرفته: هفته‌هایی که پشت‌سرهم نگه داشتی، جلسه‌هات با من، رکوردهای شخصی و برگشت‌هات، با سطحت زیرشون. به یه علامت برسی تمام‌صفحه باز می‌شه.",
+    "button waits under the title of the Bell for when you change your mind. Join and the Bell rings for you when you finish a session, reach a new level, hold a week, hit a mark, earn an achievement, set a personal record (the lift, never the weight), finish a cycle or win one of the month's honours. Sessions are folded into one line a day naming everyone who trained, so a busy day is still one line. It's one line a day each and the crew sees it for 7 days. Weights, effort, your check-in, pain, body weight and habits never go there.": "زیر عنوان زنگ منتظر می‌مونه برای وقتی که نظرت عوض بشه. بپیوند تا زنگ برات زنگ بزنه وقتی جلسه تموم می‌کنی، به سطح جدید می‌رسی، یه هفته نگه می‌داری، به یه علامت می‌رسی، دستاورد می‌گیری، رکورد شخصی می‌زنی (حرکت، نه وزنه)، یه دوره رو تموم می‌کنی یا یکی از افتخارهای ماه رو می‌بری. جلسه‌ها تو یه خط در روز جمع می‌شن که اسم همه‌ای که تمرین کردن رو می‌گه، پس یه روز شلوغ هم یه خطه. هر نفر روزی یه خط و تیم ۷ روز می‌بینه. وزنه، شدت، چک‌این، درد، وزن بدن و عادت‌ها هیچ‌وقت اونجا نمیان.",
+    "personal records": "رکورد شخصی",
+    "personal record": "رکورد شخصی",
+    "A personal record": "یه رکورد شخصی",
+    "button waits under the title of the Bell for when you change your mind. Join and the Bell rings for you when you finish a session, reach a new level, hold a week, hit a mark, earn an achievement, set a personal record (the lift and its weight), finish a cycle or win one of the month's honours. Sessions are folded into one line a day naming everyone who trained, so a busy day is still one line. It's one line a day each and the crew sees it for 7 days. A new best shows its weight. Effort, your check-in, pain, body weight and habits never go there.": "زیر عنوان زنگ منتظر می‌مونه برای وقتی که نظرت عوض بشه. بپیوند تا زنگ برات زنگ بزنه وقتی جلسه تموم می‌کنی، به سطح جدید می‌رسی، یه هفته نگه می‌داری، به یه علامت می‌رسی، دستاورد می‌گیری، رکورد شخصی می‌زنی (حرکت و وزنه‌اش)، یه دوره رو تموم می‌کنی یا یکی از افتخارهای ماه رو می‌بری. جلسه‌ها تو یه خط در روز جمع می‌شن که اسم همه‌ای که تمرین کردن رو می‌گه، پس یه روز شلوغ هم یه خطه. هر نفر روزی یه خط و تیم ۷ روز می‌بینه. رکورد جدید وزنه‌اش رو نشون می‌ده. شدت، چک‌این، درد، وزن بدن و عادت‌ها هیچ‌وقت اونجا نمیان.",
+    "15 personal records.": "۱۵ رکورد شخصی.",
+    "Fifteen personal records.": "پانزده رکورد شخصی.",
+    "3 personal records.": "۳ رکورد شخصی.",
+    "Three personal records. You are getting better.": "سه رکورد شخصی. داری بهتر می‌شی.",
+    "75 personal records.": "۷۵ رکورد شخصی.",
+    "Seventy-five personal records. Stronger, again and again.": "هفتاد و پنج رکورد شخصی. بارها و بارها قوی‌تر.",
+    "A personal record in each main movement pattern in one cycle: squat, hinge, push, pull and single leg (the Spine's pattern field).": "توی یه دوره، توی هر الگوی حرکتی اصلی یه رکورد شخصی: اسکوات، هینج، پرس، کشش و تک‌پا (فیلد الگوی حرکت توی Spine).",
+    "The first personal record.": "اولین رکورد شخصی.",
+    "Your first personal record. Not the last.": "اولین رکورد شخصی‌ت. آخری نیست.",
+    "In one cycle: three personal records, a retest beaten and every week held.": "توی یه دوره: سه رکورد شخصی، یه تست دوباره که بردی و همهٔ هفته‌ها کامل.",
+    "3 personal records in one calendar month.": "۳ رکورد شخصی توی یه ماه.",
+    "A personal record in 3 cycles in a row.": "یه رکورد شخصی توی ۳ دورهٔ پشت هم.",
+    "is under the strip. Join the crew and it rings for you when you finish a session, reach a new level, hold a week, hit a mark, earn an achievement, set a personal record, finish a cycle or win one of the month's honours. Sessions fold into one line a day naming everyone who trained. Effort, your check-in, pain, body weight and habits never go there.": "زیر نوار کارت‌هاست. به تیم بپیوندید تا وقتی جلسه‌ای را تمام می‌کنید، به سطح تازه می‌رسید، هفته‌ای را نگه می‌دارید، به یک نشان می‌رسید، دستاوردی می‌گیرید، رکورد شخصی می‌زنید، دوره‌ای را تمام می‌کنید یا یکی از افتخارهای ماه را می‌برید، برایتان زنگ بزند. جلسه‌ها روزی در یک خط جمع می‌شوند و اسم همهٔ کسانی که تمرین کرده‌اند در آن است. تلاش، چک‌این، درد، وزن بدن و عادت‌ها هیچ‌وقت آنجا نمی‌روند.",
+    "is under the strip. Join the crew and it rings for you when you finish a session, reach a new level, hold a week, hit a mark, earn an achievement, set a personal record, finish a cycle or win one of the month’s honours. Sessions fold into one line a day naming everyone who trained. Effort, your check-in, pain, body weight and habits never go there.": "زیر نوار کارت‌هاست. به تیم بپیوندید تا وقتی جلسه‌ای را تمام می‌کنید، به سطح تازه می‌رسید، هفته‌ای را نگه می‌دارید، به یک نشان می‌رسید، دستاوردی می‌گیرید، رکورد شخصی می‌زنید، دوره‌ای را تمام می‌کنید یا یکی از افتخارهای ماه را می‌برید، برایتان زنگ بزند. جلسه‌ها روزی در یک خط جمع می‌شوند و اسم همهٔ کسانی که تمرین کرده‌اند در آن است. تلاش، چک‌این، درد، وزن بدن و عادت‌ها هیچ‌وقت آنجا نمی‌روند.",
+    "Tap a name, a face or a row anywhere on Crew and you see that person's page: four tiles (sessions, weeks in a row, personal records and cheers), their last 7 days as seven dots, their trophies and what they posted this week. You only see what they chose to show. Amir's name opens the Coach tab.": "روی یک اسم، چهره یا ردیف در تیم بزنید تا صفحهٔ آن شخص را ببینید: چهار کاشی (جلسه‌ها، هفته‌های پشت‌سرهم، رکوردهای شخصی و تشویق‌ها)، هفت روز اخیرش به شکل هفت نقطه، جام‌هایش و آنچه این هفته گذاشته است. فقط آنچه خودشان نشان داده‌اند را می‌بینید. اسم امیر تب مربی را باز می‌کند.",
+    "Tap a name, a face or a row anywhere on Crew and you see that person’s page: four tiles (sessions, weeks in a row, personal records and cheers), their last 7 days as seven dots, their trophies and what they posted this week. You only see what they chose to show. Amir’s name opens the Coach tab.": "روی یک اسم، چهره یا ردیف در تیم بزنید تا صفحهٔ آن شخص را ببینید: چهار کاشی (جلسه‌ها، هفته‌های پشت‌سرهم، رکوردهای شخصی و تشویق‌ها)، هفت روز اخیرش به شکل هفت نقطه، جام‌هایش و آنچه این هفته گذاشته است. فقط آنچه خودشان نشان داده‌اند را می‌بینید. اسم امیر تب مربی را باز می‌کند."
+  },
+  "patterns": [
+    [
+      "(\\d+) personal records\\. You're getting stronger\\.",
+      "{n1} رکورد شخصی. داری قوی‌تر می‌شی."
+    ],
+    [
+      "(\\d+) of (\\d+) (weeks? in a row|sessions? with Amir|personal records?|comebacks?) · a new mark · when the week counts",
+      "{n1} از {n2} {t3} · علامت جدید · وقتی هفته حساب بشه"
+    ],
+    [
+      "(\\d+) of (\\d+) (weeks? in a row|sessions? with Amir|personal records?|comebacks?) · a new mark",
+      "{n1} از {n2} {t3} · علامت جدید"
+    ],
+    [
+      "(\\d+) of (\\d+) (weeks? in a row|sessions? with Amir|personal records?|comebacks?) · when the week counts",
+      "{n1} از {n2} {t3} · وقتی هفته حساب بشه"
+    ],
+    [
+      "(\\d+) of (\\d+) (weeks? in a row|sessions? with Amir|personal records?|comebacks?)",
+      "{n1} از {n2} {t3}"
+    ],
+    [
+      "reached (\\d+) personal records",
+      "به {n1} رکورد شخصی رسید"
+    ],
+    [
+      "Set (\\d+) personal records\\.",
+      "{n1} رکورد شخصی بزن."
+    ],
+    [
+      "(\\d+) personal records?",
+      "{n1} رکورد شخصی"
+    ],
+    [
+      "(\\d+) personal records\\. You are getting better\\.",
+      "{n1} رکورد شخصی. داری بهتر می‌شی."
+    ],
+    [
+      "(\\d+) personal records now\\. Keep stacking them\\.",
+      "الان {n1} رکورد شخصی داری. ادامه بده."
+    ]
+  ]
+}

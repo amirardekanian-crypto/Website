@@ -283,12 +283,12 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     await goCrew(p);
     await shown(p, CK.mina);
     const t = await tiles(p);
-    C.check('others\' numbers: weeks held, sessions with Amir, personal bests and cheers (the all-time total, never the season\'s 4)', JSON.stringify(t) === JSON.stringify(['41 sessions', '6 weeks in a row', '9 personal bests', '12 cheers']), JSON.stringify(t));
+    C.check('others\' numbers: weeks held, sessions with Amir, personal records and cheers (the all-time total, never the season\'s 4)', JSON.stringify(t) === JSON.stringify(['41 sessions', '6 weeks in a row', '9 personal records', '12 cheers']), JSON.stringify(t));
     C.check('…four tiles in the kinds\' tints right under the name, with no "numbers" heading of their own', !(await secs(p)).some(x => /numbers/i.test(x)) && await p.evaluate(() => ['k-str', 'k-pow', 'k-cond', 'k-rec'].every((k, i) => document.querySelectorAll('#crewplayer-body .pl-tiles > div')[i].classList.contains(k))), JSON.stringify(await secs(p)));
     C.check('NO comebacks on someone else\'s page, even if the server were to send them', !/comeback/i.test(await text(p, '#crewplayer-body')), t.join('|'));
     const a = await p.evaluate(() => ({ cells: document.querySelectorAll('#crewplayer-body .cab-cell').length, head: (document.querySelector('#crewplayer-body .cab-trh .prog-sec') || {}).textContent,
       all: (document.querySelector('#crewplayer-body .cab-all') || {}).textContent || '' }));
-    C.check('trophies: the newest three, "Trophies · 6" (4 won and the 2 level medals she has reached), and "All ›" for the rest', a.cells === 3 && a.head === 'Trophies · 6' && a.all === 'All ›', JSON.stringify(a));
+    C.check('trophies: the newest three, "Trophies · 6" (4 won and the 2 level medals she has reached), and "All ›" for the rest', a.cells === 3 && a.head === 'Trophies · 6' && a.all === 'All', JSON.stringify(a));
     await click(p, '#crewplayer-body .cab-all'); await quiet(p, 350);
     const sheet = await p.evaluate(() => ({ on: document.getElementById('hist-overlay').classList.contains('visible'), title: (document.querySelector('#hist-overlay .readiness-title') || {}).textContent,
       rows: [...document.querySelectorAll('#hist-overlay .cab-cell .cab-l')].map(x => x.textContent).join('|') }));
@@ -331,7 +331,7 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     await click(p, '#acct-page'); await quiet(p, 600);
     C.check('…it opens your own page (the sheet closes)', (await screenNow(p)) === 'screen-crewplayer' && !(await p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible'))) && (await p.evaluate(() => _playerCk)) === 'me');
     const t = await tiles(p);
-    C.check('your numbers: sessions, weeks in a row, personal bests and, as the fourth, your comebacks marked Only you (a comeback is yours alone)', JSON.stringify(t) === JSON.stringify(['41 sessions', '6 weeks in a row', '9 personal bests', '2 comebacks Only you']), JSON.stringify(t));
+    C.check('your numbers: sessions, weeks in a row, personal records and, as the fourth, your comebacks marked Only you (a comeback is yours alone)', JSON.stringify(t) === JSON.stringify(['41 sessions', '6 weeks in a row', '9 personal records', '2 comebacks Only you']), JSON.stringify(t));
     C.check('…the comebacks tile is in the recovery tint, and your cheers number sits on the Cheers heading', await p.evaluate(() => !!document.querySelector('#crewplayer-body .pl-tiles .k-rec .pl-only') && !document.querySelector('#crewplayer-body .pl-cb')));
     C.check('…and says it is what the crew sees, with a door to What the crew sees', /This is what the crew sees/.test(await text(p, '#crewplayer-body')) && (await text(p, '#crewplayer-body .pl-door')).replace(/\s*›$/, '') === 'What the crew sees');
     C.check('…your own posts are This week', (await p.evaluate(() => [...document.querySelectorAll('#crewplayer-body .pl-wk')].map(r => r.textContent).join('|'))).includes('Day 2 done.'));
@@ -373,7 +373,7 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     await p.evaluate(() => document.querySelector('#screen-crewplayer .nav-back').click()); await quiet(p, 250);
     await p.evaluate(() => { window.__STUB.mode = 'offline'; });
     await shown(p, CK.mina);
-    C.check('no signal: the copy on the phone is drawn, under a quiet "No signal" line', (await tiles(p)).join('|') === '20 sessions|4 weeks in a row|2 personal bests|12 cheers' && /No signal/.test(await text(p, '#crewplayer-body .pl-quiet') || ''), JSON.stringify(await tiles(p)));
+    C.check('no signal: the copy on the phone is drawn, under a quiet "No signal" line', (await tiles(p)).join('|') === '20 sessions|4 weeks in a row|2 personal records|12 cheers' && /No signal/.test(await text(p, '#crewplayer-body .pl-quiet') || ''), JSON.stringify(await tiles(p)));
     await p.evaluate(() => document.querySelector('#screen-crewplayer .nav-back').click()); await quiet(p, 250);
     await shown(p, CK.reza);
     C.check('no signal and never opened: it says so, and shows the name it knows', /No signal/.test(await text(p, '#crewplayer-body .pl-quiet') || '') && (await plain(p, '#crewplayer-body .pl-name')) === 'Reza K.');
@@ -2565,7 +2565,7 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
 
 
   // ── 30. All-time cheers (CONTRACT 9b, Amir 2026-10-24: "the number of cheers a person has got, should be shown on their acount") ───────────────────────────────────────────────
-  // `crew_page().cheers.total` = the Cheers people sent that person with the clap button since joining (stage98, 2026-10-25: never likes). The page's tiles are the same on EVERY page: weeks held, sessions with Amir, personal bests, cheers. Your own page adds your comebacks as a
+  // `crew_page().cheers.total` = the Cheers people sent that person with the clap button since joining (stage98, 2026-10-25: never likes). The page's tiles are the same on EVERY page: weeks held, sessions with Amir, personal records, cheers. Your own page adds your comebacks as a
   // fifth, thin, full-width row under the tiles, marked Only you. An absent key is an absent tile (a switch off). The list below the tiles is the last 7 days and is headed "Cheers this week".
   const cheerTiles = async (o = {}) => {
     const x = await open(browser, Object.assign({ stub: { crewPages: o.pages || {} } }, o.o || {}));
@@ -2577,7 +2577,7 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
   if (on(30)) {
     const NUM = { weeks: { now: 6, best: 8 }, sessions: 41, bests: 9 };
     const a = await cheerTiles({ pages: { [CK.mina]: { numbers: NUM, cheers: { total: 31, season: 5, recent: [] } } } });
-    C.check('someone else\'s page: weeks held, sessions with Amir, personal bests, cheers (the total, 31, not the season\'s 5)', JSON.stringify(a.t) === JSON.stringify(['41 sessions', '6 weeks in a row', '9 personal bests', '31 cheers']), JSON.stringify(a.t));
+    C.check('someone else\'s page: weeks held, sessions with Amir, personal records, cheers (the total, 31, not the season\'s 5)', JSON.stringify(a.t) === JSON.stringify(['41 sessions', '6 weeks in a row', '9 personal records', '31 cheers']), JSON.stringify(a.t));
     C.check('…the tiles are one grid of four, two across, and the cheers tile has no switch to mark', await a.p.evaluate(() => document.querySelectorAll('#crewplayer-body .pl-tiles > div').length === 4 && getComputedStyle(document.querySelector('#crewplayer-body .pl-tiles')).gridTemplateColumns.split(' ').length === 2 && !document.querySelector('#crewplayer-body .pl-only')));
     C.check('…and no word "season" anywhere on the page, no comebacks', !/season/i.test(await text(a.p, '#crewplayer-body')) && !/comeback/i.test(await text(a.p, '#crewplayer-body')));
     await a.ctx.close();
@@ -2585,7 +2585,7 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     C.check('one cheer says "1 cheer"', one.t[3] === '1 cheer', JSON.stringify(one.t));
     await one.ctx.close();
     const none = await cheerTiles({ pages: { [CK.mina]: { numbers: NUM, cheers: { recent: [] } } } });
-    C.check('a page with no total (an older answer) has no cheers tile, never a guess', JSON.stringify(none.t) === JSON.stringify(['41 sessions', '6 weeks in a row', '9 personal bests']), JSON.stringify(none.t));
+    C.check('a page with no total (an older answer) has no cheers tile, never a guess', JSON.stringify(none.t) === JSON.stringify(['41 sessions', '6 weeks in a row', '9 personal records']), JSON.stringify(none.t));
     await none.ctx.close();
     const off = await cheerTiles({ pages: { [CK.mina]: { numbers: { weeks: { now: 6, best: 8 } }, cheers: { total: 0, recent: [] } } } });
     C.check('a switch off leaves the others: two tiles, "0 cheers" among them', JSON.stringify(off.t) === JSON.stringify(['6 weeks in a row', '0 cheers']), JSON.stringify(off.t));
@@ -2597,7 +2597,7 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
 
     // your own page: sessions, weeks, bests and your comebacks as the fourth tile; the cheers you have had are on the Cheers heading
     const own = await cheerTiles({ own: true, pages: { me: { numbers: Object.assign({ comebacks: 2 }, NUM), cheers: { total: 52, season: 9, recent: [{ ck: CK.reza, who: 'Reza K.', fv: null, coach: false, word: null, day: today }] } } } });
-    C.check('your own page: sessions, weeks in a row, personal bests and the comebacks tile (Only you); the cheers you have had (52) are said on the Cheers heading', JSON.stringify(own.t) === JSON.stringify(['41 sessions', '6 weeks in a row', '9 personal bests', '2 comebacks Only you']) && own.secs.some(x => /^Cheers this week\s*52 in all$/.test(x)), JSON.stringify([own.t, own.secs]));
+    C.check('your own page: sessions, weeks in a row, personal records and the comebacks tile (Only you); the cheers you have had (52) are said on the Cheers heading', JSON.stringify(own.t) === JSON.stringify(['41 sessions', '6 weeks in a row', '9 personal records', '2 comebacks Only you']) && own.secs.some(x => /^Cheers this week\s*52 in all$/.test(x)), JSON.stringify([own.t, own.secs]));
     C.check('…the comebacks tile is one of the grid (the recovery tint, marked Only you), not a row of its own', await own.p.evaluate(() => { const d = document.querySelectorAll('#crewplayer-body .pl-tiles > div'); return d.length === 4 && d[3].classList.contains('k-rec') && !!d[3].querySelector('.pl-only') && !document.querySelector('#crewplayer-body .pl-cb'); }));
     C.check('…the page\'s note counts it: "Parts marked Only you stay with you."', (await plain(own.p, '#crewplayer-body .pl-note')) === 'This is what the crew sees. Parts marked Only you stay with you.');
     await own.p.screenshot({ path: path.join(out, 'own-numbers-light-390.png') }).catch(() => {});
