@@ -2,6 +2,26 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-10-past-cycles",
+      "at": "2026-12-10T21:00:00Z",
+      "en": {
+        "title": "Every cycle you've trained",
+        "items": [
+          "Progress → More → Past cycles: every cycle you've trained, newest first.",
+          "Open one to see what you trained in it, under its own name and dates."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "همهٔ دوره‌هایی که تمرین کردی",
+        "items": [
+          "پیشرفت ← بیشتر ← دوره‌های قبلی: همهٔ دوره‌هایی که تمرین کردی، از آخری.",
+          "یکی رو باز کن تا ببینی توش چه تمرین‌هایی کردی، با اسم و تاریخ خودش."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-10-inbox-back",
       "at": "2026-12-10T20:00:00Z",
       "en": {

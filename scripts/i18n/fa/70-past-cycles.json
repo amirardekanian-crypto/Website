@@ -1,0 +1,36 @@
+{
+  "area": "Past cycles (IA-P1-1, Amir 2026-12-10, direction A): the row under Progress → More, its sheet and the past cycle's page. Informal تو, spoken (docs/rules/farsi-app.md). Cycle names stay in English (FA_KEEP_KEYS). A new part only adds; to change an old pattern, edit it where it lives.",
+  "exact": {
+    "Past cycles": "دوره‌های قبلی",
+    "Past cycle": "دورهٔ قبلی",
+    "Every cycle you've trained, newest first.": "همهٔ دوره‌هایی که تمرین کردی، از آخری.",
+    "What you trained": "تمرین‌هایی که کردی",
+    "Back to Past cycles": "برگشت به دوره‌های قبلی"
+  },
+  "patterns": [
+    [
+      "Past cycles: (\\d+) cycles?, newest (.+)",
+      "دوره‌های قبلی: {n1} دوره، آخریش $2"
+    ],
+    [
+      "(\\d+) cycles?",
+      "{n1} دوره"
+    ],
+    [
+      "Cycle (\\d+)",
+      "دورهٔ {n1}"
+    ],
+    [
+      "(\\d+) weeks?",
+      "{n1} هفته"
+    ],
+    [
+      "(\\d+) days? a week",
+      "هفته‌ای {n1} روز"
+    ],
+    [
+      "(\\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)) – (\\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))",
+      "{d1} تا {d2}"
+    ]
+  ]
+}

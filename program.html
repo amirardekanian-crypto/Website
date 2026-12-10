@@ -198,7 +198,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=107"></script>
+<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=108"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -8022,6 +8022,11 @@
   .pg-rt small { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
   .pg-new { font-weight: 700; color: var(--look-ink); }
   .pg-ch { color: var(--grey); }
+  /* Past cycles (IA-P1-1, Amir 2026-12-10, direction A): the sheet's list, every past cycle newest first, the cycle's number in its disc. */
+  .pc-list { display: grid; margin-top: 12px; }
+  .pc-list .pg-row { padding-inline: 0; }
+  .pc-list .pg-row + .pg-row { border-top: 1px solid var(--hair); }
+  .pc-n { font: 700 var(--fs-body)/1 'Barlow', sans-serif; }
   .hm-hgo { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
   .hm-hgo:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
   @media (prefers-reduced-motion: reduce) { .rd-dots i, .rd-chev { transition: none; } }
@@ -8303,6 +8308,7 @@
   <div class="body-card" id="body-card">
     <div id="ceiling-row-wrap"></div>
     <div id="weight-row-wrap"></div>
+    <div id="cycles-row-wrap"></div>
     <div id="achievements-row-wrap"></div>
   </div>
 
@@ -8504,7 +8510,7 @@
   <div class="archive-banner" id="archive-banner">
     <img class="arc-img" id="archive-img" alt="" aria-hidden="true" decoding="async" hidden onerror="cycleImgError(this)">
     <div class="arc-scrim"></div>
-    <button class="archive-back" onclick="goTo('plan')" aria-label="Back to Progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="archive-back" onclick="archiveBack()" aria-label="Back to Progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="arc-cap">
       <div class="archive-label" id="archive-label">Completed</div>
       <div class="archive-title" id="archive-title"></div>
@@ -11795,7 +11801,7 @@ function roadOpenHTML(c, i, o) {
   if (say && st !== 'locked') h += `<button type="button" class="rd-note" onclick="openStopNote(${i})"><span>Amir’s note for this stop</span><i class="rd-chev" aria-hidden="true"></i></button>`;
   if (o.whyN >= 1 && st === 'now') h += roadDoorHTML(o.whyN);
   if (o.archive) h += `<button type="button" class="hrow road-arch" data-hist="${esc(o.archive).replace(/"/g, '&quot;')}" onclick="goTo('archive', this.dataset.hist)">${hrowIc('records')}`
-    + `<span class="hrow-b"><span class="hrow-l">Cycle archive</span><span class="hrow-q">What you logged</span></span><span class="hrow-a" aria-hidden="true">›</span></button>`;
+    + `<span class="hrow-b"><span class="hrow-l">Cycle archive</span><span class="hrow-q">What you trained</span></span><span class="hrow-a" aria-hidden="true">›</span></button>`;
   if (o.over && o.whyN >= 1 && st === 'done') h += roadDoorHTML(o.whyN);
   return h;
 }
@@ -14734,6 +14740,73 @@ function archiveCycleOf(program) {
   if (i < 0 && (DATA.programHistory || [])[0] === program && idx >= 1 && cycles[idx - 1]) i = idx - 1;
   return i >= 0 ? { c: cycles[i], n: i + 1 } : null;
 }
+// ── PAST CYCLES (IA-P1-1, Amir 2026-12-10: "your recommendation", direction A) ──
+// Every past cycle has a door: a row under Progress → More opens a sheet with all of programHistory, newest first, and each opens its page
+// (goTo('archive', id)), whose ← comes back to the sheet. The road's Cycle archive door stays. An archived entry keeps what was written when its
+// cycle closed, in several shapes: "Program 03 · Structural Build" with "Structural Build · Weeks 11–15 · 2026-10-17 → 2026-11-20",
+// "Program 1" with "Bedrock", "Program 02 · Growth Engine" with "Weeks 6–11 · 4 days". pastCycle() reads the cycle's own name out of
+// those pieces, then takes the roadmap's cycle of that SAME name for its dates, weeks and picture. An entry from an earlier roadmap matches
+// no cycle of this one and keeps only its own words: a guess by position would hand it another cycle's name and picture.
+function pastCycle(program) {
+  const p = program || {}, low = v => String(v || '').trim().toLowerCase();
+  const pieces = [p.subtitle, p.label].flatMap(s => String(s || '').split(' · ')).map(x => x.trim()).filter(Boolean);
+  const own = pieces.find(x => !/^(weeks?\b|programm?e?\b|cycle\b|\d)/i.test(x) && !/\d{4}-\d{2}-\d{2}/.test(x)) || '';
+  const cycles = Array.isArray(DATA.cycles) ? DATA.cycles : [];
+  let i = own ? cycles.findIndex(c => low(c.name) === low(own)) : -1;
+  if (i < 0 && !own) { const a = archiveCycleOf(p); if (a) i = cycles.indexOf(a.c); }   // the entry names no cycle: the old guess (its id, or the cycle before this one)
+  const c = i >= 0 ? cycles[i] : null;
+  const num = /^prog(\d+)$/i.exec(String(p.id || '')) || /\b(?:programm?e?|cycle)\s*0*(\d+)/i.exec(pieces.join(' '));
+  const n = c ? (c.num != null && +c.num > 0 ? +c.num : i + 1) : num ? +num[1] : 0;
+  const dm = /(\d{4}-\d{2}-\d{2})\s*(?:→|–|-|to)\s*(\d{4}-\d{2}-\d{2})/.exec(pieces.join(' · '));
+  const from = (dm && dm[1]) || (c && c.startDate) || '', to = (dm && dm[2]) || (c && c.endDate) || '';
+  const wm = /weeks?\s+(\d+)\s*[–-]\s*(\d+)/i.exec(pieces.join(' · '));
+  const wn = wm ? Number(wm[2]) - Number(wm[1]) + 1 : 0;
+  return { name: (c && c.name) || own || (n ? 'Cycle ' + n : 'Past cycle'), n, dates: from && to ? cycDate(from) + ' – ' + cycDate(to) : '',
+    len: c ? cycLenText(c) : wn > 0 ? wn + (wn === 1 ? ' week' : ' weeks') : '', days: Array.isArray(p.days) ? p.days.length : 0, art: c ? cycleArtUrl(c) : '' };
+}
+// Its line: "17 Oct – 20 Nov · 5 weeks" (and "3 days a week" on its page); a cycle with no dates and no weeks says only its days. Each piece is
+// its own span, so the Farsi layer translates them one by one.
+function pastCycleLine(pc, full) {
+  const dw = pc.days ? pc.days + (pc.days === 1 ? ' day a week' : ' days a week') : '';
+  let l = [pc.dates, pc.len].filter(Boolean);
+  if (full || !l.length) l = l.concat(dw ? [dw] : []);
+  return l.map(x => `<span>${esc(x)}</span>`).join(' · ');
+}
+// The row under More: "3 cycles · Steel Frame, First Load…". No past cycle, no row.
+// Every past cycle, newest first (programHistory[0] is the newest). Progress paints before a programme has loaded, so no DATA is none.
+function pastCycleList() { return ((typeof DATA !== 'undefined' && DATA && DATA.programHistory) || []).filter(p => p && p.id); }
+function paintCyclesRow() {
+  const el = document.getElementById('cycles-row-wrap');
+  if (!el) return;
+  const list = pastCycleList();
+  let h = '';
+  if (list.length) {
+    const names = list.map(p => pastCycle(p).name), cw = list.length === 1 ? ' cycle' : ' cycles';
+    h = pgRowHTML('hk-str', 'cycles', 'Past cycles', `<span>${list.length}${cw}</span> · ${esc(names.slice(0, 2).join(', '))}${names.length > 2 ? '…' : ''}`,
+      'openPastCycles()', 'Past cycles: ' + list.length + cw + ', newest ' + names[0], 'cycles-row');
+  }
+  if (el.innerHTML !== h) el.innerHTML = h;
+}
+// The sheet: every past cycle, newest first, its number in the disc (the layers icon when it has none).
+function openPastCycles() {
+  const ov = document.getElementById('hist-overlay'), m = ov && ov.querySelector('.readiness-modal');
+  const list = pastCycleList();
+  if (!m || !list.length) return;
+  m.setAttribute('aria-label', 'Past cycles');
+  m.innerHTML = '<h2 class="readiness-title">Past cycles</h2><p class="readiness-sub">Every cycle you\'ve trained, newest first.</p><div class="pc-list">'
+    + list.map(p => {
+      const pc = pastCycle(p);
+      return `<button type="button" class="pg-row hk-str" data-arc="${esc(p.id).replace(/"/g, '&quot;')}" onclick="pastCycleGo(this.dataset.arc)">`
+        + `<span class="pg-ic pc-n" aria-hidden="true">${pc.n ? pc.n : hrowIc('cycles')}</span><span class="pg-rt"><b>${esc(pc.name)}</b><small>${pastCycleLine(pc)}</small></span>`
+        + `<i class="pg-ch rd-chev" aria-hidden="true"></i></button>`;
+    }).join('') + '</div>';
+  ov.classList.add('visible');
+  paintSheetBack();
+}
+function pastCycleGo(id) { closeHistorySheet(); _arcFromSheet = true; goTo('archive', id); }
+// The past cycle's ← (and the phone's Back, which presses it): back to the sheet when it was opened from there, else to Progress.
+function archiveBack() { const s = _arcFromSheet; _arcFromSheet = false; goTo('plan'); if (s) openPastCycles(); }
+window.openPastCycles = openPastCycles; window.pastCycleGo = pastCycleGo; window.archiveBack = archiveBack;
 // The cover's lines. `art` is a picture's address or '' (the plain green).
 function paintArchiveCover(label, title, weeks, art) {
   const lab = document.getElementById('archive-label'), tit = document.getElementById('archive-title'), wk = document.getElementById('archive-weeks');
@@ -14756,14 +14829,11 @@ function archiveDetail(d) {
 function renderArchive(programId) {
   const program = (DATA.programHistory || []).find(p => p.id === programId);
   if (!program) return;
-  const cyc = archiveCycleOf(program);
+  const pc = pastCycle(program);   // its own name and number, the dates written out (IA-P1-1: the title was the raw subtitle, and a guess could say Cycle 1 for cycle 3)
   const days = Array.isArray(program.days) ? program.days : [];
-  const m = /^prog(\d+)$/i.exec(String(program.id || ''));
-  const n = cyc ? cyc.n : m ? +m[1] : 0;
-  paintArchiveCover(n ? 'Completed · Cycle ' + n : 'Completed · ' + (program.label || 'Program'),
-    program.subtitle || (cyc && cyc.c.name) || program.label || 'Past program',
-    (cyc && cycLenText(cyc.c)) || (days.length ? days.length + ' day' + (days.length === 1 ? '' : 's') : ''),
-    cyc ? cycleArtUrl(cyc.c) : '');
+  paintArchiveCover(pc.n ? 'Completed · Cycle ' + pc.n : 'Completed', pc.name, '', pc.art);
+  const wk = document.getElementById('archive-weeks'), line = pastCycleLine(pc, true);
+  if (wk) { wk.innerHTML = line; wk.hidden = !line; }
   document.getElementById('archive-scroll').innerHTML = days.map(day => {
     const exs = Array.isArray(day.exercises) ? day.exercises : [];
     return `<section class="archive-day"><h2 class="archive-day-title">${esc([day.label, day.focus].filter(Boolean).join(' · '))}</h2>${
@@ -15259,6 +15329,7 @@ let _arReturn = null;   // where an article opened from the finished card goes b
 // Opened from an Inbox row (IA-P2-1, 2026-12-10), it goes back to the Inbox; that return is one visit's, so another route forgets it.
 const SUB_FROM = {};
 let _crewFromInbox = false;   // Crew opened by an Inbox row (a reply, a mention, a like): its ← and the phone's Back return to the Inbox (IA-P2-1)
+let _arcFromSheet = false;    // a past cycle opened from the Past cycles sheet: its ← and the phone's Back return to the sheet (IA-P1-1)
 function subBack(screen) { const f = SUB_FROM[screen]; goTo(f === 'home' ? 'home' : f === 'inbox' ? 'inbox' : 'plan'); }
 // The tab a screen lights (POL-01): its own, or for a page opened from somewhere, that place's (IA-P3-1, 2026-12-10). Achievements
 // and the XP page light the tab of the page they came from, the Inbox lights the tab it was opened from. depth stops a loop.
@@ -15295,6 +15366,7 @@ function goTo(screen, historyId, keepContent) {
     if (bb) bb.setAttribute('aria-label', SUB_FROM[screen] === 'home' ? 'Back to Home' : SUB_FROM[screen] === 'inbox' ? 'Back to Inbox' : 'Back to Progress');
   }
   if (screen !== 'crew') _crewFromInbox = false;
+  if (screen !== 'archive') _arcFromSheet = false;
   const crb = document.getElementById('crew-back');
   if (crb) crb.hidden = !(screen === 'crew' && _crewFromInbox);
   if (was === 'screen-workouts' && (screen === 'workout' || screen === 'article' || screen === 'libcat')) _libScrollY = window.scrollY;
@@ -15313,6 +15385,8 @@ function goTo(screen, historyId, keepContent) {
   // Archive view (opened from the Progress screen's "Done" card) — show the requested
   // past program, or the most recent one if none specified.
   if (screen === 'archive') {
+    const ab = document.querySelector('#screen-archive .archive-back');
+    if (ab) ab.setAttribute('aria-label', _arcFromSheet ? 'Back to Past cycles' : 'Back to Progress');
     const list = (DATA.programHistory && DATA.programHistory.length) ? DATA.programHistory : [];
     const targetId = historyId || (list[0] && list[0].id);
     if (targetId) renderArchive(targetId);
@@ -16697,6 +16771,7 @@ function hrowIc(kind) {
     // THE SCOREBOARD's two new doors (2026-10-19): a flag for the achievements, a calendar page for the moments. No metal and
     // no rosette on either — this app draws no badge (round 5, L5).
     ach: '<path d="M6 21V4"/><path d="M6 5h11.5l-2.8 3.8 2.8 3.8H6"/>',
+    cycles: '<path d="M12 4 3 8.5 12 13l9-4.5z"/><path d="M3 12.5 12 17l9-4.5"/><path d="M3 16.5 12 21l9-4.5"/>',   // Past cycles: three layers, one per cycle trained
     share: '<path d="M12 15.5V4"/><path d="M8 7.5L12 3.5l4 4"/><path d="M5 13v6.5h14V13"/>',
     moments: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3.5v3M16 3.5v3M3.5 10h17"/>',
     height: '<rect x="8" y="3.5" width="8" height="17" rx="2"/><path d="M8 8h3M8 12h3M8 16h3"/>',
@@ -24942,7 +25017,7 @@ function paintWeightRow() {
   const hw = document.getElementById('weight-row-wrap');
   if (hw) hw.innerHTML = weightCardHtml() + heightRowHTML();   // Height beside it on an under-18 course account (step 5b)
 }
-function paintNumbers() { paintCareerCard(); paintCeilingRow(); paintWeightRow(); paintTrend(); paintFiveWeeks(); paintDayOne(); }
+function paintNumbers() { paintCareerCard(); paintCeilingRow(); paintWeightRow(); paintCyclesRow(); paintTrend(); paintFiveWeeks(); paintDayOne(); }
 // Day one, before the first finished session (2026-10-20): the numbers card, the trend, Personal records and the two career
 // doors are every zero in the app at once, so they wait. Body weight and the habits stay — they are the two things an athlete
 // CAN fill in before they train — and so does the plan, which is what they are here for.
@@ -34335,6 +34410,7 @@ function wrapSheetOpeners() {
   openGuaranteeSheet = sheetWrap(openGuaranteeSheet); window.openGuaranteeSheet = openGuaranteeSheet; openPauseSheet = sheetWrap(openPauseSheet); window.openPauseSheet = openPauseSheet;   // the 85% sheet and Pause (step 9)
   openStartPage = sheetWrap(openStartPage); window.openStartPage = openStartPage;   // the course's start page: ‹ Back works from Settings and the guide
   openWeekSheet = sheetWrap(openWeekSheet); window.openWeekSheet = openWeekSheet;   // a week's sheet (weekly programmes): ‹ Back works when a page is behind it
+  openPastCycles = sheetWrap(openPastCycles); window.openPastCycles = openPastCycles;   // Progress → Past cycles (IA-P1-1)
   openAccount = sheetWrap(openAccount); openHelp = sheetWrap(openHelp);   // Help from the account: ‹ Back
   window.openAccount = openAccount; window.openHelp = openHelp;
   openShareSheet = sheetWrap(openShareSheet); window.openShareSheet = openShareSheet;   // Highlight Reel's share sheet

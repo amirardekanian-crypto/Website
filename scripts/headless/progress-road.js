@@ -137,6 +137,69 @@ const toPlan = async p => { await p.evaluate(() => goTo('plan')); await H.until(
     await ctx.close();
   }
 
+  // ── 6. Past cycles (IA-P1-1, 2026-12-10): every past cycle has a door under More, a sheet newest first, each opening its page with its own name,
+  // and ← back to the sheet. Three entries in the shapes the server holds: a full subtitle with dates, a bare name, and one from an earlier roadmap
+  // ("Ground Work") that matches no cycle of this one and so keeps its own name, number and weeks, and borrows no picture. ──
+  {
+    const pastProg = () => {
+      const P = prog({ idx: 2 }), c = P.cycles, day = n => ({ label: 'Day ' + n, focus: 'Lower', exercises: [{ name: 'Back Squat', detail: '4×6' }] });
+      P.programHistory = [
+        { id: 'prog2', label: 'Program 02 · ' + c[1].name, subtitle: c[1].name + ' · Weeks 6–10 · 2026-10-17 → 2026-11-20', days: [day(1), day(2)] },
+        { id: 'prog1', label: 'Program 1', subtitle: c[0].name, days: [day(1)] },
+        { id: 'old3', label: 'Program 03 · Ground Work', subtitle: 'Weeks 11–15 · 3 days', days: [day(1), day(2), day(3)] }];
+      return P;
+    };
+    const P = pastProg();
+    const { ctx, p } = await H.openProgram(browser, { prog: P, w: 390, h: 844 });
+    await toPlan(p);
+    const row = await p.evaluate(() => { const r = document.getElementById('cycles-row'), w = document.getElementById('weight-row-wrap');
+      return r && { text: r.textContent.replace(/\s+/g, ' ').trim(), afterWeight: !!(w && w.nextElementSibling && w.nextElementSibling.contains(r)), label: r.getAttribute('aria-label') }; });
+    t.check('Past cycles: the row under More, after Body weight, says how many and the newest names', !!row && row.afterWeight && row.text === `Past cycles3 cycles · ${P.cycles[1].name}, ${P.cycles[0].name}…`, JSON.stringify(row));
+    t.check('Past cycles: the row is visible on Progress', await H.visible(p, '#cycles-row'));
+    await p.click('#cycles-row'); await H.settle(p);
+    const sh = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'); return { open: ov.classList.contains('visible'), title: (ov.querySelector('.readiness-title') || {}).textContent,
+      rows: [...ov.querySelectorAll('.pc-list .pg-row')].map(b => ({ n: b.querySelector('.pc-n').textContent.trim(), name: b.querySelector('b').textContent, line: b.querySelector('small').textContent.replace(/\s+/g, ' ').trim() })) }; });
+    t.check('the sheet opens with every past cycle, newest first', sh.open && sh.title === 'Past cycles' && sh.rows.map(r => r.name).join('|') === [P.cycles[1].name, P.cycles[0].name, 'Ground Work'].join('|'), JSON.stringify(sh));
+    t.check('each row: its number, and its dates and weeks (from the entry, else from the cycle), or only its weeks', sh.rows.length === 3 && sh.rows[0].n === '2' && sh.rows[0].line === '17 Oct – 20 Nov · 5 weeks'
+      && sh.rows[1].n === '1' && /^\d{1,2} \w{3} – \d{1,2} \w{3} · 5 weeks$/.test(sh.rows[1].line) && sh.rows[2].n === '3' && sh.rows[2].line === '5 weeks', JSON.stringify(sh.rows));
+    await p.click('.pc-list .pg-row:nth-child(3)'); await H.settle(p);
+    const arc = await p.evaluate(() => ({ scr: document.querySelector('.screen.active').id, label: document.getElementById('archive-label').textContent, title: document.getElementById('archive-title').textContent,
+      weeks: document.getElementById('archive-weeks').textContent.replace(/\s+/g, ' ').trim(), img: !document.getElementById('archive-img').hidden, sheet: document.getElementById('hist-overlay').classList.contains('visible'),
+      back: document.querySelector('#screen-archive .archive-back').getAttribute('aria-label'), days: document.querySelectorAll('#archive-scroll .archive-day').length }));
+    t.check('a row opens that cycle\'s page: its own name and number, its weeks and days, no borrowed picture, the sheet closed', arc.scr === 'screen-archive' && arc.label === 'Completed · Cycle 3' && arc.title === 'Ground Work'
+      && arc.weeks === '5 weeks · 3 days a week' && !arc.img && !arc.sheet && arc.days === 3, JSON.stringify(arc));
+    t.check('its ← says Back to Past cycles', arc.back === 'Back to Past cycles', arc.back);
+    await p.click('#screen-archive .archive-back'); await H.settle(p);
+    const back = await p.evaluate(() => ({ scr: document.querySelector('.screen.active').id, sheet: document.getElementById('hist-overlay').classList.contains('visible'), rows: document.querySelectorAll('.pc-list .pg-row').length }));
+    t.check('← goes back to Progress with the sheet open again', back.scr === 'screen-plan' && back.sheet && back.rows === 3, JSON.stringify(back));
+    await p.click('.pc-list .pg-row:nth-child(1)'); await H.settle(p);
+    const first = await p.evaluate(() => ({ label: document.getElementById('archive-label').textContent, title: document.getElementById('archive-title').textContent, weeks: document.getElementById('archive-weeks').textContent.replace(/\s+/g, ' ').trim() }));
+    t.check('the full entry: the cycle\'s name, not the raw subtitle, and its dates written out', first.label === 'Completed · Cycle 2' && first.title === P.cycles[1].name && first.weeks === '17 Oct – 20 Nov · 5 weeks · 2 days a week', JSON.stringify(first));
+    await p.evaluate(() => { closeHistorySheet(); goTo('plan'); }); await H.settle(p);
+    const door = await p.evaluate(() => { const b = document.querySelector('#road-wrap .road-arch'); return b ? b.textContent.replace(/\s+/g, ' ').trim() : null; });
+    t.check('the road\'s door says what the page holds: What you trained', door === 'Cycle archiveWhat you trained›', String(door));
+    await p.evaluate(() => goTo('archive', DATA.programHistory[0].id)); await H.settle(p);
+    t.check('opened from the road, the page\'s ← says Back to Progress', await p.evaluate(() => document.querySelector('#screen-archive .archive-back').getAttribute('aria-label')) === 'Back to Progress');
+    await p.click('#screen-archive .archive-back'); await H.settle(p);
+    t.check('and goes back to Progress with no sheet', await p.evaluate(() => document.querySelector('.screen.active').id === 'screen-plan' && !document.getElementById('hist-overlay').classList.contains('visible')));
+    t.check('no page errors (past cycles)', p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+    // In Farsi: the words around the names, the names kept in English.
+    const f = await H.openProgram(browser, { prog: pastProg(), w: 390, h: 844, init: "localStorage.setItem('aa_lang_beta', '1'); localStorage.setItem('aa_lang', 'fa');" });
+    await toPlan(f.p);
+    await f.p.click('#cycles-row'); await H.settle(f.p);
+    const fa = await f.p.evaluate(() => ({ row: document.getElementById('cycles-row').textContent.replace(/\s+/g, ' ').trim(), title: (document.querySelector('#hist-overlay .readiness-title') || {}).textContent,
+      line: (document.querySelector('.pc-list .pg-row small') || {}).textContent }));
+    t.check('Farsi: the row, the sheet and a row\'s line in Farsi, the names in English', /دوره‌های قبلی/.test(fa.row) && /۳ دوره/.test(fa.row) && fa.title === 'دوره‌های قبلی' && /تا/.test(fa.line) && /هفته/.test(fa.line) && !/weeks|Oct|Nov/.test(fa.line), JSON.stringify(fa));
+    await f.ctx.close();
+    // No past cycle, no row.
+    const P0 = prog(); P0.programHistory = [];
+    const z = await H.openProgram(browser, { prog: P0, w: 390, h: 844 });
+    await toPlan(z.p);
+    t.check('no past cycle: no Past cycles row', await z.p.evaluate(() => !document.getElementById('cycles-row')));
+    await z.ctx.close();
+  }
+
   await browser.close();
   process.exit(t.report() ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
