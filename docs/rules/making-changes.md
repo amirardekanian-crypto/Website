@@ -21,7 +21,7 @@ that would have saved time, it adds one line there in the same commit.
 1. **Find the code** with [`../ref/line-map/`](../ref/line-map/program-app.md), never a full read of program.html (2.8 MB).
 2. **Make the change.** Look at it yourself in the Browser pane (one screenshot round, and say what looks wrong).
 3. **Check it with ONE command:** `node scripts/headless/check.js <area>` (areas: home, day, save, progress, library,
-   coach, crew, career, farsi, free, entry, sheets; `--list` shows them). It serves the repo itself, needs no env on
+   coach, crew, career, farsi, free, entry, sheets, look; `--list` shows them). It serves the repo itself, needs no env on
    Amir's PC, runs smoke plus that area's core suites **at the same time**, and prints one summary. Run it once.
    A check that fails on something the change did not touch is noted, not chased.
 4. **Ship with ONE command:** `node scripts/ship.js "What changed. News: ... or [no news]" [--add new files]` (from your own
@@ -90,3 +90,6 @@ that would have saved time, it adds one line there in the same commit.
   between cycles. A section that shows in more than one state (mid-cycle, between cycles, before the first) is checked in each.
 - Node's `https.get` does not follow redirects, and amirardekani.com answers 301 to www: a live check asks `https://www.amirardekani.com`.
   ship.js asked the bare domain, so every ship waited 5 minutes and said "not live" while the site was live (fixed 2026-12-10).
+- A look fix needs a guard or it comes back: the UI audit's rules are held by `check.js look` (Barlow for words, drawn arrows, 12 px,
+  one black block on the first screen, light and dark) and pre-commit guard 35 (no raw grey in a dark rule). Its first run found 5 dark greys
+  that the UI-P3-2 sweep had missed, because that sweep searched a list of greys instead of the rule (2026-12-10).

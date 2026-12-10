@@ -13,7 +13,8 @@
     "farsi":    ["farsi-words"],
     "free":     ["free-week"],
     "entry":    ["entry-screens", "signin", "new-version"],
-    "sheets":   ["sheets-notices"]
+    "sheets":   ["sheets-notices"],
+    "look":     ["look-rules"]
   },
   "why": {
     "smoke": "every main screen opens, light and dark, nothing throws",
@@ -23,6 +24,7 @@
     "intake-send": "no form is ever lost",
     "career": "XP and awards match the server rules (they are minted for good)",
     "crew": "the Crew tab; long, run only when the Crew changed",
-    "lounge": "the Player Page; long, run only when the Crew changed"
+    "lounge": "the Player Page; long, run only when the Crew changed",
+    "look-rules": "the UI audit's four look rules on every main screen, light and dark: Barlow for words, drawn arrows, the 12 px floor, one black block (2026-12-10)"
   }
 }

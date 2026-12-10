@@ -1260,7 +1260,7 @@
     color: var(--look-ink);
     margin-bottom: 3px;
   }
-  body[data-dark] .ex-coach-note { background: rgba(255,165,82,0.16); color: #e8e8e8; }
+  body[data-dark] .ex-coach-note { background: rgba(255,165,82,0.16); color: var(--ink); }
 
 
 
@@ -1438,7 +1438,7 @@
      weight box"): this caption is the card's one reminder of last time. */
   .ex-set-wbox.show-last .ex-set-wlast { display: block; }
   .ex-set-wbox.show-last .ex-set-weight::placeholder { font-size: var(--fs-body); color: var(--grey-text); opacity: 0.8; }
-  body[data-dark] .ex-set-wbox.show-last .ex-set-weight::placeholder { color: #8a8a8a; opacity: 1; }
+  body[data-dark] .ex-set-wbox.show-last .ex-set-weight::placeholder { color: var(--grey); opacity: 1; }
 
   /* ── The Card Remembers (2026-09-24) — see paintLastTime() ──
      Since 2026-10-12 a standard card carries no Last time box (the ⓘ's Your history has
@@ -1605,7 +1605,7 @@
     color: var(--grey-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   body[data-dark] .ex-set-log.no-kg .ex-set-dose { color: var(--ink); }
   .sp-purpose { font-family: 'Barlow', sans-serif; font-size: var(--fs-body); line-height: 1.45; color: var(--grey-dark); margin: 2px 0 10px; }
-  body[data-dark] .sp-purpose { color: #e8e8e8; }
+  body[data-dark] .sp-purpose { color: var(--ink); }
   .sp-sec { display: grid; gap: 6px; margin-top: 14px; }
   .sp-lbl {
     font-family: 'Barlow', sans-serif; font-size: var(--fs-label); letter-spacing: 0;
@@ -2242,7 +2242,7 @@
   .step-overlay.visible { display: flex; }
   .step-scroll { flex: 1; overflow-y: auto; padding: 0 16px 16px; }
   .step-ex-name { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: var(--fs-head); line-height: 1.15; color: var(--grey-dark); margin-bottom: 10px; }
-  body[data-dark] .step-ex-name { color: #f0f0f0; }
+  body[data-dark] .step-ex-name { color: var(--ink); }
   /* .ex-detail only hides via .checklist-item.collapsed .ex-detail (an ancestor rule) — once
      relocated in here it is no longer that card's descendant, so it shows with no CSS of ours. */
   .step-scroll .ex-rest-bottom .rest-btn { display: none; }   /* Guided rests itself — see stepAfterDone(); the Timer button stays, it is a choice */
@@ -2265,7 +2265,7 @@
   .step-complete { text-align: center; padding: 48px 12px; }
   .step-complete-check { width: 56px; height: 56px; margin: 0 auto 16px; border-radius: 50%; background: var(--yellow); color: var(--act-on); font-size: var(--fs-head); display: flex; align-items: center; justify-content: center; }
   .step-complete-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: var(--fs-title); color: var(--grey-dark); margin-bottom: 8px; }
-  body[data-dark] .step-complete-title { color: #f0f0f0; }
+  body[data-dark] .step-complete-title { color: var(--ink); }
   .step-complete-sub { font-size: var(--fs-body); color: var(--grey-text); max-width: 280px; margin: 0 auto; line-height: 1.5; }
 
 

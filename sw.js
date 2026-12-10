@@ -800,7 +800,8 @@
 // v406: app files changed (2026-12-10): Everything about an exercise on one page: the black i opens one page with three tabs, How (the video and steps), Why (Amir's reason, where you feel it, swaps) and History (your numbers) (UX P2-2, step 1 of 2).
 // v407: app files changed (2026-12-10): The exercise page, step 2 of 2: the Your history door and the Library open the same page (History and How tabs); the old History sheet and the old combined Library sheet are gone, and the old About sheet's markup and sty
 // v408: app files changed (2026-12-10): Sessions with Amir is back on Your numbers (Amir, 2026-12-10): it counts every session, not this cycle's.
-const CACHE = 'aap-v408';
+// v409: app files changed (2026-12-10): A guard for the UI audit's look rules: check.js look (look-rules.js) opens 13 screens light and dark and fails on a word in Barlow Condensed, a typed arrow standing alone, text under 12 px or a second black button on the
+const CACHE = 'aap-v409';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

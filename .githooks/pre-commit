@@ -640,4 +640,16 @@ if git diff --cached --name-only --diff-filter=ACMR | grep -qiE '(^_config[.]yml
   fi
 fi
 
+# -- 35. no raw old greys in dark mode (added 2026-12-10, UI audit UI-P3-2) ------------------------------------------------
+# Why: the UI audit found 50 of 153 dark rules drawing with the old warm greys (#2a2a2a, #ddd...) beside the redesign's
+# blue-grey tokens; UI-P3-2 moved them all. scripts/check_ui_look.py fails a body[data-dark] line with a pure grey hex
+# (black and white excepted, the body map exempt, /* look-ok: why */ for a real exception). Its runtime twin is
+# scripts/headless/look-rules.js (node scripts/headless/check.js look): Barlow for words, drawn arrows, 12 px, one black block.
+if git diff --cached --name-only --diff-filter=ACM | grep -qE '^(program\.html|scripts/check_ui_look\.py)$'; then
+  if ! "$PY" -X utf8 scripts/check_ui_look.py; then
+    echo "pre-commit: BLOCKED -- a dark rule uses a raw grey (details above). Use the tokens in 02-build-rules.md section 2."
+    failed=1
+  fi
+fi
+
 exit $failed
