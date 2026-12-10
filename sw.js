@@ -790,7 +790,8 @@
 // v396: app files changed (2026-12-10): Every tab shows its name: 12 px labels under every icon, equal-width tabs, Crew's icon is two people instead of a bell (UX P1-2).
 // v397: app files changed (2026-12-10): One scrim token and no raw old greys in dark mode (UI-P3-2): sheets, the rest timer and the welcome share --scrim; 29 dark rules use the tokens; the neutrals and the scrim are in the build rules' §2.
 // v398: app files changed (2026-12-10): Start is held at the foot of your training day, where the session bar sits, with the tab bar out of the way; the check-in says optional · 10 s; the tour's Start tile rides above it (UX P1-1).
-const CACHE = 'aap-v398';
+// v399: app files changed (2026-12-10): In dark mode the ticks on held weeks (Your weeks) and on earned achievements show again: both drew a white tick on --fill, which is light in dark mode; they now use --act-on, the colour made for text on it (light: white 
+const CACHE = 'aap-v399';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

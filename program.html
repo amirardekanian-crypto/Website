@@ -5286,7 +5286,7 @@
   #screen-plan .fw-wl.is-now { color: var(--ink); font-weight: 700; }
   /* A held week: the label is the app's done circle (Today's habit tick, the set circles): solid green, a white tick (Amir, 2026-11-21: "A, the tick"). */
   #screen-plan .fw-wl.is-held { position: relative; display: block; width: 22px; height: 22px; border-radius: 50%; background: var(--fill); }
-  #screen-plan .fw-wl.is-held i { position: absolute; left: 8px; top: 4px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  #screen-plan .fw-wl.is-held i { position: absolute; left: 8px; top: 4px; width: 5px; height: 10px; border: solid var(--act-on); border-width: 0 2px 2px 0; transform: rotate(45deg); }   /* --act-on: the circle is --fill (--act), light in dark mode, so a white tick vanished there (2026-12-10) */
   #screen-plan .fw-k.is-h { border-radius: 50%; background: var(--fill); }
   #screen-plan .fw-c { position: relative; display: grid; place-items: center; width: 100%; max-width: 40px; aspect-ratio: 1; justify-self: center; margin: 0; padding: 0;
     border: 0; border-radius: 6px; background: var(--ghost); color: #fff; font: 600 var(--fs-label)/1 'Barlow', sans-serif; }
@@ -5429,7 +5429,7 @@
   #hist-overlay .ac-row:first-child { border-top: 0; }
   #hist-overlay .ac-dot { position: relative; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; border: 2px solid var(--ring); box-sizing: border-box; }
   #hist-overlay .ac-row.is-earned .ac-dot { border-color: var(--fill); background: var(--fill); }
-  #hist-overlay .ac-row.is-earned .ac-dot::after { content: ''; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid #fff;
+  #hist-overlay .ac-row.is-earned .ac-dot::after { content: ''; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid var(--act-on);
     border-width: 0 2px 2px 0; transform: rotate(45deg); }
   #hist-overlay .ac-b { min-width: 0; display: grid; gap: 3px; }
   #hist-overlay .ac-w { font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
