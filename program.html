@@ -3044,7 +3044,7 @@
     color: var(--kt, var(--ink)); font: 600 var(--fs-small)/1 'Barlow', sans-serif; }
   #day-view-card .dv-chip i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--kf); }
   #day-view-card .dv-day { margin-top: 16px; color: var(--grey); font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; }
-  #day-view-card .dv-name { margin: 4px 0 0; color: var(--ink); font: 800 32px/1.05 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; letter-spacing: 0; text-wrap: balance; }
+  #day-view-card .dv-name { margin: 4px 0 0; color: var(--ink); font: 800 28px/1.1 'Barlow', sans-serif;   /* UI-P2-3 (Amir, 2026-12-10): words in Barlow, Condensed only for narrow numbers */ letter-spacing: 0; text-wrap: balance; }
   #day-view-card .dv-meta { margin: 8px 0 0; color: var(--grey); font: 400 var(--fs-body)/1.3 'Barlow', sans-serif; }
   #day-view-card .cs-adult { margin: 12px 0 0; }
 
@@ -8054,6 +8054,29 @@
   #screen-achievements .ac-next .cs-l { font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
   .cab-sh-kind { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
   #screen-weight .wt-chips .wt-chip { font: 600 var(--fs-body)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  /* ══ ONE "HOW HARD" CONTROL (UI-P2-1, Amir's pick B, 2026-12-10) ══ every effort key, on a set, in One set at a time, in the rest
+     timer's log, on the finish card and in Log a max, is one shade of Strength's blue (--k-str-f) that darkens as the number climbs,
+     so the row reads as a scale; 6 is the same shade everywhere. Ink on every shade (5:1 or more). The key you press is black (--act);
+     a set's key over the cap stays orange and under it stays blue. Barlow Condensed 22 for the digits. Before this the set had white
+     keys with a ring, One set at a time grey ones and the finish card ten pastel hues. */
+  body :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe] { background: color-mix(in srgb, var(--k-str-f) var(--rp, 50%), var(--row)); color: var(--ink); border: 0; border-color: transparent; box-shadow: none;
+    font: 700 var(--fs-title)/1 'Barlow Condensed', sans-serif; letter-spacing: 0; }
+  body[data-dark] :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe] { background: color-mix(in srgb, var(--k-str-f) calc(var(--rp, 50%) * 0.6), var(--row)); color: var(--ink); }
+  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe="1"] { --rp: 12%; }
+  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe="2"] { --rp: 20%; }
+  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe="3"] { --rp: 28%; }
+  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe="4"] { --rp: 36%; }
+  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe="5"] { --rp: 44%; }
+  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe="6"] { --rp: 52%; }
+  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe="7"] { --rp: 63%; }
+  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe="8"] { --rp: 74%; }
+  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe="9"] { --rp: 87%; }
+  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe="10"] { --rp: 100%; }
+  body :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe]:is(.selected, .on), body[data-dark] :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe]:is(.selected, .on) { background: var(--act); color: var(--act-on); }
+  body :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe]:is(.selected, .on).over, body[data-dark] :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe]:is(.selected, .on).over { background: var(--clay-fill); color: var(--act-on); }
+  body :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe]:is(.selected, .on).under { background: var(--steel); color: var(--act-on); }
+  body[data-dark] :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe]:is(.selected, .on).under { background: var(--k-str-f); color: var(--act-on); }
+
   /* ══ THREE BUTTON ROLES (UI-P2-2a, 2026-12-10) ══ main: the black pill (--act), 56 full width in Barlow 18/700, or 44 inline (.is-inline,
      Barlow 15/700) · second: the grey pill (--sand, ink), as −15 s and Yes/No · quiet: ink text. A new button takes one of the three. The
      older rules that draw these looks under an id (I'm ready's row, Weigh in) were set to the same sizes. Rest, Stop here and the Inbox's

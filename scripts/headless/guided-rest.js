@@ -426,7 +426,7 @@ const t = H.checker();
     const d = await p.evaluate(() => { const q = s => document.querySelector(s), c = e => getComputedStyle(e);
       return { band: c(q('.timer-band')).backgroundImage.slice(0, 15), paper: c(q('.timer-paper')).backgroundColor, ov: c(q('#timerOverlay')).backgroundColor, key: c(q('#timerLog .tl-rpe-btn:not(.selected)')).backgroundColor, sel: c(q('#timerLog .tl-rpe-btn.selected')).backgroundColor,
         kg: c(q('#timerLog .tl-kg') || q('#timerLog .tl-val')).color, head: c(q('#timerLog .tl-head')).color }; });
-    t.check('dark: the sheet is the dark paper under a scrim, the keys are the dark rows and the selected key is --mark', d.band === 'none' && d.paper === 'rgb(26, 27, 34)' && d.ov === 'rgba(15, 16, 21, 0.5)' && d.key === 'rgb(26, 27, 34)' && d.sel === 'rgb(241, 242, 245)', JSON.stringify(d));
+    t.check('dark: the sheet is the dark paper under a scrim, the keys are the blue scale on the dark row (UI-P2-1) and the selected key is --act', d.band === 'none' && d.paper === 'rgb(26, 27, 34)' && d.ov === 'rgba(15, 16, 21, 0.5)' && /^color\(srgb /.test(d.key) && d.sel === 'rgb(241, 242, 245)', JSON.stringify(d));
     await p.click('#startStopBtn'); await restGone(p);
     const g = await p.evaluate(() => ({ bar: getComputedStyle(document.querySelector('#stepOverlay .step-head')).backgroundImage.slice(0, 15), paper: getComputedStyle(document.getElementById('stepOverlay')).backgroundColor, foot: getComputedStyle(document.getElementById('step-footer')).backgroundColor }));
     t.check('dark: Guided\'s bar stays green on the dark paper', (g.bar === 'radial-gradient' || g.bar === 'none') && g.paper === 'rgb(15, 16, 21)' && g.foot === 'rgb(15, 16, 21)', JSON.stringify(g));

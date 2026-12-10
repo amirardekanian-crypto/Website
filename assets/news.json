@@ -2,6 +2,28 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-10-effort-scale",
+      "at": "2026-12-10T16:00:00Z",
+      "en": {
+        "title": "One effort scale",
+        "items": [
+          "The effort buttons look the same everywhere: on each set, in One set at a time and on the finish card.",
+          "They go from light blue to dark blue as the number climbs. The one you press turns black.",
+          "The day's name is in the same letters as the rest of the app."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "یک مقیاس برای سختی",
+        "items": [
+          "دکمه‌های سختی همه‌جا یک شکل‌اند: روی هر ست، در «یه ست، یه ست» و در کارت پایان جلسه.",
+          "هرچه عدد بالاتر برود، آبی پررنگ‌تر می‌شود. دکمه‌ای که می‌زنید سیاه می‌شود.",
+          "اسم روز حالا با همان حروف بقیهٔ اپ نوشته شده است."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-10-dark-ticks",
       "at": "2026-12-10T15:00:00Z",
       "en": {

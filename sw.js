@@ -792,7 +792,8 @@
 // v398: app files changed (2026-12-10): Start is held at the foot of your training day, where the session bar sits, with the tab bar out of the way; the check-in says optional · 10 s; the tour's Start tile rides above it (UX P1-1).
 // v399: app files changed (2026-12-10): In dark mode the ticks on held weeks (Your weeks) and on earned achievements show again: both drew a white tick on --fill, which is light in dark mode; they now use --act-on, the colour made for text on it (light: white 
 // v400: app files changed (2026-12-10): The finish card: Day done and the tiles, the rating, a one-line note, the gaps folded into one line, and Done held at the foot while the card is on screen, the session bar steps aside (UX P2-6).
-const CACHE = 'aap-v400';
+// v401: app files changed (2026-12-10): One effort scale and Barlow for words (UI-P2-1 B, UI-P2-3 A, Amir 2026-12-10): every effort key (set, One set at a time, rest timer log, finish card, Log a max) is one shade of Strength's blue by its number, ink digits, 
+const CACHE = 'aap-v401';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

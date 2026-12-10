@@ -57,7 +57,7 @@ backgrounds, and a header colour. The text colours were darkened on 2026-12-10 (
 - **Headers:** one colour per screen, fading straight down into the page (round 13, b). Home is orange (power's header
   colour), Progress lilac (recovery's), the Library sky (habits'), the Coach tab periwinkle (strength's), the Crew pink
   (conditioning's). A training day takes its own kind's colour.
-- **Type:** Barlow, with Vazirmatn for Farsi. Big numbers are light weight.
+- **Type:** Barlow for every word, with Vazirmatn for Farsi. Barlow Condensed only for numbers that must fit narrow (a clock, a set's numbers, the effort keys). Big numbers are bold (Amir, 2026-12-10, UI audit questions 1 and 2: the app had used bold numbers everywhere since stage 1, so the rule follows the app; it said "light weight" before).
 - **Icons:** the glossy objects in the big places, line icons for the small controls (round 3, c).
 
 ## 3. Screen by screen
