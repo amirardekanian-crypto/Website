@@ -11972,7 +11972,11 @@ begin
   if p_slug is null or btrim(p_slug) = '' then
     raise exception 'slug required';
   end if;
-  if v_when > current_date or v_when < current_date - 7 then
+  -- Stage158: the phone's day may be one ahead of the server's UTC day (Tehran is UTC+3:30).
+  if v_when > current_date + 1 then
+    raise exception 'completed_on is ahead of today';
+  end if;
+  if v_when < current_date - 7 then
     raise exception 'completed_on must be within the last 7 days';
   end if;
   v_late := v_when < current_date - 1;
