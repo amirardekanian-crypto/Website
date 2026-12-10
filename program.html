@@ -3961,7 +3961,7 @@
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-header { color: var(--grey); }
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-row, body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-row.live { background: none; }
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-num, body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-row.done .ex-set-num { color: var(--num); }
-  body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-row.live .ex-set-num { color: #fff; }
+  body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-row.live .ex-set-num { color: var(--act-on); }   /* on the near-white --mark disc (UI-P1-1: it was white on white) */
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-weight, body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-reps { background: var(--row); color: var(--ink); }
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-weight::placeholder, body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-reps::placeholder,
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-wbox.show-last .ex-set-weight::placeholder { color: var(--ph); opacity: 1; }
@@ -3971,9 +3971,14 @@
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-row.done .ex-set-reps:not(:placeholder-shown) { color: var(--clay-ink); }
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-log.no-kg .ex-set-dose { color: var(--ink); }
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-check { border-color: transparent; }
+  /* a made tick on the near-white --mark disc is drawn in ink, as --act-on (UI-P1-1: the white tick vanished); the hold's play mark keeps its own rule above */
+  body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-check::after, body[data-dark] :where(#day-view, .step-scroll, #ws-body) :is(.row-tick, .round-tick)::after {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317171C' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l3.8 3.8L18 8'/%3E%3C/svg%3E"); }
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-rpetag { color: var(--green-ink); }
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-rpetag.empty { color: var(--grey); border-color: transparent; }
-  body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-rpetag.over, body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-rpetag.under { color: #fff; }
+  /* over: ink on the orange fill (--on-look; white on it was 1.95:1). under: ink on dark mode's light --steel (white on it was 2:1) */
+  body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-rpetag.over { color: var(--on-look); }
+  body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-rpetag.under { color: var(--act-on); }
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe .rpe-btn { background: #2A2A2A; border-color: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--box); }
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe .rpe-btn.selected { background: var(--mark); color: var(--act-on); box-shadow: none; }
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe .rpe-btn.selected.over { background: var(--clay-fill); }

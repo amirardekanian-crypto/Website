@@ -17,6 +17,7 @@ was decided and why.
 | [`COURSE-GAP-AUDIT.md`](COURSE-GAP-AUDIT.md) | what the TPS course app has that `program.html` doesn't, before the move (2026-12-01): the clashes to settle, the gap list with sizes, new ideas. All Proposed. |
 | [`COURSE-MOVE-PLAN.md`](COURSE-MOVE-PLAN.md) | moving the TPS course into `program.html` (2026-12-01): Amir's decisions, weekly doses, 85% in a self-paced course, one master course, the tour, the steps. |
 | [`THE-WHOLE-WEEK.md`](THE-WHOLE-WEEK.md) | Move minutes, the 100% steps cap, a full moving week pays (rulebook v13) and Your Number sets itself, stage127, 2026-11-24. Library sessions carry their own MET since stage129. |
+| [`UI-AUDIT-2026-12-09.md`](UI-AUDIT-2026-12-09.md) | the athlete app's visual design audit of aap-v379 (2026-12-10), the twin of the UX audit: the fix list (dark-mode marks, button roles, one rating control, typeface, icon strokes, neutrals, shape slips), each item ticked or parked as it ships. |
 
 ## Records left where they are
 
