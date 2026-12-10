@@ -9328,6 +9328,47 @@ S['words'] = async (b) => {
   return r;
 };
 
+// ── Hurts, or can't do it? (stage157, 2026-12-10): a report reaches Came in, the counter, Needs you and the athlete's page; it clears by itself ────────
+S['reports'] = async (b) => {
+  const r = { id: 'reports', title: 'Reports from a session: Came in card, the counter, the Needs-you reason (open until the programme changes or 7 days), the athlete page, the banner', checks: [] };
+  const { page, log } = await L.openCoach(b, { hash: 'today', seed: { reports: true } });
+  await L.settle(page, 600);
+  const reasons = id => page.evaluate(i => (S.ath[i].reasons || []).filter(x => x.key === 'report').map(x => ({ tone: x.tone, text: x.text, weight: x.weight, sub: x.sub })), id);
+  const ava = await reasons('ava_test'), ben = await reasons('ben_test');
+  check(r, 'Ava: the open report is a warning above a note: "reported: knee hurts · Barbell Back Squat" (the Box Jump before her programme changed does not count)',
+    ava.length === 1 && ava[0].tone === 'warn' && ava[0].weight === 116 && ava[0].text === 'reported: knee hurts · Barbell Back Squat' && ava[0].sub === 'work', ava);
+  check(r, 'Ben: this morning\'s no kit is open; his 8-day-old one is gone by age', ben.length === 1 && ben[0].text === 'reported: no kit · Sled Push', ben);
+  const need = (await page.locator('.need').allInnerTexts()).join(' | ').replace(/\s+/g, ' ');
+  check(r, 'Needs you says what, where, the exercise, the set, the day and their line', /Reported: knee hurts · Barbell Back Squat, set 2 · Day 2: “Sharp on the way <b>down<\/b>”/.test(need), need.slice(0, 500));
+  const came = await page.locator('.cm-row[data-k="r"]').allInnerTexts();
+  check(r, 'Came in has a card per report from the last 7 days (3, not the 8-day-old one), their line in quotes, escaped',
+    came.length === 3 && came.some(t => /Reported: knee hurts · Barbell Back Squat, set 2 · Day 2/.test(t) && /Sharp on the way <b>down<\/b>/.test(t)) && came.some(t => /Reported: no kit · Box Jump, set 1 · Day 1/.test(t)) && came.some(t => /Reported: no kit · Sled Push · Day 1/.test(t)), came);
+  const look = await page.evaluate(() => { const e = document.querySelector('.cm-row[data-k="r"]'); const c = getComputedStyle(e); return { shadow: c.boxShadow, bg: c.backgroundColor, b: !!e.querySelector('b') }; });
+  check(r, 'a report card has its clay edge and tint, and no element made from their words', /inset/.test(look.shadow) && look.bg !== 'rgba(0, 0, 0, 0)' && !look.b, look);
+  const counter = await page.evaluate(() => { const l = [...document.querySelectorAll('.l')].find(e => e.textContent === 'came in today'); return l ? Number(l.previousElementSibling.textContent) : null; });
+  const base = await page.evaluate(() => { const t = todayKey(), skip = id => SYSTEM_IDS.includes(id) || id === AMIR_ATHLETE_ID; return S.hist.filter(h => h.completed_on === t && !skip(h.athlete_id)).length + (Array.isArray(S.libDone) ? S.libDone.filter(l => l.completed_on === t && !skip(l.athlete_id)).length : 0) + (S.intake || []).filter(i => i.created_at && dkey(new Date(i.created_at)) === t).length; });
+  check(r, 'the came-in-today counter counts this morning\'s report', counter === base + 1, { counter, base });
+  await page.screenshot({ path: path.join(L.OUT, 'reports-today.png'), fullPage: true });
+  // the athlete's page
+  await page.evaluate(() => { location.hash = 'a/ava_test/work'; }); await L.settle(page, 700);
+  const card = (await page.locator('.det-need .dn-report').allInnerTexts()).join(' | ').replace(/\s+/g, ' ');
+  check(r, 'the athlete page has the report as a card: what, exercise and set, their line, when, and that it goes with a programme change',
+    /Reported: knee hurts · Barbell Back Squat, set 2 · Day 2/.test(card) && /Sharp on the way <b>down<\/b>/.test(card) && /goes when you change their programme/.test(card) && !/Box Jump/.test(card), card);
+  await page.locator('.det-need').screenshot({ path: path.join(L.OUT, 'reports-athlete.png') });
+  // the programme changes after the report: the reason goes by itself, no button
+  await page.evaluate(() => { S.progMeta.ava_test = { updated_at: new Date().toISOString(), updated_by: 'coach' }; assemble(); render(); }); await L.settle(page, 500);
+  check(r, 'a programme saved after the report clears the reason by itself', (await reasons('ava_test')).length === 0 && (await page.locator('.det-need .dn-report').count()) === 0, await reasons('ava_test'));
+  check(r, 'no page errors', !log.errors.length, log.errors);
+  await page.context().close();
+  // A failed read of the table: the banner names it
+  const o2 = await L.openCoach(b, { hash: 'today', seed: { reports: true, stub: { fail: [{ kind: 'from', name: 'athlete_reports', message: 'boom', times: 1 }] } } });
+  await L.settle(o2.page, 600);
+  const warn = await o2.page.evaluate(() => { const e = document.getElementById('loadwarn'); return e && !e.hidden ? e.innerText : ''; });
+  check(r, 'a failed read of athlete_reports is named in the banner', /what athletes reported from a session/.test(warn), warn);
+  await o2.page.context().close();
+  return r;
+};
+
 (async () => {
   const b = await L.launch();
   const ids = Object.keys(S).filter(id => !only.length || only.some(w => id.includes(w)));

@@ -625,6 +625,9 @@
   .need .cm-t { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .need .cm-note { font-style: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .need .cm-ph { font-size: 12px; font-weight: 600; }
+  /* A report from a session (stage157) is a card in the list: a clay edge and tint, its words in clay ink, so pain or "can't do it" is never one more grey row. */
+  .need.cm-row[data-k="r"] { margin: 6px 0; padding: 8px 10px; border-radius: 12px; background: var(--clay-100); box-shadow: inset 3px 0 0 var(--clay); }
+  .need.cm-row[data-k="r"] .cm-say { color: var(--clay-ink); font-weight: 600; }
   .court .court-fold { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
   .court .hrem + .court-fold { margin-top: 0; }
   .court .court-fold > .phead { margin-top: 12px; }
@@ -1754,6 +1757,7 @@
   #content.afa .dn-t small { display: block; font-size: 12px; font-weight: 400; color: var(--a-muted); }
   #content.afa .dn-row.primary, #content.afa .dn-row.primary:hover { background: var(--a-her); border-color: var(--a-her); color: #fff; }
   #content.afa .dn-row.primary .a-ico { color: #fff; }
+  #content.afa .dn-row.primary .dn-t small { color: rgba(255,255,255,.86); }   /* the grey line under a primary row's words was unreadable on its blue (stage157's report card) */
   #content.afa .dn-more { display: grid; gap: 8px; }
   #content.afa .dn-more > summary { cursor: pointer; padding: 4px 16px; color: var(--a-muted); font-size: 14px; }
   #content.afa .dn-more[open] > summary { margin-bottom: 0; }
@@ -2483,6 +2487,7 @@ const S = {
   contacts: [],    // contact_list() rows
   status: {},      // athlete_status rows by athlete id: only the PAUSED and FORMER ones (stage63); no row means active
   intake: [],      // hab_intake rows — coaching apply-form submissions, with the athlete each became and the outcome (stage61)
+  reports: [],     // athlete_reports rows (stage157, Hurts, or can't do it?): what an athlete reported mid-session; Came in, Needs you and their page read them
   words: [],       // athlete_words rows (stage152, Players' words): the end-of-cycle answers, with the photo as a data URL; the coach_words() answer is merged in
   rules: null,     // xp_rules.rules jsonb
   seasons: [],     // seasons rows, newest first
@@ -2587,7 +2592,7 @@ function ensureSessionsFull(athleteId) {
 
 async function loadAll() {
   if (DEMO) { demoStore(); S.ready = true; S.freshAt = Date.now(); return; }
-  const [prog, hist, notes, contacts, rules, seasons, optin, intake, affs, stat, wrd] = await Promise.all([
+  const [prog, hist, notes, contacts, rules, seasons, optin, intake, affs, stat, wrd, rpt] = await Promise.all([
     selectAll('athlete_progress', 'athlete_id, athlete_name, data, updated_at'),
     loadHistory(),
     sb.from('hab_notes').select('*').gte('day', addDays(todayKey(), -7)),
@@ -2599,6 +2604,7 @@ async function loadAll() {
     sb.from('affiliates').select('*').order('code'),
     selectAll('athlete_status', '*'),
     selectAll('athlete_words', '*'),   // stage152: Players' words, the photo (a data URL) included
+    selectAll('athlete_reports', '*'),   // stage157: Hurts, or can't do it? (a report from a session)
   ]);
   const firstErr = [prog, hist, notes, rules, seasons, optin].find(r => r && r.error);
   if (firstErr) throw new Error(firstErr.error.message);
@@ -2622,6 +2628,7 @@ async function loadAll() {
   const noWordsTable = !!(wrd && wrd.error && (wrd.error.code === 'PGRST205' || wrd.error.code === '42P01' || /could not find the table|does not exist/i.test(wrd.error.message || '')));
   S.words = (wrd && !wrd.error && wrd.data) || (noWordsTable ? [] : (S.words || []));
   LOAD_ERR.words = wrd && wrd.error && !noWordsTable ? wrd.error.message : wrd && wrd.short ? `only ${wrd.data.length} of ${wrd.total} rows came back` : '';
+  applyReports(rpt);
   await Promise.all([loadLogins(), loadCoachingLogs(), loadLibrary(), loadPrograms(), loadStepsTgtC()]);
   assemble();
   S.ready = true;
@@ -2637,7 +2644,7 @@ const LOAD_ERR_LABEL = {
   affiliates: 'affiliate codes', chats: 'website chats', status: 'paused and former marks', library: 'the library', clogs: 'coaching logs', levels: 'habit levels',
   court: 'Courtside, the goals and your lines', bell: 'the Bell (the crew\'s posts and answers)', bellReplies: 'the replies under the crew\'s posts', open: 'the Monthly Open',
   crewWeekly: 'the crew\'s week and Mailbag', faces: 'the crew\'s photos', cheers: 'the crew\'s cheers', partner: 'the athletes\' partner codes',
-  libDone: 'the Library sessions athletes marked done', words: 'the athletes\' words',
+  libDone: 'the Library sessions athletes marked done', words: 'the athletes\' words', reports: 'what athletes reported from a session',
   activity: 'the court time athletes logged', habits: 'the habit engine', stepsTgt: 'the athletes\' own Steps targets',
 };
 function paintLoadWarn() {
@@ -2675,6 +2682,7 @@ async function refetch(parts, opts) {
   if (parts.includes('status')) take('the paused and former marks', selectAll('athlete_status', '*'), r => { S.status = {}; (r.data || []).forEach(x => { S.status[x.athlete_id] = x; }); });
   if (parts.includes('affiliates')) take('the affiliate codes', sb.from('affiliates').select('*').order('code'), r => { S.affiliates = r.data || []; });
   if (parts.includes('hist')) take('the session list', loadHistory(), r => { S.hist = r.data || []; });
+  if (parts.includes('reports')) jobs.push(selectAll('athlete_reports', '*').then(r => { if (r && r.error && quiet) quietBad = true; applyReports(r); }, e => { if (quiet) quietBad = true; else bad.push('the reports (' + ((e && e.message) || e) + ')'); }));
   if (parts.includes('libDone')) take('the Library sessions', selectAll('library_sessions', LIBDONE_COLS), r => { S.libDone = r.short ? null : (r.data || []); LOAD_ERR.libDone = r.short ? `only ${r.data.length} of ${r.total} came back` : ''; });
   if (parts.includes('programs')) jobs.push(loadPrograms());
   if (parts.includes('prog')) take('the athletes\' progress', selectAll('athlete_progress', 'athlete_id, athlete_name, data, updated_at'), r => { S.prog = r.data || []; });
@@ -2685,7 +2693,7 @@ async function refetch(parts, opts) {
   // Everything that feeds the roster and the athlete file is rebuilt in one place, after all the
   // reads: a contact forgotten, a programme replaced, a progress blob deleted. (Only 'hist' did
   // this before, so a forgotten contact kept their dots and board name until ↻ Refresh.)
-  if (parts.some(x => ['hist', 'programs', 'prog', 'optin', 'contacts', 'status'].includes(x))) assemble();
+  if (parts.some(x => ['hist', 'programs', 'prog', 'optin', 'contacts', 'status', 'reports'].includes(x))) assemble();
   if (quiet) {
     freshPaint();
     if (!freshSafeNow()) { _quietPending = true; return; }
@@ -2722,7 +2730,7 @@ async function quietRefresh(force) {
   if (DEMO || !S.ready || freshBusy) return;
   if (!force && S.freshAt && Date.now() - S.freshAt < 30000) return;
   freshBusy = true;
-  try { await refetch(['hist', 'intake', 'libDone'], { quiet: true }); }
+  try { await refetch(['hist', 'intake', 'libDone', 'reports'], { quiet: true }); }
   catch (e) { S.freshBad = true; freshPaint(); }
   finally { freshBusy = false; }
 }
@@ -3568,7 +3576,13 @@ function assemble() {
   const wordsNewBy = {};
   (S.words || []).forEach(w => { if (w.coach_read_at == null) (wordsNewBy[w.athlete_id] = wordsNewBy[w.athlete_id] || []).push(w); });
 
+  // Reports from a session (stage157), newest first: reasonsOf()'s 'report' reason holds the ones still open (reportsOpenOf()).
+  const reportsBy = {};
+  (S.reports || []).forEach(x => { (reportsBy[x.athlete_id] = reportsBy[x.athlete_id] || []).push(x); });
+
   Object.values(map).forEach(a => {
+    a.reports = (reportsBy[a.id] || []).slice().sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)));
+    a.reportsOpen = reportsOpenOf(a.id, a.reports);
     a.wordsNew = (wordsNewBy[a.id] || []).slice().sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)));
     const p = S.programs[a.id];
     if (p && p.athlete) {
@@ -3640,6 +3654,30 @@ function cycleDatesOf(p) {
   const ok = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : null;   // a missing date is "no date", never "ended"
   return { name: cyc.name || '', weeks: cyc.weeks || '', start: ok(cyc.startDate), end: ok(cyc.endDate) };
 }
+// ── Hurts, or can't do it? (stage157, Amir 2026-12-10: "they should report to me and i change the movements") ─────────────────────────────
+// A report is OPEN for 7 days, or until the athlete's programme is saved after it (programs.updated_at later than the report): Amir changes the
+// movement his usual way (/program-edit, the inline editor) and the reason goes by itself. There is no Done button and no reply box.
+const REPORT_OPEN_DAYS = 7;
+const REPORT_KIND = { no_kit: 'no kit', too_hard: 'too hard today', other: 'something else' };
+function reportShort(x) {   // "knee hurts" / "no kit": what the push says too (coach_push_words())
+  if (!x) return '';
+  if (x.kind === 'hurts') return x.body_part && x.body_part !== 'other' ? x.body_part + ' hurts' : 'it hurts';
+  return REPORT_KIND[x.kind] || 'something else';
+}
+function reportSay(x) {     // "knee hurts · Barbell Back Squat, set 2 · Day 2"
+  return `${reportShort(x)} · ${x.exercise}${x.set_no ? ', set ' + x.set_no : ''}${x.day != null ? ' · Day ' + x.day : ''}`;
+}
+function reportsOpenOf(id, rows) {
+  const cut = Date.now() - REPORT_OPEN_DAYS * 86400000, changed = Date.parse((S.progMeta[id] || {}).updated_at || '') || 0;
+  return (rows || []).filter(x => { const t = Date.parse(x.created_at || ''); return t && t >= cut && t > changed; });
+}
+// The read's answer, from loadAll() and refetch(). A server without stage157 has no table: that is "no reports", not a failed read.
+function applyReports(r) {
+  const noTable = !!(r && r.error && (r.error.code === 'PGRST205' || r.error.code === '42P01' || /could not find the table|does not exist/i.test(r.error.message || '')));
+  if (r && !r.error && !r.short) S.reports = r.data || [];
+  else if (noTable) S.reports = [];
+  LOAD_ERR.reports = r && r.error && !noTable ? r.error.message : r && r.short ? `only ${r.data.length} of ${r.total} rows came back` : '';
+}
 // The same five words as program.html's WORDS_SCORE (Players' words, stage152); index = score - 1. Keep the two identical.
 const WORDS_SCORE = ['Not for me', 'Okay', 'Good', 'Great', 'Best yet'];
 const wordsScoreWord = s => WORDS_SCORE[(Number(s) || 0) - 1] || '';
@@ -3653,6 +3691,9 @@ function reasonsOf(a) {
   // A session stopped with pain comes first, above a note (Amir, 2026-12-07, trust fix 3): it is a safety question. Kept for a paused athlete too.
   const pn = a.painRecent ? a.painRecent.length : 0;
   if (pn) add('pain', 'warn', pn === 1 ? `stopped with pain — Day ${a.painRecent[0].day}` : `${pn} sessions stopped with pain — latest Day ${a.painRecent[0].day}`, 120 + pn, 'work');
+  // A report from a session (stage157, Amir 2026-12-10): pain or "I can't do this one". Open until the programme is changed after it, or 7 days. No button clears it.
+  const rp = a.reportsOpen ? a.reportsOpen.length : 0;
+  if (rp) add('report', 'warn', `reported: ${reportShort(a.reportsOpen[0])} · ${a.reportsOpen[0].exercise}` + (rp > 1 ? ` (+${rp - 1} more)` : ''), 115 + rp, 'work');
   if (n) add('note', 'warn', n + ' note' + (n === 1 ? '' : 's') + ' to read', 100 + n, 'work');
   // Their words after a cycle (stage152): the newest one Amir has not marked read. A low score (1 or 2) is a warning; the rest is a note. Kept for a paused athlete, like a note.
   const wn = a.wordsNew && a.wordsNew[0];
@@ -4044,7 +4085,8 @@ function renderToday() {
   // Came in today: the sessions trained today, the Library sessions done today and the applications that reached the server today (the same people Came in lists).
   const cameToday = S.hist.filter(h => h.completed_on === t && !skip(h.athlete_id)).length
     + (Array.isArray(S.libDone) ? S.libDone.filter(l => l.completed_on === t && !skip(l.athlete_id)).length : 0)
-    + (S.intake || []).filter(i => { const d = i.created_at ? new Date(i.created_at) : null; return d && !isNaN(d) && dkey(d) === t; }).length;
+    + (S.intake || []).filter(i => { const d = i.created_at ? new Date(i.created_at) : null; return d && !isNaN(d) && dkey(d) === t; }).length
+    + (S.reports || []).filter(x => { const d = x.created_at ? new Date(x.created_at) : null; return d && !isNaN(d) && dkey(d) === t && !skip(x.athlete_id); }).length;   // stage157
   const waiting = Object.values(S.ath).reduce((n, a) => n + a.toReply, 0);
   const apps = newApplications();
   const cyc = Object.values(S.ath).filter(a => (a.reasons || []).some(r => r.key === 'cycle')).length;
@@ -4759,6 +4801,12 @@ function cameInItems() {
     if (!d || isNaN(d) || skip(w.athlete_id) || dkey(d) < cut) return;
     out.push({ k: 'w', w, key: 'w|' + w.id, t: d.getTime(), time: true });
   });
+  // Reports from a session (stage157): pain or "I can't do this one", from the last 7 days.
+  (S.reports || []).forEach(rp => {
+    const d = rp.created_at ? new Date(rp.created_at) : null;
+    if (!d || isNaN(d) || skip(rp.athlete_id) || dkey(d) < cut) return;
+    out.push({ k: 'r', rp, key: 'r|' + rp.id, t: d.getTime(), time: true });
+  });
   out.forEach(x => { x.day = dkey(new Date(x.t)); });
   return out.sort((a, b) => (b.t - a.t) || a.key.localeCompare(b.key));
 }
@@ -4782,6 +4830,13 @@ function cameInRowHtml(x) {
     // stage156: the minutes they did and how hard, when the phone sent them; the workout's own length otherwise
     const lm = l.minutes != null ? l.minutes : l.duration_min;
     say = `Library: ${l.title || unslug(l.slug)}${lm != null ? ' · ' + lm + ' min' : ''}${l.effort ? ' · ' + l.effort : ''}${l.session_rpe != null ? ' · RPE ' + l.session_rpe : ''}`;
+    go = `openAthlete(${jsq(id)},'work')`;
+    face = avaHtml('pface', id, name);
+  } else if (x.k === 'r') {
+    const rp = x.rp, id = rp.athlete_id;
+    name = nameOf(id);
+    say = 'Reported: ' + reportSay(rp);
+    if (rp.note) note = `<span class="s cm-note" dir="auto">“${esc(rp.note)}”</span>`;
     go = `openAthlete(${jsq(id)},'work')`;
     face = avaHtml('pface', id, name);
   } else if (x.k === 'w') {
@@ -4826,7 +4881,7 @@ function cameInHtml() {
 // (Unread chat messages left with the in-app chat on 2026-09-26: athletes reach Amir on WhatsApp.)
 let _needAll = false;
 // The button label for the top reason's key. The three below are WhatsApp links when the person has a number, else "Open".
-const NEED_ACT = { sync: 'Open sessions', lowrun: 'Open', cycle: 'Open cycle', renew: 'Open file', login: 'Set up login', idle: 'Open', words: 'Read their words' };
+const NEED_ACT = { report: 'Open', sync: 'Open sessions', lowrun: 'Open', cycle: 'Open cycle', renew: 'Open file', login: 'Set up login', idle: 'Open', words: 'Read their words' };
 const NEED_WA_KEYS = ['signup', 'silent', 'upgrade'];
 function needPanelHtml() {
   const people = Object.values(S.ath).filter(a => (a.reasons || []).length)
@@ -4837,11 +4892,13 @@ function needPanelHtml() {
     const note = pain || (top.key === 'note' && a.needReplyRecent[0]);
     const go = note ? `openAthlete(${jsq(a.id)},'work',${Number(note.day)},${jsq(note.completed_on)})`
                     : `openAthlete(${jsq(a.id)},${jsq(top.sub)})`;
+    const rpt = top.key === 'report' && a.reportsOpen[0];   // a report from a session (stage157): what, where, the exercise and the set, and their line
     const say = pain ? `Day ${note.day} stopped with pain` + (sessionHasNote(note) ? `: “${sessionNoteText(note)}”` : '')
-              : note ? `Day ${note.day} note: “${sessionNoteText(note)}”` : top.text;
+              : note ? `Day ${note.day} note: “${sessionNoteText(note)}”`
+              : rpt ? 'Reported: ' + reportSay(rpt) + (rpt.note ? `: “${rpt.note}”` : '') : top.text;
     const more = a.reasons.slice(1).map(r => r.text).join(' · ');
     // Clay is for pain, a note or a sync problem only (2026-11-23): every other reason is grey and plain, whatever tone reasonsOf() gives it.
-    const clay = top.key === 'pain' || top.key === 'note' || top.key === 'sync';
+    const clay = top.key === 'pain' || top.key === 'report' || top.key === 'note' || top.key === 'sync';
     const dot = `<span class="dot ${clay ? 'clay' : 'grey'}"></span>`;
     const body = `<span class="b"><span class="l1"><span class="n">${esc(a.name)}</span> <span class="r1${clay ? ' warn' : ''}">${esc(say)}</span></span>${more ? `<span class="s more">${esc(more)}</span>` : ''}</span>`;
     const wa = NEED_WA_KEYS.includes(top.key) ? waLink(a.contact && a.contact.whatsapp) : '';
@@ -8828,7 +8885,9 @@ function needsLineHtml(a) {
     + (notes.length > NOTE_ROWS ? '</details>' : '');
   // A pain stop (trust fix 3) opens the session it names, the way a note row does.
   const painRow = (r, i) => { const s = a.painRecent[0]; return `<a class="dn-row warn${i === first ? ' primary' : ''}" href="#a/${encodeURIComponent(a.id)}/work" onclick="return openNote(${jsq(a.id)}, ${Number(s.day)}, ${jsq(s.completed_on)})" title="Open Day ${esc(s.day)}, ${esc(prettyDate(s.completed_on))}">${aIco('alert')}<span class="dn-t">${esc(String(r.text).charAt(0).toUpperCase() + String(r.text).slice(1))}<small>${esc(prettyDate(s.completed_on))}</small></span></a>`; };
-  const rows = need.map((r, i) => r.key === 'pain' && a.painRecent && a.painRecent.length ? painRow(r, i) : r.key === 'note' && notes.length ? noteRows(i === first) : `<a class="dn-row${r.tone === 'warn' ? ' warn' : ''}${i === first ? ' primary' : ''}" href="#a/${encodeURIComponent(a.id)}/${encodeURIComponent(r.sub || 'file')}">${aIco(icoOf(r))}<span class="dn-t">${esc(String(r.text).charAt(0).toUpperCase() + String(r.text).slice(1))}</span></a>`).join('')
+  // A report from a session (stage157): one card per open report, who/what/where/exercise/set/their line/when. It goes by itself when the programme changes.
+  const reportRows = (i) => (a.reportsOpen || []).map((x, j) => `<a class="dn-row warn dn-report${i === first && j === 0 ? ' primary' : ''}" href="#a/${encodeURIComponent(a.id)}/work">${aIco('alert')}<span class="dn-t">Reported: ${esc(reportSay(x))}${x.note ? `<small dir="auto">“${esc(x.note)}”</small>` : ''}<small>${esc(timeAgo(x.created_at))} · goes when you change their programme</small></span></a>`).join('');
+  const rows = need.map((r, i) => r.key === 'report' && (a.reportsOpen || []).length ? reportRows(i) : r.key === 'pain' && a.painRecent && a.painRecent.length ? painRow(r, i) : r.key === 'note' && notes.length ? noteRows(i === first) : `<a class="dn-row${r.tone === 'warn' ? ' warn' : ''}${i === first ? ' primary' : ''}" href="#a/${encodeURIComponent(a.id)}/${encodeURIComponent(r.sub || 'file')}">${aIco(icoOf(r))}<span class="dn-t">${esc(String(r.text).charAt(0).toUpperCase() + String(r.text).slice(1))}</span></a>`).join('')
     // Older notes alone give no reason (reasonsOf() counts the last NEEDS_WINDOW_DAYS days), but Mark all read counts them: they are listed too.
     + (need.some(r => r.key === 'note') ? '' : noteRows(first === -1));
   const wa = noNum ? `<a class="dn-row" href="#a/${encodeURIComponent(a.id)}/file">${aIco('msg')}<span class="dn-t">Add their WhatsApp<small>No number saved</small></span></a>` : '';

@@ -232,6 +232,19 @@ function wordsSeed(db, today) {
       friend_text: 'خیلی خوب بود.', share: 'first', shown_name: 'الی', role_line: 'بازیکن پدل', consent_at: iso(today, 3), site_state: 'waiting', created_at: iso(today, 3) }),
   ];
 }
+// ── Reports from a session (stage157, Hurts, or can't do it?), made up like everything here ─────────────────────────────────────────
+// buildSeed({ reports: true }) seeds public.athlete_reports. Ava's programme was saved 3 days ago and Ben's 9 days ago (above), so: Ava's knee yesterday is
+// OPEN, her Box Jump 5 days ago is closed (her programme changed after it) but still in Came in, Ben's 8-day-old one is closed by age and out of Came in,
+// and Ben's Sled Push this morning is open and came in today.
+function reportsSeed(db, today) {
+  const r = o => Object.assign({ cid: 'cid-' + o.id.slice(-4), ex_id: null, body_part: null, note: null, lang: 'en' }, o);
+  db.athlete_reports = [
+    r({ id: 'e0000000-0000-4000-8000-000000000001', athlete_id: 'ava_test', created_at: iso(today, 1, '14'), day: 2, exercise: 'Barbell Back Squat', set_no: 2, kind: 'hurts', body_part: 'knee', note: 'Sharp on the way <b>down</b>', session_date: daysAgo(today, 1) }),
+    r({ id: 'e0000000-0000-4000-8000-000000000002', athlete_id: 'ava_test', created_at: iso(today, 5, '10'), day: 1, exercise: 'Box Jump', set_no: 1, kind: 'no_kit', session_date: daysAgo(today, 5) }),
+    r({ id: 'e0000000-0000-4000-8000-000000000003', athlete_id: 'ben_test', created_at: iso(today, 8, '10'), day: 3, exercise: 'Nordic Curl', set_no: 3, kind: 'too_hard', session_date: daysAgo(today, 8) }),
+    r({ id: 'e0000000-0000-4000-8000-000000000004', athlete_id: 'ben_test', created_at: iso(today, 0, '08'), day: 1, exercise: 'Sled Push', set_no: null, kind: 'no_kit', session_date: today }),
+  ];
+}
 // ── The weekly crew (stage102), made up like everything here ─────────────────────────────────────────────────────
 // buildSeed({ weekly: true }) turns the stub's stage102 coach functions on (coach_crew_weekly and its four writes) and seeds them: window.__DB.crew_weekly is
 // the object coach_crew_weekly() answers. The Bell's clock is Thursday 2026-11-12, so this week is Monday 2026-11-09. Two open questions and one answered.
@@ -483,6 +496,7 @@ function buildSeed(opt) {
   if (opt.partner) partnerSeed(db, today);
   if (opt.weekly) weeklySeed(db, today);
   if (opt.words) wordsSeed(db, today);
+  if (opt.reports) reportsSeed(db, today);
   if (opt.bigHistory) {
     for (let i = 0; i < opt.bigHistory; i++) {
       db.session_history.push(session('bulk_' + (i % 40), 'Bulk ' + (i % 40), (i % 3) + 1, daysAgo(today, 30 + Math.floor(i / 40))));

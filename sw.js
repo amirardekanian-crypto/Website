@@ -809,7 +809,8 @@
 // v415: app files changed (2026-12-10): Look-over of today's changes (2026-12-10): the Farsi Home line says هفتهٔ ۲ از ۵ (it read week 2 of 5 in English); the exercise page's In my plan row keeps its kind and arrow on the right and loses the stray ?
 // v416: app files changed (2026-12-10): Hurts, or can't do it?
 // v417: app files changed (2026-12-10): Hurts, or can't do it?
-const CACHE = 'aap-v417';
+// v418: app files changed (2026-12-10): Hurts, or can't do it?
+const CACHE = 'aap-v418';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
