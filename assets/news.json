@@ -2,6 +2,24 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-10-ux-fixes",
+      "at": "2026-12-10T12:00:00Z",
+      "en": {
+        "title": "Smaller fixes",
+        "items": [
+          "Getting stronger now labels your number as an estimate of your best single rep."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "چند اصلاح کوچک",
+        "items": [
+          "در «قوی‌تر شدن»، عدد شما حالا برچسب برآورد بهترین تک‌تکرارتان را دارد."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-10-dark-mode-marks",
       "at": "2026-12-10T12:00:00Z",
       "en": {

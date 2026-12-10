@@ -772,7 +772,8 @@
 // v378: program.html changed (2026-12-09): Your photo loads again (Matched Pair's fpPick renamed mpPick, it had shadowed the photo picker since 2026-11-24); one crewCanTell(); Your weeks inside a Progress stop drops its inner box (day squares 24 px+ at 320).
 // v379: app files changed (2026-12-09): Redesign finished: the 68 problems from the last sweep fixed (Home, Progress, Library, Coach, Crew, Farsi), the last old greens gone, old moment art removed, sock marks painted out of power-a.
 // v380: app files changed (2026-12-10): Dark mode: the live set number, the made tick (set, warm-up row, circuit round) and the effort tag are drawn in ink on their light fills again (UI-P1-1).
-const CACHE = 'aap-v380';
+// v381: app files changed (2026-12-10): Getting stronger no longer shows reps next to the estimated best; it says estimate.
+const CACHE = 'aap-v381';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

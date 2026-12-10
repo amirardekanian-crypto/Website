@@ -23632,9 +23632,8 @@ function trendCardHTML() {
   const up = best.delta > 0, flat = best.delta === 0;
   const move = flat ? 'No change yet' : (up ? '▲ ' : '▼ ') + Math.abs(best.delta) + ' ' + uWord(best.u, Math.abs(best.delta));
   const say = `${shortLift(best.lift)}, ${last.kg} ${u}, ${flat ? 'the same as when you started' : move.replace('▲ ', 'up ').replace('▼ ', 'down ') + ' since ' + fmtCeilDate(first.d)}`;
-  const reps = best.latest.r ? ` <em>× <span>${esc(String(best.latest.r))}</span></em>` : '';   // the count in its own node: i18n.js leaves a bare '× 6' as it is, so its digit would stay Latin in Farsi
   return `<button type="button" class="tr-card" onclick="renderCeilingLift('${String(best.lift).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')" aria-label="${esc(say).replace(/"/g, '&quot;')}">
-    <span class="tr-h"><span class="tr-hb"><span class="tr-n">${esc(shortLift(best.lift))}</span><span class="tr-big"><b>${esc(String(last.kg))}</b> ${esc(u)}${reps}</span></span><i class="tr-go rd-chev" aria-hidden="true"></i></span>
+    <span class="tr-h"><span class="tr-hb"><span class="tr-n">${esc(shortLift(best.lift))}</span><span class="tr-big"><b>${esc(String(last.kg))}</b> ${esc(u)} estimate</span></span><i class="tr-go rd-chev" aria-hidden="true"></i></span>
     <svg class="tr-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
       <path class="tr-fill" d="${area}"/>
       <path class="tr-line" d="${line}"/>
