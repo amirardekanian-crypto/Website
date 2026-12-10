@@ -786,7 +786,8 @@
 // v392: app files changed (2026-12-10): Daily habits now lights Home, where it is opened from, instead of Progress (Amir, 2026-12-10).
 // v393: app files changed (2026-12-10): One back button and three button roles (UI-P2-2a): the sub-pages' backs carry the day page's drawn chevron, a sheet's Back is a drawn chevron plus Back (i18n.js CTX keeps it برگشت, v20), .b-main/.b-second/.b-quiet, Open 
 // v394: app files changed (2026-12-10): Your weeks is back on Progress, open, between Your road and Your numbers, in every state (Amir, 2026-12-10: "We used to have these, the activity of a month all in one place.
-const CACHE = 'aap-v394';
+// v395: app files changed (2026-12-10): Fewer black blocks: the week note is a white bubble, Got it, Rest, the finish card Stop here and Cheer back are grey pills, the active tab is grey; only the next thing to press stays black (UX P2-1b, UI-P1-2, UI-P2-2b).
+const CACHE = 'aap-v395';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

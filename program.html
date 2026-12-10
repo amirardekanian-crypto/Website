@@ -8045,6 +8045,22 @@
   .b-second { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--sand); color: var(--ink); box-shadow: none; font: 600 var(--fs-body)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; cursor: pointer; }
   .b-quiet { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--ink); box-shadow: none; font: 600 var(--fs-body)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; cursor: pointer; }
   :is(.b-main, .b-second, .b-quiet):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  /* ══ FEWER BLACK BLOCKS (UX P2-1b + UI-P1-2 + UI-P2-2b, Amir 2026-12-10, pick A, grey pills) ══ the week note is a white bubble with a grey Got it;
+     Rest, the finish card Stop here and the Inbox row actions are the second role (--sand, ink, a full pill); the active tab is a grey pill. Black stays for the
+     session bar, the play button, Add your face and Done: only the one thing to press next is black. */
+  #screen-home section.hm-note { width: 84%; max-width: calc(100% - 2 * var(--g)); background: var(--row); color: var(--ink); box-shadow: var(--sh); border-radius: 24px; border-end-start-radius: 6px; }
+  #screen-home section.hm-note .hm-av { background: var(--voice); color: var(--voice-ink); }
+  #screen-home section.hm-note .hm-nk { color: var(--grey); opacity: 1; }
+  #screen-home section.hm-note .hm-got { min-height: 44px; margin: 4px 0 -4px; padding: 0 18px; border-radius: 999px; background: var(--sand); color: var(--ink); }
+  html[dir="rtl"] #screen-home section.hm-note .hm-got, html.is-fa #screen-home section.hm-note .hm-got { margin: 4px 0 -4px; }
+  body .rest-btn.rest-btn, body .ex-rest-bottom .rest-btn.rest-btn { background: var(--sand); color: var(--ink); border-radius: 999px; box-shadow: none; font-family: 'Barlow', 'Vazirmatn', sans-serif; }
+  body .rest-btn .rest-ic { background: var(--ink); }
+  :where(#day-view, #screen-workout) .session-confirm.partial .confirm-btn:not(.armed) { background: var(--sand); color: var(--ink); box-shadow: none; border-radius: 999px; font-family: 'Barlow', 'Vazirmatn', sans-serif; }
+  #inbox-body .ib-act:not(.is-quiet), #screen-crew .cr-sayhi { background: var(--sand); color: var(--ink); box-shadow: none; border-radius: 999px; }
+  #inbox-body .fa-acts .ib-act:not(.is-quiet) { background: var(--act); color: var(--act-on); }
+  #inbox-body .ib-row .ib-act.is-quiet { background: none; box-shadow: none; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .global-tabs .nav-item.active { background: var(--sand); }
+  .global-tabs .nav-item.active .nav-icon, .global-tabs .nav-item.active .nav-label { color: var(--ink); }
 </style>
 </head>
 <body>
