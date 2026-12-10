@@ -14,6 +14,8 @@
   the sheet lists the lines. A change nobody would notice (a refactor, a test, a comment, a coach-only fix) says
   `[no news]` in its commit message. `.githooks/commit-msg` blocks a `program.html` commit with neither, and checks the
   file is readable (both languages, unique ids, newest first). Several small changes on one day can share one entry.
+  An entry about what the free version has not got (Career, the crew, the account, a session reaching Amir) adds
+  `"free": false`, and the free version leaves it out (2026-12-10, logic audit SYS-10).
 - **Push back** when something's wrong or stale; fix at the **source** and keep the two language
   sites consistent on facts. He gives blunt feedback — that's normal, not a problem.
 - **Verify before merging.** Render changes headless and check them.

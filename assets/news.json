@@ -1,9 +1,10 @@
 {
-  "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
+  "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), free (optional: false keeps it out of the free version, for an entry about Career, the crew, the account or sending to Amir), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
       "id": "2026-12-10-small-fixes",
       "at": "2026-12-10T23:50:00Z",
+      "free": false,
       "en": {
         "title": "Lots of small fixes",
         "items": [
@@ -32,6 +33,7 @@
     {
       "id": "2026-12-10-saved-honestly",
       "at": "2026-12-10T23:30:00Z",
+      "free": false,
       "en": {
         "title": "Your sessions reach me",
         "items": [
@@ -54,6 +56,7 @@
     {
       "id": "2026-12-10-progress-results",
       "at": "2026-12-10T22:30:00Z",
+      "free": false,
       "en": {
         "title": "Progress, in two views",
         "items": [
@@ -76,6 +79,7 @@
     {
       "id": "2026-12-10-tell-amir",
       "at": "2026-12-10T22:00:00Z",
+      "free": false,
       "en": {
         "title": "Tell me mid-session",
         "items": [
@@ -116,6 +120,7 @@
     {
       "id": "2026-12-10-inbox-back",
       "at": "2026-12-10T20:00:00Z",
+      "free": false,
       "en": {
         "title": "Back where you were",
         "items": [
@@ -138,6 +143,7 @@
     {
       "id": "2026-12-10-achievements-fold",
       "at": "2026-12-10T19:00:00Z",
+      "free": false,
       "en": {
         "title": "Achievements are shorter",
         "items": [
@@ -222,6 +228,7 @@
     {
       "id": "2026-12-10-dark-ticks",
       "at": "2026-12-10T15:00:00Z",
+      "free": false,
       "en": {
         "title": "Dark mode ticks",
         "items": [
@@ -400,6 +407,7 @@
     {
       "id": "2026-12-09-free-version",
       "at": "2026-12-09T19:00:00Z",
+      "free": false,
       "en": {
         "title": "A free version for your friends",
         "items": [
@@ -444,6 +452,7 @@
     {
       "id": "2026-12-09-library-start",
       "at": "2026-12-09T15:00:00Z",
+      "free": false,
       "en": {
         "title": "Library workouts start like a training day",
         "items": [
@@ -466,6 +475,7 @@
     {
       "id": "2026-12-09-new-crew",
       "at": "2026-12-09T12:00:00Z",
+      "free": false,
       "en": {
         "title": "The Crew is new",
         "items": [
@@ -490,6 +500,7 @@
     {
       "id": "2026-12-09-first-screens",
       "at": "2026-12-09T08:00:00Z",
+      "free": false,
       "en": {
         "title": "Your account is new",
         "items": [
@@ -582,6 +593,7 @@
     {
       "id": "2026-12-08-new-progress",
       "at": "2026-12-08T23:30:00Z",
+      "free": false,
       "en": {
         "title": "Progress is new",
         "items": [
@@ -606,6 +618,7 @@
     {
       "id": "2026-12-08-library-log",
       "at": "2026-12-08T23:00:00Z",
+      "free": false,
       "en": {
         "title": "Library workouts count now",
         "items": [
@@ -628,6 +641,7 @@
     {
       "id": "2026-12-08-coach-thread",
       "at": "2026-12-08T22:00:00Z",
+      "free": false,
       "en": {
         "title": "The Coach tab is one thread",
         "items": [
@@ -722,6 +736,7 @@
     {
       "id": "2026-12-08-players-words",
       "at": "2026-12-08T15:00:00Z",
+      "free": false,
       "en": {
         "title": "Tell me how your cycle went",
         "items": [

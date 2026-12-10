@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=114"></script>
+<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=115"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -15398,7 +15398,7 @@ const APP_GUIDE = [
   // 2026-11-24: The Last Word (#140) and Matched Pair (#143), round 14 'The Changeover', told here by the What's new rule.
   { icon: 'moon', key: 'recovery', title: 'After a session: tonight and tomorrow',
     body: `<p>On the day you finish a session, under the green card, I write you two or three lines called <strong>Tonight and tomorrow</strong>: what to eat, when to sleep, what tomorrow may feel like, and when your next hard day fits. A big session gets different words from an easy one.</p><p>Under them there may be one session from the Library that fits where the work landed, and one article. Sore at the check-in? It's still The Morning After.</p><p>Sleep and food do the repairing. The sessions help you move and feel better.</p>` },
-  { icon: 'steps', key: 'career', title: 'Career: your level',
+  { icon: 'steps', key: 'career', title: 'Career: your level', when: () => !window.IS_FREE,   // the free version has no level, no XP and no achievements (logic audit SYS-10)
     body: `<p>Your level is on the Achievements row on Progress. The weeks you have held in a row are on Home, under Next up. Your level counts everything you do with me: every session you finish, your daily habits and the weeks you hold. It never goes back to zero.</p><p>When a session is ready to finish, its card says what it earns. Logging every set and answering the check-in first add to it, and so does a week you hold. After <strong>Done</strong>, the green card shows what the session added and your level. It says <strong>adding it up</strong> until my side has it.</p><p>On Progress, <strong>Results</strong> shows this cycle, your weeks in a row, your personal records and your achievements. Reach a mark and it opens full screen.</p><p><strong>Achievements</strong> is the last row of Results, with your level. Open it and you see your cabinet. Every achievement is an emblem. In colour, you have won it. In grey, you have not, and it says what is left. <strong>Latest</strong> comes first, and <strong>New</strong> sits on what you have not seen yet. A small dot on <strong>Progress</strong> says there is something new in there. The chips under <strong>All achievements</strong> show only what you have won, or what is left, or one kind: consistency, commitment, progress or resilience. Tap an emblem to see what it asks for and how far along you are. Every ten levels you win a new level medal. When a session leaves you one step short of an achievement, its card tells you.</p><p>When I set you a job for the month, it sits on the This cycle card, at the top of Results on Progress. It is something to do, not a target for your training — I tick it off when you have done it.</p><p>The short notes I send you are on the <strong>Coach</strong> tab. A new one shows on Home until you open it.</p>` },
   { icon: 'check-circle', key: 'hold', title: 'Hold Serve: weeks in a row you trained',
     body: `<p>A week is <strong>held</strong> when you finish every session in it. Stopping a session early still counts. Workouts you pick yourself don't.</p><p>Hold weeks in a row and the weeks in a row on Home go up. The line beside it says how many sessions are left this week. Miss a week and it starts again from the next week you hold. The time between cycles never counts against you.</p><p>The weeks are your plan's own weeks, the same ones <strong>This Week</strong> counts. The number is worked out on my side, so after a week ends it can take until your next session to update.</p>` },
@@ -15456,6 +15456,18 @@ function buildAppGuideCards(openKey) {
   const GUIDE_PARTNER = `<p><strong>Bring a partner</strong> is a card on your own page, under your numbers. Tap <strong>Get your code</strong> and it makes one for you. A friend who uses your code gets 10% off. You get 10% off your next cycle. <strong>Send on WhatsApp</strong> sends them your code and the link, and <strong>Copy</strong> copies the same words so you can send them anywhere. When a friend has joined, the card says so. A code earns no XP.</p>`;
   const myPage = (() => { try { const c = crewPageGet('me'); return c && c.p; } catch (e) { return null; } })();
   const crewLi = '<li><strong>Crew</strong> is the crew. At the top, Today shows the faces of everyone who trained. Under it is one strip of cards you swipe sideways, and under that, the Bell.</li>';
+  // The free version (logic audit SYS-10, 2026-12-10): it has no Career (level, XP, achievements, marks), no crew, and nothing reaches Amir, so the
+  // sentences that name those come out, each WHOLE text node replaced (the Farsi words match a text node exactly: 78-free-help.json holds the new ones).
+  const FREE_HELP = [
+    ["Results opens first: this cycle and its week, the month's job when I set one, Getting stronger, your weeks in a row, then rows for personal records, body weight and achievements.",
+     'Results opens first: this cycle and its week, then rows for personal records and body weight.'],
+    [/<p>Once Career Mode is on, the card also says what the session earns,[\s\S]*?<\/p>/, ''],
+    [/<p>The card also shows the marks the session moves you toward,[\s\S]*?<\/p>/, ''],
+    [' I see it too, and it goes to the crew as you save it, with what you played and how long, never how hard.', ''],
+    [' To keep it off the crew, tap your initials, then What the crew sees, and turn off Your activity.', ''],
+    [/<p>Every achievement and mark in your cabinet has its own[\s\S]*?<\/p>/, '<p><strong>Share the session</strong> on the finished card makes one of the session itself.</p>'],
+  ];
+  const freeCut = b => window.IS_FREE ? FREE_HELP.reduce((t, [a, z]) => t.replace(a, z), b) : b;
   return APP_GUIDE.filter(card => !card.when || card.when()).map(card => `
     <div class="note-card app-card${openKey && card.key === openKey ? ' open' : ''}" onclick="toggleNote(this)">
       <div class="note-card-header">
@@ -15463,7 +15475,7 @@ function buildAppGuideCards(openKey) {
         <div class="note-card-title">${esc(card.title)}</div>
         <span class="note-chevron">▼</span>
       </div>
-      <div class="note-body">${card.body.replace('<!--crew-->', crewOn() ? crewLi : '').replace('<!--pages-->', crewPagesOn() ? GUIDE_PAGES + (partnerOn(myPage) ? GUIDE_PARTNER : '') : '').replace('<!--profile-->', crewPagesOn() ? '<span>You and the crew: ' + (crewMe().under13 ? 'your game and your page.' : 'your photo, your page, your game and what the crew sees.') + '</span> ' : '')}</div>
+      <div class="note-body">${freeCut(card.body).replace('<!--crew-->', crewOn() ? crewLi : '').replace('<!--pages-->', crewPagesOn() ? GUIDE_PAGES + (partnerOn(myPage) ? GUIDE_PARTNER : '') : '').replace('<!--profile-->', crewPagesOn() ? '<span>You and the crew: ' + (crewMe().under13 ? 'your game and your page.' : 'your photo, your page, your game and what the crew sees.') + '</span> ' : '')}</div>
     </div>`).join('');
 }
 
@@ -16657,6 +16669,7 @@ window.sysBack = sysBack;
 // The door, on both pages that lead here. Its name says what it opens, and the line under it is prose, so it sits in
 // .hrow-q and not in the figure's slot.
 function sysDoorHtml(from) {
+  if (window.IS_FREE) return '';   // C-3 (logic audit, 2026-12-10): the free version earns no XP, so it has no page that prices it
   return `<button type="button" class="hrow" onclick="openSystemGuide('${from}')" aria-label="What a day counts for: what each session, habit and week is worth">
     ${hrowIc('why')}<span class="hrow-b"><span class="hrow-l">What a day counts for</span>
       <span class="hrow-q">What each session, habit and week is worth.</span></span>
@@ -17247,7 +17260,11 @@ function careerEarn(day, D, done, wk) {
   if (weekCloses) {
     parts.push({ k: 'week', xp: n(pr.week_held), pending: true });
     const last = HOLD && holdCount(HOLD.facts).last;
-    if (last && last.kind === 'week_broken') parts.push({ k: 'back', xp: n(pr.bounce_back), pending: true });
+    // C-2 (logic audit, 2026-12-10): the server's rule (career_sync: v_prev_broken and w.wfrom - v_prev_to <= 8). The broken week must be the one just
+    // before this one: its fact's day is its last day, and it ended at most 8 days before this week began. Across a gap between cycles it promised
+    // a bonus the server never paid.
+    const wf = (() => { try { return cycleDayNo(weekWindow().from); } catch (x) { return NaN; } })();
+    if (last && last.kind === 'week_broken' && !isNaN(wf) && wf - cycleDayNo(String(last.day || '')) <= 8) parts.push({ k: 'back', xp: n(pr.bounce_back), pending: true });
   }
   // Career Mode phase 3: what the session moves on the badge ladders (careerMoves()), only once the catalogue switch is on.
   let moves = null;
@@ -17668,7 +17685,9 @@ function careerEarnAtDone(day) {
   try {
     const e = careerEarn(day, buildSessionData(day), weekDoneDays(), careerWeekOf(day));
     if (!e) return;
-    const rec = { t: new Date().toISOString(), xp: e.xp, parts: e.parts,
+    // C-2: until the server answers, the finished card counts only what is sure; the week's parts (pending) wait for the server, which pays them
+    // when it judges the week. So the number only ever goes up when the answer comes (the finish card said: +100 when it counts).
+    const rec = { t: new Date().toISOString(), xp: e.parts.filter(p => !p.pending).reduce((a, p) => a + p.xp, 0), parts: e.parts,
       before: Number(CAREER_T.p.career && CAREER_T.p.career.xp) || 0, saved: 0 };
     // Career Mode phase 3: every award this phone knows at Done (the finished card's new rewards are what the next answer adds to it) and
     // the lines the finish card showed (the phone-decided crossings become "Counting" bands).
@@ -36947,14 +36966,17 @@ function newsList() {
 }
 function newsText(n) { return (window.AAI18N && window.AAI18N.fa && n.fa && n.fa.title) ? n.fa : (n.en || {}); }
 // An account made after an entry never sees it (step 12's side by side: a new buyer opened to 30 unread items from before they joined).
-function newsSince() { try { const t = Date.parse(localStorage.getItem('aa_user_since') || ''); return isFinite(t) ? t - 86400000 : 0; } catch (e) { return 0; } }
+// The free version has no account: it counts from its first open on this phone (freeFirst()), the same rule (logic audit SYS-10, 2026-12-10).
+function newsSince() { try { const t = Date.parse(window.IS_FREE ? freeFirst() + 'T00:00:00' : (localStorage.getItem('aa_user_since') || '')); return isFinite(t) ? t - 86400000 : 0; } catch (e) { return 0; } }
 // ONE ROW A WEEK, AND NO BADGE (Amir, 2026-12-07, trust fix 6: "go with your picks"). A busy day shipped five entries, and five rows on the badge
 // buried a cheer or a note from Amir. Each week's entries (Monday to Sunday) fold into one row: a week with one entry reads as before, a week with
 // more reads "What's new in the app" with their titles under it, and its sheet holds every entry. What's new never counts on the badge (inboxCount()):
 // the badge is for people, and for Amir writing to THIS athlete. Every change athletes notice still gets its entry (docs/rules/working-with-amir.md).
 function newsLive() {
   const since = newsSince(), now = Date.now();
-  return newsList().filter(n => n && n.id && n.at && Date.parse(n.at) && newsText(n).title && !(since && Date.parse(n.at) < since) && now - Date.parse(n.at) < 14 * 86400000)
+  // An entry about what the free version has not got (Career, the crew, the account, sending to Amir) carries "free": false, and the free version leaves it out.
+  return newsList().filter(n => n && n.id && n.at && Date.parse(n.at) && newsText(n).title && !(since && Date.parse(n.at) < since) && now - Date.parse(n.at) < 14 * 86400000
+      && !(window.IS_FREE && n.free === false))
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
 const NEWS_TITLE = "What's new in the app";

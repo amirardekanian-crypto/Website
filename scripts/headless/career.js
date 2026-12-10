@@ -446,12 +446,22 @@ async function trainingBase(browser, C) {
     C.check('the spare: Day 2 twice last week covers it, so Day 1 holds the week', earn === 'This session earns +450 XP Session 400 · Every set logged 50 Your week held +400 when it counts', earn);
     await ctx.close();
     const P2 = prog({ days: 2 });
-    const facts = [W('H', 1, 4, -20), W('B', 1, 5, -13)];
+    // The cycle starts 10 days ago: week 1 ran -10 to -4 and was broken (its fact's day is its last day), this week began 3 days ago.
+    let facts = [W('H', 1, 4, -11), W('B', 1, 5, -4)];
     ({ ctx, p } = await openP(browser, { prog: P2, facts, hist: [{ completed_on: at(-1), day: '2', readiness: 4, log: [] }] }));
     await waitRow(p);
     await toReady(p);
     earn = await T(p, '#confirm-1 .confirm-earn');
     C.check('the week: the held week and the bounce back, marked to come', earn === 'This session earns +450 XP Session 400 · Every set logged 50 Your week held +400 · Back after a broken week +100 when it counts', earn);
+    await ctx.close();
+    // C-2 (logic audit, 2026-12-10): a broken week that ended 13 days ago is not the week just before (the server pays the bounce back only
+    // within 8 days of it: career_sync, w.wfrom - v_prev_to <= 8), so the card promises the held week and no bounce back.
+    facts = [W('H', 1, 4, -20), W('B', 1, 5, -13)];
+    ({ ctx, p } = await openP(browser, { prog: P2, facts, hist: [{ completed_on: at(-1), day: '2', readiness: 4, log: [] }] }));
+    await waitRow(p);
+    await toReady(p);
+    earn = await T(p, '#confirm-1 .confirm-earn');
+    C.check('C-2: a broken week long before promises no bounce back', earn === 'This session earns +450 XP Session 400 · Every set logged 50 Your week held +400 when it counts', earn);
     await ctx.close();
   }
   // 8. 320 px: the row fits

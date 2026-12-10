@@ -128,7 +128,10 @@ const row = (day, on) => ({ completed_on: on, day, readiness: 4, ready: null, se
   // 6. Inbox: the app's news and Amir's notes, read state saved locally
   {
     const { ctx, p } = await open(browser);
-    const news = { items: [{ id: 'fw-test-1', at: new Date().toISOString(), en: { title: 'The Crew is new', items: ['One line.'], sign: 'Amir' }, fa: { title: 'صفحهٔ تیم تازه شد', items: ['یک خط.'], sign: 'امیر' } }] };
+    const news = { items: [{ id: 'fw-test-1', at: new Date().toISOString(), en: { title: 'The Crew is new', items: ['One line.'], sign: 'Amir' }, fa: { title: 'صفحهٔ تیم تازه شد', items: ['یک خط.'], sign: 'امیر' } },
+      // SYS-10: an entry marked free: false, and one from before the first open, never show in the free version
+      { id: 'fw-test-paid', at: new Date(Date.now() - 3600000).toISOString(), free: false, en: { title: 'Your level is new', items: ['A paid line.'], sign: 'Amir' }, fa: { title: 'سطح', items: ['یک خط.'], sign: 'امیر' } },
+      { id: 'fw-test-old', at: new Date(Date.now() - 4 * 86400000).toISOString(), en: { title: 'Before you came', items: ['An old line.'], sign: 'Amir' }, fa: { title: 'قبل', items: ['یک خط.'], sign: 'امیر' } }] };
     await p.route('**/assets/news.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(news) }));
     await reopen(p); await H.until(p, () => { const c = document.querySelector('#global-inbox .gi-n'); return c && !c.hidden; }, 3000);
     const n0 = await p.evaluate(() => { const b = document.getElementById('global-inbox'); const c = b.querySelector('.gi-n'); return { off: b.classList.contains('is-off'), n: c && !c.hidden ? c.textContent : '' }; });
@@ -140,11 +143,19 @@ const row = (day, on) => ({ completed_on: on, day, readiness: 4, ready: null, se
     await p.evaluate(() => document.querySelector('#inbox-body .ib-row[data-k="news"] .ib-go').click()); await H.until(p, () => /The Crew is new/.test(document.getElementById('hist-overlay').innerText), 3000);
     const sheet = await p.evaluate(() => document.getElementById('hist-overlay').innerText);
     C.check('a tap opens the news to read it', /The Crew is new/.test(sheet) && /One line/.test(sheet));
+    C.check('an entry marked free: false is not in the free version (SYS-10)', !/Your level is new|A paid line/.test(sheet), sheet.slice(0, 300));
+    C.check('an entry from before the first open is not in it either', !/Before you came|An old line/.test(sheet), sheet.slice(0, 300));
     C.check('the read state is saved on the phone', await p.evaluate(() => JSON.parse(localStorage.getItem('aa.free.inbox') || '[]').indexOf('news:fw-test-1') >= 0));
     await p.evaluate(() => { closeHistorySheet(); inboxBack(); }); await H.settle(p);
     await reopen(p);
     C.check('after a reopen it is still read (the count drops)', await p.evaluate(() => freeInboxRows().filter(r => r.news).every(r => freeInboxRead().indexOf(r.id) >= 0)));
     C.check('the Inbox asked the server for nothing', (await calls(p)).filter(x => /inbox|words/i.test(x)).length === 0);
+    // SYS-10: the help names nothing the free version has not got (Career, achievements, XP, a level of yours, the crew)
+    const help = await p.evaluate(() => { openHelp(); const o = document.getElementById('hist-overlay'); const t = [...o.querySelectorAll('.help-list .note-card')].map(c => c.querySelector('.note-card-title').innerText + ': ' + c.querySelector('.note-body').textContent).join(' || '); closeHistorySheet(); return t; });
+    const hits = [...help.matchAll(/.{0,60}(achievement|your level|crew|career|\bXP\b).{0,30}/gi)].map(m => m[0]);   // XP as a word: "explains" and "expected" hold the letters
+    C.check('the free help names no achievement, XP, level of yours or crew', hits.length === 0, JSON.stringify(hits.slice(0, 4)));
+    C.check('C-3: no door to the page that prices XP (the free version earns none)', await p.evaluate(() => sysDoorHtml('habits') === '' && sysDoorHtml('achievements') === ''));
+    C.check('…and keeps the rest: Progress has its two pages, Share the session is there', /Results opens first: this cycle and its week, then rows for personal records and body weight/.test(help) && /Share the session/.test(help));
     await ctx.close();
   }
 
@@ -159,6 +170,7 @@ const row = (day, on) => ({ completed_on: on, day, readiness: 4, ready: null, se
     const { ctx, p } = await H.openProgram(browser, { w: 390, h: 844 });
     C.check('a real athlete keeps the real manifest', await p.evaluate(() => document.querySelector('link[rel="manifest"]').getAttribute('href') === '/manifest.json' && !window.IS_FREE));
     C.check('a real athlete has no free-version day line', !/Day \d+ of 7/.test(String(await kick(p))), String(await kick(p)));
+    C.check('a real athlete\'s help still has Career and the crew lines (SYS-10 cuts only the free version)', await p.evaluate(() => { openHelp(); const t = document.getElementById('hist-overlay').textContent; closeHistorySheet(); return /Career: your level/.test(t) && /achievements/.test(t); }));
     await ctx.close();
   }
   {
