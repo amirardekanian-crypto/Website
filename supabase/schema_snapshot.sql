@@ -8184,6 +8184,9 @@ begin
   if not exists (select 1 from public.programs p where p.athlete_id = v_me) then raise exception 'crew:who'; end if;
   if char_length(v_body) < 1 then raise exception 'crew:empty'; end if;
   if char_length(v_body) > 200 then raise exception 'crew:too_long'; end if;
+  -- stage160 (X-10): the same question from the same athlete in the last ten minutes is the one already asked (a second tap on a slow line); it does not count toward the three a day.
+  select q.id into v_id from public.crew_questions q where q.athlete_id = v_me and q.body = v_body and q.created_at > now() - interval '10 minutes' limit 1;
+  if v_id is not null then return jsonb_build_object('ok', true, 'id', v_id); end if;
   if (select count(*) from public.crew_questions q where q.athlete_id = v_me and q.created_at > now() - interval '1 day') >= 3 then
     raise exception 'crew:enough';
   end if;
@@ -9021,7 +9024,11 @@ begin
   return query
     select f.endpoint, f.p256dh, f.auth, f.athlete_id, 'crew'::text,
            w.title, w.body, 'crew'::text, 3600, f.day,
-           case when f.n > 1 then '/program.html#inbox' else '/program.html#crew' end
+           -- stage160 (logic audit X-2): the Inbox lists what people did TO the athlete (a cheer, a reply, a mention, a like on their own moment, a new
+           -- member), never a post or a level. A notification that names one of those and carries more opens the Inbox, where the named thing is the
+           -- first row; one that names anything else (a post, a level, a week) opens the Crew tab, where it is. One thing alone keeps the Crew landing.
+           case when f.n > 1 and (f.one_kind in ('cheer', 'reply', 'mention', 'joined') or (f.one_kind = 'kudos' and coalesce(f.one_mine, false)))
+                then '/program.html#inbox' else '/program.html#crew' end
       from public.crew_push_fold(p_now) f
       cross join lateral public.crew_push_words(f.n, f.one_kind, f.one_who, f.one_mine, f.lang) w;
 end $function$;
@@ -9419,6 +9426,10 @@ begin
   -- Two caps under one lock, so two taps cannot both pass: what one athlete may say in a day, and how long one post's
   -- thread may get (everybody's, so a thread cannot be driven past reading length).
   perform pg_advisory_xact_lock(hashtext('crew_reply:' || v_me));
+  -- stage160 (X-10): the same words, same post, same athlete, in the last two minutes are the reply already written: a second tap on a slow line.
+  if exists (select 1 from public.crew_replies r where r.post_id = p_post and r.athlete_id = v_me and r.body = v_body and r.created_at > now() - interval '2 minutes') then
+    return jsonb_build_object('post', p_post, 'replies', public.crew_reply_rows(p_post, v_me));
+  end if;
   if (select count(*) from public.crew_replies r where r.athlete_id = v_me and r.created_at >= date_trunc('day', now())) >= 30 then
     raise exception 'crew:replies_today';
   end if;
@@ -12866,7 +12877,7 @@ AS $function$
     select c.*,
       (c.is_coached and public.push_on(c.kinds, 'workout')
         and not exists (select 1 from public.career_facts f
-                         where f.athlete_id = c.athlete_id and f.kind = 'session_finished'
+                         where f.athlete_id = c.athlete_id and f.kind in ('session_finished', 'session_finished_early')   -- stage159 (logic audit X-3): a session stopped early is a session done
                            and f.void_at is null and f.day > c.local_day - c.quiet_days)
         and not exists (select 1 from public.push_sent t
                          where t.athlete_id = c.athlete_id and t.day = c.local_day and t.kind = 'workout')
