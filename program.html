@@ -14228,7 +14228,7 @@ function renderExercise(ex, dayId, num, blockClass, blockTitle, blockRest) {
   // The exercise's number, zero-padded ("06"): P24's outlined numeral on the left, solid green once done (Centre Court r2).
   // Nothing reads its text; .item-name is the key.
   // The training day's ring numeral is the plain number ("6"); a Library session keeps its zero-padded one.
-  const numBadge = num ? `<div class="ex-num">${dayId === 'ws' ? String(num).padStart(2, '0') : String(num)}</div>` : '';
+  const numBadge = num ? `<div class="ex-num">${String(num)}</div>` : '';
   // Sets count drives how many rows the per-set log will render.
   const testId = isStandard && ex.testId && testOf(ex.testId) ? ex.testId : '';   // a test card (step 5a): each try is a set
   const setsCount = testId ? testTries(testOf(testId)) : (parseInt(rx.sets, 10) || 1);
@@ -14418,7 +14418,7 @@ function renderCircuit(ex, dayId, num, blockClass, blockTitle, blockRest) {
     : `<span class="nl-rest"><span class="nl-k">Rest </span>${esc(formatRestLabel(_rxC.rest))}</span>`);
   const numLine = nlBits.length ? `<div class="ex-numline">${nlBits.join('')}</div>` : '';
 
-  const numBadge = num ? `<div class="ex-num">${dayId === 'ws' ? String(num).padStart(2, '0') : String(num)}</div>` : '';   // "09" in a Library session, "9" on the day
+  const numBadge = num ? `<div class="ex-num">${String(num)}</div>` : '';   // "9", on the day and in a Library session (P3-2 A)
 
   // How many rounds? The first number in rx.rounds or a legacy "×3 Rounds" string. Drives one RPE
   // row per round below. Min 1. (2026-09-26: this read parseInt("×3 Rounds") = NaN → 1 for every
