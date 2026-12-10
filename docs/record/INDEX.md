@@ -19,6 +19,7 @@ was decided and why.
 | [`THE-WHOLE-WEEK.md`](THE-WHOLE-WEEK.md) | Move minutes, the 100% steps cap, a full moving week pays (rulebook v13) and Your Number sets itself, stage127, 2026-11-24. Library sessions carry their own MET since stage129. |
 | [`UX-AUDIT-2026-12-09.md`](UX-AUDIT-2026-12-09.md) | the UX audit of the redesigned athlete app (aap-v379, 2026-12-09): the fix list in batches A (no design round), B (one board of three directions) and C (bigger builds), each item with Wrong / Where / Fix / Check / News; ticked as it ships. |
 | [`UI-AUDIT-2026-12-09.md`](UI-AUDIT-2026-12-09.md) | the athlete app's visual design audit of aap-v379 (2026-12-10), the twin of the UX audit: the fix list (dark-mode marks, button roles, one rating control, typeface, icon strokes, neutrals, shape slips), each item ticked or parked as it ships. |
+| [`IA-AUDIT-2026-12-10.md`](IA-AUDIT-2026-12-10.md) | the structure audit (information architecture, navigation, hierarchy, flows) of aap-v379 (2026-12-10), the third list beside the UX and UI audits: Your weeks back on Progress, every past cycle gets a door (Past cycles), back to the Inbox, the lit tab, the tab bar from the first frame, one name for each thing, and the screen inventory against the pre-redesign app (scripts/headless/inventory.js). All done: aap-v394, v413, v414. |
 
 ## Records left where they are
 
