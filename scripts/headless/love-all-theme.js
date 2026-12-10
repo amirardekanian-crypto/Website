@@ -83,7 +83,7 @@ async function ring(browser) {
   await p.keyboard.press('Enter');
   await p.waitForTimeout(500);
   const where = await p.evaluate(() => ({ plan: document.getElementById('screen-plan').classList.contains('active'),
-    top: Math.round(document.getElementById('numbers-title').getBoundingClientRect().top) }));
+    top: Math.round((document.getElementById('numbers-title') || document.getElementById('pg-results')).getBoundingClientRect().top) }));   // Your numbers went (SYS-4); the ring opens Daily habits since stage 2
   t.check('RING: Enter on it opens Progress at Your numbers', where.plan && where.top < 200, JSON.stringify(where));
   await p.evaluate(() => goTo('home'));
   await p.waitForTimeout(300);

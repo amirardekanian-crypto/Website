@@ -2,6 +2,28 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-10-progress-results",
+      "at": "2026-12-10T22:30:00Z",
+      "en": {
+        "title": "Progress, in two views",
+        "items": [
+          "Results comes first: this cycle in one card (sessions, outcomes, lifts up), then Getting stronger, Your weeks with your weeks in a row, and your records, body weight and achievements.",
+          "Your plan holds your road and your past cycles, one tap away at the top.",
+          "Your level is on the Achievements row now, and Share your card is on the Achievements page."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "پیشرفت، توی دو نما",
+        "items": [
+          "اول نتیجه‌ها: این دوره توی یه کارت (جلسه‌ها، نتیجه‌ها، حرکت‌هایی که بهتر شدن)، بعد قوی‌تر شدن، هفته‌هات با هفته‌های پشت‌سرهمت، و رکوردها، وزن بدن و دستاوردهات.",
+          "«برنامهٔ تو» مسیرت و دوره‌های قبلیت رو داره، با یه ضربه از بالای صفحه.",
+          "سطحت حالا روی ردیف دستاوردهاست، و «اشتراک‌گذاری کارت تو» توی صفحهٔ دستاوردها."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-10-tell-amir",
       "at": "2026-12-10T22:00:00Z",
       "en": {

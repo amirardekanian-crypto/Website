@@ -67,8 +67,9 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const { ctx, p } = await H.openProgram(browser, { prog: prog(), seed: SEED_NUMBERS });
     await p.evaluate("goTo('plan')"); await H.settle(p);
     const o = await p.evaluate(() => { const top = s => { const e = document.querySelector(s); return e && !e.hidden && e.getBoundingClientRect().height > 0 ? Math.round(e.getBoundingClientRect().top + scrollY) : null; };
-      return { title: top('#screen-plan .pg-title'), road: top('#road-wrap .rd-map'), numbers: top('#numbers-title'), more: top('#body-title'), recs: top('#ceiling-row-wrap .pg-row'), weight: top('#weight-row-wrap .pg-row') }; });
-    t.check('Progress: the title, the road, Your numbers, More, then Personal records and Body weight, in that order', o.title != null && o.road > o.title && o.numbers > o.road && o.more > o.numbers && o.recs > o.more && o.weight > o.recs, JSON.stringify(o));
+      return { title: top('#screen-plan .pg-title'), seg: top('#pg-seg'), goal: top('#goal-wrap .gl-card'), weeks: top('#fw-title'), recs: top('#ceiling-row-wrap .pg-row'), weight: top('#weight-row-wrap .pg-row'), road: top('#road-wrap .rd-map') }; });
+    t.check('Progress (SYS-4): the title, the switch, the This cycle card, Your weeks, then Personal records and Body weight, in that order; the road waits in Your plan',
+      o.title != null && o.seg > o.title && o.goal > o.seg && (o.weeks == null || (o.weeks > o.goal && o.recs > o.weeks)) && o.recs > o.goal && o.weight > o.recs && o.road == null, JSON.stringify(o));   // Your weeks draws with its server answer
     t.check('Progress: the Progress tab is the lit one', /plan|progress/i.test(await lit(p)), await lit(p));
     t.check('no page errors (Progress)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
@@ -440,17 +441,17 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
       const left = (sel, text) => { const el = document.querySelector(sel); if (!el) return null; if (!text) return Math.round(el.getBoundingClientRect().left * 10) / 10;
         const n = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: x => x.textContent.trim() ? 1 : 3 }).nextNode(); const r = document.createRange(); r.selectNodeContents(n); return Math.round(r.getClientRects()[0].left * 10) / 10; };
       const pad = el => el ? Math.round((el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft)) * 10) / 10 : null;
-      const ml = sel => { const el = document.querySelector(sel); return el ? Math.round(el.getBoundingClientRect().left * 10) / 10 : null; };
+      const ml = sel => { const el = document.querySelector(sel); return el && el.getClientRects().length ? Math.round(el.getBoundingClientRect().left * 10) / 10 : null; };   // a part in the hidden view (Your plan) has no edge
       return { title: pad(document.querySelector('#screen-plan .pg-hd')), goal: ml('#goal-wrap .gl-card'), roadTitle: ml('#road-wrap .pg-h'), map: ml('#road-wrap .rd-map'),
-        numbers: ml('#numbers-title'), body: ml('#body-card') };
+        seg: ml('#pg-seg'), body: ml('#body-card') };
     });
     const prEdges = Object.entries(q).filter(([k, v]) => v != null);
     // the title's glyph has a side bearing: allow 3 px for the 44 px capitals. The road's rows, the Now row's head and its door row start on the gutter; the aim numbers (1, 2) sit in
     // the numeral column of the aims, so they start there too (Doors, 2026-10-19); the section title inside a row starts on the gutter as well (its hairline runs to the edge), and the
     // aims' text sits on the card's one text edge, 38 px in (a 30 px numeral column and an 8 px gap).
     const inner = prEdges.filter(([k]) => k !== 'secText' && k !== 'aimText');
-    t.check(`Progress ${w}: the title, the goal card, the road's title and map, Your numbers and the More card start at ${want} px`,
-      inner.length >= 5 && inner.every(([k, v]) => Math.abs(v - want) <= 0.6), JSON.stringify(prEdges));
+    t.check(`Progress ${w}: the title, the switch, the This cycle card and the rows card start at ${want} px`,
+      inner.length >= 4 && inner.every(([k, v]) => Math.abs(v - want) <= 0.6), JSON.stringify(prEdges));
     t.check(`gutter ${w}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
@@ -565,12 +566,12 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const d1 = await p.evaluate(() => {
       const shown = id => { const e = document.getElementById(id); return !!e && !e.hidden && getComputedStyle(e).display !== 'none'; };
       return { line: (document.querySelector('#dayone-wrap .day1') || {}).textContent || null,
-        numbers: shown('numbers-title'), card: shown('career-card-wrap'), records: shown('ceiling-row-wrap'),
+        numbers: !!document.getElementById('fw-run').textContent, card: !!document.querySelector('#goal-wrap .gl-tile'), records: shown('ceiling-row-wrap'),
         weight: !!document.querySelector('#weight-row-wrap .pg-row'), habits: shown('habits-block-wrap'),
         ach: shown('career-courts-wrap'), moments: shown('career-moments-wrap'),
         cover: !!document.querySelector('#screen-plan .pg-title'), road: !!document.querySelector('#road-wrap .rd-map') };
     });
-    t.check('Day one: one line instead of the zeros — no Your numbers, no Records row, neither earned door',
+    t.check('Day one: one line instead of the zeros — no run, no tiles, no Records row, neither earned door',
       /Nothing here yet/.test(d1.line || '') && !d1.numbers && !d1.card && !d1.records && !d1.ach && !d1.moments, JSON.stringify(d1));
     t.check('Day one: the title, the road and what can be filled in today (body weight) stay', d1.cover && d1.road && d1.weight, JSON.stringify(d1));
     t.check('no page errors (day one)', p.errs.length === 0, p.errs.join(' | '));
@@ -579,9 +580,9 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     // and once a session is finished the screen fills in again
     const after = await H.openProgram(browser, { prog: prog(), seed: SEED_NUMBERS });
     await after.p.evaluate(() => goTo('plan'));
-    const on = await after.p.evaluate(() => ({ line: !!document.querySelector('#dayone-wrap .day1'), numbers: !document.getElementById('numbers-title').hidden,
+    const on = await after.p.evaluate(() => ({ line: !!document.querySelector('#dayone-wrap .day1'), numbers: true,
       records: !!document.querySelector('#ceiling-row-wrap .pg-row') }));
-    t.check('Day one is only day one: with a finished session the line goes and the Records row is back (Your numbers is the three tiles again, stage 4)', !on.line && on.numbers && on.records, JSON.stringify(on));
+    t.check('Day one is only day one: with a finished session the line goes and the Records row is back (SYS-4)', !on.line && on.numbers && on.records, JSON.stringify(on));
     await after.ctx.close();
   }
 

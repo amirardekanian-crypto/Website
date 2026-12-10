@@ -66,10 +66,10 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => 
     const { ctx, p } = await open(browser);
     const c = await card(p);
     C.check('the card is on Progress, titled Your weeks', c.shown && c.seen && c.title === 'Your weeks', JSON.stringify(c));
-    const at0 = await p.evaluate(() => { const t = document.getElementById('fw-title'), road = document.getElementById('road-wrap'), num = document.getElementById('numbers-title');
-      return { one: document.querySelectorAll('#fw-wrap').length === 1, inRoad: !!(road && road.contains(t)),
-        order: !!(road && t && num) && !!(road.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(t.compareDocumentPosition(num) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
-    C.check('it sits on the page itself, between Your road and Your numbers, one copy, not in a road card (2026-12-10)', at0.one && !at0.inRoad && at0.order, JSON.stringify(at0));
+    const at0 = await p.evaluate(() => { const t = document.getElementById('fw-title'), road = document.getElementById('road-wrap'), goal = document.getElementById('goal-wrap'), rows = document.getElementById('body-card');
+      return { one: document.querySelectorAll('#fw-wrap').length === 1, inRoad: !!(road && road.contains(t)), inResults: !!t.closest('#pg-results'),
+        order: !!(goal && t && rows) && !!(goal.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(t.compareDocumentPosition(rows) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
+    C.check('it sits in Results, between the This cycle card and the records rows, one copy, not in a road card (SYS-4, 2026-12-10)', at0.one && !at0.inRoad && at0.inResults && at0.order, JSON.stringify(at0));
     C.check('three rows, one per week of the cycle', c.rows === 3, c.rows);
     C.check('plan days green: -9, -5, -2 and -1 (the split day -7 is counted apart)', c.p === 4, c.p);
     C.check('Library days mint: -4 and today', c.l === 2, c.l);
@@ -80,9 +80,9 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => 
     C.check('the foot counts 5 plan sessions, 3 Workouts (a Library session is a workout to athletes since 76b1dc6e) and the minutes', /5 plan sessions/.test(c.foot) && /3 Workouts/.test(c.foot) && /5h 47m trained/.test(c.foot), c.foot);
     C.check('the head names the cycle and its weeks', /Cycle 2/.test(c.head) && /3 weeks/.test(c.head), c.head);
     const held = await p.evaluate(() => [...document.querySelectorAll('#fw-wrap .fw-wl')].map(e => ({ held: e.classList.contains('is-held'), say: e.getAttribute('aria-label') || '', text: e.textContent.trim() })));
-    C.check('a held week (W1) is the green tick circle, said as "Week 1, held"; the others keep W2, W3', held.length === 3 && held[0].held && held[0].say === 'Week 1, held'
+    C.check('a held week (W1) is the green tick circle, said as "Week 1, full"; the others keep W2, W3', held.length === 3 && held[0].held && held[0].say === 'Week 1, full'
       && !held[1].held && held[1].text === 'W2' && !held[2].held, JSON.stringify(held));
-    C.check('the foot says 1 week held, first', /^1 week held/.test(c.foot), c.foot);
+    C.check('the foot says 1 full week, first (never "weeks held" beside the heading\'s weeks in a row)', /^1 full week/.test(c.foot), c.foot);
     await p.evaluate(() => document.querySelector('#fw-wrap .fw-c.is-pl').click());
     await H.until(p, () => document.getElementById('hist-overlay').classList.contains('visible'), 2000);
     const sheet = await p.evaluate(() => {

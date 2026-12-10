@@ -135,7 +135,7 @@ module.exports = { achFx, shelfRows, profileFx, openMe, goCab, waitDoor, V11, ME
 // ── what the checks read ──
 const T = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }, sel);
 const seenKeys = p => p.evaluate(id => JSON.parse(localStorage.getItem(id + '_cabseen') || 'null'), H.ID);
-const doorOf = p => p.evaluate(() => { const b = document.querySelector('#achievements-row-wrap .pg-row'); return b ? { v: b.querySelector('.pg-rt small').textContent.split(' \u00b7 ')[0].trim(), nw: ((b.querySelector('.pg-new') || {}).textContent || '').trim(), s: b.querySelector('.pg-rt b').textContent.trim(), newest: /newest /.test(b.querySelector('.pg-rt small').textContent) } : null; });   // the Achievements row under More (stage 4: it was a row in the career card, with three emblems drawn)
+const doorOf = p => p.evaluate(() => { const b = document.querySelector('#achievements-row-wrap .pg-row'); return b ? { v: b.querySelector('.pg-rt small').textContent.split(' \u00b7 ')[0].trim(), nw: ((b.querySelector('.pg-new') || {}).textContent || '').trim(), s: b.querySelector('.pg-rt b').textContent.trim(), newest: /newest /.test(b.querySelector('.pg-rt small').textContent), lv: (b.querySelector('.pg-rt small').textContent.match(/Level (\d+)/) || [])[1] || '' } : null; });   // the Achievements row under More (stage 4: it was a row in the career card, with three emblems drawn)
 const goProgress = async p => { await p.evaluate(() => goTo('plan')); await H.until(p, () => !!document.querySelector('#screen-plan.active')); await H.settle(p); };
 const dotOn = p => p.evaluate(() => !!document.querySelector('#global-tabs .nav-item[data-tab="plan"] .nav-dot'));
 const sheetOpen = p => p.evaluate(() => { const o = document.getElementById('hist-overlay'); return !!o && o.classList.contains('visible'); });
@@ -242,8 +242,8 @@ async function today(browser, C) {
     C.check('seen: three won emblems this phone has not shown: the door says "34 of 94" and "3 new" in clay', !!d && d.v === '34 of 94' && d.nw === '3 new', JSON.stringify(d));
     const clay = await p.evaluate(() => getComputedStyle(document.querySelector('#achievements-row-wrap .pg-new')).color);
     C.check('seen: the "3 new" has its own colour (stage 4: the new-badge colour, not the old clay)', /rgb\(\d+, \d+, \d+\)/.test(clay) && clay !== 'rgb(0, 0, 0)', clay);
-    C.check('seen: the Achievements row under More: the word Achievements, the newest one named, no big share button, no other door on Progress',
-      d.s === 'Achievements' && d.newest && await p.evaluate(() => !document.querySelector('.cs-card .cs-share') && document.querySelectorAll('#career-courts-wrap .hrow, #career-moments-wrap .hrow').length === 0)
+    C.check('seen: the Achievements row in Results: the word Achievements, the level after the count (Your numbers\' level moved here; the newest\'s name gives way to it), no big share button, no other door on Progress',
+      d.s === 'Achievements' && d.lv === '24' && !d.newest && await p.evaluate(() => !document.querySelector('.cs-card .cs-share') && document.querySelectorAll('#career-courts-wrap .hrow, #career-moments-wrap .hrow').length === 0)
       , JSON.stringify(d));
     await goProgress(p);
     C.check('seen: the Progress tab carries a dot, and no number', await dotOn(p) && (await p.evaluate(() => document.querySelector('#global-tabs .nav-item[data-tab="plan"] .nav-dot').textContent === '')));
@@ -295,8 +295,8 @@ async function today(browser, C) {
     await H.until(p, () => (window.__STUB.calls || []).indexOf('rpc:get_achievements') >= 0, 8000);   // the question went (and got no answer)
     await H.settle(p);
     await goProgress(p);
-    const o = await p.evaluate(() => ({ door: !!document.querySelector('#achievements-row-wrap .pg-row'), card: !!document.querySelector('#career-card-wrap .pn-row'), medal: true }));
-    C.check('today: no get_achievements answer: no Achievements door, no row for it under More (stage 4: Your numbers is three tiles that wait for a finished session, and the level lives in the cabinet)', !o.door, JSON.stringify(o));
+    const o = await p.evaluate(() => ({ door: !!document.querySelector('#achievements-row-wrap .pg-row'), medal: true }));
+    C.check('today: no get_achievements answer: no Achievements row in Results (the level lives in the cabinet and on that row)', !o.door, JSON.stringify(o));
     C.check('today: no answer: no page errors', !p.errs.length, JSON.stringify(p.errs));
     await ctx.close();
   }

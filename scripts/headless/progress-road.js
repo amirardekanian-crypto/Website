@@ -41,7 +41,8 @@ const roadOf = p => p.evaluate(() => [...document.querySelectorAll('#road-wrap .
   seg: c.querySelectorAll('.rd-seg i.on').length, foot: (c.querySelector('.rd-ft small') || {}).textContent, more: c.querySelector('.rd-more') ? c.querySelector('.rd-more').getAttribute('aria-expanded') : null, open: !c.querySelector('.rd-open').hidden })).map(o => o))
   .then(a => a);
 function norm2(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
-const toPlan = async p => { await p.evaluate(() => goTo('plan')); await H.until(p, () => document.querySelector('#screen-plan.active') && document.querySelector('#road-wrap .rd-card')); await H.settle(p); };
+// The road lives in Progress's Your plan (SYS-4, 2026-12-10): Results opens first, so the road's checks switch to Your plan.
+const toPlan = async p => { await p.evaluate(() => { goTo('plan'); pgView('plan'); }); await H.until(p, () => document.querySelector('#screen-plan.active') && document.querySelector('#road-wrap .rd-card')); await H.settle(p); };
 
 (async () => {
   const shots = H.outDir();
@@ -52,7 +53,15 @@ const toPlan = async p => { await p.evaluate(() => goTo('plan')); await H.until(
   {
     const P = prog();
     const { ctx, p } = await H.openProgram(browser, { prog: P, w: 390, h: 844 });
+    await p.evaluate(() => goTo('plan')); await H.settle(p);
+    const v = await p.evaluate(() => ({ seg: [...document.querySelectorAll('#pg-seg button')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join('|'),
+      segOn: !document.getElementById('pg-seg').hidden, results: !document.getElementById('pg-results').hidden, plan: !document.getElementById('pg-plan').hidden,
+      goal: !!document.querySelector('#pg-results #goal-wrap .gl-card'), weeks: !!document.querySelector('#pg-results > #fw-wrap') }));   // its card draws with its server answer, which this fixture has not
+    t.check('Progress opens on Results: the switch reads Results | Your plan, Results chosen, the road behind Your plan, the This cycle card and Your weeks on the page',
+      v.seg === 'Results*|Your plan' && v.segOn && v.results && !v.plan && v.goal && v.weeks, JSON.stringify(v));
     await toPlan(p);
+    const sw = await p.evaluate(() => ({ results: !document.getElementById('pg-results').hidden, plan: !document.getElementById('pg-plan').hidden, pressed: document.getElementById('pg-seg-plan').getAttribute('aria-pressed') }));
+    t.check('Your plan: the road shows, Results hides, the switch says so', !sw.results && sw.plan && sw.pressed === 'true', JSON.stringify(sw));
     const c = await p.evaluate(() => ({ title: (document.querySelector('#screen-plan .pg-title') || {}).textContent, stops: document.querySelectorAll('#road-wrap .rd-stop').length,
       cards: document.querySelectorAll('#road-wrap .rd-card').length, deck: !!document.getElementById('road-deck'), oldRows: document.querySelectorAll('.road-row, #cycle-card-wrap .cyc-card').length,
       habDoor: !!document.querySelector('#screen-plan [onclick*="habits"]') }));
@@ -82,7 +91,7 @@ const toPlan = async p => { await p.evaluate(() => goTo('plan')); await H.until(
     const k = await p.evaluate(() => { const c = document.querySelector('#road-wrap .rd-card.is-now'); c.querySelector('.rd-more').click(); const q = s => [...c.querySelectorAll(s)].map(e => norm2(e.textContent));
       function norm2(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
       return { built: norm2((c.querySelector('.rd-link-line') || {}).textContent), tiles: q('.rd-outs li').length, outs: q('.rd-outs li'), aims: q('.rd-chips li'), note: !!c.querySelector('[onclick*="openStopNote"]'), why: !!c.querySelector('.road-why, [onclick*="why"]'),
-        share: !!c.querySelector('[onclick*="share"]'), fwOut: !c.querySelector('#fw-wrap') && !!document.querySelector('#screen-plan > #fw-wrap') }; });
+        share: !!c.querySelector('[onclick*="share"]'), fwOut: !c.querySelector('#fw-wrap') && !!document.querySelector('#pg-results > #fw-wrap') }; });
     // Your weeks left the fold for the page itself (Amir, 2026-12-10: "Why is it gone?"): stage 4 had it here, hidden until Open.
     t.check('the open Now stop: what it is built on, one tile per outcome, its aims as chips, Amir\'s note; Your weeks is on the page, not in the fold', /Foundation Forge/.test(k.built) && k.tiles === 2 && k.aims.length === 2 && k.note && k.fwOut, JSON.stringify(k));
     t.check('outcomes are expectations, not verdicts: no tick Amir has not given', k.outs.every(s => /Not yet|Not judged yet/.test(s)), JSON.stringify(k.outs));
@@ -152,9 +161,9 @@ const toPlan = async p => { await p.evaluate(() => goTo('plan')); await H.until(
     const P = pastProg();
     const { ctx, p } = await H.openProgram(browser, { prog: P, w: 390, h: 844 });
     await toPlan(p);
-    const row = await p.evaluate(() => { const r = document.getElementById('cycles-row'), w = document.getElementById('weight-row-wrap');
-      return r && { text: r.textContent.replace(/\s+/g, ' ').trim(), afterWeight: !!(w && w.nextElementSibling && w.nextElementSibling.contains(r)), label: r.getAttribute('aria-label') }; });
-    t.check('Past cycles: the row under More, after Body weight, says how many and the newest names', !!row && row.afterWeight && row.text === `Past cycles3 cycles · ${P.cycles[1].name}, ${P.cycles[0].name}…`, JSON.stringify(row));
+    const row = await p.evaluate(() => { const r = document.getElementById('cycles-row'), rw = document.getElementById('road-wrap');
+      return r && { text: r.textContent.replace(/\s+/g, ' ').trim(), afterWeight: !!r.closest('#pg-plan') && !!(r.compareDocumentPosition(rw) & Node.DOCUMENT_POSITION_FOLLOWING), label: r.getAttribute('aria-label') }; });
+    t.check('Past cycles: the row in Your plan, above the road, says how many and the newest names', !!row && row.afterWeight && row.text === `Past cycles3 cycles · ${P.cycles[1].name}, ${P.cycles[0].name}…`, JSON.stringify(row));
     t.check('Past cycles: the row is visible on Progress', await H.visible(p, '#cycles-row'));
     await p.click('#cycles-row'); await H.settle(p);
     const sh = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'); return { open: ov.classList.contains('visible'), title: (ov.querySelector('.readiness-title') || {}).textContent,

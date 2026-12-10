@@ -390,7 +390,7 @@ const COVER = `(() => {
     const { ctx, p } = await H.openProgram(browser, { seed: { _hab_wt: WEIGHT5 } });
     await p.evaluate("goTo('weight')"); await settle(p);
     const c = await p.evaluate(COVER);
-    t.check('Body weight cover: the eyebrow "Your numbers", the title "Body Weight"', c.kick === 'Your numbers' && c.title === 'Body weight', JSON.stringify([c.kick, c.title]));
+    t.check('Body weight cover: the eyebrow "Your results" (Your numbers went, SYS-4), the title "Body weight"', c.kick === 'Your results' && c.title === 'Body weight', JSON.stringify([c.kick, c.title]));
     // 1 month: all readings inside 30 days are used (day 33 is outside); the average-against-average change is worked out by the page's own function
     const want = await p.evaluate(() => { const all = bodyWeightSeries(), from = new Date(); from.setDate(from.getDate() - _wtRange); const win = all.filter(e => new Date(e.d + 'T00:00:00') >= from), use = win.length >= 2 ? win : all; return { ch: wtChange(use), last: all[all.length - 1], n: all.length }; });
     const dir = want.ch.delta === 0 ? 'Level' : want.ch.delta > 0 ? 'Up' : 'Down', sign = want.ch.delta > 0 ? '+' : want.ch.delta < 0 ? '−' : '';

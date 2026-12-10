@@ -1,0 +1,38 @@
+{
+  "area": "Progress in two views (logic audit SYS-4, Amir 2026-12-10: Results | Your plan): the switch, the This cycle card's head and tiles, the run on Your weeks, the level on the Achievements row, the full weeks in the legend, and the help texts that sent the athlete to Your numbers. Also the crew's promise (X-1) now says body weight, edited where its lines live (13-, 67-), and the career help's first paragraph where it lives (64-). Informal تو, spoken (docs/rules/farsi-app.md). Cycle names stay in English (FA_KEEP_KEYS). A new part only adds; to change an old pattern, edit it where it lives.",
+  "exact": {
+    "Results": "نتیجه‌ها",
+    "Your results": "نتیجه‌های تو",
+    "Aim:": "هدف:",
+    "outcome": "نتیجه",
+    "outcomes": "نتیجه",
+    "full week": "هفتهٔ کامل",
+    "full weeks": "هفتهٔ کامل",
+    "Nothing here yet. Your results and your records fill in as you train.": "هنوز چیزی اینجا نیست. نتیجه‌ها و رکوردهات با تمرین پر می‌شن.",
+    "On Progress,": "تو پیشرفت،",
+    "shows this cycle, your weeks in a row, your personal records and your achievements. Reach a mark and it opens full screen.": "این دوره، هفته‌های پشت‌سرهمت، رکوردهات و دستاوردهات رو نشون می‌ده. به یه نشان برسی، تمام‌صفحه باز می‌شه.",
+    "is the last row of Results, with your level. Open it and you see your cabinet. Every achievement is an emblem. In colour, you have won it. In grey, you have not, and it says what is left.": "آخرین ردیف نتیجه‌هاست، با سطحت. بازش کنی کابینتت رو می‌بینی. هر دستاورد یه نشونه‌ست. رنگی یعنی بردیش. خاکستری یعنی نه، و می‌گه چی مونده.",
+    ", with your level. Tap it to open your cabinet. The short notes I send you are on the": "هست، با سطحت. بزنش تا کابینتت باز بشه. نکته‌های کوتاهی که برات می‌فرستم تو تب",
+    "It is in the middle of the ring on Home, with today's habits around it, and on the": "تو وسط حلقهٔ خانه‌ست، با عادت‌های امروز دورش، و روی ردیف",
+    "row on Progress.": "توی پیشرفت."
+  },
+  "patterns": [
+    ["This cycle · (.+)", "این دوره · $1"],
+    ["Cycle (\\d+) finished", "دورهٔ {n1} تموم شد"],
+    ["(\\d+) week in a row", "{n1} هفته پشت‌سرهم"],
+    ["(\\d+) of (\\d+) · newest (.+) ·", "{n1} از {n2} · تازه‌ترین: {t3} ·"],
+    ["(\\d+) of (\\d+) · newest (.+)", "{n1} از {n2} · تازه‌ترین: {t3}"],
+    ["(\\d+) of (\\d+) · Level (\\d+) ·", "{n1} از {n2} · سطح {n3} ·"],
+    ["(\\d+) of (\\d+) · Level (\\d+)", "{n1} از {n2} · سطح {n3}"],
+    ["Achievements: (\\d+) of (\\d+), level (\\d+), (\\d+) new", "دستاوردها: {n1} از {n2}، سطح {n3}، {n4} تا جدید"],
+    ["Achievements: (\\d+) of (\\d+), level (\\d+)", "دستاوردها: {n1} از {n2}، سطح {n3}"],
+    ["Week (\\d+), full", "هفتهٔ {n1}، کامل"],
+    ["Starts Mon (\\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))", "شروع: دوشنبه {d1}"],
+    ["Starts Tue (\\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))", "شروع: سه‌شنبه {d1}"],
+    ["Starts Wed (\\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))", "شروع: چهارشنبه {d1}"],
+    ["Starts Thu (\\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))", "شروع: پنجشنبه {d1}"],
+    ["Starts Fri (\\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))", "شروع: جمعه {d1}"],
+    ["Starts Sat (\\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))", "شروع: شنبه {d1}"],
+    ["Starts Sun (\\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))", "شروع: یکشنبه {d1}"]
+  ]
+}
