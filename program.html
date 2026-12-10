@@ -198,7 +198,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=103"></script>
+<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=104"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -3044,7 +3044,7 @@
     color: var(--kt, var(--ink)); font: 600 var(--fs-small)/1 'Barlow', sans-serif; }
   #day-view-card .dv-chip i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--kf); }
   #day-view-card .dv-day { margin-top: 16px; color: var(--grey); font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; }
-  #day-view-card .dv-name { margin: 4px 0 0; color: var(--ink); font: 800 28px/1.1 'Barlow', sans-serif;   /* UI-P2-3 (Amir, 2026-12-10): words in Barlow, Condensed only for narrow numbers */ letter-spacing: 0; text-wrap: balance; }
+  #day-view-card .dv-name { margin: 4px 0 0; color: var(--ink); font: 800 var(--fs-head)/1.1 'Barlow', sans-serif;   /* UI-P2-3 (Amir, 2026-12-10): words in Barlow, Condensed only for narrow numbers */ letter-spacing: 0; text-wrap: balance; }
   #day-view-card .dv-meta { margin: 8px 0 0; color: var(--grey); font: 400 var(--fs-body)/1.3 'Barlow', sans-serif; }
   #day-view-card .cs-adult { margin: 12px 0 0; }
 
@@ -7844,6 +7844,9 @@
   .gl-rl { font: 400 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--grey); }
   .gl-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 16px; }
   .gl-bare .gl-tiles { margin-top: 0; }
+  .gl-sub { margin: 16px 0 0; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .gl-sub + .gl-tiles { margin-top: 8px; }
+  .gl-bare .gl-sub { margin-top: 0; }
   .gl-tile { display: grid; align-content: center; gap: 4px; min-height: 76px; padding: 12px 8px; border: 0; border-radius: 16px; background: var(--kb); color: var(--kt); font: inherit; text-align: center; }
   button.gl-tile { cursor: pointer; }
   button.gl-tile:focus-visible, .rd-more:focus-visible, .rd-note:focus-visible, .rd-stop:focus-visible, .pg-row:focus-visible, .tr-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -7942,7 +7945,7 @@
   .rd-open .wk-tiles { margin-inline: 0; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
   .rd-note, .rd-open .hrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; margin: 0; padding: 0 16px; border: 0; border-radius: 16px; background: var(--paper); color: var(--ink); font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; text-align: start; cursor: pointer; }
   /* Your numbers */
-  .pn-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 var(--g); padding: 12px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
+  .pn-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 0 var(--g); padding: 12px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
   .pn-t { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 12px; border-radius: 16px; background: var(--paper); }
   .pn-t b { font: 500 var(--fs-title)/1 'Barlow', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
   .pn-t span { min-height: 2.5em; font: 400 var(--fs-small)/1.25 'Barlow', sans-serif; color: var(--grey); text-wrap: balance; }   /* every tile keeps two lines, so the numbers share one line when one label wraps */
@@ -17613,10 +17616,11 @@ function goalTilesHTML() {
   try { fresh = cabUnseen(cabItems()).length; } catch (e) { fresh = 0; }
   const t = (k, big, lab, click) => `<${click ? 'button type="button" onclick="' + click + '"' : 'div'} class="gl-tile hk-${k}"><b>${big}</b><span>${esc(lab)}</span></${click ? 'button' : 'div'}>`;
   let h = '';
-  if (p) h += t('str', `<i class="gl-up">${PG_UP}</i>${p.wins.length}`, p.wins.length === 1 ? 'lift up' : 'lifts up');
-  h += t('pow', String(fresh), fresh === 1 ? 'new badge' : 'new badges', "goTo('achievements')");
-  if (p) h += t('rec', `${p.done}<em>/${p.planned}</em>`, p.planned === 1 ? 'session' : 'sessions');
-  return h ? `<div class="gl-tiles">${h}</div>` : '';
+  // "This cycle so far" (UX P2-7, Amir 2026-12-10: pick A, window this cycle): the tiles name their window, and a tile whose number is 0 is left out.
+  if (p && p.wins.length) h += t('str', `<i class="gl-up">${PG_UP}</i>${p.wins.length}`, p.wins.length === 1 ? 'lift up' : 'lifts up');
+  if (fresh) h += t('pow', String(fresh), fresh === 1 ? 'new badge' : 'new badges', "goTo('achievements')");
+  if (p && p.done) h += t('rec', `${p.done}<em>/${p.planned}</em>`, p.planned === 1 ? 'session' : 'sessions');
+  return h ? `<div class="gl-sub">This cycle so far</div><div class="gl-tiles">${h}</div>` : '';
 }
 // The month's goal first, big, with its ring, then three tiles (Amir, round 16: "b b b"); with no goal set, the cycle's first aim takes its place; a goal ticked
 // after its month stays on the card for 7 days, as a small card above this month's (2026-11-21).
@@ -17675,7 +17679,7 @@ function progNumbersHTML() {
       lvl = `<button type="button" class="pn-lv" onclick="goTo('achievements')" aria-label="Level ${L.level}. Open your achievements">${cabMedal(L.level, 'pn-lm')}<span class="pn-ln">Level ${L.level}</span><span class="pn-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><i class="rd-chev" aria-hidden="true"></i></button>`;
     }
   } catch (e) { lvl = ''; }
-  return `<div class="pn-row" role="group" aria-label="Your numbers">${cell(weeks, weeks === 1 ? 'week in a row' : 'weeks in a row')}${cell(sessions, sessions === 1 ? 'session' : 'sessions')}${cell(bests, bests === 1 ? 'personal best' : 'personal bests')}</div>${lvl}`;
+  return `<div class="pn-row" role="group" aria-label="Your numbers">${cell(weeks, weeks === 1 ? 'week in a row' : 'weeks in a row')}${cell(bests, bests === 1 ? 'personal best' : 'personal bests')}</div>${lvl}`;
 }
 // The Achievements row under More: "18 of 40", the newest won.
 function paintAchRow() {
