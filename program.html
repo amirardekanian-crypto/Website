@@ -198,7 +198,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=101"></script>
+<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=102"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -8068,6 +8068,16 @@
   .global-tabs .nav-item { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 3px; padding: 7px 2px 6px; border-radius: 22px; }
   .global-tabs .nav-item.active { padding: 7px 2px 6px; }
   .global-tabs .nav-label { position: static; display: block; width: 100%; height: auto; margin: 0; overflow: hidden; clip: auto; clip-path: none; text-overflow: ellipsis; text-align: center; font-size: var(--fs-label); line-height: 1.1; color: var(--grey); }
+  /* START ON SCREEN (UX P1-1, Amir 2026-12-10, pick A): before Start, the bar with Start is held at the foot of the day page, where the session bar sits once it runs, and the tab
+     bar steps out of the way. The week's limits ride as a small chip above it. Reset (when sets were logged without the clock) sits beside Start. */
+  #day-view .session-timer:not(.slim):not(.finished) { position: fixed; z-index: 40; left: calc(var(--app-gutter, 0px) + 12px); right: calc(var(--app-gutter, 0px) + 12px); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); margin: 0; }
+  #day-view .session-timer:not(.slim):not(.finished) .session-timer-btn { box-shadow: 0 10px 30px -10px rgba(0,0,0,.45); }
+  #day-view .session-timer:not(.slim):not(.finished) .session-timer-week { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); margin: 0; padding: 8px 14px; border: 0; border-radius: 16px; background: var(--row); box-shadow: var(--sh); }
+  body:has(#day-view:not([hidden]) .day-content.active .session-timer:not(.slim):not(.finished)) .global-tabs { display: none; }
+  /* the tour's Start tile rides just above the held Start (its notch points down at it), and the limits chip gives way to it */
+  #day-view .session-timer:not(.slim):not(.finished) + .onb-hint[data-k="bar"] { position: fixed; z-index: 41; left: calc(var(--app-gutter, 0px) + 12px); right: calc(var(--app-gutter, 0px) + 12px); bottom: calc(82px + env(safe-area-inset-bottom, 0px)); margin: 0; }
+  #day-view .session-timer:not(.slim):not(.finished) + .onb-hint[data-k="bar"]::before { top: auto; bottom: -6px; }
+  #day-view .session-timer:not(.slim):not(.finished):has(+ .onb-hint[data-k="bar"]) .session-timer-week { display: none; }
 </style>
 </head>
 <body>
@@ -28249,7 +28259,7 @@ function rdyCourtHtml() {
 function rdyOpenHtml(day, s) {
   const d = esc(String(day));
   const sore = s.soreness >= 1 && s.soreness <= 2, complete = READINESS_CORE.every(k => s[k] >= 1) && typeof s.pain === 'boolean';
-  return `<div class="rdy-head"><h2 class="rdy-title">How are you walking in?</h2><span class="rdy-time">10 s</span></div>`
+  return `<div class="rdy-head"><h2 class="rdy-title">How are you walking in?</h2><span class="rdy-time">optional · 10 s</span></div>`
     + RDY_ROWS.map(r => rdyRowHtml(day, r, s[r.key]) + (r.key === 'soreness' && sore ? rdyWhereHtml(day, 'sore', s.soreWhere) : '')).join('')
     + `<div class="rdy-pain"><div class="rdy-pq"><b>Anything hurting?</b><small>pain, not soreness</small></div>`
     + `<div class="rdy-yn" role="group" aria-label="Anything hurting?"><button type="button" class="rdy-yb${s.pain === false ? ' on' : ''}" data-k="painno" aria-pressed="${s.pain === false}" onclick="pickPain('${d}', false)">No</button>`

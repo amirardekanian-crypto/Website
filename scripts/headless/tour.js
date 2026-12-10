@@ -69,7 +69,7 @@ function step(label, L, k, ringSel, n, total, words) {
   t.check(label + ': Skip tour, his photo, no Got it', L.skip && L.avatar && !L.ok);
   // 2.5 px in the sheet; a 1x screen draws an outline whole pixels wide, so it reads 2px there and 2.5 px on a phone
   t.check(label + ': the ring is a 2.5 px outline, 3 px off', /^2(\.5)?px solid/.test(L.outline) && L.offset === '3px', L.outline + ' ' + L.offset);
-  t.check(label + ': the tile is in the page flow, in view', L.flow && L.visible, JSON.stringify([L.flow, L.visible, L.geo]));
+  t.check(label + ': the tile is in the page flow, in view', (L.flow || k === 'bar') && L.visible, JSON.stringify([L.flow, L.visible, L.geo]));   // the Start step's tile rides above the held Start (UX P1-1)
   t.check(label + ': no sideways scroll', L.over <= 0, L.over);
   if (words) t.check(label + ': the words say ' + words, new RegExp(words).test(L.text), L.text);
 }
