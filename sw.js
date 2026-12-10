@@ -794,7 +794,8 @@
 // v400: app files changed (2026-12-10): The finish card: Day done and the tiles, the rating, a one-line note, the gaps folded into one line, and Done held at the foot while the card is on screen, the session bar steps aside (UX P2-6).
 // v401: app files changed (2026-12-10): One effort scale and Barlow for words (UI-P2-1 B, UI-P2-3 A, Amir 2026-12-10): every effort key (set, One set at a time, rest timer log, finish card, Log a max) is one shade of Strength's blue by its number, ink digits, 
 // v402: app files changed (2026-12-10): Progress opens on what you've gained this cycle: a This cycle so far heading over the tiles, a tile whose number is 0 hides, the repeated session count under Your numbers is gone (UX P2-7).
-const CACHE = 'aap-v402';
+// v403: app files changed (2026-12-10): Habits with big numbers: a Hit 10,000 (sleep: Hit 7.5 h) chip in the habit sheet sets the target in one tap, and What counts?
+const CACHE = 'aap-v403';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -842,7 +843,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=20',
-  '/assets/js/i18n-fa.js?v=104',
+  '/assets/js/i18n-fa.js?v=105',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

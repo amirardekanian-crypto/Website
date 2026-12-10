@@ -1,6 +1,7 @@
 {
   "area": "UX audit fixes (2026-12-10): words for the changes in docs/record/UX-AUDIT-2026-12-09.md. Formal شما register. A new part only adds; to change an old pattern, edit it where it lives.",
   "exact": {
+    "Show it": "نشانش بده",
     "This cycle so far": "این دوره تا الان",
     "Add a note for Amir": "یه یادداشت برای امیر بنویس",
     "optional": "اختیاری",
@@ -13,6 +14,8 @@
     "When the last set has its effort, the card folds into one small line of what you did, even if an earlier set has none, and the next exercise opens. Tick the next set and a set you did not rate folds into a small tag that says How hard?: tap it to rate.": "وقتی آخرین ست شدتش را گرفت، کارت حتی اگر ستی پیش از آن شدت نداشته باشد، به یک خط کوچک از کاری که کرده‌اید جمع می‌شود و حرکت بعدی باز می‌شود. ست بعدی را که تیک بزنید، ستی که شدتش را نگفته‌اید به یک برچسب کوچک «چقدر سخت بود؟» جمع می‌شود: برای ثبت شدتش روی آن بزنید."
   },
   "patterns": [
+    ["^Hit ([\\d.]+) h$", "به {n1} ساعت برس"],
+    ["^Hit ([\\d,]+)$", "به {n1} قدم برس"],
     ["(\\d+) sets? (?:has|have) no weight or effort", "{n1} ست وزنه یا شدت ندارد"],
     ["(\\d+) things? (?:is|are) still to log", "{n1} مورد هنوز ثبت نشده"]
   ]

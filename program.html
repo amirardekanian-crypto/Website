@@ -198,7 +198,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=104"></script>
+<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=105"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -7497,6 +7497,10 @@
   #hb-sheet .hl-yes::before { content: '\2713'; color: var(--kt); }
   #hb-sheet .hl-no::before { content: '\2717'; color: var(--grey); }
   #hb-sheet .hbs-log { margin-top: 16px; }
+  #hb-sheet .hbs-fold { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; margin-top: 12px; padding: 0; border: 0; background: none; color: var(--ink); font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; text-align: start; cursor: pointer; }
+  #hb-sheet .hbs-fold-go { color: var(--grey); font-weight: 500; font-size: var(--fs-small); }
+  #hb-sheet .hbs-hit { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--k-hab-tint); color: var(--k-hab-t); font: 600 var(--fs-body)/1 'Barlow', sans-serif; cursor: pointer; }
+  #hb-sheet .hbs-fold:focus-visible, #hb-sheet .hbs-hit:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   #hb-sheet .hb-row { --hcol: var(--kf); padding-inline-start: 0; }
   /* The sheet's title already names the habit: the row shows what is left (or its goal) as its label, then the meter. */
   #hb-sheet .hb-row .hb-name { display: none; }
@@ -15534,7 +15538,7 @@ window.goLibrary = goLibrary;
 //
 // The keys are AA Proof's own, unchanged: <id>_hab_cfg and <id>_hab_log. Every athlete's history, every
 // board position and every XP row on the server reads them exactly as it did, so nothing migrates.
-let HAB_CFG = null, HAB_LOG = {}, HAB_VIEW = {}, HAB_UI = { day: null }, _habEdit = null, _habTyping = null, _habWaiting = false;
+let HAB_CFG = null, HAB_LOG = {}, HAB_VIEW = {}, HAB_UI = { day: null }, _habEdit = null, _habTyping = null, _habWaiting = false, _habCountsOpen = null;
 // ── THE LOG AS IT IS SCORED (stage121, Court Log counts toward Steps) ──
 // HAB_LOG is what the athlete typed, and it is the only thing saved and synced. The engine reads HAB_VIEW: the same log with each
 // day's activity credit added to Steps (moveCreditOn()), the way public.hab_log_credited() hands it to every server scorer, so the
@@ -15951,9 +15955,15 @@ function habSheetHtml(id) {
   const look = habLook(hb), nm = ownT ? 'Walk ' + Number(tg).toLocaleString('en-US') + ' steps' : (H.splitEmoji(hb.name)[1] || hb.name), c = habCounts(hb);
   const g0 = hb.kind === 'count' || H.isDone(hb, k) ? habGoalLine(hb, nm) : '', gNum = (String(g0).match(/\d[\d.,]*/) || [])[0];
   const goal = g0 && !(gNum && nm.indexOf(gNum) >= 0) ? g0 : '';
-  const counts = c && (c.line || c.yes.length || c.no.length) ? `<section class="hbs-counts"><h3 class="hbs-h">What counts?</h3>${c.line ? `<p class="hbs-line">${esc(c.line)}</p>` : ''}${habCountsHtml(c)}</section>` : '';
+  // WHAT COUNTS? is read once (UX P2-4, Amir 2026-12-10): the first time a habit's sheet opens it is open, after that it is one line ("Show it") that opens it again.
+  const cOpen = _habCountsOpen === id;
+  const counts = c && (c.line || c.yes.length || c.no.length) ? (cOpen ? `<section class="hbs-counts"><h3 class="hbs-h">What counts?</h3>${c.line ? `<p class="hbs-line">${esc(c.line)}</p>` : ''}${habCountsHtml(c)}</section>`
+    : `<button type="button" class="hbs-fold" onclick="habCountsShow('${esc(id)}')"><span>What counts?</span><span class="hbs-fold-go">Show it</span></button>`) : '';
+  // ONE TAP to the target for the big-number habits: the + and − and the typed number stay as they are (tapping + and earning is kept).
+  const hitN = hb.id === 'steps' ? (ownT ? tg : Number(hb.target)) : Number(hb.target), hitOn = hb.kind === 'count' && !hb.locked && (hb.id === 'steps' || hb.id === 'sleep') && hitN > 0 && !H.isDone(hb, k);
+  const hit = hitOn ? `<button type="button" class="hbs-hit" onclick="habHit('${esc(id)}', ${hitN})">Hit ${hb.id === 'sleep' ? H.fmtVal(hb, hitN) + ' h' : Number(hitN).toLocaleString('en-US')}</button>` : '';
   return `<div id="hb-sheet" class="hbs hk-${look[1]}" data-h="${esc(id)}"><div class="hbs-head">${habObjSvg(look[0], 44)}<div class="hbs-hb"><h2 class="readiness-title hbs-t">${esc(nm)}</h2>${goal ? `<p class="readiness-sub hbs-s">${esc(goal)}</p>` : ''}</div></div>`
-    + `${counts}<div class="hbs-log">${habRowHtml(hb, k)}</div><button type="button" class="hbs-how" onclick="openHelp('around')">How this works</button></div>`;
+    + `${counts}<div class="hbs-log">${habRowHtml(hb, k)}${hit}</div><button type="button" class="hbs-how" onclick="openHelp('around')">How this works</button></div>`;
 }
 function openHabSheet(id) {
   if (!habOn() || !HAB_CFG) return;
@@ -15963,12 +15973,17 @@ function openHabSheet(id) {
   const shown = ov.classList.contains('visible') ? m.querySelector('#hb-sheet') : null;
   if (shown && shown.dataset.h === id) { paintHabSheet(); return; }   // the same habit's sheet is already open: keep what is being typed
   _habEdit = null; _habTyping = null;
+  try { const sk = 'aa_hcseen_' + id; _habCountsOpen = localStorage.getItem(sk) ? null : id; if (_habCountsOpen) localStorage.setItem(sk, '1'); } catch (e) { _habCountsOpen = id; }
   m.innerHTML = habSheetHtml(id);
   sheetPlain(m);
   ov.classList.add('visible');
   m.scrollTop = 0;
 }
 window.openHabSheet = openHabSheet;
+function habCountsShow(id) { _habCountsOpen = id; paintHabSheet(); }
+// "Hit 10,000": the target, through habSetVal(), the one door the + and the typed number use (cap, XP and the day's window are the same).
+function habHit(id, n) { if (!habOn()) return; habSetVal(id, Number(n)); }
+window.habCountsShow = habCountsShow; window.habHit = habHit;
 function paintHabSheet() {
   const ov = document.getElementById('hist-overlay');
   const el = ov && ov.classList.contains('visible') ? ov.querySelector('#hb-sheet') : null;
