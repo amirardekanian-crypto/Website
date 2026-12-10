@@ -775,7 +775,8 @@
 // v381: app files changed (2026-12-10): Getting stronger no longer shows reps next to the estimated best; it says estimate.
 // v382: app files changed (2026-12-10): Darker text colours on the Strength, Recovery, Conditioning and Habits tints, and on Sign out, so they pass contrast AA.
 // v383: app files changed (2026-12-10): The face card's Not now is a plain text button again, not a black one.
-const CACHE = 'aap-v383';
+// v384: app files changed (2026-12-10): Icons drawn at one stroke by size (1.75 at 19-26 px, 2 at 14-18 px) and every lone typed › drawn as the app's chevron (UI-P3-1).
+const CACHE = 'aap-v384';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

@@ -286,7 +286,7 @@
     /* the one chevron for every text link, drawn as a mask in the link's colour */
     --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3 1L7 5 3 9' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     /* a row's open/close chevron, ⌄ (turned for ⌃) */
-    --chev-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
+    --chev-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
     /* the dark surfaces that carry white text: a cover, a band, the session bar's foot before Start, the slim bar, a button on them */
     --hero: radial-gradient(125% 90% at 100% 0%, #3A3D48 0%, #24262E 46%, #15161B 100%);
     --btn: var(--act);
@@ -3654,8 +3654,8 @@
     color: var(--green-ink); overflow: hidden; font-size: var(--fs-label); }
   :where(#day-view, .step-scroll, #ws-body) .ex-how-play .play-mk { position: absolute; left: 0; top: 0; display: block; }
   :where(#day-view, .step-scroll, #ws-body) .ex-how-sum:not(:has(.ex-how-play:not([hidden])))::before { content: ''; flex: none; width: 20px; height: 20px; background: var(--green-ink);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'/%3E%3C/svg%3E") center / 20px no-repeat;
-            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'/%3E%3C/svg%3E") center / 20px no-repeat; }
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'/%3E%3C/svg%3E") center / 20px no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'/%3E%3C/svg%3E") center / 20px no-repeat; }
   :where(#day-view, .step-scroll, #ws-body) .ex-how-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 10px 0; line-height: 1.2; }
   :where(#day-view, .step-scroll, #ws-body) .ex-how-t { font: 600 var(--fs-label)/1.1 'Barlow', sans-serif; letter-spacing: 0; color: var(--green-ink); }
   :where(#day-view, .step-scroll, #ws-body) .ex-how-n { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; letter-spacing: 0; text-transform: none;
@@ -4236,8 +4236,8 @@
   /* AA Proof's row opens the other app: an open-out glyph (its ✓ is transparent), so the only ✓ on the card is the send status */
   :where(#day-view) .session-complete .complete-habit-mark { flex: none; width: 20px; height: 20px; border-radius: 0; overflow: hidden; color: transparent;
     font: 400 var(--fs-label)/1 'Barlow', sans-serif; background: var(--green-ink);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E") center / 20px no-repeat;
-            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E") center / 20px no-repeat; }
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E") center / 20px no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E") center / 20px no-repeat; }
   /* the label on top, the line under it (a first-timer's intro stays one paragraph) */
   :where(#day-view) .session-complete .complete-habit-text { flex: 1; min-width: 0; font: 500 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--ink); }
   :where(#day-view) .session-complete .complete-habit:not(.is-intro) .complete-habit-text { display: flex; flex-direction: column-reverse; gap: 5px; }
@@ -4804,10 +4804,10 @@
   .lb-save { inset-inline-end: 12px; }
   .lb-back:active, .lb-save:active { transform: scale(.92); }
   .lb-back::before, .lb-save::before { content: ''; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--lb-ic) center / contain no-repeat; mask: var(--lb-ic) center / contain no-repeat; }
-  .lb-back { --lb-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E"); }
+  .lb-back { --lb-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E"); }
   html[dir="rtl"] .lb-back::before { transform: scaleX(-1); }
-  .lb-save { --lb-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3.5h12v17l-6-4.5-6 4.5z'/%3E%3C/svg%3E"); }
-  .lb-save[aria-pressed="true"] { --lb-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3.5h12v17l-6-4.5-6 4.5z'/%3E%3C/svg%3E"); }
+  .lb-save { --lb-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3.5h12v17l-6-4.5-6 4.5z'/%3E%3C/svg%3E"); }
+  .lb-save[aria-pressed="true"] { --lb-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3.5h12v17l-6-4.5-6 4.5z'/%3E%3C/svg%3E"); }
   .lc-head { padding: 16px var(--g) 8px; }
   .lc-title, .ws-title, .ar-htitle { margin: 0; color: var(--ink); font: 800 32px/1.05 'Barlow Condensed', 'AA Barlow Condensed', sans-serif; letter-spacing: 0; text-wrap: balance; }   /* display: the day's name size */
   .lc-say { margin: 8px 0 0; font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
@@ -5527,7 +5527,7 @@
   .cab-trh { display: flex; align-items: center; }
   .cab-trh .prog-sec { flex: 1; min-width: 0; }
   .cab-trh .prog-sec::after { display: none; }
-  .cab-all { flex: none; min-height: 44px; margin-right: calc(var(--g) - 10px); padding: 0 10px; border: 0; background: none; color: var(--green-ink); cursor: pointer; font: 600 var(--fs-body)/1 'Barlow', sans-serif; }
+  .cab-all { flex: none; display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-right: calc(var(--g) - 10px); padding: 0 10px; border: 0; background: none; color: var(--green-ink); cursor: pointer; font: 600 var(--fs-body)/1 'Barlow', sans-serif; }
   .cab-all:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   .cab-pl { padding: 0 calc(var(--g) - 6px); }
   .cab-pl .cab-grid { margin: 0; }
@@ -7783,6 +7783,14 @@
   #screen-plan .pg-h[hidden] { display: none; }
   .rd-chev { display: inline-block; flex: none; width: 16px; height: 16px; background-color: currentColor; -webkit-mask: var(--chev) center / 10px no-repeat; mask: var(--chev) center / 10px no-repeat; }
   html[dir="rtl"] .rd-chev, html.is-fa .rd-chev { transform: scaleX(-1); }
+  /* ONE CHEVRON, DRAWN (UI-P3-1, 2026-12-10): a typed › standing alone at a row's end is hidden and the one drawn chevron (--chev, 12 px
+     in a 14 px box, in the text's own colour) takes its place, as on Open and the warm-up. Each span keeps its colour, its place and its
+     turn (scaleX(-1) in Farsi, a quarter turn when a group opens). A span holding anything else (a lock, nothing) is left alone. */
+  :is(.hrow-a, .sr-go, .lib-sugg-a, .tg-chev, .hm-nc, .ck-go, .ax-go, .pl-fc, .ceil-go, .xl-arr, .ts-a, .gr-a, .fs-c, .cr-pk-pg, .chv, .cr-br .c[aria-hidden="true"], .pl-row .c[aria-hidden="true"]):not(:empty):not(:has(*)) {
+    font-size: 0 !important; line-height: 0 !important; }
+  :is(.hrow-a, .sr-go, .lib-sugg-a, .tg-chev, .hm-nc, .ck-go, .ax-go, .pl-fc, .ceil-go, .xl-arr, .ts-a, .gr-a, .fs-c, .cr-pk-pg, .chv, .cr-br .c[aria-hidden="true"], .pl-row .c[aria-hidden="true"]):not(:empty):not(:has(*))::before {
+    content: ''; display: inline-block; vertical-align: middle; width: 14px; height: 14px; background: currentColor;
+    -webkit-mask: var(--chev) center / 12px no-repeat; mask: var(--chev) center / 12px no-repeat; }
   /* the goal card */
   .gl-card { margin: 12px var(--g) 0; padding: 16px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
   .gl-card.gl-bare { padding: 12px; }
@@ -8087,7 +8095,7 @@
       <div class="si-wrap">
         <input id="si-pass" name="password" type="password" autocomplete="current-password" required>
         <button type="button" class="si-eye" id="si-eye" aria-label="Show password" aria-pressed="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M1.8 12S5.6 5.4 12 5.4 22.2 12 22.2 12 18.4 18.6 12 18.6 1.8 12 1.8 12Z"/>
             <circle cx="12" cy="12" r="3.1"/>
@@ -8347,7 +8355,7 @@
   <div class="archive-banner" id="archive-banner">
     <img class="arc-img" id="archive-img" alt="" aria-hidden="true" decoding="async" hidden onerror="cycleImgError(this)">
     <div class="arc-scrim"></div>
-    <button class="archive-back" onclick="goTo('plan')" aria-label="Back to Progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="archive-back" onclick="goTo('plan')" aria-label="Back to Progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="arc-cap">
       <div class="archive-label" id="archive-label">Completed</div>
       <div class="archive-title" id="archive-title"></div>
@@ -8482,22 +8490,22 @@
      Icons are inline SVGs (line-art) so they inherit currentColor and look crisp at any size. -->
 <div class="global-tabs is-hidden" id="global-tabs">
   <button class="nav-item" data-tab="home" onclick="goTo('home')">
-    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6M6 5v14M18 5v14M21 9v6M6 12h12"/></svg></span>
+    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6M6 5v14M18 5v14M21 9v6M6 12h12"/></svg></span>
     <span class="nav-label">Home</span>
   </button>
   <!-- "Progress" since 2026-10-12 (Amir); it was "Game Plan" (2026-09-26, picked from four names; before that "My Plan"
        with a person icon). The screen is this cycle so far, then the Game Plan: the road of cycles from where they
        started to where they go, whose name stays on that road. data-tab and goTo('plan') are unchanged. -->
   <button class="nav-item" data-tab="plan" onclick="goTo('plan')">
-    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 7-8"/><path d="M15 7h4v4"/></svg></span>
+    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 7-8"/><path d="M15 7h4v4"/></svg></span>
     <span class="nav-label">Progress</span>
   </button>
   <button class="nav-item" data-tab="workouts" onclick="goLibrary()">
-    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
     <span class="nav-label">Library</span>
   </button>
   <button class="nav-item" data-tab="notes" onclick="goTo('notes')">
-    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.6-.8L3 21l1.8-5.9A8.5 8.5 0 0 1 12.5 3 8.38 8.38 0 0 1 21 11.5z"/></svg></span>
+    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.6-.8L3 21l1.8-5.9A8.5 8.5 0 0 1 12.5 3 8.38 8.38 0 0 1 21 11.5z"/></svg></span>
     <span class="nav-label">Coach</span>
   </button>
 </div>
@@ -8508,7 +8516,7 @@
 <button class="global-account is-hidden" id="global-account"
   onclick="openAccount(event)" aria-label="Your account: theme, install, help, privacy, sign out" title="Account"></button>
 <!-- The Inbox tray (Home Crowd step 2, idea 90 A): beside the initials, hidden with them. Its clay count is what is newer than the last time the Inbox was opened (paintInboxTray()). -->
-<button class="global-inbox is-off" id="global-inbox" type="button" onclick="openInbox()" aria-label="Inbox" title="Inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l2.4-7a1.6 1.6 0 0 1 1.5-1h10.2a1.6 1.6 0 0 1 1.5 1L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 13h5.2l1.2 2.4h5.2l1.2-2.4H21"/></svg><span class="gi-n" hidden></span></button>
+<button class="global-inbox is-off" id="global-inbox" type="button" onclick="openInbox()" aria-label="Inbox" title="Inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l2.4-7a1.6 1.6 0 0 1 1.5-1h10.2a1.6 1.6 0 0 1 1.5 1L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 13h5.2l1.2 2.4h5.2l1.2-2.4H21"/></svg><span class="gi-n" hidden></span></button>
 
 <!-- ═══ TIMER ═══ -->
 <!-- The rest timer is a half sheet from the bottom (redesign stage 3b): the ring in the exercise's colour, what is resting and what comes next,
@@ -8556,7 +8564,7 @@
       <div class="tgs-next" id="timerGetNext"></div>
       <p class="timer-cue" id="timerGetCue" hidden></p>
     </div>
-    <p class="timer-fold-hint" id="timerFoldHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg><span>Swipe down to keep training. The time keeps going.</span></p>
+    <p class="timer-fold-hint" id="timerFoldHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg><span>Swipe down to keep training. The time keeps going.</span></p>
   </div>
   <div class="timer-paper">
     <!-- Guided Mode only: describe the set just done while resting (stepAfterDone). -->
@@ -8743,7 +8751,7 @@ window.resolveIconKey = function (value) {
 /* Return an <svg> string for a theme key. */
 window.ICON = function (key, stroke) {
   const d = window.__ICONS[key] || window.__ICONS.note;
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${stroke || 1.8}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${stroke || 1.75}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 };
 
 </script>
@@ -10141,8 +10149,8 @@ async function _resumeSync() {
 // The error screen's icons, drawn rather than emoji (⚠️ renders yellow, and neither
 // app shows yellow anywhere).
 const ERROR_ICONS = {
-  offline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l22 22"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/></svg>',
-  locked:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
+  offline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l22 22"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/></svg>',
+  locked:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
 };
 
 // ⚠️ The coach's WhatsApp number is declared HERE, above boot(), and must stay here. With no
@@ -10856,7 +10864,7 @@ function acctIc(kind) {
     game: '<circle cx="12" cy="12" r="9"/><path d="M4.2 7.5c4.5 1.5 4.5 7.5 0 9M19.8 7.5c-4.5 1.5-4.5 7.5 0 9"/>',   // Your game: a ball
     sees: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',   // What the crew sees: an eye
   }[kind] || '';
-  return `<span class="hrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${draw}</svg></span>`;
+  return `<span class="hrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${draw}</svg></span>`;
 }
 // What the Reminders row says at its right: On · 6pm, Off, or nothing until the phone has asked the server (pushLoadMe() fills it in).
 function acctPushVal() {
@@ -10903,13 +10911,13 @@ function openAccount(e) {
   const initials = window.IS_FREE ? '' : name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join('') || 'AA';
   const out = (window.IS_DEMO || window.IS_PREVIEW) ? '' : `
     <div class="acct-out">
-      ${waiting ? `<p class="acct-wait"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.2 4.4 4.4 0 0 0 7 18z"/></svg><span>${waiting === 1 ? 'A session report is' : waiting + ' session reports are'} still waiting for signal. It stays on this phone and goes when you sign in here again.</span></p>` : ''}
+      ${waiting ? `<p class="acct-wait"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.2 4.4 4.4 0 0 0 7 18z"/></svg><span>${waiting === 1 ? 'A session report is' : waiting + ' session reports are'} still waiting for signal. It stays on this phone and goes when you sign in here again.</span></p>` : ''}
       <button type="button" class="acct-signout" id="acct-signout">Sign out</button>
       <p class="acct-foot">Your training stays saved. Sign in again with your username and password.</p>
     </div>`;
   const hasLang = !!(window.AAI18N && AAI18N.beta);
   ov.querySelector('.readiness-modal').innerHTML = `
-    <div class="ac-head"><span class="ac-av" aria-hidden="true">${initials ? esc(initials) : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/></svg>'}</span>
+    <div class="ac-head"><span class="ac-av" aria-hidden="true">${initials ? esc(initials) : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/></svg>'}</span>
       <div class="ac-who">${a.firstName || a.lastName ? '<div class="ac-k">Your account</div>' : ''}<h2 class="ac-name">${esc(name)}</h2><p class="ac-sub">${sub}</p></div></div>
     ${group('The app', `
       ${hasLang ? seg('Language', 'lang', `<button type="button" data-lang="en" aria-pressed="${!AAI18N.fa}">English</button><button type="button" data-lang="fa" lang="fa" aria-pressed="${AAI18N.fa}">فارسی</button>`) : ''}
@@ -10983,7 +10991,7 @@ function openHelp(key) {
   ov.querySelector('.readiness-modal').innerHTML = `
     <div class="readiness-eyebrow">Help</div>
     <h2 class="readiness-title">How the app works</h2>
-    ${window.IS_PREVIEW || (typeof STEP !== 'undefined' && STEP) ? '' : `<button type="button" class="hrow help-tour" onclick="onbReplay()"><span class="hrow-ic" aria-hidden="true">${window.ICON('compass', 1.6)}</span><span class="hrow-b"><span class="hrow-l">Show me the tour again</span><span class="hrow-q">A short walk through your first session.</span></span><span class="hrow-a" aria-hidden="true">›</span></button>`}
+    ${window.IS_PREVIEW || (typeof STEP !== 'undefined' && STEP) ? '' : `<button type="button" class="hrow help-tour" onclick="onbReplay()"><span class="hrow-ic" aria-hidden="true">${window.ICON('compass')}</span><span class="hrow-b"><span class="hrow-l">Show me the tour again</span><span class="hrow-q">A short walk through your first session.</span></span><span class="hrow-a" aria-hidden="true">›</span></button>`}
     <div class="help-list">${buildAppGuideCards(k)}</div>`;
   ov.classList.add('visible');
   const open = ov.querySelector('.help-list .note-card.open');
@@ -11513,7 +11521,7 @@ function roadStateOf(i, idx, over) {
 }
 function roadIc(kind) {
   const d = { lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>' }[kind] || '';
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 }
 // The first sentence of a text and the rest, for Progress's road (Amir's first sentence, signed): a sentence ends at . ! or ? followed by a space
 // and a capital, a digit or an opening quote, and an abbreviation (e.g. i.e. vs. approx. Dr. Mr. Mrs. No.) or a lead of under three words does
@@ -11583,7 +11591,7 @@ function roadProofOf(c, text) {
 }
 function roadTickIc(on) {
   return on ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
-    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4"/><path d="M6 5h11.5l-2.8 3.8 2.8 3.8H6"/></svg>';
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4"/><path d="M6 5h11.5l-2.8 3.8 2.8 3.8H6"/></svg>';
 }
 function roadMapHTML(cycles, idx, over) {
   let h = '';
@@ -12050,7 +12058,7 @@ function paintWeekDoor() {
   if (!wrap || !DATA_WEEKLY || !DATA_SRC) return;
   const idx = Number(DATA_SRC.currentCycleIndex) || 0, w = cycleWeekInfo((DATA_SRC.cycles || [])[idx]);
   if (!w) return;
-  const btn = `<button type="button" class="wk-home" id="home-week-door" onclick="openWeekSheet(${idx}, ${DATA_WEEK})"><span>${w.base ? 'Week ' + DATA_WEEK : 'Week ' + DATA_WEEK + ' of ' + w.total}</span><span aria-hidden="true">›</span></button>`;
+  const btn = `<button type="button" class="wk-home" id="home-week-door" onclick="openWeekSheet(${idx}, ${DATA_WEEK})"><span>${w.base ? 'Week ' + DATA_WEEK : 'Week ' + DATA_WEEK + ' of ' + w.total}</span><span class="chv" aria-hidden="true">›</span></button>`;
   const row = wrap.querySelector('.hm-wk');
   if (row) row.insertAdjacentHTML('beforeend', btn);
 }
@@ -12451,10 +12459,10 @@ function dayHeadHTML(day, idx) {
   const lockedDay = !!window.IS_COURSE_DEMO && day.locked === true;
   const count = lockedDay ? '' : day.testDay === true && testCountOf(day) ? plural(testCountOf(day), 'test') : plural(moveCount, 'exercise');
   const meta = [count, lockedDay ? '' : 'about ' + dayEstMin(day) + ' min'].filter(Boolean).map(p => `<span>${esc(p)}</span>`).join(' · ');
-  const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   return `<div class="dv-cover"><img class="dv-img" alt="" src="${dayArtSrc(day)}" onerror="dayImgError(this)">`
     + `<button type="button" class="day-view-back" onclick="closeDayView()" aria-label="Back to overview">${chev}</button>`
-    + `<button type="button" class="day-view-dark" onclick="toggleDark(event)" aria-label="Toggle dark mode">${window.ICON('moon', 1.6)}</button></div>`
+    + `<button type="button" class="day-view-dark" onclick="toggleDark(event)" aria-label="Toggle dark mode">${window.ICON('moon')}</button></div>`
     + `<div class="dv-head"><div class="dv-chips">${kinds.map(k => `<span class="dv-chip k-${k}"><i aria-hidden="true"></i><span>${KIND_NAME[k]}</span></span>`).join('')}`
     + (wkTxt ? `<span class="dv-chip dv-wk"><span>${wkTxt}</span></span>` : '') + `</div>`
     + `<div class="dv-day"><span>Day ${esc(String(id))}</span>${dayIsOptional(day) ? ' · <span>Optional</span>' : ''}</div>`
@@ -13307,7 +13315,7 @@ function renderHome() {
         <div class="stb-prog" role="progressbar" aria-label="Sets done in this session" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div>
       <div class="session-timer-actions">
         <button type="button" class="session-timer-btn" data-sym="play" onclick="toggleSessionTimer('${day.id}')"><span class="stb-w">Start</span><span class="stb-g" aria-hidden="true">${playMark(10, 12)}</span></button>
-        <button type="button" class="stb-rest" onclick="barRest('${day.id}')" aria-label="Rest timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.8l2.4 1.4M9.5 3h5"/></svg></button>
+        <button type="button" class="stb-rest" onclick="barRest('${day.id}')" aria-label="Rest timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.8l2.4 1.4M9.5 3h5"/></svg></button>
       </div>
       <button type="button" class="session-timer-more" aria-haspopup="menu" aria-expanded="false" aria-label="More: Pause, ${hasStandard ? 'One set at a time, ' : ''}Ask Amir, Stop here and Reset" onclick="toggleBarMore('${day.id}')"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg></button>
       <div class="stb-menu" role="menu">
@@ -13340,7 +13348,7 @@ function renderHome() {
         const names = block.exercises.map(ex => ex.name).filter(Boolean);
         const line = names.slice(0, 3).join(', ') + (names.length > 3 ? ' +' + (names.length - 3) : '');
         html += `<section class="dv-warm" data-day="${day.id}"><button type="button" class="dv-warm-h" aria-expanded="false" onclick="toggleWarm(this.parentElement)">`
-          + `<span class="dv-warm-ic" aria-hidden="true">${window.ICON('mobility', 1.6)}</span>`
+          + `<span class="dv-warm-ic" aria-hidden="true">${window.ICON('mobility')}</span>`
           + `<span class="dv-warm-t"><b>${esc(block.title)}</b><small translate="no">${esc(line)}</small></span><span class="dv-warm-go" aria-hidden="true"></span></button>`
           + `<div class="dv-warm-list" hidden>${block.exercises.map(ex => renderExercise(ex, day.id, 0, blockClass, block.title, blockRest)).join('')}</div></section>`;
         return;
@@ -14193,7 +14201,7 @@ function renderCircuit(ex, dayId, num, blockClass, blockTitle, blockRest) {
     // A warm-up row: the steps and the cues fold under a chevron (shown once the row has either: its
     // own cues, or its Spine entry's when paintSpine() fills the slots). A tap on the row opens them too.
     const cueTog = isPrep
-      ? `<button class="round-cue-tog" type="button" aria-expanded="false" aria-label="How to do it: ${esc(item.name || '')}" onclick="togglePrepCues(event, this.closest('.round-row'))"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`
+      ? `<button class="round-cue-tog" type="button" aria-expanded="false" aria-label="How to do it: ${esc(item.name || '')}" onclick="togglePrepCues(event, this.closest('.round-row'))"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`
       : '';
     // A working circuit keeps its cues open (WK-05), so the steps go behind one small How to do it line
     // under them, shown once the entry has steps (paintSpine()), and the circuit does not grow by them.
@@ -14831,7 +14839,7 @@ function renderNotes() {
       <h2>Questions, swaps, anything that hurts</h2>
       <p>Form videos welcome. I answer on WhatsApp, not in the app.</p>
       <a class="ck-wa-go" href="${esc(coachWhatsAppUrl())}" target="_blank" rel="noopener">${WA_ICON}Open WhatsApp</a>
-      <button type="button" class="ck-wa-cp" onclick="copyCoachNumber(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A1.5 1.5 0 0 1 6.5 5H15"/></svg>Copy number</button>
+      <button type="button" class="ck-wa-cp" onclick="copyCoachNumber(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A1.5 1.5 0 0 1 6.5 5H15"/></svg>Copy number</button>
     </section>`;
 
   // Amir's playbook: the notes that keep. Tapping one opens it in the sheet (openCoachCard()).
@@ -14844,7 +14852,7 @@ function renderNotes() {
       + `${newIs ? '<i class="ck-dot" aria-hidden="true"></i>' : ''}</button>`;
   }).join('');
 
-  const rowsB = `<div class="ck-rows"><button type="button" class="ck-row" onclick="openHelp()"><span class="ck-ic" aria-hidden="true">${window.ICON('help', 1.6)}</span>`
+  const rowsB = `<div class="ck-rows"><button type="button" class="ck-row" onclick="openHelp()"><span class="ck-ic" aria-hidden="true">${window.ICON('help')}</span>`
     + `<span class="ck-rt"><b>How the app works</b><span>Start here if anything is unclear.</span></span><i class="ck-go" aria-hidden="true">›</i></button>${crewAskRowHTML()}</div>`;
 
   el.innerHTML = wa
@@ -15060,7 +15068,7 @@ function coachWhatsAppUrl(about) {
 }
 // The small door used inside a session and a sheet. `onclickJs` recomputes the
 // link at tap time when the message should carry something typed on screen.
-const WA_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.6-.8L3 21l1.8-5.9A8.5 8.5 0 0 1 12.5 3 8.38 8.38 0 0 1 21 11.5z"/></svg>';
+const WA_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.6-.8L3 21l1.8-5.9A8.5 8.5 0 0 1 12.5 3 8.38 8.38 0 0 1 21 11.5z"/></svg>';
 function waInlineHtml(url, label, sub, onclickJs) {
   return `<a class="wa-inline" href="${esc(url)}" target="_blank" rel="noopener"${onclickJs ? ` onclick="${esc(onclickJs)}"` : ''}>
       ${WA_ICON}<span class="wa-inline-txt"><b>${esc(label)}</b><small>${esc(sub)}</small></span>
@@ -15693,7 +15701,7 @@ function habLook(hb) { return HAB_LOOK[hb && hb.id] || ['sparkle', 'hab']; }
 function habObjSvg(obj, size) {
   return `<svg class="io" viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true" focusable="false">${HAB_OBJ_SH}${HAB_OBJ[obj] || HAB_OBJ.sparkle}</svg>`;
 }
-const HAB_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const HAB_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 
 // A habit's number as the screen shows it: the engine's format, and in Farsi the Persian thousands mark «٬» for the Latin comma
 // ("۴٬۲۰۰", never "۴,۲۰۰"). The word lists' "N to go" patterns read «٬» too. Never for a box a number is typed into.
@@ -15948,7 +15956,7 @@ function habRowHtml(hb, k) {
   const tg = hb.id === 'steps' ? stepsTargetOn(k) : 0, ownT = hb.id === 'steps' && tg !== stepsGlobal();
   const shown = hb.id === 'steps' && (ownT || mv) ? raw + mvAll : val;
   const name = ownT ? 'Walk ' + Number(tg).toLocaleString('en-US') + ' steps' : (H.splitEmoji(hb.name)[1] || hb.name);
-  const mark = `<span class="hb-ic" aria-hidden="true">${done ? HAB_TICK : window.ICON(habIconKey(hb), 2)}</span>`;
+  const mark = `<span class="hb-ic" aria-hidden="true">${done ? HAB_TICK : window.ICON(habIconKey(hb))}</span>`;
   // WHAT IS LEFT, never where you are (AA Proof's own note on this line): the − and + already say the number, and "3,500
   // steps to go" is the half an athlete acts on. A habit you tick rather than count says what it ASKS for instead, which
   // is how the session's row stops reading "Not yet" at someone who has not trained yet today.
@@ -16499,7 +16507,7 @@ function hrowIc(kind) {
     height: '<rect x="8" y="3.5" width="8" height="17" rx="2"/><path d="M8 8h3M8 12h3M8 16h3"/>',
     tests: '<rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 9h6M9 13h6M9 17h3"/>',
   }[kind] || '';
-  return `<span class="hrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${draw}</svg></span>`;
+  return `<span class="hrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${draw}</svg></span>`;
 }
 
 // ── HOLD SERVE: THE TRAINING WEEKS HELD IN A ROW (Career Mode phase 1, 2026-10-17) ──────────────────────────────────────────────
@@ -17486,7 +17494,7 @@ function goalLateDone() {
       && now - new Date(g.done_at).getTime() < GOAL_LATE_DAYS * 864e5)
     .sort((a, b) => String(b.month).localeCompare(String(a.month)))[0] || null;
 }
-const PG_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+const PG_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
 function goalTilesHTML() {
   let p = null;
   try { p = cycleProgress(); } catch (e) { p = null; }
@@ -18334,9 +18342,9 @@ function crewAccountFace(btn) {
   if (h) btn.insertAdjacentHTML('beforeend', `<img class="fc-img" alt="" src="${esc(h.url)}" onerror="this.remove()">`);
   if (!h || h.fv !== p.fv) crewFaceAsk(p.ck, p.fv);
 }
-const CREW_BELL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16zM10 20a2 2 0 0 0 4 0"/></svg>';
+const CREW_BELL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16zM10 20a2 2 0 0 0 4 0"/></svg>';
 // The day's attendance wears a tick, not the bell: it is the roll call, not a moment anyone earned.
-const CREW_TICK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>';
+const CREW_TICK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>';
 const CREW_CAM_SVG ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg>';
 // The clap: the "hands-clapping" icon of Phosphor Icons, MIT licence, regular weight (256 box, fill currentColor, no external reference). Amir, 2026-10-24: the first
 // drawing was not recognisable as clapping hands at button size. The 👏 character is YELLOW on phones and the text variation selector is ignored on iOS, so it is never put in
@@ -19324,7 +19332,7 @@ function crewTtFaces(it, today) {
 function crewFacesHTML() {
   if (!BELL) return '';
   const it = crewTodayItem(), crew = Array.isArray(BELL.crew) ? BELL.crew : [], doors = crewDoorOn();
-  const head = `<div class="cr-th"><h2>Today</h2>${crew.length ? `<button type="button" class="cr-bt cr-th-go" onclick="goTo('crewwho')" aria-label="See who is in the crew">In the crew <span aria-hidden="true">›</span></button>` : ''}</div>`;
+  const head = `<div class="cr-th"><h2>Today</h2>${crew.length ? `<button type="button" class="cr-bt cr-th-go" onclick="goTo('crewwho')" aria-label="See who is in the crew">In the crew <span class="chv" aria-hidden="true">›</span></button>` : ''}</div>`;
   // Say hello (86, Home Crowd step 4b): under the faces (or under the quiet line), for the newest face that joined this week, while the one-time cheer hint is not using the line
   const hello = hintOn => {
     const newbie = !hintOn && doors && crewMe().can_post ? crew.find(c => c && c.new && !c.me && c.ck) : null;
@@ -19380,7 +19388,7 @@ function crewRaceCard() {
     const p = crewPersonOf(r), inner = `<i class="p">${Number(r.pos) || ''}</i>${crewFace(p, 'line')}<span class="n">${r.is_me ? 'You' : `<bdi>${esc(r.who || '')}</bdi>`}</span><span class="x">${crewScNum(r.xp)}</span>`;
     return crewDoor(p, 'cr-rr' + (r.is_me ? ' me' : ''), inner) || `<div class="cr-rr${r.is_me ? ' me' : ''}">${inner}</div>`;
   }).join('');
-  const more = board.length > 3 ? `<button type="button" class="cr-bt cr-sc-more" onclick="goTo('crewboard')">The whole board <span aria-hidden="true">›</span></button>` : '';
+  const more = board.length > 3 ? `<button type="button" class="cr-bt cr-sc-more" onclick="goTo('crewboard')">The whole board <span class="chv" aria-hidden="true">›</span></button>` : '';
   return `<section class="cr-sc cr-race" id="crew-race" aria-label="The race"><div class="cr-sc-h"><h3>The race</h3><span class="cr-sc-n">${esc(CREW_SCOPE_WORDS[s][1])}</span></div>`
     + `<div class="cr-race-b">${big ? `<div class="cr-race-me"><b>${esc(big)}</b>${sub ? `<span>${sub}</span>` : ''}</div>` : ''}<div class="cr-race-rows">${rows}</div></div>${more}</section>`;
 }
@@ -19470,7 +19478,7 @@ function crewOpenCard() {
   return `<section class="cr-sc cr-open" aria-label="The Open"><div class="cr-sc-h"><h3>The Open · <span dir="auto">${esc(o.title)}</span></h3></div>`
     + (o.how ? `<p class="cr-o-how" dir="auto">${esc(o.how)}</p>` : '')
     + (board.length ? `<div class="cr-ob">${tiles}</div>` : '<p class="cr-o-none">Nobody has put a result up yet. Be first.</p>')
-    + (board.length > 4 ? `<button type="button" class="cr-bt cr-sc-more" onclick="crewOpenAll()">All ${board.length} <span aria-hidden="true">›</span></button>` : '')
+    + (board.length > 4 ? `<button type="button" class="cr-bt cr-sc-more" onclick="crewOpenAll()">All ${board.length} <span class="chv" aria-hidden="true">›</span></button>` : '')
     + (myVal != null ? `<span class="cr-o-mine">Your result: ${esc(crewOpenNum(myVal) + unit)}. Beat it and send me the new one.</span>` : '')
     + `<a class="cr-sc-act cr-o-go" href="${esc(coachWhatsAppUrl(msg))}" target="_blank" rel="noopener">${myVal != null ? 'Send a better one' : 'Send Amir your result'}</a>${send}</section>`;
 }
@@ -20583,7 +20591,7 @@ function playerHTML(key, p, note) {
   if (tro.length) {
     const all = tro.length > 3 || lvN >= 10;
     b += `<div class="cab-trh"><h2 class="prog-sec">Trophies · ${tro.length + medals.length}${plMark(p, own, 'achievement', mk)}</h2>`
-      + (all ? `<button type="button" class="cab-all" onclick="openPlayerAchievements('${esc(key)}')" aria-label="All ${tro.length + medals.length} trophies">All ›</button>` : '') + `</div>`
+      + (all ? `<button type="button" class="cab-all" onclick="openPlayerAchievements('${esc(key)}')" aria-label="All ${tro.length + medals.length} trophies">All<i class="rd-chev" aria-hidden="true"></i></button>` : '') + `</div>`
       + `<div class="cab-pl"><div class="cab-grid">${tro.slice(0, 3).map(t => plTrophyCell(t, key)).join('')}</div></div>`;
   }
   const hon = Array.isArray(p.honours) ? p.honours : [];
@@ -20593,7 +20601,7 @@ function playerHTML(key, p, note) {
   if (posts.length) b += `<h2 class="prog-sec">${own ? 'This week' : 'Posted this week'}</h2><div class="pl-list">${posts.map(playerPostRow).join('')}</div>`;
   if (own) {
     if (p.member === false && !p.under13) h += `<p class="pl-note">Only you see this page now. Join the crew and this is what they see.</p><button type="button" class="cr-go pl-join" onclick="playerJoin()">Join the crew</button>`;
-    else if (!p.under13) h += `<p class="pl-note">This is what the crew sees.${mk.n ? ' Parts marked Only you stay with you.' : ''}</p><button type="button" class="cr-bt pl-door" onclick="openCrewSettings()"><span>What the crew sees</span><span aria-hidden="true">›</span></button>`;
+    else if (!p.under13) h += `<p class="pl-note">This is what the crew sees.${mk.n ? ' Parts marked Only you stay with you.' : ''}</p><button type="button" class="cr-bt pl-door" onclick="openCrewSettings()"><span>What the crew sees</span><span class="chv" aria-hidden="true">›</span></button>`;
   }
   const cta = own ? '' : playerCheerHTML(key, p);
   return h + b + (cta ? `<div class="pl-cta">${cta}</div>` : '');
@@ -23036,7 +23044,7 @@ function openPushSettings() {
     : !live ? 'Off. Turn them on and you get a nudge when you have not trained, and one at the end of the day for your habits.'
     : 'On. Nothing before 8am or after 10pm, and never more than two in a day.';
   // REDESIGN STAGE 8: the title in the middle, one white card of switches (each kind in its own colour, a black switch), the hour as one row, Turn them all off apart at the bottom.
-  const ic = (kind, d) => `<span class="rm-ic" style="--c:var(--k-${kind}-tint);--t:var(--k-${kind}-t)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`;
+  const ic = (kind, d) => `<span class="rm-ic" style="--c:var(--k-${kind}-tint);--t:var(--k-${kind}-t)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`;
   const PUSH_IC = {
     workout: ic('str', '<path d="M6.5 8v8M17.5 8v8M3.5 10v4M20.5 10v4M6.5 12h11"/>'),
     habits: ic('hab', '<path d="M12 3.5s6 6.2 6 10.2a6 6 0 0 1-12 0c0-4 6-10.2 6-10.2z"/>'),
@@ -23855,7 +23863,7 @@ function actHintHtml() {
   if (!_actHint) return '';
   return `<div class="hb-wrap ah-wrap" role="note">
     <div class="ah-box">
-      <span class="hb-ic" aria-hidden="true">${window.ICON('court', 2)}</span>
+      <span class="hb-ic" aria-hidden="true">${window.ICON('court')}</span>
       <div class="ah-b"><b>Played tennis or padel today?</b><span>Add it, and anything else you did. It counts toward your steps too.</span></div>
     </div>
     <div class="ah-acts"><button type="button" class="pt-yes" onclick="actHintAdd()">Add activity</button><button type="button" class="ah-no" onclick="actHintClose()">Got it</button></div>
@@ -23880,7 +23888,7 @@ function playedRowHtml(k) {
     const eff = { easy: 'Easy', normal: 'Normal', hard: 'Hard' }[last.effort];
     return `<div class="hb-wrap pt-wrap">
     <div class="hb-row pt-row">
-      <div class="hb-main pt-main"><span class="hb-ic" aria-hidden="true">${window.ICON('activity', 2)}</span><span class="hb-b"><span class="hb-name">Played today?</span>
+      <div class="hb-main pt-main"><span class="hb-ic" aria-hidden="true">${window.ICON('activity')}</span><span class="hb-b"><span class="hb-name">Played today?</span>
         <span class="hb-sub pt-sub"><span>${esc(ACT_LABEL[last.kind] || 'Activity')}</span> · <span>${Math.round(Number(last.mins))} min</span> · <span>${esc(eff)}</span>${when ? ` · <span>like ${esc(when)}</span>` : ''}</span></span></div>
       <button type="button" class="pt-yes" onclick="playedYes()"${busy ? ' disabled' : ''}>${busy ? 'Saving…' : 'Yes, add it'}</button>
     </div>
@@ -25720,7 +25728,7 @@ function libTileHtml(cat) {
     + `<span class="hm-pic hk-${look.kind}" data-cat="${esc(cat.id)}">${libCatPic(cat.id, look)}</span>`
     + `<span class="lc-info"><span class="lc-info-b"><span class="lc-name">${esc(cat.title || '')}</span><span class="lc-count">${n} ${n === 1 ? 'workout' : 'workouts'}</span></span><span class="sr-go" aria-hidden="true">›</span></span></button>`;
 }
-const LIB_BOOKMARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.5-6 4.5z"/></svg>';
+const LIB_BOOKMARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.5-6 4.5z"/></svg>';
 async function renderSessionsWorld() {
   const scroll = document.getElementById('wl-scroll-train');
   if (!scroll) return;
@@ -26190,7 +26198,7 @@ function lessonFoot(key, lesson) {
   const plan = lessonsPlan(), nx = plan && plan.list.find(l => l.n === lesson.n + 1);
   const was = !!lessonsLoad()[key];
   return '<i class="lz-sentinel" id="lz-sentinel" aria-hidden="true"></i><p class="lz-read" id="lz-read"' + (was ? '' : ' hidden') + '>' + _lzTick + '<span>Lesson read</span></p>'
-    + (nx ? '<button type="button" class="hrow lz-nextrow" onclick="lessonNext()"><span class="hrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8l4 4-4 4"/></svg></span>'
+    + (nx ? '<button type="button" class="hrow lz-nextrow" onclick="lessonNext()"><span class="hrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8l4 4-4 4"/></svg></span>'
       + '<span class="hrow-b"><span class="hrow-l">Next lesson</span><span class="hrow-v">' + esc(nx.title) + '</span></span>' + (nx.locked ? '<span class="hrow-a">' + cdLockIc('Locked') + '</span>' : '<span class="hrow-a" aria-hidden="true">›</span>') + '</button>' : '');
 }
 function lessonWatchEnd(key) {
@@ -26348,7 +26356,7 @@ function renderArticleBlocks(blocks) {
       case 'workout':
         // A session inside an article is a door row (Home's .hrow look).
         return `<button type="button" class="hrow ar-workout-card" data-file="${esc(b.file || '')}" onclick="openWorkout(this.dataset.file)">
-          <span class="hrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg></span>
+          <span class="hrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg></span>
           <span class="hrow-b"><span class="hrow-l">Session</span><span class="hrow-v">${esc(b.label || b.id || 'Workout')}${b.meta ? `<small>${esc(b.meta)}</small>` : ''}</span></span>
           <span class="hrow-a" aria-hidden="true">›</span></button>`;
       default:
@@ -26554,7 +26562,7 @@ const LIB_IC = {
 };
 function libFactsHtml(wk) {
   const sp = t => `<span>${esc(t)}</span>`;
-  const row = (ic, inner) => `<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LIB_IC[ic]}</svg><span>${inner}</span></li>`;
+  const row = (ic, inner) => `<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LIB_IC[ic]}</svg><span>${inner}</span></li>`;
   const kit = Array.isArray(wk.kit) ? wk.kit : (wk.equipment ? [libKitShort(wk)] : []);
   return row('time', [wk.duration, wk.level].filter(Boolean).map(sp).join(' · '))
     + (wk.focusTag ? row('focus', sp(wk.focusTag)) : '')
@@ -26699,7 +26707,7 @@ function wsBarHTML(hasStandard) {
         <div class="stb-prog" role="progressbar" aria-label="Sets done in this session" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div>
       <div class="session-timer-actions">
         <button type="button" class="session-timer-btn" data-sym="play" onclick="toggleSessionTimer('ws')"><span class="stb-w">Start</span><span class="stb-g" aria-hidden="true">${playMark(10, 12)}</span></button>
-        <button type="button" class="stb-rest" onclick="barRest('ws')" aria-label="Rest timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.8l2.4 1.4M9.5 3h5"/></svg></button>
+        <button type="button" class="stb-rest" onclick="barRest('ws')" aria-label="Rest timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.8l2.4 1.4M9.5 3h5"/></svg></button>
       </div>
       <button type="button" class="session-timer-more" aria-haspopup="menu" aria-expanded="false" aria-label="More: Pause, ${hasStandard ? 'One set at a time, ' : ''}Stop here and Reset" onclick="toggleBarMore('ws')"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg></button>
       <div class="stb-menu" role="menu">
@@ -26918,7 +26926,7 @@ async function openWorkout(file) {
       const names = (block.exercises || []).map(ex => ex.name).filter(Boolean);
       const line = names.slice(0, 3).join(', ') + (names.length > 3 ? ' +' + (names.length - 3) : '');
       html += `<section class="dv-warm" data-day="ws"><button type="button" class="dv-warm-h" aria-expanded="false" onclick="toggleWarm(this.parentElement)">`
-        + `<span class="dv-warm-ic" aria-hidden="true">${window.ICON('mobility', 1.6)}</span>`
+        + `<span class="dv-warm-ic" aria-hidden="true">${window.ICON('mobility')}</span>`
         + `<span class="dv-warm-t"><b>${esc(block.title)}</b><small translate="no">${esc(line)}</small></span><span class="dv-warm-go" aria-hidden="true"></span></button>`
         + `<div class="dv-warm-list" hidden>${(block.exercises || []).map(ex => renderExercise(ex, 'ws', 0, blockClass, block.title, blockRest)).join('')}</div></section>`;
       return;
@@ -27504,7 +27512,7 @@ function earlyWhyHtml(day, why) {
   return `<div class="early-why"><div class="ew-q">What stopped you? <span>Optional</span></div><div class="ew-chips">` +
     EARLY_WHY.map(([k, l]) => `<button type="button" class="ew-chip${why === k ? ' on' : ''}" aria-pressed="${why === k}" onclick="setEarlyWhy('${d}', '${k}')">${esc(l)}</button>`).join('') +
     `</div>` + (why === 'pain' && painCards().length   // their own pain card first (trust fix 3, 2026-12-07)
-      ? `<div class="ew-wa"><button type="button" class="cs-flag-row" onclick="openPainCard('${d}')"><span>What to do about pain</span><span aria-hidden="true">›</span></button></div>` : '') +
+      ? `<div class="ew-wa"><button type="button" class="cs-flag-row" onclick="openPainCard('${d}')"><span>What to do about pain</span><span class="chv" aria-hidden="true">›</span></button></div>` : '') +
     (why === 'pain'
       ? `<div class="ew-wa">${waInlineHtml(coachWhatsAppUrl('About Day ' + day + ': '), 'Tell me about it', 'On WhatsApp, with your note and the day.', 'this.href=sessionWaUrl(\'' + d + '\')')}</div>` : '') +
     `</div>`;
@@ -28156,7 +28164,7 @@ function rdyWhereHtml(day, which, list) {
 function rdyDoorHtml(day) {
   const d = esc(String(day));
   return '<div class="rdy-door">' + (painCards().length
-    ? `<button type="button" class="cs-flag-row" onclick="openPainCard('${d}')"><span>What to do about pain</span><span aria-hidden="true">›</span></button>`
+    ? `<button type="button" class="cs-flag-row" onclick="openPainCard('${d}')"><span>What to do about pain</span><span class="chv" aria-hidden="true">›</span></button>`
     : waInlineHtml(coachWhatsAppUrl('Something feels wrong in Day ' + day + ': '), 'Tell me about it', 'On WhatsApp, with the day.')) + '</div>';
 }
 function rdyCourtHtml() {
@@ -31797,7 +31805,7 @@ function syncDarkToggle() {
   if (btn) {
     const a = (DATA && DATA.athlete) || {};
     const ini = ((a.firstName || '').trim().charAt(0) + (a.lastName || '').trim().charAt(0)).toUpperCase();
-    if (window.IS_FREE && !ini) { btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/></svg>'; btn.setAttribute('aria-label', 'Account'); }
+    if (window.IS_FREE && !ini) { btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/></svg>'; btn.setAttribute('aria-label', 'Account'); }
     else btn.textContent = ini || (ATHLETE_ID || 'A').charAt(0).toUpperCase();
     crewAccountFace(btn);   // your face over your initials, once the crew has one
   }
@@ -34453,7 +34461,7 @@ const AX_COURT = {
     + '<rect x="10" y="10" width="340" height="700" stroke-width="16"/><path d="M10 117h340M10 603h340M180 117v486"/>'
     + '<path d="M0 360h360" stroke-width="12"/></svg>',
 };
-const AX_HIST_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+const AX_HIST_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
   + '<path d="M3 17l5-5 4 3 7-8"/><path d="M15 7h4v4"/></svg>';
 function axHero(name, pattern, why, inProg) {
   return `<header class="ax-hero">
@@ -34475,7 +34483,7 @@ function axTiles(e) {
   const qs = (e.qualities || []).filter(q => QUALS_BY_ID[q]);
   if (!qs.length) return '';
   return `<div class="ax-builds"><div class="ax-lbl">Builds</div><div class="ax-tiles">${qs.map(q =>
-    `<button type="button" class="ax-tile" data-q="${esc(q)}" aria-label="${esc(QUALS_BY_ID[q].name)}: what it means"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${
+    `<button type="button" class="ax-tile" data-q="${esc(q)}" aria-label="${esc(QUALS_BY_ID[q].name)}: what it means"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${
       QUAL_ICON[q] || ''}</svg><b>${esc(QUALS_BY_ID[q].name)}</b><span class="ax-go" aria-hidden="true">›</span></button>`).join('')}</div></div>`;
 }
 // Three plain lists (Amir, 2026-09-24: "remove the rung, too much information"). Regressions and progressions
@@ -36361,7 +36369,7 @@ window.crewPostOne = crewPostOne;
 function crewAskRowHTML() {
   if (!crewAllowed()) return '';
   return `<button type="button" class="ck-row" id="coach-ask" onclick="openCrewAsk()">
-      <span class="ck-ic" aria-hidden="true">${window.ICON('note', 1.6)}</span>
+      <span class="ck-ic" aria-hidden="true">${window.ICON('note')}</span>
       <span class="ck-rt"><b>Ask for the crew</b><span>Amir answers one question a week</span></span>
       <i class="ck-go" aria-hidden="true">›</i>
     </button>`;
