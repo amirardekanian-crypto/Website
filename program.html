@@ -33873,7 +33873,8 @@ function paintLastTime(card) {
   if (!isCircuit) {
     paintKgCol(card);                             // a weight logged before keeps the kg box
     // video and cues open the first time only, and only before Start: once the session runs, a card opens on its sets (UX P1-4)
-    openHowFirstTime(card, !hist.length && !(card.closest('#screen-home') && card.dataset.day !== 'ws' && sessionUnderway()));
+    // a Library session keeps it open (as openHowSimple does): history arriving there never folds it
+    if (card.closest('#screen-home')) openHowFirstTime(card, !hist.length && !(card.dataset.day !== 'ws' && sessionUnderway()));
     paintAbout(card);                             // history alone earns the ⓘ: its sheet's Your history row is a way in too
   }
 

@@ -209,27 +209,30 @@ const HIST_MET = H.HISTORY.map(s => Object.assign({}, s, { log: s.log.concat([{ 
     t.check(`${tag}: Guided carries the steps with the card`, g.steps === 5 && /5 steps/.test(g.label), JSON.stringify(g));
     await p.evaluate(() => closeStepMode());
 
-    // 6. the About sheet (Changeover, 2026-10-12): from Library → Exercises "How do I do it?" (the video, You need, the
-    // steps, the cues) is the first band, above "What does it do?"; from a card, none of it (scripts/headless/about-sheet.js has the rest)
-    const sheet = await p.evaluate(`(() => {
-      openExerciseSheet('barbell-back-squat', xlCardFor('barbell-back-squat'), true);
-      const m = document.querySelector('#hist-overlay .readiness-modal');
-      const y = sel => { const e = m.querySelector(sel); return e ? Math.round(e.getBoundingClientRect().top + m.scrollTop) : null; };
-      const qs = [...m.querySelectorAll('.ax-band h3.ax-q')];
-      const does = qs.find(q => q.textContent === 'What does it do?');
-      const lib = { video: y('.ax-how .ex-vunit'), kit: y('.ax-how .ex-kit'), steps: y('.ax-steps'), cues: y('.ax-cues'),
-        does: does ? Math.round(does.getBoundingClientRect().top + m.scrollTop) : null,
-        n: m.querySelectorAll('.ax-steps li').length, label: qs.length ? qs[0].textContent : '', over: m.scrollWidth - m.clientWidth };
-      closeHistorySheet();
-      openExerciseSheet('barbell-back-squat', ${H.card('Barbell Back Squat')});
-      const fromCard = { steps: m.querySelectorAll('.ax-steps, .ex-steps').length, video: m.querySelectorAll('.ex-vunit').length, cues: m.querySelectorAll('.ax-cues').length };
+    // 6. the exercise page (UX P2-2, 2026-12-10; it was the About sheet): from Library → Exercises it opens on How, which holds
+    // the video, You need, the steps and the cues in that order; What does it do? lives on Why. From a card it opens on Why,
+    // where none of them shows (scripts/headless/about-sheet.js has the rest)
+    const sheet = await p.evaluate(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      openExerciseSheet('barbell-back-squat', xlCardFor('barbell-back-squat'), true); await wait(300);
+      const m = document.querySelector('#hist-overlay .readiness-modal'), body = () => m.querySelector('.ex-body');
+      const vis = e => !!(e && e.getClientRects().length);
+      const y = sel => { const e = [...body().querySelectorAll(sel)].find(vis); return e ? Math.round(e.getBoundingClientRect().top) : null; };
+      const on = () => { const t = m.querySelector('[data-tab][aria-selected="true"], [data-tab].on'); return t ? t.dataset.tab : ''; };
+      const lib = { tab: on(), video: y('.ex-vunit'), kit: y('.ex-kit'), steps: y('.ax-steps, .ex-steps'), cues: y('.ax-cues, .ex-cues'),
+        does: [...body().querySelectorAll('h3')].some(h => vis(h) && h.textContent === 'What does it do?'),
+        n: body().querySelectorAll('.ax-steps li, .ex-steps li').length, over: m.scrollWidth - m.clientWidth };
+      closeHistorySheet(); await wait(200);
+      openExerciseSheet('barbell-back-squat', ${H.card('Barbell Back Squat')}); await wait(300);
+      const shown = sel => [...body().querySelectorAll(sel)].filter(vis).length;
+      const fromCard = { tab: on(), steps: shown('.ax-steps, .ex-steps'), video: shown('.ex-vunit'), cues: shown('.ax-cues, .ex-cues') };
       closeHistorySheet();
       return { lib, fromCard };
     })()`);
     const L = sheet.lib;
-    t.check(`${tag}: About sheet from Library: How do I do it? (video, You need, steps, cues) before What does it do?`,
-      L.label === 'How do I do it?' && L.n === 5 && L.video < L.kit && L.kit < L.steps && L.steps < L.cues && (L.does == null || L.cues < L.does) && L.over <= 0, JSON.stringify(L));
-    t.check(`${tag}: About sheet from a card: no video, steps or cues`, sheet.fromCard.steps === 0 && sheet.fromCard.video === 0 && sheet.fromCard.cues === 0, JSON.stringify(sheet.fromCard));
+    t.check(`${tag}: exercise page from Library: How has the video, You need, the steps, the cues, in that order, and not What does it do?`,
+      L.tab === 'how' && L.n === 5 && L.video < L.kit && L.kit < L.steps && L.steps < L.cues && !L.does && L.over <= 0, JSON.stringify(L));
+    t.check(`${tag}: exercise page from a card: it opens on Why, with no video, steps or cues showing`, sheet.fromCard.tab === 'why' && sheet.fromCard.steps === 0 && sheet.fromCard.video === 0 && sheet.fromCard.cues === 0, JSON.stringify(sheet.fromCard));
     if (w === 360 && !dark) {
       await p.evaluate(() => { openExerciseSheet('box-jump', null, true); });
       await p.waitForTimeout(400);

@@ -256,7 +256,7 @@ const OVERLAP = `(() => {
       return {
         ownBox: !!document.getElementById('xl-q'), ph: document.getElementById('lib-q').placeholder,
         chips: chips.map(b => ({ t: b.textContent, on: b.classList.contains('on'), h: Math.round(b.getBoundingClientRect().height), size: parseFloat(c(b).fontSize) })),
-        row: row && { name: c(row.querySelector('b')).fontSize, small: [...row.querySelectorAll('*')].filter(e => e.getClientRects().length && e.textContent.trim() && parseFloat(c(e).fontSize) < 12).length, text: row.textContent.replace(/\s+/g, ' ').trim() },
+        row: row && { name: c(row.querySelector('b')).fontSize, small: [...row.querySelectorAll('*')].filter(e => e.getClientRects().length && e.textContent.trim() && parseFloat(c(e).fontSize) > 0 && parseFloat(c(e).fontSize) < 12).length, text: row.textContent.replace(/\s+/g, ' ').trim() },
         groups: [...document.querySelectorAll('#xl-list .xl-group')].map(g => g.textContent),
       };
     });
@@ -680,7 +680,7 @@ const OVERLAP = `(() => {
     const scan = (screenSel, ctlSel) => p.evaluate(([screenSel, ctlSel]) => {
       const root = document.querySelector(screenSel);
       const controls = [...root.querySelectorAll(ctlSel)].filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return { c: (e.className || e.tagName).toString().split(' ')[0], w: Math.round(r.width), h: Math.round(r.height) }; });
-      const small = [...root.querySelectorAll('*')].filter(e => e.getClientRects().length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12 && getComputedStyle(e).visibility !== 'hidden').map(e => (e.className || e.tagName).toString().split(' ')[0]).slice(0, 5);
+      const small = [...root.querySelectorAll('*')].filter(e => e.getClientRects().length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) > 0 && parseFloat(getComputedStyle(e).fontSize) < 12 && getComputedStyle(e).visibility !== 'hidden').map(e => (e.className || e.tagName).toString().split(' ')[0]).slice(0, 5);
       const cut = [...root.querySelectorAll('.lc-name, .lw-name, .ws-title, .lc-title, .ar-htitle, .lib-tab-w, .sr-name, .rd-t, .wb-k')].filter(e => e.getClientRects().length && e.scrollWidth - e.clientWidth > 1).map(e => e.className.toString().split(' ')[0]);
       return { controls, small, cut, sideways: document.documentElement.scrollWidth - innerWidth, bg: getComputedStyle(document.body).backgroundColor };
     }, [screenSel, ctlSel]);

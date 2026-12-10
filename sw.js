@@ -803,7 +803,8 @@
 // v409: app files changed (2026-12-10): A guard for the UI audit's look rules: check.js look (look-rules.js) opens 13 screens light and dark and fails on a word in Barlow Condensed, a typed arrow standing alone, text under 12 px or a second black button on the
 // v410: app files changed (2026-12-10): Achievements are shorter (UX P3-2, Amir's pick B, 2026-12-10): each group folds to one row, its badges won (up to 5, then +N) and a chevron; tap to open the grid, tap again to fold; a chip other than All opens what it sh
 // v411: app files changed (2026-12-10): Library numbering is 1, 2, 3 like the training day (UX P3-2, Amir's pick A, 2026-12-10): the exercise number no longer pads to 01 in a Library session.
-const CACHE = 'aap-v411';
+// v412: app files changed (2026-12-10): A Library session keeps How to do it open on an exercise you have done before; history arriving there no longer folds it (as simple cards already did).
+const CACHE = 'aap-v412';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
