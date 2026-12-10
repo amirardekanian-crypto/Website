@@ -4,6 +4,7 @@
 
 How the data and a session behave: [`program-app.md`](program-app.md).
 Reference, section by section: [`PROGRAM-APP.md`](../../PROGRAM-APP.md).
+**The look is the redesign's:** [`02-build-rules.md`](../../Content/redesign/02-build-rules.md) wins over old green wording.
 
 ## What must never break
 
@@ -20,29 +21,29 @@ Reference, section by section: [`PROGRAM-APP.md`](../../PROGRAM-APP.md).
   the card suggests a weight mid-set. Records → "+ Log a max" (`paintCeilingForm()`) is the one hand-entry door.
 - **The working card** (Fresh Eyes, Amir 2026-09-27; `PROGRAM-APP.md` → *The working card*): a closed card shows
   **no history** (*"no history on the exercise card when not opened"*); its numbers are one line and a pill that says
-  something stays a pill (the green `intent` pill, the check-in's pills); the ⓘ follows the name, after its chevron,
+  something stays a pill (the `intent` pill, the check-in's pills); the ⓘ follows the name, after its chevron,
   clay for a Because, a clay dot after the name is a Coach's Note, and the exercise's number is the tick (Centre Court,
   Amir 2026-10-12: the day's look is ONE CSS block, `PROGRAM-APP.md` → *Centre Court*). **One circle, everywhere** (Amir,
   2026-10-25): warm-ups and circuit rounds carry a set's circle too (`PROGRAM-APP.md` → *The working card*).
-  **The chevron that opens a card follows the NAME, and an open card is the same row turned green** (Amir, 2026-10-19:
+  **The chevron that opens a card follows the NAME** (Amir, 2026-10-19:
   *"everytime i want to click, i click on the i button instead"* and *"i feel like everything moves"*; the directions he
   picked are *Name carries it* and *Stay put*). Nothing in the head moves or changes size when a card opens — the
   scoreboard, the *● 06* eyebrow and the 28 px capitals name are gone, the line of numbers is the scoreboard — and the
   body is carried in and out on the card's own height (`foldCard()`, the one door for every open and close;
-  `scripts/headless/fold.js`). The green and the ink are ONE switch, the `--head-*` tokens on `.checklist-item`: a new
+  `scripts/headless/fold.js`). The row's colours are ONE switch, the `--head-*` tokens on `.checklist-item`: a new
   colour in the row reads them, or it will not fade with the rest. **No Last time box on the open card either** (Amir,
   2026-10-12: *"their last time, is actually already in the reps, weight box"*): last time's weight is each empty kg
   box's LAST, a set that ran over keeps its faint line, the whole history is the **Your history** door under How to do it
   (Amir, 2026-11-23: *"Build B"*), and only a circuit keeps its strip. The kg box follows the Spine's equipment (`kgWanted()`): hidden, never removed.
 - **The ⓘ's About sheet is Changeover** (Amir, 2026-10-12: *"lets go with A"*; `PROGRAM-APP.md` → *The About sheet*): a
-  green top with Amir's reason signed as the week note signs (`WN_SIG` and his photo), then one question per band. Its look
+  top with Amir's reason signed as the week note signs (`WN_SIG` and his photo), then one question per band. Its look
   is `.ax-sheet`, which `sheetWrap()` takes off before any other page draws into the shared frame. **No WhatsApp door and
   no impact on it**: impact is drawn nowhere in the athlete app (the entry keeps it for the app's rules and the coach).
 - **Home leads with the week** (Amir 2026-10-12, Quiet Frame #6; HOME-02 before it; `PROGRAM-APP.md` → *Home and Progress
   in the Centre Court look*): the greeting, This Week (the week note in its week), **Next up** (the suggested day,
   `suggestedDayId()`: since 2026-10-13 the day AFTER the last one trained, so short weeks rotate through every day; as the day's
-  cover with one green button: Open Day N, or Resume and its clock), the other days as
-  paper rows (`.dc-row`, `data-dl`, the P24 numeral, solid green when done), then **New from Amir** while his newest line is unread,
+  cover with one black button: Open Day N, or Resume and its clock), the other days as
+  paper rows (`.dc-row`, `data-dl`, P24 numeral), then **New from Amir** while his newest line is unread,
   then **today's habits as one card** (`PROGRAM-APP.md` → *The Ring*).
   **HOME CARRIES NO DOOR ROW OF ITS OWN** (2026-10-20, Amir: *"i think the career row is redundant, it just shows level when we can
   see level 10 times"*): the **Career row and Hold Serve's row are gone**, and what they said is where it can be acted on — the
@@ -70,7 +71,7 @@ Reference, section by section: [`PROGRAM-APP.md`](../../PROGRAM-APP.md).
   `history.scrollRestoration` is `manual`: the layer's own button places the page, never the browser.
 - **The app has ONE colour set, declared once, on `body` and `body[data-dark]`, never on `:root`** (Amir, 2026-10-12). Since redesign stage 1 (2026-12-08, Amir's palette): a cool page, white cards; **ink is the main action** (`--act` / `--act-on`; `--fill`, `--mark`, `--btn`, `--tile` follow it); **orange is the one "look here" accent** (`--look` for a dot, border or fill carrying INK text, `--on-look`; `--look-ink` its text; `--clay*`, `--ice` read it); a second tap that clears is red (`--danger` / `--on-danger`); focus rings `--focus`; the five kinds `--k-str|pow|cond|rec|hab-f|t|tint|dk|h` (`02-build-rules.md` §2). Old names stayed: `--green-ink` is ink, `--mint` light text on dark, `--hero`, `--bar`, `--foot` charcoal that carries white. A `var()` token resolves where it is declared and dark mode is an attribute on `body`: a token on `:root` never turns dark. White text goes only on a dark surface or `--danger`, never on `--look`.
 - **Accent TEXT reads `--green-ink` / `--clay-ink`, never the fill tokens** (A11Y-01, 2026-09-26): small text `--clay-ink` (5.1:1 on white), 18.66 px bold or larger `--clay-big`, on a dark bar `--clay-on-green`.
-- **A week tile's clay ring is THIS week** (Amir, 2026-12-03, "A, weeks on the road"; weekly programmes only). It is the one clay thing on the road; a tile that says *test* writes its caption in `--wk-clay-ink` (Progress remaps `--clay-ink` to green), and what changed from the week before is green (`--green-ink`) on the week sheet. (`docs/ref/program-app/64-weekly-doses.md`)
+- **A week tile's clay ring is THIS week** (Amir, 2026-12-03, "A, weeks on the road"; weekly programmes only). It is the one clay thing on the road; a tile that says *test* writes its caption in `--wk-clay-ink`, and what changed from the week before is ink on the week sheet. (`docs/ref/program-app/64-weekly-doses.md`)
 - **Anything that deletes takes two taps** (LOG-02, 2026-09-26): `armedTap(btn, label, run)` arms on the first
   tap (the label says what the next tap does) and acts on a second within 4 s. Reset session, the session bar's Reset,
   Finish early, a weight reading and a Personal Record go through it. A new delete button uses it.
@@ -129,8 +130,7 @@ Reference, section by section: [`PROGRAM-APP.md`](../../PROGRAM-APP.md).
   switches (`plMark()` / `plKindOff()`) say so. Anything new from the server (`done_on`, `xp_won`, `times`, the 33 new ids) is optional: the page works before and after stage99.
 - **Dark mode is the athlete's choice** (Amir, 2026-09-27: *"Let the client choose dark mode"*): the app follows the phone until the athlete picks Light or Dark (B32, 2026-10-24); coach.html starts light.
 - **Clay means "look here"** (DS-01, Amir 2026-09-27; `PROGRAM-APP.md` → *Clay means look here*): the Coach's note,
-  a Because, an RPE over target, the tempo digit, a banner that asks for something, the one number on a dark Home card, the numbers in a week note's headline and on the session bar's limits row, the fault cue's bar in How to do it.
-  Block titles, stripes and done tints, the running bar, labels and buttons are green or grey.
+  a Because, an RPE over target, the tempo digit, a banner that asks for something, the one number on a dark Home card, the numbers in a week note's headline and on the session bar's limits row, the fault cue's bar in How to do it.
 - **The Library's moments (LIB-01) and the recovery lines after a session** are in [`recovery.md`](recovery.md) (moved 2026-11-24, wording unchanged).
 - **No colour is banned in either app** (Amir, 2026-12-03; the rule is in [`design.md`](design.md)).
   Clay still means "look here", as above.
