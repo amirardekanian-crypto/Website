@@ -17715,7 +17715,7 @@ function progNumbersHTML() {
       lvl = `<button type="button" class="pn-lv" onclick="goTo('achievements')" aria-label="Level ${L.level}. Open your achievements">${cabMedal(L.level, 'pn-lm')}<span class="pn-ln">Level ${L.level}</span><span class="pn-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><i class="rd-chev" aria-hidden="true"></i></button>`;
     }
   } catch (e) { lvl = ''; }
-  return `<div class="pn-row" role="group" aria-label="Your numbers">${cell(weeks, weeks === 1 ? 'week in a row' : 'weeks in a row')}${cell(bests, bests === 1 ? 'personal best' : 'personal bests')}</div>${lvl}`;
+  return `<div class="pn-row" role="group" aria-label="Your numbers">${cell(weeks, weeks === 1 ? 'week in a row' : 'weeks in a row')}${cell(sessions, sessions === 1 ? 'session' : 'sessions')}${cell(bests, bests === 1 ? 'personal best' : 'personal bests')}</div>${lvl}`;
 }
 // The Achievements row under More: "18 of 40", the newest won.
 function paintAchRow() {
