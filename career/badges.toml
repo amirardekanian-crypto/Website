@@ -2,7 +2,7 @@
 
 # ── The cut (Career Mode round 5, stage78) ──────────────────────────────────────────────────────────────────────
 # Amir, 2026-10-20 (L5): "Just remove names and titles and badges". Only the four numbers' own badges stay, as their MARKS (L3): weeks
-# held in a row, sessions with Amir, personal bests, comebacks. Every other badge left the catalogue and the server on the day of the cut;
+# held in a row, sessions with Amir, personal records, comebacks. Every other badge left the catalogue and the server on the day of the cut;
 # each award of one became a nameless XP fact on the same day with the same XP, so nobody's XP, level or season points moved (L6).
 # A tier no longer gives a title: titles are gone too.
 
@@ -74,7 +74,7 @@ name = "Record Breaker"
 meaning = "progress"
 kind = "total"
 counts = "personal_best"
-caption = "{n} personal bests. You are getting better."
+caption = "{n} personal records. You are getting better."
 free = false
 origin = "new"
 tiers = [

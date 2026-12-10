@@ -14,7 +14,8 @@
     "free":     ["free-week"],
     "entry":    ["entry-screens", "signin", "new-version"],
     "sheets":   ["sheets-notices"],
-    "look":     ["look-rules"]
+    "look":     ["look-rules"],
+    "course":   ["course-parity-step5", "course-parity-step6", "course-parity-step7"]
   },
   "why": {
     "smoke": "every main screen opens, light and dark, nothing throws",
@@ -25,6 +26,9 @@
     "career": "XP and awards match the server rules (they are minted for good)",
     "crew": "the Crew tab; long, run only when the Crew changed",
     "lounge": "the Player Page; long, run only when the Crew changed",
+    "course-parity-step5": "the course's test day, test cards, Yo-Yo player and results, run in program.html (the course moved there 2026-12-07)",
+    "course-parity-step6": "the course's lessons track in Reads, the lesson page and its blocks",
+    "course-parity-step7": "the exercise library's chips and Farsi search, the About page's course rows, the VPN line",
     "look-rules": "the UI audit's four look rules on every main screen, light and dark: Barlow for words, drawn arrows, the 12 px floor, one black block (2026-12-10)"
   }
 }

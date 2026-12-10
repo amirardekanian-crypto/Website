@@ -9,8 +9,8 @@ app ships. Excluded from the site with the rest of `scripts/`. How to use it: `d
 *Render checks, headless*.
 `youtube.js` (2026-10-05) is a check built on it for one feature, the **Open in YouTube** bar under every player in
 `program.html` and its pop-up (`shared.js`): the link built from the stored video link, the bar reachable once the embed has
-loaded, a Short, a non-YouTube link, the circuit pop-up on a 320 × 568 screen. `youtube-course.js` does the same for the
-course app (`tennis/app/`) in demo mode, a right-to-left page, with `tps_demo()` answered by a made-up course.
+loaded, a Short, a non-YouTube link, the circuit pop-up on a 320 × 568 screen. (`youtube-course.js`, which did the same for the
+old course app at `tennis/app/`, was deleted 2026-12-10: the course moved into `program.html` on 2026-12-07 and uses the same player, so `youtube.js` covers it.)
 `rally.js` (2026-10-17) plays Off the Glass in the real app: the door, the rest clock on the court, a swipe, points both ways, Full time (fifteen points, its end box,
 no Play again, one match a session) and its `rally_stats`, Back and ✕ back to the running rest, the rest running out mid-game, 320 px and the demo banner.
 `full-time.js` (2026-10-18) checks Full Time and Bajada with the game's own loop stopped and `Rally._tick` driving it: the shelf row's small line in its states, a match resumed across two

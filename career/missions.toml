@@ -69,7 +69,7 @@ picked_when = "Last week was broken (it ended short of the plan). It replaces Ho
 free = false
 origin = "new"
 
-# No mission asks for progress, on purpose: a personal best can't be ordered for a given week without pushing past the
+# No mission asks for progress, on purpose: a personal record can't be ordered for a given week without pushing past the
 # RPE the plan sets. Progress is paid by badges, achievements and quests (CAREER_MODE.md → Weekly missions).
 
 
