@@ -46,13 +46,15 @@ function programme() {
   const read = p => p.evaluate(() => {
     const m = document.querySelector('#hist-overlay .readiness-modal');
     const txt = m.innerText;
-    const feel = m.querySelector('.ax-feel'), svg = m.querySelector('.ax-band .bmap svg');
+    const feel = m.querySelector('.ax-feel'), svg = m.querySelector('.bmap svg');
     const dots = feel ? [...feel.querySelectorAll('.ax-mw')].map(w => w.querySelector('.ax-dot').classList.contains('main') ? 'M:' + w.textContent : 'H:' + w.textContent) : [];
     return {
       feel: feel ? [...feel.children].map(s => s.textContent) : [], dots, bodyH: svg ? Math.round(svg.getBoundingClientRect().height) : 0,
       middle: !!m.querySelector('.ax-stage, .ax-co, .ax-wires, .ax-tg'),
-      ax: m.classList.contains('ax-sheet'), visible: document.getElementById('hist-overlay').classList.contains('visible'),
-      name: (m.querySelector('.ax-name') || {}).textContent || '', qs: [...m.querySelectorAll('h3.ax-q, .ax-oq')].map(q => q.textContent.trim()),
+      ax: m.classList.contains('ax-sheet'), ex: m.classList.contains('ex-page'), visible: document.getElementById('hist-overlay').classList.contains('visible'),
+      name: (m.querySelector('.ex-name, .ax-name') || {}).textContent || '',
+      tabs: [...m.querySelectorAll('.ex-seg [data-tab]')].map(b => b.dataset.tab + (b.classList.contains('on') ? '*' : '')).join(), dot: !!m.querySelector('.ex-seg .ex-dot'),
+      thumb: !!m.querySelector('.ex-top .ex-thumb'), player: !!m.querySelector('.ex-top .ex-vunit'), playing: !!m.querySelector('.ex-video.playing'), body: (m.querySelector('.ex-body') || {}).innerText || '', qs: [...m.querySelectorAll('h3.ax-q, .ax-oq')].map(q => q.textContent.trim()),
       why: !!m.querySelector('.ax-because'), sig: !!m.querySelector('.ax-by .wn-sig'), photo: !!m.querySelector('.ax-by .wn-av'),
       src: (m.querySelector('.ax-src') || {}).textContent || '',
       tiles: [...m.querySelectorAll('.ax-tile')].map(b => ({ q: b.dataset.q, ico: (b.querySelector('svg').innerHTML || '').length })),
@@ -62,7 +64,7 @@ function programme() {
       hist: (m.querySelector('#ax-hist') || {}).innerText || '',
       wa: !!m.querySelector('.wa-inline, a[href*="wa.me"], a[href*="whatsapp"]') || /whatsapp/i.test(txt),
       impact: /\bimpact\b|jumping|landing|running/i.test(txt),
-      game: /help my game/i.test(txt), how: !!m.querySelector('.ax-how'), video: !!m.querySelector('.ax-how .ex-vunit'),
+      game: /help my game/i.test(txt), how: !!m.querySelector('.ax-how'), video: !!m.querySelector('.ax-how .ex-vunit, .ex-top .ex-vunit'),
       steps: m.querySelectorAll('.ax-steps li').length, stepsShown: [...m.querySelectorAll('.ax-steps li')].filter(li => li.offsetParent).length,
       cues: m.querySelectorAll('.ax-cue').length, bad: m.querySelectorAll('.ax-cue.bad').length, plan: (m.querySelector('.ax-inplan') || {}).innerText || '',
       over: m.scrollWidth - m.clientWidth, bg: getComputedStyle(m).backgroundColor,
@@ -85,7 +87,7 @@ function programme() {
     await p.evaluate(`(() => { const c = ${H.card('Barbell Back Squat')}; c.querySelector('.ex-about').click(); })()`);
     await H.until(p, () => document.getElementById('hist-overlay').classList.contains('visible') && document.querySelector('#hist-overlay .ax-feel')); await H.settle(p);
     const s = await read(p);
-    t.check(`${tag}: from a card the sheet opens in its own look`, s.visible && s.ax && /barbell back squat/i.test(s.name), JSON.stringify({ ax: s.ax, name: s.name }));
+    t.check(`${tag}: from a card the page opens on Why, with three tabs and the orange dot (a note from Amir)`, s.visible && s.ex && !s.ax && /barbell back squat/i.test(s.name) && s.tabs === 'how,why*,hist' && s.dot && !s.player && s.thumb, JSON.stringify({ ex: s.ex, ax: s.ax, name: s.name, tabs: s.tabs, dot: s.dot, thumb: s.thumb }));
     t.check(`${tag}: the reason leads, signed with his signature and photo`, s.why && s.sig && s.photo && /your knee/i.test(s.src) && s.qs[0] === 'Why am I doing this?', JSON.stringify(s.qs) + ' ' + s.src);
     t.check(`${tag}: the questions, in order, with "on court" (not "my game")`,
       JSON.stringify(s.qs.filter(q => /\?$/.test(q))) === JSON.stringify(['Why am I doing this?', 'What does it do?', 'How does it help on court?', 'Where will I feel it?', 'Too hard?', 'Other kit?']) && !s.game && s.court, JSON.stringify(s.qs));
@@ -95,40 +97,45 @@ function programme() {
       s.feel.join('|') === 'Mostly your quads and glutes.|Your hamstrings and core help.' && s.dots.join() === 'M:quads,M:glutes,H:hamstrings,H:core', JSON.stringify({ f: s.feel, d: s.dots }));
     t.check(`${tag}: the lists: a plain name says it has no page, a link opens one`,
       s.lists.join() === 'Regressions,Alternatives' && s.plain.join() === 'Goblet Squat' && s.links.join() === 'dumbbell-bulgarian-split-squat', JSON.stringify({ l: s.lists, p: s.plain, k: s.links }));
-    t.check(`${tag}: Your history says the count and last time`, /your history/i.test(s.hist) && /1 session\. Last time 70 kg × 6 · 6 · 6 · 5\./.test(s.hist), s.hist);
     t.check(`${tag}: no WhatsApp door and no impact on the sheet`, !s.wa && !s.impact, JSON.stringify({ wa: s.wa, impact: s.impact }));
     t.check(`${tag}: no sideways scroll in the sheet`, s.over <= 0, s.over);
     // The redesign's dark paper (--paper #0F1015, body[data-dark]); it was #181818 before the redesign palette.
     if (dark) t.check(`${tag}: dark sheet`, s.bg === 'rgb(15, 16, 21)', s.bg);
     await sheetShot(p, file + '-card');
 
+    // 2b. How: the video big on top and not playing, You need, the steps folded after two, the cues. History: the numbers, the video a thumbnail. A tap on the thumbnail plays it.
+    await p.evaluate(() => document.querySelector('#hist-overlay [data-tab="how"]').click()); await H.settle(p);
+    const hw = await read(p);
+    t.check(`${tag}: How: the video big on top and not playing, the steps folded after two, the cues`, hw.tabs === 'how*,why,hist' && hw.player && !hw.thumb && !hw.playing && hw.steps === 5 && hw.stepsShown === 2 && hw.cues === 4 && hw.bad === 1, JSON.stringify({ t: hw.tabs, p: hw.player, th: hw.thumb, pl: hw.playing, n: hw.steps, shown: hw.stepsShown, c: hw.cues }));
+    await sheetShot(p, file + '-how');
+    await p.evaluate(() => document.querySelector('#hist-overlay [data-tab="hist"]').click()); await H.settle(p);
+    const hh = await read(p);
+    t.check(`${tag}: History: the count and last time's sets, the video a thumbnail`, hh.tabs === 'how,why,hist*' && /1 time logged/.test(hh.body) && /70 kg × 6 · 6 · 6 · 5/.test(hh.body) && hh.thumb && !hh.player, hh.tabs + ' ' + hh.body.slice(0, 160));
+    await sheetShot(p, file + '-history');
+    await p.evaluate(() => document.querySelector('#hist-overlay .ex-thumb').click());
+    await H.until(p, () => document.querySelector('#hist-overlay .ex-video.playing'));
+    const tp = await read(p);
+    t.check(`${tag}: one tap on the thumbnail opens How and plays the video`, tp.tabs === 'how*,why,hist' && tp.playing && tp.player, JSON.stringify({ t: tp.tabs, pl: tp.playing }));
+    await p.evaluate(() => document.querySelector('#hist-overlay [data-tab="why"]').click()); await H.settle(p);
+    const wv = await read(p);
+    t.check(`${tag}: leaving How stops the video`, !wv.playing && wv.tabs === 'how,why*,hist', JSON.stringify({ pl: wv.playing, t: wv.tabs }));
+
     // 3. A tile opens the quality's page on the plain frame; ‹ Back brings the About sheet back in its look.
     await p.evaluate(() => document.querySelector('#hist-overlay .ax-tile').click());
-    await H.until(p, () => !document.querySelector('#hist-overlay .readiness-modal').classList.contains('ax-sheet'));
+    await H.until(p, () => !document.querySelector('#hist-overlay .readiness-modal').classList.contains('ex-page'));
     const q = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal');
-      return { ax: m.classList.contains('ax-sheet'), title: (m.querySelector('.readiness-title') || {}).textContent, back: !!m.querySelector('.sheet-back') }; });
-    t.check(`${tag}: a tile opens its quality on the plain frame with ‹ Back`, !q.ax && q.title === 'Strength' && q.back, JSON.stringify(q));
+      return { ax: m.classList.contains('ax-sheet'), ex: m.classList.contains('ex-page'), title: (m.querySelector('.readiness-title') || {}).textContent, back: !!m.querySelector('.sheet-back') }; });
+    t.check(`${tag}: a tile opens its quality on the plain frame with ‹ Back`, !q.ax && !q.ex && q.title === 'Strength' && q.back, JSON.stringify(q));
     await p.evaluate(() => sheetBack());
-    await H.until(p, () => document.querySelector('#hist-overlay .readiness-modal').classList.contains('ax-sheet'));
+    await H.until(p, () => document.querySelector('#hist-overlay .readiness-modal').classList.contains('ex-page'));
     const b1 = await read(p);
-    t.check(`${tag}: ‹ Back returns to the About sheet in its look`, b1.ax && b1.feel.length === 2, JSON.stringify({ ax: b1.ax, feel: b1.feel }));
-    // 4. Your history opens History on the plain frame.
-    await p.evaluate(() => document.getElementById('ax-hist').click());
-    await H.until(p, () => !document.querySelector('#hist-overlay .readiness-modal').classList.contains('ax-sheet'));
-    const hs = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal');
-      return { ax: m.classList.contains('ax-sheet'), eye: (m.querySelector('.readiness-eyebrow') || {}).textContent }; });
-    t.check(`${tag}: Your history opens the History sheet, plain`, !hs.ax && hs.eye === 'Your history', JSON.stringify(hs));
-    await p.evaluate(() => sheetBack());
-    await H.until(p, () => document.querySelector('#hist-overlay .readiness-modal').classList.contains('ax-sheet'));
-    // 5. A linked alternative opens its own sheet, still in the look; with ‹ Back on the green.
+    t.check(`${tag}: ‹ Back returns to the page, on the tab it was left on`, b1.ex && b1.tabs === 'how,why*,hist' && b1.feel.length === 2, JSON.stringify({ ex: b1.ex, t: b1.tabs, feel: b1.feel }));
+    // 5. A linked alternative opens its own page; with ‹ Back.
     await p.evaluate(() => document.querySelector('#hist-overlay .ax-nlink').click());
-    await H.until(p, () => /split squat/i.test((document.querySelector('#hist-overlay .ax-name') || {}).textContent || '')); await H.settle(p);
+    await H.until(p, () => /split squat/i.test((document.querySelector('#hist-overlay .ex-name') || {}).textContent || '')); await H.settle(p);
     const alt = await read(p);
-    const back = await p.evaluate(() => { const b = document.querySelector('#hist-overlay .sheet-back'), h = document.querySelector('#hist-overlay .ax-hero');
-      if (!b || !h) return null; const r = b.getBoundingClientRect(), hr = h.getBoundingClientRect(), n = h.querySelector('.ax-name, .ax-eyebrow').getBoundingClientRect();
-      return { onHero: r.top >= hr.top && r.bottom <= hr.bottom, clear: r.bottom <= n.top + 1, colour: getComputedStyle(b).color }; });
-    t.check(`${tag}: a link opens that exercise's sheet in the same look`, alt.ax && /split squat/i.test(alt.name) && alt.feel.join('|') === 'Mostly your quads.|Your glutes help.', alt.name + ' ' + alt.feel.join('|'));
-    t.check(`${tag}: ‹ Back sits on the green, clear of the name`, back && back.onHero && back.clear && back.colour === 'rgb(255, 255, 255)', JSON.stringify(back));
+    const back = await p.evaluate(() => !!document.querySelector('#hist-overlay .sheet-back'));
+    t.check(`${tag}: a link opens that exercise's page in the same frame, with ‹ Back`, alt.ex && /split squat/i.test(alt.name) && alt.feel.join('|') === 'Mostly your quads.|Your glutes help.' && back, alt.name + ' ' + alt.feel.join('|') + ' ' + back);
     await p.evaluate(() => closeHistorySheet());
 
     // 6. From Library → Exercises: How do I do it?, steps folded after two, the cues, In my plan.
@@ -163,13 +170,13 @@ function programme() {
     // 8. A reason on an exercise with no entry: the sheet is the reason alone.
     const carry = await p.evaluate(`(() => { const c = ${H.card('Mystery Carry')}; const b = c && c.querySelector('.ex-about'); if (!b) return null; b.click();
       const m = document.querySelector('#hist-overlay .readiness-modal');
-      return { ax: m.classList.contains('ax-sheet'), why: !!m.querySelector('.ax-because'), bands: m.querySelectorAll('.ax-band').length, wa: /whatsapp/i.test(m.innerText) }; })()`);
-    t.check(`${tag}: a reason with no entry: just the reason, signed`, carry && carry.ax && carry.why && carry.bands === 0 && !carry.wa, JSON.stringify(carry));
+      return { ex: m.classList.contains('ex-page'), why: !!m.querySelector('.ex-reason .ax-because'), cards: m.querySelectorAll('.ex-card').length, tabs: m.querySelectorAll('.ex-seg').length, wa: /whatsapp/i.test(m.innerText) }; })()`);
+    t.check(`${tag}: a reason with no entry: just the reason, signed, no row of tabs`, carry && carry.ex && carry.why && carry.cards === 0 && carry.tabs === 0 && !carry.wa, JSON.stringify(carry));
     await p.evaluate(() => closeHistorySheet());
 
     // 9. The other pages of the frame are untouched: the Why page and Account draw plain.
-    const plain = await p.evaluate(() => { openExerciseSheet('barbell-back-squat', null, true); openWhyPlan();
-      const m = document.querySelector('#hist-overlay .readiness-modal'); const r = m.classList.contains('ax-sheet'); closeHistorySheet(); return r; });
+    const plain = await p.evaluate(() => { openExercisePage('barbell-back-squat', null, true); openWhyPlan();
+      const m = document.querySelector('#hist-overlay .readiness-modal'); const r = m.classList.contains('ax-sheet') || m.classList.contains('ex-page'); closeHistorySheet(); return r; });
     t.check(`${tag}: the Why page draws on the plain frame`, plain === false, plain);
     t.check(`${tag}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
@@ -181,9 +188,10 @@ function programme() {
     const { ctx, p } = await H.openProgram(browser, { spine: SPINE, prog: programme() });
     await p.evaluate(q => { setQualities(q); paintSpine(); }, QUALS);
     await p.evaluate(() => openDayView('1')); await H.until(p, () => document.querySelector('.ex-about'));
-    const bw = await p.evaluate(`(() => { ${H.card('Box Jump')}.querySelector('.ex-about').click();
-      return (document.getElementById('ax-hist') || {}).innerText || ''; })()`);
-    t.check('a lift with no weight: Your history reads in words, never "Last time ×"', /1 session\. Last time 4 · 4 · 3 reps\./.test(bw) && !/Last time ×/.test(bw), bw);
+    await p.evaluate(`(() => { ${H.card('Box Jump')}.querySelector('.ex-about').click(); })()`);
+    await p.evaluate(() => document.querySelector('#hist-overlay [data-tab="hist"]').click()); await H.settle(p);
+    const bw = await p.evaluate(() => document.querySelector('#hist-overlay .ex-body').innerText);
+    t.check('a lift with no weight: the History tab reads in reps, never kg', /1 time logged/.test(bw) && /4 · 4 · 3/.test(bw) && !/ kg/.test(bw), bw);
     await p.evaluate(() => closeHistorySheet());
     const lib = await p.evaluate(() => { openExerciseSheet('barbell-back-squat', null, true);
       const bands = [...document.querySelectorAll('#hist-overlay .ax-band')];
@@ -197,10 +205,10 @@ function programme() {
     await p.evaluate(() => { if (!SPINE || !SPINE.length) setSpine([]); paintSpine(); });
     await p.evaluate(() => openDayView('1')); await H.until(p, () => document.querySelector('.ex-about'));
     const r = await p.evaluate(`(() => { const c = ${H.card('Half Kneeling Pallof Press')}; const b = c && c.querySelector('.ex-about'); if (!b) return { ab: false };
-      b.click(); const m = document.querySelector('#hist-overlay .readiness-modal'), row = document.getElementById('ax-hist');
-      const out = { ab: true, ax: m.classList.contains('ax-sheet'), row: row ? row.innerText : '' };
-      if (row) { row.click(); out.hist = (m.querySelector('.readiness-eyebrow') || {}).textContent; } closeHistorySheet(); return out; })()`);
-    t.check(`${label}: the lift with history keeps its ⓘ, and Your history opens History`, r.ab && r.ax && /1 session\. Last time 15 kg × 10\./.test(r.row) && r.hist === 'Your history', JSON.stringify(r));
+      b.click(); const m = document.querySelector('#hist-overlay .readiness-modal'), tb = m.querySelector('.ex-body');
+      const out = { ab: true, ex: m.classList.contains('ex-page'), tab: !m.querySelector('.ex-seg') };
+      out.row = tb.innerText; closeHistorySheet(); return out; })()`);
+    t.check(`${label}: the lift with history keeps its ⓘ, and its page is History alone, with no row of tabs`, r.ab && r.ex && r.tab && /1 time logged/.test(r.row) && /15 kg × 10/.test(r.row), JSON.stringify(r));
     t.check(`${label}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }

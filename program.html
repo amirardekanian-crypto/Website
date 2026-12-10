@@ -198,7 +198,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=105"></script>
+<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=106"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -1708,10 +1708,10 @@
      clay"; then "that body part is too busy, remove the text and arrows in middle, and use texts like this, under the
      image"). The front-and-back body at its old 300 px, lit in a green ramp, and under it a sentence per kind
      ("Mostly your ● quads." / "Your ● glutes help.") whose dots are the colours on the body. */
-  .readiness-modal.ax-sheet .bmap { --skin: #E9E2D6; --mus: #D2C8B9; --line: #B3A795; --main: #FFA552; --help: #FFD0A3; }
-  body[data-dark] .readiness-modal.ax-sheet .bmap { --skin: #262626; --mus: #3A3A3A; --line: #555555; --main: #FFB870; --help: #8C6038; }
-  .readiness-modal.ax-sheet .bmap svg { margin: 16px auto 0; }
-  .readiness-modal.ax-sheet .bmap .ring { fill: rgba(23,23,28,.14); }
+  :is(.readiness-modal.ax-sheet, .readiness-modal.ex-page) .bmap { --skin: #E9E2D6; --mus: #D2C8B9; --line: #B3A795; --main: #FFA552; --help: #FFD0A3; }
+  body[data-dark] :is(.readiness-modal.ax-sheet, .readiness-modal.ex-page) .bmap { --skin: #262626; --mus: #3A3A3A; --line: #555555; --main: #FFB870; --help: #8C6038; }
+  :is(.readiness-modal.ax-sheet, .readiness-modal.ex-page) .bmap svg { margin: 16px auto 0; }
+  :is(.readiness-modal.ax-sheet, .readiness-modal.ex-page) .bmap .ring { fill: rgba(23,23,28,.14); }
   .ax-feel { margin: 14px 0 0; font: 500 var(--fs-lead)/1.45 'Barlow', sans-serif; color: var(--ax-ink); }
   .ax-feel > span { display: block; }
   .ax-feel b { font-weight: 700; }
@@ -1778,6 +1778,38 @@
     .ax-by .wn-sig { width: 92px; height: 33px; }
   }
 
+
+  /* ── The exercise page (UX P2-2, Amir's round 5 pick b): How · Why · History in the one sheet's frame, on paper. The parts inside (.ax-*) are
+     the old About sheet's, set in cards; the frame is plain, with the sheet's ordinary top row. ── */
+  .readiness-modal.ex-page {
+    --ax-paper: var(--paper); --ax-sand: var(--sand); --ax-line: var(--hair); --ax-row: var(--row);
+    --ax-ink: var(--ink); --ax-grey: var(--grey); --ax-mint: #C9CBD3; --ax-chev: #17171C; --ax-tile: #17171C;
+  }
+  body[data-dark] .readiness-modal.ex-page { --ax-chev: #3A3D48; --ax-tile: #2A2C35; }
+  .ex-pg { padding-bottom: 12px; }
+  .ex-top .ex-vunit { margin: 4px 0 0; border-radius: 16px; }
+  .ex-title { min-width: 0; }
+  .ex-pat { margin: 16px 0 0; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .ex-name { margin: 4px 0 0; font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; letter-spacing: 0; color: var(--ink); text-wrap: balance; overflow-wrap: anywhere; }
+  .ex-mini { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+  .ex-mini .ex-pat { margin-top: 0; }
+  .ex-thumb { flex: none; display: grid; place-items: center; width: 84px; height: 56px; padding: 0; border: 0; border-radius: 12px; background: var(--hero); color: #fff; cursor: pointer; }
+  .ex-thumb:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .ex-thumb:active { transform: scale(.97); }
+  .ex-seg { display: flex; gap: 0; margin: 16px 0 6px; padding: 3px; border-radius: 999px; background: var(--sand); }
+  .ex-seg button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 6px; border: 0; border-radius: 999px; background: none; color: var(--grey); cursor: pointer;
+    font: 600 var(--fs-body)/1 'Barlow', sans-serif; }
+  .ex-seg button.on { background: var(--fill); color: var(--act-on); }
+  .ex-seg button:focus-visible { outline: 2px solid var(--fill); outline-offset: 2px; }
+  .ex-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--clay-fill); }
+  .ex-card { position: relative; overflow: hidden; margin-top: 12px; padding: 18px 16px 20px; border: 1px solid var(--hair); border-radius: 20px; background: var(--row); }
+  .ex-card .ax-ip-days { margin-top: 6px; }
+  .ex-card .ax-ip-day .ax-d { color: var(--ink); }
+  .ex-card .ax-ip-day .ax-b { color: var(--grey); }
+  .ex-reason { margin-top: 12px; padding: 20px 18px 18px; border-radius: 20px; background: var(--hero); color: #fff; }
+  .ex-reason .ax-q { color: #fff; }
+  .ex-body > .readiness-sub:first-child { margin-top: 14px; }
+  .ex-body .hs-list { margin-top: 12px; }
 
   /* ── The Quality Map (2026-09-24) — see qualityMix() / paintDayQualities() ──
      What a day builds, on the day card itself (Amir: "it should be on the day
@@ -34089,14 +34121,12 @@ function histMaxRowHtml(e, lu) {
     <span class="hs-v">${esc(histNum(w) + ' ' + unitWord(lu, w) + (r > 0 ? ' × ' + r : ''))}</span></div>`;
 }
 // `card` is an exercise card, or a lift NAME (a string) when Personal Records opens it: no card, so no target and no way back to one.
-function openHistorySheet(card) {
-  const byName = typeof card === 'string';
-  const name = byName ? card : card.querySelector('.item-name').textContent.trim();
-  const target = byName ? null : (card.dataset.target || null);   // the rows: a past set against the card as written
-  const today = byName ? null : (rpeTargetOf(card) || null);       // the caption: today's target (this week's cap, a lower day)
+// The History body, drawn into the History tab of the exercise page and, until the rerouting, into the plain History sheet: the one plain
+// sentence, the graph and the sessions. `card` is an exercise card or null (Personal Records opens a lift by NAME); `name` is the lift.
+function histBodyHtml(card, name) {
+  const target = card ? (card.dataset.target || null) : null;   // the rows: a past set against the card as written
+  const today = card ? (rpeTargetOf(card) || null) : null;       // the caption: today's target (this week's cap, a lower day)
   const histAll = historyFor(name), hist = histAll.slice(0, 12);   // the list shows 12 rows, the count is every session (Love All B9)
-  const ov = document.getElementById('hist-overlay');
-  if (!ov) return;
 
   // The graph is drawn in the measure the lift was last logged in (kg, lb or plates); a session in another measure keeps its
   // place as a grey mark, never joins the line as if the numbers were alike.
@@ -34115,21 +34145,38 @@ function openHistorySheet(card) {
     .concat(maxes.map(e => ({ d: e.d, m: 1, html: histMaxRowHtml(e, S.lu) })))
     .sort((p, q) => (p.d > q.d ? -1 : p.d < q.d ? 1 : (p.m || 0) - (q.m || 0))).map(r => r.html).join('');
 
-  const hasRecord = !byName && typeof ceilingLifts === 'function' && ceilingLifts().some(l => l.lift === name);
-  ov.querySelector('.readiness-modal').innerHTML = `
-    <div class="readiness-eyebrow">Your history</div>
-    <h2 class="readiness-title">${esc(name)}</h2>
-    <p class="readiness-sub">${histAll.length} time${histAll.length === 1 ? '' : 's'} logged${target ? ` · target effort ${target}${today && today !== target ? ` · ${today} today` : ''}` : ''}. What you did, never what to lift: your coach sets the load.</p>
-    ${chart}
+  const hasRecord = !!card && typeof ceilingLifts === 'function' && ceilingLifts().some(l => l.lift === name);
+  return {
+    sub: `<p class="readiness-sub">${histAll.length} time${histAll.length === 1 ? '' : 's'} logged${target ? ` · target effort ${target}${today && today !== target ? ` · ${today} today` : ''}` : ''}. What you did, never what to lift: your coach sets the load.</p>`,
+    html: `${chart}
     <div class="hs-list">${rows}</div>
-    ${hasRecord ? `<div class="hs-actions"><button type="button" class="hrow hs-link" id="hs-rec">${hrowIc('records')}<span class="hrow-b"><span class="hrow-l">Open in Personal Records</span></span><span class="hrow-a" aria-hidden="true">›</span></button></div>` : ''}`;
-  const rec = document.getElementById('hs-rec');
+    ${hasRecord ? `<div class="hs-actions"><button type="button" class="hrow hs-link" id="hs-rec">${hrowIc('records')}<span class="hrow-b"><span class="hrow-l">Open in Personal Records</span></span><span class="hrow-a" aria-hidden="true">›</span></button></div>` : ''}`,
+  };
+}
+// "Open in Personal Records" (the History body's one door out): closes the sheet and the guided step, and opens the lift's record with a way back.
+function histWireRecord(m, card, name) {
+  const rec = m.querySelector('#hs-rec');
   if (rec) rec.addEventListener('click', () => {
     closeHistorySheet();
     if (typeof STEP !== 'undefined' && STEP) closeStepMode();
     _ceilReturn = { dayId: card.dataset.day, exName: name };
     renderCeilingLift(name);
   });
+}
+// `card` is an exercise card, or a lift NAME (a string) when Personal Records opens it: no card, so no target and no way back to one.
+function openHistorySheet(card) {
+  const byName = typeof card === 'string';
+  const name = byName ? card : card.querySelector('.item-name').textContent.trim();
+  const ov = document.getElementById('hist-overlay');
+  if (!ov) return;
+  const body = histBodyHtml(byName ? null : card, name);
+  const m = ov.querySelector('.readiness-modal');
+  m.innerHTML = `
+    <div class="readiness-eyebrow">Your history</div>
+    <h2 class="readiness-title">${esc(name)}</h2>
+    ${body.sub}
+    ${body.html}`;
+  histWireRecord(m, byName ? null : card, name);
   ov.classList.add('visible');
 }
 function closeHistorySheet() {
@@ -34150,7 +34197,7 @@ window.closeHistorySheet = closeHistorySheet;
 const _SHEET = { cur: null, stack: [], restoring: false };
 // The About sheet wears its own look (.ax-sheet, Changeover); every other page draws on the plain frame, so the
 // class comes off before any page draws (a ‹ Back too), and goes back on if the opener drew nothing.
-function sheetPlain(m) { if (m) m.classList.remove('ax-sheet'); }
+function sheetPlain(m) { if (m) m.classList.remove('ax-sheet', 'ex-page'); }
 function sheetWrap(fn) {
   return function () {
     const args = arguments, self = this;
@@ -34158,7 +34205,7 @@ function sheetWrap(fn) {
     const m = ov && ov.querySelector('.readiness-modal');
     const was = !!(ov && ov.classList.contains('visible'));
     const before = m ? m.innerHTML : '', prevCur = _SHEET.cur, depth = _SHEET.stack.length;
-    const hadAx = !!(m && m.classList.contains('ax-sheet'));
+    const hadAx = !!(m && m.classList.contains('ax-sheet')), hadEx = !!(m && m.classList.contains('ex-page'));
     if (!_SHEET.restoring) {
       if (was && _SHEET.cur) _SHEET.stack.push(_SHEET.cur);
       else if (!was) _SHEET.stack = [];
@@ -34171,6 +34218,7 @@ function sheetWrap(fn) {
     if (was && !_SHEET.restoring && m && m.innerHTML === before) {
       _SHEET.stack.length = depth; _SHEET.cur = prevCur;
       if (hadAx) m.classList.add('ax-sheet');
+      if (hadEx) m.classList.add('ex-page');
     }
     paintSheetBack();
     return r;
@@ -34212,6 +34260,7 @@ function initSheetBars() {
 function wrapSheetOpeners() {
   openHistorySheet = sheetWrap(openHistorySheet);
   openExerciseSheet = sheetWrap(openExerciseSheet);
+  openExercisePage = sheetWrap(openExercisePage);
   openBodyPartSheet = sheetWrap(openBodyPartSheet); window.openBodyPartSheet = openBodyPartSheet;   // the Library's Body part sheet (step 7)
   openWhyPlan = sheetWrap(openWhyPlan);
   openQualitySheet = sheetWrap(openQualitySheet);
@@ -34246,7 +34295,7 @@ function wrapSheetOpeners() {
   openHabSheet = sheetWrap(openHabSheet); window.openHabSheet = openHabSheet;   // a habit's sheet (Home's tiles)
   openWords = sheetWrap(openWords); window.openWords = openWords; openWordsList = sheetWrap(openWordsList); window.openWordsList = openWordsList;   // Players' words: Your words comes ‹ Back to the account
   openVersionSheet = sheetWrap(openVersionSheet); window.openVersionSheet = openVersionSheet;   // Your version (course move step 3): ‹ Back to the account   // Reminders: ‹ Back to the account, as its door says
-  window.openHistorySheet = openHistorySheet; window.openExerciseSheet = openExerciseSheet;
+  window.openHistorySheet = openHistorySheet; window.openExerciseSheet = openExerciseSheet; window.openExercisePage = openExercisePage;
   window.openWhyPlan = openWhyPlan; window.openQualitySheet = openQualitySheet;
   const close0 = closeHistorySheet;
   closeHistorySheet = function () { _SHEET.stack = []; _SHEET.cur = null; try { crewMnEnd(); } catch (e) {} try { ygEnd(); } catch (e) {} return close0.apply(this, arguments); };
@@ -34541,7 +34590,7 @@ function paintRoundAbout(row, slot, entry) {
   b.addEventListener('click', ev => {
     ev.stopPropagation();
     const e = SPINE ? spineFor(slot.dataset.name, slot.dataset.exid) : null;   // resolved at the tap: the Spine can arrive after the row was painted
-    if (e) openExerciseSheet(e.id, null);
+    if (e) openExercisePage(e.id, null);
   });
   nm.appendChild(b);
 }
@@ -34571,7 +34620,7 @@ function paintAbout(card) {
     b.addEventListener('click', ev => {
       ev.stopPropagation();
       const e = SPINE ? spineFor(nameEl.textContent.trim(), card.dataset.exid) : null;
-      openExerciseSheet(e ? e.id : null, card);
+      openExercisePage(e ? e.id : null, card);
     });
     row.appendChild(b);
   } else if (btn) {
@@ -34803,6 +34852,141 @@ function openExerciseSheet(id, card, fromLib) {
 }
 window.openExerciseSheet = openExerciseSheet;
 
+// ── THE EXERCISE PAGE (UX P2-2; Amir, round 5, 2026-12-07: "lets go with b") ──────────────────────────────────────────────────────
+// ONE page for an exercise, three tabs: How, Why, History. The card's black ⓘ opens it at Why, the Your history door at History, the
+// Library at How (until the rerouting finishes, the history door and the Library still open their old sheets). It draws into the one
+// sheet's frame (#hist-overlay, class ex-page: paper, the plain top row) and keeps every part the old About sheet and the History
+// sheet showed, only regrouped:
+//   How      the video big on top (never plays by itself), then You need, the steps and the cues, the Spine's (CUE-7)
+//   Why      Amir's reason black and signed, In my plan (Library), What does it do?, the court, Where will I feel it?, the lists, the course rows
+//   History  the one plain sentence, the graph, the sessions, Open in Personal Records
+// The video is big only on How: on Why and History it shrinks to a thumbnail beside the name, and one tap plays it (it opens How and starts it).
+// A tab with nothing to say is not drawn; with one tab left, the row of tabs goes. The orange dot on Why is "a note from Amir".
+const EX_TAB_MEM = {};   // the tab an exercise was last read on: ‹ Back to it redraws that tab
+function exCard(inner, cls) { return '<section class="ex-card' + (cls ? ' ' + cls : '') + '">' + inner + '</section>'; }
+function exHowHtml(e) {
+  const st = stepsOf(e), good = (e.cues && e.cues.good) || [], bad = (e.cues && e.cues.bad) || [];
+  const fold = st.length > 3;
+  return (st.length ? exCard('<h3 class="ax-q">How do I do it?</h3>' + (kitLine(e) ? '<div class="ax-how">' + kitLine(e) + '</div>' : '')
+      + '<ol class="ax-steps' + (fold ? '' : ' open') + '">' + st.map((s, i) => '<li' + (fold && i >= 2 ? ' class="ax-more"' : '') + '>' + esc(s.trim()) + '</li>').join('') + '</ol>'
+      + (fold ? '<button type="button" class="ax-unfold" aria-expanded="false"><span>All ' + st.length + ' steps</span><span class="ax-ch" aria-hidden="true">↓</span></button>' : '')) : '')
+    + (good.length ? exCard('<h3 class="ax-q">What should I think about?</h3><div class="ax-cues">' + good.map(c => '<div class="ax-cue">' + esc(c) + '</div>').join('') + '</div>') : '')
+    + (bad.length ? exCard('<h3 class="ax-q">What do people get wrong?</h3><div class="ax-cues">' + bad.map(c => '<div class="ax-cue bad">' + esc(c) + '</div>').join('') + '</div>') : '');
+}
+function exWhyHtml(e, why, inProg) {
+  const out = [];
+  if (why) out.push('<section class="ex-reason"><h3 class="ax-q">Why am I doing this<span class="ax-m">?</span></h3>'
+    + '<div class="ax-because"><span class="ax-qm" aria-hidden="true">&ldquo;</span><p class="ax-say">' + esc(why.text.trim()) + '</p></div>'
+    + '<div class="ax-sig"><span class="ax-src">' + esc(whyLabel(why)) + '</span><span class="ax-by">' + WN_SIG
+    + '<span class="wn-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span></span></div></section>');
+  if (inProg && inProg.length) out.push(exCard('<h3 class="ax-q">In my plan<span class="ax-m">?</span></h3><div class="ax-ip-days">' + inProg.map(w =>
+    '<button type="button" class="ax-ip-day" data-day="' + esc(String(w.day)) + '"' + (w.wk != null ? ' data-ci="' + w.ci + '" data-wk="' + w.wk + '"' : '') + '><span class="ax-d">'
+    + (w.wk != null ? '<span>Week ' + esc(String(w.wk)) + '</span> · ' + (w.title ? '<span translate="no">' + esc(w.title) + '</span>' : '<span>Day ' + esc(String(w.day)) + '</span>')
+        + (w.focus ? ' · <span translate="no">' + esc(w.focus) + '</span>' : '')
+      : 'Day ' + esc(String(w.day)) + (w.focus ? ' · ' + esc(w.focus) : '')) + '</span>'
+    + (w.block ? '<span class="ax-b">' + esc(w.block) + '</span>' : '') + '<span class="ax-ch" aria-hidden="true">›</span></button>').join('') + '</div>'));
+  if (!e) return out.join('');
+  const tiles = axTiles(e);
+  if (e.purpose || tiles) out.push(exCard('<h3 class="ax-q">What does it do?</h3>' + (e.purpose ? '<p class="ax-ans">' + esc(e.purpose) + '</p>' : '') + tiles));
+  if (e.tennis && isRacketSport()) {
+    const badge = String((DATA && DATA.sport && DATA.sport.badge) || '');
+    out.push(exCard(AX_COURT[/tennis/i.test(badge) ? 'tennis' : 'padel'] + '<h3 class="ax-q">How does it help on court?</h3><p class="ax-big">' + esc(e.tennis) + '</p>'));
+  }
+  const body = bodyPartsHtml(e);
+  if (body) out.push(exCard('<h3 class="ax-q">Where will I feel it?</h3>' + body));
+  const lists = axLists(e), course = axCourseRows(e);
+  if (lists || course) out.push(exCard(lists + course));
+  return out.join('');
+}
+function exHistHtml(card, name) {
+  if (!historyFor(name).length) return '<p class="readiness-sub">Nothing logged yet.</p>';
+  const b = histBodyHtml(card, name);
+  return b.sub + b.html;
+}
+// tab: 'how' | 'why' | 'hist' (none: Why from a card, How from the Library or a circuit's movement). name: the lift's name when there is no card and no entry (Personal Records).
+function openExercisePage(id, card, fromLib, tab, name) {
+  const e = id ? SPINE_BY_ID[id] : null;
+  const ov = document.getElementById('hist-overlay');
+  if (!ov) return;
+  const m = ov.querySelector('.readiness-modal');
+  const cardName = card ? card.querySelector('.item-name').textContent.trim() : (name || (e && e.name) || '');
+  if (!e && !cardName) return;
+  // Because: the reason for THIS athlete. Found on the card, or (opened from the Library or the Why page) on any programme exercise that resolves to this entry.
+  let why = whyOfCard(card);
+  if (!why && e) {
+    const hit = whyList().find(w => { const x = spineFor(w.name, w.exId); return x && x.id === e.id; });
+    if (hit) why = hit.why;
+  }
+  const inProg = fromLib && e ? spineUsesInProgramme(id) : null;
+  const video = e && e.video ? e.video : '';
+  const pages = { how: e && (video || stepsOf(e).length || hasCues(e.cues)) ? exHowHtml(e) || ' ' : '', why: exWhyHtml(e, why, inProg),
+    hist: historyFor(cardName).length || tab === 'hist' ? ' ' : '' };
+  const avail = ['why', 'how', 'hist'].filter(k => pages[k]);
+  if (!avail.length) return;
+  const key = (e && e.id) || cardName;
+  let want = tab || (_SHEET.restoring && EX_TAB_MEM[key]) || (fromLib || !card ? 'how' : 'why');
+  let cur = avail.indexOf(want) >= 0 ? want : avail[0];
+  const pat = e ? (SPINE_PATTERN[e.pattern] || e.pattern || '') : '';
+  const title = '<div class="ex-title">' + (pat ? '<p class="ex-pat">' + esc(pat) + '</p>' : '') + '<h2 class="ex-name">' + esc(e ? e.name : cardName) + '</h2></div>';
+  const order = ['how', 'why', 'hist'].filter(k => avail.indexOf(k) >= 0);
+  m.innerHTML = '<div class="ex-pg"><div class="ex-top"></div>'
+    + (order.length > 1 ? '<div class="ex-seg" role="tablist" aria-label="' + esc(cardName) + '">' + order.map(k => '<button type="button" role="tab" data-tab="' + k + '">' + (k === 'how' ? 'How' : k === 'why' ? 'Why' : 'History')
+      + (k === 'why' && why ? '<i class="ex-dot" role="img" aria-label="A note from Amir"></i>' : '') + '</button>').join('') + '</div>' : '')
+    + '<div class="ex-body" role="tabpanel"></div></div>';
+  m.classList.add('ex-page');
+  m.setAttribute('aria-label', cardName);
+  const top = m.querySelector('.ex-top'), bodyEl = m.querySelector('.ex-body');
+  const paint = k => {
+    cur = k; EX_TAB_MEM[key] = k;
+    stopInlineVideos(m);
+    top.innerHTML = k === 'how' ? (video ? renderVideoBlock(video) : '') + title
+      : '<div class="ex-mini">' + (video ? '<button type="button" class="ex-thumb" aria-label="Play video">' + playMark(16, 18) + '</button>' : '') + title + '</div>';
+    bodyEl.innerHTML = k === 'how' ? pages.how.trim() ? pages.how : '' : k === 'why' ? pages.why : exHistHtml(card, cardName);
+    m.querySelectorAll('.ex-seg [data-tab]').forEach(b => { const on = b.dataset.tab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    wire();
+  };
+  const wire = () => {
+    m.querySelectorAll('.ax-ip-day[data-day]').forEach(b => b.addEventListener('click', () => {   // In my plan?: that week's view of the day, or the day itself when it is this week's
+      const day = b.dataset.day, wk = b.dataset.wk;
+      if (wk != null && Number(wk) !== DATA_WEEK) { openWeekSheet(Number(b.dataset.ci), Number(wk)); m.scrollTop = 0; return; }
+      closeHistorySheet(); goTo('home'); openDayView(String(day));
+    }));
+    m.querySelectorAll('.ax-tile[data-q]').forEach(b => b.addEventListener('click', () => { openQualitySheet(b.dataset.q, fromLib); m.scrollTop = 0; }));
+    m.querySelectorAll('.ax-swap[data-id]').forEach(b => b.addEventListener('click', () => {
+      openExercisePage(b.dataset.id, xlCardFor(b.dataset.id), true);   // a swap opens whole, as from the Library
+      m.scrollTop = 0;
+    }));
+    m.querySelectorAll('.ax-nlink[data-id]').forEach(b => b.addEventListener('click', () => {
+      const other = b.dataset.id;
+      // The card only comes along if that exercise is on today's page.
+      const oc = [...document.querySelectorAll('.checklist-item')].find(c => {
+        const n = c.querySelector('.item-name'); const x = n && spineFor(n.textContent.trim(), c.dataset.exid);
+        return x && x.id === other;
+      }) || null;
+      openExercisePage(other, oc, fromLib);
+      m.scrollTop = 0;
+    }));
+    const uf = m.querySelector('.ax-unfold');
+    if (uf) uf.addEventListener('click', () => {
+      const open = m.querySelector('.ax-steps').classList.toggle('open');
+      uf.setAttribute('aria-expanded', open ? 'true' : 'false');
+      uf.firstElementChild.textContent = open ? 'Fewer steps' : 'All ' + stepsOf(e).length + ' steps';
+      uf.lastElementChild.textContent = open ? '↑' : '↓';
+    });
+    const th = m.querySelector('.ex-thumb');
+    if (th) th.addEventListener('click', () => {   // one tap plays it: the big player is on How
+      if (avail.indexOf('how') < 0) return;
+      paint('how'); m.scrollTop = 0;
+      const pb = m.querySelector('.ex-video-play'); if (pb) loadInlineVideo(pb);
+    });
+    histWireRecord(m, card, cardName);
+  };
+  m.querySelectorAll('.ex-seg [data-tab]').forEach(b => b.addEventListener('click', () => { if (b.dataset.tab !== cur) { paint(b.dataset.tab); m.scrollTop = 0; } }));
+  paint(cur);
+  ov.classList.add('visible');
+}
+window.openExercisePage = openExercisePage;
+
 // The Why page: every reason in the current programme, grouped by where it came
 // from. Each row opens that exercise's sheet (with its card when it is on the
 // page, so History comes along). Same frame as the About and History sheets.
@@ -34839,7 +35023,7 @@ function openWhyPlan() {
     }) || null;
     const e = SPINE ? spineFor(w.name, w.exId) : null;
     if (!e && !card) return;
-    openExerciseSheet(e ? e.id : null, card);
+    openExercisePage(e ? e.id : null, card);
     ov.querySelector('.readiness-modal').scrollTop = 0;
   }));
   ov.classList.add('visible');

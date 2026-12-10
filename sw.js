@@ -797,7 +797,8 @@
 // v403: app files changed (2026-12-10): Habits with big numbers: a Hit 10,000 (sleep: Hit 7.5 h) chip in the habit sheet sets the target in one tap, and What counts?
 // v404: app files changed (2026-12-10): Colour meanings, in between: the habit tiles on Home's Today card and the habit sheet take one habit-blue wash, each habit keeps its own icon colour (UX P3-1).
 // v405: app files changed (2026-12-10): Calmer colours, the UI report's leftovers: Something wrong?
-const CACHE = 'aap-v405';
+// v406: app files changed (2026-12-10): Everything about an exercise on one page: the black i opens one page with three tabs, How (the video and steps), Why (Amir's reason, where you feel it, swaps) and History (your numbers) (UX P2-2, step 1 of 2).
+const CACHE = 'aap-v406';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -845,7 +846,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=20',
-  '/assets/js/i18n-fa.js?v=105',
+  '/assets/js/i18n-fa.js?v=106',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

@@ -79,7 +79,7 @@ const t = H.checker();
     const ab = await p.evaluate(() => { const b = document.getElementById('step-about'), r = b.getBoundingClientRect(); return { shown: !b.hidden, w: Math.round(r.width), h: Math.round(r.height), why: b.classList.contains('has-why'), label: b.getAttribute('aria-label') }; });
     t.check('Guided bar: the ⓘ is there for a card that has one, 44 px, named for the exercise', ab.shown && ab.w === 44 && ab.h === 44 && !ab.why && ab.label === 'About Box Jump', JSON.stringify(ab));
     await p.click('#step-about'); await sheetOn(p);
-    const sheet = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'); return { on: ov.classList.contains('visible'), name: (ov.querySelector('.ax-name') || {}).textContent, guided: document.getElementById('stepOverlay').classList.contains('visible'),
+    const sheet = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'); return { on: ov.classList.contains('visible'), name: (ov.querySelector('.ex-name') || {}).textContent, guided: document.getElementById('stepOverlay').classList.contains('visible'),
       z: [getComputedStyle(ov).zIndex, getComputedStyle(document.getElementById('stepOverlay')).zIndex].join('/') }; });
     t.check('the ⓘ opens the About sheet over Guided (the sheet above it)', sheet.on && sheet.name === 'Box Jump' && sheet.guided && Number(sheet.z.split('/')[0]) > Number(sheet.z.split('/')[1]), JSON.stringify(sheet));
     await p.click('#hist-overlay .sheet-close'); await sheetOff(p);
@@ -92,7 +92,7 @@ const t = H.checker();
     const why = await p.evaluate(() => { const b = document.getElementById('step-about'), c = getComputedStyle(b, '::before'); return { shown: !b.hidden, why: b.classList.contains('has-why'), bg: c.backgroundColor, label: b.getAttribute('aria-label') }; });
     t.check('a Because: the bar\'s ⓘ is the clay disc, named "Why you have …"', why.shown && why.why && why.bg === 'rgb(255, 165, 82)' && why.label === 'Why you have Barbell Back Squat', JSON.stringify(why));
     await p.click('#step-about'); await sheetOn(p);
-    t.check('…and it opens the sheet with its reason ("Why am I doing this?")', await p.evaluate(() => !!document.querySelector('#hist-overlay.visible .ax-hq')));
+    t.check('…and it opens the sheet with its reason ("Why am I doing this?")', await p.evaluate(() => !!document.querySelector('#hist-overlay.visible .ex-reason')));
     await p.click('#hist-overlay .sheet-close'); await sheetOff(p);
     await goStep(p, 'Mystery Carry');
     t.check('an exercise with no entry, no reason and no history has no ⓘ', await p.evaluate(() => document.getElementById('step-about').hidden && document.getElementById('step-about').getBoundingClientRect().width === 0));
