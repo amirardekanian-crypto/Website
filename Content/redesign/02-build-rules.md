@@ -111,11 +111,14 @@ Every picture is one shape, 2:1 (wide 390 × 195 at a page top, main 358 × 179 
 - **Progress:**
   1. The month's goal card. Its third tile is sessions.
   2. The road: the small map, then a compact card (picture, name, week, "2 of 4 outcomes", "Open ›").
-  3. Your numbers.
-  4. Getting stronger.
-  5. Three quiet rows: personal records, body weight, achievements.
+  3. Your weeks: the month's squares, the minutes and + Add activity, open on the page in every state, before, during and after a
+     cycle (Amir, 2026-12-10: "We used to have these, the activity of a month all in one place. Why is it gone?"). This list had left
+     it out, and stage 4 folded it into the road card, so it was hidden mid-cycle and gone between cycles.
+  4. Your numbers.
+  5. Getting stronger.
+  6. Three quiet rows: personal records, body weight, achievements.
 
-  The cycle and the week are shown only on the road card.
+  The cycle and the week are shown only on the road card. Your weeks is not "the week": it is the athlete's own record and stays open.
 - **The Library:**
   1. A search box.
   2. Three tabs: Workouts, Reads, Exercises.

@@ -38,6 +38,12 @@ that would have saved time, it adds one line there in the same commit.
   `scripts/headless/lib.js`. A fixed sleep is allowed only where the app itself is timed (a 3 s bar), commented why.
 - **Agents are welcome** (Amir, 2026-12-09: many agents help him go faster), but each owns its own files, runs its own
   check once, and the parent never re-runs what an agent reported.
+- **A screen rebuilt (a redesign stage, a new layout) starts with the old screen's inventory** (2026-12-10, after stage 4 folded
+  Your weeks away for two days and nobody saw): `node scripts/headless/inventory.js <the commit before>` lists what each screen shows
+  without a tap, old against new. Every item in "now behind a tap" or "now not on the page" gets a line in the plan: **kept**,
+  **moved** (where, and how many taps), or **dropped** on Amir's word, quoted. A part the spec does not name is asked about, never
+  placed by the builder. A part that moves behind a tap or goes is named in the commit message and told in the news, never `[no news]`.
+  Every audit runs the same script against the version before the last redesign.
 - **No review pass on top** for a small change; a review workflow only for a big or risky one (saving, sync, sw.js,
   money, sign-in).
 
@@ -79,3 +85,6 @@ that would have saved time, it adds one line there in the same commit.
 - Farsi words: a later part file wins an EXACT line, but the FIRST part wins a repeated pattern (the build skips it silently): to change an old pattern, edit it in its own file. A text › is not mirrored in the Farsi app (checked 2026-12-09): turn it with scaleX(-1).
 - A colour token swap that only shows mid-session (the RPE keys, the pinned set) is proved faster by `getComputedStyle` in
   `p.evaluate` than by a screenshot: the set rows are not on screen until Start, and a card is `folding` for a moment after `toggleExpand`.
+- **A check that something is on the page uses `H.visible(p, sel)`** (lib.js), never the element's own `hidden` flag or a JS `.click()`:
+  from 2026-12-08 to 12-10 five-weeks passed 45/0 while Your weeks sat inside a closed road card mid-cycle and was not drawn at all
+  between cycles. A section that shows in more than one state (mid-cycle, between cycles, before the first) is checked in each.

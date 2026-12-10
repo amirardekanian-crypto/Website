@@ -82,8 +82,9 @@ const toPlan = async p => { await p.evaluate(() => goTo('plan')); await H.until(
     const k = await p.evaluate(() => { const c = document.querySelector('#road-wrap .rd-card.is-now'); c.querySelector('.rd-more').click(); const q = s => [...c.querySelectorAll(s)].map(e => norm2(e.textContent));
       function norm2(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
       return { built: norm2((c.querySelector('.rd-link-line') || {}).textContent), tiles: q('.rd-outs li').length, outs: q('.rd-outs li'), aims: q('.rd-chips li'), note: !!c.querySelector('[onclick*="openStopNote"]'), why: !!c.querySelector('.road-why, [onclick*="why"]'),
-        share: !!c.querySelector('[onclick*="share"]'), weeks: !!c.querySelector('#fw-wrap, .wk-tiles, .fw-wrap') }; });
-    t.check('the open Now stop: what it is built on, one tile per outcome, its aims as chips, Amir\'s note, the week tracker', /Foundation Forge/.test(k.built) && k.tiles === 2 && k.aims.length === 2 && k.note && k.weeks, JSON.stringify(k));
+        share: !!c.querySelector('[onclick*="share"]'), fwOut: !c.querySelector('#fw-wrap') && !!document.querySelector('#screen-plan > #fw-wrap') }; });
+    // Your weeks left the fold for the page itself (Amir, 2026-12-10: "Why is it gone?"): stage 4 had it here, hidden until Open.
+    t.check('the open Now stop: what it is built on, one tile per outcome, its aims as chips, Amir\'s note; Your weeks is on the page, not in the fold', /Foundation Forge/.test(k.built) && k.tiles === 2 && k.aims.length === 2 && k.note && k.fwOut, JSON.stringify(k));
     t.check('outcomes are expectations, not verdicts: no tick Amir has not given', k.outs.every(s => /Not yet|Not judged yet/.test(s)), JSON.stringify(k.outs));
     await p.evaluate(() => document.querySelector('#road-wrap .rd-card.is-now [onclick*="openStopNote"]').click());
     await H.until(p, () => { const s = document.querySelector('#hist-overlay .readiness-modal'); return s && s.innerText.length > 20; });

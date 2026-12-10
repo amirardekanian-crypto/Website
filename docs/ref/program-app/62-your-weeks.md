@@ -8,7 +8,8 @@ Next: **#125 Load Read** (court hours into `/program-design` and `/cycle-report`
 
 ### What it does
 
-- **On Progress, under the This cycle cover and the month's goal, above Your numbers**: the section title **Your weeks** (`#fw-title`) and
+- **On Progress, open, between Your road and Your numbers, in every state** (since 2026-12-10; redesign stage 4 had folded it into the
+  current road stop's Open from 2026-12-08, hidden mid-cycle and not drawn between cycles): the section title **Your weeks** (`#fw-title`) and
   one card (`#fw-wrap`, `fiveWeeksHTML()`, painted by `paintFiveWeeks()` from `paintNumbers()`). The title is *Your weeks*, not *Five weeks*:
   a cycle runs 4 to 6 weeks and the card draws all of them.
 - **The grid is the cycle's weeks**, one row each (`W1`…), seven squares a row, the columns headed by the weekday the cycle's weeks start on

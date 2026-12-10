@@ -7901,7 +7901,7 @@
   .rd-chips li { padding: 8px 12px; border-radius: 99px; background: var(--paper); font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--ink); }
   .rd-tag { margin: 0; font: 600 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--ink); }
   .rd-lead, .rd-p { margin: 0; font: 400 var(--fs-body)/1.5 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
-  #screen-plan .rd-open .fw-card { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+  #screen-plan #fw-wrap .fw-card { margin: 0 var(--g); padding: 16px; border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }   /* the stage-4 card, like Getting stronger beside it */
   .rd-open [hidden] { display: none; }
   #screen-plan #numbers-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   #screen-plan #numbers-title[hidden] { display: none; }
@@ -8163,12 +8163,17 @@
 
   <!-- Progress, redesign stage 4 (Amir, 2026-12-08), top to bottom: the header · the month's goal card (#goal-wrap, goalCardHTML()) · day one's line
        (#dayone-wrap) · Your road (#road-wrap: the small map, one card per stop, paintRoad(); the cycle and the week live ONLY here, and the
-       current stop's Open holds its week tiles) · Your numbers (#career-card-wrap) · Getting stronger (#trend-wrap) · More (#body-card: Personal
+       current stop's Open holds its week tiles) · Your weeks (#fw-wrap, open in every state, 2026-12-10) · Your numbers (#career-card-wrap) · Getting stronger (#trend-wrap) · More (#body-card: Personal
        records, Body weight, Achievements). -->
   <div id="athlete-card-wrap"></div>
   <div id="goal-wrap"></div>
   <div id="dayone-wrap"></div>
   <div id="road-wrap"></div>
+  <!-- Your weeks (#122, #123), back on the page itself (Amir, 2026-12-10: "We used to have these, the activity of a month all in one
+       place. Why is it gone?"). Stage 4 had put it in the current stop's Open, so it was folded mid-cycle and not drawn at all between
+       cycles; here it shows in every state, before, during and after a cycle (fiveWeeksHTML() handles all three). paintFiveWeeks(). -->
+  <h2 class="pg-h" id="fw-title" hidden>Your weeks</h2>
+  <div id="fw-wrap"></div>
   <h2 class="pg-h" id="numbers-title"><span>Your numbers</span><span id="numbers-share"></span></h2>
   <div id="career-card-wrap"></div>
   <h2 class="pg-h" id="trend-title" hidden>Getting stronger</h2>
@@ -11664,7 +11669,6 @@ function roadOpenHTML(c, i, o) {
     const wk = weekTilesHTML(c, i, st);   // every stop: done, now, next and locked keep their tiles (weekTilesHTML() draws each state)
     if (wk) h += `<h3 class="rd-sec">Weeks</h3>${wk}`;
   }
-  if (st === 'now') h += `<h3 class="rd-sec" id="fw-title" hidden>Your weeks</h3><div id="fw-wrap"></div>`;
   const say = (c.message && roadList(c.message.paragraphs).length) || (c.teaser && roadList(c.teaser.paragraphs).length);
   if (say && st !== 'locked') h += `<button type="button" class="rd-note" onclick="openStopNote(${i})"><span>Amir’s note for this stop</span><i class="rd-chev" aria-hidden="true"></i></button>`;
   if (o.whyN >= 1 && st === 'now') h += roadDoorHTML(o.whyN);
@@ -11696,7 +11700,7 @@ function toggleStop(btn) {
   btn.firstChild.nodeValue = open ? 'Close' : 'Open';
   const body = card.querySelector('.rd-open');
   if (body) body.hidden = !open;
-  if (open) { try { paintFiveWeeks(); } catch (e) { /* the tracker waits for its data */ } card.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  if (open) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 window.toggleStop = toggleStop;
 function roadJump(i) {

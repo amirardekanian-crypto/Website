@@ -44,17 +44,17 @@ async function open(browser, o = {}) {
   await p.evaluate(() => goTo('plan'));
   // Ready when the card is drawn. A case with no card (no stage115, the demo) waits until the read was asked for (the demo never asks: 300 ms), then settles.
   if (o.noCard) await H.until(p, () => (window.__STUB.calls || []).includes('rpc:get_five_weeks'), 300);
-  else await H.until(p, () => { const t = document.getElementById('fw-title'); return !!t && !t.hidden; }, 3000);
+  else await H.visible(p, '#fw-wrap .fw-card', 3000);   // seen without a tap (2026-12-10: the title's own hidden flag passed while the card was folded away)
   await settle(p);
   return { ctx, p };
 }
-const card = p => p.evaluate(() => {
+const card = async p => Object.assign(await p.evaluate(() => {
   const t = document.getElementById('fw-title'), w = document.getElementById('fw-wrap');
   const q = s => w ? w.querySelectorAll(s).length : 0;
   return { shown: !!t && !t.hidden && !!w.innerHTML.trim(), p: q('.fw-c.is-p'), l: q('.fw-c.is-l'), pl: q('.fw-c.is-pl'), fut: q('.fw-c.is-fut'),
     now: q('.fw-c.is-now'), btn: q('button.fw-c'), rows: q('.fw-wl'), foot: w ? String((w.querySelector('.fw-f') || {}).textContent || '').replace(/\s+/g, ' ').trim() : '',
     head: w ? String((w.querySelector('.fw-h') || {}).textContent || '').replace(/\s+/g, ' ').trim() : '', title: t ? t.textContent : '' };
-});
+}), { seen: await H.visible(p, '#fw-title') && await H.visible(p, '#fw-wrap .fw-card') });
 const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => c === 'rpc:' + n).length, n);
 
 (async () => {
@@ -65,7 +65,11 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => 
   {
     const { ctx, p } = await open(browser);
     const c = await card(p);
-    C.check('the card is on Progress, titled Your weeks', c.shown && c.title === 'Your weeks', JSON.stringify(c));
+    C.check('the card is on Progress, titled Your weeks', c.shown && c.seen && c.title === 'Your weeks', JSON.stringify(c));
+    const at0 = await p.evaluate(() => { const t = document.getElementById('fw-title'), road = document.getElementById('road-wrap'), num = document.getElementById('numbers-title');
+      return { one: document.querySelectorAll('#fw-wrap').length === 1, inRoad: !!(road && road.contains(t)),
+        order: !!(road && t && num) && !!(road.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(t.compareDocumentPosition(num) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
+    C.check('it sits on the page itself, between Your road and Your numbers, one copy, not in a road card (2026-12-10)', at0.one && !at0.inRoad && at0.order, JSON.stringify(at0));
     C.check('three rows, one per week of the cycle', c.rows === 3, c.rows);
     C.check('plan days green: -9, -5, -2 and -1 (the split day -7 is counted apart)', c.p === 4, c.p);
     C.check('Library days mint: -4 and today', c.l === 2, c.l);
@@ -79,11 +83,6 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => 
     C.check('a held week (W1) is the green tick circle, said as "Week 1, held"; the others keep W2, W3', held.length === 3 && held[0].held && held[0].say === 'Week 1, held'
       && !held[1].held && held[1].text === 'W2' && !held[2].held, JSON.stringify(held));
     C.check('the foot says 1 week held, first', /^1 week held/.test(c.foot), c.foot);
-    const order = await p.evaluate(() => {
-      const t = document.getElementById('fw-title'), n = document.getElementById('numbers-title'), stop = t && t.closest('#road-wrap .rd-card.is-now .rd-open');
-      return stop && n && (t.compareDocumentPosition(n) & 4) ? 'ok' : 'wrong';
-    });
-    C.check('it sits in the current stop of Your road (redesign stage 4: the cycle card went) and above Your numbers', order === 'ok', order);
     await p.evaluate(() => document.querySelector('#fw-wrap .fw-c.is-pl').click());
     await H.until(p, () => document.getElementById('hist-overlay').classList.contains('visible'), 2000);
     const sheet = await p.evaluate(() => {
@@ -231,6 +230,25 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => 
     const old = await p.evaluate(d => { const keep = FW; FW = JSON.parse(JSON.stringify(keep)); delete FW.acts; const r = moveCreditOn(d); FW = keep; return r; }, at(0));
     C.check('a copy from before stage122 (no acts) still reads the weeks, and gives nothing for a day outside them', old === null, JSON.stringify(old));
     C.check('outside a cycle: no page errors', p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
+  // ── 9. between cycles (Amir, 2026-12-10: "We used to have these, the activity of a month all in one place. Why is it gone?"): the cycle
+  // ended 5 days ago and the next has not begun. Redesign stage 4 drew the card only inside the current stop's Open, so here it was not drawn at
+  // all. It shows on Progress with no tap, with + Add activity. ──
+  {
+    const prog = H.fixture(), cur = prog.cycles[prog.currentCycleIndex || 0];
+    cur.startDate = at(-40); cur.endDate = at(-5);
+    const fw = { n: null, from: at(-34), to: at(0), current: false,
+      weeks: [1, 2, 3, 4, 5].map(k => ({ w: k, from: at(-34 + (k - 1) * 7), to: at(-28 + (k - 1) * 7), plan: k < 5 ? 3 : 0, done: k < 5 ? 2 : 0, held: false, now: k === 5,
+        days: k < 5 ? [{ day: at(-34 + (k - 1) * 7 + 1), k: 'plan', title: 'Legs', mins: 60 }] : [] })), acts: [] };
+    const { ctx, p } = await open(browser, { fiveWeeks: fw, opts: { prog } });
+    const over = await p.evaluate(() => { try { return !!cycleOver(); } catch (e) { return 'err ' + e.message; } });   // the next stop's facts, or null
+    C.check('between cycles: the app sees the cycle as over', over === true, String(over));
+    const c = await card(p);
+    C.check('between cycles: Your weeks is on Progress and seen without a tap', c.shown && c.seen && c.rows === 5, JSON.stringify(c));
+    C.check('between cycles: + Add activity is seen', await H.visible(p, '#fw-wrap .fw-add'), '');
+    C.check('between cycles: no page errors', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
 

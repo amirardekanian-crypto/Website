@@ -192,4 +192,15 @@ async function settle(p, max = 1500) {
   await until(p, () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() =>
     r(!document.getAnimations || document.getAnimations().every(a => a.playState !== 'running' || (a.effect && a.effect.getTiming().iterations === Infinity)))))), max);
 }
-module.exports = { until, settle, BASE, ID, STUB, launch, fixture, SPINE, HISTORY, library, openProgram, card, checker, outDir, past, NO_EMBLEMS };
+// visible(p, sel, max): true only when the athlete could see it: the element and every parent are shown (computed display not none,
+// visibility not hidden) and it has a size. With max, waits up to max ms for that. "Is it on the page" checks use this, never the
+// element's own hidden flag: Your weeks sat folded inside a closed card from 2026-12-08 to 12-10 while five-weeks passed 45/0 that way.
+const VIS = s => {
+  const e = document.querySelector(s);
+  if (!e) return false;
+  for (let x = e; x && x.nodeType === 1; x = x.parentElement) { const c = getComputedStyle(x); if (c.display === 'none' || c.visibility === 'hidden') return false; }
+  const r = e.getBoundingClientRect();
+  return r.width > 0 && r.height > 0;
+};
+async function visible(p, sel, max = 0) { return max ? !!(await until(p, VIS, max, sel)) : p.evaluate(VIS, sel); }
+module.exports = { until, settle, visible, BASE, ID, STUB, launch, fixture, SPINE, HISTORY, library, openProgram, card, checker, outDir, past, NO_EMBLEMS };
