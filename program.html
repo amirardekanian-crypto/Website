@@ -3120,7 +3120,7 @@
   #day-view .dv-sw[aria-checked="true"] i { background: var(--act); }
   #day-view .dv-sw[aria-checked="true"] i::after { inset-inline-start: 21px; background: var(--act-on); }
   #day-view .dv-sw:focus-visible, #day-view .dv-wrong:focus-visible, #day-view .dv-mom-b:focus-visible, #day-view .dv-warm-h:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  #day-view .dv-wrong { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--k-str-t); font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; text-decoration: none; cursor: pointer; }
+  #day-view .dv-wrong { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; text-decoration: none; cursor: pointer; }   /* a link is ink, not Strength's indigo (UI audit 2026-12-09, P2-2) */
   #day-view .dv-wrong i, #day-view .dv-mom-go, #day-view .dv-warm-go::after { content: ''; flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--chev) center / 12px no-repeat; mask: var(--chev) center / 12px no-repeat; }
   html[dir="rtl"] #day-view .dv-wrong i, html[dir="rtl"] #day-view .dv-mom-go { transform: scaleX(-1); }
 
@@ -5093,7 +5093,7 @@
   #screen-habits .hl-x { flex: none; width: 36px; height: 36px; border-radius: 99px; border: 1px solid var(--hair); background: var(--paper); color: var(--danger); font: 600 var(--fs-body)/1 'Barlow', sans-serif; cursor: pointer; }
 
   #screen-habits .hl-adds { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 var(--g); }
-  #screen-habits .hl-add { min-height: 44px; padding: 0 14px; border: 1px solid var(--hair); border-radius: 99px; background: var(--row);
+  #screen-habits .hl-add { min-height: 44px; padding: 0 14px; border: 1px solid transparent; border-radius: 99px; background: var(--sand);   /* the second role, the grey pill (UI audit P2-2: it was a white pill with an edge) */
     color: var(--ink); font: 600 var(--fs-body)/1 'Barlow', sans-serif; cursor: pointer; }
   #screen-habits .hl-add[disabled] { opacity: .45; cursor: default; }
   /* Armed: the first of the two taps that switch a habit on. Clay, because it is asking for something. */
@@ -7485,7 +7485,7 @@
   .yd-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   #home-overview .today-start { margin: 8px var(--g) 0; padding-bottom: 16px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); }
   #home-overview .today-start .today-k { margin: 16px 16px 0; }
-  #home-overview .hs-go { border-color: var(--act); background: var(--act); color: var(--act-on); }
+  #home-overview .hs-go { border-color: transparent; background: var(--sand); color: var(--ink); }   /* the grey pill: Home's one black is Open Day (build rule 1; UI audit 2026-12-09) */
   #hb-sheet .hbs-head { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
   #hb-sheet .hbs-hb { min-width: 0; }
   #hb-sheet .hbs-t { margin: 0; font: 700 var(--fs-title)/1.15 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
@@ -7834,7 +7834,7 @@
   .gl-top { display: flex; align-items: flex-start; gap: 12px; }
   .gl-main { flex: 1; min-width: 0; }
   .gl-from { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .gl-chip { display: inline-block; padding: 4px 12px; border-radius: 99px; background: var(--k-rec-tint); color: var(--k-rec-t); font: 600 var(--fs-label)/1.2 'Barlow', sans-serif; }
+  .gl-chip { display: inline-block; padding: 4px 12px; border-radius: 99px; background: var(--sand); color: var(--ink); font: 600 var(--fs-label)/1.2 'Barlow', sans-serif; }   /* the grey chip: an aim is no training kind (it wore Recovery's purple; UI audit 2026-12-09) */
   .gl-av { position: relative; flex: none; display: grid; place-items: center; width: 28px; height: 28px; overflow: hidden; border-radius: 50%; background: var(--voice); color: var(--voice-ink); }
   .gl-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .gl-av i { font: 700 var(--fs-label)/1 'Barlow', sans-serif; font-style: normal; }

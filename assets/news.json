@@ -2,6 +2,26 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-10-quieter-colours",
+      "at": "2026-12-10T17:00:00Z",
+      "en": {
+        "title": "Calmer colours",
+        "items": [
+          "On Home, Open Day is the one black button. Start tracking is grey now.",
+          "Something wrong?, your goal's label and the habit suggestions are plain grey and black, not training colours."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "رنگ‌های آروم‌تر",
+        "items": [
+          "تو صفحهٔ اصلی فقط دکمهٔ باز کردن روز سیاهه. دکمهٔ شروع ثبت عادت حالا خاکستریه.",
+          "«مشکلی هست؟»، برچسب هدفت و پیشنهادهای عادت حالا خاکستری و سیاه‌ان، نه رنگ تمرین‌ها."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-10-effort-scale",
       "at": "2026-12-10T16:00:00Z",
       "en": {

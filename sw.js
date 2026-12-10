@@ -796,7 +796,8 @@
 // v402: app files changed (2026-12-10): Progress opens on what you've gained this cycle: a This cycle so far heading over the tiles, a tile whose number is 0 hides, the repeated session count under Your numbers is gone (UX P2-7).
 // v403: app files changed (2026-12-10): Habits with big numbers: a Hit 10,000 (sleep: Hit 7.5 h) chip in the habit sheet sets the target in one tap, and What counts?
 // v404: app files changed (2026-12-10): Colour meanings, in between: the habit tiles on Home's Today card and the habit sheet take one habit-blue wash, each habit keeps its own icon colour (UX P3-1).
-const CACHE = 'aap-v404';
+// v405: app files changed (2026-12-10): Calmer colours, the UI report's leftovers: Something wrong?
+const CACHE = 'aap-v405';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
