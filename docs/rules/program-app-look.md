@@ -4,7 +4,7 @@
 
 How the data and a session behave: [`program-app.md`](program-app.md).
 Reference, section by section: [`PROGRAM-APP.md`](../../PROGRAM-APP.md).
-**The look is the redesign's:** [`02-build-rules.md`](../../Content/redesign/02-build-rules.md) wins over old green wording.
+**The look is one system: read [`ui-system.md`](ui-system.md) first.** It and the redesign's [`02-build-rules.md`](../../Content/redesign/02-build-rules.md) win over old green and clay wording below (clay reads as orange, green as ink).
 
 ## What must never break
 

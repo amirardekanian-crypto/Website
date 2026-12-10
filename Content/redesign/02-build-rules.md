@@ -2,7 +2,7 @@
 
 Every decision and Amir's own words are in [`01-three-directions.md`](01-three-directions.md) (his answers 1 to 23). The
 drawings are the board (<https://claude.ai/artifact/UStoVL1UTmuZKU486cCq1M>, sources in [`board/`](board/)). This file is
-the short form the build works from, screen by screen. Where this file and an answer disagree, the answer wins. Fix this file
+the short form the build works from, screen by screen. The standing look rules, one line each with what holds them, are [`docs/rules/ui-system.md`](../../docs/rules/ui-system.md) (2026-12-10). Where this file and an answer disagree, the answer wins. Fix this file
 in the same commit.
 
 Order of work, Amir 2026-12-08: build the app in code first; the pictures are generated after that, one by one, each
