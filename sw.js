@@ -795,7 +795,8 @@
 // v401: app files changed (2026-12-10): One effort scale and Barlow for words (UI-P2-1 B, UI-P2-3 A, Amir 2026-12-10): every effort key (set, One set at a time, rest timer log, finish card, Log a max) is one shade of Strength's blue by its number, ink digits, 
 // v402: app files changed (2026-12-10): Progress opens on what you've gained this cycle: a This cycle so far heading over the tiles, a tile whose number is 0 hides, the repeated session count under Your numbers is gone (UX P2-7).
 // v403: app files changed (2026-12-10): Habits with big numbers: a Hit 10,000 (sleep: Hit 7.5 h) chip in the habit sheet sets the target in one tap, and What counts?
-const CACHE = 'aap-v403';
+// v404: app files changed (2026-12-10): Colour meanings, in between: the habit tiles on Home's Today card and the habit sheet take one habit-blue wash, each habit keeps its own icon colour (UX P3-1).
+const CACHE = 'aap-v404';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
