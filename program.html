@@ -198,7 +198,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=100"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=101"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -11205,7 +11205,7 @@ function maybeWelcome() {
   // inside boot() and is not in scope here.
   const cyc = (DATA.cycles || [])[DATA.currentCycleIndex || 0];
   const plan = cyc && cyc.name
-    ? 'Your plan is ready. First up is ' + esc(cyc.name) + (cyc.weeks ? ', ' + esc(cyc.weeks) : '') + '.'
+    ? 'Your plan is ready. First up is ' + esc(cyc.name) + (cycLenText(cyc) ? ', ' + esc(cycLenText(cyc)) : '') + '.'
     : 'Your plan is ready.';
   // The button opens the Next up day and names it (suggestedDayId(); the first day when none is suggested: Love All B, 2026-10-24).
   const wDays = (DATA.workouts && DATA.workouts.days) || [], wSid = suggestedDayId();
@@ -11659,7 +11659,7 @@ function roadCardHTML(c, i, o) {
   const st = o.state, n = i + 1, total = o.cycles.length, name = c.name || ('Cycle ' + n), open = !!_roadOpen[i];
   const chip = { now: 'Now', done: 'Done', next: 'Up next', locked: 'Later' }[st] + ' · stop ' + n + ' of ' + total;
   const ol = roadOutLine(c, i), w = cycleWeekInfo(c);
-  const when = st === 'now' && w ? `Week ${w.n} of ${w.total}` : st === 'next' && c.startDate ? 'Starts ' + cycDate(c.startDate) : st === 'done' ? 'Done' + (c.endDate ? ' ' + cycDate(c.endDate) : '') : (c.weeks ? esc(String(c.weeks)) : '');
+  const when = st === 'now' && w ? `Week ${w.n} of ${w.total}` : st === 'next' && c.startDate ? 'Starts ' + cycDate(c.startDate) : st === 'done' ? 'Done' + (c.endDate ? ' ' + cycDate(c.endDate) : '') : esc(cycLenText(c));
   const main = ol.txt || (st === 'next' || st === 'locked' ? 'Coming up' : name);
   return `<section class="rd-card is-${st}" data-i="${i}" aria-label="${esc('Stop ' + n + ' of ' + total + ': ' + name).replace(/"/g, '&quot;')}">
     <div class="rd-pic">${cycleArtImg(c, false)}${o.share ? `<span class="sh-corner">${shareIcBtn('openShareCycle()', o.last ? 'Share the whole road' : 'Share your cycle')}</span>` : ''}${st === 'locked' ? `<span class="rd-lock" aria-hidden="true">${roadIc('lock')}</span>` : ''}
@@ -12214,7 +12214,7 @@ function homeGreetHTML(cur) {
   let kick = `<span>${day}</span>`;
   if (window.IS_FREE) kick += '<span> · </span>' + freeLineHTML();   // the free week's day, in place of a cycle that is only the sample's
   else if (w && w.after) kick += '<span> · </span><span>between cycles</span>';
-  else if (cur && cur.name) kick += `<span> · </span><bdi translate="no">${esc(cur.name)}</bdi>` + (w && !w.before ? `<span>${comma}</span><span>week ${esc(String(w.n))}</span>` : '');
+  else if (cur && cur.name) kick += `<span> · </span><bdi translate="no">${esc(cur.name)}</bdi>` + (w && !w.before ? `<span>${comma}</span><span>week ${esc(String(w.n))}${w.base ? '' : ' of ' + w.total}</span>` : '');
   const who = (DATA.athlete && DATA.athlete.firstName) || '';
   return `<div class="hm-greet"><p class="hm-kick">${kick}</p><h1 class="hm-hi"><span>${hi}</span>${who ? `<span>${comma}</span><span class="hm-who">${esc(who)}</span>` : ''}</h1></div>`;
 }
@@ -12989,6 +12989,15 @@ function cycleOver() {
   const wk = cycleWeekInfo(cur);
   if (!wk || !wk.after) return null;
   return { cur, cIdx, count: DATA.cycles.length, next: DATA.cycles[cIdx + 1] || null };
+}
+// How long a cycle is, in the weeks inside it (UX P3-5, Amir 2026-12-10: weeks are counted inside the cycle everywhere): "5 weeks", never the
+// programme-wide range the plan carries as text ("Weeks 6–10"). Dated cycles count from their dates; an undated one from the range.
+function cycLenText(c) {
+  if (!c) return '';
+  const wk = cycleWeekInfo(c);
+  let n = wk ? wk.total : 0;
+  if (!n) { const m = /(\d+)\s*[–-]\s*(\d+)/.exec(String(c.weeks || '')); if (m) n = Number(m[2]) - Number(m[1]) + 1; }
+  return n > 0 ? n + (n === 1 ? ' week' : ' weeks') : String(c.weeks || '');
 }
 // "6 OCT": the card's caption is upper case, the day first like every other date in the app (B31). Read as a local date, so it never slips a day.
 function cycDate(iso) {
@@ -14609,7 +14618,7 @@ function renderArchive(programId) {
   const n = cyc ? cyc.n : m ? +m[1] : 0;
   paintArchiveCover(n ? 'Completed · Cycle ' + n : 'Completed · ' + (program.label || 'Program'),
     program.subtitle || (cyc && cyc.c.name) || program.label || 'Past program',
-    (cyc && cyc.c.weeks) || (days.length ? days.length + ' day' + (days.length === 1 ? '' : 's') : ''),
+    (cyc && cycLenText(cyc.c)) || (days.length ? days.length + ' day' + (days.length === 1 ? '' : 's') : ''),
     cyc ? cycleArtUrl(cyc.c) : '');
   document.getElementById('archive-scroll').innerHTML = days.map(day => {
     const exs = Array.isArray(day.exercises) ? day.exercises : [];

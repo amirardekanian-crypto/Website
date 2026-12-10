@@ -782,7 +782,8 @@
 // v388: app files changed (2026-12-10): Small fixes: the session bar count fits at 360 px, the two Where?
 // v389: app files changed (2026-12-10): Names in the Crew now have a full 44 px tap area under a line of words; the lounge check measures it (UX P3-3).
 // v390: app files changed (2026-12-10): List-view logging folds as you go: ticking a set folds the earlier unrated effort rows into a How hard?
-const CACHE = 'aap-v390';
+// v391: app files changed (2026-12-10): Weeks are counted inside the cycle everywhere: the welcome says how long the cycle is (5 weeks), Home says week 2 of 5, the road and the archive cover say 5 weeks instead of Weeks 6-10 (UX P3-5).
+const CACHE = 'aap-v391';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -830,7 +831,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=19',
-  '/assets/js/i18n-fa.js?v=100',
+  '/assets/js/i18n-fa.js?v=101',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',
