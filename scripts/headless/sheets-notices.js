@@ -58,7 +58,7 @@ const PAGES = [
   ['Help', p => p.evaluate(() => openHelp('rpe')), /./],
 ];
 // What a control must be: 44 px both ways (WCAG 2.2 AAA target size, the app's own floor).
-const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-signout, .note-card-header, .wp-row, .readiness-opt, .readiness-begin, .readiness-skip, .hs-link, .ax-tile, .ax-nlink, .ax-unfold, .ax-hist';
+const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-signout, .note-card-header, .wp-row, .readiness-opt, .readiness-begin, .readiness-skip, .hs-link, .ax-tile, .ax-nlink, .ax-unfold, .ex-seg button, .ex-thumb';
 
 (async () => {
   const shots = H.outDir();
@@ -77,7 +77,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     return r;
   };
   const sheetOn = p => p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible'));
-  const title = p => p.evaluate(() => (document.querySelector('#hist-overlay .readiness-title, #hist-overlay .ax-name, #hist-overlay .ac-name') || {}).textContent || '');
+  const title = p => p.evaluate(() => (document.querySelector('#hist-overlay .readiness-title, #hist-overlay .ex-name, #hist-overlay .ax-name, #hist-overlay .ac-name') || {}).textContent || '');
   // The top row as drawn now, against the sheet's own box.
   const row = (p, sel = MODAL) => p.evaluate(sel => {
     const m = document.querySelector(sel), mr = m.getBoundingClientRect(), bar = m.firstElementChild;
@@ -117,9 +117,9 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
           return { rows: srows.length, maxRows: m.querySelectorAll('.hs-mrow').length, first: rows[0] && cs(rows[0]).borderTopWidth, second: rows[1] && cs(rows[1]).borderTopWidth, line: line && cs(line).stroke, dot: dot && cs(dot).fill, chart: !!m.querySelector('.hs-chart'),
             date: rows[0] && cs(rows[0].querySelector('.hs-d')).fontFamily, set: rows[0] && { f: cs(rows[0].querySelector('.hs-v')).fontFamily, w: cs(rows[0].querySelector('.hs-v')).fontWeight },
             note: srows[2] && cs(srows[2].querySelector('.hs-n')).fontStyle, door: door && { cls: door.className, h: Math.round(door.getBoundingClientRect().height), ic: !!door.querySelector('.hrow-ic svg'), a: !!door.querySelector('.hrow-a'), r: cs(door).borderTopLeftRadius },
-            eyebrow: m.querySelector('.readiness-eyebrow').textContent }; });
+            eyebrow: (m.querySelector('.readiness-eyebrow') || {}).textContent }; });
         t.check(`${tag} History: the chart on the paper in green (line and dots), three session rows and the seeded max's row (2026-11-23), a hairline between and none above the first`, hs.chart && hs.line === (dark ? GREEN_DARK : GREEN) && hs.dot === (dark ? GREEN_DARK : GREEN) && hs.rows === 3 && hs.maxRows === 1 && hs.first === '0px' && hs.second === '1px', JSON.stringify(hs));
-        t.check(`${tag} History: the date in Barlow (one font since 02dd5b1b; it was Space Mono), the set line in Barlow bold, the note in italics, Personal Records a door row (20 px corners, UI-P3-3)`, /Barlow/.test(hs.date) && /Barlow/.test(hs.set.f) && +hs.set.w >= 700 && hs.note === 'italic' && hs.door && /hrow/.test(hs.door.cls) && hs.door.h >= 64 && hs.door.ic && hs.door.a && hs.door.r === '20px' && hs.eyebrow === 'Your history', JSON.stringify(hs));
+        t.check(`${tag} History: the date in Barlow (one font since 02dd5b1b; it was Space Mono), the set line in Barlow bold, the note in italics, Personal Records a door row (20 px corners, UI-P3-3)`, /Barlow/.test(hs.date) && /Barlow/.test(hs.set.f) && +hs.set.w >= 700 && hs.note === 'italic' && hs.door && /hrow/.test(hs.door.cls) && hs.door.h >= 64 && hs.door.ic && hs.door.a && hs.door.r === '20px', JSON.stringify(hs));
       }
       if (name === 'Help') {
         const hp = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'), o = m.querySelector('.note-card.open'), bar = m.querySelector('.sheet-bar'), cs = e => getComputedStyle(e);
@@ -156,11 +156,9 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     t.check('About → a quality: ‹ Back, on the plain frame (the green top is gone, the row is the paper\'s)', r.back && r.close.colour === GREEN && r.barBg === PAPER && !(await p.evaluate(m => document.querySelector(m).classList.contains('ax-sheet'), MODAL)), JSON.stringify({ b: r.back, c: r.close, bg: r.barBg }));
     await p.click(`${MODAL} .sheet-back`); await settle(p);
     r = await row(p);
-    t.check('‹ Back returns to the About sheet in its look, row white on the green, no Back', r.back === null && r.close.colour === WHITE && /barbell back squat/i.test(await title(p)), JSON.stringify(r.close));
-    // About → Your history: Back
-    await p.click('#ax-hist'); await settle(p);
-    r = await row(p);
-    t.check('About → Your history: ‹ Back on the paper frame', r.back && /history/i.test(await p.evaluate(() => document.querySelector('#hist-overlay .readiness-eyebrow').textContent)), JSON.stringify(r.back));
+    t.check('‹ Back returns to the exercise page, the row green ink on the paper, no Back', r.back === null && r.close.colour === GREEN && /barbell back squat/i.test(await title(p)), JSON.stringify(r.close));
+    // About → a quality again, for the phone's Back
+    await p.evaluate(() => document.querySelector('#hist-overlay .ax-tile').click()); await settle(p);
     // the phone's Back steps back a page, then closes the sheet
     await p.evaluate(() => history.back()); await H.until(p, () => !document.querySelector('#hist-overlay .sheet-back'), 2000); await settle(p);
     t.check('the phone\'s Back steps back one page (the sheet stays)', await sheetOn(p) && (await row(p)).back === null && /barbell back squat/i.test(await title(p)));
@@ -186,7 +184,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
       const s = await p.evaluate(m => { const e = document.querySelector(m), er = e.getBoundingClientRect(), b = e.querySelector('.sheet-bar'), br = b.getBoundingClientRect(), c = e.querySelector('.sheet-close'), cr = c.getBoundingClientRect();
         const hit = document.elementFromPoint(cr.left + cr.width / 2, cr.top + cr.height / 2);
         return { scrolled: e.scrollTop, topGap: Math.round((br.top - er.top) * 10) / 10, hit: hit === c, cls: e.classList.contains('is-scrolled'), bg: getComputedStyle(b).backgroundColor, ax: e.classList.contains('ax-sheet') }; }, MODAL);
-      t.check(`${name}: a page long enough to scroll (${before.room} px of it)`, before.room > 300 && s.scrolled > 100, JSON.stringify({ room: before.room, scrolled: s.scrolled }));
+      t.check(`${name}: a page long enough to scroll (${before.room} px of it)`, before.room > 200 && s.scrolled > 100, JSON.stringify({ room: before.room, scrolled: s.scrolled }));
       t.check(`${name}: scrolled ${s.scrolled} px, the row is still at the top, visible and tappable`, Math.abs(s.topGap) <= 1 && s.hit, JSON.stringify(s));
       t.check(`${name}: scrolled, the row is solid (${s.ax ? 'green' : 'paper'}) with the page under it`, s.cls && (s.ax ? s.bg === GREEN : s.bg === PAPER), JSON.stringify(s));
       await p.evaluate(() => closeHistorySheet());
@@ -194,8 +192,8 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     await stays('Help', () => p.evaluate(() => openHelp()));
     await stays('About from the Library', () => p.evaluate(() => openExerciseSheet('barbell-back-squat', null, true)));
     await p.evaluate(() => openExerciseSheet('barbell-back-squat', null, true)); await settle(p);
-    const top = await p.evaluate(m => { const b = document.querySelector(m + ' > .sheet-bar'); return { bg: getComputedStyle(b).backgroundColor, cls: document.querySelector(m).classList.contains('is-scrolled'), over: (() => { const h = document.querySelector(m + ' .ax-hero'), hr = h.getBoundingClientRect(), mr = document.querySelector(m).getBoundingClientRect(); return Math.round((hr.top - mr.top) * 10) / 10; })() }; }, MODAL);
-    t.check('About at the top: the row lies over the green with no fill of its own, the green starts at the sheet\'s first pixel', top.bg === 'rgba(0, 0, 0, 0)' && !top.cls && Math.abs(top.over) <= 1, JSON.stringify(top));
+    const top = await p.evaluate(m => { const b = document.querySelector(m + ' > .sheet-bar'); return { bg: getComputedStyle(b).backgroundColor, cls: document.querySelector(m).classList.contains('is-scrolled') }; }, MODAL);
+    t.check('The exercise page at the top: the row is the paper, not scrolled', top.bg === PAPER && !top.cls, JSON.stringify(top));
     await p.evaluate(() => closeHistorySheet());
     t.check('no page errors (scroll)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();

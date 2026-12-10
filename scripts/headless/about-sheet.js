@@ -138,30 +138,34 @@ function programme() {
     t.check(`${tag}: a link opens that exercise's page in the same frame, with ‹ Back`, alt.ex && /split squat/i.test(alt.name) && alt.feel.join('|') === 'Mostly your quads.|Your glutes help.' && back, alt.name + ' ' + alt.feel.join('|') + ' ' + back);
     await p.evaluate(() => closeHistorySheet());
 
-    // 6. From Library → Exercises: How do I do it?, steps folded after two, the cues, In my plan.
+    // 6. From Library → Exercises: the page opens on How: the player, steps folded after two, the cues; In my plan is on Why; History has the numbers.
     await p.evaluate(() => openExerciseSheet('barbell-back-squat', null, true));
-    await H.until(p, () => document.querySelector('#hist-overlay .ax-how')); await H.settle(p);
+    await H.until(p, () => document.querySelector('#hist-overlay .ex-body .ax-steps')); await H.settle(p);
     const L = await read(p);
-    t.check(`${tag}: from the Library: How do I do it? with the player, steps folded after two`, L.how && L.video && L.steps === 5 && L.stepsShown === 2, JSON.stringify({ how: L.how, v: L.video, n: L.steps, shown: L.stepsShown }));
-    t.check(`${tag}: from the Library: three cues, the fault marked, In my plan names Day 1`, L.cues === 4 && L.bad === 1 && /day 1/i.test(L.plan), JSON.stringify({ c: L.cues, b: L.bad, plan: L.plan }));
-    // Your history shows from the Library too (db286aa, 2026-10-20, Amir: "why cant i see the history of an exercise in the exercise library?"): the entry's own name stands
-    // in where there is no card, so the row reads as it does from a card. The WhatsApp door and impact are still not on the sheet.
-    t.check(`${tag}: from the Library: Your history says the count and last time, no WhatsApp, no impact`, /your history/i.test(L.hist) && /1 session\. Last time 70 kg × 6 · 6 · 6 · 5\./.test(L.hist) && !L.wa && !L.impact, JSON.stringify({ h: L.hist, wa: L.wa, imp: L.impact }));
+    t.check(`${tag}: from the Library: it opens on How, with the player, steps folded after two`, L.tabs === 'how*,why,hist' && L.video && !L.playing && L.steps === 5 && L.stepsShown === 2, JSON.stringify({ t: L.tabs, v: L.video, n: L.steps, shown: L.stepsShown }));
+    t.check(`${tag}: from the Library: three cues, the fault marked`, L.cues === 4 && L.bad === 1, JSON.stringify({ c: L.cues, b: L.bad }));
     await p.evaluate(() => document.querySelector('#hist-overlay .ax-unfold').click());
     const shown = await p.evaluate(() => [...document.querySelectorAll('#hist-overlay .ax-steps li')].filter(li => li.offsetParent).length);
     t.check(`${tag}: All 5 steps unfolds them`, shown === 5, shown);
     await sheetShot(p, file + '-library');
+    await p.evaluate(() => document.querySelector('#hist-overlay [data-tab="why"]').click()); await H.settle(p);
+    const LW = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); return { plan: (m.querySelector('.ax-ip-days') || {}).innerText || '', wa: /whatsapp/i.test(m.innerText) }; });
+    t.check(`${tag}: from the Library: Why holds In my plan (Day 1), no WhatsApp`, /day 1/i.test(LW.plan) && !LW.wa, JSON.stringify(LW));
+    // Your history shows from the Library too (db286aa, 2026-10-20): the entry's own name stands in where there is no card.
+    await p.evaluate(() => document.querySelector('#hist-overlay [data-tab="hist"]').click()); await H.settle(p);
+    const LH = await read(p);
+    t.check(`${tag}: from the Library: History says the count and last time, no impact`, /1 time logged/.test(LH.body) && /70 kg × 6 · 6 · 6 · 5/.test(LH.body) && !LH.impact, JSON.stringify({ h: LH.body.slice(0, 120), imp: LH.impact }));
     await p.evaluate(() => closeHistorySheet());
 
     // 7. An entry with no muscles lights its body parts, rings on the knee and the ankle, and names them.
-    await p.evaluate(() => openExerciseSheet('box-jump', null, true));
-    await H.until(p, () => /box jump/i.test((document.querySelector('#hist-overlay .ax-name') || {}).textContent || '')); await H.settle(p);
+    await p.evaluate(() => openExerciseSheet('box-jump', null, true, 'why'));
+    await H.until(p, () => /box jump/i.test((document.querySelector('#hist-overlay .ex-name') || {}).textContent || '')); await H.settle(p);
     const J = await read(p);
     t.check(`${tag}: no muscles: the body parts lit and named, the joints ringed, no impact word`,
       J.feel.join('|') === 'It loads your knee, ankle & foot and hip & groin.' && J.rings >= 2 && !J.impact && !J.middle,
       JSON.stringify({ f: J.feel, rings: J.rings, imp: J.impact }));
     // The muscles a helper alone works: "No one muscle does the main work here."
-    const T = await p.evaluate(() => { SPINE_BY_ID['side-plank'].muscles = { core: 0.5 }; openExerciseSheet('side-plank', null, true);
+    const T = await p.evaluate(() => { SPINE_BY_ID['side-plank'].muscles = { core: 0.5 }; openExerciseSheet('side-plank', null, true, 'why');
       return [...document.querySelectorAll('#hist-overlay .ax-feel > span')].map(s => s.textContent); });
     t.check(`${tag}: a helper alone: no one muscle does the main work, your core helps`, T.join('|') === 'No one muscle does the main work here. Your core helps.', T.join('|'));
     await sheetShot(p, file + '-thin');
@@ -175,7 +179,7 @@ function programme() {
     await p.evaluate(() => closeHistorySheet());
 
     // 9. The other pages of the frame are untouched: the Why page and Account draw plain.
-    const plain = await p.evaluate(() => { openExercisePage('barbell-back-squat', null, true); openWhyPlan();
+    const plain = await p.evaluate(() => { openExerciseSheet('barbell-back-squat', null, true); openWhyPlan();
       const m = document.querySelector('#hist-overlay .readiness-modal'); const r = m.classList.contains('ax-sheet') || m.classList.contains('ex-page'); closeHistorySheet(); return r; });
     t.check(`${tag}: the Why page draws on the plain frame`, plain === false, plain);
     t.check(`${tag}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
@@ -194,10 +198,10 @@ function programme() {
     t.check('a lift with no weight: the History tab reads in reps, never kg', /1 time logged/.test(bw) && /4 · 4 · 3/.test(bw) && !/ kg/.test(bw), bw);
     await p.evaluate(() => closeHistorySheet());
     const lib = await p.evaluate(() => { openExerciseSheet('barbell-back-squat', null, true);
-      const bands = [...document.querySelectorAll('#hist-overlay .ax-band')];
+      const bands = [...document.querySelectorAll('#hist-overlay .ex-card')];
       const at = q => bands.findIndex(b => [...b.querySelectorAll('h3.ax-q')].some(h => h.textContent === q));
       const r = { how: at('How do I do it?'), think: at('What should I think about?'), wrong: at('What do people get wrong?') }; closeHistorySheet(); return r; });
-    t.check('from the Library the cues are their own band, after How do I do it?', lib.how === 0 && lib.think === 1 && lib.wrong === 1, JSON.stringify(lib));
+    t.check('from the Library the cues are their own cards, after How do I do it?', lib.how === 0 && lib.think === 1 && lib.wrong === 2, JSON.stringify(lib));
     await ctx.close();
   }
   for (const [label, spine] of [['an entry that is not approved', SPINE.filter(e => e.id !== 'half-kneeling-pallof-press')], ['no Spine on the phone at all', []]]) {

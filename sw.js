@@ -798,7 +798,8 @@
 // v404: app files changed (2026-12-10): Colour meanings, in between: the habit tiles on Home's Today card and the habit sheet take one habit-blue wash, each habit keeps its own icon colour (UX P3-1).
 // v405: app files changed (2026-12-10): Calmer colours, the UI report's leftovers: Something wrong?
 // v406: app files changed (2026-12-10): Everything about an exercise on one page: the black i opens one page with three tabs, How (the video and steps), Why (Amir's reason, where you feel it, swaps) and History (your numbers) (UX P2-2, step 1 of 2).
-const CACHE = 'aap-v406';
+// v407: app files changed (2026-12-10): The exercise page, step 2 of 2: the Your history door and the Library open the same page (History and How tabs); the old History sheet and the old combined Library sheet are gone, and the old About sheet's markup and sty
+const CACHE = 'aap-v407';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

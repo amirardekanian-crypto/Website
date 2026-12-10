@@ -1672,10 +1672,6 @@
   .ax-by { display: inline-flex; align-items: flex-end; gap: 8px; margin-left: auto; }
   .ax-by .wn-sig { width: 104px; height: 37px; color: #fff; }
   .ax-by .wn-av { width: 40px; height: 40px; margin-top: 0; box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 3px 10px rgba(0,0,0,.25); }
-  /* Library only: Is it in my plan? A darker strip at the foot of the green. */
-  .ax-inplan { display: grid; grid-template-columns: 112px 1fr; gap: 14px; align-items: start; margin: 22px -20px -26px;
-    padding: 16px 20px 18px; background: rgba(0,0,0,.2); border-top: 1px solid rgba(255,255,255,.1); }
-  .ax-ip-q { font: 700 var(--fs-lead)/1.15 'Barlow Condensed', sans-serif; letter-spacing: 0; color: #fff; }
   .ax-ip-days { display: grid; gap: 8px; }
   .ax-ip-day { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
   button.ax-ip-day { appearance: none; background: none; border: 0; padding: 4px 0; min-height: 44px; width: 100%; margin: 0; color: inherit; text-align: left; cursor: pointer; }
@@ -1699,7 +1695,7 @@
   .ax-tile b { display: block; margin-top: 9px; font: 900 var(--fs-title)/1 'Barlow Condensed', sans-serif; letter-spacing: 0; }
   .ax-tile .ax-go { position: absolute; right: 12px; top: 11px; font: 600 var(--fs-lead)/1 'Barlow', sans-serif; opacity: .65; }
   .ax-tile:active { transform: scale(.98); }
-  .ax-tile:focus-visible, .ax-nlink:focus-visible, .ax-hist:focus-visible, .ax-unfold:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .ax-tile:focus-visible, .ax-nlink:focus-visible, .ax-unfold:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   /* How does it help on court? One big line over a faint court (a padel court for padel players). */
   .ax-court { position: absolute; right: -40px; bottom: -118px; width: 236px; opacity: .14; color: var(--green-ink);
     transform: perspective(520px) rotateX(54deg) rotateZ(-14deg); transform-origin: 50% 100%; pointer-events: none; }
@@ -1739,14 +1735,6 @@
   .ax-nplain { font: 500 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--ax-ink); }
   .ax-nplain + .ax-nplain, .ax-nlink + .ax-nplain { margin-top: 10px; }
   .ax-nnote { display: block; margin-top: 4px; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--ax-grey); }
-  /* Your history (Amir's pick, 2026-10-12): one row, what they did, never what to lift. */
-  .ax-hist { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 12px 14px 12px 16px; cursor: pointer;
-    text-align: left; background: var(--ax-row); border: 1px solid var(--ax-line); border-radius: 14px; color: var(--ax-ink); }
-  .ax-hist > svg { flex: none; width: 22px; height: 22px; color: var(--green-ink); }
-  .ax-hist-t { flex: 1; min-width: 0; display: grid; gap: 4px; }
-  .ax-hist-t b { font: 600 var(--fs-label)/1.2 'Barlow', sans-serif; letter-spacing: 0; color: var(--green-ink); }
-  .ax-hist-t small { font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--ax-grey); }
-  .ax-hist .ax-go { flex: none; font: 600 var(--fs-title)/1 'Barlow', sans-serif; color: var(--ax-grey); }
   /* Library only: How do I do it? The app's own player, kit line and steps, set for this sheet. */
   .ax-how { margin-top: 16px; }
   .ax-how .ex-vunit { margin: 0; }
@@ -1771,7 +1759,6 @@
   body[data-dark] .ax-cue.bad::before { background: var(--look-ink); }
   @media (max-width: 359px) {
     .ax-hero, .ax-band { padding-left: 18px; padding-right: 18px; }
-    .ax-inplan { grid-template-columns: 98px 1fr; gap: 12px; margin-left: -18px; margin-right: -18px; padding-left: 18px; padding-right: 18px; }
     .ax-feel { font-size: var(--fs-field); }
     .ax-qa { grid-template-columns: 98px 1fr; gap: 12px; }
     .ax-oq { font-size: var(--fs-lead); }
@@ -34120,8 +34107,7 @@ function histMaxRowHtml(e, lu) {
   return `<div class="hs-row hs-mrow"><span class="hs-d">${esc(histDateLabel(e.d).when)} · Your max${rpe > 0 ? ' · Effort ' + esc(String(rpe)) : ''}</span>
     <span class="hs-v">${esc(histNum(w) + ' ' + unitWord(lu, w) + (r > 0 ? ' × ' + r : ''))}</span></div>`;
 }
-// `card` is an exercise card, or a lift NAME (a string) when Personal Records opens it: no card, so no target and no way back to one.
-// The History body, drawn into the History tab of the exercise page and, until the rerouting, into the plain History sheet: the one plain
+// The History body, drawn into the History tab of the exercise page: the one plain
 // sentence, the graph and the sessions. `card` is an exercise card or null (Personal Records opens a lift by NAME); `name` is the lift.
 function histBodyHtml(card, name) {
   const target = card ? (card.dataset.target || null) : null;   // the rows: a past set against the card as written
@@ -34163,21 +34149,13 @@ function histWireRecord(m, card, name) {
     renderCeilingLift(name);
   });
 }
+// The History door (the card's Your history, a circuit's History ›, Personal Records): the exercise page at its History tab.
 // `card` is an exercise card, or a lift NAME (a string) when Personal Records opens it: no card, so no target and no way back to one.
 function openHistorySheet(card) {
   const byName = typeof card === 'string';
   const name = byName ? card : card.querySelector('.item-name').textContent.trim();
-  const ov = document.getElementById('hist-overlay');
-  if (!ov) return;
-  const body = histBodyHtml(byName ? null : card, name);
-  const m = ov.querySelector('.readiness-modal');
-  m.innerHTML = `
-    <div class="readiness-eyebrow">Your history</div>
-    <h2 class="readiness-title">${esc(name)}</h2>
-    ${body.sub}
-    ${body.html}`;
-  histWireRecord(m, byName ? null : card, name);
-  ov.classList.add('visible');
+  const e = SPINE ? spineFor(name, byName ? undefined : card.dataset.exid) : null;
+  openExerciseSheet(e ? e.id : null, byName ? null : card, false, 'hist', name);
 }
 function closeHistorySheet() {
   rdyRefresh();   // the Court Log may have changed: an open check-in card reads what it now says about yesterday
@@ -34258,9 +34236,7 @@ function initSheetBars() {
   });
 }
 function wrapSheetOpeners() {
-  openHistorySheet = sheetWrap(openHistorySheet);
   openExerciseSheet = sheetWrap(openExerciseSheet);
-  openExercisePage = sheetWrap(openExercisePage);
   openBodyPartSheet = sheetWrap(openBodyPartSheet); window.openBodyPartSheet = openBodyPartSheet;   // the Library's Body part sheet (step 7)
   openWhyPlan = sheetWrap(openWhyPlan);
   openQualitySheet = sheetWrap(openQualitySheet);
@@ -34295,7 +34271,7 @@ function wrapSheetOpeners() {
   openHabSheet = sheetWrap(openHabSheet); window.openHabSheet = openHabSheet;   // a habit's sheet (Home's tiles)
   openWords = sheetWrap(openWords); window.openWords = openWords; openWordsList = sheetWrap(openWordsList); window.openWordsList = openWordsList;   // Players' words: Your words comes ‹ Back to the account
   openVersionSheet = sheetWrap(openVersionSheet); window.openVersionSheet = openVersionSheet;   // Your version (course move step 3): ‹ Back to the account   // Reminders: ‹ Back to the account, as its door says
-  window.openHistorySheet = openHistorySheet; window.openExerciseSheet = openExerciseSheet; window.openExercisePage = openExercisePage;
+  window.openHistorySheet = openHistorySheet; window.openExerciseSheet = openExerciseSheet;
   window.openWhyPlan = openWhyPlan; window.openQualitySheet = openQualitySheet;
   const close0 = closeHistorySheet;
   closeHistorySheet = function () { _SHEET.stack = []; _SHEET.cur = null; try { crewMnEnd(); } catch (e) {} try { ygEnd(); } catch (e) {} return close0.apply(this, arguments); };
@@ -34590,7 +34566,7 @@ function paintRoundAbout(row, slot, entry) {
   b.addEventListener('click', ev => {
     ev.stopPropagation();
     const e = SPINE ? spineFor(slot.dataset.name, slot.dataset.exid) : null;   // resolved at the tap: the Spine can arrive after the row was painted
-    if (e) openExercisePage(e.id, null);
+    if (e) openExerciseSheet(e.id, null);
   });
   nm.appendChild(b);
 }
@@ -34620,7 +34596,7 @@ function paintAbout(card) {
     b.addEventListener('click', ev => {
       ev.stopPropagation();
       const e = SPINE ? spineFor(nameEl.textContent.trim(), card.dataset.exid) : null;
-      openExercisePage(e ? e.id : null, card);
+      openExerciseSheet(e ? e.id : null, card);
     });
     row.appendChild(b);
   } else if (btn) {
@@ -34692,21 +34668,6 @@ const AX_COURT = {
 };
 const AX_HIST_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
   + '<path d="M3 17l5-5 4 3 7-8"/><path d="M15 7h4v4"/></svg>';
-function axHero(name, pattern, why, inProg) {
-  return `<header class="ax-hero">
-    ${pattern ? `<p class="ax-eyebrow"><i></i>${esc(pattern)}</p>` : ''}
-    <h2 class="ax-name${String(name).length > 32 ? ' ax-long' : ''}">${esc(name)}</h2>
-    ${why ? `<section class="ax-hq"><h3 class="ax-q">Why am I doing this<span class="ax-m">?</span></h3>
-      <div class="ax-because"><span class="ax-qm" aria-hidden="true">&ldquo;</span><p class="ax-say">${esc(why.text.trim())}</p></div>
-      <div class="ax-sig"><span class="ax-src">${esc(whyLabel(why))}</span><span class="ax-by">${WN_SIG}<span class="wn-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span></span></div>
-    </section>` : ''}
-    ${inProg && inProg.length ? `<div class="ax-inplan"><div class="ax-ip-q">In my plan<span class="ax-m">?</span></div><div class="ax-ip-days">${
-      inProg.map(w => `<button type="button" class="ax-ip-day" data-day="${esc(String(w.day))}"${w.wk != null ? ` data-ci="${w.ci}" data-wk="${w.wk}"` : ''}><span class="ax-d">${
-        w.wk != null ? `<span>Week ${esc(String(w.wk))}</span> · ${w.title ? `<span translate="no">${esc(w.title)}</span>` : `<span>Day ${esc(String(w.day))}</span>`}${w.focus ? ` · <span translate="no">${esc(w.focus)}</span>` : ''}`
-          : `Day ${esc(String(w.day))}${w.focus ? ' · ' + esc(w.focus) : ''}`}</span>${
-        w.block ? `<span class="ax-b">${esc(w.block)}</span>` : ''}<span class="ax-ch" aria-hidden="true">›</span></button>`).join('')}</div></div>` : ''}
-  </header>`;
-}
 // What it builds: only qualities whose text is approved; each tile opens its Quality Map page.
 function axTiles(e) {
   const qs = (e.qualities || []).filter(q => QUALS_BY_ID[q]);
@@ -34747,114 +34708,9 @@ function axCourseRows(e) {
     + (tag ? `<div class="ax-teen is-${tag}"><div class="ax-lbl">${esc(XL_U16[tag])}</div>${line && tag !== 'allowed' ? `<p>${esc(line)}</p>` : ''}</div>`
       : teen ? `<div class="ax-teen"><div class="ax-lbl">Under 16</div><p>${esc(teen)}</p></div>` : '');
 }
-// How do I do it? (opened whole only): the app's own player, You need and the steps (folded after two when
-// there are four or more); then, a band of their own, the two cues to think about and the one fault.
-function axHow(e) {
-  const st = stepsOf(e), good = (e.cues && e.cues.good) || [], bad = (e.cues && e.cues.bad) || [];
-  const fold = st.length > 3;
-  const how = (e.video || st.length) ? `<h3 class="ax-q">How do I do it?</h3><div class="ax-how">${e.video ? renderVideoBlock(e.video) : ''}${st.length ? kitLine(e) : ''}</div>${
-    st.length ? `<ol class="ax-steps${fold ? '' : ' open'}">${st.map((s, i) => `<li${fold && i >= 2 ? ' class="ax-more"' : ''}>${esc(s.trim())}</li>`).join('')}</ol>${
-      fold ? `<button type="button" class="ax-unfold" aria-expanded="false"><span>All ${st.length} steps</span><span class="ax-ch" aria-hidden="true">↓</span></button>` : ''}` : ''}` : '';
-  const think = good.length ? `<h3 class="ax-q">What should I think about?</h3><div class="ax-cues">${good.map(c => `<div class="ax-cue">${esc(c)}</div>`).join('')}</div>` : '';
-  const wrong = bad.length ? `<h3 class="ax-q">What do people get wrong?</h3><div class="ax-cues">${bad.map(c => `<div class="ax-cue bad">${esc(c)}</div>`).join('')}</div>` : '';
-  return [how, think + wrong];
-}
-// Your history (Amir's pick, 2026-10-12): one row for a card with history, the count and last time in words,
-// opening the History sheet. "Last time 70 kg × 6 · 6 · 5", or for a lift with no weight "3 × 4" / "4 · 4 · 3
-// reps" (histSetsText()'s "× 4 · 4 · 3" is a box's shorthand, not a sentence). What they did, never what to lift.
-function axHistRow(card, name) {
-  const hist = name ? historyFor(name) : [];
-  if (!hist.length) return '';
-  const lt = histLastText(hist[0].entry);
-  return `<button type="button" class="ax-hist" id="ax-hist">${AX_HIST_ICON}<span class="ax-hist-t"><b>Your history</b><small>${
-    hist.length} session${hist.length === 1 ? '' : 's'}.${lt ? ' Last time ' + esc(lt) + '.' : ''}</small></span><span class="ax-go" aria-hidden="true">›</span></button>`;
-}
-function openExerciseSheet(id, card, fromLib) {
-  const e = id ? SPINE_BY_ID[id] : null;
-  const full = !!fromLib || !card;
-  const ov = document.getElementById('hist-overlay');
-  if (!ov) return;
-  const m = ov.querySelector('.readiness-modal');
-  // Opened from the Library there is no card, so the entry's own name stands in (2026-10-20, Amir: "why cant i see the
-  // history of an exercise in the exercise library?"). historyFor() matches on the normalised name and needs nothing else;
-  // without this the sheet asked about '' and the Your history row never drew outside a session.
-  const cardName = card ? card.querySelector('.item-name').textContent.trim() : ((e && e.name) || '');
-  // Because: the reason for THIS athlete leads the sheet. Found on the card, or (opened from the library or
-  // the Why page) on any programme exercise that resolves to this entry.
-  let why = whyOfCard(card);
-  if (!why && e) {
-    const hit = whyList().find(w => { const x = spineFor(w.name, w.exId); return x && x.id === e.id; });
-    if (hit) why = hit.why;
-  }
-  if (!e) {
-    // No approved Spine entry (a draft, or a phone with no Spine yet): the reason, and the way to History,
-    // which no card has any more but through this sheet.
-    if (!card) return;
-    const hr = axHistRow(card, cardName);
-    if (!why && !hr) return;
-    m.innerHTML = axHero(cardName, '', why, null) + (hr ? `<section class="ax-band">${hr}</section>` : '');
-    m.classList.add('ax-sheet');
-    const hb0 = m.querySelector('#ax-hist');
-    if (hb0) hb0.addEventListener('click', () => openHistorySheet(card));
-    ov.classList.add('visible');
-    return;
-  }
-  const bands = [];
-  if (full) { const [h, c] = axHow(e); if (h) bands.push(h); if (c) bands.push(c); }
-  const tiles = axTiles(e);
-  if (e.purpose || tiles) bands.push(`<h3 class="ax-q">What does it do?</h3>${e.purpose ? `<p class="ax-ans">${esc(e.purpose)}</p>` : ''}${tiles}`);
-  if (e.tennis && isRacketSport()) {
-    const badge = String((DATA && DATA.sport && DATA.sport.badge) || '');
-    bands.push(`${AX_COURT[/tennis/i.test(badge) ? 'tennis' : 'padel']}<h3 class="ax-q">How does it help on court?</h3><p class="ax-big">${esc(e.tennis)}</p>`);
-  }
-  const body = bodyPartsHtml(e);
-  if (body) bands.push(`<h3 class="ax-q">Where will I feel it?</h3>${body}`);
-  const lists = axLists(e), course = axCourseRows(e);
-  if (lists || course) bands.push(lists + course);
-  const histRow = axHistRow(card, cardName);
-  if (histRow) bands.push(histRow);
-  m.innerHTML = axHero(e.name, SPINE_PATTERN[e.pattern] || e.pattern || '', why, fromLib ? spineUsesInProgramme(id) : null)
-    + bands.map((b, i) => `<section class="ax-band${i % 2 ? ' ax-s' : ''}">${b}</section>`).join('');
-  m.classList.add('ax-sheet');
-  m.querySelectorAll('.ax-ip-day[data-day]').forEach(b => b.addEventListener('click', () => {   // In my plan?: that week's view of the day, or the day itself when it is this week's
-    const day = b.dataset.day, wk = b.dataset.wk;
-    if (wk != null && Number(wk) !== DATA_WEEK) { openWeekSheet(Number(b.dataset.ci), Number(wk)); m.scrollTop = 0; return; }
-    closeHistorySheet(); goTo('home'); openDayView(String(day));
-  }));
-  m.querySelectorAll('.ax-tile[data-q]').forEach(b => b.addEventListener('click', () => {
-    openQualitySheet(b.dataset.q, fromLib);
-    m.scrollTop = 0;
-  }));
-  m.querySelectorAll('.ax-swap[data-id]').forEach(b => b.addEventListener('click', () => {
-    openExerciseSheet(b.dataset.id, xlCardFor(b.dataset.id), true);   // a swap opens whole, as from the Library
-    m.scrollTop = 0;
-  }));
-  m.querySelectorAll('.ax-nlink[data-id]').forEach(b => b.addEventListener('click', () => {
-    const other = b.dataset.id;
-    // The card only comes along if that exercise is on today's page.
-    const oc = [...document.querySelectorAll('.checklist-item')].find(c => {
-      const n = c.querySelector('.item-name'); const x = n && spineFor(n.textContent.trim(), c.dataset.exid);
-      return x && x.id === other;
-    }) || null;
-    openExerciseSheet(other, oc, fromLib);
-    m.scrollTop = 0;
-  }));
-  const hb = m.querySelector('#ax-hist');
-  if (hb) hb.addEventListener('click', () => openHistorySheet(card));
-  const uf = m.querySelector('.ax-unfold');
-  if (uf) uf.addEventListener('click', () => {
-    const open = m.querySelector('.ax-steps').classList.toggle('open');
-    uf.setAttribute('aria-expanded', open ? 'true' : 'false');
-    uf.firstElementChild.textContent = open ? 'Fewer steps' : `All ${stepsOf(e).length} steps`;
-    uf.lastElementChild.textContent = open ? '↑' : '↓';
-  });
-  ov.classList.add('visible');
-}
-window.openExerciseSheet = openExerciseSheet;
-
 // ── THE EXERCISE PAGE (UX P2-2; Amir, round 5, 2026-12-07: "lets go with b") ──────────────────────────────────────────────────────
 // ONE page for an exercise, three tabs: How, Why, History. The card's black ⓘ opens it at Why, the Your history door at History, the
-// Library at How (until the rerouting finishes, the history door and the Library still open their old sheets). It draws into the one
+// Library at How (the history door and the Library open it too). It draws into the one
 // sheet's frame (#hist-overlay, class ex-page: paper, the plain top row) and keeps every part the old About sheet and the History
 // sheet showed, only regrouped:
 //   How      the video big on top (never plays by itself), then You need, the steps and the cues, the Spine's (CUE-7)
@@ -34904,7 +34760,7 @@ function exHistHtml(card, name) {
   return b.sub + b.html;
 }
 // tab: 'how' | 'why' | 'hist' (none: Why from a card, How from the Library or a circuit's movement). name: the lift's name when there is no card and no entry (Personal Records).
-function openExercisePage(id, card, fromLib, tab, name) {
+function openExerciseSheet(id, card, fromLib, tab, name) {
   const e = id ? SPINE_BY_ID[id] : null;
   const ov = document.getElementById('hist-overlay');
   if (!ov) return;
@@ -34953,7 +34809,7 @@ function openExercisePage(id, card, fromLib, tab, name) {
     }));
     m.querySelectorAll('.ax-tile[data-q]').forEach(b => b.addEventListener('click', () => { openQualitySheet(b.dataset.q, fromLib); m.scrollTop = 0; }));
     m.querySelectorAll('.ax-swap[data-id]').forEach(b => b.addEventListener('click', () => {
-      openExercisePage(b.dataset.id, xlCardFor(b.dataset.id), true);   // a swap opens whole, as from the Library
+      openExerciseSheet(b.dataset.id, xlCardFor(b.dataset.id), true);   // a swap opens whole, as from the Library
       m.scrollTop = 0;
     }));
     m.querySelectorAll('.ax-nlink[data-id]').forEach(b => b.addEventListener('click', () => {
@@ -34963,7 +34819,7 @@ function openExercisePage(id, card, fromLib, tab, name) {
         const n = c.querySelector('.item-name'); const x = n && spineFor(n.textContent.trim(), c.dataset.exid);
         return x && x.id === other;
       }) || null;
-      openExercisePage(other, oc, fromLib);
+      openExerciseSheet(other, oc, fromLib);
       m.scrollTop = 0;
     }));
     const uf = m.querySelector('.ax-unfold');
@@ -34985,7 +34841,7 @@ function openExercisePage(id, card, fromLib, tab, name) {
   paint(cur);
   ov.classList.add('visible');
 }
-window.openExercisePage = openExercisePage;
+window.openExerciseSheet = openExerciseSheet;
 
 // The Why page: every reason in the current programme, grouped by where it came
 // from. Each row opens that exercise's sheet (with its card when it is on the
@@ -35023,7 +34879,7 @@ function openWhyPlan() {
     }) || null;
     const e = SPINE ? spineFor(w.name, w.exId) : null;
     if (!e && !card) return;
-    openExercisePage(e ? e.id : null, card);
+    openExerciseSheet(e ? e.id : null, card);
     ov.querySelector('.readiness-modal').scrollTop = 0;
   }));
   ov.classList.add('visible');
