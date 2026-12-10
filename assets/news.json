@@ -2,6 +2,26 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-10-tell-amir",
+      "at": "2026-12-10T22:00:00Z",
+      "en": {
+        "title": "Tell me mid-session",
+        "items": [
+          "Something hurts mid-session, or you can't do an exercise? Tap Hurts, or can't do it? under the sets.",
+          "I get it straight away and change it in your plan."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "وسط تمرین بهم بگو",
+        "items": [
+          "وسط تمرین جاییت درد گرفت یا نمی‌تونی یه حرکت رو انجام بدی؟ زیر ست‌ها «درد داری یا نمی‌تونی انجامش بدی؟» رو بزن.",
+          "همون موقع به دستم می‌رسه و توی برنامه‌ت عوضش می‌کنم."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-10-past-cycles",
       "at": "2026-12-10T21:00:00Z",
       "en": {

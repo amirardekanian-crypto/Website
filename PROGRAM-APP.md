@@ -83,7 +83,8 @@ Moved out of `CLAUDE.md` on 2026-09-26: what was built, why, and the traps. Data
 | 73 | [Course master](docs/ref/program-app/73-course-master.md) | 4 KB |
 | 74 | [What counts](docs/ref/program-app/74-what-counts.md) | 3 KB |
 | 75 | [💬 Players' words (2026-12-08)](docs/ref/program-app/75-players-words.md) | 6 KB |
+| 76 | [Hurts?](docs/ref/program-app/76-report.md) | 3 KB |
 
 ---
 
-*75 sections. A reference written "`PROGRAM-APP.md` → *Section*" is the row with that name.*
+*76 sections. A reference written "`PROGRAM-APP.md` → *Section*" is the row with that name.*

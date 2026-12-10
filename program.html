@@ -198,7 +198,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=109"></script>
+<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=110"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -2537,6 +2537,28 @@
   #hist-overlay .pc-body { padding: 0; margin-top: 12px; }   /* a note and the pain card in the one sheet */
   #hist-overlay .pc-h { margin: 22px 0 0; font: 600 var(--fs-title)/1.3 'Barlow', sans-serif; color: var(--ink); }
   #hist-overlay .pc-wa { margin-top: 22px; }
+  /* HURTS, OR CAN'T DO IT? (stage157, Amir 2026-12-10, direction A): a line at the foot of a working card's sets, only while a session runs
+     (body.session-on); the sheet "Tell Amir" in the one frame; after Send a grey note in its place. rpSlotHtml(), rpOpen(), rpSend(). */
+  .rp-slot { display: none; }
+  body.session-on #day-view .rp-slot { display: block; }
+  #day-view .rp-line { display: block; min-height: 44px; margin: 6px 0 0; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer;
+    font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; text-decoration: underline; text-underline-offset: 3px; text-align: start; }
+  #day-view .rp-line:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+  #day-view .rp-told { margin: 10px 0 4px; padding: 12px 14px; border-radius: 14px; background: var(--sand); color: var(--ink); font: 500 var(--fs-small)/1.4 'Barlow', sans-serif; }
+  #hist-overlay .rp-sheet .readiness-eyebrow { margin-top: 16px; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
+  #hist-overlay .rp-sheet .readiness-eyebrow::before { display: none; }
+  #hist-overlay .rp-sheet .readiness-title { margin: 4px 0 16px; font: 700 var(--fs-head)/1.15 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
+  #hist-overlay .rp-q { margin: 0 0 8px; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  #hist-overlay .rp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+  #hist-overlay .rp-chip { min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--sand); color: var(--ink); font: 600 var(--fs-small)/1 'Barlow', sans-serif; cursor: pointer; }
+  #hist-overlay .rp-chip.on { background: var(--act); color: var(--act-on); }
+  #hist-overlay .rp-chip:focus-visible, #hist-overlay .rp-note:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #hist-overlay .rp-note { display: block; width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 14px; border: 0; border-radius: 14px; background: var(--sand); color: var(--ink); font: 400 var(--fs-body)/1.2 'Barlow', sans-serif; }
+  #hist-overlay .rp-note::placeholder { color: var(--grey); }
+  #hist-overlay .rp-demo { margin: 14px 0 0; font: 500 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
+  #hist-overlay .rp-send { display: block; width: 100%; margin-top: 18px; }
+  #hist-overlay .rp-send:disabled { opacity: .4; cursor: default; }
+  #hist-overlay .rp-foot { margin: 10px 0 0; text-align: center; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
   /* Something wrong? (stage 3b, something-wrong.png): Amir's own card in the sheet, on the paper: a small grey line, the card's title in 28 px,
      his words, then ONE black pill, "Tell me about it", with its grey line under it. */
   #hist-overlay [aria-label="If something feels wrong"] .readiness-eyebrow { margin-top: 16px; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
@@ -9732,6 +9754,7 @@ async function _replayQueue() {
   // save_session accepts — a replay there would write into the athlete's record.
   if (window.IS_DEMO || window.IS_PREVIEW || !ATHLETE_ID || _replaying) return;
   if (_lsqLoad().length) { const lsb = _sb(); if (lsb) _replayLibQueue(lsb); }   // stage156: Library Dones wait in their own queue
+  if (_rpqLoad().length) { const rsb = _sb(); if (rsb) _replayReportQueue(rsb); }   // stage157: a report to Amir waits in its own queue
   if (!_csqLoad().length) return;
   const sb = _sb(); if (!sb) return;
   _replaying = true;
@@ -14286,6 +14309,7 @@ function renderExercise(ex, dayId, num, blockClass, blockTitle, blockRest) {
       ${testId ? testPlayHTML(testId, dayId) : ''}
       ${logBlock}
       ${restBottom}
+      ${isStandard && dayId !== 'ws' ? `<div class="rp-slot">${rpSlotHtml(dayId, logNameAt(String(ex.name || ''), occ))}</div>` : ''}
     </div>
   </div>`;
 }
@@ -27855,6 +27879,146 @@ function openPainCard(day) {
   ov.classList.add('visible');
 }
 window.openPainCard = openPainCard;
+
+// ── HURTS, OR CAN'T DO IT? (stage157, Amir 2026-12-10: "they should report to me and i change the movements"; direction A) ──────────
+// A line at the foot of a working card's sets, only while a session runs and only on a coach programme's day (never a Library session,
+// the course edition, a course login or the coach's preview). Tap: the sheet "Tell Amir" with the set they are on. What is it? Where?
+// (when it hurts: the check-in's own body list, RDY_AREAS, plus other), an optional line, Send to Amir. The app NEVER swaps the exercise
+// or offers an easier one: Amir changes it in the plan. The report is sent at once through report_send() (supabase/stage157), from its
+// own queue (<id>_rpq, drained with the session queue by _replayQueue(), so it is never lost offline); the server's retry id (p_cid)
+// makes a resend the same row. The card then shows "Told Amir: knee, set 2. Skip it today." for that session (<id>_told_d<N>, tied to
+// the session's start). The demo shows the sheet, says so, and sends nothing.
+const RP_KINDS = [['hurts', 'It hurts'], ['no_kit', 'No kit for it'], ['too_hard', 'Too hard today'], ['other', 'Something else']];
+const RP_SAY = { no_kit: 'no kit', too_hard: 'too hard today', other: 'something else' };
+let _rp = null;   // the open sheet: { day, name, exId, logName, set, kind, where, note }
+function rpOn() {
+  if (window.IS_PREVIEW || !ATHLETE_ID || /^tps-/.test(ATHLETE_ID)) return false;
+  try { return !courseEdition() && !isCourseLogin(); } catch (e) { return false; }
+}
+function rpSess(day) { const t = loadTimer(day); return t && t.sessionStart && !t.finished ? String(t.sessionStart) : 'd' + new Date().toDateString(); }
+function rpToldKey(day) { return ATHLETE_ID + '_told_d' + day; }
+function rpToldOf(day, logName) {
+  try {
+    const o = JSON.parse(localStorage.getItem(rpToldKey(day)) || 'null'), sess = rpSess(day);
+    return o && sess && o.sess === sess && o.cards && o.cards[logName] ? o.cards[logName] : null;
+  } catch (e) { return null; }
+}
+function rpToldSave(day, logName, told) {
+  const sess = rpSess(day);
+  let o = null;
+  try { o = JSON.parse(localStorage.getItem(rpToldKey(day)) || 'null'); } catch (e) { o = null; }
+  if (!o || o.sess !== sess) o = { sess: sess, cards: {} };
+  o.cards[logName] = told;
+  try { _lsRawSet(rpToldKey(day), JSON.stringify(o)); } catch (e) { /* storage full: the report still goes */ }
+}
+// "Told Amir: knee, set 2. Skip it today." / "Told Amir: no kit. Skip it today." Each part is its own span, so each has its own Farsi.
+function rpToldHtml(t) {
+  if (t.demo) return '<div class="rp-told"><b>Demo:</b> <span>nothing was sent.</span></div>';
+  const what = t.k === 'hurts'
+    ? `<span>${esc(t.w && t.w !== 'other' ? t.w : 'it hurts')}</span>${t.s ? `, <span>set ${t.s}</span>` : ''}`
+    : `<span>${esc(RP_SAY[t.k] || 'something else')}</span>`;
+  return `<div class="rp-told"><b>Told Amir:</b> ${what}. <span>Skip it today.</span></div>`;
+}
+function rpSlotHtml(day, logName) {
+  if (!rpOn()) return '';
+  const t = rpToldOf(day, logName);
+  return t ? rpToldHtml(t) : '<button type="button" class="rp-line" onclick="rpOpen(event, this)">Hurts, or can’t do it?</button>';
+}
+function rpPaintAll() {
+  document.querySelectorAll('#day-view .rp-slot').forEach(sl => {
+    const card = sl.closest('.checklist-item');
+    if (card) sl.innerHTML = rpSlotHtml(card.dataset.day, logNameOf(card));
+  });
+}
+// The set they are on: the first set not ticked, else the last.
+function rpSetOf(card, logName) {
+  const total = parseInt(card.dataset.sets, 10) || 1;
+  try { const i = loadSetLog(logName, total, card.dataset.day).findIndex(s => !s.d); return i < 0 ? total : i + 1; } catch (e) { return 1; }
+}
+function rpOpen(ev, btn) {
+  if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+  const card = btn && btn.closest ? btn.closest('.checklist-item') : null;
+  if (card) {
+    const logName = logNameOf(card);
+    _rp = { day: card.dataset.day, name: ((card.querySelector('.item-name') || {}).textContent || '').trim(), exId: card.dataset.exid || '',
+            logName: logName, set: rpSetOf(card, logName), kind: '', where: '', note: '' };
+  }
+  if (!_rp) return;
+  const ov = document.getElementById('hist-overlay');
+  if (!ov) return;
+  const m = ov.querySelector('.readiness-modal');
+  m.setAttribute('aria-label', 'Tell Amir');
+  rpDraw(m);
+  ov.classList.add('visible');
+}
+function rpDraw(m) {
+  m = m || document.querySelector('#hist-overlay .readiness-modal');
+  if (!m || !_rp) return;
+  const chip = (on, label, js) => `<button type="button" class="rp-chip${on ? ' on' : ''}" aria-pressed="${on}" onclick="${js}">${esc(label)}</button>`;
+  const bar = m.querySelector(':scope > .sheet-bar');
+  m.innerHTML = `<div class="rp-sheet">
+    <div class="readiness-eyebrow"><span translate="no">${esc(_rp.name)}</span> · <span>set ${_rp.set}</span></div>
+    <h2 class="readiness-title">Tell Amir</h2>
+    <div class="rp-q">What is it?</div>
+    <div class="rp-chips" role="group" aria-label="What is it?">${RP_KINDS.map(([k, l]) => chip(_rp.kind === k, l, `rpPick('kind','${k}')`)).join('')}</div>
+    ${_rp.kind === 'hurts' ? `<div class="rp-q">Where?</div><div class="rp-chips" role="group" aria-label="Where?">${RDY_AREAS.concat(['other']).map((a, i) => chip(_rp.where === a, a, `rpPick('where',${i})`)).join('')}</div>` : ''}
+    <input type="text" class="rp-note" maxlength="140" dir="auto" placeholder="Anything else? (optional)" aria-label="Anything else? (optional)" oninput="rpNote(this.value)">
+    ${window.IS_DEMO ? '<p class="rp-demo">The demo keeps your taps on this phone only. Nothing reaches me.</p>' : ''}
+    <button type="button" class="b-main rp-send"${_rp.kind ? '' : ' disabled'} onclick="rpSend()">Send to Amir</button>
+    <p class="rp-foot">Skip it for today. I’ll change it in your plan.</p></div>`;
+  const note = m.querySelector('.rp-note'); if (note) note.value = _rp.note;
+  if (bar) m.insertBefore(bar, m.firstChild);
+  paintSheetBack();
+}
+function rpPick(what, v) {
+  if (!_rp) return;
+  if (what === 'kind') { _rp.kind = _rp.kind === v ? '' : v; if (_rp.kind !== 'hurts') _rp.where = ''; }
+  else { const a = RDY_AREAS.concat(['other'])[v]; _rp.where = _rp.where === a ? '' : (a || ''); }
+  rpDraw();
+}
+function rpNote(v) { if (_rp) _rp.note = String(v || '').slice(0, 140); }
+function rpSend() {
+  if (!_rp || !_rp.kind) return;
+  const r = _rp, demo = !!window.IS_DEMO;
+  if (!demo) {
+    _rpqAdd({ p_cid: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10), p_day: Number(r.day) || null, p_exercise: r.name,
+              p_ex_id: r.exId || null, p_set: r.set || null, p_kind: r.kind, p_where: r.kind === 'hurts' ? (r.where || null) : null,
+              p_note: r.note.trim() || null, p_session_date: ymdLocal(new Date()), p_lang: document.documentElement.lang === 'fa' ? 'fa' : 'en' });
+    const sb = _sb(); if (sb) _replayReportQueue(sb);
+  }
+  rpToldSave(r.day, r.logName, { k: r.kind, w: r.kind === 'hurts' ? r.where : '', s: r.set, demo: demo, at: Date.now() });
+  _rp = null;
+  closeHistorySheet();
+  rpPaintAll();
+}
+window.rpPick = rpPick; window.rpNote = rpNote; window.rpSend = rpSend;
+// The report queue: one entry per report, kept until the server has it. A refusal that can never succeed (no athlete, a bad kind, too many
+// today) leaves the queue too: kept, it would be sent at every open for ever. Anything else (no answer, offline) stays.
+function _rpqKey() { return ATHLETE_ID + '_rpq'; }
+function _rpqLoad() {
+  try { const q = JSON.parse(localStorage.getItem(_rpqKey()) || '[]'); return Array.isArray(q) ? q : []; } catch (e) { return []; }
+}
+function _rpqSave(q) { try { _lsRawSet(_rpqKey(), JSON.stringify(q.slice(-40))); } catch (e) { /* storage full: the call still goes */ } }
+function _rpqAdd(entry) { if (!ATHLETE_ID) return; _rpqSave(_rpqLoad().filter(e => e.p_cid !== entry.p_cid).concat([entry])); }
+function _rpqDrop(entry) { _rpqSave(_rpqLoad().filter(e => e.p_cid !== entry.p_cid)); }
+async function _rpqSend(sb, entry) {
+  try {
+    const res = await _withTimeout(sb.rpc('report_send', entry), SESSION_SAVE_MS);
+    if (res && !res.error) return true;
+    return /report:(who|cid|kind|exercise|too_many)/.test(String((res && res.error && res.error.message) || ''));
+  } catch (e) { return false; }
+}
+let _rpqBusy = false;
+async function _replayReportQueue(sb) {
+  if (_rpqBusy || !_rpqLoad().length) return;
+  _rpqBusy = true;
+  try {
+    for (const entry of _rpqLoad()) {
+      if (!_rpqLoad().some(e => e.p_cid === entry.p_cid)) continue;
+      if (await _rpqSend(sb, entry)) _rpqDrop(entry);
+    }
+  } finally { _rpqBusy = false; }
+}
 function earlyWhyHtml(day, why) {
   const d = esc(String(day));
   return `<div class="early-why"><div class="ew-q">What stopped you? <span>Optional</span></div><div class="ew-chips">` +
@@ -28323,6 +28487,7 @@ function paintSessionChrome() {
   const bar = act && act.querySelector('.session-timer');
   const wsBar = document.getElementById('timer-ws'), wsOn = !!(wsBar && wsBar.classList.contains('slim') && document.getElementById('screen-workout').classList.contains('active'));   // a Library session (stage 6)
   document.body.classList.toggle('session-on', wsOn || !!(dv && !dv.hidden && bar && bar.classList.contains('slim')));
+  rpPaintAll();   // Hurts, or can't do it?: a new session starts with no "Told Amir" notes (stage157)
 }
 // Single shared 1s tick updates every running timer's display.
 let _timerTick = null;
@@ -34415,6 +34580,7 @@ function wrapSheetOpeners() {
   openStartPage = sheetWrap(openStartPage); window.openStartPage = openStartPage;   // the course's start page: ‹ Back works from Settings and the guide
   openWeekSheet = sheetWrap(openWeekSheet); window.openWeekSheet = openWeekSheet;   // a week's sheet (weekly programmes): ‹ Back works when a page is behind it
   openPastCycles = sheetWrap(openPastCycles); window.openPastCycles = openPastCycles;   // Progress → Past cycles (IA-P1-1)
+  rpOpen = sheetWrap(rpOpen); window.rpOpen = rpOpen;   // Hurts, or can't do it? (stage157)
   openAccount = sheetWrap(openAccount); openHelp = sheetWrap(openHelp);   // Help from the account: ‹ Back
   window.openAccount = openAccount; window.openHelp = openHelp;
   openShareSheet = sheetWrap(openShareSheet); window.openShareSheet = openShareSheet;   // Highlight Reel's share sheet

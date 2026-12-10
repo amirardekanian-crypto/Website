@@ -17,6 +17,7 @@ const H = require('./lib');
 
 const SQUAT = 'Barbell Back Squat';
 const WIDTHS = [320, 360, 375, 390];
+const RDY_AREAS_T = 'ankle & calf|knee|hip & groin|quad|hamstring|low back|shoulder|elbow & wrist';   // the check-in's body list (RDY_AREAS)
 
 // ── a programme with the week's limits row (the back-off week: Max RPE 7 and 1 set fewer, which wraps at 320 px) ──
 const loc = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -517,6 +518,49 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     const nextOpen = await H.until(p, () => { const cs = [...document.querySelectorAll('#day1 .checklist-item')]; const nx = cs.slice(cs.indexOf(window.__c) + 1).find(c => !c.classList.contains('checked') && !c.classList.contains('rd-skip')); return !nx || !nx.classList.contains('collapsed'); });
     t.check('logging: the effort on the last set folds the card with earlier sets unrated, and the next card opens', folded && nextOpen, JSON.stringify({ folded, nextOpen }));
     t.check('logging: no page errors', p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
+  // ═══ 7. Hurts, or can't do it? (stage157, Amir 2026-12-10, direction A): the line, the sheet, the queued send ═══════════════════
+  {
+    const { ctx, p } = await openDay(browser);
+    await p.evaluate(`(() => { const c = ${H.card(SQUAT)}; if (c.classList.contains('collapsed')) toggleExpand(c); window.__c = c; })()`); await H.settle(p);
+    const before = await p.evaluate(() => { const l = window.__c.querySelector('.rp-line'); return !!l && getComputedStyle(l.closest('.rp-slot')).display !== 'none'; });
+    t.check('report: no "Hurts, or can’t do it?" line before the session starts', before === false, String(before));
+    await clock(p); await p.evaluate(() => paintSessionChrome()); await H.settle(p);
+    await p.evaluate(() => { window.__STUB.mode = 'offline'; window.__c.querySelectorAll('.ex-set-check')[0].click(); hideAaToast(); }); await H.settle(p);
+    const line = await p.evaluate(() => { const l = window.__c.querySelector('.rp-line'); const r = l && l.getBoundingClientRect(); return { on: !!l && document.body.classList.contains('session-on') && getComputedStyle(l.closest('.rp-slot')).display !== 'none', text: l && l.textContent, h: r && Math.round(r.height) }; });
+    t.check('report: during the session the squat card ends with the line, 44 px to hit', line.on && line.text === 'Hurts, or can’t do it?' && line.h >= 44, JSON.stringify(line));
+    await p.evaluate(() => window.__c.querySelector('.rp-line').click()); await H.settle(p);
+    const sh = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); return { open: document.getElementById('hist-overlay').classList.contains('visible'), title: (m.querySelector('.readiness-title') || {}).textContent,
+      sub: (m.querySelector('.readiness-eyebrow') || {}).textContent, kinds: [...m.querySelectorAll('.rp-chip')].map(b => b.textContent), where: !!m.querySelector('[aria-label="Where?"]'), off: m.querySelector('.rp-send').disabled,
+      foot: (m.querySelector('.rp-foot') || {}).textContent }; });
+    t.check('report: the sheet says Tell Amir, the exercise and the set they are on, four kinds, no Where? yet, Send off until a kind is picked',
+      sh.open && sh.title === 'Tell Amir' && sh.sub === 'Barbell Back Squat · set 2' && sh.kinds.join('|') === 'It hurts|No kit for it|Too hard today|Something else' && !sh.where && sh.off
+      && sh.foot === 'Skip it for today. I’ll change it in your plan.', JSON.stringify(sh));
+    await p.evaluate(() => rpPick('kind', 'hurts')); await H.settle(p);
+    const wh = await p.evaluate(() => [...document.querySelectorAll('#hist-overlay [aria-label="Where?"] .rp-chip')].map(b => b.textContent));
+    t.check('report: It hurts asks Where?, the check-in\'s own body list and other', wh.join('|') === RDY_AREAS_T + '|other', wh.join('|'));
+    await p.evaluate(() => { rpPick('where', 1); const n = document.querySelector('#hist-overlay .rp-note'); n.value = 'sharp on the way down'; n.dispatchEvent(new Event('input')); }); await H.settle(p);
+    await H.until(p, () => { const o = document.getElementById('hist-overlay'), m = o.querySelector('.readiness-modal'); return getComputedStyle(o).opacity === '1' && /none|matrix\(1, 0, 0, 1, 0, 0\)/.test(getComputedStyle(m).transform); }, 2000);
+    await p.screenshot({ path: require('path').join(shots, 'report-sheet.png') });
+    await p.evaluate(() => document.querySelector('#hist-overlay .rp-send').click()); await H.settle(p);
+    const sent = await p.evaluate(() => ({ closed: !document.getElementById('hist-overlay').classList.contains('visible'), q: JSON.parse(localStorage.getItem(ATHLETE_ID + '_rpq') || '[]'),
+      told: (window.__c.querySelector('.rp-told') || {}).textContent, line: !!window.__c.querySelector('.rp-line') }));
+    const e = sent.q[0] || {};
+    t.check('report: Send with no signal closes the sheet, keeps the report in its queue and the card says Told Amir: knee, set 2. Skip it today.',
+      sent.closed && sent.q.length === 1 && e.p_kind === 'hurts' && e.p_where === 'knee' && e.p_set === 2 && e.p_exercise === SQUAT && e.p_day === 1 && e.p_note === 'sharp on the way down' && !!e.p_cid
+      && sent.told === 'Told Amir: knee, set 2. Skip it today.' && !sent.line, JSON.stringify(sent));
+    await p.evaluate(() => { const n = window.__c.querySelector('.rp-told'); if (n) n.scrollIntoView({ block: 'center' }); }); await H.settle(p);
+    await p.screenshot({ path: require('path').join(shots, 'report-told.png') });
+    await p.evaluate(() => { window.__STUB.mode = 'online'; _replayQueue(); });
+    const gone = await H.until(p, () => JSON.parse(localStorage.getItem(ATHLETE_ID + '_rpq') || '[]').length === 0, 4000);
+    const call = await p.evaluate(() => window.__STUB.calls.filter(c => c === 'rpc:report_send').length);
+    t.check('report: back online, the queue sends it through report_send() and empties', gone && call >= 1, JSON.stringify({ gone, call }));
+    await p.evaluate(() => { openDayView('1'); }); await H.settle(p);
+    const kept = await p.evaluate(`(() => { const c = ${H.card(SQUAT)}; return (c.querySelector('.rp-told') || {}).textContent; })()`);
+    t.check('report: the note stays on the card for the session when the day is drawn again', kept === 'Told Amir: knee, set 2. Skip it today.', kept);
+    t.check('report: no page errors', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
 

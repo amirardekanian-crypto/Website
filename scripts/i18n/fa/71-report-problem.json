@@ -1,0 +1,30 @@
+{
+  "area": "Hurts, or can't do it? (stage157, Amir 2026-12-10, direction A): the line under a working card's sets during a session, the sheet Tell Amir and the grey note after Send. The body parts are the check-in's own words (56-day-page.json). Informal تو, spoken (docs/rules/farsi-app.md). A new part only adds.",
+  "exact": {
+    "Hurts, or can’t do it?": "درد داری یا نمی‌تونی انجامش بدی؟",
+    "Tell Amir": "به امیر بگو",
+    "What is it?": "چی شده؟",
+    "It hurts": "درد دارم",
+    "No kit for it": "وسیله‌ش رو ندارم",
+    "Too hard today": "امروز برام سخته",
+    "Where?": "کجا؟",
+    "Anything else? (optional)": "چیز دیگه‌ای هست؟ (اختیاری)",
+    "Send to Amir": "بفرست برای امیر",
+    "Skip it for today. I’ll change it in your plan.": "امروز انجامش نده. توی برنامه‌ت عوضش می‌کنم.",
+    "Told Amir:": "به امیر گفتی:",
+    "Told Amir": "به امیر گفتی",
+    "Skip it today.": "امروز انجامش نده.",
+    "it hurts": "درد داره",
+    "no kit": "وسیله نداری",
+    "too hard today": "امروز سخته",
+    "something else": "یه چیز دیگه",
+    "Demo:": "دمو:",
+    "nothing was sent.": "چیزی فرستاده نشد."
+  },
+  "patterns": [
+    [
+      "set (\\d+)",
+      "ست {n1}"
+    ]
+  ]
+}
