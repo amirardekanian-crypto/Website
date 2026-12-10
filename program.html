@@ -198,7 +198,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=98"></script>
+<script src="/assets/js/i18n.js?v=19" data-fa="/assets/js/i18n-fa.js?v=99"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=1"></script>
@@ -3257,6 +3257,8 @@
   :where(#day-view, #screen-workout) .stb-rest-clock.warn .src-t { color: var(--clay-on-green); }
   :where(#day-view, #screen-workout) .session-timer.slim .stb-sets { grid-area: sets; display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; }
   :where(#day-view, #screen-workout) .stb-sets-t { font: 700 var(--fs-body)/1.1 'Barlow', sans-serif; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* P3-6: at 360 px "18 of 18 sets" is wider than its column, so it is a size smaller and may wrap, instead of being cut. */
+  @media (max-width: 380px) { :where(#day-view, #screen-workout) .stb-sets-t { font-size: var(--fs-small); white-space: normal; } }
   :where(#day-view, #screen-workout) .session-timer.slim .stb-prog { display: block; position: static; height: 4px; border-radius: 2px; overflow: hidden; background: rgba(255,255,255,.2); pointer-events: none; }
   :where(#day-view, #screen-workout) .stb-prog i { display: block; width: 0; height: 100%; border-radius: 2px; background: var(--k-str-f); transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
   :where(#day-view, #screen-workout) .session-timer.slim .session-timer-actions { grid-area: acts; display: flex; gap: 8px; margin: 0; }
@@ -13883,7 +13885,7 @@ function renderInlineCues(cues) {
   let body = '';
   (cues.good || []).forEach(c => { body += `<div class="ex-cue">${esc(c)}</div>`; });
   (cues.bad  || []).forEach(c => { body += `<div class="ex-cue bad">${esc(c)}</div>`; });
-  return `<div class="ex-section-label">Coaching Cues</div><div class="ex-cues">${body}</div>`;
+  return `<div class="ex-section-label">Coaching cues</div><div class="ex-cues">${body}</div>`;
 }
 function hasCues(cues) { return !!(cues && (cues.good?.length || cues.bad?.length)); }
 
@@ -28172,7 +28174,7 @@ function rdyRowHtml(day, row, val) {
 }
 function rdyWhereHtml(day, which, list) {
   const d = esc(String(day));
-  return `<div class="rdy-where" role="group" aria-label="Where?"><div class="rdy-wq">Where?</div><div class="rdy-chips">${RDY_AREAS.map((a, i) =>
+  return `<div class="rdy-where" role="group" aria-label="${which === 'pain' ? 'Where does it hurt?' : 'Where are you sore?'}"><div class="rdy-wq">${which === 'pain' ? 'Where does it hurt?' : 'Where are you sore?'}</div><div class="rdy-chips">${RDY_AREAS.map((a, i) =>
     `<button type="button" class="rdy-chip${list.indexOf(a) >= 0 ? ' on' : ''}" data-k="${which}w${i}" aria-pressed="${list.indexOf(a) >= 0}" onclick="pickWhere('${d}', '${which}', ${i})"><span>${esc(a)}</span></button>`).join('')}</div></div>`;
 }
 // Pain Yes: the athlete's own pain card first (trust fix 3), else the WhatsApp row, as the day cover's "If something feels wrong" always did.
@@ -30210,7 +30212,7 @@ function attachSetLog(card) {
   // of what can be seen in history"): each empty kg box shows last time's weight, and a
   // weight typed in set 1 fills the empty sets below it.
   // The unit button, the set table's header word over the weight boxes (2026-10-18; Name Tag, 2026-10-19): kg, lb or plates; a tap opens the three to pick from (openUnitMenu(), pickCardUnit()). Painted by paintSets().
-  let html = `<div class="ex-set-header"><div>SET</div><div><button type="button" class="ex-set-unit" aria-haspopup="menu" aria-expanded="false" aria-label="Weight unit. Tap to choose">kg</button></div>${repsCol ? '<div>REPS</div>' : ''}<div></div><div></div></div>`;
+  let html = `<div class="ex-set-header"><div>Set</div><div><button type="button" class="ex-set-unit" aria-haspopup="menu" aria-expanded="false" aria-label="Weight unit. Tap to choose">kg</button></div>${repsCol ? '<div>Reps</div>' : ''}<div></div><div></div></div>`;
   log.forEach((s, i) => {
     const rpeBtns = [6,7,8,9,10].map(n =>
       `<button class="rpe-btn${String(s.r) === String(n) ? ' selected' : ''}" data-rpe="${n}" type="button" aria-label="Effort ${n}">${n}</button>`

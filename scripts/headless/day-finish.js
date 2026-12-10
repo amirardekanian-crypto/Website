@@ -317,14 +317,14 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     t.check('⋯ names what is under it', (await p.getAttribute('#timer-1 .session-timer-more', 'aria-label')) === 'More: Pause, One set at a time, Ask Amir, Stop here and Reset');   // Ask Amir under ⋯ since 2026-10-13
     await p.click('#timer-1 .session-timer-more'); await barOpen(p);
     const f = await fit(p);
-    t.check('⋯ open: Pause, One set at a time, Ask Amir, Stop here and Reset as one list, each 44 px to hit, nothing cut', f.count === 5 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
+    t.check('⋯ open: Pause, One set at a time, Ask Amir, How this works, Stop here and Reset as one list, each 44 px to hit, nothing cut', f.count === 6 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
     // one tap arms and does nothing else
     await p.click('#timer-1 .session-timer-finish'); await H.settle(p);
     let a = await p.evaluate(() => { const b = document.querySelector('#timer-1 .session-timer-finish'), c = document.getElementById('confirm-1'); return { txt: b.textContent, armed: b.classList.contains('armed'), early: c.dataset.early || '', partial: c.classList.contains('partial'),
       open: document.getElementById('timer-1').classList.contains('open'), done: localStorage.getItem(ATHLETE_ID + '_completed_d1') }; });
     t.check('one tap arms it ("Stop here?") and does nothing else: ⋯ stays open, the card is not early, nothing finished', a.txt === 'Tap again to stop here' && a.armed && !a.early && a.partial && a.open && !a.done, JSON.stringify(a));
     const fa = await fit(p);
-    t.check('armed: still the whole list, nothing cut, nothing moved to another row', fa.count === 5 && fitOk(fa) && JSON.stringify(fa.rows.map(x => [x.n, Math.round(x.l), Math.round(x.t)])) === JSON.stringify(f.rows.map(x => [x.n, Math.round(x.l), Math.round(x.t)])), JSON.stringify(fa.rows.map(x => [x.n, x.text, Math.round(x.l), Math.round(x.t)])));
+    t.check('armed: still the whole list, nothing cut, nothing moved to another row', fa.count === 6 && fitOk(fa) && JSON.stringify(fa.rows.map(x => [x.n, Math.round(x.l), Math.round(x.t)])) === JSON.stringify(f.rows.map(x => [x.n, Math.round(x.l), Math.round(x.t)])), JSON.stringify(fa.rows.map(x => [x.n, x.text, Math.round(x.l), Math.round(x.t)])));
     await p.screenshot({ path: require('path').join(shots, 'bar-more-armed-375.png') });
     // the second tap
     await p.click('#timer-1 .session-timer-finish');
@@ -380,7 +380,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     await clock(p); await tickOne(p);
     await tickAll(p);
     t.check('every set done: Stop here is hidden (the card asks for the rating and Done)', await p.evaluate(() => document.querySelector('#timer-1 .session-timer-finish').hidden));
-    t.check('…and the ⋯ menu keeps the four that are left (Pause, One set at a time, Ask Amir, Reset)', (await p.evaluate(() => document.querySelectorAll('#timer-1 .stb-menu .stbm-i:not([hidden])').length)) === 4);
+    t.check('…and the ⋯ menu keeps the five that are left (Pause, One set at a time, Ask Amir, How this works, Reset)', (await p.evaluate(() => document.querySelectorAll('#timer-1 .stb-menu .stbm-i:not([hidden])').length)) === 5);
     await ctx.close();
     const o = await openDay(browser);
     await clock(o.p); await tickOne(o.p);
@@ -396,7 +396,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     t.check('no Guided on the day: the label does not name it', (await p.getAttribute('#timer-1 .session-timer-more', 'aria-label')) === 'More: Pause, Ask Amir, Stop here and Reset');
     await p.click('#timer-1 .session-timer-more'); await barOpen(p);
     const f = await fit(p);
-    t.check('no Guided: Pause, Ask Amir, Stop here and Reset, all whole', f.count === 4 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
+    t.check('no Guided: Pause, Ask Amir, Stop here and Reset, all whole', f.count === 5 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
     await ctx.close();
   }
 
@@ -414,8 +414,8 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     const same = rel(idle) === rel(armed);
     const gap = await p.evaluate(() => { const b = document.getElementById('timer-1'); return Math.round(b.querySelector('.session-timer-actions').getBoundingClientRect().top - b.querySelector('.session-timer-more').getBoundingClientRect().bottom); });
     const tag = `${w} px, ${dark ? 'dark' : 'light'}, ${lim ? 'with' : 'no'} limits row`;
-    t.check(`fit ${tag}: ⋯ open, clock ${idle.clock}, five rows, Stop here and Reset armed`,
-      idle.count === 5 && fitOk(idle) && fitOk(armed) && armed.count === 5 && same && p.errs.length === 0,
+    t.check(`fit ${tag}: ⋯ open, clock ${idle.clock}, six rows, Stop here and Reset armed`,
+      idle.count === 6 && fitOk(idle) && fitOk(armed) && armed.count === 6 && same && p.errs.length === 0,
       JSON.stringify({ idle: fitOk(idle) ? 'ok' : idle, armed: fitOk(armed) ? 'ok' : armed, same, gap, week: idle.week, err: p.errs.join(' | ') }));
     if (!dark && !lim && (w === 320 || w === 375)) await p.screenshot({ path: require('path').join(shots, `bar-fit-${w}.png`) });
     await ctx.close();
@@ -427,7 +427,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     await H.settle(p);
     await p.click('#timer-1 .session-timer-more'); await p.click('#timer-1 .session-timer-finish'); await p.click('#timer-1 .session-timer-reset'); await H.settle(p);
     const f = await fit(p);
-    t.check(`fit ${w} px, no Guided, both armed: four rows whole`, f.count === 4 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
+    t.check(`fit ${w} px, no Guided, both armed: four rows whole`, f.count === 5 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
     await ctx.close();
   }
   for (const w of WIDTHS) for (const dark of [false, true]) {   // the three-button row (Stop here gone) is as it was: Pause, Guided, Reset whole
@@ -435,7 +435,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     await clock(p, 3725000); await tickAll(p);
     await p.click('#timer-1 .session-timer-more'); await p.click('#timer-1 .session-timer-reset'); await H.settle(p);
     const f = await fit(p);
-    t.check(`fit ${w} px, ${dark ? 'dark' : 'light'}: every set done, four rows (Stop here is gone), Reset armed`, f.count === 4 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
+    t.check(`fit ${w} px, ${dark ? 'dark' : 'light'}: every set done, four rows (Stop here is gone), Reset armed`, f.count === 5 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
     await ctx.close();
   }
 

@@ -1,7 +1,10 @@
 {
   "area": "UX audit fixes (2026-12-10): words for the changes in docs/record/UX-AUDIT-2026-12-09.md. Formal شما register. A new part only adds; to change an old pattern, edit it where it lives.",
   "exact": {
-    "(the video when there is one, what you need, the steps, then the cues), then Your history on an exercise you've done before, then your sets. Before you start, How to do it opens by itself the first time you meet an exercise. Once the session is running, an exercise opens on its sets and How to do it stays one tap away. The ▶ on it means there is a video. If the video won't play on your phone, tap": "(ویدیو اگر باشد، چیزی که لازم دارید، مراحل، بعد نکته‌ها)، بعد «تاریخچهٔ تو» برای حرکتی که قبلاً انجام داده‌اید، بعد ست‌های شما. پیش از شروع، «چطور انجامش بدی» اولین باری که با یک حرکت روبه‌رو می‌شوید خودش باز می‌شود. وقتی جلسه شروع شد، هر حرکت روی ست‌هایش باز می‌شود و «چطور انجامش بدی» فقط یک ضربه فاصله دارد. ▶ یعنی ویدیو دارد. اگر ویدیو روی گوشی شما پخش نشد، زیرش بزنید"
+    "(the video when there is one, what you need, the steps, then the cues), then Your history on an exercise you've done before, then your sets. Before you start, How to do it opens by itself the first time you meet an exercise. Once the session is running, an exercise opens on its sets and How to do it stays one tap away. The ▶ on it means there is a video. If the video won't play on your phone, tap": "(ویدیو اگر باشد، چیزی که لازم دارید، مراحل، بعد نکته‌ها)، بعد «تاریخچهٔ تو» برای حرکتی که قبلاً انجام داده‌اید، بعد ست‌های شما. پیش از شروع، «چطور انجامش بدی» اولین باری که با یک حرکت روبه‌رو می‌شوید خودش باز می‌شود. وقتی جلسه شروع شد، هر حرکت روی ست‌هایش باز می‌شود و «چطور انجامش بدی» فقط یک ضربه فاصله دارد. ▶ یعنی ویدیو دارد. اگر ویدیو روی گوشی شما پخش نشد، زیرش بزنید",
+    "Coaching cues": "نکته‌های تمرینی",
+    "Where are you sore?": "کجای بدنتان کوفته است؟",
+    "Where does it hurt?": "کجایتان درد می‌کند؟"
   },
   "patterns": []
 }

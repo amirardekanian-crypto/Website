@@ -779,7 +779,8 @@
 // v385: app files changed (2026-12-10): Mid-session, an exercise opens on its sets and How to do it folds to one line, open on tap; the help card says so (UX P1-4).
 // v386: app files changed (2026-12-10): A How this works line in the session bar menu, on the rest sheet and on the habit sheet opens its help card (UX P2-8); the checks follow the darker red (P2-3).
 // v387: app files changed (2026-12-10): Every door row has one radius, 20, and the open exercise card's detail ends at 16 (UI-P3-3); the records and sheets checks expect 20.
-const CACHE = 'aap-v387';
+// v388: app files changed (2026-12-10): Small fixes: the session bar count fits at 360 px, the two Where?
+const CACHE = 'aap-v388';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -827,7 +828,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=19',
-  '/assets/js/i18n-fa.js?v=98',
+  '/assets/js/i18n-fa.js?v=99',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',
