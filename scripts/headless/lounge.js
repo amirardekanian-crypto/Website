@@ -468,7 +468,7 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     await quiet(p, 500);
     const q = await p.evaluate(() => ({ mini: (document.getElementById('crew-ask-mini') || {}).innerText || '', note: [...document.querySelectorAll('#crew-ask p.sm')].map(x => x.textContent), btns: [...document.querySelectorAll('#crew-ask .cr-ask-btns button')].map(b => b.textContent.trim()).join('|') }));
     C.check('the join question: your face, your name and "26 sessions with Amir · 4 achievements"', /Alex R\./.test(q.mini) && /26 sessions with Amir · 4 achievements/.test(q.mini), JSON.stringify(q.mini));
-    C.check('…the line that says what the crew sees, and the buttons as they were', q.note.includes('This is what the crew sees. Never a weight, never your check-in.') && q.btns === 'Join the crew|Keep it to me', JSON.stringify(q));
+    C.check('…the line that says what the crew sees, and the buttons as they were', q.note.includes('This is what the crew sees. Never your body weight, never your check-in.') && q.btns === 'Join the crew|Keep it to me', JSON.stringify(q));
     const a = await calls(p, 'crew_page');
     C.check('…from crew_page with no subject', a.length >= 1 && a.every(x => x.p_subject === undefined));
     C.check('…and no "Your page is here" card for someone who has not joined', !(await p.$('#crew-intro')));
@@ -1863,6 +1863,7 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     await q.p.evaluate(() => document.querySelector('#aaToast .aa-toast-x').click()); await quiet(q.p, 250);
     await q.p.evaluate(() => document.querySelector('#home-sugg-wrap .fs-go').click()); await quiet(q.p, 400);
     C.check('"Not now", then the step again: the line comes back (their own tap, every time), the box still shut', !!(await toast(q.p)) && (await box(q.p)) === 0);
+    await q.p.waitForTimeout(1100);   // X-9: the button is dead for its first second
     await q.p.evaluate(() => document.querySelector('#aaToast .aa-toast-go').click()); await quiet(q.p, 700);
     C.check('only the button\'s tap opens the box: exactly once, inside that click', (await box(q.p)) === 1 && await q.p.evaluate(() => window.__BOX[0] === 'requestPermission'), String(await box(q.p)));
     C.check('…no page errors', !q.p.errs.length, q.p.errs.join(' | '));
@@ -1910,6 +1911,7 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     await cq.p.evaluate(() => document.querySelector('#aaToast .aa-toast-x').click()); await quiet(cq.p, 250);
     await cq.p.evaluate(() => document.querySelector('#crewplayer-body .pl-push').click()); await quiet(cq.p, 400);
     C.check('"Not now", then the row again: the line comes back (their own tap, every time), the box still shut', !!(await toast(cq.p)) && (await box(cq.p)) === 0);
+    await cq.p.waitForTimeout(1100);   // X-9: the button is dead for its first second
     await cq.p.evaluate(() => document.querySelector('#aaToast .aa-toast-go').click()); await quiet(cq.p, 700);
     C.check('only the button\'s tap opens the box: exactly once, inside that click', (await box(cq.p)) === 1 && await cq.p.evaluate(() => window.__BOX[0] === 'requestPermission'), String(await box(cq.p)));
     C.check('…no page errors', !cq.p.errs.length, cq.p.errs.join(' | '));

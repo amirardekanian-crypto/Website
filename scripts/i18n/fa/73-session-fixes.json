@@ -1,0 +1,18 @@
+{
+  "area": "Logic audit, session fixes (2026-12-10, S-9): the one-session-at-a-time line names the way out that is really on the bar (Reset when nothing is logged, Done when the card is ready, Stop here otherwise). Informal تو (docs/rules/farsi-app.md).",
+  "exact": {},
+  "patterns": [
+    [
+      "^You're in the middle of Day (\\d+)\\. Finish it first\\. To start over, tap ⋯ on its bar, then Reset\\.$",
+      "وسط روز {n1} هستی. اول اون رو تموم کن. برای از اول شروع کردن، روی ⋯ تو نوارش بزن، بعد «ریست»."
+    ],
+    [
+      "^You're in the middle of Day (\\d+)\\. Finish it first\\. Open it and tap Done\\.$",
+      "وسط روز {n1} هستی. اول اون رو تموم کن. بازش کن و «تمام» رو بزن."
+    ],
+    [
+      "^You're in the middle of (?!Day \\d+\\.)(.+?)\\. Finish it first\\. Open it to end it or finish it\\.$",
+      "وسط «{n1}» هستی. اول اون رو تموم کن. بازش کن تا تمومش کنی."
+    ]
+  ]
+}

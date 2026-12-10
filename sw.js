@@ -812,7 +812,8 @@
 // v418: app files changed (2026-12-10): Hurts, or can't do it?
 // v419: app files changed (2026-12-10): Progress in two views, Results and Your plan (logic audit SYS-4; Amir 2026-12-10: "i like the C, the plan can live on the other page / but the results should be like the score board / but dont remove achievements and per
 // v420: app files changed (2026-12-10): Logic audit, the Now items (Amir 2026-12-10: yes to B-1, N-1, L-1, S-3 and B-2).
-const CACHE = 'aap-v420';
+// v421: app files changed (2026-12-10): Logic audit Batch A, the phone side (Amir 2026-12-10: "yes continue and fix everything").
+const CACHE = 'aap-v421';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -842,7 +843,7 @@ const SHELL = [
   '/assets/js/sharecard.js',
   // These two by the exact URL the pages ask for, ?v= and all: a cache match is by the whole URL, so the plain names were never
   // found with no signal, and offline the habit engine and the reminders' client did not load (2026-10-20; check_sw_cache.py holds it).
-  '/assets/js/push.js?v=1',
+  '/assets/js/push.js?v=2',
   // The habit engine (v195): the training app owns the habits now, so this is shell, not an extra.
   '/assets/js/habits-core.js?v=4',
   // The emblem cabinet's art (v226): the achievements, the marks and the level medals, drawn in code. By the exact URL the page asks for.
@@ -860,7 +861,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=20',
-  '/assets/js/i18n-fa.js?v=112',
+  '/assets/js/i18n-fa.js?v=113',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',
@@ -909,13 +910,23 @@ self.addEventListener('activate', e => {
 //      it the revalidation can be answered from Chrome's own cache with the
 //      very bytes we are trying to replace, and the shell freezes one version
 //      behind for as long as that entry stays fresh.
+//   3. (logic audit B-10, 2026-12-10) The refresh asks the server whether the page changed: it sends the kept copy's ETag (or Last-Modified), and an
+//      unchanged page answers 304 with no body, so the kept copy stays and nothing is downloaded. It downloaded all 2.9 MB of program.html on every
+//      open before. 'no-store' keeps point 2: the browser's own cache is never asked, and the 304 comes back to this code untouched. A copy with
+//      neither header, or none kept yet, is fetched whole as before.
 function staleWhileRevalidate(e, request, key) {
-  const refresh = fetch(new Request(request.url, { cache: 'reload', credentials: 'same-origin' }))
-    .then(res => {
-      if (!res.ok) return res;
-      const copy = res.clone();
-      return caches.open(CACHE).then(c => c.put(key, copy)).then(() => res);
-    });
+  const refresh = caches.open(CACHE).then(c => c.match(key)).catch(() => null).then(old => {
+    const h = {}, tag = old && old.headers.get('ETag'), mod = old && old.headers.get('Last-Modified');
+    if (tag) h['If-None-Match'] = tag; else if (mod) h['If-Modified-Since'] = mod;
+    const cond = !!(tag || mod);
+    return fetch(new Request(request.url, { cache: cond ? 'no-store' : 'reload', credentials: 'same-origin', headers: h }))
+      .then(res => {
+        if (res.status === 304 && old) return old;   // unchanged: the kept copy is the newest
+        if (!res.ok) return res;
+        const copy = res.clone();
+        return caches.open(CACHE).then(c => c.put(key, copy)).then(() => res);
+      });
+  });
   e.waitUntil(refresh.catch(() => {}));
   return caches.open(CACHE)
     .then(c => c.match(key))

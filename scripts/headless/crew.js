@@ -696,6 +696,11 @@ const waitTab = async p => { await firstLookNow(p); return !!(await H.until(p, (
     t = await toast();
     C.check('…its tap puts up the one line with a Turn them on button (reason "cheers"), and still nothing reaches the phone', !!t && t.action === 'Turn them on' && /next cheer reaches you/.test(t.text) && (await p.evaluate(() => window.__ASKS)).length === 0, JSON.stringify(t));
     C.check('…as often as they tap it (their own tap, like First Serve\'s step)', await p.evaluate(() => { document.getElementById('aaToast').hidden = true; playerCheersAsk(); return !document.getElementById('aaToast').hidden; }));
+    // logic audit X-9: the button is dead for its first second, so a stray tap meant for what is under it cannot open the one box
+    await p.evaluate(() => document.querySelector('#aaToast .aa-toast-go').click());
+    await H.settle(p);
+    C.check('…a tap in the first second (meant for something else) opens nothing', (await p.evaluate(() => window.__ASKS)).length === 0);
+    await p.waitForTimeout(1100);
     await p.evaluate(() => document.querySelector('#aaToast .aa-toast-go').click());
     await H.settle(p);
     C.check('…only the button\'s click calls enable(), once, so the box opens inside their own gesture', (await p.evaluate(() => window.__ASKS)).join() === 'enable');

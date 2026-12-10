@@ -77,7 +77,8 @@ function achFx(o = {}) {
     if ('_at' in it) { if (it._at != null) it.need = it._at; delete it._at; }
     const day = at(-(3 + (n++ * 3) % 70));
     if (isWon) {
-      it.day = day;
+      // A back-fill is given on the day rulebook 11 lands (recent), for something done long ago (done_on): C-6 counts the award day.
+      it.day = stage && NEW_WON.indexOf(it.id) >= 0 ? at(-(1 + n % 10)) : day;
       if (stage) { it.done_on = NEW_WON.indexOf(it.id) >= 0 ? at(-(120 + (n * 7) % 200)) : day; it.xp_won = NEW_WON.indexOf(it.id) >= 0 ? 0 : it.xp; if (TIMES[it.id]) it.times = TIMES[it.id]; }
     } else if (it.test === 'total' || it.test === 'best_run') {
       const k = [].concat(it.reads || [])[0];
@@ -493,6 +494,8 @@ async function player(browser, C, OUT) {
   await p.evaluate(() => { const e = document.querySelector('#crewplayer-body .cab-trh'); window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 90); }); await H.settle(p);
   await p.screenshot({ path: path.join(OUT, 'player-trophies-390.png') }).catch(() => {});
   // a trophy opens what it is: its emblem, its name, what it asks for, and who won it when (no Share, no Tell the crew: those are the winner's)
+  // the rule comes from this athlete's own catalogue (get_achievements): wait for it, or the tap races its answer
+  await p.waitForFunction(() => typeof achItems === 'function' && achItems().some(x => String(x.id) === 'night_owl'), null, { timeout: 8000 }).catch(() => {});
   await tap(p, '#crewplayer-body .cab-cell');
   const ts = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); return { t: (m.querySelector('.readiness-title') || {}).textContent, em: !!m.querySelector('.cab-sh-em svg'),
     rule: (m.querySelector('.cab-sh-p') || {}).textContent || '', meta: (m.querySelector('.cab-meta') || {}).textContent || '', btns: m.querySelectorAll('.cab-go, .cab-tell').length }; });

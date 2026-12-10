@@ -173,7 +173,9 @@
     }).then(function (sub) {
       var endpoint = sub && (sub.toJSON ? sub.toJSON().endpoint : sub.endpoint);
       var done = sub ? sub.unsubscribe() : Promise.resolve(true);
-      return done.then(function () { return sb.rpc('push_forget', { p_endpoint: endpoint || null }); });
+      // logic audit X-8 (2026-12-10): push_forget(null) deletes EVERY phone of the athlete. A phone that has no subscription of its own (turned off twice, or the browser already dropped it)
+      // has nothing to forget, so it asks the server for the answer and deletes nothing; the other phones keep theirs.
+      return done.then(function () { return endpoint ? sb.rpc('push_forget', { p_endpoint: endpoint }) : sb.rpc('push_me'); });
     }).then(function (r) {
       return { ok: !(r && r.error), me: r && r.data };
     }).catch(function (e) { return { ok: false, error: e }; });

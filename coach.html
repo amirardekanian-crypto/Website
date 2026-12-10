@@ -4660,7 +4660,7 @@ window.whyType = whyType;
 window.honourWhy = honourWhy;
 
 // The monthly goal's count, as the athlete's Progress card draws it (TWIN of program.html goalCount(); scripts/check_twins.js runs both).
-function goalCountC(line, month, dates) {
+function goalCountC(line, month, dates, start) {
   // A goal Amir writes in words ("Four sessions a week") counts the same as one in digits.
   const WN = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, fifteen: 15, twenty: 20 };
   const s = String(line || '').toLowerCase().replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty)\b/g, w => String(WN[w])), mm = /^(\d{4})-(\d{2})/.exec(String(month || ''));
@@ -4670,12 +4670,16 @@ function goalCountC(line, month, dates) {
   const key = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   let m = /(\d+)\s*(?:finished\s+|full\s+)?(?:sessions?|workouts?)\b[^.;]*?\b(?:a|per|each|every)\s+week\b/.exec(s);
   if (m && +m[1] > 0) {
-    const need = +m[1], last = new Date(y, mo + 1, 0), w = new Date(y, mo, 1);
-    w.setDate(w.getDate() - ((w.getDay() + 6) % 7));
+    // The weeks start on the cycle's start day (logic audit C-4, Amir 2026-12-10: "yes ofcourse"), as Home's week, the held week and the server count
+    // them; with no start date, Monday. Counted in calendar days (day 0 = 1 Jan 1970, a Thursday; day 4 a Monday), never in hours.
+    const dn = k => { const p = k.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5; };
+    const ymd = n => { const d = new Date(n * 864e5); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); };
+    const first = Date.UTC(y, mo, 1) / 864e5, last = Date.UTC(y, mo + 1, 0) / 864e5;
+    const a = /^\d{4}-\d{2}-\d{2}/.test(String(start || '')) ? dn(String(start).slice(0, 10)) : 4;
+    const need = +m[1];
     let have = 0, weeks = 0;
-    for (; w <= last; w.setDate(w.getDate() + 7)) {
-      const e = new Date(w); e.setDate(e.getDate() + 6);
-      const from = key(w), to = key(e);
+    for (let w = first - (((first - a) % 7) + 7) % 7; w <= last; w += 7) {
+      const from = ymd(w), to = ymd(w + 6);
       weeks++;
       if (dl.filter(d => d >= from && d <= to).length >= need) have++;
     }
@@ -4690,7 +4694,8 @@ function goalCountC(line, month, dates) {
 }
 // The monthly goal (one line, one tick) and "From Amir" (one line a day), under the athlete's name. Clients with a programme only.
 function goalCountTag(a, month, line) {
-  const n = goalCountC(line, month, (a.sessions || []).map(s => s.completed_on));
+  const p = S.programs[a.id], cyc = p && p.cycles && p.cycles[Number.isInteger(p.currentCycleIndex) ? p.currentCycleIndex : 0];   // C-4: weeks from the cycle's start day
+  const n = goalCountC(line, month, (a.sessions || []).map(s => s.completed_on), cyc && cyc.startDate);
   return n ? `<span class="from-sent">${n.have} of ${n.of} ${n.unit}</span>` : '';
 }
 function goalLineHtml(a) {

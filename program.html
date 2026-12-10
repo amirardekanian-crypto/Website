@@ -45,7 +45,10 @@
     // Article and workout deep-links are public — anyone can open them.
     // When no client is set but a content deep-link is present, fall back to
     // demo data silently so the article/workout loads without an error page.
-    if (!client && (params.get('article') || params.get('workout'))) client = 'demo';
+    // logic audit L-4 (2026-12-10): not for someone signed in on this phone. They land in their own app on that item; the demo's unprefixed keys never touch theirs.
+    var signedInHere = false;
+    try { for (var di = 0; di < localStorage.length; di++) { var dk = localStorage.key(di); if (dk && /^sb-.+-auth-token(\.\d+)?$/.test(dk)) { signedInHere = true; break; } } } catch (e) { /* storage blocked: as before */ }
+    if (!client && !signedInHere && (params.get('article') || params.get('workout'))) client = 'demo';
     // Public demo mode: a sample athlete anyone can explore from the marketing
     // site. Disables the coach email, shows a demo banner, and skips the
     // install nag. Detected purely from the ?client=demo URL.
@@ -198,10 +201,10 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=112"></script>
+<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=113"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
-<script defer src="/assets/js/push.js?v=1"></script>
+<script defer src="/assets/js/push.js?v=2"></script>
 <!-- The habit engine (2026-10-19): the roster, the log, the verdict, the day streak and the backfill window, generated
      from habits.html by scripts/build_habits_core.js while AA Proof is being retired into this app. -->
 <script defer src="/assets/js/habits-core.js?v=4"></script>
@@ -6563,6 +6566,7 @@
   .ib-none .io { margin-bottom: 4px; }
   .ib-none b { font: 700 var(--fs-lead)/1.25 'Barlow', sans-serif; color: var(--ink); }
   .ib-none span { font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
+  .ib-retry { display: flex; justify-content: center; margin-top: 12px; }
   /* Redesign stage 5 (2026-12-08), people only: "Last 7 days" small over "Inbox" big, the rows in ONE white card by day (day names in sentence case), a face with the object of what
      they did, a black pill where a row has an action, a clay dot on what is new. Amir's own rows (the two asks about the words) wear his photo. */
   #screen-inbox .ceil-head { padding-block: 72px 16px; }
@@ -10437,7 +10441,7 @@ setTimeout(() => bootStuck('nothing answered in ' + Math.round(BOOT_CEILING_MS /
   const clientKey = params.get('key');   // Stage 2: per-athlete secret key
 
   // Article/workout deep-links are public — fall back to demo when no client set.
-  if (!clientId && (params.get('article') || params.get('workout'))) clientId = 'demo';
+  if (!clientId && !window.HAS_SESSION && (params.get('article') || params.get('workout'))) clientId = 'demo';   // logic audit L-4: a signed-in athlete's link opens in their own app
   if (window.IS_COURSE_DEMO) clientId = 'course-demo';   // a local-only id: nothing under it syncs (no session is asked, no server write is made)
 
   // A signed-in athlete needs no ?client= at all — their session says who they are.
@@ -10687,6 +10691,10 @@ setTimeout(() => bootStuck('nothing answered in ' + Math.round(BOOT_CEILING_MS /
   adoptPlan(DATA);
   ATHLETE_ID = DATA.athlete.id;
   STORAGE_KEY = ATHLETE_ID + '_prog_state';
+  // Logic audit B-6 (2026-12-10): sessions waiting on the phone go as soon as the athlete is known and the library is there, alongside the
+  // pull below (up to 6 s) and the rest of the open, not after them. Not awaited. _replaying keeps a second call (the one after the pull)
+  // from sending the same entries twice, and save_session is an upsert anyway.
+  if (!window.IS_DEMO && !window.IS_PREVIEW) _sbLoad().then(() => _replayQueue()).catch(() => {});
 
   // Stage 2: resolve the per-athlete secret key. The key can come from three
   // places, in priority order: the URL (&key=), this device's stored copy, or
@@ -11072,6 +11080,17 @@ async function signOutAthlete() {
   location.replace('program.html');
 }
 
+// How many things this phone still holds for the server (logic audit B-11, 2026-12-10): the emails in the outbox, the session records in the
+// queue, the Library Dones and the reports to Amir. One session that is both an email and a record counts once (by its day).
+function waitingToSend() {
+  if (!ATHLETE_ID) return 0;
+  const seen = new Set();
+  try { loadOutbox().forEach(x => seen.add('d' + x.day)); } catch (e) {}
+  try { _csqLoad().forEach(x => seen.add('d' + x.p_day)); } catch (e) {}
+  try { _lsqLoad().forEach(x => seen.add('l' + x.p_slug + '|' + x.p_on)); } catch (e) {}
+  try { _rpqLoad().forEach(x => seen.add('r' + x.p_cid)); } catch (e) {}
+  return seen.size;
+}
 // ── Your account (NAV-02, 2026-09-27) ──
 // signOutAthlete() existed and nothing called it: a shared family phone, a lent phone or
 // a second account meant clearing the browser. The initials button (top right, where the
@@ -11124,7 +11143,7 @@ function openAccount(e) {
   const a = DATA.athlete || {};
   const name = [a.firstName, a.lastName].filter(Boolean).join(' ') || 'Your account';
   const dark = document.body.hasAttribute('data-dark');
-  const waiting = (window.IS_DEMO || window.IS_PREVIEW) ? 0 : loadOutbox().length;
+  const waiting = (window.IS_DEMO || window.IS_PREVIEW) ? 0 : waitingToSend();
   const sub = window.IS_DEMO ? 'The demo keeps your taps on this phone only. Nothing reaches me.'
     : window.IS_PREVIEW ? 'Coach preview: you are looking at this athlete\'s app as your coach sign-in.'
     : 'Signed in on this phone.';
@@ -11146,7 +11165,7 @@ function openAccount(e) {
   const initials = window.IS_FREE ? '' : name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join('') || 'AA';
   const out = (window.IS_DEMO || window.IS_PREVIEW) ? '' : `
     <div class="acct-out">
-      ${waiting ? `<p class="acct-wait"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.2 4.4 4.4 0 0 0 7 18z"/></svg><span>${waiting === 1 ? 'A session report is' : waiting + ' session reports are'} still waiting for signal. It stays on this phone and goes when you sign in here again.</span></p>` : ''}
+      ${waiting ? `<p class="acct-wait"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.2 4.4 4.4 0 0 0 7 18z"/></svg><span>${waiting === 1 ? 'A session is still waiting for signal. If you sign out, it stays on this phone and only goes when you sign in here again.' : waiting + ' things from your sessions are still waiting for signal. If you sign out, they stay on this phone and only go when you sign in here again.'}</span></p>` : ''}
       <button type="button" class="acct-signout" id="acct-signout">Sign out</button>
       <p class="acct-foot">Your training stays saved. Sign in again with your username and password.</p>
     </div>`;
@@ -11819,7 +11838,10 @@ function roadProofOf(c, text) {
   });
   const best = hit.sort((a, b) => String(b.lift).length - String(a.lift).length)[0];
   if (!best) return '';
-  const before = best.entries.filter(e => e.d <= start), a = before[before.length - 1], b = best.entries[best.entries.length - 1];
+  // H-6 (logic audit, 2026-12-10): a finished cycle's line stops at its end date, so a gain made in a later cycle is never credited to this one.
+  const end = c && c.endDate && cycleDayNo(c.endDate) < todayDayNo() ? String(c.endDate).slice(0, 10) : '';
+  const inside = end ? best.entries.filter(e => e.d <= end) : best.entries;
+  const before = best.entries.filter(e => e.d <= start), a = before[before.length - 1], b = inside[inside.length - 1];
   if (!a || !b || b.d <= start) return '';
   const d = Math.round((b.kg - a.kg) * 10) / 10;
   return d > 0 ? `${shortLift(best.lift)} +${d} ${uWord(best.u, d)}` : '';
@@ -11887,7 +11909,8 @@ function roadCardHTML(c, i, o) {
   const st = o.state, n = i + 1, total = o.cycles.length, name = c.name || ('Cycle ' + n), open = !!_roadOpen[i];
   const chip = { now: 'Now', done: 'Done', next: 'Up next', locked: 'Later' }[st] + ' · stop ' + n + ' of ' + total;
   const ol = roadOutLine(c, i), w = cycleWeekInfo(c);
-  const when = st === 'now' && w ? `Week ${w.n} of ${w.total}` : st === 'next' && c.startDate ? 'Starts ' + cycDate(c.startDate) : st === 'done' ? 'Done' + (c.endDate ? ' ' + cycDate(c.endDate) : '') : esc(cycLenText(c));
+  // H-9: before its start the stop says when it starts, a baseline cycle has no 'of'; P-2: a next stop whose date has passed waits for Amir.
+  const when = st === 'now' && w ? (w.before ? cycleStartsText(c) : w.base ? 'Week ' + w.n : `Week ${w.n} of ${w.total}`) : st === 'next' && c.startDate ? (cycleDayNo(c.startDate) < todayDayNo() ? 'Waiting for Amir' : 'Starts ' + cycDate(c.startDate)) : st === 'done' ? 'Done' + (c.endDate ? ' ' + cycDate(c.endDate) : '') : esc(cycLenText(c));
   const main = ol.txt || (st === 'next' || st === 'locked' ? 'Coming up' : name);
   return `<section class="rd-card is-${st}" data-i="${i}" aria-label="${esc('Stop ' + n + ' of ' + total + ': ' + name).replace(/"/g, '&quot;')}">
     <div class="rd-pic">${cycleArtImg(c, false)}${o.share ? `<span class="sh-corner">${shareIcBtn('openShareCycle()', o.last ? 'Share the whole road' : 'Share your cycle')}</span>` : ''}${st === 'locked' ? `<span class="rd-lock" aria-hidden="true">${roadIc('lock')}</span>` : ''}
@@ -12172,6 +12195,37 @@ function weekTurnCheck() {
 }
 document.addEventListener('visibilitychange', weekTurnCheck);
 setInterval(weekTurnCheck, 60000);
+// THE DAY TURNS WHILE THE APP IS OPEN (logic audit SYS-7: H-3, N-4, B-3; 2026-12-10). Home, the habit card and the week were drawn for the day the app
+// opened on, so an app left open overnight (or put away and resumed) kept yesterday's greeting, ring and week, and the clock of a session nobody
+// finished kept running into the new day. ONE check, when the app comes back (visible, pageshow, focus) and once a minute while it is up: the phone's
+// date is not the one this page was drawn for and no session is under way (sessionUnderway(), activeDayId(): the same test weekTurnCheck uses) → one
+// quiet reload. A reload is the clean repaint: it runs the midnight sweep (autoResetStaleDays()) for the day that ended, redraws everything for
+// today, and the queues (session, Library, reports, emails) are on the phone and go at the open. Nothing is reloaded under a session: a session started
+// before midnight keeps the rules it already had (a 6 h grace from its start, sessionIsStale(); filed under the day it is FINISHED, sessionDateFor()),
+// and once it is over (or past the grace) the next check turns the day. The sessionStorage note stops a loop if the page still disagreed.
+let _dayDrawn = ymdLocal(new Date());
+function dayTurnCheck() {
+  if (!DATA || !_appUp || document.visibilityState === 'hidden' || window.IS_DEMO && !window.IS_FREE) return;
+  const now = ymdLocal(new Date());
+  if (now === _dayDrawn) return;
+  if (sessionUnderway() || activeDayId()) return;
+  // Never under something open: a sheet, a moment, Guided, or a box being typed in (a message to Amir would be lost). The next check turns the day.
+  const ae = document.activeElement;
+  if (ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable)) return;
+  if (document.querySelector('.hl-moment, .visible[class*="overlay"], #screen-workout.active, #screen-article.active')) return;
+  // A queue this phone could not store lives in memory only (B-2): a reload would lose it. Send it first, the next check turns the day.
+  if (_csqMem || _lsqMem || _replaying) { try { _replayQueue(); } catch (e) {} return; }
+  try {
+    if (sessionStorage.getItem('aa_day_reload') === now) { _dayDrawn = now; return; }
+    sessionStorage.setItem('aa_day_reload', now);
+  } catch (e) { /* storage blocked: the reload still goes */ }
+  try { if (!window.IS_PREVIEW && !_sbHold) _pushSnapshot(true); } catch (e) {}
+  location.reload();
+}
+document.addEventListener('visibilitychange', dayTurnCheck);
+window.addEventListener('pageshow', dayTurnCheck);
+window.addEventListener('focus', dayTurnCheck);
+setInterval(dayTurnCheck, 60000);
 
 // ── WEEKS ON THE ROAD, THE WEEK SHEET, HOME'S "Week N of M" (course move, step 2 part 2; Amir, 2026-12-03: "A, weeks on the road") ──
 // All of it is for a weekly programme only: DATA_WEEKLY is the one guard (a programme with no weekly field never reaches any of this, so every 1:1
@@ -12365,8 +12419,19 @@ function effortWord(str) {
 // note is new again. scripts/headless/week-notes.js reads data-label (the week's name) and the [data-t] parts (the note's own words).
 const HM_AV = '<span class="hm-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span>';
 let _wnOpen = '';   // the key of a read note the athlete opened again this visit
-function wnKey(n) { return String(Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0) + ':' + n.wk; }
-function wnIsRead(n) { try { return localStorage.getItem(ATHLETE_ID + '_wnread') === wnKey(n); } catch (e) { return false; } }
+// logic audit X-7 + H-12 (2026-12-10): ONE read state for the week note, Home's bubble and the Coach tab's line. The key carries a hash of the note's words, so an edited note is new
+// again in both places (it stayed read on Home and showed new on Coach). Got it on Home also marks the Coach line seen (wnGotIt()); opening the Coach tab also marks the Home note read (wnReadFromCoach()).
+function wnKeyOld(n) { return String(Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0) + ':' + n.wk; }
+function wnKey(n) { return wnKeyOld(n) + '|' + inboxHash(n.text); }
+function wnCkKey(n) { return 'wn:' + (Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0) + '|' + n.wk + '|' + inboxHash(n.text); }   // the Coach thread's key for the same note (ckThread())
+// (a value an older version kept, cycle:week without the hash, still counts as read, so nobody gets a note they have read as new again)
+function wnIsRead(n) { try { const v = localStorage.getItem(ATHLETE_ID + '_wnread'); return v === wnKey(n) || v === wnKeyOld(n); } catch (e) { return false; } }
+function wnReadFromCoach() {   // the Coach tab was opened: this week's note is read on Home too
+  try {
+    const n = DATA ? weekNoteNow((DATA.cycles || [])[Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0]) : null;
+    if (n && !wnIsRead(n)) { _lsRawSet(ATHLETE_ID + '_wnread', wnKey(n)); paintWeekNote(); }
+  } catch (e) { /* Home keeps asking until storage works */ }
+}
 function homeWeekHTML(cur) {
   if (courseRunState() === 'before') return '';   // not started: no week to count (step 9)
   return `<section class="hm-week" aria-label="This week"><div class="hm-wk"><span class="hm-sum" id="home-week-sum"></span><span class="hm-run" id="home-week-run" hidden></span></div>`
@@ -12414,7 +12479,10 @@ function paintWeekNote() {
 function wnGotIt() {
   const cIdx = Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0;
   const n = weekNoteNow((DATA.cycles || [])[cIdx]);
-  if (n) { try { _lsRawSet(ATHLETE_ID + '_wnread', wnKey(n)); } catch (e) { /* the note stays new until storage works */ } }
+  if (n) {
+    try { _lsRawSet(ATHLETE_ID + '_wnread', wnKey(n)); } catch (e) { /* the note stays new until storage works */ }
+    try { const rec = ckRec(); if (rec) { rec.seen = Array.isArray(rec.seen) ? rec.seen : []; const k = wnCkKey(n); if (rec.seen.indexOf(k) < 0) { rec.seen.push(k); ckPut(rec); } } paintCoachDot(); } catch (e) { /* the Coach tab shows it new until it is opened */ }   // X-7
+  }
   _wnOpen = '';
   paintWeekNote();
 }
@@ -12791,7 +12859,9 @@ function homeNextHTML(days) {
   const sid = suggestedDayId();
   const i = sid == null ? -1 : days.findIndex((d, j) => String(d.id != null ? d.id : j + 1) === sid);
   if (i < 0) return weekDoneHTML();
-  return `<h2 class="hm-h">${dayInProgress(sid) ? 'In progress' : 'Next up'}</h2>` + dayCardHTML(days[i], i + 1, days.length, { hero: true });
+  const wait = cycleWaiting();   // H-2: before the start date, the plan is ready and they may start now
+  return `<h2 class="hm-h">${dayInProgress(sid) ? 'In progress' : 'Next up'}</h2>` + (wait && !dayInProgress(sid) ? '<p class="dc-x-g">Your new plan is ready. Start now if you like.</p>' : '')
+    + dayCardHTML(days[i], i + 1, days.length, { hero: true });
 }
 function homeDaysHTML(days) {
   days = days || [];
@@ -12869,6 +12939,36 @@ function activeDayId() {
 function ymdLocal(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
+// ── A CYCLE PUBLISHED BEFORE ITS START (logic audit H-2; Amir 2026-12-10: "yes it should show starts on monday, but if they want to start earlier they can,
+// ill then change their starting date to when they had their first session") ──
+// Before the start date Home's week line says "Starts Mon 15 Dec" and Next up says they may start now. A session started before the start date marks the
+// cycle started early: <id>_early_<startDate> holds that day (it syncs like progress). Until the first week ends, weekWindow() then runs from that day, so
+// the early sessions count on Home and are not asked for again. Amir moves the start date to the first session; the key names the old date, so it stops
+// mattering and everything counts from the new one. The server's weeks count from the start date until he does.
+function cycleStartsText(c) {
+  if (!c || !c.startDate) return '';
+  return 'Starts ' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(String(c.startDate).slice(0, 10) + 'T00:00:00').getDay()] + ' ' + cycDate(c.startDate);
+}
+function cycleEarlyKey(c) { return ATHLETE_ID + '_early_' + String((c && c.startDate) || '').slice(0, 10); }
+function cycleEarlyFrom(c) {
+  if (!c || !c.startDate || !ATHLETE_ID) return '';
+  const v = localStorage.getItem(cycleEarlyKey(c)) || '';
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+}
+// The current cycle when its start date is still ahead, else null.
+function cycleNotStarted() {
+  const c = (DATA && DATA.cycles || [])[Number.isInteger(DATA && DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0];
+  const w = cycleWeekInfo(c);
+  return w && w.before ? c : null;
+}
+// Before the start and not yet started early: Home asks nothing of the week yet.
+function cycleWaiting() { const c = cycleNotStarted(); return c && !cycleEarlyFrom(c) ? c : null; }
+// A session started before the start date (startTimerNow()): the cycle has started early, from today. The demo and the preview keep no mark.
+function markEarlyStart() {
+  const c = cycleNotStarted();
+  if (!c || !ATHLETE_ID || window.IS_DEMO || window.IS_PREVIEW || cycleEarlyFrom(c)) return;
+  try { localStorage.setItem(cycleEarlyKey(c), ymdLocal(new Date())); } catch (e) { /* storage full: the week counts from the start date, as before */ }
+}
 function weekWindow() {
   const cur = (DATA.cycles || [])[Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0];
   const w = cycleWeekInfo(cur);
@@ -12881,6 +12981,9 @@ function weekWindow() {
     start.setDate(start.getDate() - ((start.getDay() + 6) % 7));   // Monday
   }
   const end = new Date(start); end.setDate(end.getDate() + 6);
+  // H-2: started early, so the first week runs from the first session's day until Amir moves the start date.
+  const early = w && !w.after && w.wk === 1 ? cycleEarlyFrom(cur) : '';
+  if (early && early < ymdLocal(start)) return { from: early, to: ymdLocal(end) };
   return { from: ymdLocal(start), to: ymdLocal(end) };
 }
 // ── AN OPTIONAL DAY (2026-11-18; SCHEMA.md → workouts.days[n], "optional": true) ──
@@ -13198,7 +13301,12 @@ function cycleProgress() {
   const seen = new Set(rows.map(x => x.date + '|' + x.day));
   // A finish stamp counts on the date it was stamped (sessionDateFor), the same key the server's row has, so it is one session (Love All B8).
   if (!wk.after) ids.forEach(id => { if (completedHere(localStorage.getItem(ATHLETE_ID + '_completed_d' + id))) { const on = sessionDateFor(id); if (on >= from && on <= to) seen.add(on + '|' + id); } });
-  return { cur, cIdx, count: cycles.length, wk, done: seen.size, planned: ids.length * wk.total, wins: cycleWins(rows), over: wk.after ? cycleOver() : null };
+  // H-5 (logic audit, 2026-12-10): a day done twice in one week is one session of the plan and one extra, as the Player Page and Home's week count it, so the
+  // card never says 16 of 15. Each week is 7 days from the start date; the days after the last full week count in the last week (H-8).
+  const s0 = cycleDayNo(cur.startDate), byWeek = new Map();
+  seen.forEach(k => { const [d, id] = k.split('|'); const n = Math.min(Math.max(Math.floor((cycleDayNo(d) - s0) / 7), 0), wk.total - 1); if (!byWeek.has(n)) byWeek.set(n, new Set()); byWeek.get(n).add(id); });
+  let done = 0; byWeek.forEach(set => { done += Math.min(set.size, ids.length); });
+  return { cur, cIdx, count: cycles.length, wk, done, extra: Math.max(0, seen.size - done), planned: ids.length * wk.total, wins: cycleWins(rows), over: wk.after ? cycleOver() : null };
 }
 // ── WHEN THE CYCLE IS OVER (PROG-02, Amir 2026-10-10: "go with B") ──────────────
 // Athletes kept training past the end date: the This cycle card shrank to a line whose "Weeks 6–10"
@@ -13278,7 +13386,7 @@ function paintWordsAsk() {
   let h = '';
   try {
     const due = typeof wordsDue === 'function' ? wordsDue() : null;
-    if (due) h = `<button type="button" class="hm-rowc" id="home-words-row" onclick="openWords(true)">${HM_AV}<span class="hm-rt"><b>Amir asks: how was Cycle ${due.idx + 1}?</b><small>It takes a minute.</small></span><span class="hm-nc" aria-hidden="true">›</span></button>`;
+    if (due) h = `<button type="button" class="hm-rowc" id="home-words-row" onclick="openWords(true, ${due.idx})">${HM_AV}<span class="hm-rt"><b>Amir asks: how was Cycle ${due.idx + 1}?</b><small>It takes a minute.</small></span><span class="hm-nc" aria-hidden="true">›</span></button>`;
   } catch (e) { h = ''; }
   if (el.innerHTML !== h) el.innerHTML = h;
 }
@@ -13345,6 +13453,13 @@ function paintWeek() {
   if (courseRunState() === 'before') { el.textContent = ''; el.dataset.count = ''; return; }   // not started: no week to count (step 9)
   const ids = planDayIds();   // the plan days only: an optional day done is a bonus, one not done is no miss
   if (!ids.length) { el.textContent = ''; return; }
+  const wait = cycleWaiting();   // H-2: before the start date nothing is asked of the week yet
+  if (wait) {
+    el.textContent = cycleStartsText(wait); el.classList.remove('all'); el.dataset.count = el.textContent;
+    const bar0 = document.getElementById('home-week-bar'); if (bar0 && bar0.innerHTML) bar0.innerHTML = '';
+    paintWeekRun(); paintWeekSugg();
+    return;
+  }
   const cov = weekCoveredDays(), n = ids.filter(id => cov.has(id)).length;   // a spare counts: the week is held with it
   el.textContent = n >= ids.length ? (ids.length === 1 ? 'Done this week' : `All ${ids.length} done this week`) : `${n} of ${ids.length} this week`;
   el.classList.toggle('all', n >= ids.length);
@@ -13377,6 +13492,18 @@ document.addEventListener('keydown', ev => {
   el.click();
 });
 
+// logic audit S-9 (2026-12-10): how to end the session under way, in words that match what its bar really shows. Stop here is on the bar only
+// while sets are logged and the card is not ready (paintFinishBtn()); the toast used to name it always. Nothing logged yet: Reset is
+// there. Every set ticked, or stopped early: the finish card's Done is the way.
+function endItTail(id, offPage) {
+  if (offPage) return 'Open it to end it or finish it.';   // a Library workout that is not the one on the page: its bar and card are not drawn
+  let st = null;
+  try { st = getDayCompletion(id); } catch (e) { /* the day's cards are not drawn: say the common thing */ }
+  const conf = document.getElementById('confirm-' + id);
+  if (st && st.total > 0 && (st.done === st.total || (conf && conf.dataset.early === '1'))) return 'Open it and tap Done.';
+  if (st && st.total > 0 && st.done === 0) return 'To start over, tap ⋯ on its bar, then Reset.';
+  return 'To end it early, tap ⋯ on its bar, then Stop here.';
+}
 // Show a single day's workout (the day panels + program header) and hide the
 // overview. switchDay() activates the right panel + recomputes progress.
 function openDayView(dayId) {
@@ -13389,13 +13516,13 @@ function openDayView(dayId) {
   if (act && act !== String(dayId) && !completedHere(localStorage.getItem(ATHLETE_ID + '_completed_d' + dayId))) {
     const days = (DATA.workouts && DATA.workouts.days) || [];
     const n = days.findIndex(d => String(d.id) === act) + 1;
-    aaToast(`You're in the middle of Day ${n}. Finish it first. To end it early, tap ⋯ on its bar, then Stop here.`,
+    aaToast(`You're in the middle of Day ${n}. Finish it first. ${endItTail(act)}`,
       { kicker: 'One session at a time', action: `Back to Day ${n}`, run: () => openDayView(act) });
     return;
   }
   const wsA = wsActive();
   if (wsA) {   // a Library session under way holds the one place too (stage 6's Start)
-    aaToast(`You're in the middle of ${wsA.title || 'a workout'}. Finish it first. To end it early, tap ⋯ on its bar, then Stop here.`,
+    aaToast(`You're in the middle of ${wsA.title || 'a workout'}. Finish it first. ${endItTail('ws', true)}`,
       { kicker: 'One session at a time', action: 'Back to it', run: () => openWorkout(wsA.file) });
     return;
   }
@@ -13691,7 +13818,7 @@ function renderHome() {
       </button>
       <div class="complete-rate-slot" id="rate-slot-${day.id}"></div>
       <div class="complete-actions">
-        <button class="send-session-btn" hidden onclick="sendReport('${day.id}')">Send the update to your coach</button>
+        <button class="send-session-btn" hidden onclick="recordSessionToCloud('${day.id}'); sendReport('${day.id}')">Send the update to your coach</button>
       </div>
     </div>`;
     html += `</div>`;
@@ -14986,7 +15113,7 @@ function ckThread() {
   try { n = cyc ? weekNoteNow(cyc) : null; } catch (e) { n = null; }
   if (n && start && w) {
     const at = new Date(start.getFullYear(), start.getMonth(), start.getDate() + (w.wk - 1) * 7);
-    out.push({ k: 'wn', key: 'wn:' + idx + '|' + n.wk + '|' + inboxHash(n.text), at, n, last: weekNoteLast(cyc, n) });
+    out.push({ k: 'wn', key: wnCkKey(n), at, n, last: weekNoteLast(cyc, n) });
   }
   const lines = (typeof MOM_T !== 'undefined' && MOM_T && MOM_T.my && Array.isArray(MOM_T.my.notes)) ? MOM_T.my.notes : [];
   lines.filter(x => x && x.line && ckDate(x.day)).forEach(x => {
@@ -15057,6 +15184,7 @@ function ckSeenAll() {
   const rec = ckRec() || { seen: [], open: [] };
   rec.seen = ckKeys();
   ckPut(rec);
+  wnReadFromCoach();   // X-7: the same note is read on Home
   paintCoachDot();
 }
 // The clay dot on the Coach tab while something of Amir's is new to this phone; it clears when the tab is opened (goTo()).
@@ -15241,7 +15369,7 @@ const CEILING_HELP = `
 
 const APP_GUIDE = [
   { icon: 'compass', key: 'around', title: 'Getting around',
-    body: `<p>Everything lives under the tabs along the bottom:</p><ul><li><strong>Home</strong> is your week. Next up comes first: tap the play button to open it. Under it is your week in one line, like 2 of 4 this week and 4 weeks in a row, with a bar that fills as you train. If I wrote you a note for the week, it sits there as a small black bubble. Tap Got it when you have read it. Then come the other days (tap one to open it) and your habits, three to a row. Tap the + on a habit to add one. Tap the habit itself to see what counts.</li><li><strong>Progress</strong> is how it is going. At the top is the aim of this cycle, with three small numbers under it. Then the road: every cycle is a stop, and the one you are on comes first. Tap its card to open it. After that come your numbers, Getting stronger, and a few quiet rows for personal records, body weight and achievements. Each one opens its own page.</li><li><strong>Library</strong> is extra, apart from your programme. It has three tabs: Workouts, Reads and Exercises. A search box at the top finds what you want. Workouts sit in big picture tiles, one to a row. Open a workout to see what it is for, its minutes, its level and its kit. A workout you pick yourself never changes your week's plan. Two moments bring one to you: after a check-in that says you are sore, the finished session offers a day-after workout, and once every session of the week is done, Home offers a short extra. Each goes once you have opened it.</li><!--crew--><li><strong>Coach</strong> is where I talk to you: my notes in one thread, the playbook, and a black Reply on WhatsApp button at the bottom.</li></ul><p>The <strong>tray</strong> beside your initials is your <strong>Inbox</strong>. It lists what happened to you in the last 7 days, like a cheer, a reply or a like, and the notes and cycles I send you. A number on it means something is new. Tap a line to go there.</p><p><strong>Your initials</strong>, top right, open your account, in three groups. The app: language, theme, reminders and installing. <!--profile-->Help: this guide and the privacy notice. <strong>Sign out</strong> sits apart at the bottom and takes a second tap. A word with a dotted line under it, like <strong>How hard?</strong> or <strong>tempo</strong>, opens its part of this guide too.</p><p><strong>During a session</strong> the tabs hide so the workout has the screen. The black bar at the bottom is the clock, <strong>Pause</strong> and <strong>⋯</strong> (One set at a time, Ask Amir, Stop here and Reset are in there). The line along it fills as your sets get done. In a week where my note sets a limit, a row under the clock keeps that limit in view, like <strong>Max RPE 7 · 1 set fewer</strong>. That week an RPE you log over the limit turns orange. <strong>← Home</strong> takes you back, and the clock keeps running.</p><p><strong>Closing things</strong>: <strong>←</strong> at the top left takes a screen back, <strong>✕</strong> at the top right closes a video, and a sheet that slides up from the bottom closes with a swipe down, a tap above it, or <strong>Close</strong> at its top right. Your phone's Back button closes whatever is on top.</p>` },
+    body: `<p>Everything lives under the tabs along the bottom:</p><ul><li><strong>Home</strong> is your week. Next up comes first: tap the play button to open it. Under it is your week in one line, like 2 of 4 this week and 4 weeks in a row, with a bar that fills as you train. If I wrote you a note for the week, it sits there as a small black bubble. Tap Got it when you have read it. Then come the other days (tap one to open it) and your habits, three to a row. Tap the + on a habit to add one. Tap the habit itself to see what counts.</li><li><strong>Progress</strong> is how it is going. It has two pages. Results opens first: this cycle and its week, the month's job when I set one, Getting stronger, your weeks in a row, then rows for personal records, body weight and achievements. Each row opens its own page. Your plan has your past cycles and the road: every cycle is a stop. Tap a stop to open it.</li><li><strong>Library</strong> is extra, apart from your programme. It has three tabs: Workouts, Reads and Exercises. A search box at the top finds what you want. Workouts sit in big picture tiles, one to a row. Open a workout to see what it is for, its minutes, its level and its kit. A workout you pick yourself never changes your week's plan. Two moments bring one to you: after a check-in that says you are sore, the finished session offers a day-after workout, and once every session of the week is done, Home offers a short extra. Each goes once you have opened it.</li><!--crew--><li><strong>Coach</strong> is where I talk to you: my notes in one thread, the playbook, and a black Reply on WhatsApp button at the bottom.</li></ul><p>The <strong>tray</strong> beside your initials is your <strong>Inbox</strong>. It lists what happened to you in the last 7 days, like a cheer, a reply or a like, and the notes and cycles I send you. A number on it means something is new. Tap a line to go there.</p><p><strong>Your initials</strong>, top right, open your account, in three groups. The app: language, theme, reminders and installing. <!--profile-->Help: this guide and the privacy notice. <strong>Sign out</strong> sits apart at the bottom and takes a second tap. A word with a dotted line under it, like <strong>How hard?</strong> or <strong>tempo</strong>, opens its part of this guide too.</p><p><strong>During a session</strong> the tabs hide so the workout has the screen. The black bar at the bottom is the clock, <strong>Pause</strong> and <strong>⋯</strong> (One set at a time, Ask Amir, Stop here and Reset are in there). The line along it fills as your sets get done. In a week where my note sets a limit, a row under the clock keeps that limit in view, like <strong>Max RPE 7 · 1 set fewer</strong>. That week an RPE you log over the limit turns orange. <strong>← Home</strong> takes you back, and the clock keeps running.</p><p><strong>Closing things</strong>: <strong>←</strong> at the top left takes a screen back, <strong>✕</strong> at the top right closes a video, and a sheet that slides up from the bottom closes with a swipe down, a tap above it, or <strong>Close</strong> at its top right. Your phone's Back button closes whatever is on top.</p>` },
   { icon: 'book', key: 'course', title: 'Your course', when: () => courseEdition(),   // course move, step 4: only the course edition has a start page
     body: `<p>Your course has a start page: what it is, the safety questions, who it is for and how to use it.</p><p>You can open it from Your course in your settings, from the button below, or from If something feels wrong at the top of every session.</p><p><button type="button" class="cs-link" onclick="event.stopPropagation(); openStartPage()">Open the start page</button></p>` },
   { icon: 'sun', key: 'serve', title: 'First Serve: your first week', when: () => firstServeWanted(),
@@ -15271,7 +15399,7 @@ const APP_GUIDE = [
   { icon: 'moon', key: 'recovery', title: 'After a session: tonight and tomorrow',
     body: `<p>On the day you finish a session, under the green card, I write you two or three lines called <strong>Tonight and tomorrow</strong>: what to eat, when to sleep, what tomorrow may feel like, and when your next hard day fits. A big session gets different words from an easy one.</p><p>Under them there may be one session from the Library that fits where the work landed, and one article. Sore at the check-in? It's still The Morning After.</p><p>Sleep and food do the repairing. The sessions help you move and feel better.</p>` },
   { icon: 'steps', key: 'career', title: 'Career: your level',
-    body: `<p>Your level is on the Achievements row on Progress. The weeks you have held in a row are on Home, under Next up. Your level counts everything you do with me: every session you finish, your daily habits and the weeks you hold. It never goes back to zero.</p><p>When a session is ready to finish, its card says what it earns. Logging every set and answering the check-in first add to it, and so does a week you hold. After <strong>Done</strong>, the green card shows what the session added and your level. It says <strong>adding it up</strong> until my side has it.</p><p>On Progress, <strong>Results</strong> shows this cycle, your weeks in a row, your personal records and your achievements. Reach a mark and it opens full screen.</p><p><strong>Achievements</strong> is the last row of Results, with your level. Open it and you see your cabinet. Every achievement is an emblem. In colour, you have won it. In grey, you have not, and it says what is left. <strong>Latest</strong> comes first, and <strong>New</strong> sits on what you have not seen yet. A small dot on <strong>Progress</strong> says there is something new in there. The chips under <strong>All achievements</strong> show only what you have won, or what is left, or one kind: consistency, commitment, progress or resilience. Tap an emblem to see what it asks for and how far along you are. Every ten levels you win a new level medal. When a session leaves you one step short of an achievement, its card tells you.</p><p>When I set you a job for the month, it sits at the top of Progress, in the aim of this cycle. It is something to do, not a target for your training — I tick it off when you have done it. <strong>Achievements</strong> is the last row of <strong>Results</strong>, with your level. Tap it to open your cabinet. The short notes I send you are on the <strong>Coach</strong> tab, under <strong>Notes from Amir</strong>. A new one shows on Home until you open it.</p>` },
+    body: `<p>Your level is on the Achievements row on Progress. The weeks you have held in a row are on Home, under Next up. Your level counts everything you do with me: every session you finish, your daily habits and the weeks you hold. It never goes back to zero.</p><p>When a session is ready to finish, its card says what it earns. Logging every set and answering the check-in first add to it, and so does a week you hold. After <strong>Done</strong>, the green card shows what the session added and your level. It says <strong>adding it up</strong> until my side has it.</p><p>On Progress, <strong>Results</strong> shows this cycle, your weeks in a row, your personal records and your achievements. Reach a mark and it opens full screen.</p><p><strong>Achievements</strong> is the last row of Results, with your level. Open it and you see your cabinet. Every achievement is an emblem. In colour, you have won it. In grey, you have not, and it says what is left. <strong>Latest</strong> comes first, and <strong>New</strong> sits on what you have not seen yet. A small dot on <strong>Progress</strong> says there is something new in there. The chips under <strong>All achievements</strong> show only what you have won, or what is left, or one kind: consistency, commitment, progress or resilience. Tap an emblem to see what it asks for and how far along you are. Every ten levels you win a new level medal. When a session leaves you one step short of an achievement, its card tells you.</p><p>When I set you a job for the month, it sits on the This cycle card, at the top of Results on Progress. It is something to do, not a target for your training — I tick it off when you have done it.</p><p>The short notes I send you are on the <strong>Coach</strong> tab. A new one shows on Home until you open it.</p>` },
   { icon: 'check-circle', key: 'hold', title: 'Hold Serve: weeks in a row you trained',
     body: `<p>A week is <strong>held</strong> when you finish every session in it. Stopping a session early still counts. Workouts you pick yourself don't.</p><p>Hold weeks in a row and the weeks in a row on Home go up. The line beside it says how many sessions are left this week. Miss a week and it starts again from the next week you hold. The time between cycles never counts against you.</p><p>The weeks are your plan's own weeks, the same ones <strong>This Week</strong> counts. The number is worked out on my side, so after a week ends it can take until your next session to update.</p>` },
   { icon: 'court', key: 'weeks', title: 'Your weeks and your own activity',   // 2026-11-21: Five Weeks (#122) and Court Log (#123), told in the guide by the What's new rule
@@ -15942,7 +16070,7 @@ window.habBump = habBump;
 function habSaveNum(id) {
   const el = document.getElementById('hab-num-' + id);
   if (!el) return;
-  const n = parseFloat(normDigits(el.value).replace(',', '.'));
+  const n = habParseNum(el.value, window.AAHabits && window.AAHabits.byId(id));   // N-3: the same reading as the typed number
   _habEdit = null;
   if (isFinite(n)) habSetVal(id, n); else paintTodayCard();
 }
@@ -15968,14 +16096,29 @@ function habTypeOpen(id) {
   const el = document.getElementById('hab-type-' + id);
   if (el) { el.focus(); el.select(); }
 }
+// logic audit N-3 (2026-12-10): "4,500" and "4.500" are four thousand five hundred on a German, Turkish, Italian or Spanish phone (the dot is the group mark there), and "4,5" is four and
+// a half. It turned "4.500" into 4.5 steps. What a number box holds, as a number: Persian and Arabic digits and marks folded first (foldDigits(), then the Arabic comma and decimal mark).
+// A habit that takes whole numbers (steps, minutes, glasses): a comma or dot followed by exactly three digits, groups or not, is a group mark and goes ("4.500", "1,234,567", "1.234.567"); any other single
+// comma or dot is a decimal mark. A habit that takes decimals (sleep in half hours): the one mark is the decimal point, whichever it is, and a group mark is never read as one.
+function habParseNum(v, h) {
+  let s = foldDigits(String(v == null ? '' : v)).replace(/[\u066B\u060C]/g, ',').replace(/\u066C/g, ',').replace(/[\s\u00A0\u202F'\u2019]/g, '').trim();
+  if (s === '') return NaN;
+  const whole = !(h && Number(h.step || 1) % 1);
+  if (whole && /^\d{1,3}([.,]\d{3})+$/.test(s)) s = s.replace(/[.,]/g, '');
+  else if (/^\d+[.,]\d+$/.test(s)) s = s.replace(',', '.');
+  else if (/^\d*[.,]\d+$/.test(s)) s = s.replace(',', '.');
+  else if (/^\d+$/.test(s)) { /* plain digits */ }
+  else if (/^\d{1,3}([.,]\d{3})+[.,]\d+$/.test(s)) { const m = /^(.*)[.,](\d+)$/.exec(s); s = m[1].replace(/[.,]/g, '') + '.' + m[2]; }   // "1.234,5"
+  else return NaN;
+  return Number(s);
+}
+window.habParseNum = habParseNum;
 function habTypeSave(id) {
   if (_habTyping !== id) return;                 // Escape or a save already closed it: the blur that follows is only the box going away
   const el = document.getElementById('hab-type-' + id);
   _habTyping = null;
-  const raw = el ? normDigits(String(el.value).replace(/،/g, ',')).trim() : '';
   const h = window.AAHabits.byId(id);
-  const txt = (h && Number(h.step || 1) % 1) ? raw.replace(',', '.') : raw.replace(/[,\s]/g, '');
-  const n = txt === '' ? NaN : Number(txt);
+  const n = el ? habParseNum(el.value, h) : NaN;
   if (isFinite(n) && n >= 0) habSetVal(id, n); else paintTodayCard();
 }
 function habTypeKey(ev, id) {
@@ -17428,6 +17571,7 @@ function maybeRewardMoment(reason, day) {
     const raw = rwEarnRaw(day), was = new Set(raw && Array.isArray(raw.snap) ? raw.snap : []);
     const own = new Set(ownedIds(p));
     list = list.filter(m => !was.has(m.award_id) && own.has(m.award_id));
+    if (_rwOpened) list = [];   // C-7 (logic audit, 2026-12-10): a moment already opened in this run, so this one waits for the next open (D7)
   } else if (_rwOpened || document.body.classList.contains('session-on')) list = [];
   list.sort((a, b) => (rwSizeRank(b.size)) - (rwSizeRank(a.size)) || String(b.day || '').localeCompare(String(a.day || '')));
   _momentQ = list;
@@ -17558,7 +17702,13 @@ function paintCareerEarn(day) {
     const raw = careerOnT() ? JSON.parse(localStorage.getItem(ATHLETE_ID + '_earn_d' + day) || 'null') : null;
     if (raw) {
       const p = CAREER_T.p, fresh = !!raw.saved && (CAREER_T.at || 0) > raw.saved;
-      const gained = fresh ? Math.max(0, (Number(p.career && p.career.xp) || 0) - raw.before) : raw.xp;
+      // C-1 (logic audit, 2026-12-10): the server's number is read ONCE, at the first answer after the session reached it, and kept. Read every time,
+      // it went on growing all day as habits were logged, and the finished card credited them to the session.
+      let gained = raw.xp;
+      if (fresh) {
+        if (typeof raw.got !== 'number') { raw.got = Math.max(0, (Number(p.career && p.career.xp) || 0) - raw.before); try { _lsRawSet(ATHLETE_ID + '_earn_d' + day, JSON.stringify(raw)); } catch (x) { /* kept for this visit */ } }
+        gained = raw.got;
+      }
       const L = careerLevelOf((fresh ? 0 : raw.xp) + (Number(p.career && p.career.xp) || 0), p.rules);
       // A level the session took them up: its own card, offered here and nowhere else (the level is on Progress, not a moment).
       const was = fresh && raw.before > 0 ? careerLevelOf(raw.before, p.rules).level : L.level;
@@ -17822,9 +17972,9 @@ function goalSessionDates() {
   return Array.from(seen).map(k => k.split('|')[0]);
 }
 // What the month's goal measures, from its words, and how far the month is (TWIN of coach.html goalCountC(); scripts/check_twins.js runs both).
-// "N sessions a week" counts the month's weeks (Monday to Sunday, every week that touches the month) that hold N finished sessions on any days (SES-17: players pick
-// their days). "N sessions this month" counts the sessions in the month. A goal with any other measure has none: null, and the card draws no ring.
-function goalCount(line, month, dates) {
+// "N sessions a week" counts the month's weeks (from the cycle's start day, `start`; Monday to Sunday with none; every week that touches the month) that hold N
+// finished sessions on any days (SES-17: players pick their days). "N sessions this month" counts the sessions in the month. A goal with any other measure has none: null, and the card draws no ring.
+function goalCount(line, month, dates, start) {
   // A goal Amir writes in words ("Four sessions a week") counts the same as one in digits.
   const WN = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, fifteen: 15, twenty: 20 };
   const s = String(line || '').toLowerCase().replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty)\b/g, w => String(WN[w])), mm = /^(\d{4})-(\d{2})/.exec(String(month || ''));
@@ -17834,12 +17984,16 @@ function goalCount(line, month, dates) {
   const key = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   let m = /(\d+)\s*(?:finished\s+|full\s+)?(?:sessions?|workouts?)\b[^.;]*?\b(?:a|per|each|every)\s+week\b/.exec(s);
   if (m && +m[1] > 0) {
-    const need = +m[1], last = new Date(y, mo + 1, 0), w = new Date(y, mo, 1);
-    w.setDate(w.getDate() - ((w.getDay() + 6) % 7));
+    // The weeks start on the cycle's start day (logic audit C-4, Amir 2026-12-10: "yes ofcourse"), as Home's week, the held week and the server count
+    // them; with no start date, Monday. Counted in calendar days (day 0 = 1 Jan 1970, a Thursday; day 4 a Monday), never in hours.
+    const dn = k => { const p = k.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5; };
+    const ymd = n => { const d = new Date(n * 864e5); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); };
+    const first = Date.UTC(y, mo, 1) / 864e5, last = Date.UTC(y, mo + 1, 0) / 864e5;
+    const a = /^\d{4}-\d{2}-\d{2}/.test(String(start || '')) ? dn(String(start).slice(0, 10)) : 4;
+    const need = +m[1];
     let have = 0, weeks = 0;
-    for (; w <= last; w.setDate(w.getDate() + 7)) {
-      const e = new Date(w); e.setDate(e.getDate() + 6);
-      const from = key(w), to = key(e);
+    for (let w = first - (((first - a) % 7) + 7) % 7; w <= last; w += 7) {
+      const from = ymd(w), to = ymd(w + 6);
       weeks++;
       if (dl.filter(d => d >= from && d <= to).length >= need) have++;
     }
@@ -17895,7 +18049,7 @@ function goalHeadHTML() {
   if (!cc) return '';
   const w = cycleWeekInfo(cc), name = cc.name || ('Cycle ' + (idx + 1));
   const chip = w && w.after ? 'Cycle ' + (idx + 1) + ' finished' : 'This cycle · ' + name;
-  const when = !w ? '' : w.after ? '' : w.before ? (cc.startDate ? 'Starts ' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(String(cc.startDate).slice(0, 10) + 'T00:00:00').getDay()] + ' ' + cycDate(cc.startDate) : '') : 'Week ' + w.n + ' of ' + w.total;
+  const when = !w ? '' : w.after ? '' : w.before ? cycleStartsText(cc) : 'Week ' + w.n + (w.base ? '' : ' of ' + w.total);   // H-9: a baseline cycle (Week 0) has no 'of'
   return `<div class="gl-head"><span class="gl-cy">${esc(chip)}</span>${when ? `<small>${esc(when)}</small>` : ''}</div>`;
 }
 // The month's goal first, big, with its ring, then three tiles (Amir, round 16: "b b b"); with no goal set, the cycle's first aim takes its place; a goal ticked
@@ -17918,7 +18072,7 @@ function goalCardHTML() {
   const tiles = goalTilesHTML(!!head);
   const wsh = winShareBtn();
   if (!cur && !aim) return h + (head || tiles ? `<div class="gl-card gl-bare${wsh ? ' has-sh' : ''}">${wsh ? `<span class="sh-corner">${wsh}</span>` : ''}${head}${tiles}</div>` : '');
-  const text = cur ? cur.line : aim, n = cur ? goalCount(cur.line, cur.month, dates) : null;
+  const text = cur ? cur.line : aim, n = cur ? goalCount(cur.line, cur.month, dates, cc && cc.startDate) : null;
   const done = !!(cur && cur.done_at);
   const gsh = (done && !window.IS_PREVIEW ? shareIcBtn(`shareGoal('${esc(String(cur.month).slice(0, 10))}')`, 'Share your goal') : '') + wsh;
   // The month's goal from Amir keeps its chip, his face and its ring, under the tiles; with none, the cycle's aim is one grey line.
@@ -18234,7 +18388,10 @@ function cabUnseen(items, mark) {
   if (!seen) {
     if (!(MOM_T && MOM_T.aw)) return [];   // the marks' days have not come yet: a baseline taken now would call every mark new later
     seen = {};
-    won.forEach(c => { if (!c.v11) seen[c.key] = 1; });
+    // C-6 (logic audit, 2026-12-10): a rulebook-11 win is new only if the server gave it in the last 14 days (its award day, it.day: a back-fill is given
+    // today for something done long ago, done_on). A phone set up months later showed every one of them as new.
+    const recent = c => { const n = cycleDayNo(String((c.it && c.it.day) || c.day || '')); return !isNaN(n) && todayDayNo() - n <= 14; };
+    won.forEach(c => { if (!c.v11 || !recent(c)) seen[c.key] = 1; });
     put = true;
   }
   const un = won.filter(c => !seen[c.key]);
@@ -23563,11 +23720,20 @@ window.pushTurnOnHere = pushTurnOnHere;
 // to put a one-chance decision to somebody).
 // `again` is for an ask the athlete made by tapping (First Serve's step): their own tap puts the line on screen every time, and the box still opens only
 // inside the button's click. The two automatic moments (the install, the join) pass nothing and are asked once per phone.
+// logic audit X-9 (2026-12-10): the one chance must follow a tap meant for it. (1) Never over a session: the session screen, Guided, the rest clock all have buttons under a thumb, so the line waits
+// (and is not marked asked, so the next moment still asks). (2) Its button is dead for the first second, so the tap that raised the line (Yes to the crew, a tap on a step) or a tap meant for
+// the control under it cannot land on "Turn them on" and open the phone's box.
+function pushSessionBusy() {
+  try { return document.body.classList.contains('session-on') || !!document.querySelector('#stepOverlay.visible, #timerOverlay.visible'); } catch (e) { return false; }
+}
 function pushAsk(why, line, again) {
   if (!pushWorthAsking() || (!again && pushAsked(why))) return false;
+  if (pushSessionBusy()) return false;
   pushAskMark(why);
   aaToast(line, { kicker: 'Your phone', action: 'Turn them on', dismiss: 'Not now', ms: 0,
                   run: () => pushTurnOnHere() });
+  const go = document.querySelector('#aaToast .aa-toast-go');
+  if (go) { go.disabled = true; setTimeout(() => { go.disabled = false; }, 1000); }
   return true;
 }
 
@@ -23576,8 +23742,9 @@ function pushAsk(why, line, again) {
 // rather than interrupting someone who has already started doing something.
 function pushAskOnInstall() {
   if (!_isStandalone() || pushAsked('install')) return;
-  let left = 24;
+  let left = 24, busy = 0;
   const tick = () => {
+    if (pushWorthAsking() && pushSessionBusy() && ++busy < 720) { setTimeout(tick, 500); return; }   // logic audit X-9: a session under way is waited out (up to 6 minutes), never interrupted
     if (!pushWorthAsking()) { if (--left > 0) setTimeout(tick, 500); return; }
     pushAsk('install', 'Reminders for your training and your habits, and the crew when something happens.');
   };
@@ -23929,7 +24096,7 @@ async function crewTellMoment(btn) {
   const was = btn.textContent;
   btn.textContent = 'Telling the crew…';
   let r = null;
-  try { const sb = await _sbReady(); r = sb && await _withTimeout(sb.rpc('crew_post', { p_body: line, p_photo: null, p_w: null, p_h: null, p_kind: 'post', p_session: null }), 20000); }
+  try { const sb = await _sbReady(); r = sb && await _withTimeout(sb.rpc('crew_post', { p_body: line, p_photo: null, p_w: null, p_h: null, p_kind: 'post', p_session: null, p_key: btn.dataset.key || (btn.dataset.key = crewNewKey()) }), 20000); }
   catch (e) { r = null; }
   if (!r || _noAnswer(r) || r.error || !r.data) {
     btn.textContent = was; btn.disabled = false;
@@ -25952,7 +26119,8 @@ window.setLibPane = setLibPane;
 (function () {
   const q = document.getElementById('lib-q');
   if (!q) return;
-  q.addEventListener('input', () => { if (_libPane === 'exercises') renderExerciseLibrary(); else if (_libPane === 'playbook') renderPlaybook(); else renderSessionsWorld(); });
+  q.addEventListener('input', () => { if (/[\u0600-\u06FF]/.test(q.value)) xlNeedFaWords();   // L-9: an English phone loads the Farsi words once, for a Farsi search
+    if (_libPane === 'exercises') renderExerciseLibrary(); else if (_libPane === 'playbook') renderPlaybook(); else renderSessionsWorld(); });
 })();
 // A tablist moves with the arrow keys, Home and End.
 (function () {
@@ -26076,6 +26244,29 @@ function libCatLook(id) { return LIB_CAT[id] || { kind: 'str', obj: 'sparkle', s
 const LIB_SAVED = '_saved';   // the Saved row's id where a category's goes (openLibCat())
 // What is typed in the search box, folded like the Exercises' search (accents, Arabic letters, digits): '' when nothing is.
 function libQuery() { const q = document.getElementById('lib-q'); return q ? xlFold(q.value).trim() : ''; }
+// Logic audit L-9 (2026-12-10): what search reads for a workout or a read. The words as shown (a Farsi phone has the Farsi copy in the manifest), their Farsi
+// where the app has it (xlFaOf), the English title (from the Library's own rows) and, for a workout, the names of the exercises inside it, circuits too.
+// Built once per item and kept (a WeakMap), so typing stays fast.
+const _libHay = new WeakMap();
+let _libEn = null;   // id -> English title, from the rows get_library() sent
+function libEnTitle(it) {
+  if (!_libEn) { _libEn = {}; ['workout', 'article'].forEach(k => ((_libRaw && _libRaw[k]) || []).forEach(c => (c.items || []).forEach(x => { if (x && x.id) _libEn[x.id] = x.title || ''; }))); }
+  return (it && _libEn[it.id]) || '';
+}
+function libHay(it, shelf, withEx) {
+  if (!it) return '';
+  const hit = _libHay.get(it);
+  if (hit && hit.ex === !!withEx) return hit.h;
+  const A = window.AAI18N, parts = [it.title, libEnTitle(it), it.focusTag, it.equipment, (it.kit || []).join(' '), it.level, it.format, shelf, libPlain(it)];
+  if (withEx) ((it.blocks) || []).forEach(b => (b.exercises || []).forEach(ex => {
+    if (ex && ex.name) parts.push(ex.name, A && A.nameOf ? A.nameOf(ex.name) : '');
+    ((ex && ex.items) || []).forEach(x => { if (x && x.name) parts.push(x.name, A && A.nameOf ? A.nameOf(x.name) : ''); });
+  }));
+  const base = parts.filter(x => x != null && x !== '').map(String);
+  const h = xlFold(base.concat(base.map(xlFaOf).filter(Boolean)).join(' '));
+  if ((A && A.fa) || _xlFaDict) _libHay.set(it, { ex: !!withEx, h });   // an English phone keeps none until the Farsi words are in
+  return h;
+}
 // Every workout an athlete can see, in the shelves' order. (A workout with `hidden: true` never reaches the manifest: _loadLibManifests() keeps it in
 // _libItems only, so a link that was shared still opens it.)
 function libAllWorkouts() {
@@ -26162,7 +26353,7 @@ async function renderSessionsWorld() {
   if (q) {
     // Typing: the workouts that match, as the category page's cards. Every word must match, in the name, what it is for, the kit, the level or the shelf.
     const words = q.split(/\s+/).filter(Boolean);
-    const hit = all.filter(x => { const h = xlFold([x.w.title, x.w.focusTag, x.w.equipment, (x.w.kit || []).join(' '), x.w.level, x.w.format, x.cat.title].join(' ')); return words.every(t => h.indexOf(t) >= 0); });
+    const hit = all.filter(x => { const h = libHay(x.w, x.cat.title, true); return words.every(t => h.indexOf(t) >= 0); });
     scroll.innerHTML = hit.length ? hit.map(x => libWorkoutCard(x.w)).join('') : `<div class="xl-empty">Nothing matches “${esc(raw.value.trim())}”. Try another word.</div>`;
     return;
   }
@@ -26649,7 +26840,7 @@ async function renderPlaybook() {
     // Typing: the reads that match, as plain rows. Every word must match, in the title, its plain line or its shelf.
     _pbSearching = true;
     const words = q.split(/\s+/).filter(Boolean), hit = [];
-    cats.forEach(c => c.articles.forEach(a => { const h = xlFold([a.title, libPlain(a), c.title].join(' ')); if (words.every(t => h.indexOf(t) >= 0)) hit.push(a); }));
+    cats.forEach(c => c.articles.forEach(a => { const h = libHay(a, c.title, false); if (words.every(t => h.indexOf(t) >= 0)) hit.push(a); }));
     host.innerHTML = hit.length ? `<div class="pb-list">${hit.map(rowOf).join('')}</div>` : `<div class="pb-empty">Nothing matches “${esc(document.getElementById('lib-q').value.trim())}”. Try another word.</div>`;
     return;
   }
@@ -26682,7 +26873,14 @@ async function renderPlaybook() {
 function arSentence(s) { return String(s).replace(/(\s)([A-Z])([a-z]+)/g, (m, sp, a, rest) => sp + a.toLowerCase() + rest); }
 async function openArticle(file, opts) {
   if (!file) return;
-  const lesson = opts && opts.lesson && typeof opts.lesson === 'object' ? opts.lesson : null;   // a course lesson (openLesson()): the reader's lesson mode
+  let lesson = opts && opts.lesson && typeof opts.lesson === 'object' ? opts.lesson : null;   // a course lesson (openLesson()): the reader's lesson mode
+  // logic audit L-8 (2026-12-10): the same item opened another way (search, Reads, a link) is the same lesson: read to the end, it is ticked too.
+  if (!lesson && learnOf()) {
+    try {
+      const plan = lessonsPlan(), les = plan && plan.list.find(l => l.key === file);
+      if (les && !les.locked) { const g = plan.groups.find(x => x.lessons.indexOf(les) >= 0); lesson = { n: les.n, total: plan.total, group: g ? g.title : '' }; }
+    } catch (e) { /* not a lesson here: opens as an article */ }
+  }
   if (_lzObs) { try { _lzObs.disconnect(); } catch (e) {} _lzObs = null; }
   _lzCur = null;
   const body  = document.getElementById('ar-body');
@@ -26777,7 +26975,7 @@ function renderArticleBlocks(blocks) {
         </figure>`;
       case 'workout':
         // A session inside an article is a door row (Home's .hrow look).
-        return `<button type="button" class="hrow ar-workout-card" data-file="${esc(b.file || '')}" onclick="openWorkout(this.dataset.file)">
+        return `<button type="button" class="hrow ar-workout-card" data-file="${esc(b.file || '')}" onclick="openWorkoutFromRead(this.dataset.file)">
           <span class="hrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg></span>
           <span class="hrow-b"><span class="hrow-l">Session</span><span class="hrow-v">${esc(b.label || b.id || 'Workout')}${b.meta ? `<small>${esc(b.meta)}</small>` : ''}</span></span>
           <span class="hrow-a" aria-hidden="true">›</span></button>`;
@@ -26786,6 +26984,21 @@ function renderArticleBlocks(blocks) {
     }
   }).join('');
 }
+
+// logic audit L-6 (2026-12-10): a session door inside an article names the static file ('workouts/<shelf>/<id>.json'), which is the English copy. Open the Library's
+// own item (Farsi on a Farsi phone, the same view the shelf opens) when it is there; the file only when the Library has no such session.
+async function openWorkoutFromRead(file) {
+  try {
+    await ensureLibManifests();
+    const raw = String(file || '').trim().replace(/^\/+/, '').replace(/\.json$/i, '');
+    const bare = raw.replace(/^workouts\//, ''), id = bare.split('/').pop();
+    let key = [file, raw, bare, 'workouts/' + bare].find(k => k && _libItems[k]) || '';
+    if (!key) for (const c of ((_trainManifest && _trainManifest.categories) || [])) { const hit = (c.workouts || []).find(w => w.id === id); if (hit && hit.file) { key = hit.file; break; } }
+    if (key) return openWorkout(key);
+  } catch (e) { /* the file copy below */ }
+  return openWorkout(file);
+}
+window.openWorkoutFromRead = openWorkoutFromRead;
 
 // ?article= deep-link: resolves an article id through the published Library, then opens it.
 async function openArticleDeepLink(idOrPath) {
@@ -27187,12 +27400,12 @@ function wsStart() {
     const act = DATA ? activeDayId() : null, other = wsActive();
     if (act) {
       const n = ((DATA.workouts && DATA.workouts.days) || []).findIndex(d => String(d.id) === act) + 1;
-      aaToast(`You're in the middle of Day ${n}. Finish it first. To end it early, tap ⋯ on its bar, then Stop here.`,
+      aaToast(`You're in the middle of Day ${n}. Finish it first. ${endItTail(act)}`,
         { kicker: 'One session at a time', action: `Back to Day ${n}`, run: () => { goTo('home'); openDayView(act); } });
       return;
     }
     if (other && other.id !== _wsCurrent.id) {
-      aaToast(`You're in the middle of ${other.title || 'another workout'}. Finish it first. To end it early, tap ⋯ on its bar, then Stop here.`,
+      aaToast(`You're in the middle of ${other.title || 'another workout'}. Finish it first. ${endItTail('ws', true)}`,
         { kicker: 'One session at a time', action: 'Back to it', run: () => openWorkout(other.file) });
       return;
     }
@@ -27243,7 +27456,7 @@ async function wsBoot() {
     setTimeout(() => {
       const act = document.querySelector('.screen.active');
       if (act && act.id === 'screen-home' && wsActive())
-        aaToast(`Your ${p.title || 'workout'} is still open.`, { kicker: 'Library', action: 'Open', run: () => openWorkout(p.file) });
+        aaToast(`Your ${p.title || 'workout'} is still open.`, { kicker: 'Library', action: 'Open', run: () => openWorkout(p.file) });   // L-3: openWorkout() waits for the Library
     }, 2600);
     return;
   }
@@ -27290,6 +27503,8 @@ async function openWorkout(file) {
   // Served from the cache get_library() filled, so opening a workout costs nothing.
   // The fetch is only the fallback for a library still coming from files.
   let wk = _libItems[file] || null;
+  // logic audit L-3: the key of a Library item is no file path; "Open" on "still open" came before the Library had loaded and failed. Wait for it first.
+  if (!wk) { try { await ensureLibManifests(); } catch (e) { /* the file fallback below */ } wk = _libItems[file] || null; }
   try {
     if (!wk) {
       const res = await fetch(file, { cache: 'no-cache' });
@@ -27533,15 +27748,15 @@ function renderLibraryDone() {
   if (done && _lsqMem && _lsqHas(_wsCurrent.slug)) {
     note.textContent = "Your phone is full, so this isn't saved yet. Keep the app open until you're online, or free some space.";   // B-2
   } else if (done && _lsqHas(_wsCurrent.slug)) {
-    note.textContent = "Saved on your phone. It goes to Amir when you're back online.";
+    note.textContent = courseEdition() ? "Saved on your phone. It saves to your account when you're back online." : "Saved on your phone. It goes to Amir when you're back online.";   // L-7: no coach reads a course buyer's sessions
   } else if (done && window.IS_DEMO) {
     note.textContent = 'Done. Saved on this phone.';   // the free version and the demo send nothing to Amir
   } else if (done) {
-    note.textContent = "Done. I'll see it.";   // the habit tick still happens in markLibraryDone(); this line is Amir's, in his voice (B13)
+    note.textContent = courseEdition() ? 'Done. Saved.' : "Done. I'll see it.";   // L-7 (a course buyer trains on their own). The habit tick still happens in markLibraryDone(); this line is Amir's, in his voice (B13)
   } else {
     note.textContent = label
       ? 'Tap when you finish. It ticks your ' + label + ' habit.'
-      : window.IS_DEMO ? 'Tap when you finish. Saved on this phone.' : 'Tap when you finish. Your coach can see you did it.';
+      : window.IS_DEMO ? 'Tap when you finish. Saved on this phone.' : courseEdition() ? "Tap when you finish. It's saved for you." : 'Tap when you finish. Your coach can see you did it.';
   }
   // An add-on habit this session counts as, which they do not track: offered once it is done, as AA Proof offered it.
   let offer = document.getElementById('ws-track');
@@ -28398,6 +28613,7 @@ function startTimerNow(day) {
   t.acc = 0; t.running = true; t.resumeAt = now; t.finished = false;
   t.sessionStart = now; t.totalPausedMs = 0; t.pausedAt = null; t.sessionEnd = null;
   saveTimer(day, t);
+  if (day !== 'ws') markEarlyStart();   // H-2: a session before the start date starts the cycle early
   renderTimer(day);
   if (day !== 'ws') foldAutoHows(day);
   if (navigator.vibrate) navigator.vibrate(8);
@@ -28540,7 +28756,9 @@ function barPause(day) {
 }
 // ⋯ → One set at a time: this phone's switch, and turned on in a session already under way it opens right now.
 function barGuided(day) {
-  toggleGuidedPref();
+  // logic audit S-7 (2026-12-10): leaving Guided keeps the switch on (closeStepMode() leaves aa_guided alone), so the switch read ON
+  // with Guided closed and the first tap turned it OFF; the second opened it. Switch on and Guided closed: one tap opens it.
+  if (!(guidedPref() && !STEP)) toggleGuidedPref();
   if (guidedPref()) { foldBarMore(document.getElementById('timer-' + day)); openGuided(day); }
 }
 // The bar's Rest: the rest sheet for the card in use (the Rest button's own seconds), or the one already running folded in the bar.
@@ -29646,6 +29864,9 @@ function resetDay(day) {
     const nm = card.querySelector('.item-name').textContent.trim();
     const rounds = parseInt(card.dataset.rounds, 10) || 1;
     if (mine(nm)) for (let r = 1; r <= rounds; r++) localStorage.removeItem(circuitRpeKey(nm, r));
+    // logic audit S-5 (2026-12-10): the round ticks live in the circuit's own set log (saveRoundTicks()) and a Reset left them
+    // standing, so the rounds came back ticked. Cleared like a lift's sets (no day: the finished copy is already gone).
+    if (mine(nm)) { saveSetLogValue(nm, Array.from({ length: rounds }, () => ({ w: '', n: '', r: '', d: false }))); paintRoundTicks(card); }
     card.querySelectorAll('.rpe-row .rpe-btn.selected').forEach(b => b.classList.remove('selected'));
   });
   // Hide RPE row indicator (used by circuits + simple exercises)
@@ -29813,9 +30034,11 @@ function sessionIsStale(stamp) {
   return d.toDateString() !== new Date().toDateString() && (Date.now() - d.getTime()) > SESSION_GRACE_MS;
 }
 function sessionStartedToday(dayId, today) {
-  const t = loadTimer(dayId), r = loadReadiness(dayId);
+  // logic audit S-1 (2026-12-10): only the clock means started. A check-in answered on its own used to count, so answering
+  // Day 2's check-in and then training Day 1 kept the lifts they share ticked on Day 2 (namesHeldBesides, liveExerciseKeys).
+  // The check-in is still saved and shown as answered; a set ticked with no Start is touchedToday()'s.
+  const t = loadTimer(dayId);
   if (t && t.sessionStart && (new Date(t.sessionStart).toDateString() === today || !sessionIsStale(t.sessionStart))) return true;
-  if (r && r.timestamp   && (new Date(r.timestamp).toDateString()   === today || !sessionIsStale(r.timestamp))) return true;
   return false;
 }
 // The date a session is filed under: the LOCAL day it was finished (the finish stamp), or
@@ -30152,6 +30375,7 @@ function initDayWrapup() {
       paintRateFold(dayOf(key));   // the "Your rating" row's line follows the note as it is typed
       // Debounced: refresh the cloud record so a late-added note reaches the coach.
       clearTimeout(_noteT);
+      if (filed(dayOf(key))) recordSessionToCloud(dayOf(key), true);   // logic audit B-7: in the phone's queue at once, the send waits
       _noteT = setTimeout(() => { if (filed(dayOf(key))) recordSessionToCloud(dayOf(key)); refreshPendingReport(dayOf(key)); paintSendStatus(dayOf(key)); }, 1200);
     });
     ta.addEventListener('click', e => e.stopPropagation());
@@ -30215,7 +30439,16 @@ function buildSessionData(day) {
   // sent the record again without its check-in, and a day filed the morning after
   // (fileUnfinished()) lost both.
   const onDay = sessionDateFor(day);
-  const ownStamp = t => { const d = new Date(t); return !isNaN(d) && (ymdLocal(d) === onDay || !sessionIsStale(t)); };
+  // Logic audit B-8 (2026-12-10): a session started before midnight and finished after it is filed under the finish day (onDay), but
+  // its check-in and clock are from the day before, and 6 h later (a rating at breakfast) sessionIsStale() called them leftovers, so the
+  // later save lost the check-in. A stamp from the day before the filing day, up to 12 h before that day began (no real session is longer),
+  // is this session's own too.
+  const ownStamp = t => {
+    const d = new Date(t); if (isNaN(d)) return false;
+    if (ymdLocal(d) === onDay || !sessionIsStale(t)) return true;
+    const f = onDay.split('-').map(Number), dayStart = new Date(f[0], f[1] - 1, f[2]).getTime();
+    return d.getTime() < dayStart && d.getTime() >= dayStart - 12 * 3600000;
+  };
   // Duration is only trustworthy from a timer that belongs to this session
   // (or one legitimately finished, e.g. just past midnight) — a stale timer
   // left running by a never-finished day measures days, not minutes, and
@@ -30287,7 +30520,9 @@ function buildSessionData(day) {
     const k = name.replace(/\s+/g, '_');
     const n = loadSessionNote(name, noteDays);
     if (isCircuit) {
-      const card = Array.from(document.querySelectorAll('.round-group'))
+      // logic audit S-4 (2026-12-10): this day's card of the name. Every day's cards sit on the page, and the first of the name
+      // (any day) gave its rounds and its weight flag to this one.
+      const card = Array.from(document.querySelectorAll(`.round-group[data-day="${day}"]`))
         .find(c => (c.querySelector('.item-name')?.textContent || '').trim() === name);
       const total = parseInt(card?.dataset.rounds, 10) || 1;
       const logWeight = card?.dataset.logWeight === '1';
@@ -30381,7 +30616,9 @@ function buildSessionData(day) {
 // session queue FIRST and leaves it when the server has it (see _replayQueue).
 // Everything up to the first await runs at once: a caller that reloads or clears
 // the day straight after has the record in the queue already.
-async function recordSessionToCloud(day) {
+// `queueOnly` (logic audit B-7, 2026-12-10): put the record in the phone's queue and stop, no call. A rating or a note changed after Done
+// does this at once, so closing the app a second later cannot lose it; the call itself waits for the athlete to stop (resaveFinished()).
+async function recordSessionToCloud(day, queueOnly) {
   // Never in coach preview. Preview runs under Amir's own sign-in and save_session
   // accepts the coach, so Finish, an RPE tap or a note typed while looking around
   // wrote a real session_history row into this athlete's record.
@@ -30420,6 +30657,7 @@ async function recordSessionToCloud(day) {
   } catch (e) { /* no fin: the record goes as it always did */ }
   _noteFinished(day, completedOn);
   const entry = _enqueueSession(base);       // on the phone first: nothing below can lose it
+  if (queueOnly === true) return;            // B-7: waits in the queue; the debounced save (or the next open) sends it
   const sb = _sb();
   if (!sb || !entry) return;                 // no library yet: the queue sends it at the next chance
   if (await _sendSession(sb, entry)) { _dequeueSession(entry); _paintSent(entry); refreshHoldSoon(); }
@@ -30593,6 +30831,7 @@ function saveSetLogValue(exName, log, day) {
 function resaveFinished(day) {
   const T = resaveFinished.t || (resaveFinished.t = {});
   clearTimeout(T[day]);
+  recordSessionToCloud(day, true);   // logic audit B-7: on the phone's queue NOW; only the network call below waits 1.2 s
   T[day] = setTimeout(() => { recordSessionToCloud(day); }, 1200);
 }
 
@@ -32086,7 +32325,10 @@ function pickCardUnit(card, unit, after) {
 
 // Reflect "all sets done?" on the exercise-level check and the day progress.
 function syncExerciseCheck(card, log) {
-  const allDone = log.length > 0 && log.every(s => s.d);
+  // logic audit S-2 (2026-12-10): a card that asks for fewer sets today (the week note's setsDrop, a sore day's halving) is done when
+  // THOSE sets are ticked; counting the written ones left it unfolded for good and never opened the next card (setsAskedOf()).
+  const need = Math.min(log.length, setsAskedOf(card, parseInt(card.dataset.sets, 10) || log.length));
+  const allDone = log.length > 0 && need > 0 && log.slice(0, need).every(s => s.d);
   card.classList.toggle('checked', allDone);
   saveState();
   markTouched(card.dataset.day);
@@ -32121,7 +32363,9 @@ function nudgeUnticked(day) {
 function setAllSetsDone(card, done) {
   const name  = card.querySelector('.item-name').textContent.trim();
   const total = parseInt(card.dataset.sets, 10) || 1;
-  const cur = loadSetLog(logNameOf(card), total, card.dataset.day).map(s => Object.assign({}, s, { n: s.n || '', d: !!done }));
+  // logic audit S-2: "tick every set" ticks the sets asked today, not the ones the week note dropped (untick clears them all).
+  const need = setsAskedOf(card, total);
+  const cur = loadSetLog(logNameOf(card), total, card.dataset.day).map((s, i) => Object.assign({}, s, { n: s.n || '', d: done ? i < need : false }));
   saveSetLogValue(logNameOf(card), cur, card.dataset.day);
   // Reflect on the rendered rows
   // Reflect on the rendered rows — through the set log's own painter, so the live
@@ -34045,6 +34289,22 @@ function parseSummaryLog(summary) {
     : { ex: e.ex, circuit: true, gear: e.gear, items: [], note: e.note });
 }
 
+// B-5 (logic audit, 2026-12-10): a session still waiting in the queue is a session done. It was in no history (the server has not got it) and its finish
+// stamp goes at the midnight sweep, so the next morning it left This week and Next up asked for it again. The server's copy wins where both have it.
+function histWithQueue(rows) {
+  const out = Array.isArray(rows) ? rows.slice() : [];
+  let q = [];
+  try { q = _csqLoad(); } catch (e) { q = []; }
+  const have = new Set(out.map(r => String(r.completed_on || '') + '|' + Number(r.day)));
+  q.forEach(e => {
+    const on = String((e && e.p_completed_on) || ''), sess = (e && e.p_session) || {};
+    if (!/^\d{4}-\d{2}-\d{2}/.test(on) || e.p_day == null || have.has(on + '|' + Number(e.p_day))) return;
+    have.add(on + '|' + Number(e.p_day));
+    out.push({ completed_on: on, day: Number(e.p_day), ready: sess.readiness && typeof sess.readiness === 'object' ? sess.readiness : null,
+      session_rpe: sess.session_rpe, duration_min: sess.duration_min, fin: sess.fin || '', log: Array.isArray(sess.log) ? sess.log : [], summary: sess.summary || '' });
+  });
+  return out.sort((a, b) => (a.completed_on < b.completed_on ? 1 : a.completed_on > b.completed_on ? -1 : 0));
+}
 function histFromRows(rows) {
   return (Array.isArray(rows) ? rows : []).map(r => ({
     date: String(r.completed_on || ''),
@@ -34382,7 +34642,7 @@ async function loadHistory() {
   loadFiveWeeks();   // Your weeks (#122) reads the same sessions from the server's facts, so it refreshes whenever the history does
   try {
     const cached = JSON.parse(localStorage.getItem(histKey()) || 'null');
-    if (Array.isArray(cached)) { HIST = histFromRows(cached); buildHistAlias(); paintAllLastTime(); fillRecordsFrom(HIST); paintWeek(); }
+    if (Array.isArray(cached)) { HIST = histFromRows(histWithQueue(cached)); buildHistAlias(); paintAllLastTime(); fillRecordsFrom(HIST); paintWeek(); }
   } catch (e) { /* no copy yet */ }
   try {
     const sb = await _sbReady();
@@ -34390,7 +34650,7 @@ async function loadHistory() {
     const res = await _withTimeout(sb.rpc('get_my_history', { p_athlete_id: ATHLETE_ID }), 8000);
     if (!res || res.error || !Array.isArray(res.data)) return;
     try { _lsRawSet(histKey(), JSON.stringify(res.data)); } catch (e) { /* storage full — still shown this visit */ }
-    HIST = histFromRows(res.data); buildHistAlias(); paintAllLastTime(); fillRecordsFrom(HIST); paintWeek();
+    HIST = histFromRows(histWithQueue(res.data)); buildHistAlias(); paintAllLastTime(); fillRecordsFrom(HIST); paintWeek();
   } catch (e) { /* offline — the cached copy above stays */ }
 }
 
@@ -35047,13 +35307,14 @@ function paintAbout(card) {
 // Where this entry appears in the athlete's current programme. A weekly programme (DATA_WEEKLY) is read week by week: every week of the
 // current cycle that holds the exercise gives one row per day (EXER-03), each carrying its cycle and week so the row can open that week.
 // A programme without weeks is this week's days, as it always was.
-function spineUsesInProgramme(id) {
-  const out = [];
+// Logic audit L-10 (2026-12-10): ONE walk over the programme (the whole current cycle), used by the About sheet's "In your plan" rows and by the Exercises list's
+// "In your plan" mark and chip, so the two always say the same thing. visit(e, d, b, extra) gets each Spine entry found, its day, block and week.
+function spineWalkProgramme(visit) {
   const scan = (days, extra) => (days || []).filter(Boolean).forEach(d => (d.blocks || []).forEach(b =>
     (b.exercises || []).forEach(ex => {
       if (ex.type === 'circuit') return;
       const e = spineFor(ex.name, ex.exId);
-      if (e && e.id === id) out.push(Object.assign({ day: d.id, title: d.title || '', focus: d.focusTag || '', block: b.title || '' }, extra));
+      if (e) visit(e, d, b, extra);
     })));
   const src = DATA_SRC || DATA, ci = Number(src && src.currentCycleIndex) || 0, info = DATA_WEEKLY ? cycleWeekInfo((src.cycles || [])[ci]) : null;
   if (info) {
@@ -35062,6 +35323,12 @@ function spineUsesInProgramme(id) {
       scan(weekDaysMemo(ci, k), { ci, wk: k });
     }
   } else scan((DATA && DATA.workouts && DATA.workouts.days) || [], {});
+}
+function spineUsesInProgramme(id) {
+  const out = [];
+  spineWalkProgramme((e, d, b, extra) => {
+    if (e.id === id) out.push(Object.assign({ day: d.id, title: d.title || '', focus: d.focusTag || '', block: b.title || '' }, extra));
+  });
   return out;
 }
 
@@ -35525,7 +35792,7 @@ function xlNeedFaWords() {
   if (!tag) return;
   _xlFaLoading = true;
   const keep = A.addFa, s = document.createElement('script');
-  const done = () => { A.addFa = keep; if (_libPane === 'exercises') renderExerciseLibrary(); };
+  const done = () => { A.addFa = keep; if (_libPane === 'exercises') renderExerciseLibrary(); else if (_libPane === 'playbook') renderPlaybook(); else renderSessionsWorld(); };
   A.addFa = ex => { _xlFaDict = ex || {}; };
   s.onload = done; s.onerror = () => { _xlFaLoading = false; A.addFa = keep; };
   s.src = tag.getAttribute('data-fa');
@@ -35576,8 +35843,7 @@ function renderExerciseLibrary() {
     return;
   }
   const mine = {};
-  ((DATA && DATA.workouts && DATA.workouts.days) || []).forEach(d => (d.blocks || []).forEach(b =>
-    (b.exercises || []).forEach(ex => { if (ex.type !== 'circuit') { const x = spineFor(ex.name, ex.exId); if (x) mine[x.id] = 1; } })));
+  spineWalkProgramme(e => { mine[e.id] = 1; });   // L-10: the whole cycle, as the About sheet's "In your plan" counts it (it was this week's days only)
   const pats = Object.keys(SPINE_PATTERN).filter(p => all.some(e => e.pattern === p));
   if (_xlPattern !== 'all' && _xlPattern !== 'mine' && pats.indexOf(_xlPattern) === -1) _xlPattern = 'all';
   if (_xlRegion && !xlRegions().some(r => r[0] === _xlRegion)) _xlRegion = '';
@@ -36394,6 +36660,7 @@ function hlPastCycleSpec(cd) {
 function maybeHighlightMoment() {
   if (window.IS_PREVIEW || window.IS_DEMO || !ATHLETE_ID || !DATA) return;
   if (document.querySelector('.wel, .hl-moment')) return;
+  if (_rwOpened) return;   // C-7: one full-screen moment per open (D7); the cycle's waits, unseen, for the next open
   const key = ATHLETE_ID + '_hl_seen';
   let seen = {};
   try { seen = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) { seen = {}; }
@@ -36649,6 +36916,7 @@ async function crewLandAimed(since) {
 // new cycle, the app's news) is the Coach tab's thread (ckThread()). The last time the Inbox was opened is aa.inbox.seen ({ <athlete id>: ISO }): the badge counts the rows
 // newer than it, and opening the Inbox moves it.
 var INBOX = null, _inboxBusy = false, _inboxAt = 0, _inboxMissing = false, _inboxFrom = 'home', _inboxList = [], _inboxPrev = 0;
+var _inboxFail = false, _inboxPush = false;   // logic audit X-6: the last ask got no answer; X-2: this visit came from a notification
 const INBOX_SEEN = 'aa.inbox.seen';
 function inboxStore(k) { try { const o = JSON.parse(localStorage.getItem(k) || 'null'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
 function inboxSeen() { return Date.parse(inboxStore(INBOX_SEEN)[ATHLETE_ID]) || 0; }
@@ -36735,12 +37003,13 @@ async function refreshInbox() {
     if (!sb) return;
     const seen = inboxSeen();
     const r = await _withTimeout(sb.rpc('get_inbox', { p_since: seen ? new Date(seen).toISOString() : null }), 10000);
-    if (_noAnswer(r)) return;   // no signal: the rows on the phone stand
-    if (r.error) { if (crewMissingErr(r)) _inboxMissing = true; return; }
-    if (!r.data || !Array.isArray(r.data.rows)) return;
+    if (_noAnswer(r)) { _inboxFail = true; return; }   // no signal: the rows on the phone stand (logic audit X-6: and the Inbox says it could not load, never "Nothing new")
+    if (r.error) { if (crewMissingErr(r)) _inboxMissing = true; else _inboxFail = true; return; }
+    if (!r.data || !Array.isArray(r.data.rows)) { _inboxFail = true; return; }
     INBOX = { rows: r.data.rows, at: r.data.at || new Date().toISOString() };
     _inboxAt = Date.now();
-  } catch (e) { /* the copy stands */ }
+    _inboxFail = false;
+  } catch (e) { _inboxFail = true; /* the copy stands */ }
   finally { _inboxBusy = false; paintInboxTray(); if (onInbox()) renderInbox(); try { if (DATA) { if (onCoach()) renderNotes(); else paintCoachDot(); } } catch (e) { /* the thread draws at its next visit */ } }   // an answer may have come: the thread and its dot
 }
 // Asked when the app opens and when the Bell refreshes (refreshBell()), never on a fast poll of its own: at most once every 20 seconds.
@@ -36759,6 +37028,8 @@ function openInbox() {
   goTo('inbox');
 }
 window.openInbox = openInbox;
+function inboxRetry() { _inboxFail = false; _inboxAt = 0; refreshInbox(); renderInbox(); }   // logic audit X-6
+window.inboxRetry = inboxRetry;
 function inboxBack() {
   const ok = ['home', 'plan', 'workouts', 'notes', 'crew', 'habits', 'weight', 'achievements', 'system', 'ceiling', 'crewboard', 'crewwho'];
   goTo(ok.indexOf(_inboxFrom) >= 0 ? _inboxFrom : 'home');
@@ -36768,10 +37039,11 @@ window.inboxBack = inboxBack;
 function openInboxScreen() {
   if (window.IS_FREE) { loadNews(); renderInboxFree(); return; }
   _inboxPrev = inboxSeen();
+  if (Date.now() - _inboxAt > 5000) refreshInbox();   // logic audit X-6: asked first, so the first paint can say Loading instead of Nothing new
   renderInbox();
-  if (Date.now() - _inboxAt > 5000) refreshInbox();
 }
 function inboxMark() {
+  if (!INBOX) return;   // logic audit X-6: nothing from the server yet (no signal, or still loading): marking now would call people's rows read before they were ever shown
   const rows = inboxRows(), last = rows.length ? Date.parse(rows[0].at) : 0;
   const at = Math.max(INBOX && INBOX.at ? Date.parse(INBOX.at) || 0 : 0, last, 0);
   inboxSeenSet(new Date(at || Date.now()).toISOString());
@@ -36851,8 +37123,10 @@ function renderInbox() {
   const rows = inboxRows();
   _inboxList = rows;
   if (!rows.length) {
+    // logic audit X-6 (2026-12-10): an Inbox that never loaded (timeout, no signal) said "Nothing new" and marked everything read. Now it says it could not load, with Try again, and marks nothing.
     el.innerHTML = !INBOX && _inboxBusy ? inboxNoneHTML('Loading…', '')
       : !INBOX && navigator.onLine === false ? inboxNoneHTML('No signal', 'The Inbox shows here when you are back online.')
+      : !INBOX && _inboxFail ? inboxNoneHTML('Could not load the Inbox', '') + '<div class="ib-retry"><button type="button" class="ib-act" onclick="inboxRetry()">Try again</button></div>'
       : inboxNoneHTML('Nothing new this week', 'Cheers, replies and likes from the crew show here.');
     if (onInbox()) inboxMark();
     return;
@@ -36872,6 +37146,12 @@ function renderInbox() {
   });
   el.innerHTML = h + (day ? '</div>' : '') + '</div>';
   crewWireFaces(el);
+  // logic audit X-2: a crew notification names one thing; its Inbox scrolls to the newest row that is new since the last visit and lights it, once the server's rows are in.
+  if (_inboxPush && INBOX) {
+    _inboxPush = false;
+    const first = el.querySelector('.ib-row.is-new');
+    if (first) { try { first.scrollIntoView({ block: 'center', behavior: 'auto' }); } catch (e) { first.scrollIntoView(); } first.classList.remove('cr-lit'); void first.offsetWidth; first.classList.add('cr-lit'); setTimeout(() => first.classList.remove('cr-lit'), 2100); }
+  }
   if (onInbox()) inboxMark();
 }
 // A row is a door to the thing it was about (the targets step 1 made: crewLight(), the page's Cheers this week, a person's page).
@@ -36908,7 +37188,7 @@ function inboxGo(i) {
       break;
     }
     case 'join': if (r.ck && crewPagesOn()) openPlayer(r.ck, 'inbox'); else { _crewFromInbox = true; goTo('crew'); } break;
-    case 'wa': openWords(); break;   // Players' words
+    case 'wa': openWords(false, Number.isInteger(r.idx) ? r.idx : undefined); break;   // Players' words (X-4: the cycle the row names)
     case 'wo': openWordsList(); break;
   }
 }
@@ -36964,11 +37244,11 @@ window.crewSayHello = crewSayHello;
 function goToInboxSoon() {
   let left = 20;
   const tick = () => {
-    if (typeof crewAllowed !== 'function' || typeof goTo !== 'function' || !document.getElementById('inbox-body')) { if (--left > 0) setTimeout(tick, 300); return; }
-    if (!crewAllowed()) return;
+    if (typeof crewAllowed !== 'function' || typeof goTo !== 'function' || !document.getElementById('inbox-body') || !crewAllowed()) { if (--left > 0) setTimeout(tick, 300); return; }   // logic audit X-2: crewAllowed() is false until the athlete id is known on a cold open, so it waits like the rest instead of giving up
     if (document.body.classList.contains('session-on')
         || document.querySelector('#stepOverlay.visible, #timerOverlay.visible')) return;
     _inboxAt = 0;   // something is new: ask now, whatever the 20 s rule says
+    _inboxPush = true;   // logic audit X-2: this visit came from a notification, so once the server's rows are in the newest new one is shown and lit
     openInbox();
   };
   tick();
@@ -37302,21 +37582,29 @@ async function wordsRefresh() {
 function wordsYmd(s) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null; }
 function wordsSessions(idx) {
   const cur = ((DATA && DATA.cycles) || [])[idx], s0 = cur && cur.startDate ? String(cur.startDate).slice(0, 10) : '';
-  return Array.isArray(HIST) && s0 ? HIST.filter(h => String(h.date).slice(0, 10) >= s0).length : (Array.isArray(HIST) ? HIST.length : 0);
+  const e0 = cur && cur.endDate ? String(cur.endDate).slice(0, 10) : '';   // X-4: a finished cycle counts only its own sessions, not the next cycle's
+  return Array.isArray(HIST) && s0 ? HIST.filter(h => String(h.date).slice(0, 10) >= s0 && (!e0 || String(h.date).slice(0, 10) <= e0)).length : (Array.isArray(HIST) ? HIST.length : 0);
 }
 // Due: the current cycle is dated, today is in its last 7 days or up to 3 weeks after, one session of it is done, and no answer for it yet. Never a course buyer.
+// logic audit X-4 (2026-12-10): once the next cycle is published, currentCycleIndex moves to it and the ask for the cycle that just ended (still inside its 3 weeks) was lost or, worse, named the new one.
+// The ask is about the cycle whose last 7 days (or 3 weeks after) it is: the current one first, else the one before (words_send() takes both, stage152). It always carries its own idx and name.
 function wordsDue() {
   if (!crewAllowed() || window.IS_DEMO || isCourseLogin() || !DATA || !Array.isArray(HIST) || !WORDS || !Array.isArray(WORDS.rows)) return null;
-  const idx = wordsCurIdx(), cur = (DATA.cycles || [])[idx];
-  if (!cur || !cur.startDate || !cur.endDate) return null;
-  const en = wordsYmd(cur.endDate), t = new Date(); t.setHours(0, 0, 0, 0);
-  if (!en || !wordsYmd(cur.startDate)) return null;
-  const toEnd = Math.round((en - t) / 86400000);
-  if (toEnd > 6 || toEnd < -21) return null;
-  const sessions = wordsSessions(idx);
-  if (!sessions) return null;
-  if (WORDS.rows.some(r => r && r.cycle_index === idx)) return null;
-  return { idx, name: String(cur.name || ''), sessions };
+  const c0 = wordsCurIdx(), t = new Date(); t.setHours(0, 0, 0, 0);
+  for (const idx of [c0, c0 - 1]) {
+    if (idx < 0) continue;
+    const cur = (DATA.cycles || [])[idx];
+    if (!cur || !cur.startDate || !cur.endDate) continue;
+    const en = wordsYmd(cur.endDate);
+    if (!en || !wordsYmd(cur.startDate)) continue;
+    const toEnd = Math.round((en - t) / 86400000);
+    if (toEnd > 6 || toEnd < -21) continue;
+    const sessions = wordsSessions(idx);
+    if (!sessions) continue;
+    if (WORDS.rows.some(r => r && r.cycle_index === idx)) continue;
+    return { idx, name: String(cur.name || ''), sessions };
+  }
+  return null;
 }
 // The Inbox rows: the ask (dated when this phone first saw it due, so the badge counts it once) and, for each of Amir's shorter versions waiting for an OK, one more.
 function wordsInboxRows() {
@@ -37385,10 +37673,12 @@ function wordsModal() { return document.querySelector('#hist-overlay .readiness-
 function wordsRoot() { return document.getElementById('wd-root'); }
 
 // ── the sheet: three steps, then thanks ──
-function openWords(force) {
+function openWords(force, which) {
   const ov = document.getElementById('hist-overlay'), m = wordsModal();
   if (!ov || !m || !DATA || window.IS_PREVIEW) return;
-  const W = wordsRead() || wordsFallback(), idx = wordsCurIdx();
+  // X-4: the cycle the ask is about (the Home row and the Inbox row pass theirs), else the one that is due, else the current one
+  let due = null; try { due = wordsDue(); } catch (e) { due = null; }
+  const W = wordsRead() || wordsFallback(), idx = Number.isInteger(which) ? which : due ? due.idx : wordsCurIdx();
   if (W.rows.some(r => r && r.cycle_index === idx)) { if (force) openWordsList(); return; }
   _wIdx = idx; _wStep = 1; _wErr = ''; _wBusy = false; _wDone = false;
   _wd = wordsDraftLoad(idx);

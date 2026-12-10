@@ -1389,8 +1389,11 @@ const G_A = sandbox('', fromA('goalCount'), ['goalCount']), G_D = sandbox('', fr
 run('Monthly goal count: goalCount / goalCountC', () => {
   const lines = ['3 sessions a week', 'Train 2 workouts per week, no excuses', '12 sessions this month', '8 finished sessions in the month', 'Sleep better', '', '0 sessions a week', 'Hit 4 full sessions each week'];
   const dates = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-17', '2026-11-30', '2026-12-30', 'bad', null];
-  lines.forEach(l => ['2026-12', '2026-11', '2027-02', 'x'].forEach(m => same('goalCount vs goalCountC', [l, m], G_A.goalCount(l, m, dates), G_D.goalCountC(l, m, dates))));
+  [undefined, '2026-11-26', '2026-12-15', '2027-01-04T00:00:00Z'].forEach(st => lines.forEach(l => ['2026-12', '2026-11', '2027-02', 'x'].forEach(m => same('goalCount vs goalCountC', [l, m, st], G_A.goalCount(l, m, dates, st), G_D.goalCountC(l, m, dates, st)))));
   expect('3 a week in December 2026: weeks of 30 Nov, 7, 14, 21, 28 Dec; two held 3', null, G_A.goalCount('3 sessions a week', '2026-12', dates), { have: 2, of: 5, unit: 'weeks' });
+  // C-4 (2026-12-10): weeks start on the cycle's start day. A Thursday start (26 Nov): 26 Nov, 3, 10, 17, 24, 31 Dec; two weeks hold 3.
+  expect('3 a week, cycle from Thursday 26 Nov: six Thursday weeks, two held 3', null, G_A.goalCount('3 sessions a week', '2026-12', dates, '2026-11-26'), { have: 2, of: 6, unit: 'weeks' });
+  expect('a Monday start counts as before', null, G_A.goalCount('3 sessions a week', '2026-12', dates, '2026-11-30'), { have: 2, of: 5, unit: 'weeks' });
   expect('a goal in words counts like digits', null, G_A.goalCount('Four sessions a week, no gaps.', '2026-12', dates), G_A.goalCount('4 sessions a week', '2026-12', dates));
   expect('another measure draws no ring', null, G_A.goalCount('Sleep better', '2026-12', dates), null);
 });

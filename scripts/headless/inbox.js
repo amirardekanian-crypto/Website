@@ -132,6 +132,10 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     C.check('nothing new: no badge at all', (await badge(p)) === '');
     await openInboxFrom(p, 'home');
     C.check('…and the Inbox says so plainly', (await p.evaluate(() => { const c = document.querySelector('#inbox-body .ib-none'); return c ? c.querySelector('b').textContent : ''; })) === 'Nothing new this week');
+    // logic audit X-6: an Inbox the server never answered says it could not load, offers Try again, and marks nothing read
+    await p.evaluate(() => { localStorage.removeItem('aa.inbox.seen'); INBOX = null; _inboxFail = true; _inboxBusy = false; renderInbox(); });
+    const bad = await p.evaluate(() => ({ t: (document.querySelector('#inbox-body .ib-none b') || {}).textContent, retry: !!document.querySelector('#inbox-body .ib-retry button'), seen: localStorage.getItem('aa.inbox.seen') }));
+    C.check('…a load that failed says "Could not load the Inbox" with Try again, and aa.inbox.seen is not written', bad.t === 'Could not load the Inbox' && bad.retry && bad.seen === null, JSON.stringify(bad));
     await ctx.close();
   }
   {

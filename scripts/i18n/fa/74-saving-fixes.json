@@ -1,0 +1,12 @@
+{
+  "area": "Logic audit Batch A, saving (2026-12-10, B-11): the account sheet counts everything still waiting to go (emails, session records, Library Dones, reports). Informal تو (docs/rules/farsi-app.md).",
+  "exact": {
+    "A session is still waiting for signal. If you sign out, it stays on this phone and only goes when you sign in here again.": "یه جلسه هنوز منتظر آنتنه. اگه خارج بشی، روی همین گوشی می‌مونه و فقط وقتی دوباره اینجا وارد شی می‌ره."
+  },
+  "patterns": [
+    [
+      "(\\d+) things from your sessions are still waiting for signal\\. If you sign out, they stay on this phone and only go when you sign in here again\\.",
+      "{n1} مورد از جلسه‌هات هنوز منتظر آنتنه. اگه خارج بشی، روی همین گوشی می‌مونن و فقط وقتی دوباره اینجا وارد شی می‌رن."
+    ]
+  ]
+}

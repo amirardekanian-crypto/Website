@@ -155,6 +155,15 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
     await ctx.close();
   }
 
+  {   // logic audit N-3: what a habit's number box holds, on phones where the dot is the group mark and the comma the decimal
+    const { ctx, p } = await H.openProgram(browser, { w: 390, h: 800, seed: { _hab_cfg: CFG } });
+    await p.evaluate(() => goTo("habits")); await H.settle(p);
+    const r = await p.evaluate(() => { const w = { step: 500 }, d = { step: 0.5 }; return [habParseNum('4,500', w), habParseNum('4.500', w), habParseNum('1.234.567', w), habParseNum('\u06F4\u066C\u06F5\u06F0\u06F0', w), habParseNum('4,5', d), habParseNum('7.5', d), habParseNum('abc', w)]; });
+    t.check('4,500 and 4.500 are both 4500 steps (Persian digits and group mark too); 4,5 and 7.5 are decimals for sleep; words are not numbers',
+      r[0] === 4500 && r[1] === 4500 && r[2] === 1234567 && r[3] === 4500 && r[4] === 4.5 && r[5] === 7.5 && Number.isNaN(r[6]), JSON.stringify(r));
+    await ctx.close();
+  }
+
   await browser.close();
   process.exit(t.report());
 })();
