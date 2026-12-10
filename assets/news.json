@@ -7,14 +7,16 @@
       "en": {
         "title": "Clearer screens",
         "items": [
-          "Fewer black buttons: only the one thing to press next is black."
+          "Fewer black buttons: only the one thing to press next is black.",
+          "Every tab now shows its name."
         ],
         "sign": "Amir"
       },
       "fa": {
         "title": "صفحه‌های روشن‌تر",
         "items": [
-          "دکمه‌های مشکی کمتر شدند: فقط کاری که باید بعدش بزنید مشکی است."
+          "دکمه‌های مشکی کمتر شدند: فقط کاری که باید بعدش بزنید مشکی است.",
+          "حالا هر تب اسمش را نشان می‌دهد."
         ],
         "sign": "امیر"
       }

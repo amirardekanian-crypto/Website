@@ -8061,6 +8061,12 @@
   #inbox-body .ib-row .ib-act.is-quiet { background: none; box-shadow: none; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
   .global-tabs .nav-item.active { background: var(--sand); }
   .global-tabs .nav-item.active .nav-icon, .global-tabs .nav-item.active .nav-label { color: var(--ink); }
+  /* EVERY TAB SHOWS ITS NAME (UX P1-2, Amir 2026-12-10, pick A + the people icon): a 12 px label under every icon, equal-width tabs, an inactive label in --grey,
+     the active tab keeps its grey pill. Five tabs fit at 360 px in Farsi too (the label may shrink to an ellipsis, never wrap). */
+  .global-tabs { padding: 6px; border-radius: 28px; gap: 0; }
+  .global-tabs .nav-item { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 3px; padding: 7px 2px 6px; border-radius: 22px; }
+  .global-tabs .nav-item.active { padding: 7px 2px 6px; }
+  .global-tabs .nav-label { position: static; display: block; width: 100%; height: auto; margin: 0; overflow: hidden; clip: auto; clip-path: none; text-overflow: ellipsis; text-align: center; font-size: var(--fs-label); line-height: 1.1; color: var(--grey); }
 </style>
 </head>
 <body>
@@ -18396,7 +18402,7 @@ function crewAccountFace(btn) {
   if (h) btn.insertAdjacentHTML('beforeend', `<img class="fc-img" alt="" src="${esc(h.url)}" onerror="this.remove()">`);
   if (!h || h.fv !== p.fv) crewFaceAsk(p.ck, p.fv);
 }
-const CREW_BELL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16zM10 20a2 2 0 0 0 4 0"/></svg>';
+const CREW_BELL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.8 14.2c2.4-.3 4.3 1.2 4.8 4.3"/></svg>';   // the Crew's icon is two people since UX P1-2 (it was a bell, which read as notifications; the name stays)
 // The day's attendance wears a tick, not the bell: it is the roll call, not a moment anyone earned.
 const CREW_TICK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>';
 const CREW_CAM_SVG ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg>';
