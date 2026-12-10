@@ -20,7 +20,7 @@ const day = n => ymd(new Date(Date.now() - n * DAY));
 
 const GREEN = 'rgb(23, 23, 28)', GREEN_DARK = 'rgb(241, 242, 245)', RING = 'rgb(139, 143, 154)', FIELD = 'rgb(154, 158, 169)';
 const CLAYS = ['rgb(255, 165, 82)', 'rgb(255, 184, 112)', 'rgb(180, 70, 12)', 'rgb(255, 165, 82)'];
-const STR = 'rgb(124, 131, 255)', DELETE_ARMED = 'rgb(217, 45, 32)', CLAY_INK = 'rgb(180, 70, 12)', MINT = 'rgb(241, 242, 245)';
+const STR = 'rgb(124, 131, 255)', DELETE_ARMED = 'rgb(196, 42, 30)', CLAY_INK = 'rgb(180, 70, 12)', MINT = 'rgb(241, 242, 245)';
 
 // The seeds. Three squat estimates and one split squat, four body weights (the last 79.8): the best lift is 104, the ratio 1.30.
 const SQUAT = [

@@ -273,7 +273,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
       a.rows.length >= 3 && /Install the app/.test(a.rows[a.rows.findIndex(x => /Install the app/.test(x))]) && /How the app works/.test(a.rows[a.rows.length - 2]) && /Privacy/.test(a.rows[a.rows.length - 1])
       && a.rows.filter(r => !/Install the app|How the app works|Privacy/.test(r)).every(r => /Reminders/.test(r)) && a.arrows.every(Boolean) && !a.icons.some(Boolean), JSON.stringify(a.rows));
     t.check('Account: Privacy is the notice, in a new tab', a.privacy === '/privacy.html|_blank', a.privacy);
-    t.check('Account: Sign out is quiet red text, apart at the bottom (no box)', a.signout.text === 'Sign out' && a.signout.colour === 'rgb(217, 45, 32)' && a.signout.bg === 'rgba(0, 0, 0, 0)' && a.signout.border === '0px', JSON.stringify(a.signout));
+    t.check('Account: Sign out is quiet red text, apart at the bottom (no box)', a.signout.text === 'Sign out' && a.signout.colour === 'rgb(196, 42, 30)' && a.signout.bg === 'rgba(0, 0, 0, 0)' && a.signout.border === '0px', JSON.stringify(a.signout));
     // Theme
     await p.click('.acct-seg button[data-theme="dark"]'); await settle(p);
     const chosen = () => p.evaluate(() => { const e = document.querySelector('.acct-seg[aria-label="Theme"] button[aria-pressed="true"]'), cs = getComputedStyle(e), tr = getComputedStyle(document.querySelector('.acct-seg[aria-label="Theme"] button[aria-pressed="false"]'));
@@ -292,7 +292,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     // Sign out: two taps; the first arms (and says so), it disarms by itself
     await p.click('#acct-signout'); await settle(p);
     let so = await p.evaluate(() => { const b = document.getElementById('acct-signout'); return { text: b.textContent, armed: b.classList.contains('armed'), bg: getComputedStyle(b).backgroundColor, colour: getComputedStyle(b).color, h: Math.round(b.getBoundingClientRect().height) }; });
-    t.check('Sign out: the first tap arms it ("Tap again to sign out", a clay fill, white words, 44 px)', so.text === 'Tap again to sign out' && so.armed && so.bg === 'rgb(217, 45, 32)' && so.colour === WHITE && so.h >= 44, JSON.stringify(so));
+    t.check('Sign out: the first tap arms it ("Tap again to sign out", a clay fill, white words, 44 px)', so.text === 'Tap again to sign out' && so.armed && so.bg === 'rgb(196, 42, 30)' && so.colour === WHITE && so.h >= 44, JSON.stringify(so));
     await H.until(p, () => { const b = document.getElementById('acct-signout'); return b.textContent === 'Sign out' && !b.classList.contains('armed'); }, 4600);   // the app's own 4 s disarm timer
     so = await p.evaluate(() => { const b = document.getElementById('acct-signout'); return { text: b.textContent, armed: b.classList.contains('armed') }; });
     t.check('Sign out: untouched, it disarms after 4 s (nothing signed out)', so.text === 'Sign out' && !so.armed, JSON.stringify(so));
@@ -443,6 +443,25 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     t.check('markup: no grey Close at the foot of any page (no readiness-skip that closes, no ax-foot, no hs-actions Close)', !/class="readiness-skip" onclick="closeHistorySheet/.test(src) && !/ax-foot|ax-handle/.test(src) && !/hs-actions">\s*<button type="button" class="readiness-skip"/.test(src));
     t.check('markup: the old notice looks are gone (po-dot, a coloured note box, the 380 px install toast)', !/po-dot/.test(src) && !/#1c2420/.test(src) && !/a2hs-toast\s*\{[^}]*380px/.test(src));
     t.check('the guide says where Close is', /<strong>Close<\/strong> at its top right/.test(src) && !/<strong>Close<\/strong> at its end/.test(src));
+  }
+
+  // ── 10. UX P2-8: help next to the feature: a "How this works" line in the session bar's ⋯, on the rest sheet and on the habit sheet
+  {
+    const { ctx, p } = await H.openProgram(browser, { fonts: FONTS });
+    await p.evaluate(() => openDayView('1'));
+    await H.until(p, () => !!document.querySelector('.stb-menu'));
+    const r = await p.evaluate(() => {
+      const open = () => { const c = document.querySelector('#hist-overlay .help-list .note-card.open .note-card-title'); return c && c.textContent.trim(); };
+      const menu = [...document.querySelectorAll('.stb-menu .stbm-i')].find(b => /How this works/.test(b.textContent));
+      menu.click(); const logging = open(); closeHistorySheet();
+      const rest = document.querySelector('#timerOverlay .timer-how'); const restText = rest && rest.textContent;
+      rest.click(); const tools = open(); closeHistorySheet();
+      const habit = habSheetHtml.toString().indexOf("openHelp('around')") > 0; openHelp('around'); const around = open();
+      return { menu: !!menu, logging, restText, tools, habit, around };
+    });
+    t.check('help next to the feature: the session bar menu opens the logging card, the rest sheet the tools card, the habit sheet the getting-around card',
+      r.menu && r.logging === 'Logging your sets' && r.restText === 'How this works' && r.tools === 'Built-in tools' && r.habit && r.around === 'Getting around', JSON.stringify(r));
+    await ctx.close();
   }
 
   await browser.close();

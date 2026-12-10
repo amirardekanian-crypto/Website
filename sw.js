@@ -777,7 +777,8 @@
 // v383: app files changed (2026-12-10): The face card's Not now is a plain text button again, not a black one.
 // v384: app files changed (2026-12-10): Icons drawn at one stroke by size (1.75 at 19-26 px, 2 at 14-18 px) and every lone typed › drawn as the app's chevron (UI-P3-1).
 // v385: app files changed (2026-12-10): Mid-session, an exercise opens on its sets and How to do it folds to one line, open on tap; the help card says so (UX P1-4).
-const CACHE = 'aap-v385';
+// v386: app files changed (2026-12-10): A How this works line in the session bar menu, on the rest sheet and on the habit sheet opens its help card (UX P2-8); the checks follow the darker red (P2-3).
+const CACHE = 'aap-v386';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
