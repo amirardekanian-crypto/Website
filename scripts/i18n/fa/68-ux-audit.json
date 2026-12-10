@@ -18,6 +18,7 @@
     "When the last set has its effort, the card folds into one small line of what you did, even if an earlier set has none, and the next exercise opens. Tick the next set and a set you did not rate folds into a small tag that says How hard?: tap it to rate.": "وقتی آخرین ست شدتش را گرفت، کارت حتی اگر ستی پیش از آن شدت نداشته باشد، به یک خط کوچک از کاری که کرده‌اید جمع می‌شود و حرکت بعدی باز می‌شود. ست بعدی را که تیک بزنید، ستی که شدتش را نگفته‌اید به یک برچسب کوچک «چقدر سخت بود؟» جمع می‌شود: برای ثبت شدتش روی آن بزنید."
   },
   "patterns": [
+    ["week (\\d+) of (\\d+)", "هفتهٔ {n1} از {n2}"],
     ["^Hit ([\\d.]+) h$", "به {n1} ساعت برس"],
     ["^Hit ([\\d,]+)$", "به {n1} قدم برس"],
     ["(\\d+) sets? (?:has|have) no weight or effort", "{n1} ست وزنه یا شدت ندارد"],

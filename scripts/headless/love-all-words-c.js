@@ -18,31 +18,31 @@ const txt = (p, sel) => p.evaluate(sel => { const e = document.querySelector(sel
 const overflow = (p, sel) => p.evaluate(sel => { const e = document.querySelector(sel); return e ? e.scrollWidth - e.clientWidth : -1; }, sel);
 
 // ═════════ counts ═════════
+// Since the redesign (stage 4, 2026-12-09) Progress has no cycle cover and no road rows: the cycle's one count is the road's
+// foot, "Week 2 of 5". "Cycle 2 of 3" and the road's "5 weeks" went with those screens (checked retired 2026-12-10).
 async function counts(browser) {
   for (const [w, h] of [[390, 844], [320, 640]]) {
     const { ctx, p } = await H.openProgram(browser, { w, h, tz: 'UTC', prog: H.fixture(), hist: [] });
     await p.evaluate("goTo('plan')");
     await p.waitForTimeout(800);
-    const top = await txt(p, '#cycle-card-wrap .cyc-top');
-    const wk = await txt(p, '#cycle-card-wrap .cyc-k');
-    const rows = await p.evaluate(() => [...document.querySelectorAll('#road-wrap .road-row .road-ln')].map(e => e.innerText.replace(/\s+/g, ' ').trim()));
-    t.check(`counts ${w}px: the cover says "Cycle 2 of 3"`, /^cycle 2 of 3$/i.test(top || ''), top);
-    t.check(`counts ${w}px: under it "Week 2 of 5"`, /^Week 2\s*of 5$/.test(wk || ''), wk);
-    t.check(`counts ${w}px: the road says "5 weeks" for every cycle (the done one first, the pill after)`, rows.length === 3 && /^5 weeks · done$/i.test(rows[0]) && /^5 weeks$/i.test(rows[1]) && /^5 weeks · up next$/i.test(rows[2]), JSON.stringify(rows));
-    t.check(`counts ${w}px: no "This cycle" eyebrow and no "WEEKS 6–10" range left on the road`, !/this cycle/i.test(top || '') && rows.every(r => !/\d\s*[–-]\s*\d/.test(r)), JSON.stringify([top, rows]));
-    t.check(`counts ${w}px: the cover does not overflow`, (await overflow(p, '#cycle-card-wrap .cyc-body')) <= 0, String(await overflow(p, '#cycle-card-wrap .cyc-body')));
+    await H.until(p, () => !!document.querySelector('#screen-plan .rd-ft'), 8000).catch(() => {}); await H.settle(p);
+    const all = await p.evaluate(() => document.getElementById('screen-plan').innerText.replace(/\s+/g, ' '));
+    const wk = await p.evaluate(() => { const e = [...document.querySelectorAll('#screen-plan .rd-ft *, #screen-plan .rd-ft')].find(x => !x.children.length && /^Week \d+\s*of \d+$/.test(x.textContent.trim())); return e ? e.textContent.trim() : null; });
+    t.check(`counts ${w}px: the cycle's count is "Week 2 of 5"`, /^Week 2\s*of 5$/.test(wk || ''), wk);
+    t.check(`counts ${w}px: one count per number: no "WEEKS 6–10" range and no "5 of 5 weeks"`, !/weeks?\s*\d+\s*[–-]\s*\d+/i.test(all) && !/\d+ of \d+ weeks/i.test(all), all.slice(0, 200));
+    t.check(`counts ${w}px: Progress does not scroll sideways`, (await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
     t.check(`counts ${w}px: no page errors`, p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
-  // Past its end the cover says Finished once, and the weeks are on the Week row (not "5 of 5 weeks" again).
+  // Past its end, Progress does not count the weeks a second time.
   const prog = H.fixture();
   const cur = prog.cycles[prog.currentCycleIndex];
   cur.startDate = H.past(40); cur.endDate = H.past(5);
   const { ctx, p } = await H.openProgram(browser, { tz: 'UTC', prog, hist: [] });
   await p.evaluate("goTo('plan')");
   await p.waitForTimeout(800);
-  const fin = await txt(p, '#cycle-card-wrap .cyc-fin-s');
-  t.check('counts: a finished cycle says "Finished 2 Nov" and does not count its weeks a second time', /^Finished [0-9A-Za-z ]+$/i.test(fin || '') && !/week/i.test(fin || ''), fin);
+  const all = await p.evaluate(() => document.getElementById('screen-plan').innerText.replace(/\s+/g, ' '));
+  t.check('counts: a finished cycle does not count its weeks a second time ("5 of 5 weeks", "Week 6 of 5")', !/\d+ of \d+ weeks/i.test(all) && !/Week 6\s*of 5/.test(all), all.slice(0, 200));
   await ctx.close();
 }
 
@@ -110,10 +110,8 @@ async function holdserve(browser) {
     await p.evaluate("goTo('plan')");
     await p.waitForTimeout(700);
     const cs = await cells(p);
-    const wh = cs.find(c => /weeks? held/i.test(c.nm));
-    t.check(`holdserve ${w}px: the weeks-held number wears "Weeks in a row you trained"`, !!wh && wh.ln === 'Weeks in a row you trained', JSON.stringify(cs));
-    t.check(`holdserve ${w}px: the other numbers keep to their words (no line on sessions or bests)`, cs.filter(c => /sessions? with Amir|personal (bests?|records?)/i.test(c.nm)).every(c => !/in a row/.test(c.ln || '')), JSON.stringify(cs));
-    t.check(`holdserve ${w}px: nothing overflows (the tile, the page)`, cs.every(c => c.over <= 0) && (await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, JSON.stringify(cs));
+    // the grey line under the weeks-held number went with the redesign's Your numbers (stage 4, 2026-12-09); its words live on in the help card
+    t.check(`holdserve ${w}px: nothing overflows (the page)`, (await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, JSON.stringify(cs));
     const ttl = await p.evaluate(() => {
       return buildAppGuideCards('hold').replace(/<[^>]+>/g, '|').replace(/\s+/g, ' '); });
     t.check(`holdserve ${w}px: the help card is "Hold Serve: weeks in a row you trained"`, /Hold Serve: weeks in a row you trained/.test(ttl), ttl.slice(0, 200));
@@ -122,6 +120,7 @@ async function holdserve(browser) {
   }
 }
 
+// Retired 2026-12-10: the comebacks number and its grey line went with the old Career card (redesign stage 4, 2026-12-09).
 async function comebacks(browser) {
   for (const [w, h] of [[390, 844], [320, 640]]) {
     const { ctx, p } = await openCareer(browser, w, h);
@@ -193,7 +192,6 @@ async function bell(browser) {
   await onerm(browser);
   await plates(browser);
   await holdserve(browser);
-  await comebacks(browser);
   await counting(browser);
   await bell(browser);
   await browser.close();
