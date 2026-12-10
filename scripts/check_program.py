@@ -804,6 +804,23 @@ def check_blocks(data):
                 warn(f"Day {d.get('id')}: '{t}' comes after '{after}'. The order is Activation & Prep, [power], "
                      "Primary, Accessory, Core, [conditioning]", 'SES-9')
             seen.append((r, t))
+    check_circuit_names(data)
+
+def check_circuit_names(data):
+    """Two circuits of one name on one day (logic audit S-4, 2026-12-10). program.html keeps a circuit's round ticks under the
+    circuit's name and the day (roundTicks(), saveRoundTicks()), and a circuit keeps one name on purpose (exOccurrence() skips
+    circuits), so the two would tick together and report each other's rounds. None of 191 live circuits did it on 2026-12-10:
+    this keeps it that way. Give the second its own name ("Finisher 2", or what it trains)."""
+    for d in (data.get('workouts') or {}).get('days') or []:
+        names = {}
+        for b in d.get('blocks') or []:
+            for ex in b.get('exercises') or []:
+                if isinstance(ex, dict) and ex.get('type') == 'circuit' and ex.get('name'):
+                    names[ex['name']] = names.get(ex['name'], 0) + 1
+        for nm, n in names.items():
+            if n > 1:
+                fail(f"Day {d.get('id')}: {n} circuits called '{nm}'. A circuit's round ticks are kept by its name, so they would "
+                     "tick together: give each its own name")
 
 # ── prep is a circuit, and every working exercise and circuit has its own rest (2026-10-11) ──────
 # Amir: "i want my lifting day preps to be a circuit, because we dont need much rest" and "when you are

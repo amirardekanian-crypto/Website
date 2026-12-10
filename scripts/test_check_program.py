@@ -649,6 +649,11 @@ expect('SES-9: Core before Primary warns', has(run(d, ctx=CTX), 'WARN', "'Primar
 expect('SES-9: the standard order is quiet', not has(run(BASE, ctx=CTX), 'WARN', '[SES-9]'))
 d = copy.deepcopy(BASE); d['workouts']['days'][0]['blocks'].append({"title": "Mobility Flow", "exercises": [{"type": "simple", "name": "Couch Stretch", "exId": "couch-stretch", "rx": {"time": "60s"}}]})
 expect('SES-9: a mobility block at the end is fine', not has(run(d), 'WARN', '[SES-9]'))
+# S-4 (logic audit, 2026-12-10): two circuits of one name on one day would share their round ticks
+d = copy.deepcopy(BASE); d['workouts']['days'][0]['blocks'].append({"title": "Conditioning", "exercises": [{"type": "circuit", "name": "Finisher", "items": []}, {"type": "circuit", "name": "Finisher", "items": []}]})
+expect('S-4: two circuits called Finisher on one day fail', has(run(d), 'FAIL', "2 circuits called 'Finisher'"))
+d = copy.deepcopy(BASE); d['workouts']['days'][0]['blocks'].append({"title": "Conditioning", "exercises": [{"type": "circuit", "name": "Finisher", "items": []}, {"type": "circuit", "name": "Finisher 2", "items": []}]})
+expect('S-4: two circuits with their own names are quiet', not has(run(d), 'FAIL', 'circuits called'))
 for text, ok in [("Drop 1 RPE on Day 6.", False), ("Knock 1 off every RPE: 6 is the floor.", True),
                  ("Anything already at 6 stays at 6 when you take 1 off every RPE.", True),
                  ("Take 1 off every RPE, never below 6.", True), ("Take 1 off every RPE and never go under your target.", False)]:
