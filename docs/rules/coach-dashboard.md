@@ -100,6 +100,10 @@ Audited 2026-10-10 (`Content/COACH-AUDIT.md`: findings, what changed, what is op
   could not send). The Proof signup and the partner form land in Leads → Applications with the intake forms.
   **The emails (Web3Forms) still go in parallel until Amir switches them off**, after about two weeks of every email having its row.
   `node scripts/headless/intake-send.js` (19), rollback `scripts/rollback_stage123.sql`.
+  **A report rings the same bell** (stage157, 2026-12-10, *"Hurts, or can't do it?"*): a new `athlete_reports` row (written only by
+  `report_send()`, the athlete's own row, a retry id `cid`) puts a `report` line in `coach_inbox`, and `coach_push_words()` says
+  *"Alex R.: knee hurts · Barbell Back Squat, set 2"*, opening that athlete. A person's data: in `BACKUP_TABLES`, the snapshot and
+  `coach_erase_person()`'s list. Rollback `scripts/rollback_stage157.sql`.
 - **Today is what came in** (2026-11-23; Amir's picks, `COACH_DASHBOARD.md` -> *Today, rebuilt around what came in*). The strip is the date, the season,
   `updated ... ago` (`S.freshAt`) and four counters (came in today, notes to read, applications, cycles ending this week). **Needs you is clay only for a
   pain stop, a note or a sync problem** (every other reason is a grey dot; `reasonsOf()` is unchanged), and two or more people whose ONLY reason is a missing login are one

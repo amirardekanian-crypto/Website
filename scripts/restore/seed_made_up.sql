@@ -329,6 +329,10 @@ insert into public.athlete_words (id, athlete_id, cycle_index, cycle_name, score
 -- The cycle's outcomes, judged (stage153): one made-up tick, so the rehearsal backs up and restores a row of outcome_hits
 insert into public.outcome_hits (athlete_id, cycle_index, idx, outcome, hit, at) values
   ('ava_test', 0, 0, E'Squat 5 kg more than week 1''s test', true, '2026-11-22 09:00:00+00');
+-- "Hurts, or can't do it?" (stage157): one made-up report, so the rehearsal backs up and restores a row of athlete_reports
+insert into public.athlete_reports (id, cid, athlete_id, created_at, day, exercise, ex_id, set_no, kind, body_part, note, session_date, lang) values
+  ('6e1d0c6a-0000-4000-8000-000000000001', 'made-up-report-1', 'ava_test', '2026-11-22 18:00:00+00', 2, 'Barbell Back Squat', null, 2, 'hurts', 'knee',
+   E'sharp on the way ''down''', '2026-11-22', 'en');
 -- the counters, as a live database would have them after those explicit ids (the rehearsal's erasures then get 8, 9 and 10)
 select setval(pg_get_serial_sequence('public.erasure_log', 'id'), 7);
 select setval('public.coaching_log_versions_id_seq', 9);
