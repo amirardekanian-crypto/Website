@@ -15210,8 +15210,8 @@ function goTo(screen, historyId, keepContent) {
   // Progress (Amir, 2026-10-12), so that tab stays lit while you are inside them.
   // Every screen lights the tab it belongs to (POL-01: Workout, Article and Archive lit none).
   const litTab = ({ ceiling: 'plan', weight: 'plan', workout: 'workouts', article: 'workouts', libcat: 'workouts', archive: 'plan',
-                    habits: 'plan', achievements: 'plan', system: 'plan', crewboard: 'crew', crewwho: 'crew', crewplayer: 'crew',
-                    inbox: ({ ceiling: 'plan', weight: 'plan', habits: 'plan', achievements: 'plan', system: 'plan', crewboard: 'crew', crewwho: 'crew' })[_inboxFrom] || _inboxFrom })[screen] || screen;
+                    habits: 'home', achievements: 'plan', system: 'plan', crewboard: 'crew', crewwho: 'crew', crewplayer: 'crew',
+                    inbox: ({ ceiling: 'plan', weight: 'plan', habits: 'home', achievements: 'plan', system: 'plan', crewboard: 'crew', crewwho: 'crew' })[_inboxFrom] || _inboxFrom })[screen] || screen;
   document.querySelectorAll('#global-tabs .nav-item').forEach(n => {
     n.classList.toggle('active', n.dataset.tab === litTab);
     if (n.dataset.tab === litTab) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current');   // a screen reader says which tab is open

@@ -783,7 +783,8 @@
 // v389: app files changed (2026-12-10): Names in the Crew now have a full 44 px tap area under a line of words; the lounge check measures it (UX P3-3).
 // v390: app files changed (2026-12-10): List-view logging folds as you go: ticking a set folds the earlier unrated effort rows into a How hard?
 // v391: app files changed (2026-12-10): Weeks are counted inside the cycle everywhere: the welcome says how long the cycle is (5 weeks), Home says week 2 of 5, the road and the archive cover say 5 weeks instead of Weeks 6-10 (UX P3-5).
-const CACHE = 'aap-v391';
+// v392: app files changed (2026-12-10): Daily habits now lights Home, where it is opened from, instead of Progress (Amir, 2026-12-10).
+const CACHE = 'aap-v392';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
