@@ -22,7 +22,7 @@ header: it lives in the coach-only row.
 ```profile
 aim: sport                 # sport | strength-muscle | general: see "Choosing the aim" below
 tier: -                    # - for a coached athlete; academy (Etminan): see below
-sport: padel
+sport: padel                # tennis | padel | both | none: assemble writes it as sport.plays (absent = a player's pictures)
 sex: male · age: 34
 training-age: 5 years in a gym; demonstrated: strong on machines, new to free weights
 goals: 1 a faster first step · 2 a knee that lasts three matches a week · 3 lose 4 kg

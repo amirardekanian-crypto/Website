@@ -223,6 +223,16 @@ extra.** Both use the same field name, `art`, and both are listed in `SCHEMA.md`
   chose.
 - **`workouts.days[n].art`** — one of eight: `lower` `upper` `power` `conditioning` `core`
   `recovery` `fullbody` `default`. Pick what the day IS, not what its name rhymes with.
+- **`sport.plays`**: `tennis` · `padel` · `both` · `none`, from the profile's `sport:` line (anything
+  that is not a racket sport is `none`). **Absent means a player**, so a fitness athlete without it sees
+  the club pictures: a barbell rack with a racket and a pull-up bar beside a court (2026-12-11: a home
+  fitness programme shipped that way, because the spec said `sport: none` and nothing carried it over).
+  It goes in `p_sport` with the badge.
+- **`workouts.days[n].place`**: `gym` · `court` · `home`, from the profile's `days:` line and kit, on every
+  day. A `home` day takes the everyday picture and leads its line with *Home*. Write it even when every day
+  is in the same place.
+- **A patch inside the live cycle** (/program-edit Step 0b, a restart) writes `{sport,plays}` and each
+  day's `place` too, when the frame changed: patching only `workouts`, `notes` and the cycle left both out.
 
 A missing `art` is never fatal — the app guesses from the name — but the guess is invisible
 when it is wrong, and it cannot know that one athlete's *Uncoil* frees a stiff hip while

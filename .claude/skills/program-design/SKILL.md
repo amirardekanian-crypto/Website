@@ -407,6 +407,8 @@ Day count + type of each day; one line of rationale per day citing Step 1.
   squat/quad", "Upper push & pull"). The **vivid, banner-correct `focusTag` is finalized in
   /program-assemble** (it owns the keyword→image matching per SCHEMA) — don't do
   headline-writing or keyword gymnastics here; it spends design budget on cosmetics.
+  Do give each day its **place** (`gym`, `court` or `home`) in the day line: assemble writes it as
+  `place`, and with the profile's `sport:` line (`sport.plays`) it picks the day's picture.
 
 ---
 
