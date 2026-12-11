@@ -167,7 +167,7 @@ Originals, briefs and `cuts.json`: `%USERPROFILE%\OneDrive\Pictures\AA redesign 
 | W8 | `workouts/change-of-direction-v1.webp` | 0.5 |  | 29.4 | reuses D7 (days/conditioning-a-v2): cone shuttle, hand at the line |
 | W17 | `workouts/steady-run-v1.webp` | 0.0 |  | 33.2 | reuses C8 (cycles/engine-v3): an easy run in the park; softened 0.6 |
 | W6 | `workouts/tennis-warm-up-routine-v1.webp` | 0.3 |  | 34.5 | reverse lunge with knee drive, at the top, by the net |
-| W44 | `workouts/squash-warm-up-v1.webp` | 0.55 |  | 23.0 | added 2026-12-11 for Back to the T: ghosting into a front corner, P4 in a white T-shirt and orange shorts; candidate d of four (a and b, a woman in an orange tank and black shorts, were twins of Hard Stop). Originals: `AA redesign pictures 2026-12-11\squash\` |
+| W44 | `workouts/squash-warm-up-v1.webp` | 0.55 |  | 23.0 | added 2026-12-11 for Four Walls: ghosting into a front corner, P4 in a white T-shirt and orange shorts; candidate d of four (a and b, a woman in an orange tank and black shorts, were twins of Hard Stop). Originals: `AA redesign pictures 2026-12-11\squash\` |
 
 ## Women's versions (2026-12-11)
 
