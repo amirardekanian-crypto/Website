@@ -97,7 +97,7 @@ Every picture is one shape, 2:1 (wide 390 × 195 at a page top, main 358 × 179 
      pressed start button"; the day opens on its exercises; afterwards the day shows it folded): Sleep, Energy, Sore muscles, Anything hurting?, and the court line. "Where?" opens only on high
      soreness or a yes to pain. Once answered it folds to two lines.
   4. Start.
-  5. The "One set at a time" switch and "Something wrong?".
+  5. Train mode | List (the two-way pick that replaced the "One set at a time" switch, 2026-12-11; Train mode is the default and the phone keeps the pick) and "Something wrong?".
   6. A moment's note from Amir, as one small black bubble.
   7. The warm-up.
   8. The blocks.
@@ -107,11 +107,13 @@ Every picture is one shape, 2:1 (wide 390 × 195 at a page top, main 358 × 179 
   - A black bar at the bottom.
   - Rest as a half sheet with −15 s · +15 s · I'm ready.
   - The finish screen.
-  - The ⋯ menu: Pause, One set at a time, Ask Amir about the exercise, then apart at the bottom Stop here and Reset.
+  - The ⋯ menu: Pause, Rest timer, Train mode, Ask Amir about the exercise, then apart at the bottom Stop here and Reset.
   - After Done: no Reset, and a status line with five states.
-- **One set at a time:**
-  - Only the current set is big: weight, reps, and How hard? from 6 to 10.
-  - The weight box starts empty, with "Last time" beside it, and never suggests a load (PRG-2).
+- **Train mode** (was One set at a time; Amir, 2026-12-11, the workout board 3a-3d: on by default, the warm-up one move at a time, a head with
+  List, the session's clock and Pause and a strip per exercise, rest on by default and "Train without the rest timer" to turn it off, How hard?
+  asked while resting or, with rest off, on the set screen, and "Back to Train mode" on the list). Its set screen:
+  - Only the current set is big: weight and reps; How hard? from 6 to 10 is asked while resting (on the set screen when rest is off).
+  - The weight box shows last time's weight as its hint and Done keeps it (2026-12-11; it started empty); never a suggested load (PRG-2).
   - "‹ Prev", and one black "Done · start rest".
 - **Progress:**
   1. The month's goal card. Its third tile is sessions.

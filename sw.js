@@ -833,7 +833,8 @@
 // v439: app files changed (2026-12-11): Results says the weeks in a row once, on Since day one (Amir, 2026-12-11: "Drop the heading one", asked whether the number should stay on both Since day one and Your weeks' heading).
 // v440: app files changed (2026-12-11): Workout screen, step 3: the check-in after Start (Amir, 2026-12-11, board https://claude.ai/artifact/46k2FAx1xdGv3YH1T18pS8, 1a and 1b: "i think the checkin needs to show up after they pressed start button"; "ship it whe
 // v441: app files changed (2026-12-11): The best lift's medal counts up again (Amir, 2026-12-11: "yes it was nice", on the count-up that went with the old Personal records row this afternoon).
-const CACHE = 'aap-v441';
+// v442: app files changed (2026-12-11): Workout screen, step 4: Train mode (Amir, 2026-12-11, board https://claude.ai/artifact/46k2FAx1xdGv3YH1T18pS8, 3a-3d: "the guided needs real rework"; "lets put the default on train, but letting them change it, and the ap
+const CACHE = 'aap-v442';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -881,7 +882,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=21',
-  '/assets/js/i18n-fa.js?v=125',
+  '/assets/js/i18n-fa.js?v=126',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

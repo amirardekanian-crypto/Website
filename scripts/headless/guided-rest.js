@@ -124,8 +124,8 @@ const t = H.checker();
       name: document.getElementById('step-name').textContent, rows: [...document.querySelectorAll('#step-scroll .sg-row')].map(r => ({ t: r.querySelector('.sg-name').textContent,
       d: (r.querySelector('.sg-dose') || {}).textContent || '', h: Math.round(r.getBoundingClientRect().height), done: r.classList.contains('done') })),
       week: !document.getElementById('step-week').hidden, about: !document.getElementById('step-about').hidden }));
-    t.check('the warm-up step: "Before exercise 1", 1 item, named by its block, Rowing with its 5 minutes, a row 56 px, nothing ticked, no ⓘ',
-      wu.eb === 'Before exercise 1' && wu.pill === '1 item' && /warm/i.test(wu.name) && wu.rows.length === 1 && wu.rows[0].t === 'Rowing' && /5 min/.test(wu.rows[0].d)
+    t.check('the warm-up step: "Before you start", 1 move (Train mode, 2026-12-11), named by its block, Rowing with its 5 minutes, a row 56 px, nothing ticked, no ⓘ',
+      wu.eb === 'Before you start' && wu.pill === '1 move' && /warm/i.test(wu.name) && wu.rows.length === 1 && wu.rows[0].t === 'Rowing' && /5 min/.test(wu.rows[0].d)
       && wu.rows[0].h >= 56 && !wu.rows[0].done && !wu.about, JSON.stringify(wu));
     await p.click('#step-scroll .sg-row'); await H.settle(p);
     const tap = await p.evaluate(() => ({ ring: document.querySelector('#step-scroll .sg-row').classList.contains('done'), card: document.querySelector('#day1 .checklist-item').classList.contains('checked'),

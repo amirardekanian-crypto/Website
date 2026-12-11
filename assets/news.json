@@ -29,6 +29,30 @@
       }
     },
     {
+      "id": "2026-12-11-train-mode",
+      "at": "2026-12-11T22:39:35Z",
+      "en": {
+        "title": "Train mode",
+        "items": [
+          "Train mode takes you through your session one step at a time, and it is now on for everyone. Prefer to see the whole list? Pick List under the day's name. The app remembers.",
+          "It starts with your warm-up, one move at a time. A move with a time has its timer.",
+          "Pause and your session clock are at the top. List takes you to the whole day, and Back to Train mode brings you back.",
+          "How hard? is asked while you rest. Don't want the rest timer? Tap Train without the rest timer."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "حالت تمرین",
+        "items": [
+          "حالت تمرین قدم‌به‌قدم جلسه‌ت رو باهات جلو می‌ره و حالا برای همه روشنه. می‌خوای کل فهرست رو ببینی؟ «فهرست» رو زیر اسم روز انتخاب کن. اپ یادش می‌مونه.",
+          "با گرم کردنت شروع می‌شه، حرکت به حرکت. حرکتی که زمان داره، تایمرش رو داره.",
+          "«مکث» و ساعت جلسه بالای صفحه‌ان. «فهرست» کل روز رو نشونت می‌ده و «برگرد به حالت تمرین» برت می‌گردونه.",
+          "«چقدر سخت بود؟» وقت استراحت پرسیده می‌شه. تایمر استراحت نمی‌خوای؟ «بدون تایمر استراحت تمرین کن» رو بزن."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-11-your-plan",
       "at": "2026-12-11T22:30:00Z",
       "en": {

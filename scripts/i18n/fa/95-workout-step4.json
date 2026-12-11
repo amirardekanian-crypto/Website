@@ -1,0 +1,60 @@
+{
+  "area": "The workout screen, step 4 (2026-12-11): Train mode (Guided rebuilt) on by default, Train mode or List on the day, its head (List, the clock and Pause), the warm-up one move at a time, the rest that can be turned off, the pill back, and the guide's Train mode card. Informal تو, written fresh (COM-18).",
+  "exact": {
+    "Train mode": "حالت تمرین",
+    "List": "فهرست",
+    "How you train": "چطور تمرین می‌کنی",
+    "Back to the list": "برگرد به فهرست",
+    "How Train mode works": "حالت تمرین چطور کار می‌کنه",
+    "Train without the rest timer": "بدون تایمر استراحت تمرین کن",
+    "Rest timer is off · turn it on": "تایمر استراحت خاموشه · روشنش کن",
+    "Done · next": "تمام · بعدی",
+    "Done · next move": "تمام · حرکت بعدی",
+    "Back to Train mode": "برگرد به حالت تمرین",
+    "Done ticks the move you are on. Did them already? Tick them here.": "«تمام» حرکتی رو که الان روشی تیک می‌زنه. قبلاً انجامشون دادی؟ همین‌جا تیکشون بزن.",
+    "More: Pause, Rest timer, Train mode, Ask Amir, Stop here and Reset": "بیشتر: مکث، تایمر استراحت، حالت تمرین، از امیر بپرس، همین‌جا تموم کن و ریست",
+    "More: Pause, Rest timer, Train mode, Stop here and Reset": "بیشتر: مکث، تایمر استراحت، حالت تمرین، همین‌جا تموم کن و ریست",
+    "takes you through the session one step at a time. It starts with your warm-up, one move at a time: a move with a time has a ▶ timer, and": "قدم‌به‌قدم کل جلسه رو باهات جلو می‌ره. با گرم کردنت شروع می‌شه، حرکت به حرکت: حرکتی که زمان داره یه تایمر ▶ داره، و",
+    "ticks the move you are on.": "حرکتی رو که روشی تیک می‌زنه.",
+    "moves on, and I see it was skipped.": "می‌ره جلو، و من می‌بینم که ردش کردی.",
+    "Then one set at a time. The weight box shows last time's weight: do the set and tap": "بعدش ست به ست. کادر وزنه وزنهٔ دفعهٔ قبل رو نشون می‌ده: ست رو بزن و",
+    ", and that weight counts unless you type a new one. The rest opens as a half sheet: it asks how hard the set was, with my target already picked, and says what comes next. Tap": "رو بزن؛ همون وزنه حساب می‌شه، مگه اینکه یه عدد جدید بنویسی. استراحت نیم‌صفحه باز می‌شه: می‌پرسه ست چقدر سخت بود، با هدف من که از قبل انتخاب شده، و می‌گه بعدش چیه. زودتر آماده شدی؟",
+    "to start early, or": "رو بزن. می‌خوای ست به ست بری؟",
+    "to go set to set: How hard? then sits on the set screen, with a link to turn the rest timer back on.": "رو بزن: اون‌وقت «چقدر سخت بود؟» میاد روی صفحهٔ ست، با یه لینک که تایمر استراحت رو دوباره روشن می‌کنه.",
+    "goes back a set. Supersets and circuits come round by round. In a week where my note sets a limit, it sits under the top bar, like": "یه ست برمی‌گرده عقب. سوپرست‌ها و سیرکویت‌ها راند به راند میان. هفته‌ای که تو یادداشتم سقف گذاشتم، زیر نوار بالا می‌بینیش، مثل",
+    "At the top, the strip fills as you go, one piece per exercise.": "بالای صفحه، نوار با جلو رفتنت پر می‌شه، یه تیکه برای هر حرکت.",
+    "pauses the session's clock.": "ساعت جلسه رو نگه می‌داره.",
+    "takes you to the whole day, and": "کل روز رو نشونت می‌ده، و",
+    "brings you back to the set you are on.": "برت می‌گردونه سر همون ستی که بودی.",
+    "Train mode is on unless you pick": "حالت تمرین روشنه، مگه اینکه",
+    "under the day's name. The app remembers your pick. Once the clock is going, it's also under": "رو زیر اسم روز انتخاب کنی، و اپ انتخابت رو یادش می‌مونه. وقتی ساعت راه افتاد، اینجا هم هست:",
+    "(Rest timer, Train mode, Ask Amir, Stop here and Reset are in there). Paused, the whole bar turns orange until you tap Resume. The line along it fills as your sets get done. In a week where my note sets a limit, a row under the clock keeps that limit in view, like": "(تایمر استراحت، حالت تمرین، «از امیر بپرس»، «همین‌جا تموم کن» و «ریست» اون تو هستن). مکث که کنی، کل نوار نارنجی می‌شه تا وقتی «ادامه» رو بزنی. خط کنارش هم با هر ستی که می‌زنی پر می‌شه. هفته‌ای که تو یادداشتم سقف گذاشتم، یه ردیف زیر ساعت اون سقف رو جلوی چشمت نگه می‌داره، مثل",
+    "In": "تو",
+    ", only the set you are on is big: the weight and the reps, and your effort while you rest. Supersets and circuits come round by round.": "، فقط ستی که روشی بزرگه: وزنه و تکرار، و شدتت وقتی استراحت می‌کنی. سوپرست‌ها و سیرکویت‌ها راند به راند میان.",
+    "button under an exercise's sets starts the countdown (Train mode starts it for you after every set, unless you turned that off, and it is also under ⋯ on the bar). It shows the rest I wrote for you, when I wrote one, keeps the screen on, and beeps and buzzes when the rest is over (tap the": "زیر ست‌های هر حرکت شمارش معکوس رو شروع می‌کنه (حالت تمرین بعد هر ست خودش شروعش می‌کنه، مگه اینکه خاموشش کرده باشی، و زیر ⋯ روی نوار هم هست). استراحتی که برات نوشتم رو نشون می‌ده، اگه نوشته باشم، صفحه رو روشن نگه می‌داره، و وقتی استراحت تموم شد بوق می‌زنه و می‌لرزه (برای خاموش یا روشن کردن بوق، روی",
+    "button under an exercise’s sets starts the countdown (Train mode starts it for you after every set, unless you turned that off, and it is also under ⋯ on the bar). It shows the rest I wrote for you, when I wrote one, keeps the screen on, and beeps and buzzes when the rest is over (tap the": "زیر ست‌های هر حرکت شمارش معکوس رو شروع می‌کنه (حالت تمرین بعد هر ست خودش شروعش می‌کنه، مگه اینکه خاموشش کرده باشی، و زیر ⋯ روی نوار هم هست). استراحتی که برات نوشتم رو نشون می‌ده، اگه نوشته باشم، صفحه رو روشن نگه می‌داره، و وقتی استراحت تموم شد بوق می‌زنه و می‌لرزه (برای خاموش یا روشن کردن بوق، روی",
+    "when you begin. Train mode takes you through it one set at a time, with your rest timed. Pick List to see everything and tick it yourself.": "رو وقتی شروع می‌کنی بزن. حالت تمرین ست به ست همراهت میاد و استراحتت رو هم زمان می‌گیره. می‌خوای همه‌چیز رو ببینی و خودت تیک بزنی؟ «فهرست» رو انتخاب کن."
+  },
+  "patterns": [
+    [
+      "(\\d+) moves?",
+      "{n1} حرکت"
+    ],
+    [
+      "Now · (\\d+) of (\\d+)",
+      "الان · {n1} از {n2}"
+    ],
+    [
+      "Pause, ([\\d:]+)",
+      "مکث، $1"
+    ],
+    [
+      "Resume, ([\\d:]+)",
+      "ادامه، $1"
+    ],
+    [
+      "Set (\\d+): (.+)",
+      "ست {n1}: {t2}"
+    ]
+  ]
+}

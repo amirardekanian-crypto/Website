@@ -32,5 +32,19 @@ the Centre Court look*, above). The pinned row and the round-by-round circuits b
   Guided's own lock, so a rest's (`restWake()`) or a hold's (`holdWake()`) ending lets go of nothing. Before this the
   phone could sleep between sets. `node scripts/headless/guided-rest.js`, section 10.
 
+**Train mode** (Amir, 2026-12-11, the workout board https://claude.ai/artifact/46k2FAx1xdGv3YH1T18pS8, 3a-3d: "the guided needs real rework";
+"lets put the default on train, but letting them change it, and the app needs to remember their choice"). Guided is called Train mode and is the
+**default**: `guidedPref()` is true unless the phone holds `aa_guided` "0" (the day's **Train mode | List** pick, `modeHTML()`/`setGuidedPref()`,
+before Start; ⋯'s **Train mode** row after). The head: a strip with one piece per exercise and one per run of unlogged items (`paintStepProg()`),
+**List** where ✕ was (`closeStepMode()`, the pick stays), the session's clock with **Pause** (`stepPause()`, the bar's own toggle; orange when
+paused), and ? beside the name. **The warm-up one move at a time** (`renderGroupStep()`): the move to do now is a card (*Now · 1 of 4*, its time a
+timer pill that opens the hold screen for that row), Done ticks it (*Done · next move*) and the last one moves on; the rows still tick one, and a
+MutationObserver on the cards redraws the step when a tick lands. **Rest** is on unless the phone holds `aa_trainrest` "0": the rest screen has
+**Train without the rest timer** (`restOffNow()`); with it off, Done goes straight on (sets only; a circuit round keeps its rest, which asks its
+effort), How hard? sits on the set screen with *Rest timer is off · turn it on*. With rest on, How hard? is asked on the rest screen only. The
+set screen shows the sets as dots and last time's weight as the box's hint (Done keeps it). On the list mid-session **Back to Train mode**
+(`paintTrainBack()`) takes the athlete back to the set they are on. The checks pin the list (`lib.js` sets `aa_guided` "0" unless `opts.train`).
+`scripts/headless/day-finish.js` step 4.
+
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*

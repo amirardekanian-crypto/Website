@@ -139,7 +139,7 @@ async function context(browser, opts) {
 //   { _setlog_Barbell_Back_Squat: [...] }) · fresh: true skips the welcome and install stand-downs.
 async function openProgram(browser, opts = {}) {
   const { ctx, p } = await context(browser, opts);
-  await p.evaluate(([prog, id, spine, hist, dark, seed, stub, fresh]) => {
+  await p.evaluate(([prog, id, spine, hist, dark, seed, stub, fresh, train]) => {
     localStorage.clear();
     localStorage.setItem('__stubcfg', JSON.stringify(Object.assign({ mode: 'online', program: prog, session: { user: { id: 'u' } }, identity: id }, stub)));
     localStorage.setItem('sb-bvipfipbdcyqnbczjmaq-auth-token', '{}');
@@ -148,11 +148,13 @@ async function openProgram(browser, opts = {}) {
     localStorage.setItem(id + '_histcache', JSON.stringify(hist));
     if (!fresh) { localStorage.setItem(id + '_welcomed', '1'); localStorage.setItem('a2hs_dismissed_v1', '1'); }
     if (dark) localStorage.setItem('dark_mode', '1');
+    // Train mode is the app's default since 2026-12-11; the checks written for the list keep the list (aa_guided '0') unless opts.train asks for the default.
+    if (!train) localStorage.setItem('aa_guided', '0');
     Object.entries(seed).forEach(([k, v]) => localStorage.setItem(id + k, typeof v === 'string' ? v : JSON.stringify(v)));
     // A made-up course programme with no athlete.lang opens in Farsi since the move (2026-12-07, planLangOf()); the checks written before it
     // read English, so this phone picks English unless the programme or the check says otherwise.
     if (prog && prog.start && prog.start.safety && !(prog.athlete || {}).lang && !localStorage.getItem('aa_lang')) localStorage.setItem('aa_lang', 'en');
-  }, [opts.prog || fixture(), ID, opts.spine || SPINE, opts.hist || HISTORY, !!opts.dark, opts.seed || {}, opts.stub || {}, !!opts.fresh]);
+  }, [opts.prog || fixture(), ID, opts.spine || SPINE, opts.hist || HISTORY, !!opts.dark, opts.seed || {}, opts.stub || {}, !!opts.fresh, !!opts.train]);
   await p.goto(BASE + '/program.html' + (opts.query || ''), { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => document.getElementById('loading') && document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 });
   await settle(p, 800);   // was a fixed 300 ms on every open (2026-12-09)

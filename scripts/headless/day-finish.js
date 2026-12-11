@@ -315,7 +315,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     t.check('mid-session (a set done, not all): Stop here is for the bar', !(await hidden()));
     const closed = await R(p, '#timer-1 .session-timer-finish');
     t.check('…but it is only drawn on the open row (⋯ closed: not drawn)', !closed.shown, JSON.stringify(closed));
-    t.check('⋯ names what is under it', (await p.getAttribute('#timer-1 .session-timer-more', 'aria-label')) === 'More: Pause, Rest timer, One set at a time, Ask Amir, Stop here and Reset');   // Ask Amir under ⋯ since 2026-10-13
+    t.check('⋯ names what is under it', (await p.getAttribute('#timer-1 .session-timer-more', 'aria-label')) === 'More: Pause, Rest timer, Train mode, Ask Amir, Stop here and Reset');   // Ask Amir under ⋯ since 2026-10-13
     await p.click('#timer-1 .session-timer-more'); await barOpen(p);
     const f = await fit(p);
     t.check('⋯ open: Pause, Rest timer, One set at a time, Ask Amir, How this works, Stop here and Reset as one list, each 44 px to hit, nothing cut', f.count === 7 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
@@ -601,6 +601,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     const w2 = await p.evaluate(() => { const s = getDayCompletion('1'); return { done: s.done, total: s.total, preps: [...document.querySelectorAll('#day1 .is-prep')].every(c => c.classList.contains('checked')) }; });
     t.check('step 1a: Yes ticks the warm-up and the day is whole', w2.preps && w2.done === w2.total, JSON.stringify(w2));
     await p.evaluate(() => scrollTo(0, 0)); await still(p);   // the bar steps aside while the finish card is on screen (data-inview)
+    await H.until(p, () => { const b = document.querySelector('#timer-1 .session-timer-btn'); return b && b.getBoundingClientRect().height > 0; }, 3000);   // and comes back once it is not
 
     const bar = await p.evaluate(() => {
       const b = document.querySelector('#timer-1 .session-timer-btn'), wd = b.querySelector('.stb-w').getBoundingClientRect(), r = b.getBoundingClientRect();
@@ -708,6 +709,63 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     if (mode === 'nopain') t.check('step 3c: three answers with no pain answer are kept the old way when the sheet closes', !after.sheet && !after.r.skipped && after.r.sleep === 3 && !('pain' in after.r), JSON.stringify(after));
     if (mode === 'none') t.check('step 3c: closed with nothing answered, the skip stands and the day shows no check-in', !after.sheet && !after.card && after.r.skipped, JSON.stringify(after));
     t.check(`step 3 (${mode}): no page errors`, p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
+  // ═══ The workout screen, step 4: Train mode (Amir, 2026-12-11) ═══════════════════════════════════════════════════════════
+  //   a. Train mode is the default; the day's Train mode | List pick is kept on the phone, and List starts the session on the list
+  //   b. Start (Train mode) opens it; its head has List, the session's clock and Pause; the strip has one piece per exercise and the warm-up
+  //   c. the warm-up one move at a time (a two-move warm-up here)
+  //   d. rest on by default; Train without the rest timer turns it off (kept), How hard? then sits on the set screen, Done goes on at once
+  //   e. List leaves for the list, and the pill takes the athlete back
+  {
+    const P = H.fixture();
+    const wu = P.workouts.days[0].blocks[0];
+    wu.exercises.push(Object.assign(JSON.parse(JSON.stringify(wu.exercises[0])), { name: 'Glute Bridge', exId: '' }));
+    const { ctx, p } = await openDay(browser, { w: 390, h: 844, prog: P, train: true });
+    const a1 = await p.evaluate(() => ({ pref: guidedPref(), key: localStorage.getItem('aa_guided'), pick: [...document.querySelectorAll('#day-view .day-content.active .dv-mode-b')].map(b => b.dataset.m + ':' + b.getAttribute('aria-checked')).join(' ') }));
+    t.check('step 4a: Train mode is the default, and the day offers Train mode | List with Train mode picked', a1.pref === true && a1.key === null && a1.pick === 'train:true list:false', JSON.stringify(a1));
+    await p.click('#day-view .day-content.active .dv-mode-b[data-m="list"]');
+    const a2 = await p.evaluate(() => ({ key: localStorage.getItem('aa_guided'), pref: guidedPref() }));
+    await p.click('#day-view .day-content.active .dv-mode-b[data-m="train"]');
+    const a3 = await p.evaluate(() => localStorage.getItem('aa_guided'));
+    t.check('step 4a: the pick is kept on the phone (List "0", Train mode "1")', a2.key === '0' && a2.pref === false && a3 === '1', JSON.stringify({ a2, a3 }));
+    await p.evaluate(() => toggleSessionTimer('1')); await H.settle(p);
+    await p.evaluate(() => closeHistorySheet()); await H.settle(p);   // the check-in sheet over it
+    const b1 = await p.evaluate(() => ({ step: !!STEP, exit: (document.querySelector('#stepOverlay .step-exit') || {}).textContent, clock: (document.getElementById('step-clock') || {}).textContent,
+      strip: document.querySelectorAll('#step-prog > span').length, units: new Set(STEP.seq.map((it, i) => it.group ? 'g' + i : 'e' + it.exI)).size }));
+    t.check('step 4b: Start opens Train mode, its head has List and the session clock', b1.step && /List/.test(b1.exit) && /^\d\d:\d\d$/.test(b1.clock), JSON.stringify(b1));
+    t.check('step 4b: the strip has one piece per exercise and one for the warm-up', b1.strip === b1.units && b1.strip >= 2, JSON.stringify(b1));
+    await p.click('#step-pause'); await H.settle(p);
+    const b2 = await p.evaluate(() => ({ running: !!(loadTimer('1') || {}).running, paused: document.getElementById('step-pause').classList.contains('paused') }));
+    await p.click('#step-pause'); await H.settle(p);
+    const b3 = await p.evaluate(() => !!(loadTimer('1') || {}).running);
+    t.check('step 4b: Pause in the head pauses the session (orange) and resumes it', !b2.running && b2.paused && b3, JSON.stringify({ b2, b3 }));
+    const c1 = await p.evaluate(() => ({ group: !!STEP.seq[STEP.pos].group, now: (document.querySelector('#step-scroll .sg-now-k') || {}).textContent, btn: document.querySelector('#step-footer .step-primary-btn').textContent }));
+    await p.click('#step-footer .step-primary-btn'); await H.settle(p);
+    const c2 = await p.evaluate(() => ({ group: !!STEP.seq[STEP.pos].group, now: (document.querySelector('#step-scroll .sg-now-k') || {}).textContent, ticked: STEP.seq[STEP.pos].cards ? STEP.seq[STEP.pos].cards.filter(c => c.classList.contains('checked')).length : -1 }));
+    t.check('step 4c: the warm-up is one move at a time: Now · 1 of 2 with Done · next move, then Now · 2 of 2', c1.group && c1.now === 'Now · 1 of 2' && /next move/.test(c1.btn) && c2.group && c2.now === 'Now · 2 of 2' && c2.ticked === 1, JSON.stringify({ c1, c2 }));
+    await p.click('#step-footer .step-primary-btn'); await H.settle(p);
+    const c3 = await p.evaluate(() => ({ group: !!STEP.seq[STEP.pos].group, name: STEP.seq[STEP.pos].name }));
+    t.check('step 4c: the last move\'s Done moves on to the first exercise', !c3.group && !!c3.name, JSON.stringify(c3));
+    await p.click('#step-footer .step-primary-btn'); await H.until(p, () => document.getElementById('timerOverlay').classList.contains('visible'), 3000); await H.settle(p);
+    const d1 = await p.evaluate(() => ({ rest: document.getElementById('timerOverlay').classList.contains('visible'), off: !document.getElementById('timerRestOff').hidden, pos: STEP.pos }));
+    t.check('step 4d: rest is on by default, with Train without the rest timer on the rest screen', d1.rest && d1.off, JSON.stringify(d1));
+    await p.click('#timerRestOff'); await H.settle(p);
+    const d2 = await p.evaluate(() => ({ key: localStorage.getItem('aa_trainrest'), rest: document.getElementById('timerOverlay').classList.contains('visible'), rpe: !!document.querySelector('#gsSet .gs-rpe'), on: !!document.querySelector('#gsSet .gs-resto'), btn: document.querySelector('#step-footer .step-primary-btn').textContent }));
+    t.check('step 4d: it turns rest off on the phone and moves on; How hard? and "turn it on" are on the set screen', d2.key === '0' && !d2.rest && d2.rpe && d2.on && d2.btn === 'Done · next', JSON.stringify(d2));
+    const pos0 = await p.evaluate(() => STEP.pos);
+    await p.click('#step-footer .step-primary-btn'); await H.settle(p);
+    const d3 = await p.evaluate(p0 => ({ rest: document.getElementById('timerOverlay').classList.contains('visible'), moved: STEP.pos > p0 }), pos0);
+    t.check('step 4d: with rest off, Done goes to the next set at once', !d3.rest && d3.moved, JSON.stringify(d3));
+    await p.click('#gsSet .gs-resto'); await H.settle(p);
+    t.check('step 4d: "turn it on" turns rest back on', (await p.evaluate(() => localStorage.getItem('aa_trainrest'))) === '1');
+    await p.click('#stepOverlay .step-exit'); await H.settle(p);
+    const e1 = await p.evaluate(() => ({ step: !!STEP, pill: !!document.getElementById('trainBack') && !document.getElementById('trainBack').hidden, pref: guidedPref() }));
+    t.check('step 4e: List leaves Train mode for the list (still the pick) and shows Back to Train mode', !e1.step && e1.pill && e1.pref, JSON.stringify(e1));
+    await p.click('#trainBack'); await H.settle(p);
+    t.check('step 4e: the pill takes the athlete back into Train mode', await p.evaluate(() => !!STEP && document.getElementById('trainBack').hidden));
+    t.check('step 4: no page errors', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
 

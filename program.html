@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=125"></script>
+<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=126"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -3189,6 +3189,17 @@
   /* The switch and "Something wrong?" under Start; both go once the session has started (the same two live under ⋯ on the slim bar). */
   #day-view .dv-aux { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px var(--g) 0; }
   #day-view .session-timer.slim ~ .dv-aux, #day-view .session-timer.finished ~ .dv-aux { display: none; }
+  /* Train mode or List (2026-12-11): two halves of one grey pill, the pick white */
+  #day-view .dv-mode { display: inline-grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: var(--sand); }
+  #day-view .dv-mode-b { min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--grey); font: 600 var(--fs-small)/1 'Barlow', sans-serif; cursor: pointer; white-space: nowrap; }
+  #day-view .dv-mode-b[aria-checked="true"] { background: var(--row); color: var(--ink); font-weight: 700; box-shadow: 0 1px 3px rgba(15,16,21,.12); }
+  #day-view .dv-mode-b:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .train-back { position: fixed; z-index: 41; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px;
+    min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--act); color: var(--act-on); font: 700 var(--fs-body)/1 'Barlow', sans-serif;
+    box-shadow: 0 10px 24px -8px rgba(0,0,0,.45); cursor: pointer; white-space: nowrap; }
+  .train-back[hidden] { display: none; }
+  .train-back .tb-go { width: 9px; height: 10px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  .train-back:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   #day-view .dv-sw { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; cursor: pointer; text-align: start; }
   #day-view .dv-sw i { position: relative; flex: none; width: 44px; height: 26px; border-radius: 999px; background: var(--box); transition: background-color .15s; }
   #day-view .dv-sw i::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--row); box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: inset-inline-start .15s; }
@@ -4408,15 +4419,29 @@
      own, black as on the cards) at the end of its row, and the week's limits as one grey strip. The body's own copy of the name is hidden. */
   #stepOverlay { background: var(--paper); }
   #stepOverlay .step-head { flex: none; background: var(--paper); color: var(--ink); }
-  #stepOverlay .step-topbar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; grid-template-areas: "exit eb help" "nm nm nm";
+  #stepOverlay .step-topbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "exit eb help" "nm nm nm";
     align-items: center; column-gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 8px) 16px 4px; }
   #stepOverlay .step-topbar-text { grid-area: eb; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 44px; text-align: center; }
   #stepOverlay .step-eyebrow { font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); white-space: nowrap; }
   #stepOverlay .step-pill { font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); white-space: nowrap; }
   #stepOverlay .step-help, #stepOverlay .step-exit { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0;
     border-radius: 50%; cursor: pointer; color: var(--ink); background: var(--row); box-shadow: var(--sh); font: 500 var(--fs-lead)/1 'Barlow', sans-serif; }
-  #stepOverlay .step-help { grid-area: help; font-weight: 700; }
+  #stepOverlay .step-help { flex: none; font-weight: 700; }
   #stepOverlay .step-exit { grid-area: exit; }
+  /* TRAIN MODE'S HEAD (Amir, 2026-12-11, the workout board 3b): a strip that fills one piece per exercise (the warm-up is one), List where ✕ was
+     (back to the list; the choice of Train mode stays), and the session's clock with Pause, which Guided had no way to reach. Paused, it is orange. */
+  #stepOverlay .step-prog { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 0; }
+  #stepOverlay .step-prog > span { position: relative; height: 4px; border-radius: 2px; overflow: hidden; background: var(--hair); }
+  #stepOverlay .step-prog > span > i { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--k-str-f); }
+  #stepOverlay .step-prog + .step-topbar { padding-top: 8px; }
+  #stepOverlay .step-exit, #stepOverlay .step-pause { width: auto; min-width: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 22px;
+    background: var(--sand); box-shadow: none; font: 700 var(--fs-small)/1 'Barlow', sans-serif; color: var(--ink); }
+  #stepOverlay .step-exit svg { width: 16px; height: 16px; }
+  #stepOverlay .step-pause { grid-area: help; position: relative; display: inline-flex; height: 44px; border: 0; cursor: pointer; font-variant-numeric: tabular-nums; }
+  #stepOverlay .step-pause .sp-ic { position: relative; flex: none; width: 10px; height: 12px; background: linear-gradient(90deg, currentColor 0 3px, transparent 3px 7px, currentColor 7px 10px); }
+  #stepOverlay .step-pause.paused { background: var(--look); color: var(--on-look); }
+  #stepOverlay .step-pause.paused .sp-ic { background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }   /* a clip, not borders: the Farsi page flips left and right in the styles */
+  #stepOverlay .step-pause:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   #stepOverlay .step-help:active, #stepOverlay .step-exit:active { transform: scale(0.92); }
   #stepOverlay .step-help:focus-visible, #stepOverlay .step-exit:focus-visible, #stepOverlay .step-about:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   #stepOverlay .step-namerow { grid-area: nm; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; margin-top: 12px; }
@@ -4489,6 +4514,26 @@
   #stepOverlay .sg-txt { min-width: 0; }
   #stepOverlay .sg-name { display: block; font-size: var(--fs-body); font-weight: 600; line-height: 1.25; }
   #stepOverlay .sg-dose { display: block; margin-top: 2px; font-size: var(--fs-small); color: var(--grey); }
+  /* the move to do now (one move at a time, 2026-12-11): a card in the warm-up's colour, its time a big timer pill */
+  #stepOverlay .sg-now { margin: 12px 0 8px; padding: 16px; border-radius: 20px; background: var(--k-rec-tint); color: var(--ink); }
+  #stepOverlay .sg-now-k { font: 700 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--k-rec-t); }
+  #stepOverlay .sg-now-name { margin-top: 6px; font: 700 var(--fs-title)/1.15 'Barlow', sans-serif; overflow-wrap: anywhere; }
+  #stepOverlay .sg-now-dose { margin-top: 6px; font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  #stepOverlay .sg-now-hold { display: flex; justify-content: center; margin-top: 12px; }
+  #stepOverlay .sg-now-hold .hold-pill { min-height: 64px; padding: 0 28px; font-size: var(--fs-head); background: var(--row); }
+  #stepOverlay .sg-row.now:not(.done) .sg-ring { border-color: var(--ink); border-width: 2px; }
+  #stepOverlay .sg-row.now .sg-name { font-weight: 700; }
+  /* Train mode's set screen (2026-12-11): the sets as a row of dots, and the rest switch's two doors */
+  #stepOverlay .gs-list.gs-dots { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; border: 0; }
+  #stepOverlay .gs-list.gs-dots li { display: grid; place-items: center; width: 32px; height: 32px; min-height: 0; margin: 0; padding: 0; border: 2px solid var(--box); border-radius: 50%;
+    font: 700 var(--fs-small)/1 'Barlow', sans-serif; color: var(--grey); background: none; }
+  #stepOverlay .gs-list.gs-dots li.done { border-color: var(--gk, var(--k-str-f)); background: var(--gk, var(--k-str-f)); color: var(--ink); }
+  #stepOverlay .gs-list.gs-dots li.now:not(.done) { border-color: var(--ink); color: var(--ink); }
+  #stepOverlay .gs-resto { display: block; min-height: 44px; margin: 4px 0 0; padding: 0; border: 0; background: none; font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey);
+    text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+  #timerOverlay .timer-restoff { display: block; min-height: 44px; margin: 8px auto 0; padding: 0 12px; border: 0; background: none; font: 600 var(--fs-small)/1.3 'Barlow', sans-serif;
+    color: var(--grey); text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+  #timerOverlay .timer-restoff[hidden] { display: none; }
   #stepOverlay .sg-hint { margin: 14px 0 0; font-size: var(--fs-small); line-height: 1.4; color: var(--grey); }
   #stepOverlay .step-footer { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 12px); background: var(--paper); }
   #stepOverlay .step-nav-btn, #stepOverlay .step-primary-btn { min-height: 56px; padding: 0 16px; border: 0; cursor: pointer; white-space: nowrap;
@@ -8991,6 +9036,9 @@
     <div class="timer-log" id="timerLog" hidden></div>
     <!-- Guided Mode only: what comes after this rest (paintTimerNext()). -->
     <div class="timer-next" id="timerNext" hidden></div>
+    <!-- Train mode only: rest is on by default and this turns it off on this phone (setTrainRest(); Amir, 2026-12-11: "some one might just want to put in
+         his logs after all sets, are may not want to use the rest timer, should be able to"). The set screen then offers it back. -->
+    <button type="button" class="timer-restoff" id="timerRestOff" hidden onclick="restOffNow()">Train without the rest timer</button>
     <!-- Guided Mode only: one thing to think about for that next set, from the hand-back on (paintGetSet(), Serve Clock). -->
     <p class="timer-cue" id="timerCue" aria-live="polite" hidden></p>
   </div>
@@ -9060,16 +9108,18 @@
   <!-- The bar is the slim session bar's green (Centre Court, 2026-10-13): one eyebrow line (the exercise's place and the set's), ? and ✕ as
        the cover's glass buttons, then the exercise's name with its ⓘ (the card's own, paintStepAbout()), then the week's limits row. -->
   <div class="step-head">
+    <div class="step-prog" id="step-prog" aria-hidden="true"></div>
     <div class="step-topbar">
       <div class="step-topbar-text">
         <div class="step-eyebrow" id="step-eyebrow"></div>
         <div class="step-pill" id="step-pill"></div>
       </div>
-      <button type="button" class="step-help" onclick="openHelp('guided')" aria-label="How Guided works">?</button>
-      <button type="button" class="step-exit" onclick="closeStepMode()" aria-label="Exit guided mode">✕</button>
+      <button type="button" class="step-exit" onclick="closeStepMode()" aria-label="Back to the list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>List</span></button>
+      <button type="button" class="step-pause" id="step-pause" onclick="stepPause()" aria-label="Pause"><span class="sp-ic" aria-hidden="true"></span><span class="sp-t" id="step-clock">00:00</span></button>
       <div class="step-namerow">
         <div class="step-name" id="step-name" role="heading" aria-level="2"></div>
         <button type="button" class="step-about" id="step-about" onclick="stepAbout()" hidden>i</button>
+        <button type="button" class="step-help" onclick="openHelp('guided')" aria-label="How Train mode works">?</button>
       </div>
     </div>
     <div class="step-week" id="step-week" hidden></div>
@@ -11735,7 +11785,7 @@ const ONB_TEXT = {
   open: (go, test) => test
     ? 'Your first session is a test day. Warm up, then the tests. I\'ll walk you through it.'
     : 'Your first day is ready. Tap <b>' + esc(go) + '</b> and I\'ll show you the rest as you go.',
-  bar: g => g ? '<b>Start</b> when you begin, and tick as you go. Or switch on <b>One set at a time</b> first, and I take you through it with your rest timed.' : '<b>Start</b> when you begin, and tick as you go.',
+  bar: g => g ? '<b>Start</b> when you begin. Train mode takes you through it one set at a time, with your rest timed. Pick List to see everything and tick it yourself.' : '<b>Start</b> when you begin, and tick as you go.',
   // Worded for the row it sits under: no weight for a bodyweight move, no reps for a hold. In Guided the set is done with its own big button.
   set: (row, guided) => {
     const wt = row.querySelector('.ex-set-wbox') && row.querySelector('.ex-set-wbox').offsetParent;
@@ -11834,7 +11884,7 @@ function onbTarget(k, ctx, day, content, t, o) {
     const openCard = '.checklist-item:not(.collapsed) ', bar = $('timer-' + day);
     if (k === 'bar') {
       if (!bar || (t && (t.finished || t.sessionStart))) return null;
-      const b = q(bar, '.session-timer-btn'), g = !!q(content, '.dv-aux .dv-sw');   // Start; the switch under it only where there are sets
+      const b = q(bar, '.session-timer-btn'), g = !!q(content, '.dv-aux .dv-mode');   // Start; Train mode or List under the name, only where there are sets
       return b ? { at: bar, ring: b, args: [g], sig: g ? 'g' : 's' } : null;
     }
     if (k === 'set') { const row = q(content, openCard + '.ex-set-row.live'), c = q(row, '.ex-set-check'); return c ? { at: row, ring: c, args: [row, false] } : null; }
@@ -13991,11 +14041,11 @@ function renderHome() {
         <button type="button" class="session-timer-btn" data-sym="play" onclick="toggleSessionTimer('${day.id}')"><span class="stb-w">Start</span><span class="stb-g" aria-hidden="true">${playMark(10, 12)}</span></button>
         <button type="button" class="stb-rest" onclick="barRest('${day.id}')" aria-label="Rest timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.8l2.4 1.4M9.5 3h5"/></svg></button>
       </div>
-      <button type="button" class="session-timer-more" aria-haspopup="menu" aria-expanded="false" aria-label="More: Pause, Rest timer, ${hasStandard ? 'One set at a time, ' : ''}Ask Amir, Stop here and Reset" onclick="toggleBarMore('${day.id}')"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg></button>
+      <button type="button" class="session-timer-more" aria-haspopup="menu" aria-expanded="false" aria-label="More: Pause, Rest timer, ${hasStandard ? 'Train mode, ' : ''}Ask Amir, Stop here and Reset" onclick="toggleBarMore('${day.id}')"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg></button>
       <div class="stb-menu" role="menu">
         <button type="button" class="stbm-i stbm-pause" role="menuitem" onclick="barPause('${day.id}')"><svg class="i-ps" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg><svg class="i-pl" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg><span class="stbm-pt">Pause</span></button>
         <button type="button" class="stbm-i stbm-rest" role="menuitem" onclick="foldBarMore(document.getElementById('timer-${day.id}')); barRest('${day.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.8l2.4 1.4M9.5 3h5"/></svg><span>Rest timer</span></button>
-        ${hasStandard ? `<button type="button" class="stbm-i dv-sw" role="switch" aria-checked="${guidedPref()}" onclick="barGuided('${day.id}')"><i aria-hidden="true"></i><span>One set at a time</span></button>` : ''}
+        ${hasStandard ? `<button type="button" class="stbm-i dv-sw" role="switch" aria-checked="${guidedPref()}" onclick="barGuided('${day.id}')"><i aria-hidden="true"></i><span>Train mode</span></button>` : ''}
         <a class="stbm-i session-timer-ask" role="menuitem" href="#" target="_blank" rel="noopener" onclick="this.href=askAmirUrl('${day.id}')">${WA_ICON}<span class="sta-txt">Ask Amir</span></a>
         <button type="button" class="stbm-i" role="menuitem" onclick="foldBarMore(document.getElementById('timer-${day.id}')); openHelp('logging')"><span class="stbm-ic" aria-hidden="true">${window.ICON('help')}</span><span>How this works</span></button>
         <i class="stbm-line" aria-hidden="true"></i>
@@ -14004,7 +14054,7 @@ function renderHome() {
       </div>
       ${limits}
     </div>`;
-    html += `<div class="dv-aux">${hasStandard ? `<button type="button" class="dv-sw" role="switch" aria-checked="${guidedPref()}" onclick="toggleGuidedPref()"><i aria-hidden="true"></i><span>One set at a time</span></button>` : '<span></span>'}${somethingWrongHTML(day)}</div>`;
+    html += `<div class="dv-aux">${hasStandard ? modeHTML() : '<span></span>'}${somethingWrongHTML(day)}</div>`;
     html += `<div class="dv-mom" id="mom-${day.id}" hidden></div>`;
 
     // Numbering across the working blocks (1 → their exercises); the warm-up's rows have no number, their tick is the circle at the right.
@@ -15692,7 +15742,7 @@ const CEILING_HELP = `
 
 const APP_GUIDE = [
   { icon: 'compass', key: 'around', title: 'Getting around',
-    body: `<p>Everything lives under the tabs along the bottom:</p><ul><li><strong>Home</strong> is your week. Next up comes first: tap the play button to open it. Under it is your week in one line, like 2 of 4 this week and 4 weeks in a row, with a bar that fills as you train. If I wrote you a note for the week, it sits there as a small black bubble. Tap Got it when you have read it. Then come the other days (tap one to open it) and your habits, three to a row. Tap the + on a habit to add one. Tap the habit itself to see what counts.</li><li><strong>Progress</strong> is how it is going. It has two pages. Results opens first: your four numbers since day one, this cycle's sessions and the month's job when I set one, the three lifts that moved most, your weeks, then your tools: body weight, personal records and achievements. Each tool shows a little of what is inside. Tap it to open its page. Your plan is this cycle: its week, the goals I set for it and my note, then your whole road. Each cycle you finished opens what you trained, and the ones to come show when they start.</li><li><strong>Library</strong> is extra, apart from your programme. It has three tabs: Workouts, Reads and Exercises. A search box at the top finds what you want. Workouts sit in big picture tiles, one to a row. Open a workout to see what it is for, its minutes, its level and its kit. A workout you pick yourself never changes your week's plan. Two moments bring one to you: after a check-in that says you are sore, the finished session offers a day-after workout, and once every session of the week is done, Home offers a short extra. Each goes once you have opened it.</li><!--crew--><li><strong>Coach</strong> is where I talk to you: my notes in one thread, the playbook, and a black Reply on WhatsApp button at the bottom.</li></ul><p>The <strong>tray</strong> beside your initials is your <strong>Inbox</strong>. It lists what happened to you in the last 7 days, like a cheer, a reply or a like, and the notes and cycles I send you. A number on it means something is new. Tap a line to go there.</p><p><strong>Your initials</strong>, top right, open your account, in three groups. The app: language, theme, reminders and installing. <!--profile-->Help: this guide and the privacy notice. <strong>Sign out</strong> sits apart at the bottom and takes a second tap. A word with a dotted line under it, like <strong>How hard?</strong> or <strong>tempo</strong>, opens its part of this guide too.</p><p><strong>During a session</strong> the tabs hide so the workout has the screen. The black bar at the bottom is the clock, <strong>Pause</strong> and <strong>⋯</strong> (Rest timer, One set at a time, Ask Amir, Stop here and Reset are in there). Paused, the whole bar turns orange until you tap Resume. The line along it fills as your sets get done. In a week where my note sets a limit, a row under the clock keeps that limit in view, like <strong>Max RPE 7 · 1 set fewer</strong>. That week an RPE you log over the limit turns orange. <strong>← Home</strong> takes you back, and the clock keeps running.</p><p><strong>Closing things</strong>: <strong>←</strong> at the top left takes a screen back, <strong>✕</strong> at the top right closes a video, and a sheet that slides up from the bottom closes with a swipe down, a tap above it, or <strong>Close</strong> at its top right. Your phone's Back button closes whatever is on top.</p>` },
+    body: `<p>Everything lives under the tabs along the bottom:</p><ul><li><strong>Home</strong> is your week. Next up comes first: tap the play button to open it. Under it is your week in one line, like 2 of 4 this week and 4 weeks in a row, with a bar that fills as you train. If I wrote you a note for the week, it sits there as a small black bubble. Tap Got it when you have read it. Then come the other days (tap one to open it) and your habits, three to a row. Tap the + on a habit to add one. Tap the habit itself to see what counts.</li><li><strong>Progress</strong> is how it is going. It has two pages. Results opens first: your four numbers since day one, this cycle's sessions and the month's job when I set one, the three lifts that moved most, your weeks, then your tools: body weight, personal records and achievements. Each tool shows a little of what is inside. Tap it to open its page. Your plan is this cycle: its week, the goals I set for it and my note, then your whole road. Each cycle you finished opens what you trained, and the ones to come show when they start.</li><li><strong>Library</strong> is extra, apart from your programme. It has three tabs: Workouts, Reads and Exercises. A search box at the top finds what you want. Workouts sit in big picture tiles, one to a row. Open a workout to see what it is for, its minutes, its level and its kit. A workout you pick yourself never changes your week's plan. Two moments bring one to you: after a check-in that says you are sore, the finished session offers a day-after workout, and once every session of the week is done, Home offers a short extra. Each goes once you have opened it.</li><!--crew--><li><strong>Coach</strong> is where I talk to you: my notes in one thread, the playbook, and a black Reply on WhatsApp button at the bottom.</li></ul><p>The <strong>tray</strong> beside your initials is your <strong>Inbox</strong>. It lists what happened to you in the last 7 days, like a cheer, a reply or a like, and the notes and cycles I send you. A number on it means something is new. Tap a line to go there.</p><p><strong>Your initials</strong>, top right, open your account, in three groups. The app: language, theme, reminders and installing. <!--profile-->Help: this guide and the privacy notice. <strong>Sign out</strong> sits apart at the bottom and takes a second tap. A word with a dotted line under it, like <strong>How hard?</strong> or <strong>tempo</strong>, opens its part of this guide too.</p><p><strong>During a session</strong> the tabs hide so the workout has the screen. The black bar at the bottom is the clock, <strong>Pause</strong> and <strong>⋯</strong> (Rest timer, Train mode, Ask Amir, Stop here and Reset are in there). Paused, the whole bar turns orange until you tap Resume. The line along it fills as your sets get done. In a week where my note sets a limit, a row under the clock keeps that limit in view, like <strong>Max RPE 7 · 1 set fewer</strong>. That week an RPE you log over the limit turns orange. <strong>← Home</strong> takes you back, and the clock keeps running.</p><p><strong>Closing things</strong>: <strong>←</strong> at the top left takes a screen back, <strong>✕</strong> at the top right closes a video, and a sheet that slides up from the bottom closes with a swipe down, a tap above it, or <strong>Close</strong> at its top right. Your phone's Back button closes whatever is on top.</p>` },
   { icon: 'book', key: 'course', title: 'Your course', when: () => courseEdition(),   // course move, step 4: only the course edition has a start page
     body: `<p>Your course has a start page: what it is, the safety questions, who it is for and how to use it.</p><p>You can open it from Your course in your settings, from the button below, or from If something feels wrong at the top of every session.</p><p><button type="button" class="cs-link" onclick="event.stopPropagation(); openStartPage()">Open the start page</button></p>` },
   { icon: 'sun', key: 'serve', title: 'First Serve: your first week', when: () => firstServeWanted(),
@@ -15704,9 +15754,9 @@ const APP_GUIDE = [
   { icon: 'mindset', title: 'The readiness check',
     body: `<p>When you tap Start, a quick <strong>readiness check</strong> pops up: three questions (1–5) on sleep, energy and soreness. It takes about ten seconds.</p><p>Answer honestly. There are no right answers. On a lower day the app changes <strong>today's targets</strong>, never your programme: every effort 1 lower (never below 6), and on a really rough day the session is just the warm-up, your first power move and your first main lift, with the rest optional. Sore? Jumps and landings are halved, or skipped if it's bad. A line at the top of the session says what changed, and <strong>Train as written</strong> puts it all back. It also tells me how you're walking in, so I can adjust your <em>next</em> week. Skip it and I'm coaching with less information.</p>` },
   { icon: 'edit', key: 'logging', title: 'Logging your sets',
-    body: `<p>A closed exercise shows its numbers on one line, like <strong>4 × 6 · Effort 7/10</strong> (sets × reps and the effort target), my pill when there's a grip or an intention, and a small orange dot when I've left you a <strong>Coach's Note</strong>. A black <strong>i</strong> after its name means I wrote you a reason for it.</p><p>Tap it to open it (tap its name again to close it): my note comes first, in one line (tap More for all of it), then the tempo when I wrote one, then your sets. Under them are Your history, on an exercise you've done before, and <strong>How to do it</strong> (the video when there is one, what you need, the steps, then the cues). Before you start, How to do it opens by itself the first time you meet an exercise. Once the session is running, an exercise opens on its sets and How to do it stays one tap away. The ▶ on it means there is a video. If the video won't play on your phone, tap <strong>Open in YouTube</strong> under it.</p><p>Every set is already written for you: the <strong>reps</strong> box shows the number I prescribed.</p><p>Put in the weight you used, then <strong>tap the circle</strong> when the set is done. A jump, a hold or a bodyweight move has no kg box. Once you've logged a weight on an exercise, it keeps one. That one tap means "done as written". On a hold, like a plank, the time on each set is a grey button with ▶: tap it and the timer fills the screen, big enough to read from the floor. Get set during 3-2-1, then it counts down and ticks the set at 0. Don't want the timer? Just tap the circle. <strong>Stop</strong> or <strong>✕</strong> stops it. On a hold done each side, it waits after the first side: get set on the other side and tap <strong>Start side 2</strong>. Did fewer (or more)? Type what you actually did: it turns orange, and I see it.</p><p>The small <strong>kg</strong> at the top of the weight boxes, or inside each box on a superset, is the unit. Some machines show pounds, and some show no weight at all. Tap it and pick <strong>kg</strong>, <strong>lb</strong> or <strong>plates</strong>. For plates, count the stack and type that number. Pick it once on an exercise and it stays that way next time. Picked the wrong one? Tap <strong>Undo</strong> in the note that shows.</p><p>An empty weight box shows last time's weight in grey, under a small <em>LAST</em>. Tick the set without typing, and that weight counts for today. A weight you type fills the empty sets below it, so one number in set 1 does the lot. If a weight is far above your numbers for that lift, the circle asks once first: tap it again to keep it.</p><p>Once a set is ticked, <strong>How hard?</strong> opens under it with my target already picked. Felt like the target? Leave it and it folds by itself. Different? Tap your RPE, 6 to 10. It folds into a small tag you can tap to change, and tapping the number you picked clears it. A superset or circuit asks once a round, with the same buttons.</p><p>When the last set has its effort, the card folds into one small line of what you did, even if an earlier set has none, and the next exercise opens. Tick the next set and a set you did not rate folds into a small tag that says How hard?: tap it to rate.</p><p>A <strong>warm-up</strong> is a short list: tap a movement for its steps and cues, ▶ plays its video (with <strong>Open in YouTube</strong> under the player if it won't play), and <strong>tap the circle</strong> on the right when it's done. A superset or circuit has <strong>a circle for each round</strong> under its movements: tick each round as you finish it. A movement with a time has the same grey ▶ button for its timer, and the round is still yours to tick. In a superset or circuit each movement's cues stay open, and <strong>How to do it</strong> under them shows its steps (and its video, when the line starts with ▶).</p><p>With <strong>One set at a time</strong> on, only the set you are on is big: the weight, the reps and your effort. Supersets and circuits come round by round.</p><p>Under the sets, <strong>Note</strong> sits on the left and <strong>Rest ⏱</strong> on the right. The <strong>Note</strong> is for today's session: I get it with this session only, and it stays in your history. Tap <strong>Your history</strong> on the open exercise to read it.</p>` },
-  { icon: 'tracking', key: 'guided', title: 'One set at a time',
-    body: `<p><strong>One set at a time</strong> takes you through the session with only the set you are on big: the weight, the reps and <strong>How hard?</strong>, from 6 to 10. The weight box starts empty, with last time beside it. Do the set, fill it in and tap <strong>Done · start rest</strong>. The rest opens as a half sheet that says what comes next. When it is over you move to the next set, or tap <strong>I'm ready</strong> to start early. <strong>‹ Prev</strong> goes back a set. The small <strong>i</strong> by the exercise&rsquo;s name in the top bar says what it is for. Supersets and circuits come round by round. It starts with your warm-up: tick each part as you do it, or tap <strong>Done ✓</strong> for all of it. <strong>Skip</strong> moves on, and I see it was skipped. In a week where my note sets a limit, it sits under the top bar and under the effort buttons while you rest, like <strong>Max effort 7</strong>.</p><p>At the end, <strong>Finish session ✓</strong> takes you to the card to rate the session and tap <strong>Done</strong>. <strong>✕</strong> closes it at any point, and everything you logged stays.</p><p>Before you start, it is a switch under <strong>Start</strong>. Once the clock is going, it's under <strong>⋯</strong>.</p>` },
+    body: `<p>A closed exercise shows its numbers on one line, like <strong>4 × 6 · Effort 7/10</strong> (sets × reps and the effort target), my pill when there's a grip or an intention, and a small orange dot when I've left you a <strong>Coach's Note</strong>. A black <strong>i</strong> after its name means I wrote you a reason for it.</p><p>Tap it to open it (tap its name again to close it): my note comes first, in one line (tap More for all of it), then the tempo when I wrote one, then your sets. Under them are Your history, on an exercise you've done before, and <strong>How to do it</strong> (the video when there is one, what you need, the steps, then the cues). Before you start, How to do it opens by itself the first time you meet an exercise. Once the session is running, an exercise opens on its sets and How to do it stays one tap away. The ▶ on it means there is a video. If the video won't play on your phone, tap <strong>Open in YouTube</strong> under it.</p><p>Every set is already written for you: the <strong>reps</strong> box shows the number I prescribed.</p><p>Put in the weight you used, then <strong>tap the circle</strong> when the set is done. A jump, a hold or a bodyweight move has no kg box. Once you've logged a weight on an exercise, it keeps one. That one tap means "done as written". On a hold, like a plank, the time on each set is a grey button with ▶: tap it and the timer fills the screen, big enough to read from the floor. Get set during 3-2-1, then it counts down and ticks the set at 0. Don't want the timer? Just tap the circle. <strong>Stop</strong> or <strong>✕</strong> stops it. On a hold done each side, it waits after the first side: get set on the other side and tap <strong>Start side 2</strong>. Did fewer (or more)? Type what you actually did: it turns orange, and I see it.</p><p>The small <strong>kg</strong> at the top of the weight boxes, or inside each box on a superset, is the unit. Some machines show pounds, and some show no weight at all. Tap it and pick <strong>kg</strong>, <strong>lb</strong> or <strong>plates</strong>. For plates, count the stack and type that number. Pick it once on an exercise and it stays that way next time. Picked the wrong one? Tap <strong>Undo</strong> in the note that shows.</p><p>An empty weight box shows last time's weight in grey, under a small <em>LAST</em>. Tick the set without typing, and that weight counts for today. A weight you type fills the empty sets below it, so one number in set 1 does the lot. If a weight is far above your numbers for that lift, the circle asks once first: tap it again to keep it.</p><p>Once a set is ticked, <strong>How hard?</strong> opens under it with my target already picked. Felt like the target? Leave it and it folds by itself. Different? Tap your RPE, 6 to 10. It folds into a small tag you can tap to change, and tapping the number you picked clears it. A superset or circuit asks once a round, with the same buttons.</p><p>When the last set has its effort, the card folds into one small line of what you did, even if an earlier set has none, and the next exercise opens. Tick the next set and a set you did not rate folds into a small tag that says How hard?: tap it to rate.</p><p>A <strong>warm-up</strong> is a short list: tap a movement for its steps and cues, ▶ plays its video (with <strong>Open in YouTube</strong> under the player if it won't play), and <strong>tap the circle</strong> on the right when it's done. A superset or circuit has <strong>a circle for each round</strong> under its movements: tick each round as you finish it. A movement with a time has the same grey ▶ button for its timer, and the round is still yours to tick. In a superset or circuit each movement's cues stay open, and <strong>How to do it</strong> under them shows its steps (and its video, when the line starts with ▶).</p><p>In <strong>Train mode</strong>, only the set you are on is big: the weight and the reps, and your effort while you rest. Supersets and circuits come round by round.</p><p>Under the sets, <strong>Note</strong> sits on the left and <strong>Rest ⏱</strong> on the right. The <strong>Note</strong> is for today's session: I get it with this session only, and it stays in your history. Tap <strong>Your history</strong> on the open exercise to read it.</p>` },
+  { icon: 'tracking', key: 'guided', title: 'Train mode',
+    body: `<p><strong>Train mode</strong> takes you through the session one step at a time. It starts with your warm-up, one move at a time: a move with a time has a ▶ timer, and <strong>Done</strong> ticks the move you are on. <strong>Skip</strong> moves on, and I see it was skipped.</p><p>Then one set at a time. The weight box shows last time's weight: do the set and tap <strong>Done · start rest</strong>, and that weight counts unless you type a new one. The rest opens as a half sheet: it asks how hard the set was, with my target already picked, and says what comes next. Tap <strong>I'm ready</strong> to start early, or <strong>Train without the rest timer</strong> to go set to set: How hard? then sits on the set screen, with a link to turn the rest timer back on. <strong>‹ Prev</strong> goes back a set. Supersets and circuits come round by round. In a week where my note sets a limit, it sits under the top bar, like <strong>Max effort 7</strong>.</p><p>At the top, the strip fills as you go, one piece per exercise. <strong>Pause</strong> pauses the session's clock. <strong>List</strong> takes you to the whole day, and <strong>Back to Train mode</strong> brings you back to the set you are on.</p><p>At the end, <strong>Finish session ✓</strong> takes you to the card to rate the session and tap <strong>Done</strong>.</p><p>Train mode is on unless you pick <strong>List</strong> under the day's name. The app remembers your pick. Once the clock is going, it's also under <strong>⋯</strong>.</p>` },
   { icon: 'technique', title: 'The ⓘ: what an exercise is for',
     body: `<p>The small <strong>i</strong> at the right end of every exercise answers what you'd ask me about it. <strong>What does it do?</strong> and the qualities it builds (tap one to read what it means). <strong>How does it help on court?</strong> <strong>Where will I feel it?</strong> shows your body front and back with the working muscles in green, and a line under it names them, the main ones first.</p><p>Then three short lists. Under <strong>Too hard?</strong> are the <strong>Regressions</strong>, easier versions of the same movement. Under <strong>Too easy?</strong> are the <strong>Progressions</strong>, harder versions. Under <strong>Other kit?</strong> are the <strong>Alternatives</strong>, the same movement on other equipment. Tap a name to read about it. A name marked <em>Not in the app yet</em> has no page of its own yet.</p><p>When the <strong>i</strong> is orange, I picked that exercise because of something about <em>you</em>: your goal, your knee, your last test. The sheet opens with that reason under <strong>Why am I doing this?</strong>, signed by me. When your plan has reasons like that, they're on one page too: tap <strong>Why your plan looks like this</strong> on <strong>Progress</strong>, under your current cycle in the Game Plan.</p><p><strong>Your history</strong> at the bottom says how many times you've done it and what you did last time. Tap it for your last 12 sessions.</p><p>Every exercise is also in <strong>Library → Exercises</strong>, with <strong>How do I do it?</strong> (the video when there is one, the steps and the cues), and there you can also see every day of your plan that uses it. Moving to a harder version is my call, made when I write your next cycle. If your gym doesn't have the equipment, message me and I'll swap it.</p>` },
   { icon: 'schedule', title: 'What each day builds',
@@ -15717,7 +15767,7 @@ const APP_GUIDE = [
     body: `<p>Open <strong>Progress</strong> and tap <strong>Personal Records</strong> to see this for every
     exercise you train, and how it has moved.</p>` + CEILING_HELP },
   { icon: 'check-circle', title: 'Finishing a session',
-    body: `<p>As soon as you log your first set, a card at the bottom of the session shows how far you are, like <strong>In progress · 4 of 11 sets</strong>. When every set is done it reads <strong>All done</strong>. Forgot to tick the warm-up? The card is ready anyway, and I ask you once if you did it.</p><p>Rate how hard the whole session was, from 1 to 10, add a note if you want, and tap <strong>Done · send to coach ✓</strong>. That one tap finishes the session and sends it to me. No signal? It waits on your phone and goes by itself when you have signal. The card says where it is. With <strong>One set at a time</strong> on, <strong>Finish session ✓</strong> brings you to this card.</p><p>Stopping early? Tap <strong>Stop here</strong>, then again to confirm, so a stray tap can't end your session. You'll also find it under <strong>⋯</strong> in the bar at the bottom. Rate it and tap Done the same way, or <strong>Keep going</strong>.</p><p>If something isn't logged, the card says what, under <strong>Still to log</strong>: a set not ticked, a set with no weight or no effort, a round not ticked. Tap a line to go straight to it. It goes from the list as soon as you log it.</p><p>One session at a time. While a day is under way, Home shows it with <strong>Resume</strong>, and the other days wait until you finish it or stop it.</p><p>Once Career Mode is on, the card also says what the session earns, like <strong>This session earns +470 XP</strong>, and after Done the green card shows what it added and your level.</p><p>The card also shows the marks the session moves you toward, like <strong>24 of 25 sessions with Amir</strong>. It shows three lines at most. A line that ends <strong>when the week counts</strong> waits for my side to confirm it. After <strong>Done</strong>, a mark or an achievement you earned shows on the green card. While it says <strong>Adding it up</strong>, my side hasn't confirmed it yet. Once it has, <strong>Share</strong> is there. The big ones open full screen.</p><p>After Done, your rating and note sit under <strong>Your rating</strong>. Change either and a <strong>Send the update</strong> button appears.</p><p>Started the wrong day, or want to start again? <strong>Reset</strong> clears the clock, the check-in, your ticks and your RPEs. It's under <strong>⋯</strong> in the bar at the bottom and takes two taps. The weights you typed stay.</p><p><strong>Finish every session you train.</strong> It's how I see your numbers and feedback for the week. Without it I can't adjust your programme properly. Forget to tap Done? If your notifications are on, your phone reminds you 10 minutes after your last set. Tap it and you land on this card. And the next time you open the app, it asks how hard that session was, so I still get it.</p>` },
+    body: `<p>As soon as you log your first set, a card at the bottom of the session shows how far you are, like <strong>In progress · 4 of 11 sets</strong>. When every set is done it reads <strong>All done</strong>. Forgot to tick the warm-up? The card is ready anyway, and I ask you once if you did it.</p><p>Rate how hard the whole session was, from 1 to 10, add a note if you want, and tap <strong>Done · send to coach ✓</strong>. That one tap finishes the session and sends it to me. No signal? It waits on your phone and goes by itself when you have signal. The card says where it is. In <strong>Train mode</strong>, <strong>Finish session ✓</strong> brings you to this card.</p><p>Stopping early? Tap <strong>Stop here</strong>, then again to confirm, so a stray tap can't end your session. You'll also find it under <strong>⋯</strong> in the bar at the bottom. Rate it and tap Done the same way, or <strong>Keep going</strong>.</p><p>If something isn't logged, the card says what, under <strong>Still to log</strong>: a set not ticked, a set with no weight or no effort, a round not ticked. Tap a line to go straight to it. It goes from the list as soon as you log it.</p><p>One session at a time. While a day is under way, Home shows it with <strong>Resume</strong>, and the other days wait until you finish it or stop it.</p><p>Once Career Mode is on, the card also says what the session earns, like <strong>This session earns +470 XP</strong>, and after Done the green card shows what it added and your level.</p><p>The card also shows the marks the session moves you toward, like <strong>24 of 25 sessions with Amir</strong>. It shows three lines at most. A line that ends <strong>when the week counts</strong> waits for my side to confirm it. After <strong>Done</strong>, a mark or an achievement you earned shows on the green card. While it says <strong>Adding it up</strong>, my side hasn't confirmed it yet. Once it has, <strong>Share</strong> is there. The big ones open full screen.</p><p>After Done, your rating and note sit under <strong>Your rating</strong>. Change either and a <strong>Send the update</strong> button appears.</p><p>Started the wrong day, or want to start again? <strong>Reset</strong> clears the clock, the check-in, your ticks and your RPEs. It's under <strong>⋯</strong> in the bar at the bottom and takes two taps. The weights you typed stay.</p><p><strong>Finish every session you train.</strong> It's how I see your numbers and feedback for the week. Without it I can't adjust your programme properly. Forget to tap Done? If your notifications are on, your phone reminds you 10 minutes after your last set. Tap it and you land on this card. And the next time you open the app, it asks how hard that session was, so I still get it.</p>` },
   // 2026-11-24: The Last Word (#140) and Matched Pair (#143), round 14 'The Changeover', told here by the What's new rule.
   { icon: 'moon', key: 'recovery', title: 'After a session: tonight and tomorrow',
     body: `<p>On the day you finish a session, under the green card, I write you two or three lines called <strong>Tonight and tomorrow</strong>: what to eat, when to sleep, what tomorrow may feel like, and when your next hard day fits. A big session gets different words from an easy one.</p><p>Under them there may be one session from the Library that fits where the work landed, and one article. Sore at the check-in? It's still The Morning After.</p><p>Sleep and food do the repairing. The sessions help you move and feel better.</p>` },
@@ -15736,7 +15786,7 @@ const APP_GUIDE = [
   { icon: 'phone-install', title: 'Install the app on your home screen',
     body: `<p><strong>iPhone:</strong> open this page in Safari, tap the Share button, then "Add to Home Screen".</p><p><strong>Android:</strong> open in Chrome, tap the menu (⋮), then "Install app" or "Add to Home Screen".</p><p>Once installed it opens like a normal app: full screen, no browser bar.</p><p>When I update the app, an orange note says <strong>A new version of the app is ready</strong>. Tap <strong>Reload</strong> and it loads in a second. You don't have to close it from your phone and open it again. <strong>Not now</strong> puts it away. Mid-session it waits until you've finished, so a reload never takes your sets with it.</p>` },
   { icon: 'tool', key: 'tools', title: 'Built-in tools',
-    body: `<ul><li><strong>Rest timer</strong>: the <strong>Rest ⏱</strong> button under an exercise&rsquo;s sets starts the countdown (One set at a time starts it for you after every set, and it is also under ⋯ on the bar). It shows the rest I wrote for you, when I wrote one, keeps the screen on, and beeps and buzzes when the rest is over (tap the <strong>speaker</strong> at the top left of the timer to turn the beep off or on. iPhones don&rsquo;t buzz). <strong>✕</strong> at the top right closes it. The <strong>down arrow</strong> beside it minimises it: the rest keeps running in a small bar at the bottom of the screen, so you can look at the rest of your session. Tap the bar to open the timer again. If your notifications are on and you leave the app during a rest, your phone tells you when 10 seconds are left. Want something to do while you wait? Tap <strong>Play while you rest</strong> at the bottom and pick a game. <strong>Split Step</strong> is four quick drills: tap when I hit, pick the side, call it in or out, and time the ball onto your racket. <strong>Off the Glass</strong> is air hockey against me: drag your racket in your half and get the ball through my gap. You get one match a session: first to 15. A bank shot off the glass counts 2. <strong>Between Sets</strong> is tennis against me: a short set that saves after every point, so it lasts your whole workout. <strong>The Lob</strong> is a slow ball to breathe with: in as it rises, out as it falls. All of them stop with about 25 seconds left, and the timer shows your next set and one thing to think about. A short rest has no games, and neither does a circuit round or a retest.</li><li><strong>How to do it</strong>: inside an exercise, the steps, the cues and, when there is one, a video. Unsure of form? Read the steps first. If a video won't play on your phone, tap <strong>Open in YouTube</strong> under it and it opens in your YouTube app or your browser.</li><li><strong>Dark mode</strong>: tap your initials (top right) and pick <strong>Light</strong> or <strong>Dark</strong>, or the moon on a day's banner mid-session.</li></ul>` },
+    body: `<ul><li><strong>Rest timer</strong>: the <strong>Rest ⏱</strong> button under an exercise&rsquo;s sets starts the countdown (Train mode starts it for you after every set, unless you turned that off, and it is also under ⋯ on the bar). It shows the rest I wrote for you, when I wrote one, keeps the screen on, and beeps and buzzes when the rest is over (tap the <strong>speaker</strong> at the top left of the timer to turn the beep off or on. iPhones don&rsquo;t buzz). <strong>✕</strong> at the top right closes it. The <strong>down arrow</strong> beside it minimises it: the rest keeps running in a small bar at the bottom of the screen, so you can look at the rest of your session. Tap the bar to open the timer again. If your notifications are on and you leave the app during a rest, your phone tells you when 10 seconds are left. Want something to do while you wait? Tap <strong>Play while you rest</strong> at the bottom and pick a game. <strong>Split Step</strong> is four quick drills: tap when I hit, pick the side, call it in or out, and time the ball onto your racket. <strong>Off the Glass</strong> is air hockey against me: drag your racket in your half and get the ball through my gap. You get one match a session: first to 15. A bank shot off the glass counts 2. <strong>Between Sets</strong> is tennis against me: a short set that saves after every point, so it lasts your whole workout. <strong>The Lob</strong> is a slow ball to breathe with: in as it rises, out as it falls. All of them stop with about 25 seconds left, and the timer shows your next set and one thing to think about. A short rest has no games, and neither does a circuit round or a retest.</li><li><strong>How to do it</strong>: inside an exercise, the steps, the cues and, when there is one, a video. Unsure of form? Read the steps first. If a video won't play on your phone, tap <strong>Open in YouTube</strong> under it and it opens in your YouTube app or your browser.</li><li><strong>Dark mode</strong>: tap your initials (top right) and pick <strong>Light</strong> or <strong>Dark</strong>, or the moon on a day's banner mid-session.</li></ul>` },
   { icon: 'help', title: 'Questions or problems',
     body: `<p>Got a question, an equipment swap ("my gym doesn't have this machine, what should I do instead?"), or something that feels off? Message me on WhatsApp, which is where I answer. The button is at the top of the Coach tab and at the end of every session, where your message already says which day it's about. During a session it's under <strong>⋯</strong> on the bar too, as <strong>Ask Amir</strong>, and it names the exercise you have open. Send form-check videos there too.</p><p>The notes you leave with a session reach me and I read them, but I answer on WhatsApp. Don't sit on something for days. Quick check-ins beat long waits.</p>` },
 ];
@@ -27823,11 +27873,11 @@ function wsBarHTML(hasStandard) {
         <button type="button" class="session-timer-btn" data-sym="play" onclick="toggleSessionTimer('ws')"><span class="stb-w">Start</span><span class="stb-g" aria-hidden="true">${playMark(10, 12)}</span></button>
         <button type="button" class="stb-rest" onclick="barRest('ws')" aria-label="Rest timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.8l2.4 1.4M9.5 3h5"/></svg></button>
       </div>
-      <button type="button" class="session-timer-more" aria-haspopup="menu" aria-expanded="false" aria-label="More: Pause, Rest timer, ${hasStandard ? 'One set at a time, ' : ''}Stop here and Reset" onclick="toggleBarMore('ws')"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg></button>
+      <button type="button" class="session-timer-more" aria-haspopup="menu" aria-expanded="false" aria-label="More: Pause, Rest timer, ${hasStandard ? 'Train mode, ' : ''}Stop here and Reset" onclick="toggleBarMore('ws')"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg></button>
       <div class="stb-menu" role="menu">
         <button type="button" class="stbm-i stbm-pause" role="menuitem" onclick="barPause('ws')"><svg class="i-ps" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg><svg class="i-pl" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg><span class="stbm-pt">Pause</span></button>
         <button type="button" class="stbm-i stbm-rest" role="menuitem" onclick="foldBarMore(document.getElementById('timer-ws')); barRest('ws')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.8l2.4 1.4M9.5 3h5"/></svg><span>Rest timer</span></button>
-        ${hasStandard ? `<button type="button" class="stbm-i dv-sw" role="switch" aria-checked="${guidedPref()}" onclick="barGuided('ws')"><i aria-hidden="true"></i><span>One set at a time</span></button>` : ''}
+        ${hasStandard ? `<button type="button" class="stbm-i dv-sw" role="switch" aria-checked="${guidedPref()}" onclick="barGuided('ws')"><i aria-hidden="true"></i><span>Train mode</span></button>` : ''}
         <i class="stbm-line" aria-hidden="true"></i>
         <button type="button" class="stbm-i stbm-red session-timer-finish" role="menuitem" hidden onclick="armedTap(this, 'Tap again to stop here', () => finishEarlyFromBar('ws'))">Stop here</button>
         <button type="button" class="stbm-i stbm-red session-timer-reset" role="menuitem" hidden onclick="armedTap(this, 'Tap again to clear your sets', () => wsReset())">Reset</button>
@@ -29298,6 +29348,29 @@ function paintSessionChrome() {
   const wsBar = document.getElementById('timer-ws'), wsOn = !!(wsBar && wsBar.classList.contains('slim') && document.getElementById('screen-workout').classList.contains('active'));   // a Library session (stage 6)
   document.body.classList.toggle('session-on', wsOn || !!(dv && !dv.hidden && bar && bar.classList.contains('slim')));
   rpPaintAll();   // Hurts, or can't do it?: a new session starts with no "Told Amir" notes (stage157)
+  paintTrainBack();
+}
+// Train mode left for the list (its List button) mid-session: one black pill over the bar takes the athlete back, at the set they are on. Only
+// while Train mode is their pick, the clock runs or is paused, and something is still to do.
+function paintTrainBack() {
+  let pill = document.getElementById('trainBack');
+  const act = document.querySelector('#day-view:not([hidden]) .day-content.active');
+  const day = act ? act.id.slice(3) : null, bar = day && document.getElementById('timer-' + day);
+  let show = false;
+  if (day && bar && bar.classList.contains('slim') && guidedPref() && !(typeof STEP !== 'undefined' && STEP) && dayHasStandard(day)) {
+    const st = getDayCompletion(day);
+    show = st.total > 0 && st.done < st.total;
+  }
+  if (!pill && !show) return;
+  if (!pill) {
+    pill = document.createElement('button');
+    pill.type = 'button'; pill.id = 'trainBack'; pill.className = 'train-back';
+    pill.innerHTML = '<span>Back to Train mode</span><span class="tb-go" aria-hidden="true"></span>';
+    pill.addEventListener('click', () => { const d = pill.dataset.day; if (d) openGuided(d); });
+    document.body.appendChild(pill);
+  }
+  pill.dataset.day = day || '';
+  pill.hidden = !show;
 }
 // Single shared 1s tick updates every running timer's display.
 let _timerTick = null;
@@ -29681,12 +29754,34 @@ function openDayNote(day) {
   btn.setAttribute('aria-expanded', String(on));
   if (on && n) localStorage.setItem(ATHLETE_ID + '_momseen_' + n.key, '1');   // seen once it has been opened; it goes the next time the page is drawn
 }
-// The "One set at a time" switch on the day page: this phone's choice (aa_guided, no athlete prefix, never synced), read by Start.
-function guidedPref() { try { return localStorage.getItem('aa_guided') === '1'; } catch (e) { return false; } }
+// Train mode's rest between sets: on unless the athlete turned it off on this phone (aa_trainrest '0').
+function trainRestOn() { try { return localStorage.getItem('aa_trainrest') !== '0'; } catch (e) { return true; } }
+function setTrainRest(on) {
+  try { localStorage.setItem('aa_trainrest', on ? '1' : '0'); } catch (e) {}
+  if (typeof STEP !== 'undefined' && STEP) { renderStepFooter(); const it = STEP.seq[STEP.pos]; if (it && !it.group) paintGuidedSet(it); }
+}
+function restOffNow() { setTrainRest(false); closeTimer(); }
+window.setTrainRest = setTrainRest; window.restOffNow = restOffNow;
+// TRAIN MODE OR LIST (Amir, 2026-12-11, the workout board: "lets put the default on train, but letting them change it, and the app needs to
+// remember their choice"). Train mode (Guided) is the default; the athlete's pick is kept on this phone (aa_guided: '0' List, '1' Train mode;
+// no athlete prefix, never synced), read by Start. It was "One set at a time", off unless switched on.
+function guidedPref() { try { return localStorage.getItem('aa_guided') !== '0'; } catch (e) { return true; } }
+// The day's two-way pick under its name (.dv-mode), before Start.
+function setGuidedPref(on) {
+  if (guidedPref() !== !!on) toggleGuidedPref();
+}
+window.setGuidedPref = setGuidedPref;
+function modeHTML() {
+  const on = guidedPref();
+  return `<div class="dv-mode" role="radiogroup" aria-label="How you train"><button type="button" class="dv-mode-b" role="radio" data-m="train" aria-checked="${on}" onclick="setGuidedPref(true)">Train mode</button>`
+    + `<button type="button" class="dv-mode-b" role="radio" data-m="list" aria-checked="${!on}" onclick="setGuidedPref(false)">List</button></div>`;
+}
 function toggleGuidedPref() {
   const on = !guidedPref();
   try { localStorage.setItem('aa_guided', on ? '1' : '0'); } catch (e) { /* storage blocked: it stays off */ }
   document.querySelectorAll('.dv-sw').forEach(b => b.setAttribute('aria-checked', String(on)));
+  document.querySelectorAll('.dv-mode-b').forEach(b => b.setAttribute('aria-checked', String((b.dataset.m === 'train') === on)));
+  paintTrainBack();
   if (navigator.vibrate) navigator.vibrate(5);
 }
 
@@ -33735,6 +33830,7 @@ function closeTimer() {
   hideRestMini();
   closeRestGames();
   pauseTimer();
+  const ro = document.getElementById('timerRestOff'); if (ro) ro.hidden = true;
   // Fires once, whether the rest ran out on its own or Skip/Close ended it early. Only
   // ever set by openTimerAuto (Guided Mode), so the manual Rest button never triggers this.
   if (timerOnComplete) { const fn = timerOnComplete; timerOnComplete = null; fn(); }
@@ -34400,6 +34496,9 @@ function openStepMode(day) {
   let pos = seq.findIndex(it => !stepDone(it));
   if (pos < 0) pos = seq.length - 1;
   STEP = { day, seq, pos, homeCard: null, homeDetail: null };
+  STEP.clockT = setInterval(paintStepPause, 1000);   // the head's clock (paintStepPause())
+  paintTrainBack();
+  paintStepPause();
   onbDone('bar');                  // Guided is one of the two things the bar's step asks for
   document.getElementById('stepOverlay').classList.add('visible');
   document.body.style.overflow = 'hidden';
@@ -34424,7 +34523,10 @@ function closeStepMode() {
   document.body.style.overflow = '';
   const day = STEP.day;
   warmClockStop(null);
+  clearInterval(STEP.clockT);
+  if (STEP.groupObs) STEP.groupObs.disconnect();
   STEP = null;
+  paintTrainBack();
   guidedWake(false);
   paintHints(day);
 }
@@ -34554,17 +34656,32 @@ function renderGroupStep(item, scroll) {
   restoreStepHome();
   const day = STEP.day;
   if (!STEP.wc || STEP.wc.pos !== STEP.pos) warmClockStop(item.minutes ? { pos: STEP.pos, total: item.minutes * 60, left: item.minutes * 60, end: 0 } : null);
-  scroll.innerHTML = `<div class="step-ex-name">${esc(item.name)}</div>${STEP.wc ? warmClockHTML() : ''}<div class="step-group">` + item.cards.map((c, k) => {
+  // ONE MOVE AT A TIME (Amir, 2026-12-11, the workout board 3a: "the guided mode kinds of skips the warm up and activation"): the move to do
+  // now is a card of its own, its time a timer pill (the hold screen, as on the list's row), and Done ticks it and brings the next; every move
+  // is still listed under it, and a row still ticks one. The rows and the timer are the cards' own ticks, so the list and Train mode agree.
+  const cur = item.cards.findIndex(c => !c.classList.contains('checked'));
+  const nameOf = c => c.querySelector('.item-name').textContent.trim();
+  const doseOf = c => numLineText(c.querySelector('.ex-numline'));
+  const now = cur >= 0 ? item.cards[cur] : null;
+  const nowHtml = now ? `<div class="sg-now"><div class="sg-now-k">Now · ${cur + 1} of ${item.cards.length}</div><div class="sg-now-name">${esc(nameOf(now))}</div>`
+    + (now.dataset.hold ? `<div class="sg-now-hold">${holdPillHTML(doseOf(now) || holdSecWords(now.dataset.hold))}</div>` : (doseOf(now) ? `<div class="sg-now-dose">${esc(doseOf(now))}</div>` : ''))
+    + `</div>` : '';
+  scroll.innerHTML = `<div class="step-ex-name">${esc(item.name)}</div>${STEP.wc ? warmClockHTML() : ''}${nowHtml}<div class="step-group"${now && item.cards.length === 1 ? ' hidden' : ''}>` + item.cards.map((c, k) => {
     const done = c.classList.contains('checked');
-    const nm = c.querySelector('.item-name').textContent.trim();
-    const dose = numLineText(c.querySelector('.ex-numline'));
-    return `<button type="button" class="sg-row${done ? ' done' : ''}" data-k="${k}" aria-pressed="${done}">
-      <span class="sg-ring" aria-hidden="true">✓</span><span class="sg-txt"><span class="sg-name">${esc(nm)}</span>${dose ? `<span class="sg-dose">${esc(dose)}</span>` : ''}</span></button>`;
-  }).join('') + `</div><p class="sg-hint">Tick each one as you do it, or tap Done when you've done them all.</p>`;
+    const dose = doseOf(c);
+    return `<button type="button" class="sg-row${done ? ' done' : ''}${k === cur ? ' now' : ''}" data-k="${k}" aria-pressed="${done}">
+      <span class="sg-ring" aria-hidden="true">✓</span><span class="sg-txt"><span class="sg-name">${esc(nameOf(c))}</span>${dose ? `<span class="sg-dose">${esc(dose)}</span>` : ''}</span></button>`;
+  }).join('') + `</div>${item.cards.length > 1 ? '<p class="sg-hint">Done ticks the move you are on. Did them already? Tick them here.</p>' : ''}`;
   scroll.querySelectorAll('.sg-row').forEach(b => b.addEventListener('click', () => {
     toggleCheckOnly(item.cards[parseInt(b.dataset.k, 10)], day);
     renderStep();
   }));
+  // The timer pill on the move: the hold screen for that row (holdGate(), row null), which ticks it at 0; the step redraws when a tick lands.
+  const hp = scroll.querySelector('.sg-now .hold-pill');
+  if (hp && now) hp.onclick = ev => { ev.stopPropagation(); const rt = now.querySelector('.row-tick'); if (rt) holdGate(now, null, rt, 0, nameOf(now), 1, day); };
+  if (STEP.groupObs) STEP.groupObs.disconnect();
+  STEP.groupObs = new MutationObserver(() => { if (STEP && STEP.seq[STEP.pos] === item) renderStep(); });
+  item.cards.forEach(c => STEP.groupObs.observe(c, { attributes: true, attributeFilter: ['class'] }));
   const wcb = scroll.querySelector('.wc-btn');
   if (wcb) wcb.addEventListener('click', warmClockTap);
   // This week's limits from the first step: the warm-up is part of the session too.
@@ -34576,8 +34693,8 @@ function renderGroupStep(item, scroll) {
   }
   // The eyebrow says where it sits, as a set's says "Exercise 1 of 6"; the bar's title already names it.
   const nxt = STEP.seq.slice(STEP.pos + 1).find(x => !x.group);
-  document.getElementById('step-eyebrow').textContent = nxt ? 'Before exercise ' + (nxt.exI + 1) : 'After the last exercise';
-  document.getElementById('step-pill').textContent = item.cards.length === 1 ? '1 item' : item.cards.length + ' items';
+  document.getElementById('step-eyebrow').textContent = nxt ? (nxt.exI === 0 ? 'Before you start' : 'Before exercise ' + (nxt.exI + 1)) : 'After the last exercise';
+  document.getElementById('step-pill').textContent = item.cards.length === 1 ? '1 move' : item.cards.length + ' moves';
   document.getElementById('step-name').textContent = item.name;
   paintStepAbout();
   renderStepFooter();
@@ -34600,7 +34717,9 @@ function renderStepFooter() {
   const isLast = STEP.pos === STEP.seq.length - 1;
   const it = STEP.seq[STEP.pos];
   const done = stepDone(it);
-  const label = done ? (isLast ? 'Finish session ✓' : 'Next →') : it.group ? 'Done ✓' : 'Done · start rest ✓';
+  paintStepProg();
+  const label = done ? (isLast ? 'Finish session ✓' : 'Next →') : it.group ? (it.cards.filter(c => !c.classList.contains('checked')).length > 1 ? 'Done · next move' : 'Done ✓')
+    : (trainRestOn() || it.circuit) ? 'Done · start rest ✓' : 'Done · next';
   // A group not yet ticked has Skip where ‹ Prev would be on the first step: it moves on, and the items stay unticked.
   const skip = it.group && !done && !isLast ? `<button type="button" class="step-nav-btn" onclick="stepAdvance()">Skip</button>` : '';
   document.getElementById('step-footer').innerHTML =
@@ -34621,6 +34740,39 @@ function paintStepAbout() {
   b.classList.toggle('has-why', src.classList.contains('has-why'));
   b.setAttribute('aria-label', src.getAttribute('aria-label') || 'About this exercise');
 }
+// The strip over Train mode's head: one piece per exercise (a warm-up or any run of unlogged items is one), filled by its sets done.
+function paintStepProg() {
+  const el = document.getElementById('step-prog');
+  if (!el || !STEP) return;
+  const units = [], at = {};
+  STEP.seq.forEach((it, i) => {
+    const k = it.group ? 'g' + i : 'e' + it.exI;
+    if (!(k in at)) { at[k] = units.length; units.push({ n: 0, d: 0 }); }
+    const u = units[at[k]];
+    if (it.group) { u.n = it.cards.length; u.d = it.cards.filter(c => c.classList.contains('checked')).length; }
+    else { u.n++; if (stepDone(it)) u.d++; }
+  });
+  const html = units.map(u => `<span><i style="width:${u.n ? Math.round(u.d / u.n * 100) : 0}%"></i></span>`).join('');
+  if (el.innerHTML !== html) el.innerHTML = html;
+}
+// The session's clock in Train mode's head, and its Pause: the bar's own toggle (toggleSessionTimer()), so a pause here is the session's pause.
+function paintStepPause() {
+  const b = document.getElementById('step-pause');
+  if (!b || !STEP) return;
+  const t = loadTimer(STEP.day), running = !!(t && t.running);
+  const clock = document.getElementById('step-clock');
+  const txt = fmtClock(timerElapsedMs(STEP.day));
+  if (clock.textContent !== txt) clock.textContent = txt;
+  b.classList.toggle('paused', !running);
+  b.setAttribute('aria-label', (running ? 'Pause' : 'Resume') + ', ' + txt);
+}
+function stepPause() {
+  if (!STEP) return;
+  toggleSessionTimer(STEP.day);
+  paintStepPause();
+  if (navigator.vibrate) navigator.vibrate(8);
+}
+window.stepPause = stepPause;
 function stepAbout() {
   const src = STEP && STEP.homeCard ? STEP.homeCard.querySelector('.ex-about') : null;
   if (src) src.click();
@@ -34666,17 +34818,23 @@ function paintGuidedSet(item) {
   const el = document.createElement('div');
   el.id = 'gsSet'; el.className = 'gs-set';
   const unitLab = (unit === 'plates' ? 'Plates' : unit === 'lb' ? 'Lb' : 'Kg') + (unit !== 'plates' && perHand(card) ? ' / hand' : '');
+  // Last time's weight is the box's hint: Done keeps it when nothing is typed (one tap logs the set as written, 2026-12-11).
+  const lwNow = kgOn ? lastWeightOf(item.name, item.setI, loadSetLog(logNameOf(card), item.total, day)[item.setI] || {}) : '';
+  const kgHint = lwNow ? lastText(lwNow, unit) : unitWord(unit);
+  // How hard? is asked on the rest screen while rest is on (Train mode, 2026-12-11); with rest off it is asked here, before Done.
+  const askHere = !trainRestOn();
   el.innerHTML =
     ((kgOn || rIn) ? `<div class="gs-boxes">
       ${kgOn ? `<label class="gs-box"><span class="gs-lab"><span>Weight</span><button type="button" class="gs-unit" aria-haspopup="menu" aria-expanded="false" aria-label="Weight in ${unit}. Tap to choose a unit">${esc(unitLab)} ▾</button></span>
-        <input class="gs-in gs-kg" type="text" inputmode="decimal" autocomplete="off" value="${esc(wIn.value)}" placeholder="${unitWord(unit)}" aria-label="Weight on set ${item.setI + 1}"></label>` : ''}
+        <input class="gs-in gs-kg" type="text" inputmode="decimal" autocomplete="off" value="${esc(wIn.value)}" placeholder="${esc(kgHint)}" aria-label="Weight on set ${item.setI + 1}"></label>` : ''}
       ${rIn ? `<label class="gs-box"><span class="gs-lab"><span>Reps</span></span>
         <input class="gs-in gs-reps" type="text" inputmode="numeric" autocomplete="off" value="${esc(rIn.value)}" placeholder="${esc(planned)}" aria-label="Reps on set ${item.setI + 1}"></label>` : ''}
     </div>` : '') +
     // a timed set: its time is the timer's pill, big (the time is the button, 2026-12-11; it was the Timer button under the sets)
     (!rIn && card.dataset.hold ? `<div class="gs-hold">${holdPillHTML(card.dataset.dose || holdSecWords(card.dataset.hold))}</div>` : '') +
-    `<div class="gs-how">How hard?</div>
-    <div class="gs-rpe" role="group" aria-label="How hard was it">${[6, 7, 8, 9, 10].map(v => `<button type="button" data-rpe="${v}" aria-pressed="${sel() === String(v)}" class="${sel() === String(v) ? 'on' : ''}">${v}</button>`).join('')}</div>`;
+    (askHere ? `<div class="gs-how">How hard?</div>
+    <div class="gs-rpe" role="group" aria-label="How hard was it">${[6, 7, 8, 9, 10].map(v => `<button type="button" data-rpe="${v}" aria-pressed="${sel() === String(v)}" class="${sel() === String(v) ? 'on' : ''}">${v}</button>`).join('')}</div>
+    <button type="button" class="gs-resto" onclick="setTrainRest(true)">Rest timer is off · turn it on</button>` : '');
   const anchor = sc.querySelector('.step-ex-pills') || sc.querySelector('.step-ex-nums') || sc.firstChild;
   if (anchor) anchor.after(el); else sc.prepend(el);
   const last = guidedLastLine(item);
@@ -34684,7 +34842,7 @@ function paintGuidedSet(item) {
   lastEl.id = 'gsLast'; lastEl.className = 'gs-last';
   if (last) { lastEl.textContent = 'Last time: ' + last; el.after(lastEl); }
   const list = document.createElement('ol');
-  list.id = 'gsList'; list.className = 'gs-list';
+  list.id = 'gsList'; list.className = 'gs-list gs-dots';   // the sets as dots (Train mode, 2026-12-11): done, now, to come
   (last ? lastEl : el).after(list);
   const drawList = () => {
     const log = loadSetLog(logNameOf(card), item.total, day);
@@ -34694,7 +34852,7 @@ function paintGuidedSet(item) {
       const w = s.w && weightOf(s.w).n != null ? (() => { const L = splitW(s.w); return L.num + ' ' + unitWord(L.unit || 'kg', parseFloat(L.num)); })() : '';
       const n = parseInt(s.n, 10) > 0 ? parseInt(s.n, 10) : (parseInt(reps, 10) > 0 ? parseInt(reps, 10) : null);
       const txt = now && !done ? 'now' : done ? [w ? w + (n ? ' × ' + n : '') : (n ? n + ' reps' : ''), Number(s.r) > 0 ? 'effort ' + s.r : ''].filter(Boolean).join(' · ') : (reps ? reps + ' reps' : '');
-      return `<li class="${done ? 'done' : ''}${now ? ' now' : ''}"><span class="gs-n">${i + 1}</span><span class="gs-t">${esc(txt)}</span>${done ? '<span class="gs-ck" aria-hidden="true">✓</span>' : ''}</li>`;
+      return `<li class="${done ? 'done' : ''}${now ? ' now' : ''}" aria-label="Set ${i + 1}: ${esc(txt)}"><span class="gs-n" aria-hidden="true">${i + 1}</span></li>`;
     }).join('');
   };
   drawList();
@@ -34734,7 +34892,9 @@ function applyGuidedRpe(item) {
 function stepPrimary() {
   const item = STEP.seq[STEP.pos];
   if (item.group && !stepDone(item)) {
-    item.cards.forEach(c => { if (!c.classList.contains('checked')) toggleCheckOnly(c, STEP.day); });
+    const left = item.cards.filter(c => !c.classList.contains('checked'));
+    if (left.length > 1) { toggleCheckOnly(left[0], STEP.day); renderStep(); return; }   // one move at a time; the last one moves on
+    left.forEach(c => toggleCheckOnly(c, STEP.day));
     if (STEP.pos === STEP.seq.length - 1) showStepComplete(); else stepAdvance();
     return;
   }
@@ -34774,11 +34934,13 @@ function stepFinish() {
 function stepAfterDone() {
   if (STEP.pos === STEP.seq.length - 1) { showStepComplete(); return; }
   const item = STEP.seq[STEP.pos];
+  if (!item.circuit && !trainRestOn()) { stepAdvance(); return; }   // rest off: the next set at once (the set screen asked how hard)
   if (item.circuit) paintRoundLog(currentStepRow(), item);
   else paintTimerLog(currentStepRow(), item);
   const restBtn = STEP.homeDetail.querySelector('.rest-btn');   // hidden by CSS, but still real
   const secs = parseInt(restBtn && restBtn.getAttribute('data-rest'), 10) || 120;
   openTimerAuto(secs, item.name, stepAdvance, { card: item.card, circuit: !!item.circuit, test: !!(restBtn && restBtn.dataset.test === '1') && inRetestWindow() });
+  const ro = document.getElementById('timerRestOff'); if (ro) ro.hidden = !!item.circuit;
 }
 
 // The rest screen asks what the set was, while the athlete is sitting down anyway:

@@ -521,7 +521,7 @@ const OVERLAP = `(() => {
     // the ⋯ menu
     await p.evaluate(() => toggleBarMore('ws')); await H.until(p, () => document.getElementById('timer-ws').classList.contains('open')); await H.settle(p);
     const m = await p.evaluate(() => ({ items: [...document.querySelectorAll('#timer-ws .stb-menu .stbm-i')].filter(x => x.offsetParent).map(x => x.textContent.trim()), open: document.getElementById('timer-ws').classList.contains('open') }));
-    t.check('⋯ holds Pause, One set at a time, Stop here and Reset', m.open && m.items.join() === 'Pause,One set at a time,Stop here,Reset', JSON.stringify(m));
+    t.check('⋯ holds Pause, Rest timer, Train mode, Stop here and Reset (2026-12-11)', m.open && m.items.join() === 'Pause,Rest timer,Train mode,Stop here,Reset', JSON.stringify(m));
     await p.evaluate(() => barPause('ws')); await H.settle(p);
     const pz = await p.evaluate(() => { const t0 = JSON.parse(localStorage.getItem(ATHLETE_ID + '_wstimer_full-body-power')); return { running: t0.running, label: document.querySelector('#timer-ws .stbm-pt').textContent, bar: document.getElementById('timer-ws').classList.contains('running') }; });
     t.check('Pause stops the clock (and ⋯ then offers Resume)', pz.running === false && pz.label === 'Resume' && !pz.bar, JSON.stringify(pz));
