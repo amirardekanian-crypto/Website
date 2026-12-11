@@ -45,7 +45,8 @@ signature for his voice). The plan and its order are in the audit artifact *Quie
     measure, the name and the day, *New* (orange, `--look`) on one set in the last 7 days that beat that lift's earlier numbers; the head counts the
     lifts. **Achievements** (power): the level's medal (`cabMedal()`), *Level N*, its bar and *Next: level 13* (no XP figure on Results, as since 2026-10-19), then the three emblems won last
     as the cabinet draws them, *New* on one not seen; the head says *N of M* and *N new*. **Height** (habits, under 18) beside Body weight. A new tool
-    is one more `toolHTML()` call. The best lift's count-up went with the old Records row.
+    is one more `toolHTML()` call. The best lift's medal counts up from the number last shown to a new best, as the old Records row did
+    (Amir, 2026-12-11: *"yes it was nice"*; `ceilingSeen()`, `ceilingCountUp()`, only while Progress is on show).
 
 - **Progress → Your plan, redrawn** (Amir, 2026-12-11: *"go live with these"*, on the board *Your plan: roadmap redesign mockup*; it replaces
   stage 4's road of 2026-12-08, the small map of faces over one card per stop in a sideways deck with Open, which had replaced the 2026-10-13 paper

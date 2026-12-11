@@ -476,9 +476,13 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const seen = await p.evaluate(() => localStorage.getItem(ATHLETE_ID + '_1rm_seen'));
     t.check('Records row: nothing was counted unseen at boot (the seen number is still unset)', seen === null, seen);
     await p.evaluate(() => { localStorage.setItem(ATHLETE_ID + '_1rm_seen', '90'); goTo('plan'); });
-    await H.until(p, () => localStorage.getItem(ATHLETE_ID + '_1rm_seen') === '104', 3000);
-    const cu = await p.evaluate(() => ({ seen: localStorage.getItem(ATHLETE_ID + '_1rm_seen'), shown: (document.querySelector('#ceiling-row-wrap .tw-sh b') || {}).textContent }));
-    t.check('Records tool: arriving on Progress shows the new best on its medal and notes it as seen (the row\'s count-up went with the row, 2026-12-11)', cu.seen === '104' && cu.shown === '104', JSON.stringify(cu));
+    const start = await p.evaluate(() => { const b = document.querySelector('#ceiling-row-wrap .tw-mn[data-from]'); return b ? { from: b.dataset.from, to: b.dataset.to } : null; });
+    await H.until(p, () => (document.querySelector('#ceiling-row-wrap .tw-mn[data-from]') || {}).textContent === '104', 3000);
+    const cu = await p.evaluate(() => ({ seen: localStorage.getItem(ATHLETE_ID + '_1rm_seen'), shown: (document.querySelector('#ceiling-row-wrap .tw-mn[data-from]') || {}).textContent }));
+    t.check('Records tool: arriving on Progress, the best lift\'s medal counts up from the number last shown (90) to the new best and notes it as seen (Amir, 2026-12-11: "yes it was nice")',
+      !!start && start.from === '90' && start.to === '104' && cu.seen === '104' && cu.shown === '104', JSON.stringify([start, cu]));
+    await p.evaluate(() => goTo('home')); await p.evaluate(() => goTo('plan')); await H.settle(p);
+    t.check('Records tool: the next visit shows the same best without counting again', await p.evaluate(() => !document.querySelector('#ceiling-row-wrap .tw-mn[data-from]') && (document.querySelector('#ceiling-row-wrap .tw-mn') || {}).textContent === '104'));
 
     await p.click('#ceiling-row-wrap .tw');
     await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-ceiling', 2000);

@@ -25694,14 +25694,18 @@ window.deleteActivity = deleteActivity;
 function recordCount() { return ceilingLifts().reduce((n, l) => n + l.entries.length, 0); }
 // Personal records, a tool on Results (toolHTML(), 2026-12-11; a row "12 · best Back Squat 85 kg" before): the three lifts put on the record last,
 // each a medal: the shield the cabinet gives bests, the lift's number in its own measure, its name and the day, New on one set in the last 7 days that
-// beat that lift's earlier numbers. The head counts the lifts. The best lift's count-up went with the row (ceilingCountUp() still notes what was shown).
+// beat that lift's earlier numbers. The head counts the lifts. The best lift's medal counts up from the number last shown to a new one, as the row did
+// (Amir, 2026-12-11: "yes it was nice"; ceilingSeen(), ceilingCountUp(), which runs only while Progress is on show and notes what was shown).
 function ceilingCardHtml() {
   const lifts = ceilingLifts();
   if (!lifts.length) return toolHTML({ kind: 'hk-str', ic: 'records', name: 'Personal records', sum: '', click: "goTo('ceiling')", body: '<span class="tw-empty">Fill in by themselves as you train.</span>' });
+  const best = ceilingBest(lifts), seen = ceilingSeen(best.u), from = (seen != null && seen !== best.latest.kg) ? seen : null;
   const medal = l => {
     const prev = l.entries.slice(0, -1).map(e => e.kg), d = daysSince(l.latest.d);
     const fresh = d != null && d <= 7 && (!prev.length || l.latest.kg > Math.max.apply(null, prev));
-    return `<span class="tw-md"><span class="tw-mw"><span class="tw-sh"><b>${esc(String(l.latest.kg))}</b><small>${esc(uWord(l.u, l.latest.kg))}</small></span>${fresh ? '<em class="tw-new">New</em>' : ''}</span>`
+    const up = l === best && from != null;   // the best lift moved since it was last shown: its number counts up on arrival
+    const num = up ? `<b class="tw-mn" data-to="${l.latest.kg}" data-from="${from}">${from}</b>` : `<b class="tw-mn">${esc(String(l.latest.kg))}</b>`;
+    return `<span class="tw-md"><span class="tw-mw"><span class="tw-sh">${num}<small>${esc(uWord(l.u, l.latest.kg))}</small></span>${fresh ? '<em class="tw-new">New</em>' : ''}</span>`
       + `<span class="tw-ml" translate="no">${esc(shortLift(l.lift))}</span><small>${esc(fmtCeilDate(l.latest.d))}</small></span>`;
   };
   return toolHTML({ kind: 'hk-str', ic: 'records', name: 'Personal records', sum: `${lifts.length} ${lifts.length === 1 ? 'lift' : 'lifts'}`, click: "goTo('ceiling')",
@@ -25756,7 +25760,7 @@ function ceilingBest(lifts) {
 }
 // Run the count-up on any card just rendered, then record what was shown.
 function ceilingCountUp(root) {
-  const el = (root || document).querySelector('.nc-n[data-from], .hrow-n[data-from]');
+  const el = (root || document).querySelector('.nc-n[data-from], .hrow-n[data-from], .tw-mn[data-from]');
   const best = ceilingLifts();
   if (best.length) {
     const top = ceilingBest(best);

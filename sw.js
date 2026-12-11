@@ -832,7 +832,8 @@
 // v438: app files changed (2026-12-11): Progress → Results is a scoreboard (Amir, 2026-12-11: "i like your proposal start building", on the board "Results: scoreboard and tools mockup" https://claude.ai/artifact/DAtr7ueDHDgh836VmTEntg).
 // v439: app files changed (2026-12-11): Results says the weeks in a row once, on Since day one (Amir, 2026-12-11: "Drop the heading one", asked whether the number should stay on both Since day one and Your weeks' heading).
 // v440: app files changed (2026-12-11): Workout screen, step 3: the check-in after Start (Amir, 2026-12-11, board https://claude.ai/artifact/46k2FAx1xdGv3YH1T18pS8, 1a and 1b: "i think the checkin needs to show up after they pressed start button"; "ship it whe
-const CACHE = 'aap-v440';
+// v441: app files changed (2026-12-11): The best lift's medal counts up again (Amir, 2026-12-11: "yes it was nice", on the count-up that went with the old Personal records row this afternoon).
+const CACHE = 'aap-v441';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
