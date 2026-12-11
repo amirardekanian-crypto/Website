@@ -130,5 +130,12 @@ every round is ticked. Guided ticks the round it finishes (`finishRound()`). **T
 the i close to the movement so the hit box doesnt collide"*): `paintAbout()` puts it in `.item-name-row`, after the chevron, and
 the right column is the circle's. `scripts/headless/one-circle.js`.
 
+**Sets first** (Amir, 2026-12-11, the workout board https://claude.ai/artifact/46k2FAx1xdGv3YH1T18pS8, 2a: *"i agree with exercise cards changes"*). The head's
+line shows the dose and the effort only (*4 × 6 · Effort 7/10*): its tempo and rest are hidden by CSS in the day view and the Library, never removed,
+so Guided's copy of the line, `numLineText()` and the lower day's pill read it as before, and the head still does not change size when it opens.
+Open, the order is the note (one line and More), a quiet **Tempo** line (`.ex-paceline`, a tap opens the tempo help), the sets, then the slot
+(Your history, First time) and **How to do it** (`order: 0` over the old -1). The rest is said on Rest's own button. The guide card *Logging
+your sets* says so. `scripts/headless/day-finish.js` step 2.
+
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*

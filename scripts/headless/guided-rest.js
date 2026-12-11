@@ -214,9 +214,10 @@ const t = H.checker();
     await p.click('#startStopBtn'); await restGone(p);   // leave the rest (step 2)
     await goStep(p, 'Barbell Back Squat');
     await doneRest(p);
-    const lg = await p.evaluate(() => { const k = document.querySelector('#timerLog .tl-kg'); return { kg: !!k, ph: k && k.placeholder, same: !!document.querySelector('#timerLog .tl-same:not([hidden])'), val: (document.querySelector('#timerLog .tl-val') || {}).textContent,
+    const lg = await p.evaluate(() => { const k = document.querySelector('#timerLog .tl-kg'); return { kg: !!k, ph: k && k.placeholder, kv: k && k.value, same: !!document.querySelector('#timerLog .tl-same:not([hidden])'), val: (document.querySelector('#timerLog .tl-val') || {}).textContent,
       lab: [...document.querySelectorAll('#timerLog .tl-lab')].map(x => x.textContent), keys: document.querySelectorAll('#timerLog .tl-rpe-btn').length, kgBox: k ? getComputedStyle(k).borderTopColor + ' ' + getComputedStyle(k).backgroundColor : '' }; });
-    t.check('the squat\'s rest: Kg (last 70 offered), Reps (6) and RPE 6-10, boxes white edged --field', lg.kg && lg.ph === 'last 70' && lg.same && lg.val === '6' && lg.lab.join('|') === 'Kg|Reps|Effort' && lg.keys === 5 && lg.kgBox === 'rgb(154, 158, 169) rgb(255, 255, 255)', JSON.stringify(lg));
+    // Since 2026-12-11 (one tap logs the set as written) Done keeps last time's 70 in the box, so there is no Same as last to offer.
+    t.check('the squat\'s rest: Kg (last time\'s 70 kept by Done), Reps (6) and RPE 6-10, boxes white edged --field', lg.kg && lg.kv === '70' && !lg.same && lg.val === '6' && lg.lab.join('|') === 'Kg|Reps|Effort' && lg.keys === 5 && lg.kgBox === 'rgb(154, 158, 169) rgb(255, 255, 255)', JSON.stringify(lg));
     await p.fill('#timerLog .tl-kg', '72.5');
     await p.click('#timerLog .tl-step[data-d="1"]');
     await p.click('#timerLog .tl-rpe-btn[data-rpe="8"]');

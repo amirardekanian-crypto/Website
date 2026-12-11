@@ -194,5 +194,11 @@ costs more than one tap.
   - coach.html's live view shows the second card as "Stationary Bike (2)". Five live programmes had a
     day like this on 2026-11-23. `node scripts/headless/same-name.js` (13 checks).
 
+**One tap logs the set as written** (Amir, 2026-12-11: *"if the person doesnt write the weight, it should be the same as before"*, and *"i dont
+want to know if the weight is handpicked or from before"*). This replaces Fork 3B: a tick with an empty kg box writes last time's weight
+(`lastWeightOf()`, the grey number the box showed) into `w`, and an unrated set takes today's target effort (`rpeTargetOf()`, 6 to 10 only).
+How hard? opens on that set with the target picked and folds by itself after `PREPICK_MS` (4 s); a tap on the picked number keeps it (it used
+to clear it). Tick every set (`setAllSetsDone()`) does the same. No mark says a weight was carried. Unticking clears neither.
+
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*

@@ -26,6 +26,32 @@
       }
     },
     {
+      "id": "2026-12-11-exercise-card",
+      "at": "2026-12-11T19:15:25Z",
+      "en": {
+        "title": "Your exercise card, simpler",
+        "items": [
+          "Open an exercise and your sets come first, right under my note. Your history and How to do it are under the sets.",
+          "A closed exercise shows just the sets, reps and effort. The tempo is inside, over the sets, and the rest is on the Rest button.",
+          "Didn't type a weight? Tick the set and last time's weight counts.",
+          "Tick a set and How hard? opens with my target already picked. If that's how it felt, leave it: it folds by itself.",
+          "My note shows one line. Tap More for all of it."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "کارت حرکت‌ها، ساده‌تر",
+        "items": [
+          "یه حرکت رو باز کنی، ست‌هات اول میان، درست زیر نکتهٔ من. «تاریخچهٔ تو» و «چطور انجامش بدی» زیر ست‌ها هستن.",
+          "حرکت بسته فقط ست، تکرار و شدت رو نشون می‌ده. تمپو داخل کارته، بالای ست‌ها، و استراحت روی دکمهٔ استراحته.",
+          "وزنه ننوشتی؟ ست رو تیک بزن، وزنهٔ دفعهٔ قبل حساب می‌شه.",
+          "ست رو که تیک بزنی، «چقدر سخت بود؟» با هدف من باز می‌شه که از قبل انتخاب شده. همون‌قدر بود؟ کاری نکن، خودش جمع می‌شه.",
+          "نکتهٔ من یه خطه. برای همه‌ش «بیشتر» رو بزن."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-11-history-one-page",
       "at": "2026-12-11T18:30:00Z",
       "en": {

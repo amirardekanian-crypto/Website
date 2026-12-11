@@ -511,7 +511,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     const tick = i => p.evaluate(i => { window.__c.querySelectorAll('.ex-set-check')[i].click(); hideAaToast(); }, i);
     await tick(0); await H.settle(p); await tick(1); await H.settle(p);
     const mid = await p.evaluate(() => ({ open: [...window.__c.querySelectorAll('.ex-set-row.rpe-open')].length, firstTag: window.__c.querySelector('.ex-set-row .ex-set-rpetag').textContent }));
-    t.check('logging: after two ticks only the newest "How hard?" row is open, and the first set folded into a "How hard?" tag', n >= 3 && mid.open === 1 && mid.firstTag === 'How hard?', JSON.stringify({ n, mid }));
+    t.check('logging: after two ticks only the newest "How hard?" row is open, and the first set folded into its tag (the target the tick picked: Effort 7)', n >= 3 && mid.open === 1 && mid.firstTag === 'Effort 7', JSON.stringify({ n, mid }));
     for (let i = 2; i < n; i++) { await tick(i); await H.settle(p); }
     await p.evaluate(() => { const rows = window.__c.querySelectorAll('.ex-set-row'); rows[rows.length - 1].querySelector('.rpe-btn[data-rpe="7"]').click(); });
     const folded = await H.until(p, () => window.__c.classList.contains('collapsed'));
@@ -632,6 +632,49 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     });
     t.check('step 1d: a second tip in one session waits, untold; with room it is said', tip.held === false && tip.keptUntold && tip.said === true, JSON.stringify(tip));
     t.check('step 1: no page errors', p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
+  // ═══ The workout screen, step 2: the card, sets first (Amir, 2026-12-11) ═══════════════════════════════════════════════
+  //   a. the closed head says the dose and the effort; its tempo and rest are hidden in the day view (kept in the DOM for Guided)
+  //   b. open: the note, the tempo line, the sets, then Your history and How to do it
+  //   c. a tick with an empty kg box keeps last time's weight and picks the target effort; the How hard? row opens on it and folds by itself
+  //   d. a tap on the picked target keeps it (it used to clear); tick every set fills the weights and the efforts the same way
+  {
+    const { ctx, p } = await openDay(browser, { w: 390, h: 844 });
+    await clock(p);
+    const head = await p.evaluate(`(() => { const c = ${H.card(SQUAT)}, nl = c.querySelector('.item-main .ex-numline');
+      const vis = s => { const e = nl.querySelector(s); return !!e && getComputedStyle(e).display !== 'none'; };
+      return { dose: vis('.nl-dose'), rpe: vis('.nl-rpe'), tempo: vis('.nl-tempo'), rest: vis('.nl-rest'), inDom: !!nl.querySelector('.nl-tempo') && !!nl.querySelector('.nl-rest') }; })()`);
+    t.check('step 2a: the closed head shows the dose and the effort, not the tempo or the rest (kept in the DOM)', head.dose && head.rpe && !head.tempo && !head.rest && head.inDom, JSON.stringify(head));
+    await p.evaluate(`(() => { const c = ${H.card(SQUAT)}; if (c.classList.contains('collapsed')) toggleExpand(c); c.id = 'sq'; })()`);
+    await H.settle(p);
+    const ord = await p.evaluate(() => { const c = document.getElementById('sq'), y = s => { const e = c.querySelector(s); return e && e.offsetParent ? Math.round(e.getBoundingClientRect().top) : null; };
+      return { note: y('.ex-coach-note'), pace: y('.ex-paceline'), paceText: (c.querySelector('.ex-paceline') || {}).textContent, sets: y('.ex-set-header'), hist: y('.lt-slot'), how: y('.ex-how'),
+        lines: (() => { const t = c.querySelector('.ex-note-text'); return t ? Math.round(t.getBoundingClientRect().height / parseFloat(getComputedStyle(t).lineHeight)) : null; })() }; });
+    t.check('step 2b: open, the order is the note, the tempo line, the sets, Your history, How to do it', ord.note < ord.pace && ord.pace < ord.sets && ord.sets < ord.hist && ord.hist < ord.how, JSON.stringify(ord));
+    t.check('step 2b: the tempo line says Tempo and the lowering, and the note is one line', /^Tempo\s+Down 3/.test((ord.paceText || '').trim()) && ord.lines === 1, JSON.stringify(ord));
+    const lw = await p.evaluate(() => lastWeightOf('Barbell Back Squat', 0, loadSetLog(logNameOf(document.getElementById('sq')), 4, '1')[0]));
+    await p.click('#sq .ex-set-row[data-set-idx="0"] .ex-set-check'); await H.settle(p);
+    const s1 = await p.evaluate(() => ({ s: loadSetLog(logNameOf(document.getElementById('sq')), 4, '1')[0], open: document.querySelector('#sq .ex-set-row[data-set-idx="0"]').classList.contains('rpe-open'),
+      sel: (document.querySelector('#sq .ex-set-row[data-set-idx="0"] .rpe-btn.selected') || {}).textContent }));
+    t.check('step 2c: a tick with an empty kg box keeps last time\'s weight and the target effort', !!lw && s1.s.d && s1.s.w === lw && s1.s.r === '7', JSON.stringify({ lw, s1 }));
+    t.check('step 2c: How hard? opens with the target picked', s1.open && s1.sel === '7', JSON.stringify(s1));
+    await p.waitForTimeout(4300);   // PREPICK_MS (4 s) is the app's own clock for the row to fold by itself
+    t.check('step 2c: left alone, the row folds by itself and the effort stays', !(await has(p, '#sq .ex-set-row[data-set-idx="0"]', 'rpe-open'))
+      && (await p.evaluate(() => loadSetLog(logNameOf(document.getElementById('sq')), 4, '1')[0].r)) === '7');
+    await p.click('#sq .ex-set-row[data-set-idx="1"] .ex-set-check'); await H.settle(p);
+    await p.click('#sq .ex-set-row[data-set-idx="1"] .rpe-btn[data-rpe="7"]'); await H.settle(p);
+    const s2 = await p.evaluate(() => ({ s: loadSetLog(logNameOf(document.getElementById('sq')), 4, '1')[1], open: document.querySelector('#sq .ex-set-row[data-set-idx="1"]').classList.contains('rpe-open') }));
+    t.check('step 2d: a tap on the picked target keeps it and closes the row', s2.s.r === '7' && !s2.open, JSON.stringify(s2));
+    await p.fill('#sq .ex-set-row[data-set-idx="2"] .ex-set-weight', '75');
+    await p.click('#sq .ex-set-row[data-set-idx="2"] .ex-set-check'); await H.settle(p);
+    await p.click('#sq .ex-set-row[data-set-idx="2"] .rpe-btn[data-rpe="9"]'); await H.settle(p);
+    const s3 = await p.evaluate(() => loadSetLog(logNameOf(document.getElementById('sq')), 4, '1')[2]);
+    t.check('step 2d: a typed weight and a picked effort are what is kept', s3.w === '75' && s3.r === '9', JSON.stringify(s3));
+    const all = await p.evaluate(`(() => { const c = ${H.card('Dumbbell Bulgarian Split Squat')}; setAllSetsDone(c, true); return loadSetLog(logNameOf(c), parseInt(c.dataset.sets, 10), '1'); })()`);
+    t.check('step 2d: tick every set fills each set\'s effort with the target', all.length > 0 && all.every(s => s.d && s.r === '7'), JSON.stringify(all));
+    t.check('step 2: no page errors', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
 

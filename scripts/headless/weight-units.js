@@ -112,7 +112,7 @@ const pickUnit = async (p, u, btn = '#sq .ex-set-unit') => {
     await p.click(`${row(0)} .ex-set-check`); await H.settle(p);
     const rec = await p.evaluate(() => { const D = buildSessionData('1'); const e = D && D.log.find(x => x.ex === 'Barbell Back Squat');
       return { line: D && (D.summary.match(/Set 1: [^\n]*/) || [''])[0], sets: e && e.sets.map(s => s.w + (s.d ? '✓' : '')).join(' ') }; });
-    C.check('the session summary and the saved log carry the unit ("Set 1: 135 lb ×N ✓")', /^Set 1: 135 lb ×\d+ ✓$/.test(rec.line) && /^135 lb✓ 135 lb 135 lb 135 lb$/.test(rec.sets), JSON.stringify(rec));
+    C.check('the session summary and the saved log carry the unit ("Set 1: 135 lb ×N @7 ✓": the tick picks the target effort since 2026-12-11)', /^Set 1: 135 lb ×\d+(?: @\d+)? ✓$/.test(rec.line) && /^135 lb✓ 135 lb 135 lb 135 lb$/.test(rec.sets), JSON.stringify(rec));
     await ctx.close();
   }
 
@@ -257,10 +257,10 @@ const pickUnit = async (p, u, btn = '#sq .ex-set-unit') => {
     await p.evaluate(() => { openDayView('1'); openStepMode('1'); const i = STEP.seq.findIndex(x => x.name === 'Barbell Back Squat' && x.setI === 0); STEP.pos = i; renderStep(); });
     await p.click('#step-footer .step-primary-btn'); await H.until(p, () => document.querySelector('#timerLog .tl-unit')); await H.settle(p);
     const a = await p.evaluate(() => ({ lab: document.querySelector('#timerLog .tl-unit').textContent, ph: document.querySelector('#timerLog .tl-kg').placeholder, same: !!document.querySelector('#timerLog .tl-same:not([hidden])') }));
-    C.check('Guided: last time was pounds, so the weight line says Lb, hints "last 45" and offers Same as last', a.lab === 'Lb' && a.ph === 'last 45' && a.same, JSON.stringify(a));
-    await p.click('#timerLog .tl-same'); await H.until(p, () => loadSetLog('Barbell Back Squat', 4, '1')[0].w, 2000);
+    // Since 2026-12-11 Done keeps last time's weight (one tap logs the set as written), so the line has it already and no Same as last.
+    C.check('Guided: last time was pounds, so the weight line says Lb and Done kept last time\'s weight', a.lab === 'Lb' && !a.same, JSON.stringify(a));
     const b = await p.evaluate(() => ({ w: loadSetLog('Barbell Back Squat', 4, '1')[0].w, box: document.querySelector('#timerLog .tl-kg').value }));
-    C.check('Same as last types last time\'s weight in last time\'s unit ("45 lb"); the box shows 45', b.w === '45 lb' && b.box === '45', JSON.stringify(b));
+    C.check('Done keeps last time\'s weight in last time\'s unit ("45 lb"); the box shows 45', b.w === '45 lb' && b.box === '45', JSON.stringify(b));
     await p.fill('#timerLog .tl-kg', '50'); await H.until(p, () => loadSetLog('Barbell Back Squat', 4, '1')[0].w === '50 lb', 2000);
     const c = await p.evaluate(() => loadSetLog('Barbell Back Squat', 4, '1')[0].w);
     C.check('typing in Guided saves in the card\'s unit', c === '50 lb', c);

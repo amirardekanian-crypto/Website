@@ -78,11 +78,11 @@ const TAB = () => {
     t.check(`${tag}: a number keeps its word on its line (no-break space)`, sq && sq.nbsp, JSON.stringify(sq));
     t.check(`${tag}: the small line shows at ${w} px only when there is room (hidden under 360)`, sq && sq.spark === (w >= 360), JSON.stringify(sq));
     const pos = await p.evaluate(`(() => { const c = ${H.card('Barbell Back Squat')}, r = e => e && e.getBoundingClientRect();
-      const how = r(c.querySelector('.ex-how-sum')), door = r(c.querySelector('.lt-door')), row = r(c.querySelector('.ex-set-row'));
-      return { how: how && Math.round(how.bottom), top: Math.round(door.top), bottom: Math.round(door.bottom), row: Math.round(row.top), h: Math.round(door.height),
+      const how = r(c.querySelector('.ex-how-sum')), door = r(c.querySelector('.lt-door')), row = r(c.querySelector('.ex-set-row:last-of-type'));
+      return { how: how && Math.round(how.top), top: Math.round(door.top), bottom: Math.round(door.bottom), row: Math.round(row.top), h: Math.round(door.height),
         left: Math.round(door.left), howLeft: how && Math.round(how.left), w: Math.round(door.width), howW: how && Math.round(how.width),
         box: !!c.querySelector('.lt-box, .lt-strip:not(.lt-first)'), over: document.documentElement.scrollWidth - innerWidth }; })()`);
-    t.check(`${tag}: the door is under How to do it and above the sets`, (pos.how == null || pos.top >= pos.how) && pos.bottom <= pos.row, JSON.stringify(pos));
+    t.check(`${tag}: the door is under the sets and above How to do it (sets first, 2026-12-11)`, pos.top >= pos.row && (pos.how == null || pos.bottom <= pos.how), JSON.stringify(pos));
     t.check(`${tag}: the door lines up with How to do it, 44 px or taller`, pos.h >= 44 && (pos.howLeft == null || (pos.left === pos.howLeft && pos.w === pos.howW)), JSON.stringify(pos));
     t.check(`${tag}: still no Last time box, and no sideways scroll`, !pos.box && pos.over <= 0, JSON.stringify(pos));
     await p.evaluate(`${H.card('Barbell Back Squat')}.scrollIntoView({ block: 'start' })`);
