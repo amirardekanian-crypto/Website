@@ -2,6 +2,24 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), free (optional: false keeps it out of the free version, for an entry about Career, the crew, the account or sending to Amir), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-11-reads-pictures",
+      "at": "2026-12-11T23:56:00Z",
+      "en": {
+        "title": "Reads have pictures now",
+        "items": [
+          "In the Library, every article in Reads shows its picture beside its name, so you can find the one you want faster."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "مقاله‌ها حالا عکس دارن",
+        "items": [
+          "توی کتابخانه، کنار اسم هر مقاله عکسش رو می‌بینی، که راحت‌تر اونی که می‌خوای رو پیدا کنی."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-11-library-train-mode",
       "at": "2026-12-11T23:31:13Z",
       "en": {

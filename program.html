@@ -4812,7 +4812,7 @@
      its count. Workouts is a Saved row (once something is saved) and one picture tile per category, one per row at Home's 2:1 size; a tile opens
      its category (#screen-libcat: the picture, one plain sentence from Amir, a picture card per workout, "Read about it" as black rows); a card
      opens the workout's page (#screen-workout, the training day's look: the picture, the kind chip, the name, "By Amir", four icon rows, one short
-     paragraph, Start, the ring-numbered exercise cards). Reads are rows; an article ends with "Train it". Exercises are rows with the movement and
+     paragraph, Start, the ring-numbered exercise cards). Reads are rows, each with its article's cover small at its start (pbThumb(), 2026-12-11); an article ends with "Train it". Exercises are rows with the movement and
      the kit. Behaviour is in renderSessionsWorld(), renderPlaybook(), renderExerciseLibrary(), openLibCat(), openWorkout(), openArticle(),
      markLibraryDone(). Colours are the app's one set (on body); no colour token is declared here. The gutter is --g. A size is a --fs- token or a
      display piece with its comment; nothing under 12 px; spacing 4, 8, 12, 16, 24; sentence case; logical properties, so Farsi mirrors. Library
@@ -4859,6 +4859,13 @@
   .sr-meta:empty { display: none; }
   .sr-tick { font-weight: 700; color: var(--green-ink); white-space: nowrap; }
   .sr-go { flex: none; margin-left: auto; font: 600 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
+  /* A read's picture (pbThumb(); Amir, 2026-12-11: "Pictures on the rows"): its own cover, 4:3, at the row's start (the right in Farsi), 12 round like a
+     box; no text on it. The tint shows while it loads, if it fails, and behind the small object of a read with no cover. 80 wide under 360 px. */
+  .pb-pic { position: relative; flex: none; display: block; width: 96px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 12px; background: var(--k-hab-tint); }
+  .pb-thumb { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .pb-obj { position: absolute; inset: 0; display: grid; place-items: center; }
+  .pb-row .sr-b { flex: 1; }
+  @media (max-width: 359px) { .pb-pic { width: 80px; } }
 
   /* 2. Workouts. The Saved row (a white row, the bookmark and its name, no count), then one tile per category: Home's picture-card look, the picture
      box 2:1 in the kind's tint with one glossy object (no text on a picture), the name under it and how many workouts, and a ›. */
@@ -27355,6 +27362,15 @@ function lessonWatchEnd(key) {
   _lzObs.observe(s);
 }
 
+// A read's picture on its row (Amir, 2026-12-11: "Pictures on the rows"): the article's own cover (articleArt(), the one its page opens on), from the small
+// 4:3 copy in assets/tps/thumb/ (scripts/build_tps_thumbs.py; about 4 KB, where the cover is 27), mirrored as the cover is. A missing thumb falls back to
+// the cover itself; a read with no cover gets the tint and a small object, as its page does. Lazy: only the rows on screen load.
+function pbThumb(file) {
+  const a = articleArt(file);
+  if (!a) { habObjDefs(); return `<span class="pb-pic" aria-hidden="true"><span class="pb-obj">${ckObjSvg('star', 40)}</span></span>`; }
+  return `<span class="pb-pic" aria-hidden="true"><img class="pb-thumb art-flip" alt="" loading="lazy" decoding="async" src="${TPS_PATH}thumb/${a.f}.webp"`
+    + ` onerror="this.onerror=null;this.src='${TPS_PATH}${a.f}.webp'"></span>`;
+}
 let _pbSearching = false;   // the Reads were last drawn for a search: the next plain draw must not be skipped as cached
 async function renderPlaybook() {
   const q = libQuery();
@@ -27367,7 +27383,7 @@ async function renderPlaybook() {
   if (!cats.length) { host.innerHTML = (learnOf() ? '<div id="pb-course"></div>' : '') + '<div class="pb-empty">Your coach is adding the Playbook. Check back soon.</div>'; _playbookRendered = true; if (learnOf()) paintLessonTrack(); return; }
   const mins = n => n ? esc(String(n)) + ' min read' : '';
   const plain = (a, cls) => { const d = libPlain(a); return d ? `<span class="${cls}" translate="no">${esc(d)}</span>` : ''; };   // the plain line under an English title (libPlain())
-  const rowOf = a => `<button type="button" class="pb-row" data-file="${esc(a.file || '')}" onclick="openArticle(this.dataset.file)"><span class="sr-b"><span class="sr-name">${esc(a.title || '')}</span>${plain(a, 'sr-for pb-dek')}<span class="sr-meta">${mins(a.readMins)}</span></span><span class="sr-go" aria-hidden="true">›</span></button>`;
+  const rowOf = a => `<button type="button" class="pb-row" data-file="${esc(a.file || '')}" onclick="openArticle(this.dataset.file)">${pbThumb(a.file)}<span class="sr-b"><span class="sr-name">${esc(a.title || '')}</span>${plain(a, 'sr-for pb-dek')}<span class="sr-meta">${mins(a.readMins)}</span></span><span class="sr-go" aria-hidden="true">›</span></button>`;
   if (q) {
     // Typing: the reads that match, as plain rows. Every word must match, in the title, its plain line or its shelf.
     _pbSearching = true;

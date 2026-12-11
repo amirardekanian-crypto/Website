@@ -136,6 +136,8 @@ Every picture is one shape, 2:1 (wide 390 × 195 at a page top, main 358 × 179 
   1. A search box.
   2. Three tabs: Workouts, Reads, Exercises.
   3. Very big category tiles, one per row (Amir, 2026-12-08: "one per row is correct"), the main 2:1 size.
+  4. Reads: every row starts with its article's own cover, small (96 × 72, 4:3, from `assets/tps/thumb/`; Amir, 2026-12-11: *"Pictures on the rows"*,
+     from the Reads review). A read with no cover shows the tint and a small object, as its page does.
 - **The Coach tab:**
   1. Amir's thread.
   2. The playbook tiles, with a dot when new.

@@ -233,6 +233,24 @@ const OVERLAP = `(() => {
     });
     t.check('the latest read shows ONCE (its own picture card, not again in the list) and no article is listed twice', a.latest === 1 && a.dups === 0 && a.names.length === reads.length, JSON.stringify([a.latest, a.dups, a.names.length, reads.length]));
     t.check('each row has its title, its plain line and its minutes, 44 px or more tall', a.oneRow.length === 3 && a.oneRow.every(r => r.name && r.dek.length > 8 && /\d+ min/.test(r.meta) && r.h >= 44), JSON.stringify(a.oneRow));
+    // Pictures on the rows (Amir, 2026-12-11): each read's own cover, the small copy in assets/tps/thumb/, at the row's start, 96 x 72, loaded lazily.
+    await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await H.settle(p);
+    await H.until(p, () => [...document.querySelectorAll('#lib-playbook .pb-thumb')].filter(i => { const b = i.getBoundingClientRect(); return b.top < innerHeight && b.bottom > 0; })
+      .every(i => i.complete && i.naturalWidth > 0), 5000).catch(() => {});   // the rows on screen have their pictures (the check below says which did not)
+    const pic =await p.evaluate(() => {
+      const rows = [...document.querySelectorAll('#lib-playbook .pb-row')];
+      return rows.map(r => { const box = r.querySelector('.pb-pic'), img = box && box.querySelector('img.pb-thumb'), b = box && box.getBoundingClientRect(), nm = r.querySelector('.sr-b').getBoundingClientRect();
+        const a = articleArt(r.dataset.file);
+        return { file: r.dataset.file, want: a ? 'thumb/' + a.f + '.webp' : null, src: img ? img.getAttribute('src').split('/tps/')[1] : null, lazy: img ? img.loading : '',
+          loaded: img ? img.complete && img.naturalWidth > 0 : false, seen: !!b && b.top < innerHeight && b.bottom > 0, w: b ? Math.round(b.width) : 0, h: b ? Math.round(b.height) : 0, first: !!b && b.right <= nm.left, obj: !!(box && box.querySelector('.pb-obj svg')) }; });
+    });
+    const bad = pic.filter(x => !x.w || x.first !== true || (x.want ? x.src !== x.want || x.lazy !== 'lazy' || (x.seen && !x.loaded) : !x.obj));
+    t.check('every read row shows its own cover first, from the small copy, 96 x 72, lazily: the rows on screen have loaded (a read with no cover shows the object)',
+      pic.length === a.rows && pic.some(x => x.seen && x.loaded) && !bad.length && pic.every(x => x.w === 96 && x.h === 72), JSON.stringify(bad.length ? bad.slice(0, 3) : pic.slice(0, 2)));
+    t.check('a read with no cover gets the tint and the small object, no <img>', await p.evaluate(() => { const h = pbThumb('articles/mental/no-cover-yet'); return /pb-obj/.test(h) && !/<img/.test(h); }));
+    const fs = require('fs'), ART = path.join(__dirname, '..', '..', 'assets', 'tps');
+    const covers = fs.readdirSync(ART).filter(f => f.endsWith('.webp')), noThumb = covers.filter(f => !fs.existsSync(path.join(ART, 'thumb', f)));
+    t.check('every course picture has its small copy (python scripts/build_tps_thumbs.py)', !noThumb.length, noThumb.join(', '));
     await p.evaluate(() => document.querySelector('#lib-playbook .pb-row').click()); await shown(p, 'article');
     const sc = (await where(p)).screen;
     await p.evaluate(() => document.querySelector('#screen-article .nav-back').click()); await left(p, 'article');

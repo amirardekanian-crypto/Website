@@ -33,8 +33,9 @@ wiring in `program.html` (`APP_ART`, `dayArtSrc()`, `PLACE_ART`, `TPS_ART`) and 
 Expect about one retry in five, so about 67 generations in all, through Codex on his ChatGPT plan (no Higgsfield credits).
 
 Nothing else on the new screens takes a generated picture: the habit tiles, the big moments other than a finished cycle
-(achievements, marks, levels, the month's goal), the new-best band, the roadmap-complete card, the week-done card and the
-Library's read rows use the glossy objects (round 3); the finish screen uses the day's own picture; the Crew and the Inbox show
+(achievements, marks, levels, the month's goal), the new-best band, the roadmap-complete card, the week-done card use the glossy objects (round 3)
+(the Library's read rows did too, until Amir, 2026-12-11: *"Pictures on the rows"*: each row now shows its article's own still
+life, a 4:3 copy in `assets/tps/thumb/` made by `scripts/build_tps_thumbs.py`); the finish screen uses the day's own picture; the Crew and the Inbox show
 people's own photos; articles and tests keep the course's still lifes (round 2 plan: "keep today's still lifes").
 
 ## The picture rule (Amir, 2026-12-07/08)
