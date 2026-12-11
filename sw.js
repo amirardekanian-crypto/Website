@@ -821,7 +821,8 @@
 // v427: app files changed (2026-12-11): dry
 // v428: app files changed (2026-12-11): Two fixes found while reviewing the roadmap screen (Amir, 2026-12-11: "remove the problems you found on the way").
 // v429: app files changed (2026-12-11): The time is the button: a timed exercise starts its timer from its own time, a grey pill with a play mark, on every set row, warm-up row, Guided's one-set view and now on a timed movement in a superset or circuit, which 
-const CACHE = 'aap-v429';
+// v430: app files changed (2026-12-11): A superset's kg boxes follow the work (Amir, 2026-12-11: "Yes", to the Timer board's "a bodyweight move in a superset loses its kg box").
+const CACHE = 'aap-v430';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

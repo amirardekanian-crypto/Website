@@ -3965,6 +3965,7 @@
      unit and the pill row over the boxes is gone. The tag is the unit button: a tap opens the menu (openUnitMenu()), it changes nothing until a pick. */
   :where(#day-view, .step-scroll, #ws-body) .wt-field { grid-area: w; justify-self: end; display: flex; align-items: stretch; width: 108px; height: 48px; margin: 0; border: 1px solid var(--field); border-radius: 10px;
     background: var(--row); overflow: hidden; }
+  :where(#day-view, .step-scroll, #ws-body) .round-row.no-kg .wt-field { display: none; }   /* a bodyweight movement (paintCircuitKg()): hidden, never removed */
   :where(#day-view, .step-scroll, #ws-body) .wt-field:focus-within { border-color: var(--green-ink); box-shadow: 0 0 0 1px var(--green-ink); }
   :where(#day-view, .step-scroll, #ws-body) .round-wt { flex: 1 1 auto; min-width: 0; width: auto; height: auto; margin: 0; padding: 0 6px 0 4px; border: 0; border-radius: 0; background: none; outline: none;
     font: 500 var(--fs-field)/1 'Barlow', sans-serif; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
@@ -32334,6 +32335,35 @@ function paintKgCol(card) {
   const ph = base + (noKg && / each side$/.test(card.dataset.dose || '') ? ' each side' : '');
   wrap.querySelectorAll('.ex-set-reps').forEach(i => { if (i.getAttribute('placeholder') !== ph) i.setAttribute('placeholder', ph); });
 }
+// THE KG BOX FOLLOWS THE WORK IN A SUPERSET TOO (Amir, 2026-12-11: "Yes", on the Timer board's "a bodyweight move in a superset loses its kg
+// box"). A movement's box in a working superset or circuit hides as a single card's does (kgWanted()): its approved Spine entry lists equipment
+// and none of it is loaded, and no weight is typed for it today or was ever logged for it, in a circuit or on its own card. Kept when there is no
+// entry or no equipment. Hidden, never removed: attachCircuitLog() and the stored weights keep one input per movement, in place.
+function kgWantedItem(card, row) {
+  const slot = row.querySelector('[data-name]'), inp = row.querySelector('.round-wt');
+  const name = slot ? slot.dataset.name : '', exId = slot ? slot.dataset.exid : '';
+  if (inp && String(inp.value).trim()) return true;
+  const cname = card.querySelector('.item-name').textContent.trim(), i = inp ? parseInt(inp.dataset.item, 10) || 0 : 0;
+  const today = loadCircuitWeights(cwn(card, cname), (cardDetail(card) || card).querySelectorAll('.round-wt').length)[i];
+  if (today && weightOf(today).n != null) return true;
+  if (HIST) {
+    const want = histNorm(name);
+    const logged = HIST.some(s => (s.entries || []).some(e => e.circuit
+      ? (e.items || []).some(x => x && histNorm(x.name || '') === want && weightOf(x.w).n != null)
+      : histNorm(HIST_ALIAS[e.ex] || e.ex) === want && (e.sets || []).some(z => weightOf(z.w).n != null)));
+    if (logged) return true;
+  }
+  const entry = SPINE ? spineFor(name, exId) : null;
+  const eq = (entry && Array.isArray(entry.equipment)) ? entry.equipment : [];
+  if (!eq.length) return true;
+  return eq.some(x => KG_LOADED.test(x) && !KG_NOT.test(x));
+}
+function paintCircuitKg(card) {
+  if (!card || card.dataset.logWeight !== '1') return;
+  (cardDetail(card) || card).querySelectorAll('.round-row').forEach(row => {
+    if (row.querySelector('.wt-field')) row.classList.toggle('no-kg', !kgWantedItem(card, row));
+  });
+}
 
 // ── THE UNIT BUTTON (Amir, 2026-10-18: "let the client pick what to input: kg, lb, or plates, for a machine with no weight") ──
 // Which unit a card's weight boxes are in: the pick made on this card this visit (card._unit, in memory), else the unit already in
@@ -32654,6 +32684,7 @@ function attachCircuitLog(card) {
     card.querySelectorAll('.circ-unit').forEach(ub => ub.addEventListener('click', ev => { ev.stopPropagation(); openUnitMenu(ub, circuitUnit(card), u => pickCardUnit(card, u)); }));
     card._paintCircuit = () => paintCircuitUnit(card);
     paintCircuitUnit(card);
+    paintCircuitKg(card);                           // a bodyweight movement's box hides, as a single card's does
   }
 
   // One RPE per round — the whole superset/circuit gets a single rating per round.
@@ -34677,6 +34708,7 @@ function paintLastTime(card) {
   const isCircuit = card.classList.contains('round-group');
   const hist = historyFor(name);
   if (card._paintCircuit) card._paintCircuit();     // a circuit's unit may have just become known: the one it was last logged in
+  if (isCircuit) paintCircuitKg(card);              // a weight logged before keeps a movement's kg box
   if (!detail) return;
   const slot = detail.querySelector('.lt-slot');
   const logLabel = [...detail.querySelectorAll('.ex-section-label')].find(l => /log/i.test(l.textContent));
@@ -35410,7 +35442,7 @@ function paintSpine() {
     row.classList.toggle('has-cues', !!(n || slot.querySelector('.ex-cue')));
   });
   document.querySelectorAll('.checklist-item').forEach(card => {
-    if (card.classList.contains('round-group')) return;
+    if (card.classList.contains('round-group')) { paintCircuitKg(card); return; }   // its movements' kg boxes follow their entries
     const nameEl = card.querySelector('.item-name');
     if (!nameEl) return;
     const entry = SPINE ? spineFor(nameEl.textContent.trim(), card.dataset.exid) : null;

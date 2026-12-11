@@ -272,6 +272,35 @@ const pickUnit = async (p, u, btn = '#sq .ex-set-unit') => {
     await ctx.close();
   }
 
+  // ── 9. A superset's kg boxes follow the work (Amir, 2026-12-11: "Yes"): a bodyweight movement's box hides, as a single card's does ──
+  {
+    const SS = 'Core Superset';
+    const prog = H.fixture();
+    prog.workouts.days[0].blocks[2].exercises.push({ name: SS, type: 'circuit', rx: { rounds: 2, rest: 60 }, items: [
+      { name: 'Barbell Back Squat', exId: 'barbell-back-squat', rx: { reps: 5 } },         // barbell: loaded
+      { name: 'Side Plank', exId: 'side-plank', rx: { time: '30 s', side: true } },          // floor: bodyweight
+      { name: 'Mystery Crawl', rx: { time: '20 s' } }] });                                  // no Spine entry: kept
+    const kgRows = async p => {
+      await p.evaluate(`(() => { const c = ${H.card(SS)}; if (c.classList.contains('collapsed')) toggleExpand(c); })()`);
+      await H.until(p, () => document.querySelector('.round-group .round-row .round-wt')); await H.settle(p);
+      return p.evaluate(`[...${H.card(SS)}.querySelectorAll('.round-row')].map(r => getComputedStyle(r.querySelector('.wt-field')).display !== 'none' && !!r.querySelector('.round-wt'))`);
+    };
+    let { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, prog, hist: [], stub: { library: H.library() } });
+    await p.evaluate(() => openDayView('1'));
+    let k = await kgRows(p);
+    C.check('a superset: the barbell movement keeps its kg box, the side plank (floor) hides it, a movement with no entry keeps it', k.join() === 'true,false,true', k.join());
+    C.check('…hidden, never removed: every movement still has its weight input', await p.evaluate(`${H.card(SS)}.querySelectorAll('.round-wt').length`) === 3, '');
+    C.check('no page errors (superset kg)', !p.errs.length, JSON.stringify(p.errs));
+    await ctx.close();
+    // a weight once logged for the side plank inside a circuit keeps its box
+    const hist = [{ completed_on: H.past(3), day: '1', log: [{ ex: SS, block: 'Core', circuit: true, items: [{ name: 'Barbell Back Squat', w: '60' }, { name: 'Side Plank', w: '10' }, { name: 'Mystery Crawl', w: '' }], rounds: [], note: '' }] }];
+    ({ ctx, p } = await H.openProgram(browser, { w: 390, h: 844, prog, hist, stub: { library: H.library() } }));
+    await p.evaluate(() => openDayView('1'));
+    k = await kgRows(p);
+    C.check('a side plank with a weight logged in a superset before keeps its kg box', k.join() === 'true,true,true', k.join());
+    await ctx.close();
+  }
+
   await browser.close();
   process.exit(C.report() ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

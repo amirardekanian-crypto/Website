@@ -109,8 +109,12 @@ timer counts that movement only and **ticks nothing at 0**: the round's circle s
 A timed card with a kg box (no Spine entry, a weighted plank) puts the pill in the reps column in short words (*30 s*, `.has-hold`).
 **The hold screen is in the rest timer's look** (same board, row 2, A): the card's white (dark at night), the name as the title, a 14 px
 ring in the exercise's kind colour (`--rk`), ink numbers, round pills, Finish black and Stop quiet. At 0 the ring shows a drawn tick for
-0.7 s before it closes (`holdDone()`), and a hold of ten seconds or more beeps 3-2-1 before its end. Still deferred: a bodyweight movement
-in a superset keeps its kg box (a circuit's boxes do not follow `kgWanted()` yet). `scripts/headless/timed-rows.js`.
+0.7 s before it closes (`holdDone()`), and a hold of ten seconds or more beeps 3-2-1 before its end. `scripts/headless/timed-rows.js`.
+**A superset's kg boxes follow the work** (the same day, Amir: *"Yes"*, to the board's *a bodyweight move in a superset loses its kg box*):
+a movement's box in a working superset or circuit hides as a single card's does (`kgWantedItem()`, `paintCircuitKg()`): its approved
+Spine entry lists equipment and none of it is loaded, and no weight is typed for it today or was ever logged for it, in a circuit or on its
+own card; kept with no entry or no equipment. Hidden, never removed (`.round-row.no-kg`), so the stored weights keep their places.
+`scripts/headless/weight-units.js` part 9.
 
 Guided copies the line of numbers and the pills under its name (`renderStep()`), because they live in the
 header now. Circuits got the same header (line of numbers, note dot) and lost their Rounds/Rest grid. A circuit's line says its
