@@ -199,6 +199,7 @@ stale copy reached athletes.
 | COM-15 | A Because is one sentence of 140 characters at most, written fresh each cycle, never carried over. | engage | ✓ (140 characters) |
 | COM-16 | A week note is one or two sentences under ~260 characters, the first the rule under 100; no greeting, no sign-off, said once. | engage | warn (length, label, headline, greeting, sign-off) |
 | COM-17 | The handoff message points into the app: each action is a one-line gist plus where it is; never a card's full text. | engage | |
+| COM-18 | A Farsi twin is written fresh in Farsi to say what the English means, never translated word for word: same facts, its own words. | engage · edit · report | |
 
 ### Coaching cues & the library
 | ID | Rule | Stage | Check |
@@ -1087,6 +1088,13 @@ same ID. Read a rule's story and its history before changing it.
     message: Home shows each in its own week.
   - **A doctor is advised once, never chased.** No reminder is written for later, and nothing waits on it:
     if the athlete goes and reports back, the programme may change; if not, nothing follows.
+- `COM-18` **Farsi is written, never translated** (Amir, 2026-12-11: *«اگه قراره یک صفحه‌ای ترجمه انگلیسی فارسی هم داشته
+  باشه، نباید فقط ترجمه کلمه به کلمه باشه، باید دوباره از نو نوشته باشه که اون مفهوم رو برسونه»*, after an athlete sent him
+  the History sheet in Farsi). A word-for-word Farsi reads wrong even when every word is right. Every Farsi twin is written
+  fresh from what the English MEANS, in Amir's Farsi voice (COM-3; spoken تو, docs/rules/farsi-app.md): a programme text
+  (COM-1), the handoff (COM-2), the app's words, a site page, an article, a course lesson. The facts match exactly: numbers,
+  names, the prescription, what to tap. The wording, the order and where a sentence breaks are free. An English sentence cut in
+  pieces is written whole in Farsi, never piece by piece (the app: docs/rules/farsi-app.md says how).
 
 ## Coaching cues
 - `CUE-1` **Exactly 3 cues per entry — never more, never fewer — and each has its own job.** They

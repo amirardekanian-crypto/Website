@@ -5,6 +5,8 @@
 ## Site layout (GitHub Pages → amirardekani.com)
 - **English is the default**: `/` = `index.html`. **Farsi** = `/index-fa.html`. `index-en.html` is a
   permanent redirect to `/`. Language toggles + `hreflang`/canonical are set accordingly.
+- **A page's Farsi is written, never translated** (COM-18; Amir, 2026-12-11). Every Farsi page, course lesson and chatbot
+  answer says what its English twin means in its own Farsi words; the facts and numbers match, the sentences do not.
 - **Mehraneh Zohourian's coach site is NOT in this repo or folder** (2026-10-02): it is a separate project, repo
   `amirardekanian-crypto/mehraneh-site`, local folder `GitHub/mehraneh-site` (a sibling of `Website`), live at
   `mehranehzohourian.com`. Its own `MAP.md` and `CLAUDE.md` are there. Nothing of hers lives here any more; the old

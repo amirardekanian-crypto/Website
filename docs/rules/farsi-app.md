@@ -79,6 +79,11 @@ written from: [`scripts/i18n/BRIEF.md`](../../scripts/i18n/BRIEF.md).
   is written from 2026-12-11 on (the app's words, programme twins, Library items, the Spine) talks to them as تو
   (`می‌کنی`, `بزن`, `ست‌هات`), plain, short and warm. This replaces the formal شما rule of 2026-11-21. Text written
   before stays as it is: nothing is rewritten for the voice (so 2026-11-21 to 2026-12-10 text is in شما).
+- **The app's Farsi is written, never translated** (COM-18; Amir, 2026-12-11, after an athlete sent him the History sheet).
+  A word list entry says in Amir's Farsi what the English line means, never its words one by one. The engine swaps whole
+  text nodes, so a sentence the code cuts in pieces (two spans, a tag mid-sentence, a ternary half) cannot be written whole:
+  join it in program.html into one node or one pattern first, then write its Farsi. A piece-by-piece entry, or one listed
+  under `"split"`, is a debt to fix, not an answer. Rewriting a screen's old literal Farsi is part of any change to that screen.
 - **People's names are in Farsi on a Farsi phone** (Amir, 2026-11-21: *"in farsi version, people name should be in farsi as
   well"*). Never in the public word file: each athlete's Farsi name is `athlete.name_fa` {first, last} in their programme,
   and `get_names_fa()` (stage114) gives a signed-in athlete their own and their crew's, as each is drawn. The engine swaps

@@ -1,6 +1,8 @@
 # Brief: Farsi words for one slice of the athlete app (program.html)
 
-You are writing the Farsi translation of the athlete app's interface text, for one line range of `program.html`.
+You are writing the Farsi of the athlete app's interface text, for one line range of `program.html`. Write it, never
+translate it (COM-18, Amir 2026-12-11): say in Amir's Farsi what each English line MEANS, as he would text it to a player,
+not its words one by one. The facts match exactly (numbers, names, what to tap); the wording and the order are yours.
 You ONLY read `program.html` (and the files named here) and write ONE file: `scripts/i18n/fa/<your part>.json`.
 Edit nothing else. Do not commit.
 
@@ -12,8 +14,9 @@ program.html is wrapped. So for every string a person can see or hear, you must 
 node will contain once the template literal is rendered**:
 
 - HTML tags split text into separate nodes: `Tap <b>Done</b> when finished` is three nodes: `Tap`, `Done`, `when finished`.
-  Give each node its entry. If a sentence is split like this and the pieces cannot be translated well one by one,
-  still give your best piece-by-piece entries AND list it under `"split"` with its line number.
+  Give each node its entry. If a sentence is split like this and the pieces cannot be written well one by one,
+  still give your best piece-by-piece entries AND list it under `"split"` with its line number: the code gets joined so
+  the sentence can be written whole (docs/rules/farsi-app.md).
 - `${...}` inside a text node is part of the same node. `${n} sets left` → a pattern `"(\\d+) sets left"` → `"{n1} ست مونده"`.
   `Up next: ${esc(day.title)}` → `"Up next: (.+)"` → `"بعدی: $1"`.
 - Ternaries and concatenation make several possible strings: `${w === 1 ? 'A report is' : w + ' reports are'} still waiting.`

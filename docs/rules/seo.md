@@ -10,7 +10,7 @@ search in Iran). The routine (Search Console, the monthly checklist, how titles 
 **`.claude/SEO-SOP.md`**.
 
 - **`scripts/build_article_pages.py`** turns `articles/<cat>/<slug>.json` (the English app
-  article) plus `articles/<cat>/<slug>.fa.json` (a reviewed Farsi translation) into
+  article) plus `articles/<cat>/<slug>.fa.json` (its reviewed Farsi, written fresh and never translated word for word, COM-18) into
   **`/fa/articles/<slug>.html`**, **`/en/articles/<slug>.html`**, an index page per language, and
   **`sitemap.xml`**. Static HTML on purpose: Google reads it best, and it does not depend on
   Supabase answering from inside Iran. Everything under `en/articles/`, `fa/articles/` and

@@ -44,7 +44,7 @@ Each line is the short form. The file beside it holds the full wording, which is
   piece not yet redone keeps clay and green. The coach dashboard may keep its own palette (2026-11-28). → [`docs/rules/design.md`](docs/rules/design.md) ·
   [`docs/rules/program-app-look.md`](docs/rules/program-app-look.md)
 - **Everything an athlete reads sounds like Amir typed it** (COM-3): plain words, short
-  sentences. → [`docs/rules/coaching.md`](docs/rules/coaching.md)
+  sentences. Its Farsi is written, never translated (COM-18). → [`docs/rules/coaching.md`](docs/rules/coaching.md)
 - **Ship it live, straight to `main`**, one push at a time, `git push origin main` by itself.
   → [`docs/rules/working-with-amir.md`](docs/rules/working-with-amir.md)
 - **A change of Career Mode rules applies forward only** (D20). An award keeps the XP it was
@@ -70,7 +70,7 @@ section. A reference `INDEX.md` is one line per section — read the index, open
 | The job | Open |
 |---|---|
 | **Find where anything lives in the app code** | [`docs/ref/line-map/`](docs/ref/line-map/program-app.md) — every top-level function with its line number, grouped by area, for `program.html`, `coach.html` and `sw.js`, plus the named style blocks and the screens. Generated from the files themselves: jump by line, never grep-and-guess. Open this BEFORE any app change. |
-| **Change an exercise card** (the card, its ⓘ, cues, pill, note) | [`docs/rules/program-app-look.md`](docs/rules/program-app-look.md) + [`docs/rules/program-app.md`](docs/rules/program-app.md) → the twins rule + rows 36 (*The working card*), 06 (*The Spine*) and 15 (*Every other screen in the Centre Court look*, which holds the About sheet) of [`PROGRAM-APP.md`](PROGRAM-APP.md) — about 45 KB in all, against 391 KB before |
+| **Change an exercise card** (the card, its ⓘ, cues, pill, note) | [`docs/rules/program-app-look.md`](docs/rules/program-app-look.md) + [`docs/rules/program-app.md`](docs/rules/program-app.md) → the twins rule + rows 36 (*The working card*), 06 (*The Spine*) and 15 (*Every other screen in the Centre Court look*, which holds the About sheet) of [`PROGRAM-APP.md`](PROGRAM-APP.md) |
 | **Change any other screen of the athlete app** | [`docs/rules/program-app-look.md`](docs/rules/program-app-look.md) + that screen's section from [`PROGRAM-APP.md`](PROGRAM-APP.md) |
 | **Change how a session is logged, saved or synced** | [`docs/rules/program-app.md`](docs/rules/program-app.md) + the set-log and session-queue sections from [`PROGRAM-APP.md`](PROGRAM-APP.md) |
 | **Change the recovery suggestions** (Footprint, The Last Word, Day Two, Back-to-Back, Matched Pair) | [`docs/rules/recovery.md`](docs/rules/recovery.md) + [`recovery/RECOVERY.md`](recovery/RECOVERY.md); the numbers and words are `recovery/*.toml`, then `python scripts/build_recovery.py` and `scripts/check_recovery.py` |
