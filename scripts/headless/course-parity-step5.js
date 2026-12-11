@@ -672,7 +672,7 @@ async function suite() {
         await p.click('#ht-save'); await wait(400);
         const k = await key(p, '_height');
         note('height-record', Array.isArray(k) && k.length === 1 && k[0].cm === 172.3 && JSON.stringify(k[0].measures) === '[172.3,172.5,172.1]' && /^\d{4}-\d{2}-\d{2}$/.test(k[0].at) && k[0].t > 0, '<id>_height = [{ at, cm, measures }]: ' + JSON.stringify(k));
-        const r1 = await p.evaluate(() => { const r = document.getElementById('height-row'); const parts = r.querySelector('small').textContent.split(' · '); return { v: parts[0], d: parts[1], sheet: document.getElementById('hist-overlay').classList.contains('visible'), verdict: /real|normal|score/i.test(r.textContent) }; });
+        const r1 = await p.evaluate(() => { const r = document.getElementById('height-row'), n = r.querySelector('.tw-num'); return { v: n.firstChild.textContent.trim() + ' ' + n.querySelector('small').textContent.trim(), d: r.querySelector('.tw-s').textContent.trim(), sheet: document.getElementById('hist-overlay').classList.contains('visible'), verdict: /real|normal|score/i.test(r.textContent) }; });
         note('height-record', r1.v === '172.3 cm' && /^\d+ [A-Z][a-z]{2}$/.test(r1.d) && !r1.sheet && !r1.verdict, 'the row shows the last value and date, never a verdict: ' + JSON.stringify(r1));
         // the same day replaces, never adds
         await p.evaluate(() => document.getElementById('height-row').click()); await wait(300);

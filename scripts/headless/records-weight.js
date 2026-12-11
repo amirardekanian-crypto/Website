@@ -144,12 +144,11 @@ const COVER = `(() => {
       && /^rgb\(255, 255, 255\)\|\dpx\|20px\|64px\|flex$/.test(door.look), JSON.stringify(door));
     const doorLook = await p.evaluate(() => { const h = document.querySelector('#ceil-body .hrow'), c = getComputedStyle(h); return [c.backgroundColor, c.borderTopLeftRadius].join('|'); });
     await p.evaluate("goTo('plan')"); await settle(p);
-    // On Progress the Records row is one row of the Your body card since 2026-10-20, so the card is what carries that look: the
-    // white box, the 1 px edge and the 12 px corners. The row inside it keeps the height and adds nothing of its own.
-    const progLook = await p.evaluate(() => { const card = document.getElementById('body-card'), c = getComputedStyle(card);
+    // On Progress the Records tool is its own white card since 2026-12-11 (Results as a scoreboard: a card with a window on its page).
+    const progLook = await p.evaluate(() => { const card = document.querySelector('#ceiling-row-wrap .tw'), c = getComputedStyle(card);
       return [c.backgroundColor, c.borderTopLeftRadius].join('|'); });
     // UI-P3-3 (2026-12-10): every door is 20 px; the card keeps its own corners, so only the white is shared.
-    t.check('the door row here is white as the Your body card on Progress, with the one door radius, 20', doorLook.split('|')[0] === progLook.split('|')[0] && doorLook.split('|')[1] === '20px', doorLook + ' vs ' + progLook);
+    t.check('the door row here is white as the Records tool\'s card on Progress, with the one door radius, 20', doorLook.split('|')[0] === progLook.split('|')[0] && doorLook.split('|')[1] === '20px', doorLook + ' vs ' + progLook);
     await p.evaluate("goTo('ceiling')"); await settle(p);
     // How this works: ONE fold row, closed, opens and closes, the same text
     const hw = await p.evaluate(() => ({ n: document.querySelectorAll('#ceil-body details.ceil-help').length, open: document.querySelector('.ceil-help').open, label: document.querySelector('.ceil-help summary').textContent.trim(),
@@ -534,7 +533,7 @@ const COVER = `(() => {
   {
     const { ctx, p } = await H.openProgram(browser, { seed: NUM });
     await p.evaluate("goTo('plan')"); await settle(p);
-    await p.click('#ceiling-row-wrap .pg-row'); await settle(p);
+    await p.click('#ceiling-row-wrap .tw'); await settle(p);
     await p.click('#ceil-body .ceil-lift'); await settle(p);
     t.check('Records → a lift: its History opens over the list', await p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible') && (document.querySelector('.screen.active') || {}).id === 'screen-ceiling'));
     await p.click('#hs-rec'); await settle(p);

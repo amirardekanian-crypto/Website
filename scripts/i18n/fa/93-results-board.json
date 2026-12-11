@@ -1,0 +1,34 @@
+{
+  "area": "Progress → Results as a scoreboard (Amir, 2026-12-11: \"i like your proposal start building\", the board \"Results: scoreboard and tools mockup\"): Since day one (the four numbers and their next marks), This cycle's sessions, last cycle's line in a new cycle's first days, Getting stronger's three lifts, Your tools (each a window on its page), and the guide's sentences about them (CNT-01). Casual تو, written, not translated (COM-18). Exercise and cycle names stay English. A new part only adds; to change an old pattern, edit it where it lives.",
+  "exact": {
+    "Since day one": "از روز اول",
+    "Your tools": "ابزارهای تو",
+    "Every mark reached": "همه‌ی نشان‌ها رو گرفتی",
+    "Your newest records": "تازه‌ترین رکوردهات",
+    "Your newest badges": "تازه‌ترین نشان‌هات",
+    "First reading": "اولین ثبت",
+    "Your first badge comes with your first session.": "اولین نشانت با اولین جلسه‌ت میاد.",
+    "card on Progress.": "توی پیشرفت.",
+    "is how it is going. It has two pages. Results opens first: your four numbers since day one, this cycle's sessions and the month's job when I set one, the three lifts that moved most, your weeks, then your tools: body weight, personal records and achievements. Each tool shows a little of what is inside. Tap it to open its page. Your plan is this cycle: its week, the goals I set for it and my note, then your whole road. Each cycle you finished opens what you trained, and the ones to come show when they start.": "نشون می‌ده کار چطور پیش می‌ره. دو تا صفحه داره. «نتیجه‌ها» اول باز می‌شه: چهار عددت از روز اول، جلسه‌های این دوره و کار ماه وقتی برات می‌ذارم، سه حرکتی که از همه بیشتر بهتر شدن، هفته‌هات، بعد ابزارهات: وزن بدن، رکوردهای شخصی و دستاوردها. هر ابزار یه کم از چیزی که توشه رو نشون می‌ده. بزنش تا صفحه‌ش باز بشه. «برنامهٔ تو» یعنی همین دوره: هفته‌ش، هدف‌هایی که براش گذاشتم و یادداشتم، بعد کل مسیرت. هر دوره‌ای که تموم کردی نشون می‌ده چی تمرین کردی، و دوره‌های بعدی می‌گن کی شروع می‌شن.",
+    "is how it is going. It has two pages. Results opens first: your numbers since day one, this cycle's sessions, the lifts that moved most, your weeks, then your tools: body weight and personal records. Each tool shows a little of what is inside. Tap it to open its page. Your plan is this cycle: its week, the goals I set for it and my note, then your whole road. Each cycle you finished opens what you trained, and the ones to come show when they start.": "نشون می‌ده کار چطور پیش می‌ره. دو تا صفحه داره. «نتیجه‌ها» اول باز می‌شه: عددهات از روز اول، جلسه‌های این دوره، حرکت‌هایی که از همه بیشتر بهتر شدن، هفته‌هات، بعد ابزارهات: وزن بدن و رکوردهای شخصی. هر ابزار یه کم از چیزی که توشه رو نشون می‌ده. بزنش تا صفحه‌ش باز بشه. «برنامهٔ تو» یعنی همین دوره: هفته‌ش، هدف‌هایی که براش گذاشتم و یادداشتم، بعد کل مسیرت. هر دوره‌ای که تموم کردی نشون می‌ده چی تمرین کردی، و دوره‌های بعدی می‌گن کی شروع می‌شن.",
+    "Your level is on Achievements, the last of your tools on Progress. The weeks you have held in a row are on Home, under Next up. Your level counts everything you do with me: every session you finish, your daily habits and the weeks you hold. It never goes back to zero.": "سطحت روی دستاوردهاست، آخرین ابزارت توی پیشرفت. هفته‌هایی که پشت‌سرهم نگه داشتی توی خانه‌ست، زیر بعدی. سطحت هر کاری که با من می‌کنی رو حساب می‌کنه: هر جلسه‌ای که تموم می‌کنی، عادت‌های روزانه‌ت و هفته‌هایی که نگه می‌داری. هیچ‌وقت صفر نمی‌شه.",
+    "is the last tool on Results, with your level and your newest badges. Open it and you see your cabinet. Every achievement is an emblem. In colour, you have won it. In grey, you have not, and it says what is left.": "آخرین ابزار نتیجه‌هاست، با سطحت و تازه‌ترین نشان‌هات. بازش کنی کابینتت رو می‌بینی. هر دستاورد یه نشونه‌ست. رنگی یعنی بردیش. خاکستری یعنی نه، و می‌گه چی مونده.",
+    "When I set you a job for the month, it sits on the This cycle card, on Results on Progress. It is something to do, not a target for your training — I tick it off when you have done it.": "وقتی برای ماه یه کار بهت می‌دم، روی کارت «این دوره» می‌شینه، توی «نتیجه‌ها» تو «پیشرفت». یه کاره که باید انجامش بدی، نه هدفی برای تمرینت. وقتی انجامش دادی، تیکش می‌زنم."
+  },
+  "patterns": [
+    ["(\\d+) more to (\\d+) weeks", "{n1} تای دیگه تا {n2} هفته"],
+    ["(\\d+) more to (\\d+) sessions", "{n1} تای دیگه تا {n2} جلسه"],
+    ["(\\d+) more to (\\d+) records", "{n1} تای دیگه تا {n2} رکورد"],
+    ["(\\d+) more to (\\d+) comebacks", "{n1} تای دیگه تا {n2} برگشت"],
+    ["(\\d+) lifts?", "{n1} حرکت"],
+    ["(\\d+) readings?", "{n1} بار ثبت"],
+    ["Down (\\d+(?:\\.\\d+)?) kg on your average", "{n1} کیلو کمتر از میانگینت"],
+    ["Up (\\d+(?:\\.\\d+)?) kg on your average", "{n1} کیلو بیشتر از میانگینت"],
+    ["\\+(\\d+(?:\\.\\d+)?) kg", "{n1} کیلو بیشتر"],
+    ["\\+(\\d+(?:\\.\\d+)?) lb", "{n1} پوند بیشتر"],
+    ["\\+(\\d+(?:\\.\\d+)?) plates?", "{n1} پلیت بیشتر"],
+    ["\\+(\\d+) reps?", "{n1} تکرار بیشتر"],
+    ["(\\d+) → (\\d+) reps", "از {n1} به {n2} تکرار"],
+    ["Next: level (\\d+)", "بعدی: سطح {n1}"]
+  ]
+}

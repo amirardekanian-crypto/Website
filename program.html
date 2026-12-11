@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=123"></script>
+<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=124"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -7966,7 +7966,7 @@
   #screen-plan { padding-top: 0; }
   #screen-plan .pg-hd { padding-block: 16px 8px; padding-inline: var(--g) 72px; }
   #screen-plan .pg-title { margin: 0; font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; letter-spacing: -.01em; color: var(--ink); }
-  #screen-plan .pg-h { display: block; margin: 24px var(--g) 8px; padding: 0; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); }
+  #screen-plan .pg-h { display: block; margin: 24px var(--g) 12px; padding: 0; font: 800 var(--fs-title)/1.15 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }   /* .pg-h = .yp-rh's look (2026-12-11) */
   #screen-plan .pg-h::after { display: none; }
   #screen-plan .pg-h[hidden] { display: none; }
   .rd-chev { display: inline-block; flex: none; width: 16px; height: 16px; background-color: currentColor; -webkit-mask: var(--chev) center / 10px no-repeat; mask: var(--chev) center / 10px no-repeat; }
@@ -7980,7 +7980,7 @@
     content: ''; display: inline-block; vertical-align: middle; width: 14px; height: 14px; background: currentColor;
     -webkit-mask: var(--chev) center / 12px no-repeat; mask: var(--chev) center / 12px no-repeat; }
   /* the goal card */
-  .gl-card { margin: 12px var(--g) 0; padding: 16px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
+  .gl-card { margin: 0 var(--g); padding: 16px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
   .gl-card.gl-bare { padding: 12px; }
   .gl-top { display: flex; align-items: flex-start; gap: 12px; }
   .gl-main { flex: 1; min-width: 0; }
@@ -7999,20 +7999,27 @@
   .gl-ring b { position: relative; font: 500 var(--fs-lead)/1 'Barlow', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
   .gl-ring b small { font-size: var(--fs-label); color: var(--grey); }
   .gl-rl { font: 400 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--grey); }
-  .gl-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 16px; }
-  .gl-bare .gl-tiles { margin-top: 0; }
-  .gl-sub { margin: 16px 0 0; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
-  .gl-sub + .gl-tiles { margin-top: 8px; }
-  .gl-tiles:has(> .gl-tile:only-child) { grid-auto-columns: minmax(0, calc(50% - 4px)); }   /* one tile left is half the width, not a full-width slab (look-over 2026-12-10) */
-  .gl-bare .gl-sub { margin-top: 0; }
-  .gl-tile { display: grid; align-content: center; gap: 4px; min-height: 76px; padding: 12px 8px; border: 0; border-radius: 16px; background: var(--kb); color: var(--kt); font: inherit; text-align: center; }
-  button.gl-tile { cursor: pointer; }
-  button.gl-tile:focus-visible, .pg-row:focus-visible, .tr-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .gl-tile b { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font: 500 var(--fs-title)/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; }
-  .gl-tile b em { font: 400 var(--fs-small)/1 'Barlow', sans-serif; font-style: normal; opacity: .7; }
-  .gl-up svg { display: block; width: 18px; height: 18px; }
-  .gl-tile span { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--ink); }
-  .gl-late { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px var(--g) 0; padding: 12px 16px; border-radius: 16px; background: var(--row); box-shadow: var(--sh); }
+  /* This cycle (2026-12-11, the board "Results: scoreboard and tools mockup"): sessions done of planned over their bar, then the month's goal under a
+     hairline. No cycle name and no week: those are Your plan's. cycSessionsHTML(). */
+  .cy-s { display: grid; gap: 8px; }
+  .cy-sh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .cy-sn { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; }
+  .cy-sn b { font: 800 40px/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .cy-sn span { font: 600 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .cy-sh small { flex: none; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .cy-bar { display: block; height: 8px; border-radius: 4px; background: var(--sand); overflow: hidden; }
+  .cy-bar i { display: block; height: 100%; border-radius: inherit; background: var(--k-str-f); }
+  .cy-s + .gl-top { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--hair); }
+  .gl-card.has-sh .cy-sh { padding-inline-end: 32px; }
+  /* A new cycle's first days, before it has a number: last cycle's line, its picture, and a tap to Your plan, so Results is never empty. */
+  .cy-last { display: flex; align-items: center; gap: 12px; width: calc(100% - 2 * var(--g)); margin: 12px var(--g) 0; padding-block: 12px; padding-inline: 12px 16px; border: 0; border-radius: 20px; background: var(--row); box-shadow: var(--sh); color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+  .cy-last img { flex: none; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--sand); }
+  .cy-lt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .cy-lt b { font: 700 var(--fs-body)/1.3 'Barlow', sans-serif; }
+  .cy-lt small { font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
+  .cy-last .rd-chev { color: var(--grey); }
+  :is(.cy-last, .sb-c, .lm-row, .tw, .pg-row):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .gl-late { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 var(--g) 12px; padding: 12px 16px; border-radius: 16px; background: var(--row); box-shadow: var(--sh); }
   .gl-lt { flex: 1 1 100%; margin: 0; font: 600 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--ink); }
   /* ══ PROGRESS → YOUR PLAN (Amir, 2026-12-11: "go live with these"; the board "Your plan: roadmap redesign mockup") ══
      The current cycle's card (its picture with the chip, the name and its line on a bottom scrim; the week, the days left and the week bar; the outcomes as
@@ -8147,16 +8154,24 @@
   .pg-seg button[aria-pressed="true"] { background: var(--act); color: var(--act-on); }
   .pg-seg button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   #pg-results[hidden], #pg-plan[hidden] { display: none; }
-  #screen-plan #body-card, #screen-plan #cycles-card { margin-top: 24px; }
+  #screen-plan #cycles-card { margin-top: 24px; }
   #screen-plan #cycles-card:not(:has(.pg-row)) { display: none; }
-  /* The This cycle card's head: the cycle and its week. A tile's bar: how far, in its kind's colour. The aim: one grey line. */
-  .gl-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-  .gl-head small { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
-  .gl-card.has-sh .gl-head { padding-inline-end: 32px; }
-  .gl-head + .gl-tiles { margin-top: 12px; }
-  .gl-bar { display: block; height: 6px; margin: 2px 12px 0; border-radius: 3px; background: var(--row); overflow: hidden; }
-  .gl-bar i { display: block; height: 100%; border-radius: inherit; background: var(--kf); }
-  .gl-tiles + .gl-top, .gl-head + .gl-top { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--hair); }
+  /* SINCE DAY ONE (2026-12-11): the four all-time numbers in one card, two to a row with a hairline between, each a door into the cabinet: the number,
+     its name, a bar to its next mark in a kind's colour and the line under it, the next mark's emblem as a ghost in the corner. An odd last one spans
+     the row. scoreboardHTML(). */
+  .sb-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 var(--g); border-radius: 24px; background: var(--row); box-shadow: var(--sh); overflow: hidden; }
+  .sb-c { position: relative; display: grid; align-content: start; gap: 4px; min-width: 0; padding: 16px; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; }
+  button.sb-c { cursor: pointer; }
+  .sb-c:nth-child(odd) { border-inline-end: 1px solid var(--hair); }
+  .sb-c:nth-child(n+3) { border-top: 1px solid var(--hair); }
+  .sb-c:last-child:nth-child(odd) { grid-column: 1 / -1; border-inline-end: 0; }
+  .sb-n { font: 800 var(--fs-display)/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .sb-l { font: 600 var(--fs-body)/1.25 'Barlow', sans-serif; }
+  .sb-em { position: absolute; inset-block-start: 12px; inset-inline-end: 12px; width: 40px; height: 40px; }
+  .sb-em svg { display: block; width: 100%; height: 100%; }
+  .sb-bar { display: block; height: 6px; margin-top: 8px; border-radius: 3px; background: var(--sand); overflow: hidden; }
+  .sb-bar i { display: block; height: 100%; border-radius: inherit; background: var(--kf); }
+  .sb-x { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
   /* Share your card, on the Achievements page's head now that Your numbers is gone (its level is there). */
   .ach-sh { position: absolute; top: 76px; inset-inline-end: calc(var(--g) - 12px); }   /* beside the title, clear of the inbox and account buttons in the corner */
   .ach-sh:empty { display: none; }
@@ -8167,22 +8182,19 @@
   .gl-card, .gl-late { position: relative; }
   .gl-card.has-sh .gl-ringw { margin-top: 24px; }
   .gl-card.has-sh .gl-main { padding-inline-end: 24px; }
-  /* Getting stronger */
-  .tr-card { display: block; width: calc(100% - 2 * var(--g)); margin: 0 var(--g); padding: 16px; border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh); color: inherit; font: inherit; text-align: start; cursor: pointer; }
-  .tr-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-  .tr-hb { display: grid; gap: 4px; min-width: 0; }
-  .tr-n { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
-  .tr-big { font: 600 var(--fs-body)/1.1 'Barlow', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .tr-big b { font: 700 var(--fs-head)/1.1 'Barlow', sans-serif; }
-  .tr-big em { font: 400 var(--fs-small)/1 'Barlow', sans-serif; font-style: normal; color: var(--grey); }
-  .tr-go { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--paper); color: var(--ink); -webkit-mask: none; mask: none; }
-  .tr-go::before { content: ''; width: 16px; height: 16px; background-color: currentColor; -webkit-mask: var(--chev) center / 10px no-repeat; mask: var(--chev) center / 10px no-repeat; }
-  .tr-svg { display: block; width: 100%; height: 96px; margin: 12px 0 8px; overflow: visible; }
-  .tr-fill { fill: var(--k-str-tint); stroke: none; }
-  .tr-line { fill: none; stroke: var(--k-str-f); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-  .tr-f { display: flex; justify-content: space-between; gap: 8px; font: 500 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--grey); }
-  .tr-v { color: var(--k-str-t); font-weight: 600; }
-  .tr-v.is-flat { color: var(--grey); }
+  /* Getting stronger (2026-12-11): the three lifts that moved most this cycle, one row each: a staircase of its best set that never steps down, its
+     name, from → to in its own measure, the gain; a tap opens its History. liftsMovedHTML(). The staircase reads left to right in both languages. */
+  .lm-card { display: grid; margin: 0 var(--g); border-radius: 24px; background: var(--row); box-shadow: var(--sh); overflow: hidden; }
+  .lm-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 16px; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+  .lm-row + .lm-row { border-top: 1px solid var(--hair); }
+  .lm-st { flex: none; display: grid; place-items: center; width: 56px; height: 40px; border-radius: 12px; background: var(--k-str-tint); color: var(--k-str-t); }
+  .lm-st svg { display: block; width: 48px; height: 28px; overflow: visible; }
+  .lm-t { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .lm-n { font: 700 var(--fs-field)/1.25 'Barlow', sans-serif; }
+  .lm-f { font: 400 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .lm-f b { font-weight: 700; color: var(--ink); }
+  .lm-p { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--k-str-tint); color: var(--k-str-t); font: 700 var(--fs-small)/1.3 'Barlow', sans-serif; white-space: nowrap; }
+  .lm-row .rd-chev { color: var(--grey); }
   /* More */
   #screen-plan .body-card { margin: 0 var(--g); border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh); overflow: hidden; }
   #screen-plan .body-card > div:empty, #screen-plan .body-card > div[hidden] { display: none; }
@@ -8195,6 +8207,62 @@
   .pg-rt small { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
   .pg-new { font-weight: 700; color: var(--look-ink); }
   .pg-ch { color: var(--grey); }
+  /* YOUR TOOLS (Amir, 2026-12-11: the tools work "like a shop window"): each tool a card, its head (the kind's icon, the name, one count, a chevron)
+     over a window in its kind's tint that shows what is inside the page; the whole card is one button that opens it. toolHTML() is the pattern: a new
+     tool is one more call, in its own kind. Body weight (recovery's lilac), Personal records (strength), Achievements (power), Height (habits). */
+  #screen-plan .tw-list { display: grid; gap: 12px; margin: 0 var(--g); }
+  #screen-plan .tw-list > div { display: grid; gap: 12px; }
+  #screen-plan .tw-list > div:empty, #screen-plan .tw-list > div[hidden] { display: none; }
+  .tw { display: block; width: 100%; padding: 0; border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh); color: var(--ink); font: inherit; text-align: start; cursor: pointer; overflow: hidden; }
+  .tw-h { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+  .tw-ic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--kb); color: var(--kt); }
+  .tw-ic svg { display: block; width: 18px; height: 18px; }
+  .tw-n { flex: 1; min-width: 0; font: 800 var(--fs-lead)/1.2 'Barlow', sans-serif; }
+  .tw-s { flex: none; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .tw-h .rd-chev { color: var(--ink); }
+  .tw-w { display: block; margin: 0 12px 12px; padding: 12px; border-radius: 16px; background: var(--kb); }
+  .tw-empty { display: block; font: 500 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--ink); }
+  .tw-lab { display: block; font: 700 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--kt); }
+  .tw-new { position: absolute; inset-block-start: -4px; inset-inline-end: -14px; z-index: 1; padding: 2px 8px; border-radius: 999px; background: var(--look); color: var(--on-look); font: 700 var(--fs-label)/1.3 'Barlow', sans-serif; font-style: normal; white-space: nowrap; }
+  /* Body weight: the newest reading big, the change on your average, the last readings as a line with the newest one ringed. */
+  .tw-big { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+  .tw-num { display: inline-flex; align-items: baseline; gap: 4px; font: 800 34px/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; }
+  .tw-num small { font: 600 var(--fs-field)/1 'Barlow', sans-serif; color: var(--grey); }
+  .tw-t { font: 700 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--kt); }
+  .tw-hl { display: block; margin-top: 8px; font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
+  .tw-ch { position: relative; display: block; height: 72px; margin-top: 12px; }
+  .tw-ch svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+  .tw-ca { fill: var(--kf); fill-opacity: .28; stroke: none; }
+  .tw-cl { fill: none; stroke: var(--kt); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .tw-dot { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--row); box-shadow: inset 0 0 0 2.5px var(--kt); }
+  .tw-dates { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  /* Personal records: the newest three as medals, the lift's shield (the cabinet's family shape for bests) with its number, the name and the day. */
+  .tw-mds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .tw-md { display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0; text-align: center; }
+  .tw-mw { position: relative; }
+  .tw-sh { position: relative; display: grid; place-content: center; justify-items: center; width: 64px; height: 74px; padding-bottom: 8px; box-sizing: border-box; color: #FFFFFF;
+    clip-path: polygon(50% 0, 100% 15%, 100% 62%, 50% 100%, 0 62%, 0 15%); background: linear-gradient(150deg, #FFFFFF 0%, #E6E0D5 35%, #A39B8F 78%, #CFC8BC 100%); }
+  .tw-sh::before { content: ''; position: absolute; inset: 4px; clip-path: polygon(50% 0, 100% 15%, 100% 62%, 50% 100%, 0 62%, 0 15%); background: linear-gradient(160deg, var(--k-str-f) 0%, var(--k-str-t) 50%, #25257A 100%); }
+  .tw-sh b, .tw-sh small { position: relative; }
+  .tw-sh b { font: 800 var(--fs-title)/1 'Barlow Condensed', 'Barlow', sans-serif; font-variant-numeric: tabular-nums; }
+  .tw-sh small { font: 700 var(--fs-label)/1.2 'Barlow', sans-serif; }
+  .tw-ml { font: 700 var(--fs-small)/1.25 'Barlow', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
+  .tw-md > small, .tw-bd > small { font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  /* Achievements: the level's own medal, Level N and its bar to the next, then the newest three emblems as the cabinet draws them. */
+  .tw-lv { display: flex; align-items: center; gap: 12px; }
+  .tw-lm { flex: none; width: 64px; height: 64px; }
+  .tw-lm svg, .tw-be svg { display: block; width: 100%; height: 100%; }
+  .tw-lt { flex: 1; min-width: 0; display: grid; gap: 6px; }
+  .tw-lt b { font: 800 var(--fs-title)/1 'Barlow', sans-serif; }
+  .tw-bar { display: block; height: 8px; border-radius: 4px; background: var(--row); overflow: hidden; }
+  .tw-bar i { display: block; height: 100%; border-radius: inherit; background: var(--kf); }
+  .tw-lt small { font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .tw-hr { display: block; height: 1px; margin: 12px 0; background: var(--hair); }
+  .tw-bds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .tw-bd { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; text-align: center; }
+  .tw-be { position: relative; width: 60px; height: 60px; }
+  .tw-be > i { display: block; width: 100%; height: 100%; }
+  .tw-bn { font: 700 var(--fs-small)/1.25 'Barlow', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
   /* Past cycles (IA-P1-1, Amir 2026-12-10, direction A): the sheet's list, every past cycle newest first, the cycle's number in its disc. */
   .pc-list { display: grid; margin-top: 12px; }
   .pc-list .pg-row { padding-inline: 0; }
@@ -8462,9 +8530,12 @@
 
   <!-- Progress, two views (logic audit SYS-4, Amir 2026-12-10: "i like the C, the plan can live on the other page / but the results should be like the
        score board / but dont remove achievements and personal records"). The header, then the switch (#pg-seg, pgView()), then:
-       Results (#pg-results, opens first): the This cycle card (#goal-wrap, goalCardHTML(): the cycle and its week, the tiles, then the month's goal or
-       the aim) · day one's line · Getting stronger (#trend-wrap) · Your weeks (#fw-wrap, with "N weeks in a row" on its heading) · three rows:
-       Personal records, Body weight, Achievements (level on its line). Your numbers is gone: its three numbers are on the page.
+       Results (#pg-results, opens first), a scoreboard since 2026-12-11 (Amir: "i like your proposal start building", the board "Results: scoreboard
+       and tools mockup"): day one's line · Since day one (#sb-wrap, scoreboardHTML(): the four all-time numbers, each with its next mark) · in a new
+       cycle's first days, last cycle's line (#cylast-wrap) · This cycle (#goal-wrap, goalCardHTML(): sessions done of planned, then the month's goal
+       with its ring) · Getting stronger (#trend-wrap, liftsMovedHTML(): the three lifts that moved most, each opening its History) · Your weeks
+       (#fw-wrap, with "N weeks in a row" on its heading) · Your tools (#body-card): Body weight, Personal records, Achievements, each a card with a
+       window on its page (toolHTML()), Height beside Body weight for an under-18.
        Your plan (#pg-plan, redrawn 2026-12-11, paintRoad()): the current cycle's card, Amir's note card, the Why row and Your road (#road-wrap), then
        a past cycle that names no cycle of the road, if any (#cycles-row-wrap). With no road and no past cycle the switch hides and Results is the page (pgSegSync()). -->
   <div id="athlete-card-wrap"></div>
@@ -8473,17 +8544,23 @@
     <button type="button" id="pg-seg-plan" aria-pressed="false" onclick="pgView('plan')">Your plan</button>
   </div>
   <div id="pg-results">
-    <div id="goal-wrap"></div>
     <div id="dayone-wrap"></div>
+    <h2 class="pg-h" id="sb-title" hidden>Since day one</h2>
+    <div id="sb-wrap"></div>
+    <div id="cylast-wrap"></div>
+    <h2 class="pg-h" id="cy-title" hidden>This cycle</h2>
+    <div id="goal-wrap"></div>
     <h2 class="pg-h" id="trend-title" hidden>Getting stronger</h2>
     <div id="trend-wrap"></div>
     <!-- Your weeks (#122, #123): open in every state, before, during and after a cycle (Amir, 2026-12-10: "We used to have these, the activity of a
          month all in one place. Why is it gone?"). fiveWeeksHTML() handles all three; paintFiveWeeks(). -->
     <h2 class="pg-h" id="fw-title" hidden><span>Your weeks</span><span class="pg-run" id="fw-run"></span></h2>
     <div id="fw-wrap"></div>
-    <div class="body-card" id="body-card">
-      <div id="ceiling-row-wrap"></div>
+    <!-- Your tools: each a card with a window on its page, and the whole card opens it (toolHTML()). A new tool is one more wrap here. -->
+    <h2 class="pg-h" id="tools-title">Your tools</h2>
+    <div class="tw-list" id="body-card">
       <div id="weight-row-wrap"></div>
+      <div id="ceiling-row-wrap"></div>
       <div id="achievements-row-wrap"></div>
     </div>
   </div>
@@ -13529,7 +13606,7 @@ function cycleProgress() {
   const s0 = cycleDayNo(cur.startDate), byWeek = new Map();
   seen.forEach(k => { const [d, id] = k.split('|'); const n = Math.min(Math.max(Math.floor((cycleDayNo(d) - s0) / 7), 0), wk.total - 1); if (!byWeek.has(n)) byWeek.set(n, new Set()); byWeek.get(n).add(id); });
   let done = 0; byWeek.forEach(set => { done += Math.min(set.size, ids.length); });
-  return { cur, cIdx, count: cycles.length, wk, done, extra: Math.max(0, seen.size - done), planned: ids.length * wk.total, wins: cycleWins(rows), over: wk.after ? cycleOver() : null };
+  return { cur, cIdx, count: cycles.length, wk, done, extra: Math.max(0, seen.size - done), planned: ids.length * wk.total, wins: cycleWins(rows), rows, over: wk.after ? cycleOver() : null };
 }
 // ── WHEN THE CYCLE IS OVER (PROG-02, Amir 2026-10-10: "go with B") ──────────────
 // Athletes kept training past the end date: the This cycle card shrank to a line whose "Weeks 6–10"
@@ -15612,7 +15689,7 @@ const CEILING_HELP = `
 
 const APP_GUIDE = [
   { icon: 'compass', key: 'around', title: 'Getting around',
-    body: `<p>Everything lives under the tabs along the bottom:</p><ul><li><strong>Home</strong> is your week. Next up comes first: tap the play button to open it. Under it is your week in one line, like 2 of 4 this week and 4 weeks in a row, with a bar that fills as you train. If I wrote you a note for the week, it sits there as a small black bubble. Tap Got it when you have read it. Then come the other days (tap one to open it) and your habits, three to a row. Tap the + on a habit to add one. Tap the habit itself to see what counts.</li><li><strong>Progress</strong> is how it is going. It has two pages. Results opens first: this cycle and its week, the month's job when I set one, Getting stronger, your weeks in a row, then rows for personal records, body weight and achievements. Each row opens its own page. Your plan is this cycle: its week, the goals I set for it and my note, then your whole road. Each cycle you finished opens what you trained, and the ones to come show when they start.</li><li><strong>Library</strong> is extra, apart from your programme. It has three tabs: Workouts, Reads and Exercises. A search box at the top finds what you want. Workouts sit in big picture tiles, one to a row. Open a workout to see what it is for, its minutes, its level and its kit. A workout you pick yourself never changes your week's plan. Two moments bring one to you: after a check-in that says you are sore, the finished session offers a day-after workout, and once every session of the week is done, Home offers a short extra. Each goes once you have opened it.</li><!--crew--><li><strong>Coach</strong> is where I talk to you: my notes in one thread, the playbook, and a black Reply on WhatsApp button at the bottom.</li></ul><p>The <strong>tray</strong> beside your initials is your <strong>Inbox</strong>. It lists what happened to you in the last 7 days, like a cheer, a reply or a like, and the notes and cycles I send you. A number on it means something is new. Tap a line to go there.</p><p><strong>Your initials</strong>, top right, open your account, in three groups. The app: language, theme, reminders and installing. <!--profile-->Help: this guide and the privacy notice. <strong>Sign out</strong> sits apart at the bottom and takes a second tap. A word with a dotted line under it, like <strong>How hard?</strong> or <strong>tempo</strong>, opens its part of this guide too.</p><p><strong>During a session</strong> the tabs hide so the workout has the screen. The black bar at the bottom is the clock, <strong>Pause</strong> and <strong>⋯</strong> (Rest timer, One set at a time, Ask Amir, Stop here and Reset are in there). Paused, the whole bar turns orange until you tap Resume. The line along it fills as your sets get done. In a week where my note sets a limit, a row under the clock keeps that limit in view, like <strong>Max RPE 7 · 1 set fewer</strong>. That week an RPE you log over the limit turns orange. <strong>← Home</strong> takes you back, and the clock keeps running.</p><p><strong>Closing things</strong>: <strong>←</strong> at the top left takes a screen back, <strong>✕</strong> at the top right closes a video, and a sheet that slides up from the bottom closes with a swipe down, a tap above it, or <strong>Close</strong> at its top right. Your phone's Back button closes whatever is on top.</p>` },
+    body: `<p>Everything lives under the tabs along the bottom:</p><ul><li><strong>Home</strong> is your week. Next up comes first: tap the play button to open it. Under it is your week in one line, like 2 of 4 this week and 4 weeks in a row, with a bar that fills as you train. If I wrote you a note for the week, it sits there as a small black bubble. Tap Got it when you have read it. Then come the other days (tap one to open it) and your habits, three to a row. Tap the + on a habit to add one. Tap the habit itself to see what counts.</li><li><strong>Progress</strong> is how it is going. It has two pages. Results opens first: your four numbers since day one, this cycle's sessions and the month's job when I set one, the three lifts that moved most, your weeks, then your tools: body weight, personal records and achievements. Each tool shows a little of what is inside. Tap it to open its page. Your plan is this cycle: its week, the goals I set for it and my note, then your whole road. Each cycle you finished opens what you trained, and the ones to come show when they start.</li><li><strong>Library</strong> is extra, apart from your programme. It has three tabs: Workouts, Reads and Exercises. A search box at the top finds what you want. Workouts sit in big picture tiles, one to a row. Open a workout to see what it is for, its minutes, its level and its kit. A workout you pick yourself never changes your week's plan. Two moments bring one to you: after a check-in that says you are sore, the finished session offers a day-after workout, and once every session of the week is done, Home offers a short extra. Each goes once you have opened it.</li><!--crew--><li><strong>Coach</strong> is where I talk to you: my notes in one thread, the playbook, and a black Reply on WhatsApp button at the bottom.</li></ul><p>The <strong>tray</strong> beside your initials is your <strong>Inbox</strong>. It lists what happened to you in the last 7 days, like a cheer, a reply or a like, and the notes and cycles I send you. A number on it means something is new. Tap a line to go there.</p><p><strong>Your initials</strong>, top right, open your account, in three groups. The app: language, theme, reminders and installing. <!--profile-->Help: this guide and the privacy notice. <strong>Sign out</strong> sits apart at the bottom and takes a second tap. A word with a dotted line under it, like <strong>How hard?</strong> or <strong>tempo</strong>, opens its part of this guide too.</p><p><strong>During a session</strong> the tabs hide so the workout has the screen. The black bar at the bottom is the clock, <strong>Pause</strong> and <strong>⋯</strong> (Rest timer, One set at a time, Ask Amir, Stop here and Reset are in there). Paused, the whole bar turns orange until you tap Resume. The line along it fills as your sets get done. In a week where my note sets a limit, a row under the clock keeps that limit in view, like <strong>Max RPE 7 · 1 set fewer</strong>. That week an RPE you log over the limit turns orange. <strong>← Home</strong> takes you back, and the clock keeps running.</p><p><strong>Closing things</strong>: <strong>←</strong> at the top left takes a screen back, <strong>✕</strong> at the top right closes a video, and a sheet that slides up from the bottom closes with a swipe down, a tap above it, or <strong>Close</strong> at its top right. Your phone's Back button closes whatever is on top.</p>` },
   { icon: 'book', key: 'course', title: 'Your course', when: () => courseEdition(),   // course move, step 4: only the course edition has a start page
     body: `<p>Your course has a start page: what it is, the safety questions, who it is for and how to use it.</p><p>You can open it from Your course in your settings, from the button below, or from If something feels wrong at the top of every session.</p><p><button type="button" class="cs-link" onclick="event.stopPropagation(); openStartPage()">Open the start page</button></p>` },
   { icon: 'sun', key: 'serve', title: 'First Serve: your first week', when: () => firstServeWanted(),
@@ -15642,7 +15719,7 @@ const APP_GUIDE = [
   { icon: 'moon', key: 'recovery', title: 'After a session: tonight and tomorrow',
     body: `<p>On the day you finish a session, under the green card, I write you two or three lines called <strong>Tonight and tomorrow</strong>: what to eat, when to sleep, what tomorrow may feel like, and when your next hard day fits. A big session gets different words from an easy one.</p><p>Under them there may be one session from the Library that fits where the work landed, and one article. Sore at the check-in? It's still The Morning After.</p><p>Sleep and food do the repairing. The sessions help you move and feel better.</p>` },
   { icon: 'steps', key: 'career', title: 'Career: your level', when: () => !window.IS_FREE,   // the free version has no level, no XP and no achievements (logic audit SYS-10)
-    body: `<p>Your level is on the Achievements row on Progress. The weeks you have held in a row are on Home, under Next up. Your level counts everything you do with me: every session you finish, your daily habits and the weeks you hold. It never goes back to zero.</p><p>When a session is ready to finish, its card says what it earns. Logging every set and answering the check-in first add to it, and so does a week you hold. After <strong>Done</strong>, the green card shows what the session added and your level. It says <strong>adding it up</strong> until my side has it.</p><p>On Progress, <strong>Results</strong> shows this cycle, your weeks in a row, your personal records and your achievements. Reach a mark and it opens full screen.</p><p><strong>Achievements</strong> is the last row of Results, with your level. Open it and you see your cabinet. Every achievement is an emblem. In colour, you have won it. In grey, you have not, and it says what is left. <strong>Latest</strong> comes first, and <strong>New</strong> sits on what you have not seen yet. A small dot on <strong>Progress</strong> says there is something new in there. The chips under <strong>All achievements</strong> show only what you have won, or what is left, or one kind: consistency, commitment, progress or resilience. Tap an emblem to see what it asks for and how far along you are. Every ten levels you win a new level medal. When a session leaves you one step short of an achievement, its card tells you.</p><p>When I set you a job for the month, it sits on the This cycle card, at the top of Results on Progress. It is something to do, not a target for your training — I tick it off when you have done it.</p><p>The short notes I send you are on the <strong>Coach</strong> tab. A new one shows on Home until you open it.</p>` },
+    body: `<p>Your level is on Achievements, the last of your tools on Progress. The weeks you have held in a row are on Home, under Next up. Your level counts everything you do with me: every session you finish, your daily habits and the weeks you hold. It never goes back to zero.</p><p>When a session is ready to finish, its card says what it earns. Logging every set and answering the check-in first add to it, and so does a week you hold. After <strong>Done</strong>, the green card shows what the session added and your level. It says <strong>adding it up</strong> until my side has it.</p><p>On Progress, <strong>Results</strong> shows this cycle, your weeks in a row, your personal records and your achievements. Reach a mark and it opens full screen.</p><p><strong>Achievements</strong> is the last tool on Results, with your level and your newest badges. Open it and you see your cabinet. Every achievement is an emblem. In colour, you have won it. In grey, you have not, and it says what is left. <strong>Latest</strong> comes first, and <strong>New</strong> sits on what you have not seen yet. A small dot on <strong>Progress</strong> says there is something new in there. The chips under <strong>All achievements</strong> show only what you have won, or what is left, or one kind: consistency, commitment, progress or resilience. Tap an emblem to see what it asks for and how far along you are. Every ten levels you win a new level medal. When a session leaves you one step short of an achievement, its card tells you.</p><p>When I set you a job for the month, it sits on the This cycle card, on Results on Progress. It is something to do, not a target for your training — I tick it off when you have done it.</p><p>The short notes I send you are on the <strong>Coach</strong> tab. A new one shows on Home until you open it.</p>` },
   { icon: 'check-circle', key: 'hold', title: 'Hold Serve: weeks in a row you trained',
     body: `<p>A week is <strong>held</strong> when you finish every session in it. Stopping a session early still counts. Workouts you pick yourself don't.</p><p>Hold weeks in a row and the weeks in a row on Home go up. The line beside it says how many sessions are left this week. Miss a week and it starts again from the next week you hold. The time between cycles never counts against you.</p><p>The weeks are your plan's own weeks, the same ones <strong>This Week</strong> counts. The number is worked out on my side, so after a week ends it can take until your next session to update.</p>` },
   { icon: 'court', key: 'weeks', title: 'Your weeks and your own activity',   // 2026-11-21: Five Weeks (#122) and Court Log (#123), told in the guide by the What's new rule
@@ -15702,8 +15779,8 @@ function buildAppGuideCards(openKey) {
   // The free version (logic audit SYS-10, 2026-12-10): it has no Career (level, XP, achievements, marks), no crew, and nothing reaches Amir, so the
   // sentences that name those come out, each WHOLE text node replaced (the Farsi words match a text node exactly: 78-free-help.json holds the new ones).
   const FREE_HELP = [
-    ["Results opens first: this cycle and its week, the month's job when I set one, Getting stronger, your weeks in a row, then rows for personal records, body weight and achievements.",
-     'Results opens first: this cycle and its week, then rows for personal records and body weight.'],
+    ["Results opens first: your four numbers since day one, this cycle's sessions and the month's job when I set one, the three lifts that moved most, your weeks, then your tools: body weight, personal records and achievements.",
+     'Results opens first: your numbers since day one, this cycle\'s sessions, the lifts that moved most, your weeks, then your tools: body weight and personal records.'],
     [/<p>Once Career Mode is on, the card also says what the session earns,[\s\S]*?<\/p>/, ''],
     [/<p>The card also shows the marks the session moves you toward,[\s\S]*?<\/p>/, ''],
     [' I see it too, and it goes to the crew as you save it, with what you played and how long, never how hard.', ''],
@@ -16991,7 +17068,7 @@ function renderSystemGuide() {
   // 5. the level
   h += sysCard('Your level', 'progress',
     `<p>Your level is all of it added together. Every level costs a little more than the one before, so the climb is slower the higher you go.</p>`
-    + `<p>It is in the middle of the ring on Home, with today's habits around it, and on the <strong>Achievements</strong> row on Progress.</p>`
+    + `<p>It is in the middle of the ring on Home, with today's habits around it, and on the <strong>Achievements</strong> card on Progress.</p>`
     + `<p>It never resets.</p>`);
 
   // 6. the achievements
@@ -18216,6 +18293,11 @@ function paintCareerCard() {
   let g = '';
   try { g = goalCardHTML(); } catch (e) { g = ''; }
   if (g !== _goHtml) { gw.innerHTML = g; _goHtml = g; }
+  const ct = document.getElementById('cy-title');
+  if (ct) ct.hidden = !g;
+  const lw = document.getElementById('cylast-wrap');
+  if (lw) { let l = ''; try { l = cycLastHTML(); } catch (e) { l = ''; } if (l !== _clHtml) { lw.innerHTML = l; _clHtml = l; } }
+  paintScoreboard();
   paintAchRow();
   paintWeeksRun();
   // A page that is open repaints with the door that leads to it (an answer can land while the athlete is reading it).
@@ -18281,40 +18363,92 @@ function goalLateDone() {
       && now - new Date(g.done_at).getTime() < GOAL_LATE_DAYS * 864e5)
     .sort((a, b) => String(b.month).localeCompare(String(a.month)))[0] || null;
 }
-const PG_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
-// The tiles: sessions done of planned, outcomes reached (opens Your plan), lifts up, new achievements. A tile whose number is 0 is left out (UX P2-7,
-// Amir 2026-12-10). With a cycle the card's head names the window; without one the old "This cycle so far" line does.
-function goalTilesHTML(headed) {
+// ── RESULTS AS A SCOREBOARD (Amir, 2026-12-11: "i like your proposal start building", the board "Results: scoreboard and tools mockup",
+// https://claude.ai/artifact/DAtr7ueDHDgh836VmTEntg). Top to bottom: Since day one, This cycle (or last cycle's line in a new cycle's first days),
+// Getting stronger, Your weeks, Your tools. The cycle's name, its week and its goals are Your plan's and are not said again here.
+//
+// SINCE DAY ONE: the four all-time numbers that left Progress on 2026-12-10 (SYS-4) lead Results again: weeks in a row, sessions with Amir (from day one,
+// never this cycle's), personal records and comebacks, each with the next mark of its ladder (careerMarks()) as a bar and a line ("8 more to 50 sessions")
+// and that mark's emblem as a ghost, as the cabinet draws what is not won yet. The career's own counts when the profile is in (careerMarkCells()); without
+// it the phone's (holdState(), progSessionTotal(), recordCount()) and no comebacks, which only the server counts. A number opens the cabinet when there is
+// one. Before the first finished session it draws nothing: day one's line says why.
+// How many sessions the phone knows of, one per date and day: the numbers' count without a career.
+function progSessionTotal() {
+  const seen = new Set();
+  (HIST || []).forEach(x => { if (x) seen.add(String(x.date).slice(0, 10) + '|' + x.day); });
+  return seen.size;
+}
+const SB_KIND = { weeks_held: 'hk-hab', sessions_with_amir: 'hk-pow', personal_bests: 'hk-str', comebacks: 'hk-cond' };
+const SB_UNIT = { weeks_held: 'weeks', sessions_with_amir: 'sessions', personal_bests: 'records', comebacks: 'comebacks' };
+function scoreCells() {
+  let cells = null;
+  try { if (careerOnT() && catalogueOnT()) cells = careerMarkCells(CAREER_T.p); } catch (e) { cells = null; }
+  const marks = careerMarks(), out = [];
+  [['held_weeks', 'weeks_held'], ['century', 'sessions_with_amir'], ['bests', 'personal_bests'], ['comebacks', 'comebacks']].forEach(([id, key]) => {
+    let c = cells && cells.find(x => x.key === key);
+    if (!c) {
+      let v = null;
+      if (key === 'weeks_held') { try { const st = holdState(); v = st && st.now ? st.now : 0; } catch (e) { v = 0; } }
+      else if (key === 'sessions_with_amir') v = progSessionTotal();
+      else if (key === 'personal_bests') v = recordCount();
+      if (v == null) return;
+      const next = marks[id].at.find(a => a > v) || null;
+      c = { id, key, value: v, next, pct: next ? Math.round(v / next * 100) : 100 };
+    }
+    out.push(c);
+  });
+  return out;
+}
+function scoreboardHTML() {
+  if (!hasFinishedASession()) return '';
+  const cells = scoreCells();
+  if (!cells.some(c => c.value > 0)) return '';
+  const E = cabE(), marks = careerMarks(), f = v => Number(v).toLocaleString('en-US');
+  let door = false;
+  try { door = cabItems().length > 0; } catch (e) { door = false; }
+  return `<div class="sb-card" role="group" aria-label="Since day one">` + cells.map(c => {
+    const at = marks[c.id].at, ti = c.next ? at.indexOf(c.next) : at.length - 1;
+    const line = c.next ? `${f(c.next - c.value)} more to ${f(c.next)} ${SB_UNIT[c.key]}` : 'Every mark reached';
+    let em = '';
+    try { if (E && ti >= 0) em = `<span class="sb-em" aria-hidden="true">${E.mark(c.id, ti, { won: !c.next })}</span>`; } catch (e) { em = ''; }
+    const pct = Math.max(0, Math.min(100, Math.round(Number(c.pct) || 0)));
+    const inner = `${em}<b class="sb-n">${f(c.value)}</b><span class="sb-l">${esc(careerMarkWords(c.key, c.value))}</span>`
+      + `<span class="sb-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><small class="sb-x">${esc(line)}</small>`;
+    return door ? `<button type="button" class="sb-c ${SB_KIND[c.key]}" onclick="goTo('achievements')">${inner}</button>` : `<div class="sb-c ${SB_KIND[c.key]}">${inner}</div>`;
+  }).join('') + `</div>`;
+}
+var _sbHtml = '', _clHtml = '';
+function paintScoreboard() {
+  const w = document.getElementById('sb-wrap'), t = document.getElementById('sb-title');
+  if (!w) return;
+  let h = '';
+  try { h = scoreboardHTML(); } catch (e) { h = ''; }
+  if (h !== _sbHtml) { w.innerHTML = h; _sbHtml = h; }
+  if (t) t.hidden = !h;
+}
+// THIS CYCLE: sessions done of planned over their bar and what is left (cycleProgress(), the same count as the server's); past the end date the whole
+// cycle's record, nothing left to do. Then the month's goal from Amir under a hairline.
+function cycSessionsHTML(p) {
+  if (!p || !p.done) return '';
+  const left = p.over ? 0 : Math.max(0, p.planned - p.done), f = p.planned ? Math.max(0, Math.min(1, p.done / p.planned)) : 0;
+  return `<div class="cy-s"><div class="cy-sh"><span class="cy-sn"><b>${p.done}</b><span>of ${p.planned} ${p.planned === 1 ? 'session' : 'sessions'}</span></span>${left ? `<small>${left} to go</small>` : ''}</div>`
+    + `<span class="cy-bar" aria-hidden="true"><i style="width:${Math.round(f * 100)}%"></i></span></div>`;
+}
+// A new cycle's first days: until it has a finished session, Results says how the last one went ("21 sessions · Leg press 100 → 140 lb", roadDoneStats(),
+// the numbers its card on Your plan shows), with its picture, and a tap opens Your plan. Not before the first cycle, nor with nothing to count.
+function cycLastHTML() {
   let p = null;
   try { p = cycleProgress(); } catch (e) { p = null; }
-  let fresh = 0;
-  try { fresh = cabUnseen(cabItems()).length; } catch (e) { fresh = 0; }
-  const bar = f => `<span class="gl-bar" aria-hidden="true"><i style="width:${Math.round(Math.max(0, Math.min(1, f)) * 100)}%"></i></span>`;
-  const t = (k, big, lab, click, f) => `<${click ? 'button type="button" onclick="' + click + '"' : 'div'} class="gl-tile hk-${k}"><b>${big}</b>${f == null ? '' : bar(f)}<span>${esc(lab)}</span></${click ? 'button' : 'div'}>`;
-  let h = '';
-  if (p && p.done) h += t('str', `${p.done}<em>/${p.planned}</em>`, p.planned === 1 ? 'session' : 'sessions', '', p.planned ? p.done / p.planned : 0);
-  if (p) {
-    const outs = roadList(p.cur && p.cur.message && p.cur.message.outcomes);
-    let hit = 0;
-    try { hit = roadHitsOf(p.cur, p.cIdx).filter(x => x === true).length; } catch (e) { hit = 0; }
-    if (outs.length && hit) h += t('rec', `${hit}<em>/${outs.length}</em>`, outs.length === 1 ? 'outcome' : 'outcomes', "pgView('plan')", hit / outs.length);
-  }
-  if (p && p.wins.length) h += t('cond', `<i class="gl-up">${PG_UP}</i>${p.wins.length}`, p.wins.length === 1 ? 'lift up' : 'lifts up');
-  if (fresh) h += t('pow', String(fresh), fresh === 1 ? 'new achievement' : 'new achievements', "goTo('achievements')");
-  return h ? `${headed ? '' : '<div class="gl-sub">This cycle so far</div>'}<div class="gl-tiles">${h}</div>` : '';
+  if (!p || p.done || p.over || p.cIdx < 1) return '';
+  const cycles = DATA.cycles, prev = cycles[p.cIdx - 1];
+  let s = null;
+  try { s = roadDoneStats(cycles, p.cIdx - 1, roadDates(cycles, p.cIdx)); } catch (e) { s = null; }
+  if (!s || !s.sessions) return '';
+  const jump = s.jump ? ` · <bdi translate="no">${esc(s.jump.lift)}</bdi> <span>${esc(s.jump.change)}</span>` : '';
+  return `<button type="button" class="cy-last" onclick="pgView('plan')"><img src="${cycleArtUrl(prev)}" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">`
+    + `<span class="cy-lt"><b>Last cycle</b><small><span>${s.sessions} ${s.sessions === 1 ? 'session' : 'sessions'}</span>${jump}</small></span><i class="rd-chev" aria-hidden="true"></i></button>`;
 }
-// The card's head: "This cycle · Load & Build" and "Week 3 of 5"; before the start "Starts Mon 15 Dec" (H-2, Amir 2026-12-10); after the end
-// "Cycle 2 finished" (P-2). No cycle, no head.
-function goalHeadHTML() {
-  const cycles = (DATA && DATA.cycles) || [], idx = Number.isInteger(DATA && DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0, cc = cycles[idx];
-  if (!cc) return '';
-  const w = cycleWeekInfo(cc), name = cc.name || ('Cycle ' + (idx + 1));
-  const chip = w && w.after ? 'Cycle ' + (idx + 1) + ' finished' : 'This cycle · ' + name;
-  const when = !w ? '' : w.after ? '' : w.before ? cycleStartsText(cc) : 'Week ' + w.n + (w.base ? '' : ' of ' + w.total);   // H-9: a baseline cycle (Week 0) has no 'of'
-  return `<div class="gl-head"><span class="gl-cy">${esc(chip)}</span>${when ? `<small>${esc(when)}</small>` : ''}</div>`;
-}
-// The month's goal first, big, with its ring, then three tiles (Amir, round 16: "b b b"); with no goal set, the cycle's first aim takes its place; a goal ticked
-// after its month stays on the card for 7 days, as a small card above this month's (2026-11-21).
+// A goal ticked after its month stays for 7 days, as a small card above this month's (2026-11-21).
 // Every Share on Progress is one small paper-plane line icon (Amir, 2026-12-08), 20 px in a 44 px target, in the top corner of what it shares.
 const SH_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5L10.5 13.5"/><path d="M21.5 2.5L14.5 21.5l-4-8-8-4z"/></svg>';
 function shareIcBtn(fn, label) { return `<button type="button" class="sh-ic" onclick="${fn}" aria-label="${esc(label).replace(/"/g, '&quot;')}">${SH_IC}</button>`; }
@@ -18328,19 +18462,20 @@ function goalCardHTML() {
   if (late) h += `<div class="gl-late"><span class="gl-chip">${esc(momMonth(late.month, true))} goal · done</span><p class="gl-lt">${esc(late.line)}</p>`
     + (!window.IS_PREVIEW ? `<span class="sh-corner">${shareIcBtn(`shareGoal('${esc(String(late.month).slice(0, 10))}')`, 'Share your goal')}</span>` : '') + `</div>`;
   const cycles = (DATA && DATA.cycles) || [], cc = cycles[Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0];
-  const head = goalHeadHTML();
-  const tiles = goalTilesHTML(!!head);
+  let p = null;
+  try { p = cycleProgress(); } catch (e) { p = null; }
+  const ses = cycSessionsHTML(p);
   const wsh = winShareBtn();
   // No month's goal, no line: the roadmap's focuses are coach-facing (Amir, 2026-12-11: the old grey "Aim:" fallback went with them).
-  if (!cur) return h + (head || tiles ? `<div class="gl-card gl-bare${wsh ? ' has-sh' : ''}">${wsh ? `<span class="sh-corner">${wsh}</span>` : ''}${head}${tiles}</div>` : '');
+  if (!cur) return h + (ses ? `<div class="gl-card${wsh ? ' has-sh' : ''}">${wsh ? `<span class="sh-corner">${wsh}</span>` : ''}${ses}</div>` : '');
   const text = cur.line, n = goalCount(cur.line, cur.month, dates, cc && cc.startDate);
   const done = !!cur.done_at;
   const gsh = (done && !window.IS_PREVIEW ? shareIcBtn(`shareGoal('${esc(String(cur.month).slice(0, 10))}')`, 'Share your goal') : '') + wsh;
-  // The month's goal from Amir keeps its chip, his face and its ring, under the tiles.
+  // The month's goal from Amir keeps its chip, his face and its ring, under the sessions.
   const below = `<div class="gl-top"><div class="gl-main"><div class="gl-from"><span class="gl-chip">${esc(momMonth(cur.month, true))} goal${done ? ' · done' : ''}</span>`
       + `<span class="gl-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span><em>from Amir</em>`
       + `</div><p class="gl-text" dir="auto">${esc(text)}</p></div>${n ? `<div class="gl-ringw">${goalRingHTML(n)}</div>` : ''}</div>`;
-  h += `<div class="gl-card${done ? ' is-done' : ''}${gsh ? ' has-sh' : ''}">${gsh ? `<span class="sh-corner">${gsh}</span>` : ''}${head}${tiles}${below}</div>`;
+  h += `<div class="gl-card${done ? ' is-done' : ''}${gsh ? ' has-sh' : ''}">${gsh ? `<span class="sh-corner">${gsh}</span>` : ''}${ses}${below}</div>`;
   return h;
 }
 // "4 weeks in a row" (Home's name for it, rule 5), on Your weeks' heading: the career's count when the profile is in, else the phone's. 0 says nothing.
@@ -18358,7 +18493,17 @@ function paintWeeksRun() {
   const n = progWeeksInRow(), t = n > 0 ? n + (n === 1 ? ' week in a row' : ' weeks in a row') : '';
   if (el.textContent !== t) el.textContent = t;
 }
-// The Achievements row, last in Results: "18 of 40 · Level 24", or the newest won when there is no level.
+// ── YOUR TOOLS: the shop window (Amir, 2026-12-11: the tools should work "like a shop window", on the board "Results: scoreboard and tools mockup") ──
+// A tool is a card: its head (the kind's icon, its name, one count, a chevron) over a window in the kind's tint that shows what is inside its page, and
+// the whole card is one button that opens the page. Every tool on Results is drawn by this, so a new one (a test, the habits) slots in with one call.
+// o = { kind: 'hk-str', ic: an hrowIc() name, name, sum (HTML, may be ''), click, label (optional aria-label), id (optional), body (the window's HTML) }.
+function toolHTML(o) {
+  return `<button type="button"${o.id ? ` id="${o.id}"` : ''} class="tw ${o.kind}" onclick="${o.click}"${o.label ? ` aria-label="${esc(o.label)}"` : ''}>`
+    + `<span class="tw-h"><span class="tw-ic" aria-hidden="true">${hrowIc(o.ic)}</span><b class="tw-n">${esc(o.name)}</b>${o.sum ? `<small class="tw-s">${o.sum}</small>` : ''}<i class="rd-chev" aria-hidden="true"></i></span>`
+    + `<span class="tw-w">${o.body}</span></button>`;
+}
+// Achievements, the last tool: the level's own medal, Level N and its bar to the next level, no XP figure (the bar and the newest badges left Progress in December and
+// are back), then the three emblems won last as the cabinet draws them, New on one not seen yet. The head counts N of M. Without a profile, the emblems alone.
 function paintAchRow() {
   const el = document.getElementById('achievements-row-wrap');
   if (!el) return;
@@ -18366,13 +18511,24 @@ function paintAchRow() {
   try {
     const items = cabItems();
     if (items.length) {
-      const c = cabCounts(items), fresh = cabUnseen(items).length;
-      const newest = items.filter(x => x.won && x.day).sort((x, y) => String(y.day).localeCompare(String(x.day)) || y.tier - x.tier)[0];
-      // The level rides on this row now that Your numbers is gone (2026-12-10); with a level the newest's name makes room for it.
-      let lv = 0;
-      try { if (careerOnT() && CAREER_T && CAREER_T.p && CAREER_T.p.career && typeof CAREER_T.p.career.level === 'number') lv = careerLevelOf(CAREER_T.p.career.xp, CAREER_T.p.rules).level; } catch (e) { lv = 0; }
-      h = pgRowHTML('hk-pow', 'ach', 'Achievements', `${c.won} of ${c.all}${lv ? ' · Level ' + lv : newest ? ' · newest ' + esc(newest.short || newest.name) : ''}${fresh ? ` · <span class="pg-new">${fresh} new</span>` : ''}`, "goTo('achievements')",
-        'Achievements: ' + c.won + ' of ' + c.all + (lv ? ', level ' + lv : '') + (fresh ? ', ' + fresh + ' new' : ''));
+      const c = cabCounts(items), unseen = cabUnseen(items), fresh = unseen.length, isNew = new Set(unseen.map(x => x.key)), E = cabE();
+      const won = items.filter(x => x.won && x.day).sort((x, y) => String(y.day).localeCompare(String(x.day)) || y.tier - x.tier).slice(0, 3);
+      let lv = 0, bar = '';
+      try {
+        if (careerOnT() && CAREER_T && CAREER_T.p && CAREER_T.p.career && typeof CAREER_T.p.career.level === 'number') {
+          const L = careerLevelOf(CAREER_T.p.career.xp, CAREER_T.p.rules), pct = L.level_cost > 0 ? Math.max(0, Math.min(100, Math.round(L.xp_in_level / L.level_cost * 100))) : 0;
+          lv = L.level;
+          bar = `<span class="tw-lv">${cabMedal(L.level, 'tw-lm')}<span class="tw-lt"><b>Level ${L.level}</b><span class="tw-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>`
+            + `<small>Next: level ${L.level + 1}</small></span></span>`;   // no XP figure on Results (The Scoreboard, 2026-10-19): the bar says how far
+        }
+      } catch (e) { lv = 0; bar = ''; }
+      const em = x => { try { return E ? (x.kind === 'mark' ? E.mark(x.markId, x.tierIdx, { won: true }) : E.ach(x.id, { won: true })) : ''; } catch (e) { return ''; } };
+      const badges = won.map(x => `<span class="tw-bd"><span class="tw-be"><i aria-hidden="true">${em(x)}</i>${isNew.has(x.key) ? '<em class="tw-new">New</em>' : ''}</span>`
+        + `<span class="tw-bn">${esc(x.short || x.name)}</span><small>${esc(cabDay(x.day))}</small></span>`).join('');
+      const body = bar + (badges ? `${bar ? '<span class="tw-hr" aria-hidden="true"></span>' : ''}<small class="tw-lab">Your newest badges</small><span class="tw-bds">${badges}</span>` : '');
+      h = toolHTML({ kind: 'hk-pow', ic: 'ach', name: 'Achievements', sum: `${c.won} of ${c.all}${fresh ? ` · <span class="pg-new">${fresh} new</span>` : ''}`, click: "goTo('achievements')",
+        label: 'Achievements: ' + c.won + ' of ' + c.all + (lv ? ', level ' + lv : '') + (fresh ? ', ' + fresh + ' new' : ''),
+        body: body || '<span class="tw-empty">Your first badge comes with your first session.</span>' });
     }
   } catch (e) { h = ''; }
   if (h !== _arHtml) { el.innerHTML = h; _arHtml = h; }
@@ -23584,11 +23740,14 @@ function heightLine() {
   const t = testOf('height'), g = t && t.guide && typeof t.guide === 'object' ? t.guide : {};
   return _csList(Array.isArray(g.why) ? g.why : [g.why])[0] || 'It helps explain jumps and sprints.';
 }
+// A tool on Results beside Body weight (toolHTML(), 2026-12-11): the newest height big with its day, and the test's own line under it.
 function heightRowHTML() {
   if (!heightOn()) return '';
   const a = heightLoad(), last = a[a.length - 1], gl = esc(heightLine());
-  if (!last) return pgRowHTML('hk-hab', 'height', 'Height', 'Once a month, in the morning. Tap to add your first.' + (gl ? ' ' + gl : ''), 'openHeightSheet()', '', 'height-row');
-  return pgRowHTML('hk-hab', 'height', 'Height', testFmt('cm', last.cm) + ' cm · ' + esc(_csDate(last.at)) + (gl ? ' · ' + gl : ''), 'openHeightSheet()', '', 'height-row');
+  if (!last) return toolHTML({ kind: 'hk-hab', ic: 'height', name: 'Height', sum: '', click: 'openHeightSheet()', id: 'height-row',
+    body: `<span class="tw-empty">Once a month, in the morning. Tap to add your first.</span>${gl ? `<small class="tw-hl">${gl}</small>` : ''}` });
+  return toolHTML({ kind: 'hk-hab', ic: 'height', name: 'Height', sum: esc(_csDate(last.at)), click: 'openHeightSheet()', id: 'height-row',
+    body: `<span class="tw-big"><span class="tw-num">${esc(testFmt('cm', last.cm))}<small>cm</small></span></span>${gl ? `<small class="tw-hl">${gl}</small>` : ''}` });
 }
 function openHeightSheet() {
   if (!heightOn()) return;
@@ -24472,42 +24631,56 @@ function refreshCareerSoon(ms) { clearTimeout(_careerSoonT); _careerSoonT = setT
 // ── PERSONAL RECORDS — the row on Progress + its own screen ───────────────────
 // Same grammar as the habit row above: one tappable row (the best lift, its
 // change and a sparkline), and the depth one tap in.
-// ── GETTING STRONGER — the one line going up (2026-10-20) ─────────────────────────────────────────
-// Every other number on Progress is a status: where you are now. This is the only thing on the tab that shows a change over
-// time, which is the question the tab's name asks. It draws the SAME lift the Records row headlines (ceilingBest()) from the
-// SAME series its sparkline uses, so the two can never tell different stories, and a tap opens that lift's own page. Under
-// three readings there is no trend to draw: the row's sparkline says it better, and this is not drawn at all.
-function trendCardHTML() {
-  const lifts = ceilingLifts();
-  if (!lifts.length) return '';
-  const best = ceilingBest(lifts), es = (best && best.entries) || [];
-  if (es.length < 3) return '';
-  const v = es.map(e => e.kg), lo = Math.min(...v), hi = Math.max(...v), span = (hi - lo) || 1;
-  const W = 300, H = 96, L = 8, R = 8, T = 22, B = 18;
-  const x = i => +(L + (i / (v.length - 1)) * (W - L - R)).toFixed(1);
-  const y = n => +(T + (1 - (n - lo) / span) * (H - T - B)).toFixed(1);
-  const pts = v.map((n, i) => x(i) + ',' + y(n));
-  const line = 'M' + pts.join(' L');
-  const area = line + ` L${x(v.length - 1)},${H - B} L${L},${H - B} Z`;
-  const u = uWord(best.u, best.latest.kg);
-  const first = es[0], last = es[es.length - 1];
-  const up = best.delta > 0, flat = best.delta === 0;
-  const move = flat ? 'No change yet' : (up ? '▲ ' : '▼ ') + Math.abs(best.delta) + ' ' + uWord(best.u, Math.abs(best.delta));
-  const say = `${shortLift(best.lift)}, ${last.kg} ${u}, ${flat ? 'the same as when you started' : move.replace('▲ ', 'up ').replace('▼ ', 'down ') + ' since ' + fmtCeilDate(first.d)}`;
-  return `<button type="button" class="tr-card" onclick="renderCeilingLift('${String(best.lift).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')" aria-label="${esc(say).replace(/"/g, '&quot;')}">
-    <span class="tr-h"><span class="tr-hb"><span class="tr-n">${esc(shortLift(best.lift))}</span><span class="tr-big"><b>${esc(String(last.kg))}</b> ${esc(u)} estimate</span></span><i class="tr-go rd-chev" aria-hidden="true"></i></span>
-    <svg class="tr-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-      <path class="tr-fill" d="${area}"/>
-      <path class="tr-line" d="${line}"/>
-    </svg>
-    <span class="tr-f"><span>${esc(fmtCeilDate(first.d))}</span><span class="tr-v${up ? '' : ' is-flat'}">${esc(move)}</span><span>${esc(fmtCeilDate(last.d))}</span></span>
-  </button>`;
+// ── GETTING STRONGER: the three lifts that moved most this cycle (Amir, 2026-12-11, the board "Results: scoreboard and tools mockup"; it was one
+// lift's estimate line from 2026-10-20). cycleWins(), the This cycle card's own wins, biggest first: one row each, a staircase of the lift's best set
+// session by session that never steps down, its name, from → to in the measure it was lifted in (a weight, else the reps; a win of another shape says it
+// in its own words), the gain; a tap opens that lift's History (openHistorySheet()). Until a lift has two sessions in the cycle there is nothing to draw.
+// The lift's best set in each of the cycle's sessions, in date order, the way cycleWins() files them (one series per lift and measure).
+function liftSteps(rows, w) {
+  const mk = (n, u) => histNorm(n) + (uKey(u) === 'kg' ? '' : '|' + uKey(u));
+  const key = mk(w.name, w.a && w.a.u), out = [];
+  (rows || []).slice().sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0)).forEach(sess => (sess.entries || []).forEach(e => {
+    if (!e || e.circuit) return;
+    const name = HIST_ALIAS[e.ex] || e.ex, best = cycleBestSet(e);
+    if (name && best && mk(name, best.u) === key) out.push(best);
+  }));
+  return out;
+}
+// A staircase: each value is the best so far, so it never steps down; the newest step carries a dot. One value draws an empty tile.
+function liftStairSvg(v) {
+  let m = -Infinity;
+  const s = v.map(x => (m = Math.max(m, x)));
+  if (s.length < 2) return `<span class="lm-st" aria-hidden="true"></span>`;
+  const lo = s[0], span = (s[s.length - 1] - lo) || 1, W = 48, H = 28, P = 3;
+  const x = i => +(P + i * (W - 2 * P) / (s.length - 1)).toFixed(1), y = n => +(H - P - (n - lo) / span * (H - 2 * P)).toFixed(1);
+  let d = `M${x(0)} ${y(s[0])}`;
+  for (let i = 1; i < s.length; i++) d += ` H${x(i)} V${y(s[i])}`;
+  return `<span class="lm-st" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`
+    + `<circle cx="${x(s.length - 1)}" cy="${y(s[s.length - 1])}" r="2.6" fill="currentColor"/></svg></span>`;
+}
+function liftRowHTML(w, rows) {
+  const a = w.a || {}, b = w.b || {}, num = v => String(Math.round(v * 2) / 2).replace(/\.0$/, '');
+  let ft, plus = '', pick = s => s.w;
+  // "135 → 185 lb" is ONE text node, so its Farsi is written whole ("از ۱۳۵ به ۱۸۵ پوند"), never an arrow that reads backwards.
+  if (a.w > 0 && b.w > a.w && uKey(a.u) === uKey(b.u)) { ft = `${num(a.w)} → ${num(b.w)} ${uWord(b.u, b.w)}`; plus = `+${num(b.w - a.w)} ${uWord(b.u, b.w - a.w)}`; }
+  else if (a.n != null && b.n != null && b.n > a.n && !(b.w > a.w)) { ft = `${a.n} → ${b.n} reps`; plus = `+${b.n - a.n} ${b.n - a.n === 1 ? 'rep' : 'reps'}`; pick = s => s.n; }
+  else { ft = w.txt; pick = s => (s.idx != null ? s.idx : s.w); }
+  const v = liftSteps(rows, w).map(pick).filter(x => x != null && isFinite(x));
+  return `<button type="button" class="lm-row" data-lift="${esc(w.name)}" onclick="openHistorySheet(this.dataset.lift)">${liftStairSvg(v)}`
+    + `<span class="lm-t"><b class="lm-n" translate="no">${esc(shortLift(w.name))}</b><span class="lm-f">${esc(ft)}</span></span>`
+    + `${plus ? `<span class="lm-p">${esc(plus)}</span>` : ''}<i class="rd-chev" aria-hidden="true"></i></button>`;
+}
+function liftsMovedHTML() {
+  let p = null;
+  try { p = cycleProgress(); } catch (e) { p = null; }
+  if (!p || !p.wins.length) return '';
+  return `<div class="lm-card">${p.wins.slice(0, 3).map(w => liftRowHTML(w, p.rows)).join('')}</div>`;
 }
 function paintTrend() {
   const wrap = document.getElementById('trend-wrap'), head = document.getElementById('trend-title');
   if (!wrap) return;
   let h = '';
-  try { h = trendCardHTML(); } catch (e) { h = ''; }
+  try { h = liftsMovedHTML(); } catch (e) { h = ''; }
   if (wrap.innerHTML !== h) wrap.innerHTML = h;
   if (head) head.hidden = !h;
 }
@@ -25532,14 +25705,20 @@ window.deleteActivity = deleteActivity;
 
 // How many estimates are on the record (the Personal records row and the Your numbers tile say the same count).
 function recordCount() { return ceilingLifts().reduce((n, l) => n + l.entries.length, 0); }
-// More's first row: "12 · best Back Squat 85 kg". The best lift's number counts up when it has moved since it was last seen (ceilingSeen(), ceilingCountUp()).
+// Personal records, a tool on Results (toolHTML(), 2026-12-11; a row "12 · best Back Squat 85 kg" before): the three lifts put on the record last,
+// each a medal: the shield the cabinet gives bests, the lift's number in its own measure, its name and the day, New on one set in the last 7 days that
+// beat that lift's earlier numbers. The head counts the lifts. The best lift's count-up went with the row (ceilingCountUp() still notes what was shown).
 function ceilingCardHtml() {
   const lifts = ceilingLifts();
-  if (!lifts.length) return pgRowHTML('hk-str', 'records', 'Personal records', 'Fill in by themselves as you train.', "goTo('ceiling')");
-  const best = ceilingBest(lifts), seen = ceilingSeen(best.u);
-  const from = (seen != null && seen !== best.latest.kg) ? seen : null;
-  const line = `${recordCount()} · best ${esc(shortLift(best.lift))} <span class="hrow-n" data-to="${best.latest.kg}"${from != null ? ` data-from="${from}"` : ''}>${from != null ? from : best.latest.kg}</span> ${uWord(best.u, best.latest.kg)}`;
-  return pgRowHTML('hk-str', 'records', 'Personal records', line, "goTo('ceiling')");
+  if (!lifts.length) return toolHTML({ kind: 'hk-str', ic: 'records', name: 'Personal records', sum: '', click: "goTo('ceiling')", body: '<span class="tw-empty">Fill in by themselves as you train.</span>' });
+  const medal = l => {
+    const prev = l.entries.slice(0, -1).map(e => e.kg), d = daysSince(l.latest.d);
+    const fresh = d != null && d <= 7 && (!prev.length || l.latest.kg > Math.max.apply(null, prev));
+    return `<span class="tw-md"><span class="tw-mw"><span class="tw-sh"><b>${esc(String(l.latest.kg))}</b><small>${esc(uWord(l.u, l.latest.kg))}</small></span>${fresh ? '<em class="tw-new">New</em>' : ''}</span>`
+      + `<span class="tw-ml" translate="no">${esc(shortLift(l.lift))}</span><small>${esc(fmtCeilDate(l.latest.d))}</small></span>`;
+  };
+  return toolHTML({ kind: 'hk-str', ic: 'records', name: 'Personal records', sum: `${lifts.length} ${lifts.length === 1 ? 'lift' : 'lifts'}`, click: "goTo('ceiling')",
+    body: `<small class="tw-lab">Your newest records</small><span class="tw-mds">${lifts.slice(0, 3).map(medal).join('')}</span>` });
 }
 
 // Progress's "Your numbers" rows (Amir, 2026-10-12: Personal records and Body weight moved here from Home). renderPlan() paints
@@ -32317,14 +32496,27 @@ function bodyWeightSeries() {
 // This app owns <id>_hab_wt (it writes, pushes and merges it; see "Writing body
 // weight" below). The row reads the series; a tap opens the Body Weight screen
 // (goWeight()), the one place a reading is logged.
+// A tool on Results since 2026-12-11 (toolHTML()): the newest reading big, the change on your average, and the last twelve readings as a line with the
+// newest ringed, between the first one's day and the newest's. Drawn left to right in both languages, as every chart in the app.
 function weightCardHtml() {
   const series = bodyWeightSeries();
-  if (!series.length) return pgRowHTML('hk-rec', 'weight', 'Body weight', 'Tap to add your first reading.', 'goWeight()');
+  if (!series.length) return toolHTML({ kind: 'hk-rec', ic: 'weight', name: 'Body weight', sum: '', click: 'goWeight()', body: '<span class="tw-empty">Tap to add your first reading.</span>' });
   const last = series[series.length - 1];
   // The same number as the Body Weight screen (B10, 2026-10-24): wtChange() over the same range, average against average, never one morning against another.
   const ch = wtChange(wtRangeSeries(series));
-  const trend = !ch ? 'first reading' : ch.delta === 0 ? 'level on your average' : `${ch.delta > 0 ? 'up' : 'down'} ${Math.abs(ch.delta)} kg on your average`;
-  return pgRowHTML('hk-rec', 'weight', 'Body weight', `${last.kg} kg · ${esc(trend)}`, 'goWeight()');
+  const trend = !ch ? 'First reading' : ch.delta === 0 ? 'Level on your average' : `${ch.delta > 0 ? 'Up' : 'Down'} ${Math.abs(ch.delta)} kg on your average`;
+  const pts = series.slice(-12);
+  let chart = '';
+  if (pts.length >= 2) {
+    const v = pts.map(q => q.kg), lo = Math.min(...v), hi = Math.max(...v), span = (hi - lo) || 1;
+    const X = i => +(i / (pts.length - 1) * 100).toFixed(2), Y = n => +(8 + (1 - (n - lo) / span) * 84).toFixed(2);   // a share of the box, 8 % clear top and bottom
+    const line = v.map((n, i) => `${X(i)},${Y(n)}`).join(' L');
+    chart = `<span class="tw-ch" dir="ltr" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="tw-ca" d="M${line} L100,100 L0,100 Z"/><path class="tw-cl" d="M${line}"/></svg>`
+      + `<span class="tw-dot" style="left:calc(100% - 5px);top:calc(${Y(v[v.length - 1])}% - 5px)"></span></span>`
+      + `<span class="tw-dates" dir="ltr"><span>${esc(fmtCeilDate(pts[0].d))}</span><span>${last.d === ymdLocal(new Date()) ? 'Today' : esc(fmtCeilDate(last.d))}</span></span>`;
+  }
+  return toolHTML({ kind: 'hk-rec', ic: 'weight', name: 'Body weight', sum: `${series.length} ${series.length === 1 ? 'reading' : 'readings'}`, click: 'goWeight()',
+    body: `<span class="tw-big"><span class="tw-num">${esc(String(last.kg))}<small>kg</small></span><small class="tw-t">${esc(trend)}</small></span>${chart}` });
 }
 
 // ── Writing body weight ────────────────────────────────────────────────────

@@ -2,6 +2,33 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), free (optional: false keeps it out of the free version, for an entry about Career, the crew, the account or sending to Amir), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-11-results-scoreboard",
+      "at": "2026-12-11T22:40:00Z",
+      "free": false,
+      "en": {
+        "title": "Results, as a scoreboard",
+        "items": [
+          "Results now opens with your four numbers since day one: weeks in a row, sessions with me, personal records and comebacks. Each one shows how far you are from its next badge.",
+          "Under it is this cycle: your sessions so far and the job I set you for the month.",
+          "Getting stronger shows the three lifts that moved most this cycle. Tap one to see its history.",
+          "Your tools now show what is inside them: your body weight line, your newest records, and your level with your newest badges. Tap one to open it.",
+          "In the first days of a new cycle, Results shows how your last one went."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "«نتیجه‌ها»، مثل تابلوی امتیاز",
+        "items": [
+          "«نتیجه‌ها» حالا با چهار عددت از روز اول شروع می‌شه: هفته‌های پشت‌سرهم، جلسه‌هات با من، رکوردهای شخصی و برگشت‌هات. هر کدوم نشون می‌ده چقدر تا نشان بعدیش مونده.",
+          "زیرش این دوره‌ست: جلسه‌هایی که تا الان زدی و کاری که برای این ماه بهت دادم.",
+          "«قوی‌تر شدن» سه تا حرکتی رو نشون می‌ده که این دوره از همه بیشتر بهتر شدن. یکیش رو بزن تا سابقه‌ش رو ببینی.",
+          "ابزارهات حالا نشون می‌دن توشون چیه: نمودار وزنت، تازه‌ترین رکوردهات، و سطحت با تازه‌ترین نشان‌هات. هر کدوم رو بزنی باز می‌شه.",
+          "روزهای اول یه دوره‌ی جدید، «نتیجه‌ها» نشون می‌ده دوره‌ی قبلت چطور پیش رفت."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-11-your-plan",
       "at": "2026-12-11T22:30:00Z",
       "en": {

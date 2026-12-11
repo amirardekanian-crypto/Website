@@ -311,12 +311,12 @@ async function trainingBase(browser, C) {
     const { ctx, p } = await openP(browser, { facts: HOLD_FACTS, hist: ONE_DONE });
     await waitRow(p);
     await p.evaluate(() => goTo('plan'));
-    await H.until(p, () => !!document.querySelector('#weight-row-wrap .pg-row'), 3000);
+    await H.until(p, () => !!document.querySelector('#weight-row-wrap .tw'), 3000);
     await netQuiet(p);                                  // the goal and the moments are checked to be absent
     const o = await p.evaluate(() => {
       const run = document.getElementById('fw-run').textContent;
       return { card: /^(\d+ weeks? in a row)?$/.test(run), run, lvl: true, xp: /XP/.test(document.getElementById('pg-results').innerText), grid: false, goal: !!document.querySelector('.gl-card .gl-from em'),
-        moments: document.querySelectorAll('#career-moments-wrap *').length > 0, rows: !!document.querySelector('#ceiling-row-wrap .pg-row') && !!document.querySelector('#weight-row-wrap .pg-row') };
+        moments: document.querySelectorAll('#career-moments-wrap *').length > 0, rows: !!document.querySelector('#ceiling-row-wrap .tw') && !!document.querySelector('#weight-row-wrap .tw') };
     });
     // THE SCOREBOARD (2026-10-19): the level is the card's quiet foot and the XP figure is gone from the athlete's view.
     C.check('Progress with only the XP switch (SYS-4): Your weeks carries the phone\'s own run, no XP figure on Results, no goal, no moments door; the two rows are there',
@@ -331,10 +331,10 @@ async function trainingBase(browser, C) {
     C.check(`${name}: no Career row`, (await row(p)) === null, JSON.stringify(await row(p)));
     C.check(`${name}: get_profile and get_my_moments are never asked`, await calls(p, 'rpc:get_profile') === 0 && await calls(p, 'rpc:get_my_moments') === 0, JSON.stringify([await calls(p, 'rpc:get_profile'), await calls(p, 'rpc:get_my_moments')]));
     await p.evaluate(() => goTo('plan'));
-    await H.until(p, () => !!document.querySelector('#ceiling-row-wrap .pg-row'), 3000);
+    await H.until(p, () => !!document.querySelector('#ceiling-row-wrap .tw'), 3000);
     await netQuiet(p);
     const pr = await p.evaluate(() => ({ card: /Level \d/.test((document.getElementById('pg-results') || {}).innerText || ''), moments: document.querySelectorAll('#career-moments-wrap *').length > 0,
-      ach: !!document.querySelector('#achievements-row-wrap .pg-row'), rows: !!document.querySelector('#ceiling-row-wrap .pg-row') }));
+      ach: !!document.querySelector('#achievements-row-wrap .tw'), rows: !!document.querySelector('#ceiling-row-wrap .tw') }));
     C.check(`${name}: Progress has no career card and neither career door, and the two rows are there`, !pr.card && !pr.moments && !pr.ach && pr.rows, JSON.stringify(pr));
     C.check(`${name}: no page errors`, p.errs.length === 0, JSON.stringify(p.errs));
     await ctx.close();
@@ -376,7 +376,7 @@ async function trainingBase(browser, C) {
     await p.evaluate(() => goTo('plan'));
     await netQuiet(p);
     const o = await p.evaluate(() => ({ note: document.getElementById('home-note-wrap').innerHTML.trim(), card: /Level \d/.test((document.getElementById('pg-results') || {}).innerText || ''),
-      doors: document.querySelectorAll('#career-courts-wrap *, #career-moments-wrap *, #achievements-row-wrap .pg-row').length }));
+      doors: document.querySelectorAll('#career-courts-wrap *, #career-moments-wrap *, #achievements-row-wrap .tw').length }));
     C.check(`${name}: no Career row, no profile asked, no moments asked, no note, no career card and neither career door on Progress`, (await row(p)) === null && await calls(p, 'rpc:get_profile') === 0 && await calls(p, 'rpc:get_my_moments') === 0
       && await calls(p, 'rpc:get_awards') === 0 && o.note === '' && !o.card && o.doors === 0, JSON.stringify({ row: await row(p), asked: await calls(p, 'rpc:get_profile'), o }));
     await ctx.close();
@@ -525,7 +525,7 @@ async function trainingLight(browser, C) {
       && / · 3 weeks in a row$/.test(r2.week || '') && !/to 4 |to 5 |to 25 /.test(r2.text || ''), JSON.stringify(r2 && [r2.big, r2.week]));
     await goProgress(o2.p);
     // The next mark left the card with THE SCOREBOARD (2026-10-19); the four numbers themselves still all show, small or zero.
-    const cells = await o2.p.evaluate(() => [document.getElementById('fw-run').textContent, !!document.querySelector('#ceiling-row-wrap .pg-row')]);
+    const cells = await o2.p.evaluate(() => [document.getElementById('fw-run').textContent, !!document.querySelector('#ceiling-row-wrap .tw')]);
     C.check('light, on: the run shows on Your weeks\' heading, the phone\'s own when the profile holds none, and the Personal records row is there (SYS-4)', cells[0] === '3 weeks in a row' && cells[1], JSON.stringify(cells));
     await o2.ctx.close();
     // a number at 0 is never the nearest mark: 0 comebacks is 3 from 3, but "3 comebacks to 3 comebacks" says nothing, so Home stays quiet
@@ -541,7 +541,7 @@ async function trainingLight(browser, C) {
     const o3 = await openRW(browser, { profile: rwProfile(10000, { free: true }) });
     await waitRow(o3.p);
     await goProgress(o3.p);
-    const c3 = await o3.p.evaluate(() => document.getElementById('fw-run').textContent + (document.querySelector('#ceiling-row-wrap .pg-row') && !document.getElementById('ceiling-row-wrap').hidden ? ' · records' : ''));
+    const c3 = await o3.p.evaluate(() => document.getElementById('fw-run').textContent + (document.querySelector('#ceiling-row-wrap .tw') && !document.getElementById('ceiling-row-wrap').hidden ? ' · records' : ''));
     C.check('light, on, a free athlete: with no finished session no run and no Personal records row (day one, SYS-4)', c3 === '', c3);
     await o3.ctx.close();
   }
@@ -588,7 +588,7 @@ async function trainingLight(browser, C) {
         return { shAria: sh ? sh.getAttribute('aria-label') : null, shW: Math.round(r(sh).width), shH: Math.round(r(sh).height), shTxt: sh ? sh.textContent.trim() : null, shSvg: !!(sh && sh.querySelector('svg')) }; });
       C.check('Share your card (SYS-4): on the Achievements page\'s head now, a paper-plane icon (no word), 44 px, labelled "Share your card"', lv.shAria === 'Share your card' && lv.shW === 44 && lv.shH === 44 && lv.shTxt === '' && lv.shSvg, JSON.stringify(lv));
       await goProgress(p);
-      C.check('Results (SYS-4): comebacks are not on Progress', !comebacks, String(comebacks));
+      C.check('Results (a scoreboard, 2026-12-11: Amir brought the four numbers back): comebacks are on Progress again, in Since day one', comebacks, String(comebacks));
     }
     C.check('Results (SYS-4): no rank, no badge name, no metal, no Grand Slam on the page', !!card && !RANKS.test(card.text) && !METALS.test(card.text) && !/Hold Serve|Century|Record Breaker|HARD TO KILL|Grand Slam|title/i.test(card.text), card && card.text);
     // The goal is a job Amir set, so since 2026-10-20 it is its own card under the cover, above Your numbers. Progress is a
@@ -610,12 +610,12 @@ async function trainingLight(browser, C) {
     await shot(p, 'light-progress-390.png');
     const order = await p.evaluate(() => {
       const y = sel => { const e = document.querySelector(sel); return e && e.getClientRects().length ? Math.round(e.getBoundingClientRect().top + scrollY) : null; };   // a hidden part (Your plan) has no place
-      return { goal: y('.gl-card'), trend: y('.tr-card'), weeks: y('#fw-title'), ceil: y('#ceiling-row-wrap .pg-row'), weight: y('#weight-row-wrap .pg-row'), ach: y('#achievements-row-wrap .pg-row'), road: y('#road-wrap .yp-road') };
+      return { sb: y('#sb-wrap .sb-card'), goal: y('.gl-card'), trend: y('.lm-card'), weeks: y('#fw-title'), ceil: y('#ceiling-row-wrap .tw'), weight: y('#weight-row-wrap .tw'), ach: y('#achievements-row-wrap .tw'), road: y('#road-wrap .yp-road') };
     });
     // The habits door needs a habit config and the Achievements door a get_achievements answer; this athlete has neither, so the
     // order is of the doors that are there. Their full set is checked in home-progress.js and in fourCourts() below.
-    const seq = ['goal', 'trend', 'weeks', 'ceil', 'weight', 'ach'].map(k => order[k]).filter(v => v != null);
-    C.check('Results in order (SYS-4): the This cycle card, Getting stronger, Your weeks, then Personal records, Body weight and Achievements; the road is in Your plan, not on Results',
+    const seq = ['sb', 'goal', 'trend', 'weeks', 'weight', 'ceil', 'ach'].map(k => order[k]).filter(v => v != null);
+    C.check('Results in order (a scoreboard, 2026-12-11): Since day one, the This cycle card, Getting stronger, Your weeks, then the tools Body weight, Personal records and Achievements; the road is in Your plan, not on Results',
       seq.length >= 3 && seq.every((v, i) => i === 0 || v > seq[i - 1]) && order.road == null, JSON.stringify(order));
     // The Your moments page's own checks (its rows, months, Reply on WhatsApp, "Amir saw this", the Share door, its back arrow) went on 2026-10-25: the page lost its door on Progress (Amir: "remove your moments"). His lines are checked on the Coach tab in section 4 below.
     C.check('Progress: no page errors', p.errs.length === 0, JSON.stringify(p.errs));
@@ -673,9 +673,9 @@ async function trainingLight(browser, C) {
       await goProgress(x.p);
       await momentsReady(x.p);
       const g = await x.p.evaluate(() => { const r = el => el ? el.getBoundingClientRect() : { right: 0 }; const cs = document.getElementById('pg-seg'), mo = document.getElementById('fw-title');
-        const extra = [...document.querySelectorAll('.gl-card, .tr-card, .body-card')].map(e => Math.round(r(e).right));
-        return { side: document.documentElement.scrollWidth - innerWidth, card: Math.round(r(cs).right), moments: Math.round(r(mo).right), vw: innerWidth, extra, cells: [...document.querySelectorAll('.gl-tile')].map(n => Math.round(r(n).right)) }; });
-      C.check(`Results ${w}px${dark ? ' dark' : ''}: the switch, the This cycle card and its tiles, the trend, the rows and Your weeks with its run fit, no sideways scroll`,
+        const extra = [...document.querySelectorAll('.gl-card, .lm-card, .tw, .sb-card')].map(e => Math.round(r(e).right));
+        return { side: document.documentElement.scrollWidth - innerWidth, card: Math.round(r(cs).right), moments: Math.round(r(mo).right), vw: innerWidth, extra, cells: [...document.querySelectorAll('.sb-c')].map(n => Math.round(r(n).right)) }; });
+      C.check(`Results ${w}px${dark ? ' dark' : ''}: the switch, Since day one, the This cycle card, the lifts, the tools and Your weeks with its run fit, no sideways scroll`,
         g.side <= 0 && g.card <= g.vw && g.moments <= g.vw && g.cells.every(v => v <= g.vw) && g.extra.every(v => v <= g.vw), JSON.stringify(g));
       await shot(x.p, `light-progress-${w}${dark ? '-dark' : ''}.png`);
       C.check(`Results ${w}px${dark ? ' dark' : ''}: no page errors`, x.p.errs.length === 0, JSON.stringify(x.p.errs));
@@ -1267,17 +1267,17 @@ async function fourCourts(browser, C) {
     const { ctx, p } = await openRW(browser, { facts: HOLD_FACTS, hist: ONE_DONE, stub: { myMoments: myMomentsFx(), achievements: achFx() } });
     await waitRow(p);
     await goProgress(p);
-    await H.until(p, () => !!document.querySelector('#achievements-row-wrap .pg-row'), 8000);
+    await H.until(p, () => !!document.querySelector('#achievements-row-wrap .tw'), 8000);
     // Since the Emblem Cabinet (2026-10-25) Achievements counts the achievements, the four marks' tiers and the level medals together (8 + 18 + 11 = 37 here).
     // Since direction A (2026-10-25) it is the last row of the Your numbers card, not a door on Progress; a tap opens the cabinet.
     const d = await p.evaluate(() => {
-      const b = document.querySelector('#achievements-row-wrap .pg-row');
-      return b ? { l: b.querySelector('.pg-rt b').textContent.trim(), v: b.querySelector('.pg-rt small').textContent.split(' \u00b7 ')[0].trim(), last: true,
+      const b = document.querySelector('#achievements-row-wrap .tw');
+      return b ? { l: b.querySelector('.tw-n').textContent.trim(), v: b.querySelector('.tw-s').textContent.split(' \u00b7 ')[0].trim(), last: true,
         door: document.querySelectorAll('#career-courts-wrap *').length } : null;
     });
-    C.check('Achievements (stage 4): its row under More saying "N of 37", and no door of its own on Progress',
+    C.check('Achievements (2026-12-11): its tool on Results saying "N of 37", and no door of its own on Progress',
       !!d && d.l === 'Achievements' && /^\d+ of 37$/.test(d.v) && d.last && d.door === 0, JSON.stringify(d));
-    await p.click('#achievements-row-wrap .pg-row');
+    await p.click('#achievements-row-wrap .tw');
     await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-achievements' && !!document.querySelector('#ach-body .ac-next'), 3000);
     const s = await p.evaluate(() => {
       const n = document.querySelector('#ach-body .ac-next');
@@ -1310,7 +1310,7 @@ async function fourCourts(browser, C) {
     const { ctx, p } = await openRW(browser, { w: 320, facts: HOLD_FACTS, hist: ONE_DONE, stub: { myMoments: myMomentsFx(), achievements: achFx({ checkins: 23 }) } });
     await waitRow(p);
     await goProgress(p);
-    await H.until(p, () => !!document.querySelector('#achievements-row-wrap .pg-row'), 8000);   // get_achievements has answered (was '.cs-ach', gone from the app: it always ran out its 8 s)
+    await H.until(p, () => !!document.querySelector('#achievements-row-wrap .tw'), 8000);   // get_achievements has answered (was '.cs-ach', gone from the app: it always ran out its 8 s)
     await p.evaluate(() => goTo('achievements'));
     await H.until(p, () => !!document.querySelector('#ach-body .ac-next'), 3000);
     const n = await p.evaluate(() => achNudgeHTML({ weekLeft: 3, checkin: true }));
@@ -1325,7 +1325,7 @@ async function fourCourts(browser, C) {
     await waitRow(p);
     await goProgress(p);
     await momentsReady(p);
-    const o = await p.evaluate(() => ({ door: !!document.querySelector('#achievements-row-wrap .pg-row'), card: true }));
+    const o = await p.evaluate(() => ({ door: !!document.querySelector('#achievements-row-wrap .tw'), card: true }));
     C.check('no get_achievements answer: no Achievements row', !o.door && o.card, JSON.stringify(o));
     C.check('no answer: no page errors', p.errs.length === 0, JSON.stringify(p.errs));
     await ctx.close();

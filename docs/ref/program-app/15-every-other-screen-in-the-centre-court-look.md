@@ -14,6 +14,38 @@ signature for his voice). The plan and its order are in the audit artifact *Quie
   open at a time, `aria-expanded`); **How the app works** as one door row. The hero, the coloured icon tiles, *Tap to read* and
   the section labels are gone.
 
+- **Progress → Results, a scoreboard** (Amir, 2026-12-11: *"i like your proposal start building"*, on the board *Results: scoreboard and tools
+  mockup*, https://claude.ai/artifact/DAtr7ueDHDgh836VmTEntg; the CSS blocks `SINCE DAY ONE`, `This cycle`, `Getting stronger` and `YOUR TOOLS`).
+  Every section has a title in the Your road style (`.pg-h`, 22 px, 800, ink). Top to bottom, under the switch:
+  - **Day one's line** before the first finished session, as before (`paintDayOne()`).
+  - **Since day one** (`scoreboardHTML()`, `#sb-wrap`): the four all-time numbers that left Progress on 2026-12-10, in one card two to a row:
+    *weeks in a row*, *sessions with Amir* (from day one, never the cycle's; *sessions* in the course edition), *personal records*, *comebacks*.
+    Each has a bar in a kind's colour (habits, power, strength, conditioning) and a line to its next mark from `careerMarks()`'s ladders
+    (*8 more to 50 sessions*; *Every mark reached* at the top), and that mark's emblem as a ghost in the corner (`AAEmblem.mark(…, {won: false})`,
+    in colour once the top mark is won). The numbers are the career's (`careerMarkCells()`); with no profile the phone's (`holdState()`,
+    `progSessionTotal()`, `recordCount()`) and no comebacks, so three numbers, the last across the row. A number opens the cabinet when there is one.
+    Nothing before the first finished session.
+  - **Last cycle's line** (`cycLastHTML()`, `#cylast-wrap`): in a new cycle's first days, until it has a finished session, one card with the last
+    cycle's picture, *Last cycle* and *21 sessions · Leg press 100 → 140 lb* (`roadDoneStats()`, the numbers its card on Your plan shows); a tap
+    opens Your plan. Not in the first cycle, nor with nothing to count.
+  - **This cycle** (`goalCardHTML()`, `cycSessionsHTML()`): *9 of 24 sessions* big over its bar and *15 to go* (nothing left past the end date), then
+    the month's goal with its chip, his face, *from Amir* and its ring, under a hairline. No cycle name, no week and no goals: those are Your plan's.
+    No month's goal, no line (the *Aim:* fallback went the same day). The outcome tile, the *lifts up* tile and the *new achievements* tile are gone:
+    the outcomes are Your plan's checklist, the lifts are Getting stronger, the new badges are on Achievements. The Share icon keeps its corner.
+  - **Getting stronger** (`liftsMovedHTML()`, `liftRowHTML()`): the three lifts that moved most this cycle (`cycleWins()`, biggest first), one row
+    each: a staircase of the lift's best set session by session that never steps down (`liftSteps()`, `liftStairSvg()`), the name (English in
+    Farsi), *135 → 185 lb* as one text node (its Farsi is whole: *از ۱۳۵ به ۱۸۵ پوند*), the gain as a pill, a chevron; a rep win says reps, a win
+    of another shape its own words with no pill. A tap opens that lift's History (`openHistorySheet(name)`). It replaced the one-lift estimate line.
+  - **Your weeks**, unchanged.
+  - **Your tools** (`toolHTML()`, `#body-card.tw-list`): Amir's *shop window*. Each tool is one button: a head (the kind's icon in its tint, the
+    name, one count, a chevron) over a window in the kind's tint that previews the page. **Body weight** (recovery): the newest reading big, *Down
+    1.1 kg on your average* (`wtChange()`, the page's own number), the last 12 readings as a line with the newest ringed, the first and the newest
+    day under it. **Personal records** (strength): the three lifts put on the record last as medals, the bests' shield with the number and its
+    measure, the name and the day, *New* (orange, `--look`) on one set in the last 7 days that beat that lift's earlier numbers; the head counts the
+    lifts. **Achievements** (power): the level's medal (`cabMedal()`), *Level N*, its bar and *Next: level 13* (no XP figure on Results, as since 2026-10-19), then the three emblems won last
+    as the cabinet draws them, *New* on one not seen; the head says *N of M* and *N new*. **Height** (habits, under 18) beside Body weight. A new tool
+    is one more `toolHTML()` call. The best lift's count-up went with the old Records row.
+
 - **Progress → Your plan, redrawn** (Amir, 2026-12-11: *"go live with these"*, on the board *Your plan: roadmap redesign mockup*; it replaces
   stage 4's road of 2026-12-08, the small map of faces over one card per stop in a sideways deck with Open, which had replaced the 2026-10-13 paper
   rows; `paintRoad()`, `planNowHTML()`, `planNoteHTML()`, `roadDoorHTML()`, `roadItemHTML()`, `roadDates()`, `roadDoneStats()`, `roadArchives()`,

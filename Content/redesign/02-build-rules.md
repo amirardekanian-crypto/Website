@@ -123,6 +123,11 @@ Every picture is one shape, 2:1 (wide 390 × 195 at a page top, main 358 × 179 
   5. Getting stronger.
   6. Three quiet rows: personal records, body weight, achievements.
 
+  *Since 2026-12-11 (Amir: "i like your proposal start building", the board "Results: scoreboard and tools mockup") Results is a scoreboard: Since day
+  one (the four all-time numbers, each with its next mark), This cycle (sessions done of planned, the month's goal), Getting stronger (the three lifts
+  that moved most), Your weeks, then Your tools, each a card with a window on its page (body weight, personal records, achievements). In a new cycle's
+  first days, last cycle's line stands in. PROGRAM-APP.md → Every other screen, Progress → Results.*
+
   The cycle and the week are shown only on the road card. Your weeks is not "the week": it is the athlete's own record and stays open.
 - **The Library:**
   1. A search box.

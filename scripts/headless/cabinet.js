@@ -114,7 +114,7 @@ async function openMe(browser, o = {}) {
 }
 const goCab = async p => { await p.evaluate(() => { goTo('plan'); goTo('achievements'); });   // through Progress, where its door is (it lights the tab it came from, IA-P3-1)
   await H.until(p, () => !!document.querySelector('#ach-body .cab-grid'), 8000); await p.evaluate(() => document.querySelectorAll('#ach-body .cab-fold[aria-expanded="false"]').forEach(b => b.click())); await H.settle(p); };   // P3-2: a group is one folded row until it is opened
-const waitDoor = p => H.until(p, () => !!document.querySelector('#achievements-row-wrap .pg-row'), 10000);
+const waitDoor = p => H.until(p, () => !!document.querySelector('#achievements-row-wrap .tw'), 10000);
 // Back: history.back() is answered by the app's popstate handler (it closes the top layer), so wait for that event, not the clock; 1.5 s if nothing was armed.
 const back = async p => { await p.evaluate(() => new Promise(r => { const t = setTimeout(r, 1500); addEventListener('popstate', () => { clearTimeout(t); setTimeout(r, 0); }, { once: true }); history.back(); })); await H.settle(p); };
 // The first answer on this phone only notes the medal it is on (<id>_lvseen): the sign that the boot's get_profile has landed.
@@ -136,7 +136,7 @@ module.exports = { achFx, shelfRows, profileFx, openMe, goCab, waitDoor, V11, ME
 // ── what the checks read ──
 const T = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }, sel);
 const seenKeys = p => p.evaluate(id => JSON.parse(localStorage.getItem(id + '_cabseen') || 'null'), H.ID);
-const doorOf = p => p.evaluate(() => { const b = document.querySelector('#achievements-row-wrap .pg-row'); return b ? { v: b.querySelector('.pg-rt small').textContent.split(' \u00b7 ')[0].trim(), nw: ((b.querySelector('.pg-new') || {}).textContent || '').trim(), s: b.querySelector('.pg-rt b').textContent.trim(), newest: /newest /.test(b.querySelector('.pg-rt small').textContent), lv: (b.querySelector('.pg-rt small').textContent.match(/Level (\d+)/) || [])[1] || '' } : null; });   // the Achievements row under More (stage 4: it was a row in the career card, with three emblems drawn)
+const doorOf = p => p.evaluate(() => { const b = document.querySelector('#achievements-row-wrap .tw'); return b ? { v: b.querySelector('.tw-s').textContent.split(' \u00b7 ')[0].trim(), nw: ((b.querySelector('.pg-new') || {}).textContent || '').trim(), s: b.querySelector('.tw-n').textContent.trim(), newest: /newest /.test(b.querySelector('.tw-s').textContent), lv: ((b.querySelector('.tw-lt b') || {}).textContent || '').replace(/^Level /, '').trim(), badges: [...b.querySelectorAll('.tw-bd .tw-bn')].map(x => x.textContent.trim()), svgs: b.querySelectorAll('.tw-bd svg').length, xp: ((b.querySelector('.tw-lt small') || {}).textContent || '').trim(), medal: !!b.querySelector('.tw-lm svg') } : null; });   // Achievements, the last tool on Results (2026-12-11: a card with a window: the level, its bar, the three newest emblems; a row before)
 const goProgress = async p => { await p.evaluate(() => goTo('plan')); await H.until(p, () => !!document.querySelector('#screen-plan.active')); await H.settle(p); };
 const dotOn = p => p.evaluate(() => !!document.querySelector('#global-tabs .nav-item[data-tab="plan"] .nav-dot'));
 const sheetOpen = p => p.evaluate(() => { const o = document.getElementById('hist-overlay'); return !!o && o.classList.contains('visible'); });
@@ -243,8 +243,8 @@ async function today(browser, C) {
     C.check('seen: three won emblems this phone has not shown: the door says "34 of 94" and "3 new" in clay', !!d && d.v === '34 of 94' && d.nw === '3 new', JSON.stringify(d));
     const clay = await p.evaluate(() => getComputedStyle(document.querySelector('#achievements-row-wrap .pg-new')).color);
     C.check('seen: the "3 new" has its own colour (stage 4: the new-badge colour, not the old clay)', /rgb\(\d+, \d+, \d+\)/.test(clay) && clay !== 'rgb(0, 0, 0)', clay);
-    C.check('seen: the Achievements row in Results: the word Achievements, the level after the count (Your numbers\' level moved here; the newest\'s name gives way to it), no big share button, no other door on Progress',
-      d.s === 'Achievements' && d.lv === '24' && !d.newest && await p.evaluate(() => !document.querySelector('.cs-card .cs-share') && document.querySelectorAll('#career-courts-wrap .hrow, #career-moments-wrap .hrow').length === 0)
+    C.check('seen: the Achievements tool in Results: the word Achievements, the level\'s medal, Level 24, its bar and the next level (no XP figure), the three newest emblems drawn, no big share button, no other door on Progress',
+      d.s === 'Achievements' && d.lv === '24' && !d.newest && d.medal && d.xp === 'Next: level 25' && d.badges.length === 3 && d.svgs === 3 && await p.evaluate(() => !document.querySelector('.cs-card .cs-share') && document.querySelectorAll('#career-courts-wrap .hrow, #career-moments-wrap .hrow').length === 0)
       , JSON.stringify(d));
     await goProgress(p);
     C.check('seen: the Progress tab carries a dot, and no number', await dotOn(p) && (await p.evaluate(() => document.querySelector('#global-tabs .nav-item[data-tab="plan"] .nav-dot').textContent === '')));
@@ -267,7 +267,7 @@ async function today(browser, C) {
   {
     const { ctx, p } = await openMe(browser, {});
     await waitDoor(p);
-    await p.evaluate(() => document.querySelector('#achievements-row-wrap .pg-row').click());
+    await p.evaluate(() => document.querySelector('#achievements-row-wrap .tw').click());
     await H.until(p, () => !!document.querySelector('#screen-achievements.active'), 3000);
     const scr = await screenNow(p);
     C.check('today: a tap on the Achievements row opens the cabinet', scr === 'screen-achievements', scr);
@@ -296,7 +296,7 @@ async function today(browser, C) {
     await H.until(p, () => (window.__STUB.calls || []).indexOf('rpc:get_achievements') >= 0, 8000);   // the question went (and got no answer)
     await H.settle(p);
     await goProgress(p);
-    const o = await p.evaluate(() => ({ door: !!document.querySelector('#achievements-row-wrap .pg-row'), medal: true }));
+    const o = await p.evaluate(() => ({ door: !!document.querySelector('#achievements-row-wrap .tw'), medal: true }));
     C.check('today: no get_achievements answer: no Achievements row in Results (the level lives in the cabinet and on that row)', !o.door, JSON.stringify(o));
     C.check('today: no answer: no page errors', !p.errs.length, JSON.stringify(p.errs));
     await ctx.close();

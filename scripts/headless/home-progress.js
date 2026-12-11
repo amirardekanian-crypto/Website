@@ -67,9 +67,9 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const { ctx, p } = await H.openProgram(browser, { prog: prog(), seed: SEED_NUMBERS });
     await p.evaluate("goTo('plan')"); await H.settle(p);
     const o = await p.evaluate(() => { const top = s => { const e = document.querySelector(s); return e && !e.hidden && e.getBoundingClientRect().height > 0 ? Math.round(e.getBoundingClientRect().top + scrollY) : null; };
-      return { title: top('#screen-plan .pg-title'), seg: top('#pg-seg'), goal: top('#goal-wrap .gl-card'), weeks: top('#fw-title'), recs: top('#ceiling-row-wrap .pg-row'), weight: top('#weight-row-wrap .pg-row'), road: top('#road-wrap .yp-road') }; });
-    t.check('Progress (SYS-4): the title, the switch, the This cycle card, Your weeks, then Personal records and Body weight, in that order; the road waits in Your plan',
-      o.title != null && o.seg > o.title && o.goal > o.seg && (o.weeks == null || (o.weeks > o.goal && o.recs > o.weeks)) && o.recs > o.goal && o.weight > o.recs && o.road == null, JSON.stringify(o));   // Your weeks draws with its server answer
+      return { title: top('#screen-plan .pg-title'), seg: top('#pg-seg'), sb: top('#sb-wrap .sb-card'), goal: top('#goal-wrap .gl-card'), weeks: top('#fw-title'), recs: top('#ceiling-row-wrap .tw'), weight: top('#weight-row-wrap .tw'), road: top('#road-wrap .yp-road') }; });
+    t.check('Progress (Results as a scoreboard, 2026-12-11): the title, the switch, Since day one, the This cycle card, Your weeks, then the tools Body weight and Personal records, in that order; the road waits in Your plan',
+      o.title != null && o.seg > o.title && o.sb > o.seg && o.goal > o.sb && (o.weeks == null || (o.weeks > o.goal && o.weight > o.weeks)) && o.weight > o.goal && o.recs > o.weight && o.road == null, JSON.stringify(o));   // Your weeks draws with its server answer
     t.check('Progress: the Progress tab is the lit one', /plan|progress/i.test(await lit(p)), await lit(p));
     t.check('no page errors (Progress)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
@@ -196,12 +196,12 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
   // ── 5. (stage 4) the door rows under More: Personal records and Body weight, one look with and without data (they sit in ONE white card, rows with a hairline) ──
   {
     const bare = await H.openProgram(browser, { prog: prog() });
-        const a = await bare.p.evaluate(`(() => { goTo('plan'); const c = document.querySelector('#ceiling-row-wrap .pg-row'), w = document.querySelector('#weight-row-wrap .pg-row'); return { n: [!!c, !!w].join(), minH: [c, w].map(r => r && Math.round(r.getBoundingClientRect().height)).join() }; })()`);
-    t.check('the door rows (no data): Personal records and Body weight are both there, 64 px or taller', a.n === 'true,true' && a.minH.split(',').every(h => +h >= 64), JSON.stringify(a));
+        const a = await bare.p.evaluate(`(() => { goTo('plan'); const c = document.querySelector('#ceiling-row-wrap .tw'), w = document.querySelector('#weight-row-wrap .tw'); return { n: [!!c, !!w].join(), minH: [c, w].map(r => r && Math.round(r.getBoundingClientRect().height)).join() }; })()`);
+    t.check('the tools (no data): Personal records and Body weight are both there, 64 px or taller', a.n === 'true,true' && a.minH.split(',').every(h => +h >= 64), JSON.stringify(a));
     await bare.ctx.close();
     const full = await H.openProgram(browser, { prog: prog(), seed: SEED_NUMBERS });
-        const b = await full.p.evaluate(`(() => { goTo('plan'); const c = document.querySelector('#ceiling-row-wrap .pg-row'), w = document.querySelector('#weight-row-wrap .pg-row'), card = document.getElementById('body-card'), cc = getComputedStyle(card); return { card: [cc.backgroundColor, cc.borderTopLeftRadius].join('|'), minH: [c, w].map(r => r && Math.round(r.getBoundingClientRect().height)).join(), text: [c, w].map(r => r && r.innerText.replace(/\\s+/g, ' ').trim()) }; })()`);
-    t.check('the door rows (with data): one white card with 24 px corners, both rows 64 px or taller, each saying its number', b.card === 'rgb(255, 255, 255)|24px' && b.minH.split(',').every(h => +h >= 64) && /^Personal records/.test(b.text[0]) && /104/.test(b.text[0]) && /^Body weight/.test(b.text[1]) && /79\.8/.test(b.text[1]), JSON.stringify(b));
+        const b = await full.p.evaluate(`(() => { goTo('plan'); const c = document.querySelector('#ceiling-row-wrap .tw'), w = document.querySelector('#weight-row-wrap .tw'), card = c, cc = getComputedStyle(card); return { card: [cc.backgroundColor, cc.borderTopLeftRadius].join('|'), minH: [c, w].map(r => r && Math.round(r.getBoundingClientRect().height)).join(), text: [c, w].map(r => r && r.innerText.replace(/\\s+/g, ' ').trim()) }; })()`);
+    t.check('the tools (with data): each a white card with 24 px corners, 64 px or taller, each showing its number in its window', b.card === 'rgb(255, 255, 255)|24px' && b.minH.split(',').every(h => +h >= 64) && /^Personal records/.test(b.text[0]) && /104/.test(b.text[0]) && /^Body weight/.test(b.text[1]) && /79\.8/.test(b.text[1]), JSON.stringify(b));
     await full.ctx.close();
   }
 
@@ -476,11 +476,11 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const seen = await p.evaluate(() => localStorage.getItem(ATHLETE_ID + '_1rm_seen'));
     t.check('Records row: nothing was counted unseen at boot (the seen number is still unset)', seen === null, seen);
     await p.evaluate(() => { localStorage.setItem(ATHLETE_ID + '_1rm_seen', '90'); goTo('plan'); });
-    await H.until(p, () => (document.querySelector('#ceiling-row-wrap .hrow-n') || {}).textContent === '104', 3000);
-    const cu = await p.evaluate(() => ({ seen: localStorage.getItem(ATHLETE_ID + '_1rm_seen'), shown: document.querySelector('#ceiling-row-wrap .hrow-n').textContent }));
-    t.check('Records row: arriving on Progress counts up to the new best and records it', cu.seen === '104' && cu.shown === '104', JSON.stringify(cu));
+    await H.until(p, () => localStorage.getItem(ATHLETE_ID + '_1rm_seen') === '104', 3000);
+    const cu = await p.evaluate(() => ({ seen: localStorage.getItem(ATHLETE_ID + '_1rm_seen'), shown: (document.querySelector('#ceiling-row-wrap .tw-sh b') || {}).textContent }));
+    t.check('Records tool: arriving on Progress shows the new best on its medal and notes it as seen (the row\'s count-up went with the row, 2026-12-11)', cu.seen === '104' && cu.shown === '104', JSON.stringify(cu));
 
-    await p.click('#ceiling-row-wrap .pg-row');
+    await p.click('#ceiling-row-wrap .tw');
     await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-ceiling', 2000);
     t.check('the Records row opens Personal Records', (await active(p)) === 'screen-ceiling', await active(p));
     t.check('Records: the Progress tab stays lit', (await lit(p)) === 'plan', await lit(p));
@@ -488,7 +488,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-plan', 2000);
     t.check('Records: ← lands on Progress, with the Progress tab lit', (await active(p)) === 'screen-plan' && (await lit(p)) === 'plan', (await active(p)) + ' ' + (await lit(p)));
 
-    await p.click('#weight-row-wrap .pg-row');
+    await p.click('#weight-row-wrap .tw');
     await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-weight', 2000);
     const wk = await p.evaluate(() => ({ screen: document.querySelector('.screen.active').id, back: document.querySelector('#screen-weight .nav-back').getAttribute('aria-label'), onclick: document.querySelector('#screen-weight .nav-back').getAttribute('onclick') }));
     t.check('the Body weight row opens Body Weight, whose ← says Back to Progress', wk.screen === 'screen-weight' && wk.back === 'Back to Progress' && wk.onclick === "subBack('weight')", JSON.stringify(wk));
@@ -529,33 +529,22 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     await ctx.close();
   }
 
-  // ── 10. Getting stronger: the best lift's trend, from the same series the Records row draws (2026-10-20) ──
+  // ── 10. The Personal records tool (2026-12-11, Results as a scoreboard): the newest lifts as medals, the number in its measure, the name and the day, New on a
+  //        best set in the last 7 days. Getting stronger is this cycle's three lifts now; its checks are in progress-road.js. ──
   {
     const { ctx, p } = await H.openProgram(browser, { prog: prog(), seed: SEED_NUMBERS });
-    await p.evaluate(() => goTo('plan'));
-    const tr = await p.evaluate(() => {
-      const c = document.querySelector('#trend-wrap .tr-card'), head = document.getElementById('trend-title');
-      return c ? { title: head && !head.hidden && head.textContent.trim(), name: c.querySelector('.tr-n').textContent.trim(), v: c.querySelector('.tr-v').textContent.trim(),
-        big: c.querySelector('.tr-big').textContent.replace(/\s+/g, ' ').trim(), foot: [...c.querySelectorAll('.tr-f span')].map(e => e.textContent.trim()),
-        line: !!c.querySelector('.tr-line'), aria: c.getAttribute('aria-label'), caps: /KG|LB/.test(c.innerText) } : null;
-    });
-    // The seed is three squat estimates: 92 kg, 98 kg, 104 kg.
-    t.check('Getting stronger (stage 4): the best lift, its number, the line, and the period with the gain under it',
-      !!tr && tr.title === 'Getting stronger' && tr.name === 'Back Squat' && tr.v === '\u25b2 12 kg' && /^104 kg/.test(tr.big) && tr.line
-      && /^\d+ \w+$/.test(tr.foot[0]) && tr.foot[1] === '\u25b2 12 kg' && !tr.caps, JSON.stringify(tr));
-    t.check('Getting stronger: the card says in words what the line draws', !!tr && /Back Squat, 104 kg, up 12 kg since/.test(tr.aria || ''), tr && tr.aria);
-    await p.click('#trend-wrap .tr-card');
-    await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-ceiling', 2000);
-    t.check('Getting stronger: a tap opens that lift\'s own page in Personal Records', (await active(p)) === 'screen-ceiling'
-      && await p.evaluate(() => (document.querySelector('#screen-ceiling .ceil-title') || {}).textContent === 'Barbell Back Squat'), await active(p));
-    t.check('no page errors (Getting stronger)', p.errs.length === 0, p.errs.join(' | '));
+    await p.evaluate(() => goTo('plan')); await H.settle(p);
+    const md = await p.evaluate(() => [...document.querySelectorAll('#ceiling-row-wrap .tw-md')].map(m => ({ n: m.querySelector('.tw-sh b').textContent, u: m.querySelector('.tw-sh small').textContent,
+      name: m.querySelector('.tw-ml').textContent, day: m.querySelector(':scope > small').textContent, isNew: !!m.querySelector('.tw-new') })));
+    // The seed is three squat estimates: 92 kg, 98 kg, 104 kg (the last 2 days ago).
+    t.check('Records tool: the squat as a medal, 104 kg, Back Squat, its day and New (beaten in the last 7 days)',
+      md.length >= 1 && md[0].n === '104' && md[0].u === 'kg' && md[0].name === 'Back Squat' && /^\d+ [A-Z][a-z]{2}$/.test(md[0].day) && md[0].isNew, JSON.stringify(md));
+    t.check('no page errors (Records tool)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
-    // one reading is a sparkline, not a trend: no card and no title
     const one = await H.openProgram(browser, { prog: prog(), seed: { _1rm: [SEED_NUMBERS._1rm[0]] } });
-    await one.p.evaluate(() => goTo('plan'));
-    const no = await one.p.evaluate(() => ({ card: !!document.querySelector('#trend-wrap .tr-card'), title: !document.getElementById('trend-title').hidden,
-      row: !!document.querySelector('#ceiling-row-wrap .pg-row') }));
-    t.check('Getting stronger: under three readings there is no card and no title, and the Records row still says what it has', !no.card && !no.title && no.row, JSON.stringify(no));
+    await one.p.evaluate(() => goTo('plan')); await H.settle(one.p);
+    const no = await one.p.evaluate(() => ({ n: (document.querySelector('#ceiling-row-wrap .tw-sh b') || {}).textContent, isNew: !!document.querySelector('#ceiling-row-wrap .tw-new') }));
+    t.check('Records tool: a number set weeks ago is a medal with no New', no.n === '92' && !no.isNew, JSON.stringify(no));
     await one.ctx.close();
   }
 
@@ -566,8 +555,8 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const d1 = await p.evaluate(() => {
       const shown = id => { const e = document.getElementById(id); return !!e && !e.hidden && getComputedStyle(e).display !== 'none'; };
       return { line: (document.querySelector('#dayone-wrap .day1') || {}).textContent || null,
-        numbers: !!document.getElementById('fw-run').textContent, card: !!document.querySelector('#goal-wrap .gl-tile'), records: shown('ceiling-row-wrap'),
-        weight: !!document.querySelector('#weight-row-wrap .pg-row'), habits: shown('habits-block-wrap'),
+        numbers: !!document.getElementById('fw-run').textContent || !!document.querySelector('#sb-wrap .sb-card'), card: !!document.querySelector('#goal-wrap .cy-s'), records: shown('ceiling-row-wrap'),
+        weight: !!document.querySelector('#weight-row-wrap .tw'), habits: shown('habits-block-wrap'),
         ach: shown('career-courts-wrap'), moments: shown('career-moments-wrap'),
         cover: !!document.querySelector('#screen-plan .pg-title'), road: !!document.querySelector('#road-wrap .yp-road') };
     });
@@ -581,7 +570,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const after = await H.openProgram(browser, { prog: prog(), seed: SEED_NUMBERS });
     await after.p.evaluate(() => goTo('plan'));
     const on = await after.p.evaluate(() => ({ line: !!document.querySelector('#dayone-wrap .day1'), numbers: true,
-      records: !!document.querySelector('#ceiling-row-wrap .pg-row') }));
+      records: !!document.querySelector('#ceiling-row-wrap .tw') }));
     t.check('Day one is only day one: with a finished session the line goes and the Records row is back (SYS-4)', !on.line && on.numbers && on.records, JSON.stringify(on));
     await after.ctx.close();
   }
