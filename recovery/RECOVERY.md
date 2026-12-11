@@ -56,7 +56,7 @@ The article: a big late day, Sleep Is Training; a big day, What Actually Helps (
 
 Why these words: protein and bed are the repair (above); "soreness is normal, and less next time" is the repeated-bout effect;
 "give it two days" is the 48-72 h time course; "if you play tomorrow, keep it easy" is spacing without naming a rest day. Every
-line is in English and Farsi (COM-1), plain and short (COM-3), formal Farsi (شما), and a draft until Amir has read it.
+line is in English and Farsi (COM-1), plain and short (COM-3), casual spoken Farsi (تو, Amir 2026-12-11), and a draft until Amir has read it.
 
 ## Matched Pair (#143): the session follows where the work landed
 

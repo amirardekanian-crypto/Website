@@ -372,7 +372,7 @@ the training Days and the name of the Cycles should be only in english like exer
 SCHEMA.md → *Programme texts in two languages* has the keys.
 - **The same text, not more.** One twin per English text, item for item (three paragraphs, three twins). When the
   English changes, the twin changes with it.
-- **Amir's Farsi** (COM-3, COM-1): formal شما since 2026-11-21 (Amir: *"from now on, formal voice"*), still warm, short
+- **Amir's Farsi** (COM-3, COM-1): casual spoken تو (Amir, 2026-12-11: *"the language i use is never formal"*), warm, short
   sentences, everyday words, no em-dash or semicolon.
   Persian digits in sentences (۷). Exercise names stay in English letters, as the app shows them. "effort" is شدت.
 - **A week note's numbers never change** (`rpeCap`, `setsDrop`, `rpeDrop`): the twin says the same number, and its

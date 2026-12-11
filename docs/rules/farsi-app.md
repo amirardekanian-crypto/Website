@@ -74,12 +74,11 @@ written from: [`scripts/i18n/BRIEF.md`](../../scripts/i18n/BRIEF.md).
   An engine change is the same with `i18n.js?v=`.
 - **New English in program.html gets its Farsi in the same run.** Pre-commit guard 31 (`scripts/i18n/check_new_words.js`)
   lists added texts with no Farsi words; it warns and never blocks, so read its list and add the words.
-- **New Farsi text is formal, شما** (Amir, 2026-11-21: *"from now on, formal voice"*, then *"Only new text"*). Every
-  Farsi an athlete reads that is written from 2026-11-21 on (the app's words, programme twins, Library items, the
-  Spine) uses شما (`می‌کنید`, `بزنید`, `ست‌هاتون`), still plain, short and warm. Text written before stays as it is:
-  nothing is rewritten for the voice. Where a line below says informal تو, this line wins for new text.
-  One exception: a new line that replaces one in a list written in تو keeps the list's تو (Amir, 2026-12-07, on the
-  achievement rules: *"khodemoni konesh, mesle baghiye list"*).
+- **New Farsi text is casual, spoken, تو** (Amir, 2026-12-11: *"the language i use is never formal"*; shown both, he
+  picked «لطفاً همین الان برو پیش فیزیوتراپ», «شونه‌هات» over «برید», «شانه‌هاتون»). Every Farsi an athlete reads that
+  is written from 2026-12-11 on (the app's words, programme twins, Library items, the Spine) talks to them as تو
+  (`می‌کنی`, `بزن`, `ست‌هات`), plain, short and warm. This replaces the formal شما rule of 2026-11-21. Text written
+  before stays as it is: nothing is rewritten for the voice (so 2026-11-21 to 2026-12-10 text is in شما).
 - **People's names are in Farsi on a Farsi phone** (Amir, 2026-11-21: *"in farsi version, people name should be in farsi as
   well"*). Never in the public word file: each athlete's Farsi name is `athlete.name_fa` {first, last} in their programme,
   and `get_names_fa()` (stage114) gives a signed-in athlete their own and their crew's, as each is drawn. The engine swaps

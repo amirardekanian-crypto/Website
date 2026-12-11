@@ -26,7 +26,7 @@ The plain account and the evidence: [`../../recovery/RECOVERY.md`](../../recover
 - **Information only** (REC-7, REC-2): nothing in this area changes a set, a rep, an RPE, a day or a load, and nothing is pushed or pays XP.
 - **The Last Word speaks only on the day the session was finished** (until 6 the next morning, `lastWordDay()`); on any other day the
   finished card is LIB-01's. One line per slot (tonight, tomorrow, the next hard day), at most one Library row and one article.
-- **The words**: plain and short (COM-3), English and Farsi (COM-1), formal Farsi, a draft until Amir has read it. Never a rest day, never
+- **The words**: plain and short (COM-3), English and Farsi (COM-1), casual spoken Farsi (تو), a draft until Amir has read it. Never a rest day, never
   cold water after a session, never stretching or breathing as repair: sleep, food and spacing do the recovering. The checker refuses
   the mechanical half.
 - **Matched Pair never offers a Care loading session** (Forearm Forge, Shoulder Brake, Iron Back, Quiet Knee, Steady Spine): they are
