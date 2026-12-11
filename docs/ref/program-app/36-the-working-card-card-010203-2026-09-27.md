@@ -99,6 +99,18 @@ The row's number still ticks at once and stops a running clock (`toggleCheckOnly
 (`holdClock()`; never *240*), ten minutes or more at 104 px (84 on a short phone, `.long`) so *30:00* fits the ring, and the small circle
 shows the same in a smaller size (`.mins`). A range (*30–45 s*) still gets no timer. At the time 89 timed warm-up rows of 24 athletes
 had none. `scripts/headless/timed-rows.js`.
+**The time is the button** (2026-12-11, Amir, direction A of the Timer board https://claude.ai/artifact/XpQEy6ZUTpNUFjNzEfX3TZ: *"A ... از نظر
+ظاهری از همش بهتره"*, on the condition that it stays optional and times both sides). Since 2026-12-04 the circle only ticks and a Timer button
+beside Rest started the clock; that button is gone. Wherever a time is written, the time itself is a grey pill with a play mark
+(`holdPillHTML()`, `holdPillTap()`): each set row's dose (that set's timer; a done set's is plain words), a warm-up row's line of numbers,
+Guided's one-set view (`.gs-hold`) and **a timed movement in a superset or circuit** (`holdItemTap()`), which had no timer at all. A movement's
+timer counts that movement only and **ticks nothing at 0**: the round's circle stays the athlete's. Its screen says the round
+(*Round 2 of 3 · 30 s each side*) and, under the ring, what comes next (`#holdNext`: *Then side 2*, *Then <next movement>*, *Then rest 1 min*).
+A timed card with a kg box (no Spine entry, a weighted plank) puts the pill in the reps column in short words (*30 s*, `.has-hold`).
+**The hold screen is in the rest timer's look** (same board, row 2, A): the card's white (dark at night), the name as the title, a 14 px
+ring in the exercise's kind colour (`--rk`), ink numbers, round pills, Finish black and Stop quiet. At 0 the ring shows a drawn tick for
+0.7 s before it closes (`holdDone()`), and a hold of ten seconds or more beeps 3-2-1 before its end. Still deferred: a bodyweight movement
+in a superset keeps its kg box (a circuit's boxes do not follow `kgWanted()` yet). `scripts/headless/timed-rows.js`.
 
 Guided copies the line of numbers and the pills under its name (`renderStep()`), because they live in the
 header now. Circuits got the same header (line of numbers, note dot) and lost their Rounds/Rest grid. A circuit's line says its

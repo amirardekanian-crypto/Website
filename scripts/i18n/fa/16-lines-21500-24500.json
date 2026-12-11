@@ -73,7 +73,7 @@
   "patterns": [
     [
       "Set (\\d+) of (\\d+) · (.+)",
-      "ست {n1} از {n2} · $3"
+      "ست {n1} از {n2} · {t3}"
     ],
     [
       "Set (\\d+): side 1 done\\. Tap to start side 2",

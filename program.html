@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=116"></script>
+<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=117"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -2250,8 +2250,7 @@
   body[data-dark] .step-ex-name { color: var(--ink); }
   /* .ex-detail only hides via .checklist-item.collapsed .ex-detail (an ancestor rule) — once
      relocated in here it is no longer that card's descendant, so it shows with no CSS of ours. */
-  .step-scroll .ex-rest-bottom .rest-btn { display: none; }   /* Guided rests itself — see stepAfterDone(); the Timer button stays, it is a choice */
-  .step-scroll .ex-rest-bottom:not(:has(.hold-start)) { display: none; }
+  .step-scroll .ex-rest-bottom { display: none; }   /* Guided rests itself — see stepAfterDone(); a timed set's timer is its pill in the set (.gs-hold, 2026-12-11) */
   .ex-set-row.step-current { background: var(--yellow-dim); border-radius: 10px; margin: 0 -8px; padding-left: 18px; padding-right: 18px; }
   /* The current row is PINNED (WK-01, 2026-09-27): in place when it is on screen, and held
      just above the footer (or under the top bar) when the card above it is long, so the
@@ -3834,6 +3833,17 @@
   :where(#day-view, .step-scroll, #ws-body) .ex-set-log.no-kg .ex-set-dose { display: block; padding: 0; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--ink);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   :where(#day-view, .step-scroll, #ws-body) .ex-set-log.no-kg.has-reps .ex-set-dose { display: none; }
+  /* a timed card with a kg box (a hold with no Spine entry, a weighted plank): the time's pill gets the reps column, in its short words ("30 s"), since
+     the timer is the time itself (holdPillHTML(), 2026-12-11) */
+  :where(#day-view, .step-scroll, #ws-body) .ex-set-log.has-hold:not(.no-kg) .ex-set-header, :where(#day-view, .step-scroll, #ws-body) .ex-set-log.has-hold:not(.no-kg) .ex-set-row {
+    grid-template-columns: var(--c-set) minmax(0, 1fr) minmax(0, 1fr) var(--c-tag) var(--c-tick); }
+  :where(#day-view, .step-scroll, #ws-body) .ex-set-log.has-hold .ex-set-dose { display: block; overflow: visible; }
+  /* a set not yet ticked has no effort tag, so its pill takes the tag's room too (at 390 px the time's column alone is about 100 px) */
+  :where(#day-view, .step-scroll, #ws-body) .ex-set-log.has-hold.no-kg .ex-set-row:not(.done) .ex-set-dose { grid-column: 2 / -2; grid-row: 1; }
+  :where(#day-view, .step-scroll, #ws-body) .ex-set-log.has-hold:not(.no-kg) .ex-set-row:not(.done) .ex-set-dose { grid-column: 3 / -2; grid-row: 1; }
+  :where(#day-view, .step-scroll, #ws-body) .hold-s { display: none; }
+  :where(#day-view, .step-scroll, #ws-body) .ex-set-log.has-hold:not(.no-kg) .hold-v { display: none; }
+  :where(#day-view, .step-scroll, #ws-body) .ex-set-log.has-hold:not(.no-kg) .hold-s { display: inline; white-space: nowrap; }
   :where(#day-view, .step-scroll, #ws-body) .ex-set-log.no-kg .ex-set-reps { text-align: left; padding: 0 14px; }
   :where(#day-view, .step-scroll, #ws-body) .ex-set-log.no-kg .ex-set-row.done .ex-set-reps { padding-left: 0; }
   /* the RPE tag after a tick: a 32 px chip in a 44 px button, green on target, clay over, steel blue under, dashed while waiting */
@@ -4475,36 +4485,63 @@
   .rest-mini .rm-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: rgba(255,255,255,.75); }
   .rest-mini .rm-open { flex: none; font: 600 var(--fs-label)/1 'Barlow', sans-serif; letter-spacing: 0; }
   .rest-mini .rm-open::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 8px; border: solid currentColor; border-width: 2px 2px 0 0; transform: translateY(1px) rotate(-45deg); }
-  /* The hold screen (holdGate()): the rest timer's band, a bigger ring and clock, the side it is on over the ring, the set under it. Over the
-     rest timer and Guided (z 101), under the note box and the sheets. */
+  /* The hold screen (holdGate()): over the rest timer and Guided (z 101), under the note box and the sheets. Full screen, read from the floor
+     (Amir, 2026-11-02). IN THE REST TIMER'S LOOK since 2026-12-11 (Amir, direction A of the Timer board): the card's white (dark at night),
+     the exercise's name as the title, a thick ring in the exercise's kind colour (--rk, set by holdGate()), ink numbers, round pills and one
+     black button. It drew itself from the old green band's .timer-* rules until then. */
   .hold-overlay { z-index: 101; }
-  .hold-overlay .timer-ring { width: 280px; height: 280px; margin: 8px 0 0; }
+  .hold-overlay .timer-ring { width: 280px; height: 280px; margin: 16px 0 0; }
   .hold-overlay .timer-display { font-size: 132px; letter-spacing: -3px; }   /* display: a hold's seconds, read from the floor */
-  .hold-overlay .timer-display.ready { color: var(--mint); }
   .hold-overlay .timer-display.long { font-size: 104px; }   /* display: ten minutes or more, "30:00" inside the ring */
-  .hold-phase { margin: auto 0 0; min-height: 1.2em; font: 900 var(--fs-head)/1.1 'Barlow Condensed', sans-serif; letter-spacing: 0; color: #fff; text-align: center; }
-  .hold-phase.go { color: var(--mint); }
-  .hold-set { margin: 14px 0 0; font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: rgba(255,255,255,.75); text-align: center; }
+  #holdOverlay { background: var(--row); }
+  #holdOverlay .timer-band { background: var(--row); color: var(--ink); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); }
+  #holdOverlay .timer-x { color: var(--ink); background: var(--sand); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  #holdOverlay .timer-x:focus-visible, #holdOverlay .timer-ctrl-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .hold-name { margin: auto 0 0; max-width: 100%; font: 700 var(--fs-title)/1.2 'Barlow', sans-serif; color: var(--ink); text-align: center; overflow-wrap: anywhere; }
+  .hold-phase { margin: 6px 0 0; min-height: 1.3em; font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; letter-spacing: 0; color: var(--grey); text-align: center; }
+  .hold-phase.go { color: var(--ink); }
+  #holdOverlay .timer-ring circle { stroke-width: 14; }
+  #holdOverlay .ring-bg { stroke: var(--sand); }
+  #holdOverlay .ring-progress { stroke: var(--rk, var(--k-str-f)); }
+  #holdOverlay .timer-display { color: var(--ink); font-variant-numeric: tabular-nums; }
+  #holdOverlay .timer-display.ready { color: var(--grey); }
+  /* at 0, a tick in the full ring for a moment (holdDone()), drawn, not typed */
+  #holdOverlay.done .timer-display { visibility: hidden; }
+  #holdOverlay.done .timer-inner::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 88px; border: solid var(--ink); border-width: 0 14px 14px 0;
+    transform: translate(-50%, -62%) rotate(45deg); }
+  .hold-set { margin: 14px 0 0; font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--grey); text-align: center; }
+  .hold-next { min-height: 1.3em; margin: 6px 0 0; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); text-align: center; }
   .hold-controls .timer-ctrl-btn[hidden] { display: none; }
   .hold-adjust { margin: 14px 0 0; }
-  /* the Timer button (holdStartTap()): the Rest button's look with a play mark in mint, beside it on a set card; outlined under the name on a warm-up row.
-     Not a .rest-btn on purpose: the app reads .rest-btn as "this card logs sets". */
-  :where(#day-view, .step-scroll, #ws-body) .hold-start { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 8px;
-    background: transparent; color: var(--green-ink); box-shadow: inset 0 0 0 1.5px var(--green-ink); cursor: pointer; white-space: nowrap;
-    font: 700 var(--fs-lead)/1 'Barlow Condensed', sans-serif; letter-spacing: 0; }
-  :where(#day-view, .step-scroll, #ws-body) .hold-start .hold-t { text-transform: none; }
-  :where(#day-view, .step-scroll, #ws-body) .hold-start .hold-ic { flex: none; width: 0; height: 0; border-style: solid; border-width: 6px 0 6px 9px; border-color: transparent transparent transparent var(--green-ink); }
-  :where(#day-view, .step-scroll, #ws-body) .item-body > .hold-start { margin: 10px 0 0; }
-  :where(#day-view, .step-scroll, #ws-body) .ex-rest-bottom .hold-start { padding: 0 14px; }
-  :where(#day-view, .step-scroll, #ws-body) .ex-rest-bottom .hold-start .hold-t { display: none; }   /* beside Rest, on a set card: the dose is on the rows above, and Note needs the room */
-  :where(#day-view, .step-scroll, #ws-body) .checklist-item.checked .hold-start { display: none; }
-  :where(#day-view, .step-scroll, #ws-body) .ex-rest-bottom { gap: 10px; }
-  .hold-adjust .timer-ctrl-btn { min-height: 48px; font-variant-numeric: tabular-nums; }   /* "− 0:30" and "+ 0:30": the step, in the clock's own words */
-  .hold-controls .timer-ctrl-btn.btn-reset { flex: 1 1 0; }
-  .hold-overlay.waiting .hold-controls .btn-start { min-height: 72px; font-size: var(--fs-title); }
+  #holdOverlay .timer-ctrl-btn { min-height: 52px; border-radius: 999px; color: var(--ink); background: var(--sand); box-shadow: none;
+    font: 600 var(--fs-body)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }   /* "− 0:30" and "+ 0:30": the step, in the clock's own words */
+  #holdOverlay .timer-ctrl-btn.btn-start { min-height: 56px; background: var(--act); color: var(--act-on); font-weight: 700; }
+  #holdOverlay .btn-start[data-sym="play"]::before { border-color: transparent transparent transparent currentColor; }
+  #holdOverlay .timer-ctrl-btn.btn-reset { flex: 0 1 auto; padding: 0 20px; background: none; text-decoration: underline; text-underline-offset: 3px; }   /* Stop: the quiet one */
+  #holdOverlay.done .hold-controls, #holdOverlay.done .hold-adjust { visibility: hidden; }
+  #holdOverlay.waiting .hold-controls #holdGoBtn { min-height: 72px; font-size: var(--fs-title); }   /* Start side 2: big, found without looking */
   .hold-overlay.waiting .hold-controls { flex-wrap: wrap; }
   .hold-overlay.waiting .hold-controls #holdGoBtn { flex: 1 1 100%; }   /* Start side 2 keeps the whole row; Finish and Stop sit under it */
   @media (max-height: 620px) { .hold-overlay .timer-ring { width: 220px; height: 220px; } .hold-overlay .timer-display { font-size: 104px; } .hold-overlay .timer-display.long { font-size: 84px; } }   /* display: a short phone */
+  /* THE TIME IS THE BUTTON (Amir, 2026-12-11, direction A of the Timer board; holdPillHTML()): a written time is a grey pill with a play mark, on a
+     set row, a warm-up row's line of numbers, a superset's movement and Guided's set. A done set's or a ticked row's is plain words again. */
+  :where(#day-view, .step-scroll, #ws-body) .hold-pill { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 40px; margin: 0; padding: 0 14px;
+    border: 0; border-radius: 999px; background: var(--sand); color: var(--ink); cursor: pointer; text-align: start; vertical-align: middle;
+    font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; letter-spacing: 0; -webkit-tap-highlight-color: transparent; }
+  :where(#day-view, .step-scroll, #ws-body) .hold-pill::before { content: ''; position: absolute; inset: -2px 0; }   /* 44 px to hit */
+  :where(#day-view, .step-scroll, #ws-body) .hold-pill { position: relative; }
+  :where(#day-view, .step-scroll, #ws-body) .hold-pill:active { transform: scale(0.97); }
+  :where(#day-view, .step-scroll, #ws-body) .hold-pill:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  :where(#day-view, .step-scroll, #ws-body) .hold-pl { flex: none; width: 0; height: 0; border-style: solid; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent currentColor; }
+  :where(#day-view, .step-scroll, #ws-body) .hold-v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :where(#day-view, .step-scroll, #ws-body) :is(.ex-set-row.done, .checklist-item.checked) .hold-pill { min-height: 0; padding: 0; background: none; pointer-events: none; font-weight: inherit; color: inherit; }
+  :where(#day-view, .step-scroll, #ws-body) :is(.ex-set-row.done, .checklist-item.checked) .hold-pl { display: none; }
+  :where(#day-view, .step-scroll, #ws-body) .ex-numline .hold-pill { margin: 4px 0 0; }   /* a warm-up row's line of numbers */
+  :where(#day-view, .step-scroll, #ws-body) .round-detail .hold-pill { margin: 4px 0 0; font-size: var(--fs-small); min-height: 36px; padding: 0 12px; }
+  :where(#day-view, .step-scroll, #ws-body) .round-detail .rd-eff { display: block; margin-top: 4px; }   /* a timed movement's effort, under its pill */
+  :where(#day-view, .step-scroll, #ws-body) .gs-hold { margin: 16px 0 0; }
+  :where(#day-view, .step-scroll, #ws-body) .gs-hold .hold-pill { min-height: 56px; padding: 0 22px; font-size: var(--fs-lead); }
+  :where(#day-view, .step-scroll, #ws-body) .ex-rest-bottom { gap: 10px; }
   .timer-sound:focus-visible, .timer-x:focus-visible, .timer-overlay .timer-ctrl-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .timer-sound svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .timer-sound .tsnd-off { display: none; }
@@ -8789,10 +8826,11 @@
 <div class="timer-overlay hold-overlay" id="holdOverlay" role="dialog" aria-modal="true" aria-label="Hold timer">
   <div class="timer-band">
     <div class="timer-top">
-      <span></span>
-      <div class="timer-eyebrow"><span class="timer-label">Hold</span> <span class="timer-exercise-name" id="holdName"></span></div>
+      <span></span><span></span>
       <div class="timer-tr"><button type="button" class="timer-x" id="holdXBtn" onclick="holdStopAll()" aria-label="Stop the hold. Nothing is ticked">✕</button></div>
     </div>
+    <!-- In the rest timer's look since 2026-12-11 (direction A of the Timer board): the exercise's name is the title, no label over it -->
+    <div class="hold-name" id="holdName"></div>
     <div class="hold-phase" id="holdPhase" aria-live="assertive"></div>
     <div class="timer-ring">
       <svg viewBox="0 0 220 220">
@@ -8802,6 +8840,7 @@
       <div class="timer-inner"><div class="timer-display" id="holdDisplay"></div></div>
     </div>
     <div class="hold-set" id="holdSet"></div>
+    <div class="hold-next" id="holdNext"></div>
     <!-- Make it shorter or longer (Amir, 2026-11-29): a timed exercise is a dose, and the athlete may want less or more today. This run only. -->
     <div class="timer-controls hold-adjust" id="holdAdjust">
       <button type="button" class="timer-ctrl-btn btn-add" id="holdLessBtn" onclick="holdAdjust(-1)" aria-label="Shorter">&minus;<span></span></button>
@@ -14421,8 +14460,11 @@ function renderExercise(ex, dayId, num, blockClass, blockTitle, blockRest) {
   // Open: the note in two lines, How to do it folded, the sets, Rest (no Last time box since 2026-10-12).
   const summary    = renderExSummary(rx);
   // A test card counts tries, not sets (step 12's side by side: the Yo-Yo card said "1 sets").
+  // A timed warm-up row ("March in Place · 2 min"): its time on the line of numbers is the timer's pill (the time is the button, 2026-12-11).
+  const _holdRow = !isStandard && rx.dose && rx.dose.kind === 'time' && parseDurationToSec(rx.dose.value);
   const numLine    = isStandard && ex.testId && testOf(ex.testId)
     ? renderNumLine(rx, restCell).replace(/<b>(\d+) sets?<\/b>/, (m, n) => '<b>' + (n === '1' ? '1 try' : n + ' tries') + '</b>')
+    : _holdRow ? renderNumLine(rx, restCell).replace(/<b>([^<]*)<\/b>/, (m, t) => holdPillHTML(t, true))
     : renderNumLine(rx, restCell);
   const noteHtml   = renderCoachNote(ex.note);
   const videoBlock = renderVideoBlock(_vid);
@@ -14450,12 +14492,12 @@ function renderExercise(ex, dayId, num, blockClass, blockTitle, blockRest) {
   const timerSec = restSec || 120;
   // A timed dose ("30 s / side", a warm-up row's "4 min"): its seconds, or nothing for "30-45 s" or a carry. Read by the Timer button and the card's data-hold.
   const holdSec = (rx.dose && rx.dose.kind === 'time') ? (parseDurationToSec(rx.dose.value) || '') : '';
-  // The timer is a choice, like the rest timer (Amir, 2026-12-04): a timed exercise carries a Timer button with its dose on it; the circle
-  // only ticks. A set card's sits beside Rest; a warm-up row's sits under its name.
-  const holdBtn = holdSec ? `<button type="button" class="hold-start" onclick="holdStartTap(event, this.closest('.checklist-item'), '${dayId}')" aria-label="Start the timer">`
-    + `<span class="hold-ic" aria-hidden="true"></span>Timer <span class="hold-t">${holdSec < 60 ? holdSec + ' s' : holdClock(holdSec)}</span></button>` : '';
+  // The timer is a choice, like the rest timer (Amir, 2026-12-04): the circle only ticks. THE TIME IS THE BUTTON (Amir, 2026-12-11, direction A
+  // of the Timer board: "A ... از نظر ظاهری از همش بهتره"): wherever a time is written, the time itself is a grey pill with a play mark
+  // (holdPillHTML(), holdPillTap()). A set card's is each set row's dose (paintSetLog()), a warm-up row's is its line of numbers, a superset's
+  // or circuit's is the movement's time (renderCircuit()). The Timer button beside Rest is gone.
   const restBottom = isStandard
-    ? `<div class="ex-rest-bottom">${holdBtn}<button class="rest-btn" data-rest="${timerSec}"${restTestAttr(ex)} onclick="openTimer(event)">${
+    ? `<div class="ex-rest-bottom"><button class="rest-btn" data-rest="${timerSec}"${restTestAttr(ex)} onclick="openTimer(event)">${
         restSec ? `Rest ${REST_IC} <span class="rest-t">${formatRestLabel(restSec)}</span>` : `Rest timer ${REST_IC}`}</button></div>`
     : '';
 
@@ -14495,7 +14537,6 @@ function renderExercise(ex, dayId, num, blockClass, blockTitle, blockRest) {
         ${altLine}
         ${setupHtml}
         ${summary}
-        ${isStandard ? '' : holdBtn}
       </div>
       <div class="ex-side">${isStandard ? '' : `<button type="button" class="row-tick" aria-label="Tick ${esc(ex.name)}" onclick="onCheckBoxTap(event, this.closest('.checklist-item'), '${dayId}')"></button>`}</div>
     </div>
@@ -14602,11 +14643,17 @@ function renderCircuit(ex, dayId, num, blockClass, blockTitle, blockRest) {
       howVid ? '<span class="round-how-play" aria-hidden="true">' + playMark(14, 14, 'M2 1L12 7L2 13Z') + '</span>' : ''}How to do it${
       howVid ? '<span class="round-how-v">\u00a0·\u00a0video</span>' : ''}<span class="round-how-n"></span><i aria-hidden="true">›</i></button>`;
     const fold = isPrep ? itemSteps + itemCues : itemCues + howTog + itemSteps;
-    return `<div class="round-row${isPrep ? ' prep' : ''}${isPrep && ownCues ? ' has-cues' : ''}${howVid ? ' has-vid' : ''}"${howVid ? ` data-vid="${esc(itemVid)}"` : ''}>
+    // A timed movement ("Side Plank · 30 s each side") has its timer too (Amir, 2026-12-11: in a superset or a circuit "ممکنه که تایمر نداشته
+    // باشن"): its time is the pill (holdPillTap() → holdItemTap()), its effort follows in .rd-eff, the one part rdTarget() rewrites.
+    const ir = rxOf(item), iHold = ir.dose && ir.dose.kind === 'time' ? (parseDurationToSec(ir.dose.value) || 0) : 0;
+    const detailHtml = iHold
+      ? holdPillHTML(doseText(ir.dose)) + (ir.rpe ? `<span class="rd-eff" data-en="Effort ${esc(ir.rpe)}/10">Effort ${esc(ir.rpe)}/10</span>` : '')
+      : esc(itemDose(item));
+    return `<div class="round-row${isPrep ? ' prep' : ''}${isPrep && ownCues ? ' has-cues' : ''}${howVid ? ' has-vid' : ''}"${howVid ? ` data-vid="${esc(itemVid)}"` : ''}${iHold ? ` data-hold="${iHold}"${ir.dose.side ? ' data-hold-side="1"' : ''} data-dose="${esc(doseText(ir.dose))}"` : ''}>
       <div class="round-row-main"${isPrep ? ` onclick="togglePrepCues(event, this.closest('.round-row'))"` : ''}>
         <span class="round-letter">${letter}</span>
         <span class="round-name">${esc(item.name)}</span>
-        <span class="round-detail" data-en="${esc(itemDose(item))}">${esc(itemDose(item))}</span>
+        <span class="round-detail" data-en="${esc(itemDose(item))}">${detailHtml}</span>
         ${logWeight ? `<span class="wt-field"><input class="round-wt" type="text" inputmode="decimal" placeholder="–" aria-label="Weight, ${esc(item.name)}" data-item="${i}"><button type="button" class="circ-unit" aria-haspopup="menu" aria-expanded="false" aria-label="Weight unit. Tap to choose">kg</button></span>` : ''}
         ${itemPlay}
         ${cueTog}
@@ -14669,7 +14716,7 @@ function renderCircuit(ex, dayId, num, blockClass, blockTitle, blockRest) {
     : isPrep ? ''
     : `<div class="ex-rest-bottom"><button class="rest-btn" data-rest="60" data-circuit="1" onclick="openTimer(event)">Rest timer ${REST_IC}</button></div>`;
 
-  return `<div class="checklist-item round-group collapsed ${blockClass}" data-day="${dayId}" data-rounds="${roundCount}"${rName !== 'round' ? ` data-round-name="${rName}"` : ''} data-log-weight="${logWeight ? '1' : '0'}" data-log-rpe="${logRPE ? '1' : '0'}">
+  return `<div class="checklist-item round-group collapsed ${blockClass}" data-day="${dayId}" data-rounds="${roundCount}"${rName !== 'round' ? ` data-round-name="${rName}"` : ''} data-log-weight="${logWeight ? '1' : '0'}" data-log-rpe="${logRPE ? '1' : '0'}"${circuitRestSec ? ` data-circ-rest="${circuitRestSec}"` : ''}>
     <div class="item-main" onclick="onExerciseRowTap(event, this.parentElement, '${dayId}')">
       <div class="check-box" role="button" tabindex="0" aria-label="Tick every round" onclick="onCheckBoxTap(event, this.closest('.checklist-item'), '${dayId}')" onkeydown="onCheckBoxKey(event, this.closest('.checklist-item'), '${dayId}')"></div>
       <div class="item-body">
@@ -15400,7 +15447,7 @@ const APP_GUIDE = [
   { icon: 'mindset', title: 'The readiness check',
     body: `<p>Before a session, a quick <strong>readiness check</strong> pops up: three questions (1–5) on sleep, energy and soreness. It takes about ten seconds.</p><p>Answer honestly. There are no right answers. On a lower day the app changes <strong>today's targets</strong>, never your programme: every effort 1 lower (never below 6), and on a really rough day the session is just the warm-up, your first power move and your first main lift, with the rest optional. Sore? Jumps and landings are halved, or skipped if it's bad. A line at the top of the session says what changed, and <strong>Train as written</strong> puts it all back. It also tells me how you're walking in, so I can adjust your <em>next</em> week. Skip it and I'm coaching with less information.</p>` },
   { icon: 'edit', key: 'logging', title: 'Logging your sets',
-    body: `<p>A closed exercise shows its numbers on one line, like <strong>4 × 6 · Effort 7/10 · Down 3 s · Rest 2 min 30 s</strong> (sets × reps, the effort target, how long the lowering takes, the rest), my pill when there's a grip or an intention, and a small orange dot when I've left you a <strong>Coach's Note</strong>. A black <strong>i</strong> after its name means I wrote you a reason for it.</p><p>Tap it to open it (tap its name again to close it): its numbers go big at the top, then my note, then <strong>How to do it</strong> (the video when there is one, what you need, the steps, then the cues), then Your history on an exercise you've done before, then your sets. Before you start, How to do it opens by itself the first time you meet an exercise. Once the session is running, an exercise opens on its sets and How to do it stays one tap away. The ▶ on it means there is a video. If the video won't play on your phone, tap <strong>Open in YouTube</strong> under it.</p><p>Every set is already written for you: the <strong>reps</strong> box shows the number I prescribed.</p><p>Put in the weight you used, then <strong>tap the circle</strong> when the set is done. A jump, a hold or a bodyweight move has no kg box. Once you've logged a weight on an exercise, it keeps one. That one tap means "done as written". On a hold, like a plank, the circle times it for you: tap it and the hold timer fills the screen, big enough to read from the floor. Get set during 3-2-1, then it counts down and ticks the set at 0. <strong>Stop</strong> or <strong>✕</strong> stops it. On a hold done each side, it waits after the first side: get set on the other side and tap <strong>Start side 2</strong>. Did fewer (or more)? Type what you actually did: it turns orange, and I see it.</p><p>The small <strong>kg</strong> at the top of the weight boxes, or inside each box on a superset, is the unit. Some machines show pounds, and some show no weight at all. Tap it and pick <strong>kg</strong>, <strong>lb</strong> or <strong>plates</strong>. For plates, count the stack and type that number. Pick it once on an exercise and it stays that way next time. Picked the wrong one? Tap <strong>Undo</strong> in the note that shows.</p><p>An empty weight box shows last time's weight in grey, under a small <em>LAST</em>. That is only a reminder: it is not saved until you type a number. A weight you type fills the empty sets below it, so one number in set 1 does the lot. If a weight is far above your numbers for that lift, the circle asks once first: tap it again to keep it.</p><p>Once a set is ticked, <strong>How hard?</strong> opens under it. Tap your RPE, 6 to 10. It folds into a small tag you can tap to change, and tapping the number you picked clears it. A superset or circuit asks once a round, with the same buttons.</p><p>When the last set has its effort, the card folds into one small line of what you did, even if an earlier set has none, and the next exercise opens. Tick the next set and a set you did not rate folds into a small tag that says How hard?: tap it to rate.</p><p>A <strong>warm-up</strong> is a short list: tap a movement for its steps and cues, ▶ plays its video (with <strong>Open in YouTube</strong> under the player if it won't play), and <strong>tap the circle</strong> on the right when it's done. A superset or circuit has <strong>a circle for each round</strong> under its movements: tick each round as you finish it. In a superset or circuit each movement's cues stay open, and <strong>How to do it</strong> under them shows its steps (and its video, when the line starts with ▶).</p><p>With <strong>One set at a time</strong> on, only the set you are on is big: the weight, the reps and your effort. Supersets and circuits come round by round.</p><p>Under the sets, <strong>Note</strong> sits on the left and <strong>Rest ⏱</strong> on the right. The <strong>Note</strong> is for today's session: I get it with this session only, and it stays in your history. Tap <strong>Your history</strong> on the open exercise to read it.</p>` },
+    body: `<p>A closed exercise shows its numbers on one line, like <strong>4 × 6 · Effort 7/10 · Down 3 s · Rest 2 min 30 s</strong> (sets × reps, the effort target, how long the lowering takes, the rest), my pill when there's a grip or an intention, and a small orange dot when I've left you a <strong>Coach's Note</strong>. A black <strong>i</strong> after its name means I wrote you a reason for it.</p><p>Tap it to open it (tap its name again to close it): its numbers go big at the top, then my note, then <strong>How to do it</strong> (the video when there is one, what you need, the steps, then the cues), then Your history on an exercise you've done before, then your sets. Before you start, How to do it opens by itself the first time you meet an exercise. Once the session is running, an exercise opens on its sets and How to do it stays one tap away. The ▶ on it means there is a video. If the video won't play on your phone, tap <strong>Open in YouTube</strong> under it.</p><p>Every set is already written for you: the <strong>reps</strong> box shows the number I prescribed.</p><p>Put in the weight you used, then <strong>tap the circle</strong> when the set is done. A jump, a hold or a bodyweight move has no kg box. Once you've logged a weight on an exercise, it keeps one. That one tap means "done as written". On a hold, like a plank, the time on each set is a grey button with ▶: tap it and the timer fills the screen, big enough to read from the floor. Get set during 3-2-1, then it counts down and ticks the set at 0. Don't want the timer? Just tap the circle. <strong>Stop</strong> or <strong>✕</strong> stops it. On a hold done each side, it waits after the first side: get set on the other side and tap <strong>Start side 2</strong>. Did fewer (or more)? Type what you actually did: it turns orange, and I see it.</p><p>The small <strong>kg</strong> at the top of the weight boxes, or inside each box on a superset, is the unit. Some machines show pounds, and some show no weight at all. Tap it and pick <strong>kg</strong>, <strong>lb</strong> or <strong>plates</strong>. For plates, count the stack and type that number. Pick it once on an exercise and it stays that way next time. Picked the wrong one? Tap <strong>Undo</strong> in the note that shows.</p><p>An empty weight box shows last time's weight in grey, under a small <em>LAST</em>. That is only a reminder: it is not saved until you type a number. A weight you type fills the empty sets below it, so one number in set 1 does the lot. If a weight is far above your numbers for that lift, the circle asks once first: tap it again to keep it.</p><p>Once a set is ticked, <strong>How hard?</strong> opens under it. Tap your RPE, 6 to 10. It folds into a small tag you can tap to change, and tapping the number you picked clears it. A superset or circuit asks once a round, with the same buttons.</p><p>When the last set has its effort, the card folds into one small line of what you did, even if an earlier set has none, and the next exercise opens. Tick the next set and a set you did not rate folds into a small tag that says How hard?: tap it to rate.</p><p>A <strong>warm-up</strong> is a short list: tap a movement for its steps and cues, ▶ plays its video (with <strong>Open in YouTube</strong> under the player if it won't play), and <strong>tap the circle</strong> on the right when it's done. A superset or circuit has <strong>a circle for each round</strong> under its movements: tick each round as you finish it. A movement with a time has the same grey ▶ button for its timer, and the round is still yours to tick. In a superset or circuit each movement's cues stay open, and <strong>How to do it</strong> under them shows its steps (and its video, when the line starts with ▶).</p><p>With <strong>One set at a time</strong> on, only the set you are on is big: the weight, the reps and your effort. Supersets and circuits come round by round.</p><p>Under the sets, <strong>Note</strong> sits on the left and <strong>Rest ⏱</strong> on the right. The <strong>Note</strong> is for today's session: I get it with this session only, and it stays in your history. Tap <strong>Your history</strong> on the open exercise to read it.</p>` },
   { icon: 'tracking', key: 'guided', title: 'One set at a time',
     body: `<p><strong>One set at a time</strong> takes you through the session with only the set you are on big: the weight, the reps and <strong>How hard?</strong>, from 6 to 10. The weight box starts empty, with last time beside it. Do the set, fill it in and tap <strong>Done · start rest</strong>. The rest opens as a half sheet that says what comes next. When it is over you move to the next set, or tap <strong>I'm ready</strong> to start early. <strong>‹ Prev</strong> goes back a set. The small <strong>i</strong> by the exercise&rsquo;s name in the top bar says what it is for. Supersets and circuits come round by round. It starts with your warm-up: tick each part as you do it, or tap <strong>Done ✓</strong> for all of it. <strong>Skip</strong> moves on, and I see it was skipped. In a week where my note sets a limit, it sits under the top bar and under the effort buttons while you rest, like <strong>Max effort 7</strong>.</p><p>At the end, <strong>Finish session ✓</strong> takes you to the card to rate the session and tap <strong>Done</strong>. <strong>✕</strong> closes it at any point, and everything you logged stays.</p><p>Before you start, it is a switch under <strong>Start</strong>. Once the clock is going, it's under <strong>⋯</strong>.</p>` },
   { icon: 'technique', title: 'The ⓘ: what an exercise is for',
@@ -29372,8 +29419,10 @@ function rdTarget(card, ex, drop, note) {
       if (!det) return;
       rdKeep(det);
       // From the English kept on the row (data-en): in Farsi the shown text is already translated, so the English is never in it.
-      const src = det.dataset.en != null ? det.dataset.en : det.textContent;
-      det.textContent = src.replace('Effort ' + ir + '/10', `Effort ${ir} → ${it} today`);
+      // A timed movement keeps its timer's pill: only its effort (.rd-eff) is rewritten.
+      const tgt = det.querySelector('.rd-eff') || det;
+      const src = tgt.dataset.en != null ? tgt.dataset.en : tgt.textContent;
+      tgt.textContent = src.replace('Effort ' + ir + '/10', `Effort ${ir} → ${it} today`);
     });
   }
 }
@@ -30911,8 +30960,10 @@ const HOLD_READY = 3;
 let _holdLock = null;
 // The hold screen's clock: seconds under a minute ("45"), minutes and seconds from one ("4:00"), never "240" (Amir, 2026-11-29).
 function holdClock(n) { return n >= 60 ? Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0') : String(n); }
-function holdGate(card, row, btn, idx, name, total, day) {
-  let sec = parseInt(card.dataset.hold, 10);
+// opt (a movement in a superset or circuit, holdItemTap(); 2026-12-11): { sec, sides, dose, prefix, next, nextName } and btn is the movement's pill. It
+// counts that movement only and ticks NOTHING at 0 (a round has other movements: its circle stays the athlete's tap), and draws nothing in btn.
+function holdGate(card, row, btn, idx, name, total, day, opt) {
+  let sec = opt ? opt.sec : parseInt(card.dataset.hold, 10);
   if (btn._now && btn._hold) holdStop(btn);                       // Guided's Done while it counts: the athlete said it is done, so the hold
                                                                   // stops first, or its own tick at 0 would untick the set again
   if (!sec || btn._now) return false;
@@ -30922,12 +30973,15 @@ function holdGate(card, row, btn, idx, name, total, day) {
     return true;
   }
   // row null: a timed warm-up row (onCheckBoxTap()), one circle and no set log; it is done when the card is ticked
-  const pre = row ? (loadSetLog(logNameOf(card), total, day)[idx] || {}) : { d: card.classList.contains('checked') };
+  const pre = opt ? {} : row ? (loadSetLog(logNameOf(card), total, day)[idx] || {}) : { d: card.classList.contains('checked') };
   if (pre.d) return false;                                        // already ticked: the circle unticks as it always did
   if (holdGate.run) holdStop(holdGate.run);
   restAudioPrime();                                               // inside the tap, so the beeps are allowed to play
   const quiet = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const sides = card.dataset.holdSide === '1';
+  const sides = opt ? !!opt.sides : card.dataset.holdSide === '1';
+  const face = !opt;                                              // a set's or a row's circle shows the count; a movement's pill does not
+  const doseWords = opt ? opt.dose : (card.dataset.dose || (row ? sec + ' s' : holdClock(sec)));
+  const prefix = opt ? (opt.prefix || '') : row ? `Set ${idx + 1} of ${total} · ` : '';
   const plan = sides
     ? [['ready', HOLD_READY, 1], ['hold', sec, 1], ['wait'], ['ready', HOLD_READY, 2], ['hold', sec, 2]]
     : [['ready', HOLD_READY, 0], ['hold', sec, 0]];
@@ -30947,20 +31001,24 @@ function holdGate(card, row, btn, idx, name, total, day) {
       plan[i][1] = Math.max(plan[i][1] + delta, elapsed + 1, 5);
     }
     sec = Math.max(sec + delta, 5);
-    document.getElementById('holdSet').textContent = (row ? `Set ${idx + 1} of ${total} · ` : '') + (sec < 60 ? sec + ' s' : holdClock(sec)) + (sides ? ' / side' : '');
+    document.getElementById('holdSet').textContent = prefix + (sec < 60 ? sec + ' s' : holdClock(sec)) + (sides ? ' / side' : '');
     disp.classList.toggle('long', sec >= 600);
     if (plan[phase][0] === 'wait') disp.textContent = holdClock(sec); else draw();
   };
   btn.classList.add('holding');
   btn.classList.toggle('quiet', quiet);
-  // the screen
+  // the screen (in the rest timer's look since 2026-12-11, direction A: the name is its title, the ring takes the exercise's kind colour)
   const ov = document.getElementById('holdOverlay'), disp = document.getElementById('holdDisplay'), ring = document.getElementById('holdRing');
   const ph = document.getElementById('holdPhase'), go = document.getElementById('holdGoBtn'), stop = document.getElementById('holdStopBtn');
+  const nx = document.getElementById('holdNext');
+  nx.dataset.k = '-';                                             // a new hold draws its own next line
   document.getElementById('holdName').textContent = name;
-  document.getElementById('holdSet').textContent = row ? `Set ${idx + 1} of ${total} · ${card.dataset.dose || sec + ' s'}` : (card.dataset.dose || holdClock(sec));
+  document.getElementById('holdSet').textContent = prefix + doseWords;
   const word = row ? 'Hold' : 'Go';                               // a march or a bike is not a hold: a warm-up row's screen says Go
-  const lab = ov.querySelector('.timer-label'); if (lab) lab.textContent = word;
   const who = row ? `Set ${idx + 1}` : name;
+  const kd = /\bk-(str|pow|cond|rec|hab)\b/.exec(card.className);
+  ov.style.setProperty('--rk', kd ? 'var(--k-' + kd[1] + '-f)' : '');
+  ov.classList.remove('done');
   disp.classList.toggle('long', sec >= 600);                     // "30:00" is wider than the ring at 132 px
   ov.classList.add('visible');
   holdWake(true);
@@ -30972,18 +31030,27 @@ function holdGate(card, row, btn, idx, name, total, day) {
     const sideOf = n => sides ? `Side ${n} of 2` : word;
     ph.textContent = kind === 'wait' ? 'Side 1 done' : kind === 'ready' ? 'Get ready' + (sides ? ' · side ' + side : '') : sideOf(side);
     ph.classList.toggle('go', kind === 'hold');
+    // under the ring, what comes after this: the other side, then (a movement in a superset) the next movement or the rest between rounds.
+    // One text node each, so its Farsi is one line (COM-18); the word list keeps the movement's name English ("Then (.+)").
+    const t = sides && side === 1 && kind !== 'wait' ? 'Then side 2'
+      : opt && opt.nextName ? 'Then ' + opt.nextName : (opt && opt.next) || '';
+    if (nx.dataset.k !== t) { nx.dataset.k = t; nx.textContent = t; }
   };
   const draw = () => {
     const [kind, len] = plan[phase];
     if (kind === 'wait') return 1;
     const left = Math.max(0, len - (Date.now() - t0) / 1000), n = Math.ceil(left);
-    btn.textContent = holdClock(n);                               // the small circle: 4:00 in a smaller size (.mins), then the last 59 seconds
-    btn.classList.toggle('mins', n >= 60);
+    if (face) {
+      btn.textContent = holdClock(n);                             // the small circle: 4:00 in a smaller size (.mins), then the last 59 seconds
+      btn.classList.toggle('mins', n >= 60);
+    }
     if (disp.textContent !== holdClock(n)) disp.textContent = holdClock(n);
     const frac = kind === 'hold' ? left / len : 0;
-    if (!quiet) btn.style.setProperty('--hold', frac.toFixed(3));
+    if (!quiet && face) btn.style.setProperty('--hold', frac.toFixed(3));
     ring.style.strokeDashoffset = String(quiet ? 0 : C * (1 - frac));
     if (kind === 'ready' && n !== lastN && n > 0) holdBeep(660, 0.08);   // 3, 2, 1
+    // and 3, 2, 1 at the end of a hold of ten seconds or more, so nobody has to watch the screen to know it is nearly over (2026-12-11)
+    if (kind === 'hold' && len >= 10 && n !== lastN && n > 0 && n <= 3 && lastN !== null) holdBeep(660, 0.08);
     lastN = n;
     return left;
   };
@@ -31000,7 +31067,7 @@ function holdGate(card, row, btn, idx, name, total, day) {
     label();
     if (kind === 'hold') holdBeep(990, 0.12);                     // go
     if (H.waiting) {
-      btn.textContent = ''; btn.style.removeProperty('--hold');
+      if (face) { btn.textContent = ''; btn.style.removeProperty('--hold'); }
       disp.textContent = holdClock(sec); ring.style.strokeDashoffset = '0';   // the next side's seconds, in a full ring, waiting
       try { go.focus({ preventScroll: true }); } catch (e) {}
     }
@@ -31012,8 +31079,9 @@ function holdGate(card, row, btn, idx, name, total, day) {
     if (H.waiting || draw() > 0) return;
     if (plan[phase][0] === 'hold') { restBeep(); if (navigator.vibrate) navigator.vibrate(220); }
     if (++phase >= plan.length) {
-      holdStop(btn);
-      btn._now = true; btn.click(); btn._now = false;             // the set ticks itself, by the very click a thumb makes
+      holdStop(btn, true);                                        // the screen stays a moment, to show its tick (holdDone())
+      if (face) { btn._now = true; btn.click(); btn._now = false; }   // the set ticks itself, by the very click a thumb makes; a movement ticks nothing
+      holdDone();
       return;
     }
     enter();
@@ -31021,36 +31089,88 @@ function holdGate(card, row, btn, idx, name, total, day) {
   enter();
   return true;
 }
-function holdStop(btn) {
+function holdStop(btn, keepOpen) {
   if (!btn || !btn._hold) return;
   const H = btn._hold;
   clearInterval(H.timer); btn._hold = null;
   if (holdGate.run === btn) holdGate.run = null;
-  btn.classList.remove('holding', 'quiet', 'waiting', 'readying', 'mins'); btn.style.removeProperty('--hold'); btn.textContent = '';
-  const ov = document.getElementById('holdOverlay');
-  if (ov) ov.classList.remove('visible', 'waiting');
-  holdWake(false);
+  btn.classList.remove('holding', 'quiet', 'waiting', 'readying', 'mins');
+  if (btn.classList.contains('hold-pill')) {                      // a movement's pill keeps its words, and gets its own name back
+    const v = btn.querySelector('.hold-v');
+    btn.setAttribute('aria-label', 'Start the timer · ' + (v ? v.textContent : ''));
+    if (!keepOpen) holdShut();
+    return;
+  }
+  btn.style.removeProperty('--hold'); btn.textContent = '';
+  if (!keepOpen) holdShut();
   const row = btn.closest('.ex-set-row');
   if (btn.classList.contains('row-tick')) {                       // a warm-up row's circle gets its own words back
     const card = btn.closest('.checklist-item'), nm = card && card.querySelector('.item-name');
     btn.setAttribute('aria-label', `Tick ${nm ? nm.textContent.trim() : ''}`);
   } else btn.setAttribute('aria-label', `Mark set ${row ? parseInt(row.dataset.setIdx, 10) + 1 : ''} done as written`);
 }
+function holdShut() {
+  const ov = document.getElementById('holdOverlay');
+  if (ov) ov.classList.remove('visible', 'waiting', 'done');
+  holdWake(false);
+}
+// At 0 the ring fills with a tick for a moment before the screen closes, so the athlete sees it was done (2026-12-11). A new hold started
+// in that moment takes the screen over (holdGate() takes .done off).
+function holdDone() {
+  const ov = document.getElementById('holdOverlay'), ring = document.getElementById('holdRing'), go = document.getElementById('holdGoBtn');
+  if (!ov) return;
+  ov.classList.remove('waiting');
+  ov.classList.add('done');
+  if (go) go.hidden = true;
+  if (ring) ring.style.strokeDashoffset = '0';
+  setTimeout(() => { if (!holdGate.run && ov.classList.contains('done')) holdShut(); }, 700);
+}
 // The hold screen's own buttons: ✕ / Stop / Back stop the hold that is running; Start side 2 starts the waiting side.
 function holdStopAll() {
   if (holdGate.run) holdStop(holdGate.run);
-  else { const ov = document.getElementById('holdOverlay'); if (ov) ov.classList.remove('visible', 'waiting'); holdWake(false); }
+  else holdShut();
 }
-// The Timer button (Amir, 2026-12-04): starts the clock on the next set that is not ticked, or on a warm-up row. The circle never starts it.
-function holdStartTap(ev, card, day) {
+// THE TIME IS THE BUTTON (Amir, 2026-12-11, direction A of the Timer board): a written time is a grey pill with a play mark, and a tap on it
+// starts the timer for THAT set, row or movement. Still a choice: the circle ticks at once, with no timer (2026-12-04). `raw`: the words are
+// already escaped (renderNumLine() made them).
+function holdPillHTML(words, raw, short) {
+  const w = raw ? words : esc(words);
+  return `<button type="button" class="hold-pill" onclick="holdPillTap(event, this)" aria-label="Start the timer · ${w}"><span class="hold-pl" aria-hidden="true"></span><span class="hold-v">${w}</span>${
+    short ? `<span class="hold-s" aria-hidden="true">${esc(short)}</span>` : ''}</button>`;
+}
+// "30 s", "4:00": a time in the hold screen's own words
+function holdSecWords(n) { n = parseInt(n, 10) || 0; return n < 60 ? n + ' s' : holdClock(n); }
+function holdPillTap(ev, el) {
   ev.stopPropagation();
-  card = card || (typeof STEP !== 'undefined' && STEP && STEP.homeCard);   // Guided: the detail (and this button) was moved out of its card
-  if (!card || card.classList.contains('checked')) return;
-  const name = card.querySelector('.item-name').textContent.trim(), rt = card.querySelector('.row-tick');
-  if (rt) { holdGate(card, null, rt, 0, name, 1, day); return; }
-  const rows = [...(cardDetail(card) || card).querySelectorAll('.ex-set-row')], row = rows.find(r => r.classList.contains('step-current') && !r.classList.contains('done')) || rows.find(r => !r.classList.contains('done'));   // Guided: the set it is on
-  if (!row) return;
+  if (el.closest('.round-row')) { holdItemTap(el); return; }
+  const card = el.closest('.checklist-item') || (typeof STEP !== 'undefined' && STEP && STEP.homeCard);   // Guided: the detail was moved out of its card
+  if (!card || !card.dataset.hold) return;
+  const day = card.dataset.day, name = card.querySelector('.item-name').textContent.trim(), rt = card.querySelector('.row-tick');
+  if (rt) { if (!card.classList.contains('checked')) holdGate(card, null, rt, 0, name, 1, day); return; }   // a warm-up row
+  const rows = [...(cardDetail(card) || card).querySelectorAll('.ex-set-row')];
+  // the pill on a set row times that set; Guided's big pill times the set Guided is on, else the next set not ticked
+  const row = el.closest('.ex-set-row') || rows.find(r => r.classList.contains('step-current') && !r.classList.contains('done')) || rows.find(r => !r.classList.contains('done'));
+  if (!row || row.classList.contains('done')) return;
   holdGate(card, row, row.querySelector('.ex-set-check'), parseInt(row.dataset.setIdx, 10) || 0, name, rows.length, day);
+}
+// A timed movement in a superset or circuit (2026-12-11): the round it is in is the first not ticked; under the ring, the next movement, or
+// the rest between rounds after the last one. Nothing is ticked at 0 (holdGate(), opt).
+function holdItemTap(el) {
+  const rr = el.closest('.round-row'), card = el.closest('.checklist-item') || (typeof STEP !== 'undefined' && STEP && STEP.homeCard);
+  if (!rr || !card) return;
+  const sec = parseInt(rr.dataset.hold, 10);
+  if (!sec) return;
+  if (el._hold) { holdGate(card, null, el, 0, '', 1, card.dataset.day, { sec }); return; }   // running: this tap stops it (or starts side 2)
+  const rowsAll = [...rr.parentElement.querySelectorAll('.round-row')], k = rowsAll.indexOf(rr);
+  const nm = r => { const n = r.querySelector('[data-name]'); return n ? n.dataset.name : ''; };   // the name as written (.round-name carries the ⓘ too)
+  const n = parseInt(card.dataset.rounds, 10) || 1, ticks = roundTicks(card), at = ticks.indexOf(false);
+  const rName = card.dataset.roundName || 'round';
+  const prefix = n > 1 && at >= 0 ? `${roundWord(rName, 1, true)} ${at + 1} of ${n} · ` : '';
+  const restSec = parseInt(card.dataset.circRest, 10) || 0;   // the rest written between rounds (renderCircuit()), never the timer's neutral minute
+  const lastRound = at < 0 || at >= n - 1;
+  const nextName = k < rowsAll.length - 1 ? nm(rowsAll[k + 1]) : '';
+  const next = !nextName && !lastRound && restSec ? 'Then rest ' + formatRestLabel(restSec) : '';
+  holdGate(card, null, el, 0, nm(rr), 1, card.dataset.day, { sec, sides: rr.dataset.holdSide === '1', dose: rr.dataset.dose || holdClock(sec), prefix, next, nextName });
 }
 // Finish: done early. The clock stops and the row or set ticks by the very click the timer makes at 0 (Amir, 2026-11-29). Stop ticks nothing.
 function holdFinishNow() {
@@ -31091,14 +31211,17 @@ function attachSetLog(card) {
   const planned = cardReps(card);
   const range   = planned ? '' : repRangeText(card);
   const repsCol = !!(planned || range);
-  wrap.className = 'ex-set-log' + (repsCol ? ' has-reps' : '');
+  // A timed card (data-hold): each set's time is its timer's pill (holdPillHTML()), shown beside a kg box too (has-hold), since a hold with no
+  // Spine entry, or a weighted plank, keeps its box and would otherwise have no time on the row to tap.
+  const hold = !repsCol && !!card.dataset.hold;
+  wrap.className = 'ex-set-log' + (repsCol ? ' has-reps' : '') + (hold ? ' has-hold' : '');
   wrap.addEventListener('click', e => e.stopPropagation());
 
   // No "Same as last" button above the table (removed 2026-09-27, Amir: "its a duplicate
   // of what can be seen in history"): each empty kg box shows last time's weight, and a
   // weight typed in set 1 fills the empty sets below it.
   // The unit button, the set table's header word over the weight boxes (2026-10-18; Name Tag, 2026-10-19): kg, lb or plates; a tap opens the three to pick from (openUnitMenu(), pickCardUnit()). Painted by paintSets().
-  let html = `<div class="ex-set-header"><div>Set</div><div><button type="button" class="ex-set-unit" aria-haspopup="menu" aria-expanded="false" aria-label="Weight unit. Tap to choose">kg</button></div>${repsCol ? '<div>Reps</div>' : ''}<div></div><div></div></div>`;
+  let html = `<div class="ex-set-header"><div>Set</div><div><button type="button" class="ex-set-unit" aria-haspopup="menu" aria-expanded="false" aria-label="Weight unit. Tap to choose">kg</button></div>${repsCol ? '<div>Reps</div>' : hold ? '<div></div>' : ''}<div></div><div></div></div>`;
   log.forEach((s, i) => {
     const rpeBtns = [6,7,8,9,10].map(n =>
       `<button class="rpe-btn${String(s.r) === String(n) ? ' selected' : ''}" data-rpe="${n}" type="button" aria-label="Effort ${n}">${n}</button>`
@@ -31107,7 +31230,7 @@ function attachSetLog(card) {
     // box would be, shown only when there is no kg box either (paintKgCol()).
     const repsBox = repsCol
       ? `<input class="ex-set-reps" type="text" inputmode="numeric" maxlength="3" placeholder="${planned || range}" value="${esc(s.n || '')}" aria-label="Reps done on set ${i+1}${planned ? ', if not ' + planned : ''}">`
-      : `<div class="ex-set-dose">${esc(card.dataset.dose || '')}</div>`;
+      : `<div class="ex-set-dose">${hold ? holdPillHTML(card.dataset.dose || holdSecWords(card.dataset.hold), false, holdSecWords(card.dataset.hold)) : esc(card.dataset.dose || '')}</div>`;
     html += `<div class="ex-set-row${s.d ? ' done' : ''}" data-set-idx="${i}">
       <div class="ex-set-num">${i+1}</div>
       <div class="ex-set-wbox"><input class="ex-set-weight" type="text" inputmode="decimal" placeholder="kg" value="${esc(splitW(s.w).num)}" aria-label="Weight on set ${i+1}"><span class="ex-set-wlast" aria-hidden="true">last</span></div>
@@ -33998,6 +34121,8 @@ function paintGuidedSet(item) {
       ${rIn ? `<label class="gs-box"><span class="gs-lab"><span>Reps</span></span>
         <input class="gs-in gs-reps" type="text" inputmode="numeric" autocomplete="off" value="${esc(rIn.value)}" placeholder="${esc(planned)}" aria-label="Reps on set ${item.setI + 1}"></label>` : ''}
     </div>` : '') +
+    // a timed set: its time is the timer's pill, big (the time is the button, 2026-12-11; it was the Timer button under the sets)
+    (!rIn && card.dataset.hold ? `<div class="gs-hold">${holdPillHTML(card.dataset.dose || holdSecWords(card.dataset.hold))}</div>` : '') +
     `<div class="gs-how">How hard?</div>
     <div class="gs-rpe" role="group" aria-label="How hard was it">${[6, 7, 8, 9, 10].map(v => `<button type="button" data-rpe="${v}" aria-pressed="${sel() === String(v)}" class="${sel() === String(v) ? 'on' : ''}">${v}</button>`).join('')}</div>`;
   const anchor = sc.querySelector('.step-ex-pills') || sc.querySelector('.step-ex-nums') || sc.firstChild;

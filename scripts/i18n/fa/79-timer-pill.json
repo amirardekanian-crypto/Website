@@ -1,0 +1,42 @@
+{
+  "area": "The time is the button (2026-12-11, Timer board direction A): the timer's pill on a set, a warm-up row and a superset's movement, and the hold screen's new lines (the round, what comes next). Informal تو.",
+  "exact": {
+    "Then side 2": "بعدش طرف دوم",
+    "when the set is done. A jump, a hold or a bodyweight move has no kg box. Once you've logged a weight on an exercise, it keeps one. That one tap means \"done as written\". On a hold, like a plank, the time on each set is a grey button with ▶: tap it and the timer fills the screen, big enough to read from the floor. Get set during 3-2-1, then it counts down and ticks the set at 0. Don't want the timer? Just tap the circle.": "وقتی ست تموم شد. پرش، نگه‌داشتن یا حرکت با وزن بدن کادر کیلو نداره. وقتی یه بار برای یه حرکت وزنه ثبت کنی، از اون به بعد داره. اون یه ضربه یعنی «طبق نوشته انجام شد». تو نگه‌داشتن، مثل پلانک، زمانِ هر ست یه دکمهٔ خاکستریه با علامت ▶: بزنش تا تایمر کل صفحه رو بگیره، اون‌قدر بزرگ که از روی زمین بخونیش. تو ۳-۲-۱ آماده شو، بعد شمارش معکوس شروع می‌شه و ست رو تو ۰ تیک می‌زنه. تایمر نمی‌خوای؟ فقط دایره رو بزن.",
+    "under its movements: tick each round as you finish it. A movement with a time has the same grey ▶ button for its timer, and the round is still yours to tick. In a superset or circuit each movement's cues stay open, and": "زیر حرکت‌هاش داره: هر راند رو که تموم کردی تیک بزن. حرکتی که زمان داره همون دکمهٔ خاکستری ▶ رو برای تایمرش داره، و تیک راند هنوز با خودته. تو سوپرست یا سیرکویت نکته‌های هر حرکت باز می‌مونه، و"
+  },
+  "patterns": [
+    [
+      "Start the timer · (.+)",
+      "تایمر رو شروع کن · {t1}"
+    ],
+    [
+      "Then rest (.+)",
+      "بعدش {t1} استراحت"
+    ],
+    [
+      "Round (\\d+) of (\\d+) · (.+)",
+      "راند {n1} از {n2} · {t3}"
+    ],
+    [
+      "Game (\\d+) of (\\d+) · (.+)",
+      "گیم {n1} از {n2} · {t3}"
+    ],
+    [
+      "Rally (\\d+) of (\\d+) · (.+)",
+      "رالی {n1} از {n2} · {t3}"
+    ],
+    [
+      "Point (\\d+) of (\\d+) · (.+)",
+      "امتیاز {n1} از {n2} · {t3}"
+    ],
+    [
+      "Lap (\\d+) of (\\d+) · (.+)",
+      "دور {n1} از {n2} · {t3}"
+    ],
+    [
+      "Then (.+)",
+      "بعدش $1"
+    ]
+  ]
+}

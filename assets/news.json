@@ -2,6 +2,30 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), free (optional: false keeps it out of the free version, for an entry about Career, the crew, the account or sending to Amir), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-11-timer",
+      "at": "2026-12-11T18:00:00Z",
+      "en": {
+        "title": "A new timer for timed exercises",
+        "items": [
+          "Tap the time on a timed exercise (the grey button with ▶) to start its timer. It's on every set, on warm-up rows, and now in supersets and circuits too.",
+          "The timer is your choice. Don't want it? Just tap the circle like before.",
+          "Done each side, like a side plank? It times side 1, then waits for you to tap Start side 2.",
+          "The timer screen looks like the rest timer now, and it beeps 3, 2, 1 before the end."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "تایمر جدید برای حرکت‌های زمانی",
+        "items": [
+          "روی زمانِ یه حرکت زمانی بزن (دکمهٔ خاکستری با ▶) تا تایمرش شروع بشه. روی هر ست هست، روی ردیف‌های گرم‌کردن، و حالا تو سوپرست و سیرکیت هم.",
+          "تایمر انتخاب خودته. نمی‌خوای؟ مثل قبل فقط دایره رو بزن.",
+          "حرکت دوطرفه داری، مثل ساید پلنک؟ طرف اول رو می‌شمره، بعد صبر می‌کنه تا خودت «شروع طرف ۲» رو بزنی.",
+          "صفحهٔ تایمر حالا شبیه تایمر استراحته، و قبل از تموم شدن ۳، ۲، ۱ بیپ می‌زنه."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-10-small-fixes",
       "at": "2026-12-10T23:50:00Z",
       "free": false,

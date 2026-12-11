@@ -820,7 +820,8 @@
 // v426: app files changed (2026-12-11): A second everyday lower-body picture (Amir, 2026-12-11: "make the new home lower body image"): days/lower-c-v1.webp, a woman (P13) at the top of a dumbbell hip thrust, upper back on a flat bench against her sofa, in her 
 // v427: app files changed (2026-12-11): dry
 // v428: app files changed (2026-12-11): Two fixes found while reviewing the roadmap screen (Amir, 2026-12-11: "remove the problems you found on the way").
-const CACHE = 'aap-v428';
+// v429: app files changed (2026-12-11): The time is the button: a timed exercise starts its timer from its own time, a grey pill with a play mark, on every set row, warm-up row, Guided's one-set view and now on a timed movement in a superset or circuit, which 
+const CACHE = 'aap-v429';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -868,7 +869,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=20',
-  '/assets/js/i18n-fa.js?v=116',
+  '/assets/js/i18n-fa.js?v=117',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

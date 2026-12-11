@@ -23,16 +23,17 @@ function holdProg() {
 }
 const open = (browser, o = {}) => H.openProgram(browser, Object.assign({ w: 390, h: 844, prog: holdProg(), hist: [], stub: { library: H.library() } }, o));
 async function openCard(p, name) {
-  await p.evaluate(`(() => { openDayView('1'); const c = ${H.card(name)}; if (c.classList.contains('collapsed')) toggleExpand(c); try { hideAaToast(); } catch (e) {} c.scrollIntoView({ block: 'center' }); })()`);
+  await p.evaluate(`(() => { openDayView('1'); const w = document.querySelector('#day-view .dv-warm'); if (w) toggleWarm(w, true); const c = ${H.card(name)}; if (c.classList.contains('collapsed')) toggleExpand(c); try { hideAaToast(); } catch (e) {} c.scrollIntoView({ block: 'center' }); })()`);
   await p.waitForTimeout(400);
 }
 const circle = (p, name, i = 0) => `${H.card(name)}.querySelectorAll('.ex-set-row')[${i}].querySelector('.ex-set-check')`;
 const state = (p, name, i = 0) => p.evaluate(`(() => { const b = ${circle(p, name, i)}; const r = b.closest('.ex-set-row'); return { holding: b.classList.contains('holding'), text: b.textContent, done: r.classList.contains('done'), hold: b.style.getPropertyValue('--hold'), label: b.getAttribute('aria-label') }; })()`);
 const clickCircle = async (p, name, i = 0) => { await p.evaluate(`${circle(p, name, i)}.scrollIntoView({ block: 'center' })`); await p.waitForTimeout(100);
   const h = await p.evaluateHandle(`${circle(p, name, i)}`); await h.asElement().click(); };
-// The Timer button starts the clock on the next set not ticked (holdStartTap(), 2026-12-04); the circle only ticks.
-const startTimer = async (p, name) => { await p.evaluate(`${H.card(name)}.querySelector('.hold-start').scrollIntoView({ block: 'center' })`); await p.waitForTimeout(100);
-  const h = await p.evaluateHandle(`${H.card(name)}.querySelector('.hold-start')`); await h.asElement().click(); };
+// The timer starts from the set's own time, its pill (the time is the button, 2026-12-11; a Timer button beside Rest from 2026-12-04); the circle only ticks.
+const pillOf = name => `[...${H.card(name)}.querySelectorAll('.ex-set-row')].find(r => !r.classList.contains('done')).querySelector('.hold-pill')`;
+const startTimer = async (p, name) => { await p.evaluate(`${pillOf(name)}.scrollIntoView({ block: 'center' })`); await p.waitForTimeout(100);
+  const h = await p.evaluateHandle(pillOf(name)); await h.asElement().click(); };
 const buzzes = p => p.evaluate(() => window.__buzz.slice());
 const screen = p => p.evaluate(() => { const o = document.getElementById('holdOverlay'), d = document.getElementById('holdDisplay'), r = d.getBoundingClientRect();
   return { open: o.classList.contains('visible'), waiting: o.classList.contains('waiting'), num: d.textContent, h: r.height, fs: parseFloat(getComputedStyle(d).fontSize),
@@ -72,7 +73,8 @@ async function spy(p) { await p.evaluate(() => { window.__buzz = []; navigator.v
     await p.waitForTimeout(5700);
     s = await state(p, FRONT);
     t.check('left alone, the hold ends by itself and the set ticks', !s.holding && s.done, JSON.stringify(s));
-    t.check('…and the hold screen closes by itself', !(await screen(p)).open);
+    // at 0 the ring shows a tick for a moment first (holdDone(), 2026-12-11)
+    t.check('…and the hold screen closes by itself', !!(await H.until(p, () => !document.getElementById('holdOverlay').classList.contains('visible'), 2000)));
     t.check('…with a buzz at 0', (await buzzes(p)).length >= 1, JSON.stringify(await buzzes(p)));
     const saved2 = await p.evaluate(n => loadSetLog(n, 2, '1').map(x => !!x.d).join(), FRONT);
     t.check('…and the tick is the real one, written to the set log', saved2 === 'true,false', saved2);
@@ -173,16 +175,16 @@ async function spy(p) { await p.evaluate(() => { window.__buzz = []; navigator.v
     const g = () => p.evaluate(() => { const r = document.querySelector('#step-scroll .ex-set-row.step-current') || document.querySelector('#step-scroll .ex-set-row'); const b = r.querySelector('.ex-set-check'); return { shown: !!b && b.getBoundingClientRect().width > 0, holding: b.classList.contains('holding'), text: b.textContent, done: r.classList.contains('done') }; });
     let s = await g();
     t.check('Guided shows the same circle on a hold', s.shown, JSON.stringify(s));
-    await p.evaluate(() => { document.querySelector('#step-scroll .hold-start').click(); });
+    await p.evaluate(() => { (document.querySelector('#step-scroll .gs-hold .hold-pill') || document.querySelector('#step-scroll .ex-set-row.step-current .hold-pill')).click(); });
     await p.waitForTimeout(300);
     s = await g();
-    t.check('Guided: the Timer button counts it (3-2-1 in it first), not ticked', s.holding && s.text === '3' && !s.done, JSON.stringify(s));
+    t.check('Guided: the time\'s pill counts it (3-2-1 in its circle first), not ticked', s.holding && s.text === '3' && !s.done, JSON.stringify(s));
     await p.waitForTimeout(5500);
     s = await g();
     t.check('Guided: at 0 the set ticks', !s.holding && s.done, JSON.stringify(s));
     await p.evaluate(n => { const i = STEP.seq.findIndex(x => x.name === n && x.setI === 1); STEP.pos = i; renderStep(); }, FRONT);
     await p.waitForTimeout(300);
-    await p.evaluate(() => { document.querySelector('#step-scroll .hold-start').click(); });
+    await p.evaluate(() => { (document.querySelector('#step-scroll .gs-hold .hold-pill') || document.querySelector('#step-scroll .ex-set-row.step-current .hold-pill')).click(); });
     await p.waitForTimeout(300);
     await p.evaluate(() => stepPrimary());
     await p.waitForTimeout(300);
