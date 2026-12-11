@@ -119,7 +119,7 @@ const COVER = `(() => {
     t.check('Records: the initials button overlaps no text', !ov.hidden && ov.hits.length === 0, JSON.stringify(ov));
     // the paper: rows with hairlines, no boxes
     const paper = await p.evaluate(() => {
-      const rows = [...document.querySelectorAll('#ceil-body .ceil-lift')], cs = rows.map(r => getComputedStyle(r));
+      const rows = [...document.querySelectorAll('#ceil-body .ceil-lift:not(.ceil-other)')], cs = rows.map(r => getComputedStyle(r));   // the record rows (Your other lifts is its own list, 2026-12-11)
       const q = s => { const e = document.querySelector('#ceil-body ' + s); return e ? getComputedStyle(e) : null; };
       return { n: rows.length, border: cs.map(c => c.borderTopWidth + '|' + c.borderBottomWidth + '|' + c.borderLeftWidth + '|' + c.borderTopColor), bg: cs.map(c => c.backgroundColor), minH: cs.map(c => Math.round(c.minHeight === 'auto' ? 0 : parseFloat(c.minHeight))),
         name: q('.ceil-lift-n') && [q('.ceil-lift-n').fontFamily.slice(0, 6), q('.ceil-lift-n').fontWeight, q('.ceil-lift-n').fontSize], mono: q('.ceil-lift-d') && [q('.ceil-lift-d').fontFamily.slice(0, 10), q('.ceil-lift-d').textTransform],
@@ -177,16 +177,38 @@ const COVER = `(() => {
     t.check('Records without a body weight: "Add your body weight" is a door row with the same sentence, and it goes to Body weight',
       !!ask && ask.label === 'Add your body weight' && /^Lifting 104 kg means one thing at 65 kg and something else at 95 kg\. What counts on court is how strong you are for your size\. Add your weight and it shows up here\.$/.test(ask.q) && ask.onclick === 'goWeight()' && ask.icon, JSON.stringify(ask));
     const order = await p.evaluate(() => [...document.querySelectorAll('#ceil-body > *')].map(e => e.className.split(' ').slice(0, 2).join('.')));
-    t.check('Records without a body weight: the order is the intro, the Add-your-weight door, + Log a max, Your lifts', order.join(' ') === 'ceil-intro hrow.ceil-ask hrow.ceil-door prog-sec ceil-list ceil-note ceil-help', order.join(' '));
+    t.check('Records without a body weight: the order is the intro, the Add-your-weight door, + Log a max, Your lifts, then Your other lifts (the lifts in the history with no estimate)', order.join(' ') === 'ceil-intro hrow.ceil-ask hrow.ceil-door prog-sec ceil-list ceil-note prog-sec ceil-list ceil-note ceil-help', order.join(' '));
     await shot(p, 'records-no-weight');
     await p.click('#ceil-body .ceil-ask'); await settle(p);
     t.check('...and a tap opens Body weight', (await active(p)) === 'screen-weight', await active(p));
     await ctx.close();
   }
 
+  // ── 3b. no record yet but lifts logged (Amir, 2026-12-11: "mixing records and history"): every lift in the history with no estimate
+  //       is listed under Your other lifts with its best set, a hold and a lift on the record are not, and a tap opens its History ──
+  {
+    const HIST3 = [1, 8].map(ago => ({ completed_on: H.past(ago), day: '1', readiness: 4, log: [
+      { ex: 'Barbell Back Squat', block: 'Strength', reps: 15, sets: [{ w: '60', n: ago === 1 ? 18 : 15, r: '8', d: true }, { w: '60', n: 15, r: '8', d: true }] },
+      { ex: 'Box Jump', block: 'Power', reps: 4, sets: [{ w: '', n: 4, r: '7', d: true }, { w: '', n: ago === 1 ? 5 : 4, r: '7', d: true }] },
+      { ex: 'Side Plank', block: 'Core', reps: '30s', sets: [{ w: '', n: 30, r: '6', d: true }] }] }));
+    const { ctx, p } = await H.openProgram(browser, { seed: {}, hist: HIST3 });
+    await p.evaluate("goTo('ceiling')"); await settle(p);
+    const o = await p.evaluate(() => ({ head: (document.querySelector('#ceil-body .ceil-empty strong') || {}).textContent,
+      sec: [...document.querySelectorAll('#ceil-body .prog-sec')].map(e => e.textContent),
+      rows: [...document.querySelectorAll('#ceil-body .ceil-other')].map(r => [r.querySelector('.ceil-lift-n').textContent, r.querySelector('.ceil-lift-d').textContent.replace(/\s+/g, ' ').trim(), r.querySelector('.ceil-lift-v').textContent + ' ' + r.querySelector('.ceil-lift-u').textContent]) }));
+    t.check('Records with no record but lifts logged: the heading says there is no estimated max yet, and Your other lifts lists them', o.head === 'No estimated max yet.' && o.sec.includes('Your other lifts'), JSON.stringify(o));
+    t.check('...each with its best set (sets of 15 to 18 reps give no estimate; a jump counts its reps), newest first; never the hold',
+      JSON.stringify(o.rows.map(r => r[0]).sort()) === JSON.stringify(['Barbell Back Squat', 'Box Jump']) && o.rows.some(r => /^Best set 60 kg × 18 · Logged yesterday$/.test(r[1]) && r[2] === '60 kg') && o.rows.some(r => /^Best set 5 reps · /.test(r[1]) && r[2] === '5 reps'), JSON.stringify(o.rows));
+    await p.locator('#ceil-body .ceil-other', { hasText: 'Barbell Back Squat' }).click(); await settle(p);
+    const hs = await p.evaluate(() => ({ open: document.getElementById('hist-overlay').classList.contains('visible'), k: (document.querySelector('.hs-str-k') || {}).textContent, big: (document.querySelector('.hs-big') || {}).textContent, screen: document.querySelector('.screen.active').id }));
+    t.check('...and a tap opens its History over the list, led by Your best set', hs.open && hs.k === 'Your best set' && hs.big === '60 kg × 18' && hs.screen === 'screen-ceiling', JSON.stringify(hs));
+    t.check('no page errors (Your other lifts)', p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
   // ── 3. nothing recorded yet: the numbered steps, the sentence, the door, How this works closed ──
   {
-    const { ctx, p } = await H.openProgram(browser, { seed: {} });
+    const { ctx, p } = await H.openProgram(browser, { seed: {}, hist: [] });   // no sessions either: with sessions, Your other lifts shows (section 3b)
     await p.evaluate("goTo('ceiling')"); await settle(p);
     const e = await p.evaluate(() => ({ cover: (() => { const h = document.querySelector('#screen-ceiling .ceil-head'); return { board: h.querySelector('.ceil-board').hidden, line: h.querySelector('.ceil-line').hidden, kick: h.querySelector('.ceil-kick').textContent }; })(),
       steps: [...document.querySelectorAll('#ceil-body .ceil-steps li')].map(li => [li.textContent.replace(/\s+/g, ' ').trim(), getComputedStyle(li, '::before').content, getComputedStyle(li, '::before').color, getComputedStyle(li, '::before').fontFamily.slice(0, 10)]),

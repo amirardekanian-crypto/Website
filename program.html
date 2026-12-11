@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=118"></script>
+<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=119"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -25641,9 +25641,10 @@ function renderCeiling() {
   const addBtn = ceilDoor('openCeilingAdd()');
 
   if (!lifts.length) {
+    const others = otherLiftsHtml();   // lifts with sessions but no estimate: the list is not empty, only the estimates are
     body.innerHTML = intro + dueHtml() + `
       <div class="ceil-empty">
-        <p><strong>Nothing here yet.</strong></p>
+        <p><strong>${others ? 'No estimated max yet.' : 'Nothing here yet.'}</strong></p>
         <p>Here is how to get your first one:</p>
         <ol class="ceil-steps">
           <li>Open any exercise in today's session.</li>
@@ -25655,7 +25656,7 @@ function renderCeiling() {
         just tested a lift, or lifted somewhere the app was not open.</p>`
         : `<p class="ceil-after-steps">Your number lands here. Go heavy and stop close to your limit
         and it will be a good one.</p>`}
-      </div>` + addBtn + assistedHtml() + ceilingHelpHtml();
+      </div>` + addBtn + others + assistedHtml() + ceilingHelpHtml();
     return;
   }
 
@@ -25703,6 +25704,7 @@ function renderCeiling() {
     + `<div class="prog-sec">Your lifts</div><div class="ceil-list">${rows}</div>`
     + `<p class="ceil-note">Tap any lift to see how it has moved.<br>
         Worked out from your sets, or entered after a test.</p>`
+    + otherLiftsHtml()
     + assistedHtml()
     + ceilingHelpHtml();
 }
@@ -25760,6 +25762,51 @@ function assistedHtml() {
       </button>`;
   }).join('');
   return `<div class="prog-sec">Assisted lifts</div><div class="ceil-list">${rows}</div><p class="ceil-note">The weight on these is help, so less is better. Your best is the least help you have used.</p>`;
+}
+
+// Every other lift they have done (Amir, 2026-12-11: "yes, build it thats what i meant by mixing records and history"): each
+// exercise in the history that has no estimated max (sets past 10 effective reps, no effort rated, a lift that files none), with its
+// best set as its History counts it (histStrength(): the heaviest, then the most reps) and when it was last done. A tap opens its
+// History, so every exercise they have logged is one tap from Progress. Left out: a lift on the record above, an assisted lift (its
+// own section), a circuit, a test card and a hold (time, not reps). A warm-up logs no sets, so it is never here.
+let _otherNames = [];
+function otherLifts() {
+  const onRecord = {};
+  ceilingLifts().forEach(l => { onRecord[histNorm(l.lift)] = 1; });
+  const names = {};
+  (HIST || []).forEach(s => (s.entries || []).forEach(e => {
+    if (!e || e.circuit || isPureDuration(String(e.reps || ''))) return;
+    const nm = String(HIST_ALIAS[e.ex] || e.ex || '').trim(), k = histNorm(nm);
+    if (!nm || names[k] || onRecord[k] || assistedLift(nm) || testNameOf(nm)) return;
+    names[k] = nm;
+  }));
+  const out = [];
+  Object.keys(names).forEach(k => {
+    const name = names[k], S = histSeries(name);
+    if (!S.pts.length) return;
+    const R = histStrength(name, S);
+    if (R.est || !R.best) return;
+    out.push({ name: name, u: S.lu, best: R.best, last: S.pts[S.pts.length - 1].date });
+  });
+  return out.sort((a, b) => (a.last < b.last ? 1 : a.last > b.last ? -1 : 0));
+}
+function otherLiftsHtml() {
+  const lifts = otherLifts();
+  _otherNames = lifts.map(l => l.name);
+  if (!lifts.length) return '';
+  const rows = lifts.map((l, i) => {
+    const b = l.best, w = !!l.u && b.w > 0;
+    const set = w ? `${histNum(b.w)} ${unitWord(l.u, b.w)} × ${b.n}` : `${b.n} reps`;
+    return `
+      <button type="button" class="ceil-lift ceil-other" onclick="openHistorySheet(_otherNames[${i}])">
+        <span class="ceil-lift-m">
+          <span class="ceil-lift-n">${esc(l.name)}</span>
+          <span class="ceil-lift-d"><span>Best set ${esc(set)}</span> · <span>${esc(agoLabel(daysSince(l.last)))}</span></span>
+        </span>
+        <span class="ceil-lift-vv"><span class="ceil-lift-v">${w ? histNum(b.w) : b.n}</span><span class="ceil-lift-u">${w ? unitWord(l.u, b.w) : 'reps'}</span></span>
+      </button>`;
+  }).join('');
+  return `<div class="prog-sec">Your other lifts</div><div class="ceil-list">${rows}</div><p class="ceil-note">These have no estimated max, so their record is your best set. Tap one for its history.</p>`;
 }
 
 // "Logged 3 days ago" / "Logged 5 weeks ago". Weeks past a fortnight, because

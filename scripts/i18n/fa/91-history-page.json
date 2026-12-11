@@ -22,7 +22,10 @@
     "Top weight, kg": "سنگین‌ترین وزنهٔ هر جلسه، کیلو",
     "Top weight, lb": "سنگین‌ترین وزنهٔ هر جلسه، پوند",
     "For the whole story, open the exercise and tap": "برای همهٔ ماجرا، حرکت رو باز کن و بزن روی",
-    ", right under How to do it. At the top is your strength: your estimated max, worked out from your sets with no max test, and the records you set. Under it is what you lifted: your top weight each session as a line, and every set as a bar, as tall as its reps and coloured by how hard it was. Every session is listed under that, with your efforts and notes.": "، درست زیر «چطور انجامش بدی». بالاش قدرتته: حداکثر تخمینیت، که بدون تست حداکثر از ست‌هات حساب می‌شه، با رکوردهایی که زدی. زیرش «چی زدی»‌ه: سنگین‌ترین وزنهٔ هر جلسه یه خطه، و هر ست یه ستون که قدش تعداد تکرارشه و رنگش می‌گه چقدر سخت بود. زیر اون همهٔ جلسه‌هات هست، با شدت‌ها و یادداشت‌هات."
+    ", right under How to do it. At the top is your strength: your estimated max, worked out from your sets with no max test, and the records you set. Under it is what you lifted: your top weight each session as a line, and every set as a bar, as tall as its reps and coloured by how hard it was. Every session is listed under that, with your efforts and notes.": "، درست زیر «چطور انجامش بدی». بالاش قدرتته: حداکثر تخمینیت، که بدون تست حداکثر از ست‌هات حساب می‌شه، با رکوردهایی که زدی. زیرش «چی زدی»‌ه: سنگین‌ترین وزنهٔ هر جلسه یه خطه، و هر ست یه ستون که قدش تعداد تکرارشه و رنگش می‌گه چقدر سخت بود. زیر اون همهٔ جلسه‌هات هست، با شدت‌ها و یادداشت‌هات.",
+    "Your other lifts": "حرکت‌های دیگه‌ت",
+    "These have no estimated max, so their record is your best set. Tap one for its history.": "این حرکت‌ها حداکثر تخمینی ندارن، پس رکوردشون بهترین ستته. یکی رو بزن تا سابقه‌ش رو ببینی.",
+    "No estimated max yet.": "هنوز حداکثر تخمینی نداری."
   },
   "patterns": [
     [
@@ -72,6 +75,22 @@
     [
       "([\\d.]+) kg · (\\d+) sets?",
       "{n1} کیلو · {n2} ست"
+    ],
+    [
+      "Best set ([\\d.]+) kg × (\\d+)",
+      "بهترین ست {n1} کیلو × {n2}"
+    ],
+    [
+      "Best set ([\\d.]+) lb × (\\d+)",
+      "بهترین ست {n1} پوند × {n2}"
+    ],
+    [
+      "Best set ([\\d.]+) plates? × (\\d+)",
+      "بهترین ست {n1} پلیت × {n2}"
+    ],
+    [
+      "Best set (\\d+) reps",
+      "بهترین ست {n1} تکرار"
     ]
   ],
   "split": [],

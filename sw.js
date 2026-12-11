@@ -824,7 +824,8 @@
 // v430: app files changed (2026-12-11): A superset's kg boxes follow the work (Amir, 2026-12-11: "Yes", to the Timer board's "a bodyweight move in a superset loses its kg box").
 // v431: app files changed (2026-12-11): History and Personal Records on one page for a lift (Amir, 2026-12-11: "آره، بسازش", to the board page Strength + what you lifted; his reason: not every athlete adds reps, some add weight or make the same set easier, and
 // v432: app files changed (2026-12-11): Fixes found while building the one-page History (Amir, 2026-12-11: "fix those other things you found along the way").
-const CACHE = 'aap-v432';
+// v433: app files changed (2026-12-11): Personal records lists every lift you have done (Amir, 2026-12-11: "yes, build it thats what i meant by mixing records and history").
+const CACHE = 'aap-v433';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -872,7 +873,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=21',
-  '/assets/js/i18n-fa.js?v=118',
+  '/assets/js/i18n-fa.js?v=119',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

@@ -55,7 +55,7 @@ day, across cycles via `matchRenamed()`), and **History ›** opens the History 
     *Tested*, `histOwnMaxes()`).
   - **Log a max** (`#hs-add`, the Records form for this lift) and **Open in Personal Records** (`#hs-rec`, the lift's entries,
     where one is deleted or shared). Personal Records' list opens a lift with sessions here (`renderCeilingLiftAt()`); a lift
-    with only typed-in maxes still opens its entries.
+    with only typed-in maxes still opens its entries. Its *Your other lifts* rows (every logged lift with no estimate) open here too.
 - **`<id>_histcache` is a cache and never syncs** (`_snapshot()` skips it; written with
   `_lsRawSet` so it never stamps `lastEditAt`). The source is `get_my_history()`, stage30; since stage60 it leaves out a session the coach hid, so the next
   online open drops it from Last time and the Records.
