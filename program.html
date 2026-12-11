@@ -2918,7 +2918,8 @@
      a hairline between (the date and RPEs in Space Mono, the set line in Barlow bold, the note in italic grey), Personal Records as a door row. */
   .hs-sum { margin: 18px 0 0; font: 600 var(--fs-lead)/1.35 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
   .hs-lbl { margin: 18px 0 2px; font: 500 var(--fs-label)/1.3 'Barlow', sans-serif; letter-spacing: 0; color: var(--grey); }
-  .hs-chart { display: block; width: 100%; height: auto; margin: 0 0 4px; overflow: visible; }
+  .hs-chart { display: block; width: 100%; height: auto; margin: 0 0 4px; overflow: visible; direction: ltr; }   /* drawn left to right in Farsi too: a right-to-left page pushed "Effort, each set" and "target" off the edges (2026-12-11) */
+  .hs-chart text { unicode-bidi: plaintext; }   /* each label reads in its own direction: a Farsi date stays "۱۸ آذر", never month first */
   .hs-base { stroke: var(--hair); stroke-width: 1; }
   .hs-area { fill: var(--green-ink); fill-opacity: .07; }
   .hs-line { fill: none; stroke: var(--green-ink); stroke-width: 2.2; stroke-linecap: round; }
@@ -2944,6 +2945,7 @@
   .hs-d { font: 500 var(--fs-label)/1.4 'Barlow', sans-serif; letter-spacing: 0; color: var(--grey); }
   .hs-v { font: 700 var(--fs-lead)/1.3 'Barlow', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
   .hs-n { font: italic 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--grey); white-space: pre-line; }
+  .hs-n.note-fa, .lt-note.note-fa { font-style: normal; font-family: 'Barlow', 'Vazirmatn', sans-serif; }   /* a Persian note: upright, its own direction (noteQuoteHtml) */
   .hs-actions { display: grid; gap: 10px; margin-top: 22px; }
 
   /* 7. Why your plan looks like this, and a Quality: the groups as green section titles (the reason's kind in green, the count in mono at the right),
@@ -34587,7 +34589,7 @@ function paintLastTime(card) {
         <button type="button" class="lt-hist">History ›</button></div>
       <div class="lt-big">${parts.length ? parts.join(' · ') : esc(e.gear || '')}</div>
       ${low ? `<div class="lt-rpe"><span class="lt-low">low-readiness day</span></div>` : ''}
-      ${e.note ? `<div class="lt-note">“<bdi>${esc(e.note)}</bdi>”</div>` : ''}`;
+      ${e.note && String(e.note).trim() ? noteQuoteHtml(e.note, 'div', 'lt-note') : ''}`;
     strip.querySelector('.lt-hist').addEventListener('click', ev => { ev.stopPropagation(); openHistorySheet(card); });
     place(strip);
     return;
@@ -34745,18 +34747,21 @@ function histChart(S, target, label, maxes) {
   const x = i => n === 1 ? W / 2 : padL + i * step, X = i => x(i).toFixed(1);
   const y = v => top + (1 - (v - lo) / (hi - lo)) * (plotH - 10);
   // Which marks carry their date, their number and their small word ("low day", "your max"): each only where it fits, the newest
-  // first, then their maxes, then the rest from the newest back, so no two ever touch. Widths are estimates in the graph's units:
-  // Space Mono at --fs-label is about 7.3 a character, a number in Barlow Condensed about 8.
-  const order = [...new Set([n - 1].concat(slots.map((sl, i) => i).filter(i => slots[i].m), slots.map((sl, i) => n - 1 - i)))];
-  const fits = (cands, text, cw) => {
+  // first, then their maxes, then the first (the sentence above names its date; 2026-12-11), then the rest from the newest back,
+  // so no two ever touch. Widths are estimates in the graph's units: Space Mono at --fs-label is about 7.3 a character, a number in
+  // Barlow Condensed about 8.
+  const order = [...new Set([n - 1].concat(slots.map((sl, i) => i).filter(i => slots[i].m), [0], slots.map((sl, i) => n - 1 - i)))];
+  // `gap` is the clear space between two labels. A date has a space inside it ("2 Dec"), so two dates keep two characters apart
+  // (2026-12-11, Amir's screenshot: "2 Dec 9 Dec" one space apart read as one label); a number or a small word keeps 4.
+  const fits = (cands, text, cw, gap = 4) => {
     const taken = [], ok = slots.map(() => false);
     cands.forEach(i => {
-      const w = text(i).length * cw, a = x(i) - w / 2 - 2, b = x(i) + w / 2 + 2;
+      const w = text(i).length * cw, a = x(i) - w / 2 - gap / 2, b = x(i) + w / 2 + gap / 2;
       if (!taken.some(([p, q]) => a < q && b > p)) { taken.push([a, b]); ok[i] = true; }
     });
     return ok;
   };
-  const said = fits(order, i => histDayMon(slots[i].d), 7.3);
+  const said = fits(order, i => histDayMon(slots[i].d), 7.3, 2 * 7.3);
   const valOf = i => (slots[i].m ? histNum(Number(slots[i].m.w)) : slots[i].s.v == null ? '' : histNum(slots[i].s.v));
   const num = fits(order.filter(i => valOf(i)), valOf, 8);
   const tagOf = i => (slots[i].m ? 'your max' : slots[i].s.low ? 'low day' : '');
@@ -34818,6 +34823,16 @@ function histChart(S, target, label, maxes) {
   }
   return `<svg class="hs-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}: from ${histNum(S.first.v)} to ${histNum(S.now.v)}">${g}</svg>`;
 }
+// A note shown back in quotes (the History list, a circuit's last time; 2026-12-11, from Amir's screenshot): trimmed, so the Enter an
+// athlete types at the end no longer drops the closing quote onto a line of its own (the box keeps line breaks, pre-line). A note
+// that starts in Persian is its own right-to-left line in Persian quotes « », upright (a slanted Persian is not italics); any other
+// keeps “ ” and its italics. Its words stay in a <bdi> either way.
+function noteQuoteHtml(note, tag, cls) {
+  const t = String(note).trim();
+  return /^[^A-Za-z]*?[؀-ۿﭐ-﷿ﹰ-﻿]/.test(t)
+    ? `<${tag} class="${cls} note-fa" dir="rtl">«<bdi>${esc(t)}</bdi>»</${tag}>`
+    : `<${tag} class="${cls}">“<bdi>${esc(t)}</bdi>”</${tag}>`;
+}
 // One session in the History sheet's list: the date and each set's effort against the card as written, the sets, the note.
 function histRowHtml(h, target) {
   const e = h.entry, dl = histDateLabel(h.date);
@@ -34830,7 +34845,7 @@ function histRowHtml(h, target) {
   const rd = h.ready, low = !!(rd && (rd.level === 'amber' || rd.level === 'red') && !rd.asWritten);
   return `<div class="hs-row"><span class="hs-d">${esc(dl.when)}${rs ? ' · Effort ' + rs : ''}${low ? ' · low day' : ''}</span>
     <span class="hs-v">${esc(txt)}</span>
-    ${e.note ? `<span class="hs-n">“<bdi>${esc(e.note)}</bdi>”</span>` : ''}</div>`;
+    ${e.note && String(e.note).trim() ? noteQuoteHtml(e.note, 'span', 'hs-n') : ''}</div>`;
 }
 // A max they logged, in the list by its date: "Sat 8 Nov · Your max · Effort 9" over "85 kg × 3". Its effort is not set against the
 // card's target (a max is not a training set), so it is never clay.
