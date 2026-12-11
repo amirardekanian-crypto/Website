@@ -555,7 +555,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const d1 = await p.evaluate(() => {
       const shown = id => { const e = document.getElementById(id); return !!e && !e.hidden && getComputedStyle(e).display !== 'none'; };
       return { line: (document.querySelector('#dayone-wrap .day1') || {}).textContent || null,
-        numbers: !!document.getElementById('fw-run').textContent || !!document.querySelector('#sb-wrap .sb-card'), card: !!document.querySelector('#goal-wrap .cy-s'), records: shown('ceiling-row-wrap'),
+        numbers: !!document.querySelector('#sb-wrap .sb-card'), card: !!document.querySelector('#goal-wrap .cy-s'), records: shown('ceiling-row-wrap'),
         weight: !!document.querySelector('#weight-row-wrap .tw'), habits: shown('habits-block-wrap'),
         ach: shown('career-courts-wrap'), moments: shown('career-moments-wrap'),
         cover: !!document.querySelector('#screen-plan .pg-title'), road: !!document.querySelector('#road-wrap .yp-road') };

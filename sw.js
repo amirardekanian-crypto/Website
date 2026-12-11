@@ -830,7 +830,8 @@
 // v436: app files changed (2026-12-11): Workout screen, step 1: the small fixes (Amir, 2026-12-11, the workout review and its board https://claude.ai/artifact/46k2FAx1xdGv3YH1T18pS8).
 // v437: app files changed (2026-12-11): Workout screen, step 2: the exercise card, sets first (Amir, 2026-12-11, board https://claude.ai/artifact/46k2FAx1xdGv3YH1T18pS8, 2a and 2b: "i agree with exercise cards changes"; "if the person doesnt write the weight, 
 // v438: app files changed (2026-12-11): Progress → Results is a scoreboard (Amir, 2026-12-11: "i like your proposal start building", on the board "Results: scoreboard and tools mockup" https://claude.ai/artifact/DAtr7ueDHDgh836VmTEntg).
-const CACHE = 'aap-v438';
+// v439: app files changed (2026-12-11): Results says the weeks in a row once, on Since day one (Amir, 2026-12-11: "Drop the heading one", asked whether the number should stay on both Since day one and Your weeks' heading).
+const CACHE = 'aap-v439';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

@@ -36,7 +36,8 @@ signature for his voice). The plan and its order are in the audit artifact *Quie
     each: a staircase of the lift's best set session by session that never steps down (`liftSteps()`, `liftStairSvg()`), the name (English in
     Farsi), *135 → 185 lb* as one text node (its Farsi is whole: *از ۱۳۵ به ۱۸۵ پوند*), the gain as a pill, a chevron; a rep win says reps, a win
     of another shape its own words with no pill. A tap opens that lift's History (`openHistorySheet(name)`). It replaced the one-lift estimate line.
-  - **Your weeks**, unchanged.
+  - **Your weeks**, unchanged but for its heading, which says only *Your weeks*: the weeks in a row are said once, on Since day one (Amir,
+    2026-12-11: *"Drop the heading one"*; `paintWeeksRun()` and `#fw-run` are gone).
   - **Your tools** (`toolHTML()`, `#body-card.tw-list`): Amir's *shop window*. Each tool is one button: a head (the kind's icon in its tint, the
     name, one count, a chevron) over a window in the kind's tint that previews the page. **Body weight** (recovery): the newest reading big, *Down
     1.1 kg on your average* (`wtChange()`, the page's own number), the last 12 readings as a line with the newest ringed, the first and the newest

@@ -8145,8 +8145,6 @@
   #screen-plan #fw-wrap .fw-card { margin: 0 var(--g); padding: 16px; border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }   /* the stage-4 card, like Getting stronger beside it */
   #screen-plan #fw-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   #screen-plan #fw-title[hidden] { display: none; }
-  .pg-run { font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--k-pow-t); }
-  .pg-run:empty { display: none; }
   /* The switch (SYS-4): Results | Your plan, one pill on the paper; the chosen half is the screen's one black action. */
   .pg-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 4px var(--g) 0; padding: 4px; border-radius: 99px; background: var(--row); box-shadow: var(--sh); }
   .pg-seg[hidden] { display: none; }
@@ -8534,7 +8532,7 @@
        and tools mockup"): day one's line · Since day one (#sb-wrap, scoreboardHTML(): the four all-time numbers, each with its next mark) · in a new
        cycle's first days, last cycle's line (#cylast-wrap) · This cycle (#goal-wrap, goalCardHTML(): sessions done of planned, then the month's goal
        with its ring) · Getting stronger (#trend-wrap, liftsMovedHTML(): the three lifts that moved most, each opening its History) · Your weeks
-       (#fw-wrap, with "N weeks in a row" on its heading) · Your tools (#body-card): Body weight, Personal records, Achievements, each a card with a
+       (#fw-wrap; no run on its heading: the weeks in a row are said once, on Since day one) · Your tools (#body-card): Body weight, Personal records, Achievements, each a card with a
        window on its page (toolHTML()), Height beside Body weight for an under-18.
        Your plan (#pg-plan, redrawn 2026-12-11, paintRoad()): the current cycle's card, Amir's note card, the Why row and Your road (#road-wrap), then
        a past cycle that names no cycle of the road, if any (#cycles-row-wrap). With no road and no past cycle the switch hides and Results is the page (pgSegSync()). -->
@@ -8554,7 +8552,7 @@
     <div id="trend-wrap"></div>
     <!-- Your weeks (#122, #123): open in every state, before, during and after a cycle (Amir, 2026-12-10: "We used to have these, the activity of a
          month all in one place. Why is it gone?"). fiveWeeksHTML() handles all three; paintFiveWeeks(). -->
-    <h2 class="pg-h" id="fw-title" hidden><span>Your weeks</span><span class="pg-run" id="fw-run"></span></h2>
+    <h2 class="pg-h" id="fw-title" hidden><span>Your weeks</span></h2>
     <div id="fw-wrap"></div>
     <!-- Your tools: each a card with a window on its page, and the whole card opens it (toolHTML()). A new tool is one more wrap here. -->
     <h2 class="pg-h" id="tools-title">Your tools</h2>
@@ -18280,9 +18278,9 @@ async function markNoteRead(day) {
   } catch (e) { /* the next answer tells it again (refreshMoments()) */ }
 }
 
-// Progress's Results (SYS-4, 2026-12-10): the This cycle card (goalCardHTML()), Your weeks' run ("3 weeks in a row", progWeeksInRow()) and the Achievements row
-// (paintAchRow()). Your numbers went (Amir, 2026-12-10, "yes" to the board): its weeks are on Your weeks' heading, its sessions on the card, its records on their row.
-// Nothing without the career is invented: with no profile the run reads the phone's own count.
+// Progress's Results: Since day one (paintScoreboard()), the This cycle card (goalCardHTML()), last cycle's line and the Achievements tool (paintAchRow()).
+// The weeks in a row are said once, on Since day one (Amir, 2026-12-11: "Drop the heading one"); Your weeks' heading carries no run since.
+// Nothing without the career is invented: with no profile the numbers are the phone's own counts.
 var _goHtml = '', _arHtml = '';
 function playerCardShareOk() {
   return !window.IS_PREVIEW && careerOnT() && CAREER_T && CAREER_T.p && CAREER_T.p.career && typeof CAREER_T.p.career.level === 'number';
@@ -18299,7 +18297,6 @@ function paintCareerCard() {
   if (lw) { let l = ''; try { l = cycLastHTML(); } catch (e) { l = ''; } if (l !== _clHtml) { lw.innerHTML = l; _clHtml = l; } }
   paintScoreboard();
   paintAchRow();
-  paintWeeksRun();
   // A page that is open repaints with the door that leads to it (an answer can land while the athlete is reading it).
   const on = (document.querySelector('.screen.active') || {}).id;
   if (on === 'screen-achievements') renderAchievements();
@@ -18477,21 +18474,6 @@ function goalCardHTML() {
       + `</div><p class="gl-text" dir="auto">${esc(text)}</p></div>${n ? `<div class="gl-ringw">${goalRingHTML(n)}</div>` : ''}</div>`;
   h += `<div class="gl-card${done ? ' is-done' : ''}${gsh ? ' has-sh' : ''}">${gsh ? `<span class="sh-corner">${gsh}</span>` : ''}${ses}${below}</div>`;
   return h;
-}
-// "4 weeks in a row" (Home's name for it, rule 5), on Your weeks' heading: the career's count when the profile is in, else the phone's. 0 says nothing.
-function progWeeksInRow() {
-  let weeks = null;
-  try {
-    if (careerOnT() && catalogueOnT()) { const c = careerMarkCells(CAREER_T.p).find(x => x.key === 'weeks_held'); if (c) weeks = c.value; }
-  } catch (e) { /* the phone's own below */ }
-  if (weeks == null) { try { const st = holdState(); weeks = st && st.now ? st.now : 0; } catch (e) { weeks = 0; } }
-  return Number(weeks) || 0;
-}
-function paintWeeksRun() {
-  const el = document.getElementById('fw-run');
-  if (!el) return;
-  const n = progWeeksInRow(), t = n > 0 ? n + (n === 1 ? ' week in a row' : ' weeks in a row') : '';
-  if (el.textContent !== t) el.textContent = t;
 }
 // ── YOUR TOOLS: the shop window (Amir, 2026-12-11: the tools should work "like a shop window", on the board "Results: scoreboard and tools mockup") ──
 // A tool is a card: its head (the kind's icon, its name, one count, a chevron) over a window in the kind's tint that shows what is inside its page, and

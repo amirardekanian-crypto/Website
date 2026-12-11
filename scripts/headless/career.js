@@ -314,12 +314,12 @@ async function trainingBase(browser, C) {
     await H.until(p, () => !!document.querySelector('#weight-row-wrap .tw'), 3000);
     await netQuiet(p);                                  // the goal and the moments are checked to be absent
     const o = await p.evaluate(() => {
-      const run = document.getElementById('fw-run').textContent;
+      const run = (() => { const c = document.querySelector('#sb-wrap .sb-c'); return c ? c.querySelector('.sb-n').textContent + ' ' + c.querySelector('.sb-l').textContent : ''; })();   // the weeks in a row, said once on Since day one since 2026-12-11
       return { card: /^(\d+ weeks? in a row)?$/.test(run), run, lvl: true, xp: /XP/.test(document.getElementById('pg-results').innerText), grid: false, goal: !!document.querySelector('.gl-card .gl-from em'),
         moments: document.querySelectorAll('#career-moments-wrap *').length > 0, rows: !!document.querySelector('#ceiling-row-wrap .tw') && !!document.querySelector('#weight-row-wrap .tw') };
     });
     // THE SCOREBOARD (2026-10-19): the level is the card's quiet foot and the XP figure is gone from the athlete's view.
-    C.check('Progress with only the XP switch (SYS-4): Your weeks carries the phone\'s own run, no XP figure on Results, no goal, no moments door; the two rows are there',
+    C.check('Progress with only the XP switch (SYS-4): Since day one carries the phone\'s own run, no XP figure on Results, no goal, no moments door; the two rows are there',
       o.card && !o.xp && !o.goal && !o.moments && o.rows, JSON.stringify(o));
     C.check('Progress with only the XP switch: no page errors', p.errs.length === 0, JSON.stringify(p.errs));
     await ctx.close();
@@ -525,8 +525,8 @@ async function trainingLight(browser, C) {
       && / · 3 weeks in a row$/.test(r2.week || '') && !/to 4 |to 5 |to 25 /.test(r2.text || ''), JSON.stringify(r2 && [r2.big, r2.week]));
     await goProgress(o2.p);
     // The next mark left the card with THE SCOREBOARD (2026-10-19); the four numbers themselves still all show, small or zero.
-    const cells = await o2.p.evaluate(() => [document.getElementById('fw-run').textContent, !!document.querySelector('#ceiling-row-wrap .tw')]);
-    C.check('light, on: the run shows on Your weeks\' heading, the phone\'s own when the profile holds none, and the Personal records row is there (SYS-4)', cells[0] === '3 weeks in a row' && cells[1], JSON.stringify(cells));
+    const cells = await o2.p.evaluate(() => [(() => { const c = document.querySelector('#sb-wrap .sb-c'); return c ? c.querySelector('.sb-n').textContent + ' ' + c.querySelector('.sb-l').textContent : ''; })(), !!document.querySelector('#ceiling-row-wrap .tw')]);
+    C.check('light, on: the run shows on Since day one, the phone\'s own when the profile holds none, and the Personal records row is there (SYS-4)', cells[0] === '3 weeks in a row' && cells[1], JSON.stringify(cells));
     await o2.ctx.close();
     // a number at 0 is never the nearest mark: 0 comebacks is 3 from 3, but "3 comebacks to 3 comebacks" says nothing, so Home stays quiet
     const z = rwProfile(10000, { sessions: 3, four: { consistency: { key: 'weeks_held', value: 0, best: 0 }, commitment: { key: 'sessions_with_amir', value: 3 }, progress: { key: 'personal_bests', value: 1 }, resilience: { key: 'comebacks', value: 0 } },
@@ -541,7 +541,7 @@ async function trainingLight(browser, C) {
     const o3 = await openRW(browser, { profile: rwProfile(10000, { free: true }) });
     await waitRow(o3.p);
     await goProgress(o3.p);
-    const c3 = await o3.p.evaluate(() => document.getElementById('fw-run').textContent + (document.querySelector('#ceiling-row-wrap .tw') && !document.getElementById('ceiling-row-wrap').hidden ? ' · records' : ''));
+    const c3 = await o3.p.evaluate(() => (() => { const c = document.querySelector('#sb-wrap .sb-c'); return c ? c.querySelector('.sb-n').textContent + ' ' + c.querySelector('.sb-l').textContent : ''; })() + (document.querySelector('#ceiling-row-wrap .tw') && !document.getElementById('ceiling-row-wrap').hidden ? ' · records' : ''));
     C.check('light, on, a free athlete: with no finished session no run and no Personal records row (day one, SYS-4)', c3 === '', c3);
     await o3.ctx.close();
   }
@@ -575,12 +575,12 @@ async function trainingLight(browser, C) {
     const card = await p.evaluate(() => {
       const c = document.getElementById('pg-results');
       if (!c) return null;
-      return { run: document.getElementById('fw-run').textContent, text: c.innerText.replace(/\s+/g, ' '), xp: /XP/.test(c.innerText) };
+      return { run: (() => { const c = document.querySelector('#sb-wrap .sb-c'); return c ? c.querySelector('.sb-n').textContent + ' ' + c.querySelector('.sb-l').textContent : ''; })(), heading: document.getElementById('fw-title').textContent.trim(), text: c.innerText.replace(/\s+/g, ' '), xp: /XP/.test(c.innerText) };
     });
     // Stage 4 (2026-12-08): Your numbers is three tiles, the career's own counts: weeks in a row (weeks held), sessions (with Amir), personal bests. The level, the XP bar
     // and the comebacks left this card (the level is the cabinet's row, and Home's Career row has the nearest mark); no XP figure anywhere.
     // SYS-4 (2026-12-10): Your numbers went. Its weeks are on Your weeks' heading, its sessions on the This cycle card, its records on their row, its level on the Achievements row.
-    C.check('Results (SYS-4): Your weeks\' heading carries the career\'s run, "3 weeks in a row", and there is no XP figure anywhere on Results', !!card && !card.xp && card.run === '3 weeks in a row', JSON.stringify(card && { run: card.run, xp: card.xp }));
+    C.check('Results: Since day one carries the career\'s run, "3 weeks in a row", Your weeks\' heading says only Your weeks (Amir, 2026-12-11: "Drop the heading one"), and there is no XP figure anywhere on Results', !!card && !card.xp && card.run === '3 weeks in a row' && card.heading === 'Your weeks', JSON.stringify(card && { run: card.run, heading: card.heading, xp: card.xp }));
     {
       const comebacks = await p.evaluate(() => /comeback/i.test(document.getElementById('screen-plan').innerText));
       await p.evaluate(() => goTo('achievements')); await H.settle(p);
@@ -1201,7 +1201,7 @@ async function trainingLight(browser, C) {
     await H.until(m.p, id => { const q = localStorage.getItem(id + '_csq'); return !!document.querySelector('#complete-1.visible') && (!q || q === '[]'); }, 5000, H.ID);
     const q2 = await m.p.evaluate(id => ({ csq: localStorage.getItem(id + '_csq'), done: !!document.querySelector('#complete-1.visible') }), H.ID);
     await goProgress(m.p);
-    const card = await m.p.evaluate(() => ({ run: !!(window.CAREER_T && CAREER_T.p) && !!document.getElementById('fw-run'), moments: document.querySelectorAll('#career-moments-wrap *').length > 0 }));
+    const card = await m.p.evaluate(() => ({ run: !!(window.CAREER_T && CAREER_T.p) && !!document.getElementById('sb-wrap'), moments: document.querySelectorAll('#career-moments-wrap *').length > 0 }));
     C.check('the moments\' read refused: Done finishes, the queue empties, and the career is still drawn on Progress (no moments, no goal)', q2.done && (!q2.csq || q2.csq === '[]') && card.run && !card.moments && !m.p.errs.length, JSON.stringify([q2, card, m.p.errs]));
     await m.ctx.close();
   }
