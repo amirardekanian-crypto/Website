@@ -11317,6 +11317,9 @@ const APP_ART = {
     'lower-a': 'v2', 'lower-b': 'v2', 'upper-a': 'v2', 'upper-b': 'v2', 'core-a': 'v2', 'core-b': 'v2',
     'power-a': 'v2', 'conditioning-a': 'v2', 'fullbody-b': 'v2', 'recovery-a': 'v2', 'recovery-b': 'v2',
   },
+  // A second everyday picture of a kind (2026-12-11, Amir: "make the new home lower body image"): a week with two everyday days of that
+  // kind shows B, then C (a woman's dumbbell hip thrust in a living room), before borrowing another kind's picture. dayArtPick() reads it.
+  dayC: { lower: true },
 };
 const ART_CYCLES  = 'assets/art/cycles/';
 const ART_DAYS    = 'assets/art/days/';
@@ -12606,10 +12609,13 @@ function dayArtPick(day, used, racket) {
   const f = v => dayArtFile(fam + '-' + v);
   const want = racket ? (day && day.place === 'home' ? 'b' : 'a') : 'b';
   let file = f(want);
-  if (used.has(file)) {
+  const c = want === 'b' && APP_ART.dayC[fam] ? f('c') : '';   // the kind's second everyday picture, when it has one
+  if (used.has(file) && c && !used.has(c)) file = c;
+  else if (used.has(file)) {
     if (racket) { const o = f(want === 'a' ? 'b' : 'a'); if (!used.has(o)) file = o; }
     else {
-      const alt = ['default', 'fullbody'].concat(Object.keys(APP_ART.days)).map(k => dayArtFile(k + '-b')).find(x => !used.has(x));
+      // default-b is a gym: a home day tries full-body-b (a garage) first
+      const alt = (day && day.place === 'home' ? ['fullbody', 'default'] : ['default', 'fullbody']).concat(Object.keys(APP_ART.days)).map(k => dayArtFile(k + '-b')).find(x => !used.has(x));
       if (alt) file = alt;
     }
   }

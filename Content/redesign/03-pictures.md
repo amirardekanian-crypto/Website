@@ -168,6 +168,7 @@ course's gym, court and home still lifes) leaves the day cover: the A/B rule tak
 | D14 | `fullbody-b-v1.webp` | Three adults of different ages at a neighbourhood gym between stations, talking | group, everyday | periwinkle (one of them) | relaxed | generate |
 | D15 | `default-a-v1.webp` | A tennis player tying her plain shoes on the courtside bench before the session | one woman, tennis | periwinkle | ready | generate |
 | D16 | `default-b-v1.webp` | A woman in her forties filling her bottle at a gym water fountain | one woman, everyday | periwinkle | real | generate |
+| D18 | `lower-c-v1.webp` | A second everyday lower-body picture (2026-12-11): a woman's dumbbell hip thrust at the top, upper back on a flat bench against her sofa, in her living room. A week with two everyday lower days shows B, then C (`APP_ART.dayC`); a home day that still repeats tries full-body-b (a garage) before default-b (a gym) | one woman, everyday (P13) | periwinkle | effort | generated (pictures/LOG.md) |
 | D17 | `testday-v1.webp` | A tennis player by a row of cones on a hard court, about to start a test, a partner waiting at the far cone | pair, tennis | orange | concentrating | generate (no tape measure: it carries numbers) |
 
 ### Cycle pictures (10)

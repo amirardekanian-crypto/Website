@@ -181,3 +181,13 @@ reinstalled that day), two candidates each. Originals, briefs and `cuts.json`: `
 |---|---|---|---|---:|---|
 | C2F | `cycles/iron-v3.webp` | 0.3 | 0.61, 0.16, 0.26 | 31.5 | trap bar deadlift halfway up, P13; candidate a (b looked like the start of the pull) |
 | C5F | `cycles/voltage-v3.webp` | 0.25 | 0.325, 0.205, 0.26 | 50.6 | medicine ball thrown hard at a tennis practice wall, P14; candidate b, the T-shirt, because a's orange tank and black shorts matched spring-v3 two stops later on the road. She faces the wall more than the side-on turn the brief asked for |
+
+## A second everyday lower-body picture (2026-12-11)
+
+Amir, after Dela's home cycle (two lower days a week, `sport.plays: "none"`): her second lower day fell back to `default-b` (a gym water
+fountain), because each kind had one everyday picture; *"make the new home lower body image"*. `APP_ART.dayC` in `program.html` names the
+kinds with a C picture; `dayArtPick()` shows B, then C, before borrowing another kind's. Codex, two candidates from one brief.
+
+| ID | File (in `assets/art/`) | Cut | Face | KB | Note |
+|---|---|---|---|---:|---|
+| D18 | `days/lower-c-v1.webp` | 0.25 | 0.73, 0.37, 0.22 | 53.2 | dumbbell hip thrust at the top, upper back on a flat bench against the sofa, living room, P13; candidate b (face on the right, clear of the caption) |
