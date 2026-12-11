@@ -136,8 +136,17 @@ select jsonb_array_length(data->'cycles') as cycles,
        (select length(body) from public.coaching_logs where athlete_id = '<id>') as log_chars
 from public.programs where athlete_id = '<id>';
 ````
-- Each `cycles[]` item is `{num, name, tagline, art, weeks, startDate, endDate, focuses}` (SCHEMA.md
+- Each `cycles[]` item is `{num, name, tagline, art, weeks, lengthWeeks, startDate, endDate, focuses}` (SCHEMA.md
   → `cycles`). Messages, teasers and week notes come later, from /program-assemble.
+- **`lengthWeeks` is the cycle's length as a number** (5 for the house shape; 2026-12-11, the redesigned Your plan):
+  the athlete's road shows each future cycle's start date, chained from the cycle before it, so a restart or an
+  extension moves every later date by itself. `weeks` ("Weeks 11–15") stays for the coach and is no longer shown to
+  the athlete; it went stale the first time a cycle ran long.
+- **The tagline is the one line under the cycle's name on the athlete's picture**: 2–5 words, said the way Amir says
+  it, in English and in casual تو Farsi (not the written imperative: «پایه رو زیر بار ببر», not «پایه را زیر بار
+  ببرید»).
+- **`focuses` are coach-facing** since 2026-12-11: the athlete's Your plan shows two or three quality chips taken
+  from the cycle's own exercises instead, so the focuses can stay in the coach's words. Their Farsi is still written.
 - **Every cycle's aims and tagline are written in both languages** (COM-1; Amir, 2026-11-21: *"the aims of the cycles
   should be in farsi as well … for later, write in both language"*): `tagline_fa` beside `tagline` and `focuses_fa` beside
   `focuses` (a list of the same length, line for line), for EVERY cycle of the roadmap, in Amir's casual spoken Farsi (تو, COM-1).

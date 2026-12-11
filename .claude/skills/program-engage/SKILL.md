@@ -52,9 +52,11 @@ weight from" are wrong and must not appear in the cycle message, outcomes, or no
 is the *program* changing (RPE targets, rep numbers, exercise selection) driven by what they
 log — never "here's your number." (PRG-7)
 
-Progress's Now card shows only the FIRST SENTENCE of paragraph 1 (signed, as a headline up to
-100 characters); the rest of the note sits behind a tap (Doors, 2026-10-19). Write that sentence
-so it stands alone: no greeting, no name.
+**Paragraph 1 is the lead** (the redesigned Your plan, Amir 2026-12-11: *"go live with these"*). Progress → Your plan shows
+it on Amir's note card, under his face, cut to its first two sentences if it runs longer; the rest of the message sits
+behind "Read all of it". So paragraph 1 is at most two sentences, about 160 characters: what this cycle is for, and the
+athlete's job in it. It stands alone: no greeting, no name, nothing that needs paragraph 2 to make sense. Its Farsi twin
+is the same two sentences (PART 6).
 
 **You said, we did** (Amir, 2026-12-08, Players' words: *"im ok with your picks"*). At the end of each cycle the app asks the
 athlete "One thing I should change?" (`public.athlete_words`, only Amir sees it). When the cycle just finished has an answer
@@ -66,14 +68,22 @@ long. They stay about 60 minutes this cycle, because…"). Read it with
 never mention their words for the website (`friend_text`, `share`): that is a separate consent, not coaching. No answer, no line.
 The Farsi twin carries the same line (PART 6). It is not the headline sentence: paragraph 1 still stands alone.
 
-**OUTCOMES** — 3–6 concrete, measurable, athlete-specific results for THIS cycle. Short
-phrases, not sentences (they render as a dotted list behind an "Expected outcomes" row; a tick
-would say they are done).
+**OUTCOMES** — **3** concrete, measurable, athlete-specific results for THIS cycle, the most important first
+(2026-12-11). Each one fits one line on a phone: about 40 characters, a short phrase, not a sentence ("A hip thrust
+loaded for real", not "Hip thrust finally loaded for what your glutes can really do"). The app shows them as the
+checklist "By the end of this cycle"; Amir ticks each in coach.html when the cycle ends (`outcome_hits`, by place),
+and nothing shows a status before he does. A 4th or 5th only when one of the three would leave out something the
+athlete was promised: those sit behind "N more goals", so put them last.
 
 ## PART 2 — NEXT CYCLE TEASER
 3–4 lines that make them want to earn it; reveal no specific exercises or structure.
 End with a single punchy hook on its own line (it auto-italicises). Omit entirely if
 there is no next cycle in the roadmap.
+
+**`teaser.subtitle` is always written** (2026-12-11): ONE line, about 50 characters, the promise of the next cycle
+("Strong first. Then we turn the pace up."). It is the only line the athlete's road shows under the next cycle's
+picture; the paragraphs open from it. It does not repeat the cycle's tagline. Its Farsi `subtitle_fa` is written with
+it (PART 6): a road without it shows a Farsi phone nothing.
 
 ## PART 3 — NOTES
 First line: **GREETING** (e.g. "For You, [FirstName]").
@@ -363,7 +373,7 @@ that's the calendar the athlete actually lives by.
 
 ## PART 6 — THE FARSI TWINS (every athlete, COM-1)
 After the English of PARTS 1–4 is final, write the Farsi of **every** text, for every athlete whatever their
-`athlete.lang`: the message paragraphs and outcomes, the teaser (paragraphs, subtitle when there is one), each week
+`athlete.lang`: the message paragraphs and outcomes, the teaser (its paragraphs and its subtitle), each week
 note's text and title, each Coach's Note, each Because, each day's completion title and message, each notes card's
 title and body (HTML, the same tags as the English) and the greeting, plus the Farsi of the current and next cycle's
 tagline and aims (the roadmap's English stays as locked; only its Farsi is added). **Never the Farsi of a day's name
