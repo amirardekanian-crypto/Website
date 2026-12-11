@@ -142,7 +142,6 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => 
   // ── 6. 320 px, dark mode: nothing wider than the screen ──
   {
     const { ctx, p } = await open(browser, { w: 320, dark: true });
-    await p.evaluate(() => { const b = document.querySelector('#road-wrap .rd-card.is-now .rd-more'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); });   // the stop is folded by default (redesign stage 4)
     await settle(p);
     const r = await p.evaluate(() => {
       const w = document.querySelector('#fw-wrap .fw-card'), b = w && w.getBoundingClientRect();

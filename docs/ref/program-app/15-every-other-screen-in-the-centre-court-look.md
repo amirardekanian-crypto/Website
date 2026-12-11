@@ -14,34 +14,45 @@ signature for his voice). The plan and its order are in the audit artifact *Quie
   open at a time, `aria-expanded`); **How the app works** as one door row. The hero, the coloured icon tiles, *Tap to read* and
   the section labels are gone.
 
-- **Progress's road and the archive** (`paintCycleCard()`, `paintRoad()`, `roadRowHTML()`, `roadAimsHTML()`, `roadUnitHTML()`, `firstSentence()`, `toggleRoad()`,
-  `toggleRoadUnit()`, `roadDoorHTML()`, `paintArchiveCover()`; `scripts/headless/progress-road.js`, 186 checks):
-  - **The This cycle card is the screen's one green cover**: the current cycle's art (`cycleArtUrl()`) graded into `--hero`, the
-    eyebrow *● THIS CYCLE · 2 OF 3* (a mint tick and *CYCLE COMPLETE* past the end date, *ROADMAP COMPLETE* on the last), the name in
-    capitals, one mono line with the dates (`cycDate()`) and, in the last 14 days, *· 9 DAYS LEFT* (`cycleDayNo()` / `todayDayNo()`),
-    then the bars and the wins as before. The days-left banner (`#sub-banner-wrap`) and the header's dates are gone (the cover says
-    both).
-  - **The road** (`#road-wrap` under the Game Plan title) replaces the C1–Cn meter and the photo cards: one `.road-row` per cycle,
-    `is-done` / `is-now` / `is-next` / `is-locked`, the P24 numeral (solid when done), the name, a mono line (*WEEKS 6–10 · NOW*). Now is
-    a fold, open by default (PLAN-01), and **short: Doors** (Amir, 2026-10-19, *"i actually like the doors, being closed, and then can be
-    opened to read"*; it was *"not easy on the eyes"*: three identical 11 px mono labels, a 54 px indent, ticks on things not done, a quote
-    glyph that drew as two slabs; the board is claude.ai/artifact/D8m45y13GcDWgPB3e4gjVL, direction C, 645 px closed at 390 against 1150).
-    It holds the tagline, **The aims** (`roadAimsHTML()`: a 22 px green condensed numeral and the aim at 18 px / 600 on the card's ONE text
-    edge, `--road-edge`, 38 px from the gutter; Up next, Locked and Home between cycles draw the same block), **Amir's first sentence,
-    signed** (`firstSentence()`, the week note's cut plus two guards, which Home's week note keeps without (COM-16 and `check_program.py` too): a sentence ends at . ! or ? before a capital, a
-    digit or a quote, and e.g. / i.e. / vs. / approx. / Dr. / Mr. / Mrs. / No. or a lead under three words does not end it; over 100
-    characters it is set quieter at 16 px; his photo, then `WN_SIG`, left under it, a 3 px clay stripe beside both, no quote glyph) and
-    two fold rows (`roadUnitHTML()`, `toggleRoadUnit()`, `.road-unit`, the `.ceil-help` grammar, 64 px): **Why this cycle matters** (*The
-    rest of my note*: what is left of paragraph one, then the others, verbatim; none when the note is one sentence) and **Expected
-    outcomes** (*N things to hit*; a plain 6 px dot, never a tick, which means Done, and never a ring, which is the tap-to-log circle),
-    then the *Why your plan looks like this* door (from one reason, since 2026-10-13). Every word of his is shown once. The two folds
-    open on their own, keep their state across a repaint (`paintRoad()` reads `.road-unit.is-open`), and an open fold is
-    `visibility: inherit`, never `visible`, so a folded Now row hides it from the eye, the keyboard and a screen reader. Past the end date
-    the door sits under the current cycle's Done row. Up next and Locked are folds holding the tagline, the aims and the teaser (on the
-    same text edge); a Locked cycle with none of them is a plain row with its lock. The cycle before the current one opens its archive
-    (›); earlier done cycles are plain rows. Folds keep their state across visits; Enter and Space work. **The first sentence of
-    `message.paragraphs[0]` is what an athlete reads without a tap**, so it should stand alone. `cycleCardHTML()` and
-    `toggleCycleCard()` are gone, and nothing on Progress jumps Home any more (the Active card's banner did).
+- **Progress → Your plan, redrawn** (Amir, 2026-12-11: *"go live with these"*, on the board *Your plan: roadmap redesign mockup*; it replaces
+  stage 4's road of 2026-12-08, the small map of faces over one card per stop in a sideways deck with Open, which had replaced the 2026-10-13 paper
+  rows; `paintRoad()`, `planNowHTML()`, `planNoteHTML()`, `roadDoorHTML()`, `roadItemHTML()`, `roadDates()`, `roadDoneStats()`, `roadArchives()`,
+  `planBuildsHTML()`; the CSS block `PROGRESS → YOUR PLAN`; `scripts/headless/progress-road.js`, 70 checks). Top to bottom, under the switch:
+  - **The current cycle's card** (`#yp-now`): its picture, 176 px, the face kept in view (`cycleFacePos()`), a bottom scrim, and on it the chip
+    *Now · cycle 2 of 5* in the strength fill (*Done · cycle 2 of 5* past the end date), the name (Barlow 800, white) and the tagline. Under it
+    *Week 3* big with *of 5* beside it (a baseline cycle has no *of*), at the end side *20 days left* (*1 day left*, *Last day*) and *ends 31 Dec*,
+    then the segmented week bar (`roadBar()`; a weekly programme's week tiles in its place, each a door to its week sheet). Before the start date
+    the big line is *Starts Mon 15 Dec* with its weeks and end date and an empty bar; past the end it is *Cycle complete* (*Roadmap complete* on the
+    last) with *ended 21 Jan* and a full bar, and the Share icon in the picture's corner when there is something to share. With no dates, only its
+    length when the plan says one. Then **By the end of this cycle**: the first three of `message.outcomes`, one a row. A circle is ticked (strength
+    fill) only when Amir marked it reached, muted with no words when he marked it not reached, and empty while unjudged: no *Not yet* (a screen reader
+    hears *Reached* / *Not reached*). More than three: **N more goals** opens the rest in place (*Show fewer*; the choice holds for the visit). Then
+    **Builds**: the cycle's top qualities as chips with their marks (`QUAL_ICON`), from the Quality Map's own rule run over every plan day at once
+    (`qualityMix()` on the days' blocks together: the same 70% tagging gate and cut), each opening its quality's page; no row when under the gate.
+    The roadmap's `focuses` (*What it trains*) are no longer shown on Your plan.
+  - **Amir's note card** (`.yp-note`, `--voice`): his face, *Amir* and *Why this cycle*, the first two sentences of `message.paragraphs[0]`
+    (`firstSentence()` twice) in quotes (« » in Farsi), and **Read all of it**, which opens the whole note in its sheet (`openStopNote()`). No
+    message, no card.
+  - **Why your plan looks like this** · *N reasons, one per exercise* (`roadDoorHTML()`, `.yp-why`): the Why page, only when a reason exists.
+  - **Your road** (`.yp-road`): one item per cycle in `cycles` order, joined by one line on the start side (the right in Farsi): solid in the
+    strength colour up to the current node, dashed after it (`top-on` / `bot-on` on each item). A **done** cycle is a big picture card (160 px,
+    full colour, a ticked node): *Done · cycle 1*, its name, *5 weeks · 21 sessions* from the history the phone holds (its dates, else the day after
+    the cycle before it to the day before the next began; the first cycle starts with the first session; what cannot be counted is left out), a
+    **Biggest jump** box when `cycleWins()` names one honestly (a weight in one measure, *Back Squat 60 → 80 kg*, or reps, *8 → 12 reps*),
+    *3 of 4 reached* only once Amir judged every outcome, and two buttons: **Amir's note** (when it has one) and **What you trained** (its archive,
+    from `programHistory` by the cycle it names, `pastCycle()`). The **current** cycle is a compact dark bar: a face thumbnail, *You are here*,
+    *Load & Build · week 3 of 5* (*starts 15 Dec* before it, *complete* past it). The **next** cycle is a big picture in colour, *Next · from 22 Jan*
+    (*Next · waiting for Amir* when its own start date has passed), its name, its teaser's one line (`teaser.subtitle`; in Farsi only its
+    `subtitle_fa`, no line without one) and **Amir's note** when the teaser has paragraphs. **Later** cycles are the picture in greyscale (never
+    blurred), a lock chip *From 5 Mar*, the name. Then the **finish line** and the last cycle's end date. A cycle with no `startDate` is dated from the
+    day after the cycle before it ends, for its `lengthWeeks` (SCHEMA.md), else the length its `weeks` text gives ("Weeks 11–16" is 6); a gap leaves
+    the rest undated, and a cycle still to come is never dated in the past. The `weeks` text itself is never shown. Two pictures of one family in a
+    row: the second is mirrored. Words sit on these pictures (the chip, the name) on Amir's word for this board.
+  - **Past cycles** no longer has a row at the top: each done cycle opens its own archive. A past cycle that names no finished cycle of this road (an
+    earlier roadmap's) keeps a row under it, **Earlier cycles** (`paintCyclesRow()`, `#cycles-row`), which opens the sheet of every past cycle.
+  - Gone with stage 4's road: the sideways deck and its dots, the small map, Open/Close, the *Built on … → next …* line, the tagline repeated under
+    a teaser, the blurred pictures, *Not yet* and *Not judged yet*, the outcome proof lines (*Back Squat +7.5 kg*). The Inbox's *see your plan*
+    (`inboxShowPlan()`) lights the current cycle's card.
   - **Home between cycles** draws the next cycle as the same Up next row (`.bt-next`, its body ids `bt-road-body-N`).
   - **The archive** (`#screen-archive`): a cover with the archived cycle's art (`archiveCycleOf()`), ← as the 44 px glass button
     (Back to Progress), *● COMPLETED · CYCLE 1*, the name and its weeks; each day as a green section title and its exercises as

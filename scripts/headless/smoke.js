@@ -22,8 +22,8 @@ const H = require('./lib');
       next: !!document.querySelector('#home-next-wrap .dc-hero, #day-cards-wrap .dc-row'), cycle: !!document.querySelector('#screen-home .cyc-card'),
       text: document.getElementById('screen-home').innerText.length }));
     t.check(`program ${tag}: Home opens with This Week and a Next up card or day rows, no This cycle card`, home.on && home.week && home.next && !home.cycle && home.text > 100, JSON.stringify(home));
-    const prog = await p.evaluate(() => { goTo('plan'); return { on: document.getElementById('screen-plan').classList.contains('active'), cycle: !!document.querySelector('#screen-plan #road-wrap .rd-card.is-now') }; });
-    t.check(`program ${tag}: Progress opens with the road, its Now card first`, prog.on && prog.cycle, JSON.stringify(prog));
+    const prog = await p.evaluate(() => { goTo('plan'); return { on: document.getElementById('screen-plan').classList.contains('active'), cycle: !!document.querySelector('#screen-plan #road-wrap #yp-now') }; });
+    t.check(`program ${tag}: Progress holds Your plan, the current cycle's card first`, prog.on && prog.cycle, JSON.stringify(prog));
     t.check(`program ${tag}: Progress has no sideways scroll`, (await noSideways(p)) <= 0);
     await p.evaluate(() => goTo('home'));
     t.check(`program ${tag}: Home has no sideways scroll`, (await noSideways(p)) <= 0);

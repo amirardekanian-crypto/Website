@@ -67,7 +67,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const { ctx, p } = await H.openProgram(browser, { prog: prog(), seed: SEED_NUMBERS });
     await p.evaluate("goTo('plan')"); await H.settle(p);
     const o = await p.evaluate(() => { const top = s => { const e = document.querySelector(s); return e && !e.hidden && e.getBoundingClientRect().height > 0 ? Math.round(e.getBoundingClientRect().top + scrollY) : null; };
-      return { title: top('#screen-plan .pg-title'), seg: top('#pg-seg'), goal: top('#goal-wrap .gl-card'), weeks: top('#fw-title'), recs: top('#ceiling-row-wrap .pg-row'), weight: top('#weight-row-wrap .pg-row'), road: top('#road-wrap .rd-map') }; });
+      return { title: top('#screen-plan .pg-title'), seg: top('#pg-seg'), goal: top('#goal-wrap .gl-card'), weeks: top('#fw-title'), recs: top('#ceiling-row-wrap .pg-row'), weight: top('#weight-row-wrap .pg-row'), road: top('#road-wrap .yp-road') }; });
     t.check('Progress (SYS-4): the title, the switch, the This cycle card, Your weeks, then Personal records and Body weight, in that order; the road waits in Your plan',
       o.title != null && o.seg > o.title && o.goal > o.seg && (o.weeks == null || (o.weeks > o.goal && o.recs > o.weeks)) && o.recs > o.goal && o.weight > o.recs && o.road == null, JSON.stringify(o));   // Your weeks draws with its server answer
     t.check('Progress: the Progress tab is the lit one', /plan|progress/i.test(await lit(p)), await lit(p));
@@ -442,7 +442,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
         const n = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: x => x.textContent.trim() ? 1 : 3 }).nextNode(); const r = document.createRange(); r.selectNodeContents(n); return Math.round(r.getClientRects()[0].left * 10) / 10; };
       const pad = el => el ? Math.round((el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft)) * 10) / 10 : null;
       const ml = sel => { const el = document.querySelector(sel); return el && el.getClientRects().length ? Math.round(el.getBoundingClientRect().left * 10) / 10 : null; };   // a part in the hidden view (Your plan) has no edge
-      return { title: pad(document.querySelector('#screen-plan .pg-hd')), goal: ml('#goal-wrap .gl-card'), roadTitle: ml('#road-wrap .pg-h'), map: ml('#road-wrap .rd-map'),
+      return { title: pad(document.querySelector('#screen-plan .pg-hd')), goal: ml('#goal-wrap .gl-card'), roadTitle: ml('#road-wrap .yp-rh'), map: ml('#road-wrap .yp-road'),
         seg: ml('#pg-seg'), body: ml('#body-card') };
     });
     const prEdges = Object.entries(q).filter(([k, v]) => v != null);
@@ -569,7 +569,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
         numbers: !!document.getElementById('fw-run').textContent, card: !!document.querySelector('#goal-wrap .gl-tile'), records: shown('ceiling-row-wrap'),
         weight: !!document.querySelector('#weight-row-wrap .pg-row'), habits: shown('habits-block-wrap'),
         ach: shown('career-courts-wrap'), moments: shown('career-moments-wrap'),
-        cover: !!document.querySelector('#screen-plan .pg-title'), road: !!document.querySelector('#road-wrap .rd-map') };
+        cover: !!document.querySelector('#screen-plan .pg-title'), road: !!document.querySelector('#road-wrap .yp-road') };
     });
     t.check('Day one: one line instead of the zeros — no run, no tiles, no Records row, neither earned door',
       /Nothing here yet/.test(d1.line || '') && !d1.numbers && !d1.card && !d1.records && !d1.ach && !d1.moments, JSON.stringify(d1));

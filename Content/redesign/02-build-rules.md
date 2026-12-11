@@ -114,7 +114,8 @@ Every picture is one shape, 2:1 (wide 390 × 195 at a page top, main 358 × 179 
   - "‹ Prev", and one black "Done · start rest".
 - **Progress:**
   1. The month's goal card. Its third tile is sessions.
-  2. The road: the small map, then a compact card (picture, name, week, "2 of 4 outcomes", "Open ›").
+  2. The road: the small map, then a compact card (picture, name, week, "2 of 4 outcomes", "Open ›"). *Since 2026-12-11 (Amir: "go live with these") it is Progress → Your plan:
+     the current cycle's card, Amir's note, the Why row and the road as one vertical line of picture cards (PROGRAM-APP.md → Every other screen, Progress → Your plan).*
   3. Your weeks: the month's squares, the minutes and + Add activity, open on the page in every state, before, during and after a
      cycle (Amir, 2026-12-10: "We used to have these, the activity of a month all in one place. Why is it gone?"). This list had left
      it out, and stage 4 folded it into the road card, so it was hidden mid-cycle and gone between cycles.

@@ -1,11 +1,11 @@
 {
-  "area": "Progress, redesign stage 4 (2026-12-08): the road, the goal card, Your numbers, records, body weight. Drafts until Amir has read them. Formal شما per docs/rules/farsi-app.md.",
+  "area": "Progress, redesign stage 4 (2026-12-08): the road, the goal card, Your numbers, records, body weight; and Your plan, redrawn (2026-12-11, Amir: \"go live with these\"; the board's Farsi has his approved words). The 2026-12-08 entries were formal شما; everything added or rewritten from 2026-12-11 is casual تو (docs/rules/farsi-app.md), written, not translated (COM-18). Cycle and exercise names stay English.",
   "exact": {
     "Your road": "مسیرت",
     "Outcomes": "نتیجه‌ها",
     "What it trains": "چی رو تمرین می‌ده",
     "Weeks": "هفته‌ها",
-    "Not reached": "نرسیدید",
+    "Not reached": "بهش نرسیدی",
     "Not judged yet": "هنوز بررسی نشده",
     "Later": "بعداً",
     "Coming up": "در راهه",
@@ -24,7 +24,7 @@
     "Body weight": "وزن بدن",
     "Getting stronger": "قوی‌تر شدن",
     "More": "بیشتر",
-    "Reached": "رسیدید",
+    "Reached": "بهش رسیدی",
     "Not yet": "هنوز نه",
     "session": "جلسه",
     "personal best": "رکورد شخصی",
@@ -32,7 +32,19 @@
     "Built on": "ادامهٔ",
     "next": "بعدی:",
     "Next:": "بعدی:",
-    "Share your goal": "هدفتان را به اشتراک بگذارید"
+    "Share your goal": "هدفتان را به اشتراک بگذارید",
+    "Last day": "امروز روز آخره",
+    "By the end of this cycle": "تا آخر این دوره",
+    "Show fewer": "کمترش کن",
+    "Why this cycle": "چرا این دوره",
+    "Read all of it": "همه‌ش رو بخون",
+    "Amir’s note": "یادداشت امیر",
+    "Biggest jump": "بیشترین پیشرفت",
+    "You are here": "الان اینجایی",
+    "complete": "تموم شد",
+    "Next · waiting for Amir": "بعدی · منتظر امیر",
+    "Finish line": "خط پایان",
+    "Earlier cycles": "دوره‌های قبل‌تر"
   },
   "patterns": [
     [
@@ -90,6 +102,74 @@
     [
       "Level (\\d+)\\. Open your achievements",
       "سطح {n1}. نشان‌هاتان را باز کنید"
+    ],
+    [
+      "Now · cycle (\\d+) of (\\d+)",
+      "الان · دورهٔ {n1} از {n2}"
+    ],
+    [
+      "Done · cycle (\\d+) of (\\d+)",
+      "تموم شد · دورهٔ {n1} از {n2}"
+    ],
+    [
+      "Done · cycle (\\d+)",
+      "تموم شد · دورهٔ {n1}"
+    ],
+    [
+      "ends (\\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))",
+      "تا {d1}"
+    ],
+    [
+      "ended (\\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))",
+      "{d1} تموم شد"
+    ],
+    [
+      "starts (\\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))",
+      "از {d1} شروع می‌شه"
+    ],
+    [
+      "(\\d+) more goals?",
+      "{n1} هدف دیگه"
+    ],
+    [
+      "(\\d+) reasons, one per exercise",
+      "{n1} دلیل، برای هر حرکت یکی"
+    ],
+    [
+      "(\\d+(?:\\.\\d+)?) → (\\d+(?:\\.\\d+)?) kg",
+      "از {n1} به {n2} کیلو"
+    ],
+    [
+      "(\\d+(?:\\.\\d+)?) → (\\d+(?:\\.\\d+)?) lb",
+      "از {n1} به {n2} پوند"
+    ],
+    [
+      "(\\d+(?:\\.\\d+)?) → (\\d+(?:\\.\\d+)?) plates?",
+      "از {n1} به {n2} پلیت"
+    ],
+    [
+      "(\\d+) → (\\d+) reps",
+      "از {n1} به {n2} تکرار"
+    ],
+    [
+      "(\\d+) of (\\d+) reached",
+      "به {n1} هدف از {n2} تا رسیدی"
+    ],
+    [
+      "Next · from (\\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))",
+      "بعدی · از {d1}"
+    ],
+    [
+      "From (\\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))",
+      "از {d1}"
+    ],
+    [
+      "This cycle: (.+)",
+      "این دوره: $1"
+    ],
+    [
+      "Earlier cycles: (\\d+) cycles?, newest (.+)",
+      "دوره‌های قبل‌تر: {n1} دوره، آخریش $2"
     ]
   ]
 }

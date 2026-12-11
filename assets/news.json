@@ -2,6 +2,30 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), free (optional: false keeps it out of the free version, for an entry about Career, the crew, the account or sending to Amir), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-11-your-plan",
+      "at": "2026-12-11T22:30:00Z",
+      "en": {
+        "title": "Your plan, redrawn",
+        "items": [
+          "Your plan now starts with where you are: this cycle, the week you are in and how many days are left.",
+          "The goals I set for this cycle sit right under it, three at a time. I tick them off as you reach them. What the cycle builds is there too, in place of the old list of aims.",
+          "My note is up front now. Tap Read all of it for the whole thing.",
+          "Then your whole road, top to bottom, with a picture and a start date for each cycle. A cycle you finished shows your biggest jump, and What you trained opens it. That is where Past cycles went."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "«برنامهٔ تو» رو از نو چیدم",
+        "items": [
+          "«برنامهٔ تو» حالا از جایی شروع می‌شه که الان هستی: همین دوره، هفته‌ای که توشی و چند روز ازش مونده.",
+          "هدف‌هایی که برای این دوره گذاشتم درست زیرشه، سه تا سه تا. هر کدوم رو که بهش برسی تیک می‌زنم. اینکه این دوره چی می‌سازه هم همون‌جاست، جای لیست قدیمیِ «چی رو تمرین می‌ده».",
+          "یادداشتم حالا اول صفحه‌ست. «همه‌ش رو بخون» رو بزن تا کاملش رو ببینی.",
+          "بعدش کل مسیرت میاد، از بالا تا پایین، هر دوره با عکسش و روزی که شروع می‌شه. دوره‌ای که تموم کردی بیشترین پیشرفتت رو نشون می‌ده و «تمرین‌هایی که کردی» بازش می‌کنه. «دوره‌های قبلی» هم اومد همین‌جا."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-11-history-one-page",
       "at": "2026-12-11T18:30:00Z",
       "en": {

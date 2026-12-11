@@ -610,7 +610,7 @@ async function trainingLight(browser, C) {
     await shot(p, 'light-progress-390.png');
     const order = await p.evaluate(() => {
       const y = sel => { const e = document.querySelector(sel); return e && e.getClientRects().length ? Math.round(e.getBoundingClientRect().top + scrollY) : null; };   // a hidden part (Your plan) has no place
-      return { goal: y('.gl-card'), trend: y('.tr-card'), weeks: y('#fw-title'), ceil: y('#ceiling-row-wrap .pg-row'), weight: y('#weight-row-wrap .pg-row'), ach: y('#achievements-row-wrap .pg-row'), road: y('#road-wrap .rd-map') };
+      return { goal: y('.gl-card'), trend: y('.tr-card'), weeks: y('#fw-title'), ceil: y('#ceiling-row-wrap .pg-row'), weight: y('#weight-row-wrap .pg-row'), ach: y('#achievements-row-wrap .pg-row'), road: y('#road-wrap .yp-road') };
     });
     // The habits door needs a habit config and the Achievements door a get_achievements answer; this athlete has neither, so the
     // order is of the doors that are there. Their full set is checked in home-progress.js and in fourCourts() below.

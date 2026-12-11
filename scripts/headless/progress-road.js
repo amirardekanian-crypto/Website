@@ -1,234 +1,348 @@
-// Progress's road after REDESIGN STAGE 4 (2026-12-08): the small map of stops over ONE card per stop (a sideways deck), Open unfolding the stop in place
-// (what it builds on, its outcomes, what it trains, its weeks, Amir's note, why, the archive), the picture with its name and week bar, the goal card above.
-// This file replaces the 2026-10-13 Centre Court road (cover + paper rows); the intent stays: the right stop is Now, every state reads right, Open is a button
-// that says what it did, the archive and Why doors still open their pages, the past-the-end and the days-left cases still read, nothing runs off the screen.
-// Serve the repo first (python -m http.server 18804 --bind 127.0.0.1, see lib.js), then: node scripts/headless/progress-road.js [--out <dir>]
+// Progress → Your plan, redrawn (Amir, 2026-12-11: "go live with these"): the current cycle's card (picture, chip, name, line, the week and the days left over the
+// week bar, three outcomes as a checklist and the rest behind "N more goals", Builds), Amir's note card (two sentences, Read all of it), the Why row, then Your
+// road: one line, solid to where the athlete is and dashed after it; a big picture card for a done cycle (weeks · sessions, biggest jump, N of M reached once all
+// are judged, Amir's note, What you trained), a dark You are here bar, the next cycle's picture with its date and teaser line, later ones greyscale with a lock and
+// their date, the finish line. It replaces stage 4's checks (the small map over a sideways deck, Open); the intents stay: the right cycle is Now, every state
+// reads right (done, now, next, later, before the start, past the end, the days left), the archive, the Why page and the note sheet still open, nothing runs off
+// the screen sideways, Farsi reads right to left, and dark mode draws every colour from the app's tokens.
+// Run: node scripts/headless/check.js progress   (or this file alone with a server, see lib.js)   [--out <dir>]
 'use strict';
 const path = require('path');
 const H = require('./lib');
 
 const calDay = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const dm = iso => { const d = new Date(iso + 'T00:00:00'); return d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]; };
 const sideways = p => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-const active = p => p.evaluate(() => document.querySelector('.screen.active').id);
 const norm = s => String(s || '').replace(/\s+/g, ' ').trim();
 
-// Five cycles, the current one at idx, ending `endsIn` days from today (negative: ended that many days ago), five weeks each. Cycle 2 has its tagline, two aims, two paragraphs
-// and two outcomes; cycle 3 a teaser. Three exercises carry a reason (so Why your plan has its door), and the archive has two days.
-function prog({ endsIn = 20, idx = 1, whys = 3, name, msg } = {}) {
+// Five cycles, the current one (Load & Build) at idx 1, ending `endsIn` days from today. Cycles 1 to 3 are dated (35 days each); cycle 4 has no dates and its
+// `weeks` text says 5 weeks, cycle 5 none either and lengthWeeks 4 (which wins over its text's 5): their dates are chained from cycle 3's end. Cycle 1 has three
+// outcomes (all judged: 2 reached) and its archive; the current one five outcomes (one ticked, one not reached), a three-sentence note; cycle 3 a teaser.
+function prog({ endsIn = 20, idx = 1, whys = 2, msg, start } = {}) {
   const P = H.fixture();
   P.currentCycleIndex = idx;
   P.cycles.push(
-    { art: 'brakes', num: 4, name: 'Brake Check', weeks: 'Weeks 16–20', focuses: ['Land softly.'], tagline: 'Stop well', teaser: { subtitle: 'Control the stop.', paragraphs: ['Cycle 4 teaches you to stop.', 'Then you go again.'] } },
-    { art: 'peak', num: 5, name: 'Peak Season', weeks: 'Weeks 21–25', tagline: 'Peak' });
+    { art: 'brakes', num: 4, name: 'Brake Check', weeks: 'Weeks 16–20', focuses: ['Land softly.'], tagline: 'Stop well', teaser: { subtitle: 'Control the stop.', paragraphs: ['Cycle 4 teaches you to stop.'] } },
+    { art: 'peak', num: 5, name: 'Peak Season', weeks: 'Weeks 21–25', lengthWeeks: 4, tagline: 'Peak' });
+  P.cycles[0].message = { paragraphs: ['This phase is not the most exciting one. It is the most important one.'], outcomes: ['Train three days a week', 'A squat you trust', 'Baseline loads for cycle 2'] };
   const c2 = P.cycles[1];
   c2.tagline = 'Earn the adaptation';
   c2.focuses = ['Progress the squat and hinge with real, trackable load.', 'Keep the knee quiet.'];
-  c2.message = msg || { paragraphs: ['This is where the body starts genuinely changing.', 'Load goes up, the reps stay honest.'], outcomes: ['Measurable strength gains in the back squat', 'A hinge you trust'] };
-  P.cycles[2].teaser = { subtitle: 'Strength becomes court speed.', paragraphs: ['Cycle 3 is where the weights get lighter and the movements get faster.', 'Expect it to feel quick.'] };
-  P.cycles.forEach((c, i) => { c.startDate = calDay(endsIn - 34 + (i - idx) * 35); c.endDate = calDay(endsIn + (i - idx) * 35); });
-  if (name) P.cycles[idx].name = name;
+  c2.message = msg === undefined ? { paragraphs: ['This is where the body starts genuinely changing. Load goes up, the reps stay honest. Every week asks a little more.', 'Second paragraph of the note.'],
+    outcomes: ['Measurable strength gains in the back squat', 'A hinge you trust', 'Four sessions a week', 'Two reps from failure, comfortably', 'Cardio kept up'] } : msg;
+  if (c2.message === null) delete c2.message;
+  P.cycles[2].teaser = { subtitle: 'Strength becomes court speed.', paragraphs: ['Cycle 3 is where the weights get lighter and the movements get faster.'] };
+  P.cycles.forEach((c, i) => {
+    if (i > 2) { delete c.startDate; delete c.endDate; return; }
+    c.startDate = calDay(endsIn - 34 + (i - idx) * 35); c.endDate = calDay(endsIn + (i - idx) * 35);
+  });
+  if (start != null) { c2.startDate = calDay(start); c2.endDate = calDay(start + 34); }
   const ex = P.workouts.days[0].blocks[1].exercises;
-  const texts = ['Your squat is the base for every sprint start.', 'A strong hinge protects the back.', 'The press balances the day.'];
-  [ex[1], ex[2], P.workouts.days[0].blocks[2].exercises[0]].slice(0, whys).forEach((e, k) => { if (e) e.why = { src: 'goal', text: texts[k] }; });
-  if (whys === 0) ex.forEach(e => { delete e.why; });
-  P.programHistory = [{ id: 'prog' + idx, label: 'Program ' + idx, subtitle: P.cycles[idx - 1] ? P.cycles[idx - 1].name : 'Foundation Forge', days: [
+  ['Your squat is the base for every sprint start.', 'A strong hinge protects the back.', 'The press balances the day.'].forEach((t, k) => { if (k < whys && ex[k + 1]) ex[k + 1].why = { src: 'goal', text: t }; });
+  if (whys === 0) P.workouts.days.forEach(d => (d.blocks || []).forEach(b => (b.exercises || []).forEach(e => { delete e.why; })));
+  P.programHistory = [{ id: 'prog1', label: 'Program 1', subtitle: 'Foundation Forge', days: [
     { label: 'Day 1', focus: 'Acceleration & Squat Strength', exercises: [{ name: 'Back Squat', detail: '3×10' }, { name: 'Box Jump', detail: '3×4' }] },
     { label: 'Day 2', focus: 'Upper', exercises: [{ name: 'Incline Dumbbell Press', detail: '3×8' }] }] }];
   return P;
 }
-const roadOf = p => p.evaluate(() => [...document.querySelectorAll('#road-wrap .rd-card')].map(c => ({
-  i: c.dataset.i, state: ['done', 'now', 'next', 'locked'].find(k => c.classList.contains('is-' + k)) || '-', name: c.querySelector('.rd-nm').textContent, chip: c.querySelector('.rd-chip').textContent.replace(/\s+/g, ' ').trim(),
-  seg: c.querySelectorAll('.rd-seg i.on').length, foot: (c.querySelector('.rd-ft small') || {}).textContent, more: c.querySelector('.rd-more') ? c.querySelector('.rd-more').getAttribute('aria-expanded') : null, open: !c.querySelector('.rd-open').hidden })).map(o => o))
-  .then(a => a);
-function norm2(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
-// The road lives in Progress's Your plan (SYS-4, 2026-12-10): Results opens first, so the road's checks switch to Your plan.
-const toPlan = async p => { await p.evaluate(() => { goTo('plan'); pgView('plan'); }); await H.until(p, () => document.querySelector('#screen-plan.active') && document.querySelector('#road-wrap .rd-card')); await H.settle(p); };
+// Five sessions inside cycle 1 (the squat 60 → 80 kg at the same reps and effort) and one in the current cycle.
+function hist(endsIn = 20) {
+  const s1 = endsIn - 34 - 35;
+  const sq = (d, w) => ({ completed_on: calDay(d), day: '1', readiness: 4, log: [{ ex: 'Barbell Back Squat', block: 'Strength', reps: 6, note: '', sets: [{ w: String(w), n: 6, r: '7', d: true }, { w: String(w), n: 6, r: '7', d: true }] }] });
+  return [sq(-1, 82.5), sq(s1 + 30, 80), sq(s1 + 23, 75), sq(s1 + 16, 70), sq(s1 + 9, 65), sq(s1 + 2, 60)];
+}
+// Amir's ticks (get_my_outcomes), as the phone keeps them: cycle 1 all judged, the current one 2 of 5 judged.
+const MOM = { my: { athlete_id: H.ID, goal: null, notes: [] }, out: { cycles: [{ cycle_index: 0, hit: [true, false, true], total: 3, judged: 3, reached: 2 }, { cycle_index: 1, hit: [true, false, null, null, null], total: 5, judged: 2, reached: 1 }] } };
+const open = (browser, o = {}) => H.openProgram(browser, Object.assign({ w: 390, h: 844, hist: hist(o.endsIn), seed: { _momentscache: MOM } }, o.open || {}, { prog: o.prog || prog(o) }));
+// Your plan, the cycle moment (a finished cycle's full screen) put away first.
+const toPlan = async p => {
+  await p.evaluate(() => { try { if (document.querySelector('.hl-moment')) closeMoment(); } catch (e) { /* none */ } goTo('plan'); pgView('plan'); scrollTo(0, 0); });
+  await H.until(p, () => document.querySelector('#screen-plan.active') && !document.getElementById('pg-plan').hidden);
+  await H.settle(p);
+};
+const card = p => p.evaluate(() => {
+  const c = document.getElementById('yp-now'), q = s => c && c.querySelector(s), t = e => e ? e.textContent.replace(/\s+/g, ' ').trim() : null;
+  return c && { chip: t(q('.yp-nchip')), name: t(q('.yp-hn')), line: t(q('.yp-hl')), big: t(q('.yp-wl')), side: [...c.querySelectorAll('.yp-left span')].map(t), on: c.querySelectorAll('.yp-seg i.on').length,
+    segs: c.querySelectorAll('.yp-seg i').length, goals: [...c.querySelectorAll('.yp-g')].map(li => ({ text: t(li.querySelector('.yp-gt')), shown: !li.hidden, hit: li.classList.contains('is-hit'), miss: li.classList.contains('is-miss') })),
+    more: q('.yp-more') && { label: t(q('.yp-more')), exp: q('.yp-more').getAttribute('aria-expanded') }, builds: [...c.querySelectorAll('.yp-q')].map(t), img: (q('.yp-img') || {}).src, share: !!q('.sh-ic') };
+});
+const road = p => p.evaluate(() => [...document.querySelectorAll('#road-wrap .yp-road > li')].map(li => {
+  const t = e => e ? e.textContent.replace(/\s+/g, ' ').trim() : null, k = ['done', 'now', 'next', 'locked', 'end'].find(x => li.classList.contains('is-' + x)) || '-';
+  return { k, here: li.classList.contains('is-here'), top: li.classList.contains('top-on'), bot: li.classList.contains('bot-on'), chip: t(li.querySelector('.yp-chip')), name: t(li.querySelector('.yp-nm, .yp-hb bdi')),
+    meta: t(li.querySelector('.yp-meta')), jump: t(li.querySelector('.yp-jump b')), reach: t(li.querySelector('.yp-reach')), sub: t(li.querySelector('.yp-sub')), here2: t(li.querySelector('.yp-hb')),
+    btns: [...li.querySelectorAll('.yp-btn')].map(t), lock: !!li.querySelector('.yp-chip svg'), grey: (() => { const i = li.querySelector('.yp-img'); return i ? getComputedStyle(i).filter : ''; })(),
+    mirror: !!li.querySelector('.yp-img.is-mirror, .yp-th.is-mirror'), fin: t(li.querySelector('.yp-fin')), node: !!li.querySelector('.yp-node svg') };
+}));
 
 (async () => {
   const shots = H.outDir();
   const t = H.checker();
   const browser = await H.launch();
+  try {
+    // ── 1. the screen: Results first, Your plan holds the current cycle, the note, the Why row and the road; the right cycle is Now; nothing sideways ──
+    {
+      const P = prog(), cur = P.cycles[1];
+      const { ctx, p } = await open(browser, { prog: P });
+      await p.evaluate(() => goTo('plan')); await H.settle(p);
+      const v = await p.evaluate(() => ({ seg: [...document.querySelectorAll('#pg-seg button')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join('|'),
+        results: !document.getElementById('pg-results').hidden, plan: !document.getElementById('pg-plan').hidden }));
+      t.check('Progress opens on Results: the switch reads Results | Your plan, Results chosen, Your plan behind it', v.seg === 'Results*|Your plan' && v.results && !v.plan, JSON.stringify(v));
+      await toPlan(p);
+      t.check('Your plan: the current cycle\'s card is on the page', await H.visible(p, '#yp-now'));
+      const old = await p.evaluate(() => document.querySelectorAll('#road-wrap .rd-card, #road-wrap .rd-map, #road-deck, #road-wrap .rd-dots, #road-wrap .rd-more, #road-wrap .rd-link-line').length);
+      t.check('the sideways deck, its dots, the small map, Open and the "Built on" line are gone', old === 0, String(old));
+      const c = await card(p);
+      t.check('the card: "Now · cycle 2 of 5", the cycle\'s name and its line on the picture', c.chip === 'Now · cycle 2 of 5' && c.name === cur.name && c.line === 'Earn the adaptation', JSON.stringify([c.chip, c.name, c.line]));
+      t.check('the card: Week 3 of 5, 20 days left and its end date, the bar filled to week 3', c.big === 'Week 3of 5' && c.side.join('|') === '20 days left|ends ' + dm(cur.endDate) && c.on === 3 && c.segs === 5, JSON.stringify([c.big, c.side, c.on, c.segs]));
+      t.check('By the end of this cycle: the first three outcomes show, the other two wait behind "2 more goals"', c.goals.length === 5 && c.goals.filter(g => g.shown).length === 3 && c.goals.slice(3).every(g => !g.shown)
+        && c.more && c.more.label === '2 more goals' && c.more.exp === 'false', JSON.stringify([c.goals.map(g => g.shown), c.more]));
+      t.check('only Amir\'s ticks: the first reached (ticked), the second not reached (muted), the rest an empty circle', c.goals[0].hit && !c.goals[0].miss && c.goals[1].miss && !c.goals[1].hit && c.goals.slice(2).every(g => !g.hit && !g.miss), JSON.stringify(c.goals));
+      // what an athlete can read (a screen reader's words, .sr-only, say reached and not reached: those are left out here)
+      const words = await p.evaluate(() => { const sr = [...document.querySelectorAll('#pg-plan .sr-only')]; sr.forEach(e => { e.style.display = 'none'; }); const w = document.getElementById('pg-plan').innerText; sr.forEach(e => { e.style.display = ''; }); return w; });
+      t.check('no "Not yet", "Not judged yet" or "Not reached" words on the screen, and What it trains (the roadmap\'s aims) is gone', !/Not yet|Not judged|Not reached|What it trains|Keep the knee quiet|trackable load/.test(words), words.slice(0, 160));
+      await p.click('#yp-now .yp-more'); await H.settle(p);
+      const c2 = await card(p);
+      t.check('"2 more goals" opens all five in place and says Show fewer', c2.goals.every(g => g.shown) && c2.more.label === 'Show fewer' && c2.more.exp === 'true', JSON.stringify(c2.more));
+      await p.click('#yp-now .yp-more'); await H.settle(p);
+      t.check('Show fewer folds them again', (await card(p)).goals.filter(g => g.shown).length === 3);
+      t.check('the Builds row hides when the cycle\'s exercises are not tagged enough (no qualities on this phone)', c.builds.length === 0 && !(await H.visible(p, '#yp-builds .yp-q')), JSON.stringify(c.builds));
+      const note = await p.evaluate(() => { const n = document.querySelector('#road-wrap .yp-note'); return n && { who: n.querySelector('.yp-nw').textContent.replace(/\s+/g, ' ').trim(), lead: n.querySelector('.yp-lead').textContent, read: n.querySelector('.yp-read').textContent.trim(), face: !!n.querySelector('.yp-av img') }; });
+      t.check('Amir\'s note: his face, "Amir · Why this cycle", the first two sentences of his note, Read all of it', !!note && note.face && note.who === 'AmirWhy this cycle'
+        && note.lead === 'This is where the body starts genuinely changing. Load goes up, the reps stay honest.' && note.read === 'Read all of it', JSON.stringify(note));
+      const why = await p.evaluate(() => { const b = document.querySelector('#road-wrap .yp-why'); return b && b.textContent.replace(/\s+/g, ' ').trim(); });
+      t.check('the Why row: "Why your plan looks like this · 2 reasons, one per exercise"', why === 'Why your plan looks like this2 reasons, one per exercise', String(why));
+      const order = await p.evaluate(() => ['#yp-now', '#road-wrap .yp-note', '#road-wrap .yp-why', '#road-wrap .yp-rh', '#road-wrap .yp-road'].map(s => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top) : null; }));
+      t.check('top to bottom: the cycle card, Amir\'s note, the Why row, Your road', order.every((y, i) => y != null && (i === 0 || y > order[i - 1])), JSON.stringify(order));
+      const r = await road(p);
+      t.check('the road: one item per cycle and the finish line, done · now · next · later · later · end', r.map(x => x.k).join() === 'done,now,next,locked,locked,end', JSON.stringify(r.map(x => x.k)));
+      t.check('the line: solid to the current node, dashed after it', r[0].bot && r[1].top && !r[1].bot && !r[2].top && !r[3].top && !r[5].top, JSON.stringify(r.map(x => [x.top, x.bot])));
+      const rail = await p.evaluate(() => { const st = (li, pe) => getComputedStyle(document.querySelector(`#road-wrap .yp-road > li:nth-child(${li}) .yp-rail`), pe).borderLeftStyle; return [st(1, '::after'), st(2, '::before'), st(2, '::after'), st(3, '::before')]; });
+      t.check('the line as drawn: solid into Now, dashed out of it', rail.join() === 'solid,solid,dashed,dashed', rail.join());
+      t.check('the done cycle: its picture with "Done · cycle 1", its name, "5 weeks · 5 sessions", its biggest jump, "2 of 3 reached", Amir\'s note and What you trained',
+        r[0].chip === 'Done · cycle 1' && r[0].name === 'Foundation Forge' && r[0].meta === '5 weeks · 5 sessions' && r[0].jump === 'Back Squat 60 → 80 kg' && r[0].reach === '2 of 3 reached'
+        && r[0].btns.join('|') === 'Amir’s note|What you trained' && r[0].node, JSON.stringify(r[0]));
+      t.check('now: the dark bar, You are here, "Load & Build · week 3 of 5", no big picture', r[1].here2 === 'You are here' + cur.name + ' · week 3 of 5' && !r[1].chip && !r[1].node, JSON.stringify(r[1]));
+      t.check('next: its picture, "Next · from" its start date, its name and its teaser\'s line (no tagline under it)', r[2].chip === 'Next · from ' + dm(P.cycles[2].startDate) && r[2].name === 'Power Translation' && r[2].sub === 'Strength becomes court speed.'
+        && !/Turn strength into speed/.test(words), JSON.stringify(r[2]));
+      const d4 = addDays(P.cycles[2].endDate, 1), d5 = addDays(d4, 35), end5 = addDays(d5, 27);
+      t.check('later: greyscale (not blurred), a lock and the date each starts, chained from the cycle before: its weeks text (5), then lengthWeeks (4) over the text', r[3].lock && r[4].lock && /grayscale/.test(r[3].grey) && !/blur/.test(r[3].grey)
+        && r[3].chip === 'From ' + dm(d4) && r[4].chip === 'From ' + dm(d5) && r[3].name === 'Brake Check' && !/Control the stop/.test(words), JSON.stringify([r[3].chip, r[4].chip, r[3].grey, dm(d4), dm(d5)]));
+      t.check('the finish line and the last cycle\'s end date', r[5].fin === 'Finish line' + dm(end5), JSON.stringify(r[5].fin));
+      t.check('the weeks text is never shown ("Weeks 16–20")', !/Weeks \d/.test(words));
+      t.check('nothing runs off the side at 390', (await sideways(p)) <= 0, String(await sideways(p)));
+      await p.screenshot({ path: path.join(shots, 'your-plan-390.png'), fullPage: true });
+      t.check('no page errors (screen)', p.errs.length === 0, p.errs.join(' | '));
+      await ctx.close();
+    }
 
-  // ── 1. the screen: title, the map and the deck, one stop Now, nothing sideways ──
-  {
-    const P = prog();
-    const { ctx, p } = await H.openProgram(browser, { prog: P, w: 390, h: 844 });
-    await p.evaluate(() => goTo('plan')); await H.settle(p);
-    const v = await p.evaluate(() => ({ seg: [...document.querySelectorAll('#pg-seg button')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join('|'),
-      segOn: !document.getElementById('pg-seg').hidden, results: !document.getElementById('pg-results').hidden, plan: !document.getElementById('pg-plan').hidden,
-      goal: !!document.querySelector('#pg-results #goal-wrap .gl-card'), weeks: !!document.querySelector('#pg-results > #fw-wrap') }));   // its card draws with its server answer, which this fixture has not
-    t.check('Progress opens on Results: the switch reads Results | Your plan, Results chosen, the road behind Your plan, the This cycle card and Your weeks on the page',
-      v.seg === 'Results*|Your plan' && v.segOn && v.results && !v.plan && v.goal && v.weeks, JSON.stringify(v));
-    await toPlan(p);
-    const sw = await p.evaluate(() => ({ results: !document.getElementById('pg-results').hidden, plan: !document.getElementById('pg-plan').hidden, pressed: document.getElementById('pg-seg-plan').getAttribute('aria-pressed') }));
-    t.check('Your plan: the road shows, Results hides, the switch says so', !sw.results && sw.plan && sw.pressed === 'true', JSON.stringify(sw));
-    const c = await p.evaluate(() => ({ title: (document.querySelector('#screen-plan .pg-title') || {}).textContent, stops: document.querySelectorAll('#road-wrap .rd-stop').length,
-      cards: document.querySelectorAll('#road-wrap .rd-card').length, deck: !!document.getElementById('road-deck'), oldRows: document.querySelectorAll('.road-row, #cycle-card-wrap .cyc-card').length,
-      habDoor: !!document.querySelector('#screen-plan [onclick*="habits"]') }));
-    t.check('Progress: the title, five stops on the map, five cards in the deck, no old road rows or cover', c.title === 'Progress' && c.stops === 5 && c.cards === 5 && c.deck && c.oldRows === 0, JSON.stringify(c));
-    t.check('Progress: the habits door is gone (Home\'s Your day opens Daily habits)', !c.habDoor, JSON.stringify(c.habDoor));
-    const r = await roadOf(p);
-    t.check('the road: Done, Now, Up next, Later, Later, each card reads its state', r.map(x => x.state).join() === 'done,now,next,locked,locked' && /^Done/.test(r[0].chip) && /^Now/.test(r[1].chip) && /^Up next/.test(r[2].chip) && /^Later/.test(r[3].chip), JSON.stringify(r.map(x => [x.state, x.chip])));
-    t.check('the road: the Now card is Load & Build, its week bar fills to the week the foot names (Week N of 5), the finished stop fills all 5', r[1].name === 'Load & Build' && r[1].seg >= 1 && r[1].seg < 5 && r[1].foot === 'Week ' + r[1].seg + ' of 5' && r[0].seg === 5, JSON.stringify(r.map(x => [x.name, x.seg])));
-    t.check('every stop starts folded (Open is the reader choice; the Now card is the one in view)', r.every(x => !x.open), JSON.stringify(r.map(x => x.open)));
-    t.check('nothing runs off the side at 390', (await sideways(p)) <= 0, String(await sideways(p)));
-    await p.screenshot({ path: path.join(shots, 'road-390.png') });
-    t.check('no page errors (screen)', p.errs.length === 0, p.errs.join(' | '));
-    await ctx.close();
-  }
+    // ── 2. the doors: Read all of it and Amir's note open the note sheet, What you trained the archive, the Why row the Why page, a quality chip its page ──
+    {
+      const { ctx, p } = await open(browser);
+      await toPlan(p);
+      const sheet = async () => { await H.until(p, () => { const s = document.querySelector('#hist-overlay.visible .readiness-modal'); return s && s.innerText.length > 20; }, 3000);
+        return p.evaluate(() => { const s = document.querySelector('#hist-overlay .readiness-modal'); return { open: document.getElementById('hist-overlay').classList.contains('visible'), text: s ? s.innerText.replace(/\s+/g, ' ') : '' }; }); };
+      await p.click('#road-wrap .yp-read');
+      const n1 = await sheet();
+      t.check('Read all of it opens his whole note in the sheet', n1.open && /genuinely changing/.test(n1.text) && /Second paragraph of the note/.test(n1.text), n1.text.slice(0, 160));
+      await p.evaluate(() => closeHistorySheet()); await H.settle(p);
+      await p.click('#road-wrap .yp-road > li.is-done .yp-btn:not(.yp-arch)');
+      const n2 = await sheet();
+      t.check('the done cycle\'s Amir\'s note opens that cycle\'s note', n2.open && /most important one/.test(n2.text), n2.text.slice(0, 160));
+      await p.evaluate(() => closeHistorySheet()); await H.settle(p);
+      await p.click('#road-wrap .yp-why');
+      const w = await sheet();
+      t.check('the Why row opens the Why page', w.open && /Why/.test(w.text) && /sprint start/.test(w.text), w.text.slice(0, 160));
+      await p.evaluate(() => closeHistorySheet()); await H.settle(p);
+      await p.click('#road-wrap .yp-arch');
+      await H.until(p, () => document.querySelector('#screen-archive.active'), 3000);
+      const a = await p.evaluate(() => ({ scr: document.querySelector('.screen.active').id, title: document.getElementById('archive-title').textContent, back: document.querySelector('#screen-archive .archive-back').getAttribute('aria-label') }));
+      t.check('What you trained opens that cycle\'s archive, whose ← goes back to Progress', a.scr === 'screen-archive' && a.title === 'Foundation Forge' && a.back === 'Back to Progress', JSON.stringify(a));
+      await p.click('#screen-archive .archive-back'); await H.settle(p);
+      t.check('and back on Progress it is still Your plan', await p.evaluate(() => document.querySelector('.screen.active').id === 'screen-plan' && !document.getElementById('pg-plan').hidden));
+      // Builds: the Quality Map's rule over the whole cycle, once the Spine's entries and the qualities are on the phone.
+      const b = await p.evaluate(() => {
+        setQualities([{ id: 'strength', name: 'Strength', line: 'Force.', sort: 1 }, { id: 'muscle', name: 'Muscle', line: 'Size.', sort: 2 }, { id: 'armour', name: 'Armour', line: 'Robust.', sort: 9 }]);
+        const names = new Map(); DATA.workouts.days.forEach(d => (d.blocks || []).forEach(bl => (bl.exercises || []).forEach(ex => (ex.type === 'circuit' ? ex.items || [] : [ex]).forEach(it => names.set(it.name, it.exId || '')))));
+        setSpine([...names].map(([nm, id], k) => ({ id: id || 'x' + k, name: nm, aliases: [], equipment: [], cues: { good: [], bad: [] }, qualities: k % 3 === 2 ? ['armour', 'strength'] : ['strength', 'muscle'] })));
+        paintDayQualities();
+        return [...document.querySelectorAll('#yp-now .yp-q')].map(x => x.textContent.trim());
+      });
+      t.check('Builds: the cycle\'s top qualities as chips (two or three), strength first', b.length >= 2 && b.length <= 3 && b[0] === 'Strength', JSON.stringify(b));
+      const tall = await p.evaluate(() => Math.min(...[...document.querySelectorAll('#road-wrap button, #yp-now button')].filter(x => x.getClientRects().length).map(x => Math.round(x.getBoundingClientRect().height))));
+      t.check('every button on Your plan is at least 44 px tall', tall >= 44, String(tall));
+      await p.click('#yp-now .yp-q');
+      const q = await sheet();
+      t.check('a quality chip opens that quality\'s page', q.open && /Strength/.test(q.text), q.text.slice(0, 120));
+      t.check('no page errors (doors)', p.errs.length === 0, p.errs.join(' | '));
+      await ctx.close();
+    }
 
-  // ── 2. Open and Close, the stop's contents ──
-  {
-    const { ctx, p } = await H.openProgram(browser, { prog: prog(), w: 390, h: 844 });
-    await toPlan(p);
-    const o = await p.evaluate(async () => {
-      const c = document.querySelector('#road-wrap .rd-card.is-now'), b = c.querySelector('.rd-more');
-      const read = () => ({ exp: b.getAttribute('aria-expanded'), hidden: c.querySelector('.rd-open').hidden, label: b.textContent.trim() });
-      const a0 = read(); b.click(); const a1 = read(); b.click(); const a2 = read();   // toggleStop flips the fold at once
-      return { a0, a1, a2 };
-    });
-    t.check('Open is a button that says what it did: Close when open, Open when folded, aria-expanded follows', o.a0.exp === 'false' && o.a0.label === 'Open' && o.a0.hidden && o.a1.exp === 'true' && o.a1.label === 'Close' && !o.a1.hidden && o.a2.exp === 'false' && o.a2.hidden, JSON.stringify(o));
-    const k = await p.evaluate(() => { const c = document.querySelector('#road-wrap .rd-card.is-now'); c.querySelector('.rd-more').click(); const q = s => [...c.querySelectorAll(s)].map(e => norm2(e.textContent));
-      function norm2(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
-      return { built: norm2((c.querySelector('.rd-link-line') || {}).textContent), tiles: q('.rd-outs li').length, outs: q('.rd-outs li'), aims: q('.rd-chips li'), note: !!c.querySelector('[onclick*="openStopNote"]'), why: !!c.querySelector('.road-why, [onclick*="why"]'),
-        share: !!c.querySelector('[onclick*="share"]'), fwOut: !c.querySelector('#fw-wrap') && !!document.querySelector('#pg-results > #fw-wrap') }; });
-    // Your weeks left the fold for the page itself (Amir, 2026-12-10: "Why is it gone?"): stage 4 had it here, hidden until Open.
-    t.check('the open Now stop: what it is built on, one tile per outcome, its aims as chips, Amir\'s note; Your weeks is on the page, not in the fold', /Foundation Forge/.test(k.built) && k.tiles === 2 && k.aims.length === 2 && k.note && k.fwOut, JSON.stringify(k));
-    t.check('outcomes are expectations, not verdicts: no tick Amir has not given', k.outs.every(s => /Not yet|Not judged yet/.test(s)), JSON.stringify(k.outs));
-    await p.evaluate(() => document.querySelector('#road-wrap .rd-card.is-now [onclick*="openStopNote"]').click());
-    await H.until(p, () => { const s = document.querySelector('#hist-overlay .readiness-modal'); return s && s.innerText.length > 20; });
-    const n = await p.evaluate(() => { const s = document.querySelector('#hist-overlay .readiness-modal'); return { open: !!s && s.innerText.length > 20, text: s ? norm3(s.innerText) : '' };
-      function norm3(s) { return String(s || '').replace(/\s+/g, ' ').trim(); } });
-    t.check('Amir\'s note opens as a sheet with his first paragraph', n.open && /genuinely changing/.test(n.text), JSON.stringify(n));
-    t.check('no page errors (open)', p.errs.length === 0, p.errs.join(' | '));
-    await ctx.close();
-  }
+    // ── 3. the states: past the end, before the start, the last days, no note, no cycles ──
+    {
+      const { ctx, p } = await open(browser, { endsIn: -4 });
+      await toPlan(p);
+      const c = await card(p), r = await road(p);
+      t.check('past its end: "Done · cycle 2 of 5", Cycle complete, ended and its date, the bar full', c.chip === 'Done · cycle 2 of 5' && c.big === 'Cycle complete' && /^ended \d{1,2} \w{3}$/.test(c.side[0]) && c.on === 5, JSON.stringify([c.chip, c.big, c.side, c.on]));
+      t.check('past its end: the road\'s current bar says complete, its node is ticked, the line into it solid and out of it dashed', r[1].here && r[1].here2 === 'You are hereLoad & Build · complete' && r[1].node && r[1].top && !r[1].bot, JSON.stringify(r[1]));
+      t.check('past its end: the next cycle, whose start date has passed, waits for Amir', r[2].chip === 'Next · waiting for Amir', String(r[2].chip));
+      t.check('past its end: the Share icon on the card when there is something to share', c.share === await p.evaluate(() => { try { return hlCycleSpecs().length > 0; } catch (e) { return false; } }), String(c.share));
+      t.check('no page errors (past the end)', p.errs.length === 0, p.errs.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { ctx, p } = await open(browser, { start: 3 });
+      await toPlan(p);
+      const c = await card(p), r = await road(p);
+      t.check('before its start: "Starts" and the day, its weeks and its end date, nothing filled', /^Starts \w{3} \d{1,2} \w{3}$/.test(c.big) && c.side[0] === '5 weeks' && /^ends /.test(c.side[1]) && c.on === 0, JSON.stringify([c.big, c.side, c.on]));
+      t.check('before its start: the road\'s bar says when it starts', /^You are hereLoad & Build · starts \d{1,2} \w{3}$/.test(r[1].here2), String(r[1].here2));
+      await ctx.close();
+    }
+    for (const [endsIn, want] of [[1, '1 day left'], [0, 'Last day']]) {
+      const { ctx, p } = await open(browser, { endsIn });
+      await toPlan(p);
+      const c = await card(p);
+      t.check(`the days left: ${endsIn} → "${want}"`, c.side[0] === want, JSON.stringify(c.side));
+      await ctx.close();
+    }
+    {
+      const { ctx, p } = await open(browser, { msg: null });
+      await toPlan(p);
+      const v = await p.evaluate(() => ({ note: !!document.querySelector('#road-wrap .yp-note'), goals: !!document.querySelector('#yp-now .yp-gl') }));
+      t.check('a cycle with no message: no note card and no goals list', !v.note && !v.goals, JSON.stringify(v));
+      await ctx.close();
+    }
+    {
+      const P = prog(); P.cycles = []; P.programHistory = [];
+      const { ctx, p } = await open(browser, { prog: P });
+      await p.evaluate(() => goTo('plan')); await H.settle(p);
+      const v = await p.evaluate(() => ({ seg: !document.getElementById('pg-seg').hidden, road: document.getElementById('road-wrap').innerHTML.trim().length }));
+      t.check('no cycles and no past cycle: no Your plan (the switch hides, Results is the page)', !v.seg && v.road === 0, JSON.stringify(v));
+      t.check('no page errors (no cycles)', p.errs.length === 0, p.errs.join(' | '));
+      await ctx.close();
+    }
+    for (const whys of [2, 0]) {
+      const { ctx, p } = await open(browser, { whys });
+      await toPlan(p);
+      const w = await p.evaluate(() => !!document.querySelector('#road-wrap .yp-why'));
+      t.check(`${whys} reasons: the Why row is ${whys ? 'there' : 'absent'}`, w === !!whys, String(w));
+      await ctx.close();
+    }
 
-  // ── 3. swiping to another stop: the next stop shows its teaser, the finished one its archive ──
-  {
-    const { ctx, p } = await H.openProgram(browser, { prog: prog(), w: 390, h: 844 });
-    await toPlan(p);
-    // roadJump glides the deck (smooth scroll); the map's ring follows the scroll, so wait for the ring, then open the card (toggleStop is immediate).
-    const visit = async i => {
-      await p.evaluate(i => document.querySelector(`#road-wrap .rd-stop[data-i="${i}"]`).click(), i);
-      await H.until(p, i => { const v = document.querySelector('#road-wrap .rd-stop.is-view'); return v && v.dataset.i === String(i); }, 3000, i);
-      return p.evaluate(i => { const c = document.querySelector(`#road-wrap .rd-card[data-i="${i}"]`), b = c.querySelector('.rd-more'); if (b.getAttribute('aria-expanded') !== 'true') b.click();
-        return { view: document.querySelector('#road-wrap .rd-stop.is-view').dataset.i, text: String(c.querySelector('.rd-open').innerText).replace(/\s+/g, ' '), arch: !!c.querySelector('.road-arch') }; }, i);
-    };
-    const two = await visit(2), zero = await visit(0);
-    const s = { two, arch: zero.arch, view0: zero.view };
-    t.check('tapping a stop on the map brings its card into view and marks it', s.two.view === '2' && s.view0 === '0', JSON.stringify([s.two.view, s.view0]));
-    t.check('the Up next stop shows its teaser', /Strength becomes court speed/.test(s.two.text) || /weights get lighter/.test(s.two.text), s.two.text.slice(0, 200));
-    t.check('the finished stop has the Cycle archive door', s.arch);
-    await p.evaluate(() => document.querySelector('#road-wrap .road-arch').click());
-    await H.until(p, () => !document.querySelector('#screen-plan.active'), 3000);
-    const a = await active(p);
-    t.check('the archive door opens the archive page', /hist|archive|cycle/i.test(a), a);
-    await ctx.close();
-  }
+    // ── 4. pictures: two of one family in a row, the second mirrored; a woman's version where one exists, on the card and the bar alike ──
+    {
+      const P = prog(); P.cycles[3].art = 'peak';
+      const { ctx, p } = await open(browser, { prog: P });
+      await toPlan(p);
+      const r = await road(p);
+      t.check('two later cycles of one picture family: the second is mirrored, the first is not', !r[3].mirror && r[4].mirror && !r[0].mirror && !r[2].mirror, JSON.stringify(r.map(x => x.mirror)));
+      await ctx.close();
+    }
+    for (const sex of ['female', 'male', null]) {
+      const P = prog();
+      ['bedrock', 'iron', 'voltage'].forEach((a, i) => { P.cycles[i].art = a; });
+      if (sex) P.athlete.sex = sex; else delete P.athlete.sex;
+      const { ctx, p } = await open(browser, { prog: P });
+      await toPlan(p);
+      const got = await p.evaluate(() => { const file = s => (String(s || '').match(/cycles\/([\w-]+)\.webp/) || [])[1];
+        return { card: file((document.querySelector('#yp-now .yp-img') || {}).src), bar: file((document.querySelector('#road-wrap .yp-th') || {}).getAttribute('style')),
+          road: [...document.querySelectorAll('#road-wrap .yp-road .yp-img')].map(i => file(i.src)) }; });
+      const want = sex === 'female' ? 'iron-v3' : 'iron-v2', next = sex === 'female' ? 'voltage-v3' : 'voltage-v2';
+      t.check(`athlete.sex ${sex || 'not set'}: the card and the You are here bar show ${want}, the next card ${next}`, got.card === want && got.bar === want && got.road[1] === next && got.road[0] === 'bedrock-v3', JSON.stringify(got));
+      await ctx.close();
+    }
 
-  // ── 4. past the end date, and the days a stop has left ──
-  {
-    const { ctx, p } = await H.openProgram(browser, { prog: prog({ endsIn: -4 }), w: 390, h: 844 });
-    await toPlan(p);
-    const r = await roadOf(p);
-    t.check('past its end date the stop still shows as a stop (no crash, one card per cycle)', r.length === 5 && !!r[1].name, JSON.stringify(r.map(x => [x.state, x.chip])));
-    t.check('no page errors (past the end)', p.errs.length === 0, p.errs.join(' | '));
-    await ctx.close();
-  }
+    // ── 5. past cycles: each finished cycle opens its own archive; one from an earlier roadmap keeps a row of its own under the road, and its sheet lists all ──
+    {
+      const pastProg = () => {
+        const P = prog({ idx: 2 }), c = P.cycles, day = n => ({ label: 'Day ' + n, focus: 'Lower', exercises: [{ name: 'Back Squat', detail: '4×6' }] });
+        P.programHistory = [
+          { id: 'prog2', label: 'Program 02 · ' + c[1].name, subtitle: c[1].name + ' · Weeks 6–10 · 2026-10-17 → 2026-11-20', days: [day(1), day(2)] },
+          { id: 'prog1', label: 'Program 1', subtitle: c[0].name, days: [day(1)] },
+          { id: 'old3', label: 'Program 03 · Ground Work', subtitle: 'Weeks 11–15 · 3 days', days: [day(1), day(2), day(3)] }];
+        return P;
+      };
+      const P = pastProg();
+      const { ctx, p } = await open(browser, { prog: P });
+      await toPlan(p);
+      const r = await road(p);
+      t.check('each finished cycle on the road has What you trained', r[0].btns.includes('What you trained') && r[1].btns.includes('What you trained'), JSON.stringify(r.slice(0, 2).map(x => x.btns)));
+      const row = await p.evaluate(() => { const b = document.getElementById('cycles-row'), rw = document.getElementById('road-wrap');
+        return b && { text: b.textContent.replace(/\s+/g, ' ').trim(), under: !!(rw.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
+      t.check('the cycle from an earlier roadmap: an Earlier cycles row under the road, naming it', !!row && row.under && row.text === 'Earlier cycles1 cycle · Ground Work', JSON.stringify(row));
+      t.check('the row is on the screen', await H.visible(p, '#cycles-row'));
+      await p.click('#cycles-row'); await H.settle(p);
+      const sh = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'); return { open: ov.classList.contains('visible'), title: (ov.querySelector('.readiness-title') || {}).textContent,
+        rows: [...ov.querySelectorAll('.pc-list .pg-row')].map(b => ({ n: b.querySelector('.pc-n').textContent.trim(), name: b.querySelector('b').textContent, line: b.querySelector('small').textContent.replace(/\s+/g, ' ').trim() })) }; });
+      t.check('its sheet lists every past cycle, newest first, with its number and its dates or weeks', sh.open && sh.title === 'Past cycles' && sh.rows.map(x => x.name).join('|') === [P.cycles[1].name, P.cycles[0].name, 'Ground Work'].join('|')
+        && sh.rows[0].n === '2' && sh.rows[0].line === '17 Oct – 20 Nov · 5 weeks' && sh.rows[2].n === '3' && sh.rows[2].line === '5 weeks', JSON.stringify(sh));
+      await p.click('.pc-list .pg-row:nth-child(3)'); await H.settle(p);
+      const arc = await p.evaluate(() => ({ scr: document.querySelector('.screen.active').id, label: document.getElementById('archive-label').textContent, title: document.getElementById('archive-title').textContent,
+        weeks: document.getElementById('archive-weeks').textContent.replace(/\s+/g, ' ').trim(), img: !document.getElementById('archive-img').hidden, back: document.querySelector('#screen-archive .archive-back').getAttribute('aria-label') }));
+      t.check('its page keeps its own name, number and weeks, borrows no picture, and its ← says Back to Past cycles', arc.scr === 'screen-archive' && arc.label === 'Completed · Cycle 3' && arc.title === 'Ground Work'
+        && arc.weeks === '5 weeks · 3 days a week' && !arc.img && arc.back === 'Back to Past cycles', JSON.stringify(arc));
+      await p.click('#screen-archive .archive-back'); await H.settle(p);
+      t.check('← goes back to Progress with the sheet open again', await p.evaluate(() => document.querySelector('.screen.active').id === 'screen-plan' && document.getElementById('hist-overlay').classList.contains('visible')));
+      t.check('no page errors (past cycles)', p.errs.length === 0, p.errs.join(' | '));
+      await ctx.close();
+      const z = await open(browser);
+      await toPlan(z.p);
+      t.check('every past cycle on the road: no extra row', await z.p.evaluate(() => !document.getElementById('cycles-row')));
+      await z.ctx.close();
+    }
 
-  // ── 5. Why your plan looks like this: the door is there with reasons, absent without ──
-  for (const whys of [3, 0]) {
-    const { ctx, p } = await H.openProgram(browser, { prog: prog({ whys }), w: 390, h: 844 });
-    await toPlan(p);
-    const w = await p.evaluate(() => !![...document.querySelectorAll('#screen-plan button, #screen-plan a')].find(b => /Why your plan/i.test(b.textContent)));
-    t.check(`${whys} reasons: the Why your plan door is ${whys ? 'there' : 'absent'}`, w === !!whys, String(w));
-    await ctx.close();
-  }
+    // ── 6. Farsi: right to left (the line on the right), the words in Farsi, the names in English, Shamsi dates ──
+    {
+      const P = prog(); P.athlete.lang = 'fa';
+      const { ctx, p } = await open(browser, { prog: P, open: { init: "localStorage.setItem('aa_lang', 'fa');" } });
+      await toPlan(p);
+      await H.until(p, () => /دورهٔ/.test((document.querySelector('#yp-now .yp-nchip') || {}).textContent || ''), 4000);
+      const f = await p.evaluate(() => {
+        const t = s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
+        const li = document.querySelector('#road-wrap .yp-road > li.is-done'), node = li.querySelector('.yp-node').getBoundingClientRect(), cardR = li.querySelector('.yp-card').getBoundingClientRect();
+        return { dir: document.documentElement.dir, chip: t('#yp-now .yp-nchip'), name: t('#yp-now .yp-hn'), big: t('#yp-now .yp-wl'), side: t('#yp-now .yp-left'), gh: t('#yp-now .yp-gh'), more: t('#yp-now .yp-more'),
+          read: t('#road-wrap .yp-read'), rh: t('#road-wrap .yp-rh'), done: t('#road-wrap li.is-done .yp-chip'), here: t('#road-wrap .yp-hb small'), next: t('#road-wrap li.is-next .yp-chip'),
+          later: t('#road-wrap li.is-locked .yp-chip'), fin: t('#road-wrap .yp-fin'), doneName: t('#road-wrap li.is-done .yp-nm'), lineRight: node.left > cardR.right };
+      });
+      t.check('Farsi: the page is right to left and the road\'s line runs on the right', f.dir === 'rtl' && f.lineRight, JSON.stringify([f.dir, f.lineRight]));
+      t.check('Farsi: the card\'s words are Farsi (now, the week, the days left, the outcomes\' title, more goals), the cycle\'s name stays English',
+        /^الان/.test(f.chip) && /دورهٔ ۲ از ۵/.test(f.chip) && f.name === 'Load & Build' && /هفته/.test(f.big) && /روز مونده/.test(f.side) && /^تا /.test(f.side.split('مونده')[1].trim()) && f.gh === 'تا آخر این دوره' && /هدف دیگه/.test(f.more), JSON.stringify(f));
+      t.check('Farsi: the note, the road\'s title and every chip are Farsi, the done cycle\'s name English',
+        f.read === 'همه‌ش رو بخون' && f.rh === 'مسیرت' && /^تموم شد/.test(f.done) && f.here === 'الان اینجایی' && /^بعدی/.test(f.next) && /^از /.test(f.later) && /^خط پایان/.test(f.fin) && f.doneName === 'Foundation Forge', JSON.stringify(f));
+      t.check('Farsi: no English month or Latin digit in the dates', ![f.side, f.next, f.later, f.fin].some(s => /Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|\d/.test(s)), JSON.stringify([f.side, f.next, f.later, f.fin]));
+      t.check('Farsi: nothing runs off the side', (await sideways(p)) <= 0, String(await sideways(p)));
+      await p.screenshot({ path: path.join(shots, 'your-plan-fa-390.png'), fullPage: true });
+      t.check('no page errors (Farsi)', p.errs.length === 0, p.errs.join(' | '));
+      await ctx.close();
+    }
 
-  // ── 6. Past cycles (IA-P1-1, 2026-12-10): every past cycle has a door under More, a sheet newest first, each opening its page with its own name,
-  // and ← back to the sheet. Three entries in the shapes the server holds: a full subtitle with dates, a bare name, and one from an earlier roadmap
-  // ("Ground Work") that matches no cycle of this one and so keeps its own name, number and weeks, and borrows no picture. ──
-  {
-    const pastProg = () => {
-      const P = prog({ idx: 2 }), c = P.cycles, day = n => ({ label: 'Day ' + n, focus: 'Lower', exercises: [{ name: 'Back Squat', detail: '4×6' }] });
-      P.programHistory = [
-        { id: 'prog2', label: 'Program 02 · ' + c[1].name, subtitle: c[1].name + ' · Weeks 6–10 · 2026-10-17 → 2026-11-20', days: [day(1), day(2)] },
-        { id: 'prog1', label: 'Program 1', subtitle: c[0].name, days: [day(1)] },
-        { id: 'old3', label: 'Program 03 · Ground Work', subtitle: 'Weeks 11–15 · 3 days', days: [day(1), day(2), day(3)] }];
-      return P;
-    };
-    const P = pastProg();
-    const { ctx, p } = await H.openProgram(browser, { prog: P, w: 390, h: 844 });
-    await toPlan(p);
-    const row = await p.evaluate(() => { const r = document.getElementById('cycles-row'), rw = document.getElementById('road-wrap');
-      return r && { text: r.textContent.replace(/\s+/g, ' ').trim(), afterWeight: !!r.closest('#pg-plan') && !!(r.compareDocumentPosition(rw) & Node.DOCUMENT_POSITION_FOLLOWING), label: r.getAttribute('aria-label') }; });
-    t.check('Past cycles: the row in Your plan, above the road, says how many and the newest names', !!row && row.afterWeight && row.text === `Past cycles3 cycles · ${P.cycles[1].name}, ${P.cycles[0].name}…`, JSON.stringify(row));
-    t.check('Past cycles: the row is visible on Progress', await H.visible(p, '#cycles-row'));
-    await p.click('#cycles-row'); await H.settle(p);
-    const sh = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'); return { open: ov.classList.contains('visible'), title: (ov.querySelector('.readiness-title') || {}).textContent,
-      rows: [...ov.querySelectorAll('.pc-list .pg-row')].map(b => ({ n: b.querySelector('.pc-n').textContent.trim(), name: b.querySelector('b').textContent, line: b.querySelector('small').textContent.replace(/\s+/g, ' ').trim() })) }; });
-    t.check('the sheet opens with every past cycle, newest first', sh.open && sh.title === 'Past cycles' && sh.rows.map(r => r.name).join('|') === [P.cycles[1].name, P.cycles[0].name, 'Ground Work'].join('|'), JSON.stringify(sh));
-    t.check('each row: its number, and its dates and weeks (from the entry, else from the cycle), or only its weeks', sh.rows.length === 3 && sh.rows[0].n === '2' && sh.rows[0].line === '17 Oct – 20 Nov · 5 weeks'
-      && sh.rows[1].n === '1' && /^\d{1,2} \w{3} – \d{1,2} \w{3} · 5 weeks$/.test(sh.rows[1].line) && sh.rows[2].n === '3' && sh.rows[2].line === '5 weeks', JSON.stringify(sh.rows));
-    await p.click('.pc-list .pg-row:nth-child(3)'); await H.settle(p);
-    const arc = await p.evaluate(() => ({ scr: document.querySelector('.screen.active').id, label: document.getElementById('archive-label').textContent, title: document.getElementById('archive-title').textContent,
-      weeks: document.getElementById('archive-weeks').textContent.replace(/\s+/g, ' ').trim(), img: !document.getElementById('archive-img').hidden, sheet: document.getElementById('hist-overlay').classList.contains('visible'),
-      back: document.querySelector('#screen-archive .archive-back').getAttribute('aria-label'), days: document.querySelectorAll('#archive-scroll .archive-day').length }));
-    t.check('a row opens that cycle\'s page: its own name and number, its weeks and days, no borrowed picture, the sheet closed', arc.scr === 'screen-archive' && arc.label === 'Completed · Cycle 3' && arc.title === 'Ground Work'
-      && arc.weeks === '5 weeks · 3 days a week' && !arc.img && !arc.sheet && arc.days === 3, JSON.stringify(arc));
-    t.check('its ← says Back to Past cycles', arc.back === 'Back to Past cycles', arc.back);
-    await p.click('#screen-archive .archive-back'); await H.settle(p);
-    const back = await p.evaluate(() => ({ scr: document.querySelector('.screen.active').id, sheet: document.getElementById('hist-overlay').classList.contains('visible'), rows: document.querySelectorAll('.pc-list .pg-row').length }));
-    t.check('← goes back to Progress with the sheet open again', back.scr === 'screen-plan' && back.sheet && back.rows === 3, JSON.stringify(back));
-    await p.click('.pc-list .pg-row:nth-child(1)'); await H.settle(p);
-    const first = await p.evaluate(() => ({ label: document.getElementById('archive-label').textContent, title: document.getElementById('archive-title').textContent, weeks: document.getElementById('archive-weeks').textContent.replace(/\s+/g, ' ').trim() }));
-    t.check('the full entry: the cycle\'s name, not the raw subtitle, and its dates written out', first.label === 'Completed · Cycle 2' && first.title === P.cycles[1].name && first.weeks === '17 Oct – 20 Nov · 5 weeks · 2 days a week', JSON.stringify(first));
-    await p.evaluate(() => { closeHistorySheet(); goTo('plan'); }); await H.settle(p);
-    const door = await p.evaluate(() => { const b = document.querySelector('#road-wrap .road-arch'); return b ? b.textContent.replace(/\s+/g, ' ').trim() : null; });
-    t.check('the road\'s door says what the page holds: What you trained', door === 'Cycle archiveWhat you trained›', String(door));
-    await p.evaluate(() => goTo('archive', DATA.programHistory[0].id)); await H.settle(p);
-    t.check('opened from the road, the page\'s ← says Back to Progress', await p.evaluate(() => document.querySelector('#screen-archive .archive-back').getAttribute('aria-label')) === 'Back to Progress');
-    await p.click('#screen-archive .archive-back'); await H.settle(p);
-    t.check('and goes back to Progress with no sheet', await p.evaluate(() => document.querySelector('.screen.active').id === 'screen-plan' && !document.getElementById('hist-overlay').classList.contains('visible')));
-    t.check('no page errors (past cycles)', p.errs.length === 0, p.errs.join(' | '));
-    await ctx.close();
-    // In Farsi: the words around the names, the names kept in English.
-    const f = await H.openProgram(browser, { prog: pastProg(), w: 390, h: 844, init: "localStorage.setItem('aa_lang_beta', '1'); localStorage.setItem('aa_lang', 'fa');" });
-    await toPlan(f.p);
-    await f.p.click('#cycles-row'); await H.settle(f.p);
-    const fa = await f.p.evaluate(() => ({ row: document.getElementById('cycles-row').textContent.replace(/\s+/g, ' ').trim(), title: (document.querySelector('#hist-overlay .readiness-title') || {}).textContent,
-      line: (document.querySelector('.pc-list .pg-row small') || {}).textContent }));
-    t.check('Farsi: the row, the sheet and a row\'s line in Farsi, the names in English', /دوره‌های قبلی/.test(fa.row) && /۳ دوره/.test(fa.row) && fa.title === 'دوره‌های قبلی' && /تا/.test(fa.line) && /هفته/.test(fa.line) && !/weeks|Oct|Nov/.test(fa.line), JSON.stringify(fa));
-    await f.ctx.close();
-    // No past cycle, no row.
-    const P0 = prog(); P0.programHistory = [];
-    const z = await H.openProgram(browser, { prog: P0, w: 390, h: 844 });
-    await toPlan(z.p);
-    t.check('no past cycle: no Past cycles row', await z.p.evaluate(() => !document.getElementById('cycles-row')));
-    await z.ctx.close();
-  }
-
-  // Women's versions (2026-12-11, Amir: "keep both", "by gender, automatic"): athlete.sex 'female' sees a family's woman's picture where one
-  // exists (iron, voltage), on the card and in the small map's circle alike; a man, and anyone not marked, the family's usual picture.
-  for (const sex of ['female', 'male', null]) {
-    const P = prog();
-    ['bedrock', 'iron', 'voltage'].forEach((a, i) => { P.cycles[i].art = a; });
-    if (sex) P.athlete.sex = sex; else delete P.athlete.sex;
-    const { ctx, p } = await H.openProgram(browser, { prog: P, w: 390, h: 844 });
-    await toPlan(p);
-    const got = await p.evaluate(() => {
-      const file = s => (String(s || '').match(/cycles\/([\w-]+)\.webp/) || [])[1];
-      return { faces: [...document.querySelectorAll('#road-wrap .rd-face')].map(e => file(e.getAttribute('style'))),
-        card: file((document.querySelector('#road-wrap .rd-card[data-i="1"] .cyc-img') || {}).src) };
-    });
-    const want = sex === 'female' ? ['bedrock-v3', 'iron-v3', 'voltage-v3', 'brakes-v2', 'peak-v2'] : ['bedrock-v3', 'iron-v2', 'voltage-v2', 'brakes-v2', 'peak-v2'];
-    t.check(`athlete.sex ${sex || 'not set'}: the small map's circles show ${sex === 'female' ? 'the women\'s iron and voltage' : 'the usual pictures'}`, JSON.stringify(got.faces) === JSON.stringify(want), JSON.stringify(got.faces));
-    t.check(`athlete.sex ${sex || 'not set'}: the iron card shows the same picture as its circle`, got.card === want[1], got.card);
-    t.check(`no page errors (athlete.sex ${sex || 'not set'})`, p.errs.length === 0, p.errs.join(' | '));
-    await ctx.close();
-  }
-
-  await browser.close();
+    // ── 7. dark mode and 320 px: every colour on Your plan is one of the app's tokens, and nothing runs off the side ──
+    {
+      const { ctx, p } = await open(browser, { open: { dark: true, w: 320 } });
+      await toPlan(p);
+      const d = await p.evaluate(() => {
+        const names = new Set();
+        for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch (e) { continue; }
+          for (const r of rules) if (r.style && /^body(\[data-dark\])?$/.test(r.selectorText || '')) for (let i = 0; i < r.style.length; i++) if (r.style[i].startsWith('--')) names.add(r.style[i]); }
+        const probe = document.createElement('i'); document.getElementById('pg-plan').appendChild(probe);
+        const ok = new Set(['rgba(0, 0, 0, 0)']);
+        names.forEach(n => { probe.style.color = 'var(' + n + ')'; ok.add(getComputedStyle(probe).color); probe.style.backgroundColor = 'var(' + n + ')'; ok.add(getComputedStyle(probe).backgroundColor); });
+        probe.remove();
+        const bad = [];
+        document.querySelectorAll('#pg-plan *').forEach(el => {
+          if (!el.getClientRects().length || el.closest('svg')) return;
+          const cs = getComputedStyle(el);
+          [['color', cs.color], ['background', cs.backgroundColor]].forEach(([k, v]) => { if (!ok.has(v)) bad.push(el.className + ' ' + k + ' ' + v); });
+        });
+        return { bad: bad.slice(0, 8), n: bad.length, card: getComputedStyle(document.getElementById('yp-now')).backgroundColor, note: getComputedStyle(document.querySelector('#road-wrap .yp-note')).backgroundColor, dark: document.body.hasAttribute('data-dark') };
+      });
+      t.check('dark mode: the card is the dark card colour and the note card Amir\'s dark voice', d.dark && d.card === 'rgb(26, 27, 34)' && d.note === 'rgb(42, 44, 53)', JSON.stringify([d.card, d.note]));
+      t.check('dark mode: no raw colour on Your plan (every text and fill is a token)', d.n === 0, JSON.stringify(d.bad));
+      t.check('320 px dark: nothing runs off the side', (await sideways(p)) <= 0, String(await sideways(p)));
+      await p.screenshot({ path: path.join(shots, 'your-plan-dark-320.png'), fullPage: true });
+      t.check('no page errors (dark)', p.errs.length === 0, p.errs.join(' | '));
+      await ctx.close();
+    }
+  } finally { await browser.close(); }
   process.exit(t.report() ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
