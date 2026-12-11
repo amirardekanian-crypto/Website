@@ -11291,6 +11291,11 @@ const APP_ART = {
     voltage: 'voltage-v2', spring: 'spring-v3', brakes: 'brakes-v2',
     engine: 'engine-v3', reset: 'reset-v2', peak: 'peak-v2',
   },
+  // A woman's version of a family's picture (Amir, 2026-12-11: "keep both", "by gender, automatic"): an athlete whose programme says
+  // athlete.sex 'female' sees it where one exists (artForWoman()); everyone else, men and anyone not marked yet, the picture above.
+  // faceF is its face box, the same shape as face below. A family with no woman's version keeps its one picture for everyone.
+  cyclesF: { iron: 'iron-v3', voltage: 'voltage-v3' },
+  faceF: { iron: [0.61, 0.16, 0.26], voltage: [0.325, 0.205, 0.26] },
   // The course's four block covers now wear the cycle pictures (redesign stage 4, 03-pictures.md → Cycle pictures): a cycle whose `art` names one
   // draws its family's picture, so there are no mirrored course covers any more. They are pictures' names, NOT art words: the ten families above are
   // the coaching vocabulary (CYCLE_ART_RULES, coach QM_ART + QM_PHASE, SCHEMA.md, scripts/check_parity.py).
@@ -11729,8 +11734,13 @@ function paintTabTile(screen) {
 
 // The picture of a cycle: its FAMILY's file (see cycleArt()), never its name. The road, the archive's cover and Home between cycles use it.
 // Every file is 2:1 and its path never changes (a new picture is a new -vN name here).
+// A woman's version wins for an athlete marked female (artForWoman()), so the cover and the road's circle always show the same picture.
+function artForWoman(fam) {
+  return !!(DATA && DATA.athlete && DATA.athlete.sex === 'female' && APP_ART.cyclesF[fam] && APP_ART.faceF[fam]);
+}
 function cycleArtUrl(cycle) {
-  return ART_CYCLES + (APP_ART.cycles[cycleArt(cycle)] || APP_ART.cycles.bedrock) + '.webp';
+  const fam = cycleArt(cycle);
+  return ART_CYCLES + ((artForWoman(fam) && APP_ART.cyclesF[fam]) || APP_ART.cycles[fam] || APP_ART.cycles.bedrock) + '.webp';
 }
 // A cycle's picture as an <img> for a cover (and, with its scrim, a header).
 function cycleArtImg(cycle, scrim) {
@@ -11740,7 +11750,8 @@ function cycleArtImg(cycle, scrim) {
 // A circle that shows a cycle's face, as an inline style: the picture as the background, scaled and moved so the face box fills the circle
 // (the road's small map). The box is the picture's own, so a picture drawn again at its path would need its face box here too.
 function cycleFaceStyle(cycle) {
-  const f = APP_ART.face[cycleArt(cycle)] || APP_ART.face.bedrock;
+  const fam = cycleArt(cycle);
+  const f = (artForWoman(fam) && APP_ART.faceF[fam]) || APP_ART.face[fam] || APP_ART.face.bedrock;
   const q = 0.9 / f[2], r = 2 * q;   // the face fills 90% of the circle: the picture is q circles high and r circles wide
   const pos = (c, k) => ((0.5 - c * k) / (1 - k) * 100).toFixed(1) + '%';
   return `background-image:url(${cycleArtUrl(cycle)});background-size:${(r * 100).toFixed(0)}% auto;background-position:${pos(f[0], r)} ${pos(f[1], q)}`;

@@ -209,6 +209,26 @@ const toPlan = async p => { await p.evaluate(() => { goTo('plan'); pgView('plan'
     await z.ctx.close();
   }
 
+  // Women's versions (2026-12-11, Amir: "keep both", "by gender, automatic"): athlete.sex 'female' sees a family's woman's picture where one
+  // exists (iron, voltage), on the card and in the small map's circle alike; a man, and anyone not marked, the family's usual picture.
+  for (const sex of ['female', 'male', null]) {
+    const P = prog();
+    ['bedrock', 'iron', 'voltage'].forEach((a, i) => { P.cycles[i].art = a; });
+    if (sex) P.athlete.sex = sex; else delete P.athlete.sex;
+    const { ctx, p } = await H.openProgram(browser, { prog: P, w: 390, h: 844 });
+    await toPlan(p);
+    const got = await p.evaluate(() => {
+      const file = s => (String(s || '').match(/cycles\/([\w-]+)\.webp/) || [])[1];
+      return { faces: [...document.querySelectorAll('#road-wrap .rd-face')].map(e => file(e.getAttribute('style'))),
+        card: file((document.querySelector('#road-wrap .rd-card[data-i="1"] .cyc-img') || {}).src) };
+    });
+    const want = sex === 'female' ? ['bedrock-v3', 'iron-v3', 'voltage-v3', 'brakes-v2', 'peak-v2'] : ['bedrock-v3', 'iron-v2', 'voltage-v2', 'brakes-v2', 'peak-v2'];
+    t.check(`athlete.sex ${sex || 'not set'}: the small map's circles show ${sex === 'female' ? 'the women\'s iron and voltage' : 'the usual pictures'}`, JSON.stringify(got.faces) === JSON.stringify(want), JSON.stringify(got.faces));
+    t.check(`athlete.sex ${sex || 'not set'}: the iron card shows the same picture as its circle`, got.card === want[1], got.card);
+    t.check(`no page errors (athlete.sex ${sex || 'not set'})`, p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
   await browser.close();
   process.exit(t.report() ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

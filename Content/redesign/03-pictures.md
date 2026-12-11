@@ -183,6 +183,11 @@ who fit any athlete; the four court families (voltage, spring, brakes, peak) are
 plays neither rarely gets, and if one ever does, that cycle gets an everyday version then. Composition: the face in the upper half, the bottom
 third plain.
 
+**Women's versions (2026-12-11, Amir: "keep both", "by gender, automatic"):** a family can have a second picture with a woman, shown to an
+athlete whose programme says `athlete.sex: "female"` (`APP_ART.cyclesF` and `faceF` in `program.html`); everyone else keeps the family's
+picture. So far iron (`iron-v3`, P13, a trap bar deadlift) and voltage (`voltage-v3`, P14, a medicine ball thrown at a tennis practice wall).
+A new one is made only where a family's picture is a man, and goes in [`pictures/LOG.md`](pictures/LOG.md) → *Women's versions*.
+
 | # | File (`assets/art/cycles/`) | Shows | Who | Colour | Mood | Reuse |
 |---|---|---|---|---|---|---|
 | C1 | `bedrock-v2.webp` | A woman in her thirties walking into a quiet gym in the morning for one of her first sessions, a bottle in her hand | one woman, everyday | sky | calm, ready | generate (sample w1, its picture until now, moves to W34) |
@@ -342,6 +347,8 @@ more related to training and mood"*, agreeing to the four changes below):
    | P10 | a woman in her early sixties, silver hair in a short bob | neither |
    | P11 | a heavier-built man in his late thirties, short black hair, full black beard | neither |
    | P12 | a woman in her late thirties, black hair in a sharp chin-length bob | padel |
+   | P13 | a strong woman in her early forties, olive skin, dark wavy hair in a low ponytail (added 2026-12-11: every woman above was used three to five times) | neither |
+   | P14 | a woman in her early thirties, light brown skin, long dark hair in a high ponytail (added 2026-12-11) | tennis |
 3. **A place at most three times.** The white gym wall with a window and a dumbbell rack is in about fifteen of the first set;
    from now on a setting (that wall, a park path, a court bench, a living-room floor) appears at most three times in the set.
 4. **Batches of eight at most,** then the whole-set sheet before the next batch: every near-twin of the first set was seen

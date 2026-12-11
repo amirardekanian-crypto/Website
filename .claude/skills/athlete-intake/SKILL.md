@@ -92,6 +92,7 @@ Grouped into one round of questions, the genuine gaps to close:
       'athlete', jsonb_build_object(
         'id','<id>', 'firstName','<First>', 'lastName','<Last>', 'boardName','<First Last>',
         'lang','<en|fa>',
+        'sex','<female|male>',
         'name_fa', jsonb_build_object('first','<نام>', 'last','<نام خانوادگی>')),
       'sport',   jsonb_build_object('badge','🎾 Tennis Performance')   -- optional
     ),
@@ -103,6 +104,8 @@ Grouped into one round of questions, the genuine gaps to close:
   stays in English everywhere, so they get no `name_fa` (Amir, 2026-11-21: *"lemuel and kurniawan and juan are english speakers"*). A Farsi
   form's name is often already in Farsi; otherwise write the usual Persian spelling (Alireza → علیرضا) and show it to Amir in
   the brief. Never put a name in `scripts/i18n/` (that file is public).
+  **`sex` is `female` or `male`, from the form** (Amir, 2026-12-11): the app shows a woman's version of a cycle picture to
+  an athlete marked `female` (SCHEMA.md → `athlete.sex`). Leave it out only when the form does not say.
   **`lang` is the athlete's language** (Amir, 2026-11-20: *"let the client pick their language"*): the
   app's language, the language their notifications go out in, and the language of the WhatsApp handoff
   message (COM-2); the programme's own words are written in both languages for everyone (COM-1). The intake form now asks it as **"App Language"** (`English` or `Farsi`, required,

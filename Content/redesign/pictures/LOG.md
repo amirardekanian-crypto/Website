@@ -167,3 +167,16 @@ Originals, briefs and `cuts.json`: `%USERPROFILE%\OneDrive\Pictures\AA redesign 
 | W8 | `workouts/change-of-direction-v1.webp` | 0.5 |  | 29.4 | reuses D7 (days/conditioning-a-v2): cone shuttle, hand at the line |
 | W17 | `workouts/steady-run-v1.webp` | 0.0 |  | 33.2 | reuses C8 (cycles/engine-v3): an easy run in the park; softened 0.6 |
 | W6 | `workouts/tennis-warm-up-routine-v1.webp` | 0.3 |  | 34.5 | reverse lunge with knee drive, at the top, by the net |
+
+## Women's versions (2026-12-11)
+
+Amir, looking at Gisoo's road (a woman in her forties, training at home): the iron and voltage pictures were men, *"make new iron and
+voltage pictures with a woman"*, then *"keep both, because there may be men who have it"* and *"by gender, automatic"*. So each is a
+second picture for its family, not a replacement: `APP_ART.cyclesF` and `faceF` in `program.html`, shown to an athlete whose programme
+says `athlete.sex: "female"` (SCHEMA.md); men and anyone not marked keep `iron-v2` and `voltage-v2`. Made with Codex (the npm CLI,
+reinstalled that day), two candidates each. Originals, briefs and `cuts.json`: `%USERPROFILE%\OneDrive\Pictures\AA redesign pictures 2026-12-11\`.
+
+| ID | File (in `assets/art/`) | Cut | Face | KB | Note |
+|---|---|---|---|---:|---|
+| C2F | `cycles/iron-v3.webp` | 0.3 | 0.61, 0.16, 0.26 | 31.5 | trap bar deadlift halfway up, P13; candidate a (b looked like the start of the pull) |
+| C5F | `cycles/voltage-v3.webp` | 0.25 | 0.325, 0.205, 0.26 | 50.6 | medicine ball thrown hard at a tennis practice wall, P14; candidate b, the T-shirt, because a's orange tank and black shorts matched spring-v3 two stops later on the road. She faces the wall more than the side-on turn the brief asked for |

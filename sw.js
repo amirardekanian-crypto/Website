@@ -815,7 +815,8 @@
 // v421: app files changed (2026-12-10): Personal records, one name on the server too (Amir: "fix the achievement name as well", IA-P2-3): 3 · 15 · 75 Personal Records and every caption, rule and Courtside line in career/*.toml and coach.html say personal recor
 // v422: app files changed (2026-12-10): Logic audit Batch A, the phone side (Amir 2026-12-10: "yes continue and fix everything").
 // v423: app files changed (2026-12-10): Logic audit C-2, C-3 and the free version's help and news (SYS-10, second half).
-const CACHE = 'aap-v423';
+// v424: app files changed (2026-12-11): Women's versions of the iron and voltage cycle pictures (Amir, 2026-12-11: "make new iron and voltage pictures with a woman", "keep both, because there may be men who have it", "by gender, automatic").
+const CACHE = 'aap-v424';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
