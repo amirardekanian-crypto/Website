@@ -3753,6 +3753,7 @@
   :is(#day-view, #ws-body) .ex-paceline { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0; padding: 0;
     border: 0; background: none; cursor: pointer; text-align: start; font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
   :is(#day-view, #ws-body) .ex-paceline .ex-pace-k { font-weight: 600; color: var(--ink); text-decoration: underline dotted; text-underline-offset: 3px; }
+  #stepOverlay .ex-paceline { display: none; }   /* Train mode says the tempo under the name already; the card's line came along with its detail, unstyled (2026-12-11) */
   :is(#day-view, #ws-body) .ex-paceline .t-hot { color: var(--clay-ink); font-weight: 700; }
   :is(#day-view, #ws-body) .ex-paceline:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
   /* the sets come before How to do it (the old order put the note, then How to do it, first: order -2 and -1) */

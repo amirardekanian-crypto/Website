@@ -834,7 +834,8 @@
 // v440: app files changed (2026-12-11): Workout screen, step 3: the check-in after Start (Amir, 2026-12-11, board https://claude.ai/artifact/46k2FAx1xdGv3YH1T18pS8, 1a and 1b: "i think the checkin needs to show up after they pressed start button"; "ship it whe
 // v441: app files changed (2026-12-11): The best lift's medal counts up again (Amir, 2026-12-11: "yes it was nice", on the count-up that went with the old Personal records row this afternoon).
 // v442: app files changed (2026-12-11): Workout screen, step 4: Train mode (Amir, 2026-12-11, board https://claude.ai/artifact/46k2FAx1xdGv3YH1T18pS8, 3a-3d: "the guided needs real rework"; "lets put the default on train, but letting them change it, and the ap
-const CACHE = 'aap-v442';
+// v443: app files changed (2026-12-11): Train mode: no stray tempo line under the note (found in the picture mockups, 2026-12-11).
+const CACHE = 'aap-v443';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
