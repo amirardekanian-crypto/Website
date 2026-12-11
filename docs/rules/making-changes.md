@@ -102,3 +102,6 @@ that would have saved time, it adds one line there in the same commit.
   deployments list is the signal (`gh api repos/<owner>/Website/deployments?environment=github-pages`), as working-with-amir.md says.
 - On the PC whose user folder is `amirf`, Playwright lives in `%TEMP%\pw` and `lib.js` looked only under `C:/Users/Amir`: every suite failed
   MODULE_NOT_FOUND in 1 s and check.js still exited 0. lib.js now also looks in `%TEMP%/pw` (2026-12-11); read the "N/M suites passed" line, not the exit code.
+- `inventory.js` fails in Git Bash (`tar: Cannot open`: GNU tar reads `C:\\` as a remote host): run it from PowerShell, where Windows tar takes the path.
+  To move a worktree's uncommitted change onto a newer main without a half commit through the hooks: `git diff HEAD --binary > p`, `git checkout --detach origin/main`,
+  `git apply --3way p`; a generated file in conflict (`i18n-fa.js`) takes main's copy and is rebuilt (2026-12-11).
