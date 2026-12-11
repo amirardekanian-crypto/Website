@@ -33,22 +33,29 @@ day, across cycles via `matchRenamed()`), and **History ›** opens the History 
   fewer than two sessions to compare, the About row's own *1 session. Last time 70 kg × 6.*), a small line of the
   sessions (hidden under 360 px) and a ›. It opens the History sheet and leaves the card open. The closed card still
   shows no history.
-- **The History sheet: one sentence, two lanes** (same day). `histSeries()` is the ONE series the door and the sheet
-  read: the last 12 sessions, oldest first, each session's **heaviest set** in the lift's newest measure (never the
-  estimate, which stays in Personal Records; a lift never weighed counts the most reps in a set). The sheet opens with one
-  plain sentence (`histSummary()`: *10 kg more than on 12 Oct, at about the same effort.*; the reps first when they moved
-  by 3 or more a set), then `histChart()`: a dot per session with its number above and its date under (always *D Mon*,
-  so each becomes its own Shamsi date in Farsi; past 7 sessions every other one, the newest always), the newest filled, a
-  grey *no kg* mark where a session has no weight in this measure, a dashed dot and *low day* on a low day, the floor
-  under the lowest dot; then **Effort, each set**: one bar per set, clay over the target, steel under it, the target a
-  dashed line. `scripts/headless/history-door.js` is the guard.
-- **Their own maxes on the sheet** (Amir, same day, asked whether a record they add themselves shows: *"Yes, add them"*).
-  `histOwnMaxes()` reads `ceilingSeries()` (the Records' own read: a renamed lift joined, one entry a day, tombstones out) for
-  this lift in the graph's measure, keeps the entries logged by hand or as a test (never `auto`, which came from sessions and are
-  already dots), from the oldest session shown on. Each is a hollow diamond in its date's place, off the line (the line is the
-  sessions, solid past it), *your max* under its date, no effort bars, and a row in the list (*Sat 8 Nov · Your max · Effort 9*
-  over *85 kg × 3*, its effort never set against the card's target). The door and the sentence stay the sessions'. A date, a
-  number and a small word show only where they fit, the newest and the maxes first (`fits()` in `histChart()`).
+- **The History tab: one page for a lift** (Amir, 2026-12-11: *"آره، بسازش"*, on the board *History and records*, page
+  *Strength + what you lifted*; it replaced the one-sentence summary and the two lanes of 2026-11-23). Amir's reason: not every
+  athlete adds reps (some add weight, some make the same set easier), and Personal Records exists to estimate a max with no max
+  test. `histBodyHtml()` draws, top to bottom:
+  - **Your strength** (`histStrength()`, `histStrengthHtml()`): the lift's Personal Records (`ceilingLifts()`: the estimate
+    `estimateOneRM()` works out from the sets, a test, a max they added), the record as it stands now in big type, a chip *New
+    record · D Mon* (14 days) or *Record · D Mon*, *Up from X on D Mon*, where it came from, the Sharp/Good/Rough tag on an
+    automatic one, and a staircase of the record after each entry that never goes down (`histStairs()`; a diamond where a test or
+    a max they added set it). The estimate rises whichever way they progress. A lift with no entry shows **Your best set**
+    instead (the heaviest, then the most reps), and a record there is a set no earlier session beat on both weight and reps; its
+    line says why there is no estimate (sets past 10 effective reps, no effort rated, or a lift that files none). An assisted lift
+    shows no card (help, not load).
+  - **What you lifted** (`histLiftedHtml()`): the top weight of each session as a line (a number only where it changed, the first
+    and the newest; a grey mark where a session has no weight in this measure, dotted across it), then every set as a bar from
+    zero, as tall as its reps, coloured by its effort against the target (on target `--k-str-t`, under its light tint, over
+    `--look`, unrated grey), a star over a session that set a record, the dates under (*D Mon*, two characters apart, the newest
+    and the first first). Opened by name from Personal Records, the target is the plan's (`histTargetOf()`).
+  - **All sessions**: each row the date (a *low day*, a star and *Record* when it set one), the sets, *How hard* and the
+    efforts as separate nodes so the Farsi is written whole (COM-18), the note. Their own maxes are rows too (*Your max* or
+    *Tested*, `histOwnMaxes()`).
+  - **Log a max** (`#hs-add`, the Records form for this lift) and **Open in Personal Records** (`#hs-rec`, the lift's entries,
+    where one is deleted or shared). Personal Records' list opens a lift with sessions here (`renderCeilingLiftAt()`); a lift
+    with only typed-in maxes still opens its entries.
 - **`<id>_histcache` is a cache and never syncs** (`_snapshot()` skips it; written with
   `_lsRawSet` so it never stamps `lastEditAt`). The source is `get_my_history()`, stage30; since stage60 it leaves out a session the coach hid, so the next
   online open drops it from Last time and the Records.

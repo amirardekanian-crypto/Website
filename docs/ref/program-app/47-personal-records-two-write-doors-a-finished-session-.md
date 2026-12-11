@@ -3,6 +3,10 @@
 One name on every screen since 2026-09-26 (it was also called **The Ceiling**; the code keeps
 `ceiling*` names and the `<id>_1rm` key). Full account in `CODEBASE.md` → *Personal Records*.
 
+**One page for a lift (2026-12-11).** A lift's records lead its exercise page's History tab as *Your strength* (*The Card
+Remembers* → *The History tab*), and the Records list opens a lift with sessions there; the per-lift screen
+(`renderCeilingLift()`) is one tap on, *Open in Personal Records*, for deleting or sharing an entry.
+
 **Records fill themselves (Fork 3B, 2026-09-26).** Before, a record existed only if the athlete
 tapped Save, and 2 of about 33 coached athletes ever had one. `fillRecordsFrom()` now writes one
 when a session's best set (`histBestSet()`, the History sheet's own maths) **beats every earlier

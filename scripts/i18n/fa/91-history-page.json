@@ -1,0 +1,79 @@
+{
+  "area": "the History tab as one page for a lift (2026-12-11, Amir: \"آره، بسازش\"): Your strength, What you lifted, All sessions. Written fresh in Farsi, never translated (COM-18); read last, so its words win",
+  "exact": {
+    "Your strength: estimated max": "قدرتت: حداکثر تخمینی",
+    "Your best set": "بهترین ستت",
+    "Worked out from your sets: no max test needed.": "از ست‌هایی که زدی حساب شده، لازم نیست تست حداکثر بدی.",
+    "Sharp estimate": "تخمین دقیق",
+    "Good estimate": "تخمین خوب",
+    "Rough estimate": "تخمین تقریبی",
+    "Too many reps a set to work out a max from: a record here is more weight or more reps.": "تکرارهای هر ستت زیاده و نمی‌شه ازشون حداکثر حساب کرد. اینجا رکورد یعنی وزنهٔ بیشتر، یا تکرار بیشتر.",
+    "Rate how hard each set was, and your estimated max shows here.": "بعد از هر ست بزن چقدر سخت بود، تا حداکثر تخمینیت اینجا بیاد.",
+    "A record here is more weight or more reps.": "اینجا رکورد یعنی وزنهٔ بیشتر، یا تکرار بیشتر.",
+    "Reps in each set": "تکرارِ هر ست",
+    "On target": "اندازهٔ هدف",
+    "Easier": "راحت‌تر",
+    "Harder": "سخت‌تر",
+    "Record": "رکورد",
+    "All sessions": "همهٔ جلسه‌ها",
+    "Tested": "تست",
+    "Your max": "رکورد خودت",
+    "Open in Personal Records": "همهٔ رکوردهای این حرکت",
+    "Top weight, kg": "سنگین‌ترین وزنهٔ هر جلسه، کیلو",
+    "Top weight, lb": "سنگین‌ترین وزنهٔ هر جلسه، پوند",
+    "For the whole story, open the exercise and tap": "برای همهٔ ماجرا، حرکت رو باز کن و بزن روی",
+    ", right under How to do it. At the top is your strength: your estimated max, worked out from your sets with no max test, and the records you set. Under it is what you lifted: your top weight each session as a line, and every set as a bar, as tall as its reps and coloured by how hard it was. Every session is listed under that, with your efforts and notes.": "، درست زیر «چطور انجامش بدی». بالاش قدرتته: حداکثر تخمینیت، که بدون تست حداکثر از ست‌هات حساب می‌شه، با رکوردهایی که زدی. زیرش «چی زدی»‌ه: سنگین‌ترین وزنهٔ هر جلسه یه خطه، و هر ست یه ستون که قدش تعداد تکرارشه و رنگش می‌گه چقدر سخت بود. زیر اون همهٔ جلسه‌هات هست، با شدت‌ها و یادداشت‌هات."
+  },
+  "patterns": [
+    [
+      "New record · (\\d{1,2} \\w+)",
+      "رکورد جدید · {d1}"
+    ],
+    [
+      "Record · (\\d{1,2} \\w+)",
+      "رکورد · {d1}"
+    ],
+    [
+      "Up from ([\\d.]+) kg on (\\d{1,2} \\w+)\\.",
+      "از {n1} کیلو توی {d2} رسیدی اینجا."
+    ],
+    [
+      "Up from ([\\d.]+) lb on (\\d{1,2} \\w+)\\.",
+      "از {n1} پوند توی {d2} رسیدی اینجا."
+    ],
+    [
+      "Up from ([\\d.]+) plates? on (\\d{1,2} \\w+)\\.",
+      "از {n1} پلیت توی {d2} رسیدی اینجا."
+    ],
+    [
+      "From your test on (\\d{1,2} \\w+)\\.",
+      "از تستی که {d1} دادی."
+    ],
+    [
+      "A max you added on (\\d{1,2} \\w+)\\.",
+      "رکوردیه که {d1} خودت اضافه کردی."
+    ],
+    [
+      "(\\d+) records? since (\\d{1,2} \\w+)\\.",
+      "از {d2} تا حالا {n1} بار رکورد زدی."
+    ],
+    [
+      "([\\d.]+) kg × ([\\d ·–]+)",
+      "{n1} کیلو × $2"
+    ],
+    [
+      "([\\d.]+) lb × ([\\d ·–]+)",
+      "{n1} پوند × $2"
+    ],
+    [
+      "([\\d.]+) plates? × ([\\d ·–]+)",
+      "{n1} پلیت × $2"
+    ],
+    [
+      "([\\d.]+) kg · (\\d+) sets?",
+      "{n1} کیلو · {n2} ست"
+    ]
+  ],
+  "split": [],
+  "readback": []
+}

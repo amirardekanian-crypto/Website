@@ -325,7 +325,13 @@ const COVER = `(() => {
   {
     const { ctx, p } = await H.openProgram(browser, { seed: { _1rm: SQUAT, _hab_wt: WEIGHT4 } });
     await p.evaluate("goTo('ceiling')"); await settle(p);
+    // One page for a lift (2026-12-11): a lift with sessions opens its exercise page at History, led by its record; the lift's
+    // entries are one tap on (Open in Personal Records), the page this section checks.
     await p.click('#ceil-body .ceil-lift'); await settle(p);
+    const hs = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'), st = ov && ov.querySelector('.hs-str');
+      return { open: !!ov && ov.classList.contains('visible'), k: st && st.querySelector('.hs-str-k').textContent, big: st && st.querySelector('.hs-big').textContent, rec: !!(ov && ov.querySelector('#hs-rec')) }; });
+    t.check('Records → a lift with sessions opens its History, led by "Your strength: estimated max" and the record (104 kg), with Open in Personal Records', hs.open && hs.k === 'Your strength: estimated max' && hs.big === '104 kg' && hs.rec, JSON.stringify(hs));
+    await p.click('#hs-rec'); await settle(p);
     const c = await p.evaluate(COVER);
     t.check('Lift page cover: the lift\'s name is the title; the scoreboard is the latest estimate, the change since the first, the entries',
       c.title === 'Barbell Back Squat' && c.kick === 'Personal records' && JSON.stringify(c.cells) === JSON.stringify([['104', 'KG ESTIMATE'], ['+12', 'KG SINCE FIRST'], ['3', 'ENTRIES']]) && c.line === null, JSON.stringify(c));
@@ -508,13 +514,15 @@ const COVER = `(() => {
     await p.evaluate("goTo('plan')"); await settle(p);
     await p.click('#ceiling-row-wrap .pg-row'); await settle(p);
     await p.click('#ceil-body .ceil-lift'); await settle(p);
-    t.check('Records → a lift: the lift\'s page', (await p.evaluate(() => document.getElementById('ceil-title').textContent)) === 'Barbell Back Squat');
+    t.check('Records → a lift: its History opens over the list', await p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible') && (document.querySelector('.screen.active') || {}).id === 'screen-ceiling'));
+    await p.click('#hs-rec'); await settle(p);
+    t.check('...and Open in Personal Records: the lift\'s page', (await p.evaluate(() => document.getElementById('ceil-title').textContent)) === 'Barbell Back Squat');
     await p.click('#screen-ceiling .nav-back'); await settle(p);
     t.check('← from a lift goes to the list (and the list\'s cover is back, with its scoreboard)', (await p.evaluate(COVER)).title === 'Personal records' && (await p.evaluate(COVER)).cells.length === 3 && (await active(p)) === 'screen-ceiling');
     await p.click('#screen-ceiling .nav-back'); await settle(p);
     t.check('← from the list goes to Progress', (await active(p)) === 'screen-plan');
     await p.evaluate("goTo('ceiling')"); await settle(p);
-    await p.evaluate("renderCeilingLiftAt(0)"); await settle(p);
+    await p.evaluate("renderCeilingLift(ceilingLifts()[0].lift)"); await settle(p);
     await p.goBack(); await H.until(p, () => document.getElementById('ceil-title').textContent === 'Personal records', 2000); await settle(p);
     t.check('the phone\'s Back from a lift goes to the list, one step', (await active(p)) === 'screen-ceiling' && (await p.evaluate(() => document.getElementById('ceil-title').textContent)) === 'Personal records');
     t.check('no page errors (Records navigation)', p.errs.length === 0, p.errs.join(' | '));

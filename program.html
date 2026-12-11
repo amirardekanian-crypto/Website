@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=117"></script>
+<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=118"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -1417,8 +1417,8 @@
   body[data-dark] .ex-set-rpetag.under { color: var(--rpe-under); }
   .ex-set-rpe .rpe-btn.selected.over { background: var(--ice); border-color: var(--ice); color: var(--on-look); }
   .ex-set-rpe .rpe-btn.selected.under { background: var(--steel); border-color: var(--steel); color: #fff; }
-  b.rpe-under, .lt-rpe b.rpe-under, .lt-ghost b.rpe-under, .hs-d b.rpe-under,
-  body[data-dark] .lt-rpe b.rpe-under, body[data-dark] .hs-d b.rpe-under { color: var(--rpe-under); }
+  b.rpe-under, .lt-rpe b.rpe-under, .lt-ghost b.rpe-under, .hs-e b.rpe-under,
+  body[data-dark] .lt-rpe b.rpe-under, body[data-dark] .hs-e b.rpe-under { color: var(--rpe-under); }
 
   /* ── Today's targets (Fork 2A, 2026-09-26) — see paintToday() ──
      Clay for a lower or short day, like every other "off the written plan" mark in the
@@ -1490,8 +1490,8 @@
 
   /* The History sheet — the readiness sheet's own frame, above Guided Mode. Its parts are the SHEETS AND NOTICES block. */
   .hist-overlay { z-index: 210; }
-  .hs-d b { color: var(--clay-ink); }
-  body[data-dark] .hs-d b { color: var(--look-ink); }
+  .hs-e b { color: var(--clay-ink); }
+  body[data-dark] .hs-e b { color: var(--look-ink); }
 
   /* ── The Spine (2026-09-24) — see paintSpine() / openExerciseSheet() ──
      The card gains ONE small thing: an outlined "i" (Amir: "I just dont want to make my
@@ -2912,36 +2912,57 @@
   .note-body strong { font-weight: 700; color: var(--green-ink); }
   @media (prefers-reduced-motion: reduce) { .note-chevron { transition: none; } }
 
-  /* 6. History (openHistorySheet()): one plain sentence, then the graph on the paper in two lanes (B, Amir 2026-11-23: the heaviest set
-     as green dots with their numbers and dates, then one bar per set's effort against a dashed target), the sessions as paper rows with
-     a hairline between (the date and RPEs in Space Mono, the set line in Barlow bold, the note in italic grey), Personal Records as a door row. */
-  .hs-sum { margin: 18px 0 0; font: 600 var(--fs-lead)/1.35 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
+  /* 6. History (openHistorySheet()), ONE page for a lift (Amir, 2026-12-11; histBodyHtml()): Your strength (the estimated max as a
+     staircase, or the best set) on a white card, What you lifted on another (the top weight as a line, every set as a bar: its height
+     the reps, its colour the effort against the target), then the sessions as paper rows with a hairline between (the date and a star
+     on a record, the set line in Barlow bold, How hard, the note in italic grey), Log a max and Personal Records as door rows. */
   .hs-lbl { margin: 18px 0 2px; font: 500 var(--fs-label)/1.3 'Barlow', sans-serif; letter-spacing: 0; color: var(--grey); }
-  .hs-chart { display: block; width: 100%; height: auto; margin: 0 0 4px; overflow: visible; direction: ltr; }   /* drawn left to right in Farsi too: a right-to-left page pushed "Effort, each set" and "target" off the edges (2026-12-11) */
+  .hs-chart { display: block; width: 100%; height: auto; margin: 0 0 4px; overflow: visible; direction: ltr; }   /* drawn left to right in Farsi too: a right-to-left page pushed the lane words off the edges (2026-12-11) */
   .hs-chart text { unicode-bidi: plaintext; }   /* each label reads in its own direction: a Farsi date stays "۱۸ آذر", never month first */
   .hs-base { stroke: var(--hair); stroke-width: 1; }
-  .hs-area { fill: var(--green-ink); fill-opacity: .07; }
   .hs-line { fill: none; stroke: var(--green-ink); stroke-width: 2.2; stroke-linecap: round; }
   .hs-line.hs-skip { stroke-dasharray: 2 5; opacity: .55; }
   .hs-dot { fill: var(--green-ink); }
-  .hs-pt { fill: var(--paper); stroke: var(--green-ink); stroke-width: 2.2; }
+  .hs-pt { fill: var(--row); stroke: var(--green-ink); stroke-width: 2.2; }
   .hs-low { stroke-dasharray: 2.4 2.2; }
-  .hs-max { fill: var(--paper); stroke: var(--green-ink); stroke-width: 2.2; stroke-linejoin: round; }
+  .hs-max { fill: var(--row); stroke: var(--k-str-t); stroke-width: 2.2; stroke-linejoin: round; }
   .hs-gap { fill: none; stroke: var(--grey); stroke-width: 1.4; }
-  .hs-gapt, .hs-lowt { font: 500 var(--fs-label) 'Barlow', sans-serif; fill: var(--grey); }
-  .hs-maxt { font: 600 var(--fs-label) 'Barlow', sans-serif; fill: var(--green-ink); }
   .hs-val { font: 700 var(--fs-body) 'Barlow Condensed', sans-serif; fill: var(--ink); }
   .hs-end { font: 800 var(--fs-lead) 'Barlow Condensed', sans-serif; fill: var(--green-ink); }
   .hs-tick { font: 500 var(--fs-label) 'Barlow', sans-serif; fill: var(--grey); }
-  .hs-lanet { font: 500 var(--fs-label) 'Barlow', sans-serif; letter-spacing: 0; fill: var(--grey); }
-  .hs-tgt { stroke: var(--grey); stroke-width: 1; stroke-dasharray: 2 3; }
-  .hs-eff { fill: var(--green-ink); fill-opacity: .5; }
-  .hs-eff.over { fill: var(--clay); fill-opacity: 1; }
-  .hs-eff.under { fill: var(--steel); fill-opacity: 1; }
+  .hs-card { margin-top: 16px; padding: 16px; border-radius: 16px; background: var(--row); }
+  .hs-card .hs-lbl { margin: 10px 0 2px; }
+  .hs-str-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .hs-str-k { font: 600 var(--fs-label)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .hs-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: var(--k-str-tint); color: var(--k-str-t); font: 600 var(--fs-label)/1.2 'Barlow', sans-serif; white-space: nowrap; }
+  .hs-star { width: 11px; height: 11px; flex: none; fill: currentColor; }
+  .hs-big { margin-top: 6px; font: 700 40px/1.05 'Barlow Condensed', 'Vazirmatn', sans-serif; color: var(--ink); }
+  .hs-str-sub { margin: 6px 0 0; font: 400 var(--fs-small)/1.45 'Barlow', sans-serif; color: var(--grey); }
+  .hs-tag { display: inline-block; margin-top: 8px; padding: 3px 8px; border-radius: 6px; background: var(--sand); color: var(--grey); font: 600 var(--fs-label)/1.3 'Barlow', sans-serif; }
+  .hs-stairs { margin-top: 8px; }
+  .hs-stair { fill: none; stroke: var(--k-str-t); stroke-width: 2.5; stroke-linejoin: round; }
+  .hs-stair-end { fill: var(--k-str-t); }
+  .hs-ct { font: 700 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  .hs-rb { fill: var(--k-str-t); }
+  .hs-rb.under { fill: var(--k-str-f); fill-opacity: .45; }
+  .hs-rb.over { fill: var(--look); }
+  .hs-rb.none { fill: var(--box); }
+  .hs-starp { fill: var(--ink); }
+  .hs-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; font: 500 var(--fs-label)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .hs-lg { display: inline-flex; align-items: center; gap: 6px; }
+  .hs-lg .hs-star { color: var(--ink); }
+  .hs-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--k-str-t); }
+  .hs-sw.under { background: var(--k-str-f); opacity: .45; }
+  .hs-sw.over { background: var(--look); }
+  .hs-lbl.hs-sec { margin-top: 24px; font-weight: 600; }
   .hs-list { display: grid; margin-top: 10px; }
   .hs-row { display: grid; gap: 4px; padding: 14px 0; border-top: 1px solid var(--hair); }
   .hs-row:first-child { border-top: 0; }
   .hs-d { font: 500 var(--fs-label)/1.4 'Barlow', sans-serif; letter-spacing: 0; color: var(--grey); }
+  .hs-d { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  .hs-dl, .hs-mk { font-weight: 600; }
+  .hs-rec { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--k-str-t); }
+  .hs-e { font: 500 var(--fs-label)/1.4 'Barlow', sans-serif; color: var(--grey); }
   .hs-v { font: 700 var(--fs-lead)/1.3 'Barlow', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
   .hs-n { font: italic 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--grey); white-space: pre-line; }
   .hs-n.note-fa, .lt-note.note-fa { font-style: normal; font-family: 'Barlow', 'Vazirmatn', sans-serif; }   /* a Persian note: upright, its own direction (noteQuoteHtml) */
@@ -15456,7 +15477,7 @@ const APP_GUIDE = [
   { icon: 'schedule', title: 'What each day builds',
     body: `<p>The <strong>Next up</strong> card on Home, and the top of each day, show up to three words, like <strong>Strength · Brakes · Spring</strong>. They're what that day trains most, strongest first, worked out from the exercises in it. Warm-ups don't count.</p><p>Tap one to see what it means. The same words show on an exercise's <strong>i</strong> sheet.</p>` },
   { icon: 'progress', title: 'Your history on every exercise',
-    body: `<p>Every exercise remembers what you did. An empty weight box shows last time's weight in grey, under a small <em>LAST</em>. A set that ran <strong>over</strong> its target last time also shows a faint <em>Last time</em> line beside today's row.</p><p>For the whole story, open the exercise and tap <strong>Your history</strong>, right under How to do it. It says how many times you've done it and where you started, then shows every session as a dot with its heaviest set, and under it a bar for each set's effort against your target. Your reps, efforts and notes are under the graph.</p><p>A superset or circuit still shows <strong>Last time</strong> when you open it, because its boxes don't show last time's weights.</p><p>It shows what you did, never what to lift. Train to today's effort target, and I'll put a weight in the Coach's Note when I want one.</p>` },
+    body: `<p>Every exercise remembers what you did. An empty weight box shows last time's weight in grey, under a small <em>LAST</em>. A set that ran <strong>over</strong> its target last time also shows a faint <em>Last time</em> line beside today's row.</p><p>For the whole story, open the exercise and tap <strong>Your history</strong>, right under How to do it. At the top is your strength: your estimated max, worked out from your sets with no max test, and the records you set. Under it is what you lifted: your top weight each session as a line, and every set as a bar, as tall as its reps and coloured by how hard it was. Every session is listed under that, with your efforts and notes.</p><p>A superset or circuit still shows <strong>Last time</strong> when you open it, because its boxes don't show last time's weights.</p><p>It shows what you did, never what to lift. Train to today's effort target, and I'll put a weight in the Coach's Note when I want one.</p>` },
   { icon: 'strength', title: 'Personal records: the most you could lift once',
     body: `<p>Open <strong>Progress</strong> and tap <strong>Personal Records</strong> to see this for every
     exercise you train, and how it has moved.</p>` + CEILING_HELP },
@@ -26164,7 +26185,10 @@ window.removeCeilingEntry = removeCeilingEntry;
 // why a lift is never addressed by name from an HTML attribute.
 function renderCeilingLiftAt(i) {
   const l = ceilingLifts()[i];
-  if (l) renderCeilingLift(l.lift);
+  if (!l) return;
+  // One page for a lift (Amir, 2026-12-11): a lift with sessions opens its History, which leads with this record; its entries (to
+  // delete or share one) are one tap on from there, Open in Personal Records. A lift with only maxes typed in has no History yet.
+  if (historyFor(l.lift).length) openHistorySheet(l.lift); else renderCeilingLift(l.lift);
 }
 window.renderCeilingLiftAt = renderCeilingLiftAt;
 window.renderCeilingLift = renderCeilingLift;
@@ -34646,7 +34670,9 @@ function histSeries(name) {
     if (lu) sets.forEach(s => { const w = weightOf(s.w); if (w.n == null) return; if (w.unit !== lu) other = w.unit; else if (v == null || (assist ? w.n < v : w.n > v)) v = w.n; });
     else if (reps.length) v = Math.max(...reps);
     // A low day as the History rows say it (B19): the check-in's plan, lower or short, and not trained as written.
-    return { date: h.date, v, other, reps, rpes: sets.map(s => Number(s.r)).filter(r => r > 0),
+    // each set as the bars draw it: its weight in the measure (null in another or none), its reps (a hold's time is none), its effort
+    const per = sets.map(s => { const w = weightOf(s.w), nn = Number(setReps(s, e.reps || null)); return { w: lu && w.n != null && w.unit === lu ? w.n : null, n: nn > 0 ? nn : null, r: Number(s.r) || 0 }; });
+    return { date: h.date, v, other, reps, sets: per, rpes: sets.map(s => Number(s.r)).filter(r => r > 0),
       low: !!(rd && (rd.level === 'amber' || rd.level === 'red') && !rd.asWritten) };
   });
   const vals = pts.filter(p => p.v != null);
@@ -34849,32 +34875,179 @@ async function loadHistory() {
   } catch (e) { /* offline — the cached copy above stays */ }
 }
 
-// ── The History sheet ── every time this exercise was done, newest first, under one plain sentence and a graph in two
-// lanes (B, Amir 2026-11-23): the heaviest set of each session, then each set's effort against the target. The series
-// is histSeries(), the same one the card's Your history door draws, so the door and the sheet tell one story.
+// ── The History tab: ONE page for a lift (Amir, 2026-12-11: "آره، بسازش", on the board "History and records", page "Strength + what
+// you lifted"). His words: not every athlete adds reps (some add weight, some make the same set easier), and Personal Records exists
+// to estimate a max with no max test. So the page leads with YOUR STRENGTH: the lift's Personal Records (the estimated max that
+// estimateOneRM() works out from the sets, or a test, or a max they added) as a staircase that never goes down. The estimate rises
+// whichever way they progress: more weight, more reps, or the same set at a lower effort. A lift with no estimate (sets past 10
+// effective reps, no effort rated, a lift that files none) shows its best set instead, and a record there is a set no earlier
+// session beat on both weight and reps. Under it, WHAT YOU LIFTED: the top weight of each session as one line, and every set as a
+// bar, its height the reps, its colour how hard it was against the target (on target the strength ink, easier its light tint,
+// harder the orange). A star marks a session that set a record. This replaced the one-sentence summary and the effort lane of
+// 2026-11-23. The series is histSeries(), the same one the card's Your history door draws. What you did, never what to lift.
 // "9 Nov", never a bare day: on a Farsi phone each label becomes its own Shamsi date, and a day with no month would not.
 function histDayMon(iso) { return histDateLabel(iso).when.replace(/^\S+ /, ''); }
-// "10 kg more than on 12 Oct" + ", at about the same effort." Two spans, so each half has its own Farsi.
-function histSummary(S) {
-  if (S.vals.length < 2) return '';
-  const a = S.first.v, b = S.now.v, d = Math.round((b - a) * 100) / 100, fd = histDayMon(S.first.date);
-  let head;
-  if (S.assist && S.lu) head = d < 0 ? `${histNum(-d)} ${histUnit(S, -d)} less help than on ${fd}` : d > 0 ? `${histNum(d)} ${histUnit(S, d)} more help than on ${fd}`
-                          : `The same ${histNum(b)} ${histUnit(S, b)} of help as on ${fd}`;
-  else if (S.lu) head = d > 0 ? `${histNum(d)} ${histUnit(S, d)} more than on ${fd}` : d < 0 ? `${histNum(-d)} ${histUnit(S, -d)} less than on ${fd}`
-                          : `The same ${histNum(b)} ${histUnit(S, b)} as on ${fd}`;
-  else head = d > 0 ? `Your best set went up from ${histNum(a)} to ${histNum(b)} reps since ${fd}` : d < 0 ? `Your best set went down from ${histNum(a)} to ${histNum(b)} reps since ${fd}`
-                     : `The same best set of ${histNum(b)} reps as on ${fd}`;
-  const mid = xs => { const s = xs.slice().sort((p, q) => p - q); return s.length ? s[Math.floor(s.length / 2)] : null; };
-  const rf = mid(S.first.reps), rl = mid(S.now.reps);
-  let tail = '.';
-  // More weight for far fewer reps is not the same lift: say the reps before the effort (3 or more a set either way).
-  if (S.lu && rf && rl && Math.abs(rl - rf) >= 3) tail = `, for ${rl < rf ? 'fewer' : 'more'} reps (${rl} a set, was ${rf}).`;
-  else if (S.first.rpes.length && S.now.rpes.length) {
-    const avg = xs => xs.reduce((s, r) => s + r, 0) / xs.length, de = avg(S.now.rpes) - avg(S.first.rpes);
-    tail = Math.abs(de) <= 0.75 ? ', at about the same effort.' : de < 0 ? ', and it felt easier.' : ', and it felt harder.';
+// A five-point star as an SVG path, centred on x, y, its points s from the centre: a record's mark.
+function histStarPath(x, y, s) {
+  let p = '';
+  for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? s * 0.45 : s; p += (k ? 'L' : 'M') + (x + r * Math.cos(a)).toFixed(1) + ',' + (y + r * Math.sin(a)).toFixed(1); }
+  return p + 'Z';
+}
+const HS_STAR = `<svg class="hs-star" viewBox="0 0 12 12" aria-hidden="true"><path d="${histStarPath(6, 6.5, 5.5)}"/></svg>`;
+// The effort target of a lift opened by NAME (Personal Records opens it with no card): its prescription in the plan on the phone.
+function histTargetOf(name) {
+  const want = histNorm(name);
+  for (const day of ((DATA && DATA.workouts && DATA.workouts.days) || [])) for (const b of (day.blocks || [])) for (const ex of (b.exercises || [])) {
+    if (ex && histNorm(String(ex.name || '')) === want && ex.rx && ex.rx.rpe) return String(ex.rx.rpe);
   }
-  return `<p class="hs-sum"><span>${esc(head)}</span><span>${esc(tail)}</span></p>`;
+  return null;
+}
+// The lift's records as the page shows them. With Personal Records (an entry in the lift's measure): { est: true, l, steps, top,
+// recDates }: steps is the record as it stood after each entry, top the entry that set the record it is now, recDates the days a
+// session's own sets set one (a star on that session). Without: { est: false, best, recDates, count }, from the sessions themselves.
+function histStrength(name, S) {
+  const l = !S.assist && typeof ceilingLifts === 'function' ? ceilingLifts().find(x => x.lift === name) : null;
+  if (l && l.entries.length) {
+    let run = null, top = l.entries[0];
+    const steps = [], recDates = new Set();
+    l.entries.forEach(e => {
+      const k = Number(e.kg), rec = run == null || k > run;
+      if (rec) { if (run != null && e.auto) recDates.add(e.d); run = k; top = e; }
+      steps.push({ d: e.d, v: run, own: rec && !e.auto });
+    });
+    return { est: true, l, steps, top, recDates };
+  }
+  const recDates = new Set(), seen = [];
+  let best = null;
+  S.pts.forEach(p => {
+    let b = null;
+    p.sets.forEach(s => { if (!(s.n > 0)) return; const w = s.w || 0; if (!b || w > b.w || (w === b.w && s.n > b.n)) b = { w, n: s.n }; });
+    if (!b) return;
+    if (seen.length && seen.every(o => !(o.w >= b.w && o.n >= b.n))) recDates.add(p.date);
+    seen.push(b);
+    if (!best || b.w > best.w || (b.w === best.w && b.n > best.n)) best = { w: b.w, n: b.n, d: p.date };
+  });
+  return { est: false, best, recDates, count: recDates.size };
+}
+const HS_W = 320;   // the graphs' width in their own units: about the card's inside on a phone, so a 12 px label draws at 12 px
+// The record as a staircase: one step per entry, a diamond where a test or a max they added set it, the first and last dates.
+function histStairs(steps) {
+  const n = steps.length, x = i => 22 + i * ((HS_W - 44) / (n - 1)), vs = steps.map(s => s.v), lo = Math.min(...vs), hi = Math.max(...vs);
+  const y = v => 38 - (hi === lo ? 0.5 : (v - lo) / (hi - lo)) * 28;
+  let d = `M${(x(0) - 10).toFixed(1)},${y(vs[0]).toFixed(1)}`;
+  steps.forEach((s, i) => { if (i) d += ` H${((x(i - 1) + x(i)) / 2).toFixed(1)} V${y(s.v).toFixed(1)}`; });
+  d += ` H${(x(n - 1) + 10).toFixed(1)}`;
+  let g = `<path class="hs-stair" d="${d}"/>`;
+  steps.forEach((s, i) => { if (!s.own) return; const cx = x(i), cy = y(s.v), r = 5.5;
+    g += `<path class="hs-max" d="M${cx.toFixed(1)},${(cy - r).toFixed(1)} L${(cx + r).toFixed(1)},${cy.toFixed(1)} L${cx.toFixed(1)},${(cy + r).toFixed(1)} L${(cx - r).toFixed(1)},${cy.toFixed(1)} Z"/>`; });
+  g += `<circle class="hs-stair-end" cx="${x(n - 1).toFixed(1)}" cy="${y(vs[n - 1]).toFixed(1)}" r="4.5"/>`;
+  g += `<text class="hs-tick" x="${x(0).toFixed(1)}" y="58" text-anchor="middle">${histDayMon(steps[0].d)}</text><text class="hs-tick" x="${x(n - 1).toFixed(1)}" y="58" text-anchor="middle">${histDayMon(steps[n - 1].d)}</text>`;
+  return `<svg class="hs-chart hs-stairs" viewBox="0 0 ${HS_W} 62" aria-hidden="true">${g}</svg>`;
+}
+// The top card: Your strength (the estimated max) or, with no estimate, Your best set.
+function histStrengthHtml(name, S, R) {
+  if (S.assist) return '';   // help, not load: its own line under What you lifted says it (2026-12-07)
+  if (R.est) {
+    const t = R.top, u = R.l.u, k = Number(t.kg), first = R.l.entries[0], ago = daysSince(t.d);
+    const up = R.l.entries.length > 1 && k > Number(first.kg) ? `<span>Up from ${esc(histNum(Number(first.kg)) + ' ' + uWord(u, Number(first.kg)))} on ${esc(histDayMon(first.d))}.</span> ` : '';
+    const src = t.test ? `From your test on ${histDayMon(t.d)}.` : !t.auto ? `A max you added on ${histDayMon(t.d)}.` : 'Worked out from your sets: no max test needed.';
+    const eff = t.auto && Number(t.r) > 0 && Number(t.rpe) > 0 ? Number(t.r) + Math.max(0, 10 - Number(t.rpe)) : null;
+    return `<div class="hs-card hs-str">
+      <div class="hs-str-top"><span class="hs-str-k">Your strength: estimated max</span><span class="hs-chip">${HS_STAR}<span>${ago != null && ago <= 14 ? 'New record' : 'Record'} · ${esc(histDayMon(t.d))}</span></span></div>
+      <div class="hs-big">${esc(histNum(k) + ' ' + uWord(u, k))}</div>
+      <p class="hs-str-sub">${up}<span>${esc(src)}</span></p>
+      ${eff != null ? `<span class="hs-tag">${esc(ceilingQuality(eff).label)} estimate</span>` : ''}
+      ${R.steps.length > 1 ? histStairs(R.steps) : ''}
+    </div>`;
+  }
+  const b = R.best;
+  if (!b) return '';
+  const big = S.lu && b.w > 0 ? `${histNum(b.w)} ${unitWord(S.lu, b.w)} × ${b.n}` : `${b.n} reps`;
+  const eligible = typeof recordsItself === 'function' && recordsItself(name);
+  const rated = S.pts.some(p => p.sets.some(s => s.r > 0));
+  const why = eligible && S.lu ? (rated ? 'Too many reps a set to work out a max from: a record here is more weight or more reps.' : 'Rate how hard each set was, and your estimated max shows here.')
+    : 'A record here is more weight or more reps.';
+  const cnt = R.count && S.pts.length ? ` <span>${R.count} record${R.count === 1 ? '' : 's'} since ${esc(histDayMon(S.pts[0].date))}.</span>` : '';
+  const ago = daysSince(b.d);
+  return `<div class="hs-card hs-str">
+    <div class="hs-str-top"><span class="hs-str-k">Your best set</span>${R.recDates.has(b.d) ? `<span class="hs-chip">${HS_STAR}<span>${ago != null && ago <= 14 ? 'New record' : 'Record'} · ${esc(histDayMon(b.d))}</span></span>` : ''}</div>
+    <div class="hs-big">${esc(big)}</div>
+    <p class="hs-str-sub"><span>${esc(why)}</span>${cnt}</p>
+  </div>`;
+}
+// What you lifted: the top weight of each session as one line (a number where it changed, the first and the newest), then every set
+// as a bar, its height the reps (from zero), its colour how hard it was against the target, a star over a session that set a
+// record, the dates under it. A date and a number show only where they fit. Not tappable: the list under it is the detail.
+function histLiftedHtml(S, target, recDates) {
+  const pts = S.pts, n = pts.length, topOf = p => Math.max(0, ...p.sets.map(s => s.n || 0));
+  if (n < 2 || pts.filter(p => p.v != null || topOf(p) > 0).length < 2) return '';
+  const W = HS_W, padL = 22, padR = 22, step = (W - padL - padR) / (n - 1), x = i => padL + i * step, X = i => x(i).toFixed(1);
+  const order = [...new Set([n - 1, 0].concat(pts.map((p, i) => n - 1 - i)))];   // the newest, the first, then from the newest back
+  // `gap` is the clear space between two labels: a date has a space inside it ("2 Dec"), so two dates keep two characters apart.
+  const fits = (cands, text, cw, gap = 4) => {
+    const taken = [], ok = pts.map(() => false);
+    cands.forEach(i => {
+      const w = text(i).length * cw, a = x(i) - w / 2 - gap / 2, b = x(i) + w / 2 + gap / 2;
+      if (!taken.some(([p, q]) => a < q && b > p)) { taken.push([a, b]); ok[i] = true; }
+    });
+    return ok;
+  };
+  const said = fits(order, i => histDayMon(pts[i].date), 7.3, 2 * 7.3);
+  const anyReps = pts.some(p => topOf(p) > 0);
+  const ticks = y => pts.map((p, i) => (said[i] ? `<text class="hs-tick" x="${X(i)}" y="${y}" text-anchor="middle">${histDayMon(p.date)}</text>` : '')).join('');
+  let out = '';
+  if (S.lu && S.vals.length) {
+    const lab = S.assist ? (S.lu === 'plates' ? 'Least help, plates' : 'Least help, ' + S.lu) : S.lu === 'plates' ? 'Top stack, plates' : `Top weight, ${S.lu}`;
+    const vs = S.vals.map(p => p.v), lo = Math.min(...vs), hi = Math.max(...vs);
+    const y = v => (hi === lo ? 40 : 62 - (v - lo) / (hi - lo) * 38);
+    const idx = pts.map((p, i) => (p.v != null ? i : -1)).filter(i => i >= 0);
+    let g = '';
+    for (let k = 1; k < idx.length; k++) {
+      const a = idx[k - 1], b = idx[k];   // dotted across a session that has no weight in this measure
+      g += `<line class="hs-line${b - a > 1 ? ' hs-skip' : ''}" x1="${X(a)}" y1="${y(pts[a].v).toFixed(1)}" x2="${X(b)}" y2="${y(pts[b].v).toFixed(1)}"/>`;
+    }
+    const want = idx.filter((i, k) => k === 0 || k === idx.length - 1 || pts[i].v !== pts[idx[k - 1]].v);
+    const num = fits(order.filter(i => want.indexOf(i) >= 0), i => histNum(pts[i].v), 8);
+    pts.forEach((p, i) => {
+      if (p.v == null) {
+        g += `<circle class="hs-gap" cx="${X(i)}" cy="66" r="3.5"/>`;
+        return;
+      }
+      const now = i === idx[idx.length - 1], cy = y(p.v), r = now ? 5 : 4;
+      g += `<circle class="${now ? 'hs-dot' : 'hs-pt'}${p.low ? ' hs-low' : ''}" cx="${X(i)}" cy="${cy.toFixed(1)}" r="${r}"/>`;
+      if (num[i]) g += `<text class="${now ? 'hs-end' : 'hs-val'}" x="${X(i)}" y="${(cy - r - 6).toFixed(1)}" text-anchor="middle">${histNum(p.v)}</text>`;
+    });
+    if (!anyReps) g += ticks(88);
+    out += `<div class="hs-lbl">${esc(lab)}</div><svg class="hs-chart" viewBox="0 0 ${W} ${anyReps ? 72 : 92}" role="img" aria-label="${esc(lab)}: from ${histNum(S.first.v)} to ${histNum(S.now.v)}">${g}</svg>`;
+  }
+  if (anyReps) {
+    const mx = Math.max(10, ...pts.map(topOf)), base = 112, k = 82 / mx;
+    let g = `<line class="hs-base" x1="4" x2="${W - 4}" y1="${base}" y2="${base}"/>`;
+    const ridx = pts.map((p, i) => (topOf(p) > 0 ? i : -1)).filter(i => i >= 0);
+    const want = ridx.filter((i, j) => j === 0 || j === ridx.length - 1 || topOf(pts[i]) !== topOf(pts[ridx[j - 1]]));
+    const num = fits(order.filter(i => want.indexOf(i) >= 0), i => String(topOf(pts[i])), 8);
+    let saw = { on: 0, under: 0, over: 0 };
+    pts.forEach((p, i) => {
+      const ss = p.sets.filter(s => s.n > 0), c = ss.length;
+      if (!c) return;
+      const gp = 1.5, bw = Math.max(1.5, Math.min(7, (step * 0.8 - (c - 1) * gp) / c)), x0 = x(i) - (c * bw + (c - 1) * gp) / 2;
+      ss.forEach((s, j) => {
+        const h = s.n * k, vs2 = !(s.r > 0) || target == null ? 'none' : rpeVs(s.r, target);
+        if (vs2 !== 'none') saw[vs2 || 'on'] = 1;
+        g += `<rect class="hs-rb${vs2 ? ' ' + vs2 : ''}" x="${(x0 + j * (bw + gp)).toFixed(1)}" y="${(base - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5"/>`;
+      });
+      const top = base - topOf(p) * k;
+      if (num[i]) g += `<text class="hs-val" x="${X(i)}" y="${(top - 6).toFixed(1)}" text-anchor="middle">${topOf(p)}</text>`;
+      if (recDates.has(p.date)) g += `<path class="hs-starp" d="${histStarPath(x(i), top - (num[i] ? 26 : 11), 5.5)}"/>`;
+    });
+    g += ticks(base + 18);
+    const vy = Math.max(0, Math.floor(base - Math.max(...pts.map(topOf)) * k - 36));   // the lane starts over its tallest bar's number and star: no empty band over low reps
+    const sw = (cls, word) => `<span class="hs-lg"><i class="hs-sw${cls ? ' ' + cls : ''}"></i><span>${word}</span></span>`;
+    const legend = (saw.on || saw.under || saw.over ? sw('', 'On target') + sw('under', 'Easier') + sw('over', 'Harder') : '')
+      + (recDates.size ? `<span class="hs-lg">${HS_STAR}<span>Record</span></span>` : '');
+    out += `<div class="hs-lbl">Reps in each set</div><svg class="hs-chart" viewBox="0 ${vy} ${W} ${base + 24 - vy}" role="img" aria-label="Reps in each set">${g}</svg>${legend ? `<div class="hs-legend">${legend}</div>` : ''}`;
+  }
+  return out ? `<div class="hs-card hs-lift"><div class="hs-ct">What you lifted</div>${out}</div>` : '';
 }
 // Their OWN maxes for this lift in this measure (Amir, 2026-11-23: "Yes, add them", asked whether a record they add themselves shows
 // on Your history): the Personal Records entries logged by hand or as a test (+ Log a max), never the automatic ones (those came from
@@ -34884,101 +35057,6 @@ function histOwnMaxes(name, lu, from) {
   if (!lu || typeof ceilingSeries !== 'function' || assistedLift(name)) return [];   // an assisted lift's stored entries are not drawn as maxes (2026-12-07)
   const sr = ceilingSeries().find(r => r.lift === name && uKey(r.u) === uKey(lu));
   return sr ? sr.entries.filter(e => !e.auto && Number(e.w) > 0 && (!from || e.d >= from)) : [];
-}
-// The graph. Top lane: a dot per session with its number above it and its date under it, the newest filled; a grey mark where a
-// session has no weight in this measure; a dashed dot on a low day; a max they logged themselves as a diamond in its date's place,
-// "your max" under its date, off the line (the line is the sessions). The floor sits under the lowest mark, so nothing rests on
-// the line and a small step looks small. A date, a number and a small word show only where they fit (the newest and the maxes
-// first). Bottom lane: one bar per set of each session, its height the effort, clay over the target and
-// steel under it as the rows colour their numbers, the target a dashed line. Not tappable: the list under it is the detail.
-function histChart(S, target, label, maxes) {
-  const slots = S.pts.map(p => ({ s: p, d: p.date }));
-  (maxes || []).forEach(e => slots.push({ m: e, d: e.d }));
-  slots.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : (a.m ? 1 : 0) - (b.m ? 1 : 0)));
-  const n = slots.length, W = 350, padL = 26, padR = 26, top = 30, plotH = 108, plotB = top + plotH, dateY = plotB + 18;
-  const vs = S.vals.map(p => p.v).concat((maxes || []).map(e => Number(e.w)));
-  let lo = Math.min(...vs), hi = Math.max(...vs);
-  if (hi === lo) { lo -= 1; hi += 1; }
-  const sp = hi - lo; lo -= sp * 0.22; hi += sp * 0.04;
-  const step = n > 1 ? (W - padL - padR) / (n - 1) : 0;
-  const x = i => n === 1 ? W / 2 : padL + i * step, X = i => x(i).toFixed(1);
-  const y = v => top + (1 - (v - lo) / (hi - lo)) * (plotH - 10);
-  // Which marks carry their date, their number and their small word ("low day", "your max"): each only where it fits, the newest
-  // first, then their maxes, then the first (the sentence above names its date; 2026-12-11), then the rest from the newest back,
-  // so no two ever touch. Widths are estimates in the graph's units: Space Mono at --fs-label is about 7.3 a character, a number in
-  // Barlow Condensed about 8.
-  const order = [...new Set([n - 1].concat(slots.map((sl, i) => i).filter(i => slots[i].m), [0], slots.map((sl, i) => n - 1 - i)))];
-  // `gap` is the clear space between two labels. A date has a space inside it ("2 Dec"), so two dates keep two characters apart
-  // (2026-12-11, Amir's screenshot: "2 Dec 9 Dec" one space apart read as one label); a number or a small word keeps 4.
-  const fits = (cands, text, cw, gap = 4) => {
-    const taken = [], ok = slots.map(() => false);
-    cands.forEach(i => {
-      const w = text(i).length * cw, a = x(i) - w / 2 - gap / 2, b = x(i) + w / 2 + gap / 2;
-      if (!taken.some(([p, q]) => a < q && b > p)) { taken.push([a, b]); ok[i] = true; }
-    });
-    return ok;
-  };
-  const said = fits(order, i => histDayMon(slots[i].d), 7.3, 2 * 7.3);
-  const valOf = i => (slots[i].m ? histNum(Number(slots[i].m.w)) : slots[i].s.v == null ? '' : histNum(slots[i].s.v));
-  const num = fits(order.filter(i => valOf(i)), valOf, 8);
-  const tagOf = i => (slots[i].m ? 'your max' : slots[i].s.low ? 'low day' : '');
-  const tag = fits(order.filter(i => tagOf(i)), tagOf, 7.3);
-  const tagged = tag.some(Boolean);
-  let g = `<line class="hs-base" x1="6" x2="${W - 6}" y1="${plotB}" y2="${plotB}"/>`;
-  const idx = [];
-  slots.forEach((sl, i) => { if (sl.s && sl.s.v != null) idx.push(i); });
-  const sv = i => slots[i].s.v;
-  g += `<path class="hs-area" d="M${X(idx[0])},${plotB} ${idx.map(i => 'L' + X(i) + ',' + y(sv(i)).toFixed(1)).join(' ')} L${X(idx[idx.length - 1])},${plotB} Z"/>`;
-  for (let k = 1; k < idx.length; k++) {
-    const a = idx[k - 1], b = idx[k];   // dotted across a session that has no weight in this measure (a max between is not a gap)
-    const skip = slots.slice(a + 1, b).some(sl => sl.s);
-    g += `<line class="hs-line${skip ? ' hs-skip' : ''}" x1="${X(a)}" y1="${y(sv(a)).toFixed(1)}" x2="${X(b)}" y2="${y(sv(b)).toFixed(1)}"/>`;
-  }
-  slots.forEach((sl, i) => {
-    const p = sl.s;
-    if (sl.m) {
-      const w = Number(sl.m.w), cy = y(w), r = 6.5;
-      g += `<path class="hs-max" d="M${X(i)},${(cy - r).toFixed(1)} L${(x(i) + r).toFixed(1)},${cy.toFixed(1)} L${X(i)},${(cy + r).toFixed(1)} L${(x(i) - r).toFixed(1)},${cy.toFixed(1)} Z"/>`;
-      if (num[i]) g += `<text class="hs-val" x="${X(i)}" y="${(cy - r - 6).toFixed(1)}" text-anchor="middle">${histNum(w)}</text>`;
-      if (said[i]) g += `<text class="hs-tick" x="${X(i)}" y="${dateY}" text-anchor="middle">${histDayMon(sl.d)}</text>`;
-      if (tag[i]) g += `<text class="hs-maxt" x="${X(i)}" y="${dateY + 13}" text-anchor="middle">your max</text>`;
-      return;
-    }
-    const now = p === S.now;
-    if (p.v == null) {
-      g += `<circle class="hs-gap" cx="${X(i)}" cy="${plotB - 9}" r="3.5"/>`;
-      const why = p.other ? 'in ' + unitWord(p.other, 2) : (S.lu ? 'no ' + unitWord(S.lu, 2) : '');
-      if (why && said[i]) g += `<text class="hs-gapt" x="${X(i)}" y="${plotB - 18}" text-anchor="middle">${why}</text>`;
-    } else {
-      const cy = y(p.v), r = now ? 6 : 4.5;
-      g += `<circle class="${now ? 'hs-dot' : 'hs-pt'}${p.low ? ' hs-low' : ''}" cx="${X(i)}" cy="${cy.toFixed(1)}" r="${r}"/>`;
-      if (num[i]) g += `<text class="${now ? 'hs-end' : 'hs-val'}" x="${X(i)}" y="${(cy - r - 6).toFixed(1)}" text-anchor="middle">${histNum(p.v)}</text>`;
-    }
-    if (said[i]) g += `<text class="hs-tick" x="${X(i)}" y="${dateY}" text-anchor="middle">${histDayMon(p.date)}</text>`;
-    if (tag[i] && p.low) g += `<text class="hs-lowt" x="${X(i)}" y="${dateY + 13}" text-anchor="middle">low day</text>`;
-  });
-  let H = dateY + 8 + (tagged ? 13 : 0);
-  if (S.pts.some(p => p.rpes.length)) {
-    const lt = H + 24, lh = 40, lb = lt + lh;
-    const tm = String(target == null ? '' : target).match(/(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+(?:\.\d+)?))?/);
-    const ey = r => lb - Math.max(0.06, Math.min(1, (r - 4) / 6)) * lh;
-    g += `<text class="hs-lanet" x="6" y="${lt - 9}">Effort, each set</text><line class="hs-base" x1="6" x2="${W - 6}" y1="${lb}" y2="${lb}"/>`;
-    if (tm) {
-      const ty = ey(Number(tm[2] || tm[1])).toFixed(1);   // over means above the top of a range
-      g += `<text class="hs-lanet" x="${W - 6}" y="${lt - 9}" text-anchor="end">target ${esc(String(target).trim())}</text><line class="hs-tgt" x1="6" x2="${W - 6}" y1="${ty}" y2="${ty}"/>`;
-    }
-    slots.forEach((sl, i) => {
-      const k = sl.s ? sl.s.rpes.length : 0;   // a max is one effort, not a session's sets: no bars
-      if (!k) return;
-      const gp = 1.5, bw = Math.max(1.5, Math.min(4, ((n > 1 ? step : 40) * 0.8 - (k - 1) * gp) / k)), x0 = x(i) - (k * bw + (k - 1) * gp) / 2;
-      sl.s.rpes.forEach((r, j) => {
-        const vs2 = rpeVs(r, target), yy = ey(r);
-        g += `<rect class="hs-eff${vs2 ? ' ' + vs2 : ''}" x="${(x0 + j * (bw + gp)).toFixed(1)}" y="${yy.toFixed(1)}" width="${bw.toFixed(1)}" height="${(lb - yy).toFixed(1)}" rx="1"/>`;
-      });
-    });
-    H = lb + 4;
-  }
-  return `<svg class="hs-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}: from ${histNum(S.first.v)} to ${histNum(S.now.v)}">${g}</svg>`;
 }
 // A note shown back in quotes (the History list, a circuit's last time; 2026-12-11, from Amir's screenshot): trimmed, so the Enter an
 // athlete types at the end no longer drops the closing quote onto a line of its own (the box keeps line breaks, pre-line). A note
@@ -34990,67 +35068,74 @@ function noteQuoteHtml(note, tag, cls) {
     ? `<${tag} class="${cls} note-fa" dir="rtl">«<bdi>${esc(t)}</bdi>»</${tag}>`
     : `<${tag} class="${cls}">“<bdi>${esc(t)}</bdi>”</${tag}>`;
 }
-// One session in the History sheet's list: the date and each set's effort against the card as written, the sets, the note.
-function histRowHtml(h, target) {
+// One session in the History tab's list: the date (and a low day, and a star when it set a record), the sets, each set's effort
+// against the card as written, the note. Each piece is its own text, so its Farsi is written whole (COM-18).
+function histRowHtml(h, target, rec) {
   const e = h.entry, dl = histDateLabel(h.date);
   const txt = e.circuit ? ((e.items || []).filter(it => it.w).map(it => `${it.name} ${histWt(it.w) || it.w}`).join(' · ') || e.gear || '')
                         : histSetsText(e.sets, e.reps || null);
   const rs = e.circuit ? '' : (e.sets || []).filter(histSetLogged).map(s => Number(s.r) || null).filter(Boolean)
-    .map(r => rpeMark(r, target)).join(' ');
+    .map(r => { const k = rpeMark(r, target); return k.charAt(0) === '<' ? k : `<span>${k}</span>`; }).join(' ');   // spaces, never a middle dot: in Farsi a dot between digits reads as a zero (۸۰۸)
   // The tag follows the level the day was TRAINED at (B19, 2026-10-24): the check-in's plan as filed with that session, lower or short and
   // not trained as written. Not the raw score: a lower day shows it, a sore day on a normal level and a day trained as written do not.
   const rd = h.ready, low = !!(rd && (rd.level === 'amber' || rd.level === 'red') && !rd.asWritten);
-  return `<div class="hs-row"><span class="hs-d">${esc(dl.when)}${rs ? ' · Effort ' + rs : ''}${low ? ' · low day' : ''}</span>
+  return `<div class="hs-row"><span class="hs-d"><span>${esc(dl.when)}</span>${low ? '<span class="hs-dl">low day</span>' : ''}${rec ? `<span class="hs-rec">${HS_STAR}<span>Record</span></span>` : ''}</span>
     <span class="hs-v">${esc(txt)}</span>
+    ${rs ? `<span class="hs-e"><span>How hard</span> ${rs}</span>` : ''}
     ${e.note && String(e.note).trim() ? noteQuoteHtml(e.note, 'span', 'hs-n') : ''}</div>`;
 }
-// A max they logged, in the list by its date: "Sat 8 Nov · Your max · Effort 9" over "85 kg × 3". Its effort is not set against the
-// card's target (a max is not a training set), so it is never clay.
+// A max they logged, in the list by its date: "Sat 8 Nov" with "Your max" (or "Test"), "85 kg × 3", its effort. Its effort is not set
+// against the card's target (a max is not a training set), so it is never clay.
 function histMaxRowHtml(e, lu) {
   const w = Number(e.w), r = Number(e.r), rpe = Number(e.rpe);
-  return `<div class="hs-row hs-mrow"><span class="hs-d">${esc(histDateLabel(e.d).when)} · Your max${rpe > 0 ? ' · Effort ' + esc(String(rpe)) : ''}</span>
-    <span class="hs-v">${esc(histNum(w) + ' ' + unitWord(lu, w) + (r > 0 ? ' × ' + r : ''))}</span></div>`;
+  return `<div class="hs-row hs-mrow"><span class="hs-d"><span>${esc(histDateLabel(e.d).when)}</span><span class="hs-mk">${e.test ? 'Tested' : 'Your max'}</span></span>
+    <span class="hs-v">${esc(histNum(w) + ' ' + unitWord(lu, w) + (r > 0 ? ' × ' + r : ''))}</span>
+    ${rpe > 0 ? `<span class="hs-e"><span>How hard</span> ${esc(String(rpe))}</span>` : ''}</div>`;
 }
-// The History body, drawn into the History tab of the exercise page: the one plain
-// sentence, the graph and the sessions. `card` is an exercise card or null (Personal Records opens a lift by NAME); `name` is the lift.
+// The History body, drawn into the History tab of the exercise page: Your strength, What you lifted, every session, and the doors to
+// Log a max and to the lift's entries in Personal Records (to delete or share one). `card` is an exercise card or null (Personal
+// Records opens a lift by NAME); `name` is the lift.
 function histBodyHtml(card, name) {
-  const target = card ? (card.dataset.target || null) : null;   // the rows: a past set against the card as written
-  const today = card ? (rpeTargetOf(card) || null) : null;       // the caption: today's target (this week's cap, a lower day)
+  const target = card ? (card.dataset.target || null) : histTargetOf(name);   // the rows and bars: a past set against the plan as written
+  const today = card ? (rpeTargetOf(card) || null) : null;                   // the caption: today's target (this week's cap, a lower day)
   const histAll = historyFor(name), hist = histAll.slice(0, 12);   // the list shows 12 rows, the count is every session (Love All B9)
-
-  // The graph is drawn in the measure the lift was last logged in (kg, lb or plates); a session in another measure keeps its
+  // The weight line is drawn in the measure the lift was last logged in (kg, lb or plates); a session in another measure keeps its
   // place as a grey mark, never joins the line as if the numbers were alike.
   const S = histSeries(name);
   const from = S.pts.length ? S.pts[0].date : (hist.length ? hist[hist.length - 1].date : null);
   const maxes = histOwnMaxes(name, S.lu, from);
-  let chart = '';
-  if (S.vals.length >= 2) {
-    const label = S.assist && S.lu ? (S.lu === 'plates' ? 'Least help, plates' : 'Least help, ' + S.lu)
-      : !S.lu ? 'Most reps in a set' : S.lu === 'plates' ? 'Top stack, plates' : `Top weight, ${S.lu}`;
-    chart = `${histSummary(S)}<div class="hs-lbl">${esc(label)}</div>${histChart(S, target, label, maxes)}`;
-  }
-
+  const R = histStrength(name, S);
   // The sessions and their own maxes, newest first; on one day the session first.
-  const rows = hist.map(h => ({ d: h.date, html: histRowHtml(h, target) }))
+  const rows = hist.map(h => ({ d: h.date, html: histRowHtml(h, target, R.recDates.has(h.date)) }))
     .concat(maxes.map(e => ({ d: e.d, m: 1, html: histMaxRowHtml(e, S.lu) })))
     .sort((p, q) => (p.d > q.d ? -1 : p.d < q.d ? 1 : (p.m || 0) - (q.m || 0))).map(r => r.html).join('');
-
-  const hasRecord = !!card && typeof ceilingLifts === 'function' && ceilingLifts().some(l => l.lift === name);
+  const hasRecord = typeof ceilingLifts === 'function' && ceilingLifts().some(l => l.lift === name);
+  const canAdd = !S.assist && (hasRecord || (typeof ceilingCandidates === 'function' && ceilingCandidates().some(c => c.name === name)));
+  const door = (id, ic, label, q) => `<button type="button" class="hrow hs-link" id="${id}">${hrowIc(ic)}<span class="hrow-b"><span class="hrow-l">${label}</span>${q ? `<span class="hrow-q">${q}</span>` : ''}</span><span class="hrow-a" aria-hidden="true">›</span></button>`;
   return {
     sub: `<p class="readiness-sub">${histAll.length} time${histAll.length === 1 ? '' : 's'} logged${target ? ` · target effort ${target}${today && today !== target ? ` · ${today} today` : ''}` : ''}. What you did, never what to lift: your coach sets the load.</p>`,
-    html: `${chart}
+    html: `${histStrengthHtml(name, S, R)}${histLiftedHtml(S, target, R.recDates)}
+    <div class="hs-lbl hs-sec">All sessions</div>
     <div class="hs-list">${rows}</div>
-    ${hasRecord ? `<div class="hs-actions"><button type="button" class="hrow hs-link" id="hs-rec">${hrowIc('records')}<span class="hrow-b"><span class="hrow-l">Open in Personal Records</span></span><span class="hrow-a" aria-hidden="true">›</span></button></div>` : ''}`,
+    ${canAdd || hasRecord ? `<div class="hs-actions">${canAdd ? door('hs-add', 'plus', 'Log a max', 'Tested one in the gym? Add it here.') : ''}${hasRecord ? door('hs-rec', 'records', 'Open in Personal Records', '') : ''}</div>` : ''}`,
   };
 }
-// "Open in Personal Records" (the History body's one door out): closes the sheet and the guided step, and opens the lift's record with a way back.
+// The History body's two doors out: Log a max (the Records form for this lift) and Open in Personal Records (the lift's entries, where
+// one is deleted or shared). Each closes the sheet and the guided step; from a card it leaves a way back to it.
 function histWireRecord(m, card, name) {
-  const rec = m.querySelector('#hs-rec');
-  if (rec) rec.addEventListener('click', () => {
+  const away = () => {
     closeHistorySheet();
     if (typeof STEP !== 'undefined' && STEP) closeStepMode();
-    _ceilReturn = { dayId: card.dataset.day, exName: name };
-    renderCeilingLift(name);
+    _ceilReturn = card ? { dayId: card.dataset.day, exName: name } : null;
+  };
+  const rec = m.querySelector('#hs-rec');
+  if (rec) rec.addEventListener('click', () => { away(); renderCeilingLift(name); });
+  const add = m.querySelector('#hs-add');
+  if (add) add.addEventListener('click', () => {
+    const at = ceilingPicks('').all.findIndex(c => c.name === name);
+    if (at < 0) return;
+    away();
+    openCeilingForm(at);
   });
 }
 // The History door (the card's Your history, a circuit's History ›, Personal Records): the exercise page at its History tab.
