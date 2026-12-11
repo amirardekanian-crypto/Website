@@ -69,7 +69,7 @@ estimates, in red, which a text read cannot see). `/workout` sets it on every ne
 | Rolling Start (run warm-up) | 4.8 | 12025 Jogging, in place |
 | On-court drills (all but the warm-up) | 6.0 | 02032 Circuit training, body weight exercises (no plyometrics or agility entry exists) |
 | Tennis Warm-Up Routine | 5.0 | 15695 Tennis, hitting balls, non-game play, moderate effort |
-| Ground Work, Banded Lower Burner | 3.8 | 02022 Calisthenics, moderate effort |
+| Ground Work, Banded Lower Burner, Back to the T (squash warm-up) | 3.8 | 02022 Calisthenics, moderate effort |
 | Full-Body Power (barbell squat day) | 5.0 | 02052 Resistance (weight) training, squats, deadlift |
 | Serve Armour | 3.5 | 02054 Resistance (weight) training, multiple exercises, 8-15 reps |
 | Torque (trunk) | 3.0 | 02056 Body weight resistance exercises, general |

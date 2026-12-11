@@ -816,7 +816,8 @@
 // v422: app files changed (2026-12-10): Logic audit Batch A, the phone side (Amir 2026-12-10: "yes continue and fix everything").
 // v423: app files changed (2026-12-10): Logic audit C-2, C-3 and the free version's help and news (SYS-10, second half).
 // v424: app files changed (2026-12-11): Women's versions of the iron and voltage cycle pictures (Amir, 2026-12-11: "make new iron and voltage pictures with a woman", "keep both, because there may be men who have it", "by gender, automatic").
-const CACHE = 'aap-v424';
+// v425: app files changed (2026-12-11): New Library session: Back to the T (On-Court), a 15-minute bodyweight warm-up before squash (Amir, 2026-12-11: "write a 15min workout to warm-up properly before a squash session, using only bodyweight").
+const CACHE = 'aap-v425';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

@@ -112,6 +112,13 @@
           "file": "workouts/on-court/tennis-warm-up-routine.json"
         },
         {
+          "id": "squash-warm-up",
+          "title": "Back to the T",
+          "duration": "15 min",
+          "equipment": "Bodyweight",
+          "file": "workouts/on-court/squash-warm-up.json"
+        },
+        {
           "id": "first-step-speed",
           "title": "First-Step Speed",
           "duration": "25 min",

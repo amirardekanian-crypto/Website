@@ -1,0 +1,400 @@
+{
+  "id": "squash-warm-up",
+  "title": "Back to the T",
+  "category": "on-court",
+  "countsAs": "none",
+  "met": {
+    "value": 3.8,
+    "code": "02022",
+    "entry": "Calisthenics (e.g., pushups, sit ups, pull-ups, lunges), moderate effort",
+    "source": "2024 Adult Compendium"
+  },
+  "duration": "15 min",
+  "equipment": "Bodyweight",
+  "focusTag": "Squash Warm-Up & Prep",
+  "level": "Easy",
+  "format": "Flow",
+  "kit": [],
+  "reads": [
+    "tennis-warm-up"
+  ],
+  "intro": [
+    "Squash asks for deep lunges, sharp turns and full swings from the first rally, in a small box that gives you no time to ease in. This gets you ready for that in fifteen minutes, with nothing but the court.",
+    "It runs straight through, once. Two minutes of easy running and footwork to get warm, then your hips, ankles, upper back and wrists through the range a rally takes them, then short, fast work to wake your legs up. It finishes with ghosting at near full speed, so the first point is not the first time you move hard. Try to finish it no more than ten minutes before you play, or it wears off."
+  ],
+  "before": [
+    {
+      "label": "Not today",
+      "text": "A sore ankle, knee, calf, hamstring, groin or Achilles, or an injury in the last month? Get it looked at first."
+    },
+    {
+      "label": "Stop and get it checked",
+      "text": "A sharp pain, pain that spreads, numbness, swelling, a joint that gives way, or a sudden pull or pop."
+    },
+    {
+      "label": "Stop now",
+      "text": "Chest pain, dizziness, a heartbeat that races or skips, or breathing that doesn't feel right. Get it looked at before you train again. Told to be careful with hard exercise? Check with your doctor first."
+    },
+    {
+      "label": "Check the space",
+      "text": "A squash court, or about six by six metres of flat, non-slip floor, and nothing overhead for the jumps."
+    }
+  ],
+  "blocks": [
+    {
+      "title": "Raise",
+      "icon": "🔥",
+      "exercises": [
+        {
+          "type": "simple",
+          "name": "Easy Run",
+          "exId": "easy-run",
+          "rx": {
+            "time": "2 min"
+          }
+        },
+        {
+          "type": "simple",
+          "name": "Lateral Shuffle",
+          "exId": "lateral-shuffle",
+          "rx": {
+            "time": "30s"
+          }
+        },
+        {
+          "type": "simple",
+          "name": "Carioca",
+          "exId": "carioca",
+          "rx": {
+            "time": "30s"
+          }
+        },
+        {
+          "type": "simple",
+          "name": "High Knees",
+          "exId": "high-knees",
+          "rx": {
+            "time": "20s"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Activate & Mobilise",
+      "icon": "🎾",
+      "exercises": [
+        {
+          "type": "simple",
+          "name": "Inchworm",
+          "exId": "inchworm",
+          "rx": {
+            "reps": 5
+          }
+        },
+        {
+          "type": "simple",
+          "name": "World's Greatest Stretch",
+          "exId": "worlds-greatest-stretch",
+          "rx": {
+            "reps": 4,
+            "side": true
+          }
+        },
+        {
+          "type": "simple",
+          "name": "Lateral Lunge",
+          "exId": "lateral-lunge",
+          "rx": {
+            "reps": 6,
+            "side": true
+          }
+        },
+        {
+          "type": "simple",
+          "name": "Walking Lunge with Overhead Reach",
+          "exId": "walking-lunge-with-overhead-reach",
+          "rx": {
+            "reps": 8
+          }
+        },
+        {
+          "type": "simple",
+          "name": "Ankle Dorsiflexion Rocks",
+          "exId": "ankle-dorsiflexion-rocks",
+          "rx": {
+            "reps": 10,
+            "side": true
+          }
+        },
+        {
+          "type": "simple",
+          "name": "Half-Kneeling Thoracic Rotation",
+          "exId": "half-kneeling-thoracic-rotation",
+          "rx": {
+            "reps": 6,
+            "side": true
+          }
+        },
+        {
+          "type": "simple",
+          "name": "Arm Circles",
+          "exId": "arm-circles",
+          "rx": {
+            "reps": 10,
+            "side": true
+          }
+        },
+        {
+          "type": "simple",
+          "name": "Wrist Circles",
+          "exId": "wrist-circles",
+          "rx": {
+            "reps": 10,
+            "side": true
+          }
+        }
+      ]
+    },
+    {
+      "title": "Potentiate",
+      "icon": "⚡",
+      "exercises": [
+        {
+          "type": "standard",
+          "name": "Pogo Jump",
+          "exId": "pogo-jump",
+          "rx": {
+            "sets": 2,
+            "reps": 10,
+            "rest": 30
+          },
+          "intent": "fast contact"
+        },
+        {
+          "type": "standard",
+          "name": "Split-Step Lateral Bound",
+          "exId": "split-step-lateral-bound",
+          "rx": {
+            "sets": 2,
+            "reps": 3,
+            "side": true,
+            "rest": 45
+          },
+          "intent": "max intent"
+        },
+        {
+          "type": "standard",
+          "name": "Shadow Court Pattern",
+          "exId": "shadow-court-pattern",
+          "rx": {
+            "sets": 3,
+            "time": "20s",
+            "rest": 40
+          },
+          "intent": "90% speed",
+          "note": "On a squash court, the four corners and the T take the place of the cones."
+        }
+      ]
+    }
+  ],
+  "fa": {
+    "id": "squash-warm-up",
+    "title": "Back to the T",
+    "category": "on-court",
+    "countsAs": "none",
+    "met": {
+      "value": 3.8,
+      "code": "02022",
+      "entry": "Calisthenics (e.g., pushups, sit ups, pull-ups, lunges), moderate effort",
+      "source": "2024 Adult Compendium"
+    },
+    "duration": "15 min",
+    "equipment": "Bodyweight",
+    "focusTag": "گرم کردن و آماده‌سازی برای اسکواش",
+    "level": "Easy",
+    "format": "Flow",
+    "kit": [],
+    "reads": [
+      "tennis-warm-up"
+    ],
+    "intro": [
+      "اسکواش از همون رالی اول لانج عمیق، چرخش تند و ضربه‌ی کامل می‌خواد، اونم توی یه جای کوچیک که فرصت نمی‌ده آروم‌آروم راه بیفتی. این تمرین توی پونزده دقیقه، فقط با خود زمین، آماده‌ت می‌کنه.",
+      "یه دور، پشت سر هم می‌ره. دو دقیقه دویدن آروم و کار پا که گرم شی، بعد لگن، مچ پا، بالای کمر و مچ دستت رو تا همون دامنه‌ای می‌بری که توی رالی لازم داری، بعد چند حرکت کوتاه و سریع که پاهات بیدار شن. آخرش گوستینگ با سرعت نزدیک به کامل، که امتیاز اول اولین باری نباشه که تند حرکت می‌کنی. سعی کن حداکثر ده دقیقه قبل از بازی تمومش کنی، وگرنه اثرش می‌ره."
+    ],
+    "before": [
+      {
+        "label": "امروز نه",
+        "text": "مچ پا، زانو، ساق، همسترینگ، کشاله‌ی ران یا آشیل دردناک، یا آسیب توی ماه گذشته؟ اول بذار دکتر ببینه."
+      },
+      {
+        "label": "وایسا و معاینه شو",
+        "text": "درد تیز، دردی که پخش می‌شه، بی‌حسی، ورم، مفصلی که خالی می‌کنه، یا کشیدگی یا صدای ناگهانی."
+      },
+      {
+        "label": "همین الان بایست",
+        "text": "درد قفسه‌ی سینه، سرگیجه، ضربان تند یا نامنظم، یا نفس کشیدنی که درست حس نمی‌شه. قبل از اینکه دوباره تمرین کنی، حتماً بذار دکتر ببینه. بهت گفتن با ورزش سخت مواظب باشی؟ اول با دکترت چک کن."
+      },
+      {
+        "label": "فضا رو چک کن",
+        "text": "یه زمین اسکواش، یا حدود شش در شش متر زمین صاف و ضدلغزش، و بالای سرت چیزی نباشه برای پرش‌ها."
+      }
+    ],
+    "blocks": [
+      {
+        "title": "Raise",
+        "icon": "🔥",
+        "exercises": [
+          {
+            "type": "simple",
+            "name": "Easy Run",
+            "exId": "easy-run",
+            "rx": {
+              "time": "2 min"
+            }
+          },
+          {
+            "type": "simple",
+            "name": "Lateral Shuffle",
+            "exId": "lateral-shuffle",
+            "rx": {
+              "time": "30s"
+            }
+          },
+          {
+            "type": "simple",
+            "name": "Carioca",
+            "exId": "carioca",
+            "rx": {
+              "time": "30s"
+            }
+          },
+          {
+            "type": "simple",
+            "name": "High Knees",
+            "exId": "high-knees",
+            "rx": {
+              "time": "20s"
+            }
+          }
+        ]
+      },
+      {
+        "title": "Activate & Mobilise",
+        "icon": "🎾",
+        "exercises": [
+          {
+            "type": "simple",
+            "name": "Inchworm",
+            "exId": "inchworm",
+            "rx": {
+              "reps": 5
+            }
+          },
+          {
+            "type": "simple",
+            "name": "World's Greatest Stretch",
+            "exId": "worlds-greatest-stretch",
+            "rx": {
+              "reps": 4,
+              "side": true
+            }
+          },
+          {
+            "type": "simple",
+            "name": "Lateral Lunge",
+            "exId": "lateral-lunge",
+            "rx": {
+              "reps": 6,
+              "side": true
+            }
+          },
+          {
+            "type": "simple",
+            "name": "Walking Lunge with Overhead Reach",
+            "exId": "walking-lunge-with-overhead-reach",
+            "rx": {
+              "reps": 8
+            }
+          },
+          {
+            "type": "simple",
+            "name": "Ankle Dorsiflexion Rocks",
+            "exId": "ankle-dorsiflexion-rocks",
+            "rx": {
+              "reps": 10,
+              "side": true
+            }
+          },
+          {
+            "type": "simple",
+            "name": "Half-Kneeling Thoracic Rotation",
+            "exId": "half-kneeling-thoracic-rotation",
+            "rx": {
+              "reps": 6,
+              "side": true
+            }
+          },
+          {
+            "type": "simple",
+            "name": "Arm Circles",
+            "exId": "arm-circles",
+            "rx": {
+              "reps": 10,
+              "side": true
+            }
+          },
+          {
+            "type": "simple",
+            "name": "Wrist Circles",
+            "exId": "wrist-circles",
+            "rx": {
+              "reps": 10,
+              "side": true
+            }
+          }
+        ]
+      },
+      {
+        "title": "Potentiate",
+        "icon": "⚡",
+        "exercises": [
+          {
+            "type": "standard",
+            "name": "Pogo Jump",
+            "exId": "pogo-jump",
+            "rx": {
+              "sets": 2,
+              "reps": 10,
+              "rest": 30
+            },
+            "intent": "fast contact"
+          },
+          {
+            "type": "standard",
+            "name": "Split-Step Lateral Bound",
+            "exId": "split-step-lateral-bound",
+            "rx": {
+              "sets": 2,
+              "reps": 3,
+              "side": true,
+              "rest": 45
+            },
+            "intent": "max intent"
+          },
+          {
+            "type": "standard",
+            "name": "Shadow Court Pattern",
+            "exId": "shadow-court-pattern",
+            "rx": {
+              "sets": 3,
+              "time": "20s",
+              "rest": 40
+            },
+            "intent": "90% speed",
+            "note": "توی زمین اسکواش، چهار گوشه‌ی زمین و T جای کُن‌ها رو می‌گیرن."
+          }
+        ]
+      }
+    ]
+  }
+}
