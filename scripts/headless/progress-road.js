@@ -343,6 +343,37 @@ const road = p => p.evaluate(() => [...document.querySelectorAll('#road-wrap .yp
       t.check('no page errors (dark)', p.errs.length === 0, p.errs.join(' | '));
       await ctx.close();
     }
+
+    // ── Results: no month's goal, no "Aim:" line (2026-12-11: the roadmap's focuses are coach-facing; the fallback showed them) ──
+    {
+      const P = prog(), aim = (P.cycles[P.currentCycleIndex].focuses || [])[0] || '';
+      const { ctx, p } = await open(browser, { prog: P });
+      await p.evaluate(() => goTo('plan')); await H.settle(p);
+      const r = await p.evaluate(() => { const g = document.getElementById('goal-wrap'); return { card: !!g.querySelector('.gl-card'), aimEl: !!g.querySelector('.gl-aim'), txt: g.innerText }; });
+      t.check('Results with no month\'s goal: the This cycle card shows, with no "Aim:" line and no roadmap focus in it',
+        r.card && !r.aimEl && !/\bAim:/.test(r.txt) && (!aim || r.txt.indexOf(aim) < 0), JSON.stringify(r).slice(0, 300));
+      await ctx.close();
+    }
+
+    // ── Every cycle picture's face box is the one recorded for THAT file (2026-12-11: build-v3 shipped with build-v2's box, so the road's circle showed a black wall) ──
+    {
+      const fs = require('fs'), ROOT = path.resolve(__dirname, '..', '..');
+      const log = fs.readFileSync(path.join(ROOT, 'Content', 'redesign', 'pictures', 'LOG.md'), 'utf8'), want = {};
+      log.split(/\r?\n/).forEach(l => { const m = /^\|[^|]*\|\s*`cycles\/([a-z]+-v\d+)\.webp`\s*\|[^|]*\|\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)\s*\|/.exec(l); if (m) want[m[1]] = [+m[2], +m[3], +m[4]]; });
+      const { ctx, p } = await open(browser, { prog: prog() });
+      const art = await p.evaluate(() => ({ cycles: APP_ART.cycles, face: APP_ART.face, cyclesF: APP_ART.cyclesF || {}, faceF: APP_ART.faceF || {} }));
+      const bad = [];
+      const same = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === 3 && a.every((v, k) => Math.abs(v - b[k]) < 0.0015);
+      const look = (file, box, who) => {
+        if (!fs.existsSync(path.join(ROOT, 'assets', 'art', 'cycles', file + '.webp'))) bad.push(who + ': ' + file + '.webp is missing');
+        else if (!want[file]) bad.push(who + ': ' + file + ' has no face row in pictures/LOG.md');
+        else if (!same(box, want[file])) bad.push(who + ': ' + file + ' box ' + JSON.stringify(box) + ', LOG.md says ' + JSON.stringify(want[file]));
+      };
+      Object.keys(art.cycles).forEach(f => look(art.cycles[f], art.face[f], f));
+      Object.keys(art.cyclesF).forEach(f => look(art.cyclesF[f], art.faceF[f], f + ' (woman\'s)'));
+      t.check('every cycle picture the app shows has the face box pictures/LOG.md records for that exact file (no black circle on the road)', bad.length === 0, bad.join(' | '));
+      await ctx.close();
+    }
   } finally { await browser.close(); }
   process.exit(t.report() ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

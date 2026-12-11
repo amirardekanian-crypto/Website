@@ -826,7 +826,8 @@
 // v432: app files changed (2026-12-11): Fixes found while building the one-page History (Amir, 2026-12-11: "fix those other things you found along the way").
 // v433: app files changed (2026-12-11): Personal records lists every lift you have done (Amir, 2026-12-11: "yes, build it thats what i meant by mixing records and history").
 // v434: app files changed (2026-12-11): Progress → Your plan, redrawn (Amir, 2026-12-11: "go live with these", the board "Your plan: roadmap redesign mockup").
-const CACHE = 'aap-v434';
+// v435: app files changed (2026-12-11): Results: no more "Aim:" line (Amir, 2026-12-11: "fix the ...
+const CACHE = 'aap-v435';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -874,7 +875,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=21',
-  '/assets/js/i18n-fa.js?v=120',
+  '/assets/js/i18n-fa.js?v=121',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=120"></script>
+<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=121"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -8132,7 +8132,6 @@
   .gl-head + .gl-tiles { margin-top: 12px; }
   .gl-bar { display: block; height: 6px; margin: 2px 12px 0; border-radius: 3px; background: var(--row); overflow: hidden; }
   .gl-bar i { display: block; height: 100%; border-radius: inherit; background: var(--kf); }
-  .gl-aim { margin: 12px 0 0; font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
   .gl-tiles + .gl-top, .gl-head + .gl-top { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--hair); }
   /* Share your card, on the Achievements page's head now that Your numbers is gone (its level is there). */
   .ach-sh { position: absolute; top: 76px; inset-inline-end: calc(var(--g) - 12px); }   /* beside the title, clear of the inbox and account buttons in the corner */
@@ -18289,20 +18288,18 @@ function goalCardHTML() {
   if (late) h += `<div class="gl-late"><span class="gl-chip">${esc(momMonth(late.month, true))} goal · done</span><p class="gl-lt">${esc(late.line)}</p>`
     + (!window.IS_PREVIEW ? `<span class="sh-corner">${shareIcBtn(`shareGoal('${esc(String(late.month).slice(0, 10))}')`, 'Share your goal')}</span>` : '') + `</div>`;
   const cycles = (DATA && DATA.cycles) || [], cc = cycles[Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0];
-  const aim = !cur && cc ? roadList(cc.focuses)[0] : '';
   const head = goalHeadHTML();
   const tiles = goalTilesHTML(!!head);
   const wsh = winShareBtn();
-  if (!cur && !aim) return h + (head || tiles ? `<div class="gl-card gl-bare${wsh ? ' has-sh' : ''}">${wsh ? `<span class="sh-corner">${wsh}</span>` : ''}${head}${tiles}</div>` : '');
-  const text = cur ? cur.line : aim, n = cur ? goalCount(cur.line, cur.month, dates, cc && cc.startDate) : null;
-  const done = !!(cur && cur.done_at);
+  // No month's goal, no line: the roadmap's focuses are coach-facing (Amir, 2026-12-11: the old grey "Aim:" fallback went with them).
+  if (!cur) return h + (head || tiles ? `<div class="gl-card gl-bare${wsh ? ' has-sh' : ''}">${wsh ? `<span class="sh-corner">${wsh}</span>` : ''}${head}${tiles}</div>` : '');
+  const text = cur.line, n = goalCount(cur.line, cur.month, dates, cc && cc.startDate);
+  const done = !!cur.done_at;
   const gsh = (done && !window.IS_PREVIEW ? shareIcBtn(`shareGoal('${esc(String(cur.month).slice(0, 10))}')`, 'Share your goal') : '') + wsh;
-  // The month's goal from Amir keeps its chip, his face and its ring, under the tiles; with none, the cycle's aim is one grey line.
-  const below = cur
-    ? `<div class="gl-top"><div class="gl-main"><div class="gl-from"><span class="gl-chip">${esc(momMonth(cur.month, true))} goal${done ? ' · done' : ''}</span>`
+  // The month's goal from Amir keeps its chip, his face and its ring, under the tiles.
+  const below = `<div class="gl-top"><div class="gl-main"><div class="gl-from"><span class="gl-chip">${esc(momMonth(cur.month, true))} goal${done ? ' · done' : ''}</span>`
       + `<span class="gl-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span><em>from Amir</em>`
-      + `</div><p class="gl-text" dir="auto">${esc(text)}</p></div>${n ? `<div class="gl-ringw">${goalRingHTML(n)}</div>` : ''}</div>`
-    : `<p class="gl-aim" dir="auto"><span>Aim:</span> ${esc(text)}</p>`;
+      + `</div><p class="gl-text" dir="auto">${esc(text)}</p></div>${n ? `<div class="gl-ringw">${goalRingHTML(n)}</div>` : ''}</div>`;
   h += `<div class="gl-card${done ? ' is-done' : ''}${gsh ? ' has-sh' : ''}">${gsh ? `<span class="sh-corner">${gsh}</span>` : ''}${head}${tiles}${below}</div>`;
   return h;
 }
