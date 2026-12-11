@@ -54,6 +54,32 @@
       }
     },
     {
+      "id": "2026-12-11-session-fixes",
+      "at": "2026-12-11T18:28:05Z",
+      "en": {
+        "title": "Small fixes in your session",
+        "items": [
+          "Every set done but the warm-up not ticked? You can finish the session now. I ask you once if you did the warm-up.",
+          "Pause is easier to find: it says Pause on the bar. Pause, and the bar turns orange until you tap Resume.",
+          "The rest timer moved from the bar into ⋯. Every exercise still has its own Rest button.",
+          "Fewer tips at once: one a session.",
+          "A day's number of exercises no longer counts the warm-up."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "چند تا تغییر کوچیک تو جلسه‌ت",
+        "items": [
+          "همهٔ ست‌ها رو زدی ولی گرم کردن تیک نخورده؟ حالا می‌تونی جلسه رو تموم کنی. فقط یه بار ازت می‌پرسم گرم کردی یا نه.",
+          "مکث رو راحت‌تر پیدا می‌کنی: روی نوار نوشته «مکث». مکث که کنی، نوار نارنجی می‌شه تا «ادامه» رو بزنی.",
+          "تایمر استراحت از روی نوار رفت توی ⋯. دکمهٔ استراحتِ هر حرکت سر جاشه.",
+          "راهنمایی‌ها دیگه با هم نمیان: هر جلسه یکی.",
+          "تعداد حرکت‌های هر روز دیگه گرم کردن رو حساب نمی‌کنه."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-11-timer",
       "at": "2026-12-11T18:00:00Z",
       "en": {

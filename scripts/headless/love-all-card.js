@@ -1,6 +1,6 @@
 // Love All round 2, the card (2026-10-24), checked the way the athlete meets it.
 //   B30  the finish card's "N of M sets" counts sets only: warm-up rows (.is-prep) are not in it. getDayCompletion's done/total
-//        are untouched. Every set done and a warm-up row unticked reads "M of M sets, warm-up left", in progress.
+//        are untouched. Every set done and a warm-up row unticked reads "M of M sets" and is ready (2026-12-11; it read ", warm-up left" and stayed in progress).
 //   L3   on every open card the tempo help button (.nl-help) keeps a 44 px tap target, never sits over the exercise name,
 //        and still opens the tempo help on a tap. Measured at 320, 360 and 390 px wide.
 // Serve the repo first (python -m http.server <port>; BASE=http://127.0.0.1:<port>; PLAYWRIGHT and CHROMIUM, see lib.js), then:
@@ -47,8 +47,8 @@ async function b30(browser) {
   await tick(true);
   await p.waitForTimeout(500);
   const m1 = await read();
-  t.check('B30: every set done, warm-up unticked: the words read "M of M sets, warm-up left" and the card is not ready',
-    sets(m1) && sets(m1)[0] === setTotal && sets(m1)[1] === setTotal && /, warm-up left$/.test(m1.text) && !m1.ready, JSON.stringify(m1));
+  t.check('B30: every set done, warm-up unticked: the words read "M of M sets" and the card is ready (2026-12-11)',
+    sets(m1) && sets(m1)[0] === setTotal && sets(m1)[1] === setTotal && m1.text === `${setTotal} of ${setTotal} sets` && m1.ready, JSON.stringify(m1));
   t.check('B30: getDayCompletion still counts the warm-up rows (done < total, same total as before)', m1.done < m1.total && m1.total === unitTotal, JSON.stringify(m1));
   t.check('B30: the card keeps the unit numbers in its dataset (they drive the bar)', +m1.cd === m1.done && +m1.ct === m1.total, JSON.stringify(m1));
 

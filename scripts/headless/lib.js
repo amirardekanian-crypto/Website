@@ -19,9 +19,11 @@ const fs = require('fs'), path = require('path'), os = require('os');
 // Amir's PC keeps Playwright in the npm cache and uses the installed Chrome (2026-12-09): found here, so no env is needed there.
 const AMIR_PW = 'C:/Users/Amir/AppData/Local/npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright';
 const AMIR_CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+// The PC whose user folder is amirf keeps it in %TEMP%\pw (npm --prefix), with Chromium in %LOCALAPPDATA%\ms-playwright (2026-12-11).
+const TEMP_PW = path.join(os.tmpdir(), 'pw', 'node_modules', 'playwright');
 const PW = process.env.PLAYWRIGHT
   || (fs.existsSync('/opt/node22/lib/node_modules/playwright') ? '/opt/node22/lib/node_modules/playwright'
-    : fs.existsSync(AMIR_PW) ? AMIR_PW : 'playwright');
+    : fs.existsSync(AMIR_PW) ? AMIR_PW : fs.existsSync(TEMP_PW) ? TEMP_PW : 'playwright');
 const { chromium } = require(PW);
 const BASE = process.env.BASE || 'http://127.0.0.1:8765';
 const ID = 'rel01_athlete';

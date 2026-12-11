@@ -125,7 +125,7 @@ async function done(p, note) {
 const fit = p => p.evaluate(() => {
   const bar = document.getElementById('timer-1'), vw = innerWidth;
   const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-  const NAMES = [['stbm-pause', 'pause'], ['dv-sw', 'guided'], ['session-timer-ask', 'ask'], ['session-timer-finish', 'finish'], ['session-timer-reset', 'reset'], ['session-timer-btn', 'btn'], ['stb-rest', 'rest'], ['session-timer-more', 'more']];
+  const NAMES = [['stbm-pause', 'pause'], ['stbm-rest', 'restm'], ['dv-sw', 'guided'], ['session-timer-ask', 'ask'], ['session-timer-finish', 'finish'], ['session-timer-reset', 'reset'], ['session-timer-btn', 'btn'], ['stb-rest', 'rest'], ['session-timer-more', 'more']];
   const ctl = [...bar.querySelectorAll('.session-timer-btn, .stb-rest, .session-timer-more, .stb-menu .stbm-i')].filter(vis);
   const box = e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
   const rows = ctl.map(b => {
@@ -315,17 +315,17 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     t.check('mid-session (a set done, not all): Stop here is for the bar', !(await hidden()));
     const closed = await R(p, '#timer-1 .session-timer-finish');
     t.check('…but it is only drawn on the open row (⋯ closed: not drawn)', !closed.shown, JSON.stringify(closed));
-    t.check('⋯ names what is under it', (await p.getAttribute('#timer-1 .session-timer-more', 'aria-label')) === 'More: Pause, One set at a time, Ask Amir, Stop here and Reset');   // Ask Amir under ⋯ since 2026-10-13
+    t.check('⋯ names what is under it', (await p.getAttribute('#timer-1 .session-timer-more', 'aria-label')) === 'More: Pause, Rest timer, One set at a time, Ask Amir, Stop here and Reset');   // Ask Amir under ⋯ since 2026-10-13
     await p.click('#timer-1 .session-timer-more'); await barOpen(p);
     const f = await fit(p);
-    t.check('⋯ open: Pause, One set at a time, Ask Amir, How this works, Stop here and Reset as one list, each 44 px to hit, nothing cut', f.count === 6 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
+    t.check('⋯ open: Pause, Rest timer, One set at a time, Ask Amir, How this works, Stop here and Reset as one list, each 44 px to hit, nothing cut', f.count === 7 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
     // one tap arms and does nothing else
     await p.click('#timer-1 .session-timer-finish'); await H.settle(p);
     let a = await p.evaluate(() => { const b = document.querySelector('#timer-1 .session-timer-finish'), c = document.getElementById('confirm-1'); return { txt: b.textContent, armed: b.classList.contains('armed'), early: c.dataset.early || '', partial: c.classList.contains('partial'),
       open: document.getElementById('timer-1').classList.contains('open'), done: localStorage.getItem(ATHLETE_ID + '_completed_d1') }; });
     t.check('one tap arms it ("Stop here?") and does nothing else: ⋯ stays open, the card is not early, nothing finished', a.txt === 'Tap again to stop here' && a.armed && !a.early && a.partial && a.open && !a.done, JSON.stringify(a));
     const fa = await fit(p);
-    t.check('armed: still the whole list, nothing cut, nothing moved to another row', fa.count === 6 && fitOk(fa) && JSON.stringify(fa.rows.map(x => [x.n, Math.round(x.l), Math.round(x.t)])) === JSON.stringify(f.rows.map(x => [x.n, Math.round(x.l), Math.round(x.t)])), JSON.stringify(fa.rows.map(x => [x.n, x.text, Math.round(x.l), Math.round(x.t)])));
+    t.check('armed: still the whole list, nothing cut, nothing moved to another row', fa.count === 7 && fitOk(fa) && JSON.stringify(fa.rows.map(x => [x.n, Math.round(x.l), Math.round(x.t)])) === JSON.stringify(f.rows.map(x => [x.n, Math.round(x.l), Math.round(x.t)])), JSON.stringify(fa.rows.map(x => [x.n, x.text, Math.round(x.l), Math.round(x.t)])));
     await p.screenshot({ path: require('path').join(shots, 'bar-more-armed-375.png') });
     // the second tap
     await p.click('#timer-1 .session-timer-finish');
@@ -381,7 +381,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     await clock(p); await tickOne(p);
     await tickAll(p);
     t.check('every set done: Stop here is hidden (the card asks for the rating and Done)', await p.evaluate(() => document.querySelector('#timer-1 .session-timer-finish').hidden));
-    t.check('…and the ⋯ menu keeps the five that are left (Pause, One set at a time, Ask Amir, How this works, Reset)', (await p.evaluate(() => document.querySelectorAll('#timer-1 .stb-menu .stbm-i:not([hidden])').length)) === 5);
+    t.check('…and the ⋯ menu keeps the six that are left (Pause, Rest timer, One set at a time, Ask Amir, How this works, Reset)', (await p.evaluate(() => document.querySelectorAll('#timer-1 .stb-menu .stbm-i:not([hidden])').length)) === 6);
     await ctx.close();
     const o = await openDay(browser);
     await clock(o.p); await tickOne(o.p);
@@ -394,10 +394,10 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     await clock(p);
     await p.evaluate(() => { const c = document.querySelector('#day1 .checklist-item'); if (c.classList.contains('collapsed')) toggleExpand(c); toggleCheckOnly(c, '1'); hideAaToast(); });
     await H.settle(p);
-    t.check('no Guided on the day: the label does not name it', (await p.getAttribute('#timer-1 .session-timer-more', 'aria-label')) === 'More: Pause, Ask Amir, Stop here and Reset');
+    t.check('no Guided on the day: the label does not name it', (await p.getAttribute('#timer-1 .session-timer-more', 'aria-label')) === 'More: Pause, Rest timer, Ask Amir, Stop here and Reset');
     await p.click('#timer-1 .session-timer-more'); await barOpen(p);
     const f = await fit(p);
-    t.check('no Guided: Pause, Ask Amir, Stop here and Reset, all whole', f.count === 5 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
+    t.check('no Guided: Pause, Rest timer, Ask Amir, Stop here and Reset, all whole', f.count === 6 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
     await ctx.close();
   }
 
@@ -415,8 +415,8 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     const same = rel(idle) === rel(armed);
     const gap = await p.evaluate(() => { const b = document.getElementById('timer-1'); return Math.round(b.querySelector('.session-timer-actions').getBoundingClientRect().top - b.querySelector('.session-timer-more').getBoundingClientRect().bottom); });
     const tag = `${w} px, ${dark ? 'dark' : 'light'}, ${lim ? 'with' : 'no'} limits row`;
-    t.check(`fit ${tag}: ⋯ open, clock ${idle.clock}, six rows, Stop here and Reset armed`,
-      idle.count === 6 && fitOk(idle) && fitOk(armed) && armed.count === 6 && same && p.errs.length === 0,
+    t.check(`fit ${tag}: ⋯ open, clock ${idle.clock}, seven rows, Stop here and Reset armed`,
+      idle.count === 7 && fitOk(idle) && fitOk(armed) && armed.count === 7 && same && p.errs.length === 0,
       JSON.stringify({ idle: fitOk(idle) ? 'ok' : idle, armed: fitOk(armed) ? 'ok' : armed, same, gap, week: idle.week, err: p.errs.join(' | ') }));
     if (!dark && !lim && (w === 320 || w === 375)) await p.screenshot({ path: require('path').join(shots, `bar-fit-${w}.png`) });
     await ctx.close();
@@ -428,7 +428,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     await H.settle(p);
     await p.click('#timer-1 .session-timer-more'); await p.click('#timer-1 .session-timer-finish'); await p.click('#timer-1 .session-timer-reset'); await H.settle(p);
     const f = await fit(p);
-    t.check(`fit ${w} px, no Guided, both armed: four rows whole`, f.count === 5 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
+    t.check(`fit ${w} px, no Guided, both armed: five rows whole (Rest timer joined ⋯)`, f.count === 6 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
     await ctx.close();
   }
   for (const w of WIDTHS) for (const dark of [false, true]) {   // the three-button row (Stop here gone) is as it was: Pause, Guided, Reset whole
@@ -436,7 +436,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     await clock(p, 3725000); await tickAll(p); await p.evaluate(() => scrollTo(0, 0)); await H.settle(p);   // the bar steps aside while the finish card is on screen (UX P2-6): look at it from the top
     await p.click('#timer-1 .session-timer-more'); await p.click('#timer-1 .session-timer-reset'); await H.settle(p);
     const f = await fit(p);
-    t.check(`fit ${w} px, ${dark ? 'dark' : 'light'}: every set done, four rows (Stop here is gone), Reset armed`, f.count === 5 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
+    t.check(`fit ${w} px, ${dark ? 'dark' : 'light'}: every set done, five rows (Stop here is gone), Reset armed`, f.count === 6 && fitOk(f), JSON.stringify(f.rows.map(x => [x.n, x.text, x.h, Math.round(x.l), Math.round(x.t)])));
     await ctx.close();
   }
 
@@ -561,6 +561,77 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     const kept = await p.evaluate(`(() => { const c = ${H.card(SQUAT)}; return (c.querySelector('.rp-told') || {}).textContent; })()`);
     t.check('report: the note stays on the card for the session when the day is drawn again', kept === 'Told Amir: knee, set 2. Skip it today.', kept);
     t.check('report: no page errors', p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
+  // ═══ The workout screen, step 1 (Amir, 2026-12-11) ═══════════════════════════════════════════════════════════════════
+  //   a. every set done, only the warm-up unticked: the finish card is ready (it said "warm-up left" with only Stop here), the bar
+  //      drops Stop here, and the warm-up reminder's "Yes, tick it" ticks the warm-up so the day is whole.
+  //   b. Pause you can see: the word on a light pill; paused, the bar is orange with Resume; Rest timer moved from the bar into ⋯.
+  //   c. one exercise count: the day's head leaves the warm-up out, as Guided does.
+  //   d. one tip a session: a told-once tip waits (and stays untold) once another was said.
+  {
+    const { ctx, p } = await openDay(browser, { w: 390, h: 844 });
+    await clock(p);
+    const n = await p.evaluate(() => document.querySelectorAll('#day1 .checklist-item').length);
+    for (let i = 0; i < n; i++) {
+      await p.evaluate(i => {
+        const c = document.querySelectorAll('#day1 .checklist-item')[i];
+        if (c.classList.contains('is-prep')) return;
+        if (c.classList.contains('collapsed')) toggleExpand(c);
+        if (!c.classList.contains('checked')) toggleCheckOnly(c, '1');
+        if (c.classList.contains('round-group')) c.querySelectorAll('.rpe-row').forEach(r => r.querySelector('.rpe-btn[data-rpe="7"]').click());
+      }, i);
+    }
+    await still(p);
+    const w = await p.evaluate(() => {
+      refreshConfirmCard('1');
+      const c = document.getElementById('confirm-1'), s = getDayCompletion('1'), toast = document.getElementById('aaToast');
+      return { ready: c.classList.contains('ready'), text: c.querySelector('.confirm-text').textContent, count: c.querySelector('.confirm-count').textContent,
+        btn: c.querySelector('.confirm-btn').textContent, done: s.done, total: s.total, stop: document.querySelector('#timer-1 .session-timer-finish').hidden,
+        toast: toast && !toast.hidden ? toast.querySelector('.aa-toast-t').textContent : '', go: toast && !toast.hidden && toast.querySelector('.aa-toast-go') ? toast.querySelector('.aa-toast-go').textContent : '',
+        x: toast && !toast.hidden ? toast.querySelector('.aa-toast-x').textContent : '', tail: endItTail('1') };
+    });
+    t.check('step 1a: every set done, warm-up unticked: the finish card is ready, says All done with Day 1 and offers Done', w.ready && w.text === 'All done with Day 1' && /^Done/.test(w.btn) && w.done < w.total, JSON.stringify(w));
+    t.check('step 1a: the count is sets only, with no "warm-up left"', /^(\d+) of \1 sets$/.test(w.count), w.count);
+    t.check('step 1a: the bar has no Stop here, and the way out named is Done', w.stop && w.tail === 'Open it and tap Done.', JSON.stringify(w));
+    t.check('step 1a: the reminder asks once, in one tap: "Did you do it?" with Yes, tick it and Skipped it', /^You haven't ticked .+\. Did you do (it|them)\?$/.test(w.toast) && /^Yes, tick (it|them)$/.test(w.go) && /^Skipped (it|them)$/.test(w.x), JSON.stringify(w));
+    await p.click('#aaToast .aa-toast-go');
+    await still(p);
+    const w2 = await p.evaluate(() => { const s = getDayCompletion('1'); return { done: s.done, total: s.total, preps: [...document.querySelectorAll('#day1 .is-prep')].every(c => c.classList.contains('checked')) }; });
+    t.check('step 1a: Yes ticks the warm-up and the day is whole', w2.preps && w2.done === w2.total, JSON.stringify(w2));
+    await p.evaluate(() => scrollTo(0, 0)); await still(p);   // the bar steps aside while the finish card is on screen (data-inview)
+
+    const bar = await p.evaluate(() => {
+      const b = document.querySelector('#timer-1 .session-timer-btn'), wd = b.querySelector('.stb-w').getBoundingClientRect(), r = b.getBoundingClientRect();
+      return { word: b.querySelector('.stb-w').textContent, wordW: Math.round(wd.width), h: Math.round(r.height), bg: getComputedStyle(b).backgroundColor,
+        rest: getComputedStyle(document.querySelector('#timer-1 .stb-rest')).display, menuRest: (document.querySelector('#timer-1 .stbm-rest') || {}).textContent };
+    });
+    t.check('step 1b: running, the bar\'s button says Pause in words on a light pill, 44 px tall', bar.word === 'Pause' && bar.wordW > 20 && bar.h >= 44 && bar.bg === 'rgb(255, 255, 255)', JSON.stringify(bar));
+    t.check('step 1b: the rest icon is off the bar and Rest timer is under ⋯', bar.rest === 'none' && /Rest timer/.test(bar.menuRest || ''), JSON.stringify(bar));
+    await p.evaluate(() => toggleSessionTimer('1')); await H.settle(p);
+    const pz = await p.evaluate(() => { const el = document.getElementById('timer-1'), b = el.querySelector('.session-timer-btn');
+      return { paused: el.classList.contains('paused'), bg: getComputedStyle(el).backgroundColor, word: b.querySelector('.stb-w').textContent, bbg: getComputedStyle(b).backgroundColor }; });
+    t.check('step 1b: paused, the whole bar is orange and its button is a black Resume', pz.paused && pz.bg === 'rgb(255, 165, 82)' && pz.word === 'Resume' && pz.bbg === 'rgb(23, 23, 28)', JSON.stringify(pz));
+    await shot(p, 'step1-paused');
+    await p.evaluate(() => toggleSessionTimer('1')); await H.settle(p);
+    t.check('step 1b: resumed, the bar is no longer orange', !(await has(p, '#timer-1', 'paused')));
+
+    const cnt = await p.evaluate(() => { const m = /(\d+) exercises?/.exec(document.getElementById('day1').closest('#day-view').textContent); return m && +m[1]; });
+    const want = await p.evaluate(() => [...document.querySelectorAll('#day1 .checklist-item')].filter(c => !c.classList.contains('is-prep')).length);
+    t.check('step 1c: the day\'s head counts the exercises without the warm-up', cnt === want && want > 0, JSON.stringify({ cnt, want }));
+
+    const tip = await p.evaluate(() => {
+      localStorage.removeItem(ATHLETE_ID + '_orange_told');
+      _tipAt = Date.now();
+      const held = orangeNote(null), keptUntold = !localStorage.getItem(ATHLETE_ID + '_orange_told');
+      hideAaToast(); _tipAt = 0;
+      const said = orangeNote(null);
+      hideAaToast();
+      return { held, keptUntold, said };
+    });
+    t.check('step 1d: a second tip in one session waits, untold; with room it is said', tip.held === false && tip.keptUntold && tip.said === true, JSON.stringify(tip));
+    t.check('step 1: no page errors', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
 

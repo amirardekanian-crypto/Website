@@ -45,6 +45,9 @@ two bars covered 26% of the screen mid-session; now 9% (about 12% in a week with
   button is 44 px (52 before Start), no sideways scroll. (Before Centre Court the narrow bar dropped "Home" and
   showed Pause as its symbol alone.)
 - A control added to the session bar goes on the slim line or under ⋯, and is measured the same way.
+- **Pause you can see** (Amir, 2026-12-11: *"the pause button doesnt look like a pause"*): on the slim bar Pause is a light pill with
+  solid bars and the word; paused, the whole bar is orange (`--look`, ink on it) with a black **Resume**. The rest icon left the bar for the
+  room: **Rest timer** is under ⋯, the rest clock still takes the clock's place while a rest runs, and every card keeps its Rest.
 
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*

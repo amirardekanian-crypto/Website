@@ -1,0 +1,27 @@
+{
+  "area": "The workout screen, step 1 (2026-12-11): the finish card is ready when only the warm-up is left, the warm-up reminder answered in one tap, Pause you can see with Rest timer under ⋯, and the guide's sentences about them. Informal تو, written fresh (COM-18).",
+  "exact": {
+    "(Rest timer, One set at a time, Ask Amir, Stop here and Reset are in there). Paused, the whole bar turns orange until you tap Resume. The line along it fills as your sets get done. In a week where my note sets a limit, a row under the clock keeps that limit in view, like": "(تایمر استراحت، «یه ست، یه ست»، «از امیر بپرس»، «همین‌جا تموم کن» و «ریست» اون تو هستن). مکث که کنی، کل نوار نارنجی می‌شه تا وقتی «ادامه» رو بزنی. خط کنارش هم با هر ستی که می‌زنی پر می‌شه. هفته‌ای که تو یادداشتم سقف گذاشتم، یه ردیف زیر ساعت اون سقف رو جلوی چشمت نگه می‌داره، مثل",
+    "button under an exercise's sets starts the countdown (One set at a time starts it for you after every set, and it is also under ⋯ on the bar). It shows the rest I wrote for you, when I wrote one, keeps the screen on, and beeps and buzzes when the rest is over (tap the": "زیر ست‌های هر حرکت شمارش معکوس رو شروع می‌کنه («یه ست، یه ست» بعد هر ست خودش شروعش می‌کنه، زیر ⋯ روی نوار هم هست). استراحتی که برات نوشتم رو نشون می‌ده، اگه نوشته باشم، صفحه رو روشن نگه می‌داره، و وقتی استراحت تموم شد بوق می‌زنه و می‌لرزه (برای خاموش یا روشن کردن بوق، روی",
+    "button under an exercise’s sets starts the countdown (One set at a time starts it for you after every set, and it is also under ⋯ on the bar). It shows the rest I wrote for you, when I wrote one, keeps the screen on, and beeps and buzzes when the rest is over (tap the": "زیر ست‌های هر حرکت شمارش معکوس رو شروع می‌کنه («یه ست، یه ست» بعد هر ست خودش شروعش می‌کنه، زیر ⋯ روی نوار هم هست). استراحتی که برات نوشتم رو نشون می‌ده، اگه نوشته باشم، صفحه رو روشن نگه می‌داره، و وقتی استراحت تموم شد بوق می‌زنه و می‌لرزه (برای خاموش یا روشن کردن بوق، روی",
+    ". Forgot to tick the warm-up? The card is ready anyway, and I ask you once if you did it.": ". یادت رفت گرم کردن رو تیک بزنی؟ کارت به‌هرحال آماده‌ست، و من یه بار ازت می‌پرسم انجامش دادی یا نه.",
+    "Yes, tick it": "آره، تیکش بزن",
+    "Yes, tick them": "آره، تیکشون بزن",
+    "Skipped it": "انجامش ندادم",
+    "Skipped them": "انجامشون ندادم",
+    "More: Pause, Rest timer, One set at a time, Ask Amir, Stop here and Reset": "بیشتر: مکث، تایمر استراحت، یه ست یه ست، از امیر بپرس، همین‌جا تموم کن و ریست",
+    "More: Pause, Rest timer, Ask Amir, Stop here and Reset": "بیشتر: مکث، تایمر استراحت، از امیر بپرس، همین‌جا تموم کن و ریست",
+    "More: Pause, Rest timer, One set at a time, Stop here and Reset": "بیشتر: مکث، تایمر استراحت، یه ست یه ست، همین‌جا تموم کن و ریست",
+    "More: Pause, Rest timer, Stop here and Reset": "بیشتر: مکث، تایمر استراحت، همین‌جا تموم کن و ریست"
+  },
+  "patterns": [
+    [
+      "You haven't ticked (.+)\\. Did you do it\\?",
+      "$1 رو تیک نزدی. انجامش دادی؟"
+    ],
+    [
+      "You haven't ticked (.+)\\. Did you do them\\?",
+      "$1 رو تیک نزدی. انجامشون دادی؟"
+    ]
+  ]
+}

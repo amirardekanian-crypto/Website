@@ -100,3 +100,5 @@ that would have saved time, it adds one line there in the same commit.
   pattern in the page with `AAI18N.t('the English')` before shipping (2026-12-11).
 - A cloud session cannot reach amirardekani.com (its network denies the host), so ship.js says "not live" after 5 minutes. Then the
   deployments list is the signal (`gh api repos/<owner>/Website/deployments?environment=github-pages`), as working-with-amir.md says.
+- On the PC whose user folder is `amirf`, Playwright lives in `%TEMP%\pw` and `lib.js` looked only under `C:/Users/Amir`: every suite failed
+  MODULE_NOT_FOUND in 1 s and check.js still exited 0. lib.js now also looks in `%TEMP%/pw` (2026-12-11); read the "N/M suites passed" line, not the exit code.
