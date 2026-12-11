@@ -93,7 +93,8 @@ Every picture is one shape, 2:1 (wide 390 × 195 at a page top, main 358 × 179 
 - **A training day:**
   1. A shorter picture (about 170 px).
   2. The name below it, on white, with one kind chip.
-  3. The readiness card: Sleep, Energy, Sore muscles, Anything hurting?, and the court line. "Where?" opens only on high
+  3. The readiness card, asked AFTER Start in a half sheet with Let's go (Amir, 2026-12-11: "i think the checkin needs to show up after they
+     pressed start button"; the day opens on its exercises; afterwards the day shows it folded): Sleep, Energy, Sore muscles, Anything hurting?, and the court line. "Where?" opens only on high
      soreness or a yes to pain. Once answered it folds to two lines.
   4. Start.
   5. The "One set at a time" switch and "Something wrong?".

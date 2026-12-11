@@ -4,6 +4,11 @@ Fork 2A. Amir asked which readiness should change what; the answer is REC-2 (the
 the app applies it. The readiness sheet used to say *"This doesn't change your plan"* while the
 sales pages promised a session that adapts, and 12 of 36 programmes already told athletes to ease
 off in their notes.
+- **Asked after Start** (Amir, 2026-12-11, the workout board 1b). The day opens on its exercises; Start stores the skip at once (as it always
+  did with nothing answered), runs the clock and opens the questions in the shared sheet (`openCheckinSheet()`). Each complete answer is stored
+  as it is tapped (`rdyAfter()` → `rdyCommit()`, which works out the level), so the targets change while the sheet is open; the sheet closing
+  any way (Let's go, Close, a swipe, Back) runs `rdyFinish()`, which keeps three answers with no pain answer the old way. Afterwards the day
+  shows the check-in folded. No Change after Start, as before. `scripts/headless/day-finish.js` step 3.
 - **The level is worked out ONCE, at the check-in** (`beginSession()` → `readinessPlan()`), and
   stored in the same `<id>_readiness_<day>` object: `{ level: green|amber|red, sore: ''|half|skip,
   drop, score, base, asWritten }`. The session record carries it to the server, so coach.html, the

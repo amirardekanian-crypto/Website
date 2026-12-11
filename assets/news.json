@@ -53,6 +53,28 @@
       }
     },
     {
+      "id": "2026-12-11-checkin-after-start",
+      "at": "2026-12-11T19:53:03Z",
+      "en": {
+        "title": "The check-in comes after Start",
+        "items": [
+          "Open a day and you see your exercises first.",
+          "Tap Start and the check-in pops up: sleep, energy, sore muscles and pain. Answer and tap Let's go, or tap Close to skip it.",
+          "Your answers set today's targets, the same as before."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "چک آمادگی بعد از «شروع»",
+        "items": [
+          "یه روز رو باز کنی، اول حرکت‌هات رو می‌بینی.",
+          "«شروع» رو که بزنی، چک آمادگی باز می‌شه: خواب، انرژی، کوفتگی و درد. جواب بده و «بزن بریم» رو بزن، یا با «بستن» ردش کن.",
+          "جواب‌هات مثل قبل هدف‌های امروز رو تعیین می‌کنن."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-11-exercise-card",
       "at": "2026-12-11T19:15:25Z",
       "en": {

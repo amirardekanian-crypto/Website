@@ -47,20 +47,23 @@ const t = H.checker();
     }
   }
 
-  // ── 2. the check-in card (stage 3, 2026-12-08: a card on the day page, no modal and no grey button): it stays open until all four answers are in, then folds ──
+  // ── 2. the check-in (stage 3, 2026-12-08, a card on the day page; since 2026-12-11 asked after Start in the sheet): Start is never grey, the
+  //       questions stay open until Let's go, and the day then shows them folded ──
   {
     const { ctx, p } = await H.openProgram(browser, { prog });
     await p.evaluate(() => openDayView('1')); await p.waitForTimeout(300);
-    const st = () => p.evaluate(() => { const c = document.querySelector('#day-view .day-content.active .rdy'), s = document.querySelector('#day-view .day-content.active .session-timer-btn:not(.guided)');
-      return { mode: c && c.dataset.mode, dots: c ? c.querySelectorAll('.rdy-dot').length : 0, start: s ? !s.disabled : null }; });
+    const st = () => p.evaluate(() => { const c = document.getElementById('rdy-sheet'), d = document.querySelector('#day-view .day-content.active .rdy'), s = document.querySelector('#day-view .day-content.active .session-timer-btn:not(.guided)');
+      return { sheet: !!c && document.getElementById('hist-overlay').classList.contains('visible'), dots: c ? c.querySelectorAll('.rdy-dot').length : 0, day: d && d.dataset.mode, start: s ? !s.disabled : null }; });
     let s = await st();
-    t.check('check-in: the card is open with its three questions and Start is never grey', s.mode === 'open' && s.dots === 15 && s.start === true, JSON.stringify(s));
+    t.check('check-in: before Start no check-in on the day, and Start is never grey', !s.sheet && !s.day && s.start === true, JSON.stringify(s));
+    await p.evaluate(() => toggleSessionTimer('1')); await p.waitForTimeout(300);
     await p.evaluate(() => { pickReadiness('1', 'sleep', 3); pickReadiness('1', 'energy', 3); }); await p.waitForTimeout(150);
     s = await st();
-    t.check('check-in: two answers and the card is still open', s.mode === 'open', JSON.stringify(s));
+    t.check('check-in: Start opens the three questions in the sheet; two answers and it is still open', s.sheet && s.dots === 15, JSON.stringify(s));
     await p.evaluate(() => { pickReadiness('1', 'soreness', 4); pickPain('1', false); }); await p.waitForTimeout(250);
+    await p.evaluate(() => document.querySelector('#hist-overlay .rdy-go').click()); await p.waitForTimeout(300);
     s = await st();
-    t.check('check-in: all four answered and the card folds to its two lines', s.mode === 'fold', JSON.stringify(s));
+    t.check('check-in: all four answered, Let\'s go, and the day shows it folded', !s.sheet && s.day === 'fold', JSON.stringify(s));
     await ctx.close();
   }
 

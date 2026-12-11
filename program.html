@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=124"></script>
+<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=125"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -3119,43 +3119,48 @@
   #day-view-card .cs-adult { margin: 12px 0 0; }
 
   /* The check-in card (paintReadiness()): open, five circles a question; folded, two lines. */
-  #day-view .rdy { margin: 16px var(--g) 0; padding: 16px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); color: var(--ink); }
-  #day-view .rdy[hidden] { display: none; }
-  #day-view .rdy-head, #day-view .rdy-fh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  #day-view .rdy-title { margin: 0; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
-  #day-view .rdy-time { color: var(--grey); font: 400 var(--fs-small)/1 'Barlow', sans-serif; }
-  #day-view .rdy-row { margin-top: 16px; }
-  #day-view .rdy-name { margin-bottom: 8px; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--ink); }
-  #day-view .rdy-dots { display: flex; justify-content: space-between; gap: 8px; }
-  #day-view .rdy-dot { flex: none; width: 44px; height: 44px; padding: 0; border: 2px solid var(--box); border-radius: 50%; background: transparent; cursor: pointer; transition: background-color .12s, border-color .12s, transform .08s; }
-  #day-view .rdy-dot:active { transform: scale(.93); }
-  #day-view .rdy-dot.on { background: var(--k-str-f); border-color: var(--k-str-f); }
-  #day-view .rdy-ends { display: flex; justify-content: space-between; margin-top: 4px; color: var(--grey); font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; }
-  #day-view .rdy button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  #day-view .rdy-where { margin-top: 16px; }
-  #day-view .rdy-wq { margin-bottom: 8px; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; }
-  #day-view .rdy-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  #day-view .rdy-chip, #day-view .rdy-b { display: inline-block; min-height: 36px; padding: 10px 12px; border: 0; border-radius: 999px; background: var(--sand); color: var(--ink);
+  #hist-overlay .rdy.rdy-sheet { margin: 0; }   /* the day page's side margins would push the fifth circle off a 320 px sheet */
+  #hist-overlay .rdy-sheet .rdy-done { display: none; }   /* the sheet's Let's go is its Done */
+  #hist-overlay .rdy-sheet-foot { position: sticky; bottom: 0; z-index: 1; display: flex; margin: 16px 0 0; padding: 12px 0 4px; background: inherit; }
+  #hist-overlay .rdy-go { flex: 1; min-height: 56px; border: 0; border-radius: 999px; background: var(--act); color: var(--act-on); font: 700 var(--fs-lead)/1 'Barlow', sans-serif; cursor: pointer; }
+  #hist-overlay .rdy-go:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  :is(#day-view, #hist-overlay) .rdy { margin: 16px var(--g) 0; padding: 16px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); color: var(--ink); }
+  :is(#day-view, #hist-overlay) .rdy[hidden] { display: none; }
+  :is(#day-view, #hist-overlay) .rdy-head, :is(#day-view, #hist-overlay) .rdy-fh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  :is(#day-view, #hist-overlay) .rdy-title { margin: 0; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
+  :is(#day-view, #hist-overlay) .rdy-time { color: var(--grey); font: 400 var(--fs-small)/1 'Barlow', sans-serif; }
+  :is(#day-view, #hist-overlay) .rdy-row { margin-top: 16px; }
+  :is(#day-view, #hist-overlay) .rdy-name { margin-bottom: 8px; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  :is(#day-view, #hist-overlay) .rdy-dots { display: flex; justify-content: space-between; gap: 8px; }
+  :is(#day-view, #hist-overlay) .rdy-dot { flex: none; width: 44px; height: 44px; padding: 0; border: 2px solid var(--box); border-radius: 50%; background: transparent; cursor: pointer; transition: background-color .12s, border-color .12s, transform .08s; }
+  :is(#day-view, #hist-overlay) .rdy-dot:active { transform: scale(.93); }
+  :is(#day-view, #hist-overlay) .rdy-dot.on { background: var(--k-str-f); border-color: var(--k-str-f); }
+  :is(#day-view, #hist-overlay) .rdy-ends { display: flex; justify-content: space-between; margin-top: 4px; color: var(--grey); font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; }
+  :is(#day-view, #hist-overlay) .rdy button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  :is(#day-view, #hist-overlay) .rdy-where { margin-top: 16px; }
+  :is(#day-view, #hist-overlay) .rdy-wq { margin-bottom: 8px; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; }
+  :is(#day-view, #hist-overlay) .rdy-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  :is(#day-view, #hist-overlay) .rdy-chip, :is(#day-view, #hist-overlay) .rdy-b { display: inline-block; min-height: 36px; padding: 10px 12px; border: 0; border-radius: 999px; background: var(--sand); color: var(--ink);
     font: 600 var(--fs-small)/1.1 'Barlow', sans-serif; cursor: pointer; }
-  #day-view .rdy-b { min-height: 0; cursor: default; }
-  #day-view .rdy-chip.on { background: var(--k-str-f); color: var(--on-look); }
-  #day-view .rdy-pain { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hair); }
-  #day-view .rdy-pq b { display: block; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; }
-  #day-view .rdy-pq small { display: block; margin-top: 2px; color: var(--grey); font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; }
-  #day-view .rdy-yn { display: flex; gap: 8px; }
-  #day-view .rdy-yb { min-width: 72px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--sand); color: var(--ink); font: 600 var(--fs-body)/1 'Barlow', sans-serif; cursor: pointer; }
-  #day-view .rdy-yb.on { background: var(--k-str-f); color: var(--on-look); }
-  #day-view .rdy-door { margin-top: 12px; }
-  #day-view .rdy-court { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair);
+  :is(#day-view, #hist-overlay) .rdy-b { min-height: 0; cursor: default; }
+  :is(#day-view, #hist-overlay) .rdy-chip.on { background: var(--k-str-f); color: var(--on-look); }
+  :is(#day-view, #hist-overlay) .rdy-pain { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hair); }
+  :is(#day-view, #hist-overlay) .rdy-pq b { display: block; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; }
+  :is(#day-view, #hist-overlay) .rdy-pq small { display: block; margin-top: 2px; color: var(--grey); font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; }
+  :is(#day-view, #hist-overlay) .rdy-yn { display: flex; gap: 8px; }
+  :is(#day-view, #hist-overlay) .rdy-yb { min-width: 72px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--sand); color: var(--ink); font: 600 var(--fs-body)/1 'Barlow', sans-serif; cursor: pointer; }
+  :is(#day-view, #hist-overlay) .rdy-yb.on { background: var(--k-str-f); color: var(--on-look); }
+  :is(#day-view, #hist-overlay) .rdy-door { margin-top: 12px; }
+  :is(#day-view, #hist-overlay) .rdy-court { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair);
     font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
-  #day-view .rdy-court b { color: var(--ink); font-weight: 600; }
-  #day-view .rdy-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--k-str-t); font: 700 var(--fs-small)/1 'Barlow', sans-serif; cursor: pointer; }
-  #day-view .rdy-fh { align-items: center; }
-  #day-view .rdy-fh .rdy-link { margin: -8px 0; }
-  #day-view .rdy-ft { font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; }
-  #day-view .rdy-done { display: block; width: 100%; min-height: 44px; margin-top: 12px; border: 0; border-radius: 999px; background: var(--sand); color: var(--ink); font: 700 var(--fs-body)/1 'Barlow', sans-serif; cursor: pointer; }
-  #day-view .rdy-sum { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; font-size: 0; }
-  #day-view .rdy-sum .rdy-b:first-child::first-letter { text-transform: uppercase; }
+  :is(#day-view, #hist-overlay) .rdy-court b { color: var(--ink); font-weight: 600; }
+  :is(#day-view, #hist-overlay) .rdy-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--k-str-t); font: 700 var(--fs-small)/1 'Barlow', sans-serif; cursor: pointer; }
+  :is(#day-view, #hist-overlay) .rdy-fh { align-items: center; }
+  :is(#day-view, #hist-overlay) .rdy-fh .rdy-link { margin: -8px 0; }
+  :is(#day-view, #hist-overlay) .rdy-ft { font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; }
+  :is(#day-view, #hist-overlay) .rdy-done { display: block; width: 100%; min-height: 44px; margin-top: 12px; border: 0; border-radius: 999px; background: var(--sand); color: var(--ink); font: 700 var(--fs-body)/1 'Barlow', sans-serif; cursor: pointer; }
+  :is(#day-view, #hist-overlay) .rdy-sum { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; font-size: 0; }
+  :is(#day-view, #hist-overlay) .rdy-sum .rdy-b:first-child::first-letter { text-transform: uppercase; }
   #day-view .rd-today { margin: 12px 0 0; padding-inline-start: 12px; border-inline-start: 3px solid var(--look); font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--ink); }
   #day-view .rd-today b { font-weight: 600; }
   #day-view .rd-today b > span:first-child { display: block; margin-bottom: 2px; color: var(--look-ink); font: 600 var(--fs-label)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
@@ -15697,7 +15702,7 @@ const APP_GUIDE = [
   { icon: 'rpe', key: 'rpe', title: 'Effort and tempo',
     body: `<p><strong>Effort.</strong> How hard it was, out of 10. 10 means no reps left. 8 means two left. 7 means about three left.</p><p><strong>Tempo</strong> = the speed of each rep. The card shows how long the lowering takes, like <strong>Down 3 s</strong>. The whole tempo is written as 3 or 4 numbers like <strong>3-1-1</strong> or <strong>3-1-1-0</strong>: down, pause, up, and sometimes a pause at the top. Example for a squat: 3 sec down, 1 sec pause at the bottom, 1 sec up, 0 sec pause at the top.</p>` },
   { icon: 'mindset', title: 'The readiness check',
-    body: `<p>Before a session, a quick <strong>readiness check</strong> pops up: three questions (1–5) on sleep, energy and soreness. It takes about ten seconds.</p><p>Answer honestly. There are no right answers. On a lower day the app changes <strong>today's targets</strong>, never your programme: every effort 1 lower (never below 6), and on a really rough day the session is just the warm-up, your first power move and your first main lift, with the rest optional. Sore? Jumps and landings are halved, or skipped if it's bad. A line at the top of the session says what changed, and <strong>Train as written</strong> puts it all back. It also tells me how you're walking in, so I can adjust your <em>next</em> week. Skip it and I'm coaching with less information.</p>` },
+    body: `<p>When you tap Start, a quick <strong>readiness check</strong> pops up: three questions (1–5) on sleep, energy and soreness. It takes about ten seconds.</p><p>Answer honestly. There are no right answers. On a lower day the app changes <strong>today's targets</strong>, never your programme: every effort 1 lower (never below 6), and on a really rough day the session is just the warm-up, your first power move and your first main lift, with the rest optional. Sore? Jumps and landings are halved, or skipped if it's bad. A line at the top of the session says what changed, and <strong>Train as written</strong> puts it all back. It also tells me how you're walking in, so I can adjust your <em>next</em> week. Skip it and I'm coaching with less information.</p>` },
   { icon: 'edit', key: 'logging', title: 'Logging your sets',
     body: `<p>A closed exercise shows its numbers on one line, like <strong>4 × 6 · Effort 7/10</strong> (sets × reps and the effort target), my pill when there's a grip or an intention, and a small orange dot when I've left you a <strong>Coach's Note</strong>. A black <strong>i</strong> after its name means I wrote you a reason for it.</p><p>Tap it to open it (tap its name again to close it): my note comes first, in one line (tap More for all of it), then the tempo when I wrote one, then your sets. Under them are Your history, on an exercise you've done before, and <strong>How to do it</strong> (the video when there is one, what you need, the steps, then the cues). Before you start, How to do it opens by itself the first time you meet an exercise. Once the session is running, an exercise opens on its sets and How to do it stays one tap away. The ▶ on it means there is a video. If the video won't play on your phone, tap <strong>Open in YouTube</strong> under it.</p><p>Every set is already written for you: the <strong>reps</strong> box shows the number I prescribed.</p><p>Put in the weight you used, then <strong>tap the circle</strong> when the set is done. A jump, a hold or a bodyweight move has no kg box. Once you've logged a weight on an exercise, it keeps one. That one tap means "done as written". On a hold, like a plank, the time on each set is a grey button with ▶: tap it and the timer fills the screen, big enough to read from the floor. Get set during 3-2-1, then it counts down and ticks the set at 0. Don't want the timer? Just tap the circle. <strong>Stop</strong> or <strong>✕</strong> stops it. On a hold done each side, it waits after the first side: get set on the other side and tap <strong>Start side 2</strong>. Did fewer (or more)? Type what you actually did: it turns orange, and I see it.</p><p>The small <strong>kg</strong> at the top of the weight boxes, or inside each box on a superset, is the unit. Some machines show pounds, and some show no weight at all. Tap it and pick <strong>kg</strong>, <strong>lb</strong> or <strong>plates</strong>. For plates, count the stack and type that number. Pick it once on an exercise and it stays that way next time. Picked the wrong one? Tap <strong>Undo</strong> in the note that shows.</p><p>An empty weight box shows last time's weight in grey, under a small <em>LAST</em>. Tick the set without typing, and that weight counts for today. A weight you type fills the empty sets below it, so one number in set 1 does the lot. If a weight is far above your numbers for that lift, the circle asks once first: tap it again to keep it.</p><p>Once a set is ticked, <strong>How hard?</strong> opens under it with my target already picked. Felt like the target? Leave it and it folds by itself. Different? Tap your RPE, 6 to 10. It folds into a small tag you can tap to change, and tapping the number you picked clears it. A superset or circuit asks once a round, with the same buttons.</p><p>When the last set has its effort, the card folds into one small line of what you did, even if an earlier set has none, and the next exercise opens. Tick the next set and a set you did not rate folds into a small tag that says How hard?: tap it to rate.</p><p>A <strong>warm-up</strong> is a short list: tap a movement for its steps and cues, ▶ plays its video (with <strong>Open in YouTube</strong> under the player if it won't play), and <strong>tap the circle</strong> on the right when it's done. A superset or circuit has <strong>a circle for each round</strong> under its movements: tick each round as you finish it. A movement with a time has the same grey ▶ button for its timer, and the round is still yours to tick. In a superset or circuit each movement's cues stay open, and <strong>How to do it</strong> under them shows its steps (and its video, when the line starts with ▶).</p><p>With <strong>One set at a time</strong> on, only the set you are on is big: the weight, the reps and your effort. Supersets and circuits come round by round.</p><p>Under the sets, <strong>Note</strong> sits on the left and <strong>Rest ⏱</strong> on the right. The <strong>Note</strong> is for today's session: I get it with this session only, and it stays in your history. Tap <strong>Your history</strong> on the open exercise to read it.</p>` },
   { icon: 'tracking', key: 'guided', title: 'One set at a time',
@@ -29368,7 +29373,8 @@ function readinessPlan(r, base) {
 }
 
 // ── THE READINESS CARD (redesign stage 3, 2026-12-08; Amir's drawings z22-3 to z22-6, Content/redesign/board/fix22.py) ─────────────────
-// It was a modal on Start. It is a card on the day's own page now, under the day's name: "How are you walking in?", sleep, energy and sore
+// It was a modal on Start, then a card on the day's own page (2026-12-08), and since 2026-12-11 it is asked AFTER Start again, in a half sheet
+// (openCheckinSheet(); Amir: "i think the checkin needs to show up after they pressed start button"); the day opens on its exercises. Its parts: "How are you walking in?", sleep, energy and sore
 // muscles as five circles each, "Anything hurting?" (pain, not soreness) and the court line, read from the Court Log (#127, ydayActs(); never
 // a second court question). Soreness 1 or 2, or a Yes to pain, opens "Where?" (a short list of body areas, soreWhere / painWhere). A Yes to pain
 // also shows the pain door (painCards() / openPainCard(), else the WhatsApp row). Answered, the card folds to two lines: what they said, and
@@ -29530,23 +29536,57 @@ function rdyFoldHtml(day, r, canChange) {
 }
 // Draws the day's card from the stored check-in and the answers under way. Cheap to call: it only touches the page when the markup changed,
 // and a tap's focus stays on the control it was on.
+// THE CHECK-IN AFTER START (Amir, 2026-12-11, the workout board 1a/1b: "i think the checkin needs to show up after they pressed start button").
+// The day opens on its exercises: before Start the day shows no check-in. Start opens the questions in a half sheet (openCheckinSheet()); after
+// it the day's card is what was said, folded, with today's banner. The questions, their answers and readinessPlan() are the same as before.
 function paintReadiness(day) {
   day = String(day);
+  if (!DATA) return;
+  const sh = _rdySheetDay === day ? document.getElementById('rdy-sheet') : null;
+  if (sh) rdyPaintInto(sh, rdyOpenHtml(day, rdySt(day)));
   const el = document.getElementById('rdy-' + day);
-  if (!el || !DATA) return;
-  const r = rdyAnswered(day), s = _rdy[day];
-  let html = '', mode = '';
-  if (rdyStarted(day)) { if (r) { mode = 'fold'; html = rdyFoldHtml(day, r, false); } }
-  else if (r && !(s && s.open)) { mode = 'fold'; html = rdyFoldHtml(day, r, true); }
-  else { mode = 'open'; html = rdyOpenHtml(day, s || rdySt(day)); }
+  if (!el) return;
+  const r = rdyAnswered(day);
+  const html = rdyStarted(day) && r ? rdyFoldHtml(day, r, false) : '';
   el.hidden = !html;
-  el.dataset.mode = html ? mode : '';
+  el.dataset.mode = html ? 'fold' : '';
+  rdyPaintInto(el, html);
+}
+// Only touches the page when the markup changed, and a tap's focus stays on the control it was on.
+function rdyPaintInto(el, html) {
   if (el._html === html) return;
   const had = el.contains(document.activeElement) && document.activeElement.dataset ? document.activeElement.dataset.k : '';
   el._html = html;
   el.innerHTML = html;
   if (had) { const b = el.querySelector('[data-k="' + had + '"]'); if (b) b.focus({ preventScroll: true }); }
 }
+// The half sheet over the day (or over Guided, which Start may open under it): the same questions, then Let's go. The sheet's own Close is the
+// skip (one close: the frame's). Every complete answer is stored as it is tapped (rdyAfter()), so the sheet closing any way (Let's go, Close, a
+// swipe, the phone's Back) keeps it; closeHistorySheet() calls rdyFinish(), which stores three answers given without the pain one the old way,
+// as Start did. Nothing answered: what Start stored stands (skipped).
+let _rdySheetDay = null;
+function openCheckinSheet(day) {
+  const ov = document.getElementById('hist-overlay'), m = ov && ov.querySelector('.readiness-modal');
+  if (!m) return;
+  day = String(day);
+  _rdySheetDay = day;
+  const d = esc(day);
+  _SHEET.stack = []; _SHEET.cur = null;
+  m.classList.remove('ax-sheet', 'ex-page');
+  m.setAttribute('aria-label', 'How are you walking in?');
+  m.innerHTML = `<section class="rdy rdy-sheet" id="rdy-sheet" data-day="${d}" data-mode="open"></section>`
+    + `<div class="rdy-sheet-foot"><button type="button" class="rdy-go" onclick="closeHistorySheet()">Let's go</button></div>`;
+  ov.classList.add('visible');
+  m.scrollTop = 0;
+  paintReadiness(day);
+}
+function rdyFinish(day) {
+  const s = _rdy[day];
+  if (!rdyAnswered(day) && s && READINESS_CORE.every(k => s[k] >= 1)) rdyCommit(day, typeof s.pain !== 'boolean');
+  delete _rdy[day];
+  paintToday(day);
+}
+window.openCheckinSheet = openCheckinSheet;
 // The Court Log changed under an open card: read it again (the stored copy of an answered, not yet started check-in follows).
 function rdyRefresh() {
   document.querySelectorAll('#day-panels .rdy').forEach(el => {
@@ -29571,7 +29611,7 @@ function beginSession(day) {
     wsStarted();
     return;
   }
-  const s = _rdy[day];
+  const s = _rdy[day], ask = !rdyAnswered(day) && !window.IS_PREVIEW;   // the check-in comes after Start (openCheckinSheet())
   if (!rdyAnswered(day)) {
     if (s && READINESS_CORE.every(k => s[k] >= 1)) rdyCommit(day, true);
     else {
@@ -29585,6 +29625,7 @@ function beginSession(day) {
   if (guidedPref() && dayHasStandard(day)) window._pendingGuidedDay = day;   // the "One set at a time" switch: Start begins in Guided
   startTimerNow(day);
   paintToday(day);
+  if (ask) openCheckinSheet(day);
 }
 // The warm-up card opens and closes its list (the chevron turns). `open` forces it: "Show me" on the unticked warm-up opens it first.
 function toggleWarm(sec, open) {
@@ -35603,6 +35644,7 @@ function openHistorySheet(card) {
   openExerciseSheet(e ? e.id : null, byName ? null : card, false, 'hist', name);
 }
 function closeHistorySheet() {
+  if (_rdySheetDay) { const d = _rdySheetDay; _rdySheetDay = null; rdyFinish(d); }   // the check-in after Start (openCheckinSheet())
   rdyRefresh();   // the Court Log may have changed: an open check-in card reads what it now says about yesterday
   const ov = document.getElementById('hist-overlay');
   if (ov) { stopInlineVideos(ov); ov.classList.remove('visible'); const m = ov.querySelector('.readiness-modal'); if (m) { m.classList.remove('cr-half'); m.setAttribute('aria-label', 'Exercise history'); } }

@@ -63,19 +63,19 @@
     ],
     [
       "The session is the warm-up, (.+) and (.+)\\. The rest is optional: drop it from the end\\.",
-      "جلسه امروز گرم کردن، $1 و $2 است. بقیه اختیاری است: از آخر حذفش کنید."
+      "امروز فقط گرم کردن، $1 و $2. بقیه اختیاریه: از آخر حذفش کن."
     ],
     [
       "The session is the warm-up, (.+)\\. The rest is optional: drop it from the end\\.",
-      "جلسه امروز گرم کردن و $1 است. بقیه اختیاری است: از آخر حذفش کنید."
+      "امروز فقط گرم کردن و $1. بقیه اختیاریه: از آخر حذفش کن."
     ],
     [
       "The session is the warm-up and the first block\\. The rest is optional: drop it from the end\\.",
-      "جلسه امروز گرم کردن و بلوک اول است. بقیه اختیاری است: از آخر حذفش کنید."
+      "امروز فقط گرم کردن و بلوک اول. بقیه اختیاریه: از آخر حذفش کن."
     ],
     [
       "The session is the warm-up and the block that starts with (.+)\\. The rest is optional: drop it from the end\\.",
-      "جلسه امروز گرم کردن و بلوکی است که با $1 شروع می‌شود. بقیه اختیاری است: از آخر حذفش کنید."
+      "امروز فقط گرم کردن و بلوکی که با $1 شروع می‌شه. بقیه اختیاریه: از آخر حذفش کن."
     ],
     [
       "Sleep (\\d) of 5",

@@ -678,6 +678,39 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     await ctx.close();
   }
 
+  // ═══ The workout screen, step 3: the check-in after Start (Amir, 2026-12-11) ═════════════════════════════════════════════
+  //   a. before Start the day shows its exercises and no check-in
+  //   b. Start stores "skipped" at once (as before) and opens the questions in the sheet; each complete answer is stored as tapped
+  //   c. Let's go closes it; the day then shows what was said, folded; three answers with no pain answer are kept the old way; Close with
+  //      nothing answered keeps the skip
+  for (const mode of ['full', 'nopain', 'none']) {
+    const { ctx, p } = await openDay(browser, { w: 390, h: 844 });
+    const pre = await p.evaluate(() => ({ card: !document.getElementById('rdy-1').hidden, dots: [...document.querySelectorAll('#day-view .rdy-dot')].filter(d => d.offsetParent).length }));
+    if (mode === 'full') t.check('step 3a: before Start the day shows no check-in', !pre.card && pre.dots === 0, JSON.stringify(pre));
+    await p.evaluate(() => toggleSessionTimer('1')); await H.settle(p);
+    const st = await p.evaluate(() => ({ sheet: document.getElementById('hist-overlay').classList.contains('visible'), dots: document.querySelectorAll('#rdy-sheet .rdy-dot').length,
+      go: (document.querySelector('#hist-overlay .rdy-go') || {}).textContent, r: JSON.parse(localStorage.getItem(readinessKey('1')) || 'null'), clock: !!(loadTimer('1') || {}).sessionStart }));
+    if (mode === 'full') t.check('step 3b: Start runs the clock, stores the skip at once and opens the questions in the sheet with Let\'s go', st.sheet && st.dots === 15 && st.go === "Let's go" && st.r && st.r.skipped && st.clock, JSON.stringify(st));
+    if (mode === 'full') {
+      await p.evaluate(() => { pickReadiness('1', 'sleep', 4); pickReadiness('1', 'energy', 4); pickReadiness('1', 'soreness', 4); pickPain('1', false); }); await H.settle(p);
+      const mid = await p.evaluate(() => { const r = rdyAnswered('1'); return r && { sleep: r.sleep, pain: r.pain, level: r.level }; });
+      t.check('step 3b: a complete answer is stored as it is tapped, before the sheet closes', !!mid && mid.sleep === 4 && mid.pain === false && !!mid.level, JSON.stringify(mid));
+      await p.click('#hist-overlay .rdy-go'); await H.settle(p);
+    } else if (mode === 'nopain') {
+      await p.evaluate(() => { pickReadiness('1', 'sleep', 3); pickReadiness('1', 'energy', 3); pickReadiness('1', 'soreness', 3); }); await H.settle(p);
+      await p.evaluate(() => closeHistorySheet()); await H.settle(p);   // the sheet's Close, a swipe or Back all end here
+    } else {
+      await p.evaluate(() => closeHistorySheet()); await H.settle(p);
+    }
+    const after = await p.evaluate(() => ({ sheet: document.getElementById('hist-overlay').classList.contains('visible'), card: !document.getElementById('rdy-1').hidden,
+      r: JSON.parse(localStorage.getItem(readinessKey('1')) || 'null') }));
+    if (mode === 'full') t.check('step 3c: Let\'s go closes it and the day shows what was said, folded', !after.sheet && after.card && !after.r.skipped && after.r.sleep === 4, JSON.stringify(after));
+    if (mode === 'nopain') t.check('step 3c: three answers with no pain answer are kept the old way when the sheet closes', !after.sheet && !after.r.skipped && after.r.sleep === 3 && !('pain' in after.r), JSON.stringify(after));
+    if (mode === 'none') t.check('step 3c: closed with nothing answered, the skip stands and the day shows no check-in', !after.sheet && !after.card && after.r.skipped, JSON.stringify(after));
+    t.check(`step 3 (${mode}): no page errors`, p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
   await browser.close();
   const failed = t.report();
   console.log('screenshots: ' + shots);

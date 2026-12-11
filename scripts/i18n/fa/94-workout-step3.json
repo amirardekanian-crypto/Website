@@ -1,0 +1,24 @@
+{
+  "area": "The workout screen, step 3 (2026-12-11): the check-in after Start, in a half sheet with Let's go. Its old formal words rewritten casual (تو), since its screen changed (COM-18, farsi-app.md).",
+  "exact": {
+    "Let's go": "بزن بریم",
+    "How are you walking in?": "امروز چطوری اومدی؟",
+    "Anything hurting?": "جاییت درد می‌کنه؟",
+    "Where does it hurt?": "کجات درد می‌کنه؟",
+    "Where are you sore?": "کجات کوفته‌ست؟",
+    "Walking in": "حال امروزت",
+    "slept very badly": "خیلی بد خوابیدی",
+    "slept badly": "بد خوابیدی",
+    "slept well": "خوب خوابیدی",
+    "slept great": "عالی خوابیدی",
+    "very sore muscles": "عضله‌هات خیلی کوفته‌ست",
+    "sore muscles": "عضله‌هات کوفته‌ست",
+    "a short day, because sleep or energy is low": "یه روز کوتاه، چون خواب یا انرژیت کمه",
+    "every effort 1 lower, because sleep or energy is low": "هر شدت یه پله پایین‌تر، چون خواب یا انرژیت کمه",
+    "jumps and landings halved, because you are sore": "پرش و فرودها نصف، چون کوفته‌ای",
+    "no jumps or landings, because you are sore": "بدون پرش و فرود، چون کوفته‌ای",
+    "What to do about pain": "اگه درد داری چی کار کنی",
+    "When you tap Start, a quick": "وقتی «شروع» رو می‌زنی، یه"
+  },
+  "patterns": []
+}
