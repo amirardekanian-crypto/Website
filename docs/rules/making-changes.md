@@ -93,3 +93,10 @@ that would have saved time, it adds one line there in the same commit.
 - A look fix needs a guard or it comes back: the UI audit's rules are held by `check.js look` (Barlow for words, drawn arrows, 12 px,
   one black block on the first screen, light and dark) and pre-commit guard 35 (no raw grey in a dark rule). Its first run found 5 dark greys
   that the UI-P3-2 sweep had missed, because that sweep searched a list of greys instead of the rule (2026-12-10).
+- Since the redesign the day page's warm-up list opens folded (`.dv-warm`): a check that taps a warm-up row first calls
+  `toggleWarm(document.querySelector('#day-view .dv-warm'), true)`, or it times out on "element is not visible" (timed-rows and
+  love-all-cards were broken by it until 2026-12-11).
+- In a Farsi pattern's template the digit is the capture's number: the third capture translated is `{t3}`, not `{t1}`. Test a new
+  pattern in the page with `AAI18N.t('the English')` before shipping (2026-12-11).
+- A cloud session cannot reach amirardekani.com (its network denies the host), so ship.js says "not live" after 5 minutes. Then the
+  deployments list is the signal (`gh api repos/<owner>/Website/deployments?environment=github-pages`), as working-with-amir.md says.
