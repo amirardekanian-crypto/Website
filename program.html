@@ -3190,10 +3190,10 @@
   #day-view .dv-aux { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px var(--g) 0; }
   #day-view .session-timer.slim ~ .dv-aux, #day-view .session-timer.finished ~ .dv-aux { display: none; }
   /* Train mode or List (2026-12-11): two halves of one grey pill, the pick white */
-  #day-view .dv-mode { display: inline-grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: var(--sand); }
-  #day-view .dv-mode-b { min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--grey); font: 600 var(--fs-small)/1 'Barlow', sans-serif; cursor: pointer; white-space: nowrap; }
-  #day-view .dv-mode-b[aria-checked="true"] { background: var(--row); color: var(--ink); font-weight: 700; box-shadow: 0 1px 3px rgba(15,16,21,.12); }
-  #day-view .dv-mode-b:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  :is(#day-view, #screen-workout) .dv-mode { display: inline-grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: var(--sand); }
+  :is(#day-view, #screen-workout) .dv-mode-b { min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--grey); font: 600 var(--fs-small)/1 'Barlow', sans-serif; cursor: pointer; white-space: nowrap; }
+  :is(#day-view, #screen-workout) .dv-mode-b[aria-checked="true"] { background: var(--row); color: var(--ink); font-weight: 700; box-shadow: 0 1px 3px rgba(15,16,21,.12); }
+  :is(#day-view, #screen-workout) .dv-mode-b:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .train-back { position: fixed; z-index: 41; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px;
     min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--act); color: var(--act-on); font: 700 var(--fs-body)/1 'Barlow', sans-serif;
     box-shadow: 0 10px 24px -8px rgba(0,0,0,.45); cursor: pointer; white-space: nowrap; }
@@ -5099,6 +5099,8 @@
   #ws-reads { display: grid; gap: 8px; margin: 16px var(--g) 0; }
   #ws-reads:empty { display: none; }
   .ws-start { margin: 16px var(--g) 0; }
+  .ws-mode { display: flex; justify-content: center; margin: 0 0 12px; }
+  .ws-mode[hidden] { display: none; }
   .ws-start-b { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; margin: 0; padding: 0 16px; border: 0; border-radius: 999px; background: var(--act); color: var(--act-on);
     font: 700 var(--fs-lead)/1 'Barlow', sans-serif; cursor: pointer; }
   .ws-start-b:active { transform: scale(.97); }
@@ -8787,7 +8789,7 @@
     <div class="ws-before-b" id="ws-before-body" hidden></div>
   </section>
   <button type="button" class="ws-stop" id="ws-stop" onclick="openWhenToStop()" hidden><span class="ws-stop-t">When to stop: the same for every workout</span><span class="sr-go" aria-hidden="true">›</span></button>
-  <div class="ws-start" id="ws-start"><button type="button" class="ws-start-b" onclick="wsStart()">Start</button></div>
+  <div class="ws-start" id="ws-start"><div class="ws-mode" id="ws-mode"></div><button type="button" class="ws-start-b" onclick="wsStart()">Start</button></div>
   <div id="ws-barwrap" hidden></div>   <!-- the session bar of a started workout (wsBarHTML()): the training day's own, under the day id 'ws' -->
   <div id="ws-body"></div>
   <div id="ws-finish" class="ws-finish" hidden>
@@ -27959,6 +27961,10 @@ function wsPaintStart() {
   const on = !!(_wsCurrent.live && t && t.sessionStart && !t.finished && !sessionIsStale(t.sessionStart));
   wrap.hidden = !on;
   if (start) start.hidden = !!(_wsCurrent.live && t && t.sessionStart && (t.finished || on));
+  // Train mode or List over Start, as on a training day (2026-12-11, "can we apply this to the workout sessions in library as well?"): the same pick,
+  // the same phone setting, only where the workout has sets to log and a session can run.
+  const mode = document.getElementById('ws-mode');
+  if (mode) { const h = _wsCurrent.live && dayHasStandard('ws') ? modeHTML() : ''; if (mode.innerHTML !== h) mode.innerHTML = h; mode.hidden = !h; }
   paintSessionChrome();
 }
 // The finish card follows the sets: Minutes, How hard and Done show once it is ready (every set ticked, or Stop here taken).
@@ -29315,9 +29321,8 @@ function barRest(day) {
 }
 // "5 of 16 sets" on the bar: the same count the finish card gives (warm-up rows are units, not sets: refreshConfirmCard()).
 // Every set of the day done, and only warm-up rows (.is-prep) left unticked: the finish card is ready (refreshConfirmCard()), the bar
-// drops its Stop here (paintFinishBtn()) and the way out is Done (endItTail()). One test, so the three agree. Not a Library session.
+// drops its Stop here (paintFinishBtn()) and the way out is Done (endItTail()). One test, so the three agree. A Library workout too (2026-12-11).
 function warmOnlyLeft(day, status) {
-  if (String(day) === 'ws') return false;
   status = status || getDayCompletion(day);
   if (!(status.total > 0) || status.done >= status.total) return false;
   const c = setCountsOf(day, status);
@@ -29356,7 +29361,8 @@ function paintSessionChrome() {
 function paintTrainBack() {
   let pill = document.getElementById('trainBack');
   const act = document.querySelector('#day-view:not([hidden]) .day-content.active');
-  const day = act ? act.id.slice(3) : null, bar = day && document.getElementById('timer-' + day);
+  const wsOn = !act && !!document.querySelector('#screen-workout.active');   // a Library workout (2026-12-11)
+  const day = act ? act.id.slice(3) : wsOn ? 'ws' : null, bar = day && document.getElementById('timer-' + day);
   let show = false;
   if (day && bar && bar.classList.contains('slim') && guidedPref() && !(typeof STEP !== 'undefined' && STEP) && dayHasStandard(day)) {
     const st = getDayCompletion(day);
@@ -33115,7 +33121,7 @@ function nudgeUnticked(day) {
   if (completedHere(localStorage.getItem(ATHLETE_ID + '_completed_d' + day))) return;
   const miss = getDayCompletion(day).missing;
   const left = [...document.querySelectorAll(`.checklist-item[data-day="${day}"]`)]
-    .filter(c => c.closest('#day-view') && c.classList.contains('is-prep') && !c.classList.contains('checked')
+    .filter(c => c.closest('#day-view, #ws-body') && c.classList.contains('is-prep') && !c.classList.contains('checked')
       && !c.classList.contains('rd-skip') && !c.classList.contains('rd-optional'));
   if (!left.length || miss.length !== left.length) return;   // a lift still has sets to do: not yet
   _leftNudged[day] = true;

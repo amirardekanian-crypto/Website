@@ -2,6 +2,28 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), free (optional: false keeps it out of the free version, for an entry about Career, the crew, the account or sending to Amir), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-11-library-train-mode",
+      "at": "2026-12-11T23:31:13Z",
+      "en": {
+        "title": "Library workouts: Train mode too",
+        "items": [
+          "A workout from the Library now has Train mode or List above Start, the same pick as your training days.",
+          "Left Train mode for the list? Back to Train mode brings you back.",
+          "Every set done but the warm-up not ticked? You can finish the workout now."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "تمرین‌های کتابخانه: حالت تمرین هم دارن",
+        "items": [
+          "تمرین‌های کتابخانه حالا بالای «شروع» انتخاب حالت تمرین یا فهرست رو دارن، همون انتخابی که برای روزهای تمرینت داری.",
+          "از حالت تمرین رفتی سراغ فهرست؟ «برگرد به حالت تمرین» برت می‌گردونه.",
+          "همهٔ ست‌ها رو زدی ولی گرم کردن تیک نخورده؟ حالا می‌تونی تمرین رو تموم کنی."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-11-results-scoreboard",
       "at": "2026-12-11T22:40:00Z",
       "free": false,

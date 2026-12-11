@@ -23,7 +23,7 @@ const fullIt = sessions.find(s => s.key === FULL).it;
 
 async function open(browser, o = {}) {
   const opts = { w: o.w || 390, h: o.h || 844, dark: !!o.dark, stub: Object.assign({ library: LIB }, o.stub || {}) };
-  ['seed', 'query', 'prog', 'spine'].forEach(k => { if (o[k]) opts[k] = o[k]; });
+  ['seed', 'query', 'prog', 'spine', 'train'].forEach(k => { if (o[k]) opts[k] = o[k]; });
   const r = await H.openProgram(browser, opts);
   r.p.setDefaultTimeout(8000);
   return r;
@@ -711,6 +711,37 @@ const OVERLAP = `(() => {
     await p.evaluate(k => openArticle(k), reads[0].key); await H.settle(p);
     await checkScreen('an article', '#screen-article', '#screen-article .nav-back', 1);
     t.check(`${tag}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
+  // ═══ The workout screen in the Library (2026-12-11: "can we apply this to the workout sessions in library as well?") ═══
+  //   Train mode | List over Start (the training day's pick and phone setting), the pill back to Train mode on the workout page, and a workout with
+  //   only its warm-up left is ready to finish (warmOnlyLeft(), as a training day since step 1)
+  {
+    const { ctx, p } = await open(browser, { train: true });
+    await p.evaluate(k => openWorkout(k), FULL); await shown(p, 'workout');
+    const m = await p.evaluate(() => ({ pick: [...document.querySelectorAll('#ws-mode .dv-mode-b')].map(b => b.dataset.m + ':' + b.getAttribute('aria-checked')).join(' '), shown: !!document.querySelector('#ws-mode .dv-mode') && document.querySelector('#ws-mode .dv-mode').offsetParent !== null }));
+    t.check('Library: the workout offers Train mode | List over Start, Train mode picked by default', m.shown && m.pick === 'train:true list:false', JSON.stringify(m));
+    await p.click('#ws-mode .dv-mode-b[data-m="list"]');
+    t.check('Library: the pick is the phone\'s one setting (List "0")', (await p.evaluate(() => localStorage.getItem('aa_guided'))) === '0');
+    await p.click('#ws-mode .dv-mode-b[data-m="train"]');
+    await p.click('.ws-start-b'); await H.until(p, () => !!STEP, 3000); await H.settle(p);
+    t.check('Library: Start opens Train mode', await p.evaluate(() => !!STEP && STEP.day === 'ws'));
+    await p.click('#stepOverlay .step-exit'); await H.settle(p);
+    const b = await p.evaluate(() => { const e = document.getElementById('trainBack'); return { pill: !!e && !e.hidden, day: e && e.dataset.day, step: !!STEP }; });
+    t.check('Library: List leaves Train mode and the workout page shows Back to Train mode', b.pill && b.day === 'ws' && !b.step, JSON.stringify(b));
+    await p.click('#trainBack'); await H.settle(p);
+    t.check('Library: the pill takes the athlete back into Train mode', await p.evaluate(() => !!STEP && STEP.day === 'ws'));
+    await p.evaluate(() => closeStepMode()); await H.settle(p);
+    const w = await p.evaluate(() => {
+      document.querySelectorAll('#ws-body .checklist-item').forEach(c => { if (c.classList.contains('is-prep') || c.classList.contains('checked')) return;
+        if (c.classList.contains('round-group')) { setRoundsAll(c, true); c.classList.add('checked'); } else { setAllSetsDone(c, true); c.classList.add('checked'); } });
+      updateProgress('ws'); refreshConfirmCard('ws');
+      const c = document.getElementById('confirm-ws'), s = getDayCompletion('ws');
+      return { ready: c.classList.contains('ready'), text: c.querySelector('.confirm-text').textContent, left: s.done < s.total, preps: document.querySelectorAll('#ws-body .is-prep').length };
+    });
+    t.check('Library: every set done and only the warm-up left, the workout is ready (All done)', w.preps > 0 && w.left && w.ready && w.text === 'All done', JSON.stringify(w));
+    t.check('Library (Train mode): no page errors', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
 

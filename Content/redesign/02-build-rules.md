@@ -235,7 +235,7 @@ in steps and nothing waits for everything. Each stage follows sections 1-6 and t
      start and When to stop as today.
    - **Category page:** its picture edge to edge, the name and one plain sentence in his voice.
    - **Starting a workout works like a training day** (Amir, 2026-12-08: "i agree"): one black Start, the day's white cards
-     whose ring fills set by set, One set at a time, the rest timer; no check-in. Three new fields on every workout, filled
+     whose ring fills set by set, Train mode | List over Start (2026-12-11, the training day's pick and phone setting, with Back to Train mode and the warm-up-only finish), the rest timer; no check-in. Three new fields on every workout, filled
      for all 43 and checked by Amir once: `level` (Easy / Medium / Hard), `format` (straight sets / circuit / intervals) and
      the full kit list.
    - **It is recorded** — **the server part is LIVE (stage156, 652e15b7, aap-v361)**: the columns, the queue (`<id>_lsq`), Minutes and
