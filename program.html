@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=20" data-fa="/assets/js/i18n-fa.js?v=118"></script>
+<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=118"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -34906,7 +34906,9 @@ function histTargetOf(name) {
 // recDates }: steps is the record as it stood after each entry, top the entry that set the record it is now, recDates the days a
 // session's own sets set one (a star on that session). Without: { est: false, best, recDates, count }, from the sessions themselves.
 function histStrength(name, S) {
-  const l = !S.assist && typeof ceilingLifts === 'function' ? ceilingLifts().find(x => x.lift === name) : null;
+  // the series in the measure the sessions were lifted in, else the one Personal Records shows (a lift kept in two measures)
+  const mine = !S.assist && typeof ceilingSeries === 'function' ? ceilingSeries().filter(r => r.lift === name) : [];
+  const l = mine.find(r => uKey(r.u) === uKey(S.lu)) || (mine.length ? ceilingLifts().find(x => x.lift === name) : null);
   if (l && l.entries.length) {
     let run = null, top = l.entries[0];
     const steps = [], recDates = new Set();
@@ -34929,7 +34931,7 @@ function histStrength(name, S) {
   });
   return { est: false, best, recDates, count: recDates.size };
 }
-const HS_W = 320;   // the graphs' width in their own units: about the card's inside on a phone, so a 12 px label draws at 12 px
+const HS_W = 320;   // the width of the graphs in their own units: about the inside of the card on a phone, so a 12 px label draws at 12 px
 // The record as a staircase: one step per entry, a diamond where a test or a max they added set it, the first and last dates.
 function histStairs(steps) {
   const n = steps.length, x = i => 22 + i * ((HS_W - 44) / (n - 1)), vs = steps.map(s => s.v), lo = Math.min(...vs), hi = Math.max(...vs);
@@ -35042,9 +35044,9 @@ function histLiftedHtml(S, target, recDates) {
     });
     g += ticks(base + 18);
     const vy = Math.max(0, Math.floor(base - Math.max(...pts.map(topOf)) * k - 36));   // the lane starts over its tallest bar's number and star: no empty band over low reps
-    const sw = (cls, word) => `<span class="hs-lg"><i class="hs-sw${cls ? ' ' + cls : ''}"></i><span>${word}</span></span>`;
+    const sw = (cls, word) => `<span class="hs-lg"><i class="hs-sw${cls ? ' ' + cls : ''}"></i><span>${word}</span></span> `;   // a space between, for a screen reader (the flex gap draws it)
     const legend = (saw.on || saw.under || saw.over ? sw('', 'On target') + sw('under', 'Easier') + sw('over', 'Harder') : '')
-      + (recDates.size ? `<span class="hs-lg">${HS_STAR}<span>Record</span></span>` : '');
+      + (recDates.size ? `<span class="hs-lg">${HS_STAR}<span>Record</span></span>` : '');   // (a whitespace node in a flex row takes no room)
     out += `<div class="hs-lbl">Reps in each set</div><svg class="hs-chart" viewBox="0 ${vy} ${W} ${base + 24 - vy}" role="img" aria-label="Reps in each set">${g}</svg>${legend ? `<div class="hs-legend">${legend}</div>` : ''}`;
   }
   return out ? `<div class="hs-card hs-lift"><div class="hs-ct">What you lifted</div>${out}</div>` : '';
@@ -35079,7 +35081,7 @@ function histRowHtml(h, target, rec) {
   // The tag follows the level the day was TRAINED at (B19, 2026-10-24): the check-in's plan as filed with that session, lower or short and
   // not trained as written. Not the raw score: a lower day shows it, a sore day on a normal level and a day trained as written do not.
   const rd = h.ready, low = !!(rd && (rd.level === 'amber' || rd.level === 'red') && !rd.asWritten);
-  return `<div class="hs-row"><span class="hs-d"><span>${esc(dl.when)}</span>${low ? '<span class="hs-dl">low day</span>' : ''}${rec ? `<span class="hs-rec">${HS_STAR}<span>Record</span></span>` : ''}</span>
+  return `<div class="hs-row"><span class="hs-d"><span>${esc(dl.when)}</span>${low ? ' <span class="hs-dl">low day</span>' : ''}${rec ? ` <span class="hs-rec">${HS_STAR}<span>Record</span></span>` : ''}</span>
     <span class="hs-v">${esc(txt)}</span>
     ${rs ? `<span class="hs-e"><span>How hard</span> ${rs}</span>` : ''}
     ${e.note && String(e.note).trim() ? noteQuoteHtml(e.note, 'span', 'hs-n') : ''}</div>`;
@@ -35088,7 +35090,7 @@ function histRowHtml(h, target, rec) {
 // against the card's target (a max is not a training set), so it is never clay.
 function histMaxRowHtml(e, lu) {
   const w = Number(e.w), r = Number(e.r), rpe = Number(e.rpe);
-  return `<div class="hs-row hs-mrow"><span class="hs-d"><span>${esc(histDateLabel(e.d).when)}</span><span class="hs-mk">${e.test ? 'Tested' : 'Your max'}</span></span>
+  return `<div class="hs-row hs-mrow"><span class="hs-d"><span>${esc(histDateLabel(e.d).when)}</span> <span class="hs-mk">${e.test ? 'Tested' : 'Your max'}</span></span>
     <span class="hs-v">${esc(histNum(w) + ' ' + unitWord(lu, w) + (r > 0 ? ' × ' + r : ''))}</span>
     ${rpe > 0 ? `<span class="hs-e"><span>How hard</span> ${esc(String(rpe))}</span>` : ''}</div>`;
 }

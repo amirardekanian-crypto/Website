@@ -1,11 +1,12 @@
-// Your history on the card (direction B, "History Door", of the board History on the Card; Amir 2026-11-23: "Build B").
-// The open card carries a door to the History sheet under How to do it: the session count, where the lift started and
-// where it is now, and a small line. The sheet says it in one sentence and draws two lanes: the heaviest set of each
-// session (dots with their numbers and dates, a grey mark for a session with no weight, a dashed dot on a low day), then
-// one bar per set's effort against a dashed target. Checked at 390 and 320 px, light and dark: where the door sits, what
-// it says for a climbing lift, a lift with a missing weight, a lift with no weight and a lift met once, that a lift never
-// logged keeps its First time line, that a repaint draws one door, that the door opens the sheet and leaves the card open,
-// and the graph's parts. Serve the repo first (see lib.js); screenshots go to --out.
+// Your history on the card (direction B, "History Door", of the board History on the Card; Amir 2026-11-23: "Build B"), and the
+// History tab it opens, ONE page for a lift since 2026-12-11 (Amir: "آره، بسازش"). The open card carries a door to it under How to
+// do it: the session count, where the lift started and where it is now, and a small line. The tab leads with Your strength (the
+// lift's Personal Records as a staircase) or, with no records, Your best set, then What you lifted (the top weight as a line, every
+// set as a bar as tall as its reps, coloured by its effort against the target, a star on a session that set a record), then the
+// sessions. Checked at 390 and 320 px, light and dark: where the door sits, what it says for a climbing lift, a lift with a missing
+// weight, a lift with no weight and a lift met once, that a lift never logged keeps its First time line, that a repaint draws one
+// door, that the door opens the tab and leaves the card open, the tab's parts, their own maxes, and the Farsi.
+// Serve the repo first (see lib.js); screenshots go to --out.
 'use strict';
 const path = require('path');
 const H = require('./lib');
@@ -39,6 +40,25 @@ const doorOf = nm => `(() => { const c = ${H.card(nm)}; if (!c) return null; if 
     nbsp: /\\d\\u00a0(kg|reps|sessions?)/.test(b.querySelector('.lt-door-n').textContent),
     spark: !!b.querySelector('.lt-door-spark') && getComputedStyle(b.querySelector('.lt-door-spark')).display !== 'none',
     first: !!c.querySelector('.lt-first') }; })()`;
+
+// Everything the History tab draws, read in one go.
+const TAB = () => {
+  const ov = document.getElementById('hist-overlay'), m = ov.querySelector('.readiness-modal'), q = s => [...m.querySelectorAll(s)], one = s => m.querySelector(s);
+  const txt = el => (el ? el.textContent.replace(/\s+/g, ' ').replace(/ /g, ' ').trim() : null);
+  const lift = one('.hs-lift'), charts = lift ? [...lift.querySelectorAll('.hs-chart')] : [], wl = lift && lift.querySelector('.hs-line, .hs-dot') ? charts[0] : null, rl = charts[charts.length - 1];
+  const tab = one('.ex-seg [data-tab][aria-selected="true"]'), ticks = rl ? [...rl.querySelectorAll('.hs-tick')].map(e => e.textContent) : [];
+  const rows = q('.hs-row'), newest = rows.length ? null : null;
+  return { on: ov.classList.contains('visible'), tab: tab ? tab.dataset.tab : (one('.ex-seg') ? null : 'hist'), rows: rows.length,
+    k: txt(one('.hs-str-k')), big: txt(one('.hs-big')), sub: txt(one('.hs-str-sub')), lbls: lift ? [...lift.querySelectorAll('.hs-lbl')].map(txt) : [],
+    dots: q('.hs-lift .hs-pt').length + q('.hs-lift .hs-dot').length, now: q('.hs-lift .hs-dot').length,
+    wvals: wl ? [...wl.querySelectorAll('.hs-val, .hs-end')].map(e => e.textContent) : [], rvals: wl !== rl && rl ? [...rl.querySelectorAll('.hs-val')].map(e => e.textContent) : [],
+    bars: q('.hs-rb').length, over: q('.hs-rb.over').length, under: q('.hs-rb.under').length, stars: q('.hs-starp').length,
+    recRows: q('.hs-row .hs-rec').length, low: q('.hs-lift .hs-low').length, lowRows: q('.hs-row .hs-dl').length, ticks,
+    newest: (() => { const r = rows[0] && rows[0].querySelector('.hs-d span'); return r ? r.textContent.replace(/^\S+ /, '') : null; })(),
+    legend: txt(one('.hs-legend')), gap: q('.hs-lift .hs-gap').length, skip: q('.hs-lift .hs-skip').length,
+    maxes: q('.hs-str .hs-max').length, mrow: q('.hs-mrow').map(txt), card: q('.hs-card').map(txt).join(' '),
+    fit: q('.hs-chart').every(c => Math.round(c.getBoundingClientRect().right) <= Math.round(m.getBoundingClientRect().right)) };
+};
 
 (async () => {
   const shots = H.outDir();
@@ -83,28 +103,20 @@ const doorOf = nm => `(() => { const c = ${H.card(nm)}; if (!c) return null; if 
     const sp = await p.evaluate(doorOf('Side Plank'));
     t.check(`${tag}: a lift never logged has no door`, sp && sp.n === 0, JSON.stringify(sp));
 
-    // 4. The door opens the sheet and leaves the card open behind it.
+    // 4. The door opens the History tab and leaves the card open behind it.
     await p.evaluate(`${H.card('Barbell Back Squat')}.querySelector('.lt-door').click()`);
     await p.waitForTimeout(400);
-    const hs = await p.evaluate(() => {
-      const ov = document.getElementById('hist-overlay'), m = ov.querySelector('.readiness-modal'), q = s => m.querySelectorAll(s);
-      const txt = s => [...q(s)].map(e => e.textContent);
-      return { on: ov.classList.contains('visible'), eye: (m.querySelector('.readiness-eyebrow') || {}).textContent,
-        sum: ((m.querySelector('.hs-sum') || {}).textContent || '').replace(/ /g, ' '), lbl: (m.querySelector('.hs-lbl') || {}).textContent,
-        dots: q('.hs-pt').length + q('.hs-dot').length, now: q('.hs-dot').length, vals: txt('.hs-val, .hs-end'), ticks: txt('.hs-tick'),
-        low: q('.hs-low').length, lowt: txt('.hs-lowt'), bars: q('.hs-eff').length, over: q('.hs-eff.over').length, under: q('.hs-eff.under').length,
-        tgt: q('.hs-tgt').length, lane: txt('.hs-lanet'), rows: q('.hs-row').length,
-        fit: (() => { const s = m.querySelector('.hs-chart').getBoundingClientRect(); return Math.round(s.right) <= Math.round(m.getBoundingClientRect().right); })() };
-    });
-    t.check(`${tag}: the door opens the History sheet`, hs.on && hs.eye === 'Your history' && hs.rows === 6, JSON.stringify({ on: hs.on, eye: hs.eye, rows: hs.rows }));
-    t.check(`${tag}: one plain sentence: the change and the effort`, /^10 kg more than on \d{1,2} [A-Z][a-z]{2}, at about the same effort\.$/.test(hs.sum || ''), hs.sum);
-    t.check(`${tag}: the graph is the heaviest set, never the estimate`, hs.lbl === 'Top weight, kg', hs.lbl);
-    t.check(`${tag}: a dot and a number for every session, the newest filled`, hs.dots === 6 && hs.now === 1 && hs.vals.join(' ') === '65 67.5 70 70 72.5 75', JSON.stringify(hs.vals));
-    t.check(`${tag}: a date under every dot, each with its month`, hs.ticks.length === 6 && hs.ticks.every(d => /^\d{1,2} [A-Z][a-z]{2}$/.test(d)), JSON.stringify(hs.ticks));
-    t.check(`${tag}: the low day is a dashed dot with "low day" under its date`, hs.low === 1 && hs.lowt.length === 1 && hs.lowt[0] === 'low day', JSON.stringify({ low: hs.low, t: hs.lowt }));
-    t.check(`${tag}: one effort bar per set, clay over the target, steel under it, the target dashed`,
-      hs.bars === 24 && hs.over === 6 && hs.under === 2 && hs.tgt === 1 && hs.lane[0] === 'Effort, each set' && hs.lane[1] === 'target 7', JSON.stringify({ b: hs.bars, o: hs.over, u: hs.under, l: hs.lane }));
-    t.check(`${tag}: the graph fits the sheet`, hs.fit, hs.fit);
+    const hs = await p.evaluate(TAB);
+    t.check(`${tag}: the door opens the exercise page at History`, hs.on && hs.tab === 'hist' && hs.rows === 6, JSON.stringify({ on: hs.on, tab: hs.tab, rows: hs.rows }));
+    t.check(`${tag}: no records yet: Your best set, 75 kg × 6, and how many records since the first session`, hs.k === 'Your best set' && hs.big === '75 kg × 6' && /^A record here is more weight or more reps\. 4 records since \d{1,2} [A-Z][a-z]{2}\.$/.test(hs.sub), JSON.stringify({ k: hs.k, big: hs.big, sub: hs.sub }));
+    t.check(`${tag}: What you lifted: the top weight first, never the estimate`, hs.lbls[0] === 'Top weight, kg' && hs.lbls[1] === 'Reps in each set', JSON.stringify(hs.lbls));
+    t.check(`${tag}: a dot for every session, the newest filled, a number only where the weight changed (and the first and newest)`, hs.dots === 6 && hs.now === 1 && hs.wvals.join(' ') === '65 67.5 70 72.5 75', JSON.stringify(hs.wvals));
+    t.check(`${tag}: every set a bar (24), orange over the target, the light tint under it, the reps said where they changed`, hs.bars === 24 && hs.over === 6 && hs.under === 2 && hs.rvals.join(' ') === '6 6', JSON.stringify({ b: hs.bars, o: hs.over, u: hs.under, r: hs.rvals }));
+    t.check(`${tag}: a star over each session that set a record (4), and on its row`, hs.stars === 4 && hs.recRows === 4, JSON.stringify({ s: hs.stars, r: hs.recRows }));
+    t.check(`${tag}: the dates, each with its month, the newest always`, hs.ticks.length >= 3 && hs.ticks.every(d => /^\d{1,2} [A-Z][a-z]{2}$/.test(d)) && hs.ticks.includes(hs.newest), JSON.stringify(hs.ticks));
+    t.check(`${tag}: the low day is a dashed dot, and its row says low day`, hs.low === 1 && hs.lowRows === 1, JSON.stringify({ low: hs.low, rows: hs.lowRows }));
+    t.check(`${tag}: the legend: on target, easier, harder, record`, hs.legend === 'On target Easier Harder Record', hs.legend);
+    t.check(`${tag}: the graphs fit the page`, hs.fit, hs.fit);
     // The picture: the first-session hint that a hold card raises sits over the sheet, so it goes first.
     await p.evaluate(() => { if (typeof hideAaToast === 'function') hideAaToast(); const ov = document.getElementById('hist-overlay'), m = ov.querySelector('.readiness-modal');
       ov.style.position = 'absolute'; ov.style.bottom = 'auto'; ov.style.minHeight = '100%'; m.style.maxHeight = 'none'; });
@@ -116,22 +128,19 @@ const doorOf = nm => `(() => { const c = ${H.card(nm)}; if (!c) return null; if 
     const still = await p.evaluate(`!${H.card('Barbell Back Squat')}.classList.contains('collapsed')`);
     t.check(`${tag}: the card is still open after the sheet closes`, still, still);
 
-    // 5. A missing weight on the sheet: a grey mark that says so, and the line goes dotted across it.
+    // 5. A missing weight: a grey mark on the weight line, and the line goes dotted across it.
     await p.evaluate(`${H.card('Dumbbell Bulgarian Split Squat')}.querySelector('.lt-door').click()`);
     await p.waitForTimeout(350);
-    const gap = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal');
-      return { gap: m.querySelectorAll('.hs-gap').length, t: [...m.querySelectorAll('.hs-gapt')].map(e => e.textContent), skip: m.querySelectorAll('.hs-skip').length,
-        sum: ((m.querySelector('.hs-sum') || {}).textContent || '').replace(/ /g, ' ') }; });
-    t.check(`${tag}: a session with no weight is a grey "no kg" mark, the line dotted across it`, gap.gap === 1 && gap.t[0] === 'no kg' && gap.skip === 1, JSON.stringify(gap));
-    t.check(`${tag}: the split squat's sentence`, /^4 kg more than on \d{1,2} [A-Z][a-z]{2}, at about the same effort\.$/.test(gap.sum || ''), gap.sum);
+    const gap = await p.evaluate(TAB);
+    t.check(`${tag}: a session with no weight is a grey mark, the line dotted across it`, gap.gap === 1 && gap.skip === 1, JSON.stringify({ gap: gap.gap, skip: gap.skip }));
+    t.check(`${tag}: the split squat's best set`, gap.big === '20 kg × 8', gap.big);
     await p.evaluate(() => closeHistorySheet());
 
-    // 6. A lift never weighed: reps on the graph and in the sentence.
+    // 6. A lift never weighed: no weight line, the reps bars only, its best set in reps.
     await p.evaluate(`${H.card('Box Jump')}.querySelector('.lt-door').click()`);
     await p.waitForTimeout(350);
-    const reps = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal');
-      return { lbl: (m.querySelector('.hs-lbl') || {}).textContent, sum: (m.querySelector('.hs-sum') || {}).textContent }; });
-    t.check(`${tag}: a lift never weighed draws its best set's reps`, reps.lbl === 'Most reps in a set' && /^Your best set went up from 4 to 5 reps since \d{1,2} [A-Z][a-z]{2}, at about the same effort\.$/.test(reps.sum || ''), JSON.stringify(reps));
+    const reps = await p.evaluate(TAB);
+    t.check(`${tag}: a lift never weighed draws its reps and says its best set in reps`, reps.lbls.join('|') === 'Reps in each set' && reps.big === '5 reps' && reps.dots === 0, JSON.stringify({ l: reps.lbls, big: reps.big, d: reps.dots }));
     await p.evaluate(() => closeHistorySheet());
 
     t.check(`${tag}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
@@ -155,20 +164,15 @@ const doorOf = nm => `(() => { const c = ${H.card(nm)}; if (!c) return null; if 
     await p.waitForTimeout(400);
     await p.evaluate(`(() => { const c = ${H.card('Barbell Back Squat')}; if (c.classList.contains('collapsed')) toggleExpand(c); c.querySelector('.lt-door').click(); })()`);
     await p.waitForTimeout(500);
-    const mx = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'), q = s => [...m.querySelectorAll(s)];
-      const dia = q('.hs-max'), dots = q('.hs-pt, .hs-dot').map(c => +c.getAttribute('cx'));
-      const dx = dia[0] ? +dia[0].getAttribute('d').match(/^M([\d.]+)/)[1] : null;
-      return { n: dia.length, tags: q('.hs-maxt').map(e => e.textContent), vals: q('.hs-val, .hs-end').map(e => e.textContent),
-        between: dx != null && dots.filter(v => v < dx).length === 3 && dots.filter(v => v > dx).length === 3, skip: q('.hs-skip').length,
-        rows: q('.hs-row').length, mrow: q('.hs-mrow').map(r => r.textContent.replace(/\s+/g, ' ').replace(/ /g, ' ').trim()), bars: q('.hs-eff').length }; });
-    t.check(`${tag}: one max on the graph (not the automatic, the old or the pound one)`, mx.n === 1 && mx.tags.length === 1, JSON.stringify(mx));
-    t.check(`${tag}: it sits in its date's place, between the 3rd and 4th sessions, and the line runs solid past it`, mx.between && mx.skip === 0, JSON.stringify(mx));
-    t.check(`${tag}: it carries its weight and adds no effort bars`, mx.vals.includes(fa ? '۸۵' : '85') && mx.bars === 24, JSON.stringify(mx));
-    t.check(`${tag}: a row for it in the list, in date order`, mx.rows === 7 && mx.mrow.length === 1, JSON.stringify(mx));
+    const mx = await p.evaluate(TAB);
+    t.check(`${tag}: their records lead the page: the record (95 kg, a max they added) on Your strength, in the sessions' measure (not the pound one)`, fa || (mx.k === 'Your strength: estimated max' && mx.big === '95 kg' && /Up from 70 kg on \d{1,2} [A-Z][a-z]{2}\. A max you added on \d{1,2} [A-Z][a-z]{2}\./.test(mx.sub)), JSON.stringify({ k: mx.k, big: mx.big, sub: mx.sub }));
+    t.check(`${tag}: the staircase marks each max they added that set the record (2), and the automatic entry below it sets none`, mx.maxes === 2 && mx.stars === 0, JSON.stringify({ m: mx.maxes, s: mx.stars }));
+    t.check(`${tag}: their max adds no bars`, mx.bars === 24, mx.bars);
+    t.check(`${tag}: a row for it in the list, in date order (not the old or the pound one)`, mx.rows === 7 && mx.mrow.length === 1, JSON.stringify(mx.mrow));
     if (!fa) {
-      t.check('maxes: the row says it is their max, its effort and what they lifted', mx.tags[0] === 'your max' && /^[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2} · Your max · Effort 9 85 kg × 3$/.test(mx.mrow[0]), JSON.stringify(mx));
+      t.check('maxes: the row says it is their max, what they lifted and how hard', /^[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2} Your max 85 kg × 3 How hard 9$/.test(mx.mrow[0]), JSON.stringify(mx.mrow));
     } else {
-      t.check('maxes, Farsi: the mark and the row are Farsi', !/[A-Za-z]/.test(mx.tags[0]) && !/Your max|Effort/.test(mx.mrow[0]), JSON.stringify(mx));
+      t.check('maxes, Farsi: the card and the row are Farsi', !/[A-Za-z]/.test(mx.card) && !/Your max|How hard/.test(mx.mrow[0]) && !/[A-Za-z]/.test(mx.mrow[0]), JSON.stringify({ card: mx.card, row: mx.mrow }));
     }
     t.check(`${tag}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
     if (!fa) {
@@ -193,11 +197,10 @@ const doorOf = nm => `(() => { const c = ${H.card(nm)}; if (!c) return null; if 
     t.check('Farsi: the door says the count and the change in Farsi', /جلسه/.test(fa.line) && !/[A-Za-z]/.test(fa.line) && !/[A-Za-z]/.test(fa.t), JSON.stringify(fa));
     await p.evaluate(`${H.card('Barbell Back Squat')}.querySelector('.lt-door').click()`);
     await p.waitForTimeout(500);
-    const fs = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'), txt = s => [...m.querySelectorAll(s)].map(e => e.textContent);
-      return { sum: (m.querySelector('.hs-sum') || {}).textContent, lbl: (m.querySelector('.hs-lbl') || {}).textContent, ticks: txt('.hs-tick'), lane: txt('.hs-lanet'), low: txt('.hs-lowt') }; });
-    const latin = a => a.some(s => /[A-Za-z]/.test(s));
-    t.check('Farsi: the sentence and the graph label are Farsi', fs.sum && !/[A-Za-z]/.test(fs.sum) && !/[A-Za-z]/.test(fs.lbl), JSON.stringify({ sum: fs.sum, lbl: fs.lbl }));
-    t.check('Farsi: every date is a Shamsi date, the lane and low day are Farsi', fs.ticks.length === 6 && !latin(fs.ticks) && !latin(fs.lane) && !latin(fs.low), JSON.stringify(fs));
+    const fs = await p.evaluate(TAB);
+    const rowsLatin = await p.evaluate(() => [...document.querySelectorAll('#hist-overlay .hs-row')].map(r => r.textContent.replace(/\s+/g, ' ').trim()).filter(t => /[A-Za-z]/.test(t)));
+    t.check('Farsi: both cards are Farsi: Your best set, What you lifted, the lanes, the legend, every date', fs.card && !/[A-Za-z]/.test(fs.card) && fs.ticks.length >= 3, JSON.stringify({ card: fs.card, ticks: fs.ticks }));
+    t.check('Farsi: every row is Farsi: the date, low day, Record, the sets, How hard', rowsLatin.length === 0, JSON.stringify(rowsLatin.slice(0, 2)));
     await p.evaluate(() => { closeHistorySheet(); openHelp(); });
     await p.waitForTimeout(500);
     const guide = await p.evaluate(() => document.querySelector('#hist-overlay .help-list').textContent);

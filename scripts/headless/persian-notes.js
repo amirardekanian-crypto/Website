@@ -19,6 +19,7 @@ const FA = 'زانوی چپ بعد از ست ۳ کمی درد داشت.';
     const { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, fonts: true, prog: H.fixture(), stub: { library: H.library() } });
     await p.evaluate(() => { openDayView('1'); document.querySelectorAll('#day1 .checklist-item').forEach(c => { if (!c.classList.contains('checked')) toggleCheckOnly(c, '1'); }); try { hideAaToast(); } catch (e) {} });
     await p.click('#confirm-1 .complete-rpe-btn[data-rpe="7"]'); await p.waitForTimeout(150);
+    await p.click('#confirm-1 .complete-note-label'); await p.waitForTimeout(150);   // the box opens from Add a note for Amir (openNoteBox)
     await p.fill('#confirm-1 .complete-note-input', note); await p.waitForTimeout(150);
     const box = await p.evaluate(() => getComputedStyle(document.querySelector('#confirm-1 .complete-note-input')).direction);
     C.check((rtl ? 'Persian' : 'English') + ' day note: the box writes ' + (rtl ? 'right to left' : 'left to right'), box === (rtl ? 'rtl' : 'ltr'), box);

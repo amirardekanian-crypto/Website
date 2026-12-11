@@ -257,7 +257,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     await p.evaluate(() => { localStorage.setItem(outboxKey(), JSON.stringify([{ day: '1', finish: 1 }])); openAccount(); }); await settle(p);
     const wt = await p.evaluate(() => { const w = document.querySelector('#hist-overlay .acct-wait'), so = document.getElementById('acct-signout'); if (!w) return null; const cs = getComputedStyle(w);
       return { text: w.textContent.slice(0, 40), colour: cs.color, bg: cs.backgroundColor, above: w.getBoundingClientRect().bottom <= so.getBoundingClientRect().top + 1 }; });
-    t.check('Account: a waiting report is said above Sign out, in ink on a calm tint (no clay)', wt && /session report is/i.test(wt.text) && wt.colour === 'rgb(23, 23, 28)' && wt.bg !== 'rgba(0, 0, 0, 0)' && wt.above, JSON.stringify(wt));
+    t.check('Account: a waiting report is said above Sign out, in ink on a calm tint (no clay)', wt && /still waiting for signal/i.test(wt.text) && wt.colour === 'rgb(23, 23, 28)' && wt.bg !== 'rgba(0, 0, 0, 0)' && wt.above, JSON.stringify(wt));
     await p.evaluate(() => { localStorage.removeItem(outboxKey()); openAccount(); closeHistorySheet(); openAccount(); }); await settle(p);
     const a = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'), sub = m.querySelector('.ac-sub'), seg = m.querySelectorAll('.acct-seg[aria-label="Theme"] button'), rows = [...m.querySelectorAll('.hrow')];
       return { eyebrow: m.querySelector('.ac-k').textContent, title: m.querySelector('.ac-name').textContent, subFont: getComputedStyle(sub).fontFamily, sub: sub.textContent,

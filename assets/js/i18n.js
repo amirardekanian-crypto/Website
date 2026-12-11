@@ -530,7 +530,13 @@
       // A phone number ("+44 7435 363461") read its groups backwards in a right-to-left line: kept left to right.
       if (/^\+\d[\d ()-]{5,}$/.test(core)) { n.data = d.replace(core, ISO_L + core + ISO_R); seen.set(n, n.data); return; }
       // Farsi that came already written (a programme's Farsi twin, "هفته ۱ تا ۵") with the app's dot after it.
-      if (!/[A-Za-z]/.test(d) && d.indexOf('·') >= 0) { var fd = faDots(core); if (fd !== core) n.data = d.replace(core, fd); seen.set(n, n.data); return; }
+      if (!/[A-Za-z]/.test(d) && d.indexOf('·') >= 0) {
+        var fd = faDots(core);
+        // Numbers joined by the app's dot and nothing else ("8 · 8 · 7", 2026-12-11): Persian digits, and the dot a Persian comma,
+        // because a dot between Persian digits reads as a zero ("۸۰۸"). Before, this path kept them Latin.
+        if (fd === core && /^[\d\s·.,–-]+$/.test(core) && !(p.closest && p.closest('[dir="auto"]'))) fd = faDigitsAll(core).replace(/\s*·\s*/g, '، ');
+        if (fd !== core) n.data = d.replace(core, fd); seen.set(n, n.data); return;
+      }
     }
     if (/[A-Za-z]/.test(d) && !skipped(p)) {
       var r = tr(d);

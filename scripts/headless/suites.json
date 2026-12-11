@@ -13,7 +13,7 @@
     "farsi":    ["farsi-words"],
     "free":     ["free-week"],
     "entry":    ["entry-screens", "signin", "new-version"],
-    "sheets":   ["sheets-notices"],
+    "sheets":   ["sheets-notices", "history-door"],
     "look":     ["look-rules"],
     "course":   ["course-parity-step5", "course-parity-step6", "course-parity-step7"]
   },
@@ -29,6 +29,7 @@
     "course-parity-step5": "the course's test day, test cards, Yo-Yo player and results, run in program.html (the course moved there 2026-12-07)",
     "course-parity-step6": "the course's lessons track in Reads, the lesson page and its blocks",
     "course-parity-step7": "the exercise library's chips and Farsi search, the About page's course rows, the VPN line",
+    "history-door": "the History tab, one page for a lift (2026-12-11): Your strength or Your best set, What you lifted (the weight line, a bar per set by its reps and effort, the record stars), the rows, their own maxes, the Farsi; and the card's Your history door",
     "look-rules": "the UI audit's four look rules on every main screen, light and dark: Barlow for words, drawn arrows, the 12 px floor, one black block (2026-12-10)"
   }
 }
