@@ -9151,6 +9151,14 @@ function wtSparkC(ser) {
     <polyline points="${pts}" fill="none" stroke="${A_C.her}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="${X(last.day).toFixed(1)}" cy="${Y(last.v).toFixed(1)}" r="4.5" fill="${A_C.her}"/></svg>`;
 }
+// The athlete's newest height (program.html's "<id>_height": [{ at, cm, measures, t }], one a day), or null. Read-only here, like the weight. Written by the
+// height sheet (under 18) and, since 2026-12-12, by Getting started's weight and height step, so every new athlete can have one.
+function heightOfC(a) {
+  const h = jparse(a && a.blob ? a.blob[a.id + '_height'] : null);
+  if (!Array.isArray(h)) return null;
+  const ok = h.filter(e => e && e.at && Number(e.cm) > 0).sort((x, y) => String(x.at).localeCompare(String(y.at)));
+  return ok.length ? Number(ok[ok.length - 1].cm) : null;
+}
 function bodyWeightBoxC(a) {
   const wt = a.wt || {}, keys = wtDaysOf(wt);
   if (!keys.length) return '';
@@ -9158,7 +9166,8 @@ function bodyWeightBoxC(a) {
   const c30 = wtChangeOf(wt, 30), c90 = wtChangeOf(wt, 90), ser = wtAvgSeriesOf(wt, 90);
   const trend = d => Math.abs(d) <= 0.5 ? 'flat' : '';
   const chips = (c30 ? aChip(`${fmtDeltaKg(c30.delta)} kg over 30 days`, '', c30.delta > 0.5 ? 'up' : c30.delta < -0.5 ? 'down' : 'minus') : aChip('not enough readings for a 30-day change', '', 'minus'))
-    + (c90 ? aChip(trend(c90.delta) ? 'flat over 90 days' : `${fmtDeltaKg(c90.delta)} kg over 90 days`, '', 'minus') : '');
+    + (c90 ? aChip(trend(c90.delta) ? 'flat over 90 days' : `${fmtDeltaKg(c90.delta)} kg over 90 days`, '', 'minus') : '')
+    + (heightOfC(a) != null ? aChip(`${round1(heightOfC(a))} cm tall`, '', 'minus') : '');
   return `<div class="a-body"><div class="a-body-h">${aIco('scale')}<span><small>Body weight</small><b>${esc(round1(kg).toFixed(1))} kg</b></span>${ser.length > 1 ? wtSparkC(ser) : ''}
       <span class="a-body-w"><small>last weighed</small><b>${esc(agoWordC(gap))}</b></span></div>
     <div class="a-chips4">${chips}</div>

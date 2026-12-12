@@ -38,7 +38,7 @@ without reaching the database.
 ## MODE=new — the intake form
 1. Gmail: find the Web3Forms **intake** submission for this athlete (name + `newer_than:180d`).
    Extract every field.
-2. The form already supplies age, sex, body weight, gym experience, goals, current pain/injury +
+2. The form already supplies age, sex, body weight, height (forms from 2026-12-12 on), gym experience, goals, current pain/injury +
    description, **past injuries/surgeries**, movements-to-avoid, days/week, session length,
    **sleep quality + hours**, **stress**, **nutrition**, **weekly life-load**, **current best
    lifts** (optional), equipment, environment. Put those in the brief, don't list them as missing.

@@ -8725,6 +8725,7 @@ S['look-a-habits-strength'] = async (b) => {
     const row = window.__DB.athlete_progress.find(p => p.athlete_id === 'ava_test'), dd = n => addDays(todayKey(), -n), wt = {};
     for (let i = 0; i < 40; i++) wt[dd(i)] = { kg: 70, t: Date.now() - i * 86400000 };
     row.data.ava_test_hab_wt = JSON.stringify(wt);
+    row.data.ava_test_height = JSON.stringify([{ at: dd(30), cm: 168, measures: [168], t: 1 }, { at: dd(2), cm: 168.5, measures: [168.5], t: 2 }]);   // 2026-12-12: the newest height shows as a chip
     row.data.ava_test_1rm = [
       { lift: 'Goblet Squat', kg: 20, w: 15, r: 5, rpe: 8, d: dd(20), t: 1 }, { lift: 'Goblet Squat', kg: 32.5, w: 25, r: 5, rpe: 8, d: dd(5), t: 2 },
       { lift: 'Dumbbell Bench Press', kg: 27.5, w: 20, r: 5, rpe: 8, d: dd(40), t: 1 }];
@@ -8777,6 +8778,7 @@ S['look-a-habits-strength'] = async (b) => {
   check(r, 'First estimates, not retested yet: Dumbbell Bench Press 27.5 kg with its test tag and a "due a retest" chip', !!first && first.head === 'First estimates, not retested yet' && first.rows.length === 1 && /^Dumbbell Bench Press 5RM 27\.5 kg due a retest$/.test(first.rows[0]), first);
   const body = await page.evaluate(() => { const x = document.querySelector('.a-str .a-body'); return x ? { t: x.innerText.replace(/\s+/g, ' ').trim(), spark: !!x.querySelector('svg.a-spark[role=img][aria-label]'), n: document.querySelectorAll('#wtdet').length, open: document.getElementById('wtdet').open, inBody: !!document.getElementById('wtdet').closest('.a-body'), chart: document.querySelector('#wtdet .chart-svg') ? document.querySelector('#wtdet .chart-svg').checkVisibility() : null } : null; });
   check(r, 'Body weight: 70.0 kg, last weighed today, the 30-day change and "flat over 90 days", a sparkline with an aria-label', !!body && /^Body weight 70\.0 kg last weighed today/.test(body.t) && /over 30 days/.test(body.t) && /flat over 90 days/.test(body.t) && body.spark, body);
+  check(r, '…and the newest height as a chip: "168.5 cm tall" (Getting started\'s weight and height step, 2026-12-12)', !!body && /168\.5 cm tall/.test(body.t) && !/168 cm tall/.test(body.t), body);
   check(r, 'ONE #wtdet in the body-weight box, shut, its chart not on screen until it is opened', !!body && body.n === 1 && !body.open && body.inBody && body.chart === false, body);
   check(r, 'the footer says the estimates are read-only, and the How this works fold is there', /Estimated one-rep maxes from their sets\. Read-only: they own the record\./.test(str || '') && (await page.locator('.a-str details#how-prs').count()) === 1, '');
 

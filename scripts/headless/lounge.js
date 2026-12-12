@@ -1738,13 +1738,15 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
   }
 
   // ── 22. Step 8 · Getting started (First Serve until 2026-12-12), one line at a time: five steps in the one suggestion slot, with the notifications step ─────
-  // 1 finish your first session · 2 join the crew · 3 add your photo · 4 add the app to your Home Screen · 5 turn on notifications (the crew moved up on 2026-12-12).
+  // 1 finish your first session · 2 join the crew · 3 add your photo · 4 add your weight and height · 5 add the app to your Home Screen · 6 turn on notifications
+  // (the crew moved up and the weight and height came in on 2026-12-12).
   // Joining opens Your photo at once, and the phone's ask waits until that sheet closes. Home's slot carries a ring ("2/5") and
   // "Next: ..." for 14 days from the first finished session (the cycle's start while there is none) and until all are done, never to a veteran, never in the demo. A tap on the
   // line does the step; a tap on the ring lists all five. THE PHONE'S BOX opens only inside the button of pushAsk()'s toast (push.md: the third moment is the athlete's own tap).
   const DAYMS = 864e5, ymd = ms => new Date(ms).toISOString().slice(0, 10);
   const newProg = (o = {}) => {
     const P = H.fixture(); P.currentCycleIndex = o.idx || 0;
+    if (o.formBody) P.athlete = Object.assign({}, P.athlete, { formBody: o.formBody });
     P.cycles.forEach((c, i) => { const s = now - (o.startAgo === undefined ? 3 : o.startAgo) * DAYMS + (i - P.currentCycleIndex) * 35 * DAYMS; c.startDate = ymd(s); c.endDate = ymd(s + 34 * DAYMS); });
     return P;
   };
@@ -1765,6 +1767,8 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     if (s.push) window.AAPush = Object.assign({}, window.AAPush, { state: () => s.push });
     if (s.answer !== undefined) { BELL.me.answer = s.answer; BELL.me.can_post = s.answer === 'yes'; }
     if (s.fv !== undefined) BELL.me.fv = s.fv;
+    if (s.body === true) { localStorage.setItem(s.id + '_hab_wt', JSON.stringify({ '2026-12-01': { kg: 70, t: 1 } })); localStorage.setItem(s.id + '_height', JSON.stringify([{ at: '2026-12-01', cm: 175, measures: [175], t: 1 }])); }
+    if (s.body === false) { localStorage.removeItem(s.id + '_hab_wt'); localStorage.removeItem(s.id + '_height'); }
     if (s.hist) localStorage.setItem(s.id + '_histcache', JSON.stringify(s.hist));
     return paintWeekSugg();
   }, Object.assign({ id: H.ID }, s));
@@ -1776,7 +1780,7 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     const a = await fsOpen();
     await homeWait(a.p);
     let s = await fsSlot(a.p);
-    C.check('a new athlete, nothing done: the slot is Getting started: a 0/5 ring, "Getting started", "Next: finish your first session"', !!s && s.ring === '0/5' && s.kick === 'Getting started' && s.line === 'Next: finish your first session' && s.p === '0%', JSON.stringify(s));
+    C.check('a new athlete, nothing done: the slot is Getting started: a 0/6 ring, "Getting started", "Next: finish your first session"', !!s && s.ring === '0/6' && s.kick === 'Getting started' && s.line === 'Next: finish your first session' && s.p === '0%', JSON.stringify(s));
     C.check('…it has the slot to itself: the crew\'s invitation, which wants it too (a crew, never opened), waits', !s.other && await a.p.evaluate(() => crewInvWanted()));
     await a.p.evaluate(() => { window.__w = weekSuggWanted; window.weekSuggWanted = () => true; return paintWeekSugg(); });
     C.check('…and so does the week\'s own suggestion: First Serve is first in the slot\'s priority', !!(await fsSlot(a.p)));
@@ -1784,30 +1788,31 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     C.check('…no page errors', !a.p.errs.length, a.p.errs.join(' | '));
     await a.p.evaluate(() => document.querySelector('#home-sugg-wrap .fs-ring').click()); await quiet(a.p, 350);
     let r = await fsRows(a.p);
-    C.check('the ring opens a sheet "Getting started" with all five, in this order, none done, each a button', r.on && r.title === 'Getting started' && r.eyebrow === 'Your first week' && r.sub === '0 of 5 done' && r.rows.map(x => x.t).join('|') === 'Finish your first session|Join the crew|Add your photo|Add the app to your Home Screen|Turn on notifications' && r.rows.every(x => !x.done && x.tag === 'BUTTON'), JSON.stringify(r));
+    C.check('the ring opens a sheet "Getting started" with all six, in this order, none done, each a button', r.on && r.title === 'Getting started' && r.eyebrow === 'Your first week' && r.sub === '0 of 6 done' && r.rows.map(x => x.t).join('|') === 'Finish your first session|Join the crew|Add your photo|Add your weight and height|Add the app to your Home Screen|Turn on notifications' && r.rows.every(x => !x.done && x.tag === 'BUTTON'), JSON.stringify(r));
     await a.p.evaluate(() => closeHistorySheet());
     await a.ctx.close();
 
     // ── what ticks each step, in order (the done-tests)
     const t = await fsOpen();
     await homeWait(t.p);
-    const seq = [['a session finished', { hist: histAgo(1) }, '1/5', 'Next: join the crew'], ['the crew joined', { answer: 'yes' }, '2/5', 'Next: add your photo'],
-      ['a photo', { fv: 1700000000 }, '3/5', 'Next: add the app to your Home Screen'], ['the app on the Home Screen', { standalone: true }, '4/5', 'Next: turn on notifications']];
+    const seq = [['a session finished', { hist: histAgo(1) }, '1/6', 'Next: join the crew'], ['the crew joined', { answer: 'yes' }, '2/6', 'Next: add your photo'],
+      ['a photo', { fv: 1700000000 }, '3/6', 'Next: add your weight and height'], ['a weight and a height', { body: true }, '4/6', 'Next: add the app to your Home Screen'],
+      ['the app on the Home Screen', { standalone: true }, '5/6', 'Next: turn on notifications']];
     for (const [what, st, ring, line] of seq) {
       await fsSet(t.p, st); s = await fsSlot(t.p);
       C.check(`${what}: the ring says ${ring} and the line "${line}"`, !!s && s.ring === ring && s.line === line, JSON.stringify(s));
     }
     await fsSet(t.p, { push: 'on' });
-    C.check('all five done: Getting started is gone and the slot goes back to the crew\'s invitation', !(await fsSlot(t.p)) && await t.p.evaluate(() => !!document.querySelector('#home-sugg-wrap [data-sugg="crew"]')));
+    C.check('all six done: Getting started is gone and the slot goes back to the crew\'s invitation', !(await fsSlot(t.p)) && await t.p.evaluate(() => !!document.querySelector('#home-sugg-wrap [data-sugg="crew"]')));
     await fsSet(t.p, { push: 'blocked', fv: null, answer: null });
     s = await fsSlot(t.p);
-    C.check('a phone that said no ("blocked") counts as done: never nagged, the line moves on to the crew (3/5 with the session and the Home Screen)', !!s && s.ring === '3/5' && s.line === 'Next: join the crew', JSON.stringify(s));
+    C.check('a phone that said no ("blocked") counts as done: never nagged, the line moves on to the crew (4/6 with the session, the weight and height, and the Home Screen)', !!s && s.ring === '4/6' && s.line === 'Next: join the crew', JSON.stringify(s));
     await t.p.evaluate(() => document.querySelector('#home-sugg-wrap .fs-ring').click()); await quiet(t.p, 300);
     r = await fsRows(t.p);
-    C.check('…in the sheet the step is ticked and says so quietly', r.rows[4].done && /Off\. You can turn it on in your phone's settings\./.test(r.rows[4].sub) && r.rows[4].tag === 'DIV', JSON.stringify(r.rows[4]));
+    C.check('…in the sheet the step is ticked and says so quietly', r.rows[5].done && /Off\. You can turn it on in your phone's settings\./.test(r.rows[5].sub) && r.rows[5].tag === 'DIV', JSON.stringify(r.rows[5]));
     await fsSet(t.p, { answer: 'yes', fv: 1700000000 });
     r = await fsRows(t.p);
-    C.check('…and an open sheet follows the steps as they tick (the crew and the photo)', r.rows.every(x => x.done) && r.sub === 'All 5 done', JSON.stringify(r));
+    C.check('…and an open sheet follows the steps as they tick (the crew and the photo)', r.rows.every(x => x.done) && r.sub === 'All 6 done', JSON.stringify(r));
     await t.ctx.close();
 
     // ── the iPhone wait: not on the Home Screen, the notifications step waits behind adding the app
@@ -1816,8 +1821,8 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     await fsSet(ip.p, { push: 'needs-install' });
     await ip.p.evaluate(() => document.querySelector('#home-sugg-wrap .fs-ring').click()); await quiet(ip.p, 300);
     r = await fsRows(ip.p);
-    C.check('an iPhone that has not been put on the Home Screen: the last step reads "Turn on notifications (after adding the app)"', r.rows[4].t === 'Turn on notifications (after adding the app)' && !r.rows[4].done, JSON.stringify(r.rows[4]));
-    await ip.p.evaluate(() => document.querySelectorAll('#hist-overlay .fs-row')[4].click()); await quiet(ip.p, 500);
+    C.check('an iPhone that has not been put on the Home Screen: the last step reads "Turn on notifications (after adding the app)"', r.rows[5].t === 'Turn on notifications (after adding the app)' && !r.rows[5].done, JSON.stringify(r.rows[5]));
+    await ip.p.evaluate(() => document.querySelectorAll('#hist-overlay .fs-row')[5].click()); await quiet(ip.p, 500);
     C.check('…a tap on it is the install offer, never the phone\'s box', await ip.p.evaluate(() => !!document.querySelector('.a2hs-toast')) && (await box(ip.p)) === 0 && !(await ip.p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible'))));
     await ip.ctx.close();
 
@@ -1839,7 +1844,11 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     await d.p.evaluate(() => closeHistorySheet());
     await fsSet(d.p, { fv: 1700000000 });
     await d.p.evaluate(() => document.querySelector('#home-sugg-wrap .fs-go').click()); await quiet(d.p, 500);
-    C.check('step 4, install: the line opens the install offer, even when it was dismissed before', await d.p.evaluate(() => !!document.querySelector('.a2hs-toast .a2hs-toast-body') && /Install app/.test(document.querySelector('.a2hs-toast').textContent)));
+    C.check('step 4, weight and height: the line opens its sheet', await d.p.evaluate(() => /Weight and height/.test(document.getElementById('hist-overlay').textContent) && !!document.getElementById('bd-kg')));
+    await d.p.evaluate(() => closeHistorySheet());
+    await fsSet(d.p, { body: true });
+    await d.p.evaluate(() => document.querySelector('#home-sugg-wrap .fs-go').click()); await quiet(d.p, 500);
+    C.check('step 5, install: the line opens the install offer, even when it was dismissed before', await d.p.evaluate(() => !!document.querySelector('.a2hs-toast .a2hs-toast-body') && /Install app/.test(document.querySelector('.a2hs-toast').textContent)));
     await d.ctx.close();
 
     // ── joining opens Your photo at once (Amir, 2026-12-12: "lets put it right after joining"); the phone's ask waits until that sheet closes
@@ -1885,7 +1894,7 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     // ── THE PHONE'S BOX: not on load, not on the line, not on the sheet, and only inside the button of the ask the athlete's own tap puts up
     const q = await fsOpen({ hist: histAgo(1), opts: { init: BOX } });
     await homeWait(q.p);
-    await fsSet(q.p, { standalone: true, answer: 'yes', fv: 1700000000 });
+    await fsSet(q.p, { standalone: true, answer: 'yes', fv: 1700000000, body: true });
     const b0 = await box(q.p), shown0 = await fsSlot(q.p);
     C.check('the page loaded and Getting started\'s line is on Home: the phone\'s box was never opened', !!shown0 && shown0.line === 'Next: turn on notifications' && b0 === 0, String(b0));
     await q.p.evaluate(() => document.querySelector('#home-sugg-wrap .fs-ring').click()); await quiet(q.p, 300);
@@ -1908,7 +1917,7 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     const q2 = await fsOpen({ hist: histAgo(1), opts: { init: BOX } });
     await homeWait(q2.p);
     await q2.p.evaluate(() => document.querySelector('#home-sugg-wrap .fs-ring').click()); await quiet(q2.p, 300);
-    await q2.p.evaluate(() => document.querySelectorAll('#hist-overlay .fs-row')[4].click()); await quiet(q2.p, 500);
+    await q2.p.evaluate(() => document.querySelectorAll('#hist-overlay .fs-row')[5].click()); await quiet(q2.p, 500);
     tt = await toast(q2.p);
     C.check('the sheet\'s "Turn on notifications" row is the same ask: its button, the box shut until it is tapped', !!tt && tt.action === 'Turn them on' && (await box(q2.p)) === 0 && !(await q2.p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible'))), JSON.stringify(tt));
     await q2.ctx.close();
@@ -2018,28 +2027,28 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     const u13 = await fsOpen({ b: { me: { answer: null, can_post: false, under13: true } } });
     await homeWait(u13.p);
     s = await fsSlot(u13.p);
-    C.check('an athlete under 13 has no crew and no photo to do: 0/3, and the line says the session', !!s && s.ring === '0/3', JSON.stringify(s));
+    C.check('an athlete under 13 has no crew and no photo to do: 0/4, and the line says the session', !!s && s.ring === '0/4', JSON.stringify(s));
     await u13.ctx.close();
     const no = await fsOpen({ b: { me: { answer: 'no', can_post: false } } });
     await homeWait(no.p);
     s = await fsSlot(no.p);
-    C.check('someone who answered no to the crew is not asked again: 0/3, no join and no photo', !!s && s.ring === '0/3', JSON.stringify(s));
+    C.check('someone who answered no to the crew is not asked again: 0/4, no join and no photo', !!s && s.ring === '0/4', JSON.stringify(s));
     await no.ctx.close();
     const np = await fsOpen({ b: { noPages: true, me: { answer: null, can_post: false } } });
     await homeWait(np.p);
     s = await fsSlot(np.p);
-    C.check('a server with a crew but no Lounge (no faces): no photo step, 0/4', !!s && s.ring === '0/4', JSON.stringify(s));
+    C.check('a server with a crew but no Lounge (no faces): no photo step, 0/5', !!s && s.ring === '0/5', JSON.stringify(s));
     await np.ctx.close();
     const nb = await fsOpen({ bell: null });
     await homeWait(nb.p);
     s = await fsSlot(nb.p);
-    C.check('no crew at all (the server never answers the Bell): only what can be done, 0/3', !!s && s.ring === '0/3', JSON.stringify(s));
+    C.check('no crew at all (the server never answers the Bell): only what can be done, 0/4', !!s && s.ring === '0/4', JSON.stringify(s));
     await nb.ctx.close();
     const un = await fsOpen();
     await homeWait(un.p);
     await fsSet(un.p, { push: 'unsupported' });
     s = await fsSlot(un.p);
-    C.check('a browser that cannot take notifications has no notifications step: 0/4', !!s && s.ring === '0/4' && s.line === 'Next: finish your first session', JSON.stringify(s));
+    C.check('a browser that cannot take notifications has no notifications step: 0/5', !!s && s.ring === '0/5' && s.line === 'Next: finish your first session', JSON.stringify(s));
     await un.ctx.close();
     // the line waits for the crew to answer once, so the steps do not change under it
     const sl = await fsOpen({ bell: null, stub: { stall: { get_bell: true, get_bell_if_new: true } } });
@@ -2047,11 +2056,43 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     C.check('while the crew has not answered the line is not drawn yet (no 3/3 that turns into 5)', !(await fsSlot(sl.p)));
     await sl.ctx.close();
 
+    // ── Add your weight and height (2026-12-12): the form's numbers filled in and stored on the form's date; a changed one on today's; nothing typed, nothing saved
+    const formOn = ymd(now - 5 * DAYMS), todayY = await (async () => ymd(now))();
+    const bf = await fsOpen({ hist: histAgo(1), prog: { formBody: { kg: 78, cm: 180, on: formOn } } });
+    await homeWait(bf.p);
+    await bf.p.evaluate(() => firstServeDo('body')); await quiet(bf.p, 400);
+    let bs = await bf.p.evaluate(() => ({ kg: document.getElementById('bd-kg').value, cm: document.getElementById('bd-cm').value, say: document.getElementById('bd-say').textContent, later: !!document.getElementById('bd-later'), note: /Only you and Amir/.test(document.getElementById('hist-overlay').textContent) }));
+    C.check('a programme with the form\'s numbers: the sheet opens on 78 kg and 180 cm, says they are from the form and when, with Not now and who sees them', bs.kg === '78' && bs.cm === '180' && /^From your form on \d+ \w+\. Change a number/.test(bs.say) && bs.later && bs.note, JSON.stringify(bs));
+    await bf.p.evaluate(() => document.getElementById('bd-save').click()); await quiet(bf.p, 400);
+    bs = await bf.p.evaluate(id => ({ wt: JSON.parse(localStorage.getItem(id + '_hab_wt') || '{}'), ht: JSON.parse(localStorage.getItem(id + '_height') || '[]'), open: document.getElementById('hist-overlay').classList.contains('visible'), done: bodyStepDone(), t: (document.querySelector('#aaToast .aa-toast-t') || {}).textContent }), H.ID);
+    C.check('Save as given: the weight is a reading ON THE FORM\'S DAY and the height too; the sheet closes and the step is done', bs.wt[formOn] && bs.wt[formOn].kg === 78 && bs.wt[formOn].t > 0 && Object.keys(bs.wt).length === 1 && bs.ht.length === 1 && bs.ht[0].at === formOn && bs.ht[0].cm === 180 && !bs.open && bs.done && bs.t === 'Saved. Thank you.', JSON.stringify(bs));
+    C.check('…and Getting started moves past it', (await fsSlot(bf.p)).line !== 'Next: add your weight and height');
+    await fsSet(bf.p, { body: false });
+    await bf.p.evaluate(() => firstServeDo('body')); await quiet(bf.p, 400);
+    await bf.p.evaluate(() => { const i = document.getElementById('bd-kg'); i.value = '80.4'; i.dispatchEvent(new Event('input')); document.getElementById('bd-save').click(); }); await quiet(bf.p, 400);
+    bs = await bf.p.evaluate(id => ({ wt: JSON.parse(localStorage.getItem(id + '_hab_wt') || '{}'), ht: JSON.parse(localStorage.getItem(id + '_height') || '[]') }), H.ID);
+    C.check('a weight changed from the form\'s: today\'s reading, 80.4; the height left as given keeps the form\'s day', bs.wt[todayY] && bs.wt[todayY].kg === 80.4 && !bs.wt[formOn] && bs.ht.length === 1 && bs.ht[0].at === formOn, JSON.stringify(bs));
+    C.check('…no page errors', !bf.p.errs.length, bf.p.errs.join(' | '));
+    await bf.ctx.close();
+    const bn = await fsOpen({ hist: histAgo(1) });
+    await homeWait(bn.p);
+    await bn.p.evaluate(() => document.querySelector('#home-sugg-wrap .fs-ring').click()); await quiet(bn.p, 300);
+    await bn.p.evaluate(() => document.querySelectorAll('#hist-overlay .fs-row')[3].click()); await quiet(bn.p, 400);
+    bs = await bn.p.evaluate(() => ({ kg: document.getElementById('bd-kg').value, cm: document.getElementById('bd-cm').value, say: document.getElementById('bd-say').textContent, back: !!document.querySelector('#hist-overlay .sheet-back') }));
+    C.check('no form numbers: empty boxes, today\'s date named, and from the list it comes ‹ Back to it', bs.kg === '' && bs.cm === '' && /today’s date/.test(bs.say) && bs.back, JSON.stringify(bs));
+    await bn.p.evaluate(() => { const i = document.getElementById('bd-cm'); i.value = '18'; document.getElementById('bd-save').click(); }); await quiet(bn.p, 300);
+    bs = await bn.p.evaluate(id => ({ err: document.getElementById('bd-err').textContent, open: document.getElementById('hist-overlay').classList.contains('visible'), ht: localStorage.getItem(id + '_height') }), H.ID);
+    C.check('a height that cannot be right (18 cm): it says so, stays open and saves nothing', /Check the numbers/.test(bs.err) && bs.open && !bs.ht, JSON.stringify(bs));
+    await bn.p.evaluate(() => document.getElementById('bd-later').click()); await quiet(bn.p, 300);
+    bs = await bn.p.evaluate(id => ({ open: document.getElementById('hist-overlay').classList.contains('visible'), wt: localStorage.getItem(id + '_hab_wt'), ht: localStorage.getItem(id + '_height'), done: bodyStepDone() }), H.ID);
+    C.check('Not now: closed, nothing saved, the step still to do', !bs.open && !bs.wt && !bs.ht && !bs.done, JSON.stringify(bs));
+    await bn.ctx.close();
+
     // ── the guide names it while it is on Home
     const gd = await fsOpen();
     await homeWait(gd.p);
     const guide = await gd.p.evaluate(() => buildAppGuideCards());
-    C.check('the guide has a card Getting started while the line is on Home: the five steps in order, "Next: …", the ring, and that the phone is asked only on its button, in plain words', /Getting started: your first week/.test(guide) && /a Getting started line/.test(guide) && /finish your first session, join the crew, add your photo, add the app to your Home Screen and turn on notifications/.test(guide) && /Next: join the crew/.test(guide) && /2\/5/.test(guide) && /only when you tap its button/.test(guide)
+    C.check('the guide has a card Getting started while the line is on Home: the five steps in order, "Next: …", the ring, and that the phone is asked only on its button, in plain words', /Getting started: your first week/.test(guide) && /a Getting started line/.test(guide) && /finish your first session, join the crew, add your photo, add your weight and height, add the app to your Home Screen and turn on notifications/.test(guide) && /Next: join the crew/.test(guide) && /2\/6/.test(guide) && /only when you tap its button/.test(guide)
       && !/[—;]/.test((guide.match(/a Getting started line[\s\S]*?<\/p><p>[\s\S]*?<\/p>/) || [''])[0]), '');
     await gd.ctx.close();
 
@@ -2083,8 +2124,11 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     }
     // Getting started in Farsi, and Your photo straight after joining (2026-12-12), English and Farsi
     for (const fa of [false, true]) {
-      const lang = fa ? 'fa' : 'en', x = await fsOpen({ hist: histAgo(1), opts: { init: BOX + ` localStorage.setItem('aa_lang', '${lang}');` } });
+      const lang = fa ? 'fa' : 'en', x = await fsOpen({ hist: histAgo(1), prog: { formBody: { kg: 78, cm: 180, on: ymd(now - 5 * DAYMS) } }, opts: { init: BOX + ` localStorage.setItem('aa_lang', '${lang}');` } });
       await homeWait(x.p);
+      await x.p.evaluate(() => firstServeDo('body')); await quiet(x.p, 600);
+      await x.p.screenshot({ path: path.join(out, 'weight-height-' + lang + '-390.png') });
+      await x.p.evaluate(() => closeHistorySheet()); await quiet(x.p, 300);
       await x.p.evaluate(() => { const e = document.getElementById('home-sugg-wrap'); e.scrollIntoView({ block: 'center' }); });
       await quiet(x.p, 300);
       await x.p.screenshot({ path: path.join(out, 'getting-started-line-' + lang + '-390.png') });

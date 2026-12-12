@@ -1067,20 +1067,27 @@
   <details class="fsection opt-group" id="optGroup">
     <summary><span class="opt-title">Optional: speeds up our call</span><span class="opt-sub">About 15 quick questions. Skip any you like. I will ask on our call.</span></summary>
 
+    <div class="f-field">
+      <label for="sex">Biological Sex</label>
+      <select id="sex" name="Biological Sex">
+        <option value="" disabled selected>Select</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+      </select>
+    </div>
+    <!-- Weight and height (Amir, 2026-12-12): /athlete-intake carries both into the programme (athlete.formBody), and the app's Getting started fills them in from there. -->
     <div class="row-2">
-      <div class="f-field">
-        <label for="sex">Biological Sex</label>
-        <select id="sex" name="Biological Sex">
-          <option value="" disabled selected>Select</option>
-          <option value="Male">Male</option>
-          <option value="Female">Female</option>
-        </select>
-      </div>
       <div class="f-field">
         <label for="weight">Body Weight
           <span class="hint">kg or lbs</span>
         </label>
-        <input type="text" id="weight" name="Body Weight" placeholder="e.g. 78 kg">
+        <input type="text" id="weight" name="Body Weight" inputmode="decimal" placeholder="e.g. 78 kg">
+      </div>
+      <div class="f-field">
+        <label for="height">Height
+          <span class="hint">cm or ft/in</span>
+        </label>
+        <input type="text" id="height" name="Height" placeholder="e.g. 180 cm">
       </div>
     </div>
 

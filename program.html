@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=133"></script>
+<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=134"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -15879,7 +15879,7 @@ const APP_GUIDE = [
   { icon: 'book', key: 'course', title: 'Your course', when: () => courseEdition(),   // course move, step 4: only the course edition has a start page
     body: `<p>Your course has a start page: what it is, the safety questions, who it is for and how to use it.</p><p>You can open it from Your course in your settings, from the button below, or from If something feels wrong at the top of every session.</p><p><button type="button" class="cs-link" onclick="event.stopPropagation(); openStartPage()">Open the start page</button></p>` },
   { icon: 'sun', key: 'serve', title: 'Getting started: your first week', when: () => firstServeWanted(),
-    body: `<p>While you are new, a Getting started line sits on Home, under the days. It has five steps: finish your first session, join the crew, add your photo, add the app to your Home Screen and turn on notifications. It shows you one at a time, like Next: join the crew. Tap the line and the app takes you there. Tap the small ring, like 2/5, to see all five.</p><p>Turn on notifications asks your phone once, and only when you tap its button. You can say no. It goes when you have done them all, or two weeks after your first session.</p>` },
+    body: `<p>While you are new, a Getting started line sits on Home, under the days. It has six steps: finish your first session, join the crew, add your photo, add your weight and height, add the app to your Home Screen and turn on notifications. It shows you one at a time, like Next: join the crew. Tap the line and the app takes you there. Tap the small ring, like 2/6, to see all six.</p><p>Turn on notifications asks your phone once, and only when you tap its button. You can say no. It goes when you have done them all, or two weeks after your first session.</p>` },
   { icon: 'cycle', title: 'How your programme is structured',
     body: `<p>Your whole plan is built in layers, each with a purpose:</p><ul><li><strong>Cycles</strong>: blocks of about 5 weeks, each with one clear goal that builds on the last (foundation → strength → power…). Your plan <em>will</em> change every few weeks. That's by design, not a glitch. When a week works differently, like a week for finding your weights, a test week or a lighter back-off week, my note for that week opens <strong>This Week</strong> on Home and tells you exactly what changes. When the last week is over, Home says so with a <strong>Cycle complete</strong> row, and your cycle card on <strong>Progress</strong> reads <strong>Cycle complete</strong> too. There's no new week to train until the next cycle starts. Ready for it? Message me from the button on Home and we'll start it. Want to keep moving meanwhile? <strong>Repeat a session</strong> opens the cycle's days.</li><li><strong>Days</strong>: each cycle has a few training days (Day 1, Day 2, Day 3…), each with its own focus.</li><li><strong>Blocks</strong>: the parts of a day, like warm-up, strength and power, in order.</li><li><strong>Exercises</strong>: each carries its sets, reps, tempo and target effort, and <strong>How to do it</strong>: plain steps, coaching cues, and a demo video when there is one.</li></ul><p>The <strong>Why this cycle matters</strong> note on <strong>Progress</strong>, in the Game Plan (your current cycle opens by itself, tap any other to open it), explains what we're chasing right now. The card shows my first line. Tap <strong>Why this cycle matters</strong> for the rest of the note and <strong>Expected outcomes</strong> for what we're aiming to hit.</p>` },
   { icon: 'rpe', key: 'rpe', title: 'Effort and tempo',
@@ -23993,6 +23993,61 @@ function openHeightSheet() {
   if (last) ins[0].setAttribute('placeholder', testFmt('cm', last.cm));
 }
 
+// ── GETTING STARTED: YOUR WEIGHT AND HEIGHT (Amir, 2026-12-12: "can we ask for their weight and height so we can use it for later? it can be linked to their
+// form in the app, if we have it there, its filled, if not, it can be filled", and "if its a weight, it can be added with its date as their weight record") ──
+// One sheet, two boxes, opened from Getting started's step. Each box opens on what the app already has (the newest reading, the newest height), else the
+// intake form's number (athlete.formBody, written by /athlete-intake; SCHEMA.md). Save stores a number left as the form gave it ON THE FORM'S DATE, and a number
+// typed or changed on today's: the weight as a reading in <id>_hab_wt through saveWeight() (its one writer: a fresh t, never a removed key), the height in
+// <id>_height as the height sheet does (one entry a day). An empty box saves nothing, and Not now leaves the step for later. Never scored, never the crew's.
+function bodyForm() {
+  const f = DATA && DATA.athlete && DATA.athlete.formBody;
+  if (!f || typeof f !== 'object') return null;
+  const kg = Number(f.kg), cm = Number(f.cm), on = String(f.on || '');
+  return { kg: kg >= 25 && kg <= 250 ? kg : null, cm: cm >= 90 && cm <= 250 ? cm : null,
+    on: /^\d{4}-\d{2}-\d{2}$/.test(on) && on <= ymdLocal(new Date()) ? on : null };   // a date to come is not a reading's day
+}
+function bodyStepDone() { return bodyWeightSeries().length > 0 && heightLoad().length > 0; }
+function openBodySheet() {
+  const f = bodyForm() || { kg: null, cm: null, on: null }, ws = bodyWeightSeries(), hs = heightLoad();
+  const wHave = ws.length ? ws[ws.length - 1].kg : null, hHave = hs.length ? hs[hs.length - 1].cm : null;
+  const wFrom = wHave == null && f.kg != null, hFrom = hHave == null && f.cm != null;   // a box filled from the form
+  const wv = wHave != null ? wHave : f.kg, hv = hHave != null ? hHave : f.cm;
+  const say = wFrom || hFrom
+    ? (f.on ? 'From your form on ' + fmtCeilDate(f.on) + '. Change a number if it is different now.' : 'From your form. Change a number if it is different now.')
+    : 'Your weight goes into your body weight record, with today’s date.';
+  const box = (id, lbl, v, unit) => `<label class="cs-lbl" for="${id}">${lbl}</label><input type="text" class="cs-in bd-in" id="${id}" inputmode="decimal" autocomplete="off" maxlength="6" value="${v != null ? esc(testFmt(unit, v)) : ''}" placeholder="${unit}">`;
+  const m = _csShow(_csHero('Getting started', 'Weight and height', '')
+    + `<section class="ax-band cs-band"><p class="cs-p" id="bd-say">${esc(say)}</p>`
+    + box('bd-kg', 'Weight, in kg', wv, 'kg') + box('bd-cm', 'Height, in cm', hv, 'cm')
+    + '<p class="cr-err" id="bd-err" role="status"></p>'
+    + '<button type="button" class="cs-btn cs-ok" id="bd-save">Save</button>'
+    + '<button type="button" class="cs-link bd-later" id="bd-later">Not now</button>'
+    + '<p class="cs-note">Only you and Amir see these. Never the crew, and never scored.</p></section>');
+  if (!m) return;
+  const kin = m.querySelector('#bd-kg'), cin = m.querySelector('#bd-cm'), err = m.querySelector('#bd-err');
+  [kin, cin].forEach(i => i.addEventListener('input', () => { const t = testFold(i.value); if (t !== i.value) i.value = t; err.textContent = ''; }));
+  m.querySelector('#bd-later').addEventListener('click', () => closeHistorySheet());
+  m.querySelector('#bd-save').addEventListener('click', () => {
+    const kt = kin.value.trim(), ct = cin.value.trim();
+    const kg = kt ? parseLoggedKg(kt) : null, cm = ct ? testNum(ct) : null;
+    if ((kt && !(kg >= 25 && kg <= 250)) || (ct && !(cm >= 90 && cm <= 250))) { err.textContent = 'Check the numbers: weight in kg, height in cm.'; return; }
+    if (!kt && !ct) { closeHistorySheet(); return; }
+    const today = ymdLocal(new Date()), same = (a, b) => a != null && b != null && Math.abs(a - b) < 0.05;
+    if (kg != null && !same(kg, wHave)) saveWeight(wFrom && same(kg, f.kg) && f.on ? f.on : today, Math.round(kg * 10) / 10);
+    if (cm != null && !same(cm, hHave)) {
+      const at = hFrom && same(cm, f.cm) && f.on ? f.on : today, v = Math.round(cm * 10) / 10;
+      const all = heightLoad().filter(e => e.at !== at);
+      all.push({ at, cm: v, measures: [v], t: Date.now() });
+      heightSave(all);
+    }
+    closeHistorySheet();
+    try { paintWeightRow(); } catch (e) {}
+    paintWeekSugg();   // Getting started's step ticks
+    aaToast('Saved. Thank you.', { kicker: 'Your body' });
+  });
+}
+window.openBodySheet = openBodySheet;
+
 // ── THE CEILING'S BODY-WEIGHT LINE (TEST-05): "× body weight", the estimate over the latest body weight, in the course edition only ──
 function ceilingBwHTML(est, u) {
   if (est == null) return '';
@@ -27218,7 +27273,7 @@ function crewInvHTML() {
 // ── Step 8 · Getting started (First Serve until 2026-12-12), one line at a time (Amir: "go with your picks": 8, B One Line at a Time, and "can we add turn on notification for the app as well?") ──
 // Renamed 2026-12-12 (Amir: "change the first serve to something that everyone understand, even not tennis players"); the code keeps its fs / firstServe names.
 // Since the same day the crew comes second (Amir wants a new member's photo early): finish your first session, join the crew, add your photo, add the app to your
-// Home Screen, turn on notifications. Until then it was session, Home Screen, notifications, crew, photo. Home shows ONE line at a time, in the one suggestion slot, FIRST in its priority while the athlete is new (14 days from their first
+// Home Screen, turn on notifications; later that day Add your weight and height after the photo (openBodySheet()). Until then it was session, Home Screen, notifications, crew, photo. Home shows ONE line at a time, in the one suggestion slot, FIRST in its priority while the athlete is new (14 days from their first
 // finished session, or from the cycle's start while there is none) and until every step is done: a 32 px ring ("2/5", a tap opens all five) and "Next: add the app
 // to your Home Screen". Then the slot goes back to the crew's invitation and the Library's picks. A tap on the line does the step with what the app already has:
 // the install offer, the one ask with its button (pushAsk()), the crew's question, the photo sheet. The line never asks the phone anything: the phone's box opens only
@@ -27252,6 +27307,7 @@ function fsSteps() {
     steps.push({ id: 'join', label: 'Join the crew', line: 'join the crew', done: me.answer === 'yes' });
     if (crewPagesOn()) steps.push({ id: 'photo', label: 'Add your photo', line: 'add your photo', done: me.fv != null });
   }
+  steps.push({ id: 'body', label: 'Add your weight and height', line: 'add your weight and height', done: bodyStepDone() });   // 2026-12-12: openBodySheet()
   steps.push({ id: 'install', label: 'Add the app to your Home Screen', line: 'add the app to your Home Screen', done: _isStandalone() });
   if (pushReady()) {
     const wait = st === 'needs-install';
@@ -27298,6 +27354,7 @@ function firstServeSheetOpen() { const ov = document.getElementById('hist-overla
 // A step, done with what the app already has. The sheet (if it is open) gives way, except for the photo, whose sheet comes ‹ Back to it.
 function firstServeDo(id) {
   if (id === 'photo') { openFacePhoto(); return; }
+  if (id === 'body') { openBodySheet(); return; }   // its sheet comes ‹ Back to the list too
   if (firstServeSheetOpen()) closeHistorySheet();
   if (id === 'session') { const d = suggestedDayId(); if (d) openDayView(d); return; }
   if (id === 'install' || (id === 'push' && window.AAPush && AAPush.state() === 'needs-install')) {
@@ -36213,6 +36270,7 @@ function wrapSheetOpeners() {
   openLockedSheet = sheetWrap(openLockedSheet); window.openLockedSheet = openLockedSheet;   // the course demo's one lock sheet (step 8a): ‹ Back to the page it was opened from
   openTestsPage = sheetWrap(openTestsPage); window.openTestsPage = openTestsPage; openResultsPage = sheetWrap(openResultsPage); window.openResultsPage = openResultsPage;   // the handbook's pages (step 5b)
   openTestGuide = sheetWrap(openTestGuide); window.openTestGuide = openTestGuide; openHeightSheet = sheetWrap(openHeightSheet); window.openHeightSheet = openHeightSheet;
+  openBodySheet = sheetWrap(openBodySheet); window.openBodySheet = openBodySheet;   // Getting started's weight and height: ‹ Back to its list
   openGuaranteeSheet = sheetWrap(openGuaranteeSheet); window.openGuaranteeSheet = openGuaranteeSheet; openPauseSheet = sheetWrap(openPauseSheet); window.openPauseSheet = openPauseSheet;   // the 85% sheet and Pause (step 9)
   openStartPage = sheetWrap(openStartPage); window.openStartPage = openStartPage;   // the course's start page: ‹ Back works from Settings and the guide
   openWeekSheet = sheetWrap(openWeekSheet); window.openWeekSheet = openWeekSheet;   // a week's sheet (weekly programmes): ‹ Back works when a page is behind it

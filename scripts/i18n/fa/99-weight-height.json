@@ -1,0 +1,21 @@
+{
+  "area": "2026-12-12: Getting started's Add your weight and height step and its sheet (Amir: \"can we ask for their weight and height so we can use it for later? it can be linked to their form in the app\"). Informal تو, written fresh (COM-18). Drafts until Amir has read them.",
+  "exact": {
+    "Add your weight and height": "وزن و قدت رو بنویس",
+    "Next: add your weight and height": "بعدی: وزن و قدت رو بنویس",
+    "Weight and height": "وزن و قد",
+    "Weight, in kg": "وزن، به کیلو",
+    "Height, in cm": "قد، به سانت",
+    "From your form. Change a number if it is different now.": "اینا از فرمته. اگه الان فرق کرده، عددش رو عوض کن.",
+    "Your weight goes into your body weight record, with today’s date.": "وزنت با تاریخ امروز تو سابقهٔ وزنت ثبت می‌شه.",
+    "Check the numbers: weight in kg, height in cm.": "عددها رو یه نگاه بنداز: وزن به کیلو، قد به سانت.",
+    "Only you and Amir see these. Never the crew, and never scored.": "اینا رو فقط خودت و امیر می‌بینید. تیم هیچ‌وقت نمی‌بینه، امتیازی هم نداره.",
+    "Saved. Thank you.": "ثبت شد. مرسی."
+  },
+  "patterns": [
+    [
+      "From your form on (\\d+ \\w+)\\. Change a number if it is different now\\.",
+      "اینا از فرمته، {d1}. اگه الان فرق کرده، عددش رو عوض کن."
+    ]
+  ]
+}

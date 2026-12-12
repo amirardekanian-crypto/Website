@@ -241,8 +241,9 @@ Ten pictures and eight pictures cover everyone; the full set is `IMAGES.md` §0.
 
 **NEW — create the file:**
 - Full skeleton, `currentCycleIndex: 0`, `cycles[]` exactly as the row holds them (the roadmap
-  was saved there when it locked, PRC-3), and the `athlete` block (`id`, `firstName`, `lastName`,
-  `boardName`) exactly as /athlete-intake registered it. **No key** — that mechanism is retired;
+  was saved there when it locked, PRC-3), and the `athlete` block exactly as /athlete-intake registered it on the row,
+  EVERY key it holds (`id`, `firstName`, `lastName`, `boardName`, and `lang`, `sex`, `name_fa`, `formBody` when there):
+  copy it from `ctx.row.athlete`, never retype it, or the app loses the athlete's language and the form's weight and height. **No key** — that mechanism is retired;
   see /athlete-intake Step 3.
 - Confirm instead that the athlete already has a `public.programs` row (intake creates
   it, and it is what puts them on the roster). Publishing then updates that row rather

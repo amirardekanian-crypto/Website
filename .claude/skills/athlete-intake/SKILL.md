@@ -37,7 +37,7 @@ designs nothing.
   first intake done this way spent 5 calls finding tables, columns and a form Amir had pasted.)*
 
 ## Step 2 — Fill the gaps (ask Amir; never invent)
-The **Web3Forms intake form already captures most of this** — age, sex, body weight,
+The **Web3Forms intake form already captures most of this** — age, sex, body weight, height (from 2026-12-12),
 gym experience (training age), goals, current pain/injury + description (stage & severity),
 **past injuries/surgeries**, movements-to-avoid, days/week, session length, **sleep quality
 + hours**, **stress**, **nutrition**, **weekly life-load**, **current best lifts** (optional),
@@ -93,6 +93,7 @@ Grouped into one round of questions, the genuine gaps to close:
         'id','<id>', 'firstName','<First>', 'lastName','<Last>', 'boardName','<First Last>',
         'lang','<en|fa>',
         'sex','<female|male>',
+        'formBody', jsonb_build_object('kg',<78>, 'cm',<180>, 'on','<YYYY-MM-DD of the form>'),
         'name_fa', jsonb_build_object('first','<نام>', 'last','<نام خانوادگی>')),
       'sport',   jsonb_build_object('badge','🎾 Tennis Performance')   -- optional
     ),
@@ -106,6 +107,13 @@ Grouped into one round of questions, the genuine gaps to close:
   the brief. Never put a name in `scripts/i18n/` (that file is public).
   **`sex` is `female` or `male`, from the form** (Amir, 2026-12-11): the app shows a woman's version of a cycle picture to
   an athlete marked `female` (SCHEMA.md → `athlete.sex`). Leave it out only when the form does not say.
+  **`formBody` is the form's Body Weight and Height, as numbers, with the form's date** (Amir, 2026-12-12: *"if we have it there,
+  its filled, if not, it can be filled"*). `kg` in kilograms (pounds × 0.4536, one decimal), `cm` in centimetres (ft/in → cm, whole
+  number), `on` the day the form was sent (the intake row's `created_at`, or the email's date). The app's Getting started step
+  *Add your weight and height* opens with these filled in; the athlete taps Save and the weight becomes their first reading on
+  that date (SCHEMA.md → `athlete.formBody`). Leave out a number the form does not give, and leave out `formBody` when it gives
+  neither. Never guess one, and never write `<id>_hab_wt` or `<id>_height` yourself: the app owns those keys and writes them only on
+  the athlete's tap.
   **`lang` is the athlete's language** (Amir, 2026-11-20: *"let the client pick their language"*): the
   app's language, the language their notifications go out in, and the language of the WhatsApp handoff
   message (COM-2); the programme's own words are written in both languages for everyone (COM-1). The intake form now asks it as **"App Language"** (`English` or `Farsi`, required,

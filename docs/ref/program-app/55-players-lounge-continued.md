@@ -60,6 +60,19 @@ no *Your photo is saved.* then, since the ask's toast follows. Not for under 13,
 Settings' *In the crew* switch (`crewAnswer(ans, btn, { photo: false })`, which redraws its own page). `lounge.js` section 22 checks the name, the order, the join sheet,
 Not now then the ask, a member with a face, and the Settings switch.
 
+**Add your weight and height (2026-12-12, later the same day).** Amir: *"can we ask for their weight and height so we can use it for later? it can be linked to
+their form in the app, if we have it there, its filled, if not, it can be filled"*, and *"if its a weight, it can be added with its date as their weight record"*. A
+sixth step after the photo, for everyone (not tied to the crew): *Add your weight and height*, done when the phone has a body-weight reading AND a height
+(`bodyStepDone()`). A tap opens `openBodySheet()` (a page in the sheet, ‹ Back to the list when opened from it): two boxes, *Weight, in kg* and *Height, in cm*,
+each filled with what the app already has, else the intake form's number (`athlete.formBody`, `{ kg, cm, on }`, written by /athlete-intake from the form's new
+Height field and its Body Weight; SCHEMA.md). The line says *From your form on 7 Dec.* when a box came from the form, else that the weight goes in with today's
+date. **Save** stores a number left as the form gave it on the FORM'S date and a typed or changed one on today's: the weight through `saveWeight()` (the one writer
+of `<id>_hab_wt`), the height as one entry in `<id>_height` (`measures` is that one number). A number outside 25 to 250 kg or 90 to 250 cm says *Check the numbers*
+and saves nothing; empty boxes save nothing; **Not now** closes. *Only you and Amir see these. Never the crew, and never scored.* coach.html's Body weight box gains a
+chip with the newest height (`heightOfC()`). Farsi: `scripts/i18n/fa/99-weight-height.json`. `lounge.js` section 22 checks the six steps, the form's numbers
+stored on the form's day, a changed weight on today's, empty boxes, a wrong height and Not now; section 23 takes the sheet in English and Farsi; coach run.js
+`look-a-habits-strength` checks the chip.
+
 **The window and who never sees it.** 14 days from the first finished session (the earliest day in the phone's history copy, or in a day's finish stamp), or from `cycles[0].startDate` while there is no session yet.
 Never to a veteran: a second cycle or later (`currentCycleIndex > 0`), or `onbVeteran()` with a first session older than 14 days or one the phone cannot date. Never in the demo or the coach's preview. The line waits until
 the crew has answered once (`_bellTried`, from the phone's copy or the server; a new phone asks at once instead of at 2.5 seconds), so the steps do not change under it, and it is drawn again when the page has loaded (push.js is deferred).
