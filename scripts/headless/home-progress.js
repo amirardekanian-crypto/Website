@@ -244,7 +244,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     await H.until(fresh.p, () => document.querySelectorAll('.today-card .hm-tile.hb-wrap').length === 5);
     const after = await fresh.p.evaluate(card);
     t.check('Start tracking: the card is the five habits as tiles, and the state',
-      after.head === '' && after.tiles.length === 5 && after.verdict === '0 of 5' && after.gone, JSON.stringify(after));
+      after.head === '' && after.tiles.length === 5 && after.verdict === '0/100' && after.gone, JSON.stringify(after));
     t.check('Start tracking: the ring has a segment per habit, none of them filled',
       after.segs === 5 && after.on === 0 && /^0 of 5 done today/.test(after.ringSay), JSON.stringify([after.segs, after.on, after.ringSay]));
     t.check('the config it wrote is AA Proof\'s own key, so no history moves',
@@ -312,7 +312,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const today = Object.keys(state.log)[0];
     t.check('+ and the number row both land in <id>_hab_log, on today, and the card follows',
       state.log[today] && state.log[today].water === 1 && state.log[today].sleep === 7.5
-      && state.marks === 'false,false,true,false,false' && state.verdict === '1 of 5' && state.on === 1, JSON.stringify(state));
+      && state.marks === 'false,false,true,false,false' && /^\d+\/100$/.test(state.verdict) && parseInt(state.verdict) > 0 && parseInt(state.verdict) < 80 && state.on === 1, JSON.stringify(state));
 
     // The line's three words: what is left asks for something; the other two are the good news.
     // Four of five leaves WATER short, not the session: from 2026-12-08 a perfect day is every habit but the session (stage151,
@@ -326,7 +326,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const perfect = await p.evaluate(card);
     // ⚠️ THE HEADLINE AND THE RING COUNT THE SAME THING (2026-10-20): the headline is the habits done of the habits on the roster.
     t.check('the state: four of five reads "Today counts", all five reads "Perfect day"',
-      on.said === 'Today counts' && on.verdict === '4 of 5' && perfect.said === 'Perfect day' && perfect.verdict === '5 of 5', JSON.stringify([on.said, on.verdict, perfect.said, perfect.verdict]));
+      on.said === 'Today counts' && parseInt(on.verdict) >= 80 && parseInt(on.verdict) < 100 && perfect.said === 'Perfect day' && perfect.verdict === '100/100', JSON.stringify([on.said, on.verdict, perfect.said, perfect.verdict]));
     t.check('the ring counts what the headline counts: four filled while one is left, five when it is perfect',
       on.on === 4 && on.segs === 5 && perfect.on === 5 && /^5 of 5 done today/.test(perfect.ringSay), JSON.stringify([on.on, perfect.on, perfect.ringSay]));
     t.check('a finished session ticks the session habit here, not through another app', perfect.marks === 'true,true,true,true,true', perfect.marks);

@@ -1,0 +1,25 @@
+{
+  "area": "2026-12-12: the Day score on Home (Amir picked direction A: the score in place of 2 of 5, the striped bar, the rings round the tiles). Informal تو, written fresh (COM-18).",
+  "exact": {
+    "Day score": "امتیاز روز",
+    "Counts": "حساب می‌شه"
+  },
+  "patterns": [
+    [
+      "Day score (\\d+) of 100\\. (\\d+) of (\\d+) done",
+      "امتیاز روز {n1} از ۱۰۰. {n2} از {n3} انجام شده"
+    ],
+    [
+      "Day score (\\d+) of 100\\. Perfect day",
+      "امتیاز روز {n1} از ۱۰۰. روز کامل"
+    ],
+    [
+      "Day score (\\d+) of 100\\. Today counts",
+      "امتیاز روز {n1} از ۱۰۰. امروز حساب می‌شه"
+    ],
+    [
+      "Day score (\\d+) of 100\\. The day counts at 80",
+      "امتیاز روز {n1} از ۱۰۰. روز از ۸۰ به بعد حساب می‌شه"
+    ]
+  ]
+}

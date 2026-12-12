@@ -204,7 +204,7 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
       verdict: (document.querySelector('.today-card .today-v') || {}).textContent, buttons: document.querySelectorAll('.today-card .yd-grid button').length, sel: document.querySelectorAll('.today-card .ws-d.is-sel').length,
       day: AAHabits.AKEY(), today: AAHabits.TKEY() }));
     t.check('an old day opens to look at: "<day>, closed", what can still change, its own numbers (5 of 5), not one button in its tiles, and nothing writes to it',
-      /, closed$/.test(pk.head || '') && /today and the 3 days before it/.test(pk.said || '') && pk.verdict === '5 of 5' && pk.buttons === 0 && pk.sel === 1 && pk.day === pk.today, JSON.stringify(pk));
+      /, closed$/.test(pk.head || '') && /today and the 3 days before it/.test(pk.said || '') && pk.verdict === '100/100' && pk.buttons === 0 && pk.sel === 1 && pk.day === pk.today, JSON.stringify(pk));
     await p.evaluate(() => document.querySelector('.today-card .yd-slip .yd-link').click());
     const bk = await p.evaluate(() => ({ peek: !!document.querySelector('.today-card.is-peek'), head: (document.querySelector('.today-card .today-k') || {}).textContent || '' }));
     t.check('Back to today leaves the closed day', !bk.peek && bk.head === '', JSON.stringify(bk));
@@ -255,8 +255,15 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
     await H.until(p, () => document.querySelector('#home-today-wrap .yd-week'));
     const a = await p.evaluate(() => ({ runs: [...document.querySelectorAll('#home-today-wrap .hm-streak')].map(b => b.closest('.hb-wrap').dataset.h + '=' + b.textContent).sort().join(' '),
       pill: (document.querySelector('#home-today-wrap .yd-run') || {}).textContent, sub: (document.querySelector('#home-today-wrap .today-s') || {}).textContent }));
-    t.check('Home: a flame and the run on every habit two days or more in a row (not the session), the day\'s run as a pill, and what today makes it',
-      a.runs === 'fuel=7 sleep=7 steps=6 water=4' && a.pill === '6 days in a row' && a.sub === 'Keep it going: today makes it 7.', JSON.stringify(a));
+    // Amir, 2026-12-12: no flame on the tiles ("not needed") and no "Keep it going: today makes it 7." ("everyone knows that"); the day's pill stays
+    t.check('Home: the day\'s run as a pill, no flame on the tiles and no "today makes it" line',
+      a.runs === '' && a.pill === '6 days in a row' && a.sub === 'Tick them off as the day goes.', JSON.stringify(a));
+    // The Day score (direction A, Amir 2026-12-12): the score where "2 of 5" was, the striped bar filled to it, A's arc round each tile's corner
+    const ds = await p.evaluate(() => { const fill = document.querySelector('#home-today-wrap .ydb-f'); const arc = id => { const w = document.querySelector('#home-today-wrap .hb-wrap[data-h="' + id + '"] .hm-arc path'); return w ? (w.getAttribute('stroke-dasharray') || 'whole') : 'none'; };
+      return { v: (document.querySelector('#home-today-wrap .today-v') || {}).textContent, fill: fill && fill.style.width, counts: !!document.querySelector('#home-today-wrap .yd-bar.is-on'),
+        sleep: arc('sleep'), water: arc('water'), steps: arc('steps'), session: arc('strength') }; });
+    t.check('the Day score in place of "N of 5", the bar filled to it, and a ring round each tile: whole when done, part when started, none when not',
+      /^\d+\/100$/.test(ds.v) && ds.fill === parseInt(ds.v) + '%' && !ds.counts && ds.sleep === 'whole' && ds.water === 'none' && ds.steps === 'none' && ds.session === 'none', JSON.stringify(ds));
     await p.evaluate(() => habSetVal('water', 8));
     const pop1 = await H.until(p, () => { const e = document.querySelector('.hb-runpop'); return e && e.closest('.hb-wrap').dataset.h + ':' + e.textContent + ':' + e.classList.contains('is-big'); }, 3000);
     t.check('a tick that makes a run longer says so, rising off that habit, with nothing to dismiss', pop1 === 'water:5 days in a row:false' && !(await p.evaluate(() => !document.getElementById('aaToast').hidden && /in a row/.test(document.getElementById('aaToast').textContent))), pop1);
@@ -267,6 +274,8 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
     t.check('7 days is a milestone: "A week in a row!", bigger, and the tile glows once', pop2 === 'A week in a row!:true', pop2);
     t.check('once today counts the run stays on Home (it used to go): Perfect day and 7 days in a row', b.sub === 'Perfect day' && b.pill === '7 days in a row', JSON.stringify(b));
     await p.evaluate(() => { habSetVal('water', 7); });
+    const part = await p.evaluate(() => (document.querySelector('#home-today-wrap .hb-wrap[data-h="water"] .hm-arc path') || { getAttribute: () => 'none' }).getAttribute('stroke-dasharray'));
+    t.check('a habit part way has its ring part way round the corner (7 of 8 glasses: 88)', part === '88 100', part);
     await H.until(p, () => !document.querySelector('.hb-runpop'), 4000);
     await p.evaluate(() => { habSetVal('water', 8); });
     const again = await H.until(p, () => (document.querySelector('.hb-runpop') || {}).textContent, 2000);

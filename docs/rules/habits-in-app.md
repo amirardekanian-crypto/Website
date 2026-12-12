@@ -91,6 +91,11 @@ the habits WHERE THEY LIVE.
   habit has its run (days in a row it was done, the engine's `isDone()`; none for the session), shown as a flame on its Home tile from 2, at the
   top of its sheet with its best, and the day's run stays on Home all day. A tick that makes a run longer says so rising off the habit, bigger on
   a milestone. ⚠️ Never a box to dismiss, and only for today on the way up: filling in an old day is not a streak being kept.
+  *(Since later the same day: no flame on the tiles and no "today makes it N" line, Amir: "not needed", "everyone knows that"; see next.)*
+- **Your day has a Day score** (2026-12-12, Amir picked direction A). Home shows **Day score N/100** in place of "N of 5": the day gate's own
+  share (`dayParts(k, 'gate')`), so 80 is where the day counts and 100 a perfect day, and the run, the strip and the score never disagree.
+  Under it a striped bar to the score; each tile an arc in its habit's colour round its corner, closed when done. ⚠️ His own drawn icons
+  stay. Detail: [`PROGRAM-APP.md`](../../PROGRAM-APP.md) → *The ladders come back*.
 - **Every habit says what counts** (2026-12-08, Amir: *"im ok with your picks"*). What one glass, one protein meal, one night is,
   what counts and what does not: `COUNTS` in `habits-core.js`, the one copy, read as `hb.counts` (`habCounts()` puts the u18 / u16
   lines in place: no protein shake or supplement under 18, no coffee under 16). Drawn on Daily habits and the start screen;

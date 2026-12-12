@@ -157,5 +157,17 @@ flame and *N days in a row* up off that habit (`habRunPop()`, from `habSetVal()`
 bigger (*A week in a row!*) and the tile glows once; the day's pill lights up the moment today starts counting (`habDayRunPop()`). The flame is
 the app's own drawn one (`habFlameSvg()`). Reduced motion: the words, no movement. Farsi in `99-habit-streaks.json`. Checks: habits-list 3c.
 
+**The Day score, A's bar and A's rings** (the same evening). Amir sent three pictures (a striped bar with arcs round each card, a dial, a
+score out of 100); a design canvas offered A Corner Arcs, B Day Dial and C Habit Track
+(https://claude.ai/artifact/9BdWU7THShVUmCweB1rGHg). He picked A, the score *in place of 2 of 5*, the arc *round the tile, from the corner*,
+his own drawn icons kept and the week strip kept. Home's Your day: **Day score N/100** (`dayParts(k, 'gate')`: the share of the day's habit
+weight done, a session not done not held against it, part of a counter part of the job; the same gate as the run, so 80 is where the day
+counts, or everything but one, and every habit but the session is 100); under it A's striped bar in the five kinds' colours
+(`habDayBarHtml()`), a line at 80 with *Counts* ending at it and *Perfect day* at the end, sparkling past the line once the day counts; each
+tile an arc in its habit's colour round its top corner as it fills, the whole outline when done (`.hm-arc`, mirrored in Farsi). Taken off on his
+word: the flame badge on the tiles (*"not needed"*), *Keep it going: today makes it N.* and the sheet's *Do it today to make it N* (*"everyone
+knows that"*); kept: the day's run pill, each habit's run and its best in the sheet. *Started* is not drawn: its Farsi word in the lists means
+"start from". Farsi in `99-day-score.json`. Checks: home-progress (the score), habits-list 3c (the bar, the rings).
+
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*

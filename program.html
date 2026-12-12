@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=140"></script>
+<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=141"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -5425,10 +5425,6 @@
   /* 44 px high to hit, and as wide as the seven days allow (Love All L5, 2026-10-24): an invisible box, the drawn button unchanged. Sideways it takes
   /* Streaks (2026-12-12): the flame and the run on a Home tile, the day's run as a pill under the headline, the moment a run grows rising off the
      habit (bigger and with a glow on a milestone), and the run at the top of a habit's sheet. */
-  .hm-tile.has-run .hm-tn { padding-inline-end: 38px; }
-  .hm-streak { position: absolute; bottom: 10px; inset-inline-end: 8px; z-index: 1; display: inline-flex; align-items: center; gap: 1px; height: 20px; padding-inline: 3px 7px;
-    border-radius: 99px; background: var(--row); box-shadow: var(--sh); pointer-events: none; }
-  .hm-streak b { font: 700 var(--fs-label)/1 'Barlow', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
   .yd-run { display: inline-flex; align-items: center; gap: 2px; margin-top: 8px; padding: 3px 10px 3px 4px; border-radius: 99px; background: var(--k-pow-tint); }
   html[dir="rtl"] .yd-run, html.is-fa .yd-run { padding: 3px 4px 3px 10px; }
   .yd-run b { font: 700 var(--fs-small)/1 'Barlow', sans-serif; color: var(--k-pow-t); }
@@ -7838,6 +7834,30 @@
   .ws-d.is-now .ws-l { font-weight: 800; }
   /* A closed day, opened to look at: the tiles carry no + and open nothing */
   .today-card.is-peek .hm-tb { cursor: default; }
+  /* The Day score and A's bar (2026-12-12) */
+  .yd-sl { display: block; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .today-v small { margin-inline-start: 2px; font: 600 var(--fs-body)/1 'Barlow', sans-serif; color: var(--ring); }
+  .yd-bar { margin: -2px 0 12px; }
+  .ydb-t { position: relative; height: 28px; overflow: hidden; border-radius: 99px; background: repeating-linear-gradient(115deg, var(--sand) 0 3px, var(--row) 3px 7px); box-shadow: inset 0 0 0 1px var(--hair); }
+  .ydb-f { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 99px; transition: width .4s ease;
+    background: repeating-linear-gradient(115deg, rgba(255,255,255,.35) 0 2px, transparent 2px 6px), linear-gradient(90deg, var(--k-str-f), var(--k-rec-f) 45%, var(--k-cond-f) 80%, var(--k-pow-f)); }
+  .ydb-m { position: absolute; inset-block: 5px; inset-inline-start: 80%; width: 2px; border-radius: 2px; background: var(--ink); opacity: .55; }
+  .ydb-s { position: absolute; inset-block: 0; inset-inline: 84% 12px; display: flex; align-items: center; justify-content: space-around; }
+  .ydb-s i { width: 5px; height: 5px; border-radius: 50%; background: #fff; animation: ydbSpark 1.8s ease-in-out infinite; }
+  .ydb-s i:nth-child(2) { width: 4px; height: 4px; margin-top: -10px; animation-delay: .4s; }
+  .ydb-s i:nth-child(3) { margin-top: 9px; animation-delay: .8s; }
+  .ydb-s i:nth-child(4) { width: 4px; height: 4px; animation-delay: 1.2s; }
+  @keyframes ydbSpark { 0%, 100% { opacity: .35; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+  .ydb-l { position: relative; height: 16px; margin-top: 6px; font: 600 var(--fs-label)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .ydb-l span { position: absolute; inset-inline-start: 0; }
+  .ydb-l .ydb-c { inset-inline-start: calc(80% - 4px); transform: translateX(-100%); color: var(--ink); }   /* ends at the line, clear of Perfect */
+  html[dir="rtl"] .ydb-l .ydb-c, html.is-fa .ydb-l .ydb-c { transform: translateX(100%); }
+  .ydb-l .ydb-p { inset-inline: auto 0; }
+  @media (prefers-reduced-motion: reduce) { .ydb-s i { animation: none; } .ydb-f { transition: none; } }
+  /* A's ring on a tile: the habit's colour round its top corner, the whole outline when done */
+  .hm-arc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .hm-arc path { fill: none; stroke: var(--kf); stroke-width: 3.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  html[dir="rtl"] .hm-arc, html.is-fa .hm-arc { transform: scaleX(-1); }
   .today-card.yd.is-peek { box-shadow: var(--sh), inset 0 0 0 2px var(--box); }   /* looking, not editing: the grey edge, not the orange one */
   .today-card.is-peek .today-k { color: var(--grey); }
   .hm-tile { position: relative; display: flex; flex-direction: column; min-height: 96px; border-radius: 16px; background: var(--kb); }
@@ -17027,10 +17047,14 @@ function habTileHtml(hb, k, look0) {
   else if (look0) go = '';   // a closed day: to look at only
   else if (hb.kind === 'count' && !hb.locked) go = `<button type="button" class="hm-plus"${raw >= cap ? ' disabled' : ''} onclick="habBump('${hb.id}', event)" aria-label="${esc('Add ' + step + ' to ' + nm)}">${HAB_PLUS}</button>`;
   else if (!hb.locked) go = `<button type="button" class="hm-plus is-check" onclick="habTap('${hb.id}')" aria-label="${esc('Mark ' + nm + ' done')}">${HAB_TICK}</button>`;
-  // On a run of 2 days or more the tile wears a flame and the number (2026-12-12): every streak seen at a glance. Not on a closed day.
-  const runN = look0 ? 0 : habRunNow(hb);
-  const runB = runN >= 2 ? `<span class="hm-streak" role="img" aria-label="${esc(runN + ' days in a row')}">${habFlameSvg(14)}<b>${runN}</b></span>` : '';
-  return `<div class="hb-wrap hm-tile hk-${look[1]}${done ? ' is-done' : ''}${hb.locked ? ' is-locked' : ''}${runN >= 2 ? ' has-run' : ''}" data-h="${hb.id}">` + runB
+  // A's ring (Amir picked it, 2026-12-12: "the ring you added around it, add those rings"): an arc in the habit's colour runs round the tile's
+  // top corner as the habit fills, and closes into the whole outline when it is done. (The flame badge that sat here went the same day:
+  // "not needed".) The share is the engine's: the day's number against the target, as the meter and the ring read it.
+  const pctT = done ? 100 : hb.kind === 'count' ? Math.max(0, Math.min(99, Math.round(val / (Number(hb.target) || 1) * 100))) : 0;
+  const arc = pctT > 0 ? `<svg class="hm-arc" viewBox="0 0 100 96" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="${done
+      ? 'M 40 1.5 H 83 A 15.5 15.5 0 0 1 98.5 17 V 79 A 15.5 15.5 0 0 1 83 94.5 H 17 A 15.5 15.5 0 0 1 1.5 79 V 17 A 15.5 15.5 0 0 1 17 1.5 Z'
+      : 'M 40 1.5 H 83 A 15.5 15.5 0 0 1 98.5 17 V 82'}"${done ? '' : ` pathLength="100" stroke-dasharray="${pctT} 100"`}/></svg>` : '';
+  return `<div class="hb-wrap hm-tile hk-${look[1]}${done ? ' is-done' : ''}${hb.locked ? ' is-locked' : ''}" data-h="${hb.id}">` + arc
     + (look0 ? `<div class="hm-tb" role="img" aria-label="${esc(nm + ': ' + say)}">${habObjSvg(look[0], 32)}<b class="hm-tv">${big}</b><small class="hm-tn">${esc(name)}</small></div>${go}</div>`
       : `<button type="button" class="hm-tb" onclick="openHabSheet('${hb.id}')" aria-label="${esc(nm + ': ' + say + '. Open')}">${habObjSvg(look[0], 32)}<b class="hm-tv">${big}</b><small class="hm-tn">${esc(name)}</small></button>${go}</div>`);
 }
@@ -17087,8 +17111,11 @@ function todayCardHtml() {
     : (!counts && left.length === 1) ? 'One thing left: ' + H.shortName(left[0]).toLowerCase() + '.'
     : v.state === 'perfect' ? 'Perfect day'
     : counts ? (isToday ? 'Today counts' : H.dayLong(k) + ' counts')
-    : streak > 0 && isToday ? 'Keep it going: today makes it ' + (streak + 1) + '.'
-    : 'Tick them off as the day goes.';
+    : 'Tick them off as the day goes.';   // 2026-12-12: no "Keep it going: today makes it N." (Amir: "everyone knows that")
+  // THE DAY SCORE (Amir, 2026-12-12, direction A, "in place of 2 of 5"): the share of the day's habit weight done, 0 to 100, from the engine's
+  // own gate (dayParts(k, 'gate'): a session not done yet is not held against the day, part of a counter is part of the job). 80 is where the
+  // day counts (or all but one thing), and every habit but the session is 100, a perfect day.
+  const gp = H.dayParts(k, 'gate'), score = gp.total ? Math.round(gp.done / gp.total * 100) : 0;
   // The day's run stays on the card all day (2026-12-12, Amir): it used to go the moment today counted, the best moment to see it.
   const runPill = isToday && !peek && streak >= 2
     ? `<span class="yd-run" role="img" aria-label="${esc(streak + ' days in a row')}">${habFlameSvg(16)}<b>${esc(streak + ' days in a row')}</b></span>` : '';
@@ -17103,17 +17130,28 @@ function todayCardHtml() {
     <div class="yd-head">
       <div class="yd-b">
         ${isToday ? '' : peek ? `<span class="today-k">${esc(H.dayLong(k).replace(/^./, c => c.toUpperCase()) + ', closed')}</span>` : `<span class="today-k">Filling in ${esc(H.dayLong(k))}</span>`}
-        <b class="today-v ${counts ? 'is-ok' : 'is-togo'}">${said}</b>
+        <span class="yd-sl">Day score</span>
+        <b class="today-v ${counts ? 'is-ok' : 'is-togo'}" aria-label="${esc('Day score ' + score + ' of 100. ' + said + ' done')}">${score}<small>/100</small></b>
         <span class="today-s">${esc(sub)}</span>
         ${runPill}
       </div>
       ${habRingHtml(k, list)}
     </div>
+    ${habDayBarHtml(score, counts, v.state === 'perfect')}
     ${habWeekStripHtml(k)}
     <div class="yd-grid">${tiles}</div>
     ${more ? `<div class="yd-more">${more}</div>` : ''}
     ${habSlipHtml(k, isToday)}
   </section>`;
+}
+// A's bar (Amir picked it, 2026-12-12): the Day score as a striped capsule, the colours of the five kinds, a line where the day counts and its
+// words under it (Started, Counts, Perfect); past the line, once the day counts, the perfect end sparkles. Logical properties, so it fills
+// from the right in Farsi.
+function habDayBarHtml(score, counts, perfect) {
+  const say = 'Day score ' + score + ' of 100. ' + (perfect ? 'Perfect day' : counts ? 'Today counts' : 'The day counts at 80');
+  return `<div class="yd-bar${counts ? ' is-on' : ''}" role="img" aria-label="${esc(say)}"><div class="ydb-t"><span class="ydb-f" style="width:${Math.max(0, Math.min(100, score))}%"></span><span class="ydb-m"></span>`
+    + (counts ? '<span class="ydb-s"><i></i><i></i><i></i><i></i></span>' : '')
+    + `</div><div class="ydb-l" aria-hidden="true"><span class="ydb-c">Counts</span><span class="ydb-p">Perfect day</span></div></div>`;
 }
 // THE WEEK ON HOME (2026-12-12, Amir: "you could see the 7 days on the first screen, and you could click on it, and it would open the day to see,
 // but you could only change the past 3 days"; he picked: at the top of Your day, a tick when the day counted, an old day opened to look at).
@@ -17284,12 +17322,10 @@ function habSheetWeekHtml(hb) {
   // The run, at the top, in the habit's colour: the number big with the flame, the best, and what today would make it.
   let run = '';
   if (!hb.locked) {
-    const now = habRunNow(hb), best = habRunBest(hb), today = habDoneOn(hb, H.TKEY());
+    const now = habRunNow(hb), best = habRunBest(hb);
     const head = now > 0 ? (now + ' day' + (now === 1 ? '' : 's') + ' in a row') : 'No run yet';
-    const lines = [
-      now > 0 && !today ? 'Do it today to make it ' + (now + 1) + '.' : now === 0 ? (best > 0 ? 'Do it today to start again.' : 'Do it today to start one.') : '',
-      best > now ? 'Best: ' + best + ' day' + (best === 1 ? '' : 's') : now > 1 && best === now ? 'Your best yet' : '',
-    ].filter(Boolean);
+    // Its best, never what today would make it (Amir, 2026-12-12: "everyone knows that"; the best: "i like it a lot")
+    const lines = [best > now ? 'Best: ' + best + ' day' + (best === 1 ? '' : 's') : now > 1 && best === now ? 'Your best yet' : ''].filter(Boolean);
     run = `<div class="hbs-run${now > 0 ? ' is-on' : ''}">${habFlameSvg(now > 0 ? 34 : 26)}<span class="hbs-rb"><b>${esc(head)}</b>${lines.map(t => `<small>${esc(t)}</small>`).join('')}</span></div>`;
   }
   return `<section class="hbs-week" aria-label="${esc('Last 7 days: done on ' + n + ' of 7')}">${run}<h3 class="hbs-h">Last 7 days <span>${n} of 7</span></h3><div class="hbc" aria-hidden="true">${bars}</div></section>`;

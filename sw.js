@@ -856,7 +856,8 @@
 // v462: app files changed (2026-12-12): UI-22 everywhere: the Library finish and the unfinished-session card rate in the one how-hard control (Amir, 2026-12-12: "we have ui rules, in there all the rpe options have the same color").
 // v463: app files changed (2026-12-12): The week of habits is back on Home, and a habit's week is bars (Amir, 2026-12-12: "when i was talking about 7 days, you could see the 7 days on the first screen, and you could click on it, and it would open the day to se
 // v464: app files changed (2026-12-12): Streaks, seen and celebrated (Amir, 2026-12-12: "are we showing streaks on habit tracker?", then "Yes, add both": a run per habit and the day's run kept on Home after today counts, and "it should be celebrated in a way t
-const CACHE = 'aap-v464';
+// v465: app files changed (2026-12-12): Your day has a Day score, direction A's bar and its rings, and the streak lines Amir did not want are gone (Amir, 2026-12-12, in Farsi: no need for "do it today and it becomes 4" on Home, "everyone knows"; no streak on t
+const CACHE = 'aap-v465';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -904,7 +905,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=21',
-  '/assets/js/i18n-fa.js?v=140',
+  '/assets/js/i18n-fa.js?v=141',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',
