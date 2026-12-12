@@ -853,7 +853,8 @@
 // v459: app files changed (2026-12-12): A short setup after the Welcome, and Getting started lasts a week (Amir, 2026-12-12: "why dont you add all of these plus notification on the welcome screeen?
 // v460: app files changed (2026-12-12): The habit checks stop crashing under parallel load (home-progress and habits-list failed now and then, on main too: 2 of 2 runs of check.js home sheets farsi look library failed there on 2026-12-12).
 // v461: app files changed (2026-12-12): The Library workout page, redrawn (Amir, 2026-12-12: "for the library workout i think there are too much texts and options on the first page, which other apps dont have it"; on the before/after board: "when to stop shoul
-const CACHE = 'aap-v461';
+// v462: app files changed (2026-12-12): UI-22 everywhere: the Library finish and the unfinished-session card rate in the one how-hard control (Amir, 2026-12-12: "we have ui rules, in there all the rpe options have the same color").
+const CACHE = 'aap-v462';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

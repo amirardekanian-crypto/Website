@@ -8639,23 +8639,24 @@
      so the row reads as a scale; 6 is the same shade everywhere. Ink on every shade (5:1 or more). The key you press is black (--act);
      a set's key over the cap stays orange and under it stays blue. Barlow Condensed 22 for the digits. Before this the set had white
      keys with a ring, One set at a time grey ones and the finish card ten pastel hues. */
-  body :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe] { background: color-mix(in srgb, var(--k-str-f) var(--rp, 50%), var(--row)); color: var(--ink); border: 0; border-color: transparent; box-shadow: none;
+  /* UI-22 reaches the Library's finish (#ws-finish, outside #ws-body) and the unfinished-session card's keys (.uf-card) too (2026-12-12, Amir: "we have ui rules, in there all the rpe options have the same color"): both had other colours */
+  body :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling, #ws-finish, .uf-card) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn, .uf-rate-btn)[data-rpe] { background: color-mix(in srgb, var(--k-str-f) var(--rp, 50%), var(--row)); color: var(--ink); border: 0; border-color: transparent; box-shadow: none;
     font: 700 var(--fs-title)/1 'Barlow Condensed', sans-serif; letter-spacing: 0; }
-  body[data-dark] :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe] { background: color-mix(in srgb, var(--k-str-f) calc(var(--rp, 50%) * 0.6), var(--row)); color: var(--ink); }
-  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe="1"] { --rp: 12%; }
-  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe="2"] { --rp: 20%; }
-  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe="3"] { --rp: 28%; }
-  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe="4"] { --rp: 36%; }
-  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe="5"] { --rp: 44%; }
-  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe="6"] { --rp: 52%; }
-  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe="7"] { --rp: 63%; }
-  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe="8"] { --rp: 74%; }
-  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe="9"] { --rp: 87%; }
-  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe="10"] { --rp: 100%; }
-  body :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe]:is(.selected, .on), body[data-dark] :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe]:is(.selected, .on) { background: var(--act); color: var(--act-on); }
-  body :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe]:is(.selected, .on).over, body[data-dark] :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe]:is(.selected, .on).over { background: var(--clay-fill); color: var(--act-on); }
-  body :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe]:is(.selected, .on).under { background: var(--steel); color: var(--act-on); }
-  body[data-dark] :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn)[data-rpe]:is(.selected, .on).under { background: var(--k-str-f); color: var(--act-on); }
+  body[data-dark] :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling, #ws-finish, .uf-card) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn, .uf-rate-btn)[data-rpe] { background: color-mix(in srgb, var(--k-str-f) calc(var(--rp, 50%) * 0.6), var(--row)); color: var(--ink); }
+  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling, #ws-finish, .uf-card) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn, .uf-rate-btn)[data-rpe="1"] { --rp: 12%; }
+  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling, #ws-finish, .uf-card) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn, .uf-rate-btn)[data-rpe="2"] { --rp: 20%; }
+  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling, #ws-finish, .uf-card) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn, .uf-rate-btn)[data-rpe="3"] { --rp: 28%; }
+  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling, #ws-finish, .uf-card) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn, .uf-rate-btn)[data-rpe="4"] { --rp: 36%; }
+  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling, #ws-finish, .uf-card) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn, .uf-rate-btn)[data-rpe="5"] { --rp: 44%; }
+  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling, #ws-finish, .uf-card) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn, .uf-rate-btn)[data-rpe="6"] { --rp: 52%; }
+  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling, #ws-finish, .uf-card) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn, .uf-rate-btn)[data-rpe="7"] { --rp: 63%; }
+  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling, #ws-finish, .uf-card) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn, .uf-rate-btn)[data-rpe="8"] { --rp: 74%; }
+  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling, #ws-finish, .uf-card) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn, .uf-rate-btn)[data-rpe="9"] { --rp: 87%; }
+  :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling, #ws-finish, .uf-card) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn, .uf-rate-btn)[data-rpe="10"] { --rp: 100%; }
+  body :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling, #ws-finish, .uf-card) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn, .uf-rate-btn)[data-rpe]:is(.selected, .on), body[data-dark] :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling, #ws-finish, .uf-card) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn, .uf-rate-btn)[data-rpe]:is(.selected, .on) { background: var(--act); color: var(--act-on); }
+  body :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling, #ws-finish, .uf-card) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn, .uf-rate-btn)[data-rpe]:is(.selected, .on).over, body[data-dark] :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling, #ws-finish, .uf-card) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn, .uf-rate-btn)[data-rpe]:is(.selected, .on).over { background: var(--clay-fill); color: var(--act-on); }
+  body :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling, #ws-finish, .uf-card) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn, .uf-rate-btn)[data-rpe]:is(.selected, .on).under { background: var(--steel); color: var(--act-on); }
+  body[data-dark] :is(#day-view, #ws-body, #stepOverlay, #timerOverlay, #screen-ceiling, #ws-finish, .uf-card) :is(.rpe-btn, .tl-rpe-btn, .gs-rpe button, .complete-rpe-btn, .uf-rate-btn)[data-rpe]:is(.selected, .on).under { background: var(--k-str-f); color: var(--act-on); }
 
   /* ══ THREE BUTTON ROLES (UI-P2-2a, 2026-12-10) ══ main: the black pill (--act), 56 full width in Barlow 18/700, or 44 inline (.is-inline,
      Barlow 15/700) · second: the grey pill (--sand, ink), as −15 s and Yes/No · quiet: ink text. A new button takes one of the three. The
@@ -13845,7 +13846,7 @@ function paintUnfinished() {
   const ask = n.p && !n.rated;
   const rate = ask ? `<div class="uf-q">How hard was that session?</div>
       <div class="uf-hint">1 = very easy · 10 = maximum effort</div>
-      <div class="uf-rate">${[1,2,3,4,5,6,7,8,9,10].map(v => `<button type="button" class="uf-rate-btn" onclick="rescueRate(${v})" aria-label="Session effort ${v} of 10">${v}</button>`).join('')}</div>` : '';
+      <div class="uf-rate">${[1,2,3,4,5,6,7,8,9,10].map(v => `<button type="button" class="uf-rate-btn" data-rpe="${v}" onclick="rescueRate(${v})" aria-label="Session effort ${v} of 10">${v}</button>`).join('')}</div>` : '';
   const said = n.rpe ? ` Effort ${Number(n.rpe)} saved. Thanks.` : '';
   wrap.innerHTML = `<div class="uf-card">
       <div class="uf-k">Saved for you</div>

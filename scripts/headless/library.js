@@ -466,6 +466,13 @@ const OVERLAP = `(() => {
     t.check('it opens the finish: the workout\'s 50 min as text (no box to change it), How hard was that session? 1 to 10 with none picked, then Mark as done',
       m.shown && !m.link && /^50\s*min\s*The workout.s length$/.test((m.mins || '').replace(/\s+/g, ' ').replace(/(\d+) min/, '$1 min')) && !m.input && m.q === 'How hard was that session?' && m.n === 10 && m.picked === 0
       && m.text === 'Mark as done' && m.h >= 56 && m.radius === '999px' && /^Tap when you finish\. It ticks your Session habit\.$/.test(m.note), JSON.stringify(m));
+    // UI-22 (Amir, 2026-12-12: "we have ui rules, in there all the rpe options have the same color"): one hue, Strength's blue, darker with the number
+    const hues = await p.evaluate(() => [...document.querySelectorAll('#ws-ask .complete-rpe-btn')].map(b => {
+      const m = getComputedStyle(b).backgroundColor.match(/[\d.]+/g).map(Number), [r, g, bl] = m.map(x => x / 255), mx = Math.max(r, g, bl), mn = Math.min(r, g, bl), d = mx - mn;
+      const h = !d ? 0 : mx === r ? 60 * (((g - bl) / d) % 6) : mx === g ? 60 * ((bl - r) / d + 2) : 60 * ((r - g) / d + 4);
+      return { h: Math.round((h + 360) % 360), l: Math.round((mx + mn) / 2 * 100) };
+    }));
+    t.check('UI-22: the ten keys are one hue (Strength\'s blue), each darker than the one before', hues.length === 10 && hues.every(x => Math.abs(x.h - hues[9].h) <= 12) && hues.every((x, i) => !i || x.l <= hues[i - 1].l), JSON.stringify(hues));
     await p.evaluate(() => document.getElementById('ws-done-btn').click()); await H.settle(p);
     const n0 = await p.evaluate(() => ({ note: document.getElementById('ws-done-note').textContent, calls: (window.__STUB.params || []).filter(x => x[0] === 'log_library_session').length }));
     t.check('Done with no rating sends nothing and asks how hard', n0.calls === 0 && n0.note === 'How hard was it? Tap a number, 1 to 10.', JSON.stringify(n0));

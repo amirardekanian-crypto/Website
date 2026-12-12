@@ -125,6 +125,12 @@ async function tickFirst(p, nm) {
     const card = await p.evaluate(() => { const w = document.getElementById('home-unfinished-wrap');
       return { text: w.textContent.replace(/\s+/g, ' '), keys: w.querySelectorAll('.uf-rate-btn').length, h: (w.querySelector('.uf-rate-btn') || { offsetHeight: 0 }).offsetHeight }; });
     t.check('Home asks: the time it ran, How hard was that session?, ten 44 px keys', /to your last set at/.test(card.text) && /52 min/.test(card.text) && /How hard was that session\?/.test(card.text) && card.keys === 10 && card.h >= 44, JSON.stringify(card));
+    const hues = await p.evaluate(() => [...document.querySelectorAll('#home-unfinished-wrap .uf-rate-btn')].map(b => {
+      const [r, g, bl] = getComputedStyle(b).backgroundColor.match(/[\d.]+/g).map(Number).map(x => x / 255), mx = Math.max(r, g, bl), mn = Math.min(r, g, bl), d = mx - mn;
+      const h = !d ? 0 : mx === r ? 60 * (((g - bl) / d) % 6) : mx === g ? 60 * ((bl - r) / d + 2) : 60 * ((r - g) / d + 4);
+      return { h: Math.round((h + 360) % 360), l: Math.round((mx + mn) / 2 * 100), rpe: b.dataset.rpe };
+    }));
+    t.check('UI-22 (2026-12-12): its keys are the one how-hard control, keyed by data-rpe, one hue darker with the number', hues.length === 10 && hues.every((x, i) => x.rpe === String(i + 1)) && hues.every(x => Math.abs(x.h - hues[9].h) <= 12) && hues.every((x, i) => !i || x.l <= hues[i - 1].l), JSON.stringify(hues));
     await p.click('#home-unfinished-wrap .uf-rate-btn:nth-child(7)');
     await p.waitForTimeout(300);
     const after = await p.evaluate(() => {
