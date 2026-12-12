@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=134"></script>
+<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=135"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -7863,6 +7863,7 @@
   .wel-sheet { position: relative; max-height: 92%; overflow-y: auto; padding: 12px var(--g) calc(env(safe-area-inset-bottom, 0px) + 16px); border-radius: 28px 28px 0 0; background: var(--row);
     text-align: center; }
   .wel-sheet::before { content: ''; display: block; width: 40px; height: 5px; margin: 0 auto 16px; border-radius: 3px; background: var(--box); }
+  .wel-lang { display: grid; width: max-content; margin: 0 auto 14px; }   /* the language first (2026-12-12): Settings' English · فارسی switch, centred */
   .wel-av { position: relative; display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 12px; overflow: hidden; border-radius: 50%; background: var(--voice); }
   .wel-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .wel-av i { font: 700 var(--fs-lead)/1 'Barlow', sans-serif; font-style: normal; color: var(--voice-ink); }
@@ -11876,8 +11877,10 @@ function maybeWelcome() {
   const wDay = wDays.find(d => wSid != null && String(d.id) === String(wSid)) || wDays[0] || null;
   const el = document.createElement('div');
   el.className = 'wel';
+  const fa = !!(window.AAI18N && AAI18N.fa), hasLang = !!(window.AAI18N && AAI18N.beta);
   el.innerHTML =
     '<div class="wel-sheet" role="dialog" aria-label="Welcome">' +
+      (hasLang ? '<div class="acct-seg wel-lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="' + !fa + '">English</button><button type="button" data-lang="fa" lang="fa" aria-pressed="' + fa + '">فارسی</button></div>' : '') +
       '<div class="wel-av" aria-hidden="true"><i>AA</i><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"></div>' +
       '<div class="wel-eyebrow">You\'re in</div>' +
       '<div class="wel-title">Welcome, ' + esc(first) + '.</div>' +
@@ -11896,6 +11899,18 @@ function maybeWelcome() {
     if (wDay) openDayView(String(wDay.id));
     navSync();
   });
+  // The language, first thing (Amir, 2026-12-12: "when they come in, can they choose their language as well?", then "add a language pick to the welcome
+  // screen"). The same choice as Settings → Language: setMyLang() saves it on their programme (the app's language, their reminders, and the language
+  // Amir writes their next cycle in; with no signal it waits on the phone), then the app opens again in it. The Welcome comes back after that reload, in
+  // the language they picked: the mark that it was seen is taken back and the sign-in flag put back first.
+  el.querySelectorAll('.wel-lang button').forEach(b => b.addEventListener('click', async function () {
+    const want = b.dataset.lang === 'fa' ? 'fa' : 'en';
+    if ((want === 'fa') === fa) return;
+    el.querySelectorAll('.wel-lang button').forEach(x => { x.disabled = true; x.setAttribute('aria-pressed', String(x === b)); });
+    await setMyLang(want);
+    try { localStorage.setItem('aa_lang_said', want); localStorage.removeItem(key); localStorage.setItem('aa_fresh_signin', '1'); } catch (e) {}
+    AAI18N.setLang(want);
+  }));
   const closeWelcome = function () { el.remove(); navSync(); };
   el.querySelector('.wel-skip').addEventListener('click', closeWelcome);
   el.addEventListener('click', function (e) { if (e.target === el) closeWelcome(); });   // a tap on the dim behind the sheet

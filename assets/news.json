@@ -2,6 +2,24 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), free (optional: false keeps it out of the free version, for an entry about Career, the crew, the account or sending to Amir), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-12-welcome-language",
+      "at": "2026-12-12T13:09:24Z",
+      "en": {
+        "title": "Pick your language when you arrive",
+        "items": [
+          "The welcome screen now starts with English or فارسی, so you can pick your language before anything else. You can still change it later in Settings."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "زبانت رو همون اول انتخاب کن",
+        "items": [
+          "صفحهٔ خوش‌آمد حالا با «English» یا «فارسی» شروع می‌شه، که قبل از هر چیزی زبانت رو انتخاب کنی. بعداً هم از تنظیمات می‌تونی عوضش کنی."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-12-weight-height",
       "at": "2026-12-12T12:58:49Z",
       "en": {

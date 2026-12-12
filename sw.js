@@ -848,7 +848,8 @@
 // v454: app files changed (2026-12-12): The walk-through fixes: the warm-up circuit walked round by round in Train mode, the list's warm-up open at Start, Round N next, a superset's How hard? one round at a time, Train mode's last screen.
 // v455: app files changed (2026-12-12): Amir's note on an exercise is a comment from him (Amir, 2026-12-12: "when my picture is there on the training page, you dont have to show coach's note, remove the text and make it look like a comment from me", "in farsi 
 // v456: app files changed (2026-12-12): Getting started asks for weight and height, filled in from the intake form (Amir, 2026-12-12: "can we ask for their weight and height so we can use it for later?
-const CACHE = 'aap-v456';
+// v457: app files changed (2026-12-12): A language pick at the top of the Welcome (Amir, 2026-12-12: "when they come in, can they choose their language as well?", then "add a language pick to the welcome screen").
+const CACHE = 'aap-v457';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -896,7 +897,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=21',
-  '/assets/js/i18n-fa.js?v=134',
+  '/assets/js/i18n-fa.js?v=135',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

@@ -45,6 +45,9 @@ written from: [`scripts/i18n/BRIEF.md`](../../scripts/i18n/BRIEF.md).
   languages for every athlete since the same day (*"Yes, both always"*; COM-1); exercise names and the prescription are
   the same in both. On 2026-11-20 every programme was set
   `fa` except Lemuel, Juan and Dennis (`en`), on Amir's word.
+- **The Welcome offers the language first** (Amir, 2026-12-12: *"add a language pick to the welcome screen"*). A new athlete's Welcome
+  opens with Settings' English · فارسی switch at the top (`maybeWelcome()`): the same `setMyLang()`, then the app opens again in that
+  language and the Welcome greets them again in it (its seen mark and the sign-in flag are put back before the reload). `entry-screens.js`.
 - **The switch is for every athlete** since 2026-11-20 (`REVEALED = true` in `i18n.js`; Amir: *"Yes, show it"*). A phone
   with no choice of its own opens in the programme's `athlete.lang` (read from the saved plan in the `<head>`, or adopted
   at the first open, `AAI18N.adopt()`). `?fa=0` clears one phone's choice.

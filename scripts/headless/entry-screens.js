@@ -276,6 +276,25 @@ const isClay = c => { const m = String(c).match(/rgba?\((\d+), (\d+), (\d+)/); i
     await ctx.close();
   }
 
+  // Welcome: the language first (Amir, 2026-12-12: "add a language pick to the welcome screen"): English · فارسی at the top, the phone's language pressed;
+  // a tap saves it on the programme (set_my_lang) and the app opens again in it, with the Welcome again, now in that language
+  {
+    const { ctx, p } = await openFresh(browser, {});
+    const L = await p.evaluate(() => { const g = document.querySelector('.wel-sheet > .wel-lang'); return g ? { first: g === document.querySelector('.wel-sheet').firstElementChild, btns: [...g.querySelectorAll('button')].map(b => ({ l: b.dataset.lang, on: b.getAttribute('aria-pressed'), t: b.textContent, h: Math.round(b.getBoundingClientRect().height) })) } : null; });
+    t.check('Welcome: the language pick is the first thing on the sheet: English (pressed) and فارسی, 44 px tall', !!L && L.first && L.btns.length === 2 && L.btns[0].l === 'en' && L.btns[0].on === 'true' && L.btns[1].t === 'فارسی' && L.btns[1].on === 'false' && L.btns.every(b => b.h >= 44), JSON.stringify(L));
+    await p.click('.wel-lang button[data-lang="en"]'); await H.settle(p);
+    t.check('…a tap on the language already on does nothing (the Welcome stays, nothing saved)', await p.evaluate(() => !!document.querySelector('.wel') && !(window.__STUB.calls || []).some(c => /set_my_lang/.test(c))));
+    await Promise.all([p.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 20000 }), p.click('.wel-lang button[data-lang="fa"]')]);
+    await p.waitForFunction(() => document.getElementById('loading') && document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 });
+    await H.until(p, () => !!document.querySelector('.wel'), 5000); await H.settle(p);
+    const F = await p.evaluate(() => ({ fa: !!(window.AAI18N && AAI18N.fa), lang: localStorage.getItem('aa_lang'), wel: !!document.querySelector('.wel'), pressed: (document.querySelector('.wel-lang button[aria-pressed="true"]') || {}).dataset, title: (document.querySelector('.wel-title') || {}).textContent, pending: localStorage.getItem('aa_lang_pending'), flag: localStorage.getItem('aa_fresh_signin') }));
+    t.check('فارسی: the app opens again in Farsi and the Welcome greets them again, فارسی pressed, the flag spent', F.fa && F.lang === 'fa' && F.wel && F.pressed && F.pressed.lang === 'fa' && !/^Welcome/.test(F.title || '') && F.flag === null, JSON.stringify(F));
+    t.check('…the choice reached the programme: setMyLang() writes aa_lang_pending first and takes it off only when set_my_lang answers, so nothing is left waiting', F.pending === null, JSON.stringify(F));
+    await p.click('.wel-skip'); await H.until(p, () => !document.querySelector('.wel'), 1000);
+    t.check('…and Look around first closes it as before; no page errors', await p.evaluate(() => !document.querySelector('.wel')) && p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
   // Welcome: the ways out, and the phone's Back
   {
     const { ctx, p } = await openFresh(browser, {});
