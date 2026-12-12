@@ -852,7 +852,8 @@
 // v458: app files changed (2026-12-12): The habits, played as a client and fixed (Amir, 2026-12-12: "as a client have a play with the habit tracker, and try adding and removing habits ...
 // v459: app files changed (2026-12-12): A short setup after the Welcome, and Getting started lasts a week (Amir, 2026-12-12: "why dont you add all of these plus notification on the welcome screeen?
 // v460: app files changed (2026-12-12): The habit checks stop crashing under parallel load (home-progress and habits-list failed now and then, on main too: 2 of 2 runs of check.js home sheets farsi look library failed there on 2026-12-12).
-const CACHE = 'aap-v460';
+// v461: app files changed (2026-12-12): The Library workout page, redrawn (Amir, 2026-12-12: "for the library workout i think there are too much texts and options on the first page, which other apps dont have it"; on the before/after board: "when to stop shoul
+const CACHE = 'aap-v461';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -900,7 +901,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=21',
-  '/assets/js/i18n-fa.js?v=137',
+  '/assets/js/i18n-fa.js?v=138',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

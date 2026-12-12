@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=137"></script>
+<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=138"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -3247,6 +3247,7 @@
   :is(#day-view, #ws-body) .dv-warm-t b { display: block; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; }
   :is(#day-view, #ws-body) .dv-warm-t small { display: -webkit-box; margin-top: 2px; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--grey); font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; }
   :is(#day-view, #ws-body) .dv-warm-go { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--sand); color: var(--ink); }
+  #ws-body .dv-warm-go::after { content: ''; flex: none; background: currentColor; }   /* the arrow's base was the day view's only: blank in a Library workout */
   :is(#day-view, #ws-body) .dv-warm-go::after { width: 18px; height: 18px; -webkit-mask: var(--chev-down) center / 18px no-repeat; mask: var(--chev-down) center / 18px no-repeat; transition: transform .24s cubic-bezier(.2, .8, .2, 1); }
   :is(#day-view, #ws-body) .dv-warm.open .dv-warm-go::after { transform: rotate(180deg); }
   :is(#day-view, #ws-body) .dv-warm-list[hidden] { display: none; }
@@ -4249,21 +4250,21 @@
   /* the rating: two rows of five big keys; the note; the WhatsApp row (the About sheet's Your history recipe) */
   :where(#day-view, #screen-workout) .finish-rate { padding: 24px var(--g) 0; text-align: start; }
   :where(#day-view, #screen-workout) .complete-rate-slot .finish-rate { margin-top: 0; }
-  :where(#day-view) .complete-rpe { max-width: none; margin: 0; }
-  :where(#day-view) .complete-rpe-label { margin: 0; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
-  :where(#day-view) .complete-rpe-hint { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 0; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  :where(#day-view, #screen-workout) .complete-rpe { max-width: none; margin: 0; }
+  :where(#day-view, #screen-workout) .complete-rpe-label { margin: 0; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
+  :where(#day-view, #screen-workout) .complete-rpe-hint { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 0; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
   /* the ten keys, blue (easy) to orange (maximum): a tint each, the chosen one black */
-  :where(#day-view) .complete-rpe-buttons { gap: 4px; margin-top: 12px; }
-  :where(#day-view) .complete-rpe-btn { height: 48px; border: 0; border-radius: 12px; background: hsl(var(--rh, 220) 85% 94%); color: hsl(var(--rh, 220) 55% 32%);
+  :where(#day-view, #screen-workout) .complete-rpe-buttons { gap: 4px; margin-top: 12px; }
+  :where(#day-view, #screen-workout) .complete-rpe-btn { height: 48px; border: 0; border-radius: 12px; background: hsl(var(--rh, 220) 85% 94%); color: hsl(var(--rh, 220) 55% 32%);
     font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0; }
-  :where(#day-view) .complete-rpe-btn.selected { background: var(--btn); color: var(--act-on); box-shadow: none; }
-  :where(#day-view) .complete-rpe-btn:nth-child(1) { --rh: 210; } :where(#day-view) .complete-rpe-btn:nth-child(2) { --rh: 218; }
-  :where(#day-view) .complete-rpe-btn:nth-child(3) { --rh: 240; } :where(#day-view) .complete-rpe-btn:nth-child(4) { --rh: 255; }
-  :where(#day-view) .complete-rpe-btn:nth-child(5) { --rh: 270; } :where(#day-view) .complete-rpe-btn:nth-child(6) { --rh: 285; }
-  :where(#day-view) .complete-rpe-btn:nth-child(7) { --rh: 300; } :where(#day-view) .complete-rpe-btn:nth-child(8) { --rh: 340; }
-  :where(#day-view) .complete-rpe-btn:nth-child(9) { --rh: 20; } :where(#day-view) .complete-rpe-btn:nth-child(10) { --rh: 28; }
-  body[data-dark] :where(#day-view) .complete-rpe-btn { background: hsl(var(--rh, 220) 30% 22%); color: hsl(var(--rh, 220) 80% 80%); }
-  body[data-dark] :where(#day-view) .complete-rpe-btn.selected { background: var(--btn); color: var(--act-on); }
+  :where(#day-view, #screen-workout) .complete-rpe-btn.selected { background: var(--btn); color: var(--act-on); box-shadow: none; }
+  :where(#day-view, #screen-workout) .complete-rpe-btn:nth-child(1) { --rh: 210; } :where(#day-view, #screen-workout) .complete-rpe-btn:nth-child(2) { --rh: 218; }
+  :where(#day-view, #screen-workout) .complete-rpe-btn:nth-child(3) { --rh: 240; } :where(#day-view, #screen-workout) .complete-rpe-btn:nth-child(4) { --rh: 255; }
+  :where(#day-view, #screen-workout) .complete-rpe-btn:nth-child(5) { --rh: 270; } :where(#day-view, #screen-workout) .complete-rpe-btn:nth-child(6) { --rh: 285; }
+  :where(#day-view, #screen-workout) .complete-rpe-btn:nth-child(7) { --rh: 300; } :where(#day-view, #screen-workout) .complete-rpe-btn:nth-child(8) { --rh: 340; }
+  :where(#day-view, #screen-workout) .complete-rpe-btn:nth-child(9) { --rh: 20; } :where(#day-view, #screen-workout) .complete-rpe-btn:nth-child(10) { --rh: 28; }
+  body[data-dark] :where(#day-view, #screen-workout) .complete-rpe-btn { background: hsl(var(--rh, 220) 30% 22%); color: hsl(var(--rh, 220) 80% 80%); }
+  body[data-dark] :where(#day-view, #screen-workout) .complete-rpe-btn.selected { background: var(--btn); color: var(--act-on); }
   :where(#day-view) .complete-note { max-width: none; margin: 24px 0 0; }
   :where(#day-view) .complete-note-label { margin: 0; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
   :where(#day-view) .complete-note-input { min-height: 72px; margin-top: 8px; padding: 12px 16px; border: 0; border-radius: 16px; background: var(--sand);
@@ -4437,7 +4438,7 @@
   body[data-dark] :where(#day-view) .wa-inline { border-color: var(--box); color: var(--ink); }
   body[data-dark] :where(#day-view) .session-complete .complete-habit-text { color: var(--ink); }
   body[data-dark] :where(#day-view) .session-complete .complete-habit-text b { color: var(--green-ink); }
-  body[data-dark] :where(#day-view) .complete-rpe-btn.selected { background: var(--mark); }   /* #0E4A36 sinks on #181818 */
+  body[data-dark] :where(#day-view, #screen-workout) .complete-rpe-btn.selected { background: var(--mark); }   /* #0E4A36 sinks on #181818 */
   @media (max-width: 359px) {
     :where(#day-view) .wa-inline, :where(#day-view) .session-complete .complete-habit { gap: 16px; }
   }
@@ -5109,43 +5110,17 @@
   .ws-chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .ws-chips:empty { display: none; }
   .ws-chips + .ws-title, .ws-chips + .ar-htitle { margin-top: 12px; }
-  .ws-by { display: flex; align-items: center; gap: 8px; margin-top: 12px; font: 600 var(--fs-body)/1 'Barlow', sans-serif; color: var(--ink); }
-  .ws-by[hidden] { display: none; }
-  .ws-by-av { flex: none; display: block; width: 32px; height: 32px; overflow: hidden; border-radius: 50%; background: var(--voice); }
-  .ws-by-av img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .ws-facts { display: grid; gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
-  .ws-facts:empty { display: none; }
-  .ws-facts li { display: flex; align-items: center; gap: 12px; font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
-  .ws-facts svg { flex: none; width: 24px; height: 24px; color: var(--grey); }
-  .ws-facts li > span { min-width: 0; }
 
   /* Before you start: a white card on the paper, as every card around it (the old 4 px clay stripe went with the redesign). The
      row is the fold: BEFORE YOU START in clay mono over "Safety checks: what to stop for", a short count at the right ("4 things") and the app's
      ⌄ (turned when open). It is open the first time each session is opened on this phone and one folded row after that (renderBefore(); Love All
      B4 made the head one row, 2026-10-24); it folds by its own tap only, never by Why this session's. Its paragraphs are at reading size. */
-  .ws-before { margin: 16px var(--g) 0; overflow: hidden; border-radius: 16px; background: var(--row); box-shadow: var(--sh); }
-  .ws-before[hidden] { display: none; }
-  .ws-before-h { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: 0; padding: 8px 16px; border: 0; border-radius: 0; background: transparent;
-    color: var(--ink); text-align: left; cursor: pointer; }
-  .ws-before-h:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   .wb-t { flex: 1; min-width: 0; display: grid; gap: 5px; }
   .wb-k { font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); }
   .wb-l { flex: none; font: 500 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--grey); white-space: nowrap; }
   .wb-s { font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }   /* folded, the row still says what it holds: a red flag is never out of sight */
   .wb-c { flex: none; width: 18px; height: 18px; background: var(--grey); transition: transform .2s ease;
     -webkit-mask: var(--chev-down) center / 18px no-repeat; mask: var(--chev-down) center / 18px no-repeat; }
-  .ws-before-h[aria-expanded="true"] .wb-c { transform: rotate(180deg); }
-  .ws-stop { display: flex; align-items: center; gap: 12px; width: calc(100% - 2 * var(--g)); min-height: 48px; margin: 8px var(--g) 0; padding: 8px 16px; border: 0; border-radius: 16px;
-    background: var(--row); box-shadow: var(--sh); color: var(--ink); text-align: left; cursor: pointer; }
-  .ws-stop[hidden] { display: none; }
-  .ws-stop:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-  .ws-stop-t { flex: 1; font: 500 var(--fs-body)/1.35 'Barlow', sans-serif; color: var(--ink); }
-  .ws-before-b { padding: 0 16px 14px; }
-  .ws-before-b[hidden] { display: none; }
-  .ws-before-b p { margin: 0 0 10px; font: 400 var(--fs-body)/1.55 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
-  .ws-before-b p:last-child { margin-bottom: 0; }
-  .ws-before-b p b { font: 700 var(--fs-body)/1.55 'Barlow', sans-serif; color: var(--ink); }
-  .ws-before-b p b::after { content: ':'; }
 
   /* Why this session: ONE short paragraph, Amir's small black bubble (his voice colour, as the Coach tab's lines). */
   .ws-why { margin: 16px var(--g) 0; }
@@ -5160,6 +5135,62 @@
     font: 700 var(--fs-lead)/1 'Barlow', sans-serif; cursor: pointer; }
   .ws-start-b:active { transform: scale(.97); }
   .ws-start-b:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* 6b. THE WORKOUT PAGE, REDRAWN (Amir, 2026-12-12, the board's mockup: "build it"). The picture is taller and carries the kind chip, the name and ONE
+     line of facts in white over a dark fade; Amir's intro is a comment from him (his photo, a white bubble, two lines and More) whose last row is Before
+     you start (a sheet, openBefore()); Start is pinned over the tab bar with Train mode as one small link under it; Read next and "Did it already? Mark
+     as done" end the page. The page keeps room at its foot for the pinned Start while it shows. */
+  #screen-workout .ws-cover .lc-pic { aspect-ratio: 4 / 3; }
+  #screen-workout .ws-cover::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to bottom, rgba(0,0,0,0) 36%, rgba(0,0,0,.74) 100%); pointer-events: none; }
+  #screen-workout .ws-cover > .lb-back, #screen-workout .ws-cover > .lb-save-top { z-index: 3; }
+  #screen-workout .ws-head { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 0 var(--g) 18px; background: none; }
+  #screen-workout .ws-title { color: #fff; }
+  #screen-workout .ws-line { margin-top: 8px; font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: rgba(255,255,255,.92); }
+  #screen-workout .ws-line i { font-style: normal; }
+  #screen-workout .ws-why { position: relative; margin: 16px var(--g) 0; padding-left: 48px; }
+  #screen-workout .ws-why[hidden] { display: none; }
+  #screen-workout .ws-why-av { position: absolute; left: 0; top: 0; width: 36px; height: 36px; overflow: hidden; border-radius: 50%; background: var(--sand); }
+  #screen-workout .ws-why-av img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  #screen-workout .ws-why-bub { overflow: hidden; border-radius: 4px 18px 18px 18px; background: var(--row); box-shadow: var(--sh); }
+  #screen-workout .ws-why-body { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: none; margin: 0; padding: 12px 14px 0; border-radius: 0;
+    background: none; color: var(--ink); font: 500 var(--fs-body)/1.45 'Barlow', sans-serif; }
+  #screen-workout .ws-why-body[hidden] { display: none; }
+  #screen-workout .ws-why.open .ws-why-body { display: block; }
+  #screen-workout .ws-why-body p { margin: 0 0 8px; } #screen-workout .ws-why-body p:last-child { margin-bottom: 0; }
+  #screen-workout .ws-why-more { display: block; min-height: 36px; margin: 2px 14px 0; padding: 0; border: 0; background: none; cursor: pointer;
+    font: 700 var(--fs-body)/1 'Barlow', sans-serif; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  #screen-workout .ws-why-more[hidden] { display: none; }
+  #screen-workout .ws-bys { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; margin: 8px 0 0; padding: 0 14px; border: 0; border-top: 1px solid var(--hair);
+    background: none; color: var(--ink); text-align: start; cursor: pointer; }
+  #screen-workout .ws-bys[hidden] { display: none; }
+  #screen-workout .ws-why-body[hidden] ~ .ws-bys { margin: 0; border-top: 0; }
+  #screen-workout .ws-bys .wb-k { font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; }
+  #screen-workout .ws-bys .wb-s { flex: 1; font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  #screen-workout .ws-bys .sr-go { color: var(--grey); }
+  #screen-workout .ws-bys:focus-visible, #screen-workout .ws-why-more:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  #screen-workout .ws-start { position: fixed; z-index: 45; left: var(--app-gutter, 0px); right: var(--app-gutter, 0px); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); margin: 0;
+    padding: 18px var(--g) 4px; background: linear-gradient(to top, var(--paper) 72%, transparent); }
+  #screen-workout .ws-start[hidden] { display: none; }
+  #screen-workout:has(.ws-start:not([hidden])) { padding-bottom: 150px; }
+  #screen-workout .ws-mode { display: flex; justify-content: center; margin: 4px 0 0; }
+  #screen-workout .ws-mode-l { min-height: 36px; padding: 0 8px; border: 0; background: none; cursor: pointer; font: 500 var(--fs-small)/1 'Barlow', sans-serif; color: var(--grey); }
+  #screen-workout .ws-mode-l u { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+  #screen-workout .ws-next { margin: 32px var(--g) 0; }
+  #screen-workout .ws-next[hidden] { display: none; }
+  #screen-workout .ws-next-h { margin: 0; font: 700 var(--fs-title)/1.15 'Barlow', sans-serif; color: var(--ink); }
+  #screen-workout .ws-next-s { margin: 4px 0 12px; font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
+  #screen-workout #ws-reads { display: grid; gap: 8px; margin: 0; }
+  #screen-workout .ws-nr { padding: 10px; }
+  #screen-workout .ws-nr .pb-pic { flex: none; width: 72px; height: 54px; overflow: hidden; border-radius: 10px; }
+  #screen-workout .ws-nr .pb-thumb { display: block; width: 100%; height: 100%; object-fit: cover; }
+  #screen-workout .ws-markdone { display: block; min-height: 44px; margin: 20px auto 40px; padding: 0 12px; border: 0; background: none; cursor: pointer; font: 500 var(--fs-body)/1 'Barlow', sans-serif; color: var(--grey); }
+  #screen-workout .ws-markdone[hidden] { display: none; }
+  #screen-workout .ws-markdone u { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+  #screen-workout .ws-mins { display: flex; align-items: baseline; gap: 6px; margin: 6px 0 20px; color: var(--ink); }
+  #screen-workout .ws-mins b { font: 700 var(--fs-head)/1 'Barlow', sans-serif; }
+  #screen-workout .ws-mins span { font: 500 var(--fs-body)/1 'Barlow', sans-serif; }
+  #screen-workout .ws-mins small { margin-inline-start: 8px; font: 400 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  #screen-workout .ws-rpe { margin: 0 0 20px; }
 
   /* The cards: the day's rows (CENTRE COURT). The gutter is --g, which the block titles' hairline needs to run to the edge. */
   #screen-workout #ws-body { padding: 0; }
@@ -8961,45 +8992,42 @@
 </div>
 
 <!-- ═══ WORKOUT SESSION ═══ a single library workout opened from a card in a category (or a LIB-01 suggestion, a read's "Train it", a saved one). The
-     training day's look (stage 3): the picture edge to edge with a round back button and the save mark, the kind chip, the name, "By Amir" with his
-     face, four icon rows (minutes and level · focus · kit · format), ONE short paragraph in his voice (intro[0]), "Read with it" (a black row), Before
-     you start as ONE folded row, When to stop, Start, then the white exercise cards. Check-off is local to the phone (keyed by workout id); the one thing
+     training day's look; redrawn 2026-12-12, see the note at the top of the screen below. Check-off is local to the phone (keyed by workout id); the one thing
      that DOES reach the server is the Done below, which writes a row to public.library_sessions (stage28, stage156) that feeds the habits and the
      coach's report. See supabase/stage28_library_sessions.sql. -->
 <div id="screen-workout" class="screen">
-  <div class="lc-cover">
+  <!-- THE WORKOUT PAGE, redrawn (Amir, 2026-12-12: "for the library workout i think there are too much texts and options on the first page, which other
+       apps dont have it", the board's mockup, "build it"): the picture with the kind chip, the name and ONE line of facts on it; Amir's intro as a
+       comment from him (his photo, two lines and More) with Before you start as its last row (a sheet holding every caution, When to stop's included);
+       the warm-up and the exercises; Read next at the end; Start pinned at the foot with Train mode as one small link. The finish (minutes from the clock,
+       how hard as 1-10) is asked only once the session is finished, or from "Did it already? Mark as done" at the end of the page. -->
+  <div class="lc-cover ws-cover">
     <div class="hm-pic lc-pic" id="ws-pic"></div>
     <button type="button" class="nav-back lb-back" onclick="wsBack()" aria-label="Back"></button>
     <button type="button" class="lb-save lb-save-top" id="ws-save" onclick="libToggleSave(this.dataset.id, event)" aria-pressed="false" aria-label="Save this workout"></button>
+    <div class="ws-head" id="ws-head">
+      <div class="ws-chips" id="ws-chips"></div>
+      <h1 class="ws-title" id="ws-title"></h1>
+      <div class="ws-line" id="ws-line"></div>
+    </div>
   </div>
-  <div class="ws-head" id="ws-head">
-    <div class="ws-chips" id="ws-chips"></div>
-    <h1 class="ws-title" id="ws-title"></h1>
-    <div class="ws-by" id="ws-by" hidden><span class="ws-by-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"></span><span>By Amir</span></div>
-    <ul class="ws-facts" id="ws-facts"></ul>
+  <div class="ws-why" id="ws-why" hidden>
+    <span class="ws-why-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"></span>
+    <div class="ws-why-bub" role="note" aria-label="Amir">
+      <div class="ws-why-body" id="ws-why-body"></div>
+      <button type="button" class="ws-why-more" id="ws-why-more" onclick="wsWhyMore(this)" hidden>More</button>
+      <button type="button" class="ws-bys" id="ws-before-btn" onclick="openBefore()" hidden><span class="wb-k">Before you start</span><span class="wb-s" id="ws-before-n"></span><span class="sr-go" aria-hidden="true">›</span></button>
+    </div>
   </div>
-  <!-- Why: ONE short paragraph, Amir's small black bubble -->
-  <div class="ws-why" id="ws-why" hidden><div class="ws-why-body" id="ws-why-body"></div></div>
-  <div id="ws-reads"></div>
-  <!-- Before you start: the workout's own cautions (its `before` rows that are about THIS session: its kit, the 48 hours, the first time), ONE folded row,
-       closed until the athlete opens it. Its own element: a caution must never be the thing a closed toggle hides. The general stop rows (Stop now,
-       Stop and get it checked, Not today, A day or two later) are one row under it, "When to stop", which opens a sheet (renderBefore(),
-       openWhenToStop()). Nothing is left out: the rows are only moved and folded. -->
-  <section class="ws-before" id="ws-before" aria-labelledby="ws-before-h" hidden>
-    <button type="button" class="ws-before-h" id="ws-before-btn" aria-expanded="false" aria-controls="ws-before-body" onclick="toggleBefore()">
-      <span class="wb-t"><span class="wb-k" id="ws-before-h">Before you start</span><span class="wb-s" id="ws-before-n"></span></span>
-      <span class="wb-c" aria-hidden="true"></span>
-    </button>
-    <div class="ws-before-b" id="ws-before-body" hidden></div>
-  </section>
-  <button type="button" class="ws-stop" id="ws-stop" onclick="openWhenToStop()" hidden><span class="ws-stop-t">When to stop: the same for every workout</span><span class="sr-go" aria-hidden="true">›</span></button>
-  <div class="ws-start" id="ws-start"><div class="ws-mode" id="ws-mode"></div><button type="button" class="ws-start-b" onclick="wsStart()">Start</button></div>
+  <div class="ws-start" id="ws-start"><button type="button" class="ws-start-b" onclick="wsStart()">Start</button><div class="ws-mode" id="ws-mode"></div></div>
   <div id="ws-barwrap" hidden></div>   <!-- the session bar of a started workout (wsBarHTML()): the training day's own, under the day id 'ws' -->
   <div id="ws-body"></div>
   <div id="ws-finish" class="ws-finish" hidden>
     <button type="button" class="ws-done-btn" id="ws-done-btn" onclick="markLibraryDone()"></button>
     <div class="ws-done-note" id="ws-done-note"></div>
   </div>
+  <section class="ws-next" id="ws-next" hidden><h2 class="ws-next-h">Read next</h2><p class="ws-next-s">Short reads that go with this workout</p><div class="ws-next-l" id="ws-reads"></div></section>
+  <button type="button" class="ws-markdone" id="ws-markdone" onclick="wsOpenMarkDone()" hidden>Did it already? <u>Mark as done</u></button>
 </div>
 
 <!-- ═══ ARTICLE ═══ a single read opened from Library → Reads or via ?article= deep-link. The workout page's shape: the picture box with the round back button,
@@ -28174,9 +28202,21 @@ function renderWhy(wk) {
   const body = document.getElementById('ws-why-body');
   if (!wrap || !body) return;
   const paras = Array.isArray(wk && wk.intro) ? wk.intro.filter(Boolean) : (wk && typeof wk.intro === 'string' && wk.intro ? [wk.intro] : []);
-  wrap.hidden = !paras.length;
-  body.textContent = paras[0] || '';
+  const hasBefore = Array.isArray(wk && wk.before) && wk.before.some(r => r && (typeof r === 'string' ? r : r.text));
+  wrap.hidden = !paras.length && !hasBefore;
+  // His intro, two lines and More (2026-12-12); More shows the whole of it, every paragraph.
+  body.innerHTML = paras.map(t => `<p>${esc(t)}</p>`).join('');
+  body.hidden = !paras.length;
+  wrap.classList.remove('open');
+  const more = document.getElementById('ws-why-more');
+  if (more) { more.textContent = 'More'; requestAnimationFrame(() => { more.hidden = !(paras.length > 1 || body.scrollHeight > body.clientHeight + 2); }); }
 }
+function wsWhyMore(btn) {
+  const w = document.getElementById('ws-why');
+  if (!w) return;
+  btn.textContent = w.classList.toggle('open') ? 'Less' : 'More';
+}
+window.wsWhyMore = wsWhyMore;
 // The cautions (2026-12-08, Amir: a workout page opened with a screen of cautions before the Why). `before` is an array of { label, text } rows;
 // a bare string is accepted too. They are SPLIT, nothing is dropped:
 //   own   the rows about THIS session (its kit, the 48 hours, the first time, who it is for): ONE folded row, "Before you start", closed
@@ -28188,49 +28228,30 @@ function renderWhy(wk) {
 function libWsKinds(list) {
   return (Array.isArray(list) ? list : []).map(r => (r && typeof r === 'object' && /^(stop now|stop and get it (checked|looked at)|not today|a day or two later)$/i.test(String(r.label || '').trim())) ? 'stop' : 'own');
 }
-let _wsStopRows = [];
-function _wsBeforeOpen(open) {
-  const wrap = document.getElementById('ws-before');
-  const body = document.getElementById('ws-before-body');
-  const btn  = document.getElementById('ws-before-btn');
-  if (wrap) wrap.classList.toggle('is-open', open);
-  if (body) body.hidden = !open;
-  if (btn)  btn.setAttribute('aria-expanded', String(open));
-}
+// BEFORE YOU START is one sheet now, opened from the last row of Amir's comment (2026-12-12: "when to stop should be removed, none of the other apps
+// have that", "can we put before you start somewhere as well?"). The When to stop row went; its rows did not: the sheet holds every caution, the
+// workout's own first (its kit, the 48 hours, the first time), then the stop rows (Not today, Stop now, Stop and get it checked, A day or two later).
+let _wsBeforeRows = [];
 function renderBefore(wk) {
-  const wrap = document.getElementById('ws-before');
-  const body = document.getElementById('ws-before-body');
-  const stop = document.getElementById('ws-stop');
-  if (!wrap || !body) return;
+  const btn = document.getElementById('ws-before-btn');
   const list = Array.isArray(wk && wk.before) ? wk.before : [];
   const kinds = (wk && Array.isArray(wk._bk) && wk._bk.length === list.length) ? wk._bk : libWsKinds(list);
   const own = [], gen = [];
   list.forEach((r, i) => { if (r && (typeof r === 'string' ? r : r.text)) (kinds[i] === 'stop' ? gen : own).push(r); });
-  _wsStopRows = gen;
-  if (stop) stop.hidden = !gen.length;
-  if (!own.length) { wrap.hidden = true; body.innerHTML = ''; return; }
-  body.innerHTML = own.map(r => typeof r === 'string'
-    ? `<p>${esc(r)}</p>`
-    : `<p>${r.label ? `<b>${esc(r.label)}</b> ` : ''}${esc(r.text)}</p>`).join('');
-  wrap.hidden = false;
+  _wsBeforeRows = own.concat(gen);
+  if (!btn) return;
+  btn.hidden = !_wsBeforeRows.length;
   const n = document.getElementById('ws-before-n');
-  if (n) n.textContent = own.length + (own.length === 1 ? ' thing' : ' things');
-  _wsBeforeOpen(false);
+  if (n) n.textContent = _wsBeforeRows.length + (_wsBeforeRows.length === 1 ? ' thing' : ' things');
 }
-// The "When to stop" sheet: this workout's general stop rows, in its own words, as one list.
-function openWhenToStop() {
-  if (!_wsStopRows.length) return;
-  _csShow(_csHero('Safety', 'When to stop', 'If any of these happen, stop.')
-    + '<section class="ax-band cs-band"><ul class="cs-card">' + _wsStopRows.map(r => typeof r === 'string'
+function openBefore() {
+  if (!_wsBeforeRows.length) return;
+  _csShow(_csHero('Safety', 'Before you start', 'Read this before the first set.')
+    + '<section class="ax-band cs-band"><ul class="cs-card">' + _wsBeforeRows.map(r => typeof r === 'string'
       ? `<li>${esc(r)}</li>`
       : `<li>${r.label ? `<b>${esc(r.label)}.</b> ` : ''}${esc(r.text)}</li>`).join('') + '</ul></section>');
 }
-window.openWhenToStop = openWhenToStop;
-function toggleBefore() {
-  const btn = document.getElementById('ws-before-btn');
-  _wsBeforeOpen(!(btn && btn.getAttribute('aria-expanded') === 'true'));
-}
-window.toggleBefore = toggleBefore;
+window.openBefore = openBefore;
 
 function _wsSlug(wk, file) {
   if (wk && wk.category && wk.id) return 'workouts/' + wk.category + '/' + wk.id;
@@ -28245,6 +28266,18 @@ const LIB_IC = {
   kit: '<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>',
   format: '<path d="M4 7h16M4 12h16M4 17h10"/>',
 };
+// The facts on the picture, ONE line (2026-12-12): minutes · level · the kit, each its own word for the Farsi. The kit is the workout's main kit
+// (its `equipment`), else its first piece; the full list is in How to do it on each exercise.
+function libLineHtml(wk) {
+  const sp = t => `<span>${esc(t)}</span>`;
+  const kit = wk.equipment ? libKitShort(wk) : (Array.isArray(wk.kit) && wk.kit.length ? wk.kit[0] : '');
+  return [wk.duration, wk.level, kit].filter(Boolean).map(sp).join('<i aria-hidden="true"> · </i>');
+}
+function libNextRow(a) {
+  const p = libPlain(a);
+  return `<button type="button" class="rd-row ws-nr" data-file="${esc(a.file || '')}" onclick="openArticle(this.dataset.file)">${pbThumb(a.file || '')}<span class="rd-b">`
+    + `<span class="rd-t">${esc(a.title || '')}</span>${p ? `<span class="rd-p" translate="no">${esc(p)}</span>` : ''}</span></button>`;
+}
 function libFactsHtml(wk) {
   const sp = t => `<span>${esc(t)}</span>`;
   const row = (ic, inner) => `<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LIB_IC[ic]}</svg><span>${inner}</span></li>`;
@@ -28482,9 +28515,16 @@ function wsPaintStart() {
   // Train mode or List over Start, as on a training day (2026-12-11, "can we apply this to the workout sessions in library as well?"): the same pick,
   // the same phone setting, only where the workout has sets to log and a session can run.
   const mode = document.getElementById('ws-mode');
-  if (mode) { const h = _wsCurrent.live && dayHasStandard('ws') ? modeHTML() : ''; if (mode.innerHTML !== h) mode.innerHTML = h; mode.hidden = !h; }
+  if (mode) { const h = _wsCurrent.live && dayHasStandard('ws') ? wsModeHTML() : ''; if (mode.innerHTML !== h) mode.innerHTML = h; mode.hidden = !h; }
   paintSessionChrome();
 }
+// Train mode or List as ONE small link under the pinned Start (2026-12-12, the page redrawn): the same phone setting as the day's pick.
+function wsModeHTML() {
+  const on = guidedPref();
+  return `<button type="button" class="ws-mode-l" onclick="wsModeFlip()">${on ? '<span>In Train mode</span> · <u>List instead</u>' : '<span>On the list</span> · <u>Train mode instead</u>'}</button>`;
+}
+function wsModeFlip() { setGuidedPref(!guidedPref()); wsPaintStart(); }
+window.wsModeFlip = wsModeFlip;
 // The finish card follows the sets: Minutes, How hard and Done show once it is ready (every set ticked, or Stop here taken).
 function wsPaintFinish() { if (_wsCurrent) renderLibraryDone(); }
 // Reset (the bar's ⋯, two taps): the sets, ratings, clock and ticks of this workout go, and the page is drawn again as it was before Start.
@@ -28534,9 +28574,9 @@ async function openWorkout(file) {
   if (act && act.id !== 'screen-workout') _wsFrom = act.id === 'screen-libcat' ? 'libcat' : act.id === 'screen-article' ? 'article' : '';   // ← goes back to where it was opened from
   document.getElementById('ws-title').textContent = 'Loading…';
   document.getElementById('ws-chips').innerHTML = '';
-  document.getElementById('ws-facts').innerHTML = '';
+  document.getElementById('ws-line').innerHTML = '';
   document.getElementById('ws-reads').innerHTML = '';
-  document.getElementById('ws-by').hidden = true;
+  { const nx = document.getElementById('ws-next'); if (nx) nx.hidden = true; const md = document.getElementById('ws-markdone'); if (md) md.hidden = true; }
   body.innerHTML = '';
   // Both stay cleared until the workout is actually loaded, so a failed load
   // cannot leave the PREVIOUS workout's Done button on screen pointing at the
@@ -28547,11 +28587,9 @@ async function openWorkout(file) {
   if (why) why.hidden = true;
   // Same reason as the two above: a failed load must not leave the PREVIOUS workout's
   // safety rows sitting under a different workout's title.
-  const bef = document.getElementById('ws-before');
+  const bef = document.getElementById('ws-before-btn');
   if (bef) bef.hidden = true;
-  const stp = document.getElementById('ws-stop');
-  if (stp) stp.hidden = true;
-  _wsStopRows = [];
+  _wsBeforeRows = [];
   _wsCurrent = null;
   goTo('workout');
 
@@ -28575,7 +28613,7 @@ async function openWorkout(file) {
   const id = wk.id || file;
   _wsCurrent = { id, file, wk, live: wsLive(), checkKey: 'wkout_' + id, slug: _wsSlug(wk, file), countsAs: wk.countsAs || '',
     // stage156: what Done records, besides "did it": the minutes (the workout's own length to start) and how hard, the Court Log's three words
-    mins: parseInt(String(wk.duration || ''), 10) || 30, effort: 'normal' };
+    mins: parseInt(String(wk.duration || ''), 10) || 30, rpe: 0, markOpen: false };
   markLibSeen(wk.id);   // a suggestion for this session has done its job (LIB-01)
   if (_wsCurrent.live) wsSweep();   // what an earlier day left on this phone for this workout is filed or cleared first
 
@@ -28590,13 +28628,15 @@ async function openWorkout(file) {
   wsPic.innerHTML = libWorkoutPic(wk, look);
   document.getElementById('ws-chips').innerHTML = homeKindChip(look.kind, cat ? cat.title : '');
   document.getElementById('ws-title').textContent = wk.title || 'Workout';
-  document.getElementById('ws-by').hidden = false;
-  document.getElementById('ws-facts').innerHTML = libFactsHtml(wk);
+  document.getElementById('ws-line').innerHTML = libLineHtml(wk);
   const sv = document.getElementById('ws-save');
   sv.dataset.id = id;
   libPaintSaves();
   renderWhy(wk);
-  document.getElementById('ws-reads').innerHTML = libReadItems(wk.reads || []).map(a => libReadRow(a, 'Read with it')).join('');
+  // Read next, at the end of the page (2026-12-12: "the related reads can be at the end as a suggestion"): each read with its cover's small copy.
+  const reads = libReadItems(wk.reads || []);
+  document.getElementById('ws-reads').innerHTML = reads.map(a => libNextRow(a)).join('');
+  document.getElementById('ws-next').hidden = !reads.length;
   renderBefore(wk);
 
   // Body: the SAME exercise cards as the training day (renderExercise()), with the warm-up as its one folded card and a header per block (a kind dot,
@@ -28771,13 +28811,20 @@ function renderLibraryDone() {
   // should be able to put a row in someone's training record.
   // The demo records too, on this phone only (markLibraryDone() sends nothing there). A started session (stage 6's Start) asks for its Minutes, How hard
   // and Done only once its finish card is ready (every set ticked, or Stop here); before Start it is the old "Mark as done" at the foot of the page.
-  if (!wsLive()) { wrap.hidden = true; return; }
+  const md = document.getElementById('ws-markdone');
+  if (!wsLive()) { wrap.hidden = true; if (md) md.hidden = true; return; }
   const tw = loadTimer('ws'), under = !!(_wsCurrent.live && tw && tw.sessionStart && !tw.finished && !sessionIsStale(tw.sessionStart));
   const conf = document.getElementById('confirm-ws');
-  wrap.hidden = under && !(conf && conf.classList.contains('ready'));
+  // ASKED AFTER, NEVER BEFORE (2026-12-12: "the finish and time and difficulty should asked after finishing the session not before starting"): before
+  // Start the page carries only "Did it already? Mark as done" at its end, which opens the same finish (minutes = the workout's own length).
+  const started = !!(tw && tw.sessionStart);
+  const doneToday = _wsIsDoneToday(_wsCurrent.id);
+  if (md) md.hidden = under || started || doneToday || !!_wsCurrent.markOpen;
+  wrap.hidden = under ? !(conf && conf.classList.contains('ready')) : !(_wsCurrent.markOpen || doneToday || started);
   wrap.classList.toggle('ws-after', !!(conf && _wsCurrent.live && tw && tw.sessionStart));   // under the finish card: no gap of its own
-  if (wrap.hidden) return;
-  if (under && !_wsCurrent.minsT) _wsCurrent.mins = Math.max(1, Math.round(timerElapsedMs('ws') / 60000));   // the clock's minutes, editable
+  if (wrap.hidden) { note.textContent = ''; return; }   // nothing of the last workout's finish stays behind
+  // The minutes are the clock's, and are not changed by hand (2026-12-12: "shouldnt be allowed to change time"); a Done with no session takes the workout's own length.
+  if (under) _wsCurrent.mins = Math.max(1, Math.round(timerElapsedMs('ws') / 60000));
 
   const label = libTickLabel(_wsCurrent.countsAs);
   const done  = _wsIsDoneToday(_wsCurrent.id);
@@ -28789,13 +28836,16 @@ function renderLibraryDone() {
   let ask = document.getElementById('ws-ask');
   if (!ask) { ask = document.createElement('div'); ask.id = 'ws-ask'; ask.className = 'ws-ask'; wrap.insertBefore(ask, btn); }
   ask.hidden = done;
-  const sig = [done, _wsCurrent.effort, _wsCurrent.minsT ? 't' : _wsCurrent.mins].join('|');
+  const sig = [done, _wsCurrent.rpe || '', _wsCurrent.mins, under ? 'u' : ''].join('|');
   if (!done && ask.dataset.sig !== sig) {
     ask.dataset.sig = sig;
-    const c = _wsCurrent, chip = (v, l) => `<button type="button" class="pl-chip" aria-pressed="${c.effort === v}" onclick="wsPickEffort('${v}')">${esc(l)}</button>`;
+    const c = _wsCurrent;
+    // How hard as 1 to 10, the training day's own question and buttons (2026-12-12: "instead of easy,medium, hard , make it rpe, like our normal workout")
     ask.innerHTML = `<div class="act-sec">Minutes</div>
-      <div class="act-min"><input id="ws-mins" type="number" inputmode="numeric" min="1" max="600" step="5" value="${Number(c.mins) || ''}" aria-label="Minutes" oninput="_wsCurrent && (_wsCurrent.mins = this.value, _wsCurrent.minsT = true)"></div>
-      <div class="act-sec">How hard</div><div class="act-row">${ACT_EFFORT.map(([v, l]) => chip(v, l)).join('')}</div>`;
+      <div class="ws-mins"><b>${Number(c.mins) || 0}</b> <span>min</span><small>${under ? 'From your clock' : 'The workout\u2019s length'}</small></div>
+      <div class="complete-rpe ws-rpe"><div class="complete-rpe-label">How hard was that session?</div>
+        <div class="complete-rpe-buttons">${[1,2,3,4,5,6,7,8,9,10].map(n => `<button type="button" class="complete-rpe-btn${c.rpe === n ? ' selected' : ''}" data-rpe="${n}" aria-label="Session rating ${n} of 10" onclick="wsPickRpe(${n})">${n}</button>`).join('')}</div>
+        <div class="complete-rpe-hint"><span>1 = very easy</span><span>10 = maximum effort</span></div></div>`;
   }
 
   // Promise a habit tick only when Done gives one (CNT-01, libTickLabel()): an add-on habit counts only once the athlete has
@@ -28850,17 +28900,21 @@ async function markLibraryDone() {
   // the one still waiting on the phone, sets and all (logic audit L-1, 2026-12-10).
   const t0 = loadTimer('ws'), under = !!(_wsCurrent.live && t0 && t0.sessionStart && !t0.finished);
   if (!under && _wsIsDoneToday(_wsCurrent.id)) return;
-  const mins = Math.round(Number(_wsCurrent.mins));
-  if (!(mins >= 1 && mins <= 600)) {
-    if (note) note.textContent = 'How many minutes? Type a number.';
-    const f = document.getElementById('ws-mins'); if (f) f.focus();
+  if (under) _wsCurrent.mins = Math.max(1, Math.round(timerElapsedMs('ws') / 60000));
+  const mins = Math.min(600, Math.max(1, Math.round(Number(_wsCurrent.mins)) || 1));
+  const rpe = Number(_wsCurrent.rpe) || 0;
+  if (!(rpe >= 1 && rpe <= 10)) {   // how hard is asked, as the training day asks it
+    if (note) note.textContent = 'How hard was it? Tap a number, 1 to 10.';
+    const b = document.querySelector('#ws-ask .complete-rpe-buttons');
+    if (b) { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); }
     return;
   }
   // Stage156: a Done now carries what was done, so it is a session and goes through a queue like one (no finished session lost,
   // docs/rules/program-app.md). It waits on the phone (<id>_lsq) until the server has it; the server takes a row up to 7 days late.
   // A started session (stage 6's Start) also says what was done: the sets as `log` (the training day's shape) and a summary line. A Done with no Start
   // is what it was: the minutes and how hard. The row waits in <id>_lsq until the server answers; the demo keeps it on the phone and sends nothing.
-  const base = { p_slug: _wsCurrent.slug, p_on: ymdLocal(new Date()), p_minutes: mins, p_effort: _wsCurrent.effort || 'normal' };
+  // The session's RPE (p_rpe, session_rpe) and, for what still reads a word (Your weeks, the coach's line), its band: 1-4 easy, 5-7 normal, 8-10 hard.
+  const base = { p_slug: _wsCurrent.slug, p_on: ymdLocal(new Date()), p_minutes: mins, p_rpe: rpe, p_effort: rpe <= 4 ? 'easy' : rpe <= 7 ? 'normal' : 'hard' };
   if (under) {
     const dd = wsDayData(), log = wsBuildLog(dd), conf = document.getElementById('confirm-ws');
     const sum = wsSummary(dd, log, !!(conf && conf.dataset.early === '1'));
@@ -28931,8 +28985,17 @@ async function _replayLibQueue(sb) {
   } finally { _lsqBusy = false; }
   if (sent) { try { loadFiveWeeks(); if (_wsCurrent) renderLibraryDone(); } catch (e) {} }
 }
-function wsPickEffort(v) { if (!_wsCurrent) return; _wsCurrent.effort = v; renderLibraryDone(); }
-window.wsPickEffort = wsPickEffort;
+function wsPickRpe(n) { if (!_wsCurrent) return; _wsCurrent.rpe = _wsCurrent.rpe === n ? 0 : n; renderLibraryDone(); }
+window.wsPickRpe = wsPickRpe;
+// "Did it already? Mark as done" at the end of the page: the finish, asked now, for a workout done away from the phone.
+function wsOpenMarkDone() {
+  if (!_wsCurrent) return;
+  _wsCurrent.markOpen = true;
+  renderLibraryDone();
+  const w = document.getElementById('ws-finish');
+  if (w) setTimeout(() => w.scrollIntoView({ behavior: prefersNoMotion() ? 'auto' : 'smooth', block: 'center' }), 30);
+}
+window.wsOpenMarkDone = wsOpenMarkDone;
 window.markLibraryDone = markLibraryDone;
 
 function switchDay(n) {
@@ -30225,6 +30288,7 @@ function beginSession(day) {
     if (guidedPref() && dayHasStandard(day)) window._pendingGuidedDay = day;
     startTimerNow(day);
     wsStarted();
+    if (!guidedPref() || !dayHasStandard(day)) openWarmAtStart(day);   // the list starts at the warm-up, as a training day's does (2026-12-12)
     return;
   }
   const s = _rdy[day], ask = !rdyAnswered(day) && !window.IS_PREVIEW;   // the check-in comes after Start (openCheckinSheet())
@@ -30257,7 +30321,7 @@ function toggleWarm(sec, open) {
 }
 // Start on the list opens the warm-up while anything in it is unticked, and brings it into view: the session starts there (2026-12-12).
 function openWarmAtStart(day) {
-  const sec = document.querySelector('#day' + day + ' .dv-warm');
+  const sec = document.querySelector(day === 'ws' ? '#ws-body .dv-warm' : '#day' + day + ' .dv-warm');
   if (!sec || !sec.querySelector('.checklist-item:not(.checked)')) return;
   toggleWarm(sec, true);
   setTimeout(() => sec.scrollIntoView({ behavior: prefersNoMotion() ? 'auto' : 'smooth', block: 'start' }), 60);

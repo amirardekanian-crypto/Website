@@ -1,0 +1,17 @@
+{
+  "area": "2026-12-12, the Library workout page redrawn: the Train mode link under the pinned Start, the finish's minutes from the clock and 1-10, Read next, Did it already?, Before you start's sheet. Informal تو, written fresh (COM-18).",
+  "exact": {
+    "In Train mode": "تو حالت تمرین",
+    "List instead": "فهرست به جاش",
+    "On the list": "با فهرست",
+    "Train mode instead": "حالت تمرین به جاش",
+    "From your clock": "از ساعت جلسه‌ت",
+    "The workout’s length": "مدت خود تمرین",
+    "Read next": "بعدش بخون",
+    "Short reads that go with this workout": "چند تا متن کوتاه که با این تمرین جورن",
+    "Did it already?": "قبلاً انجامش دادی؟",
+    "Read this before the first set.": "قبل از ست اول اینو بخون.",
+    "How hard was it? Tap a number, 1 to 10.": "چقدر سخت بود؟ یه عدد بزن، ۱ تا ۱۰."
+  },
+  "patterns": []
+}

@@ -2,6 +2,32 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), free (optional: false keeps it out of the free version, for an entry about Career, the crew, the account or sending to Amir), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-12-library-page",
+      "at": "2026-12-12T13:36:57Z",
+      "en": {
+        "title": "Library workouts, simpler",
+        "items": [
+          "A workout opens on its picture, its name and one line: how long, how hard, what kit. Start is always at the bottom.",
+          "My note on the workout comes with my photo, and Before you start is right under it.",
+          "Reads that go with the workout are at the end now.",
+          "When you finish, it asks how hard the session was, 1 to 10, like your plan's sessions. The minutes come from the clock.",
+          "Did it away from your phone? Mark as done is at the end of the page."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "تمرین‌های کتابخونه، ساده‌تر",
+        "items": [
+          "هر تمرین با عکسش، اسمش و یه خط باز می‌شه: چقدر طول می‌کشه، چقدر سخته، چه وسیله‌ای می‌خواد. «شروع» همیشه پایین صفحه‌ست.",
+          "نکتهٔ من روی تمرین با عکسم میاد، و «قبل از شروع» درست زیرشه.",
+          "متن‌هایی که با تمرین جورن حالا آخر صفحه‌ان.",
+          "وقتی تموم کردی، می‌پرسه جلسه چقدر سخت بود، ۱ تا ۱۰، مثل جلسه‌های برنامه‌ت. دقیقه‌ها از ساعت جلسه میاد.",
+          "دور از گوشیت انجامش دادی؟ «تمام شد» آخر صفحه‌ست."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-12-welcome-setup",
       "at": "2026-12-12T13:20:59Z",
       "en": {

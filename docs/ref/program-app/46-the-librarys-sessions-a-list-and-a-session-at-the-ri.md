@@ -41,5 +41,25 @@ the minutes, "no kit" (equipment *Bodyweight*) and "ticks Mobility" are read off
 the week was done, ← and the phone's Back, and a reload. The harness answers `get_library` from `workouts/`
 (`library()` in `scripts/headless/lib.js`).
 
+
+**The workout page, redrawn** (Amir, 2026-12-12: *"for the library workout i think there are too much texts and options on the first page, which other apps
+dont have it"*, the board's before/after mockup, then *"when to stop should be removed, none of the other apps have that"*, *"the related reads can be at
+the end as a suggestion"*, *"the finish and time and difficulty should asked after finishing the session not before starting"*, *"can we put before you start
+somewhere as well? that text from me before the first movement should include my image as well"*, *"build it"*, *"instead of easy, medium, hard, make it rpe,
+like our normal workout, and shouldnt be allowed to change time"*).
+- **The picture** is 4:3 and carries the kind chip, the name (white) and ONE line of facts, `libLineHtml()`: minutes · level · the main kit. DROPPED: By Amir,
+  the four icon rows (`libFactsHtml()` is no longer drawn), and the When to stop row.
+- **Amir's intro is his comment** (`#ws-why`): his photo, a white bubble, two lines and More (every paragraph), and **Before you start** as the bubble's last row
+  with its count. It opens one sheet (`openBefore()`) holding EVERY caution: the workout's own first, then the stop rows When to stop held (Not today, Stop
+  now, Stop and get it checked, A day or two later). Nothing is dropped.
+- **Start is pinned** over the tab bar (`.ws-start`, fixed), with Train mode as one link under it (`wsModeHTML()`: *On the list · Train mode instead*, or the
+  other way round), the phone's same setting. Start on the list opens the warm-up and scrolls to it, as a training day's does.
+- **Read next** ends the page (`#ws-next`, `libNextRow()`): the workout's reads, each with its cover's small copy. Then **Did it already? Mark as done**.
+- **The finish is asked after, never before**: before Start the page has no minutes, no how hard and no Done. After the session the finish card's Done asks;
+  with no session the link opens it (`wsOpenMarkDone()`). **Minutes** are text, not a box: the clock's, or the workout's own length with no session.
+  **How hard** is the training day's 1 to 10 (`wsPickRpe()`), and Done waits for it. Done sends `p_rpe` (session_rpe) and, for what still reads a word
+  (Your weeks, the coach's line), its band as `p_effort`: 1-4 easy, 5-7 normal, 8-10 hard. No database change.
+`scripts/headless/library.js` 8, 10, 11, 11a, 11c.
+
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*
