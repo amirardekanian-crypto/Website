@@ -53,5 +53,20 @@ no athlete in a session saw it. Now it shows under the exercise in Train mode to
 there through `STEP.homeCard`. The same day Train mode's copy of the intent pill got its fill (`--sand`): the card's `--head-pill` tokens never
 reached it. `day-finish.js` step 4f.
 
+**List is the default again; ⋯ in Train mode** (Amir, 2026-12-12: *"list mode should be the standard"*, *"how the fuck can restart the training?
+when you pause the training 'back to train mode' pops on the window of 3 dots"*, *"check what else train mode lost from the old cards"*).
+`guidedPref()` is true only when the phone holds `aa_guided` "1" (the athlete picked Train mode); `setGuidedPref()` writes the pick even when it is the
+default. Train mode had no ⋯: Stop here, Reset (the way to start a session again), Ask Amir and the rest-timer switch were out of reach. Its footer now
+starts with **⋯** (`stepMore()`): the bar's own `.stb-menu` is moved onto `#stepOverlay` while open (`.in-step`, over a dimmed screen) and back into its
+bar by `foldBarMore()`, because the bar sits in a layer Train mode always covers; Reset and Stop here close Train mode first (`resetDay()`,
+`finishEarlyFromBar()`), and switching Train mode off there closes it (`barGuided()`). Under 360 px ‹ Prev is just the chevron. **Back to Train mode**
+never sits on the open ⋯ menu any more (`body:has(.session-timer.open) .train-back`): it covered Stop here and Reset. The audit of Train mode against the
+list card found, besides these and Hurts, or can't do it?, only what it does differently on purpose (one set and its dots for the table, its own rest
+for the Rest button, Last time as one line). `day-finish.js` 4a, 4e, 4g.
+
+**Amir's photo on his notes** (the same day: *"what ever note is from me in training day or in exercises, should come with my image"*): the Coach's note on
+an exercise (the list, Train mode, the Library) has his photo where the clay quote was (`.ex-coach-note::before`, `assets/img/coach.jpg`, mirrored in
+Farsi), and the day's moment note (`paintDayNote()`) his photo for the AA initials. The week note and the day's end message already carried it.
+
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*

@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=129"></script>
+<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=130"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -3199,6 +3199,7 @@
   :is(#day-view, #screen-workout) .dv-mode-b { min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--grey); font: 600 var(--fs-small)/1 'Barlow', sans-serif; cursor: pointer; white-space: nowrap; }
   :is(#day-view, #screen-workout) .dv-mode-b[aria-checked="true"] { background: var(--row); color: var(--ink); font-weight: 700; box-shadow: 0 1px 3px rgba(15,16,21,.12); }
   :is(#day-view, #screen-workout) .dv-mode-b:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  body:has(.session-timer.open) .train-back { display: none; }   /* never over the ⋯ menu (it covered Stop here and Reset, 2026-12-12) */
   .train-back { position: fixed; z-index: 41; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px;
     min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--act); color: var(--act-on); font: 700 var(--fs-body)/1 'Barlow', sans-serif;
     box-shadow: 0 10px 24px -8px rgba(0,0,0,.45); cursor: pointer; white-space: nowrap; }
@@ -3206,10 +3207,10 @@
   .train-back .tb-go { width: 9px; height: 10px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
   .train-back:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   #day-view .dv-sw { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; cursor: pointer; text-align: start; }
-  #day-view .dv-sw i { position: relative; flex: none; width: 44px; height: 26px; border-radius: 999px; background: var(--box); transition: background-color .15s; }
-  #day-view .dv-sw i::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--row); box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: inset-inline-start .15s; }
-  #day-view .dv-sw[aria-checked="true"] i { background: var(--act); }
-  #day-view .dv-sw[aria-checked="true"] i::after { inset-inline-start: 21px; background: var(--act-on); }
+  #day-view .dv-sw i, #stepOverlay .dv-sw i { position: relative; flex: none; width: 44px; height: 26px; border-radius: 999px; background: var(--box); transition: background-color .15s; }
+  #day-view .dv-sw i::after, #stepOverlay .dv-sw i::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--row); box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: inset-inline-start .15s; }
+  #day-view .dv-sw[aria-checked="true"] i, #stepOverlay .dv-sw[aria-checked="true"] i { background: var(--act); }
+  #day-view .dv-sw[aria-checked="true"] i::after, #stepOverlay .dv-sw[aria-checked="true"] i::after { inset-inline-start: 21px; background: var(--act-on); }
   #day-view .dv-sw:focus-visible, #day-view .dv-wrong:focus-visible, #day-view .dv-mom-b:focus-visible, #day-view .dv-warm-h:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   #day-view .dv-wrong { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; text-decoration: none; cursor: pointer; }   /* a link is ink, not Strength's indigo (UI audit 2026-12-09, P2-2) */
   #day-view .dv-wrong i, #day-view .dv-mom-go, #day-view .dv-warm-go::after { content: ''; flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--chev) center / 12px no-repeat; mask: var(--chev) center / 12px no-repeat; }
@@ -3220,7 +3221,9 @@
   #day-view .dv-mom[hidden] { display: none; }
   #day-view .dv-mom-b { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 16px 8px 8px; border: 0; border-radius: 28px; background: var(--bar); color: #fff; text-align: start; cursor: pointer; }
   html[dir="rtl"] #day-view .dv-mom-b { padding: 8px 8px 8px 16px; }
-  #day-view .dv-mom-av { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #17171C; font: 700 var(--fs-label)/1 'Barlow', sans-serif; }
+  #day-view .dv-mom-av { position: relative; overflow: hidden; flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #17171C; font: 700 var(--fs-label)/1 'Barlow', sans-serif; }
+  #day-view .dv-mom-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }   /* his photo (2026-12-12); AA shows only if it fails */
+  #day-view .dv-mom-av i { font-style: normal; }
   #day-view .dv-mom-t { flex: 1; min-width: 0; }
   #day-view .dv-mom-t b { display: block; font: 700 var(--fs-body)/1.25 'Barlow', sans-serif; }
   #day-view .dv-mom-t small { display: block; margin-top: 2px; color: rgba(255,255,255,.78); font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; }
@@ -3393,20 +3396,20 @@
   :where(#day-view, #screen-workout) .session-timer.slim.open .session-timer-week { display: none; }
   /* ⋯: the small sheet over the bar */
   :where(#day-view, #screen-workout) .session-timer.slim.open .stb-menu { display: block; }
-  :where(#day-view, #screen-workout) .stb-menu { position: absolute; inset-inline-end: 0; bottom: calc(100% + 10px); width: min(320px, calc(100vw - 48px)); padding: 8px 0; border-radius: 24px;
+  :where(#day-view, #screen-workout, #stepOverlay) .stb-menu { position: absolute; inset-inline-end: 0; bottom: calc(100% + 10px); width: min(320px, calc(100vw - 48px)); padding: 8px 0; border-radius: 24px;
     background: var(--row); color: var(--ink); box-shadow: 0 18px 44px -10px rgba(0,0,0,.4), 0 0 0 1px var(--hair); }
-  :is(#day-view, #screen-workout) .stb-menu .stbm-i { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; margin: 0; padding: 8px 20px; border: 0; border-radius: 0; background: none; cursor: pointer;
+  :is(#day-view, #screen-workout, #stepOverlay) .stb-menu .stbm-i { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; margin: 0; padding: 8px 20px; border: 0; border-radius: 0; background: none; cursor: pointer;
     color: var(--ink); text-align: start; text-decoration: none; font: 600 var(--fs-body)/1.25 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
-  :is(#day-view, #screen-workout) .stb-menu .stbm-i[hidden] { display: none; }
-  :is(#day-view, #screen-workout) .stb-menu .stbm-i:active { background: var(--tint); }
-  :is(#day-view, #screen-workout) .stb-menu .stbm-i:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-  :is(#day-view, #screen-workout) .stb-menu .stbm-i svg { flex: none; width: 18px; height: 18px; }
-  :is(#day-view, #screen-workout) .stb-menu .stbm-pause .i-pl, :is(#day-view, #screen-workout) .stb-menu .stbm-pause.is-play .i-ps { display: none; }
-  :is(#day-view, #screen-workout) .stb-menu .stbm-pause.is-play .i-pl { display: block; }
-  :is(#day-view, #screen-workout) .stb-menu .sta-txt { min-width: 0; overflow-wrap: anywhere; }
-  :is(#day-view, #screen-workout) .stb-menu .stbm-line { display: block; height: 1px; margin: 6px 20px; background: var(--hair); }
-  :is(#day-view, #screen-workout) .stb-menu .stbm-red { color: var(--danger); }
-  :is(#day-view, #screen-workout) .stb-menu .stbm-red.armed { background: var(--danger); color: var(--on-danger); }
+  :is(#day-view, #screen-workout, #stepOverlay) .stb-menu .stbm-i[hidden] { display: none; }
+  :is(#day-view, #screen-workout, #stepOverlay) .stb-menu .stbm-i:active { background: var(--tint); }
+  :is(#day-view, #screen-workout, #stepOverlay) .stb-menu .stbm-i:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  :is(#day-view, #screen-workout, #stepOverlay) .stb-menu .stbm-i svg { flex: none; width: 18px; height: 18px; }
+  :is(#day-view, #screen-workout, #stepOverlay) .stb-menu .stbm-pause .i-pl, :is(#day-view, #screen-workout, #stepOverlay) .stb-menu .stbm-pause.is-play .i-ps { display: none; }
+  :is(#day-view, #screen-workout, #stepOverlay) .stb-menu .stbm-pause.is-play .i-pl { display: block; }
+  :is(#day-view, #screen-workout, #stepOverlay) .stb-menu .sta-txt { min-width: 0; overflow-wrap: anywhere; }
+  :is(#day-view, #screen-workout, #stepOverlay) .stb-menu .stbm-line { display: block; height: 1px; margin: 6px 20px; background: var(--hair); }
+  :is(#day-view, #screen-workout, #stepOverlay) .stb-menu .stbm-red { color: var(--danger); }
+  :is(#day-view, #screen-workout, #stepOverlay) .stb-menu .stbm-red.armed { background: var(--danger); color: var(--on-danger); }
   @media (max-width: 359px) {
     :where(#day-view, #screen-workout) .session-timer.slim { column-gap: 8px; padding-inline-start: 14px; }
     :where(#day-view, #screen-workout) .session-timer.slim .session-timer-time, :where(#day-view, #screen-workout) .session-timer.slim .stb-rest-clock { font-size: var(--fs-title); }
@@ -3751,8 +3754,11 @@
   /* 7e. The Coach's Note: Amir's voice with no box, the clay quote on the ring column, 3 lines then MORE (fitNotes()). */
   :where(#day-view, .step-scroll, #ws-body) .ex-coach-note { position: relative; margin: 0; padding: 16px 0 0 56px; border: 0; border-radius: 0; background: none;
     font: 500 var(--fs-field)/1.42 'Barlow', sans-serif; color: var(--ink); }
-  :where(#day-view, .step-scroll, #ws-body) .ex-coach-note::before { content: '\201C'; position: absolute; left: 0; top: 14px; width: 44px; text-align: center;
-    font: 900 var(--fs-display)/1 'Barlow Condensed', sans-serif; color: var(--clay); }
+  /* Amir's photo where the quote mark was (Amir, 2026-12-12: "what ever note is from me ... should come with my image so it shows its from me") */
+  :where(#day-view, .step-scroll, #ws-body) .ex-coach-note::before { content: ''; position: absolute; left: 6px; top: 12px; width: 32px; height: 32px; border-radius: 50%;
+    background: var(--sand) url('assets/img/coach.jpg') center / cover no-repeat; box-shadow: 0 0 0 2px var(--row); }
+  :where(html[dir="rtl"], html.is-fa) :where(#day-view, .step-scroll, #ws-body) .ex-coach-note { padding: 16px 56px 0 0; }
+  :where(html[dir="rtl"], html.is-fa) :where(#day-view, .step-scroll, #ws-body) .ex-coach-note::before { left: auto; right: 6px; }
   :where(#day-view, .step-scroll, #ws-body) .ex-note-text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   :where(#day-view, .step-scroll, #ws-body) .ex-coach-note.open .ex-note-text { display: block; overflow: visible; }
   /* Sets first (2026-12-11): on a card in the day or a Library session the note is one line and More. The head's line says the whole dose
@@ -4445,9 +4451,14 @@
   #stepOverlay .step-topbar-text { grid-area: eb; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 44px; text-align: center; }
   #stepOverlay .step-eyebrow { font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--grey); white-space: nowrap; }
   #stepOverlay .step-pill { font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); white-space: nowrap; }
-  #stepOverlay .step-help, #stepOverlay .step-exit { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0;
+  #stepOverlay .step-help, #stepOverlay .step-more, #stepOverlay .step-exit { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0;
     border-radius: 50%; cursor: pointer; color: var(--ink); background: var(--row); box-shadow: var(--sh); font: 500 var(--fs-lead)/1 'Barlow', sans-serif; }
-  #stepOverlay .step-help { flex: none; font-weight: 700; }
+  #stepOverlay .step-help, #stepOverlay .step-more { flex: none; font-weight: 700; }
+  /* ⋯ in Train mode (2026-12-12): the session bar's own menu (Pause, Rest timer, Ask Amir, Stop here, Reset) is moved onto Train mode while it is
+     open (.in-step), over a dimmed screen, and back into its bar when it folds: the bar sits in a layer Train mode always covers */
+  body.step-more-on #stepOverlay::after { content: ''; position: fixed; inset: 0; z-index: 5; background: rgba(0,0,0,.35); }
+  #stepOverlay .stb-menu.in-step { display: block; position: fixed; z-index: 6; inset-inline-start: 16px; inset-inline-end: auto; top: auto;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); }
   #stepOverlay .step-exit { grid-area: exit; }
   /* TRAIN MODE'S HEAD (Amir, 2026-12-11, the workout board 3b): a strip that fills one piece per exercise (the warm-up is one), List where ✕ was
      (back to the list; the choice of Train mode stays), and the session's clock with Pause, which Guided had no way to reach. Paused, it is orange. */
@@ -4463,8 +4474,8 @@
   #stepOverlay .step-pause.paused { background: var(--look); color: var(--on-look); }
   #stepOverlay .step-pause.paused .sp-ic { background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }   /* a clip, not borders: the Farsi page flips left and right in the styles */
   #stepOverlay .step-pause:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  #stepOverlay .step-help:active, #stepOverlay .step-exit:active { transform: scale(0.92); }
-  #stepOverlay .step-help:focus-visible, #stepOverlay .step-exit:focus-visible, #stepOverlay .step-about:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #stepOverlay .step-help:active, #stepOverlay .step-more:active, #stepOverlay .step-exit:active { transform: scale(0.92); }
+  #stepOverlay .step-help:focus-visible, #stepOverlay .step-more:focus-visible, #stepOverlay .step-exit:focus-visible, #stepOverlay .step-about:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   #stepOverlay .step-namerow { grid-area: nm; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; margin-top: 12px; }
   #stepOverlay .step-name { flex: 1; min-width: 0; margin: 0; padding: 0; font: 700 var(--fs-head)/1.15 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink);
     text-wrap: balance; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
@@ -4557,6 +4568,7 @@
   #timerOverlay .timer-restoff[hidden] { display: none; }
   #stepOverlay .sg-hint { margin: 14px 0 0; font-size: var(--fs-small); line-height: 1.4; color: var(--grey); }
   #stepOverlay .step-footer { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 12px); background: var(--paper); }
+  @media (max-width: 359px) { #stepOverlay .step-footer { gap: 8px; } #stepOverlay .step-nav-btn .snb-w { display: none; } #stepOverlay .step-nav-btn { min-width: 44px; min-height: 44px; } }   /* room for Done beside ⋯ (2026-12-12) */
   #stepOverlay .step-nav-btn, #stepOverlay .step-primary-btn { min-height: 56px; padding: 0 16px; border: 0; cursor: pointer; white-space: nowrap;
     font: 700 var(--fs-lead)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; transition: transform 0.1s; }
   #stepOverlay .step-nav-btn { flex: none; min-width: 44px; border-radius: 999px; background: none; color: var(--grey); box-shadow: none; font-size: var(--fs-body); }
@@ -11898,7 +11910,7 @@ const ONB_TEXT = {
   open: (go, test) => test
     ? 'Your first session is a test day. Warm up, then the tests. I\'ll walk you through it.'
     : 'Your first day is ready. Tap <b>' + esc(go) + '</b> and I\'ll show you the rest as you go.',
-  bar: g => g ? '<b>Start</b> when you begin. Train mode takes you through it one set at a time, with your rest timed. Pick List to see everything and tick it yourself.' : '<b>Start</b> when you begin, and tick as you go.',
+  bar: g => g ? '<b>Start</b> when you begin, and tick each set as you go. To go one set at a time with your rest timed, pick Train mode before you start.' : '<b>Start</b> when you begin, and tick as you go.',
   // Worded for the row it sits under: no weight for a bodyweight move, no reps for a hold. In Guided the set is done with its own big button.
   set: (row, guided) => {
     const wt = row.querySelector('.ex-set-wbox') && row.querySelector('.ex-set-wbox').offsetParent;
@@ -15859,7 +15871,7 @@ const APP_GUIDE = [
   { icon: 'edit', key: 'logging', title: 'Logging your sets',
     body: `<p>A closed exercise shows its numbers on one line, like <strong>4 × 6 · Effort 7/10 · Down 3 s · Rest 2 min 30 s</strong> (sets × reps, the effort target, how long the lowering takes, the rest), my pill when there's a grip or an intention, and a small orange dot when I've left you a <strong>Coach's Note</strong>. A black <strong>i</strong> after its name means I wrote you a reason for it.</p><p>Tap it to open it (tap its name again to close it): my note comes first, in one line (tap More for all of it), then your sets. Under them are Your history, on an exercise you've done before, and <strong>How to do it</strong> (the video when there is one, what you need, the steps, then the cues). It stays shut until you tap it, then opens right there in its own box. Tap its row again, or Close at the bottom of the box, to shut it. The ▶ on it means there is a video. If the video won't play on your phone, tap <strong>Open in YouTube</strong> under it.</p><p>Every set is already written for you: the <strong>reps</strong> box shows the number I prescribed.</p><p>Put in the weight you used, then <strong>tap the circle</strong> when the set is done. A jump, a hold or a bodyweight move has no kg box. Once you've logged a weight on an exercise, it keeps one. That one tap means "done as written". On a hold, like a plank, the time on each set is a grey button with ▶: tap it and the timer fills the screen, big enough to read from the floor. Get set during 3-2-1, then it counts down and ticks the set at 0. Don't want the timer? Just tap the circle. <strong>Stop</strong> or <strong>✕</strong> stops it. On a hold done each side, it waits after the first side: get set on the other side and tap <strong>Start side 2</strong>. Did fewer (or more)? Type what you actually did: it turns orange, and I see it.</p><p>The small <strong>kg</strong> at the top of the weight boxes, or inside each box on a superset, is the unit. Some machines show pounds, and some show no weight at all. Tap it and pick <strong>kg</strong>, <strong>lb</strong> or <strong>plates</strong>. For plates, count the stack and type that number. Pick it once on an exercise and it stays that way next time. Picked the wrong one? Tap <strong>Undo</strong> in the note that shows.</p><p>An empty weight box shows last time's weight in grey, under a small <em>LAST</em>. Tick the set without typing, and that weight counts for today. A weight you type fills the empty sets below it, so one number in set 1 does the lot. If a weight is far above your numbers for that lift, the circle asks once first: tap it again to keep it.</p><p>Once a set is ticked, <strong>How hard?</strong> opens under it with my target already picked. Felt like the target? Leave it and it folds by itself. Different? Tap your RPE, 6 to 10. It folds into a small tag you can tap to change, and tapping the number you picked clears it. A superset or circuit asks once a round, with the same buttons.</p><p>When the last set has its effort, the card folds into one small line of what you did, even if an earlier set has none, and the next exercise opens. Tick the next set and a set you did not rate folds into a small tag that says How hard?: tap it to rate.</p><p>A <strong>warm-up</strong> is a short list: tap a movement for its steps and cues, ▶ plays its video (with <strong>Open in YouTube</strong> under the player if it won't play), and <strong>tap the circle</strong> on the right when it's done. A superset or circuit has <strong>a circle for each round</strong> under its movements: tick each round as you finish it. A movement with a time has the same grey ▶ button for its timer, and the round is still yours to tick. In a superset or circuit each movement's cues stay open, and <strong>How to do it</strong> under them shows its steps (and its video, when the line starts with ▶).</p><p>In <strong>Train mode</strong>, only the set you are on is big: the weight and the reps, and your effort while you rest. Supersets and circuits come round by round.</p><p>Under the sets, <strong>Note</strong> sits on the left and <strong>Rest ⏱</strong> on the right. The <strong>Note</strong> is for today's session: I get it with this session only, and it stays in your history. Tap <strong>Your history</strong> on the open exercise to read it.</p>` },
   { icon: 'tracking', key: 'guided', title: 'Train mode',
-    body: `<p><strong>Train mode</strong> takes you through the session one step at a time. It starts with your warm-up, one move at a time: a move with a time has a ▶ timer, and <strong>Done</strong> ticks the move you are on. <strong>Skip</strong> moves on, and I see it was skipped.</p><p>Then one set at a time. The weight box shows last time's weight: do the set and tap <strong>Done · start rest</strong>, and that weight counts unless you type a new one. The rest opens as a half sheet: it asks how hard the set was, with my target already picked, and says what comes next. Tap <strong>I'm ready</strong> to start early, or <strong>Train without the rest timer</strong> to go set to set: How hard? then sits on the set screen, with a link to turn the rest timer back on. <strong>‹ Prev</strong> goes back a set. Supersets and circuits come round by round. In a week where my note sets a limit, it sits under the top bar, like <strong>Max effort 7</strong>.</p><p>At the top, the strip fills as you go, one piece per exercise. <strong>Pause</strong> pauses the session's clock. <strong>List</strong> takes you to the whole day, and <strong>Back to Train mode</strong> brings you back to the set you are on.</p><p>At the end, <strong>Finish session ✓</strong> takes you to the card to rate the session and tap <strong>Done</strong>.</p><p>Train mode is on unless you pick <strong>List</strong> under the day's name. The app remembers your pick. Once the clock is going, it's also under <strong>⋯</strong>.</p>` },
+    body: `<p><strong>Train mode</strong> takes you through the session one step at a time. It starts with your warm-up, one move at a time: a move with a time has a ▶ timer, and <strong>Done</strong> ticks the move you are on. <strong>Skip</strong> moves on, and I see it was skipped.</p><p>Then one set at a time. The weight box shows last time's weight: do the set and tap <strong>Done · start rest</strong>, and that weight counts unless you type a new one. The rest opens as a half sheet: it asks how hard the set was, with my target already picked, and says what comes next. Tap <strong>I'm ready</strong> to start early, or <strong>Train without the rest timer</strong> to go set to set: How hard? then sits on the set screen, with a link to turn the rest timer back on. <strong>‹ Prev</strong> goes back a set. Supersets and circuits come round by round. In a week where my note sets a limit, it sits under the top bar, like <strong>Max effort 7</strong>.</p><p>At the top, the strip fills as you go, one piece per exercise. <strong>Pause</strong> pauses the session's clock. <strong>List</strong> takes you to the whole day, and <strong>Back to Train mode</strong> brings you back to the set you are on.</p><p>At the end, <strong>Finish session ✓</strong> takes you to the card to rate the session and tap <strong>Done</strong>.</p><p>List is the normal way: you see the whole day and tick as you go. To go one set at a time, pick Train mode under the day's name, and the app remembers your pick. In Train mode, ⋯ at the bottom has Pause, the rest timer, Ask Amir, Stop here and Reset.</p>` },
   { icon: 'technique', title: 'The ⓘ: what an exercise is for',
     body: `<p>The small <strong>i</strong> at the right end of every exercise answers what you'd ask me about it. <strong>What does it do?</strong> and the qualities it builds (tap one to read what it means). <strong>How does it help on court?</strong> <strong>Where will I feel it?</strong> shows your body front and back with the working muscles in green, and a line under it names them, the main ones first.</p><p>Then three short lists. Under <strong>Too hard?</strong> are the <strong>Regressions</strong>, easier versions of the same movement. Under <strong>Too easy?</strong> are the <strong>Progressions</strong>, harder versions. Under <strong>Other kit?</strong> are the <strong>Alternatives</strong>, the same movement on other equipment. Tap a name to read about it. A name marked <em>Not in the app yet</em> has no page of its own yet.</p><p>When the <strong>i</strong> is orange, I picked that exercise because of something about <em>you</em>: your goal, your knee, your last test. The sheet opens with that reason under <strong>Why am I doing this?</strong>, signed by me. When your plan has reasons like that, they're on one page too: tap <strong>Why your plan looks like this</strong> on <strong>Progress</strong>, under your current cycle in the Game Plan.</p><p><strong>Your history</strong> at the bottom says how many times you've done it and what you did last time. Tap it for your last 12 sessions.</p><p>Every exercise is also in <strong>Library → Exercises</strong>, with <strong>How do I do it?</strong> (the video when there is one, the steps and the cues), and there you can also see every day of your plan that uses it. Moving to a harder version is my call, made when I write your next cycle. If your gym doesn't have the equipment, message me and I'll swap it.</p>` },
   { icon: 'schedule', title: 'What each day builds',
@@ -29051,6 +29063,7 @@ function finishEarlyStep(day) {
 // Finish early from ⋯ on the slim bar: the same early step, then ⋯ folds and the finish card lands right under the bar (its
 // scroll-margin-top keeps the card's green band clear of the sticky bar).
 function finishEarlyFromBar(day) {
+  if (typeof STEP !== 'undefined' && STEP && String(STEP.day) === String(day)) closeStepMode();   // Stop here from Train mode's ⋯: the finish card is on the list
   const card = finishEarlyStep(day);
   if (!card) return;
   foldBarMore(document.getElementById('timer-' + day));
@@ -29373,6 +29386,8 @@ function setTimerBtn(btn, word, sym) {
 }
 // ⋯ on the slim bar: Pause, Guided and Reset on a second row, and back.
 function foldBarMore(bar) {
+  document.body.classList.remove('step-more-on');
+  document.querySelectorAll('.stb-menu.in-step').forEach(m => { m.classList.remove('in-step'); if (m._home) m._home.insertBefore(m, m._next && m._next.parentNode === m._home ? m._next : null); });   // back into its bar (Train mode's ⋯)
   if (!bar) return;
   bar.classList.remove('open');
   const m = bar.querySelector('.session-timer-more');
@@ -29413,10 +29428,24 @@ function askAmirUrl(day) {
 }
 window.askAmirUrl = askAmirUrl;
 window.toggleBarMore = toggleBarMore;
+// ⋯ in Train mode's head (2026-12-12): Train mode had no way to Stop here, Reset, Ask Amir or the rest timer. It opens the bar's own menu, lifted
+// over Train mode (body.step-more-on), so there is one menu and one set of rules; a tap anywhere else folds it as it does on the list.
+function stepMore(ev) {
+  if (ev) ev.stopPropagation();
+  if (typeof STEP === 'undefined' || !STEP) return;
+  const bar = document.getElementById('timer-' + STEP.day);
+  if (!bar) return;
+  if (bar.classList.contains('open')) { foldBarMore(bar); return; }
+  toggleBarMore(STEP.day);                        // opens it in the bar and names the exercise on Ask Amir
+  const m = bar.querySelector('.stb-menu'), ov = document.getElementById('stepOverlay');
+  if (m && ov) { m._home = m.parentNode; m._next = m.nextSibling; m.classList.add('in-step'); ov.appendChild(m); }
+  document.body.classList.add('step-more-on');
+}
+window.stepMore = stepMore;
 // A tap anywhere else closes ⋯ (the menu is a small sheet over the page, not a row of the bar any more).
 document.addEventListener('pointerdown', e => {
   const open = document.querySelector('.session-timer.open');
-  if (open && !(e.target.closest && e.target.closest('.stb-menu, .session-timer-more'))) foldBarMore(open);
+  if (open && !(e.target.closest && e.target.closest('.stb-menu, .session-timer-more, .step-more'))) foldBarMore(open);
 }, true);
 // ⋯ → Pause / Resume.
 function barPause(day) {
@@ -29429,6 +29458,7 @@ function barGuided(day) {
   // with Guided closed and the first tap turned it OFF; the second opened it. Switch on and Guided closed: one tap opens it.
   if (!(guidedPref() && !STEP)) toggleGuidedPref();
   if (guidedPref()) { foldBarMore(document.getElementById('timer-' + day)); openGuided(day); }
+  else if (typeof STEP !== 'undefined' && STEP) { foldBarMore(document.getElementById('timer-' + day)); closeStepMode(); }   // switched off from Train mode's ⋯
 }
 // The bar's Rest: the rest sheet for the card in use (the Rest button's own seconds), or the one already running folded in the bar.
 function barRest(day) {
@@ -29875,7 +29905,7 @@ function paintDayNote(day) {
   el.hidden = !n;
   if (!n) { el.innerHTML = ''; return; }
   const c = n.card, sum = c.summary || '';
-  el.innerHTML = `<button type="button" class="dv-mom-b" aria-expanded="false" onclick="openDayNote('${esc(String(day))}')"><span class="dv-mom-av" aria-hidden="true">AA</span>`
+  el.innerHTML = `<button type="button" class="dv-mom-b" aria-expanded="false" onclick="openDayNote('${esc(String(day))}')"><span class="dv-mom-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span>`
     + `<span class="dv-mom-t"><b dir="auto">${esc(effortWord(c.title || ''))}</b>${sum ? `<small dir="auto">${esc(sum)}</small>` : ''}</span><span class="dv-mom-go" aria-hidden="true"></span></button>`
     + `<div class="dv-mom-body" hidden>${effortWord(c.body || '')}</div>`;
 }
@@ -29899,10 +29929,12 @@ window.setTrainRest = setTrainRest; window.restOffNow = restOffNow;
 // TRAIN MODE OR LIST (Amir, 2026-12-11, the workout board: "lets put the default on train, but letting them change it, and the app needs to
 // remember their choice"). Train mode (Guided) is the default; the athlete's pick is kept on this phone (aa_guided: '0' List, '1' Train mode;
 // no athlete prefix, never synced), read by Start. It was "One set at a time", off unless switched on.
-function guidedPref() { try { return localStorage.getItem('aa_guided') !== '0'; } catch (e) { return true; } }
+// LIST IS THE DEFAULT again (Amir, 2026-12-12: "list mode should be the standard"): Train mode only when the athlete picked it on this phone ('1').
+function guidedPref() { try { return localStorage.getItem('aa_guided') === '1'; } catch (e) { return false; } }
 // The day's two-way pick under its name (.dv-mode), before Start.
 function setGuidedPref(on) {
   if (guidedPref() !== !!on) toggleGuidedPref();
+  else try { localStorage.setItem('aa_guided', on ? '1' : '0'); } catch (e) {}   // the pick is written even when it is the default (2026-12-12)
 }
 window.setGuidedPref = setGuidedPref;
 function modeHTML() {
@@ -30576,6 +30608,7 @@ function markSuggestedDay() {
 }
 
 function resetDay(day) {
+  if (typeof STEP !== 'undefined' && STEP && String(STEP.day) === String(day)) closeStepMode();   // Reset from Train mode's ⋯ lands on the fresh list (2026-12-12)
   // A finished day's own copy (closeSessionAtDone()) goes back into the per-name keys first, so the reset below starts the
   // SAME session again from what it held: its typed weights stay, as they always did.
   // A name another day is still using (a double day: the same lift under way in a second session) is that day's sets in
@@ -34879,7 +34912,9 @@ function renderStepFooter() {
   // A group not yet ticked has Skip where ‹ Prev would be on the first step: it moves on, and the items stay unticked.
   const skip = it.group && !done && !isLast ? `<button type="button" class="step-nav-btn" onclick="stepAdvance()">Skip</button>` : '';
   document.getElementById('step-footer').innerHTML =
-    (STEP.pos > 0 ? `<button type="button" class="step-nav-btn" onclick="stepPrev()">‹ Prev</button>` : '') + skip +
+    // ⋯ first (2026-12-12): the session menu, at the foot as the list's is in its bar, so the name in the head keeps its room
+    `<button type="button" class="step-more" onclick="stepMore(event)" aria-haspopup="menu" aria-label="More: Pause, Rest timer, Ask Amir, Stop here and Reset">⋯</button>` +
+    (STEP.pos > 0 ? `<button type="button" class="step-nav-btn" onclick="stepPrev()" aria-label="Previous">‹<span class="snb-w"> Prev</span></button>` : '') + skip +
     `<button type="button" class="step-primary-btn${done && !isLast ? ' is-next' : ''}" onclick="stepPrimary()">${esc(label)}</button>`;
 }
 

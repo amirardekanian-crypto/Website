@@ -96,7 +96,7 @@ function step(label, L, k, ringSel, n, total, words) {
     L = await look(p);
     step(L0 + ' bar', L, 'bar', '.session-timer-btn:not(.guided)', 2, 6, 'Start');
     t.check(L0 + ' bar: the ring is on Start (the big button)', await ringIs(p, '#timer-1 .session-timer-btn:not(.guided)') && await p.evaluate(() => /Start/.test(document.querySelector('#timer-1 .session-timer-btn:not(.guided)').textContent)));
-    t.check(L0 + ' bar: it names Start (bold) and says Train mode and List (2026-12-11)', L.bolds.join() === 'Start' && /Train mode/.test(L.text) && /Pick List/.test(L.text) && /start/i.test(L.ringText), JSON.stringify(L.bolds));
+    t.check(L0 + ' bar: it names Start (bold), says tick each set (List is the normal way, 2026-12-12) and offers Train mode', L.bolds.join() === 'Start' && /Train mode/.test(L.text) && /tick each set/.test(L.text) && /start/i.test(L.ringText), JSON.stringify(L.bolds));
     t.check(L0 + ' bar: the tile sits right under the bar', await p.evaluate(() => document.getElementById('onbHint').previousElementSibling === document.getElementById('timer-1')));
     // a step whose control is gone shows nothing: take both buttons off the bar and ask again
     if (w === 390) {

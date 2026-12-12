@@ -148,8 +148,8 @@ async function openProgram(browser, opts = {}) {
     localStorage.setItem(id + '_histcache', JSON.stringify(hist));
     if (!fresh) { localStorage.setItem(id + '_welcomed', '1'); localStorage.setItem('a2hs_dismissed_v1', '1'); }
     if (dark) localStorage.setItem('dark_mode', '1');
-    // Train mode is the app's default since 2026-12-11; the checks written for the list keep the list (aa_guided '0') unless opts.train asks for the default.
-    if (!train) localStorage.setItem('aa_guided', '0');
+    // The checks run on the list (aa_guided '0') unless opts.train picks Train mode ('1').
+    localStorage.setItem('aa_guided', train ? '1' : '0');   // List is the default again since 2026-12-12; opts.train picks Train mode
     Object.entries(seed).forEach(([k, v]) => localStorage.setItem(id + k, typeof v === 'string' ? v : JSON.stringify(v)));
     // A made-up course programme with no athlete.lang opens in Farsi since the move (2026-12-07, planLangOf()); the checks written before it
     // read English, so this phone picks English unless the programme or the check says otherwise.

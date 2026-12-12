@@ -2,6 +2,30 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), free (optional: false keeps it out of the free version, for an entry about Career, the crew, the account or sending to Amir), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-12-list-default",
+      "at": "2026-12-12T11:43:49Z",
+      "en": {
+        "title": "The list is back as the normal way to train",
+        "items": [
+          "A session opens on the list again: the whole day, ticked as you go. Train mode is still there if you pick it under the day's name.",
+          "In Train mode, ⋯ at the bottom has Pause, the rest timer, Ask Amir, Stop here and Reset.",
+          "To start a session again, tap ⋯ then Reset, twice.",
+          "My notes on your exercises now show my photo, so you know they're from me."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "«فهرست» دوباره حالت معمول تمرینه",
+        "items": [
+          "جلسه دوباره با فهرست باز می‌شه: کل روز جلوته و همین‌طور که پیش می‌ری تیک می‌زنی. اگه بخوای، «حالت تمرین» هنوز زیر اسم روز هست.",
+          "تو حالت تمرین، ⋯ پایین صفحه «مکث»، «زمان‌سنج استراحت»، پرسیدن از امیر، «همین‌جا تموم کن» و «ریست» رو داره.",
+          "برای این‌که جلسه رو از اول شروع کنی، ⋯ رو بزن، بعد دو بار «ریست».",
+          "نکته‌هام روی حرکت‌ها حالا عکس منو دارن، که بدونی از طرف منه."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-12-tell-amir-train-mode",
       "at": "2026-12-12T11:07:06Z",
       "en": {

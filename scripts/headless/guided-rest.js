@@ -113,13 +113,13 @@ const t = H.checker();
   {
     const { ctx, p } = await open(browser, { note: true, atWarmup: true });
     const foot = () => p.evaluate(() => {
-      const f = document.getElementById('step-footer'), bs = [...f.querySelectorAll('button')], fr = f.getBoundingClientRect(), prim = f.querySelector('.step-primary-btn'), cs = getComputedStyle(prim);
+      const f = document.getElementById('step-footer'), bs = [...f.querySelectorAll('button:not(.step-more)')], fr = f.getBoundingClientRect(), prim = f.querySelector('.step-primary-btn'), cs = getComputedStyle(prim);
       return { labels: bs.map(b => b.textContent.trim()), pos: STEP.pos, fw: Math.round(fr.width), pw: Math.round(prim.getBoundingClientRect().width), hs: bs.map(b => Math.round(b.getBoundingClientRect().height)),
         next: prim.classList.contains('is-next'), bg: cs.backgroundImage.slice(0, 15), bgc: cs.backgroundColor, ring: cs.boxShadow !== 'none', border: getComputedStyle(f).borderTopWidth + ' ' + getComputedStyle(f).borderTopColor };
     });
     const a = await foot();
     t.check('footer, step 1 (the warm-up): ‹ Prev is not drawn, Skip sits there, the black primary says Done ✓ and takes the rest of the row',
-      a.pos === 0 && a.labels.join('|') === 'Skip|Done ✓' && a.pw >= a.fw - 140 && !a.next && a.bgc === 'rgb(23, 23, 28)' && a.hs.every(h => h >= 44), JSON.stringify(a));
+      a.pos === 0 && a.labels.join('|') === 'Skip|Done ✓' && a.pw >= a.fw - 200 && !a.next && a.bgc === 'rgb(23, 23, 28)' && a.hs.every(h => h >= 44), JSON.stringify(a));
     const wu = await p.evaluate(() => ({ eb: document.getElementById('step-eyebrow').textContent, pill: document.getElementById('step-pill').textContent,
       name: document.getElementById('step-name').textContent, rows: [...document.querySelectorAll('#step-scroll .sg-row')].map(r => ({ t: r.querySelector('.sg-name').textContent,
       d: (r.querySelector('.sg-dose') || {}).textContent || '', h: Math.round(r.getBoundingClientRect().height), done: r.classList.contains('done') })),

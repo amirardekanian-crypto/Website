@@ -717,7 +717,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
   }
 
   // ═══ The workout screen, step 4: Train mode (Amir, 2026-12-11) ═══════════════════════════════════════════════════════════
-  //   a. Train mode is the default; the day's Train mode | List pick is kept on the phone, and List starts the session on the list
+  //   a. List is the default again (Amir, 2026-12-12: "list mode should be the standard"); the day's Train mode | List pick is kept on the phone
   //   b. Start (Train mode) opens it; its head has List, the session's clock and Pause; the strip has one piece per exercise and the warm-up
   //   c. the warm-up one move at a time (a two-move warm-up here)
   //   d. rest on by default; Train without the rest timer turns it off (kept), How hard? then sits on the set screen, Done goes on at once
@@ -727,8 +727,8 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     const wu = P.workouts.days[0].blocks[0];
     wu.exercises.push(Object.assign(JSON.parse(JSON.stringify(wu.exercises[0])), { name: 'Glute Bridge', exId: '' }));
     const { ctx, p } = await openDay(browser, { w: 390, h: 844, prog: P, train: true });
-    const a1 = await p.evaluate(() => ({ pref: guidedPref(), key: localStorage.getItem('aa_guided'), pick: [...document.querySelectorAll('#day-view .day-content.active .dv-mode-b')].map(b => b.dataset.m + ':' + b.getAttribute('aria-checked')).join(' ') }));
-    t.check('step 4a: Train mode is the default, and the day offers Train mode | List with Train mode picked', a1.pref === true && a1.key === null && a1.pick === 'train:true list:false', JSON.stringify(a1));
+    const a1 = await p.evaluate(() => { localStorage.removeItem('aa_guided'); return { pref: guidedPref(), modeShown: !!document.querySelector('#day-view .day-content.active .dv-mode-b[data-m="list"]') }; });
+    t.check('step 4a: on a phone that never picked, List is the default, and the day offers Train mode | List', a1.pref === false && a1.modeShown, JSON.stringify(a1));
     await p.click('#day-view .day-content.active .dv-mode-b[data-m="list"]');
     const a2 = await p.evaluate(() => ({ key: localStorage.getItem('aa_guided'), pref: guidedPref() }));
     await p.click('#day-view .day-content.active .dv-mode-b[data-m="train"]');
@@ -736,6 +736,14 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     t.check('step 4a: the pick is kept on the phone (List "0", Train mode "1")', a2.key === '0' && a2.pref === false && a3 === '1', JSON.stringify({ a2, a3 }));
     await p.evaluate(() => toggleSessionTimer('1')); await H.settle(p);
     await p.evaluate(() => closeHistorySheet()); await H.settle(p);   // the check-in sheet over it
+    // ⋯ in Train mode (2026-12-12): the bar's menu over Train mode, Stop here under the finger, Ask Amir there, and ⋯ again folds it
+    await p.click('#stepOverlay .step-more'); await H.settle(p);
+    const mo = await p.evaluate(() => { const m = document.querySelector('#stepOverlay .stb-menu.in-step'), r = m && m.getBoundingClientRect();
+      const st = m && m.querySelector('.session-timer-ask'), rr = st && st.getBoundingClientRect(), hit = rr && rr.height && document.elementFromPoint(rr.left + rr.width / 2, rr.top + rr.height / 2);
+      return { open: !!m && r.height > 100, stop: !!hit && !!hit.closest('.session-timer-ask'), ask: !!(m && m.querySelector('.session-timer-ask')) }; });
+    t.check('step 4g: ⋯ in Train mode opens the session menu on top, with Ask Amir under the finger', mo.open && mo.stop && mo.ask, JSON.stringify(mo));
+    await p.mouse.click(30, 300); await H.settle(p);
+    t.check('step 4g: a tap outside folds it, and the menu goes back into its bar', await p.evaluate(() => !document.querySelector('.session-timer.open') && !document.body.classList.contains('step-more-on') && !!document.querySelector('#timer-' + STEP.day + ' .stb-menu')));
     const b1 = await p.evaluate(() => ({ step: !!STEP, exit: (document.querySelector('#stepOverlay .step-exit') || {}).textContent, clock: (document.getElementById('step-clock') || {}).textContent,
       strip: document.querySelectorAll('#step-prog > span').length, units: new Set(STEP.seq.map((it, i) => it.group ? 'g' + i : 'e' + it.exI)).size }));
     t.check('step 4b: Start opens Train mode, its head has List and the session clock', b1.step && /List/.test(b1.exit) && /^\d\d:\d\d$/.test(b1.clock), JSON.stringify(b1));
@@ -773,6 +781,11 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     await p.click('#stepOverlay .step-exit'); await H.settle(p);
     const e1 = await p.evaluate(() => ({ step: !!STEP, pill: !!document.getElementById('trainBack') && !document.getElementById('trainBack').hidden, pref: guidedPref() }));
     t.check('step 4e: List leaves Train mode for the list (still the pick) and shows Back to Train mode', !e1.step && e1.pill && e1.pref, JSON.stringify(e1));
+    await p.evaluate(() => toggleBarMore('1')); await H.settle(p);
+    t.check('step 4e: with the ⋯ menu open, the Back to Train mode pill is out of the way', await p.evaluate(() => getComputedStyle(document.getElementById('trainBack')).display === 'none'));
+    await p.evaluate(() => toggleBarMore('1')); await H.settle(p);
+    const ph = await p.evaluate(() => { const n = document.querySelector('#day-view .ex-coach-note'); if (!n) return null; const b = getComputedStyle(n, '::before'); return { img: b.backgroundImage, w: b.width }; });
+    t.check('Amir\'s note on an exercise carries his photo (2026-12-12)', !!ph && /coach\.jpg/.test(ph.img) && ph.w === '32px', JSON.stringify(ph));
     await p.click('#trainBack'); await H.settle(p);
     t.check('step 4e: the pill takes the athlete back into Train mode', await p.evaluate(() => !!STEP && document.getElementById('trainBack').hidden));
     t.check('step 4: no page errors', p.errs.length === 0, p.errs.join(' | '));
