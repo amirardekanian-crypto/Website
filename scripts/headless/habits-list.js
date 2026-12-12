@@ -244,6 +244,44 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
     await ctx.close();
   }
 
+  // ── 3c. streaks you can see and feel (2026-12-12, Amir: "it should be celebrated in a way that the person knows he is on a streak") ──
+  {
+    const LOG = {};
+    for (let n = 1; n <= 6; n++) LOG[key(n)] = { steps: 10500, sleep: 8, fuel: 3, water: n <= 4 ? 8 : 2 };
+    [9, 10, 11, 12, 13, 14].forEach(n => { LOG[key(n)] = { water: 8 }; });
+    LOG[key(0)] = { sleep: 8, fuel: 3 };
+    const cfg = Object.assign({}, CFG, { roster: [{ from: key(30), ids: ['fuel', 'sleep', 'steps', 'strength', 'water'] }] });
+    const { ctx, p } = await H.openProgram(browser, { seed: { _hab_cfg: cfg, _hab_log: LOG } });
+    await H.until(p, () => document.querySelector('#home-today-wrap .yd-week'));
+    const a = await p.evaluate(() => ({ runs: [...document.querySelectorAll('#home-today-wrap .hm-streak')].map(b => b.closest('.hb-wrap').dataset.h + '=' + b.textContent).sort().join(' '),
+      pill: (document.querySelector('#home-today-wrap .yd-run') || {}).textContent, sub: (document.querySelector('#home-today-wrap .today-s') || {}).textContent }));
+    t.check('Home: a flame and the run on every habit two days or more in a row (not the session), the day\'s run as a pill, and what today makes it',
+      a.runs === 'fuel=7 sleep=7 steps=6 water=4' && a.pill === '6 days in a row' && a.sub === 'Keep it going: today makes it 7.', JSON.stringify(a));
+    await p.evaluate(() => habSetVal('water', 8));
+    const pop1 = await H.until(p, () => { const e = document.querySelector('.hb-runpop'); return e && e.closest('.hb-wrap').dataset.h + ':' + e.textContent + ':' + e.classList.contains('is-big'); }, 3000);
+    t.check('a tick that makes a run longer says so, rising off that habit, with nothing to dismiss', pop1 === 'water:5 days in a row:false' && !(await p.evaluate(() => !document.getElementById('aaToast').hidden && /in a row/.test(document.getElementById('aaToast').textContent))), pop1);
+    await H.until(p, () => !document.querySelector('.hb-runpop'), 4000);
+    await p.evaluate(() => habSetVal('steps', 10000));
+    const pop2 = await H.until(p, () => { const e = document.querySelector('.hb-runpop.is-big'); return e && e.textContent + ':' + e.closest('.hb-wrap').classList.contains('is-burst'); }, 3000);
+    const b = await p.evaluate(() => ({ pill: (document.querySelector('#home-today-wrap .yd-run') || {}).textContent, sub: (document.querySelector('#home-today-wrap .today-s') || {}).textContent }));
+    t.check('7 days is a milestone: "A week in a row!", bigger, and the tile glows once', pop2 === 'A week in a row!:true', pop2);
+    t.check('once today counts the run stays on Home (it used to go): Perfect day and 7 days in a row', b.sub === 'Perfect day' && b.pill === '7 days in a row', JSON.stringify(b));
+    await p.evaluate(() => { habSetVal('water', 7); });
+    await H.until(p, () => !document.querySelector('.hb-runpop'), 4000);
+    await p.evaluate(() => { habSetVal('water', 8); });
+    const again = await H.until(p, () => (document.querySelector('.hb-runpop') || {}).textContent, 2000);
+    t.check('taking a tick back and giving it again says the run again, never more than it is', again === '5 days in a row', again);
+    await p.evaluate(() => openHabSheet('water'));
+    await H.until(p, () => document.querySelector('#hb-sheet .hbs-run'));
+    const sh = await p.evaluate(() => document.querySelector('#hb-sheet .hbs-run').innerText.replace(/\n/g, ' | '));
+    t.check('a habit\'s sheet opens on its run, big, with its best when the best was longer', sh === '5 days in a row | Best: 6 days', sh);
+    await p.evaluate(() => { closeHistorySheet(); openHabSheet('strength'); });
+    await H.until(p, () => document.querySelector('#hb-sheet .hbs-week'));
+    t.check('the session\'s sheet has no run (it is done on training days only)', await p.evaluate(() => !document.querySelector('#hb-sheet .hbs-run')));
+    t.check('no page errors (streaks)', p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
   // ── 4. the narrowest phone ─────────────────────────────────────────────────────────────────────────
   {
     const { ctx, p } = await H.openProgram(browser, { w: 320, h: 568, seed: { _hab_cfg: CFG } });

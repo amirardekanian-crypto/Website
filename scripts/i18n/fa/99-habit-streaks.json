@@ -1,0 +1,31 @@
+{
+  "area": "2026-12-12: streaks you can see and feel (Amir: \"are we showing streaks on habit tracker?\", \"Yes, add both\", \"it should be celebrated in a way that the person knows he is on a streak\"). Informal تو, written fresh (COM-18).",
+  "exact": {
+    "No run yet": "هنوز پشت‌سرهم نشده",
+    "Do it today to start one.": "امروز انجامش بده تا شروع بشه.",
+    "Do it today to start again.": "امروز انجامش بده تا دوباره شروع بشه.",
+    "Your best yet": "بهترین رکوردته",
+    "A week in a row!": "یه هفته پشت‌سرهم!",
+    "Two weeks in a row!": "دو هفته پشت‌سرهم!",
+    "Three weeks in a row!": "سه هفته پشت‌سرهم!",
+    "A whole year in a row!": "یه سال کامل پشت‌سرهم!"
+  },
+  "patterns": [
+    [
+      "Keep it going: today makes it (\\d+)\\.",
+      "ادامه بده: امروز می‌شه {n1}."
+    ],
+    [
+      "Do it today to make it (\\d+)\\.",
+      "امروز انجامش بده تا بشه {n1}."
+    ],
+    [
+      "Best: (\\d+) days?",
+      "بهترین: {n1} روز"
+    ],
+    [
+      "(\\d+) days in a row!",
+      "{n1} روز پشت‌سرهم!"
+    ]
+  ]
+}

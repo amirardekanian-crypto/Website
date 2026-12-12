@@ -2,6 +2,30 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), free (optional: false keeps it out of the free version, for an entry about Career, the crew, the account or sending to Amir), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-12-habit-streaks",
+      "at": "2026-12-12T14:58:14Z",
+      "en": {
+        "title": "Your streaks, on show",
+        "items": [
+          "A habit you have done 2 days or more in a row has a flame and the number on its tile on Home.",
+          "Keep a streak going and it says so when you tick it. At 3, 7, 14, 21, 30 days and on, it says it bigger.",
+          "Your days in a row stay on Home all day, even after today counts.",
+          "Tap a habit to see its streak and your best one."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "روزهای پشت‌سرهمت، جلوی چشمت",
+        "items": [
+          "عادتی که ۲ روز یا بیشتر پشت‌سرهم انجامش دادی، تو خانه روی کاشیش یه شعله و عددش رو داره.",
+          "وقتی تیکش بزنی و پشت‌سرهمت بیشتر بشه، اپ بهت می‌گه. تو ۳، ۷، ۱۴، ۲۱ و ۳۰ روز و بعدش، بزرگ‌تر می‌گه.",
+          "روزهای پشت‌سرهمت کل روز تو خانه می‌مونه، حتی وقتی امروز حساب شده.",
+          "روی یه عادت بزن تا پشت‌سرهمش و بهترین رکوردت رو ببینی."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-12-habit-week",
       "at": "2026-12-12T14:30:48Z",
       "en": {

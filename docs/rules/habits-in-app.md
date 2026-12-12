@@ -87,6 +87,10 @@ the habits WHERE THEY LIVE.
   day to see, but you could only change the past 3 days"*). Your day carries the last 7 days as pills (his picture): a badge when the day
   counted. Today and the `BACKFILL_DAYS` behind it fill in; an older day opens to look at and nothing on it can change. A habit's sheet shows
   its week as bars. Detail: [`PROGRAM-APP.md`](../../PROGRAM-APP.md) → *The ladders come back*.
+- **A streak is seen and celebrated** (2026-12-12, Amir: *"it should be celebrated in a way that the person knows he is on a streak"*). Each
+  habit has its run (days in a row it was done, the engine's `isDone()`; none for the session), shown as a flame on its Home tile from 2, at the
+  top of its sheet with its best, and the day's run stays on Home all day. A tick that makes a run longer says so rising off the habit, bigger on
+  a milestone. ⚠️ Never a box to dismiss, and only for today on the way up: filling in an old day is not a streak being kept.
 - **Every habit says what counts** (2026-12-08, Amir: *"im ok with your picks"*). What one glass, one protein meal, one night is,
   what counts and what does not: `COUNTS` in `habits-core.js`, the one copy, read as `hb.counts` (`habCounts()` puts the u18 / u16
   lines in place: no protein shake or supplement under 18, no coffee under 16). Drawn on Daily habits and the start screen;

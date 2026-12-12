@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=139"></script>
+<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=140"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -5423,6 +5423,40 @@
 
   /* The backfill window, as four chips: today and the three days behind it. A dot means the day counts. */
   /* 44 px high to hit, and as wide as the seven days allow (Love All L5, 2026-10-24): an invisible box, the drawn button unchanged. Sideways it takes
+  /* Streaks (2026-12-12): the flame and the run on a Home tile, the day's run as a pill under the headline, the moment a run grows rising off the
+     habit (bigger and with a glow on a milestone), and the run at the top of a habit's sheet. */
+  .hm-tile.has-run .hm-tn { padding-inline-end: 38px; }
+  .hm-streak { position: absolute; bottom: 10px; inset-inline-end: 8px; z-index: 1; display: inline-flex; align-items: center; gap: 1px; height: 20px; padding-inline: 3px 7px;
+    border-radius: 99px; background: var(--row); box-shadow: var(--sh); pointer-events: none; }
+  .hm-streak b { font: 700 var(--fs-label)/1 'Barlow', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .yd-run { display: inline-flex; align-items: center; gap: 2px; margin-top: 8px; padding: 3px 10px 3px 4px; border-radius: 99px; background: var(--k-pow-tint); }
+  html[dir="rtl"] .yd-run, html.is-fa .yd-run { padding: 3px 4px 3px 10px; }
+  .yd-run b { font: 700 var(--fs-small)/1 'Barlow', sans-serif; color: var(--k-pow-t); }
+  .yd-run.is-lit { animation: ydRunLit 1.5s ease-out 1; }
+  @keyframes ydRunLit { 0% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--k-pow-f) 60%, transparent); } 25% { transform: scale(1.12); }
+    60% { transform: scale(1); box-shadow: 0 0 0 10px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+  .hb-runpop { position: absolute; left: 50%; top: 4px; z-index: 4; display: inline-flex; align-items: center; gap: 2px; padding: 4px 10px 4px 5px; border-radius: 99px;
+    background: var(--fill); color: var(--act-on); white-space: nowrap; pointer-events: none; transform: translateX(-50%); animation: runPop 1.8s ease-out forwards; }
+  .hb-runpop b { font: 700 var(--fs-small)/1 'Barlow', sans-serif; }
+  .hb-runpop.is-big { padding: 6px 14px 6px 7px; animation: runPopBig 2.5s ease-out forwards; }
+  .hb-runpop.is-big b { font-size: var(--fs-body); }
+  @keyframes runPop { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.9); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    75% { opacity: 1; transform: translate(-50%, -16px); } 100% { opacity: 0; transform: translate(-50%, -26px); } }
+  @keyframes runPopBig { 0% { opacity: 0; transform: translate(-50%, 12px) scale(.7); } 12% { opacity: 1; transform: translate(-50%, -2px) scale(1.12); }
+    22% { transform: translate(-50%, 0) scale(1); } 80% { opacity: 1; transform: translate(-50%, -18px); } 100% { opacity: 0; transform: translate(-50%, -30px); } }
+  .hb-wrap.is-burst { animation: runBurst 1.3s ease-out 1; }
+  @keyframes runBurst { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--k-pow-f) 70%, transparent); } 70% { box-shadow: 0 0 0 14px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+  @media (prefers-reduced-motion: reduce) {
+    .hb-runpop, .hb-runpop.is-big { animation: habPopQuiet 2s linear forwards; transform: translateX(-50%); }
+    .yd-run.is-lit, .hb-wrap.is-burst { animation: none; }
+  }
+  #hb-sheet .hbs-run { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; padding: 12px 14px; border-radius: 16px; background: var(--sand); }
+  #hb-sheet .hbs-run.is-on { background: var(--kb); }
+  #hb-sheet .hbs-run:not(.is-on) .io { opacity: .4; filter: grayscale(1); }
+  #hb-sheet .hbs-rb { display: grid; gap: 3px; min-width: 0; }
+  #hb-sheet .hbs-rb b { font: 700 var(--fs-title)/1.15 'Barlow', sans-serif; color: var(--ink); }
+  #hb-sheet .hbs-run:not(.is-on) .hbs-rb b { font-size: var(--fs-body); }
+  #hb-sheet .hbs-rb small { font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
   /* What the tick just paid (2026-10-20): it rises off the row and goes. */
   .hb-wrap { position: relative; }
   .hb-pop { position: absolute; right: 14px; top: 8px; z-index: 3; pointer-events: none; white-space: nowrap;
@@ -16758,6 +16792,7 @@ function habSetVal(id, v) {
   const h = H.byId(id);
   const ceiling = Math.max((h.target || 1) * (H.XP_RULES.dailyCap || 3), Number(HAB_LOG[k][id]) || 0);
   const was = habXpOf(h, k);
+  const isT = k === H.TKEY(), runWas = isT ? habRunNow(h) : 0, doneWas = H.isDone(h, k), dayWas = isT && H.dayQualifies(k);
   HAB_LOG[k][id] = Math.max(0, Math.min(Number(v) || 0, ceiling));
   habSaveLog();
   if (id === 'steps') actHintArm();   // the one-time "add your other activity too" (2026-11-24)
@@ -16767,6 +16802,13 @@ function habSetVal(id, v) {
   // dismiss five times a day. Taking a number back says so too, in grey: XP that quietly left would be the app lying by omission.
   const got = habXpOf(h, k) - was;
   if (got !== 0 && careerOnT()) habXpPop(id, got);
+  // The streak, celebrated (2026-12-12): today's tick made this habit's run longer, so say it; a milestone says it bigger. And the day's run lights up
+  // the moment today starts counting. Only for today (filling in an old day is not a streak being kept), and only on the way up.
+  if (isT && !doneWas && H.isDone(h, k)) {
+    const runNow = habRunNow(h);
+    if (runNow >= 2 && runNow > runWas) setTimeout(() => habRunPop(id, runNow, habRunMilestone(runNow)), got > 0 && careerOnT() ? 650 : 0);
+  }
+  if (isT && !dayWas && H.dayQualifies(k)) setTimeout(habDayRunPop, 120);
   // A habit ticked pays XP on the server's side of the career, so ask for the level again once the push
   // has had time to land. The same wait the Proof strip used to take.
   if (typeof careerOnT === 'function' && careerOnT() && typeof refreshCareerSoon === 'function') refreshCareerSoon(3000);
@@ -16985,7 +17027,10 @@ function habTileHtml(hb, k, look0) {
   else if (look0) go = '';   // a closed day: to look at only
   else if (hb.kind === 'count' && !hb.locked) go = `<button type="button" class="hm-plus"${raw >= cap ? ' disabled' : ''} onclick="habBump('${hb.id}', event)" aria-label="${esc('Add ' + step + ' to ' + nm)}">${HAB_PLUS}</button>`;
   else if (!hb.locked) go = `<button type="button" class="hm-plus is-check" onclick="habTap('${hb.id}')" aria-label="${esc('Mark ' + nm + ' done')}">${HAB_TICK}</button>`;
-  return `<div class="hb-wrap hm-tile hk-${look[1]}${done ? ' is-done' : ''}${hb.locked ? ' is-locked' : ''}" data-h="${hb.id}">`
+  // On a run of 2 days or more the tile wears a flame and the number (2026-12-12): every streak seen at a glance. Not on a closed day.
+  const runN = look0 ? 0 : habRunNow(hb);
+  const runB = runN >= 2 ? `<span class="hm-streak" role="img" aria-label="${esc(runN + ' days in a row')}">${habFlameSvg(14)}<b>${runN}</b></span>` : '';
+  return `<div class="hb-wrap hm-tile hk-${look[1]}${done ? ' is-done' : ''}${hb.locked ? ' is-locked' : ''}${runN >= 2 ? ' has-run' : ''}" data-h="${hb.id}">` + runB
     + (look0 ? `<div class="hm-tb" role="img" aria-label="${esc(nm + ': ' + say)}">${habObjSvg(look[0], 32)}<b class="hm-tv">${big}</b><small class="hm-tn">${esc(name)}</small></div>${go}</div>`
       : `<button type="button" class="hm-tb" onclick="openHabSheet('${hb.id}')" aria-label="${esc(nm + ': ' + say + '. Open')}">${habObjSvg(look[0], 32)}<b class="hm-tv">${big}</b><small class="hm-tn">${esc(name)}</small></button>${go}</div>`);
 }
@@ -17042,8 +17087,11 @@ function todayCardHtml() {
     : (!counts && left.length === 1) ? 'One thing left: ' + H.shortName(left[0]).toLowerCase() + '.'
     : v.state === 'perfect' ? 'Perfect day'
     : counts ? (isToday ? 'Today counts' : H.dayLong(k) + ' counts')
-    : streak > 0 ? streak + ' day' + (streak === 1 ? '' : 's') + ' in a row'
+    : streak > 0 && isToday ? 'Keep it going: today makes it ' + (streak + 1) + '.'
     : 'Tick them off as the day goes.';
+  // The day's run stays on the card all day (2026-12-12, Amir): it used to go the moment today counted, the best moment to see it.
+  const runPill = isToday && !peek && streak >= 2
+    ? `<span class="yd-run" role="img" aria-label="${esc(streak + ' days in a row')}">${habFlameSvg(16)}<b>${esc(streak + ' days in a row')}</b></span>` : '';
   // "Add your own" only while there is something to add (2026-12-12): with all three of their own on the list and every suggestion on, it led to a greyed-out box.
   // (The age is read only when it decides something, and never throws here: Home can paint before the programme has loaded.)
   const young = () => { try { return athleteUnder(18); } catch (e) { return false; } };
@@ -17057,6 +17105,7 @@ function todayCardHtml() {
         ${isToday ? '' : peek ? `<span class="today-k">${esc(H.dayLong(k).replace(/^./, c => c.toUpperCase()) + ', closed')}</span>` : `<span class="today-k">Filling in ${esc(H.dayLong(k))}</span>`}
         <b class="today-v ${counts ? 'is-ok' : 'is-togo'}">${said}</b>
         <span class="today-s">${esc(sub)}</span>
+        ${runPill}
       </div>
       ${habRingHtml(k, list)}
     </div>
@@ -17155,6 +17204,56 @@ function habSheetHtml(id) {
 }
 // The habit's own last seven days, in the sheet (2026-12-12, Amir: "we used to be able to see the past week of habits in a glance"): a dot a day,
 // full in the habit's colour when it was done, part-full when it was started, an outline on a day the habit was not on the list yet.
+// ── STREAKS (2026-12-12, Amir: "are we showing streaks on habit tracker?", then "Yes, add both" and "it should be celebrated in a way that the
+// person knows he is on a streak"). A habit's run is the days in a row it was DONE (the engine's isDone(), the same rule the per-habit run
+// achievements count, "3 protein meals, 21 days in a row"), back from today when today is done, else from yesterday (today is still open).
+// A day it was not on the list ends the run. The session has none here: it is done on training days only, and its run is the weeks held.
+// Functions, never top-level consts: Home can draw before this line has run (the temporal dead zone).
+function habFlameSvg(size) {
+  return `<svg class="io" viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true" focusable="false"><path d="M24 5c1 7 9 11 9 21a9 9 0 0 1-18 0c0-4 2-6.5 3.5-9 1.5 3 2 4 3 4 .5-5-.5-10 2.5-16z" fill="url(#oPow)"/><path d="M24 23c1 3.2 4 4.6 4 8.2a4 4 0 0 1-8 0c0-2.4 1.6-3.4 4-8.2z" fill="url(#oGold)"/></svg>`;
+}
+function habDoneOn(hb, k) { const H = window.AAHabits; return H.rosterOn(k).some(x => x.id === hb.id) && H.isDone(hb, k); }
+function habRunNow(hb) {
+  if (!hb || hb.locked) return 0;
+  const H = window.AAHabits;
+  let d = habDoneOn(hb, H.TKEY()) ? H.today() : H.addDays(H.today(), -1), n = 0;
+  while (n < 3660 && habDoneOn(hb, H.fmtKey(d))) { n++; d = H.addDays(d, -1); }
+  return n;
+}
+function habRunBest(hb) {
+  if (!hb || hb.locked) return 0;
+  const H = window.AAHabits, first = typeof H.firstLoggedDay === 'function' ? H.firstLoggedDay() : null, t = H.TKEY();
+  let best = 0, run = 0;
+  if (first) for (let x = H.parseKey(first), i = 0; H.fmtKey(x) <= t && i < 3660; x = H.addDays(x, 1), i++) {
+    if (habDoneOn(hb, H.fmtKey(x))) { run++; if (run > best) best = run; } else run = 0;
+  }
+  return Math.max(best, habRunNow(hb));
+}
+// The runs worth a bigger moment, and what they are called.
+function habRunMilestone(n) { return [3, 7, 14, 21, 30, 50, 75, 100, 150, 200, 250, 300, 365].indexOf(n) >= 0; }
+function habRunWords(n) {
+  return n === 7 ? 'A week in a row!' : n === 14 ? 'Two weeks in a row!' : n === 21 ? 'Three weeks in a row!' : n === 365 ? 'A whole year in a row!' : n + ' days in a row!';
+}
+// The moment a tick makes a run longer: a flame and the run rise off the habit (its sheet's row if the sheet is open, else its Home tile) and go.
+// A milestone stays longer, bigger, and the tile glows once. Never a box to dismiss (the habits' rule since 2026-10-20).
+function habRunPop(id, n, big) {
+  const wrap = document.querySelector('#hist-overlay.visible #hb-sheet .hb-wrap[data-h="' + id + '"]') || document.querySelector('#home-today-wrap .hb-wrap[data-h="' + id + '"]');
+  if (!wrap || !n) return;
+  const el = document.createElement('span');
+  el.className = 'hb-runpop' + (big ? ' is-big' : '');
+  el.setAttribute('role', 'status');
+  el.innerHTML = habFlameSvg(big ? 22 : 16) + '<b>' + esc(big ? habRunWords(n) : n + ' days in a row') + '</b>';
+  wrap.appendChild(el);
+  if (big) { wrap.classList.remove('is-burst'); void wrap.offsetWidth; wrap.classList.add('is-burst'); setTimeout(() => wrap.classList.remove('is-burst'), 1400); }
+  setTimeout(() => el.remove(), big ? 2600 : 1900);
+}
+// The day's run, when today has just started counting: the run pill on Home lights up once.
+function habDayRunPop() {
+  const p = document.querySelector('#home-today-wrap .yd-run');
+  if (!p) return;
+  p.classList.remove('is-lit'); void p.offsetWidth; p.classList.add('is-lit');
+  setTimeout(() => p.classList.remove('is-lit'), 1600);
+}
 function habSheetWeekHtml(hb) {
   // As bars (2026-12-12, Amir: "when you click on each habit to see what you have done for that specific habit in the past week, i want something
   // similar to this ... but in our own color and design"): a striped slot a day, the target's height; the bar fills to the day's number, in the
@@ -17182,7 +17281,18 @@ function habSheetWeekHtml(hb) {
       + (h ? `<span class="hbc-bar ${done ? 'is-hit' : 'is-part'}">${lab ? `<b${h < 34 ? ' class="is-out"' : ''}>${lab}</b>` : ''}</span>` : '')
       + `</span><small>${esc(habDayShort(d))}</small></span>`;
   }).join('');
-  return `<section class="hbs-week" aria-label="${esc('Last 7 days: done on ' + n + ' of 7')}"><h3 class="hbs-h">Last 7 days <span>${n} of 7</span></h3><div class="hbc" aria-hidden="true">${bars}</div></section>`;
+  // The run, at the top, in the habit's colour: the number big with the flame, the best, and what today would make it.
+  let run = '';
+  if (!hb.locked) {
+    const now = habRunNow(hb), best = habRunBest(hb), today = habDoneOn(hb, H.TKEY());
+    const head = now > 0 ? (now + ' day' + (now === 1 ? '' : 's') + ' in a row') : 'No run yet';
+    const lines = [
+      now > 0 && !today ? 'Do it today to make it ' + (now + 1) + '.' : now === 0 ? (best > 0 ? 'Do it today to start again.' : 'Do it today to start one.') : '',
+      best > now ? 'Best: ' + best + ' day' + (best === 1 ? '' : 's') : now > 1 && best === now ? 'Your best yet' : '',
+    ].filter(Boolean);
+    run = `<div class="hbs-run${now > 0 ? ' is-on' : ''}">${habFlameSvg(now > 0 ? 34 : 26)}<span class="hbs-rb"><b>${esc(head)}</b>${lines.map(t => `<small>${esc(t)}</small>`).join('')}</span></div>`;
+  }
+  return `<section class="hbs-week" aria-label="${esc('Last 7 days: done on ' + n + ' of 7')}">${run}<h3 class="hbs-h">Last 7 days <span>${n} of 7</span></h3><div class="hbc" aria-hidden="true">${bars}</div></section>`;
 }
 // HOW IT WORKS, for this habit, in the sheet (2026-12-12, Amir: "the how it works links to a wrong line of explanation and its very boring").
 // It opened the whole app guide on Getting around, where the habits had two sentences. Now: three short lines about THIS habit, shut until

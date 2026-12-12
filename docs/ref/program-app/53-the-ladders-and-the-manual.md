@@ -146,5 +146,16 @@ the number inside (above a short bar; real steps against an own target, as the t
 habit is a full bar with a tick or an empty slot. Checks: home-progress (the strip on the card), habits-list 3b (the strip, a closed day,
 the bars).
 
+**Streaks, seen and celebrated** (the same evening). Amir: *"are we showing streaks on habit tracker?"*, *"Yes, add both"* (a run per habit,
+and the day's run kept on Home after today counts), then *"it should be celebrated in a way that the person knows he is on a streak"*.
+A habit's run (`habRunNow()`) is the days in a row it was DONE, the engine's `isDone()` on a day it was on the list, back from today when today
+is done, else from yesterday; the best (`habRunBest()`) scans from the first logged day. The session has none (done on training days only; its
+run is the weeks held). Shown: a flame and the run on every Home tile at 2 or more (`.hm-streak`); the day's run as a pill under the headline
+(`.yd-run`), all day, with *Keep it going: today makes it N.* before today counts; a habit's sheet opens on its run, big, with its best or *Your
+best yet*, and *Do it today to make it N*. Celebrated, never in a box: a tick that makes a run longer (today only, on the way up) sends the
+flame and *N days in a row* up off that habit (`habRunPop()`, from `habSetVal()`); at 3, 7, 14, 21, 30, 50, 75, 100, 150, 200, 250, 300, 365 it is
+bigger (*A week in a row!*) and the tile glows once; the day's pill lights up the moment today starts counting (`habDayRunPop()`). The flame is
+the app's own drawn one (`habFlameSvg()`). Reduced motion: the words, no movement. Farsi in `99-habit-streaks.json`. Checks: habits-list 3c.
+
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*
