@@ -144,5 +144,19 @@ open card the tempo digits are the door to the tempo help again, as before 2026-
 the Library (redesign stage 6, 2026-12-08, had drawn it as grey words, against *a pill that says something stays a pill*). The rest of *Sets
 first* stays: the note as one line, the sets before Your history and How to do it, one tap logs the set as written. `day-finish.js` step 2a/2b.
 
+**How to do it is shut until tapped, and opens as one panel** (Amir, 2026-12-12: *"is the how to do it panel open by default or close? can it be closed
+everytime and then be opened by click? and when clicked open it doesnt look like that panel is opened, it looks like a new page is opened just
+under"*). It no longer opens by itself anywhere: not on a first meeting before Start, not on a simple card met for the first time, not on a Library
+session (`openHowFirstTime()`, `openHowSimple()`, `seenBefore()` and `foldAutoHows()` are gone, and `renderHowTo()` has no `open`). Opened, the
+row's box grows round what it holds (`.ex-how[open]`: the border and the white move from the row to the whole `<details>`, a hairline under the
+row, the body fades in), the arrow is drawn (a mask, so it does not flip in Farsi) and points down shut and up open (it was a `›`, which read as
+a door to another page), and **Close** sits at the foot (`closeHowPanel()`: it shuts the panel, stops its video and, when the row has scrolled off
+the top, brings it back into view). The guide card *Logging your sets* says so. `howto-steps.js` 7, 8 and 8b.
+
+**No line of numbers starts with a dot** (the same day: *"tidy the wrapped line"*). Every part carries its `·` in front, in a fixed slot
+(`--nl-dot`: 15 px in the day and the Library, 17 px elsewhere), and `.ex-numline` reaches that far past its own start, where `clip-path` cuts it,
+so the dot of whichever part begins a line, the first or a wrapped one, is never seen. Only the start side is clipped (the tempo help's reach and
+a hold pill stay whole), and the side flips for Farsi.
+
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*

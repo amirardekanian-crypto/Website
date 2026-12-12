@@ -240,7 +240,7 @@ const HIST_MET = H.HISTORY.map(s => Object.assign({}, s, { log: s.log.concat([{ 
       await p.evaluate(() => closeHistorySheet());
     }
 
-    // 7. a Library session: the Spine's cues win on a standard card, a simple card and a circuit item; How stays open
+    // 7. a Library session: the Spine's cues win on a standard card, a simple card and a circuit item; How stays shut until tapped (2026-12-12)
     const lib = await p.evaluate(async lib => {
       _libItems['test-session.json'] = lib;
       await openWorkout('test-session.json');
@@ -248,24 +248,24 @@ const HIST_MET = H.HISTORY.map(s => Object.assign({}, s, { log: s.log.concat([{ 
       const card = nm => [...body.querySelectorAll('.checklist-item')].find(c => c.querySelector('.item-name').textContent.trim() === nm);
       const cuesOf = el => [...el.querySelectorAll('.ex-cue')].map(e => e.textContent.trim());
       const row = card('Rowing'), sq = card('Barbell Back Squat'), pair = card('Lib Pair');
-      paintAllLastTime();   // history arriving while a Library session is open never folds it
+      paintAllLastTime();   // history arriving never opens it
       return { rowOpen: row.querySelector('.ex-how').open, rowCues: cuesOf(row), rowSteps: row.querySelectorAll('.ex-steps li').length,
         sqCues: cuesOf(sq), sqOpen: sq.querySelector('.ex-how').open, pairCues: cuesOf(pair) };
     }, LIB);
-    t.check(`${tag}: Library: the Spine's cues win on every card, and How stays open`,
-      lib.rowOpen && lib.sqOpen && lib.rowSteps === 3 && lib.rowCues.indexOf('OWN LIB ROW CUE') < 0 && lib.sqCues.indexOf('OWN LIB SQUAT CUE') < 0
+    t.check(`${tag}: Library: the Spine's cues win on every card, and How stays shut until tapped`,
+      !lib.rowOpen && !lib.sqOpen && lib.rowSteps === 3 && lib.rowCues.indexOf('OWN LIB ROW CUE') < 0 && lib.sqCues.indexOf('OWN LIB SQUAT CUE') < 0
       && lib.pairCues.indexOf('SPINE PRESS CUE') >= 0 && lib.pairCues.indexOf('OWN LIB PRESS CUE') < 0, JSON.stringify(lib));
     t.check(`${tag}: no sideways scroll, no page errors`, (await sideways(p)) <= 0 && p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
 
-  // 8. a simple card opens How to do it by itself the first time, and starts folded once met
-  for (const [label, hist, want] of [['first time (no history)', [], true], ['first time (history without it)', H.HISTORY, true], ['met before', HIST_MET, false]]) {
+  // 8. a simple card's How to do it starts shut, first time or not (Amir, 2026-12-12: "can it be closed everytime and then be opened by click?")
+  for (const [label, hist, want] of [['first time (no history)', [], false], ['first time (history without it)', H.HISTORY, false], ['met before', HIST_MET, false]]) {
     const { ctx, p } = await H.openProgram(browser, { prog: programme(), spine: spine(), hist });
     await p.evaluate(() => openDayView('1'));
     await p.waitForTimeout(300);
     const r = await how(p, 'Rowing');
-    t.check(`simple card, ${label}: How to do it ${want ? 'opens by itself' : 'starts folded'}`, r && !r.hidden && r.open === want && r.steps === 3, JSON.stringify(r));
+    t.check(`simple card, ${label}: How to do it ${want ? 'opens by itself' : 'starts shut'}`, r && !r.hidden && r.open === want && r.steps === 3, JSON.stringify(r));
     // a simple card is otherwise untouched: no Last time, no set log
     const s = await p.evaluate(`(() => { const c = ${H.card('Rowing')}; return { lt: c.querySelectorAll('.lt-strip').length, log: c.querySelectorAll('.ex-set-log').length }; })()`);
     t.check(`simple card, ${label}: still no Last time and no set log`, s.lt === 0 && s.log === 0, JSON.stringify(s));
@@ -273,8 +273,8 @@ const HIST_MET = H.HISTORY.map(s => Object.assign({}, s, { log: s.log.concat([{ 
     await ctx.close();
   }
 
-  // 8b. UX P1-4: a first meeting opens its How to do it before Start; after Start a card opens on its sets (How folded, one tap away),
-  // an open one the athlete chose stays, and a simple warm-up card keeps its own first-time rule
+  // 8b. How to do it is shut before Start and after it, on a first meeting too (2026-12-12); a tap opens it as ONE panel (the box holds the
+  // row and what it holds), Close at its foot shuts it, and what the athlete chose stays when history arrives
   {
     const { ctx, p } = await H.openProgram(browser, { prog: programme(), spine: spine(), hist: [] });
     await p.evaluate(() => openDayView('1'));
@@ -285,9 +285,28 @@ const HIST_MET = H.HISTORY.map(s => Object.assign({}, s, { log: s.log.concat([{ 
     const after = await how(p, 'Barbell Back Squat'), rowAfter = await how(p, 'Rowing');
     await p.evaluate(() => paintAllLastTime());
     const again = await how(p, 'Barbell Back Squat');
-    t.check('first meeting, before Start: the squat How to do it opens by itself', before && before.open === true, JSON.stringify(before && before.open));
-    t.check('after Start: the squat opens on its sets, How to do it folded', after && after.open === false && again && again.open === false, JSON.stringify({ after: after && after.open, again: again && again.open }));
-    t.check('after Start: a simple warm-up card keeps its How to do it', rowBefore.open === true && rowAfter.open === true, JSON.stringify({ rowBefore: rowBefore.open, rowAfter: rowAfter.open }));
+    t.check('first meeting, before Start: the squat How to do it is shut', before && before.open === false, JSON.stringify(before && before.open));
+    t.check('after Start: the squat opens on its sets, How to do it shut', after && after.open === false && again && again.open === false, JSON.stringify({ after: after && after.open, again: again && again.open }));
+    t.check('a simple warm-up card\'s How to do it is shut too, before and after Start', rowBefore.open === false && rowAfter.open === false, JSON.stringify({ rowBefore: rowBefore.open, rowAfter: rowAfter.open }));
+    // the tap: one panel, then Close
+    await p.evaluate(() => { if (document.querySelector('#hist-overlay.visible')) closeHistorySheet(); });   // the check-in after Start
+    await H.settle(p);
+    await p.evaluate(`(() => { const c = ${H.card('Barbell Back Squat')}; if (c.classList.contains('collapsed')) toggleExpand(c); c.querySelector('.ex-how-sum').scrollIntoView({ block: 'center' }); })()`);
+    await H.settle(p);
+    await p.locator('#day-view .checklist-item', { hasText: 'Barbell Back Squat' }).locator('.ex-how-sum').click();
+    await H.settle(p);
+    const panel = await p.evaluate(`(() => { const h = ${H.card('Barbell Back Squat')}.querySelector('.ex-how'), cs = getComputedStyle(h), r = h.getBoundingClientRect();
+      const b = h.querySelector('.ex-how-body').getBoundingClientRect(), x = h.querySelector('.ex-how-close'), xr = x && x.getBoundingClientRect();
+      return { open: h.open, border: parseFloat(cs.borderTopWidth), radius: parseFloat(cs.borderTopLeftRadius), bodyInside: b.top >= r.top && b.bottom <= r.bottom + 1 && b.left >= r.left - 1 && b.right <= r.right + 1,
+        close: !!xr && xr.height >= 44 && xr.bottom <= r.bottom + 1, closeText: x && x.textContent.trim() }; })()`);
+    t.check('a tap opens How to do it as one panel: the box holds the row and what it holds, Close at its foot', panel.open && panel.border >= 1 && panel.radius >= 12 && panel.bodyInside && panel.close && panel.closeText === 'Close', JSON.stringify(panel));
+    await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await p.locator('#day-view .checklist-item', { hasText: 'Barbell Back Squat' }).locator('.ex-how-close').click();
+    await H.settle(p);
+    await H.until(p, nm => { const c = [...document.querySelectorAll('#day-view .checklist-item')].find(c => c.querySelector('.item-name').textContent.trim() === nm); const r = c.querySelector('.ex-how-sum').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }, 2000, 'Barbell Back Squat');   // the smooth scroll back to the row
+    await p.evaluate(() => paintAllLastTime());
+    const shut = await p.evaluate(`(() => { const h = ${H.card('Barbell Back Squat')}.querySelector('.ex-how'), r = h.querySelector('.ex-how-sum').getBoundingClientRect(); return { open: h.open, user: h.dataset.user, rowOnScreen: r.top >= 0 && r.bottom <= innerHeight }; })()`);
+    t.check('Close shuts it, its row is back on screen, and it stays shut when history arrives', !shut.open && shut.user === '1' && shut.rowOnScreen, JSON.stringify(shut));
     t.check('Start and first meeting: no page errors', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }

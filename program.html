@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=128"></script>
+<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=129"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -3277,7 +3277,7 @@
   :is(#day-view, #ws-body) .ex-note-dot { background: var(--ink); }
   :is(#day-view, #ws-body) .ex-numline { margin-top: 4px; color: var(--grey); font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; }
   :is(#day-view, #ws-body) .ex-numline b { font-weight: 500; color: inherit; }
-  :is(#day-view, #ws-body) .ex-numline > span + span::before { margin: 0 6px; }
+  :is(#day-view, #ws-body) .ex-numline { --nl-dot: 15px; }
   /* the intent pill stays a pill (Amir, 2026-12-12: stage 6 had made it grey words): its look is the Centre Court block's, below */
   :is(#day-view, #ws-body) .item-name-row .ex-about { position: absolute; inset-inline-end: 6px; top: 50%; margin: -22px 0 0; }
   :is(#day-view, #ws-body) .checklist-item.collapsed .ex-about:not(.has-why) { display: none; }
@@ -3601,7 +3601,12 @@
     font: 500 var(--fs-body)/20px 'Barlow', sans-serif; color: var(--head-ink); font-variant-numeric: tabular-nums;
     transition: color .22s linear; }
   :where(#day-view, .step-scroll, #ws-body) .ex-numline > span:not(:last-child)::after { content: none; }
-  :where(#day-view, .step-scroll, #ws-body) .ex-numline > span + span::before { content: '\00B7'; margin: 0 7px; font-weight: 400; color: var(--head-mute); }
+  /* No line starts with "·" (Amir, 2026-12-12: "tidy the wrapped line"): every part carries its dot in front, in a fixed slot of --nl-dot, and the
+     line reaches that far past its own start, where it is clipped, so the dot of whichever part begins a line, the first or a wrapped one, is cut off.
+     The clip is on the start side only (the tempo help's reach below and the hold pill's above stay whole), and flips for Farsi. */
+  :where(#day-view, .step-scroll, #ws-body) .ex-numline { --nl-dot: 17px; margin-inline-start: calc(-1 * var(--nl-dot)); clip-path: inset(-60px -60px -60px var(--nl-dot)); }
+  :where(html[dir="rtl"], html.is-fa) :where(#day-view, .step-scroll, #ws-body) .ex-numline { clip-path: inset(-60px var(--nl-dot) -60px -60px); }
+  :where(#day-view, .step-scroll, #ws-body) .ex-numline > span::before { content: '\00B7'; display: inline-block; width: var(--nl-dot); text-align: center; font-weight: 400; color: var(--head-mute); }
   :where(#day-view, .step-scroll, #ws-body) .ex-numline b { font-weight: 700; color: var(--head-ink); }
   :where(#day-view, .step-scroll, #ws-body) .ex-numline .t-hot { color: var(--head-hot); font-weight: 700; transition: color .22s linear; }
   :where(#day-view, .step-scroll, #ws-body) .nl-cap { display: none; }
@@ -3793,6 +3798,24 @@
   :where(#day-view, .step-scroll, #ws-body) .ex-cue { display: flex; gap: 12px; padding: 0; border: 0; font: 500 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--ink); }
   :where(#day-view, .step-scroll, #ws-body) .ex-cue::before { content: ''; flex: none; width: 3px; border-radius: 2px; background: var(--green-ink); }
   :where(#day-view, .step-scroll, #ws-body) .ex-cue.bad::before { background: var(--clay); }
+  /* 7g. How to do it, opened, is ONE panel (Amir, 2026-12-12: "when clicked open it doesnt look like that panel is opened, it looks like a new
+     page is opened just under"). The row's box grows round what it holds, a hairline under the row, the arrow points down shut and up open
+     (drawn, so it does not flip in Farsi), and Close sits at the foot. It is always shut until tapped. */
+  :where(#day-view, .step-scroll, #ws-body) .ex-how[open] { border: 1px solid var(--box); border-radius: 14px; background: var(--row); overflow: hidden; }
+  body[data-dark] :where(#day-view, .step-scroll, #ws-body) .ex-how[open] { border-color: var(--box); background: var(--row); }
+  :where(#day-view, .step-scroll, #ws-body) .ex-how[open] > .ex-how-sum { border: 0; border-bottom: 1px solid var(--hair); border-radius: 0; background: none; }
+  :where(#day-view, .step-scroll, #ws-body) .ex-how[open] > .ex-how-body { padding: 14px 14px 0 0; animation: how-in .2s ease-out; }
+  :where(#day-view, .step-scroll, #ws-body) .ex-how[open] .ex-vunit { margin: 0 0 14px 11px; }
+  @keyframes how-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { :where(#day-view, .step-scroll, #ws-body) .ex-how[open] > .ex-how-body { animation: none; } }
+  :where(#day-view, .step-scroll, #ws-body) .ex-how-sum i { width: 20px; height: 20px; margin: 0; font-size: 0; background: var(--grey); transform: none; transition: transform .2s;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / 18px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / 18px no-repeat; }
+  :where(#day-view, .step-scroll, #ws-body) .ex-how[open] .ex-how-sum i { transform: rotate(180deg); }
+  :where(#day-view, .step-scroll, #ws-body) .ex-how-close { display: flex; align-items: center; justify-content: center; gap: 6px; width: calc(100% + 14px); min-height: 48px; margin: 14px -14px 0 0;
+    padding: 0; border: 0; border-top: 1px solid var(--hair); background: none; cursor: pointer; font: 600 var(--fs-label)/1 'Barlow', sans-serif; color: var(--green-ink); }
+  :where(#day-view, .step-scroll, #ws-body) .ex-how-close::after { content: ''; width: 16px; height: 16px; background: currentColor; transform: rotate(180deg);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / 16px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / 16px no-repeat; }
+  :where(#day-view, .step-scroll, #ws-body) .ex-how-close:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
   /* the First time line (paintLastTime()): no box, at the name column just above the table; a circuit's Last time the same */
   :where(#day-view, .step-scroll, #ws-body) .lt-slot:empty { display: none; }
@@ -14758,16 +14781,16 @@ function renderVideoBlock(url) {
 }
 
 // How to do it (CARD-01, Amir 2026-09-27; the steps since 2026-10-11): one folded row that holds, in this
-// order, the video when there is one, "You need", the entry's steps and then the cues. It opens by itself
-// the first time the athlete meets the exercise (paintLastTime() or, for a simple card with no sets,
-// openHowSimple() → openHowFirstTime()), and on a Library session, which is read more than it is logged.
-// Once the athlete opens or closes it, it stays as they left it. The steps and the cues go into their
+// order, the video when there is one, "You need", the entry's steps and then the cues. It is ALWAYS closed until the athlete
+// taps it (Amir, 2026-12-12: "can it be closed everytime and then be opened by click?"): it no longer opens by itself on a
+// first meeting, on a simple card or on a Library session. Opened, it is one panel, the row and what it holds in the same box,
+// with Close at its foot; once the athlete opens or closes it, it stays as they left it. The steps and the cues go into their
 // slots in paintSpine(): the Spine's always win, and the card's own cues (older programmes carry them)
 // wait in the cue slot as the fallback for an exercise with no approved entry or no cues on it.
-function renderHowTo(videoBlock, ownCuesHtml, open) {
-  return `<details class="ex-how"${open ? ' open' : ''}>
+function renderHowTo(videoBlock, ownCuesHtml) {
+  return `<details class="ex-how">
     <summary class="ex-how-sum" onclick="this.parentElement.dataset.user = '1'">${videoBlock ? '<span class="ex-how-play" aria-hidden="true">' + playMark(20, 20, 'M4 2L18 10L4 18Z') + '</span>' : ''}<span class="ex-how-tx"><span class="ex-how-t">How to do it</span><span class="ex-how-n"></span></span><i aria-hidden="true">›</i></summary>
-    <div class="ex-how-body">${videoBlock}<div class="ex-steps-slot"></div><div class="ex-cues-slot">${ownCuesHtml}</div></div>
+    <div class="ex-how-body">${videoBlock}<div class="ex-steps-slot"></div><div class="ex-cues-slot">${ownCuesHtml}</div><button type="button" class="ex-how-close" onclick="closeHowPanel(event, this)">Close</button></div>
   </details>`;
 }
 // The row reads "How to do it" with a quiet count of what it holds ("· video · 5 steps · 3 cues", only the
@@ -14791,23 +14814,17 @@ function paintHowTo(card) {
   const play = how.querySelector('.ex-how-play');
   if (play) play.hidden = !hasVid;
 }
-function openHowFirstTime(card, first) {
-  const d = cardDetail(card);
-  const how = d && d.querySelector('.ex-how');
-  if (how && !how.dataset.user) how.open = !!first;
-}
-// A simple card (a warm-up ride, a stretch) logs no sets, so historyFor() never finds it and paintLastTime()
-// never runs on it. It has met the athlete once an earlier session carries it at all: buildSessionData()
-// writes every exercise of the day into the record, sets or none. Only its How to do it changes here.
-function seenBefore(name) {
-  if (!HIST) return false;
-  const want = histNorm(name), today = ymdLocal(new Date());
-  return HIST.some(s => s.date < today && (s.entries || []).some(e => histNorm(HIST_ALIAS[e.ex] || e.ex) === want));
-}
-function openHowSimple(card) {
-  if (HIST == null || !card || !card.closest('#screen-home')) return;   // a Library session keeps it open
-  const n = card.querySelector('.item-name');
-  if (n) openHowFirstTime(card, !seenBefore(n.textContent.trim()));
+// Close at the foot of an open How to do it: folds it and, when its row has scrolled off the top, brings the row back into view, so
+// the athlete lands where the panel began, not deep in the sets below it.
+function closeHowPanel(ev, btn) {
+  if (ev) ev.stopPropagation();
+  const how = btn && btn.closest('.ex-how');
+  if (!how) return;
+  how.dataset.user = '1';
+  how.open = false;
+  stopInlineVideos(how);
+  const sum = how.querySelector('.ex-how-sum'), r = sum && sum.getBoundingClientRect();
+  if (r && r.top < 0) sum.scrollIntoView({ block: 'center', behavior: prefersNoMotion() ? 'auto' : 'smooth' });
 }
 // A card's open part. Guided Mode moves it into its own overlay while it is on that
 // exercise, so it is not always inside the card.
@@ -14858,7 +14875,7 @@ function renderExercise(ex, dayId, num, blockClass, blockTitle, blockRest) {
   // own cues, which older programmes and Library sessions still carry, show only when no
   // approved entry with cues resolves. Anything about this one athlete is the Coach's Note.
   const ownCues = hasCues(ex.cues) ? renderInlineCues(ex.cues) : '';
-  const howHtml = renderHowTo(videoBlock, ownCues, dayId === 'ws');
+  const howHtml = renderHowTo(videoBlock, ownCues);
 
   // The log section is only meaningful for "standard" exercises (the ones that
   // get rest, weight, RPE). Simple warm-ups skip it. Its header (SET · KG · REPS)
@@ -15835,7 +15852,7 @@ const APP_GUIDE = [
   { icon: 'mindset', title: 'The readiness check',
     body: `<p>When you tap Start, a quick <strong>readiness check</strong> pops up: three questions (1–5) on sleep, energy and soreness. It takes about ten seconds.</p><p>Answer honestly. There are no right answers. On a lower day the app changes <strong>today's targets</strong>, never your programme: every effort 1 lower (never below 6), and on a really rough day the session is just the warm-up, your first power move and your first main lift, with the rest optional. Sore? Jumps and landings are halved, or skipped if it's bad. A line at the top of the session says what changed, and <strong>Train as written</strong> puts it all back. It also tells me how you're walking in, so I can adjust your <em>next</em> week. Skip it and I'm coaching with less information.</p>` },
   { icon: 'edit', key: 'logging', title: 'Logging your sets',
-    body: `<p>A closed exercise shows its numbers on one line, like <strong>4 × 6 · Effort 7/10 · Down 3 s · Rest 2 min 30 s</strong> (sets × reps, the effort target, how long the lowering takes, the rest), my pill when there's a grip or an intention, and a small orange dot when I've left you a <strong>Coach's Note</strong>. A black <strong>i</strong> after its name means I wrote you a reason for it.</p><p>Tap it to open it (tap its name again to close it): my note comes first, in one line (tap More for all of it), then your sets. Under them are Your history, on an exercise you've done before, and <strong>How to do it</strong> (the video when there is one, what you need, the steps, then the cues). Before you start, How to do it opens by itself the first time you meet an exercise. Once the session is running, an exercise opens on its sets and How to do it stays one tap away. The ▶ on it means there is a video. If the video won't play on your phone, tap <strong>Open in YouTube</strong> under it.</p><p>Every set is already written for you: the <strong>reps</strong> box shows the number I prescribed.</p><p>Put in the weight you used, then <strong>tap the circle</strong> when the set is done. A jump, a hold or a bodyweight move has no kg box. Once you've logged a weight on an exercise, it keeps one. That one tap means "done as written". On a hold, like a plank, the time on each set is a grey button with ▶: tap it and the timer fills the screen, big enough to read from the floor. Get set during 3-2-1, then it counts down and ticks the set at 0. Don't want the timer? Just tap the circle. <strong>Stop</strong> or <strong>✕</strong> stops it. On a hold done each side, it waits after the first side: get set on the other side and tap <strong>Start side 2</strong>. Did fewer (or more)? Type what you actually did: it turns orange, and I see it.</p><p>The small <strong>kg</strong> at the top of the weight boxes, or inside each box on a superset, is the unit. Some machines show pounds, and some show no weight at all. Tap it and pick <strong>kg</strong>, <strong>lb</strong> or <strong>plates</strong>. For plates, count the stack and type that number. Pick it once on an exercise and it stays that way next time. Picked the wrong one? Tap <strong>Undo</strong> in the note that shows.</p><p>An empty weight box shows last time's weight in grey, under a small <em>LAST</em>. Tick the set without typing, and that weight counts for today. A weight you type fills the empty sets below it, so one number in set 1 does the lot. If a weight is far above your numbers for that lift, the circle asks once first: tap it again to keep it.</p><p>Once a set is ticked, <strong>How hard?</strong> opens under it with my target already picked. Felt like the target? Leave it and it folds by itself. Different? Tap your RPE, 6 to 10. It folds into a small tag you can tap to change, and tapping the number you picked clears it. A superset or circuit asks once a round, with the same buttons.</p><p>When the last set has its effort, the card folds into one small line of what you did, even if an earlier set has none, and the next exercise opens. Tick the next set and a set you did not rate folds into a small tag that says How hard?: tap it to rate.</p><p>A <strong>warm-up</strong> is a short list: tap a movement for its steps and cues, ▶ plays its video (with <strong>Open in YouTube</strong> under the player if it won't play), and <strong>tap the circle</strong> on the right when it's done. A superset or circuit has <strong>a circle for each round</strong> under its movements: tick each round as you finish it. A movement with a time has the same grey ▶ button for its timer, and the round is still yours to tick. In a superset or circuit each movement's cues stay open, and <strong>How to do it</strong> under them shows its steps (and its video, when the line starts with ▶).</p><p>In <strong>Train mode</strong>, only the set you are on is big: the weight and the reps, and your effort while you rest. Supersets and circuits come round by round.</p><p>Under the sets, <strong>Note</strong> sits on the left and <strong>Rest ⏱</strong> on the right. The <strong>Note</strong> is for today's session: I get it with this session only, and it stays in your history. Tap <strong>Your history</strong> on the open exercise to read it.</p>` },
+    body: `<p>A closed exercise shows its numbers on one line, like <strong>4 × 6 · Effort 7/10 · Down 3 s · Rest 2 min 30 s</strong> (sets × reps, the effort target, how long the lowering takes, the rest), my pill when there's a grip or an intention, and a small orange dot when I've left you a <strong>Coach's Note</strong>. A black <strong>i</strong> after its name means I wrote you a reason for it.</p><p>Tap it to open it (tap its name again to close it): my note comes first, in one line (tap More for all of it), then your sets. Under them are Your history, on an exercise you've done before, and <strong>How to do it</strong> (the video when there is one, what you need, the steps, then the cues). It stays shut until you tap it, then opens right there in its own box. Tap its row again, or Close at the bottom of the box, to shut it. The ▶ on it means there is a video. If the video won't play on your phone, tap <strong>Open in YouTube</strong> under it.</p><p>Every set is already written for you: the <strong>reps</strong> box shows the number I prescribed.</p><p>Put in the weight you used, then <strong>tap the circle</strong> when the set is done. A jump, a hold or a bodyweight move has no kg box. Once you've logged a weight on an exercise, it keeps one. That one tap means "done as written". On a hold, like a plank, the time on each set is a grey button with ▶: tap it and the timer fills the screen, big enough to read from the floor. Get set during 3-2-1, then it counts down and ticks the set at 0. Don't want the timer? Just tap the circle. <strong>Stop</strong> or <strong>✕</strong> stops it. On a hold done each side, it waits after the first side: get set on the other side and tap <strong>Start side 2</strong>. Did fewer (or more)? Type what you actually did: it turns orange, and I see it.</p><p>The small <strong>kg</strong> at the top of the weight boxes, or inside each box on a superset, is the unit. Some machines show pounds, and some show no weight at all. Tap it and pick <strong>kg</strong>, <strong>lb</strong> or <strong>plates</strong>. For plates, count the stack and type that number. Pick it once on an exercise and it stays that way next time. Picked the wrong one? Tap <strong>Undo</strong> in the note that shows.</p><p>An empty weight box shows last time's weight in grey, under a small <em>LAST</em>. Tick the set without typing, and that weight counts for today. A weight you type fills the empty sets below it, so one number in set 1 does the lot. If a weight is far above your numbers for that lift, the circle asks once first: tap it again to keep it.</p><p>Once a set is ticked, <strong>How hard?</strong> opens under it with my target already picked. Felt like the target? Leave it and it folds by itself. Different? Tap your RPE, 6 to 10. It folds into a small tag you can tap to change, and tapping the number you picked clears it. A superset or circuit asks once a round, with the same buttons.</p><p>When the last set has its effort, the card folds into one small line of what you did, even if an earlier set has none, and the next exercise opens. Tick the next set and a set you did not rate folds into a small tag that says How hard?: tap it to rate.</p><p>A <strong>warm-up</strong> is a short list: tap a movement for its steps and cues, ▶ plays its video (with <strong>Open in YouTube</strong> under the player if it won't play), and <strong>tap the circle</strong> on the right when it's done. A superset or circuit has <strong>a circle for each round</strong> under its movements: tick each round as you finish it. A movement with a time has the same grey ▶ button for its timer, and the round is still yours to tick. In a superset or circuit each movement's cues stay open, and <strong>How to do it</strong> under them shows its steps (and its video, when the line starts with ▶).</p><p>In <strong>Train mode</strong>, only the set you are on is big: the weight and the reps, and your effort while you rest. Supersets and circuits come round by round.</p><p>Under the sets, <strong>Note</strong> sits on the left and <strong>Rest ⏱</strong> on the right. The <strong>Note</strong> is for today's session: I get it with this session only, and it stays in your history. Tap <strong>Your history</strong> on the open exercise to read it.</p>` },
   { icon: 'tracking', key: 'guided', title: 'Train mode',
     body: `<p><strong>Train mode</strong> takes you through the session one step at a time. It starts with your warm-up, one move at a time: a move with a time has a ▶ timer, and <strong>Done</strong> ticks the move you are on. <strong>Skip</strong> moves on, and I see it was skipped.</p><p>Then one set at a time. The weight box shows last time's weight: do the set and tap <strong>Done · start rest</strong>, and that weight counts unless you type a new one. The rest opens as a half sheet: it asks how hard the set was, with my target already picked, and says what comes next. Tap <strong>I'm ready</strong> to start early, or <strong>Train without the rest timer</strong> to go set to set: How hard? then sits on the set screen, with a link to turn the rest timer back on. <strong>‹ Prev</strong> goes back a set. Supersets and circuits come round by round. In a week where my note sets a limit, it sits under the top bar, like <strong>Max effort 7</strong>.</p><p>At the top, the strip fills as you go, one piece per exercise. <strong>Pause</strong> pauses the session's clock. <strong>List</strong> takes you to the whole day, and <strong>Back to Train mode</strong> brings you back to the set you are on.</p><p>At the end, <strong>Finish session ✓</strong> takes you to the card to rate the session and tap <strong>Done</strong>.</p><p>Train mode is on unless you pick <strong>List</strong> under the day's name. The app remembers your pick. Once the clock is going, it's also under <strong>⋯</strong>.</p>` },
   { icon: 'technique', title: 'The ⓘ: what an exercise is for',
@@ -15843,7 +15860,7 @@ const APP_GUIDE = [
   { icon: 'schedule', title: 'What each day builds',
     body: `<p>The <strong>Next up</strong> card on Home, and the top of each day, show up to three words, like <strong>Strength · Brakes · Spring</strong>. They're what that day trains most, strongest first, worked out from the exercises in it. Warm-ups don't count.</p><p>Tap one to see what it means. The same words show on an exercise's <strong>i</strong> sheet.</p>` },
   { icon: 'progress', title: 'Your history on every exercise',
-    body: `<p>Every exercise remembers what you did. An empty weight box shows last time's weight in grey, under a small <em>LAST</em>. A set that ran <strong>over</strong> its target last time also shows a faint <em>Last time</em> line beside today's row.</p><p>For the whole story, open the exercise and tap <strong>Your history</strong>, right under How to do it. At the top is your strength: your estimated max, worked out from your sets with no max test, and the records you set. Under it is what you lifted: your top weight each session as a line, and every set as a bar, as tall as its reps and coloured by how hard it was. Every session is listed under that, with your efforts and notes.</p><p>A superset or circuit still shows <strong>Last time</strong> when you open it, because its boxes don't show last time's weights.</p><p>It shows what you did, never what to lift. Train to today's effort target, and I'll put a weight in the Coach's Note when I want one.</p>` },
+    body: `<p>Every exercise remembers what you did. An empty weight box shows last time's weight in grey, under a small <em>LAST</em>. A set that ran <strong>over</strong> its target last time also shows a faint <em>Last time</em> line beside today's row.</p><p>For the whole story, open the exercise and tap <strong>Your history</strong>, right under your sets. At the top is your strength: your estimated max, worked out from your sets with no max test, and the records you set. Under it is what you lifted: your top weight each session as a line, and every set as a bar, as tall as its reps and coloured by how hard it was. Every session is listed under that, with your efforts and notes.</p><p>A superset or circuit still shows <strong>Last time</strong> when you open it, because its boxes don't show last time's weights.</p><p>It shows what you did, never what to lift. Train to today's effort target, and I'll put a weight in the Coach's Note when I want one.</p>` },
   { icon: 'strength', title: 'Personal records: the most you could lift once',
     body: `<p>Every lift you train is a medal on Personal records, on Progress, newest first. Tap a medal to see how it has moved.</p>` + CEILING_HELP },
   { icon: 'check-circle', title: 'Finishing a session',
@@ -29249,15 +29266,6 @@ function toggleSessionTimer(day) {
 }
 // Actually starts the clock once readiness is recorded (or skipped). Stamps the
 // session start time so the modal isn't re-shown on later pause/resume.
-// P1-4: Start puts the sets first. A How to do it that opened by itself on a first meeting folds (one line, open on tap); one the
-// athlete opened or closed (dataset.user) stays as they left it. A warm-up or a stretch has no rest button and keeps its own rule.
-function foldAutoHows(day) {
-  document.querySelectorAll('#screen-home .checklist-item:not(.round-group)').forEach(card => {
-    if (String(card.dataset.day) !== String(day) || !card.querySelector('.rest-btn')) return;
-    const how = card.querySelector('.ex-how');
-    if (how && how.open && !how.dataset.user) how.open = false;
-  });
-}
 function startTimerNow(day) {
   const now = Date.now();
   const t = loadTimer(day) || {};
@@ -29266,7 +29274,6 @@ function startTimerNow(day) {
   saveTimer(day, t);
   if (day !== 'ws') markEarlyStart();   // H-2: a session before the start date starts the cycle early
   renderTimer(day);
-  if (day !== 'ws') foldAutoHows(day);
   if (navigator.vibrate) navigator.vibrate(8);
   // Guided was asked for on a day with no timer running yet (openGuided(), or the "One set at a time" switch): now that the session has
   // actually begun, open the guided view it was waiting to show.
@@ -33313,8 +33320,8 @@ function initSetOrRPE(root) {
   document.querySelectorAll((root || '#screen-home') + ' .checklist-item').forEach(card => {
     // A simple exercise has no rest button. A circuit may have none either (a warm-up with no
     // written rest, WK-05), and is still a circuit.
-    // A simple exercise logs nothing: only its How to do it opens the first time (openHowSimple()).
-    if (!card.classList.contains('round-group') && !card.querySelector('.rest-btn')) { openHowSimple(card); return; }
+    // A simple exercise logs nothing (its How to do it stays closed until tapped, 2026-12-12).
+    if (!card.classList.contains('round-group') && !card.querySelector('.rest-btn')) return;
     if (card.classList.contains('round-group')) {
       // Circuit logging — weight grid and/or per-round RPE, per the JSON flags.
       attachCircuitLog(card);
@@ -35540,9 +35547,6 @@ function paintLastTime(card) {
   const place = el => { if (slot) slot.appendChild(el); else detail.insertBefore(el, anchor || null); };
   if (!isCircuit) {
     paintKgCol(card);                             // a weight logged before keeps the kg box
-    // video and cues open the first time only, and only before Start: once the session runs, a card opens on its sets (UX P1-4)
-    // a Library session keeps it open (as openHowSimple does): history arriving there never folds it
-    if (card.closest('#screen-home')) openHowFirstTime(card, !hist.length && !(card.dataset.day !== 'ws' && sessionUnderway()));
     paintAbout(card);                             // history alone earns the ⓘ: its sheet's Your history row is a way in too
   }
 
@@ -35601,7 +35605,6 @@ function paintAllLastTime() {
   document.querySelectorAll('.checklist-item').forEach(card => {
     const d = cardDetail(card);
     if ((d && d.querySelector('.ex-set-log')) || card.classList.contains('round-group')) paintLastTime(card);
-    else if (!(d && d.querySelector('.rest-btn'))) openHowSimple(card);   // a simple card: its How to do it only
   });
 }
 

@@ -190,6 +190,7 @@ function spine() {
     await openCard(p, 'Barbell Back Squat');
     const card = p.locator('#day-view .checklist-item', { hasText: 'Barbell Back Squat' });
 
+    await card.locator('.ex-how-sum').click();   // How to do it is shut until tapped (2026-12-12)
     await card.locator('.ex-video-play').click();
     await p.waitForTimeout(300);
     const after = await p.evaluate(`(() => { const c = ${H.card('Barbell Back Squat')}; const v = c.querySelector('.ex-video'), i = v.querySelector('iframe');
