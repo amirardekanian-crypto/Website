@@ -841,7 +841,8 @@
 // v447: program.html changed (2026-12-12): three articles get their own cover (the-roller, one-down, high-chair in assets/tps/), so no two reads share a picture.
 // v448: app files changed (2026-12-12): Tempo, rest and the intent pill back on the closed exercise card (Amir, 2026-12-12: "first i had tempo on the card and intent on it", then "yes i want both back").
 // v449: app files changed (2026-12-12): How to do it shut until tapped and opened as one panel, and no line of numbers starts with a dot (Amir, 2026-12-12: "is the how to do it panel open by default or close?
-const CACHE = 'aap-v449';
+// v450: app files changed (2026-12-12): Hurts, or can't do it?
+const CACHE = 'aap-v450';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

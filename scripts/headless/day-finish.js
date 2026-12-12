@@ -764,6 +764,12 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     t.check('step 4d: with rest off, Done goes to the next set at once', !d3.rest && d3.moved, JSON.stringify(d3));
     await p.click('#gsSet .gs-resto'); await H.settle(p);
     t.check('step 4d: "turn it on" turns rest back on', (await p.evaluate(() => localStorage.getItem('aa_trainrest'))) === '1');
+    // Hurts, or can't do it? on an exercise in Train mode (Amir, 2026-12-12: "why the hell its not there any more": it was scoped to the list)
+    const rp = await p.evaluate(() => { const l = document.querySelector('#step-scroll .rp-line'); if (!l) return { line: false };
+      let vis = true; for (let x = l; x && x.nodeType === 1; x = x.parentElement) { const c = getComputedStyle(x); if (c.display === 'none' || c.visibility === 'hidden') vis = false; }
+      l.click(); return { line: vis && l.getBoundingClientRect().height >= 44, sheet: !!document.querySelector('#hist-overlay.visible'), name: _rp && _rp.name, card: STEP.homeCard && STEP.homeCard.querySelector('.item-name').textContent.trim() }; });
+    t.check('step 4f: Train mode shows Hurts, or can\'t do it? on an exercise, and it opens Tell Amir for that exercise', rp.line && rp.sheet && !!rp.name && rp.name === rp.card, JSON.stringify(rp));
+    await p.evaluate(() => closeHistorySheet()); await H.settle(p);
     await p.click('#stepOverlay .step-exit'); await H.settle(p);
     const e1 = await p.evaluate(() => ({ step: !!STEP, pill: !!document.getElementById('trainBack') && !document.getElementById('trainBack').hidden, pref: guidedPref() }));
     t.check('step 4e: List leaves Train mode for the list (still the pick) and shows Back to Train mode', !e1.step && e1.pill && e1.pref, JSON.stringify(e1));

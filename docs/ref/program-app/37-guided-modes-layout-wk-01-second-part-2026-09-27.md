@@ -46,5 +46,12 @@ set screen shows the sets as dots and last time's weight as the box's hint (Done
 (`paintTrainBack()`) takes the athlete back to the set they are on. The checks pin the list (`lib.js` sets `aa_guided` "0" unless `opts.train`).
 `scripts/headless/day-finish.js` step 4.
 
+**Hurts, or can't do it? in Train mode** (Amir, 2026-12-12: *"there used to be a text on each card, that asked whats wrong? ... why the hell its not
+there any more"*). The line (stage157, 2026-12-10) lives in the card's `.ex-detail`, which Train mode moves into `#step-scroll`, but its styles and
+`rpPaintAll()` were scoped to `#day-view` and `rpOpen()` looked for the card around the button: from 2026-12-11, when Train mode became the default,
+no athlete in a session saw it. Now it shows under the exercise in Train mode too (`:is(#day-view, #step-scroll)`), and `rpCardOf()` finds the card
+there through `STEP.homeCard`. The same day Train mode's copy of the intent pill got its fill (`--sand`): the card's `--head-pill` tokens never
+reached it. `day-finish.js` step 4f.
+
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*
