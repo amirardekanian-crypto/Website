@@ -53,6 +53,7 @@ TWEAKS = {
     'door-frame': {'gain': 0.66},               # a bright room: 0.46
     'five-points': {'sat': 0.80, 'gain': 0.94}, # top-down clay, more saturated than the other clay pictures (0.72 against about 0.6)
     'braking-mark': {'sat': 0.85, 'gain': 0.95},# clay in low sun, 0.67
+    'the-roller': {'gain': 0.70},               # a pale room in morning light, raw 0.53 (2026-12-12, Codex)
 }
 
 

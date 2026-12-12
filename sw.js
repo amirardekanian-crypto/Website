@@ -838,7 +838,8 @@
 // v444: app files changed (2026-12-11): Library workouts get the workout screen's changes (Amir, 2026-12-11: "can we apply this to the workout sessions in library as well?").
 // v445: program.html changed (2026-12-11): Pictures on the Reads rows (Amir, 2026-12-11, from the Reads review): each row starts with its article's cover, small, from assets/tps/thumb/ (kept by ART_CACHE like every tps picture).
 // v446: app files changed (2026-12-12): The tool pages (Amir, 2026-12-11: "start building with your own recommendation", on the board https://claude.ai/artifact/F1iDESsZaGHM3Qt8Hp7EoZ, and "fix the Farsi 'on your average' wording too").
-const CACHE = 'aap-v446';
+// v447: program.html changed (2026-12-12): three articles get their own cover (the-roller, one-down, high-chair in assets/tps/), so no two reads share a picture.
+const CACHE = 'aap-v447';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

@@ -28,6 +28,7 @@ Subject on the LEFT, right and bottom calm, faces away. Every lesson and test ha
 | `from-the-chair` | lesson:parents-guide | a wooden chair with a towel over it, on clay [mirrored, = library/read-mental] |
 | `full-acceleration` | block:3 | a shoe driving off red clay, dust in the air (sprint start) |
 | `gym-room` | place:gym | weight plates leaning on a rack, a chalk bucket (session card, gym sessions) |
+| `high-chair` | lesson:drill-to-match | an empty umpire's ladder chair by the net post of a clay court at dusk, trees behind (Codex, 2026-12-12) |
 | `home-room` | place:home | a living-room corner: yoga mat, an orange bottle, a lamp (session card, home sessions) |
 | `ice-and-clay` | lesson:recovery-adaptation | a steaming ice-bath tub with a clay pot [mirrored, = days/recovery] |
 | `ice-and-tape` | lesson:pain-red-flags | a blue ice bag and an orange tape roll on a courtside bench (the set's one non-clay accent) |
@@ -37,6 +38,7 @@ Subject on the LEFT, right and bottom calm, faces away. Every lesson and test ha
 | `lights-out` | lesson:sleep-recovery | a bed with a rust-red blanket and window light [mirrored, = library/read-recovery] |
 | `match-day-box` | lesson:fuel-competition | a lunch box of rice, chicken, cucumber, pomegranate and dates inside an open racket bag, a water bottle |
 | `morning-load` | block:2 | a lifter at a loaded barbell in a gym, legs and hands only |
+| `one-down` | lesson:recovery-between-matches | two plain metal ball tubes on a locker-room bench in warm window light, one open and empty with three clay-dusted balls, one sealed (Codex, 2026-12-12) |
 | `rally-map` | lesson:tennis-demands | top-down red clay with two white lines and scuffed rally marks |
 | `steam` | lesson:hydration-heat | a wooden bucket and ladle, steaming [mirrored, = library/sessions-recovery] |
 | `still-by-the-door` | lesson:missed-sessions | a rainy window and door, a gym bag and trainers waiting on the mat |
@@ -47,6 +49,7 @@ Subject on the LEFT, right and bottom calm, faces away. Every lesson and test ha
 | `the-heavy-set` | test:strength-check | a hex bar on a dark floor [mirrored, = days/lower] |
 | `the-lane` | test:yo-yo-ir1 | two orange cones in a night sports hall, a phone glowing green on the floor |
 | `the-row` | lesson:strength | a row of dumbbells receding into shadow [= cycles/build] |
+| `the-roller` | lesson:what-helps-recovery | one clay-orange foam roller on a pale wooden floor in morning window light, a grey wall (Codex, 2026-12-12; gain 0.70) |
 | `the-split-second` | lesson:agility-reaction | a clay-dusted tennis ball in mid-air, clay falling beneath it |
 | `twenty-metres` | test:sprint-20m | a near orange cone with a stopwatch on clay, a second cone far down the court, tree line |
 | `under-covers` | locked:* | a green tarp folded back at one corner over a clay court (every locked page) |

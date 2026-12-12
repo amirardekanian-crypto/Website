@@ -486,8 +486,8 @@
       'tennis-demands': { f: 'rally-map', pos: '50% 50%' },
       'read-your-card': { f: 'clock-and-chalk', pos: '50% 50%' },
       'recovery-adaptation': { f: 'ice-and-clay', pos: '50% 62%' },
-      'what-helps-recovery': { f: 'ice-and-clay', pos: '50% 40%' },
-      'recovery-between-matches': { f: 'the-bag', pos: '50% 62%' },
+      'what-helps-recovery': { f: 'the-roller', pos: '50% 55%' },          // its own cover, 2026-12-12 (it shared ice-and-clay)
+      'recovery-between-matches': { f: 'one-down', pos: '50% 55%' },       // its own cover, 2026-12-12 (it shared the-bag)
       'robustness': { f: 'armour', pos: '50% 50%' },
       'rpe-weights': { f: 'which-one', pos: '50% 55%' },
       'sleep-recovery': { f: 'lights-out', pos: '50% 55%' },
@@ -506,7 +506,7 @@
       'training-with-injury': { f: 'long-way-back', pos: '50% 55%' },
       'match-reflection': { f: 'ball-row', pos: '50% 50%' },               // the bench alt-spider-drill, 2026-11-19
       'practice-ladder': { f: 'court-room', pos: '50% 50%' },              // reused: the court session cards' basket and ladder, 2026-11-24
-      'drill-to-match': { f: 'the-split-second', pos: '50% 30%' },         // reused from agility-reaction, 2026-11-24
+      'drill-to-match': { f: 'high-chair', pos: '50% 50%' },                // its own cover, 2026-12-12 (it reused the-split-second)
       'pressure-practice': { f: 'last-ball', pos: '50% 45%' }              // reused: the session-complete picture, 2026-11-24
     },
     test: {                                                                // by test id

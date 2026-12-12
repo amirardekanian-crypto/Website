@@ -376,5 +376,10 @@ Add a dated line whenever a round teaches something. This section is the reason 
   top of the head about one fifth down, the feet one fifth up", and rescue a small person with a window cut instead of a third roll.
 - **2026-12-08** — About a third of each batch needed one remake; the fixes were always the brief's distance, contacts or kit,
   never luck. Amir caught a sheet that showed the middle cut instead of the chosen one: record every cut, and sheets read it.
+- **2026-12-12 (three course covers, so no article shares a picture)** — Higgsfield was not connected; Codex (Route B's tool) made course still lifes
+  fine from the course prompt shape, 2 candidates each, no credits, about 1 minute a picture, then `grade_tps_art.py` as always. "Overall dark and
+  moody" gave luminance 19-26, which reads near-black on a light page; "calm, mid-tones, not dark" with warm window light gave 60. A pale room in morning
+  light came back at 135 and took `gain 0.70`. Masters and briefs: `OneDrive/Pictures/AA course covers 2026-12-12/`. The bench's `alt-missed-sessions`
+  is a rolled mat, not a foam roller, and near-black: read the ledger line before reusing.
 - **2026-12-08** — Shown side by side with the resting pictures they replace, the move pictures say what the day trains; that,
   not prettiness, is what Amir asked of day and cycle cards.
