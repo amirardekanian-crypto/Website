@@ -73,7 +73,7 @@
     "lifts up": "حرکت پیشرفت کرد",
     "The Open ·": "The Open ·",
     "There is no new week to train.": "هفتهٔ تازه‌ای برای تمرین نیست.",
-    "level on your average": "هم‌سطح با میانگین شما",
+    "level on your average": "میانگینت ثابت مونده",
     "first reading": "اولین ثبت",
     "Nothing here yet. Your numbers and your records fill in as you train.": "هنوز چیزی اینجا نیست. عددها و رکوردهای شما با تمرین کردن پر می‌شوند.",
     "Noon": "ظهر",
@@ -95,11 +95,11 @@
     ],
     [
       "up ([\\d.]+) kg on your average",
-      "{n1} کیلو بالاتر از میانگین شما"
+      "میانگینت {n1} کیلو زیاد شده"
     ],
     [
       "down ([\\d.]+) kg on your average",
-      "{n1} کیلو پایین‌تر از میانگین شما"
+      "میانگینت {n1} کیلو کم شده"
     ],
     [
       "Pick when they arrive, between 8am and 10pm\\. It applies to all (\\d+) of your phones\\.",

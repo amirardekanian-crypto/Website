@@ -837,7 +837,8 @@
 // v443: app files changed (2026-12-11): Train mode: no stray tempo line under the note (found in the picture mockups, 2026-12-11).
 // v444: app files changed (2026-12-11): Library workouts get the workout screen's changes (Amir, 2026-12-11: "can we apply this to the workout sessions in library as well?").
 // v445: program.html changed (2026-12-11): Pictures on the Reads rows (Amir, 2026-12-11, from the Reads review): each row starts with its article's cover, small, from assets/tps/thumb/ (kept by ART_CACHE like every tps picture).
-const CACHE = 'aap-v445';
+// v446: app files changed (2026-12-12): The tool pages (Amir, 2026-12-11: "start building with your own recommendation", on the board https://claude.ai/artifact/F1iDESsZaGHM3Qt8Hp7EoZ, and "fix the Farsi 'on your average' wording too").
+const CACHE = 'aap-v446';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -885,7 +886,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=21',
-  '/assets/js/i18n-fa.js?v=126',
+  '/assets/js/i18n-fa.js?v=127',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

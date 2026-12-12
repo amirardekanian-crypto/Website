@@ -95,19 +95,19 @@
     ],
     [
       "(\\d+ [A-Za-z]+) · ([\\d.,]+) kg × (\\d+) @ effort (\\d+) · from your sets · (Sharp|Good|Rough) estimate",
-      "{d1} · {n2} کیلو × {n3} @ شدت {n4} · از ست‌های شما · برآورد {t5}"
+      "{d1} · {n2} کیلو × {n3} @ شدت {n4} · از ست‌هات · برآورد {t5}"
     ],
     [
       "(\\d+ [A-Za-z]+) · ([\\d.,]+) lb × (\\d+) @ effort (\\d+) · from your sets · (Sharp|Good|Rough) estimate",
-      "{d1} · {n2} پوند × {n3} @ شدت {n4} · از ست‌های شما · برآورد {t5}"
+      "{d1} · {n2} پوند × {n3} @ شدت {n4} · از ست‌هات · برآورد {t5}"
     ],
     [
       "(\\d+ [A-Za-z]+) · ([\\d.,]+) plate × (\\d+) @ effort (\\d+) · from your sets · (Sharp|Good|Rough) estimate",
-      "{d1} · {n2} پلیت × {n3} @ شدت {n4} · از ست‌های شما · برآورد {t5}"
+      "{d1} · {n2} پلیت × {n3} @ شدت {n4} · از ست‌هات · برآورد {t5}"
     ],
     [
       "(\\d+ [A-Za-z]+) · ([\\d.,]+) plates × (\\d+) @ effort (\\d+) · from your sets · (Sharp|Good|Rough) estimate",
-      "{d1} · {n2} پلیت × {n3} @ شدت {n4} · از ست‌های شما · برآورد {t5}"
+      "{d1} · {n2} پلیت × {n3} @ شدت {n4} · از ست‌هات · برآورد {t5}"
     ],
     [
       "([\\d.]+) kg × (\\d+)",

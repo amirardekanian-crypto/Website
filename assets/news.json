@@ -2,6 +2,51 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), free (optional: false keeps it out of the free version, for an entry about Career, the crew, the account or sending to Amir), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-12-tool-pages",
+      "at": "2026-12-12T00:01:43Z",
+      "en": {
+        "title": "Body weight and Personal records, opened up",
+        "items": [
+          "Tap Body weight or Personal records on Results and its card opens into the page: the same look, bigger.",
+          "Body weight shows 3 months first now, and says how much your average moved in that time. 7 days and 1 month are one tap away.",
+          "Personal records is a wall of medals now, one for every lift, newest first. Tap a medal to see how it has moved.",
+          "Body weight also shows your strength for your size: your best lift against your body weight."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "وزن بدن و رکوردهای شخصی، بازتر",
+        "items": [
+          "روی وزن بدن یا رکوردهای شخصی تو نتیجه‌ها بزن، کارتش باز می‌شه و می‌شه صفحه‌ش: همون شکل، بزرگ‌تر.",
+          "وزن بدن حالا اول ۳ ماه رو نشون می‌ده و می‌گه میانگینت تو این مدت چقدر جابه‌جا شده. ۷ روز و ۱ ماه هم همون‌جان، با یه ضربه.",
+          "رکوردهای شخصی حالا یه دیوار مداله، برای هر حرکت یکی، تازه‌ترین اول. روی یه مدال بزن تا ببینی چطور پیش رفته.",
+          "وزن بدن حالا زورت نسبت به وزنت رو هم نشون می‌ده: بهترین حرکتت در برابر وزن بدنت."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
+      "id": "2026-12-12-achievements-cover",
+      "at": "2026-12-12T00:01:42Z",
+      "free": false,
+      "en": {
+        "title": "Achievements opens on your level",
+        "items": [
+          "Achievements now opens on your level medal and its bar, with your newest badges under it, like its card on Results.",
+          "The big Latest cards are gone: your newest badges are in that first card now."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "دستاوردها با سطحت شروع می‌شه",
+        "items": [
+          "دستاوردها حالا با مدال سطحت و نوارش باز می‌شه، با تازه‌ترین نشان‌هات زیرش، مثل کارتش تو نتیجه‌ها.",
+          "کارت‌های بزرگ «جدیدترین» دیگه نیستن: تازه‌ترین نشان‌هات حالا تو همون کارت اولن."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-11-reads-pictures",
       "at": "2026-12-11T23:56:00Z",
       "en": {

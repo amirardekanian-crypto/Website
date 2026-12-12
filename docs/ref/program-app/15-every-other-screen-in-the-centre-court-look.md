@@ -39,8 +39,8 @@ signature for his voice). The plan and its order are in the audit artifact *Quie
   - **Your weeks**, unchanged but for its heading, which says only *Your weeks*: the weeks in a row are said once, on Since day one (Amir,
     2026-12-11: *"Drop the heading one"*; `paintWeeksRun()` and `#fw-run` are gone).
   - **Your tools** (`toolHTML()`, `#body-card.tw-list`): Amir's *shop window*. Each tool is one button: a head (the kind's icon in its tint, the
-    name, one count, a chevron) over a window in the kind's tint that previews the page. **Body weight** (recovery): the newest reading big, *Down
-    1.1 kg on your average* (`wtChange()`, the page's own number), the last 12 readings as a line with the newest ringed, the first and the newest
+    name, one count, a chevron) over a window in the kind's tint that previews the page. **Body weight** (recovery): the newest reading big, *Average
+    down 1.8 kg in 3 months* (`wtTrendText()`, the page's own sentence, its range named; *on your average* until 2026-12-12), the last 12 readings as a line with the newest ringed, the first and the newest
     day under it. **Personal records** (strength): the three lifts put on the record last as medals, the bests' shield with the number and its
     measure, the name and the day, *New* (orange, `--look`) on one set in the last 7 days that beat that lift's earlier numbers; the head counts the
     lifts. **Achievements** (power): the level's medal (`cabMedal()`), *Level N*, its bar and *Next: level 13* (no XP figure on Results, as since 2026-10-19), then the three emblems won last
@@ -113,6 +113,29 @@ signature for his voice). The plan and its order are in the audit artifact *Quie
   - program.html's fonts are this site's files since 2026-10-13 and AA Proof's strip's since 2026-10-17, so every check draws the
     real faces; `scripts/headless/lib.js`'s `context()` still takes `{ fonts: true }` (Google Fonts let through), which no app needs now.
 
+- **The tool pages** (Amir, 2026-12-11: *"start building with your own recommendation"*, on the board *Results tools: their own pages, mockup*,
+  https://claude.ai/artifact/F1iDESsZaGHM3Qt8Hp7EoZ, with its kept, moved and dropped list per page; the CSS block `THE TOOL PAGES`). Body weight,
+  Personal records (its list and a lift) and Achievements open as their card on Results at full size: `tpCardHTML()` draws the card's head (the
+  kind's icon, the name as the page's h1, one count) over its window in the kind's tint, grown, and `tpOn()` puts `.tp-on` on the screen, which
+  hides the old cover (eyebrow, title, scoreboard, line). Log a max's picker and form (`ceilHeadPlain()`) take it off and keep that cover. Each
+  screen's fade is its tool's kind (recovery, strength, power).
+  - **Body weight**: the window is the newest reading at display size, *Last weighed 9 Dec*, the trend in one sentence (`wtTrendText()`, also the
+    card's: *Average down 1.8 kg in 3 months*, *Same average as a month ago*, or *since 17 Sep* when fewer than two readings fall in the range), the
+    range as one pill of three, and the line (`wtChartHtml()`: the 7-day average with the fill under it, a dot per reading, the newest ringed, the
+    first and last day, no axes) with its one-line legend. **The range opens on 3 months** (`_wtRange = 90`, it was 30), so the page opens on the
+    readings the card draws. Under the card: Today's weight and Weigh in, then **Strength for your size** (`wtSizeHtml()`: the best lift's estimate
+    over this body weight, a door to Personal records; nothing without a kg or lb estimate), Every reading, the water note and Delete all.
+  - **Personal records**: the plates picture (`tpPicHTML()`, `assets/art/moments/pr-1-v1.webp` cut to 2:1 by CSS, nothing on it, ← on it), the
+    retest when one is due, then the card: the best lift as the big medal (`ceilShieldHTML()`) with *Your best lift*, its name, the ratio as a pill
+    and one line, then *Every lift, newest first*: a medal per lift (number and measure, the name, the day, the change as a pill, *First estimate* or
+    *No change yet*), each a button to its page, and the caption that was the intro. *New* on a medal is `ceilFresh()`, one rule with the card on Results.
+    Under the card: Add your body weight (no body weight), Log a max, Your other lifts, Assisted lifts, How a record is found. The rows, their
+    sparklines (`ceilSpark()`) and *Tap any lift…* are gone. The empty page is as before, with its own cover.
+  - **A lift** (a medal opens it, not History: History cannot delete an entry or share a record): the lift's name as the h1 (English in Farsi),
+    *3 estimates*, the window's big medal, *+20 kg since your first*, *From your sets on 8 Dec* (or *Tested on*, *Logged on*), the line of every
+    estimate in the card's look, and the New best or Retest beaten band in the window with **Share it**, the page's one black button. Then **Your
+    history** (moved up from the foot), Every entry, Log a max and the note.
+  - **Achievements**: see *The cabinet* (`56-the-cabinet.md`): its cover is the card's window.
 - **Personal Records and Body weight** (`paintCover()`, `ceilBoardHtml()`, `renderCeiling()`, `renderCeilingLift()`, `paintCeilingForm()`,
   `renderWeightScreen()`; `scripts/headless/records-weight.js`, 122 checks):
   - **A cover on every screen** (← as the 44 px glass button, a mint-dot eyebrow, the title in capitals) with a **scoreboard**: Records

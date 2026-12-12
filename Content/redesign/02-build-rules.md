@@ -131,6 +131,11 @@ Every picture is one shape, 2:1 (wide 390 × 195 at a page top, main 358 × 179 
   that moved most), Your weeks, then Your tools, each a card with a window on its page (body weight, personal records, achievements). In a new cycle's
   first days, last cycle's line stands in. PROGRAM-APP.md → Every other screen, Progress → Results.*
 
+  *Since 2026-12-11 (Amir: "start building with your own recommendation", the board "Results tools: their own pages, mockup") each tool's page opens as
+  its card at full size: the card's head is the page's title, its window the cover (Body weight: the reading, the trend named with its range, 3 months
+  first, the line; Personal records: the plates picture, the best lift as the big medal, a wall of medals; a lift: its medal, its line, Share it;
+  Achievements: the level and Your newest badges). PROGRAM-APP.md → Every other screen, The tool pages.*
+
   The cycle and the week are shown only on the road card. Your weeks is not "the week": it is the athlete's own record and stays open.
 - **The Library:**
   1. A search box.

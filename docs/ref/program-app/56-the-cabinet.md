@@ -7,9 +7,10 @@ be given to them. only from now on, the achievements will give xp"* (D21, `caree
 build contract is kept with the board (Amir's seven decisions of 2026-10-25 and the 33 new achievements of rulebook 11); the drawings are `assets/js/emblems.js` (`window.AAEmblem`, never redrawn here: a drawing that looks wrong
 is reported, not fixed in place).
 
-- **The page** (`#screen-achievements`, `renderAchievements()` → `cabHTML()`): the cover with *N won · M to win* under the title, **Next up** (as before, a tap
-  opens its emblem), **Latest** (big cards on the step's own ground, `AAEmblem.ground(tier)`, with a New tag: the won ones not seen yet, newest first, ten at
-  most; the three newest when nothing is new), **All achievements** with the chips *All · Won · To win · Consistency · Commitment · Progress · Resilience*, then
+- **The page** (`#screen-achievements`, `renderAchievements()` → `cabHTML()`): since the tool pages (2026-12-11) the cover is the card on Results opened (`tpCardHTML()`: *Achievements*, *N of M* and *N new*, Share your card beside
+  it; the level's medal, *Level N*, its bar and *Next: level N+1*, no XP figure, the medal a button to its decade; then **Your newest badges**: the won ones not
+  seen yet, newest first, ten at most, the row scrolling sideways past three; the three newest when nothing is new. This was **Latest**, big cards on the
+  step's own ground, `cabCard()`, which went), then **Next up** (as before, a tap opens its emblem), **All achievements** with the chips *All · Won · To win · Consistency · Commitment · Progress · Resilience*, then
   **Level N** (the decade medals) and a section per family in `AAEmblem.SECTIONS` order (*Streaks* is weeks, then months, each with a small label), each a
   grid of three: the emblem at 80 px, a short name (`cabShort()`: *25 sessions*, *4 weeks in a row*, *A year in a row*, *15 personal bests*, else the
   catalogue's name), one grey line (won: its day, or *11 times*; not won: *12 of 16*, or *Not yet*) and a clay dot while it is unseen. Habits draw **one

@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=126"></script>
+<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=127"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -2636,17 +2636,17 @@
     letter-spacing: 0; color: var(--green-ink); }
   :where(#screen-ceiling, #screen-weight, #screen-habits, #screen-achievements, #screen-crewboard, #screen-crewwho, #screen-crewplayer, #screen-system) .prog-sec::after { content: ''; flex: 1; height: 1px; background: var(--hair); }   /* to the right edge, as Progress's section titles */
 
-  /* 3. Door rows (Home's and Progress's .hrow recipe): + Log a max, and Add your weight when there is no body weight yet. */
-  :where(#screen-ceiling) .hrow { display: flex; align-items: center; gap: 14px; width: calc(100% - 2 * var(--g)); min-height: 64px; margin: 22px var(--g) 0;
+  /* 3. Door rows (Home's and Progress's .hrow recipe): + Log a max, and Add your weight when there is no body weight yet; on Body weight, Strength for your size (2026-12-11). */
+  :where(#screen-ceiling, #screen-weight) .hrow { display: flex; align-items: center; gap: 14px; width: calc(100% - 2 * var(--g)); min-height: 64px; margin: 22px var(--g) 0;
     padding: 12px 14px 12px 16px; border: 1px solid var(--hair); border-radius: 20px; background: var(--row); color: var(--ink); cursor: pointer; text-align: left; }
-  :where(#screen-ceiling) .hrow:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  :where(#screen-ceiling) .hrow-ic { flex: none; display: inline-flex; width: 22px; height: 22px; color: var(--green-ink); }
-  :where(#screen-ceiling) .hrow-ic svg { width: 22px; height: 22px; }
-  :where(#screen-ceiling) .hrow-b { flex: 1; min-width: 0; display: grid; gap: 2px; }   /* .hrow-l: THE DOOR'S NAME, one shared rule (Number First, in the HOME AND PROGRESS block) */
-  :where(#screen-ceiling) .hrow-v { font: 700 var(--fs-lead)/1.25 'Barlow', sans-serif; color: var(--ink); }
-  :where(#screen-ceiling) .hrow-q { font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
-  :where(#screen-ceiling) .hrow-a { flex: none; font: 600 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
-  :where(#screen-ceiling) .hrow:active { background: var(--tint); }
+  :where(#screen-ceiling, #screen-weight) .hrow:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  :where(#screen-ceiling, #screen-weight) .hrow-ic { flex: none; display: inline-flex; width: 22px; height: 22px; color: var(--green-ink); }
+  :where(#screen-ceiling, #screen-weight) .hrow-ic svg { width: 22px; height: 22px; }
+  :where(#screen-ceiling, #screen-weight) .hrow-b { flex: 1; min-width: 0; display: grid; gap: 2px; }   /* .hrow-l: THE DOOR'S NAME, one shared rule (Number First, in the HOME AND PROGRESS block) */
+  :where(#screen-ceiling, #screen-weight) .hrow-v { font: 700 var(--fs-lead)/1.25 'Barlow', sans-serif; color: var(--ink); }
+  :where(#screen-ceiling, #screen-weight) .hrow-q { font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
+  :where(#screen-ceiling, #screen-weight) .hrow-a { flex: none; font: 600 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
+  :where(#screen-ceiling, #screen-weight) .hrow:active { background: var(--tint); }
 
   /* 4. The retest as the day's banner (readinessBannerHtml()): a white row, full width, a 4 px stripe in the colour that asks (clay),
      its label in that colour, the sentence in ink, and the action as the one green condensed link with the chevron. */
@@ -8406,6 +8406,89 @@
   #screen-achievements .ac-next .cs-l { font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
   .cab-sh-kind { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
   #screen-weight .wt-chips .wt-chip { font: 600 var(--fs-body)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; }
+  /* ══ THE TOOL PAGES (Amir, 2026-12-11: "start building with your own recommendation", on the board "Results tools: their own pages, mockup") ══
+     Body weight, Personal records (its wall and a lift) and Achievements open as their card on Results at full size, so a tap feels like the card
+     opening: the card's head (the kind's icon, the name as the page's h1, one count) over its window in the kind's tint (.tw, .tw-w: YOUR TOOLS),
+     grown. .tp-on hides the old cover (tpOn()); each screen's fade takes its tool's kind, as a training day takes its own. tpCardHTML() draws it. */
+  :is(#screen-ceiling, #screen-weight, #screen-achievements).tp-on .ceil-head { padding: 64px 0 0; }
+  :is(#screen-ceiling, #screen-weight, #screen-achievements).tp-on .ceil-head > :not(.nav-back, .ach-sh) { display: none; }
+  #screen-ceiling.tp-pic-on .ceil-head { padding-top: 0; }
+  #screen-ceiling.tp-on { --hdr: var(--k-str-h); }
+  #screen-achievements { --hdr: var(--k-pow-h); }
+  .tw.tp { width: auto; margin: 0 var(--g); cursor: default; }
+  .tp .tw-h { padding: 16px 16px 12px; }
+  .tp .tw-ic { width: 44px; height: 44px; }
+  .tp .tw-ic svg { width: 22px; height: 22px; }
+  .tp-hd { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .tp-t { margin: 0; font: 800 var(--fs-head)/1.15 'Barlow', sans-serif; letter-spacing: -.01em; color: var(--ink); overflow-wrap: anywhere; }
+  .tp .tw-s { font-size: var(--fs-body); }
+  .tw-w.tp-w { display: grid; gap: 14px; padding: 16px; border-radius: 18px; }
+  .tp-cap, .tp-sub { display: block; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
+  .tp .tw-hr { margin: 0; background: color-mix(in srgb, var(--kf) 35%, transparent); }
+  .tp .tw-lab { margin-bottom: -4px; }
+  /* Body weight: the reading at display size, the trend named with its range, the range as one pill of three, the line in the card's look */
+  .tp-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  .tp-big { display: grid; gap: 6px; }
+  .tp .tw-num { font-size: 56px; letter-spacing: -.02em; }   /* display: the reading, the card's 34 px grown */
+  .tp .tw-num small { font-size: var(--fs-lead); }
+  .tp-tr { max-width: 11em; text-align: end; font-size: var(--fs-body); }
+  #screen-weight .tp .wt-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; padding: 4px; border-radius: 999px; background: var(--row); }
+  #screen-weight .tp .wt-chips .wt-chip:not([aria-pressed="true"]) { background: transparent; box-shadow: none; }
+  :is(#screen-weight, #screen-ceiling) .tp .ceil-chartwrap { display: block; margin: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  #screen-weight .tp .ceil-chart { height: 140px; }
+  #screen-ceiling .tp .ceil-chart { height: 110px; }
+  .tp .ceil-area { fill: var(--kf); fill-opacity: .28; stroke: none; }
+  :is(#screen-weight, #screen-ceiling) .tp .ceil-trace { stroke: var(--kt); vector-effect: non-scaling-stroke; }
+  :is(#screen-weight, #screen-ceiling) .tp .ceil-dot { fill: var(--kt); }
+  :is(#screen-weight, #screen-ceiling) .tp .ceil-dot.is-now { fill: var(--row); stroke: var(--kt); stroke-width: 2.6; vector-effect: non-scaling-stroke; }
+  .tp .tw-dates { margin-top: 6px; }
+  #screen-weight .tp + .wt-entry { margin-top: 12px; }
+  #screen-weight .tp-size { margin-top: 12px; }
+  /* Personal records: the plates picture (2:1, nothing on it), the best lift as the big medal with the ratio, the wall of medals, newest first */
+  .tp-pic { position: relative; aspect-ratio: 2 / 1; overflow: hidden; background: var(--foot); }
+  .tp-pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
+  .tp-pic + .tp, .tp-pic + .ceil-due { margin-top: 16px; }
+  #screen-ceiling .ceil-due + .tp { margin-top: 12px; }
+  .tp-hero { display: flex; align-items: center; gap: 16px; width: 100%; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; }
+  button.tp-hero { cursor: pointer; }
+  button.tp-hero:focus-visible, .tp-md:focus-visible, .tp .tw-lv:focus-visible, .tp .tw-bd:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 12px; }
+  .tp-sh-l .tw-sh { width: 100px; height: 114px; padding-bottom: 12px; }
+  .tp-sh-l .tw-sh::before { inset: 6px; }
+  .tp-sh-l .tw-sh b { font-size: 38px; }   /* display: the best lift's number */
+  .tp-sh-l .tw-sh small { font-size: var(--fs-small); }
+  .tp-sh-l .tw-new { inset-inline-end: -10px; }
+  .tp-hero-t { flex: 1; min-width: 0; display: grid; justify-items: start; gap: 6px; }
+  .tp-hero-n { font: 800 var(--fs-lead)/1.2 'Barlow', sans-serif; overflow-wrap: anywhere; }
+  .tp-pill { padding: 3px 10px; border-radius: 999px; background: var(--row); color: var(--kt); font: 700 var(--fs-small)/1.3 'Barlow', sans-serif; }
+  .tp-since { font: 800 var(--fs-lead)/1.3 'Barlow', sans-serif; color: var(--kt); }
+  .tw-mds.tp-wall { margin-top: 0; row-gap: 18px; }
+  .tp-md { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+  .tw-md > .tp-gain { margin-top: 2px; padding: 2px 9px; border-radius: 999px; background: var(--row); color: var(--kt); font: 700 var(--fs-label)/1.3 'Barlow', sans-serif; }
+  .tw-md > .tp-gain.is-flat { padding-inline: 0; background: none; color: var(--grey); font-weight: 600; }
+  /* a lift: the New best and Retest beaten bands in the window, Share it the page's one black button */
+  #screen-ceiling .tp .ceil-pr { margin: 0; padding: 12px 12px 12px 14px; border-radius: 14px; background: var(--row); box-shadow: none; }
+  #screen-ceiling .tp .ceil-pr-row { align-items: center; }
+  #screen-ceiling .tp .ceil-pr-k { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--look); color: var(--on-look); font: 700 var(--fs-label)/1.3 'Barlow', sans-serif; }
+  #screen-ceiling .tp .ceil-pr-t { margin-top: 6px; font: 800 var(--fs-field)/1.3 'Barlow', sans-serif; letter-spacing: 0; }
+  #screen-ceiling .tp .ceil-pr-share { flex: none; color: var(--act-on); }
+  #screen-ceiling .tp + .hs-actions { margin: 12px var(--g) 0; }
+  /* Achievements: the level as the cover (the medal opens it), Your newest badges under it; Share your card stays beside the title */
+  #screen-achievements.tp-on .ach-sh { z-index: 6; top: 80px; inset-inline-end: calc(var(--g) + 8px); }
+  #screen-achievements .tp .tp-hd { padding-inline-end: 44px; }
+  .tp .tw-lv { width: 100%; gap: 16px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; }
+  button.tw-lv { cursor: pointer; }
+  .tp .tw-lm { width: 112px; height: 112px; }
+  .tp .tw-lt { gap: 10px; }
+  .tp .tw-lt b { font-size: 34px; }   /* display: the level */
+  .tp .tw-bar { height: 10px; }
+  .tp .tw-bds { margin-top: 0; }
+  .tp .tw-bd { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+  .tp .tw-be { width: 76px; height: 76px; }
+  .tp .tw-bds.is-row { display: flex; gap: 8px; margin-inline: -16px; padding-inline: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .tp .tw-bds.is-row::-webkit-scrollbar { display: none; }
+  .tp .tw-bds.is-row .tw-bd { flex: 0 0 30%; scroll-snap-align: start; }
+  #screen-achievements #ach-body > .tp:first-child { margin-top: 0; }
+  #screen-achievements #ach-body > .tp + .ac-next { margin-top: 12px; }
   /* ══ ONE "HOW HARD" CONTROL (UI-P2-1, Amir's pick B, 2026-12-10) ══ every effort key, on a set, in One set at a time, in the rest
      timer's log, on the finish card and in Log a max, is one shade of Strength's blue (--k-str-f) that darkens as the number climbs,
      so the row reads as a scale; 6 is the same shade everywhere. Ink on every shade (5:1 or more). The key you press is black (--act);
@@ -15774,15 +15857,14 @@ const APP_GUIDE = [
   { icon: 'progress', title: 'Your history on every exercise',
     body: `<p>Every exercise remembers what you did. An empty weight box shows last time's weight in grey, under a small <em>LAST</em>. A set that ran <strong>over</strong> its target last time also shows a faint <em>Last time</em> line beside today's row.</p><p>For the whole story, open the exercise and tap <strong>Your history</strong>, right under How to do it. At the top is your strength: your estimated max, worked out from your sets with no max test, and the records you set. Under it is what you lifted: your top weight each session as a line, and every set as a bar, as tall as its reps and coloured by how hard it was. Every session is listed under that, with your efforts and notes.</p><p>A superset or circuit still shows <strong>Last time</strong> when you open it, because its boxes don't show last time's weights.</p><p>It shows what you did, never what to lift. Train to today's effort target, and I'll put a weight in the Coach's Note when I want one.</p>` },
   { icon: 'strength', title: 'Personal records: the most you could lift once',
-    body: `<p>Open <strong>Progress</strong> and tap <strong>Personal Records</strong> to see this for every
-    exercise you train, and how it has moved.</p>` + CEILING_HELP },
+    body: `<p>Every lift you train is a medal on Personal records, on Progress, newest first. Tap a medal to see how it has moved.</p>` + CEILING_HELP },
   { icon: 'check-circle', title: 'Finishing a session',
     body: `<p>As soon as you log your first set, a card at the bottom of the session shows how far you are, like <strong>In progress · 4 of 11 sets</strong>. When every set is done it reads <strong>All done</strong>. Forgot to tick the warm-up? The card is ready anyway, and I ask you once if you did it.</p><p>Rate how hard the whole session was, from 1 to 10, add a note if you want, and tap <strong>Done · send to coach ✓</strong>. That one tap finishes the session and sends it to me. No signal? It waits on your phone and goes by itself when you have signal. The card says where it is. In <strong>Train mode</strong>, <strong>Finish session ✓</strong> brings you to this card.</p><p>Stopping early? Tap <strong>Stop here</strong>, then again to confirm, so a stray tap can't end your session. You'll also find it under <strong>⋯</strong> in the bar at the bottom. Rate it and tap Done the same way, or <strong>Keep going</strong>.</p><p>If something isn't logged, the card says what, under <strong>Still to log</strong>: a set not ticked, a set with no weight or no effort, a round not ticked. Tap a line to go straight to it. It goes from the list as soon as you log it.</p><p>One session at a time. While a day is under way, Home shows it with <strong>Resume</strong>, and the other days wait until you finish it or stop it.</p><p>Once Career Mode is on, the card also says what the session earns, like <strong>This session earns +470 XP</strong>, and after Done the green card shows what it added and your level.</p><p>The card also shows the marks the session moves you toward, like <strong>24 of 25 sessions with Amir</strong>. It shows three lines at most. A line that ends <strong>when the week counts</strong> waits for my side to confirm it. After <strong>Done</strong>, a mark or an achievement you earned shows on the green card. While it says <strong>Adding it up</strong>, my side hasn't confirmed it yet. Once it has, <strong>Share</strong> is there. The big ones open full screen.</p><p>After Done, your rating and note sit under <strong>Your rating</strong>. Change either and a <strong>Send the update</strong> button appears.</p><p>Started the wrong day, or want to start again? <strong>Reset</strong> clears the clock, the check-in, your ticks and your RPEs. It's under <strong>⋯</strong> in the bar at the bottom and takes two taps. The weights you typed stay.</p><p><strong>Finish every session you train.</strong> It's how I see your numbers and feedback for the week. Without it I can't adjust your programme properly. Forget to tap Done? If your notifications are on, your phone reminds you 10 minutes after your last set. Tap it and you land on this card. And the next time you open the app, it asks how hard that session was, so I still get it.</p>` },
   // 2026-11-24: The Last Word (#140) and Matched Pair (#143), round 14 'The Changeover', told here by the What's new rule.
   { icon: 'moon', key: 'recovery', title: 'After a session: tonight and tomorrow',
     body: `<p>On the day you finish a session, under the green card, I write you two or three lines called <strong>Tonight and tomorrow</strong>: what to eat, when to sleep, what tomorrow may feel like, and when your next hard day fits. A big session gets different words from an easy one.</p><p>Under them there may be one session from the Library that fits where the work landed, and one article. Sore at the check-in? It's still The Morning After.</p><p>Sleep and food do the repairing. The sessions help you move and feel better.</p>` },
   { icon: 'steps', key: 'career', title: 'Career: your level', when: () => !window.IS_FREE,   // the free version has no level, no XP and no achievements (logic audit SYS-10)
-    body: `<p>Your level is on Achievements, the last of your tools on Progress. The weeks you have held in a row are on Home, under Next up. Your level counts everything you do with me: every session you finish, your daily habits and the weeks you hold. It never goes back to zero.</p><p>When a session is ready to finish, its card says what it earns. Logging every set and answering the check-in first add to it, and so does a week you hold. After <strong>Done</strong>, the green card shows what the session added and your level. It says <strong>adding it up</strong> until my side has it.</p><p>On Progress, <strong>Results</strong> shows this cycle, your weeks in a row, your personal records and your achievements. Reach a mark and it opens full screen.</p><p><strong>Achievements</strong> is the last tool on Results, with your level and your newest badges. Open it and you see your cabinet. Every achievement is an emblem. In colour, you have won it. In grey, you have not, and it says what is left. <strong>Latest</strong> comes first, and <strong>New</strong> sits on what you have not seen yet. A small dot on <strong>Progress</strong> says there is something new in there. The chips under <strong>All achievements</strong> show only what you have won, or what is left, or one kind: consistency, commitment, progress or resilience. Tap an emblem to see what it asks for and how far along you are. Every ten levels you win a new level medal. When a session leaves you one step short of an achievement, its card tells you.</p><p>When I set you a job for the month, it sits on the This cycle card, on Results on Progress. It is something to do, not a target for your training — I tick it off when you have done it.</p><p>The short notes I send you are on the <strong>Coach</strong> tab. A new one shows on Home until you open it.</p>` },
+    body: `<p>Your level is on Achievements, the last of your tools on Progress. The weeks you have held in a row are on Home, under Next up. Your level counts everything you do with me: every session you finish, your daily habits and the weeks you hold. It never goes back to zero.</p><p>When a session is ready to finish, its card says what it earns. Logging every set and answering the check-in first add to it, and so does a week you hold. After <strong>Done</strong>, the green card shows what the session added and your level. It says <strong>adding it up</strong> until my side has it.</p><p>On Progress, <strong>Results</strong> shows this cycle, your weeks in a row, your personal records and your achievements. Reach a mark and it opens full screen.</p><p><strong>Achievements</strong> is the last tool on Results, with your level and your newest badges. Open it and they come first, as the card shows them, then your cabinet. Every achievement is an emblem. In colour, you have won it. In grey, you have not, and it says what is left. <strong>New</strong> sits on what you have not seen yet. A small dot on <strong>Progress</strong> says there is something new in there. The chips under <strong>All achievements</strong> show only what you have won, or what is left, or one kind: consistency, commitment, progress or resilience. Tap an emblem to see what it asks for and how far along you are. Every ten levels you win a new level medal. When a session leaves you one step short of an achievement, its card tells you.</p><p>When I set you a job for the month, it sits on the This cycle card, on Results on Progress. It is something to do, not a target for your training — I tick it off when you have done it.</p><p>The short notes I send you are on the <strong>Coach</strong> tab. A new one shows on Home until you open it.</p>` },
   { icon: 'check-circle', key: 'hold', title: 'Hold Serve: weeks in a row you trained',
     body: `<p>A week is <strong>held</strong> when you finish every session in it. Stopping a session early still counts. Workouts you pick yourself don't.</p><p>Hold weeks in a row and the weeks in a row on Home go up. The line beside it says how many sessions are left this week. Miss a week and it starts again from the next week you hold. The time between cycles never counts against you.</p><p>The weeks are your plan's own weeks, the same ones <strong>This Week</strong> counts. The number is worked out on my side, so after a week ends it can take until your next session to update.</p>` },
   { icon: 'court', key: 'weeks', title: 'Your weeks and your own activity',   // 2026-11-21: Five Weeks (#122) and Court Log (#123), told in the guide by the What's new rule
@@ -18549,6 +18631,20 @@ function toolHTML(o) {
     + `<span class="tw-h"><span class="tw-ic" aria-hidden="true">${hrowIc(o.ic)}</span><b class="tw-n">${esc(o.name)}</b>${o.sum ? `<small class="tw-s">${o.sum}</small>` : ''}<i class="rd-chev" aria-hidden="true"></i></span>`
     + `<span class="tw-w">${o.body}</span></button>`;
 }
+// ── THE TOOL PAGES (Amir, 2026-12-11: "start building with your own recommendation", on the board "Results tools: their own pages, mockup") ──
+// Each tool's page opens as its card at full size, so a tap feels like the card opening: the same head (the kind's icon, the name, now the page's
+// h1, and its count) over the same window in the kind's tint, grown. While a tool page shows, its screen carries .tp-on, which hides the old cover
+// (eyebrow, title, scoreboard, line); Log a max's picker and form take it off and keep that cover. o = { kind, ic, title, sum, end (HTML after the
+// title, e.g. Share), name (true: the title is an exercise's name, never translated), body }.
+function tpOn(screen, on, pic) {
+  const s = document.getElementById('screen-' + screen);
+  if (s) { s.classList.toggle('tp-on', !!on); s.classList.toggle('tp-pic-on', !!(on && pic)); }
+}
+function tpCardHTML(o) {
+  return `<section class="tw tp ${o.kind}"><div class="tw-h"><span class="tw-ic" aria-hidden="true">${hrowIc(o.ic)}</span>`
+    + `<span class="tp-hd"><h1 class="tp-t"${o.name ? ' translate="no"' : ''}>${esc(o.title)}</h1>${o.sum ? `<small class="tw-s">${o.sum}</small>` : ''}</span>${o.end || ''}</div>`
+    + `<div class="tw-w tp-w">${o.body}</div></section>`;
+}
 // Achievements, the last tool: the level's own medal, Level N and its bar to the next level, no XP figure (the bar and the newest badges left Progress in December and
 // are back), then the three emblems won last as the cabinet draws them, New on one not seen yet. The head counts N of M. Without a profile, the emblems alone.
 function paintAchRow() {
@@ -18560,17 +18656,8 @@ function paintAchRow() {
     if (items.length) {
       const c = cabCounts(items), unseen = cabUnseen(items), fresh = unseen.length, isNew = new Set(unseen.map(x => x.key)), E = cabE();
       const won = items.filter(x => x.won && x.day).sort((x, y) => String(y.day).localeCompare(String(x.day)) || y.tier - x.tier).slice(0, 3);
-      let lv = 0, bar = '';
-      try {
-        if (careerOnT() && CAREER_T && CAREER_T.p && CAREER_T.p.career && typeof CAREER_T.p.career.level === 'number') {
-          const L = careerLevelOf(CAREER_T.p.career.xp, CAREER_T.p.rules), pct = L.level_cost > 0 ? Math.max(0, Math.min(100, Math.round(L.xp_in_level / L.level_cost * 100))) : 0;
-          lv = L.level;
-          bar = `<span class="tw-lv">${cabMedal(L.level, 'tw-lm')}<span class="tw-lt"><b>Level ${L.level}</b><span class="tw-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>`
-            + `<small>Next: level ${L.level + 1}</small></span></span>`;   // no XP figure on Results (The Scoreboard, 2026-10-19): the bar says how far
-        }
-      } catch (e) { lv = 0; bar = ''; }
-      const em = x => { try { return E ? (x.kind === 'mark' ? E.mark(x.markId, x.tierIdx, { won: true }) : E.ach(x.id, { won: true })) : ''; } catch (e) { return ''; } };
-      const badges = won.map(x => `<span class="tw-bd"><span class="tw-be"><i aria-hidden="true">${em(x)}</i>${isNew.has(x.key) ? '<em class="tw-new">New</em>' : ''}</span>`
+      const lvl = achLevelHTML(), lv = lvl.lv, bar = lvl.html;
+      const badges = won.map(x => `<span class="tw-bd"><span class="tw-be"><i aria-hidden="true">${achBadgeSvg(x, E)}</i>${isNew.has(x.key) ? '<em class="tw-new">New</em>' : ''}</span>`
         + `<span class="tw-bn">${esc(x.short || x.name)}</span><small>${esc(cabDay(x.day))}</small></span>`).join('');
       const body = bar + (badges ? `${bar ? '<span class="tw-hr" aria-hidden="true"></span>' : ''}<small class="tw-lab">Your newest badges</small><span class="tw-bds">${badges}</span>` : '');
       h = toolHTML({ kind: 'hk-pow', ic: 'ach', name: 'Achievements', sum: `${c.won} of ${c.all}${fresh ? ` · <span class="pg-new">${fresh} new</span>` : ''}`, click: "goTo('achievements')",
@@ -18579,6 +18666,23 @@ function paintAchRow() {
     }
   } catch (e) { h = ''; }
   if (h !== _arHtml) { el.innerHTML = h; _arHtml = h; }
+}
+// The level, its bar and the next level, as the card on Results and the cabinet's cover draw it (one copy). No XP figure (The Scoreboard,
+// 2026-10-19): the bar says how far. { lv: 0, html: '' } without a profile. tag 'button' with a click makes the medal and its level open the medal.
+function achLevelHTML(tag, click) {
+  try {
+    if (careerOnT() && CAREER_T && CAREER_T.p && CAREER_T.p.career && typeof CAREER_T.p.career.level === 'number') {
+      const L = careerLevelOf(CAREER_T.p.career.xp, CAREER_T.p.rules), pct = L.level_cost > 0 ? Math.max(0, Math.min(100, Math.round(L.xp_in_level / L.level_cost * 100))) : 0;
+      const t = tag === 'button' ? 'button' : 'span', on = t === 'button' ? ` type="button" onclick="${click}"` : '';
+      return { lv: L.level, html: `<${t} class="tw-lv"${on}>${cabMedal(L.level, 'tw-lm')}<span class="tw-lt"><b>Level ${L.level}</b><span class="tw-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>`
+        + `<small>Next: level ${L.level + 1}</small></span></${t}>` };
+    }
+  } catch (e) { /* no level, no bar */ }
+  return { lv: 0, html: '' };
+}
+// A won badge's emblem, as the cabinet draws it ('' until the emblem script has loaded).
+function achBadgeSvg(x, E) {
+  try { return E ? (x.kind === 'mark' ? E.mark(x.markId, x.tierIdx, { won: true }) : E.ach(x.id, { won: true })) : ''; } catch (e) { return ''; }
 }
 // One quiet row under More: a tinted line icon, the name, one line, a chevron.
 function pgRowHTML(kind, ic, name, line, click, label, id) {
@@ -18881,6 +18985,7 @@ function renderAchievements() {
   // The manual's door is OUTSIDE the cabinet, which draws nothing at all until the first achievement answer lands: a page with no
   // cabinet yet is exactly when an athlete wants to be told how the cabinet works.
   body.innerHTML = h + sysDoorHtml('achievements');
+  tpOn('achievements', !!h);   // the cabinet opens as its card on Results (the tool pages, 2026-12-11); with no cabinet the plain title stays
   // Share your card (it sat on Your numbers' heading until 2026-12-10): the player card, with the level this page leads with.
   const ash = document.getElementById('ach-share');
   if (ash) { let sh = ''; try { sh = playerCardShareOk() ? shareIcBtn('sharePlayerCard()', 'Share your card') : ''; } catch (e) { sh = ''; } if (ash.innerHTML !== sh) ash.innerHTML = sh; }
@@ -18982,14 +19087,7 @@ function cabHonShare(key) {
   if (sp) openShareSheet([sp], 0);
 }
 window.cabHonShare = cabHonShare;
-function cabCard(c) {
-  const E = cabE(), g = E.ground(c.tier);
-  const chip = g.text === '#FFFFFF' ? 'background:#fff;color:#1A1A1A' : 'background:#1A1A1A;color:#fff';
-  const isNew = _cabNew && _cabNew.has(c.key);
-  return `<button type="button" class="cab-card cab-won" data-k="${esc(c.key)}" onclick="openEmblem(this.dataset.k)" style="background:${g.css};color:${g.text}" aria-label="${esc(c.name + (isNew ? '. New' : '') + '. Won ' + cabDay(c.day)).replace(/"/g, '&quot;')}">`
-    + (isNew ? `<span class="cab-new" style="${chip}">New</span>` : '')
-    + `<span class="cab-em">${c.kind === 'mark' ? E.mark(c.markId, c.tierIdx, { won: true }) : E.ach(c.id, { won: true })}</span><span class="cab-cn">${esc(c.name)}</span></button>`;
-}
+// (cabCard(), Latest's big card on its step's coloured ground, went with the tool pages on 2026-12-11: the newest badges are the cover's row now.)
 function cabHTML(items) {
   const E = cabE();
   if (!E || !items.length) return '';
@@ -19003,7 +19101,16 @@ function cabHTML(items) {
   const latest = fresh.length ? fresh.slice(0, 10) : wonList.slice(0, 3);
   const f = cabFilter(), md = cabMedals();
   const nx = MOM_T.ach.next && !MOM_T.ach.next.day ? achItems().find(i => i.id === MOM_T.ach.next.id) : null;
-  let h = '';
+  // THE COVER (the tool pages, Amir 2026-12-11: "start building with your own recommendation"): the card on Results, opened. The level's medal, the level,
+  // its bar and the next level (no XP figure), then Your newest badges: what was Latest, the same rule (the new ones first, up to ten, the row scrolling
+  // sideways past three; else the three newest) in the card's look. The coloured step grounds of Latest's big cards went with it.
+  const c0 = cabCounts(items), cur = md.find(m => m.cur);
+  const lvl = achLevelHTML('button', cur ? `openEmblem('${cur.key}')` : '');
+  const badges = latest.map(c => `<button type="button" class="tw-bd" data-k="${esc(c.key)}" onclick="openEmblem(this.dataset.k)"><span class="tw-be"><i aria-hidden="true">${achBadgeSvg(c, E)}</i>`
+    + `${_cabNew.has(c.key) ? '<em class="tw-new">New</em>' : ''}</span><span class="tw-bn">${esc(c.short || c.name)}</span><small>${esc(cabDay(c.day))}</small></button>`).join('');
+  let h = tpCardHTML({ kind: 'hk-pow', ic: 'ach', title: 'Achievements', sum: `${c0.won} of ${c0.all}${fresh.length ? ` · <span class="pg-new">${fresh.length} new</span>` : ''}`,
+    body: lvl.html + (badges ? `${lvl.html ? '<span class="tw-hr" aria-hidden="true"></span>' : ''}<small class="tw-lab">Your newest badges</small><span class="tw-bds${latest.length > 3 ? ' is-row' : ''}">${badges}</span>`
+      : '<span class="tw-empty">Your first badge comes with your first session.</span>') });
   if (nx) {
     h += `<button type="button" class="ac-next" data-k="${esc(nx.id)}" onclick="openEmblem(this.dataset.k)" aria-label="${esc('Next up: ' + momName(nx.name) + '. ' + achLine(nx)).replace(/"/g, '&quot;')}">
       <span class="cs-l">Next up</span><span class="ac-nm">${esc(momName(nx.name))}</span><span class="ac-s">${esc(achLine(nx))}</span>`
@@ -19013,7 +19120,6 @@ function cabHTML(items) {
   if (hon.length) h += `<div class="cab-h"><h2 class="cab-t">Honours</h2><span class="cab-n">${hon.length}</span></div><div class="cab-latest">${hon.map(cabHonCard).join('')}</div>`;
   const gl = (f === 'all' || f === 'won') ? cabGoals() : [];
   if (gl.length) h += `<div class="cab-h"><h2 class="cab-t">Goals</h2><span class="cab-n">${gl.length}</span></div><div class="cab-latest">${gl.map(cabGoalCard).join('')}</div>`;
-  if (latest.length) h += `<div class="cab-h"><h2 class="cab-t">Latest</h2></div><div class="cab-latest">${latest.map(cabCard).join('')}</div>`;
   const chips = [['all', 'All'], ['won', 'Won'], ['todo', 'To win'], ['consistency', 'Consistency'], ['commitment', 'Commitment'], ['progress', 'Progress'], ['resilience', 'Resilience']];
   h += `<div class="cab-h"><h2 class="cab-t">All achievements</h2></div><div class="cab-filter" role="group" aria-label="Show">`
     + chips.map(([k, t]) => `<button type="button" class="cab-chip" aria-pressed="${k === f}" onclick="cabSetFilter('${k}')">${t}</button>`).join('') + `</div>`;
@@ -25752,6 +25858,11 @@ window.deleteActivity = deleteActivity;
 
 // How many estimates are on the record (the Personal records row and the Your numbers tile say the same count).
 function recordCount() { return ceilingLifts().reduce((n, l) => n + l.entries.length, 0); }
+// A lift's medal says New for a week after a set that beat every number before it (the card on Results and the Personal records page, one rule).
+function ceilFresh(l) {
+  const prev = l.entries.slice(0, -1).map(e => e.kg), d = daysSince(l.latest.d);
+  return d != null && d <= 7 && (!prev.length || l.latest.kg > Math.max.apply(null, prev));
+}
 // Personal records, a tool on Results (toolHTML(), 2026-12-11; a row "12 · best Back Squat 85 kg" before): the three lifts put on the record last,
 // each a medal: the shield the cabinet gives bests, the lift's number in its own measure, its name and the day, New on one set in the last 7 days that
 // beat that lift's earlier numbers. The head counts the lifts. The best lift's medal counts up from the number last shown to a new one, as the row did
@@ -25761,11 +25872,9 @@ function ceilingCardHtml() {
   if (!lifts.length) return toolHTML({ kind: 'hk-str', ic: 'records', name: 'Personal records', sum: '', click: "goTo('ceiling')", body: '<span class="tw-empty">Fill in by themselves as you train.</span>' });
   const best = ceilingBest(lifts), seen = ceilingSeen(best.u), from = (seen != null && seen !== best.latest.kg) ? seen : null;
   const medal = l => {
-    const prev = l.entries.slice(0, -1).map(e => e.kg), d = daysSince(l.latest.d);
-    const fresh = d != null && d <= 7 && (!prev.length || l.latest.kg > Math.max.apply(null, prev));
     const up = l === best && from != null;   // the best lift moved since it was last shown: its number counts up on arrival
     const num = up ? `<b class="tw-mn" data-to="${l.latest.kg}" data-from="${from}">${from}</b>` : `<b class="tw-mn">${esc(String(l.latest.kg))}</b>`;
-    return `<span class="tw-md"><span class="tw-mw"><span class="tw-sh">${num}<small>${esc(uWord(l.u, l.latest.kg))}</small></span>${fresh ? '<em class="tw-new">New</em>' : ''}</span>`
+    return `<span class="tw-md"><span class="tw-mw"><span class="tw-sh">${num}<small>${esc(uWord(l.u, l.latest.kg))}</small></span>${ceilFresh(l) ? '<em class="tw-new">New</em>' : ''}</span>`
       + `<span class="tw-ml" translate="no">${esc(shortLift(l.lift))}</span><small>${esc(fmtCeilDate(l.latest.d))}</small></span>`;
   };
   return toolHTML({ kind: 'hk-str', ic: 'records', name: 'Personal records', sum: `${lifts.length} ${lifts.length === 1 ? 'lift' : 'lifts'}`, click: "goTo('ceiling')",
@@ -25862,15 +25971,7 @@ function shortLift(name) {
   return w.join(' ').slice(0, 20).trim() + '…';
 }
 
-// A tiny sparkline for a lift's estimates. Flat when there is only one point.
-function ceilSpark(entries) {
-  const v = entries.map(e => e.kg);
-  if (v.length < 2) return `<span class="ceil-spark" aria-hidden="true"></span>`;   // one entry is no line: an empty slot (a lone dot read as a stray mark), the values still line up
-  const lo = Math.min(...v), hi = Math.max(...v), span = (hi - lo) || 1;
-  const pts = v.map((n, i) => `${(i / (v.length - 1)) * 42 + 2},${16 - ((n - lo) / span) * 12}`).join(' ');
-  return `<svg class="ceil-spark" viewBox="0 0 46 20"><polyline points="${pts}" fill="none"
-    stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-}
+// (ceilSpark(), each lift row's sparkline, went with the rows on 2026-12-11: the medal wall has none, a lift's page draws the whole line.)
 
 function fmtCeilDate(iso) {
   const d = new Date(iso + 'T00:00:00');
@@ -25990,6 +26091,7 @@ function ceilHeadPlain(kick) {
   const k = document.querySelector('#screen-ceiling .ceil-kick');
   if (k) k.textContent = kick;
   paintCover('ceil-board', 'ceil-line', null, '');
+  tpOn('ceiling', false);   // the tool page's card is the list's and a lift's; Log a max keeps this cover (the tool pages, 2026-12-11)
 }
 
 // A door row (Home's and Progress's look) for the one hand-entry door. `onclick` is what the tap does.
@@ -26042,53 +26144,55 @@ function renderCeiling() {
     return;
   }
 
+  // THE TOOL PAGE (Amir, 2026-12-11: "start building with your own recommendation"): the plates picture, a retest when one is due, then the card on
+  // Results opened: the best lift as the big medal with the ratio, then a wall of medals, one per lift, newest first. A medal opens its lift.
   // Relative strength leads — kilos per kilo of the athlete beats absolute
   // kilos for a racket-sport player. Body weight comes from this app's own Body
   // Weight screen (it left AA Proof on 2026-09-12); if there is none, there is no ratio
-  // on the cover and a door asks for it rather than quietly dropping the headline.
+  // in the card and a door asks for it rather than quietly dropping the headline.
+  tpOn('ceiling', true, true);
   const bw  = latestBodyWeight();
   const best = ceilingBest(lifts);
   const bkg  = recKgEq(best.latest);
-  const nLifts = [lifts.length, '', lifts.length === 1 ? 'Lift' : 'Lifts'];
-  const topCell = [best.latest.kg, '', uWord(best.u, best.latest.kg) + ' ' + esc(shortLift(best.lift))];
+  const ratio = bw && bkg != null ? (bkg / bw.kg).toFixed(2) : '';
   let ask = '';
-  if (bw && bkg != null) {
-    const ratio = (bkg / bw.kg).toFixed(2);
-    paintCover('ceil-board', 'ceil-line', [topCell, [ratio, '×', 'Your own body weight'], nLifts],
-      `You can lift ${ratio} times your own body weight on the ${esc(best.lift)}. On court that counts for more than the raw kilos.`);
-  } else {
-    paintCover('ceil-board', 'ceil-line', [topCell, nLifts], '');
-    // The ask is about body weight, so it only makes sense for a lift with a weight (kg or lb); a plates lift has none.
-    if (bkg != null) ask = `<button type="button" class="hrow ceil-ask" onclick="goWeight()">${hrowIc('weight')}<span class="hrow-b"><span class="hrow-l">Add your body weight</span><span class="hrow-q">Lifting ${best.latest.kg} ${uWord(best.u, best.latest.kg)} means one thing at ${best.u === 'lb' ? '145 lb' : '65 kg'} and
+  // The ask is about body weight, so it only makes sense for a lift with a weight (kg or lb); a plates lift has none.
+  if (!ratio && bkg != null) ask = `<button type="button" class="hrow ceil-ask" onclick="goWeight()">${hrowIc('weight')}<span class="hrow-b"><span class="hrow-l">Add your body weight</span><span class="hrow-q">Lifting ${best.latest.kg} ${uWord(best.u, best.latest.kg)} means one thing at ${best.u === 'lb' ? '145 lb' : '65 kg'} and
       something else at ${best.u === 'lb' ? '210 lb' : '95 kg'}. What counts on court is how strong you are for your size.
       Add your weight and it shows up here.</span></span><span class="hrow-a" aria-hidden="true">›</span></button>`;
-  }
 
-  // Rows address their lift by INDEX, not by name. esc() escapes < > & but not
+  // Medals address their lift by INDEX, not by name. esc() escapes < > & but not
   // quotes, so a perfectly ordinary name like `6" Deficit Deadlift` would break
-  // out of the onclick attribute and kill the row.
-  const rows = lifts.map((l, i) => {
-    const up = l.delta > 0, flat = l.delta === 0;
-    const trend = l.entries.length < 2 ? 'First estimate'
-      : (up ? '▲ ' : flat ? '' : '▼ ') + (flat ? 'No change yet' : Math.abs(l.delta) + ' ' + uWord(l.u, Math.abs(l.delta)) + ' since you started');
-    return `
-      <button type="button" class="ceil-lift" onclick="renderCeilingLiftAt(${i})">
-        <span class="ceil-lift-m">
-          <span class="ceil-lift-n">${esc(l.lift)}</span>
-          <span class="ceil-lift-d"><span class="${up ? 'ceil-up' : (!flat && l.entries.length > 1) ? 'ceil-down' : ''}">${trend}</span> · ${esc(agoLabel(l.age))}</span>
-        </span>
-        <span class="${l.delta < 0 ? 'ceil-down' : 'ceil-up'}">${ceilSpark(l.entries)}</span>
-        <span class="ceil-lift-vv"><span class="ceil-lift-v">${l.latest.kg}</span><span class="ceil-lift-u">${uWord(l.u, l.latest.kg)}</span></span>
-      </button>`;
+  // out of the onclick attribute and kill the button.
+  const hero = `<button type="button" class="tp-hero" onclick="renderCeilingLiftAt(${lifts.indexOf(best)})">${ceilShieldHTML(best, 'tp-sh-l')}`
+    + `<span class="tp-hero-t"><small class="tw-lab">Your best lift</small><b class="tp-hero-n" translate="no">${esc(best.lift)}</b>`
+    + (ratio ? `<span class="tp-pill">${ratio} × your body weight</span><small class="tp-sub">On court, strong for your size beats raw kilos.</small>` : '') + `</span></button>`;
+  const wall = lifts.map((l, i) => {
+    const d = Math.round(l.delta * 10) / 10;
+    const gain = l.entries.length < 2 ? '<small class="tp-gain is-flat">First estimate</small>'
+      : d > 0 ? `<small class="tp-gain">+${d} ${uWord(l.u, d)}</small>`
+      : d < 0 ? `<small class="tp-gain is-flat">−${Math.abs(d)} ${uWord(l.u, Math.abs(d))}</small>` : '<small class="tp-gain is-flat">No change yet</small>';
+    return `<button type="button" class="tw-md tp-md" onclick="renderCeilingLiftAt(${i})">${ceilShieldHTML(l)}`
+      + `<span class="tw-ml" translate="no">${esc(l.lift)}</span><small>${esc(fmtCeilDate(l.latest.d))}</small>${gain}</button>`;
   }).join('');
 
-  body.innerHTML = intro + dueHtml() + ask + addBtn
-    + `<div class="prog-sec">Your lifts</div><div class="ceil-list">${rows}</div>`
-    + `<p class="ceil-note">Tap any lift to see how it has moved.<br>
-        Worked out from your sets, or entered after a test.</p>`
+  body.innerHTML = tpPicHTML() + dueHtml()
+    + tpCardHTML({ kind: 'hk-str', ic: 'records', title: 'Personal records', sum: `${lifts.length} ${lifts.length === 1 ? 'lift' : 'lifts'}`,
+      body: hero + `<span class="tw-hr" aria-hidden="true"></span><small class="tw-lab">Every lift, newest first</small><span class="tw-mds tp-wall">${wall}</span>`
+        + `<small class="tp-cap">Each medal is the most you could lift once, worked out from your sets or a test. You never have to test it.</small>` })
+    + ask + addBtn
     + otherLiftsHtml()
     + assistedHtml()
     + ceilingHelpHtml();
+}
+// A lift's medal on its page: the cabinet's shield for bests with the lift's number in its own measure, New for a week after a best (ceilFresh()).
+function ceilShieldHTML(l, cls) {
+  return `<span class="tw-mw${cls ? ' ' + cls : ''}"><span class="tw-sh"><b class="tw-mn">${esc(String(l.latest.kg))}</b><small>${esc(uWord(l.u, l.latest.kg))}</small></span>`
+    + `${ceilFresh(l) ? '<em class="tw-new">New</em>' : ''}</span>`;
+}
+// The Personal records page's picture (redesign: every picture 2:1, nothing written on it): the plates, from the moments' set. One that fails is taken away.
+function tpPicHTML() {
+  return '<div class="tp-pic" aria-hidden="true"><img src="assets/art/moments/pr-1-v1.webp" alt="" decoding="async" onerror="this.parentNode.remove()"></div>';
 }
 
 // The assisted lifts (Amir, 2026-12-07): their weight is HELP, so the best is the LEAST help at the reps done, and less help is
@@ -26527,37 +26631,39 @@ function renderCeilingLift(lift) {
   document.getElementById('ceil-title').textContent = lift;
   const kick = document.querySelector('#screen-ceiling .ceil-kick');
   if (kick) kick.textContent = 'Personal records';
+  // THE TOOL PAGE (2026-12-11): the medal opened. The card's head is the lift's name; its window the big medal, the change since the first estimate,
+  // where the newest came from, the line of every estimate and, for a week, the New best band with Share it.
+  tpOn('ceiling', true);
+  paintCover('ceil-board', 'ceil-line', null, '');
 
   const n = l.entries.length, d = Math.round(l.delta * 10) / 10;
-  paintCover('ceil-board', 'ceil-line', [
-    [l.latest.kg, '', uWord(l.u, l.latest.kg) + ' estimate'],
-    [n < 2 ? '—' : d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) : '0', '', uWord(l.u, Math.abs(d)) + ' since first'],
-    [n, '', n === 1 ? 'Entry' : 'Entries'],
-  ], '');
+  const since = n < 2 ? 'Your first estimate' : d > 0 ? `+${d} ${uWord(l.u, d)} since your first` : d < 0 ? `−${Math.abs(d)} ${uWord(l.u, Math.abs(d))} since your first` : 'The same as your first';
+  const from = (l.latest.test ? 'Tested on ' : l.latest.auto ? 'From your sets on ' : 'Logged on ') + fmtCeilDate(l.latest.d);
 
   // The new-best band. Only on the lift that just beat its own record, and only
-  // for a week after it happened. It is the cover's foot: the same green, a mint eyebrow.
+  // for a week after it happened. In the card's window, under the line; Share it is the page's one black button.
   let best = null;
   try { best = JSON.parse(localStorage.getItem(ATHLETE_ID + '_ceil_best') || 'null'); } catch (e) {}
   const fresh = best && best.lift === lift && best.t && (Date.now() - best.t) < 7 * 864e5;
   // Highlight Reel (2026-10-17): the band gets Share when its record makes a card (the set as lifted beat a best before it), and a
   // retest logged here in the last 7 days that beat the one before gets its own band.
   const canBest = fresh && !window.IS_PREVIEW && !!hlBestSpec(lift, best.d, best.u);
-  const share = (fn, what) => `<button type="button" class="sh-ic ceil-pr-share" onclick="${fn}()" aria-label="Share your ${what}">${SH_IC}</button>`;
+  const share = (fn, what) => `<button type="button" class="ceil-pr-share b-main is-inline" onclick="${fn}()" aria-label="Share your ${what}">Share it</button>`;
   const rt = !window.IS_PREVIEW && hlLiftRetest(lift);
   const band = (rt ? `<div class="ceil-pr is-retest"><div class="ceil-pr-k">Retest beaten</div><div class="ceil-pr-row"><div class="ceil-pr-t">${esc(hlSetText(rt))}</div>${share('openShareRetest', 'retest')}</div></div>` : '')
     + (fresh && !(rt && rt.now.date === best.d)   // the same day's test is said once, as the retest
     ? `<div class="ceil-pr"><div class="ceil-pr-k">New best</div><div class="ceil-pr-row"><div class="ceil-pr-t">${Math.round((best.kg - best.prev) * 10) / 10} ${uWord(best.u, Math.round((best.kg - best.prev) * 10) / 10)} over your last best</div>${canBest ? share('openShareBest', 'new best') : ''}</div></div>` : '');
 
+  // The line of every estimate, in the card's look: the fill under it, the newest ringed, the first and the newest day under it. A fall shows as a fall.
   const v = l.entries.map(e => e.kg);
   const lo = Math.min(...v), hi = Math.max(...v), span = (hi - lo) || 1;
-  const W = 300, H = 80;
-  const x = i => (v.length < 2 ? W / 2 : (i / (v.length - 1)) * (W - 16) + 8);
-  const y = n => H - 10 - ((n - lo) / span) * (H - 24);
-  const axes = `<line class="ceil-axis" x1="0" y1="${H - 1}" x2="${W}" y2="${H - 1}"/><line class="ceil-axis" x1="0" y1="0" x2="0" y2="${H - 1}"/>`;
+  const W = 300, H = 110;
+  const x = i => +(v.length < 2 ? W / 2 : (i / (v.length - 1)) * (W - 20) + 10).toFixed(1);
+  const y = n => +(H - 12 - ((n - lo) / span) * (H - 28)).toFixed(1);
+  const pts = v.map((n, i) => `${x(i)},${y(n)}`);
   const line = v.length > 1
-    ? `<polyline class="ceil-trace" points="${v.map((n, i) => `${x(i)},${y(n)}`).join(' ')}"/>` : '';
-  const dots = v.map((n, i) => `<circle class="ceil-dot" cx="${x(i)}" cy="${y(n)}" r="4"/>`).join('');
+    ? `<path class="ceil-area" d="M${pts.join(' L')} L${x(v.length - 1)},${H} L${x(0)},${H} Z"/><polyline class="ceil-trace" points="${pts.join(' ')}"/>` : '';
+  const dots = v.map((n, i) => `<circle class="ceil-dot${i === v.length - 1 ? ' is-now' : ''}" cx="${x(i)}" cy="${y(n)}" r="${i === v.length - 1 ? 5 : 4}"/>`).join('');
 
   // Rows address their entry by the lift name AS STORED plus its date, which is
   // the pair the record is actually keyed on. l.lift may be the current
@@ -26583,13 +26689,13 @@ function renderCeilingLift(lift) {
   // picker's second section, so the door is here as well. -1 only for a lift the picker cannot
   // reach at all, and then there is nothing to file against.
   const at = ceilingPicks('').all.findIndex(c => c.name === l.lift);
-  document.getElementById('ceil-body').innerHTML = band + `
-    <div class="ceil-chartwrap">
-      <svg class="ceil-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${axes}${line}${dots}</svg>
-    </div>
+  const win = `<span class="tp-hero">${ceilShieldHTML(l, 'tp-sh-l')}<span class="tp-hero-t"><b class="tp-since">${esc(since)}</b><small class="tp-sub">${esc(from)}</small></span></span>`
+    + `<span class="ceil-chartwrap" dir="ltr"><svg class="ceil-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${line}${dots}</svg>`
+    + (n > 1 ? `<span class="tw-dates"><span>${esc(fmtCeilDate(l.entries[0].d))}</span><span>${esc(fmtCeilDate(l.latest.d))}</span></span>` : '') + `</span>` + band;
+  document.getElementById('ceil-body').innerHTML = tpCardHTML({ kind: 'hk-str', ic: 'records', title: lift, name: true, sum: `${n} ${n === 1 ? 'estimate' : 'estimates'}`, body: win }) + `
+    ${historyFor(lift).length > 0 ? `<div class="hs-actions"><button type="button" class="hrow hs-link" onclick="openHistorySheet(_ceilLift)">${hrowIc('records')}<span class="hrow-b"><span class="hrow-l">Your history</span><span class="hrow-q">Every session of this lift</span></span><span class="hrow-a" aria-hidden="true">›</span></button></div>` : ''}
     <div class="prog-sec">Every entry</div>
     <div class="ceil-rows">${rows}</div>
-    ${historyFor(lift).length > 0 ? `<div class="hs-actions"><button type="button" class="hrow hs-link" onclick="openHistorySheet(_ceilLift)">${hrowIc('records')}<span class="hrow-b"><span class="hrow-l">Your history</span><span class="hrow-q">Every session of this lift</span></span><span class="hrow-a" aria-hidden="true">›</span></button></div>` : ''}
     ${at >= 0 ? ceilDoor(`openCeilingForm(${at})`) : ''}
     <p class="ceil-note">Every entry names the set it came from.<br>
       Heavier sets closer to failure give the sharper numbers.</p>`;
@@ -32647,9 +32753,8 @@ function weightCardHtml() {
   const series = bodyWeightSeries();
   if (!series.length) return toolHTML({ kind: 'hk-rec', ic: 'weight', name: 'Body weight', sum: '', click: 'goWeight()', body: '<span class="tw-empty">Tap to add your first reading.</span>' });
   const last = series[series.length - 1];
-  // The same number as the Body Weight screen (B10, 2026-10-24): wtChange() over the same range, average against average, never one morning against another.
-  const ch = wtChange(wtRangeSeries(series));
-  const trend = !ch ? 'First reading' : ch.delta === 0 ? 'Level on your average' : `${ch.delta > 0 ? 'Up' : 'Down'} ${Math.abs(ch.delta)} kg on your average`;
+  // The same sentence as the Body Weight page (B10, 2026-10-24; the tool pages, 2026-12-11): wtTrendText(), average against average over the named range.
+  const trend = wtTrendText(series);
   const pts = series.slice(-12);
   let chart = '';
   if (pts.length >= 2) {
@@ -32710,12 +32815,37 @@ function wtChange(series) {
   return { delta: +(s[s.length - 1].kg - s[0].kg).toFixed(1), n: s.length };
 }
 
-let _wtRange = 30;   // 7 · 30 · 90 days
+// 7 · 30 · 90 days. Three months since the tool pages (2026-12-11; it was one month): the page opens on the same readings the card on Results draws.
+let _wtRange = 90;
 // The readings inside the chosen range (all of them when fewer than two fall inside). The screen and the Progress row both use it.
-function wtRangeSeries(all) {
+function wtRangeWin(all) {
   const from = new Date(); from.setDate(from.getDate() - _wtRange);
-  const win = all.filter(e => new Date(e.d + 'T00:00:00') >= from);
+  return all.filter(e => new Date(e.d + 'T00:00:00') >= from);
+}
+function wtRangeSeries(all) {
+  const win = wtRangeWin(all);
   return win.length >= 2 ? win : all;
+}
+// The trend as one sentence, on the card and the page alike: the 7-day average now against the average at the start of the range, and the range named
+// (with fewer than two readings in it, the whole series counts and the sentence says since when). One text node, so its Farsi is written whole.
+function wtTrendText(all) {
+  const ch = wtChange(wtRangeSeries(all));
+  if (!ch) return 'First reading';
+  const inRange = wtRangeWin(all).length >= 2, since = 'since ' + fmtCeilDate(all[0].d);
+  if (ch.delta === 0) return inRange ? 'Same average as ' + ({ 7: '7 days ago', 30: 'a month ago', 90: '3 months ago' }[_wtRange] || 'before') : 'Same average ' + since;
+  const span = inRange ? ({ 7: 'in 7 days', 30: 'in a month', 90: 'in 3 months' }[_wtRange] || '') : since;
+  return `Average ${ch.delta > 0 ? 'up' : 'down'} ${Math.abs(ch.delta)} kg ${span}`.trim();
+}
+// Strength for your size (the tool pages, 2026-12-11): Personal records' ratio, the best lift over this body weight, as one door to that page.
+// Nothing without an estimate in kilograms or pounds (a plates lift has no weight to divide).
+function wtSizeHtml(kg) {
+  let lifts = [];
+  try { lifts = ceilingLifts(); } catch (e) { lifts = []; }
+  if (!lifts.length || !(kg > 0)) return '';
+  const best = ceilingBest(lifts), bkg = recKgEq(best.latest);
+  if (bkg == null) return '';
+  return `<button type="button" class="hrow tp-size" onclick="goTo('ceiling')">${hrowIc('records')}<span class="hrow-b"><span class="hrow-l">Strength for your size</span>`
+    + `<span class="hrow-q">${(bkg / kg).toFixed(2)} × your body weight on the ${esc(best.lift)}</span></span><span class="hrow-a" aria-hidden="true">›</span></button>`;
 }
 function goWeight() { goTo('weight'); }
 window.goWeight = goWeight;
@@ -32724,39 +32854,35 @@ window.setWtRange = function (d) { _wtRange = d; renderWeightScreen(); };
 function renderWeightScreen() {
   const all = bodyWeightSeries();
   const body = document.getElementById('wt-body');
+  // THE TOOL PAGE (2026-12-11): the page opens as its card on Results, full size. The old cover (eyebrow, title, scoreboard, line) is hidden (.tp-on);
+  // the card's head is the title, its window the newest reading, the trend, the range and the line.
+  tpOn('weight', true);
+  paintCover('wt-board', 'wt-line', null, '');
   if (!all.length) {
-    paintCover('wt-board', 'wt-line', null, '');
-    body.innerHTML = `
-      <p class="ceil-intro">Your weight over time. Weigh yourself at the same time of day,
-      ideally first thing, and the line means something.</p>` + wtEntryHtml() + `
-      <div class="ceil-empty">
-        <p><strong>Nothing logged yet.</strong></p>
-        <p>One reading is just a number.
-        A few over a few weeks is the trend, and the trend is the part worth having.</p>
-      </div>`;
+    body.innerHTML = tpCardHTML({ kind: 'hk-rec', ic: 'weight', title: 'Body weight', sum: '',
+      body: `<span class="tw-empty"><strong>Nothing logged yet.</strong> <span>One reading is just a number.
+        A few over a few weeks is the trend, and the trend is the part worth having.</span></span>` })
+      + wtEntryHtml() + `
+      <p class="ceil-note">Your weight over time. Weigh yourself at the same time of day,
+      ideally first thing, and the line means something.</p>`;
     return;
   }
 
   const use  = wtRangeSeries(all);
   const last = all[all.length - 1];
-  const ch   = wtChange(use);
-
-  // The cover: the last reading, the change over the range (average against average), how many readings there are.
-  const dir = ch ? (ch.delta === 0 ? 'Level' : ch.delta > 0 ? 'Up' : 'Down') : '';
-  paintCover('wt-board', 'wt-line', [
-    [last.kg, 'kg', 'Last weighed ' + esc(fmtCeilDate(last.d))],
-    ch ? [(ch.delta > 0 ? '+' : ch.delta < 0 ? '−' : '') + Math.abs(ch.delta), 'kg', dir + ' over the range'] : ['—', '', 'Over the range'],
-    [all.length, '', all.length === 1 ? 'Reading' : 'Readings'],
-  ], ch ? `${dir}${ch.delta === 0 ? '' : ' ' + Math.abs(ch.delta) + ' kg'} over this range, comparing average to average.` : '');
 
   const chips = [[7, '7 days'], [30, '1 month'], [90, '3 months']].map(([d, l]) =>
     `<button type="button" class="wt-chip${_wtRange === d ? ' wt-chip-on' : ''}" aria-pressed="${_wtRange === d}" onclick="setWtRange(${d})">${l}</button>`
   ).join('');
+  const win = `<span class="tp-top"><span class="tp-big"><span class="tw-num">${esc(String(last.kg))}<small>kg</small></span><small class="tp-sub">Last weighed ${esc(fmtCeilDate(last.d))}</small></span>`
+    + `<span class="tw-t tp-tr">${esc(wtTrendText(all))}</span></span>`
+    + `<span class="wt-chips" role="group" aria-label="Range">${chips}</span>`
+    + wtChartHtml(use)
+    + (use.length >= 2 ? '<small class="tp-cap">The line is your 7-day average. Each dot is a weigh-in.</small>' : '');
 
-  body.innerHTML = `
-    ${wtEntryHtml()}
-    <div class="wt-chips" role="group" aria-label="Range">${chips}</div>
-    ${wtChartHtml(use)}
+  body.innerHTML = tpCardHTML({ kind: 'hk-rec', ic: 'weight', title: 'Body weight', sum: `${all.length} ${all.length === 1 ? 'reading' : 'readings'}`, body: win })
+    + wtEntryHtml()
+    + wtSizeHtml(last.kg) + `
     <div class="prog-sec">Every reading</div>
     <div class="ceil-rows">${all.slice().reverse().map(e => `
       <div class="wt-row">
@@ -32764,32 +32890,34 @@ function renderWeightScreen() {
         <b>${e.kg} kg</b>
         <button type="button" class="wt-del" onclick="armedTap(this, 'Delete?', () => deleteWeight('${e.d}'))" aria-label="Delete this reading">✕</button>
       </div>`).join('')}</div>
-    <p class="ceil-note">The line is a 7-day average, the dots are what you actually weighed.<br>
-      Day to day a kilo is water. The line is the real answer.</p>
+    <p class="ceil-note">Day to day a kilo is water. The line is the real answer.</p>
     <button type="button" class="wt-clear" onclick="confirmClearWeight(this)">Delete all my weight history</button>`;
 }
 
 // The weigh-in box sits under the headline number (BW-01, 2026-09-26): it used to come after
 // the chart and EVERY reading, 949 px down with 8 readings and further each week, so the
-// screen's one action got harder to reach the more it was used.
+// screen's one action got harder to reach the more it was used. Since the tool pages (2026-12-11) it sits right under the card.
 // Line = rolling average, dots = the raw readings. Never the other way round:
 // a line through raw readings implies a precision the bathroom scale does not have.
+// In the card's look (the tool pages, 2026-12-11): the fill under the line, the newest reading ringed, the first and last day under it, no axes.
+// Drawn left to right in both languages, as every chart in the app.
 function wtChartHtml(series) {
   if (series.length < 2) return '';
   const avg = wtAvgSeries(series);
   const vals = series.map(e => e.kg).concat(avg.map(e => e.kg));
   const lo = Math.min(...vals), hi = Math.max(...vals), span = (hi - lo) || 1;
-  const W = 300, H = 92;
+  const W = 300, H = 140;
   const t0 = new Date(series[0].d + 'T00:00:00').getTime();
   const t1 = new Date(series[series.length - 1].d + 'T00:00:00').getTime();
-  const x = d => (t1 === t0 ? W / 2 : ((new Date(d + 'T00:00:00').getTime() - t0) / (t1 - t0)) * (W - 16) + 8);
-  const y = v => H - 12 - ((v - lo) / span) * (H - 26);
-  // green line and green dots, grey axes: clay is "look here" only (the CSS draws them; see .ceil-trace, .ceil-dot, .ceil-axis)
-  return `<div class="ceil-chartwrap"><svg class="ceil-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-    <line class="ceil-axis" x1="0" y1="${H - 1}" x2="${W}" y2="${H - 1}"/><line class="ceil-axis" x1="0" y1="0" x2="0" y2="${H - 1}"/>
-    <polyline class="ceil-trace" points="${avg.map(e => `${x(e.d)},${y(e.kg)}`).join(' ')}"/>
-    ${series.map(e => `<circle class="ceil-dot" cx="${x(e.d)}" cy="${y(e.kg)}" r="3"/>`).join('')}
-  </svg></div>`;
+  const x = d => +(t1 === t0 ? W / 2 : ((new Date(d + 'T00:00:00').getTime() - t0) / (t1 - t0)) * (W - 20) + 10).toFixed(1);
+  const y = v => +(H - 14 - ((v - lo) / span) * (H - 30)).toFixed(1);
+  const pts = avg.map(e => `${x(e.d)},${y(e.kg)}`), now = series[series.length - 1];
+  return `<span class="ceil-chartwrap" dir="ltr"><svg class="ceil-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+    <path class="ceil-area" d="M${pts.join(' L')} L${x(avg[avg.length - 1].d)},${H} L${x(avg[0].d)},${H} Z"/>
+    <polyline class="ceil-trace" points="${pts.join(' ')}"/>
+    ${series.slice(0, -1).map(e => `<circle class="ceil-dot" cx="${x(e.d)}" cy="${y(e.kg)}" r="3"/>`).join('')}
+    <circle class="ceil-dot is-now" cx="${x(now.d)}" cy="${y(now.kg)}" r="5"/>
+  </svg><span class="tw-dates"><span>${esc(fmtCeilDate(series[0].d))}</span><span>${esc(fmtCeilDate(now.d))}</span></span></span>`;
 }
 
 function wtEntryHtml() {

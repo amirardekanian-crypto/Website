@@ -32,7 +32,7 @@
     "Long sets are hard to judge. Fewer reps and more weight give a better number.": "ست طولانی رو سخت می‌شه سنجید. تکرار کمتر و وزنهٔ بیشتر عدد بهتری می‌ده.",
     "Tap to add your first reading.": "برای ثبت اولین وزنت بزن.",
     "First reading": "اولین وزن‌کشی",
-    "Level on your average": "ثابت نسبت به میانگین تو",
+    "Level on your average": "میانگینت ثابت مونده",
     "Your weight over time. Weigh yourself at the same time of day, ideally first thing, and the line means something.": "وزن تو در طول زمان. هر روز یه ساعت ثابت وزن بکش، بهتره صبح اول وقت، تا خط معنی داشته باشه.",
     "Nothing logged yet.": "هنوز چیزی ثبت نشده.",
     "One reading is just a number. A few over a few weeks is the trend, and the trend is the part worth having.": "یه وزن‌کشی فقط یه عدده. چند تا تو چند هفته می‌شه روند، و روند همون چیزیه که ارزش داره.",
@@ -173,7 +173,7 @@
     ],
     [
       "([▲▼]) ([\\d.]+) kg on your average",
-      "$1 {n2} کیلو نسبت به میانگین تو"
+      "$1 میانگینت {n2} کیلو جابه‌جا شده"
     ],
     [
       "Last weighed (.+)",

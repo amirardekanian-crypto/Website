@@ -1,6 +1,7 @@
 // The emblem cabinet (2026-10-25; Amir picked direction A of the Emblem Cabinet: "go with your picks"): node scripts/headless/cabinet.js [--out <dir for screenshots>]
 //
-// Progress → Achievements is a cabinet of emblems (assets/js/emblems.js draws them): Latest (the won ones not seen yet, with New; the three newest when nothing is new), All
+// Progress → Achievements is a cabinet of emblems (assets/js/emblems.js draws them), opened as its card on Results since the tool pages (2026-12-11): the level and
+// Your newest badges (Latest until then: the won ones not seen yet, with New; the three newest when nothing is new), All
 // achievements with a filter (kept on the phone, never synced), a medal for every ten levels and a section per family, each emblem a button that opens its sheet (won: the day, what
 // it paid, how many times, Share it, Tell the crew; not won: how far along, what it pays, the way to the next session); what is seen is this phone's own list; Progress's row says
 // "N of M" and "3 new" and the tab carries a clay dot until the cabinet has been opened. A new level medal opens the full screen every tenth level. Someone else's page shows
@@ -184,7 +185,10 @@ async function today(browser, C) {
     const pg = await p.evaluate(() => ({
       title: document.querySelector('#screen-achievements .ceil-title').textContent.trim(), line: document.getElementById('ach-line').textContent.trim(),
       heads: [...document.querySelectorAll('#ach-body .cab-t')].map(e => e.textContent.trim()), tiles: document.querySelectorAll('#ach-body .cab-cell').length,
-      next: (document.querySelector('#ach-body .ac-next .ac-nm') || {}).textContent, latest: [...document.querySelectorAll('#ach-body .cab-card:not(.cab-hon)')].map(c => ({ n: c.querySelector('.cab-cn').textContent, nw: !!c.querySelector('.cab-new') })),
+      next: (document.querySelector('#ach-body .ac-next .ac-nm') || {}).textContent, latest: [...document.querySelectorAll('#ach-body .tp .tw-bd')].map(c => ({ n: c.querySelector('.tw-bn').textContent, nw: !!c.querySelector('.tw-new') })), cards: document.querySelectorAll('#ach-body .cab-card:not(.cab-hon)').length,
+      cover: (() => { const c = document.querySelector('#ach-body > .tw.tp'), lv = c && c.querySelector('.tw-lv'); return c && { h1: c.querySelector('h1.tp-t').textContent, sum: c.querySelector('.tw-h .tw-s').textContent.replace(/\s+/g, ' ').trim(),
+        lv: (c.querySelector('.tw-lt b') || {}).textContent, next: (c.querySelector('.tw-lt small') || {}).textContent, medal: !!c.querySelector('.tw-lv .tw-lm svg'), tag: lv && lv.tagName, click: lv && lv.getAttribute('onclick'),
+        first: document.querySelector('#ach-body').firstElementChild === c, xp: /XP/.test(c.textContent), oldLine: getComputedStyle(document.getElementById('ach-line')).display, h1s: [...document.querySelectorAll('#screen-achievements h1')].filter(h => h.getBoundingClientRect().height > 0).length }; })(),
       dots: document.querySelectorAll('#ach-body .cab-dot').length, lit: (document.querySelector('#global-tabs .nav-item.active') || {}).dataset.tab,
       v11: !!document.querySelector('#ach-body .cab-cell[data-k="sessions_3"]'), chips: [...document.querySelectorAll('#ach-body .cab-chip')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join('|'),
       won: document.querySelector('#ach-body .cab-cell[data-k="first_blood"] svg').innerHTML.indexOf('var(--ghost') < 0, ghost: document.querySelector('#ach-body .cab-cell[data-k="the_distance"] svg').innerHTML.indexOf('var(--ghost') >= 0,
@@ -192,9 +196,11 @@ async function today(browser, C) {
     C.check('today: the page is the cabinet: title Achievements, "34 won · 60 to win" under it, the Progress tab lit', pg.title === 'Achievements' && pg.line === '34 won · 60 to win' && pg.lit === 'plan', JSON.stringify([pg.title, pg.line, pg.lit]));
     C.check('today: Next up, Latest, All achievements with the chips, the level, then a section per family (Streaks holds weeks and months), in the emblem map\'s order',
       pg.next === 'Straight Talk' || !!pg.next, pg.next);
-    C.check('today: the order of the page', pg.heads.join() === 'Honours,Latest,All achievements,Level 24,Sessions,Streaks,Getting stronger,Comebacks,Habits,With Amir,Trophies', pg.heads.join());
+    C.check('today: the order of the page (Latest is the cover\'s row since the tool pages, 2026-12-11)', pg.heads.join() === 'Honours,All achievements,Level 24,Sessions,Streaks,Getting stronger,Comebacks,Habits,With Amir,Trophies', pg.heads.join());
+    C.check('the tool pages: the cabinet opens as its card on Results, first on the page: its h1 "Achievements", "34 of 94", the level\'s medal and Level 24 as one button to its medal, the bar, "Next: level 25", no XP figure; the old line is hidden and one h1 shows',
+      !!pg.cover && pg.cover.first && pg.cover.h1 === 'Achievements' && pg.cover.sum === '34 of 94' && pg.cover.lv === 'Level 24' && pg.cover.next === 'Next: level 25' && pg.cover.medal && pg.cover.tag === 'BUTTON' && pg.cover.click === "openEmblem('level:20')" && !pg.cover.xp && pg.cover.oldLine === 'none' && pg.cover.h1s === 1, JSON.stringify(pg.cover));
     C.check('today: every emblem is a button (83 items and 11 medals) and none of the 33 new ids is there', pg.tiles === 94 && !pg.v11, JSON.stringify([pg.tiles, pg.v11]));
-    C.check('today: nothing is new, so Latest is the three most recent, with no New tag and no clay dot anywhere', pg.latest.length === 3 && pg.latest.every(c => !c.nw) && pg.dots === 0, JSON.stringify([pg.latest, pg.dots]));
+    C.check('today: nothing is new, so Your newest badges (Latest until 2026-12-11) are the three most recent, with no New tag and no clay dot anywhere; Latest\'s big cards are gone', pg.latest.length === 3 && pg.latest.every(c => !c.nw) && pg.dots === 0 && pg.cards === 0, JSON.stringify([pg.latest, pg.dots, pg.cards]));
     C.check('today: the chips: All is on, then Won, To win and the four kinds', pg.chips === 'All*|Won|To win|Consistency|Commitment|Progress|Resilience', pg.chips);
     C.check('today: won is drawn in colour, not won is a ghost (the same shape, grey)', pg.won && pg.ghost);
     const fbDay = dayT(by('first_blood').day), distNo = by('the_distance');
@@ -249,8 +255,8 @@ async function today(browser, C) {
     await goProgress(p);
     C.check('seen: the Progress tab carries a dot, and no number', await dotOn(p) && (await p.evaluate(() => document.querySelector('#global-tabs .nav-item[data-tab="plan"] .nav-dot').textContent === '')));
     await goCab(p);
-    const n = await p.evaluate(() => ({ cards: [...document.querySelectorAll('#ach-body .cab-card:not(.cab-hon)')].map(c => c.querySelector('.cab-cn').textContent + (c.querySelector('.cab-new') ? ' NEW' : '')), dots: [...document.querySelectorAll('#ach-body .cab-cell .cab-dot')].map(d => d.closest('.cab-cell').dataset.k).sort() }));
-    C.check('seen: Latest shows the three with New, newest first, and each carries a clay dot in its section', n.cards.length === 3 && n.cards.every(c => / NEW$/.test(c)) && n.dots.join() === 'mark:century:1,moving_up,rematch_won', JSON.stringify(n));
+    const n = await p.evaluate(() => ({ cards: [...document.querySelectorAll('#ach-body .tp .tw-bd')].map(c => c.querySelector('.tw-bn').textContent + (c.querySelector('.tw-new') ? ' NEW' : '')), sum: document.querySelector('#ach-body .tp .tw-h .tw-s').textContent.replace(/\s+/g, ' ').trim(), dots: [...document.querySelectorAll('#ach-body .cab-cell .cab-dot')].map(d => d.closest('.cab-cell').dataset.k).sort() }));
+    C.check('seen: Your newest badges show the three with New, newest first, the head says "3 new", and each carries a clay dot in its section', n.cards.length === 3 && n.cards.every(c => / NEW$/.test(c)) && / · 3 new$/.test(n.sum) && n.dots.join() === 'mark:century:1,moving_up,rematch_won', JSON.stringify(n));
     C.check('seen: opening the cabinet marks everything on it as seen: the key holds all 34 won and the dot is gone', Object.keys(await seenKeys(p)).length === 31 && !(await dotOn(p)), JSON.stringify(Object.keys(await seenKeys(p)).length));
     await tap(p, '#ach-body .cab-cell[data-k="moving_up"]');
     C.check('seen: opening an emblem takes its dot', (await p.evaluate(() => !document.querySelector('#ach-body .cab-cell[data-k="moving_up"] .cab-dot'))) && (await p.evaluate(() => document.querySelectorAll('#ach-body .cab-cell .cab-dot').length)) === 2);
@@ -316,10 +322,10 @@ async function staged(browser, C) {
   await goCab(p);
   const g = await p.evaluate(() => ({ line: document.getElementById('ach-line').textContent, cells: document.querySelectorAll('#ach-body .cab-cell').length,
     all33: ['sessions_3', 'sessions_400', 'weeks_7', 'months_9', 'bests_75', 'month_one', 'year_two', 'down_under', 'calendar_slam', 'nowruz', 'yalda', 'early_bird', 'night_owl'].every(k => !!document.querySelector('#ach-body .cab-cell[data-k="' + k + '"]')),
-    latest: [...document.querySelectorAll('#ach-body .cab-card:not(.cab-hon)')].length, news: document.querySelectorAll('#ach-body .cab-card .cab-new').length,
+    latest: [...document.querySelectorAll('#ach-body .tp .tw-bd')].length, news: document.querySelectorAll('#ach-body .tp .tw-bd .tw-new').length, row: !!document.querySelector('#ach-body .tp .tw-bds.is-row'),
     secs: [...document.querySelectorAll('#ach-body .cab-sec')].map(s => s.querySelector('.cab-t').textContent + ' ' + s.querySelector('.cab-n').textContent.replace(/\s+/g, ' ')) }));
   C.check('stage: the page counts them: "50 won · 77 to win", 127 emblems', g.line === '50 won · 77 to win' && g.cells === 127 && g.all33, JSON.stringify([g.line, g.cells, g.all33]));
-  C.check('stage: Latest holds the new ones (at most ten), each with New', g.latest === 10 && g.news === 10, JSON.stringify([g.latest, g.news]));
+  C.check('stage: Your newest badges hold the new ones (at most ten), each with New, as one row that scrolls sideways', g.latest === 10 && g.news === 10 && g.row, JSON.stringify([g.latest, g.news, g.row]));
   C.check('stage: each section counts its own (Sessions 14 of 31, Streaks 15 of 24, Trophies 13 of 37 once the calendar ones are in)', g.secs.length === 8, g.secs.join(' | '));
   // done_on is the day shown; xp_won 0 shows no XP; times
   const s3 = by('sessions_3'), subs = await p.evaluate(() => ({ s3: document.querySelector('.cab-cell[data-k="sessions_3"] .cab-s').textContent, held: document.querySelector('.cab-cell[data-k="held"] .cab-s').textContent, b2b: document.querySelector('.cab-cell[data-k="back_to_back"] .cab-s').textContent }));

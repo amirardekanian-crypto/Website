@@ -78,6 +78,21 @@ const COVER = `(() => {
     widths: board.hidden ? [] : [...board.children].map(c => Math.round(c.getBoundingClientRect().width)) };
 })()`;
 
+// The tool page's card (the tool pages, 2026-12-11): each tool's page opens as its card on Results, full size. Its h1 and count, whether the
+// old cover is hidden, and the window's parts.
+const CARD = `(() => {
+  const s = document.querySelector('.screen.active'), c = s && s.querySelector('.tw.tp'), h = s && s.querySelector('.ceil-head');
+  if (!c) return null;
+  const vis = e => !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0;
+  const tx = e => e ? e.textContent.replace(/\\s+/g, ' ').trim() : null;
+  return { on: s.classList.contains('tp-on'), title: tx(c.querySelector('h1.tp-t')), visH1: [...s.querySelectorAll('h1')].filter(vis).length, sum: tx(c.querySelector('.tw-h .tw-s')),
+    kind: [...c.classList].find(k => /^hk-/.test(k)), oldCover: ['.ceil-kick', '.ceil-title', '.ceil-board', '.ceil-line'].filter(q => vis(h.querySelector(q))),
+    tint: getComputedStyle(c.querySelector('.tp-w')).backgroundColor, cardBg: getComputedStyle(c).backgroundColor,
+    hero: tx(c.querySelector('.tp-hero')), heroName: tx(c.querySelector('.tp-hero-n')), pill: tx(c.querySelector('.tp-pill')), heroTag: (c.querySelector('.tp-hero') || {}).tagName,
+    wall: [...c.querySelectorAll('.tp-md')].map(m => ({ n: tx(m.querySelector('.tw-mn')), u: tx(m.querySelector('.tw-sh small')), name: tx(m.querySelector('.tw-ml')), g: tx(m.querySelector('.tp-gain')), isNew: !!m.querySelector('.tw-new'), tag: m.tagName, click: m.getAttribute('onclick') })),
+    since: tx(c.querySelector('.tp-since')), sub: tx(c.querySelector('.tp-sub')), trend: tx(c.querySelector('.tp-tr')), num: tx(c.querySelector('.tw-num')), cap: tx(c.querySelector('.tp-cap')) };
+})()`;
+
 (async () => {
   const shots = H.outDir();
   const t = H.checker();
@@ -89,52 +104,26 @@ const COVER = `(() => {
   {
     const { ctx, p } = await H.openProgram(browser, { seed: NUM });
     await p.evaluate("goTo('ceiling')"); await settle(p);
-    const c = await p.evaluate(COVER);
-    t.check('Records cover: the eyebrow "Your best lifts", the title "Personal Records"', c.kick === 'Your best lifts' && c.title === 'Personal records', JSON.stringify([c.kick, c.title]));
-    // the × is the cell's small unit since 2026-12-09, so the ratio's digits turn Persian in Farsi (i18n.js leaves a bare '1.30×' as it is)
-    t.check('Records cover: the scoreboard is the best lift (104 · KG BACK SQUAT), the ratio (1.30 × · YOUR OWN BODY WEIGHT) and the number of lifts (2 · LIFTS)',
-      JSON.stringify(c.cells.map(x => [x[0].replace(/\s+/g, ''), x[1]])) === JSON.stringify([['104', 'KG BACK SQUAT'], ['1.30×', 'YOUR OWN BODY WEIGHT'], ['2', 'LIFTS']]), JSON.stringify(c.cells));
-    t.check('Records cover: the three tracks are equal', Math.max(...c.widths) - Math.min(...c.widths) <= 1, JSON.stringify(c.widths));
-    t.check('Records cover: the old green card\'s words are the one line under the scoreboard',
-      /^You can lift 1\.30 times your own body weight on the Barbell Back Squat\. On court that counts for more than the raw kilos\.$/.test(c.line || ''), c.line);
+    const c = await p.evaluate(CARD);
+    t.check('Records (the tool pages): the card on Results opened, its h1 "Personal records" with "2 lifts", the strength kind; the old cover (eyebrow, title, scoreboard, line) is not shown, one h1 is',
+      !!c && c.on && c.title === 'Personal records' && c.sum === '2 lifts' && c.kind === 'hk-str' && c.oldCover.length === 0 && c.visH1 === 1 && c.cardBg === 'rgb(255, 255, 255)', JSON.stringify(c));
+    t.check('Records: the best lift is the big medal and a button (104 kg, Your best lift, Barbell Back Squat), the ratio a pill "1.30 × your body weight", then its one line',
+      c.heroTag === 'BUTTON' && c.heroName === 'Barbell Back Squat' && c.pill === '1.30 × your body weight' && /^104 ?kg/.test(c.hero) && /Your best lift/.test(c.hero) && /On court, strong for your size beats raw kilos\.$/.test(c.hero), c.hero);
+    t.check('Records: the wall is one medal per lift, newest first, each a button to its lift: 104 kg +12 kg New (a best 2 days ago), 40 kg First estimate',
+      JSON.stringify(c.wall.map(m => [m.n, m.u, m.name, m.g, m.isNew, m.tag, m.click])) === JSON.stringify([['104', 'kg', 'Barbell Back Squat', '+12 kg', true, 'BUTTON', 'renderCeilingLiftAt(0)'], ['40', 'kg', 'Dumbbell Bulgarian Split Squat', 'First estimate', false, 'BUTTON', 'renderCeilingLiftAt(1)']]), JSON.stringify(c.wall));
+    t.check('Records: the caption under the wall carries the old intro\'s words', c.cap === 'Each medal is the most you could lift once, worked out from your sets or a test. You never have to test it.', c.cap);
     const look = await p.evaluate(() => {
-      const h = document.querySelector('#screen-ceiling .ceil-head'), k = h.querySelector('.ceil-kick'), ti = h.querySelector('.ceil-title'), b = h.querySelector('.ceil-board');
-      const back = h.querySelector('.nav-back'), br = back.getBoundingClientRect(), bv = b.querySelector('b'), bi = b.querySelector('i');
-      const dot = getComputedStyle(k, '::before'), kc = getComputedStyle(k), tc = getComputedStyle(ti), bc = getComputedStyle(b);
-      return { bg: getComputedStyle(h).backgroundImage.slice(0, 16), color: getComputedStyle(h).color, kickFont: kc.fontFamily, kickCaps: kc.textTransform, kickColor: kc.color, dot: [dot.width, dot.height, dot.backgroundColor],
-        titleTag: ti.tagName, titleSize: parseFloat(tc.fontSize), titleWeight: tc.fontWeight, titleCaps: tc.textTransform, titleFont: tc.fontFamily, hair: [bc.borderTopWidth, bc.borderTopColor],
-        valFont: getComputedStyle(bv).fontFamily, valWeight: getComputedStyle(bv).fontWeight, capFont: getComputedStyle(bi).fontFamily,
-        back: { w: Math.round(br.width), h: Math.round(br.height), radius: getComputedStyle(back).borderRadius, bg: getComputedStyle(back).backgroundColor, onclick: back.getAttribute('onclick') },
-        old: ['.ceil-hero', '.ceil-card', '.ceil-gain', '.ceil-big'].filter(s => document.querySelector('#screen-ceiling ' + s)) };
+      const pic = document.querySelector('#ceil-body > .tp-pic'), img = pic && pic.querySelector('img'), back = document.querySelector('#screen-ceiling .nav-back'), br = back.getBoundingClientRect(), pr = pic && pic.getBoundingClientRect();
+      return { first: document.querySelector('#ceil-body').firstElementChild === pic, src: img && img.getAttribute('src'), ratio: pr && Math.round(pr.width / pr.height * 10) / 10, full: pr && Math.round(pr.width) === innerWidth, top: pr && Math.round(pr.top), text: pic ? pic.textContent.trim() : null,
+        back: { w: Math.round(br.width), h: Math.round(br.height), radius: getComputedStyle(back).borderRadius, bg: getComputedStyle(back).backgroundColor, onclick: back.getAttribute('onclick'), onPic: !!pr && br.top >= pr.top && br.bottom <= pr.bottom },
+        old: ['.ceil-hero', '.ceil-card', '.ceil-gain', '.ceil-big', '.ceil-lift:not(.ceil-other)', '.ceil-spark', '.cab-card'].filter(s => document.querySelector('#screen-ceiling ' + s)) };
     });
-    t.check('Records cover (stage 4): no green block, ink text, a plain grey Barlow line over the title with no dot',
-      look.bg === 'none' && look.color === 'rgb(23, 23, 28)' && /Barlow/.test(look.kickFont) && look.kickCaps === 'none', JSON.stringify(look));
-    t.check('Records cover (stage 4): the title is Barlow 700 in sentence case, 28 px, an <h1>',
-      look.titleTag === 'H1' && look.titleSize >= 28 && look.titleSize <= 36 && look.titleWeight === '700' && look.titleCaps === 'none' && /Barlow/.test(look.titleFont) && !/Condensed/.test(look.titleFont), JSON.stringify([look.titleTag, look.titleSize, look.titleWeight, look.titleFont]));
-    t.check('Records cover (stage 4): values in Barlow 700 over Barlow captions, the scoreboard a white card', /Barlow/.test(look.valFont) && !/Condensed/.test(look.valFont) && look.valWeight === '700' && !/Space Mono/.test(look.capFont) && look.hair[0] === '0px', JSON.stringify([look.valFont, look.valWeight, look.capFont, look.hair]));
-    t.check('Records cover (stage 4): ← is a 44 px white round button, and still calls ceilingBack()',
-      look.back.w === 44 && look.back.h === 44 && look.back.radius === '50%' && look.back.bg === 'rgb(255, 255, 255)' && look.back.onclick === 'ceilingBack()', JSON.stringify(look.back));
-    t.check('Records: the old green card and the card\'s parts are gone', look.old.length === 0, look.old.join());
+    t.check('Records: the plates picture comes first, full width at 2:1 from the top, nothing written on it', look.first && look.src === 'assets/art/moments/pr-1-v1.webp' && look.ratio === 2 && look.full && look.top === 0 && look.text === '', JSON.stringify(look));
+    t.check('Records: ← is a 44 px white round button on the picture, and still calls ceilingBack()',
+      look.back.w === 44 && look.back.h === 44 && look.back.radius === '50%' && look.back.bg === 'rgb(255, 255, 255)' && look.back.onclick === 'ceilingBack()' && look.back.onPic, JSON.stringify(look.back));
+    t.check('Records: the rows, their sparklines and the old cards are gone', look.old.length === 0, look.old.join());
     const ov = await p.evaluate(OVERLAP);
     t.check('Records: the initials button overlaps no text', !ov.hidden && ov.hits.length === 0, JSON.stringify(ov));
-    // the paper: rows with hairlines, no boxes
-    const paper = await p.evaluate(() => {
-      const rows = [...document.querySelectorAll('#ceil-body .ceil-lift:not(.ceil-other)')], cs = rows.map(r => getComputedStyle(r));   // the record rows (Your other lifts is its own list, 2026-12-11)
-      const q = s => { const e = document.querySelector('#ceil-body ' + s); return e ? getComputedStyle(e) : null; };
-      return { n: rows.length, border: cs.map(c => c.borderTopWidth + '|' + c.borderBottomWidth + '|' + c.borderLeftWidth + '|' + c.borderTopColor), bg: cs.map(c => c.backgroundColor), minH: cs.map(c => Math.round(c.minHeight === 'auto' ? 0 : parseFloat(c.minHeight))),
-        name: q('.ceil-lift-n') && [q('.ceil-lift-n').fontFamily.slice(0, 6), q('.ceil-lift-n').fontWeight, q('.ceil-lift-n').fontSize], mono: q('.ceil-lift-d') && [q('.ceil-lift-d').fontFamily.slice(0, 10), q('.ceil-lift-d').textTransform],
-        num: q('.ceil-lift-v') && [q('.ceil-lift-v').fontFamily.split(',')[0], q('.ceil-lift-v').fontWeight, q('.ceil-lift-v').fontSize], unit: document.querySelector('#ceil-body .ceil-lift-u').textContent,
-        spark: rows.map(r => !!r.querySelector('svg.ceil-spark')), sec: (document.querySelector('#ceil-body .prog-sec') || {}).textContent,
-        secStyle: q('.prog-sec') && [q('.prog-sec').color, q('.prog-sec').textTransform], names: rows.map(r => r.querySelector('.ceil-lift-n').textContent), lines: rows.map(r => r.querySelector('.ceil-lift-d').textContent.replace(/\s+/g, ' ').trim()),
-        value: rows.map(r => r.querySelector('.ceil-lift-v').textContent), cards: document.querySelectorAll('#ceil-body .ceil-card').length };
-    });
-    t.check('Records (stage 4): "Your lifts" is a grey sentence-case title, then one row per lift inside one white card, newest first (hairline between, no fill of its own)',
-      paper.sec === 'Your lifts' && paper.secStyle[1] === 'none' && paper.n === 2 && paper.names.join() === 'Barbell Back Squat,Dumbbell Bulgarian Split Squat' && paper.bg.every(b => b === 'rgba(0, 0, 0, 0)')
-        && paper.border[0] === '0px|0px|0px|' + paper.border[0].split('|')[3] && paper.border[1].startsWith('1px|0px|0px|') && paper.cards === 0, JSON.stringify(paper));
-    t.check('Records row (stage 4): the name Barlow 600 at 18 px, a plain Barlow line, the number Barlow 700 at 22 px over kg, the sparkline (none for a lift with one entry), 64 px tall',
-      paper.name[1] === '600' && paper.name[2] === '18px' && paper.mono[1] === 'none' && !/Space Mon/.test(paper.mono[0]) && paper.num[1] === '700' && paper.num[2] === '22px' && paper.unit === 'kg' && paper.spark.join() === 'true,false' && paper.minH.every(h => h >= 64), JSON.stringify(paper));
-    t.check('Records row: the mono line carries the words it always did (▲ 12 kg since you started · Logged 2 days ago; First estimate · Logged 12 days ago)',
-      paper.lines[0] === '▲ 12 kg since you started · Logged 2 days ago' && paper.lines[1] === 'First estimate · Logged 12 days ago' && paper.value.join() === '104,40', JSON.stringify(paper.lines));
     // the door row, and what a tap does
     const door = await p.evaluate(() => { const d = document.querySelector('#ceil-body .hrow.ceil-door'), c = d && getComputedStyle(d); return d && { label: d.querySelector('.hrow-l').textContent, line: d.querySelector('.hrow-q').textContent, quiet: !d.querySelector('.hrow-v'), onclick: d.getAttribute('onclick'),
       look: [c.backgroundColor, c.borderTopWidth, c.borderTopLeftRadius, c.minHeight, c.display].join('|'), icon: !!d.querySelector('.hrow-ic svg'), arrow: d.querySelector('.hrow-a').textContent }; });
@@ -170,13 +159,13 @@ const COVER = `(() => {
   {
     const { ctx, p } = await H.openProgram(browser, { seed: { _1rm: LIFTS } });
     await p.evaluate("goTo('ceiling')"); await settle(p);
-    const c = await p.evaluate(COVER);
-    t.check('Records without a body weight: two tracks (the best lift and the number of lifts), no ratio and no line', JSON.stringify(c.cells) === JSON.stringify([['104', 'KG BACK SQUAT'], ['2', 'LIFTS']]) && c.line === null, JSON.stringify(c));
+    const c = await p.evaluate(CARD);
+    t.check('Records without a body weight: the big medal and no ratio pill', !!c && c.heroName === 'Barbell Back Squat' && c.pill === null && !/On court/.test(c.hero), JSON.stringify(c));
     const ask = await p.evaluate(() => { const d = document.querySelector('#ceil-body .hrow.ceil-ask'); return d && { label: d.querySelector('.hrow-l').textContent, q: d.querySelector('.hrow-q').textContent.replace(/\s+/g, ' ').trim(), onclick: d.getAttribute('onclick'), icon: !!d.querySelector('.hrow-ic svg') }; });
     t.check('Records without a body weight: "Add your body weight" is a door row with the same sentence, and it goes to Body weight',
       !!ask && ask.label === 'Add your body weight' && /^Lifting 104 kg means one thing at 65 kg and something else at 95 kg\. What counts on court is how strong you are for your size\. Add your weight and it shows up here\.$/.test(ask.q) && ask.onclick === 'goWeight()' && ask.icon, JSON.stringify(ask));
     const order = await p.evaluate(() => [...document.querySelectorAll('#ceil-body > *')].map(e => e.className.split(' ').slice(0, 2).join('.')));
-    t.check('Records without a body weight: the order is the intro, the Add-your-weight door, + Log a max, Your lifts, then Your other lifts (the lifts in the history with no estimate)', order.join(' ') === 'ceil-intro hrow.ceil-ask hrow.ceil-door prog-sec ceil-list ceil-note prog-sec ceil-list ceil-note ceil-help', order.join(' '));
+    t.check('Records without a body weight: the order is the picture, the card, the Add-your-weight door, Log a max, then Your other lifts (the lifts in the history with no estimate) and How a record is found', order.join(' ') === 'tp-pic tw.tp hrow.ceil-ask hrow.ceil-door prog-sec ceil-list ceil-note ceil-help', order.join(' '));
     await shot(p, 'records-no-weight');
     await p.click('#ceil-body .ceil-ask'); await settle(p);
     t.check('...and a tap opens Body weight', (await active(p)) === 'screen-weight', await active(p));
@@ -337,7 +326,7 @@ const COVER = `(() => {
       share: !!document.querySelector('.ceil-pr .ceil-pr-share') }));
     // Since Highlight Reel (2026-10-17) the band ends on Share when its record makes a card (100 × 5 beat the best before it); since 2026-12-08
     // Share is the small send icon (no word), so the band's text ends on BEST and lp.share proves the icon.
-    t.check('...and lands on that lift\'s page with the New best band, and its Share', lp.title === 'Barbell Back Squat' && lp.kick === 'Personal records' && /^NEW BEST\s+\d+(\.\d)? KG OVER YOUR LAST BEST$/.test((lp.band || '').trim().replace(/\s+/g, ' ')) && (lp.band || '').replace(/\s+/g, ' ').includes(`${Math.round((est - 104) * 10) / 10} KG OVER`) && lp.share, JSON.stringify(lp));
+    t.check('...and lands on that lift\'s page with the New best band, and its Share it', lp.title === 'Barbell Back Squat' && /^NEW BEST\s+\d+(\.\d)? KG OVER YOUR LAST BEST\s+SHARE IT$/.test((lp.band || '').trim().replace(/\s+/g, ' ')) && (lp.band || '').replace(/\s+/g, ' ').includes(`${Math.round((est - 104) * 10) / 10} KG OVER`) && lp.share, JSON.stringify(lp));
     t.check('no page errors (Log a max)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
@@ -348,20 +337,24 @@ const COVER = `(() => {
     await p.evaluate("goTo('ceiling')"); await settle(p);
     // One page for a lift (2026-12-11): a lift with sessions opens its exercise page at History, led by its record; the lift's
     // entries are one tap on (Open in Personal Records), the page this section checks.
-    await p.click('#ceil-body .ceil-lift'); await settle(p);
+    await p.click('#ceil-body .tp-md'); await settle(p);
     const hs = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'), st = ov && ov.querySelector('.hs-str');
       return { open: !!ov && ov.classList.contains('visible'), k: st && st.querySelector('.hs-str-k').textContent, big: st && st.querySelector('.hs-big').textContent, rec: !!(ov && ov.querySelector('#hs-rec')) }; });
     t.check('Records → a lift with sessions opens its History, led by "Your strength: estimated max" and the record (104 kg), with Open in Personal Records', hs.open && hs.k === 'Your strength: estimated max' && hs.big === '104 kg' && hs.rec, JSON.stringify(hs));
     await p.click('#hs-rec'); await settle(p);
-    const c = await p.evaluate(COVER);
-    t.check('Lift page cover: the lift\'s name is the title; the scoreboard is the latest estimate, the change since the first, the entries',
-      c.title === 'Barbell Back Squat' && c.kick === 'Personal records' && JSON.stringify(c.cells) === JSON.stringify([['104', 'KG ESTIMATE'], ['+12', 'KG SINCE FIRST'], ['3', 'ENTRIES']]) && c.line === null, JSON.stringify(c));
+    const c = await p.evaluate(CARD);
+    t.check('Lift page (the tool pages): the medal opened, the lift\'s name is the h1, "3 estimates", the big medal 104 kg, "+12 kg since your first", where it came from',
+      !!c && c.on && c.title === 'Barbell Back Squat' && c.sum === '3 estimates' && c.oldCover.length === 0 && c.since === '+12 kg since your first' && /^Logged on \d+ [A-Z][a-z]{2}$/.test(c.sub || ''), JSON.stringify(c));
     const ch = await p.evaluate(() => {
-      const svg = document.querySelector('#ceil-body .ceil-chart'), kids = [...svg.children], comp = e => getComputedStyle(e);
-      return { poly: svg.querySelectorAll('polyline').length, dots: [...svg.querySelectorAll('circle')].map(e => comp(e).fill), polyStroke: comp(svg.querySelector('polyline')).stroke, polyFill: comp(svg.querySelector('polyline')).fill,
-        axes: [...svg.querySelectorAll('.ceil-axis')].map(e => comp(e).stroke), all: kids.map(e => [comp(e).fill, comp(e).stroke]), onPaper: !svg.closest('.ceil-card') && getComputedStyle(svg.parentElement).backgroundColor === 'rgba(0, 0, 0, 0)' };
+      const svg = document.querySelector('#ceil-body .tp-w .ceil-chart'), comp = e => getComputedStyle(e), probe = document.createElement('i');
+      probe.style.color = 'var(--k-str-t)'; svg.closest('.tp').appendChild(probe); const kt = comp(probe).color; probe.remove();
+      const dots = [...svg.querySelectorAll('circle')];
+      return { kt, poly: svg.querySelectorAll('polyline').length, area: svg.querySelectorAll('.ceil-area').length, polyStroke: comp(svg.querySelector('polyline')).stroke, polyFill: comp(svg.querySelector('polyline')).fill,
+        dots: dots.map(e => comp(e).fill), now: dots.filter(e => e.classList.contains('is-now')).map(e => [comp(e).fill, comp(e).stroke]), axes: svg.querySelectorAll('.ceil-axis').length, all: [...svg.children].map(e => [comp(e).fill, comp(e).stroke]),
+        dates: [...document.querySelectorAll('#ceil-body .tp-w .tw-dates span')].map(s => s.textContent) };
     });
-    t.check('Lift page chart (stage 4): the line in the strength colour, one dot per entry, axes grey, on a white card', ch.poly === 1 && ch.polyStroke === STR && ch.polyFill === 'none' && ch.dots.length === 3 && ch.dots.every(d => d === STR) && ch.axes.length === 2 && ch.axes.every(a => a === RING) , JSON.stringify(ch));
+    t.check('Lift page chart: in the card\'s window, the line and the fill under it in the strength colour, a dot per estimate, the newest ringed, no axes, the first and last day under it',
+      ch.poly === 1 && ch.area === 1 && ch.polyStroke === ch.kt && ch.polyFill === 'none' && ch.dots.length === 3 && ch.dots.slice(0, 2).every(d => d === ch.kt) && ch.now.length === 1 && ch.now[0][0] === 'rgb(255, 255, 255)' && ch.now[0][1] === ch.kt && ch.axes === 0 && ch.dates.length === 2, JSON.stringify(ch));
     t.check('Lift page chart: no clay anywhere on it (clay is "look here")', !ch.all.some(([f, s]) => CLAYS.includes(f) || CLAYS.includes(s)), JSON.stringify(ch.all));
     const rows = await p.evaluate(() => [...document.querySelectorAll('#ceil-body .ceil-row')].map(r => ({ s: r.querySelector('.ceil-row-s').textContent.replace(/\u00a0/g, ' '), kg: r.querySelector('b').textContent, x: r.querySelector('.wt-del').getAttribute('aria-label'),
       h: Math.round(r.getBoundingClientRect().height), xs: [Math.round(r.querySelector('.wt-del').getBoundingClientRect().width), Math.round(r.querySelector('.wt-del').getBoundingClientRect().height)], border: getComputedStyle(r).borderTopWidth, bg: getComputedStyle(r).backgroundColor })));
@@ -385,8 +378,8 @@ const COVER = `(() => {
     t.check('✕, second tap: writes a tombstone {lift, d, del: true, t} for that day and keeps every other entry as it was',
       tomb.length === 1 && JSON.stringify(Object.keys(tomb[0]).sort()) === JSON.stringify(['d', 'del', 'lift', 't']) && tomb[0].lift === gone.lift && tomb[0].d === gone.d && tomb[0].del === true && typeof tomb[0].t === 'number'
         && raw1.length === raw0.length && raw1.filter(e => !e.del).every(e => raw0.some(o => JSON.stringify(o) === JSON.stringify(e))) && !raw1.some(e => e.lift === gone.lift && e.d === gone.d && !e.del), JSON.stringify(raw1));
-    const c2 = await p.evaluate(COVER);
-    t.check('...and the page redraws with two entries (the cover says +6 over 2), the lift still open', JSON.stringify(c2.cells) === JSON.stringify([['98', 'KG ESTIMATE'], ['+6', 'KG SINCE FIRST'], ['2', 'ENTRIES']]) && c2.title === 'Barbell Back Squat', JSON.stringify(c2));
+    const c2 = await p.evaluate(CARD);
+    t.check('...and the page redraws with two estimates (+6 kg since your first), the lift still open', !!c2 && c2.sum === '2 estimates' && c2.since === '+6 kg since your first' && c2.title === 'Barbell Back Squat', JSON.stringify(c2));
     await ctx.close();
   }
   // the New best band: only on the lift that earned it, only for a week, as the cover's green foot
@@ -399,14 +392,14 @@ const COVER = `(() => {
     await p.evaluate("renderCeilingLift('Barbell Back Squat')"); await settle(p);
     const b = await p.evaluate(() => {
       const band = document.querySelector('#ceil-body .ceil-pr'); if (!band) return null;
-      const head = document.querySelector('#screen-ceiling .ceil-head'), k = band.querySelector('.ceil-pr-k'), tx = band.querySelector('.ceil-pr-t'), kc = getComputedStyle(k), dot = getComputedStyle(k, '::before');
-      return { eyebrow: k.textContent, eyeColor: kc.color, eyeFont: kc.fontFamily.slice(0, 10), dot: dot.backgroundColor, text: tx.textContent, textFont: getComputedStyle(tx).fontFamily.split(',')[0], textWeight: getComputedStyle(tx).fontWeight, textSize: getComputedStyle(tx).fontSize, bg: getComputedStyle(band).backgroundImage.slice(0, 16),
-        color: getComputedStyle(tx).color, touches: Math.abs(band.getBoundingClientRect().top - head.getBoundingClientRect().bottom) <= 1, first: document.querySelector('#ceil-body').firstElementChild === band };
+      const k = band.querySelector('.ceil-pr-k'), tx = band.querySelector('.ceil-pr-t'), kc = getComputedStyle(k), sh = band.querySelector('.ceil-pr-share');
+      return { eyebrow: k.textContent, eyeBg: kc.backgroundColor, eyeFont: kc.fontFamily.slice(0, 10), text: tx.textContent, textFont: getComputedStyle(tx).fontFamily.split(',')[0], textWeight: getComputedStyle(tx).fontWeight,
+        bg: getComputedStyle(band).backgroundColor, color: getComputedStyle(tx).color, inWin: !!band.closest('.tp .tp-w'), share: sh && [sh.textContent, getComputedStyle(sh).backgroundColor, Math.round(sh.getBoundingClientRect().height)] };
     });
     if (want) {
-      t.check(`New best band (${label}, stage 4): a white card under the cover, a plain grey Barlow line, "6 kg over your last best" in big Barlow 700`,
-        !!b && b.eyebrow === 'New best' && /Barlow/.test(b.eyeFont) && !/Space Mon/.test(b.eyeFont) && b.text === '6 kg over your last best' && !/Condensed/.test(b.textFont) && b.textWeight === '700'
-          && b.bg === 'none' && b.color === 'rgb(23, 23, 28)' && b.first, JSON.stringify(b));
+      t.check(`New best band (${label}, the tool pages): in the card's window under the line, "New best" an orange pill, "6 kg over your last best" in Barlow 800, white`,
+        !!b && b.inWin && b.eyebrow === 'New best' && b.eyeBg === 'rgb(255, 165, 82)' && /Barlow/.test(b.eyeFont) && b.text === '6 kg over your last best' && !/Condensed/.test(b.textFont) && b.textWeight === '800'
+          && b.bg === 'rgb(255, 255, 255)' && b.color === 'rgb(23, 23, 28)', JSON.stringify(b));
       await shot(p, 'lift-newbest');
     } else t.check(`New best band (${label}): none`, b === null, JSON.stringify(b));
     await ctx.close();
@@ -416,14 +409,14 @@ const COVER = `(() => {
   {
     const { ctx, p } = await H.openProgram(browser, { seed: { _hab_wt: WEIGHT5 } });
     await p.evaluate("goTo('weight')"); await settle(p);
-    const c = await p.evaluate(COVER);
-    t.check('Body weight cover: the eyebrow "Your results" (Your numbers went, SYS-4), the title "Body weight"', c.kick === 'Your results' && c.title === 'Body weight', JSON.stringify([c.kick, c.title]));
-    // 1 month: all readings inside 30 days are used (day 33 is outside); the average-against-average change is worked out by the page's own function
-    const want = await p.evaluate(() => { const all = bodyWeightSeries(), from = new Date(); from.setDate(from.getDate() - _wtRange); const win = all.filter(e => new Date(e.d + 'T00:00:00') >= from), use = win.length >= 2 ? win : all; return { ch: wtChange(use), last: all[all.length - 1], n: all.length }; });
-    const dir = want.ch.delta === 0 ? 'Level' : want.ch.delta > 0 ? 'Up' : 'Down', sign = want.ch.delta > 0 ? '+' : want.ch.delta < 0 ? '−' : '';
-    t.check('Body weight cover: the scoreboard is the last weight (79.6 kg · LAST WEIGHED …), the change over the range, the readings (5 · READINGS)',
-      c.cells.length === 3 && c.cells[0][0] === '79.6 kg' && /^LAST WEIGHED \d+ [A-Z]{3}$/.test(c.cells[0][1]) && c.cells[1][0] === `${sign}${Math.abs(want.ch.delta)} kg` && c.cells[1][1] === `${dir.toUpperCase()} OVER THE RANGE` && c.cells[2][0] === '5' && c.cells[2][1] === 'READINGS', JSON.stringify(c.cells));
-    t.check('Body weight cover: the sentence it showed on the green card is the line under the scoreboard', c.line === `${dir} ${Math.abs(want.ch.delta)} kg over this range, comparing average to average.`, c.line);
+    const c = await p.evaluate(CARD);
+    t.check('Body weight (the tool pages): the card on Results opened, its h1 "Body weight" with "5 readings", the recovery kind; the old cover is not shown, one h1 is',
+      !!c && c.on && c.title === 'Body weight' && c.sum === '5 readings' && c.kind === 'hk-rec' && c.oldCover.length === 0 && c.visH1 === 1, JSON.stringify(c));
+    // 3 months since the tool pages: every reading here is inside 90 days, so the change is average against average over all five
+    const want = await p.evaluate(() => ({ ch: wtChange(wtRangeSeries(bodyWeightSeries())), range: _wtRange, words: wtTrendText(bodyWeightSeries()) }));
+    const dir = want.ch.delta > 0 ? 'up' : 'down';
+    t.check('Body weight: the window is the last weight (79.6 kg), "Last weighed …", and the trend named with its range, 3 months first (the card says the same)',
+      c.num === '79.6kg' && /^Last weighed \d+ [A-Z][a-z]{2}$/.test(c.sub || '') && want.range === 90 && c.trend === want.words && (want.ch.delta === 0 ? c.trend === 'Same average as 3 months ago' : c.trend === `Average ${dir} ${Math.abs(want.ch.delta)} kg in 3 months`), JSON.stringify([c, want]));
     const hero = await p.evaluate(() => ['.ceil-hero', '.ceil-hero-v', '.wt-entry-card'].filter(s => document.querySelector('#screen-weight ' + s)));
     t.check('Body weight: the green hero card is gone', hero.length === 0, hero.join());
     const wt = await p.evaluate(() => {
@@ -435,10 +428,15 @@ const COVER = `(() => {
     t.check('Body weight (stage 4): today\'s weight sits in one white card with the box and Weigh in', wt.card.startsWith('rgb(255, 255, 255)|0px|') && wt.label === "Today's weight", wt.card);
     t.check('Body weight: the box is the set table\'s (white, edged --field, 10 px corners, 48 px, Barlow 500 at 16 px, centred) and Weigh in is the one black pill, 48 px',
       wt.input === `48px|1px|${FIELD}|10px|rgb(255, 255, 255)|16px|center|Barlow|500` && wt.ph === 'kg' && /^rgb\(23, 23, 28\)\|rgb\(255, 255, 255\)\|999px\|/.test(wt.btn) && wt.btnH >= 44 && wt.btnText === 'Weigh in', JSON.stringify(wt));
-    t.check('Body weight: the order is today\'s weight, the range chips, the chart, "Every reading", the readings, the note, Delete all', wt.sibs.join(' ') === 'wt-entry wt-chips ceil-chartwrap prog-sec ceil-rows ceil-note wt-clear', wt.sibs.join(' '));
-    const chart = await p.evaluate(() => { const svg = document.querySelector('#wt-body .ceil-chart'), comp = e => getComputedStyle(e);
-      return { dots: [...svg.querySelectorAll('circle')].map(e => comp(e).fill), line: comp(svg.querySelector('polyline')).stroke, axes: [...svg.querySelectorAll('.ceil-axis')].map(e => comp(e).stroke), clay: [...svg.children].some(e => ['rgb(255, 165, 82)', 'rgb(255, 184, 112)'].includes(comp(e).fill) || ['rgb(255, 165, 82)', 'rgb(255, 184, 112)'].includes(comp(e).stroke)) }; });
-    t.check('Body weight chart: the 7-day average line and every raw dot in the strength colour, as the lift chart (2026-12-09), axes grey, no clay', chart.dots.length >= 2 && chart.dots.every(d => d === STR) && chart.line === STR && chart.axes.every(a => a === RING) && !chart.clay, JSON.stringify(chart));
+    t.check('Body weight: the order is the card (the range and the chart inside it), today\'s weight, "Every reading", the readings, the note, Delete all', wt.sibs.join(' ') === 'tw wt-entry prog-sec ceil-rows ceil-note wt-clear'
+      && await p.evaluate(() => !!document.querySelector('#wt-body .tp-w .wt-chips') && !!document.querySelector('#wt-body .tp-w .ceil-chart')), wt.sibs.join(' '));
+    const chart = await p.evaluate(() => { const svg = document.querySelector('#wt-body .ceil-chart'), comp = e => getComputedStyle(e), probe = document.createElement('i');
+      probe.style.color = 'var(--k-rec-t)'; svg.closest('.tp').appendChild(probe); const kt = comp(probe).color; probe.remove(); const dots = [...svg.querySelectorAll('circle')];
+      return { kt, dots: dots.filter(e => !e.classList.contains('is-now')).map(e => comp(e).fill), now: dots.filter(e => e.classList.contains('is-now')).map(e => [comp(e).fill, comp(e).stroke]), line: comp(svg.querySelector('polyline')).stroke, area: svg.querySelectorAll('.ceil-area').length,
+        axes: svg.querySelectorAll('.ceil-axis').length, clay: [...svg.children].some(e => ['rgb(255, 165, 82)', 'rgb(255, 184, 112)'].includes(comp(e).fill) || ['rgb(255, 165, 82)', 'rgb(255, 184, 112)'].includes(comp(e).stroke)),
+        cap: (document.querySelector('#wt-body .tp-cap') || {}).textContent }; });
+    t.check('Body weight chart: in the card\'s window, the 7-day average line and the fill under it in the recovery colour, a dot per reading, the newest ringed, no axes, no clay, and its legend',
+      chart.dots.length === 4 && chart.dots.every(d => d === chart.kt) && chart.line === chart.kt && chart.area === 1 && chart.now.length === 1 && chart.now[0][0] === 'rgb(255, 255, 255)' && chart.axes === 0 && !chart.clay && chart.cap === 'The line is your 7-day average. Each dot is a weigh-in.', JSON.stringify(chart));
     const rows = await p.evaluate(() => [...document.querySelectorAll('#wt-body .wt-row')].map(r => [r.querySelector('.wt-row-d').textContent, r.querySelector('b').textContent, Math.round(r.getBoundingClientRect().height), getComputedStyle(r).borderTopWidth, r.querySelector('.wt-del').getAttribute('aria-label')]));
     t.check('Body weight: "Every reading" is a green section title and the readings are paper rows, newest first, each with a ✕', (await p.evaluate(() => document.querySelector('#wt-body .prog-sec').textContent)) === 'Every reading' && rows.length === 5 && rows.map(r => r[1]).join() === '79.6 kg,80 kg,80.2 kg,80.6 kg,81.4 kg' && rows.every(r => r[2] >= 64 && r[4] === 'Delete this reading') && rows[0][3] === '0px' && rows[1][3] === '1px', JSON.stringify(rows));
     const del = await p.evaluate(() => { const d = document.querySelector('#wt-body .wt-clear'), c = getComputedStyle(d); return { text: d.textContent, color: c.color, bg: c.backgroundColor, border: c.borderTopWidth, h: Math.round(d.getBoundingClientRect().height), last: document.querySelector('#wt-body').lastElementChild === d, onclick: d.getAttribute('onclick') }; });
@@ -448,8 +446,8 @@ const COVER = `(() => {
     // the range chips: ONE pill style, their own class, the selected one green filled
     const chips = () => p.evaluate(() => [...document.querySelectorAll('#wt-body .wt-chips button')].map(b => { const c = getComputedStyle(b), r = b.getBoundingClientRect(); return { text: b.textContent, cls: b.className, pressed: b.getAttribute('aria-pressed'), bg: c.backgroundColor, color: c.color, radius: c.borderTopLeftRadius, pad: c.padding, h: Math.round(r.height), w: Math.round(r.width) }; }));
     let ch = await chips();
-    t.check('Range chips: 7 days · 1 month · 3 months, the selected one (1 month) green filled with white text, the others white pills; their own class, none called chip',
-      ch.map(c => c.text).join() === '7 days,1 month,3 months' && ch.map(c => c.pressed).join() === 'false,true,false' && ch[1].bg === GREEN && ch[1].color === 'rgb(255, 255, 255)' && ch[0].bg === 'rgb(255, 255, 255)' && ch[2].bg === 'rgb(255, 255, 255)' && ch.every(c => c.radius === '999px' && c.h >= 44 && /(^| )wt-chip( |$)/.test(c.cls) && !/(^| )chip( |$)/.test(c.cls)), JSON.stringify(ch));
+    t.check('Range chips: 7 days · 1 month · 3 months as one white pill in the window, the selected one (3 months, the tool pages) black with white text, the others clear; their own class, none called chip',
+      ch.map(c => c.text).join() === '7 days,1 month,3 months' && ch.map(c => c.pressed).join() === 'false,false,true' && ch[2].bg === GREEN && ch[2].color === 'rgb(255, 255, 255)' && ch[0].bg === 'rgba(0, 0, 0, 0)' && ch[1].bg === 'rgba(0, 0, 0, 0)' && ch.every(c => c.radius === '999px' && c.h >= 44 && /(^| )wt-chip( |$)/.test(c.cls) && !/(^| )chip( |$)/.test(c.cls)), JSON.stringify(ch));
     t.check('Range chips: three equal pills', Math.max(...ch.map(c => c.w)) - Math.min(...ch.map(c => c.w)) <= 1, JSON.stringify(ch.map(c => c.w)));
     // D6: another global .chip rule must not touch them (the app has two, and the second used to restyle these by accident)
     const before = ch.map(c => [c.pad, c.radius, c.bg, c.h].join('|'));
@@ -458,14 +456,14 @@ const COVER = `(() => {
     t.check('Range chips (D6): a .chip rule anywhere changes none of their padding, corners, fill or height', JSON.stringify(hostile) === JSON.stringify(before), JSON.stringify([before, hostile]));
     await p.click('.wt-chips button:has-text("7 days")'); await settle(p);
     ch = await chips();
-    const c7 = await p.evaluate(COVER);
-    t.check('Range chips: 7 days switches the selection (aria-pressed and the green fill), the range becomes 7 and the cover follows',
-      ch.map(c => c.pressed).join() === 'true,false,false' && ch[0].bg === GREEN && ch[1].bg === 'rgb(255, 255, 255)' && (await p.evaluate(() => _wtRange)) === 7 && c7.cells.length === 3 && c7.line && /over this range/.test(c7.line), JSON.stringify([ch.map(c => c.pressed), c7.line]));
+    const c7 = await p.evaluate(CARD);
+    t.check('Range chips: 7 days switches the selection (aria-pressed and the black fill), the range becomes 7 and the trend follows, named',
+      ch.map(c => c.pressed).join() === 'true,false,false' && ch[0].bg === GREEN && ch[1].bg === 'rgba(0, 0, 0, 0)' && (await p.evaluate(() => _wtRange)) === 7 && /( in 7 days|as 7 days ago)$/.test(c7.trend || ''), JSON.stringify([ch.map(c => c.pressed), c7.trend]));
     await p.click('.wt-chips button:has-text("3 months")'); await settle(p);
     ch = await chips();
-    const c90 = await p.evaluate(COVER);
+    const c90 = await p.evaluate(CARD);
     const all90 = await p.evaluate(() => { const s = bodyWeightSeries(), d = wtChange(s).delta; return d; });
-    t.check('Range chips: 3 months takes every reading (the change is the page\'s own average-against-average over all five)', ch.map(c => c.pressed).join() === 'false,false,true' && c90.cells[1][0] === `${all90 > 0 ? '+' : all90 < 0 ? '−' : ''}${Math.abs(all90)} kg` && c90.cells[2][0] === '5', JSON.stringify([ch.map(c => c.pressed), c90.cells]));
+    t.check('Range chips: 3 months takes every reading (the change is the page\'s own average-against-average over all five)', ch.map(c => c.pressed).join() === 'false,false,true' && c90.trend === (all90 === 0 ? 'Same average as 3 months ago' : `Average ${all90 > 0 ? 'up' : 'down'} ${Math.abs(all90)} kg in 3 months`) && c90.sum === '5 readings', JSON.stringify([ch.map(c => c.pressed), c90.trend]));
     await p.click('.wt-chips button:has-text("1 month")'); await settle(p);
 
     // Weigh in: the same write as before, one reading a day, and Progress's row follows
@@ -476,7 +474,7 @@ const COVER = `(() => {
     const w1 = await read(p, '_hab_wt');
     t.check('Weigh in writes <id>_hab_wt[today] = {kg: 78.5, t} and leaves every other day exactly as it was',
       JSON.stringify(Object.keys(w1[today]).sort()) === JSON.stringify(['kg', 't']) && w1[today].kg === 78.5 && typeof w1[today].t === 'number' && Math.abs(w1[today].t - Date.now()) < 20000 && Object.keys(w0).every(k => JSON.stringify(w0[k]) === JSON.stringify(w1[k])) && Object.keys(w1).length === Object.keys(w0).length + 1, JSON.stringify(w1[today]));
-    t.check('...the screen shows it first, and the cover\'s last weight is 78.5 kg', (await p.evaluate(COVER)).cells[0][0] === '78.5 kg' && (await pageText(p, '#wt-body .wt-row')).startsWith((await p.evaluate(() => fmtCeilDate(ceilingToday())))));
+    t.check('...the screen shows it first, and the card\'s last weight is 78.5 kg', (await p.evaluate(CARD)).num === '78.5kg' && (await pageText(p, '#wt-body .wt-row')).startsWith((await p.evaluate(() => fmtCeilDate(ceilingToday())))));
     await p.fill('#wt-input', '78.9'); await p.click('.wt-save'); await settle(p);
     const w2 = await read(p, '_hab_wt');
     t.check('One reading a day: weighing in again the same day replaces it (78.9), it does not add a second', w2[today].kg === 78.9 && Object.keys(w2).length === Object.keys(w1).length && (await p.evaluate(() => document.querySelectorAll('#wt-body .wt-row').length)) === 6, JSON.stringify(w2[today]));
@@ -516,16 +514,16 @@ const COVER = `(() => {
     const { ctx, p } = await H.openProgram(browser, { seed: {} });
     await p.evaluate("goTo('weight')"); await settle(p);
     const e = await p.evaluate(() => ({ cover: [document.querySelector('#screen-weight .ceil-board').hidden, document.querySelector('#screen-weight .ceil-line').hidden], order: [...document.querySelectorAll('#wt-body > *')].map(x => x.className.split(' ')[0]),
-      intro: document.querySelector('#wt-body .ceil-intro').textContent.replace(/\s+/g, ' ').trim(), nothing: document.querySelector('#wt-body .ceil-empty strong').textContent, input: !!document.getElementById('wt-input'), save: document.querySelector('.wt-save').textContent,
-      note: document.querySelector('#wt-body .ceil-empty p + p').textContent.replace(/\s+/g, ' ').trim(), chips: document.querySelectorAll('#wt-body .wt-chip').length }));
-    t.check('Body weight empty: no scoreboard, the sentence, the box and Weigh in, then "Nothing logged yet." and its line, all on the paper',
-      e.cover[0] && e.cover[1] && e.order.join(' ') === 'ceil-intro wt-entry ceil-empty' && /^Your weight over time\. Weigh yourself at the same time of day, ideally first thing, and the line means something\.$/.test(e.intro) && e.nothing === 'Nothing logged yet.' && e.input && e.save === 'Weigh in'
+      intro: document.querySelector('#wt-body .ceil-note').textContent.replace(/\s+/g, ' ').trim(), nothing: document.querySelector('#wt-body .tw-empty strong').textContent, input: !!document.getElementById('wt-input'), save: document.querySelector('.wt-save').textContent,
+      note: document.querySelector('#wt-body .tw-empty > span').textContent.replace(/\s+/g, ' ').trim(), chips: document.querySelectorAll('#wt-body .wt-chip').length, title: (document.querySelector('#wt-body h1.tp-t') || {}).textContent }));
+    t.check('Body weight empty: the card with "Nothing logged yet." and its line in the window, then the box and Weigh in, then the sentence; no scoreboard, no chips',
+      e.cover[0] && e.cover[1] && e.title === 'Body weight' && e.order.join(' ') === 'tw wt-entry ceil-note' && /^Your weight over time\. Weigh yourself at the same time of day, ideally first thing, and the line means something\.$/.test(e.intro) && e.nothing === 'Nothing logged yet.' && e.input && e.save === 'Weigh in'
         && /^One reading is just a number\. A few over a few weeks is the trend, and the trend is the part worth having\.$/.test(e.note) && e.chips === 0, JSON.stringify(e));
     await shot(p, 'weight-empty');
     // the first weigh-in from the empty screen
     await p.fill('#wt-input', '82.3'); await p.click('.wt-save'); await settle(p);
     const w = await read(p, '_hab_wt');
-    t.check('The first weigh-in from the empty screen writes {kg: 82.3, t} for today and shows the cover with a single reading', JSON.stringify(Object.keys(w)) === JSON.stringify([ymd(new Date())]) && w[ymd(new Date())].kg === 82.3 && (await p.evaluate(COVER)).cells.map(c => c[0]).join() === '82.3 kg,—,1' && (await p.evaluate(COVER)).line === null, JSON.stringify(await p.evaluate(COVER)));
+    t.check('The first weigh-in from the empty screen writes {kg: 82.3, t} for today and shows the card with a single reading', JSON.stringify(Object.keys(w)) === JSON.stringify([ymd(new Date())]) && w[ymd(new Date())].kg === 82.3 && (await p.evaluate(CARD)).num === '82.3kg' && (await p.evaluate(CARD)).sum === '1 reading' && (await p.evaluate(CARD)).trend === 'First reading', JSON.stringify(await p.evaluate(CARD)));
     await ctx.close();
   }
 
@@ -534,12 +532,12 @@ const COVER = `(() => {
     const { ctx, p } = await H.openProgram(browser, { seed: NUM });
     await p.evaluate("goTo('plan')"); await settle(p);
     await p.click('#ceiling-row-wrap .tw'); await settle(p);
-    await p.click('#ceil-body .ceil-lift'); await settle(p);
+    await p.click('#ceil-body .tp-md'); await settle(p);
     t.check('Records → a lift: its History opens over the list', await p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible') && (document.querySelector('.screen.active') || {}).id === 'screen-ceiling'));
     await p.click('#hs-rec'); await settle(p);
     t.check('...and Open in Personal Records: the lift\'s page', (await p.evaluate(() => document.getElementById('ceil-title').textContent)) === 'Barbell Back Squat');
     await p.click('#screen-ceiling .nav-back'); await settle(p);
-    t.check('← from a lift goes to the list (and the list\'s cover is back, with its scoreboard)', (await p.evaluate(COVER)).title === 'Personal records' && (await p.evaluate(COVER)).cells.length === 3 && (await active(p)) === 'screen-ceiling');
+    t.check('← from a lift goes to the list (and the list\'s card is back, with its wall)', (await p.evaluate(CARD)).title === 'Personal records' && (await p.evaluate(CARD)).wall.length === 2 && (await active(p)) === 'screen-ceiling');
     await p.click('#screen-ceiling .nav-back'); await settle(p);
     t.check('← from the list goes to Progress', (await active(p)) === 'screen-plan');
     await p.evaluate("goTo('ceiling')"); await settle(p);
@@ -589,11 +587,13 @@ const COVER = `(() => {
   {
     const { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, dark: true, seed: Object.assign({ _ceil_best: { lift: 'Barbell Back Squat', kg: 104, prev: 98, d: day(2), t: Date.now() - 2 * DAY, i: 0 } }, NUM) });
     await p.evaluate("renderCeilingLift('Barbell Back Squat')"); await settle(p);
-    const d = await p.evaluate(() => { const svg = document.querySelector('#ceil-body .ceil-chart'), cs = e => getComputedStyle(e); return { dots: [...svg.querySelectorAll('circle')].map(e => cs(e).fill), sec: cs(document.querySelector('#ceil-body .prog-sec')).color, bg: cs(document.body).backgroundColor, cover: cs(document.querySelector('#screen-ceiling .ceil-head')).backgroundImage.slice(0, 16) }; });
-    t.check('dark (stage 4): the chart dots keep the strength colour, the section title is the dark grey, on the dark paper', d.dots.every(x => x === STR) && d.sec === 'rgb(169, 173, 184)' && d.bg === 'rgb(15, 16, 21)', JSON.stringify(d));
+    const d = await p.evaluate(() => { const svg = document.querySelector('#ceil-body .ceil-chart'), cs = e => getComputedStyle(e), probe = document.createElement('i');
+      probe.style.color = 'var(--k-str-t)'; svg.closest('.tp').appendChild(probe); const kt = cs(probe).color; probe.remove();
+      return { kt, dots: [...svg.querySelectorAll('circle:not(.is-now)')].map(e => cs(e).fill), sec: cs(document.querySelector('#ceil-body .prog-sec')).color, bg: cs(document.body).backgroundColor }; });
+    t.check('dark: the chart dots keep the strength text colour (its dark shade), the section title is the dark grey, on the dark paper', d.dots.length === 2 && d.dots.every(x => x === d.kt) && d.kt !== 'rgb(75, 75, 235)' && d.sec === 'rgb(169, 173, 184)' && d.bg === 'rgb(15, 16, 21)', JSON.stringify(d));
     await p.evaluate("goTo('weight')"); await settle(p);
     const chips = await p.evaluate(() => [...document.querySelectorAll('#wt-body .wt-chip')].map(b => [b.getAttribute('aria-pressed'), getComputedStyle(b).backgroundColor]));
-    t.check('dark: the selected range chip is the dark mode\'s selected green (--mark), the others the dark row', chips[1][0] === 'true' && chips[1][1] === 'rgb(241, 242, 245)' && chips[0][1] === 'rgb(26, 27, 34)', JSON.stringify(chips));
+    t.check('dark: the selected range chip (3 months) is the dark mode\'s main action (light on dark), the others clear on the dark row', chips[2][0] === 'true' && chips[2][1] === 'rgb(241, 242, 245)' && chips[0][1] === 'rgba(0, 0, 0, 0)', JSON.stringify(chips));
     await ctx.close();
   }
 
