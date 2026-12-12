@@ -197,7 +197,7 @@ dashboard do not change.
   (`aa_guided` on this phone, read by `beginSession()`, replaces the Guided button before the session) and **Something wrong?** (the old cover row, same behaviour, `somethingWrongHTML()`);
   a moment's note (`notes.cards[].when`, `paintDayNote()`); each block a **tray** (`blockGroupHTML()`, `.dv-grp`, Amir 2026-12-12, option B of the grouping board): its header (name in the kind's
   text shade, count, the block's rest) and its cards on a wash of its kind's colour (`--k-<kind>-tint`), the warm-up a block like any other on
-  `--sand` (`.dv-grp.is-warm`, its cards white and unnumbered, its circuits open, `openWarmCircuits()`; it was one folded card, `.dv-warm`,
+  `--sand` (`.dv-grp.is-warm`, its cards white and unnumbered, a circuit shut until tapped like any card; it was one folded card, `.dv-warm`,
   until 2026-12-12); one white card per exercise: the number in a ring that fills set by set (`--p`, `ringFill()`, `paintDoneLines()`) and becomes a tick, one grey line, a black ⓘ only on a Because
   (the plain ⓘ shows once the card is open), no chevron. The session flow (slim bar, rest, finish card, Guided) is stage 3b and keeps its stage-1 look.
 

@@ -28921,7 +28921,6 @@ async function openWorkout(file) {
     body.insertAdjacentHTML('beforeend', wsFinishHTML(wk, look));
     initSetOrRPE('#ws-body');
     wsRestore();
-    openWarmCircuits(body);   // the warm-up's circuits open, its ticked ones stay shut
     renderLibraryDone();
     renderTimer('ws');
     updateProgress('ws');
@@ -28968,7 +28967,6 @@ async function openWorkout(file) {
     });
   });
 
-  openWarmCircuits(body);
   renderLibraryDone();
   window.scrollTo(0, 0);
 }
@@ -30550,17 +30548,12 @@ function beginSession(day) {
   if (!guidedPref() || !dayHasStandard(day)) openWarmAtStart(day);   // the list starts at the warm-up (Train mode walks it itself)
   if (ask) openCheckinSheet(day);
 }
-// The warm-up's circuits show their movements at once (Amir, 2026-12-12: "it doesnt show any of the activation exercises"): a warm-up circuit
-// would otherwise be a folded card, "Lower Primer · Twice", the movements one more tap away. Opened without motion, on the page as it is drawn:
-// after restoreState() for the training days, after its ticks for a Library workout. A ticked one stays shut.
-function openWarmCircuits(root) {
-  if (root) root.querySelectorAll('.dv-grp.is-warm .checklist-item.round-group.collapsed:not(.checked)').forEach(c => setFolded(c, true));
-}
-// Start on the list brings the warm-up's tray into view while anything in it is unticked: the session starts there (2026-12-12).
+// Start on the list brings the warm-up's tray into view while anything in it is unticked: the session starts there (2026-12-12). It opens
+// nothing: a warm-up circuit is a card like any other, shut until it is tapped (Amir, 2026-12-12: "its a card like other cards, its a circuit
+// style movements"; it opened by itself from that morning, when the warm-up was one folded card, until the evening).
 function openWarmAtStart(day) {
   const sec = document.querySelector(day === 'ws' ? '#ws-body .dv-grp.is-warm' : '#day' + day + ' .dv-grp.is-warm');
   if (!sec || !sec.querySelector('.checklist-item:not(.checked)')) return;
-  openWarmCircuits(sec);
   setTimeout(() => sec.scrollIntoView({ behavior: prefersNoMotion() ? 'auto' : 'smooth', block: 'start' }), 60);
 }
 // A MOMENT'S NOTE from Amir (SCHEMA.md → notes.cards[].when): one small black bubble under the Start row, his initials, the card's title and
@@ -31809,7 +31802,6 @@ function restoreState() {
   // Per-set table (or single RPE for circuits) + per-exercise note + day wrapup.
   // initWeightLogs is no longer called — the per-set log replaces it.
   initSetOrRPE();
-  openWarmCircuits(document.getElementById('day-panels'));   // the warm-up's circuits open, its ticked ones stay shut
   initNotes();
   initDayWrapup();
   initTimers();

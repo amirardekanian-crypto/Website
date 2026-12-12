@@ -818,8 +818,12 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
       await p.evaluate(() => beginSession('1')); await H.settle(p);
       await p.evaluate(() => { if (document.querySelector('#hist-overlay.visible')) closeHistorySheet(); }); await H.settle(p);
       const a1 = await p.evaluate(() => { const w = document.querySelector('#day1 .dv-grp.is-warm'), c = w && w.querySelector('.round-group');
-        return { open: !!w && w.getBoundingClientRect().height > 0, circOpen: !!c && !c.classList.contains('collapsed'), moves: c ? [...c.querySelectorAll('.round-row')].filter(r => r.getBoundingClientRect().height > 0).length : 0 }; });
-      t.check('walk a: Start on the list: the warm-up is its own tray, its circuit open with its three movements showing', a1.open && a1.circOpen && a1.moves === 3, JSON.stringify(a1));
+        return { open: !!w && w.getBoundingClientRect().height > 0, shut: !!c && c.classList.contains('collapsed') }; });
+      t.check('walk a: Start on the list: the warm-up is its own tray, its circuit a shut card like any other (2026-12-12)', a1.open && a1.shut, JSON.stringify(a1));
+      await p.locator('#day-view .checklist-item', { hasText: 'Lower Primer' }).first().locator('.item-main').click(); await H.settle(p);
+      const a1b = await p.evaluate(() => { const c = document.querySelector('#day1 .dv-grp.is-warm .round-group');
+        return { open: !c.classList.contains('collapsed'), moves: [...c.querySelectorAll('.round-row')].filter(r => r.getBoundingClientRect().height > 0).length }; });
+      t.check('walk a: a tap opens it, its three movements showing', a1b.open && a1b.moves === 3, JSON.stringify(a1b));
       await p.locator('#day-view .checklist-item', { hasText: 'Lower Primer' }).first().locator('.round-tick').nth(0).click(); await H.settle(p);
       const a2 = await p.evaluate(() => { const t = document.getElementById('aaToast'); return t && !t.hidden ? t.innerText.replace(/\s+/g, ' ') : ''; });
       t.check('walk a: round 1 ticked says Round 2 next and offers Start rest', /Round 1 done\. Round 2 next\./.test(a2) && /Start rest/.test(a2), a2);
