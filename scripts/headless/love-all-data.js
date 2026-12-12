@@ -3,7 +3,7 @@
 //   B14  the grey LAST under a set reads the server's history: a new phone with no set log still shows last time, in the measure last time used.
 //   B19  History's "low day" tag follows the level the day was trained at (the check-in's plan as filed), not the raw score.
 //   B21  the demo's Progress never says "Nothing here yet" (a real first-timer's still does).
-//   B31  Progress's cycle cover gives its dates day first ("13 Oct – 16 Nov"), and so does the finished line.
+//   B31  dates are day first: since Your plan was redrawn (2026-12-11) the one date it shows is the cycle's end, "ended 16 Nov".
 // Serve the repo first (python -m http.server <port>; BASE=http://127.0.0.1:<port>; PLAYWRIGHT and CHROMIUM, see lib.js), then:
 //   node scripts/headless/love-all-data.js
 'use strict';
@@ -18,19 +18,19 @@ const WT = { [day(33)]: { kg: 81.4, t: 1 }, [day(18)]: { kg: 80.6, t: 2 }, [day(
 // ═════════ B10: one change, on the row and on the page ═════════
 async function b10(browser) {
   const { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, tz: 'UTC', prog: H.fixture(), seed: { _hab_wt: WT } });
+  // Since 2026-12-11 Body weight is a card on Results (Your tools), and since the tool pages (2026-12-12) the card and its page say ONE sentence,
+  // wtTrendText(): "Average down 1.6 kg in 3 months". It was a Progress row ("71.4 kg · up 0.7 kg on your average") and the page's scoreboard.
   await p.evaluate(() => goTo('plan'));
-  await p.waitForTimeout(600);
-  const row = await p.evaluate(() => (document.querySelector('#weight-row-wrap .pg-row') || {}).innerText || '');
+  await H.until(p, () => !!document.querySelector('#weight-row-wrap .tw .tw-t'), 4000);
+  const card = await p.evaluate(() => document.querySelector('#weight-row-wrap .tw .tw-t').textContent.trim());
   await p.evaluate(() => goWeight());
-  await p.waitForTimeout(600);
-  const page = await p.evaluate(() => (document.querySelector('#wt-board') || {}).innerText || '');
-  const num = s => { const m = s.match(/[0-9]+\.[0-9]/g) || []; return m; };
-  const rowDelta = (row.match(/(?:up|down)\s*([0-9.]+) kg/) || [])[1];   // stage 4: "71.4 kg · up 0.7 kg on your average"
-  const pageDelta = (page.match(/[+−]\s*([0-9.]+)/) || [])[1];
-  t.check('B10: the row shows a change in kg', !!rowDelta, row);
-  t.check('B10: the row and the Body Weight screen show the same change', !!rowDelta && rowDelta === pageDelta, JSON.stringify([rowDelta, pageDelta, page]));
-  t.check('B10: the row names no single date ("since 17 Sep")', !/since/i.test(row) && !/\b\d{1,2}\s+[A-Z][a-z]{2}\b/.test(row.split('\n').slice(1).join(' ')), row);
-  t.check('B10: the row says it is the average', /average/i.test(row), row);
+  await H.until(p, () => !!document.querySelector('#wt-body .tp-tr'), 4000);
+  const page = await p.evaluate(() => document.querySelector('#wt-body .tp-tr').textContent.trim());
+  const delta = s => (s.match(/(?:up|down) ([0-9.]+) kg/) || [])[1];
+  t.check('B10: the card on Results shows a change in kg', !!delta(card), card);
+  t.check('B10: the card and the Body Weight page say the same sentence, so the same change', !!card && card === page, JSON.stringify([card, page]));
+  t.check('B10: the change names its range ("in 3 months"), never a single date, while the range holds readings', / in 3 months$/.test(card) && !/since/i.test(card) && !/\b\d{1,2}\s+[A-Z][a-z]{2}\b/.test(card), card);
+  t.check('B10: the card says it is the average', /average/i.test(card), card);
   t.check('B10: no page errors', p.errs.length === 0, p.errs.join(' | '));
   await ctx.close();
 }
@@ -130,11 +130,12 @@ async function b31(browser) {
   cur.startDate = '2026-10-13'; cur.endDate = '2026-11-16';
   P.cycles[0].startDate = '2026-09-08'; P.cycles[0].endDate = '2026-10-12';   // stage 4: dates sit on the finished stop's foot, "Done 12 Oct"
   let { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, tz: 'UTC', prog: P });
-  await p.evaluate(() => goTo('plan'));
-  await p.waitForTimeout(500);
-  let d = await p.evaluate(() => { const e = document.querySelector('#road-wrap .rd-card.is-done .rd-ft small'); return e ? e.textContent.trim() : null; });
-  t.check('B31: the finished stop reads Done 12 Oct', d && /^Done 12 Oct/.test(d), d);
-  t.check('B31: it is not month first', d && !/Oct 12/.test(d), d);
+  await p.evaluate(() => goTo('plan')); await H.settle(p);
+  await p.evaluate(() => { const sw = [...document.querySelectorAll('#screen-plan button')].find(x => x.textContent.trim() === 'Your plan'); if (sw) sw.click(); }); await H.settle(p);
+  // a finished stop carries no dates since Your plan was redrawn (2026-12-11); the cycle's end is the date left, on its card
+  let d = await p.evaluate(() => { const tw = document.createTreeWalker(document.getElementById('screen-plan'), NodeFilter.SHOW_TEXT); for (let n; (n = tw.nextNode());) { const s = n.textContent.trim(); if (/^ended /.test(s)) return s; } return null; });
+  t.check('B31: the cycle\'s end reads day first, "ended 16 Nov"', d === 'ended 16 Nov', d);
+  t.check('B31: it is not month first', !!d && !/Nov 16/.test(d), d);
   t.check('B31: no page errors', p.errs.length === 0, p.errs.join(' | '));
   await ctx.close();
 }

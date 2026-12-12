@@ -1,8 +1,10 @@
 // Love All round 2 (2026-10-24): layers, sheets and Back, checked the way the athlete meets them.
-//   B6   an award moment that lands while a sheet is open draws ABOVE it, Back closes it first, and it is marked seen only once it is on screen and on top.
+//   B6   an award moment that lands while a sheet is open draws ABOVE it and is marked seen only once it is on screen and on top. A mark's moment is a
+//        slim bar since 2026-12 and takes no Back of its own, so Back reaches the sheet under it (topLayer()); the bar closes by its own tap.
 //   B7   an inline video stops when its card folds, when its sheet closes and when the athlete goes to another screen.
-//   B22  New from Amir and the habit card's › open their pages; ← and the phone's Back return to Home.
-//   B23  a lift opened from the trend card or from an exercise's History: ← and Back return there, not to the Records list first.
+//   B22  New from Amir and Home's Your day › open their pages; ← and the phone's Back return to Home.
+//   B23  a lift opened from Getting stronger (via its History) or from an exercise's History: ← and Back return there, not to the Records list first;
+//        from the Records wall a medal's lift goes back to the wall.
 //   B27  Reminders has a Back to the account sheet and its row shows its value (stage 8: no bell).
 //   B28  a crew reply typed and dismissed comes back, per post, and goes when it is sent.
 // Serve the repo first (python -m http.server <port>; BASE=http://127.0.0.1:<port>; PLAYWRIGHT and CHROMIUM, see lib.js), then:
@@ -32,8 +34,8 @@ async function b6(browser) {
   const m1 = full(3, 'milestone');
   const { ctx, p } = await career(browser, { profile: C.rwProfile(10000, { moments: [m1], owned: { 'badge:held_weeks:3': C.at(0) } }) });
   await p.waitForSelector('.hl-moment', { timeout: 6000 }).catch(() => {});
-  await p.click('.hl-m-skip');
-  await p.waitForTimeout(400);
+  await p.evaluate(() => closeMoment());   // a mark's moment is a slim bar since 2026-12 (no Not now): close it as a tap on it does
+  await H.until(p, () => !document.querySelector('.hl-moment'), 3000);
   // The athlete reads and has a sheet open when the next answer brings an award.
   await p.evaluate(id => localStorage.removeItem(id + '_rw_seen'), ID);
   await p.evaluate(() => openAccount());
@@ -44,7 +46,8 @@ async function b6(browser) {
   const z = await p.evaluate(() => {
     const m = document.querySelector('.hl-moment'), s = document.getElementById('hist-overlay');
     if (!m) return null;
-    const hit = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+    const bar = m.querySelector('.hl-m-bar') || m, r = bar.getBoundingClientRect();   // the bar, or the full moment for a tenth level
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     return { m: +getComputedStyle(m).zIndex, s: +getComputedStyle(s).zIndex, onTop: !!(hit && hit.closest('.hl-moment')), sheet: s.classList.contains('visible') };
   });
   t.check('B6: the moment opened over an open sheet', !!z && z.sheet, JSON.stringify(z));
@@ -52,10 +55,10 @@ async function b6(browser) {
   const seen0 = await p.evaluate(id => localStorage.getItem(id + '_rw_seen'), ID);
   t.check('B6: it is marked seen because it was on screen and on top', /held_weeks:3/.test(String(seen0)), String(seen0));
   await back(p);
-  const after = await p.evaluate(() => ({ moment: !!document.querySelector('.hl-moment'), sheet: document.getElementById('hist-overlay').classList.contains('visible') }));
-  t.check('B6: the first Back closes the moment and leaves the sheet', !after.moment && after.sheet, JSON.stringify(after));
-  await back(p);
-  t.check('B6: the second Back closes the sheet', await p.evaluate(() => !document.getElementById('hist-overlay').classList.contains('visible')));
+  const after = await p.evaluate(() => ({ moment: !!document.querySelector('.hl-moment.is-bar'), sheet: document.getElementById('hist-overlay').classList.contains('visible') }));
+  t.check('B6: the bar takes no Back of its own: Back closes the sheet under it and the bar stays', after.moment && !after.sheet, JSON.stringify(after));
+  await p.evaluate(() => closeMoment()); await H.until(p, () => !document.querySelector('.hl-moment'), 3000);
+  t.check('B6: the bar closes by its own tap, and the app is still the page', await p.evaluate(() => !document.querySelector('.hl-moment') && !!document.getElementById('hist-overlay')));
   t.check('B6: no page errors', p.errs.length === 0, p.errs.join(' | '));
   await ctx.close();
 }
@@ -121,12 +124,12 @@ async function b22(browser) {
   await back(q.p);
   t.check('B22: the phone Back from it goes to Home', (await active(q.p)) === 'screen-home', await active(q.p));
   const p2 = q.p;
-  const go = await p2.$('.today-go');
-  t.check('B22: Home has the habit card ›', !!go);
+  const go = await p2.$('.hm-hgo');   // Home's Your day › heading (the habit card's › went with the redesign)
+  t.check('B22: Home has Your day ›', !!go && /Your day/.test(await go.textContent()));
   if (go) {
     await go.click();
     await p2.waitForTimeout(600);
-    t.check('B22: the habit card › opens the habits page', (await active(p2)) === 'screen-habits', await active(p2));
+    t.check('B22: Your day › opens the habits page', (await active(p2)) === 'screen-habits', await active(p2));
     await p2.click('#screen-habits .nav-back');
     await p2.waitForTimeout(500);
     t.check('B22: its ← goes back to Home', (await active(p2)) === 'screen-home', await active(p2));
@@ -144,25 +147,27 @@ async function b23(browser) {
   const HIST = H.HISTORY.concat([[9, '65'], [16, '60']].map(([n, w]) => ({ completed_on: H.past(n), day: '1', readiness: 4, log: [
     { ex: 'Barbell Back Squat', block: 'Strength', reps: 6, note: '', sets: [{ w, n: 6, r: '7', d: true }, { w, n: 6, r: '8', d: true }] }] })));
   const { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, prog: H.fixture(), hist: HIST, seed: Object.assign({ _1rm: LIFTS }, HAB) });
-  // the trend card on Progress
-  await p.evaluate(() => goTo('plan')); await p.waitForTimeout(500);
-  const tc = await p.$('#screen-plan .tr-card');
-  t.check('B23: Progress has the trend card', !!tc);
-  if (tc) {
-    await tc.click(); await p.waitForTimeout(500);
-    t.check('B23: the trend card opens the lift', (await active(p)) === 'screen-ceiling' && /Squat/.test(await p.textContent('#ceil-title')), await p.textContent('#ceil-title'));
-    await p.click('#screen-ceiling .nav-back'); await p.waitForTimeout(500);
+  // Getting stronger on Progress (its rows replaced the trend card on 2026-12-11): a row opens the lift's History, and Open in Personal Records its page
+  const viaRow = async () => { await p.click('#screen-plan .lm-row'); await H.until(p, () => !!document.querySelector('#hs-rec'), 3000); await p.click('#hs-rec'); await H.settle(p); };
+  await p.evaluate(() => goTo('plan')); await H.settle(p);
+  const row = await p.$('#screen-plan .lm-row');
+  t.check('B23: Progress has a Getting stronger row', !!row);
+  if (row) {
+    await viaRow();
+    t.check('B23: the row, then Open in Personal Records, opens the lift', (await active(p)) === 'screen-ceiling' && /Squat/.test(await p.textContent('#ceil-title')), await p.textContent('#ceil-title'));
+    await p.click('#screen-ceiling .nav-back'); await H.settle(p);
     t.check('B23: ← goes back to Progress, not the Records list', (await active(p)) === 'screen-plan', await active(p));
-    await p.click('#screen-plan .tr-card'); await p.waitForTimeout(500);
+    await viaRow();
     await back(p);
     t.check('B23: the phone Back goes to Progress too', (await active(p)) === 'screen-plan', await active(p));
   }
-  // the Records list: row, then ← to the list, then ← to Progress
-  await p.evaluate(() => goTo('ceiling')); await p.waitForTimeout(500);
-  await p.evaluate(() => document.querySelector('#ceil-body .ceil-lift').click()); await p.waitForTimeout(500);
-  t.check('B23: from the Records list a lift opens', await p.evaluate(() => !!_ceilLift));
-  await p.click('#screen-ceiling .nav-back'); await p.waitForTimeout(400);
-  t.check('B23: from the list, ← still goes to the list', (await active(p)) === 'screen-ceiling' && await p.evaluate(() => !_ceilLift), await active(p));
+  // the Records wall (the tool pages, 2026-12-12): a medal opens the lift's History (it has sessions), Open in Personal Records its page, ← the wall
+  await p.evaluate(() => goTo('ceiling')); await H.settle(p);
+  await p.click('#ceil-body .tp-md'); await H.until(p, () => !!document.querySelector('#hs-rec'), 3000);
+  await p.click('#hs-rec'); await H.settle(p);
+  t.check('B23: from the Records wall a medal opens the lift', await p.evaluate(() => !!_ceilLift));
+  await p.click('#screen-ceiling .nav-back'); await H.settle(p);
+  t.check('B23: from the wall, ← goes back to the wall', (await active(p)) === 'screen-ceiling' && await p.evaluate(() => !_ceilLift), await active(p));
   // an exercise's History
   await p.evaluate(() => goTo('home')); await p.waitForTimeout(300);
   await p.evaluate(() => openDayView('1')); await p.waitForTimeout(400);

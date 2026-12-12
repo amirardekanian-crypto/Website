@@ -46,18 +46,19 @@ const text = (p, sel) => p.evaluate(s => document.querySelector(s).textContent.r
     const prog = await text(p, '.screen.active');
     t.check('1: Progress (the Records row, Getting stronger) never names the assisted lift', !/Assisted|Pull-Up/i.test(prog), prog.slice(0, 200));
     await p.evaluate("goTo('ceiling')"); await p.waitForTimeout(450);
-    const rec = await text(p, '#ceil-body'), cover = await text(p, '.screen.active .ceil-head');
+    const rec = await text(p, '#ceil-body'), cover = await text(p, '#ceil-body .tp .tp-hero');   // the best lift's big medal (the tool pages, 2026-12-12; the cover's scoreboard before)
     t.check('1: Records shows the Assisted lifts section with "Least help 50 kg × 8" and "▼ 20 kg less help since you started"',
       /Assisted lifts/.test(rec) && /Least help 50 kg × 8/.test(rec) && /▼ 20 kg less help since you started/.test(rec) && /less is better/.test(rec), rec.slice(0, 600));
-    t.check('1: the cover (best lift, × body weight) is the squat, never the assisted lift', !/Pull-Up/i.test(cover), cover);
+    t.check('1: the big medal (the best lift, × body weight) is the squat, never the assisted lift', /Barbell Back Squat/.test(cover) && !/Pull-Up/i.test(cover), cover);
     const door = await p.evaluate(`histDoorLine(histSeries(${JSON.stringify(AP)}))`);
     t.check('1: its History door line says "help down from 70 to 50 kg"', String(door).replace(/ /g, ' ') === '3 sessions · help down from 70 to 50 kg', door);
     // a tap on its row opens its History by name, in the words of help
-    await p.evaluate("document.querySelector('#ceil-body .ceil-lift .ceil-lift-n').textContent === 'Machine Assisted Pull-Up' ? document.querySelector('#ceil-body .ceil-lift').click() : [...document.querySelectorAll('#ceil-body .ceil-lift')].find(b => /Pull-Up/.test(b.textContent)).click()");
-    await p.waitForTimeout(400);
-    const hs = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); return { on: document.getElementById('hist-overlay').classList.contains('visible'), title: (m.querySelector('.readiness-title') || {}).textContent,
-      sum: ((m.querySelector('.hs-sum') || {}).textContent || ''), lbl: (m.querySelector('.hs-lbl') || {}).textContent, vals: [...m.querySelectorAll('.hs-val, .hs-end')].map(e => e.textContent).join(' '), link: !!m.querySelector('#hs-rec') }; });
-    t.check('1: the row opens History by name, with "Least help, kg", the help sentence and no Personal Records link', hs.on && hs.title === AP && hs.lbl === 'Least help, kg' && /^20 kg less help than on \d{1,2} [A-Z][a-z]{2}/.test(hs.sum) && hs.vals === '70 60 50' && !hs.link, JSON.stringify(hs));
+    await p.evaluate(() => [...document.querySelectorAll('#ceil-body .ceil-lift')].find(b => /Pull-Up/.test(b.textContent)).click());   // Assisted lifts keep their rows
+    await H.until(p, () => document.getElementById('hist-overlay').classList.contains('visible'), 3000); await H.settle(p);
+    // History is the exercise's page at its History tab since 2026-12-11 (one page for a lift); its help line is the door's (histDoorLine(), checked above)
+    const hs = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); return { on: document.getElementById('hist-overlay').classList.contains('visible'), name: (m.querySelector('.ex-name') || {}).textContent,
+      lbl: (m.querySelector('.hs-lbl') || {}).textContent, vals: [...m.querySelectorAll('.hs-val, .hs-end')].map(e => e.textContent).slice(0, 3).join(' '), lifted: /What you lifted/.test(m.textContent), link: !!m.querySelector('#hs-rec') }; });
+    t.check('1: the row opens its History by name, help first ("Least help, kg": 70, 60, 50) and no Personal Records link', hs.on && hs.name === AP && hs.lifted && hs.lbl === 'Least help, kg' && hs.vals === '70 60 50' && !hs.link, JSON.stringify(hs));
     t.check('7a: no page error (assisted)', p.errs.length === 0, p.errs.join(' | ')); errs.push(...p.errs);
   }
   // the empty-state Records page: only an assisted lift
@@ -104,8 +105,8 @@ const text = (p, sel) => p.evaluate(s => document.querySelector(s).textContent.r
     const dr = await p.evaluate(() => { const b = document.querySelector('#ceil-body .hs-actions .hs-link'); return b && { l: b.querySelector('.hrow-l').textContent, q: b.querySelector('.hrow-q').textContent, h: Math.round(b.getBoundingClientRect().height) }; });
     t.check('6: the lift page has the Your history door', !!dr && dr.l === 'Your history' && dr.q === 'Every session of this lift' && dr.h >= 44, JSON.stringify(dr));
     await p.evaluate("document.querySelector('#ceil-body .hs-actions .hs-link').click()"); await p.waitForTimeout(400);
-    const hs = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); return { on: document.getElementById('hist-overlay').classList.contains('visible'), title: (m.querySelector('.readiness-title') || {}).textContent, eye: (m.querySelector('.readiness-eyebrow') || {}).textContent, link: !!m.querySelector('#hs-rec') }; });
-    t.check('6: tapping it opens the History sheet with the lift\'s name (and no way back to a card)', hs.on && hs.title === 'Barbell Back Squat' && hs.eye === 'Your history' && hs.link === false, JSON.stringify(hs));
+    const hs = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); return { on: document.getElementById('hist-overlay').classList.contains('visible'), name: (m.querySelector('.ex-name') || {}).textContent, rows: m.querySelectorAll('.hs-row').length, text: m.innerText.replace(/\s+/g, ' ').slice(0, 240) }; });
+    t.check('6: tapping it opens the lift\'s History by name, its session listed (the exercise page at its History tab since 2026-12-11)', hs.on && hs.name === 'Barbell Back Squat' && hs.rows >= 1, JSON.stringify(hs));
     t.check('7d: no page error (ordinary session)', p.errs.length === 0, p.errs.join(' | '));
   }
 
