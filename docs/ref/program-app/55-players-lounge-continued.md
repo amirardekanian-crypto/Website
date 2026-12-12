@@ -164,3 +164,15 @@ Amir, from his iPhone, the day after the Lounge went live: *"The only thing is t
 - **Open call, settled: two doors, one sheet.** Profile's *What the crew sees of you* and the list's *Crew and the Bell* both opened the same sheet. Amir said *"78 is good"* on 2026-10-25: the sheet is **What the crew sees** and its one row is in the Profile group. The list's row is drawn only on a server without stage96 (`PROGRAM-APP.md` → *Home Crowd*).
 
 **Tests.** `lounge.js` section 31 (the cover at 390, 320, a short screen and dark; the guide and both privacy notices; the Profile group's four rows and what each opens, Your game's editor saved through `my_game_set` from the sheet, a field typed in the sheet, the page behind it, not in the crew, under 13, a server without stage96, no copy and no signal, a refused save, 320 px dark) and section 32 (the pictures into `--out`). `stub.js`'s note on `cheers.total` follows stage98.
+
+**The setup after the Welcome, and a week (2026-12-12, later again).** Amir: *"why dont you add all of these plus notification on the welcome screeen? it can be 3-4
+steps after welcome, what ever skipped can live for a week in the app to do"*. When something is left to set up (`setupSteps()`), the Welcome's black button is
+**Next** (it was Open Day N), and `setupShow()` walks the steps in the same sheet, one a screen, *Step 1 of N*, each with **Skip**: *Your weight and height*
+(`bodyBoxes()`, shared with the sheet: Save; a wrong number stays), *Join the crew?* (Join the crew / Keep it to me, quiet: `crewAnswer(..., { quiet: true })`, no
+toast and no phone ask), *Your photo* after a yes (Choose a photo opens Your photo with the Welcome hidden under it; `_setupResume` from `closeHistorySheet()`
+brings it back, on the next step when a face was saved, else on the same one), and the phone: *Reminders* with **Turn them on** (`pushTurnOnHere()` inside that
+click, dead for its first second, X-9), or on an iPhone in the browser *Add the app to your Home Screen* with **Show me how** (the install offer). A step done,
+or one that cannot apply, is not shown; no step is shown twice (skipped ones too). The last screen: *All set*, *You're ready.*, a line (*Your first session is
+waiting.*, or what was skipped *waits on Home, under Getting started, for a week*, or for an athlete Getting started does not show, *any time in the app*), **Open
+Day N** and **Look around first**. Look around first on the Welcome skips the setup. Getting started now lasts **7 days** (`FS_DAYS`, was 14). Farsi:
+`99-welcome-setup.json`. Checks: `entry-screens.js` (the walk, Save on today's date, a wrong weight, Skip to the end, Open Day), `lounge.js` section 22 (the 7 days).

@@ -850,7 +850,8 @@
 // v456: app files changed (2026-12-12): Getting started asks for weight and height, filled in from the intake form (Amir, 2026-12-12: "can we ask for their weight and height so we can use it for later?
 // v457: app files changed (2026-12-12): A language pick at the top of the Welcome (Amir, 2026-12-12: "when they come in, can they choose their language as well?", then "add a language pick to the welcome screen").
 // v458: app files changed (2026-12-12): The habits, played as a client and fixed (Amir, 2026-12-12: "as a client have a play with the habit tracker, and try adding and removing habits ...
-const CACHE = 'aap-v458';
+// v459: app files changed (2026-12-12): A short setup after the Welcome, and Getting started lasts a week (Amir, 2026-12-12: "why dont you add all of these plus notification on the welcome screeen?
+const CACHE = 'aap-v459';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -898,7 +899,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=21',
-  '/assets/js/i18n-fa.js?v=136',
+  '/assets/js/i18n-fa.js?v=137',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

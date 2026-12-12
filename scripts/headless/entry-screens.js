@@ -59,6 +59,9 @@ async function openSignedOut(browser, opts = {}) {
 async function openFresh(browser, opts = {}) {
   const { ctx, p } = await H.openProgram(browser, Object.assign({ fresh: true }, opts));
   await p.evaluate(() => { localStorage.setItem('aa_fresh_signin', '1'); localStorage.removeItem(ATHLETE_ID + '_welcomed'); localStorage.setItem('a2hs_dismissed_v1', '1'); });
+  // Nothing left to set up (a weight and a height already on the phone), so the Welcome's button is Open Day as it always was; opts.setup leaves them off,
+  // and the Welcome's button is Next into the setup (2026-12-12)
+  if (!opts.setup) await p.evaluate(() => { localStorage.setItem(ATHLETE_ID + '_hab_wt', JSON.stringify({ '2026-12-01': { kg: 70, t: 1 } })); localStorage.setItem(ATHLETE_ID + '_height', JSON.stringify([{ at: '2026-12-01', cm: 175, measures: [175], t: 1 }])); });
   await p.reload({ waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => document.getElementById('loading') && document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 });
   if (opts.fonts) await p.evaluate(() => document.fonts.ready.then(() => 1));
@@ -292,6 +295,42 @@ const isClay = c => { const m = String(c).match(/rgba?\((\d+), (\d+), (\d+)/); i
     t.check('…the choice reached the programme: setMyLang() writes aa_lang_pending first and takes it off only when set_my_lang answers, so nothing is left waiting', F.pending === null, JSON.stringify(F));
     await p.click('.wel-skip'); await H.until(p, () => !document.querySelector('.wel'), 1000);
     t.check('…and Look around first closes it as before; no page errors', await p.evaluate(() => !document.querySelector('.wel')) && p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
+  // Welcome, then the setup (Amir, 2026-12-12: "it can be 3-4 steps after welcome, what ever skipped can live for a week in the app to do"): with something to set
+  // up the Welcome's button is Next; each step is a screen of the same sheet with Skip; the weight and height save on today's date; the last screen has Open Day N
+  {
+    const { ctx, p } = await openFresh(browser, { setup: true });
+    const steps = await p.evaluate(() => setupSteps());
+    const W0 = await p.evaluate(() => ({ go: document.querySelector('.wel-go').textContent.trim(), next: document.querySelector('.wel-go').classList.contains('wel-next'), skip: document.querySelector('.wel-skip').textContent.trim() }));
+    t.check('Welcome with something to set up: its black button is Next, Look around first under it', W0.go === 'Next' && W0.next && W0.skip === 'Look around first' && steps[0] === 'body', JSON.stringify([W0, steps]));
+    await p.click('.wel-go'); await H.settle(p);
+    const S1 = await p.evaluate(() => ({ eb: document.querySelector('.wel-eyebrow').textContent, t: document.querySelector('.wel-title').textContent, kg: !!document.getElementById('bd-kg'), go: document.querySelector('.wel-go').textContent.trim(), skip: document.querySelector('.wel-later').textContent.trim(), note: (document.querySelector('.wel-note') || {}).textContent }));
+    t.check('step 1: "Step 1 of N", Your weight and height, the two boxes, Save, Skip, who sees them', /^Step 1 of \d+$/.test(S1.eb) && S1.t === 'Your weight and height' && S1.kg && S1.go === 'Save' && S1.skip === 'Skip' && /Only you and Amir/.test(S1.note || ''), JSON.stringify(S1));
+    await p.evaluate(() => { const k = document.getElementById('bd-kg'), c = document.getElementById('bd-cm'); k.value = '700'; document.querySelector('.wel-go').click(); });
+    t.check('…a weight that cannot be right says so and stays on the step', await p.evaluate(() => /Check the numbers/.test(document.getElementById('bd-err').textContent) && document.querySelector('.wel-title').textContent === 'Your weight and height'));
+    await p.evaluate(() => { document.getElementById('bd-kg').value = '75.5'; document.getElementById('bd-cm').value = '178'; document.querySelector('.wel-go').click(); }); await H.settle(p);
+    const saved = await p.evaluate(() => { const w = JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_wt') || '{}'), h = JSON.parse(localStorage.getItem(ATHLETE_ID + '_height') || '[]'), d = ymdLocal(new Date()); return { kg: w[d] && w[d].kg, cm: h.length && h[0].cm, at: h.length && h[0].at === d, title: document.querySelector('.wel-title').textContent }; });
+    t.check('Save: 75.5 kg and 178 cm on today\'s date, and the next screen comes', saved.kg === 75.5 && saved.cm === 178 && saved.at && saved.title !== 'Your weight and height', JSON.stringify(saved));
+    let guard = 0;
+    while (guard++ < 6 && await p.evaluate(() => !!document.querySelector('.wel-later'))) { await p.click('.wel-later'); await H.settle(p); }
+    const E = await p.evaluate(() => ({ eb: document.querySelector('.wel-eyebrow').textContent, t: document.querySelector('.wel-title').textContent, ps: [...document.querySelectorAll('.wel-sheet p')].map(x => x.textContent), go: document.querySelector('.wel-go').textContent.trim(), skip: document.querySelector('.wel-skip').textContent.trim() }));
+    t.check('the last screen: All set, You\'re ready., Open Day N and Look around first', E.eb === 'All set' && E.t === 'You’re ready.' && /^Open Day \d+$/.test(E.go) && E.skip === 'Look around first', JSON.stringify(E));
+    await p.evaluate(() => { const orig = window.openDayView; window.__opened = []; window.openDayView = function (id) { window.__opened.push(String(id)); return orig.apply(this, arguments); }; });
+    await p.click('.wel-go'); await H.until(p, () => !document.getElementById('day-view').hidden, 3000);
+    t.check('…Open Day closes it and opens the day; no page errors', await p.evaluate(() => !document.querySelector('.wel') && window.__opened.length === 1) && p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { ctx, p } = await openFresh(browser, { setup: true });
+    await p.click('.wel-go'); await H.settle(p);
+    let guard = 0;
+    while (guard++ < 6 && await p.evaluate(() => !!document.querySelector('.wel-later'))) { await p.click('.wel-later'); await H.settle(p); }
+    const E = await p.evaluate(() => ({ t: document.querySelector('.wel-title').textContent, ps: [...document.querySelectorAll('.wel-sheet p')].map(x => x.textContent), left: setupSteps(), wanted: firstServeWanted() }));
+    t.check('everything skipped: none comes back; the last screen says where they wait (Getting started for a new athlete, else any time in the app: this fixture is in its second cycle)', E.t === 'You’re ready.' && E.left.indexOf('body') >= 0 && (E.wanted ? E.ps.some(x => /waits on Home, under Getting started, for a week/.test(x)) : E.ps.some(x => /any time in the app/.test(x))), JSON.stringify(E));
+    await p.click('.wel-skip'); await H.until(p, () => !document.querySelector('.wel'), 1000);
+    t.check('…Look around first closes it', await p.evaluate(() => !document.querySelector('.wel')));
     await ctx.close();
   }
 

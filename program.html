@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=136"></script>
+<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=137"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -7922,7 +7922,13 @@
   .wel-sheet { position: relative; max-height: 92%; overflow-y: auto; padding: 12px var(--g) calc(env(safe-area-inset-bottom, 0px) + 16px); border-radius: 28px 28px 0 0; background: var(--row);
     text-align: center; }
   .wel-sheet::before { content: ''; display: block; width: 40px; height: 5px; margin: 0 auto 16px; border-radius: 3px; background: var(--box); }
-  .wel-lang { display: grid; width: max-content; margin: 0 auto 14px; }   /* the language first (2026-12-12): Settings' English · فارسی switch, centred */
+  .wel-lang { display: grid; width: max-content; margin: 0 auto 14px; }
+  /* the setup after the Welcome (2026-12-12): one step a screen in the same sheet; a form reads from the start edge, Keep it to me is a quiet button like Skip */
+  .wel-form { margin: 4px 0 8px; text-align: start; }
+  .wel-form .cs-p { margin: 0 0 4px; text-align: center; }
+  .wel-sheet .wel-note { margin: 12px 0 0; font-size: var(--fs-label); color: var(--grey); }
+  .wel-face { display: grid; place-items: center; margin: 4px 0 12px; }
+  .wel-no { color: var(--ink); }   /* the language first (2026-12-12): Settings' English · فارسی switch, centred */
   .wel-av { position: relative; display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 12px; overflow: hidden; border-radius: 50%; background: var(--voice); }
   .wel-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .wel-av i { font: 700 var(--fs-lead)/1 'Barlow', sans-serif; font-style: normal; color: var(--voice-ink); }
@@ -11946,17 +11952,17 @@ function maybeWelcome() {
       '<p>' + plan + '</p>' +
       '<p>Any questions, message me on WhatsApp. The button is in the Coach tab.</p>' +
       '<div class="wn-sign">' + WN_SIG + '</div>' +   // his two lines, signed as the week note is
-      '<button type="button" class="wel-go b-main"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>Open Day ' + esc(String(wDay && wDay.id != null ? wDay.id : 1)) + '</button>' +
+      (setupSteps().length ? '<button type="button" class="wel-go b-main wel-next">Next</button>' : welOpenDayHTML(wDay)) +
       '<button type="button" class="wel-skip">Look around first</button>' +
     '</div>';
   document.body.appendChild(el);
   navSync();   // the Welcome is a layer: the phone's Back closes it (topLayer), as ✕ and Look around first do
-  // To the training, not the plan (PLAN-01, Amir 2026-09-26): a new athlete's first tap lands on Day 1.
+  crewFirstLook();   // the crew's step needs the Bell: ask now, while they read, not in 2.5 seconds
+  // To the training, not the plan (PLAN-01, Amir 2026-09-26): a new athlete's first tap lands on Day 1. Since 2026-12-12 that is the last screen of the setup
+  // when there is one (setupShow()), and the Welcome's own button is Next.
   el.querySelector('.wel-go').addEventListener('click', function () {
-    el.remove();
-    goTo('home');
-    if (wDay) openDayView(String(wDay.id));
-    navSync();
+    if (this.classList.contains('wel-next')) { setupShow(el, wDay, []); return; }
+    welOpenDay(el, wDay);
   });
   // The language, first thing (Amir, 2026-12-12: "when they come in, can they choose their language as well?", then "add a language pick to the welcome
   // screen"). The same choice as Settings → Language: setMyLang() saves it on their programme (the app's language, their reminders, and the language
@@ -11973,6 +11979,109 @@ function maybeWelcome() {
   const closeWelcome = function () { el.remove(); navSync(); };
   el.querySelector('.wel-skip').addEventListener('click', closeWelcome);
   el.addEventListener('click', function (e) { if (e.target === el) closeWelcome(); });   // a tap on the dim behind the sheet
+}
+
+// Open Day N: the Welcome's (or the setup's last screen's) one black button, and what it does.
+function welOpenDayHTML(wDay) {
+  return '<button type="button" class="wel-go b-main"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>Open Day ' + esc(String(wDay && wDay.id != null ? wDay.id : 1)) + '</button>';
+}
+function welOpenDay(el, wDay) {
+  el.remove();
+  goTo('home');
+  if (wDay) openDayView(String(wDay.id));
+  navSync();
+}
+
+// ── SETTING UP, AFTER THE WELCOME (Amir, 2026-12-12: "why dont you add all of these plus notification on the welcome screeen? it can be 3-4 steps after
+// welcome, what ever skipped can live for a week in the app to do") ──
+// The Welcome's Next walks a new athlete through what Getting started asks for, in the same sheet, one step a screen, each with Skip: your weight and height
+// (bodyBoxes()), the crew's question (Join the crew / Keep it to me), your photo (after a yes: Choose a photo opens Your photo, the Welcome waits under it and
+// comes back when it closes), and the phone: Turn them on, the box opening inside that button's own click (push.md: the fifth moment), its button dead for its
+// first second (X-9: the tap that brought the screen cannot land on it); an iPhone in the browser gets Add the app to your Home Screen instead, since a push
+// works there only from the Home Screen. A step already done, or that cannot apply (under 13, no crew, a phone that cannot take a push, an answer already in),
+// is not shown. Then the last screen: You're set, Open Day N, Look around first. Whatever was skipped stays on Home in Getting started for a week (FS_DAYS).
+// Look around first on the Welcome skips it all. Joining here is quiet (crewAnswer(..., { quiet: true })): the phone has its own step.
+var _setupResume = null;   // a var: closeHistorySheet() reads it, and can run before this line has (the boot)
+function setupSteps() {
+  const me = crewMe(), st = window.AAPush ? AAPush.state() : 'unsupported', out = [];
+  if (!bodyStepDone()) out.push('body');
+  if (crewOn() && !me.under13 && (me.answer == null || me.answer === '')) out.push('crew');
+  if (crewPagesOn() && !me.under13 && me.answer !== 'no' && me.fv == null) out.push('photo');
+  if (pushReady() && (st === 'off' || st === 'needs-install')) out.push('push');
+  return out;
+}
+// seen: the steps already shown in this setup, done or skipped; none is shown twice. The photo counts only while a yes to the crew is still possible here.
+function setupShow(el, wDay, seen) {
+  const sheet = el.querySelector('.wel-sheet');
+  if (!sheet) return;
+  let left = setupSteps().filter(k => seen.indexOf(k) < 0);
+  left = left.filter(k => !(k === 'photo' && crewMe().answer !== 'yes' && left.indexOf('crew') < 0));
+  const id = left[0], n = seen.length + 1, total = seen.length + left.length;
+  const next = () => setupShow(el, wDay, seen.concat(id));
+  const head = (t) => '<div class="wel-eyebrow">Step ' + n + ' of ' + total + '</div><div class="wel-title">' + t + '</div>';
+  const skip = '<button type="button" class="wel-skip wel-later">Skip</button>';
+  let html = '', wire = () => {};
+  if (!id) {
+    html = '<div class="wel-av" aria-hidden="true"><i>AA</i><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"></div>'
+      + '<div class="wel-eyebrow">All set</div><div class="wel-title">You’re ready.</div>'
+      + '<p>' + (!setupSteps().length ? 'Your first session is waiting.' : firstServeWanted() ? 'What you skipped waits on Home, under Getting started, for a week.' : 'You can do what you skipped any time in the app.') + '</p>'
+      + welOpenDayHTML(wDay) + '<button type="button" class="wel-skip">Look around first</button>';
+    wire = () => {
+      sheet.querySelector('.wel-go').addEventListener('click', () => welOpenDay(el, wDay));
+      sheet.querySelector('.wel-skip').addEventListener('click', () => { el.remove(); navSync(); });
+    };
+  } else if (id === 'body') {
+    const B = bodyBoxes();
+    html = head('Your weight and height') + '<div class="wel-form">' + B.html + '</div>'
+      + '<button type="button" class="wel-go b-main" id="su-go">Save</button>' + skip
+      + '<p class="wel-note">Only you and Amir see these. Never the crew, and never scored.</p>';
+    wire = () => {
+      B.wire(sheet);
+      sheet.querySelector('#su-go').addEventListener('click', () => { const e = B.save(sheet); if (e) { sheet.querySelector('#bd-err').textContent = e; return; } next(); });
+    };
+  } else if (id === 'crew') {
+    html = head('Join the crew?')
+      + '<p>The crew is everyone I coach. Finish a session and your name joins one line a day saying who trained. A new level, a held week or a best shows there too, for 7 days. Never your body weight.</p>'
+      + '<p class="wel-note">You can leave any time, from your initials.</p>'
+      + '<button type="button" class="wel-go b-main" id="su-go">Join the crew</button>'
+      + '<button type="button" class="wel-skip wel-no" id="su-no">Keep it to me</button>' + skip;
+    wire = () => {
+      const ans = async (a, b) => { sheet.querySelectorAll('button').forEach(x => { x.disabled = true; }); const ok = await crewAnswer(a, b, { quiet: true }); if (ok) next(); else sheet.querySelectorAll('button').forEach(x => { x.disabled = false; }); };
+      sheet.querySelector('#su-go').addEventListener('click', e => ans('yes', e.currentTarget));
+      sheet.querySelector('#su-no').addEventListener('click', e => ans('no', e.currentTarget));
+    };
+  } else if (id === 'photo') {
+    const self = crewPersonOf({ me: true });
+    html = head('Your photo') + '<div class="wel-face">' + crewFace(self, 'xl') + '</div>'
+      + '<p>Add a photo of you, so the crew knows who you are.</p>'
+      + '<button type="button" class="wel-go b-main" id="su-go">Choose a photo</button>' + skip;
+    wire = () => sheet.querySelector('#su-go').addEventListener('click', () => {
+      el.hidden = true;
+      _setupResume = () => { el.hidden = false; setupShow(el, wDay, crewMe().fv != null ? seen.concat(id) : seen); };   // no photo saved: the same step, Skip still there
+      openFacePhoto();
+      const ov = document.getElementById('hist-overlay');
+      if (!(ov && ov.classList.contains('visible'))) { _setupResume = null; el.hidden = false; }   // it could not open: stay here
+    });
+  } else if (id === 'push') {
+    const ios = window.AAPush && AAPush.state() === 'needs-install';
+    html = ios
+      ? head('Add the app to your Home Screen') + '<p>On an iPhone, reminders only reach you from the Home Screen. Add the app there and open it from its icon, and I’ll ask about reminders then.</p>'
+        + '<button type="button" class="wel-go b-main" id="su-go">Show me how</button>' + skip
+      : head('Reminders') + '<p>A reminder on your training days, and the crew when something happens. Nothing before 8am or after 10pm. Your phone asks once.</p>'
+        + '<button type="button" class="wel-go b-main" id="su-go">Turn them on</button>' + skip;
+    wire = () => {
+      const go = sheet.querySelector('#su-go');
+      if (ios) { go.addEventListener('click', () => { next(); try { localStorage.removeItem('a2hs_dismissed_v1'); } catch (e) {} showInstallOffer(); }); return; }
+      go.disabled = true; setTimeout(() => { go.disabled = false; }, 1000);   // X-9: the tap that brought this screen cannot land on it
+      go.addEventListener('click', async () => { go.disabled = true; pushAskMark('welcome'); await pushTurnOnHere(); next(); });
+    };
+  }
+  sheet.innerHTML = html;
+  sheet.setAttribute('aria-label', id ? 'Setting up' : 'Welcome');
+  sheet.scrollTop = 0;
+  const later = sheet.querySelector('.wel-later');
+  if (later) later.addEventListener('click', next);
+  wire();
 }
 
 // ── The tour: Amir walks you through (ONB-01, 2026-09-27; grown into the tour 2026-12-06, course move step 11, Amir picked B) ──
@@ -15953,7 +16062,7 @@ const APP_GUIDE = [
   { icon: 'book', key: 'course', title: 'Your course', when: () => courseEdition(),   // course move, step 4: only the course edition has a start page
     body: `<p>Your course has a start page: what it is, the safety questions, who it is for and how to use it.</p><p>You can open it from Your course in your settings, from the button below, or from If something feels wrong at the top of every session.</p><p><button type="button" class="cs-link" onclick="event.stopPropagation(); openStartPage()">Open the start page</button></p>` },
   { icon: 'sun', key: 'serve', title: 'Getting started: your first week', when: () => firstServeWanted(),
-    body: `<p>While you are new, a Getting started line sits on Home, under the days. It has six steps: finish your first session, join the crew, add your photo, add your weight and height, add the app to your Home Screen and turn on notifications. It shows you one at a time, like Next: join the crew. Tap the line and the app takes you there. Tap the small ring, like 2/6, to see all six.</p><p>Turn on notifications asks your phone once, and only when you tap its button. You can say no. It goes when you have done them all, or two weeks after your first session.</p>` },
+    body: `<p>While you are new, a Getting started line sits on Home, under the days. It has six steps: finish your first session, join the crew, add your photo, add your weight and height, add the app to your Home Screen and turn on notifications. It shows you one at a time, like Next: join the crew. Tap the line and the app takes you there. Tap the small ring, like 2/6, to see all six.</p><p>Turn on notifications asks your phone once, and only when you tap its button. You can say no. It goes when you have done them all, or a week after your first session.</p>` },
   { icon: 'cycle', title: 'How your programme is structured',
     body: `<p>Your whole plan is built in layers, each with a purpose:</p><ul><li><strong>Cycles</strong>: blocks of about 5 weeks, each with one clear goal that builds on the last (foundation → strength → power…). Your plan <em>will</em> change every few weeks. That's by design, not a glitch. When a week works differently, like a week for finding your weights, a test week or a lighter back-off week, my note for that week opens <strong>This Week</strong> on Home and tells you exactly what changes. When the last week is over, Home says so with a <strong>Cycle complete</strong> row, and your cycle card on <strong>Progress</strong> reads <strong>Cycle complete</strong> too. There's no new week to train until the next cycle starts. Ready for it? Message me from the button on Home and we'll start it. Want to keep moving meanwhile? <strong>Repeat a session</strong> opens the cycle's days.</li><li><strong>Days</strong>: each cycle has a few training days (Day 1, Day 2, Day 3…), each with its own focus.</li><li><strong>Blocks</strong>: the parts of a day, like warm-up, strength and power, in order.</li><li><strong>Exercises</strong>: each carries its sets, reps, tempo and target effort, and <strong>How to do it</strong>: plain steps, coaching cues, and a demo video when there is one.</li></ul><p>The <strong>Why this cycle matters</strong> note on <strong>Progress</strong>, in the Game Plan (your current cycle opens by itself, tap any other to open it), explains what we're chasing right now. The card shows my first line. Tap <strong>Why this cycle matters</strong> for the rest of the note and <strong>Expected outcomes</strong> for what we're aiming to hit.</p>` },
   { icon: 'rpe', key: 'rpe', title: 'Effort and tempo',
@@ -22632,7 +22741,7 @@ function crewDefaultName() {
   const f = String(a.firstName || 'Athlete').trim(), l = String(a.lastName || '').trim();
   return (l ? f + ' ' + l[0].toUpperCase() + '.' : f).slice(0, 24);
 }
-// opt.photo === false: no photo sheet after a yes (Settings' In the crew switch, which redraws its own page).
+// opt.photo === false: no photo sheet after a yes (Settings' In the crew switch, which redraws its own page). opt.quiet: no sheet, no toast, no phone ask (the Welcome's setup).
 async function crewAnswer(ans, btn, opt) {
   if (!crewAllowed()) return;
   const was = btn ? btn.textContent : '';
@@ -22645,6 +22754,7 @@ async function crewAnswer(ans, btn, opt) {
   if (ans === 'no') { crewPagesClear(); crewFacesClear(); }   // leaving means gone: no page and no face of another person stays on this phone
   else crewPageDrop('me');
   renderCrew();
+  if (opt && opt.quiet) { refreshBell(); return true; }   // the Welcome's setup: its own next step speaks (no toast, no ask)
   if (ans === 'yes' && !(opt && opt.photo === false) && crewJoinPhoto()) { refreshBell(); return true; }   // the photo first; the phone's ask when its sheet closes
   if (ans === 'yes') crewJoinedAsk();
   else aaToast('Kept to you. Nothing of yours reaches the crew.');
@@ -24168,7 +24278,9 @@ function bodyForm() {
     on: /^\d{4}-\d{2}-\d{2}$/.test(on) && on <= ymdLocal(new Date()) ? on : null };   // a date to come is not a reading's day
 }
 function bodyStepDone() { return bodyWeightSeries().length > 0 && heightLoad().length > 0; }
-function openBodySheet() {
+// The two boxes, their line and their Save, shared by the sheet (openBodySheet()) and the Welcome's setup step (2026-12-12). save(root) returns '' when it
+// stored what was typed (or nothing was typed), else the words to show.
+function bodyBoxes() {
   const f = bodyForm() || { kg: null, cm: null, on: null }, ws = bodyWeightSeries(), hs = heightLoad();
   const wHave = ws.length ? ws[ws.length - 1].kg : null, hHave = hs.length ? hs[hs.length - 1].cm : null;
   const wFrom = wHave == null && f.kg != null, hFrom = hHave == null && f.cm != null;   // a box filled from the form
@@ -24177,22 +24289,12 @@ function openBodySheet() {
     ? (f.on ? 'From your form on ' + fmtCeilDate(f.on) + '. Change a number if it is different now.' : 'From your form. Change a number if it is different now.')
     : 'Your weight goes into your body weight record, with today’s date.';
   const box = (id, lbl, v, unit) => `<label class="cs-lbl" for="${id}">${lbl}</label><input type="text" class="cs-in bd-in" id="${id}" inputmode="decimal" autocomplete="off" maxlength="6" value="${v != null ? esc(testFmt(unit, v)) : ''}" placeholder="${unit}">`;
-  const m = _csShow(_csHero('Getting started', 'Weight and height', '')
-    + `<section class="ax-band cs-band"><p class="cs-p" id="bd-say">${esc(say)}</p>`
-    + box('bd-kg', 'Weight, in kg', wv, 'kg') + box('bd-cm', 'Height, in cm', hv, 'cm')
-    + '<p class="cr-err" id="bd-err" role="status"></p>'
-    + '<button type="button" class="cs-btn cs-ok" id="bd-save">Save</button>'
-    + '<button type="button" class="cs-link bd-later" id="bd-later">Not now</button>'
-    + '<p class="cs-note">Only you and Amir see these. Never the crew, and never scored.</p></section>');
-  if (!m) return;
-  const kin = m.querySelector('#bd-kg'), cin = m.querySelector('#bd-cm'), err = m.querySelector('#bd-err');
-  [kin, cin].forEach(i => i.addEventListener('input', () => { const t = testFold(i.value); if (t !== i.value) i.value = t; err.textContent = ''; }));
-  m.querySelector('#bd-later').addEventListener('click', () => closeHistorySheet());
-  m.querySelector('#bd-save').addEventListener('click', () => {
-    const kt = kin.value.trim(), ct = cin.value.trim();
+  const html = `<p class="cs-p" id="bd-say">${esc(say)}</p>` + box('bd-kg', 'Weight, in kg', wv, 'kg') + box('bd-cm', 'Height, in cm', hv, 'cm') + '<p class="cr-err" id="bd-err" role="status"></p>';
+  const wire = root => root.querySelectorAll('.bd-in').forEach(i => i.addEventListener('input', () => { const t = testFold(i.value); if (t !== i.value) i.value = t; root.querySelector('#bd-err').textContent = ''; }));
+  const save = root => {
+    const kt = root.querySelector('#bd-kg').value.trim(), ct = root.querySelector('#bd-cm').value.trim();
     const kg = kt ? parseLoggedKg(kt) : null, cm = ct ? testNum(ct) : null;
-    if ((kt && !(kg >= 25 && kg <= 250)) || (ct && !(cm >= 90 && cm <= 250))) { err.textContent = 'Check the numbers: weight in kg, height in cm.'; return; }
-    if (!kt && !ct) { closeHistorySheet(); return; }
+    if ((kt && !(kg >= 25 && kg <= 250)) || (ct && !(cm >= 90 && cm <= 250))) return 'Check the numbers: weight in kg, height in cm.';
     const today = ymdLocal(new Date()), same = (a, b) => a != null && b != null && Math.abs(a - b) < 0.05;
     if (kg != null && !same(kg, wHave)) saveWeight(wFrom && same(kg, f.kg) && f.on ? f.on : today, Math.round(kg * 10) / 10);
     if (cm != null && !same(cm, hHave)) {
@@ -24201,10 +24303,26 @@ function openBodySheet() {
       all.push({ at, cm: v, measures: [v], t: Date.now() });
       heightSave(all);
     }
+    if (kt || ct) { try { paintWeightRow(); } catch (e) {} paintWeekSugg(); }   // Getting started's step ticks
+    return '';
+  };
+  return { html, wire, save, typed: root => !!(root.querySelector('#bd-kg').value.trim() || root.querySelector('#bd-cm').value.trim()) };
+}
+function openBodySheet() {
+  const B = bodyBoxes();
+  const m = _csShow(_csHero('Getting started', 'Weight and height', '')
+    + `<section class="ax-band cs-band">${B.html}`
+    + '<button type="button" class="cs-btn cs-ok" id="bd-save">Save</button>'
+    + '<button type="button" class="cs-link bd-later" id="bd-later">Not now</button>'
+    + '<p class="cs-note">Only you and Amir see these. Never the crew, and never scored.</p></section>');
+  if (!m) return;
+  B.wire(m);
+  m.querySelector('#bd-later').addEventListener('click', () => closeHistorySheet());
+  m.querySelector('#bd-save').addEventListener('click', () => {
+    const typed = B.typed(m), e = B.save(m);
+    if (e) { m.querySelector('#bd-err').textContent = e; return; }
     closeHistorySheet();
-    try { paintWeightRow(); } catch (e) {}
-    paintWeekSugg();   // Getting started's step ticks
-    aaToast('Saved. Thank you.', { kicker: 'Your body' });
+    if (typed) aaToast('Saved. Thank you.', { kicker: 'Your body' });
   });
 }
 window.openBodySheet = openBodySheet;
@@ -27443,7 +27561,7 @@ function crewInvHTML() {
 // server with no crew, or who answered no), so the ring says "2/3" and the line never nags for what the phone or the athlete has settled. Step 3 counts as done when
 // the phone's answer is in and is not "off" (on, or blocked: a blocked phone is never nagged); on an iPhone that has not been put on the Home Screen it waits behind
 // step 2. Never shown in the demo or the coach's preview, and never to a veteran: someone in their second cycle or later, or whose first session is older than 14 days.
-const FS_DAYS = 14;
+const FS_DAYS = 7;   // a week since 2026-12-12 (Amir: "what ever skipped can live for a week in the app to do"); it was 14
 // The first day a session was finished on this phone's copy of the history (a calendar day number), or null.
 function fsFirstDay() {
   let best = null;
@@ -27501,7 +27619,7 @@ function firstServeSheetHTML() {
     <h2 class="readiness-title">Getting started</h2>
     <p class="sr-only">${done === st.length ? 'All ' + st.length + ' done' : done + ' of ' + st.length + ' done'}</p>
     <div class="fs-list">${st.map(row).join('')}</div>
-    <p class="cr-note">Home shows you one at a time. It goes when you have done them all, or after your first two weeks.</p>`;
+    <p class="cr-note">Home shows you one at a time. It goes when you have done them all, or after your first week.</p>`;
 }
 function openFirstServe() {
   const ov = document.getElementById('hist-overlay');
@@ -36347,7 +36465,8 @@ function closeHistorySheet() {
   rdyRefresh();   // the Court Log may have changed: an open check-in card reads what it now says about yesterday
   const ov = document.getElementById('hist-overlay');
   if (ov) { stopInlineVideos(ov); ov.classList.remove('visible'); const m = ov.querySelector('.readiness-modal'); if (m) { m.classList.remove('cr-half'); m.setAttribute('aria-label', 'Exercise history'); } }
-  if (_fpJoined) { _fpJoined = false; crewJoinedAsk(); }   // Your photo straight after joining has closed: now the phone's ask (crewJoinPhoto())
+  if (_fpJoined) { _fpJoined = false; crewJoinedAsk(); }
+  if (_setupResume) { const go = _setupResume; _setupResume = null; go(); }   // Your photo opened from the Welcome's setup has closed: the setup comes back   // Your photo straight after joining has closed: now the phone's ask (crewJoinPhoto())
 }
 window.openHistorySheet = openHistorySheet;
 window.closeHistorySheet = closeHistorySheet;

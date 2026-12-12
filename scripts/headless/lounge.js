@@ -1995,23 +1995,23 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     const never = [
       ['a second cycle (currentCycleIndex 1) with a session two days ago', { prog: { idx: 1 }, hist: histAgo(2) }],
       ['a first session 20 days ago', { hist: histAgo(20) }],
-      ['a first session 14 days ago', { hist: histAgo(14) }],
-      ['no session yet, and a cycle that started 20 days ago', { prog: { startAgo: 20 } }]];
+      ['a first session 7 days ago (a week since 2026-12-12; it was 14)', { hist: histAgo(7) }],
+      ['no session yet, and a cycle that started 20 days ago', { prog: { startAgo: 20 } }], ['no session yet, and a cycle that started 7 days ago', { prog: { startAgo: 7 } }]];
     for (const [name, o] of never) {
       const v = await fsOpen(o);
       await homeWait(v.p);
-      C.check(`never to a veteran or past the 14 days: ${name}`, !(await fsSlot(v.p)) && !(await v.p.evaluate(() => firstServeWanted())), JSON.stringify(await fsSlot(v.p)));
+      C.check(`never to a veteran or past the 7 days: ${name}`, !(await fsSlot(v.p)) && !(await v.p.evaluate(() => firstServeWanted())), JSON.stringify(await fsSlot(v.p)));
       await v.ctx.close();
     }
     const vt = await open(browser, { opts: { init: BOX } });   // the default fixture is a second-cycle athlete with a session 2 days ago
     await homeWait(vt.p);
     C.check('…the everyday fixture (a veteran) has no Getting started, and the guide does not describe it', !(await fsSlot(vt.p)) && !/Getting started/.test(await vt.p.evaluate(() => buildAppGuideCards())));
     await vt.ctx.close();
-    const within = [['a first session 13 days ago', { hist: histAgo(13) }], ['no session yet, and a cycle that started 13 days ago', { prog: { startAgo: 13 } }]];
+    const within = [['a first session 6 days ago', { hist: histAgo(6) }], ['no session yet, and a cycle that started 6 days ago', { prog: { startAgo: 6 } }]];
     for (const [name, o] of within) {
       const v = await fsOpen(o);
       await homeWait(v.p);
-      C.check(`still inside the 14 days: ${name}`, !!(await fsSlot(v.p)), '');
+      C.check(`still inside the 7 days: ${name}`, !!(await fsSlot(v.p)), '');
       await v.ctx.close();
     }
     const dm = await fsOpen({ opts: { query: '?client=demo', init: BOX }, stub: { demo: newProg() } });
