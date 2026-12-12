@@ -2,6 +2,28 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), free (optional: false keeps it out of the free version, for an entry about Career, the crew, the account or sending to Amir), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-12-habit-week",
+      "at": "2026-12-12T14:30:48Z",
+      "en": {
+        "title": "Your week of habits, back on Home",
+        "items": [
+          "Your day on Home shows your last 7 days again. A small tick means that day counted.",
+          "Tap today or one of the 3 days before it to fill it in. Tap an older day to look at it.",
+          "Tap a habit to see its week as bars, with your number on each day."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "هفتهٔ عادت‌هات، دوباره تو خانه",
+        "items": [
+          "«امروز» تو خانه دوباره ۷ روز گذشته‌ت رو نشون می‌ده. یه تیک کوچیک یعنی اون روز حساب شد.",
+          "امروز یا یکی از ۳ روز قبلش رو بزن تا پرش کنی. روزهای قدیمی‌تر رو بزن تا فقط ببینی‌شون.",
+          "روی یه عادت بزن تا هفته‌ش رو به شکل ستون ببینی، با عدد هر روز."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-12-library-page",
       "at": "2026-12-12T13:36:57Z",
       "en": {

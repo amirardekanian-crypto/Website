@@ -131,5 +131,20 @@ the past week of habits in a glance on habit screen btw"*. What changed, and why
 
 Checks: `habits-list.js` sections 3 and 3b.
 
+**The week on Home, and a habit's week as bars** (later the same day). Amir: *"when i was talking about 7 days, you could see the 7 days on
+the first screen, and you could click on it, and it would open the day to see, but you could only change the past 3 days"*. It was AA Proof's
+week strip (`weekStrip()`, PRF-05), lost on 2026-10-19 when the habits moved here (Home kept four day chips, then from 2026-12-08 only *A day
+slipped? Fill in <day>*). He picked: at the top of Your day, a tick when the day counted, an old day opened to look at. Then, from a picture
+he sent, the look: a tall pill a day, its short name over its date in a circle (Persian's in Farsi, one letter for the day), the day on the
+card filled, a small badge on a day that counted, a dashed ring on a day started and not counted (`habWeekStripHtml()`, `habDayShort()`,
+`habDayNum()`). Today and the 3 days behind it fill in (`habSetDay()`); an older day opens to look at (`habPeekDay()`, `_habPeek`): "<day>,
+closed", its own numbers, tiles with no + that open nothing, a grey edge, Back to today. *A day slipped?* is gone (`habSlipHtml()` keeps only
+the way back).
+A habit's sheet draws its last 7 days as bars, from a second picture (*"something similar to this ... but in our own color and design"*):
+a striped slot a day at the target's height, the bar to the day's number in the habit's dark colour when met and its own colour part way,
+the number inside (above a short bar; real steps against an own target, as the tile), today's number in an ink bubble over a dot. A tick
+habit is a full bar with a tick or an empty slot. Checks: home-progress (the strip on the card), habits-list 3b (the strip, a closed day,
+the bars).
+
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*

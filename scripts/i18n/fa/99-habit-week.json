@@ -1,0 +1,29 @@
+{
+  "area": "2026-12-12: the 7-day strip on Home (Amir: \"you could see the 7 days on the first screen, and you could click on it, and it would open the day to see, but you could only change the past 3 days\"). An old day opened to look at says it is closed. Informal تو, written fresh (COM-18).",
+  "exact": {
+    "Monday, closed": "دوشنبه، بسته‌ست",
+    "Tuesday, closed": "سه‌شنبه، بسته‌ست",
+    "Wednesday, closed": "چهارشنبه، بسته‌ست",
+    "Thursday, closed": "پنجشنبه، بسته‌ست",
+    "Friday, closed": "جمعه، بسته‌ست",
+    "Saturday, closed": "شنبه، بسته‌ست",
+    "Sunday, closed": "یکشنبه، بسته‌ست",
+    "counted": "حساب شد",
+    "not yet": "هنوز نه",
+    "started, did not count": "شروع شد ولی حساب نشد",
+    "nothing logged": "چیزی ثبت نشده",
+    "before you started": "قبل از شروعت",
+    "Tap to fill it in": "بزن تا پرش کنی",
+    "Tap to look": "بزن تا ببینی"
+  },
+  "patterns": [
+    [
+      "You can change today and the (\\d+) days before it\\.",
+      "امروز و {n1} روز قبلش رو می‌تونی عوض کنی."
+    ],
+    [
+      "(.+): (counted|not yet|started, did not count|nothing logged|before you started)\\. (Tap to fill it in|Tap to look|Closed)",
+      "{t1}: {t2}. {t3}"
+    ]
+  ]
+}

@@ -331,9 +331,12 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
       on.on === 4 && on.segs === 5 && perfect.on === 5 && /^5 of 5 done today/.test(perfect.ringSay), JSON.stringify([on.on, perfect.on, perfect.ringSay]));
     t.check('a finished session ticks the session habit here, not through another app', perfect.marks === 'true,true,true,true,true', perfect.marks);
 
-    // The backfill window: "A day slipped? Fill in <day>" reaches the latest day behind that does not count yet, and says whose day it is.
-    t.check('"A day slipped?" is on the card with a Fill in link', /A day slipped\?/.test(perfect.slip) && /Fill in/.test(perfect.slip), perfect.slip);
-    await p.evaluate(() => document.querySelector('.today-card .yd-slip .yd-link').click());
+    // The backfill window is the 7-day strip at the top of the card (2026-12-12, Amir: "you could see the 7 days on the first screen, and you could
+    // click on it"); it replaced "A day slipped? Fill in <day>". Yesterday was started (one glass) and did not count; today is perfect.
+    const strip = await p.evaluate(() => [...document.querySelectorAll('.today-card .yd-week .ws-d')].map(d => (d.tagName === 'BUTTON' ? 'b' : 's') + ':' + d.querySelector('.ws-sq').className.replace('ws-sq ', '')));
+    t.check('the card carries the 7-day strip: yesterday started and not counted, today ticked, and no "A day slipped?" line',
+      strip.length === 7 && strip[5] === 'b:is-part' && strip[6] === 'b:is-hit' && !/A day slipped/.test(perfect.slip), JSON.stringify([strip, perfect.slip]));
+    await p.evaluate(() => document.querySelectorAll('.today-card .yd-week .ws-d')[5].click());
     await H.until(p, () => /^Filling in /.test((document.querySelector('.today-card .today-k') || {}).textContent || ''), 1000);
     const past = await p.evaluate(() => ({
       head: (document.querySelector('.today-card .today-k') || {}).textContent,

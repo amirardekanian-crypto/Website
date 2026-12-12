@@ -83,6 +83,10 @@ the habits WHERE THEY LIVE.
   on Daily habits is said in a note box: a line under Add one says it. Daily habits opens on *Your last 7 days*, each habit in its colour,
   with a *Day counted* row (the day gate). A habit's sheet has its own last 7 days and its own *How it works* (never the app guide), which
   links to the manual. Detail: [`PROGRAM-APP.md`](../../PROGRAM-APP.md) → *The ladders come back* → *Played as a client*.
+- **The week is on Home** (2026-12-12, Amir: *"you could see the 7 days on the first screen, and you could click on it, and it would open the
+  day to see, but you could only change the past 3 days"*). Your day carries the last 7 days as pills (his picture): a badge when the day
+  counted. Today and the `BACKFILL_DAYS` behind it fill in; an older day opens to look at and nothing on it can change. A habit's sheet shows
+  its week as bars. Detail: [`PROGRAM-APP.md`](../../PROGRAM-APP.md) → *The ladders come back*.
 - **Every habit says what counts** (2026-12-08, Amir: *"im ok with your picks"*). What one glass, one protein meal, one night is,
   what counts and what does not: `COUNTS` in `habits-core.js`, the one copy, read as `hb.counts` (`habCounts()` puts the u18 / u16
   lines in place: no protein shake or supplement under 18, no coffee under 16). Drawn on Daily habits and the start screen;

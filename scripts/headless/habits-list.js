@@ -192,11 +192,27 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
     t.check('the week\'s head is each day\'s own letter (no T for TODAY beside a Tuesday), today the last', JSON.stringify(w.heads) === JSON.stringify(w.want) && w.today === w.want[6], JSON.stringify(w));
     t.check('a done day is a tick in the habit\'s own colour, a day part way is its tint, and the last row says which days counted', w.hitTick === 4 && /is-part/.test(w.part) && w.kind && w.ok === 7 && w.okOn === 5, JSON.stringify(w));
 
+    // Home's 7-day strip (2026-12-12): today and the 3 days behind it fill in; an older day opens to LOOK at, closed, with nothing to change
+    await p.evaluate(() => goTo('home'));
+    await H.until(p, () => document.querySelectorAll('.today-card .yd-week .ws-d').length === 7);
+    const st = await p.evaluate(() => [...document.querySelectorAll('.today-card .yd-week .ws-d')].map(d => d.getAttribute('aria-label')));
+    t.check('the strip: seven days, a day before the first log closed, the old ones say Tap to look, the last four Tap to fill it in, today named',
+      st.length === 7 && /before you started\. Closed$/.test(st[0]) && st.slice(1, 3).every(x => /Tap to look$/.test(x)) && st.slice(3).every(x => /Tap to fill it in$/.test(x)) && /^Today: /.test(st[6]) && /: counted\./.test(st[2]), JSON.stringify(st));
+    await p.evaluate(() => document.querySelectorAll('.today-card .yd-week .ws-d')[1].click());
+    await H.until(p, () => document.querySelector('.today-card.is-peek'));
+    const pk = await p.evaluate(() => ({ head: (document.querySelector('.today-card .today-k') || {}).textContent, said: (document.querySelector('.today-card .today-s') || {}).textContent,
+      verdict: (document.querySelector('.today-card .today-v') || {}).textContent, buttons: document.querySelectorAll('.today-card .yd-grid button').length, sel: document.querySelectorAll('.today-card .ws-d.is-sel').length,
+      day: AAHabits.AKEY(), today: AAHabits.TKEY() }));
+    t.check('an old day opens to look at: "<day>, closed", what can still change, its own numbers (5 of 5), not one button in its tiles, and nothing writes to it',
+      /, closed$/.test(pk.head || '') && /today and the 3 days before it/.test(pk.said || '') && pk.verdict === '5 of 5' && pk.buttons === 0 && pk.sel === 1 && pk.day === pk.today, JSON.stringify(pk));
+    await p.evaluate(() => document.querySelector('.today-card .yd-slip .yd-link').click());
+    const bk = await p.evaluate(() => ({ peek: !!document.querySelector('.today-card.is-peek'), head: (document.querySelector('.today-card .today-k') || {}).textContent || '' }));
+    t.check('Back to today leaves the closed day', !bk.peek && bk.head === '', JSON.stringify(bk));
     await p.evaluate(() => { goTo('home'); openHabSheet('water'); });
     await H.until(p, () => document.querySelector('#hb-sheet .hbs-howf'));
-    const s1 = await p.evaluate(() => ({ dots: document.querySelectorAll('#hb-sheet .hbw-d').length, hit: document.querySelectorAll('#hb-sheet .hbw-d i.is-hit').length,
+    const s1 = await p.evaluate(() => ({ dots: document.querySelectorAll('#hb-sheet .hbc-d').length, hit: document.querySelectorAll('#hb-sheet .hbc-bar.is-hit').length, part: (() => { const b = document.querySelectorAll('#hb-sheet .hbc-d')[5].querySelector('.hbc-bar'); return b && b.className + ' ' + b.textContent; })(), tip: (document.querySelector('#hb-sheet .hbc-tip') || {}).textContent,
       n: (document.querySelector('#hb-sheet .hbs-week .hbs-h span') || {}).textContent, steps: document.querySelectorAll('#hb-sheet .hbs-steps li').length, oldLink: !!document.querySelector('#hb-sheet .hbs-how') }));
-    t.check('a habit\'s sheet shows its last 7 days (4 of 7 here) and How it works shut, and the old link to the guide is gone', s1.dots === 7 && s1.hit === 4 && s1.n === '4 of 7' && s1.steps === 0 && !s1.oldLink, JSON.stringify(s1));
+    t.check('a habit\'s sheet shows its last 7 days as bars (4 full, yesterday a part bar saying 5, today\'s number in its bubble) and How it works shut, and the old link to the guide is gone', s1.dots === 7 && s1.hit === 4 && /is-part 5$/.test(s1.part || '') && s1.tip === '0' && s1.n === '4 of 7' && s1.steps === 0 && !s1.oldLink, JSON.stringify(s1));
     await p.click('#hb-sheet .hbs-howf');
     await H.until(p, () => document.querySelectorAll('#hb-sheet .hbs-steps li').length);
     const s2 = await p.evaluate(() => ({ lines: [...document.querySelectorAll('#hb-sheet .hbs-steps li')].map(l => l.textContent), help: !!document.querySelector('#hist-overlay .help-list'), all: !!document.querySelector('#hb-sheet .hbs-all') }));
