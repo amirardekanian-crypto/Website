@@ -1,0 +1,32 @@
+{
+  "area": "2026-12-12, the walk-through fixes: the warm-up circuit walked round by round in Train mode, the list's warm-up open at Start, Round N next, a round's How hard? after its tick, Train mode's last screen. Informal تو, written fresh (COM-18).",
+  "exact": {
+    "A circuit in the warm-up goes the same way: one movement at a time, round by round, with its rest between rounds.": "سیرکویت گرم‌کردن هم همین‌طوره: یه حرکت در هر بار، راند به راند، با استراحتش بین راندها.",
+    "When you press Start, the warm-up opens with its movements showing. Tick a round and I tell you which round is next, with its rest one tap away. A round's How hard? shows once you tick it.": "وقتی «شروع» رو بزنی، گرم‌کردن با حرکت‌هاش باز می‌شه. یه راند رو تیک بزنی، بهت می‌گم راند بعدی کدومه و استراحتش یه ضربه فاصله داره. «چقدر سخت بود؟» هر راند وقتی تیکش بزنی پیدا می‌شه.",
+    "Session complete": "جلسه تموم شد",
+    "All done": "همه‌ش انجام شد",
+    "Start rest": "استراحت رو شروع کن"
+  },
+  "patterns": [
+    [
+      "Round (\\d+) done\\. Round (\\d+) next\\.",
+      "راند {n1} تموم شد. حالا راند {n2}."
+    ],
+    [
+      "Round (\\d+) next",
+      "راند {n1} بعدیه"
+    ],
+    [
+      "Now · (.+) · Round (\\d+) of (\\d+)",
+      "الان · {t1} · راند {n2} از {n3}"
+    ],
+    [
+      "Done · round (\\d+)",
+      "انجام شد · راند {n1}"
+    ],
+    [
+      "Done · rest (.+)",
+      "تمام، استراحت {t1}"
+    ]
+  ]
+}

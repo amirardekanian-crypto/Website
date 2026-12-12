@@ -2,6 +2,32 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), free (optional: false keeps it out of the free version, for an entry about Career, the crew, the account or sending to Amir), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-12-warmup-walk",
+      "at": "2026-12-12T12:25:54Z",
+      "en": {
+        "title": "Your warm-up, step by step",
+        "items": [
+          "Press Start and your warm-up opens, with every movement showing.",
+          "Tick a round and I tell you which round is next, with its rest one tap away.",
+          "In Train mode, the warm-up circuit goes one movement at a time, round by round, with its rest between rounds.",
+          "Supersets ask how hard each round was once you finish that round.",
+          "Train mode ends on its own screen: Session complete, then Finish session."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "گرم‌کردنت، قدم به قدم",
+        "items": [
+          "«شروع» رو بزنی، گرم‌کردنت با همهٔ حرکت‌هاش باز می‌شه.",
+          "یه راند رو تیک بزنی، بهت می‌گم راند بعدی کدومه و استراحتش یه ضربه فاصله داره.",
+          "تو حالت تمرین، سیرکویت گرم‌کردن یه حرکت در هر بار می‌ره، راند به راند، با استراحتش بین راندها.",
+          "سوپرست‌ها «چقدر سخت بود؟» هر راند رو وقتی اون راند تموم شد می‌پرسن.",
+          "حالت تمرین با صفحهٔ خودش تموم می‌شه: «جلسه تموم شد»، بعد «پایان جلسه»."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-12-getting-started",
       "at": "2026-12-12T12:21:36Z",
       "free": false,

@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=132"></script>
+<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=133"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -2309,6 +2309,11 @@
   /* ── RPE Selector ── */
   .rpe-row { display: none; border-top: 1px solid var(--grey-card); padding: 9px 16px; align-items: center; gap: 6px; }
   .rpe-row.visible { display: flex; animation: fadeUp 0.2s ease both; }
+  /* a circuit round's How hard? waits for its round (2026-12-12); Log goes with them while none shows. In Train mode the round IS the step and
+     Done ticks it, so the round circles and Log stay off its screen (its effort is asked on the rest screen) */
+  .rpe-row.rt-wait { display: none !important; }
+  .ex-section-label.sl-log:not(:has(+ .ex-log .rpe-row:not(.rt-wait))) { display: none; }
+  #step-scroll.is-circ :is(.rt-list, .sl-rt, .sl-log, .ex-log) { display: none !important; }
   /* ONE RPE CONTROL (CONS-01, 2026-09-27). A set's strip, a circuit's rounds, Guided's rest
      screen, the session rating and Log a max are the same buttons: 44 px, the number in
      Barlow Condensed, green when picked, and a second tap on the picked one clears it. The
@@ -4551,6 +4556,13 @@
   #stepOverlay .sg-now-k { font: 700 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--k-rec-t); }
   #stepOverlay .sg-now-name { margin-top: 6px; font: 700 var(--fs-title)/1.15 'Barlow', sans-serif; overflow-wrap: anywhere; }
   #stepOverlay .sg-now-dose { margin-top: 6px; font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  /* a warm-up circuit's round under its movement (2026-12-12): the round's movements, the done ones ticked, the one now in ink */
+  #stepOverlay .sg-round { list-style: none; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid rgba(23,23,28,.12); display: grid; gap: 8px; }
+  #stepOverlay .sg-round li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  #stepOverlay .sg-round li.now { color: var(--ink); font-weight: 700; }
+  #stepOverlay .sg-round li.done .sg-rn { text-decoration: line-through; }
+  #stepOverlay .sg-round .sg-l { font-weight: 700; }
+  #stepOverlay .sg-round .sg-rd { white-space: nowrap; }
   #stepOverlay .sg-now-hold { display: flex; justify-content: center; margin-top: 12px; }
   #stepOverlay .sg-now-hold .hold-pill { min-height: 64px; padding: 0 28px; font-size: var(--fs-head); background: var(--row); }
   #stepOverlay .sg-row.now:not(.done) .sg-ring { border-color: var(--ink); border-width: 2px; }
@@ -15149,10 +15161,10 @@ function renderCircuit(ex, dayId, num, blockClass, blockTitle, blockRest) {
       ${renderCoachNote(ex.note)}
       <div class="ex-section-label">Rounds</div>
       <div class="round-list">${roundsHtml}</div>
-      <div class="ex-section-label">${roundCount > 1 ? 'Tick each round' : 'Tick it when done'}</div>
+      <div class="ex-section-label sl-rt">${roundCount > 1 ? 'Tick each round' : 'Tick it when done'}</div>
       <div class="rt-list">${Array.from({ length: roundCount }, (_, r) =>
         `<div class="rt-row" data-round="${r}"><span class="rt-nm">${roundCount > 1 ? roundWord(rName, 1, true) + ' ' + (r + 1) : 'Done'}</span><button type="button" class="round-tick" data-round="${r}" aria-pressed="false" aria-label="${roundCount > 1 ? 'Tick ' + rName + ' ' + (r + 1) : 'Tick it'}" onclick="tickRound(event, this)"></button></div>`).join('')}</div>
-      ${showLog ? `<div class="ex-section-label">Log</div>
+      ${showLog ? `<div class="ex-section-label sl-log">Log</div>
       <div class="ex-log"></div>` : ''}
       ${restBottom}
     </div>
@@ -15869,9 +15881,9 @@ const APP_GUIDE = [
   { icon: 'mindset', title: 'The readiness check',
     body: `<p>When you tap Start, a quick <strong>readiness check</strong> pops up: three questions (1–5) on sleep, energy and soreness. It takes about ten seconds.</p><p>Answer honestly. There are no right answers. On a lower day the app changes <strong>today's targets</strong>, never your programme: every effort 1 lower (never below 6), and on a really rough day the session is just the warm-up, your first power move and your first main lift, with the rest optional. Sore? Jumps and landings are halved, or skipped if it's bad. A line at the top of the session says what changed, and <strong>Train as written</strong> puts it all back. It also tells me how you're walking in, so I can adjust your <em>next</em> week. Skip it and I'm coaching with less information.</p>` },
   { icon: 'edit', key: 'logging', title: 'Logging your sets',
-    body: `<p>A closed exercise shows its numbers on one line, like <strong>4 × 6 · Effort 7/10 · Down 3 s · Rest 2 min 30 s</strong> (sets × reps, the effort target, how long the lowering takes, the rest), my pill when there's a grip or an intention, and a small orange dot when I've left you a <strong>Coach's Note</strong>. A black <strong>i</strong> after its name means I wrote you a reason for it.</p><p>Tap it to open it (tap its name again to close it): my note comes first, in one line (tap More for all of it), then your sets. Under them are Your history, on an exercise you've done before, and <strong>How to do it</strong> (the video when there is one, what you need, the steps, then the cues). It stays shut until you tap it, then opens right there in its own box. Tap its row again, or Close at the bottom of the box, to shut it. The ▶ on it means there is a video. If the video won't play on your phone, tap <strong>Open in YouTube</strong> under it.</p><p>Every set is already written for you: the <strong>reps</strong> box shows the number I prescribed.</p><p>Put in the weight you used, then <strong>tap the circle</strong> when the set is done. A jump, a hold or a bodyweight move has no kg box. Once you've logged a weight on an exercise, it keeps one. That one tap means "done as written". On a hold, like a plank, the time on each set is a grey button with ▶: tap it and the timer fills the screen, big enough to read from the floor. Get set during 3-2-1, then it counts down and ticks the set at 0. Don't want the timer? Just tap the circle. <strong>Stop</strong> or <strong>✕</strong> stops it. On a hold done each side, it waits after the first side: get set on the other side and tap <strong>Start side 2</strong>. Did fewer (or more)? Type what you actually did: it turns orange, and I see it.</p><p>The small <strong>kg</strong> at the top of the weight boxes, or inside each box on a superset, is the unit. Some machines show pounds, and some show no weight at all. Tap it and pick <strong>kg</strong>, <strong>lb</strong> or <strong>plates</strong>. For plates, count the stack and type that number. Pick it once on an exercise and it stays that way next time. Picked the wrong one? Tap <strong>Undo</strong> in the note that shows.</p><p>An empty weight box shows last time's weight in grey, under a small <em>LAST</em>. Tick the set without typing, and that weight counts for today. A weight you type fills the empty sets below it, so one number in set 1 does the lot. If a weight is far above your numbers for that lift, the circle asks once first: tap it again to keep it.</p><p>Once a set is ticked, <strong>How hard?</strong> opens under it with my target already picked. Felt like the target? Leave it and it folds by itself. Different? Tap your RPE, 6 to 10. It folds into a small tag you can tap to change, and tapping the number you picked clears it. A superset or circuit asks once a round, with the same buttons.</p><p>When the last set has its effort, the card folds into one small line of what you did, even if an earlier set has none, and the next exercise opens. Tick the next set and a set you did not rate folds into a small tag that says How hard?: tap it to rate.</p><p>A <strong>warm-up</strong> is a short list: tap a movement for its steps and cues, ▶ plays its video (with <strong>Open in YouTube</strong> under the player if it won't play), and <strong>tap the circle</strong> on the right when it's done. A superset or circuit has <strong>a circle for each round</strong> under its movements: tick each round as you finish it. A movement with a time has the same grey ▶ button for its timer, and the round is still yours to tick. In a superset or circuit each movement's cues stay open, and <strong>How to do it</strong> under them shows its steps (and its video, when the line starts with ▶).</p><p>In <strong>Train mode</strong>, only the set you are on is big: the weight and the reps, and your effort while you rest. Supersets and circuits come round by round.</p><p>Under the sets, <strong>Note</strong> sits on the left and <strong>Rest ⏱</strong> on the right. The <strong>Note</strong> is for today's session: I get it with this session only, and it stays in your history. Tap <strong>Your history</strong> on the open exercise to read it.</p>` },
+    body: `<p>A closed exercise shows its numbers on one line, like <strong>4 × 6 · Effort 7/10 · Down 3 s · Rest 2 min 30 s</strong> (sets × reps, the effort target, how long the lowering takes, the rest), my pill when there's a grip or an intention, and a small orange dot when I've left you a <strong>Coach's Note</strong>. A black <strong>i</strong> after its name means I wrote you a reason for it.</p><p>Tap it to open it (tap its name again to close it): my note comes first, in one line (tap More for all of it), then your sets. Under them are Your history, on an exercise you've done before, and <strong>How to do it</strong> (the video when there is one, what you need, the steps, then the cues). It stays shut until you tap it, then opens right there in its own box. Tap its row again, or Close at the bottom of the box, to shut it. The ▶ on it means there is a video. If the video won't play on your phone, tap <strong>Open in YouTube</strong> under it.</p><p>Every set is already written for you: the <strong>reps</strong> box shows the number I prescribed.</p><p>Put in the weight you used, then <strong>tap the circle</strong> when the set is done. A jump, a hold or a bodyweight move has no kg box. Once you've logged a weight on an exercise, it keeps one. That one tap means "done as written". On a hold, like a plank, the time on each set is a grey button with ▶: tap it and the timer fills the screen, big enough to read from the floor. Get set during 3-2-1, then it counts down and ticks the set at 0. Don't want the timer? Just tap the circle. <strong>Stop</strong> or <strong>✕</strong> stops it. On a hold done each side, it waits after the first side: get set on the other side and tap <strong>Start side 2</strong>. Did fewer (or more)? Type what you actually did: it turns orange, and I see it.</p><p>The small <strong>kg</strong> at the top of the weight boxes, or inside each box on a superset, is the unit. Some machines show pounds, and some show no weight at all. Tap it and pick <strong>kg</strong>, <strong>lb</strong> or <strong>plates</strong>. For plates, count the stack and type that number. Pick it once on an exercise and it stays that way next time. Picked the wrong one? Tap <strong>Undo</strong> in the note that shows.</p><p>An empty weight box shows last time's weight in grey, under a small <em>LAST</em>. Tick the set without typing, and that weight counts for today. A weight you type fills the empty sets below it, so one number in set 1 does the lot. If a weight is far above your numbers for that lift, the circle asks once first: tap it again to keep it.</p><p>Once a set is ticked, <strong>How hard?</strong> opens under it with my target already picked. Felt like the target? Leave it and it folds by itself. Different? Tap your RPE, 6 to 10. It folds into a small tag you can tap to change, and tapping the number you picked clears it. A superset or circuit asks once a round, with the same buttons.</p><p>When the last set has its effort, the card folds into one small line of what you did, even if an earlier set has none, and the next exercise opens. Tick the next set and a set you did not rate folds into a small tag that says How hard?: tap it to rate.</p><p>A <strong>warm-up</strong> is a short list: tap a movement for its steps and cues, ▶ plays its video (with <strong>Open in YouTube</strong> under the player if it won't play), and <strong>tap the circle</strong> on the right when it's done. A superset or circuit has <strong>a circle for each round</strong> under its movements: tick each round as you finish it. A movement with a time has the same grey ▶ button for its timer, and the round is still yours to tick. In a superset or circuit each movement's cues stay open, and <strong>How to do it</strong> under them shows its steps (and its video, when the line starts with ▶).</p><p>When you press Start, the warm-up opens with its movements showing. Tick a round and I tell you which round is next, with its rest one tap away. A round's How hard? shows once you tick it.</p><p>In <strong>Train mode</strong>, only the set you are on is big: the weight and the reps, and your effort while you rest. Supersets and circuits come round by round.</p><p>Under the sets, <strong>Note</strong> sits on the left and <strong>Rest ⏱</strong> on the right. The <strong>Note</strong> is for today's session: I get it with this session only, and it stays in your history. Tap <strong>Your history</strong> on the open exercise to read it.</p>` },
   { icon: 'tracking', key: 'guided', title: 'Train mode',
-    body: `<p><strong>Train mode</strong> takes you through the session one step at a time. It starts with your warm-up, one move at a time: a move with a time has a ▶ timer, and <strong>Done</strong> ticks the move you are on. <strong>Skip</strong> moves on, and I see it was skipped.</p><p>Then one set at a time. The weight box shows last time's weight: do the set and tap <strong>Done · start rest</strong>, and that weight counts unless you type a new one. The rest opens as a half sheet: it asks how hard the set was, with my target already picked, and says what comes next. Tap <strong>I'm ready</strong> to start early, or <strong>Train without the rest timer</strong> to go set to set: How hard? then sits on the set screen, with a link to turn the rest timer back on. <strong>‹ Prev</strong> goes back a set. Supersets and circuits come round by round. In a week where my note sets a limit, it sits under the top bar, like <strong>Max effort 7</strong>.</p><p>At the top, the strip fills as you go, one piece per exercise. <strong>Pause</strong> pauses the session's clock. <strong>List</strong> takes you to the whole day, and <strong>Back to Train mode</strong> brings you back to the set you are on.</p><p>At the end, <strong>Finish session ✓</strong> takes you to the card to rate the session and tap <strong>Done</strong>.</p><p>List is the normal way: you see the whole day and tick as you go. To go one set at a time, pick Train mode under the day's name, and the app remembers your pick. In Train mode, ⋯ at the bottom has Pause, the rest timer, Ask Amir, Stop here and Reset.</p>` },
+    body: `<p><strong>Train mode</strong> takes you through the session one step at a time. It starts with your warm-up, one move at a time: a move with a time has a ▶ timer, and <strong>Done</strong> ticks the move you are on. <strong>Skip</strong> moves on, and I see it was skipped.</p><p>A circuit in the warm-up goes the same way: one movement at a time, round by round, with its rest between rounds.</p><p>Then one set at a time. The weight box shows last time's weight: do the set and tap <strong>Done · start rest</strong>, and that weight counts unless you type a new one. The rest opens as a half sheet: it asks how hard the set was, with my target already picked, and says what comes next. Tap <strong>I'm ready</strong> to start early, or <strong>Train without the rest timer</strong> to go set to set: How hard? then sits on the set screen, with a link to turn the rest timer back on. <strong>‹ Prev</strong> goes back a set. Supersets and circuits come round by round. In a week where my note sets a limit, it sits under the top bar, like <strong>Max effort 7</strong>.</p><p>At the top, the strip fills as you go, one piece per exercise. <strong>Pause</strong> pauses the session's clock. <strong>List</strong> takes you to the whole day, and <strong>Back to Train mode</strong> brings you back to the set you are on.</p><p>At the end, <strong>Finish session ✓</strong> takes you to the card to rate the session and tap <strong>Done</strong>.</p><p>List is the normal way: you see the whole day and tick as you go. To go one set at a time, pick Train mode under the day's name, and the app remembers your pick. In Train mode, ⋯ at the bottom has Pause, the rest timer, Ask Amir, Stop here and Reset.</p>` },
   { icon: 'technique', title: 'The ⓘ: what an exercise is for',
     body: `<p>The small <strong>i</strong> at the right end of every exercise answers what you'd ask me about it. <strong>What does it do?</strong> and the qualities it builds (tap one to read what it means). <strong>How does it help on court?</strong> <strong>Where will I feel it?</strong> shows your body front and back with the working muscles in green, and a line under it names them, the main ones first.</p><p>Then three short lists. Under <strong>Too hard?</strong> are the <strong>Regressions</strong>, easier versions of the same movement. Under <strong>Too easy?</strong> are the <strong>Progressions</strong>, harder versions. Under <strong>Other kit?</strong> are the <strong>Alternatives</strong>, the same movement on other equipment. Tap a name to read about it. A name marked <em>Not in the app yet</em> has no page of its own yet.</p><p>When the <strong>i</strong> is orange, I picked that exercise because of something about <em>you</em>: your goal, your knee, your last test. The sheet opens with that reason under <strong>Why am I doing this?</strong>, signed by me. When your plan has reasons like that, they're on one page too: tap <strong>Why your plan looks like this</strong> on <strong>Progress</strong>, under your current cycle in the Game Plan.</p><p><strong>Your history</strong> at the bottom says how many times you've done it and what you did last time. Tap it for your last 12 sessions.</p><p>Every exercise is also in <strong>Library → Exercises</strong>, with <strong>How do I do it?</strong> (the video when there is one, the steps and the cues), and there you can also see every day of your plan that uses it. Moving to a harder version is my call, made when I write your next cycle. If your gym doesn't have the equipment, message me and I'll swap it.</p>` },
   { icon: 'schedule', title: 'What each day builds',
@@ -29534,13 +29546,14 @@ function paintSessionChrome() {
 }
 // Train mode left for the list (its List button) mid-session: one black pill over the bar takes the athlete back, at the set they are on. Only
 // while Train mode is their pick, the clock runs or is paused, and something is still to do.
+let _trainFinished = null;   // the day whose Train mode ended on Finish session; cleared when Train mode opens again
 function paintTrainBack() {
   let pill = document.getElementById('trainBack');
   const act = document.querySelector('#day-view:not([hidden]) .day-content.active');
   const wsOn = !act && !!document.querySelector('#screen-workout.active');   // a Library workout (2026-12-11)
   const day = act ? act.id.slice(3) : wsOn ? 'ws' : null, bar = day && document.getElementById('timer-' + day);
   let show = false;
-  if (day && bar && bar.classList.contains('slim') && guidedPref() && !(typeof STEP !== 'undefined' && STEP) && dayHasStandard(day)) {
+  if (day && bar && bar.classList.contains('slim') && guidedPref() && !(typeof STEP !== 'undefined' && STEP) && dayHasStandard(day) && _trainFinished !== String(day)) {
     const st = getDayCompletion(day);
     show = st.total > 0 && st.done < st.total;
   }
@@ -29885,6 +29898,7 @@ function beginSession(day) {
   if (guidedPref() && dayHasStandard(day)) window._pendingGuidedDay = day;   // the "One set at a time" switch: Start begins in Guided
   startTimerNow(day);
   paintToday(day);
+  if (!guidedPref() || !dayHasStandard(day)) openWarmAtStart(day);   // the list starts at the warm-up (Train mode walks it itself)
   if (ask) openCheckinSheet(day);
 }
 // The warm-up card opens and closes its list (the chevron turns). `open` forces it: "Show me" on the unticked warm-up opens it first.
@@ -29894,6 +29908,16 @@ function toggleWarm(sec, open) {
   list.hidden = !on;
   btn.setAttribute('aria-expanded', String(on));
   sec.classList.toggle('open', on);
+  // Its activation circuit shows its movements at once (Amir, 2026-12-12: "it doesnt show any of the activation exercises"): it was a second
+  // folded card inside the warm-up, "Lower Primer · Twice", with the movements one more tap away.
+  if (on) list.querySelectorAll('.checklist-item.round-group.collapsed:not(.checked)').forEach(c => foldCard(c, true));
+}
+// Start on the list opens the warm-up while anything in it is unticked, and brings it into view: the session starts there (2026-12-12).
+function openWarmAtStart(day) {
+  const sec = document.querySelector('#day' + day + ' .dv-warm');
+  if (!sec || !sec.querySelector('.checklist-item:not(.checked)')) return;
+  toggleWarm(sec, true);
+  setTimeout(() => sec.scrollIntoView({ behavior: prefersNoMotion() ? 'auto' : 'smooth', block: 'start' }), 60);
 }
 // A MOMENT'S NOTE from Amir (SCHEMA.md → notes.cards[].when): one small black bubble under the Start row, his initials, the card's title and
 // its one line, and › that opens the card in place. Today it brings a `first-day:<exercise>` card on the first day that holds that exercise, a
@@ -33428,6 +33452,10 @@ function paintRoundTicks(card) {
     const b = row.querySelector('.round-tick');
     if (b) b.setAttribute('aria-pressed', String(!!t[i]));
   });
+  // ONE ROUND AT A TIME (Amir, 2026-12-12): a round's How hard? waits until that round is ticked (or already has a rating); all three showed at once.
+  d.querySelectorAll('.ex-log .rpe-row[data-round]').forEach(row => {
+    row.classList.toggle('rt-wait', !t[parseInt(row.dataset.round, 10)] && !row.querySelector('.rpe-btn.selected'));
+  });
 }
 function setRoundsAll(card, on) {
   saveRoundTicks(card, Array.from({ length: parseInt(card.dataset.rounds, 10) || 1 }, () => !!on));
@@ -33454,6 +33482,12 @@ function tickRound(ev, btn) {
   if (navigator.vibrate) navigator.vibrate(12);
   if (!on) return;
   offerClock(card.dataset.day);
+  // Round N done: say the next one, and offer the rest written between rounds (the list never starts a rest by itself, 2026-12-11) (2026-12-12)
+  if (!all && !STEP) {
+    const t = roundTicks(card), nx = t.indexOf(false), rest = parseInt(card.dataset.circRest, 10) || 0;
+    if (nx >= 0) aaToast('Round ' + (i + 1) + ' done. Round ' + (nx + 1) + ' next.', rest
+      ? { action: 'Start rest', dismiss: 'Not now', run: () => roundRest(card, rest, nx + 1) } : { ms: 3000 });
+  }
   if (all) {
     nudgeUnticked(card.dataset.day);
     if (!(cardDetail(card) || card).querySelector('.rpe-row') && !STEP) { foldCard(card, false); setTimeout(() => nudgeFinishCard(card.dataset.day), 700); }
@@ -33507,6 +33541,7 @@ function attachCircuitLog(card) {
       const saved  = rpeOn(card.dataset.day, rpeKey);
       const div    = document.createElement('div');
       div.className = 'rpe-row';
+      div.dataset.round = String(round - 1);   // shown once its round is ticked (paintRoundTicks(), 2026-12-12)
       const rw = cardRoundName(card);
       const label = rounds > 1 ? (rw === 'round' ? `R${round}` : roundWord(rw, 1, true) + ' ' + round) + ' · How hard?' : 'How hard?';
       div.innerHTML = `<button type="button" class="rpe-label" onclick="event.stopPropagation(); openHelp('rpe')" aria-label="${rounds > 1 ? roundWord(rw, 1, true) + ' ' + round + ': how hard' : 'How hard'}? What effort means">${label}</button>` +
@@ -34697,6 +34732,7 @@ function finishRound(it) {
 }
 
 function openStepMode(day) {
+  _trainFinished = null;
   const seq = buildStepSeq(day);
   if (!seq.some(it => !it.group)) return;   // nothing loggable today (e.g. a circuit-only day): no Guided
   // Reopened mid-session: start at the first set not yet ticked, not at set 1 (WK-01).
@@ -34759,6 +34795,7 @@ function renderStep() {
       + (nl ? `<div class="ex-numline step-ex-nums">${nl.innerHTML}</div>` : '')
       + (pl ? `<div class="ex-summary step-ex-pills">${pl.innerHTML}</div>` : '');
     scroll.appendChild(STEP.homeDetail);
+    scroll.classList.toggle('is-circ', !!item.circuit);   // a round of a superset: Done ticks it, its circles and Log stay off (2026-12-12)
     fitNotes(STEP.homeDetail);
   }
 
@@ -34860,6 +34897,44 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 // A step of items with nothing to log (buildStepSeq()): one row each, its numbers under its name, a ring that ticks it. The ring is
 // the card's own tick (toggleCheckOnly()), so the list and Guided never disagree.
+// A WARM-UP CIRCUIT IN TRAIN MODE, one move at a time (Amir, 2026-12-12: "it doesnt show any of the activation exercises, it doesnt come with
+// you to do 2 rounds"). It was one move ("Lower Primer · Twice") that Done ticked whole. Now each of its movements is a move, round by round: the
+// round's movements are read from the card's own rows (.round-row), the round's tick is the card's own (setRoundDone()), and where the athlete is
+// inside a round lives only in STEP.wi (a reopened Train mode starts the round again, which costs a few reps, never a tick).
+function warmItemsOf(card) {
+  return [...(cardDetail(card) || card).querySelectorAll('.round-row')].map(r => {
+    const nm = r.querySelector('[data-name]'), rn = r.querySelector('.round-name'), dt = r.querySelector('.round-detail');
+    return { row: r, name: nm ? nm.dataset.name : (rn ? rn.childNodes[0].textContent : '').trim(), dose: dt ? (dt.dataset.en || dt.textContent).trim() : '', hold: r.dataset.hold };
+  });
+}
+// Where a warm-up circuit is: { r: the round (0-based), n: rounds, i: the movement in it, items }, or null when it is done.
+function warmAt(card) {
+  const n = parseInt(card.dataset.rounds, 10) || 1, t = roundTicks(card), r = t.indexOf(false);
+  if (r < 0) return null;
+  const key = card.querySelector('.item-name').textContent.trim();
+  STEP.wi = STEP.wi || {};
+  const w = STEP.wi[key];
+  const items = warmItemsOf(card);
+  return { key, r, n, i: w && w.r === r ? Math.min(w.i, Math.max(0, items.length - 1)) : 0, items };
+}
+// The rest between a circuit's rounds: the circuit's name as the title (a name, never translated) and "Round N next" on the line under it.
+function roundRest(card, secs, next) {
+  openRest(secs, card.querySelector('.item-name').textContent.trim(), { card, circuit: true });
+  const sl = document.getElementById('timerSetLine');
+  if (sl) sl.textContent = 'Round ' + next + ' next';
+}
+// Done on a warm-up circuit's movement: the next movement, or at the round's end the round's tick and its rest (the rest written between
+// rounds, when Train mode's rest is on), or after the last round the circuit is ticked and the warm-up goes on as before.
+function warmCircDone(card) {
+  const at = warmAt(card);
+  if (!at) return false;
+  if (at.i < at.items.length - 1) { STEP.wi[at.key] = { r: at.r, i: at.i + 1 }; return true; }
+  STEP.wi[at.key] = { r: at.r + 1, i: 0 };
+  setRoundDone(card, at.r, true);
+  const rest = parseInt(card.dataset.circRest, 10) || 0;
+  if (at.r < at.n - 1 && rest && trainRestOn()) roundRest(card, rest, at.r + 2);
+  return true;
+}
 function renderGroupStep(item, scroll) {
   restoreStepHome();
   const day = STEP.day;
@@ -34871,9 +34946,15 @@ function renderGroupStep(item, scroll) {
   const nameOf = c => c.querySelector('.item-name').textContent.trim();
   const doseOf = c => numLineText(c.querySelector('.ex-numline'));
   const now = cur >= 0 ? item.cards[cur] : null;
-  const nowHtml = now ? `<div class="sg-now"><div class="sg-now-k">Now · ${cur + 1} of ${item.cards.length}</div><div class="sg-now-name">${esc(nameOf(now))}</div>`
+  const wat = now && now.classList.contains('round-group') ? warmAt(now) : null;
+  const wIt = wat && wat.items[wat.i];
+  const nowHtml = wIt ? `<div class="sg-now sg-circ"><div class="sg-now-k">Now · ${esc(nameOf(now))} · Round ${wat.r + 1} of ${wat.n}</div><div class="sg-now-name">${esc(wIt.name)}</div>`
+    + (wIt.hold ? `<div class="sg-now-hold">${holdPillHTML(wIt.dose || holdSecWords(wIt.hold))}</div>` : (wIt.dose ? `<div class="sg-now-dose">${esc(wIt.dose)}</div>` : ''))
+    + `<ol class="sg-round">${wat.items.map((x, j) => `<li class="${j < wat.i ? 'done' : j === wat.i ? 'now' : ''}"><span class="sg-l">${String.fromCharCode(65 + j)}</span><span class="sg-rn">${esc(x.name)}</span><span class="sg-rd">${esc(x.dose)}</span></li>`).join('')}</ol>`
+    + `</div>` : now ? `<div class="sg-now"><div class="sg-now-k">Now · ${cur + 1} of ${item.cards.length}</div><div class="sg-now-name">${esc(nameOf(now))}</div>`
     + (now.dataset.hold ? `<div class="sg-now-hold">${holdPillHTML(doseOf(now) || holdSecWords(now.dataset.hold))}</div>` : (doseOf(now) ? `<div class="sg-now-dose">${esc(doseOf(now))}</div>` : ''))
     + `</div>` : '';
+  scroll.classList.remove('is-circ');
   scroll.innerHTML = `<div class="step-ex-name">${esc(item.name)}</div>${STEP.wc ? warmClockHTML() : ''}${nowHtml}<div class="step-group"${now && item.cards.length === 1 ? ' hidden' : ''}>` + item.cards.map((c, k) => {
     const done = c.classList.contains('checked');
     const dose = doseOf(c);
@@ -34886,7 +34967,8 @@ function renderGroupStep(item, scroll) {
   }));
   // The timer pill on the move: the hold screen for that row (holdGate(), row null), which ticks it at 0; the step redraws when a tick lands.
   const hp = scroll.querySelector('.sg-now .hold-pill');
-  if (hp && now) hp.onclick = ev => { ev.stopPropagation(); const rt = now.querySelector('.row-tick'); if (rt) holdGate(now, null, rt, 0, nameOf(now), 1, day); };
+  if (hp && wIt) hp.onclick = ev => { ev.stopPropagation(); const own = wIt.row.querySelector('.hold-pill'); if (own) own.click(); };
+  else if (hp && now) hp.onclick = ev => { ev.stopPropagation(); const rt = now.querySelector('.row-tick'); if (rt) holdGate(now, null, rt, 0, nameOf(now), 1, day); };
   if (STEP.groupObs) STEP.groupObs.disconnect();
   STEP.groupObs = new MutationObserver(() => { if (STEP && STEP.seq[STEP.pos] === item) renderStep(); });
   item.cards.forEach(c => STEP.groupObs.observe(c, { attributes: true, attributeFilter: ['class'] }));
@@ -34902,7 +34984,7 @@ function renderGroupStep(item, scroll) {
   // The eyebrow says where it sits, as a set's says "Exercise 1 of 6"; the bar's title already names it.
   const nxt = STEP.seq.slice(STEP.pos + 1).find(x => !x.group);
   document.getElementById('step-eyebrow').textContent = nxt ? (nxt.exI === 0 ? 'Before you start' : 'Before exercise ' + (nxt.exI + 1)) : 'After the last exercise';
-  document.getElementById('step-pill').textContent = item.cards.length === 1 ? '1 move' : item.cards.length + ' moves';
+  document.getElementById('step-pill').textContent = wat ? 'Round ' + (wat.r + 1) + ' of ' + wat.n : item.cards.length === 1 ? '1 move' : item.cards.length + ' moves';
   document.getElementById('step-name').textContent = item.name;
   paintStepAbout();
   renderStepFooter();
@@ -34926,7 +35008,12 @@ function renderStepFooter() {
   const it = STEP.seq[STEP.pos];
   const done = stepDone(it);
   paintStepProg();
-  const label = done ? (isLast ? 'Finish session ✓' : 'Next →') : it.group ? (it.cards.filter(c => !c.classList.contains('checked')).length > 1 ? 'Done · next move' : 'Done ✓')
+  const gLeft = it.group ? it.cards.filter(c => !c.classList.contains('checked')) : [];
+  const gAt = gLeft[0] && gLeft[0].classList.contains('round-group') ? warmAt(gLeft[0]) : null;
+  const gLastMove = !gAt || (gAt.r === gAt.n - 1 && gAt.i === gAt.items.length - 1);
+  const gRestNext = gAt && gAt.i === gAt.items.length - 1 && gAt.r < gAt.n - 1;
+  const label = done ? (isLast ? 'Finish session ✓' : 'Next →') : it.group ? (gRestNext ? (trainRestOn() && gLeft[0].dataset.circRest ? 'Done · rest ' + formatRestLabel(parseInt(gLeft[0].dataset.circRest, 10)) : 'Done · round ' + (gAt.r + 2))
+      : (!gLastMove || gLeft.length > 1) ? 'Done · next move' : 'Done ✓')
     : (trainRestOn() || it.circuit) ? 'Done · start rest ✓' : 'Done · next';
   // A group not yet ticked has Skip where ‹ Prev would be on the first step: it moves on, and the items stay unticked.
   const skip = it.group && !done && !isLast ? `<button type="button" class="step-nav-btn" onclick="stepAdvance()">Skip</button>` : '';
@@ -35103,6 +35190,12 @@ function stepPrimary() {
   const item = STEP.seq[STEP.pos];
   if (item.group && !stepDone(item)) {
     const left = item.cards.filter(c => !c.classList.contains('checked'));
+    // a warm-up circuit: one movement at a time, round by round (warmCircDone()); its last movement of its last round ticks it
+    if (left[0] && left[0].classList.contains('round-group')) {
+      const at = warmAt(left[0]);
+      if (at && !(at.r === at.n - 1 && at.i === at.items.length - 1)) { warmCircDone(left[0]); renderStep(); return; }
+      if (at) { warmCircDone(left[0]); left.splice(0, 1); }   // ticked by its last round: never toggled back below
+    }
     if (left.length > 1) { toggleCheckOnly(left[0], STEP.day); renderStep(); return; }   // one move at a time; the last one moves on
     left.forEach(c => toggleCheckOnly(c, STEP.day));
     if (STEP.pos === STEP.seq.length - 1) showStepComplete(); else stepAdvance();
@@ -35132,6 +35225,7 @@ function stepPrimary() {
 function stepFinish() {
   if (!STEP) return;
   const day = STEP.day;
+  _trainFinished = String(day);   // Back to Train mode stays off the finish card the athlete was just brought to (2026-12-12)
   closeStepMode();
   const card = document.getElementById('confirm-' + day);
   if (!card) return;
@@ -35293,9 +35387,18 @@ function stepPrev() {
   if (STEP.pos > 0) { STEP.pos--; renderStep(); }
 }
 
+// The last screen (2026-12-12: it said "Guided session · Complete" over the last exercise's boxes, with Exit beside Finish): the session's own
+// screen now, the exercise put back on its card, ⋯ and Finish session; List in the head is the way out, as on every step.
 function showStepComplete() {
-  document.getElementById('step-eyebrow').textContent = 'Guided session';
-  document.getElementById('step-pill').textContent = 'Complete';
+  restoreStepHome();
+  const sc = document.getElementById('step-scroll');
+  sc.classList.remove('is-circ');
+  sc.innerHTML = '';
+  const ab = document.getElementById('step-about'); if (ab) ab.hidden = true;
+  document.getElementById('step-name').textContent = 'Session complete';
+  document.getElementById('step-eyebrow').textContent = STEP && STEP.day !== 'ws' ? 'Day ' + STEP.day : 'Workout';
+  document.getElementById('step-pill').textContent = 'All done';
+  paintStepProg();   // the strip fills its last piece too
   // "Everything" only when every item of the day is ticked; a skipped warm-up stays named (G1).
   const left = STEP ? STEP.seq.filter(it => it.group && !stepDone(it)).map(it => it.name) : [];
   document.getElementById('step-scroll').insertAdjacentHTML('beforeend', `
@@ -35305,7 +35408,7 @@ function showStepComplete() {
       <p class="step-complete-sub">${left.length ? esc(left.join(' and ')) + ' not ticked. ' : ''}Finish the session to rate it and send it to your coach.</p>
     </div>`);
   document.getElementById('step-footer').innerHTML =
-    `<button type="button" class="step-nav-btn" onclick="closeStepMode()">Exit</button>
+    `<button type="button" class="step-more" onclick="stepMore(event)" aria-haspopup="menu" aria-label="More: Pause, Rest timer, Ask Amir, Stop here and Reset">⋯</button>
      <button type="button" class="step-primary-btn" onclick="stepFinish()">Finish session ✓</button>`;
 }
 

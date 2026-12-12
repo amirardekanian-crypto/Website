@@ -261,7 +261,7 @@ const t = H.checker();
     await goStep(p, 'Engine', 2);
     await p.click('#step-footer .step-primary-btn'); await H.until(p, () => document.getElementById('step-pill').textContent === 'Complete', 2000); await H.settle(p);
     const last = await p.evaluate(() => ({ timer: document.getElementById('timerOverlay').classList.contains('visible'), eb: document.getElementById('step-eyebrow').textContent, pill: document.getElementById('step-pill').textContent }));
-    t.check('the last set: no rest at all (so no Next line); Guided says Complete', !last.timer && last.eb === 'Guided session' && last.pill === 'Complete', JSON.stringify(last));
+    t.check('the last set: no rest at all (so no Next line); the session\'s last screen says Day N · All done (2026-12-12)', !last.timer && /^Day \d+$/.test(last.eb) && last.pill === 'All done', JSON.stringify(last));
     await ctx.close();
   }
   {   // a circuit round: the circuit's name and no ⓘ in the bar, and its rest asks for the round's RPE on the paper

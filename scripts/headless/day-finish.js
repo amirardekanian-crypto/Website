@@ -600,6 +600,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     await still(p);
     const w2 = await p.evaluate(() => { const s = getDayCompletion('1'); return { done: s.done, total: s.total, preps: [...document.querySelectorAll('#day1 .is-prep')].every(c => c.classList.contains('checked')) }; });
     t.check('step 1a: Yes ticks the warm-up and the day is whole', w2.preps && w2.done === w2.total, JSON.stringify(w2));
+    await H.until(p, () => { const y = scrollY, was = window.__lastY; window.__lastY = y; return was === y; }, 2000);   // Start's own scroll to the warm-up (2026-12-12) has landed
     await p.evaluate(() => scrollTo(0, 0)); await still(p);   // the bar steps aside while the finish card is on screen (data-inview)
     await H.until(p, () => { const b = document.querySelector('#timer-1 .session-timer-btn'); return b && b.getBoundingClientRect().height > 0; }, 3000);   // and comes back once it is not
 
@@ -790,6 +791,99 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     t.check('step 4e: the pill takes the athlete back into Train mode', await p.evaluate(() => !!STEP && document.getElementById('trainBack').hidden));
     t.check('step 4: no page errors', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
+  }
+
+  // ═══ The walk-through fixes (Amir, 2026-12-12: "in the preparation and warm up, it doesnt show any of the activation exercises, it doesnt
+  //     come with you to do 2 rounds") ═══════════════════════════════════════════════════════════════════════════════════════
+  //   a. List: Start opens the warm-up with its circuit's movements showing; a round ticked says the next one and offers its rest
+  //   b. a superset's How hard? waits for its round
+  //   c. Train mode walks the warm-up circuit movement by movement, round by round, with its rest between rounds, and ticks it whole
+  //   d. Train mode's last screen is the session's, and Back to Train mode stays off the finish card
+  {
+    const P = H.fixture();
+    const d0 = P.workouts.days[0];
+    d0.blocks = [
+      { title: 'Activation & Prep', exercises: [
+        { type: 'simple', name: 'Stationary Bike', exId: 'stationary-bike', rx: { time: '5 min' } },
+        { type: 'circuit', name: 'Lower Primer', rx: { rounds: 2, rest: 30 }, items: [
+          { name: 'Banded Glute Bridge', rx: { reps: 15 } }, { name: 'Bodyweight Squat', rx: { reps: 10 } }, { name: 'Dead Bug', rx: { reps: 8 } } ] } ] },
+      { title: 'Strength', exercises: [
+        { type: 'standard', name: 'Barbell Back Squat', exId: 'barbell-back-squat', rx: { sets: 2, reps: 6, rpe: 7, rest: 120 } },
+        { type: 'circuit', name: 'Push-Pull Superset', rx: { rounds: 3, rest: 90 }, items: [
+          { name: 'Dumbbell Bench Press', rx: { reps: 10, rpe: 8 } }, { name: 'Chest-Supported Dumbbell Row', rx: { reps: 12, rpe: 8 } } ] } ] } ];
+    // a, b: the list
+    {
+      const { ctx, p } = await openDay(browser, { w: 390, h: 844, prog: P });
+      await p.evaluate(() => beginSession('1')); await H.settle(p);
+      await p.evaluate(() => { if (document.querySelector('#hist-overlay.visible')) closeHistorySheet(); }); await H.settle(p);
+      const a1 = await p.evaluate(() => { const w = document.querySelector('#day1 .dv-warm'), c = w && w.querySelector('.round-group');
+        return { open: !!w && w.classList.contains('open'), circOpen: !!c && !c.classList.contains('collapsed'), moves: c ? [...c.querySelectorAll('.round-row')].filter(r => r.getBoundingClientRect().height > 0).length : 0 }; });
+      t.check('walk a: Start on the list opens the warm-up, its circuit open with its three movements showing', a1.open && a1.circOpen && a1.moves === 3, JSON.stringify(a1));
+      await p.locator('#day-view .checklist-item', { hasText: 'Lower Primer' }).first().locator('.round-tick').nth(0).click(); await H.settle(p);
+      const a2 = await p.evaluate(() => { const t = document.getElementById('aaToast'); return t && !t.hidden ? t.innerText.replace(/\s+/g, ' ') : ''; });
+      t.check('walk a: round 1 ticked says Round 2 next and offers Start rest', /Round 1 done\. Round 2 next\./.test(a2) && /Start rest/.test(a2), a2);
+      await p.locator('#aaToast .aa-toast-go').click(); await H.settle(p);
+      const a3 = await p.evaluate(() => ({ rest: document.getElementById('timerOverlay').classList.contains('visible'), secs: timerDuration, title: document.getElementById('timer-exercise-name').textContent, line: document.getElementById('timerSetLine').textContent }));
+      t.check('walk a: Start rest opens the 30 s written between rounds, named Lower Primer with Round 2 next under it', a3.rest && a3.secs === 30 && a3.title === 'Lower Primer' && a3.line === 'Round 2 next', JSON.stringify(a3));
+      await p.evaluate(() => closeTimer()); await H.settle(p);
+      const ss = p.locator('#day-view .checklist-item', { hasText: 'Push-Pull Superset' }).first();
+      await ss.locator('.item-name').click(); await H.settle(p);
+      const vis = () => ss.evaluate(c => [...(cardDetail(c) || c).querySelectorAll('.ex-log .rpe-row')].map(r => getComputedStyle(r).display !== 'none'));
+      const b1 = await vis();
+      await ss.locator('.round-tick').nth(0).click(); await H.settle(p);
+      const b2 = await vis();
+      t.check('walk b: a superset shows no How hard? before a round is ticked, then only round 1\'s', b1.length === 3 && b1.every(v => !v) && b2[0] && !b2[1] && !b2[2], JSON.stringify({ b1, b2 }));
+      t.check('walk a-b: no page errors', p.errs.length === 0, p.errs.join(' | '));
+      await ctx.close();
+    }
+    // c, d: Train mode
+    {
+      const { ctx, p } = await openDay(browser, { w: 390, h: 844, prog: P, train: true });
+      await p.evaluate(() => beginSession('1')); await H.settle(p);
+      await p.evaluate(() => { if (document.querySelector('#hist-overlay.visible')) closeHistorySheet(); }); await H.settle(p);
+      const read = () => p.evaluate(() => ({ k: (document.querySelector('#step-scroll .sg-now-k') || {}).textContent, name: (document.querySelector('#step-scroll .sg-now-name') || {}).textContent,
+        pill: document.getElementById('step-pill').textContent, btn: (document.querySelector('#step-footer .step-primary-btn') || {}).textContent, list: document.querySelectorAll('#step-scroll .sg-round li').length }));
+      const done = async () => { await p.click('#step-footer .step-primary-btn'); await H.settle(p); };
+      await done();   // the bike
+      const seen = [];
+      for (let k = 0; k < 6; k++) {
+        const r = await read(); seen.push(r);
+        await done();
+        if (await p.evaluate(() => document.getElementById('timerOverlay').classList.contains('visible'))) {
+          seen.push({ rest: await p.evaluate(() => ({ secs: timerDuration, title: document.getElementById('timerSetLine').textContent })) });
+          await p.evaluate(() => closeTimer()); await H.settle(p);
+        }
+      }
+      const moves = seen.filter(x => x.name);
+      t.check('walk c: Train mode walks the circuit movement by movement, round by round (A, B, C, then again), naming the circuit and the round',
+        moves.length === 6 && moves.map(m => m.name).join(',') === 'Banded Glute Bridge,Bodyweight Squat,Dead Bug,Banded Glute Bridge,Bodyweight Squat,Dead Bug'
+        && /Lower Primer · Round 1 of 2/.test(moves[0].k) && /Round 2 of 2/.test(moves[3].k) && moves[0].pill === 'Round 1 of 2' && moves[0].list === 3, JSON.stringify(moves));
+      const rest = seen.find(x => x.rest);
+      t.check('walk c: the round\'s last movement says Done · rest 30 s, and the 30 s rest titled Round 2 next opens once, between the rounds',
+        moves[2].btn === 'Done · rest 30 s' && seen.filter(x => x.rest).length === 1 && rest.rest.secs === 30 && rest.rest.title === 'Round 2 next', JSON.stringify(seen.map(x => x.btn || x.rest)));
+      const c3 = await p.evaluate(() => ({ circ: document.querySelector('#day1 .round-group').classList.contains('checked'), on: STEP && !STEP.seq[STEP.pos].group, name: STEP && STEP.seq[STEP.pos].name }));
+      t.check('walk c: after the last round the circuit is ticked and Train mode goes on to the first exercise', c3.circ && c3.on && c3.name === 'Barbell Back Squat', JSON.stringify(c3));
+      // the superset in Train mode: its round circles and Log are off its screen
+      await p.evaluate(() => { STEP.pos = STEP.seq.findIndex(it => it.circuit); renderStep(); }); await H.settle(p);
+      const c4 = await p.evaluate(() => ({ circ: document.getElementById('step-scroll').classList.contains('is-circ'), ticks: [...document.querySelectorAll('#step-scroll .round-tick')].filter(b => b.getBoundingClientRect().height > 0).length,
+        rpe: [...document.querySelectorAll('#step-scroll .ex-log .rpe-row')].filter(b => b.getBoundingClientRect().height > 0).length, pill: document.getElementById('step-pill').textContent }));
+      t.check('walk b: Train mode\'s superset round shows the round, not every round\'s circle and How hard?', c4.circ && c4.ticks === 0 && c4.rpe === 0 && c4.pill === 'Round 1 of 3', JSON.stringify(c4));
+      // to the end
+      for (let k = 0; k < 12 && await p.evaluate(() => !!STEP && !document.querySelector('#step-scroll .step-complete')); k++) {
+        await done();
+        if (await p.evaluate(() => document.getElementById('timerOverlay').classList.contains('visible'))) { await p.evaluate(() => closeTimer()); await H.settle(p); }
+      }
+      const d1 = await p.evaluate(() => ({ eb: document.getElementById('step-eyebrow').textContent, pill: document.getElementById('step-pill').textContent, name: document.getElementById('step-name').textContent,
+        title: (document.querySelector('.step-complete-title') || {}).textContent, boxes: document.querySelectorAll('#step-scroll .gs-in, #step-scroll .ex-set-row').length,
+        foot: [...document.querySelectorAll('#step-footer button')].map(b => b.textContent.trim()) }));
+      t.check('walk d: the last screen is the session\'s: Day 1 · All done, Session complete, Everything logged, no exercise boxes, ⋯ and Finish session',
+        d1.eb === 'Day 1' && d1.pill === 'All done' && d1.name === 'Session complete' && d1.title === 'Everything logged.' && d1.boxes === 0 && d1.foot.join('|') === '⋯|Finish session ✓', JSON.stringify(d1));
+      await p.click('#step-footer .step-primary-btn'); await H.settle(p);
+      const d2 = await p.evaluate(() => ({ step: !!STEP, pill: !!document.getElementById('trainBack') && getComputedStyle(document.getElementById('trainBack')).display !== 'none' && !document.getElementById('trainBack').hidden }));
+      t.check('walk d: Finish session lands on the finish card with no Back to Train mode over it', !d2.step && !d2.pill, JSON.stringify(d2));
+      t.check('walk c-d: no page errors', p.errs.length === 0, p.errs.join(' | '));
+      await ctx.close();
+    }
   }
 
   await browser.close();

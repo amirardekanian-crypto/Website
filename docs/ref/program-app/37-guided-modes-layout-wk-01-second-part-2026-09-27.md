@@ -68,5 +68,23 @@ for the Rest button, Last time as one line). `day-finish.js` 4a, 4e, 4g.
 an exercise (the list, Train mode, the Library) has his photo where the clay quote was (`.ex-coach-note::before`, `assets/img/coach.jpg`, mirrored in
 Farsi), and the day's moment note (`paintDayNote()`) his photo for the AA initials. The week note and the day's end message already carried it.
 
+**The walk-through fixes** (Amir, 2026-12-12: *"as an athlete, open a training day, and start to finish ... in the preparation and warm up, it doesnt show
+any of the activation exercises, it doesnt come with you to do 2 rounds"*, then *"Fix all of it"*). A day walked start to finish in both modes found:
+- **Train mode's warm-up circuit** was one move ("Lower Primer · Twice") that Done ticked whole. Now `renderGroupStep()` walks it movement by movement,
+  round by round (`warmItemsOf()` reads the card's own `.round-row`s, `warmAt()` where the athlete is, kept only in `STEP.wi`; `warmCircDone()` moves on,
+  ticks the round with `setRoundDone()` at its end and opens the rest written between rounds when Train mode's rest is on, `roundRest()`): *Now · Lower
+  Primer · Round 1 of 2*, the movement and its dose (a timed one its timer pill, the row's own), the round's movements under it with the done ones struck,
+  the head's pill *Round 1 of 2*, Done reading *Done · next move* or *Done · rest 30 s*. `stepPrimary()` takes the circuit out of the moves left once its last
+  round ticks it, or the forEach below untoggled it.
+- **The list** opened on nothing after Start: `openWarmAtStart()` opens the warm-up while anything in it is unticked and scrolls it into view, and
+  `toggleWarm()` opens its unticked circuits, so the movements show at once. A round ticked says *Round 1 done. Round 2 next.* with **Start rest** (the
+  list still never starts a rest by itself).
+- **A superset** showed every round's How hard? at once: each waits for its round (`.rt-wait`, `paintRoundTicks()`), and *Log* with them. In Train mode
+  the round is the step, so its round circles and Log stay off the screen (`#step-scroll.is-circ`).
+- **Train mode's last screen** said *Guided session · Complete* over the last exercise's boxes with Exit beside Finish: `showStepComplete()` puts the
+  exercise back, says *Day N · All done* and *Session complete*, fills the strip, and has ⋯ and Finish session. **Back to Train mode** stays off the finish
+  card Finish session lands on (`_trainFinished`).
+`day-finish.js` walk a-d.
+
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*
