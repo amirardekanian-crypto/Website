@@ -843,7 +843,8 @@
 // v449: app files changed (2026-12-12): How to do it shut until tapped and opened as one panel, and no line of numbers starts with a dot (Amir, 2026-12-12: "is the how to do it panel open by default or close?
 // v450: app files changed (2026-12-12): Hurts, or can't do it?
 // v451: app files changed (2026-12-12): List is the default again, ⋯ in Train mode, the Back to Train mode pill off the ⋯ menu, and Amir's photo on his notes (Amir, 2026-12-12: "check what else train mode lost from the old cards", "what ever note is from me in
-const CACHE = 'aap-v451';
+// v452: app files changed (2026-12-12): Farsi Start tip reads as Farsi after the bold «شروع» (رو وقتی شروع می‌کنی بزن، ...), as the old tip did; c44c5877 had it start with وقتی شروع کردی بزن.
+const CACHE = 'aap-v452';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -891,7 +892,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=21',
-  '/assets/js/i18n-fa.js?v=130',
+  '/assets/js/i18n-fa.js?v=131',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',
