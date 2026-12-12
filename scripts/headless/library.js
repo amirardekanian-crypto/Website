@@ -517,11 +517,11 @@ const OVERLAP = `(() => {
   //        ⋯ (Pause, One set at a time, Stop here, Reset), the finish card and ONE Done that sends the sets as `log` through the Library queue ──
   {
     const stepsOf = p => p.evaluate(() => {
-      const cs = [...document.querySelectorAll('#ws-body .checklist-item[data-sets]:not(.round-group)')].filter(c => c.querySelector('.ex-set-check') && !c.closest('.dv-warm'));
+      const cs = [...document.querySelectorAll('#ws-body .checklist-item[data-sets]:not(.round-group)')].filter(c => c.querySelector('.ex-set-check') && !c.closest('.dv-grp.is-warm'));
       return cs.map(c => c.querySelector('.item-name').textContent.trim());
     });
     const tickFirst = (p, n) => p.evaluate(k => {   // tick the first set of the k-th set card, with a weight
-      const cs = [...document.querySelectorAll('#ws-body .checklist-item[data-sets]:not(.round-group)')].filter(c => c.querySelector('.ex-set-check') && !c.closest('.dv-warm'));
+      const cs = [...document.querySelectorAll('#ws-body .checklist-item[data-sets]:not(.round-group)')].filter(c => c.querySelector('.ex-set-check') && !c.closest('.dv-grp.is-warm'));
       const c = cs[k]; if (c.classList.contains('collapsed')) toggleExpand(c);
       const row = c.querySelector('.ex-set-row'), w = row.querySelector('.ex-set-weight'); w.value = '40'; w.dispatchEvent(new Event('input'));
       row.querySelector('.ex-set-check').click();
@@ -538,11 +538,13 @@ const OVERLAP = `(() => {
       return { slim: bar.classList.contains('slim'), running: bar.classList.contains('running'), sets: bar.querySelector('.stb-sets-t').textContent, bottom: Math.round(innerHeight - r.bottom), h: Math.round(r.height),
         startGone: document.getElementById('ws-start').hidden, tabs: getComputedStyle(document.getElementById('global-tabs')).display, bg, readiness: !!document.querySelector('#screen-workout .rdy, .readiness-modal.visible'),
         doneHidden: document.getElementById('ws-finish').hidden && document.getElementById('ws-markdone').hidden, total: document.querySelectorAll('#ws-body .ex-set-row').length,
-        warm: (w => !!w && w.classList.contains('open'))(document.querySelector('#ws-body .dv-warm')) };
+        warm: (w => !!w && !!w.querySelector('.section-title') && [...w.querySelectorAll('.checklist-item')].every(c => c.getBoundingClientRect().height > 0))(document.querySelector('#ws-body .dv-grp.is-warm')),
+        trays: [...document.querySelectorAll('#ws-body .dv-grp')].map(g => g.className.replace('dv-grp ', '') + ':' + g.querySelectorAll(':scope > .checklist-item').length).join(' ') };
     });
     t.check('Start opens the black bar at the foot (clock running, "0 of N sets"), hides Start and the tab bar, asks no check-in',
       b.slim && b.running && /^0 of \d+ sets$/.test(b.sets) && b.h >= 60 && b.bottom < 24 && b.startGone && b.tabs === 'none' && !b.readiness && b.doneHidden, JSON.stringify(b));
-    t.check('Start on the list opens the warm-up (2026-12-12)', b.warm, JSON.stringify(b.warm));
+    t.check('The warm-up is a tray of its own, its title and every row showing (2026-12-12)', b.warm, JSON.stringify(b.warm));
+    t.check('Every block is a tray: the warm-up grey, then Power, Primary, Accessory and Core each with its own cards', b.trays === 'is-warm:5 k-pow:1 k-str:2 k-str:2 k-str:1', b.trays);
     const names = await stepsOf(p);
     const first = await tickFirst(p, 0); await H.until(p, () => /^1 of/.test(document.querySelector('#timer-ws .stb-sets-t').textContent)); await H.settle(p);
     const s1 = await p.evaluate(nm => {

@@ -3216,9 +3216,9 @@
   #day-view .dv-sw i::after, #stepOverlay .dv-sw i::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--row); box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: inset-inline-start .15s; }
   #day-view .dv-sw[aria-checked="true"] i, #stepOverlay .dv-sw[aria-checked="true"] i { background: var(--act); }
   #day-view .dv-sw[aria-checked="true"] i::after, #stepOverlay .dv-sw[aria-checked="true"] i::after { inset-inline-start: 21px; background: var(--act-on); }
-  #day-view .dv-sw:focus-visible, #day-view .dv-wrong:focus-visible, #day-view .dv-mom-b:focus-visible, #day-view .dv-warm-h:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #day-view .dv-sw:focus-visible, #day-view .dv-wrong:focus-visible, #day-view .dv-mom-b:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   #day-view .dv-wrong { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; text-decoration: none; cursor: pointer; }   /* a link is ink, not Strength's indigo (UI audit 2026-12-09, P2-2) */
-  #day-view .dv-wrong i, #day-view .dv-mom-go, #day-view .dv-warm-go::after { content: ''; flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--chev) center / 12px no-repeat; mask: var(--chev) center / 12px no-repeat; }
+  #day-view .dv-wrong i, #day-view .dv-mom-go { content: ''; flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--chev) center / 12px no-repeat; mask: var(--chev) center / 12px no-repeat; }
   html[dir="rtl"] #day-view .dv-wrong i, html[dir="rtl"] #day-view .dv-mom-go { transform: scaleX(-1); }
 
   /* A moment's note from Amir: one small black bubble, his initials, the line, ›; it opens the card in place. */
@@ -3238,26 +3238,6 @@
   #day-view .dv-mom-body p { margin: 0 0 8px; }
   #day-view .dv-mom-body p:last-child { margin-bottom: 0; }
 
-  /* The warm-up: one white card; the chevron opens today's list, its rows flat inside it. */
-  :is(#day-view, #ws-body) .dv-warm { margin: 16px var(--g) 0; border-radius: 20px; background: var(--row); box-shadow: var(--sh); overflow: hidden; }
-  :is(#day-view, #ws-body) .dv-warm-h { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 12px 16px; border: 0; background: none; color: var(--ink); text-align: start; cursor: pointer; }
-  :is(#day-view, #ws-body) .dv-warm-ic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--k-rec-tint); color: var(--k-rec-t); }
-  :is(#day-view, #ws-body) .dv-warm-ic svg { width: 22px; height: 22px; }
-  :is(#day-view, #ws-body) .dv-warm-t { flex: 1; min-width: 0; }
-  :is(#day-view, #ws-body) .dv-warm-t b { display: block; font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; }
-  :is(#day-view, #ws-body) .dv-warm-t small { display: -webkit-box; margin-top: 2px; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--grey); font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; }
-  :is(#day-view, #ws-body) .dv-warm-go { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--sand); color: var(--ink); }
-  #ws-body .dv-warm-go::after { content: ''; flex: none; background: currentColor; }   /* the arrow's base was the day view's only: blank in a Library workout */
-  :is(#day-view, #ws-body) .dv-warm-go::after { width: 18px; height: 18px; -webkit-mask: var(--chev-down) center / 18px no-repeat; mask: var(--chev-down) center / 18px no-repeat; transition: transform .24s cubic-bezier(.2, .8, .2, 1); }
-  :is(#day-view, #ws-body) .dv-warm.open .dv-warm-go::after { transform: rotate(180deg); }
-  :is(#day-view, #ws-body) .dv-warm-list[hidden] { display: none; }
-  :is(#day-view, #ws-body) .dv-warm-list { border-top: 1px solid var(--hair); }
-  :is(#day-view, #ws-body) .dv-warm .checklist-item { --g: 16px; margin: 0; border-radius: 0; background: none; box-shadow: none; }
-  :is(#day-view, #ws-body) .dv-warm .checklist-item + .checklist-item { border-top: 1px solid var(--hair); }
-  :is(#day-view, #ws-body) .dv-warm .checklist-item > .item-main { grid-template-columns: minmax(0, 1fr) 44px; min-height: 64px; }
-  :is(#day-view, #ws-body) .dv-warm .check-box { display: none; }
-  :is(#day-view, #ws-body) .dv-warm .item-body { grid-column: 1; }
-
   /* A block's header: its kind's dot, its name, its count (and the block's rest, when it says one). */
   :is(#day-view, #ws-body) .section-header-prog { gap: 8px; padding: 24px var(--g) 8px; }
   :is(#day-view, #ws-body) .section-header-prog::after { content: none; }
@@ -3273,6 +3253,29 @@
   :is(#day-view, #ws-body) .checklist-item { --kt: var(--ink); --kf: var(--act); --kti: var(--sand); }
   :is(#day-view, #ws-body) .checklist-item:not(.is-prep) { --g: 16px; margin: 0 20px 12px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); }
   :is(#day-view, #ws-body) .checklist-item::before { content: none; }
+
+  /* A block is a TRAY (blockGroupHTML(), Amir 2026-12-12, option B: "i liked the tray"): its header and its cards on a wash of its kind's colour,
+     the warm-up's grey (--sand: no kind, UI-4). The cards keep their white and their shadow; 8 px between them, the tray 8 px round them (UI-15).
+     The header's title takes the kind's text shade on the wash (UI-4, 4.5:1); the dot goes, the wash says the kind. */
+  :is(#day-view, #ws-body) .dv-grp { margin: 24px 12px 0; padding: 0 8px 8px; border-radius: 28px; background: var(--k-str-tint); --gt: var(--k-str-t); }
+  :is(#day-view, #ws-body) .dv-grp.k-pow { background: var(--k-pow-tint); --gt: var(--k-pow-t); }
+  :is(#day-view, #ws-body) .dv-grp.k-cond { background: var(--k-cond-tint); --gt: var(--k-cond-t); }
+  :is(#day-view, #ws-body) .dv-grp.k-rec { background: var(--k-rec-tint); --gt: var(--k-rec-t); }
+  :is(#day-view, #ws-body) .dv-grp.is-warm { background: var(--sand); --gt: var(--ink); }
+  #day-view .dv-grp:first-of-type, #ws-body .dv-grp:first-child { margin-top: 16px; }
+  :is(#day-view, #ws-body) .dv-grp > .section-header-prog { padding: 16px 8px 12px; margin: 0; }
+  :is(#day-view, #ws-body) .dv-grp > .section-header-prog.same-name { display: none; }
+  :is(#day-view, #ws-body) .dv-grp:has(> .section-header-prog.same-name) { padding-top: 8px; }
+  :is(#day-view, #ws-body) .dv-grp .dvb-dot { display: none; }
+  :is(#day-view, #ws-body) .dv-grp .section-title { color: var(--gt); }
+  :is(#day-view, #ws-body) .dv-grp > .checklist-item { margin: 0 0 8px; }
+  :is(#day-view, #ws-body) .dv-grp > .checklist-item:last-child { margin-bottom: 0; }
+  :is(#day-view, #ws-body) .dv-grp > :not(.checklist-item):not(.section-header-prog) { margin-left: 0; margin-right: 0; }
+  /* The warm-up's cards: white cards like the rest, unnumbered, the circle at the right is the tick. */
+  :is(#day-view, #ws-body) .dv-grp.is-warm > .checklist-item { --g: 16px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); }
+  :is(#day-view, #ws-body) .dv-grp.is-warm .checklist-item > .item-main { grid-template-columns: minmax(0, 1fr) 44px; min-height: 64px; }
+  :is(#day-view, #ws-body) .dv-grp.is-warm .check-box { display: none; }
+  :is(#day-view, #ws-body) .dv-grp.is-warm .item-body { grid-column: 1; }
   :is(#day-view, #ws-body) .checklist-item > .item-main { min-height: 72px; padding-top: 16px; padding-bottom: 16px; }
   :is(#day-view, #ws-body) .checklist-item:not(.is-prep) > .item-main { grid-template-columns: 40px minmax(0, 1fr); gap: 0 16px; }
   :is(#day-view, #ws-body) .checklist-item:not(.is-prep) > .item-main:has(> .ex-side:not(:empty)) { grid-template-columns: 40px minmax(0, 1fr) 44px; }
@@ -14507,23 +14510,9 @@ function renderHome() {
       // times; stating it on the section header says it once and still lets any
       // exercise override with its own rx.rest.
       const blockRest = (typeof block.rest === 'number' && block.rest > 0) ? block.rest : 0;
-      if (prep) {
-        // The warm-up: one white card with its icon, its name, one line (its first moves) and a chevron that opens today's list.
-        const names = block.exercises.map(ex => ex.name).filter(Boolean);
-        const line = names.slice(0, 3).join(', ') + (names.length > 3 ? ' +' + (names.length - 3) : '');
-        html += `<section class="dv-warm" data-day="${day.id}"><button type="button" class="dv-warm-h" aria-expanded="false" onclick="toggleWarm(this.parentElement)">`
-          + `<span class="dv-warm-ic" aria-hidden="true">${window.ICON('mobility')}</span>`
-          + `<span class="dv-warm-t"><b>${esc(block.title)}</b><small translate="no">${esc(line)}</small></span><span class="dv-warm-go" aria-hidden="true"></span></button>`
-          + `<div class="dv-warm-list" hidden>${block.exercises.map(ex => renderExercise(ex, day.id, 0, blockClass, block.title, blockRest)).join('')}</div></section>`;
-        return;
-      }
-      const nEx = block.exercises.length;
-      html += `<div class="section-header-prog ${blockClass}${sameNameBlock(block, blockRest) ? ' same-name' : ''}"><i class="dvb-dot" aria-hidden="true"></i><span class="section-title">${esc(block.title)}</span>`
-        + `<span class="dvb-n"><span>${nEx} exercise${nEx === 1 ? '' : 's'}</span></span>${
-        blockRest ? `<span class="section-rest">Rest ${esc(formatRestLabel(blockRest))}</span>` : ''}</div>`;
-      block.exercises.forEach(ex => {
-        html += renderExercise(ex, day.id, exerciseNum++, blockClass, block.title, blockRest);
-      });
+      // Every block is a tray (blockGroupHTML()), the warm-up too: its header and its cards, the warm-up's unnumbered (their tick is the circle).
+      html += blockGroupHTML(block, blockClass, blockRest, kind,
+        block.exercises.map(ex => renderExercise(ex, day.id, prep ? 0 : exerciseNum++, blockClass, block.title, blockRest)).join(''));
     });
 
     // The rating and the note live in the finish card until Done, then in the finished card
@@ -14683,6 +14672,18 @@ function sameNameBlock(block, rest) {
   const list = block && block.exercises;
   const norm = s => String(s || '').trim().toLowerCase();
   return !rest && Array.isArray(list) && list.length === 1 && !!norm(block.title) && norm(list[0] && list[0].name) === norm(block.title);
+}
+// A block is a TRAY (Amir, 2026-12-12, option B of the grouping board: "i liked the tray", then "the warm-up the same way ... its pattern can be
+// like the other training pattern"): one section holds the block's header and its cards on a wash of its kind's colour (--k-<kind>-tint), so the
+// three strength exercises read as Strength's. The warm-up is a block like any other, on the grey wash (--sand: it has no kind, UI-4), its cards
+// open on the page (it was one folded card, .dv-warm). Both renderers call this, the training day and a Library workout: the one copy.
+function blockGroupHTML(block, blockClass, blockRest, kind, cardsHtml) {
+  const nEx = (block.exercises || []).length;
+  return `<section class="dv-grp ${kind ? 'k-' + kind : 'is-warm'}">`
+    + `<div class="section-header-prog ${blockClass.replace(' is-prep', '')}${sameNameBlock(block, blockRest) ? ' same-name' : ''}"><i class="dvb-dot" aria-hidden="true"></i><span class="section-title">${esc(block.title)}</span>`
+    + `<span class="dvb-n"><span>${nEx} exercise${nEx === 1 ? '' : 's'}</span></span>${
+    blockRest ? `<span class="section-rest">Rest ${esc(formatRestLabel(blockRest))}</span>` : ''}</div>`
+    + cardsHtml + `</section>`;
 }
 
 // Convert a duration string into seconds. Handles "2 min", "2m", "90 sec",
@@ -28892,8 +28893,8 @@ async function openWorkout(file) {
   document.getElementById('ws-next').hidden = !reads.length;
   renderBefore(wk);
 
-  // Body: the SAME exercise cards as the training day (renderExercise()), with the warm-up as its one folded card and a header per block (a kind dot,
-  // its name and its count), as the day draws them. We pass a fixed dayId of 'ws' purely so the markup is well-formed; the inline check handlers it
+  // Body: the SAME exercise cards as the training day (renderExercise()), each block a tray with its header (its name and its count), the
+  // warm-up's too, as the day draws them (blockGroupHTML()). We pass a fixed dayId of 'ws' purely so the markup is well-formed; the inline check handlers it
   // generates are neutralised below by re-binding our own.
   let num = 1;
   let html = '';
@@ -28906,23 +28907,9 @@ async function openWorkout(file) {
     // the training day: the header says it once, every timer in the section uses it, and an exercise's own
     // rx.rest overrides it. The training-day header (search section-rest) is the other copy: change both.
     const blockRest = (typeof block.rest === 'number' && block.rest > 0) ? block.rest : 0;
-    if (prep) {
-      // The day's warm-up card (the other copy: the training day's, search dv-warm-h): one white card with its name and its first moves.
-      const names = (block.exercises || []).map(ex => ex.name).filter(Boolean);
-      const line = names.slice(0, 3).join(', ') + (names.length > 3 ? ' +' + (names.length - 3) : '');
-      html += `<section class="dv-warm" data-day="ws"><button type="button" class="dv-warm-h" aria-expanded="false" onclick="toggleWarm(this.parentElement)">`
-        + `<span class="dv-warm-ic" aria-hidden="true">${window.ICON('mobility')}</span>`
-        + `<span class="dv-warm-t"><b>${esc(block.title)}</b><small translate="no">${esc(line)}</small></span><span class="dv-warm-go" aria-hidden="true"></span></button>`
-        + `<div class="dv-warm-list" hidden>${(block.exercises || []).map(ex => renderExercise(ex, 'ws', 0, blockClass, block.title, blockRest)).join('')}</div></section>`;
-      return;
-    }
-    const nEx = (block.exercises || []).length;
-    html += `<div class="section-header-prog ${blockClass}${sameNameBlock(block, blockRest) ? ' same-name' : ''}"><i class="dvb-dot" aria-hidden="true"></i><span class="section-title">${esc(block.title)}</span>`
-      + `<span class="dvb-n"><span>${nEx} exercise${nEx === 1 ? '' : 's'}</span></span>${
-      blockRest ? `<span class="section-rest">Rest ${esc(formatRestLabel(blockRest))}</span>` : ''}</div>`;
-    (block.exercises || []).forEach(ex => {
-      html += renderExercise(ex, 'ws', num++, blockClass, block.title, blockRest);
-    });
+    // Every block is a tray, the warm-up too, as the training day draws them (blockGroupHTML(), the one copy).
+    html += blockGroupHTML(block, blockClass, blockRest, kind,
+      (block.exercises || []).map(ex => renderExercise(ex, 'ws', prep ? 0 : num++, blockClass, block.title, blockRest)).join(''));
   });
   body.innerHTML = html || `<div class="wl-empty">This workout has no exercises yet.</div>`;
   paintSpine();   // a library exercise shows its Spine entry's steps and cues (its own cues only without one)
@@ -28934,6 +28921,7 @@ async function openWorkout(file) {
     body.insertAdjacentHTML('beforeend', wsFinishHTML(wk, look));
     initSetOrRPE('#ws-body');
     wsRestore();
+    openWarmCircuits(body);   // the warm-up's circuits open, its ticked ones stay shut
     renderLibraryDone();
     renderTimer('ws');
     updateProgress('ws');
@@ -28980,6 +28968,7 @@ async function openWorkout(file) {
     });
   });
 
+  openWarmCircuits(body);
   renderLibraryDone();
   window.scrollTo(0, 0);
 }
@@ -30561,22 +30550,17 @@ function beginSession(day) {
   if (!guidedPref() || !dayHasStandard(day)) openWarmAtStart(day);   // the list starts at the warm-up (Train mode walks it itself)
   if (ask) openCheckinSheet(day);
 }
-// The warm-up card opens and closes its list (the chevron turns). `open` forces it: "Show me" on the unticked warm-up opens it first.
-function toggleWarm(sec, open) {
-  const list = sec.querySelector('.dv-warm-list'), btn = sec.querySelector('.dv-warm-h');
-  const on = typeof open === 'boolean' ? open : list.hidden;
-  list.hidden = !on;
-  btn.setAttribute('aria-expanded', String(on));
-  sec.classList.toggle('open', on);
-  // Its activation circuit shows its movements at once (Amir, 2026-12-12: "it doesnt show any of the activation exercises"): it was a second
-  // folded card inside the warm-up, "Lower Primer · Twice", with the movements one more tap away.
-  if (on) list.querySelectorAll('.checklist-item.round-group.collapsed:not(.checked)').forEach(c => foldCard(c, true));
+// The warm-up's circuits show their movements at once (Amir, 2026-12-12: "it doesnt show any of the activation exercises"): a warm-up circuit
+// would otherwise be a folded card, "Lower Primer · Twice", the movements one more tap away. Opened without motion, on the page as it is drawn:
+// after restoreState() for the training days, after its ticks for a Library workout. A ticked one stays shut.
+function openWarmCircuits(root) {
+  if (root) root.querySelectorAll('.dv-grp.is-warm .checklist-item.round-group.collapsed:not(.checked)').forEach(c => setFolded(c, true));
 }
-// Start on the list opens the warm-up while anything in it is unticked, and brings it into view: the session starts there (2026-12-12).
+// Start on the list brings the warm-up's tray into view while anything in it is unticked: the session starts there (2026-12-12).
 function openWarmAtStart(day) {
-  const sec = document.querySelector(day === 'ws' ? '#ws-body .dv-warm' : '#day' + day + ' .dv-warm');
+  const sec = document.querySelector(day === 'ws' ? '#ws-body .dv-grp.is-warm' : '#day' + day + ' .dv-grp.is-warm');
   if (!sec || !sec.querySelector('.checklist-item:not(.checked)')) return;
-  toggleWarm(sec, true);
+  openWarmCircuits(sec);
   setTimeout(() => sec.scrollIntoView({ behavior: prefersNoMotion() ? 'auto' : 'smooth', block: 'start' }), 60);
 }
 // A MOMENT'S NOTE from Amir (SCHEMA.md → notes.cards[].when): one small black bubble under the Start row, his initials, the card's title and
@@ -31825,6 +31809,7 @@ function restoreState() {
   // Per-set table (or single RPE for circuits) + per-exercise note + day wrapup.
   // initWeightLogs is no longer called — the per-set log replaces it.
   initSetOrRPE();
+  openWarmCircuits(document.getElementById('day-panels'));   // the warm-up's circuits open, its ticked ones stay shut
   initNotes();
   initDayWrapup();
   initTimers();

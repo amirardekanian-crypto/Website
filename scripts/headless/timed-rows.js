@@ -42,7 +42,6 @@ const tap = async (p, sel) => { await p.evaluate(`${sel}.scrollIntoView({ block:
     const { ctx, p } = await H.openProgram(browser, { w, h, prog: prog(), hist: [], stub: { library: H.library() } });
     p.setDefaultTimeout(8000);
     await p.evaluate(() => { openDayView('1'); try { hideAaToast(); } catch (e) {} });
-    await p.evaluate(() => { const w = document.querySelector('#day-view .dv-warm'); if (w) toggleWarm(w, true); });   // the warm-up list opens folded since the redesign
     await p.waitForTimeout(400);
 
     const ds = await p.evaluate(`({ row: ${H.card(ROW)}.dataset.hold, march: ${H.card(MARCH)}.dataset.hold, bike: ${H.card(BIKE)}.dataset.hold, range: ${H.card(RANGE)}.dataset.hold || '' })`);

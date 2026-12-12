@@ -600,6 +600,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     await still(p);
     const w2 = await p.evaluate(() => { const s = getDayCompletion('1'); return { done: s.done, total: s.total, preps: [...document.querySelectorAll('#day1 .is-prep')].every(c => c.classList.contains('checked')) }; });
     t.check('step 1a: Yes ticks the warm-up and the day is whole', w2.preps && w2.done === w2.total, JSON.stringify(w2));
+    await p.waitForTimeout(800);   // Yes's own scroll to the finish card (nudgeFinishCard(), 700 ms after the tick) has started: with the warm-up a tray, still() can end before it (2026-12-12)
     await H.until(p, () => { const y = scrollY, was = window.__lastY; window.__lastY = y; return was === y; }, 2000);   // Start's own scroll to the warm-up (2026-12-12) has landed
     await p.evaluate(() => scrollTo(0, 0)); await still(p);   // the bar steps aside while the finish card is on screen (data-inview)
     await H.until(p, () => { const b = document.querySelector('#timer-1 .session-timer-btn'); return b && b.getBoundingClientRect().height > 0; }, 3000);   // and comes back once it is not
@@ -816,9 +817,9 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
       const { ctx, p } = await openDay(browser, { w: 390, h: 844, prog: P });
       await p.evaluate(() => beginSession('1')); await H.settle(p);
       await p.evaluate(() => { if (document.querySelector('#hist-overlay.visible')) closeHistorySheet(); }); await H.settle(p);
-      const a1 = await p.evaluate(() => { const w = document.querySelector('#day1 .dv-warm'), c = w && w.querySelector('.round-group');
-        return { open: !!w && w.classList.contains('open'), circOpen: !!c && !c.classList.contains('collapsed'), moves: c ? [...c.querySelectorAll('.round-row')].filter(r => r.getBoundingClientRect().height > 0).length : 0 }; });
-      t.check('walk a: Start on the list opens the warm-up, its circuit open with its three movements showing', a1.open && a1.circOpen && a1.moves === 3, JSON.stringify(a1));
+      const a1 = await p.evaluate(() => { const w = document.querySelector('#day1 .dv-grp.is-warm'), c = w && w.querySelector('.round-group');
+        return { open: !!w && w.getBoundingClientRect().height > 0, circOpen: !!c && !c.classList.contains('collapsed'), moves: c ? [...c.querySelectorAll('.round-row')].filter(r => r.getBoundingClientRect().height > 0).length : 0 }; });
+      t.check('walk a: Start on the list: the warm-up is its own tray, its circuit open with its three movements showing', a1.open && a1.circOpen && a1.moves === 3, JSON.stringify(a1));
       await p.locator('#day-view .checklist-item', { hasText: 'Lower Primer' }).first().locator('.round-tick').nth(0).click(); await H.settle(p);
       const a2 = await p.evaluate(() => { const t = document.getElementById('aaToast'); return t && !t.hidden ? t.innerText.replace(/\s+/g, ' ') : ''; });
       t.check('walk a: round 1 ticked says Round 2 next and offers Start rest', /Round 1 done\. Round 2 next\./.test(a2) && /Start rest/.test(a2), a2);

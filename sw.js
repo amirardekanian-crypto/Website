@@ -857,7 +857,8 @@
 // v463: app files changed (2026-12-12): The week of habits is back on Home, and a habit's week is bars (Amir, 2026-12-12: "when i was talking about 7 days, you could see the 7 days on the first screen, and you could click on it, and it would open the day to se
 // v464: app files changed (2026-12-12): Streaks, seen and celebrated (Amir, 2026-12-12: "are we showing streaks on habit tracker?", then "Yes, add both": a run per habit and the day's run kept on Home after today counts, and "it should be celebrated in a way t
 // v465: app files changed (2026-12-12): Your day has a Day score, direction A's bar and its rings, and the streak lines Amir did not want are gone (Amir, 2026-12-12, in Farsi: no need for "do it today and it becomes 4" on Home, "everyone knows"; no streak on t
-const CACHE = 'aap-v465';
+// v466: app files changed (2026-12-12): Every block of a session is a tray, the warm-up too (Amir, 2026-12-12: the exercises of a block did not read as one group, "it says Strength above and then gives 3 exercises but it isn't clear", and the warm-up mixed its
+const CACHE = 'aap-v466';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

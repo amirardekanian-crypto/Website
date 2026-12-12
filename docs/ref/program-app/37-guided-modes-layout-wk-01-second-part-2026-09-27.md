@@ -76,8 +76,8 @@ any of the activation exercises, it doesnt come with you to do 2 rounds"*, then 
   Primer · Round 1 of 2*, the movement and its dose (a timed one its timer pill, the row's own), the round's movements under it with the done ones struck,
   the head's pill *Round 1 of 2*, Done reading *Done · next move* or *Done · rest 30 s*. `stepPrimary()` takes the circuit out of the moves left once its last
   round ticks it, or the forEach below untoggled it.
-- **The list** opened on nothing after Start: `openWarmAtStart()` opens the warm-up while anything in it is unticked and scrolls it into view, and
-  `toggleWarm()` opens its unticked circuits, so the movements show at once. A round ticked says *Round 1 done. Round 2 next.* with **Start rest** (the
+- **The list** opened on nothing after Start: `openWarmAtStart()` scrolls the warm-up's tray into view while anything in it is unticked, and
+  its unticked circuits are open (`openWarmCircuits()`, since 2026-12-12 also as the page is drawn), so the movements show at once. A round ticked says *Round 1 done. Round 2 next.* with **Start rest** (the
   list still never starts a rest by itself).
 - **A superset** showed every round's How hard? at once: each waits for its round (`.rt-wait`, `paintRoundTicks()`), and *Log* with them. In Train mode
   the round is the step, so its round circles and Log stay off the screen (`#step-scroll.is-circ`).

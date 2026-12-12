@@ -2,6 +2,28 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), free (optional: false keeps it out of the free version, for an entry about Career, the crew, the account or sending to Amir), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-12-trays",
+      "at": "2026-12-12T15:27:54Z",
+      "en": {
+        "title": "Your exercises, grouped",
+        "items": [
+          "Each part of a session sits on its own colour: the warm-up, Strength, Core and the rest. You can see at a glance which exercises go together.",
+          "The warm-up isn't folded away anymore. Its moves are right there, and its circuit shows every movement.",
+          "It's the same in your plan's days and in Library workouts."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "حرکت‌هات، گروه‌بندی‌شده",
+        "items": [
+          "هر بخش جلسه حالا رو رنگ خودشه: گرم کردن، قدرتی، شکم و بقیه. با یه نگاه می‌فهمی کدوم حرکت‌ها با همن.",
+          "گرم کردن دیگه جمع نشده. حرکت‌هاش همون‌جا جلوی چشمته و سیرکتش همهٔ حرکت‌ها رو نشون می‌ده.",
+          "تو روزهای برنامه‌ت همین‌طوره، تو تمرین‌های کتابخونه هم."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-12-day-score",
       "at": "2026-12-12T15:23:52Z",
       "en": {

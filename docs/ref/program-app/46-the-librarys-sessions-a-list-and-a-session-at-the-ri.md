@@ -53,7 +53,7 @@ like our normal workout, and shouldnt be allowed to change time"*).
   with its count. It opens one sheet (`openBefore()`) holding EVERY caution: the workout's own first, then the stop rows When to stop held (Not today, Stop
   now, Stop and get it checked, A day or two later). Nothing is dropped.
 - **Start is pinned** over the tab bar (`.ws-start`, fixed), with Train mode as one link under it (`wsModeHTML()`: *On the list · Train mode instead*, or the
-  other way round), the phone's same setting. Start on the list opens the warm-up and scrolls to it, as a training day's does.
+  other way round), the phone's same setting. Start on the list scrolls to the warm-up, as a training day's does. Every block is a tray, the warm-up too (`blockGroupHTML()`, the training day's one copy, 2026-12-12).
 - **Read next** ends the page (`#ws-next`, `libNextRow()`): the workout's reads, each with its cover's small copy. Then **Did it already? Mark as done**.
 - **The finish is asked after, never before**: before Start the page has no minutes, no how hard and no Done. After the session the finish card's Done asks;
   with no session the link opens it (`wsOpenMarkDone()`). **Minutes** are text, not a box: the clock's, or the workout's own length with no session.
