@@ -158,6 +158,10 @@ async function openProgram(browser, opts = {}) {
   await p.goto(BASE + '/program.html' + (opts.query || ''), { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => document.getElementById('loading') && document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 });
   await settle(p, 800);   // was a fixed 300 ms on every open (2026-12-09)
+  // The habit engine (assets/js/habits-core.js) is `defer` and boot() can paint first: the page loads it with HAB_CFG on its `load` event
+  // (paintTodayCard()). Under parallel load the loading screen can lift before that, and a check that called openHabSheet() or habToggleOn()
+  // at once got nothing (home-progress and habits-list crashed now and then, on main too). So wait for the page to have loaded (2026-12-12).
+  await until(p, () => document.readyState === 'complete' && !!window.AAHabits, 10000);
   return { ctx, p };
 }
 

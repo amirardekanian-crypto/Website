@@ -16939,7 +16939,8 @@ function paintTodayCard() {
   if (habOn() && !HAB_CFG) habLoad();
   if (!window.AAHabits && !_habWaiting) {
     _habWaiting = true;
-    window.addEventListener('load', () => { habLoad(); paintTodayCard(); }, { once: true });
+    // Daily habits opened before the engine arrived drew nothing (renderHabitList() needs HAB_CFG): it is drawn again now (2026-12-12).
+    window.addEventListener('load', () => { habLoad(); paintTodayCard(); if (document.querySelector('#screen-habits.active')) renderHabitList(); }, { once: true });
   }
   if (habOn()) habObjDefs();
   const h = habOn() ? todayCardHtml() : '';

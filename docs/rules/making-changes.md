@@ -105,3 +105,6 @@ that would have saved time, it adds one line there in the same commit.
 - `inventory.js` fails in Git Bash (`tar: Cannot open`: GNU tar reads `C:\\` as a remote host): run it from PowerShell, where Windows tar takes the path.
   To move a worktree's uncommitted change onto a newer main without a half commit through the hooks: `git diff HEAD --binary > p`, `git checkout --detach origin/main`,
   `git apply --3way p`; a generated file in conflict (`i18n-fa.js`) takes main's copy and is rebuilt (2026-12-11).
+- The habit engine is `defer` and arrives with the page's `load` event (`paintTodayCard()`), which can come after the loading screen lifts: under
+  parallel load home-progress and habits-list crashed calling `openHabSheet()` / `habToggleOn()` too early, on main too. `H.openProgram()` now waits for
+  `document.readyState === 'complete'` and `window.AAHabits`; a new check page opened another way waits for the same before any habit call (2026-12-12).

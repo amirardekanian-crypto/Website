@@ -851,7 +851,8 @@
 // v457: app files changed (2026-12-12): A language pick at the top of the Welcome (Amir, 2026-12-12: "when they come in, can they choose their language as well?", then "add a language pick to the welcome screen").
 // v458: app files changed (2026-12-12): The habits, played as a client and fixed (Amir, 2026-12-12: "as a client have a play with the habit tracker, and try adding and removing habits ...
 // v459: app files changed (2026-12-12): A short setup after the Welcome, and Getting started lasts a week (Amir, 2026-12-12: "why dont you add all of these plus notification on the welcome screeen?
-const CACHE = 'aap-v459';
+// v460: app files changed (2026-12-12): The habit checks stop crashing under parallel load (home-progress and habits-list failed now and then, on main too: 2 of 2 runs of check.js home sheets farsi look library failed there on 2026-12-12).
+const CACHE = 'aap-v460';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
