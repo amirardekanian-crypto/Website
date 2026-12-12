@@ -158,5 +158,11 @@ the top, brings it back into view). The guide card *Logging your sets* says so. 
 so the dot of whichever part begins a line, the first or a wrapped one, is never seen. Only the start side is clipped (the tempo help's reach and
 a hold pill stay whole), and the side flips for Farsi.
 
+**Amir's note is a comment from him** (Amir, 2026-12-12: *"when my picture is there on the training page, you dont have to show coach's note, remove the
+text and make it look like a comment from me"*, *"in farsi i think my immage should be on right side"*). `renderCoachNote()` draws his photo and a speech
+bubble (`.ex-note-bub`, `--sand`, the corner by his photo as the tail) with More inside it, and no *Coach's note.* label (the note says *Amir's note* to a
+screen reader). In Farsi the photo and the tail are on the right with no rule of our own: i18n.js mirrors left/right, padding and border-radius for the
+whole sheet, and the first Farsi rules written for it flipped the photo back to the left.
+
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*

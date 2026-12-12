@@ -846,7 +846,8 @@
 // v452: app files changed (2026-12-12): Farsi Start tip reads as Farsi after the bold «شروع» (رو وقتی شروع می‌کنی بزن، ...), as the old tip did; c44c5877 had it start with وقتی شروع کردی بزن.
 // v453: app files changed (2026-12-12): First Serve is Getting started, the crew and the photo come second and third, and Your photo opens straight after joining the crew (Amir, 2026-12-12: "when a new member logs in for the first time, we want them to upload 
 // v454: app files changed (2026-12-12): The walk-through fixes: the warm-up circuit walked round by round in Train mode, the list's warm-up open at Start, Round N next, a superset's How hard? one round at a time, Train mode's last screen.
-const CACHE = 'aap-v454';
+// v455: app files changed (2026-12-12): Amir's note on an exercise is a comment from him (Amir, 2026-12-12: "when my picture is there on the training page, you dont have to show coach's note, remove the text and make it look like a comment from me", "in farsi 
+const CACHE = 'aap-v455';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

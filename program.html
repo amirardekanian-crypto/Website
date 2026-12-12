@@ -3762,8 +3762,12 @@
   /* Amir's photo where the quote mark was (Amir, 2026-12-12: "what ever note is from me ... should come with my image so it shows its from me") */
   :where(#day-view, .step-scroll, #ws-body) .ex-coach-note::before { content: ''; position: absolute; left: 6px; top: 12px; width: 32px; height: 32px; border-radius: 50%;
     background: var(--sand) url('assets/img/coach.jpg') center / cover no-repeat; box-shadow: 0 0 0 2px var(--row); }
-  :where(html[dir="rtl"], html.is-fa) :where(#day-view, .step-scroll, #ws-body) .ex-coach-note { padding: 16px 56px 0 0; }
-  :where(html[dir="rtl"], html.is-fa) :where(#day-view, .step-scroll, #ws-body) .ex-coach-note::before { left: auto; right: 6px; }
+  /* the comment's bubble: the corner by his photo is the tail. Farsi needs no rule of its own: i18n.js mirrors left and right, padding and
+     border-radius for the whole sheet, so his photo and the tail move to the right by themselves (a rule of our own flipped them back) */
+  :where(#day-view, .step-scroll, #ws-body) .ex-coach-note { padding-left: 50px; }
+  :where(#day-view, .step-scroll, #ws-body) .ex-coach-note::before { top: 16px; }
+  :where(#day-view, .step-scroll, #ws-body) .ex-note-bub { padding: 10px 14px 12px; border-radius: 4px 18px 18px 18px; background: var(--sand); }
+  :where(#day-view, .step-scroll, #ws-body) .ex-note-bub .ex-note-more { margin: 2px 0 -12px; }
   :where(#day-view, .step-scroll, #ws-body) .ex-note-text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   :where(#day-view, .step-scroll, #ws-body) .ex-coach-note.open .ex-note-text { display: block; overflow: visible; }
   /* Sets first (2026-12-11): on a card in the day or a Library session the note is one line and More. The head's line says the whole dose
@@ -14712,8 +14716,10 @@ function renderExSummary(rx) {
 // Program-wide guidance belongs in the Coach tab, not here.
 function renderCoachNote(note) {
   if (!note) return '';
-  return `<div class="ex-coach-note"><div class="ex-note-text"><span class="ex-coach-note-label">Coach's note.</span> ${esc(effortWord(note))}</div>`
-    + `<button type="button" class="ex-note-more" onclick="toggleNoteMore(this, event)">More</button></div>`;
+  // A COMMENT FROM AMIR (Amir, 2026-12-12: "when my picture is there on the training page, you dont have to show coach's note, remove the text and make
+  // it look like a comment from me"): his photo and a speech bubble, no label; the name is said to a screen reader.
+  return `<div class="ex-coach-note" role="note" aria-label="Amir's note"><div class="ex-note-bub"><div class="ex-note-text">${esc(effortWord(note))}</div>`
+    + `<button type="button" class="ex-note-more" onclick="toggleNoteMore(this, event)">More</button></div></div>`;
 }
 const NOTE_DOT = `<span class="ex-note-dot" role="img" aria-label="Has a coach's note"></span>`;
 // Rest ⏱'s stopwatch: the glyph stays in the button's text (its name, "Rest ⏱ 2:30"); CSS draws it (Centre Court).
