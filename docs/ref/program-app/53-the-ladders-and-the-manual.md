@@ -169,5 +169,14 @@ word: the flame badge on the tiles (*"not needed"*), *Keep it going: today makes
 knows that"*); kept: the day's run pill, each habit's run and its best in the sheet. *Started* is not drawn: its Farsi word in the lists means
 "start from". Farsi in `99-day-score.json`. Checks: home-progress (the score), habits-list 3c (the bar, the rings).
 
+**The head, tidied** (the same evening). Amir: *"you can remove the level and rings around it, or you may show the level somewhere else.
+maybe next to bar?"*, *"the day score text should be close to the bar"*, *"there should be a title like habit tracker"*, and *"if i have had 2
+out of 3 protein meals the ring around it should be filled 66%, and it should happen for others as well"*. The card is titled **Habit tracker**
+(its › still opens Daily habits); the level ring (`habRingHtml()`) is gone and the level is a chip (`.yd-lv`, *Level 12*) on the Day score's row,
+the bar right under the score, then the day's line and the run pill (`.yd-st`). Each tile's ring now runs round the WHOLE tile in proportion,
+from the top, clockwise (mirrored in Farsi): 2 of 3 is two thirds of the way, done the whole outline. Checks: career reads the chip
+(`.yd-lv`) where it read the ring, and two career checks my earlier ships had left stale (the Day score's `N/100`, the list's `.hl-pay`) are
+fixed: career 202/202.
+
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*

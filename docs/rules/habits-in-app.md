@@ -96,6 +96,8 @@ the habits WHERE THEY LIVE.
   share (`dayParts(k, 'gate')`), so 80 is where the day counts and 100 a perfect day, and the run, the strip and the score never disagree.
   Under it a striped bar to the score; each tile an arc in its habit's colour round its corner, closed when done. ⚠️ His own drawn icons
   stay. Detail: [`PROGRAM-APP.md`](../../PROGRAM-APP.md) → *The ladders come back*.
+  *(Later the same day, Amir: the card is titled Habit tracker, the level ring went and the level is a chip by the score, and each tile's
+  ring runs round the whole tile in proportion: "2 out of 3 protein meals ... filled 66%".)*
 - **Every habit says what counts** (2026-12-08, Amir: *"im ok with your picks"*). What one glass, one protein meal, one night is,
   what counts and what does not: `COUNTS` in `habits-core.js`, the one copy, read as `hb.counts` (`habCounts()` puts the u18 / u16
   lines in place: no protein shake or supplement under 18, no coffee under 16). Drawn on Daily habits and the start screen;

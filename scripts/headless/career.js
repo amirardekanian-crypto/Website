@@ -85,18 +85,17 @@ const nb = s => String(s == null ? '' : s).replace(/ /g, ' ').replace(/\s+/g, '
 // weeks held in a row sit beside the week's own count, and the nearest mark is on Progress, where there is room to say it.
 // `row()` answers null until the ring carries a LEVEL, which is what the old helper meant by "the row is on Home".
 const row = p => p.evaluate(() => {
-  const mid = document.querySelector('#home-overview .today-mid');
+  const mid = document.querySelector('#home-overview .yd-lv');
   if (!mid || (mid.querySelector('span') || {}).textContent !== 'Level') return null;
   const n = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
-  const ring = document.querySelector('#home-overview .today-ring');
   return { big: 'Level ' + n(mid.querySelector('b').textContent), kick: n(mid.querySelector('span').textContent),
-           segs: ring.querySelectorAll('.tr-seg').length, on: ring.querySelectorAll('.tr-on').length,
-           aria: n(ring.getAttribute('aria-label')), week: n((document.getElementById('home-week-sum') || {}).textContent) + (document.getElementById('home-week-run') && !document.getElementById('home-week-run').hidden ? ' \u00b7 ' + n(document.getElementById('home-week-run').textContent) : ''),
+           segs: document.querySelectorAll('#home-overview .hm-tile.hb-wrap').length, on: document.querySelectorAll('#home-overview .hm-arc').length,
+           aria: n(mid.getAttribute('aria-label')), week: n((document.getElementById('home-week-sum') || {}).textContent) + (document.getElementById('home-week-run') && !document.getElementById('home-week-run').hidden ? ' \u00b7 ' + n(document.getElementById('home-week-run').textContent) : ''),
            text: n(document.querySelector('#home-today-wrap').innerText),
            rows: [...document.querySelectorAll('#home-overview .hrow')].map(r => n(r.querySelector('.hrow-l').textContent)),
            career: ((document.getElementById('home-career-wrap') || {}).innerHTML || '').trim(), hold: ((document.getElementById('home-hold-wrap') || {}).innerHTML || '').trim() };
 });
-const waitRow = (p, ms) => H.until(p, () => { const s = document.querySelector('#home-overview .today-mid span'); return !!s && s.textContent === 'Level'; }, ms || 5000).then(Boolean);
+const waitRow = (p, ms) => H.until(p, () => { const s = document.querySelector('#home-overview .yd-lv span'); return !!s && s.textContent === 'Level'; }, ms || 5000).then(Boolean);
 
 // Waiting for the page, never by the clock (2026-12-09). netQuiet(p): the page has stopped asking the server (no new stub call for `ms`, up to `max`):
 // it is what a check that proves something did NOT happen waits for (no row, no profile asked, no moment). ready1(p): Day 1's finish card is ready for Done.
@@ -279,8 +278,8 @@ async function trainingBase(browser, C) {
     const shown = await waitRow(p);
     const r = await row(p);
     C.check('on: Home has no Career row and no Hold Serve row — no door row at all', shown && r && r.rows.join() === '' && r.career === '' && r.hold === '', JSON.stringify(r && [r.rows, r.career, r.hold]));
-    C.check('on: the level is the number inside the habit card\'s ring, and no rank name is said on the card', r && r.big === 'Level ' + L10.level && !RANKS.test(r.text), JSON.stringify(r));
-    C.check('on: the ring is the day, a segment per habit, and its button says what it opens', r && r.segs === 5 && /^Level \d+\. \d+ of \d+ done today\. Open your daily habits$/.test(r.aria), JSON.stringify(r && [r.segs, r.on, r.aria]));
+    C.check('on: the level is a chip on the habit card (the ring went, 2026-12-12), and no rank name is said on the card', r && r.big === 'Level ' + L10.level && !RANKS.test(r.text), JSON.stringify(r));
+    C.check('on: a tile per habit, and the level chip says the level to a screen reader', r && r.segs === 5 && r.aria === 'Level ' + L10.level, JSON.stringify(r && [r.segs, r.on, r.aria]));
     C.check('on: the weeks held in a row sit beside the week\'s own count, and what is left this week is not said twice',
       r && / · 3 weeks in a row$/.test(r.week || '') && !/more session/.test(r.week || ''), r && r.week);
     const order = await p.evaluate(() => {
@@ -297,8 +296,8 @@ async function trainingBase(browser, C) {
       JSON.stringify([await calls(p, 'rpc:get_profile'), await calls(p, 'rpc:get_my_moments'), await calls(p, 'rpc:get_awards')]));
     // With the level in it the ring is a button to Your numbers (2026-10-24); the card's own › still goes to the habits page.
     // goCareer() is also the deep link AA Proof's door card uses (?go=numbers).
-    const ringTap = await p.evaluate(() => ({ button: document.querySelector('#home-overview .today-ring').tagName, go: (document.querySelector('#home-overview .hm-add') || {}).textContent }));
-    C.check('on: the ring is a button, and the Add your own tile is the way to the habits page', ringTap.button === 'BUTTON' && /Add your own/.test(ringTap.go || ''), JSON.stringify(ringTap));
+    const ringTap = await p.evaluate(() => ({ title: (document.querySelector('#home-overview .hm-hgo') || {}).textContent, go: (document.querySelector('#home-overview .hm-add') || {}).textContent }));
+    C.check('on: the card\'s title Habit tracker opens the habits page, and the Add your own tile is there', ringTap.title === 'Habit tracker' && /Add your own/.test(ringTap.go || ''), JSON.stringify(ringTap));
     await p.evaluate(() => goCareer());
     await onScreen(p, 'screen-plan'); await H.settle(p);
     const tap = await p.evaluate(() => ({ screen: document.querySelector('.screen.active').id, url: location.pathname + location.search, results: !document.getElementById('pg-results').hidden }));
@@ -350,7 +349,7 @@ async function trainingBase(browser, C) {
     await H.until(p, id => !localStorage.getItem(id + '_careercache'), 4000, H.ID);
     await netQuiet(p);
     // No career: the ring's middle falls back to the day's own count, which is the one thing it can always say.
-    const off = await p.evaluate(() => ({ kick: (document.querySelector('#home-overview .today-mid span') || {}).textContent, mid: (document.querySelector('#home-overview .today-mid b') || {}).textContent }));
+    const off = await p.evaluate(() => ({ kick: (document.querySelector('#home-overview .yd-lv span') || {}).textContent, mid: (document.querySelector('#home-overview .yd-lv b') || {}).textContent }));
     C.check('copy: the switch off on the server takes the level and the copy away, and the ring centre stays empty (the headline counts the day, 2026-12-09)',
       (await row(p)) === null && !off.kick && !/\d\/5/.test(off.mid || '')
       && !(await p.evaluate(id => localStorage.getItem(id + '_careercache'), H.ID)), JSON.stringify([off, await row(p)]));
@@ -361,7 +360,7 @@ async function trainingBase(browser, C) {
   {
     const { ctx, p } = await openP(browser, { stub: { stall: { get_profile: true } }, facts: HOLD_FACTS, hist: ONE_DONE });
     await H.until(p, () => /3 weeks in a row$/.test((document.getElementById('home-week-run') || {}).textContent || ''), 5000);
-    const h = await p.evaluate(() => ({ week: (document.getElementById('home-week-sum') || {}).textContent + ' · ' + ((document.getElementById('home-week-run') || {}).textContent || ''), kick: (document.querySelector('#home-overview .today-mid span') || {}).textContent }));
+    const h = await p.evaluate(() => ({ week: (document.getElementById('home-week-sum') || {}).textContent + ' · ' + ((document.getElementById('home-week-run') || {}).textContent || ''), kick: (document.querySelector('#home-overview .yd-lv span') || {}).textContent }));
     C.check('no level yet (no answer, no copy): the run shows beside the week and the ring has no level', (await row(p)) === null && / · 3 weeks in a row$/.test(h.week || '') && !h.kick, JSON.stringify(h));
     await p.evaluate(() => { window.__STUB.stall = {}; _careerBusy = false; refreshCareer(); });   // the stalled call given up, as its 10 s _withTimeout() does in the app
     await waitRow(p);
@@ -391,7 +390,7 @@ async function trainingBase(browser, C) {
       const v = document.querySelector('#home-today-wrap .today-v');
       return v ? v.textContent.trim() : null;
     });
-    C.check(`Today's card, switch ${name}: it says the state itself`, said === null || /^\d+ of \d+$/.test(said), said);
+    C.check(`Today's card, switch ${name}: it says the state itself (the Day score since 2026-12-12)`, said === null || /^\d+\/100$/.test(said), said);
     await ctx.close();
   }
   // 6. what a session earns: Day 1 ticked through (no RPE, no check-in), not done this week, the week not complete with it
@@ -470,7 +469,7 @@ async function trainingBase(browser, C) {
     await waitRow(p);
     const fit = await p.evaluate(() => {
       const head = document.querySelector('#home-overview .yd-head').getBoundingClientRect();
-      const bits = [...document.querySelectorAll('#home-overview .today-ring, #home-overview .today-v, #home-overview .hm-tile')].map(e => Math.round(e.getBoundingClientRect().right));
+      const bits = [...document.querySelectorAll('#home-overview .yd-lv, #home-overview .today-v, #home-overview .hm-tile')].map(e => Math.round(e.getBoundingClientRect().right));
       return { right: Math.round(head.right), bits, vw: innerWidth, sideways: document.documentElement.scrollWidth > innerWidth };
     });
     C.check('320 px: the ring, the state, the days and the › all fit, no sideways scroll', fit.right <= fit.vw && fit.bits.every(v => v <= fit.vw) && !fit.sideways, JSON.stringify(fit));
@@ -510,7 +509,7 @@ async function trainingLight(browser, C) {
       && / · 3 weeks in a row$/.test(r.week || ''), JSON.stringify(r));
     C.check('light, on: the nearest mark is not said on Home any more (Progress names it)', r && !/to 25 with Amir/.test(r.text + ' ' + r.week), JSON.stringify([r && r.text, r && r.week]));
     C.check('light, on: no rank, no badge name, no metal on the card', r && !RANKS.test(r.text) && !METALS.test(r.text) && !/Hold Serve|Century|Paper Trail|AA Proof|Locker/i.test(r.text), r && r.text);
-    C.check('light, on: the ring tells a screen reader the level, the day and that it opens the daily habits (stage 4)', r && /^Level \d+\. \d+ of \d+ done today\. Open your daily habits$/.test(r.aria), r && r.aria);
+    C.check('light, on: the level chip tells a screen reader the level', r && /^Level \d+$/.test(r.aria), r && r.aria);
     await shot(p, 'light-home-row-390.png');
     C.check('light, on: no page errors', p.errs.length === 0, JSON.stringify(p.errs));
     await ctx.close();
@@ -552,16 +551,16 @@ async function trainingLight(browser, C) {
     await waitRow(p);
     const m = await p.evaluate(() => {
       const head = document.querySelector('#home-overview .yd-head'), hr = head.getBoundingClientRect();
-      const bits = [...head.querySelectorAll('.today-ring, .today-v, .today-s, .today-s')].map(e => Math.round(e.getBoundingClientRect().right));
+      const bits = [...head.querySelectorAll('.yd-lv, .today-v, .today-s')].map(e => Math.round(e.getBoundingClientRect().right));
       const v = head.querySelector('.today-v'), lh = parseFloat(getComputedStyle(v).lineHeight) || 28;
       return { right: Math.round(hr.right), vw: innerWidth, side: document.documentElement.scrollWidth > innerWidth, bits,
                lines: Math.round(v.getBoundingClientRect().height / lh), week: (document.getElementById('home-week-sum') || {}).textContent + ' · ' + ((document.getElementById('home-week-run') || {}).textContent || ''),
-               ink: getComputedStyle(document.querySelector('.today-mid b')).color, bg: getComputedStyle(document.querySelector('.today-card')).backgroundColor };
+               ink: getComputedStyle(document.querySelector('.yd-lv b')).color, bg: getComputedStyle(document.querySelector('.today-card')).backgroundColor };
     });
     C.check(`light ${w}px${dark ? ' dark' : ''}: the ring, the state, the days and the › all fit, the state takes at most two lines`,
       m.right <= m.vw && !m.side && m.bits.every(v => v <= m.vw) && m.lines <= 2, JSON.stringify(m));
     C.check(`light ${w}px${dark ? ' dark' : ''}: the run is beside the week's count`, / · 3 weeks in a row$/.test(m.week || ''), m.week);
-    if (dark) C.check(`light ${w}px dark: the level reads light on the card's own dark`, /rgb\(2[0-9]{2}/.test(m.ink) && !/255, 255, 255\)$/.test(m.bg), m.ink + ' on ' + m.bg);
+    if (dark) C.check(`light ${w}px dark: the level reads light on the card's own dark`, /rgb\((1[5-9][0-9]|2[0-9]{2})/.test(m.ink) && !/255, 255, 255\)$/.test(m.bg), m.ink + ' on ' + m.bg);
     await shot(p, `light-home-row-${w}${dark ? '-dark' : ''}.png`);
     await ctx.close();
   }
@@ -1353,7 +1352,7 @@ async function habitXp(browser, C) {
       xp: (document.querySelector('#screen-habits .hab-xp b') || {}).textContent,
       line: (document.querySelector('#screen-habits .hab-xp-t small') || {}).textContent,
       label: (document.querySelector('#screen-habits .hab-xp-t span') || {}).textContent,
-      prices: [...document.querySelectorAll('#screen-habits .hl-row.is-core')].map(r => (r.querySelector('.hl-tag small') || {}).textContent),
+      prices: [...document.querySelectorAll('#screen-habits .hl-row.is-core')].map(r => (r.querySelector('.hl-pay') || {}).textContent),
       door: (() => { const b = [...document.querySelectorAll('#screen-habits .hrow')].find(x => /From your habits/.test(x.textContent));
         return b ? { v: b.querySelector('.hrow-vv').textContent, s: b.querySelector('.hrow-v small').textContent } : null; })(),
       sideways: document.documentElement.scrollWidth > innerWidth + 1,

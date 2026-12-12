@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=141"></script>
+<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=142"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -7837,10 +7837,19 @@
   .ws-d.is-now .ws-l { font-weight: 800; }
   /* A closed day, opened to look at: the tiles carry no + and open nothing */
   .today-card.is-peek .hm-tb { cursor: default; }
+  /* The head (2026-12-12): the Day score's row with the level chip, the bar under it, the day's line and its run */
+  .today-card.yd .yd-head { display: block; margin-bottom: 8px; }
+  .yd-sr { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  .yd-lv { display: inline-flex; align-items: baseline; gap: 4px; margin-bottom: 4px; padding: 6px 12px; border-radius: 99px; background: var(--k-str-tint); color: var(--k-str-t); }
+  .yd-lv span { font: 600 var(--fs-small)/1 'Barlow', sans-serif; }
+  .yd-lv b { font: 800 var(--fs-body)/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; }
+  .yd-st { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: -4px 0 14px; }
+  .yd-st .today-s { margin-top: 0; }
+  .yd-st .yd-run { margin-top: 0; }
   /* The Day score and A's bar (2026-12-12) */
   .yd-sl { display: block; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
   .today-v small { margin-inline-start: 2px; font: 600 var(--fs-body)/1 'Barlow', sans-serif; color: var(--ring); }
-  .yd-bar { margin: -2px 0 12px; }
+  .yd-bar { margin: 0 0 12px; }
   .ydb-t { position: relative; height: 28px; overflow: hidden; border-radius: 99px; background: repeating-linear-gradient(115deg, var(--sand) 0 3px, var(--row) 3px 7px); box-shadow: inset 0 0 0 1px var(--hair); }
   .ydb-f { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 99px; transition: width .4s ease;
     background: repeating-linear-gradient(115deg, rgba(255,255,255,.35) 0 2px, transparent 2px 6px), linear-gradient(90deg, var(--k-str-f), var(--k-rec-f) 45%, var(--k-cond-f) 80%, var(--k-pow-f)); }
@@ -17052,9 +17061,9 @@ function habTileHtml(hb, k, look0) {
   // top corner as the habit fills, and closes into the whole outline when it is done. (The flame badge that sat here went the same day:
   // "not needed".) The share is the engine's: the day's number against the target, as the meter and the ring read it.
   const pctT = done ? 100 : hb.kind === 'count' ? Math.max(0, Math.min(99, Math.round(val / (Number(hb.target) || 1) * 100))) : 0;
-  const arc = pctT > 0 ? `<svg class="hm-arc" viewBox="0 0 100 96" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="${done
-      ? 'M 40 1.5 H 83 A 15.5 15.5 0 0 1 98.5 17 V 79 A 15.5 15.5 0 0 1 83 94.5 H 17 A 15.5 15.5 0 0 1 1.5 79 V 17 A 15.5 15.5 0 0 1 17 1.5 Z'
-      : 'M 40 1.5 H 83 A 15.5 15.5 0 0 1 98.5 17 V 82'}"${done ? '' : ` pathLength="100" stroke-dasharray="${pctT} 100"`}/></svg>` : '';
+  // In proportion round the whole tile (Amir, 2026-12-12: "2 out of 3 protein meals ... filled 66%, and it should happen for others as well"):
+  // it starts at the top, goes round clockwise (mirrored in Farsi) and is the whole outline when done.
+  const arc = pctT > 0 ? `<svg class="hm-arc" viewBox="0 0 100 96" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M 50 1.5 H 83 A 15.5 15.5 0 0 1 98.5 17 V 79 A 15.5 15.5 0 0 1 83 94.5 H 17 A 15.5 15.5 0 0 1 1.5 79 V 17 A 15.5 15.5 0 0 1 17 1.5 Z"${done ? '' : ` pathLength="100" stroke-dasharray="${pctT} 100"`}/></svg>` : '';
   return `<div class="hb-wrap hm-tile hk-${look[1]}${done ? ' is-done' : ''}${hb.locked ? ' is-locked' : ''}" data-h="${hb.id}">` + arc
     + (look0 ? `<div class="hm-tb" role="img" aria-label="${esc(nm + ': ' + say)}">${habObjSvg(look[0], 32)}<b class="hm-tv">${big}</b><small class="hm-tn">${esc(name)}</small></div>${go}</div>`
       : `<button type="button" class="hm-tb" onclick="openHabSheet('${hb.id}')" aria-label="${esc(nm + ': ' + say + '. Open')}">${habObjSvg(look[0], 32)}<b class="hm-tv">${big}</b><small class="hm-tn">${esc(name)}</small></button>${go}</div>`);
@@ -17127,18 +17136,23 @@ function todayCardHtml() {
   const tiles = list.map(hb => habTileHtml(hb, k, !!peek)).join('')
     + (canAdd && !peek ? `<button type="button" class="hm-tile hm-add" onclick="habitsAtAdd()"><span class="hm-addp" aria-hidden="true">${HAB_PLUS}</span><small class="hm-tn">Add your own</small></button>` : '');
   const more = peek ? '' : actHintHtml() + playedRowHtml(k);   // #126 under the tiles
-  return `<h2 class="hm-h"><button type="button" class="hm-hgo" onclick="goTo('habits')">Your day<i class="rd-chev" aria-hidden="true"></i></button></h2><section class="today-card yd${isToday ? '' : ' is-past'}${peek ? ' is-peek' : ''}" aria-label="Today's habits">
+  // THE HEAD (Amir, 2026-12-12: "you can remove the level and rings around it, or you may show the level somewhere else. maybe next to bar?",
+  // "the day score text should be close to the bar", "there should be a title like habit tracker"): the title Habit tracker over the card;
+  // the Day score with the level as a chip on its row, the bar right under it, then the day's line and its run. The level ring is gone
+  // (the tiles' own rings say each habit now).
+  let lvl = '';
+  try { if (careerOnT() && CAREER_T.p && CAREER_T.p.career && typeof CAREER_T.p.career.level === 'number') lvl = String(careerLevelOf(CAREER_T.p.career.xp, CAREER_T.p.rules).level); } catch (e) { lvl = ''; }
+  const lvChip = lvl ? `<span class="yd-lv" role="img" aria-label="${esc('Level ' + lvl)}"><span>Level</span><b>${esc(lvl)}</b></span>` : '';
+  return `<h2 class="hm-h"><button type="button" class="hm-hgo" onclick="goTo('habits')">Habit tracker<i class="rd-chev" aria-hidden="true"></i></button></h2><section class="today-card yd${isToday ? '' : ' is-past'}${peek ? ' is-peek' : ''}" aria-label="Today's habits">
     <div class="yd-head">
-      <div class="yd-b">
-        ${isToday ? '' : peek ? `<span class="today-k">${esc(H.dayLong(k).replace(/^./, c => c.toUpperCase()) + ', closed')}</span>` : `<span class="today-k">Filling in ${esc(H.dayLong(k))}</span>`}
-        <span class="yd-sl">Day score</span>
-        <b class="today-v ${counts ? 'is-ok' : 'is-togo'}" aria-label="${esc('Day score ' + score + ' of 100. ' + said + ' done')}">${score}<small>/100</small></b>
-        <span class="today-s">${esc(sub)}</span>
-        ${runPill}
+      ${isToday ? '' : peek ? `<span class="today-k">${esc(H.dayLong(k).replace(/^./, c => c.toUpperCase()) + ', closed')}</span>` : `<span class="today-k">Filling in ${esc(H.dayLong(k))}</span>`}
+      <div class="yd-sr">
+        <div class="yd-b"><span class="yd-sl">Day score</span><b class="today-v ${counts ? 'is-ok' : 'is-togo'}" aria-label="${esc('Day score ' + score + ' of 100. ' + said + ' done')}">${score}<small>/100</small></b></div>
+        ${lvChip}
       </div>
-      ${habRingHtml(k, list)}
     </div>
     ${habDayBarHtml(score, counts, v.state === 'perfect')}
+    <div class="yd-st"><span class="today-s">${esc(sub)}</span>${runPill}</div>
     ${habWeekStripHtml(k)}
     <div class="yd-grid">${tiles}</div>
     ${more ? `<div class="yd-more">${more}</div>` : ''}
@@ -17192,31 +17206,7 @@ function habWeekStripHtml(cur) {
   }
   return `<div class="yd-week" role="group" aria-label="Your last 7 days">${out}</div>`;
 }
-// The ring: one segment per habit on the day's roster, each in its colour, full when done and part-full on the way; the level in the middle.
-// Without the career (offline with no copy, the demo, the coach's preview, the switch off) the middle holds the day's own count instead.
-function habRingHtml(k, list) {
-  const H = window.AAHabits, n = Math.max(1, list.length);
-  const done = list.filter(hb => H.isDone(hb, k)).length;
-  const R = 33, C = 2 * Math.PI * R, gap = n > 6 ? 4 : 6, seg = C / n - gap;
-  const part = hb => H.isDone(hb, k) ? 1 : (hb.kind === 'count' ? Math.max(0, Math.min(1, H.valOf(k, hb.id) / (Number(hb.target) || 1))) : 0);
-  const arc = (i, cls, len) => `<circle class="${cls}" cx="42" cy="42" r="${R}" fill="none" stroke-width="8" stroke-linecap="round"
-    stroke-dasharray="${Math.max(0.1, len).toFixed(1)} ${(C - Math.max(0.1, len)).toFixed(1)}" stroke-dashoffset="${(-i * (C / n)).toFixed(1)}"/>`;
-  let mid = '', kick = '';
-  try {
-    if (careerOnT() && CAREER_T.p && CAREER_T.p.career && typeof CAREER_T.p.career.level === 'number') {
-      mid = String(careerLevelOf(CAREER_T.p.career.xp, CAREER_T.p.rules).level); kick = 'Level';
-    }
-  } catch (e) { mid = ''; }
-  // No level: the middle no longer repeats the headline's "1 of 5" as "1/5 Done" (finish sweep, 2026-12-09). A tick once all are done, else the ring alone.
-  const allDone = !mid && done >= list.length && list.length > 0;
-  const centre = mid ? `<span class="today-mid"><b>${esc(mid)}</b><span>${esc(kick)}</span></span>`
-    : allDone ? `<span class="today-mid is-tick">${HAB_TICK}</span>` : '';
-  const inner = `<svg viewBox="0 0 84 84" aria-hidden="true">${list.map((hb, i) => arc(i, 'tr-seg', seg)).join('')}${list.map((hb, i) => part(hb) > 0 ? arc(i, 'tr-on' + (part(hb) === 1 ? ' tr-full' : '') + ' hk-' + habLook(hb)[1], seg * part(hb)) : '').join('')}</svg>
-    ${centre}`;
-  // The ring is a button to Daily habits (Amir, 2026-12-08, redesign stage 4: "tapping the Your day ring or its heading opens the Daily habits page"); with the
-  // level in it (2026-10-24) it said "Your level" and went to Your numbers, which is no longer where the career lives.
-  return `<button type="button" class="today-ring today-ring-go" onclick="goTo('habits')" aria-label="${esc(kick === 'Level' ? 'Level ' + mid + '. ' : '')}${esc(done + ' of ' + n + ' done today. Open your daily habits')}">${inner}</button>`;
-}
+// (The level ring, habRingHtml(), went on 2026-12-12: the level is a chip on the Day score's row, and each tile has its own ring.)
 // A habit's sheet: What counts? first (the engine's one copy, habCounts()), then the row the card used to have: − and +, the typed number, the meter.
 // It follows the card (paintTodayCard() repaints it) and is drawn in place, so a held + keeps its place.
 function habSheetHtml(id) {

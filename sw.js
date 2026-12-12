@@ -859,7 +859,8 @@
 // v465: app files changed (2026-12-12): Your day has a Day score, direction A's bar and its rings, and the streak lines Amir did not want are gone (Amir, 2026-12-12, in Farsi: no need for "do it today and it becomes 4" on Home, "everyone knows"; no streak on t
 // v466: app files changed (2026-12-12): Every block of a session is a tray, the warm-up too (Amir, 2026-12-12: the exercises of a block did not read as one group, "it says Strength above and then gives 3 exercises but it isn't clear", and the warm-up mixed its
 // v467: app files changed (2026-12-12): A warm-up circuit is a shut card like any other (Amir, 2026-12-12: "why the movement prep card is open by default?
-const CACHE = 'aap-v467';
+// v468: app files changed (2026-12-12): The Habit tracker, tidied (Amir, 2026-12-12: "you can remove the level and rings around it, or you may show the level somewhere else.
+const CACHE = 'aap-v468';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -907,7 +908,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=21',
-  '/assets/js/i18n-fa.js?v=141',
+  '/assets/js/i18n-fa.js?v=142',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

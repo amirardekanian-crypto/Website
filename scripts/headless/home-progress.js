@@ -219,12 +219,10 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
       tiles: [...document.querySelectorAll('.today-card .hm-tile.hb-wrap')].map(n => n.dataset.h),
       marks: [...document.querySelectorAll('.today-card .hm-tile.hb-wrap')].map(m => m.classList.contains('is-done')).join(),
       slip: (document.querySelector('.today-card .yd-slip') || {}).textContent || '',
-      // THE RING (2026-10-20): a segment per habit on the roster, the done ones drawn over them, the level in the middle.
-      segs: document.querySelectorAll('.today-card .tr-seg').length,
-      on: document.querySelectorAll('.today-card .tr-full').length,
-      mid: (document.querySelector('.today-card .today-mid b') || {}).textContent,
-      kick: (document.querySelector('.today-card .today-mid span') || {}).textContent,
-      ringSay: (document.querySelector('.today-card .today-ring') || {}).getAttribute && document.querySelector('.today-card .today-ring').getAttribute('aria-label'),
+      // THE RINGS (2026-12-12, Amir: the level ring went; each tile has its own ring, in proportion, whole when the habit is done)
+      segs: document.querySelectorAll('.today-card .hm-tile.hb-wrap').length,
+      on: document.querySelectorAll('.today-card .hm-arc path:not([stroke-dasharray])').length,
+      part: document.querySelectorAll('.today-card .hm-arc path[stroke-dasharray]').length,
       gone: !document.getElementById('home-habits-wrap') && !document.getElementById('home-proof-strip'),   // the row and the iframe both went with AA Proof
     });
 
@@ -245,8 +243,8 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const after = await fresh.p.evaluate(card);
     t.check('Start tracking: the card is the five habits as tiles, and the state',
       after.head === '' && after.tiles.length === 5 && after.verdict === '0/100' && after.gone, JSON.stringify(after));
-    t.check('Start tracking: the ring has a segment per habit, none of them filled',
-      after.segs === 5 && after.on === 0 && /^0 of 5 done today/.test(after.ringSay), JSON.stringify([after.segs, after.on, after.ringSay]));
+    t.check('Start tracking: a tile per habit and no ring on any of them yet',
+      after.segs === 5 && after.on === 0 && after.part === 0, JSON.stringify([after.segs, after.on, after.part]));
     t.check('the config it wrote is AA Proof\'s own key, so no history moves',
       await fresh.p.evaluate(() => !!JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_cfg') || '{}').onboarded));
     await fresh.ctx.close();
@@ -307,7 +305,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
       log: JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_log') || '{}'),
       marks: [...document.querySelectorAll('.today-card .hm-tile.hb-wrap')].map(m => m.classList.contains('is-done')).join(),
       verdict: (document.querySelector('.today-card .today-v') || {}).textContent,
-      on: document.querySelectorAll('.today-card .tr-full').length,
+      on: document.querySelectorAll('.today-card .hm-arc path:not([stroke-dasharray])').length,
     }));
     const today = Object.keys(state.log)[0];
     t.check('+ and the number row both land in <id>_hab_log, on today, and the card follows',
@@ -327,8 +325,8 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     // ⚠️ THE HEADLINE AND THE RING COUNT THE SAME THING (2026-10-20): the headline is the habits done of the habits on the roster.
     t.check('the state: four of five reads "Today counts", all five reads "Perfect day"',
       on.said === 'Today counts' && parseInt(on.verdict) >= 80 && parseInt(on.verdict) < 100 && perfect.said === 'Perfect day' && perfect.verdict === '100/100', JSON.stringify([on.said, on.verdict, perfect.said, perfect.verdict]));
-    t.check('the ring counts what the headline counts: four filled while one is left, five when it is perfect',
-      on.on === 4 && on.segs === 5 && perfect.on === 5 && /^5 of 5 done today/.test(perfect.ringSay), JSON.stringify([on.on, perfect.on, perfect.ringSay]));
+    t.check('the rings say what was done: four whole while water is left, five when it is perfect',
+      on.on === 4 && on.segs === 5 && perfect.on === 5, JSON.stringify([on.on, perfect.on]));
     t.check('a finished session ticks the session habit here, not through another app', perfect.marks === 'true,true,true,true,true', perfect.marks);
 
     // The backfill window is the 7-day strip at the top of the card (2026-12-12, Amir: "you could see the 7 days on the first screen, and you could
