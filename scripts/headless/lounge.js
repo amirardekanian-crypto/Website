@@ -1737,8 +1737,9 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     await a.ctx.close();
   }
 
-  // ── 22. Step 8 · First Serve, one line at a time: five steps in the one suggestion slot, with the notifications step ──────────────────────────────────────
-  // 1 finish your first session · 2 add the app to your Home Screen · 3 turn on notifications · 4 join the crew · 5 add your photo. Home's slot carries a ring ("2/5") and
+  // ── 22. Step 8 · Getting started (First Serve until 2026-12-12), one line at a time: five steps in the one suggestion slot, with the notifications step ─────
+  // 1 finish your first session · 2 join the crew · 3 add your photo · 4 add the app to your Home Screen · 5 turn on notifications (the crew moved up on 2026-12-12).
+  // Joining opens Your photo at once, and the phone's ask waits until that sheet closes. Home's slot carries a ring ("2/5") and
   // "Next: ..." for 14 days from the first finished session (the cycle's start while there is none) and until all are done, never to a veteran, never in the demo. A tap on the
   // line does the step; a tap on the ring lists all five. THE PHONE'S BOX opens only inside the button of pushAsk()'s toast (push.md: the third moment is the athlete's own tap).
   const DAYMS = 864e5, ymd = ms => new Date(ms).toISOString().slice(0, 10);
@@ -1775,7 +1776,7 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     const a = await fsOpen();
     await homeWait(a.p);
     let s = await fsSlot(a.p);
-    C.check('a new athlete, nothing done: the slot is First Serve: a 0/5 ring, "First serve", "Next: finish your first session"', !!s && s.ring === '0/5' && s.kick === 'First serve' && s.line === 'Next: finish your first session' && s.p === '0%', JSON.stringify(s));
+    C.check('a new athlete, nothing done: the slot is Getting started: a 0/5 ring, "Getting started", "Next: finish your first session"', !!s && s.ring === '0/5' && s.kick === 'Getting started' && s.line === 'Next: finish your first session' && s.p === '0%', JSON.stringify(s));
     C.check('…it has the slot to itself: the crew\'s invitation, which wants it too (a crew, never opened), waits', !s.other && await a.p.evaluate(() => crewInvWanted()));
     await a.p.evaluate(() => { window.__w = weekSuggWanted; window.weekSuggWanted = () => true; return paintWeekSugg(); });
     C.check('…and so does the week\'s own suggestion: First Serve is first in the slot\'s priority', !!(await fsSlot(a.p)));
@@ -1783,63 +1784,98 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     C.check('…no page errors', !a.p.errs.length, a.p.errs.join(' | '));
     await a.p.evaluate(() => document.querySelector('#home-sugg-wrap .fs-ring').click()); await quiet(a.p, 350);
     let r = await fsRows(a.p);
-    C.check('the ring opens a sheet "First serve" with all five, in this order, none done, each a button', r.on && r.title === 'First serve' && r.eyebrow === 'Your first week' && r.sub === '0 of 5 done' && r.rows.map(x => x.t).join('|') === 'Finish your first session|Add the app to your Home Screen|Turn on notifications|Join the crew|Add your photo' && r.rows.every(x => !x.done && x.tag === 'BUTTON'), JSON.stringify(r));
+    C.check('the ring opens a sheet "Getting started" with all five, in this order, none done, each a button', r.on && r.title === 'Getting started' && r.eyebrow === 'Your first week' && r.sub === '0 of 5 done' && r.rows.map(x => x.t).join('|') === 'Finish your first session|Join the crew|Add your photo|Add the app to your Home Screen|Turn on notifications' && r.rows.every(x => !x.done && x.tag === 'BUTTON'), JSON.stringify(r));
     await a.p.evaluate(() => closeHistorySheet());
     await a.ctx.close();
 
     // ── what ticks each step, in order (the done-tests)
     const t = await fsOpen();
     await homeWait(t.p);
-    const seq = [['a session finished', { hist: histAgo(1) }, '1/5', 'Next: add the app to your Home Screen'], ['the app on the Home Screen', { standalone: true }, '2/5', 'Next: turn on notifications'],
-      ['notifications on', { push: 'on' }, '3/5', 'Next: join the crew'], ['the crew joined', { answer: 'yes' }, '4/5', 'Next: add your photo']];
+    const seq = [['a session finished', { hist: histAgo(1) }, '1/5', 'Next: join the crew'], ['the crew joined', { answer: 'yes' }, '2/5', 'Next: add your photo'],
+      ['a photo', { fv: 1700000000 }, '3/5', 'Next: add the app to your Home Screen'], ['the app on the Home Screen', { standalone: true }, '4/5', 'Next: turn on notifications']];
     for (const [what, st, ring, line] of seq) {
       await fsSet(t.p, st); s = await fsSlot(t.p);
       C.check(`${what}: the ring says ${ring} and the line "${line}"`, !!s && s.ring === ring && s.line === line, JSON.stringify(s));
     }
-    await fsSet(t.p, { fv: 1700000000 });
-    C.check('all five done: First Serve is gone and the slot goes back to the crew\'s invitation', !(await fsSlot(t.p)) && await t.p.evaluate(() => !!document.querySelector('#home-sugg-wrap [data-sugg="crew"]')));
+    await fsSet(t.p, { push: 'on' });
+    C.check('all five done: Getting started is gone and the slot goes back to the crew\'s invitation', !(await fsSlot(t.p)) && await t.p.evaluate(() => !!document.querySelector('#home-sugg-wrap [data-sugg="crew"]')));
     await fsSet(t.p, { push: 'blocked', fv: null, answer: null });
     s = await fsSlot(t.p);
     C.check('a phone that said no ("blocked") counts as done: never nagged, the line moves on to the crew (3/5 with the session and the Home Screen)', !!s && s.ring === '3/5' && s.line === 'Next: join the crew', JSON.stringify(s));
     await t.p.evaluate(() => document.querySelector('#home-sugg-wrap .fs-ring').click()); await quiet(t.p, 300);
     r = await fsRows(t.p);
-    C.check('…in the sheet the step is ticked and says so quietly', r.rows[2].done && /Off\. You can turn it on in your phone's settings\./.test(r.rows[2].sub) && r.rows[2].tag === 'DIV', JSON.stringify(r.rows[2]));
+    C.check('…in the sheet the step is ticked and says so quietly', r.rows[4].done && /Off\. You can turn it on in your phone's settings\./.test(r.rows[4].sub) && r.rows[4].tag === 'DIV', JSON.stringify(r.rows[4]));
     await fsSet(t.p, { answer: 'yes', fv: 1700000000 });
     r = await fsRows(t.p);
     C.check('…and an open sheet follows the steps as they tick (the crew and the photo)', r.rows.every(x => x.done) && r.sub === 'All 5 done', JSON.stringify(r));
     await t.ctx.close();
 
-    // ── the iPhone wait: not on the Home Screen, step 3 waits behind step 2
+    // ── the iPhone wait: not on the Home Screen, the notifications step waits behind adding the app
     const ip = await fsOpen({ hist: histAgo(1), opts: { init: BOX } });
     await homeWait(ip.p);
     await fsSet(ip.p, { push: 'needs-install' });
     await ip.p.evaluate(() => document.querySelector('#home-sugg-wrap .fs-ring').click()); await quiet(ip.p, 300);
     r = await fsRows(ip.p);
-    C.check('an iPhone that has not been put on the Home Screen: step 3 reads "Turn on notifications (after step 2)"', r.rows[2].t === 'Turn on notifications (after step 2)' && !r.rows[2].done, JSON.stringify(r.rows[2]));
-    await ip.p.evaluate(() => document.querySelectorAll('#hist-overlay .fs-row')[2].click()); await quiet(ip.p, 500);
-    C.check('…a tap on it is the install offer (step 2), never the phone\'s box', await ip.p.evaluate(() => !!document.querySelector('.a2hs-toast')) && (await box(ip.p)) === 0 && !(await ip.p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible'))));
+    C.check('an iPhone that has not been put on the Home Screen: the last step reads "Turn on notifications (after adding the app)"', r.rows[4].t === 'Turn on notifications (after adding the app)' && !r.rows[4].done, JSON.stringify(r.rows[4]));
+    await ip.p.evaluate(() => document.querySelectorAll('#hist-overlay .fs-row')[4].click()); await quiet(ip.p, 500);
+    C.check('…a tap on it is the install offer, never the phone\'s box', await ip.p.evaluate(() => !!document.querySelector('.a2hs-toast')) && (await box(ip.p)) === 0 && !(await ip.p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible'))));
     await ip.ctx.close();
 
     // ── a tap on the line does the step
     const d = await fsOpen({ hist: histAgo(1) });
     await homeWait(d.p);
-    await d.p.evaluate(() => document.querySelector('#home-sugg-wrap .fs-go').click()); await quiet(d.p, 500);
-    C.check('step 2, install: the line opens the install offer, even when it was dismissed before', await d.p.evaluate(() => !!document.querySelector('.a2hs-toast .a2hs-toast-body') && /Install app/.test(document.querySelector('.a2hs-toast').textContent)));
-    await d.p.evaluate(() => { document.querySelectorAll('.a2hs-toast').forEach(e => e.remove()); });
-    await fsSet(d.p, { standalone: true, push: 'on' });
     await d.p.evaluate(() => document.querySelector('#home-sugg-wrap .fs-go').click()); await quiet(d.p, 700);
-    C.check('step 4, join: the line opens Crew, and Crew asks its question', (await screenNow(d.p)) === 'screen-crew' && await d.p.evaluate(() => !!document.querySelector('#crew-body .cr-ask, #crew-body .cr-yes, #crew-body [onclick*="crewAnswer"]')));
+    C.check('step 2, join: the line opens Crew, and Crew asks its question', (await screenNow(d.p)) === 'screen-crew' && await d.p.evaluate(() => !!document.querySelector('#crew-body .cr-ask, #crew-body .cr-yes, #crew-body [onclick*="crewAnswer"]')));
     await d.p.evaluate(() => goTo('home')); await quiet(d.p, 400);
     await fsSet(d.p, { answer: 'yes' });
     await d.p.evaluate(() => document.querySelector('#home-sugg-wrap .fs-go').click()); await quiet(d.p, 500);
-    C.check('step 5, photo: the line opens Your photo', await d.p.evaluate(() => /Your photo/.test((document.querySelector('#hist-overlay .readiness-title') || {}).textContent || '')));
+    C.check('step 3, photo: the line opens Your photo', await d.p.evaluate(() => /Your photo/.test((document.querySelector('#hist-overlay .readiness-title') || {}).textContent || '')));
     await d.p.evaluate(() => closeHistorySheet());
     await d.p.evaluate(() => document.querySelector('#home-sugg-wrap .fs-ring').click()); await quiet(d.p, 300);
-    await d.p.evaluate(() => document.querySelectorAll('#hist-overlay .fs-row')[4].click()); await quiet(d.p, 400);
+    await d.p.evaluate(() => document.querySelectorAll('#hist-overlay .fs-row')[2].click()); await quiet(d.p, 400);
     C.check('…from the sheet, the same photo sheet, and ‹ Back returns to the five', await d.p.evaluate(() => !!document.querySelector('#hist-overlay .sheet-back') && /Your photo/.test(document.querySelector('#hist-overlay .readiness-title').textContent)));
     await d.p.evaluate(() => sheetBack()); await quiet(d.p, 300);
-    C.check('…Back shows the First Serve sheet again', await d.p.evaluate(() => !!document.querySelector('#hist-overlay .fs-list')));
+    C.check('…Back shows the Getting started sheet again', await d.p.evaluate(() => !!document.querySelector('#hist-overlay .fs-list')));
+    await d.p.evaluate(() => closeHistorySheet());
+    await fsSet(d.p, { fv: 1700000000 });
+    await d.p.evaluate(() => document.querySelector('#home-sugg-wrap .fs-go').click()); await quiet(d.p, 500);
+    C.check('step 4, install: the line opens the install offer, even when it was dismissed before', await d.p.evaluate(() => !!document.querySelector('.a2hs-toast .a2hs-toast-body') && /Install app/.test(document.querySelector('.a2hs-toast').textContent)));
     await d.ctx.close();
+
+    // ── joining opens Your photo at once (Amir, 2026-12-12: "lets put it right after joining"); the phone's ask waits until that sheet closes
+    const jn = await fsOpen({ hist: histAgo(1), opts: { init: BOX } });
+    await homeWait(jn.p);
+    await jn.p.evaluate(() => goTo('crew')); await quiet(jn.p, 500);
+    await jn.p.evaluate(() => document.querySelector('#crew-ask .cr-go').click());
+    await H.until(jn.p, () => document.getElementById('hist-overlay').classList.contains('visible') && !!document.querySelector('#hist-overlay #fp-frame'), 3000);
+    const js = await jn.p.evaluate(() => ({ eb: (document.querySelector('#hist-overlay .readiness-eyebrow') || {}).textContent, t: (document.querySelector('#hist-overlay .readiness-title') || {}).textContent,
+      help: (document.getElementById('fp-help') || {}).textContent, later: !!document.querySelector('#hist-overlay .fp-later'), joined: BELL.me.answer }));
+    C.check('Join the crew: Your photo opens at once, headed "You’re in the crew", with Not now', js.joined === 'yes' && js.eb === 'You’re in the crew' && js.t === 'Your photo' && /so the crew knows who you are/.test(js.help) && js.later, JSON.stringify(js));
+    C.check('…and the phone is not asked while it is open (no toast, the box shut)', !(await toast(jn.p)) && (await box(jn.p)) === 0);
+    await jn.p.evaluate(() => document.querySelector('#hist-overlay .fp-later').click()); await quiet(jn.p, 400);
+    let jt = await toast(jn.p);
+    C.check('Not now closes it, and only then comes the crew\'s ask for the phone, the box still shut', !(await jn.p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible'))) && !!jt && jt.action === 'Turn them on' && /You're in the crew/.test(jt.text) && (await box(jn.p)) === 0, JSON.stringify(jt));
+    await jn.p.evaluate(() => closeHistorySheet());
+    C.check('…once: closing the sheet again asks nothing more', await jn.p.evaluate(() => !_fpJoined));
+    C.check('…no page errors', !jn.p.errs.length, jn.p.errs.join(' | '));
+    await jn.ctx.close();
+    // with a face already (rejoining), or from Settings' In the crew switch: no photo sheet, the ask as before
+    const jb = bell({ me: { answer: null, can_post: false } }); jb.me.fv = 1700000000;   // bell() gives every member fv null: this one has a face
+    const jf = await fsOpen({ hist: histAgo(1), bell: jb, opts: { init: BOX } });
+    await homeWait(jf.p);
+    await jf.p.evaluate(() => goTo('crew')); await quiet(jf.p, 500);
+    await jf.p.evaluate(() => document.querySelector('#crew-ask .cr-go').click());
+    await H.until(jf.p, () => BELL.me.answer === 'yes', 3000); await quiet(jf.p, 300);
+    jt = await toast(jf.p);
+    C.check('someone who already has a face: joining asks for the phone at once, no photo sheet', !(await jf.p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible'))) && !!jt && /You're in the crew/.test(jt.text), JSON.stringify(jt));
+    await jf.ctx.close();
+    const jsw = await fsOpen({ hist: histAgo(1), b: { me: { answer: 'no', can_post: false } }, opts: { init: BOX } });
+    await homeWait(jsw.p);
+    await jsw.p.evaluate(() => openCrewSettingsPage()); await quiet(jsw.p, 500);
+    await jsw.p.evaluate(() => document.querySelector('#hist-overlay .acct-seg button[data-ans="yes"]').click());
+    await H.until(jsw.p, () => BELL.me.answer === 'yes', 3000); await quiet(jsw.p, 500);
+    C.check('Settings\' In the crew switch turned to Yes: its own page stays, no photo sheet over it', await jsw.p.evaluate(() => !document.querySelector('#hist-overlay #fp-frame') && !!document.querySelector('#hist-overlay .acct-seg') && !_fpJoined));
+    await jsw.ctx.close();
     const f = await fsOpen();
     await homeWait(f.p);
     await f.p.evaluate(() => document.querySelector('#home-sugg-wrap .fs-go').click()); await quiet(f.p, 500);
@@ -1849,9 +1885,9 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     // ── THE PHONE'S BOX: not on load, not on the line, not on the sheet, and only inside the button of the ask the athlete's own tap puts up
     const q = await fsOpen({ hist: histAgo(1), opts: { init: BOX } });
     await homeWait(q.p);
-    await fsSet(q.p, { standalone: true });
+    await fsSet(q.p, { standalone: true, answer: 'yes', fv: 1700000000 });
     const b0 = await box(q.p), shown0 = await fsSlot(q.p);
-    C.check('the page loaded and First Serve\'s line is on Home: the phone\'s box was never opened', !!shown0 && shown0.line === 'Next: turn on notifications' && b0 === 0, String(b0));
+    C.check('the page loaded and Getting started\'s line is on Home: the phone\'s box was never opened', !!shown0 && shown0.line === 'Next: turn on notifications' && b0 === 0, String(b0));
     await q.p.evaluate(() => document.querySelector('#home-sugg-wrap .fs-ring').click()); await quiet(q.p, 300);
     await q.p.evaluate(() => closeHistorySheet());
     C.check('…and not on opening the ring\'s sheet either', (await box(q.p)) === 0);
@@ -1872,7 +1908,7 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     const q2 = await fsOpen({ hist: histAgo(1), opts: { init: BOX } });
     await homeWait(q2.p);
     await q2.p.evaluate(() => document.querySelector('#home-sugg-wrap .fs-ring').click()); await quiet(q2.p, 300);
-    await q2.p.evaluate(() => document.querySelectorAll('#hist-overlay .fs-row')[2].click()); await quiet(q2.p, 500);
+    await q2.p.evaluate(() => document.querySelectorAll('#hist-overlay .fs-row')[4].click()); await quiet(q2.p, 500);
     tt = await toast(q2.p);
     C.check('the sheet\'s "Turn on notifications" row is the same ask: its button, the box shut until it is tapped', !!tt && tt.action === 'Turn them on' && (await box(q2.p)) === 0 && !(await q2.p.evaluate(() => document.getElementById('hist-overlay').classList.contains('visible'))), JSON.stringify(tt));
     await q2.ctx.close();
@@ -1960,7 +1996,7 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     }
     const vt = await open(browser, { opts: { init: BOX } });   // the default fixture is a second-cycle athlete with a session 2 days ago
     await homeWait(vt.p);
-    C.check('…the everyday fixture (a veteran) has no First Serve, and the guide does not describe it', !(await fsSlot(vt.p)) && !/First Serve/.test(await vt.p.evaluate(() => buildAppGuideCards())));
+    C.check('…the everyday fixture (a veteran) has no Getting started, and the guide does not describe it', !(await fsSlot(vt.p)) && !/Getting started/.test(await vt.p.evaluate(() => buildAppGuideCards())));
     await vt.ctx.close();
     const within = [['a first session 13 days ago', { hist: histAgo(13) }], ['no session yet, and a cycle that started 13 days ago', { prog: { startAgo: 13 } }]];
     for (const [name, o] of within) {
@@ -2015,8 +2051,8 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     const gd = await fsOpen();
     await homeWait(gd.p);
     const guide = await gd.p.evaluate(() => buildAppGuideCards());
-    C.check('the guide has a card First Serve while the line is on Home: the five steps, "Next: …", the ring, and that the phone is asked only on its button, in plain words', /First Serve: your first week/.test(guide) && /<strong>First Serve<\/strong>/.test(guide) && /Next: add the app to your Home Screen/.test(guide) && /2\/5/.test(guide) && /only when you tap its button/.test(guide)
-      && !/[—;]/.test((guide.match(/<strong>First Serve<\/strong>[\s\S]*?<\/p><p>[\s\S]*?<\/p>/) || [''])[0]), '');
+    C.check('the guide has a card Getting started while the line is on Home: the five steps in order, "Next: …", the ring, and that the phone is asked only on its button, in plain words', /Getting started: your first week/.test(guide) && /a Getting started line/.test(guide) && /finish your first session, join the crew, add your photo, add the app to your Home Screen and turn on notifications/.test(guide) && /Next: join the crew/.test(guide) && /2\/5/.test(guide) && /only when you tap its button/.test(guide)
+      && !/[—;]/.test((guide.match(/a Getting started line[\s\S]*?<\/p><p>[\s\S]*?<\/p>/) || [''])[0]), '');
     await gd.ctx.close();
 
     // ── 320 px and dark: the ring and the line fit, and nothing scrolls sideways
@@ -2043,6 +2079,19 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
       await x.p.screenshot({ path: path.join(out, 'first-serve-line-' + (dark ? 'dark' : 'light') + '-390.png') });
       await x.p.evaluate(() => document.querySelector('#home-sugg-wrap .fs-ring').click()); await quiet(x.p, 500);
       await x.p.screenshot({ path: path.join(out, 'first-serve-sheet-' + (dark ? 'dark' : 'light') + '-390.png') });
+      await x.ctx.close();
+    }
+    // Getting started in Farsi, and Your photo straight after joining (2026-12-12), English and Farsi
+    for (const fa of [false, true]) {
+      const lang = fa ? 'fa' : 'en', x = await fsOpen({ hist: histAgo(1), opts: { init: BOX + ` localStorage.setItem('aa_lang', '${lang}');` } });
+      await homeWait(x.p);
+      await x.p.evaluate(() => { const e = document.getElementById('home-sugg-wrap'); e.scrollIntoView({ block: 'center' }); });
+      await quiet(x.p, 300);
+      await x.p.screenshot({ path: path.join(out, 'getting-started-line-' + lang + '-390.png') });
+      await x.p.evaluate(() => goTo('crew')); await quiet(x.p, 500);
+      await x.p.evaluate(() => document.querySelector('#crew-ask .cr-go').click());
+      await H.until(x.p, () => !!document.querySelector('#hist-overlay.visible #fp-frame'), 3000); await quiet(x.p, 500);
+      await x.p.screenshot({ path: path.join(out, 'join-photo-' + lang + '-390.png') });
       await x.ctx.close();
     }
   }

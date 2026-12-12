@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=131"></script>
+<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=132"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -15860,8 +15860,8 @@ const APP_GUIDE = [
     body: `<p>Everything lives under the tabs along the bottom:</p><ul><li><strong>Home</strong> is your week. Next up comes first: tap the play button to open it. Under it is your week in one line, like 2 of 4 this week and 4 weeks in a row, with a bar that fills as you train. If I wrote you a note for the week, it sits there as a small black bubble. Tap Got it when you have read it. Then come the other days (tap one to open it) and your habits, three to a row. Tap the + on a habit to add one. Tap the habit itself to see what counts.</li><li><strong>Progress</strong> is how it is going. It has two pages. Results opens first: your four numbers since day one, this cycle's sessions and the month's job when I set one, the three lifts that moved most, your weeks, then your tools: body weight, personal records and achievements. Each tool shows a little of what is inside. Tap it to open its page. Your plan is this cycle: its week, the goals I set for it and my note, then your whole road. Each cycle you finished opens what you trained, and the ones to come show when they start.</li><li><strong>Library</strong> is extra, apart from your programme. It has three tabs: Workouts, Reads and Exercises. A search box at the top finds what you want. Workouts sit in big picture tiles, one to a row. Open a workout to see what it is for, its minutes, its level and its kit. A workout you pick yourself never changes your week's plan. Two moments bring one to you: after a check-in that says you are sore, the finished session offers a day-after workout, and once every session of the week is done, Home offers a short extra. Each goes once you have opened it.</li><!--crew--><li><strong>Coach</strong> is where I talk to you: my notes in one thread, the playbook, and a black Reply on WhatsApp button at the bottom.</li></ul><p>The <strong>tray</strong> beside your initials is your <strong>Inbox</strong>. It lists what happened to you in the last 7 days, like a cheer, a reply or a like, and the notes and cycles I send you. A number on it means something is new. Tap a line to go there.</p><p><strong>Your initials</strong>, top right, open your account, in three groups. The app: language, theme, reminders and installing. <!--profile-->Help: this guide and the privacy notice. <strong>Sign out</strong> sits apart at the bottom and takes a second tap. A word with a dotted line under it, like <strong>How hard?</strong> or <strong>tempo</strong>, opens its part of this guide too.</p><p><strong>During a session</strong> the tabs hide so the workout has the screen. The black bar at the bottom is the clock, <strong>Pause</strong> and <strong>⋯</strong> (Rest timer, Train mode, Ask Amir, Stop here and Reset are in there). Paused, the whole bar turns orange until you tap Resume. The line along it fills as your sets get done. In a week where my note sets a limit, a row under the clock keeps that limit in view, like <strong>Max RPE 7 · 1 set fewer</strong>. That week an RPE you log over the limit turns orange. <strong>← Home</strong> takes you back, and the clock keeps running.</p><p><strong>Closing things</strong>: <strong>←</strong> at the top left takes a screen back, <strong>✕</strong> at the top right closes a video, and a sheet that slides up from the bottom closes with a swipe down, a tap above it, or <strong>Close</strong> at its top right. Your phone's Back button closes whatever is on top.</p>` },
   { icon: 'book', key: 'course', title: 'Your course', when: () => courseEdition(),   // course move, step 4: only the course edition has a start page
     body: `<p>Your course has a start page: what it is, the safety questions, who it is for and how to use it.</p><p>You can open it from Your course in your settings, from the button below, or from If something feels wrong at the top of every session.</p><p><button type="button" class="cs-link" onclick="event.stopPropagation(); openStartPage()">Open the start page</button></p>` },
-  { icon: 'sun', key: 'serve', title: 'First Serve: your first week', when: () => firstServeWanted(),
-    body: `<p>While you are new, a line called <strong>First Serve</strong> sits on Home, under the days. It has five steps: finish your first session, add the app to your Home Screen, turn on notifications, join the crew and add your photo. It shows you one at a time, like <strong>Next: add the app to your Home Screen</strong>. Tap the line and the app takes you there. Tap the small ring, like <strong>2/5</strong>, to see all five.</p><p>Turn on notifications asks your phone once, and only when you tap its button. You can say no. It goes when you have done them all, or two weeks after your first session.</p>` },
+  { icon: 'sun', key: 'serve', title: 'Getting started: your first week', when: () => firstServeWanted(),
+    body: `<p>While you are new, a Getting started line sits on Home, under the days. It has five steps: finish your first session, join the crew, add your photo, add the app to your Home Screen and turn on notifications. It shows you one at a time, like Next: join the crew. Tap the line and the app takes you there. Tap the small ring, like 2/5, to see all five.</p><p>Turn on notifications asks your phone once, and only when you tap its button. You can say no. It goes when you have done them all, or two weeks after your first session.</p>` },
   { icon: 'cycle', title: 'How your programme is structured',
     body: `<p>Your whole plan is built in layers, each with a purpose:</p><ul><li><strong>Cycles</strong>: blocks of about 5 weeks, each with one clear goal that builds on the last (foundation → strength → power…). Your plan <em>will</em> change every few weeks. That's by design, not a glitch. When a week works differently, like a week for finding your weights, a test week or a lighter back-off week, my note for that week opens <strong>This Week</strong> on Home and tells you exactly what changes. When the last week is over, Home says so with a <strong>Cycle complete</strong> row, and your cycle card on <strong>Progress</strong> reads <strong>Cycle complete</strong> too. There's no new week to train until the next cycle starts. Ready for it? Message me from the button on Home and we'll start it. Want to keep moving meanwhile? <strong>Repeat a session</strong> opens the cycle's days.</li><li><strong>Days</strong>: each cycle has a few training days (Day 1, Day 2, Day 3…), each with its own focus.</li><li><strong>Blocks</strong>: the parts of a day, like warm-up, strength and power, in order.</li><li><strong>Exercises</strong>: each carries its sets, reps, tempo and target effort, and <strong>How to do it</strong>: plain steps, coaching cues, and a demo video when there is one.</li></ul><p>The <strong>Why this cycle matters</strong> note on <strong>Progress</strong>, in the Game Plan (your current cycle opens by itself, tap any other to open it), explains what we're chasing right now. The card shows my first line. Tap <strong>Why this cycle matters</strong> for the rest of the note and <strong>Expected outcomes</strong> for what we're aiming to hit.</p>` },
   { icon: 'rpe', key: 'rpe', title: 'Effort and tempo',
@@ -21880,19 +21880,21 @@ function openFacePhoto() {
   const ov = document.getElementById('hist-overlay'), me = crewMe();
   if (!ov || !BELL || !crewAllowed() || me.under13) return;
   if (!crewCanLike()) { aaToast('Join the crew to add a photo.', { kicker: 'Crew', action: 'Join the crew', dismiss: 'Not now', run: () => crewAnswer('yes') }); return; }
-  const self = crewPersonOf({ me: true }), had = self.fv != null;
+  const self = crewPersonOf({ me: true }), had = self.fv != null, joined = _fpJoined && !had;
+  const pick = joined ? 'Add a photo of you, so the crew knows who you are.' : 'Pick a photo of you.';
   _FP = { src: null, iw: 0, ih: 0, fit: { z: 1, dx: 0, dy: 0 } };
   ov.querySelector('.readiness-modal').innerHTML = `
-    <div class="readiness-eyebrow">Crew</div>
+    <div class="readiness-eyebrow">${joined ? 'You’re in the crew' : 'Crew'}</div>
     <h2 class="readiness-title">Your photo</h2>
     <div class="fp-frame" id="fp-frame">
       <span class="fp-cur" id="fp-cur" data-fc="${esc(self.ck || '')}" data-fv="${had ? Number(self.fv) : ''}">${esc(crewInitials(self.who))}${crewFaceImg(self)}</span>
       <canvas id="fp-cv" width="${FP_SIDE}" height="${FP_SIDE}" hidden></canvas>
     </div>
-    <p class="fp-help" id="fp-help">${had ? 'This is your photo now.' : 'Pick a photo of you.'}</p>
+    <p class="fp-help" id="fp-help">${had ? 'This is your photo now.' : pick}</p>
     <input type="range" id="fp-z" min="1" max="4" step="0.01" value="1" aria-label="Zoom" hidden>
     <label class="cr-add">${CREW_CAM_SVG}<span>${had ? 'Choose another photo' : 'Choose a photo'}</span><input type="file" accept="image/*" id="fp-file"></label>
     <div class="fp-btns"><button type="button" class="cr-go" id="fp-save" disabled>Save</button><button type="button" class="cr-go fp-rm" id="fp-rm"${had ? '' : ' hidden'}>Remove</button></div>
+    ${joined ? '<button type="button" class="cs-link fp-later" onclick="closeHistorySheet()">Not now</button>' : ''}
     <p class="cr-note">The crew sees it in a circle, wherever your name is. Your phone makes it small and takes its location off.</p>
     <p class="cr-err" role="status"></p>`;
   const m = ov.querySelector('.readiness-modal'), frame = m.querySelector('#fp-frame'), cv = m.querySelector('#fp-cv'), cur = m.querySelector('#fp-cur');
@@ -21905,7 +21907,7 @@ function openFacePhoto() {
     if (!f) return;
     err.textContent = ''; help.textContent = 'Making it small…';
     try { await fpPick(f); }
-    catch (e) { err.textContent = crewErrWords('crew:photo_bad'); help.textContent = had ? 'This is your photo now.' : 'Pick a photo of you.'; return; }
+    catch (e) { err.textContent = crewErrWords('crew:photo_bad'); help.textContent = had ? 'This is your photo now.' : pick; return; }
     cur.hidden = true; cv.hidden = false; zin.hidden = false; zin.value = '1'; save.disabled = false;
     help.textContent = 'Drag to move. Pinch to zoom.';
     fpDraw();
@@ -21953,8 +21955,9 @@ async function fpSave(btn, err) {
   if (_noAnswer(r)) { err.textContent = 'No signal. Your photo is still here. Tap Save again when you have signal.'; btn.disabled = false; return; }
   if (r.error || !r.data || r.data.fv == null) { err.textContent = crewErrWords(r.error && r.error.message); btn.disabled = false; return; }
   await crewOwnFace(r.data.fv, ph.blob);
-  closeHistorySheet();
-  aaToast('Your photo is saved.', { kicker: 'Crew' });
+  const joined = _fpJoined;
+  closeHistorySheet();   // straight after joining, this runs crewJoinedAsk(): its toast is the one that shows
+  if (!joined) aaToast('Your photo is saved.', { kicker: 'Crew' });
 }
 async function fpRemove(btn, err) {
   let r = null;
@@ -22450,7 +22453,8 @@ function crewDefaultName() {
   const f = String(a.firstName || 'Athlete').trim(), l = String(a.lastName || '').trim();
   return (l ? f + ' ' + l[0].toUpperCase() + '.' : f).slice(0, 24);
 }
-async function crewAnswer(ans, btn) {
+// opt.photo === false: no photo sheet after a yes (Settings' In the crew switch, which redraws its own page).
+async function crewAnswer(ans, btn, opt) {
   if (!crewAllowed()) return;
   const was = btn ? btn.textContent : '';
   if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
@@ -22462,18 +22466,33 @@ async function crewAnswer(ans, btn) {
   if (ans === 'no') { crewPagesClear(); crewFacesClear(); }   // leaving means gone: no page and no face of another person stays on this phone
   else crewPageDrop('me');
   renderCrew();
-  // Joining is the second moment worth asking for a phone (Amir, 2026-10-20): they have just chosen to
-  // be seen by the crew, and the crew is the one thing here that happens while the app is shut. The ask
-  // IS this toast rather than a second one behind it — two in a row is how a person learns to swipe.
-  if (ans === 'yes' && pushAsk('crew', "You're in the crew. Turn your phone on and their moments reach you.")) {
-    refreshBell();
-    return true;
-  }
-  aaToast(ans === 'yes' ? "You're in the crew. Your moments ring on the Bell." : 'Kept to you. Nothing of yours reaches the crew.');
+  if (ans === 'yes' && !(opt && opt.photo === false) && crewJoinPhoto()) { refreshBell(); return true; }   // the photo first; the phone's ask when its sheet closes
+  if (ans === 'yes') crewJoinedAsk();
+  else aaToast('Kept to you. Nothing of yours reaches the crew.');
   refreshBell();
   return true;
 }
 window.crewAnswer = crewAnswer;
+// Joining is the second moment worth asking for a phone (Amir, 2026-10-20): they have just chosen to
+// be seen by the crew, and the crew is the one thing here that happens while the app is shut. The ask
+// IS this toast rather than a second one behind it — two in a row is how a person learns to swipe.
+function crewJoinedAsk() {
+  if (!pushAsk('crew', "You're in the crew. Turn your phone on and their moments reach you.")) aaToast("You're in the crew. Your moments ring on the Bell.");
+}
+// Your photo, straight after joining (Amir, 2026-12-12: "when a new member logs in for the first time, we want them to upload a photo for their crew",
+// then "lets put it right after joining"). A yes with no face yet opens Your photo at once, headed You're in the crew, with Not now under Save. The phone's ask
+// (crewJoinedAsk()) waits until that sheet closes, whichever way (Save, Not now, ✕, Back, a tap outside): closeHistorySheet() runs it, so the two never stand on
+// top of each other. Not for under 13, a server without faces, the demo or the coach's preview, or someone who already has a face (they rejoined).
+var _fpJoined = false;   // a var: closeHistorySheet() can run before this line has (the boot)
+function crewJoinPhoto() {
+  const me = crewMe();
+  if (window.IS_DEMO || window.IS_PREVIEW || !crewPagesOn() || me.under13 || me.fv != null || !crewCanLike()) return false;
+  _fpJoined = true;
+  openFacePhoto();
+  const ov = document.getElementById('hist-overlay');
+  if (!(ov && ov.classList.contains('visible') && ov.querySelector('#fp-frame'))) { _fpJoined = false; return false; }
+  return true;
+}
 // ⚠ The twin of `crew_kind_list()` (stage91). The server decides what reaches the crew; this list is only the words and the
 // order the sheet shows them in. A kind the server has and this does not gets no switch, and nobody can turn it off.
 const CREW_KINDS = [
@@ -24393,7 +24412,7 @@ function openCrewSettings() {
   if (csp) csp.addEventListener('click', () => { closeHistorySheet(); openPlayer('me'); });
   ov.querySelectorAll('.acct-seg button[data-ans]').forEach(b => b.addEventListener('click', async () => {
     if ((b.dataset.ans === 'yes') === (crewMe().answer === 'yes')) return;
-    if (await crewAnswer(b.dataset.ans, b)) openCrewSettingsPage();
+    if (await crewAnswer(b.dataset.ans, b, { photo: false })) openCrewSettingsPage();
   }));
   ov.querySelectorAll('.cr-sw input[data-kind]').forEach(i => i.addEventListener('change', () => crewSetKind(i.dataset.kind, i.checked, i)));
   ov.classList.add('visible');
@@ -27178,9 +27197,10 @@ function crewInvHTML() {
         <span class="lib-sugg-q"><b>The crew is open</b>: ${esc(say)}. ${n} ${n === 1 ? 'is' : 'are'} in.</span></span>
       <span class="lib-sugg-a" aria-hidden="true">›</span></button>`;
 }
-// ── Step 8 · First Serve, one line at a time (Amir: "go with your picks": 8, B One Line at a Time, and "can we add turn on notification for the app as well?") ──
-// A new athlete's first two weeks as five steps, in this order: finish your first session, add the app to your Home Screen, turn on notifications, join the
-// crew, add your photo. Home shows ONE line at a time, in the one suggestion slot, FIRST in its priority while the athlete is new (14 days from their first
+// ── Step 8 · Getting started (First Serve until 2026-12-12), one line at a time (Amir: "go with your picks": 8, B One Line at a Time, and "can we add turn on notification for the app as well?") ──
+// Renamed 2026-12-12 (Amir: "change the first serve to something that everyone understand, even not tennis players"); the code keeps its fs / firstServe names.
+// Since the same day the crew comes second (Amir wants a new member's photo early): finish your first session, join the crew, add your photo, add the app to your
+// Home Screen, turn on notifications. Until then it was session, Home Screen, notifications, crew, photo. Home shows ONE line at a time, in the one suggestion slot, FIRST in its priority while the athlete is new (14 days from their first
 // finished session, or from the cycle's start while there is none) and until every step is done: a 32 px ring ("2/5", a tap opens all five) and "Next: add the app
 // to your Home Screen". Then the slot goes back to the crew's invitation and the Library's picks. A tap on the line does the step with what the app already has:
 // the install offer, the one ask with its button (pushAsk()), the crew's question, the photo sheet. The line never asks the phone anything: the phone's box opens only
@@ -27209,16 +27229,15 @@ function fsNew() {
 }
 function fsSteps() {
   const me = crewMe(), st = window.AAPush ? AAPush.state() : 'unsupported';
-  const steps = [
-    { id: 'session', label: 'Finish your first session', line: 'finish your first session', done: hasFinishedASession() },
-    { id: 'install', label: 'Add the app to your Home Screen', line: 'add the app to your Home Screen', done: _isStandalone() }];
-  if (pushReady()) {
-    const wait = st === 'needs-install';
-    steps.push({ id: 'push', label: 'Turn on notifications' + (wait ? ' (after step 2)' : ''), line: 'turn on notifications', done: st === 'on' || st === 'blocked', blocked: st === 'blocked', wait });
-  }
+  const steps = [{ id: 'session', label: 'Finish your first session', line: 'finish your first session', done: hasFinishedASession() }];
   if (crewOn() && !me.under13 && me.answer !== 'no') {
     steps.push({ id: 'join', label: 'Join the crew', line: 'join the crew', done: me.answer === 'yes' });
     if (crewPagesOn()) steps.push({ id: 'photo', label: 'Add your photo', line: 'add your photo', done: me.fv != null });
+  }
+  steps.push({ id: 'install', label: 'Add the app to your Home Screen', line: 'add the app to your Home Screen', done: _isStandalone() });
+  if (pushReady()) {
+    const wait = st === 'needs-install';
+    steps.push({ id: 'push', label: 'Turn on notifications' + (wait ? ' (after adding the app)' : ''), line: 'turn on notifications', done: st === 'on' || st === 'blocked', blocked: st === 'blocked', wait });
   }
   return steps;
 }
@@ -27232,8 +27251,8 @@ function firstServeHTML() {
   const st = fsSteps(), done = st.filter(s => s.done).length, nx = st.find(s => !s.done);
   if (!nx) return '';
   return `<div class="lib-sugg fs-slot" data-sugg="serve">
-      <button type="button" class="cr-bt fs-ring" style="--p:${Math.round(done / st.length * 100)}%" onclick="openFirstServe()" aria-label="First Serve, ${done} of ${st.length} done. Tap to see every step."><span>${done}/${st.length}</span></button>
-      <button type="button" class="cr-bt fs-go" onclick="firstServeDo('${nx.id}')"><span class="lib-sugg-b"><span class="lib-sugg-k">First serve</span>
+      <button type="button" class="cr-bt fs-ring" style="--p:${Math.round(done / st.length * 100)}%" onclick="openFirstServe()" aria-label="Getting started, ${done} of ${st.length} done. Tap to see every step."><span>${done}/${st.length}</span></button>
+      <button type="button" class="cr-bt fs-go" onclick="firstServeDo('${nx.id}')"><span class="lib-sugg-b"><span class="lib-sugg-k">Getting started</span>
         <span class="lib-sugg-q">Next: ${esc(nx.line)}</span></span><span class="lib-sugg-a" aria-hidden="true">›</span></button>
     </div>`;
 }
@@ -27244,7 +27263,7 @@ function firstServeSheetHTML() {
     ? `<div class="fs-row done${s.blocked ? ' off' : ''}"><span class="fs-dot" aria-hidden="true">${s.blocked ? i + 1 : ''}</span><span class="fs-t">${esc(s.label)}${s.blocked ? '<small>Off. You can turn it on in your phone\'s settings.</small>' : ''}</span><span class="sr-only">${s.blocked ? 'Off' : 'Done'}</span></div>`
     : `<button type="button" class="cr-bt fs-row" onclick="firstServeDo('${s.id}')"><span class="fs-dot" aria-hidden="true">${i + 1}</span><span class="fs-t">${esc(s.label)}</span><span class="fs-c" aria-hidden="true">›</span></button>`;
   return `<div class="readiness-eyebrow">Your first week</div>
-    <h2 class="readiness-title">First serve</h2>
+    <h2 class="readiness-title">Getting started</h2>
     <p class="sr-only">${done === st.length ? 'All ' + st.length + ' done' : done + ' of ' + st.length + ' done'}</p>
     <div class="fs-list">${st.map(row).join('')}</div>
     <p class="cr-note">Home shows you one at a time. It goes when you have done them all, or after your first two weeks.</p>`;
@@ -36001,6 +36020,7 @@ function closeHistorySheet() {
   rdyRefresh();   // the Court Log may have changed: an open check-in card reads what it now says about yesterday
   const ov = document.getElementById('hist-overlay');
   if (ov) { stopInlineVideos(ov); ov.classList.remove('visible'); const m = ov.querySelector('.readiness-modal'); if (m) { m.classList.remove('cr-half'); m.setAttribute('aria-label', 'Exercise history'); } }
+  if (_fpJoined) { _fpJoined = false; crewJoinedAsk(); }   // Your photo straight after joining has closed: now the phone's ask (crewJoinPhoto())
 }
 window.openHistorySheet = openHistorySheet;
 window.closeHistorySheet = closeHistorySheet;

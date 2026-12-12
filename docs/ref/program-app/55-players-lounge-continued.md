@@ -49,6 +49,17 @@ and their ticks (each undone row does its step; the photo row opens Your photo, 
 | Join the crew | `crewMe().answer === 'yes'` | `goTo('crew')`, which asks Crew's question |
 | Add your photo | your own `fv` is set | `openFacePhoto()` |
 
+**Getting started, and the photo right after joining (2026-12-12).** Amir: *"change the first serve to something that everyone understand, even not tennis players"*,
+and, on asking a new member for a photo, *"lets put it right after joining"*. On screen the line, its sheet, its ring's label and the guide card say **Getting started**
+(Farsi «قدم‌های اول», `scripts/i18n/fa/98-getting-started.json`); the code keeps its `fs` / `firstServe` names. The order is now *Finish your first session*, *Join the crew*,
+*Add your photo*, *Add the app to your Home Screen*, *Turn on notifications*, so the crew and the face come in the first week; the iPhone wait reads
+*Turn on notifications (after adding the app)*. Joining from anywhere (Crew's question, This week's photo, a Like or Cheer's Join, your own page) opens **Your photo** at
+once when the member has no face (`crewJoinPhoto()`): headed *You're in the crew*, *Add a photo of you, so the crew knows who you are.*, and **Not now** under Save. The
+join's phone ask (`crewJoinedAsk()`, what `crewAnswer()` did before) waits until that sheet closes, whichever way, from `closeHistorySheet()` (`_fpJoined`), and Save shows
+no *Your photo is saved.* then, since the ask's toast follows. Not for under 13, a server without faces, the demo, the coach's preview, someone who already has a face, or
+Settings' *In the crew* switch (`crewAnswer(ans, btn, { photo: false })`, which redraws its own page). `lounge.js` section 22 checks the name, the order, the join sheet,
+Not now then the ask, a member with a face, and the Settings switch.
+
 **The window and who never sees it.** 14 days from the first finished session (the earliest day in the phone's history copy, or in a day's finish stamp), or from `cycles[0].startDate` while there is no session yet.
 Never to a veteran: a second cycle or later (`currentCycleIndex > 0`), or `onbVeteran()` with a first session older than 14 days or one the phone cannot date. Never in the demo or the coach's preview. The line waits until
 the crew has answered once (`_bellTried`, from the phone's copy or the server; a new phone asks at once instead of at 2.5 seconds), so the steps do not change under it, and it is drawn again when the page has loaded (push.js is deferred).

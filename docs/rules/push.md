@@ -34,6 +34,7 @@ off in their app settings"*. Two reminders, both opt-out once the phone allows t
   **nothing at all when the answer is already in** — on, blocked, or waiting for the Home Screen.
   Joining the crew makes the join toast ITSELF the ask rather than stacking a second one behind it:
   two toasts in a row is how a person learns to swipe them away.
+  **2026-12-12:** a member with no face sees Your photo first; the join ask waits until it closes (`crewJoinPhoto()`, PROGRAM-APP §55).
   Guard: `scripts/headless/crew.js` (its checks that nothing reaches the phone until the
   button is tapped, the cheers line's among them) and `scripts/headless/lounge.js` section 22 (First Serve and
   the cheers line: the box is shut on load,

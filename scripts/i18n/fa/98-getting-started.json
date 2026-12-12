@@ -1,0 +1,17 @@
+{
+  "area": "2026-12-12: First Serve is Getting started (Amir: \"change the first serve to something that everyone understand, even not tennis players\"), the crew and the photo come second and third, and Your photo opens straight after joining the crew. Informal تو, written fresh (COM-18). Drafts until Amir has read them.",
+  "exact": {
+    "Getting started": "قدم‌های اول",
+    "Getting started: your first week": "قدم‌های اول: هفتهٔ اولت",
+    "While you are new, a Getting started line sits on Home, under the days. It has five steps: finish your first session, join the crew, add your photo, add the app to your Home Screen and turn on notifications. It shows you one at a time, like Next: join the crew. Tap the line and the app takes you there. Tap the small ring, like 2/5, to see all five.": "تا وقتی تازه اومدی، یه خط «قدم‌های اول» تو خانه هست، زیر روزها. پنج تا قدمه: اولین جلسه‌ت رو تموم کن، بیا تو تیم، عکست رو بذار، اپ رو بذار رو صفحهٔ اصلی گوشیت و اعلان‌ها رو روشن کن. هر بار فقط یکیش رو نشونت می‌ده، مثلاً «بعدی: به تیم بپیوند». روی خط بزن، اپ می‌برتت همون‌جا. روی حلقهٔ کوچیک بزن، مثلاً ۲/۵، تا هر پنج‌تا رو ببینی.",
+    "Turn on notifications (after adding the app)": "اعلان‌ها رو روشن کن (بعد از اینکه اپ رو گذاشتی رو صفحهٔ اصلی)",
+    "You’re in the crew": "حالا تو تیمی",
+    "Add a photo of you, so the crew knows who you are.": "یه عکس از خودت بذار که بچه‌های تیم بدونن کی هستی."
+  },
+  "patterns": [
+    [
+      "Getting started, (\\d+) of (\\d+) done\\. Tap to see every step\\.",
+      "قدم‌های اول، {n1} از {n2} تا انجام شده. بزن تا همه‌شون رو ببینی."
+    ]
+  ]
+}

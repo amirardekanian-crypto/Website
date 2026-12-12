@@ -2,6 +2,27 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), free (optional: false keeps it out of the free version, for an entry about Career, the crew, the account or sending to Amir), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-12-getting-started",
+      "at": "2026-12-12T12:21:36Z",
+      "free": false,
+      "en": {
+        "title": "Getting started, and your photo for the crew",
+        "items": [
+          "First Serve is now called Getting started: the few steps of your first week, one at a time on Home.",
+          "Joining the crew comes right after your first session now, and your photo straight after it, so the crew knows who you are. Not now is always there."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "قدم‌های اول، و عکست برای تیم",
+        "items": [
+          "اسم First Serve شد «قدم‌های اول»: چند تا کار کوچیک هفتهٔ اولت، که خانه یکی‌یکی نشونت می‌ده.",
+          "حالا بعد از اولین جلسه‌ت نوبت اومدن تو تیمه، و درست بعدش عکست، که بچه‌ها بدونن کی هستی. همیشه می‌تونی «الان نه» رو بزنی."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-12-list-default",
       "at": "2026-12-12T11:43:49Z",
       "en": {
