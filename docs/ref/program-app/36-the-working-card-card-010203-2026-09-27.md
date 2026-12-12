@@ -137,5 +137,12 @@ Open, the order is the note (one line and More), a quiet **Tempo** line (`.ex-pa
 (Your history, First time) and **How to do it** (`order: 0` over the old -1). The rest is said on Rest's own button. The guide card *Logging
 your sets* says so. `scripts/headless/day-finish.js` step 2.
 
+**Tempo, rest and the pill back on the closed card** (Amir, 2026-12-12: *"first i had tempo on the card and intent on it"*, then *"yes i want
+both back"*). The head's line says the whole dose again, *4 × 6 · Effort 7/10 · Down 3 s · Rest 2 min 30 s*: the CSS that hid `.nl-tempo` and
+`.nl-rest` in the day view and the Library is gone, and so is the open card's own **Tempo** line (`.ex-paceline`), since the head says it; on an
+open card the tempo digits are the door to the tempo help again, as before 2026-12-11. The `intent` pill is a pill again in the day view and
+the Library (redesign stage 6, 2026-12-08, had drawn it as grey words, against *a pill that says something stays a pill*). The rest of *Sets
+first* stays: the note as one line, the sets before Your history and How to do it, one tap logs the set as written. `day-finish.js` step 2a/2b.
+
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*

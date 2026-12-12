@@ -637,8 +637,8 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
   }
 
   // ═══ The workout screen, step 2: the card, sets first (Amir, 2026-12-11) ═══════════════════════════════════════════════
-  //   a. the closed head says the dose and the effort; its tempo and rest are hidden in the day view (kept in the DOM for Guided)
-  //   b. open: the note, the tempo line, the sets, then Your history and How to do it
+  //   a. the closed head says the whole dose, tempo and rest included, and the intent is a pill (Amir, 2026-12-12: "yes i want both back")
+  //   b. open: the note, the sets, then Your history and How to do it; no tempo line of its own (the head says it)
   //   c. a tick with an empty kg box keeps last time's weight and picks the target effort; the How hard? row opens on it and folds by itself
   //   d. a tap on the picked target keeps it (it used to clear); tick every set fills the weights and the efforts the same way
   {
@@ -646,15 +646,19 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     await clock(p);
     const head = await p.evaluate(`(() => { const c = ${H.card(SQUAT)}, nl = c.querySelector('.item-main .ex-numline');
       const vis = s => { const e = nl.querySelector(s); return !!e && getComputedStyle(e).display !== 'none'; };
-      return { dose: vis('.nl-dose'), rpe: vis('.nl-rpe'), tempo: vis('.nl-tempo'), rest: vis('.nl-rest'), inDom: !!nl.querySelector('.nl-tempo') && !!nl.querySelector('.nl-rest') }; })()`);
-    t.check('step 2a: the closed head shows the dose and the effort, not the tempo or the rest (kept in the DOM)', head.dose && head.rpe && !head.tempo && !head.rest && head.inDom, JSON.stringify(head));
+      const pill = c.querySelector('.ex-summary-pill.modifier'), ps = pill && getComputedStyle(pill);
+      return { dose: vis('.nl-dose'), rpe: vis('.nl-rpe'), tempo: vis('.nl-tempo'), rest: vis('.nl-rest'),
+        pill: pill ? { t: pill.textContent, bg: ps.backgroundColor, r: parseFloat(ps.borderTopLeftRadius), pad: parseFloat(ps.paddingLeft) } : null }; })()`);
+    t.check('step 2a: the closed head shows the dose, the effort, the tempo and the rest', head.dose && head.rpe && head.tempo && head.rest, JSON.stringify(head));
+    t.check('step 2a: the intent is a pill (a filled, round-ended chip), not grey words', !!head.pill && head.pill.t === 'max intent' && !/rgba\(0, 0, 0, 0\)|transparent/.test(head.pill.bg)
+      && head.pill.r >= 12 && head.pill.pad >= 6, JSON.stringify(head.pill));
     await p.evaluate(`(() => { const c = ${H.card(SQUAT)}; if (c.classList.contains('collapsed')) toggleExpand(c); c.id = 'sq'; })()`);
     await H.settle(p);
     const ord = await p.evaluate(() => { const c = document.getElementById('sq'), y = s => { const e = c.querySelector(s); return e && e.offsetParent ? Math.round(e.getBoundingClientRect().top) : null; };
-      return { note: y('.ex-coach-note'), pace: y('.ex-paceline'), paceText: (c.querySelector('.ex-paceline') || {}).textContent, sets: y('.ex-set-header'), hist: y('.lt-slot'), how: y('.ex-how'),
+      return { note: y('.ex-coach-note'), pace: !!c.querySelector('.ex-paceline'), sets: y('.ex-set-header'), hist: y('.lt-slot'), how: y('.ex-how'),
         lines: (() => { const t = c.querySelector('.ex-note-text'); return t ? Math.round(t.getBoundingClientRect().height / parseFloat(getComputedStyle(t).lineHeight)) : null; })() }; });
-    t.check('step 2b: open, the order is the note, the tempo line, the sets, Your history, How to do it', ord.note < ord.pace && ord.pace < ord.sets && ord.sets < ord.hist && ord.hist < ord.how, JSON.stringify(ord));
-    t.check('step 2b: the tempo line says Tempo and the lowering, and the note is one line', /^Tempo\s+Down 3/.test((ord.paceText || '').trim()) && ord.lines === 1, JSON.stringify(ord));
+    t.check('step 2b: open, the order is the note, the sets, Your history, How to do it', ord.note < ord.sets && ord.sets < ord.hist && ord.hist < ord.how, JSON.stringify(ord));
+    t.check('step 2b: no tempo line of its own on the open card, and the note is one line', !ord.pace && ord.lines === 1, JSON.stringify(ord));
     const lw = await p.evaluate(() => lastWeightOf('Barbell Back Squat', 0, loadSetLog(logNameOf(document.getElementById('sq')), 4, '1')[0]));
     await p.click('#sq .ex-set-row[data-set-idx="0"] .ex-set-check'); await H.settle(p);
     const s1 = await p.evaluate(() => ({ s: loadSetLog(logNameOf(document.getElementById('sq')), 4, '1')[0], open: document.querySelector('#sq .ex-set-row[data-set-idx="0"]').classList.contains('rpe-open'),

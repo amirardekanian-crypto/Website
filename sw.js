@@ -839,7 +839,8 @@
 // v445: program.html changed (2026-12-11): Pictures on the Reads rows (Amir, 2026-12-11, from the Reads review): each row starts with its article's cover, small, from assets/tps/thumb/ (kept by ART_CACHE like every tps picture).
 // v446: app files changed (2026-12-12): The tool pages (Amir, 2026-12-11: "start building with your own recommendation", on the board https://claude.ai/artifact/F1iDESsZaGHM3Qt8Hp7EoZ, and "fix the Farsi 'on your average' wording too").
 // v447: program.html changed (2026-12-12): three articles get their own cover (the-roller, one-down, high-chair in assets/tps/), so no two reads share a picture.
-const CACHE = 'aap-v447';
+// v448: app files changed (2026-12-12): Tempo, rest and the intent pill back on the closed exercise card (Amir, 2026-12-12: "first i had tempo on the card and intent on it", then "yes i want both back").
+const CACHE = 'aap-v448';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -887,7 +888,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=21',
-  '/assets/js/i18n-fa.js?v=127',
+  '/assets/js/i18n-fa.js?v=128',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',
