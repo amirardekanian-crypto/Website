@@ -36,7 +36,7 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
     await H.until(p, () => document.querySelectorAll('#screen-habits .hab-grid .hw-c').length);
     const g = await p.evaluate(() => ({
       figs: [...document.querySelectorAll('#screen-habits .hab-fig')].map(f => f.textContent.replace(/\s+/g, ' ').trim()),
-      rows: [...document.querySelectorAll('#screen-habits .hab-grid .hw-n')].map(n => n.textContent),
+      rows: [...document.querySelectorAll('#screen-habits .hab-grid .hw-n:not(.hw-tot)')].map(n => n.textContent),
       cells: document.querySelectorAll('#screen-habits .hab-grid .hw-c').length,
       part: document.querySelectorAll('#screen-habits .hw-c.is-part').length,
       title: (document.querySelector('#screen-habits .ceil-title') || {}).textContent,
@@ -56,10 +56,10 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
     const LOG = {}; [0, 1, 2, 3, 4, 5, 6].forEach(n => { LOG[key(n)] = { sleep: 8 }; });
     const { ctx, p } = await H.openProgram(browser, { seed: { _hab_cfg: cfg, _hab_log: LOG } });
     await p.evaluate(() => { habToggleOn('mobility'); habToggleOn('mobility'); goTo('habits'); });
-    await H.until(p, () => [...document.querySelectorAll('#screen-habits .hab-grid .hw-n')].some(n => n.textContent === 'Mobility'));
+    await H.until(p, () => [...document.querySelectorAll('#screen-habits .hab-grid .hw-n')].some(n => n.textContent === 'Stretch'));
     const r = await p.evaluate(() => {
       const names = [...document.querySelectorAll('#screen-habits .hab-grid .hw-n')].map(n => n.textContent);
-      const i = names.indexOf('Mobility');
+      const i = names.indexOf('Stretch');
       const all = [...document.querySelectorAll('#screen-habits .hab-grid .hw-c')];
       const row = all.slice(i * 7, i * 7 + 7);
       return { has: i >= 0, pre: row.filter(c => c.classList.contains('is-pre')).length, last: row[6].className };
@@ -83,7 +83,7 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
       adds: [...document.querySelectorAll('.hl-add')].map(a => a.textContent.trim()),
     }));
     t.check('the door opens the list: the five, with no off switch on any of them, and the ways to add one',
-      l.screen === 'screen-habits' && l.core === 5 && l.switches === 0 && l.secs.indexOf('For everyone') === 0, JSON.stringify(l));
+      l.screen === 'screen-habits' && l.core === 5 && l.switches === 0 && l.secs.indexOf('For everyone') >= 0 && l.secs.indexOf('For everyone') < l.secs.indexOf('Add one'), JSON.stringify(l));
     // Home's "Add your own" tile lands on "Add one", on screen, not at the top of the page (IA-P3-2)
     await p.evaluate(() => goTo('home'));
     const addTile = await H.visible(p, '#screen-home .hm-add', 4000);
@@ -118,12 +118,43 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
     const cap = await p.evaluate(() => ({ n: (HAB_CFG.custom || []).length, max: AAHabits.MAX_CUSTOM }));
     t.check('three of their own is the cap, because the server pays for no more than three a day', cap.n === cap.max, JSON.stringify(cap));
 
-    // ✕ takes the points; the switch keeps them
+    // Nothing said in a box (2026-12-12): what an add did is a line under Add one, and the new row flashes; the cap is said there in red
+    const said = await p.evaluate(() => ({ line: (document.querySelector('#screen-habits .hl-said') || {}).textContent || '', err: !!document.querySelector('#screen-habits .hl-said.is-err'),
+      toast: (() => { const e = document.getElementById('aaToast'); return !!e && !e.hidden && getComputedStyle(e).display !== 'none' && /of your own|is on/.test(e.textContent); })() }));
+    t.check('the cap is said in the page, in red, under Add one, and no note box comes up over the rows', /That is all 3 of your own/.test(said.line) && said.err && !said.toast, JSON.stringify(said));
+    const tile = await p.evaluate(() => { paintTodayCard(); return !!document.querySelector('#home-today-wrap .hm-add'); });
+    t.check('with three of their own, Home still offers Add your own while a suggestion is off (Stretch, Breathe)', tile, tile);
+
+    // ONE way to stop a habit (2026-12-12): its switch, which keeps every point. Delete is offered only on one of their own that is off.
     await p.evaluate(() => { const id = HAB_CFG.custom[0].id; const k = AAHabits.TKEY(); habSetVal(id, 1); });
-    const before = await p.evaluate(() => { const id = HAB_CFG.custom[0].id; return { logged: AAHabits.valOf(AAHabits.TKEY(), id) }; });
+    const before = await p.evaluate(() => { const id = HAB_CFG.custom[0].id; return { logged: AAHabits.valOf(AAHabits.TKEY(), id), x: document.querySelectorAll('#screen-habits .hl-x').length,
+      delOnLive: document.querySelectorAll('#screen-habits .hl-row:not(.is-off) .hl-del').length }; });
     await p.evaluate(() => { const id = HAB_CFG.custom[0].id; habRemoveOwn(id); habRemoveOwn(id); });
-    const after = await p.evaluate(() => ({ n: (HAB_CFG.custom || []).length, log: JSON.stringify(JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_log') || '{}')) }));
-    t.check('✕ is two taps, and it takes the habit and every day of it', before.logged === 1 && after.n === 2 && !/c_/.test(after.log), JSON.stringify([before, after]));
+    const kept = await p.evaluate(() => (HAB_CFG.custom || []).length);
+    t.check('no ✕ and no Delete on a habit that is on, and deleting one that is on does nothing', before.x === 0 && before.delOnLive === 0 && kept === 3, JSON.stringify([before, kept]));
+    await p.evaluate(() => { habToggleOn(HAB_CFG.custom[0].id); });
+    const offOwn = await p.evaluate(() => { const r = document.querySelector('#screen-habits .hl-row[data-h="' + HAB_CFG.custom[0].id + '"]');
+      return { off: !!r && r.classList.contains('is-off'), del: !!(r && r.querySelector('.hl-del')), said: r && r.querySelector('small').textContent }; });
+    t.check('switched off, one of their own stays in Yours, still counting today, with Delete under it', offOwn.off && offOwn.del && /still counts today/.test(offOwn.said || ''), JSON.stringify(offOwn));
+    await p.evaluate(() => habRemoveOwn(HAB_CFG.custom[0].id));
+    const armedDel = await p.evaluate(() => { const b = document.querySelector('#screen-habits .hl-del'); b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { n: HAB_CFG.custom.length, word: b.textContent, warn: (b.closest('.hl-nm').querySelector('small.is-warn') || {}).textContent || '', onTop: top === b || b.contains(top) }; });
+    t.check('the first Delete changes nothing and says, in the row, what the second does; the button it asks for is not covered', armedDel.n === 3 && armedDel.word === 'Delete for good' && /every point/.test(armedDel.warn) && armedDel.onTop, JSON.stringify(armedDel));
+    await p.evaluate(() => habRemoveOwn(HAB_CFG.custom[0].id));
+    const after = await p.evaluate(() => ({ n: (HAB_CFG.custom || []).length, log: JSON.stringify(JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_log') || '{}')), said: document.querySelector('.hl-said').textContent }));
+    t.check('the second Delete takes the habit and every day of it, and says so in the page', before.logged === 1 && after.n === 2 && !/c_/.test(after.log) && /deleted/.test(after.said), JSON.stringify([before, after]));
+    // One of their own switched off BEFORE today: it used to vanish from every list while still taking one of the three places
+    await p.evaluate(() => { const id = 'c_old_one_x'; HAB_CFG.custom.push({ id, name: 'Old one', goal: 'Old one' }); HAB_CFG.on[id] = false; renderHabitList(); });
+    const gone = await p.evaluate(() => { const r = document.querySelector('#screen-habits .hl-row[data-h="c_old_one_x"]'); return { shown: !!r, said: r && r.querySelector('small').textContent, del: !!(r && r.querySelector('.hl-del')), sw: !!(r && r.querySelector('.hl-sw:not(.is-on)')) }; });
+    t.check('one of their own switched off before today is still in Yours: off, its points kept, with its switch and Delete', gone.shown && /point it earned is kept/.test(gone.said || '') && gone.del && gone.sw, JSON.stringify(gone));
+    await p.evaluate(() => { HAB_CFG.custom = HAB_CFG.custom.filter(c => c.id !== 'c_old_one_x'); delete HAB_CFG.on.c_old_one_x; renderHabitList(); });
+    // Enter in the box adds, as the Add button does
+    await p.evaluate(() => { document.getElementById('hab-new').scrollIntoView({ block: 'center' }); });
+    await p.click('#hab-new'); await p.keyboard.type('Cold shower'); await p.keyboard.press('Enter');
+    await H.until(p, () => (HAB_CFG.custom || []).some(c => c.name === 'Cold shower'), 2000);
+    const ent = await p.evaluate(() => ({ added: (HAB_CFG.custom || []).some(c => c.name === 'Cold shower'), box: document.getElementById('hab-new').value, line: document.querySelector('.hl-said').textContent,
+      flash: !!document.querySelector('#screen-habits .hl-row.is-new') }));
+    t.check('Enter in the box adds the habit, empties the box, says where it went, and the new row flashes', ent.added && ent.box === '' && /under Yours/.test(ent.line) && ent.flash, JSON.stringify(ent));
 
     // off is dated TOMORROW: today still counts
     await p.evaluate(() => habToggleOn('supps'));
@@ -136,6 +167,64 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
     t.check('switching one off is dated tomorrow: it leaves the list of what is live, still counts today, and says so',
       !off.live && off.todayRoster && /still counts today/i.test(off.said), JSON.stringify(off));
     t.check('no page errors (the list)', p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
+  // ── 3b. the week first, and a habit's sheet (2026-12-12, Amir: "we used to be able to see the past week of habits in a glance on habit
+  //        screen", and "the how it works links to a wrong line of explanation and its very boring") ─────────────────────────────────────
+  {
+    const LOG = {};
+    [1, 2, 3, 4, 5].forEach(n => { LOG[key(n)] = { strength: 1, sleep: 8, water: n === 1 ? 5 : 8, fuel: 3, steps: 10000 }; });
+    const cfg = Object.assign({}, CFG, { roster: [{ from: key(20), ids: ['fuel', 'sleep', 'steps', 'strength', 'water'] }] });
+    const { ctx, p } = await H.openProgram(browser, { seed: { _hab_cfg: cfg, _hab_log: LOG } });
+    await p.evaluate(() => goTo('habits'));
+    await H.until(p, () => document.querySelectorAll('#screen-habits .hw-ok').length);
+    const w = await p.evaluate(() => {
+      const figs = document.getElementById('hab-figs-body');
+      const kids = [...figs.children].map(e => e.className);
+      const heads = [...figs.querySelectorAll('.hw-d')].map(d => d.textContent);
+      const want = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); want.push(d.toLocaleDateString('en-GB', { weekday: 'narrow' })); }
+      const water = [...figs.querySelectorAll('.hw-c')].slice(4 * 7, 5 * 7);
+      return { first: kids.slice(0, 2).join(' / '), heads, want, today: (figs.querySelector('.hw-d.is-today') || {}).textContent, ok: figs.querySelectorAll('.hw-ok').length, okOn: figs.querySelectorAll('.hw-ok.is-ok').length,
+        hitTick: water.filter(c => c.classList.contains('is-hit') && c.querySelector('svg')).length, part: water[5].className, kind: /hk-hab/.test(water[2].className) };
+    });
+    t.check('Daily habits opens on the week: its title, then the table, above the figures', /hab-week-t/.test(w.first) && /hab-week/.test(w.first), w.first);
+    t.check('the week\'s head is each day\'s own letter (no T for TODAY beside a Tuesday), today the last', JSON.stringify(w.heads) === JSON.stringify(w.want) && w.today === w.want[6], JSON.stringify(w));
+    t.check('a done day is a tick in the habit\'s own colour, a day part way is its tint, and the last row says which days counted', w.hitTick === 4 && /is-part/.test(w.part) && w.kind && w.ok === 7 && w.okOn === 5, JSON.stringify(w));
+
+    await p.evaluate(() => { goTo('home'); openHabSheet('water'); });
+    await H.until(p, () => document.querySelector('#hb-sheet .hbs-howf'));
+    const s1 = await p.evaluate(() => ({ dots: document.querySelectorAll('#hb-sheet .hbw-d').length, hit: document.querySelectorAll('#hb-sheet .hbw-d i.is-hit').length,
+      n: (document.querySelector('#hb-sheet .hbs-week .hbs-h span') || {}).textContent, steps: document.querySelectorAll('#hb-sheet .hbs-steps li').length, oldLink: !!document.querySelector('#hb-sheet .hbs-how') }));
+    t.check('a habit\'s sheet shows its last 7 days (4 of 7 here) and How it works shut, and the old link to the guide is gone', s1.dots === 7 && s1.hit === 4 && s1.n === '4 of 7' && s1.steps === 0 && !s1.oldLink, JSON.stringify(s1));
+    await p.click('#hb-sheet .hbs-howf');
+    await H.until(p, () => document.querySelectorAll('#hb-sheet .hbs-steps li').length);
+    const s2 = await p.evaluate(() => ({ lines: [...document.querySelectorAll('#hb-sheet .hbs-steps li')].map(l => l.textContent), help: !!document.querySelector('#hist-overlay .help-list'), all: !!document.querySelector('#hb-sheet .hbs-all') }));
+    t.check('How it works opens in the sheet: short lines about THIS habit (tap + for a counter), what it pays, the day and the days back; not the app guide',
+      s2.lines.length >= 3 && /Tap \+/.test(s2.lines[0]) && /3 days/.test(s2.lines.join(' ')) && !s2.help && s2.all, JSON.stringify(s2));
+    await p.click('#hb-sheet .hbs-all');
+    await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-system', 3000);
+    const s3 = await p.evaluate(() => ({ screen: document.querySelector('.screen.active').id, sheet: document.getElementById('hist-overlay').classList.contains('visible') }));
+    await p.evaluate(() => sysBack());
+    await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-home', 3000);
+    const back = await p.evaluate(() => document.querySelector('.screen.active').id);
+    t.check('What everything is worth closes the sheet and opens the XP page, and its back comes home', s3.screen === 'screen-system' && !s3.sheet && back === 'screen-home', JSON.stringify([s3, back]));
+
+    // a habit of their own: its sheet says what to do (it said "Custom"), and leads to the list to stop or delete it
+    await p.evaluate(() => { habAddOwn('Cold shower'); openHabSheet(HAB_CFG.custom[0].id); habHowShow(HAB_CFG.custom[0].id); });
+    await H.until(p, () => document.querySelectorAll('#hb-sheet .hbs-steps li').length);
+    const s4 = await p.evaluate(() => ({ text: document.getElementById('hb-sheet').innerText, first: (document.querySelector('#hb-sheet .hbs-steps li') || {}).textContent }));
+    t.check('one of their own: no "Custom", the row says tap it when done, How it works says tap the circle, and a way to stop or delete it',
+      !/Custom/.test(s4.text) && /Tap here when it is done/.test(s4.text) && /Tap the circle/.test(s4.first || '') && /Stop or delete it on Daily habits/.test(s4.text), JSON.stringify(s4).slice(0, 300));
+    await p.click('#hb-sheet .hbs-list');
+    await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-habits', 3000);
+    const s5 = await p.evaluate(() => ({ screen: document.querySelector('.screen.active').id, sheet: document.getElementById('hist-overlay').classList.contains('visible') }));
+    t.check('Stop or delete it closes the sheet and opens Daily habits', s5.screen === 'screen-habits' && !s5.sheet, JSON.stringify(s5));
+    // the add-on's short name is its name: Stretch on Home, not Mobility
+    await p.evaluate(() => { habToggleOn('mobility'); habToggleOn('mobility'); goTo('home'); paintTodayCard(); });
+    const tn = await p.evaluate(() => { const t = document.querySelector('#home-today-wrap .hb-wrap[data-h="mobility"] .hm-tn'); return t && t.textContent; });
+    t.check('Stretch 10 minutes is Stretch on its Home tile (it said Mobility)', tn === 'Stretch', tn);
+    t.check('no page errors (the week and the sheet)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
 

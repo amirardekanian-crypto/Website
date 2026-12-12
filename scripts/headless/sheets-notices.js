@@ -454,10 +454,10 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
       menu.click(); const logging = open(); closeHistorySheet();
       const rest = document.querySelector('#timerOverlay .timer-how'); const restText = rest && rest.textContent;
       rest.click(); const tools = open(); closeHistorySheet();
-      const habit = habSheetHtml.toString().indexOf("openHelp('around')") > 0; openHelp('around'); const around = open();
+      const habit = habSheetHtml.toString().indexOf('openHelp(') < 0 && habSheetHtml.toString().indexOf('habHowHtml(') > 0; openHelp('around'); const around = open();   // 2026-12-12: the habit sheet explains itself in place (habHowHtml), no longer the guide's Getting around
       return { menu: !!menu, logging, restText, tools, habit, around };
     });
-    t.check('help next to the feature: the session bar menu opens the logging card, the rest sheet the tools card, the habit sheet the getting-around card',
+    t.check('help next to the feature: the session bar menu opens the logging card, the rest sheet the tools card; the habit sheet has its own How it works and no longer opens the guide',
       r.menu && r.logging === 'Logging your sets' && r.restText === 'How this works' && r.tools === 'Built-in tools' && r.habit && r.around === 'Getting around', JSON.stringify(r));
     await ctx.close();
   }

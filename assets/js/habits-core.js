@@ -103,7 +103,7 @@
     { id:'sleep', core:true,    name:'🛏 Sleep 7.5+ hours', short:'Sleep',    code:'SL', kind:'count', target:7.5,   unit:'hours',   goal:'7.5 hours',                      source:'Enter daily', step:0.5, dec:1 },
     { id:'fuel', core:true,     name:'🍗 3 protein meals', short:'Protein', code:'FU', kind:'count', target:3,     unit:'meals',   goal:'3 meals, protein in each',       source:'Manual' },
     { id:'water', core:true,    name:'💧 Drink 8 glasses', short:'Water',     code:'WA', kind:'count', target:8,     unit:'glasses', goal:'8 glasses',                      source:'Manual' },
-    { id:'mobility', name:'🧘 Stretch 10 minutes', short:'Mobility',  code:'MO', kind:'check', target:1,     unit:'session', goal:'Hips, ankles, T-spine',          source:'Manual' },
+    { id:'mobility', name:'🧘 Stretch 10 minutes', short:'Stretch',  code:'MO', kind:'check', target:1,     unit:'session', goal:'Hips, ankles, T-spine',          source:'Manual' },
     { id:'breathe',  name:'💨 Breathe 10 minutes', short:'Breathe',  code:'BR', kind:'check', target:1,     unit:'session', goal:'Slow, about 6 breaths a minute',  source:'Manual' },
     { id:'supps',    name:'💊 Take your supplements', short:'Supps', code:'SU', kind:'check', target:1,   unit:'dose',    goal:'What Amir or your doctor said',  source:'Manual' }
   ];

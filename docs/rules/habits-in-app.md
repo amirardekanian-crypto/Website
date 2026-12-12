@@ -42,7 +42,7 @@ the habits WHERE THEY LIVE.
   is the cap and it is a SERVER rule** (`hab_xp()` pays for at most `MAX_CUSTOM` unrecognised keys a day), the
   name is compared as it is displayed so one behaviour cannot score twice, **switching one ON is a two-tap
   confirm** (a toast is easy to have never read) and the armed state shows on the chip as well as the switch,
-  and ✕ on a habit of their own takes its days with it while the switch keeps every point.
+  and ✕ on a habit of their own takes its days with it while the switch keeps every point. *(since 2026-12-12: no ✕; see **One way to stop a habit** below)*
 - **The habits SAY what they pay** (2026-10-20, Amir: *"I want the habits to give xp as well. Like before. It
   doesnt show xp so the people dont fill like their progressing"*). They always have paid; no screen said so.
   The habits page carries what they have earned (the SERVER's `career.habits.xp`, its share of the level and
@@ -77,6 +77,12 @@ the habits WHERE THEY LIVE.
   section whose numbers have not loaded draws no price list rather than drawing zeros. Detail:
   [`PROGRAM-APP.md`](../../PROGRAM-APP.md) → *The ladders come back*.
 
+- **One way to stop a habit, and the week first** (2026-12-12, Amir: *"fix all"*, and *"we used to be able to see the past week of habits in a
+  glance on habit screen"*). A habit stops with its switch, which keeps every point; **Delete** (its days and points go with it) is offered
+  only on one of their own once it is off, two taps on the same button. One of their own that is off stays in Yours until deleted. Nothing
+  on Daily habits is said in a note box: a line under Add one says it. Daily habits opens on *Your last 7 days*, each habit in its colour,
+  with a *Day counted* row (the day gate). A habit's sheet has its own last 7 days and its own *How it works* (never the app guide), which
+  links to the manual. Detail: [`PROGRAM-APP.md`](../../PROGRAM-APP.md) → *The ladders come back* → *Played as a client*.
 - **Every habit says what counts** (2026-12-08, Amir: *"im ok with your picks"*). What one glass, one protein meal, one night is,
   what counts and what does not: `COUNTS` in `habits-core.js`, the one copy, read as `hb.counts` (`habCounts()` puts the u18 / u16
   lines in place: no protein shake or supplement under 18, no coffee under 16). Drawn on Daily habits and the start screen;

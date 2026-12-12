@@ -60,7 +60,7 @@ Moved out of `CLAUDE.md` on 2026-09-26: what was built, why, and the traps. Data
 | 50 | [🖼️ The share cards' design pass (2026-10-19)](docs/ref/program-app/50-the-share-cards-design-pass.md) | 6 KB |
 | 51 | [🧮 The Scoreboard: Progress cut to one screen (2026-10-19)](docs/ref/program-app/51-the-scoreboard.md) | 9 KB |
 | 52 | [⭕ The Ring: Home's habit card, and the Career row's end (2026-10-20)](docs/ref/program-app/52-the-ring.md) | 5 KB |
-| 53 | [🪜 The ladders come back, and the app finally explains itself (2026-10-20)](docs/ref/program-app/53-the-ladders-and-the-manual.md) | 7 KB |
+| 53 | [🪜 The ladders come back, and the app finally explains itself (2026-10-20)](docs/ref/program-app/53-the-ladders-and-the-manual.md) | 11 KB |
 | 54 | [🏟️ Players' Lounge (2026-10-24): the Player Page, faces, the cheer, This cycle, Player facts and signatures (steps 0 to 6)](docs/ref/program-app/54-players-lounge.md) | 21 KB |
 | 55 | [🏟️ Players' Lounge, continued: @names, First Serve, Bring a partner, the cards and the Open wall (steps 7 to 11), and the 2026-10-25 fixes](docs/ref/program-app/55-players-lounge-continued.md) | 23 KB |
 | 56 | [🏅 The cabinet: Achievements as emblems, a medal every ten levels, Trophies on a Player Page (the Emblem Cabinet, 2026-10-25)](docs/ref/program-app/56-the-cabinet.md) | 10 KB |

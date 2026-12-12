@@ -201,13 +201,13 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=135"></script>
+<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=136"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
 <!-- The habit engine (2026-10-19): the roster, the log, the verdict, the day streak and the backfill window, generated
      from habits.html by scripts/build_habits_core.js while AA Proof is being retired into this app. -->
-<script defer src="/assets/js/habits-core.js?v=4"></script>
+<script defer src="/assets/js/habits-core.js?v=5"></script>
 <!-- The emblem cabinet's art (2026-10-25, Amir: direction A of the Emblem Cabinet): every achievement, mark tier and level medal is drawn in
      code (window.AAEmblem), no pictures. `defer`, like the habit engine, so boot() can get here first: every caller asks for it only when it
      draws (cabEmblem()) and the page repaints itself once it has loaded (emblemsReady()). -->
@@ -5329,9 +5329,47 @@
   #screen-habits .hl-sw i { display: block; width: 24px; height: 24px; margin: 1px; border-radius: 99px; background: var(--row); box-shadow: 0 1px 2px rgba(0,0,0,.18); transition: transform .14s ease; }
   #screen-habits .hl-sw.is-on { background: var(--hf, var(--fill)); border-color: var(--hf, var(--fill)); }
   #screen-habits .hl-sw.is-on i { transform: translateX(20px); }
+  html[dir="rtl"] #screen-habits .hl-sw.is-on i, html.is-fa #screen-habits .hl-sw.is-on i { transform: translateX(-20px); }   /* in Farsi the knob starts on the right, so on slides it left (it slid out of its track, over the XP) */
   #screen-habits .hl-sw.is-arm { border-color: var(--danger); box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 18%, transparent); }
   #screen-habits .hl-sw:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  #screen-habits .hl-x { flex: none; width: 36px; height: 36px; border-radius: 99px; border: 1px solid var(--hair); background: var(--paper); color: var(--danger); font: 600 var(--fs-body)/1 'Barlow', sans-serif; cursor: pointer; }
+  /* 2026-12-12 ("fix all"): every row sits to its top, What counts is a fold under the line, Delete is a word on a switched-off habit of
+     their own (two taps, the second on the same button), and what the last tap did is a line under Add one, never a box over the rows. */
+  #screen-habits .hl-row { align-items: flex-start; }
+  #screen-habits .hl-row .hl-dot { margin-top: 5px; }
+  #screen-habits .hl-row .hl-pay { margin-top: 2px; }
+  #screen-habits .hl-row.is-off .hl-nm { color: var(--grey); }
+  #screen-habits .hl-nm small.is-warn { color: var(--danger); }
+  #screen-habits .hl-more summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-bottom: -10px; list-style: none; cursor: pointer;
+    font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--ht, var(--ink)); }
+  #screen-habits .hl-more summary::-webkit-details-marker { display: none; }
+  #screen-habits .hl-more summary::after { content: ''; width: 7px; height: 7px; margin-top: -3px; border: solid currentColor; border-width: 0 1.75px 1.75px 0; transform: rotate(45deg); transition: transform .15s ease; }
+  #screen-habits .hl-more[open] summary::after { margin-top: 3px; transform: rotate(-135deg); }
+  #screen-habits .hl-more[open] summary { margin-bottom: 0; }
+  #screen-habits .hl-more summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #screen-habits .hl-more .hl-cnt { margin: 0 0 4px; }
+  #screen-habits .hl-del { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; padding: 0 14px; border: 1px solid var(--hair); border-radius: 99px; background: var(--row); color: var(--danger);
+    font: 600 var(--fs-small)/1 'Barlow', sans-serif; cursor: pointer; }
+  #screen-habits .hl-del.is-arm { border-color: var(--danger); background: var(--danger); color: var(--grey-bg); }   /* the page colour on red: light on red in light mode, dark on the lighter red in dark */
+  #screen-habits .hl-del:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #screen-habits .hl-row .hl-sw { margin-top: -6px; }
+  #screen-habits .hl-said { margin: 10px var(--g) 0; font: 600 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--green-ink); }
+  #screen-habits .hl-said:empty { margin: 0; }
+  #screen-habits .hl-said.is-err { color: var(--danger); }
+  #screen-habits .hl-row.is-new { animation: hlNew 1.6s ease-out 1; }
+  @keyframes hlNew { from { background: var(--hti, var(--sand)); } to { background: transparent; } }
+  @media (prefers-reduced-motion: reduce) { #screen-habits .hl-row.is-new { animation: none; } }
+  /* The week at the top of the page: each habit's row in its own colour, a tick on a day it was done, the day's own letter, today bold with a dot
+     under it, and a last row for the days that counted (2026-12-12, Amir: "we used to be able to see the past week of habits in a glance"). */
+  #screen-habits .hab-week-t { margin-top: 16px; }
+  #screen-habits .hw-c { display: grid; place-items: center; height: 22px; border-radius: 6px; }
+  #screen-habits .hw-c svg { width: 12px; height: 12px; }
+  #screen-habits .hw-c.is-hit { background: var(--hf, var(--fill)); color: #17171C; }
+  #screen-habits .hw-c.is-part { background: var(--hti, var(--prog-track)); }
+  #screen-habits .hw-d.is-today::after { content: ''; display: block; width: 4px; height: 4px; margin: 3px auto 0; border-radius: 50%; background: var(--ink); }
+  #screen-habits .hw-tot { margin-top: 6px; font-weight: 600; }
+  #screen-habits .hw-ok { display: grid; place-items: center; height: 22px; margin-top: 6px; border-radius: 50%; }
+  #screen-habits .hw-ok.is-ok { width: 22px; justify-self: center; background: var(--fill); color: var(--act-on); }
+  #screen-habits .hw-ok svg { width: 12px; height: 12px; }
 
   #screen-habits .hl-adds { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 var(--g); }
   #screen-habits .hl-add { min-height: 44px; padding: 0 14px; border: 1px solid transparent; border-radius: 99px; background: var(--sand);   /* the second role, the grey pill (UI audit P2-2: it was a white pill with an edge) */
@@ -7762,6 +7800,27 @@
   #hb-sheet .hbs-fold-go { color: var(--grey); font-weight: 500; font-size: var(--fs-small); }
   #hb-sheet .hbs-hit { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--k-hab-tint); color: var(--k-hab-t); font: 600 var(--fs-body)/1 'Barlow', sans-serif; cursor: pointer; }
   #hb-sheet .hbs-fold:focus-visible, #hb-sheet .hbs-hit:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  /* 2026-12-12: the habit's last 7 days, How it works (three short lines about THIS habit, numbered in its colour) and the way to the list. */
+  #hb-sheet .hbs-week { margin-top: 20px; }
+  #hb-sheet .hbs-week .hbs-h { display: flex; justify-content: space-between; align-items: baseline; }
+  #hb-sheet .hbs-week .hbs-h span { font: 500 var(--fs-small)/1 'Barlow', sans-serif; color: var(--grey); }
+  #hb-sheet .hbw { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
+  #hb-sheet .hbw-d { display: grid; justify-items: center; gap: 4px; }
+  #hb-sheet .hbw-d i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--sand); }
+  #hb-sheet .hbw-d i.is-hit { background: var(--kf); color: #17171C; }
+  #hb-sheet .hbw-d i.is-part { background: var(--kb); box-shadow: inset 0 0 0 2px var(--kf); }
+  #hb-sheet .hbw-d i.is-pre { background: transparent; box-shadow: inset 0 0 0 1px var(--hair); }
+  #hb-sheet .hbw-d svg { width: 14px; height: 14px; }
+  #hb-sheet .hbw-d small { font: 500 var(--fs-label)/1 'Barlow', sans-serif; color: var(--grey); }
+  #hb-sheet .hbw-d.is-today small { color: var(--ink); font-weight: 700; }
+  #hb-sheet .hbs-howf, #hb-sheet .hbs-how2 { margin-top: 12px; }
+  #hb-sheet .hbs-how2 .hbs-fold { margin-top: 0; }
+  #hb-sheet .hbs-steps { display: grid; gap: 10px; margin: 4px 0 0; padding: 0; list-style: none; }
+  #hb-sheet .hbs-steps li { display: flex; gap: 10px; align-items: flex-start; font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--ink); }
+  #hb-sheet .hbs-n { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--kf); color: #17171C; font: 700 var(--fs-small)/1 'Barlow', sans-serif; }
+  #hb-sheet .hbs-all, #hb-sheet .hbs-list { display: block; min-height: 44px; margin: 8px 0 0; padding: 0; border: 0; background: none; color: var(--ink); font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; text-decoration: underline; text-underline-offset: 3px; text-align: start; cursor: pointer; }
+  #hb-sheet .hbs-list { color: var(--grey); font-weight: 500; }
+  #hb-sheet .hbs-all:focus-visible, #hb-sheet .hbs-list:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   #hb-sheet .hb-row { --hcol: var(--kf); padding-inline-start: 0; }
   /* The sheet's title already names the habit: the row shows what is left (or its goal) as its label, then the meter. */
   #hb-sheet .hb-row .hb-name { display: none; }
@@ -15890,7 +15949,7 @@ const CEILING_HELP = `
 
 const APP_GUIDE = [
   { icon: 'compass', key: 'around', title: 'Getting around',
-    body: `<p>Everything lives under the tabs along the bottom:</p><ul><li><strong>Home</strong> is your week. Next up comes first: tap the play button to open it. Under it is your week in one line, like 2 of 4 this week and 4 weeks in a row, with a bar that fills as you train. If I wrote you a note for the week, it sits there as a small black bubble. Tap Got it when you have read it. Then come the other days (tap one to open it) and your habits, three to a row. Tap the + on a habit to add one. Tap the habit itself to see what counts.</li><li><strong>Progress</strong> is how it is going. It has two pages. Results opens first: your four numbers since day one, this cycle's sessions and the month's job when I set one, the three lifts that moved most, your weeks, then your tools: body weight, personal records and achievements. Each tool shows a little of what is inside. Tap it to open its page. Your plan is this cycle: its week, the goals I set for it and my note, then your whole road. Each cycle you finished opens what you trained, and the ones to come show when they start.</li><li><strong>Library</strong> is extra, apart from your programme. It has three tabs: Workouts, Reads and Exercises. A search box at the top finds what you want. Workouts sit in big picture tiles, one to a row. Open a workout to see what it is for, its minutes, its level and its kit. A workout you pick yourself never changes your week's plan. Two moments bring one to you: after a check-in that says you are sore, the finished session offers a day-after workout, and once every session of the week is done, Home offers a short extra. Each goes once you have opened it.</li><!--crew--><li><strong>Coach</strong> is where I talk to you: my notes in one thread, the playbook, and a black Reply on WhatsApp button at the bottom.</li></ul><p>The <strong>tray</strong> beside your initials is your <strong>Inbox</strong>. It lists what happened to you in the last 7 days, like a cheer, a reply or a like, and the notes and cycles I send you. A number on it means something is new. Tap a line to go there.</p><p><strong>Your initials</strong>, top right, open your account, in three groups. The app: language, theme, reminders and installing. <!--profile-->Help: this guide and the privacy notice. <strong>Sign out</strong> sits apart at the bottom and takes a second tap. A word with a dotted line under it, like <strong>How hard?</strong> or <strong>tempo</strong>, opens its part of this guide too.</p><p><strong>During a session</strong> the tabs hide so the workout has the screen. The black bar at the bottom is the clock, <strong>Pause</strong> and <strong>⋯</strong> (Rest timer, Train mode, Ask Amir, Stop here and Reset are in there). Paused, the whole bar turns orange until you tap Resume. The line along it fills as your sets get done. In a week where my note sets a limit, a row under the clock keeps that limit in view, like <strong>Max RPE 7 · 1 set fewer</strong>. That week an RPE you log over the limit turns orange. <strong>← Home</strong> takes you back, and the clock keeps running.</p><p><strong>Closing things</strong>: <strong>←</strong> at the top left takes a screen back, <strong>✕</strong> at the top right closes a video, and a sheet that slides up from the bottom closes with a swipe down, a tap above it, or <strong>Close</strong> at its top right. Your phone's Back button closes whatever is on top.</p>` },
+    body: `<p>Everything lives under the tabs along the bottom:</p><ul><li><strong>Home</strong> is your week. Next up comes first: tap the play button to open it. Under it is your week in one line, like 2 of 4 this week and 4 weeks in a row, with a bar that fills as you train. If I wrote you a note for the week, it sits there as a small black bubble. Tap Got it when you have read it. Then come the other days (tap one to open it) and your habits, three to a row. Tap + on a habit to log it. Tap the habit itself to see what counts, your last 7 days and how it works. Add your own starts a new one.</li><li><strong>Progress</strong> is how it is going. It has two pages. Results opens first: your four numbers since day one, this cycle's sessions and the month's job when I set one, the three lifts that moved most, your weeks, then your tools: body weight, personal records and achievements. Each tool shows a little of what is inside. Tap it to open its page. Your plan is this cycle: its week, the goals I set for it and my note, then your whole road. Each cycle you finished opens what you trained, and the ones to come show when they start.</li><li><strong>Library</strong> is extra, apart from your programme. It has three tabs: Workouts, Reads and Exercises. A search box at the top finds what you want. Workouts sit in big picture tiles, one to a row. Open a workout to see what it is for, its minutes, its level and its kit. A workout you pick yourself never changes your week's plan. Two moments bring one to you: after a check-in that says you are sore, the finished session offers a day-after workout, and once every session of the week is done, Home offers a short extra. Each goes once you have opened it.</li><!--crew--><li><strong>Coach</strong> is where I talk to you: my notes in one thread, the playbook, and a black Reply on WhatsApp button at the bottom.</li></ul><p>The <strong>tray</strong> beside your initials is your <strong>Inbox</strong>. It lists what happened to you in the last 7 days, like a cheer, a reply or a like, and the notes and cycles I send you. A number on it means something is new. Tap a line to go there.</p><p><strong>Your initials</strong>, top right, open your account, in three groups. The app: language, theme, reminders and installing. <!--profile-->Help: this guide and the privacy notice. <strong>Sign out</strong> sits apart at the bottom and takes a second tap. A word with a dotted line under it, like <strong>How hard?</strong> or <strong>tempo</strong>, opens its part of this guide too.</p><p><strong>During a session</strong> the tabs hide so the workout has the screen. The black bar at the bottom is the clock, <strong>Pause</strong> and <strong>⋯</strong> (Rest timer, Train mode, Ask Amir, Stop here and Reset are in there). Paused, the whole bar turns orange until you tap Resume. The line along it fills as your sets get done. In a week where my note sets a limit, a row under the clock keeps that limit in view, like <strong>Max RPE 7 · 1 set fewer</strong>. That week an RPE you log over the limit turns orange. <strong>← Home</strong> takes you back, and the clock keeps running.</p><p><strong>Closing things</strong>: <strong>←</strong> at the top left takes a screen back, <strong>✕</strong> at the top right closes a video, and a sheet that slides up from the bottom closes with a swipe down, a tap above it, or <strong>Close</strong> at its top right. Your phone's Back button closes whatever is on top.</p>` },
   { icon: 'book', key: 'course', title: 'Your course', when: () => courseEdition(),   // course move, step 4: only the course edition has a start page
     body: `<p>Your course has a start page: what it is, the safety questions, who it is for and how to use it.</p><p>You can open it from Your course in your settings, from the button below, or from If something feels wrong at the top of every session.</p><p><button type="button" class="cs-link" onclick="event.stopPropagation(); openStartPage()">Open the start page</button></p>` },
   { icon: 'sun', key: 'serve', title: 'Getting started: your first week', when: () => firstServeWanted(),
@@ -16796,8 +16855,12 @@ function todayCardHtml() {
     : counts ? (isToday ? 'Today counts' : H.dayLong(k) + ' counts')
     : streak > 0 ? streak + ' day' + (streak === 1 ? '' : 's') + ' in a row'
     : 'Tick them off as the day goes.';
+  // "Add your own" only while there is something to add (2026-12-12): with all three of their own on the list and every suggestion on, it led to a greyed-out box.
+  // (The age is read only when it decides something, and never throws here: Home can paint before the programme has loaded.)
+  const young = () => { try { return athleteUnder(18); } catch (e) { return false; } };
+  const canAdd = H.customRoom() > 0 || H.HABITS.some(hb => !hb.core && !H.live().some(x => x.id === hb.id) && !(hb.id === 'supps' && young()));
   const tiles = list.map(hb => habTileHtml(hb, k)).join('')
-    + `<button type="button" class="hm-tile hm-add" onclick="habitsAtAdd()"><span class="hm-addp" aria-hidden="true">${HAB_PLUS}</span><small class="hm-tn">Add your own</small></button>`;
+    + (canAdd ? `<button type="button" class="hm-tile hm-add" onclick="habitsAtAdd()"><span class="hm-addp" aria-hidden="true">${HAB_PLUS}</span><small class="hm-tn">Add your own</small></button>` : '');
   const more = actHintHtml() + playedRowHtml(k);   // #126 under the tiles
   return `<h2 class="hm-h"><button type="button" class="hm-hgo" onclick="goTo('habits')">Your day<i class="rd-chev" aria-hidden="true"></i></button></h2><section class="today-card yd${isToday ? '' : ' is-past'}" aria-label="Today's habits">
     <div class="yd-head">
@@ -16858,8 +16921,56 @@ function habSheetHtml(id) {
   const hitN = hb.id === 'steps' ? (ownT ? tg : Number(hb.target)) : Number(hb.target), hitOn = hb.kind === 'count' && !hb.locked && (hb.id === 'steps' || hb.id === 'sleep') && hitN > 0 && !H.isDone(hb, k);
   const hit = hitOn ? `<button type="button" class="hbs-hit" onclick="habHit('${esc(id)}', ${hitN})">Hit ${hb.id === 'sleep' ? H.fmtVal(hb, hitN) + ' h' : Number(hitN).toLocaleString('en-US')}</button>` : '';
   return `<div id="hb-sheet" class="hbs hk-${look[1]}" data-h="${esc(id)}"><div class="hbs-head">${habObjSvg(look[0], 44)}<div class="hbs-hb"><h2 class="readiness-title hbs-t">${esc(nm)}</h2>${goal ? `<p class="readiness-sub hbs-s">${esc(goal)}</p>` : ''}</div></div>`
-    + `${counts}<div class="hbs-log">${habRowHtml(hb, k)}${hit}</div><button type="button" class="hbs-how" onclick="openHelp('around')">How this works</button></div>`;
+    + `${counts}<div class="hbs-log">${habRowHtml(hb, k)}${hit}</div>${habSheetWeekHtml(hb)}${habHowHtml(hb, id)}`
+    + (hb.core ? '' : `<button type="button" class="hbs-list" onclick="habSheetToList('${esc(id)}')">${String(id).indexOf('c_') === 0 ? 'Stop or delete it on Daily habits' : 'Stop it on Daily habits'}</button>`)
+    + `</div>`;
 }
+// The habit's own last seven days, in the sheet (2026-12-12, Amir: "we used to be able to see the past week of habits in a glance"): a dot a day,
+// full in the habit's colour when it was done, part-full when it was started, an outline on a day the habit was not on the list yet.
+function habSheetWeekHtml(hb) {
+  const H = window.AAHabits, days = [];
+  for (let i = 6; i >= 0; i--) days.push(H.fmtKey(H.addDays(H.today(), -i)));
+  let n = 0;
+  const dots = days.map(d => {
+    const on = H.rosterOn(d).some(x => x.id === hb.id);
+    const v = on ? H.valOf(d, hb.id) : 0, done = on && v >= hb.target, part = on && !done && v > 0;
+    if (done) n++;
+    return `<span class="hbw-d${d === H.TKEY() ? ' is-today' : ''}"><i class="${!on ? 'is-pre' : done ? 'is-hit' : part ? 'is-part' : ''}">${done ? HAB_TICK : ''}</i><small>${esc(habDayLetter(d))}</small></span>`;
+  }).join('');
+  return `<section class="hbs-week" aria-label="${esc('Last 7 days: done on ' + n + ' of 7')}"><h3 class="hbs-h">Last 7 days <span>${n} of 7</span></h3><div class="hbw" aria-hidden="true">${dots}</div></section>`;
+}
+// HOW IT WORKS, for this habit, in the sheet (2026-12-12, Amir: "the how it works links to a wrong line of explanation and its very boring").
+// It opened the whole app guide on Getting around, where the habits had two sentences. Now: three short lines about THIS habit, shut until
+// tapped like What counts?, and one link to the page with every price (#screen-system). The numbers are read, never typed (the manual's rule).
+var _habHowOpen = null;   // var: the sheet can be drawn before this line has run
+function habHowShow(id) { _habHowOpen = _habHowOpen === id ? null : id; paintHabSheet(); }
+window.habHowShow = habHowShow;
+function habHowHtml(hb, id) {
+  const H = window.AAHabits;
+  if (_habHowOpen !== id) return `<button type="button" class="hbs-fold hbs-howf" onclick="habHowShow('${esc(id)}')"><span>How it works</span><span class="hbs-fold-go">Show it</span></button>`;
+  const log = hb.locked ? 'It ticks itself when you finish a session. Nothing to tap here.'
+    : hb.kind === 'count' ? 'Tap + each time you do one. Hold it to go faster, or tap the number to type it.'
+    : 'Tap the circle when it is done today. Tap it again to undo.';
+  const xp = !careerOnT() ? '' : hb.locked ? 'The session pays its own XP, so this one pays nothing extra.'
+    : hb.kind === 'count' ? 'Done, it pays ' + habXpFull(hb) + ' XP a day. Part of it pays part.'
+    : 'Done, it pays ' + habXpFull(hb) + ' XP a day.';
+  const day = 'Most of your list done, and the day counts. Days that count in a row are your run.';
+  const back = 'Forgot? You can fill in the last ' + (Number(H.BACKFILL_DAYS) || 3) + ' days too.';
+  const lines = [log, xp, day, back].filter(Boolean);
+  return `<section class="hbs-how2"><button type="button" class="hbs-fold" onclick="habHowShow('${esc(id)}')" aria-expanded="true"><span>How it works</span><span class="hbs-fold-go">Hide</span></button>`
+    + `<ol class="hbs-steps">${lines.map((t, i) => `<li><span class="hbs-n" aria-hidden="true">${i + 1}</span><span>${esc(t)}</span></li>`).join('')}</ol>`
+    + (window.IS_FREE ? '' : `<button type="button" class="hbs-all" onclick="habSheetToGuide()">What everything is worth</button>`)
+    + `</section>`;
+}
+// From the sheet to a page: the sheet closes first, so the page is not under it.
+function habSheetToGuide() { closeHistorySheet(); openSystemGuide('home'); }
+function habSheetToList(id) {
+  closeHistorySheet();
+  _habFlash = id;
+  goTo('habits');
+  setTimeout(() => { const r = document.querySelector('#hab-list-body .hl-row[data-h="' + id + '"]'); if (r) r.scrollIntoView({ block: 'center' }); }, 60);
+}
+window.habSheetToGuide = habSheetToGuide; window.habSheetToList = habSheetToList;
 function openHabSheet(id) {
   if (!habOn() || !HAB_CFG) return;
   const ov = document.getElementById('hist-overlay'), m = ov && ov.querySelector('.readiness-modal');
@@ -16867,7 +16978,7 @@ function openHabSheet(id) {
   habObjDefs();
   const shown = ov.classList.contains('visible') ? m.querySelector('#hb-sheet') : null;
   if (shown && shown.dataset.h === id) { paintHabSheet(); return; }   // the same habit's sheet is already open: keep what is being typed
-  _habEdit = null; _habTyping = null;
+  _habEdit = null; _habTyping = null; _habHowOpen = null;
   try { const sk = 'aa_hcseen_' + id; _habCountsOpen = localStorage.getItem(sk) ? null : id; if (_habCountsOpen) localStorage.setItem(sk, '1'); } catch (e) { _habCountsOpen = id; }
   m.innerHTML = habSheetHtml(id);
   sheetPlain(m);
@@ -16985,9 +17096,10 @@ function habRowHtml(hb, k) {
   // steps to go" is the half an athlete acts on. A habit you tick rather than count says what it ASKS for instead, which
   // is how the session's row stops reading "Not yet" at someone who has not trained yet today.
   const left = hb.kind === 'count' && !done ? (hb.id === 'steps' ? Math.max(0, (ownT ? tg : (Number(hb.target) || 0)) - raw - (mv ? mv.steps : 0)) : Math.max(0, (Number(hb.target) || 0) - val)) : 0;
+  // A habit of their own has no goal line, and its source word ("Custom") was all the row said (2026-12-12): it now says what to do.
   const sub = done ? 'Done'
     : hb.kind === 'count' ? habN(hb, left) + ' ' + (Number(left) === 1 ? String(hb.unit || '').replace(/(ss)es$|s$/, '$1') : String(hb.unit || '')) + ' to go'
-    : habGoalLine(hb, name) || String(hb.source || '');
+    : habGoalLine(hb, name) || (hb.locked ? String(hb.source || '') : 'Tap here when it is done');
   const edit = _habEdit === hb.id ? `<div class="hb-edit">
       <label class="hb-field"><input id="hab-num-${hb.id}" type="number" inputmode="decimal" step="${hb.step || 1}" value="${H.fmtVal(hb, raw > 0 ? raw : mv ? Math.max(0, hb.target - mv.steps) : hb.target)}" aria-label="${esc(name)}"><span>${esc(hb.unit || '')}</span></label>
       <button type="button" class="hb-save" onclick="habSaveNum('${hb.id}')">Save</button>
@@ -17114,12 +17226,14 @@ function habFigsHtml() {
   const H = window.AAHabits;
   if (!habOn() || !HAB_CFG || !HAB_CFG.onboarded) return '';
   const streak = H.dayStreak(), month = habDaysThisMonth();
-  return `<div class="hab-figs">
+  // The week comes first (Amir, 2026-12-12: "we used to be able to see the past week of habits in a glance on habit screen"): it sat
+  // under the figures and the XP, in black and grey, and read as missing. Now it opens the page, in each habit's colour, with the days that counted.
+  return `${habWeekTableHtml()}
+    <div class="hab-figs">
       <div class="hab-fig"><b>${streak}</b><span>Day${streak === 1 ? '' : 's'} in a row</span></div>
       <div class="hab-fig"><b>${month}</b><span>Days this month</span></div>
     </div>
     ${habXpHtml()}
-    ${habWeekTableHtml()}
     ${habAchDoorHtml()}
     ${sysDoorHtml('habits')}`;
 }
@@ -17182,8 +17296,8 @@ window.openCabShelf = openCabShelf;
 // from the same achievements answer the cabinet reads. A manual that quotes a figure is a second copy of that figure,
 // and the two drift the first time Amir changes one. A section whose numbers are not loaded simply does not draw.
 let _sysFrom = 'habits';
-function openSystemGuide(from) { _sysFrom = from === 'achievements' ? 'achievements' : 'habits'; goTo('system'); window.scrollTo(0, 0); }
-function sysBack() { goTo(_sysFrom === 'achievements' ? 'achievements' : 'habits'); }
+function openSystemGuide(from) { _sysFrom = from === 'achievements' || from === 'home' ? from : 'habits'; goTo('system'); window.scrollTo(0, 0); }
+function sysBack() { goTo(_sysFrom); }   // 'home': opened from a habit's sheet (2026-12-12)
 window.openSystemGuide = openSystemGuide;
 window.sysBack = sysBack;
 // The door, on both pages that lead here. Its name says what it opens, and the line under it is prose, so it sits in
@@ -17235,13 +17349,13 @@ function renderSystemGuide() {
   if (R) {
     const back = n(H.BACKFILL_DAYS);
     h += sysCard('What makes a day count', 'check-circle',
-      `<p>A day <strong>counts</strong> when you get most of your list done. The bar is ${n(R.streakQualifyPct)}% of what that day was worth, and a day that left only one thing undone counts anyway.</p>`
+      `<p>A day <strong>counts</strong> when you get most of your list done. Miss one thing and it still counts. (Exactly: ${n(R.streakQualifyPct)}% of the day's points.)</p>`
       + `<p>On a day with no session, the session is not held against you. It joins the sum once you have done it.</p>`
       + `<p>A day where every habit on your list but the session is done is a <strong>perfect day</strong>.</p>`
       + `<p>The session pays its own XP, so a rest day can be perfect too.</p>`   // stage151: from 2026-12-08 the perfect day leaves the session out
       + sysPrices([['A day that counts', pr.day_on_target], ['A perfect day, on top of that', pr.perfect_day]])
       + `<p>Days that count, one after another, are your <strong>run</strong>. Miss one and it starts again from the next day that counts.</p>`
-      + `<p>You can fill in today and the ${back} days behind it. After that the day closes. A record you can rewrite whenever you like is a diary, not evidence.</p>`);
+      + `<p>You can fill in today and the ${back} days behind it. After that the day closes, so your run stays honest.</p>`);
 
     // 3. what the habits pay
     const live = (() => { try { return H.live(); } catch (e) { return []; } })();
@@ -17251,7 +17365,7 @@ function renderSystemGuide() {
       + `<p>Part of one pays part of its base. Five of eight glasses pays five eighths of ${n((H.XP_RULES.weights || {}).water || 30)}. The bonus comes only when the whole target is met.</p>`
       + `<p>Your session is on that list too, but the session itself pays for it, so nothing is paid twice.</p>`
       + `<p>A counter stops counting at ${n(R.dailyCap)} times its target in a day.</p>`
-      + `<p>You can keep ${n(H.MAX_CUSTOM)} habits of your own. Each pays ${Math.round(n(R.customXp) * n(R.completionBonus))} XP a day. Switching one off keeps every point it has earned. Removing one takes its points with it.</p>`);
+      + `<p>You can keep ${n(H.MAX_CUSTOM)} habits of your own. Each pays ${Math.round(n(R.customXp) * n(R.completionBonus))} XP a day. Switching one off keeps every point it has earned. Deleting one of yours, once it is off, takes its points with it.</p>`);
   }
 
   // 4. what training pays
@@ -17330,6 +17444,14 @@ function habDaysThisMonth() {
 // ⚠️ EVERY CELL READS rosterOn(ITS OWN DAY), never today's list. A habit switched on midweek did not
 // exist on Monday, and drawing it as three misses is the app inventing failures. Those days read as
 // "not tracked" — the same rule as AA Proof's heat map, and the reason the roster is a timeline.
+// Each habit wears one of the five kinds' colours on Daily habits (stage 8): its dot in the list, its switch and its row of the week.
+// A function, not a const (the temporal dead zone: boot() can draw the list before this line has run, as hrowIc() says).
+function habKind(id) { return ({ strength: 'str', steps: 'pow', sleep: 'rec', fuel: 'cond', water: 'hab', mobility: 'str', breathe: 'hab', supps: 'pow' })[id] || 'rec'; }
+// A day's one letter for the week's head: the athlete's own week (Persian's in Farsi, which the word lists cannot do from a lone T).
+function habDayLetter(k) {
+  const d = window.AAHabits.parseKey ? window.AAHabits.parseKey(k) : new Date(k + 'T00:00:00');
+  try { return d.toLocaleDateString(window.AAI18N && window.AAI18N.fa ? 'fa-IR' : 'en-GB', { weekday: 'narrow' }); } catch (e) { return ''; }
+}
 function habWeekTableHtml() {
   const H = window.AAHabits, days = [];
   for (let i = 6; i >= 0; i--) days.push(H.fmtKey(H.addDays(H.today(), -i)));
@@ -17337,19 +17459,27 @@ function habWeekTableHtml() {
   H.rosterOn(H.TKEY()).forEach(hb => names.push(hb));
   // A habit tracked earlier in the week but not today still owns its cells, so the week is honest.
   days.forEach(d => H.rosterOn(d).forEach(hb => { if (!names.some(x => x.id === hb.id)) names.push(hb); }));
-  const head = days.map(d => `<span class="hw-d${d === H.TKEY() ? ' is-today' : ''}">${esc(H.dayShort(d).slice(0, 1))}</span>`).join('');
+  // The day's own letter (M T W T F S S, Persian's in Farsi), never "T" for TODAY beside a Tuesday's T: today is the bold one with a dot under it.
+  const head = days.map(d => `<span class="hw-d${d === H.TKEY() ? ' is-today' : ''}">${esc(habDayLetter(d))}</span>`).join('');
   const rows = names.map(hb => {
+    const hk = 'hk-' + habKind(hb.id);   // the row's colour, the same as its dot in the list under it
     const cells = days.map(d => {
       const on = H.rosterOn(d).some(x => x.id === hb.id);
       if (!on) return '<span class="hw-c is-pre"></span>';
       const v = H.valOf(d, hb.id), done = v >= hb.target;
       const part = !done && v > 0;
-      return `<span class="hw-c${done ? ' is-hit' : part ? ' is-part' : ''}" title="${esc(H.shortName(hb))} ${esc(H.dayShort(d))}"></span>`;
+      return `<span class="hw-c ${hk}${done ? ' is-hit' : part ? ' is-part' : ''}" title="${esc(H.shortName(hb))} ${esc(H.dayShort(d))}">${done ? HAB_TICK : ''}</span>`;
     }).join('');
     return `<span class="hw-n">${esc(H.shortName(hb))}</span>${cells}`;
   }).join('');
-  return `<div class="hab-week" role="img" aria-label="Your last seven days, habit by habit">
-    <div class="hab-grid"><span></span>${head}${rows}</div>
+  // The last row: did the day count? The same gate as the run and the month, so the three can never disagree.
+  const counted = days.map(d => {
+    const ok = H.dayQualifies(d);
+    return `<span class="hw-ok${ok ? ' is-ok' : ''}">${ok ? HAB_TICK : ''}</span>`;
+  }).join('');
+  const nOk = days.filter(d => H.dayQualifies(d)).length;
+  return `<h2 class="prog-sec hab-week-t">Your last 7 days</h2><div class="hab-week" role="img" aria-label="${esc('Your last seven days, habit by habit. ' + nOk + ' of 7 counted.')}">
+    <div class="hab-grid"><span></span>${head}${rows}<span class="hw-n hw-tot">Day counted</span>${counted}</div>
   </div>`;
 }
 
@@ -17367,47 +17497,58 @@ const HAB_SUGGEST = [
   // habits they made up were their own sport.
   { own: 'Play your sport' }, { own: 'No sugar' }, { own: 'Read 10 minutes' },
 ];
+// What the last thing done on the page said, under Add one (2026-12-12, Amir: "fix all"): never a box with a button. A habit switched on
+// or added said so in a toast that sat over the very rows it had just added, three boxes for three habits, and the ✕'s "tap again"
+// toast covered the ✕ it asked for. Now a line in the page says it, and the row it is about flashes once.
+var _habSaid = null, _habFlash = null;   // var, not let: boot() can draw the list before this line has run (the temporal dead zone)
+function habSay(text, err) { _habSaid = { text: String(text), err: !!err, at: Date.now() }; }
 function renderHabitList() {
   const body = document.getElementById('hab-list-body');
   const figs = document.getElementById('hab-figs-body');
-  if (figs) figs.innerHTML = habFigsHtml();   // the two figures and the week's table (THE SCOREBOARD, 2026-10-19)
+  if (figs) figs.innerHTML = habFigsHtml();   // the week, the two figures and what the habits earned (THE SCOREBOARD, 2026-10-19)
   if (!body || !habOn() || !HAB_CFG) return;
   const H = window.AAHabits;
   const core = H.HABITS.filter(hb => hb.core);
   // ⚠️ "Switched off" is NOT the same as "never on". Every add-on ships off (defaultCfg()), so listing them
   // as switched off would tell a new athlete they had turned three things off that they had never seen. A
-  // habit that is off belongs under "Add one"; the only exception is one switched off TODAY, which still
-  // counts today and stays in Yours saying so, because removal is dated tomorrow.
+  // suggestion that is off belongs under "Add one"; one switched off TODAY still counts today and stays in
+  // Yours saying so, because removal is dated tomorrow.
   const mine = H.live().filter(hb => !hb.core);
-  // Switched off TODAY: it still counts today, because removal is dated tomorrow. It stays in the list
-  // saying so, instead of vanishing into "Add one" while it is still being scored.
+  const isOwn = hb => String(hb.id).indexOf('c_') === 0;
   const offToday = H.off().filter(hb => H.lockedOnToday(hb));
+  // One of your OWN switched off before today stays in Yours, off, with its points, until it is deleted (2026-12-12). It used to vanish
+  // from every list while still taking one of the three places, so an athlete who switched one off could neither bring it back nor make room.
+  const ownOff = H.off().filter(hb => isOwn(hb) && !H.lockedOnToday(hb));
   const room = H.customRoom();
-  const HK = { strength: 'str', steps: 'pow', sleep: 'rec', fuel: 'cond', water: 'hab', mobility: 'str', breathe: 'hab', supps: 'pow' };   // each habit wears one of the five kinds' colours (stage 8)
   const row = (hb, state) => {
     const name = H.splitEmoji(hb.name)[1] || hb.name;
-    const custom = String(hb.id).indexOf('c_') === 0;
-    const hk = ' hk-' + (HK[hb.id] || 'rec');
-    // Every row says what it pays (2026-10-20): the price list the athlete never had. The session row says where its XP
-    // comes from instead, because the session pays it and the habit does not.
-    const price = careerOnT()
-      ? (hb.locked ? `<small>Session pays it</small>` : `<small>+${habXpFull(hb)} XP a day</small>`) : '';
-    // What counts (2026-12-08): the line under the name, then what counts and what does not. A habit of their own has none.
+    const own = isOwn(hb);
+    const hk = ' hk-' + habKind(hb.id);
+    const flash = _habFlash === hb.id ? ' is-new' : '';
+    // Every row says what it pays (2026-10-20). The session row says where its XP comes from instead: the session pays it, the habit does not.
+    const price = !careerOnT() ? '' : hb.locked ? 'Session pays it' : '+' + habXpFull(hb) + ' XP a day';
+    // What counts (2026-12-08): the habit's one line under its name, then What counts, shut until tapped (2026-12-12: the five lists open
+    // at once made the page four screens long, with Add one at the bottom of it). A habit of their own has none.
     const cnt = habCounts(hb);
+    const more = cnt && (cnt.yes.length || cnt.no.length) ? `<details class="hl-more"><summary>What counts</summary>${habCountsHtml(cnt)}</details>` : '';
+    const line = (cnt && cnt.line) || habGoalLine(hb, name) || (own ? 'Your own. Tick it on Home when it is done.' : '');
     if (state === 'core') {
-      return `<div class="hl-row is-core${hk}${cnt ? ' has-cnt' : ''}"><span class="hl-dot" aria-hidden="true"></span><span class="hl-nm">${esc(name)}<small>${esc(cnt ? cnt.line : habGoalLine(hb, name))}</small>${habCountsHtml(cnt)}</span>
-        ${price ? `<span class="hl-tag">${price}</span>` : ''}</div>`;
+      return `<div class="hl-row is-core${hk}" data-h="${esc(hb.id)}"><span class="hl-dot" aria-hidden="true"></span><span class="hl-nm">${esc(name)}<small>${esc(line)}</small>${more}</span>
+        ${price ? `<span class="hl-pay">${esc(price)}</span>` : ''}</div>`;
     }
-    const arming = _habArm === hb.id;
-    const open = !arming && state !== 'off' && cnt;
-    return `<div class="hl-row${hk}${open ? ' has-cnt' : ''}"><span class="hl-dot" aria-hidden="true"></span><span class="hl-nm">${esc(name)}<small>${arming
-        ? 'Tap again to switch it on. It counts from today, and it cannot come off until tomorrow.'
-        : state === 'off' ? 'Off from tomorrow. It still counts today.'
-        : esc(open ? cnt.line : habGoalLine(hb, name))}</small>${open ? habCountsHtml(cnt) : ''}</span>
-      ${price && state !== 'off' ? `<span class="hl-pay">+${habXpFull(hb)} XP</span>` : ''}
-      <button type="button" class="hl-sw${state === 'on' ? ' is-on' : ''}${arming ? ' is-arm' : ''}" role="switch" aria-checked="${state === 'on'}"
-        onclick="habToggleOn('${hb.id}')" aria-label="${state === 'on' ? 'Stop' : 'Start'} ${esc(name)}"><i></i></button>
-      ${custom ? `<button type="button" class="hl-x" onclick="habRemoveOwn('${hb.id}')" aria-label="Remove ${esc(name)} and its points">✕</button>` : ''}</div>`;
+    const arming = _habArm === hb.id, delArm = _habArm === 'x' + hb.id;
+    const on = state === 'on';
+    const said = arming ? 'Tap again to switch it on. It counts from today, and it cannot come off until tomorrow.'
+      : delArm ? 'Tap Delete again. It goes, and every point it earned goes with it.'
+      : state === 'off' ? 'Off from tomorrow. It still counts today.'
+      : state === 'gone' ? 'Off. Every point it earned is kept.'
+      : line;
+    // ONE way to stop a habit: its switch, which keeps every point. Deleting one of your own (its days and points go with it) is only
+    // offered once it is switched off, so the two doors that did opposite things no longer sit side by side (2026-12-12).
+    return `<div class="hl-row${hk}${flash}${on ? '' : ' is-off'}" data-h="${esc(hb.id)}"><span class="hl-dot" aria-hidden="true"></span><span class="hl-nm">${esc(name)}<small${delArm ? ' class="is-warn"' : ''}>${esc(said)}</small>${on && !arming ? more : ''}${own && !on ? `<button type="button" class="hl-del${delArm ? ' is-arm' : ''}" onclick="habRemoveOwn('${esc(hb.id)}')" aria-label="${esc((delArm ? 'Tap again to delete ' : 'Delete ') + name + ' and its points')}">${delArm ? 'Delete for good' : 'Delete'}</button>` : ''}</span>
+      ${price && on ? `<span class="hl-pay">+${habXpFull(hb)} XP</span>` : ''}
+      <button type="button" class="hl-sw${on ? ' is-on' : ''}${arming ? ' is-arm' : ''}" role="switch" aria-checked="${on}"
+        onclick="habToggleOn('${esc(hb.id)}')" aria-label="${on ? 'Stop' : 'Start'} ${esc(name)}"><i></i></button></div>`;
   };
   const suggest = HAB_SUGGEST.filter(s => {
     if (s.id === 'supps' && athleteUnder(18)) return false;   // never suggested under 18 (trust fix 5)
@@ -17423,20 +17564,23 @@ function renderHabitList() {
     }
     return `<button type="button" class="hl-add" onclick="habAddOwn('${esc(s.own)}')"${room <= 0 ? ' disabled' : ''}>+ ${esc(s.own)}</button>`;
   }).join('');
+  const said = _habSaid && Date.now() - _habSaid.at < 12000 ? _habSaid : null;
   body.innerHTML = `
     <p class="hl-lead">Five are the same for everyone, so a day means the same thing for all of us. Everything under them is yours to choose.</p>
     <h2 class="prog-sec">For everyone</h2>
     <div class="hl-group">${core.map(hb => row(hb, 'core')).join('')}</div>
-    ${mine.length || offToday.length ? `<h2 class="prog-sec">Yours</h2><div class="hl-group">${mine.map(hb => row(hb, 'on')).join('')}${offToday.map(hb => row(hb, 'off')).join('')}</div>` : ''}
+    ${mine.length || offToday.length || ownOff.length ? `<h2 class="prog-sec">Yours</h2><div class="hl-group">${mine.map(hb => row(hb, 'on')).join('')}${offToday.map(hb => row(hb, 'off')).join('')}${ownOff.map(hb => row(hb, 'gone')).join('')}</div>` : ''}
     <h2 class="prog-sec" id="hl-add-sec">Add one</h2>
     <div class="hl-adds">${suggest}</div>
     <div class="hl-new">
-      <label class="hl-field"><input id="hab-new" type="text" maxlength="24" placeholder="Anything else you hold yourself to" aria-label="A habit of your own"${room <= 0 ? ' disabled' : ''}></label>
+      <label class="hl-field"><input id="hab-new" type="text" maxlength="24" enterkeyhint="done" placeholder="Anything else you hold yourself to" aria-label="A habit of your own" onkeydown="if (event.key === 'Enter') { event.preventDefault(); habAddOwn(); }"${room <= 0 ? ' disabled' : ''}></label>
       <button type="button" class="hl-save" onclick="habAddOwn()"${room <= 0 ? ' disabled' : ''}>Add</button>
     </div>
+    <p class="hl-said${said && said.err ? ' is-err' : ''}" role="status" aria-live="polite">${said ? esc(said.text) : ''}</p>
     <p class="hl-note">${room > 0
       ? `You can keep ${room} more of your own.`
-      : `That is all ${H.MAX_CUSTOM} of your own. Remove one to make room.`} Switching one off keeps every point it has already earned; ✕ on one of your own takes its points with it.</p>`;
+      : `That is all ${H.MAX_CUSTOM} of your own. Switch one off and delete it to make room.`} Switching a habit off keeps every point it has earned.</p>`;
+  _habFlash = null;   // the flash plays once, on the row as it is drawn now
 }
 // ⚠️ ON TAKES EFFECT TODAY, OFF TAKES EFFECT TOMORROW — stampRoster() dates them, and that is the whole
 // answer to "why did Friday change Wednesday". Switching one ON is a two-tap confirm, never a toast,
@@ -17456,11 +17600,11 @@ function habToggleOn(id) {
   _habArm = null;
   HAB_CFG.on[id] = !isOn;
   habSaveCfg();
+  const name = H.splitEmoji(hb.name)[1] || hb.name;
+  if (!isOn) { habSay(name + ' is on, from today.'); _habFlash = id; }
+  else habSay(name + ' stops counting tomorrow. Today still counts.');
   renderHabitList();
   paintTodayCard();
-  aaToast(isOn
-    ? (H.splitEmoji(hb.name)[1] || hb.name) + ' stops counting tomorrow. Today still counts.'
-    : (H.splitEmoji(hb.name)[1] || hb.name) + ' is on, from today.');
 }
 window.habToggleOn = habToggleOn;
 // A habit of their own. The rules are AA Proof's, and two of them are load-bearing: the name is compared
@@ -17472,9 +17616,9 @@ function habAddOwn(preset) {
   const el = document.getElementById('hab-new');
   const name = String(preset || (el && el.value) || '').trim();
   if (!name) { if (el) el.focus(); return; }
-  if (H.customRoom() <= 0) { aaToast('That is all ' + H.MAX_CUSTOM + ' of your own. Remove one to make room.'); return; }
+  if (H.customRoom() <= 0) { habSay('That is all ' + H.MAX_CUSTOM + ' of your own. Switch one off and delete it to make room.', true); renderHabitList(); return; }
   const upper = name.toUpperCase();
-  if ((HAB_CFG.custom || []).some(c => String(c.name || '').toUpperCase() === upper)) { aaToast(name + ' is already on your list.'); return; }
+  if ((HAB_CFG.custom || []).some(c => String(c.name || '').toUpperCase() === upper)) { habSay(name + ' is already on your list.', true); renderHabitList(); return; }
   const id = 'c_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 20) + '_' + Date.now().toString(36);
   // Stored AS TYPED. AA Proof shouted every habit name in capitals and stored them that way; this app's
   // names are sentence case ("Walk 10,000 steps"), and a habit is the athlete's own words either way. The
@@ -17483,21 +17627,23 @@ function habAddOwn(preset) {
   HAB_CFG.on[id] = true;
   habSaveCfg();
   if (el) el.value = '';
+  habSay(name + ' is on, from today. It is under Yours.');
+  _habFlash = id;
   renderHabitList();
   paintTodayCard();
-  aaToast(name + ' is on, from today.');
 }
 window.habAddOwn = habAddOwn;
-// ✕ is the destructive door and says so: the habit goes AND every day it was logged goes with it. The
-// non-destructive one is the switch, which keeps every point. Two taps, like Reset.
+// Delete is the destructive door and says so: the habit goes AND every day it was logged goes with it. It is offered only on one of
+// their own that is switched off (the switch is the way to stop, and keeps every point), and it takes two taps, the second on the
+// same button, which now says "Delete for good" in place: nothing covers it (the toast that asked for the second tap sat over the ✕).
 function habRemoveOwn(id) {
   if (!habOn() || !HAB_CFG) return;
   const H = window.AAHabits, hb = H.byId(id), name = H.splitEmoji(hb.name)[1] || hb.name;
+  if (H.live().some(x => x.id === id)) return;   // switch it off first
   if (_habArm !== 'x' + id) {
     _habArm = 'x' + id;
-    aaToast('Tap ✕ again to remove ' + name + '. Its points go with it.');
     clearTimeout(_habArmTimer);
-    _habArmTimer = setTimeout(() => { _habArm = null; renderHabitList(); }, 3200);
+    _habArmTimer = setTimeout(() => { _habArm = null; renderHabitList(); }, 4000);
     renderHabitList();
     return;
   }
@@ -17508,9 +17654,9 @@ function habRemoveOwn(id) {
   Object.keys(HAB_LOG).forEach(day => { if (HAB_LOG[day] && typeof HAB_LOG[day] === 'object') delete HAB_LOG[day][id]; });
   habSaveLog();
   habSaveCfg();
+  habSay(name + ' is deleted, and its points with it.');
   renderHabitList();
   paintTodayCard();
-  aaToast(name + ' removed. Its points went with it.');
 }
 window.habRemoveOwn = habRemoveOwn;
 
@@ -28462,7 +28608,7 @@ function _wsSaveChecks() {
 // matters: WORKOUT is 28.6% of the day score.
 // Keys must match the server's whitelist in log_library_session() and the habit
 // ids in habits.html. Values are the habit's athlete-facing short name.
-const WS_COUNTS_AS_LABEL = { strength: 'Session', mobility: 'Mobility', breathe: 'Breathe' };
+const WS_COUNTS_AS_LABEL = { strength: 'Session', mobility: 'Stretch', breathe: 'Breathe' };   // mobility is Stretch, its name on every screen (2026-12-12)
 // Does this athlete count this habit? `strength` is core, always on. Mobility and Breathe are
 // add-ons that start OFF and count only when switched on (defaultCfg(): on[id] === true). No
 // config on this phone → treat an add-on as off. Reads the live HAB_CFG where there is one, and

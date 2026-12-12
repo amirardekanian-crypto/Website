@@ -849,7 +849,8 @@
 // v455: app files changed (2026-12-12): Amir's note on an exercise is a comment from him (Amir, 2026-12-12: "when my picture is there on the training page, you dont have to show coach's note, remove the text and make it look like a comment from me", "in farsi 
 // v456: app files changed (2026-12-12): Getting started asks for weight and height, filled in from the intake form (Amir, 2026-12-12: "can we ask for their weight and height so we can use it for later?
 // v457: app files changed (2026-12-12): A language pick at the top of the Welcome (Amir, 2026-12-12: "when they come in, can they choose their language as well?", then "add a language pick to the welcome screen").
-const CACHE = 'aap-v457';
+// v458: app files changed (2026-12-12): The habits, played as a client and fixed (Amir, 2026-12-12: "as a client have a play with the habit tracker, and try adding and removing habits ...
+const CACHE = 'aap-v458';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -881,7 +882,7 @@ const SHELL = [
   // found with no signal, and offline the habit engine and the reminders' client did not load (2026-10-20; check_sw_cache.py holds it).
   '/assets/js/push.js?v=2',
   // The habit engine (v195): the training app owns the habits now, so this is shell, not an extra.
-  '/assets/js/habits-core.js?v=4',
+  '/assets/js/habits-core.js?v=5',
   // The emblem cabinet's art (v226): the achievements, the marks and the level medals, drawn in code. By the exact URL the page asks for.
   '/assets/js/emblems.js?v=9',
   // The face the emblems' numbers are drawn in (the training day's title uses the 900 one above).
@@ -897,7 +898,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=21',
-  '/assets/js/i18n-fa.js?v=135',
+  '/assets/js/i18n-fa.js?v=136',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

@@ -8641,7 +8641,7 @@ S['roster-tidy'] = async (b) => {
 };
 
 // ── Habits and court (2026-11-23, Amir picked "The Grid"): the grid in the file, Athletes -> Habits, a failed read, the demo ──────────────────────────
-// buildSeed({ habitGrid: true }): Ava has Mobility and a custom habit switched on six days ago, fourteen days of values and court time; Dan one easy court entry.
+// buildSeed({ habitGrid: true }): Ava has Stretch and a custom habit switched on six days ago, fourteen days of values and court time; Dan one easy court entry.
 const HG = { seed: { habitGrid: true }, fixedTime: '2026-12-10T10:00:00Z' };   // a fixed day: the Steps credit starts 2026-11-22, so all 14 days are after it
 // Look A (part 4): the 14-day grid is folded under "Show 14 days" (#hg14-<athlete>) inside the habits card; open the fold, then read the grid.
 const gridOf = (page) => page.evaluate(() => {
@@ -8667,11 +8667,11 @@ S['habgrid-file'] = async (b) => {
   check(r, 'the first header row is the 14 days\' weekday letters, today (the last) marked', !!g && g.head.length === 14 && g.head.every(x => /^[SMTWTFS]$/.test(x)) && g.todayCols.length === 1 && g.todayCols[0] === 14, g && { head: g.head.join(''), today: g.todayCols });
   const lab = x => x.label.replace(/^[^\p{L}]+/u, '');
   const labels = g ? g.rows.map(lab) : [];
-  check(r, 'Court first, then the roster in the engine\'s catalogue order with the custom habit last', JSON.stringify(labels) === JSON.stringify(['Court', 'Session', 'Steps', 'Sleep', 'Protein', 'Water', 'Mobility', 'Read 10 pages']), labels);
+  check(r, 'Court first, then the roster in the engine\'s catalogue order with the custom habit last', JSON.stringify(labels) === JSON.stringify(['Court', 'Session', 'Steps', 'Sleep', 'Protein', 'Water', 'Stretch', 'Read 10 pages']), labels);
   check(r, 'the custom habit\'s name has dir=auto and the legend names met, under, not logged and court', !!g && g.customDir.indexOf('Read 10 pages') >= 0 && /met/.test(g.legend) && /logged, under/.test(g.legend) && /not logged/.test(g.legend) && /court minutes \(dark = hard\)/.test(g.legend), g && { d: g.customDir, l: g.legend });
   const row = n => g && g.rows.find(x => lab(x) === n);
-  const mob = row('Mobility'), stp = row('Steps'), slp = row('Sleep'), wat = row('Water'), crt = row('Court');
-  check(r, 'Mobility (switched on 6 days ago) draws no box on the 7 days before, then ✓ met on the two days it was ticked and grey on the others', !!mob && mob.cells.slice(0, 7).every(c => c.cls === 'x' && c.text === '') && mob.cells[13].cls === 'met' && mob.cells[13].text === '✓' && mob.cells[10].cls === 'met' && mob.cells[12].cls === '' && mob.cells[12].text === '', mob && mob.cells.map(c => c.cls || '-').join(' '));
+  const mob = row('Stretch'), stp = row('Steps'), slp = row('Sleep'), wat = row('Water'), crt = row('Court');
+  check(r, 'Stretch (switched on 6 days ago) draws no box on the 7 days before, then ✓ met on the two days it was ticked and grey on the others', !!mob && mob.cells.slice(0, 7).every(c => c.cls === 'x' && c.text === '') && mob.cells[13].cls === 'met' && mob.cells[13].text === '✓' && mob.cells[10].cls === 'met' && mob.cells[12].cls === '' && mob.cells[12].text === '', mob && mob.cells.map(c => c.cls || '-').join(' '));
   // stage127: the fixture days are relative to today, so all are on or after MOVE_FULL_FROM_C and the credit may fill the whole target (10,000).
   // 2026-11-24 (Amir: "it should go up, doesnt need to give xp"): the grid shows the activity's whole worth, like the athlete's row; met is the same.
   check(r, 'Steps are the number that counts (typed + the activity credit): 10k met, 7,500 typed + 31,700 from the day\'s court time is 39.2k met, a day with nothing logged grey and empty, 10.5k met', !!stp && stp.cells[13].cls === 'met' && stp.cells[13].text === '10k' && stp.cells[12].cls === 'met' && stp.cells[12].text === '39.2k' && stp.cells[9].cls === '' && stp.cells[9].text === '' && stp.cells[11].text === '10.5k', stp && stp.cells.slice(8).map(c => c.cls + ':' + c.text));
@@ -8689,8 +8689,8 @@ S['habgrid-file'] = async (b) => {
   await L.settle(page, 400);
   const sums = g ? Object.fromEntries(g.rows.map(x => [lab(x), x.sum])) : {};
   check(r, 'the 7-day summary: Steps 17.4k · 5/7, Sleep 6.9 h · 3/7, Protein 2.8 · 4/7, Water 6.8 · 4/7, check habits "2 of 7", Session "2 sessions", Court "4 h 30 this week"',
-    sums.Steps === '17.4k · 5/7' && sums.Sleep === '6.9 h · 3/7' && sums.Protein === '2.8 · 4/7' && sums.Water === '6.8 · 4/7' && sums.Session === '2 sessions' && sums.Mobility === '2 of 7' && sums['Read 10 pages'] === '1 of 7' && sums.Court === '4 h 30 this week', sums);
-  check(r, 'a summary is clay when the habit was met on fewer than 3 of the days it existed (Mobility, Read; Session counts sessions and is never clay), and only then', !!g && g.rows.filter(x => x.clay).map(lab).sort().join() === 'Mobility,Read 10 pages', g && g.rows.filter(x => x.clay).map(x => x.label));
+    sums.Steps === '17.4k · 5/7' && sums.Sleep === '6.9 h · 3/7' && sums.Protein === '2.8 · 4/7' && sums.Water === '6.8 · 4/7' && sums.Session === '2 sessions' && sums.Stretch === '2 of 7' && sums['Read 10 pages'] === '1 of 7' && sums.Court === '4 h 30 this week', sums);
+  check(r, 'a summary is clay when the habit was met on fewer than 3 of the days it existed (Stretch, Read; Session counts sessions and is never clay), and only then', !!g && g.rows.filter(x => x.clay).map(lab).sort().join() === 'Read 10 pages,Stretch', g && g.rows.filter(x => x.clay).map(x => x.label));
   const cs = await L.calls(page);
   const sel = actSelects(cs);
   check(r, 'court time was read once for this athlete, from 13 days back, never the older entry', sel.length === 1 && sel[0].filters.some(f => /^athlete_id\.eq\."ava_test"/.test(f)) && sel[0].filters.some(f => /^day\.gte\./.test(f)) && !crt.cells.some(c => c.text === '90'), sel.map(c => c.filters));
@@ -8743,14 +8743,14 @@ S['look-a-habits-strength'] = async (b) => {
 
   // 1. the habits card
   const hab = await txt('.a-hab');
-  check(r, 'the habits card is titled "Habits against their targets" and its verdict is built from the last 7 days (Read 10 pages and Mobility met on under 3 days)', /^Habits against their targets Read 10 pages and Mobility are far under\./.test(hab || ''), hab && hab.slice(0, 120));
+  check(r, 'the habits card is titled "Habits against their targets" and its verdict is built from the last 7 days (Read 10 pages and Stretch met on under 3 days)', /^Habits against their targets Read 10 pages and Stretch are far under\./.test(hab || ''), hab && hab.slice(0, 120));
   const keys = await page.evaluate(() => [...document.querySelectorAll('.a-hab .a-key')].map(k => ({ name: k.querySelector('.a-key-h b').textContent, chip: k.querySelector('.a-chip').textContent.trim(), tone: k.querySelector('.a-chip').className, nums: [...k.querySelectorAll('.a-split-n b')].map(x => x.textContent), labels: [...k.querySelectorAll('.a-split-n small')].map(x => x.textContent), bar: !!k.querySelector('.a-split-bar') })));
   check(r, 'the two key habits are the ones the cycle names (Sleep, then Steps), each a duel: the 7-day average against the target', keys.length === 2 && keys[0].name === 'Sleep' && keys[1].name === 'Steps' && keys.every(k => k.bar), keys);
   check(r, 'Sleep: 6.9 hours a day on average against 7.5, "target met 3 of 7 days" (watch)', !!keys[0] && keys[0].nums.join('|') === '6.9|7.5' && keys[0].labels.join('|') === 'hours a day, on average|target' && keys[0].chip === 'target met 3 of 7 days' && / watch/.test(keys[0].tone), keys[0]);
   check(r, 'Steps: a grouped average against 10,000, "target met 5 of 7 days"', !!keys[1] && /^\d\d,\d{3}$/.test(keys[1].nums[0]) && keys[1].nums[1] === '10,000' && keys[1].labels[0] === 'a day, on average' && keys[1].chip === 'target met 5 of 7 days', keys[1]);
   const rest = await page.evaluate(() => [...document.querySelectorAll('.a-hab .a-hr')].map(x => ({ t: x.innerText.replace(/\s+/g, ' ').trim(), dots: x.querySelectorAll('.sq').length, met: x.querySelectorAll('.sq.met').length, cls: x.className })));
   const row = n => rest.find(x => x.t.startsWith(n));
-  check(r, 'the rest are rows with a dot a day and the count: Protein 2.8 of 3 meals 4 of 7, Water 6.8 of 8 glasses 4 of 7, Mobility 2 of 7, Read 10 pages 1 of 7 (Session and the two key habits are not among them)', rest.length === 4 && !!row('Protein') && /2\.8 of 3 meals 4 of 7$/.test(row('Protein').t) && /6\.8 of 8 glasses 4 of 7$/.test(row('Water').t) && /2 of 7$/.test(row('Mobility').t) && /1 of 7$/.test(row('Read 10 pages').t) && rest.every(x => x.dots === 7) && row('Protein').met === 4 && /miss/.test(row('Read 10 pages').cls) && /watch/.test(row('Protein').cls), rest);
+  check(r, 'the rest are rows with a dot a day and the count: Protein 2.8 of 3 meals 4 of 7, Water 6.8 of 8 glasses 4 of 7, Stretch 2 of 7, Read 10 pages 1 of 7 (Session and the two key habits are not among them)', rest.length === 4 && !!row('Protein') && /2\.8 of 3 meals 4 of 7$/.test(row('Protein').t) && /6\.8 of 8 glasses 4 of 7$/.test(row('Water').t) && /2 of 7$/.test(row('Stretch').t) && /1 of 7$/.test(row('Read 10 pages').t) && rest.every(x => x.dots === 7) && row('Protein').met === 4 && /miss/.test(row('Read 10 pages').cls) && /watch/.test(row('Protein').cls), rest);
   const chips = await page.evaluate(() => [...document.querySelectorAll('.a-hab .a-chips4 .a-chip')].map(c => c.innerText.replace(/\s+/g, ' ').trim()));
   check(r, 'two chips: "Court 4 h 30 this week" and "Sessions 2 this week"', chips.join('|') === 'Court 4 h 30 this week|Sessions 2 this week', chips);
   // the steps target: the number set by the app, and "Change" opens the controls that call coach_set_steps_target
@@ -8900,7 +8900,7 @@ S['habits-view'] = async (b) => {
   check(r, 'the columns are Athlete, Sleep, Steps, Protein, Water, Other habits, Court, each head a button, Sleep the sorted one', heads === 'Athlete|Sleep*|Steps|Protein|Water|Other habits|Court' && (await page.locator('.hv thead th button').count()) === 7, heads);
   const ava = rows.find(x => x.href === '#a/ava_test'), cara = rows.find(x => x.href === '#a/cara_free'), dan = rows.find(x => x.href === '#a/dan_proof');
   // cells: sleep, steps, fuel, water, other, court
-  check(r, 'Ava: Sleep 6.9 h, Steps 17.4k (all the activity shown, 2026-11-24), Protein 2.8, Water 6.8, Other habits 3/14 (Mobility and the custom one; Session is left out), Court 4 h 30', ava.cells.map(c => c.v).join('|') === '6.9 h|17.4k|2.8|6.8|3/14|4 h 30', ava.cells.map(c => c.v));
+  check(r, 'Ava: Sleep 6.9 h, Steps 17.4k (all the activity shown, 2026-11-24), Protein 2.8, Water 6.8, Other habits 3/14 (Stretch and the custom one; Session is left out), Court 4 h 30', ava.cells.map(c => c.v).join('|') === '6.9 h|17.4k|2.8|6.8|3/14|4 h 30', ava.cells.map(c => c.v));
   check(r, 'Ava\'s Sleep strip is seven bars, oldest left: under met under under met under met; Steps (typed + credit) reads under met none met met met met and neither Steps nor Water is clay', ava.cells[0].strip === 'under met under under met under met' && ava.cells[1].strip === 'under met none met met met met' && !ava.cells[1].clay && !ava.cells[3].clay, [ava.cells[0].strip, ava.cells[1].strip]);
   check(r, 'Cara: nothing logged for Sleep reads — in clay; Steps 9k (all under), Water 8 (all met)', cara.cells[0].v === '—' && cara.cells[0].clay && cara.cells[1].v === '9k' && cara.cells[1].strip === 'under under under under under under under' && cara.cells[3].v === '8' && !cara.cells[3].clay, cara.cells.map(c => c.v));
   check(r, 'Dan: Sleep 5.5 h in clay, Steps 9.2k (12k typed one day, 45 min of padel credits 6.4k another) in clay, Court 45 min', dan.cells[0].v === '5.5 h' && dan.cells[0].clay && dan.cells[1].v === '9.2k' && dan.cells[1].clay && dan.cells[5].v === '45 min', dan.cells.map(c => c.v));

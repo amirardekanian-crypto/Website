@@ -100,5 +100,36 @@ draw its price list rather than drawing zeros.
 That last rule is why stage94 also widens `get_profile()`'s price whitelist: it was written before the day itself paid
 anything (stage90, the same morning), so the page could say what a session is worth and not what a day is worth.
 
+## Played as a client (2026-12-12)
+
+Amir: *"as a client have a play with the habit tracker, and try adding and removing habits"*, then *"fix all, we used to be able to see
+the past week of habits in a glance on habit screen btw"*. What changed, and why:
+
+- **The week opens Daily habits** (`habFigsHtml()`): *Your last 7 days* first, then the two figures and the XP. The table was there all
+  along, under the figures, in black and grey, and read as missing. Each row is now the habit's kind colour (`habKind()`, the same as its
+  dot in the list), a done day carries a tick, a part day the tint, the head is each day's own letter (`habDayLetter()`, Persian's in
+  Farsi; it was `dayShort().slice(0, 1)`, so TODAY read T beside a Tuesday), and a last row, **Day counted**, is `dayQualifies()`.
+- **A habit's sheet** (`habSheetHtml()`) gains its own **Last 7 days** (`habSheetWeekHtml()`, a dot a day) and its own **How it works**
+  (`habHowHtml()`), shut until tapped: four short lines about THAT habit (how to log it, what it pays from `habXpFull()`, the day and the
+  run, the days back from `BACKFILL_DAYS`) and one link, *What everything is worth*, to `#screen-system` (`openSystemGuide('home')`, whose
+  back comes home). It replaced *How this works*, which opened the app guide on Getting around (UX P2-8, 2026-12-10), where habits had two
+  sentences. A habit that is not one of the five has *Stop it on Daily habits* (`habSheetToList()`).
+- **One way to stop a habit**: its switch, which keeps every point. **Delete** (two taps, the second on the same button, now *Delete for
+  good*) is offered only on one of their own that is off. The ✕ beside the switch is gone, and so is its "tap again" toast, which covered the ✕.
+  One of their own switched off before today stays in Yours (it vanished from every list while still taking one of the three places).
+- **No note box on the page**: what a tap did is a line under Add one (`habSay()`, `.hl-said`, red for the cap and a duplicate), and a new
+  row flashes once (`_habFlash`). **What counts** is a `<details>` under each habit's line, so Add one is no longer four screens down.
+  **Enter** in the box adds. Home's **Add your own** shows only while there is something to add.
+- A habit of their own said **"Custom"** (its `source`) in its sheet; it says *Tap here when it is done*. Mobility's short name is **Stretch**
+  (the habit is *Stretch 10 minutes*; the Home tile said Mobility), in the engine, so coach.html's grid says it too; `habits-core.js?v=5`.
+  The guide's Getting around said *Tap the + on a habit to add one*; + logs it, and Add your own adds one.
+- In Farsi the switch's knob slid out of its track when on (it moved right in a right-to-left row) and covered the XP: it slides left now.
+- The manual's day card says it plainly (*Miss one thing and it still counts*, the 80% in brackets), and the line *a record you can
+  rewrite whenever you like is a diary, not evidence* is gone.
+- ⚠️ New top-level state here is `var` or a function (`habKind()`), never `let`/`const`: Home and the sheet can be drawn before the
+  script reaches those lines, and a `const` there threw in the temporal dead zone, so Home's card sometimes never drew (seen in the checks).
+
+Checks: `habits-list.js` sections 3 and 3b.
+
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*

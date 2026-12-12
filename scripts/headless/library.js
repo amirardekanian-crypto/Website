@@ -679,8 +679,8 @@ const OVERLAP = `(() => {
       before.counts === 'mobility' && before.note === 'Tap when you finish. Your coach can see you did it.' && !before.offer, JSON.stringify(before));
     await p.evaluate(() => document.getElementById('ws-done-btn').click()); await H.until(p, () => document.getElementById('ws-done-btn').textContent === 'Done today ✓'); await H.settle(p);
     const mid = await p.evaluate(() => { const o = document.querySelector('#ws-track:not([hidden])'); return { note: document.getElementById('ws-done-note').textContent, offer: o && o.textContent, log: (HAB_LOG[AAHabits.TKEY()] || {}).mobility }; });
-    t.check('after Done: it says the coach sees it, ticks nothing, and offers "Track Mobility from today"',
-      mid.note === "Done. I'll see it." && mid.offer === 'Track Mobility from today' && !mid.log, JSON.stringify(mid));
+    t.check('after Done: it says the coach sees it, ticks nothing, and offers "Track Stretch from today"',
+      mid.note === "Done. I'll see it." && mid.offer === 'Track Stretch from today' && !mid.log, JSON.stringify(mid));
     await p.evaluate(() => document.getElementById('ws-track').click()); await H.until(p, () => !!(HAB_CFG.on || {}).mobility); await H.settle(p);
     const after = await p.evaluate(() => ({ on: !!(HAB_CFG.on || {}).mobility, stored: !!(JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_cfg')).on || {}).mobility, log: (HAB_LOG[AAHabits.TKEY()] || {}).mobility,
       note: document.getElementById('ws-done-note').textContent, offer: !!document.querySelector('#ws-track:not([hidden])'), toast: (document.querySelector('.aa-toast') || {}).textContent || '' }));

@@ -1,0 +1,86 @@
+{
+  "area": "2026-12-12: the habits, played as a client (Amir: \"fix all\", \"we used to be able to see the past week of habits in a glance on habit screen\"). The week first on Daily habits, a habit's last 7 days and its own How it works in its sheet, one way to stop a habit (Delete only once it is off), no boxes over the rows. Informal تو, written fresh (COM-18).",
+  "exact": {
+    "Your last 7 days": "۷ روز گذشته‌ت",
+    "Day counted": "روز حساب شد",
+    "What counts": "چی حساب می‌شه",
+    "Stretch": "کشش",
+    "Your own. Tick it on Home when it is done.": "مال خودته. هر وقت انجامش دادی، تو «خانه» تیکش بزن.",
+    "Off. Every point it earned is kept.": "خاموشه. همهٔ امتیازهایی که گرفته سر جاشه.",
+    "Tap Delete again. It goes, and every point it earned goes with it.": "دوباره «حذف» رو بزن. خودش می‌ره و همهٔ امتیازهاش هم باهاش.",
+    "Delete for good": "برای همیشه حذفش کن",
+    "Hide": "ببندش",
+    "Tap + each time you do one. Hold it to go faster, or tap the number to type it.": "هر بار که یکی انجام دادی + رو بزن. نگهش داری تندتر می‌ره، یا روی عدد بزن و خودت بنویسش.",
+    "It ticks itself when you finish a session. Nothing to tap here.": "وقتی یه جلسه رو تموم کنی خودش تیک می‌خوره. اینجا لازم نیست چیزی بزنی.",
+    "Tap the circle when it is done today. Tap it again to undo.": "امروز که انجامش دادی روی دایره بزن. اشتباه زدی؟ دوباره بزن.",
+    "The session pays its own XP, so this one pays nothing extra.": "جلسه خودش امتیازش رو می‌ده، پس این یکی امتیاز اضافه نداره.",
+    "Most of your list done, and the day counts. Days that count in a row are your run.": "بیشتر لیستت رو انجام بدی، اون روز حساب می‌شه. روزهایی که پشت‌سرهم حساب بشن، می‌شن روزهای پشت‌سرهمت.",
+    "What everything is worth": "هر چیز چقدر می‌ارزه",
+    "Stop it on Daily habits": "تو «عادت‌های روزانه» خاموشش کن",
+    "Stop or delete it on Daily habits": "تو «عادت‌های روزانه» خاموشش کن یا حذفش کن",
+    "Tap here when it is done": "انجامش که دادی، اینجا رو بزن",
+    "is your week. Next up comes first: tap the play button to open it. Under it is your week in one line, like 2 of 4 this week and 4 weeks in a row, with a bar that fills as you train. If I wrote you a note for the week, it sits there as a small black bubble. Tap Got it when you have read it. Then come the other days (tap one to open it) and your habits, three to a row. Tap + on a habit to log it. Tap the habit itself to see what counts, your last 7 days and how it works. Add your own starts a new one.": "هفته‌ته. «بعدی» اول میاد: دکمهٔ پخش رو بزن تا باز شه. زیرش هفته‌ت تو یه خطه، مثل «۲ از ۴ این هفته» و «۴ هفتهٔ پشت‌سرهم»، با نواری که همین‌طور که تمرین می‌کنی پر می‌شه. اگه برای این هفته یادداشتی برات نوشته باشم، همون‌جا یه حباب سیاه کوچیکه. خوندیش، «متوجه شدم» رو بزن. بعد روزهای دیگه میان (روی هر کدوم بزن تا باز شه) و عادت‌هات، سه‌تا تو هر ردیف. + روی هر عادت یکی بهش اضافه می‌کنه. خود عادت رو بزن تا ببینی چی حساب می‌شه، ۷ روز گذشته‌ش و اینکه چطور کار می‌کنه. «خودتان اضافه کنید» یه عادت تازه شروع می‌کنه."
+  },
+  "patterns": [
+    [
+      "Done, it pays (\\d+) XP a day\\. Part of it pays part\\.",
+      "انجامش بدی، روزی {n1} امتیاز می‌گیری. نصفه‌ش هم سهم خودش رو داره."
+    ],
+    [
+      "Done, it pays (\\d+) XP a day\\.",
+      "انجامش بدی، روزی {n1} امتیاز می‌گیری."
+    ],
+    [
+      "Forgot\\? You can fill in the last (\\d+) days too\\.",
+      "یادت رفت؟ {n1} روز قبل رو هم می‌تونی پر کنی."
+    ],
+    [
+      "(.+) is on, from today\\. It is under Yours\\.",
+      "«{t1}» از امروز روشنه. زیر «مال تو» پیداش می‌کنی."
+    ],
+    [
+      "(.+) is deleted, and its points with it\\.",
+      "«{t1}» حذف شد، امتیازهاش هم باهاش."
+    ],
+    [
+      "You can keep (\\d+) more of your own\\. Switching a habit off keeps every point it has earned\\.",
+      "{n1} تای دیگه از مال خودت می‌تونی اضافه کنی. خاموش کردن یه عادت همهٔ امتیازهاش رو نگه می‌داره."
+    ],
+    [
+      "That is all (\\d+) of your own\\. Switch one off and delete it to make room\\. Switching a habit off keeps every point it has earned\\.",
+      "هر {n1} تای مال خودت پر شده. برای جا باز کردن، یکی رو خاموش کن و بعد حذفش کن. خاموش کردن یه عادت همهٔ امتیازهاش رو نگه می‌داره."
+    ],
+    [
+      "That is all (\\d+) of your own\\. Switch one off and delete it to make room\\.",
+      "هر {n1} تای مال خودت پر شده. برای جا باز کردن، یکی رو خاموش کن و بعد حذفش کن."
+    ],
+    [
+      "when you get most of your list done\\. Miss one thing and it still counts\\. \\(Exactly: (\\d+)% of the day's points\\.\\)",
+      "وقتی بیشتر لیستت رو انجام بدی. یه چیزش هم جا بمونه، باز حساب می‌شه. (دقیقش: {n1}٪ امتیازهای اون روز.)"
+    ],
+    [
+      "You can fill in today and the (\\d+) days behind it\\. After that the day closes, so your run stays honest\\.",
+      "می‌تونی امروز و {n1} روز قبلش رو پر کنی. بعدش اون روز بسته می‌شه، که روزهای پشت‌سرهمت واقعی بمونن."
+    ],
+    [
+      "You can keep (\\d+) habits of your own\\. Each pays (\\d+) XP a day\\. Switching one off keeps every point it has earned\\. Deleting one of yours, once it is off, takes its points with it\\.",
+      "می‌تونی {n1} عادت مال خودت داشته باشی. هرکدوم روزی {n2} امتیاز می‌ده. خاموش کردن یکی همهٔ امتیازهاش رو نگه می‌داره. اگه خاموشش کنی و بعد حذفش کنی، امتیازهاش هم باهاش می‌ره."
+    ],
+    [
+      "Your last seven days, habit by habit\\. (\\d+) of 7 counted\\.",
+      "۷ روز گذشته‌ت، عادت به عادت. {n1} روز از ۷ حساب شد."
+    ],
+    [
+      "Last 7 days: done on (\\d+) of 7",
+      "۷ روز گذشته: {n1} روز از ۷ انجام شد"
+    ],
+    [
+      "Tap again to delete (.+) and its points",
+      "دوباره بزن تا «$1» با امتیازهاش حذف بشه"
+    ],
+    [
+      "Delete (.+) and its points",
+      "«$1» رو با امتیازهاش حذف کن"
+    ]
+  ]
+}

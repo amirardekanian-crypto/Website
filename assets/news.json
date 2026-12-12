@@ -2,6 +2,32 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), free (optional: false keeps it out of the free version, for an entry about Career, the crew, the account or sending to Amir), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
+      "id": "2026-12-12-habits-tidy",
+      "at": "2026-12-12T13:11:52Z",
+      "en": {
+        "title": "Your habits, easier to read and change",
+        "items": [
+          "Daily habits opens on your last 7 days: each habit in its colour, a tick on the days you did it, and which days counted.",
+          "Tap a habit on Home: you see its last 7 days, and How it works explains that habit in four short lines.",
+          "To stop a habit, switch it off. It keeps every point. Your own habits can be deleted once they are off.",
+          "What counts on Daily habits stays shut until you tap it, so Add one is close. Enter adds a habit too.",
+          "Stretch 10 minutes is called Stretch everywhere now."
+        ],
+        "sign": "Amir"
+      },
+      "fa": {
+        "title": "عادت‌هات، راحت‌تر برای دیدن و عوض کردن",
+        "items": [
+          "«عادت‌های روزانه» حالا با ۷ روز گذشته‌ت باز می‌شه: هر عادت با رنگ خودش، روزهایی که انجامش دادی تیک خوردن، و معلومه کدوم روزها حساب شدن.",
+          "تو «خانه» روی یه عادت بزن: ۷ روز گذشته‌ش رو می‌بینی، و «چطور کار می‌کنه» همون عادت رو تو چهار خط کوتاه می‌گه.",
+          "برای این‌که یه عادت رو کنار بذاری، خاموشش کن. همهٔ امتیازهاش سر جاشه. عادت‌های خودت رو وقتی خاموش شدن می‌تونی حذف کنی.",
+          "«چی حساب می‌شه» تو عادت‌های روزانه بسته‌ست تا بزنی‌ش، که «یکی اضافه کن» نزدیک باشه. با Enter هم می‌شه عادت اضافه کرد.",
+          "«۱۰ دقیقه کشش» حالا همه‌جا اسمش «کشش»ه."
+        ],
+        "sign": "امیر"
+      }
+    },
+    {
       "id": "2026-12-12-welcome-language",
       "at": "2026-12-12T13:09:24Z",
       "en": {
