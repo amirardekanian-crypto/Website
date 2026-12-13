@@ -36,6 +36,7 @@
   "blocks": [
     {
       "title": "Raise",
+      "family": "warm-up",
       "icon": "🔥",
       "exercises": [
         {
@@ -51,6 +52,7 @@
     },
     {
       "title": "Mobilize",
+      "family": "warm-up",
       "icon": "🧘",
       "exercises": [
         {
@@ -109,6 +111,7 @@
     },
     {
       "title": "Activate",
+      "family": "warm-up",
       "icon": "⚡",
       "exercises": [
         {
@@ -155,6 +158,7 @@
     },
     {
       "title": "Prime",
+      "family": "power",
       "icon": "👟",
       "exercises": [
         {
@@ -209,6 +213,7 @@
       {
         "icon": "🔥",
         "title": "Raise",
+        "family": "warm-up",
         "exercises": [
           {
             "rx": {
@@ -224,6 +229,7 @@
       {
         "icon": "🧘",
         "title": "Mobilize",
+        "family": "warm-up",
         "exercises": [
           {
             "rx": {
@@ -282,6 +288,7 @@
       {
         "icon": "⚡",
         "title": "Activate",
+        "family": "warm-up",
         "exercises": [
           {
             "rx": {
@@ -328,6 +335,7 @@
       {
         "icon": "👟",
         "title": "Prime",
+        "family": "power",
         "exercises": [
           {
             "rx": {

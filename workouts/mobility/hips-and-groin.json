@@ -32,6 +32,7 @@
   "blocks": [
     {
       "title": "Groin",
+      "family": "recovery",
       "icon": "🦵",
       "exercises": [
         {
@@ -57,6 +58,7 @@
     },
     {
       "title": "Wide Stance",
+      "family": "recovery",
       "icon": "🎾",
       "exercises": [
         {
@@ -84,6 +86,7 @@
     },
     {
       "title": "Front of the Hip",
+      "family": "recovery",
       "icon": "🧘",
       "exercises": [
         {
@@ -132,6 +135,7 @@
       {
         "icon": "🦵",
         "title": "Groin",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -157,6 +161,7 @@
       {
         "icon": "🎾",
         "title": "Wide Stance",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -184,6 +189,7 @@
       {
         "icon": "🧘",
         "title": "Front of the Hip",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {

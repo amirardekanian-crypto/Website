@@ -28,6 +28,7 @@
   "blocks": [
     {
       "title": "Loosen",
+      "family": "recovery",
       "icon": "🧘",
       "exercises": [
         {
@@ -63,6 +64,7 @@
     },
     {
       "title": "Breathe",
+      "family": "recovery",
       "icon": "💨",
       "exercises": [
         {
@@ -87,6 +89,7 @@
     },
     {
       "title": "Settle",
+      "family": "recovery",
       "icon": "🌙",
       "exercises": [
         {
@@ -123,6 +126,7 @@
       {
         "icon": "🧘",
         "title": "Loosen",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -158,6 +162,7 @@
       {
         "icon": "💨",
         "title": "Breathe",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -182,6 +187,7 @@
       {
         "icon": "🌙",
         "title": "Settle",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {

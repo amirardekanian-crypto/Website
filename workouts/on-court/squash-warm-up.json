@@ -43,6 +43,7 @@
   "blocks": [
     {
       "title": "Raise",
+      "family": "warm-up",
       "icon": "🔥",
       "exercises": [
         {
@@ -81,6 +82,7 @@
     },
     {
       "title": "Activate & Mobilise",
+      "family": "warm-up",
       "icon": "🎾",
       "exercises": [
         {
@@ -157,6 +159,7 @@
     },
     {
       "title": "Potentiate",
+      "family": "power",
       "icon": "⚡",
       "exercises": [
         {
@@ -242,6 +245,7 @@
     "blocks": [
       {
         "title": "Raise",
+        "family": "warm-up",
         "icon": "🔥",
         "exercises": [
           {
@@ -280,6 +284,7 @@
       },
       {
         "title": "Activate & Mobilise",
+        "family": "warm-up",
         "icon": "🎾",
         "exercises": [
           {
@@ -356,6 +361,7 @@
       },
       {
         "title": "Potentiate",
+        "family": "power",
         "icon": "⚡",
         "exercises": [
           {

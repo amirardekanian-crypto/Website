@@ -18,13 +18,17 @@ import copy, json, re, sys
 from collections import Counter
 
 PREP = re.compile(r'warm|mobility|activation|cool|prime|prep', re.I)   # = check_program.py PREP, isPrepBlockTitle()
+FAMILIES = ('warm-up', 'cool-down', 'primary', 'power', 'accessory', 'core', 'care', 'conditioning', 'recovery', 'tests')
+def is_prep(b):   # = check_program.py is_prep(): block.family decides when it names one (2026-12-13)
+    f = b.get('family').strip().lower() if isinstance(b.get('family'), str) else ''
+    return f in ('warm-up', 'cool-down') if f in FAMILIES else bool(PREP.search(b.get('title') or ''))
 
 def place(data, w):
     before = copy.deepcopy(data['workouts'])
     def cards():
         for d in data['workouts']['days']:
             for b in d['blocks']:
-                if PREP.search(b.get('title') or ''): continue
+                if is_prep(b): continue
                 for ex in b['exercises']: yield d, b, ex
     dup = sorted(k for k, n in Counter(ex.get('exId') for _, _, ex in cards() if ex.get('exId')).items() if n > 1)
     if dup: raise SystemExit(f'an exId on two working cards: {dup}')
@@ -84,7 +88,7 @@ def place(data, w):
             for k in ('completionTitle', 'completionMessage', 'completionTitle_fa', 'completionMessage_fa', 'focusTag_fa'): d.pop(k, None)
             for b in d['blocks']:
                 for ex in b['exercises']:
-                    if not PREP.search(b.get('title') or ''): ex.pop('note', None); ex.pop('note_fa', None); ex.pop('why', None)
+                    if not is_prep(b): ex.pop('note', None); ex.pop('note_fa', None); ex.pop('why', None)
         return json.dumps(x, sort_keys=True)
     if strip(data['workouts']) != strip(before): raise SystemExit('the prescription changed while placing words')
     return data, len([p for p in placed if p[0] == 'note']), len([p for p in placed if p[0] == 'why'])

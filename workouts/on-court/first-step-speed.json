@@ -48,6 +48,7 @@
   "blocks": [
     {
       "title": "Activation & Prep",
+      "family": "warm-up",
       "icon": "🔥",
       "exercises": [
         {
@@ -125,6 +126,7 @@
     },
     {
       "title": "Acceleration",
+      "family": "power",
       "icon": "⚡",
       "exercises": [
         {
@@ -154,6 +156,7 @@
     },
     {
       "title": "Footwork",
+      "family": "power",
       "icon": "👟",
       "exercises": [
         {
@@ -231,6 +234,7 @@
       {
         "icon": "🔥",
         "title": "Activation & Prep",
+        "family": "warm-up",
         "exercises": [
           {
             "rx": {
@@ -308,6 +312,7 @@
       {
         "icon": "⚡",
         "title": "Acceleration",
+        "family": "power",
         "exercises": [
           {
             "rx": {
@@ -337,6 +342,7 @@
       {
         "icon": "👟",
         "title": "Footwork",
+        "family": "power",
         "exercises": [
           {
             "rx": {

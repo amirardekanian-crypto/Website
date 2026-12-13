@@ -865,7 +865,8 @@
 // v471: app files changed (2026-12-13): Small phones checked, and a perfect day celebrated (Amir, 2026-12-13: "yes do the rest one by one").
 // v472: app files changed (2026-12-13): The Day score and the runs on the coach dashboard, read from the same engine as the athlete's phone (Amir, 2026-12-13: "yes do the rest one by one").
 // v473: app files changed (2026-12-13): Farsi: How it works' day line reads «روزهایی که پشت‌سرهم حساب بشن، می‌شن روزهای پشت‌سرهمِ تو.» (Amir, 2026-12-13: "mishan ruz haye poshte sare ham to"; it said «می‌شن روزهای پشت‌سرهمت»).
-const CACHE = 'aap-v473';
+// v474: app files changed (2026-12-13): A block's family is written in its data, and the app reads it before the title (Amir, 2026-12-13: "Yes, do it" to marking each block's family in the data so the app stops guessing from titles; five Library workouts opene
+const CACHE = 'aap-v474';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

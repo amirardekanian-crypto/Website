@@ -132,6 +132,7 @@ Replace each placeholder value. Keep an optional section only if it applies; oth
         "blocks": [
           {
             "title": "Activation & Prep",
+            "family": "warm-up",
             "icon": "🔥",
             "exercises": [
               {
@@ -505,6 +506,7 @@ not the highest-priority rule. The order below only breaks a tie:
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `title` | string | ✅ | Section label — see standard names below |
+| `family` | string | write it on every block | What the block is: `warm-up`, `cool-down`, `primary`, `power`, `accessory`, `core`, `care` (prehab: shoulder, forearm and wrist, calf and Achilles, groin and hamstring), `conditioning`, `recovery` (mobility, stretching, breathing) or `tests` (Amir, 2026-12-13). It decides the block's tray colour and whether it is a warm-up (`warm-up` and `cool-down` are: unnumbered rows, its circuits log nothing, its rows are not counted as sets). Without it the app guesses from the title, which misses free-named blocks (the Library's *Raise* was a warm-up it read as work). `scripts/check_program.py` fails an unknown value. The same value goes on the block's Farsi copy (a Library workout's `fa`). |
 | `icon` | string | optional | Emoji icon |
 | `exercises` | array | ✅ | Exercises within this block |
 | `minutes` | number | optional | How long the block takes as a whole, 1 to 60 (course move step 3, STEP-03). On a warm-up block (its items log nothing) Guided draws ONE countdown above the list: a ring, the time left, *N minutes, in order*, one button (Start, Pause, Resume, Again). A title that says it (*Warm-up · 8 min*, *۸ دقیقه*) counts the same. No minutes written: no clock (Amir, 2026-12-03: "only when written"). |
@@ -519,6 +521,8 @@ not the highest-priority rule. The order below only breaks a tie:
 | 4 | **Accessory** | assistance / hypertrophy support | 💪 |
 | 5 | **Core** | any core work — **including bracing / anti-movement & carries** | 🧱 |
 | 6 | *(free-named)* — **Conditioning** / **Finisher** … | energy-systems work — name by content, **always last** | 🫀 |
+
+Each section also carries its `family` (the table above): Prime and Activation & Prep `warm-up`, a power section `power`, Primary `primary`, Accessory `accessory`, Core `core`, a conditioning section `conditioning`.
 
 Only the sections a given day needs appear. Power and conditioning sections are free-named by their content (no fixed name/icon required); the others use the fixed names so the app's section headers read consistently across athletes.
 

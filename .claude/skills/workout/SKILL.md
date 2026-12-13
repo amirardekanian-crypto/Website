@@ -221,6 +221,13 @@ Create **`workouts/<category-id>/<slug>.json`**:
 }
 ```
 
+**Every block carries `family`, right after its `title`** (Amir, 2026-12-13): `warm-up`, `cool-down`, `primary`, `power`,
+`accessory`, `core`, `care` (prehab), `conditioning`, `recovery` (mobility, stretching, breathing) or `tests`, and the
+same value on its Farsi copy in `fa`. The Library's titles are free-named ("Raise", "Load It", "Settle"), so the app
+cannot tell a warm-up or a colour from the words: the family is what it reads (SCHEMA.md → `blocks[n]`). The opening
+pulse-raiser is `warm-up`, a closing walk or breathing block `cool-down`, the rest what the block trains. The row in
+`public.library` needs it too, so publish the file as it is (Step 7).
+
 ### ⚠️ Five places to coach, and they must not repeat each other
 
 Amir's correction, 2026-09-12, after every AI-written session in the library got

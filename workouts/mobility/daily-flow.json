@@ -32,6 +32,7 @@
   "blocks": [
     {
       "title": "Spine & Ribs",
+      "family": "recovery",
       "icon": "🧘",
       "exercises": [
         {
@@ -67,6 +68,7 @@
     },
     {
       "title": "Hips",
+      "family": "recovery",
       "icon": "🦵",
       "exercises": [
         {
@@ -112,6 +114,7 @@
     },
     {
       "title": "Ankles & Shoulders",
+      "family": "recovery",
       "icon": "🦶",
       "exercises": [
         {
@@ -163,6 +166,7 @@
       {
         "icon": "🧘",
         "title": "Spine & Ribs",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -198,6 +202,7 @@
       {
         "icon": "🦵",
         "title": "Hips",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -243,6 +248,7 @@
       {
         "icon": "🦶",
         "title": "Ankles & Shoulders",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {

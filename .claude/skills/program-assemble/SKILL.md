@@ -167,6 +167,10 @@ Activation & Prep 🔥 → [power/explosive: free-named by content] → **Primar
 **Accessory** 💪 → **Core** → [conditioning: free-named, last]. Use the role from the spec
 (primary→Primary block, accessory→Accessory block). Never collapse Primary+Accessory into a
 single "Strength" block (SES-9).
+**Write `family` on every block** (SCHEMA.md → `blocks[n]`, Amir 2026-12-13): `warm-up`, `power`, `primary`,
+`accessory`, `core`, `conditioning`, and for the other sections `care` (prehab), `recovery`, `tests` or
+`cool-down`. It sets the block's colour and whether it is a warm-up, whatever its title says; `check_program.py`
+fails an unknown value.
 
 **2d — Finalize the `focusTag`** (design only gave a plain working title). Make it VIVID —
 sports-headline energy that makes the athlete want to train. E.g. "Lower — squat/quad" →
@@ -182,7 +186,8 @@ hinge day either way.
 **2e — Warm-up / prep logs nothing.** The prep BLOCK already silences its circuits, so
 `"warmup": true` is no longer required (harmless if present). Name the block so it reads as
 prep — `Activation & Prep`, `Prime`, `Warm-Up`, or a free name containing *mobility* /
-*activation* / *prep*; a prep block named something unrecognised will log like a working one.
+*activation* / *prep*; a prep block named something unrecognised logs like a working one unless its
+`family` says `warm-up`, so write the family (2c).
 Warm-up `simple` items carry the dose only — **no `rpe`, no `tempo`, no `rest`** (an RPE on a
 warm-up is noise; readiness check covers feel). With only a dose, the app drops the grid and
 renders the item as a name and a number on one line, which is what a warm-up should look like (SES-5).

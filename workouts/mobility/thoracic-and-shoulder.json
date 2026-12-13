@@ -36,6 +36,7 @@
   "blocks": [
     {
       "title": "Raise",
+      "family": "warm-up",
       "icon": "🔥",
       "exercises": [
         {
@@ -61,6 +62,7 @@
     },
     {
       "title": "Free the Ribs",
+      "family": "recovery",
       "icon": "🧘",
       "exercises": [
         {
@@ -97,6 +99,7 @@
     },
     {
       "title": "Own Overhead",
+      "family": "recovery",
       "icon": "💪",
       "rest": 45,
       "exercises": [
@@ -159,6 +162,7 @@
       {
         "icon": "🔥",
         "title": "Raise",
+        "family": "warm-up",
         "exercises": [
           {
             "rx": {
@@ -184,6 +188,7 @@
       {
         "icon": "🧘",
         "title": "Free the Ribs",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -221,6 +226,7 @@
         "icon": "💪",
         "rest": 45,
         "title": "Own Overhead",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {

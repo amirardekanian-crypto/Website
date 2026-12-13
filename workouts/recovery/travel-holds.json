@@ -32,6 +32,7 @@
   "blocks": [
     {
       "title": "Loosen Off",
+      "family": "recovery",
       "icon": "🧘",
       "exercises": [
         {
@@ -47,6 +48,7 @@
     },
     {
       "title": "The Long Holds",
+      "family": "recovery",
       "icon": "🦵",
       "exercises": [
         {
@@ -115,6 +117,7 @@
       {
         "icon": "🧘",
         "title": "Loosen Off",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -130,6 +133,7 @@
       {
         "icon": "🦵",
         "title": "The Long Holds",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {

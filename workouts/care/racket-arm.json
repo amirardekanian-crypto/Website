@@ -32,6 +32,7 @@
   "blocks": [
     {
       "title": "Forearm & Elbow",
+      "family": "recovery",
       "icon": "🌀",
       "exercises": [
         {
@@ -69,6 +70,7 @@
     },
     {
       "title": "Shoulder & Lat",
+      "family": "recovery",
       "icon": "🧘",
       "exercises": [
         {
@@ -139,6 +141,7 @@
       {
         "icon": "🌀",
         "title": "Forearm & Elbow",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -176,6 +179,7 @@
       {
         "icon": "🧘",
         "title": "Shoulder & Lat",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {

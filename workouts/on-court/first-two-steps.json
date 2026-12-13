@@ -44,6 +44,7 @@
   "blocks": [
     {
       "title": "Activation & Prep",
+      "family": "warm-up",
       "icon": "🔥",
       "exercises": [
         {
@@ -112,6 +113,7 @@
     },
     {
       "title": "First Step",
+      "family": "power",
       "icon": "🎾",
       "rest": 75,
       "exercises": [
@@ -155,6 +157,7 @@
     },
     {
       "title": "Close the Net",
+      "family": "power",
       "icon": "👟",
       "exercises": [
         {
@@ -210,6 +213,7 @@
       {
         "icon": "🔥",
         "title": "Activation & Prep",
+        "family": "warm-up",
         "exercises": [
           {
             "rx": {
@@ -279,6 +283,7 @@
         "icon": "🎾",
         "rest": 75,
         "title": "First Step",
+        "family": "power",
         "exercises": [
           {
             "rx": {
@@ -321,6 +326,7 @@
       {
         "icon": "👟",
         "title": "Close the Net",
+        "family": "power",
         "exercises": [
           {
             "rx": {

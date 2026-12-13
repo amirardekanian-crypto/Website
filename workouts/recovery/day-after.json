@@ -32,6 +32,7 @@
   "blocks": [
     {
       "title": "Get Moving",
+      "family": "recovery",
       "icon": "🚶",
       "exercises": [
         {
@@ -48,6 +49,7 @@
     },
     {
       "title": "Open What Took the Hits",
+      "family": "recovery",
       "icon": "🦵",
       "exercises": [
         {
@@ -83,6 +85,7 @@
     },
     {
       "title": "Move Normal Again",
+      "family": "recovery",
       "icon": "🧘",
       "exercises": [
         {
@@ -132,6 +135,7 @@
       {
         "icon": "🚶",
         "title": "Get Moving",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -148,6 +152,7 @@
       {
         "icon": "🦵",
         "title": "Open What Took the Hits",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -183,6 +188,7 @@
       {
         "icon": "🧘",
         "title": "Move Normal Again",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {

@@ -32,6 +32,7 @@
   "blocks": [
     {
       "title": "Release",
+      "family": "recovery",
       "icon": "🌀",
       "exercises": [
         {
@@ -88,6 +89,7 @@
     },
     {
       "title": "Down-Regulate",
+      "family": "recovery",
       "icon": "🧘",
       "exercises": [
         {
@@ -144,6 +146,7 @@
       {
         "icon": "🌀",
         "title": "Release",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -200,6 +203,7 @@
       {
         "icon": "🧘",
         "title": "Down-Regulate",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {

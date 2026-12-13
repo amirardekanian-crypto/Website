@@ -40,6 +40,7 @@
   "blocks": [
     {
       "title": "Raise",
+      "family": "warm-up",
       "icon": "🔥",
       "exercises": [
         {
@@ -55,6 +56,7 @@
     },
     {
       "title": "Open It",
+      "family": "recovery",
       "icon": "🧘",
       "exercises": [
         {
@@ -91,6 +93,7 @@
     },
     {
       "title": "Load the End Range",
+      "family": "recovery",
       "icon": "🦵",
       "exercises": [
         {
@@ -159,6 +162,7 @@
       {
         "icon": "🔥",
         "title": "Raise",
+        "family": "warm-up",
         "exercises": [
           {
             "rx": {
@@ -174,6 +178,7 @@
       {
         "icon": "🧘",
         "title": "Open It",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -210,6 +215,7 @@
       {
         "icon": "🦵",
         "title": "Load the End Range",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {

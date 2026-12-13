@@ -31,6 +31,7 @@
   "blocks": [
     {
       "title": "Wake It Up",
+      "family": "warm-up",
       "icon": "🚶",
       "exercises": [
         {
@@ -58,6 +59,7 @@
     },
     {
       "title": "Mobility Where It Is Needed",
+      "family": "recovery",
       "icon": "🧘",
       "exercises": [
         {
@@ -103,6 +105,7 @@
     },
     {
       "title": "Build the Brace",
+      "family": "core",
       "icon": "🧱",
       "rest": 30,
       "exercises": [
@@ -147,6 +150,7 @@
     },
     {
       "title": "Release",
+      "family": "recovery",
       "icon": "🌙",
       "exercises": [
         {
@@ -203,6 +207,7 @@
       {
         "icon": "🚶",
         "title": "Wake It Up",
+        "family": "warm-up",
         "exercises": [
           {
             "rx": {
@@ -230,6 +235,7 @@
       {
         "icon": "🧘",
         "title": "Mobility Where It Is Needed",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -276,6 +282,7 @@
         "icon": "🧱",
         "rest": 30,
         "title": "Build the Brace",
+        "family": "core",
         "exercises": [
           {
             "rx": {
@@ -319,6 +326,7 @@
       {
         "icon": "🌙",
         "title": "Release",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {

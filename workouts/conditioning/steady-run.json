@@ -32,6 +32,7 @@
   "blocks": [
     {
       "title": "Activation & Prep",
+      "family": "warm-up",
       "icon": "🔥",
       "exercises": [
         {
@@ -107,6 +108,7 @@
     },
     {
       "title": "Aerobic Base",
+      "family": "conditioning",
       "icon": "🫀",
       "exercises": [
         {
@@ -124,6 +126,7 @@
     },
     {
       "title": "Cool-Down",
+      "family": "cool-down",
       "icon": "🧘",
       "exercises": [
         {
@@ -173,6 +176,7 @@
       {
         "icon": "🔥",
         "title": "Activation & Prep",
+        "family": "warm-up",
         "exercises": [
           {
             "rx": {
@@ -248,6 +252,7 @@
       {
         "icon": "🫀",
         "title": "Aerobic Base",
+        "family": "conditioning",
         "exercises": [
           {
             "rx": {
@@ -265,6 +270,7 @@
       {
         "icon": "🧘",
         "title": "Cool-Down",
+        "family": "cool-down",
         "exercises": [
           {
             "rx": {

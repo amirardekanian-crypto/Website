@@ -12207,6 +12207,9 @@ const QM_ART = { iron: 'strength', build: 'muscle', voltage: 'power', spring: 's
   engine: 'engine', armour: 'armour' };
 const QM_PHASE = { bedrock: 'a foundation block', peak: 'a peaking block', reset: 'a recovery block' };
 const QM_PREP = /warm|mobility|activation|cool|prime|prep/i;   // same test as program.html isPrepBlockTitle()
+// A block whose data names its family (`block.family`, Amir 2026-12-13) is a warm-up only when it says warm-up or cool-down, whatever its title;
+// one with none is judged by its title, as before. program.html gives isPrepBlockTitle() the same answer from the families it noted (noteBlockFamilies()).
+function qmPrepBlock(b) { const f = b && typeof b.family === 'string' ? b.family.trim().toLowerCase() : ''; return ['warm-up', 'cool-down', 'primary', 'power', 'accessory', 'core', 'care', 'conditioning', 'recovery', 'tests'].indexOf(f) >= 0 ? (f === 'warm-up' || f === 'cool-down') : QM_PREP.test((b && b.title) || ''); }
 let _spineOpen = null;      // id of the entry whose editor is open
 let _spineFilter = null;    // 'draft' | 'approved'; null = Drafts while there are any, else Approved
 let _spineQ = '';           // the search box: matches across drafts and approved
@@ -12946,7 +12949,7 @@ function qualityDayC(day, lens) {
     qs.forEach((q, i) => { score[q] = (score[q] || 0) + sets * (i === 0 ? 1 : 0.5); });
   };
   (day.blocks || []).forEach(b => {
-    if (QM_PREP.test(b.title || '')) return;
+    if (qmPrepBlock(b)) return;
     (b.exercises || []).forEach(ex => {
       if (ex.type === 'circuit') {
         const rounds = roundCountC(Chips.rxOf(ex).rounds || ex.rounds);
@@ -12986,7 +12989,7 @@ function qualityCheckC(data, idx, byId) {
     qs.forEach((q, i) => { score[q] = (score[q] || 0) + sets * (i === 0 ? 1 : 0.5); });
   };
   ((data.workouts && data.workouts.days) || []).forEach(d => (d.blocks || []).forEach(b => {
-    if (QM_PREP.test(b.title || '')) return;
+    if (qmPrepBlock(b)) return;
     (b.exercises || []).forEach(ex => {
       if (ex.type === 'circuit') {
         // Digits out of rx.rounds or a legacy "×3 Rounds", like program.html's parseRoundCount() (2026-09-26).

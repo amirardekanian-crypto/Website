@@ -32,6 +32,7 @@
   "blocks": [
     {
       "title": "Warm the Arm",
+      "family": "warm-up",
       "icon": "🚶",
       "exercises": [
         {
@@ -86,6 +87,7 @@
     },
     {
       "title": "Take the Edge Off",
+      "family": "care",
       "icon": "🛡️",
       "exercises": [
         {
@@ -106,6 +108,7 @@
     },
     {
       "title": "Load It",
+      "family": "care",
       "icon": "💪",
       "exercises": [
         {
@@ -177,6 +180,7 @@
       {
         "icon": "🚶",
         "title": "Warm the Arm",
+        "family": "warm-up",
         "exercises": [
           {
             "rx": {
@@ -231,6 +235,7 @@
       {
         "icon": "🛡️",
         "title": "Take the Edge Off",
+        "family": "care",
         "exercises": [
           {
             "rx": {
@@ -251,6 +256,7 @@
       {
         "icon": "💪",
         "title": "Load It",
+        "family": "care",
         "exercises": [
           {
             "rx": {

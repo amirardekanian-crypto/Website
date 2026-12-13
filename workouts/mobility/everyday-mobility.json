@@ -32,6 +32,7 @@
   "blocks": [
     {
       "title": "Turn",
+      "family": "recovery",
       "icon": "🧘",
       "exercises": [
         {
@@ -58,6 +59,7 @@
     },
     {
       "title": "Hips",
+      "family": "recovery",
       "icon": "🦵",
       "exercises": [
         {
@@ -93,6 +95,7 @@
     },
     {
       "title": "Ground",
+      "family": "recovery",
       "icon": "🦶",
       "exercises": [
         {
@@ -141,6 +144,7 @@
       {
         "icon": "🧘",
         "title": "Turn",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -167,6 +171,7 @@
       {
         "icon": "🦵",
         "title": "Hips",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -202,6 +207,7 @@
       {
         "icon": "🦶",
         "title": "Ground",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {

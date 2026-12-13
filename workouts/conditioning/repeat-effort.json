@@ -44,6 +44,7 @@
   "blocks": [
     {
       "title": "Activation & Prep",
+      "family": "warm-up",
       "icon": "🔥",
       "exercises": [
         {
@@ -112,6 +113,7 @@
     },
     {
       "title": "Games & Changeovers",
+      "family": "conditioning",
       "icon": "🫀",
       "rest": 25,
       "exercises": [
@@ -171,6 +173,7 @@
     },
     {
       "title": "Cool-Down",
+      "family": "cool-down",
       "icon": "🧘",
       "exercises": [
         {
@@ -222,6 +225,7 @@
       {
         "icon": "🔥",
         "title": "Activation & Prep",
+        "family": "warm-up",
         "exercises": [
           {
             "rx": {
@@ -291,6 +295,7 @@
         "icon": "🫀",
         "rest": 25,
         "title": "Games & Changeovers",
+        "family": "conditioning",
         "exercises": [
           {
             "rx": {
@@ -349,6 +354,7 @@
       {
         "icon": "🧘",
         "title": "Cool-Down",
+        "family": "cool-down",
         "exercises": [
           {
             "rx": {

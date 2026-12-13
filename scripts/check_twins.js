@@ -520,6 +520,20 @@ run('Quality check (sets, prep blocks)', () => {
   TITLES.forEach(t => same('isPrepBlockTitle vs QM_PREP', t, A_QM.isPrepBlockTitle(t), D_QM.QM_PREP.test(t || '')));
 });
 
+/* ── 5a. a block that names its family (block.family, 2026-12-13) ──────────── */
+// The app notes each block's family against its title as the data loads (noteBlockFamilies()), and isPrepBlockTitle() answers from that note;
+// the dashboard reads the block itself (qmPrepBlock()). The same block must be a warm-up, or not, in both: a family wins over the title's words.
+const A_FAM = sandbox(null, ['var BLOCK_FAMILIES', 'var PREP_FAMILIES', 'var FAMILY_TITLES'].map(k => lineSrc(A_SRC, k + ' =', 'program.html')).concat(
+  fromA('familyOf', 'noteBlockFamilies', 'isPrepBlockTitle')), ['noteBlockFamilies', 'isPrepBlockTitle', 'FAMILY_TITLES']);
+const D_FAM = sandbox(null, [lineSrc(D_SRC, 'const QM_PREP =', 'coach.html')].concat(fromD('qmPrepBlock')), ['qmPrepBlock']);
+const FAM_BLOCKS = [{ title: 'Raise', family: 'warm-up' }, { title: 'Raise' }, { title: 'Mobility', family: 'recovery' }, { title: 'Mobility' },
+  { title: 'Cool-Down', family: 'cool-down' }, { title: 'Prime', family: 'power' }, { title: 'Core', family: 'core' }, { title: 'Activation & Prep', family: 'warm-up' },
+  { title: 'Get Moving', family: 'Warm-Up' }, { title: 'Activation & Prep', family: 'nonsense' }, { title: 'Load It', family: 'care' }, { title: 'Settle', family: 'recovery' }];
+run('a block that names its family (noteBlockFamilies + isPrepBlockTitle vs qmPrepBlock)', () => FAM_BLOCKS.forEach(b => {
+  A_FAM.FAMILY_TITLES.clear(); A_FAM.noteBlockFamilies([b]);
+  same('isPrepBlockTitle after noteBlockFamilies vs qmPrepBlock', b, A_FAM.isPrepBlockTitle(b.title), D_FAM.qmPrepBlock(b));
+}));
+
 /* ── 5b. one day card's quality chips: the 70% gate, the 12% cut, the phone's view (TWIN-9) ───────────── */
 // qualityMix() is the athlete's Home card. The dashboard's qualityDayC() must give the same chips for the same day, and qualityLensC()
 // must build what the phone is served: approved entries and approved qualities only (get_exercises() and get_qualities()). The days
@@ -529,7 +543,7 @@ const A_QMIX = sandbox('var SPINE = null, SPINE_BY_ID = {}, SPINE_IDX = [{}, {},
     fromA('normExName', 'exNameVariants', 'setSpine', 'spineFor', 'setQualities', 'qmSets', 'isPrepBlockTitle', 'parseRoundCount', 'qualityMix')), ['setSpine', 'setQualities', 'qualityMix']);
 const D_QMIX = sandbox('var Chips = { rxOf: function (ex) { return (ex && ex.rx) || {}; } };',
   [lineSrc(D_SRC, 'const EX_ABBREV_C =', 'coach.html'), lineSrc(D_SRC, 'const QM_PREP =', 'coach.html'), lineSrc(D_SRC, 'const QM_COVERAGE_C =', 'coach.html')].concat(
-    fromD('normExNameC', 'exNameVariantsC', 'spineIndexC', 'spineForC', 'spineLensC', 'qmSetsC', 'roundCountC', 'qualityLensC', 'qualityDayC')), ['qualityLensC', 'qualityDayC']);
+    fromD('normExNameC', 'exNameVariantsC', 'spineIndexC', 'spineForC', 'spineLensC', 'qmSetsC', 'qmPrepBlock', 'roundCountC', 'qualityLensC', 'qualityDayC')), ['qualityLensC', 'qualityDayC']);
 const QM_ENTRIES = [
   { id: 'a-squat', name: 'Alpha Squat', aliases: ['Alpha Sq'], status: 'approved', qualities: ['strength', 'muscle'] },
   { id: 'a-press', name: 'Beta Press', aliases: [], status: 'approved', qualities: ['strength'] },

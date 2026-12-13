@@ -52,6 +52,7 @@
   "blocks": [
     {
       "title": "Activation & Prep",
+      "family": "warm-up",
       "icon": "🔥",
       "exercises": [
         {
@@ -126,6 +127,7 @@
     },
     {
       "title": "Land It",
+      "family": "power",
       "icon": "🪂",
       "rest": 45,
       "exercises": [
@@ -154,6 +156,7 @@
     },
     {
       "title": "Rebound",
+      "family": "power",
       "icon": "⚡",
       "exercises": [
         {
@@ -185,6 +188,7 @@
     },
     {
       "title": "Springs",
+      "family": "power",
       "icon": "⚡",
       "rest": 45,
       "exercises": [
@@ -258,6 +262,7 @@
       {
         "icon": "🔥",
         "title": "Activation & Prep",
+        "family": "warm-up",
         "exercises": [
           {
             "rx": {
@@ -333,6 +338,7 @@
         "icon": "🪂",
         "rest": 45,
         "title": "Land It",
+        "family": "power",
         "exercises": [
           {
             "rx": {
@@ -360,6 +366,7 @@
       {
         "icon": "⚡",
         "title": "Rebound",
+        "family": "power",
         "exercises": [
           {
             "rx": {
@@ -392,6 +399,7 @@
         "icon": "⚡",
         "rest": 45,
         "title": "Springs",
+        "family": "power",
         "exercises": [
           {
             "rx": {

@@ -32,6 +32,7 @@
   "blocks": [
     {
       "title": "Feet and Lower Legs",
+      "family": "recovery",
       "icon": "🌀",
       "exercises": [
         {
@@ -59,6 +60,7 @@
     },
     {
       "title": "Where the Wide Balls Land",
+      "family": "recovery",
       "icon": "🌀",
       "exercises": [
         {
@@ -96,6 +98,7 @@
     },
     {
       "title": "The Serve Side",
+      "family": "recovery",
       "icon": "🌀",
       "exercises": [
         {
@@ -121,6 +124,7 @@
     },
     {
       "title": "Finish Here",
+      "family": "recovery",
       "icon": "🌙",
       "exercises": [
         {
@@ -169,6 +173,7 @@
       {
         "icon": "🌀",
         "title": "Feet and Lower Legs",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -196,6 +201,7 @@
       {
         "icon": "🌀",
         "title": "Where the Wide Balls Land",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -233,6 +239,7 @@
       {
         "icon": "🌀",
         "title": "The Serve Side",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -258,6 +265,7 @@
       {
         "icon": "🌙",
         "title": "Finish Here",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {

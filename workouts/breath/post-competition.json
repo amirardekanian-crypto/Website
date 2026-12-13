@@ -32,6 +32,7 @@
   "blocks": [
     {
       "title": "Bleed It Off",
+      "family": "recovery",
       "icon": "🚶",
       "exercises": [
         {
@@ -67,6 +68,7 @@
     },
     {
       "title": "Unload",
+      "family": "recovery",
       "icon": "🧘",
       "exercises": [
         {
@@ -91,6 +93,7 @@
     },
     {
       "title": "Breathe",
+      "family": "recovery",
       "icon": "💨",
       "exercises": [
         {
@@ -157,6 +160,7 @@
       {
         "icon": "🚶",
         "title": "Bleed It Off",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -192,6 +196,7 @@
       {
         "icon": "🧘",
         "title": "Unload",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -216,6 +221,7 @@
       {
         "icon": "💨",
         "title": "Breathe",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {

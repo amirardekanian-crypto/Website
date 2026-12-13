@@ -97,6 +97,11 @@ QUALITIES = ['strength', 'muscle', 'power', 'spring', 'speed', 'brakes', 'rotati
 ART_HEADLINE = {'iron': 'strength', 'build': 'muscle', 'voltage': 'power', 'spring': 'spring',
                 'brakes': 'brakes', 'engine': 'engine', 'armour': 'armour'}  # bedrock/peak/reset: none
 PREP = re.compile(r'warm|mobility|activation|cool|prime|prep', re.I)  # = isPrepBlockTitle()
+# block.family (SCHEMA.md, 2026-12-13): when a block names one, it decides; a block with none is judged by its title (PREP).
+FAMILIES = ('warm-up', 'cool-down', 'primary', 'power', 'accessory', 'core', 'care', 'conditioning', 'recovery', 'tests')
+def is_prep(b):
+    f = b.get('family').strip().lower() if isinstance(b.get('family'), str) else ''
+    return f in ('warm-up', 'cool-down') if f in FAMILIES else bool(PREP.search(b.get('title') or ''))
 QM_COVERAGE = 0.7
 WEEKDAYS = ['sat', 'sun', 'mon', 'tue', 'wed', 'thu', 'fri']
 MUSCLE_ALIAS = {'quad': 'quads', 'quadriceps': 'quads', 'hams': 'hamstrings', 'hamstring': 'hamstrings',
@@ -358,8 +363,10 @@ def check_course_fields(data):
             if 'minutes' in b:
                 if not (is_week_int(b['minutes']) and 1 <= b['minutes'] <= 60):
                     fail(f"{D} · {b.get('title')}: block minutes is {b['minutes']!r}: a whole number, 1 to 60 (the warm-up's clock in Guided)")
-                elif not PREP.search(b.get('title') or ''):
+                elif not is_prep(b):
                     warn(f"{D} · {b.get('title')}: minutes on a block that is not a warm-up: only a warm-up's clock reads it")
+            if 'family' in b and b['family'] not in FAMILIES:
+                fail(f"{D} · {b.get('title')}: family is {b['family']!r}: one of {', '.join(FAMILIES)}")
             for ex in b.get('exercises') or []:
                 if not isinstance(ex, dict): continue
                 circuit = ex.get('type') == 'circuit' or isinstance(ex.get('items'), list)
@@ -636,7 +643,7 @@ def check_structure(data, args, spine=None, names=None):
     for d, b, ex, it in exercises(data):
         o = it or ex
         where = f"Day {d.get('id')} · {b.get('title')} · {o.get('name')}"
-        prep = bool(PREP.search(b.get('title') or ''))
+        prep = is_prep(b)
         if not it and ex.get('type') not in ('standard', 'simple', 'circuit'):
             fail(f"{where}: type must be standard, simple or circuit (got {ex.get('type')!r})", 'CHP-5')
         if o.get('chips'): fail(f"{where}: carries chips[] (write rx, never chips)", 'CHP-5')
@@ -709,7 +716,7 @@ def check_structure(data, args, spine=None, names=None):
     for d in (data.get('workouts') or {}).get('days') or []:
         n = 0
         for b in d.get('blocks') or []:
-            if PREP.search(b.get('title') or ''): continue
+            if is_prep(b): continue
             for ex in b.get('exercises') or []:
                 n += len(ex.get('items') or []) if ex.get('type') == 'circuit' else 1
         if n >= 7: warn(f"Day {d.get('id')}: {n} working exercises, a grind (7 or more): check the day's load identity", 'SES-15', 'VOL-2')
@@ -761,7 +768,7 @@ def check_tests(data, args):
             fail(f"{where}: test {o.get('test')!r} is not true or \"<n>RM\" (1 to 10): the app ignores it, so the lift is not flagged and the nudge never comes", 'TST-5')
         flagged.append(where)
         rx = o.get('rx') or {}
-        if it or ex.get('type') != 'standard' or PREP.search(b.get('title') or '') or rx.get('time') or rx.get('distance'):
+        if it or ex.get('type') != 'standard' or is_prep(b) or rx.get('time') or rx.get('distance'):
             warn(f"{where}: a retest flag belongs on a grinding standard lift, never a circuit item, a warm-up, "
                  "or anything timed or measured in metres", 'TST-5')
     # A re-entry cycle (VOL-11, 2026-10-18) may carry a retest, but as a rep max of 8 or more: a bare flag is the 5RM default.
@@ -840,7 +847,7 @@ def check_prep_rest(data, args):
         lifting = any(re.search(r'\bprimary\b', b.get('title') or '', re.I) for b in blocks)
         prep_circuits = 0
         for b in blocks:
-            prep = bool(PREP.search(b.get('title') or ''))
+            prep = is_prep(b)
             if b.get('rest') not in (None, '', 0):
                 warn(f"{day} · {b.get('title')}: the block carries a rest ({b['rest']}), and every card carries its own; drop the block's", 'CHP-7')
             for ex in b.get('exercises') or []:
@@ -867,7 +874,7 @@ def check_prep_rest(data, args):
         if lifting and not prep_circuits:
             fail(f"{day}: a lifting day (it has a Primary block) with no prep circuit. Its prep is a machine raise plus one two-round circuit", 'SES-6')
         # A section's number copied onto its cards looks like this: every working card of the day rests the same.
-        rests = [own_rest(ex) for b in blocks if not PREP.search(b.get('title') or '')
+        rests = [own_rest(ex) for b in blocks if not is_prep(b)
                  for ex in b.get('exercises') or [] if ex.get('type') == 'standard' and own_rest(ex)]
         if len(rests) >= 4 and len(set(rests)) == 1:
             warn(f"{day}: all {len(rests)} working cards rest {int(rests[0])} s. Choose each rest for its exercise "
@@ -1521,7 +1528,7 @@ def compute_volume(data, spine):
         o, day = it or ex, str(d.get('id'))
         e = spine.get(o.get('exId') or '')
         if not e: continue  # no entry: the Spine gate already fails it (NAM-9)
-        prep = bool(PREP.search(b.get('title') or ''))
+        prep = is_prep(b)
         rx = o.get('rx') or {}
         v['load'].setdefault(day, 0.0); v['sets'].setdefault(day, 0.0)
         sets = round_count(ex) if it else (num(rx.get('sets')) or 1)
@@ -1654,7 +1661,7 @@ def check_week(data, args, per_day):
         d = days.get(did)
         if not d: return None
         lower = sum(v for k, v in (per_day.get(did) or {}).items() if k in LOWER)
-        sprints = sum(1 for b in d.get('blocks') or [] if not PREP.search(b.get('title') or '')
+        sprints = sum(1 for b in d.get('blocks') or [] if not is_prep(b)
                       for ex in b.get('exercises') or [] if metres((ex.get('rx') or {}).get('distance')) is not None)
         if lower >= 6: return 'legs'
         if sprints >= 3: return 'speed'
@@ -1695,7 +1702,7 @@ def check_block_promises(data, spine):
     for d in (data.get('workouts') or {}).get('days') or []:
         for b in d.get('blocks') or []:
             t = b.get('title') or ''
-            if PREP.search(t) or not JUMPY_TITLE.search(t): continue
+            if is_prep(b) or not JUMPY_TITLE.search(t): continue
             known = [(spine.get(o.get('exId') or '') or {}).get('impact') for ex in b.get('exercises') or []
                      for o in ([ex] + list(ex.get('items') or [])) if (o.get('exId') or '') in spine]
             if known and not any(x in ('plyometric', 'landing') for x in known):
@@ -1932,7 +1939,7 @@ def working(data):
     """(exercise-or-item, is_primary, is_item, parent) for every working exercise; prep skipped."""
     for d, b, ex, it in exercises(data):
         t = b.get('title') or ''
-        if PREP.search(t) or (not it and ex.get('type') == 'circuit'): continue
+        if is_prep(b) or (not it and ex.get('type') == 'circuit'): continue
         yield (it or ex), t.lower().startswith('primary'), bool(it), ex
 
 def rx_views(exs):
@@ -2054,7 +2061,7 @@ def mix(day, spine, drafts):
         covered += sets
         for i, q in enumerate(e['q']): score[q] = score.get(q, 0) + sets * (1 if i == 0 else 0.5)
     for b in day.get('blocks') or []:
-        if PREP.search(b.get('title') or ''): continue
+        if is_prep(b): continue
         for ex in b.get('exercises') or []:
             rx = ex.get('rx') or {}
             if ex.get('type') == 'circuit':

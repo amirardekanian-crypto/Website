@@ -48,6 +48,7 @@
   "blocks": [
     {
       "title": "Activation & Prep",
+      "family": "warm-up",
       "icon": "🔥",
       "exercises": [
         {
@@ -125,6 +126,7 @@
     },
     {
       "title": "Build the Brake",
+      "family": "power",
       "icon": "🛑",
       "exercises": [
         {
@@ -154,6 +156,7 @@
     },
     {
       "title": "Outside Foot",
+      "family": "power",
       "icon": "👟",
       "exercises": [
         {
@@ -173,6 +176,7 @@
     },
     {
       "title": "Plant and Go",
+      "family": "power",
       "icon": "🎾",
       "exercises": [
         {
@@ -245,6 +249,7 @@
       {
         "icon": "🔥",
         "title": "Activation & Prep",
+        "family": "warm-up",
         "exercises": [
           {
             "rx": {
@@ -322,6 +327,7 @@
       {
         "icon": "🛑",
         "title": "Build the Brake",
+        "family": "power",
         "exercises": [
           {
             "rx": {
@@ -351,6 +357,7 @@
       {
         "icon": "👟",
         "title": "Outside Foot",
+        "family": "power",
         "exercises": [
           {
             "rx": {
@@ -370,6 +377,7 @@
       {
         "icon": "🎾",
         "title": "Plant and Go",
+        "family": "power",
         "exercises": [
           {
             "rx": {

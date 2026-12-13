@@ -28,6 +28,7 @@
   "blocks": [
     {
       "title": "Keep Moving",
+      "family": "recovery",
       "icon": "🚶",
       "exercises": [
         {
@@ -44,6 +45,7 @@
     },
     {
       "title": "Stay Loose",
+      "family": "recovery",
       "icon": "👟",
       "exercises": [
         {
@@ -119,6 +121,7 @@
       {
         "icon": "🚶",
         "title": "Keep Moving",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -135,6 +138,7 @@
       {
         "icon": "👟",
         "title": "Stay Loose",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {

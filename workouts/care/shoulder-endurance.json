@@ -32,6 +32,7 @@
   "blocks": [
     {
       "title": "Warm It Through",
+      "family": "warm-up",
       "icon": "🚶",
       "exercises": [
         {
@@ -66,6 +67,7 @@
     },
     {
       "title": "Free the Upper Back",
+      "family": "recovery",
       "icon": "🧘",
       "exercises": [
         {
@@ -101,6 +103,7 @@
     },
     {
       "title": "Take the Edge Off",
+      "family": "care",
       "icon": "🛡️",
       "exercises": [
         {
@@ -121,6 +124,7 @@
     },
     {
       "title": "Load It",
+      "family": "care",
       "icon": "💪",
       "rest": 45,
       "exercises": [
@@ -189,6 +193,7 @@
       {
         "icon": "🚶",
         "title": "Warm It Through",
+        "family": "warm-up",
         "exercises": [
           {
             "rx": {
@@ -223,6 +228,7 @@
       {
         "icon": "🧘",
         "title": "Free the Upper Back",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -258,6 +264,7 @@
       {
         "icon": "🛡️",
         "title": "Take the Edge Off",
+        "family": "care",
         "exercises": [
           {
             "rx": {
@@ -279,6 +286,7 @@
         "icon": "💪",
         "rest": 45,
         "title": "Load It",
+        "family": "care",
         "exercises": [
           {
             "rx": {

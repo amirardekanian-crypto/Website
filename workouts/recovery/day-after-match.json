@@ -32,6 +32,7 @@
   "blocks": [
     {
       "title": "Easy Engine",
+      "family": "recovery",
       "icon": "🚶",
       "exercises": [
         {
@@ -45,6 +46,7 @@
     },
     {
       "title": "Hips and Legs",
+      "family": "recovery",
       "icon": "🦵",
       "exercises": [
         { "type": "simple", "name": "Leg Swings", "exId": "leg-swings", "rx": { "reps": 10, "side": true } },
@@ -54,6 +56,7 @@
     },
     {
       "title": "Back and Racket Arm",
+      "family": "recovery",
       "icon": "🧘",
       "exercises": [
         { "type": "simple", "name": "Cat-Cow", "exId": "cat-cow", "rx": { "reps": 8 } },
@@ -96,6 +99,7 @@
     "blocks": [
       {
         "title": "Easy Engine",
+        "family": "recovery",
         "icon": "🚶",
         "exercises": [
           {
@@ -109,6 +113,7 @@
       },
       {
         "title": "Hips and Legs",
+        "family": "recovery",
         "icon": "🦵",
         "exercises": [
           { "type": "simple", "name": "Leg Swings", "exId": "leg-swings", "rx": { "reps": 10, "side": true } },
@@ -118,6 +123,7 @@
       },
       {
         "title": "Back and Racket Arm",
+        "family": "recovery",
         "icon": "🧘",
         "exercises": [
           { "type": "simple", "name": "Cat-Cow", "exId": "cat-cow", "rx": { "reps": 8 } },

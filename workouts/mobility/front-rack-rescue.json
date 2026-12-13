@@ -24,6 +24,7 @@
   "blocks": [
     {
       "title": "Soften the Tissue",
+      "family": "recovery",
       "icon": "🌀",
       "exercises": [
         {
@@ -50,6 +51,7 @@
     },
     {
       "title": "Stretch & Open",
+      "family": "recovery",
       "icon": "🧘",
       "exercises": [
         {
@@ -106,6 +108,7 @@
     },
     {
       "title": "Own the Rack",
+      "family": "recovery",
       "icon": "🔥",
       "exercises": [
         {
@@ -148,6 +151,7 @@
       {
         "icon": "🌀",
         "title": "Soften the Tissue",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -174,6 +178,7 @@
       {
         "icon": "🧘",
         "title": "Stretch & Open",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {
@@ -230,6 +235,7 @@
       {
         "icon": "🔥",
         "title": "Own the Rack",
+        "family": "recovery",
         "exercises": [
           {
             "rx": {

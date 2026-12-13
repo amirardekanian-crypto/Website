@@ -10550,6 +10550,25 @@ const FA_KEEP_KEYS = new Set(['focusTag', 'name']);
 // (2026-12-07, the block-week walk: the course's "گرم کردن" counted as work, the day's chips read Armour · Strength · Movement in
 // place of Strength · Armour · Muscle, and every check keyed on the warm-up, logging included, missed it).
 const FA_PREP_TITLES = new Set();
+// A block's FAMILY, when its data names one (`block.family`, SCHEMA.md; Amir, 2026-12-13: "Yes, do it" to marking each block's family in the
+// data so the app stops guessing from titles; the Library's "Raise" was a warm-up the words missed). The title test stays THE test of a warm-up
+// (isPrepBlockTitle(): logging, counts and the checks are held to it), and this map feeds it: as a programme (adoptPlan()) or a Library workout
+// (openWorkout()) loads, each block's title, and its Farsi twin, is noted with its family. A title its data calls a warm-up or a cool-down is
+// prep; one it calls anything else is work, whatever its words say. A block's colour reads the family itself (blockKindOf()). One title given two
+// families takes the last one loaded. var, not const: isPrepBlockTitle() can run before this line (a const there is in its dead zone).
+var BLOCK_FAMILIES = ['warm-up', 'cool-down', 'primary', 'power', 'accessory', 'core', 'care', 'conditioning', 'recovery', 'tests'];
+var PREP_FAMILIES = ['warm-up', 'cool-down'];
+var FAMILY_KIND = { primary: 'str', power: 'pow', accessory: 'acc', core: 'core', care: 'care', conditioning: 'cond', recovery: 'rec', tests: 'test' };
+var FAMILY_TITLES = new Map();
+function familyOf(b) { const f = b && typeof b.family === 'string' ? b.family.trim().toLowerCase() : ''; return BLOCK_FAMILIES.indexOf(f) >= 0 ? f : ''; }
+function noteBlockFamilies(blocks) {
+  (blocks || []).forEach(b => { const f = familyOf(b); if (f) [b.title, b.title_fa].forEach(t => { if (typeof t === 'string' && t.trim()) FAMILY_TITLES.set(t.trim().toLowerCase(), f); }); });
+}
+function notePlanFamilies(d) {
+  if (!d) return;
+  ((d.workouts && d.workouts.days) || []).forEach(day => noteBlockFamilies(day && day.blocks));
+  (d.cycles || []).forEach(c => ((c && c.days) || []).forEach(day => noteBlockFamilies(day && day.blocks)));
+}
 function faTwins(d) {
   if (Array.isArray(d)) { d.forEach(faTwins); return d; }
   if (!d || typeof d !== 'object') return d;
@@ -11293,6 +11312,7 @@ setTimeout(() => bootStuck('nothing answered in ' + Math.round(BOOT_CEILING_MS /
   // cycle message, the teaser, the day's last words, the Coach tab's cards). On a Farsi phone each `_fa` takes its key's place
   // here, once, before anything is drawn, so every screen reads it with no change of its own; an English phone never looks.
   // After the plan copy and PLAN_OFFLINE.raw are taken above, so the phone's copy and the "plan updated" check stay the server's.
+  notePlanFamilies(DATA);   // block.family, while the titles are still English (faTwins() swaps in the Farsi; its twin is noted too)
   if (DATA && window.AAI18N && AAI18N.fa) { faTwins(DATA); loadNamesFa(); faKeepNames(); }
 
   // Two real causes, each with its own words (REL-01). It used to blame a link for both.
@@ -12986,6 +13006,7 @@ function weekNowOf(prog) {
 }
 // The one door: the loaded programme becomes DATA (this week's plan) and is kept whole as DATA_SRC.
 function adoptPlan(src) {
+  notePlanFamilies(src);   // block.family, before anything asks whether a block is a warm-up
   // The demo keeps its version on this phone (setMyVersion()): the demo's programme comes fresh from its file every time.
   if (window.IS_DEMO && !window.IS_COURSE_DEMO && src && Array.isArray(src.versions) && src.athlete) {
     try { const v = localStorage.getItem('aa_demo_version'); if (v && src.versions.indexOf(v) >= 0) src.athlete.version = v; } catch (e) {}
@@ -13495,6 +13516,8 @@ function dayKindOf(day) {
 function blockKindOf(block, day) {
   const title = (block && block.title) || '';
   if (isPrepBlockTitle(title)) return null;
+  const fam = familyOf(block);
+  if (fam) return FAMILY_KIND[fam] || null;   // the data names it (block.family): a warm-up or a cool-down has no colour of its own
   const t = title.toLowerCase(), base = day ? dayKindOf(day) : 'str';
   if (/^tests?\b|^testing\b/.test(t)) return 'test';
   if (/recover|mobility|stretch|flexib|regen|breath|cool/.test(t)) return 'rec';
@@ -14699,6 +14722,7 @@ function countTotalUnits(day) {
 // does NOT contain 'prime', so the main-lift block is unaffected.
 function isPrepBlockTitle(title) {
   const t = (title || '').toLowerCase();
+  if (typeof FAMILY_TITLES !== 'undefined' && FAMILY_TITLES.has(t.trim())) return PREP_FAMILIES.indexOf(FAMILY_TITLES.get(t.trim())) >= 0;   // its data names its family (noteBlockFamilies())
   if (typeof FA_PREP_TITLES !== 'undefined' && FA_PREP_TITLES.has(t.trim())) return true;   // a Farsi title standing in for an English warm-up (faTwins()); the guard lets a checker lift this function alone
   return t.includes('warm')  || t.includes('mobility') || t.includes('activation') ||
          t.includes('cool')  || t.includes('prime')    || t.includes('prep');
@@ -28918,6 +28942,7 @@ async function openWorkout(file) {
     return;
   }
 
+  noteBlockFamilies(wk.blocks); noteBlockFamilies(wk.fa && wk.fa.blocks);   // block.family decides its warm-up and its colour, not its title's words
   const id = wk.id || file;
   _wsCurrent = { id, file, wk, live: wsLive(), checkKey: 'wkout_' + id, slug: _wsSlug(wk, file), countsAs: wk.countsAs || '',
     // stage156: what Done records, besides "did it": the minutes (the workout's own length to start) and how hard, the Court Log's three words

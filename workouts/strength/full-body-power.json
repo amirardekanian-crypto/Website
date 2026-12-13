@@ -52,6 +52,7 @@
   "blocks": [
     {
       "title": "Activation & Prep",
+      "family": "warm-up",
       "icon": "🔥",
       "exercises": [
         {
@@ -112,6 +113,7 @@
     },
     {
       "title": "Power",
+      "family": "power",
       "icon": "⚡",
       "exercises": [
         {
@@ -130,6 +132,7 @@
     },
     {
       "title": "Primary",
+      "family": "primary",
       "icon": "🎯",
       "exercises": [
         {
@@ -161,6 +164,7 @@
     },
     {
       "title": "Accessory",
+      "family": "accessory",
       "icon": "💪",
       "exercises": [
         {
@@ -192,6 +196,7 @@
     },
     {
       "title": "Core",
+      "family": "core",
       "icon": "🧱",
       "exercises": [
         {
@@ -254,6 +259,7 @@
       {
         "icon": "🔥",
         "title": "Activation & Prep",
+        "family": "warm-up",
         "exercises": [
           {
             "rx": {
@@ -314,6 +320,7 @@
       {
         "icon": "⚡",
         "title": "Power",
+        "family": "power",
         "exercises": [
           {
             "rx": {
@@ -332,6 +339,7 @@
       {
         "icon": "🎯",
         "title": "Primary",
+        "family": "primary",
         "exercises": [
           {
             "rx": {
@@ -363,6 +371,7 @@
       {
         "icon": "💪",
         "title": "Accessory",
+        "family": "accessory",
         "exercises": [
           {
             "rx": {
@@ -394,6 +403,7 @@
       {
         "icon": "🧱",
         "title": "Core",
+        "family": "core",
         "exercises": [
           {
             "rx": {
