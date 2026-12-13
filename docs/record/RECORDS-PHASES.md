@@ -162,3 +162,22 @@ and the server come from `recordEvents()` / `career_derive()`. Where they part:
   has the same lift, day, unit, source (auto, test), kg, w, r, rpe and t, and the incoming has no exId and is not a deletion marker; nothing
   added, removed or restored; an untouched list is stored byte for byte. Rehearsals: rehearse_identity 27/27, rehearse_record_ids 32/32,
   rehearse_records 23/23 (career facts and XP identical for equivalent records).
+
+## Phase 2A — the shadow record engine (2026-12-13, built locally, not committed, not applied)
+
+`supabase/stage163_record_engine.sql`: `career_record_events(athlete)`, a read-only function (service_role only) over finished sessions
+(hidden ones out) with Personal Records benchmarks folded in by date. It writes nothing and changes no fact, XP, achievement, crew feed
+or notification. Rules as agreed with Amir and Codex: baseline; performance (not matched or surpassed in weight AND reps, and a step better
+than a comparable earlier result: 0.5 kg / 1 lb / 0.5 plates or one rep; assisted inverted; bodyweight by reps); strength (the estimate a
+rounding step above the best, never from a lower RPE alone, which is feedback); one counted record per exercise per session; cycle best
+(no reward); retest flagged from the career's retest_beaten. Identity: exId, or the exact stored name joined to one exId. Eligibility: the
+phone's recordsItself() patterns, Spine by career_norm(); warm-ups as the phone's isPrepBlockTitle(). Single pass over the non-dominated
+points: 400 sessions 1.3 s on PGlite (49 s before), linear. `scripts/career/rehearse_record_engine.mjs`: 33/33 (15 cases, three identical
+recalculations, no writes in 85 tables, rewards identical with and without the stage).
+- Codex's Phase 2A review, fixed (51/51): a blank weight is bodyweight only for an exercise whose Spine equipment holds no loaded word
+  (the phone's kgWanted(): KG_LOADED / KG_NOT) and that was never weighed; performance compares only against the frontier (results not
+  beaten in both weight and reps) and measures the step against the best comparable frontier point (100.1 after 100 is no record; a
+  surpassed lighter set cannot qualify a trade-off); isolation (impact none, primary quality not `armour`) earns performance records only.
+  Then, on Amir's approval: the step is measured from the last RECOGNISED comparable result (baseline, records, benchmarks), so
+  100 → 100.25 → 100.5 earns; bodyweight is judged on pre-session evidence, so a later weighted session never removes earlier
+  bodyweight records. Rehearsal 58/58 (40 athletes); 400 sessions 1.3 s on PGlite.
