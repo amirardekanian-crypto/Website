@@ -9251,7 +9251,7 @@ S['course-group'] = async (b) => {
 
 // ── Players' words (stage152, 2026-12-08): Needs you, Came in, the athlete's card, Leads → Words ─────────────────────────────────────
 S['words'] = async (b) => {
-  const r = { id: 'words', title: 'Players\' words: the Needs-you reason, Came in, the athlete card (Mark read), and Leads → Words (approve, shorten, not now, take down with a second tap, under 18)', checks: [] };
+  const r = { id: 'words', title: 'Players\' words: the Needs-you reason, Came in, the athlete card (Mark read), and Leads → Words (approve, shorten, not now, take down with a second tap, under 18, Only for you)', checks: [] };
   const { page, log } = await L.openCoach(b, { hash: 'today', seed: { words: true } });
   await L.settle(page, 600);
   const reasons = id => page.evaluate(i => (S.ath[i].reasons || []).filter(x => x.key === 'words').map(x => ({ tone: x.tone, text: x.text, weight: x.weight, sub: x.sub })), id);
@@ -9287,6 +9287,15 @@ S['words'] = async (b) => {
   check(r, 'the Farsi one says Farsi site', /FA → Farsi site/.test((await waiting.nth(1).innerText()).replace(/\s+/g, ' ')), '');
   const hintTxt = await page.locator('#wdHow').innerText();
   check(r, 'a How this works fold is there', /Two yeses/.test(await page.locator('#wdHow').evaluate(el => { el.open = true; return el.innerText; })) || /Two yeses/.test(hintTxt), hintTxt);
+  // Only for you (2026-12-13): Ben's private answer is listed too, read only, with Mark read
+  const priv = page.locator('#wdView .wd-card[data-state="none"]');
+  const pt = (await priv.count()) ? (await priv.first().innerText()).replace(/\s+/g, ' ') : '';
+  check(r, 'Only for you lists the private answer: who, the cycle, the score word, Only for you and the change line', (await priv.count()) === 1 && /Cycle 1/.test(pt) && /Okay/.test(pt) && /Only for you/.test(pt) && /Change:/.test(pt), pt);
+  check(r, 'a private answer has no Approve, Shorten or Not now, only Mark read and Their page', (await priv.locator('button', { hasText: /Approve|Shorten|Not now/ }).count()) === 0 && (await priv.locator('button', { hasText: 'Mark read' }).count()) === 1 && (await priv.locator('a', { hasText: 'Their page' }).count()) === 1, '');
+  const np = await L.nCalls(page);
+  await priv.locator('button', { hasText: 'Mark read' }).click(); await L.settle(page, 600);
+  const pr = (await L.callsSince(page, np)).filter(c => c.name === 'coach_words');
+  check(r, 'Mark read there is one coach_words read call, and the button goes', pr.length === 1 && pr[0].payload.p_action === 'read' && (await page.locator('#wdView .wd-card[data-state="none"] button', { hasText: 'Mark read' }).count()) === 0 && (await reasons('ben_test')).length === 0, pr.map(c => c.payload));
   // Shorten Eli, send for OK
   await waiting.nth(1).locator('button', { hasText: 'Shorten' }).click();
   await page.locator('#wdText').fill('خیلی خوب.');

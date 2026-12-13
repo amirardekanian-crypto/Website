@@ -28,6 +28,9 @@ On the site · Not on the site · Taken back). A line of the scores across cycle
 - **Waiting for their OK**: Amir's shorter version, read-only, with **Not now**.
 - **On the site**: the card and **Take down** (second tap).
 - **Not now**: **Approve for the site** again.
+- **Only for you** (2026-12-13, Amir: *"i want those words be in the words as well"*): every answer kept private (`none`) or taken back (`withdrawn`),
+  newest first: who, cycle, the score as a pill, *Change:* and *To a friend:*, **Mark read** while unread and **Their page**. Read only: no Approve or
+  Shorten, so nothing private can reach the site from here (the server refuses it anyway, `words:private`). The tab badge still counts only the quotes waiting.
 - A *How this works* fold in plain words.
 
 `coach_words()` answers without the photo, so `wordsAct()` merges its answer into the row in `S.words`. The harness scenario is `words` (`buildSeed({ words: true })`, the stub's `coach_words` and its `wordsYoung` knob). Errors in words: `words:state` → *It changed on their phone. Reload.*; `words:young` → *Under 18: it can't go on the site.*

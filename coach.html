@@ -142,7 +142,7 @@
   /* A pill that says something: one shape (999, 12, 600) in four tones, neutral (an outline), green, clay and plum. .chip, .ipill, .fl, .zpill, .tag and .hidetag are all it. */
   .chip, .ipill, .fl, .zpill, .tag, .hidetag { display: inline-block; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted);
                                                 font-size: 12px; font-weight: 600; line-height: 1.4; letter-spacing: 0; text-transform: none; white-space: nowrap; }
-  .chip.court, .ipill.en, .ipill.pct, .fl.good, .tag.done, .zpill.green { background: var(--court-100); border-color: transparent; color: var(--court); }
+  .chip.court, .ipill.en, .ipill.pct, .ipill.good, .fl.good, .tag.done, .zpill.green { background: var(--court-100); border-color: transparent; color: var(--court); }
   .chip.clay, .ipill.fa, .ipill.warn, .fl.warn, .zpill.reply, .tag.warn, .hidetag { background: var(--clay-100); border-color: transparent; color: var(--clay-ink); }
   .tag.partial, .ipill.gap { background: var(--ochre-100); border-color: transparent; color: var(--ochre); }
   .fl.under { background: var(--rpe-under-100); border-color: transparent; color: var(--ink); }
@@ -2139,6 +2139,8 @@
   .wd-by img { width: 48px; height: 48px; border-radius: 999px; object-fit: cover; flex: none; border: 1px solid var(--line); }
   .wd-by b { display: block; font-size: 14px; font-weight: 600; }
   .wd-by span { display: block; font-size: 12px; color: var(--muted); }
+  .wd-q { margin: 8px 0 0; font-size: 14px; line-height: 1.5; max-width: 72ch; overflow-wrap: anywhere; }
+  .wd-l { font-size: 12px; font-weight: 600; color: var(--muted); }
   .wd-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
   .wd-acts .btn.danger.armed { background: var(--clay-fill); border-color: var(--clay-fill); color: #fff; }
   .wd-edit { margin-top: 16px; display: grid; gap: 8px; max-width: 72ch; }
@@ -13740,8 +13742,22 @@ function wordsCardHtml(w) {
       <div class="wd-acts"><button class="btn quiet" onclick="wordsAct(${id}, 'decline', this)">Not now</button></div></div>`;
   if (w.site_state === 'live') return `<div class="wd-card" data-wid="${esc(w.id)}" data-state="live">${head}${wordsSiteCardHtml(w, w.site_text || '', w.site_role)}
       <div class="wd-acts"><button class="btn danger" onclick="wordsTakeDown(${id}, this)">Take down</button></div></div>`;
+  if (w.site_state === 'none' || w.site_state === 'withdrawn') return wordsPrivateCardHtml(w);
   return `<div class="wd-card" data-wid="${esc(w.id)}" data-state="declined">${head}${wordsSiteCardHtml(w, w.friend_text || '', w.role_line)}
     <div class="wd-acts"><button class="btn" onclick="wordsAct(${id}, 'approve', this)">Approve for the site</button></div></div>`;
+}
+// Only for you (Amir, 2026-12-13: "i want those words be in the words as well"): an answer the player kept private, or took back, is read here too.
+// Read only: no Approve, no Shorten, nothing that could put it on the site; the server refuses those anyway (words:private). Mark read while unread.
+function wordsPrivateCardHtml(w) {
+  const tone = Number(w.score) <= 2 ? 'warn' : Number(w.score) >= 4 ? 'good' : '';
+  return `<div class="wd-card" data-wid="${esc(w.id)}" data-state="${esc(w.site_state)}">
+    <div class="wd-head"><span class="wd-name"><bdi>${esc(nameOf(w.athlete_id))}</bdi></span><span class="wd-cy">Cycle ${Number(w.cycle_index) + 1}${w.cycle_name ? ` · <bdi translate="no">${esc(w.cycle_name)}</bdi>` : ''}</span>
+      <span class="ipill${tone ? ' ' + tone : ''}">${esc(wordsScoreWord(w.score))}</span><span class="ipill">${esc(WORDS_STATE[w.site_state] || '')}</span></div>
+    ${w.change_text ? `<p class="wd-q"><span class="wd-l">Change:</span> <span dir="auto">${esc(w.change_text)}</span></p>` : ''}
+    ${w.friend_text ? `<p class="wd-q"><span class="wd-l">To a friend:</span> <span dir="auto">${esc(w.friend_text)}</span></p>` : ''}
+    ${!w.change_text && !w.friend_text ? '<p class="wd-q wd-l">Only the score.</p>' : ''}
+    <div class="wd-acts">${w.coach_read_at == null ? `<button class="btn" onclick="wordsMarkRead(${jsq(w.id)}, this)">Mark read</button>` : ''}
+      <a class="btn quiet" href="#a/${encodeURIComponent(w.athlete_id)}/work">Their page</a></div></div>`;
 }
 function wordsViewHtml() {
   const by = st => wordsNewest((S.words || []).filter(w => w.site_state === st));
@@ -13758,13 +13774,17 @@ function wordsViewHtml() {
     '<b>Under 18 never shows.</b> The server refuses it even if you press Approve.',
     '<b>Two languages.</b> The English site shows words written in English, the Farsi site words written in Farsi.',
   ]);
+  const priv = wordsNewest((S.words || []).filter(w => w.site_state === 'none' || w.site_state === 'withdrawn'));
+  const secPrivate = `<section class="panel"><div class="phead"><span class="t hd">Only for you</span><span class="r">${priv.length}</span></div>
+      ${priv.length ? priv.map(wordsCardHtml).join('') : '<p class="empty">No private answers yet.</p>'}</section>`;
   const lw = LOAD_ERR.words ? `<p class="empty t-clay">The words did not load: ${esc(LOAD_ERR.words)}</p>` : '';
   return `<div id="wdView" class="in-view solo">
-    <section class="panel"><p class="wd-hint">What players wrote after a cycle. Approve what you want on the site.</p>${lw}${how}</section>
+    <section class="panel"><p class="wd-hint">Every answer after a cycle. Approve what you want on the site.</p>${lw}${how}</section>
     ${sec('Waiting for you', 'waiting', 'Nothing is waiting for you.')}
     ${sec('Waiting for their OK', 'needs_ok', 'Nothing is waiting for a player.')}
     ${sec('On the site', 'live', 'Nothing of theirs is on the site yet.')}
     ${sec('Not now', 'declined', 'Nothing here.')}
+    ${secPrivate}
   </div>`;
 }
 // Draw again wherever the words show: the Leads tab, and the card on the athlete's page (after the rows or the reasons changed).
