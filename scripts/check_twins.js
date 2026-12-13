@@ -1407,6 +1407,688 @@ run("Players' words: WORDS_SCORE / WORDS_SCORE", () => {
   expect('there are five of them (score 1 to 5)', null, a.length, 5);
 });
 
+/* ── 16. Personal records: the count (records Phase 0, 2026-12-13; docs/progress-records-brief.md) ───────────────────────────────────────── */
+// The career counts and pays a personal_best fact (career_derive(), supabase/schema_snapshot.sql, the Personal Records CTE); a phone with no career
+// profile (offline, before it arrives) counts the same thing itself: program.html recordEvents() / recordCount(). Both are held to this one table:
+//   · here, recordEvents() is run on each case's stored list and must give the records named in `want` (lift as stored | day [| lb or plates]);
+//   · scripts/career/rehearse.mjs (section 12) reads this same table (between the two RECORD_CASES markers, as JSON), saves each list through
+//     save_progress() as a made-up athlete and holds career_derive()'s personal_best refs to the same answers, on PGlite.
+// The cases are the brief's (a first estimate, a max typed in then two automatic ones, mixed units, deletion, several on one day) and the edges
+// of the SQL (the newest write per day, ties, text numbers, bad dates, truthy flags, the name as stored). Change both copies together, or neither.
+// RECORD_CASES:begin
+const RECORD_CASES = [
+ {
+  "name": "a first automatic estimate is a baseline, never a record (the real account: Machine Shoulder Press 55 kg, and an assisted lift's deletion marker)",
+  "recs": [
+   {
+    "lift": "Machine Shoulder Press",
+    "kg": 55,
+    "d": "2026-10-25",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Machine Assisted Pull-Up",
+    "d": "2026-10-25",
+    "del": true,
+    "t": 1796691809352
+   }
+  ],
+  "want": []
+ },
+ {
+  "name": "a max typed in (100), then two automatic ones that beat it (105, 110) in separate sessions: two records",
+  "recs": [
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 100,
+    "d": "2026-10-01",
+    "t": 5
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 105,
+    "d": "2026-10-08",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 110,
+    "d": "2026-10-15",
+    "t": 0,
+    "auto": true
+   }
+  ],
+  "want": [
+   "Barbell Back Squat|2026-10-08",
+   "Barbell Back Squat|2026-10-15"
+  ]
+ },
+ {
+  "name": "a max typed in or tested is a benchmark, never a record itself, even when it beats",
+  "recs": [
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 100,
+    "d": "2026-10-01",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 120,
+    "d": "2026-10-08",
+    "t": 9
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 125,
+    "d": "2026-10-15",
+    "t": 9,
+    "test": true
+   }
+  ],
+  "want": []
+ },
+ {
+  "name": "a test sets the bar: the automatic number after it counts",
+  "recs": [
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 100,
+    "d": "2026-10-01",
+    "t": 5,
+    "test": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 102.5,
+    "d": "2026-10-20",
+    "t": 0,
+    "auto": true
+   }
+  ],
+  "want": [
+   "Barbell Back Squat|2026-10-20"
+  ]
+ },
+ {
+  "name": "mixed units: each measure is its own series; the first number in pounds beats nothing, a later one does",
+  "recs": [
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 100,
+    "d": "2026-10-01",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 225,
+    "d": "2026-10-05",
+    "t": 0,
+    "auto": true,
+    "u": "lb"
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 235,
+    "d": "2026-10-12",
+    "t": 0,
+    "auto": true,
+    "u": "lb"
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 105,
+    "d": "2026-10-19",
+    "t": 0,
+    "auto": true
+   }
+  ],
+  "want": [
+   "Barbell Back Squat|2026-10-12|lb",
+   "Barbell Back Squat|2026-10-19"
+  ]
+ },
+ {
+  "name": "mixed units on one day: a kg and an lb record the same day are two records",
+  "recs": [
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 100,
+    "d": "2026-10-01",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 225,
+    "d": "2026-10-01",
+    "t": 0,
+    "auto": true,
+    "u": "lb"
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 105,
+    "d": "2026-10-08",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 235,
+    "d": "2026-10-08",
+    "t": 0,
+    "auto": true,
+    "u": "lb"
+   }
+  ],
+  "want": [
+   "Barbell Back Squat|2026-10-08",
+   "Barbell Back Squat|2026-10-08|lb"
+  ]
+ },
+ {
+  "name": "plates are a measure too; an unknown unit word reads as kilograms",
+  "recs": [
+   {
+    "lift": "Machine Leg Press",
+    "kg": 8,
+    "d": "2026-10-01",
+    "t": 0,
+    "auto": true,
+    "u": "plates"
+   },
+   {
+    "lift": "Machine Leg Press",
+    "kg": 9,
+    "d": "2026-10-08",
+    "t": 0,
+    "auto": true,
+    "u": "plates"
+   },
+   {
+    "lift": "Machine Leg Press",
+    "kg": 150,
+    "d": "2026-10-02",
+    "t": 0,
+    "auto": true,
+    "u": "kgs"
+   },
+   {
+    "lift": "Machine Leg Press",
+    "kg": 160,
+    "d": "2026-10-09",
+    "t": 0,
+    "auto": true
+   }
+  ],
+  "want": [
+   "Machine Leg Press|2026-10-08|plates",
+   "Machine Leg Press|2026-10-09"
+  ]
+ },
+ {
+  "name": "a deleted record (its marker newer than it) is gone, and sets no bar",
+  "recs": [
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 100,
+    "d": "2026-10-01",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 105,
+    "d": "2026-10-08",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "d": "2026-10-08",
+    "del": true,
+    "t": 9
+   }
+  ],
+  "want": []
+ },
+ {
+  "name": "a deleted baseline: the next number becomes the first and is no record; the one after is",
+  "recs": [
+   {
+    "lift": "Barbell Back Squat",
+    "d": "2026-10-01",
+    "del": true,
+    "t": 9
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 100,
+    "d": "2026-10-01",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 105,
+    "d": "2026-10-08",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 110,
+    "d": "2026-10-15",
+    "t": 0,
+    "auto": true
+   }
+  ],
+  "want": [
+   "Barbell Back Squat|2026-10-15"
+  ]
+ },
+ {
+  "name": "a deletion marker in pounds leaves the kilogram record of that day alone",
+  "recs": [
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 100,
+    "d": "2026-10-01",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 105,
+    "d": "2026-10-08",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "d": "2026-10-08",
+    "del": true,
+    "t": 9,
+    "u": "lb"
+   }
+  ],
+  "want": [
+   "Barbell Back Squat|2026-10-08"
+  ]
+ },
+ {
+  "name": "a marker older than the entry it shares the day with loses: the entry stands",
+  "recs": [
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 100,
+    "d": "2026-10-01",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 105,
+    "d": "2026-10-08",
+    "t": 20,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "d": "2026-10-08",
+    "del": true,
+    "t": 9
+   }
+  ],
+  "want": [
+   "Barbell Back Squat|2026-10-08"
+  ]
+ },
+ {
+  "name": "same day, same lift: the newest write speaks for the day (a max typed in over the automatic one: no record)",
+  "recs": [
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 100,
+    "d": "2026-10-01",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 105,
+    "d": "2026-10-08",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 107.5,
+    "d": "2026-10-08",
+    "t": 9
+   }
+  ],
+  "want": []
+ },
+ {
+  "name": "same day, a tie on the write time: the first in the list speaks",
+  "recs": [
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 100,
+    "d": "2026-10-01",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 105,
+    "d": "2026-10-08",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 107.5,
+    "d": "2026-10-08",
+    "t": 0
+   }
+  ],
+  "want": [
+   "Barbell Back Squat|2026-10-08"
+  ]
+ },
+ {
+  "name": "same day, two lifts: two records",
+  "recs": [
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 100,
+    "d": "2026-10-01",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Bench Press",
+    "kg": 70,
+    "d": "2026-10-01",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 105,
+    "d": "2026-10-08",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Bench Press",
+    "kg": 72.5,
+    "d": "2026-10-08",
+    "t": 0,
+    "auto": true
+   }
+  ],
+  "want": [
+   "Barbell Bench Press|2026-10-08",
+   "Barbell Back Squat|2026-10-08"
+  ]
+ },
+ {
+  "name": "the server takes the stored list on trust: an automatic number lower than the last still counts when an earlier day exists (the phone never writes one)",
+  "recs": [
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 110,
+    "d": "2026-10-01",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 100,
+    "d": "2026-10-08",
+    "t": 0,
+    "auto": true
+   }
+  ],
+  "want": [
+   "Barbell Back Squat|2026-10-08"
+  ]
+ },
+ {
+  "name": "a number of 0, none, or a word is no entry and no bar; a number as text counts",
+  "recs": [
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 0,
+    "d": "2026-10-01",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": null,
+    "d": "2026-10-02",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": "100kg",
+    "d": "2026-10-03",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": "100",
+    "d": "2026-10-04",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": " 105 ",
+    "d": "2026-10-05",
+    "t": 0,
+    "auto": true
+   }
+  ],
+  "want": [
+   "Barbell Back Squat|2026-10-05"
+  ]
+ },
+ {
+  "name": "a bad date is no entry; a date with a time reads as its day",
+  "recs": [
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 100,
+    "d": "2026-02-30",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 100,
+    "d": "2026-10-01T08:00:00Z",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 105,
+    "d": "2026-10-02",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 110,
+    "d": "yesterday",
+    "t": 0,
+    "auto": true
+   }
+  ],
+  "want": [
+   "Barbell Back Squat|2026-10-02"
+  ]
+ },
+ {
+  "name": "auto must be truthy: 1 or \"yes\" count, false, 0 or \"\" do not",
+  "recs": [
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 100,
+    "d": "2026-10-01",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 105,
+    "d": "2026-10-02",
+    "t": 0,
+    "auto": 1
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 110,
+    "d": "2026-10-03",
+    "t": 0,
+    "auto": "yes"
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 115,
+    "d": "2026-10-04",
+    "t": 0,
+    "auto": false
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 120,
+    "d": "2026-10-05",
+    "t": 0,
+    "auto": 0
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 125,
+    "d": "2026-10-06",
+    "t": 0,
+    "auto": ""
+   }
+  ],
+  "want": [
+   "Barbell Back Squat|2026-10-02",
+   "Barbell Back Squat|2026-10-03"
+  ]
+ },
+ {
+  "name": "the name AS STORED: a rename between cycles starts a new series on the server (records Phase 1 decides identity); case counts too",
+  "recs": [
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 100,
+    "d": "2026-10-01",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Back Squat",
+    "kg": 105,
+    "d": "2026-10-08",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "barbell back squat",
+    "kg": 110,
+    "d": "2026-10-15",
+    "t": 0,
+    "auto": true
+   }
+  ],
+  "want": []
+ },
+ {
+  "name": "an assisted lift's automatic entries count until a phone turns them into markers (the server reads no name; the phone stops filing them)",
+  "recs": [
+   {
+    "lift": "Machine Assisted Pull-Up",
+    "kg": 60,
+    "d": "2026-10-01",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Machine Assisted Pull-Up",
+    "kg": 65,
+    "d": "2026-10-08",
+    "t": 0,
+    "auto": true
+   }
+  ],
+  "want": [
+   "Machine Assisted Pull-Up|2026-10-08"
+  ]
+ },
+ {
+  "name": "an entry with no lift or no day, or not an object, is skipped",
+  "recs": [
+   {
+    "lift": "",
+    "kg": 100,
+    "d": "2026-10-01",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 100,
+    "d": "",
+    "t": 0,
+    "auto": true
+   },
+   "x",
+   null,
+   [
+    1
+   ],
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 100,
+    "d": "2026-10-01",
+    "t": 0,
+    "auto": true
+   },
+   {
+    "lift": "Barbell Back Squat",
+    "kg": 105,
+    "d": "2026-10-08",
+    "t": 0,
+    "auto": true
+   }
+  ],
+  "want": [
+   "Barbell Back Squat|2026-10-08"
+  ]
+ }
+];
+// RECORD_CASES:end
+const A_REC = sandbox('', fromA('recTruthy', 'recDay', 'recNum', 'recordEvents'), ['recordEvents']);
+run('Personal records, the count: recordEvents / career_derive() personal_best (RECORD_CASES)', () => {
+  RECORD_CASES.forEach(c => expect('records: ' + c.name, c.recs, A_REC.recordEvents(JSON.parse(JSON.stringify(c.recs))).map(e => e.lift + '|' + e.d + (e.u ? '|' + e.u : '')).sort(), c.want.slice().sort()));
+});
+
 /* ── report ───────────────────────────────────────────────────────────────── */
 if (failures.length || chipsFailures.length) {
   console.error('\ncheck_twins: ' + (failures.length + chipsFailures.length) + ' problem' + (failures.length + chipsFailures.length === 1 ? '' : 's') + ' (of ' + checks + ' checks):\n');

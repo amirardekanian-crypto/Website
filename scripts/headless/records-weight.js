@@ -105,13 +105,13 @@ const CARD = `(() => {
     const { ctx, p } = await H.openProgram(browser, { seed: NUM });
     await p.evaluate("goTo('ceiling')"); await settle(p);
     const c = await p.evaluate(CARD);
-    t.check('Records (the tool pages): the card on Results opened, its h1 "Personal records" with "2 lifts", the strength kind; the old cover (eyebrow, title, scoreboard, line) is not shown, one h1 is',
-      !!c && c.on && c.title === 'Personal records' && c.sum === '2 lifts' && c.kind === 'hk-str' && c.oldCover.length === 0 && c.visH1 === 1 && c.cardBg === 'rgb(255, 255, 255)', JSON.stringify(c));
+    t.check('Records (the tool pages): the card on Results opened, its h1 "Personal records" with "2 lifts tracked", the strength kind; the old cover (eyebrow, title, scoreboard, line) is not shown, one h1 is',
+      !!c && c.on && c.title === 'Personal records' && c.sum === '2 lifts tracked' && c.kind === 'hk-str' && c.oldCover.length === 0 && c.visH1 === 1 && c.cardBg === 'rgb(255, 255, 255)', JSON.stringify(c));
     t.check('Records: the best lift is the big medal and a button (104 kg, Your best lift, Barbell Back Squat), the ratio a pill "1.30 × your body weight", then its one line',
       c.heroTag === 'BUTTON' && c.heroName === 'Barbell Back Squat' && c.pill === '1.30 × your body weight' && /^104 ?kg/.test(c.hero) && /Your best lift/.test(c.hero) && /On court, strong for your size beats raw kilos\.$/.test(c.hero), c.hero);
-    t.check('Records: the wall is one medal per lift, newest first, each a button to its lift: 104 kg +12 kg New (a best 2 days ago), 40 kg First estimate',
-      JSON.stringify(c.wall.map(m => [m.n, m.u, m.name, m.g, m.isNew, m.tag, m.click])) === JSON.stringify([['104', 'kg', 'Barbell Back Squat', '+12 kg', true, 'BUTTON', 'renderCeilingLiftAt(0)'], ['40', 'kg', 'Dumbbell Bulgarian Split Squat', 'First estimate', false, 'BUTTON', 'renderCeilingLiftAt(1)']]), JSON.stringify(c.wall));
-    t.check('Records: the caption under the wall carries the old intro\'s words', c.cap === 'Each medal is the most you could lift once, worked out from your sets or a test. You never have to test it.', c.cap);
+    t.check('Records: the wall is one medal per lift, newest first, each a button to its lift: 104 kg +12 kg (typed in 2 days ago: a benchmark, so not New), 40 kg Baseline',
+      JSON.stringify(c.wall.map(m => [m.n, m.u, m.name, m.g, m.isNew, m.tag, m.click])) === JSON.stringify([['104', 'kg', 'Barbell Back Squat', '+12 kg', false, 'BUTTON', 'renderCeilingLiftAt(0)'], ['40', 'kg', 'Dumbbell Bulgarian Split Squat', 'Baseline', false, 'BUTTON', 'renderCeilingLiftAt(1)']]), JSON.stringify(c.wall));
+    t.check('Records: the caption under the wall carries the old intro\'s words', c.cap === 'Each medal is the most you could lift once, worked out from your sets, a strength test or a result you entered yourself.', c.cap);
     const look = await p.evaluate(() => {
       const pic = document.querySelector('#ceil-body > .tp-pic'), img = pic && pic.querySelector('img'), back = document.querySelector('#screen-ceiling .nav-back'), br = back.getBoundingClientRect(), pr = pic && pic.getBoundingClientRect();
       return { first: document.querySelector('#ceil-body').firstElementChild === pic, src: img && img.getAttribute('src'), ratio: pr && Math.round(pr.width / pr.height * 10) / 10, full: pr && Math.round(pr.width) === innerWidth, top: pr && Math.round(pr.top), text: pic ? pic.textContent.trim() : null,
@@ -129,7 +129,7 @@ const CARD = `(() => {
       look: [c.backgroundColor, c.borderTopWidth, c.borderTopLeftRadius, c.minHeight, c.display].join('|'), icon: !!d.querySelector('.hrow-ic svg'), arrow: d.querySelector('.hrow-a').textContent }; });
     // Named after the form it opens, with the prompt on the QUIET line (Amir, 2026-10-19). It was "Tested a lift?" over a louder
     // "+ Log a max" — a question titling the action — because the prose sat in the figure's slot (.hrow-v, 18 px bold), not .hrow-q.
-    t.check('the hand-entry door: "Log a max" over the quiet prompt, never in the figure\'s slot, an icon and a ›, white, a 1 px edge, 20 px corners (UI-P3-3), 64 px', !!door && door.label === 'Log a max' && door.line === 'Tested one in the gym? Add it here.' && door.quiet && door.onclick === 'openCeilingAdd()' && door.icon && door.arrow === '›'
+    t.check('the hand-entry door: "Log a max" over the quiet prompt, never in the figure\'s slot, an icon and a ›, white, a 1 px edge, 20 px corners (UI-P3-3), 64 px', !!door && door.label === 'Log a max' && door.line === 'Trained without the app, or did a strength test? Add your result here.' && door.quiet && door.onclick === 'openCeilingAdd()' && door.icon && door.arrow === '›'
       && /^rgb\(255, 255, 255\)\|\dpx\|20px\|64px\|flex$/.test(door.look), JSON.stringify(door));
     const doorLook = await p.evaluate(() => { const h = document.querySelector('#ceil-body .hrow'), c = getComputedStyle(h); return [c.backgroundColor, c.borderTopLeftRadius].join('|'); });
     await p.evaluate("goTo('plan')"); await settle(p);
@@ -343,8 +343,8 @@ const CARD = `(() => {
     t.check('Records → a lift with sessions opens its History, led by "Your strength: estimated max" and the record (104 kg), with Open in Personal Records', hs.open && hs.k === 'Your strength: estimated max' && hs.big === '104 kg' && hs.rec, JSON.stringify(hs));
     await p.click('#hs-rec'); await settle(p);
     const c = await p.evaluate(CARD);
-    t.check('Lift page (the tool pages): the medal opened, the lift\'s name is the h1, "3 estimates", the big medal 104 kg, "+12 kg since your first", where it came from',
-      !!c && c.on && c.title === 'Barbell Back Squat' && c.sum === '3 estimates' && c.oldCover.length === 0 && c.since === '+12 kg since your first' && /^Logged on \d+ [A-Z][a-z]{2}$/.test(c.sub || ''), JSON.stringify(c));
+    t.check('Lift page (the tool pages): the medal opened, the lift\'s name is the h1, "3 estimates", the big medal 104 kg, "+12 kg since your baseline", where it came from (Entered by you)',
+      !!c && c.on && c.title === 'Barbell Back Squat' && c.sum === '3 estimates' && c.oldCover.length === 0 && c.since === '+12 kg since your baseline' && /^Entered by you on \d+ [A-Z][a-z]{2}$/.test(c.sub || ''), JSON.stringify(c));
     const ch = await p.evaluate(() => {
       const svg = document.querySelector('#ceil-body .tp-w .ceil-chart'), comp = e => getComputedStyle(e), probe = document.createElement('i');
       probe.style.color = 'var(--k-str-t)'; svg.closest('.tp').appendChild(probe); const kt = comp(probe).color; probe.remove();
@@ -356,10 +356,10 @@ const CARD = `(() => {
     t.check('Lift page chart: in the card\'s window, the line and the fill under it in the strength colour, a dot per estimate, the newest ringed, no axes, the first and last day under it',
       ch.poly === 1 && ch.area === 1 && ch.polyStroke === ch.kt && ch.polyFill === 'none' && ch.dots.length === 3 && ch.dots.slice(0, 2).every(d => d === ch.kt) && ch.now.length === 1 && ch.now[0][0] === 'rgb(255, 255, 255)' && ch.now[0][1] === ch.kt && ch.axes === 0 && ch.dates.length === 2, JSON.stringify(ch));
     t.check('Lift page chart: no clay anywhere on it (clay is "look here")', !ch.all.some(([f, s]) => CLAYS.includes(f) || CLAYS.includes(s)), JSON.stringify(ch.all));
-    const rows = await p.evaluate(() => [...document.querySelectorAll('#ceil-body .ceil-row')].map(r => ({ s: r.querySelector('.ceil-row-s').textContent.replace(/\u00a0/g, ' '), kg: r.querySelector('b').textContent, x: r.querySelector('.wt-del').getAttribute('aria-label'),
+    const rows = await p.evaluate(() => [...document.querySelectorAll('#ceil-body .ceil-row')].map(r => ({ s: [...r.querySelectorAll('.ceil-row-set > span')].map(x => x.textContent.replace(/\u00a0/g, ' ')).join(' · '), k: [...r.querySelectorAll('.ceil-row-k > *')].map(e => e.textContent.trim()).join(' · '), kind: (r.querySelector('.ceil-kind') || {}).className || '', kg: r.querySelector('b').textContent, x: r.querySelector('.wt-del').getAttribute('aria-label'),
       h: Math.round(r.getBoundingClientRect().height), xs: [Math.round(r.querySelector('.wt-del').getBoundingClientRect().width), Math.round(r.querySelector('.wt-del').getBoundingClientRect().height)], border: getComputedStyle(r).borderTopWidth, bg: getComputedStyle(r).backgroundColor })));
     const fmt = iso => { const d = new Date(iso + 'T00:00:00'); return d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]; };
-    t.check('Lift page: every entry is a paper row, newest first: "5 Oct · 70 kg × 5 @ effort 8 · from your sets · Good estimate" and its number', rows.length === 3 && rows[0].s === `${fmt(SQUAT[2].d)} · 85 kg × 6 @ effort 7` && rows[1].s === `${fmt(SQUAT[1].d)} · 80 kg × 6 @ effort 7 · from your sets · Rough estimate` && rows.map(r => r.kg).join() === '104 kg,98 kg,92 kg'
+    t.check('Lift page: every entry is a paper row, newest first: the set, then what it is and where it came from (Phase 0): the newest typed in (a benchmark: Entered by you), the automatic one that beat it a Personal record from your sets (Rough estimate), the first the Baseline', rows.length === 3 && rows[0].s === `${fmt(SQUAT[2].d)} · 85 kg × 6 reps · Effort: 7 of 10` && rows[0].k === 'Entered by you' && rows[1].s === `${fmt(SQUAT[1].d)} · 80 kg × 6 reps · Effort: 7 of 10` && rows[1].k === 'Personal record · Estimated from your sets · Rough estimate' && /is-rec/.test(rows[1].kind) && rows[2].k === 'Baseline · Entered by you' && /is-base/.test(rows[2].kind) && rows.map(r => r.kg).join() === '104 kg,98 kg,92 kg'
       && rows.every(r => r.x === 'Delete this entry' && r.h >= 64 && r.bg === 'rgba(0, 0, 0, 0)') && rows[0].border === '0px' && rows[1].border === '1px', JSON.stringify(rows));
     t.check('Lift page: each ✕ is a 44 px target', rows.every(r => r.xs[0] >= 44 && r.xs[1] >= 44), JSON.stringify(rows.map(r => r.xs)));
     t.check('Lift page: no New best band on a lift with no recent best, and the cover has no is-pr class', await p.evaluate(() => !document.querySelector('.ceil-pr') && !document.querySelector('#screen-ceiling .ceil-head.is-pr') && !document.querySelector('.ceil-gain')));
@@ -379,7 +379,7 @@ const CARD = `(() => {
       tomb.length === 1 && JSON.stringify(Object.keys(tomb[0]).sort()) === JSON.stringify(['d', 'del', 'lift', 't']) && tomb[0].lift === gone.lift && tomb[0].d === gone.d && tomb[0].del === true && typeof tomb[0].t === 'number'
         && raw1.length === raw0.length && raw1.filter(e => !e.del).every(e => raw0.some(o => JSON.stringify(o) === JSON.stringify(e))) && !raw1.some(e => e.lift === gone.lift && e.d === gone.d && !e.del), JSON.stringify(raw1));
     const c2 = await p.evaluate(CARD);
-    t.check('...and the page redraws with two estimates (+6 kg since your first), the lift still open', !!c2 && c2.sum === '2 estimates' && c2.since === '+6 kg since your first' && c2.title === 'Barbell Back Squat', JSON.stringify(c2));
+    t.check('...and the page redraws with two estimates (+6 kg since your baseline), the lift still open', !!c2 && c2.sum === '2 estimates' && c2.since === '+6 kg since your baseline' && c2.title === 'Barbell Back Squat', JSON.stringify(c2));
     await ctx.close();
   }
   // the New best band: only on the lift that earned it, only for a week, as the cover's green foot
@@ -608,6 +608,152 @@ const CARD = `(() => {
     const decl = block.match(/(^|[;{\s])--[a-z0-9-]+\s*:/g) || [];
     t.check('CSS: the block declares no custom property (no colour token of its own), and no hex colour but white', decl.length === 0 && !(block.match(/#[0-9a-fA-F]{3,8}\b/g) || []).some(h => !/^#fff$/i.test(h)), JSON.stringify(decl.concat(block.match(/#[0-9a-fA-F]{3,8}\b/g) || []).slice(0, 8)));
     t.check('CSS: the old rules are gone (no .ceil-hero, .ceil-card, .ceil-add, .chip-on, .is-pr in the sheet or the script)', !/\.ceil-hero|\.ceil-card|\.ceil-add\b|\.chip-on|\bis-pr\b|ceil-gain/.test(src), (src.match(/\.ceil-hero|\.ceil-card|\.ceil-add\b|\.chip-on|\bis-pr\b|ceil-gain/g) || []).join());
+  }
+
+  // ── 12. Records Phase 0 (Amir and Codex, 2026-12-13; docs/progress-records-brief.md): lifts tracked, baselines, personal records, estimated and
+  // tested maxes, each one meaning, and the count the phone says without the career equal to the server's (recordEvents(), RECORD_CASES in
+  // scripts/check_twins.js, scripts/career/rehearse.mjs section 12). Made-up numbers only.
+  {
+    const P = [
+      { lift: 'Barbell Back Squat', kg: 100, w: '85', r: '5', rpe: 8, d: day(30), t: 0, auto: true },                     // the baseline
+      { lift: 'Barbell Back Squat', kg: 105, w: '90', r: '5', rpe: 8, d: day(20), t: 0, auto: true },                     // a personal record
+      { lift: 'Barbell Back Squat', kg: 110, w: '100', r: '3', rpe: 9, d: day(15), t: Date.now() - 15 * DAY, test: true }, // a tested max: a benchmark
+      { lift: 'Barbell Back Squat', kg: 112.5, w: '95', r: '5', rpe: 8, d: day(3), t: 0, auto: true },                    // a personal record, New
+      { lift: 'Dumbbell Bulgarian Split Squat', kg: 40, w: '30', r: '6', rpe: 8, d: day(10), t: 0, auto: true },          // a baseline only
+      { lift: 'Dumbbell Bulgarian Split Squat', d: day(8), del: true, t: Date.now() - 7 * DAY },                          // ...its next one deleted (the merge keeps the marker only)
+      { lift: 'Barbell Bench Press', kg: 90, w: '75', r: '6', rpe: 8, d: day(25), t: 0, auto: true },                     // kg: a baseline
+      { lift: 'Barbell Bench Press', kg: 200, w: '170', r: '5', rpe: 8, u: 'lb', d: day(12), t: 0, auto: true },          // lb: its own baseline
+      { lift: 'Barbell Bench Press', kg: 210, w: '180', r: '5', rpe: 8, u: 'lb', d: day(5), t: 0, auto: true },           // lb: a personal record
+    ];
+    const { ctx, p } = await H.openProgram(browser, { seed: { _1rm: P } });
+    const n = await p.evaluate(() => ({ rec: recordCount(), events: recordEvents(loadCeilingRaw()).map(e => e.lift + '|' + e.d + (e.u ? '|' + e.u : '')), lifts: ceilingLifts().length,
+      old: ceilingLifts().reduce((s, l) => s + l.entries.length, 0), shown: prCountNow(), sb: (scoreCells().find(c => c.key === 'personal_bests') || {}).value }));
+    t.check('Phase 0: the count without the career is the server\'s rule: 3 personal records (squat 105 and 112.5, bench 210 lb), never a baseline, a tested max or a deleted one (it said ' + n.old + ' before)',
+      n.rec === 3 && n.events.join() === [`Barbell Back Squat|${day(20)}`, `Barbell Bench Press|${day(5)}|lb`, `Barbell Back Squat|${day(3)}`].join() && n.shown === 3 && n.sb === 3 && n.old === 7, JSON.stringify(n));
+    await p.evaluate("goTo('ceiling')"); await settle(p);
+    const c = await p.evaluate(CARD);
+    const cnt = await p.evaluate(() => [...document.querySelectorAll('#ceil-body .tp-cnt')].map(e => [...e.children].map(x => x.textContent.trim()).join(' ')));
+    const caps = await p.evaluate(() => [...document.querySelectorAll('#ceil-body .tp-cap')].map(e => e.textContent.replace(/\s+/g, ' ').trim()));
+    t.check('Phase 0, the page: "3 lifts tracked" at the head, two counts side by side (3 lifts tracked, 3 personal records)', c.sum === '3 lifts tracked' && cnt.join('|') === '3 lifts tracked|3 personal records', JSON.stringify({ sum: c.sum, cnt }));
+    const w = c.wall.map(m => [m.name, m.n, m.u, m.g, m.isNew]);
+    t.check('Phase 0, the wall: the squat +12.5 kg and New (a record 3 days ago), the bench in pounds +10 lb and New, the split squat a Baseline and never New',
+      JSON.stringify(w) === JSON.stringify([['Barbell Back Squat', '112.5', 'kg', '+12.5 kg', true], ['Barbell Bench Press', '210', 'lb', '+10 lb', true], ['Dumbbell Bulgarian Split Squat', '40', 'kg', 'Baseline', false]]), JSON.stringify(w));
+    t.check('Phase 0, the caption says what a baseline and a personal record are', caps[1] === 'Your first result sets the baseline. Beat your previous best in training to earn a personal record.', JSON.stringify(caps));
+    await p.evaluate("renderCeilingLift('Barbell Back Squat')"); await settle(p);
+    const rows = await p.evaluate(() => [...document.querySelectorAll('#ceil-body .ceil-row-k')].map(k => [...k.children].map(e => e.textContent.trim()).join(' · ')));
+    const lc = await p.evaluate(CARD);
+    t.check('Phase 0, a lift\'s entries, newest first: Personal record (estimated), the tested max (neither a record nor a baseline), Personal record, Baseline',
+      JSON.stringify(rows) === JSON.stringify(['Personal record · Estimated from your sets · Rough estimate', 'Tested max', 'Personal record · Estimated from your sets · Rough estimate', 'Baseline · Estimated from your sets · Rough estimate'])
+        && lc.since === '+12.5 kg since your baseline' && /^Estimated from your sets on /.test(lc.sub || ''), JSON.stringify({ rows, since: lc.since, sub: lc.sub }));
+    await p.evaluate("goTo('plan')"); await settle(p);
+    const card = await p.evaluate(() => { const c = document.querySelector('#ceiling-row-wrap .tw'); return c ? { sum: c.querySelector('.tw-s').textContent.trim(), lab: c.querySelector('.tw-lab').textContent.trim() } : null; });
+    t.check('Phase 0, the card on Results: "3 lifts tracked", "Your newest numbers" (a baseline is a number, not a record)', !!card && card.sum === '3 lifts tracked' && card.lab === 'Your newest numbers', JSON.stringify(card));
+    // The career's count against the phone's (Codex's review of Phase 0, 2026-12-13): the career's number only when the profile has THIS
+    // phone's list (prProfileFresh(): the list is the one last pushed successfully, and the profile was asked for after that push came back),
+    // else the phone's own count, lower as well as higher. The page, Since day one and the entry pills then always say one thing.
+    const cc = await p.evaluate(async () => {
+      window.careerOnT = () => true; window.catalogueOnT = () => true;
+      let career = 5; window.careerMarkCells = () => [{ key: 'personal_bests', value: career, id: 'bests', next: 10, pct: 50 }];
+      const sb = () => (scoreCells().find(c => c.key === 'personal_bests') || {}).value;
+      const out = {};
+      // a. yesterday's profile from the cache, no push yet on this phone: the phone's count
+      window.CAREER_T = { p: {}, at: Date.now() - 864e5 };
+      out.cached = [prCountNow(), sb()];
+      // b. a real push of the snapshot (the stub answers): the phone notes the list it carried; the watermark is never in the snapshot
+      await _pushSnapshot(true);
+      const mark = JSON.parse(localStorage.getItem(ATHLETE_ID + '_1rm_synced') || 'null');
+      out.mark = !!mark && mark.sig === recSig(localStorage.getItem(ATHLETE_ID + '_1rm')) && mark.at > 0;
+      out.inSnap = Object.keys(_snapshot()).some(k => /1rm_synced/.test(k));
+      // c. a profile asked BEFORE that push came back: still the phone's
+      window.CAREER_T = { p: {}, at: mark.at - 1 };
+      out.before = [prCountNow(), sb()];
+      // d. a profile asked after it: the career's (5 here, to show whose number it is)
+      window.CAREER_T = { p: {}, at: mark.at + 1 };
+      out.after = [prCountNow(), sb()];
+      // e. a record deleted after the sync: the list is no longer the one pushed, so the phone's count, which went DOWN (never the larger 5)
+      deleteCeilingEntry('Barbell Back Squat', ceilingSeries().find(x => x.lift === 'Barbell Back Squat' && !x.u).latest.d, '');   // the newest squat record (112.5)
+      out.deleted = [prCountNow(), sb(), recordCount()];
+      // f. that deletion pushed, the profile asked again and now saying 2: the career's again, and the two agree
+      await _pushSnapshot(true); career = 2;
+      window.CAREER_T = { p: {}, at: Date.now() + 1 };
+      out.resynced = [prCountNow(), sb()];
+      return out;
+    });
+    t.check('Phase 0, cached profile: yesterday\'s profile with no push since says the phone\'s count (3), on the page and Since day one', JSON.stringify(cc.cached) === '[3,3]', JSON.stringify(cc));
+    t.check('Phase 0, a push notes the list it carried (its fingerprint and when it came back), and the note is never in the synced snapshot', cc.mark && !cc.inSnap, JSON.stringify(cc));
+    t.check('Phase 0, a profile asked before the push came back says the phone\'s count; one asked after says the career\'s', JSON.stringify(cc.before) === '[3,3]' && JSON.stringify(cc.after) === '[5,5]', JSON.stringify(cc));
+    t.check('Phase 0, a record deleted after the sync: the phone\'s count goes down to 2 at once (never the larger career 5)', JSON.stringify(cc.deleted) === '[2,2,2]', JSON.stringify(cc));
+    t.check('Phase 0, that deletion pushed and the profile asked again: the career\'s number (2), the same as the phone\'s', JSON.stringify(cc.resynced) === '[2,2]', JSON.stringify(cc));
+    await ctx.close();
+    // Codex's case: a cached profile says 0; on the phone a baseline and a new automatic record from a session trained offline (no push since)
+    const cx = await H.openProgram(browser, { seed: { _1rm: [{ lift: 'Barbell Back Squat', kg: 100, w: '85', r: '5', rpe: 8, d: day(9), t: 0, auto: true },
+      { lift: 'Barbell Back Squat', kg: 105, w: '90', r: '5', rpe: 8, d: day(1), t: 0, auto: true }] } });
+    const cxr = await cx.p.evaluate(() => { window.careerOnT = () => true; window.catalogueOnT = () => true;
+      window.careerMarkCells = () => [{ key: 'personal_bests', value: 0, id: 'bests', next: 5, pct: 0 }];
+      window.CAREER_T = { p: {}, at: Date.now() - 3600e3 };
+      renderCeiling();
+      const cnt = [...document.querySelectorAll('#ceil-body .tp-cnt')].map(e => [...e.children].map(x => x.textContent.trim()).join(' '));
+      renderCeilingLift('Barbell Back Squat');
+      const pills = [...document.querySelectorAll('#ceil-body .ceil-kind')].map(e => e.textContent.trim());
+      return { shown: prCountNow(), rec: recordCount(), sb: (scoreCells().find(c => c.key === 'personal_bests') || {}).value, cnt, pills }; });
+    t.check('Phase 0, Codex\'s case: a cached profile saying 0 and a new record trained offline: the page, Since day one and the pill all say 1', cxr.shown === 1 && cxr.rec === 1 && cxr.sb === 1 && cxr.cnt[1] === '1 personal record' && cxr.pills.join() === 'Personal record,Baseline', JSON.stringify(cxr));
+    await cx.ctx.close();
+    // the Farsi words, written whole (COM-18): Settings → Language as the athlete would, then the same page
+    const f = await H.openProgram(browser, { seed: { _1rm: P } });
+    await f.p.evaluate(() => localStorage.setItem('aa_lang', 'fa'));
+    await f.p.reload({ waitUntil: 'domcontentloaded' });
+    await H.until(f.p, () => document.getElementById('loading').classList.contains('hidden') && !!window.AAI18N, 20000);
+    const fa = await f.p.evaluate(() => ['3 lifts tracked', 'lifts tracked', 'personal records', 'Baseline', 'Personal record', 'Tested max', 'Estimated from your sets', 'Entered by you', 'Your newest numbers', 'Your baseline',
+      '+12.5 kg since your baseline', '−2.5 lb since your baseline', 'The same as your baseline', 'Tested max on 3 Dec', 'Estimated from your sets on 3 Dec', 'Entered by you on 3 Dec',
+      'Your first result sets the baseline. Beat your previous best in training to earn a personal record.'].map(s => [s, AAI18N.t(s)]));
+    const miss = fa.filter(([en, t2]) => !t2 || t2 === en || /[A-Za-z]{3}/.test(t2.replace(/kg|lb/g, '')));
+    t.check('Phase 0, Farsi: every new line has its Farsi, written whole', miss.length === 0, JSON.stringify(miss.length ? miss : fa));
+    await f.p.evaluate("goTo('ceiling')"); await settle(f.p);
+    const left = await f.p.evaluate(() => [...document.querySelectorAll('#ceil-body .tp-cnt, #ceil-body .tp-cap, #ceil-body .tp-gain, .tw.tp .tw-h .tw-s')].map(e => e.textContent.replace(/\s+/g, ' ').trim()).filter(s => /[A-Za-z]{3}/.test(s)));
+    t.check('Phase 0, Farsi page: no English left in the counts, the captions, the medals\' lines or the head', left.length === 0, JSON.stringify(left));
+    await shot(f.p, 'phase0-fa');
+    // Codex's approved Farsi, word for word (2026-12-13), the per-screen ones (i18n.js CTX '#screen-ceiling') and the set rows on three lines
+    const want = { door: 'ثبت دستی نتیجه', doorQ: 'بیرون از اپ تمرین کردی یا تست قدرت دادی؟ نتیجه‌ات رو اینجا ثبت کن.', wall: 'حرکت‌هات به‌ترتیب آخرین ثبت',
+      cap: 'عدد روی هر مدال نشون می‌ده حداکثر چه وزنه‌ای رو می‌تونی برای یک تکرار جابه‌جا کنی. این عدد می‌تونه بر اساس ست‌های تمرینت، نتیجهٔ تست قدرتت یا اطلاعاتی که خودت وارد کردی محاسبه بشه.',
+      pr: 'اولین نتیجه‌ای که برای هر حرکت ثبت می‌کنی، نقطهٔ شروعته. هر وقت تو تمرین از بهترین نتیجهٔ قبلیت بهتر عمل کنی، یه رکورد شخصی جدید ثبت می‌کنی.' };
+    const fp = await f.p.evaluate(() => { const tx = s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; };
+      const caps = [...document.querySelectorAll('#ceil-body .tp-cap')].map(e => e.textContent.replace(/\s+/g, ' ').trim());
+      return { door: tx('#ceil-body .ceil-door .hrow-l'), doorQ: tx('#ceil-body .ceil-door .hrow-q'), labs: [...document.querySelectorAll('#ceil-body .tw-lab')].map(e => e.textContent.trim()),
+        cap: caps[0], pr: caps[1], ask: tx('#ceil-body .ceil-ask .hrow-q'), askL: tx('#ceil-body .ceil-ask .hrow-l') }; });
+    t.check('Phase 0, Farsi: Codex\'s approved words on the page (Log a max as ثبت دستی نتیجه, its line, the wall\'s label, both explanations)',
+      fp.door === want.door && fp.doorQ === want.doorQ && fp.labs.includes(want.wall) && fp.cap === want.cap && fp.pr === want.pr, JSON.stringify(fp));
+    t.check('Phase 0, Farsi: the body weight line keeps the lifted number and its unit (112.5 kg on the best lift), with Persian digits and the Persian decimal point',
+      fp.askL === 'وزنت رو ثبت کن' && fp.ask === 'وزنت رو ثبت کن تا ببینی نسبت به وزن بدنت چقدر قوی هستی. مثلاً بلند کردن ۱۱۲٫۵ کیلو برای دو ورزشکار ۶۵ و ۹۵ کیلویی، نشون‌دهندهٔ قدرت نسبی متفاوتیه.', JSON.stringify(fp));
+    await f.p.evaluate("renderCeilingLift('Barbell Back Squat')"); await settle(f.p);
+    const fl = await f.p.evaluate(() => ({ hist: (document.querySelector('#ceil-body .hs-link .hrow-l') || {}).textContent, histQ: (document.querySelector('#ceil-body .hs-link .hrow-q') || {}).textContent,
+      sec: [...document.querySelectorAll('#ceil-body .prog-sec')].map(e => e.textContent.trim()),
+      rows: [...document.querySelectorAll('#ceil-body .ceil-row')].map(r => ({ set: [...r.querySelectorAll('.ceil-row-set > span')].map(x => [x.textContent.trim(), getComputedStyle(x).display]), k: [...r.querySelectorAll('.ceil-row-k > *')].map(x => x.textContent.trim()) })),
+      since: (document.querySelector('#ceil-body .tp-since') || {}).textContent, sub: (document.querySelector('#ceil-body .tp-sub') || {}).textContent }));
+    t.check('Phase 0, Farsi lift page: سابقهٔ این حرکت and its line, the entries headed نتایج ثبت‌شده', fl.hist === 'سابقهٔ این حرکت' && fl.histQ === 'همهٔ جلسه‌هایی که این حرکت رو انجام دادی' && fl.sec.includes('نتایج ثبت‌شده'), JSON.stringify(fl));
+    const r0 = fl.rows[0] || { set: [], k: [] };
+    t.check('Phase 0, Farsi set rows: three lines, no @ (the date, ۹۵ کیلو × ۵ تکرار, میزان سختی: ۸ از ۱۰), then the pill and the source in Codex\'s words',
+      r0.set.length === 3 && r0.set.every(x => x[1] === 'block') && /آذر|دی|آبان/.test(r0.set[0][0]) && r0.set[1][0] === '۹۵ کیلو × ۵ تکرار' && r0.set[2][0] === 'میزان سختی: ۸ از ۱۰'
+        && !fl.rows.some(r => r.set.some(x => /@/.test(x[0]))) && r0.k.join('|') === 'رکورد شخصی|تخمین بر اساس ست‌هات|دقت تخمین: پایین' && fl.rows[1].k.join('|') === 'نتیجهٔ تست قدرت', JSON.stringify(fl.rows.slice(0, 2)));
+    // The word list says «تخمین بر اساس ست‌هات · {d1}» (Codex); i18n.js turns a · in a Farsi line into a Persian comma (a dot beside a Persian digit
+    // reads as a zero), so the screen shows «،». Flagged for Codex, not overridden.
+    t.check('Phase 0, Farsi: the change and the source under the medal (۱۲٫۵ کیلو بیشتر از اولین نتیجه‌ات, تخمین بر اساس ست‌هات، date)', fl.since === '۱۲٫۵ کیلو بیشتر از اولین نتیجه‌ات' && /^تخمین بر اساس ست‌هات،\u200f? /.test(fl.sub || ''), JSON.stringify({ since: fl.since, sub: fl.sub }));
+    await shot(f.p, 'phase0-fa-lift');
+    await f.ctx.close();
+    // a renamed lift (the investigation of Phase 0): the page draws the old name's number in the new name's series (ceilAliasMap()), but the
+    // server keys a record on the name as stored, so the first number under the new name is no record there. The pill and New say what the count says.
+    const RN = [{ lift: 'BB Back Squat', kg: 100, w: '85', r: '5', rpe: 8, d: day(20), t: 0, auto: true },
+      { lift: 'Barbell Back Squat', kg: 105, w: '90', r: '5', rpe: 8, d: day(4), t: 0, auto: true }];
+    const r = await H.openProgram(browser, { seed: { _1rm: RN } });
+    const rn = await r.p.evaluate(() => ({ alias: ceilAliasMap()['BB Back Squat'] || null, count: recordCount(),
+      lift: (ceilingLifts().find(l => l.lift === 'Barbell Back Squat') || {}).entries }));
+    if (rn.alias === 'Barbell Back Squat') {
+      await r.p.evaluate("renderCeilingLift('Barbell Back Squat')"); await settle(r.p);
+      const k = await r.p.evaluate(() => [...document.querySelectorAll('#ceil-body .ceil-row-k')].map(x => [...x.children].map(e => e.textContent.trim()).join(' · ')));
+      const fresh = await r.p.evaluate(() => ceilFresh(ceilingLifts().find(l => l.lift === 'Barbell Back Squat')));
+      t.check('Phase 0, a renamed lift: the page joins the old name\'s 100 kg to the new name\'s 105 kg, but the count says 0 and the 105 wears no Personal record pill and no New (the server starts a new series under the new name; Phase 1 settles identity)',
+        rn.count === 0 && (rn.lift || []).length === 2 && k.length === 2 && k[0] === 'Estimated from your sets · Rough estimate' && /^Baseline/.test(k[1]) && fresh === false, JSON.stringify({ rn, k, fresh }));
+    } else t.check('Phase 0, a renamed lift: the alias map joins "BB Back Squat" to "Barbell Back Squat" (the case this check needs)', false, JSON.stringify(rn));
+    await r.ctx.close();
   }
 
   await browser.close();

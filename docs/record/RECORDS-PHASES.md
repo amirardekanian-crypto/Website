@@ -1,0 +1,135 @@
+# Personal records and strength progression — the phases
+
+The brief: `docs/progress-records-brief.md` (Amir and Codex, 2026-12-13, ten product decisions). The audit and the phased plan were agreed
+the same day; this file keeps what each phase did, what it found and what is still to decide. It is record: no session reads it on the way to
+a change. The rules are where they always were (`career/rulebook.toml`, `docs/rules/career.md`, `docs/rules/program-app.md`).
+
+## Phase 0 — count parity and the words (2026-12-13, built, not shipped)
+
+Amir: *"Please proceed with PHASE 0 ONLY … Do not change XP, achievement eligibility, database scoring rules or historical athlete records."*
+Nothing on the server, in the rulebook or in any athlete's data changed.
+
+- **The count.** Without the career profile (offline, before it arrives) the phone said `recordCount()` = every stored entry of every lift's
+  shown series, so a first number read as 1 record offline and 0 online. It is now `recordEvents()`, the server's `personal_best` rule to the
+  letter (career_derive(), the Personal Records CTE): one entry per lift (name as stored), day and measure, the newest write, ties to the first in
+  the list; deletion markers and zeros out; an automatic entry counts when that lift and measure has a kept entry on an earlier day. With the
+  profile in, every screen says the career's number (`prCountNow()`, as Since day one did).
+- **The words, one meaning each, English and Farsi** (`scripts/i18n/fa/99-records-words.json`, drafts until Amir reads them):
+  - the page's sentence (Amir and Codex's words, 2026-12-13): *Your first result sets the baseline. Beat your previous best in training to
+    earn a personal record.*
+  - *lifts tracked*: lifts with a number on the record (the card on Results and the Personal records page head; a count box on the page);
+  - *Baseline*: a lift's first number in a measure (it was *First estimate* / *Your first estimate*; *since your baseline* was *since your first*);
+  - *Personal record*: a number the count counts; a pill on that entry's row, and *New* on a medal only for one in the last 7 days;
+  - *Estimated from your sets* (with its grade), *Tested max*, *Entered by you*: where a number came from (it was *from your sets*, *tested*,
+    nothing; *From your sets on*, *Tested on*, *Logged on*).
+  - The Farsi is Codex's, approved 2026-12-13 (Codex approves athlete-facing Farsi before it ships). Per-screen words where the English is
+    shared with another meaning: `assets/js/i18n.js` CTX `#screen-ceiling` (Your history, Every session of this lift, Every entry, Log a max →
+    ثبت دستی نتیجه, because it saves a result typed in by hand and a test only when a retest opens it, and its line). A set row is three pieces
+    (the date, `95 kg × 5 reps`, `Effort: 8 of 10`), one line with separators in English and three short lines in Farsi, no @.
+  - *New best* (the finish band, the crew, share cards) is unchanged: it is the moment a personal record is set. Renaming it is a later call.
+- **Tests.** `scripts/check_twins.js` section 16, RECORD_CASES (21 cases: a first estimate, a max typed in then two automatic records, tests,
+  mixed units, deletion, several on one day, ties, text numbers, bad dates, truthy flags, the stored name, an assisted lift), held to the phone;
+  `scripts/career/rehearse_records.mjs` holds the live `career_derive()` (the snapshot's) to the same table on PGlite, through `save_progress()`
+  as made-up athletes, twice each (idempotent). `records-weight` section 12: the count, the page, the rows, the card, online parity, the Farsi
+  and the rename case. `highlight-reel` brought up to date with the redesign (its checks had been stopped at the first stale one since 2026-12-08).
+
+### The career's count and the phone's (Codex's review, 2026-12-13)
+
+Codex reproduced it: a cached profile saying 0 personal records, a baseline and a new automatic record on the phone. `prCountNow()` said 0,
+`recordCount()` 1 and the entry's pill *Personal record*. Traced through the app:
+
+- `fillRecords()` writes the record on the phone at Done, before anything is sent. The records list goes up with the progress snapshot
+  (`_pushSnapshot()`, debounced 1.5 s, held until the boot's pull, dropped silently offline). `save_progress()` replaces the server's copy
+  of the list with the phone's whole list (`data = old || new`, key by key) and works out the personal_best facts in the same call.
+- The profile (`get_profile()`) is asked for 400 ms after the session saves (`careerSessionSaved()`), 3 s after a habit tick, and at boot
+  after the cached copy is painted (`loadCareerCache()`). Nothing ties it to the records push: it can be asked before the list arrives, it
+  stays as it was while offline, and the cached copy at boot can be days old.
+- So the career's count is right for this phone only when (1) the list on the phone is the one it last pushed successfully and (2) the
+  profile was asked for after that push came back. **The fix:** every successful push notes the fingerprint of the list it carried and when
+  it came back (`recNoteSynced()`, `<id>_1rm_synced`, written raw and never in the snapshot); `prProfileFresh()` checks both; `prCountNow()`
+  and Since day one (`scoreCells()`) use the career's number only then, and the phone's own count otherwise, lower as well as higher. Never
+  the larger: a deletion or a correction lowers the count. The pills always follow the phone's list, so they agree with whichever count is
+  shown (when the profile is fresh, the server's list is the phone's).
+- `records-weight` section 12 holds it: Codex's case (cached 0, a record trained offline: 1 on the page, Since day one and the pill); a cached
+  profile with no push since; a real push noting its list (and not in the snapshot); a profile asked before the push came back (the phone's)
+  and after (the career's); a record deleted after the sync (2 at once, never the career's larger 5); that deletion pushed and the profile
+  asked again (the two agree).
+- Left as they are: the cabinet, the marks' emblems and the moments read the profile alone, as before (they are rewards, minted by the server).
+- Accepted by Codex for the tested scenarios (2026-12-13). **For the synchronisation audit, cross-device after a successful save:** phone A
+  pushes its list and its profile is fresh; phone B then pushes ITS list (after its own pull), which replaces the server's copy. Phone A's
+  profile, asked again, now counts B's list; A's own list is unchanged and its fingerprint still matches what A pushed, so A shows the career's
+  number (B's records included) while its pills cover only the entries A holds, until A's next pull merges B's records in. If B pushed without
+  first pulling A's newest records (a pull that failed: uploads wait for one, but a 'rejected' pull lets them go), the server's list could
+  briefly miss A's newest record and A would show a count one lower than its pills, until A pushes again. Both settle at the next pull and push;
+  neither costs a record (the stored list unions on the phones' merge, newest write wins per lift, day and measure).
+
+### The finish card against the count (for the Training Day Finish Card audit; nothing changed)
+
+The finish card's New best band comes from `fillRecords()` → `noteNewBest()` → `_hlCollect` → `collectWins()` → `hlBestSpec()`; the count
+and the server come from `recordEvents()` / `career_derive()`. Where they part:
+
+1. **A renamed lift.** `noteNewBest()` (`ceilingPrevBest()`) and `hlBestSpec()` (`hlLiftEntries()`) read `ceilingSeries()`, which joins an
+   old name's entries to the new name (`ceilAliasMap()`); `recordEvents()` and the server read the name as stored. The first automatic number
+   under a new name gets a New best band and a share card, and no record, no count and no XP.
+2. **A retest day.** `collectWins()` shows *Retest beaten* and leaves out that lift's New best; the same day's automatic entry is still a
+   personal_best on the server, so the career counts and pays both (150 + 300) for one performance. The provisional decision below ends that.
+3. **More than three.** The card keeps three bands (`specs: out.slice(0, 3)`); the count counts every record.
+4. **A max typed in or tested.** At Done `noteNewBest()` runs for automatic entries only, so the finish card's band never fires for one; but
+   Log a max's Save (`saveCeilingForm()`) calls `noteNewBest()` too, so a typed-in max above the earlier numbers raises the lift page's *New best*
+   band for 7 days (`<id>_ceil_best`); and `hlBestSpec()` does not ask whether an entry is automatic, so that row gets *Share this record* and its
+   card says *New best*. It is a benchmark, not a personal record, and the count leaves it out.
+5. **A day changed after Done.** The band is kept on this phone (`<id>_hlwin_d<N>`) and the lift page's band for 7 days (`<id>_ceil_best`).
+   If that day's automatic entry is then replaced (a max typed in for the same day is the newest write) or deleted, `recordEvents()` stops
+   counting it and the bands stay.
+6. **How each judges a best.** `noteNewBest()`: above the best of every other day in the joined series (typed-in and tested numbers
+   included, deleted ones out). `hlBestSpec()`: above the best of the days strictly before it, and the entry needs a weight and reps.
+   `recordEvents()` and the server: an automatic entry with any earlier kept day, its value not compared (the phone writes one only when it
+   beats the bar). They agree on a list `fillRecords()` wrote; they part when a higher number is later typed in for an EARLIER day and
+   `fillRecords()` does not run again for that lift: the automatic entry stays counted, and loses its Share.
+7. **The same everywhere:** a lift's first number in a measure is no best (no band, no card, not counted); every measure is its own series;
+   history read at boot or after a sync never makes a band (`celebrate` is Done's alone), and a reload shows the stored band quietly; a
+   session whose RPE is a rep count files nothing; an assisted lift files nothing (an old automatic one counts on the server until a phone
+   turns it into a deletion marker).
+
+### The rename investigation (left for Phase 1, as asked)
+
+- The phone joins a renamed lift's old entries to its new name **at read time** (`ceilAliasMap()` → `matchRenamed()`, the current cycle's names
+  against the stored ones, by the four name tiers); `fillRecords()` reads the same map, so the bar for the new name includes the old name's numbers.
+- The server keys `personal_best` on the name **as stored**, with no alias (not even `career_norm()`): a lift filed as *BB Back Squat* and then
+  *Barbell Back Squat* is two series there. The first automatic number under the new name is a baseline on the server, so it pays nothing and
+  counts nothing, while the phone celebrates it (`noteNewBest()` → `ceilingPrevBest()` reads the joined series) and, until Phase 0, would have
+  drawn it as a personal record on the page. Phase 0 makes the page's pill and *New* follow the count (`isCountedRecord()`); the celebration on
+  the finish card still follows the joined series.
+- `effort_win`, `lift_gain` and `retest_*` compare `career_norm()` names (case and spacing, no aliases), so they are a third reading.
+- The coach dashboard draws its own records from the same stored list (`oneRmLifts()`) and its counts from the career.
+- **For Phase 1:** one identity per exercise (an `exId` written into each new log entry, a server resolver from name and Spine aliases for the
+  old ones) read by all four places; until then a rename costs an athlete the record and its XP for one session.
+
+### Found in passing, not changed
+
+- `get_profile()`'s four numbers count comebacks as `comeback_stuck` + `training_return`; the profile's `numbers` count `comeback`. Two answers
+  to one question (outside records; noted for its own fix).
+- A coach-hidden session's automatic record stays in the stored list and keeps its `personal_best` (the phone keeps a number whose session it
+  cannot see, for the 120-session window). Phase 1's recalculation decides it; Amir's provisional decision is below.
+
+## Provisional decisions for later phases (Amir and Codex, 2026-12-13; to be reviewed before any is built)
+
+- **Diminishing PR XP: 150 / 125 / 100 / 75 / 50, at most 500 a session**, subject to a historical simulation first.
+- **Keep `lift_gain`** for achievement tracking.
+- **Remove the overlapping `effort_win` XP**, keep the cycle-end recognition.
+- **Keep `retest_beaten` at 300 XP**, with no PR XP as well for the same performance.
+- **A hidden session reverses its PR rewards; restoring it restores them.**
+- **Default increments: 0.5 kg, 1 lb, 0.5 plates.**
+- **A lower RPE alone becomes feedback only.**
+- **Unsupported measurements wait for reliable inputs** (holds, carries, jumps, throws, sprints).
+- **A historical reconstruction never triggers** a retrospective achievement unlock, a milestone reward, a notification or XP, not even
+  indirectly through zero-XP facts (`personal_best` is read by First Best, bests_3/15/75, Three-Best Month, best_cycles_3, cycle_proving,
+  patterns_in_cycle, the Since day one marks and the crew push trigger `crew_push_fact`; XP is summed from live facts on every read, P3).
+
+## Phases still to come (the agreed order)
+
+1. Identity and recalculation: `exId` in the log, one resolver, hidden sessions out of records.
+2. A server record engine in shadow (0 XP, from `session_history`), with a dry run against today's `personal_best` for every athlete.
+3. The silent rebuild (no XP, no unlock, no push), run twice to prove it, with backups.
+4. The XP switch as a new rulebook version (forward only, D20), achievements reading both kinds.
+5. What the athlete sees: the indicator during training, the finish summary, the labels, the news.

@@ -96,11 +96,11 @@ const text = (p, sel) => p.evaluate(s => document.querySelector(s).textContent.r
     const all = await store(p), sq = all.filter(e => e.lift === 'Barbell Back Squat' && e.auto && !e.del);
     t.check('4: one real 8 at RPE 8 among other efforts DOES file a record', sq.length === 1 && Number(sq[0].r) === 8 && Number(sq[0].rpe) === 8, JSON.stringify(sq));
     await p.evaluate("renderCeilingLift('Barbell Back Squat')"); await p.waitForTimeout(450);
-    const row = await text(p, '#ceil-body .ceil-row-s');
-    t.check('5: the automatic record\'s row says its grade ("Rough estimate": 8 reps at RPE 8 is a long set)', /· from your sets · Rough estimate$/i.test(row), row);
+    const row = await p.evaluate(() => [...document.querySelectorAll('#ceil-body .ceil-row-k > *')].map(e => e.textContent.trim()).join(' · '));
+    t.check('5: the automatic record\'s row says its grade ("Rough estimate": 8 reps at RPE 8 is a long set)', /Estimated from your sets · Rough estimate$/.test(row), row);
     await p.evaluate("renderCeilingLift('Dumbbell Bulgarian Split Squat')"); await p.waitForTimeout(450);
-    const row2 = await text(p, '#ceil-body .ceil-row-s');
-    t.check('5: and "Good estimate" for 5 reps at RPE 9', /· from your sets · Good estimate$/i.test(row2), row2);
+    const row2 = await p.evaluate(() => [...document.querySelectorAll('#ceil-body .ceil-row-k > *')].map(e => e.textContent.trim()).join(' · '));
+    t.check('5: and "Good estimate" for 5 reps at RPE 9', /Estimated from your sets · Good estimate$/.test(row2), row2);
     await p.evaluate("renderCeilingLift('Barbell Back Squat')"); await p.waitForTimeout(450);
     const dr = await p.evaluate(() => { const b = document.querySelector('#ceil-body .hs-actions .hs-link'); return b && { l: b.querySelector('.hrow-l').textContent, q: b.querySelector('.hrow-q').textContent, h: Math.round(b.getBoundingClientRect().height) }; });
     t.check('6: the lift page has the Your history door', !!dr && dr.l === 'Your history' && dr.q === 'Every session of this lift' && dr.h >= 44, JSON.stringify(dr));

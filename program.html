@@ -8739,6 +8739,24 @@
   .tp-md { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
   .tw-md > .tp-gain { margin-top: 2px; padding: 2px 9px; border-radius: 999px; background: var(--row); color: var(--kt); font: 700 var(--fs-label)/1.3 'Barlow', sans-serif; }
   .tw-md > .tp-gain.is-flat { padding-inline: 0; background: none; color: var(--grey); font-weight: 600; }
+  /* Records Phase 0 (2026-12-13): the page's two counts, lifts tracked and personal records, side by side; on a lift's page each entry's row says
+     what the number is (Baseline, Personal record: a pill, in words, never colour alone) and where it came from (Tested max, Estimated from your sets) */
+  .tp-counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tp-cnt { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--row); }
+  .tp-cnt b { font: 800 var(--fs-head)/1.1 'Barlow', sans-serif; color: var(--ink); }
+  .tp-cnt small { font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  #screen-ceiling .ceil-row-s > span { display: block; }
+  /* the set: date, weight × reps, effort, each its own text node so the Farsi is written whole; one line with separators in English, three short lines in Farsi */
+  #screen-ceiling .ceil-row-set > span + span::before { content: ' · '; }
+  html.is-fa #screen-ceiling .ceil-row-set > span { display: block; white-space: nowrap; }
+  html.is-fa #screen-ceiling .ceil-row-set > span + span::before { content: none; }
+  #screen-ceiling .ceil-row-s > .ceil-row-k { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 4px; }
+  #screen-ceiling .ceil-row-k > * { white-space: nowrap; }   /* each piece whole; no dot between them, so a wrap never leaves a separator alone at a line's start */
+  /* Farsi: a medal number of five characters (۱۱۲٫۵) is wider in Persian digits than the shield; it steps down a size there only */
+  html.is-fa .tw-sh b.is-long { font-size: var(--fs-lead); }
+  html.is-fa .tp-sh-l .tw-sh b.is-long { font-size: var(--fs-head); }
+  .ceil-kind { white-space: nowrap; padding: 1px 8px; border-radius: 999px; font: 700 var(--fs-label)/1.4 'Barlow', sans-serif; font-style: normal; background: var(--row); color: var(--grey); box-shadow: inset 0 0 0 1px var(--line); }
+  .ceil-kind.is-rec { background: var(--k-str-tint, var(--row)); color: var(--k-str-t, var(--kt)); box-shadow: none; }
   /* a lift: the New best and Retest beaten bands in the window, Share it the page's one black button */
   #screen-ceiling .tp .ceil-pr { margin: 0; padding: 12px 12px 12px 14px; border-radius: 14px; background: var(--row); box-shadow: none; }
   #screen-ceiling .tp .ceil-pr-row { align-items: center; }
@@ -9788,6 +9806,8 @@ function _snapshot() {
     if (k && k.indexOf(prefix + 'lastact_d') === 0) continue;
     // The career's profile (Career Mode phase 2): a cache of get_profile(); and what a finished day earned, this phone's view of it.
     if (k === prefix + 'careercache' || (k && k.indexOf(prefix + 'earn_d') === 0)) continue;
+    // The records list this phone last pushed (records Phase 0, prProfileFresh()): this phone's bookkeeping, never progress.
+    if (k === prefix + '1rm_synced') continue;
     // Your moments (Career Mode round 5): a cache of get_my_moments() and get_awards(), never progress.
     if (k === prefix + 'momentscache') continue;
     // Crew (stage81): a cache of get_bell(), and the newest post of Amir's opened on this phone. Neither is progress.
@@ -9828,15 +9848,19 @@ function _pushSnapshot(immediate) {
       // read the table (reads are coach-only). Avoids the upsert read-back
       // that RLS would otherwise reject.
       const drops = _sbDrop.slice();
+      const data = _snapshot();
       const { error } = await sb.rpc('save_progress', {
         p_athlete_id:   _sbId,
         p_athlete_name: _sbName,
-        p_data:         _snapshot(),
+        p_data:         data,
         p_key:          _sbKey,
         p_drop:         drops.length ? drops : null
       });
       // Only forget the pending deletes once the server has actually applied
       // them — an offline push must leave them queued for the next attempt.
+      // The records list this push carried has reached the server, and save_progress() worked out its personal_best facts in the same call
+      // (records Phase 0: prProfileFresh() trusts the career's count only for a list the server has, asked for after it got there).
+      if (!error && typeof recNoteSynced === 'function') recNoteSynced(data[_sbId + '_1rm']);
       if (!error && drops.length) {
         _sbDrop = _sbDrop.filter(k => drops.indexOf(k) === -1);
         _persistDrops();
@@ -19191,6 +19215,7 @@ function scoreCells() {
   const marks = careerMarks(), out = [];
   [['held_weeks', 'weeks_held'], ['century', 'sessions_with_amir'], ['bests', 'personal_bests'], ['comebacks', 'comebacks']].forEach(([id, key]) => {
     let c = cells && cells.find(x => x.key === key);
+    if (c && key === 'personal_bests' && !prProfileFresh()) c = null;   // records Phase 0: the career's count only for this phone's list (prProfileFresh())
     if (!c) {
       let v = null;
       if (key === 'weeks_held') { try { const st = holdState(); v = st && st.now ? st.now : 0; } catch (e) { v = 0; } }
@@ -26600,12 +26625,102 @@ function deleteActivity(btn, id, day) {
 }
 window.deleteActivity = deleteActivity;
 
-// How many estimates are on the record (the Personal records row and the Your numbers tile say the same count).
-function recordCount() { return ceilingLifts().reduce((n, l) => n + l.entries.length, 0); }
-// A lift's medal says New for a week after a set that beat every number before it (the card on Results and the Personal records page, one rule).
+// ── THE WORDS OF THE RECORDS (records Phase 0, Amir and Codex, 2026-12-13: "Clearly distinguish lifts tracked, baselines, personal records,
+// estimated and tested maxes"; docs/progress-records-brief.md). One meaning each, on every screen:
+//   · a LIFT TRACKED is a lift with at least one number on the record (ceilingLifts()), in the measure it was last lifted in;
+//   · a BASELINE is a lift's first number in a measure: nothing came before it to beat, so it is never a personal record;
+//   · a PERSONAL RECORD is a number the app filed by itself from a finished session (`auto`) that beat an earlier day of that lift in the
+//     same measure: the server's personal_best fact, which the career counts and pays (career_derive(), rulebook [fact.personal_best]);
+//   · an ESTIMATED max comes from a set (Epley on effective reps, estimateOneRM()), from your sets or typed in by you; a TESTED max is an
+//     entry marked `test`. A max typed in or tested raises the bar for later sessions but is a benchmark, never a personal record by itself.
+// The count of personal records, worked out on the phone exactly as the server works out its personal_best facts (career_derive(),
+// supabase/schema_snapshot.sql, "the Personal Records" CTE), on the stored list as it is: one entry speaks for each day of a lift (its name AS
+// STORED) and measure, the newest write (ties: the first in the list); deletion markers and numbers of 0 drop out; an automatic entry counts
+// when the same lift and measure has a kept entry on an earlier day. ⚠ Twin of that SQL: scripts/check_twins.js section RECORD_CASES holds
+// both to one table. Only the career's own count is shown when the profile is in (scoreCells(), prCountNow()); this is the count without it,
+// so a phone offline or before the profile arrives says the same number the server will (it said every stored entry until 2026-12-13, so a
+// first number read as 1 record offline and 0 online).
+function recTruthy(v) { return v === true || (typeof v === 'number' && v !== 0) || (typeof v === 'string' && v !== '') || (v != null && typeof v === 'object'); }
+function recDay(v) {   // career_day(): a text that starts YYYY-MM-DD and is a real date, else nothing
+  const s = typeof v === 'string' ? v : (typeof v === 'number' ? String(v) : '');
+  if (!/^\d{4}-\d{2}-\d{2}/.test(s)) return null;
+  const d = s.slice(0, 10), t = new Date(d + 'T00:00:00Z');
+  return !isNaN(t) && t.toISOString().slice(0, 10) === d ? d : null;
+}
+function recNum(v) {   // career_num(): a number, or a text that is all number
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  if (typeof v === 'string' && /^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)$/.test(v.trim())) return parseFloat(v.trim());
+  return null;
+}
+function recordEvents(raw) {
+  const eff = {};
+  (Array.isArray(raw) ? raw : []).forEach(e => {
+    if (!e || typeof e !== 'object' || Array.isArray(e) || !recTruthy(e.lift) || !recTruthy(e.d)) return;
+    const d = recDay(e.d);
+    if (!d) return;
+    const lift = typeof e.lift === 'string' ? e.lift : JSON.stringify(e.lift), u = (e.u === 'lb' || e.u === 'plates') ? e.u : 'kg';
+    const t = Number(e.t) || 0, k = lift + '\u0001' + d + '\u0001' + u;
+    if (!eff[k] || t > eff[k].t) eff[k] = { lift, d, u, t, e };
+  });
+  const kept = Object.keys(eff).map(k => eff[k]).filter(x => !recTruthy(x.e.del) && (recNum(x.e.kg) || 0) > 0);
+  return kept.filter(x => recTruthy(x.e.auto) && kept.some(y => y.lift === x.lift && y.u === x.u && y.d < x.d))
+    .map(x => Object.assign({ lift: x.lift, d: x.d, kg: recNum(x.e.kg) }, x.u === 'kg' ? {} : { u: x.u }))
+    .sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.lift < b.lift ? -1 : 1));
+}
+function recordCount() { return recordEvents(loadCeilingRaw()).length; }
+// ── WHEN THE CAREER'S COUNT IS THE RIGHT ONE (records Phase 0, Codex's review, 2026-12-13) ──
+// The career's number is worked out on the server from the records list the server holds. A successful push hands the server this phone's
+// WHOLE list (save_progress() merges key by key, `data = old || new`, so the list is replaced, not joined) and works out its personal_best
+// facts in the same call. So the career's count is this phone's count exactly when (1) the list on the phone is the one it last pushed
+// successfully and (2) the profile was asked for after that push came back. Otherwise the profile is older than what the phone shows:
+// a session trained offline, a push still waiting, a record deleted or corrected since, or yesterday's profile from the cache at boot; and
+// then the phone's own count (recordCount(), the same rule on the list it has) is the true one, lower as well as higher. Never the larger
+// of the two: a deletion lowers the count, and the larger would keep it. `<id>_1rm_synced` { sig, at }: the list's fingerprint and when
+// the push came back; written raw (no push of its own) and never in the snapshot.
+function recSig(raw) {
+  const t = raw == null ? '' : String(raw);
+  let h = 5381;
+  for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36) + ':' + t.length;
+}
+function recSyncedKey() { return ATHLETE_ID + '_1rm_synced'; }
+function recNoteSynced(raw) {
+  try { _lsRawSet(recSyncedKey(), JSON.stringify({ sig: recSig(raw), at: Date.now() })); } catch (e) { /* storage full: the phone's count stands */ }
+}
+function prProfileFresh() {
+  if (typeof CAREER_T === 'undefined' || !CAREER_T || !(Number(CAREER_T.at) > 0)) return false;
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(recSyncedKey()) || 'null'); } catch (e) { s = null; }
+  if (!s || !s.sig || !(Number(s.at) > 0)) return false;
+  return s.sig === recSig(localStorage.getItem(ceilingKey())) && Number(CAREER_T.at) >= Number(s.at);
+}
+// The number of personal records a screen says: the career's when the profile is in AND it has this phone's list (prProfileFresh()), as
+// Since day one says it, else the phone's twin above.
+function prCountNow() {
+  try {
+    if (careerOnT() && catalogueOnT() && prProfileFresh()) { const c = careerMarkCells(CAREER_T.p).find(x => x.key === 'personal_bests'); if (c && c.value != null) return Number(c.value) || 0; }
+  } catch (e) { /* the phone's count */ }
+  return recordCount();
+}
+// Is this stored entry one the count counts? Its own key (the name AS STORED, the day, the measure) among recordEvents().
+function isCountedRecord(e) {
+  if (!e) return false;
+  const u = e.u === 'lb' || e.u === 'plates' ? e.u : '', k = e.lift + '|' + e.d + (u ? '|' + u : '');
+  return recordEvents(loadCeilingRaw()).some(x => x.lift + '|' + x.d + (x.u ? '|' + x.u : '') === k);
+}
+// What one entry of a lift's series is (Phase 0's words, above): 'base' for the first number of the series, 'pr' for one the count counts
+// (isCountedRecord(): the server's rule), '' for anything else: a later number typed in or tested (a benchmark), or ⚠ a renamed lift's first
+// automatic number under its new name. The page draws an old name's entries in the new name's series (ceilAliasMap()), but the server keys a
+// record on the name as stored, so that number starts a new series there and is no record yet; the pill says only what the count says.
+// Records Phase 1 settles one identity for a lift (an exId in the log). `i` is its place in l.entries, oldest first.
+function ceilEntryKind(l, i) { return i === 0 ? 'base' : (isCountedRecord(l.entries[i]) ? 'pr' : ''); }
+// Where an entry came from, in words: a tested max, an estimate from the athlete's sets, or a number they typed in.
+function ceilSourceWord(e) { return e.test ? 'Tested max' : e.auto ? 'Estimated from your sets' : 'Entered by you'; }
+// A lift's medal says New for a week after a personal record: a number the app filed from a session that beat every number before it. A baseline is
+// never New (nothing came before it), and neither is a max typed in (a benchmark). One rule for the card on Results and the Personal records page.
 function ceilFresh(l) {
   const prev = l.entries.slice(0, -1).map(e => e.kg), d = daysSince(l.latest.d);
-  return d != null && d <= 7 && (!prev.length || l.latest.kg > Math.max.apply(null, prev));
+  return d != null && d <= 7 && !!l.latest.auto && prev.length > 0 && l.latest.kg > Math.max.apply(null, prev) && isCountedRecord(l.latest);
 }
 // Personal records, a tool on Results (toolHTML(), 2026-12-11; a row "12 · best Back Squat 85 kg" before): the three lifts put on the record last,
 // each a medal: the shield the cabinet gives bests, the lift's number in its own measure, its name and the day, New on one set in the last 7 days that
@@ -26617,12 +26732,13 @@ function ceilingCardHtml() {
   const best = ceilingBest(lifts), seen = ceilingSeen(best.u), from = (seen != null && seen !== best.latest.kg) ? seen : null;
   const medal = l => {
     const up = l === best && from != null;   // the best lift moved since it was last shown: its number counts up on arrival
-    const num = up ? `<b class="tw-mn" data-to="${l.latest.kg}" data-from="${from}">${from}</b>` : `<b class="tw-mn">${esc(String(l.latest.kg))}</b>`;
+    const long = String(l.latest.kg).length >= 5 || String(from == null ? '' : from).length >= 5 ? ' is-long' : '';   // Persian digits overflow a 5-character number (Phase 0 review)
+    const num = up ? `<b class="tw-mn${long}" data-to="${l.latest.kg}" data-from="${from}">${from}</b>` : `<b class="tw-mn${long}">${esc(String(l.latest.kg))}</b>`;
     return `<span class="tw-md"><span class="tw-mw"><span class="tw-sh">${num}<small>${esc(uWord(l.u, l.latest.kg))}</small></span>${ceilFresh(l) ? '<em class="tw-new">New</em>' : ''}</span>`
       + `<span class="tw-ml" translate="no">${esc(shortLift(l.lift))}</span><small>${esc(fmtCeilDate(l.latest.d))}</small></span>`;
   };
-  return toolHTML({ kind: 'hk-str', ic: 'records', name: 'Personal records', sum: `${lifts.length} ${lifts.length === 1 ? 'lift' : 'lifts'}`, click: "goTo('ceiling')",
-    body: `<small class="tw-lab">Your newest records</small><span class="tw-mds">${lifts.slice(0, 3).map(medal).join('')}</span>` });
+  return toolHTML({ kind: 'hk-str', ic: 'records', name: 'Personal records', sum: `${lifts.length} ${lifts.length === 1 ? 'lift tracked' : 'lifts tracked'}`, click: "goTo('ceiling')",
+    body: `<small class="tw-lab">Your newest numbers</small><span class="tw-mds">${lifts.slice(0, 3).map(medal).join('')}</span>` });
 }
 
 // Progress's "Your numbers" rows (Amir, 2026-10-12: Personal records and Body weight moved here from Home). renderPlan() paints
@@ -26843,7 +26959,7 @@ function ceilHeadPlain(kick) {
 // "Tested a lift?" over "+ Log a max": a question titling the action, with the action the louder of the two,
 // because the prose sat in the figure's slot (.hrow-v, 18 px bold) instead of .hrow-q.
 function ceilDoor(onclick) {
-  return `<button type="button" class="hrow ceil-door" onclick="${onclick}">${hrowIc('plus')}<span class="hrow-b"><span class="hrow-l">Log a max</span><span class="hrow-q">Tested one in the gym? Add it here.</span></span><span class="hrow-a" aria-hidden="true">›</span></button>`;
+  return `<button type="button" class="hrow ceil-door" onclick="${onclick}">${hrowIc('plus')}<span class="hrow-b"><span class="hrow-l">Log a max</span><span class="hrow-q">Trained without the app, or did a strength test? Add your result here.</span></span><span class="hrow-a" aria-hidden="true">›</span></button>`;
 }
 
 // Personal Records (the screen was called The Ceiling until 2026-09-26) — the cover (the best lift, the ratio to body weight,
@@ -26911,9 +27027,10 @@ function renderCeiling() {
   const hero = `<button type="button" class="tp-hero" onclick="renderCeilingLiftAt(${lifts.indexOf(best)})">${ceilShieldHTML(best, 'tp-sh-l')}`
     + `<span class="tp-hero-t"><small class="tw-lab">Your best lift</small><b class="tp-hero-n" translate="no">${esc(best.lift)}</b>`
     + (ratio ? `<span class="tp-pill">${ratio} × your body weight</span><small class="tp-sub">On court, strong for your size beats raw kilos.</small>` : '') + `</span></button>`;
+  const prN = prCountNow();
   const wall = lifts.map((l, i) => {
     const d = Math.round(l.delta * 10) / 10;
-    const gain = l.entries.length < 2 ? '<small class="tp-gain is-flat">First estimate</small>'
+    const gain = l.entries.length < 2 ? '<small class="tp-gain is-flat is-base">Baseline</small>'
       : d > 0 ? `<small class="tp-gain">+${d} ${uWord(l.u, d)}</small>`
       : d < 0 ? `<small class="tp-gain is-flat">−${Math.abs(d)} ${uWord(l.u, Math.abs(d))}</small>` : '<small class="tp-gain is-flat">No change yet</small>';
     return `<button type="button" class="tw-md tp-md" onclick="renderCeilingLiftAt(${i})">${ceilShieldHTML(l)}`
@@ -26921,9 +27038,13 @@ function renderCeiling() {
   }).join('');
 
   body.innerHTML = tpPicHTML() + dueHtml()
-    + tpCardHTML({ kind: 'hk-str', ic: 'records', title: 'Personal records', sum: `${lifts.length} ${lifts.length === 1 ? 'lift' : 'lifts'}`,
-      body: hero + `<span class="tw-hr" aria-hidden="true"></span><small class="tw-lab">Every lift, newest first</small><span class="tw-mds tp-wall">${wall}</span>`
-        + `<small class="tp-cap">Each medal is the most you could lift once, worked out from your sets or a test. You never have to test it.</small>` })
+    + tpCardHTML({ kind: 'hk-str', ic: 'records', title: 'Personal records', sum: `${lifts.length} ${lifts.length === 1 ? 'lift tracked' : 'lifts tracked'}`,
+      body: hero + `<span class="tw-hr" aria-hidden="true"></span>`
+        + `<span class="tp-counts"><span class="tp-cnt"><b>${lifts.length}</b><small>${lifts.length === 1 ? 'lift tracked' : 'lifts tracked'}</small></span>`
+        + `<span class="tp-cnt"><b>${prN}</b><small>${prN === 1 ? 'personal record' : 'personal records'}</small></span></span>`
+        + `<small class="tw-lab">Every lift, newest first</small><span class="tw-mds tp-wall">${wall}</span>`
+        + `<small class="tp-cap">Each medal is the most you could lift once, worked out from your sets, a strength test or a result you entered yourself.</small>`
+        + `<small class="tp-cap">Your first result sets the baseline. Beat your previous best in training to earn a personal record.</small>` })
     + ask + addBtn
     + otherLiftsHtml()
     + assistedHtml()
@@ -26931,7 +27052,7 @@ function renderCeiling() {
 }
 // A lift's medal on its page: the cabinet's shield for bests with the lift's number in its own measure, New for a week after a best (ceilFresh()).
 function ceilShieldHTML(l, cls) {
-  return `<span class="tw-mw${cls ? ' ' + cls : ''}"><span class="tw-sh"><b class="tw-mn">${esc(String(l.latest.kg))}</b><small>${esc(uWord(l.u, l.latest.kg))}</small></span>`
+  return `<span class="tw-mw${cls ? ' ' + cls : ''}"><span class="tw-sh"><b class="tw-mn${String(l.latest.kg).length >= 5 ? ' is-long' : ''}">${esc(String(l.latest.kg))}</b><small>${esc(uWord(l.u, l.latest.kg))}</small></span>`
     + `${ceilFresh(l) ? '<em class="tw-new">New</em>' : ''}</span>`;
 }
 // The Personal records page's picture (redesign: every picture 2:1, nothing written on it): the plates, from the moments' set. One that fails is taken away.
@@ -27036,7 +27157,7 @@ function otherLiftsHtml() {
         <span class="ceil-lift-vv"><span class="ceil-lift-v">${w ? histNum(b.w) : b.n}</span><span class="ceil-lift-u">${w ? unitWord(l.u, b.w) : 'reps'}</span></span>
       </button>`;
   }).join('');
-  return `<div class="prog-sec">Your other lifts</div><div class="ceil-list">${rows}</div><p class="ceil-note">These have no estimated max, so their record is your best set. Tap one for its history.</p>`;
+  return `<div class="prog-sec">Your other lifts</div><div class="ceil-list">${rows}</div><p class="ceil-note">These show your best set instead of an estimated max. Tap one to see its history.</p>`;
 }
 
 // "Logged 3 days ago" / "Logged 5 weeks ago". Weeks past a fortnight, because
@@ -27381,8 +27502,9 @@ function renderCeilingLift(lift) {
   paintCover('ceil-board', 'ceil-line', null, '');
 
   const n = l.entries.length, d = Math.round(l.delta * 10) / 10;
-  const since = n < 2 ? 'Your first estimate' : d > 0 ? `+${d} ${uWord(l.u, d)} since your first` : d < 0 ? `−${Math.abs(d)} ${uWord(l.u, Math.abs(d))} since your first` : 'The same as your first';
-  const from = (l.latest.test ? 'Tested on ' : l.latest.auto ? 'From your sets on ' : 'Logged on ') + fmtCeilDate(l.latest.d);
+  // Phase 0's words (ceilEntryKind()): the first number is the baseline, and the change is said against it.
+  const since = n < 2 ? 'Your baseline' : d > 0 ? `+${d} ${uWord(l.u, d)} since your baseline` : d < 0 ? `−${Math.abs(d)} ${uWord(l.u, Math.abs(d))} since your baseline` : 'The same as your baseline';
+  const from = (l.latest.test ? 'Tested max on ' : l.latest.auto ? 'Estimated from your sets on ' : 'Entered by you on ') + fmtCeilDate(l.latest.d);
 
   // The new-best band. Only on the lift that just beat its own record, and only
   // for a week after it happened. In the card's window, under the line; Share it is the page's one black button.
@@ -27414,16 +27536,23 @@ function renderCeilingLift(lift) {
   // programme's name for a lift filed under an older one (see ceilAliasMap), so
   // deleting by the heading would miss the row sitting right there on screen.
   // A row that set a record (it beat every entry before it) can be shared as a New best card, any time (Highlight Reel).
-  const rows = l.entries.slice().reverse().map((e, i) => `
+  // Each row: the set, then what the number IS (Baseline or Personal record; a later max typed in or tested says neither) and where it came from
+  // (Tested max, Estimated from your sets and how sharp, Entered by you), each its own node so the Farsi is written whole (Phase 0, 2026-12-13).
+  const kindWord = { base: 'Baseline', pr: 'Personal record' };
+  const rows = l.entries.slice().reverse().map((e, i) => {
+    const kind = ceilEntryKind(l, l.entries.length - 1 - i);
+    const q = e.auto && !e.test && isFinite(Number(e.r)) && isFinite(Number(e.rpe)) && e.r != null && e.rpe != null && e.r !== '' && e.rpe !== ''
+      ? ceilingQuality(Number(e.r) + Math.max(0, 10 - Number(e.rpe))).label + ' estimate' : '';
+    return `
     <div class="ceil-row">
-      <span class="ceil-row-s">${fmtCeilDate(e.d)} · ${e.w} ${uWord(e.u, e.w)} × ${e.r} @ effort&nbsp;${e.rpe}${
-        e.test ? ' · tested' : e.auto ? ' · from your sets' + (isFinite(Number(e.r)) && isFinite(Number(e.rpe)) && e.r != null && e.rpe != null && e.r !== '' && e.rpe !== ''
-          ? ' · ' + ceilingQuality(Number(e.r) + Math.max(0, 10 - Number(e.rpe))).label + ' estimate' : '') : ''}</span>
+      <span class="ceil-row-s"><span class="ceil-row-set"><span>${fmtCeilDate(e.d)}</span><span>${e.w} ${uWord(e.u, e.w)} × ${e.r} ${Number(e.r) === 1 ? 'rep' : 'reps'}</span>${e.rpe !== '' && e.rpe != null ? `<span>Effort: ${e.rpe} of 10</span>` : ''}</span>
+        <span class="ceil-row-k">${kind ? `<em class="ceil-kind ${kind === 'pr' ? 'is-rec' : 'is-base'}">${kindWord[kind]}</em>` : ''}<span>${ceilSourceWord(e)}</span>${q ? `<span>${q}</span>` : ''}</span></span>
       <b>${e.kg} ${uWord(e.u, e.kg)}</b>
       ${!window.IS_PREVIEW && hlBestSpec(lift, e.d, e.u) ? `<button type="button" class="sh-ic ceil-row-share" onclick="openShareRecord(${i})" aria-label="Share this record">${SH_IC}</button>` : '<span class="sh-ic ceil-row-share" aria-hidden="true"></span>'}
       <button type="button" class="wt-del" onclick="armedTap(this, 'Delete?', () => removeCeilingEntry(${i}))"
         aria-label="Delete this entry">✕</button>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 
   // The reversed row order is rebuilt identically by removeCeilingEntry(), so
   // the index in the attribute and the entry it names cannot drift apart.
@@ -27441,8 +27570,7 @@ function renderCeilingLift(lift) {
     <div class="prog-sec">Every entry</div>
     <div class="ceil-rows">${rows}</div>
     ${at >= 0 ? ceilDoor(`openCeilingForm(${at})`) : ''}
-    <p class="ceil-note">Every entry names the set it came from.<br>
-      Heavier sets closer to failure give the sharper numbers.</p>`;
+    <p class="ceil-note">Each result shows the set it was worked out from. The fewer reps you did and the fewer you had left, the sharper the estimate.</p>`;
   window.scrollTo(0, 0);
 }
 
@@ -36794,7 +36922,7 @@ function histBodyHtml(card, name) {
     html: `${histStrengthHtml(name, S, R)}${histLiftedHtml(S, target, R.recDates)}
     <div class="hs-lbl hs-sec">All sessions</div>
     <div class="hs-list">${rows}</div>
-    ${canAdd || hasRecord ? `<div class="hs-actions">${canAdd ? door('hs-add', 'plus', 'Log a max', 'Tested one in the gym? Add it here.') : ''}${hasRecord ? door('hs-rec', 'records', 'Open in Personal Records', '') : ''}</div>` : ''}`,
+    ${canAdd || hasRecord ? `<div class="hs-actions">${canAdd ? door('hs-add', 'plus', 'Log a max', 'Trained without the app, or did a strength test? Add your result here.') : ''}${hasRecord ? door('hs-rec', 'records', 'Open in Personal Records', '') : ''}</div>` : ''}`,
   };
 }
 // The History body's two doors out: Log a max (the Records form for this lift) and Open in Personal Records (the lift's entries, where
