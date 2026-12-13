@@ -155,7 +155,8 @@ const row = (day, on) => ({ completed_on: on, day, readiness: 4, ready: null, se
     const hits = [...help.matchAll(/.{0,60}(achievement|your level|crew|career|\bXP\b).{0,30}/gi)].map(m => m[0]);   // XP as a word: "explains" and "expected" hold the letters
     C.check('the free help names no achievement, XP, level of yours or crew', hits.length === 0, JSON.stringify(hits.slice(0, 4)));
     C.check('C-3: no door to the page that prices XP (the free version earns none)', await p.evaluate(() => sysDoorHtml('habits') === '' && sysDoorHtml('achievements') === ''));
-    C.check('…and keeps the rest: Progress has its two pages, Share the session is there', /Results opens first: this cycle and its week, then rows for personal records and body weight/.test(help) && /Share the session/.test(help));
+    // the free Results sentence is FREE_HELP's own (the scoreboard, a4a53651, 2026-12-11): numbers since day one, this cycle's sessions, the lifts, its two tools
+    C.check('…and keeps the rest: Progress has its two pages, Share the session is there', /It has two pages\. Results opens first: your numbers since day one, this cycle's sessions, the lifts that moved most, your weeks, then your tools: body weight and personal records\./.test(help) && /Your plan is this cycle/.test(help) && /Share the session/.test(help), help.slice(0, 300));
     await ctx.close();
   }
 

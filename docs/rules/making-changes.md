@@ -108,3 +108,14 @@ that would have saved time, it adds one line there in the same commit.
 - The habit engine is `defer` and arrives with the page's `load` event (`paintTodayCard()`), which can come after the loading screen lifts: under
   parallel load home-progress and habits-list crashed calling `openHabSheet()` / `habToggleOn()` too early, on main too. `H.openProgram()` now waits for
   `document.readyState === 'complete'` and `window.AAHabits`; a new check page opened another way waits for the same before any habit call (2026-12-12).
+- **A change that rewrites a screen, a sentence or a template greps `scripts/headless/` for the old text, selector or markup and fixes the checks in
+  the same commit** (2026-12-13). Four suites failed on main for days because each read what a deliberate change had replaced, and every later session
+  noted them as "fails on main too": love-all-cards read Guided's set circle (hidden since the one-set view, 2026-12-08; a hold's timer is `.gs-hold`)
+  and `.ax-name` (the exercise page's name is `.ex-name`, 2026-12-10); free-week matched the free help's old Results sentence (`FREE_HELP`, 2026-12-11);
+  course-parity-step6 rebuilt the Playbook from a copy of `renderPlaybook()`'s template without the row pictures (`pbThumb()`, 2026-12-11).
+  A failure on main is diagnosed with `git log -S "<the old text>"` before it is noted: if a commit changed it on purpose, the check is what is wrong.
+- `?client=demo` is the free version (`IS_FREE`, 2026-12-09): its Inbox tray is ON (news and Amir's notes, read on the phone), it never asks `get_inbox`.
+  A check that opens the demo passes `stub: { demo: H.fixture({ dated: false }) }` and waits for `DATA` first: without `stub.demo` the app falls back to
+  the gitignored `data/demo.json`, so inbox.js booted the demo only on a PC that had the file and its "no tray" check passed in a fresh worktree by accident.
+- A colour that comes in over a CSS transition is read after the transition ends (`H.until(p, () => !el.getAnimations().length)`), never one frame after
+  the class lands: sign-in's pink edge (`.signin-f`, 0.2 s) still reads `--hair` one frame later, so entry-screens failed under parallel load (2026-12-13).

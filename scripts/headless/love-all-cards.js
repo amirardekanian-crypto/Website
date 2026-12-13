@@ -174,7 +174,10 @@ async function spy(p) { await p.evaluate(() => { window.__buzz = []; navigator.v
     await p.waitForTimeout(300);
     const g = () => p.evaluate(() => { const r = document.querySelector('#step-scroll .ex-set-row.step-current') || document.querySelector('#step-scroll .ex-set-row'); const b = r.querySelector('.ex-set-check'); return { shown: !!b && b.getBoundingClientRect().width > 0, holding: b.classList.contains('holding'), text: b.textContent, done: r.classList.contains('done') }; });
     let s = await g();
-    t.check('Guided shows the same circle on a hold', s.shown, JSON.stringify(s));
+    // Guided shows one set at a time since stage 3b (2026-12-08): the set's own row, its circle with it, is hidden there (.gs-on) and still holds the
+    // state read below; a hold's timer is its pill in the set in hand (.gs-hold, 5ff4bb54, 2026-12-11)
+    const gh = await p.evaluate(() => { const b = document.querySelector('#step-scroll .gs-hold .hold-pill'); const r = b && b.getBoundingClientRect(); return { pill: !!b && r.width > 0 && r.height >= 44, text: b ? b.textContent : '' }; });
+    t.check('Guided shows the hold\'s timer, its pill in the set in hand, and the set is not ticked', gh.pill && /2 s/.test(gh.text) && !s.done && !s.holding, JSON.stringify([gh, s]));
     await p.evaluate(() => { (document.querySelector('#step-scroll .gs-hold .hold-pill') || document.querySelector('#step-scroll .ex-set-row.step-current .hold-pill')).click(); });
     await p.waitForTimeout(300);
     s = await g();
@@ -266,7 +269,7 @@ async function spy(p) { await p.evaluate(() => { window.__buzz = []; navigator.v
     await h.asElement().click();
     await p.waitForTimeout(500);
     const after = await p.evaluate(`(() => { const c = ${H.card(PAIR)}, ov = document.getElementById('hist-overlay'); return { collapsed: c.classList.contains('collapsed'), checked: c.classList.contains('checked'), wt: [...c.querySelectorAll('.round-wt')].map(i => i.value).join(),
-      sheet: ov.classList.contains('visible'), name: (ov.querySelector('.ax-name') || {}).textContent }; })()`);
+      sheet: ov.classList.contains('visible'), name: (ov.querySelector('.ex-name, .ax-name') || {}).textContent }; })()`);   // the exercise page's name is .ex-name since 6a98f423 (2026-12-10)
     t.check(`a tap on a movement's ⓘ opens the About sheet for its entry (${w} px)`, after.sheet && after.name === 'Box Jump', JSON.stringify(after));
     t.check(`…and ticks nothing, folds nothing, types no weight (${w} px)`, after.collapsed === before.collapsed && after.checked === before.checked && after.wt === before.wt && !after.checked, JSON.stringify([before, after]));
     await p.evaluate(() => closeHistorySheet()); await p.waitForTimeout(300);

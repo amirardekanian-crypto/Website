@@ -187,6 +187,9 @@ const isClay = c => { const m = String(c).match(/rgba?\((\d+), (\d+), (\d+)/); i
     await p.fill('#si-user', 'someone_one'); await p.fill('#si-pass', 'abc12345');
     await p.click('#si-go');
     await p.waitForFunction(() => !document.getElementById('si-err').hidden, null, { timeout: 8000 }).catch(() => {});
+    // the pink edge comes in over .signin-f's 0.2 s border transition: read at its first frame the edge is still --hair (failed under parallel load,
+    // 2026-12-12), so wait for the boxes' transitions to end
+    await H.until(p, () => [...document.querySelectorAll('.signin-f')].every(f => !f.getAnimations().length), 1500);
     const E = await p.evaluate(() => { const e = document.getElementById('si-err'), s = getComputedStyle(e), f = document.querySelector('.signin-f'), b = f.getBoundingClientRect(), pw = document.querySelectorAll('.signin-f')[1].getBoundingClientRect(), g = document.getElementById('si-go').getBoundingClientRect(), r = e.getBoundingClientRect();
       return { hidden: e.hidden, text: e.textContent, color: s.color, size: s.fontSize, btn: document.getElementById('si-go').textContent, sent: (window.__STUB.calls || []).indexOf('auth:signIn') >= 0, bad: document.getElementById('signin-form').classList.contains('is-bad'), edge: getComputedStyle(f).borderTopColor, under: r.top >= pw.bottom - 1 && r.bottom <= g.top + 1 }; });
     t.check('Sign in: a refused sign-in shows the sentence and gives the button back', !E.hidden && E.sent && E.btn === 'Sign in' && E.text === 'That username or password is not right. Check the message Amir sent you.', JSON.stringify(E));

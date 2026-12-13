@@ -139,10 +139,16 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     await ctx.close();
   }
   {
-    const { ctx, p } = await open(browser, { opts: { query: '?client=demo' }, bell: null, inbox: null });
-    await H.settle(p);   // openProgram() already waited for the loading screen to go
+    // ?client=demo is the free version since 2026-12-09 (IS_FREE): its tray is ON, with the app's news and Amir's notes read on the phone
+    // (paintInboxTray(), SYS-10; free-week.js checks the rows), and it never asks the server for the crew's Inbox. Its programme is the
+    // stub's (stub.demo), never the gitignored data/demo.json: without it a fresh worktree's demo did not boot and this passed by accident.
+    const { ctx, p } = await open(browser, { opts: { query: '?client=demo' }, bell: null, inbox: null, stub: { demo: H.fixture({ dated: false }) } });
+    await H.until(p, () => window.IS_FREE === true && !!DATA && !document.getElementById('global-inbox').classList.contains('is-off'), 5000);
+    await H.settle(p);
     await p.waitForTimeout(300);   // proving get_inbox is NEVER asked: a short window for a wrong ask to show up in
-    C.check('the demo: no tray, and get_inbox is never asked', !(await p.evaluate(() => { const b = document.getElementById('global-inbox'); return getComputedStyle(b).display !== 'none'; })) && !(await calls(p, 'get_inbox')).length);
+    const d = await p.evaluate(() => ({ free: window.IS_FREE === true, booted: !!DATA, tray: getComputedStyle(document.getElementById('global-inbox')).display !== 'none' }));
+    const asked = (await calls(p, 'get_inbox')).length;
+    C.check('the demo (the free version): it boots from the stub, its tray shows, and get_inbox is never asked', d.free && d.booted && d.tray && !asked, JSON.stringify([d, asked]));
     await ctx.close();
   }
 
@@ -458,9 +464,9 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     await H.until(g.p, () => typeof goTo === 'function' && !!document.querySelector('#global-tabs .nav-item[data-tab="notes"]')); await g.p.evaluate(() => goTo('notes')); await H.until(g.p, () => !!document.getElementById('coach-ask'));
     C.check('…even with no crew on the server at all', !!(await g.p.$('#coach-ask')));
     await g.ctx.close();
-    const d = await open(browser, { opts: { query: '?client=demo' }, bell: null, inbox: null });
-    await H.until(d.p, () => typeof goTo === 'function' && !!document.querySelector('#global-tabs .nav-item[data-tab="notes"]')); await d.p.evaluate(() => goTo('notes')); await on(d.p, 'screen-notes'); await H.settle(d.p);
-    C.check('…but not in the demo', !(await d.p.$('#coach-ask')));
+    const d = await open(browser, { opts: { query: '?client=demo' }, bell: null, inbox: null, stub: { demo: H.fixture({ dated: false }) } });   // the stub's demo, not data/demo.json (see section 1)
+    await H.until(d.p, () => typeof goTo === 'function' && !!DATA && !!document.querySelector('#global-tabs .nav-item[data-tab="notes"]')); await d.p.evaluate(() => goTo('notes')); await on(d.p, 'screen-notes'); await H.settle(d.p);
+    C.check('…but not in the demo', await d.p.evaluate(() => window.IS_DEMO && !!DATA) && !(await d.p.$('#coach-ask')));
     await d.ctx.close();
   }
 

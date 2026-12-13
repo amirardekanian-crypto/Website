@@ -210,7 +210,8 @@ async function suite() {
           const lr = latestRead(cats), first = lr.cat, latest = lr.art;
           // 2026-12-08: the plain line under an English title (its seoTitle without the site tail), and the latest read not listed again
           const plain = (a, cls) => { const d = libPlain(a); return d ? `<span class="${cls}" translate="no">${esc(d)}</span>` : ''; };   // the plain line under an English title (libPlain())
-          const rowOf = a => `<button type="button" class="pb-row" data-file="${esc(a.file || '')}" onclick="openArticle(this.dataset.file)"><span class="sr-b"><span class="sr-name">${esc(a.title || '')}</span>${plain(a, 'sr-for pb-dek')}<span class="sr-meta">${mins(a.readMins)}</span></span><span class="sr-go" aria-hidden="true">›</span></button>`;
+          // 2026-12-11 (e98cafb8): every row starts with its article's own cover, pbThumb()
+          const rowOf = a => `<button type="button" class="pb-row" data-file="${esc(a.file || '')}" onclick="openArticle(this.dataset.file)">${pbThumb(a.file)}<span class="sr-b"><span class="sr-name">${esc(a.title || '')}</span>${plain(a, 'sr-for pb-dek')}<span class="sr-meta">${mins(a.readMins)}</span></span><span class="sr-go" aria-hidden="true">›</span></button>`;
           // 2026-12-08 (Library redesign, stage 6): the latest read is a picture card (.lc-tile.pb-latest), the lesson's own picture or the glossy star
           const art = articleArt(latest.file);
           const cover = `<button type="button" class="lc-tile pb-latest" data-file="${esc(latest.file || '')}" onclick="openArticle(this.dataset.file)">`
