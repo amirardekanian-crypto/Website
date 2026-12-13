@@ -10139,6 +10139,9 @@ function mergeStoredValue(key, localVal, cloudVal, preferLocal) {
         .forEach(f => { if (!win[f]) win[f] = L[f] || C[f] || null; });
       const owned = (((C.pass || {}).owned) || []).concat((((L.pass || {}).owned) || []));
       win.pass = Object.assign({}, C.pass || {}, L.pass || {}, { owned: owned.filter((id, i) => owned.indexOf(id) === i) });
+      // A habit of their own that was DELETED, on either phone, stays deleted (2026-12-13): `gone` is a union, never newest-wins, because
+      // the log's merge (above) is a union by day too and would hand another phone's copy of the deleted days straight back.
+      win.gone = Object.assign({}, C.gone || {}, L.gone || {});
       // The roster timeline only ever appends, and a day it has lost is a day scored against the wrong set
       // of habits for ever. Keep every entry either side has, oldest first, one per date.
       const t = {};
@@ -16801,6 +16804,17 @@ function habLoad() {
   // The timeline of which habits were tracked when: stamped from the first logged day on a phone that has
   // never had one, so an athlete with history scores exactly as they did before.
   H.anchorRoster();
+  // ⚠️ A DELETE MUST SURVIVE ANOTHER PHONE (2026-12-13, checked for Amir: "can you check it yourself?"). The log merges as a union by day,
+  // the larger number per habit, so a second phone that still held a deleted habit's days handed them back at its next sync, hidden (the
+  // habit was off its list) and then pushed to the server, which pays any key in the log (hab_xp()'s custom weight). The config's `gone`
+  // (habRemoveOwn(), unioned by the merge) names every deleted id: its days leave the log here, after the merge, before anything is pushed.
+  const gone = HAB_CFG.gone || {}, live = new Set((HAB_CFG.custom || []).map(c => c.id));
+  let pruned = false;
+  Object.keys(gone).forEach(gid => {
+    if (live.has(gid)) return;
+    Object.keys(HAB_LOG).forEach(day => { const row = HAB_LOG[day]; if (row && typeof row === 'object' && gid in row) { delete row[gid]; pruned = true; } });
+  });
+  if (pruned) { HAB_VIEW = habViewOf(HAB_LOG); H.bind(HAB_CFG, HAB_VIEW, HAB_UI); habSaveLog(); }
 }
 // ⚠️ saveCfg() in AA Proof stamps the roster on every write, because every path that can change which
 // habits count goes through it. The same rule here.
@@ -18062,6 +18076,7 @@ function habRemoveOwn(id) {
   _habArm = null;
   HAB_CFG.custom = (HAB_CFG.custom || []).filter(c => c.id !== id);
   delete HAB_CFG.on[id];
+  HAB_CFG.gone = Object.assign({}, HAB_CFG.gone || {}, { [id]: Date.now() });   // remembered, so another phone's copy cannot bring its days back
   Object.keys(HAB_LOG).forEach(day => { if (HAB_LOG[day] && typeof HAB_LOG[day] === 'object') delete HAB_LOG[day][id]; });
   habSaveLog();
   habSaveCfg();

@@ -861,7 +861,8 @@
 // v467: app files changed (2026-12-12): A warm-up circuit is a shut card like any other (Amir, 2026-12-12: "why the movement prep card is open by default?
 // v468: app files changed (2026-12-12): The Habit tracker, tidied (Amir, 2026-12-12: "you can remove the level and rings around it, or you may show the level somewhere else.
 // v469: app files changed (2026-12-13): Every block family has its own colour (Amir, 2026-12-12: "what kind of categories do we have?
-const CACHE = 'aap-v469';
+// v470: app files changed (2026-12-13): A habit deleted on one phone stays deleted on the other (Amir, 2026-12-13: "can you check it yourself?").
+const CACHE = 'aap-v470';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

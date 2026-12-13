@@ -143,6 +143,8 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
     await p.evaluate(() => habRemoveOwn(HAB_CFG.custom[0].id));
     const after = await p.evaluate(() => ({ n: (HAB_CFG.custom || []).length, log: JSON.stringify(JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_log') || '{}')), said: document.querySelector('.hl-said').textContent }));
     t.check('the second Delete takes the habit and every day of it, and says so in the page', before.logged === 1 && after.n === 2 && !/c_/.test(after.log) && /deleted/.test(after.said), JSON.stringify([before, after]));
+    const goneRec = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_cfg')).gone || {}));
+    t.check('a delete is remembered in the config (gone), so another phone cannot bring it back', goneRec.length === 1 && /^c_/.test(goneRec[0]), JSON.stringify(goneRec));
     // One of their own switched off BEFORE today: it used to vanish from every list while still taking one of the three places
     await p.evaluate(() => { const id = 'c_old_one_x'; HAB_CFG.custom.push({ id, name: 'Old one', goal: 'Old one' }); HAB_CFG.on[id] = false; renderHabitList(); });
     const gone = await p.evaluate(() => { const r = document.querySelector('#screen-habits .hl-row[data-h="c_old_one_x"]'); return { shown: !!r, said: r && r.querySelector('small').textContent, del: !!(r && r.querySelector('.hl-del')), sw: !!(r && r.querySelector('.hl-sw:not(.is-on)')) }; });
@@ -288,6 +290,24 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
     await H.until(p, () => document.querySelector('#hb-sheet .hbs-week'));
     t.check('the session\'s sheet has no run (it is done on training days only)', await p.evaluate(() => !document.querySelector('#hb-sheet .hbs-run')));
     t.check('no page errors (streaks)', p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
+  // ── 3d. a habit deleted on phone A stays deleted on phone B (2026-12-13): B still holds its days; the log's union merge handed them back,
+  //        hidden, and B's next push gave them to the server, which pays any key in the log ──
+  {
+    const c = 'c_cold_shower_x1', LOGB = {}, LOGA = {};
+    for (let n = 1; n <= 5; n++) { LOGB[key(n)] = { water: 8, [c]: 1 }; LOGA[key(n)] = { water: 8 }; }
+    const cfgB = Object.assign({}, CFG, { custom: [{ id: c, name: 'Cold shower', goal: 'Cold shower' }], on: { [c]: true }, updatedAt: Date.now() - 2 * DAY,
+      roster: [{ from: key(20), ids: ['fuel', 'sleep', 'steps', 'strength', 'water', c].sort() }] });
+    const cfgA = Object.assign({}, cfgB, { custom: [], on: {}, gone: { [c]: Date.now() - 3600e3 }, updatedAt: Date.now() - 3600e3 });
+    const progress = { [H.ID + '_hab_cfg']: JSON.stringify(cfgA), [H.ID + '_hab_log']: JSON.stringify(LOGA), [H.ID + '_snapAt']: new Date(Date.now() - 3600e3).toISOString() };
+    const { ctx, p } = await H.openProgram(browser, { seed: { _hab_cfg: cfgB, _hab_log: LOGB, _lastEditAt: new Date(Date.now() - 2 * DAY).toISOString() }, stub: { progress } });
+    const b = await p.evaluate(c => { const log = JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_log') || '{}'), cfg = JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_cfg') || '{}');
+      return { days: Object.keys(log).filter(d => log[d] && c in log[d]).length, water: Object.keys(log).filter(d => log[d] && log[d].water === 8).length, onList: (cfg.custom || []).some(x => x.id === c), gone: !!(cfg.gone || {})[c] }; }, c);
+    t.check('phone B after its sync: the habit A deleted is off its list AND its days are out of its log (the rest kept), the delete remembered',
+      b.days === 0 && b.water === 5 && !b.onList && b.gone, JSON.stringify(b));
+    t.check('no page errors (a delete across phones)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
 

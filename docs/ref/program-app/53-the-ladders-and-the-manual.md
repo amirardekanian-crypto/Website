@@ -178,5 +178,12 @@ from the top, clockwise (mirrored in Farsi): 2 of 3 is two thirds of the way, do
 (`.yd-lv`) where it read the ring, and two career checks my earlier ships had left stale (the Day score's `N/100`, the list's `.hl-pay`) are
 fixed: career 202/202.
 
+**A delete across phones** (2026-12-13, Amir: *"can you check it yourself?"*). Reproduced: phone A deletes its own habit and pushes; phone B,
+which still held the habit's days, pulled, and the log's union merge (larger number per habit) put all of them back, hidden because the
+config (newest wins) had taken the habit off its list; B's next push sent them to the server, whose `hab_xp()` pays any log key at the custom
+weight. One phone alone was safe (its newer edit wins the merge). Fix: `habRemoveOwn()` writes `HAB_CFG.gone[id]`; the config merge unions
+`gone`; `habLoad()` (boot and every pull that merged) deletes a gone id's days from the log and saves. Deletes made before this left no record
+and are not covered. Check: habits-list 3d.
+
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*

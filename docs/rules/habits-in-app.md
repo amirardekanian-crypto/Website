@@ -98,6 +98,10 @@ the habits WHERE THEY LIVE.
   stay. Detail: [`PROGRAM-APP.md`](../../PROGRAM-APP.md) → *The ladders come back*.
   *(Later the same day, Amir: the card is titled Habit tracker, the level ring went and the level is a chip by the score, and each tile's
   ring runs round the whole tile in proportion: "2 out of 3 protein meals ... filled 66%".)*
+- **A deleted habit stays deleted on every phone** (2026-12-13, checked for Amir). The log merges as a union by day, so a second phone holding
+  a deleted habit's days handed them back at its next sync and pushed them to the server, which pays any key in the log. Delete records the id in
+  the config's `gone` (a union in the merge, never newest-wins), and `habLoad()` takes a gone id's days out of the log after every pull, before
+  any push. `habits-list.js` 3d.
 - **Every habit says what counts** (2026-12-08, Amir: *"im ok with your picks"*). What one glass, one protein meal, one night is,
   what counts and what does not: `COUNTS` in `habits-core.js`, the one copy, read as `hb.counts` (`habCounts()` puts the u18 / u16
   lines in place: no protein shake or supplement under 18, no coffee under 16). Drawn on Daily habits and the start screen;
