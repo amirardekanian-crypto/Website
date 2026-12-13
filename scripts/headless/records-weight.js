@@ -241,8 +241,8 @@ const CARD = `(() => {
     const est = await p.evaluate(() => estimateOneRM(90, 5, 9));
     await p.click('#cf-save'); await settle(p);
     const saved = (await read(p, '_1rm')).filter(e => e.d === ymd(new Date()));
-    t.check('Retest saved: the entry is {lift, kg: the estimate, w, r, rpe, d: today, t, test: true}, nothing else',
-      saved.length === 1 && JSON.stringify(Object.keys(saved[0]).sort()) === JSON.stringify(['d', 'kg', 'lift', 'r', 'rpe', 't', 'test', 'w']) && saved[0].lift === 'Barbell Back Squat' && saved[0].kg === est && saved[0].w === 90 && saved[0].r === 5 && saved[0].rpe === 9 && saved[0].test === true && typeof saved[0].t === 'number', JSON.stringify(saved));
+    t.check('Retest saved: the entry is {lift, exId (records Phase 1A, 2026-12-13), kg: the estimate, w, r, rpe, d: today, t, test: true}, nothing else',
+      saved.length === 1 && JSON.stringify(Object.keys(saved[0]).sort()) === JSON.stringify(['d', 'exId', 'kg', 'lift', 'r', 'rpe', 't', 'test', 'w']) && saved[0].exId === 'barbell-back-squat' && saved[0].lift === 'Barbell Back Squat' && saved[0].kg === est && saved[0].w === 90 && saved[0].r === 5 && saved[0].rpe === 9 && saved[0].test === true && typeof saved[0].t === 'number', JSON.stringify(saved));
     await ctx.close();
   }
   {
@@ -318,8 +318,8 @@ const CARD = `(() => {
     await p.click('#cf-save'); await settle(p);
     const after = await read(p, '_1rm'), today = ymd(new Date());
     const added = after.filter(e => !before.some(b => JSON.stringify(b) === JSON.stringify(e)));
-    t.check('Save writes ONE entry, {lift, kg: the estimate, w: 100, r: 5, rpe: 8, d: today, t} with no test key, field by field, and touches no other entry',
-      added.length === 1 && after.length === before.length + 1 && JSON.stringify(Object.keys(added[0]).sort()) === JSON.stringify(['d', 'kg', 'lift', 'r', 'rpe', 't', 'w']) && added[0].lift === 'Barbell Back Squat' && added[0].kg === est && added[0].w === 100 && added[0].r === 5 && added[0].rpe === 8 && added[0].d === today && Math.abs(added[0].t - Date.now()) < 20000, JSON.stringify(added));
+    t.check('Save writes ONE entry, {lift, exId, kg: the estimate, w: 100, r: 5, rpe: 8, d: today, t} with no test key, field by field, and touches no other entry',
+      added.length === 1 && after.length === before.length + 1 && JSON.stringify(Object.keys(added[0]).sort()) === JSON.stringify(['d', 'exId', 'kg', 'lift', 'r', 'rpe', 't', 'w']) && added[0].exId === 'barbell-back-squat' && added[0].lift === 'Barbell Back Squat' && added[0].kg === est && added[0].w === 100 && added[0].r === 5 && added[0].rpe === 8 && added[0].d === today && Math.abs(added[0].t - Date.now()) < 20000, JSON.stringify(added));
     const nb = await read(p, '_ceil_best');
     t.check('Save beating the best writes the New best marker ({lift, kg, prev, d, t}; the picture index i went with the old moment art, 2026-12-09)', !!nb && JSON.stringify(Object.keys(nb).sort()) === JSON.stringify(['d', 'kg', 'lift', 'prev', 't']) && nb.lift === 'Barbell Back Squat' && nb.kg === est && nb.prev === 104 && nb.d === today, JSON.stringify(nb));
     const lp = await p.evaluate(() => ({ title: document.getElementById('ceil-title').textContent, kick: document.querySelector('#screen-ceiling .ceil-kick').textContent, band: ((document.querySelector('.ceil-pr') || {}).innerText || '').toUpperCase(),

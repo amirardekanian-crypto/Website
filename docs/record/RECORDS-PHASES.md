@@ -133,3 +133,32 @@ and the server come from `recordEvents()` / `career_derive()`. Where they part:
 3. The silent rebuild (no XP, no unlock, no push), run twice to prove it, with backups.
 4. The XP switch as a new rulebook version (forward only, D20), achievements reading both kinds.
 5. What the athlete sees: the indicator during training, the finish summary, the labels, the news.
+
+## Phase 1A — exercise ids in newly written logs (2026-12-13, built, not committed)
+
+- `logExId()` / `exIdField()` (program.html, after `spineFor()`): the card's own `exId`; else an id only when the logged name is, at tiers 0-1
+  of `exNameVariants()`, exactly one approved Spine entry; else the field is left out. Written beside `ex` by `buildSessionData()` (standard
+  entries, test cards, circuits and each circuit item), `wsBuildLog()` (Library workouts) and new Personal Records entries (`fillRecords()`:
+  the session entry's OWN id only, never today's card or today's Spine (Codex's review: two cards named "Press" with different ids gave a 2025
+  name-only record whichever id came first); none for an entry joined only through the rename alias; Log a max: the picker row's id, none
+  when two of today's cards share the name with different ids, a past lift only by exact name). Names, merge keys, eligibility, counting, XP and every screen unchanged; old data untouched.
+- Tests: session-queue section 7, library (offline and resend), records-trust sections 8 (incl. the alias case) and 9 (duplicate names,
+  reversed order, historical name-only entries, a reused name, an explicit historical id), records-weight;
+  `scripts/career/rehearse_identity.mjs` (ids change no career fact; risk A pinned: today's `save_session()` drops the ids when an older app
+  resubmits the same session).
+- Proposed separately (not built): a `save_session()` id carry-over for unambiguous resubmissions; a dated, evidence-based historical
+  resolver; durable redirects in their own table. See the Phase 1A report.
+- Risk A, built locally only (not on the live project): `supabase/stage161_keep_log_ids.sql`, `log_keep_ids(new, old)` called by
+  `save_session()` outside coach replacement: an old entry's id is carried only onto the entry at the same position with no id of its own,
+  the same ex, block, type and sets (circuits: rounds and every item's name; items carried the same way), and nothing at all when the two
+  logs differ in length. `rehearse_identity.mjs`: 23/23 (the resubmission keeps every id; changed entries, a supplied id, coach replacement
+  and null logs behave as specified; career facts identical).
+- Found, not fixed: the Personal Records list can lose an id the same way. `mergeStoredValue()`'s `_1rm` branch keeps the local entry on a
+  tie (automatic entries are all t: 0) and `save_progress()` replaces the list whole, so an older phone holding its own copy of the same
+  automatic entry pushes it without the id. A field-level id merge (phone or server) is a separate decision.
+- Codex's final corrections (2026-12-13), local only: stage161 now carries no child ids when the old and the incoming circuit both carry a
+  parent id and the two differ (supplied child ids always kept; an item's weight alone never blocks identity). NEW stage162_keep_record_ids.sql:
+  `recs_keep_ids()` in `save_progress()` carries a stored record's exId onto an incoming one only when exactly one non-deleted stored entry
+  has the same lift, day, unit, source (auto, test), kg, w, r, rpe and t, and the incoming has no exId and is not a deletion marker; nothing
+  added, removed or restored; an untouched list is stored byte for byte. Rehearsals: rehearse_identity 27/27, rehearse_record_ids 32/32,
+  rehearse_records 23/23 (career facts and XP identical for equivalent records).

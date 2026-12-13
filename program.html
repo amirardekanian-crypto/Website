@@ -27303,7 +27303,10 @@ function openCeilingForm(i, asTest) {
   const spec = asTest ? c.test : null;
   // The measure the form opens in: the lift's own (where its records are), else the unit it was last logged in, else kg. The unit button opens a menu of the three (chooseCeilingUnit()).
   const known = ceilingLifts().find(x => x.lift === c.name);
-  _ceilAdd = { lift: c.name, test: c.test, spec: spec, u: known ? uKey(known.u) : lastLoggedUnit(c.name) };
+  // exId (records Phase 1A): a cycle or searched row's own id; a lift from the past only when its NAME is an exact Spine match (logExId()), as its row's id came from the loose lookup.
+  // A name two of today's cards share with different ids ("Press" for two exercises) is ambiguous: no id (Codex's review, 2026-12-13).
+  const ids = new Set((DATA && DATA.workouts && DATA.workouts.days || []).flatMap(d => (d.blocks || []).flatMap(b => (b.exercises || []).filter(x => x && histNorm(x.name) === histNorm(c.name) && x.exId).map(x => x.exId))));
+  _ceilAdd = { lift: c.name, test: c.test, spec: spec, u: known ? uKey(known.u) : lastLoggedUnit(c.name), exId: ids.size > 1 ? '' : c.known ? logExId(c.name) : logExId(c.name, c.exId) };
   _ceilLift = null;
   goTo('ceiling', null, true);
   ceilHeadPlain('Log a max');
@@ -27440,7 +27443,7 @@ function saveCeilingForm() {
   // Must run BEFORE the save: the save replaces this date's entry, and the
   // comparison is against the best on every other date.
   noteNewBest(a.lift, est, day, u);
-  saveCeilingEntry(a.lift, est, kg, rp, rpe, day, !!a.spec, u);
+  saveCeilingEntry(a.lift, est, kg, rp, rpe, day, !!a.spec, u, a.exId);
   if (navigator.vibrate) navigator.vibrate(12);
   // Straight to that lift's history, so the number they just entered is the
   // thing on screen rather than a form that has quietly emptied itself.
@@ -28810,11 +28813,11 @@ function wsBuildLog(dd) {
       if (logW) { try { weights = (JSON.parse(localStorage.getItem(circuitWKey('ws~' + _wsCurrent.id + '~' + name))) || []).map(x => typeof x === 'string' ? x : ''); } catch (e) {} }
       const rr = [];
       for (let r = 1; r <= rounds; r++) { const v = rpeOn('ws', circuitRpeKey(name, r)); if (v) rr.push({ round: r, r: v }); }
-      out.push({ ex: name, block: block.title || '', circuit: true, items: items.map((it, i) => ({ name: it.name, w: weights[i] || '' })), rounds: rr, note: '' });
+      out.push({ ex: name, ...circuitIdField(ex.exId), block: block.title || '', circuit: true, items: items.map((it, i) => ({ name: it.name, w: weights[i] || '', ...exIdField(it.name, it.exId) })), rounds: rr, note: '' });
     } else if (ex.type === 'standard' && !(ex.testId && testOf(ex.testId))) {
       const planned = plannedReps(ex), n = parseInt(rxOf(ex).sets, 10) || 1;
       const log = loadSetLog(exLogName(dd, ex), n, 'ws');
-      out.push({ ex: name, block: block.title || '', reps: planned, sets: log.map(s => ({ w: s.w || '', n: setReps(s, planned), r: s.r || '', d: !!s.d })), note: '' });
+      out.push({ ex: name, ...exIdField(name, ex.exId), block: block.title || '', reps: planned, sets: log.map(s => ({ w: s.w || '', n: setReps(s, planned), r: s.r || '', d: !!s.d })), note: '' });
     }
   }));
   return out;
@@ -32236,14 +32239,14 @@ function buildSessionData(day) {
       const repsKind = data.kind === 'sets' && !!(rxOf(ex).dose && rxOf(ex).dose.kind === 'reps');
       if (data.kind === 'sets') {
         const tid = ex.testId && testOf(ex.testId) ? ex.testId : '';   // a test card (step 5a): ticks only, never a weight or reps; `test: true` keeps it out of every reader of volume
-        log.push(tid ? { ex: ex.name, block: block.title || '', reps: null, test: true,
+        log.push(tid ? { ex: ex.name, ...exIdField(ex.name, ex.exId), block: block.title || '', reps: null, test: true,
           sets: data.log.map(s => ({ w: '', n: null, r: '', d: !!s.d })), note: data.n || '' }
-        : { ex: ex.name, block: block.title || '', reps: planned,
+        : { ex: ex.name, ...exIdField(ex.name, ex.exId), block: block.title || '', reps: planned,
           sets: data.log.map(s => ({ w: s.w || '', n: setReps(s, planned), r: s.r || '', d: !!s.d })),
           note: data.n || '' });
       } else if (data.kind === 'circuit') {
-        log.push({ ex: ex.name, block: block.title || '', circuit: true,
-          items: data.itemNames.map((nm, ii) => ({ name: nm, w: data.weights[ii] || '' })),
+        log.push({ ex: ex.name, ...circuitIdField(ex.exId), block: block.title || '', circuit: true,
+          items: data.itemNames.map((nm, ii) => ({ name: nm, w: data.weights[ii] || '', ...exIdField(nm, ((ex.items || [])[ii] || {}).exId) })),
           rounds: data.rpeRounds, note: data.n || '' });
       }
       if (data.kind === 'sets' && data.log.length) {
@@ -33256,12 +33259,13 @@ function writeCeiling(all) {
 // Saturday and logged on Monday lands on the day it was actually lifted.
 // `u` ('lb' or 'plates'; absent = kg): the measure. `kg` is the estimate and `w` the set, both in that measure (the names are the old ones).
 // One entry a day per lift AND measure: a day in lb does not replace the same day's kg entry.
-function saveCeilingEntry(lift, kg, w, r, rpe, day, test, u) {
+function saveCeilingEntry(lift, kg, w, r, rpe, day, test, u, exId) {
   const d = day || ceilingToday();
   const all = loadCeilingRaw().filter(e => !(e.lift === lift && e.d === d && uKey(e.u) === uKey(u)));
   const entry = { lift: lift, kg: kg, w: w, r: r, rpe: rpe, d: d, t: Date.now() };
   if (uStore(u)) entry.u = uStore(u);
   if (test) entry.test = true;
+  if (exId) entry.exId = exId;   // records Phase 1A (2026-12-13): the lift's Spine id on a NEW entry; the merge key stays lift|d|unit
   all.push(entry);
   writeCeiling(all);
 }
@@ -33414,6 +33418,12 @@ function fillRecords(sessions, celebrate) {
     const lift = s.date && want[histNorm(HIST_ALIAS[e.ex] || e.ex)];
     const b = lift ? histBestSet(e) : null;
     if (!b) return;
+    // An automatic record's exId (records Phase 1A, corrected after Codex's review, 2026-12-13) is the session entry's OWN id and nothing else:
+    // a name-only entry (every session before Phase 1A) stays unresolved, because today's programme card or today's Spine is no evidence of what
+    // was lifted then (two cards may share a name with different ids, and their order decided it), and an entry that reached this lift only
+    // through the rename alias takes none either. Phase 1B's dated resolver is where history gets its ids.
+    if (histNorm(e.ex) !== histNorm(lift)) b.viaAlias = true;
+    else if (e.exId && typeof e.exId === 'string') b.exId = e.exId;
     const m = uKey(b.u);
     const f = (((found[lift] = found[lift] || {})[m] = found[lift][m] || {}));
     if (!f[s.date] || b.est > f[s.date].est) f[s.date] = b;
@@ -33456,7 +33466,7 @@ function fillRecords(sessions, celebrate) {
           // Not a new best: no automatic entry here.
         } else {
           bar = v;
-          next = h ? Object.assign({ lift: lift, kg: h.est, w: h.w, r: h.reps, rpe: h.rpe, d: d, t: 0, auto: true }, h.u ? { u: h.u } : {}) : eff;
+          next = h ? Object.assign({ lift: lift, kg: h.est, w: h.w, r: h.reps, rpe: h.rpe, d: d, t: 0, auto: true }, h.u ? { u: h.u } : {}, !h.viaAlias && h.exId ? { exId: h.exId } : {}) : eff;
         }
       }
       const autos = all.filter(e => e.auto && !e.del && e.d === d && read(e) === lift && uKey(e.u) === m);
@@ -37268,6 +37278,32 @@ function spineFor(name, exId) {
   }
   return null;
 }
+
+// ── The exercise's id in a log entry (records Phase 1A, 2026-12-13) ──
+// A session log used to name a lift by its display name alone, so a rename split its history and Records had to guess the match
+// back (matchRenamed()). From now on every NEWLY written entry (the training day's buildSessionData(), a Library workout's
+// wsBuildLog(), a circuit's items, an automatic or hand-logged record) also carries `exId`, the Spine entry's id, beside `ex`.
+// Forward only: old entries stay name-only and every reader keeps working on the name; nothing here changes what a screen shows.
+//   1. The card's own exId, whatever it is (the coach assigned it; kept even when this phone's Spine has not loaded or lacks it).
+//      A main-lift pick (applyAltPicks()) already made the picked lift the card's own name and exId, so the log follows the lift done.
+//   2. Else an id ONLY when the logged name is, at the two tight tiers of exNameVariants() (0: the name; 1: db/bb/kb spelled out),
+//      the name or alias of exactly ONE approved entry. Two entries sharing it, or a match only at the looser tiers (2, 3), is
+//      no id: a wrong id is worse than none (the audit TWIN-1 rule that spineFor() follows).
+//   3. Else '' and the field is left out (never null, never ''), so an entry without one is the old shape.
+function logExId(name, exId) {
+  if (typeof exId === 'string' && exId.trim()) return exId;
+  if (!SPINE || !name) return '';
+  const vs = exNameVariants(String(name));
+  for (let t = 0; t < 2; t++) {
+    const ids = vs[t] && SPINE_IDX[t][vs[t]];
+    if (ids && ids.length) return ids.length === 1 ? ids[0] : '';
+  }
+  return '';
+}
+function exIdField(name, exId) { const id = logExId(name, exId); return id ? { exId: id } : {}; }
+// A circuit's own title is a description, not an exercise (the programme validator asks ids of its items, never of the container): its
+// exId is the one the card was given, if any, and never inferred from the title by a Spine name match (Codex's review, 2026-12-13).
+function circuitIdField(exId) { return typeof exId === 'string' && exId.trim() ? { exId: exId } : {}; }
 
 // ── Because (2026-09-24) ────────────────────────────────────────────────
 // Idea #4: why THIS athlete has this exercise, written by the pipeline as

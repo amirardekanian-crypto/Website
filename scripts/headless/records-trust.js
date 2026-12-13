@@ -110,6 +110,85 @@ const text = (p, sel) => p.evaluate(s => document.querySelector(s).textContent.r
     t.check('7d: no page error (ordinary session)', p.errs.length === 0, p.errs.join(' | '));
   }
 
+  // ── 8. Records Phase 1A (2026-12-13): a NEW record carries `exId`; history with name-only entries reads exactly as before, and an old record is not rewritten ──
+  {
+    const oldS = sess(20, [S('Barbell Back Squat', 6, [set(80, 6, 7), set(80, 6, 7)]), S('Dumbbell Bulgarian Split Squat', 5, [set(20, 5, 9)])]);   // before the ids: name only
+    const A = await H.openProgram(browser, { spine: SPINE, hist: [oldS], w: 390 });
+    await H.until(A.p, () => JSON.parse(localStorage.getItem(ATHLETE_ID + '_1rm') || '[]').some(e => e.lift === 'Barbell Back Squat' && e.auto), 3000);
+    const legacy = (await store(A.p)).filter(e => e.auto && !e.del).map(e => { const c = Object.assign({}, e); delete c.exId; return c; });   // the entries as they were before this change
+    t.check('8: setup: the old session filed its records (both lifts)', legacy.length === 2, JSON.stringify(legacy));
+    await A.ctx.close();
+    const newS = sess(6, [Object.assign(S('Barbell Back Squat', 6, [set(90, 6, 7), set(90, 6, 7)]), { exId: 'barbell-back-squat' }), S('Dumbbell Bulgarian Split Squat', 5, [set(25, 5, 9)])]);
+    const { ctx, p } = await H.openProgram(browser, { spine: SPINE, hist: [newS, oldS], seed: { _1rm: legacy }, w: 390 });
+    await H.until(p, d => JSON.parse(localStorage.getItem(ATHLETE_ID + '_1rm') || '[]').some(e => e.lift === 'Barbell Back Squat' && e.d === d && e.auto), 3000, day(6));
+    await H.settle(p);
+    const all = await store(p), au = all.filter(e => e.auto && !e.del);
+    const sqNew = au.find(e => e.lift === 'Barbell Back Squat' && e.d === day(6)), dbNew = au.find(e => e.lift === 'Dumbbell Bulgarian Split Squat' && e.d === day(6));
+    t.check('8: a new automatic record takes its session entry\'s exId', !!sqNew && sqNew.exId === 'barbell-back-squat', JSON.stringify(sqNew));
+    t.check('8: …and a name-only entry takes NO id (not the cycle card\'s: today\'s card is no evidence of what was lifted; Codex\'s review)', !!dbNew && !('exId' in dbNew), JSON.stringify(dbNew));
+    const olds = au.filter(e => e.d === day(20));
+    t.check('8: an existing record with no exId is not rewritten (same fields, still no exId, still t: 0)', olds.length === 2 && olds.every(e => !('exId' in e) && legacy.some(l => JSON.stringify(l) === JSON.stringify(e))), JSON.stringify(olds));
+    t.check('8: the merge key is unchanged: one entry per lift, day and measure', new Set(au.map(e => e.lift + '|' + e.d + '|' + (e.u || ''))).size === au.length);
+    const hs = await p.evaluate(() => ({ sq: historyFor('Barbell Back Squat').length, series: histSeries('Barbell Back Squat').pts.length, db: historyFor('Dumbbell Bulgarian Split Squat').length }));
+    t.check('8: History reads name-only and id entries together (2 sessions of the squat and the split squat)', hs.sq === 2 && hs.db === 2 && hs.series >= 2, JSON.stringify(hs));
+    // Log a max: the picker row's exId goes on the entry
+    await p.evaluate(() => { const i = ceilingPicks('').all.findIndex(c => c.name === 'Barbell Back Squat'); openCeilingForm(i, false); });
+    await H.until(p, () => !!document.getElementById('cf-kg'), 3000);
+    await p.evaluate(() => { document.getElementById('cf-kg').value = '100'; document.getElementById('cf-rp').value = '5'; document.getElementById('cf-rpe').value = '8'; saveCeilingForm(); });
+    await H.until(p, () => JSON.parse(localStorage.getItem(ATHLETE_ID + '_1rm') || '[]').some(e => e.lift === 'Barbell Back Squat' && !e.auto && e.kg > 0), 3000);
+    const hand = (await store(p)).find(e => e.lift === 'Barbell Back Squat' && !e.auto && !e.del);
+    t.check('8: Log a max saves the lift\'s exId on the new entry', !!hand && hand.exId === 'barbell-back-squat' && hand.w === 100 && hand.r === 5 && hand.rpe === 8, JSON.stringify(hand));
+    t.check('8: no page error (ids)', p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+    // a session logged under an OLD name that reaches this lift only through the rename alias (BB Back Squat → Barbell Back Squat): its record takes
+    // NO id, not the old entry's and not the cycle card's (a join by name is the uncertain case; Phase 1A leaves it unresolved)
+    const aliasS = sess(4, [Object.assign(S('BB Back Squat', 6, [set(95, 6, 7), set(95, 6, 7)]), { exId: 'some-older-squat' })]);
+    const R = await H.openProgram(browser, { spine: SPINE, hist: [aliasS], w: 390 });
+    await H.until(R.p, d => JSON.parse(localStorage.getItem(ATHLETE_ID + '_1rm') || '[]').some(e => e.d === d && e.auto), 3000, day(4));
+    const ar = await R.p.evaluate(d => ({ alias: (typeof HIST_ALIAS !== 'undefined' && HIST_ALIAS['BB Back Squat']) || null,
+      recs: JSON.parse(localStorage.getItem(ATHLETE_ID + '_1rm') || '[]').filter(e => e.d === d && e.auto && !e.del) }), day(4));
+    t.check('8: a record from an entry joined only by the rename alias carries no exId (neither the old entry\'s nor the card\'s)',
+      ar.alias === 'Barbell Back Squat' && ar.recs.length === 1 && ar.recs[0].lift === 'Barbell Back Squat' && !('exId' in ar.recs[0]), JSON.stringify(ar));
+    await R.ctx.close();
+  }
+
+  // ── 9. Records Phase 1A, Codex's review (2026-12-13): a historical name-only session never inherits today's programme id or today's Spine id ──
+  {
+    const rx = { sets: 3, reps: 5, rest: 120 };
+    const progWith = cards => { const P = H.fixture(); P.workouts.days[0].blocks.push({ title: 'Phase 1A', exercises: cards.map(c => Object.assign({ type: 'standard', rx }, c)) }); return P; };
+    const SP9 = SPINE.concat([sp('barbell-overhead-press', 'Barbell Overhead Press', 'push-vertical'), sp('dumbbell-shoulder-press', 'Dumbbell Shoulder Press', 'push-vertical'),
+      sp('front-squat', 'Front Squat', 'squat')]);
+    const old = (ago, ex, w, extra) => sess(ago, [Object.assign(S(ex, 5, [set(w, 5, 8), set(w, 5, 8)]), extra || {})]);
+    const autoOn = async (prog, hist, d) => {
+      const { ctx, p } = await H.openProgram(browser, { prog, spine: SP9, hist, w: 390 });
+      await H.until(p, dd => JSON.parse(localStorage.getItem(ATHLETE_ID + '_1rm') || '[]').some(e => e.d === dd && e.auto), 3000, d);
+      const recs = await p.evaluate(dd => JSON.parse(localStorage.getItem(ATHLETE_ID + '_1rm') || '[]').filter(e => e.d === dd && e.auto && !e.del), d);
+      await ctx.close();
+      return recs;
+    };
+    // two of today's cards share the name "Press" with different ids; a 2025 session logged "Press" by name only, then a newer one (so a record files)
+    const PRESS = [{ name: 'Press', exId: 'barbell-overhead-press' }, { name: 'Press', exId: 'dumbbell-shoulder-press' }];
+    const hP = [old(380, 'Press', 45), old(400, 'Press', 40)];
+    const r1 = await autoOn(progWith(PRESS), hP, day(380)), r2 = await autoOn(progWith(PRESS.slice().reverse()), hP, day(380));
+    t.check('9: duplicate names with different ids: the historical name-only "Press" record carries no id', r1.length === 1 && !('exId' in r1[0]), JSON.stringify(r1));
+    t.check('9: reversing the programme order changes nothing (still no id; it gave the first card\'s id before)', r2.length === 1 && !('exId' in r2[0]) && r1[0].kg === r2[0].kg, JSON.stringify(r2));
+    // a historical name reused by a different current exercise: today's "Front Squat" card and an exact Spine entry exist; the 2025 entry is name-only
+    const FS = [{ name: 'Front Squat', exId: 'front-squat' }];
+    const r3 = await autoOn(progWith(FS), [old(380, 'Front Squat', 70), old(400, 'Front Squat', 60)], day(380));
+    t.check('9: a historical name-only entry whose name today\'s card and Spine reuse takes no id (neither the card\'s nor the exact Spine match)', r3.length === 1 && !('exId' in r3[0]), JSON.stringify(r3));
+    // an explicit historical id that differs from today's card: the entry's own id is kept
+    const r4 = await autoOn(progWith(FS), [old(380, 'Front Squat', 70, { exId: 'front-squat-2025' }), old(400, 'Front Squat', 60)], day(380));
+    t.check('9: an explicit historical id that differs from today\'s card stays the entry\'s own (front-squat-2025)', r4.length === 1 && r4[0].exId === 'front-squat-2025', JSON.stringify(r4));
+    // and a new session that carries the performed card's id still gives its record that id
+    const r5 = await autoOn(progWith(FS), [old(3, 'Front Squat', 75, { exId: 'front-squat' }), old(10, 'Front Squat', 70)], day(3));
+    t.check('9: a new session\'s record keeps the performed card\'s id', r5.length === 1 && r5[0].exId === 'front-squat', JSON.stringify(r5));
+    // Log a max on a name two of today's cards share with different ids: no id
+    const { ctx, p } = await H.openProgram(browser, { prog: progWith(PRESS), spine: SP9, hist: [], w: 390 });
+    const lm = await p.evaluate(() => { const i = ceilingPicks('').all.findIndex(c => c.name === 'Press'); openCeilingForm(i, false); return _ceilAdd && _ceilAdd.exId; });
+    t.check('9: Log a max on a name two of today\'s cards share with different ids carries no id', lm === '' || lm == null, JSON.stringify(lm));
+    await ctx.close();
+  }
+
   await browser.close();
   process.exit(t.report() ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
