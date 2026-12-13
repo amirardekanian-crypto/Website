@@ -274,6 +274,10 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
     const pop2 = await H.until(p, () => { const e = document.querySelector('.hb-runpop.is-big'); return e && e.textContent + ':' + e.closest('.hb-wrap').classList.contains('is-burst'); }, 3000);
     const b = await p.evaluate(() => ({ pill: (document.querySelector('#home-today-wrap .yd-run') || {}).textContent, sub: (document.querySelector('#home-today-wrap .today-s') || {}).textContent }));
     t.check('7 days is a milestone: "A week in a row!", bigger, and the tile glows once', pop2 === 'A week in a row!:true', pop2);
+    // the day just became perfect (2026-12-13): a burst and Perfect day! over the bar, then gone; the bar's end is a star, never words that collide at 320 px
+    const perf = await H.until(p, () => { const b = document.querySelector('#home-today-wrap .yd-perf b'); return b && b.textContent + ':' + document.querySelectorAll('#home-today-wrap .yd-perf i').length; }, 3000);
+    t.check('a day that becomes perfect has its moment: Perfect day! and a burst over the bar, nothing to dismiss', perf === 'Perfect day!:18' && await p.evaluate(() => !!document.querySelector('#home-today-wrap .ydb-p svg')), perf);
+    await H.until(p, () => !document.querySelector('.yd-perf'), 4000);
     t.check('once today counts the run stays on Home (it used to go): Perfect day and 7 days in a row', b.sub === 'Perfect day' && b.pill === '7 days in a row', JSON.stringify(b));
     await p.evaluate(() => { habSetVal('water', 7); });
     const part = await p.evaluate(() => (document.querySelector('#home-today-wrap .hb-wrap[data-h="water"] .hm-arc path') || { getAttribute: () => 'none' }).getAttribute('stroke-dasharray'));

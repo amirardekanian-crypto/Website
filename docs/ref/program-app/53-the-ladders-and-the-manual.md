@@ -185,5 +185,7 @@ weight. One phone alone was safe (its newer edit wins the merge). Fix: `habRemov
 `gone`; `habLoad()` (boot and every pull that merged) deletes a gone id's days from the log and saves. Deletes made before this left no record
 and are not covered. Check: habits-list 3d.
 
+**Small phones and the perfect day** (2026-12-13, Amir: *"yes do the rest one by one"*). At 320, 360 and 375 px the card fits with nothing cut or sideways, but *Counts* ran into *Perfect day* under the bar (English) and wrapped to two lines (Farsi): the end is a star now (`.ydb-p`), the labels one line. A day that becomes perfect has its moment (`habPerfectPop()` from `habSetVal()`, today on the way up): the bar shines, 18 pieces in the kinds' colours burst over it and *Perfect day!* rises, gone in about two seconds. Seen, not fixed: Farsi's whole steps number (۷٬۴۲۷/۱۰٬۰۰۰) is cut on its tile at 320 px, as before. Check: habits-list 3c.
+
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*

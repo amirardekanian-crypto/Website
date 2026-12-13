@@ -7868,7 +7868,19 @@
   /* The Day score and A's bar (2026-12-12) */
   .yd-sl { display: block; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
   .today-v small { margin-inline-start: 2px; font: 600 var(--fs-body)/1 'Barlow', sans-serif; color: var(--ring); }
-  .yd-bar { margin: 0 0 12px; }
+  .yd-bar { position: relative; margin: 0 0 12px; }
+  /* The perfect day's moment (2026-12-13): the bar shines, a burst in the kinds' colours, Perfect day! over it */
+  .yd-bar.is-shine .ydb-f { animation: ydbShine 1.6s ease-out 1; }
+  @keyframes ydbShine { 0% { filter: brightness(1); } 30% { filter: brightness(1.25) saturate(1.2); } 100% { filter: brightness(1); } }
+  .yd-perf { position: absolute; inset-inline: 0; top: -6px; height: 0; z-index: 4; pointer-events: none; display: grid; place-items: center; }
+  .yd-perf i { position: absolute; width: 8px; height: 8px; border-radius: 3px; opacity: 0; animation: ydPerfDot 1.4s cubic-bezier(.2,.7,.3,1) forwards; }
+  .yd-perf i:nth-child(odd) { border-radius: 50%; width: 7px; height: 7px; animation-delay: .06s; }
+  @keyframes ydPerfDot { 0% { opacity: 1; transform: translate(0, 0) scale(.6) rotate(0); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1) rotate(200deg); } }
+  .yd-perf b { display: inline-flex; align-items: center; gap: 4px; padding: 7px 14px 7px 9px; border-radius: 99px; background: var(--fill); color: var(--act-on);
+    font: 700 var(--fs-body)/1 'Barlow', sans-serif; white-space: nowrap; animation: perfPop 2.2s ease-out forwards; }
+  @keyframes perfPop { 0% { opacity: 0; transform: translateY(10px) scale(.7); } 14% { opacity: 1; transform: translateY(-4px) scale(1.12); } 24% { transform: translateY(0) scale(1); } 80% { opacity: 1; transform: translateY(-12px); } 100% { opacity: 0; transform: translateY(-22px); } }
+  .yd-perf b svg { fill: var(--k-pow-f); }
+  @media (prefers-reduced-motion: reduce) { .yd-perf i { display: none; } .yd-perf b { animation: habPopQuiet 2s linear forwards; } .yd-bar.is-shine .ydb-f { animation: none; } }
   .ydb-t { position: relative; height: 28px; overflow: hidden; border-radius: 99px; background: repeating-linear-gradient(115deg, var(--sand) 0 3px, var(--row) 3px 7px); box-shadow: inset 0 0 0 1px var(--hair); }
   .ydb-f { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 99px; transition: width .4s ease;
     background: repeating-linear-gradient(115deg, rgba(255,255,255,.35) 0 2px, transparent 2px 6px), linear-gradient(90deg, var(--k-str-f), var(--k-rec-f) 45%, var(--k-cond-f) 80%, var(--k-pow-f)); }
@@ -7880,7 +7892,8 @@
   .ydb-s i:nth-child(4) { width: 4px; height: 4px; animation-delay: 1.2s; }
   @keyframes ydbSpark { 0%, 100% { opacity: .35; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
   .ydb-l { position: relative; height: 16px; margin-top: 6px; font: 600 var(--fs-label)/1.3 'Barlow', sans-serif; color: var(--grey); }
-  .ydb-l span { position: absolute; inset-inline-start: 0; }
+  .ydb-l span { position: absolute; inset-inline-start: 0; white-space: nowrap; }   /* one line, even in Farsi at 320 */
+  .ydb-l .ydb-p svg { display: block; fill: var(--k-rec-f); }   /* the perfect end: a star (2026-12-13: "Perfect day" ran into "Counts" at 320 px; the line under the bar says Perfect day when it is) */
   .ydb-l .ydb-c { inset-inline-start: calc(80% - 4px); transform: translateX(-100%); color: var(--ink); }   /* ends at the line, clear of Perfect */
   html[dir="rtl"] .ydb-l .ydb-c, html.is-fa .ydb-l .ydb-c { transform: translateX(100%); }
   .ydb-l .ydb-p { inset-inline: auto 0; }
@@ -16865,7 +16878,7 @@ function habSetVal(id, v) {
   const h = H.byId(id);
   const ceiling = Math.max((h.target || 1) * (H.XP_RULES.dailyCap || 3), Number(HAB_LOG[k][id]) || 0);
   const was = habXpOf(h, k);
-  const isT = k === H.TKEY(), runWas = isT ? habRunNow(h) : 0, doneWas = H.isDone(h, k), dayWas = isT && H.dayQualifies(k);
+  const isT = k === H.TKEY(), runWas = isT ? habRunNow(h) : 0, doneWas = H.isDone(h, k), dayWas = isT && H.dayQualifies(k), perfWas = isT && H.isPerfect(k);
   HAB_LOG[k][id] = Math.max(0, Math.min(Number(v) || 0, ceiling));
   habSaveLog();
   if (id === 'steps') actHintArm();   // the one-time "add your other activity too" (2026-11-24)
@@ -16882,6 +16895,7 @@ function habSetVal(id, v) {
     if (runNow >= 2 && runNow > runWas) setTimeout(() => habRunPop(id, runNow, habRunMilestone(runNow)), got > 0 && careerOnT() ? 650 : 0);
   }
   if (isT && !dayWas && H.dayQualifies(k)) setTimeout(habDayRunPop, 120);
+  if (isT && !perfWas && H.isPerfect(k)) setTimeout(habPerfectPop, 350);   // the day just became perfect (2026-12-13)
   // A habit ticked pays XP on the server's side of the career, so ask for the level again once the push
   // has had time to land. The same wait the Proof strip used to take.
   if (typeof careerOnT === 'function' && careerOnT() && typeof refreshCareerSoon === 'function') refreshCareerSoon(3000);
@@ -17209,7 +17223,7 @@ function habDayBarHtml(score, counts, perfect) {
   const say = 'Day score ' + score + ' of 100. ' + (perfect ? 'Perfect day' : counts ? 'Today counts' : 'The day counts at 80');
   return `<div class="yd-bar${counts ? ' is-on' : ''}" role="img" aria-label="${esc(say)}"><div class="ydb-t"><span class="ydb-f" style="width:${Math.max(0, Math.min(100, score))}%"></span><span class="ydb-m"></span>`
     + (counts ? '<span class="ydb-s"><i></i><i></i><i></i><i></i></span>' : '')
-    + `</div><div class="ydb-l" aria-hidden="true"><span class="ydb-c">Counts</span><span class="ydb-p">Perfect day</span></div></div>`;
+    + `</div><div class="ydb-l" aria-hidden="true"><span class="ydb-c">Counts</span><span class="ydb-p"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 2.5l2.7 6 6.5.6-4.9 4.3 1.5 6.4L12 16.5l-5.8 3.3 1.5-6.4L2.8 9.1l6.5-.6z"/></svg></span></div></div>`;
 }
 // THE WEEK ON HOME (2026-12-12, Amir: "you could see the 7 days on the first screen, and you could click on it, and it would open the day to see,
 // but you could only change the past 3 days"; he picked: at the top of Your day, a tick when the day counted, an old day opened to look at).
@@ -17320,6 +17334,26 @@ function habRunPop(id, n, big) {
   setTimeout(() => el.remove(), big ? 2600 : 1900);
 }
 // The day's run, when today has just started counting: the run pill on Home lights up once.
+// THE PERFECT DAY, celebrated (2026-12-13, Amir: "yes do the rest"; streaks had their moment, a perfect day only sparkled): the moment today
+// becomes perfect, the bar shines and a burst in the five kinds' colours goes off over it with Perfect day! Gone in two seconds, nothing to
+// dismiss (the habits' rule since 2026-10-20). Today only, on the way up (habSetVal()).
+function habPerfectPop() {
+  const card = document.querySelector('#home-today-wrap .today-card'), bar = card && card.querySelector('.yd-bar');
+  if (!card || !bar) return;
+  const box = document.createElement('div');
+  box.className = 'yd-perf';
+  box.setAttribute('role', 'status');
+  const cols = ['var(--k-str-f)', 'var(--k-pow-f)', 'var(--k-cond-f)', 'var(--k-rec-f)', 'var(--k-hab-f)'];
+  let dots = '';
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI * 2, d = 50 + (i % 3) * 22;
+    dots += `<i style="--dx:${Math.round(Math.cos(a) * d * 1.6)}px;--dy:${Math.round(Math.sin(a) * d)}px;background:${cols[i % 5]}"></i>`;
+  }
+  box.innerHTML = dots + `<b><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.5l2.7 6 6.5.6-4.9 4.3 1.5 6.4L12 16.5l-5.8 3.3 1.5-6.4L2.8 9.1l6.5-.6z"/></svg>${esc('Perfect day!')}</b>`;
+  bar.appendChild(box);
+  bar.classList.add('is-shine');
+  setTimeout(() => { box.remove(); bar.classList.remove('is-shine'); }, 2300);
+}
 function habDayRunPop() {
   const p = document.querySelector('#home-today-wrap .yd-run');
   if (!p) return;
