@@ -8743,7 +8743,7 @@ S['look-a-habits-strength'] = async (b) => {
 
   // 1. the habits card
   const hab = await txt('.a-hab');
-  check(r, 'the habits card is titled "Habits against their targets" and its verdict is built from the last 7 days (Read 10 pages and Stretch met on under 3 days)', /^Habits against their targets Read 10 pages and Stretch are far under\./.test(hab || ''), hab && hab.slice(0, 120));
+  check(r, 'the habits card is titled "Habits against their targets" and its verdict is built from the last 7 days (Read 10 pages and Stretch met on under 3 days)', /^Habits against their targets\b[\s\S]*?Read 10 pages and Stretch are far under\./.test(hab || ''), hab && hab.slice(0, 120));
   const keys = await page.evaluate(() => [...document.querySelectorAll('.a-hab .a-key')].map(k => ({ name: k.querySelector('.a-key-h b').textContent, chip: k.querySelector('.a-chip').textContent.trim(), tone: k.querySelector('.a-chip').className, nums: [...k.querySelectorAll('.a-split-n b')].map(x => x.textContent), labels: [...k.querySelectorAll('.a-split-n small')].map(x => x.textContent), bar: !!k.querySelector('.a-split-bar') })));
   check(r, 'the two key habits are the ones the cycle names (Sleep, then Steps), each a duel: the 7-day average against the target', keys.length === 2 && keys[0].name === 'Sleep' && keys[1].name === 'Steps' && keys.every(k => k.bar), keys);
   check(r, 'Sleep: 6.9 hours a day on average against 7.5, "target met 3 of 7 days" (watch)', !!keys[0] && keys[0].nums.join('|') === '6.9|7.5' && keys[0].labels.join('|') === 'hours a day, on average|target' && keys[0].chip === 'target met 3 of 7 days' && / watch/.test(keys[0].tone), keys[0]);
@@ -8751,7 +8751,10 @@ S['look-a-habits-strength'] = async (b) => {
   const rest = await page.evaluate(() => [...document.querySelectorAll('.a-hab .a-hr')].map(x => ({ t: x.innerText.replace(/\s+/g, ' ').trim(), dots: x.querySelectorAll('.sq').length, met: x.querySelectorAll('.sq.met').length, cls: x.className })));
   const row = n => rest.find(x => x.t.startsWith(n));
   check(r, 'the rest are rows with a dot a day and the count: Protein 2.8 of 3 meals 4 of 7, Water 6.8 of 8 glasses 4 of 7, Stretch 2 of 7, Read 10 pages 1 of 7 (Session and the two key habits are not among them)', rest.length === 4 && !!row('Protein') && /2\.8 of 3 meals 4 of 7$/.test(row('Protein').t) && /6\.8 of 8 glasses 4 of 7$/.test(row('Water').t) && /2 of 7$/.test(row('Stretch').t) && /1 of 7$/.test(row('Read 10 pages').t) && rest.every(x => x.dots === 7) && row('Protein').met === 4 && /miss/.test(row('Read 10 pages').cls) && /watch/.test(row('Protein').cls), rest);
-  const chips = await page.evaluate(() => [...document.querySelectorAll('.a-hab .a-chips4 .a-chip')].map(c => c.innerText.replace(/\s+/g, ' ').trim()));
+  const dayc = await page.evaluate(() => [...document.querySelectorAll('.a-hab .a-dayc .a-chip')].map(c => c.innerText.replace(/\s+/g, ' ').trim()));
+  // 2026-12-13: the Day score and the run, as the athlete's phone shows them (the engine bound with the court credit and their own steps number)
+  check(r, 'the day chips: today\'s Day score, the 7-day average, the run and its best', dayc.length === 3 && /^Day score \d+ today$/.test(dayc[0]) && /^\d+ average, last 7 days$/.test(dayc[1]) && /^(\d+ days? in a row|No run)( · best \d+)?$/.test(dayc[2]), dayc);
+  const chips = await page.evaluate(() => [...document.querySelectorAll('.a-hab .a-chips4:not(.a-dayc) .a-chip')].map(c => c.innerText.replace(/\s+/g, ' ').trim()));
   check(r, 'two chips: "Court 4 h 30 this week" and "Sessions 2 this week"', chips.join('|') === 'Court 4 h 30 this week|Sessions 2 this week', chips);
   // the steps target: the number set by the app, and "Change" opens the controls that call coach_set_steps_target
   const stc = await page.evaluate(() => { const d = document.getElementById('stc-ava_test'); const i = document.getElementById('st-in-ava_test'); return d ? { open: d.open, head: d.querySelector('summary').innerText.replace(/\s+/g, ' ').trim(), inputShown: !!i && i.checkVisibility() } : null; });
@@ -8897,10 +8900,10 @@ S['habits-view'] = async (b) => {
   let rows = await rowsOf();
   check(r, 'one row an athlete who logged a habit or court time in the last 7 days (Ava, Cara, Dan), default sort Sleep lowest first (nothing logged counts lowest)', rows.length === 3 && rows.map(x => x.href).join() === '#a/cara_free,#a/dan_proof,#a/ava_test', rows.map(x => x.href));
   const heads = await page.evaluate(() => [...document.querySelectorAll('.hv thead th')].map(th => th.innerText.trim() + (th.getAttribute('aria-sort') === 'ascending' ? '*' : '')).join('|'));
-  check(r, 'the columns are Athlete, Sleep, Steps, Protein, Water, Other habits, Court, each head a button, Sleep the sorted one', heads === 'Athlete|Sleep*|Steps|Protein|Water|Other habits|Court' && (await page.locator('.hv thead th button').count()) === 7, heads);
+  check(r, 'the columns are Athlete, Sleep, Steps, Protein, Water, Other habits, Court, Day score, Run, each head a button, Sleep the sorted one', heads === 'Athlete|Sleep*|Steps|Protein|Water|Other habits|Court|Day score|Run' && (await page.locator('.hv thead th button').count()) === 9, heads);
   const ava = rows.find(x => x.href === '#a/ava_test'), cara = rows.find(x => x.href === '#a/cara_free'), dan = rows.find(x => x.href === '#a/dan_proof');
   // cells: sleep, steps, fuel, water, other, court
-  check(r, 'Ava: Sleep 6.9 h, Steps 17.4k (all the activity shown, 2026-11-24), Protein 2.8, Water 6.8, Other habits 3/14 (Stretch and the custom one; Session is left out), Court 4 h 30', ava.cells.map(c => c.v).join('|') === '6.9 h|17.4k|2.8|6.8|3/14|4 h 30', ava.cells.map(c => c.v));
+  check(r, 'Ava: Sleep 6.9 h, Steps 17.4k (all the activity shown, 2026-11-24), Protein 2.8, Water 6.8, Other habits 3/14 (Stretch and the custom one; Session is left out), Court 4 h 30', ava.cells.slice(0, 6).map(c => c.v).join('|') === '6.9 h|17.4k|2.8|6.8|3/14|4 h 30' && /^\d+$/.test(ava.cells[6].v) && /^\d+$/.test(ava.cells[7].v), ava.cells.map(c => c.v));
   check(r, 'Ava\'s Sleep strip is seven bars, oldest left: under met under under met under met; Steps (typed + credit) reads under met none met met met met and neither Steps nor Water is clay', ava.cells[0].strip === 'under met under under met under met' && ava.cells[1].strip === 'under met none met met met met' && !ava.cells[1].clay && !ava.cells[3].clay, [ava.cells[0].strip, ava.cells[1].strip]);
   check(r, 'Cara: nothing logged for Sleep reads — in clay; Steps 9k (all under), Water 8 (all met)', cara.cells[0].v === '—' && cara.cells[0].clay && cara.cells[1].v === '9k' && cara.cells[1].strip === 'under under under under under under under' && cara.cells[3].v === '8' && !cara.cells[3].clay, cara.cells.map(c => c.v));
   check(r, 'Dan: Sleep 5.5 h in clay, Steps 9.2k (12k typed one day, 45 min of padel credits 6.4k another) in clay, Court 45 min', dan.cells[0].v === '5.5 h' && dan.cells[0].clay && dan.cells[1].v === '9.2k' && dan.cells[1].clay && dan.cells[5].v === '45 min', dan.cells.map(c => c.v));
@@ -8944,7 +8947,7 @@ S['habits-view-court-fails'] = async (b) => {
   await L.settle(page, 800);
   const warn = await page.evaluate(() => { const e = document.getElementById('loadwarn'); return e && !e.hidden ? e.innerText.replace(/\s+/g, ' ') : ''; });
   check(r, 'the banner names the court time athletes logged, with the reason', /the court time athletes logged/.test(warn) && /fixture: activity down/.test(warn), warn);
-  const cells = await page.evaluate(() => [...document.querySelectorAll('.hv tbody tr')].map(tr => { const t = tr.querySelectorAll('td.hv-m'); return t[t.length - 1].innerText.trim(); }));
+  const cells = await page.evaluate(() => [...document.querySelectorAll('.hv tbody tr')].map(tr => { const t = tr.querySelectorAll('td.hv-m'); return t[5].innerText.trim(); }));   // Court (Day score and Run follow it since 2026-12-13)
   check(r, 'the habits are drawn and every Court cell says n/a (not "—", which means none)', cells.length >= 2 && cells.every(c => c === 'n/a'), cells);
   check(r, 'no page errors', !log.errors.length, log.errors);
   await page.context().close();

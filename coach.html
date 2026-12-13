@@ -37,7 +37,7 @@
      can never disagree about what a prescription says. See chips-selftest.html. -->
 <script src="/assets/js/chips.js?v=20261203c"></script>
 <!-- The habit engine: what a habit is and when it is met (the athlete app loads the same file). The habit grid and Athletes -> Habits draw what it answers. -->
-<script defer src="/assets/js/habits-core.js?v=5" onload="window.habEngineReady && habEngineReady()" onerror="window.habEngineFailed && habEngineFailed()"></script>
+<script defer src="/assets/js/habits-core.js?v=6" onload="window.habEngineReady && habEngineReady()" onerror="window.habEngineFailed && habEngineFailed()"></script>
 <!-- The recovery rules (round 14, 2026-11-24): Footprint's thresholds as window.AAREC, the file the athlete app reads, built from recovery/*.toml.
      The "big day" pill beside a session's RPE is footprintOfC() on them (no rules: no pill). -->
 <script src="/assets/js/recovery.js?v=1"></script>
@@ -1912,6 +1912,8 @@
      (a gap, so the five parts of the build merge without touching each other)
   */
   /* ── Look A, part 4: habits against their targets, getting stronger ── */
+  .a-dayc { margin: 6px 0 8px; }
+  .a-hruns { margin: 0 0 10px; font-size: 14px; color: var(--ink, #17171C); }
   #content.afa .a-hab .a-verdict, #content.afa .a-str .a-verdict { align-items: flex-start; }
   #content.afa .a-hab .a-verdict .a-ico, #content.afa .a-str .a-verdict .a-ico { margin-top: 3px; }
   #content.afa .a-hsub4 { margin: 16px 0 0; font-size: 14px; color: var(--a-muted); }
@@ -6465,6 +6467,34 @@ function habBind(H, a) {
   _habWho = a.id;
   return { cfg, log };
 }
+// The engine bound to one athlete AS THEIR PHONE SCORES THE DAY (2026-12-13): program.html binds HAB_VIEW, where Steps are the typed number plus
+// the Court Log's credit, against the athlete's own number, scaled to everyone's target (stepsScored()). The Day score, the day's run and the
+// Steps run read that, so they say what the athlete's own phone says. `by` (court minutes by day) may be null: Steps are then as typed (the
+// court read failed, and the banner says so). Older days than the court read reach carry no credit.
+function habBindScored(H, a, by) {
+  const r = habBind(H, a), h = H.byId('steps'), g = Number(h && h.target) || 10000;
+  if (!h) return r;
+  const view = {};
+  Object.keys(r.log).forEach(d => { view[d] = r.log[d]; });
+  Object.keys(by || {}).forEach(d => { if (!view[d]) view[d] = {}; });
+  Object.keys(view).forEach(d => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+    const v = habValC(H, h, d, by), t = habTgtC(h, d);
+    if (!(v > 0) || (t === g && !(by && by[d]))) return;
+    view[d] = Object.assign({}, view[d], { steps: Math.min(v, t) * g / t });
+  });
+  H.bind(r.cfg, view, { day: null });
+  H.anchorRoster();
+  return r;
+}
+// The day's numbers as the phone's Home card says them: today's Day score, the average of the last 7 days before today that had a log, the run and
+// its best. The gate's own share (dayParts(day, 'gate')), the same as program.html's Day score.
+function habDayNumsC(H) {
+  const pct = d => { const p = H.dayParts(d, 'gate'); return p.total ? Math.round(p.done / p.total * 100) : null; };
+  const t = todayKey(), first = H.firstLoggedDay();
+  const past = Array.from({ length: 7 }, (_, i) => addDays(t, -(i + 1))).filter(d => first && d >= first).map(pct).filter(v => v != null);
+  return { today: pct(t), avg: past.length ? Math.round(past.reduce((x, y) => x + y, 0) / past.length) : null, run: H.dayStreak(), best: H.dayBest() };
+}
 // For each day, the ids of the habits that existed THAT day (a habit switched on midweek did not exist on Monday: no box, not a miss).
 function habOnSets(H, days) {
   const on = {};
@@ -6732,8 +6762,18 @@ function habitsCardC(D) {
   let wk = 0;
   if (acts) d7.forEach(d => (byDay[d] || []).forEach(r => { wk += Number(r.minutes) || 0; }));
   const chips = (acts ? aChip(`Court ${wk ? habMins(wk) : 'none'} this week`, '', 'ball') : '') + (sess ? aChip(`Sessions ${sess.st.met} this week`, '', 'dumbbell') : '');
+  // The Day score and the runs, as the athlete's phone shows them (2026-12-13, Amir: "yes do the rest": the same numbers they see)
+  habBindScored(H, D.a, by);
+  const dn = habDayNumsC(H);
+  const runs = hab.map(x => ({ h: x.h, n: H.habitRun(x.h.id), b: H.habitBest(x.h.id) })).filter(x => x.n >= 2).sort((x, y) => y.n - x.n);
+  habBind(H, D.a);   // the rest of the card reads the raw log, as before
+  const dayChips = (dn.today != null ? aChip(`Day score ${dn.today} today`, '', 'check') : '') + (dn.avg != null ? aChip(`${dn.avg} average, last 7 days`, '', 'target') : '')
+    + aChip(dn.run ? `${dn.run} day${dn.run === 1 ? '' : 's'} in a row${dn.best > dn.run ? ` · best ${dn.best}` : ''}` : `No run${dn.best ? ` · best ${dn.best}` : ''}`, dn.run >= 3 ? 'her' : '', 'bolt');
+  const runLine = runs.length ? `<p class="a-hruns">On a run: ${runs.map(x => `<b${x.h.core ? '' : ' dir="auto"'}>${esc(nm(x.h))}</b> ${x.n}${x.b > x.n ? ` <span class="muted">(best ${x.b})</span>` : ''}`).join(' · ')}</p>` : '';
   return `<section class="a-card a-hab">
     <h3 class="a-h">${aIco('list')}Habits against their targets</h3>
+    <div class="a-chips4 a-dayc">${dayChips}</div>
+    ${runLine}
     ${habVerdictC(hab, nm)}
     ${keys.length ? `<p class="a-hsub4">${lead}</p><div class="a-keys">${keys.map(x => habKeyBoxC(H, x, t, d7, onSet, by, nm)).join('')}</div>` : ''}
     ${rest.length ? `<p class="a-hsub4">The rest, last 7 days</p><div class="a-hrs">${rest.map(x => habRestRowC(H, x, d7, nm)).join('')}</div>` : ''}
@@ -6765,11 +6805,15 @@ function habWeek(H, a, days, acts, courtOk) {
   H.all().filter(h => HAB_CORE4.indexOf(h.id) < 0 && h.id !== 'strength').forEach(h => { const s = habStat(H, h, days, onSet, null); met += s.met; poss += s.n; });
   const court = acts.reduce((n, r) => n + (Number(r.minutes) || 0), 0);
   const any = court > 0 || days.some(d => { const e = log[d]; return !!e && typeof e === 'object' && Object.keys(e).some(k => Number(e[k]) > 0); });
-  return { a, core, met, poss, court, any };
+  habBindScored(H, a, courtOk ? by : null);   // the Day score and the run as the phone scores them (2026-12-13)
+  const dn = habDayNumsC(H);
+  return { a, core, met, poss, court, any, score: dn.avg, run: dn.run, best: dn.best };
 }
 function habSortVal(w, k) {
   if (k === 'name') return w.a.name.toLowerCase();
   if (k === 'court') return -w.court;                                    // highest first
+  if (k === 'score') return w.score == null ? -1 : w.score;              // lowest first: who to chase
+  if (k === 'run') return w.run;                                         // shortest first
   if (k === 'other') return w.poss ? w.met / w.poss : Infinity;
   const s = w.core[k];
   return !s.n ? Infinity : s.avg == null ? -1 : s.avg;                  // lowest first; nothing logged is the lowest, a habit that is off goes last
@@ -6806,8 +6850,10 @@ function renderHabitsView() {
       ${HAB_CORE4.map(id => coreCell(w, id)).join('')}
       <td class="hv-m">${w.poss ? `${w.met}/${w.poss}` : '<span class="muted">—</span>'}</td>
       <td class="hv-m">${!courtOk ? '<span class="muted" title="The court time did not load">n/a</span>' : w.court ? esc(habMins(w.court)) : '<span class="muted">—</span>'}</td>
+      <td class="hv-m" title="The Day score their phone shows, the average of the last 7 days">${w.score == null ? '<span class="muted">—</span>' : `<span class="v${w.score < 80 ? ' tone-clay' : ''}">${w.score}</span>`}</td>
+      <td class="hv-m" title="${esc(`Days in a row that counted. Best ${w.best}`)}">${w.run ? esc(String(w.run)) : '<span class="muted">0</span>'}</td>
     </tr>`).join('');
-  const table = rows.length ? `<div class="hv-wrap hv-box"><table class="hv"><thead><tr>${th('name', 'Athlete')}${HAB_CORE4.map(id => th(id, HAB_COLS[id])).join('')}${th('other', 'Other habits')}${th('court', 'Court')}</tr></thead><tbody>${body}</tbody></table></div>`
+  const table = rows.length ? `<div class="hv-wrap hv-box"><table class="hv"><thead><tr>${th('name', 'Athlete')}${HAB_CORE4.map(id => th(id, HAB_COLS[id])).join('')}${th('other', 'Other habits')}${th('court', 'Court')}${th('score', 'Day score')}${th('run', 'Run')}</tr></thead><tbody>${body}</tbody></table></div>`
     : `<p class="empty">${people.length ? 'No one logged a habit or court time in the last 7 days.' : q ? `No one matches “${esc(q)}” here.` : `Nobody in ${esc(filt.label)} right now.`}</p>`;
   const fold = quiet.length ? `<details class="hv-quiet"><summary>${quiet.length}${rows.length ? ' more' : ''} logged nothing in 7 days</summary><p>${quiet.map(w => `<a href="#a/${encodeURIComponent(w.a.id)}">${esc(w.a.name)}</a>`).join(' · ')}</p></details>` : '';
   box.innerHTML = table + fold;

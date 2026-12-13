@@ -207,7 +207,7 @@
 <script defer src="/assets/js/push.js?v=2"></script>
 <!-- The habit engine (2026-10-19): the roster, the log, the verdict, the day streak and the backfill window, generated
      from habits.html by scripts/build_habits_core.js while AA Proof is being retired into this app. -->
-<script defer src="/assets/js/habits-core.js?v=5"></script>
+<script defer src="/assets/js/habits-core.js?v=6"></script>
 <!-- The emblem cabinet's art (2026-10-25, Amir: direction A of the Emblem Cabinet): every achievement, mark tier and level medal is drawn in
      code (window.AAEmblem), no pictures. `defer`, like the habit engine, so boot() can get here first: every caller asks for it only when it
      draws (cabEmblem()) and the page repaints itself once it has loaded (emblemsReady()). -->
@@ -17299,22 +17299,8 @@ function habFlameSvg(size) {
   return `<svg class="io" viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true" focusable="false"><path d="M24 5c1 7 9 11 9 21a9 9 0 0 1-18 0c0-4 2-6.5 3.5-9 1.5 3 2 4 3 4 .5-5-.5-10 2.5-16z" fill="url(#oPow)"/><path d="M24 23c1 3.2 4 4.6 4 8.2a4 4 0 0 1-8 0c0-2.4 1.6-3.4 4-8.2z" fill="url(#oGold)"/></svg>`;
 }
 function habDoneOn(hb, k) { const H = window.AAHabits; return H.rosterOn(k).some(x => x.id === hb.id) && H.isDone(hb, k); }
-function habRunNow(hb) {
-  if (!hb || hb.locked) return 0;
-  const H = window.AAHabits;
-  let d = habDoneOn(hb, H.TKEY()) ? H.today() : H.addDays(H.today(), -1), n = 0;
-  while (n < 3660 && habDoneOn(hb, H.fmtKey(d))) { n++; d = H.addDays(d, -1); }
-  return n;
-}
-function habRunBest(hb) {
-  if (!hb || hb.locked) return 0;
-  const H = window.AAHabits, first = typeof H.firstLoggedDay === 'function' ? H.firstLoggedDay() : null, t = H.TKEY();
-  let best = 0, run = 0;
-  if (first) for (let x = H.parseKey(first), i = 0; H.fmtKey(x) <= t && i < 3660; x = H.addDays(x, 1), i++) {
-    if (habDoneOn(hb, H.fmtKey(x))) { run++; if (run > best) best = run; } else run = 0;
-  }
-  return Math.max(best, habRunNow(hb));
-}
+function habRunNow(hb) { return hb ? window.AAHabits.habitRun(hb.id) : 0; }   // the engine's since 2026-12-13 (coach.html reads the same)
+function habRunBest(hb) { return hb ? window.AAHabits.habitBest(hb.id) : 0; }
 // The runs worth a bigger moment, and what they are called.
 function habRunMilestone(n) { return [3, 7, 14, 21, 30, 50, 75, 100, 150, 200, 250, 300, 365].indexOf(n) >= 0; }
 function habRunWords(n) {

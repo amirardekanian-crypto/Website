@@ -413,6 +413,32 @@
 
   function currentDayStreak() { return dayStreakAt(TKEY()); }
 
+  // RUNS (2026-12-13; the phone had them from 2026-12-12, moved here so coach.html reads the same numbers). A habit's run is the days in a
+  // row it was DONE on a day it was on the list, back from today when today is done, else from yesterday (today is still open); the session
+  // has none (done on training days only). The best runs scan from the first logged day. One copy: program.html and coach.html call these.
+  function habitDoneOn(h, k) { return rosterOn(k).some(x => x.id === h.id) && isDone(h, k); }
+  function habitRun(id) {
+    const h = allHabits().find(x => x.id === id);
+    if (!h || h.locked) return 0;
+    let d = habitDoneOn(h, TKEY()) ? today() : addDays(today(), -1), n = 0;
+    while (n < 3660 && habitDoneOn(h, fmtKey(d))) { n++; d = addDays(d, -1); }
+    return n;
+  }
+  function bestRunOf(test) {
+    const first = firstLoggedDay(), t = TKEY();
+    let best = 0, run = 0;
+    if (first) for (let x = parseKey(first), i = 0; fmtKey(x) <= t && i < 3660; x = addDays(x, 1), i++) {
+      if (test(fmtKey(x))) { run++; if (run > best) best = run; } else if (fmtKey(x) !== t) run = 0;
+    }
+    return best;
+  }
+  function habitBest(id) {
+    const h = allHabits().find(x => x.id === id);
+    if (!h || h.locked) return 0;
+    return Math.max(bestRunOf(k => habitDoneOn(h, k)), habitRun(id));
+  }
+  function dayBest() { return Math.max(bestRunOf(dayQualifies), currentDayStreak()); }
+
   function defaultCfg() {
     // ⚠️ ADD-ONS START OFF. The five core habits are on regardless — live() honours
     // `core` and never reads this — so what this line actually decides is whether a
@@ -493,7 +519,7 @@
     rosterOn: rosterOn, stampRoster: stampRoster, anchorRoster: anchorRoster,
     // the day
     dayParts: dayParts, dayPct: dayPct, isPerfect: isPerfect, dayQualifies: dayQualifies,
-    dayToGo: dayToGo, verdict: verdictOf, dayStreakAt: dayStreakAt, dayStreak: currentDayStreak,
+    dayToGo: dayToGo, verdict: verdictOf, dayStreakAt: dayStreakAt, dayStreak: currentDayStreak, habitRun: habitRun, habitBest: habitBest, dayBest: dayBest,
     // the config
     defaultCfg: defaultCfg,
   };

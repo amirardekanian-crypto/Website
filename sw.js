@@ -863,7 +863,8 @@
 // v469: app files changed (2026-12-13): Every block family has its own colour (Amir, 2026-12-12: "what kind of categories do we have?
 // v470: app files changed (2026-12-13): A habit deleted on one phone stays deleted on the other (Amir, 2026-12-13: "can you check it yourself?").
 // v471: app files changed (2026-12-13): Small phones checked, and a perfect day celebrated (Amir, 2026-12-13: "yes do the rest one by one").
-const CACHE = 'aap-v471';
+// v472: app files changed (2026-12-13): The Day score and the runs on the coach dashboard, read from the same engine as the athlete's phone (Amir, 2026-12-13: "yes do the rest one by one").
+const CACHE = 'aap-v472';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -895,7 +896,7 @@ const SHELL = [
   // found with no signal, and offline the habit engine and the reminders' client did not load (2026-10-20; check_sw_cache.py holds it).
   '/assets/js/push.js?v=2',
   // The habit engine (v195): the training app owns the habits now, so this is shell, not an extra.
-  '/assets/js/habits-core.js?v=5',
+  '/assets/js/habits-core.js?v=6',
   // The emblem cabinet's art (v226): the achievements, the marks and the level medals, drawn in code. By the exact URL the page asks for.
   '/assets/js/emblems.js?v=9',
   // The face the emblems' numbers are drawn in (the training day's title uses the 900 one above).
