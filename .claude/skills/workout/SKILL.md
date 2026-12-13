@@ -228,6 +228,11 @@ cannot tell a warm-up or a colour from the words: the family is what it reads (S
 pulse-raiser is `warm-up`, a closing walk or breathing block `cool-down`, the rest what the block trains. The row in
 `public.library` needs it too, so publish the file as it is (Step 7).
 
+**Don't type them: run `python scripts/set_families.py workouts/<cat>/<slug>.json`.** It writes the family under every
+title the words place (Activation & Prep, Primary, Core, Cool-Down…), in English and Farsi, keeping the file's formatting,
+and lists the free names it cannot place; run it again with `--set "Raise=warm-up" --set "Load It=care"`. Pre-commit
+guard 14c (`scripts/check_library_family.py`) blocks a workout file with a block that has none.
+
 ### ⚠️ Five places to coach, and they must not repeat each other
 
 Amir's correction, 2026-09-12, after every AI-written session in the library got

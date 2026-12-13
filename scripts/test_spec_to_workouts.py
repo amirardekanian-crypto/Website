@@ -267,6 +267,23 @@ expect("why_flag on a circuit item: the build warns, with the spec's line", 'WAR
 expect('why_flag on a circuit item: the build check warns too', any(l.startswith('WARN') and 'spec line 32: Day 1 · Box Jump' in l
        for l in r.stdout.splitlines()), r.stdout[-3000:])
 
+# ── block.family (SCHEMA.md → blocks[n], 2026-12-13): every block the build writes carries its family ─────────────────
+fo, fc, fd = build(SPEC)
+fams = [[b.get('family') for b in d['blocks']] for d in (fd or {}).get('workouts', {}).get('days', [])] if fd else []
+expect('family: every built block carries the family its section name says',
+       fams == [['warm-up', 'power', 'primary', 'accessory', 'core'], ['warm-up', 'primary', 'accessory', 'conditioning']], f"{fams}\n{fo}")
+fo, fc, fd = build(SPEC.replace('SECTION: Core', 'SECTION: Core | family: care', 1))
+fams = [b.get('family') for b in fd['workouts']['days'][0]['blocks']] if fd else None
+expect("family: '| family: care' on the SECTION line wins over the title, and the title stays 'Core'",
+       fams and fams[-1] == 'care' and fd['workouts']['days'][0]['blocks'][-1]['title'] == 'Core', f"{fams}\n{fo}")
+fo, fc, fd = build(SPEC.replace('SECTION: Core', 'SECTION: Load It', 1))
+expect("family: a free name the title cannot place stops the build and says to add '| family:'",
+       fc != 0 and 'SECTION Load It' in fo and "| family:" in fo, fo)
+fo, fc, fd = build(SPEC.replace('SECTION: Core', 'SECTION: Load It | family: care', 1))
+expect("family: the same free name with '| family: care' builds", fc == 0 and fd and fd['workouts']['days'][0]['blocks'][-1].get('family') == 'care', fo)
+fo, fc, fd = build(SPEC.replace('SECTION: Core', 'SECTION: Core | family: abs', 1))
+expect('family: an unknown family on the SECTION line is a gap', fc != 0 and "family is 'abs'" in fo, fo)
+
 print(f"{sum(1 for _, ok in results if ok)}/{len(results)} passed")
 for n, ok in results:
     if not ok: print('  failed:', n)

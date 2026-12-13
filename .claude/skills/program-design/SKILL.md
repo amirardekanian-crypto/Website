@@ -688,6 +688,9 @@ roadmap_amend: [cycle N: field → new value (the data point that forces it) —
 DAY [N] — [plain working title: what it trains] | load identity: [peak/moderate/low]
 
 SECTION: Activation & Prep   (logs nothing — no RPE)
+  (a section with a free name says its family on the same line: SECTION: Shoulder Armour | family: care.
+   Families: warm-up, power, primary, accessory, core, conditioning, care, recovery, tests, cool-down. The standard
+   names need none: the build reads them.)
   • [Machine raise] | [duration] | note_flag: [only if this athlete needs one]
   PREP CIRCUIT (a lifting day: ONE circuit of two rounds, SES-6) | rounds: 2 | rest: Xs (30 or more, CHP-7)
     [Movement A] — reps: X | note_flag: [optional]

@@ -108,7 +108,7 @@ def parse(text):
     def gap(n, where, msg): gaps.append(f"line {n}: {where}{': ' if where else ''}{msg}")
     def new_card(name, kind):
         if block is None: raise Gap('a card before any SECTION')
-        c = {'name': name, 'kind': kind, 'f': {}, 'items': [], 'lines': {n}, 'in_prep': bool(cp.PREP.search(block['title']))}
+        c = {'name': name, 'kind': kind, 'f': {}, 'items': [], 'lines': {n}, 'in_prep': block['family'] in ('warm-up', 'cool-down') if block.get('family') else bool(cp.PREP.search(block['title']))}
         block['cards'].append(c); return c
     for n, raw in enumerate(text.replace('\r\n', '\n').split('\n'), 1):
         s = raw.strip()
@@ -138,9 +138,20 @@ def parse(text):
         if indented and skip: continue
         skip = False
         if s.upper().startswith('SECTION:'):
-            title = cp.outside_brackets(s.split(':', 1)[1]).strip()
+            # 'SECTION: Shoulder | family: care' names the block's family (SCHEMA.md → blocks[n], 2026-12-13); with none, the title says it
+            # (check_program.family_of_title()), and a free name it cannot read is a gap, never a guess.
+            parts = cp.split_top(cp.outside_brackets(s.split(':', 1)[1]), '|')
+            title, fam = parts[0].strip(), None
+            for seg in parts[1:]:
+                k, v = kv(seg)
+                if k == 'family': fam = (v or '').strip().lower()
+            if fam is not None and fam not in cp.FAMILIES:
+                gap(n, f"Day {day['id']} · SECTION {title}", f"family is {fam!r}: one of {', '.join(cp.FAMILIES)}"); fam = None
+            fam = fam or cp.family_of_title(title)
+            if not fam:
+                gap(n, f"Day {day['id']} · SECTION {title}", f"no family: the title does not say it, so add '| family: <one of {', '.join(cp.FAMILIES)}>' to the SECTION line")
             if not (block and block['title'] == title and day['blocks'] and day['blocks'][-1] is block):
-                block = {'title': title, 'cards': []}; day['blocks'].append(block)
+                block = {'title': title, 'family': fam, 'cards': []}; day['blocks'].append(block)
             card = circuit = None
             continue
         who = None
@@ -278,6 +289,7 @@ def build(head, wn_lines, days, gaps, choices, spine_names):
         blocks = []
         for b in d['blocks']:
             ob = {'title': b['title']}
+            if b.get('family'): ob['family'] = b['family']
             ic = icon(b['title'])
             if ic: ob['icon'] = ic
             ob['exercises'] = []

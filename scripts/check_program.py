@@ -102,6 +102,23 @@ FAMILIES = ('warm-up', 'cool-down', 'primary', 'power', 'accessory', 'core', 'ca
 def is_prep(b):
     f = b.get('family').strip().lower() if isinstance(b.get('family'), str) else ''
     return f in ('warm-up', 'cool-down') if f in FAMILIES else bool(PREP.search(b.get('title') or ''))
+def family_of_title(title):
+    """The family a block's TITLE says, or None when it says none (a free name: "Raise", "Load It"). The same rules as program.html's
+    blockKindOf() for a block with no family, so a family filled from the title draws what the title drew. spec_to_workouts.py writes it on
+    every block it builds; set_families.py fills a Library workout or a programme file with it."""
+    t = (title or '').lower()
+    if re.search(r'^tests?\b|^testing\b', t): return 'tests'
+    if 'cool' in t: return 'cool-down'
+    if PREP.search(t): return 'warm-up'
+    if re.search(r'recover|stretch|flexib|regen|breath', t): return 'recovery'
+    if re.search(r'\bcore\b|trunk|anti.?rot|brace|\bcarr(y|ies)\b', t): return 'core'
+    if re.search(r'prehab|shoulder|forearm|wrist|elbow|calf|achilles|groin|hamstring|tendon|\bhealth\b|\bcare\b', t): return 'care'
+    if re.search(r'repeat.?sprint', t): return 'conditioning'
+    if re.search(r'plyo|power|jump|med.?ball|rotational|explos|speed|sprint|agility|throw|reaction|first step|braking|footwork|landing', t): return 'power'
+    if re.search(r'condition|cardio|engine|aerobic|hiit|metcon|interval|endur|finisher', t): return 'conditioning'
+    if re.search(r'accessor|single.?leg|upper.?body|\bpull\b|\bpress\b|\barms?\b', t): return 'accessory'
+    if re.search(r'primary|main|strength|lift|hypertroph', t): return 'primary'
+    return None
 QM_COVERAGE = 0.7
 WEEKDAYS = ['sat', 'sun', 'mon', 'tue', 'wed', 'thu', 'fri']
 MUSCLE_ALIAS = {'quad': 'quads', 'quadriceps': 'quads', 'hams': 'hamstrings', 'hamstring': 'hamstrings',
@@ -349,6 +366,7 @@ def check_course_fields(data):
     """Place, minutes, who an optional day is for, the week's guide to them, each side / leg / arm, named rounds, a choice of lift, a
     warm-up's minutes (course move, step 3). Every one of them optional: a programme with none passes untouched."""
     days = [d for d in (data.get('workouts') or {}).get('days') or [] if isinstance(d, dict)]
+    no_family = []
     for d in days:
         D = f"Day {d.get('id')}"
         if 'place' in d and d['place'] not in PLACES:
@@ -366,7 +384,8 @@ def check_course_fields(data):
                 elif not is_prep(b):
                     warn(f"{D} · {b.get('title')}: minutes on a block that is not a warm-up: only a warm-up's clock reads it")
             if 'family' in b and b['family'] not in FAMILIES:
-                fail(f"{D} · {b.get('title')}: family is {b['family']!r}: one of {', '.join(FAMILIES)}")
+                fail(f"{D} · {b.get('title')}: family is {b['family']!r}: one of {', '.join(FAMILIES)}", 'SES-9')
+            elif 'family' not in b: no_family.append(b.get('title') or '?')
             for ex in b.get('exercises') or []:
                 if not isinstance(ex, dict): continue
                 circuit = ex.get('type') == 'circuit' or isinstance(ex.get('items'), list)
@@ -392,6 +411,10 @@ def check_course_fields(data):
                         fail(f"{D} · {ex.get('name')}: alt on a card with no sets: a choice of main lift is for a logged lift")
                     elif not a.get('exId'):
                         warn(f"{D} · {ex.get('name')}: alt {a['name']!r} has no exId: its card would show no steps, cues or video (CUE-7)")
+    if no_family:
+        info(f"{len(no_family)} block(s) carry no family ({', '.join(dict.fromkeys(no_family))}): the app guesses its colour and its warm-up "
+             f"from the name. python scripts/set_families.py <file> fills it (SCHEMA.md → blocks[n]); spec_to_workouts.py writes it on every "
+             f"block it builds")
     i = data.get('currentCycleIndex') or 0
     cyc = (data.get('cycles') or [])[i] if i < len(data.get('cycles') or []) else {}
     g = (cyc or {}).get('addonGuide') if isinstance(cyc, dict) else None

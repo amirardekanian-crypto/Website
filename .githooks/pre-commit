@@ -285,6 +285,18 @@ if git diff --cached --name-only --diff-filter=ACM | grep -qE '^(workouts/|scrip
   fi
 fi
 
+# ── 14c. every Library block carries its family (added 2026-12-13) ────────
+# Why: Amir, "make sure later programs/workouts make this a lot easier". A Library title is free-named ("Raise", "Load It"), so the app reads a block's
+# colour and whether it is a warm-up from block.family; a block without one is guessed from its words, and "Raise" was drawn as numbered work.
+if git diff --cached --name-only --diff-filter=ACM | grep -qE '^(workouts/|scripts/check_library_family\.py$)'; then
+  echo "pre-commit: a Library session changed — checking every block carries its family..."
+  if ! "$PY" scripts/check_library_family.py; then
+    echo ""
+    echo "pre-commit: BLOCKED — a Library block has no family (details above). python scripts/set_families.py <file> fills what the titles say."
+    failed=1
+  fi
+fi
+
 # ── 15. logic that exists in both the dashboard and the athlete app (added 2026-10-10) ────────
 # Why: coach.html re-implements some of program.html's rules (program.html is the offline PWA and stays self-contained):
 # the exercise-name tiers, a renamed lift, the Spine lookup, today's RPE target on a lower day, what the Quality check counts,
