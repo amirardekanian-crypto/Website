@@ -285,6 +285,13 @@
     --k-cond-f: #FF7EB3; --k-cond-t: #BD1D66; --k-cond-tint: #FFE8F2; --k-cond-dk: #FF8FC0; --k-cond-h: #FF9EC4;
     --k-rec-f: #B08CFF; --k-rec-t: #7A3CEB; --k-rec-tint: #F2ECFF; --k-rec-dk: #C9A8FF; --k-rec-h: #C3A8FF;
     --k-hab-f: #5CC2FF; --k-hab-t: #0A64BC; --k-hab-tint: #E6F5FF; --k-hab-dk: #7CC4FF; --k-hab-h: #9ED8FF;
+    /* Four block families of their own (Amir, 2026-12-12: "each should have their own color", then "good" on the board): Accessory teal, Core
+       yellow, Care (prehab) green, Tests slate. They colour a block's tray, its cards' rings and dots on the day page and in a Library workout,
+       nothing else: a day, a habit and a header keep the five kinds. Text shades pass 4.5:1 on white and on their tint. */
+    --k-acc-f: #2EC4A6; --k-acc-t: #0A7462; --k-acc-tint: #E2F7F1; --k-acc-dk: #5FD9BE; --k-acc-h: #7ADCC6;
+    --k-core-f: #F5C142; --k-core-t: #7F5300; --k-core-tint: #FFF5D6; --k-core-dk: #FFD66B; --k-core-h: #FFD878;
+    --k-care-f: #6CCB5F; --k-care-t: #2B7020; --k-care-tint: #E9F7E5; --k-care-dk: #8EDB83; --k-care-h: #9BDD90;
+    --k-test-f: #6B7A90; --k-test-t: #3F4B5C; --k-test-tint: #E3E8EF; --k-test-dk: #A9B6C8; --k-test-h: #B3BECC;
     /* the card's shadow */
     --sh: 0 1px 2px rgba(23,23,40,.05), 0 8px 22px -12px rgba(23,23,40,.20);
     /* the one chevron for every text link, drawn as a mask in the link's colour */
@@ -324,6 +331,10 @@
     --k-cond-t: #FF8FC0; --k-cond-tint: rgba(255,126,179,.16);
     --k-rec-t: #C9A8FF; --k-rec-tint: rgba(176,140,255,.16);
     --k-hab-t: #7CC4FF; --k-hab-tint: rgba(92,194,255,.16);
+    --k-acc-t: #5FD9BE; --k-acc-tint: rgba(46,196,166,.16);
+    --k-core-t: #FFD66B; --k-core-tint: rgba(245,193,66,.16);
+    --k-care-t: #8EDB83; --k-care-tint: rgba(108,203,95,.16);
+    --k-test-t: #A9B6C8; --k-test-tint: rgba(107,122,144,.22);
     --sh: 0 1px 2px rgba(0,0,0,.35);
     --hero: radial-gradient(125% 90% at 100% 0%, #30333D 0%, #1E2027 46%, #111216 100%);
     --hero-end: #111216; --hero-end-a: rgba(17,18,22,.55);
@@ -3100,13 +3111,17 @@
      the day's picture in the Wide 2:1 box (no picture under the status bar, no fade) with the back button and the moon; the head on white
      (the kinds as chips, "Day 1", the name, "10 exercises · about 55 min"); the check-in card (.rdy); Start, the one big black block; the
      switch and "Something wrong?"; a moment's note; the warm-up card; the blocks, each header a kind dot, a name and a count, and one white
-     card per exercise. A card's kind (k-str, k-pow, k-cond, k-rec) sets --kf (fill), --kt (text on white) and --kti (tint) for its dot, ring
+     card per exercise. A card's kind (k-str, k-pow, k-cond, k-rec, and the block families k-acc, k-core, k-care, k-test) sets --kf (fill), --kt (text on white) and --kti (tint) for its dot, ring
      and chip; nothing that is not a kind has one. All of it is tokens, so dark mode needs no rules of its own. The session flow (the slim
      bar, rest, the finish card, Guided) is stage 3b and keeps its own look below. */
   :is(#day-view, #ws-body) .k-str, :is(#day-view, #ws-body) .checklist-item.k-str { --kf: var(--k-str-f); --kt: var(--k-str-t); --kti: var(--k-str-tint); }
   :is(#day-view, #ws-body) .k-pow, :is(#day-view, #ws-body) .checklist-item.k-pow { --kf: var(--k-pow-f); --kt: var(--k-pow-t); --kti: var(--k-pow-tint); }
   :is(#day-view, #ws-body) .k-cond, :is(#day-view, #ws-body) .checklist-item.k-cond { --kf: var(--k-cond-f); --kt: var(--k-cond-t); --kti: var(--k-cond-tint); }
   :is(#day-view, #ws-body) .k-rec, :is(#day-view, #ws-body) .checklist-item.k-rec { --kf: var(--k-rec-f); --kt: var(--k-rec-t); --kti: var(--k-rec-tint); }
+  :is(#day-view, #ws-body) .k-acc, :is(#day-view, #ws-body) .checklist-item.k-acc { --kf: var(--k-acc-f); --kt: var(--k-acc-t); --kti: var(--k-acc-tint); }
+  :is(#day-view, #ws-body) .k-core, :is(#day-view, #ws-body) .checklist-item.k-core { --kf: var(--k-core-f); --kt: var(--k-core-t); --kti: var(--k-core-tint); }
+  :is(#day-view, #ws-body) .k-care, :is(#day-view, #ws-body) .checklist-item.k-care { --kf: var(--k-care-f); --kt: var(--k-care-t); --kti: var(--k-care-tint); }
+  :is(#day-view, #ws-body) .k-test, :is(#day-view, #ws-body) .checklist-item.k-test { --kf: var(--k-test-f); --kt: var(--k-test-t); --kti: var(--k-test-tint); }
   #day-view-card { position: relative; padding-top: env(safe-area-inset-top, 0px); background: var(--paper); }
   #day-view-card .dv-cover { position: relative; aspect-ratio: 2 / 1; overflow: hidden; background: var(--sand); }
   #day-view-card .dv-img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -3261,6 +3276,10 @@
   :is(#day-view, #ws-body) .dv-grp.k-pow { background: var(--k-pow-tint); --gt: var(--k-pow-t); }
   :is(#day-view, #ws-body) .dv-grp.k-cond { background: var(--k-cond-tint); --gt: var(--k-cond-t); }
   :is(#day-view, #ws-body) .dv-grp.k-rec { background: var(--k-rec-tint); --gt: var(--k-rec-t); }
+  :is(#day-view, #ws-body) .dv-grp.k-acc { background: var(--k-acc-tint); --gt: var(--k-acc-t); }
+  :is(#day-view, #ws-body) .dv-grp.k-core { background: var(--k-core-tint); --gt: var(--k-core-t); }
+  :is(#day-view, #ws-body) .dv-grp.k-care { background: var(--k-care-tint); --gt: var(--k-care-t); }
+  :is(#day-view, #ws-body) .dv-grp.k-test { background: var(--k-test-tint); --gt: var(--k-test-t); }
   :is(#day-view, #ws-body) .dv-grp.is-warm { background: var(--sand); --gt: var(--ink); }
   #day-view .dv-grp:first-of-type, #ws-body .dv-grp:first-child { margin-top: 16px; }
   :is(#day-view, #ws-body) .dv-grp > .section-header-prog { padding: 16px 8px 12px; margin: 0; }
@@ -13452,15 +13471,25 @@ function dayKindOf(day) {
 // A block's kind reads its title, the way blockCategory() does, without blockCategory's index fallback.
 // A warm-up, prep or cool-down block returns null: the warm-up card has no kind colour of its own.
 // A title that names no kind takes its day's kind (pass the day), else strength.
+// A block's family, by its title (Amir, 2026-12-12: "each should have their own color"): the four kinds (str is Primary and the main lifts, pow,
+// cond, rec) and four families of their own, each its colour: acc (Accessory, single-leg, upper-body pull and press), core (Core, Trunk,
+// anti-rotation, a brace or a carry), care (prehab: shoulder, forearm and wrist, calf and Achilles, groin and hamstring) and test (Tests). A title
+// that names none takes the day's kind (a Library workout's own). In a mobility workout a body part is mobility, not care. The day head's chips
+// show the four kinds only (KIND_NAME): the families colour the trays and the cards.
 function blockKindOf(block, day) {
   const title = (block && block.title) || '';
   if (isPrepBlockTitle(title)) return null;
-  const t = title.toLowerCase();
-  if (/recover|mobility|stretch|flexib|prehab|regen|breath|recovery/.test(t)) return 'rec';
-  if (/plyo|power|jump|med.?ball|rotational|explos|speed|sprint|agility|throw/.test(t)) return 'pow';
+  const t = title.toLowerCase(), base = day ? dayKindOf(day) : 'str';
+  if (/^tests?\b|^testing\b/.test(t)) return 'test';
+  if (/recover|mobility|stretch|flexib|regen|breath|cool/.test(t)) return 'rec';
+  if (/\bcore\b|trunk|anti.?rot|brace|\bcarr(y|ies)\b/.test(t)) return 'core';
+  if (/prehab|shoulder|forearm|wrist|elbow|calf|achilles|groin|hamstring|tendon|\bhealth\b|\bcare\b/.test(t)) return base === 'rec' ? 'rec' : 'care';
+  if (/repeat.?sprint/.test(t)) return 'cond';   // repeated sprints are conditioning, a sprint alone is speed
+  if (/plyo|power|jump|med.?ball|rotational|explos|speed|sprint|agility|throw|reaction|first step|braking|footwork|landing/.test(t)) return 'pow';
   if (/condition|cardio|engine|aerobic|hiit|metcon|interval|endur|finisher/.test(t)) return 'cond';
-  if (/strength|lift|hypertroph|accessor/.test(t)) return 'str';
-  return day ? dayKindOf(day) : 'str';
+  if (/accessor|single.?leg|upper.?body|\bpull\b|\bpress\b|\barms?\b/.test(t)) return 'acc';
+  if (/primary|main|strength|lift|hypertroph/.test(t)) return 'str';
+  return base;
 }
 
 // The day's card, three ways (Home and Progress in the Centre Court look, Amir 2026-10-12). Home draws the week through
@@ -13559,7 +13588,7 @@ function dayHeadHTML(day, idx) {
   const moveCount = dayMoveCount(blocks);
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const kinds = [dayKindOf(day)];
-  blocks.forEach(b => { const k = blockKindOf(b, day); if (k && kinds.indexOf(k) < 0) kinds.push(k); });
+  blocks.forEach(b => { const k = blockKindOf(b, day); if (k && KIND_NAME[k] && kinds.indexOf(k) < 0) kinds.push(k); });   // the four kinds only: a family (Core, Care...) colours its tray
   const wk = cycleWeekInfo(currentCycleData());
   const wkTxt = wk && !wk.before && !wk.after ? 'Week ' + wk.n + (wk.base ? '' : ' of ' + wk.total) : '';
   const lockedDay = !!window.IS_COURSE_DEMO && day.locked === true;

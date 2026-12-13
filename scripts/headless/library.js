@@ -544,7 +544,7 @@ const OVERLAP = `(() => {
     t.check('Start opens the black bar at the foot (clock running, "0 of N sets"), hides Start and the tab bar, asks no check-in',
       b.slim && b.running && /^0 of \d+ sets$/.test(b.sets) && b.h >= 60 && b.bottom < 24 && b.startGone && b.tabs === 'none' && !b.readiness && b.doneHidden, JSON.stringify(b));
     t.check('The warm-up is a tray of its own, its title and every row showing (2026-12-12)', b.warm, JSON.stringify(b.warm));
-    t.check('Every block is a tray: the warm-up grey, then Power, Primary, Accessory and Core each with its own cards', b.trays === 'is-warm:5 k-pow:1 k-str:2 k-str:2 k-str:1', b.trays);
+    t.check('Every block is a tray in its family\'s colour: the warm-up grey, Power orange, Primary blue, Accessory teal, Core yellow, each with its own cards', b.trays === 'is-warm:5 k-pow:1 k-str:2 k-acc:2 k-core:1', b.trays);
     const names = await stepsOf(p);
     const first = await tickFirst(p, 0); await H.until(p, () => /^1 of/.test(document.querySelector('#timer-ws .stb-sets-t').textContent)); await H.settle(p);
     const s1 = await p.evaluate(nm => {

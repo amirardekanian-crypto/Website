@@ -54,6 +54,17 @@ backgrounds, and a header colour. The text colours were darkened on 2026-12-10 (
 | Recovery & mobility | `#B08CFF` | `#7A3CEB` | `#F2ECFF` | `#C9A8FF` | `#C3A8FF` |
 | Habits | `#5CC2FF` | `#0A64BC` | `#E6F5FF` | `#7CC4FF` | `#9ED8FF` |
 
+Four block families have colours of their own (Amir, 2026-12-12: *"each should have their own color"*, then *"good"* on the board). They
+colour a block's tray and its cards on the day page and in a Library workout only; a day, a habit and a header keep the five kinds above.
+Primary is Strength's blue, the warm-up the grey `--sand`. Tokens `--k-acc|core|care|test-*`, dark tints at 16% (Tests 22%).
+
+| Family | Fill | Text on white | Tint | Text on dark | Header |
+|---|---|---|---|---|---|
+| Accessory | `#2EC4A6` | `#0A7462` | `#E2F7F1` | `#5FD9BE` | `#7ADCC6` |
+| Core | `#F5C142` | `#7F5300` | `#FFF5D6` | `#FFD66B` | `#FFD878` |
+| Care (prehab) | `#6CCB5F` | `#2B7020` | `#E9F7E5` | `#8EDB83` | `#9BDD90` |
+| Tests | `#6B7A90` | `#3F4B5C` | `#E3E8EF` | `#A9B6C8` | `#B3BECC` |
+
 - **Headers:** one colour per screen, fading straight down into the page (round 13, b). Home is orange (power's header
   colour), Progress lilac (recovery's), the Library sky (habits'), the Coach tab periwinkle (strength's), the Crew pink
   (conditioning's). A training day takes its own kind's colour.
