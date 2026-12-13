@@ -864,7 +864,8 @@
 // v470: app files changed (2026-12-13): A habit deleted on one phone stays deleted on the other (Amir, 2026-12-13: "can you check it yourself?").
 // v471: app files changed (2026-12-13): Small phones checked, and a perfect day celebrated (Amir, 2026-12-13: "yes do the rest one by one").
 // v472: app files changed (2026-12-13): The Day score and the runs on the coach dashboard, read from the same engine as the athlete's phone (Amir, 2026-12-13: "yes do the rest one by one").
-const CACHE = 'aap-v472';
+// v473: app files changed (2026-12-13): Farsi: How it works' day line reads «روزهایی که پشت‌سرهم حساب بشن، می‌شن روزهای پشت‌سرهمِ تو.» (Amir, 2026-12-13: "mishan ruz haye poshte sare ham to"; it said «می‌شن روزهای پشت‌سرهمت»).
+const CACHE = 'aap-v473';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -912,7 +913,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=21',
-  '/assets/js/i18n-fa.js?v=142',
+  '/assets/js/i18n-fa.js?v=143',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',
