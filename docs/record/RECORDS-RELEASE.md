@@ -20,10 +20,13 @@ rulebook version prices personal_best by value (its cutoff is null): every fact,
 
 ## 3. The app
 
-From `.claude/worktrees/release-records`, with origin/main merged in again if it moved:
-- bump `assets/js/i18n.js?v=21` to `?v=22` and `assets/js/recovery.js?v=1` to `?v=2`, in `program.html` and in `sw.js`'s shell list (both
-  changed in this release; ship.js bumps `i18n-fa.js` and the `CACHE` itself);
-- `node scripts/ship.js "<message> [no news]"`; it pushes HEAD:main and waits for LIVE.
+From `.claude/worktrees/release-records`, with origin/main merged in again if it moved. The release's served files are `program.html`,
+`assets/js/i18n.js` and `assets/js/i18n-fa.js` (`recovery.js` is unchanged: its Farsi is in the word bundle). All three are already committed,
+and ship.js bumps only what is in its uncommitted diff, so make the bumps by hand IN THE SAME RUN, uncommitted, never ahead of it:
+- `assets/js/i18n.js?v=21` to `?v=22` and `assets/js/i18n-fa.js?v=143` to `?v=144`, in `program.html` and in `sw.js`'s shell list;
+- `node scripts/ship.js "<message> [no news]"`: program.html in its diff makes it bump `CACHE` (aap-v476 now) and write the note line; it
+  pushes HEAD:main and waits for LIVE.
+If origin/main moved and changed either bundle, take its number and add one.
 Until step 4 a finished card shows the session's XP without an old-rule record's 150 and no record rows: seed version 18 right after.
 
 ## 4. Rulebook version 18: the seed and the switch-day re-derivation in ONE quiet transaction
