@@ -6,8 +6,9 @@ pushed.
 
 ## 1. Before anything
 
-- A data backup and the schema snapshot (`scripts/restore/README.md`): there are no automatic backups, and 161 to 164 replace live functions.
-- No new table in 161 to 164: `BACKUP_TABLES` and `coach_erase_person()` need no change.
+- A data backup and the schema snapshot (`scripts/restore/README.md`): there are no automatic backups, and `stage161_keep_log_ids.sql` to `stage164_records_switch.sql` replace live functions
+  (`stage161_words_other_site.sql`, the players' words, is a different stage, already live since 2026-12-13: never re-applied here).
+- No new table in `stage161_keep_log_ids.sql` to `stage164_records_switch.sql`: `BACKUP_TABLES` and `coach_erase_person()` need no change.
 - A quiet hour (late night in Iran), so few sessions straddle the switch.
 
 ## 2. The database, one stage at a time (the Supabase tool's execute_sql, as the service role)
@@ -82,5 +83,5 @@ Until step 4 a finished card shows the session's XP without an old-rule record's
   push; no row is deleted). Awards already minted stay.
 - **stage163:** drop the six functions it made (`career_record_events`, `career_rec_scan`, `career_rec_add`, `career_rec_nums`,
   `career_recs_list`, `career_set_est`); nothing else calls them once stage164 is rolled back. Its header's ROLLBACK line names only three:
-  corrected 2026-12-14. **stage161/162:** restore `save_session()` and `save_progress()` from the same snapshot.
+  corrected 2026-12-14. **`stage161_keep_log_ids.sql` / `stage162_keep_record_ids.sql`:** restore `save_session()` and `save_progress()` from the same snapshot.
 - **Data:** the backup of step 1.

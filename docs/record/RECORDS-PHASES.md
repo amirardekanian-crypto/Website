@@ -257,8 +257,9 @@ Nothing of this is live. The branch is not merged into main.
 1. Merge the branch into main (from a temp worktree, as `shared-checkout` practice) and ship the app with `node scripts/ship.js`
    (`[no news]`): it bumps sw.js; also bump `?v=` of `assets/js/i18n.js` and `assets/js/i18n-fa.js` in program.html and in sw.js's
    SHELL (Phase 0 changed both; ship.js handles the word bundle, check the engine's).
-2. Database, on the live project, one at a time, each after a schema snapshot (`scripts/restore/README.md`): stage161 (save_session keeps
-   ids), stage162 (save_progress keeps record ids), stage163 (the engine; read-only), stage164 (the switch logic; inert until v18).
+2. Database, on the live project, one at a time, each after a schema snapshot (`scripts/restore/README.md`): `stage161_keep_log_ids.sql` (save_session keeps
+   ids), `stage162_keep_record_ids.sql` (save_progress keeps record ids), `stage163_record_engine.sql` (the engine; read-only),
+   `stage164_records_switch.sql` (the switch logic; inert until v18).
    None adds a table, so `BACKUP_TABLES` and `coach_erase_person()` need no change. Refresh `supabase/schema_snapshot.sql` after.
 3. **Before activation: reconcile the phone with the server's records** (below). Do not seed v18 until that has shipped.
 4. Seed rulebook version 18 (`python scripts/career_seed.py career`, `starts_on` = the seed day, today or yesterday; set it in
