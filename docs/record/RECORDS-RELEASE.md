@@ -4,11 +4,21 @@ Record: the order and the exact statements for releasing records Phases 0 to 5 (
 for Amir's go. Done so far: the band fix shipped alone (84cd6df5, aap-v476); the records branch merged into `release-records` locally, not
 pushed.
 
-**Done 2026-12-14, on Amir's approval:** step 1 (the complete backup `aa-backup-2026-12-14-release.json`, 66 tables, 688 programme versions,
-verified by Codex; kept off the repo) and step 2 (stages 161 to 164 applied to the live project one at a time, each verified: the three
-athletes' XP, level and four numbers unchanged, no fact added or voided, no crew push queued, grants as designed; cutoff null, so the old
-rule still runs; get_profile() answers `records` and `session_xp`; the engine 0.39 s and career_derive() 0.49 s for the longest history, the
-latter inside a rolled-back transaction). Schema snapshot regenerated (459 functions, 85 tables; restore rehearsal 49/49). Next: step 3.
+**Released 2026-12-14 (Amir's approval; as run):**
+- Step 1, the complete backup `aa-backup-2026-12-14-release.json` (66 tables, 688 programme versions, verified by Codex, kept off the repo).
+- Step 2, stages 161 to 164 applied one at a time and verified (schema snapshot 9f2d4cf2, restore rehearsal 49/49).
+- Step 3, the app shipped: 7b9720fe on main, `aap-v477`, `i18n.js?v=22`, `i18n-fa.js?v=144`; the live files read back.
+- Step 4, rulebook 18 seeded at 15:12 UTC with `starts_on = 2026-12-14` (the cutoff): the seed generated and validated in the scratchpad, a live
+  dry run first (all undone), then the real seed in one transaction under `set local crew.quiet = 'on'` with a 10-minute statement timeout,
+  guarded by the rules' md5 and the date. The catalogue was passed from the live table (the release changes only rulebook.toml; all 224 rows
+  matched the files by checksum). The seed re-derived 56 athletes. Then the procedure's silent pass, `career_rewards_batch(o, 5, 'silent')`
+  from 0 to n = 0, also quiet. Every athlete's XP, level and season points were kept first in `backup.v18_before_20261214` (50 athletes; drop it
+  after 2026-12-28).
+- Verified: rulebook 18 in force, cutoff 2026-12-14; no crew push queued (crew_push_q max id 1229 throughout); 49 of 50 athletes' XP, level and
+  season points identical; the 50th trained today: +150 for the engine's record (a rep record) and +100 for the achievement First Best it
+  earned; no exercise has two records in one session; no fact voided; no cycle best yet; that session's session_xp reads 620 (400 + 150 + 50 + 20). career_compare(): 41 of 43 rows ok; the two others differ in habit figures only (a habit probe
+  and habit totals), and both athletes' XP is identical before and after, so neither comes from this release.
+- Outstanding: First Best was minted by the silent pass, so that athlete gets no moment for it (no recognition row); telling them is Amir's call.
 
 ## 1. Before anything
 
@@ -69,7 +79,12 @@ Until step 4 a finished card shows the session's XP without an old-rule record's
 
 ## 6. Rollback
 
-- **The app:** revert the merge on main and ship again. The old finished card returns; nothing the phone stores is lost.
+- **The app:** reverting the last commit alone would leave the merged implementation in place. Restore the files the app served before the
+  release, from 84cd6df5 (aap-v476): `git checkout 84cd6df5 -- program.html assets/js/i18n.js assets/js/i18n-fa.js` (the release's only served
+  files; recovery.js, coach.html and sw.js's shell list kept their content). Then bump the two `?v=` numbers ABOVE the live ones
+  (`i18n.js?v=23`, `i18n-fa.js?v=145`, in program.html and sw.js), so no phone keeps the release's copy, and ship with `node scripts/ship.js
+  "... [no news]"`, which bumps the CACHE (aap-v478 or the next) because program.html is in its diff. The old app runs against the new database
+  (it ignores records and session_xp). Nothing the phone stores is lost.
 - **Prices only:** a version 19 with version 17's prices makes records pay 150 again and effort wins 200, from its starts_on. It does NOT
   stop the record engine: stage164's cutoff is the EARLIEST version that prices personal_best by value, and version 18 stays in the table,
   so the engine keeps deciding what a record is (one per exercise per session, performance records included) and keeps writing cycle bests.
