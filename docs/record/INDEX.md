@@ -21,6 +21,7 @@ was decided and why.
 | [`UI-AUDIT-2026-12-09.md`](UI-AUDIT-2026-12-09.md) | the athlete app's visual design audit of aap-v379 (2026-12-10), the twin of the UX audit: the fix list (dark-mode marks, button roles, one rating control, typeface, icon strokes, neutrals, shape slips), each item ticked or parked as it ships. |
 | [`IA-AUDIT-2026-12-10.md`](IA-AUDIT-2026-12-10.md) | the structure audit (information architecture, navigation, hierarchy, flows) of aap-v379 (2026-12-10), the third list beside the UX and UI audits: Your weeks back on Progress, every past cycle gets a door (Past cycles), back to the Inbox, the lit tab, the tab bar from the first frame, one name for each thing, and the screen inventory against the pre-redesign app (scripts/headless/inventory.js). All done: aap-v394, v413, v414. |
 | [`RECORDS-PHASES.md`](RECORDS-PHASES.md) | personal records and strength progression (2026-12-13): Phase 0 (the count the server's, the words, the tests), the rename investigation, Amir's provisional decisions for the later phases, the order. The brief is `docs/progress-records-brief.md`. |
+| [`RECORDS-HANDOVER.md`](RECORDS-HANDOVER.md) | the short handover for a fresh chat on the records work (2026-12-14): worktree, branch, commits, files, what is left before activation. |
 
 ## Records left where they are
 

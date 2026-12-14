@@ -181,3 +181,63 @@ recalculations, no writes in 85 tables, rewards identical with and without the s
   Then, on Amir's approval: the step is measured from the last RECOGNISED comparable result (baseline, records, benchmarks), so
   100 → 100.25 → 100.5 earns; bodyweight is judged on pre-session evidence, so a later weighted session never removes earlier
   bodyweight records. Rehearsal 58/58 (40 athletes); 400 sessions 1.3 s on PGlite.
+
+## Phase 2C — the switch, rehearsed locally (2026-12-14, not committed, not applied)
+
+- Rulebook version 18 (career/rulebook.toml): `[fact.personal_best] xp_from = "value"`, `[fact.effort_win] xp = 0`, retest_beaten 300.
+  check_career.py: its rule 16 allowed `xp_from = "value"` only for level_kept's shape; personal_best is exempted (it stays "progress").
+- `supabase/stage164_records_switch.sql`: the cutoff is the starts_on of the earliest version pricing personal_best by value. From it,
+  career_derive() takes personal_best from career_record_events() (one per exercise per session, ref exercise|day|plan day), prices
+  150/125/100/75/50 then 0 within a session (a beaten retest's record 0; retest_beaten pays 300), and syncs with p_settled_before = cutoff,
+  so every earlier fact stays as it is. get_profile() adds `records` (the last 14 days' records with xp, by day and plan day).
+- `scripts/career/rehearse_records_switch.mjs` (current rulebook v17 with both switches, then v18 seeded through career_seed()): 69/69.
+- At ship: seed v18 with `crew.quiet` set (an old-rule record dated on the cutoff day is replaced by the engine's and would queue a second
+  crew push); the phone's offline count fallback and its own New best band still follow the old rule until the finish-card work.
+- Approved and committed (2026-12-14). Not deployed.
+
+## Final status (2026-12-14)
+
+| Phase | State | Commit (branch `worktree-records-phase0`) |
+|---|---|---|
+| 0: the count is the server's, the words, the tests | done, approved | 73ba4619 |
+| 1A: exercise ids in newly written logs (+ stage161, stage162 local) | done, approved | a3363a6a |
+| 1B: historical identity recovery | dropped on Amir's word (2026-12-13): old logs and records stay as they are | — |
+| 2A: the shadow engine (stage163 local) | done, approved | c493a2b2 |
+| 2B: a second engine on the phone | skipped on Amir's word: Supabase, the profile and the session save deliver the records | — |
+| 2C: the switch (rulebook v18, stage164 local) | done, approved, committed | this commit |
+| 5: the finish card and labels | next: the Training Day Finish Card audit | — |
+
+Nothing of this is live. The branch is not merged into main.
+
+### Outstanding deployment steps, in order (each needs Amir's approval)
+
+1. Merge the branch into main (from a temp worktree, as `shared-checkout` practice) and ship the app with `node scripts/ship.js`
+   (`[no news]`): it bumps sw.js; also bump `?v=` of `assets/js/i18n.js` and `assets/js/i18n-fa.js` in program.html and in sw.js's
+   SHELL (Phase 0 changed both; ship.js handles the word bundle, check the engine's).
+2. Database, on the live project, one at a time, each after a schema snapshot (`scripts/restore/README.md`): stage161 (save_session keeps
+   ids), stage162 (save_progress keeps record ids), stage163 (the engine; read-only), stage164 (the switch logic; inert until v18).
+   None adds a table, so `BACKUP_TABLES` and `coach_erase_person()` need no change. Refresh `supabase/schema_snapshot.sql` after.
+3. **Before activation: reconcile the phone with the server's records** (below). Do not seed v18 until that has shipped.
+4. Seed rulebook version 18 (`python scripts/career_seed.py career`, `starts_on` = the seed day, today or yesterday; set it in
+   career/rulebook.toml first) **with `set crew.quiet` in the same session** (`crew_push_add()` honours it): an old-rule record already
+   made on the switch day is replaced by the engine's and would otherwise queue a second crew notification. The cutoff is that `starts_on`.
+5. Check live: get_profile() for a few athletes (XP and four numbers unchanged for history; `records` present), and time one
+   save_session for the athlete with the longest history (the local rehearsal measured 1.3 s → 2.1 s on PGlite; live is not measured).
+
+### Must be reconciled before activation (step 3)
+
+After the switch the server decides what a record is (the engine's rules), but the phone still has its own copy of the OLD rule:
+`fillRecords()` files automatic entries into `<id>_1rm` (estimate-only, no performance records, isolation excluded); `noteNewBest()`,
+`_hlCollect`, `collectWins()` and `hlBestSpec()` celebrate and make share cards from that list; `recordCount()` / `recordEvents()` (Phase 0)
+count by the old rule when the profile is not fresh; the Personal records page labels entries by it; the finish card's New best band
+comes from it. So, unreconciled, an athlete could see "New best" for a set the server does not count (or none for a performance record
+the server pays). The finish card audit decides how the phone shows the server's `get_profile().records` for the session just finished
+(the existing "counting until the server answers" pattern), what is shown offline, and what happens to the phone's own list (benchmarks
+for Log a max stay). The finish-card discrepancies are listed above under "The finish card against the count".
+
+### Dependencies
+
+- stage164 needs stage163 (it calls career_record_events()); the engine reads `retest_beaten`, so career_derive() syncs it first.
+- stage161/162 protect the ids Phase 1A writes; Phase 1A's app code works without them (older apps would strip ids until they ship).
+- Rulebook v18 needs stage164 live first (else personal_best has no value.xp and pays 0 from the cutoff) and check_career.py's
+  `personal_best` exemption (rule 16) committed.
