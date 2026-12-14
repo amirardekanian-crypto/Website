@@ -313,7 +313,7 @@ async function trainingBase(browser, C) {
     await H.until(p, () => !!document.querySelector('#weight-row-wrap .tw'), 3000);
     await netQuiet(p);                                  // the goal and the moments are checked to be absent
     const o = await p.evaluate(() => {
-      const run = (() => { const c = document.querySelector('#sb-wrap .sb-c'); return c ? c.querySelector('.sb-n').textContent + ' ' + c.querySelector('.sb-l').textContent : ''; })();   // the weeks in a row, said once on Since day one since 2026-12-11
+      const run = (() => { const c = document.querySelector('#sb-wrap .sb-c'); return c ? c.querySelector('.sb-n').textContent + ' ' + c.querySelector('.sb-l').textContent.toLowerCase() : ''; })();   // the weeks in a row, said once on Milestones: the number, then the name ("Weeks in a row", lowercased here; 2026-12-14, Results redesigned)
       return { card: /^(\d+ weeks? in a row)?$/.test(run), run, lvl: true, xp: /XP/.test(document.getElementById('pg-results').innerText), grid: false, goal: !!document.querySelector('.gl-card .gl-from em'),
         moments: document.querySelectorAll('#career-moments-wrap *').length > 0, rows: !!document.querySelector('#ceiling-row-wrap .tw') && !!document.querySelector('#weight-row-wrap .tw') };
     });
@@ -538,7 +538,7 @@ async function trainingLight(browser, C) {
       && / · 3 weeks in a row$/.test(r2.week || '') && !/to 4 |to 5 |to 25 /.test(r2.text || ''), JSON.stringify(r2 && [r2.big, r2.week]));
     await goProgress(o2.p);
     // The next mark left the card with THE SCOREBOARD (2026-10-19); the four numbers themselves still all show, small or zero.
-    const cells = await o2.p.evaluate(() => [(() => { const c = document.querySelector('#sb-wrap .sb-c'); return c ? c.querySelector('.sb-n').textContent + ' ' + c.querySelector('.sb-l').textContent : ''; })(), !!document.querySelector('#ceiling-row-wrap .tw')]);
+    const cells = await o2.p.evaluate(() => [(() => { const c = document.querySelector('#sb-wrap .sb-c'); return c ? c.querySelector('.sb-n').textContent + ' ' + c.querySelector('.sb-l').textContent.toLowerCase() : ''; })(), !!document.querySelector('#ceiling-row-wrap .tw')]);
     C.check('light, on: the run shows on Since day one, the phone\'s own when the profile holds none, and the Personal records row is there (SYS-4)', cells[0] === '3 weeks in a row' && cells[1], JSON.stringify(cells));
     await o2.ctx.close();
     // a number at 0 is never the nearest mark: 0 comebacks is 3 from 3, but "3 comebacks to 3 comebacks" says nothing, so Home stays quiet
@@ -554,7 +554,7 @@ async function trainingLight(browser, C) {
     const o3 = await openRW(browser, { profile: rwProfile(10000, { free: true }) });
     await waitRow(o3.p);
     await goProgress(o3.p);
-    const c3 = await o3.p.evaluate(() => (() => { const c = document.querySelector('#sb-wrap .sb-c'); return c ? c.querySelector('.sb-n').textContent + ' ' + c.querySelector('.sb-l').textContent : ''; })() + (document.querySelector('#ceiling-row-wrap .tw') && !document.getElementById('ceiling-row-wrap').hidden ? ' · records' : ''));
+    const c3 = await o3.p.evaluate(() => (() => { const c = document.querySelector('#sb-wrap .sb-c'); return c ? c.querySelector('.sb-n').textContent + ' ' + c.querySelector('.sb-l').textContent.toLowerCase() : ''; })() + (document.querySelector('#ceiling-row-wrap .tw') && !document.getElementById('ceiling-row-wrap').hidden ? ' · records' : ''));
     C.check('light, on, a free athlete: with no finished session no run and no Personal records row (day one, SYS-4)', c3 === '', c3);
     await o3.ctx.close();
   }
@@ -588,7 +588,7 @@ async function trainingLight(browser, C) {
     const card = await p.evaluate(() => {
       const c = document.getElementById('pg-results');
       if (!c) return null;
-      return { run: (() => { const c = document.querySelector('#sb-wrap .sb-c'); return c ? c.querySelector('.sb-n').textContent + ' ' + c.querySelector('.sb-l').textContent : ''; })(), heading: document.getElementById('fw-title').textContent.trim(), text: c.innerText.replace(/\s+/g, ' '), xp: /XP/.test(c.innerText) };
+      return { run: (() => { const c = document.querySelector('#sb-wrap .sb-c'); return c ? c.querySelector('.sb-n').textContent + ' ' + c.querySelector('.sb-l').textContent.toLowerCase() : ''; })(), heading: document.getElementById('fw-title').textContent.trim(), text: c.innerText.replace(/\s+/g, ' '), xp: /XP/.test(c.innerText) };
     });
     // Stage 4 (2026-12-08): Your numbers is three tiles, the career's own counts: weeks in a row (weeks held), sessions (with Amir), personal bests. The level, the XP bar
     // and the comebacks left this card (the level is the cabinet's row, and Home's Career row has the nearest mark); no XP figure anywhere.
@@ -623,12 +623,12 @@ async function trainingLight(browser, C) {
     await shot(p, 'light-progress-390.png');
     const order = await p.evaluate(() => {
       const y = sel => { const e = document.querySelector(sel); return e && e.getClientRects().length ? Math.round(e.getBoundingClientRect().top + scrollY) : null; };   // a hidden part (Your plan) has no place
-      return { sb: y('#sb-wrap .sb-card'), goal: y('.gl-card'), trend: y('.lm-card'), weeks: y('#fw-title'), ceil: y('#ceiling-row-wrap .tw'), weight: y('#weight-row-wrap .tw'), ach: y('#achievements-row-wrap .tw'), road: y('#road-wrap .yp-road') };
+      return { pf: y('#pf-wrap .pf-card'), sb: y('#sb-wrap .sb-card'), trend: y('.lm-card'), goal: y('#goal-wrap .gl-card'), weeks: y('#fw-title'), ceil: y('#ceiling-row-wrap .tw'), weight: y('#weight-row-wrap .tw'), ach: y('#achievements-row-wrap .tw'), road: y('#road-wrap .yp-road') };
     });
     // The habits door needs a habit config and the Achievements door a get_achievements answer; this athlete has neither, so the
     // order is of the doors that are there. Their full set is checked in home-progress.js and in fourCourts() below.
-    const seq = ['sb', 'goal', 'trend', 'weeks', 'weight', 'ceil', 'ach'].map(k => order[k]).filter(v => v != null);
-    C.check('Results in order (a scoreboard, 2026-12-11): Since day one, the This cycle card, Getting stronger, Your weeks, then the tools Body weight, Personal records and Achievements; the road is in Your plan, not on Results',
+    const seq = ['pf', 'sb', 'trend', 'weeks', 'goal', 'weight', 'ceil', 'ach'].map(k => order[k]).filter(v => v != null);
+    C.check('Results in order (2026-12-14, Results redesigned): the athlete card, Milestones, Training improvements, Your weeks, Your goal, then the tools Body weight, Personal records and Achievements; the road is in Your plan, not on Results',
       seq.length >= 3 && seq.every((v, i) => i === 0 || v > seq[i - 1]) && order.road == null, JSON.stringify(order));
     // The Your moments page's own checks (its rows, months, Reply on WhatsApp, "Amir saw this", the Share door, its back arrow) went on 2026-10-25: the page lost its door on Progress (Amir: "remove your moments"). His lines are checked on the Coach tab in section 4 below.
     C.check('Progress: no page errors', p.errs.length === 0, JSON.stringify(p.errs));
@@ -688,7 +688,7 @@ async function trainingLight(browser, C) {
       const g = await x.p.evaluate(() => { const r = el => el ? el.getBoundingClientRect() : { right: 0 }; const cs = document.getElementById('pg-seg'), mo = document.getElementById('fw-title');
         const extra = [...document.querySelectorAll('.gl-card, .lm-card, .tw, .sb-card')].map(e => Math.round(r(e).right));
         return { side: document.documentElement.scrollWidth - innerWidth, card: Math.round(r(cs).right), moments: Math.round(r(mo).right), vw: innerWidth, extra, cells: [...document.querySelectorAll('.sb-c')].map(n => Math.round(r(n).right)) }; });
-      C.check(`Results ${w}px${dark ? ' dark' : ''}: the switch, Since day one, the This cycle card, the lifts, the tools and Your weeks with its run fit, no sideways scroll`,
+      C.check(`Results ${w}px${dark ? ' dark' : ''}: the switch, the athlete card, Milestones, the improvements, the goal, the tools and Your weeks fit, no sideways scroll`,
         g.side <= 0 && g.card <= g.vw && g.moments <= g.vw && g.cells.every(v => v <= g.vw) && g.extra.every(v => v <= g.vw), JSON.stringify(g));
       await shot(x.p, `light-progress-${w}${dark ? '-dark' : ''}.png`);
       C.check(`Results ${w}px${dark ? ' dark' : ''}: no page errors`, x.p.errs.length === 0, JSON.stringify(x.p.errs));

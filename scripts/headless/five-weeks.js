@@ -53,7 +53,8 @@ const card = async p => Object.assign(await p.evaluate(() => {
   const q = s => w ? w.querySelectorAll(s).length : 0;
   return { shown: !!t && !t.hidden && !!w.innerHTML.trim(), p: q('.fw-c.is-p'), l: q('.fw-c.is-l'), pl: q('.fw-c.is-pl'), fut: q('.fw-c.is-fut'),
     now: q('.fw-c.is-now'), btn: q('button.fw-c'), rows: q('.fw-wl'), foot: w ? String((w.querySelector('.fw-f') || {}).textContent || '').replace(/\s+/g, ' ').trim() : '',
-    head: w ? String((w.querySelector('.fw-h') || {}).textContent || '').replace(/\s+/g, ' ').trim() : '', title: t ? t.textContent : '' };
+    head: String((document.getElementById('fw-tm') || {}).textContent || '').trim(), full: w ? String((w.querySelector('.fw-full') || {}).textContent || '').trim() : '',
+    title: t ? String((t.querySelector('span') || {}).textContent || '').trim() : '' };   // (2026-12-14, Results redesigned) the title is the span; the head is #fw-tm
 }), { seen: await H.visible(p, '#fw-title') && await H.visible(p, '#fw-wrap .fw-card') });
 const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => c === 'rpc:' + n).length, n);
 
@@ -66,10 +67,10 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => 
     const { ctx, p } = await open(browser);
     const c = await card(p);
     C.check('the card is on Progress, titled Your weeks', c.shown && c.seen && c.title === 'Your weeks', JSON.stringify(c));
-    const at0 = await p.evaluate(() => { const t = document.getElementById('fw-title'), road = document.getElementById('road-wrap'), goal = document.getElementById('goal-wrap'), rows = document.getElementById('body-card');
+    const at0 = await p.evaluate(() => { const t = document.getElementById('fw-title'), road = document.getElementById('road-wrap'), goal = document.getElementById('cy-title'), rows = document.getElementById('trend-wrap');
       return { one: document.querySelectorAll('#fw-wrap').length === 1, inRoad: !!(road && road.contains(t)), inResults: !!t.closest('#pg-results'),
-        order: !!(goal && t && rows) && !!(goal.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(t.compareDocumentPosition(rows) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
-    C.check('it sits in Results, between the This cycle card and the records rows, one copy, not in a road card (SYS-4, 2026-12-10)', at0.one && !at0.inRoad && at0.inResults && at0.order, JSON.stringify(at0));
+        order: !!(goal && t && rows) && !!(rows.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(t.compareDocumentPosition(goal) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
+    C.check('it sits in Results, after Training improvements and before Your goal, one copy, not in a road card (SYS-4, 2026-12-10; order 2026-12-14, Results redesigned)', at0.one && !at0.inRoad && at0.inResults && at0.order, JSON.stringify(at0));
     C.check('three rows, one per week of the cycle', c.rows === 3, c.rows);
     C.check('plan days green: -9, -5, -2 and -1 (the split day -7 is counted apart)', c.p === 4, c.p);
     C.check('Library days mint: -4 and today', c.l === 2, c.l);
@@ -77,12 +78,13 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => 
     C.check('days to come are outlines (4 left in week 2, 7 in week 3)', c.fut === 11, c.fut);
     C.check('today is ringed, once', c.now === 1, c.now);
     C.check('every day with something in it is a button (7 days)', c.btn === 7, c.btn);
-    C.check('the foot counts 5 plan sessions, 3 Workouts (a Library session is a workout to athletes since 76b1dc6e) and the minutes', /5 plan sessions/.test(c.foot) && /3 Workouts/.test(c.foot) && /5h 47m trained/.test(c.foot), c.foot);
-    C.check('the head names the cycle and its weeks', /Cycle 2/.test(c.head) && /3 weeks/.test(c.head), c.head);
+    // (2026-12-14, Results redesigned) the foot is "N of M plan sessions" (cycleProgress) and the total trained; Library and court counts moved to the Move breakdown.
+    C.check('the foot says plan sessions done of planned and the minutes trained', /\d+ of \d+ plan sessions/.test(c.foot) && /5h 47m trained/.test(c.foot), c.foot);
+    C.check('the heading line names the cycle and this week of it (#fw-tm)', c.head === 'Cycle 2 · Week 2 of 3', c.head);
     const held = await p.evaluate(() => [...document.querySelectorAll('#fw-wrap .fw-wl')].map(e => ({ held: e.classList.contains('is-held'), say: e.getAttribute('aria-label') || '', text: e.textContent.trim() })));
     C.check('a held week (W1) is the green tick circle, said as "Week 1, full"; the others keep W2, W3', held.length === 3 && held[0].held && held[0].say === 'Week 1, full'
       && !held[1].held && held[1].text === 'W2' && !held[2].held, JSON.stringify(held));
-    C.check('the foot says 1 full week, first (never "weeks held" beside the heading\'s weeks in a row)', /^1 full week/.test(c.foot), c.foot);
+    C.check('the card head says 1 full week (.fw-full)', c.full === '1 full week', c.full);
     await p.evaluate(() => document.querySelector('#fw-wrap .fw-c.is-pl').click());
     await H.until(p, () => document.getElementById('hist-overlay').classList.contains('visible'), 2000);
     const sheet = await p.evaluate(() => {
@@ -110,7 +112,8 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => 
     const { ctx, p } = await open(browser, { fiveWeeks: empty });
     const c = await card(p);
     const tip = await p.evaluate(() => ({ tip: (document.querySelector('#fw-wrap .fw-tip') || {}).textContent || '', add: !!document.querySelector('#fw-wrap .fw-add'), foot: !!document.querySelector('#fw-wrap .fw-f') }));
-    C.check('nothing done yet: the card, with no coloured day and no foot', c.shown && c.p + c.l + c.pl === 0 && !tip.foot, JSON.stringify(c));
+    // (2026-12-14, Results redesigned) with a cycle the foot still shows "0 of N plan sessions", but no minutes trained
+    C.check('nothing done yet: the card, with no coloured day and no minutes trained', c.shown && c.p + c.l + c.pl === 0 && !/trained/.test(c.foot), JSON.stringify(c));
     C.check('nothing done yet: it says what fills it and offers Add activity', /Add your tennis, padel/.test(tip.tip) && tip.add, JSON.stringify(tip));
     await ctx.close();
   }
@@ -175,14 +178,16 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => 
       && sent[0].p_day === at(-1) && sent[0].p_minutes === 90 && sent[0].p_effort === 'hard' && /^[0-9a-f-]{36}$/.test(sent[0].p_id), JSON.stringify(sent));
     C.check('the sheet closes after a save', await p.evaluate(() => !document.getElementById('hist-overlay').classList.contains('visible')));
     C.check('yesterday (a plan day) is now split plan / court', await p.evaluate(d => { const b = [...document.querySelectorAll('#fw-wrap button.fw-c')].find(x => x.getAttribute('onclick').includes(d)); return !!b && b.classList.contains('is-mix') && b.classList.contains('fa-p') && b.classList.contains('fb-c'); }, at(-1)));
-    C.check('the foot adds 1h 30m on court', /1h 30m on court/.test(c.foot), c.foot);
+    // (2026-12-14, Results redesigned) court and other minutes are in the total "trained" and in the Move breakdown, no longer in the foot
+    C.check('the foot adds 1h 30m of court to the minutes trained (5h 47m + 1h 30m = 7h 17m)', /7h 17m trained/.test(c.foot), c.foot);
+    // (2026-12-14) the Move breakdown is the server's `move` per week; the stub does not recompute it, so Court there is not checked here.
     // a run today: today already has a Library session, so library / other
     await p.evaluate(() => { openActivitySheet(); actPick('kind', 'run'); actPick('mins', 30); actPick('effort', 'easy'); });
     await p.evaluate(() => saveActivity());
     await H.until(p, () => !document.getElementById('hist-overlay').classList.contains('visible'), 3000);
     c = await card(p);
     C.check('today is split Library / other after a run', await p.evaluate(d => { const b = [...document.querySelectorAll('#fw-wrap button.fw-c')].find(x => x.getAttribute('onclick').includes(d)); return !!b && b.classList.contains('fa-l') && b.classList.contains('fb-o'); }, at(0)));
-    C.check('the foot adds 30m other', /30m other/.test(c.foot), c.foot);
+    C.check('the foot adds 30m: 7h 47m trained', /7h 47m trained/.test(c.foot), c.foot);
     // a bad number never leaves the phone
     await p.evaluate(() => { openActivitySheet(); _act.mins = 2; });
     await p.evaluate(() => saveActivity());
@@ -208,7 +213,7 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => 
     Object.assign(del, await p.evaluate(() => ({ n2: (window.__STUB.params || []).filter(x => x[0] === 'delete_activity').length, left: document.querySelectorAll('#hist-overlay .act-del').length })));
     C.check('Delete takes two taps, then the activity goes', del.armed === 'Tap again to delete' && del.n1 === 0 && del.n2 === 1 && del.left === 0, JSON.stringify(del));
     c = await card(p);
-    C.check('and the court time leaves the foot', !/on court/.test(c.foot), c.foot);
+    C.check('and the court time leaves the total (6h 17m trained)', /6h 17m trained/.test(c.foot), c.foot);
     C.check('Court Log: no page errors', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
@@ -222,7 +227,7 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => 
     fw.weeks[4].to = at(-1);   // today in no week, on purpose
     const { ctx, p } = await open(browser, { fiveWeeks: fw });
     const c = await card(p);
-    C.check('outside a cycle: five rows and no "Cycle N" in the head', c.shown && c.rows === 5 && !/Cycle/.test(c.head) && /5 weeks/.test(c.head), JSON.stringify(c));
+    C.check('outside a cycle: five rows and no "Cycle N" in the heading line', c.shown && c.rows === 5 && c.head === 'Week 5 of 5', JSON.stringify(c));   // (2026-12-14) no "Cycle N" in #fw-tm
     const mv = await p.evaluate(d => ({ credit: moveCreditOn(d), last: actLast() }), at(0));
     C.check('outside a cycle: 60 min of tennis today counts toward Steps from acts (10,000: the whole target since stage127)', !!mv.credit && mv.credit.steps === 10000, JSON.stringify(mv));
     C.check('outside a cycle: Played today? finds the last activity in acts', !!mv.last && mv.last.id === 'a-today', JSON.stringify(mv.last));

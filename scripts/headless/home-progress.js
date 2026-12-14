@@ -67,9 +67,10 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const { ctx, p } = await H.openProgram(browser, { prog: prog(), seed: SEED_NUMBERS });
     await p.evaluate("goTo('plan')"); await H.settle(p);
     const o = await p.evaluate(() => { const top = s => { const e = document.querySelector(s); return e && !e.hidden && e.getBoundingClientRect().height > 0 ? Math.round(e.getBoundingClientRect().top + scrollY) : null; };
-      return { title: top('#screen-plan .pg-title'), seg: top('#pg-seg'), sb: top('#sb-wrap .sb-card'), goal: top('#goal-wrap .gl-card'), weeks: top('#fw-title'), recs: top('#ceiling-row-wrap .tw'), weight: top('#weight-row-wrap .tw'), road: top('#road-wrap .yp-road') }; });
-    t.check('Progress (Results as a scoreboard, 2026-12-11): the title, the switch, Since day one, the This cycle card, Your weeks, then the tools Body weight and Personal records, in that order; the road waits in Your plan',
-      o.title != null && o.seg > o.title && o.sb > o.seg && o.goal > o.sb && (o.weeks == null || (o.weeks > o.goal && o.weight > o.weeks)) && o.weight > o.goal && o.recs > o.weight && o.road == null, JSON.stringify(o));   // Your weeks draws with its server answer
+      return { title: top('#screen-plan .pg-title'), seg: top('#pg-seg'), pf: top('#pf-wrap .pf-card'), sb: top('#sb-wrap .sb-card'), trend: top('#trend-wrap .im-card'), weeks: top('#fw-title'), recs: top('#ceiling-row-wrap .tw'), weight: top('#weight-row-wrap .tw'), road: top('#road-wrap .yp-road') }; });
+    t.check('Progress (Results as a scoreboard, 2026-12-11): the title, the switch, the athlete card (if any), Milestones, Training improvements (if any), Your weeks (if drawn), then the tools Body weight and Personal records, in that order; the road waits in Your plan (order 2026-12-14, Results redesigned)',
+      o.title != null && o.seg > o.title && (o.pf == null || (o.pf > o.seg && o.sb > o.pf)) && o.sb > o.seg && (o.trend == null || o.trend > o.sb) && (o.weeks == null || (o.weeks > o.sb && o.weight > o.weeks))
+      && o.weight > o.sb && o.recs > o.weight && o.road == null, JSON.stringify(o));   // Your weeks draws with its server answer
     t.check('Progress: the Progress tab is the lit one', /plan|progress/i.test(await lit(p)), await lit(p));
     t.check('no page errors (Progress)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
@@ -443,7 +444,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
         const n = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: x => x.textContent.trim() ? 1 : 3 }).nextNode(); const r = document.createRange(); r.selectNodeContents(n); return Math.round(r.getClientRects()[0].left * 10) / 10; };
       const pad = el => el ? Math.round((el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft)) * 10) / 10 : null;
       const ml = sel => { const el = document.querySelector(sel); return el && el.getClientRects().length ? Math.round(el.getBoundingClientRect().left * 10) / 10 : null; };   // a part in the hidden view (Your plan) has no edge
-      return { title: pad(document.querySelector('#screen-plan .pg-hd')), goal: ml('#goal-wrap .gl-card'), roadTitle: ml('#road-wrap .yp-rh'), map: ml('#road-wrap .yp-road'),
+      return { title: pad(document.querySelector('#screen-plan .pg-hd')), card: ml('#pf-wrap .pf-card') != null ? ml('#pf-wrap .pf-card') : ml('#sb-wrap .sb-card'), roadTitle: ml('#road-wrap .yp-rh'), map: ml('#road-wrap .yp-road'),
         seg: ml('#pg-seg'), body: ml('#body-card') };
     });
     const prEdges = Object.entries(q).filter(([k, v]) => v != null);
@@ -451,7 +452,7 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     // the numeral column of the aims, so they start there too (Doors, 2026-10-19); the section title inside a row starts on the gutter as well (its hairline runs to the edge), and the
     // aims' text sits on the card's one text edge, 38 px in (a 30 px numeral column and an 8 px gap).
     const inner = prEdges.filter(([k]) => k !== 'secText' && k !== 'aimText');
-    t.check(`Progress ${w}: the title, the switch, the This cycle card and the rows card start at ${want} px`,
+    t.check(`Progress ${w}: the title, the switch, the first Results card (athlete card or Milestones) and the rows card start at ${want} px`,
       inner.length >= 4 && inner.every(([k, v]) => Math.abs(v - want) <= 0.6), JSON.stringify(prEdges));
     t.check(`gutter ${w}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
@@ -560,7 +561,8 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const d1 = await p.evaluate(() => {
       const shown = id => { const e = document.getElementById(id); return !!e && !e.hidden && getComputedStyle(e).display !== 'none'; };
       return { line: (document.querySelector('#dayone-wrap .day1') || {}).textContent || null,
-        numbers: !!document.querySelector('#sb-wrap .sb-card'), card: !!document.querySelector('#goal-wrap .cy-s'), records: shown('ceiling-row-wrap'),
+        numbers: !!document.querySelector('#sb-wrap .sb-card'), card: !!document.querySelector('#pf-wrap .pf-card, #goal-wrap .gl-card'),   // (2026-12-14) the athlete card and the goal card
+        records: shown('ceiling-row-wrap'),
         weight: !!document.querySelector('#weight-row-wrap .tw'), habits: shown('habits-block-wrap'),
         ach: shown('career-courts-wrap'), moments: shown('career-moments-wrap'),
         cover: !!document.querySelector('#screen-plan .pg-title'), road: !!document.querySelector('#road-wrap .yp-road') };

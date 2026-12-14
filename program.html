@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=22" data-fa="/assets/js/i18n-fa.js?v=145"></script>
+<script src="/assets/js/i18n.js?v=23" data-fa="/assets/js/i18n-fa.js?v=146"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -8417,18 +8417,6 @@
   .gl-ring b { position: relative; font: 500 var(--fs-lead)/1 'Barlow', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
   .gl-ring b small { font-size: var(--fs-label); color: var(--grey); }
   .gl-rl { font: 400 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--grey); }
-  /* This cycle (2026-12-11, the board "Results: scoreboard and tools mockup"): sessions done of planned over their bar, then the month's goal under a
-     hairline. No cycle name and no week: those are Your plan's. cycSessionsHTML(). */
-  .cy-s { display: grid; gap: 8px; }
-  .cy-sh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  .cy-sn { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; }
-  .cy-sn b { font: 800 40px/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; color: var(--ink); }
-  .cy-sn span { font: 600 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--grey); }
-  .cy-sh small { flex: none; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
-  .cy-bar { display: block; height: 8px; border-radius: 4px; background: var(--sand); overflow: hidden; }
-  .cy-bar i { display: block; height: 100%; border-radius: inherit; background: var(--k-str-f); }
-  .cy-s + .gl-top { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--hair); }
-  .gl-card.has-sh .cy-sh { padding-inline-end: 32px; }
   /* A new cycle's first days, before it has a number: last cycle's line, its picture, and a tap to Your plan, so Results is never empty. */
   .cy-last { display: flex; align-items: center; gap: 12px; width: calc(100% - 2 * var(--g)); margin: 12px var(--g) 0; padding-block: 12px; padding-inline: 12px 16px; border: 0; border-radius: 20px; background: var(--row); box-shadow: var(--sh); color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
   .cy-last img { flex: none; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--sand); }
@@ -8611,6 +8599,77 @@
   #screen-plan #fw-wrap .fw-card { margin: 0 var(--g); padding: 16px; border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }   /* the stage-4 card, like Getting stronger beside it */
   #screen-plan #fw-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   #screen-plan #fw-title[hidden] { display: none; }
+  /* YOUR WEEKS, REDESIGNED (2026-12-14, "weeks-revised", "weeks-review"): the heading with the cycle and the week, then two cards. The calendar: each
+     week a row, the chosen week's row tinted, a held week's number with the done tick, today ringed, the days to come an outline, the legend, sessions
+     of planned and the time trained. Move minutes: the week's number of the line, its state, every week as a bar against the dashed line (the chosen
+     one in the strength colour), its breakdown and steps. Then + Add activity on its own. fiveWeeksHTML(), fwMoveHtml(). */
+  #screen-plan #fw-title .fw-tm { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); white-space: nowrap; }
+  #screen-plan #fw-wrap { display: grid; gap: 12px; }
+  #screen-plan #fw-wrap .fw-ch { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  #screen-plan #fw-wrap .fw-ct { margin: 0; font: 700 var(--fs-title)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  #screen-plan #fw-wrap .fw-full { font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--fw-plan); white-space: nowrap; }
+  #screen-plan #fw-wrap .fw-g { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  #screen-plan #fw-wrap .fw-r { display: grid; grid-template-columns: 36px repeat(7, minmax(0, 1fr)); gap: 5px; align-items: center; padding: 3px 4px; border-radius: 12px; }
+  #screen-plan #fw-wrap .fw-r.is-sel:not(.is-hd) { background: var(--k-str-tint); }
+  #screen-plan #fw-wrap .fw-wl { display: flex; align-items: center; gap: 2px; width: auto; height: auto; border-radius: 0; background: none; text-align: start; font: 600 var(--fs-small)/1 'Barlow', sans-serif; color: var(--grey); }
+  #screen-plan #fw-wrap .fw-r.is-wk .fw-wl, #screen-plan #fw-wrap .fw-r.is-sel .fw-wl { color: var(--k-str-t); font-weight: 700; }
+  #screen-plan #fw-wrap .fw-wl.is-held i { position: static; display: inline-block; width: 4px; height: 9px; margin-inline-start: 3px; border: solid var(--green-ink); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+  #screen-plan #fw-wrap .fw-dw { font: 500 var(--fs-label)/1 'Barlow', sans-serif; color: var(--grey); }
+  #screen-plan #fw-wrap .fw-c { max-width: 44px; border-radius: 8px; }
+  /* A plan day in the palette's green-teal (the board's Plan), so it is never the same black as a court day (--fill and --ink are both ink since the
+     palette switch, 2026-12-08). Library keeps its blue, court its ink, other its grey; the split squares and the legend follow. */
+  #screen-plan #fw-wrap { --fw-plan: var(--k-acc-t); }
+  #screen-plan #fw-wrap .fw-c.is-p, #screen-plan #fw-wrap .fw-k.is-p { background: var(--fw-plan); }
+  #screen-plan #fw-wrap .fw-c.is-p { color: var(--act-on); }
+  #screen-plan #fw-wrap .fw-c.is-pl { background: linear-gradient(135deg, var(--fw-plan) 50%, var(--k-hab-f) 50%); }
+  #screen-plan #fw-wrap .fw-c.fa-p { --fa: var(--fw-plan); } #screen-plan #fw-wrap .fw-c.fb-p { --fb: var(--fw-plan); }
+  #screen-plan #fw-wrap .fw-wl.is-held i { border-color: var(--fw-plan); }
+  #screen-plan #fw-wrap .fw-c.is-now { box-shadow: 0 0 0 2px var(--row), 0 0 0 4px var(--k-str-t); }
+  #screen-plan #fw-wrap .fw-lg { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  #screen-plan #fw-wrap .fw-lg > span { display: inline-flex; align-items: center; gap: 6px; }
+  #screen-plan #fw-wrap .fw-k { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+  #screen-plan #fw-wrap .fw-k.is-l { background: var(--k-hab-f); }
+  #screen-plan #fw-wrap .fw-f { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair);
+    font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  #screen-plan #fw-wrap .fw-f b { font-weight: 700; font-variant-numeric: tabular-nums; }
+  #screen-plan #fw-wrap .fw-tr { color: var(--grey); }
+  #screen-plan #fw-wrap .fw-tip { margin: 8px 0 0; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  #screen-plan #fw-wrap .fw-mv { margin-top: 0; padding: 16px; border-top: 0; }
+  #screen-plan #fw-wrap .fw-mv-go { min-height: 32px; padding: 0; border: 0; background: none; color: var(--k-str-t); font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; cursor: pointer; white-space: nowrap; }
+  #screen-plan #fw-wrap .fw-mv-go::after { content: ' ›'; }
+  #screen-plan #fw-wrap .fw-mv-go:focus-visible, #screen-plan #fw-wrap .fw-wb:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+  #screen-plan #fw-wrap .fw-mv-h { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; color: var(--grey); }
+  #screen-plan #fw-wrap .fw-mv-n { margin: 0; font: 500 var(--fs-body)/1 'Barlow', sans-serif; color: var(--grey); }
+  #screen-plan #fw-wrap .fw-mv-n b { font: 800 var(--fs-display)/1 'Barlow', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+  #screen-plan #fw-wrap .fw-mv-w { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  #screen-plan #fw-wrap .fw-mv-st { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 8px; }
+  #screen-plan #fw-wrap .fw-mv-ok { display: inline-flex; align-items: center; gap: 6px; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--fw-plan); }
+  #screen-plan #fw-wrap .fw-mv-ok i { display: inline-block; width: 5px; height: 10px; margin-inline: 3px 2px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+  #screen-plan #fw-wrap .fw-mv-xp { padding: 4px 10px; border-radius: 999px; background: var(--k-acc-tint); color: var(--fw-plan); font: 700 var(--fs-small)/1.3 'Barlow', sans-serif; }
+  #screen-plan #fw-wrap .fw-mv-left { font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--k-str-t); }
+  #screen-plan #fw-wrap .fw-mv-best { margin-inline-start: auto; }
+  #screen-plan #fw-wrap .fw-wch { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 16px; padding-inline-end: 36px; }
+  #screen-plan #fw-wrap .fw-wln { position: absolute; inset-inline: 0; bottom: calc(24px + var(--ln) * 1.2px); border-top: 2px dashed color-mix(in srgb, var(--grey) 55%, transparent); pointer-events: none; z-index: 0; }   /* behind the bars: a bar's number is never crossed (Codex, 2026-12-14) */
+  #screen-plan #fw-wrap .fw-wln small { position: absolute; inset-inline-end: 0; bottom: 2px; font: 500 var(--fs-label)/1 'Barlow', sans-serif; color: var(--grey); }
+  #screen-plan #fw-wrap .fw-wc { position: relative; z-index: 1; display: grid; grid-template-rows: 120px 24px; justify-items: center; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; }
+  #screen-plan #fw-wrap button.fw-wc { cursor: pointer; }
+  #screen-plan #fw-wrap .fw-wbx { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; width: 100%; height: 120px; }
+  #screen-plan #fw-wrap .fw-wbx i { display: flex; justify-content: center; width: min(100%, 48px); padding-top: 6px; box-sizing: border-box; border-radius: 8px 8px 3px 3px; background: color-mix(in srgb, var(--k-str-f) 40%, var(--row)); }
+  #screen-plan #fw-wrap .fw-wb.is-sel .fw-wbx i { background: var(--k-str-t); color: var(--act-on); }
+  #screen-plan #fw-wrap .fw-wbx b { font: 700 var(--fs-small)/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; color: inherit; }
+  #screen-plan #fw-wrap .fw-wc.is-fut .fw-wbx i { width: min(100%, 48px); height: 4px; padding: 0; background: var(--sand); }
+  #screen-plan #fw-wrap .fw-wc.is-fut b { color: var(--grey); }
+  #screen-plan #fw-wrap .fw-wc small { align-self: center; padding: 2px 8px; border-radius: 999px; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  #screen-plan #fw-wrap .fw-wb.is-sel small { background: var(--k-str-tint); color: var(--k-str-t); }
+  #screen-plan #fw-wrap .fw-mv-k { margin-top: 12px; gap: 4px 16px; font-size: var(--fs-small); }
+  #screen-plan #fw-wrap .fw-mv-k > span { display: inline-flex; align-items: center; gap: 6px; }
+  #screen-plan #fw-wrap .fw-mv-s { display: flex; justify-content: space-between; gap: 12px; margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--hair); }
+  #screen-plan #fw-wrap .fw-mv-sl, #screen-plan #fw-wrap .fw-mv-sv { display: grid; gap: 2px; }
+  #screen-plan #fw-wrap .fw-mv-sl { min-width: 0; }
+  #screen-plan #fw-wrap .fw-mv-sv { flex: none; text-align: end; white-space: nowrap; }
+  #screen-plan #fw-wrap .fw-mv-s b { font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  #screen-plan #fw-wrap .fw-mv-s small { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  #screen-plan #fw-wrap .fw-add { margin: 0 var(--g); width: calc(100% - 2 * var(--g)); min-height: 56px; border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh); color: var(--ink); font: 600 var(--fs-field)/1 'Barlow', sans-serif; }
   /* The switch (SYS-4): Results | Your plan, one pill on the paper; the chosen half is the screen's one black action. */
   .pg-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 4px var(--g) 0; padding: 4px; border-radius: 99px; background: var(--row); box-shadow: var(--sh); }
   .pg-seg[hidden] { display: none; }
@@ -8623,19 +8682,41 @@
   /* SINCE DAY ONE (2026-12-11): the four all-time numbers in one card, two to a row with a hairline between, each a door into the cabinet: the number,
      its name, a bar to its next mark in a kind's colour and the line under it, the next mark's emblem as a ghost in the corner. An odd last one spans
      the row. scoreboardHTML(). */
-  .sb-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 var(--g); border-radius: 24px; background: var(--row); box-shadow: var(--sh); overflow: hidden; }
-  .sb-c { position: relative; display: grid; align-content: start; gap: 4px; min-width: 0; padding: 16px; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; }
+  .sb-card { margin: 16px var(--g) 0; padding: 16px 16px 4px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
+  .sb-t, .im-t { margin: 0; font: 700 var(--fs-title)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  .sb-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 4px; }
+  .sb-c { position: relative; display: grid; align-content: start; gap: 4px; min-width: 0; padding: 12px 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; }
   button.sb-c { cursor: pointer; }
-  .sb-c:nth-child(odd) { border-inline-end: 1px solid var(--hair); }
+  button.sb-c:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 12px; }
+  .sb-c:nth-child(odd) { padding-inline-end: 12px; border-inline-end: 1px solid var(--hair); }
+  .sb-c:nth-child(even) { padding-inline-start: 12px; }
   .sb-c:nth-child(n+3) { border-top: 1px solid var(--hair); }
   .sb-c:last-child:nth-child(odd) { grid-column: 1 / -1; border-inline-end: 0; }
+  .sb-l { font: 500 var(--fs-body)/1.25 'Barlow', sans-serif; color: var(--grey); }
+  .sb-v { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
   .sb-n { font: 800 var(--fs-display)/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-  .sb-l { font: 600 var(--fs-body)/1.25 'Barlow', sans-serif; }
-  .sb-em { position: absolute; inset-block-start: 12px; inset-inline-end: 12px; width: 40px; height: 40px; }
-  .sb-em svg { display: block; width: 100%; height: 100%; }
-  .sb-bar { display: block; height: 6px; margin-top: 8px; border-radius: 3px; background: var(--sand); overflow: hidden; }
+  .sb-of { font: 500 var(--fs-body)/1 'Barlow', sans-serif; color: var(--grey); white-space: nowrap; }
+  .sb-bar { display: block; height: 8px; margin-top: 4px; border-radius: 4px; background: var(--sand); overflow: hidden; }
   .sb-bar i { display: block; height: 100%; border-radius: inherit; background: var(--kf); }
   .sb-x { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  /* THE ATHLETE CARD (2026-12-14, "results-board"): the cycle's picture, the level's medal in a white disc on its lower edge, Level N and the next level,
+     the bar in the power colour. pfHeroHTML(). Logical properties: in Farsi the medal sits on the right. */
+  .pf-card { display: block; width: calc(100% - 2 * var(--g)); margin: 16px var(--g) 0; padding: 0; border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh);
+    color: var(--ink); font: inherit; text-align: start; overflow: hidden; }
+  button.pf-card { cursor: pointer; }
+  button.pf-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .pf-pic { display: block; height: 128px; background: var(--sand); }
+  .pf-pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .pf-card.is-pic .pf-pic { height: 112px; }
+  .pf-row { display: flex; align-items: flex-end; gap: 12px; padding: 0 16px 16px; }
+  .pf-md { flex: none; display: grid; place-items: center; width: 88px; height: 88px; margin-top: -40px; padding: 8px; box-sizing: border-box; border-radius: 50%; background: var(--row); box-shadow: var(--sh); }
+  .pf-md svg { display: block; width: 100%; height: 100%; }
+  .pf-t { flex: 1; min-width: 0; display: grid; gap: 8px; padding-top: 12px; }
+  .pf-lv { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .pf-lv b { font: 800 var(--fs-title)/1.1 'Barlow', sans-serif; }
+  .pf-lv small { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); white-space: nowrap; }
+  .pf-bar { display: block; height: 8px; border-radius: 4px; background: var(--sand); overflow: hidden; }
+  .pf-bar i { display: block; height: 100%; border-radius: inherit; background: var(--k-pow-f, var(--look)); }
   /* Share your card, on the Achievements page's head now that Your numbers is gone (its level is there). */
   .ach-sh { position: absolute; top: 76px; inset-inline-end: calc(var(--g) - 12px); }   /* beside the title, clear of the inbox and account buttons in the corner */
   .ach-sh:empty { display: none; }
@@ -8646,19 +8727,46 @@
   .gl-card, .gl-late { position: relative; }
   .gl-card.has-sh .gl-ringw { margin-top: 24px; }
   .gl-card.has-sh .gl-main { padding-inline-end: 24px; }
-  /* Getting stronger (2026-12-11): the three lifts that moved most this cycle, one row each: a staircase of its best set that never steps down, its
-     name, from → to in its own measure, the gain; a tap opens its History. liftsMovedHTML(). The staircase reads left to right in both languages. */
-  .lm-card { display: grid; margin: 0 var(--g); border-radius: 24px; background: var(--row); box-shadow: var(--sh); overflow: hidden; }
+  /* TRAINING IMPROVEMENTS (2026-12-14, "results-board"): one card, its title and the cycle it belongs to; several lifts a row each (the name, from →
+     to, the sessions as small bars, the gain); one lift a bigger graph with each session's value, or First and Best for two sessions. Each session's
+     real value, the win's best in the strength colour, the others in its tint. impHTML(). In Farsi the bars run right to left, like the calendar. */
+  .lm-card { position: relative; display: grid; margin: 16px var(--g) 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh); overflow: hidden; }
+  .im-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 16px 16px 4px; }
+  .im-card.has-sh .im-h { padding-inline-end: 52px; }
+  .im-c { flex: none; font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
   .lm-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 16px; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
   .lm-row + .lm-row { border-top: 1px solid var(--hair); }
-  .lm-st { flex: none; display: grid; place-items: center; width: 56px; height: 40px; border-radius: 12px; background: var(--k-str-tint); color: var(--k-str-t); }
-  .lm-st svg { display: block; width: 48px; height: 28px; overflow: visible; }
+  .lm-row:focus-visible, .im-one:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 16px; }
   .lm-t { flex: 1; min-width: 0; display: grid; gap: 2px; }
   .lm-n { font: 700 var(--fs-field)/1.25 'Barlow', sans-serif; }
   .lm-f { font: 400 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--grey); }
-  .lm-f b { font-weight: 700; color: var(--ink); }
   .lm-p { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--k-str-tint); color: var(--k-str-t); font: 700 var(--fs-small)/1.3 'Barlow', sans-serif; white-space: nowrap; }
   .lm-row .rd-chev { color: var(--grey); }
+  .im-mb { flex: none; display: flex; align-items: flex-end; gap: 4px; width: 64px; height: 32px; }
+  .im-mb i { display: block; flex: 1; max-width: 8px; border-radius: 3px 3px 1px 1px; background: color-mix(in srgb, var(--k-str-f) 40%, var(--row)); }
+  .im-mb i.is-top, .im-col.is-top i, .im-fr.is-top .im-ft i { background: var(--k-str-t); }
+  /* A narrow phone (Codex, 2026-12-14: the 320 px Farsi rows were cramped): the name and from → to get the whole line, the bars and the gain go under it. */
+  @media (max-width: 359px) {
+    .im-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "t t t c" "m p . ."; gap: 8px 12px; }
+    .im-row .lm-t { grid-area: t; } .im-row .im-mb { grid-area: m; } .im-row .lm-p { grid-area: p; justify-self: start; } .im-row .rd-chev { grid-area: c; }
+    .im-oh { flex-wrap: wrap; }
+  }
+  .im-one { display: grid; gap: 4px; width: 100%; padding: 8px 16px 16px; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+  .im-oh { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .im-on { min-width: 0; font: 700 var(--fs-title)/1.2 'Barlow', sans-serif; }
+  .im-why { font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--ink); }
+  .im-sub { margin-top: 4px; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .im-ch { display: flex; align-items: stretch; gap: 8px; height: 156px; margin-top: 12px; }
+  .im-col { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
+  .im-col b { font: 700 var(--fs-small)/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .im-col i { display: block; width: min(100%, 48px); max-height: 100px; border-radius: 6px 6px 2px 2px; background: color-mix(in srgb, var(--k-str-f) 40%, var(--row)); }
+  .im-col small { font: 400 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--grey); white-space: nowrap; }
+  .im-fb { display: grid; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair); }
+  .im-fr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+  .im-fl { min-width: 40px; font: 500 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .im-ft { display: block; height: 12px; }
+  .im-ft i { display: block; height: 100%; border-radius: 6px; background: color-mix(in srgb, var(--k-str-f) 40%, var(--row)); }
+  .im-fr b { font: 700 var(--fs-field)/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
   /* More */
   #screen-plan .body-card { margin: 0 var(--g); border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh); overflow: hidden; }
   #screen-plan .body-card > div:empty, #screen-plan .body-card > div[hidden] { display: none; }
@@ -9096,12 +9204,9 @@
 
   <!-- Progress, two views (logic audit SYS-4, Amir 2026-12-10: "i like the C, the plan can live on the other page / but the results should be like the
        score board / but dont remove achievements and personal records"). The header, then the switch (#pg-seg, pgView()), then:
-       Results (#pg-results, opens first), a scoreboard since 2026-12-11 (Amir: "i like your proposal start building", the board "Results: scoreboard
-       and tools mockup"): day one's line · Since day one (#sb-wrap, scoreboardHTML(): the four all-time numbers, each with its next mark) · in a new
-       cycle's first days, last cycle's line (#cylast-wrap) · This cycle (#goal-wrap, goalCardHTML(): sessions done of planned, then the month's goal
-       with its ring) · Getting stronger (#trend-wrap, liftsMovedHTML(): the three lifts that moved most, each opening its History) · Your weeks
-       (#fw-wrap; no run on its heading: the weeks in a row are said once, on Since day one) · Your tools (#body-card): Body weight, Personal records, Achievements, each a card with a
-       window on its page (toolHTML()), Height beside Body weight for an under-18.
+       Results (#pg-results, opens first): redesigned 2026-12-14 (Amir and Codex, "results-board" and "weeks-revised"), the order is written at #pg-results
+       below. Your tools (#body-card): Body weight, Personal records, Achievements, each a card with a window on its page (toolHTML()), Height beside
+       Body weight for an under-18.
        Your plan (#pg-plan, redrawn 2026-12-11, paintRoad()): the current cycle's card, Amir's note card, the Why row and Your road (#road-wrap), then
        a past cycle that names no cycle of the road, if any (#cycles-row-wrap). With no road and no past cycle the switch hides and Results is the page (pgSegSync()). -->
   <div id="athlete-card-wrap"></div>
@@ -9109,19 +9214,22 @@
     <button type="button" id="pg-seg-res" aria-pressed="true" onclick="pgView('results')">Results</button>
     <button type="button" id="pg-seg-plan" aria-pressed="false" onclick="pgView('plan')">Your plan</button>
   </div>
+  <!-- RESULTS, REDESIGNED (Amir and Codex, 2026-12-14, the boards "results-board" and "weeks-revised"): the athlete card (#pf-wrap, pfHeroHTML(): the
+       cycle's picture, the level medal, the level and its bar), Milestones (#sb-wrap, the four numbers two by two), Training improvements (#trend-wrap,
+       impHTML(); a new cycle's first days show last cycle's until this one has its own), Your weeks (the calendar and the Move minutes chart), then the
+       month's goal (#goal-wrap) and the tools. Your plan is unchanged. -->
   <div id="pg-results">
+    <div id="pf-wrap"></div>
     <div id="dayone-wrap"></div>
-    <h2 class="pg-h" id="sb-title" hidden>Since day one</h2>
     <div id="sb-wrap"></div>
     <div id="cylast-wrap"></div>
-    <h2 class="pg-h" id="cy-title" hidden>This cycle</h2>
-    <div id="goal-wrap"></div>
-    <h2 class="pg-h" id="trend-title" hidden>Getting stronger</h2>
     <div id="trend-wrap"></div>
     <!-- Your weeks (#122, #123): open in every state, before, during and after a cycle (Amir, 2026-12-10: "We used to have these, the activity of a
          month all in one place. Why is it gone?"). fiveWeeksHTML() handles all three; paintFiveWeeks(). -->
-    <h2 class="pg-h" id="fw-title" hidden><span>Your weeks</span></h2>
+    <h2 class="pg-h" id="fw-title" hidden><span>Your weeks</span><small class="fw-tm" id="fw-tm"></small></h2>
     <div id="fw-wrap"></div>
+    <h2 class="pg-h" id="cy-title" hidden>Your goal</h2>
+    <div id="goal-wrap"></div>
     <!-- Your tools: each a card with a window on its page, and the whole card opens it (toolHTML()). A new tool is one more wrap here. -->
     <h2 class="pg-h" id="tools-title">Your tools</h2>
     <div class="tw-list" id="body-card">
@@ -19643,19 +19751,47 @@ function scoreboardHTML() {
   if (!hasFinishedASession()) return '';
   const cells = scoreCells();
   if (!cells.some(c => c.value > 0)) return '';
-  const E = cabE(), marks = careerMarks(), f = v => Number(v).toLocaleString('en-US');
+  const f = v => Number(v).toLocaleString('en-US');
   let door = false;
   try { door = cabItems().length > 0; } catch (e) { door = false; }
-  return `<div class="sb-card" role="group" aria-label="Since day one">` + cells.map(c => {
-    const at = marks[c.id].at, ti = c.next ? at.indexOf(c.next) : at.length - 1;
+  // MILESTONES (Amir and Codex, 2026-12-14, "results-board"): the same four numbers and marks, two by two in one card under its own title: the name,
+  // the number "of" its next mark, the bar (a screen reader hears the same: "Sessions with Amir 64 of 100"). The mark's emblem is in the cabinet.
+  return `<div class="sb-card" role="group" aria-labelledby="sb-t"><h2 class="sb-t" id="sb-t">Milestones</h2><div class="sb-g">` + cells.map(c => {
     const line = c.next ? `${f(c.next - c.value)} more to ${f(c.next)} ${SB_UNIT[c.key]}` : 'Every mark reached';
-    let em = '';
-    try { if (E && ti >= 0) em = `<span class="sb-em" aria-hidden="true">${E.mark(c.id, ti, { won: !c.next })}</span>`; } catch (e) { em = ''; }
     const pct = Math.max(0, Math.min(100, Math.round(Number(c.pct) || 0)));
-    const inner = `${em}<b class="sb-n">${f(c.value)}</b><span class="sb-l">${esc(careerMarkWords(c.key, c.value))}</span>`
-      + `<span class="sb-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><small class="sb-x">${esc(line)}</small>`;
+    const inner = `<span class="sb-l">${esc(SB_NAME[c.key])}</span><span class="sb-v"><b class="sb-n">${f(c.value)}</b>${c.next ? `<small class="sb-of">of ${f(c.next)}</small>` : ''}</span>`
+      + `<span class="sb-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>${c.next ? '' : `<small class="sb-x">${esc(line)}</small>`}`;
     return door ? `<button type="button" class="sb-c ${SB_KIND[c.key]}" onclick="goTo('achievements')">${inner}</button>` : `<div class="sb-c ${SB_KIND[c.key]}">${inner}</div>`;
-  }).join('') + `</div>`;
+  }).join('') + `</div></div>`;
+}
+const SB_NAME = { weeks_held: 'Weeks in a row', sessions_with_amir: 'Sessions with Amir', personal_bests: 'Personal records', comebacks: 'Comebacks' };
+// THE ATHLETE CARD (Amir and Codex, 2026-12-14, "results-board"): Results opens on the current cycle's picture with the level's own medal on its edge,
+// "Level N", its bar and the next level, as achLevelHTML() reads them from the career (get_profile(): no XP figure, the bar says how far). A tap opens the
+// medal's sheet (openEmblem(), as the cabinet's cover does), which says the XP to the next level. Without a profile: the picture alone; with neither, nothing.
+function pfHeroHTML() {
+  if (!hasFinishedASession() && !window.IS_DEMO) return '';
+  const cycles = (DATA && DATA.cycles) || [], cur = cycles.length ? cycles[Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0] : null;
+  let L = null;
+  try { if (careerOnT() && CAREER_T && CAREER_T.p && CAREER_T.p.career && typeof CAREER_T.p.career.level === 'number') L = careerLevelOf(CAREER_T.p.career.xp, CAREER_T.p.rules); } catch (e) { L = null; }
+  if (!cur && !L) return '';
+  const pic = cur ? `<span class="pf-pic"><img src="${cycleArtUrl(cur)}" alt="" aria-hidden="true" decoding="async" onerror="this.remove()"></span>` : '';
+  if (!L) return `<div class="pf-card is-pic">${pic}</div>`;
+  const pct = L.level_cost > 0 ? Math.max(0, Math.min(100, Math.round(L.xp_in_level / L.level_cost * 100))) : 0;
+  let md = null;
+  try { md = cabMedals().find(m => m.cur) || null; } catch (e) { md = null; }
+  const body = `${pic}<span class="pf-row">${cabMedal(L.level, 'pf-md')}<span class="pf-t"><span class="pf-lv"><b>Level ${L.level}</b><small>Level ${L.level + 1}</small></span>`
+    + `<span class="pf-bar" aria-hidden="true"><i style="width:${pct}%"></i></span></span></span>`;
+  const say = `Level ${L.level}. Next: level ${L.level + 1}`;
+  return md ? `<button type="button" class="pf-card" data-k="${esc(md.key)}" onclick="openEmblem(this.dataset.k)" aria-label="${esc(say)}">${body}</button>`
+    : `<div class="pf-card" role="group" aria-label="${esc(say)}">${body}</div>`;
+}
+var _pfHtml = '';
+function paintProfile() {
+  const w = document.getElementById('pf-wrap');
+  if (!w) return;
+  let h = '';
+  try { h = pfHeroHTML(); } catch (e) { h = ''; }
+  if (h !== _pfHtml) { w.innerHTML = h; _pfHtml = h; }
 }
 var _sbHtml = '', _clHtml = '';
 function paintScoreboard() {
@@ -19665,14 +19801,7 @@ function paintScoreboard() {
   try { h = scoreboardHTML(); } catch (e) { h = ''; }
   if (h !== _sbHtml) { w.innerHTML = h; _sbHtml = h; }
   if (t) t.hidden = !h;
-}
-// THIS CYCLE: sessions done of planned over their bar and what is left (cycleProgress(), the same count as the server's); past the end date the whole
-// cycle's record, nothing left to do. Then the month's goal from Amir under a hairline.
-function cycSessionsHTML(p) {
-  if (!p || !p.done) return '';
-  const left = p.over ? 0 : Math.max(0, p.planned - p.done), f = p.planned ? Math.max(0, Math.min(1, p.done / p.planned)) : 0;
-  return `<div class="cy-s"><div class="cy-sh"><span class="cy-sn"><b>${p.done}</b><span>of ${p.planned} ${p.planned === 1 ? 'session' : 'sessions'}</span></span>${left ? `<small>${left} to go</small>` : ''}</div>`
-    + `<span class="cy-bar" aria-hidden="true"><i style="width:${Math.round(f * 100)}%"></i></span></div>`;
+  paintProfile();
 }
 // A new cycle's first days: until it has a finished session, Results says how the last one went ("21 sessions · Leg press 100 → 140 lb", roadDoneStats(),
 // the numbers its card on Your plan shows), with its picture, and a tap opens Your plan. Not before the first cycle, nor with nothing to count.
@@ -19684,6 +19813,8 @@ function cycLastHTML() {
   let s = null;
   try { s = roadDoneStats(cycles, p.cIdx - 1, roadDates(cycles, p.cIdx)); } catch (e) { s = null; }
   if (!s || !s.sessions) return '';
+  // Training improvements already shows the last cycle's lifts (impSource()): this line would say its biggest jump again (2026-12-14).
+  try { const src = impSource(); if (src && src.last) return ''; } catch (e) { /* the line stays */ }
   const jump = s.jump ? ` · <bdi translate="no">${esc(s.jump.lift)}</bdi> <span>${esc(s.jump.change)}</span>` : '';
   return `<button type="button" class="cy-last" onclick="pgView('plan')"><img src="${cycleArtUrl(prev)}" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">`
     + `<span class="cy-lt"><b>Last cycle</b><small><span>${s.sessions} ${s.sessions === 1 ? 'session' : 'sessions'}</span>${jump}</small></span><i class="rd-chev" aria-hidden="true"></i></button>`;
@@ -19702,12 +19833,10 @@ function goalCardHTML() {
   if (late) h += `<div class="gl-late"><span class="gl-chip">${esc(momMonth(late.month, true))} goal · done</span><p class="gl-lt">${esc(late.line)}</p>`
     + (!window.IS_PREVIEW ? `<span class="sh-corner">${shareIcBtn(`shareGoal('${esc(String(late.month).slice(0, 10))}')`, 'Share your goal')}</span>` : '') + `</div>`;
   const cycles = (DATA && DATA.cycles) || [], cc = cycles[Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0];
-  let p = null;
-  try { p = cycleProgress(); } catch (e) { p = null; }
-  const ses = cycSessionsHTML(p);
-  const wsh = winShareBtn();
+  // The cycle's sessions done of planned moved to Your weeks' calendar, and Share a win to Training improvements (2026-12-14): this card is the month's goal.
+  const ses = '', wsh = '';
   // No month's goal, no line: the roadmap's focuses are coach-facing (Amir, 2026-12-11: the old grey "Aim:" fallback went with them).
-  if (!cur) return h + (ses ? `<div class="gl-card${wsh ? ' has-sh' : ''}">${wsh ? `<span class="sh-corner">${wsh}</span>` : ''}${ses}</div>` : '');
+  if (!cur) return h;
   const text = cur.line, n = goalCount(cur.line, cur.month, dates, cc && cc.startDate);
   const done = !!cur.done_at;
   const gsh = (done && !window.IS_PREVIEW ? shareIcBtn(`shareGoal('${esc(String(cur.month).slice(0, 10))}')`, 'Share your goal') : '') + wsh;
@@ -19752,7 +19881,7 @@ function paintAchRow() {
     if (items.length) {
       const c = cabCounts(items), unseen = cabUnseen(items), fresh = unseen.length, isNew = new Set(unseen.map(x => x.key)), E = cabE();
       const won = items.filter(x => x.won && x.day).sort((x, y) => String(y.day).localeCompare(String(x.day)) || y.tier - x.tier).slice(0, 3);
-      const lvl = achLevelHTML(), lv = lvl.lv, bar = lvl.html;
+      const lv = achLevelHTML().lv, bar = '';   // the level and its bar lead Results now (the athlete card, pfHeroHTML()); the badges stay here
       const badges = won.map(x => `<span class="tw-bd"><span class="tw-be"><i aria-hidden="true">${achBadgeSvg(x, E)}</i>${isNew.has(x.key) ? '<em class="tw-new">New</em>' : ''}</span>`
         + `<span class="tw-bn">${esc(x.short || x.name)}</span><small>${esc(cabDay(x.day))}</small></span>`).join('');
       const body = bar + (badges ? `${bar ? '<span class="tw-hr" aria-hidden="true"></span>' : ''}<small class="tw-lab">Your newest badges</small><span class="tw-bds">${badges}</span>` : '');
@@ -25963,11 +26092,8 @@ function refreshCareerSoon(ms) { clearTimeout(_careerSoonT); _careerSoonT = setT
 // ── PERSONAL RECORDS — the row on Progress + its own screen ───────────────────
 // Same grammar as the habit row above: one tappable row (the best lift, its
 // change and a sparkline), and the depth one tap in.
-// ── GETTING STRONGER: the three lifts that moved most this cycle (Amir, 2026-12-11, the board "Results: scoreboard and tools mockup"; it was one
-// lift's estimate line from 2026-10-20). cycleWins(), the This cycle card's own wins, biggest first: one row each, a staircase of the lift's best set
-// session by session that never steps down, its name, from → to in the measure it was lifted in (a weight, else the reps; a win of another shape says it
-// in its own words), the gain; a tap opens that lift's History (openHistorySheet()). Until a lift has two sessions in the cycle there is nothing to draw.
-// The lift's best set in each of the cycle's sessions, in date order, the way cycleWins() files them (one series per lift and measure).
+// The lift's best set in each of the cycle's sessions, in date order, the way cycleWins() files them (one series per lift and measure). Shared:
+// Training improvements reads it one session at a time (impSeries()).
 function liftSteps(rows, w) {
   const mk = (n, u) => histNorm(n) + (uKey(u) === 'kg' ? '' : '|' + uKey(u));
   const key = mk(w.name, w.a && w.a.u), out = [];
@@ -25978,43 +26104,123 @@ function liftSteps(rows, w) {
   }));
   return out;
 }
-// A staircase: each value is the best so far, so it never steps down; the newest step carries a dot. One value draws an empty tile.
-function liftStairSvg(v) {
-  let m = -Infinity;
-  const s = v.map(x => (m = Math.max(m, x)));
-  if (s.length < 2) return `<span class="lm-st" aria-hidden="true"></span>`;
-  const lo = s[0], span = (s[s.length - 1] - lo) || 1, W = 48, H = 28, P = 3;
-  const x = i => +(P + i * (W - 2 * P) / (s.length - 1)).toFixed(1), y = n => +(H - P - (n - lo) / span * (H - 2 * P)).toFixed(1);
-  let d = `M${x(0)} ${y(s[0])}`;
-  for (let i = 1; i < s.length; i++) d += ` H${x(i)} V${y(s[i])}`;
-  return `<span class="lm-st" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`
-    + `<circle cx="${x(s.length - 1)}" cy="${y(s[s.length - 1])}" r="2.6" fill="currentColor"/></svg></span>`;
-}
-function liftRowHTML(w, rows) {
-  const a = w.a || {}, b = w.b || {}, num = v => String(Math.round(v * 2) / 2).replace(/\.0$/, '');
-  let ft, plus = '', pick = s => s.w;
-  // "135 → 185 lb" is ONE text node, so its Farsi is written whole ("از ۱۳۵ به ۱۸۵ پوند"), never an arrow that reads backwards.
-  if (a.w > 0 && b.w > a.w && uKey(a.u) === uKey(b.u)) { ft = `${num(a.w)} → ${num(b.w)} ${uWord(b.u, b.w)}`; plus = `+${num(b.w - a.w)} ${uWord(b.u, b.w - a.w)}`; }
-  else if (a.n != null && b.n != null && b.n > a.n && !(b.w > a.w)) { ft = `${a.n} → ${b.n} reps`; plus = `+${b.n - a.n} ${b.n - a.n === 1 ? 'rep' : 'reps'}`; pick = s => s.n; }
-  else { ft = w.txt; pick = s => (s.idx != null ? s.idx : s.w); }
-  const v = liftSteps(rows, w).map(pick).filter(x => x != null && isFinite(x));
-  return `<button type="button" class="lm-row" data-lift="${esc(w.name)}" onclick="openHistorySheet(this.dataset.lift)">${liftStairSvg(v)}`
-    + `<span class="lm-t"><b class="lm-n" translate="no">${esc(shortLift(w.name))}</b><span class="lm-f">${esc(ft)}</span></span>`
-    + `${plus ? `<span class="lm-p">${esc(plus)}</span>` : ''}<i class="rd-chev" aria-hidden="true"></i></button>`;
-}
-function liftsMovedHTML() {
+// ── TRAINING IMPROVEMENTS (Amir and Codex, 2026-12-14, the board "results-board": multiple, one, only two sessions) ───────────────────────────────
+// Up to three lifts from cycleWins(), as This cycle's wins always were (the calculation, its order and what it returns are untouched: the cycle goals
+// read them too). Each lift's real best set session by session (liftSteps(), one value per session), never a staircase: a lighter week shows as one.
+// The win's own best (cycleWins()'s `b`) is the bar in the strength colour. Only what the win IS gets a graph: a heavier weight for the same reps (or
+// more) draws weights; more reps draws reps, at the weight they were done with; a win that is an estimate (heavier for fewer reps, more reps with less)
+// or effort alone (it felt easier) says its own words (winText()) and draws nothing, so a weight is never shown as strength it is not.
+// Several lifts: a row each. One: a bigger graph with each session's value, or First and Best when there are only two sessions. A tap opens the lift's
+// History. Assisted lifts stay out (cycleWins()). In a new cycle's first days, until this cycle has a win of its own, the last cycle's, labelled so.
+function impSource() {
   let p = null;
   try { p = cycleProgress(); } catch (e) { p = null; }
-  if (!p || !p.wins.length) return '';
-  return `<div class="lm-card">${p.wins.slice(0, 3).map(w => liftRowHTML(w, p.rows)).join('')}</div>`;
+  if (p && p.wins.length) return { wins: p.wins, rows: p.rows, label: p.over ? `Cycle ${p.cIdx + 1}` : 'This cycle', cur: !p.over };
+  if (p && p.over) return null;
+  const cycles = (DATA && DATA.cycles) || [], cIdx = Number.isInteger(DATA && DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0;
+  if (cIdx < 1 || !Array.isArray(HIST)) return null;
+  // The last cycle's sessions, in the window roadDoneStats() gives that cycle on Your plan.
+  const dates = roadDates(cycles, cIdx), i = cIdx - 1, d = dates[i] || {};
+  let s = d.s, e = d.e;
+  if (s == null && i > 0 && dates[i - 1] && dates[i - 1].e != null) s = dates[i - 1].e + 1;
+  if (e == null && dates[i + 1] && dates[i + 1].s != null) e = dates[i + 1].s - 1;
+  if (e == null || (s == null && i !== 0)) return null;
+  const rows = HIST.filter(x => { const n = cycleDayNo(x.date); return n <= e && (s == null || n >= s); });
+  let wins = [];
+  try { wins = cycleWins(rows); } catch (er) { wins = []; }
+  return wins.length ? { wins, rows, label: 'Last cycle', cur: false, last: true } : null;
+}
+const impNum = v => String(Math.round(v * 2) / 2).replace(/\.0$/, '');
+// What a win can honestly be drawn as: { k: 'w' } weights, { k: 'n', at } reps (at a weight, or body weight), or null: words only.
+function impMeasure(w) {
+  const a = w.a || {}, b = w.b || {}, S = w.shape;
+  if ((S === 'kg' || S === 'kgEasier' || S === 'kgReps') && a.w > 0 && b.w > a.w && uKey(a.u) === uKey(b.u)) return { k: 'w', pick: x => x.w };
+  if (S === 'bwReps' && a.n != null && b.n > a.n) return { k: 'n', at: null, pick: x => x.n };
+  if (S === 'reps' && a.n != null && b.n > a.n && b.w != null) return { k: 'n', at: b.w, pick: x => x.n };
+  return null;
+}
+// The lift's best set in each session (liftSteps() on that one session, the best of its sets as cycleWins() judges them), its value in the measure.
+function impSeries(rows, w, m) {
+  const out = [];
+  (rows || []).slice().sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0)).forEach(sess => {
+    const sets = liftSteps([sess], w).filter(x => m.at == null || x.w === m.at);
+    if (!sets.length) return;
+    let best = sets[0];
+    sets.forEach(x => { if (x.idx != null && (best.idx == null || x.idx > best.idx)) best = x; });
+    const v = m.pick(best);
+    if (v != null && isFinite(v)) out.push({ v: Number(v), date: sess.date });
+  });
+  return out;
+}
+// From → to, the gain in the pill, and the words, in the win's own measure.
+function impWords(w, m) {
+  const a = w.a || {}, b = w.b || {}, S = w.shape;
+  if (m && m.k === 'w') {
+    const dn = (b.n || 0) - (a.n || 0);
+    const more = S === 'kgReps' && dn > 0 ? ` · +${dn} ${dn === 1 ? 'rep' : 'reps'}` : S === 'kgEasier' ? ' · felt easier' : '';
+    return { ft: `${impNum(a.w)} → ${impNum(b.w)} ${uWord(b.u, b.w)}`, more: more.replace(/^ · /, ''), plus: `+${impNum(b.w - a.w)} ${uWord(b.u, b.w - a.w)}`,
+      unit: v => `${impNum(v)} ${uWord(b.u, v)}`, sub: `Best set each session (${uWord(b.u, 2)})` };
+  }
+  if (m && m.k === 'n') {
+    const at = m.at != null ? ` at ${impNum(m.at)} ${uWord(b.u, m.at)}` : '';
+    return { ft: `${a.n} → ${b.n} reps${at}`, plus: `+${b.n - a.n} ${b.n - a.n === 1 ? 'rep' : 'reps'}`,
+      unit: v => `${impNum(v)} ${v === 1 ? 'rep' : 'reps'}`, sub: m.at != null ? `Reps each session${at}` : 'Reps in the best set each session' };
+  }
+  const easy = /easier/i.test(S) || /^hold/.test(S);
+  return { ft: w.txt, plus: easy ? 'Easier' : (w.pct ? `≈ +${w.pct}%` : ''), unit: null, sub: '' };
+}
+// Which bar is the win's best: the session its `b` was lifted in (the last such one).
+function impTop(ser, w) {
+  let t = -1;
+  ser.forEach((x, i) => { if (w.b && x.date === w.b.date) t = i; });
+  if (t < 0) ser.forEach((x, i) => { if (t < 0 || x.v >= ser[t].v) t = i; });
+  return t;
+}
+function impMiniBars(ser, w) {
+  const s = ser.slice(-6);
+  if (s.length < 2) return '<span class="im-mb" aria-hidden="true"></span>';
+  const top = impTop(s, w), mx = Math.max(...s.map(x => x.v)) || 1;
+  return `<span class="im-mb" aria-hidden="true">${s.map((x, i) => `<i class="${i === top ? 'is-top' : ''}" style="height:${Math.max(20, Math.round(x.v / mx * 100))}%"></i>`).join('')}</span>`;
+}
+function impRowHTML(w, rows) {
+  const m = impMeasure(w), t = impWords(w, m), ser = m ? impSeries(rows, w, m) : [];
+  return `<button type="button" class="lm-row im-row" data-lift="${esc(w.name)}" onclick="openHistorySheet(this.dataset.lift)">`
+    + `<span class="lm-t"><b class="lm-n" translate="no">${esc(shortLift(w.name))}</b><span class="lm-f">${esc(t.ft)}${t.more ? ` · <span>${esc(t.more)}</span>` : ''}</span></span>`
+    + `${m ? impMiniBars(ser, w) : ''}${t.plus ? `<span class="lm-p">${esc(t.plus)}</span>` : ''}<i class="rd-chev" aria-hidden="true"></i></button>`;
+}
+// One lift: its sessions as bars with their values (the last six), or First and Best when there are only two, or its words.
+function impOneHTML(w, rows) {
+  const m = impMeasure(w), t = impWords(w, m), ser = m ? impSeries(rows, w, m) : [];
+  let g = '';
+  if (m && ser.length >= 3) {
+    const off = Math.max(0, ser.length - 6), s = ser.slice(off), top = impTop(s, w), mx = Math.max(...s.map(x => x.v)) || 1;
+    g = `<span class="im-sub">${esc(t.sub)}</span><span class="im-ch">`
+      + s.map((x, i) => `<span class="im-col${i === top ? ' is-top' : ''}" role="img" aria-label="${esc(`Session ${off + i + 1}: ${t.unit(x.v)}`)}"><b aria-hidden="true">${impNum(x.v)}</b><i style="height:${Math.max(12, Math.round(x.v / mx * 100))}%"></i><small aria-hidden="true">Session ${off + i + 1}</small></span>`).join('')
+      + `</span>`;
+  } else if (m) {
+    const av = m.pick(w.a), bv = m.pick(w.b), mx = Math.max(av, bv) || 1;
+    g = `<span class="im-fb">`
+      + `<span class="im-fr"><span class="im-fl">First</span><span class="im-ft"><i style="width:${Math.max(8, Math.round(av / mx * 100))}%"></i></span><b>${esc(t.unit(av))}</b></span>`
+      + `<span class="im-fr is-top"><span class="im-fl">Best</span><span class="im-ft"><i style="width:${Math.max(8, Math.round(bv / mx * 100))}%"></i></span><b>${esc(t.unit(bv))}</b></span></span>`;
+  }
+  return `<button type="button" class="im-one" data-lift="${esc(w.name)}" onclick="openHistorySheet(this.dataset.lift)">`
+    + `<span class="im-oh"><b class="im-on" translate="no">${esc(shortLift(w.name))}</b>${t.plus ? `<span class="lm-p">${esc(t.plus)}</span>` : ''}</span>`
+    + (m ? `<span class="lm-f">${esc(t.ft)}${t.more ? ` · <span>${esc(t.more)}</span>` : ''}</span>` : `<span class="im-why">${esc(t.ft)}</span>`) + g + `</button>`;
+}
+function impHTML() {
+  const src = impSource();
+  if (!src) return '';
+  const wins = src.wins.slice(0, 3), sh = src.cur ? winShareBtn() : '';
+  const body = wins.length === 1 ? impOneHTML(wins[0], src.rows) : `<div class="im-list">${wins.map(w => impRowHTML(w, src.rows)).join('')}</div>`;
+  return `<div class="lm-card im-card${sh ? ' has-sh' : ''}">${sh ? `<span class="sh-corner">${sh}</span>` : ''}`
+    + `<div class="im-h"><h2 class="im-t">${wins.length === 1 ? 'Biggest improvement' : 'Top improvements'}</h2><small class="im-c">${esc(src.label)}</small></div>${body}</div>`;
 }
 function paintTrend() {
-  const wrap = document.getElementById('trend-wrap'), head = document.getElementById('trend-title');
+  const wrap = document.getElementById('trend-wrap');
   if (!wrap) return;
   let h = '';
-  try { h = liftsMovedHTML(); } catch (e) { h = ''; }
+  try { h = impHTML(); } catch (e) { h = ''; }
   if (wrap.innerHTML !== h) wrap.innerHTML = h;
-  if (head) head.hidden = !h;
 }
 window.paintTrend = paintTrend;
 
@@ -26722,7 +26928,7 @@ function fiveWeeksHTML() {
   const weeks = c.weeks.filter(w => w && /^\d{4}-\d{2}-\d{2}$/.test(String(w.from || '')));
   const today = ymdLocal(new Date());
   const byDay = {};
-  const n = { plan: 0, library: 0, court: 0, other: 0 }, m = { court: 0, other: 0 };
+  const n = { plan: 0, library: 0, court: 0, other: 0 };
   let mins = 0;
   const held = weeks.filter(w => w.held).length;
   weeks.forEach(w => (Array.isArray(w.days) ? w.days : []).forEach(d => {
@@ -26730,14 +26936,15 @@ function fiveWeeksHTML() {
     const k = fwKindOf(d);
     (byDay[d.day] = byDay[d.day] || []).push(d);
     n[k]++;
-    if (Number(d.mins) > 0) { mins += Number(d.mins); if (k === 'court' || k === 'other') m[k] += Number(d.mins); }
+    if (Number(d.mins) > 0) mins += Number(d.mins);
   }));
+  const sel = fwSelWeek(weeks);
   const first = weeks[0].from;
   const dow = Array.from({ length: 7 }, (_, i) => {
     const mm = /^(\d{4})-(\d{2})-(\d{2})/.exec(fwAdd(first, i));
     return PL_DOW[new Date(Date.UTC(+mm[1], +mm[2] - 1, +mm[3])).getUTCDay()];
   });
-  const head = `<span></span>` + dow.map(d => `<span class="fw-dw">${d}</span>`).join('');
+  const head = `<div class="fw-r is-hd"><span></span>` + dow.map(d => `<span class="fw-dw">${d}</span>`).join('') + `</div>`;
   const rows = weeks.map((w, wi) => {
     const now = !!w.now;
     const cells = Array.from({ length: 7 }, (_, i) => {
@@ -26753,64 +26960,102 @@ function fiveWeeksHTML() {
       const said = plDay(day) + ': ' + items.map(x => fwTitle(x) || (x.k === 'library' ? 'Library session' : 'Plan session')).join(', ');
       return `<button type="button" class="${cls}" onclick="openFiveWeeksDay('${day}')" aria-label="${esc(said)}">${items.length > 1 ? items.length : ''}</button>`;
     }).join('');
-    // A held week (#122, Amir 2026-11-21: "A, the tick"): the label becomes the app's own done circle, the server's week_held fact (the
-    // Player Page's bars read the same one), so the two can never disagree.
+    // A held week (#122, Amir 2026-11-21: "A, the tick"): the server's week_held fact (the Player Page's bars read the same one), its number with the
+    // app's done tick beside it (2026-12-14, "weeks-revised"), so the two can never disagree.
     const wn = Number(w.w) || wi + 1;
-    const lab = w.held ? `<span class="fw-wl is-held" role="img" aria-label="Week ${wn}, full"><i aria-hidden="true"></i></span>` : `<span class="fw-wl${now ? ' is-now' : ''}">W${wn}</span>`;
-    return `${lab}${cells}`;
+    const lab = w.held ? `<span class="fw-wl is-held" role="img" aria-label="Week ${wn}, full">W${wn}<i aria-hidden="true"></i></span>` : `<span class="fw-wl${now ? ' is-now' : ''}">W${wn}</span>`;
+    return `<div class="fw-r${w === sel ? ' is-sel' : ''}${now ? ' is-wk' : ''}">${lab}${cells}</div>`;
   }).join('');
-  const foot = [
-    held ? `<span><i class="fw-k is-h"></i><b>${held}</b> <span>${held === 1 ? 'full week' : 'full weeks'}</span></span>` : '',
-    n.plan ? `<span><i class="fw-k is-p"></i><b>${n.plan}</b> <span>${n.plan === 1 ? 'plan session' : 'plan sessions'}</span></span>` : '',
-    n.library ? `<span><i class="fw-k is-l"></i><b>${n.library}</b> <span>${n.library === 1 ? 'Workout' : 'Workouts'}</span></span>` : '',
-    n.court ? `<span><i class="fw-k is-c"></i><b>${fwMins(m.court)}</b> <span>on court</span></span>` : '',
-    n.other ? `<span><i class="fw-k is-o"></i><b>${fwMins(m.other)}</b> <span>other</span></span>` : '',
-    mins ? `<span><b>${fwMins(mins)}</b> <span>trained</span></span>` : ''
-  ].filter(Boolean).join('');
   const any = n.plan + n.library + n.court + n.other > 0;
-  return `<div class="fw-card">
-    <div class="fw-h"><span>${c.n ? 'Cycle ' + esc(String(c.n)) : ''}</span><span>${weeks.length} ${weeks.length === 1 ? 'week' : 'weeks'}</span></div>
+  // The legend names the kinds on the calendar (the plan always); the counts are the Move minutes' breakdown below and each day's list.
+  const lg = FW_KIND_ORDER.filter(k => k === 'plan' || n[k] > 0)
+    .map(k => `<span><i class="fw-k is-${FW_KINDS[k]}"></i>${{ plan: 'Plan', library: 'Library', court: 'Court', other: 'Other' }[k]}</span>`).join('');
+  // Plan sessions done of planned: cycleProgress(), the server's count (a day done twice in a week is one session and one extra), else the calendar's own.
+  let p = null;
+  try { p = cycleProgress(); } catch (e) { p = null; }
+  const ses = p && p.planned ? `<span><b>${p.done}</b> <span>of ${p.planned} plan sessions</span></span>`
+    : n.plan ? `<span><b>${n.plan}</b> <span>${n.plan === 1 ? 'plan session' : 'plan sessions'}</span></span>` : '';
+  const foot = ses + (mins ? `<span class="fw-tr"><b>${fwMins(mins)}</b> <span>trained</span></span>` : '');
+  return `<div class="fw-card fw-cal">
+    <div class="fw-ch"><h3 class="fw-ct">Cycle calendar</h3>${held ? `<span class="fw-full">${held} ${held === 1 ? 'full week' : 'full weeks'}</span>` : ''}</div>
     <div class="fw-g">${head}${rows}</div>
+    <div class="fw-lg">${lg}</div>
     ${foot ? `<div class="fw-f">${foot}</div>` : ''}
-    ${fwMoveHtml(weeks, c.move)}
-    ${fwUsualHtml(weeks)}
     <p class="fw-tip">${any ? 'Tap a day to see what you did.' : 'Your sessions show here as you train. Add your tennis, padel or anything else you do.'}</p>
-    <button type="button" class="fw-add" onclick="openActivitySheet()">+ Add activity</button>
-  </div>`;
+  </div>
+  ${fwMoveHtml(weeks, c.move)}
+  <button type="button" class="fw-add" onclick="openActivitySheet()">+ Add activity</button>`;
 }
+// The week Your weeks shows (2026-12-14, "weeks-review"): this week, or one the athlete tapped on the Move minutes chart, until Back to this week.
+// Phone-only and for this visit: nothing is stored or sent.
+let _fwSel = null;
+function fwSelWeek(weeks) {
+  const cur = (weeks || []).find(w => w && w.now) || null;
+  if (_fwSel == null) return cur;
+  return (weeks || []).find(w => w && String(w.from) === _fwSel && w.move && typeof w.move.total === 'number') || cur;
+}
+function fwPick(from) {
+  _fwSel = from || null;
+  paintFiveWeeks();
+  try { const b = document.querySelector(`#fw-wrap .fw-wb[data-from="${from || ''}"]`) || document.querySelector('#fw-wrap .fw-wb.is-sel'); if (b) b.focus({ preventScroll: true }); } catch (e) { /* focus is a courtesy */ }
+}
+window.fwPick = fwPick;
 // ── THE WEEK LINE — #134 + #135 (round 13 'The Whole Week', 2026-11-24; Amir: "go with your picks but movement should give people xp") ──
-// This week's Move minutes from everything the athlete did, against the line (300) with the health minimum (150) marked: plan sessions,
-// Library, court, other and walking, in the grid's own colours. A week at the line pays 150 XP (rulebook version 13, move_week), from
-// the first week that starts on or after 24 November. ⚠️ THE SERVER WORKS IT OUT (move_week() in supabase/stage127_whole_week.sql) and
-// get_five_weeks() hands it over per week as `move`; the phone only draws it. There is no phone copy of the arithmetic. A server
-// without stage127 sends no `move`: nothing is drawn.
+// This week's Move minutes from everything the athlete did, against the line (300): plan sessions, Library, court, other and walking. A week at the
+// line pays 150 XP (rulebook version 13, move_week), from the first week that starts on or after 24 November (meta.from). ⚠️ THE SERVER WORKS IT OUT
+// (move_week() in supabase/stage127_whole_week.sql) and get_five_weeks() hands it over per week as `move`; the phone only draws it. There is no phone
+// copy of the arithmetic. A server without stage127 sends no `move`: nothing is drawn.
+// Since 2026-12-14 ("weeks-revised"): every week as a bar against the line (dashed), the chosen week's bar in the strength colour, its number, its
+// breakdown and its steps a day. This week: what is left to the line and the XP it pays (the server's rule, meta.xp, from meta.from), or the XP the
+// server paid (move.xp, a career fact) once it is paid; never a payout the server has not made. A closed week: its result and the XP it was paid, no
+// "more to earn". Best week yet stays this week's. A tap on a week chooses it; Back to this week returns.
 const MV_PARTS = [['plan', 'p', 'Plan'], ['lib', 'l', 'Library'], ['court', 'c', 'Court'], ['other', 'o', 'Other'], ['walk', 'w', 'Walking']];
 function fwNum(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
 function fwMoveHtml(weeks, meta) {
   try {
     const cur = (weeks || []).find(w => w && w.now);
-    const mv = cur && cur.move;
+    const sel = fwSelWeek(weeks);
+    const mv = sel && sel.move;
     if (!mv || !meta || typeof mv.total !== 'number') return '';
-    const line = Number(meta.line) || 300, mark = Number(meta.mark) || 150, total = Math.round(mv.total);
-    const top = Math.max(line * 1.15, total);
-    const segs = MV_PARTS.filter(([k]) => Number(mv[k]) > 0)
-      .map(([k, c]) => `<i class="fw-ms is-${c}" style="width:${(Number(mv[k]) / top * 100).toFixed(2)}%"></i>`).join('');
+    const isCur = sel === cur;
+    const line = Number(meta.line) || 300, total = Math.round(mv.total), wn = Number(sel.w) || (weeks.indexOf(sel) + 1);
+    const paid = Number(mv.xp) > 0, reached = total >= line, pays = Number(meta.xp) || 0;
+    const counts = isCur && pays > 0 && (!meta.from || String(sel.from) >= String(meta.from).slice(0, 10));
+    let st = '';
+    if (reached || paid) st = `<span class="fw-mv-ok"><i aria-hidden="true"></i>Goal reached</span>${paid ? `<span class="fw-mv-xp">+${fwNum(mv.xp)} XP</span>` : ''}`;
+    else if (counts) st = `<span class="fw-mv-left">${fwNum(line - total)} more Move minutes to earn ${fwNum(pays)} XP</span>`;
+    // #152 BEST WEEK YET (round 15 'Over the Line', 2026-11-24): this week's Move minutes beat every earlier week on the card, once there are three
+    // of them to beat. Recognition only: no push, never an "almost". The numbers are the server's (get_five_weeks()), the phone only compares them.
+    let best = '';
+    if (isCur) {
+      const earlier = (weeks || []).filter(w => w && w !== cur && w.move && typeof w.move.total === 'number' && String(w.from) < String(cur.from));
+      if (earlier.length >= 3 && total > 0 && total > Math.max(...earlier.map(w => Math.round(w.move.total)))) best = '<span class="fw-mv-best">Best week yet</span>';
+    }
+    // The chart: every week of the card, the line dashed across it. A week still to come is a dash.
+    const tot = weeks.map(w => (w && w.move && typeof w.move.total === 'number' && String(w.from) <= ymdLocal(new Date())) ? Math.round(w.move.total) : null);
+    const top = Math.max(line * 1.15, ...tot.filter(v => v != null));
+    const bars = weeks.map((w, i) => {
+      const v = tot[i], n = Number(w.w) || i + 1, on = w === sel;
+      if (v == null) return `<span class="fw-wc is-fut" aria-hidden="true"><span class="fw-wbx"><b>–</b><i></i></span><small>W${n}</small></span>`;
+      const h = Math.max(2, Math.round(v / top * 100)), low = h < 26;
+      return `<button type="button" class="fw-wc fw-wb${on ? ' is-sel' : ''}${w === cur ? ' is-wk' : ''}" data-from="${esc(String(w.from))}" onclick="fwPick(${w === cur ? 'null' : `'${esc(String(w.from))}'`})"`
+        + ` aria-pressed="${on}" aria-label="${esc(`Week ${n}: ${fwNum(v)} Move minutes`)}"><span class="fw-wbx">${low ? `<b>${fwNum(v)}</b>` : ''}<i style="height:${h}%">${low ? '' : `<b>${fwNum(v)}</b>`}</i></span><small>W${n}</small></button>`;
+    }).join('');
     const keys = MV_PARTS.filter(([k]) => Number(mv[k]) > 0)
       .map(([k, c, label]) => `<span><i class="fw-k is-${c}"></i><span>${label}</span> <b>${fwNum(mv[k])}</b></span>`).join('');
-    const xp = Number(mv.xp) > 0 ? `<span class="fw-mv-xp">+${fwNum(mv.xp)} XP</span>` : total >= line ? '<span class="fw-mv-ok" role="img" aria-label="At the line">✓</span>' : '';
-    // #152 BEST WEEK YET (round 15 'Over the Line', 2026-11-24): this week's Move minutes beat every earlier week on the card, once there are three
-    // of them to beat. Recognition only: no push, never an "almost" (the line is far for the middle athlete; their own best is not). The numbers are
-    // the server's (get_five_weeks()), the phone only compares them.
-    const earlier = (weeks || []).filter(w => w && w !== cur && w.move && typeof w.move.total === 'number' && String(w.from) < String(cur.from));
-    const best = earlier.length >= 3 && total > 0 && total > Math.max(...earlier.map(w => Math.round(w.move.total))) ? '<span class="fw-mv-best">Best week yet</span>' : '';
     const num = Number(meta.number) || 0;
     const steps = Number(mv.steps) > 0
-      ? `<p class="fw-mv-s"><span>Steps a day:</span> <b>${fwNum(mv.steps)}</b>${num ? ` · <span>your number</span> <b>${fwNum(num)}</b>` : ''}</p>` : '';
-    return `<div class="fw-mv">
-      <div class="fw-mv-h"><span class="fw-mv-t">Move this week</span><span class="fw-mv-n"><b>${fwNum(total)}</b> <span>of ${fwNum(line)}</span></span>${xp}${best}</div>
-      <button type="button" class="fw-mv-bar" onclick="openMoveSheet()" aria-label="How your Move minutes are counted">${segs}<span class="fw-mm" style="left:${(mark / top * 100).toFixed(2)}%"></span><span class="fw-mm is-line" style="left:${(line / top * 100).toFixed(2)}%"></span></button>
+      ? `<div class="fw-mv-s"><span class="fw-mv-sl"><b>Daily step average</b><small>Includes activity credits</small></span><span class="fw-mv-sv"><b>${fwNum(mv.steps)} steps</b>${isCur && num ? `<small>Goal ${fwNum(num)}</small>` : ''}</span></div>` : '';
+    const go = isCur ? `<button type="button" class="fw-mv-go" onclick="openMoveSheet()">How it works</button>` : `<button type="button" class="fw-mv-go" onclick="fwPick(null)">Back to this week</button>`;
+    const when = isCur ? '<span>This week</span>' : `<span>Week ${wn}</span> · <span>${esc(plDay(sel.from))}</span>`;
+    return `<div class="fw-card fw-mv${isCur ? '' : ' is-past'}">
+      <div class="fw-ch"><h3 class="fw-ct">Move minutes</h3>${go}</div>
+      <div class="fw-mv-h"><span class="fw-mv-n"><b>${fwNum(total)}</b> <span>of ${fwNum(line)}</span></span><span class="fw-mv-w">${when}</span></div>
+      ${st || best ? `<div class="fw-mv-st">${st}${best}</div>` : ''}
+      <div class="fw-wch" style="--ln:${(line / top * 100).toFixed(2)}"><span class="fw-wln" aria-hidden="true"><small>${fwNum(line)}</small></span>${bars}</div>
       ${keys ? `<div class="fw-mv-k">${keys}</div>` : ''}
       ${steps}
+      ${isCur ? fwUsualHtml(weeks) : ''}
     </div>`;
   } catch (e) { return ''; }
 }
@@ -26866,6 +27111,18 @@ function paintFiveWeeks() {
   try { h = fiveWeeksHTML(); } catch (e) { h = ''; }
   if (wrap.innerHTML !== h) wrap.innerHTML = h;
   if (head) head.hidden = !h;
+  // The heading's line (2026-12-14, "weeks-revised"): the cycle and this week of it, or how many weeks it has between cycles.
+  const tm = document.getElementById('fw-tm');
+  if (tm) {
+    let t = '';
+    try {
+      if (h && fwOk(FW)) {
+        const wk = FW.weeks.filter(w => w && /^\d{4}-\d{2}-\d{2}$/.test(String(w.from || ''))), cur = wk.find(w => w.now);
+        t = [FW.n ? 'Cycle ' + FW.n : '', cur ? `Week ${Number(cur.w) || wk.indexOf(cur) + 1} of ${wk.length}` : `${wk.length} ${wk.length === 1 ? 'week' : 'weeks'}`].filter(Boolean).join(' · ');
+      }
+    } catch (e) { t = ''; }
+    if (tm.textContent !== t) tm.textContent = t;
+  }
   // An activity added, deleted or newly loaded changes Steps (stage121): the habit card follows when the credit does.
   const sig = JSON.stringify(moveCreditMap());
   if (sig !== _mvPainted) { _mvPainted = sig; try { if (typeof paintTodayCard === 'function') paintTodayCard(); } catch (e) { /* the card paints itself next time */ } }

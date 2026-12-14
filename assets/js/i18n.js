@@ -467,7 +467,13 @@
     // here is this one lift's; "Log a max" saves a result typed in by hand (a test only when a retest opens it), so ثبت دستی نتیجه, on the
     // records screen and on the History sheet's door to the same form.
     ['#screen-ceiling,#hist-overlay .hs-actions', { 'Your history': 'سابقهٔ این حرکت', 'Every session of this lift': 'همهٔ جلسه‌هایی که این حرکت رو انجام دادی',
-      'Every entry': 'نتایج ثبت‌شده', 'Log a max': 'ثبت دستی نتیجه', 'Trained without the app, or did a strength test? Add your result here.': 'بیرون از اپ تمرین کردی یا تست قدرت دادی؟ نتیجه‌ات رو اینجا ثبت کن.' }]];
+      'Every entry': 'نتایج ثبت‌شده', 'Log a max': 'ثبت دستی نتیجه', 'Trained without the app, or did a strength test? Add your result here.': 'بیرون از اپ تمرین کردی یا تست قدرت دادی؟ نتیجه‌ات رو اینجا ثبت کن.' }],
+    // Progress → Results redesigned (2026-12-14, Codex's approved wording): words that read differently on these parts only, so other screens keep theirs.
+    ['#pg-results .im-fl', { 'First': 'اولین جلسه', 'Best': 'بهترین جلسه' }],
+    ['#fw-wrap .fw-lg,#fw-wrap .fw-mv-k', { 'Court': 'ورزش‌های راکتی' }],   // court = tennis, padel, a match, beach tennis, pickleball, squash, badminton (ACT_COURT)
+    ['#fw-title', { 'Your weeks': 'هفته‌هات' }],
+    ['#fw-wrap .fw-mv-best', { 'Best week yet': 'بهترین هفته‌ات تا امروز' }],
+    ['#fw-wrap .fw-tip', { 'Tap a day to see what you did.': 'روی هر روز بزن تا ببینی چی کار کردی.' }]];
   // A count standing alone beside Farsi words (the Team screen first, 2026-11-21) (a heart's count, a vote's percent, last week's tally, the +6 face): Persian digits,
   // and the Persian percent sign (2026-11-21: "57%" and "1" sat beside "۷ رأی" and "۳ جلسه").
   // (2026-11-23, Amir: "make the big number farsi digits too") A habit row's big number (.hb-now: 9,000 steps, 7.5 hours) sat in Latin

@@ -141,3 +141,20 @@ when it starts, and every week on the card with its number.
   is superseded for the Week Line only.
 - **Tests**: `scripts/headless/week-line.js` (15 checks: the line, the segments, the marks, the legend, the XP, the steps line, the
   sheet, no line without stage127, 320 px in dark mode).
+
+## Your weeks redesigned (2026-12-14)
+
+The board `weeks-revised` (Amir and Codex). The heading says the cycle and the week ("Cycle 2 · Week 4 of 5"). Two cards, then + Add activity.
+
+- **Cycle calendar** (`fiveWeeksHTML()`): the whole cycle, a row per week; a held week's number with the done tick (the server's `week_held`);
+  this week's row, or the week chosen below, tinted; today ringed; days to come an outline; the kinds and split days as before, a plan day now in
+  the palette's green-teal (`--fw-plan`, `--k-acc-t`) because plan (`--fill`) and court (`--ink`) were the same black since the palette switch.
+  The legend; plan sessions done of planned (`cycleProgress()`, the server's count) and the time trained. A day opens its list as before.
+- **Move minutes** (`fwMoveHtml()`): the chosen week's number of the line, every week as a bar against the dashed line (a week to come a dash), its
+  breakdown and steps a day ("Includes activity credits": `move_week()` adds them; "Goal N", the athlete's number, on this week only), Your usual on
+  this week. All numbers are `get_five_weeks()`'s; the phone works nothing out. This week: "N more Move minutes to earn X XP" only when the server's
+  rule pays (`move.xp` in the meta, from `move.from`); "Goal reached" at the line, with "+X XP" only once the server has paid it (the week's
+  `move.xp`, a career fact), never before. A closed week shows its result and its paid XP, never what is left to earn. Best week yet stays this week's.
+  A tap on a week's bar chooses it in the chart and the calendar (`fwPick()`, phone-only, this visit); *Back to this week* returns, *How it works*
+  (`openMoveSheet()`) is there on this week. The 150 health-minimum mark is said in How it works and no longer drawn.
+- Check: `node scripts/headless/results-redesign.js` (made-up data; screenshots at 390 and 320 px, English and Farsi, light and dark).

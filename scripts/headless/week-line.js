@@ -40,8 +40,9 @@ const line = p => p.evaluate(() => {
   const m = document.querySelector('#fw-wrap .fw-mv');
   if (!m) return null;
   const t = s => String((m.querySelector(s) || {}).textContent || '').replace(/\s+/g, ' ').trim();
-  return { head: t('.fw-mv-h'), segs: [...m.querySelectorAll('.fw-ms')].map(e => e.className.replace('fw-ms ', '')), keys: t('.fw-mv-k'), steps: t('.fw-mv-s'),
-    marks: m.querySelectorAll('.fw-mm').length, xp: t('.fw-mv-xp') };
+  // (2026-12-14, Results redesigned) a card of its own: the number, a chart of week bars, the breakdown; no bar segments or marks
+  return { head: t('.fw-mv-h'), bars: m.querySelectorAll('.fw-wc').length, sel: m.querySelectorAll('.fw-wb.is-sel').length, keys: t('.fw-mv-k'), steps: t('.fw-mv-s'),
+    state: t('.fw-mv-st'), xp: t('.fw-mv-xp') };
 });
 
 (async () => {
@@ -52,21 +53,20 @@ const line = p => p.evaluate(() => {
   {
     const { ctx, p } = await open(browser);
     const l = await line(p);
-    C.check('the Week Line is under the grid', !!l, JSON.stringify(l));
-    C.check('it says Move this week, 284 of 300', l && /Move this week/.test(l.head) && /284/.test(l.head) && /of 300/.test(l.head), l && l.head);
-    C.check('one bar segment per source with minutes: plan, Library, court, walking', l && l.segs.join(',') === 'is-p,is-l,is-c,is-w', l && l.segs.join(','));
-    C.check('the two marks (150 and 300) are drawn', l && l.marks === 2, l && l.marks);
+    C.check('the Move minutes card is under the calendar', !!l, JSON.stringify(l));
+    C.check('it says 284 of 300, This week', l && /284/.test(l.head) && /of 300/.test(l.head) && /This week/.test(l.head), l && l.head);
+    C.check('the chart has a bar per week (3), this week chosen, and the state counts what is left', l && l.bars === 3 && l.sel === 1 && /16 more Move minutes to earn 150 XP/.test(l.state), l && JSON.stringify(l));
     C.check('the legend names each source with its minutes', l && /Plan 162/.test(l.keys) && /Library 20/.test(l.keys) && /Court 75/.test(l.keys) && /Walking 27/.test(l.keys) && !/Other/.test(l.keys), l && l.keys);
     C.check('no XP shown below the line', l && !l.xp, l && l.xp);
-    C.check('the steps line: 6,200 a day against your number 7,500', l && /Steps a day: 6,200/.test(l.steps) && /your number 7,500/.test(l.steps), l && l.steps);
-    await p.evaluate(() => document.querySelector('#fw-wrap .fw-mv-bar').click());
+    C.check('the steps line: daily average 6,200 steps, Goal 7,500', l && /Daily step average/.test(l.steps) && /6,200 steps/.test(l.steps) && /Goal 7,500/.test(l.steps), l && l.steps);
+    await p.evaluate(() => document.querySelector('#fw-wrap .fw-mv-go').click());
     await p.waitForTimeout(250);
     const sheet = await p.evaluate(() => {
       const ov = document.getElementById('hist-overlay');
       return { open: ov.classList.contains('visible'), title: (ov.querySelector('.readiness-title') || {}).textContent || '',
         text: ov.textContent.replace(/\s+/g, ' '), rows: ov.querySelectorAll('.pl-row').length };
     });
-    C.check('the bar opens the counting sheet, titled Move minutes', sheet.open && sheet.title === 'Move minutes', JSON.stringify(sheet).slice(0, 200));
+    C.check('How it works opens the counting sheet, titled Move minutes', sheet.open && sheet.title === 'Move minutes', JSON.stringify(sheet).slice(0, 200));
     C.check('the sheet explains walking over 5,000, the 150 / 300 and that care counts 0', /over 5,000/.test(sheet.text) && /Care, mobility, recovery and breathing count 0/.test(sheet.text) && /150 is the health minimum/.test(sheet.text) && /300 is your line/.test(sheet.text), sheet.text.slice(0, 300));
     C.check('the sheet says a week at the line pays 150 XP from 24 November', /pays 150 XP/.test(sheet.text) && /24 November/.test(sheet.text), '');
     C.check('the sheet lists the three weeks, week 1 with +150 XP', sheet.rows === 3 && /310 \+150 XP/.test(sheet.text), sheet.rows);

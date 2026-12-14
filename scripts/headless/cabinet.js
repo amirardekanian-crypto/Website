@@ -249,8 +249,9 @@ async function today(browser, C) {
     C.check('seen: three won emblems this phone has not shown: the door says "34 of 94" and "3 new" in clay', !!d && d.v === '34 of 94' && d.nw === '3 new', JSON.stringify(d));
     const clay = await p.evaluate(() => getComputedStyle(document.querySelector('#achievements-row-wrap .pg-new')).color);
     C.check('seen: the "3 new" has its own colour (stage 4: the new-badge colour, not the old clay)', /rgb\(\d+, \d+, \d+\)/.test(clay) && clay !== 'rgb(0, 0, 0)', clay);
-    C.check('seen: the Achievements tool in Results: the word Achievements, the level\'s medal, Level 24, its bar and the next level (no XP figure), the three newest emblems drawn, no big share button, no other door on Progress',
-      d.s === 'Achievements' && d.lv === '24' && !d.newest && d.medal && d.xp === 'Next: level 25' && d.badges.length === 3 && d.svgs === 3 && await p.evaluate(() => !document.querySelector('.cs-card .cs-share') && document.querySelectorAll('#career-courts-wrap .hrow, #career-moments-wrap .hrow').length === 0)
+    // (2026-12-14, Results redesigned) the level (medal, Level 24, bar, next level) moved to the athlete card on Results; the tool keeps its word and the three newest emblems
+    C.check('seen: the Achievements tool in Results: the word Achievements, no level bar (it is on the athlete card, checked in results-redesign.js), the three newest emblems drawn, no big share button, no other door on Progress',
+      d.s === 'Achievements' && !d.lv && !d.medal && !d.xp && !d.newest && d.badges.length === 3 && d.svgs === 3 && await p.evaluate(() => !document.querySelector('.cs-card .cs-share') && document.querySelectorAll('#career-courts-wrap .hrow, #career-moments-wrap .hrow').length === 0)
       , JSON.stringify(d));
     await goProgress(p);
     C.check('seen: the Progress tab carries a dot, and no number', await dotOn(p) && (await p.evaluate(() => document.querySelector('#global-tabs .nav-item[data-tab="plan"] .nav-dot').textContent === '')));

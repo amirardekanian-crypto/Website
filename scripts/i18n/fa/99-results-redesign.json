@@ -1,0 +1,73 @@
+{
+  "area": "Progress → Results redesigned (Amir and Codex, 2026-12-14, the boards results-board and weeks-revised): the athlete card, Milestones, Training improvements (several lifts, one lift, First and Best), Your weeks (Cycle calendar, Move minutes per week, Back to this week, steps a day), the month's goal under Your goal. Casual تو, written, not translated (COM-18). Approved by Codex, 2026-12-14. Words that differ only here (First, Best, Court, Your weeks, Best week yet, the tap hint) are scoped in assets/js/i18n.js's CTX. Exercise and cycle names stay English.",
+  "exact": {
+    "Milestones": "هدف‌های مرحله‌ای",
+    "Top improvements": "بیشترین پیشرفت‌ها",
+    "Biggest improvement": "بیشترین پیشرفت",
+    "felt easier": "راحت‌تر بود",
+    "Reps in the best set each session": "تعداد تکرار در بهترین ست هر جلسه",
+    "Cycle calendar": "تقویم دوره",
+    "Back to this week": "برگشت به این هفته",
+    "Goal reached": "به هدف رسیدی",
+    "Daily step average": "میانگین قدم‌های روزانه",
+    "Includes activity credits": "با احتساب قدم‌های معادل فعالیت‌هات"
+  },
+  "patterns": [
+    [
+      "(\\d+) full weeks?",
+      "{n1} هفتهٔ کامل"
+    ],
+    [
+      "(\\d+) of (\\d+) plan sessions",
+      "{n1} جلسه از {n2} جلسهٔ برنامه"
+    ],
+    [
+      "of (\\d+) plan sessions?",
+      "جلسه از {n1} جلسهٔ برنامه"
+    ],
+    [
+      "1 plan session",
+      "۱ جلسه از برنامه"
+    ],
+    [
+      "Cycle (\\d+) · Week (\\d+) of (\\d+)",
+      "دورهٔ {n1} · هفتهٔ {n2} از {n3}"
+    ],
+    [
+      "Cycle (\\d+) · (\\d+) weeks?",
+      "دورهٔ {n1} · {n2} هفته"
+    ],
+    [
+      "([\\d,]+) more Move minutes to earn ([\\d,]+) XP",
+      "{n1} دقیقهٔ تحرک دیگه تا گرفتن {n2} امتیاز"
+    ],
+    [
+      "([\\d,]+) steps",
+      "{n1} قدم"
+    ],
+    [
+      "Goal ([\\d,]+)",
+      "هدف: {n1}"
+    ],
+    [
+      "Week (\\d+): ([\\d,]+) Move minutes",
+      "هفتهٔ {n1}: {n2} دقیقهٔ تحرک"
+    ],
+    [
+      "Best set each session \\((kg|lb|plates)\\)",
+      "بهترین ست هر جلسه ({t1})"
+    ],
+    [
+      "Reps each session at ([\\d.]+) (kg|lb|plates?)",
+      "تعداد تکرار با {n1} {t2} در هر جلسه"
+    ],
+    [
+      "Session (\\d+): ([\\d.]+) (kg|lb|plates?|reps?)",
+      "جلسهٔ {n1}: {n2} {t3}"
+    ],
+    [
+      "Level (\\d+)\\. Next: level (\\d+)",
+      "سطح {n1}. سطح بعدی {n2}"
+    ]
+  ]
+}

@@ -349,9 +349,10 @@ const road = p => p.evaluate(() => [...document.querySelectorAll('#road-wrap .yp
       const P = prog(), aim = (P.cycles[P.currentCycleIndex].focuses || [])[0] || '';
       const { ctx, p } = await open(browser, { prog: P });
       await p.evaluate(() => goTo('plan')); await H.settle(p);
-      const r = await p.evaluate(() => { const g = document.getElementById('goal-wrap'); return { card: !!g.querySelector('.gl-card'), aimEl: !!g.querySelector('.gl-aim'), txt: g.innerText }; });
-      t.check('Results with no month\'s goal: the This cycle card shows, with no "Aim:" line and no roadmap focus in it',
-        r.card && !r.aimEl && !/\bAim:/.test(r.txt) && (!aim || r.txt.indexOf(aim) < 0), JSON.stringify(r).slice(0, 300));
+      const r = await p.evaluate(() => { const g = document.getElementById('goal-wrap'); return { card: !!g.querySelector('.gl-card'), aimEl: !!g.querySelector('.gl-aim'), txt: g.innerText.trim() }; });
+      // (2026-12-14, Results redesigned) with no month's goal the goal card is gone altogether: nothing in #goal-wrap, so no "Aim:" line and no focus
+      t.check('Results with no month\'s goal: nothing is drawn in Your goal, with no "Aim:" line and no roadmap focus',
+        !r.card && !r.aimEl && !r.txt && !/\bAim:/.test(r.txt) && (!aim || r.txt.indexOf(aim) < 0), JSON.stringify(r).slice(0, 300));
       await ctx.close();
     }
 
@@ -369,9 +370,11 @@ const road = p => p.evaluate(() => [...document.querySelectorAll('#road-wrap .yp
       const read = () => {
         const t = s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
         const vis = s => { const e = document.querySelector(s); return !!e && !!e.getClientRects().length && !e.closest('[hidden]'); };
-        return { sbTitle: vis('#sb-title') ? t('#sb-title') : '', cells: [...document.querySelectorAll('#sb-wrap .sb-c')].map(c => ({ n: t2(c, '.sb-n'), l: t2(c, '.sb-l'), x: t2(c, '.sb-x'), span: getComputedStyle(c).gridColumnStart })),
-          cyTitle: vis('#cy-title') ? t('#cy-title') : '', goal: { n: t('#goal-wrap .cy-sn b'), of: t('#goal-wrap .cy-sn span'), left: t('#goal-wrap .cy-sh small'), all: t('#goal-wrap') }, last: { b: t('#cylast-wrap .cy-lt b'), s: t('#cylast-wrap .cy-lt small') }, trTitle: vis('#trend-title') ? t('#trend-title') : '',
-          lifts: [...document.querySelectorAll('#trend-wrap .lm-row')].map(r => ({ n: t2(r, '.lm-n'), f: t2(r, '.lm-f'), p: t2(r, '.lm-p'), stair: !!r.querySelector('.lm-st path') })),
+        // (2026-12-14, Results redesigned) Milestones: .sb-l is the name, .sb-n the number, .sb-of "of 25"; Training improvements: h2.im-t + small.im-c, rows with mini bars
+        return { sbTitle: vis('#sb-wrap .sb-t') ? t('#sb-wrap .sb-t') : '', cells: [...document.querySelectorAll('#sb-wrap .sb-c')].map(c => ({ n: t2(c, '.sb-n'), l: t2(c, '.sb-l'), of: t2(c, '.sb-of'), x: t2(c, '.sb-x'), span: getComputedStyle(c).gridColumnStart })),
+          cyTitle: vis('#cy-title') ? t('#cy-title') : '', goal: { all: t('#goal-wrap'), sn: !!document.querySelector('#goal-wrap .cy-s') }, last: { b: t('#cylast-wrap .cy-lt b'), s: t('#cylast-wrap .cy-lt small'), on: !!document.querySelector('#cylast-wrap .cy-last') },
+          trTitle: vis('#trend-wrap .im-t') ? t('#trend-wrap .im-t') : '', trCap: t('#trend-wrap .im-c'), one: !!document.querySelector('#trend-wrap .im-one'), oneName: t('#trend-wrap .im-on'),
+          lifts: [...document.querySelectorAll('#trend-wrap .lm-row')].map(r => ({ n: t2(r, '.lm-n'), f: t2(r, '.lm-f'), p: t2(r, '.lm-p'), stair: !!r.querySelector('.im-mb i') })),
           toolsTitle: t('#tools-title'), tools: [...document.querySelectorAll('#body-card .tw')].map(b => ({ tag: b.tagName, name: t2(b, '.tw-n'), s: t2(b, '.tw-s'), w: t2(b, '.tw-w') })),
           chart: !!document.querySelector('#weight-row-wrap .tw-ch path.tw-cl') && !!document.querySelector('#weight-row-wrap .tw-dot'), medals: document.querySelectorAll('#ceiling-row-wrap .tw-sh').length };
         function t2(el, s) { const e = el.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
@@ -379,13 +382,13 @@ const road = p => p.evaluate(() => [...document.querySelectorAll('#road-wrap .yp
       const { ctx, p } = await open(browser, { prog: prog({ endsIn }), open: { hist: three, seed: { _momentscache: MOM, _hab_wt: WT, _1rm: LIFTS } } });
       await p.evaluate(() => { goTo('plan'); pgView('results'); }); await H.until(p, () => document.querySelectorAll('#trend-wrap .lm-row').length === 3, 5000); await H.settle(p);
       const r = await p.evaluate(read);
-      t.check('Results: Since day one leads, with no career the phone\'s three numbers (weeks in a row, sessions, records), each with its next mark, the last across the row',
-        r.sbTitle === 'Since day one' && r.cells.length === 3 && /weeks? in a row/.test(r.cells[0].l) && r.cells[1].n === '3' && /sessions/.test(r.cells[1].l) && r.cells[1].x === '22 more to 25 sessions'
-        && /records?$/.test(r.cells[2].l) && / more to \d+ records$/.test(r.cells[2].x) && r.cells[2].span === '1', JSON.stringify(r.cells));
-      t.check('Results: This cycle says the sessions done of planned and what is left, and no cycle name, week or tile',
-        r.cyTitle === 'This cycle' && r.goal.n === '3' && /^of \d+ sessions$/.test(r.goal.of) && /^\d+ to go$/.test(r.goal.left) && !/Load & Build|Week \d|lifts up|outcome/.test(r.goal.all), JSON.stringify(r.goal));
-      t.check('Results: Getting stronger lists the three lifts that moved most, biggest first, each from → to in kg with its gain and a staircase',
-        r.trTitle === 'Getting stronger' && r.lifts.length === 3 && r.lifts[0].n === 'Romanian Deadlift' && r.lifts[0].f === '50 → 65 kg' && r.lifts[0].p === '+15 kg' && r.lifts[1].n === 'Bench Press' && r.lifts[1].f === '20 → 25 kg' && r.lifts[1].p === '+5 kg'
+      t.check('Results: Milestones leads (2026-12-14), with no career the phone\'s numbers (weeks in a row, sessions with Amir, records), each named, with its number and "of" its next mark',
+        r.sbTitle === 'Milestones' && r.cells.length >= 3 && r.cells[0].l === 'Weeks in a row' && r.cells[1].l === 'Sessions with Amir' && r.cells[1].n === '3' && r.cells[1].of === 'of 25'
+        && r.cells[2].l === 'Personal records' && /^of \d+$/.test(r.cells[2].of), JSON.stringify(r.cells));
+      t.check('Results: Your goal is empty with no month\'s goal, and the sessions done of planned are no longer there (moved to Your weeks)',
+        r.cyTitle === '' && !r.goal.sn && !r.goal.all, JSON.stringify([r.cyTitle, r.goal]));
+      t.check('Results: Top improvements (This cycle) lists the three lifts that moved most, biggest first, each from → to in kg with its gain and mini bars',
+        r.trTitle === 'Top improvements' && r.trCap === 'This cycle' && r.lifts.length === 3 && r.lifts[0].n === 'Romanian Deadlift' && r.lifts[0].f === '50 → 65 kg' && r.lifts[0].p === '+15 kg' && r.lifts[1].n === 'Bench Press' && r.lifts[1].f === '20 → 25 kg' && r.lifts[1].p === '+5 kg'
         && r.lifts.some(x => x.n === 'Back Squat' && x.f === '60 → 72.5 kg' && x.p === '+12.5 kg') && r.lifts.every(x => x.stair), JSON.stringify(r.lifts));
       t.check('Results: Your tools are buttons with a window each: Body weight (79.8 kg, the change of your average named with its range, a line of readings), then Personal records (a medal), in that order',
         r.toolsTitle === 'Your tools' && r.tools.length >= 2 && r.tools.every(x => x.tag === 'BUTTON') && r.tools[0].name === 'Body weight' && /^79\.8 ?kg ?(Average (down|up) [\d.]+ kg (in 3 months|since .+)|Same average)/.test(r.tools[0].w)
@@ -403,20 +406,21 @@ const road = p => p.evaluate(() => [...document.querySelectorAll('#road-wrap .yp
       await fa.p.evaluate(() => { goTo('plan'); pgView('results'); }); await H.until(fa.p, () => document.querySelectorAll('#trend-wrap .lm-row').length === 3 && document.documentElement.dir === 'rtl', 6000); await H.settle(fa.p);
       const f = await fa.p.evaluate(read);
       t.check('Farsi Results: the titles, the next-mark lines, the sessions, the lifts\' from → to and gains, and the tools\' counts are Farsi; lift names stay English',
-        f.sbTitle === 'از روز اول' && f.toolsTitle === 'ابزارهای تو' && f.cells.every(c => /تای دیگه تا/.test(c.x) && !/[A-Za-z]/.test(c.x)) && f.lifts[0].n === 'Romanian Deadlift'
+        f.sbTitle === 'هدف‌های مرحله‌ای' && f.toolsTitle === 'ابزارهای تو' && f.cells.every(c => !/[A-Za-z]/.test(c.l + c.of)) && f.lifts[0].n === 'Romanian Deadlift'
         && /^از .+ به .+ کیلو$/.test(f.lifts[0].f) && /کیلو بیشتر$/.test(f.lifts[0].p) && f.tools.every(x => !/[A-Za-z]/.test(x.s)) && !/[A-Za-z]/.test(f.tools[0].w), JSON.stringify([f.cells, f.lifts, f.tools]).slice(0, 600));
-      t.check('Farsi Results: no Latin digit in the new lines', ![...f.cells.map(c => c.x + c.n), ...f.lifts.map(x => x.f + x.p), ...f.tools.map(x => x.s)].some(s => /\d/.test(s)), JSON.stringify([f.cells, f.lifts]).slice(0, 400));
+      t.check('Farsi Results: no Latin digit in the new lines', ![...f.cells.map(c => c.of + c.n), ...f.lifts.map(x => x.f + x.p), ...f.tools.map(x => x.s)].some(s => /\d/.test(s)), JSON.stringify([f.cells, f.lifts]).slice(0, 400));
       await fa.p.screenshot({ path: path.join(shots, 'results-fa-390.png'), fullPage: true });
       t.check('no page errors (Results, Farsi)', fa.p.errs.length === 0, fa.p.errs.join(' | '));
       await fa.ctx.close();
       // A new cycle's first days: no session yet in it, so Results says how the last one went, and a tap opens Your plan
       const w1 = await open(browser, { prog: prog({ endsIn: 33 }), open: { hist: hist(33).filter(h => h.completed_on < calDay(-1)), seed: { _momentscache: MOM } } });
-      await w1.p.evaluate(() => { goTo('plan'); pgView('results'); }); await H.until(w1.p, () => !!document.querySelector('#cylast-wrap .cy-last'), 4000); await H.settle(w1.p);
+      await w1.p.evaluate(() => { goTo('plan'); pgView('results'); }); await H.until(w1.p, () => !!document.querySelector('#trend-wrap .im-card'), 4000); await H.settle(w1.p);
       const w = await w1.p.evaluate(read);
-      t.check('Week one: last cycle\'s line ("Last cycle", its sessions, its biggest jump) stands where This cycle and Getting stronger will be',
-        w.last.b === 'Last cycle' && w.last.s === '5 sessions · Back Squat 60 → 80 kg' && w.cyTitle === '' && w.trTitle === '' && w.lifts.length === 0, JSON.stringify([w.last, w.cyTitle, w.trTitle]));
-      await w1.p.evaluate(() => document.querySelector('#cylast-wrap .cy-last').click());
-      t.check('Week one: the line opens Your plan', !!(await H.until(w1.p, () => !document.getElementById('pg-plan').hidden, 3000)));
+      // (2026-12-14, Results redesigned) last cycle's squat win is now Training improvements, labelled "Last cycle"; the Last cycle line hides then
+      t.check('Week one: Training improvements shows last cycle\'s one lift (Biggest improvement, "Last cycle", Back Squat) and the Last cycle line is hidden',
+        w.trTitle === 'Biggest improvement' && w.trCap === 'Last cycle' && w.one && /Back Squat/.test(w.oneName) && !w.last.on && w.cyTitle === '', JSON.stringify([w.trTitle, w.trCap, w.oneName, w.last, w.cyTitle]));
+      await w1.p.evaluate(() => document.querySelector('#trend-wrap .im-one').click());
+      t.check('Week one: a tap on the improvement opens its History', !!(await H.until(w1.p, () => { const o = document.getElementById('hist-overlay'); return o && o.classList.contains('visible') && /Back Squat/.test(o.textContent); }, 4000)));
       t.check('no page errors (week one)', w1.p.errs.length === 0, w1.p.errs.join(' | '));
       await w1.ctx.close();
     }

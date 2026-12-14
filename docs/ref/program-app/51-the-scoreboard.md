@@ -172,3 +172,32 @@ whose instructions had just been taken away.
 Amir: *"if you look at the progress tab, we have achievements and your moments, which is basically the same thing, remove your moments, and bring achievements higher in your number / make the share your card much smaller"*; he picked A of three (https://claude.ai/artifact/XQoYoaLQasw3hRLHeyZNoG): *"wow A is gorgeous"*. `careerCardHTML()` ends with `csAchRowHTML()` (the three newest won emblems, *N of M*, *N new* in clay, a tap opens the cabinet); the big *Share your card* button became `.cs-share-sm` *Share ↗* inside `#numbers-title`; `paintCareerCard()` draws neither door and *What you've earned* stays hidden. Your moments keeps its screen in the code but has no door: Amir's short lines (`MOM_T.my.notes`) are rows on the Coach tab under Notes from Amir (`renderNotes()`, `.cn-line`), and Home's *New from Amir* opens them there (`openNote()`). *From your habits* opens the cabinet on its Habits shelf (`openCabShelf('Habits')`). The month's honours are trophies at the top of the cabinet (2026-10-26, Amir: *"any honour should be like a legendary trophy which is very unique"*, then *"A, go with your picks"*): `cabHonours()` reads the confirmed honours from `momentsList()` (stage104 shows an athlete only what Amir confirmed), `cabHonCard()` draws each on the night ground with `AAEmblem.honour(kind, 'YYYY-MM')`, and `openHonour()` is its sheet: *Honour · Month Year*, the name, what was done, *Share it* (the honour's share card). The shelf shows under All and Won only.
 
 > **Note, 2026-12-08 (redesign stage 8):** the **Your moments** screen (`#screen-moments`, `renderMoments()`, `momentsHTML()`, `openShareMoments()`, `momentsDoorHTML()`) is REMOVED from the code, with its `.mo-*` and `.mom-*` styles. `momentsList()`, `momName()`, `hlMomentSpec()` and `get_my_moments` stay: Achievements, Honours and goals, and the Coach tab read them. Where this file says the screen stays, it is out of date.
+
+## Results redesigned (2026-12-14)
+
+Amir and Codex approved the boards `results-board` and `weeks-revised` (Codex's visualisations, 2026-12-13); built in the worktree branch
+`progress-results`. Results reads, top to bottom: the athlete card, Milestones, Training improvements, Your weeks, Your goal (the month's goal),
+Your tools. Your plan is unchanged. No server change, no new score, XP or achievement rule.
+
+- **The athlete card** (`pfHeroHTML()`, `#pf-wrap`): the current cycle's picture (`cycleArtUrl()`), the level's own medal (`cabMedal()`), "Level N",
+  its bar and the next level, read from the career profile like `achLevelHTML()` (no XP figure). A tap opens the medal's sheet (`openEmblem()`),
+  which gives the XP to the next level. It is on Results only. The Achievements tool no longer repeats the level bar; its badges stay.
+- **Milestones** (`scoreboardHTML()`): the same four numbers (`scoreCells()`, `careerMarks()`), two by two under one title: the name, the number,
+  "of" its next mark, the bar; each still opens the cabinet. "Every mark reached" when there is no next mark.
+- **Training improvements** (`impHTML()`, replacing Getting stronger's `liftsMovedHTML()`, `liftRowHTML()` and the staircase): up to three lifts
+  from `cycleWins()`, whose calculation and return value are unchanged (the cycle goals read them). Each lift's real best set per session
+  (`liftSteps()` one session at a time), so a lighter session shows lower; the win's own best (`b`) is the bar in the strength colour. Several lifts:
+  a row each. One lift: a bar per session with its value (the last six). Only two sessions: First and Best. A graph only for what the win is: a
+  heavier weight (same reps or more) draws weights, more reps draws reps at their weight; a win that is an estimate (heavier for fewer reps, more reps
+  with less) or effort alone says `winText()`'s words and draws nothing, so a weight change is never shown as strength it is not (this was wrong in
+  `liftRowHTML()`, which said "60 → 70 kg" for heavier-for-fewer-reps). Assisted lifts stay out. Until the current cycle has a win of its own, the
+  last cycle's (the window `roadDoneStats()` uses), labelled *Last cycle*; the Last cycle line (`cycLastHTML()`) then hides, since it would repeat
+  them, and Your plan still reaches the previous cycle. Share a win moved here from the This cycle card.
+- **Your goal** (`goalCardHTML()`): the month's goal only. Its sessions done of planned moved to Your weeks' calendar.
+
+*Your weeks* is in [`62-your-weeks.md`](62-your-weeks.md).
+
+- **Farsi** (Codex approved, 2026-12-14): `scripts/i18n/fa/99-results-redesign.json`. Words that read differently only on these parts (First and
+  Best on the two-session bars, Court as «ورزش‌های راکتی» on Your weeks, the Your weeks heading, Best week yet, the tap hint) are scoped in
+  `assets/js/i18n.js`'s `CTX`, so other screens keep theirs. On a phone under 360 px an improvement row puts its bars and gain under the name;
+  Move minutes' dashed line runs behind the bars, so a bar's number is never crossed.
