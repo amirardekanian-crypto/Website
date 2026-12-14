@@ -4,6 +4,12 @@ Record: the order and the exact statements for releasing records Phases 0 to 5 (
 for Amir's go. Done so far: the band fix shipped alone (84cd6df5, aap-v476); the records branch merged into `release-records` locally, not
 pushed.
 
+**Done 2026-12-14, on Amir's approval:** step 1 (the complete backup `aa-backup-2026-12-14-release.json`, 66 tables, 688 programme versions,
+verified by Codex; kept off the repo) and step 2 (stages 161 to 164 applied to the live project one at a time, each verified: the three
+athletes' XP, level and four numbers unchanged, no fact added or voided, no crew push queued, grants as designed; cutoff null, so the old
+rule still runs; get_profile() answers `records` and `session_xp`; the engine 0.39 s and career_derive() 0.49 s for the longest history, the
+latter inside a rolled-back transaction). Schema snapshot regenerated (459 functions, 85 tables; restore rehearsal 49/49). Next: step 3.
+
 ## 1. Before anything
 
 - A data backup and the schema snapshot (`scripts/restore/README.md`): there are no automatic backups, and `stage161_keep_log_ids.sql` to `stage164_records_switch.sql` replace live functions
