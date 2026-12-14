@@ -248,9 +248,10 @@ Nothing of this is live. The branch is not merged into main.
 ### Outstanding deployment steps, in order (each needs Amir's approval)
 
 > **Superseded by `docs/record/RECORDS-RELEASE.md` (2026-12-14, Codex's review of the plan)**, which has the exact statements. Two corrections to
-> what follows: the seed and the switch day's re-derivation run in ONE transaction under `set local crew.quiet = 'on'` (career_seed() derives
-> nobody, so a quiet seed alone does not stop the second push); and a version 19 with version 17's prices does not stop the record engine
-> (stage164's cutoff is the earliest version pricing personal_best by value): the runbook's rollback says how. The timing check is
+> what follows: the seed runs in ONE transaction under `set local crew.quiet = 'on'`: career_seed() re-derives every athlete itself
+> (career_backfill(null), checked on the live definitions 2026-12-14), so the switch day's replacements happen inside the quiet transaction; a
+> version 19 with version 17's prices does not stop the record engine (stage164's cutoff is the earliest version pricing personal_best by
+> value), and no re-derivation voids cycle_best facts: the runbook's rollback says how. The timing check is
 > career_derive() for the longest history inside a rolled-back transaction, never a made-up session on a real account.
 
 1. Merge the branch into main (from a temp worktree, as `shared-checkout` practice) and ship the app with `node scripts/ship.js`

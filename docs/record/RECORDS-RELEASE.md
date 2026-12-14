@@ -39,16 +39,17 @@ Until step 4 a finished card shows the session's XP without an old-rule record's
    begin;
    set local crew.quiet = 'on';
    -- the contents of seed18.sql: select public.career_seed(18, ...);
-   -- the switch day's own re-derivation, while still quiet: an old-rule personal best already made today is replaced by the engine's
-   -- (a new row, so an AFTER INSERT crew push). career_seed() derives nobody; without this the replacement happens later, at each
-   -- athlete's next get_profile() or save, outside the quiet setting, and rings the crew a second time.
-   select public.career_derive(a.id) from (
-     select distinct athlete_id as id from public.career_facts where kind = 'personal_best' and day >= current_date and void_at is null
-     union select distinct athlete_id from public.session_history where completed_on >= current_date and hidden_at is null) a;
    commit;
    ```
 
-   `set local` lasts until the commit and only for this transaction; the crew triggers read `current_setting('crew.quiet', true)`.
+   **The seed re-derives every athlete itself** (checked on the live definitions, 2026-12-14): when the rules change (anything but a seed that
+   only turns a switch), career_seed() calls career_backfill(null), which runs career_observe_*() and career_derive() for every athlete with
+   progress, a session, a Library session, a programme or a fact, inside the same statement. So the switch day's replacements (an old-rule
+   personal best already made today voided, the engine's inserted, which is an AFTER INSERT crew push) all happen inside this transaction,
+   and `set local crew.quiet = 'on'` silences them; it lasts until the commit and only here (the crew triggers read
+   `current_setting('crew.quiet', true)`). It also silences any other push those derivations would queue (a level reached, a week held):
+   the quiet back-pay rule of stage81 and stage86. The whole backfill runs in one call: expect it to take a while (career_derive() for every
+   athlete; the engine is about 1.3 s for 400 sessions on PGlite).
 3. `select count(*) from public.crew_push_q where created_at > now() - interval '10 minutes'` is 0 for that transaction.
 
 ## 5. Checks on the live project, read only
@@ -65,14 +66,20 @@ Until step 4 a finished card shows the session's XP without an old-rule record's
 - **Prices only:** a version 19 with version 17's prices makes records pay 150 again and effort wins 200, from its starts_on. It does NOT
   stop the record engine: stage164's cutoff is the EARLIEST version that prices personal_best by value, and version 18 stays in the table,
   so the engine keeps deciding what a record is (one per exercise per session, performance records included) and keeps writing cycle bests.
-- **Stopping the engine** needs the cutoff gone. Two ways, both on Amir's word, both in one quiet transaction with the affected athletes
-  re-derived inside it (as in step 4: the old rule then rebuilds personal_best for every day since the cutoff and voids the engine's):
+- **Stopping the engine** needs the cutoff gone. Two ways, both on Amir's word, each in ONE transaction with `set local crew.quiet = 'on'` and
+  `select public.career_backfill(null);` after the change (the old rule then rebuilds personal_best for every day since the cutoff, voids
+  the engine's personal_best facts and inserts its own, which would otherwise push):
   1. remove version 18 itself (`delete from public.career_rules where version = 18`; career_rules_now() is the highest version, so 17
-     governs again) and re-derive every athlete with a personal_best or a session since the cutoff. This changes the XP of the days since
-     the cutoff back to version 17's prices: a break of D20 (forward only), so it is the exception Amir names;
-  2. or re-run career_derive() and get_profile() as they are in the schema snapshot taken before stage164 (its header's rollback), and
-     re-derive the same athletes quietly. Version 18 stays, but the old functions never read its cutoff.
-  In both, the engine's personal_best and cycle_best facts are voided by the re-derivation (no row is deleted); awards already minted stay.
+     governs again; stage164's functions see no cutoff and run the old rule). This changes the XP of the days since the cutoff back to
+     version 17's prices: a break of D20 (forward only), so it is the exception Amir names;
+  2. or re-run career_derive() and get_profile() as they are in the schema snapshot taken before stage164 (its header's rollback). Version
+     18 stays, but the old functions never read its cutoff.
+- **Cycle bests are NOT voided by either re-derivation** (checked 2026-12-14): only stage164's cutoff branch syncs the kind; the old
+  career_derive(), and stage164 with no cutoff, never name it, so its facts stay live. They pay 0, no achievement and no crew push read them
+  (on the live project no function names cycle_best and the only trigger on career_facts is crew_push_fact, on INSERT), but stage164's
+  get_profile() lists them in `records` for 14 days (way 1 keeps that get_profile()). So, in the same transaction, before the backfill:
+  `update public.career_facts set void_at = now(), updated_at = now() where kind = 'cycle_best' and void_at is null;` (an UPDATE fires no
+  push; no row is deleted). Awards already minted stay.
 - **stage163:** drop the six functions it made (`career_record_events`, `career_rec_scan`, `career_rec_add`, `career_rec_nums`,
   `career_recs_list`, `career_set_est`); nothing else calls them once stage164 is rolled back. Its header's ROLLBACK line names only three:
   corrected 2026-12-14. **stage161/162:** restore `save_session()` and `save_progress()` from the same snapshot.
