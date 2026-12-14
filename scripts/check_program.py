@@ -533,6 +533,56 @@ def text_fields(data):
         yield f"card '{c.get('title')}'", c.get('title', '')
         yield f"card '{c.get('title')}'", re.sub(r'<[^>]+>', ' ', c.get('body', ''))
 
+# ── cycle goals (2026-12-14, docs/progress-goals-brief.md; SCHEMA.md → message.outcome_goals) ──
+# Beside the words (`outcomes`), an optional language-neutral list of the same length: null, or what the app may measure for that goal.
+# The words are what the athlete reads and what Amir judges; the entry only says which evidence to show (assets/js/goals-core.js).
+GOAL_TYPES = {'plan': set(), 'lift': {'exIds', 'from', 'base'}, 'coach': {'exIds'}}
+GOAL_KEY = re.compile(r'[a-z0-9][a-z0-9-]{0,39}')
+
+def check_outcome_goals(data):
+    cycles = data.get('cycles') or []
+    cci = data.get('currentCycleIndex') or 0
+    cards = (data.get('notes') or {}).get('cards') or []
+    in_plan = {str(o.get('exId')) for _, _, ex, it in exercises(data) for o in [it or ex] if isinstance(o, dict) and o.get('exId')}
+    for ci, c in enumerate(cycles):
+        msg = (c or {}).get('message') if isinstance(c, dict) else None
+        if not isinstance(msg, dict) or 'outcome_goals' not in msg: continue
+        W, goals, outs = f"cycle {c.get('num') or ci + 1} outcome_goals", msg.get('outcome_goals'), msg.get('outcomes') or []
+        if not isinstance(goals, list): fail(f"{W}: must be a list beside outcomes"); continue
+        if len(goals) != len(outs):
+            fail(f"{W}: {len(goals)} entries for {len(outs)} outcomes; one per outcome, in the same order (null where nothing is measured)")
+        weeks, keys = cycle_weeks(c), set()
+        for k, g in enumerate(goals):
+            if g is None: continue
+            w = f"{W}[{k}] ({outs[k] if k < len(outs) else '?'})"
+            if not isinstance(g, dict): fail(f"{w}: null or an object"); continue
+            t = g.get('type')
+            if t not in GOAL_TYPES: fail(f"{w}: type {t!r} is not plan, lift or coach"); continue
+            key = g.get('key')
+            if not isinstance(key, str) or not GOAL_KEY.fullmatch(key):
+                fail(f"{w}: key {key!r} must be lowercase letters, digits and hyphens (a NEW key whenever the success criterion changes)")
+            elif key in keys: fail(f"{w}: key {key!r} is used twice in this cycle")
+            else: keys.add(key)
+            extra = set(g) - GOAL_TYPES[t] - {'type', 'key', 'note'}
+            if extra: fail(f"{w}: {', '.join(sorted(extra))} is not part of a {t} goal")
+            ids = g.get('exIds')
+            if t == 'lift' or 'exIds' in g:
+                if not isinstance(ids, list) or not ids or len(ids) > 4 or not all(isinstance(x, str) and x for x in ids) or len(set(ids)) != len(ids):
+                    fail(f"{w}: exIds must list 1 to 4 different exercise ids")
+                elif ci == cci:
+                    for x in ids:
+                        if x not in in_plan: fail(f"{w}: {x} is not an exercise of this programme (its card's exId)", 'NAM-9')
+            for f in ('from', 'base'):
+                if f in g and not (isinstance(g[f], int) and not isinstance(g[f], bool) and 1 <= g[f] <= weeks):
+                    fail(f"{w}: {f} must be a week from 1 to {weeks}")
+            if isinstance(g.get('from'), int) and isinstance(g.get('base'), int) and g['base'] > g['from']:
+                fail(f"{w}: base (week {g['base']}) comes after from (week {g['from']}); the starting result is never later than the window")
+            if 'note' in g:
+                n = g['note']
+                hits = [cd for cd in cards if isinstance(cd, dict) and n in (cd.get('tags') or [])] if isinstance(n, str) else []
+                if ci == cci and len(hits) != 1:
+                    fail(f"{w}: note {n!r} must be the tag of exactly one notes card (found {len(hits)})")
+
 def twin_pairs(data):
     """(label, English, its Farsi twin) for each text the pipeline writes this cycle, in both languages (COM-1, 2026-11-20;
     SCHEMA.md → Programme texts in two languages): the current cycle (message, week notes, tagline, aims), the next one
@@ -2284,7 +2334,7 @@ def run_checks(data, args, ctx, prof):
     # --stage build runs straight after design, BEFORE engage writes a word (2026-09-26): a FAIL
     # there changes the programme while no note, Because or message has been written around it.
     if args.stage == 'final':
-        check_text(data); check_cards(data); check_notes(data, ctx); check_whys(data, ctx)
+        check_text(data); check_cards(data); check_outcome_goals(data); check_notes(data, ctx); check_whys(data, ctx)
         check_obligations(data, args); check_placed(data, args); check_twins(data)
     else:
         info('--stage build: the text checks (notes, Becauses, week-note words, RPE in text) run in the final pass')

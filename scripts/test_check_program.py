@@ -1210,6 +1210,32 @@ expect('alt that is a string fails', has(run(sq(alt="Goblet Squat"), ctx=CTX), '
 d = copy.deepcopy(BASE); d['workouts']['days'][0]['blocks'][0]['exercises'][0]['alt'] = {"name": "Goblet Squat", "exId": "goblet-squat"}
 expect('alt on a card with no sets fails', has(run(d, ctx=CTX), 'FAIL', 'alt on a card with no sets'))
 
+# cycle goals: message.outcome_goals (2026-12-14, docs/progress-goals-brief.md)
+def goals_case(goals, outcomes=('Every plan day, every week', 'Squat heavier from week 2', 'Clean landings'), cards=None):
+    d = copy.deepcopy(BASE)
+    m = d['cycles'][d.get('currentCycleIndex') or 0].setdefault('message', {})
+    m['outcomes'] = list(outcomes); m['outcome_goals'] = goals
+    if cards is not None: d.setdefault('notes', {})['cards'] = cards
+    return d
+def goal_fail(d, frag): return has(run(d, ctx=CTX), 'FAIL', frag)
+CARD = lambda t, tags: {"icon": "•", "title": t, "body": "<p>x</p>", "tags": tags}
+good = goals_case([{"type": "plan", "key": "plan-days", "note": "goal-tennis"},
+                   {"type": "lift", "key": "squat-w2", "exIds": ["barbell-back-squat"], "from": 2, "base": 1}, None],
+                  cards=[CARD('Fitting training around tennis', ['goal-tennis'])])
+expect('outcome_goals: a plan, a lift and a null pass', not has(run(good, ctx=CTX), 'FAIL', 'outcome_goals'), run(good, ctx=CTX))
+expect('outcome_goals: no field at all passes (a legacy programme)', not has(run(copy.deepcopy(BASE), ctx=CTX), 'FAIL', 'outcome_goals'))
+expect('outcome_goals: a length that differs from outcomes fails', goal_fail(goals_case([None, None]), '2 entries for 3 outcomes'))
+expect('outcome_goals: an unknown type fails', goal_fail(goals_case([{"type": "speed", "key": "a"}, None, None]), "type 'speed'"))
+expect('outcome_goals: a bad key fails', goal_fail(goals_case([{"type": "plan", "key": "Plan Days"}, None, None]), 'must be lowercase'))
+expect('outcome_goals: a key used twice fails', goal_fail(goals_case([{"type": "plan", "key": "a"}, {"type": "coach", "key": "a"}, None]), 'used twice'))
+expect('outcome_goals: an exercise not in the programme fails', goal_fail(goals_case([None, {"type": "lift", "key": "b", "exIds": ["nordic-curl"]}, None]), 'nordic-curl is not an exercise'))
+expect('outcome_goals: a lift with no exIds fails', goal_fail(goals_case([None, {"type": "lift", "key": "b"}, None]), 'exIds must list'))
+expect('outcome_goals: base after from fails', goal_fail(goals_case([None, {"type": "lift", "key": "b", "exIds": ["barbell-back-squat"], "from": 2, "base": 3}, None]), 'comes after from'))
+expect('outcome_goals: a week past the cycle fails', goal_fail(goals_case([None, {"type": "lift", "key": "b", "exIds": ["barbell-back-squat"], "from": 9}, None]), 'from must be a week'))
+expect('outcome_goals: a field of another type fails', goal_fail(goals_case([{"type": "plan", "key": "a", "exIds": ["barbell-back-squat"]}, None, None]), 'not part of a plan goal'))
+expect('outcome_goals: a note no card carries fails', goal_fail(goals_case([{"type": "plan", "key": "a", "note": "goal-x"}, None, None], cards=[CARD('T', ['goal-y'])]), 'found 0'))
+expect('outcome_goals: a note two cards carry fails', goal_fail(goals_case([{"type": "plan", "key": "a", "note": "goal-x"}, None, None], cards=[CARD('T', ['goal-x']), CARD('U', ['goal-x'])]), 'found 2'))
+
 print(f"{sum(1 for _, ok in results if ok)}/{len(results)} passed" + ('' if HAVE_NODE else ' (node not found: the node-backed checks were skipped)'))
 for n, ok in results:
     if not ok: print('  failed:', n)

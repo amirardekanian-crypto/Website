@@ -680,6 +680,7 @@ reentry: [reason, e.g. "4 weeks off after the cycle ended"; only when the Debrie
 taper: [the competition and its date; only when Amir named one this cycle ends into (SES-8, REC-4)]
 obligations:
 - [week1 · explainer · pain-ladder: knee · film: … · weigh-in · double-day · low-readiness · backoff (only with taper:) · …, one per line]
+goal evidence: [optional, one short line per likely cycle goal: what the app can show for it, plan (every plan day, every week), lift (more weight on named exIds, the ones already selected above, at the same or more reps, no higher effort, from which week) or coach (Amir judges it), and what it cannot show: one weight for both legs cannot prove each side, a technique or confidence goal is Amir's call, a card with no exId is never matched. Invent no exId; engage turns it into outcome_goals]
 keep: [exercise (why it stays), … — returning athletes, anything carried over on purpose]
 reintroduce: [exercise (what earned it back), … — only for a Disliked / Pain-flagged / Banned ledger row]
 roadmap_amend: [cycle N: field → new value (the data point that forces it) — only when the locked roadmap must change]

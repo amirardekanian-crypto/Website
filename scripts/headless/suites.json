@@ -5,7 +5,7 @@
     "home":     ["home-progress", "week-notes", "habits-list"],
     "day":      ["day-finish", "guided-rest", "weight-units", "about-sheet", "tour"],
     "save":     ["session-queue", "sync-integrity", "tick-memory", "intake-send"],
-    "progress": ["progress-road", "five-weeks", "records-weight", "cabinet"],
+    "progress": ["progress-road", "cycle-goals", "five-weeks", "records-weight", "cabinet"],
     "library":  ["library"],
     "coach":    ["coach-tab", "inbox"],
     "crew":     ["crew", "lounge"],

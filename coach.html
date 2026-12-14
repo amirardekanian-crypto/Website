@@ -38,6 +38,7 @@
 <script src="/assets/js/chips.js?v=20261203c"></script>
 <!-- The habit engine: what a habit is and when it is met (the athlete app loads the same file). The habit grid and Athletes -> Habits draw what it answers. -->
 <script defer src="/assets/js/habits-core.js?v=6" onload="window.habEngineReady && habEngineReady()" onerror="window.habEngineFailed && habEngineFailed()"></script>
+<script defer src="/assets/js/goals-core.js?v=1"></script>
 <!-- The recovery rules (round 14, 2026-11-24): Footprint's thresholds as window.AAREC, the file the athlete app reads, built from recovery/*.toml.
      The "big day" pill beside a session's RPE is footprintOfC() on them (no rules: no pill). -->
 <script src="/assets/js/recovery.js?v=1"></script>
@@ -1905,6 +1906,16 @@
   #content.afa .a-oc.is-miss .a-oc-t .a-ico { color: var(--a-miss-ink); }
   #content.afa .a-oc.is-open .a-oc-t .a-ico { color: var(--a-usual-ink); }
   #content.afa .a-oc-b { display: flex; gap: 8px; flex: none; }
+  /* A goal's evidence and the suggestion (2026-12-14, goalEvidenceC(); docs/progress-goals-brief.md §5): private, never a saved verdict. */
+  #content.afa .a-oc-ev { flex: 1 1 100%; display: grid; gap: 6px; font-size: 13px; line-height: 1.45; color: var(--a-muted); }
+  #content.afa .a-oc-wks { display: flex; flex-wrap: wrap; gap: 6px; }
+  #content.afa .a-oc-wk { padding: 4px 10px; border-radius: 8px; background: var(--a-soft); color: var(--a-ink); font-variant-numeric: tabular-nums; }
+  #content.afa .a-oc-wk.is-full { background: var(--a-her-100); color: var(--a-her); }
+  #content.afa .a-oc-wk.is-future { color: var(--a-usual-ink); }
+  #content.afa .a-oc-lift b { color: var(--a-ink); font-weight: 600; }
+  #content.afa .a-oc-ev details summary { cursor: pointer; color: var(--a-her); }
+  #content.afa .a-oc-sug { flex: 1 1 auto; font-size: 13px; font-weight: 600; color: var(--a-her); }
+  #content.afa .a-oc-sug.is-review { color: var(--a-usual-ink); }
   #content.afa .a-oc-b .btn[aria-pressed="true"].is-hit { background: var(--a-good); border-color: var(--a-good); color: #fff; }
   #content.afa .a-oc-b .btn[aria-pressed="true"].is-miss { background: var(--a-miss); border-color: var(--a-miss); color: #fff; }
   /* ── end of part 3b ── */
@@ -8523,7 +8534,8 @@ function outcomesCardC(D) {
       const on = (val && h === 'hit') || (!val && h === 'miss');
       return `<button class="btn sm is-${val ? 'hit' : 'miss'}" aria-pressed="${on}" onclick="setOutcomeHitC(${jsq(D.athleteId)}, ${i}, ${k}, ${on ? 'null' : val}, this)" title="${esc(on ? 'Tap again to take it back' : label)}">${esc(label)}</button>`;
     };
-    return `<div class="a-oc is-${h}"><span class="a-oc-t" dir="auto">${aIco(h === 'hit' ? 'check' : h === 'miss' ? 'x' : 'minus')}${esc(t)}</span><span class="a-oc-b">${btn(true, 'Reached')}${btn(false, 'Not reached')}</span></div>`;
+    const ev = i === cci ? goalEvidenceC(D, p.cycles[i], k, h) : '';
+    return `<div class="a-oc is-${h}"><span class="a-oc-t" dir="auto">${aIco(h === 'hit' ? 'check' : h === 'miss' ? 'x' : 'minus')}${esc(t)}</span>${ev}<span class="a-oc-b">${btn(true, 'Reached')}${btn(false, 'Not reached')}</span></div>`;
   }).join('')}</div>`;
   const hitsOf = i => { const r = rows[i]; return r && Array.isArray(r.hit) ? r.hit : []; };
   const cur = list[0], curHits = hitsOf(cur.i), s = sayOf(cur.w, curHits);
@@ -8540,6 +8552,49 @@ function outcomesCardC(D) {
     ${earlier}
     <p class="a-foot">Their app counts these on the cycle's card ("3 of 4 reached"). A tick never changes the programme. Tap a picked button again to take it back.</p>
   </section>`;
+}
+// A current-cycle goal's evidence, under its words, when the programme carries `message.outcome_goals[k]` (SCHEMA.md). The numbers are
+// assets/js/goals-core.js's, the copy the athlete's Your plan reads (never retyped here). "Suggested · Reached" only when the goal's
+// criterion is met by the evidence in full; anything else that is not judged reads "Needs your review" (Amir, 2026-12-14: never a
+// suggested Not reached). A suggestion saves nothing and never changes XP; only Reached / Not reached do. No entry: nothing here.
+function goalEvidenceC(D, c, k, h) {
+  const GC = window.GoalsCore, g = GC ? GC.goalOf(c, k) : null;
+  if (!g) return '';
+  const days = (D.program && D.program.workouts && D.program.workouts.days) || [];
+  const nameOf = id => { for (const d of days) for (const b of (d.blocks || [])) for (const ex of (b.exercises || [])) {
+    if (ex && ex.exId === id) return ex.name || id;
+    for (const it of ((ex && ex.items) || [])) if (it && it.exId === id) return it.name || id; } return id; };
+  const rows = (D.history || []).map(x => ({ date: String(x.completed_on || '').slice(0, 10), day: x.day, entries: Array.isArray(x.log) ? x.log : [] }));
+  let e = null;
+  try { e = GC.evidence(g, { cycle: c, planIds: days.filter(d => !dayIsOptionalC(d)).map(d => String(d.id)), rows, nameOf }); } catch (_) { e = null; }
+  if (!e) return '';
+  const W = x => x ? `${String(Math.round(x.w * 2) / 2).replace(/\.0$/, '')} ${x.u === 'kg' ? 'kg' : x.u === 'lb' ? 'lb' : 'plates'}` : '';
+  const setTxt = x => `${W(x)}${x.n ? ' × ' + x.n : ''}${x.r ? ' at effort ' + x.r : ''}`;
+  let body = '';
+  if (e.why === 'nodates') body = 'The cycle has no dates, so nothing can be counted.';
+  else if (e.why === 'before') body = 'The cycle has not started.';
+  else if (e.type === 'plan') {
+    body = `<span>${e.full} of ${e.total} weeks with every plan day (${e.need} a week). A day done twice counts once.</span>`
+      + `<span class="a-oc-wks">${e.weeks.map(w => `<span class="a-oc-wk is-${w.state}">W${w.n} ${w.state === 'future' ? '·' : w.done + ' / ' + w.need}${w.state === 'now' ? ' so far' : ''}</span>`).join('')}</span>`;
+  } else if (e.type === 'lift') {
+    body = e.lifts.map(x => {
+      const nm = `<b>${esc(nameOf(x.exId))}</b>`;
+      const say = x.status === 'none' ? 'nothing logged with this exercise id yet'
+        : x.status === 'start' ? `start ${setTxt(x.base)} (week ${x.base.week}); nothing to compare from week ${e.from} yet`
+        : x.status === 'unclear' ? `start ${setTxt(x.base)}; later sets are not comparable (another unit, fewer reps, or higher or unlogged effort)`
+        : `${W(x.base)} → ${W(x.best)} · start ${setTxt(x.base)}, best ${setTxt(x.best)} (week ${x.best.week})${x.status === 'up' && !x.effortKnown ? ' · effort not logged' : ''}`;
+      const un = x.unlinked ? ` · ${x.unlinked} session${x.unlinked === 1 ? '' : 's'} logged under the name with no exercise id: check by hand` : '';
+      return `<span class="a-oc-lift">${nm} ${esc(say)}${esc(un)}</span>`;
+    }).join('');
+    const all = e.lifts.filter(x => x.sets && x.sets.length);
+    if (all.length) body += `<details><summary>View sets</summary>${all.map(x => `<div><b>${esc(nameOf(x.exId))}</b> ${x.sets.map(s => esc(`W${s.week} ${s.date}: ${s.w != null ? setTxt(s) : (s.text || 'no weight')}`)).join(' · ')}</div>`).join('')}</details>`;
+  } else if (e.type === 'coach') {
+    body = (e.lifts || []).map(x => `<span class="a-oc-lift"><b>${esc(nameOf(x.exId))}</b> ${x.last ? esc('last logged set ' + setTxt(x.last) + ' (week ' + x.last.week + ')') : 'nothing logged with this exercise id yet'}</span>`).join('')
+      || '<span>The log does not measure this one.</span>';
+  }
+  const sug = h !== 'open' ? '' : e.suggest === 'reached' ? '<span class="a-oc-sug">Suggested · Reached</span>'
+    : `<span class="a-oc-sug is-review">${e.type === 'coach' ? 'Your judgement needed' : 'Needs your review'}</span>`;
+  return `<div class="a-oc-ev">${body}</div>${sug}`;
 }
 // hit: true = reached, false = not reached, null = take the tick back. The server checks the cycle and the outcome exist and keeps the programme's words.
 async function setOutcomeHitC(id, ci, idx, hit, el) {

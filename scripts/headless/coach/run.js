@@ -9109,6 +9109,70 @@ S['outcome-ticks'] = async (b) => {
   return r;
 };
 
+S['outcome-goals'] = async (b) => {
+  const r = { id: 'outcome-goals', title: 'Outcomes with evidence (2026-12-14, goals-core.js): a plan goal\'s weeks and "Suggested · Reached" only when every week is full; a two-lift goal suggests nothing while one lift is short or a set has no exercise id; a coach goal asks for judgement; Reached and undo still save only on a tap; a changed key drops the old tick (stage165)', checks: [] };
+  const TODAY = '2026-12-10';
+  const { page, log } = await L.openCoach(b, { fixedTime: TODAY + 'T10:00:00Z' });
+  const setup = full => page.evaluate(full => {
+    const D = window.__DB, p = D.programs.find(x => x.athlete_id === 'ava_test');
+    const ex = (name, exId) => ({ type: 'standard', name, exId, rx: { sets: 3, reps: 6, rpe: 7 } });
+    p.data.workouts = { days: [{ id: 1, focusTag: 'A', blocks: [{ title: 'Primary', exercises: [ex('Trap Bar Deadlift', 'trap-bar-deadlift'), ex('Goblet Squat', 'goblet-squat')] }] },
+      { id: 2, focusTag: 'B', blocks: [{ title: 'Primary', exercises: [ex('Bulgarian Split Squat', 'dumbbell-bulgarian-split-squat')] }] },
+      { id: 9, focusTag: 'Easy', optional: true, blocks: [] }] };
+    p.data.currentCycleIndex = 0;
+    p.data.cycles = [{ num: 1, name: 'Goals (fixture)', startDate: '2026-11-02', endDate: '2026-12-06', message: { paragraphs: ['Made up.'],
+      outcomes: ['Both plan days every week', 'Add weight from week 2', 'A split squat Amir signs off', 'A plain line'],
+      outcome_goals: [{ type: 'plan', key: 'plan-days' }, { type: 'lift', key: 'w2', exIds: ['trap-bar-deadlift', 'goblet-squat'], from: 2, base: 1 },
+        { type: 'coach', key: 'bss', exIds: ['dumbbell-bulgarian-split-squat'] }, null] } }];
+    const S = (w, n, r) => ({ w: String(w), n, r: String(r), d: true });
+    const day = d => { const t = new Date(Date.UTC(2026, 10, 2 + d)); return t.toISOString().slice(0, 10); };
+    D.session_history = D.session_history.filter(x => x.athlete_id !== 'ava_test');
+    const add = (d, dayId, log) => D.session_history.push({ athlete_id: 'ava_test', athlete_name: 'Ava Example', day: dayId, completed_on: day(d), status: 'Complete',
+      session_rpe: 7, duration_min: 45, readiness: 4, day_note: null, focus: null, summary: null, updated_at: day(d) + 'T12:00:00Z', coach_status: 'read', log });
+    for (let w = 0; w < 5; w++) {
+      if (full || w < 4) add(w * 7, 1, w === 0 ? [{ ex: 'Trap Bar Deadlift', exId: 'trap-bar-deadlift', sets: [S(80, 6, 7)] }, { ex: 'Goblet Squat', exId: 'goblet-squat', sets: [S(16, 6, 7)] }]
+        : w === 3 ? [{ ex: 'Trap Bar Deadlift', exId: 'trap-bar-deadlift', sets: [S(90, 6, 7)] }, { ex: 'Goblet Squat', exId: 'goblet-squat', sets: [S(full ? 20 : 16, 6, 7)] }] : []);
+      add(w * 7 + 2, 2, w === 4 ? [{ ex: 'Bulgarian Split Squat', exId: 'dumbbell-bulgarian-split-squat', sets: [S(12, 8, 8)] }] : []);
+      add(w * 7 + 2, 2, []);   // the same day twice: one plan day
+    }
+    if (!full) add(30, 9, []);   // an optional day never fills a week
+    D.outcome_hits = [];
+  }, full);
+  const read = () => page.evaluate(() => {
+    const c = document.querySelector('section.a-ocs'); if (!c) return null;
+    const txt = e => (e ? e.innerText.replace(/\s+/g, ' ').trim() : '');
+    return [...c.querySelectorAll(':scope > .a-oc-list > .a-oc')].map(x => ({ ev: txt(x.querySelector('.a-oc-ev')), sug: txt(x.querySelector('.a-oc-sug')),
+      weeks: [...x.querySelectorAll('.a-oc-wk')].map(w => w.className.replace(/.*is-/, '')), pressed: [...x.querySelectorAll('button')].map(bt => bt.getAttribute('aria-pressed')) }));
+  });
+  const open = async () => { await page.evaluate(() => hardRefresh()); await L.settle(page, 900); await L.go(page, 'a/ava_test/work'); await L.settle(page, 700); };
+  // 1. week 5 missed, the goblet squat not heavier
+  await setup(false); await open();
+  let a = await read();
+  check(r, 'four rows; the plan row shows W1..W5 with W5 short (the optional day and a repeated day change nothing)', !!a && a.length === 4 && a[0].weeks.join() === 'full,full,full,full,short', a && a[0]);
+  check(r, 'a short week: "Needs your review", never a suggested Not reached', !!a && a[0].sug === 'Needs your review' && !/Not reached/.test(a[0].sug), a && a[0]);
+  check(r, 'two lifts, one heavier (80 → 90), the goblet squat held: no suggestion on one lift', !!a && /80 kg → 90 kg/.test(a[1].ev) && /16 kg → 16 kg/.test(a[1].ev) && a[1].sug === 'Needs your review', a && a[1]);
+  check(r, 'the coach goal shows the last logged set and asks for judgement', !!a && /last logged set 12 kg × 8 at effort 8/.test(a[2].ev) && a[2].sug === 'Your judgement needed', a && a[2]);
+  check(r, 'the plain line has no evidence and no suggestion', !!a && a[3].ev === '' && a[3].sug === '', a && a[3]);
+  check(r, 'nothing is pressed: a suggestion saves nothing', !!a && a.every(x => x.pressed.join() === 'false,false') && !(await L.calls(page)).some(c => c.name === 'coach_outcome_hit'));
+  // 2. every week full and both lifts heavier
+  await setup(true); await open();
+  a = await read();
+  check(r, 'every week full: "Suggested · Reached"; both lifts heavier: "Suggested · Reached"', !!a && a[0].sug === 'Suggested · Reached' && a[1].sug === 'Suggested · Reached', a && a.map(x => x.sug));
+  const tap = (row, which) => page.evaluate(([row, which]) => document.querySelectorAll('section.a-ocs > .a-oc-list > .a-oc')[row].querySelectorAll('button')[which].click(), [row, which]);
+  await tap(0, 0); await L.settle(page, 400); a = await read();
+  const hit = await page.evaluate(() => window.__DB.outcome_hits.find(h => h.idx === 0));
+  check(r, 'Reached saves on the tap, with the words and the key (stage165), and the suggestion line goes', !!hit && hit.hit === true && hit.outcome === 'Both plan days every week\ngoal:plan-days' && a[0].pressed.join() === 'true,false' && a[0].sug === '', { hit, a: a && a[0] });
+  await tap(0, 0); await L.settle(page, 400); a = await read();
+  check(r, 'a second tap undoes it; the suggestion is back', a[0].pressed.join() === 'false,false' && a[0].sug === 'Suggested · Reached' && !(await page.evaluate(() => window.__DB.outcome_hits.some(h => h.idx === 0))), a && a[0]);
+  await tap(0, 0); await L.settle(page, 400);
+  await page.evaluate(() => { window.__DB.programs.find(x => x.athlete_id === 'ava_test').data.cycles[0].message.outcome_goals[0].key = 'plan-days-v2'; });
+  await open(); a = await read();
+  check(r, 'the criterion changes (a new key, the same words): the old tick no longer counts', a[0].pressed.join() === 'false,false', a && a[0]);
+  check(r, 'no page errors', !log.errors.length, log.errors);
+  await page.context().close();
+  return r;
+};
+
 // ── Look A, part 3: the cycle calendar on The work (coach.html cycleCardC): weeks as rows, sessions and court as cells, the back-to-back bracket, the tallies, the plain lines ──
 S['look-a-cycle-calendar'] = async (b) => {
   const r = { id: 'look-a-cycle-calendar', title: 'Look A cycle calendar: one row per week, D-number + minutes cells, bolt on a big day, a half cell, a hard court cell, the back-to-back bracket, the tallies, the gap and back-to-back lines; undated cycle keeps the old panels; the grid scrolls inside its box at 390', checks: [] };

@@ -452,6 +452,12 @@
   }
   function intakeFriend(i) { var p = i.payload || {}; return (i.name && String(i.name).trim()) || [p['First Name'], p['Last Name']].filter(Boolean).join(' ').trim() || null; }
   function errCode(msg, code) { var e = new Error(msg); e.code = code; return e; }
+  // stage165's outcome_sig(): the words alone, or the words, a line break and "goal:" + the key of message.outcome_goals[k].
+  function outcomeSigS(c, k, words) {
+    var g = c && c.message && Array.isArray(c.message.outcome_goals) ? c.message.outcome_goals[k] : null;
+    var key = g && typeof g.key === 'string' ? g.key.replace(/^\s+|\s+$/g, '') : '';
+    return key ? words + '\ngoal:' + key : words;
+  }
   // stage153's outcomes_of(), the one reader both sides use (see coach_outcomes below).
   function outcomesOfS(id) {
     var pr = tbl('programs').find(function (x) { return x.athlete_id === id; });
@@ -462,7 +468,7 @@
       if (ci > cci || !w.length) return;
       var at = null, hit = w.map(function (t, k) {
         var h = tbl('outcome_hits').find(function (r) { return r.athlete_id === id && r.cycle_index === ci && r.idx === k; });
-        if (!h || h.outcome !== String(t == null ? '' : t).trim()) return null;
+        if (!h || h.outcome !== outcomeSigS(c, k, String(t == null ? '' : t).trim())) return null;
         if (!at || h.at > at) at = h.at;
         return h.hit;
       });
@@ -489,7 +495,7 @@
       var rows = tbl('outcome_hits'), i = rows.findIndex(function (r) { return r.athlete_id === p.p_athlete_id && r.cycle_index === p.p_cycle_index && r.idx === p.p_idx; });
       if (p.p_hit == null) { if (i >= 0) rows.splice(i, 1); }
       else {
-        var row = { athlete_id: p.p_athlete_id, cycle_index: p.p_cycle_index, idx: p.p_idx, outcome: w.trim().slice(0, 600), hit: !!p.p_hit, at: new Date().toISOString() };
+        var row = { athlete_id: p.p_athlete_id, cycle_index: p.p_cycle_index, idx: p.p_idx, outcome: outcomeSigS(c, p.p_idx, w.trim()).slice(0, 600), hit: !!p.p_hit, at: new Date().toISOString() };
         if (i >= 0) rows[i] = row; else rows.push(row);
       }
       return outcomesOfS(p.p_athlete_id);

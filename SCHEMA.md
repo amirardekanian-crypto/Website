@@ -397,6 +397,7 @@ back-off. `/program-design` decides which weeks get a note and the dose, `/progr
 |-------|------|-------------|
 | `paragraphs` | string[] | Amir's note on Progress's Now card: the first sentence of `paragraphs[0]` is shown on the card (so it should stand alone), the rest is behind the "Why this cycle matters" row |
 | `outcomes` | string[] | The "Expected outcomes" row on the Now card, a dotted list ("6 things to hit") . Whether each was reached is NOT stored here: Amir judges it in coach.html and it lives in `public.outcome_hits`, keyed by the cycle's place and the outcome's place in this list, with its words (stage153, 2026-12-08). Change an outcome's words and its old tick stops counting; the athlete reads the answer with `get_my_outcomes()` |
+| `outcome_goals` | (null \| object)[] | Optional (2026-12-14, docs/progress-goals-brief.md): beside `outcomes`, the same length and order, language-neutral (no `_fa` twin). `null` keeps that goal a plain line Amir judges. An object says which evidence the app and coach.html show for it (`assets/js/goals-core.js`, the one copy): **`type`** `plan` (every plan day, every week; optional days never count, a day done twice is one) · `lift` (more weight on each of **`exIds`**, 1 to 4 of this programme's cards, at the same or more reps, no higher effort, the same unit; **`base`** the week the starting result may come from, **`from`** the week the comparison opens, both 1 to the cycle's weeks, default 1, base ≤ from) · `coach` (Amir judges it; optional `exIds` show the last logged set). **`key`** (lowercase letters, digits, hyphens; unique in the cycle) names the success criterion: the verdict is kept for the words AND the key (stage165), so a changed criterion gets a NEW key even when the words stay. **`note`** (optional) is a tag carried by exactly one `notes.cards[]` card: the goal's *Amir's note* row opens it. Only a logged entry's own `exId` is evidence; a name-only entry is never matched. Nothing measured here decides a verdict: coach.html may suggest Reached, never Not reached. `scripts/check_program.py` checks it (check_outcome_goals()). |
 
 #### `teaser` (only rendered on the next cycle)
 
@@ -1169,7 +1170,7 @@ needed — the past card reuses the same fields every cycle card uses.
 ### `notes` — Coaching Notes
 
 Each card is `{ icon, title, body }`, plus an optional **`tags`** array (2026-09-26) that the app
-never shows as words: the obligation keys the card carries (`pain-ladder`, `film`, `weigh-in`,
+never shows as words: (since 2026-12-14 also a cycle goal's `note` tag, `message.outcome_goals[k].note`, which must be on exactly one card) the obligation keys the card carries (`pain-ladder`, `film`, `weigh-in`,
 `low-readiness`, …), so `scripts/check_program.py` can confirm every note the spec's `obligations:`
 list requires is really there. coach.html doesn't edit notes cards, so the tags stay put.
 **Two tags the app reads** (2026-12-07, trust fix 3): a card tagged `pain-ladder` or `modification-menu`

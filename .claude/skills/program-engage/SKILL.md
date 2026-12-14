@@ -75,6 +75,19 @@ checklist "By the end of this cycle"; Amir ticks each in coach.html when the cyc
 and nothing shows a status before he does. A 4th or 5th only when one of the three would leave out something the
 athlete was promised: those sit behind "N more goals", so put them last.
 
+**Choosing the outcomes (2026-12-14): one table, one step, never silent.** Before writing any, show Amir ONE table of
+about five or six candidates (fewer when fewer are worth it), strongest first. Columns: a short athlete-facing title
+(about 40 characters) · what counts as success · why, for this athlete · what evidence the app can show (type, plus the
+exIds or weeks; read design's `goal evidence:` line) · what still needs his judgement · optionally an existing or planned
+coaching note to link. He picks, edits, combines or replaces in one reply, never a round per candidate, and nothing is
+finalised until he has. Three stay the primary outcomes in priority order; a 4th or 5th only when he asks. Then write the
+approved ones in English and casual تو Farsi (`outcomes_fa`, COM-1, COM-18) plus `outcome_goals`, the same length and
+order and language-neutral: each entry `null` (Amir judges the plain line) or `{ type: "plan" | "lift" | "coach", key,
+exIds?, from?, base?, note? }` (SCHEMA.md → `outcome_goals` is the shape: a lift names 1 to 4 of THIS programme's exIds,
+`base` ≤ `from`; `key` is lowercase-hyphen, unique in the cycle, and a changed success criterion gets a NEW key even
+when the words stay). A plan goal is every plan day, every week: never a session count or a place. Choosing a goal now
+is not judging it: the verdict is Amir's tick at the cycle's end, and nothing here writes one.
+
 ## PART 2 — NEXT CYCLE TEASER
 3–4 lines that make them want to earn it; reveal no specific exercises or structure.
 End with a single punchy hook on its own line (it auto-italicises). Omit entirely if
@@ -91,6 +104,10 @@ Then notes that could **only** have been written for THIS athlete in THIS cycle,
 the **full athlete picture** (the brief — data, loads, readiness, injuries + the check-in
 chat; this block's session types + technique priorities; every autoregulation / lifestyle /
 nutrition decision design made).
+
+**Goal notes.** When the notes are ready, link at most one genuinely useful note to a goal: add a tag (e.g. `goal-tennis`)
+to that card's `tags` and put it in the goal's `note`; exactly one card carries a tag, and none is fine. Home already shows
+the weekly instructions, so the link never repeats them.
 
 **Count is a byproduct, not a target.** Write every mandatory note that applies (below) plus
 whatever else is genuinely load-bearing this cycle — commonly that lands around 5–8, but

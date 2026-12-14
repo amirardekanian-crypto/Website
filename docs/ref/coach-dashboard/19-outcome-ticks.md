@@ -26,3 +26,14 @@ and the demo, draw no card and raise nothing.
 
 Scenario: `outcome-ticks` in `scripts/headless/coach/run.js` (the stub emulates the three calls from `supabase/stage153_outcome_hits.sql`).
 The athlete app's half (the road card's "3 of 4 reached") is redesign stage 4.
+
+**Evidence and a suggestion (2026-12-14, stage165, docs/progress-goals-brief.md).** A current-cycle outcome whose programme carries
+`message.outcome_goals[k]` (SCHEMA.md) shows its evidence under its words (`goalEvidenceC()`, from `assets/js/goals-core.js`, the athlete's
+copy): a plan goal's weeks (*W3 2 / 2*, this week *so far*), each named lift's start, best comparable set and its week (another unit, fewer
+reps or a higher or unlogged effort is not comparable; a session logged under the name with no exercise id is counted and sent to review),
+or a coach goal's last logged set. **Suggested · Reached** only when the evidence meets the goal in full (every week full; every lift
+heavier at a known effort); anything else unjudged reads **Needs your review** (*Your judgement needed* for a coach goal). Never a suggested
+Not reached (Amir, 2026-12-14). A suggestion saves nothing and never changes XP; Reached, Not reached and undo work as before. Since
+stage165 a tick is kept for the words AND the goal's `key` (`outcome_sig()`), so a changed criterion with the same words starts unjudged; an
+unkeyed outcome (every programme before) keeps its tick exactly as before. Scenario: `outcome-goals`; the stage rehearses in PGlite
+(`scripts/career/rehearse_outcome_keys.mjs`).

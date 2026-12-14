@@ -221,6 +221,8 @@ floor."*), and the pill is never something the entry already says, and a Because
 
 Edit the programme JSON using precise string matches, block by block — never rewrite the whole thing. Then write it yourself, path by path (Step 0b: one `jsonb_set` per path you changed, never a whole-object `update`), and list every path you wrote in the report, so it can be read against what Amir asked for (PRC-2).
 
+**Outcomes carry goals** (2026-12-14). Editing, reordering or removing an outcome keeps `message.outcome_goals` (and `outcomes_fa`) the same order and length as `outcomes`. A changed success criterion gets a NEW `key` (the server drops the old verdict, stage165) even when the words stay; an exercise removed or swapped that a goal's `exIds` names is updated in the goal too, and a goal's `note` tag stays on exactly one card. Then re-run `python scripts/check_program.py data/<id>.json`.
+
 After editing, re-tally the set counts to confirm the numbers match what was agreed.
 
 ## Step 4 — Confirm

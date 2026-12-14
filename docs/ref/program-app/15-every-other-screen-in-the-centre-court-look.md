@@ -60,7 +60,14 @@ signature for his voice). The plan and its order are in the audit artifact *Quie
     last) with *ended 21 Jan* and a full bar, and the Share icon in the picture's corner when there is something to share. With no dates, only its
     length when the plan says one. Then **By the end of this cycle**: the first three of `message.outcomes`, one a row. A circle is ticked (strength
     fill) only when Amir marked it reached, muted with no words when he marked it not reached, and empty while unjudged: no *Not yet* (a screen reader
-    hears *Reached* / *Not reached*). More than three: **N more goals** opens the rest in place (*Show fewer*; the choice holds for the visit). Then
+    hears *Reached* / *Not reached*). More than three: **N more goals** opens the rest in place (*Show fewer*; the choice holds for the visit).
+    **A goal with evidence** (2026-12-14, docs/progress-goals-brief.md; `ypGoalHTML()`): when the current cycle's `message.outcome_goals[k]`
+    (SCHEMA.md) is set, its row has no circle and shows what `assets/js/goals-core.js` measures, the copy coach.html reads too: a **plan** goal its
+    week segments (done with a tick, this week tinted, to come grey; a past short week plain, never red) and *N of M this week* or *N of 5 weeks*; a
+    **lift** goal each named exercise's starting weight (*Starting weights*, or *Not logged yet*) and, once there is a comparable set, *60 → 65 kg*
+    *+5 kg* with **See sets**; a **coach** goal *Amir will review this one*. Only a logged set's own exId counts. Amir's tick alone shows
+    **Confirmed by Amir**. A goal's `note` (a card's tag) is one *Amir's note* row under it that opens the Coach note sheet (`openCoachCard()`); a tag
+    on no card or on two draws no row. Without the field, or without the helper, the row is the plain line above. `scripts/headless/cycle-goals.js`. Then
     **Builds**: the cycle's top qualities as chips with their marks (`QUAL_ICON`), from the Quality Map's own rule run over every plan day at once
     (`qualityMix()` on the days' blocks together: the same 70% tagging gate and cut), each opening its quality's page; no row when under the gate.
     The roadmap's `focuses` (*What it trains*) are no longer shown on Your plan.

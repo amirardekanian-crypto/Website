@@ -267,6 +267,9 @@ count and what landed on the cards differ, which is how a dropped or invented on
   `notes.cards` from PART 3, each card's `TAGS:` as `"tags": ["film"]` (pipeline-only, the app
   never shows it; SCHEMA → notes). The full check fails any obligation on the spec's list that
   no card (or week note) carries.
+  `message.outcome_goals` (engage's, language-neutral) comes through in that same `message`, whole; a goal note's tag
+  rides on its card's `tags`. Step 3's `--stage final` run checks it (check_outcome_goals(): same length and order as
+  `outcomes`, types, unique keys, every exId on a card of this programme (NAM-9), weeks, each note tag on exactly one card).
 - **Coach's Notes** into that exercise's `note` field (any type) — the app renders it as the clay
   "Coach's Note" (per SCHEMA "Exercise coach's note"). The text comes from /program-engage (which
   wrote it from design's `note_flag`), not from design directly. Copy verbatim, plain text — never

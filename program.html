@@ -201,13 +201,14 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=143"></script>
+<script src="/assets/js/i18n.js?v=21" data-fa="/assets/js/i18n-fa.js?v=144"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
 <!-- The habit engine (2026-10-19): the roster, the log, the verdict, the day streak and the backfill window, generated
      from habits.html by scripts/build_habits_core.js while AA Proof is being retired into this app. -->
 <script defer src="/assets/js/habits-core.js?v=6"></script>
+<script defer src="/assets/js/goals-core.js?v=1"></script>
 <!-- The emblem cabinet's art (2026-10-25, Amir: direction A of the Emblem Cabinet): every achievement, mark tier and level medal is drawn in
      code (window.AAEmblem), no pictures. `defer`, like the habit engine, so boot() can get here first: every caller asks for it only when it
      draws (cabEmblem()) and the page repaints itself once it has loaded (emblemsReady()). -->
@@ -8399,6 +8400,43 @@
   .yp-g.is-hit .yp-gi { background: var(--k-str-f); box-shadow: none; }
   .yp-g.is-miss .yp-gi { background: var(--sand); box-shadow: none; }
   .yp-g.is-miss .yp-gt { color: var(--grey); }
+  /* A goal with evidence (2026-12-14, ypGoalHTML()): its words and a quiet count on one row, then the weeks, the lifts or a review line,
+     Amir's confirmation, and his note as one row. No left tick: the weeks and numbers are the progress; only Amir confirms. */
+  .yp-goals:has(.is-rich), .yp-gl:has(.is-rich), .yp-g.is-rich { grid-template-columns: minmax(0, 1fr); }
+  .yp-g.is-rich { display: grid; gap: 10px; padding-block-start: 12px; border-block-start: 1px solid var(--hair); }
+  .yp-gl > .yp-g.is-rich:first-child { padding-block-start: 0; border-block-start: 0; }
+  .yp-grow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .yp-gside { flex: none; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--k-str-t); }
+  .yp-wks { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+  .yp-wk { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 36px; border-radius: 10px; background: var(--sand); color: var(--grey); font: 600 var(--fs-small)/1 'Barlow', sans-serif; }
+  .yp-wk svg { flex: none; width: 12px; height: 12px; }
+  .yp-wk.is-full { background: var(--k-str-f); color: var(--on-accent); }
+  .yp-wk.is-now { background: var(--k-str-tint); color: var(--k-str-t); }
+  .yp-wk.is-short { background: none; box-shadow: inset 0 0 0 1px var(--hair); }
+  .yp-lifts { display: grid; gap: 8px; }
+  .yp-lr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 12px; font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  .yp-ln { min-width: 0; overflow-wrap: anywhere; }
+  /* The name on its own line where the numbers need the room (Codex, 2026-12-14: at 320 px a long name broke into three lines beside them). */
+  @media (max-width: 359px) { .yp-lr { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; } .yp-lr .yp-ln { grid-column: 1 / -1; } }
+  html.is-fa .yp-lr { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+  html.is-fa .yp-lr .yp-ln { grid-column: 1 / -1; }
+  .yp-lv { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .yp-lv.is-none { grid-column: span 2; font-weight: 500; color: var(--grey); }
+  .yp-lg { color: var(--k-str-t); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .yp-sets summary { min-height: 44px; display: flex; align-items: center; color: var(--k-str-t); font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; cursor: pointer; list-style: none; }
+  .yp-sets summary::-webkit-details-marker { display: none; }
+  .yp-sl { display: grid; gap: 2px; margin-block-end: 8px; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
+  .yp-sl b { font-weight: 600; color: var(--ink); }
+  .yp-s > span + span::before { content: ' · '; }
+  .yp-gs { font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .yp-ok { display: inline-flex; align-items: center; gap: 6px; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--k-str-t); }
+  .yp-ok svg { width: 14px; height: 14px; }
+  .yp-gn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 12px; border: 0; border-radius: 16px; background: var(--k-str-tint); color: var(--ink); text-align: start; cursor: pointer; }
+  .yp-gn .yp-av { width: 36px; height: 36px; }
+  .yp-gnw { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .yp-gnw small { font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--k-str-t); }
+  .yp-gnw b { font: 600 var(--fs-body)/1.25 'Barlow', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
+  .yp-gn:focus-visible, .yp-sets summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .yp-more { justify-self: start; min-height: 44px; margin-block: -12px -8px; padding: 0; border: 0; background: none; color: var(--k-str-t); font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; cursor: pointer; }
   .yp-builds { display: flex; align-items: center; flex-wrap: wrap; gap: 0 6px; margin-block: -6px; }
   .yp-builds:empty { display: none; }
@@ -12726,7 +12764,8 @@ function planNowHTML(c, i, o) {
   const wk = big || tiles ? `<div class="yp-wk">${big ? `<div class="yp-wrow"><span class="yp-wl">${big}</span>${side.length ? `<span class="yp-left">${side.map(x => `<span>${esc(x)}</span>`).join('')}</span>` : ''}</div>` : ''}${tiles || roadBar(c, on)}</div>` : '';
   const outs = roadList(c.message && c.message.outcomes), hits = roadHitsOf(c, i), more = outs.length - 3;
   const goals = outs.length ? `<h3 class="yp-gh">By the end of this cycle</h3><ul class="yp-gl" role="list">${outs.map((t, k) => {
-    const h = hits[k];
+    const h = hits[k], rich = ypGoalHTML(c, i, k, t, h);
+    if (rich) return `<li class="yp-g is-rich${h === true ? ' is-hit' : h === false ? ' is-miss' : ''}"${k >= 3 && !_ypGoalsOpen ? ' hidden' : ''}>${rich}</li>`;
     return `<li class="yp-g${h === true ? ' is-hit' : h === false ? ' is-miss' : ''}"${k >= 3 && !_ypGoalsOpen ? ' hidden' : ''}><span class="yp-gi" aria-hidden="true">${h === true ? YP_IC.tick : ''}</span>`
       + `<span class="yp-gt">${esc(t)}</span>${h === true ? '<span class="sr-only">Reached</span>' : h === false ? '<span class="sr-only">Not reached</span>' : ''}</li>`;
   }).join('')}</ul>${more > 0 ? `<button type="button" class="yp-more" aria-expanded="${_ypGoalsOpen}" onclick="togglePlanGoals(this)">${_ypGoalsOpen ? 'Show fewer' : more === 1 ? '1 more goal' : more + ' more goals'}</button>` : ''}` : '';
@@ -12736,6 +12775,68 @@ function planNowHTML(c, i, o) {
     + (o.share ? `<span class="sh-corner">${shareIcBtn('openShareCycle()', o.last ? 'Share the whole road' : 'Share your cycle')}</span>` : '')
     + `<div class="yp-ht"><span class="yp-nchip">${esc(chip)}</span><h2 class="yp-hn" translate="no"><bdi>${esc(name)}</bdi></h2>${c.tagline ? `<span class="yp-hl" translate="no">${esc(c.tagline)}</span>` : ''}</div></div>`
     + wk + `<div class="yp-goals"${goals || builds ? '' : ' hidden'}>${goals}<div class="yp-builds" id="yp-builds">${builds}</div></div></section>`;
+}
+// ── CYCLE GOALS WITH EVIDENCE (2026-12-14, docs/progress-goals-brief.md §4) ──
+// A goal whose cycle carries `message.outcome_goals[k]` (SCHEMA.md) shows what the app can measure for it under its words: the weeks of a
+// plan goal, the starting and best comparable set of each named lift, or "Amir will review" for a goal he judges. The evidence is
+// assets/js/goals-core.js's, the copy coach.html reads too. It is progress, never a verdict: only Amir's tick (roadHitsOf()) says
+// Confirmed by Amir. A goal with no entry, or a phone where the helper did not load, is the plain checklist line as before.
+// A goal's note (`note`, a card's tag, GoalsCore.noteIndex()) is one row that opens the Coach note sheet (openCoachCard()).
+function ypGoalRows(c) {
+  const from = String((c && c.startDate) || '').slice(0, 10), to = String((c && c.endDate) || '').slice(0, 10);
+  const rows = (HIST || []).filter(x => x.date >= from && x.date <= to);
+  // A finish stamp not yet on the server counts on the date it was stamped, as cycleProgress() counts it.
+  planDayIds().forEach(id => {
+    if (!completedHere(localStorage.getItem(ATHLETE_ID + '_completed_d' + id))) return;
+    const on = sessionDateFor(id);
+    if (on >= from && on <= to && !rows.some(r => r.date === on && String(r.day) === id)) rows.push({ date: on, day: id, entries: [] });
+  });
+  return rows;
+}
+function ypExName(id) {
+  for (const d of ((DATA && DATA.workouts && DATA.workouts.days) || []))
+    for (const b of (d.blocks || [])) for (const ex of (b.exercises || [])) {
+      if (ex && ex.exId === id) return ex.name || id;
+      for (const it of ((ex && ex.items) || [])) if (it && it.exId === id) return it.name || id;
+    }
+  return id;
+}
+function ypNum(v) { return String(Math.round(v * 2) / 2).replace(/\.0$/, ''); }   // to half a unit, as winText() says a weight
+function ypW(x) { return x ? `${ypNum(x.w)} ${unitWord(x.u, x.w)}` : ''; }
+function ypGoalHTML(c, i, k, words, hit) {
+  const GC = window.GoalsCore, cci = Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0;
+  const g = GC && i === cci ? GC.goalOf(c, k) : null;
+  if (!g) return '';
+  let e = null;
+  try { e = GC.evidence(g, { cycle: c, planIds: planDayIds(), rows: ypGoalRows(c), nameOf: ypExName }); } catch (_) { e = null; }
+  if (!e) return '';
+  let side = '', body = '';
+  if (e.type === 'plan' && e.weeks && e.weeks.length) {
+    const now = e.weeks.find(w => w.state === 'now');
+    side = now ? `${now.done} of ${now.need} days this week` : `${e.full} of ${e.total} weeks`;   // not Home's "N of M this week", whose Farsi is its own
+    body = `<div class="yp-wks" role="list">${e.weeks.map(w => `<span role="listitem" class="yp-wk is-${w.state}"><span>W${w.n}</span>${w.state === 'full' ? YP_IC.tick : ''}`
+      + `<span class="sr-only">${w.state === 'full' ? 'Done' : w.state === 'now' ? `${w.done} of ${w.need} so far` : w.state === 'short' ? `${w.done} of ${w.need}` : 'To come'}</span></span>`).join('')}</div>`;
+  } else if (e.type === 'lift' && e.lifts && e.lifts.length) {
+    const moved = e.lifts.some(x => x.status !== 'start' && x.status !== 'none');   // anything to compare yet
+    side = moved ? '' : 'Starting weights';
+    body = `<div class="yp-lifts">${e.lifts.map(x => {
+      const nm = `<span class="yp-ln" translate="no">${esc(ypExName(x.exId))}</span>`;
+      if (!x.base) return `<div class="yp-lr">${nm}<span class="yp-lv is-none">Not logged yet</span></div>`;
+      const val = x.best ? `${ypNum(x.base.w)} → ${ypW(x.best)}` : ypW(x.base);
+      const gain = x.status === 'up' ? `<span class="yp-lg">+${ypW({ w: x.gain, u: x.best.u })}</span>` : '';
+      return `<div class="yp-lr">${nm}<span class="yp-lv">${esc(val)}</span>${gain}</div>`;
+    }).join('')}</div>`;
+    const sets = e.lifts.filter(x => x.sets && x.sets.some(s => s.w != null));
+    if (moved && sets.length) body += `<details class="yp-sets"><summary>See sets</summary>${sets.map(x => `<div class="yp-sl"><b translate="no">${esc(ypExName(x.exId))}</b>`
+      + x.sets.filter(s => s.w != null).map(s => `<span class="yp-s"><span>Week ${s.week}</span><span>${esc(ypW(s))}${s.n ? ' × ' + s.n : ''}</span>${s.r ? `<span>effort ${s.r}</span>` : ''}</span>`).join('') + '</div>').join('')}</details>`;
+  } else if (e.type === 'coach') {
+    body = hit === true ? '' : '<span class="yp-gs">Amir will review this one</span>';
+  }
+  const st = hit === true ? `<span class="yp-ok">${YP_IC.tick}Confirmed by Amir</span>` : hit === false ? '<span class="sr-only">Not reached</span>' : '';
+  const cards = (DATA && DATA.notes && DATA.notes.cards) || [], ni = GC.noteIndex(g, cards);
+  const note = ni >= 0 ? `<button type="button" class="yp-gn" onclick="openCoachCard(${ni})"><span class="yp-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span>`
+    + `<span class="yp-gnw"><small>Amir’s note</small><b dir="auto">${esc(effortWord(cards[ni].title || ''))}</b></span><i class="rd-chev" aria-hidden="true"></i></button>` : '';
+  return `<div class="yp-grow"><span class="yp-gt">${esc(words)}</span>${side ? `<span class="yp-gside">${esc(side)}</span>` : ''}</div>${body}${st}${note}`;
 }
 // "N more goals" opens the rest in place; the choice holds for the visit.
 function togglePlanGoals(btn) {

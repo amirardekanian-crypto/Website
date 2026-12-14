@@ -2,7 +2,7 @@
 """Part B 2f: place engage's words into the built programme, by exId, without touching a prescription.
 
 Why (2026-10-17): this was rewritten by hand in every run, and one version would have put a working card's Because on
-the same exercise's warm-up card. The words file (engage's output) holds: message {paragraphs, outcomes}, teaser
+the same exercise's warm-up card. The words file (engage's output) holds: message {paragraphs, outcomes, outcome_goals (placed as written: the cycle goals' evidence, SCHEMA.md)}, teaser
 {paragraphs}, notes {greeting, cards}, notes_by_exid {exId: text}, why_by_exid {exId: {src, text}}, weeknotes
 {"1": text, ...}, completion {"<day id>": {title, message}}.
 Every text in both languages (COM-1, 2026-11-20; SCHEMA.md → Programme texts in two languages): message / teaser / notes
