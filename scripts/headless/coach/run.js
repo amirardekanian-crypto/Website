@@ -629,6 +629,8 @@ S['no-program-file-button'] = async (b) => {
 const MUST_BE_BACKED_UP = ['exercises', 'exercise_coach', 'qualities', 'coaching_log_versions', 'spine_versions', 'hab_season_results',
   'assess_players', 'assess_notes', 'assess_results', 'buyer_notes', 'erasure_log', 'athlete_status', 'career_awards', 'career_recognition'];
 async function takeBackup(page, tag) {
+  // the download route (a browser with no save picker): the file downloads and the coach confirms it saved (the harness accepts the confirm)
+  await page.evaluate(() => { window.showSaveFilePicker = undefined; });
   await L.go(page, 'athletes');
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), (async () => { await openTools(page); await page.locator('details.tools button', { hasText: 'Backup' }).click(); })()]);
   const fp = path.join(L.OUT, 'backup-' + tag + '.json');
@@ -651,7 +653,8 @@ S['backup-basic'] = async (b) => {
   check(r, 'the testing app\'s players, notes and results (stage50) come back with every row, soft-deleted ones included', assess.every(([, onServer, inFile]) => onServer > 0 && onServer === inFile), assess);
   const pw = ['athlete_identities', 'tps_accounts', 'assess_accounts'].map(t => [t, (file.tables[t] || []).filter(x => x.initial_password).length]);
   check(r, 'no plaintext login passwords in the file', pw.every(([, n]) => n === 0), pw);
-  check(r, 'alert summarises the counts', log.dialogs.some(d => /Backup downloaded/.test(d.message)), log.dialogs.map(d => d.message.split('\n')[0]));
+  check(r, 'alert summarises the counts', log.dialogs.some(d => /Backup saved/.test(d.message)), log.dialogs.map(d => d.message.split('\n')[0]));
+  check(r, 'it asked whether the file is in Downloads before counting it', log.dialogs.some(d => d.type === 'confirm' && /in your Downloads folder/.test(d.message)), log.dialogs.map(d => d.type + ': ' + d.message.split('\n')[0]));
   check(r, 'a complete backup has the plain name and says complete: true inside', /^aa-backup-\d{4}-\d{2}-\d{2}\.json$/.test(name) && file.complete === true && !file.could_not_read, { name, complete: file.complete });
   await page.context().close();
   return r;
@@ -729,6 +732,141 @@ S['backup-paging'] = async (b) => {
   await page.context().close();
   return r;
 };
+// program_versions holds every saved programme, about 78 kB a row live: with 688 rows a 1000-row page passed the signed-in role's statement
+// timeout and every backup came back INCOMPLETE (2026-12-14). The stub makes any page of it bigger than 50 rows time out the same way.
+const PV_TIMEOUT = { kind: 'from', name: 'program_versions', op: 'select', maxRange: 50, code: '57014', message: 'canceling statement due to statement timeout' };
+S['backup-large-pages'] = async (b) => {
+  const r = { id: 'backup-large-pages', title: 'Backup reads program_versions (688 large rows) in small pages; a failed backup never counts as the weekly one', checks: [] };
+  // a) the same table read the old way (one 1000-row page) times out, as it did live
+  let { page, log } = await L.openCoach(b, { seed: { lounge: true, partner: true, bigVersions: 688 } });
+  await page.evaluate(f => { window.__STUB.fail.push(f); }, PV_TIMEOUT);
+  const old = await page.evaluate(async () => { const x = await selectAll('program_versions', '*'); return { error: x.error && x.error.message, rows: x.data && x.data.length }; });
+  check(r, 'the old way (a 1000-row page) times out on 688 large rows, as it did live', /statement timeout/.test(old.error || ''), old);
+  // b) Back up now reads it 20 rows a page: complete, every row once, the plain name, the reminder set
+  const live = await L.db(page);
+  const n0 = await L.nCalls(page);
+  const { file, name, fp } = await takeBackup(page, 'large-pages');
+  const pages = (await L.callsSince(page, n0)).filter(c => c.name === 'program_versions' && c.op === 'select');
+  const sizes = pages.map(c => c.mods.range ? c.mods.range[1] - c.mods.range[0] + 1 : null);
+  const ids = (file.tables.program_versions || []).map(x => x.id);
+  check(r, 'the backup is complete, with the plain name', /^aa-backup-\d{4}-\d{2}-\d{2}\.json$/.test(name) && file.complete === true && !file.could_not_read, { name, complete: file.complete, could_not_read: file.could_not_read });
+  check(r, 'all 688 programme versions are in it, each once, as they are on the server', ids.length === 688 && new Set(ids).size === 688 && live.program_versions.length === 688
+    && JSON.stringify(file.tables.program_versions[0]) === JSON.stringify(live.program_versions.slice().sort((x, y) => x.id - y.id)[0]), { inFile: ids.length, unique: new Set(ids).size, onServer: live.program_versions.length });
+  check(r, 'it asked for 20 rows a page, in id order, and no page over 50', sizes.length >= 35 && sizes.every(n => n === 20) && pages.every(c => (c.mods.order || []).length > 0), { pages: sizes.length, sizes: [...new Set(sizes)] });
+  const listed = await page.evaluate(() => BACKUP_TABLES.slice());
+  const wrong = listed.filter(t => !(t in file.tables) || file.tables[t].length !== (live[t] || []).length);
+  check(r, 'every other table is whole, in the same format (row_counts, complete, the note)', !wrong.length && file.row_counts.program_versions === 688 && typeof file.note === 'string' && file.project, wrong);
+  const ls = await page.evaluate(() => ({ ok: localStorage.getItem('coach_last_backup'), bad: localStorage.getItem('coach_last_backup_incomplete') }));
+  check(r, 'a complete backup sets the last-complete-backup reminder', !!ls.ok, ls);
+  r.file = fp;
+  await page.context().close();
+  // c) a backup that throws part way: no file, the button back, the reminder untouched, the try remembered as not complete
+  ({ page, log } = await L.openCoach(b, { seed: { lounge: true, partner: true } }));
+  await page.evaluate(() => {
+    const real = window.selectAll;
+    window.selectAll = function (t) { if (t === 'career_facts') throw new Error('fixture: the connection dropped'); return real.apply(this, arguments); };
+  });
+  await L.go(page, 'athletes');
+  await openTools(page);
+  let downloads = 0; page.on('download', () => { downloads++; });
+  await page.locator('details.tools button', { hasText: 'Backup' }).click();
+  await page.waitForFunction(() => [...document.querySelectorAll('details.tools button')].some(x => /Backup/.test(x.textContent) && !x.disabled), null, { timeout: 8000 }).catch(() => {});
+  await L.settle(page, 400);
+  const st = await page.evaluate(() => ({ ok: localStorage.getItem('coach_last_backup'), bad: localStorage.getItem('coach_last_backup_incomplete'),
+    btn: [...document.querySelectorAll('details.tools button')].filter(x => /Backup/.test(x.textContent)).map(x => x.textContent.trim() + (x.disabled ? ' [disabled]' : '')) }));
+  check(r, 'a backup that fails part way saves no file', downloads === 0, downloads);
+  check(r, 'it says the backup did not finish and is not a restore point', log.dialogs.some(d => /The backup did not finish/.test(d.message) && /not.*restore point|Nothing was saved as a restore point/.test(d.message)), log.dialogs.map(d => d.message.split('\n')[0]));
+  check(r, 'it never sets the last-complete-backup reminder, and the try is remembered as not complete', !st.ok && !!st.bad, st);
+  check(r, 'the button comes back', st.btn.length > 0 && st.btn.every(x => !/disabled|Backing up/.test(x)), st.btn);
+  await page.context().close();
+  return r;
+};
+// A backup counts only once its file is SAVED (Codex's review, 2026-12-14: a browser blocked a download with no error, and the old code still
+// said "Backup downloaded" and set the weekly reminder). A fake save picker records what is written; the download route asks for a confirm.
+const PICKER = `window.__saved = []; window.__pickerMode = 'ok';
+  window.showSaveFilePicker = async function (o) {
+    window.__pickerAsked = (window.__pickerAsked || 0) + 1;
+    if (window.__pickerMode === 'cancel') throw new DOMException('The user aborted a request.', 'AbortError');
+    const chunks = [];
+    return { createWritable: async () => ({ write: async b => { chunks.push(await (b && b.text ? b.text() : String(b))); },
+                                             close: async () => { window.__saved.push({ name: o.suggestedName, text: chunks.join('') }); } }),
+             getFile: async () => ({ size: new Blob(chunks).size - (window.__pickerMode === 'short' ? 1 : 0) }) };
+  };`;
+const lsOf = page => page.evaluate(() => ({ ok: localStorage.getItem('coach_last_backup'), bad: localStorage.getItem('coach_last_backup_incomplete') }));
+async function clickBackup(page) {
+  await L.go(page, 'athletes');
+  await openTools(page);
+  await page.locator('details.tools button', { hasText: /Backup|Save the backup file/ }).click();
+  await page.waitForFunction(() => [...document.querySelectorAll('details.tools button')].some(x => /Backup|Save the backup file/.test(x.textContent) && !x.disabled), null, { timeout: 15000 }).catch(() => {});
+  await L.settle(page, 400);
+}
+S['backup-save-confirmed'] = async (b) => {
+  const r = { id: 'backup-save-confirmed', title: 'A backup counts only when its file is confirmed saved (save picker, or the download and a confirm)', checks: [] };
+  // a) the save picker: written, read back at the same size, counted
+  let { page, log } = await L.openCoach(b, { seed: { lounge: true, partner: true } });
+  await page.evaluate(PICKER);
+  await clickBackup(page);
+  let saved = await page.evaluate(() => window.__saved.slice());
+  let file = saved[0] && JSON.parse(saved[0].text);
+  let ls = await lsOf(page);
+  check(r, 'the save picker is offered the plain name and gets the whole file, in the same format', saved.length === 1 && /^aa-backup-\d{4}-\d{2}-\d{2}\.json$/.test(saved[0].name)
+    && file && file.complete === true && file.row_counts && file.tables && typeof file.note === 'string', saved.map(x => x.name));
+  check(r, '…and only then does it count as the weekly backup', !!ls.ok, ls);
+  check(r, 'it says the backup was saved, with the privacy reminders', log.dialogs.some(d => /Backup saved/.test(d.message) && /Keep only the last 12 weekly backups/.test(d.message)), log.dialogs.map(d => d.message.split('\n')[0]));
+  await page.context().close();
+  // b) cancelled in the picker: not counted, the button offers the save again, and a second try saves it without reading again
+  ({ page, log } = await L.openCoach(b, { seed: { lounge: true, partner: true } }));
+  await page.evaluate(PICKER);
+  await page.evaluate(() => { window.__pickerMode = 'cancel'; });
+  await clickBackup(page);
+  ls = await lsOf(page);
+  let btns = await page.evaluate(() => [...document.querySelectorAll('button[onclick^="downloadBackup"]')].map(x => x.textContent.trim()));
+  check(r, 'a cancelled save does not count', !ls.ok && !ls.bad, ls);
+  check(r, 'it says the backup was not saved, and the button offers the save again', log.dialogs.some(d => /The backup was not saved/.test(d.message) && /cancelled/.test(d.message)) && btns.some(t => /Save the backup file/.test(t)), { btns, dialogs: log.dialogs.map(d => d.message.split('\n')[0]) });
+  const n0 = await L.nCalls(page);
+  await page.evaluate(() => { window.__pickerMode = 'ok'; });
+  await clickBackup(page);
+  ls = await lsOf(page);
+  const reread = (await L.callsSince(page, n0)).filter(c => c.op === 'select').length;
+  check(r, 'the second try saves the same backup (no second read) and counts', !!ls.ok && (await page.evaluate(() => window.__saved.length)) === 1 && reread === 0, { ls, reread });
+  await page.context().close();
+  // c) a short write (the file on disk is not the backup's size): not counted
+  ({ page, log } = await L.openCoach(b, { seed: { lounge: true, partner: true } }));
+  await page.evaluate(PICKER);
+  await page.evaluate(() => { window.__pickerMode = 'short'; });
+  await clickBackup(page);
+  ls = await lsOf(page);
+  check(r, 'a file that did not get every byte does not count', !ls.ok && log.dialogs.some(d => /The backup was not saved/.test(d.message) && /bytes/.test(d.message)), ls);
+  await page.context().close();
+  // d) a long read (the click no longer fresh): the backup waits for a click on Save the backup file, then the picker
+  ({ page, log } = await L.openCoach(b, { seed: { lounge: true, partner: true } }));
+  await page.evaluate(PICKER);
+  await page.evaluate(() => { Object.defineProperty(navigator, 'userActivation', { configurable: true, get: () => ({ isActive: false, hasBeenActive: true }) }); });
+  await clickBackup(page);
+  const asked0 = await page.evaluate(() => window.__pickerAsked || 0);
+  ls = await lsOf(page);
+  btns = await page.evaluate(() => [...document.querySelectorAll('button[onclick^="downloadBackup"]')].map(x => x.textContent.trim()));
+  check(r, 'after a long read nothing is saved or counted yet, and the button says Save the backup file', asked0 === 0 && !ls.ok && btns.some(t => /Save the backup file/.test(t))
+    && log.dialogs.some(d => /The backup is ready to save/.test(d.message)), { asked0, ls, btns });
+  await clickBackup(page);
+  ls = await lsOf(page);
+  btns = await page.evaluate(() => [...document.querySelectorAll('button[onclick^="downloadBackup"]')].map(x => x.textContent.trim()));
+  check(r, 'the click on Save the backup file saves it and counts it; the buttons read as before', !!ls.ok && (await page.evaluate(() => window.__saved.length)) === 1 && !btns.some(t => /Save the backup file/.test(t)), { ls, btns });
+  await page.context().close();
+  // e) no picker: the download, then the coach says it did NOT arrive (blocked): not counted
+  ({ page, log } = await L.openCoach(b, { seed: { lounge: true, partner: true } }));
+  await page.evaluate(() => { window.showSaveFilePicker = undefined; window.confirm = () => false; });
+  let downloads = 0; page.on('download', () => { downloads++; });
+  await clickBackup(page);
+  ls = await lsOf(page);
+  check(r, 'a download the coach does not confirm (blocked, or nothing appeared) does not count', downloads === 1 && !ls.ok && !ls.bad
+    && log.dialogs.some(d => /The backup was not saved/.test(d.message) && /did not confirm/.test(d.message)), { downloads, ls });
+  check(r, 'no page errors', !log.errors.length, log.errors);
+  await page.context().close();
+  return r;
+};
+
+
 
 S['login-used-mark'] = async (b) => {
   const r = { id: 'login-used-mark', title: 'Logins to send marks a password that has already been used to sign in', checks: [] };
@@ -1112,7 +1250,7 @@ S['danger-panels'] = async (b) => {
   // the backup summary: calm, with the rows per table folded; an INCOMPLETE one in the warning tone, its warning first
   await takeBackup(page, 'dp-complete');
   const bn = page.locator('#failbar .fb-notice:not(.warn)');
-  check(r, 'the backup summary is a notice: "Backup downloaded — N rows across M tables.", keep a copy, and the rows per table folded under it', (await bn.count()) === 1 && /^Backup downloaded — [\d,]+ rows across \d+ tables\./.test((await bn.locator('.fb-title').innerText()).trim()) && /Keep a copy somewhere that is not this computer/.test(await bn.innerText()) && (await bn.locator('details.fb-more').getAttribute('open')) === null && /programs: \d+/.test(await bn.locator('details.fb-more').evaluate(el => el.textContent)), await bn.innerText());
+  check(r, 'the backup summary is a notice: "Backup saved — N rows across M tables.", keep a copy, and the rows per table folded under it', (await bn.count()) === 1 && /^Backup saved — [\d,]+ rows across \d+ tables\./.test((await bn.locator('.fb-title').innerText()).trim()) && /Keep a copy somewhere that is not this computer/.test(await bn.innerText()) && (await bn.locator('details.fb-more').getAttribute('open')) === null && /programs: \d+/.test(await bn.locator('details.fb-more').evaluate(el => el.textContent)), await bn.innerText());
   await page.evaluate(() => failDismissAll());
   await page.evaluate(() => window.__STUB.fail.push({ kind: 'from', name: 'hab_intake', op: 'select', message: 'fixture: cannot read hab_intake', times: 1 }));
   await takeBackup(page, 'dp-incomplete');
@@ -1123,7 +1261,7 @@ S['danger-panels'] = async (b) => {
   // none of the five long confirms, and no alert() or prompt() at all, anywhere above
   const real = log.dialogs.filter(d => d.via === undefined);
   check(r, 'no alert() or prompt() fired anywhere above', !real.some(d => d.type !== 'confirm'), real.map(d => d.type + ': ' + d.message.slice(0, 50)));
-  check(r, 'the only confirm()s were the short ones that stay (create logins, add coaching logs, publish)', real.every(d => /^(Create logins for|Add \d+ new coaching log|Publish \d+ )/.test(d.message)), real.map(d => d.message.slice(0, 50)));
+  check(r, 'the only confirm()s were the short ones that stay (create logins, add coaching logs, publish, a backup file saved)', real.every(d => /^(Create logins for|Add \d+ new coaching log|Publish \d+ |Is aa-backup-[\w-]+\.json in your Downloads folder\?)/.test(d.message)), real.map(d => d.message.slice(0, 50)));
   check(r, 'notices are recorded for the harness with via: notice', log.dialogs.filter(d => d.via === 'notice').length >= 8, log.dialogs.filter(d => d.via === 'notice').length);
   check(r, 'no page errors', !log.errors.length, log.errors);
   await page.context().close();

@@ -502,6 +502,13 @@ function buildSeed(opt) {
       db.session_history.push(session('bulk_' + (i % 40), 'Bulk ' + (i % 40), (i % 3) + 1, daysAgo(today, 30 + Math.floor(i / 40))));
     }
   }
+  // opt.bigVersions: that many saved programme versions (program_versions), made up, each with a padded programme, for backup-large-pages
+  if (opt.bigVersions) {
+    for (let i = 0; i < opt.bigVersions; i++) {
+      db.program_versions.push({ id: i + 1, athlete_id: ['ava_test', 'ben_test', 'eli_new'][i % 3], saved_by: 'pipeline@example.invalid', note: 'Fixture version ' + (i + 1),
+        saved_at: iso(today, 200 - Math.floor(i / 4)), data: Object.assign(programme('Ava'), { pad: 'x'.repeat(2000) }) });
+    }
+  }
   return {
     coachEmail: 'amirardekanian@gmail.com',
     db,
