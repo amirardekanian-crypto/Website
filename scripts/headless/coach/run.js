@@ -9287,6 +9287,8 @@ S['words'] = async (b) => {
   check(r, 'the Farsi one says Farsi site', /FA → Farsi site/.test((await waiting.nth(1).innerText()).replace(/\s+/g, ' ')), '');
   const hintTxt = await page.locator('#wdHow').innerText();
   check(r, 'a How this works fold is there', /Two yeses/.test(await page.locator('#wdHow').evaluate(el => { el.open = true; return el.innerText; })) || /Two yeses/.test(hintTxt), hintTxt);
+  const liveT = (await page.locator('#wdView .wd-card[data-state="live"]').first().innerText()).replace(/\s+/g, ' ');
+  check(r, 'a live card with an other-site copy (stage161) shows it under the card: "Also on the Farsi site:" with its name, words and line', /Also on the Farsi site:/.test(liveT) && /بهترین مربی‌گری که داشتم/.test(liveT) && /آوا/.test(liveT), liveT);
   // Only for you (2026-12-13): Ben's private answer is listed too, read only, with Mark read
   const priv = page.locator('#wdView .wd-card[data-state="none"]');
   const pt = (await priv.count()) ? (await priv.first().innerText()).replace(/\s+/g, ' ') : '';

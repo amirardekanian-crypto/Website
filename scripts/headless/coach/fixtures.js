@@ -226,7 +226,7 @@ function wordsSeed(db, today) {
       friend_text: 'Amir builds it around your week <i>and</i> answers.', share: 'full', shown_name: 'Ava Test', role_line: 'Club tennis player', consent_at: iso(today, 2), site_state: 'waiting', created_at: iso(today, 2) }),
     w({ id: 'f0000000-0000-4000-8000-000000000002', athlete_id: 'ava_test', cycle_index: 1, cycle_name: 'Fixture Build', score: 5, change_text: 'Nothing.',
       friend_text: 'Best coaching I have had.', share: 'first', shown_name: 'Ava', role_line: 'Padel player', consent_at: iso(today, 40), site_text: 'Best coaching I have had.', site_role: 'Padel player',
-      site_state: 'live', coach_read_at: iso(today, 39), decided_at: iso(today, 39), created_at: iso(today, 40) }),
+      site_state: 'live', coach_read_at: iso(today, 39), decided_at: iso(today, 39), created_at: iso(today, 40), alt_name: 'آوا', alt_text: 'بهترین مربی‌گری که داشتم.', alt_role: 'پدل‌باز' }),
     w({ id: 'f0000000-0000-4000-8000-000000000003', athlete_id: 'ben_test', cycle_index: 0, cycle_name: 'Fixture Base', score: 2, change_text: 'Sessions ran too long.', created_at: iso(today, 1) }),
     w({ id: 'f0000000-0000-4000-8000-000000000004', athlete_id: 'eli_new', cycle_index: 0, cycle_name: 'Fixture Base', score: 3, change_text: null, lang: 'fa',
       friend_text: 'خیلی خوب بود.', share: 'first', shown_name: 'الی', role_line: 'بازیکن پدل', consent_at: iso(today, 3), site_state: 'waiting', created_at: iso(today, 3) }),

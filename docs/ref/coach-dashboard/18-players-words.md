@@ -27,6 +27,7 @@ On the site · Not on the site · Taken back). A line of the scores across cycle
   (`needs_ok`); unchanged, it simply goes live. **Not now** declines (it can be approved later).
 - **Waiting for their OK**: Amir's shorter version, read-only, with **Not now**.
 - **On the site**: the card and **Take down** (second tap).
+- **On the site** also shows a card's other-language copy under it, *Also on the English site:* (stage161: `alt_name`, `alt_text`, `alt_role`, set by SQL).
 - **Not now**: **Approve for the site** again.
 - **Only for you** (2026-12-13, Amir: *"i want those words be in the words as well"*): every answer kept private (`none`) or taken back (`withdrawn`),
   newest first: who, cycle, the score as a pill, *Change:* and *To a friend:*, **Mark read** while unread and **Their page**. Read only: no Approve or

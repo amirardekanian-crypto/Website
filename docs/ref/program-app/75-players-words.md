@@ -51,6 +51,11 @@ own in `aa.words.demo` and opens the sheet only from `#words`; preview shows not
 shorter version), `site_text/role` (what the site shows), `site_state` (none · waiting · needs_ok · live · declined · withdrawn) and the
 coach's `coach_read_at` / `decided_at`. In `BACKUP_TABLES`, the snapshot and `coach_erase_person()` since the day it was made.
 
+**The other language's site** (stage161, 2026-12-13, Amir: *"tuye versione english ham bayad bashe"*, for Morteza's Farsi words): `alt_name`,
+`alt_text` and `alt_role` hold the same card in the other language, set by the coach in SQL once the player said yes (no call writes them).
+`site_words()` returns it on the other site under the same rules (live, shared, 18+); taking it back or Take down ends both. The first was
+Morteza's (cycle 1, Gauntlet): consent given to Amir by phone, recorded in `consent_words`.
+
 **What feeds back into the coaching.** `/program-engage` opens the next cycle's message with one line answering the finished cycle's
 `change_text` (*You said, we did*), and `/cycle-report` reads every row (Q9), raises a score of 1-2 or a drop of two as a question for Amir,
 and writes *"Asked: … → …"* into the Debrief.
