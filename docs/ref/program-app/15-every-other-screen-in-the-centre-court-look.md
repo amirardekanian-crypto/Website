@@ -65,7 +65,7 @@ signature for his voice). The plan and its order are in the audit artifact *Quie
     (SCHEMA.md) is set, its row has no circle and shows what `assets/js/goals-core.js` measures, the copy coach.html reads too: a **plan** goal its
     week segments (done with a tick, this week tinted, to come grey; a past short week plain, never red) and *N of M this week* or *N of 5 weeks*; a
     **lift** goal each named exercise's starting weight (*Starting weights*, or *Not logged yet*) and, once there is a comparable set, *60 → 65 kg*
-    *+5 kg* with **See sets**; a **coach** goal *Amir will review this one*. Only a logged set's own exId counts; a lift with only name-only sets reads *Amir will review this one*, not *Not logged yet*. Amir's tick alone shows
+    *+5 kg* with a small bar (the start light, the gain in strength ink; only for a fair comparison that went up) and **See sets**; the goal's week segments are `.yp-gw`, never the header's `.yp-wk`; a **coach** goal *Amir will review this one*. Only a logged set's own exId counts; a lift with only name-only sets reads *Amir will review this one*, not *Not logged yet*. Amir's tick alone shows
     **Confirmed by Amir**. A goal's `note` (a card's tag) is one *Amir's note* row under it that opens the Coach note sheet (`openCoachCard()`); a tag
     on no card or on two draws no row. Without the field, or without the helper, the row is the plain line above. `scripts/headless/cycle-goals.js`. Then
     **Builds**: the cycle's top qualities as chips with their marks (`QUAL_ICON`), from the Quality Map's own rule run over every plan day at once

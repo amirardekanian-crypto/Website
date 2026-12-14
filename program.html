@@ -8407,22 +8407,33 @@
   .yp-gl > .yp-g.is-rich:first-child { padding-block-start: 0; border-block-start: 0; }
   .yp-grow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   .yp-gside { flex: none; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--k-str-t); }
-  .yp-wks { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
-  .yp-wk { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 36px; border-radius: 10px; background: var(--sand); color: var(--grey); font: 600 var(--fs-small)/1 'Barlow', sans-serif; }
-  .yp-wk svg { flex: none; width: 12px; height: 12px; }
-  .yp-wk.is-full { background: var(--k-str-f); color: var(--on-accent); }
-  .yp-wk.is-now { background: var(--k-str-tint); color: var(--k-str-t); }
-  .yp-wk.is-short { background: none; box-shadow: inset 0 0 0 1px var(--hair); }
-  .yp-lifts { display: grid; gap: 8px; }
-  .yp-lr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 12px; font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  .yp-gws { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+  .yp-gw { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 36px; border-radius: 10px; background: var(--sand); color: var(--grey); font: 600 var(--fs-small)/1 'Barlow', sans-serif; }
+  .yp-gw svg { flex: none; width: 12px; height: 12px; }
+  .yp-gw.is-full { background: var(--k-str-f); color: var(--on-accent); }
+  .yp-gw.is-now { background: var(--k-str-tint); color: var(--k-str-t); }
+  .yp-gw.is-short { background: none; box-shadow: inset 0 0 0 1px var(--hair); }
+  /* One grid for all the lifts (each row display: contents), so every row's bar and numbers sit in the same columns. */
+  .yp-lifts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(32px, 56px) auto auto; align-items: center; gap: 8px 12px; font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  .yp-lr { display: contents; }
   .yp-ln { min-width: 0; overflow-wrap: anywhere; }
   /* The name on its own line where the numbers need the room (Codex, 2026-12-14: at 320 px a long name broke into three lines beside them). */
-  @media (max-width: 359px) { .yp-lr { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; } .yp-lr .yp-ln { grid-column: 1 / -1; } }
-  html.is-fa .yp-lr { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+  @media (max-width: 359px) { .yp-lifts { grid-template-columns: minmax(36px, 1fr) auto auto; row-gap: 4px; } .yp-lr .yp-ln { grid-column: 1 / -1; } }
+  html.is-fa .yp-lifts { grid-template-columns: minmax(36px, 1fr) auto auto; row-gap: 4px; }
   html.is-fa .yp-lr .yp-ln { grid-column: 1 / -1; }
-  .yp-lv { font-weight: 600; font-variant-numeric: tabular-nums; }
-  .yp-lv.is-none { grid-column: span 2; font-weight: 500; color: var(--grey); }
+  @media (max-width: 359px) { .yp-lr + .yp-lr .yp-ln { margin-block-start: 6px; } }
+  html.is-fa .yp-lr + .yp-lr .yp-ln { margin-block-start: 6px; }
+  .yp-lv { justify-self: end; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .yp-lv.is-none { grid-column: 2 / -1; font-weight: 500; color: var(--grey); }
   .yp-lg { color: var(--k-str-t); font-weight: 700; font-variant-numeric: tabular-nums; }
+  /* The comparison bar (forge-later / linked-goals mockups): the start in a light strength tint, the gain in the strength ink, in proportion to the
+     best set; only for a fair comparison that went up (status 'up'). Logical flow, so Farsi fills from the right. */
+  .yp-lb { display: flex; height: 8px; border-radius: 99px; overflow: hidden; }
+  .yp-lb:empty { visibility: hidden; }
+  .yp-lb i { background: color-mix(in srgb, var(--k-str-f) 45%, transparent); }
+  .yp-lb b { background: var(--k-str-t); }
+  @media (max-width: 359px) { .yp-lr .yp-lv.is-none { grid-column: 1 / -1; } }
+  html.is-fa .yp-lr .yp-lv.is-none { grid-column: 1 / -1; }
   .yp-sets summary { min-height: 44px; display: flex; align-items: center; color: var(--k-str-t); font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; cursor: pointer; list-style: none; }
   .yp-sets summary::-webkit-details-marker { display: none; }
   .yp-sl { display: grid; gap: 2px; margin-block-end: 8px; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
@@ -12814,7 +12825,7 @@ function ypGoalHTML(c, i, k, words, hit) {
   if (e.type === 'plan' && e.weeks && e.weeks.length) {
     const now = e.weeks.find(w => w.state === 'now');
     side = now ? `${now.done} of ${now.need} days this week` : `${e.full} of ${e.total} weeks`;   // "days": Home's own week count has its own Farsi
-    body = `<div class="yp-wks" role="list">${e.weeks.map(w => `<span role="listitem" class="yp-wk is-${w.state}"><span>W${w.n}</span>${w.state === 'full' ? YP_IC.tick : ''}`
+    body = `<div class="yp-gws" role="list">${e.weeks.map(w => `<span role="listitem" class="yp-gw is-${w.state}"><span>W${w.n}</span>${w.state === 'full' ? YP_IC.tick : ''}`
       + `<span class="sr-only">${w.state === 'full' ? 'Done' : w.state === 'now' ? `${w.done} of ${w.need} so far` : w.state === 'short' ? `${w.done} of ${w.need}` : 'To come'}</span></span>`).join('')}</div>`;
   } else if (e.type === 'lift' && e.lifts && e.lifts.length) {
     const moved = e.lifts.some(x => x.status !== 'start' && x.status !== 'none');   // anything to compare yet
@@ -12824,8 +12835,10 @@ function ypGoalHTML(c, i, k, words, hit) {
       // Sets under the name with no exercise id can't be counted here (never matched by name): Amir looks at them, so it is not "not logged".
       if (!x.base) return `<div class="yp-lr">${nm}<span class="yp-lv is-none">${x.unlinked ? 'Amir will review this one' : 'Not logged yet'}</span></div>`;
       const val = x.best ? `${ypNum(x.base.w)} → ${ypW(x.best)}` : ypW(x.base);
-      const gain = x.status === 'up' ? `<span class="yp-lg">+${ypW({ w: x.gain, u: x.best.u })}</span>` : '';
-      return `<div class="yp-lr">${nm}<span class="yp-lv">${esc(val)}</span>${gain}</div>`;
+      const gain = `<span class="yp-lg">${x.status === 'up' ? '+' + ypW({ w: x.gain, u: x.best.u }) : ''}</span>`;   // always there, so every row's numbers line up
+      const pc = x.status === 'up' && x.base.w > 0 && x.best.w > x.base.w ? Math.round(x.base.w / x.best.w * 100) : 0;
+      const bar = `<span class="yp-lb" aria-hidden="true">${pc ? `<i style="flex:0 0 ${pc}%"></i><b style="flex:1 1 auto"></b>` : ''}</span>`;
+      return `<div class="yp-lr">${nm}${bar}<span class="yp-lv">${esc(val)}</span>${gain}</div>`;
     }).join('')}</div>`;
     const sets = e.lifts.filter(x => x.sets && x.sets.some(s => s.w != null));
     if (moved && sets.length) body += `<details class="yp-sets"><summary>See sets</summary>${sets.map(x => `<div class="yp-sl"><b translate="no">${esc(ypExName(x.exId))}</b>`

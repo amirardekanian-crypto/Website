@@ -18,7 +18,7 @@ function prog({ startAgo = 10, goals = true, cards } = {}) {
   const P = H.fixture();
   const c = P.cycles[P.currentCycleIndex];
   c.startDate = calDay(-startAgo); c.endDate = calDay(-startAgo + 34);
-  c.message = { paragraphs: ['Strength first, then speed.'],
+  c.message = { paragraphs: ['Strength first, then speed.'], paragraphs_fa: ['اول قدرت، بعد سرعت.'],
     outcomes: ['Every plan day, every week', 'Add weight from week 2', 'A split squat Amir signs off', 'Ribs down on every plank', 'Sleep eight hours'],
     outcomes_fa: ['همه‌ی روزهای برنامه، هر هفته', 'از هفته‌ی ۲ وزنه رو ببر بالا', 'اسپلیت اسکوات با تأیید امیر', 'تو همه‌ی پلانک‌ها دنده‌ها پایین', 'هشت ساعت خواب'] };
   if (goals) c.message.outcome_goals = [
@@ -26,6 +26,7 @@ function prog({ startAgo = 10, goals = true, cards } = {}) {
     { type: 'lift', key: 'w2-lifts', exIds: ['barbell-back-squat', 'incline-dumbbell-press'], from: 2, base: 1 },
     { type: 'coach', key: 'bss-ok', exIds: ['dumbbell-bulgarian-split-squat'] }, null, null];
   P.notes.cards[0].tags = ['goal-rpe'];
+  Object.assign(P.notes.cards[0], { title_fa: 'شدت ست رو چطور بسنجی', body_fa: '<p>بعد از هر ست به خودت یه عدد بده: چند تکرار دیگه می‌تونستی بزنی؟</p>' });   // a bilingual card, as /program-engage writes it
   if (cards) P.notes.cards = cards(P.notes.cards);
   return P;
 }
@@ -40,18 +41,25 @@ const HIST_LATER = [
   row(3, '1', [sq(set(65, 6, 7)), bss(set(12, 8, 8))]), row(2, '1', [pr(set(22.5, 8, 9))])];   // day 1 twice in week 2: one plan day
 const MOM = hit => ({ my: { athlete_id: H.ID, goal: null, notes: [] }, out: { cycles: [{ cycle_index: 1, hit, total: 5, judged: hit.filter(x => x !== null).length, reached: hit.filter(x => x === true).length }] } });
 
-const open = (browser, o = {}) => H.openProgram(browser, Object.assign({ w: o.w || 390, h: 900, dark: !!o.dark, hist: o.hist || HIST_LATER,
+const open = (browser, o = {}) => H.openProgram(browser, Object.assign({ w: o.w || 390, h: o.h || 900, dark: !!o.dark, hist: o.hist || HIST_LATER,
   seed: { _momentscache: MOM(o.hit || [null, null, null, null, null]) }, prog: o.prog || prog(o) }, o.fa ? { init: "localStorage.setItem('aa_lang', 'fa');" } : {}));
 const toPlan = async p => {
   await p.evaluate(() => { try { if (document.querySelector('.hl-moment')) closeMoment(); } catch (e) { /* none */ } goTo('plan'); pgView('plan'); scrollTo(0, 0); });
   await H.until(p, () => document.querySelector('#screen-plan.active') && document.getElementById('yp-now'));
   await H.settle(p);
 };
+// The cycle header above the goals (redesign stage 4): its own .yp-wk grid with the week line and the bar or week tiles, never the goals' segments.
+const header = p => p.evaluate(() => {
+  const w = document.querySelector('#yp-now > .yp-wk'), cs = w && getComputedStyle(w);
+  const bar = w && w.querySelector('.yp-seg, .wk-tiles'), segs = w ? w.querySelectorAll('.yp-seg i, .wk-tiles > *').length : 0;
+  return { grid: !!cs && cs.display === 'grid' && cs.paddingTop === '16px', week: !!(w && w.querySelector('.yp-wl')), bar: !!bar && bar.getBoundingClientRect().height > 0 && segs >= 5,
+    goalsInside: !!(w && w.querySelector('.yp-gw')), segBg: (() => { const i = w && w.querySelector('.yp-seg i'); return i ? getComputedStyle(i).display : 'tiles'; })() };
+});
 const read = p => p.evaluate(() => {
   const t = e => e ? e.textContent.replace(/\s+/g, ' ').trim() : null;
   return [...document.querySelectorAll('#yp-now .yp-g')].map(li => ({
     rich: li.classList.contains('is-rich'), shown: !li.hidden, text: t(li.querySelector('.yp-gt')), side: t(li.querySelector('.yp-gside')),
-    weeks: [...li.querySelectorAll('.yp-wk')].map(w => w.className.replace(/.*is-/, '')),
+    weeks: [...li.querySelectorAll('.yp-gw')].map(w => w.className.replace(/.*is-/, '')),
     lifts: [...li.querySelectorAll('.yp-lr')].map(r => [t(r.querySelector('.yp-lv')), t(r.querySelector('.yp-lg'))]),
     sets: !!li.querySelector('.yp-sets'), ok: !!li.querySelector('.yp-ok'), review: t(li.querySelector('.yp-gs')),
     note: t(li.querySelector('.yp-gnw b')), tick: !!li.querySelector('.yp-gi svg') }));
@@ -82,7 +90,10 @@ const read = p => p.evaluate(() => {
     { const { ctx, p } = await open(browser, { hit: [null, null, true, null, null] }); await toPlan(p);
       const g = await read(p);
       t.check('c. plan goal, week 2: W1 done, W2 this week (day 1 twice is one day), "1 of 2 days this week"', g[0].weeks.join() === 'full,now,future,future,future' && g[0].side === '1 of 2 days this week', g[0]);
-      t.check('c. squat 60 → 65 kg +5 kg; press at a higher effort: its start only, no gain', JSON.stringify(g[1].lifts) === JSON.stringify([['60 → 65 kg', '+5 kg'], ['20 kg', null]]) && g[1].sets && !g[1].side, g[1]);
+      const bars = await p.evaluate(() => [...document.querySelectorAll('#yp-now .yp-lr')].map(r => { const b = r.querySelector('.yp-lb'); return b ? [b.children.length, b.querySelector('i') ? Math.round(b.querySelector('i').getBoundingClientRect().width / b.getBoundingClientRect().width * 100) : 0] : null; }));
+      t.check('c. a bar only where the lift went up fairly (squat: start 92% of the best, then the gain); none for the press', JSON.stringify(bars) === JSON.stringify([[2, 92], [0, 0]]), bars);
+      t.check('c. the cycle header is intact: grid, week line, week bar', await (async () => { const h = await header(p); return h.grid && h.week && h.bar && !h.goalsInside; })());
+      t.check('c. squat 60 → 65 kg +5 kg; press at a higher effort: its start only, no gain', JSON.stringify(g[1].lifts) === JSON.stringify([['60 → 65 kg', '+5 kg'], ['20 kg', '']]) && g[1].sets && !g[1].side, g[1]);
       t.check('c. no goal is green or ticked before Amir; the coach goal he ticked says Confirmed by Amir', !g[0].ok && !g[1].ok && g[2].ok && !g[2].review, g.map(x => x.ok));
       const y0 = await p.evaluate(() => { const b = document.querySelector('#yp-now .yp-gn'); b.scrollIntoView({ block: 'center' }); return scrollY; });
       await p.click('#yp-now .yp-gn'); await H.settle(p);
@@ -94,8 +105,6 @@ const read = p => p.evaluate(() => {
       t.check('c. closing it leaves Your plan where it was', back.plan && !back.open && Math.abs(back.y - y0) < 4, { y0, back });
       await p.evaluate(() => document.querySelector('#yp-now .yp-sets').open = true);
       t.check('c. See sets lists each set with its week', await p.evaluate(() => /Week 2/.test(document.querySelector('#yp-now .yp-sets').textContent)));
-      await p.evaluate(() => document.querySelector('#yp-now').scrollIntoView());
-      await p.screenshot({ path: path.join(shots, 'goals-en-390.png'), fullPage: false });
       await ctx.close(); }
 
     // d. reordered notes; an ambiguous tag
@@ -116,9 +125,12 @@ const read = p => p.evaluate(() => {
 
     // e. Farsi and the screenshots
     const en = await (async () => { const { ctx, p } = await open(browser, {}); await toPlan(p); const g = await read(p); await ctx.close(); return g; })();
-    for (const [w, dark, fa] of [[320, false, false], [320, true, false], [320, false, true], [390, true, true]]) {
-      const { ctx, p } = await open(browser, { w, dark, fa }); await toPlan(p);
+    const tag0 = (w, dark, fa) => `${fa ? 'fa' : 'en'}-${w}${dark ? '-dark' : ''}`;
+    for (const [w, dark, fa] of [[390, false, false], [320, true, false], [320, false, true], [390, true, true]]) {
+      const { ctx, p } = await open(browser, { w, dark, fa, h: 1700 }); await toPlan(p);   // tall, so the bottom bar sits below the whole card
       const g = await read(p), side = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      const hd = await header(p);
+      t.check(`e. ${tag0(w, dark, fa)}: the cycle header keeps its grid, week line and week bar (no goal class on it)`, hd.grid && hd.week && hd.bar && !hd.goalsInside, hd);
       const tag = `${fa ? 'fa' : 'en'}-${w}${dark ? '-dark' : ''}`;
       t.check(`e. ${tag}: no sideways scroll`, side <= 0, side);
       const out = await p.evaluate(() => { const c = document.getElementById('yp-now').getBoundingClientRect(); return [...document.querySelectorAll('#yp-now .yp-g.is-rich *')]
@@ -127,11 +139,11 @@ const read = p => p.evaluate(() => {
       if (fa) {
         t.check(`e. ${tag}: right to left, the same week states and the same lifts' presence`, await p.evaluate(() => document.documentElement.dir === 'rtl')
           && JSON.stringify(g.map(x => x.weeks)) === JSON.stringify(en.map(x => x.weeks)) && JSON.stringify(g.map(x => x.lifts.length)) === JSON.stringify(en.map(x => x.lifts.length)) && g[2].ok === en[2].ok);
-        const left = await p.evaluate(() => [...document.querySelectorAll('#yp-now .yp-g.is-rich')].map(li => li.cloneNode(true)).map(li => { li.querySelectorAll('[translate="no"], .sr-only, .yp-gnw b').forEach(e => e.remove()); return li.textContent; }).join(' ').match(/[A-Za-z]{3,}/g));
-        t.check(`e. ${tag}: no English left in the goals (names and the fixture's untranslated card title aside)`, !left, left);
+        const left = await p.evaluate(() => [...document.querySelectorAll('#yp-now .yp-g.is-rich')].map(li => li.cloneNode(true)).map(li => { li.querySelectorAll('[translate="no"], .sr-only').forEach(e => e.remove()); return li.textContent; }).join(' ').match(/[A-Za-z]{3,}/g));
+        t.check(`e. ${tag}: no English left in the goals (exercise names aside; the note title is the card's Farsi)`, !left, left);
       }
-      await p.evaluate(() => document.querySelector('#yp-now .yp-goals').scrollIntoView());
-      await p.screenshot({ path: path.join(shots, `goals-${tag}.png`), fullPage: false });
+      await p.evaluate(() => { const o = document.querySelector('#yp-now .yp-sets'); if (o) o.open = false; });
+      await p.locator('#yp-now').screenshot({ path: path.join(shots, `goals-${tag}.png`) });   // the whole cycle card: header, week bar, goals
       await ctx.close();
     }
   } finally { await browser.close(); }
