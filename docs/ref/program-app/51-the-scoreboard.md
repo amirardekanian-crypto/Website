@@ -127,6 +127,23 @@ I want something like that. It can be shared as well … And at the same time i 
   before the tap; the line on the Bell after it; no crew, no button; and the finished card's five rewards, where the
   achievement opens the moment and the two marks stay bands).
 
+## A moment is seen when the athlete taps it, not when it is drawn (2026-12-14)
+
+Amir won ON TARGET II on 13 December from a habit tick; his phone told the server it had shown the moment nine minutes later,
+and he never saw it (*"why didnt i get my celebration and card?"*, then *"Yes, change that"*). On screen is not seen: a
+stray tap on what was under it, a swipe Back or the app going away took it down for good.
+
+- **A full-screen or half-sheet reward moment is marked seen (`<id>_rw_seen`) and told (`mark_moments_told`) only on the
+  athlete's tap on Share, Not now or ✕** (`openMoment()`'s `o.onSeen`, set by `maybeRewardMoment()`). Back and the half
+  sheet's backdrop close it without that, so it waits and opens again at the next open (still one per open, D7; still a line
+  in Your moments meanwhile; the server turns it into a line after 14 days as before).
+- **The bar at the top is unchanged**: a mark's tier or a small achievement closes by itself after 3 s, so it is marked seen
+  once it is on screen and on top. A tap on it opens its half sheet, already seen.
+- Storage that refuses a write still means no moment at all (`rwSeenAdd([])` asks first), never one every open.
+- A cycle's or the roadmap's moment and a new level medal keep their own seen lists, unchanged.
+- **Tests**: `career.js` (The Foundry: on screen, nothing marked or told; Back leaves it unseen; the next open brings it again;
+  ✕ marks it and tells it; after that it never opens again).
+
 ## An achievement says what to do, then how far along (2026-10-20)
 
 Amir, on BEDROCK: *"what the fuck is bedrock 2of 3 goals done? what are my goals?"* — a fair question. The row showed the

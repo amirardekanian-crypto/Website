@@ -1061,6 +1061,26 @@ async function trainingLight(browser, C) {
       return m ? { eb: q('.hl-m-eyebrow'), num: q('.hl-m-num'), t: q('.hl-m-title'), sub: q('.hl-m-sub'), w: q('.hl-m-sheet p'), go: q('.hl-m-go') } : null; });
     C.check('an achievement\'s moment keeps its name and its line: kind of win, "The Foundry", the caption, Amir\'s milestone line, Share it', !!ac && ac.eb === 'Commitment' && ac.num === null && ac.t === 'The Foundry'
       && ac.sub === 'Four weeks of putting the work in.' && ac.w === 'That took weeks. It stays yours.' && ac.go === 'Share it', JSON.stringify(ac));
+    // Seen only on the athlete's own tap (Amir, 2026-12-14: ON TARGET II was told on the server and he never saw it). On screen is not seen:
+    // nothing is marked or told, Back closes it untold, and it opens again at the next open; ✕ (or Not now, or Share) marks it seen and tells it.
+    await netQuiet(p);
+    C.check('a full-screen achievement on screen is not yet seen: nothing marked, nothing told', !(await rwSeenOf(p) || {})['achievement:the_foundry']
+      && (await params(p, 'mark_moments_told')).every(a => !a.p_award_ids.includes('achievement:the_foundry')), JSON.stringify(await rwSeenOf(p)));
+    await p.evaluate(() => history.back());
+    await H.until(p, () => !document.querySelector('.hl-moment'), 3000); await netQuiet(p);
+    C.check('Back closes it and it stays unseen and untold', !(await rwSeenOf(p) || {})['achievement:the_foundry']
+      && (await params(p, 'mark_moments_told')).every(a => !a.p_award_ids.includes('achievement:the_foundry')));
+    await p.reload({ waitUntil: 'domcontentloaded' });
+    await H.until(p, () => !!document.querySelector('.hl-moment .hl-m-x'), 6000);
+    C.check('…so the next open brings it again', await p.evaluate(() => (document.querySelector('.hl-moment .hl-m-title') || {}).textContent === 'The Foundry'));
+    await p.evaluate(() => document.querySelector('.hl-moment .hl-m-x').click());
+    await H.until(p, () => (window.__STUB.params || []).filter(x => x[0] === 'mark_moments_told').some(x => (x[1].p_award_ids || []).includes('achievement:the_foundry')), 3000);
+    C.check('✕ marks it seen and tells it on the server as "training"', !!(await rwSeenOf(p) || {})['achievement:the_foundry']
+      && (await params(p, 'mark_moments_told')).some(a => a.p_app === 'training' && a.p_award_ids.includes('achievement:the_foundry')));
+    await p.reload({ waitUntil: 'domcontentloaded' });
+    await waitRow(p); await netQuiet(p);
+    C.check('…and after ✕ it never opens again', !(await p.$('.hl-moment')));
+    C.check('seen on the tap: no page errors', !p.errs.length, JSON.stringify(p.errs));
     await ctx.close();
     // EVERY achievement opens the big moment, whatever its size (2026-10-20, Amir: "like in a computer games when you have got an
     // achievement. Something big on screen would come up"). A win-sized one used to be a band on the finish card and nothing else.

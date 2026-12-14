@@ -107,7 +107,7 @@ The system and rules GAME-1 to GAME-14: [`../../career/CAREER_MODE.md`](../../ca
   the crew so everyone else can see"*). An achievement ignores the size half of `full` and keeps only the freshness half
   (`keep_days`, 14), so a win-sized one opens the same moment a milestone does; **a mark's tier keeps the size rule**, because
   those repeat. Still ONE moment per open (D7): the biggest opens, the rest wait unseen for a later open and sit in Your
-  moments meanwhile, and only what was DRAWN is marked seen and told (GAME-14). **Tell the crew** under Share it posts ONE
+  moments meanwhile, and only what was DRAWN (full screen: TAPPED, 2026-12-14) is marked seen and told (GAME-14). **Tell the crew** under Share it posts ONE
   plain line in the athlete's own voice on their tap and nothing before it; the button is built hidden and shown when the Bell
   answers. Detail: `PROGRAM-APP.md` → *The Scoreboard* → **Every achievement comes up full screen**.
 

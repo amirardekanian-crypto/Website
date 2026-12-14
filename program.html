@@ -18712,7 +18712,10 @@ function rwMomentFor(m) {
 // kind per open (D7). 'done' (the answer to a session just finished): the biggest full-screen reward that session earned, once the finished
 // card is on screen. 'open' (any other fresh answer): the first waiting one, unless a moment already opened in this run or a session is under
 // way. What does not open stays untold and unseen, so it comes at the next open (never lost; the server turns it into a line after 14 days).
-// A row is marked seen, then told, once its moment is on screen and on top.
+// WHEN IT IS SEEN (Amir, 2026-12-14, "Yes, change that", after ON TARGET II was told on the server and he never saw it): a full-screen or
+// half-sheet moment is marked seen, then told, only when the athlete taps Share, Not now or ✕ (o.onSeen in openMoment()). Back, or the app
+// closing under it, leaves it waiting, so it opens again at the next open. The bar at the top (a mark's tier, a small achievement) closes by
+// itself after 3 s, so it is still marked seen once it is on screen and on top, as before.
 function maybeRewardMoment(reason, day) {
   if (window.IS_DEMO || window.IS_PREVIEW || !ATHLETE_ID || !DATA || !catalogueOnT()) return;
   if (!(CAREER_T.at >= ((window.performance && performance.timeOrigin) || 0))) return;   // a cached answer is never a trigger
@@ -18734,10 +18737,15 @@ function maybeRewardMoment(reason, day) {
     if (document.querySelector('.wel, .hl-moment, .finish-rate:focus-within')) return;
     // It draws above any open sheet (z-index 211 over the sheet's 210). Marked seen and told only once it is on screen AND on top (B6): if something
     // still covers it, or storage is blocked, it is taken down again untouched and waits for the next open.
-    openMoment(Object.assign(rwMomentFor(m), { onClose: () => { /* the next one waits for the next trigger: no chain */ } }));
+    const mo = rwMomentFor(m), ids = [m.award_id].concat((m.also || []).map(a => a && a.award_id).filter(Boolean));
+    const bar = mo.size === 'bar' && !!cabEmblemSvg(mo.emblem);   // openMoment()'s own test: a bar needs an emblem, else it is the full screen
+    let told = false;
+    const markSeen = () => { if (told) return; told = true; if (rwSeenAdd(ids)) rwTold([m.award_id]); };
+    openMoment(Object.assign(mo, { onSeen: bar ? null : markSeen, onClose: () => { /* the next one waits for the next trigger: no chain */ } }));
     const el = document.querySelector('.hl-moment');
-    if (!el || !momentOnTop(el) || !rwSeenAdd([m.award_id].concat((m.also || []).map(a => a && a.award_id).filter(Boolean)))) { if (el) el.remove(); navSync(); return; }
-    rwTold([m.award_id]);
+    // rwSeenAdd([]) only asks whether storage takes a write: blocked, the moment is never shown (it could not be remembered, so it would open every time).
+    if (!el || !momentOnTop(el) || !rwSeenAdd([])) { if (el) el.remove(); navSync(); return; }
+    if (bar) markSeen();
   };
   if (reason === 'done') setTimeout(open, 700); else open();   // 'done': after the finished card has scrolled in
 }
@@ -38758,13 +38766,15 @@ function openMoment(o) {
     </div>`;
   }
   document.body.appendChild(el);
-  el.querySelector('.hl-m-x').addEventListener('click', closeMoment);
-  el.querySelector('.hl-m-skip').addEventListener('click', closeMoment);
+  // o.onSeen: the athlete's own tap on Share, Not now or ✕ is what counts as seen (a reward's moment, 2026-12-14); Back and the backdrop do not.
+  const seen = () => { if (typeof o.onSeen === 'function') { try { o.onSeen(); } catch (e) { /* never keeps a moment open */ } } };
+  el.querySelector('.hl-m-x').addEventListener('click', () => { seen(); closeMoment(); });
+  el.querySelector('.hl-m-skip').addEventListener('click', () => { seen(); closeMoment(); });
   if (size === 'half') el.addEventListener('click', e => { if (e.target === el) closeMoment(); });
   // The moment hands its guard history entry to the share sheet: popping it with history.back() (closeMoment) and pushing the sheet's own
   // in the same tick let the late pop remove the SHEET's entry, and closing the sheet then left the app. navSync() settles it afterwards:
   // if the sheet opened, the one guard stays; if it did not (preview, no card), the guard is taken off.
-  el.querySelector('.hl-m-go').addEventListener('click', () => { dropMoment(true); openShareSheet(o.specs, 0); navSync(); });
+  el.querySelector('.hl-m-go').addEventListener('click', () => { seen(); dropMoment(true); openShareSheet(o.specs, 0); navSync(); });
   // One line to the crew, from the moment itself (2026-10-20, Amir: "at the same time i want a line in the crew so everyone
   // else can see"). It is the athlete's own post, sent on their tap — nothing of an athlete reaches the crew before their yes
   // — and it is a plain post, so it needs no photo. The button says what happened and then stops being a button.
