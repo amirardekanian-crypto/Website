@@ -4,7 +4,7 @@
 // match in recovery/last-word.toml), then at most one Library row (recovery/matched-pair.toml) and at most one article. This runs the
 // real app, finishes a day through its own boxes (Done, a session RPE, the clock), and reads what the athlete reads:
 //   1. A big leg day finished late (21:00): the label, exactly three lines in order, Lights Out, Sleep Is Training, and the block
-//      sits in grid row 7, above the habit row.
+//      sits in grid row 8, above the habit row.
 //   2. The same finished at 18:00: Night Shift (For your legs) and Eat to Train. At 10:00: The Morning After.
 //   3. A normal day with no new exercise says one line and offers nothing; an easy day says its one line.
 //   4. An upper-body big day offers Open The Cage or Racket Arm: the pick mpPick() makes, never a Care loading session.
@@ -123,7 +123,7 @@ const read = (p, day) => p.evaluate(d => {
       const s = document.getElementById('sugg-1'), h = document.getElementById('habit-tick-1');
       return { row: getComputedStyle(s).gridRowStart, sTop: s.getBoundingClientRect().top, sBot: s.getBoundingClientRect().bottom, hTop: h ? h.getBoundingClientRect().top : null };
     });
-    t.check('the slot is in grid row 7', pos.row === '7', pos.row);
+    t.check('the slot is in grid row 8 (the record bands have their own row 6 since 2026-12-14)', pos.row === '8', pos.row);
     t.check('it sits above the habit row on screen', pos.hTop != null && pos.sBot <= pos.hTop + 1, JSON.stringify(pos));
     // 8. kept on the phone, never synced
     const kept = await p.evaluate(() => {

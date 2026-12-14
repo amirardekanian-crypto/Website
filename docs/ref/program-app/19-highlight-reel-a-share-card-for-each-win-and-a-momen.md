@@ -31,7 +31,7 @@ Highlight Reel), and added *"the achievements, badges and other things need to h
   1. **The finish card** after Done: a **New best** band (`noteNewBest()` collects every new best while Done files the records:
      `_hlCollect`, `collectWins()`) and a **Retest beaten** band (new: a test-flagged lift in the retest window, against the previous test
      of the same lift, else the best before the cycle; beaten = more weight for at least the reps, or more reps for at least the weight).
-     Three at most, the retest first. In the card's green (grid row 5), a burst the first time. Kept as `<id>_hlwin_d<N>` (`{ sess, specs }`,
+     Three at most, the retest first. In their own row under the XP and Amir's signature (grid row 6 since 2026-12-14: they shared row 5 with `.complete-by` and were drawn over it), a row card in the app's colour set, light and dark (`--row`, `--hair`, ink, the set in `--clay-ink`), a burst the first time. Kept as `<id>_hlwin_d<N>` (`{ sess, specs }`,
      a raw write that `_snapshot()` skips, tied to the finish stamp like the day's set copy), so a reload shows it again, quietly.
   2. **The This cycle card** (Progress): **Share a win ›** under the wins (`cycleWins()` keeps each win's two sets `a` / `b` with their
      dates; `hlEffortSpec()` names their cycle weeks). Past the end date the card has **Share your cycle** (**Share the whole road** on the

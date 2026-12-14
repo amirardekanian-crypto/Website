@@ -256,9 +256,9 @@ const liveReady = p => p.waitForFunction(() => {
     await p.evaluate(() => { openDayView('1'); finishDay('1'); });
     await p.waitForTimeout(400);
     const b = await p.evaluate(() => { const el = document.querySelector('#hlwin-1 .hl-band'); return el ? { txt: el.innerText.replace(/\s+/g, ' ').trim(), isNew: el.classList.contains('is-new'),
-      inGreen: getComputedStyle(el.parentElement).gridRowStart, label: el.getAttribute('aria-label'), raw: localStorage.getItem('rel01_athlete_hlwin_d1'), snap: Object.keys(_snapshot()).some(k => /hlwin/.test(k)) } : null; });
+      inGreen: getComputedStyle(el.parentElement).gridRowStart, clear: el.parentElement.getBoundingClientRect().top >= document.querySelector('#complete-1 .complete-by').getBoundingClientRect().bottom - 0.5, label: el.getAttribute('aria-label'), raw: localStorage.getItem('rel01_athlete_hlwin_d1'), snap: Object.keys(_snapshot()).some(k => /hlwin/.test(k)) } : null; });
     t.check('Done with a new best: the finished card says New best, the lift and the set as lifted (80 kg × 6), and Share', !!b && /^NEW BEST BARBELL BACK SQUAT 80 KG × 6 SHARE$/.test(b.txt), JSON.stringify(b));
-    t.check('…in the card\'s green (grid row 5), with its burst the first time, and a name a screen reader says', !!b && b.inGreen === '5' && b.isNew && b.label === 'New best: Barbell Back Squat, 80 kg × 6. Share it', JSON.stringify(b));
+    t.check('…in its own row under the XP and the signature (grid row 6, never on top of them: 2026-12-14), with its burst the first time, and a name a screen reader says', !!b && b.inGreen === '6' && b.clear && b.isNew && b.label === 'New best: Barbell Back Squat, 80 kg × 6. Share it', JSON.stringify(b));
     t.check('…kept on this phone only (never in the synced snapshot)', !!b && !!b.raw && !b.snap, JSON.stringify(b && [b.raw && b.raw.slice(0, 60), b.snap]));
     await p.click('#hlwin-1 .hl-band'); await ready(p);
     const s = await sheet(p);

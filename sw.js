@@ -867,7 +867,8 @@
 // v473: app files changed (2026-12-13): Farsi: How it works' day line reads «روزهایی که پشت‌سرهم حساب بشن، می‌شن روزهای پشت‌سرهمِ تو.» (Amir, 2026-12-13: "mishan ruz haye poshte sare ham to"; it said «می‌شن روزهای پشت‌سرهمت»).
 // v474: app files changed (2026-12-13): A block's family is written in its data, and the app reads it before the title (Amir, 2026-12-13: "Yes, do it" to marking each block's family in the data so the app stops guessing from titles; five Library workouts opene
 // v475: app files changed (2026-12-14): A full-screen achievement counts as seen only when the athlete taps Share, Not now or ✕ (Amir, 2026-12-14: "Yes, change that", after ON TARGET II was told on the server and he never saw it).
-const CACHE = 'aap-v475';
+// v476: app files changed (2026-12-14): The finished card's record bands get their own row and the app's colours (Amir and Codex, 2026-12-14, from the Training Day Finish Card audit: fix only the layout defect).
+const CACHE = 'aap-v476';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
