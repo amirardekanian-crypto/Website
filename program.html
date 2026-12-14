@@ -19303,8 +19303,8 @@ function finRecWords(r) {
   const kinds = Array.isArray(r.kinds) ? r.kinds : [], bw = !(w > 0), asst = !!r.assisted;
   const setOf = (W, N) => bw ? reps(N) : asst ? `${num(W)} ${uw(W)} help × ${N}` : `${num(W)} ${uw(W)} × ${N}`;
   if (r.cycle_best) return { what: 'Cycle best', line: setOf(w, n), set: '', gain: '' };
-  // the old rule's record (before rulebook 18, stage166 lists it): the estimated max it filed, { lift, kg }
-  if (!Array.isArray(r.kinds) && Number(r.kg) > 0) return { what: 'Estimated 1RM', line: `${num(r.kg)} ${uw(r.kg)}`, set: '', gain: '' };
+  // the old rule's record (before rulebook 18, stage166 lists it as { lift, kg, kinds: [] }): the estimated max it filed (Codex, 2026-12-14)
+  if (prIsOld(r)) return { what: 'Estimated 1RM', line: `${num(r.kg)} ${uw(r.kg)}`, set: '', gain: '' };
   if (!asst && !bw && kinds.indexOf('strength') >= 0 && Number(r.est) > 0) {
     const e = Number(r.est), pe = p ? Number(p.est) : NaN;
     return { what: r.retest ? 'Retest beaten' : 'Estimated 1RM', line: pe > 0 ? `${num(pe)} → ${num(e)} ${uw(e)}` : `${num(e)} ${uw(e)}`,
@@ -27406,7 +27406,11 @@ function recordEvents(raw) {
     .map(x => Object.assign({ lift: x.lift, d: x.d, kg: recNum(x.e.kg) }, x.u === 'kg' ? {} : { u: x.u }))
     .sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.lift < b.lift ? -1 : 1));
 }
-function recordCount() { return recordEvents(loadCeilingRaw()).length; }
+// Rulebook 18's starts_on (career/rulebook.toml version 18, the live cutoff): from that day the server's record engine files every record from the
+// set log, and every record before it is settled. The phone's old-rule twin speaks only for the days before it, so with no profile on the phone a
+// number the phone worked out since is never called a personal record (Codex, 2026-12-14).
+const REC_ENGINE_FROM = '2026-12-14';
+function recordCount() { return recordEvents(loadCeilingRaw()).filter(x => x.d < REC_ENGINE_FROM).length; }
 // ── WHEN THE CAREER'S COUNT IS THE RIGHT ONE (records Phase 0, Codex's review, 2026-12-13) ──
 // The career's number is worked out on the server from the records list the server holds. A successful push hands the server this phone's
 // WHOLE list (save_progress() merges key by key, `data = old || new`, so the list is replaced, not joined) and works out its personal_best
@@ -27447,14 +27451,27 @@ function prConfirmed() {
   return Array.isArray(rs) ? rs.filter(r => r && !r.cycle_best && r.lift && recDay(r.day)) : [];
 }
 function prLiftKey(name) { const n = String(name || ''); return histNorm(HIST_ALIAS[n] || n); }
-// The days a lift set a confirmed record, by its name (or what the history calls it): the stars on its History page. `strength`: only records that
-// moved the estimated max (the engine's strength kind, or the old rule's, which was always the estimate). null when there is no profile.
-function prDaysOf(name, strength) {
+// The old rule's record (before the cutoff): { lift, kg } and, from stage166, kinds: [] with no set. It was always an estimated max.
+function prIsOld(r) { return !!r && (!Array.isArray(r.kinds) || !r.kinds.length) && Number(r.kg) > 0 && r.w == null && r.n == null; }
+function prIsStrength(r) { return prIsOld(r) || (Array.isArray(r.kinds) && r.kinds.indexOf('strength') >= 0); }
+// A lift's confirmed records. Identity (Codex, 2026-12-14): a record that carries an exId belongs to the lift whose sessions carry that exId; with
+// none on either side, the name decides. `strength`: only records that moved the estimated max. null when there is no profile.
+function prRecordsOf(name, exIds, strength) {
   const L = prConfirmed();
   if (!L) return null;
   const k = prLiftKey(name);
-  return new Set(L.filter(r => prLiftKey(r.lift) === k && (!strength || r.kg != null || (Array.isArray(r.kinds) && r.kinds.indexOf('strength') >= 0)))
-    .map(r => recDay(r.day)));
+  return L.filter(r => (r.exId && exIds && exIds.size ? exIds.has(String(r.exId)) : prLiftKey(r.lift) === k) && (!strength || prIsStrength(r)));
+}
+// Does record r belong to this session of the lift: its day always, its plan day and its exId whenever both sides have one, so a record never
+// stars a second session the same day or another exercise of the same name.
+function prHits(r, date, day, exId) {
+  return recDay(r.day) === date && (r.plan_day == null || day == null || String(r.plan_day) === String(day))
+    && (!r.exId || !exId || String(r.exId) === String(exId));
+}
+// The days a lift set a confirmed record (an estimated max's own entry has no plan day: the day and the exId decide). null when there is no profile.
+function prDaysOf(name, strength, exId) {
+  const L = prRecordsOf(name, exId ? new Set([String(exId)]) : null, strength);
+  return L ? new Set(L.map(r => recDay(r.day))) : null;
 }
 // The number of personal records a screen says: the career's whenever a profile is in, as Since day one says it, else the phone's twin above.
 function prCountNow() {
@@ -27464,11 +27481,13 @@ function prCountNow() {
   return recordCount();
 }
 // Is this stored entry (an estimated max on the Personal records list) a confirmed record? With a profile: the server has a strength record for that
-// lift on that day. Without one: its own key (the name AS STORED, the day, the measure) among recordEvents(), the old rule.
+// lift on that day. Without one: its own key (the name AS STORED, the day, the measure) among recordEvents(), the old rule, and only before the
+// cutoff (REC_ENGINE_FROM), where the old rule is what the server settled; a number worked out since is not called a record until the server says so.
 function isCountedRecord(e) {
   if (!e) return false;
-  const days = prDaysOf(e.lift, true);
+  const days = prDaysOf(e.lift, true, e.exId);
   if (days) return days.has(recDay(e.d));
+  if (!(String(e.d) < REC_ENGINE_FROM)) return false;
   const u = e.u === 'lb' || e.u === 'plates' ? e.u : '', k = e.lift + '|' + e.d + (u ? '|' + u : '');
   return recordEvents(loadCeilingRaw()).some(x => x.lift + '|' + x.d + (x.u ? '|' + x.u : '') === k);
 }
@@ -37158,7 +37177,7 @@ function historyFor(name) {
       if (histNorm(nm) !== want) return;
       if (e.circuit ? !(e.items || []).some(it => it.w) && !e.gear
                     : !(e.sets || []).some(histSetLogged)) return;
-      out.push({ date: s.date, readiness: s.readiness, ready: s.ready, entry: e, notes: !!s.notes });
+      out.push({ date: s.date, day: s.day, readiness: s.readiness, ready: s.ready, entry: e, notes: !!s.notes });
     });
   });
   return out;
@@ -37275,7 +37294,7 @@ function histSeries(name) {
     // A low day as the History rows say it (B19): the check-in's plan, lower or short, and not trained as written.
     // each set as the bars draw it: its weight in the measure (null in another or none), its reps (a hold's time is none), its effort
     const per = sets.map(s => { const w = weightOf(s.w), nn = Number(setReps(s, e.reps || null)); return { w: lu && w.n != null && w.unit === lu ? w.n : null, n: nn > 0 ? nn : null, r: Number(s.r) || 0 }; });
-    return { date: h.date, v, other, reps, sets: per, rpes: sets.map(s => Number(s.r)).filter(r => r > 0), notes: !!h.notes,
+    return { date: h.date, day: h.day, exId: e.exId || null, v, other, reps, sets: per, rpes: sets.map(s => Number(s.r)).filter(r => r > 0), notes: !!h.notes,
       low: !!(rd && (rd.level === 'amber' || rd.level === 'red') && !rd.asWritten) };
   });
   const vals = pts.filter(p => p.v != null);
@@ -37513,30 +37532,39 @@ function histStrength(name, S) {
   // the series in the measure the sessions were lifted in, else the one Personal Records shows (a lift kept in two measures)
   const mine = !S.assist && typeof ceilingSeries === 'function' ? ceilingSeries().filter(r => r.lift === name) : [];
   const l = mine.find(r => uKey(r.u) === uKey(S.lu)) || (mine.length ? ceilingLifts().find(x => x.lift === name) : null);
+  // The sessions of the lift, each its day, plan day and exId: a confirmed record stars the one it belongs to (prHits()), never a second session the
+  // same day or another exercise of the same name (Codex, 2026-12-14). recDates holds histRecKey()s.
+  const ses = historyFor(name), exIds = new Set(ses.map(h => h.entry && h.entry.exId).filter(Boolean).map(String));
+  const keysOf = L => new Set(ses.filter(h => L.some(r => prHits(r, h.date, h.day, h.entry && h.entry.exId))).map(h => histRecKey(h.date, h.day)));
+  const all = prRecordsOf(name, exIds, false);
   if (l && l.entries.length) {
     let run = null, top = l.entries[0];
-    const steps = [], own = new Set(), sd = prDaysOf(name, true), all = prDaysOf(name, false);
+    const steps = [];
     l.entries.forEach(e => {
       const k = Number(e.kg), rec = run == null || k > run;
-      if (rec) { if (run != null && e.auto) own.add(e.d); run = k; top = e; }
+      if (rec) { run = k; top = e; }
       steps.push({ d: e.d, v: run, own: rec && !e.auto });
     });
-    // the stars: every confirmed record of the lift (a best set or rep record too); the chip on the estimate: a strength record only
-    return { est: true, l, steps, top, recDates: all || own, strDates: sd || own };
+    // With a profile the stars are every confirmed record of the lift and the chip a strength record on the estimate's day. Without one, only the
+    // old rule's records from before the cutoff (isCountedRecord()), which the server settled: a number the phone worked out since is no record yet.
+    const sd = prRecordsOf(name, exIds, true);
+    const old = sd ? null : new Set(l.entries.filter(e => e.auto && isCountedRecord(e)).map(e => e.d));
+    return { est: true, l, steps, top, recDates: all ? keysOf(all) : new Set(ses.filter(h => old.has(h.date)).map(h => histRecKey(h.date, h.day))),
+      strDates: sd ? new Set(sd.filter(r => !r.exId || !top.exId || String(r.exId) === String(top.exId)).map(r => recDay(r.day))) : old };
   }
-  const conf = prDaysOf(name, false);
   let best = null, base = null;
   S.pts.forEach(p => {
     let b = null;
     p.sets.forEach(s => { if (!(s.n > 0)) return; const w = s.w || 0; if (!b || w > b.w || (w === b.w && s.n > b.n)) b = { w, n: s.n, r: s.r || 0 }; });
     if (!b) return;
-    b.d = p.date; b.notes = !!p.notes;
+    b.d = p.date; b.day = p.day; b.notes = !!p.notes;
     if (!base) base = b;
     if (!best || b.w > best.w || (b.w === best.w && b.n > best.n)) best = b;
   });
-  const recDates = conf ? new Set(S.pts.map(p => p.date).filter(d => conf.has(d))) : new Set();
-  return { est: false, best, base, recDates, count: conf ? conf.size : 0 };
+  return { est: false, best, base, recDates: all ? keysOf(all) : new Set(), count: all ? all.length : 0 };
 }
+// One session of a lift, as the stars name it: its date and plan day.
+function histRecKey(date, day) { return String(date) + '|' + (day == null ? '' : String(day)); }
 const HS_W = 320;   // the width of the graphs in their own units: about the inside of the card on a phone, so a 12 px label draws at 12 px
 // The record as a staircase: one step per entry, a diamond where a test or a max they added set it, the first and last dates.
 function histStairs(steps) {
@@ -37581,7 +37609,7 @@ function histStrengthHtml(name, S, R) {
   const base = R.base && R.base !== b ? `<p class="hs-str-base"><span>Baseline</span> <span>${esc(setTxt(R.base))}</span> · <span>${esc(histDayMon(R.base.d))}</span>${notes(R.base)}</p>` : '';
   const cnt = R.count ? ` <span>${R.count === 1 ? '1 personal record.' : R.count + ' personal records.'}</span>` : '';
   return `<div class="hs-card hs-str">
-    <div class="hs-str-top"><span class="hs-str-k">Your best set</span>${R.recDates.has(b.d) ? histPrChip(b.d) : ''}</div>
+    <div class="hs-str-top"><span class="hs-str-k">Your best set</span>${R.recDates.has(histRecKey(b.d, b.day)) ? histPrChip(b.d) : ''}</div>
     <div class="hs-big">${esc(big)}</div>
     <p class="hs-str-when">${b.r > 0 ? `<span>Effort ${b.r}</span> · ` : ''}<span>${esc(histDayMon(b.d))}</span>${notes(b)}</p>
     ${base}
@@ -37656,7 +37684,7 @@ function histLiftedHtml(S, target, recDates) {
       });
       const top = base - topOf(p) * k;
       if (num[i]) g += `<text class="hs-val" x="${X(i)}" y="${(top - 6).toFixed(1)}" text-anchor="middle">${topOf(p)}</text>`;
-      if (recDates.has(p.date)) g += `<path class="hs-starp" d="${histStarPath(x(i), top - (num[i] ? 26 : 11), 5.5)}"/>`;
+      if (recDates.has(histRecKey(p.date, p.day))) g += `<path class="hs-starp" d="${histStarPath(x(i), top - (num[i] ? 26 : 11), 5.5)}"/>`;
     });
     g += ticks(base + 18);
     const vy = Math.max(0, Math.floor(base - Math.max(...pts.map(topOf)) * k - 36));   // the lane starts over its tallest bar's number and star: no empty band over low reps
@@ -37724,7 +37752,7 @@ function histBodyHtml(card, name) {
   const maxes = histOwnMaxes(name, S.lu, from);
   const R = histStrength(name, S);
   // The sessions and their own maxes, newest first; on one day the session first.
-  const rows = hist.map(h => ({ d: h.date, html: histRowHtml(h, target, R.recDates.has(h.date)) }))
+  const rows = hist.map(h => ({ d: h.date, html: histRowHtml(h, target, R.recDates.has(histRecKey(h.date, h.day))) }))
     .concat(maxes.map(e => ({ d: e.d, m: 1, html: histMaxRowHtml(e, S.lu) })))
     .sort((p, q) => (p.d > q.d ? -1 : p.d < q.d ? 1 : (p.m || 0) - (q.m || 0))).map(r => r.html).join('');
   const hasRecord = typeof ceilingLifts === 'function' && ceilingLifts().some(l => l.lift === name);

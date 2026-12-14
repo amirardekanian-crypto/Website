@@ -17,6 +17,12 @@ Amir's brief and decisions: 2026-12-14 (assessment approved with seven decisions
 - **Sessions with no set log** (458 of 841 on 2026-12-14, all before 2026-10-11): training history and best sets on the phone, never a record
   (the server's engine reads only the set log). No history rebuilt.
 
+## Codex's review of cc2d5a3f (fixed the same day)
+- An old-rule record as stage166 hands it over (`kinds: []`, `kg`, no set) read "Rep record · NaN reps": `prIsOld()` now names it Estimated 1RM.
+- A confirmed record stars only its own session: the day, and the plan day and exId whenever both sides carry one (`prHits()`, `prRecordsOf()`).
+- With no profile on the phone, a number worked out since the cutoff (`REC_ENGINE_FROM` = rulebook 18's starts_on) is never called a record; the
+  old rule's settled records before it still count. `scripts/headless/records-identity.js` (in the progress area) holds all three.
+
 ## Order of release (each on Amir's go)
 1. A complete backup (coach.html → Back up now, saved and confirmed).
 2. `supabase/stage166_records_kept.sql` in one call (its own verify block runs inside it); then the schema snapshot and the restore rehearsal
