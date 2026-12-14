@@ -12813,7 +12813,7 @@ function ypGoalHTML(c, i, k, words, hit) {
   let side = '', body = '';
   if (e.type === 'plan' && e.weeks && e.weeks.length) {
     const now = e.weeks.find(w => w.state === 'now');
-    side = now ? `${now.done} of ${now.need} days this week` : `${e.full} of ${e.total} weeks`;   // not Home's "N of M this week", whose Farsi is its own
+    side = now ? `${now.done} of ${now.need} days this week` : `${e.full} of ${e.total} weeks`;   // "days": Home's own week count has its own Farsi
     body = `<div class="yp-wks" role="list">${e.weeks.map(w => `<span role="listitem" class="yp-wk is-${w.state}"><span>W${w.n}</span>${w.state === 'full' ? YP_IC.tick : ''}`
       + `<span class="sr-only">${w.state === 'full' ? 'Done' : w.state === 'now' ? `${w.done} of ${w.need} so far` : w.state === 'short' ? `${w.done} of ${w.need}` : 'To come'}</span></span>`).join('')}</div>`;
   } else if (e.type === 'lift' && e.lifts && e.lifts.length) {
