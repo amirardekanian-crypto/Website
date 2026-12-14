@@ -8,7 +8,7 @@
 -- schemas is here: Supabase makes the first four itself, and `backup` held one-off rollback copies, not part of the product.
 -- The extensions the live project has: pg_cron (pg_catalog), pg_net (extensions), pg_stat_statements (extensions), pgcrypto (extensions), plpgsql (pg_catalog), supabase_vault (vault), uuid-ossp (extensions).
 -- A new Supabase project already has all of them (plpgsql, pgcrypto, uuid-ossp, pg_stat_statements, supabase_vault).
--- 85 tables, 459 functions, 12 sequences.
+-- 85 tables, 461 functions, 12 sequences.
 
 set check_function_bodies = off;
 set search_path = public;
@@ -6665,14 +6665,16 @@ CREATE OR REPLACE FUNCTION public.coach_outcome_hit(p_athlete_id text, p_cycle_i
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-declare v_cci integer; v_words text;
+declare v_cci integer; v_words text; v_key text;
 begin
   if not public.is_coach() then raise exception 'coach only'; end if;
   select case when (pr.data ->> 'currentCycleIndex') ~ '^\d{1,3}$' then (pr.data ->> 'currentCycleIndex')::int else 0 end,
          case when p_cycle_index between 0 and 99 and p_idx between 0 and 19
                    and jsonb_typeof(pr.data -> 'cycles' -> p_cycle_index -> 'message' -> 'outcomes' -> p_idx) = 'string'
-              then btrim(pr.data -> 'cycles' -> p_cycle_index -> 'message' -> 'outcomes' ->> p_idx) end
-    into v_cci, v_words
+              then btrim(pr.data -> 'cycles' -> p_cycle_index -> 'message' -> 'outcomes' ->> p_idx) end,
+         case when p_cycle_index between 0 and 99 and p_idx between 0 and 19
+              then public.outcome_key_at(pr.data -> 'cycles' -> p_cycle_index, p_idx) end
+    into v_cci, v_words, v_key
     from public.programs pr where pr.athlete_id = p_athlete_id;
   if v_cci is null then raise exception 'outcomes:no_programme'; end if;
   if p_cycle_index is null or p_cycle_index > v_cci then raise exception 'outcomes:future'; end if;
@@ -6681,7 +6683,7 @@ begin
     delete from public.outcome_hits where athlete_id = p_athlete_id and cycle_index = p_cycle_index and idx = p_idx;
   else
     insert into public.outcome_hits as h (athlete_id, cycle_index, idx, outcome, hit, at)
-    values (p_athlete_id, p_cycle_index, p_idx, left(v_words, 600), p_hit, now())
+    values (p_athlete_id, p_cycle_index, p_idx, left(public.outcome_sig(v_words, v_key), 600), p_hit, now())
     on conflict (athlete_id, cycle_index, idx) do update set outcome = excluded.outcome, hit = excluded.hit, at = now();
   end if;
   return public.outcomes_of(p_athlete_id);
@@ -12949,6 +12951,25 @@ begin
   return public.crew_referral(v_me);
 end $function$;
 
+CREATE OR REPLACE FUNCTION public.outcome_key_at(p_cycle jsonb, p_idx integer)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO 'public'
+AS $function$
+  select case when jsonb_typeof(p_cycle -> 'message' -> 'outcome_goals' -> p_idx -> 'key') = 'string'
+              then nullif(btrim(p_cycle -> 'message' -> 'outcome_goals' -> p_idx ->> 'key'), '') end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.outcome_sig(p_words text, p_key text)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO 'public'
+AS $function$
+  select case when p_key is null or btrim(p_key) = '' then p_words else p_words || E'\n' || 'goal:' || btrim(p_key) end
+$function$;
+
 CREATE OR REPLACE FUNCTION public.outcomes_of(p_athlete text)
  RETURNS jsonb
  LANGUAGE sql
@@ -12966,15 +12987,16 @@ AS $function$
      where c.ord - 1 <= p.cci
   ),
   oc as (
-    select cy.ci, cy.cyc, (o.ord - 1)::int as idx, btrim(o.v #>> '{}') as words
+    select cy.ci, cy.cyc, (o.ord - 1)::int as idx,
+           public.outcome_sig(btrim(o.v #>> '{}'), public.outcome_key_at(cy.cyc, (o.ord - 1)::int)) as sig
       from cy cross join lateral jsonb_array_elements(
              case when jsonb_typeof(cy.cyc -> 'message' -> 'outcomes') = 'array' then cy.cyc -> 'message' -> 'outcomes' else '[]'::jsonb end
            ) with ordinality as o(v, ord)
   ),
   j as (
     select oc.ci, oc.cyc, oc.idx,
-           case when h.outcome = oc.words then h.hit end as hit,
-           case when h.outcome = oc.words then h.at end as at
+           case when h.outcome = oc.sig then h.hit end as hit,
+           case when h.outcome = oc.sig then h.at end as at
       from oc left join public.outcome_hits h on h.athlete_id = p_athlete and h.cycle_index = oc.ci and h.idx = oc.idx
   ),
   per as (
@@ -16643,6 +16665,10 @@ revoke all on function public.my_game_set(p jsonb) from public, anon, authentica
 grant execute on function public.my_game_set(p jsonb) to authenticated, service_role;
 revoke all on function public.my_partner_code(p_make boolean) from public, anon, authenticated, service_role;
 grant execute on function public.my_partner_code(p_make boolean) to authenticated, service_role;
+revoke all on function public.outcome_key_at(p_cycle jsonb, p_idx integer) from public, anon, authenticated, service_role;
+grant execute on function public.outcome_key_at(p_cycle jsonb, p_idx integer) to authenticated, service_role;
+revoke all on function public.outcome_sig(p_words text, p_key text) from public, anon, authenticated, service_role;
+grant execute on function public.outcome_sig(p_words text, p_key text) to authenticated, service_role;
 revoke all on function public.outcomes_of(p_athlete text) from public, anon, authenticated, service_role;
 grant execute on function public.outcomes_of(p_athlete text) to service_role;
 revoke all on function public.partner_code_make(p_athlete text) from public, anon, authenticated, service_role;

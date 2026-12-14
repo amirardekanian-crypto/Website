@@ -1,4 +1,4 @@
--- stage165_outcome_goal_keys.sql — a cycle goal's verdict is kept for its words AND its key (2026-12-14, LOCAL ONLY)
+-- stage165_outcome_goal_keys.sql — a cycle goal's verdict is kept for its words AND its key (2026-12-14; applied to the live project 2026-12-14 after a complete backup)
 --
 -- docs/progress-goals-brief.md §3 (Amir, 2026-12-14: "Protect existing verdicts using the goal's wording and key. Changing the success
 -- criterion must invalidate the old verdict. Preserve existing programmes and their valid historical verdicts. No historical rebuild.")
