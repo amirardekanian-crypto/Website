@@ -1,0 +1,50 @@
+{
+  "area": "2026-12-14: Body weight on Results and its page (Amir: the 7-day average shown only with two weigh-ins or more, outdated after 14 days, the last active period with its dates, the change between two dated averages in neutral words, Logged today and Edit, the calendar, the weight a strength-for-size ratio uses). Informal تو, written fresh (COM-18). Reviewed by Codex 2026-12-14: approved as drafted or replaced with its wording, used verbatim.",
+  "exact": {
+    "7-day average": "میانگین ۷ روزه",
+    "1 weigh-in": "۱ بار وزن‌کشی",
+    "Needs 2 weigh-ins in 7 days": "۲ بار وزن‌کشی تو ۷ روز لازمه",
+    "Last weighed": "آخرین وزن‌کشی",
+    "a month ago": "یه ماه پیش",
+    "Last active period": "آخرین دورهٔ وزن‌کشی",
+    "No weigh-ins in the last 7 days.": "تو ۷ روز گذشته وزن ثبت نکردی.",
+    "No weigh-ins in the last month.": "تو یه ماه گذشته وزن ثبت نکردی.",
+    "No weigh-ins in the last 3 months.": "تو ۳ ماه گذشته وزن ثبت نکردی.",
+    "Only 1 weigh-in in the last 7 days.": "تو ۷ روز گذشته فقط یه بار وزن ثبت کردی.",
+    "Only 1 weigh-in in the last month.": "تو یه ماه گذشته فقط یه بار وزن ثبت کردی.",
+    "Only 1 weigh-in in the last 3 months.": "تو ۳ ماه گذشته فقط یه بار وزن ثبت کردی.",
+    "Calendar": "تقویم",
+    "Tap a lilac day to see its weigh-in.": "روی یه روز یاسی بزن تا وزن اون روزت رو ببینی.",
+    "Each dot is a weigh-in. The line is your 7-day average, where it holds at least 2.": "هر نقطه یه وزن‌کشیه. خط میانگین وزنت رو تو ۷ روز گذشته نشون می‌ده، به شرطی که تو اون ۷ روز حداقل ۲ بار وزن ثبت کرده باشی."
+  },
+  "patterns": [
+    [
+      "(\\d+) weigh-ins",
+      "{n1} بار وزن‌کشی"
+    ],
+    [
+      "(\\d+) weeks ago",
+      "{n1} هفته پیش"
+    ],
+    [
+      "7-day average (\\d+(?:\\.\\d+)?) kg on (.+), (\\d+(?:\\.\\d+)?) kg lower than on (.+)",
+      "میانگین ۷ روزهٔ وزنت در {d2}، {n1} کیلو بود؛ {n3} کیلو کمتر از میانگین {d4}."
+    ],
+    [
+      "7-day average (\\d+(?:\\.\\d+)?) kg on (.+), (\\d+(?:\\.\\d+)?) kg higher than on (.+)",
+      "میانگین ۷ روزهٔ وزنت در {d2}، {n1} کیلو بود؛ {n3} کیلو بیشتر از میانگین {d4}."
+    ],
+    [
+      "7-day average (\\d+(?:\\.\\d+)?) kg on (.+), the same as on (.+)",
+      "میانگین ۷ روزهٔ وزنت در {d2}، {n1} کیلو بود؛ درست مثل {d3}."
+    ],
+    [
+      "7-day average (\\d+(?:\\.\\d+)?) kg",
+      "میانگین ۷ روزه {n1} کیلو"
+    ],
+    [
+      "Using (\\d+(?:\\.\\d+)?) kg from (.+)",
+      "این نسبت با وزن {n1} کیلویی که {d2} ثبت کردی حساب شده."
+    ]
+  ]
+}

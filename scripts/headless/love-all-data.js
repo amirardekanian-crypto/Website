@@ -1,5 +1,5 @@
 // Love All round 2 (2026-10-24), the data fixes of the 2026-10-20 audit, checked the way the athlete meets them.
-//   B10  Progress's Body weight row and the Body Weight screen say the SAME change, average to average, with no single date in it.
+//   B10  the Body weight card on Results and the Body Weight page say the same newest reading, when and 7-day average (one model, 2026-12-14).
 //   B14  the grey LAST under a set reads the server's history: a new phone with no set log still shows last time, in the measure last time used.
 //   B19  History's "low day" tag follows the level the day was trained at (the check-in's plan as filed), not the raw score.
 //   B21  the demo's Progress never says "Nothing here yet" (a real first-timer's still does).
@@ -15,22 +15,20 @@ const t = H.checker();
 
 const WT = { [day(33)]: { kg: 81.4, t: 1 }, [day(18)]: { kg: 80.6, t: 2 }, [day(7)]: { kg: 80.1, t: 3 }, [day(1)]: { kg: 79.8, t: 4 } };
 
-// ═════════ B10: one change, on the row and on the page ═════════
+// ═════════ B10: one model, on the card and on the page ═════════
 async function b10(browser) {
   const { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, tz: 'UTC', prog: H.fixture(), seed: { _hab_wt: WT } });
-  // Since 2026-12-11 Body weight is a card on Results (Your tools), and since the tool pages (2026-12-12) the card and its page say ONE sentence,
-  // wtTrendText(): "Average down 1.6 kg in 3 months". It was a Progress row ("71.4 kg · up 0.7 kg on your average") and the page's scoreboard.
+  // Since 2026-12-14 the card on Results and its page share wtModel(): the newest reading with when it was weighed, the 7-day average only when the
+  // last 7 days hold two readings, and no "Average down N kg in 3 months" sentence anywhere.
   await p.evaluate(() => goTo('plan'));
-  await H.until(p, () => !!document.querySelector('#weight-row-wrap .tw .tw-t'), 4000);
-  const card = await p.evaluate(() => document.querySelector('#weight-row-wrap .tw .tw-t').textContent.trim());
+  await H.until(p, () => !!document.querySelector('#weight-row-wrap .tw small.tw-w'), 4000);
+  const card = await p.evaluate(() => ({ w: document.querySelector('#weight-row-wrap .tw small.tw-w').textContent.trim(), n: document.querySelector('#weight-row-wrap .tw .tw-num').textContent.trim(), ta: !!document.querySelector('#weight-row-wrap .wt-ta'), all: document.querySelector('#weight-row-wrap').innerText }));
   await p.evaluate(() => goWeight());
-  await H.until(p, () => !!document.querySelector('#wt-body .tp-tr'), 4000);
-  const page = await p.evaluate(() => document.querySelector('#wt-body .tp-tr').textContent.trim());
-  const delta = s => (s.match(/(?:up|down) ([0-9.]+) kg/) || [])[1];
-  t.check('B10: the card on Results shows a change in kg', !!delta(card), card);
-  t.check('B10: the card and the Body Weight page say the same sentence, so the same change', !!card && card === page, JSON.stringify([card, page]));
-  t.check('B10: the change names its range ("in 3 months"), never a single date, while the range holds readings', / in 3 months$/.test(card) && !/since/i.test(card) && !/\b\d{1,2}\s+[A-Z][a-z]{2}\b/.test(card), card);
-  t.check('B10: the card says it is the average', /average/i.test(card), card);
+  await H.until(p, () => !!document.querySelector('#wt-body .tp-sub'), 4000);
+  const page = await p.evaluate(() => ({ w: document.querySelector('#wt-body .tp-sub').textContent.trim(), n: document.querySelector('#wt-body .tw-num').textContent.trim(), a7: !!document.querySelector('#wt-body .wt-a7:not(.is-none)'), all: document.querySelector('#wt-body').innerText }));
+  t.check('B10: the card and the Body Weight page say the same newest reading and the same when', card.n === page.n && card.w === page.w && /^\d+ [A-Z][a-z]{2}$/.test(card.w), JSON.stringify([card.n, card.w, page.n, page.w]));
+  t.check('B10: the 7-day average shows on both or neither (here neither: one reading in the last 7 days)', card.ta === page.a7 && !card.ta, JSON.stringify([card.ta, page.a7]));
+  t.check('B10: no "Average down/up" sentence on either', !/Average (down|up)/.test(card.all + page.all), card.all);
   t.check('B10: no page errors', p.errs.length === 0, p.errs.join(' | '));
   await ctx.close();
 }

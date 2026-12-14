@@ -42,9 +42,7 @@ signature for his voice). The plan and its order are in the audit artifact *Quie
   - **Your weeks**, unchanged but for its heading, which says only *Your weeks*: the weeks in a row are said once, on Since day one (Amir,
     2026-12-11: *"Drop the heading one"*; `paintWeeksRun()` and `#fw-run` are gone).
   - **Your tools** (`toolHTML()`, `#body-card.tw-list`): Amir's *shop window*. Each tool is one button: a head (the kind's icon in its tint, the
-    name, one count, a chevron) over a window in the kind's tint that previews the page. **Body weight** (recovery): the newest reading big, *Average
-    down 1.8 kg in 3 months* (`wtTrendText()`, the page's own sentence, its range named; *on your average* until 2026-12-12), the last 12 readings as a line with the newest ringed, the first and the newest
-    day under it. **Personal records** (strength): the three lifts put on the record last as medals, the bests' shield with the number and its
+    name, one count, a chevron) over a window in the kind's tint that previews the page. **Body weight** (recovery): since 2026-12-14 the page's own model in small, [`77-body-weight.md`](77-body-weight.md). **Personal records** (strength): the three lifts put on the record last as medals, the bests' shield with the number and its
     measure, the name and the day, *New* (orange, `--look`) on a personal record in the last 7 days (`ceilFresh()`: a number filed from a session that beat the lift's
     earlier ones and that the count counts; never a baseline or a max typed in); the head says *N lifts tracked*, the label *Your newest numbers*. **Achievements** (power): the level's medal (`cabMedal()`), *Level N*, its bar and *Next: level 13* (no XP figure on Results, as since 2026-10-19), then the three emblems won last
     as the cabinet draws them, *New* on one not seen; the head says *N of M* and *N new*. **Height** (habits, under 18) beside Body weight. A new tool
@@ -129,12 +127,8 @@ signature for his voice). The plan and its order are in the audit artifact *Quie
   kind's icon, the name as the page's h1, one count) over its window in the kind's tint, grown, and `tpOn()` puts `.tp-on` on the screen, which
   hides the old cover (eyebrow, title, scoreboard, line). Log a max's picker and form (`ceilHeadPlain()`) take it off and keep that cover. Each
   screen's fade is its tool's kind (recovery, strength, power).
-  - **Body weight**: the window is the newest reading at display size, *Last weighed 9 Dec*, the trend in one sentence (`wtTrendText()`, also the
-    card's: *Average down 1.8 kg in 3 months*, *Same average as a month ago*, or *since 17 Sep* when fewer than two readings fall in the range), the
-    range as one pill of three, and the line (`wtChartHtml()`: the 7-day average with the fill under it, a dot per reading, the newest ringed, the
-    first and last day, no axes) with its one-line legend. **The range opens on 3 months** (`_wtRange = 90`, it was 30), so the page opens on the
-    readings the card draws. Under the card: Today's weight and Weigh in, then **Strength for your size** (`wtSizeHtml()`: the best lift's estimate
-    over this body weight, a door to Personal records; nothing without a kg or lb estimate), Every reading, the water note and Delete all.
+  - **Body weight**: since 2026-12-14, [`77-body-weight.md`](77-body-weight.md) (one model for the card and the page, outdated readings, gaps,
+    the calendar, the weigh-in a strength-for-size ratio uses).
   - **Personal records**: the plates picture (`tpPicHTML()`, `assets/art/moments/pr-1-v1.webp` cut to 2:1 by CSS, nothing on it, ← on it), the
     retest when one is due, then the card: the best lift as the big medal (`ceilShieldHTML()`) with *Your best lift*, its name, the ratio as a pill
     and one line, then the two counts side by side (`.tp-counts`: *N lifts tracked*, *N personal records*, the career's number when the profile

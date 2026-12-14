@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=23" data-fa="/assets/js/i18n-fa.js?v=147"></script>
+<script src="/assets/js/i18n.js?v=23" data-fa="/assets/js/i18n-fa.js?v=148"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -2824,6 +2824,65 @@
   .wt-chips .wt-chip.wt-chip-on, .wt-chips .wt-chip[aria-pressed="true"] { background: var(--fill); color: var(--act-on); box-shadow: none; }
   body[data-dark] .wt-chips .wt-chip.wt-chip-on, body[data-dark] .wt-chips .wt-chip[aria-pressed="true"] { background: var(--mark); }
   .wt-chips .wt-chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  /* BODY WEIGHT (2026-12-14): one chart in the card's own lilac on Results and on the page: dots the weigh-ins, the line and its light fill the 7-day
+     average (never across a gap), weight labels on the left, dates under it; changes in grey (no colour for up or down: goals differ). */
+  /* No left or right in these rules: in Farsi i18n.js swaps them, and a chart is drawn left to right in both languages. Positions are inline. */
+  .wt-ch { position: relative; display: block; margin-top: 14px; }
+  .wt-ch.is-small { margin-top: 12px; }
+  .wt-pl { position: relative; display: block; height: 140px; }
+  .wt-ch.is-small .wt-pl { height: 64px; }
+  .wt-pl svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+  .wt-av { fill: none; stroke: var(--k-rec-f); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .wt-ar { fill: var(--k-rec-tint); stroke: none; }
+  .wt-pt { position: absolute; width: 8px; height: 8px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--k-rec-f); }
+  .wt-pt.is-now { width: 12px; height: 12px; background: var(--row); box-shadow: inset 0 0 0 3px var(--k-rec-f); }
+  .wt-yl { position: absolute; top: 0; width: 30px; height: 140px; }
+  .wt-yl span { position: absolute; transform: translateY(-50%); font: 500 var(--fs-label)/1 'Barlow', sans-serif; color: var(--grey); font-variant-numeric: tabular-nums; }
+  .wt-xl { position: absolute; bottom: 0; height: 16px; }
+  .wt-xl span { position: absolute; top: 0; transform: translateX(-50%); font: 500 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--grey); white-space: nowrap; }
+  .wt-xl span:first-child { transform: none; }
+  .wt-xl span:last-child { transform: translateX(-100%); }
+  .wt-xl span:only-child { transform: none; }
+  .wt-top { align-items: flex-start; flex-wrap: wrap; gap: 8px 16px; }
+  .wt-top > * { min-width: 0; }
+  .wt-a7 { flex: 1 1 auto; }
+  .wt-a7 { display: grid; justify-items: end; gap: 2px; text-align: end; }
+  .wt-a7 small { font: 500 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .wt-a7 b { display: inline-flex; align-items: baseline; gap: 3px; font: 800 var(--fs-title)/1 'Barlow', sans-serif; color: var(--k-rec-t); font-variant-numeric: tabular-nums; }
+  .wt-a7 b small { font-weight: 600; }
+  .wt-a7.is-none small + small { max-width: 13ch; }
+  .wt-chg, .wt-few { margin: 12px 0 0; font: 600 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
+  .wt-few { color: var(--ink); }
+  .wt-per { display: block; margin-top: 10px; font: 500 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
+  .wt-per-l { font-weight: 700; color: var(--ink); }
+  .wt-per-l { display: block; }   /* the dates on their own line (Codex, 2026-12-14) */
+  .wt-ta { display: block; margin-top: 4px; color: var(--k-rec-t); }
+  .tw-w { display: block; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .wt-using { display: block; margin-top: 2px; font: 500 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
+  .wt-using > span, .tw-w > span, .tp-sub > span, .wt-per-d > span, .wt-pick > span { unicode-bidi: isolate; }
+  .wt-entry.is-done .wt-done { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 10px; padding: 0 4px 0 14px; border-radius: 12px; background: var(--k-rec-tint); }
+  .wt-done b { font: 800 var(--fs-title)/1 'Barlow', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .wt-done-t { flex: 1; min-width: 0; font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--k-rec-t); }
+  .wt-edit { min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--ink); font: 700 var(--fs-body)/1 'Barlow', sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .wt-hh { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .wt-vw { display: flex; gap: 6px; }
+  .wt-vw .wt-chip { min-height: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--row); box-shadow: inset 0 0 0 1px var(--box); color: var(--ink); font: 600 var(--fs-small)/1 'Barlow', sans-serif; cursor: pointer; }
+  .wt-vw .wt-chip[aria-pressed="true"] { background: var(--fill); color: var(--act-on); box-shadow: none; }
+  body[data-dark] .wt-vw .wt-chip[aria-pressed="true"] { background: var(--mark); }
+  .wt-cal { margin: 8px var(--g) 0; padding: 14px; border-radius: 20px; background: var(--row); box-shadow: var(--sh); }
+  .wt-cr { display: grid; grid-template-columns: 52px repeat(7, minmax(0, 1fr)); gap: 4px; align-items: center; }
+  .wt-cr + .wt-cr { margin-top: 4px; }
+  .wt-dw, .wt-wl { font: 500 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--grey); text-align: center; }
+  .wt-wl { text-align: start; white-space: nowrap; }
+  .wt-c { display: block; aspect-ratio: 1; max-height: 34px; margin: 0 auto; width: 100%; padding: 0; border: 0; border-radius: 8px; background: var(--box); }
+  .wt-c.is-fut { background: transparent; box-shadow: inset 0 0 0 1px var(--hair); }
+  .wt-c.is-on { background: var(--k-rec-f); cursor: pointer; }
+  .wt-c.is-now { box-shadow: 0 0 0 2px var(--row), 0 0 0 4px var(--ink); }
+  .wt-c.is-sel { box-shadow: 0 0 0 2px var(--row), 0 0 0 4px var(--k-rec-t); }
+  .wt-c:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .wt-pick { margin: 12px 0 0; font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .wt-pick b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .wt-tip { margin: 4px 0 0; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
   .wt-clear { display: block; width: calc(100% - 2 * var(--g)); min-height: 44px; margin: 22px var(--g) 0; padding: 0; border: 0; border-radius: 0; background: none; text-align: left; cursor: pointer;
     font: 700 var(--fs-body)/1.2 'Barlow Condensed', sans-serif; letter-spacing: 0; color: var(--clay-ink); }
   .wt-clear:focus-visible { outline: 2px solid var(--clay-ink); outline-offset: 2px; }
@@ -8901,7 +8960,7 @@
   #screen-ceiling .ceil-pr-k::before { display: none; }
   #screen-ceiling .ceil-pr-t { font: 700 var(--fs-display)/1 'Barlow', sans-serif; letter-spacing: -.02em; text-transform: none; color: var(--ink); }
   #screen-ceiling .ceil-chartwrap, #screen-weight .ceil-chartwrap { margin: 16px var(--g) 0; padding: 16px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
-  #screen-ceiling .ceil-trace, #screen-weight .ceil-trace { stroke: var(--k-str-f); } #screen-ceiling .ceil-dot, #screen-weight .ceil-dot { fill: var(--k-str-f); }
+  #screen-ceiling .ceil-trace { stroke: var(--k-str-f); } #screen-ceiling .ceil-dot { fill: var(--k-str-f); }
   /* the header sits 16-24 px over its first card, as cards sit apart everywhere else (it was 44: the head's padding plus the card's margin) */
   #screen-ceiling .ceil-head, #screen-weight .ceil-head, #screen-achievements .ceil-head { padding-bottom: 0; }
   /* the sparkline in the strength colour; a lift that went down is grey, never the old clay */
@@ -25287,7 +25346,7 @@ function ceilingBwHTML(est, u) {
   const bw = latestBodyWeight();
   if (!bw || !(bw.kg > 0) || uKey(u) === 'plates') return '';
   const kg = uKey(u) === 'lb' ? est * 0.45359237 : est;
-  return '<b>' + (kg / bw.kg).toFixed(2) + '</b> <span>× body weight</span>';
+  return '<b>' + (kg / bw.kg).toFixed(2) + '</b> <span>× body weight</span>' + wtUsingHtml(bw);   // the weigh-in it divides by (2026-12-14)
 }
 
 // ── THE TEST'S GUIDE FROM A CARD (SESS-07): one quiet link on an opened card that is the RM retest or names a guideTest ──
@@ -27809,7 +27868,7 @@ function renderCeiling() {
   // out of the onclick attribute and kill the button.
   const hero = `<button type="button" class="tp-hero" onclick="renderCeilingLiftAt(${lifts.indexOf(best)})">${ceilShieldHTML(best, 'tp-sh-l')}`
     + `<span class="tp-hero-t"><small class="tw-lab">Your best lift</small><b class="tp-hero-n" translate="no">${esc(best.lift)}</b>`
-    + (ratio ? `<span class="tp-pill">${ratio} × your body weight</span><small class="tp-sub">On court, strong for your size beats raw kilos.</small>` : '') + `</span></button>`;
+    + (ratio ? `<span class="tp-pill">${ratio} × your body weight</span>${wtUsingHtml(bw)}<small class="tp-sub">On court, strong for your size beats raw kilos.</small>` : '') + `</span></button>`;
   const prN = prCountNow();
   const wall = lifts.map((l, i) => {
     const d = Math.round(l.delta * 10) / 10;
@@ -34475,26 +34534,17 @@ function bodyWeightSeries() {
 // This app owns <id>_hab_wt (it writes, pushes and merges it; see "Writing body
 // weight" below). The row reads the series; a tap opens the Body Weight screen
 // (goWeight()), the one place a reading is logged.
-// A tool on Results since 2026-12-11 (toolHTML()): the newest reading big, the change on your average, and the last twelve readings as a line with the
-// newest ringed, between the first one's day and the newest's. Drawn left to right in both languages, as every chart in the app.
+// A tool on Results since 2026-12-11 (toolHTML()). Since 2026-12-14 it reads the page's own model (wtModel(), three months): the newest reading big with
+// its date (outdated: Last weighed, the date and how long ago), the 7-day average when it holds two readings or more, and the same chart in small: the
+// three months' dots and average, or, outdated with too few readings in them, the last active period with its dates. Never a trend the page would not say.
 function weightCardHtml() {
   const series = bodyWeightSeries();
   if (!series.length) return toolHTML({ kind: 'hk-rec', ic: 'weight', name: 'Body weight', sum: '', click: 'goWeight()', body: '<span class="tw-empty">Tap to add your first reading.</span>' });
-  const last = series[series.length - 1];
-  // The same sentence as the Body Weight page (B10, 2026-10-24; the tool pages, 2026-12-11): wtTrendText(), average against average over the named range.
-  const trend = wtTrendText(series);
-  const pts = series.slice(-12);
-  let chart = '';
-  if (pts.length >= 2) {
-    const v = pts.map(q => q.kg), lo = Math.min(...v), hi = Math.max(...v), span = (hi - lo) || 1;
-    const X = i => +(i / (pts.length - 1) * 100).toFixed(2), Y = n => +(8 + (1 - (n - lo) / span) * 84).toFixed(2);   // a share of the box, 8 % clear top and bottom
-    const line = v.map((n, i) => `${X(i)},${Y(n)}`).join(' L');
-    chart = `<span class="tw-ch" dir="ltr" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="tw-ca" d="M${line} L100,100 L0,100 Z"/><path class="tw-cl" d="M${line}"/></svg>`
-      + `<span class="tw-dot" style="left:calc(100% - 5px);top:calc(${Y(v[v.length - 1])}% - 5px)"></span></span>`
-      + `<span class="tw-dates" dir="ltr"><span>${esc(fmtCeilDate(pts[0].d))}</span><span>${last.d === ymdLocal(new Date()) ? 'Today' : esc(fmtCeilDate(last.d))}</span></span>`;
-  }
+  const m = wtModel(series, 90);
+  const a7 = m.avg7 ? `<small class="tw-t wt-ta">7-day average ${esc(wtKg(m.avg7.kg))} kg</small>` : '';
+  const chart = m.stale ? wtPeriodHtml(m, true) : m.view ? wtChartHtml(m, m.view.idx, m.view.from, m.view.to, true) : '';
   return toolHTML({ kind: 'hk-rec', ic: 'weight', name: 'Body weight', sum: `${series.length} ${series.length === 1 ? 'reading' : 'readings'}`, click: 'goWeight()',
-    body: `<span class="tw-big"><span class="tw-num">${esc(String(last.kg))}<small>kg</small></span><small class="tw-t">${esc(trend)}</small></span>${chart}` });
+    body: `<span class="tw-big"><span class="tw-num">${esc(wtKg(m.last.kg))}<small>kg</small></span><small class="tw-w">${wtWhenHtml(m)}</small></span>${a7}${chart}` });
 }
 
 // ── Writing body weight ────────────────────────────────────────────────────
@@ -34522,142 +34572,243 @@ function clearAllWeight() {
   localStorage.setItem(wtKey(), JSON.stringify(w));
 }
 
-// The 7-day rolling average evaluated on each day that HAS a reading. Sparse
-// history is normal — someone weighing twice a week is not doing it wrong — so
-// this averages whatever falls in the trailing window rather than demanding one
-// reading a day, and a lone reading averages to itself.
-const WT_AVG_WINDOW = 7;
+// ── THE BODY WEIGHT MODEL (Amir, 2026-12-14: "Average down 0.4 kg in 3 months" from four readings in September; 7 days showing September; the card
+// and the page drawing two different lines) ── ONE model for the card on Results and the page, so they say the same thing in the same words:
+//   · the 7-day rolling average is worked out on each day that has a reading, over the WHOLE history, before any range is applied (wtAvgSeries()):
+//     changing the range never changes a day's average. Each carries how many readings it averages (n);
+//   · an average is shown only when it averages at least WT_MIN_AVG readings: one reading is a reading, never "an average";
+//   · OUTDATED: the newest reading is more than WT_STALE_DAYS old. Then no 7-day average, no change, no trend and no range: the newest reading with its
+//     date and how long ago, and the last active period with its own dates;
+//   · a GAP of more than WT_GAP_DAYS between two readings breaks the line: no line or shading is drawn across it (wtModel()'s segments);
+//   · a range (7 days, 1 month, 3 months) is the days ending today. With fewer than two readings in it the page says so: it never falls back to older
+//     readings;
+//   · the change compares two 7-day averages on two real reading days, each of at least two readings, inside one active period, both dated. It is said
+//     in neutral words and colour: athletes have different goals.
+const WT_AVG_WINDOW = 7, WT_STALE_DAYS = 14, WT_GAP_DAYS = 14, WT_MIN_AVG = 2;
+function wtDay(iso) { const m = String(iso).split('-'); return Date.UTC(+m[0], +m[1] - 1, +m[2]) / 864e5; }
+function wtIso(n) { return new Date(n * 864e5).toISOString().slice(0, 10); }
+const wtKg = v => String(Math.round(v * 10) / 10);
+// The 7-day rolling average on each day that HAS a reading, with how many readings it averages. Sparse history is normal (twice a week is not wrong):
+// it averages whatever falls in the trailing window.
 function wtAvgSeries(series) {
   return series.map((p, i) => {
-    const from = new Date(p.d + 'T00:00:00');
-    from.setDate(from.getDate() - (WT_AVG_WINDOW - 1));
-    const vals = series.slice(0, i + 1).filter(q => new Date(q.d + 'T00:00:00') >= from).map(q => q.kg);
-    return { d: p.d, kg: vals.reduce((s, v) => s + v, 0) / vals.length };
+    const d = wtDay(p.d), vals = series.slice(0, i + 1).filter(q => d - wtDay(q.d) < WT_AVG_WINDOW).map(q => q.kg);
+    return { d: p.d, kg: vals.reduce((s, v) => s + v, 0) / vals.length, n: vals.length };
   });
 }
-// AVERAGE against AVERAGE, never first reading against last. Two single
-// mornings can differ by a kilo of water and say nothing at all.
-function wtChange(series) {
-  const s = wtAvgSeries(series);
-  if (s.length < 2) return null;
-  return { delta: +(s[s.length - 1].kg - s[0].kg).toFixed(1), n: s.length };
+// How long ago, in words: "today", "yesterday", "5 days ago", "11 weeks ago", "4 months ago".
+function wtAgo(days) {
+  if (days <= 0) return 'today';
+  if (days === 1) return 'yesterday';
+  if (days < 14) return days + ' days ago';
+  if (days < 91) return Math.round(days / 7) + ' weeks ago';
+  const m = Math.round(days / 30.44);
+  return m === 1 ? 'a month ago' : m + ' months ago';
 }
-
-// 7 · 30 · 90 days. Three months since the tool pages (2026-12-11; it was one month): the page opens on the same readings the card on Results draws.
-let _wtRange = 90;
-// The readings inside the chosen range (all of them when fewer than two fall inside). The screen and the Progress row both use it.
-function wtRangeWin(all) {
-  const from = new Date(); from.setDate(from.getDate() - _wtRange);
-  return all.filter(e => new Date(e.d + 'T00:00:00') >= from);
+function wtModel(all, range) {
+  if (!all.length) return null;
+  const today = ymdLocal(new Date()), td = wtDay(today), avg = wtAvgSeries(all), last = all[all.length - 1];
+  const age = td - wtDay(last.d), stale = age > WT_STALE_DAYS;
+  const wk = all.filter(e => td - wtDay(e.d) < WT_AVG_WINDOW && wtDay(e.d) <= td);
+  const avg7 = !stale && wk.length >= WT_MIN_AVG ? { kg: wk.reduce((s, e) => s + e.kg, 0) / wk.length, n: wk.length } : null;
+  // active periods: readings no more than WT_GAP_DAYS apart
+  const seg = [];
+  all.forEach((e, i) => { seg.push(i && wtDay(e.d) - wtDay(all[i - 1].d) > WT_GAP_DAYS ? seg[i - 1] + 1 : (i ? seg[i - 1] : 0)); });
+  const inR = all.map((e, i) => i).filter(i => td - wtDay(all[i].d) < range);
+  const view = inR.length >= 2 ? { idx: inR, from: wtIso(td - range + 1), to: today } : null;
+  const lastSeg = all.map((e, i) => i).filter(i => seg[i] === seg[all.length - 1]);
+  const period = stale ? { idx: lastSeg, from: all[lastSeg[0]].d, to: last.d } : null;
+  let change = null;
+  if (!stale && view) {
+    const k = seg[inR[inR.length - 1]], c = inR.filter(i => seg[i] === k && avg[i].n >= WT_MIN_AVG);
+    if (c.length >= 2) { const a = avg[c[0]], b = avg[c[c.length - 1]]; change = { a, b, delta: Math.round((b.kg - a.kg) * 10) / 10 }; }
+  }
+  return { all, avg, seg, last, age, stale, avg7, inRange: inR.length, view, period, change, today };
 }
-function wtRangeSeries(all) {
-  const win = wtRangeWin(all);
-  return win.length >= 2 ? win : all;
+// The latest reading's line: "Today", "29 Sep", or, outdated, "Last weighed 29 Sep · 11 weeks ago". Each piece its own text (Farsi swaps each).
+function wtWhenHtml(m) {
+  if (m.age <= 0) return '<span>Today</span>';
+  if (!m.stale) return `<span>${esc(fmtCeilDate(m.last.d))}</span>`;
+  return `<span>Last weighed</span> <span>${esc(fmtCeilDate(m.last.d))}</span> · <span>${esc(wtAgo(m.age))}</span>`;
 }
-// The trend as one sentence, on the card and the page alike: the 7-day average now against the average at the start of the range, and the range named
-// (with fewer than two readings in it, the whole series counts and the sentence says since when). One text node, so its Farsi is written whole.
-function wtTrendText(all) {
-  const ch = wtChange(wtRangeSeries(all));
-  if (!ch) return 'First reading';
-  const inRange = wtRangeWin(all).length >= 2, since = 'since ' + fmtCeilDate(all[0].d);
-  if (ch.delta === 0) return inRange ? 'Same average as ' + ({ 7: '7 days ago', 30: 'a month ago', 90: '3 months ago' }[_wtRange] || 'before') : 'Same average ' + since;
-  const span = inRange ? ({ 7: 'in 7 days', 30: 'in a month', 90: 'in 3 months' }[_wtRange] || '') : since;
-  return `Average ${ch.delta > 0 ? 'up' : 'down'} ${Math.abs(ch.delta)} kg ${span}`.trim();
+// The change, said plainly between two dated 7-day averages (one text node: one pattern in Farsi).
+function wtChangeText(c) {
+  const head = `7-day average ${wtKg(c.b.kg)} kg on ${fmtCeilDate(c.b.d)}`;
+  if (c.delta === 0) return `${head}, the same as on ${fmtCeilDate(c.a.d)}`;
+  return `${head}, ${wtKg(Math.abs(c.delta))} kg ${c.delta < 0 ? 'lower' : 'higher'} than on ${fmtCeilDate(c.a.d)}`;
 }
-// Strength for your size (the tool pages, 2026-12-11): Personal records' ratio, the best lift over this body weight, as one door to that page.
+// The chart, over [from, to] in days (a range ends today; the last active period is its own first to last day): each reading a dot, the 7-day average
+// a line with a light fill under it, drawn only through averages of two readings or more and never across a gap. The newest reading is ringed.
+// small: the card on Results (no weight labels, two dates). Drawn left to right in both languages, as every chart in the app.
+function wtChartHtml(m, idx, from, to, small) {
+  const f = wtDay(from), t = wtDay(to), span = Math.max(1, t - f);
+  const X = d => +(((wtDay(d) - f) / span) * 100).toFixed(2);
+  const vals = idx.map(i => m.all[i].kg).concat(idx.filter(i => m.avg[i].n >= WT_MIN_AVG).map(i => m.avg[i].kg));
+  let lo = Math.floor(Math.min(...vals)), hi = Math.ceil(Math.max(...vals));
+  if (hi - lo < 2) { const mid = (hi + lo) / 2; lo = Math.floor(mid - 1); hi = lo + 2; }
+  const Y = v => +(6 + (1 - (v - lo) / (hi - lo)) * 88).toFixed(2);
+  // the average's runs: consecutive readings in one active period whose average holds two readings or more
+  const runs = [];
+  let run = [];
+  idx.forEach((i, k) => {
+    const ok = m.avg[i].n >= WT_MIN_AVG, joined = k > 0 && m.seg[idx[k - 1]] === m.seg[i] && m.avg[idx[k - 1]].n >= WT_MIN_AVG;
+    if (!ok) { if (run.length) runs.push(run); run = []; return; }
+    if (!joined && run.length) { runs.push(run); run = []; }
+    run.push(i);
+  });
+  if (run.length) runs.push(run);
+  const paths = runs.map(r => {
+    const p = r.map(i => `${X(m.all[i].d)},${Y(m.avg[i].kg)}`);
+    if (r.length === 1) return '';   // one averaged point is no line
+    return `<path class="wt-ar" d="M${p.join(' L')} L${X(m.all[r[r.length - 1]].d)},100 L${X(m.all[r[0]].d)},100 Z"/><path class="wt-av" d="M${p.join(' L')}"/>`;
+  }).join('');
+  const nowI = m.all.length - 1;
+  const dots = idx.map(i => `<i class="wt-pt${i === nowI ? ' is-now' : ''}" style="left:${X(m.all[i].d)}%;top:${Y(m.all[i].kg)}%"></i>`).join('');
+  const ticks = small ? [f, t] : (span >= 4 ? [0, 1, 2].map(k => Math.round(f + span * k / 2)) : [f, t]);   // three dates: room for Farsi month names at 320 px
+  const xl = [...new Set(ticks)].map(n => `<span style="left:${((n - f) / span * 100).toFixed(2)}%">${esc(fmtCeilDate(wtIso(n)))}</span>`).join('');
+  const yl = small ? '' : `<span class="wt-yl" style="left:0" aria-hidden="true">${[hi, (hi + lo) / 2, lo].map(v => `<span style="top:${Y(v)}%;right:0">${esc(wtKg(v))}</span>`).join('')}</span>`;
+  const pad = small ? 0 : 34;
+  return `<span class="wt-ch${small ? ' is-small' : ''}" dir="ltr" style="padding:0 0 22px ${pad}px" aria-hidden="true">${yl}<span class="wt-pl"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${paths}</svg>${dots}</span>`
+    + `<span class="wt-xl" style="left:${pad}px;right:0">${xl}</span></span>`;
+}
+// The last active period, labelled with its own dates (outdated, or a range with too few readings): never a current trend.
+function wtPeriodHtml(m, small) {
+  const p = m.period;
+  if (!p) return '';
+  const n = p.idx.length;
+  return `<span class="wt-per"><span class="wt-per-l">Last active period</span> <span class="wt-per-d"><span>${esc(fmtCeilDate(p.from))}</span> – <span>${esc(fmtCeilDate(p.to))}</span></span>`
+    + `${small ? '' : ` · <span>${n === 1 ? '1 weigh-in' : n + ' weigh-ins'}</span>`}</span>`
+    + (n >= 2 ? wtChartHtml(m, p.idx, p.from, p.to, small) : '');
+}
+// What a range with fewer than two readings says, instead of older readings.
+function wtFewText(n, range) {
+  const r = { 7: 'in the last 7 days', 30: 'in the last month', 90: 'in the last 3 months' }[range] || '';
+  return n ? `Only 1 weigh-in ${r}.` : `No weigh-ins ${r}.`;
+}
+// Strength for your size (the tool pages, 2026-12-11): Personal records' ratio, the best lift over this body weight, as one door to that page. The
+// calculation is unchanged; since 2026-12-14 it says which weigh-in it divides by, and how long ago when that reading is outdated (wtUsingHtml()).
 // Nothing without an estimate in kilograms or pounds (a plates lift has no weight to divide).
-function wtSizeHtml(kg) {
+function wtSizeHtml(bw) {
   let lifts = [];
   try { lifts = ceilingLifts(); } catch (e) { lifts = []; }
-  if (!lifts.length || !(kg > 0)) return '';
+  if (!lifts.length || !bw || !(bw.kg > 0)) return '';
   const best = ceilingBest(lifts), bkg = recKgEq(best.latest);
   if (bkg == null) return '';
   return `<button type="button" class="hrow tp-size" onclick="goTo('ceiling')">${hrowIc('records')}<span class="hrow-b"><span class="hrow-l">Strength for your size</span>`
-    + `<span class="hrow-q">${(bkg / kg).toFixed(2)} × your body weight on the ${esc(best.lift)}</span></span><span class="hrow-a" aria-hidden="true">›</span></button>`;
+    + `<span class="hrow-q">${(bkg / bw.kg).toFixed(2)} × your body weight on the ${esc(best.lift)}</span>${wtUsingHtml(bw)}</span><span class="hrow-a" aria-hidden="true">›</span></button>`;
+}
+// The body weight a ratio is worked out with: "Using 92.4 kg from 29 Sep", and "· 11 weeks ago" when that reading is outdated.
+function wtUsingHtml(bw) {
+  if (!bw || !(bw.kg > 0)) return '';
+  const age = daysSince(bw.d);
+  return `<span class="wt-using"><span>Using ${esc(wtKg(bw.kg))} kg from ${esc(fmtCeilDate(bw.d))}</span>${age != null && age > WT_STALE_DAYS ? ` · <span>${esc(wtAgo(age))}</span>` : ''}</span>`;
 }
 function goWeight() { goTo('weight'); }
 window.goWeight = goWeight;
 window.setWtRange = function (d) { _wtRange = d; renderWeightScreen(); };
+// 7 · 30 · 90 days. Three months since the tool pages (2026-12-11): the page opens on the same readings the card on Results draws.
+let _wtRange = 90;
+let _wtEdit = false, _wtView = 'list', _wtPick = null;   // this visit only: editing today's reading, the history as a list or a calendar, the day tapped
+window.setWtView = function (v) { _wtView = v; renderWeightScreen(); };
+window.wtEditToday = function () { _wtEdit = true; renderWeightScreen(); const el = document.getElementById('wt-input'); if (el) el.focus(); };
+window.wtPickDay = function (d) { _wtPick = d; renderWeightScreen(); };
 
 function renderWeightScreen() {
   const all = bodyWeightSeries();
   const body = document.getElementById('wt-body');
   // THE TOOL PAGE (2026-12-11): the page opens as its card on Results, full size. The old cover (eyebrow, title, scoreboard, line) is hidden (.tp-on);
-  // the card's head is the title, its window the newest reading, the trend, the range and the line.
+  // the card's head is the title, its window the newest reading, the 7-day average, the range and the chart.
   tpOn('weight', true);
   paintCover('wt-board', 'wt-line', null, '');
   if (!all.length) {
     body.innerHTML = tpCardHTML({ kind: 'hk-rec', ic: 'weight', title: 'Body weight', sum: '',
       body: `<span class="tw-empty"><strong>Nothing logged yet.</strong> <span>One reading is just a number.
         A few over a few weeks is the trend, and the trend is the part worth having.</span></span>` })
-      + wtEntryHtml() + `
+      + wtEntryHtml(null) + `
       <p class="ceil-note">Your weight over time. Weigh yourself at the same time of day,
       ideally first thing, and the line means something.</p>`;
     return;
   }
-
-  const use  = wtRangeSeries(all);
-  const last = all[all.length - 1];
-
+  const m = wtModel(all, _wtRange), last = m.last;
   const chips = [[7, '7 days'], [30, '1 month'], [90, '3 months']].map(([d, l]) =>
     `<button type="button" class="wt-chip${_wtRange === d ? ' wt-chip-on' : ''}" aria-pressed="${_wtRange === d}" onclick="setWtRange(${d})">${l}</button>`
   ).join('');
-  const win = `<span class="tp-top"><span class="tp-big"><span class="tw-num">${esc(String(last.kg))}<small>kg</small></span><small class="tp-sub">Last weighed ${esc(fmtCeilDate(last.d))}</small></span>`
-    + `<span class="tw-t tp-tr">${esc(wtTrendText(all))}</span></span>`
-    + `<span class="wt-chips" role="group" aria-label="Range">${chips}</span>`
-    + wtChartHtml(use)
-    + (use.length >= 2 ? '<small class="tp-cap">The line is your 7-day average. Each dot is a weigh-in.</small>' : '');
-
-  body.innerHTML = tpCardHTML({ kind: 'hk-rec', ic: 'weight', title: 'Body weight', sum: `${all.length} ${all.length === 1 ? 'reading' : 'readings'}`, body: win })
-    + wtEntryHtml()
-    + wtSizeHtml(last.kg) + `
-    <div class="prog-sec">Every reading</div>
-    <div class="ceil-rows">${all.slice().reverse().map(e => `
-      <div class="wt-row">
-        <span class="wt-row-d">${esc(fmtCeilDate(e.d))}</span>
-        <b>${e.kg} kg</b>
-        <button type="button" class="wt-del" onclick="armedTap(this, 'Delete?', () => deleteWeight('${e.d}'))" aria-label="Delete this reading">✕</button>
-      </div>`).join('')}</div>
-    <p class="ceil-note">Day to day a kilo is water. The line is the real answer.</p>
-    <button type="button" class="wt-clear" onclick="confirmClearWeight(this)">Delete all my weight history</button>`;
+  const a7 = m.avg7 ? `<span class="wt-a7"><small>7-day average</small><b>${esc(wtKg(m.avg7.kg))}<small>kg</small></b><small>${m.avg7.n} weigh-ins</small></span>`
+    : (!m.stale ? '<span class="wt-a7 is-none"><small>7-day average</small><small>Needs 2 weigh-ins in 7 days</small></span>' : '');
+  const top = `<span class="tp-top wt-top"><span class="tp-big"><span class="tw-num">${esc(wtKg(last.kg))}<small>kg</small></span><small class="tp-sub">${wtWhenHtml(m)}</small></span>${a7}</span>`;
+  let range;
+  // Outdated: no range at all (none of them would be current), the last active period with its own dates instead.
+  if (m.stale) {
+    range = wtPeriodHtml(m, false);
+  } else if (m.view) {
+    range = wtChartHtml(m, m.view.idx, m.view.from, m.view.to, false)
+      + (m.change ? `<p class="wt-chg">${esc(wtChangeText(m.change))}</p>` : '')
+      + '<small class="tp-cap">Each dot is a weigh-in. The line is your 7-day average, where it holds at least 2.</small>';
+  } else {
+    range = `<p class="wt-few">${esc(wtFewText(m.inRange, _wtRange))}</p>` + wtPeriodHtml(m, false);
+  }
+  body.innerHTML = tpCardHTML({ kind: 'hk-rec', ic: 'weight', title: 'Body weight', sum: `${all.length} ${all.length === 1 ? 'reading' : 'readings'}`,
+      body: top + (m.stale ? '' : `<span class="wt-chips" role="group" aria-label="Range">${chips}</span>`) + range })
+    + wtEntryHtml(all)
+    + wtSizeHtml({ kg: last.kg, d: last.d })
+    + wtHistoryHtml(all, m);
 }
 
-// The weigh-in box sits under the headline number (BW-01, 2026-09-26): it used to come after
-// the chart and EVERY reading, 949 px down with 8 readings and further each week, so the
-// screen's one action got harder to reach the more it was used. Since the tool pages (2026-12-11) it sits right under the card.
-// Line = rolling average, dots = the raw readings. Never the other way round:
-// a line through raw readings implies a precision the bathroom scale does not have.
-// In the card's look (the tool pages, 2026-12-11): the fill under the line, the newest reading ringed, the first and last day under it, no axes.
-// Drawn left to right in both languages, as every chart in the app.
-function wtChartHtml(series) {
-  if (series.length < 2) return '';
-  const avg = wtAvgSeries(series);
-  const vals = series.map(e => e.kg).concat(avg.map(e => e.kg));
-  const lo = Math.min(...vals), hi = Math.max(...vals), span = (hi - lo) || 1;
-  const W = 300, H = 140;
-  const t0 = new Date(series[0].d + 'T00:00:00').getTime();
-  const t1 = new Date(series[series.length - 1].d + 'T00:00:00').getTime();
-  const x = d => +(t1 === t0 ? W / 2 : ((new Date(d + 'T00:00:00').getTime() - t0) / (t1 - t0)) * (W - 20) + 10).toFixed(1);
-  const y = v => +(H - 14 - ((v - lo) / span) * (H - 30)).toFixed(1);
-  const pts = avg.map(e => `${x(e.d)},${y(e.kg)}`), now = series[series.length - 1];
-  return `<span class="ceil-chartwrap" dir="ltr"><svg class="ceil-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-    <path class="ceil-area" d="M${pts.join(' L')} L${x(avg[avg.length - 1].d)},${H} L${x(avg[0].d)},${H} Z"/>
-    <polyline class="ceil-trace" points="${pts.join(' ')}"/>
-    ${series.slice(0, -1).map(e => `<circle class="ceil-dot" cx="${x(e.d)}" cy="${y(e.kg)}" r="3"/>`).join('')}
-    <circle class="ceil-dot is-now" cx="${x(now.d)}" cy="${y(now.kg)}" r="5"/>
-  </svg><span class="tw-dates"><span>${esc(fmtCeilDate(series[0].d))}</span><span>${esc(fmtCeilDate(now.d))}</span></span></span>`;
-}
-
-function wtEntryHtml() {
+// The weigh-in box sits under the card (BW-01, 2026-09-26; the tool pages, 2026-12-11): the screen's one action, always in reach. Logged today: the
+// reading, Logged today and Edit, which opens the box with today's number in it; saving writes today's reading again, as before.
+function wtEntryHtml(all) {
+  const today = ceilingToday(), mine = (all || []).find(e => e.d === today);
+  if (mine && !_wtEdit) {
+    return `<div class="wt-entry is-done"><div class="wt-entry-l">Today's weight</div>
+      <div class="wt-done"><b>${esc(wtKg(mine.kg))} kg</b><span class="wt-done-t">Logged today</span>
+        <button type="button" class="wt-edit" onclick="wtEditToday()">Edit</button></div></div>`;
+  }
   return `
     <div class="wt-entry">
       <div class="wt-entry-l">Today's weight</div>
       <div class="wt-entry-row">
-        <input class="wt-input" id="wt-input" type="text" inputmode="decimal" placeholder="kg"
+        <input class="wt-input" id="wt-input" type="text" inputmode="decimal" placeholder="kg" value="${mine ? esc(wtKg(mine.kg)) : ''}"
           aria-label="Today's weight in kilograms">
-        <button type="button" class="wt-save b-main is-inline" onclick="logWeightToday()">Weigh in</button>
+        <button type="button" class="wt-save b-main is-inline" onclick="logWeightToday()">${mine ? 'Save' : 'Weigh in'}</button>
       </div>
     </div>`;
+}
+// Every reading, newest first, as before (delete takes two taps), or a calendar of the weeks around the newest reading: a weighed day is lilac and a
+// tap shows its reading under the calendar. Weeks run Monday to Sunday; each row is named by its Monday's date, so a Farsi phone reads its own dates.
+function wtHistoryHtml(all, m) {
+  const tog = `<span class="wt-vw" role="group" aria-label="Show">${[['list', 'List'], ['cal', 'Calendar']].map(([k, l]) =>
+    `<button type="button" class="wt-chip${_wtView === k ? ' wt-chip-on' : ''}" aria-pressed="${_wtView === k}" onclick="setWtView('${k}')">${l}</button>`).join('')}</span>`;
+  let inner;
+  if (_wtView === 'cal') {
+    const by = {};
+    all.forEach(e => { by[e.d] = e.kg; });
+    const td = wtDay(m.today), endDay = m.stale ? wtDay(m.last.d) : td;
+    const endMon = endDay - ((new Date(endDay * 864e5).getUTCDay() + 6) % 7), startMon = endMon - 12 * 7;
+    const dow = [1, 2, 3, 4, 5, 6, 0].map(i => `<span class="wt-dw">${PL_DOW[i]}</span>`).join('');
+    const rows = Array.from({ length: 13 }, (_, w) => {
+      const mon = startMon + w * 7;
+      const cells = Array.from({ length: 7 }, (_, i) => {
+        const iso = wtIso(mon + i), kg = by[iso], now = iso === m.today ? ' is-now' : '', fut = mon + i > td ? ' is-fut' : '';
+        return kg != null ? `<button type="button" class="wt-c is-on${now}${_wtPick === iso ? ' is-sel' : ''}" onclick="wtPickDay('${iso}')" aria-label="${esc(fmtCeilDate(iso) + ': ' + wtKg(kg) + ' kg')}"></button>`
+          : `<span class="wt-c${now}${fut}" aria-hidden="true"></span>`;
+      }).join('');
+      return `<div class="wt-cr"><span class="wt-wl">${esc(fmtCeilDate(wtIso(mon)))}</span>${cells}</div>`;
+    }).join('');
+    const pick = _wtPick && by[_wtPick] != null ? _wtPick : m.last.d;
+    inner = `<div class="wt-cal"><div class="wt-cr is-hd"><span></span>${dow}</div>${rows}
+      <p class="wt-pick"><span>${esc(fmtCeilDate(pick))}</span> · <b>${esc(wtKg(by[pick]))} kg</b></p>
+      <p class="wt-tip">Tap a lilac day to see its weigh-in.</p></div>`;
+  } else {
+    inner = `<div class="ceil-rows">${all.slice().reverse().map(e => `
+      <div class="wt-row">
+        <span class="wt-row-d">${esc(fmtCeilDate(e.d))}</span>
+        <b>${e.kg} kg</b>
+        <button type="button" class="wt-del" onclick="armedTap(this, 'Delete?', () => deleteWeight('${e.d}'))" aria-label="Delete this reading">✕</button>
+      </div>`).join('')}</div>`;
+  }
+  return `<div class="prog-sec wt-hh"><span>Every reading</span>${tog}</div>${inner}
+    <p class="ceil-note">Day to day a kilo is water. The line is the real answer.</p>
+    <button type="button" class="wt-clear" onclick="confirmClearWeight(this)">Delete all my weight history</button>`;
 }
 
 function logWeightToday() {
@@ -34665,12 +34816,13 @@ function logWeightToday() {
   const kg = parseLoggedKg(el && el.value);
   if (!kg) { if (el) { el.focus(); } return; }
   saveWeight(ceilingToday(), kg);
+  _wtEdit = false;
   renderWeightScreen();
   paintWeightRow();
 }
 window.logWeightToday = logWeightToday;
 
-function deleteWeight(day) { saveWeight(day, null); renderWeightScreen(); }
+function deleteWeight(day) { saveWeight(day, null); renderWeightScreen(); paintWeightRow(); }
 window.deleteWeight = deleteWeight;
 
 // Has this athlete finished a session? The session-history cache (sessions on the server,

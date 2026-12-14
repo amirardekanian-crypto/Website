@@ -32,6 +32,19 @@ const LIFTS = SQUAT.concat([{ lift: 'Dumbbell Bulgarian Split Squat', kg: 40, w:
 const WEIGHT4 = { [day(33)]: { kg: 81.4, t: 1 }, [day(18)]: { kg: 80.6, t: 2 }, [day(7)]: { kg: 80.1, t: 3 }, [day(1)]: { kg: 79.8, t: 4 } };
 const WEIGHT5 = { [day(33)]: { kg: 81.4, t: 1 }, [day(18)]: { kg: 80.6, t: 2 }, [day(5)]: { kg: 80.2, t: 3 }, [day(3)]: { kg: 80.0, t: 4 }, [day(1)]: { kg: 79.6, t: 5 } };
 const NUM = { _1rm: LIFTS, _hab_wt: WEIGHT4 };
+// What the body weight model must say about a fixture, worked out here with the same rules (7-day average on each reading day over the whole history,
+// two readings or more to be an average, one active period = readings no more than 14 days apart) and not by calling the app's own functions.
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], lab = iso => +iso.slice(8) + ' ' + MON[+iso.slice(5, 7) - 1];
+const dn = iso => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8)) / DAY;
+const wtExpect = seed => {
+  const e = Object.entries(seed).filter(([, v]) => v.kg > 0).map(([d, v]) => ({ d, n: dn(d), kg: v.kg })).sort((a, b) => a.n - b.n), td = dn(ymd(new Date()));
+  const avg = e.map((x, i) => { const w = e.slice(0, i + 1).filter(q => x.n - q.n < 7); return { d: x.d, kg: w.reduce((a, q) => a + q.kg, 0) / w.length, n: w.length }; });
+  const seg = []; e.forEach((x, i) => seg.push(i && x.n - e[i - 1].n > 14 ? seg[i - 1] + 1 : (i ? seg[i - 1] : 0)));
+  const wk = e.filter(x => td - x.n < 7), c = e.map((x, i) => i).filter(i => td - e[i].n < 90 && seg[i] === seg[e.length - 1] && avg[i].n >= 2);
+  const r1 = v => String(Math.round(v * 10) / 10), delta = c.length >= 2 ? Math.round((avg[c[c.length - 1]].kg - avg[c[0]].kg) * 10) / 10 : null;
+  return { a7: wk.length >= 2 ? r1(wk.reduce((a, x) => a + x.kg, 0) / wk.length) : null, n7: wk.length,
+    chg: delta == null ? null : `7-day average ${r1(avg[c[c.length - 1]].kg)} kg on ${lab(avg[c[c.length - 1]].d)}, ${delta === 0 ? 'the same as' : r1(Math.abs(delta)) + ' kg ' + (delta < 0 ? 'lower than' : 'higher than')} on ${lab(avg[c[0]].d)}`.replace('same as on', 'same as on') };
+};
 
 // A programme whose Back Squat the coach flagged for a 5RM retest. Undated, so the closing-week window is open (inRetestWindow()).
 function retestProg() {
@@ -412,11 +425,13 @@ const CARD = `(() => {
     const c = await p.evaluate(CARD);
     t.check('Body weight (the tool pages): the card on Results opened, its h1 "Body weight" with "5 readings", the recovery kind; the old cover is not shown, one h1 is',
       !!c && c.on && c.title === 'Body weight' && c.sum === '5 readings' && c.kind === 'hk-rec' && c.oldCover.length === 0 && c.visH1 === 1, JSON.stringify(c));
-    // 3 months since the tool pages: every reading here is inside 90 days, so the change is average against average over all five
-    const want = await p.evaluate(() => ({ ch: wtChange(wtRangeSeries(bodyWeightSeries())), range: _wtRange, words: wtTrendText(bodyWeightSeries()) }));
-    const dir = want.ch.delta > 0 ? 'up' : 'down';
-    t.check('Body weight: the window is the last weight (79.6 kg), "Last weighed …", and the trend named with its range, 3 months first (the card says the same)',
-      c.num === '79.6kg' && /^Last weighed \d+ [A-Z][a-z]{2}$/.test(c.sub || '') && want.range === 90 && c.trend === want.words && (want.ch.delta === 0 ? c.trend === 'Same average as 3 months ago' : c.trend === `Average ${dir} ${Math.abs(want.ch.delta)} kg in 3 months`), JSON.stringify([c, want]));
+    // the model, from the fixture: three readings in the 7 days (79.9 kg), 3 months first, the change between the last two averages of two or more (one active period)
+    const E = wtExpect(WEIGHT5), top = await p.evaluate(() => ({ a7: (document.querySelector('#wt-body .wt-a7 b') || {}).textContent, n: (document.querySelector('#wt-body .wt-a7 > small:last-child') || {}).textContent,
+      chg: (document.querySelector('#wt-body .wt-chg') || {}).textContent, range: _wtRange, ceil: document.querySelectorAll('#wt-body .ceil-chart').length, lastWeighed: /Last weighed/.test(document.getElementById('wt-body').innerText) }));
+    t.check('Body weight: the window is the last weight (79.6 kg) with its date (current, so no "Last weighed"), the 7-day average of the three readings in 7 days, 3 months first, and no trend sentence on the card',
+      c.num === '79.6kg' && /^\d+ [A-Z][a-z]{2}$/.test(c.sub || '') && !top.lastWeighed && c.trend === null && top.range === 90 && E.a7 === '79.9' && top.a7 === E.a7 + 'kg' && top.n === '3 weigh-ins' && top.ceil === 0, JSON.stringify([c, top, E]));
+    t.check('Body weight: the change compares two 7-day averages that each hold two readings, in one active period (the 81.4 and 80.6 readings are 15 days apart: another period), in neutral words',
+      !!E.chg && top.chg === E.chg && !/(Average|down|up)\b.*\bin 3 months/.test(top.chg), JSON.stringify([top.chg, E.chg]));
     const hero = await p.evaluate(() => ['.ceil-hero', '.ceil-hero-v', '.wt-entry-card'].filter(s => document.querySelector('#screen-weight ' + s)));
     t.check('Body weight: the green hero card is gone', hero.length === 0, hero.join());
     const wt = await p.evaluate(() => {
@@ -429,16 +444,18 @@ const CARD = `(() => {
     t.check('Body weight: the box is the set table\'s (white, edged --field, 10 px corners, 48 px, Barlow 500 at 16 px, centred) and Weigh in is the one black pill, 48 px',
       wt.input === `48px|1px|${FIELD}|10px|rgb(255, 255, 255)|16px|center|Barlow|500` && wt.ph === 'kg' && /^rgb\(23, 23, 28\)\|rgb\(255, 255, 255\)\|999px\|/.test(wt.btn) && wt.btnH >= 44 && wt.btnText === 'Weigh in', JSON.stringify(wt));
     t.check('Body weight: the order is the card (the range and the chart inside it), today\'s weight, "Every reading", the readings, the note, Delete all', wt.sibs.join(' ') === 'tw wt-entry prog-sec ceil-rows ceil-note wt-clear'
-      && await p.evaluate(() => !!document.querySelector('#wt-body .tp-w .wt-chips') && !!document.querySelector('#wt-body .tp-w .ceil-chart')), wt.sibs.join(' '));
-    const chart = await p.evaluate(() => { const svg = document.querySelector('#wt-body .ceil-chart'), comp = e => getComputedStyle(e), probe = document.createElement('i');
-      probe.style.color = 'var(--k-rec-t)'; svg.closest('.tp').appendChild(probe); const kt = comp(probe).color; probe.remove(); const dots = [...svg.querySelectorAll('circle')];
-      return { kt, dots: dots.filter(e => !e.classList.contains('is-now')).map(e => comp(e).fill), now: dots.filter(e => e.classList.contains('is-now')).map(e => [comp(e).fill, comp(e).stroke]), line: comp(svg.querySelector('polyline')).stroke, area: svg.querySelectorAll('.ceil-area').length,
-        axes: svg.querySelectorAll('.ceil-axis').length, clay: [...svg.children].some(e => ['rgb(255, 165, 82)', 'rgb(255, 184, 112)'].includes(comp(e).fill) || ['rgb(255, 165, 82)', 'rgb(255, 184, 112)'].includes(comp(e).stroke)),
+      && await p.evaluate(() => !!document.querySelector('#wt-body .tp-w .wt-chips') && !!document.querySelector('#wt-body .tp-w .wt-ch')), wt.sibs.join(' '));
+    const chart = await p.evaluate(() => { const ch = document.querySelector('#wt-body .wt-ch'), comp = e => getComputedStyle(e), tok = v => { const probe = document.createElement('i'); probe.style.color = v; ch.appendChild(probe); const c = comp(probe).color; probe.remove(); return c; };
+      const pts = [...ch.querySelectorAll('.wt-pt')], av = [...ch.querySelectorAll('path.wt-av')], ar = [...ch.querySelectorAll('path.wt-ar')];
+      return { f: tok('var(--k-rec-f)'), tint: tok('var(--k-rec-tint)'), dots: pts.filter(e => !e.classList.contains('is-now')).map(e => comp(e).backgroundColor), now: pts.filter(e => e.classList.contains('is-now')).length,
+        line: av.map(e => comp(e).stroke), area: ar.map(e => comp(e).fill), old: document.querySelectorAll('#wt-body svg circle, #wt-body svg polyline, #wt-body .ceil-chart').length, yl: ch.querySelectorAll('.wt-yl span').length, xl: ch.querySelectorAll('.wt-xl span').length,
+        clay: [...ch.querySelectorAll('*')].some(e => ['rgb(255, 165, 82)', 'rgb(255, 184, 112)'].includes(comp(e).backgroundColor) || ['rgb(255, 165, 82)', 'rgb(255, 184, 112)'].includes(comp(e).stroke)),
         cap: (document.querySelector('#wt-body .tp-cap') || {}).textContent }; });
-    t.check('Body weight chart: in the card\'s window, the 7-day average line and the fill under it in the recovery colour, a dot per reading, the newest ringed, no axes, no clay, and its legend',
-      chart.dots.length === 4 && chart.dots.every(d => d === chart.kt) && chart.line === chart.kt && chart.area === 1 && chart.now.length === 1 && chart.now[0][0] === 'rgb(255, 255, 255)' && chart.axes === 0 && !chart.clay && chart.cap === 'The line is your 7-day average. Each dot is a weigh-in.', JSON.stringify(chart));
+    t.check('Body weight chart: in the card\'s window, a dot per reading in the recovery colour (5, the newest ringed), the 7-day average as one line and its fill in the recovery colour (only where the average holds two readings), weight and date labels, no old svg circles, no clay, and its caption',
+      chart.dots.length === 4 && chart.dots.every(d => d === chart.f) && chart.now === 1 && chart.line.length === 1 && chart.line[0] === chart.f && chart.area.length === 1 && chart.area[0] === chart.tint && chart.old === 0 && chart.yl === 3 && chart.xl === 3 && !chart.clay
+        && chart.cap === 'Each dot is a weigh-in. The line is your 7-day average, where it holds at least 2.', JSON.stringify(chart));
     const rows = await p.evaluate(() => [...document.querySelectorAll('#wt-body .wt-row')].map(r => [r.querySelector('.wt-row-d').textContent, r.querySelector('b').textContent, Math.round(r.getBoundingClientRect().height), getComputedStyle(r).borderTopWidth, r.querySelector('.wt-del').getAttribute('aria-label')]));
-    t.check('Body weight: "Every reading" is a green section title and the readings are paper rows, newest first, each with a ✕', (await p.evaluate(() => document.querySelector('#wt-body .prog-sec').textContent)) === 'Every reading' && rows.length === 5 && rows.map(r => r[1]).join() === '79.6 kg,80 kg,80.2 kg,80.6 kg,81.4 kg' && rows.every(r => r[2] >= 64 && r[4] === 'Delete this reading') && rows[0][3] === '0px' && rows[1][3] === '1px', JSON.stringify(rows));
+    t.check('Body weight: "Every reading" is a green section title and the readings are paper rows, newest first, each with a ✕', (await p.evaluate(() => document.querySelector('#wt-body .prog-sec > span').textContent)) === 'Every reading' && rows.length === 5 && rows.map(r => r[1]).join() === '79.6 kg,80 kg,80.2 kg,80.6 kg,81.4 kg' && rows.every(r => r[2] >= 64 && r[4] === 'Delete this reading') && rows[0][3] === '0px' && rows[1][3] === '1px', JSON.stringify(rows));
     const del = await p.evaluate(() => { const d = document.querySelector('#wt-body .wt-clear'), c = getComputedStyle(d); return { text: d.textContent, color: c.color, bg: c.backgroundColor, border: c.borderTopWidth, h: Math.round(d.getBoundingClientRect().height), last: document.querySelector('#wt-body').lastElementChild === d, onclick: d.getAttribute('onclick') }; });
     t.check('Body weight: "Delete all my weight history" is quiet grey text at the end (no box, no dashes; clay retired 2026-12-09)', del.text === 'Delete all my weight history' && del.color === 'rgb(95, 99, 110)' && del.bg === 'rgba(0, 0, 0, 0)' && del.border === '0px' && del.h >= 44 && del.last && del.onclick === 'confirmClearWeight(this)', JSON.stringify(del));
     await shot(p, 'weight-data');
@@ -457,13 +474,13 @@ const CARD = `(() => {
     await p.click('.wt-chips button:has-text("7 days")'); await settle(p);
     ch = await chips();
     const c7 = await p.evaluate(CARD);
-    t.check('Range chips: 7 days switches the selection (aria-pressed and the black fill), the range becomes 7 and the trend follows, named',
-      ch.map(c => c.pressed).join() === 'true,false,false' && ch[0].bg === GREEN && ch[1].bg === 'rgba(0, 0, 0, 0)' && (await p.evaluate(() => _wtRange)) === 7 && /( in 7 days|as 7 days ago)$/.test(c7.trend || ''), JSON.stringify([ch.map(c => c.pressed), c7.trend]));
+    const dots = () => p.evaluate(() => document.querySelectorAll('#wt-body .wt-ch .wt-pt').length);
+    t.check('Range chips: 7 days switches the selection (aria-pressed and the black fill), the range becomes 7 and the chart draws the three readings of those days, the change unchanged (an average never depends on the range)',
+      ch.map(c => c.pressed).join() === 'true,false,false' && ch[0].bg === GREEN && ch[1].bg === 'rgba(0, 0, 0, 0)' && (await p.evaluate(() => _wtRange)) === 7 && (await dots()) === 3
+        && (await p.evaluate(() => (document.querySelector('#wt-body .wt-chg') || {}).textContent)) === E.chg, JSON.stringify([ch.map(c => c.pressed), await dots()]));
     await p.click('.wt-chips button:has-text("3 months")'); await settle(p);
     ch = await chips();
-    const c90 = await p.evaluate(CARD);
-    const all90 = await p.evaluate(() => { const s = bodyWeightSeries(), d = wtChange(s).delta; return d; });
-    t.check('Range chips: 3 months takes every reading (the change is the page\'s own average-against-average over all five)', ch.map(c => c.pressed).join() === 'false,false,true' && c90.trend === (all90 === 0 ? 'Same average as 3 months ago' : `Average ${all90 > 0 ? 'up' : 'down'} ${Math.abs(all90)} kg in 3 months`) && c90.sum === '5 readings', JSON.stringify([ch.map(c => c.pressed), c90.trend]));
+    t.check('Range chips: 3 months takes every reading (five dots, the same change as before)', ch.map(c => c.pressed).join() === 'false,false,true' && (await dots()) === 5 && (await p.evaluate(() => document.querySelector('#wt-body .wt-chg').textContent)) === E.chg && (await p.evaluate(CARD)).sum === '5 readings', JSON.stringify([ch.map(c => c.pressed), await dots()]));
     await p.click('.wt-chips button:has-text("1 month")'); await settle(p);
 
     // Weigh in: the same write as before, one reading a day, and Progress's row follows
@@ -475,7 +492,8 @@ const CARD = `(() => {
     t.check('Weigh in writes <id>_hab_wt[today] = {kg: 78.5, t} and leaves every other day exactly as it was',
       JSON.stringify(Object.keys(w1[today]).sort()) === JSON.stringify(['kg', 't']) && w1[today].kg === 78.5 && typeof w1[today].t === 'number' && Math.abs(w1[today].t - Date.now()) < 20000 && Object.keys(w0).every(k => JSON.stringify(w0[k]) === JSON.stringify(w1[k])) && Object.keys(w1).length === Object.keys(w0).length + 1, JSON.stringify(w1[today]));
     t.check('...the screen shows it first, and the card\'s last weight is 78.5 kg', (await p.evaluate(CARD)).num === '78.5kg' && (await pageText(p, '#wt-body .wt-row')).startsWith((await p.evaluate(() => fmtCeilDate(ceilingToday())))));
-    await p.fill('#wt-input', '78.9'); await p.click('.wt-save'); await settle(p);
+    t.check('...and the box turns into "78.5 kg · Logged today" with Edit', await p.evaluate(() => { const e = document.querySelector('#wt-body .wt-entry.is-done'); return !!e && /78\.5 kg/.test(e.textContent) && /Logged today/.test(e.textContent) && !!e.querySelector('.wt-edit') && !document.getElementById('wt-input'); }));
+    await p.click('.wt-edit'); await p.fill('#wt-input', '78.9'); await p.click('.wt-save'); await settle(p);
     const w2 = await read(p, '_hab_wt');
     t.check('One reading a day: weighing in again the same day replaces it (78.9), it does not add a second', w2[today].kg === 78.9 && Object.keys(w2).length === Object.keys(w1).length && (await p.evaluate(() => document.querySelectorAll('#wt-body .wt-row').length)) === 6, JSON.stringify(w2[today]));
     await p.evaluate("goTo('plan')"); await settle(p);
@@ -523,7 +541,7 @@ const CARD = `(() => {
     // the first weigh-in from the empty screen
     await p.fill('#wt-input', '82.3'); await p.click('.wt-save'); await settle(p);
     const w = await read(p, '_hab_wt');
-    t.check('The first weigh-in from the empty screen writes {kg: 82.3, t} for today and shows the card with a single reading', JSON.stringify(Object.keys(w)) === JSON.stringify([ymd(new Date())]) && w[ymd(new Date())].kg === 82.3 && (await p.evaluate(CARD)).num === '82.3kg' && (await p.evaluate(CARD)).sum === '1 reading' && (await p.evaluate(CARD)).trend === 'First reading', JSON.stringify(await p.evaluate(CARD)));
+    t.check('The first weigh-in from the empty screen writes {kg: 82.3, t} for today and shows the card with a single reading (no average, no change: "Only 1 weigh-in in the last 3 months.")', JSON.stringify(Object.keys(w)) === JSON.stringify([ymd(new Date())]) && w[ymd(new Date())].kg === 82.3 && (await p.evaluate(CARD)).num === '82.3kg' && (await p.evaluate(CARD)).sum === '1 reading' && (await p.evaluate(() => (document.querySelector('#wt-body .wt-few') || {}).textContent)) === 'Only 1 weigh-in in the last 3 months.', JSON.stringify(await p.evaluate(CARD)));
     await ctx.close();
   }
 
