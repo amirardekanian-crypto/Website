@@ -18,7 +18,11 @@ pushed.
   season points identical; the 50th trained today: +150 for the engine's record (a rep record) and +100 for the achievement First Best it
   earned; no exercise has two records in one session; no fact voided; no cycle best yet; that session's session_xp reads 620 (400 + 150 + 50 + 20). career_compare(): 41 of 43 rows ok; the two others differ in habit figures only (a habit probe
   and habit totals), and both athletes' XP is identical before and after, so neither comes from this release.
-- Outstanding: First Best was minted by the silent pass, so that athlete gets no moment for it (no recognition row); telling them is Amir's call.
+- Decided by Amir (2026-12-14, the release accepted): the silently minted First Best stays as it is (no manual award change); the XP copy
+  `backup.v18_before_20261214` stays until after 2026-12-28, then is dropped.
+- For later investigation (not the release's): career_compare() reports two habit-only differences. One athlete's habit probe counts 3
+  perfect days in the facts and 2 in Proof's copy (a day being logged today); another's habit totals differ between Proof and the career
+  ('all' 5141 against 5651, season 2233 against 2623, the week settled). Both athletes' XP was identical before and after the release.
 
 ## 1. Before anything
 
