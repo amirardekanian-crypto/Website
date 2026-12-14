@@ -373,28 +373,28 @@ const road = p => p.evaluate(() => [...document.querySelectorAll('#road-wrap .yp
         // (2026-12-14, Results redesigned) Milestones: .sb-l is the name, .sb-n the number, .sb-of "of 25"; Training improvements: h2.im-t + small.im-c, rows with mini bars
         return { sbTitle: vis('#sb-wrap .sb-t') ? t('#sb-wrap .sb-t') : '', cells: [...document.querySelectorAll('#sb-wrap .sb-c')].map(c => ({ n: t2(c, '.sb-n'), l: t2(c, '.sb-l'), of: t2(c, '.sb-of'), x: t2(c, '.sb-x'), span: getComputedStyle(c).gridColumnStart })),
           cyTitle: vis('#cy-title') ? t('#cy-title') : '', goal: { all: t('#goal-wrap'), sn: !!document.querySelector('#goal-wrap .cy-s') }, last: { b: t('#cylast-wrap .cy-lt b'), s: t('#cylast-wrap .cy-lt small'), on: !!document.querySelector('#cylast-wrap .cy-last') },
-          trTitle: vis('#trend-wrap .im-t') ? t('#trend-wrap .im-t') : '', trCap: t('#trend-wrap .im-c'), one: !!document.querySelector('#trend-wrap .im-one'), oneName: t('#trend-wrap .im-on'),
-          lifts: [...document.querySelectorAll('#trend-wrap .lm-row')].map(r => ({ n: t2(r, '.lm-n'), f: t2(r, '.lm-f'), p: t2(r, '.lm-p'), stair: !!r.querySelector('.im-mb i') })),
+          trTitle: vis('#trend-wrap .im-t') ? t('#trend-wrap .im-t') : '', trCap: t('#trend-wrap .im-c'), one: !!document.querySelector('#trend-wrap .im-cmp.is-one'), oneName: t('#trend-wrap .im-on'),
+          lifts: [...document.querySelectorAll('#trend-wrap .im-cmp')].map(r => ({ n: t2(r, '.im-on'), f: [...r.querySelectorAll('.im-cr .im-cv b')].map(b => b.textContent.replace(/\s+/g, ' ').trim()), meta: [...r.querySelectorAll('.im-cr .im-cv small')].map(b => b.textContent.replace(/\s+/g, ' ').trim()), p: t2(r, '.lm-p'), stair: r.querySelectorAll('.im-cr .im-tr i').length === 2 })),
           toolsTitle: t('#tools-title'), tools: [...document.querySelectorAll('#body-card .tw')].map(b => ({ tag: b.tagName, name: t2(b, '.tw-n'), s: t2(b, '.tw-s'), w: t2(b, '.tw-w') })),
           chart: !!document.querySelector('#weight-row-wrap .tw-ch path.tw-cl') && !!document.querySelector('#weight-row-wrap .tw-dot'), medals: document.querySelectorAll('#ceiling-row-wrap .tw-sh').length };
         function t2(el, s) { const e = el.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
       };
       const { ctx, p } = await open(browser, { prog: prog({ endsIn }), open: { hist: three, seed: { _momentscache: MOM, _hab_wt: WT, _1rm: LIFTS } } });
-      await p.evaluate(() => { goTo('plan'); pgView('results'); }); await H.until(p, () => document.querySelectorAll('#trend-wrap .lm-row').length === 3, 5000); await H.settle(p);
+      await p.evaluate(() => { goTo('plan'); pgView('results'); }); await H.until(p, () => document.querySelectorAll('#trend-wrap .im-cmp').length === 3, 5000); await H.settle(p);
       const r = await p.evaluate(read);
       t.check('Results: Milestones leads (2026-12-14), with no career the phone\'s numbers (weeks in a row, sessions with Amir, records), each named, with its number and "of" its next mark',
         r.sbTitle === 'Milestones' && r.cells.length >= 3 && r.cells[0].l === 'Weeks in a row' && r.cells[1].l === 'Sessions with Amir' && r.cells[1].n === '3' && r.cells[1].of === 'of 25'
         && r.cells[2].l === 'Personal records' && /^of \d+$/.test(r.cells[2].of), JSON.stringify(r.cells));
       t.check('Results: Your goal is empty with no month\'s goal, and the sessions done of planned are no longer there (moved to Your weeks)',
         r.cyTitle === '' && !r.goal.sn && !r.goal.all, JSON.stringify([r.cyTitle, r.goal]));
-      t.check('Results: Top improvements (This cycle) lists the three lifts that moved most, biggest first, each from → to in kg with its gain and mini bars',
-        r.trTitle === 'Top improvements' && r.trCap === 'This cycle' && r.lifts.length === 3 && r.lifts[0].n === 'Romanian Deadlift' && r.lifts[0].f === '50 → 65 kg' && r.lifts[0].p === '+15 kg' && r.lifts[1].n === 'Bench Press' && r.lifts[1].f === '20 → 25 kg' && r.lifts[1].p === '+5 kg'
-        && r.lifts.some(x => x.n === 'Back Squat' && x.f === '60 → 72.5 kg' && x.p === '+12.5 kg') && r.lifts.every(x => x.stair), JSON.stringify(r.lifts));
+      t.check('Results: Top improvements (This cycle) lists the three lifts that moved most, biggest first, each as two comparison bars (earlier set, improved set) with its gain',
+        r.trTitle === 'Top improvements' && r.trCap === 'This cycle' && r.lifts.length === 3 && r.lifts[0].n === 'Romanian Deadlift' && /^50 kg/.test(r.lifts[0].f[0]) && /^65 kg/.test(r.lifts[0].f[1]) && r.lifts[0].p === '+15 kg' && r.lifts[1].n === 'Bench Press' && /^20 kg/.test(r.lifts[1].f[0]) && /^25 kg/.test(r.lifts[1].f[1]) && r.lifts[1].p === '+5 kg'
+        && r.lifts.some(x => x.n === 'Back Squat' && /^60 kg/.test(x.f[0]) && /^72\.5 kg/.test(x.f[1]) && x.p === '+12.5 kg') && r.lifts.every(x => x.stair), JSON.stringify(r.lifts));
       t.check('Results: Your tools are buttons with a window each: Body weight (79.8 kg, the change of your average named with its range, a line of readings), then Personal records (a medal), in that order',
         r.toolsTitle === 'Your tools' && r.tools.length >= 2 && r.tools.every(x => x.tag === 'BUTTON') && r.tools[0].name === 'Body weight' && /^79\.8 ?kg ?(Average (down|up) [\d.]+ kg (in 3 months|since .+)|Same average)/.test(r.tools[0].w)
         && r.tools[0].s === '4 readings' && r.chart && r.tools[1].name === 'Personal records' && /^\d+ lifts? tracked$/.test(r.tools[1].s)   /* records Phase 0 (2026-12-13): lifts tracked */ && r.medals >= 1 && r.medals <= 3, JSON.stringify(r.tools));
       t.check('Results: no last cycle\'s line once the new cycle has a session', !r.last.b, JSON.stringify(r.last));
-      await p.evaluate(() => document.querySelectorAll('#trend-wrap .lm-row')[0].click());
+      await p.evaluate(() => document.querySelectorAll('#trend-wrap .im-cmp')[0].click());
       t.check('Results: a lift opens its History', !!(await H.until(p, () => { const o = document.getElementById('hist-overlay'); return o && o.classList.contains('visible') && /Romanian Deadlift/.test(o.textContent); }, 4000)));
       await p.evaluate(() => { try { closeHistorySheet(); } catch (e) {} document.querySelector('#weight-row-wrap .tw').click(); });
       t.check('Results: the Body weight window opens its page', !!(await H.until(p, () => !!document.querySelector('#screen-weight.active'), 4000)));
@@ -403,12 +403,12 @@ const road = p => p.evaluate(() => [...document.querySelectorAll('#road-wrap .yp
       // Farsi: the same page, every new line written in Farsi, the lift names English, the from → to written whole (no arrow reading backwards)
       const fa = await open(browser, { prog: Object.assign(prog({ endsIn }), {}), open: { hist: three, seed: { _momentscache: MOM, _hab_wt: WT, _1rm: LIFTS } } });
       await fa.p.evaluate(() => { localStorage.setItem('aa_lang', 'fa'); }); await fa.p.reload(); await H.until(fa.p, () => document.getElementById('loading') && document.getElementById('loading').classList.contains('hidden'), 15000);
-      await fa.p.evaluate(() => { goTo('plan'); pgView('results'); }); await H.until(fa.p, () => document.querySelectorAll('#trend-wrap .lm-row').length === 3 && document.documentElement.dir === 'rtl', 6000); await H.settle(fa.p);
+      await fa.p.evaluate(() => { goTo('plan'); pgView('results'); }); await H.until(fa.p, () => document.querySelectorAll('#trend-wrap .im-cmp').length === 3 && document.documentElement.dir === 'rtl', 6000); await H.settle(fa.p);
       const f = await fa.p.evaluate(read);
       t.check('Farsi Results: the titles, the next-mark lines, the sessions, the lifts\' from → to and gains, and the tools\' counts are Farsi; lift names stay English',
         f.sbTitle === 'هدف‌های مرحله‌ای' && f.toolsTitle === 'ابزارهای تو' && f.cells.every(c => !/[A-Za-z]/.test(c.l + c.of)) && f.lifts[0].n === 'Romanian Deadlift'
-        && /^از .+ به .+ کیلو$/.test(f.lifts[0].f) && /کیلو بیشتر$/.test(f.lifts[0].p) && f.tools.every(x => !/[A-Za-z]/.test(x.s)) && !/[A-Za-z]/.test(f.tools[0].w), JSON.stringify([f.cells, f.lifts, f.tools]).slice(0, 600));
-      t.check('Farsi Results: no Latin digit in the new lines', ![...f.cells.map(c => c.of + c.n), ...f.lifts.map(x => x.f + x.p), ...f.tools.map(x => x.s)].some(s => /\d/.test(s)), JSON.stringify([f.cells, f.lifts]).slice(0, 400));
+        && f.lifts[0].f.every(x => !/[A-Za-z]/.test(x.replace(/×/g, ''))) && /کیلو بیشتر$/.test(f.lifts[0].p) && f.tools.every(x => !/[A-Za-z]/.test(x.s)) && !/[A-Za-z]/.test(f.tools[0].w), JSON.stringify([f.cells, f.lifts, f.tools]).slice(0, 600));
+      t.check('Farsi Results: no Latin digit in the new lines', ![...f.cells.map(c => c.of + c.n), ...f.lifts.map(x => x.f.join(' ') + x.meta.join(' ') + x.p), ...f.tools.map(x => x.s)].some(s => /\d/.test(s)), JSON.stringify([f.cells, f.lifts]).slice(0, 400));
       await fa.p.screenshot({ path: path.join(shots, 'results-fa-390.png'), fullPage: true });
       t.check('no page errors (Results, Farsi)', fa.p.errs.length === 0, fa.p.errs.join(' | '));
       await fa.ctx.close();
@@ -419,7 +419,7 @@ const road = p => p.evaluate(() => [...document.querySelectorAll('#road-wrap .yp
       // (2026-12-14, Results redesigned) last cycle's squat win is now Training improvements, labelled "Last cycle"; the Last cycle line hides then
       t.check('Week one: Training improvements shows last cycle\'s one lift (Biggest improvement, "Last cycle", Back Squat) and the Last cycle line is hidden',
         w.trTitle === 'Biggest improvement' && w.trCap === 'Last cycle' && w.one && /Back Squat/.test(w.oneName) && !w.last.on && w.cyTitle === '', JSON.stringify([w.trTitle, w.trCap, w.oneName, w.last, w.cyTitle]));
-      await w1.p.evaluate(() => document.querySelector('#trend-wrap .im-one').click());
+      await w1.p.evaluate(() => document.querySelector('#trend-wrap .im-cmp').click());
       t.check('Week one: a tap on the improvement opens its History', !!(await H.until(w1.p, () => { const o = document.getElementById('hist-overlay'); return o && o.classList.contains('visible') && /Back Squat/.test(o.textContent); }, 4000)));
       t.check('no page errors (week one)', w1.p.errs.length === 0, w1.p.errs.join(' | '));
       await w1.ctx.close();

@@ -19,7 +19,7 @@ with same rpe"*.
   index (`cycleSetOf()`: Epley on reps to failure, `w × (1 + (reps + 10 − RPE) / 30)`; bodyweight: reps to failure).
   The words are the plainest that are true: *+2.5 kg, same reps, same RPE* · *+3 reps at 16 kg, same RPE* · *80 kg
   × 6 felt easier: RPE 8 → 7* · *+4 reps, same RPE* (bodyweight). Only when two things moved at once is it *heavier
-  and harder: about 7% stronger* (the index as a percentage only, so the formula's bias at high reps cancels out).
+  and harder: about 7% stronger* (the index as a percentage only, so the formula's bias at high reps cancels out). *(Since 2026-12-14 no percentage is said: heavier and harder is the change and both efforts; a trade-off is the two sets, `trade`, never shared.)*
   A hold logs a tick and an RPE, no seconds, so its win is *felt easier: RPE 8 → 7*. Under 2% is no win; a lift
   that went down, a lift trained once, or a loaded set against an unloaded one says nothing. The top three by gain.
 - Checked on crafted history for every kind of win and non-win, and on the demo's (`prog01` suite).

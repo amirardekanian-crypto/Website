@@ -275,26 +275,6 @@
       "{n1} تکرار راحت‌تر شد: شدت {n2} → {n3}"
     ],
     [
-      "about (\\d+)% stronger",
-      "حدود {n1}٪ قوی‌تر"
-    ],
-    [
-      "about (\\d+)% stronger at the same effort",
-      "حدود {n1}٪ قوی‌تر با همون فشار"
-    ],
-    [
-      "heavier and harder: about (\\d+)% stronger",
-      "سنگین‌تر و سخت‌تر: حدود {n1}٪ قوی‌تر"
-    ],
-    [
-      "heavier for fewer reps: about (\\d+)% stronger",
-      "سنگین‌تر با تکرار کمتر: حدود {n1}٪ قوی‌تر"
-    ],
-    [
-      "more reps with less: about (\\d+)% stronger",
-      "تکرار بیشتر با وزنهٔ کمتر: حدود {n1}٪ قوی‌تر"
-    ],
-    [
       "\\+(\\d+(?:\\.\\d+)?) kg, same reps",
       "{n1} کیلو بیشتر، با همون تعداد تکرار"
     ],

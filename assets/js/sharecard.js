@@ -88,7 +88,6 @@
       reps: [['Same effort.'], ['More reps.', 1, 1]], repsSameWeight: [['Same weight.'], ['More reps.', 1, 1]],
       kgEasier: [['More weight.'], ['Less effort.', 1, 1]], kgReps: [['More weight.'], ['More reps.', 1, 1]],
       bwReps: [['Same effort.'], ['More reps.', 1, 1]], bwRepsPlain: [['More reps.', 1]],
-      pct: p => [[`About ${p}`], ['stronger.', 1, 1]],
     },
     effortLine: {
       kg: g => [[g, 1], [' at the same reps and the same effort.']],
@@ -99,10 +98,6 @@
       kgReps: (g, g2) => [[g, 1], [' and '], [g2, 1], ['.']],
       bwReps: g => [[g, 1], [' at the same effort.']],
       bwRepsPlain: g => [[g, 1], ['.']],
-      pctHarder: p => [['Heavier and harder: '], [`about ${p} stronger.`, 1]],
-      pctFewer: p => [['Heavier for fewer reps: '], [`about ${p} stronger.`, 1]],
-      pctLess: p => [['More reps with less weight: '], [`about ${p} stronger.`, 1]],
-      pctBw: p => [[`About ${p} stronger.`, 1]],
     },
     // the short form, one line under a lift's name (Signed Off's wins)
     winShort: {
@@ -110,8 +105,6 @@
       reps: (g, w) => `${g} at ${w}, same effort`, repsSameWeight: (g, w) => `${g} at ${w}`,
       kgEasier: g => `${g}, and it felt easier`, kgReps: (g, g2) => `${g} and ${g2}`,
       bwReps: g => `${g}, same effort`, bwRepsPlain: g => g,
-      pctHarder: p => `heavier and harder: about ${p} stronger`, pctFewer: p => `heavier for fewer reps: about ${p} stronger`,
-      pctLess: p => `more reps with less: about ${p} stronger`, pctBw: p => `about ${p} stronger`,
     },
     rpe: r => `Effort ${r}`,
     // Retest
@@ -216,7 +209,6 @@
       reps: [['همون فشار.'], ['تکرار بیشتر.', 1, 1]], repsSameWeight: [['همون وزنه.'], ['تکرار بیشتر.', 1, 1]],
       kgEasier: [['وزنهٔ بیشتر.'], ['فشار کمتر.', 1, 1]], kgReps: [['وزنهٔ بیشتر.'], ['تکرار بیشتر.', 1, 1]],
       bwReps: [['همون فشار.'], ['تکرار بیشتر.', 1, 1]], bwRepsPlain: [['تکرار بیشتر.', 1]],
-      pct: p => [[`حدود ${p}`], ['قوی‌تر.', 1, 1]],
     },
     effortLine: {
       kg: g => [[g, 1], [' بیشتر، با همون تعداد تکرار و همون فشار.']],
@@ -227,18 +219,12 @@
       kgReps: (g, g2) => [[g, 1], [' بیشتر و '], [g2, 1], [' بیشتر.']],
       bwReps: g => [[g, 1], [' بیشتر، با همون فشار.']],
       bwRepsPlain: g => [[g, 1], [' بیشتر.']],
-      pctHarder: p => [['سنگین‌تر و سخت‌تر: '], [`حدود ${p} قوی‌تر.`, 1]],
-      pctFewer: p => [['سنگین‌تر با تکرار کمتر: '], [`حدود ${p} قوی‌تر.`, 1]],
-      pctLess: p => [['تکرار بیشتر با وزنهٔ کمتر: '], [`حدود ${p} قوی‌تر.`, 1]],
-      pctBw: p => [[`حدود ${p} قوی‌تر.`, 1]],
     },
     winShort: {
       kg: g => `${g} بیشتر، همون تکرار، همون فشار`, kgSameReps: g => `${g} بیشتر، همون تکرار`,
       reps: (g, w) => `${g} بیشتر با ${w}، همون فشار`, repsSameWeight: (g, w) => `${g} بیشتر با ${w}`,
       kgEasier: g => `${g} بیشتر، و راحت‌تر`, kgReps: (g, g2) => `${g} و ${g2} بیشتر`,
       bwReps: g => `${g} بیشتر، همون فشار`, bwRepsPlain: g => `${g} بیشتر`,
-      pctHarder: p => `سنگین‌تر و سخت‌تر: حدود ${p} قوی‌تر`, pctFewer: p => `سنگین‌تر با تکرار کمتر: حدود ${p} قوی‌تر`,
-      pctLess: p => `تکرار بیشتر با وزنهٔ کمتر: حدود ${p} قوی‌تر`, pctBw: p => `حدود ${p} قوی‌تر`,
     },
     rpe: r => `شدت ${r}`,   // effort, in Amir's Farsi word (2026-10-25: "sheddat"), never RPE
     retestHead: [['تست '], ['دوباره', 1]],
@@ -332,7 +318,6 @@
   function kgs(v, lang, u) { return n(kgNum(v), lang) + ' ' + unitW(u, v, lang); }              // "92.5 kg" · "6 plates" · "۹۲٫۵ کیلو"
   function plusKg(v, lang, u) { return lang === 'fa' ? kgs(v, lang, u) : '+' + kgNum(v) + ' ' + unitW(u, v, lang); }   // "+7.5 kg" · "+1 plate"
   function plusReps(v, lang) { return lang === 'fa' ? n(v, lang) + ' ' + FA.reps(v) : '+' + v + ' ' + EN.reps(v); }
-  function pctStr(p, lang) { return lang === 'fa' ? '٪' + n(p, lang) : p + '%'; }
   // Gregorian to Shamsi (the jalaali algorithm; checked day by day against Intl's Persian calendar, 2024 to 2029).
   function toJalali(gy, gm, gd) {
     const g = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
@@ -1172,15 +1157,19 @@
   };
   TPL.best.ok = d => !!(d && d.lift && d.w > 0 && d.r > 0);
 
-  // effort: { lift, u, shape, same, pct, a: { w, n, r, date, wk }, b: { w, n, r, date, wk }, cycle, date }
+  // effort: { lift, u, shape, same, a: { w, n, r, date, wk }, b: { w, n, r, date, wk }, cycle, date }
   // u: the measure both sets' weights are in (kg, lb or plates); on the cycle card each win carries its own.
-  // shape (program.html's winText() names it): kg · reps · kgEasier · kgReps · bwReps · pctHarder · pctFewer · pctLess · pctBw. `same`: the RPE
+  // shape (program.html's winText() names it): kg · reps · kgEasier · kgReps · bwReps · kgHarder · kgRepsHarder · bwRepsHarder (trade-offs never reach a card). `same`: the RPE
   // is known and the same. RPE-only wins never reach a card.
   const EFFORT_KEY = d => {
     const s = d.shape;
     if (s === 'kg') return d.same ? 'kg' : 'kgSameReps';
     if (s === 'reps') return d.same ? 'reps' : 'repsSameWeight';
     if (s === 'bwReps') return d.same ? 'bwReps' : 'bwRepsPlain';
+    // Heavier (or more reps) and it was harder (2026-12-14, no percentage): the change, said plainly; the bars show both efforts.
+    if (s === 'kgHarder') return 'kgSameReps';
+    if (s === 'kgRepsHarder') return 'kgReps';
+    if (s === 'bwRepsHarder') return 'bwRepsPlain';
     return s;
   };
   function effortWords(p, d, short) {
@@ -1191,11 +1180,10 @@
     if (!show && key === 'reps') key = 'bwReps';
     if (!show && key === 'repsSameWeight') key = 'bwRepsPlain';
     const dw = (d.b.w || 0) - (d.a.w || 0), dn = (d.b.n || 0) - (d.a.n || 0);
-    const g = plusKg(dw, lang, d.u), gr = plusReps(dn, lang), w = d.b.w ? W_(lang, d.b.w, d.u) : '', pc = pctStr(d.pct, lang);
+    const g = plusKg(dw, lang, d.u), gr = plusReps(dn, lang), w = d.b.w ? W_(lang, d.b.w, d.u) : '';
     const tab = short ? t.winShort : t.effortLine;
     const f = tab[key];
     if (!f) return null;
-    if (/^pct/.test(key)) return f(pc);
     if (key === 'kgReps') return f(g, gr);
     if (key === 'reps' || key === 'repsSameWeight') return f(gr, w);
     if (key === 'bwReps' || key === 'bwRepsPlain') return f(gr);
@@ -1204,7 +1192,7 @@
   TPL.effort = function (p, d) {
     const lang = p.lang, t = p.t, show = p.opts.weights !== false, x = p.x;
     const key = EFFORT_KEY(d);
-    const head = /^pct/.test(key) ? t.effortHead.pct(pctStr(d.pct, lang)) : t.effortHead[key];
+    const head = t.effortHead[key];
     p.eye(cycleEye(p, d.cycle));
     p.lab(headText(head));
     p.lift(d.lift, 26);
@@ -1214,7 +1202,8 @@
       const reps = s.n ? (s.w && show ? kgs(s.w, lang, d.u) + ' × ' + n(s.n, lang) : (s.w ? '× ' + n(s.n, lang) : n(s.n, lang) + ' ' + t.reps(s.n))) : '';
       return [reps, s.r ? t.rpe(n(s.r, lang)) : ''].filter(Boolean).join(' · ');
     };
-    const val = s => (s.w ? s.w : 1) * (1 + ((s.n || 0) + (s.r >= 6 && s.r <= 10 ? 10 - s.r : 0)) / 30);
+    // A bar's length is what was lifted (2026-12-14: no estimate on a card): the weight when both sets are loaded, else the reps.
+    const val = s => (d.a.w && d.b.w ? s.w : (s.n || 0));
     const rows = [{ s: d.a, now: false }, { s: d.b, now: true }];
     const top = Math.max(val(d.a), val(d.b)) || 1;
     rows.forEach(r => { r.frac = Math.max(0.3, Math.min(1, val(r.s) / top)); });
@@ -1262,7 +1251,7 @@
   };
   TPL.retest.ok = d => !!(d && d.lift && d.now && d.before && d.now.w > 0 && d.before.w > 0);
 
-  // cycle (Signed Off): { cycle: { n, of, name, art }, done, planned, bests, weeks, wins: [{ lift, shape, same, pct, a, b }], end }
+  // cycle (Signed Off): { cycle: { n, of, name, art }, done, planned, bests, weeks, wins: [{ lift, shape, same, a, b }], end }
   TPL.cycle = function (p, d) {
     const lang = p.lang, t = p.t, c = d.cycle || {};
     p.eye(c.of ? t.cycleOf(n(c.n, lang), n(c.of, lang)) : t.cycleEye(n(c.n, lang), ''));
@@ -1430,10 +1419,9 @@
     if (h === 'sessions' && d.n > 0) {
       p.lab(t.honourName[h]);
       p.num([{ t: n(d.n, lang) }, { t: ' ' + t.sessions, s: 'small' }], 18);
-    } else if (h === 'improved' && d.pct > 0) {
+    } else if (h === 'improved' && d.lift) {   // the honour and its lift: its stored percentage is never drawn (Amir, 2026-12-14)
       p.lab(t.honourName[h]);
-      p.num([{ t: pctStr(Math.round(d.pct * 10) / 10, lang) }], 18);
-      if (d.lift) p.lift(d.lift, 24);
+      p.lift(d.lift, 24);
     } else {
       p.big([[t.honourName[h]]], 0, 2, { size: 146, floor: 0.42 });
     }

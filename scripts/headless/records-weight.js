@@ -165,7 +165,7 @@ const CARD = `(() => {
     t.check('Records without a body weight: "Add your body weight" is a door row with the same sentence, and it goes to Body weight',
       !!ask && ask.label === 'Add your body weight' && /^Lifting 104 kg means one thing at 65 kg and something else at 95 kg\. What counts on court is how strong you are for your size\. Add your weight and it shows up here\.$/.test(ask.q) && ask.onclick === 'goWeight()' && ask.icon, JSON.stringify(ask));
     const order = await p.evaluate(() => [...document.querySelectorAll('#ceil-body > *')].map(e => e.className.split(' ').slice(0, 2).join('.')));
-    t.check('Records without a body weight: the order is the picture, the card, the Add-your-weight door, Log a max, then Your other lifts (the lifts in the history with no estimate) and How a record is found', order.join(' ') === 'tp-pic tw.tp hrow.ceil-ask hrow.ceil-door prog-sec ceil-list ceil-note ceil-help', order.join(' '));
+    t.check('Records without a body weight: the order is the picture, the card, the Add-your-weight door, Log a max, then Best sets (the lifts in the history with no estimate) and How a record is found', order.join(' ') === 'tp-pic tw.tp hrow.ceil-ask hrow.ceil-door prog-sec ceil-list ceil-note ceil-help', order.join(' '));
     await shot(p, 'records-no-weight');
     await p.click('#ceil-body .ceil-ask'); await settle(p);
     t.check('...and a tap opens Body weight', (await active(p)) === 'screen-weight', await active(p));
@@ -184,19 +184,19 @@ const CARD = `(() => {
     const o = await p.evaluate(() => ({ head: (document.querySelector('#ceil-body .ceil-empty strong') || {}).textContent,
       sec: [...document.querySelectorAll('#ceil-body .prog-sec')].map(e => e.textContent),
       rows: [...document.querySelectorAll('#ceil-body .ceil-other')].map(r => [r.querySelector('.ceil-lift-n').textContent, r.querySelector('.ceil-lift-d').textContent.replace(/\s+/g, ' ').trim(), r.querySelector('.ceil-lift-v').textContent + ' ' + r.querySelector('.ceil-lift-u').textContent]) }));
-    t.check('Records with no record but lifts logged: the heading says there is no estimated max yet, and Your other lifts lists them', o.head === 'No estimated max yet.' && o.sec.includes('Your other lifts'), JSON.stringify(o));
+    t.check('Records with no record but lifts logged: the heading says there is no estimated max yet, and Best sets lists them', o.head === 'No estimated max yet.' && o.sec.includes('Best sets'), JSON.stringify(o));
     t.check('...each with its best set (sets of 15 to 18 reps give no estimate; a jump counts its reps), newest first; never the hold',
       JSON.stringify(o.rows.map(r => r[0]).sort()) === JSON.stringify(['Barbell Back Squat', 'Box Jump']) && o.rows.some(r => /^Best set 60 kg × 18 · Logged yesterday$/.test(r[1]) && r[2] === '60 kg') && o.rows.some(r => /^Best set 5 reps · /.test(r[1]) && r[2] === '5 reps'), JSON.stringify(o.rows));
     await p.locator('#ceil-body .ceil-other', { hasText: 'Barbell Back Squat' }).click(); await settle(p);
     const hs = await p.evaluate(() => ({ open: document.getElementById('hist-overlay').classList.contains('visible'), k: (document.querySelector('.hs-str-k') || {}).textContent, big: (document.querySelector('.hs-big') || {}).textContent, screen: document.querySelector('.screen.active').id }));
     t.check('...and a tap opens its History over the list, led by Your best set', hs.open && hs.k === 'Your best set' && hs.big === '60 kg × 18' && hs.screen === 'screen-ceiling', JSON.stringify(hs));
-    t.check('no page errors (Your other lifts)', p.errs.length === 0, p.errs.join(' | '));
+    t.check('no page errors (Best sets)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
 
   // ── 3. nothing recorded yet: the numbered steps, the sentence, the door, How this works closed ──
   {
-    const { ctx, p } = await H.openProgram(browser, { seed: {}, hist: [] });   // no sessions either: with sessions, Your other lifts shows (section 3b)
+    const { ctx, p } = await H.openProgram(browser, { seed: {}, hist: [] });   // no sessions either: with sessions, Best sets shows (section 3b)
     await p.evaluate("goTo('ceiling')"); await settle(p);
     const e = await p.evaluate(() => ({ cover: (() => { const h = document.querySelector('#screen-ceiling .ceil-head'); return { board: h.querySelector('.ceil-board').hidden, line: h.querySelector('.ceil-line').hidden, kick: h.querySelector('.ceil-kick').textContent }; })(),
       steps: [...document.querySelectorAll('#ceil-body .ceil-steps li')].map(li => [li.textContent.replace(/\s+/g, ' ').trim(), getComputedStyle(li, '::before').content, getComputedStyle(li, '::before').color, getComputedStyle(li, '::before').fontFamily.slice(0, 10)]),
@@ -648,15 +648,14 @@ const CARD = `(() => {
     await p.evaluate("goTo('plan')"); await settle(p);
     const card = await p.evaluate(() => { const c = document.querySelector('#ceiling-row-wrap .tw'); return c ? { sum: c.querySelector('.tw-s').textContent.trim(), lab: c.querySelector('.tw-lab').textContent.trim() } : null; });
     t.check('Phase 0, the card on Results: "3 lifts tracked", "Your newest numbers" (a baseline is a number, not a record)', !!card && card.sum === '3 lifts tracked' && card.lab === 'Your newest numbers', JSON.stringify(card));
-    // The career's count against the phone's (Codex's review of Phase 0, 2026-12-13): the career's number only when the profile has THIS
-    // phone's list (prProfileFresh(): the list is the one last pushed successfully, and the profile was asked for after that push came back),
-    // else the phone's own count, lower as well as higher. The page, Since day one and the entry pills then always say one thing.
+    // The career's count against the phone's (2026-12-14, the Phase 0 gate retired): whenever a profile is on the phone, fresh or cached, its
+    // count is the one every screen says; only with no profile is it the phone's own. The page, Since day one and the entry pills say one thing.
     const cc = await p.evaluate(async () => {
       window.careerOnT = () => true; window.catalogueOnT = () => true;
       let career = 5; window.careerMarkCells = () => [{ key: 'personal_bests', value: career, id: 'bests', next: 10, pct: 50 }];
       const sb = () => (scoreCells().find(c => c.key === 'personal_bests') || {}).value;
       const out = {};
-      // a. yesterday's profile from the cache, no push yet on this phone: the phone's count
+      // a. yesterday's profile from the cache, no push yet on this phone: the career's count
       window.CAREER_T = { p: {}, at: Date.now() - 864e5 };
       out.cached = [prCountNow(), sb()];
       // b. a real push of the snapshot (the stub answers): the phone notes the list it carried; the watermark is never in the snapshot
@@ -664,39 +663,45 @@ const CARD = `(() => {
       const mark = JSON.parse(localStorage.getItem(ATHLETE_ID + '_1rm_synced') || 'null');
       out.mark = !!mark && mark.sig === recSig(localStorage.getItem(ATHLETE_ID + '_1rm')) && mark.at > 0;
       out.inSnap = Object.keys(_snapshot()).some(k => /1rm_synced/.test(k));
-      // c. a profile asked BEFORE that push came back: still the phone's
+      // c. a profile asked BEFORE that push came back: the career's all the same
       window.CAREER_T = { p: {}, at: mark.at - 1 };
       out.before = [prCountNow(), sb()];
       // d. a profile asked after it: the career's (5 here, to show whose number it is)
       window.CAREER_T = { p: {}, at: mark.at + 1 };
       out.after = [prCountNow(), sb()];
-      // e. a record deleted after the sync: the list is no longer the one pushed, so the phone's count, which went DOWN (never the larger 5)
+      // e. a record deleted after the sync: the profile on the phone still says 5 (the phone's own count went down, and is not shown)
       deleteCeilingEntry('Barbell Back Squat', ceilingSeries().find(x => x.lift === 'Barbell Back Squat' && !x.u).latest.d, '');   // the newest squat record (112.5)
       out.deleted = [prCountNow(), sb(), recordCount()];
-      // f. that deletion pushed, the profile asked again and now saying 2: the career's again, and the two agree
+      // f. that deletion pushed, the profile asked again and now saying 2: the career's 2, the same as the phone's
       await _pushSnapshot(true); career = 2;
       window.CAREER_T = { p: {}, at: Date.now() + 1 };
       out.resynced = [prCountNow(), sb()];
       return out;
     });
-    t.check('Phase 0, cached profile: yesterday\'s profile with no push since says the phone\'s count (3), on the page and Since day one', JSON.stringify(cc.cached) === '[3,3]', JSON.stringify(cc));
+    t.check('Phase 0, cached profile: yesterday\'s profile with no push since says the career\'s count (5), on the page and Since day one', JSON.stringify(cc.cached) === '[5,5]', JSON.stringify(cc));
     t.check('Phase 0, a push notes the list it carried (its fingerprint and when it came back), and the note is never in the synced snapshot', cc.mark && !cc.inSnap, JSON.stringify(cc));
-    t.check('Phase 0, a profile asked before the push came back says the phone\'s count; one asked after says the career\'s', JSON.stringify(cc.before) === '[3,3]' && JSON.stringify(cc.after) === '[5,5]', JSON.stringify(cc));
-    t.check('Phase 0, a record deleted after the sync: the phone\'s count goes down to 2 at once (never the larger career 5)', JSON.stringify(cc.deleted) === '[2,2,2]', JSON.stringify(cc));
+    t.check('Phase 0, a profile asked before the push came back and one asked after both say the career\'s count (5)', JSON.stringify(cc.before) === '[5,5]' && JSON.stringify(cc.after) === '[5,5]', JSON.stringify(cc));
+    t.check('Phase 0, a record deleted after the sync: the profile on the phone still says 5 on the page and Since day one (the phone\'s own count is 2 and not shown)', JSON.stringify(cc.deleted) === '[5,5,2]', JSON.stringify(cc));
     t.check('Phase 0, that deletion pushed and the profile asked again: the career\'s number (2), the same as the phone\'s', JSON.stringify(cc.resynced) === '[2,2]', JSON.stringify(cc));
     await ctx.close();
-    // Codex's case: a cached profile says 0; on the phone a baseline and a new automatic record from a session trained offline (no push since)
+    // Codex's case, on the new rule (2026-12-14): a record trained offline counts only when the server's profile has it. A cached profile
+    // saying 0 shows 0 (page, Since day one and the pill agree, the phone's own 1 is not shown); the profile that has the record shows 1.
     const cx = await H.openProgram(browser, { seed: { _1rm: [{ lift: 'Barbell Back Squat', kg: 100, w: '85', r: '5', rpe: 8, d: day(9), t: 0, auto: true },
       { lift: 'Barbell Back Squat', kg: 105, w: '90', r: '5', rpe: 8, d: day(1), t: 0, auto: true }] } });
-    const cxr = await cx.p.evaluate(() => { window.careerOnT = () => true; window.catalogueOnT = () => true;
-      window.careerMarkCells = () => [{ key: 'personal_bests', value: 0, id: 'bests', next: 5, pct: 0 }];
-      window.CAREER_T = { p: {}, at: Date.now() - 3600e3 };
+    const cxRun = (count, records) => cx.p.evaluate(({ count, records }) => { window.careerOnT = () => true; window.catalogueOnT = () => true;
+      window.careerMarkCells = () => [{ key: 'personal_bests', value: count, id: 'bests', next: 5, pct: 0 }];
+      window.CAREER_T = { p: { records }, at: Date.now() - 3600e3 };
       renderCeiling();
       const cnt = [...document.querySelectorAll('#ceil-body .tp-cnt')].map(e => [...e.children].map(x => x.textContent.trim()).join(' '));
       renderCeilingLift('Barbell Back Squat');
       const pills = [...document.querySelectorAll('#ceil-body .ceil-kind')].map(e => e.textContent.trim());
-      return { shown: prCountNow(), rec: recordCount(), sb: (scoreCells().find(c => c.key === 'personal_bests') || {}).value, cnt, pills }; });
-    t.check('Phase 0, Codex\'s case: a cached profile saying 0 and a new record trained offline: the page, Since day one and the pill all say 1', cxr.shown === 1 && cxr.rec === 1 && cxr.sb === 1 && cxr.cnt[1] === '1 personal record' && cxr.pills.join() === 'Personal record,Baseline', JSON.stringify(cxr));
+      return { shown: prCountNow(), rec: recordCount(), sb: (scoreCells().find(c => c.key === 'personal_bests') || {}).value, cnt, pills }; }, { count, records });
+    const cx0 = await cxRun(0, []);
+    t.check('Phase 0, Codex\'s case: a cached profile saying 0 and a record trained offline: the page, Since day one and the pill say 0 (the phone\'s own 1 is not shown)',
+      cx0.shown === 0 && cx0.rec === 1 && cx0.sb === 0 && /^0 /.test(cx0.cnt[1] || '') && !cx0.pills.includes('Personal record'), JSON.stringify(cx0));
+    const cx1 = await cxRun(1, [{ day: day(1), lift: 'Barbell Back Squat', kinds: ['strength'], w: 90, n: 5, plan_day: '1' }]);
+    t.check('Phase 0, Codex\'s case: the profile that has the record says 1 on the page, Since day one and the pill',
+      cx1.shown === 1 && cx1.sb === 1 && cx1.cnt[1] === '1 personal record' && cx1.pills.join() === 'Personal record,Baseline', JSON.stringify(cx1));
     await cx.ctx.close();
     // the Farsi words, written whole (COM-18): Settings → Language as the athlete would, then the same page
     const f = await H.openProgram(browser, { seed: { _1rm: P } });
@@ -713,7 +718,7 @@ const CARD = `(() => {
     t.check('Phase 0, Farsi page: no English left in the counts, the captions, the medals\' lines or the head', left.length === 0, JSON.stringify(left));
     await shot(f.p, 'phase0-fa');
     // Codex's approved Farsi, word for word (2026-12-13), the per-screen ones (i18n.js CTX '#screen-ceiling') and the set rows on three lines
-    const want = { door: 'ثبت دستی نتیجه', doorQ: 'بیرون از اپ تمرین کردی یا تست قدرت دادی؟ نتیجه‌ات رو اینجا ثبت کن.', wall: 'حرکت‌هات به‌ترتیب آخرین ثبت',
+    const want = { door: 'ثبت دستی نتیجه', doorQ: 'بیرون از اپ تمرین کردی یا تست قدرت دادی؟ نتیجه‌ات رو اینجا ثبت کن.', wall: 'تخمین حداکثر قدرت برای هر حرکت، از جدید به قدیم',
       cap: 'عدد روی هر مدال نشون می‌ده حداکثر چه وزنه‌ای رو می‌تونی برای یک تکرار جابه‌جا کنی. این عدد می‌تونه بر اساس ست‌های تمرینت، نتیجهٔ تست قدرتت یا اطلاعاتی که خودت وارد کردی محاسبه بشه.',
       pr: 'اولین نتیجه‌ای که برای هر حرکت ثبت می‌کنی، نقطهٔ شروعته. هر وقت تو تمرین از بهترین نتیجهٔ قبلیت بهتر عمل کنی، یه رکورد شخصی جدید ثبت می‌کنی.' };
     const fp = await f.p.evaluate(() => { const tx = s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; };

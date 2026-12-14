@@ -24,6 +24,7 @@ was decided and why.
 | [`RECORDS-HANDOVER.md`](RECORDS-HANDOVER.md) | the short handover for a fresh chat on the records work (2026-12-14): worktree, branch, commits, files, what is left before activation. |
 | [`RESULTS-RELEASE.md`](RESULTS-RELEASE.md) | the Progress → Results redesign waiting to ship (2026-12-14): branch and commit, the order of release, cache versions to finalise, the live check of the Personal records milestone against rulebook 18's records. |
 | [`CABINET-TEST-FLAKE.md`](CABINET-TEST-FLAKE.md) | `scripts/headless/cabinet.js` does not finish reliably, on `main` too (2026-12-14): what was seen, what it suggests, how to pick it up. |
+| [`HONEST-COMPARE-RELEASE.md`](HONEST-COMPARE-RELEASE.md) | Results' comparison bars and Best set card, no percentage anywhere, one meaning for Baseline, Best set and Personal record, stage166 (2026-12-14): what changed, the order of release. |
 
 ## Records left where they are
 

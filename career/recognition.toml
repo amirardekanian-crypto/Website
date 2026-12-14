@@ -168,7 +168,7 @@ fa = ""
 
 [message.honour_improved]
 used_for = "the month's honour Most improved (a main lift, at the same effort, D18)"
-en = "Most improved in {month}. {lift} up {pct}% at the same effort. That's real strength."
+en = "Most improved in {month}, on the {lift}. That's real strength."
 fa = ""
 
 [message.honour_full_month]

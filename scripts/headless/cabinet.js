@@ -730,7 +730,7 @@ async function honours(browser, C, OUT) {
   const s = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); const q = x => { const e = m.querySelector(x); return e ? e.textContent.trim() : null; };
     return { open: document.getElementById('hist-overlay').classList.contains('visible'), kind: q('.cab-sh-kind'), t: q('.readiness-title'), p: q('.cab-sh-p'), btn: q('.cab-go') || (m.querySelector('.cab-go') || { getAttribute: () => null }).getAttribute('aria-label'), hon: !!m.querySelector('.cab-sh-em.is-hon svg') }; });
   await p.screenshot({ path: path.join(OUT, 'cabinet-honour-sheet.png') });
-  C.check('honours: its sheet says Honour and the month, the name, what was done, and Share it', s.open && /^Honour · \w+ \d{4}$/.test(s.kind) && s.t === 'Most improved' && s.p === '+27.1% on Barbell Back Squat.' && s.btn === 'Share it' && s.hon, JSON.stringify(s));
+  C.check('honours: its sheet says Honour and the month, the name, what was done, and Share it', s.open && /^Honour · \w+ \d{4}$/.test(s.kind) && s.t === 'Most improved' && s.p === 'On Barbell Back Squat.' && s.btn === 'Share it' && s.hon, JSON.stringify(s));
   await tap(p, '#hist-overlay .cab-go');
   C.check('honours: Share it opens the honour card in the share sheet', await p.evaluate(() => !!document.querySelector('#hist-overlay.visible .hl-prev')));
   await p.evaluate(() => cabSetFilter('todo')); await H.settle(p);

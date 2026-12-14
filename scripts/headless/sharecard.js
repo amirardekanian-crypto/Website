@@ -53,10 +53,9 @@ const NORMAL = [
   eff('kgReps', 'kgReps', true, 'Romanian Deadlift', { w: 70, n: 6, r: 8, date: '2026-09-16', wk: 1 }, { w: 75, n: 8, r: 8, date: '2026-10-14', wk: 5 }),
   eff('bwReps', 'bwReps', true, 'Pull-Up', { n: 5, r: 8, date: '2026-09-15', wk: 1 }, { n: 8, r: 8, date: '2026-10-13', wk: 5 }),
   eff('bwRepsPlain', 'bwReps', false, 'Push-Up', { n: 12, date: '2026-09-17' }, { n: 18, date: '2026-10-12' }),
-  eff('pctHarder', 'pctHarder', true, 'Barbell Hip Thrust', { w: 100, n: 8, r: 7, date: '2026-09-15', wk: 1 }, { w: 110, n: 8, r: 8, date: '2026-10-13', wk: 5 }, { pct: 7 }),
-  eff('pctFewer', 'pctFewer', true, 'Leg Press', { w: 180, n: 10, r: 8, date: '2026-09-16', wk: 1 }, { w: 200, n: 8, r: 8, date: '2026-10-14', wk: 5 }, { pct: 5 }),
-  eff('pctLess', 'pctLess', true, 'Lat Pulldown', { w: 70, n: 6, r: 8, date: '2026-09-17' }, { w: 65, n: 9, r: 8, date: '2026-10-12' }, { pct: 4 }),
-  eff('pctBw', 'pctBw', true, 'Chin-Up', { n: 6, r: 8, date: '2026-09-17' }, { n: 7, r: 9, date: '2026-10-12' }, { pct: 6 }),
+  eff('kgHarder', 'kgHarder', true, 'Barbell Hip Thrust', { w: 100, n: 8, r: 7, date: '2026-09-15', wk: 1 }, { w: 110, n: 8, r: 9, date: '2026-10-13', wk: 5 }),
+  eff('kgRepsHarder', 'kgRepsHarder', true, 'Leg Press', { w: 180, n: 10, r: 7, date: '2026-09-16', wk: 1 }, { w: 200, n: 12, r: 9, date: '2026-10-14', wk: 5 }),
+  eff('bwRepsHarder', 'bwRepsHarder', true, 'Chin-Up', { n: 6, r: 7, date: '2026-09-17' }, { n: 8, r: 9, date: '2026-10-12' }),
   // retest: same reps (a kilo gain) · same weight, more reps · neither
   { id: 'retest-sameReps', card: { kind: 'retest', first: FIRST, lift: 'Back Squat', spec: '5RM', oneCycle: true, now: { w: 100, r: 5, date: '2026-09-14' }, before: { w: 90, r: 5, date: '2026-08-03', test: true }, cycle: { n: 2 } } },
   { id: 'retest-sameWeight', card: { kind: 'retest', first: FIRST, lift: 'Trap Bar Deadlift', spec: '8RM', oneCycle: false, now: { w: 80, r: 8, date: '2026-09-15' }, before: { w: 80, r: 6, date: '2026-07-21', test: false }, cycle: { n: 2 } } },
@@ -86,7 +85,7 @@ const NORMAL = [
   { id: 'mark-last', card: { kind: 'mark', first: FIRST, key: 'weeks_held', n: 52, next: 0, date: D } },
   // The month's honours (L9). A card never names another athlete: the place and the size of the field, nothing more.
   { id: 'honour-sessions', card: { kind: 'honour', first: FIRST, honour: 'sessions', month: 'September', n: 18, place: 1, field: 14, date: D } },
-  { id: 'honour-improved', card: { kind: 'honour', first: FIRST, honour: 'improved', month: 'September', pct: 8.4, lift: 'Trap Bar Deadlift', place: 1, field: 14, date: D } },
+  { id: 'honour-improved', card: { kind: 'honour', first: FIRST, honour: 'improved', month: 'September', lift: 'Trap Bar Deadlift', place: 1, field: 14, date: D } },
   { id: 'honour-full', card: { kind: 'honour', first: FIRST, honour: 'full_month', month: 'September', date: D } },
   { id: 'honour-pick', card: { kind: 'honour', first: FIRST, honour: 'pick', month: 'September', date: D } },
   // As program.html really sends them (hlMomentSpec / hlOpenSpec): the month as an ISO day, named by the card in its own language.
@@ -115,14 +114,14 @@ const LONG = [
   { id: 'best-long', card: { kind: 'best', first: FIRST_LONG, lift: LIFT_LONG, w: 187.5, r: 12, date: D, prev: { w: 182.5, r: 12, date: '2026-09-12' }, cycle: CYC_LONG } },
   { id: 'effort-long', card: { kind: 'effort', first: FIRST_LONG, lift: LIFT_LONG, shape: 'kgReps', same: true, date: D, cycle: CYC_LONG,
     a: { w: 182.5, n: 10, r: 8, date: '2026-09-15', wk: 1 }, b: { w: 192.5, n: 14, r: 8, date: '2026-10-13', wk: 5 } } },
-  { id: 'effort-longPct', card: { kind: 'effort', first: FIRST_LONG, lift: LIFT_LONG, shape: 'pctLess', pct: 12, date: D, cycle: CYC_LONG,
-    a: { w: 197.5, n: 12, r: 9, date: '2026-09-15', wk: 1 }, b: { w: 187.5, n: 16, r: 9, date: '2026-10-13', wk: 5 } } },
+  { id: 'effort-longPct', card: { kind: 'effort', first: FIRST_LONG, lift: LIFT_LONG, shape: 'kgRepsHarder', date: D, cycle: CYC_LONG,
+    a: { w: 187.5, n: 12, r: 7, date: '2026-09-15', wk: 1 }, b: { w: 197.5, n: 16, r: 9, date: '2026-10-13', wk: 5 } } },
   { id: 'retest-long', card: { kind: 'retest', first: FIRST_LONG, lift: LIFT_LONG, spec: '10RM', oneCycle: false, now: { w: 182.5, r: 12, date: '2026-10-05' },
     before: { w: 187.5, r: 10, date: '2026-07-20', test: true }, cycle: { n: 12 } } },
   { id: 'cycle-long', card: { kind: 'cycle', first: FIRST_LONG, cycle: { n: 12, of: 12, name: CYC_LONG.name, art: ART('engine') }, done: 119, planned: 120, bests: 24, weeks: 12, end: '2026-10-06',
     wins: [
       { lift: LIFT_LONG, shape: 'kgReps', same: true, a: { w: 182.5, n: 10, r: 8 }, b: { w: 192.5, n: 14, r: 8 } },
-      { lift: 'Barbell Hip Thrust with Banded Abduction Hold', shape: 'pctLess', pct: 12, a: { w: 197.5, n: 12, r: 9 }, b: { w: 187.5, n: 16, r: 9 } },
+      { lift: 'Barbell Hip Thrust with Banded Abduction Hold', shape: 'kgRepsHarder', a: { w: 187.5, n: 12, r: 7 }, b: { w: 197.5, n: 16, r: 9 } },
       { lift: 'Weighted Pull-Up with Slow Eccentric Lowering', shape: 'reps', same: true, a: { w: 42.5, n: 6, r: 8 }, b: { w: 42.5, n: 10, r: 8 } },
     ] } },
   { id: 'roadmap-long', card: { kind: 'roadmap', first: FIRST_LONG, weeks: 30, sessions: 118, start: '2026-02-02', end: D,
@@ -135,7 +134,7 @@ const LONG = [
     caption: 'Your first held week back after the layoff. Every session, on your days, with nothing skipped and nothing rushed.',
     captionFa: 'اولین هفتهٔ کامل بعد از وقفه. همهٔ جلسه‌ها، توی روزهای خودت، بدون جا انداختن و بدون عجله.', date: D } },
   { id: 'mark-long', card: { kind: 'mark', first: FIRST_LONG, key: 'sessions_with_amir', n: 500, next: 1000, date: D } },
-  { id: 'honour-long', card: { kind: 'honour', first: FIRST_LONG, honour: 'improved', month: 'September', pct: 128.5,
+  { id: 'honour-long', card: { kind: 'honour', first: FIRST_LONG, honour: 'improved', month: 'September',
     lift: 'Single-Arm Dumbbell Romanian Deadlift to Bench', place: 11, field: 128, date: D } },
   { id: 'open-long', card: { kind: 'open', first: FIRST_LONG, title: 'The Spider Drill and the Baseline Shuttle', month: 'October', value: 128.75, unit: 'seconds', place: 12, field: 128,
     how: 'Six touches, baseline to each corner and back, then the shuttle from the service line to the net and back twice, timed from the first step to the last touch.', date: D } },
@@ -219,7 +218,7 @@ const UNIT_WORD = { en: { kg: 'kg', lb: 'lb', plates: 'plates?' }, fa: { kg: 'ک
 // A unit word anywhere / straight after a number ("100 kg", "۶ پلیت" read as "6 پلیت"). Latin words are whole words, case aside.
 const wordRx = (lang, x) => lang === 'fa' ? new RegExp(UNIT_WORD.fa[x]) : new RegExp('\\b(?:' + UNIT_WORD.en[x] + ')\\b', 'i');
 const afterNumRx = (lang, x) => lang === 'fa' ? new RegExp('\\d ?' + UNIT_WORD.fa[x]) : new RegExp('\\d ?(?:' + UNIT_WORD.en[x] + ')\\b', 'i');
-const WEIGHT_SHAPES = ['kg', 'kgEasier', 'kgReps'];   // the shapes whose words say a weight change (+7.5 kg), shown or hidden
+const WEIGHT_SHAPES = ['kg', 'kgEasier', 'kgReps', 'kgHarder', 'kgRepsHarder'];   // the shapes whose words say a weight change (+7.5 kg), shown or hidden
 // The measures a spec uses (a cycle card: one per win).
 function usedUnits(card) {
   if (card.kind === 'cycle') return new Set((card.wins || []).map(w => uk(w.u)));
@@ -565,8 +564,9 @@ async function main(browser, shots) {
   const can = await page.evaluate(cards => cards.map(c => window.ShareCard.can(c)), live.map(s => s.card));
   const cannot = live.filter((s, i) => can[i] !== true).map(s => s.id);
   C.check(`can() is true for every sample (${live.length})`, !cannot.length, cannot.join(', '));
-  const neg = await page.evaluate(() => [window.ShareCard.can({ kind: 'best' }), window.ShareCard.can({ kind: 'best', w: 100, r: 5 }), window.ShareCard.can({ kind: 'nothing' }), window.ShareCard.can(null)]);
-  C.check('can() is false for a best card with no lift, for an unknown kind and for nothing', neg.every(v => v === false), JSON.stringify(neg));
+  const neg = await page.evaluate(() => [window.ShareCard.can({ kind: 'best' }), window.ShareCard.can({ kind: 'best', w: 100, r: 5 }), window.ShareCard.can({ kind: 'nothing' }), window.ShareCard.can(null),
+    window.ShareCard.can({ kind: 'effort', first: 'Darya', lift: 'Leg Press', shape: 'pctHarder', pct: 7, same: true, date: '2026-10-17', a: { w: 100, n: 8, r: 7 }, b: { w: 110, n: 8, r: 8 } })]);
+  C.check('can() is false for a best card with no lift, for an unknown kind, for nothing and for a retired pct* effort spec', neg.every(v => v === false), JSON.stringify(neg));
 
   // The runs.
   let runs = 0;

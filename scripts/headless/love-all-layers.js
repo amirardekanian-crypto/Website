@@ -148,10 +148,10 @@ async function b23(browser) {
     { ex: 'Barbell Back Squat', block: 'Strength', reps: 6, note: '', sets: [{ w, n: 6, r: '7', d: true }, { w, n: 6, r: '8', d: true }] }] })));
   const { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, prog: H.fixture(), hist: HIST, seed: Object.assign({ _1rm: LIFTS }, HAB) });
   // Getting stronger on Progress (its rows replaced the trend card on 2026-12-11): a row opens the lift's History, and Open in Personal Records its page
-  // (2026-12-14, Results redesigned) one winning lift is a single .im-one button, several are .lm-row rows
-  const viaRow = async () => { await p.click('#screen-plan .lm-row, #screen-plan .im-one'); await H.until(p, () => !!document.querySelector('#hs-rec'), 3000); await p.click('#hs-rec'); await H.settle(p); };
+  // (2026-12-14, Results redesigned) each winning lift is a .im-cmp comparison button (one lift or several); a lift with no comparable win has the Best set card's .im-more
+  const viaRow = async () => { await p.click('#screen-plan .im-cmp, #screen-plan .im-best .im-more'); await H.until(p, () => !!document.querySelector('#hs-rec'), 3000); await p.click('#hs-rec'); await H.settle(p); };
   await p.evaluate(() => goTo('plan')); await H.settle(p);
-  const row = await p.$('#screen-plan .lm-row, #screen-plan .im-one');
+  const row = await p.$('#screen-plan .im-cmp, #screen-plan .im-best .im-more');
   t.check('B23: Progress has a Getting stronger row', !!row);
   if (row) {
     await viaRow();

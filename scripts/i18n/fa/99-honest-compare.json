@@ -1,0 +1,21 @@
+{
+  "area": "2026-12-14: Results' comparison bars and Best set card, and one meaning each for Baseline, Best set and Personal record (Amir: \"Replace speculative strength percentages with clear, factual comparisons\"). Personal records' list of confirmed records, a lift's History page, the month's Most improved honour without its percentage. Informal تو, written fresh (COM-18). Reviewed by Codex 2026-12-14: items approved as drafted or replaced with its wording, used verbatim.",
+  "exact": {
+    "New personal record": "رکورد شخصی جدید",
+    "1 personal record.": "۱ رکورد شخصی.",
+    "From session notes": "از گزارش جلسه",
+    "View sets and notes": "ست‌ها و یادداشت‌ها رو ببین",
+    "Earlier sessions": "جلسه‌های قبلی",
+    "Estimated max, every lift, newest first": "تخمین حداکثر قدرت برای هر حرکت، از جدید به قدیم",
+    "Your personal records": "رکوردهای شخصی‌ات",
+    "None yet. Your first result on a lift is its baseline. Beat your best in a later session and it is a personal record.": "هنوز رکوردی نداری. اولین نتیجه‌ای که برای هر حرکت ثبت می‌کنی نقطهٔ شروعته. اگه تو یکی از جلسه‌های بعدی بهترین نتیجهٔ قبلیت رو پشت سر بذاری، یه رکورد شخصی ثبت می‌کنی.",
+    "Best sets": "بهترین ست‌ها",
+    "On a main lift.": "تو یکی از حرکت‌های اصلی."
+  },
+  "patterns": [
+    [
+      "On (.+)\\.",
+      "تو $1."
+    ]
+  ]
+}

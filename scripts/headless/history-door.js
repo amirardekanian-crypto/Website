@@ -108,14 +108,14 @@ const TAB = () => {
     await p.waitForTimeout(400);
     const hs = await p.evaluate(TAB);
     t.check(`${tag}: the door opens the exercise page at History`, hs.on && hs.tab === 'hist' && hs.rows === 6, JSON.stringify({ on: hs.on, tab: hs.tab, rows: hs.rows }));
-    t.check(`${tag}: no records yet: Your best set, 75 kg × 6, and how many records since the first session`, hs.k === 'Your best set' && hs.big === '75 kg × 6' && /^A record here is more weight or more reps\. 4 records since \d{1,2} [A-Z][a-z]{2}\.$/.test(hs.sub), JSON.stringify({ k: hs.k, big: hs.big, sub: hs.sub }));
+    t.check(`${tag}: no profile on the phone: Your best set, 75 kg × 6, and no record count (the phone files no record; the server does)`, hs.k === 'Your best set' && hs.big === '75 kg × 6' && hs.sub === 'A record here is more weight or more reps.', JSON.stringify({ k: hs.k, big: hs.big, sub: hs.sub }));
     t.check(`${tag}: What you lifted: the top weight first, never the estimate`, hs.lbls[0] === 'Top weight, kg' && hs.lbls[1] === 'Reps in each set', JSON.stringify(hs.lbls));
     t.check(`${tag}: a dot for every session, the newest filled, a number only where the weight changed (and the first and newest)`, hs.dots === 6 && hs.now === 1 && hs.wvals.join(' ') === '65 67.5 70 72.5 75', JSON.stringify(hs.wvals));
     t.check(`${tag}: every set a bar (24), orange over the target, the light tint under it, the reps said where they changed`, hs.bars === 24 && hs.over === 6 && hs.under === 2 && hs.rvals.join(' ') === '6 6', JSON.stringify({ b: hs.bars, o: hs.over, u: hs.under, r: hs.rvals }));
-    t.check(`${tag}: a star over each session that set a record (4), and on its row`, hs.stars === 4 && hs.recRows === 4, JSON.stringify({ s: hs.stars, r: hs.recRows }));
+    t.check(`${tag}: no profile, no star over any session and none on a row`, hs.stars === 0 && hs.recRows === 0, JSON.stringify({ s: hs.stars, r: hs.recRows }));
     t.check(`${tag}: the dates, each with its month, the newest always`, hs.ticks.length >= 3 && hs.ticks.every(d => /^\d{1,2} [A-Z][a-z]{2}$/.test(d)) && hs.ticks.includes(hs.newest), JSON.stringify(hs.ticks));
     t.check(`${tag}: the low day is a dashed dot, and its row says low day`, hs.low === 1 && hs.lowRows === 1, JSON.stringify({ low: hs.low, rows: hs.lowRows }));
-    t.check(`${tag}: the legend: on target, easier, harder, record`, hs.legend === 'On target Easier Harder Record', hs.legend);
+    t.check(`${tag}: the legend with no record to show: on target, easier, harder`, hs.legend === 'On target Easier Harder', hs.legend);
     t.check(`${tag}: the graphs fit the page`, hs.fit, hs.fit);
     // The picture: the first-session hint that a hold card raises sits over the sheet, so it goes first.
     await p.evaluate(() => { if (typeof hideAaToast === 'function') hideAaToast(); const ov = document.getElementById('hist-overlay'), m = ov.querySelector('.readiness-modal');
@@ -144,6 +144,26 @@ const TAB = () => {
     await p.evaluate(() => closeHistorySheet());
 
     t.check(`${tag}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
+  // 7b. With the career's profile on the phone (2026-12-14): the confirmed records are the profile's list, and only they get a star, a row tag and a count.
+  {
+    const { ctx, p } = await H.openProgram(browser, { hist: HIST });
+    await p.evaluate(() => openDayView('1'));
+    await p.waitForTimeout(400);
+    const days = [31, 17, 10, 3].map(n => H.past(n));
+    await p.evaluate(({ days, aid }) => { window.CAREER_T = { p: { athlete_id: aid, ready: true, switch: { xp: '2026-10-18' }, numbers: {},
+      records: days.map(d => ({ day: d, lift: 'Barbell Back Squat', kinds: ['strength'], w: 75, n: 6, plan_day: '1' })) }, at: Date.now() }; }, { days, aid: await p.evaluate(() => ATHLETE_ID) });
+    await p.evaluate(`(() => { const c = ${H.card('Barbell Back Squat')}; if (c.classList.contains('collapsed')) toggleExpand(c); c.querySelector('.lt-door').click(); })()`);
+    await p.waitForTimeout(500);
+    const hs = await p.evaluate(TAB);
+    const starDays = await p.evaluate(() => [...document.querySelectorAll('#hist-overlay .hs-row')].filter(r => r.querySelector('.hs-rec')).map(r => r.querySelector('.hs-d span').textContent.replace(/^\S+ /, '')));
+    const want = await p.evaluate(ds => ds.map(d => histDayMon(d)), days);
+    t.check('with a profile: Your best set says "4 personal records."', hs.k === 'Your best set' && /4 personal records\.$/.test(hs.sub || ''), JSON.stringify({ k: hs.k, sub: hs.sub }));
+    t.check('with a profile: the stars sit on exactly the four confirmed days (chart and rows)', hs.stars === 4 && hs.recRows === 4 && starDays.slice().sort().join() === want.slice().sort().join(), JSON.stringify({ s: hs.stars, r: hs.recRows, starDays, want }));
+    t.check('with a profile: the legend says Personal record', hs.legend === 'On target Easier Harder Personal record', hs.legend);
+    t.check('with a profile: no page errors', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
 

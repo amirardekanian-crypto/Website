@@ -91,8 +91,9 @@ async function main() {
           cells: [...document.querySelectorAll('#sb-wrap .sb-c')].map(c => ({ l: t2(c, '.sb-l'), n: t2(c, '.sb-n'), of: t2(c, '.sb-of'), bar: !!c.querySelector('.sb-bar i'), btn: c.tagName })),
           sbCols: getComputedStyle(document.querySelector('.sb-g')).gridTemplateColumns.split(' ').length,
           achLv: !!document.querySelector('#achievements-row-wrap .tw-lv'), achBadges: document.querySelectorAll('#achievements-row-wrap .tw-bd').length,
-          im: { t: t2(document, '.im-t'), c: t2(document, '.im-c'), rows: [...document.querySelectorAll('#trend-wrap .lm-row')].map(r => ({ n: t2(r, '.lm-n'), f: t2(r, '.lm-f'), p: t2(r, '.lm-p'),
-            bars: [...r.querySelectorAll('.im-mb i')].map(i => parseFloat(i.style.height)), top: [...r.querySelectorAll('.im-mb i')].findIndex(i => i.classList.contains('is-top')) })) },
+          im: { t: t2(document, '.im-t'), c: t2(document, '.im-c'), rows: [...document.querySelectorAll('#trend-wrap .im-cmp')].map(r => ({ n: t2(r, '.im-on'), p: t2(r, '.lm-p'),
+            sets: [...r.querySelectorAll('.im-cr .im-cv b')].map(b => b.textContent.replace(/\s+/g, ' ').trim()), meta: [...r.querySelectorAll('.im-cr .im-cv small')].map(b => b.textContent.replace(/\s+/g, ' ').trim()),
+            bars: [...r.querySelectorAll('.im-cr .im-tr i')].map(i => parseFloat(i.style.width)), top: [...r.querySelectorAll('.im-cr')].findIndex(c => c.classList.contains('is-top')), graph: !!r.querySelector('.im-ch') })), all: document.getElementById('trend-wrap').textContent },
           share: !!document.querySelector('#trend-wrap .sh-ic'), goalSes: !!document.querySelector('#goal-wrap .cy-s') };
       });
       const o = r.order;
@@ -105,48 +106,57 @@ async function main() {
       t.check('the Achievements tool keeps its badges and no longer repeats the level bar', !r.achLv && r.achBadges > 0, JSON.stringify([r.achLv, r.achBadges]));
       const lp = r.im.rows.find(x => x.n === 'Leg Press'), dr = r.im.rows.find(x => x.n === 'Row'), pu = r.im.rows.find(x => x.n === 'Push-Up');
       t.check('several lifts: "Top improvements", This cycle, three rows biggest first', r.im.t === 'Top improvements' && r.im.c === 'This cycle' && r.im.rows.length === 3, JSON.stringify(r.im).slice(0, 300));
-      t.check('Leg Press: 86 → 180 kg, +94 kg, four bars with the lighter third session lower than the second (real values, not a staircase), the last in the strength colour',
-        lp && lp.f === '86 → 180 kg' && lp.p === '+94 kg' && lp.bars.length === 4 && lp.bars[2] < lp.bars[1] && lp.top === 3, JSON.stringify(lp));
-      t.check('Dumbbell Row: 16 → 20 kg, its best (the third session) highlighted, the lighter fourth after it', dr && dr.f === '16 → 20 kg' && dr.p === '+4 kg' && dr.top === 2 && dr.bars[3] < dr.bars[2], JSON.stringify(dr));
-      t.check('Push-Up: 10 → 12 reps, +2 reps', pu && pu.f === '10 → 12 reps' && pu.p === '+2 reps', JSON.stringify(pu));
+      t.check('Leg Press: 86 kg × 10 then 180 kg × 10, +94 kg, two bars (the second the improved set, in full length, the first shorter), efforts and days named, no graph on a list',
+        lp && lp.p === '+94 kg' && /^86 kg × 10$/.test(lp.sets[0]) && /^180 kg × 10$/.test(lp.sets[1]) && lp.bars.length === 2 && lp.bars[1] === 100 && lp.bars[0] < 60 && lp.top === 1
+        && lp.meta.every(m => /^Effort 7 · \d{1,2} [A-Z][a-z]{2}$/.test(m)) && !lp.graph, JSON.stringify(lp));
+      t.check('Dumbbell Row: 16 kg then 20 kg, +4 kg', dr && dr.p === '+4 kg' && /^16 kg/.test(dr.sets[0]) && /^20 kg/.test(dr.sets[1]) && dr.top === 1, JSON.stringify(dr));
+      t.check('Push-Up: 10 reps then 12 reps, +2 reps', pu && pu.p === '+2 reps' && /^10 reps?/.test(pu.sets[0]) && /^12 reps?/.test(pu.sets[1]), JSON.stringify(pu));
+      t.check('no percentage anywhere on Training improvements', !/%|≈/.test(r.im.all), r.im.all.slice(0, 200));
       t.check('Share a win sits on Training improvements now; the month\'s card no longer repeats the sessions count', r.share && !r.goalSes, JSON.stringify([r.share, r.goalSes]));
-      await p.click('#trend-wrap .lm-row');
-      t.check('a row opens the lift\'s History', !!(await H.until(p, () => document.getElementById('hist-overlay').classList.contains('visible'), 3000)));
+      await p.click('#trend-wrap .im-cmp');
+      t.check('a comparison opens the lift\'s History', !!(await H.until(p, () => document.getElementById('hist-overlay').classList.contains('visible'), 3000)));
       await ctx.close();
     }
-    // ── One lift: a bar per session with its value; two sessions: First and Best ──
+    // ── One lift: the two comparison bars and, with three sessions or more, the graph under them; two sessions: the bars alone ──
     {
       const { ctx, p } = await open(browser, { hist: 'one' });
       const r = await p.evaluate(() => ({ t: document.querySelector('.im-t').textContent, cols: [...document.querySelectorAll('.im-col')].map(c => ({ v: c.querySelector('b').textContent, s: c.querySelector('small').textContent, top: c.classList.contains('is-top') })),
-        sub: (document.querySelector('.im-sub') || {}).textContent, p: (document.querySelector('.im-one .lm-p') || {}).textContent }));
-      t.check('one lift: "Biggest improvement", Best set each session (kg), 86 130 120 180 over Session 1 to 4, the last highlighted, +94 kg',
-        r.t === 'Biggest improvement' && r.sub === 'Best set each session (kg)' && r.cols.map(c => c.v).join() === '86,130,120,180' && r.cols[3].s === 'Session 4' && r.cols[3].top && !r.cols[1].top && r.p === '+94 kg', JSON.stringify(r));
+        sub: (document.querySelector('.im-sub') || {}).textContent, p: (document.querySelector('.im-cmp.is-one .lm-p') || {}).textContent, more: (document.querySelector('.im-cmp .im-more') || {}).textContent,
+        sets: [...document.querySelectorAll('.im-cr .im-cv b')].map(b => b.textContent.trim()) }));
+      t.check('one lift: "Biggest improvement", the two sets (86 kg × 10, 180 kg × 10), +94 kg, View sets and notes',
+        r.t === 'Biggest improvement' && r.sets.join('|') === '86 kg × 10|180 kg × 10' && r.p === '+94 kg' && r.more === 'View sets and notes', JSON.stringify(r));
+      t.check('one lift, four sessions: the graph, Best set each session (kg), 86 130 120 180 over Session 1 to 4, the last highlighted',
+        r.sub === 'Best set each session (kg)' && r.cols.map(c => c.v).join() === '86,130,120,180' && r.cols[3].s === 'Session 4' && r.cols[3].top && !r.cols[1].top, JSON.stringify(r));
       await ctx.close();
     }
     {
       const { ctx, p } = await open(browser, { hist: 'two' });
-      const r = await p.evaluate(() => [...document.querySelectorAll('.im-fr')].map(e => e.textContent.replace(/\s+/g, ' ').trim()));
-      t.check('only two sessions: First 86 kg, Best 180 kg as two horizontal bars', r.join('|') === 'First86 kg|Best180 kg' || r.join('|') === 'First 86 kg|Best 180 kg', JSON.stringify(r));
+      const r = await p.evaluate(() => ({ sets: [...document.querySelectorAll('.im-cr .im-cv b')].map(e => e.textContent.trim()), graph: !!document.querySelector('.im-ch') }));
+      t.check('only two sessions: the two bars (86 kg × 10, 180 kg × 10) and no graph', r.sets.join('|') === '86 kg × 10|180 kg × 10' && !r.graph, JSON.stringify(r));
       await ctx.close();
     }
     // ── Honest words ──
     {
       const { ctx, p } = await open(browser, { hist: 'fewer' });
-      const r = await p.evaluate(() => ({ why: (document.querySelector('.im-why') || {}).textContent, graph: !!document.querySelector('.im-ch, .im-fb'), all: document.getElementById('trend-wrap').textContent }));
-      t.check('heavier for fewer reps: said as an estimate in its own words, no "60 → 70 kg" and no graph', /about \d+% stronger/.test(r.why || '') && !/60 → 70/.test(r.all) && !r.graph, JSON.stringify(r).slice(0, 240));
+      const r = await p.evaluate(() => ({ t: (document.querySelector('.im-t') || {}).textContent, cmp: !!document.querySelector('.im-cmp'), best: (document.querySelector('.im-best .im-bv b') || {}).textContent, more: !!document.querySelector('button.im-more'),
+        all: document.getElementById('trend-wrap').textContent }));
+      t.check('heavier for fewer reps (not comparable): the Best set card, 70 kg × 6, View sets and notes, no comparison, no percentage and no "60 → 70"',
+        r.t === 'Best set' && !r.cmp && r.best === '70 kg × 6' && r.more && !/%|60 → 70/.test(r.all), JSON.stringify(r).slice(0, 300));
       await ctx.close();
     }
     {
       const { ctx, p } = await open(browser, { hist: 'easier' });
-      const r = await p.evaluate(() => ({ why: (document.querySelector('.im-why') || {}).textContent, graph: !!document.querySelector('.im-ch, .im-fb, .im-mb'), p: (document.querySelector('.im-one .lm-p') || {}).textContent }));
-      t.check('effort alone: "felt easier" in words, the pill Easier, no graph', /felt easier/.test(r.why || '') && r.p === 'Easier' && !r.graph, JSON.stringify(r));
+      const r = await p.evaluate(() => ({ p: (document.querySelector('.im-cmp.is-one .lm-p') || {}).textContent, graph: !!document.querySelector('.im-ch'), sets: [...document.querySelectorAll('.im-cr .im-cv')].map(e => e.textContent.replace(/\s+/g, ' ').trim()),
+        bars: [...document.querySelectorAll('.im-cr .im-tr i')].map(i => parseFloat(i.style.width)) }));
+      t.check('effort alone: the pill Easier, the same set twice at Effort 8 then Effort 6, two equal bars, no graph',
+        r.p === 'Easier' && !r.graph && /^60 kg × 8 ?Effort 8/.test(r.sets[0]) && /^60 kg × 8 ?Effort 6/.test(r.sets[1]) && r.bars[0] === r.bars[1], JSON.stringify(r));
       await ctx.close();
     }
     {
       const { ctx, p } = await open(browser, { hist: 'last' });
-      const r = await p.evaluate(() => ({ c: (document.querySelector('.im-c') || {}).textContent, f: (document.querySelector('#trend-wrap .lm-f') || {}).textContent, line: !!document.querySelector('#cylast-wrap .cy-last'), share: !!document.querySelector('#trend-wrap .sh-ic') }));
-      t.check('a new cycle with nothing yet: the last cycle\'s squat 60 → 80 kg labelled Last cycle, no Share, and the Last cycle line does not repeat it',
-        r.c === 'Last cycle' && r.f === '60 → 80 kg' && !r.line && !r.share, JSON.stringify(r));
+      const r = await p.evaluate(() => ({ c: (document.querySelector('.im-c') || {}).textContent, f: [...document.querySelectorAll('#trend-wrap .im-cr .im-cv b')].map(b => b.textContent.trim()).join('|'), line: !!document.querySelector('#cylast-wrap .cy-last'), share: !!document.querySelector('#trend-wrap .sh-ic') }));
+      t.check('a new cycle with nothing yet: the last cycle\'s squat 60 kg × 6 then 80 kg × 6 labelled Last cycle, no Share, and the Last cycle line does not repeat it',
+        r.c === 'Last cycle' && r.f === '60 kg × 6|80 kg × 6' && !r.line && !r.share, JSON.stringify(r));
       await ctx.close();
     }
     // ── Your weeks ──
@@ -207,8 +217,8 @@ async function main() {
         const r = b.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!hit || !b.contains(hit) && hit !== b) bad.push(b.textContent); }); scrollTo(0, 0); return bad; });
       t.check(`${w}px ${fa ? 'Farsi' : 'English'}${dark ? ' dark' : ''}: no Move number is crossed by the target line`, clear.length === 0, JSON.stringify(clear));
       if (w === 320) {
-        const nm = await p.evaluate(() => [...document.querySelectorAll('#trend-wrap .im-row .lm-t')].map(e => Math.round(e.getBoundingClientRect().width)));
-        t.check(`320px ${fa ? 'Farsi' : 'English'}${dark ? ' dark' : ''}: each lift's name and from → to have the row's width (the bars and the gain go under them)`, nm.length === 3 && nm.every(x => x >= 200), JSON.stringify(nm));
+        const nm = await p.evaluate(() => [...document.querySelectorAll('#trend-wrap .im-cmp .im-oh')].map(e => Math.round(e.getBoundingClientRect().width)));
+        t.check(`320px ${fa ? 'Farsi' : 'English'}${dark ? ' dark' : ''}: each comparison's name row has the card's width`, nm.length === 3 && nm.every(x => x >= 200), JSON.stringify(nm));
       }
       if (fa) {
         const latin = await p.evaluate(() => [...document.querySelectorAll('#pf-wrap, #sb-wrap, #trend-wrap, #fw-title, #fw-wrap')].map(e => e.innerText).join(' ').replace(/Leg Press|Row|Push-Up|Load & Build/g, '').match(/[A-Za-z]{3,}/g));

@@ -99,13 +99,13 @@ const liveReady = p => p.waitForFunction(() => {
   // ── 1. This cycle: "Share a win ›" under the wins, and the share sheet ──
   {
     const { ctx, p } = await open(browser, { prog: prog(-4), hist: hist(-4) });
-    await p.evaluate(() => goTo('plan'));
-    const row = await p.evaluate(() => { const b = document.querySelector('#screen-plan .gl-card .sh-ic[aria-label="Share a win"]'); return b ? { txt: b.getAttribute('aria-label'), h: b.getBoundingClientRect().height, w: b.getBoundingClientRect().width, svg: !!b.querySelector('svg'), words: b.textContent.trim(), wins: Number((document.querySelector('#screen-plan .gl-tile.hk-str b') || {}).textContent) || 0, verdict: (document.querySelector('#screen-plan .gl-tile.hk-str span') || {}).textContent || null } : null; });
-    t.check('This cycle: one small paper-plane icon, no word, 44 px, "Share a win" in its label, in the corner of the goal card (a Same effort win)', !!row && row.txt === 'Share a win' && row.h === 44 && row.w === 44 && row.svg && row.words === '' && (await p.evaluate(() => cycleProgress().wins.filter(w => w.share).length)) === 1, JSON.stringify(row));
+    await p.evaluate(() => { goTo('plan'); pgView('results'); });
+    const row = await p.evaluate(() => { const b = document.querySelector('#trend-wrap .sh-ic[aria-label="Share a win"]'); return b ? { txt: b.getAttribute('aria-label'), h: b.getBoundingClientRect().height, w: b.getBoundingClientRect().width, svg: !!b.querySelector('svg'), words: b.textContent.trim(), wins: Number((document.querySelector('#screen-plan .gl-tile.hk-str b') || {}).textContent) || 0, verdict: (document.querySelector('#screen-plan .gl-tile.hk-str span') || {}).textContent || null } : null; });
+    t.check('This cycle: one small paper-plane icon, no word, 44 px, "Share a win" in its label, in the corner of Training improvements (a comparable win)', !!row && row.txt === 'Share a win' && row.h === 44 && row.w === 44 && row.svg && row.words === '' && (await p.evaluate(() => cycleProgress().wins.filter(w => w.share).length)) === 1, JSON.stringify(row));
     // The verdict (2026-10-20): the heading over the wins answers "is this working?" instead of labelling the list.
     // (The goal card's wins tile and its verdict "1 lift up" left with the Results scoreboard, a4a53651, 2026-12-11: the wins are Getting stronger's now.)
     t.check('This cycle: no Share your cycle while the cycle runs', await p.evaluate(() => !document.querySelector('#screen-plan .yp-now .sh-ic')));
-    await p.click('#screen-plan .sh-ic[aria-label="Share a win"]');
+    await p.click('#trend-wrap .sh-ic[aria-label="Share a win"]');
     await ready(p);
     let s = await sheet(p);
     t.check('the sheet opens on the one sheet, "Highlight Reel" over "Share a win", with Close in its top row', s.open && s.eyebrow === 'Highlight Reel' && s.title === 'Share a win' && s.close, JSON.stringify(s));
@@ -150,7 +150,7 @@ const liveReady = p => p.waitForFunction(() => {
     await p.evaluate(() => history.back()); await p.waitForTimeout(400);
     t.check('the phone\'s Back closes the sheet', !(await sheet(p)).open);
     // Reopened: the remembered choices come back.
-    await p.click('#screen-plan .sh-ic[aria-label="Share a win"]'); await ready(p);
+    await p.click('#trend-wrap .sh-ic[aria-label="Share a win"]'); await ready(p);
     s = await sheet(p);
     t.check('opened again: Post, فارسی and both switches off, as left', s.segs.join() === 'Story:false,Post:true,English:false,فارسی:true' && s.tgs.join() === 'Show the weights:false,Show my name:false', JSON.stringify([s.segs, s.tgs]));
     t.check('no page errors (This cycle and the sheet)', p.errs.length === 0, p.errs.join(' | '));

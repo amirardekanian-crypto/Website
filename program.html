@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=23" data-fa="/assets/js/i18n-fa.js?v=146"></script>
+<script src="/assets/js/i18n.js?v=23" data-fa="/assets/js/i18n-fa.js?v=147"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -2960,6 +2960,12 @@
   .hs-star { width: 11px; height: 11px; flex: none; fill: currentColor; }
   .hs-big { margin-top: 6px; font: 700 40px/1.05 'Barlow Condensed', 'Vazirmatn', sans-serif; color: var(--ink); }
   .hs-str-sub { margin: 6px 0 0; font: 400 var(--fs-small)/1.45 'Barlow', sans-serif; color: var(--grey); }
+  /* the three words (2026-12-14): the best set's effort and day, its Baseline, a quiet note for a session read from its emailed summary */
+  .hs-chip.is-base { background: var(--sand); color: var(--grey); }
+  .hs-str-when, .hs-str-base { margin: 4px 0 0; font: 600 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--ink); }
+  .hs-str-base { font-weight: 400; color: var(--grey); }
+  .hs-str-base > span:first-child { font-weight: 600; color: var(--ink); }
+  .hs-notes { font-weight: 400; font-style: italic; color: var(--grey); }
   .hs-tag { display: inline-block; margin-top: 8px; padding: 3px 8px; border-radius: 6px; background: var(--sand); color: var(--grey); font: 600 var(--fs-label)/1.3 'Barlow', sans-serif; }
   .hs-stairs { margin-top: 8px; }
   .hs-stair { fill: none; stroke: var(--k-str-t); stroke-width: 2.5; stroke-linejoin: round; }
@@ -8727,31 +8733,45 @@
   .gl-card, .gl-late { position: relative; }
   .gl-card.has-sh .gl-ringw { margin-top: 24px; }
   .gl-card.has-sh .gl-main { padding-inline-end: 24px; }
-  /* TRAINING IMPROVEMENTS (2026-12-14, "results-board"): one card, its title and the cycle it belongs to; several lifts a row each (the name, from →
-     to, the sessions as small bars, the gain); one lift a bigger graph with each session's value, or First and Best for two sessions. Each session's
-     real value, the win's best in the strength colour, the others in its tint. impHTML(). In Farsi the bars run right to left, like the calendar. */
+  /* TRAINING IMPROVEMENTS (2026-12-14, "results-board"; the comparison bars the same day): one card, its title and the cycle it belongs to; each
+     comparable lift its two sets as bars, one lift the session-by-session graph too; else one Best set card. impHTML(). In Farsi the bars run right to left. */
   .lm-card { position: relative; display: grid; margin: 16px var(--g) 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh); overflow: hidden; }
   .im-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 16px 16px 4px; }
   .im-card.has-sh .im-h { padding-inline-end: 52px; }
   .im-c { flex: none; font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
   .lm-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 16px; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
   .lm-row + .lm-row { border-top: 1px solid var(--hair); }
-  .lm-row:focus-visible, .im-one:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 16px; }
+  .lm-row:focus-visible, .im-cmp:focus-visible, .im-more:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 16px; }
   .lm-t { flex: 1; min-width: 0; display: grid; gap: 2px; }
   .lm-n { font: 700 var(--fs-field)/1.25 'Barlow', sans-serif; }
   .lm-f { font: 400 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--grey); }
   .lm-p { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--k-str-tint); color: var(--k-str-t); font: 700 var(--fs-small)/1.3 'Barlow', sans-serif; white-space: nowrap; }
   .lm-row .rd-chev { color: var(--grey); }
-  .im-mb { flex: none; display: flex; align-items: flex-end; gap: 4px; width: 64px; height: 32px; }
-  .im-mb i { display: block; flex: 1; max-width: 8px; border-radius: 3px 3px 1px 1px; background: color-mix(in srgb, var(--k-str-f) 40%, var(--row)); }
-  .im-mb i.is-top, .im-col.is-top i, .im-fr.is-top .im-ft i { background: var(--k-str-t); }
-  /* A narrow phone (Codex, 2026-12-14: the 320 px Farsi rows were cramped): the name and from → to get the whole line, the bars and the gain go under it. */
-  @media (max-width: 359px) {
-    .im-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "t t t c" "m p . ."; gap: 8px 12px; }
-    .im-row .lm-t { grid-area: t; } .im-row .im-mb { grid-area: m; } .im-row .lm-p { grid-area: p; justify-self: start; } .im-row .rd-chev { grid-area: c; }
-    .im-oh { flex-wrap: wrap; }
-  }
-  .im-one { display: grid; gap: 4px; width: 100%; padding: 8px 16px 16px; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+  /* The comparison bars (2026-12-14): a lift's two sets, each its numbers over a bar; the earlier in the tint, the improved in the strength colour.
+     The text sits above its bar, so a 320 px phone and Farsi keep the whole line. The Best set card: one set, the earlier sessions folded. */
+  .im-cmp, .im-best { display: grid; gap: 10px; width: 100%; padding: 8px 16px 16px; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; }
+  .im-cmp { cursor: pointer; }
+  .im-list .im-cmp + .im-cmp { border-top: 1px solid var(--hair); padding-top: 14px; }
+  .im-bars { display: grid; gap: 10px; }
+  .im-cr { display: grid; gap: 4px; }
+  .im-cv, .im-bv, .im-pr { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 2px; }
+  .im-cv b { font: 700 var(--fs-field)/1.2 'Barlow', sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .im-cv small, .im-bv small, .im-pr small { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .im-cr.is-top .im-cv b { color: var(--k-str-t); }
+  .im-tr { display: block; height: 12px; }
+  .im-tr i { display: block; height: 100%; border-radius: 6px; background: color-mix(in srgb, var(--k-str-f) 40%, var(--row)); }
+  .im-cr.is-top .im-tr i, .im-col.is-top i { background: var(--k-str-t); }
+  .im-nt { font-style: italic; }
+  /* each piece of a set's line its own direction run, or in Farsi "Effort 7 · 30 Aban" reads its digits as one number, 30 then 7 */
+  .im-cv small > span, .im-bv small > span, .im-pr small > span, .hs-str-when > span, .hs-str-base > span, .hs-chip > span, .pr-rec .ceil-lift-d > span { unicode-bidi: isolate; }
+  .im-bv b { font: 700 32px/1.1 'Barlow Condensed', 'Vazirmatn', sans-serif; font-variant-numeric: tabular-nums; color: var(--k-str-t); }
+  .im-prev { border-top: 1px solid var(--hair); padding-top: 8px; }
+  .im-prev summary { min-height: 44px; display: flex; align-items: center; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--ink); cursor: pointer; }
+  .im-pl { display: grid; gap: 8px; padding-bottom: 4px; }
+  .im-pr b { font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .im-more { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; padding: 0; border: 0; background: none; color: var(--ink); font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .im-cmp .im-more { min-height: 0; padding-top: 2px; }
+  @media (max-width: 359px) { .im-oh { flex-wrap: wrap; } }
   .im-oh { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .im-on { min-width: 0; font: 700 var(--fs-title)/1.2 'Barlow', sans-serif; }
   .im-why { font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--ink); }
@@ -8761,12 +8781,6 @@
   .im-col b { font: 700 var(--fs-small)/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; color: var(--ink); }
   .im-col i { display: block; width: min(100%, 48px); max-height: 100px; border-radius: 6px 6px 2px 2px; background: color-mix(in srgb, var(--k-str-f) 40%, var(--row)); }
   .im-col small { font: 400 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--grey); white-space: nowrap; }
-  .im-fb { display: grid; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair); }
-  .im-fr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
-  .im-fl { min-width: 40px; font: 500 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--grey); }
-  .im-ft { display: block; height: 12px; }
-  .im-ft i { display: block; height: 100%; border-radius: 6px; background: color-mix(in srgb, var(--k-str-f) 40%, var(--row)); }
-  .im-fr b { font: 700 var(--fs-field)/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
   /* More */
   #screen-plan .body-card { margin: 0 var(--g); border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh); overflow: hidden; }
   #screen-plan .body-card > div:empty, #screen-plan .body-card > div[hidden] { display: none; }
@@ -12931,6 +12945,7 @@ function roadDoneStats(cycles, i, dates) {
     try { wins = cycleWins(rows); } catch (er) { wins = []; }
     const num = v => String(Math.round(v * 2) / 2).replace(/\.0$/, '');
     for (const x of wins) {
+      if (!x.cmp) continue;   // only a like-for-like comparison names a jump (winComparable(), 2026-12-14)
       const a = x.a || {}, b = x.b || {};
       if (a.w != null && b.w != null && a.w > 0 && b.w > a.w && uKey(a.u) === uKey(b.u)) { out.jump = { lift: shortLift(x.name), change: `${num(a.w)} → ${num(b.w)} ${uWord(b.u, b.w)}` }; break; }
       if (!a.w && !b.w && a.n != null && b.n != null && b.n > a.n) { out.jump = { lift: shortLift(x.name), change: `${a.n} → ${b.n} reps` }; break; }
@@ -14433,9 +14448,9 @@ function winText(a, b) {
   if (a.n == null || b.n == null) {                       // a hold: the dose is fixed, the effort tells
     return (rpeKnown && dr < 0) ? { txt: `felt easier: effort ${a.r} → ${b.r}`, gain: -dr * 0.03, shape: 'holdEasier', share: false } : null;
   }
+  // `gain` only orders the wins (the estimate's ratio, never shown: Amir, 2026-12-14, "Never claim a percentage increase in strength").
   const gain = (a.idx && b.idx) ? b.idx / a.idx - 1 : 0;
   if (gain < 0.02) return null;
-  const pct = Math.max(2, Math.round(gain * 100));
   const loaded = a.w != null && b.w != null;
   if (!loaded && (a.w != null || b.w != null)) return null;   // one set loaded, one not: nothing honest to say
   // Both sets are in one measure (cycleWins() keeps them apart): said in it, the numbers as typed. A plates win says "plate".
@@ -14443,22 +14458,38 @@ function winText(a, b) {
   const U = loaded ? uKey(a.u) : 'kg', val = x => x.w, wd = (v) => uWord(U, v);
   const dw = loaded ? Math.round((val(b) - val(a)) * 2) / 2 : 0, dn = b.n - a.n;
   const same = rpeKnown && dr === 0;
+  const set = x => loaded ? `${kg(val(x))} ${wd(val(x))} × ${x.n}` : `${x.n} reps`, eff = rpeKnown ? `, effort ${a.r} → ${b.r}` : '';
   let txt, shape, share = true;
   if (!loaded) {
     if (dn > 0 && dr <= 0)               { txt = `${reps(dn)}${same ? ', same effort' : ''}`; shape = 'bwReps'; }
     else if (dn === 0 && dr < 0)         { txt = `${b.n} reps felt easier: effort ${a.r} → ${b.r}`; shape = 'bwEasier'; share = false; }
-    else                                 { txt = `about ${pct}% stronger`; shape = 'pctBw'; share = dn > 0; }
+    else if (dn > 0)                     { txt = `${reps(dn)}${eff}`; shape = 'bwRepsHarder'; }   // more reps, and it was harder
+    else                                 { txt = `${set(a)} → ${set(b)}${eff}`; shape = 'trade'; share = false; }
   } else if (dw > 0 && dn === 0 && dr === 0) { txt = `+${kg(dw)} ${wd(dw)}, same reps${rpeKnown ? ', same effort' : ''}`; shape = 'kg'; }
   else if (dw > 0 && dn === 0 && dr < 0)     { txt = `+${kg(dw)} ${wd(dw)}, and it felt easier`; shape = 'kgEasier'; }
   else if (dw > 0 && dn > 0 && dr <= 0)      { txt = `+${kg(dw)} ${wd(dw)} and ${reps(dn)}`; shape = 'kgReps'; }
   else if (dw === 0 && dn > 0 && dr <= 0)    { txt = `${reps(dn)} at ${kg(val(b))} ${wd(val(b))}${same ? ', same effort' : ''}`; shape = 'reps'; }
   else if (dw === 0 && dn === 0 && dr < 0)   { txt = `${kg(val(b))} ${wd(val(b))} × ${b.n} felt easier: effort ${a.r} → ${b.r}`; shape = 'easier'; share = false; }
-  else if (dw > 0 && dr > 0)                 { txt = `heavier and harder: about ${pct}% stronger`; shape = 'pctHarder'; }
-  else if (dw > 0 && dn < 0)                 { txt = `heavier for fewer reps: about ${pct}% stronger`; shape = 'pctFewer'; }
-  else if (dw < 0 && dn > 0)                 { txt = `more reps with less: about ${pct}% stronger`; shape = 'pctLess'; }
-  // Less weight for no more reps, "stronger" only because it felt easier: the app says so, a public card does not.
-  else                                       { txt = `about ${pct}% stronger at the same effort`; shape = 'pctSame'; share = false; }
-  return { txt, gain, shape, same, pct, share };
+  // Heavier at the same reps or more, and it was harder: what was lifted, said as it was (Amir, 2026-12-14: 86 kg × 10 → 180 kg × 10).
+  else if (dw > 0 && dn === 0 && dr > 0)     { txt = `+${kg(dw)} ${wd(dw)}, same reps${eff}`; shape = 'kgHarder'; }
+  else if (dw > 0 && dn > 0 && dr > 0)       { txt = `+${kg(dw)} ${wd(dw)} and ${reps(dn)}${eff}`; shape = 'kgRepsHarder'; }
+  // A trade-off (heavier for fewer reps, more reps with less, less weight that felt easier): the two sets, no claim, never a public card.
+  else                                       { txt = `${set(a)} → ${set(b)}${eff}`; shape = 'trade'; share = false; }
+  return { txt, gain, shape, same, share };
+}
+// Two sets of one lift can be compared like for like (Amir, 2026-12-14, "Compare like-for-like measurements"): the same exercise (no two different
+// Spine ids), both with reps, both loaded in one measure or both bodyweight, and the later one did at least as much on both counts and more on one,
+// or the same set at a lower effort. Anything else (a trade-off, a hold, a changed exercise) is a Best set card instead (impBestHTML()).
+function winComparable(a, b) {
+  if (!a || !b || a.n == null || b.n == null) return false;
+  if (a.exId && b.exId && a.exId !== b.exId) return false;
+  const easier = a.r != null && b.r != null && b.r < a.r;
+  if (a.w != null && b.w != null) {
+    if (uKey(a.u) !== uKey(b.u) || !(a.w > 0 && b.w > 0)) return false;
+    return b.w >= a.w && b.n >= a.n && (b.w > a.w || b.n > a.n || easier);
+  }
+  if (a.w == null && b.w == null) return b.n > a.n || (b.n === a.n && easier);
+  return false;
 }
 function cycleWins(rows) {
   const lifts = {};
@@ -14469,6 +14500,8 @@ function cycleWins(rows) {
     if (!name || !best || assistedLift(name)) return;   // help, not load: the server leaves it out of its wins the same way (2026-12-07)
     const k = histNorm(name) + (uKey(best.u) === 'kg' ? '' : '|' + uKey(best.u));   // one series per lift AND measure
     best.date = sess.date;   // a share card names the week each set was lifted in
+    best.exId = e.exId || null;   // the Spine id the set log carries (records Phase 1A): two different ids under one name are not one exercise
+    best.notes = !!sess.notes;   // read back from the emailed summary, so a card says From session notes
     (lifts[k] = lifts[k] || { name, sets: [] }).sets.push(best);
   }));
   const wins = [];
@@ -14483,8 +14516,9 @@ function cycleWins(rows) {
       else if (x.idx == null && b.idx == null && x.r != null && (b.r == null || x.r < b.r)) b = x;
     });
     const w = b && winText(a, b);
-    // a and b: the first session's best set and the best since, as lifted ({ w, n, r, idx, u, date }), for the share card.
-    if (w) wins.push({ name: L.name, txt: w.txt, gain: w.gain, shape: w.shape, same: w.same, pct: w.pct, share: w.share, a, b });
+    // a and b: the first session's best set and the best since, as lifted ({ w, n, r, idx, u, date, exId, notes }), for the share card.
+    // `cmp`: the two sets can honestly be laid side by side (winComparable()); a win that is not never reaches a public card.
+    if (w) { const cmp = winComparable(a, b); wins.push({ name: L.name, txt: w.txt, gain: w.gain, shape: w.shape, same: w.same, share: w.share && cmp, cmp, a, b }); }
   });
   return wins.sort((x, y) => y.gain - x.gain).slice(0, 3);
 }
@@ -19269,6 +19303,8 @@ function finRecWords(r) {
   const kinds = Array.isArray(r.kinds) ? r.kinds : [], bw = !(w > 0), asst = !!r.assisted;
   const setOf = (W, N) => bw ? reps(N) : asst ? `${num(W)} ${uw(W)} help × ${N}` : `${num(W)} ${uw(W)} × ${N}`;
   if (r.cycle_best) return { what: 'Cycle best', line: setOf(w, n), set: '', gain: '' };
+  // the old rule's record (before rulebook 18, stage166 lists it): the estimated max it filed, { lift, kg }
+  if (!Array.isArray(r.kinds) && Number(r.kg) > 0) return { what: 'Estimated 1RM', line: `${num(r.kg)} ${uw(r.kg)}`, set: '', gain: '' };
   if (!asst && !bw && kinds.indexOf('strength') >= 0 && Number(r.est) > 0) {
     const e = Number(r.est), pe = p ? Number(p.est) : NaN;
     return { what: r.retest ? 'Retest beaten' : 'Estimated 1RM', line: pe > 0 ? `${num(pe)} → ${num(e)} ${uw(e)}` : `${num(e)} ${uw(e)}`,
@@ -19497,6 +19533,8 @@ function paintCareer() {
   paintNote();
   paintCareerCard();
   try { renderPlayerPage(); } catch (e) { /* Your page's "Share my card" waits for the career profile: it appears when the answer lands */ }
+  // Personal records' list of confirmed records is the profile's (prListHtml()): the page on show is drawn again when it lands, never a lift or the form
+  try { const sc = document.getElementById('screen-ceiling'); if (sc && sc.classList.contains('active') && !_ceilLift && !_ceilAdd) renderCeiling(); } catch (e) { /* the next visit draws it */ }
   document.querySelectorAll('.session-complete.visible[id^="complete-"]').forEach(c => {
     paintCareerEarn(c.id.slice(9));
     try {
@@ -19733,7 +19771,7 @@ function scoreCells() {
   const marks = careerMarks(), out = [];
   [['held_weeks', 'weeks_held'], ['century', 'sessions_with_amir'], ['bests', 'personal_bests'], ['comebacks', 'comebacks']].forEach(([id, key]) => {
     let c = cells && cells.find(x => x.key === key);
-    if (c && key === 'personal_bests' && !prProfileFresh()) c = null;   // records Phase 0: the career's count only for this phone's list (prProfileFresh())
+    // personal_bests: the career's count whenever a profile is in, the cached one included (prCountNow(), 2026-12-14); the phone's own only without one
     if (!c) {
       let v = null;
       if (key === 'weeks_held') { try { const st = holdState(); v = st && st.now ? st.now : 0; } catch (e) { v = 0; } }
@@ -19954,20 +19992,21 @@ function momentsList() {
   });
   ((my && my.honours) || []).forEach(h => {
     if (!h || !h.month || !h.honour) return;
-    // value is the honour's jsonb (stage75): {n} for Most sessions, {lift, pct} for Most improved, {weeks} for Full Month.
+    // value is the honour's jsonb (stage75): {n} for Most sessions, {lift, pct} for Most improved (pct never shown), {weeks} for Full Month.
     const mon = momMonth(h.month, true), v = (h.value && typeof h.value === 'object') ? h.value : {};
     const w = { sessions: 'Most sessions in ' + mon, improved: 'Most improved in ' + mon, full_month: 'Full month: ' + mon, pick: 'Amir’s Pick for ' + mon }[h.honour];
     if (!w) return;
-    const n = Number(v.n), pct = Number(v.pct), wk = Number(v.weeks);
+    const n = Number(v.n), wk = Number(v.weeks);
     // Amir's Pick had no line at all, so its card drew as a name over an empty body (2026-10-19, The Long Rally audit).
     const s = h.honour === 'sessions' && n > 0 ? n + ' session' + (n === 1 ? '' : 's') + ' with Amir that month.'
-      : h.honour === 'improved' && pct > 0 ? '+' + (Math.round(pct * 10) / 10) + '% on ' + (v.lift ? String(v.lift) : 'a main lift') + '.'
+      // Most improved names its lift, never the percentage it stores (Amir, 2026-12-14: "Remove the speculative percentage")
+      : h.honour === 'improved' ? (v.lift ? 'On ' + String(v.lift) + '.' : 'On a main lift.')
       : h.honour === 'full_month' ? (wk > 0 ? 'All ' + wk + ' training weeks held.' : 'Every training week held.')
       : h.honour === 'pick' ? 'Amir picked you that month.' : '';
     // An honour is for a month and is given after it: it sorts at the next month's first day, and shows its month.
     const m = /^(\d{4})-(\d{2})/.exec(h.month), nx = m ? new Date(Number(m[1]), Number(m[2]), 1) : null;
     const sort = nx ? nx.getFullYear() + '-' + String(nx.getMonth() + 1).padStart(2, '0') + '-01' : h.month;
-    const hv = h.honour === 'sessions' && n > 0 ? { n } : h.honour === 'improved' && pct > 0 ? { pct, lift: v.lift ? String(v.lift) : '' } : {};
+    const hv = h.honour === 'sessions' && n > 0 ? { n } : h.honour === 'improved' && v.lift ? { lift: String(v.lift) } : {};
     out.push({ day: h.month, sort, kind: 'honour', w, s, honour: true, hKind: h.honour, hv });
   });
   // Every goal Amir ticked, on the day he ticked it (2026-11-21: the card shows a month's goal only during that month and 7 days after
@@ -22526,7 +22565,7 @@ window.openPlayerTrophy = openPlayerTrophy;
 const PL_HON = { sessions: 'Most sessions', improved: 'Most improved', full_month: 'Full Month', pick: "Amir's Pick" };
 function playerHonRow(h) {
   const v = h.value || {}, M = crewMonth(h.month), yr = String(h.month || '').slice(0, 4);
-  const what = h.honour === 'sessions' ? (v.n ? v.n + ' plan sessions' : '') : h.honour === 'improved' ? (v.lift ? `${v.lift} +${v.pct}%` : '')
+  const what = h.honour === 'sessions' ? (v.n ? v.n + ' plan sessions' : '') : h.honour === 'improved' ? (v.lift ? String(v.lift) : '')
     : h.honour === 'full_month' ? 'every week held' : 'his pick of the month';
   // Amir's reason for a pick (idea 92, round 7, 2026-10-25): his words under the row's line, between green quotes, and "Amir" small. A row with no reason is as it was.
   const why = h.honour === 'pick' && typeof v.why === 'string' ? v.why.trim() : '';
@@ -26104,14 +26143,17 @@ function liftSteps(rows, w) {
   }));
   return out;
 }
-// ── TRAINING IMPROVEMENTS (Amir and Codex, 2026-12-14, the board "results-board": multiple, one, only two sessions) ───────────────────────────────
-// Up to three lifts from cycleWins(), as This cycle's wins always were (the calculation, its order and what it returns are untouched: the cycle goals
-// read them too). Each lift's real best set session by session (liftSteps(), one value per session), never a staircase: a lighter week shows as one.
-// The win's own best (cycleWins()'s `b`) is the bar in the strength colour. Only what the win IS gets a graph: a heavier weight for the same reps (or
-// more) draws weights; more reps draws reps, at the weight they were done with; a win that is an estimate (heavier for fewer reps, more reps with less)
-// or effort alone (it felt easier) says its own words (winText()) and draws nothing, so a weight is never shown as strength it is not.
-// Several lifts: a row each. One: a bigger graph with each session's value, or First and Best when there are only two sessions. A tap opens the lift's
-// History. Assisted lifts stay out (cycleWins()). In a new cycle's first days, until this cycle has a win of its own, the last cycle's, labelled so.
+// ── TRAINING IMPROVEMENTS (Amir and Codex, 2026-12-14, the board "results-board"; the comparison bars, Amir 2026-12-14: "Replace speculative strength
+// percentages with clear, factual comparisons") ──────────────────────────────────────────────────────────────────────────────────────────────────
+// Up to three lifts from cycleWins() (its calculation and order untouched: the cycle goals read it; it now also hands over each set's exId and notes
+// and the win's `cmp`). A win whose two sets compare like for like (winComparable()) is a COMPARISON: the earlier set and the improved one as two
+// horizontal bars, each with its weight × reps, effort and date, the bar's length the measure that moved (the weight, else the reps; the same set at
+// a lower effort draws two equal bars), the improved one in the strength colour. With one such lift and three sessions or more, the graph of the
+// measure session by session under it (impSeries(): each session's real best set). When no win compares (a trade-off, a hold, a changed exercise),
+// the top lift's BEST SET card instead: the heaviest set, then the most reps (a bodyweight lift the most reps), the rule of its History page, with
+// its effort and day and the earlier sessions folded under it. Never a percentage. A set read back from an emailed summary says From session
+// notes. View sets and notes opens the lift's History. Assisted lifts stay out (cycleWins()). In a new cycle's first days, until this cycle has a win
+// of its own, the last cycle's, labelled so.
 function impSource() {
   let p = null;
   try { p = cycleProgress(); } catch (e) { p = null; }
@@ -26131,12 +26173,13 @@ function impSource() {
   return wins.length ? { wins, rows, label: 'Last cycle', cur: false, last: true } : null;
 }
 const impNum = v => String(Math.round(v * 2) / 2).replace(/\.0$/, '');
-// What a win can honestly be drawn as: { k: 'w' } weights, { k: 'n', at } reps (at a weight, or body weight), or null: words only.
+// What a comparable win's graph draws: { k: 'w' } weights when the weight moved, { k: 'n', at } reps at the weight they were done with (or body
+// weight), or null (the same set at a lower effort: the two bars say it).
 function impMeasure(w) {
-  const a = w.a || {}, b = w.b || {}, S = w.shape;
-  if ((S === 'kg' || S === 'kgEasier' || S === 'kgReps') && a.w > 0 && b.w > a.w && uKey(a.u) === uKey(b.u)) return { k: 'w', pick: x => x.w };
-  if (S === 'bwReps' && a.n != null && b.n > a.n) return { k: 'n', at: null, pick: x => x.n };
-  if (S === 'reps' && a.n != null && b.n > a.n && b.w != null) return { k: 'n', at: b.w, pick: x => x.n };
+  if (!w.cmp) return null;
+  const a = w.a || {}, b = w.b || {};
+  if (a.w != null && b.w != null && b.w > a.w) return { k: 'w', pick: x => x.w };
+  if (b.n > a.n) return { k: 'n', at: a.w != null ? b.w : null, pick: x => x.n };
   return null;
 }
 // The lift's best set in each session (liftSteps() on that one session, the best of its sets as cycleWins() judges them), its value in the measure.
@@ -26152,22 +26195,12 @@ function impSeries(rows, w, m) {
   });
   return out;
 }
-// From → to, the gain in the pill, and the words, in the win's own measure.
+// The graph's caption and a value's words, in the measure.
 function impWords(w, m) {
-  const a = w.a || {}, b = w.b || {}, S = w.shape;
-  if (m && m.k === 'w') {
-    const dn = (b.n || 0) - (a.n || 0);
-    const more = S === 'kgReps' && dn > 0 ? ` · +${dn} ${dn === 1 ? 'rep' : 'reps'}` : S === 'kgEasier' ? ' · felt easier' : '';
-    return { ft: `${impNum(a.w)} → ${impNum(b.w)} ${uWord(b.u, b.w)}`, more: more.replace(/^ · /, ''), plus: `+${impNum(b.w - a.w)} ${uWord(b.u, b.w - a.w)}`,
-      unit: v => `${impNum(v)} ${uWord(b.u, v)}`, sub: `Best set each session (${uWord(b.u, 2)})` };
-  }
-  if (m && m.k === 'n') {
-    const at = m.at != null ? ` at ${impNum(m.at)} ${uWord(b.u, m.at)}` : '';
-    return { ft: `${a.n} → ${b.n} reps${at}`, plus: `+${b.n - a.n} ${b.n - a.n === 1 ? 'rep' : 'reps'}`,
-      unit: v => `${impNum(v)} ${v === 1 ? 'rep' : 'reps'}`, sub: m.at != null ? `Reps each session${at}` : 'Reps in the best set each session' };
-  }
-  const easy = /easier/i.test(S) || /^hold/.test(S);
-  return { ft: w.txt, plus: easy ? 'Easier' : (w.pct ? `≈ +${w.pct}%` : ''), unit: null, sub: '' };
+  const b = w.b || {};
+  if (m.k === 'w') return { unit: v => `${impNum(v)} ${uWord(b.u, v)}`, sub: `Best set each session (${uWord(b.u, 2)})` };
+  const at = m.at != null ? ` at ${impNum(m.at)} ${uWord(b.u, m.at)}` : '';
+  return { unit: v => `${impNum(v)} ${v === 1 ? 'rep' : 'reps'}`, sub: m.at != null ? `Reps each session${at}` : 'Reps in the best set each session' };
 }
 // Which bar is the win's best: the session its `b` was lifted in (the last such one).
 function impTop(ser, w) {
@@ -26176,44 +26209,81 @@ function impTop(ser, w) {
   if (t < 0) ser.forEach((x, i) => { if (t < 0 || x.v >= ser[t].v) t = i; });
   return t;
 }
-function impMiniBars(ser, w) {
-  const s = ser.slice(-6);
-  if (s.length < 2) return '<span class="im-mb" aria-hidden="true"></span>';
-  const top = impTop(s, w), mx = Math.max(...s.map(x => x.v)) || 1;
-  return `<span class="im-mb" aria-hidden="true">${s.map((x, i) => `<i class="${i === top ? 'is-top' : ''}" style="height:${Math.max(20, Math.round(x.v / mx * 100))}%"></i>`).join('')}</span>`;
+// A set as lifted: "180 kg × 10", "12 reps", a hold's weight alone.
+function impSetTxt(x) {
+  if (x.w != null && x.w > 0) return x.n != null ? `${impNum(x.w)} ${uWord(x.u, x.w)} × ${x.n}` : `${impNum(x.w)} ${uWord(x.u, x.w)}`;
+  return x.n != null ? `${x.n} ${x.n === 1 ? 'rep' : 'reps'}` : '';
 }
-function impRowHTML(w, rows) {
-  const m = impMeasure(w), t = impWords(w, m), ser = m ? impSeries(rows, w, m) : [];
-  return `<button type="button" class="lm-row im-row" data-lift="${esc(w.name)}" onclick="openHistorySheet(this.dataset.lift)">`
-    + `<span class="lm-t"><b class="lm-n" translate="no">${esc(shortLift(w.name))}</b><span class="lm-f">${esc(t.ft)}${t.more ? ` · <span>${esc(t.more)}</span>` : ''}</span></span>`
-    + `${m ? impMiniBars(ser, w) : ''}${t.plus ? `<span class="lm-p">${esc(t.plus)}</span>` : ''}<i class="rd-chev" aria-hidden="true"></i></button>`;
+// Its effort, day and source, quietly: "Effort 8 · 18 Oct · From session notes". Each its own text, so Farsi swaps each.
+function impSetMeta(x) {
+  return (x.r > 0 ? `<span>Effort ${x.r}</span> · ` : '') + `<span>${esc(histDayMon(x.date))}</span>`
+    + (x.notes ? ` · <span class="im-nt">From session notes</span>` : '');
 }
-// One lift: its sessions as bars with their values (the last six), or First and Best when there are only two, or its words.
-function impOneHTML(w, rows) {
-  const m = impMeasure(w), t = impWords(w, m), ser = m ? impSeries(rows, w, m) : [];
+// The pill: what changed, in the set's own measure: "+94 kg", "+2 reps", "Easier".
+function impPlus(w) {
+  const a = w.a || {}, b = w.b || {};
+  if (a.w != null && b.w != null && b.w > a.w) return `+${impNum(b.w - a.w)} ${uWord(b.u, b.w - a.w)}`;
+  if (b.n > a.n) return `+${b.n - a.n} ${b.n - a.n === 1 ? 'rep' : 'reps'}`;
+  return 'Easier';
+}
+// One comparison: the name and the change, the two sets as bars, the graph when it is one lift with three sessions or more, View sets and notes.
+function impCompareHTML(w, rows, one) {
+  const a = w.a || {}, b = w.b || {}, byW = a.w != null && b.w != null && b.w !== a.w;
+  const va = byW ? a.w : (a.n || 0), vb = byW ? b.w : (b.n || 0), mx = Math.max(va, vb) || 1;
+  const bar = (x, v, top) => `<span class="im-cr${top ? ' is-top' : ''}"><span class="im-cv"><b>${esc(impSetTxt(x))}</b><small>${impSetMeta(x)}</small></span>`
+    + `<span class="im-tr" aria-hidden="true"><i style="width:${Math.max(8, Math.round(v / mx * 100))}%"></i></span></span>`;
   let g = '';
+  const m = one ? impMeasure(w) : null, ser = m ? impSeries(rows, w, m) : [];
   if (m && ser.length >= 3) {
-    const off = Math.max(0, ser.length - 6), s = ser.slice(off), top = impTop(s, w), mx = Math.max(...s.map(x => x.v)) || 1;
+    const t = impWords(w, m), off = Math.max(0, ser.length - 6), s = ser.slice(off), top = impTop(s, w), hi = Math.max(...s.map(x => x.v)) || 1;
     g = `<span class="im-sub">${esc(t.sub)}</span><span class="im-ch">`
-      + s.map((x, i) => `<span class="im-col${i === top ? ' is-top' : ''}" role="img" aria-label="${esc(`Session ${off + i + 1}: ${t.unit(x.v)}`)}"><b aria-hidden="true">${impNum(x.v)}</b><i style="height:${Math.max(12, Math.round(x.v / mx * 100))}%"></i><small aria-hidden="true">Session ${off + i + 1}</small></span>`).join('')
+      + s.map((x, i) => `<span class="im-col${i === top ? ' is-top' : ''}" role="img" aria-label="${esc(`Session ${off + i + 1}: ${t.unit(x.v)}`)}"><b aria-hidden="true">${impNum(x.v)}</b><i style="height:${Math.max(12, Math.round(x.v / hi * 100))}%"></i><small aria-hidden="true">Session ${off + i + 1}</small></span>`).join('')
       + `</span>`;
-  } else if (m) {
-    const av = m.pick(w.a), bv = m.pick(w.b), mx = Math.max(av, bv) || 1;
-    g = `<span class="im-fb">`
-      + `<span class="im-fr"><span class="im-fl">First</span><span class="im-ft"><i style="width:${Math.max(8, Math.round(av / mx * 100))}%"></i></span><b>${esc(t.unit(av))}</b></span>`
-      + `<span class="im-fr is-top"><span class="im-fl">Best</span><span class="im-ft"><i style="width:${Math.max(8, Math.round(bv / mx * 100))}%"></i></span><b>${esc(t.unit(bv))}</b></span></span>`;
   }
-  return `<button type="button" class="im-one" data-lift="${esc(w.name)}" onclick="openHistorySheet(this.dataset.lift)">`
-    + `<span class="im-oh"><b class="im-on" translate="no">${esc(shortLift(w.name))}</b>${t.plus ? `<span class="lm-p">${esc(t.plus)}</span>` : ''}</span>`
-    + (m ? `<span class="lm-f">${esc(t.ft)}${t.more ? ` · <span>${esc(t.more)}</span>` : ''}</span>` : `<span class="im-why">${esc(t.ft)}</span>`) + g + `</button>`;
+  return `<button type="button" class="im-cmp${one ? ' is-one' : ''}" data-lift="${esc(w.name)}" onclick="openHistorySheet(this.dataset.lift)">`
+    + `<span class="im-oh"><b class="im-on" translate="no">${esc(shortLift(w.name))}</b><span class="lm-p">${esc(impPlus(w))}</span></span>`
+    + `<span class="im-bars">${bar(a, va, false)}${bar(b, vb, true)}</span>${g}<span class="im-more">View sets and notes</span></button>`;
+}
+// Each session's best set of the win's lift (one measure, as cycleWins() files it): the heaviest, then the most reps; bodyweight the most reps.
+function impSessionBests(rows, w) {
+  const mk = (n, u) => histNorm(n) + (uKey(u) === 'kg' ? '' : '|' + uKey(u)), key = mk(w.name, w.b && w.b.u), out = [];
+  (rows || []).slice().sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0)).forEach(sess => (sess.entries || []).forEach(e => {
+    if (!e || e.circuit) return;
+    const name = HIST_ALIAS[e.ex] || e.ex, m = setsMeasure(e.sets);
+    if (!name || mk(name, m) !== key) return;
+    let best = null;
+    (e.sets || []).filter(histSetLogged).forEach(s => {
+      const wt = weightOf(s.w);
+      if (wt.n != null && wt.unit !== m) return;
+      const x = cycleSetOf(e, s), xw = x.w || 0, bw = best ? best.w || 0 : 0;
+      if (!best || xw > bw || (xw === bw && (x.n || 0) > (best.n || 0))) best = x;
+    });
+    if (best) { best.u = m; best.date = sess.date; best.notes = !!sess.notes; out.push(best); }
+  }));
+  return out;
+}
+// The Best set card: the lift, its best set this cycle with its effort and day, the earlier sessions folded under it, View sets and notes.
+function impBestHTML(w, rows) {
+  const ses = impSessionBests(rows, w);
+  let best = null;
+  ses.forEach(x => { const xw = x.w || 0, bw = best ? best.w || 0 : 0; if (!best || xw > bw || (xw === bw && (x.n || 0) >= (best.n || 0))) best = x; });
+  if (!best) best = Object.assign({}, w.b);
+  const rest = ses.filter(x => x !== best).reverse();
+  const prev = rest.length ? `<details class="im-prev"><summary>Earlier sessions</summary><span class="im-pl">`
+    + rest.map(x => `<span class="im-pr"><b>${esc(impSetTxt(x))}</b><small>${impSetMeta(x)}</small></span>`).join('') + `</span></details>` : '';
+  return `<div class="im-best"><span class="im-oh"><b class="im-on" translate="no">${esc(shortLift(w.name))}</b></span>`
+    + `<span class="im-bv"><b>${esc(impSetTxt(best))}</b><small>${impSetMeta(best)}</small></span>${prev}`
+    + `<button type="button" class="im-more" data-lift="${esc(w.name)}" onclick="openHistorySheet(this.dataset.lift)">View sets and notes</button></div>`;
 }
 function impHTML() {
   const src = impSource();
   if (!src) return '';
-  const wins = src.wins.slice(0, 3), sh = src.cur ? winShareBtn() : '';
-  const body = wins.length === 1 ? impOneHTML(wins[0], src.rows) : `<div class="im-list">${wins.map(w => impRowHTML(w, src.rows)).join('')}</div>`;
+  const cmp = src.wins.filter(w => w.cmp).slice(0, 3), sh = src.cur ? winShareBtn() : '';
+  const title = cmp.length > 1 ? 'Top improvements' : cmp.length ? 'Biggest improvement' : 'Best set';
+  const body = cmp.length > 1 ? `<div class="im-list">${cmp.map(w => impCompareHTML(w, src.rows, false)).join('')}</div>`
+    : cmp.length ? impCompareHTML(cmp[0], src.rows, true) : impBestHTML(src.wins[0], src.rows);
   return `<div class="lm-card im-card${sh ? ' has-sh' : ''}">${sh ? `<span class="sh-corner">${sh}</span>` : ''}`
-    + `<div class="im-h"><h2 class="im-t">${wins.length === 1 ? 'Biggest improvement' : 'Top improvements'}</h2><small class="im-c">${esc(src.label)}</small></div>${body}</div>`;
+    + `<div class="im-h"><h2 class="im-t">${title}</h2><small class="im-c">${esc(src.label)}</small></div>${body}</div>`;
 }
 function paintTrend() {
   const wrap = document.getElementById('trend-wrap');
@@ -27363,17 +27433,42 @@ function prProfileFresh() {
   if (!s || !s.sig || !(Number(s.at) > 0)) return false;
   return s.sig === recSig(localStorage.getItem(ceilingKey())) && Number(CAREER_T.at) >= Number(s.at);
 }
-// The number of personal records a screen says: the career's when the profile is in AND it has this phone's list (prProfileFresh()), as
-// Since day one says it, else the phone's twin above.
+// ── CONFIRMED PERSONAL RECORDS (Amir, 2026-12-14: "Baseline — your starting point. Best set — your best logged performance. Personal record — an
+// improvement officially recognised by the career record system.") Since rulebook 18 (cutoff 2026-12-14) the server files a record from the
+// session's set log (career_record_events(), stage163/164), and every personal_best fact before the cutoff is settled: never updated, never voided.
+// So the phone works out no record of its own: a personal record is an entry of get_profile().records (every live personal_best since stage166,
+// whatever its day: the engine's { lift, kinds, w, n, u?, est?, was, plan_day } and the old rule's { lift, kg }), and the count is the career's.
+// The profile kept on the phone (<id>_careercache) counts as much as a fresh one: an old or offline profile never turns a confirmed record into 0
+// because the estimated-max list does not hold it (the Phase 0 gate, prProfileFresh(), did exactly that to records with no estimate). Only with no
+// profile at all (Career Mode off, the demo, a first boot offline) is it the phone's twin of the old rule (recordCount()).
+function prConfirmed() {
+  if (!careerOnT()) return null;
+  const rs = CAREER_T.p.records;
+  return Array.isArray(rs) ? rs.filter(r => r && !r.cycle_best && r.lift && recDay(r.day)) : [];
+}
+function prLiftKey(name) { const n = String(name || ''); return histNorm(HIST_ALIAS[n] || n); }
+// The days a lift set a confirmed record, by its name (or what the history calls it): the stars on its History page. `strength`: only records that
+// moved the estimated max (the engine's strength kind, or the old rule's, which was always the estimate). null when there is no profile.
+function prDaysOf(name, strength) {
+  const L = prConfirmed();
+  if (!L) return null;
+  const k = prLiftKey(name);
+  return new Set(L.filter(r => prLiftKey(r.lift) === k && (!strength || r.kg != null || (Array.isArray(r.kinds) && r.kinds.indexOf('strength') >= 0)))
+    .map(r => recDay(r.day)));
+}
+// The number of personal records a screen says: the career's whenever a profile is in, as Since day one says it, else the phone's twin above.
 function prCountNow() {
   try {
-    if (careerOnT() && catalogueOnT() && prProfileFresh()) { const c = careerMarkCells(CAREER_T.p).find(x => x.key === 'personal_bests'); if (c && c.value != null) return Number(c.value) || 0; }
+    if (careerOnT() && catalogueOnT()) { const c = careerMarkCells(CAREER_T.p).find(x => x.key === 'personal_bests'); if (c && c.value != null) return Number(c.value) || 0; }
   } catch (e) { /* the phone's count */ }
   return recordCount();
 }
-// Is this stored entry one the count counts? Its own key (the name AS STORED, the day, the measure) among recordEvents().
+// Is this stored entry (an estimated max on the Personal records list) a confirmed record? With a profile: the server has a strength record for that
+// lift on that day. Without one: its own key (the name AS STORED, the day, the measure) among recordEvents(), the old rule.
 function isCountedRecord(e) {
   if (!e) return false;
+  const days = prDaysOf(e.lift, true);
+  if (days) return days.has(recDay(e.d));
   const u = e.u === 'lb' || e.u === 'plates' ? e.u : '', k = e.lift + '|' + e.d + (u ? '|' + u : '');
   return recordEvents(loadCeilingRaw()).some(x => x.lift + '|' + x.d + (x.u ? '|' + x.u : '') === k);
 }
@@ -27655,7 +27750,7 @@ function renderCeiling() {
 
   if (!lifts.length) {
     const others = otherLiftsHtml();   // lifts with sessions but no estimate: the list is not empty, only the estimates are
-    body.innerHTML = intro + dueHtml() + `
+    body.innerHTML = intro + dueHtml() + prListHtml() + `
       <div class="ceil-empty">
         <p><strong>${others ? 'No estimated max yet.' : 'Nothing here yet.'}</strong></p>
         <p>Here is how to get your first one:</p>
@@ -27711,13 +27806,32 @@ function renderCeiling() {
       body: hero + `<span class="tw-hr" aria-hidden="true"></span>`
         + `<span class="tp-counts"><span class="tp-cnt"><b>${lifts.length}</b><small>${lifts.length === 1 ? 'lift tracked' : 'lifts tracked'}</small></span>`
         + `<span class="tp-cnt"><b>${prN}</b><small>${prN === 1 ? 'personal record' : 'personal records'}</small></span></span>`
-        + `<small class="tw-lab">Every lift, newest first</small><span class="tw-mds tp-wall">${wall}</span>`
+        + `<small class="tw-lab">Estimated max, every lift, newest first</small><span class="tw-mds tp-wall">${wall}</span>`
         + `<small class="tp-cap">Each medal is the most you could lift once, worked out from your sets, a strength test or a result you entered yourself.</small>`
         + `<small class="tp-cap">Your first result sets the baseline. Beat your previous best in training to earn a personal record.</small>` })
+    + prListHtml()
     + ask + addBtn
     + otherLiftsHtml()
     + assistedHtml()
     + ceilingHelpHtml();
+}
+// The confirmed personal records, newest first (prConfirmed(): the server's list, every one since stage166), each said as the finish card says it
+// (finRecWords()); a tap opens the lift's History. Nothing with no profile on the phone (the count then is the phone's own, and it has no list).
+let _prNames = [];
+function prListHtml() {
+  const L = prConfirmed();
+  if (!L) return '';
+  const rs = L.slice().sort((a, b) => (String(a.day) < String(b.day) ? 1 : String(a.day) > String(b.day) ? -1 : 0));
+  _prNames = rs.map(r => String(r.lift));
+  const head = '<div class="prog-sec">Your personal records</div>';
+  if (!rs.length) return head + '<p class="ceil-note">None yet. Your first result on a lift is its baseline. Beat your best in a later session and it is a personal record.</p>';
+  return head + '<div class="ceil-list">' + rs.map((r, i) => {
+    const x = finRecWords(r);
+    return `<button type="button" class="ceil-lift pr-rec" onclick="openHistorySheet(_prNames[${i}])"><span class="ceil-lift-m">`
+      + `<span class="ceil-lift-n" translate="no">${esc(String(r.lift))}</span>`
+      + `<span class="ceil-lift-d"><span>${esc(x.what)}</span> · <span>${esc(x.line)}</span> · <span>${esc(fmtCeilDate(recDay(r.day)))}</span></span></span>`
+      + (x.gain ? `<span class="ceil-lift-vv"><span class="fs-gain">${esc(x.gain)}</span></span>` : '') + `</button>`;
+  }).join('') + '</div>';
 }
 // A lift's medal on its page: the cabinet's shield for bests with the lift's number in its own measure, New for a week after a best (ceilFresh()).
 function ceilShieldHTML(l, cls) {
@@ -27826,7 +27940,7 @@ function otherLiftsHtml() {
         <span class="ceil-lift-vv"><span class="ceil-lift-v">${w ? histNum(b.w) : b.n}</span><span class="ceil-lift-u">${w ? unitWord(l.u, b.w) : 'reps'}</span></span>
       </button>`;
   }).join('');
-  return `<div class="prog-sec">Your other lifts</div><div class="ceil-list">${rows}</div><p class="ceil-note">These show your best set instead of an estimated max. Tap one to see its history.</p>`;
+  return `<div class="prog-sec">Best sets</div><div class="ceil-list">${rows}</div><p class="ceil-note">These show your best set instead of an estimated max. Tap one to see its history.</p>`;
 }
 
 // "Logged 3 days ago" / "Logged 5 weeks ago". Weeks past a fortnight, because
@@ -37020,7 +37134,10 @@ function histFromRows(rows) {
     rpe: r.session_rpe == null || r.session_rpe === '' ? null : r.session_rpe,
     mins: r.duration_min == null || r.duration_min === '' ? null : r.duration_min,
     fin: typeof r.fin === 'string' ? r.fin : '',
-    entries: (Array.isArray(r.log) ? r.log : parseSummaryLog(r.summary)).filter(e => !(e && (e.test || testNameOf(e.ex))))   // a test card is no training history (step 5a)
+    entries: (Array.isArray(r.log) ? r.log : parseSummaryLog(r.summary)).filter(e => !(e && (e.test || testNameOf(e.ex)))),   // a test card is no training history (step 5a)
+    // Read back from the emailed summary (sessions before the set log reached the server, 2026-10): training history and best sets, never a
+    // personal record (the server's record engine reads only the set log). A card names it "From session notes" (Amir, 2026-12-14).
+    notes: !Array.isArray(r.log)
   })).filter(s => s.date);
 }
 
@@ -37041,7 +37158,7 @@ function historyFor(name) {
       if (histNorm(nm) !== want) return;
       if (e.circuit ? !(e.items || []).some(it => it.w) && !e.gear
                     : !(e.sets || []).some(histSetLogged)) return;
-      out.push({ date: s.date, readiness: s.readiness, ready: s.ready, entry: e });
+      out.push({ date: s.date, readiness: s.readiness, ready: s.ready, entry: e, notes: !!s.notes });
     });
   });
   return out;
@@ -37158,7 +37275,7 @@ function histSeries(name) {
     // A low day as the History rows say it (B19): the check-in's plan, lower or short, and not trained as written.
     // each set as the bars draw it: its weight in the measure (null in another or none), its reps (a hold's time is none), its effort
     const per = sets.map(s => { const w = weightOf(s.w), nn = Number(setReps(s, e.reps || null)); return { w: lu && w.n != null && w.unit === lu ? w.n : null, n: nn > 0 ? nn : null, r: Number(s.r) || 0 }; });
-    return { date: h.date, v, other, reps, sets: per, rpes: sets.map(s => Number(s.r)).filter(r => r > 0),
+    return { date: h.date, v, other, reps, sets: per, rpes: sets.map(s => Number(s.r)).filter(r => r > 0), notes: !!h.notes,
       low: !!(rd && (rd.level === 'amber' || rd.level === 'red') && !rd.asWritten) };
   });
   const vals = pts.filter(p => p.v != null);
@@ -37386,34 +37503,39 @@ function histTargetOf(name) {
   }
   return null;
 }
-// The lift's records as the page shows them. With Personal Records (an entry in the lift's measure): { est: true, l, steps, top,
-// recDates }: steps is the record as it stood after each entry, top the entry that set the record it is now, recDates the days a
-// session's own sets set one (a star on that session). Without: { est: false, best, recDates, count }, from the sessions themselves.
+// The lift's numbers as the page shows them (the three words, 2026-12-14: Baseline, Best set, Personal record). With an estimated max on the record
+// (an entry in the lift's measure): { est: true, l, steps, top, recDates }: steps is the estimate as it stood after each entry, top the entry that
+// set the estimate it is now, recDates the days the server confirmed a STRENGTH record for the lift (a star on that session; prDaysOf()). Without
+// one: { est: false, best, base, recDates, count }: best is the Best set (the heaviest, then the most reps; a bodyweight lift the most reps), base
+// the first session's best set (the Baseline), recDates the days of the lift's confirmed records and count how many it has. With no profile on
+// the phone the estimate keeps the old rule's stars (an automatic entry that raised it) and a best set has none: the phone files no record.
 function histStrength(name, S) {
   // the series in the measure the sessions were lifted in, else the one Personal Records shows (a lift kept in two measures)
   const mine = !S.assist && typeof ceilingSeries === 'function' ? ceilingSeries().filter(r => r.lift === name) : [];
   const l = mine.find(r => uKey(r.u) === uKey(S.lu)) || (mine.length ? ceilingLifts().find(x => x.lift === name) : null);
   if (l && l.entries.length) {
     let run = null, top = l.entries[0];
-    const steps = [], recDates = new Set();
+    const steps = [], own = new Set(), sd = prDaysOf(name, true), all = prDaysOf(name, false);
     l.entries.forEach(e => {
       const k = Number(e.kg), rec = run == null || k > run;
-      if (rec) { if (run != null && e.auto) recDates.add(e.d); run = k; top = e; }
+      if (rec) { if (run != null && e.auto) own.add(e.d); run = k; top = e; }
       steps.push({ d: e.d, v: run, own: rec && !e.auto });
     });
-    return { est: true, l, steps, top, recDates };
+    // the stars: every confirmed record of the lift (a best set or rep record too); the chip on the estimate: a strength record only
+    return { est: true, l, steps, top, recDates: all || own, strDates: sd || own };
   }
-  const recDates = new Set(), seen = [];
-  let best = null;
+  const conf = prDaysOf(name, false);
+  let best = null, base = null;
   S.pts.forEach(p => {
     let b = null;
-    p.sets.forEach(s => { if (!(s.n > 0)) return; const w = s.w || 0; if (!b || w > b.w || (w === b.w && s.n > b.n)) b = { w, n: s.n }; });
+    p.sets.forEach(s => { if (!(s.n > 0)) return; const w = s.w || 0; if (!b || w > b.w || (w === b.w && s.n > b.n)) b = { w, n: s.n, r: s.r || 0 }; });
     if (!b) return;
-    if (seen.length && seen.every(o => !(o.w >= b.w && o.n >= b.n))) recDates.add(p.date);
-    seen.push(b);
-    if (!best || b.w > best.w || (b.w === best.w && b.n > best.n)) best = { w: b.w, n: b.n, d: p.date };
+    b.d = p.date; b.notes = !!p.notes;
+    if (!base) base = b;
+    if (!best || b.w > best.w || (b.w === best.w && b.n > best.n)) best = b;
   });
-  return { est: false, best, recDates, count: recDates.size };
+  const recDates = conf ? new Set(S.pts.map(p => p.date).filter(d => conf.has(d))) : new Set();
+  return { est: false, best, base, recDates, count: conf ? conf.size : 0 };
 }
 const HS_W = 320;   // the width of the graphs in their own units: about the inside of the card on a phone, so a 12 px label draws at 12 px
 // The record as a staircase: one step per entry, a diamond where a test or a max they added set it, the first and last dates.
@@ -37439,7 +37561,7 @@ function histStrengthHtml(name, S, R) {
     const src = t.test ? `From your test on ${histDayMon(t.d)}.` : !t.auto ? `A max you added on ${histDayMon(t.d)}.` : 'Worked out from your sets: no max test needed.';
     const eff = t.auto && Number(t.r) > 0 && Number(t.rpe) > 0 ? Number(t.r) + Math.max(0, 10 - Number(t.rpe)) : null;
     return `<div class="hs-card hs-str">
-      <div class="hs-str-top"><span class="hs-str-k">Your strength: estimated max</span><span class="hs-chip">${HS_STAR}<span>${ago != null && ago <= 14 ? 'New record' : 'Record'} · ${esc(histDayMon(t.d))}</span></span></div>
+      <div class="hs-str-top"><span class="hs-str-k">Your strength: estimated max</span>${R.strDates.has(t.d) ? histPrChip(t.d) : t === first ? `<span class="hs-chip is-base"><span>Baseline</span> · <span>${esc(histDayMon(t.d))}</span></span>` : ''}</div>
       <div class="hs-big">${esc(histNum(k) + ' ' + uWord(u, k))}</div>
       <p class="hs-str-sub">${up}<span>${esc(src)}</span></p>
       ${eff != null ? `<span class="hs-tag">${esc(ceilingQuality(eff).label)} estimate</span>` : ''}
@@ -37453,13 +37575,23 @@ function histStrengthHtml(name, S, R) {
   const rated = S.pts.some(p => p.sets.some(s => s.r > 0));
   const why = eligible && S.lu ? (rated ? 'Too many reps a set to work out a max from: a record here is more weight or more reps.' : 'Rate how hard each set was, and your estimated max shows here.')
     : 'A record here is more weight or more reps.';
-  const cnt = R.count && S.pts.length ? ` <span>${R.count} record${R.count === 1 ? '' : 's'} since ${esc(histDayMon(S.pts[0].date))}.</span>` : '';
-  const ago = daysSince(b.d);
+  // The Baseline (the first session's best set) when it is not the best set itself, and the lift's confirmed records (prDaysOf(): the server's)
+  const setTxt = x => S.lu && x.w > 0 ? `${histNum(x.w)} ${unitWord(S.lu, x.w)} × ${x.n}` : `${x.n} reps`;
+  const notes = x => x.notes ? ` · <span class="hs-notes">From session notes</span>` : '';
+  const base = R.base && R.base !== b ? `<p class="hs-str-base"><span>Baseline</span> <span>${esc(setTxt(R.base))}</span> · <span>${esc(histDayMon(R.base.d))}</span>${notes(R.base)}</p>` : '';
+  const cnt = R.count ? ` <span>${R.count === 1 ? '1 personal record.' : R.count + ' personal records.'}</span>` : '';
   return `<div class="hs-card hs-str">
-    <div class="hs-str-top"><span class="hs-str-k">Your best set</span>${R.recDates.has(b.d) ? `<span class="hs-chip">${HS_STAR}<span>${ago != null && ago <= 14 ? 'New record' : 'Record'} · ${esc(histDayMon(b.d))}</span></span>` : ''}</div>
+    <div class="hs-str-top"><span class="hs-str-k">Your best set</span>${R.recDates.has(b.d) ? histPrChip(b.d) : ''}</div>
     <div class="hs-big">${esc(big)}</div>
+    <p class="hs-str-when">${b.r > 0 ? `<span>Effort ${b.r}</span> · ` : ''}<span>${esc(histDayMon(b.d))}</span>${notes(b)}</p>
+    ${base}
     <p class="hs-str-sub"><span>${esc(why)}</span>${cnt}</p>
   </div>`;
+}
+// The chip of a confirmed personal record (the server's, prDaysOf()): New for its first fortnight.
+function histPrChip(d) {
+  const ago = daysSince(d);
+  return `<span class="hs-chip">${HS_STAR}<span>${ago != null && ago <= 14 ? 'New personal record' : 'Personal record'}</span> · <span>${esc(histDayMon(d))}</span></span>`;
 }
 // What you lifted: the top weight of each session as one line (a number where it changed, the first and the newest), then every set
 // as a bar, its height the reps (from zero), its colour how hard it was against the target, a star over a session that set a
@@ -37530,7 +37662,7 @@ function histLiftedHtml(S, target, recDates) {
     const vy = Math.max(0, Math.floor(base - Math.max(...pts.map(topOf)) * k - 36));   // the lane starts over its tallest bar's number and star: no empty band over low reps
     const sw = (cls, word) => `<span class="hs-lg"><i class="hs-sw${cls ? ' ' + cls : ''}"></i><span>${word}</span></span> `;   // a space between, for a screen reader (the flex gap draws it)
     const legend = (saw.on || saw.under || saw.over ? sw('', 'On target') + sw('under', 'Easier') + sw('over', 'Harder') : '')
-      + (recDates.size ? `<span class="hs-lg">${HS_STAR}<span>Record</span></span>` : '');   // (a whitespace node in a flex row takes no room)
+      + (recDates.size ? `<span class="hs-lg">${HS_STAR}<span>Personal record</span></span>` : '');   // (a whitespace node in a flex row takes no room)
     out += `<div class="hs-lbl">Reps in each set</div><svg class="hs-chart" viewBox="0 ${vy} ${W} ${base + 24 - vy}" role="img" aria-label="Reps in each set">${g}</svg>${legend ? `<div class="hs-legend">${legend}</div>` : ''}`;
   }
   return out ? `<div class="hs-card hs-lift"><div class="hs-ct">What you lifted</div>${out}</div>` : '';
@@ -37565,7 +37697,7 @@ function histRowHtml(h, target, rec) {
   // The tag follows the level the day was TRAINED at (B19, 2026-10-24): the check-in's plan as filed with that session, lower or short and
   // not trained as written. Not the raw score: a lower day shows it, a sore day on a normal level and a day trained as written do not.
   const rd = h.ready, low = !!(rd && (rd.level === 'amber' || rd.level === 'red') && !rd.asWritten);
-  return `<div class="hs-row"><span class="hs-d"><span>${esc(dl.when)}</span>${low ? ' <span class="hs-dl">low day</span>' : ''}${rec ? ` <span class="hs-rec">${HS_STAR}<span>Record</span></span>` : ''}</span>
+  return `<div class="hs-row"><span class="hs-d"><span>${esc(dl.when)}</span>${low ? ' <span class="hs-dl">low day</span>' : ''}${rec ? ` <span class="hs-rec">${HS_STAR}<span>Personal record</span></span>` : ''}</span>
     <span class="hs-v">${esc(txt)}</span>
     ${rs ? `<span class="hs-e"><span>How hard</span> ${rs}</span>` : ''}
     ${e.note && String(e.note).trim() ? noteQuoteHtml(e.note, 'span', 'hs-n') : ''}</div>`;
@@ -38806,7 +38938,7 @@ function hlWeekOf(cur, iso) {
 function hlEffortSpec(w) {
   const cur = currentCycle();
   const set = x => ({ w: x.w, n: x.n, r: x.r, date: x.date, wk: hlWeekOf(cur, x.date) });
-  return { kind: 'effort', first: hlFirst(), lift: w.name, u: uKey(w.b.u), shape: w.shape, same: !!w.same, pct: w.pct, a: set(w.a), b: set(w.b),
+  return { kind: 'effort', first: hlFirst(), lift: w.name, u: uKey(w.b.u), shape: w.shape, same: !!w.same, a: set(w.a), b: set(w.b),
     cycle: hlCycleOf(), date: w.b.date };
 }
 // New bests set between two days (each beat every earlier record of its lift; a lift's first record beats nothing).
@@ -38828,7 +38960,7 @@ function hlCycleSpec() {
   const c = p.cur, from = String(c.startDate).slice(0, 10), to = String(c.endDate).slice(0, 10);
   return { kind: 'cycle', first: hlFirst(), cycle: { n: p.cIdx + 1, of: p.count, name: c.name || ('Cycle ' + (p.cIdx + 1)), art: cycleArtUrl(c) },
     done: p.done, planned: p.planned, bests: hlBestsIn(from, to), weeks: p.wk.total, end: to,
-    wins: p.wins.filter(w => w.share).map(w => ({ lift: w.name, u: uKey(w.b.u), shape: w.shape, same: !!w.same, pct: w.pct, a: w.a, b: w.b })) };
+    wins: p.wins.filter(w => w.share).map(w => ({ lift: w.name, u: uKey(w.b.u), shape: w.shape, same: !!w.same, a: w.a, b: w.b })) };
 }
 // The distance: every cycle by name, the weeks when every cycle is dated, the sessions from the session history (left out when the
 // history the phone holds starts after the roadmap did: it keeps the last 120).
@@ -39469,7 +39601,7 @@ function hlPastCycleSpec(cd) {
   return { kind: 'cycle', first: hlFirst(),
     cycle: { n: cd.cIdx + 1, of: cd.count, name: c.name || ('Cycle ' + (cd.cIdx + 1)), art: cycleArtUrl(c) },
     done: done, planned: (days && weeks) ? days * weeks : done, bests: hlBestsIn(from, to), weeks: weeks, end: to,
-    wins: wins.filter(w => w.share).map(w => ({ lift: w.name, u: uKey(w.b.u), shape: w.shape, same: !!w.same, pct: w.pct, a: w.a, b: w.b })) };
+    wins: wins.filter(w => w.share).map(w => ({ lift: w.name, u: uKey(w.b.u), shape: w.shape, same: !!w.same, a: w.a, b: w.b })) };
 }
 function maybeHighlightMoment() {
   if (window.IS_PREVIEW || window.IS_DEMO || !ATHLETE_ID || !DATA) return;

@@ -872,7 +872,8 @@
 // v478: app files changed (2026-12-14): The coach dashboard's Back up now makes a complete backup again, and counts only one that is saved (Amir and Codex, 2026-12-14).
 // v479: app files changed (2026-12-14): Cycle goals with evidence in Your plan (docs/progress-goals-brief.md), merged after the records release: goals-core.js ?v=1 (new, precached), i18n-fa ?v=145 (both releases' words).
 // v480: app files changed (2026-12-14): Progress → Results redesigned (Amir and Codex, 2026-12-14): the athlete card, Milestones two by two, Training improvements, Your weeks' calendar and Move minutes per week; i18n.js ?v=23 (Results' scoped Farsi words) and i18n-fa.js ?v=146.
-const CACHE = 'aap-v480';
+// v481: app files changed (2026-12-14): Results' comparison bars and Best set card replace the strength percentages; Baseline, Best set and Personal record mean one thing everywhere, Personal records lists the server's confirmed records (stage166), share cards and the Most improved honour carry no percentage (Amir, 2026-12-14). i18n-fa ?v=147, sharecard.js changed.
+const CACHE = 'aap-v481';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -922,7 +923,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=23',
-  '/assets/js/i18n-fa.js?v=146',
+  '/assets/js/i18n-fa.js?v=147',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

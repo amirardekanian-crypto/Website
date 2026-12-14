@@ -27,6 +27,7 @@ signature for his voice). The plan and its order are in the audit artifact *Quie
     in colour once the top mark is won). The numbers are the career's (`careerMarkCells()`); with no profile the phone's (`holdState()`,
     `progSessionTotal()`, `recordCount()`) and no comebacks, so three numbers, the last across the row. A number opens the cabinet when there is one.
     Nothing before the first finished session.
+    *Since 2026-12-14* it is the career's count with any profile on the phone (`prCountNow()`, `docs/record/HONEST-COMPARE-RELEASE.md`).
   - **Last cycle's line** (`cycLastHTML()`, `#cylast-wrap`): in a new cycle's first days, until it has a finished session, one card with the last
     cycle's picture, *Last cycle* and *21 sessions · Leg press 100 → 140 lb* (`roadDoneStats()`, the numbers its card on Your plan shows); a tap
     opens Your plan. Not in the first cycle, nor with nothing to count.

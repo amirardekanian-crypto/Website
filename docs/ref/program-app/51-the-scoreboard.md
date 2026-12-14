@@ -193,6 +193,14 @@ Your tools. Your plan is unchanged. No server change, no new score, XP or achiev
   `liftRowHTML()`, which said "60 → 70 kg" for heavier-for-fewer-reps). Assisted lifts stay out. Until the current cycle has a win of its own, the
   last cycle's (the window `roadDoneStats()` uses), labelled *Last cycle*; the Last cycle line (`cycLastHTML()`) then hides, since it would repeat
   them, and Your plan still reaches the previous cycle. Share a win moved here from the This cycle card.
+- **Since 2026-12-14, the comparison bars** (Amir: *"Replace speculative strength percentages with clear, factual comparisons"*): a win whose two
+  sets compare like for like (`winComparable()`, `cmp` on each `cycleWins()` entry: the same exercise, both with reps, one measure, the later one at
+  least as much on both counts and more on one, or the same set at a lower effort) is `impCompareHTML()`: the earlier and the improved set as two
+  horizontal bars, each *weight × reps · Effort N · date* (*From session notes* for a session read from its emailed summary), the bar's length the
+  measure that moved, the pill the change (+94 kg, +2 reps, Easier), View sets and notes (the lift's History). One lift with three sessions or more
+  keeps the session graph under it. No comparable win: `impBestHTML()`, the top lift's Best set (the heaviest, then the most reps), its earlier
+  sessions folded. No percentage anywhere: `winText()` lost its `pct*` shapes (kgHarder, kgRepsHarder, bwRepsHarder, and `trade`, which never
+  reaches a card); First and Best and the row's mini bars are gone.
 - **Your goal** (`goalCardHTML()`): the month's goal only. Its sessions done of planned moved to Your weeks' calendar.
 
 *Your weeks* is in [`62-your-weeks.md`](62-your-weeks.md).
