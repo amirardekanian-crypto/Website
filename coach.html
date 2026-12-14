@@ -2261,22 +2261,27 @@ function keysOf(table) {
 async function selectAll(table, cols, orderCols, apply, size) {
   const order = orderCols || keysOf(table);
   const page = Number.isInteger(size) && size > 0 && size < 1000 ? size : 1000;
-  let from = 0, rows = [], total = null, cap = page;
+  let from = 0, rows = [], total = null, srv = Infinity, ask = page;
   for (;;) {
     let q = sb.from(table).select(cols || '*', from === 0 ? { count: 'exact' } : undefined);
     if (apply) q = apply(q);
     order.forEach(c => { q = q.order(c, { ascending: true }); });
-    const { data, error, count } = await q.range(from, from + page - 1);
-    if (error) return { data: null, error };
+    const { data, error, count } = await q.range(from, from + ask - 1);
+    if (error) {
+      // A small-page table (size given) whose page passed the statement timeout: the same rows again at half the page, down to one (2026-12-14).
+      if (page < 1000 && ask > 1 && /57014|statement timeout/i.test(String(error.code || '') + ' ' + String(error.message || ''))) { ask = Math.max(1, Math.floor(ask / 2)); continue; }
+      return { data: null, error };
+    }
     const got = data || [];
     if (from === 0) {
       if (typeof count === 'number') total = count;
       // A server set to fewer rows a page than we asked for answers short without saying so: learn its page.
-      if (total != null && got.length && got.length < page && total > got.length) cap = got.length;
+      if (total != null && got.length && got.length < ask && total > got.length) srv = got.length;
     }
     rows = rows.concat(got);
     from += got.length;
-    if (!got.length || got.length < cap) break;
+    if (!got.length || got.length < Math.min(ask, srv)) break;
+    ask = page;   // the next page at the size asked for again
   }
   // A row written while paging can shift a page by one and repeat a row: keep one per key.
   if (rows.length && order.every(k => k in rows[0])) {
@@ -3112,8 +3117,10 @@ const BACKUP_TABLES = [
 const PASSWORD_TABLES = ['athlete_identities', 'tps_accounts', 'assess_accounts'];
 // Tables whose rows are large are read in small pages (selectAll()'s size). program_versions keeps every saved programme, about 78 kB a row:
 // one 1000-row page of it passed the statement timeout once it held 688 rows (48 MB), and every backup came back INCOMPLETE (2026-12-14).
-// 20 rows a page read all 688 that day. A table not listed here keeps the server's own page of 1000.
-const BACKUP_PAGE = { program_versions: 20 };
+// 20 rows a page read all 688 that day, but five of its pages are 7 to 15 MB (a few programmes are very large) and under load one of them passed the
+// 8 s timeout again the same evening (Amir, 2026-12-14: "it doesnt download a complete backup"). So 5 rows a page, and a page that still times out is
+// asked again at half its size, down to one row (selectAll()). A table not listed here keeps the server's own page of 1000.
+const BACKUP_PAGE = { program_versions: 5 };
 // Only a COMPLETE backup counts as the weekly one. An incomplete one (a table could not be read, or came back short) is saved
 // under another name and is not a restore point, so it must not silence the weekly reminder either (audit TOOLS-3, pile B2).
 const LAST_BACKUP_KEY = 'coach_last_backup';

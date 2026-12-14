@@ -872,7 +872,8 @@
 // v478: app files changed (2026-12-14): The coach dashboard's Back up now makes a complete backup again, and counts only one that is saved (Amir and Codex, 2026-12-14).
 // v479: app files changed (2026-12-14): Cycle goals with evidence in Your plan (docs/progress-goals-brief.md), merged after the records release: goals-core.js ?v=1 (new, precached), i18n-fa ?v=145 (both releases' words).
 // v480: app files changed (2026-12-14): Progress → Results redesigned (Amir and Codex, 2026-12-14): the athlete card, Milestones two by two, Training improvements, Your weeks' calendar and Move minutes per week; i18n.js ?v=23 (Results' scoped Farsi words) and i18n-fa.js ?v=146.
-const CACHE = 'aap-v480';
+// v481: app files changed (2026-12-14): The coach dashboard's Back up now reads program_versions 5 rows a page and asks a page that times out again at half its size, down to one row, so a backup comes back complete (Amir, 2026-12-14: "it doesnt download a comp
+const CACHE = 'aap-v481';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
