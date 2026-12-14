@@ -20,6 +20,8 @@ signature for his voice). The plan and its order are in the audit artifact *Quie
   - **Day one's line** before the first finished session, as before (`paintDayOne()`).
   - **Since day one** (`scoreboardHTML()`, `#sb-wrap`): the four all-time numbers that left Progress on 2026-12-10, in one card two to a row:
     *weeks in a row*, *sessions with Amir* (from day one, never the cycle's; *sessions* in the course edition), *personal records*, *comebacks*.
+    Without the career profile, or with one older than this phone's records list (`prProfileFresh()`), *personal records* is the phone's own count, `recordCount()` (`recordEvents()`, the server's personal_best rule
+    to the letter since records Phase 0, 2026-12-13; it counted every stored entry before, so a first number read 1 offline and 0 online).
     Each has a bar in a kind's colour (habits, power, strength, conditioning) and a line to its next mark from `careerMarks()`'s ladders
     (*8 more to 50 sessions*; *Every mark reached* at the top), and that mark's emblem as a ghost in the corner (`AAEmblem.mark(…, {won: false})`,
     in colour once the top mark is won). The numbers are the career's (`careerMarkCells()`); with no profile the phone's (`holdState()`,
@@ -42,8 +44,8 @@ signature for his voice). The plan and its order are in the audit artifact *Quie
     name, one count, a chevron) over a window in the kind's tint that previews the page. **Body weight** (recovery): the newest reading big, *Average
     down 1.8 kg in 3 months* (`wtTrendText()`, the page's own sentence, its range named; *on your average* until 2026-12-12), the last 12 readings as a line with the newest ringed, the first and the newest
     day under it. **Personal records** (strength): the three lifts put on the record last as medals, the bests' shield with the number and its
-    measure, the name and the day, *New* (orange, `--look`) on one set in the last 7 days that beat that lift's earlier numbers; the head counts the
-    lifts. **Achievements** (power): the level's medal (`cabMedal()`), *Level N*, its bar and *Next: level 13* (no XP figure on Results, as since 2026-10-19), then the three emblems won last
+    measure, the name and the day, *New* (orange, `--look`) on a personal record in the last 7 days (`ceilFresh()`: a number filed from a session that beat the lift's
+    earlier ones and that the count counts; never a baseline or a max typed in); the head says *N lifts tracked*, the label *Your newest numbers*. **Achievements** (power): the level's medal (`cabMedal()`), *Level N*, its bar and *Next: level 13* (no XP figure on Results, as since 2026-10-19), then the three emblems won last
     as the cabinet draws them, *New* on one not seen; the head says *N of M* and *N new*. **Height** (habits, under 18) beside Body weight. A new tool
     is one more `toolHTML()` call. The best lift's medal counts up from the number last shown to a new best, as the old Records row did
     (Amir, 2026-12-11: *"yes it was nice"*; `ceilingSeen()`, `ceilingCountUp()`, only while Progress is on show).
@@ -134,12 +136,17 @@ signature for his voice). The plan and its order are in the audit artifact *Quie
     over this body weight, a door to Personal records; nothing without a kg or lb estimate), Every reading, the water note and Delete all.
   - **Personal records**: the plates picture (`tpPicHTML()`, `assets/art/moments/pr-1-v1.webp` cut to 2:1 by CSS, nothing on it, ← on it), the
     retest when one is due, then the card: the best lift as the big medal (`ceilShieldHTML()`) with *Your best lift*, its name, the ratio as a pill
-    and one line, then *Every lift, newest first*: a medal per lift (number and measure, the name, the day, the change as a pill, *First estimate* or
-    *No change yet*), each a button to its page, and the caption that was the intro. *New* on a medal is `ceilFresh()`, one rule with the card on Results.
+    and one line, then the two counts side by side (`.tp-counts`: *N lifts tracked*, *N personal records*, the career's number when the profile
+    is in and has this phone's list, `prCountNow()` / `prProfileFresh()`, else the phone's own), *Every lift, newest first*: a medal per lift (number and measure, the name, the day, the change as a pill, *Baseline* or
+    *No change yet*), each a button to its page, the caption that was the intro and a second one: *Your first result sets the baseline. Beat your
+    previous best in training to earn a personal record.* The words are records Phase 0's (2026-12-13, `docs/record/RECORDS-PHASES.md`). *New* on a medal is `ceilFresh()`, one rule with the card on Results.
     Under the card: Add your body weight (no body weight), Log a max, Your other lifts, Assisted lifts, How a record is found. The rows, their
     sparklines (`ceilSpark()`) and *Tap any lift…* are gone. The empty page is as before, with its own cover.
   - **A lift** (a medal opens it, not History: History cannot delete an entry or share a record): the lift's name as the h1 (English in Farsi),
-    *3 estimates*, the window's big medal, *+20 kg since your first*, *From your sets on 8 Dec* (or *Tested on*, *Logged on*), the line of every
+    *3 estimates*, the window's big medal, *+20 kg since your baseline* (*Your baseline* alone), *Estimated from your sets on 8 Dec* (or *Tested max on*,
+    *Entered by you on*), and under each entry's set (Every entry) a pill, *Baseline* or *Personal record* (`ceilEntryKind()`; a later max typed in
+    or tested has none, and neither has a renamed lift's first automatic number, which the server does not count yet), then where it came from
+    (*Tested max*, *Estimated from your sets* and its grade, *Entered by you*), the line of every
     estimate in the card's look, and the New best or Retest beaten band in the window with **Share it**, the page's one black button. Then **Your
     history** (moved up from the foot), Every entry, Log a max and the note.
   - **Achievements**: see *The cabinet* (`56-the-cabinet.md`): its cover is the card's window.

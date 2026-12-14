@@ -867,8 +867,10 @@
 // v473: app files changed (2026-12-13): Farsi: How it works' day line reads «روزهایی که پشت‌سرهم حساب بشن، می‌شن روزهای پشت‌سرهمِ تو.» (Amir, 2026-12-13: "mishan ruz haye poshte sare ham to"; it said «می‌شن روزهای پشت‌سرهمت»).
 // v474: app files changed (2026-12-13): A block's family is written in its data, and the app reads it before the title (Amir, 2026-12-13: "Yes, do it" to marking each block's family in the data so the app stops guessing from titles; five Library workouts opene
 // v475: app files changed (2026-12-14): A full-screen achievement counts as seen only when the athlete taps Share, Not now or ✕ (Amir, 2026-12-14: "Yes, change that", after ON TARGET II was told on the server and he never saw it).
-// v476: app files changed (2026-12-14): Cycle goals with evidence in Your plan (docs/progress-goals-brief.md): goals-core.js ?v=1 (new, precached), i18n-fa ?v=144.
-const CACHE = 'aap-v476';
+// v476: app files changed (2026-12-14): The finished card's record bands get their own row and the app's colours (Amir and Codex, 2026-12-14, from the Training Day Finish Card audit: fix only the layout defect).
+// v477: app files changed (2026-12-14): The records release: the Training Day Finish Card and the record engine's app side (Amir and Codex, 2026-12-14; records Phases 0, 1A, 2A, 2C and 5, merged in 69d84ed4).
+// v478: app files changed (2026-12-14): Cycle goals with evidence in Your plan (docs/progress-goals-brief.md), merged after the records release: goals-core.js ?v=1 (new, precached), i18n-fa ?v=145 (both releases' words).
+const CACHE = 'aap-v478';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -917,8 +919,8 @@ const SHELL = [
   '/assets/js/between-sets.js',
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
-  '/assets/js/i18n.js?v=21',
-  '/assets/js/i18n-fa.js?v=144',
+  '/assets/js/i18n.js?v=22',
+  '/assets/js/i18n-fa.js?v=145',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

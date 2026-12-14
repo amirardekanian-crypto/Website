@@ -64,6 +64,8 @@ ok(e.lifts[1].unlinked === 1 && e.lifts[1].best.w === 24 && !e.suggest, 'a name-
 e = ev(two, [sess(1, 0, 1, [noId('Goblet Squat', [[16, 8, 8]]), noId('Dumbbell RDL', [[20, 8, 8]])])], today(2));
 ok(e.lifts.every(x => x.status === 'none' && x.unlinked === 1), 'old name-only logs: nothing, counted as unlinked', e.lifts);
 
+e = ev({ type: 'lift', exIds: ['gob'] }, [sess(1, 0, 1, [ent('gob', [[16, 8, 8]])]), sess(2, 0, 1, [Object.assign(ent('gob', [[24, 3, 9]]), { test: true })]), sess(3, 0, 1, [ent('gob', [[18, 8, 8]])])], today(3));
+ok(e.lifts[0].best.w === 18 && e.lifts[0].sets.length === 2, 'a test card is not training evidence (the app and the coach read the same)', e.lifts[0]);
 // coach-assessed, unknown, not started, no dates
 e = ev({ type: 'coach', exIds: ['bss'] }, [sess(2, 0, 1, [ent('bss', [[10, 8, 8]])]), sess(3, 0, 1, [ent('bss', [[12, 8, 8], [12, 6, 9]])])], today(4));
 ok(e.review && !e.suggest && e.lifts[0].last.w === 12 && e.lifts[0].last.n === 8, 'coach goal: the last set shown, never a suggestion', e);

@@ -123,6 +123,19 @@ const read = p => p.evaluate(() => {
       t.check('b2. a name-only entry: the press says "Amir will review this one"; the squat its start', g[1].lifts[1][0] === 'Amir will review this one' && g[1].lifts[0][0] === '60 kg', g[1]);
       await ctx.close(); }
 
+    // f. the records release's log entries (exIdField(), records Phase 1A) are the goals' evidence as written: built by the app's own function, through histFromRows()
+    { const { ctx, p } = await open(browser, { hist: [] }); await toPlan(p);
+      const got = await p.evaluate(([d1, d2]) => {
+        const e = (name, id, w) => ({ ex: name, ...exIdField(name, id), block: 'Primary', reps: 6, sets: [{ w: String(w), n: 6, r: '7', d: true }], note: '' });
+        HIST = histFromRows([{ completed_on: d2, day: '1', log: [e('Barbell Back Squat', 'barbell-back-squat', 70), { ex: 'Barbell Back Squat', exId: 'barbell-back-squat', test: true, reps: null, sets: [{ w: '100', n: 1, r: '10', d: true }] }] },
+                             { completed_on: d1, day: '1', log: [e('Barbell Back Squat', 'barbell-back-squat', 60)] }]);
+        paintRoad();
+        const r = document.querySelectorAll('#yp-now .yp-g')[1];
+        return { id: exIdField('Barbell Back Squat', 'barbell-back-squat').exId, v: r && r.querySelector('.yp-lv') && r.querySelector('.yp-lv').textContent.trim() };
+      }, [calDay(-10), calDay(-3)]);
+      t.check('f. an entry logged with exIdField() (records) is matched by its exId; a test card is not evidence', got.id === 'barbell-back-squat' && got.v === '60 → 70 kg', got);
+      await ctx.close(); }
+
     // e. Farsi and the screenshots
     const en = await (async () => { const { ctx, p } = await open(browser, {}); await toPlan(p); const g = await read(p); await ctx.close(); return g; })();
     const tag0 = (w, dark, fa) => `${fa ? 'fa' : 'en'}-${w}${dark ? '-dark' : ''}`;

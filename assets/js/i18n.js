@@ -460,7 +460,14 @@
     // ...and "You" before it means you liked it: "تو، دیروز" read as "you, yesterday".
     ['.cr-kww', { 'You': 'لایک شما' }],
     // A sheet's back button (2026-12-10, UI-P2-2a): its chevron is drawn now, so its word stands alone as "Back", which the lists read as the body part.
-    ['.sheet-back,.wd-prev', { 'Back': 'برگشت' }]];
+    ['.sheet-back,.wd-prev', { 'Back': 'برگشت' }],
+    // The finished card's XP breakdown (2026-12-14, Codex): the check-in's part reads as what it is there; «چک‌این» stays its name everywhere else.
+    ['.fs-why', { 'Check-in': 'بررسی آمادگی' }],
+    // Personal records (records Phase 0, 2026-12-13, Codex's approved Farsi): words other screens use with another meaning. "Your history"
+    // here is this one lift's; "Log a max" saves a result typed in by hand (a test only when a retest opens it), so ثبت دستی نتیجه, on the
+    // records screen and on the History sheet's door to the same form.
+    ['#screen-ceiling,#hist-overlay .hs-actions', { 'Your history': 'سابقهٔ این حرکت', 'Every session of this lift': 'همهٔ جلسه‌هایی که این حرکت رو انجام دادی',
+      'Every entry': 'نتایج ثبت‌شده', 'Log a max': 'ثبت دستی نتیجه', 'Trained without the app, or did a strength test? Add your result here.': 'بیرون از اپ تمرین کردی یا تست قدرت دادی؟ نتیجه‌ات رو اینجا ثبت کن.' }]];
   // A count standing alone beside Farsi words (the Team screen first, 2026-11-21) (a heart's count, a vote's percent, last week's tally, the +6 face): Persian digits,
   // and the Persian percent sign (2026-11-21: "57%" and "1" sat beside "۷ رأی" and "۳ جلسه").
   // (2026-11-23, Amir: "make the big number farsi digits too") A habit row's big number (.hb-now: 9,000 steps, 7.5 hours) sat in Latin

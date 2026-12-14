@@ -58,6 +58,10 @@ vm.runInContext([
   slice(prog, 'program.html', 'function doneLogKey(day) {', 'function loadSetLog('),
   slice(prog, 'program.html', 'function normDigits(v) {', 'const ONE_RM_MAX_EFFECTIVE'),   // ends on code, not a comment a docs pass may reword
   slice(prog, 'program.html', '// ── THE UNIT A WEIGHT IS IN', '// ── THE CEILING — the saved history'),   // weightOf(), splitW(), composeW(), weightText(), parseLoggedKg()
+  // The exercise id beside each logged name (records Phase 1A, 2026-12-13): logExId(), exIdField(), circuitIdField(). No Spine here, so a card's
+  // own exId is the only id; the fixtures carry none, and the grammar under test is unchanged.
+  'var SPINE = null, SPINE_IDX = null;',
+  slice(prog, 'program.html', "// ── The exercise's id in a log entry", '// ── Because (2026-09-24)'),
   slice(prog, 'program.html', 'function buildSessionData(day) {', '// Saves a permanent session record'),
   slice(prog, 'program.html', 'function parseSetText(t) {', 'function histFromRows('),
 ].join('\n'), P);

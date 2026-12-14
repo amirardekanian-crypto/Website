@@ -233,7 +233,7 @@ const pickUnit = async (p, u, btn = '#sq .ex-set-unit') => {
     C.check('the wall shows the lift in the measure it was last lifted in, with its unit', /290/.test(list.row) && /LB/i.test(list.row) && !/KG/.test(list.row.replace(/\d+ lb/i, '')), JSON.stringify(list));
     await p.click('#ceil-body .tp-md'); await H.until(p, () => document.querySelector('#ceil-body .ceil-row'));
     const page = await p.evaluate(() => ({ cover: document.querySelector('#ceil-body .tp .tp-w').innerText.replace(/\s+/g, ' ') + ' ' + document.querySelector('#ceil-body .tp .tw-h .tw-s').textContent, rows: [...document.querySelectorAll('#ceil-body .ceil-row')].map(r => r.innerText.replace(/\s+/g, ' ')) }));
-    C.check('a lift\'s page is the pounds series only: 290 lb, +10 lb since first, two estimates, each row in lb', /290/.test(page.cover) && /lb/i.test(page.cover) && /\+10 lb since your first/.test(page.cover) && /2 estimates/.test(page.cover) && page.rows.length === 2 && page.rows.every(r => /lb/.test(r) && !/ kg/.test(r)), JSON.stringify(page));
+    C.check('a lift\'s page is the pounds series only: 290 lb, +10 lb since the baseline, two estimates, each row in lb', /290/.test(page.cover) && /lb/i.test(page.cover) && /\+10 lb since your baseline/.test(page.cover) && /2 estimates/.test(page.cover) && page.rows.length === 2 && page.rows.every(r => /lb/.test(r) && !/ kg/.test(r)), JSON.stringify(page));
     await p.evaluate(() => { const i = ceilingCandidates().findIndex(c => c.name === 'Barbell Back Squat'); openCeilingForm(i); });
     await H.until(p, () => document.getElementById('cf-unit'));
     const f = await p.evaluate(() => ({ unit: document.getElementById('cf-unit').textContent }));

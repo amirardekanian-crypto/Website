@@ -87,7 +87,7 @@
       if (!wk) return;
       var noId = false;
       (r.entries || []).forEach(function (e) {
-        if (!e || e.circuit) return;
+        if (!e || e.circuit || e.test) return;   // a test card is no training history (the app's histFromRows() drops it; the coach's raw log keeps it)
         if (!e.exId) { if (name && norm(e.ex) === name) noId = true; return; }
         if (String(e.exId) !== String(exId)) return;
         (e.sets || []).filter(logged).forEach(function (s) {

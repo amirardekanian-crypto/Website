@@ -607,6 +607,11 @@ const OVERLAP = `(() => {
       && e0.p_log.every(x => x.ex && 'block' in x && (x.circuit ? Array.isArray(x.items) && Array.isArray(x.rounds) : Array.isArray(x.sets) && x.sets.every(s => 'w' in s && 'n' in s && 'r' in s && 'd' in s)))
       && /full-body power/i.test(e0.p_summary || '') && /\d+ of \d+ sets/.test(e0.p_summary || ''), JSON.stringify(e0).slice(0, 600));
     t.check('after Done: the bar is gone, the tab bar is back, the line says it is saved on the phone', q.btn === 'Done today ✓' && !q.bar && q.tabs !== 'none' && q.sess === null && q.note === "Saved on your phone. It goes to Amir when you're back online.", JSON.stringify(q));
+    // records Phase 1A (2026-12-13): every Library card carries its Spine id (CUE-7), and the log written for it carries it as `exId`, in the queue and on the resend.
+    const idsOf = l => (l || []).map(x => [x.ex, x.exId || null, (x.items || []).map(i => i.exId || null)]);
+    const cards = await p.evaluate(() => { const o = []; wsDayData().blocks.forEach(b => (b.exercises || []).forEach(ex => { if (ex.type === 'standard' || ex.type === 'circuit') o.push([ex.name, ex.exId || null, (ex.items || []).map(i => i.exId || null)]); })); return o; });
+    t.check('the Library Done row\'s entries carry the exId of the card done (circuit items too), ex and the other keys unchanged', e0.p_log.length > 0 && e0.p_log.every(x => 'ex' in x && 'block' in x) && JSON.stringify(idsOf(e0.p_log)) === JSON.stringify(cards.filter(c => e0.p_log.some(x => x.ex === c[0]))), JSON.stringify([idsOf(e0.p_log), cards]).slice(0, 700));
+    t.check('…and at least one entry has an id (not an empty pass)', e0.p_log.some(x => x.exId));
     t.check('the sets in the row carry what was logged (every set done in the standard cards)', (e0.p_log || []).filter(x => !x.circuit).every(x => x.sets.every(s => s.d === true)), '');
     await p.evaluate(() => { window.__STUB.mode = 'online'; window.dispatchEvent(new Event('online')); });
     await H.until(p, () => JSON.parse(localStorage.getItem(ATHLETE_ID + '_lsq') || '[]').length === 0); await H.until(p, () => document.getElementById('ws-done-note').textContent === "Done. I'll see it."); await H.settle(p);
@@ -614,6 +619,7 @@ const OVERLAP = `(() => {
     const last = on.calls[on.calls.length - 1] || {};
     t.check('back online: it is sent with its log and summary, the queue is empty and the line says Amir sees it',
       on.q.length === 0 && Array.isArray(last.p_log) && last.p_log.length === (e0.p_log || []).length && last.p_minutes === clockMin && last.p_rpe === 9 && typeof last.p_summary === 'string' && on.note === "Done. I'll see it.", JSON.stringify([on.q.length, last.p_minutes, on.note]));
+    t.check('…and the resend carries the same ids', JSON.stringify(idsOf(last.p_log)) === JSON.stringify(idsOf(e0.p_log)));
     const sn = await p.evaluate(() => { const s = JSON.stringify(_snapshot()); return !/_ws(timer|set|sess|rpe|day)_/.test(s) && !s.includes('cwlog_ws~'); });
     t.check('a Library session never syncs to another phone', sn);
     t.check('no page errors (a Library session)', p.errs.length === 0, p.errs.join(' | '));
