@@ -404,18 +404,32 @@ async function trainingBase(browser, C) {
     C.check('finish card: the line shows on the ready card', shown, shown);
     await p.evaluate(() => document.querySelector('#confirm-1 .complete-rpe-btn[data-rpe="7"]').click());
     await H.settle(p);
-    // the server will count the session (and, say, a habit ticked meanwhile): its next answer is the number
-    await p.evaluate(xp => { window.__STUB.profile = xp; }, profile(10470));
+    // the server will count the session (470) and, say, a habit ticked meanwhile (50): the career moves by 520, and the finished card says the session's
+    // OWN number from get_profile().session_xp (the finish card redesign, 2026-12-14: never a difference of career totals)
+    await p.evaluate(xp => { window.__STUB.profile = xp; }, Object.assign(profile(10520), { session_xp: [{ day: at(0), plan_day: 1, xp: 470,
+      parts: [{ kind: 'session_finished', xp: 400 }, { kind: 'full_log', xp: 50 }, { kind: 'checkin_done', xp: 20 }] }],
+      // the server's records for this session (stage164's get_profile()->records): an estimated 1RM record and a cycle best, and one of yesterday that is not this session's
+      records: [{ day: at(0), plan_day: 1, lift: 'Barbell Back Squat', kinds: ['strength', 'performance'], w: 80, n: 6, est: 102.9, was: { w: 75, n: 6, est: 97.1 }, xp: 150 },
+                { day: at(0), plan_day: 1, lift: 'Dumbbell Bulgarian Split Squat', kinds: [], w: 22, n: 8, xp: 0, cycle_best: true },
+                { day: at(-1), plan_day: 2, lift: 'Incline Dumbbell Press', kinds: ['performance'], w: 30, n: 8, was: { w: 28, n: 8 }, xp: 150 }] }));
     const counting = await p.evaluate(() => {      // the finished card as Done paints it, before any answer (synchronously)
       finishTap('1', document.querySelector('#confirm-1 .confirm-btn'));
-      const e = document.getElementById('earn-1'); if (!e) return null;
-      const sv = [...e.querySelectorAll('svg')]; sv.forEach(x => { x.style.display = 'none'; });   // the level medal's own letters are not the card's words
-      const t = e.innerText.replace(/\s+/g, ' ').trim(); sv.forEach(x => { x.style.display = ''; }); return t;
+      const x = document.querySelector('#fsum-1 .fs-xp');
+      return x ? { wait: x.classList.contains('is-wait'), num: !!x.querySelector('.fs-xpn'), lv: (x.querySelector('.fs-lv') || {}).textContent, line: (x.querySelector('small') || {}).textContent } : null;
     });
-    C.check('finished card: "+450 XP", adding it up until the server has the session', counting === `+450 XP Level ${lvl(10450).level} · adding it up`, counting);
-    await H.until(p, () => { const e = document.getElementById('earn-1'); return !!e && / to \d/i.test(e.innerText) && !/adding it up/i.test(e.innerText); }, 5000);   // the save lands, then the profile is asked again
-    const L2 = lvl(10470), done = await T(p, '#earn-1');
-    C.check('finished card: the server\'s number once it has the session', done === `+470 XP Level ${L2.level} · ${fmt(L2.to_next)} to ${L2.level + 1}`, done);
+    C.check('finished card: until the server has the session, the level and one line say the XP waits for it, with no number', !!counting && counting.wait && !counting.num
+      && counting.lv === 'Level ' + lvl(10000).level && /added when this session reaches Amir|back online/.test(counting.line || ''), JSON.stringify(counting));
+    await H.until(p, () => { const n = document.querySelector('#fsum-1 .fs-xpn'); return !!n && n.textContent === '+470 XP'; }, 6000);   // the save lands, the profile is asked again, the count-up ends
+    const L2 = lvl(10520), done = await T(p, '#fsum-1 .fs-xp');
+    C.check('finished card: the session\'s own XP from the server (470, not the career\'s 520), the level and what is left to the next', done === `Level ${L2.level} +470 XP ${fmt(L2.to_next)} XP to level ${L2.level + 1}`, done);
+    const why = await p.evaluate(() => [...document.querySelectorAll('#fsum-1 .fs-why-r')].map(r => r.textContent.replace(/\s+/g, ' ').trim()));
+    const recs = await p.evaluate(() => [...document.querySelectorAll('#fsum-1 .fs-rec')].map(r => ({ t: r.innerText.replace(/\s+/g, ' ').trim(), cb: r.classList.contains('is-cb'), share: !!r.querySelector('.sh-ic') })));
+    C.check('the server\'s records of THIS session: the estimated 1RM\'s own change (97.1 → 102.9 kg, +5.8 kg) with the set, then the cycle best, quieter and with no Share',
+      recs.length === 2 && recs[0].t === 'Estimated 1RM Barbell Back Squat 97.1 → 102.9 kg +5.8 kg 80 kg × 6' && recs[0].share && !recs[0].cb
+      && recs[1].cb && !recs[1].share && recs[1].t === 'Cycle best Dumbbell Bulgarian Split Squat 22 kg × 8', JSON.stringify(recs));
+    const heads = await p.evaluate(() => [...document.querySelectorAll('#fsum-1 .fs-h')].map(h => h.textContent));
+    C.check('…under "A personal record" and "A cycle best"', JSON.stringify(heads) === JSON.stringify(['A personal record', 'A cycle best']), JSON.stringify(heads));
+    C.check('…and What you earned lists its parts', JSON.stringify(why) === JSON.stringify(['Session+400 XP', 'Every set logged+50 XP', 'Check-in+20 XP']), JSON.stringify(why));
     const kept = await p.evaluate(id => JSON.parse(localStorage.getItem(id + '_earn_d1') || 'null'), H.ID);
     C.check('finished card: kept on this phone for its finished card, saved stamped', kept && kept.xp === 450 && kept.saved > 0, JSON.stringify(kept));
     C.check('finish: no rank name on the finish card or the finished card', !RANKS.test(await T(p, '#complete-1') || ''), await T(p, '#complete-1'));
@@ -813,8 +827,8 @@ async function trainingLight(browser, C) {
       finishTap('1', document.querySelector('#confirm-1 .confirm-btn'));
       return [...document.querySelectorAll('#hlwin-1 .hl-band')].map(b => ({ t: b.innerText.replace(/\s+/g, ' ').trim(), tag: b.tagName, share: !!b.querySelector('.hl-band-go') }));
     });
-    C.check('Done: ONE "Adding it up" band at once, for the mark the finish card showed (25 sessions with Amir), no Share until the server has it', counting.length === 1 && counting[0].tag === 'DIV' && !counting[0].share
-      && /^A NEW MARK · ADDING IT UP 25 SESSIONS WITH AMIR$/i.test(counting[0].t), JSON.stringify(counting));
+    // the finish card redesign (2026-12-14): the finished card draws nothing the phone guessed. The mark the finish card showed is no band until the server has it.
+    C.check('Done: no band at once (the phone\'s guess of the mark is not drawn; the server\'s answer brings it)', counting.length === 0, JSON.stringify(counting));
     C.check('Done: nothing is told or marked seen from the phone\'s guess', (await params(p, 'mark_moments_told')).every(a => !a.p_award_ids.includes('badge:century:1')));
     // the save lands, the answer confirms the band and it is told
     await H.until(p, id => { const r = JSON.parse(localStorage.getItem(id + '_earn_d1') || 'null'), b = document.querySelector('#hlwin-1 .hl-band');
@@ -854,7 +868,7 @@ async function trainingLight(browser, C) {
     const c0 = await p.evaluate(() => { finishTap('1', document.querySelector('#confirm-1 .confirm-btn')); return document.querySelectorAll('#hlwin-1 .hl-band').length; });
     await H.until(p, () => document.querySelectorAll('#hlwin-1 .hl-band').length === 0, 6000);   // the answer without the award takes the band away
     const n = await p.evaluate(() => document.querySelectorAll('#hlwin-1 .hl-band').length);
-    C.check('a server that disagrees: one Counting band at Done, none once the answer lacks the award', c0 === 1 && n === 0, JSON.stringify([c0, n]));
+    C.check('a server that disagrees: no band at Done, and none once the answer lacks the award', c0 === 0 && n === 0, JSON.stringify([c0, n]));
     await ctx.close();
     const q = await openRW(browser, {});
     await waitRow(q.p);
@@ -890,7 +904,7 @@ async function trainingLight(browser, C) {
     await s.p.evaluate(() => finishTap('1', document.querySelector('#confirm-1 .confirm-btn')));
     await netQuiet(s.p);                                // the save lands, get_profile is asked and never answers
     const only = await s.p.evaluate(() => [...document.querySelectorAll('#hlwin-1 .hl-band')].map(b => b.tagName));
-    C.check('no fresh answer yet: only the phone\'s own Counting band (no Share), nothing confirmed', only.length === 1 && only[0] === 'DIV', JSON.stringify(only));
+    C.check('no fresh answer yet: no band at all (nothing guessed, nothing confirmed)', only.length === 0, JSON.stringify(only));
     await s.ctx.close();
   }
   // Sessions with Amir (careerMarkCells(); on Progress's card until 2026-12-10) counts the sessions career_facts_paid() pays: one per plan day per training week (GAME-4; D19, Claude's pick, waiting for Amir's word), like Century.
@@ -1006,7 +1020,7 @@ async function trainingLight(browser, C) {
     await netQuiet(p);
     const left = await p.evaluate(() => [...document.querySelectorAll('#hlwin-1 .hl-band')].map(b => b.innerText.replace(/\s+/g, ' ').trim()));
     C.check('an award already told (owned, not waiting): no band is left "Counting", nothing marked seen or told for it, no page errors',
-      c0 === 1 && left.every(t => !/COUNTING/i.test(t)) && !(await rwSeenOf(p)) && (await params(p, 'mark_moments_told')).every(a => !a.p_award_ids.includes('badge:century:1')) && !p.errs.length, JSON.stringify({ c0, left, errs: p.errs }));
+      c0 === 0 && left.every(t => !/COUNTING/i.test(t)) && !(await rwSeenOf(p)) && (await params(p, 'mark_moments_told')).every(a => !a.p_award_ids.includes('badge:century:1')) && !p.errs.length, JSON.stringify({ c0, left, errs: p.errs }));
     await ctx.close();
   }
   // 8. moments: a mark's, an achievement's; one per open, never from the phone's copy, no replay; every other reward opens none

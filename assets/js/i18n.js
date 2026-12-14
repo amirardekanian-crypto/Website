@@ -461,6 +461,8 @@
     ['.cr-kww', { 'You': 'لایک شما' }],
     // A sheet's back button (2026-12-10, UI-P2-2a): its chevron is drawn now, so its word stands alone as "Back", which the lists read as the body part.
     ['.sheet-back,.wd-prev', { 'Back': 'برگشت' }],
+    // The finished card's XP breakdown (2026-12-14, Codex): the check-in's part reads as what it is there; «چک‌این» stays its name everywhere else.
+    ['.fs-why', { 'Check-in': 'بررسی آمادگی' }],
     // Personal records (records Phase 0, 2026-12-13, Codex's approved Farsi): words other screens use with another meaning. "Your history"
     // here is this one lift's; "Log a max" saves a result typed in by hand (a test only when a retest opens it), so ثبت دستی نتیجه, on the
     // records screen and on the History sheet's door to the same form.

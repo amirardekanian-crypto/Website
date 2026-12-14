@@ -42,6 +42,10 @@
 --     (career_derive() finds the flagged lift and the test week; this reads its answer): a later phase pays the
 --     retest's XP and no record XP for it. Everything is recalculated from the logs on every call: a re-save,
 --     a correction or a hidden session (hidden_at) changes the answer and no row is ever stored.
+--     2026-12-14 (the finish card): three columns at the end, the comparable earlier result as numbers: prev_w and prev_n (a performance record's
+--     beaten point, its weight as help for an assisted lift; for bodyweight the most reps before), prev_est (a strength record's previous best
+--     estimate). career_rec_scan() returns prev_w / prev_n beside prev_perf. Both functions are dropped and created again (a return type cannot be
+--     replaced); nothing outside them reads either by position.
 --  Exercise identity, eligibility, order and every exact rule: the header of scripts/career/rehearse_record_engine.mjs
 --  and the comments below.
 --
@@ -106,8 +110,10 @@ end $function$;
 -- The cycle works the same on the cycle's own results (its first result counts as recognised, then its cycle bests and records).
 -- A set is judged against the state BEFORE its session; the session's sets are added only after all of them were judged, and a Personal
 -- Records entry is added before the first session dated after it.
+drop function if exists public.career_record_events(text);   -- 2026-12-14: three columns added at the end (a return type cannot be replaced)
+drop function if exists public.career_rec_scan(jsonb);
 create or replace function public.career_rec_scan(p_series jsonb)
-returns table(id integer, hcnt integer, matched boolean, meaningful boolean, hest numeric, hmaxn numeric, prev_perf text,
+returns table(id integer, hcnt integer, matched boolean, meaningful boolean, hest numeric, hmaxn numeric, prev_perf text, prev_w numeric, prev_n numeric,
               ccnt integer, cmatched boolean, cmeaningful boolean, chest numeric, cmaxn numeric)
 language plpgsql stable
 set search_path to 'public'
@@ -157,7 +163,7 @@ begin
       for cd in select e from jsonb_array_elements(g -> 'cs') e loop
         id := (cd ->> 'id')::integer; w := (cd ->> 'w')::numeric; n := (cd ->> 'n')::numeric;
         sw := case when w is null then null when v_asst then -w else w end;
-        hcnt := hc; hest := he; hmaxn := hm; matched := false; meaningful := false; prev_perf := null;
+        hcnt := hc; hest := he; hmaxn := hm; matched := false; meaningful := false; prev_perf := null; prev_w := null; prev_n := null;
         ccnt := null; cmatched := null; cmeaningful := null; chest := null; cmaxn := null;
         if sw is not null then
           for i in 1 .. coalesce(array_length(xw, 1), 0) loop
@@ -171,8 +177,10 @@ begin
             end loop;
             if a_w is not null and sw >= a_w + v_step then
               meaningful := true; prev_perf := trim_scale(case when v_asst then -a_w else a_w end)::text || ' ' || v_m || ' x ' || trim_scale(a_n)::text;
+              prev_w := case when v_asst then -a_w else a_w end; prev_n := a_n;   -- the same point as numbers (the finish card, 2026-12-14)
             elsif b_n is not null and n >= b_n + 1 then
               meaningful := true; prev_perf := trim_scale(case when v_asst then -b_w else b_w end)::text || ' ' || v_m || ' x ' || trim_scale(b_n)::text;
+              prev_w := case when v_asst then -b_w else b_w end; prev_n := b_n;
             end if;
           end if;
         end if;
@@ -246,7 +254,7 @@ end $function$;
 create or replace function public.career_record_events(p_athlete text)
 returns table(d date, plan_day integer, session_order integer, cycle integer, ex_key text, ex_name text, ex_id text, measure text,
               kind text, lifetime boolean, set_w numeric, set_n numeric, set_rpe numeric, est numeric, prev text, reason text,
-              retest boolean, counts boolean)
+              retest boolean, counts boolean, prev_w numeric, prev_n numeric, prev_est numeric)
 language sql stable
 set search_path to 'public'
 as $function$
@@ -388,7 +396,7 @@ grp as materialized (
 -- ONE ordered pass per series (career_rec_scan): only the points that can still matter, never the whole history in a join
 agg as materialized (select s.* from public.career_rec_scan((select j from grp)) s),
 decided as materialized (
-  select c.*, a.hcnt, a.hest, a.hmaxn, a.prev_perf, a.chest, a.cmaxn, a.ccnt,
+  select c.*, a.hcnt, a.hest, a.hmaxn, a.prev_perf, a.prev_w as pw, a.prev_n as pn, a.chest, a.cmaxn, a.ccnt,
          case when c.m = 'reps' then a.hcnt > 0 and a.hmaxn is not null and c.n >= a.hmaxn + 1
               else a.hcnt > 0 and not coalesce(a.matched, false) and coalesce(a.meaningful, false) end as perf,
          (c.est is not null and a.hest is not null and c.est > a.hest and not coalesce(a.matched, false)) as stre,
@@ -458,7 +466,12 @@ select c.d, c.plan_day, c.sord, (select cy.num from cyc cy where cy.o = c.cy), c
                   and public.career_norm(f.value ->> 'lift') = public.career_norm(c.ex)
                   and coalesce(nullif(f.value ->> 'u', ''), 'kg') = c.m
                   and c.kind in ('strength', 'performance')),
-       coalesce(c.crank = 1, false)
+       coalesce(c.crank = 1, false),
+       -- the comparable earlier result as numbers (the finish card, 2026-12-14): a performance record's beaten point (weight and reps, the weight
+       -- as help for an assisted lift; the reps alone for bodyweight), a strength record's previous best estimate. Null for every other kind.
+       case when c.kind = 'performance' and c.m <> 'reps' then c.pw end,
+       case when c.kind = 'performance' then case when c.m = 'reps' then c.hmaxn else c.pn end end,
+       case when c.kind = 'strength' then c.hest end
   from counted c
  order by c.sord, c.ident, c.ml, c.kind
 $function$;

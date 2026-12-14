@@ -1,5 +1,9 @@
 ## 🏅 Rewards on the finish card, the bands and the row (Career Mode phase 3, 2026-10-18)
 
+> **The finish card redesign (2026-12-14, records Phase 5):** after Done the finished card is `paintFinishSummary()`'s: its XP is the server's
+> `session_xp` (never a difference of career totals), its records `get_profile().records`, and the band slot draws only rewards the server confirmed
+> (no Counting band). The finish card before Done is as below. `docs/record/RECORDS-PHASES.md` → Phase 5.
+
 > **Round 5 (2026-10-19):** the light screens changed parts of this; *Career, the lightest version* below wins where they disagree.
 
 The training app's half of Career Mode's catalogue switch (`career/CAREER_MODE.md`, GAME-13 and GAME-14; the server's half and AA Proof's

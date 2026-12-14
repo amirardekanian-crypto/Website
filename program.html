@@ -6572,6 +6572,87 @@
      (Your rating's recipe): --row, a --hair edge, ink text, a grey eyebrow, the set in --clay-ink (look here), an ink Share. */
   :where(#day-view) .session-complete > .hl-band-slot { grid-row: 6; display: grid; gap: 10px; padding: 16px var(--g) 0; }
   :where(#day-view) .session-complete > .hl-band-slot:empty { display: none; }
+  /* THE FINISHED CARD'S SUMMARY (2026-12-14, the Training Day Finish Card redesign; paintFinishSummary()). Row 1 of the finished card, above
+     everything that was there; the old title, duration, message and earn line hide while it is drawn. The parts are the app's own: the finish
+     screen's picture, tick and tiles (.fin-*), a card (--row, 20 px, --sh), the level medal, Home's week bar (.hm-bar), the black main button
+     (.b-main: Share session is this screen's one main action, UI-3). The day's kind colours the level card (--kf, --kt, --kti from .k-*). */
+  :where(#day-view) .session-complete > .fsum { grid-row: 1; text-align: start; }
+  :where(#day-view) .session-complete.has-fsum > :is(.complete-title, .complete-dur, .complete-sub, .complete-by) { display: none; }
+  :where(#day-view) .fsum .fs-hero { display: block; text-align: center; }
+  :where(#day-view) .fsum .fs-hero .fin-h { margin-top: 4px; }
+  .fs-early { margin: 4px 16px 0; font: 600 var(--fs-lead)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .fs-sec { margin: 24px var(--g) 0; }
+  .fs-h { margin: 0 0 12px; font: 700 var(--fs-title)/1.2 'Barlow', sans-serif; letter-spacing: 0; color: var(--ink); }
+  .fs-h.is-small { font-size: var(--fs-lead); color: var(--grey); }
+  .fs-card { border-radius: 20px; background: var(--row); box-shadow: var(--sh); }
+  .fs-recs { padding: 0 12px 0 16px; }
+  .fs-rec { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 0; }
+  .fs-rec + .fs-rec, .fs-all > .fs-rec:first-of-type, .fs-all > summary { border-top: 1px solid var(--hair); }
+  .fs-rec .hrow-ic { flex: none; color: var(--clay-ink); }
+  .fs-rec .hrow-ic svg { width: 22px; height: 22px; }
+  .fs-rt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .fs-rt small { font: 600 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .fs-rt b { font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
+  .fs-ln { font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--grey); font-variant-numeric: tabular-nums; }
+  .fs-lr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; }
+  .fs-gain { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--kti, var(--sand)); color: var(--kt, var(--ink)); font: 700 var(--fs-small)/1.1 'Barlow', sans-serif; white-space: nowrap; }
+  .fs-rec .sh-ic { flex: none; margin-inline-start: -4px; }
+  .fs-rec.is-cb { min-height: 52px; }
+  .fs-rec.is-cb .fs-rt b { font-size: var(--fs-body); }
+  .fs-rec.is-cb .fs-gain { background: var(--sand); color: var(--grey); }
+  .fs-all > summary, .fs-why > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; list-style: none; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  .fs-all > summary::-webkit-details-marker, .fs-why > summary::-webkit-details-marker { display: none; }
+  .fs-all > summary::after, .fs-why > summary::after { content: ''; width: 18px; height: 18px; margin-inline-start: 8px; background: var(--grey);
+    -webkit-mask: var(--chev-down) center / 18px no-repeat; mask: var(--chev-down) center / 18px no-repeat; transition: transform .2s ease; }
+  .fs-all[open] > summary::after, .fs-why[open] > summary::after { transform: rotate(180deg); }
+  .fs-xp { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 20px; background: var(--kti, var(--sand)); }
+  .fs-lm { flex: none; width: 64px; height: 64px; }
+  .fs-lm svg { display: block; width: 100%; height: 100%; }
+  .fs-xpt { flex: 1; min-width: 0; display: grid; gap: 8px; }
+  .fs-xprow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+  .fs-lv { font: 800 var(--fs-title)/1.1 'Barlow', sans-serif; color: var(--ink); }
+  .fs-xpn { font: 800 var(--fs-title)/1.1 'Barlow', sans-serif; color: var(--kt, var(--ink)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fs-bar { display: block; height: 8px; border-radius: 4px; background: var(--row); overflow: hidden; }
+  .fs-bar i { display: block; height: 100%; border-radius: inherit; background: var(--kf, var(--act)); transition: width .6s cubic-bezier(.2,.8,.2,1); }
+  .fs-xpt small { font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .fs-xp.is-wait .fs-xpt small { font-weight: 500; }
+  .fs-xp .sh-ic { flex: none; align-self: flex-start; margin: -8px; color: var(--ink); }
+  .fs-why { margin-top: 4px; padding: 0 4px; }
+  .fs-why-r { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--hair); font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  .fs-why-r b { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  :where(#day-view) .fsum .hl-band-slot { display: grid; gap: 8px; margin: 12px var(--g) 0; padding: 0; }
+  :where(#day-view) .fsum .hl-band-slot:empty { display: none; }
+  .fs-week .hm-bar { margin-top: 12px; }
+  .fs-coach { padding: 16px; }
+  .fs-coach b { display: block; font: 700 var(--fs-lead)/1.25 'Barlow', sans-serif; color: var(--ink); }
+  .fs-coach p { margin: 4px 0 0; font: 500 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
+  .fs-by { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 12px; }
+  .fs-by .wn-sig { width: 104px; height: 37px; margin: 0; color: var(--ink); }
+  .fs-by .wn-av { width: 40px; height: 40px; margin: 0; box-shadow: 0 0 0 2px var(--row); }
+  .fs-share { width: 100%; }
+  .fs-set { font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); font-variant-numeric: tabular-nums; }
+  /* Recovery & next steps (2026-12-14): The Last Word and the Library suggestion fold behind one row, Your rating's recipe, closed by default */
+  :where(#day-view) .session-complete > .fs-next { grid-row: 8; margin: 12px var(--g) 0; }
+  :where(#day-view) .session-complete > .fs-next:has(> .complete-sugg-slot:empty) { display: none; }
+  .fs-next-k { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 14px 12px 16px; border: 1px solid var(--hair); border-radius: 12px;
+    background: var(--row); color: var(--ink); cursor: pointer; list-style: none; font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; text-align: start; }
+  .fs-next-k::-webkit-details-marker { display: none; }
+  .fs-next-k span { flex: 1; min-width: 0; }
+  .fs-next-k::after { content: ''; flex: none; width: 18px; height: 18px; background: var(--grey); transition: transform .2s ease;
+    -webkit-mask: var(--chev-down) center / 18px no-repeat; mask: var(--chev-down) center / 18px no-repeat; }
+  .fs-next[open] > .fs-next-k::after { transform: rotate(180deg); }
+  .fs-next-k:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  :where(#day-view) .fs-next > .complete-sugg-slot { margin: 0; }
+  :where(#day-view) .fs-next > .complete-sugg-slot:not(:empty) { margin-top: 12px; }
+  /* After Done the WhatsApp row goes (Amir, 2026-12-14: "athletes already know how to contact me"); Tell the crew, in the same box, stays. The
+     pre-Done card's own row and the Coach tab keep theirs. */
+  :where(#day-view) .session-complete.has-fsum > .complete-wa > .wa-inline { display: none; }
+  :where(#day-view) .session-complete.has-fsum > .complete-wa:not(:has(.complete-crew:not([hidden]))) { display: none; }
+  /* the habit line as one compact row: "Session completed · 1 of 5 daily habits" */
+  :where(#day-view) .session-complete .complete-habit.fs-hab { min-height: 52px; gap: 12px; }
+  :where(#day-view) .session-complete .complete-habit.fs-hab .complete-habit-text { display: block; font-size: var(--fs-small); font-weight: 600; }
+  :where(#day-view) .session-complete .complete-habit.fs-hab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .fs-bar i, .fs-all > summary::after, .fs-why > summary::after, .fs-next-k::after { transition: none; } }
   .hl-band { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 64px; margin: 0; padding-block: 12px; padding-inline: 16px 12px;
     border: 1px solid var(--hair); border-radius: 12px; background: var(--row); color: var(--ink); text-align: start; cursor: pointer; overflow: hidden; }
   .hl-band:active { background: var(--sand); }
@@ -9798,6 +9879,7 @@ function _snapshot() {
     if (k === prefix + 'csq' || k === prefix + 'lsq' || k === prefix + 'autofiled') continue;   // lsq: the Library queue (stage156), the same reason
     // The finish card's New best and Retest bands (Highlight Reel): this phone's view of a session it finished, never progress.
     if (k && k.indexOf(prefix + 'hlwin_d') === 0) continue;
+    if (k && k.indexOf(prefix + 'fin_d') === 0) continue;   // the finished card's summary: how the session looked at Done, this phone's view (2026-12-14)
     // Hold Serve's copy of the server's held weeks (Career Mode): a cache of the server's facts, never progress.
     if (k === prefix + 'holdcache') continue;
     // Your weeks (#122): a cache of get_five_weeks(), the server's own facts, never progress.
@@ -14656,11 +14738,13 @@ function renderHome() {
       <div class="complete-dur" id="dur-${day.id}" hidden></div>
       <div class="complete-sub">${esc(day.completionMessage)}</div>
       <div class="complete-by"><span class="complete-earn" id="earn-${day.id}" hidden aria-live="polite"></span>${WN_SIG}<span class="wn-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span><div class="complete-share" data-day="${day.id}" hidden></div></div>
-      <!-- Highlight Reel (2026-10-17): a New best or a Retest beaten in this session, each with Share (paintWinBand()) -->
-      <div class="hl-band-slot" id="hlwin-${day.id}"></div>
+      <!-- The summary (2026-12-14, paintFinishSummary()): the hero, the numbers, the records, the level; the achievements' bands (paintWinBand(),
+           the Highlight Reel's slot); the week, Amir's message with his signature, Share session. The old title, duration, message and earn line
+           above stay in the page for the older paints and are hidden while the summary is drawn (.has-fsum). -->
+      <div class="fsum" id="fsum-${day.id}"><div class="fs-a"></div><div class="hl-band-slot" id="hlwin-${day.id}"></div><div class="fs-b"></div></div>
       <!-- The Last Word (#140, paintLastWord()): tonight and tomorrow on the day it was finished, then one Library row and one article;
            on any other day, after a sore check-in, the day-after session until it has been opened (LIB-01, paintSoreSugg()) -->
-      <div class="complete-sugg-slot" id="sugg-${day.id}"></div>
+      <details class="fs-next" id="fs-next-${day.id}"><summary class="fs-next-k"><span>Recovery &amp; next steps</span></summary><div class="complete-sugg-slot" id="sugg-${day.id}"></div></details>
       <!-- The session habit, ticked on this screen by habTickSession(). It was a door into AA Proof until that app
            was retired into this one (2026-10-19); now it is a line that says what just happened. -->
       <div class="complete-habit" id="habit-tick-${day.id}" hidden>
@@ -18891,6 +18975,197 @@ function paintCareerEarn(day) {
   } catch (err) { h = ''; }
   if (el.innerHTML !== h) el.innerHTML = h;
   el.hidden = !h;
+  try { paintFinishSummary(day); } catch (e) { console.warn('[finish] summary not drawn:', e); }   // the redesigned finished card (2026-12-14)
+}
+// ── THE FINISHED CARD'S SUMMARY (2026-12-14, Amir and Codex: the Training Day Finish Card redesign, after Done only; Codex's mockup, adapted to
+// docs/rules/ui-system.md). One painter, paintFinishSummary(day), drawn by every repaint of the finished card (paintCareerEarn()): the day's
+// picture with the tick UNDER it (UI-16: no text on a picture), "Day N complete" or "Session ended early · 10 of 18 sets completed", the three
+// numbers (finTilesHTML(), the pre-Done finish screen's own tiles: a tile with nothing to say is left out, never a 0), the personal records and
+// Cycle Bests, the level medal with what the session earned and the bar, the week (Home's own count and bar), Amir's message with his signature,
+// and Share session. Records and XP are the SERVER's only (no record engine and no XP sum on the phone): get_profile().records and
+// get_profile().session_xp for this session (day = the date it is filed under, plan_day = the day), read only from an answer asked after the
+// session reached the server (rwEarnRaw().saved). Until then the card says the session is saved and its rewards wait for the answer; nothing is
+// guessed. What the session looked like at Done (complete or early, the sets, the minutes, the kilos) is kept in <id>_fin_d<N> (this phone's view,
+// never synced), so a reload draws the same hero.
+var _finSpecs = {};   // day → the share specs of its record rows (openShareSheet())
+function finMetaKey(day) { return ATHLETE_ID + '_fin_d' + day; }
+function finNoteAtDone(day) {
+  try {
+    const st = getDayCompletion(day), c = setCountsOf(day, st);
+    const full = (st.total > 0 && st.done === st.total) || warmOnlyLeft(day, st);
+    _lsRawSet(finMetaKey(day), JSON.stringify({ sess: localStorage.getItem(ATHLETE_ID + '_completed_d' + day) || '', full: !!full, sd: c.sd, st: c.st,
+      min: Math.round(timerElapsedMs(day) / 60000), kg: dayLiftedKg(day) }));
+  } catch (e) { /* storage full: the summary works it out again from the day */ }
+}
+function finMeta(day) {
+  const sess = localStorage.getItem(ATHLETE_ID + '_completed_d' + day) || '';
+  try { const m = JSON.parse(localStorage.getItem(finMetaKey(day)) || 'null'); if (m && m.sess === sess) return m; } catch (e) { /* worked out below */ }
+  try {
+    const st = getDayCompletion(day), c = setCountsOf(day, st);
+    return { sess, full: (st.total > 0 && st.done === st.total) || warmOnlyLeft(day, st), sd: c.sd, st: c.st, min: Math.round(timerElapsedMs(day) / 60000), kg: dayLiftedKg(day) };
+  } catch (e) { return null; }
+}
+// The three numbers, as the finish screen draws them: minutes, sets done of the sets, kg lifted. A number that is not there is no tile.
+function finTilesHTML(min, sd, st, kg) {
+  return [[min > 0 ? String(min) : '', 'min'], [st > 0 ? sd + '/' + st : '', 'sets'], [kg > 0 ? kg.toLocaleString('en') : '', 'kg lifted']]
+    .filter(x => x[0]).map(x => `<div class="fin-tile"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+}
+// The answer the summary may read: the profile asked after this session reached the server, else null (and why).
+function finAnswer(day) {
+  if (!careerOnT()) return { off: true };
+  const raw = rwEarnRaw(day);
+  if (raw && raw.saved && (CAREER_T.at || 0) > raw.saved) return { p: CAREER_T.p, raw };
+  return { wait: true, raw };
+}
+// One entry of get_profile().records as the card says it (2026-12-14, Codex's labels): the kind's name, the change it is (line), the set it came
+// from when the line is an estimate (set), and the gain. r = { lift, kinds[], w, n, u, est, was: { w, n, est }, assisted, retest, cycle_best }.
+// An estimated 1RM record says the ESTIMATE's change, never the lifted weight's (75 → 80 kg × 6 is not "+5 kg of 1RM"). A best set, a rep record and
+// less assistance say the set's change against the result it beat. A cycle best says its set, quietly.
+function finRecWords(r) {
+  const u = uKey(r.u || 'kg'), num = v => String(Math.round(Number(v) * 100) / 100), uw = v => uWord(u, Number(v));
+  const w = Number(r.w), n = Number(r.n), p = r.was || null, pw = p ? Number(p.w) : NaN, pn = p ? Number(p.n) : NaN;
+  const reps = k => k + (k === 1 ? ' rep' : ' reps');
+  const kinds = Array.isArray(r.kinds) ? r.kinds : [], bw = !(w > 0), asst = !!r.assisted;
+  const setOf = (W, N) => bw ? reps(N) : asst ? `${num(W)} ${uw(W)} help × ${N}` : `${num(W)} ${uw(W)} × ${N}`;
+  if (r.cycle_best) return { what: 'Cycle best', line: setOf(w, n), set: '', gain: '' };
+  if (!asst && !bw && kinds.indexOf('strength') >= 0 && Number(r.est) > 0) {
+    const e = Number(r.est), pe = p ? Number(p.est) : NaN;
+    return { what: r.retest ? 'Retest beaten' : 'Estimated 1RM', line: pe > 0 ? `${num(pe)} → ${num(e)} ${uw(e)}` : `${num(e)} ${uw(e)}`,
+      set: setOf(w, n), gain: pe > 0 && e > pe ? `+${num(e - pe)} ${uw(e - pe)}` : '' };
+  }
+  const what = r.retest ? 'Retest beaten' : asst ? 'Less assistance' : bw ? 'Rep record' : 'Best set';
+  let line = setOf(w, n), gain = '';
+  if (p && (bw ? pn > 0 : pw > 0)) {
+    if (bw) { line = `${pn} → ${reps(n)}`; gain = n > pn ? '+' + reps(n - pn) : ''; }
+    else if (asst) { line = `${setOf(pw, pn)} → ${setOf(w, n)}`; gain = pw > w ? `${num(pw - w)} ${uw(pw - w)} less help` : ''; }
+    else if (pn === n) { line = `${num(pw)} → ${num(w)} ${uw(w)} × ${n}`; gain = w > pw ? `+${num(w - pw)} ${uw(w - pw)}` : ''; }
+    else if (pw === w) { line = `${num(w)} ${uw(w)} × ${pn} → ${n}`; gain = n > pn ? '+' + reps(n - pn) : ''; }
+    else line = `${setOf(pw, pn)} → ${setOf(w, n)}`;
+  }
+  return { what, line, set: '', gain };
+}
+function finRecRow(r, day, i, cb) {
+  const x = finRecWords(r), d = esc(String(day));
+  const share = !cb && i >= 0 && !window.IS_PREVIEW ? `<button type="button" class="sh-ic" onclick="finShareRec('${d}', ${i})" aria-label="${esc('Share ' + r.lift).replace(/"/g, '&quot;')}">${SH_IC}</button>` : '';
+  return `<div class="fs-rec${cb ? ' is-cb' : ''}">${cb ? '' : hrowIc('records')}<div class="fs-rt"><small>${esc(x.what)}</small>`
+    + `<b>${esc(String(r.lift || ''))}</b><span class="fs-lr"><span class="fs-ln">${esc(x.line)}</span>${x.gain ? `<span class="fs-gain">${esc(x.gain)}</span>` : ''}</span>`
+    + (x.set ? `<span class="fs-set">${esc(x.set)}</span>` : '') + `</div>${share}</div>`;
+}
+function finShareRec(day, i) { const s = (_finSpecs[day] || [])[i]; if (s) openShareSheet([s], 0); }
+window.finShareRec = finShareRec;
+// The records part: "A personal record" / "3 personal records", three rows then "Show all", then the Cycle Bests, quieter. Nothing when none.
+function finRecordsHTML(day, a) {
+  if (!a || !a.p) return '';
+  const on = sessionDateFor(day), mine = (a.p.records || []).filter(r => r && String(r.day) === on && String(r.plan_day) === String(day));
+  const prs = mine.filter(r => !r.cycle_best), cbs = mine.filter(r => r.cycle_best);
+  _finSpecs[day] = prs.map(r => {
+    const w = Number(r.w), n = Number(r.n), p = r.was || {};
+    return w > 0 && n > 0 && !r.assisted ? { kind: 'best', first: hlFirst(), lift: String(r.lift || ''), u: uKey(r.u || 'kg'), w, r: n, date: on,
+      prev: Number(p.w) > 0 && Number(p.n) > 0 ? { w: Number(p.w), r: Number(p.n), date: '' } : null, cycle: hlCycleOf(on) } : null;
+  });
+  let h = '';
+  if (prs.length) {
+    const rows = prs.map((r, i) => finRecRow(r, day, _finSpecs[day][i] ? i : -1, false));
+    h += `<section class="fs-sec"><h3 class="fs-h">${prs.length === 1 ? 'A personal record' : prs.length + ' personal records'}</h3><div class="fs-card fs-recs">`
+      + rows.slice(0, 3).join('') + (rows.length > 3 ? `<details class="fs-all"><summary>${rows.length - 3 === 1 ? 'Show 1 more' : 'Show ' + (rows.length - 3) + ' more'}</summary>${rows.slice(3).join('')}</details>` : '') + `</div></section>`;
+  }
+  if (cbs.length) {
+    h += `<section class="fs-sec fs-cbs"><h3 class="fs-h is-small">${cbs.length === 1 ? 'A cycle best' : cbs.length + ' cycle bests'}</h3><div class="fs-card fs-recs">`
+      + cbs.map(r => finRecRow(r, day, -1, true)).join('') + `</div></section>`;
+  }
+  return h;
+}
+const FIN_PART_WORDS = { session_finished: 'Session', session_finished_early: 'Session, finished early', full_log: 'Every set logged', checkin_done: 'Check-in',
+  week_held: 'Your week held', bounce_back: 'Back after a broken week', personal_best: 'Personal records', retest_beaten: 'Retest beaten', retest_done: 'Retest' };
+// The level card: the medal, the level, what the session earned (the server's own number for this session), the bar and what is left to the next
+// level, and What you earned folded under it. Waiting: the medal, the level, and one line that says the rewards come with the answer.
+function finXpHTML(day, a) {
+  if (!a || a.off) return '';
+  const p = CAREER_T.p, xp = Number(p.career && p.career.xp) || 0, L = careerLevelOf(xp, p.rules), d = esc(String(day));
+  const pct = v => v.level_cost > 0 ? Math.max(0, Math.min(100, Math.round(v.xp_in_level / v.level_cost * 100))) : 0;
+  if (a.wait) {
+    return `<section class="fs-sec"><div class="fs-xp is-wait">${cabMedal(L.level, 'fs-lm')}<div class="fs-xpt"><b class="fs-lv">Level ${L.level}</b>`
+      + `<small>${navigator.onLine === false ? 'Your session is saved. Your XP and records update once you’re back online.' : 'Your XP and records are added when this session reaches Amir.'}</small></div></div></section>`;
+  }
+  const on = sessionDateFor(day), sx = (p.session_xp || []).find(s => s && String(s.day) === on && String(s.plan_day) === String(day));
+  const got = sx ? Math.max(0, Number(sx.xp) || 0) : null;
+  const B = got != null ? careerLevelOf(Math.max(0, xp - got), p.rules) : L, up = got != null && L.level > B.level;
+  const from = up ? 0 : pct(B), to = pct(L);
+  const parts = sx && Array.isArray(sx.parts) ? sx.parts.filter(x => x && Number(x.xp) > 0) : [];
+  const why = parts.length ? `<details class="fs-why"><summary>What you earned</summary>${parts.map(x =>
+    `<div class="fs-why-r"><span>${esc(FIN_PART_WORDS[x.kind] || x.name || 'Achievement')}</span><b>+${(Number(x.xp) || 0).toLocaleString('en-US')} XP</b></div>`).join('')}</details>` : '';
+  return `<section class="fs-sec"><div class="fs-xp">${cabMedal(L.level, 'fs-lm')}<div class="fs-xpt"><div class="fs-xprow"><b class="fs-lv">Level ${L.level}</b>`
+    + (got != null ? `<b class="fs-xpn" data-to="${got}">+${got.toLocaleString('en-US')} XP</b>` : '') + `</div>`
+    + `<span class="fs-bar" aria-hidden="true"><i style="width:${from}%" data-to="${to}"></i></span>`
+    + `<small>${up ? 'A new level' : L.to_next.toLocaleString('en-US') + ' XP to level ' + (L.level + 1)}</small></div>`
+    + (up && !window.IS_PREVIEW ? `<button type="button" class="sh-ic" onclick="shareLevel(${L.level})" aria-label="Share level ${L.level}">${SH_IC}</button>` : '')
+    + `</div>${why}</section>`;
+}
+// The habit line on the redesigned card (Amir, 2026-12-14): one compact row with today's real count, "Session completed · 1 of 5 daily habits", and
+// a tap opens Home, where the day's habits are. Only when the session habit was ticked here (the line was shown at Done) and the habits are on.
+function paintFinHabit(day) {
+  const tick = document.getElementById('habit-tick-' + day);
+  if (!tick || tick.hidden || !document.getElementById('fsum-' + day) || !habOn()) return;
+  try {
+    const H = window.AAHabits, k = H.TKEY(), list = H.rosterOn(k), done = list.filter(hb => H.isDone(hb, k)).length;
+    if (!list.length) return;
+    tick.classList.remove('is-intro'); tick.classList.add('fs-hab');
+    tick.setAttribute('role', 'button'); tick.tabIndex = 0; tick.onclick = () => goTo('home');
+    tick.innerHTML = `<span class="complete-habit-mark">✓</span><span class="complete-habit-text">${esc(`Session completed · ${done} of ${list.length} daily habits`)}</span>`;
+  } catch (e) { /* the line Done wrote stays */ }
+}
+// The week: Home's own count and bar (paintWeek(), weekBarHTML()), "3 of 4 this week".
+function finWeekHTML() {
+  try {
+    if (cycleOver() || cycleWaiting() || courseRunState() === 'before') return '';
+    const ids = planDayIds();
+    if (!ids.length) return '';
+    const cov = weekCoveredDays(), n = ids.filter(id => cov.has(id)).length;
+    const t = n >= ids.length ? (ids.length === 1 ? 'Done this week' : `All ${ids.length} done this week`) : `${n} of ${ids.length} this week`;
+    return `<section class="fs-sec fs-week"><div class="hm-wk"><span class="hm-sum${n >= ids.length ? ' all' : ''}">${esc(t)}</span></div><div class="hm-bar">${weekBarHTML(ids)}</div></section>`;
+  } catch (e) { return ''; }
+}
+function paintFinishSummary(day) {
+  const box = document.getElementById('fsum-' + day), card = document.getElementById('complete-' + day);
+  if (!box || !card) return;
+  const D = ((DATA && DATA.workouts && DATA.workouts.days) || []).find(x => String(x.id) === String(day));
+  const m = D && finMeta(day);
+  if (!m) { box.innerHTML = ''; card.classList.remove('has-fsum'); return; }
+  const a = finAnswer(day);
+  const kc = 'fsum k-' + dayKindOf(D);
+  if (box.className !== kc) box.className = kc;   // the day's kind colours the level card and the gains (--kf, --kt, --kti)
+  const top = box.querySelector('.fs-a'), foot = box.querySelector('.fs-b');
+  const hero = `<div class="fin-top fs-hero"><div class="fin-art"><img alt="" aria-hidden="true" decoding="async" src="${dayArtSrc(D)}" onerror="dayImgError(this)"></div>`
+    + `<div class="fin-tick" aria-hidden="true"${m.full ? '' : ' hidden'}>✓</div><div class="fin-name">${esc(D.title || '')}</div>`
+    + `<h2 class="fin-h">${m.full ? 'Day ' + esc(String(day)) + ' complete' : 'Session ended early'}</h2>`
+    + (m.full ? '' : `<p class="fs-early">${m.sd} of ${m.st} sets completed</p>`)
+    + `<div class="fin-tiles">${finTilesHTML(m.min, m.sd, m.st, m.kg)}</div></div>`;
+  const hA = hero + finRecordsHTML(day, a) + finXpHTML(day, a);
+  // An early finish has its own words (Amir and Codex, 2026-12-14): the day's message says the work is done ("Legs are done for the week").
+  const msg = m.full ? [D.completionTitle || '', D.completionMessage || ''] : ['', 'Every set counts. If something didn’t feel right today, let me know so we can adjust your next session.'];
+  const coach = `<section class="fs-sec"><div class="fs-card fs-coach">${msg[0] ? `<b>${esc(msg[0])}</b>` : ''}${msg[1] ? `<p>${esc(msg[1])}</p>` : ''}`
+    + `<div class="fs-by">${WN_SIG}<span class="wn-av" aria-hidden="true"><img src="assets/img/coach.jpg" alt="" onerror="this.remove()"><i>AA</i></span></div></div></section>`;
+  const share = !window.IS_PREVIEW && !window.IS_DEMO ? `<div class="fs-sec"><button type="button" class="b-main fs-share" onclick="shareSession('${esc(String(day))}')">Share session</button></div>` : '';
+  const hB = finWeekHTML() + coach + share;
+  card.classList.add('has-fsum');
+  if (top.dataset.h !== hA) {
+    const bar0 = top.querySelector('.fs-bar i'), was = bar0 ? bar0.style.width : null;
+    top.innerHTML = hA; top.dataset.h = hA;
+    finAnimate(top, was);
+  }
+  if (foot.dataset.h !== hB) { foot.innerHTML = hB; foot.dataset.h = hB; }
+}
+// The bar fills from where the session started to where it ends, and the XP counts up, once, when the answer arrives (UI-25: only what changed
+// moves; Reduce Motion: no movement, the numbers as they are).
+function finAnimate(root, was) {
+  const bar = root.querySelector('.fs-bar i'), num = root.querySelector('.fs-xpn[data-to]');
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (bar) { const to = bar.dataset.to + '%'; if (still || was === to) bar.style.width = to; else requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = to; })); }
+  if (num && !still && was !== (bar && bar.dataset.to + '%')) {
+    const end = Number(num.dataset.to) || 0, t0 = performance.now(), dur = 600;
+    const step = t => { const k = Math.min(1, (t - t0) / dur); num.textContent = '+' + Math.round(end * (1 - Math.pow(1 - k, 3))).toLocaleString('en-US') + ' XP'; if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
 }
 // ── CAREER, THE LIGHTEST VERSION (Career Mode round 5, step 3; career/CAREER_MODE.md → L1 to L11) ────────────────────────────────────
 // Amir, 2026-10-20: athletes see a level with NO rank name, the four numbers, their moments, the monthly goal, the crew and him (L2). Badges,
@@ -26206,6 +26481,8 @@ async function paintLastWord(day) {
       <span class="lib-sugg-a" aria-hidden="true">›</span></button>`;
     break;
   }
+  // Every line stays (Amir and Codex, 2026-12-14): nothing tells the app what Amir's own closing message already covers, and guessing from its
+  // words would be a classifier. The lines sit in Recovery & next steps, closed by default, so a repeat costs the athlete nothing on screen.
   slot.classList.add('has-lw');
   slot.innerHTML = `<div class="lw" data-fp="${esc(fp.level)}">
       <div class="lw-k">${esc(A.lw.label)}</div>
@@ -29621,8 +29898,7 @@ function paintFinishTop(card, day, isFull, sd, st) {
   const ms = timerElapsedMs(day), min = Math.round(ms / 60000), kg = dayLiftedKg(day);
   h.textContent = isFull ? (day === 'ws' ? 'Workout done' : 'Day ' + day + ' done') : 'Stopped at ' + sd + ' of ' + st + ' sets';
   card.querySelector('.fin-tick').hidden = !isFull;
-  const t = [[min > 0 ? String(min) : '', 'min'], [st > 0 ? sd + '/' + st : '', 'sets'], [kg > 0 ? kg.toLocaleString('en') : '', 'kg lifted']].filter(x => x[0]);
-  const html = t.map(x => `<div class="fin-tile"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  const html = finTilesHTML(min, sd, st, kg);
   if (tiles.dataset.h !== html) { tiles.innerHTML = html; tiles.dataset.h = html; }
 }
 // What is still to log on a day (refreshConfirmCard()'s Still to log), in the day's order: [{ card, name, lines, set }], `set` the
@@ -31144,6 +31420,7 @@ function finishDayNow(day, card) {
   careerEarnAtDone(day);
   localStorage.setItem(ATHLETE_ID + '_completed_d' + day, stampCompleted());
   moveRatePanel(day, true);
+  finNoteAtDone(day);   // what the session looked like at Done, for the finished card's hero (paintFinishSummary())
   const completeEl = document.getElementById('complete-' + day);
   completeEl.classList.add('visible');
   paintCareerEarn(day);   // "+470 XP · Level 24", counting until the server has the session
@@ -31180,6 +31457,7 @@ function finishDayNow(day, card) {
       }
     }
   }
+  paintFinHabit(day);   // the redesigned card: one row, "Session completed · 1 of 5 daily habits" (2026-12-14)
   paintLastWord(day);   // tonight and tomorrow (#140), with a sore check-in's day-after session (LIB-01)
   paintResetBtn(day);
   markSuggestedDay();
@@ -38248,7 +38526,11 @@ function hlBandWord(k) { return { best: 'New best', retest: 'Retest beaten', mar
 function paintWinBand(day, quiet) {
   const slot = document.getElementById('hlwin-' + day);
   if (!slot) return;
-  const o = !window.IS_PREVIEW && loadWins(day);
+  const o0 = !window.IS_PREVIEW && loadWins(day);
+  // The redesigned finished card (2026-12-14): its records are the server's (paintFinishSummary()), so the band slot shows only the achievements the
+  // server confirmed; the phone's own New best and Retest specs and a "Counting" band (decided on the phone) are not drawn there.
+  const fsum = !!document.getElementById('fsum-' + day);
+  const o = o0 && fsum ? Object.assign({}, o0, { specs: [], rewards: (o0.rewards || []).filter(r => r && !r.counting) }) : o0;
   const rewards = o && catalogueOnT() ? (o.rewards || []).filter(r => r && r.kind) : [];
   if (!o || !(o.specs.length || rewards.length)) { slot.innerHTML = ''; return; }
   const d = esc(String(day)), attr = t => esc(t).replace(/"/g, '&quot;');
@@ -38286,7 +38568,7 @@ function paintWinBand(day, quiet) {
   if (!on || slot.innerHTML !== html) slot.innerHTML = html;
   if ((on ? fresh : !quiet) && navigator.vibrate) navigator.vibrate([12, 60, 12]);
 }
-function openShareFromBand(day, i) { const o = loadWins(day); if (o) openShareSheet(hlShareList(o), i); }
+function openShareFromBand(day, i) { let o = loadWins(day); if (o && document.getElementById('fsum-' + day)) o = Object.assign({}, o, { specs: [], rewards: (o.rewards || []).filter(r => r && !r.counting) }); if (o) openShareSheet(hlShareList(o), i); }
 window.openShareFromBand = openShareFromBand;
 // This cycle's wins (Progress → This cycle → Share a win ›): each shareable win to pick from.
 function openShareWins() {

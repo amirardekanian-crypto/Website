@@ -195,6 +195,42 @@ recalculations, no writes in 85 tables, rewards identical with and without the s
   crew push); the phone's offline count fallback and its own New best band still follow the old rule until the finish-card work.
 - Approved and committed (2026-12-14). Not deployed.
 
+## Phase 5 — the Training Day Finish Card (2026-12-14, local, not committed)
+
+The audit (`docs/record/finish-card-audit/REPORT.md`), then Codex's mockup and Amir and Codex's decisions, then Codex's review. After Done only;
+the pre-Done finish card (rating, Still to log, Done) is unchanged.
+
+- **The card** (`paintFinishSummary()`, row 1 of the finished card; the old title, duration, message and earn line stay in the page, hidden): the
+  day's picture with the tick under it (UI-16), *Day N complete*, or *Session ended early* and *10 of 18 sets completed* with no tick; minutes, sets
+  and kg lifted (`finTilesHTML()`, the pre-Done screen's tiles: no zero tiles); the records (*A personal record* / *N personal records*, three rows
+  then *Show N more*; Estimated 1RM, Best set, Rep record, Less assistance, Retest beaten; Share on a lifetime record), then the cycle bests,
+  quieter; the level medal, *Level N*, the session's XP counting up, the bar, *N XP to level N+1*, *What you earned* folded; the achievements the
+  server confirmed (the band slot, nothing the phone guessed); Home's week count and bar; Amir's message with his signature (an early finish has
+  its own: *Every set counts…*); Share session (the screen's one black button). Under it: the save status, Recovery & next steps (closed: The
+  Last Word and the Library row, every line kept: nothing tells the app what Amir's closing message covers), the habit row (*Session completed ·
+  1 of 5 daily habits*, a tap opens Home), Your rating (closed). No WhatsApp row after Done (the pre-Done one and the Coach tab keep theirs).
+- **The server is the only source** of records and XP: `get_profile().records` (w, n, u, est, `was` { w, n, est }, assisted, cycle_best, xp,
+  retest) and `get_profile().session_xp` ({ day, plan_day, xp, parts }), matched by the session's date and plan day, read only from an answer
+  asked after the session reached the server. Until then: *Your XP and records are added when this session reaches Amir.* (offline: *Your session
+  is saved…*). The phone no longer subtracts career totals, draws no New best or Retest band of its own and no Counting band. `fillRecords()`
+  still keeps the phone's list (Personal Records page, the offline count, the coach's estimates).
+- **Server (local)**: stage163 returns the comparable earlier result as numbers (`prev_w`, `prev_n`, `prev_est`); stage164 stores `was` and
+  `assisted` on personal_best, syncs `cycle_best` facts (0 XP, no rulebook entry, no achievement, no crew push) from the same engine pass, and
+  adds `records` fields and `session_xp` to get_profile() (the paid facts worked out once per call).
+- **Farsi**: Codex's wording for the labels, counts, partial message, offline line and *What you earned* (`scripts/i18n/fa/99-finish-card.json`);
+  *Check-in* reads «بررسی آمادگی» in the XP list only (`assets/js/i18n.js` CTX `.fs-why`); *All N done this week* is Codex's sentence on Home too
+  (55-home-stage2.json). Every recovery line, kicker and article line is casual تو in Codex's approved wording (`recovery/last-word.toml`,
+  `recovery/matched-pair.toml`, built into 29-recovery.json; tonight-easy and tomorrow-week1 unchanged), and the save status's offline line too
+  (15-lines). The engine writes the habit row's · as «،» (approved).
+- **A cycle best and a record of the same exercise in one session cannot both appear**: stage163 emits a cycle_best row only where the session's
+  series has no lifetime record (`not g.anyrec`). The first screenshots' fixture had one; the fixture was wrong, not the engine.
+- **Checks**: rehearse_records_switch 76/76 (7 new: `was`, cycle bests at 0 XP and no push, session_xp equal to the session's own paid facts and
+  no fact twice; it now reads rulebook 17 from c493a2b2, RULES_REV), rehearse_record_engine 58/58; career 205/205 (the XP line, records and cycle
+  bests from the server, no Counting band), day-finish 179/179 (no WhatsApp row after Done), last-word (the fold, closed by default; tonight's
+  every line kept with Amir's message: 54 passed; its two article checks, What Actually Helps now published, fail on main as before),
+  farsi-words 14/14, highlight-reel sections 3 to 5 10/10 (no phone band; the suite still stops at the known #screen-plan .rd-card .sh-ic);
+  check_twins 73997, check_recovery, check_docs.
+
 ## Final status (2026-12-14)
 
 | Phase | State | Commit (branch `worktree-records-phase0`) |
@@ -205,7 +241,7 @@ recalculations, no writes in 85 tables, rewards identical with and without the s
 | 2A: the shadow engine (stage163 local) | done, approved | c493a2b2 |
 | 2B: a second engine on the phone | skipped on Amir's word: Supabase, the profile and the session save deliver the records | — |
 | 2C: the switch (rulebook v18, stage164 local) | done, approved, committed | this commit |
-| 5: the finish card and labels | next: the Training Day Finish Card audit | — |
+| 5: the finish card and labels | built locally (Phase 5 above), awaiting Amir and Codex's review | — |
 
 Nothing of this is live. The branch is not merged into main.
 

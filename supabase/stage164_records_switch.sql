@@ -19,6 +19,18 @@
 --  2. get_profile(): ONE key added, `records`: the live personal_best facts with day >= current_date - 14, each
 --     { day, plan_day, lift, exId, kinds, xp, retest } (xp as career_facts_paid() prices it), newest first. Nothing else changes.
 --
+--  3. The finish card (2026-12-14, Amir and Codex; the after-Done redesign), from the same single engine pass:
+--       · every personal_best value also carries `was` { w, n, est }: the earlier result it beat (a strength record's previous best estimate; a
+--         performance record's beaten set, the weight as help for an assisted lift, the reps alone for bodyweight) and `assisted`;
+--       · cycle_best facts (ref ex_key|d|plan_day|measure, day d, value { lift, w, n, u?, est, exId, plan_day, assisted? }): the engine's cycle bests
+--         (better than the cycle's own earlier results, where the exercise set no lifetime record that session). No [fact.cycle_best] in the
+--         rulebook, so career_facts_paid() prices them 0; no achievement reads them and crew_push_fact does not fire for the kind. Same cutoff rule;
+--       · get_profile(): `records` adds w, n, u, est, was, assisted and the session's cycle bests (cycle_best: true, xp 0); NEW `session_xp`, what each
+--         finished session of the last fortnight earned, the server's own number: { day, plan_day, xp, parts: [{ kind, xp }] } summed from the
+--         paid facts of that day and plan day, the day's own week_held, bounce_back and retest_beaten going to the day's last session (latest finish
+--         time, then the highest plan day), so nothing counts twice and no habit XP is in it. The phone never subtracts career totals again.
+--       The paid facts are worked out once per get_profile() call (v_paid) for both lists.
+--
 --  crew_push_fact is an AFTER INSERT trigger on career_facts: a record queues ONE push when its fact is first inserted. Hiding a session voids the
 --  fact; showing it again un-voids it by UPDATE (career_sync's upsert), which never fires the INSERT trigger: no second push.
 --
@@ -41,7 +53,7 @@ declare
   v_paused date; v_want jsonb := '[]'::jsonb; w record; c record; x record;
   v_ref text; v_closed boolean; v_run integer := 0; v_armed boolean := false; v_prev_broken boolean := false; v_prev_to date;
   v_done integer; v_planned integer; v_recs jsonb; v_raw text; v_first date; v_status text;
-  v_cut date; v_pb jsonb;   -- stage164: the day the record engine takes over the personal_best fact (null = never)
+  v_cut date; v_pb jsonb; v_cb jsonb;   -- stage164: the day the record engine takes over the personal_best fact (null = never)
 begin
   if v_rules is null or p_athlete is null then return; end if;
   perform pg_advisory_xact_lock(hashtext('career:' || p_athlete));
@@ -277,10 +289,12 @@ begin
     -- session, from the cutoff on; p_settled_before = the cutoff keeps every earlier fact exactly as it is (no update, no void) and the want holds none.
     -- Price: in a session the records that are not retests are ranked by the engine's session order then ex_key: 150, 125, 100, 75, 50, then 0.
     -- A retest record is 0 (the retest_beaten fact pays it).
-    with ev as materialized (
+    -- ONE engine pass feeds both lists (2026-12-14): the records (personal_best) and the cycle bests (cycle_best, 0 XP, the finish card's quieter rows).
+    with ev0 as materialized (
       select e.* from public.career_record_events(p_athlete) e
-       where e.lifetime and e.kind in ('strength', 'performance') and e.d >= v_cut
+       where e.d >= v_cut and e.kind in ('strength', 'performance', 'cycle_best')
     ),
+    ev as materialized (select e.* from ev0 e where e.lifetime and e.kind in ('strength', 'performance')),
     cnt as (
       select e.*,
              row_number() over (partition by e.d, e.plan_day, e.retest order by e.session_order, e.ex_key) as rn
@@ -295,13 +309,33 @@ begin
                         'kinds', (select jsonb_agg(k.kind order by k.kind desc) from ev k
                                    where k.d = pe.d and k.plan_day is not distinct from pe.plan_day and k.ex_key = pe.ex_key and k.measure = pe.measure),
                         'w', pe.set_w, 'n', pe.set_n, 'rpe', pe.set_rpe, 'est', pe.est, 'prev', pe.prev,
+                        -- the comparable earlier result as numbers, for the finish card (2026-12-14): the counted row's own (a strength row's previous best
+                        -- estimate) and, when the same set is also a performance record, that row's beaten point
+                        'was', nullif(jsonb_strip_nulls(jsonb_build_object(
+                                 'est', pe.prev_est,
+                                 'w', coalesce(pe.prev_w, (select k.prev_w from ev k where k.kind = 'performance' and k.d = pe.d and k.plan_day is not distinct from pe.plan_day
+                                                            and k.ex_key = pe.ex_key and k.measure = pe.measure limit 1)),
+                                 'n', coalesce(pe.prev_n, (select k.prev_n from ev k where k.kind = 'performance' and k.d = pe.d and k.plan_day is not distinct from pe.plan_day
+                                                            and k.ex_key = pe.ex_key and k.measure = pe.measure limit 1)))), '{}'::jsonb),
+                        'assisted', case when public.career_assisted(pe.ex_name) then true end,
                         'exId', pe.ex_id, 'plan_day', pe.plan_day,
                         'xp', case when pe.retest then 0 else coalesce((array[150, 125, 100, 75, 50])[pe.rn::int], 0) end)
                       || case when pe.measure = 'kg' then '{}'::jsonb else jsonb_build_object('u', pe.measure) end
-                      || case when pe.retest then jsonb_build_object('retest', true) else '{}'::jsonb end))), '[]'::jsonb)
-      into v_pb
+                      || case when pe.retest then jsonb_build_object('retest', true) else '{}'::jsonb end))), '[]'::jsonb),
+           -- a cycle best: better than this cycle's earlier results, not a lifetime record (the engine gives one only where the exercise set none). 0 XP
+           -- (no [fact.cycle_best] price), read by no achievement and no crew push; the finish card shows it quieter than a record.
+           (select coalesce(jsonb_agg(jsonb_build_object(
+                     'kind', 'cycle_best',
+                     'ref', cb.ex_key || '|' || cb.d::text || '|' || coalesce(cb.plan_day::text, '') || '|' || cb.measure,
+                     'day', cb.d,
+                     'value', jsonb_strip_nulls(jsonb_build_object('lift', coalesce(cb.ex_name, ''), 'w', cb.set_w, 'n', cb.set_n, 'est', cb.est,
+                                'exId', cb.ex_id, 'plan_day', cb.plan_day, 'assisted', case when public.career_assisted(cb.ex_name) then true end))
+                               || case when cb.measure = 'kg' then '{}'::jsonb else jsonb_build_object('u', cb.measure) end)), '[]'::jsonb)
+              from ev0 cb where cb.kind = 'cycle_best')
+      into v_pb, v_cb
       from cnt pe;
     perform public.career_sync(p_athlete, array['personal_best'], v_pb, 'server', null, v_cut);
+    perform public.career_sync(p_athlete, array['cycle_best'], v_cb, 'server', null, v_cut);
   end if;
   perform public.career_sync(p_athlete, array['retest_done'], v_want, 'training');
 end $function$;
@@ -315,7 +349,7 @@ AS $function$
 declare
   v_me text := public.current_athlete_id();
   v_id text := coalesce(nullif(btrim(coalesce(p_athlete_id, '')), ''), v_me);
-  v_rules jsonb; v_score jsonb; v_now integer := 0; v_best integer := 0; f record; v_xp date; v_rw jsonb; v_rp jsonb; v_out jsonb;
+  v_rules jsonb; v_score jsonb; v_now integer := 0; v_best integer := 0; f record; v_xp date; v_rw jsonb; v_rp jsonb; v_out jsonb; v_paid jsonb;
 begin
   if v_id is null then
     raise exception 'not signed in';
@@ -337,6 +371,8 @@ begin
   end;
   v_score := coalesce(public.career_scored(v_id), '{}'::jsonb);
   v_xp := public.career_switch_day(v_rules, 'xp');
+  -- the paid facts of the last fortnight, worked out once for records and session_xp (2026-12-14)
+  select coalesce(jsonb_agg(to_jsonb(pp)), '[]'::jsonb) into v_paid from public.career_facts_paid(v_id) pp where pp.day >= current_date - 14;
   -- weeks held in a row: only a broken week ends a run (a week between cycles, or one Amir paused, is no week at all)
   for f in select cf.kind from public.career_facts cf
             where cf.athlete_id = v_id and cf.void_at is null and cf.kind in ('week_held', 'week_broken')
@@ -374,14 +410,45 @@ begin
                             from unnest(array['session_finished', 'session_finished_early', 'full_log', 'checkin_done', 'week_held',
                                               'bounce_back', 'training_return', 'library_session', 'retest_done', 'day_on_target', 'perfect_day', 'move_week']) as k(key)
                            where public.career_num(v_rules #> array['fact', k.key, 'xp']) is not null), '{}'::jsonb)),
-    -- stage164: the personal records of the last fortnight (live facts), newest first: the phone matches a finished session by day and plan_day
-    'records', coalesce((select jsonb_agg(jsonb_build_object('day', cf.day, 'plan_day', cf.value -> 'plan_day', 'lift', cf.value ->> 'lift',
+    -- stage164: the personal records of the last fortnight (live facts), newest first: the phone matches a finished session by day and plan_day.
+    -- 2026-12-14 (the finish card): each with the set (w, n, u), its estimate, the earlier result it beat (was: w, n, est) and assisted; and the
+    -- session's cycle bests in the same list (cycle_best: true, xp 0). Read from v_paid, the paid facts worked out once below.
+    'records', coalesce((select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('day', cf.day, 'plan_day', cf.value -> 'plan_day', 'lift', cf.value ->> 'lift',
                                                              'exId', cf.value -> 'exId', 'kinds', coalesce(cf.value -> 'kinds', '[]'::jsonb),
-                                                             'xp', pp.xp, 'retest', coalesce(cf.value -> 'retest' = 'true'::jsonb, false))
-                                         order by cf.day desc, public.career_num(cf.value -> 'plan_day') desc nulls last, cf.ref)
+                                                             'w', cf.value -> 'w', 'n', cf.value -> 'n', 'u', cf.value -> 'u', 'est', cf.value -> 'est',
+                                                             'was', cf.value -> 'was', 'assisted', cf.value -> 'assisted',
+                                                             'cycle_best', case when cf.kind = 'cycle_best' then true end,
+                                                             'xp', coalesce(pp.xp, 0), 'retest', coalesce(cf.value -> 'retest' = 'true'::jsonb, false)))
+                                         order by cf.day desc, public.career_num(cf.value -> 'plan_day') desc nulls last, (cf.kind = 'cycle_best'), cf.ref)
                            from public.career_facts cf
-                           join public.career_facts_paid(v_id) pp on pp.kind = cf.kind and pp.ref = cf.ref
-                          where cf.athlete_id = v_id and cf.kind = 'personal_best' and cf.void_at is null and cf.day >= current_date - 14), '[]'::jsonb),
+                           left join jsonb_to_recordset(v_paid) as pp(kind text, ref text, day date, xp numeric) on pp.kind = cf.kind and pp.ref = cf.ref
+                          where cf.athlete_id = v_id and cf.kind in ('personal_best', 'cycle_best') and cf.void_at is null and cf.day >= current_date - 14), '[]'::jsonb),
+    -- 2026-12-14 (the finish card): what each finished session of the last fortnight earned, the server's own number, never a difference of career
+    -- totals. A session is its session_finished(_early) fact (day, plan_day); its parts are the paid facts of that day and plan day (the session, the
+    -- full log, the check-in, its records), and the day's own facts (a week held, a bounce back, a retest beaten) go to the day's last session
+    -- (the latest finish time, then the highest plan day), so nothing is counted twice.
+    'session_xp', coalesce((
+      with pf as (select pp.kind, pp.ref, pp.day, pp.xp, cf.value from jsonb_to_recordset(v_paid) as pp(kind text, ref text, day date, xp numeric)
+                    join public.career_facts cf on cf.athlete_id = v_id and cf.kind = pp.kind and cf.ref = pp.ref and cf.void_at is null
+                   where pp.day >= current_date - 14),
+      ss as (select distinct on (sf.day, public.career_num(sf.value -> 'plan_day')) sf.day, public.career_num(sf.value -> 'plan_day') as pd, sf.value ->> 'fin' as fin
+               from public.career_facts sf
+              where sf.athlete_id = v_id and sf.void_at is null and sf.kind in ('session_finished', 'session_finished_early') and sf.day >= current_date - 14
+              order by sf.day, public.career_num(sf.value -> 'plan_day'), sf.updated_at desc),
+      lastof as (select distinct on (ss.day) ss.day, ss.pd from ss order by ss.day, ss.fin desc nulls last, ss.pd desc),
+      parts as (
+        select ss.day, ss.pd, pf.kind, sum(pf.xp) as xp
+          from ss join pf on pf.day = ss.day
+         where pf.xp > 0
+           and (public.career_num(pf.value -> 'plan_day') = ss.pd
+                or (pf.kind in ('week_held', 'bounce_back', 'retest_beaten') and exists (select 1 from lastof l where l.day = ss.day and l.pd = ss.pd)))
+         group by ss.day, ss.pd, pf.kind)
+      select jsonb_agg(jsonb_build_object('day', ss.day, 'plan_day', ss.pd,
+                                          'xp', coalesce((select sum(p.xp) from parts p where p.day = ss.day and p.pd = ss.pd), 0),
+                                          'parts', coalesce((select jsonb_agg(jsonb_build_object('kind', p.kind, 'xp', p.xp) order by p.xp desc, p.kind)
+                                                               from parts p where p.day = ss.day and p.pd = ss.pd), '[]'::jsonb))
+                       order by ss.day desc, ss.pd desc)
+        from ss), '[]'::jsonb),
     'badges', '[]'::jsonb, 'achievements', '[]'::jsonb, 'missions', '[]'::jsonb, 'quest', null, 'moments', '[]'::jsonb
   );
   v_rp := public.career_rewards_profile(v_id, v_rw);

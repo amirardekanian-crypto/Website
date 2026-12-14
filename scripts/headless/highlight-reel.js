@@ -251,32 +251,21 @@ const liveReady = p => p.waitForFunction(() => {
     await ctx.close();
   }
 
-  // ── 3. The finish card: a New best band after Done, and it stays (quietly) after a reload ──
+  // ── 3 and 4. The finished card draws no record band of the phone's own (the finish card redesign, 2026-12-14): its records, a retest beaten
+  // included, are the server's (get_profile().records, scripts/headless/career.js). Done still files the phone's list and keeps its New best and
+  // Retest specs on this phone only, never synced (the Personal Records page reads the list).
   {
     const sets = w => [1, 2, 3, 4].map(() => ({ w: String(w), n: '', r: '8', d: true }));
     const { ctx, p } = await open(browser, { prog: prog(-4), hist: hist(-4), seed: { _setlog_Barbell_Back_Squat: sets(80), _srpe_1: '7' } });
     await p.evaluate(() => { openDayView('1'); finishDay('1'); });
     await p.waitForTimeout(400);
-    const b = await p.evaluate(() => { const el = document.querySelector('#hlwin-1 .hl-band'); return el ? { txt: el.innerText.replace(/\s+/g, ' ').trim(), isNew: el.classList.contains('is-new'),
-      inGreen: getComputedStyle(el.parentElement).gridRowStart, clear: el.parentElement.getBoundingClientRect().top >= document.querySelector('#complete-1 .complete-by').getBoundingClientRect().bottom - 0.5, label: el.getAttribute('aria-label'), raw: localStorage.getItem('rel01_athlete_hlwin_d1'), snap: Object.keys(_snapshot()).some(k => /hlwin/.test(k)) } : null; });
-    t.check('Done with a new best: the finished card says New best, the lift and the set as lifted (80 kg × 6), and Share', !!b && /^New best Barbell Back Squat 80 kg × 6$/i.test(b.txt) && /Share it$/.test(b.label || '')   /* Share is in the band's label since the bands lost their capitals */, JSON.stringify(b));
-    t.check('…in its own row under the XP and the signature (grid row 6, never on top of them: 2026-12-14), with its burst the first time, and a name a screen reader says', !!b && b.inGreen === '6' && b.clear && b.isNew && b.label === 'New best: Barbell Back Squat, 80 kg × 6. Share it', JSON.stringify(b));
-    t.check('…kept on this phone only (never in the synced snapshot)', !!b && !!b.raw && !b.snap, JSON.stringify(b && [b.raw && b.raw.slice(0, 60), b.snap]));
-    await p.click('#hlwin-1 .hl-band'); await ready(p);
-    const s = await sheet(p);
-    t.check('its Share opens "Share your best": the set as lifted and the gain at the same reps', s.title === 'Share your best' && /New best on the Barbell Back Squat: 80 kg × 6\./.test(s.alt), s.alt);
-    await shot(p, 'finish-band-sheet');
-    await p.evaluate(() => closeHistorySheet());
-    await p.reload({ waitUntil: 'domcontentloaded' });
-    await p.waitForFunction(() => document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 });
-    await p.waitForTimeout(400);
-    const b2 = await p.evaluate(() => { openDayView('1'); const el = document.querySelector('#hlwin-1 .hl-band'); return el ? { isNew: el.classList.contains('is-new'), txt: el.innerText.replace(/\s+/g, ' ').trim() } : null; });
-    t.check('a reload of the finished day shows the same band, quietly (no burst again)', !!b2 && !b2.isNew && /80 kg × 6/i.test(b2.txt), JSON.stringify(b2));
-    t.check('no page errors (finish band)', p.errs.length === 0, p.errs.join(' | '));
+    const b = await p.evaluate(() => ({ bands: document.querySelectorAll('#hlwin-1 .hl-band').length, raw: localStorage.getItem('rel01_athlete_hlwin_d1'),
+      snap: Object.keys(_snapshot()).some(k => /hlwin/.test(k)), recs: document.querySelectorAll('#fsum-1 .fs-rec').length }));
+    t.check('Done with a new best on the phone: no band and no record row of the phone\'s own on the finished card', b.bands === 0 && b.recs === 0, JSON.stringify(b));
+    t.check('…its New best spec is kept on this phone only (never in the synced snapshot)', !!b.raw && /"kind":"best"/.test(b.raw) && !b.snap, JSON.stringify([b.raw && b.raw.slice(0, 60), b.snap]));
+    t.check('no page errors (finish)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
-
-  // ── 4. A retest beaten: the squat flagged for a 5RM, the closing week, a test 50 days ago at 70 × 5 ──
   {
     const P = prog(-3, 1, x => { x.workouts.days[0].blocks[1].exercises.find(e => e.name === 'Barbell Back Squat').test = '5RM'; });
     const seed = { _setlog_Barbell_Back_Squat: [1, 2, 3, 4].map(() => ({ w: '80', n: '5', r: '9', d: true })), _srpe_1: '8',
@@ -284,11 +273,8 @@ const liveReady = p => p.waitForFunction(() => {
     const { ctx, p } = await open(browser, { prog: P, hist: [], seed });
     await p.evaluate(() => { openDayView('1'); finishDay('1'); });
     await p.waitForTimeout(400);
-    const b = await p.evaluate(() => [...document.querySelectorAll('#hlwin-1 .hl-band')].map(el => el.innerText.replace(/\s+/g, ' ').trim()));
-    t.check('a test-flagged lift in the closing week that beat its last test: one band, Retest beaten, 70 → 80 kg (not also a New best)', b.length === 1 && /^Retest beaten Barbell Back Squat 70 → 80 kg$/i.test(b[0]), JSON.stringify(b));
-    await p.click('#hlwin-1 .hl-band'); await ready(p);
-    const s = await sheet(p);
-    t.check('its sheet: "Share your retest", both numbers in the caption', s.title === 'Share your retest' && /Barbell Back Squat retest, beaten: 70 kg → 80 kg\./.test(s.alt), s.alt);
+    const b = await p.evaluate(() => ({ bands: document.querySelectorAll('#hlwin-1 .hl-band').length, raw: localStorage.getItem('rel01_athlete_hlwin_d1') || '' }));
+    t.check('a retest beaten on the phone: kept as its Retest spec, no band of the phone\'s own', b.bands === 0 && /"kind":"retest"/.test(b.raw), JSON.stringify(b));
     t.check('no page errors (retest)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }

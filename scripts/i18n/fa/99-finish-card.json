@@ -1,0 +1,102 @@
+{
+  "area": "2026-12-14: the Training Day Finish Card redesign (Amir and Codex), the finished card after Done (paintFinishSummary()). Codex's approved wording (2026-12-14, after the screenshots) for the labels, the counts, the partial message, the offline line and What you earned; the rest are Claude's drafts for Codex's review. An arrow between two numbers points left in Farsi («۷۵ ← ۸۰»): a right-to-left line reads from the old number to the new one. Check-in reads «بررسی آمادگی» in the XP list only (assets/js/i18n.js CTX .fs-why).",
+  "exact": {
+    "Session ended early": "جلسه رو زودتر تموم کردی",
+    "Share session": "اشتراک‌گذاری جلسه",
+    "A personal record": "یه رکورد شخصی",
+    "Estimated 1RM": "تخمین حداکثر وزنه برای یک تکرار",
+    "Best set": "بهترین ست",
+    "Rep record": "رکورد تعداد تکرار",
+    "Less assistance": "کمک کمتر",
+    "Cycle best": "بهترین نتیجهٔ این دوره",
+    "A cycle best": "بهترین نتیجهٔ این دوره",
+    "Show 1 more": "نمایش یک مورد دیگه",
+    "What you earned": "جزئیات امتیاز این جلسه",
+    "Recovery & next steps": "ریکاوری و قدم بعدی",
+    "Every set counts. If something didn’t feel right today, let me know so we can adjust your next session.": "هر ستی که انجام دادی ارزش داره. اگه امروز چیزی اذیتت کرد، بهم بگو تا تمرین بعدیت رو با هم تنظیم کنیم.",
+    "Your session is saved. Your XP and records update once you’re back online.": "تمرینت ذخیره شده. وقتی به اینترنت وصل بشی، امتیاز و رکوردهات هم به‌روز می‌شن.",
+    "Your XP and records are added when this session reaches Amir.": "امتیاز و رکوردهات وقتی این جلسه به دست امیر برسه اضافه می‌شن."
+  },
+  "patterns": [
+    [
+      "Day (\\d+) complete",
+      "روز {n1} تموم شد"
+    ],
+    [
+      "(\\d+) of (\\d+) sets completed",
+      "{n1} ست از {n2} ست رو انجام دادی"
+    ],
+    [
+      "(\\d+) cycle bests",
+      "بهترین نتایج این دوره ({n1})"
+    ],
+    [
+      "Show (\\d+) more",
+      "نمایش {n1} مورد دیگه"
+    ],
+    [
+      "Session completed · (\\d+) of (\\d+) daily habits",
+      "تمرین ثبت شد، {n1} تا از {n2} عادت امروز رو انجام دادی"
+    ],
+    [
+      "([\\d.]+) → ([\\d.]+) kg",
+      "{n1} ← {n2} کیلو"
+    ],
+    [
+      "([\\d.]+) → ([\\d.]+) lb",
+      "{n1} ← {n2} پوند"
+    ],
+    [
+      "([\\d.]+) → ([\\d.]+) kg × (\\d+)",
+      "{n1} ← {n2} کیلو × {n3}"
+    ],
+    [
+      "([\\d.]+) → ([\\d.]+) lb × (\\d+)",
+      "{n1} ← {n2} پوند × {n3}"
+    ],
+    [
+      "([\\d.]+) → ([\\d.]+) plates? × (\\d+)",
+      "{n1} ← {n2} پلیت × {n3}"
+    ],
+    [
+      "([\\d.]+) kg × (\\d+) → (\\d+)",
+      "{n1} کیلو، {n2} ← {n3} تکرار"
+    ],
+    [
+      "([\\d.]+) lb × (\\d+) → (\\d+)",
+      "{n1} پوند، {n2} ← {n3} تکرار"
+    ],
+    [
+      "([\\d.]+) kg × (\\d+) → ([\\d.]+) kg × (\\d+)",
+      "{n1} کیلو × {n2} ← {n3} کیلو × {n4}"
+    ],
+    [
+      "([\\d.]+) lb × (\\d+) → ([\\d.]+) lb × (\\d+)",
+      "{n1} پوند × {n2} ← {n3} پوند × {n4}"
+    ],
+    [
+      "(\\d+) → (\\d+) reps?",
+      "{n1} ← {n2} تکرار"
+    ],
+    [
+      "([\\d.]+) kg help × (\\d+) → ([\\d.]+) kg help × (\\d+)",
+      "کمک {n1} کیلو × {n2} ← کمک {n3} کیلو × {n4}"
+    ],
+    [
+      "([\\d.]+) lb help × (\\d+) → ([\\d.]+) lb help × (\\d+)",
+      "کمک {n1} پوند × {n2} ← کمک {n3} پوند × {n4}"
+    ],
+    [
+      "([\\d.]+) kg less help",
+      "{n1} کیلو کمک کمتر"
+    ],
+    [
+      "([\\d.]+) lb less help",
+      "{n1} پوند کمک کمتر"
+    ],
+    [
+      "\\+(\\d+) reps?",
+      "+{n1} تکرار"
+    ]
+  ]
+}

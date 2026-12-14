@@ -97,9 +97,11 @@ async function mk() {
   const rules = JSON.parse(read(path.join(ROOT, 'supabase', 'xp_rules_snapshot.json'))).rules;
   await db.query(`insert into public.xp_rules (id, rules) values (1, $1::jsonb)`, [j({ ...rules, questRuns: [] })]);
   await db.query(`insert into public.seasons (name, starts_on) values ('Pre-Season', current_date - 1400)`);
-  // version 17 as committed (git HEAD), inserted as the rehearse_d20.mjs does
-  const P = JSON.parse(seedFrom(filesAt('HEAD'), ['--json']));
-  if (P.version !== 17) throw new Error('git HEAD holds rulebook version ' + P.version + ', not 17: this rehearsal starts from the committed one');
+  // version 17 as committed before Phase 2C (c493a2b2; RULES_REV picks another commit), inserted as the rehearse_d20.mjs does. It read git HEAD
+  // until 2C itself was committed (2026-12-14), and HEAD has held version 18 since.
+  const REV = process.env.RULES_REV || 'c493a2b2';
+  const P = JSON.parse(seedFrom(filesAt(REV), ['--json']));
+  if (P.version !== 17) throw new Error(REV + ' holds rulebook version ' + P.version + ', not 17: this rehearsal starts from version 17');
   await q(db, `insert into public.career_rules (version, rules, source, loaded_at) values ($1, $2::jsonb, 'rehearsal', now())`, [P.version, j(P.rules)]);
   await q(db, `insert into public.career_catalogue (kind, id, body, version, loaded_at) select x.kind, x.id, x.body, $2, now() from jsonb_to_recordset($1::jsonb) as x(kind text, id text, body jsonb)`, [j(P.catalogue), P.version]);
   for (const f of ['stage161_keep_log_ids.sql', 'stage162_keep_record_ids.sql', 'stage163_record_engine.sql']) await runSql(db, read(path.join(ROOT, 'supabase', f)), f);
@@ -326,6 +328,38 @@ async function paying() {
   for (const id of A) { const x = await profile(db, id); ok(x.ready === true && Array.isArray(x.records), `get_profile('${id}') works (${x.records.length} records)`); }
   await asAthlete(db, 'zz_b'); const own = (await one(db, `select public.get_profile() as p`)).p;
   ok(own.records.length === 6, 'and the athlete reads their own, as themselves');
+
+  // ---- f2. the finish card's fields (2026-12-14): the set, the result it beat, cycle bests, what each session earned
+  say('\n  f2. the finish card: records with the earlier result, cycle bests, session_xp');
+  const sq = rs.find(r => r.lift === 'Back Squat');
+  ok(sq && sq.w === 110 && sq.n === 5 && sq.was && sq.was.w === 105 && sq.was.n === 5 && Number(sq.was.est) > 0 && Number(sq.est) > Number(sq.was.est),
+     `a record carries its set and the result it beat: 105 x 5 -> 110 x 5, the estimate ${sq && sq.was && sq.was.est} -> ${sq && sq.est}`, j(sq));
+  await crewYes(db, 'zz_cb');
+  await program(db, 'zz_cb', [[90, 31], [30, 2]], PLAN3);
+  await save(db, 'zz_cb', 1, 35, [SQ([[120, 5, 8]])]);                     // cycle 1, after the cutoff: the lifetime best
+  await save(db, 'zz_cb', 1, 20, [SQ([[100, 5, 8]])]);                     // cycle 2 starts lighter
+  const cbPush0 = await pushN(db, 'zz_cb');
+  await save(db, 'zz_cb', 1, 10, [SQ([[105, 5, 8]])]);                     // better than cycle 2's own 100, not the lifetime 120: a cycle best
+  const pcb = await profile(db, 'zz_cb');
+  const cbr = pcb.records.filter(r => r.day === ago(10));
+  ok(cbr.length === 1 && cbr[0].cycle_best === true && cbr[0].xp === 0 && cbr[0].w === 105 && cbr[0].n === 5, `a cycle best: listed with cycle_best true, xp 0, its set (${j(cbr)})`);
+  const cbPaid = await q(db, `select xp::float from public.career_facts_paid('zz_cb') where kind = 'cycle_best'`);
+  ok(cbPaid.length === 1 && cbPaid[0].xp === 0, `its fact is priced 0 by the rulebook (${j(cbPaid)})`);
+  ok(Number(await kindXp(db, 'zz_cb', 'personal_best')) === 0 || (await livePb(db, 'zz_cb')).every(r => r.day !== ago(10)), 'and no personal_best for that session');
+  const cbPush1 = await pushN(db, 'zz_cb');
+  ok(cbPush1 === cbPush0 || Number(await val(db, `select count(*)::int from public.crew_push_q where athlete_id = 'zz_cb' and kind = 'best'`)) === 0,
+     `a cycle best queues no crew push of its own (${cbPush0} -> ${cbPush1} rows; none of kind best)`);
+  const sx = p.session_xp, s5 = (sx || []).find(x => x.day === ago(5) && Number(x.plan_day) === 3);
+  const paid5 = await q(db, `select p.kind, p.xp::float as xp from public.career_facts_paid('zz_b') p join public.career_facts f on f.athlete_id = 'zz_b' and f.kind = p.kind and f.ref = p.ref and f.void_at is null
+                              where p.day = $1::date and p.xp > 0 and (public.career_num(f.value -> 'plan_day') = 3 or p.kind in ('week_held', 'bounce_back', 'retest_beaten'))`, [ago(5)]);
+  const want5 = paid5.reduce((a, r) => a + r.xp, 0);
+  ok(s5 && s5.xp === want5 && s5.parts.reduce((a, x) => a + Number(x.xp), 0) === s5.xp && s5.parts.some(x => x.kind === 'personal_best' && Number(x.xp) === 500),
+     `session_xp: the session of 5 days ago earned ${s5 && s5.xp}, the sum of its own paid facts (${want5}), with its records' 500 as one part`, j(s5));
+  const allSx = (sx || []).reduce((a, x) => a + Number(x.xp), 0);
+  const allPaid = Number(await val(db, `select coalesce(sum(p.xp), 0)::float from public.career_facts_paid('zz_b') p join public.career_facts f on f.athlete_id = 'zz_b' and f.kind = p.kind and f.ref = p.ref and f.void_at is null
+                                         where p.day >= current_date - 14 and p.xp > 0 and (f.value ? 'plan_day' or p.kind in ('week_held', 'bounce_back', 'retest_beaten'))`));
+  ok(allSx <= allPaid && (sx || []).every(x => x.parts.every(pt => pt.kind !== 'habit_done' && pt.kind !== 'day_on_target')),
+     `session_xp never counts a fact twice or a habit's XP (${allSx} of the ${allPaid} session-tied XP of the fortnight)`);
 
   // ---- g. crew push
   say('\n  g. crew pushes (crew_push_fact is an AFTER INSERT trigger on career_facts)');
