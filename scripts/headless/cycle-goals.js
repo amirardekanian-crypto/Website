@@ -108,6 +108,12 @@ const read = p => p.evaluate(() => {
       t.check('d. a tag two cards carry: no note row, no blank', (await read(p))[0].note === null && (await p.$$('#yp-now .yp-gn')).length === 0);
       await ctx.close(); }
 
+    // b2. a lift logged only under its name (no exercise id): Amir's review line, not "Not logged yet"
+    { const { ctx, p } = await open(browser, { startAgo: 2, hist: [row(2, '1', [sq(set(60, 6, 7)), { ex: 'Incline Dumbbell Press', sets: [set(20, 8, 8)] }])] }); await toPlan(p);
+      const g = await read(p);
+      t.check('b2. a name-only entry: the press says "Amir will review this one"; the squat its start', g[1].lifts[1][0] === 'Amir will review this one' && g[1].lifts[0][0] === '60 kg', g[1]);
+      await ctx.close(); }
+
     // e. Farsi and the screenshots
     const en = await (async () => { const { ctx, p } = await open(browser, {}); await toPlan(p); const g = await read(p); await ctx.close(); return g; })();
     for (const [w, dark, fa] of [[320, false, false], [320, true, false], [320, false, true], [390, true, true]]) {

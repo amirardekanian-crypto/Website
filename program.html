@@ -12821,7 +12821,8 @@ function ypGoalHTML(c, i, k, words, hit) {
     side = moved ? '' : 'Starting weights';
     body = `<div class="yp-lifts">${e.lifts.map(x => {
       const nm = `<span class="yp-ln" translate="no">${esc(ypExName(x.exId))}</span>`;
-      if (!x.base) return `<div class="yp-lr">${nm}<span class="yp-lv is-none">Not logged yet</span></div>`;
+      // Sets under the name with no exercise id can't be counted here (never matched by name): Amir looks at them, so it is not "not logged".
+      if (!x.base) return `<div class="yp-lr">${nm}<span class="yp-lv is-none">${x.unlinked ? 'Amir will review this one' : 'Not logged yet'}</span></div>`;
       const val = x.best ? `${ypNum(x.base.w)} → ${ypW(x.best)}` : ypW(x.base);
       const gain = x.status === 'up' ? `<span class="yp-lg">+${ypW({ w: x.gain, u: x.best.u })}</span>` : '';
       return `<div class="yp-lr">${nm}<span class="yp-lv">${esc(val)}</span>${gain}</div>`;

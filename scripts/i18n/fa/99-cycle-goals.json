@@ -1,17 +1,17 @@
 {
-  "area": "2026-12-14: cycle goals with evidence in Progress → Your plan (docs/progress-goals-brief.md; ypGoalHTML()). Casual تو, written, not translated (COM-18). Codex approved these on 2026-12-14 (its wording, verbatim). Exercise names stay English.",
+  "area": "2026-12-14: cycle goals with evidence in Progress → Your plan (docs/progress-goals-brief.md; ypGoalHTML()). Casual تو, written, not translated (COM-18). Codex approved on 2026-12-14; Amir set three on the same day: «شدت» for effort (the app's word), «این هفته N روز از M روز», «امیر خودش این مورد رو بررسی می‌کنه». Exercise names stay English.",
   "exact": {
     "See sets": "ست‌ها رو ببین",
     "Starting weights": "وزنه‌های اولیه",
     "Confirmed by Amir": "امیر تأییدش کرده",
     "Not logged yet": "هنوز ثبت نشده",
     "To come": "هفته‌ای که هنوز نرسیده",
-    "Amir will review this one": "اینو امیر خودش بررسی می‌کنه"
+    "Amir will review this one": "امیر خودش این مورد رو بررسی می‌کنه"
   },
   "patterns": [
     [
       "(\\d+) of (\\d+) days this week",
-      "این هفته {n1} از {n2} روز"
+      "این هفته {n1} روز از {n2} روز"
     ],
     [
       "(\\d+) of (\\d+) so far",
@@ -19,7 +19,7 @@
     ],
     [
       "effort (\\d+(?:\\.\\d+)?)",
-      "سختی {n1}"
+      "شدت {n1}"
     ]
   ]
 }
