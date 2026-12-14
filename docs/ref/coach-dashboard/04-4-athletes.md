@@ -69,6 +69,19 @@ login for a new password. (The secret-link tools are gone: the links were retire
   newest backup and deletes it on the same 12-week rule as the others. The summary after a backup is a notice (round 3, 2026-10-12): the
   rows per table sit folded under it, and an incomplete one is a notice in the clay tone that opens with the warning and names what could
   not be read. Fix what it lists, back up again, and delete the file.
+  **Large rows in small pages** (2026-12-14): `program_versions` (every saved programme, about 78 kB a row) passed the signed-in role's
+  statement timeout in one 1000-row page once it held 688 rows, and every backup came back INCOMPLETE. `BACKUP_PAGE` names the tables read
+  in smaller pages (`program_versions: 20`), through `selectAll()`'s optional page size; every other table, and every other caller, keeps
+  the server's 1000. A backup that throws part way saves no file, says *The backup did not finish*, gives the button back and counts as an
+  incomplete try: only a complete file ever sets the last-complete-backup mark. `scripts/headless/coach/run.js` → `backup-large-pages`
+  (688 made-up versions; the stub times out any page of them over 50 rows).
+  **Only a saved file counts** (2026-12-14, Codex's review: a browser once blocked the download with no error, and the dashboard still said
+  *Backup downloaded* and set the weekly reminder). After the read, `saveBackupFile()` saves it: where the browser has the save picker
+  (`showSaveFilePicker`), the file is written through it and read back, and counts only when its size is the backup's; after a long read the
+  click is no longer fresh, so the buttons read *⤓ Save the backup file* and the next click opens the picker (the backup is kept in memory,
+  not read again). Elsewhere it downloads as before and asks, in a short confirm, whether the file is in Downloads. A cancelled, short,
+  blocked or unconfirmed save says *The backup was not saved* and never sets `coach_last_backup`; the summary reads *Backup saved*.
+  `backup-save-confirmed`.
 
 ---
 

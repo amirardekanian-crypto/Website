@@ -14,7 +14,7 @@
 //
 // Knobs (window.__STUB, also settable before load via window.__HARNESS_SEED.stub):
 //   maxRows      PostgREST max-rows cap (default 1000)
-//   fail         [{ kind:'from'|'rpc'|'fn', name, op?, message, code?, times? }]  one-shot or N-shot errors. `code` is the database
+//   fail         [{ kind:'from'|'rpc'|'fn', name, op?, message, code?, times?, maxRange? }]  one-shot or N-shot errors (maxRange: only a page asking for more rows). `code` is the database
 //                error code (default P0001 for an rpc, XX000 for a table); code:'' is what supabase-js returns when the answer never
 //                arrived (a dropped connection), where the write may or may not have gone in
 //   rlsDeny      { table: ['update','delete','insert'] } -> zero rows touched, NO error (PostgREST behaviour)
@@ -91,9 +91,12 @@
   function nowIso() { return new Date().toISOString(); }
   function utcDate() { return new Date().toISOString().slice(0, 10); }   // Postgres CURRENT_DATE on a UTC server
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  function takeFail(kind, name, op) {
+  // maxRange: the rule fires only for a read that asks for MORE rows than that (a page too big for the statement timeout, as program_versions
+  // was live with 1000-row pages, 2026-12-14); a smaller page passes.
+  function takeFail(kind, name, op, rng) {
     for (var i = 0; i < ST.fail.length; i++) {
       var f = ST.fail[i];
+      if (f.maxRange != null && !(rng && (rng[1] - rng[0] + 1) > f.maxRange)) continue;
       if (f.kind === kind && f.name === name && (!f.op || f.op === op)) {
         if (f.times != null) { f.times--; if (f.times <= 0) ST.fail.splice(i, 1); }
         return f;
@@ -236,7 +239,7 @@
       mods: { cols: this.cols, order: this.ord.slice(), range: this.rng, limit: this.lim, mode: this.mode, returning: this.returning, count: this.countOpt } });
     if (ST.delay[table]) await sleep(ST.delay[table]);
     await sleep(0);
-    var f = takeFail('from', table, op);
+    var f = takeFail('from', table, op, this.rng);
     if (f) { call.result = { error: f.message }; return { data: null, error: { message: f.message, code: f.code != null ? f.code : 'XX000' }, status: f.status || 400, count: null }; }
     // A table the server does not have (PostgREST's schema-cache answer): stage75's five while that stage is missing, or any in ST.missingTables.
     if ((noStage75() && COURT_TABLES.indexOf(table) >= 0) || (noStage96() && table === 'athlete_profile') || (noStage97() && table === 'referral_credits') || (ST.missingTables || []).indexOf(table) >= 0) {

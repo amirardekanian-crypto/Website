@@ -869,7 +869,8 @@
 // v475: app files changed (2026-12-14): A full-screen achievement counts as seen only when the athlete taps Share, Not now or ✕ (Amir, 2026-12-14: "Yes, change that", after ON TARGET II was told on the server and he never saw it).
 // v476: app files changed (2026-12-14): The finished card's record bands get their own row and the app's colours (Amir and Codex, 2026-12-14, from the Training Day Finish Card audit: fix only the layout defect).
 // v477: app files changed (2026-12-14): The records release: the Training Day Finish Card and the record engine's app side (Amir and Codex, 2026-12-14; records Phases 0, 1A, 2A, 2C and 5, merged in 69d84ed4).
-const CACHE = 'aap-v477';
+// v478: app files changed (2026-12-14): The coach dashboard's Back up now makes a complete backup again, and counts only one that is saved (Amir and Codex, 2026-12-14).
+const CACHE = 'aap-v478';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

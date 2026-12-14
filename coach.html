@@ -2245,20 +2245,23 @@ function keysOf(table) {
     .includes(table) ? ['athlete_id'] : ['id']);
 }
 // `apply` narrows the read ((q) => q.eq('athlete_id', id)); the paging and the key order stay the same.
-async function selectAll(table, cols, orderCols, apply) {
+// `size` is the rows asked for per page (default 1000, the server's own page): a table whose rows are large is read in smaller pages, so
+// one request never carries enough data to pass the signed-in role's statement timeout (the backup's program_versions, 2026-12-14).
+async function selectAll(table, cols, orderCols, apply, size) {
   const order = orderCols || keysOf(table);
-  let from = 0, rows = [], total = null, cap = 1000;
+  const page = Number.isInteger(size) && size > 0 && size < 1000 ? size : 1000;
+  let from = 0, rows = [], total = null, cap = page;
   for (;;) {
     let q = sb.from(table).select(cols || '*', from === 0 ? { count: 'exact' } : undefined);
     if (apply) q = apply(q);
     order.forEach(c => { q = q.order(c, { ascending: true }); });
-    const { data, error, count } = await q.range(from, from + 999);
+    const { data, error, count } = await q.range(from, from + page - 1);
     if (error) return { data: null, error };
     const got = data || [];
     if (from === 0) {
       if (typeof count === 'number') total = count;
-      // A server set to fewer than 1000 rows a page answers short without saying so: learn its page.
-      if (total != null && got.length && got.length < 1000 && total > got.length) cap = got.length;
+      // A server set to fewer rows a page than we asked for answers short without saying so: learn its page.
+      if (total != null && got.length && got.length < page && total > got.length) cap = got.length;
     }
     rows = rows.concat(got);
     from += got.length;
@@ -3096,6 +3099,10 @@ const BACKUP_TABLES = [
 ];
 
 const PASSWORD_TABLES = ['athlete_identities', 'tps_accounts', 'assess_accounts'];
+// Tables whose rows are large are read in small pages (selectAll()'s size). program_versions keeps every saved programme, about 78 kB a row:
+// one 1000-row page of it passed the statement timeout once it held 688 rows (48 MB), and every backup came back INCOMPLETE (2026-12-14).
+// 20 rows a page read all 688 that day. A table not listed here keeps the server's own page of 1000.
+const BACKUP_PAGE = { program_versions: 20 };
 // Only a COMPLETE backup counts as the weekly one. An incomplete one (a table could not be read, or came back short) is saved
 // under another name and is not a restore point, so it must not silence the weekly reminder either (audit TOOLS-3, pile B2).
 const LAST_BACKUP_KEY = 'coach_last_backup';
@@ -3105,9 +3112,22 @@ function lastBackupAt() { try { return localStorage.getItem(LAST_BACKUP_KEY) || 
 function lastBadBackupAt() {
   try { const bad = localStorage.getItem(LAST_BAD_BACKUP_KEY) || '', ok = lastBackupAt(); return bad && (!ok || bad > ok) ? bad : ''; } catch (e) { return ''; }
 }
+// A backup that throws part way (a dropped connection, the browser out of memory) never counts as the weekly one: the try is remembered as
+// not complete, the button comes back, and the notice says nothing was saved as a restore point. Only a complete file sets coach_last_backup.
 async function downloadBackup(btn) {
   if (DEMO) { toast('Demo mode — nothing to back up'); return; }
+  if (_pendingBackup) { await saveBackupFile(); return; }   // read already, waiting to be saved: this click saves it
   const label = btn && btn.textContent;
+  try { await takeBackupFile(btn, label); }
+  catch (e) {
+    console.error('[backup] failed:', e);
+    if (btn) { btn.disabled = false; btn.textContent = label; }
+    try { localStorage.setItem(LAST_BAD_BACKUP_KEY, new Date().toISOString()); } catch (x) {}
+    try { paintTools(); } catch (x) {}
+    notice('⚠ The backup did not finish.', 'Nothing was saved as a restore point, and it does not count as this week\'s backup. Try again; if it fails again, tell Claude what it says:\n\n' + String((e && e.message) || e), { warn: true });
+  }
+}
+async function takeBackupFile(btn, label) {
   if (btn) { btn.disabled = true; btn.textContent = 'Backing up…'; }
 
   const out = {
@@ -3124,8 +3144,8 @@ async function downloadBackup(btn) {
   const problems = [];
 
   for (const t of BACKUP_TABLES) {
-    // Paged in key order (selectAll), so no row is skipped or repeated between pages.
-    const r = await selectAll(t, '*');
+    // Paged in key order (selectAll), so no row is skipped or repeated between pages; a table with large rows in small pages (BACKUP_PAGE).
+    const r = await selectAll(t, '*', null, null, BACKUP_PAGE[t]);
     if (r.error) { problems.push(t + ': ' + r.error.message); continue; }
     let rows = r.data;
     if (r.short) problems.push(`${t}: only ${rows.length} of ${r.total} rows came back`);
@@ -3147,27 +3167,69 @@ async function downloadBackup(btn) {
   const stamp = new Date().toISOString().slice(0, 10);
   const fileName = `aa-backup-${incomplete ? 'INCOMPLETE-' : ''}${stamp}.json`;
   const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-
+  // An incomplete try is remembered at once (it never counts, saved or not). A complete one counts only once its file is SAVED (saveBackupFile()).
+  if (incomplete) { try { localStorage.setItem(LAST_BAD_BACKUP_KEY, new Date().toISOString()); } catch (e) {} paintTools(); }
+  _pendingBackup = { name: fileName, blob, incomplete, problems, counts, total: Object.values(out.tables).reduce((s, r) => s + r.length, 0), ntables: Object.keys(out.tables).length };
   if (btn) { btn.disabled = false; btn.textContent = label; }
-  // A complete backup is "the last backup"; an incomplete one is remembered separately, so the reminder keeps asking.
-  try { localStorage.setItem(incomplete ? LAST_BAD_BACKUP_KEY : LAST_BACKUP_KEY, new Date().toISOString()); } catch (e) {}
+  // The save picker opens only from a fresh click. A backup reads for a while, so after a long read the next click saves it.
+  if (window.showSaveFilePicker && navigator.userActivation && !navigator.userActivation.isActive) {
+    document.querySelectorAll('button[onclick^="downloadBackup"]').forEach(b => { if (!b.dataset.label) b.dataset.label = b.textContent; b.textContent = '⤓ Save the backup file'; });
+    notice('The backup is ready to save.', `Tap ⤓ Save the backup file and choose where ${fileName} goes. Until it is saved it does not count as this week's backup.`);
+    return;
+  }
+  await saveBackupFile();
+}
+// The backup read but not saved yet: { name, blob, incomplete, problems, counts, total, ntables }. Kept in memory only, until it is saved.
+let _pendingBackup = null;
+// Saves the backup read into _pendingBackup, and only a save that is CONFIRMED counts (2026-12-14: a browser blocked a download once with no
+// error at all, and the old code still said "Backup downloaded" and set the weekly reminder). Where the browser has the save picker, the file is
+// written through it and read back: it counts when the file on disk has exactly the backup's size. Elsewhere it downloads as before and asks
+// whether the file is in Downloads. A cancelled, blocked or unconfirmed save never sets coach_last_backup, and the backup can be saved again.
+async function saveBackupFile() {
+  const p = _pendingBackup;
+  if (!p) return;
+  let saved = false, why = '';
+  if (window.showSaveFilePicker) {
+    try {
+      const h = await window.showSaveFilePicker({ suggestedName: p.name, types: [{ description: 'Backup (JSON)', accept: { 'application/json': ['.json'] } }] });
+      const w = await h.createWritable();
+      await w.write(p.blob);
+      await w.close();
+      const f = await h.getFile();
+      saved = f.size === p.blob.size;
+      if (!saved) why = `the saved file has ${f.size} bytes, not the backup's ${p.blob.size}`;
+    } catch (e) { why = e && e.name === 'AbortError' ? 'the save was cancelled' : String((e && e.message) || e); }
+  } else {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(p.blob);
+    a.download = p.name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    saved = window.confirm(`Is ${p.name} in your Downloads folder?\n\nOK only if you can see it. Cancel if the browser blocked it: the backup will not count.`);
+    if (!saved) why = 'you did not confirm the file was saved';
+  }
+  if (!saved) {
+    if (window.showSaveFilePicker) {
+      document.querySelectorAll('button[onclick^="downloadBackup"]').forEach(b => { if (!b.dataset.label) b.dataset.label = b.textContent; b.textContent = '⤓ Save the backup file'; });
+    } else _pendingBackup = null;   // no picker: take the backup again (a fresh read, a fresh download)
+    notice('⚠ The backup was not saved.', `It does not count as this week's backup: ${why}.` + (window.showSaveFilePicker ? ' Tap ⤓ Save the backup file to try again.' : ' Take the backup again.'), { warn: true });
+    return;
+  }
+  _pendingBackup = null;
+  document.querySelectorAll('button[onclick^="downloadBackup"]').forEach(b => { if (b.dataset.label) { b.textContent = b.dataset.label; delete b.dataset.label; } });
+  // A complete backup, saved, is "the last backup"; an incomplete one was remembered separately when it was read, so the reminder keeps asking.
+  if (!p.incomplete) { try { localStorage.setItem(LAST_BACKUP_KEY, new Date().toISOString()); } catch (e) {} }
   paintTools();   // the Tools panel says when the last backup was
-  const total =Object.values(out.tables).reduce((s, r) => s + r.length, 0);
   // The summary is a notice (round 3 of the UX pass); the rows per table are folded under it. An INCOMPLETE one keeps its warning first, in the clay tone,
   // and puts what could not be read straight under it, so it cannot be mistaken for a restore point.
-  const summary = `Backup downloaded — ${total} rows across ${Object.keys(out.tables).length} tables.`;
+  const summary = `Backup saved — ${p.total} rows across ${p.ntables} tables.`;
   const keepCopy = 'Keep a copy somewhere that is not this computer.\n\nKeep only the last 12 weekly backups, on both, and delete older ones: the privacy notice promises a deleted record leaves the backups within about three months.';
-  const perTable = { label: 'Rows in each table', text: counts.join('\n') };
-  if (incomplete) notice(`⚠ INCOMPLETE backup — saved as ${fileName}.`,
+  const perTable = { label: 'Rows in each table', text: p.counts.join('\n') };
+  if (p.incomplete) notice(`⚠ INCOMPLETE backup — saved as ${p.name}.`,
     `It is NOT a restore point and does not count as this week's backup: some tables could not be read, so a restore from it would be missing data. Fix what is listed below, then take the backup again, and delete this file.\n\n` +
-    '⚠ INCOMPLETE — could not read everything:\n' + problems.join('\n') + '\n\n' + summary + '\n\n' + keepCopy, { warn: true, more: perTable });
+    '⚠ INCOMPLETE — could not read everything:\n' + p.problems.join('\n') + '\n\n' + summary + '\n\n' + keepCopy, { warn: true, more: perTable });
   else notice(summary, keepCopy, { more: perTable });
 }
 
