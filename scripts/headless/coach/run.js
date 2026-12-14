@@ -742,7 +742,7 @@ S['backup-large-pages'] = async (b) => {
   await page.evaluate(f => { window.__STUB.fail.push(f); }, PV_TIMEOUT);
   const old = await page.evaluate(async () => { const x = await selectAll('program_versions', '*'); return { error: x.error && x.error.message, rows: x.data && x.data.length }; });
   check(r, 'the old way (a 1000-row page) times out on 688 large rows, as it did live', /statement timeout/.test(old.error || ''), old);
-  // b) Back up now reads it 20 rows a page: complete, every row once, the plain name, the reminder set
+  // b) Back up now reads it 5 rows a page: complete, every row once, the plain name, the reminder set
   const live = await L.db(page);
   const n0 = await L.nCalls(page);
   const { file, name, fp } = await takeBackup(page, 'large-pages');
@@ -752,13 +752,26 @@ S['backup-large-pages'] = async (b) => {
   check(r, 'the backup is complete, with the plain name', /^aa-backup-\d{4}-\d{2}-\d{2}\.json$/.test(name) && file.complete === true && !file.could_not_read, { name, complete: file.complete, could_not_read: file.could_not_read });
   check(r, 'all 688 programme versions are in it, each once, as they are on the server', ids.length === 688 && new Set(ids).size === 688 && live.program_versions.length === 688
     && JSON.stringify(file.tables.program_versions[0]) === JSON.stringify(live.program_versions.slice().sort((x, y) => x.id - y.id)[0]), { inFile: ids.length, unique: new Set(ids).size, onServer: live.program_versions.length });
-  check(r, 'it asked for 20 rows a page, in id order, and no page over 50', sizes.length >= 35 && sizes.every(n => n === 20) && pages.every(c => (c.mods.order || []).length > 0), { pages: sizes.length, sizes: [...new Set(sizes)] });
+  check(r, 'it asked for 5 rows a page, in id order, and no page over 50', sizes.length >= 138 && sizes.every(n => n === 5) && pages.every(c => (c.mods.order || []).length > 0), { pages: sizes.length, sizes: [...new Set(sizes)] });
   const listed = await page.evaluate(() => BACKUP_TABLES.slice());
   const wrong = listed.filter(t => !(t in file.tables) || file.tables[t].length !== (live[t] || []).length);
   check(r, 'every other table is whole, in the same format (row_counts, complete, the note)', !wrong.length && file.row_counts.program_versions === 688 && typeof file.note === 'string' && file.project, wrong);
   const ls = await page.evaluate(() => ({ ok: localStorage.getItem('coach_last_backup'), bad: localStorage.getItem('coach_last_backup_incomplete') }));
   check(r, 'a complete backup sets the last-complete-backup reminder', !!ls.ok, ls);
   r.file = fp;
+  await page.context().close();
+  // b2) a page that still times out (live, 2026-12-14: 20 rows of the largest programmes were 15 MB) is asked again at half its size: here any page
+  // over 2 rows times out, and the backup is still complete, every row once (selectAll()'s retry)
+  ({ page, log } = await L.openCoach(b, { seed: { lounge: true, partner: true, bigVersions: 688 } }));
+  await page.evaluate(f => { window.__STUB.fail.push(Object.assign({}, f, { maxRange: 2, times: 1000000 })); }, PV_TIMEOUT);
+  {
+    const live2 = await L.db(page);
+    const t2 = await takeBackup(page, 'large-pages-retry');
+    const ids2 = (t2.file.tables.program_versions || []).map(x => x.id);
+    check(r, 'a page that times out is asked again smaller: still complete, all 688 versions, each once',
+      t2.file.complete === true && !t2.file.could_not_read && ids2.length === 688 && new Set(ids2).size === 688 && live2.program_versions.length === 688,
+      { complete: t2.file.complete, could_not_read: t2.file.could_not_read, inFile: ids2.length, unique: new Set(ids2).size });
+  }
   await page.context().close();
   // c) a backup that throws part way: no file, the button back, the reminder untouched, the try remembered as not complete
   ({ page, log } = await L.openCoach(b, { seed: { lounge: true, partner: true } }));

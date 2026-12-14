@@ -28,7 +28,7 @@ Amir's brief and decisions: 2026-12-14 (assessment approved with seven decisions
 2. `supabase/stage166_records_kept.sql` in one call (its own verify block runs inside it); then the schema snapshot and the restore rehearsal
    (`scripts/restore/README.md`). Rehearsed on PGlite: `scripts/career/rehearse_records_kept.mjs`, 14/14. Before it, the app shows records of
    the last 14 days only in the lists (the count is right either way).
-3. Integrate the latest `main`; `sw.js` CACHE, `i18n-fa.js?v=` one above `main`'s (here aap-v481, ?v=147); rebuild the word bundle and the line map.
+3. Integrate the latest `main`; `sw.js` CACHE, `i18n-fa.js?v=` one above `main`'s (released as aap-v482, ?v=147; the backup fix took aap-v481 first); rebuild the word bundle and the line map.
 4. `node scripts/ship.js "… [no news]"`.
 5. The next `career_seed` carries `recognition.toml`'s new Most improved line (the catalogue's checksum differs from live until then; no XP effect).
 
