@@ -43,7 +43,7 @@ async function setup(newRule, fixDay) {
   if (newRule) await runSql(db, stageSql(fixDay ?? FIX).replace(/do \$g\$ begin[\s\S]*?end \$g\$;/, ''), 'stage167');
   return db;
 }
-const stageSql = day => read(path.join(ROOT, 'supabase/stage167_records_dominance.sql')).split('__FIX_DAY__').join(day);
+const stageSql = day => read(path.join(ROOT, 'supabase/stage167_records_dominance.sql')).split('2026-12-15').join(day);   // the live first day, replaced by the test's
 
 const uids = [{}, {}]; let uidN = 0;
 async function as(db, k, id) {

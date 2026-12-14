@@ -4303,6 +4303,8 @@ declare
   cxw numeric[]; cxn numeric[]; crw numeric[]; crn numeric[]; che numeric; chc integer; chm numeric;
   w numeric; n numeric; est numeric; sw numeric; i integer; k integer; a_w numeric; a_n numeric; b_w numeric; b_n numeric;
   r_empty boolean; cr_empty boolean; rec boolean[]; crec boolean[]; ok_a boolean; ok_c boolean;
+  -- stage167: the first day the corrected comparison applies (sessions dated on or after it); every earlier day is judged exactly as before
+  v_fix date := date '2026-12-15';
 begin
   for s in select e from jsonb_array_elements(coalesce(p_series, '[]'::jsonb)) e loop
     xw := '{}'; xn := '{}'; rw := '{}'; rn := '{}'; he := null; hc := 0; hm := null;
@@ -4344,7 +4346,19 @@ begin
           for i in 1 .. coalesce(array_length(xw, 1), 0) loop
             if xw[i] >= sw and xn[i] >= n then matched := true; exit; end if;
           end loop;
-          if not matched then
+          if not matched and sday >= v_fix then
+            -- stage167: a record improves ONE recognised earlier result: at least its weight and its reps, and a step heavier or a rep more.
+            -- Reported against the closest such result (the heaviest, then the most reps).
+            a_w := null; a_n := null;
+            for i in 1 .. coalesce(array_length(rw, 1), 0) loop
+              if sw >= rw[i] and n >= rn[i] and (sw >= rw[i] + v_step or n >= rn[i] + 1)
+                 and (a_w is null or rw[i] > a_w or (rw[i] = a_w and rn[i] > a_n)) then a_w := rw[i]; a_n := rn[i]; end if;
+            end loop;
+            if a_w is not null then
+              meaningful := true; prev_perf := trim_scale(case when v_asst then -a_w else a_w end)::text || ' ' || v_m || ' x ' || trim_scale(a_n)::text;
+              prev_w := case when v_asst then -a_w else a_w end; prev_n := a_n;
+            end if;
+          elsif not matched then
             a_w := null; b_n := null;
             for i in 1 .. coalesce(array_length(rw, 1), 0) loop
               if rn[i] <= n and (a_w is null or rw[i] > a_w) then a_w := rw[i]; a_n := rn[i]; end if;
@@ -4366,7 +4380,12 @@ begin
             for i in 1 .. coalesce(array_length(cxw, 1), 0) loop
               if cxw[i] >= sw and cxn[i] >= n then cmatched := true; exit; end if;
             end loop;
-            if not cmatched then
+            if not cmatched and sday >= v_fix then
+              -- stage167: the same comparison against the cycle's own recognised results
+              for i in 1 .. coalesce(array_length(crw, 1), 0) loop
+                if sw >= crw[i] and n >= crn[i] and (sw >= crw[i] + v_step or n >= crn[i] + 1) then cmeaningful := true; ok_c := true; exit; end if;
+              end loop;
+            elsif not cmatched then
               a_w := null; b_n := null;
               for i in 1 .. coalesce(array_length(crw, 1), 0) loop
                 if crn[i] <= n and (a_w is null or crw[i] > a_w) then a_w := crw[i]; end if;

@@ -18,10 +18,15 @@
 --  Every set the old test called a record the new one does too (it is the same comparison against a single point); it only adds records.
 --
 --  FORWARD ONLY: v_fix is the first day (a session's completed_on, the athlete's own date) judged the new way; every earlier day is judged
---  exactly as before, so no record, fact, XP, award, achievement or crew push before it changes. Set __FIX_DAY__ to the calendar day AFTER the
+--  exactly as before, so no record, fact, XP, award, achievement or crew push before it changes. Set the first day (2026-12-15 here; 2026-12-15 in a template) to the calendar day AFTER the
 --  day this is applied (Amir, 2026-12-14: "preserving everything through deployment day"); the guard below refuses the stage if that day is not
 --  in the future or if any session is already dated on or after it, so no session logged before the change is ever judged again.
 --
+--  APPLIED to the live project 2026-12-14 (Amir: "Approve the release") with the first day 2026-12-15 (the day after deployment, Tehran
+--  22:05), after a complete backup checked against the live counts (aa-backup-2026-12-14.json, 18:31 UTC: 66 tables, 16,995 rows) and a
+--  read-only comparison inside an aborted block: the new rule with its first day set back to 2026-12-14 gave 0 differences over all 580
+--  record rows of every athlete. Sent with an md5 guard on the function's text; career_facts (8,940), live personal records (68), awards
+--  (893) and the crew push queue unchanged; execute still service_role only. Snapshot made again; restore rehearsal 49/49.
 --  ROLLBACK: re-run career_rec_scan() as it is in the schema snapshot taken before this stage. No data to undo.
 --  Rehearsed on PGlite: node scripts/career/rehearse_rec_fix.mjs
 -- ============================================================================
@@ -29,9 +34,9 @@
 begin;
 
 do $g$ begin
-  if date '__FIX_DAY__' <= current_date then raise exception 'stage167: the first day of the new rule (__FIX_DAY__) must be after today'; end if;
-  if exists (select 1 from public.session_history where completed_on >= date '__FIX_DAY__') then
-    raise exception 'stage167: a session is already dated on or after __FIX_DAY__: choose a later day';
+  if date '2026-12-15' <= current_date then raise exception 'stage167: the first day of the new rule (2026-12-15) must be after today'; end if;
+  if exists (select 1 from public.session_history where completed_on >= date '2026-12-15') then
+    raise exception 'stage167: a session is already dated on or after 2026-12-15: choose a later day';
   end if;
 end $g$;
 
@@ -49,7 +54,7 @@ declare
   w numeric; n numeric; est numeric; sw numeric; i integer; k integer; a_w numeric; a_n numeric; b_w numeric; b_n numeric;
   r_empty boolean; cr_empty boolean; rec boolean[]; crec boolean[]; ok_a boolean; ok_c boolean;
   -- stage167: the first day the corrected comparison applies (sessions dated on or after it); every earlier day is judged exactly as before
-  v_fix date := date '__FIX_DAY__';
+  v_fix date := date '2026-12-15';
 begin
   for s in select e from jsonb_array_elements(coalesce(p_series, '[]'::jsonb)) e loop
     xw := '{}'; xn := '{}'; rw := '{}'; rn := '{}'; he := null; hc := 0; hm := null;
