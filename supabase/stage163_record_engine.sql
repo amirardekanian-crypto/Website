@@ -49,8 +49,9 @@
 --  Exercise identity, eligibility, order and every exact rule: the header of scripts/career/rehearse_record_engine.mjs
 --  and the comments below.
 --
---  ROLLBACK: drop function public.career_record_events(text); drop function public.career_recs_list(text);
---            drop function public.career_set_est(numeric, numeric, numeric, text);
+--  ROLLBACK: drop function public.career_record_events(text); drop function public.career_rec_scan(jsonb);
+--            drop function public.career_rec_add(numeric[], numeric[], numeric, numeric); drop function public.career_rec_nums(jsonb);
+--            drop function public.career_recs_list(text); drop function public.career_set_est(numeric, numeric, numeric, text);
 --  Rehearsed on PGlite: node scripts/career/rehearse_record_engine.mjs
 -- ============================================================================
 

@@ -247,6 +247,12 @@ Nothing of this is live. The branch is not merged into main.
 
 ### Outstanding deployment steps, in order (each needs Amir's approval)
 
+> **Superseded by `docs/record/RECORDS-RELEASE.md` (2026-12-14, Codex's review of the plan)**, which has the exact statements. Two corrections to
+> what follows: the seed and the switch day's re-derivation run in ONE transaction under `set local crew.quiet = 'on'` (career_seed() derives
+> nobody, so a quiet seed alone does not stop the second push); and a version 19 with version 17's prices does not stop the record engine
+> (stage164's cutoff is the earliest version pricing personal_best by value): the runbook's rollback says how. The timing check is
+> career_derive() for the longest history inside a rolled-back transaction, never a made-up session on a real account.
+
 1. Merge the branch into main (from a temp worktree, as `shared-checkout` practice) and ship the app with `node scripts/ship.js`
    (`[no news]`): it bumps sw.js; also bump `?v=` of `assets/js/i18n.js` and `assets/js/i18n-fa.js` in program.html and in sw.js's
    SHELL (Phase 0 changed both; ship.js handles the word bundle, check the engine's).
