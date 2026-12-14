@@ -11489,13 +11489,14 @@ begin
     'records', coalesce((select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('day', cf.day, 'plan_day', cf.value -> 'plan_day', 'lift', cf.value ->> 'lift',
                                                              'exId', cf.value -> 'exId', 'kinds', coalesce(cf.value -> 'kinds', '[]'::jsonb),
                                                              'w', cf.value -> 'w', 'n', cf.value -> 'n', 'u', cf.value -> 'u', 'est', cf.value -> 'est',
-                                                             'was', cf.value -> 'was', 'assisted', cf.value -> 'assisted',
+                                                             'was', cf.value -> 'was', 'assisted', cf.value -> 'assisted', 'kg', cf.value -> 'kg',
                                                              'cycle_best', case when cf.kind = 'cycle_best' then true end,
-                                                             'xp', coalesce(pp.xp, 0), 'retest', coalesce(cf.value -> 'retest' = 'true'::jsonb, false)))
+                                                             'xp', case when cf.day >= current_date - 14 then coalesce(pp.xp, 0) end, 'retest', coalesce(cf.value -> 'retest' = 'true'::jsonb, false)))
                                          order by cf.day desc, public.career_num(cf.value -> 'plan_day') desc nulls last, (cf.kind = 'cycle_best'), cf.ref)
                            from public.career_facts cf
                            left join jsonb_to_recordset(v_paid) as pp(kind text, ref text, day date, xp numeric) on pp.kind = cf.kind and pp.ref = cf.ref
-                          where cf.athlete_id = v_id and cf.kind in ('personal_best', 'cycle_best') and cf.void_at is null and cf.day >= current_date - 14), '[]'::jsonb),
+                          where cf.athlete_id = v_id and cf.kind in ('personal_best', 'cycle_best') and cf.void_at is null
+                            and (cf.kind = 'personal_best' or cf.day >= current_date - 14)), '[]'::jsonb),   -- stage166: a record is kept, a cycle best 14 days
     -- 2026-12-14 (the finish card): what each finished session of the last fortnight earned, the server's own number, never a difference of career
     -- totals. A session is its session_finished(_early) fact (day, plan_day); its parts are the paid facts of that day and plan day (the session, the
     -- full log, the check-in, its records), and the day's own facts (a week held, a bounce back, a retest beaten) go to the day's last session

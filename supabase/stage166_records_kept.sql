@@ -14,6 +14,10 @@
 --       Within the 14 days every entry is exactly as before; nothing else in the profile changes.
 --  The phone (program.html) counts and shows Personal records from this list and the career's count; it works out no record of its own.
 --
+--  APPLIED to the live project 2026-12-14 (Amir: "Approved. Proceed with the complete documented release sequence"), after a complete backup
+--  (aa-backup-2026-12-14.json, 17:30 UTC: 66 tables, 16,995 rows, program_versions 688, every count matching the live tables), in one call with an
+--  md5 guard on the function's text; its verify block passed, and every athlete's list matched their live personal_best facts (68). Snapshot
+--  made again (the diff is this stage's three lines), restore rehearsal 49/49.
 --  ROLLBACK: re-run get_profile() as it is in the schema snapshot taken before this stage. No data to undo.
 -- ============================================================================
 
