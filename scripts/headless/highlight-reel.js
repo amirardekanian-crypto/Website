@@ -101,10 +101,10 @@ const liveReady = p => p.waitForFunction(() => {
     const { ctx, p } = await open(browser, { prog: prog(-4), hist: hist(-4) });
     await p.evaluate(() => goTo('plan'));
     const row = await p.evaluate(() => { const b = document.querySelector('#screen-plan .gl-card .sh-ic[aria-label="Share a win"]'); return b ? { txt: b.getAttribute('aria-label'), h: b.getBoundingClientRect().height, w: b.getBoundingClientRect().width, svg: !!b.querySelector('svg'), words: b.textContent.trim(), wins: Number((document.querySelector('#screen-plan .gl-tile.hk-str b') || {}).textContent) || 0, verdict: (document.querySelector('#screen-plan .gl-tile.hk-str span') || {}).textContent || null } : null; });
-    t.check('This cycle: one small paper-plane icon, no word, 44 px, "Share a win" in its label, in the corner of the goal card (a Same effort win)', !!row && row.txt === 'Share a win' && row.h === 44 && row.w === 44 && row.svg && row.words === '' && row.wins === 1, JSON.stringify(row));
+    t.check('This cycle: one small paper-plane icon, no word, 44 px, "Share a win" in its label, in the corner of the goal card (a Same effort win)', !!row && row.txt === 'Share a win' && row.h === 44 && row.w === 44 && row.svg && row.words === '' && (await p.evaluate(() => cycleProgress().wins.filter(w => w.share).length)) === 1, JSON.stringify(row));
     // The verdict (2026-10-20): the heading over the wins answers "is this working?" instead of labelling the list.
-    t.check('This cycle: the goal card counts the wins, in singular when there is one', !!row && row.verdict === 'lift up', row && row.verdict);
-    t.check('This cycle: no Share your cycle while the cycle runs', await p.evaluate(() => !document.querySelector('#screen-plan .rd-card .sh-ic')));
+    // (The goal card's wins tile and its verdict "1 lift up" left with the Results scoreboard, a4a53651, 2026-12-11: the wins are Getting stronger's now.)
+    t.check('This cycle: no Share your cycle while the cycle runs', await p.evaluate(() => !document.querySelector('#screen-plan .yp-now .sh-ic')));
     await p.click('#screen-plan .sh-ic[aria-label="Share a win"]');
     await ready(p);
     let s = await sheet(p);
@@ -178,10 +178,12 @@ const liveReady = p => p.waitForFunction(() => {
     await p.waitForFunction(() => document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 });
     await p.waitForTimeout(500);
     t.check('the next open: no moment again', await p.evaluate(() => !document.querySelector('.hl-moment')));
-    await p.evaluate(() => goTo('plan'));
-    const go = await p.evaluate(() => { const b = document.querySelector('#screen-plan .rd-card .sh-ic'); return b ? b.getAttribute('aria-label') + '|' + b.getBoundingClientRect().height + '|' + b.textContent.trim() : null; });
-    t.check('Progress: the done stop has a small "Share your cycle" icon in its corner, no word (and no "Share a win" icon, the sheet carries the wins)', go === 'Share your cycle|44|' && await p.evaluate(() => !document.querySelector('#screen-plan .sh-ic[aria-label="Share a win"]')), go);
-    await p.click('#screen-plan .rd-card .sh-ic'); await ready(p);
+    // the share moved to the current cycle's card on Your plan (the roadmap redesign, e3aaf1ff, 2026-12-11): its corner, once the cycle is over
+    await p.evaluate(() => { goTo('plan'); pgView('plan'); });
+    await H.until(p, () => !!document.querySelector('#screen-plan .yp-now .sh-ic'), 5000);
+    const go = await p.evaluate(() => { const b = document.querySelector('#screen-plan .yp-now .sh-ic'); return b ? b.getAttribute('aria-label') + '|' + b.getBoundingClientRect().height + '|' + b.textContent.trim() : null; });
+    t.check('Progress → Your plan: the cycle card has a small "Share your cycle" icon in its corner, no word (and no "Share a win" icon, the sheet carries the wins)', go === 'Share your cycle|44|' && await p.evaluate(() => !document.querySelector('#screen-plan .sh-ic[aria-label="Share a win"]')), go);
+    await p.click('#screen-plan .yp-now .sh-ic'); await ready(p);
     const s = await sheet(p);
     t.check('its sheet: "Share your cycle", the cycle first and then the win to pick from', s.title === 'Share your cycle' && s.picks.join() === 'Load & Build,Barbell Back Squat', JSON.stringify(s.picks));
     t.check('the Signed Off picture is a Story with the cycle\'s numbers in its caption', s.w === 1080 && s.h === 1920 && /Load & Build, signed off: 2 of \d+ sessions\./.test(s.alt), s.alt);
@@ -249,32 +251,21 @@ const liveReady = p => p.waitForFunction(() => {
     await ctx.close();
   }
 
-  // ── 3. The finish card: a New best band after Done, and it stays (quietly) after a reload ──
+  // ── 3 and 4. The finished card draws no record band of the phone's own (the finish card redesign, 2026-12-14): its records, a retest beaten
+  // included, are the server's (get_profile().records, scripts/headless/career.js). Done still files the phone's list and keeps its New best and
+  // Retest specs on this phone only, never synced (the Personal Records page reads the list).
   {
     const sets = w => [1, 2, 3, 4].map(() => ({ w: String(w), n: '', r: '8', d: true }));
     const { ctx, p } = await open(browser, { prog: prog(-4), hist: hist(-4), seed: { _setlog_Barbell_Back_Squat: sets(80), _srpe_1: '7' } });
     await p.evaluate(() => { openDayView('1'); finishDay('1'); });
     await p.waitForTimeout(400);
-    const b = await p.evaluate(() => { const el = document.querySelector('#hlwin-1 .hl-band'); return el ? { txt: el.innerText.replace(/\s+/g, ' ').trim(), isNew: el.classList.contains('is-new'),
-      inGreen: getComputedStyle(el.parentElement).gridRowStart, clear: el.parentElement.getBoundingClientRect().top >= document.querySelector('#complete-1 .complete-by').getBoundingClientRect().bottom - 0.5, label: el.getAttribute('aria-label'), raw: localStorage.getItem('rel01_athlete_hlwin_d1'), snap: Object.keys(_snapshot()).some(k => /hlwin/.test(k)) } : null; });
-    t.check('Done with a new best: the finished card says New best, the lift and the set as lifted (80 kg × 6), and Share', !!b && /^NEW BEST BARBELL BACK SQUAT 80 KG × 6 SHARE$/.test(b.txt), JSON.stringify(b));
-    t.check('…in its own row under the XP and the signature (grid row 6, never on top of them: 2026-12-14), with its burst the first time, and a name a screen reader says', !!b && b.inGreen === '6' && b.clear && b.isNew && b.label === 'New best: Barbell Back Squat, 80 kg × 6. Share it', JSON.stringify(b));
-    t.check('…kept on this phone only (never in the synced snapshot)', !!b && !!b.raw && !b.snap, JSON.stringify(b && [b.raw && b.raw.slice(0, 60), b.snap]));
-    await p.click('#hlwin-1 .hl-band'); await ready(p);
-    const s = await sheet(p);
-    t.check('its Share opens "Share your best": the set as lifted and the gain at the same reps', s.title === 'Share your best' && /New best on the Barbell Back Squat: 80 kg × 6\./.test(s.alt), s.alt);
-    await shot(p, 'finish-band-sheet');
-    await p.evaluate(() => closeHistorySheet());
-    await p.reload({ waitUntil: 'domcontentloaded' });
-    await p.waitForFunction(() => document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 });
-    await p.waitForTimeout(400);
-    const b2 = await p.evaluate(() => { openDayView('1'); const el = document.querySelector('#hlwin-1 .hl-band'); return el ? { isNew: el.classList.contains('is-new'), txt: el.innerText.replace(/\s+/g, ' ').trim() } : null; });
-    t.check('a reload of the finished day shows the same band, quietly (no burst again)', !!b2 && !b2.isNew && /80 KG × 6/.test(b2.txt), JSON.stringify(b2));
-    t.check('no page errors (finish band)', p.errs.length === 0, p.errs.join(' | '));
+    const b = await p.evaluate(() => ({ bands: document.querySelectorAll('#hlwin-1 .hl-band').length, raw: localStorage.getItem('rel01_athlete_hlwin_d1'),
+      snap: Object.keys(_snapshot()).some(k => /hlwin/.test(k)), recs: document.querySelectorAll('#fsum-1 .fs-rec').length }));
+    t.check('Done with a new best on the phone: no band and no record row of the phone\'s own on the finished card', b.bands === 0 && b.recs === 0, JSON.stringify(b));
+    t.check('…its New best spec is kept on this phone only (never in the synced snapshot)', !!b.raw && /"kind":"best"/.test(b.raw) && !b.snap, JSON.stringify([b.raw && b.raw.slice(0, 60), b.snap]));
+    t.check('no page errors (finish)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
-
-  // ── 4. A retest beaten: the squat flagged for a 5RM, the closing week, a test 50 days ago at 70 × 5 ──
   {
     const P = prog(-3, 1, x => { x.workouts.days[0].blocks[1].exercises.find(e => e.name === 'Barbell Back Squat').test = '5RM'; });
     const seed = { _setlog_Barbell_Back_Squat: [1, 2, 3, 4].map(() => ({ w: '80', n: '5', r: '9', d: true })), _srpe_1: '8',
@@ -282,11 +273,8 @@ const liveReady = p => p.waitForFunction(() => {
     const { ctx, p } = await open(browser, { prog: P, hist: [], seed });
     await p.evaluate(() => { openDayView('1'); finishDay('1'); });
     await p.waitForTimeout(400);
-    const b = await p.evaluate(() => [...document.querySelectorAll('#hlwin-1 .hl-band')].map(el => el.innerText.replace(/\s+/g, ' ').trim()));
-    t.check('a test-flagged lift in the closing week that beat its last test: one band, Retest beaten, 70 → 80 kg (not also a New best)', b.length === 1 && /^RETEST BEATEN BARBELL BACK SQUAT 70 → 80 KG SHARE$/.test(b[0]), JSON.stringify(b));
-    await p.click('#hlwin-1 .hl-band'); await ready(p);
-    const s = await sheet(p);
-    t.check('its sheet: "Share your retest", both numbers in the caption', s.title === 'Share your retest' && /Barbell Back Squat retest, beaten: 70 kg → 80 kg\./.test(s.alt), s.alt);
+    const b = await p.evaluate(() => ({ bands: document.querySelectorAll('#hlwin-1 .hl-band').length, raw: localStorage.getItem('rel01_athlete_hlwin_d1') || '' }));
+    t.check('a retest beaten on the phone: kept as its Retest spec, no band of the phone\'s own', b.bands === 0 && /"kind":"retest"/.test(b.raw), JSON.stringify(b));
     t.check('no page errors (retest)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }
@@ -300,7 +288,7 @@ const liveReady = p => p.waitForFunction(() => {
     const { ctx, p } = await open(browser, { prog: prog(-4), hist: [], seed });
     await p.evaluate(() => renderCeilingLift('Barbell Back Squat')); await p.waitForTimeout(300);
     const r = await p.evaluate(() => ({ band: !!document.querySelector('.ceil-pr .ceil-pr-share'), bandTxt: (document.querySelector('.ceil-pr .ceil-pr-t') || {}).textContent,
-      rows: [...document.querySelectorAll('.ceil-row')].map(x => !!x.querySelector('.ceil-row-share')), h: (document.querySelector('.ceil-row-share') || { getBoundingClientRect: () => ({ height: 0 }) }).getBoundingClientRect().height }));
+      rows: [...document.querySelectorAll('.ceil-row')].map(x => !!x.querySelector('button.ceil-row-share'))   /* a row with no Share keeps an empty placeholder span */, h: (document.querySelector('.ceil-row-share') || { getBoundingClientRect: () => ({ height: 0 }) }).getBoundingClientRect().height }));
     t.check('the lift\'s New best band has Share (its words unchanged)', r.band && /^12\.5 kg over your last best$/.test(r.bandTxt || ''), JSON.stringify(r));
     t.check('the record row (today, 100 × 5, beat 90 × 5) has Share, the first record has none; 44 px to hit', r.rows.join() === 'true,false' && r.h >= 44, JSON.stringify(r.rows) + ' ' + r.h);
     await p.click('.ceil-pr .ceil-pr-share'); await ready(p);
@@ -318,7 +306,7 @@ const liveReady = p => p.waitForFunction(() => {
     const { ctx, p } = await open(browser, { w: 320, h: 640, prog: prog(3), hist: hist(3) });
     await p.emulateMedia({ reducedMotion: 'reduce' });
     await p.waitForTimeout(500);
-    const m = await p.evaluate(() => { const el = document.querySelector('.hl-moment'); return el ? { burst: getComputedStyle(el.querySelector('.hl-m-burst')).display, sideways: document.documentElement.scrollWidth - window.innerWidth,
+    const m = await p.evaluate(() => { const el = document.querySelector('.hl-moment'); return el ? { burst: (b => b ? getComputedStyle(b).display : 'none')(el.querySelector('.hl-m-burst')),   /* a cycle's moment is its picture alone since 1acdbf4f: no rays at all */ sideways: document.documentElement.scrollWidth - window.innerWidth,
       go: el.querySelector('.hl-m-go').getBoundingClientRect().height } : null; });
     t.check('320 px with reduced motion: the moment has no burst, no sideways scroll, a 52 px button', !!m && m.burst === 'none' && m.sideways <= 0 && m.go >= 52, JSON.stringify(m));
     await p.click('.hl-moment .hl-m-go'); await ready(p);
@@ -359,18 +347,25 @@ const liveReady = p => p.waitForFunction(() => {
     // An achievement is no band since d38333c (2026-10-20: every fresh achievement comes up full screen): rwIsFull() takes a fresh one, collectRewardBands() leaves it out and
     // maybeRewardMoment('done') opens it full screen once the finished card is up. So the two marks are the two bands, and THE FOUNDRY is the moment checked below.
     t.check('rewards on the finished card: the two marks are two bands, each with Share, in the Highlight Reel\'s slot; the achievement is not a band',
-      bs.length === 2 && bs.every(b => b.tag === 'BUTTON' && /SHARE$/.test(b.txt)) && bs.some(b => /^A NEW MARK 12 WEEKS HELD IN A ROW SHARE$/i.test(b.txt)) && bs.some(b => /^A NEW MARK 50 SESSIONS WITH AMIR SHARE$/i.test(b.txt))
+      bs.length === 2 && bs.every(b => b.tag === 'BUTTON' && /Share it$/.test(b.label || '')) && bs.some(b => /^A NEW MARK 12 WEEKS IN A ROW$/i.test(b.txt)) && bs.some(b => /^A NEW MARK 50 SESSIONS WITH AMIR$/i.test(b.txt))   /* the words since a4a53651 (weeks in a row); Share is in each band's label */
       && !bs.some(b => /FOUNDRY/i.test(b.txt + ' ' + b.label)), JSON.stringify(bands));
     t.check('…a mark\'s band names no badge and no metal; the other badge and the title are no band at all, and nothing says "more"',
       !bs.some(b => /SPRINKLER|BEDROCK|BADGE|TITLE|BRONZE|SILVER|EMERALD|PRISMATIC|AA PROOF/i.test(b.txt + ' ' + b.label)) && !bands.more, JSON.stringify(bands));
     // …and the achievement came up as the full-screen moment instead (after the finished card scrolled in), naming THE FOUNDRY.
     await p.waitForSelector('.hl-moment', { timeout: 8000 }).catch(() => {});
+    // A small achievement is a bar at the top for 3 s since 5c9b4896 (Big moments in three sizes); a tap on it opens the half sheet. The bar is tapped
+    // in the same evaluate that finds it, so its own 3 s timer cannot close it first.
+    const bar = await p.evaluate(() => { const b = document.querySelector('.hl-moment .hl-m-bar'); if (!b) return null; const t = b.textContent.replace(/\s+/g, ' ').trim(); b.click(); return t; });
+    await p.waitForSelector('.hl-moment .hl-m-half', { timeout: 4000 }).catch(() => {});
     const mo = await p.evaluate(() => { const el = document.querySelector('.hl-moment'); const q = s => (el && el.querySelector(s) || {}).textContent || null;
-      return el ? { eyebrow: q('.hl-m-eyebrow'), title: (q('.hl-m-title') || '').replace(/\s+/g, ' ').trim(), sub: q('.hl-m-sub'), go: q('.hl-m-go') } : null; });
-    t.check('…the achievement opens as a full-screen moment instead: Commitment, THE FOUNDRY, its line, Share it',
-      !!mo && mo.eyebrow === 'Commitment' && /^the foundry$/i.test(mo.title) && mo.sub === 'Four weeks of putting the work in.' && mo.go === 'Share it', JSON.stringify(mo));
+      return el ? { half: !!el.querySelector('.hl-m-half'), eyebrow: q('.hl-m-eyebrow'), title: (q('.hl-m-title') || '').replace(/\s+/g, ' ').trim(), sub: q('.hl-m-sub'), go: q('.hl-m-go') } : null; });
+    t.check('…the achievement comes up as the bar at the top (Commitment, THE FOUNDRY), and a tap opens its half sheet: its line, Share it',
+      /commitment/i.test(bar || '') && /the foundry/i.test(bar || '') && !!mo && mo.half && mo.eyebrow === 'Commitment' && /^the foundry$/i.test(mo.title) && mo.sub === 'Four weeks of putting the work in.' && mo.go === 'Share it', JSON.stringify({ bar, mo }));
     // Its Share is what the old third band's Share was: the same sheet, "Share it", a 1080 × 1920 Story of the achievement.
-    await p.click('.hl-moment .hl-m-go'); await ready(p);
+    // force: a real tap at the button's own point (it is on top: elementFromPoint says so); the finished card's animations behind the half sheet keep
+    // Playwright's 'stable' wait from ever settling, which is not something a thumb waits for.
+    await p.click('.hl-moment .hl-m-go', { force: true }); await ready(p);
+    await H.until(p, () => !document.querySelector('.hl-moment'), 3000);   // the moment hands over to the sheet and leaves a beat later
     const sa = await sheet(p);
     t.check('its Share closes the moment and opens the sheet, "Share it": a 1080 × 1920 Story with THE FOUNDRY on it and the handle',
       !(await p.evaluate(() => !!document.querySelector('.hl-moment'))) && sa.open && sa.title === 'Share it' && sa.w === 1080 && sa.h === 1920 && /The Foundry/.test(sa.alt) && /@amirardekanian/.test(sa.alt) && !/undefined|NaN|bronze|silver|emerald/i.test(sa.alt), JSON.stringify([sa.title, sa.w, sa.h, sa.alt]));
@@ -378,7 +373,7 @@ const liveReady = p => p.waitForFunction(() => {
     await p.waitForTimeout(250);
     await shot(p, 'p3-bands');
     // every band shares through the SAME sheet as an achievement-style card ("Share it"); a mark's card carries its number and name, never a metal
-    const want = [['12 WEEKS HELD', /12 weeks held/], ['50 SESSIONS WITH AMIR', /50 sessions with Amir/]];
+    const want = [['12 WEEKS IN A ROW', /12 weeks (held )?in a row/]   /* the card says the badge's own caption (the fixture's) */, ['50 SESSIONS WITH AMIR', /50 sessions with Amir/]];
     for (const [needle, alt] of want) {
       const i = await p.evaluate(n => [...document.querySelectorAll('#hlwin-1 .hl-band')].findIndex(el => el.innerText.toUpperCase().includes(n)), needle);
       await p.evaluate(i => document.querySelectorAll('#hlwin-1 .hl-band')[i].click(), i);
@@ -386,7 +381,7 @@ const liveReady = p => p.waitForFunction(() => {
       const s = await sheet(p);
       const wantT = 'Share your mark';   // a mark has its own card, and its own title, since the design pass
       t.check(`its Share opens the sheet, "${wantT}": a 1080 × 1920 Story with ${needle} on it and the handle`, s.open && s.title === wantT && s.w === 1080 && s.h === 1920 && alt.test(s.alt) && /@amirardekanian/.test(s.alt) && !/undefined|NaN|bronze|silver|emerald/i.test(s.alt), JSON.stringify([s.title, s.w, s.h, s.alt]));
-      if (needle === '12 WEEKS HELD') {
+      if (needle === '12 WEEKS IN A ROW') {
         await p.click('.hl-seg button[data-v="post"]'); await ready(p);
         t.check('…as a Post it is 1080 × 1350', (await sheet(p)).h === 1350);
         await p.click('.hl-seg button[data-v="fa"]'); await ready(p);
@@ -410,12 +405,15 @@ const liveReady = p => p.waitForFunction(() => {
     const stub = { tables: { career_rules: R.RW_RULES, career_facts: [], career_catalogue: R.catRows() }, profile: mp, awards: R.rwShelf(mp) };
     const { ctx, p } = await open(browser, { prog: prog(-4), hist: hist(-4), stub });
     await p.waitForSelector('.hl-moment', { timeout: 8000 }).catch(() => {});
+    // a mark's tier comes up as the bar at the top since 5c9b4896 (Big moments in three sizes); a tap opens its half sheet
+    const mbar = await p.evaluate(() => { const b = document.querySelector('.hl-moment .hl-m-bar'); if (!b) return null; const t = b.textContent.replace(/\s+/g, ' ').trim(); b.click(); return t; });
+    await p.waitForSelector('.hl-moment .hl-m-half', { timeout: 4000 }).catch(() => {});
     const mo = await p.evaluate(() => { const el = document.querySelector('.hl-moment'); const q = s => (el.querySelector(s) || {}).textContent || null;
       return el ? { eyebrow: q('.hl-m-eyebrow'), num: q('.hl-m-num'), em: !!el.querySelector('.hl-m-em svg'), title: q('.hl-m-title').replace(/\s+/g, ' ').trim(), next: q('.hl-m-next'), go: q('.hl-m-go') } : null; });
-    t.check('a mark\'s moment: "A new mark", its emblem (the number is in it, since the Emblem Cabinet), what it counts, the next mark, Share the card', !!mo && mo.eyebrow === 'A new mark' && mo.num === null && mo.em && /weeks held in a row$/.test(mo.title) && mo.next === 'Next mark · 24 weeks' && mo.go === 'Share the card', JSON.stringify(mo));
-    await p.click('.hl-moment .hl-m-go'); await ready(p);
+    t.check('a mark\'s moment: "A new mark", its emblem (the number is in it, since the Emblem Cabinet), what it counts, the next mark, Share the card', /A new mark/.test(mbar || '') && !!mo && mo.eyebrow === 'A new mark' && mo.num === null && mo.em && /weeks in a row$/.test(mo.title) && mo.next === 'Next mark · 24 weeks' && mo.go === 'Share the card', JSON.stringify(mo));
+    await p.click('.hl-moment .hl-m-go', { force: true }); await ready(p);   // force: see the achievement's Share above
     const s = await sheet(p);
-    t.check('its button closes the moment and opens "Share your mark" with the mark\'s card on it (no metal)', await p.evaluate(() => !document.querySelector('.hl-moment')) && s.title === 'Share your mark' && /12 weeks held/.test(s.alt) && !/emerald/i.test(s.alt) && s.w === 1080 && s.h === 1920, JSON.stringify([s.title, s.alt, s.w, s.h]));
+    t.check('its button closes the moment and opens "Share your mark" with the mark\'s card on it (no metal)', await p.evaluate(() => !document.querySelector('.hl-moment')) && s.title === 'Share your mark' && /12 weeks/.test(s.alt) && !/emerald/i.test(s.alt) && s.w === 1080 && s.h === 1920, JSON.stringify([s.title, s.alt, s.w, s.h]));
     // (The phone's Back from a sheet that a moment opened leaves the app, for the Cycle complete moment as much as for this one: the moment's guard entry is spent and the
     // sheet pushes none. Left as it was; it is in the L6 report. The sheet's own Close is checked here.)
     await p.evaluate(() => closeHistorySheet()); await p.waitForTimeout(400);
@@ -426,7 +424,9 @@ const liveReady = p => p.waitForFunction(() => {
     // 320 px: the mark's sheet fits
     const n = await open(browser, { w: 320, h: 640, prog: prog(-4), hist: hist(-4), stub });
     await n.p.waitForSelector('.hl-moment', { timeout: 8000 }).catch(() => {});
-    await n.p.click('.hl-moment .hl-m-go'); await ready(n.p);
+    await n.p.evaluate(() => { const b = document.querySelector('.hl-moment .hl-m-bar'); if (b) b.click(); });
+    await n.p.waitForSelector('.hl-moment .hl-m-half', { timeout: 4000 }).catch(() => {});
+    await n.p.click('.hl-moment .hl-m-go', { force: true }); await ready(n.p);
     const s3 = await sheet(n.p);
     const sizes = await n.p.evaluate(() => [...document.querySelectorAll('#hist-overlay .hl-seg button, #hist-overlay .hl-tg, #hl-share, #hl-save, #hl-copy')].filter(b => b.offsetParent).map(b => Math.round(b.getBoundingClientRect().height)));
     t.check('320 px: the mark\'s sheet has no sideways scroll and every control is 44 px or more', s3.sideways <= 0 && sizes.every(h => h >= 44), JSON.stringify([s3.sideways, sizes]));

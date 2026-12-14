@@ -210,7 +210,10 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     });
     t.check('Done: "Your rating" is a closed row (aria-expanded false, aria-controls the slot), the panel waits in the slot', m.tag === 'BUTTON' && m.foldText === 'Your rating' && m.exp === 'false' && m.ctl === m.slotId && !m.open && !m.slotShown && m.panelInSlot && !m.panelInConfirm, JSON.stringify(m));
     t.check('Done: the row reads "7 of 10 · Note: "first note"" and is at least 64 px tall', m.line === '7 of 10 · Note: "first note"' && m.foldH >= 63, JSON.stringify(m));
-    t.check('Done: the finished card has its OWN WhatsApp row, under the status and AA Proof, above the fold, outside it', m.waShown && m.waBeforeFold && m.waAfterStatus && m.waAfterHabit && !m.waInFold && m.waCount === 1, JSON.stringify(m));
+    // the finish card redesign (Amir, 2026-12-14: "Remove the WhatsApp invitation entirely from the after-Done screen"): the row is in the page and not shown;
+    // the finish card's own row before Done (and the Coach tab) keep theirs
+    const waPre = await p.evaluate(() => !!document.querySelector('#confirm-1 .finish-wa a.wa-inline'));
+    t.check('Done: the finished card shows no WhatsApp row (the finish card before Done still has its own)', !m.waShown && waPre, JSON.stringify({ waShown: m.waShown, waPre }));
     // the fold opens and closes
     await p.evaluate(() => document.querySelector('#complete-1 .rate-fold').scrollIntoView({ block: 'center' }));
     await p.click('#complete-1 .rate-fold');
@@ -238,7 +241,7 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     await H.until(p, () => document.querySelector('#complete-1 .rate-fold').getAttribute('aria-expanded') === 'false', 2000); await H.settle(p);
     const s = await R(p, '#complete-1 .send-session-btn');
     t.check('the fold closed again: Send the update stays outside it, visible and 44 px tall', s.shown && s.h >= 44 && !(await R(p, '#complete-1 .complete-rate-slot')).shown, JSON.stringify(s));
-    t.check('…and the WhatsApp row too', (await R(p, '#complete-1 .complete-wa a.wa-inline')).shown);
+    t.check('…and the finished card still has no WhatsApp row', !(await R(p, '#complete-1 .complete-wa a.wa-inline')).shown);
     await p.fill('#complete-1 .complete-note-input', '', { force: true, timeout: 300 }).catch(() => {});   // a hidden box takes no typing: the note stays as it was
     // the WhatsApp link on the finished card carries the note saved in the (folded) box
     const href2 = await tapWa(p, '#complete-1 .complete-wa a.wa-inline');

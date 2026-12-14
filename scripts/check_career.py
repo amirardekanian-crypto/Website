@@ -579,7 +579,12 @@ def check_rulebook(rb, rep):
             get_number(c, fact, "min_gain", ge=0)
         if "career_only" in fact:
             get_bool(c, fact, "career_only")
-        if fact.get("xp_from") == "value":
+        if fact.get("xp_from") == "value" and fid == "personal_best":
+            # records 2C (version 18): the one fact paid from its own value that DOES reach a season's points: the record engine prices a personal best
+            # in the fact (150 .. 50), and it stays "progress", as the flat 150 was
+            if fact.get("meaning") != "progress" or fact.get("career_only") is True:
+                c.error('personal_best paid from its own value (xp_from = "value") keeps meaning "progress" and is not career_only (records 2C)')
+        elif fact.get("xp_from") == "value":
             if fact.get("career_only") is not True:
                 c.error('a fact paid from its own value (xp_from = "value") needs career_only = true: a number '
                         "worked out once must never reach a season's points (rule 16)")

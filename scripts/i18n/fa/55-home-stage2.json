@@ -32,7 +32,7 @@
   },
   "patterns": [
     ["(\\d+) of (\\d+) this week", "{t1} از {t2} این هفته"],
-    ["All (\\d+) done this week", "هر {t1} تا این هفته انجام شد"],
+    ["All (\\d+) done this week", "هر {t1} جلسهٔ این هفته رو انجام دادی"],
     ["All (\\d+) sessions are in\\. Nice work\\.", "هر {t1} جلسه ثبت شد. دستتون درد نکنه."],
     ["Stop (\\d+)", "توقف {t1}"],
     ["Cycle (\\d+) complete", "دورهٔ {n1} تمام شد"],

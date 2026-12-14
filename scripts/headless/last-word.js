@@ -69,6 +69,8 @@ async function finish(p, day, names, rpe, setRpe) {
   await p.waitForTimeout(300);
   await p.click(`#confirm-${day} .complete-rpe-btn[data-rpe="${rpe}"]`); await p.waitForTimeout(150);
   await p.click(`#confirm-${day} .confirm-btn`); await p.waitForTimeout(1500);
+  // Recovery & next steps (2026-12-14) is closed by default: note it, then open it so the rows can be read and tapped
+  await p.evaluate(d => { const x = document.getElementById('fs-next-' + d); window.__nextClosed = !!x && !x.open; if (x) x.open = true; }, String(day));
 }
 
 // An earlier session of every exercise of day 1, so none of today's is new.
@@ -83,7 +85,10 @@ async function open(browser, o) {
   const init = `Date.prototype.getHours = function () { return ${o.hour == null ? 21 : o.hour}; };` + (o.lang === 'fa' ? "try { localStorage.setItem('aa_lang', 'fa'); } catch (e) {}" : '');
   const seed = { ['_timer_' + (o.day || 1)]: { sessionStart: Date.now() - 65 * 60000, running: true, resumeAt: Date.now() - 65 * 60000, acc: 0 } };
   if (o.sore) seed._readiness_1 = { sleep: 3, energy: 3, soreness: 2, stress: 3, overall: 3, composite: 2.8, score: 3, skipped: false, timestamp: new Date().toISOString() };
-  const opts = { spine: o.noImpact ? SPINE.map(e => Object.assign({}, e, { impact: 'none' })) : SPINE, hist: o.hist || [], stub: { library: H.library() }, init, seed };
+  // The Last Word's own choices are checked on a programme with no closing message from Amir unless o.keepMsg (section 3b: with one, every line stays).
+  const prog = H.fixture();
+  if (!o.keepMsg) prog.workouts.days.forEach(d => { delete d.completionMessage; });
+  const opts = { prog, spine: o.noImpact ? SPINE.map(e => Object.assign({}, e, { impact: 'none' })) : SPINE, hist: o.hist || [], stub: { library: H.library() }, init, seed };
   if (o.w) { opts.w = o.w; opts.h = 760; }
   const { ctx, p } = await H.openProgram(browser, opts);
   if (o.block) { await ctx.route('**/assets/js/recovery.js*', r => r.abort()); await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => document.getElementById('loading') && document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 }); await p.waitForTimeout(500); }
@@ -119,11 +124,12 @@ const read = (p, day) => p.evaluate(d => {
     t.check('#sugg-1 has class has-lw', r.hasClass, r.hasClass);
     await p.evaluate(() => document.getElementById('sugg-1').scrollIntoView({ block: 'center' }));
     await p.waitForTimeout(300);
+    t.check('it sits in Recovery & next steps, closed by default', await p.evaluate(() => window.__nextClosed === true && !!document.querySelector('#fs-next-1 > #sugg-1')));
     const pos = await p.evaluate(() => {
       const s = document.getElementById('sugg-1'), h = document.getElementById('habit-tick-1');
-      return { row: getComputedStyle(s).gridRowStart, sTop: s.getBoundingClientRect().top, sBot: s.getBoundingClientRect().bottom, hTop: h ? h.getBoundingClientRect().top : null };
+      return { row: getComputedStyle(document.getElementById('fs-next-1')).gridRowStart, sTop: s.getBoundingClientRect().top, sBot: s.getBoundingClientRect().bottom, hTop: h ? h.getBoundingClientRect().top : null };
     });
-    t.check('the slot is in grid row 8 (the record bands have their own row 6 since 2026-12-14)', pos.row === '8', pos.row);
+    t.check('the fold is in grid row 8', pos.row === '8', pos.row);
     t.check('it sits above the habit row on screen', pos.hTop != null && pos.sBot <= pos.hTop + 1, JSON.stringify(pos));
     // 8. kept on the phone, never synced
     const kept = await p.evaluate(() => {
@@ -186,6 +192,17 @@ const read = (p, day) => p.evaluate(d => {
     t.check('morning (10:00): the row is The Morning After (pair-legs)', !!r.lib && r.lib.sugg === 'pair-legs' && r.lib.title === 'The Morning After' && r.lib.kick === 'For your legs', JSON.stringify(r.lib));
     t.check('morning: the article is Eat to Train', !!r.art && r.art.slug === 'training-nutrition', JSON.stringify(r.art));
     t.check('no page errors (morning)', p.errs.length === 0, p.errs);
+    await ctx.close();
+  }
+
+  // ── 3b. Amir's own closing message on the card (a full session): the Last Word keeps every line, in Recovery & next steps ──
+  {
+    const { ctx, p } = await open(browser, { hour: 21, keepMsg: true });
+    await finish(p, 1, [SQUAT], 8, 9); await settle(p);
+    const r = await read(p, 1);
+    t.check('with Amir\'s message on a full session: every line stays, tonight\'s included (nothing tells the app what his message covers), in the closed fold',
+      r.lines.length === 3 && r.lines[0] === TONIGHT_BIG_LATE && await p.evaluate(() => window.__nextClosed === true), JSON.stringify(r.lines));
+    t.check('no page errors (Amir\'s message)', p.errs.length === 0, p.errs);
     await ctx.close();
   }
 

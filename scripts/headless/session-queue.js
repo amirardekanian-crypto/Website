@@ -162,6 +162,62 @@ async function finishDay1(p, rpe) {
     await ctx.close();
   }
 
+  // 7. Records Phase 1A (2026-12-13): a NEWLY written log carries `exId` beside `ex`, for each card, each circuit item and a test card. The card's
+  //    own id wins; without one a name that is exactly ONE approved entry's (tier 0, or db/bb/kb spelled out) gets it; a name two entries
+  //    share, or one only the looser tiers match, gets none. An alt-picked main lift logs the lift done. It survives the queue, a resend and a second save.
+  {
+    const P = H.fixture();
+    const d0 = P.workouts.days[0];
+    d0.blocks = [
+      { title: 'Strength', exercises: [
+        { type: 'standard', name: 'Barbell Back Squat', exId: 'barbell-back-squat', rx: { sets: 4, reps: 6, rpe: 7, rest: 120 } },
+        { type: 'standard', name: 'Goblet Squat', exId: 'goblet-squat', alt: { name: 'Dumbbell Bulgarian Split Squat', exId: 'dumbbell-bulgarian-split-squat' }, rx: { sets: 2, reps: 8 } },
+        { type: 'standard', name: 'Custom Lift', exId: 'custom-lift-x', rx: { sets: 2, reps: 8 } },
+        { type: 'standard', name: 'Side Plank', rx: { sets: 2, reps: 8 } },
+        { type: 'standard', name: 'DB Bulgarian Split Squat', rx: { sets: 2, reps: 8 } },
+        { type: 'standard', name: 'Jump Box', rx: { sets: 2, reps: 8 } },
+        { type: 'standard', name: 'Plank Hold', rx: { sets: 2, reps: 8 } },
+        { type: 'standard', name: 'Mystery Carry', rx: { sets: 2, reps: 8 } } ] },
+      { title: 'Tests', exercises: [{ type: 'standard', name: 'Vertical Jump', exId: 'vertical-jump', testId: 'vj', rx: { sets: 1, reps: 5 } }] },
+      { title: 'Core', exercises: [{ type: 'circuit', name: 'Core Circuit', rx: { rounds: 2, rest: 30 }, items: [
+        { name: 'Side Plank', exId: 'side-plank', rx: { reps: 8 } }, { name: 'Box Jump', rx: { reps: 5 } }, { name: 'Mystery Move', rx: { reps: 5 } } ] },
+        { type: 'circuit', name: 'Finisher', exId: 'finisher-given', rx: { rounds: 2, rest: 30 }, items: [{ name: 'Side Plank', exId: 'side-plank', rx: { reps: 8 } }] }] } ];
+    P.tests = { list: [{ id: 'vj', name: 'Vertical Jump', unit: 'cm', rule: 'best', better: 'up', tries: 1 }] };
+    const spine = H.SPINE.concat([
+      { id: 'front-plank', name: 'Front Plank', aliases: ['Plank Hold'], equipment: [], cues: { good: [], bad: [] }, purpose: 'Core.' },
+      { id: 'forearm-plank', name: 'Forearm Plank', aliases: ['Plank Hold'], equipment: [], cues: { good: [], bad: [] }, purpose: 'Core.' },
+      { id: 'core-circuit-spine', name: 'Core Circuit', aliases: [], equipment: [], cues: { good: [], bad: [] }, purpose: 'A circuit title that happens to match.' }]);
+    const ids = log => Object.fromEntries(log.map(e => [e.ex, e.exId === undefined ? null : e.exId]));
+    const want = { 'Barbell Back Squat': 'barbell-back-squat', 'Dumbbell Bulgarian Split Squat': 'dumbbell-bulgarian-split-squat', 'Custom Lift': 'custom-lift-x',
+      'Side Plank': 'side-plank', 'DB Bulgarian Split Squat': 'dumbbell-bulgarian-split-squat', 'Jump Box': null, 'Plank Hold': null, 'Mystery Carry': null,
+      'Vertical Jump': 'vertical-jump', 'Core Circuit': null, 'Finisher': 'finisher-given' };   // a circuit title never takes an inferred id (a Spine entry named "Core Circuit" exists); a given one is kept
+    const { ctx, p } = await H.openProgram(browser, { prog: P, spine, stub: { stall: { save_session: true } }, seed: { _altpick: { '1|Goblet Squat': 'alt' } } });
+    await finishDay1(p, 7);
+    let q = await queue(p);
+    const log = (q[0] && q[0].p_session.log) || [];
+    t.check('the queued log gives each card its id: own, an exact name, none for a loose or shared name', JSON.stringify(ids(log)) === JSON.stringify(want), JSON.stringify(ids(log)));
+    t.check('an alt-picked main lift logs the lift done, the written one is not logged', !log.some(e => e.ex === 'Goblet Squat') && ids(log)['Dumbbell Bulgarian Split Squat'] === 'dumbbell-bulgarian-split-squat');
+    const circ = log.find(e => e.circuit);
+    t.check('a circuit\'s items carry theirs (own, exact name, none), `name` and `w` kept', !!circ && JSON.stringify(circ.items) === JSON.stringify([{ name: 'Side Plank', w: '', exId: 'side-plank' }, { name: 'Box Jump', w: '', exId: 'box-jump' }, { name: 'Mystery Move', w: '' }]), JSON.stringify(circ && circ.items));
+    const vj = log.find(e => e.ex === 'Vertical Jump');
+    t.check('a test card keeps test: true and carries its id', !!vj && vj.test === true && vj.exId === 'vertical-jump' && vj.reps === null);
+    t.check('an entry with no id has no exId key at all (never null or empty)', log.filter(e => !e.exId).every(e => !('exId' in e)) && !JSON.stringify(log).includes('"exId":null') && !JSON.stringify(log).includes('"exId":""'));
+    const firstIds = JSON.stringify(ids(log));
+    // The same session saved again carries the same ids.
+    const s0 = await nCalls(p, 'save_session');
+    await p.evaluate(() => recordSessionToCloud('1'));
+    await calledAgain(p, 'save_session', s0);
+    q = await queue(p);
+    t.check('the same session saved twice carries the same ids', q.length === 1 && JSON.stringify(ids(q[0].p_session.log)) === firstIds);
+    // Offline resend: the server answers at the next open and receives the queued log with its ids.
+    await reopen(p, { stall: {} });
+    await H.until(p, id => JSON.parse(localStorage.getItem(id + '_csq') || '[]').length === 0, 5000, ID);
+    const sent = (await saves(p)).filter(x => x.p_day === 1).pop();
+    t.check('the resend after the queue carries the same ids', !!sent && JSON.stringify(ids(sent.p_session.log)) === firstIds, sent && JSON.stringify(ids(sent.p_session.log)));
+    t.check('no page errors', p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
   await browser.close();
   process.exit(t.report() ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

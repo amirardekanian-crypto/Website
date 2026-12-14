@@ -1,0 +1,87 @@
+{
+  "area": "2026-12-13: records Phase 0 (Amir and Codex: \"Clearly distinguish lifts tracked, baselines, personal records, estimated and tested maxes\"). Personal records' card and page, a lift's page and its entries. The wording here is Codex's review, approved by Amir (2026-12-13): Codex reviews and approves athlete-facing Farsi before it ships.",
+  "exact": {
+    "Baseline": "نقطهٔ شروع",
+    "Your baseline": "نقطهٔ شروعت",
+    "The same as your baseline": "بدون تغییر نسبت به شروع",
+    "Personal record": "رکورد شخصی",
+    "personal record": "رکورد شخصی",
+    "personal records": "رکورد شخصی",
+    "lift tracked": "حرکت ثبت‌شده",
+    "lifts tracked": "حرکت ثبت‌شده",
+    "Your newest numbers": "آخرین نتایجت",
+    "Tested max": "نتیجهٔ تست قدرت",
+    "Estimated from your sets": "تخمین بر اساس ست‌هات",
+    "Entered by you": "ثبت دستی",
+    "Your first result sets the baseline. Beat your previous best in training to earn a personal record.": "اولین نتیجه‌ای که برای هر حرکت ثبت می‌کنی، نقطهٔ شروعته. هر وقت تو تمرین از بهترین نتیجهٔ قبلیت بهتر عمل کنی، یه رکورد شخصی جدید ثبت می‌کنی.",
+    "Personal records": "رکوردهای شخصی",
+    "Every lift, newest first": "حرکت‌هات به‌ترتیب آخرین ثبت",
+    "Your other lifts": "بقیهٔ حرکت‌هات",
+    "Add your body weight": "وزنت رو ثبت کن",
+    "Rough estimate": "دقت تخمین: پایین",
+    "Each medal is the most you could lift once, worked out from your sets, a strength test or a result you entered yourself.": "عدد روی هر مدال نشون می‌ده حداکثر چه وزنه‌ای رو می‌تونی برای یک تکرار جابه‌جا کنی. این عدد می‌تونه بر اساس ست‌های تمرینت، نتیجهٔ تست قدرتت یا اطلاعاتی که خودت وارد کردی محاسبه بشه.",
+    "Sharp estimate": "دقت تخمین: بالا",
+    "Good estimate": "دقت تخمین: متوسط",
+    "These show your best set instead of an estimated max. Tap one to see its history.": "برای این حرکت‌ها، به‌جای تخمین حداکثر قدرت، بهترین ستت رو نشون می‌دیم. روی هر حرکت بزن تا سابقه‌اش رو ببینی.",
+    "Each result shows the set it was worked out from. The fewer reps you did and the fewer you had left, the sharper the estimate.": "کنار هر نتیجه می‌تونی ببینی از روی کدوم ست محاسبه شده. هرچه تعداد تکرارها و تکرارهای باقی‌مونده کمتر باشه، اپ دقت تخمین رو بالاتر در نظر می‌گیره.",
+    "Trained without the app, or did a strength test? Add your result here.": "بیرون از اپ تمرین کردی یا تست قدرت دادی؟ نتیجه‌ات رو اینجا ثبت کن."
+  },
+  "patterns": [
+    [
+      "(\\d+) lifts? tracked",
+      "{n1} حرکت ثبت‌شده"
+    ],
+    [
+      "\\+([\\d.]+) kg since your baseline",
+      "{n1} کیلو بیشتر از اولین نتیجه‌ات"
+    ],
+    [
+      "\\+([\\d.]+) lb since your baseline",
+      "{n1} پوند بیشتر از اولین نتیجه‌ات"
+    ],
+    [
+      "\\+([\\d.]+) plates? since your baseline",
+      "{n1} پلیت بیشتر از اولین نتیجه‌ات"
+    ],
+    [
+      "−([\\d.]+) kg since your baseline",
+      "{n1} کیلو کمتر از اولین نتیجه‌ات"
+    ],
+    [
+      "−([\\d.]+) lb since your baseline",
+      "{n1} پوند کمتر از اولین نتیجه‌ات"
+    ],
+    [
+      "−([\\d.]+) plates? since your baseline",
+      "{n1} پلیت کمتر از اولین نتیجه‌ات"
+    ],
+    [
+      "Tested max on (.+)",
+      "نتیجهٔ تست قدرت · {d1}"
+    ],
+    [
+      "Estimated from your sets on (.+)",
+      "تخمین بر اساس ست‌هات · {d1}"
+    ],
+    [
+      "Entered by you on (.+)",
+      "ثبت دستی · {d1}"
+    ],
+    [
+      "([\\d.,]+) kg × (\\d+) reps?",
+      "{n1} کیلو × {n2} تکرار"
+    ],
+    [
+      "([\\d.,]+) lb × (\\d+) reps?",
+      "{n1} پوند × {n2} تکرار"
+    ],
+    [
+      "([\\d.,]+) plates? × (\\d+) reps?",
+      "{n1} پلیت × {n2} تکرار"
+    ],
+    [
+      "Effort: (\\d+(?:\\.\\d+)?) of 10",
+      "میزان سختی: {n1} از ۱۰"
+    ]
+  ]
+}

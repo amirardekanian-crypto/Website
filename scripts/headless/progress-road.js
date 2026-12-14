@@ -389,7 +389,7 @@ const road = p => p.evaluate(() => [...document.querySelectorAll('#road-wrap .yp
         && r.lifts.some(x => x.n === 'Back Squat' && x.f === '60 → 72.5 kg' && x.p === '+12.5 kg') && r.lifts.every(x => x.stair), JSON.stringify(r.lifts));
       t.check('Results: Your tools are buttons with a window each: Body weight (79.8 kg, the change of your average named with its range, a line of readings), then Personal records (a medal), in that order',
         r.toolsTitle === 'Your tools' && r.tools.length >= 2 && r.tools.every(x => x.tag === 'BUTTON') && r.tools[0].name === 'Body weight' && /^79\.8 ?kg ?(Average (down|up) [\d.]+ kg (in 3 months|since .+)|Same average)/.test(r.tools[0].w)
-        && r.tools[0].s === '4 readings' && r.chart && r.tools[1].name === 'Personal records' && /^\d+ lifts?$/.test(r.tools[1].s) && r.medals >= 1 && r.medals <= 3, JSON.stringify(r.tools));
+        && r.tools[0].s === '4 readings' && r.chart && r.tools[1].name === 'Personal records' && /^\d+ lifts? tracked$/.test(r.tools[1].s)   /* records Phase 0 (2026-12-13): lifts tracked */ && r.medals >= 1 && r.medals <= 3, JSON.stringify(r.tools));
       t.check('Results: no last cycle\'s line once the new cycle has a session', !r.last.b, JSON.stringify(r.last));
       await p.evaluate(() => document.querySelectorAll('#trend-wrap .lm-row')[0].click());
       t.check('Results: a lift opens its History', !!(await H.until(p, () => { const o = document.getElementById('hist-overlay'); return o && o.classList.contains('visible') && /Romanian Deadlift/.test(o.textContent); }, 4000)));

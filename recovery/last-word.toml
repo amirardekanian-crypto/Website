@@ -33,28 +33,28 @@ id = "tonight-court-today"
 slot = "tonight"
 when = ["big", "court_today"]
 en = "Court and a big session in one day. Eat a proper dinner with protein, and get to bed on time."
-fa = "بازی و یه جلسهٔ سنگین توی یه روز. یه شام حسابی با پروتئین بخورید و سر وقت بخوابید."
+fa = "امروز هم بازی داشتی، هم یه تمرین سنگین. یه شام حسابی بخور که پروتئین هم داشته باشه و سر وقت بخواب."
 
 [[line]]
 id = "tonight-big-late"
 slot = "tonight"
 when = ["big", "late"]
 en = "Big one, and a late finish. Have protein with dinner, then give yourself time to wind down before bed."
-fa = "جلسهٔ سنگینی بود و دیر تموم شد. شام رو با پروتئین بخورید و قبل از خواب به خودتون وقت بدید که آروم بشید."
+fa = "امروز تمرینت سنگین بود و دیر هم تموم شد. همراه شامت پروتئین بخور و قبل از خواب یه کم به خودت فرصت بده تا آروم بشی."
 
 [[line]]
 id = "tonight-big"
 slot = "tonight"
 when = ["big"]
 en = "Big one today. Protein with dinner and a bit more before bed. Then bed on time."
-fa = "امروز جلسهٔ سنگینی بود. شام با پروتئین، یه کم هم قبل از خواب. بعد سر وقت بخوابید."
+fa = "امروز تمرین سنگینی داشتی. همراه شامت پروتئین بخور، قبل از خواب هم یه مقدار دیگه. سر وقت هم بخواب."
 
 [[line]]
 id = "tonight-normal"
 slot = "tonight"
 when = ["normal"]
 en = "Good session. Eat well tonight and sleep your usual. That's the recovery."
-fa = "جلسهٔ خوبی بود. امشب خوب غذا بخورید و مثل همیشه بخوابید. ریکاوری همینه."
+fa = "تمرین خوبی بود. امشب خوب غذا بخور و مثل همیشه بخواب. همین برای ریکاوری کافیه."
 
 [[line]]
 id = "tonight-easy"
@@ -69,14 +69,14 @@ id = "tomorrow-new-legs"
 slot = "tomorrow"
 when = ["new", "lower"]
 en = "New exercises today, so your legs may be sore for a day or two. That's normal, and it's less next time."
-fa = "امروز حرکت جدید داشتید، پس ممکنه پاهاتون یکی دو روز کوفته باشه. طبیعیه و دفعهٔ بعد کمتر می‌شه."
+fa = "امروز چندتا حرکت جدید داشتی. ممکنه یکی دو روز پاهات کوفته باشه. طبیعیه و دفعهٔ بعد معمولاً کمتر می‌شه."
 
 [[line]]
 id = "tomorrow-new"
 slot = "tomorrow"
 when = ["new"]
 en = "New exercises today, so you may be sore for a day or two. That's normal, and it's less next time."
-fa = "امروز حرکت جدید داشتید، پس ممکنه یکی دو روز کوفته باشید. طبیعیه و دفعهٔ بعد کمتر می‌شه."
+fa = "امروز چندتا حرکت جدید داشتی. ممکنه یکی دو روز عضلاتت کوفته باشن. طبیعیه و دفعهٔ بعد معمولاً کمتر می‌شه."
 
 [[line]]
 id = "tomorrow-week1"
@@ -90,21 +90,21 @@ id = "tomorrow-court-before"
 slot = "tomorrow"
 when = ["big", "court_before"]
 en = "Hard court yesterday and a big session today. If you play tomorrow, keep it easy."
-fa = "دیروز بازی سنگین، امروز هم جلسهٔ سنگین. اگه فردا بازی دارید، سبک بازی کنید."
+fa = "دیروز بازی سنگینی داشتی و امروز هم سنگین تمرین کردی. اگه فردا بازی داری، سبک بازی کن."
 
 [[line]]
 id = "tomorrow-big-legs"
 slot = "tomorrow"
 when = ["big", "lower"]
 en = "Your legs may feel heavy tomorrow. A walk helps. If you play, keep it easy."
-fa = "ممکنه فردا پاهاتون سنگین باشه. پیاده‌روی کمک می‌کنه. اگه بازی دارید، سبک بازی کنید."
+fa = "ممکنه فردا پاهات سنگین باشه. یه کم پیاده‌روی کمک می‌کنه. اگه بازی داری، سبک بازی کن."
 
 [[line]]
 id = "tomorrow-big"
 slot = "tomorrow"
 when = ["big"]
 en = "You may feel it tomorrow. Easy movement helps. If you play, keep it easy."
-fa = "ممکنه فردا حسش کنید. حرکت سبک کمک می‌کنه. اگه بازی دارید، سبک بازی کنید."
+fa = "ممکنه فردا خستگی تمرین امروز رو حس کنی. یه کم تحرک سبک کمک می‌کنه. اگه بازی داری، سبک بازی کن."
 
 # ── The next hard day ───────────────────────────────────────────────────────────────────────────────────────────────────────
 [[line]]
@@ -112,21 +112,21 @@ id = "next-legs"
 slot = "next"
 when = ["big", "lower"]
 en = "Your next hard leg day or hard court day: give it two days if you can."
-fa = "جلسهٔ سنگین بعدی پا یا بازی سنگین بعدی: اگه می‌تونید دو روز فاصله بدید."
+fa = "اگه می‌تونی، تا تمرین سنگین بعدی پا یا بازی سنگین بعدیت دو روز فاصله بذار."
 
 [[line]]
 id = "next-hardsets"
 slot = "next"
 when = ["hardsets"]
 en = "A few sets went to your limit today. Give those muscles two days before you push them hard again."
-fa = "امروز چندتا ست رو تا تهِ توانتون رفتید. قبل از اینکه دوباره سنگین کار کنید، دو روز به اون عضله‌ها فرصت بدید."
+fa = "امروز چندتا ست رو با تمام توانت انجام دادی. قبل از اینکه دوباره به همون عضلات فشار زیادی بیاری، دو روز بهشون فرصت بده."
 
 # ── The one article ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 # At most one, the first rule whose `when` is all true. `articles` is a list: the first one the Library has is used, so an
 # article that is not published yet is simply skipped (What Actually Helps, #145, until recovery-blogs publishes it).
 [article]
 kick_en = "Read"
-kick_fa = "بخونید"
+kick_fa = "بخون"
 
 [[article.rule]]
 when = ["big", "late"]
@@ -139,12 +139,12 @@ articles = ["what-helps-recovery", "training-nutrition"]
 [[article.say]]
 slug = "sleep-and-recovery"
 en = "why sleep does the repairing"
-fa = "چرا خواب کار ترمیم رو انجام می‌ده"
+fa = "چرا خواب به ترمیم عضلات کمک می‌کنه"
 
 [[article.say]]
 slug = "training-nutrition"
 en = "what to eat around training"
-fa = "دور و بر تمرین چی بخورید"
+fa = "قبل و بعد از تمرین چی بخوری"
 
 [[article.say]]
 slug = "what-helps-recovery"
@@ -156,7 +156,7 @@ fa = "بعد از تمرین چی جواب می‌ده و چی نه"
 # saving a Match. Information only (REC-7): nothing in the plan changes.
 [back_to_back]
 en = "Second hard day in a row. Tomorrow easy if you can. Tonight: food and sleep."
-fa = "دومین روز سنگین پشت سر هم. اگه می‌تونید فردا رو سبک بگیرید. امشب: غذا و خواب."
+fa = "دو روز پشت سر هم سنگین کار کردی. اگه می‌تونی فردا رو سبک بگیر. امشب هم خوب غذا بخور و خوب بخواب."
 sessions = ["day-after"]
 
 [after_match]
