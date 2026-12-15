@@ -1,14 +1,14 @@
 {
   "area": "Crew redesign (2026-12-15; Amir and Codex, approved crew.html and crew-medals.html): active today, the Race / Poll / Photo tabs, the podium, points sheet, kind tags and medal cards. Casual تو. Drafts until Amir and Codex have read them.",
   "exact": {
-    "Nobody active yet today": "هنوز کسی امروز تمرین نکرده",
+    "Nobody active yet today": "امروز هنوز کسی فعال نبوده",
     "Be the first on the board today.": "امروز اولین نفر باش.",
     "Race": "مسابقه",
     "Poll": "نظرسنجی",
     "This week in the crew": "این هفته توی تیم",
     "The week in the crew": "هفتهٔ تیم",
     "More this week in the crew": "بقیهٔ این هفته توی تیم",
-    "How points work": "امتیاز چطوری حساب می‌شه",
+    "How points work": "امتیازها چطور حساب می‌شن؟",
     "Everything you train and every habit you tick adds points. Nothing on Crew earns a point: cheers, likes and posts never change your place.": "هر تمرینی که می‌کنی و هر عادتی که تیک می‌زنی امتیاز می‌ده. توی تیم هیچ کاری امتیاز نداره: تشویق، لایک و پست جای تو رو عوض نمی‌کنه.",
     "The 7 days and 30 days boards roll forward every day. Season covers this season only.": "جدول ۷ روز و ۳۰ روز هر روز جلو می‌ره. فصل فقط همین فصل رو حساب می‌کنه.",
     "30 days": "۳۰ روز",
@@ -24,10 +24,12 @@
     "Level up": "سطح جدید",
     "New member": "عضو جدید",
     "Moment": "لحظه",
-    "Double-tap a face to cheer. Tap for their page.": "برای تشویق، دو بار روی صورتش بزن. یه بار بزنی، صفحه‌ش باز می‌شه."
+    "Double-tap a face to cheer. Tap for their page.": "برای تشویق دو بار روی عکسش بزن. با یه ضربه صفحه‌ش باز می‌شه."
   },
   "patterns": [
-    ["(\\d+) active today", "{n1} نفر امروز فعال"],
+    ["(\\d+) active today", "امروز {n1} نفر فعال بودن"],
+    ["(\\d+) (?:person|people)", "{n1} نفر"],
+    ["([^\\d·]+?) and ([^\\d·]+)", "{t1} و {t2}"],
     ["([\\d,]+) points behind (.+)", "{n1} امتیاز عقب‌تر از $2"],
     ["([\\d,]+) points ahead of (.+)", "{n1} امتیاز جلوتر از $2"],
     ["Level with (.+)", "هم‌امتیاز با $1"],

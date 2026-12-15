@@ -13,11 +13,20 @@ const now = Date.now(), iso = ms => new Date(ms).toISOString(), today = iso(now)
 const CK = { me: 'aaaaaaaa-0000-4000-8000-0000000000aa', mina: 'cccccccc-0000-4000-8000-000000000001', reza: 'dddddddd-0000-4000-8000-000000000002', sara: 'eeeeeeee-0000-4000-8000-000000000003',
   omid: 'ffffffff-0000-4000-8000-000000000004', leila: 'bbbbbbbb-0000-4000-8000-000000000005', nina: '99999999-0000-4000-8000-000000000006' };
 const NAME = { me: 'Alex R.', mina: 'Mina S.', reza: 'Reza K.', sara: 'Sara T.', omid: 'Omid P.', leila: 'Leila M.', nina: 'Nina B.' };
-const CAT = [['on_target_2', 'On Target II', 'Hit the daily habit target on 50 days.', 'Hit the habit target 50 days.'], ['sessions_20', '20 sessions', 'Completed 20 sessions with Amir.', 'Twenty sessions in.'],
-  ['ground_covered_2', 'Ground Covered II', 'Reached the step goal 21 days in a row.', 'Steps, 21 days running.'], ['fully_fuelled_2', 'Fully Fuelled II', 'Logged three protein meals a day for 21 days straight.', 'Fuel, 21 days running.'],
-  ['heavy_metal_1', 'Heavy Metal I', 'Trained three days in a row.', 'Three days running.'], ['oiled_up_1', 'Oiled Up I', 'Did mobility work seven days in a row.', 'A week of mobility.'],
-  ['house_rules_1', 'House Rules I', 'Kept up a custom habit for three days straight.', 'Your own habit, 3 days.'], ['dawn_patrol_1', 'Dawn Patrol I', 'Ticked off three habits in one day.', 'Three habits in a day.']];
-const ACH = { athlete_id: H.ID, ready: true, items: CAT.map(c => ({ id: c[0], name: c[1], meaning: 'consistency', rule: c[2], caption: c[3], size: 'win', xp: 10, origin: 'new' })) };
+// The REAL catalogue (career/achievements.toml: name, meaning, rule, caption), so a medal's line is the wording an athlete sees and its Farsi is the word lists' (22-server-words.json)
+const REAL = (() => {
+  const out = []; let cur = null;
+  fs.readFileSync(path.join(__dirname, '..', '..', 'career', 'achievements.toml'), 'utf8').split(/\r?\n/).forEach(l => {
+    const h = /^\[achievement\.([a-z0-9_]+)\]/.exec(l);
+    if (h) { cur = { id: h[1], size: 'win', xp: 10, origin: 'new' }; out.push(cur); return; }
+    const m = cur && /^(name|meaning|rule|caption)\s*=\s*"(.*)"\s*$/.exec(l);
+    if (m) cur[m[1]] = m[2].replace(/\\"/g, '"');
+  });
+  return out.filter(x => x.name && x.meaning && x.rule);
+})();
+const PICK = ['on_target_2', 'sessions_20', 'ground_covered_2', 'fully_fuelled_2', 'heavy_metal_1', 'oiled_up_1', 'house_rules_1', 'dawn_patrol_1'];
+const CAT = PICK.map(id => REAL.find(x => x.id === id));
+const ACH = { athlete_id: H.ID, ready: true, items: REAL };
 
 function bell(o = {}) {
   const b = {
@@ -35,9 +44,12 @@ function bell(o = {}) {
       { t: 'line', key: 'ln-one', who: NAME.mina, ck: CK.mina, me: false, fv: null, at: iso(now - 40 * 60e3), kudos: { n: 4, mine: false, names: [] },
         parts: [{ k: 'achievement', id: 'on_target_2', name: 'On Target II' }] },
       { t: 'line', key: 'ln-many', who: NAME.sara, ck: CK.sara, me: false, fv: null, at: iso(now - 3600e3), kudos: { n: 2, mine: false, names: [] },
-        parts: CAT.slice(0, 8).map(c => ({ k: 'achievement', id: c[0], name: c[1] })) },
+        parts: CAT.slice(0, 8).map(c => ({ k: 'achievement', id: c.id, name: c.name })) },
       { t: 'line', key: 'ln-three', who: NAME.leila, ck: CK.leila, me: false, fv: null, at: iso(now - 5400e3), kudos: { n: 1, mine: false, names: [] },
-        parts: CAT.slice(0, 3).map(c => ({ k: 'achievement', id: c[0], name: c[1] })) },
+        parts: CAT.slice(0, 3).map(c => ({ k: 'achievement', id: c.id, name: c.name })) },
+      { t: 'line', key: 'ln-all', who: NAME.nina, ck: CK.nina, me: false, fv: null, at: iso(now - 6000e3), kudos: { n: 3, mine: false, names: [] }, parts: REAL.map(c => ({ k: 'achievement', id: c.id, name: c.name })) },
+      { t: 'line', key: 'ln-names', who: NAME.reza, ck: CK.reza, me: false, fv: null, at: iso(now - 6100e3), kudos: { n: 4, mine: false, names: ['Mina S.', 'Sara T.'] }, parts: [{ k: 'level', n: 12 }] },
+      { t: 'line', key: 'ln-two', who: NAME.sara, ck: CK.sara, me: false, fv: null, at: iso(now - 6200e3), kudos: { n: 2, mine: false, names: ['Mina S.', 'Reza K.'] }, parts: [{ k: 'level', n: 13 }] },
       { t: 'post', id: '66666666-7777-8888-9999-000000000000', who: NAME.omid, ck: CK.omid, me: false, amir: false, kind: 'post', body: 'First session back on court today. That felt good!', photo: false,
         at: iso(now - 7200e3), pinned: false, left: 7, kudos: { n: 2, mine: false, names: [] } },
     ],
@@ -130,7 +142,7 @@ const scrollTo = (p, sel) => p.evaluate(s => { const e = document.querySelector(
     await p.evaluate(() => document.querySelector('#crew-body .cr-line[data-key="ln-many"] .cr-mmo').click()); await H.settle(p);
     const sh = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); return { open: document.getElementById('hist-overlay').classList.contains('visible'), label: m.getAttribute('aria-label'),
       title: (m.querySelector('.readiness-title') || {}).textContent, rows: [...m.querySelectorAll('.cr-mrow')].map(r => (r.querySelector('.t') || {}).textContent + ' | ' + (r.querySelector('.q') || {}).textContent), svgs: m.querySelectorAll('.cr-mre svg').length }; });
-    C.check('every medal opens with its name and how it was earned, the dialog named for what it holds', sh.open && sh.title === '8 achievements' && sh.rows.length === 8 && /^On Target II \| Hit the daily habit target on 50 days\.$/.test(sh.rows[0]) && sh.svgs === 8 && sh.label === 'Sara’s 8 achievements', JSON.stringify(sh));
+    C.check('every medal opens with its name and how it was earned, the dialog named for what it holds', sh.open && sh.title === '8 achievements' && sh.rows.length === 8 && /^On Target II \| .*50 days/.test(sh.rows[0]) && sh.svgs === 8 && sh.label === 'Sara’s 8 achievements', JSON.stringify(sh));
     await shot(p, 'medals-sheet-en-390-light');
     await p.evaluate(() => history.back()); await H.settle(p);
     C.check('Back closes it', await p.evaluate(() => !document.getElementById('hist-overlay').classList.contains('visible') && document.getElementById('hist-overlay').querySelector('.readiness-modal').getAttribute('aria-label') === 'Exercise history'));
@@ -163,6 +175,49 @@ const scrollTo = (p, sel) => p.evaluate(s => { const e = document.querySelector(
     await H.settle(p);
     C.check('a cheer is shown on the face, and the face says Cheered', await p.evaluate(() => !!document.querySelector('#crew-body .cr-today .cr-ttp.is-cheered .cr-ttd')));
     C.check('no page errors', !p.errs.length, p.errs.join(' | '));
+    await ctx.close();
+  }
+
+  // 1b. Farsi, with the real catalogue: the words Codex corrected, the reaction line, the hello draft, the poll line, every medal's description
+  {
+    const { ctx, p } = await open(browser, { w: 390, fa: true, bell: bell() });
+    const f = await p.evaluate(() => ({ head: document.querySelector('#crew-body .cr-th h2').textContent, hint: (document.querySelector('#crew-body .cr-hint') || {}).textContent || '', how: document.querySelector('#crew-race .cr-how').textContent.replace(/ⓘ/, '').trim(),
+      kw: ['ln-all', 'ln-names', 'ln-two'].map(k => { const e = document.querySelector('#crew-body .cr-line[data-key="' + k + '"] small[data-kw] .cr-kww'); return e ? e.textContent.replace(/[\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim() : null; }) }));
+    C.check('Farsi: "امروز ۵ نفر فعال بودن", the hint and "امتیازها چطور حساب می‌شن؟" are Codex\'s words', f.head === 'امروز ۵ نفر فعال بودن' && f.hint === 'برای تشویق دو بار روی عکسش بزن. با یه ضربه صفحه‌ش باز می‌شه.' && f.how === 'امتیازها چطور حساب می‌شن؟', JSON.stringify(f));
+    C.check('Farsi: a reaction line is whole Farsi or names: "۳ نفر", "Mina S. ، Sara T. و ۲ نفر دیگه" style, never "and"', !f.kw.some(x => /\band\b|others/.test(x || '')) && f.kw[0] === '۳ نفر' && f.kw[1] === 'Mina S.، Sara T. و ۲ نفر دیگه' && f.kw[2] === 'Mina S. و Reza K.', JSON.stringify(f.kw));
+    await p.evaluate(() => document.getElementById('crew-hub-poll').click()); await H.settle(p);
+    const ft = await p.evaluate(() => (document.querySelector('#crew-body .cr-hubb[data-hub="poll"] .ft') || {}).textContent || '');
+    C.check('Farsi: the poll line is "رأی بده تا نتیجه رو ببینی. نظرسنجی <روز> تموم می‌شه." with the closing day dynamic', /^رأی بده تا نتیجه رو ببینی\. نظرسنجی (شنبه|یکشنبه|دوشنبه|سه‌شنبه|چهارشنبه|پنجشنبه|جمعه) تموم می‌شه\.$/.test(ft), ft);
+    // the whole real catalogue as medals: every description has its Farsi
+    await p.evaluate(() => { AAI18N.missing && AAI18N.missing.clear && AAI18N.missing.clear(); document.querySelector('#crew-body .cr-line[data-key="ln-all"] .cr-mmo').click(); });
+    await H.settle(p);
+    const all = await p.evaluate(() => { const rows = [...document.querySelectorAll('#hist-overlay .cr-mrow .q')].map(x => x.textContent); return { n: rows.length, latin: rows.filter(x => /[A-Za-z]{3}/.test(x.replace(/\u2066[^\u2069]*\u2069/g, '')))   /* a name the app keeps in English (Full Month, Spine) is wrapped as one and is not counted */.slice(0, 5) }; });
+    C.check('Farsi: every one of the catalogue\'s medals lists its description in Farsi (22-server-words.json)', all.n === REAL.length && !all.latin.length, JSON.stringify([all.n, REAL.length, all.latin]));
+    await p.evaluate(() => history.back()); await H.settle(p);
+    // the marks (trophies) too: every tier of every mark, its rule
+    await p.evaluate(() => {
+      const parts = []; Object.keys(careerMarks()).forEach(item => careerMarks()[item].at.forEach(n => parts.push({ k: 'mark', item, at: n })));
+      BELL.items.unshift({ t: 'line', key: 'ln-marks', who: 'Nina B.', ck: '99999999-0000-4000-8000-000000000006', me: false, fv: null, at: new Date().toISOString(), kudos: { n: 0, mine: false, names: [] }, parts });
+      renderCrew(); openCrewMedals('ln-marks'); return 1; });
+    await H.settle(p); await p.waitForTimeout(400);
+    const mk = await p.evaluate(() => { const parts = []; Object.keys(careerMarks()).forEach(item => careerMarks()[item].at.forEach(n => parts.push({ k: 'mark', item, at: n }))); const rows = [...document.querySelectorAll('#hist-overlay .cr-mrow')].map(r => [r.querySelector('.t').textContent, (r.querySelector('.q') || {}).textContent || '']);
+      const bad = rows.filter(r => /[A-Za-z]{3}/.test((r[0] + ' ' + r[1]).replace(/\u2066[^\u2069]*\u2069/g, ''))); return { n: rows.length, parts: parts.length, bad: bad.slice(0, 4) };
+    });
+    C.check('Farsi: every mark tier\'s name and rule is Farsi too', mk.n === mk.parts && mk.n > 5 && !mk.bad.length, JSON.stringify(mk));
+    await p.evaluate(() => history.back()); await H.settle(p);
+    // the hello draft follows the app's language; what the athlete wrote is never touched
+    const hd = await p.evaluate(() => {
+      const k = crewKeepKey(), out = {};
+      out.fa = crewHelloDraft('fa'); out.en = crewHelloDraft('en');
+      out.say = (() => { let d = ''; const o = window.openCrewPost; return AAI18N.fa; })();
+      const open = () => { openCrewPost(); const v = document.querySelector('#hist-overlay .cr-txt').value; closeHistorySheet(); return v; };
+      localStorage.setItem(k, out.en); out.swapped = open();
+      localStorage.setItem(k, out.en + ' Also I love padel.'); out.edited = open();
+      localStorage.setItem(k, 'my own words'); out.own = open();
+      return out;
+    });
+    C.check('Farsi: the app\'s own hello draft is Farsi ("سلام تیم، من … هستم."), an English draft kept from before is swapped, and an edited or written text is left alone', /^سلام تیم، من \S+ هستم\./.test(hd.fa) && hd.swapped === hd.fa && hd.edited === hd.en + ' Also I love padel.' && hd.own === 'my own words', JSON.stringify(hd));
+    C.check('Farsi: no page errors', !p.errs.length, p.errs.join(' | '));
     await ctx.close();
   }
 

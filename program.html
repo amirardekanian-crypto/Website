@@ -21751,6 +21751,8 @@ function crewPartText(p) {
 function crewKudosWords(k) {
   if (!k || !k.n) return '';
   const names = (k.mine ? ['You'] : []).concat(k.names || []), shown = names.slice(0, 2), rest = Number(k.n) - shown.length;
+  // No names (the server sent a count only): "4 people", never a line that starts with "and" (it had no Farsi to stand on).
+  if (!shown.length) return rest > 0 ? rest + (rest === 1 ? ' person' : ' people') : '';
   if (rest > 0) return shown.join(', ') + ' and ' + rest + (rest === 1 ? ' other' : ' others');
   return crewList(shown);
 }
@@ -26555,6 +26557,11 @@ function openCrewPost(mode, dayId, opts) {
   // it. A session's own draft is written fresh by crewSessionDraft(), so only a plain post is kept.
   let kept = '';
   if (!ses && !ac) { try { kept = String(localStorage.getItem(crewKeepKey()) || ''); } catch (e) { kept = ''; } }
+  // A line the app wrote itself (the hello) follows the app's language; anything the athlete typed or changed is never touched: only a text that is EXACTLY the app's own draft in the other language is swapped.
+  if (kept && !ses && !ac) {
+    const en = crewHelloDraft('en'), fa = crewHelloDraft('fa'), want = window.AAI18N && AAI18N.fa ? fa : en;
+    if (want && kept !== want && (kept === en || kept === fa)) { kept = want; try { _lsRawSet(crewKeepKey(), kept); } catch (e) {} }
+  }
   let draft = ses ? crewSessionDraft(dayId) : ac ? '' : kept;
   // Hello, crew (86): someone who has never posted opens the composer to a short hello built from their own page, once. It is kept like anything typed and not sent, so editing it or clearing it sticks.
   let hello = '';
@@ -41253,7 +41260,7 @@ function crewSayHello(ck) {
   const me = crewMe();
   if (me.under13 || !crewOn()) return;
   if (!me.can_post) { crewLikeAsk(); return; }
-  openCrewPost('post', null, { draft: `Welcome to the crew, ${crewFirstOf(ck)}.` });
+  openCrewPost('post', null, { draft: window.AAI18N && AAI18N.fa ? `به تیم خوش اومدی، ${crewFirstOf(ck)}.` : `Welcome to the crew, ${crewFirstOf(ck)}.` });
 }
 window.crewSayHello = crewSayHello;
 // A folded crew notification ("The crew has been busy") opens the Inbox, a single one keeps step 1's landing. sw.js sends #inbox for the first.
@@ -41440,12 +41447,17 @@ function crewPostedKey() { return ATHLETE_ID + '_crewposted'; }
 function crewHelloWanted() {
   try { return !localStorage.getItem(crewHelloKey()) && !localStorage.getItem(crewPostedKey()) && crewMinePosts() === 0; } catch (e) { return false; }
 }
-function crewHelloDraft() {
+function crewHelloDraft(lang) {
+  const fa = lang ? lang === 'fa' : !!(window.AAI18N && AAI18N.fa);
   const c = crewPageGet('me'), p = c && c.p, a = (DATA && DATA.athlete) || {};
   const first = (p && plFirst(p)) || String(a.firstName || '').trim() || String(crewMe().name || '').trim().split(/\s+/)[0] || '';
   if (!first) return '';
   const sport = p ? String(playerSportLine(p)).split(' · ')[0].toLowerCase() : '';
   const days = ((DATA && DATA.workouts && DATA.workouts.days) || []).length;
+  if (fa) {
+    const dg = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]), sp = sport ? (AAI18N.t(sport.charAt(0).toUpperCase() + sport.slice(1)) || sport) : '';
+    return `سلام تیم، من ${first} هستم.` + (sp ? ` ${sp} بازی می‌کنم.` : '') + (days > 0 && days < 8 ? ` هفته‌ای ${dg(days)} روز تمرین می‌کنم.` : '');
+  }
   return `Hi crew, I'm ${first}.` + (sport ? ` I play ${sport}.` : '') + (days > 0 && days < 8 ? ` Training ${days} ${days === 1 ? 'day' : 'days'} a week.` : '');
 }
 // The question above Amir's answer (88 A, 91): a post of Amir's whose session holds { ask: { q, by } } draws the quoted question first, then his answer as the post's body.
