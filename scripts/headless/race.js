@@ -2,7 +2,7 @@
 //
 // The race is the first card of Crew's strip (redesign stage 7, 2026-12-08), under Today's faces and above the Bell: your place big, how far
 // from the next one (or how far ahead of the second), the top three and you; its scope follows the pick kept on this phone. The whole board's
-// page keeps the three tabs (7 days, Month, Season) that ask crew_board(p_scope), the seven dots of the last 7 days on the 7-day board, "N active
+// page keeps the three tabs (7 days, 30 days, Season) that ask crew_board(p_scope), the seven dots of the last 7 days on the 7-day board, "N active
 // days" on the others, first place's face ringed, ▲/▼ against the last day this phone saw the board; every copy stays off the progress push; a
 // server before stage120 gets the season alone, with no tabs. Made-up people only. Serve the repo first (see lib.js: PLAYWRIGHT, CHROMIUM, BASE).
 'use strict';
@@ -30,12 +30,12 @@ const waitTab = p => p.waitForFunction(() => !!document.querySelector('#global-t
 const card = p => p.evaluate(() => {
   const c = document.getElementById('crew-race');
   if (!c) return null;
-  const all = [...document.querySelectorAll('#crew-body > *')], strip = c.closest('.cr-stripw');
+  const all = [...document.querySelectorAll('#crew-body > *')], strip = c.closest('.cr-hub');
   return {
-    idx: all.indexOf(strip), todayIdx: all.findIndex(e => e.classList && e.classList.contains('cr-today')), bellIdx: all.findIndex(e => /The Bell/.test(e.textContent || '') && e.tagName === 'H2'),
-    head: ((c.querySelector('h3') || {}).textContent || '') + ' ' + ((c.querySelector('.cr-sc-n') || {}).textContent || ''),
+    idx: all.indexOf(strip), todayIdx: all.findIndex(e => e.classList && e.classList.contains('cr-today')), bellIdx: all.findIndex(e => e.classList && e.classList.contains('cr-bellh')),
+    head: ((c.querySelector('h3') || {}).textContent || '') + ' ' + CREW_SCOPE_WORDS[crewScopeNow()][1],
     rows: [...c.querySelectorAll('.cr-rr')].map(r => ['.p', '.n', '.x'].map(q => (r.querySelector(q) || {}).textContent).join(' ')),
-    big: (c.querySelector('.cr-race-me b') || {}).textContent || '', chase: (c.querySelector('.cr-race-me span') || {}).textContent || '',
+    pods: c.querySelectorAll('.cr-pod').length, seg: [...c.querySelectorAll('.cr-seg button')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join('|'), chase: (c.querySelector('.cr-gap') || {}).textContent || '',
     door: !!c.querySelector('.cr-sc-more'), tabs: !!c.querySelector('.cr-seg'),
   };
 });
@@ -64,11 +64,11 @@ const board = p => p.evaluate(() => {
     await p.evaluate(() => goTo('crew')); await p.waitForTimeout(900);
     const s = await card(p);
     C.check('the Race is on Crew', !!s, JSON.stringify(s));
-    C.check('…the strip\'s first card, under Today\'s faces and above the Bell', s && s.todayIdx >= 0 && s.idx === s.todayIdx + 1 && s.idx < s.bellIdx, s && [s.todayIdx, s.idx, s.bellIdx].join(' < '));
+    C.check('…the week\'s box, under Today\'s faces and above the Bell', s && s.todayIdx >= 0 && s.idx === s.todayIdx + 1 && s.idx < s.bellIdx, s && [s.todayIdx, s.idx, s.bellIdx].join(' < '));
     C.check('…titled The race, Last 7 days', s && /The race/.test(s.head) && /Last 7 days/i.test(s.head), s && s.head);
-    C.check('…no tabs on the card (they are on the whole board\'s page)', s && !s.tabs);
-    C.check('…the top three, then you', s && s.rows.length === 4 && /^1 Dennis K\./.test(s.rows[0]) && /^5 You/.test(s.rows[3]), s && JSON.stringify(s.rows));
-    C.check('…your place big and how far from the one above you (even past the top three)', s && s.big === '5th' && /^122 behind Sam$/.test(s.chase), s && (s.big + ' | ' + s.chase));
+    C.check('…the three periods are tabs on the card itself (7 days picked)', s && s.tabs && s.seg === '7 days*|30 days|Season', s && s.seg);
+    C.check('…the podium of three, then the person ahead and you', s && s.pods === 3 && s.rows.length === 2 && /^4 Sam R\./.test(s.rows[0]) && /^5 You/.test(s.rows[1]), s && JSON.stringify([s.pods, s.rows]));
+    C.check('…how far from the one above you (even past the top three)', s && /^122 points behind Sam$/.test(s.chase), s && s.chase);
     C.check('…and the whole board behind its door', s && s.door);
     const asked = await p.evaluate(() => (window.__STUB.params || []).filter(x => x[0] === 'crew_board').map(x => (x[1] || {}).p_scope || 'season'));
     C.check('it asks crew_board for the 7 days', asked.includes('week'), asked.join());
@@ -81,18 +81,18 @@ const board = p => p.evaluate(() => {
     // the Month tab, on the board's page
     await p.click('#crewboard-body .cr-seg button[data-scope="month"]'); await p.waitForTimeout(700);
     const m = await board(p);
-    C.check('Month: the tab is picked and the board is the 30 days', m.tabs === '7 days|Month*|Season' && /^1 You/.test(m.rows[0]) && m.title === 'Last 30 days', m.tabs + ' ' + m.rows[0]);
+    C.check('Month: the tab is picked and the board is the 30 days', m.tabs === '7 days|30 days*|Season' && /^1 You/.test(m.rows[0]) && m.title === 'Last 30 days', m.tabs + ' ' + m.rows[0]);
     // "N active days", not "N days" (Amir, 2026-11-22: "change it to active days"; a bare "30 days" read like the window)
     C.check('…"N active days" under a name in place of dots', m.dn[0] === '30 active days' && !m.dots.join(''), m.dn.join());
     await p.evaluate(() => goTo('crew')); await p.waitForTimeout(700);
     const mc = await card(p);
-    C.check('…and the card on Crew follows: Last 30 days, you first, how far ahead of the second', mc && /Last 30 days/i.test(mc.head) && /^1 You/.test(mc.rows[0]) && mc.big === '1st' && /^2,144 ahead of Dennis$/.test(mc.chase), mc && (mc.head + ' | ' + mc.rows[0] + ' | ' + mc.big + ' | ' + mc.chase));
+    C.check('…and the card on Crew follows: Last 30 days, you first, how far ahead of the second', mc && /Last 30 days/i.test(mc.head) && /^1 You/.test(mc.rows[0]) && /^2,144 points ahead of Dennis$/.test(mc.chase) && mc.seg === '7 days|30 days*|Season', mc && (mc.head + ' | ' + mc.rows[0] + ' | ' + mc.chase + ' | ' + mc.seg));
     const kept = await p.evaluate(ID => ({ scope: localStorage.getItem('aa_crew_scope'), week: !!localStorage.getItem(ID + '_crewboard_week'), month: !!localStorage.getItem(ID + '_crewboard_month'), rank: localStorage.getItem(ID + '_crewboard_rank') }), H.ID);
     C.check('the pick and each board are kept on the phone', kept.scope === 'month' && kept.week && kept.month && !!kept.rank, JSON.stringify(kept).slice(0, 200));
     // the whole board follows the tab
     await p.evaluate(() => goTo('crewboard')); await p.waitForTimeout(500);
     const bd = await board(p);
-    C.check('the whole board: its title, the tabs, every row of the month', bd.title === 'Last 30 days' && bd.tabs === '7 days|Month*|Season' && bd.rows.length === 3 && /last 30 days/.test(bd.note), JSON.stringify(bd));
+    C.check('the whole board: its title, the tabs, every row of the month', bd.title === 'Last 30 days' && bd.tabs === '7 days|30 days*|Season' && bd.rows.length === 3 && /last 30 days/.test(bd.note), JSON.stringify(bd));
     await p.click('#crewboard-body .cr-seg button[data-scope="season"]'); await p.waitForTimeout(600);
     const bs = await board(p);
     C.check('…a tab there switches the page too', bs.title === 'This season' && bs.rows.length === 2, JSON.stringify(bs.rows));
@@ -133,11 +133,11 @@ const board = p => p.evaluate(() => {
     const { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, init: "localStorage.setItem('aa_lang_beta', '1'); localStorage.setItem('aa_lang', 'fa');", stub: { bell: bell(), crewBoards: BOARDS } });
     await waitTab(p);
     await p.evaluate(() => goTo('crew')); await p.waitForTimeout(1500);
-    const f = await p.evaluate(() => { const c = document.getElementById('crew-race'); return c ? { fa: !!(window.AAI18N && AAI18N.fa), head: c.querySelector('h3').textContent, big: c.querySelector('.cr-race-me b').textContent, chase: (c.querySelector('.cr-race-me span') || {}).textContent || '', miss: [...(AAI18N.missing || [])].filter(s => /\b(race|points|behind|days|Month|Season)\b/i.test(s)) } : null; });
+    const f = await p.evaluate(() => { const c = document.getElementById('crew-race'); return c ? { fa: !!(window.AAI18N && AAI18N.fa), head: c.querySelector('h3').textContent, chase: (c.querySelector('.cr-gap') || {}).textContent || '', miss: [...(AAI18N.missing || [])].filter(s => /\b(race|points|behind|days|Month|Season)\b/i.test(s)) } : null; });
     await p.evaluate(() => goTo('crewboard')); await p.waitForTimeout(600);
     const ft = await p.evaluate(() => [...document.querySelectorAll('#crewboard-body .cr-seg button')].map(b => b.textContent).join('|'));
-    C.check('Farsi: the card\'s title and the board\'s tabs', f && f.fa && /مسابقه/.test(f.head) && ft === '۷ روز|ماه|فصل', JSON.stringify(f) + ft);
-    C.check('…and the line of how far from the one above (formal, 61-crew.json)', f && /امتیاز/.test(f.chase) && /عقب‌تر از/.test(f.chase) && /^رتبهٔ ۵$/.test(f.big), f && (f.big + ' ' + f.chase));
+    C.check('Farsi: the card\'s title and the board\'s tabs', f && f.fa && /مسابقه/.test(f.head) && ft === '۷ روز|۳۰ روز|فصل', JSON.stringify(f) + ft);
+    C.check('…and the line of how far from the one above (casual, 99-zz-crew-redesign.json)', f && /امتیاز/.test(f.chase) && /عقب‌تر از/.test(f.chase), f && f.chase);
     C.check('…with no English left on it', f && !f.miss.length, f && f.miss.join(' | '));
     C.check('no page errors', !p.errs.length, p.errs.join(' | '));
     await ctx.close();
@@ -147,7 +147,7 @@ const board = p => p.evaluate(() => {
     const { ctx, p } = await H.openProgram(browser, { w: 320, h: 700, stub: { bell: bell(), crewBoards: BOARDS } });
     await waitTab(p);
     await p.evaluate(() => { document.body.setAttribute('data-dark', ''); goTo('crew'); }); await p.waitForTimeout(900);
-    const w = await p.evaluate(() => { const c = document.getElementById('crew-race'); return { over: document.documentElement.scrollWidth - innerWidth, fits: [...c.querySelectorAll('.cr-rr .n, .cr-race-me span')].every(e => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).textOverflow === 'ellipsis') }; });
+    const w = await p.evaluate(() => { const c = document.getElementById('crew-race'); return { over: document.documentElement.scrollWidth - innerWidth, fits: [...c.querySelectorAll('.cr-rr .n, .cr-gap')].every(e => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).textOverflow === 'ellipsis') }; });
     await p.evaluate(() => goTo('crewboard')); await p.waitForTimeout(500);
     const wt = await p.evaluate(() => [...document.querySelectorAll('#crewboard-body .cr-seg button')].every(b => b.scrollWidth <= b.clientWidth + 1));
     C.check('320 px: no sideways scroll, every tab label fits', w.over <= 0 && w.fits && wt, JSON.stringify(w) + wt);

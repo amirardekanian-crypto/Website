@@ -123,3 +123,16 @@ Since stage126 every activity an athlete saves goes to the crew by itself, so a 
 - **The line under a name is `cr-kind`, never `cr-kd`.** `cr-kd` is the Like button's pill (44 px, bordered); the activity label had borrowed its name and drew an empty pill. A plain activity post draws its card
   (kind and minutes) and says nothing under the name; an activity with a photo says *Tennis · 90 min* there.
 - Tests: `scripts/headless/court-told.js`, the feed section. Farsi: `21-crew-feed.json` (*N people*, *Delete your post*).
+
+## The Crew redesign (2026-12-15; Amir and Codex, the approved `crew.html` and `crew-medals.html`)
+
+Display and navigation only: no scoring, XP, privacy, permission or database rule changed. The record, with the functions, is `docs/ref/program-app/78-crew-redesign.md`.
+
+- **Today says how many are active**: *N active today* (you and everyone the day's `people` names), the faces under it, a cheered face says **Cheered** under its name, and the newest member's welcome is one pill row with **Say hello**. Nobody yet: *Nobody active yet today*.
+- **Race, Poll and Photo are three tabs on ONE box** (`crewHubHTML()`, `crewHubPick()`): a tab shows its card and hides the others, nothing is drawn again, so a vote or a period stays. A tab with nothing behind it is not there. Amir's pick, the Open and an empty week's invite stay a swipeable strip under the box.
+- **The race is a podium**: second, first, third; under it the person ahead of you and you, and one line for the gap (*640 points behind Omid*, *N points ahead of …*, *Level with …*). **7 days / 30 days / Season are on the card itself** (`crewPickScope()` redraws only the card and keeps focus); *The whole board* still opens the page that keeps the moves and the 7 dots; **How points work** opens a small sheet.
+- **Share is the one black button in the Bell's heading** (`.cr-comp.cr-share`), named *Share something with the crew*. The wide composer row is gone.
+- **A post, a record and an achievement are told apart in words**: a plain athlete post says **Post** under its name, a moment card wears a tag (*Personal record*, *Achievement(s)*, *Trophy*, *Level up*, *Week held*, *Cycle done*, *New member*, *Honour*, *Move goal*). Avatars, names, timestamps and the heart are kept.
+- **Medals are shown as medals** (`crewMcMedalCard()`, replacing the fan of 2026-11-24): one achievement is ONE large medal with its name and its short line; two or more are the count (*8 achievements earned*), up to **four** real medals and *+N*. The whole block is one button. One medal opens its own sheet (`openCrewAch()`, unchanged); several open a list of EVERY medal with its name and how it was earned, as words (`openCrewMedals()`), and nothing in it opens another page. An honour still leads and keeps the medals as words under it.
+- **A dialog is named for what it holds** (the shared sheet's `aria-label` is set by its opener and reset by `sheetPlain()`/`closeHistorySheet()`): *Share with the crew*, *Tell the crew*, *Achievement: <name>*, *Sara's 8 achievements*, *How points work*.
+- Tests: `scripts/headless/crew-redesign.js` (320 and 390 px, English and Farsi, light and dark, the empty states, Back, the dialogs' names; pictures to `.review/`, untracked) and `crew.js` §16, §21. Farsi: `99-zz-crew-redesign.json`, casual تو, for Amir's and Codex's reading.

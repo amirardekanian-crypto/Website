@@ -7860,6 +7860,80 @@
   #screen-crew .cr-line.cr-mc-best { --kti: var(--k-pow-tint); --kd: var(--k-pow-f); } #screen-crew .cr-line.cr-mc-week, #screen-crew .cr-line.cr-mc-line { --kti: var(--k-str-tint); --kd: var(--k-str-f); }
   #screen-crew .cr-line.cr-mc-level { --kti: var(--k-rec-tint); --kd: var(--k-rec-f); } #screen-crew .cr-line.cr-mc-cycle, #screen-crew .cr-line.cr-mc-joined { --kti: var(--k-hab-tint); --kd: var(--k-hab-f); }
   #screen-crew .cr-line.cr-mc-achievement, #screen-crew .cr-line.cr-mc-mark, #screen-crew .cr-line.cr-mc-honour { --kti: var(--k-cond-tint); --kd: var(--k-cond-f); }
+  /* ══ THE CREW REDESIGN (2026-12-15; Amir and Codex, the approved crew.html and crew-medals.html): the week's three tabs on one box, the race as a podium, Share in the Bell's heading, medals shown as medals.
+     Same tokens as stage 7 (no new colour), logical properties so Farsi mirrors it, nothing under --fs-label, every control 44 px. ══ */
+  #screen-crew .cr-th h2 { font-size: var(--fs-title); }
+  #screen-crew .cr-today .cr-ttd { margin-top: -2px; font: 600 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--k-cond-t); }
+  #screen-crew .cr-today .cr-welc { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px var(--g) 0; padding: 4px 4px 4px 14px; border-radius: 999px; background: var(--row); box-shadow: var(--sh); color: var(--ink); }
+  #screen-crew .cr-today .cr-welc .cr-hi { min-width: 0; overflow-wrap: anywhere; font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; }
+  #screen-crew .cr-today .cr-welc .cr-sayhi { margin: 0; min-height: 44px; background: var(--sand); box-shadow: none; }
+  .cr-hub { margin: 0 var(--g) 8px; }
+  .cr-hubt { display: flex; gap: 4px; padding: 4px; margin: 0 0 8px; border-radius: 18px; background: var(--sand); }
+  .cr-hubt button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 6px; border: 0; border-radius: 14px; background: none; color: var(--grey); cursor: pointer; font: 600 var(--fs-small)/1 'Barlow', sans-serif; }
+  .cr-hubt button.on { background: var(--row); color: var(--ink); box-shadow: var(--sh); }
+  .cr-hubt button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .cr-hubb .cr-sc { flex: none; width: 100%; }
+  .cr-how { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-block: -12px; padding: 0 4px; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--k-cond-t); }
+  .cr-race .cr-seg { margin: 0; }
+  .cr-race .cr-seg button { min-height: 44px; }
+  .cr-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 6px; }
+  .cr-pod { display: grid; justify-items: center; gap: 2px; min-height: 44px; padding: 8px 2px 6px; border-radius: 16px; background: linear-gradient(transparent 30%, var(--sand) 30%); text-align: center; }
+  .cr-pod.p1 { background: linear-gradient(transparent 22%, var(--k-cond-tint) 22%); padding-top: 4px; }
+  .cr-pod:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .cr-pfw { position: relative; display: inline-flex; }
+  .cr-pod .cr-ttf { width: 48px; height: 48px; margin: 0; background: var(--k-cond-tint); color: var(--ink); }
+  .cr-pod.p1 .cr-ttf { width: 56px; height: 56px; box-shadow: 0 0 0 2px var(--row), 0 0 0 4px var(--k-cond-f); }
+  .cr-pod .cr-ttf { box-shadow: 0 0 0 2px var(--row), 0 0 0 3px var(--box); }
+  .cr-pn { position: absolute; inset-block-end: -4px; inset-inline-end: -4px; display: grid; place-items: center; min-width: 20px; height: 20px; border-radius: 10px; background: var(--act); color: var(--act-on); font: 700 var(--fs-label)/1 'Barlow', sans-serif; font-style: normal; box-shadow: 0 0 0 2px var(--row); }
+  .cr-pnm { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  .cr-pod.me .cr-pnm { font-weight: 700; }
+  .cr-ppt { font: 400 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--grey); font-variant-numeric: tabular-nums; }
+  .cr-race .cr-rr { padding-inline: 10px; border-radius: 12px; }
+  .cr-race .cr-rr.me { background: var(--k-cond-tint); }
+  .cr-gap { font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--k-cond-t); }
+  .cr-bellh { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 var(--g); }
+  .cr-bellh .prog-sec { margin: 24px 0 8px; }
+  #screen-crew .cr-bellh .cr-comp { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; width: auto; min-height: 44px; margin: 16px 0 0; padding: 0 16px; border: 0; border-radius: 22px; background: var(--act); color: var(--act-on); box-shadow: none; font: 700 var(--fs-small)/1 'Barlow', sans-serif; }
+  #screen-crew .cr-ptag, #screen-crew .cr-mctag { display: block; font: 700 var(--fs-label)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--kd, var(--k-cond-t)); }
+  #screen-crew .cr-ptag { margin-top: 1px; color: var(--grey); font-weight: 600; }
+  #screen-crew .cr-line.cr-mc-best .cr-mctag { color: var(--k-pow-t); } #screen-crew .cr-line.cr-mc-week .cr-mctag, #screen-crew .cr-line.cr-mc-line .cr-mctag { color: var(--k-str-t); }
+  #screen-crew .cr-line.cr-mc-level .cr-mctag { color: var(--k-rec-t); } #screen-crew .cr-line.cr-mc-cycle .cr-mctag, #screen-crew .cr-line.cr-mc-joined .cr-mctag { color: var(--k-hab-t); }
+  #screen-crew .cr-line.cr-mc-achievement .cr-mctag, #screen-crew .cr-line.cr-mc-mark .cr-mctag, #screen-crew .cr-line.cr-mc-honour .cr-mctag { color: var(--k-cond-t); }
+  /* medals: who and when on top, then ONE button: a large medal with its name and line, or the count and up to four medals */
+  #screen-crew .cr-line.cr-mm { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; padding: 14px 12px 6px 14px; }
+  #screen-crew .cr-mmh { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; min-width: 0; }
+  #screen-crew .cr-mmh .cr-fl { width: 36px; height: 36px; background: var(--row); color: var(--ink); }
+  #screen-crew .cr-mmw { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  #screen-crew .cr-mmn { font: 700 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
+  #screen-crew .cr-mmn .cr-nb { font: inherit; }
+  #screen-crew .cr-mmh .cr-mctag { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--row); }
+  #screen-crew .cr-mmo { grid-column: 1 / -1; display: block; width: 100%; min-height: 56px; margin: 6px 0 2px; padding: 8px 0 12px; border: 0; border-bottom: 1px solid var(--hair); background: none; color: inherit; text-align: start; font: inherit; cursor: pointer; }
+  #screen-crew .cr-mmo:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 10px; }
+  #screen-crew .cr-mmone { display: flex; align-items: center; gap: 14px; }
+  #screen-crew .cr-art { display: block; flex: none; width: 56px; filter: drop-shadow(0 3px 2px rgba(0,0,0,.14)); }
+  #screen-crew .cr-art.big { width: 80px; }
+  #screen-crew .cr-art svg { display: block; width: 100%; height: auto; }
+  #screen-crew .cr-mmt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+  #screen-crew .cr-mmt strong, #screen-crew .cr-mmtop strong { font: 700 var(--fs-lead)/1.25 'Barlow', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
+  #screen-crew .cr-mmd { font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); overflow-wrap: anywhere; }
+  #screen-crew .cr-arr { flex: none; font: 400 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
+  html.is-fa #screen-crew .cr-arr { display: inline-block; transform: scaleX(-1); }
+  #screen-crew .cr-mmtop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  #screen-crew .cr-mmrow { display: flex; align-items: center; justify-content: flex-start; gap: 2%; margin-top: 12px; }
+  #screen-crew .cr-mmrow .cr-art { width: 19%; }
+  #screen-crew .cr-more { flex: none; display: grid; place-items: center; width: 16%; aspect-ratio: 1; border-radius: 50%; background: var(--row); color: var(--k-cond-t); font: 700 var(--fs-body)/1 'Barlow', sans-serif; }
+  #screen-crew .cr-mmr { grid-column: 1 / -1; }
+  #screen-crew .cr-mm .cr-react { grid-column: 1 / -1; justify-self: end; }
+  #screen-crew .cr-mm .cr-react.is-menu { grid-column: 1 / -1; }
+  /* what the medals open: every one, its name and how it was earned */
+  #hist-overlay .cr-mlist { display: flex; flex-direction: column; margin-top: 8px; }
+  #hist-overlay .cr-mrow { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 0; }
+  #hist-overlay .cr-mrow + .cr-mrow { border-top: 1px solid var(--hair); }
+  #hist-overlay .cr-mre { display: block; flex: none; width: 54px; height: 54px; }
+  #hist-overlay .cr-mre svg { display: block; width: 54px; height: 54px; }
+  #hist-overlay .cr-mrt { display: flex; flex-direction: column; flex: 1; gap: 2px; min-width: 0; }
+  #hist-overlay .cr-mrt .t { font: 700 var(--fs-body)/1.25 'Barlow', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
+  #hist-overlay .cr-mrt .q { font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); overflow-wrap: anywhere; }
   #screen-crew .cr-mcbig { font: 700 var(--fs-lead)/1.15 'Barlow', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
   #screen-crew .cr-mcd { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--kd, var(--k-pow-f)); color: var(--on-look); font: 800 var(--fs-small)/.95 'Barlow Condensed', sans-serif; letter-spacing: 0; text-align: center; }
   #screen-crew .cr-mcbig .c { color: var(--ink); }
@@ -21645,7 +21719,7 @@ function crewPostHTML(it) {
   // The line under the name says what the post was. A plain activity post draws its card (kind and minutes) right below, so the line would only say it twice:
   // it is there for an activity that has a photo instead of the card, and then carries the minutes too (2026-11-24: `cr-kind`, no longer the Like button's `cr-kd`).
   const sub = it.amir ? '<small>to the crew</small>' : (it.kind === 'session' ? `<small class="cr-kind">${actIconHtml('gym', 'cr-kic')}<span>${it.session && it.session.day ? 'Day ' + Number(it.session.day) + ' done' : 'A session done'}</span></small>`
-    : act && it.photo ? `<small class="cr-kind">${actIconHtml(act.kind, 'cr-kic')}<span>${esc(ACT_LABEL[act.kind] || 'Activity')}</span>${act.mins > 0 ? `<span class="cr-kdm">${act.mins} min</span>` : ''}</small>` : '');
+    : act && it.photo ? `<small class="cr-kind">${actIconHtml(act.kind, 'cr-kic')}<span>${esc(ACT_LABEL[act.kind] || 'Activity')}</span>${act.mins > 0 ? `<span class="cr-kdm">${act.mins} min</span>` : ''}</small>` : act ? '' : '<small class="cr-ptag">Post</small>');
   const top = it.pinned ? `<span class="cr-pin${_crewFreshPin === it.id ? ' is-new' : ''}">Pinned</span>` : `<span class="cr-when">${esc(crewWhen(it.at))}</span>`;
   const ph = it.photo ? `<button type="button" class="cr-ph" data-ph="${esc(it.id)}" onclick="crewPhotoTap(event, '${esc(it.id)}')" aria-label="Open ${esc(it.amir ? "Amir's" : it.me ? 'your' : (it.who || 'their') + "'s")} photo"><img alt=""><span class="cr-ph-wait">Photo</span>${crewStampHTML(it)}</button>` : '';
   // The post's own Delete now sits in the REACTION foot, beside what the post got (2026-10-20). It used to sit on the
@@ -22011,7 +22085,7 @@ function crewTtFaces(it, today) {
     const done = today && crewCheeredToday(pp.ck), first = String(p.who || '').split(/\s+/)[0];
     return `<span class="cr-fc cr-ttp kk-cond${done ? ' is-cheered' : ''}" data-ck="${esc(pp.ck)}"><button type="button" class="cr-bt cr-ttb" onclick="crewBandTap(event, '${esc(pp.ck)}')"`
       + ` aria-label="${esc(crewDoorLabel(pp) + (canCheer && today ? (done ? '. You cheered them today' : '. Double-tap to cheer') : ''))}">${crewFace(pp, 'tt')}`
-      + `${done ? `<i class="cr-ttc" aria-hidden="true">${CLAP_SVG}</i>` : ''}</button><span class="cr-ttn" dir="auto">${esc(first)}</span></span>`;
+      + `${done ? `<i class="cr-ttc" aria-hidden="true">${CLAP_SVG}</i>` : ''}</button><span class="cr-ttn" dir="auto">${esc(first)}</span>${done ? '<span class="cr-ttd">Cheered</span>' : ''}</span>`;
   }).join('');
   // You first, when you trained. On today's row, with a session from today not yet on the Bell, your face carries a + that opens Tell the crew for it
   // (idea 120 Add Yours): the same door as the finished card, where people already look. A session still goes with a photo.
@@ -22027,24 +22101,54 @@ function crewTtFaces(it, today) {
 function crewFacesHTML() {
   if (!BELL) return '';
   const it = crewTodayItem(), crew = Array.isArray(BELL.crew) ? BELL.crew : [], doors = crewDoorOn();
-  const head = `<div class="cr-th"><h2>Today</h2>${crew.length ? `<button type="button" class="cr-bt cr-th-go" onclick="goTo('crewwho')" aria-label="See who is in the crew">In the crew <span class="chv" aria-hidden="true">›</span></button>` : ''}</div>`;
+  const nAct = it ? (it.me ? 1 : 0) + (Array.isArray(it.people) && it.people.length ? it.people.filter(p => p && p.ck).length : (it.names || []).length) : 0;
+  const head = `<div class="cr-th"><h2>${nAct ? nAct + ' active today' : 'Nobody active yet today'}</h2>${crew.length ? `<button type="button" class="cr-bt cr-th-go" onclick="goTo('crewwho')" aria-label="See who is in the crew">In the crew <span class="chv" aria-hidden="true">›</span></button>` : ''}</div>`;
   // Say hello (86, Home Crowd step 4b): under the faces (or under the quiet line), for the newest face that joined this week, while the one-time cheer hint is not using the line
   const hello = hintOn => {
     const newbie = !hintOn && doors && crewMe().can_post ? crew.find(c => c && c.new && !c.me && c.ck) : null;
-    return newbie ? `<p class="cr-tth"><span class="cr-hi">${esc(String(newbie.who || 'Someone').split(/\s+/)[0])} joined this week.</span><button type="button" class="cr-sayhi" onclick="crewSayHello('${esc(newbie.ck)}')" aria-label="Say hello to ${esc(String(newbie.who || 'them').split(/\s+/)[0])}">Say hello</button></p>` : '';
+    return newbie ? `<p class="cr-tth cr-welc"><span class="cr-hi">${esc(String(newbie.who || 'Someone').split(/\s+/)[0])} joined this week.</span><button type="button" class="cr-sayhi" onclick="crewSayHello('${esc(newbie.ck)}')" aria-label="Say hello to ${esc(String(newbie.who || 'them').split(/\s+/)[0])}">Say hello</button></p>` : '';
   };
-  if (!it || !(it.me || (it.names || []).length || (it.people || []).length)) return `<section class="cr-today" aria-label="Today in the crew">${head}<p class="cr-quiet">Nobody has trained yet today.</p>${hello(false)}</section>`;
+  if (!it || !(it.me || (it.names || []).length || (it.people || []).length)) return `<section class="cr-today" aria-label="Today in the crew">${head}<p class="cr-quiet">Be the first on the board today.</p>${hello(false)}</section>`;
   if (!Array.isArray(it.people) || !crewDoorOn()) return `<section class="cr-today" aria-label="Today in the crew">${head}<div class="cr-tdline">${crewSessHTML(it)}</div>${hello(false)}</section>`;
   const f = crewTtFaces(it, true);
   const hint = f.row && crewCanLike() && crewCheerHint() ? '<p class="cr-tth cr-hint">Double-tap a face to cheer. Tap for their page.</p>' : '';
-  return `<section class="cr-today cr-tt" data-key="${esc(it.key)}" aria-label="Today in the crew">${head}<div class="cr-ttf-row">${f.row}</div>${hint}${hello(!!hint)}</section>`;
+  return `<section class="cr-today cr-tt" data-key="${esc(it.key)}" aria-label="Today in the crew">${head}<div class="cr-ttf-row">${f.row}</div>${hint}${hello(false)}</section>`;
 }
 // ── the strip ──
+// THE CREW REDESIGN (2026-12-15; Amir and Codex, the approved crew.html): the race, Amir's question and the week's photo are three tabs on ONE box (Race, Poll, Photo),
+// so none of them sits behind a swipe. The other cards (Amir's pick, the Open, an empty week's invite) stay a swipeable strip under it. The tab is this visit's own (`_crewHub`).
+var _crewHub = 'race';
+const CREW_HUB_IC = {
+  race: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>',
+  poll: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20V11M12 20V4M18 20v-6"/></svg>',
+  photo: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>' };
+const CREW_HUB_WORDS = { race: 'Race', poll: 'Poll', photo: 'Photo' };
+function crewHubHTML() {
+  const cards = { race: crewRaceCard(), poll: crewQuestionCard(), photo: crewThemeCard() }, keys = Object.keys(cards).filter(k => cards[k]);
+  if (!keys.length) return '';
+  const cur = keys.indexOf(_crewHub) >= 0 ? _crewHub : keys[0];
+  const tabs = keys.length > 1 ? `<div class="cr-hubt" role="tablist" aria-label="This week in the crew">${keys.map(k =>
+    `<button type="button" role="tab" id="crew-hub-${k}" aria-controls="crew-hub-box-${k}" aria-selected="${k === cur}" class="${k === cur ? 'on' : ''}" onclick="crewHubPick('${k}')">${CREW_HUB_IC[k]}<span>${CREW_HUB_WORDS[k]}</span></button>`).join('')}</div>` : '';
+  const many = keys.length > 1;
+  return `<section class="cr-hub" aria-label="The week in the crew">${tabs}<div class="cr-hubs" aria-live="polite">${keys.map(k =>
+    `<div class="cr-hubb" id="crew-hub-box-${k}" data-hub="${k}"${many ? ` role="tabpanel" aria-labelledby="crew-hub-${k}"` : ''}${k === cur ? '' : ' hidden'}>${cards[k]}</div>`).join('')}</div></section>`;
+}
+// A tab shows its card and hides the others: nothing is drawn again, so a vote or a period stays as it was.
+function crewHubPick(k) {
+  if (!CREW_HUB_WORDS[k] || k === _crewHub) return;
+  const box = document.querySelector('#crew-body .cr-hub [data-hub="' + k + '"]');
+  if (!box) { _crewHub = k; renderCrew(); return; }
+  _crewHub = k;
+  document.querySelectorAll('#crew-body .cr-hub [data-hub]').forEach(x => { x.hidden = x.dataset.hub !== k; });
+  document.querySelectorAll('#crew-body .cr-hubt [role="tab"]').forEach(t => { const on = t.id === 'crew-hub-' + k; t.setAttribute('aria-selected', String(on)); t.classList.toggle('on', on); });
+}
+window.crewHubPick = crewHubPick;
 function crewStripHTML() {
   if (!crewAllowed()) return '';
-  const cards = [crewRaceCard(), crewQuestionCard(), crewThemeCard(), crewPickCard(), crewOpenCard(), crewInviteCard()].filter(Boolean);
-  if (!cards.length) return '';
-  return `<section class="cr-stripw" aria-label="This week in the crew"><div class="cr-strip" id="crew-strip" tabindex="0">${cards.join('')}</div>`
+  const cards = [crewPickCard(), crewOpenCard(), crewInviteCard()].filter(Boolean);
+  const hub = crewHubHTML();
+  if (!cards.length) return hub;
+  return hub + `<section class="cr-stripw" aria-label="More this week in the crew"><div class="cr-strip" id="crew-strip" tabindex="0">${cards.join('')}</div>`
     + (cards.length > 1 ? `<div class="cr-sdots" aria-hidden="true">${cards.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : '') + '</section>';
 }
 // The dots follow the card that is in front. One listener on the strip, put on again after each redraw of the tab.
@@ -22060,33 +22164,56 @@ function crewWireStrip() {
 // One card replaced where it stands (a cheer, a vote), the strip kept at the card it was on; a card that is no longer there redraws the tab.
 function crewCardPaint(cls, html) {
   if (!onCrew()) return;
-  const el = document.querySelector('#crew-strip .' + cls);
+  const el = document.querySelector('#crew-body .' + cls);
   if (!el || !html) { renderCrew(); return; }
   el.outerHTML = html;
-  crewWireFaces(document.getElementById('crew-strip'));
+  crewWireFaces(document.getElementById('crew-body'));
 }
 function crewScNum(v) { return Number(v || 0).toLocaleString('en-GB'); }
-// 1. The race: your place big and how far from the next one, the top three beside it; the card opens the whole board (the 7 days, the month and the season are there).
+// 1. The race (crew redesign, 2026-12-15): the three periods ARE the card's tabs, the podium (second, first, third) is the top three, then you and the person ahead of you
+// and how many points apart you are. The whole board (its page keeps the moves and the 7 dots) is one door under it.
 function crewRaceCard() {
   const s = crewScopeNow(), board = crewRows(s);
   if (!Array.isArray(board) || !board.length) return '';
   const me = board.find(r => r && r.is_me), pos = me ? Number(me.pos) || 0 : 0, xp = me ? Number(me.xp) || 0 : 0;
   const first = r => esc(String(r.who || '').split(/\s+/)[0]);
-  let big = '', sub = '';
+  const up = pos > 1 ? board.find(r => r && Number(r.pos) === pos - 1) : null, two = pos === 1 ? board.find(r => r && Number(r.pos) === 2) : null;
+  let gap = '';
   if (me && pos) {
-    big = crewOrdinal(pos);
-    const up = board.find(r => r && Number(r.pos) === pos - 1), two = board.find(r => r && Number(r.pos) === 2);
-    if (pos === 1) sub = two && xp ? `${crewScNum(xp - Number(two.xp || 0))} ahead of ${first(two)}` : 'You lead';
-    else if (up) { const gap = Number(up.xp || 0) - xp; sub = gap > 0 ? `${crewScNum(gap)} behind ${first(up)}` : `Level with ${first(up)}`; }
+    if (pos === 1) gap = two && xp > Number(two.xp || 0) ? `${crewScNum(xp - Number(two.xp || 0))} points ahead of ${first(two)}` : two ? `Level with ${first(two)}` : 'You lead';
+    else if (up) { const g = Number(up.xp || 0) - xp; gap = g > 0 ? `${crewScNum(g)} points behind ${first(up)}` : `Level with ${first(up)}`; }
   }
-  const rows = board.filter(r => r && Number(r.pos) <= 3).concat(board.filter(r => r && Number(r.pos) > 3 && r.is_me)).map(r => {
+  const top = board.filter(r => r && Number(r.pos) >= 1 && Number(r.pos) <= 3).sort((x, y) => Number(x.pos) - Number(y.pos));
+  const place = r => {
+    const p = crewPersonOf(r), n = Number(r.pos), name = r.is_me ? 'You' : String(r.who || '').split(/\s+/)[0];
+    const inner = `<span class="cr-pfw">${crewFace(p, 'tt')}<i class="cr-pn" aria-hidden="true">${n}</i></span><span class="cr-pnm"><bdi>${esc(name)}</bdi></span><span class="cr-ppt">${crewScNum(r.xp)} pts</span>`;
+    const cls = 'cr-pod p' + n + (r.is_me ? ' me' : ''), lab = `${name}, ${crewOrdinal(n)}, ${crewScNum(r.xp)} points`;
+    return crewDoor(p, cls, inner, lab) || `<div class="${cls}" role="group" aria-label="${esc(lab)}">${inner}</div>`;
+  };
+  const order = [top.find(r => Number(r.pos) === 2), top.find(r => Number(r.pos) === 1), top.find(r => Number(r.pos) === 3)].filter(Boolean);
+  const row = r => {
     const p = crewPersonOf(r), inner = `<i class="p">${Number(r.pos) || ''}</i>${crewFace(p, 'line')}<span class="n">${r.is_me ? 'You' : `<bdi>${esc(r.who || '')}</bdi>`}</span><span class="x">${crewScNum(r.xp)}</span>`;
     return crewDoor(p, 'cr-rr' + (r.is_me ? ' me' : ''), inner) || `<div class="cr-rr${r.is_me ? ' me' : ''}">${inner}</div>`;
-  }).join('');
+  };
+  const rows = (up ? row(up) : '') + (me ? row(me) : '');
+  const seg = _raceOff || _boardPlain ? '' : crewSegHTML(s);
   const more = board.length > 3 ? `<button type="button" class="cr-bt cr-sc-more" onclick="goTo('crewboard')">The whole board <span class="chv" aria-hidden="true">›</span></button>` : '';
-  return `<section class="cr-sc cr-race" id="crew-race" aria-label="The race"><div class="cr-sc-h"><h3>The race</h3><span class="cr-sc-n">${esc(CREW_SCOPE_WORDS[s][1])}</span></div>`
-    + `<div class="cr-race-b">${big ? `<div class="cr-race-me"><b>${esc(big)}</b>${sub ? `<span>${sub}</span>` : ''}</div>` : ''}<div class="cr-race-rows">${rows}</div></div>${more}</section>`;
+  return `<section class="cr-sc cr-race" id="crew-race" aria-label="The race"><div class="cr-sc-h"><h3>The race</h3><button type="button" class="cr-bt cr-how" onclick="openCrewPoints()" aria-haspopup="dialog">How points work <span aria-hidden="true">ⓘ</span></button></div>`
+    + seg + `<div class="cr-podium">${order.map(place).join('')}</div>`
+    + (rows ? `<div class="cr-race-rows">${rows}</div>` : '') + (gap ? `<p class="cr-gap" role="status">${gap}</p>` : '') + more + '</section>';
 }
+// How points work: the board page's own note, one place to read it from the race card.
+function openCrewPoints() {
+  const ov = document.getElementById('hist-overlay');
+  if (!ov) return;
+  const m = ov.querySelector('.readiness-modal');
+  m.setAttribute('aria-label', 'How points work');
+  m.innerHTML = `<div class="readiness-eyebrow">The race</div><h2 class="readiness-title">How points work</h2>
+    <p class="readiness-sub">Everything you train and every habit you tick adds points. Nothing on Crew earns a point: cheers, likes and posts never change your place.</p>
+    <p class="readiness-sub">The 7 days and 30 days boards roll forward every day. Season covers this season only.</p>`;
+  ov.classList.add('visible');
+}
+window.openCrewPoints = openCrewPoints;
 // 2. Amir's question: the two answers as tinted tiles. Until you vote the tiles show only their words, as a poll does (Vote to See, idea 116); after your vote (or once the week
 // closes, or for an account that cannot vote) each tile fills as a bar with its percent and up to three faces. Closed: the result, nothing to tap. A non-member can see the counts and is
 // asked to join when they tap. Under 13: counts only, no tap, no faces. Last week's question shows its result at the foot (stage114 `last`).
@@ -22124,7 +22251,7 @@ function crewThemeCard() {
 }
 function crewTossPaint() {
   if (!onCrew()) return;
-  if (!document.querySelector('#crew-strip .cr-toss')) { if (crewWeekly()) renderCrew(); return; }
+  if (!document.querySelector('#crew-body .cr-toss')) { if (crewWeekly()) renderCrew(); return; }
   crewCardPaint('cr-toss', crewQuestionCard());
 }
 // 4. Amir's pick (idea 92, round 7): get_bell() (stage100) carries `pick`: null, or { month, who, ck, fv, me, why, at, until }, the newest pick of the last 7 days whose person is in the
@@ -22330,12 +22457,38 @@ function crewMcFace(it, lead, first) {
   }
   return null;
 }
+// What kind of moment a card is, as a small label (crew redesign, 2026-12-15): a record, an achievement and a level are never mistaken for a post.
+const CREW_MC_TAG = { honour: 'Honour', mark: 'Trophy', achievement: 'Achievement', line: 'Move goal', cycle: 'Cycle done', best: 'Personal record', week: 'Week held', level: 'Level up', joined: 'New member' };
+// MEDALS (2026-12-15; Amir and Codex, the approved crew-medals.html). An achievement or a trophy is shown as what it is: one medal large with its name and a short line, or the count,
+// up to four real medals and "+N". The whole block is one button that opens every medal with its name and how it was earned (openCrewMedals()). The heart stays the line's own.
+function crewMcMedalCard(it, lead, medals, pp, who) {
+  const n = medals.length, one = n === 1, ach = medals.every(m => m.p.k === 'achievement'), d0 = medals[0].d;
+  const art = (m, cls) => `<span class="cr-art${cls ? ' ' + cls : ''}" aria-hidden="true">${m.d.svg}</span>`;
+  const word = ach ? 'achievements' : 'trophies';
+  const opener = `openCrewMedals('${esc(it.key)}')`;
+  const short = String(d0.rule || d0.caption || '');
+  const body = one
+    ? `<span class="cr-mmone">${art(medals[0], 'big')}<span class="cr-mmt"><strong dir="auto">${esc(d0.name)}</strong>${short ? `<span class="cr-mmd" dir="auto">${esc(short)}</span>` : ''}</span><span class="cr-arr" aria-hidden="true">›</span></span>`
+    : `<span class="cr-mmtop"><strong>${n} ${word} earned</strong><span class="cr-arr" aria-hidden="true">›</span></span><span class="cr-mmrow">${medals.slice(0, 4).map(m => art(m)).join('')}${n > 4 ? `<span class="cr-more" dir="ltr">+${n - 4}</span>` : ''}</span>`;
+  const label = one ? `${d0.name}. What this is` : `${n} ${word}. Show every one`;
+  const named = medals.map(m => m.i), rest = (it.parts || []).map((p, i) => named.indexOf(i) >= 0 ? '' : crewPartText(p)).filter(Boolean).map(esc);
+  const kw = crewKudosWords(it.kudos);
+  const right = `<span class="cr-react on-line${_crewOpenEm[it.key] ? ' is-menu' : ''}" data-row="${esc(it.key)}" data-mode="heart" data-count="1">${crewHeartHTML(it.key, it.kudos, it.me, true)}</span>`;
+  return `<div class="cr-line cr-mc cr-mm cr-mc-${esc(lead.p.k)}" data-key="${esc(it.key)}" onclick="crewTwoTap(event, '${esc(it.key)}')">
+    <div class="cr-mmh">${crewFace(pp, 'line', true)}<span class="cr-mmw"><span class="cr-mmn">${crewNameHTML(pp, who)}</span><small data-kw="${esc(it.key)}">${crewLineMeta(it, kw)}</small></span><span class="cr-mctag">${one ? CREW_MC_TAG[lead.p.k] : ach ? 'Achievements' : 'Trophies'}</span></div>
+    <button type="button" class="cr-mmo" onclick="${one ? `openCrewAch('${esc(it.key)}', ${medals[0].i})` : opener}" aria-haspopup="dialog" aria-label="${esc(label)}">${body}</button>
+    ${rest.length ? `<span class="cr-mcsub cr-mmr">${rest.map(t => `<span>${t}</span>`).join(' · ')}</span>` : ''}${right}</div>`;
+}
 function crewMomentCardHTML(it) {
   const lead = crewMomentLead(it);
   if (!lead) return '';
   const pp = crewPersonOf(it), who = it.me ? 'You' : (it.who || 'Someone'), first = it.me ? 'You' : String(it.who || 'them').split(/\s+/)[0];
   let f = null, medals = [];
-  try { medals = crewMcMedals(it, lead); f = medals.length > 1 ? crewMcFan(medals) : crewMcFace(it, lead, first); } catch (e) { f = null; }   // an emblem that will not draw falls back to the slim row
+  try {
+    medals = crewMcMedals(it, lead);
+    if (medals.length) return crewMcMedalCard(it, lead, medals, pp, who);
+    f = crewMcFace(it, lead, first);
+  } catch (e) { f = null; }   // an emblem that will not draw falls back to the slim row
   if (!f) return '';
   // the other moments of the day, in words, after who (a fan names its medals itself, so they are not said twice)
   const named = f.fan ? medals.map(m => m.i) : [lead.i];
@@ -22350,7 +22503,7 @@ function crewMomentCardHTML(it) {
     ? `<button type="button" class="cr-sayhi cr-mchi" onclick="crewSayHello('${esc(pp.ck)}')" aria-label="Say hello to ${esc(first)}">Say hello</button>`
     : `<span class="cr-react on-line${_crewOpenEm[it.key] ? ' is-menu' : ''}" data-row="${esc(it.key)}" data-mode="heart" data-count="1">${crewHeartHTML(it.key, it.kudos, it.me, true)}</span>`;
   return `<div class="cr-line cr-mc cr-mc-${esc(lead.p.k)}${f.fan ? ' cr-mc-fan' : ''}" data-key="${esc(it.key)}" onclick="crewTwoTap(event, '${esc(it.key)}')">${badge}
-    <span class="cr-mct"><span class="cr-mcbig" dir="auto">${f.big}</span>
+    <span class="cr-mct"><span class="cr-mctag">${CREW_MC_TAG[lead.p.k] || 'Moment'}</span><span class="cr-mcbig" dir="auto">${f.big}</span>
       <span class="cr-mcsub">${crewNameHTML(pp, who)} · ${[].concat(f.sub, rest).map(t => `<span>${t}</span>`).join(' · ')}</span>
       <small data-kw="${esc(it.key)}">${crewLineMeta(it, kw)}</small></span>${right}</div>`;
 }
@@ -22392,6 +22545,7 @@ function crewLineHTML(it) {
 function achDetailSheet(o) {
   const ov = document.getElementById('hist-overlay');
   if (!ov) return;
+  ov.querySelector('.readiness-modal').setAttribute('aria-label', 'Achievement: ' + o.name);
   ov.querySelector('.readiness-modal').innerHTML = `<div class="cab-sh">
     <div class="cab-sh-em" role="img" aria-label="${esc(o.name).replace(/"/g, '&quot;')}">${o.svg}</div>
     ${o.kind ? `<p class="cab-sh-kind">${esc(o.kind)}</p>` : ''}
@@ -22435,15 +22589,18 @@ function openCrewMedals(key) {
   const medals = crewMcMedals(it, crewMomentLead(it));
   if (medals.length < 2) return;
   const ach = medals.every(m => m.p.k === 'achievement'), at = Date.parse(it.at), day = at ? cabDay(ymdLocal(new Date(at))) : '';
-  const rows = medals.map(m => `<button type="button" class="cr-bt pl-row cr-mrow" onclick="openCrewAch('${esc(it.key)}', ${m.i})">
+  const word = ach ? 'achievements' : 'trophies', whose = it.me ? 'Your' : (String(it.who || 'Crew').split(/\s+/)[0] + '\u2019s');
+  // every medal, its name and how it was earned, as words; nothing here opens another page, so Back is one step
+  const rows = medals.map(m => `<div class="cr-mrow">
     <span class="cr-mre" role="img" aria-label="${esc(m.d.name).replace(/"/g, '&quot;')}">${m.d.svg}</span>
-    <span class="cr-mrt"><span class="t" dir="auto">${esc(m.d.name)}</span>${m.d.kind ? `<span class="q">${esc(m.d.kind)}</span>` : ''}</span>
-    <span class="c" aria-hidden="true">›</span></button>`).join('');
-  ov.querySelector('.readiness-modal').innerHTML = `
+    <span class="cr-mrt"><span class="t" dir="auto">${esc(m.d.name)}</span>${m.d.rule ? `<span class="q" dir="auto">${esc(m.d.rule)}</span>` : m.d.kind ? `<span class="q" dir="auto">${esc(m.d.kind)}</span>` : ''}</span></div>`).join('');
+  const m = ov.querySelector('.readiness-modal');
+  m.setAttribute('aria-label', `${whose} ${medals.length} ${word}`);
+  m.innerHTML = `
     <div class="readiness-eyebrow">${ach ? 'Achievements' : 'Trophies'}</div>
-    <h2 class="readiness-title">${medals.length} ${ach ? 'achievements' : 'trophies'}</h2>
+    <h2 class="readiness-title">${medals.length} ${word}</h2>
     <p class="readiness-sub">${it.me ? (day ? 'Won ' + esc(day) : 'Won') : 'Won by ' + esc(it.who || 'someone in the crew') + (day ? ' · ' + esc(day) : '')}</p>
-    <div class="pl-list">${rows}</div>`;
+    <div class="cr-mlist">${rows}</div>`;
   ov.classList.add('visible');
 }
 window.openCrewMedals = openCrewMedals;
@@ -22475,7 +22632,7 @@ function crewBoardHTML(s) {
     return crewDoor(p, cls, inner) || `<div class="${cls}">${inner}</div>`;
   }).join('');
 }
-const CREW_SCOPE_WORDS = { week: ['7 days', 'Last 7 days', 'the last 7 days'], month: ['Month', 'Last 30 days', 'the last 30 days'], season: ['Season', 'This season', 'this season'] };
+const CREW_SCOPE_WORDS = { week: ['7 days', 'Last 7 days', 'the last 7 days'], month: ['30 days', 'Last 30 days', 'the last 30 days'], season: ['Season', 'This season', 'this season'] };
 function crewOrdinal(n) { const v = n % 100; return n + (v >= 11 && v <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); }
 function crewSegHTML(s) {
   return `<div class="cr-seg" role="tablist" aria-label="Which race">${['week', 'month', 'season'].map(k =>
@@ -22487,6 +22644,7 @@ function crewPickScope(s) {
   try { localStorage.setItem('aa_crew_scope', s); } catch (e) { /* this visit only */ }
   loadCrewBoard(s);
   if (onCrewPage()) renderCrewPage();
+  if (onCrew()) { crewCardPaint('cr-race', crewRaceCard()); const t = document.querySelector('#crew-race .cr-seg [data-scope="' + s + '"]'); if (t) t.focus({ preventScroll: true }); }
   refreshCrewBoard(s);
 }
 window.crewPickScope = crewPickScope;
@@ -22510,8 +22668,9 @@ function renderCrew() {
   if (!me.answer && !me.under13) h += crewAskHTML();
   h += crewFacesHTML();         // Today's faces (redesign stage 7): people first
   h += crewStripHTML();         // the swipeable strip: the race, Amir's question, the photo, Amir's pick, the Open, an invite on an empty week
-  h += `<h2 class="prog-sec">The Bell</h2>`;   // its plain line (Plain Words, 2026-10-25); the week it covers is said in the band above
-  if (me.can_post) h += `<button type="button" class="cr-comp" onclick="openCrewPost()">${crewFace(crewPersonOf({ me: true }))}<span class="t">Share something with the crew</span><span class="cr-cam">${CREW_CAM_SVG}</span></button>`;
+  // The Bell's heading carries the one black button, Share (crew redesign, 2026-12-15): it opens the composer, where a photo and a line are added.
+  h += `<div class="cr-bellh"><h2 class="prog-sec">The Bell</h2>${me.can_post ? `<button type="button" class="cr-comp cr-share" onclick="openCrewPost()" aria-haspopup="dialog" aria-label="Share something with the crew"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Share</span></button>` : ''}</div>`;   // its plain line (Plain Words, 2026-10-25); the week it covers is said in the band above
+  if (me.can_post) { /* the button is in the heading */ }
   else if (me.under13) h += '<p class="cr-quiet">You can read the crew here. Posting is off for your account.</p>';
   // A no is not a door closing (Amir, 2026-10-20: *"if ghazal wants to come back, let her have a way"*). The way back was
   // always there, under the row below — it just never said so.
@@ -23635,6 +23794,7 @@ function crewMarkCheered(ck) {
     const b = f.querySelector('.cr-ttb');
     if (b && !b.querySelector('.cr-ttc')) b.insertAdjacentHTML('beforeend', `<i class="cr-ttc" aria-hidden="true">${CLAP_SVG}</i>`);
     if (b) b.setAttribute('aria-label', String(b.getAttribute('aria-label') || '').replace('. Double-tap to cheer', '. You cheered them today'));
+    if (f.closest('.cr-today') && !f.querySelector('.cr-ttd')) f.insertAdjacentHTML('beforeend', '<span class="cr-ttd">Cheered</span>');
   });
 }
 // Step 10 · "Share my card" on YOUR page opens the player card you already have (Progress → Share your card): the same sheet and the same card, nothing new in it.
@@ -26144,6 +26304,7 @@ function openCrewPost(mode, dayId, opts) {
   let hello = '';
   if (!ses && !ac && opts.draft) draft = String(opts.draft);
   else if (!ses && !ac && !opts.prompt && !kept && crewHelloWanted()) { hello = crewHelloDraft(); if (hello) { draft = hello; try { _lsRawSet(crewHelloKey(), '1'); _lsRawSet(crewKeepKey(), hello); } catch (e) {} } }
+  ov.querySelector('.readiness-modal').setAttribute('aria-label', ses || ac ? 'Tell the crew' : 'Share with the crew');
   ov.querySelector('.readiness-modal').innerHTML = `
     <div class="readiness-eyebrow">${ed ? 'On the crew' : ses || ac ? 'Tell the crew' : 'Crew'}</div>
     <h2 class="readiness-title">${ses ? 'Day ' + esc(String(dayId)) + ' done' : ac ? `<span>${esc(ACT_LABEL[ac.kind])}</span>, <span>${_crewDraft.act.mins} min</span>` : 'Share with the crew'}</h2>
@@ -38433,7 +38594,7 @@ window.closeHistorySheet = closeHistorySheet;
 const _SHEET = { cur: null, stack: [], restoring: false };
 // The About sheet wears its own look (.ax-sheet, Changeover); every other page draws on the plain frame, so the
 // class comes off before any page draws (a ‹ Back too), and goes back on if the opener drew nothing.
-function sheetPlain(m) { if (m) m.classList.remove('ax-sheet', 'ex-page'); }
+function sheetPlain(m) { if (m) { m.classList.remove('ax-sheet', 'ex-page'); m.setAttribute('aria-label', 'Exercise history'); } }
 function sheetWrap(fn) {
   return function () {
     const args = arguments, self = this;
@@ -38524,7 +38685,7 @@ function wrapSheetOpeners() {
   openPlayerWeek = sheetWrap(openPlayerWeek); window.openPlayerWeek = openPlayerWeek;   // a Player Page's week of sessions (This cycle)
   openPlayerTrophy = sheetWrap(openPlayerTrophy); window.openPlayerTrophy = openPlayerTrophy;   // a trophy: ‹ Back to "All n" when it was opened from there
   openCrewAch = sheetWrap(openCrewAch); window.openCrewAch = openCrewAch;   // an achievement opened from a Crew line
-  openCrewMedals = sheetWrap(openCrewMedals); window.openCrewMedals = openCrewMedals;   // the fan's list (3 achievements on one line); a row opens its own, ‹ Back to the list
+  openCrewMedals = sheetWrap(openCrewMedals); window.openCrewMedals = openCrewMedals; openCrewPoints = sheetWrap(openCrewPoints); window.openCrewPoints = openCrewPoints;   // the fan's list (3 achievements on one line); a row opens its own, ‹ Back to the list
   openFacePhoto = sheetWrap(openFacePhoto); window.openFacePhoto = openFacePhoto;   // Your photo: opened from your page, or from the account's Profile group (‹ Back to it)
   openYourGame = sheetWrap(openYourGame); window.openYourGame = openYourGame;   // Your game: the account's Profile group; ‹ Back to the account
   openCheer = sheetWrap(openCheer); window.openCheer = openCheer;   // Cheer Sara: opened from her page

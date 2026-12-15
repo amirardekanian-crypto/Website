@@ -176,9 +176,9 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     const doors = await p.evaluate(() => ({ pl: document.querySelectorAll('#crew-body .cr-pl').length, nb: document.querySelectorAll('#crew-body .cr-nb').length,
       band: document.querySelectorAll('#crew-body .cr-ttp button.cr-ttb').length, go: !!document.querySelector('#crew-body .cr-today .cr-th-go'),
       lineFace: document.querySelectorAll('#crew-body .cr-line > button.cr-fd, #crew-body .cr-mc .cr-mcsub .cr-nb').length   /* a moment card's door is its name (2026-11-20) */,
-      boardBtn: document.querySelectorAll('#crew-race button.cr-rr').length, openBtn: document.querySelectorAll('#crew-body button.cr-ot').length,
+      boardBtn: document.querySelectorAll('#crew-race button.cr-rr, #crew-race button.cr-pod').length, openBtn: document.querySelectorAll('#crew-body button.cr-ot').length,
       bandIsDiv: document.querySelector('#crew-body .cr-ttf-row').tagName }));
-    C.check('stage96: posts, replies, lines (name AND face), Today\'s faces, "In the crew", the race card\'s rows and the Open tiles are all doors', doors.pl >= 4 && doors.nb >= 3 && doors.band === 2 && doors.go && doors.boardBtn === 3 && doors.openBtn === 2
+    C.check('stage96: posts, replies, lines (name AND face), Today\'s faces, "In the crew", the race card\'s podium and rows and the Open tiles are all doors', doors.pl >= 4 && doors.nb >= 3 && doors.band === 2 && doors.go && doors.boardBtn === 5 && doors.openBtn === 2
       && doors.lineFace === 1, JSON.stringify(doors));
     C.check('…Today\'s faces are a row of buttons, not a button full of them', doors.bandIsDiv === 'DIV');
     C.check('…every door has a name a screen reader can say (words, or an aria-label for a face)', await p.evaluate(() =>
@@ -403,7 +403,7 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     // a server without stage96: get_bell has no ck, and Crew is exactly what it was
     const { ctx, p } = await open(browser, { b: { noPages: true } });
     await goCrew(p);
-    const s = await p.evaluate(() => ({ pagesOn: crewPagesOn(), doors: document.querySelectorAll('#crew-body :not(.is-me) > .cr-bt:not(.cr-th-go):not(.cr-sc-more)').length, band: !!document.querySelector('#crew-body .cr-th-go'),
+    const s = await p.evaluate(() => ({ pagesOn: crewPagesOn(), doors: document.querySelectorAll('#crew-body :not(.is-me) > .cr-bt:not(.cr-th-go):not(.cr-sc-more):not(.cr-how)').length, band: !!document.querySelector('#crew-body .cr-th-go'),
       screens: !!document.getElementById('screen-crewplayer'), tapName: (() => { openPlayer('aaaaaaaa-0000-4000-8000-000000000000'); return (document.querySelector('.screen.active') || {}).id; })() }));
     C.check('without stage96: no door anywhere but "In the crew" (the list still opens), and a tap on a key does nothing', !s.pagesOn && s.doors === 0 && s.band === true && s.tapName === 'screen-crew', JSON.stringify(s));
     C.check('…crew_page is never asked', (await calls(p, 'crew_page')).length === 0);
@@ -455,7 +455,7 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     // an athlete Amir ticked under 13 reads only: no door on a name
     const { ctx, p } = await open(browser, { b: { me: { answer: 'yes', under13: true, can_post: false } } });
     await goCrew(p);
-    const s = await p.evaluate(() => { openPlayer('a0000000-0000-4000-8000-000000000002'); return { doors: document.querySelectorAll('#crew-body :not(.is-me) > .cr-bt:not(.cr-th-go):not(.cr-sc-more)').length, dbg: [crewDoorOn(), JSON.stringify(BELL.me).slice(0, 120), crewMe().under13], band: !!document.querySelector('#crew-body .cr-th-go'), scr: (document.querySelector('.screen.active') || {}).id }; });
+    const s = await p.evaluate(() => { openPlayer('a0000000-0000-4000-8000-000000000002'); return { doors: document.querySelectorAll('#crew-body :not(.is-me) > .cr-bt:not(.cr-th-go):not(.cr-sc-more):not(.cr-how)').length, dbg: [crewDoorOn(), JSON.stringify(BELL.me).slice(0, 120), crewMe().under13], band: !!document.querySelector('#crew-body .cr-th-go'), scr: (document.querySelector('.screen.active') || {}).id }; });
     C.check('under 13: no door on any name (but "In the crew"), and openPlayer does nothing', s.doors === 0 && s.band === true && s.scr === 'screen-crew' && (await calls(p, 'crew_page')).length === 0, JSON.stringify(s));
     await ctx.close();
   }
@@ -568,7 +568,7 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
     // (1) the flag is the test: keys without it are Crew as it was; the flag without a key of your own is the Lounge
     const a = await open(browser, { b: { noFlag: true } });
     await goCrew(a.p);
-    const sa = await a.p.evaluate(() => ({ on: crewPagesOn(), doors: document.querySelectorAll('#crew-body :not(.is-me) > .cr-bt:not(.cr-th-go):not(.cr-sc-more)').length, band: !!document.querySelector('#crew-body .cr-th-go') }));
+    const sa = await a.p.evaluate(() => ({ on: crewPagesOn(), doors: document.querySelectorAll('#crew-body :not(.is-me) > .cr-bt:not(.cr-th-go):not(.cr-sc-more):not(.cr-how)').length, band: !!document.querySelector('#crew-body .cr-th-go') }));
     C.check('ck and fv without get_bell\'s "lounge" flag: no door but "In the crew"', !sa.on && sa.doors === 0 && sa.band === true, JSON.stringify(sa));
     await a.ctx.close();
     const b = await open(browser, { b: { me: { ck: null, fv: null } } });
@@ -659,7 +659,7 @@ const on = n => { if (process.env.LOUNGE_T && n !== _sec) { console.error('secti
         account: !!document.querySelector('#global-account > img.fc-img'),
       };
     });
-    C.check('faces draw where a name sits: a post, your own post, the composer, a reply, a Bell line, Today\'s row', f.post && f.postAli && f.own && f.composer && f.reply && f.line && f.today === 2, JSON.stringify(f));
+    C.check('faces draw where a name sits: a post, your own post, a reply, a Bell line, Today\'s row', f.post && f.postAli && f.own && f.reply && f.line && f.today === 2, JSON.stringify(f));
     C.check('…the board rows (a face before the name) and the account button wear it too', f.board >= 1 && f.account, JSON.stringify([f.board, f.account]));
     C.check('…Amir\'s is his own photo, as on the week note', /assets\/img\/coach\.jpg$/.test(f.amirPost), f.amirPost);
     C.check('…the pictures really opened (they are real JPEGs, not broken)', (await picOf(a.p, '.cr-post[data-id="bbbbbbbb-0000-4000-8000-000000000001"] .cr-ini')).loaded);

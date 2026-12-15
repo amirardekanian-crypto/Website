@@ -339,7 +339,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
         h: h.map(x => Math.round(x.getBoundingClientRect().height)), w: h.map(x => Math.round(x.getBoundingClientRect().width)) };
     });
     // redesign stage 7: Today's faces, then ONE strip (the race when the server sends one, then Amir's question, then the photo), then the Bell
-    C.check('the question is a card in the strip, under Today\'s faces and above the Bell, before the photo card', s.t && s.order === 'cr-today,cr-stripw,prog-sec' && /(^|,)(cr-race,)?cr-toss,cr-theme(,|$)/.test(s.strip), s.order + ' | ' + s.strip);
+    C.check('the question is a tab of the week\'s box, under Today\'s faces and above the Bell, before the photo tab', s.t && s.order === 'cr-today,cr-hub,cr-bellh' && await p.evaluate(() => [...document.querySelectorAll('#crew-body .cr-hubb')].map(c => c.dataset.hub).join() === 'race,poll,photo' || [...document.querySelectorAll('#crew-body .cr-hubb')].map(c => c.dataset.hub).join() === 'poll,photo'), s.order + ' | ' + s.strip);
     C.check('…"Amir\u2019s question", the question, two halves with their words, the numbers waiting for the vote (Vote to See, 116)', s.k === 'Amir\u2019s question' && s.q === 'Pull-ups or chin-ups?' && s.labels.join() === 'Pull-ups,Chin-ups' && s.counts.join() === ',', JSON.stringify(s));
     C.check('…no faces before the vote', s.faces.join() === '0,0', s.faces.join());
     C.check('…two buttons side by side', s.btn === 'BUTTON,BUTTON' && Math.abs(s.w[0] - s.w[1]) <= 2, s.btn + ' ' + s.w);

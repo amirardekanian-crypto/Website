@@ -762,7 +762,7 @@ const waitTab = async p => { await firstLookNow(p); return !!(await H.until(p, (
       bandTop: (document.querySelector('#crew-body .cr-today') || {}).offsetTop,
       bellTop: (document.querySelector('#crew-body .cr-comp') || {}).offsetTop,
     }));
-    C.check('Today (redesign stage 7): headed Today, with the door to the whole crew and today\'s attendance line', /^Today/.test(s.band) && /In the crew/.test(s.band) && /trained today/.test(s.band), s.band.replace(/\s+/g, ' '));
+    C.check('Today (crew redesign): headed "3 active today", with the door to the whole crew and today\'s attendance line', /^3 active today/.test(s.band) && /In the crew/.test(s.band) && /trained today/.test(s.band), s.band.replace(/\s+/g, ' '));
     C.check('…it is the FIRST thing on the screen, above the Bell', s.bandTop >= 0 && s.bandTop < s.bellTop, s.bandTop + ' < ' + s.bellTop);
     C.check('the day\'s attendance: ONE line a day, the athlete first as You', s.sess[0] === 'You, Mina S. and Reza K. trained today3 sessions', JSON.stringify(s.sess));
     C.check('…yesterday\'s says yesterday, and names only those who trained', s.sess[1] === 'Mina S. trained yesterday1 session', JSON.stringify(s.sess));
@@ -809,7 +809,7 @@ const waitTab = async p => { await firstLookNow(p); return !!(await H.until(p, (
       asked: (window.__STUB.params || []).filter(x => x[0] === 'crew_board').length,
       kept: localStorage.getItem(ID + '_crewboard'),
     }), H.ID);
-    C.check('the race card on the tab (stage120): three rows, the athlete\'s own carried in beneath them', s.rows === 4 && s.me, s.rows + ' rows');
+    C.check('the race card on the tab (crew redesign): the podium of three, then the person ahead and the athlete\'s own row', s.rows === 2 && s.me && await p.evaluate(() => document.querySelectorAll('#crew-body .cr-pod').length === 3), s.rows + ' rows');
     C.check('…and the rest behind a door', s.door.includes('The whole board'), s.door.join(' | '));
     C.check('…it asks crew_board, the crew only, never leaderboard_top', s.asked >= 1 && s.asked <= 2 && !(await calls(p, 'leaderboard_top')).length, s.asked + ' asks');   // the Race's 7 days, then the season once (stage120)
     C.check('…and keeps it on the phone, so the bottom of Crew needs no signal', !!s.kept && /Athlete 1/.test(s.kept));
@@ -1545,7 +1545,7 @@ const waitTab = async p => { await firstLookNow(p); return !!(await H.until(p, (
           names: [...tt.querySelectorAll('.cr-ttn')].map(x => x.textContent).join('|'), doors: [...tt.querySelectorAll('.cr-ttp .cr-ttb')].length, words: !!document.querySelector('#crew-body .cr-sess'),
           hint: (tt.querySelector('.cr-tth.cr-hint') || {}).textContent || null, cheered: tt.querySelectorAll('.is-cheered').length, mine: !!tt.querySelector('.is-me') };
       });
-      C.check('Today (redesign stage 7): with `people` the row is headed Today, with a ringed face and a first name each', !!s && s.head === 'Today'
+      C.check('Today (redesign stage 7): with `people` the row is headed "2 active today", with a ringed face and a first name each', !!s && s.head === '2 active today'
         && s.ck.join() === CKP + ',' + CKR && s.names === 'Mina|Reza' && s.doors === 2, JSON.stringify(s));
       C.check('…it replaces the words line (no "trained today" sentence beside the faces), shows no cheer yet and none of your own face when you did not train', !!s && !s.words && s.cheered === 0 && !s.mine, JSON.stringify(s));
       C.check('…today\'s card carries the hint, "Double-tap a face to cheer. Tap for their page."', !!s && s.hint === 'Double-tap a face to cheer. Tap for their page.', JSON.stringify(s));
@@ -1720,8 +1720,8 @@ const waitTab = async p => { await firstLookNow(p); return !!(await H.until(p, (
       const c = document.querySelector('#crew-body .cr-line[data-key="' + k + '"]');
       if (!c) return null;
       const q = s => c.querySelector(s), t = s => (q(s) ? q(s).textContent.replace(/\s+/g, ' ').trim() : '');
-      return { mc: c.classList.contains('cr-mc'), slim: c.classList.contains('cr-slim'), cls: c.className, big: t('.cr-mcbig'), sub: t('.cr-mcsub'), clay: [...c.querySelectorAll('.cr-mcbig .c')].map(x => x.textContent.trim()),
-        lift: q('.lift') ? q('.lift').getAttribute('translate') : null, btn: !!q('button.cr-mcb'), spanBadge: !!q('span.cr-mcb'), svg: !!q('.cr-mcb svg.aae'), disc: t('.cr-mcd'), face: !!q('.cr-mcf'), nw: t('.cr-mcf .cr-mcnew'),
+      return { mc: c.classList.contains('cr-mc'), slim: c.classList.contains('cr-slim'), cls: c.className, big: t('.cr-mcbig') || t('.cr-mmt strong') || t('.cr-mmtop strong'), sub: t('.cr-mcsub'), clay: [...c.querySelectorAll('.cr-mcbig .c')].map(x => x.textContent.trim()),
+        lift: q('.lift') ? q('.lift').getAttribute('translate') : null, btn: !!q('button.cr-mcb, button.cr-mmo'), spanBadge: !!q('span.cr-mcb'), svg: !!q('.cr-mcb svg.aae, .cr-mmo svg.aae'), disc: t('.cr-mcd'), face: !!q('.cr-mcf'), nw: t('.cr-mcf .cr-mcnew'),
         kw: !!q('small[data-kw]'), heart: !!q('.cr-react[data-mode="heart"][data-count="1"] .cr-ht'), hi: t('button.cr-sayhi.cr-mchi'), hiLabel: q('button.cr-sayhi') ? q('button.cr-sayhi').getAttribute('aria-label') : null,
         inLines: !!c.closest('.cr-lines'), kg: /kg/i.test(c.textContent) };
     }, K(n));
@@ -1739,8 +1739,8 @@ const waitTab = async p => { await firstLookNow(p); return !!(await H.until(p, (
       C.check('card, best on several lifts: the lift with the biggest gain leads ("60 kg +5")', !!c[3] && /^60\s*kg \+5$/.test(c[3].big) && /Overhead Press/.test(c[3].sub), J(3));
       C.check('card, a first best (`up: null`): the weight alone, "80 kg", no "+"', !!c[4] && /^80\s*kg$/.test(c[4].big) && !/\+/.test(c[4].big) && !c[4].clay.length && /Weighted Pull-Up/.test(c[4].sub), J(4));
       C.check('card, week: "5 weeks in a row" with "in a row" in clay and an emblem badge', !!c[5] && c[5].big === '5 weeks in a row' && c[5].clay.join() === 'in a row' && c[5].svg && !c[5].btn, J(5));
-      C.check('card, achievement: its name big, its emblem as a BUTTON badge, "a new achievement" when the rule is not known', !!c[6] && c[6].big === 'Big Apple' && c[6].btn && c[6].svg && /· a new achievement$/.test(c[6].sub), J(6));
-      C.check('card, mark (century 100): "100 sessions with Amir", the tier\'s emblem as a button', !!c[7] && c[7].big === '100 sessions with Amir' && c[7].btn && c[7].svg && c[7].clay.join() === 'sessions with Amir', J(7));
+      C.check('card, achievement (the medal card, 2026-12-15): its name, its medal large inside ONE button', !!c[6] && c[6].big === 'Big Apple' && c[6].btn && c[6].svg, J(6));
+      C.check('card, mark (century 100): "100 sessions with Amir", the tier\'s emblem as a button', !!c[7] && c[7].big === '100 sessions with Amir' && c[7].btn && c[7].svg, J(7));
       C.check('card, cycle: "Cycle 3 done" with a CYCLE 3 disc', !!c[8] && c[8].big === 'Cycle 3 done' && /^CYCLE\s*3$/.test(c[8].disc) && !c[8].svg, J(8));
       C.check('card, someone else\'s join (you are a member): a face with NEW, "Welcome, Omid", and Say hello in place of the heart', !!c[9] && c[9].cls.includes('cr-mc-joined') && c[9].face && c[9].nw === 'NEW' && c[9].big === 'Welcome, Omid'
         && c[9].hi === 'Say hello' && c[9].hiLabel === 'Say hello to Omid' && !c[9].heart, J(9));
@@ -1752,7 +1752,7 @@ const waitTab = async p => { await firstLookNow(p); return !!(await H.until(p, (
         slimOutside: document.querySelectorAll('#crew-body .cr-slim').length - document.querySelectorAll('.cr-lines .cr-slim').length, lineKids: [...document.querySelectorAll('.cr-lines > *')].every(x => x.classList.contains('cr-slim')) }));
       C.check('cards never sit inside .cr-lines (eleven cards outside it, the one slim row alone inside)', grp.cardsInLines === 0 && grp.cards === 11 && grp.slimOutside === 0 && grp.lineKids, JSON.stringify(grp));
       // the achievement badge is a button: it opens the sheet of what it is
-      await p.evaluate(k => document.querySelector('#crew-body .cr-line[data-key="' + k + '"] button.cr-mcb').click(), K(6)); await H.settle(p);
+      await p.evaluate(k => document.querySelector('#crew-body .cr-line[data-key="' + k + '"] button.cr-mmo').click(), K(6)); await H.settle(p);
       const sh = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); return { open: document.getElementById('hist-overlay').classList.contains('visible'), em: !!m.querySelector('.cab-sh-em svg'), t: (m.querySelector('.readiness-title') || {}).textContent || '', meta: (m.querySelector('.cab-meta') || {}).textContent || '' }; });
       C.check('the achievement badge button opens the sheet: its emblem, "Big Apple", "Won by Mina S."', sh.open && sh.em && sh.t === 'Big Apple' && /^Won by Mina S\./.test(sh.meta), JSON.stringify(sh));
       await p.evaluate(() => history.back()); await H.settle(p);
@@ -1802,15 +1802,15 @@ const waitTab = async p => { await firstLookNow(p); return !!(await H.until(p, (
       await ctx.close();
     }
 
-    // THE FAN (2026-11-24, Amir, asked how three achievements on one day should show: "Build the fan (A)"). Three won together were one emblem with a door and two names that could not be
-    // tapped. A line with two or more achievements or marks that can be opened is one card whose badge is a fan of their emblems (three at most, the lead on top), "3 achievements" (or "trophies"
-    // when a mark is in it), every name in the small line; the badge opens a list and each row is its own door, ‹ Back to the list. An honour still leads; a line with one is the old card.
+    // THE MEDALS (2026-12-15; Amir and Codex, the approved crew-medals.html; it replaced the fan of 2026-11-24). A line with an achievement or a mark you can open is one card: who and when on top,
+    // then ONE button: a single medal large with its name and a short line, or the count, up to FOUR real medals and "+N". The button opens a list of every medal with its name and how it was
+    // earned (words only: nothing in it opens another page). An honour still leads and keeps the medals as words under it. The wider checks (sizes, Farsi, dark, the dialogs' names) are crew-redesign.js.
     {
       const A = (id, name) => ({ k: 'achievement', id, name });
       const FL = [
         ln(21, CKP, [A('big_apple', 'Big Apple'), A('first_blood', 'First Blood'), A('back_to_back', 'Back To Back')]),
         ln(22, CKR, [{ k: 'level', n: 9 }, A('big_apple', 'Big Apple'), { k: 'mark', item: 'century', at: 100 }]),
-        ln(23, CKS, [A('double_up', 'Double Up'), A('big_apple', 'Big Apple'), A('first_blood', 'First Blood'), A('back_to_back', 'Back To Back')]),
+        ln(23, CKS, [A('double_up', 'Double Up'), A('big_apple', 'Big Apple'), A('first_blood', 'First Blood'), A('back_to_back', 'Back To Back'), A('big_apple', 'Big Apple'), A('first_blood', 'First Blood')]),
         ln(24, CKO, [{ k: 'honour', honour: 'sessions', month: '2026-10-01' }, A('big_apple', 'Big Apple'), A('first_blood', 'First Blood')]),
         ln(25, CKM, [A('big_apple', 'Big Apple'), A('first_blood', 'First Blood')], { me: true }),
         ln(26, CKL, [A('big_apple', 'Big Apple')]),
@@ -1820,91 +1820,65 @@ const waitTab = async p => { await firstLookNow(p); return !!(await H.until(p, (
         const c = document.querySelector('#crew-body .cr-line[data-key="' + k + '"]');
         if (!c) return null;
         const it = BELL.items.find(x => x.key === k); let md = []; try { md = crewMcMedals(it, crewMomentLead(it)); } catch (e) { md = []; }   // an emblem that throws has no medals to name
-        return { cls: c.className, slim: c.classList.contains('cr-slim'), big: (c.querySelector('.cr-mcbig') || {}).textContent, clay: [...c.querySelectorAll('.cr-mcbig .c')].map(x => x.textContent).join(),
-          svgs: c.querySelectorAll('.cr-fan svg').length, fanCls: (c.querySelector('.cr-fan') || {}).className || '', btns: c.querySelectorAll('button.cr-mcb').length, fanBtn: c.querySelectorAll('button.cr-mcfan').length,
-          aria: c.querySelector('button.cr-mcfan') ? c.querySelector('button.cr-mcfan').getAttribute('aria-label') : null, spans: [...c.querySelectorAll('.cr-mcsub > span:not(.cr-nb)')].map(x => x.textContent.replace(/\s+/g, ' ').trim()),
-          names: md.map(m => m.d.name), sub: (c.querySelector('.cr-mcsub') || c).textContent.replace(/\s+/g, ' ').trim(), h: c.getBoundingClientRect().height, w: c.getBoundingClientRect().width, heart: !!c.querySelector('.cr-ht') };
+        const q = s => c.querySelector(s);
+        return { cls: c.className, slim: c.classList.contains('cr-slim'), mm: c.classList.contains('cr-mm'), big: (q('.cr-mmtop strong') || q('.cr-mmt strong') || q('.cr-mcbig') || {}).textContent,
+          arts: c.querySelectorAll('.cr-mmo .cr-art svg').length, large: c.querySelectorAll('.cr-mmo .cr-art.big').length, more: (q('.cr-more') || {}).textContent, btns: c.querySelectorAll('button.cr-mmo').length,
+          aria: q('button.cr-mmo') ? q('button.cr-mmo').getAttribute('aria-label') : null, tag: (q('.cr-mctag') || {}).textContent, names: md.map(m => m.d.name),
+          words: ((q('.cr-mmr') || {}).textContent || '').replace(/\s+/g, ' ').trim(), heart: !!q('.cr-ht'), face: !!q('.cr-mmh .cr-fl'), w: c.getBoundingClientRect().width };
       }, K(n));
       const sheetOf = p => p.evaluate(() => {
         const ov = document.getElementById('hist-overlay'), m = ov.querySelector('.readiness-modal'), q = s => (m.querySelector(s) || {}).textContent || '';
-        return { open: ov.classList.contains('visible'), eyebrow: q('.readiness-eyebrow'), title: q('.readiness-title'), sub: q('.readiness-sub').replace(/\s+/g, ' ').trim(), meta: q('.cab-meta'),
-          rows: [...m.querySelectorAll('.cr-mrow')].map(r => ({ t: r.querySelector('.t').textContent, q: (r.querySelector('.q') || {}).textContent || '', svg: !!r.querySelector('.cr-mre svg'), c: r.querySelector('.c').textContent })),
+        return { open: ov.classList.contains('visible'), eyebrow: q('.readiness-eyebrow'), title: q('.readiness-title'), sub: q('.readiness-sub').replace(/\s+/g, ' ').trim(), meta: q('.cab-meta'), label: m.getAttribute('aria-label'),
+          rows: [...m.querySelectorAll('.cr-mrow')].map(r => ({ t: r.querySelector('.t').textContent, svg: !!r.querySelector('.cr-mre svg'), door: r.tagName === 'BUTTON' || !!r.querySelector('button') })),
           back: !!m.querySelector('.sheet-back'), em: !!m.querySelector('.cab-sh-em svg') };
       });
       {
         const { ctx, p } = await openCards({}, { bell: fanBell() });
         const f = {}; for (let n = 21; n <= 26; n++) f[n] = await fanOf(p, n);
         const J = n => JSON.stringify(f[n]);
-        C.check('fan: three achievements on one line are ONE card, `cr-mc-fan`, "3 achievements" as one text (no clay part), a fan of three emblems in a single button', !!f[21] && f[21].cls.includes('cr-mc-fan') && !f[21].slim && f[21].big === '3 achievements' && f[21].clay === ''
-          && f[21].svgs === 3 && f[21].fanCls.includes('n3') && f[21].btns === 1 && f[21].fanBtn === 1 && f[21].aria === 'What these are', J(21));
-        C.check('fan: every name is in the small line, each in its own span, the lead first, none said twice or as "earned …"', !!f[21] && f[21].names.length === 3
-          && f[21].spans.join('|') === f[21].names.join('|') && !/earned/.test(f[21].sub) && f[21].names[0] === 'Big Apple', J(21));
-        C.check('fan: the card keeps its heart and its width (the same card, not a new kind of row), and is not much taller than a one-medal card', !!f[21] && !!f[26] && f[26].cls.includes('cr-mc-achievement') && !f[26].cls.includes('cr-mc-fan')
-          && f[21].h <= f[26].h + 48 && f[21].heart && f[21].w === f[26].w, [f[21] && f[21].h, f[26] && f[26].h, f[21] && f[21].w, f[26] && f[26].w].join(' vs '));
-        C.check('fan: one achievement stays the card it was (no fan, its own badge button, "a new achievement")', !!f[26] && f[26].svgs === 0 && f[26].btns === 1 && f[26].fanBtn === 0 && f[26].big === 'Big Apple' && /a new achievement$/.test(f[26].sub), J(26));
-        C.check('fan: a mark and an achievement together are "2 trophies", two emblems, the lead (the mark) first, and the level is still said in words', !!f[22] && f[22].cls.includes('cr-mc-fan') && f[22].cls.includes('cr-mc-mark')
-          && f[22].big === '2 trophies' && f[22].svgs === 2 && f[22].fanCls.includes('n2') && f[22].names[0] === '100 sessions with Amir' && f[22].names[1] === 'Big Apple' && /reached level 9/.test(f[22].sub) && !/earned/.test(f[22].sub), J(22));
-        C.check('fan: four medals show three emblems and "4 achievements", the three names and "+1 more"', !!f[23] && f[23].big === '4 achievements' && f[23].svgs === 3 && f[23].spans[f[23].spans.length - 1] === '+1 more' && f[23].names.length === 4
-          && f[23].spans.slice(0, 3).join('|') === f[23].names.slice(0, 3).join('|'), J(23));
-        C.check('fan: an honour still leads (no fan), the achievements stay as words under it', !!f[24] && f[24].cls.includes('cr-mc-honour') && f[24].svgs === 0 && /earned Big Apple/.test(f[24].sub), J(24));
-        C.check('fan: your own line is a fan too, with no heart (your own item never carries one)', !!f[25] && f[25].cls.includes('cr-mc-fan') && f[25].big === '2 achievements' && f[25].svgs === 2 && !f[25].heart, J(25));
-        // the badge opens the list: one row per medal, its emblem, its name, its kind, a ›
-        await p.evaluate(k => document.querySelector('#crew-body .cr-line[data-key="' + k + '"] button.cr-mcfan').click(), K(21)); await H.settle(p);
+        C.check('medals: three achievements on one line are ONE card, "3 achievements earned", three real medals, one button, tagged Achievements', !!f[21] && f[21].mm && f[21].cls.includes('cr-mc') && !f[21].slim && f[21].big === '3 achievements earned' && f[21].arts === 3 && !f[21].more
+          && f[21].btns === 1 && f[21].tag === 'Achievements' && f[21].aria === '3 achievements. Show every one' && f[21].face, J(21));
+        C.check('medals: one achievement is ONE large medal with its name, one button that opens what it is', !!f[26] && f[26].mm && f[26].arts === 1 && f[26].large === 1 && f[26].big === 'Big Apple' && f[26].btns === 1 && f[26].tag === 'Achievement' && f[26].aria === 'Big Apple. What this is' && f[21].w === f[26].w, J(26));
+        C.check('medals: a mark and an achievement are "2 trophies earned", two medals, tagged Trophies, the level said in words', !!f[22] && f[22].cls.includes('cr-mc-mark') && f[22].big === '2 trophies earned' && f[22].arts === 2 && f[22].tag === 'Trophies'
+          && f[22].names[0] === '100 sessions with Amir' && /reached level 9/.test(f[22].words), J(22));
+        C.check('medals: six medals show FOUR and "+2", the list is never cut', !!f[23] && f[23].big === '6 achievements earned' && f[23].arts === 4 && f[23].more === '+2' && f[23].names.length === 6, J(23));
+        C.check('medals: an honour still leads (no medal card), the achievements stay as words under it', !!f[24] && f[24].cls.includes('cr-mc-honour') && !f[24].mm && f[24].arts === 0, J(24));
+        C.check('medals: your own line is a medal card too, with no heart (your own item never carries one)', !!f[25] && f[25].mm && f[25].big === '2 achievements earned' && f[25].arts === 2 && !f[25].heart, J(25));
+        // the button opens the list: every medal, its name and how it was earned, as words
+        await p.evaluate(k => document.querySelector('#crew-body .cr-line[data-key="' + k + '"] button.cr-mmo').click(), K(21)); await H.settle(p);
         const sh = await sheetOf(p);
-        C.check('fan: the badge opens the list: "Achievements", "3 achievements", "Won by Mina S. · <day>", three rows each with its emblem, its name and a ›, no ‹ Back (nothing is behind it)', sh.open && sh.eyebrow === 'Achievements' && sh.title === '3 achievements'
-          && /^Won by Mina S\. · \S/.test(sh.sub) && sh.rows.length === 3 && sh.rows.every(r => r.svg && r.t && r.c === '›') && sh.rows.map(r => r.t).join('|') === f[21].names.join('|') && !sh.back, JSON.stringify(sh));
-        // a row is a door to that one; ‹ Back comes back to the list
-        await p.evaluate(() => document.querySelectorAll('#hist-overlay .cr-mrow')[1].click()); await H.settle(p);
-        const d1 = await sheetOf(p);
-        C.check('fan: the second row opens that one\'s own sheet (its emblem, its name, "Won by Mina S.") with a ‹ Back', d1.open && d1.em && d1.title === f[21].names[1] && /^Won by Mina S\./.test(d1.meta) && d1.back, JSON.stringify(d1));
-        await p.evaluate(() => document.querySelector('#hist-overlay .sheet-back').click()); await H.settle(p);
-        const d2 = await sheetOf(p);
-        C.check('fan: ‹ Back puts the list back, three rows, and nothing is behind it any more', d2.open && d2.rows.length === 3 && d2.title === '3 achievements' && !d2.back, JSON.stringify(d2));
+        C.check('medals: the button opens "Achievements", "3 achievements", "Won by Mina S. · <day>", three rows with a medal and a name, none a door, no ‹ Back, the dialog named for what it holds', sh.open && sh.eyebrow === 'Achievements' && sh.title === '3 achievements'
+          && /^Won by Mina S\. · \S/.test(sh.sub) && sh.rows.length === 3 && sh.rows.every(r => r.svg && r.t && !r.door) && sh.rows.map(r => r.t).join('|') === f[21].names.join('|') && !sh.back && sh.label === 'Mina’s 3 achievements', JSON.stringify(sh));
         await p.evaluate(() => history.back()); await H.settle(p);
-        const closed = await p.evaluate(() => !document.getElementById('hist-overlay').classList.contains('visible'));
-        C.check('fan: the phone\'s Back closes the list', closed, String(closed));
-        // the mixed line says "Trophies"; the four-medal line lists all four, not three
-        await p.evaluate(k => document.querySelector('#crew-body .cr-line[data-key="' + k + '"] button.cr-mcfan').click(), K(22)); await H.settle(p);
+        C.check('medals: the phone\'s Back closes the list', await p.evaluate(() => !document.getElementById('hist-overlay').classList.contains('visible')));
+        await p.evaluate(k => document.querySelector('#crew-body .cr-line[data-key="' + k + '"] button.cr-mmo').click(), K(22)); await H.settle(p);
         const m2 = await sheetOf(p);
-        C.check('fan: the list of a mark and an achievement says "Trophies", "2 trophies", two rows', m2.eyebrow === 'Trophies' && m2.title === '2 trophies' && m2.rows.length === 2 && m2.rows[0].t === '100 sessions with Amir', JSON.stringify(m2));
+        C.check('medals: the list of a mark and an achievement says "Trophies", "2 trophies", two rows', m2.eyebrow === 'Trophies' && m2.title === '2 trophies' && m2.rows.length === 2 && m2.rows[0].t === '100 sessions with Amir', JSON.stringify(m2));
         await p.evaluate(() => history.back()); await H.settle(p);
-        await p.evaluate(k => document.querySelector('#crew-body .cr-line[data-key="' + k + '"] button.cr-mcfan').click(), K(23)); await H.settle(p);
+        await p.evaluate(k => document.querySelector('#crew-body .cr-line[data-key="' + k + '"] button.cr-mmo').click(), K(23)); await H.settle(p);
         const m4 = await sheetOf(p);
-        C.check('fan: the list holds all four medals (the card shows three emblems, the list is never cut)', m4.title === '4 achievements' && m4.rows.length === 4, JSON.stringify(m4));
+        C.check('medals: the list holds all six medals (the card shows four)', m4.title === '6 achievements' && m4.rows.length === 6, JSON.stringify(m4));
         await p.evaluate(() => history.back()); await H.settle(p);
-        await p.evaluate(k => document.querySelector('#crew-body .cr-line[data-key="' + k + '"] button.cr-mcfan').click(), K(25)); await H.settle(p);
+        await p.evaluate(k => document.querySelector('#crew-body .cr-line[data-key="' + k + '"] button.cr-mmo').click(), K(25)); await H.settle(p);
         const mm = await sheetOf(p);
-        C.check('fan: your own list reads "Won <day>", not "Won by You"', mm.open && mm.rows.length === 2 && /^Won \S/.test(mm.sub) && !/Won by/.test(mm.sub), JSON.stringify(mm));
-        C.check('fan: no page errors', !p.errs.length, p.errs.join(' | '));
+        C.check('medals: your own list reads "Won <day>", not "Won by You"', mm.open && mm.rows.length === 2 && /^Won \S/.test(mm.sub) && !/Won by/.test(mm.sub) && mm.label === 'Your 2 achievements', JSON.stringify(mm));
+        C.check('medals: no page errors', !p.errs.length, p.errs.join(' | '));
         await ctx.close();
       }
-      // an emblem that will not draw: the fan line is a slim row again, and the rest stay cards
+      // an emblem that will not draw: the line is a slim row again, and the rest stay cards
       {
         const { ctx, p } = await openCards({}, { bell: fanBell() });
         await p.evaluate(() => { window.AAEmblem.ach = () => { throw new Error('no drawing'); }; renderCrew(); }); await H.settle(p);
         const a = await fanOf(p, 21), b = await fanOf(p, 22);
-        C.check('fan: an emblem that throws turns that line into the slim row, no fan, and nothing errors', !!a && a.slim && a.svgs === 0 && !!b && !p.errs.length, JSON.stringify([a && a.cls, b && b.cls, p.errs.join(' | ')]));
+        C.check('medals: an emblem that throws turns that line into the slim row, no medals, and nothing errors', !!a && a.slim && a.arts === 0 && !!b && !p.errs.length, JSON.stringify([a && a.cls, b && b.cls, p.errs.join(' | ')]));
         await ctx.close();
       }
-      // 320 px, in dark mode: the three emblems and the words fit, nothing runs off the card
-      {
-        const { ctx, p } = await openCards({}, { bell: fanBell(), opts: { w: 320, h: 700 } });
-        await p.evaluate(() => document.body.setAttribute('data-dark', '1')); await H.settle(p);
-        const g = await p.evaluate(k => {
-          const c = document.querySelector('#crew-body .cr-line[data-key="' + k + '"]'), r = c.getBoundingClientRect(), t = c.querySelector('.cr-mct').getBoundingClientRect(), b = c.querySelector('button.cr-mcfan').getBoundingClientRect();
-          const fan = [...c.querySelectorAll('.cr-fan svg')].map(s => s.getBoundingClientRect()), last = fan[fan.length - 1];
-          return { card: Math.round(r.width), text: Math.round(t.width), badge: [Math.round(b.width), Math.round(b.height)], inside: fan.every(s => s.left >= b.left - 1 && s.right <= b.right + 1), overflowX: document.documentElement.scrollWidth > innerWidth + 1, lastLeft: Math.round(last.left - fan[0].left) };
-        }, K(21));
-        C.check('fan: at 320 px in dark mode the badge is still 56 × 56 (a target you can hit), the three emblems sit inside it, the words keep some width and the page does not scroll sideways', g.badge[0] >= 44 && g.badge[1] >= 44 && g.inside && g.text >= 100 && !g.overflowX, JSON.stringify(g));
-        await ctx.close();
-      }
-      // in Farsi the count, the word and the badge's label are Farsi (the names are the catalogue's, in its own word list)
+      // in Farsi the count and the button's label are Farsi
       {
         const { ctx, p } = await openCards({}, { bell: fanBell(), opts: { init: "localStorage.setItem('aa_lang_beta', '1'); localStorage.setItem('aa_lang', 'fa');" } });
         await H.settle(p);
-        const s = await p.evaluate(k => { const c = document.querySelector('#crew-body .cr-line[data-key="' + k + '"]'); return { big: c.querySelector('.cr-mcbig').textContent.replace(/\s+/g, ' ').trim(), aria: c.querySelector('button.cr-mcfan').getAttribute('aria-label') }; }, K(21));
-        const s4 = await p.evaluate(k => [...document.querySelectorAll('#crew-body .cr-line[data-key="' + k + '"] .cr-mcsub > span')].map(x => x.textContent.trim()).pop(), K(23));
-        C.check('fan, in Farsi: "۳ دستاورد", the badge\'s label "این‌ها چه هستند", and the "+1 more" is Farsi', /^۳\s*دستاورد$/.test(s.big) && s.aria === 'این‌ها چه هستند' && /^۱\s*مورد دیگر$/.test(s4), JSON.stringify([s, s4]));
+        const s = await p.evaluate(k => { const c = document.querySelector('#crew-body .cr-line[data-key="' + k + '"]'); return { big: c.querySelector('.cr-mmtop strong').textContent.replace(/\s+/g, ' ').trim(), aria: c.querySelector('button.cr-mmo').getAttribute('aria-label') }; }, K(21));
+        C.check('medals, in Farsi: "۳ دستاورد جدید" and the button\'s label "۳ دستاورد. همه‌شون رو نشون بده"', /^۳\s*دستاورد جدید$/.test(s.big) && /^۳\s*دستاورد\. همه‌شون رو نشون بده$/.test(s.aria), JSON.stringify(s));
         await ctx.close();
       }
     }
