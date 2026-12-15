@@ -556,11 +556,11 @@ async function player(browser, C, OUT) {
   const bl = await mk();
   await crewTab(bl.p);
   await bl.p.evaluate(() => goTo('crew')); await H.until(bl.p, () => document.querySelectorAll('#crew-body .cr-line').length >= 3, 5000); await H.settle(bl.p);
-  const b = await bl.p.evaluate(() => [...document.querySelectorAll('#crew-body .cr-line')].map(l => ({ t: (l.querySelector('.cr-mcbig') || {}).textContent || '', card: l.classList.contains('cr-mc'), svg: !!l.querySelector('.cr-mcb svg.aae'), link: !!l.querySelector('button.cr-mcb') })));
+  const b = await bl.p.evaluate(() => [...document.querySelectorAll('#crew-body .cr-line')].map(l => ({ t: (l.querySelector('.cr-mcbig') || {}).textContent || '', card: l.classList.contains('cr-mc'), svg: !!l.querySelector('.cr-mcb svg.aae, .cr-mmo svg.aae'), link: !!l.querySelector('button.cr-mcb, button.cr-mmo') })));
   C.check('crew: every moment is a card with an emblem for its badge; the achievement and the mark badges are buttons, a level card\'s is not', b.length === 3 && b.every(x => x.card && x.svg) && b[0].link && b[1].link && !b[2].link, JSON.stringify(b));
   await bl.p.screenshot({ path: path.join(OUT, 'crew-line-390.png') }).catch(() => {});
   for (const [i, want] of [[0, 'an achievement'], [1, 'a mark']]) {
-    await bl.p.evaluate(n => document.querySelectorAll('#crew-body .cr-line')[n].querySelector('button.cr-mcb').click(), i); await H.until(bl.p, () => document.getElementById('hist-overlay').classList.contains('visible'), 2000); await H.settle(bl.p);
+    await bl.p.evaluate(n => document.querySelectorAll('#crew-body .cr-line')[n].querySelector('button.cr-mcb, button.cr-mmo').click(), i); await H.until(bl.p, () => document.getElementById('hist-overlay').classList.contains('visible'), 2000); await H.settle(bl.p);
     const s = await bl.p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); return { open: document.getElementById('hist-overlay').classList.contains('visible'), em: !!m.querySelector('.cab-sh-em svg'), t: (m.querySelector('.readiness-title') || {}).textContent || '', meta: (m.querySelector('.cab-meta') || {}).textContent || '' }; });
     C.check(`crew: tapping ${want}'s badge on a card opens what it is, with its emblem, name and who won it`, s.open && s.em && !!s.t && (/^Won by /.test(s.meta) || /^Won /.test(s.meta)), JSON.stringify(s));
     await back(bl.p);
