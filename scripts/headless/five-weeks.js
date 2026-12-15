@@ -163,13 +163,15 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => 
     await H.until(p, () => document.getElementById('hist-overlay').classList.contains('visible'), 2000);
     const sheet = await p.evaluate(() => {
       const ov = document.getElementById('hist-overlay');
-      return { open: ov.classList.contains('visible'), title: (ov.querySelector('.readiness-title') || {}).textContent, kinds: [...ov.querySelectorAll('.act-row')][0].querySelectorAll('.pl-chip').length,
-        days: [...ov.querySelectorAll('.act-row')][1].querySelectorAll('.pl-chip').length, picked: [...ov.querySelectorAll('.pl-chip[aria-pressed="true"]')].map(b => b.textContent) };
+      const grp = l => ov.querySelector('.act-grp[aria-label="' + l + '"]');
+      return { open: ov.classList.contains('visible'), title: (ov.querySelector('.readiness-title') || {}).textContent, kinds: ov.querySelectorAll('#act-opts .act-opt').length,
+        days: grp('Day').querySelectorAll('button').length, folded: ov.querySelector('.act-kind').getAttribute('aria-expanded') === 'false',
+        picked: [(ov.querySelector('.act-kind b') || {}).textContent, ...[...ov.querySelectorAll('.act-grp button[aria-pressed="true"]')].map(b => b.textContent.trim())] };
     });
-    C.check('Add activity opens its sheet: 12 kinds (stage121, less Gym since stage126), four days, tennis today 60 normal picked, and Add to my steps (stage154)', sheet.open && sheet.title === 'Add activity' && sheet.kinds === 12 && sheet.days === 4
-      && JSON.stringify(sheet.picked) === JSON.stringify(['Tennis', 'Today', '60', 'Normal', 'Add to my steps']), JSON.stringify(sheet));
+    C.check('Add activity opens its sheet: 12 kinds behind the folded kind button (stage121, less Gym since stage126), four days, tennis today 60 normal picked, and No, add credit (stage154)', sheet.open && sheet.title === 'Add activity' && sheet.kinds === 12 && sheet.days === 4 && sheet.folded
+      && JSON.stringify(sheet.picked) === JSON.stringify(['Tennis', 'Today', '60', 'Normal', 'No, add credit']), JSON.stringify(sheet));
     // tennis, yesterday, 90, hard
-    await p.evaluate(() => { actPick('day', [...document.querySelectorAll('#hist-overlay .act-row')][1].querySelectorAll('.pl-chip')[1].getAttribute('onclick').match(/'(\d{4}-\d{2}-\d{2})'/)[1]); actPick('mins', 90); actPick('effort', 'hard'); });
+    await p.evaluate(() => { actPick('day', document.querySelectorAll('#hist-overlay .act-grp[aria-label="Day"] button')[1].getAttribute('onclick').match(/'(\d{4}-\d{2}-\d{2})'/)[1]); actPick('mins', 90); actPick('effort', 'hard'); });
     await p.evaluate(() => saveActivity());
     await H.until(p, () => !document.getElementById('hist-overlay').classList.contains('visible'), 3000);
     let c = await card(p);
@@ -202,6 +204,7 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.calls || []).filter(c => 
     await p.evaluate(() => { window.__STUB.actErr = null; document.getElementById('hist-overlay').classList.remove('visible'); });
     // Delete: two taps
     await p.evaluate(d => openFiveWeeksDay(d), at(-1));
+    await p.evaluate(() => document.querySelector('#hist-overlay .dy-man').click());   // Delete sits under the row's Manage
     const del = await p.evaluate(() => {
       const b = document.querySelector('#hist-overlay .act-del');
       b.click(); const armed = b.textContent;

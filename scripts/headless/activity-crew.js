@@ -3,7 +3,7 @@
 // Amir: "every activity needs to be sent to crew, unless they turn it off in their settings. but after adding something, you can add images
 // to it or write with it. every activity, should have an icon. all the racket sports should have the same one but running and cycling and
 // swimming should have their own. remove gym from activity ... remove walking as well".
-// Checked: the saved message when the server told the crew (Add a photo), the day sheet's Add a photo and its composer (On the crew, Save,
+// Checked: the saved message when the server told the crew (Add a photo), the day sheet's Add a photo (under Manage) and its composer (On the crew, Save,
 // activity_post_edit with the activity's id), Tell the crew for one that was not told keyed by the activity's id, the kinds list (no Gym,
 // no Walking; an old gym row still named), an icon per kind (one racket, the runner, the bike, the swimmer), and the What the crew sees
 // switch on unless turned off.
@@ -61,9 +61,16 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.params || []).filter(x =>
       { day: at(0), kind: 'squash', mins: 50, effort: 'normal', id: ID_NEW, told: false }]));
     await p.evaluate(d => openFiveWeeksDay(d), at(0));
     await p.waitForTimeout(250);
-    const btns = await p.evaluate(() => [...document.querySelectorAll('#hist-overlay .act-tell')].map(b => b.textContent));
+    // the crew button lives under each row's Manage (one panel open at a time)
+    const crewBtns = () => p.evaluate(() => [...document.querySelectorAll('#hist-overlay .dy-panel [onclick^="tellActivity"]')].map(x => x.textContent.trim()));
+    const clickCrew = label => p.evaluate(l => [...document.querySelectorAll('#hist-overlay .dy-panel [onclick^="tellActivity"]')].find(y => y.textContent.trim() === l).click(), label);
+    await p.evaluate(id => fwDayManage(id), ID_TOLD);
+    const btns = [...await crewBtns()];
+    await p.evaluate(id => fwDayManage(id), ID_NEW);
+    btns.push(...await crewBtns());
     t.check('the told one offers Add a photo, the other Tell the crew', btns.length === 2 && btns.indexOf('Add a photo') >= 0 && btns.indexOf('Tell the crew') >= 0, JSON.stringify(btns));
-    await p.evaluate(() => [...document.querySelectorAll('#hist-overlay .act-tell')].find(b => b.textContent === 'Add a photo').click());
+    await p.evaluate(id => fwDayManage(id), ID_TOLD);
+    await clickCrew('Add a photo');
     await p.waitForTimeout(400);
     const comp = await p.evaluate(() => {
       const m = document.querySelector('#hist-overlay .readiness-modal');
@@ -83,7 +90,8 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.params || []).filter(x =>
     // Tell the crew on the one that was not told: the post is keyed by the activity, so Add a photo finds it later
     await p.evaluate(d => openFiveWeeksDay(d), at(0));
     await p.waitForTimeout(250);
-    await p.evaluate(() => [...document.querySelectorAll('#hist-overlay .act-tell')].find(b => b.textContent === 'Tell the crew').click());
+    await p.evaluate(id => fwDayManage(id), ID_NEW);
+    await clickCrew('Tell the crew');
     await p.waitForTimeout(400);
     await p.click('#hist-overlay .cr-go');
     await p.waitForTimeout(800);
@@ -100,7 +108,7 @@ const calls = (p, n) => p.evaluate(n => (window.__STUB.params || []).filter(x =>
     const gym = row('0a1b2c3d-0000-4000-8000-000000000009', 'gym', 45);
     const { ctx, p } = await open(browser, weeks([gym], [{ day: at(0), kind: 'gym', mins: 45, effort: 'normal', id: gym.id }]));
     await p.evaluate(() => openActivitySheet());
-    const kinds = await p.evaluate(() => [...document.querySelectorAll('#hist-overlay .act-row')][0].textContent);
+    const kinds = await p.evaluate(() => document.getElementById('act-opts').textContent);
     t.check('Add activity: 12 kinds, no Gym, no Walking', await p.evaluate(() => ACT_KINDS.length) === 12 && !/Gym|Walk/.test(kinds), kinds);
     const ic = await p.evaluate(() => {
       const k = ['tennis', 'padel', 'squash', 'badminton', 'pickleball', 'beach_tennis', 'match'].map(actIcon);

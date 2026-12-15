@@ -104,6 +104,19 @@
       if (S.actEditErr) return res({ data: null, error: { message: S.actEditErr, code: 'P0001' }, status: 400 });
       return res({ data: { id: 'p-act-' + String(params.p_activity) }, error: null, status: 200 });
     }
+    // stage168: edit_activity changes the row in place (the same id) in `fiveWeeks`; `editErr` = a message to refuse with; `noEdit` = a server
+    // without stage168 (the function is missing). `editMv` = the Move minutes the row's `mv` becomes (a test knob, never the arithmetic).
+    if (name === 'edit_activity') {
+      if (S.noEdit) return res({ data: null, error: { message: 'Could not find the function public.edit_activity in the schema cache', code: 'PGRST202' }, status: 404 });
+      if (S.editErr) return res({ data: null, error: { message: S.editErr, code: 'P0001' }, status: 400 });
+      var er = null, put = function (d) { if (d && d.id === params.p_id) { d.mins = params.p_minutes; d.effort = params.p_effort; d.watch = !!params.p_watch; if (S.editMv != null && 'k' in d) d.mv = S.editMv; er = d; } };
+      if (S.fiveWeeks && S.fiveWeeks.weeks) S.fiveWeeks.weeks.forEach(function (w) { (w.days || []).forEach(put); });
+      if (S.fiveWeeks && Array.isArray(S.fiveWeeks.acts)) S.fiveWeeks.acts.forEach(put);
+      if (!er) return res({ data: null, error: { message: 'activity:gone', code: 'P0001' }, status: 400 });
+      S.editLog = (S.editLog || []).concat([{ id: params.p_id, minutes: params.p_minutes, effort: params.p_effort, watch: !!params.p_watch }]);
+      try { var c3 = JSON.parse(localStorage.getItem('__stubcfg') || '{}'); c3.fiveWeeks = S.fiveWeeks; localStorage.setItem('__stubcfg', JSON.stringify(c3)); } catch (e) {}
+      return res({ data: { id: params.p_id, day: er.day, kind: er.kind, minutes: params.p_minutes, effort: params.p_effort, watch: !!params.p_watch, told: !!er.told }, error: null, status: 200 });
+    }
     if (name === 'delete_activity') {
       var gone = false;
       if (S.fiveWeeks && S.fiveWeeks.weeks) S.fiveWeeks.weeks.forEach(function (w) { var b = (w.days || []).length; w.days = (w.days || []).filter(function (d) { return d.id !== params.p_id; }); if (w.days.length < b) gone = true; });

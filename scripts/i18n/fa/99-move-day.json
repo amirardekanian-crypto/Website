@@ -1,0 +1,111 @@
+{
+  "area": "2026-12-15: Phase 1 of the approved Activities and Move minutes designs: the compact Add activity sheet, the day's sheet (Move minutes per row, walking, Manage and Edit) and the shorter How it works. Informal تو, written fresh (COM-18). Codex reviewed 2026-12-15; its wording is used verbatim where it gave one.",
+  "exact": {
+    "Training outside your plan. Amir sees it.": "فعالیتی که خارج از برنامه‌ت انجام دادی اینجا ثبت کن. امیر هم می‌بینه.",
+    "Save activity": "ذخیرهٔ فعالیت",
+    "Activity credits": "قدم‌های معادل فعالیت",
+    "How hard did it feel?": "چقدر سخت بود؟",
+    "How hard": "شدت فعالیت",
+    "Day": "روز",
+    "Did your phone or watch count these steps?": "گوشی یا ساعتت این قدم‌ها رو شمرده؟",
+    "Yes, counted": "آره، شمرده",
+    "No, add credit": "نه، قدم اضافه کن",
+    "How estimates work": "این عددها چطور حساب می‌شن؟",
+    "Enter 5 to 600 minutes.": "یه عدد بین ۵ تا ۶۰۰ دقیقه بزن.",
+    "Your phone or watch already has these steps. Nothing extra is added.": "گوشی یا ساعتت این قدم‌ها رو از قبل داره. چیزی اضافه نمی‌شه.",
+    "Manage": "مدیریت",
+    "Save changes": "ذخیرهٔ تغییرات",
+    "Changes saved.": "تغییرات ذخیره شد.",
+    "That activity is no longer there.": "این فعالیت دیگه نیست.",
+    "Only today and the last 3 days can be changed.": "فقط امروز و ۳ روز قبلش رو می‌شه تغییر داد.",
+    "No activity credits: the day is at its limit": "قدم‌های معادل فعالیت نداره: سقف اون روز پر شده",
+    "Already in your steps": "از قبل توی قدم‌هاته",
+    "Everything you do in a week, in one number. Longer and harder counts more.": "هر کاری که توی یه هفته می‌کنی، توی یه عدد. هرچی طولانی‌تر و سخت‌تر، بیشتر حساب می‌شه.",
+    "Plan sessions, Library workouts and activities": "جلسه‌های برنامه، تمرین‌های کتابخانه و فعالیت‌ها",
+    "count by their minutes and how hard they were. Recovery, mobility and breathing still show on your weeks, but add nothing.": "بر اساس مدت و سختی‌شون حساب می‌شن. ریکاوری، تحرک‌پذیری و تنفس توی هفته‌هات دیده می‌شن، ولی چیزی اضافه نمی‌کنن.",
+    "Not yet": "هنوز نه",
+    "Watch on while you played? Pick Yes, counted when you add it, so it counts once.": "موقع بازی ساعت دستت بود؟ وقتی اضافه‌اش می‌کنی «آره، شمرده» رو بزن که یه بار حساب بشه.",
+    "Your weeks": "هفته‌هات",
+    "Adds estimated steps toward your daily step goal.": "قدم‌های تخمینی به مجموع قدم‌هات اضافه می‌شن.",
+    "Activity credits count toward your daily step goal only, up to that goal on any day. They are not walking minutes.": "قدم‌های معادل فعالیت فقط برای رسیدن به هدف روزانهٔ قدم‌هات حساب می‌شن و به دقیقه‌های پیاده‌روی اضافه نمی‌شن.",
+    "Move minutes come from the activity, the minutes and how hard it felt. Your week can go up by less: if your phone or watch counted steps during this activity, an estimate of them comes off your walking first.": "دقیقه‌های تحرک بر اساس نوع فعالیت، مدت و شدت اون حساب می‌شن. ممکنه هفته‌ت کمتر از این بالا بره: اگه گوشی یا ساعتت موقع این فعالیت قدم شمرده باشه، یه تخمین از اون قدم‌ها اول از پیاده‌روی‌ت کم می‌شه.",
+    "This activity gets estimated activity credits automatically, up to your daily step goal.": "برای این فعالیت، قدم‌های معادل به‌صورت خودکار تا سقف هدف روزانه‌ت حساب می‌شن.",
+    "Editing is not available yet.": "ویرایش هنوز در دسترس نیست.",
+    "count toward your daily step goal only. They are not walking minutes.": "فقط برای رسیدن به هدف روزانهٔ قدم‌هات حساب می‌شن و به دقیقه‌های پیاده‌روی اضافه نمی‌شن.",
+    "Your phone or watch does not say which steps were during an activity, so they are estimated from its minutes.": "گوشی یا ساعتت نمی‌گه کدوم قدم‌ها موقع فعالیت بوده، برای همین از روی مدت فعالیت تخمین زده می‌شن."
+  },
+  "patterns": [
+    [
+      "\\+([\\d,]+) activity credits",
+      "⁦+{n1}⁩ قدم‌های معادل فعالیت"
+    ],
+    [
+      "About ([\\d,]+) Move minutes",
+      "حدود {n1} دقیقهٔ تحرک"
+    ],
+    [
+      "Why ([\\d,]+) walking minutes\\?",
+      "چرا {n1} دقیقه پیاده‌روی؟"
+    ],
+    [
+      "([\\d,]+) steps recorded",
+      "{n1} قدم ثبت‌شده"
+    ],
+    [
+      "([\\d,]+) of them from this day",
+      "{n1} تاش از همین روزه"
+    ],
+    [
+      "Goal reached · \\+([\\d,]+) XP",
+      "به هدف رسیدی · ⁦+{n1} XP⁩"
+    ],
+    [
+      "Activity credits: \\+([\\d,]+) steps toward your daily step goal\\. They are not walking minutes\\.",
+      "قدم‌های معادل فعالیت: ⁦+{n1}⁩ قدم برای هدف روزانهٔ قدم‌هات. به دقیقه‌های پیاده‌روی اضافه نمی‌شن."
+    ],
+    [
+      "This day's activity credits reach their limit: ([\\d,]+) steps\\.",
+      "قدم‌های معادل فعالیتِ این روز به سقفش می‌رسه: {n1} قدم."
+    ],
+    [
+      "This day already has the most activity credits: ([\\d,]+) steps\\.",
+      "قدم‌های معادل فعالیتِ این روز از قبل به سقفش رسیده: {n1} قدم."
+    ],
+    [
+      "([\\d,]+) steps recorded\\. Walking counts only the steps over ([\\d,]+), so it adds nothing this day\\.",
+      "{n1} قدم ثبت شده. پیاده‌روی فقط قدم‌های بالای {n2} رو حساب می‌کنه، پس این روز چیزی اضافه نمی‌کنه."
+    ],
+    [
+      "([\\d,]+) steps recorded, ([\\d,]+) of them over ([\\d,]+)\\. Your activities are estimated at ([\\d,]+) steps, which covers them, so walking adds nothing this day\\.",
+      "{n1} قدم ثبت شده که {n2} تاش بالای {n3} ـه. فعالیت‌هات حدود {n4} قدم تخمین زده شدن که همه‌شون رو پوشش می‌ده، پس پیاده‌روی این روز چیزی اضافه نمی‌کنه."
+    ],
+    [
+      "([\\d,]+) steps recorded − ([\\d,]+) before walking counts − ([\\d,]+) steps estimated for your activities\\. Every ([\\d,]+) steps left is a minute, up to ([\\d,]+) a day\\. This day reached the ([\\d,]+)\\.",
+      "{n1} قدم ثبت‌شده − {n2} قدمِ اول که حساب نمی‌شه − {n3} قدمِ تخمینی فعالیت‌هات. هر {n4} قدمی که می‌مونه یه دقیقه‌ست، روزی تا {n5} دقیقه. این روز به {n6} رسید."
+    ],
+    [
+      "([\\d,]+) steps recorded − ([\\d,]+) before walking counts − ([\\d,]+) steps estimated for your activities\\. Every ([\\d,]+) steps left is a minute, up to ([\\d,]+) a day\\.",
+      "{n1} قدم ثبت‌شده − {n2} قدمِ اول که حساب نمی‌شه − {n3} قدمِ تخمینی فعالیت‌هات. هر {n4} قدمی که می‌مونه یه دقیقه‌ست، روزی تا {n5} دقیقه."
+    ],
+    [
+      "([\\d,]+) steps recorded − ([\\d,]+) before walking counts\\. Every ([\\d,]+) steps left is a minute, up to ([\\d,]+) a day\\. This day reached the ([\\d,]+)\\.",
+      "{n1} قدم ثبت‌شده − {n2} قدمِ اول که حساب نمی‌شه. هر {n3} قدمی که می‌مونه یه دقیقه‌ست، روزی تا {n4} دقیقه. این روز به {n5} رسید."
+    ],
+    [
+      "([\\d,]+) steps recorded − ([\\d,]+) before walking counts\\. Every ([\\d,]+) steps left is a minute, up to ([\\d,]+) a day\\.",
+      "{n1} قدم ثبت‌شده − {n2} قدمِ اول که حساب نمی‌شه. هر {n3} قدمی که می‌مونه یه دقیقه‌ست، روزی تا {n4} دقیقه."
+    ],
+    [
+      ": every ([\\d,]+) steps you record over ([\\d,]+) is a minute, up to ([\\d,]+) a day\\. An estimate of the steps your phone or watch counted in a run or an activity comes off first\\.",
+      ": هر {n1} قدمی که بالای {n2} ثبت کنی یه دقیقه‌ست، روزی تا {n3} دقیقه. یه تخمین از قدم‌هایی که گوشی یا ساعتت موقع دویدن یا یه فعالیت شمرده، اول کم می‌شه."
+    ],
+    [
+      "Reach ([\\d,]+) in a week to earn ([\\d,]+) XP, once a week\\. ([\\d,]+) is the health minimum\\.",
+      "اگه توی یه هفته به {n1} برسی، ⁦{n2} XP⁩ می‌گیری، هفته‌ای یه بار. {n3} حداقلِ لازم برای سلامتیه."
+    ],
+    [
+      "Your weekly goal is ([\\d,]+) Move minutes\\. ([\\d,]+) is the health minimum\\.",
+      "هدف هفتگی‌ت {n1} دقیقهٔ تحرکه. {n2} حداقلِ لازم برای سلامتیه."
+    ]
+  ]
+}

@@ -1,7 +1,7 @@
 // #131 Court Told, the court icon, and #133 Your Usual (round 12 'On the Move', 2026-11-22): node scripts/headless/court-told.js
 //
 // 131: after an activity is added, the saved message offers Tell the crew (unless the hard-hour offer of #128 takes it); the day's sheet
-// has the same button. The composer opens on the activity (kind and minutes, never effort); words and a photo are optional, and the post
+// has the same button, under the row's Manage. The composer opens on the activity (kind and minutes, never effort); words and a photo are optional, and the post
 // goes as a plain post with p_session { act, mins } (stage124). The feed draws such a post with its activity card and the racket icon;
 // a session post wears the dumbbell. The day's sheet and the Player Page give every row its icon (racket in clay for court time).
 // Grouped (2026-11-24, Amir: "all the similar activities should be in the same message like when people did workout" and "the design looks really off"):
@@ -16,7 +16,8 @@ const CFG = { onboarded: true, toured: true, installAsked: true, boardSwept: tru
 const DAY = 86400000;
 const at = n => new Date(Date.now() + n * DAY).toISOString().slice(0, 10);   // the pages here run in UTC
 function weeks(days, acts) {
-  const o = { n: 1, from: at(-6), to: at(28), current: true, weeks: [{ w: 1, from: at(-6), to: at(0), plan: 3, done: 0, held: false, now: true, days }] };
+  const o = { n: 1, from: at(-6), to: at(28), current: true, weeks: [{ w: 1, from: at(-6), to: at(0), plan: 3, done: 0, held: false, now: true, days, move: { plan: 0, lib: 0, court: 0, other: 0, walk: 0, total: 0, xp: 0 } }],
+    move: { line: 300, mark: 150, xp: 150, from: '2026-11-24' } };   // the usual line sits in the Move minutes card, which the server's `move` draws
   if (acts) o.acts = acts;
   return o;
 }
@@ -44,11 +45,15 @@ async function open(browser, fw, stub) {
     await p.evaluate(d => openFiveWeeksDay(d), at(0));
     await p.waitForTimeout(250);
     const rows = await p.evaluate(() => [...document.querySelectorAll('#hist-overlay .pl-row')].map(r => ({
-      court: !!r.querySelector('.act-ic.is-court'), icon: !!r.querySelector('.act-ic svg'), tell: !!r.querySelector('.act-tell') })));
+      court: !!r.querySelector('.act-ic.is-court'), icon: !!r.querySelector('.act-ic svg'), man: !!r.querySelector('.dy-man') })));
+    await p.click('#hist-overlay .dy-man');   // Tell the crew now lives under the row's Manage
+    await p.waitForTimeout(150);
+    const hasTell = await p.evaluate(() => !!document.querySelector('#hist-overlay .dy-panel [onclick^="tellActivity"]'));
+    rows.forEach(r => { r.tell = r.man && hasTell; });
     t.check('the day sheet: the activity wears the racket in clay, the plan session an icon of its own', rows.length === 2 && rows.every(r => r.icon)
       && rows.filter(r => r.court).length === 1, JSON.stringify(rows));
     t.check('the activity has Tell the crew (a crew member)', can && rows.some(r => r.tell), JSON.stringify({ can, rows }));
-    await p.click('#hist-overlay .act-tell');
+    await p.click('#hist-overlay .dy-panel [onclick^="tellActivity"]');
     await p.waitForTimeout(400);
     const comp = await p.evaluate(() => {
       const m = document.querySelector('#hist-overlay .readiness-modal');
