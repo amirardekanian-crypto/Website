@@ -31,6 +31,7 @@ The layers, the rules-file list and the house rules for writing them are in [`do
 | [`docs/rules/program-app.md`](docs/rules/program-app.md) | the athlete app: data, sessions, saving |
 | [`docs/rules/program-app-look.md`](docs/rules/program-app-look.md) | the athlete app: screens, cards, colour, navigation |
 | [`docs/rules/ui-system.md`](docs/rules/ui-system.md) | the athlete app's look as one system: tokens, type, shape, the parts, what checks each rule |
+| [`docs/rules/achievements.md`](docs/rules/achievements.md) | Achievements as the Trophy Room (2026-12-15): the shelf, Within reach, Your collection |
 | [`docs/rules/crew-feed.md`](docs/rules/crew-feed.md) | the Crew tab's feed since round 10: the heart, replies that fold, Trained Today, Add Yours |
 | [`docs/rules/habits-in-app.md`](docs/rules/habits-in-app.md) | the habits where they live now: Today's card, the habit half of Progress, the list |
 | [`docs/rules/coach-dashboard.md`](docs/rules/coach-dashboard.md) | the coach dashboard |

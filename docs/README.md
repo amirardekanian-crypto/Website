@@ -19,6 +19,7 @@ The atlas across the whole repo — pages, assets, skills, scripts, docs — is
 | [`rules/program-app-look.md`](rules/program-app-look.md) | the athlete app: screens, cards, colour, navigation |
 | [`rules/ui-system.md`](rules/ui-system.md) | the athlete app's look as one system: tokens, type, shape, the parts, and what checks each rule |
 | [`rules/recovery.md`](rules/recovery.md) | recovery after a session (Footprint, The Last Word, Day Two, Back-to-Back, Matched Pair) and the Library's moments (LIB-01) |
+| [`rules/achievements.md`](rules/achievements.md) | Achievements as the Trophy Room (2026-12-15): the shelf, Within reach, Your collection |
 | [`rules/crew-feed.md`](rules/crew-feed.md) | the Crew tab's feed since round 10: the heart, replies that fold, Trained Today, Add Yours |
 | [`rules/habits-in-app.md`](rules/habits-in-app.md) | the habits where they live now: Today's card, the habit half of Progress, the list |
 | [`rules/coach-dashboard.md`](rules/coach-dashboard.md) | the coach dashboard |

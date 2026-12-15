@@ -1,0 +1,87 @@
+{
+  "area": "2026-12-15: Progress → Achievements as the Trophy Room (the approved B + C design): Within reach, what is left of one not won (N more …), Your collection with All · Earned · To win, a row's Next · / Latest · line, the ladder in a medal's sheet, the everything-won card, and the sheet's kind and step line (Commitment · Ink), which had none. Casual تو, written, not translated (COM-18). XP is امتیاز and Won is بردی, as the cabinet already says them. A draft until Codex and Amir have read it.",
+  "exact": {
+    "Within reach": "دم دستته",
+    "Your collection": "کلکسیونت",
+    "Earned": "بردی",
+    "On this ladder": "پله‌های همین مسیر",
+    "Every achievement is yours.": "همهٔ دستاوردها مال توئه.",
+    "Nothing left to win. Every one is yours.": "دیگه چیزی برای بردن نمونده. همه‌ش مال توئه.",
+    "is the last tool on Results, with your level and your newest badges. Open it and your level comes first, with the XP still to go to the next one, then your newest badges. Within reach is the one you are closest to, with what is left and the XP it pays, then two more. Your collection holds every achievement as an emblem. In colour, you have won it. In grey, you have not.": "آخرین ابزار نتیجه‌هاست، با سطحت و تازه‌ترین نشان‌هات. بازش کنی اول سطحت رو می‌بینی و چقدر امتیاز تا سطح بعد مونده، بعد تازه‌ترین نشان‌هات. «دم دستته» اونیه که از همه بهش نزدیک‌تری، با اینکه چی مونده و چقدر امتیاز می‌ده، بعدش دوتای دیگه. توی کلکسیونت هر دستاورد یه نشونه‌ست. رنگی یعنی بردیش. خاکستری یعنی هنوز نه.",
+    "says there is something new in there. All, Earned and To win show everything, only what you have won, or only what is left. Each family is one row: tap it to open it. Tap an emblem to see what it asks for, how far along you are and the rest of its ladder. Every ten levels you win a new level medal. When a session leaves you one step short of an achievement, its card tells you.": "می‌گه اونجا یه چیز تازه هست. «همه»، «بردی» و «برای بردن» به ترتیب همه‌چی رو، فقط چیزایی که بردی، یا فقط چیزایی که مونده رو نشونت می‌دن. هر خانواده یه ردیفه: بزن روش تا باز شه. روی یه نشونه بزن تا ببینی چی می‌خواد، چقدر جلو رفتی و بقیهٔ پله‌هاش چیه. هر ده سطح یه مدال سطح جدید می‌گیری. وقتی یه جلسه یه قدم تا دستاورد بهت فاصله بده، کارتش بهت می‌گه."
+  },
+  "patterns": [
+    [
+      "(Consistency|Commitment|Progress|Resilience) · (Ink|Grass|Clay|Night|Champion)",
+      "{t1} · {t2}"
+    ],
+    [
+      "Your next medal comes at level (\\d+)\\.",
+      "مدال بعدیت تو سطح {n1} میاد."
+    ],
+    [
+      "(\\d+) earned · (\\d+) to win",
+      "{n1} تا بردی · {n2} تا مونده"
+    ],
+    [
+      "All (\\d+) earned",
+      "هر {n1} تا رو بردی"
+    ],
+    [
+      "(\\d+) earned",
+      "{n1} تا بردی"
+    ],
+    [
+      "Next · (.+)",
+      "بعدی · {t1}"
+    ],
+    [
+      "Latest · (.+)",
+      "آخری · {t1}"
+    ],
+    [
+      "(\\d+) of (\\d+): your collection",
+      "{n1} از {n2}، برو به کلکسیونت"
+    ],
+    [
+      "([\\d,]+) more sessions?",
+      "{n1} جلسهٔ دیگه"
+    ],
+    [
+      "([\\d,]+) more weeks? in a row",
+      "{n1} هفتهٔ دیگه پشت‌سرهم"
+    ],
+    [
+      "([\\d,]+) more personal records?",
+      "{n1} رکورد شخصی دیگه"
+    ],
+    [
+      "([\\d,]+) more comebacks?",
+      "{n1} برگشت دیگه"
+    ],
+    [
+      "([\\d,]+) more goals?",
+      "{n1} هدف دیگه"
+    ],
+    [
+      "([\\d,]+) more days? with all four",
+      "{n1} روز دیگه که هر چهارتاش رو بزنی"
+    ],
+    [
+      "([\\d,]+) more Library sessions?",
+      "{n1} جلسهٔ دیگه از کتابخانه"
+    ],
+    [
+      "([\\d,]+) more check-ins?",
+      "{n1} چک‌این دیگه"
+    ],
+    [
+      "([\\d,]+) more months? with Amir",
+      "{n1} ماه دیگه با امیر"
+    ],
+    [
+      "([\\d,]+) to go",
+      "{n1} تا مونده"
+    ]
+  ]
+}
