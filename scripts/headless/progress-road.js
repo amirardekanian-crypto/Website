@@ -154,12 +154,33 @@ const road = p => p.evaluate(() => [...document.querySelectorAll('#road-wrap .yp
       const w = await sheet();
       t.check('the Why row opens the Why page', w.open && /Why/.test(w.text) && /sprint start/.test(w.text), w.text.slice(0, 160));
       await p.evaluate(() => closeHistorySheet()); await H.settle(p);
+      await p.evaluate(() => { document.querySelector('#road-wrap .yp-arch').scrollIntoView({ block: 'center' }); }); await H.settle(p, 200);
+      const yRoad = await p.evaluate(() => scrollY);
       await p.click('#road-wrap .yp-arch');
       await H.until(p, () => document.querySelector('#screen-archive.active'), 3000);
+      // Your plan, Bedrock (2026-12-14): Logged this cycle (the road's own sessions and jump) apart from Original plan, each day folding on its own.
+      const ar = await p.evaluate(() => { const t = e => e ? e.textContent.replace(/\s+/g, ' ').trim() : null, secs = [...document.querySelectorAll('#archive-scroll .arc-sec')];
+        return { heads: secs.map(x => t(x.querySelector('.arc-h'))), tiles: [...document.querySelectorAll('.arc-log .arc-st')].map(t), sub: t(document.querySelector('.arc-sub')),
+          days: [...document.querySelectorAll('.arc-day')].map(d => ({ open: d.open, sum: t(d.querySelector('summary')), ex: [...d.querySelectorAll('.archive-ex')].map(x => t(x.querySelector('.archive-ex-name')) + '|' + t(x.querySelector('.archive-ex-detail'))) })),
+          weeks: t(document.getElementById('archive-weeks')) }; });
+      t.check('the archive: Logged this cycle, then Original plan', ar.heads.join('|') === 'Logged this cycle|Original plan', JSON.stringify(ar.heads));
+      t.check('Logged: the sessions and the biggest jump the road counts, never the targets', ar.tiles.join('|') === '5Sessions logged|60 → 80 kgBiggest jump · Back Squat', JSON.stringify(ar.tiles));
+      t.check('Original plan: the days a week and whose targets they were; the cover keeps the dates and weeks', ar.sub === '2 days a week · Targets set by Amir' && !/days a week/.test(ar.weeks), JSON.stringify([ar.sub, ar.weeks]));
+      t.check('every day folded, named, with every line and its prescription', ar.days.length === 2 && ar.days.every(d => !d.open) && ar.days[0].sum === '1Day 1Acceleration & Squat Strength'
+        && ar.days[0].ex.join() === 'Back Squat|3×10,Box Jump|3×4' && ar.days[1].ex.join() === 'Incline Dumbbell Press|3×8', JSON.stringify(ar.days));
+      await p.click('.arc-day:nth-of-type(1) > summary'); await H.settle(p, 200);
+      const op = await p.evaluate(() => [...document.querySelectorAll('.arc-day')].map(d => d.open));
+      await p.click('.arc-day:nth-of-type(2) > summary'); await p.click('.arc-day:nth-of-type(1) > summary'); await H.settle(p, 200);
+      const op2 = await p.evaluate(() => [...document.querySelectorAll('.arc-day')].map(d => d.open));
+      t.check('each day opens and closes on its own', op.join() === 'true,false' && op2.join() === 'false,true', JSON.stringify([op, op2]));
+      await p.evaluate(() => paintRoadQuiet()); await H.settle(p, 100);
+      t.check('the history arriving again keeps the open day open', (await p.evaluate(() => [...document.querySelectorAll('.arc-day')].map(d => d.open))).join() === 'false,true');
       const a = await p.evaluate(() => ({ scr: document.querySelector('.screen.active').id, title: document.getElementById('archive-title').textContent, back: document.querySelector('#screen-archive .archive-back').getAttribute('aria-label') }));
       t.check('What you trained opens that cycle\'s archive, whose ← goes back to Progress', a.scr === 'screen-archive' && a.title === 'Foundation Forge' && a.back === 'Back to Progress', JSON.stringify(a));
       await p.click('#screen-archive .archive-back'); await H.settle(p);
       t.check('and back on Progress it is still Your plan', await p.evaluate(() => document.querySelector('.screen.active').id === 'screen-plan' && !document.getElementById('pg-plan').hidden));
+      const yBack = await p.evaluate(() => scrollY);
+      t.check('where it was on the road (Your plan, 2026-12-14)', yRoad > 100 && Math.abs(yBack - yRoad) <= 2, JSON.stringify([yRoad, yBack]));
       // Builds: the Quality Map's rule over the whole cycle, once the Spine's entries and the qualities are on the phone.
       const b = await p.evaluate(() => {
         setQualities([{ id: 'strength', name: 'Strength', line: 'Force.', sort: 1 }, { id: 'muscle', name: 'Muscle', line: 'Size.', sort: 2 }, { id: 'armour', name: 'Armour', line: 'Robust.', sort: 9 }]);
@@ -278,9 +299,10 @@ const road = p => p.evaluate(() => [...document.querySelectorAll('#road-wrap .yp
         && sh.rows[0].n === '2' && sh.rows[0].line === '17 Oct – 20 Nov · 5 weeks' && sh.rows[2].n === '3' && sh.rows[2].line === '5 weeks', JSON.stringify(sh));
       await p.click('.pc-list .pg-row:nth-child(3)'); await H.settle(p);
       const arc = await p.evaluate(() => ({ scr: document.querySelector('.screen.active').id, label: document.getElementById('archive-label').textContent, title: document.getElementById('archive-title').textContent,
-        weeks: document.getElementById('archive-weeks').textContent.replace(/\s+/g, ' ').trim(), img: !document.getElementById('archive-img').hidden, back: document.querySelector('#screen-archive .archive-back').getAttribute('aria-label') }));
-      t.check('its page keeps its own name, number and weeks, borrows no picture, and its ← says Back to Past cycles', arc.scr === 'screen-archive' && arc.label === 'Completed · Cycle 3' && arc.title === 'Ground Work'
-        && arc.weeks === '5 weeks · 3 days a week' && !arc.img && arc.back === 'Back to Past cycles', JSON.stringify(arc));
+        weeks: document.getElementById('archive-weeks').textContent.replace(/\s+/g, ' ').trim(), img: !document.getElementById('archive-img').hidden, back: document.querySelector('#screen-archive .archive-back').getAttribute('aria-label'),
+        logged: !!document.querySelector('.arc-log'), sub: (document.querySelector('.arc-sub') || {}).textContent }));
+      t.check('its page keeps its own name, number and weeks, borrows no picture, counts no Logged part for a cycle the road cannot place, and its ← says Back to Past cycles', arc.scr === 'screen-archive' && arc.label === 'Completed · Cycle 3' && arc.title === 'Ground Work'
+        && arc.weeks === '5 weeks' && !arc.logged && /^\d+ days? a week · Targets set by Amir$/.test(arc.sub) && !arc.img && arc.back === 'Back to Past cycles', JSON.stringify(arc));
       await p.click('#screen-archive .archive-back'); await H.settle(p);
       t.check('← goes back to Progress with the sheet open again', await p.evaluate(() => document.querySelector('.screen.active').id === 'screen-plan' && document.getElementById('hist-overlay').classList.contains('visible')));
       t.check('no page errors (past cycles)', p.errs.length === 0, p.errs.join(' | '));
@@ -443,6 +465,34 @@ const road = p => p.evaluate(() => [...document.querySelectorAll('#road-wrap .yp
       Object.keys(art.cyclesF).forEach(f => look(art.cyclesF[f], art.faceF[f], f + ' (woman\'s)'));
       t.check('every cycle picture the app shows has the face box pictures/LOG.md records for that exact file (no black circle on the road)', bad.length === 0, bad.join(' | '));
       await ctx.close();
+    }
+    // ── Logged this cycle only for a cycle the archive names itself, that one cycle carries, and that the road hands to it (Codex, 2026-12-15) ──
+    {
+      const days = [{ label: 'Day 1', focus: 'Legs', exercises: [{ name: 'Back Squat', detail: '×2 Rounds · 3 × 12/side · RPE 7 · Glute Bridge, Dead Bug' }] }];
+      const arcOf = async (P, id) => {
+        const { ctx, p } = await open(browser, { prog: P });
+        await toPlan(p);
+        await p.evaluate(id => goTo('archive', id), id); await H.settle(p, 200);
+        const r = await p.evaluate(() => ({ logged: !!document.querySelector('.arc-log'), plan: !!document.querySelector('.arc-day'),
+          detail: [...document.querySelectorAll('.archive-ex-detail > *')].map(x => x.textContent) }));
+        await ctx.close();
+        return r;
+      };
+      const P1 = prog(); P1.programHistory = [{ id: 'prog1', label: 'Program 1', days }];   // names no cycle: archiveCycleOf()'s guess finds cycle 1
+      const a = await arcOf(P1, 'prog1');
+      t.check('an archive that names no cycle (only the guess places it): no Logged part, the plan still shown', !a.logged && a.plan, JSON.stringify(a));
+      t.check('its prescription in pieces: rounds and each side as words, the numbers and the movement names kept', a.detail.join('|') === '2 rounds|3 × 12|each side|RPE 7|Glute Bridge, Dead Bug', JSON.stringify(a.detail));
+      const P2 = prog(); P2.cycles[2].name = P2.cycles[0].name;   // two cycles of one name
+      P2.programHistory = [{ id: 'prog1', label: 'Program 01 · ' + P2.cycles[0].name, subtitle: P2.cycles[0].name, days }];
+      const b = await arcOf(P2, 'prog1');
+      t.check('an archive whose name two cycles carry: no Logged part', !b.logged && b.plan, JSON.stringify(b));
+      const P3 = prog(), nm = P3.cycles[0].name;
+      P3.programHistory = [{ id: 'prog1b', label: 'Program 01 · ' + nm, subtitle: nm, days }, { id: 'prog1', label: 'Program 01 · ' + nm, subtitle: nm, days }];
+      const c1 = await arcOf(P3, 'prog1b'), c2 = await arcOf(P3, 'prog1');
+      t.check('two archives naming one cycle: only the one the road opens counts its sessions', c1.logged && !c2.logged, JSON.stringify([c1, c2]));
+      const P4 = prog(); P4.programHistory[0].subtitle = 'Ground Work';   // a cycle of no roadmap of this athlete
+      const d = await arcOf(P4, 'prog1');
+      t.check('an archive matching no cycle: no Logged part', !d.logged && d.plan, JSON.stringify(d));
     }
   } finally { await browser.close(); }
   process.exit(t.report() ? 1 : 0);

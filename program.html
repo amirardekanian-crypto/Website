@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=23" data-fa="/assets/js/i18n-fa.js?v=150"></script>
+<script src="/assets/js/i18n.js?v=23" data-fa="/assets/js/i18n-fa.js?v=151"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -1741,7 +1741,7 @@
   .ax-qa:last-child { padding-bottom: 0; }
   .ax-oq { font: 700 var(--fs-title)/1 'Barlow Condensed', sans-serif; letter-spacing: 0; color: var(--green-ink); }
   .ax-ow { margin-top: 7px; font: 500 var(--fs-label)/1.2 'Barlow', sans-serif; letter-spacing: 0; color: var(--ax-grey); }
-  .ax-names { display: grid; gap: 2px; align-content: start; }
+  .ax-nlist { display: grid; gap: 2px; align-content: start; }
   .ax-nlink { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; padding: 4px 0;
     background: none; border: 0; border-bottom: 1px solid var(--ax-line); cursor: pointer; text-align: left;
     font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--green-ink); }
@@ -6693,6 +6693,41 @@
   .archive-day-title::after { display: none; }
   .archive-ex-num { -webkit-text-stroke: 0; color: var(--ink); font: 700 var(--fs-title)/1 'Barlow', sans-serif; }
   .archive-ex-detail { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; letter-spacing: 0; }
+  /* Your plan, Bedrock (Amir, 2026-12-14; renderArchive()): Logged this cycle (two tiles in the road's biggest-jump tint) apart from Original plan
+     (each day a fold of its own: a number tile, the day's label small over its name, the chevron). The lift's name leads, its target under it. */
+  .arc-sec { margin: 0 var(--g); }
+  .arc-h { margin: 26px 0 8px; font: 800 var(--fs-title)/1.15 'Barlow', sans-serif; letter-spacing: 0; color: var(--ink); }
+  .arc-sub { margin: 0 0 6px; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
+  .arc-log { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); padding: 14px 4px; border-radius: 18px; background: var(--k-str-tint); text-align: center; }
+  .arc-log.is-one { grid-template-columns: 1fr; }
+  .arc-st { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 0 10px; }
+  .arc-st + .arc-st { border-inline-start: 1px solid color-mix(in srgb, var(--k-str-t) 22%, transparent); }
+  .arc-st b { font: 800 var(--fs-title)/1.15 'Barlow', sans-serif; color: var(--k-str-t); overflow-wrap: anywhere; }
+  .arc-st > span { font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  .arc-day { border-top: 1px solid var(--hair); }
+  .arc-day:last-child { border-bottom: 1px solid var(--hair); }
+  .arc-day > summary { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 0; list-style: none; cursor: pointer; color: var(--ink); -webkit-tap-highlight-color: transparent; }
+  .arc-day > summary::-webkit-details-marker { display: none; }
+  .arc-day > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+  .arc-dn { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--k-str-tint); color: var(--k-str-t); font: 700 var(--fs-lead)/1 'Barlow', sans-serif; }
+  .arc-dt { flex: 1; min-width: 0; }
+  .arc-dt small { display: block; margin-bottom: 2px; font: 600 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .arc-dt b { display: block; font: 700 var(--fs-body)/1.25 'Barlow', sans-serif; color: var(--ink); }
+  .arc-day > summary .rd-chev { color: var(--grey); }
+  .arc-day[open] > summary .rd-chev { transform: rotate(90deg); }
+  .arc-list { margin: 0; padding: 0 0 10px; list-style: none; }
+  .arc-list .archive-ex { grid-template-columns: 28px minmax(0, 1fr); align-items: start; min-height: 0; margin: 0; padding: 10px 0; }
+  .arc-list .archive-ex-num { padding-top: 2px; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .arc-list .archive-ex-name { font: 700 var(--fs-lead)/1.25 'Barlow', sans-serif; color: var(--ink); }
+  .arc-list .archive-ex-detail { margin-top: 4px; }
+  /* Your plan (2026-12-14): the signature on Amir's note sheet reads in ink on its paper, in both themes (it was white on white in light). */
+  .cs-band .ax-by .wn-sig { color: var(--ink); }
+  /* Too hard? · Too easy? · Other kit?: each list's heading on its own line, its exercises full width under it. */
+  .ax-qa { display: block; }
+  .ax-qa > div:first-child { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 6px; }
+  .ax-ow { margin-top: 0; }
+  .ax-nlink:first-child { margin-top: 0; }
+
   /* ══ HIGHLIGHT REEL (2026-10-17) ════════════════════════════════════════════════════════════════════════════════════════════
      Amir approved the design page (https://claude.ai/artifact/SuyYRPeX9n2SdbiUvoHhkF, "go with your picks"): a share card for each win,
      drawn on the phone by assets/js/sharecard.js, and a celebration where each win already shows. Five places: (1) the finished card's
@@ -8758,7 +8793,7 @@
   .yp-pic { position: relative; height: 160px; overflow: hidden; background: var(--k-str-tint); }
   .yp-st.is-locked .yp-pic { height: 140px; background: var(--sand); }
   .yp-st.is-locked .yp-img { filter: grayscale(1) contrast(.9) brightness(1.05); }
-  .yp-chip { position: absolute; z-index: 1; inset-block-start: 12px; inset-inline-start: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; background: var(--row); color: var(--ink); font: 700 var(--fs-small)/1.2 'Barlow', sans-serif; }
+  .yp-chip { position: absolute; z-index: 1; inset-block-end: 12px; inset-inline-start: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; background: var(--row); color: var(--ink); font: 700 var(--fs-small)/1.2 'Barlow', sans-serif; }
   .yp-chip svg { display: block; width: 12px; height: 12px; stroke-width: 2.6; }
   .yp-body { display: grid; gap: 12px; padding: 12px 16px 16px; }
   .yp-nmw { display: grid; gap: 4px; }
@@ -16389,6 +16424,7 @@ function pastCycle(program) {
   const own = pieces.find(x => !/^(weeks?\b|programm?e?\b|cycle\b|\d)/i.test(x) && !/\d{4}-\d{2}-\d{2}/.test(x)) || '';
   const cycles = Array.isArray(DATA.cycles) ? DATA.cycles : [];
   let i = own ? cycles.findIndex(c => low(c.name) === low(own)) : -1;
+  const sure = i >= 0 && cycles.filter(c => low(c.name) === low(own)).length === 1;   // named by the entry itself, and by one cycle only: never the guess below
   if (i < 0 && !own) { const a = archiveCycleOf(p); if (a) i = cycles.indexOf(a.c); }   // the entry names no cycle: the old guess (its id, or the cycle before this one)
   const c = i >= 0 ? cycles[i] : null;
   const num = /^prog(\d+)$/i.exec(String(p.id || '')) || /\b(?:programm?e?|cycle)\s*0*(\d+)/i.exec(pieces.join(' '));
@@ -16397,7 +16433,7 @@ function pastCycle(program) {
   const from = (dm && dm[1]) || (c && c.startDate) || '', to = (dm && dm[2]) || (c && c.endDate) || '';
   const wm = /weeks?\s+(\d+)\s*[–-]\s*(\d+)/i.exec(pieces.join(' · '));
   const wn = wm ? Number(wm[2]) - Number(wm[1]) + 1 : 0;
-  return { i, name: (c && c.name) || own || (n ? 'Cycle ' + n : 'Past cycle'), n, dates: from && to ? cycDate(from) + ' – ' + cycDate(to) : '',
+  return { i, sure, name: (c && c.name) || own || (n ? 'Cycle ' + n : 'Past cycle'), n, dates: from && to ? cycDate(from) + ' – ' + cycDate(to) : '',
     len: c ? cycLenText(c) : wn > 0 ? wn + (wn === 1 ? ' week' : ' weeks') : '', days: Array.isArray(p.days) ? p.days.length : 0, art: c ? cycleArtUrl(c) : '' };
 }
 // Its line: "17 Oct – 20 Nov · 5 weeks" (and "3 days a week" on its page); a cycle with no dates and no weeks says only its days. Each piece is
@@ -16460,25 +16496,62 @@ function paintArchiveCover(label, title, weeks, art) {
   }
 }
 // An old prescription, kept left to right in Farsi ("3×10" was drawn "۱۰×۳"); the old "3×8+8" reads "3×8 each side".
+// Each piece of publish_cycle()'s line (history_detail(): "×2 Rounds · 3 × 12/side · RPE 7 · Glute Bridge, Dead Bug") is its own element, so the Farsi
+// layer can say "2 rounds" and "each side" (Codex, 2026-12-15); the numbers stay left to right, and a circuit's movement names stay English.
 function archiveDetail(d) {
   const s = String(d).trim(), m = /^(\d+)\s*×\s*(\d+)\s*\+\s*(\d+)$/.exec(s);
-  if (m && m[2] === m[3]) return `<bdi dir="ltr">${m[1]}×${m[2]}</bdi> each side`;
-  return `<bdi dir="ltr">${esc(s)}</bdi>`;
+  if (m && m[2] === m[3]) return `<bdi dir="ltr">${m[1]}×${m[2]}</bdi> <span>each side</span>`;
+  return s.split(/\s+·\s+/).map(x => {
+    const r = /^×?\s*(\d+)\s*rounds?$/i.exec(x);
+    if (r) return `<span>${+r[1] === 1 ? '1 round' : r[1] + ' rounds'}</span>`;
+    const sd = /^(.*\d.*?)\s*\/\s*side$/i.exec(x);
+    if (sd) return `<bdi dir="ltr">${esc(sd[1])}</bdi> <span>each side</span>`;
+    return /\d/.test(x) ? `<bdi dir="ltr">${esc(x)}</bdi>` : `<bdi translate="no">${esc(x)}</bdi>`;
+  }).join(' · ');
+}
+// The past cycle's page (Your plan, Bedrock, Amir 2026-12-14). Two parts that never mix: LOGGED THIS CYCLE, what the history on this phone
+// says (roadDoneStats(), the same sessions and biggest jump the road's done card shows: nothing is read off the targets), and ORIGINAL PLAN,
+// the cycle as it was written when it closed (programHistory: each line's name and the detail publish_cycle() kept, warm-ups and circuits
+// included). Each day folds on its own (a <details>). A cycle the road cannot place (an earlier roadmap's), or one with no session logged
+// on this phone, has no Logged part: the page says nothing it cannot count.
+let _arcId = null;
+// Only for a cycle the entry names itself, that one cycle of the roadmap carries, and that the road hands to this same entry (roadArchives():
+// a finished cycle, and the first entry naming it). A guess (archiveCycleOf(): an id, or the cycle before this one) never counts sessions.
+function archiveLoggedHTML(pc, id) {
+  const cycles = (DATA && Array.isArray(DATA.cycles)) ? DATA.cycles : [];
+  if (!pc.sure || pc.i < 0 || !cycles[pc.i]) return '';
+  try { if (roadArchives().map[pc.i] !== id) return ''; } catch (e) { return ''; }
+  const idx = Math.min(Math.max(Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0, 0), cycles.length - 1);
+  let s;
+  try { s = roadDoneStats(cycles, pc.i, roadDates(cycles, idx)); } catch (e) { return ''; }
+  if (!s || !s.sessions) return '';
+  const tiles = `<div class="arc-st"><b>${s.sessions}</b><span>${s.sessions === 1 ? 'Session logged' : 'Sessions logged'}</span></div>`
+    + (s.jump ? `<div class="arc-st"><b><span>${esc(s.jump.change)}</span></b><span><span>Biggest jump</span> · <bdi translate="no">${esc(s.jump.lift)}</bdi></span></div>` : '');
+  return `<section class="arc-sec"><h2 class="arc-h">Logged this cycle</h2><div class="arc-log${s.jump ? '' : ' is-one'}">${tiles}</div></section>`;
 }
 function renderArchive(programId) {
   const program = (DATA.programHistory || []).find(p => p.id === programId);
   if (!program) return;
+  const scroll = document.getElementById('archive-scroll');
+  const keep = _arcId === programId ? [...scroll.querySelectorAll('.arc-day')].map(d => d.open) : [];   // a repaint (the history arrived) keeps the days that are open
+  _arcId = programId;
   const pc = pastCycle(program);   // its own name and number, the dates written out (IA-P1-1: the title was the raw subtitle, and a guess could say Cycle 1 for cycle 3)
   const days = Array.isArray(program.days) ? program.days : [];
   paintArchiveCover(pc.n ? 'Completed · Cycle ' + pc.n : 'Completed', pc.name, '', pc.art);
-  const wk = document.getElementById('archive-weeks'), line = pastCycleLine(pc, true);
+  const wk = document.getElementById('archive-weeks'), line = pastCycleLine(pc);
   if (wk) { wk.innerHTML = line; wk.hidden = !line; }
-  document.getElementById('archive-scroll').innerHTML = days.map(day => {
-    const exs = Array.isArray(day.exercises) ? day.exercises : [];
-    return `<section class="archive-day"><h2 class="archive-day-title">${esc([day.label, day.focus].filter(Boolean).join(' · '))}</h2>${
-      exs.map((ex, k) => `<div class="archive-ex"><span class="archive-ex-num" aria-hidden="true">${k + 1}</span>`
-        + `<span class="archive-ex-tx"><span class="archive-ex-name">${esc(ex.name)}</span>${ex.detail ? `<span class="archive-ex-detail">${archiveDetail(ex.detail)}</span>` : ''}</span></div>`).join('')}</section>`;
-  }).join('');
+  const per = days.length ? `<span>${days.length + (days.length === 1 ? ' day a week' : ' days a week')}</span> · ` : '';
+  scroll.innerHTML = archiveLoggedHTML(pc, program.id)
+    + `<section class="arc-sec"><h2 class="arc-h">Original plan</h2><p class="arc-sub">${per}<span>Targets set by Amir</span></p>`
+    + days.map((day, i) => {
+      const exs = Array.isArray(day.exercises) ? day.exercises : [];
+      const label = String(day.label || '').trim(), focus = String(day.focus || '').trim(), num = (/(\d+)/.exec(label) || [])[1] || String(i + 1);
+      return `<details class="arc-day"${keep[i] ? ' open' : ''}><summary><span class="arc-dn" aria-hidden="true">${esc(num)}</span><span class="arc-dt">`
+        + (focus ? `<small>${esc(label || 'Day ' + num)}</small><b><bdi translate="no">${esc(focus)}</bdi></b>` : `<b>${esc(label || 'Day ' + num)}</b>`)
+        + `</span><i class="rd-chev" aria-hidden="true"></i></summary><ol class="arc-list">${
+        exs.map((ex, k) => `<li class="archive-ex"><span class="archive-ex-num" aria-hidden="true">${k + 1}</span>`
+          + `<span class="archive-ex-tx"><span class="archive-ex-name"><bdi>${esc(ex.name)}</bdi></span>${ex.detail ? `<span class="archive-ex-detail">${archiveDetail(ex.detail)}</span>` : ''}</span></li>`).join('')}</ol></details>`;
+    }).join('') + '</section>';
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -16972,7 +17045,7 @@ function sessionWaUrl(dayId) {
 window.sessionWaUrl = sessionWaUrl;
 // Where the Library was scrolled when a session or an article opened from it (POL-01): coming back
 // returns there, not to the top of the shelves. Any other route to the Library forgets it.
-let _libScrollY = null;
+let _libScrollY = null, _planScrollY = null;
 let _wsReturn = null;   // where a suggested Library session's ← goes (LIB-01): wsBack()
 let _arReturn = null;   // where an article opened from the finished card goes back to (The Last Word, #140): arBack()
 // A page of Progress's "Your numbers" can also be opened from Home (New from Amir, the habit card's ›): its ← and the phone's Back return to the tab
@@ -17021,6 +17094,10 @@ function goTo(screen, historyId, keepContent) {
   const crb = document.getElementById('crew-back');
   if (crb) crb.hidden = !(screen === 'crew' && _crewFromInbox);
   if (was === 'screen-workouts' && (screen === 'workout' || screen === 'article' || screen === 'libcat')) _libScrollY = window.scrollY;
+  // Your plan → a past cycle and back: Progress comes back where it was (_planScrollY), as the Library does (Your plan, Amir 2026-12-14).
+  if (was === 'screen-plan' && screen === 'archive') _planScrollY = window.scrollY;
+  const planBack = screen === 'plan' && was === 'screen-archive' && _planScrollY != null;
+  if (screen !== 'archive' && !planBack) _planScrollY = null;
   const libBack = screen === 'workouts' && (was === 'screen-workout' || was === 'screen-article' || was === 'screen-libcat') && _libScrollY != null;
   if (screen !== 'workout' && screen !== 'article' && screen !== 'libcat') { if (!libBack) _libScrollY = null; }
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -17115,6 +17192,7 @@ function goTo(screen, historyId, keepContent) {
   document.getElementById('global-account').classList.remove('is-hidden');
 
   if (libBack) { const y = _libScrollY; _libScrollY = null; window.scrollTo(0, y); }
+  else if (planBack) { const y = _planScrollY; _planScrollY = null; window.scrollTo(0, y); }
   else window.scrollTo(0, 0);
   paintTabTile(screen);   // Progress, Library, Coach, Crew: ONE tile, the first time (the tour)
   if (screen === 'home') paintHints(null);
@@ -17264,6 +17342,7 @@ function initSheetSwipe(overlayId, close) {
 
 // Empty-state for the archive view when there are no past programs yet: the cover says so, and one plain sentence on the paper.
 function renderArchiveEmpty() {
+  _arcId = null;
   paintArchiveCover('Completed', 'No archives yet', '', '');
   const scroll = document.getElementById('archive-scroll');
   if (scroll) scroll.innerHTML = `<p class="archive-empty">Past programs will appear here once your first cycle wraps up.</p>`;
@@ -38010,7 +38089,10 @@ function demoHistory() {
 }
 
 // Your plan's finished cycles count their weeks, sessions and biggest jump from the history (roadDoneStats()): painted again when it arrives.
-function paintRoadQuiet() { try { if (DATA) paintRoad(); } catch (e) { /* the next visit paints it */ } }
+function paintRoadQuiet() {
+  try { if (DATA) paintRoad(); } catch (e) { /* the next visit paints it */ }
+  try { const a = document.getElementById('screen-archive'); if (DATA && _arcId && a && a.classList.contains('active')) renderArchive(_arcId); } catch (e) { /* its Logged part follows on the next open */ }   // the history arrived while a past cycle is open
+}
 async function loadHistory() {
   if (window.IS_DEMO) {
     // The free version: the visitor's own sessions first, the sample athlete's before them (the sample dates stay before this week, demoHistory()).
@@ -38361,7 +38443,7 @@ function sheetWrap(fn) {
     const before = m ? m.innerHTML : '', prevCur = _SHEET.cur, depth = _SHEET.stack.length;
     const hadAx = !!(m && m.classList.contains('ax-sheet')), hadEx = !!(m && m.classList.contains('ex-page'));
     if (!_SHEET.restoring) {
-      if (was && _SHEET.cur) _SHEET.stack.push(_SHEET.cur);
+      if (was && _SHEET.cur) { _SHEET.cur.y = m ? m.scrollTop : 0; _SHEET.stack.push(_SHEET.cur); }   // where the page was read to: ‹ Back puts it there again
       else if (!was) _SHEET.stack = [];
     }
     _SHEET.cur = () => { sheetPlain(m); return fn.apply(self, args); };
@@ -38386,6 +38468,8 @@ function sheetBack() {
   try { prev(); } finally { _SHEET.restoring = false; }
   _SHEET.cur = prev;   // the saved closure calls the plain opener, so the wrapper never saw this page
   paintSheetBack();
+  const m = document.querySelector('#hist-overlay .readiness-modal');
+  if (m && prev.y) { m.scrollTop = prev.y; syncSheetScrolled(m); }   // the page comes back where it was read to (an alternative, an exercise from the Why page)
 }
 window.sheetBack = sheetBack;
 // The sheet's ONE top row (.sheet-bar, the SHEETS AND NOTICES block): the handle, ‹ Back on the left only while a page is behind, Close on the
@@ -38898,9 +38982,9 @@ function axLists(e) {
     const seen = {};
     const xs = (items || []).map(a => SPINE_BY_ID[a] || (/^[a-z0-9]+(-[a-z0-9]+)*$/.test(a) ? null : (spineFor(a) || { name: a })))
       .filter(a => a && a.id !== e.id && !seen[a.id || a.name] && (seen[a.id || a.name] = 1));
-    return xs.length ? `<div class="ax-qa"><div><div class="ax-oq">${ask}</div><div class="ax-ow">${word}</div></div><div class="ax-names">${
-      xs.map(a => a.id ? `<button type="button" class="ax-nlink" data-id="${esc(a.id)}">${esc(a.name)}<span class="ax-ch" aria-hidden="true">›</span></button>`
-        : `<span class="ax-nplain">${esc(a.name)}<span class="ax-nnote">Not in the app yet</span></span>`).join('')}</div></div>` : '';
+    return xs.length ? `<div class="ax-qa"><div><div class="ax-oq">${ask}</div><div class="ax-ow">${word}</div></div><div class="ax-nlist">${
+      xs.map(a => a.id ? `<button type="button" class="ax-nlink" data-id="${esc(a.id)}"><bdi translate="no">${esc(a.name)}</bdi><span class="ax-ch" aria-hidden="true">›</span></button>`
+        : `<span class="ax-nplain"><bdi translate="no">${esc(a.name)}</bdi><span class="ax-nnote">Not in the app yet</span></span>`).join('')}</div></div>` : '';
   };
   const rows = row('Too hard?', 'Regressions', e.easier) + row('Too easy?', 'Progressions', e.harder) + row('Other kit?', 'Alternatives', e.alts);
   return rows ? `<div class="ax-opts">${rows}</div>` : '';
