@@ -1,4 +1,4 @@
--- stage168_activity_edit.sql — Correct an activity, and see what each one added to the day (2026-12-15). NOT APPLIED.
+-- stage168_activity_edit.sql — Correct an activity, and see what each one added to the day (2026-12-15). APPLIED to the live project 2026-12-15, after a complete backup checked against the live counts (aa-backup-2026-12-15.json: 66 tables, 17,076 rows).
 --
 -- Amir and Codex, 2026-12-15 (Phase 1 of the approved Activities and Move minutes designs): the day's sheet shows the day's Move
 -- minutes and what each activity, session and the walking added; an athlete can correct the minutes, effort and steps answer of an
